@@ -284,7 +284,10 @@
     };
     //: The response carries both readings, so both are taken from it: a model's read used to drop the stored Tesseract
     //: one, and Tesseract's to promote itself over the model's.
-    const readings = (row) => Object.assign(item, lightboxReadingsFor(row));
+    const readings = (row) => {
+      Object.assign(item, lightboxReadingsFor(row), { sure: null });
+      lb.askSure(item, "upload", id);
+    };
     return {
       describe: run("describe", "Describing…", "/caption", (row) => {
         item.caption = row.caption || "";

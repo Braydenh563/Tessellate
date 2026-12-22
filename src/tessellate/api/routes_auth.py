@@ -789,13 +789,14 @@ def end_every_session() -> int:
     restored vault row could never unwrap again.
     """
     ended = len(_active_tokens)
-    reminder_token.rotate(get_config().data_dir)
     _active_tokens.clear()
     _media_tickets.clear()
     _owner_seen.clear()
     vault.revoke_all()
     vault.close()
+    reminder_token.rotate(get_config().data_dir)
     sync_state.revoke_passes(get_config().data_dir)  # a pass is a lasting session (L-world-class-929)
+    mcp_clients.revoke_all()  # and so is a tool's token
     # The PIN is bound to the vault row being replaced (`pinstore.binding`):
     # it could open nothing now, so it goes rather than lingering as five
     # strikes' worth of guesses at a record that is already dead.
@@ -818,6 +819,8 @@ def _issue_token(request: Request | None = None) -> str:
             "device": device_label(request),
             "elsewhere": bool(request is not None and is_another_device(request)),
         }
+    if request is not None:
+        _note_device(request, token)
     #: The launch's heavy work was held for this (INBOX 1492): released a
     #: moment after the answer, never beside it.
     afterunlock.fire()
@@ -913,6 +916,16 @@ _device_tokens: dict[str, str] = _GuardedDict()
 #: Every token handed to another device, whether or not it had a device
 #: cookie: switching LAN mode off ends them all (INBOX 900).
 _network_tokens: set[str] = _GuardedSet()
+
+
+def _note_device(request: Request, token: str) -> None:
+    """Whose session this is, for every way one is issued: a new password or a
+    new key hands out a session too, and Remove device missed those."""
+    if is_another_device(request):
+        _network_tokens.intersection_update(_active_tokens)
+        _network_tokens.add(token)
+    if device := _device_cookie(request):
+        _device_tokens[token] = lantrust.device_hash(device)
 
 
 def _end_network_sessions() -> int:
@@ -1081,15 +1094,10 @@ def _finish_unlock(
         vault_open = True
     else:
         vault_open = vault.open_with(session, password or "")
-    #: **A full disk must not lock you out of your own notebook.** Measured
-    #: (INBOX 266, item 6) on a data dir filled to 100%: this route answered
-    #: 507 and the app became unopenable, while every read endpoint behind it
-    #: was answering 200 perfectly well. Unlocking is a password check and an
-    #: in-memory token; the only writes near it are a vault row on the first
-    #: unlock after an upgrade and an audit line, and neither is worth the
-    #: notebook. Both are committed separately now so a failure costs only
-    #: itself, and only an out-of-space failure is swallowed: anything else
-    #: is still a real fault and still raised.
+    #: **A full disk must not lock you out of your own notebook** (INBOX 266,
+    #: item 6: 507 here on a full data dir while every read answered 200).
+    #: The vault row and the audit line are committed separately, so a failure
+    #: costs only itself, and only an out-of-space one is swallowed.
     try:
         session.commit()  # the vault row, when open_with had to create one
     except Exception as exc:
@@ -1116,12 +1124,8 @@ def _finish_unlock(
     if vault_open:
         vault.grant(token)
     _grant_media(request, response, token)
-    if is_another_device(request):
-        _network_tokens.intersection_update(_active_tokens)
-        _network_tokens.add(token)
     if device:
         lantrust.settle(device)
-        _device_tokens[token] = lantrust.device_hash(device)
         lantrust.touch_device(config.data_dir, device, _client_key(request))
     return {"token": token, "vault_open": vault_open}
 

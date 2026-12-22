@@ -42,7 +42,7 @@
     setLabel(button, label);
     if (keys) {
       const kbd = document.createElement("kbd");
-      kbd.textContent = keys;
+      kbd.textContent = chordLabel(keys);
       button.append(kbd);
     }
     if (title) button.title = title;
@@ -190,7 +190,7 @@
         //: the popover its marker opens; a topic's only, since a note node
         //: already has the notebook's note behind it.
         if (mapNode.kind === "note" && Number.isInteger(mapNode.data?.ref_id)) {
-          sub("Edit the note's text…", "Change the notebook's note from here; Ctrl+Z undoes it", () =>
+          sub("Edit the note's text…", `Change the notebook's note from here; ${keysOr("undo", "Undo")} takes it back`, () =>
             wbMapOpenNote(mapNode.id, wbInstances.query(`.wb-object[data-id="${mapNode.id}"]`)));
         }
         if (!WB_MAP_REFERENCE_KINDS.has(mapNode.kind)) {
@@ -199,7 +199,7 @@
             hasNote ? "Or press the note mark on the topic" : "Longer text behind the topic, shown when you open it",
             () => wbMapOpenNote(mapNode.id, wbInstances.query(`.wb-object[data-id="${mapNode.id}"] .wb-map-note`)));
           if (hasNote) {
-            sub("Remove the note", "The topic stays; Ctrl+Z brings the note back", async () => {
+            sub("Remove the note", `The topic stays; ${keysOr("undo", "Undo")} brings the note back`, async () => {
               await wbMapSetNodeStyle(mapNode, { note: null });
               renderWhiteboardNow();
               wbAnnounce("Note removed.");
@@ -210,7 +210,7 @@
         sub(mapNode.data?.callout ? "Change the callout…" : "Add a callout…", "A few words in a bubble over this topic", () =>
           wbMapEditCallout(mapNode));
         if (mapNode.data?.callout) {
-          sub("Remove the callout", "The topic stays; Ctrl+Z brings it back", () =>
+          sub("Remove the callout", `The topic stays; ${keysOr("undo", "Undo")} brings it back`, () =>
             wbMapSetExtra(mapNode, { callout: null }, "Callout removed."));
         }
         wbMapLazy.stickyMenuItems(sub, mapNode);
@@ -218,7 +218,7 @@
         const labelled = Boolean(mapNode.data?.labels?.length);
         sub(labelled ? "Change the labels…" : "Add labels…", "Short tags drawn under this topic", () => wbMapEditLabels(mapNode));
         if (labelled) {
-          sub("Remove the labels", "The topic stays; Ctrl+Z brings them back", () =>
+          sub("Remove the labels", `The topic stays; ${keysOr("undo", "Undo")} brings them back`, () =>
             wbMapSetExtra(mapNode, { labels: null }, "Labels removed."));
         }
         //: Markers (MINDMAP_PLAN decision 34): priority, progress, a flag, icons.
@@ -345,7 +345,7 @@
         if (!rooted && mapNode.data?.summary) {
           sub("Change the summary…", "The words beside the brace", () =>
             wbMapAskStructureWords(mapNode, "summary", "What do these topics come to? A few words beside them.", "Change the summary"));
-          sub("Remove the summary", "The topics stay; Ctrl+Z brings it back", () =>
+          sub("Remove the summary", `The topics stay; ${keysOr("undo", "Undo")} brings it back`, () =>
             wbMapSetStructure(mapNode, { summary: null, summary_span: null }, "Summary removed."));
         } else if (!rooted) {
           sub("Summarise this topic…", "A brace beside it with your words; select several side by side to summarise them together", () =>
@@ -361,7 +361,7 @@
           sub(count ? `${said} (${count}${yours ? ", yours" : ""})` : said, yours ? "Takes yours back; or press it on the topic" : "Adds yours; or press it on the topic", () => wbMapStampSet(mapNode, name, "toggle"));
         }
         if (Object.keys(mapNode.data?.stamps || {}).length) {
-          sub("Clear the stamps", "Every count on this topic; Ctrl+Z brings them back", () =>
+          sub("Clear the stamps", `Every count on this topic; ${keysOr("undo", "Undo")} brings them back`, () =>
             wbMapSetExtra(mapNode, { stamps: null, stamped: null }, "Stamps cleared."));
         }
       });

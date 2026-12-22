@@ -37,6 +37,7 @@ def test_ollama_chat_connects_with_a_short_limit(monkeypatch):
 
     monkeypatch.setattr("tessellate.ai.ollama_client.requests.post", fake_post)
     client = ollama_client.OllamaClient(base_url="http://localhost:11434")
+    monkeypatch.setattr(client, "show", lambda model: {})
     monkeypatch.setattr(client, "runtime_options", lambda model, mode=None: {})
     monkeypatch.setattr(client, "request_extras", lambda mode, model: {})
     client.chat("m", [{"role": "user", "content": "hello"}])

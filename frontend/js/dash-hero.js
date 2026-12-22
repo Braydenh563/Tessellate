@@ -170,9 +170,10 @@
     if (!saved) {
       if (!last) return false; // a later choice is still being stored
       show(before);
-      toast("The dashboard greeting was not saved. Try again.", true, { action: ["Try again", () => setVoice(persona)] });
+      toast("The dashboard greeting was not saved. Try again.", true, { about: "greeting", action: ["Try again", () => setVoice(persona)] });
       return false;
     }
+    toast.over("greeting");
     //: Named here: the automatic step's toast read "empty to Coach".
     pushRequestUndo("Greeting voice", "/preferences", "PUT", { dashboard_persona: before }, { dashboard_persona: persona }, async () => {
       prefsCache = await apiJson("/preferences").catch(() => prefsCache);
@@ -280,9 +281,10 @@
       if (!saved) {
         if (!last) return; // a later choice carries this one with it and is still to be stored
         show(before);
-        toast("The clock's look was not saved. Try again.", true, { action: ["Try again", () => save(look)] });
+        toast("The clock's look was not saved. Try again.", true, { about: "clock-look", action: ["Try again", () => save(look)] });
         return;
       }
+      toast.over("clock-look");
       pushRequestUndo("Dashboard clock look", "/preferences", "PUT", { dashboard_hero: before }, { dashboard_hero: look }, async () => {
         prefsCache = await apiJson("/preferences").catch(() => prefsCache);
         dress();

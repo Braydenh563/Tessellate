@@ -1322,9 +1322,9 @@ progress:indeterminate::-moz-progress-bar {
   margin-bottom: var(--space-1);
 }
 /* A list inside an item sits right under it, not a paragraph's gap away. */
-.answer li > :is(ul, ol),
-.bubble-answer li > :is(ul, ol),
-.dash-body li > :is(ul, ol) {
+.answer li > ul, .answer li > ol,
+.bubble-answer li > ul, .bubble-answer li > ol,
+.dash-body li > ul, .dash-body li > ol {
   margin-block-end: 0;
 }
 .answer code {
@@ -1411,9 +1411,15 @@ progress:indeterminate::-moz-progress-bar {
 .dash-body del {
   opacity: 0.7;
 }
+/* The words hang: a long item's second line starts under its words, not under its box (the owner, 2026-12-22). The box
+   stands in the 1.6em before them, which a list under the item gives back. */
 .md-task {
   list-style: none;
   margin-left: -1.1rem;
+  padding-inline-start: 1.6em;
+}
+.md-task > :is(input:first-child, .cm-md-task-hit:first-child, ul, ol) {
+  margin-inline-start: -1.6em;
 }
 /* What is under a task starts at the task's words, not at its box: the task was pulled back to put the box there. */
 .md-task > :is(ul, ol) > li {
@@ -1432,7 +1438,7 @@ progress:indeterminate::-moz-progress-bar {
 .md-ol-1-paren > li::marker { content: counter(list-item) ") "; }
 .md-task input {
   width: auto;
-  margin-right: var(--space-2);
+  margin-right: 0.5em;
   vertical-align: middle;
 }
 /* A rendered task's box is always disabled (navigation.js), so it is a mark,
@@ -1475,6 +1481,31 @@ input.md-task-inline:disabled,
   color: var(--muted);
   text-decoration: line-through;
   text-decoration-color: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+/* A list inside a note's text (a callout's, a column's) is text: the row's fill, padding and corner are the card's own,
+   and its boxes are the card's marks, not the list's 28px tick. */
+.entry-list .entry-content.entry-content li,
+#entry-list .entry-content.entry-content li {
+  padding: 0;
+  margin-bottom: 0;
+  overflow: visible;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.entry-list .entry-content.entry-content .md-task.md-task,
+#entry-list .entry-content.entry-content .md-task.md-task {
+  padding-inline-start: 1.6em;
+}
+.entry-list:not(#tool-list) .entry-content :is(li, td, th) input[type="checkbox"]:disabled {
+  width: 1.125rem;
+  height: 1.125rem;
+  min-width: 0;
+  min-height: 0;
+  margin-inline-end: var(--space-2);
+  vertical-align: middle;
+  box-shadow: none;
+  cursor: default;
 }
 /* The chat bubble reuses the same block treatments. */
 .bubble-answer h3,
@@ -2059,6 +2090,7 @@ button.chip::after,
    centred, so the row of pills keeps its density and a click 2px above or
    below still lands. Never shorter than the chip itself. */
 .chip-interactive::after,
+.setting-keys::after,
 .entry-more::after,
 .entry-links-more::after,
 #entry-list .menu-wrap > button::after {
@@ -2280,10 +2312,7 @@ button:not(.ghost) > .spinner {
   justify-content: center;
   overflow-y: auto;
   z-index: calc(var(--layer-bar) + 1);
-  background:
-    radial-gradient(600px 400px at 15% 8%, var(--blob-a), transparent 70%),
-    radial-gradient(700px 500px at 85% 90%, var(--blob-b), transparent 70%),
-    var(--page);
+  background: var(--page);
 }
 /* One inset on all four sides, and the field and Unlock one height (40, or
    the 44 touch floor): the card was 13 over the emblem and 21 under the
@@ -2293,6 +2322,35 @@ button:not(.ghost) > .spinner {
   width: min(420px, 90vw);
   padding: var(--space-8);
   text-align: center;
+}
+/* Unlock and setup stand on the opening's ground with no card: the mark, the
+   title, the line under it and the field take the places the mark, the name,
+   the tagline and the bar had while the app opened (00-tokens-shell.css). A
+   prompt over the app is still a card. */
+#lock-overlay:not([data-mode="prompt"]) .lock-card {
+  flex: none;
+  width: min(360px, 100vw - 48px);
+  margin: 0;
+  padding: 0 0 var(--space-8);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  --accent-text: var(--ink);
+  & #lock-title {
+    margin: 0;
+    font-size: var(--text-h1);
+    font-weight: 700;
+    line-height: 34px;
+  }
+  & #lock-message {
+    margin: 0 0 var(--space-6);
+    font-size: var(--text-sm);
+    line-height: 20px;
+  }
+  & input {
+    border-color: var(--muted);
+  }
 }
 .lock-card #lock-error:empty {
   margin-block: 0;
@@ -2386,7 +2444,7 @@ button:not(.ghost) > .spinner {
   }
 }
 
-.lock-card :is(#lock-password, #lock-password-confirm) {
+.lock-card #lock-password, .lock-card #lock-password-confirm {
   block-size: max(var(--target-min), var(--control-h-touch));
   padding-block: 0;
   font-size: var(--text-body);
@@ -6176,6 +6234,8 @@ select {
 .entry-meta.note-meta:not(.is-measuring) > .chip.category {
   flex-shrink: 1;
   min-width: 5em;
+  /* A name shorter than that keeps its own width: "Gifts" had 9px of nothing after it inside its ground. */
+  min-width: calc-size(max-content, min(size, 5em));
 }
 
 @media (max-width: 599.98px) {
@@ -6235,7 +6295,10 @@ select {
 /* Phase 12 decision 7: chips only for state, so the category is its dot and
    its word, as the Timeline's rows already draw it; the pointer inks it. */
 #entry-list .entry-meta.note-meta > .chip.category {
-  padding-inline-start: 0;
+  /* Hung by its own padding: the dot stands on the note's edge at rest, and the ground it takes under the pointer
+     has the same room on both sides (the owner, 2026-12-22: "no horizontal spacing around the colour dot and text"). */
+  padding-inline: var(--space-2);
+  margin-inline-start: calc(-1 * var(--space-2));
   background: none;
   color: var(--muted);
   font-weight: 400;

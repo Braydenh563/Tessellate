@@ -202,17 +202,23 @@ prefsMigrate();
 const SHORTCUT_MAC = /mac|iphone|ipad/i.test(
   (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "",
 );
+
+//: What every request says: who asks, in which space (the server scopes each read to it), and the
+//: person's own shortcuts, so an answer names the keys they set (core/shortcut_keys.py). `api()`
+//: sends it; a call that replaces `api()`'s headers (a FormData body must not carry its JSON
+//: Content-Type) starts from it: one with the token alone filed an import in the wrong space.
+function authHeaders() {
+  return {
+    "X-Auth-Token": authToken(),
+    "X-Workspace-ID": activeSpaceId(),
+    "X-Shortcuts": (SHORTCUT_MAC ? "mac " : "") + encodeURIComponent(prefs.get("keyboardShortcuts", "")),
+  };
+}
 const SHORTCUT_SOURCE = { table: () => ({}) };
 const SHORTCUT_MAC_SYMBOLS = {
   Ctrl: "⌘",
   Alt: "⌥",
   Shift: "⇧",
-  //: Words, not arrow glyphs: a typed arrow is the lint's "glyph standing in
-  //: for an icon" (`tests/test_no_glyph_icons.py`).
-  ArrowLeft: "Left",
-  ArrowRight: "Right",
-  ArrowUp: "Up",
-  ArrowDown: "Down",
   Enter: "Return",
 };
 
@@ -220,11 +226,12 @@ const SHORTCUT_MAC_SYMBOLS = {
 //: "⇧⌘N" on a Mac (Apple's order is Option, Shift, Command, and the
 //: app's Ctrl is Command there: `matchesShortcut` treats the two as one).
 function chordLabel(keys) {
-  if (!keys || !SHORTCUT_MAC) return keys || "";
-  const parts = keys.split("+");
-  const key = parts.pop();
-  const order = ["Alt", "Shift", "Ctrl"];
-  const mods = order.filter((m) => parts.includes(m)).map((m) => SHORTCUT_MAC_SYMBOLS[m]);
+  //: "Left", not "ArrowLeft" and not a glyph (`tests/test_no_glyph_icons.py`).
+  keys = (keys || "").replace("Arrow", "");
+  if (!SHORTCUT_MAC) return keys;
+  //: From the last "+" but one: the key itself may be a plus sign.
+  const key = keys.slice(keys.slice(0, -1).lastIndexOf("+") + 1);
+  const mods = ["Alt", "Shift", "Ctrl"].filter((m) => keys.includes(`${m}+`)).map((m) => SHORTCUT_MAC_SYMBOLS[m]);
   return mods.join("") + (SHORTCUT_MAC_SYMBOLS[key] || key);
 }
 
@@ -233,6 +240,11 @@ function chordLabel(keys) {
 function shortcutHint(action) {
   const entry = SHORTCUT_SOURCE.table()[action];
   return entry ? chordLabel(entry.keys) : "";
+}
+
+//: The keys in a sentence a script writes ("Ctrl+Z puts it back"), or `word` ("Undo puts it back") with none set.
+function keysOr(action, word) {
+  return shortcutHint(action) || word;
 }
 
 //: "Bold" + the action's chord -> "Bold (Ctrl+B)". The one way a title gets

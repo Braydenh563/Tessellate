@@ -1,24 +1,13 @@
-// shortcut-sheet.js: the keyboard shortcut sheet: its lists, rebinding a key, and opening it.
-// Moved out of reveal-targets.js whole for the file size cap (L624); loads right after it in the reveal bundle.
+// shortcut-sheet.js: the list of shortcuts a person can change, in the sheet and in Settings, and changing one.
+// Moved out of reveal-targets.js for the file size cap (L624); in the reveal bundle, with shortcut-fixed.js.
 (() => {
-  //: Moved here from settings-wiring.js and spaces-find.js (the boot gzip budget): the
-  //: shortcut sheet and the New space dialog open only by a click or a chord, through
-  //: stand-ins (lazy-entries.js) and the rows above.
-  function renderShortcutList() {
-    for (const listId of SHORTCUT_LIST_IDS) {
-      const list = $(listId);
-      if (list) buildShortcutList(list);
-    }
-  }
-
-  //: Keys that never reach a page, in a browser or in Windows: bound to one, an action could not be pressed.
-  const TAKEN_KEYS = new Set(["Ctrl+N", "Ctrl+T", "Ctrl+W", "Ctrl+Shift+T", "Ctrl+Shift+W", "Ctrl+Tab", "Ctrl+Shift+Tab", "Alt+F4", "Alt+Tab", "Alt+Space"]);
-
-  //: While rebinding, this runs before everything else and swallows the keypress: otherwise pressing Ctrl+K to rebind
-  //: it would also open the palette you're trying to move. Delete leaves the action with no key.
+  // While rebinding, this handler runs before everything else and swallows the
+  // keypress: otherwise pressing Ctrl+K to rebind it would also open the
+  // palette you're trying to move.
   function captureShortcutKey(event) {
     //: Only while the row being changed holds the focus: Settings closed mid-change took the next letter typed anywhere.
-    const left = event.target?.closest?.(".shortcut-key")?.closest("[data-shortcut]")?.dataset.shortcut !== capturingShortcut;
+    //: Tab and Shift+Tab leave the row as they do anywhere: taken as a chord, they left the keyboard no way off the list.
+    const left = event.key === "Tab" || event.target?.closest?.(".shortcut-key")?.closest("[data-shortcut]")?.dataset.shortcut !== capturingShortcut;
     if (left || event.key === "Escape") {
       capturingShortcut = null;
       setShortcutStatus("");
@@ -27,23 +16,40 @@
     }
     const combo = comboFromEvent(event);
     if (!combo) return true; // still holding modifiers
-    const cleared = combo === "Delete" || combo === "Backspace";
-    const clash = Object.entries(shortcuts).find(([otherId, def]) => otherId !== capturingShortcut && def.keys === combo);
-    if (clash || TAKEN_KEYS.has(combo)) {
+    //: Backspace alone takes the keys away: it is never a shortcut of its own.
+    setShortcutKeys(capturingShortcut, combo === "Backspace" ? "" : combo);
+    return true;
+  }
+
+  //: The one place a binding changes (a press, Remove, back to the default): "" is no keys at all.
+  function setShortcutKeys(id, combo) {
+    const clash = combo && Object.entries(shortcuts).find(([otherId, def]) => otherId !== id && def.keys === combo);
+    if (clash) {
       // Refuse rather than silently stealing it, two actions on one key means
       // one of them quietly stops working.
       setShortcutStatusError(true);
-      setShortcutStatus(clash ? `${combo} is already used for "${clash[1].label}".` : `${combo} is kept by the browser or Windows and does not reach the app.`);
-      return true;
+      setShortcutStatus(`${chordLabel(combo)} is already used for "${clash[1].label}".`);
+      return;
     }
-    const { label } = shortcuts[capturingShortcut];
-    shortcuts[capturingShortcut].keys = cleared ? "" : combo;
+    shortcuts[id].keys = combo;
     saveShortcutOverrides();
     capturingShortcut = null;
     setShortcutStatusError(false);
-    setShortcutStatus(cleared ? `No key for: ${label}.` : `Set to ${combo}.`);
+    setShortcutStatus(combo ? `Set to ${chordLabel(combo)}.` : "Keys removed. Press the row's keys to set new ones.");
     renderShortcutList();
-    return true;
+  }
+
+  function renderShortcutList() {
+    for (const listId of SHORTCUT_LIST_IDS) {
+      const list = $(listId);
+      if (!list) continue;
+      //: The rows are drawn again: a focus inside one goes back to the same row's keys, never to the page.
+      const held = document.activeElement?.closest?.(`#${listId} [data-shortcut]`)?.dataset.shortcut;
+      buildShortcutList(list);
+      if (held) list.querySelector(`[data-shortcut="${held}"] .shortcut-key`).focus();
+    }
+    for (const list of document.querySelectorAll("[data-fixed-keys]")) renderFixedKeys(list);
+    renderChordShortcutRows($("shortcut-list-jump"), true);
   }
 
   //: The rebindable keys by what they are for: thirty-five rows in one run had
@@ -85,8 +91,8 @@
       change.className = "ghost small quiet shortcut-key";
       change.type = "button";
       const combo = document.createElement("kbd");
-      combo.textContent = capturing ? "Press keys…" : def.keys.replace("Arrow", "") || "No key";
-      combo.classList.toggle("muted", !capturing && !def.keys);
+      const said = chordLabel(def.keys) || "No keys";
+      combo.textContent = capturing ? "Press keys…" : said;
       if (capturing) combo.classList.add("capturing");
       //: A pencil says the keys are the way to change them (INBOX 1300 C22).
       const pen = document.createElement("i");
@@ -96,16 +102,14 @@
       change.title = capturing ? "Cancel" : "Change";
       change.setAttribute(
         "aria-label",
-        capturing ? `Cancel changing the shortcut for: ${def.label}` : `Change the shortcut for: ${def.label}, now ${def.keys || "no key"}`
+        capturing ? `Cancel changing the shortcut for: ${def.label}` : `Change the shortcut for: ${def.label}, now ${said}`
       );
       change.addEventListener("click", () => {
         capturingShortcut = capturingShortcut === id ? null : id;
         setShortcutStatus(
-          capturingShortcut ? "Press the keys you want, Delete for no key, or Escape to cancel." : ""
+          capturingShortcut ? "Press the keys you want, Backspace for no keys, or Escape to cancel." : ""
         );
         renderShortcutList();
-        //: The list was redrawn: the focus goes back to the same row's keys.
-        list.querySelector(`[data-shortcut="${id}"] .shortcut-key`)?.focus();
       });
 
       const label = document.createElement("span");
@@ -120,102 +124,25 @@
         revert.className = "ghost small quiet icon-only";
         revert.type = "button";
         setLabel(revert, "ph:arrow-counter-clockwise");
-        revert.title = `Back to ${DEFAULT_SHORTCUTS[id].keys}`;
+        revert.title = `Back to ${chordLabel(DEFAULT_SHORTCUTS[id].keys)}`;
         revert.setAttribute("aria-label", revert.title);
-        revert.addEventListener("click", () => {
-          const taken = Object.values(shortcuts).find((other) => other !== def && other.keys === DEFAULT_SHORTCUTS[id].keys);
-          setShortcutStatusError(Boolean(taken));
-          setShortcutStatus(taken ? `${taken.keys} is already used for "${taken.label}".` : "");
-          if (taken) return;
-          shortcuts[id].keys = DEFAULT_SHORTCUTS[id].keys;
-          saveShortcutOverrides();
-          renderShortcutList();
-        });
+        revert.addEventListener("click", () => setShortcutKeys(id, DEFAULT_SHORTCUTS[id].keys));
         li.append(revert);
+      }
+      //: While its keys are being changed the row also offers none at all.
+      if (capturing && def.keys) {
+        const none = document.createElement("button");
+        none.className = "ghost small quiet";
+        none.type = "button";
+        none.textContent = "Remove keys";
+        none.setAttribute("aria-label", `Remove the keys for: ${def.label}`);
+        none.addEventListener("click", () => setShortcutKeys(id, ""));
+        li.append(none);
       }
       li.append(change);
     }
     //: Thirty-five rows: typed to (row 1643, `listFilter`; the sets' names leave while it is, in the stylesheet).
     listFilter(list, { label: "Filter shortcuts", rows: ":scope > li[data-shortcut]" })?.refresh();
   }
-
-  function openShortcuts() {
-    //: **The "t then" rows come from the chord's own tables** (L-world-class-120:
-    //: "the sheet must be generated from the table"). They were typed into the
-    //: sheet and listed ten of the chord's keys after the tables had grown to
-    //: seventeen; `TAB_JUMP_KEYS` and `CHORD_ACTIONS` are what the keyboard and
-    //: the chord guide read, so a key added there is on the sheet too.
-    function renderChordShortcutRows(list) {
-      if (!list || typeof TAB_JUMP_KEYS === "undefined" || typeof CHORD_ACTIONS === "undefined") return;
-      const actions = Object.entries(CHORD_ACTIONS);
-      const groups = [
-        ["Go to", Object.entries(TAB_JUMP_KEYS).map(([key, tab]) => [key, tab[0].toUpperCase() + tab.slice(1)]).concat(actions.filter(([, a]) => a.group === "go").map(([key, a]) => [key, a.label]))],
-        ["Do", actions.filter(([, a]) => a.group !== "go").map(([key, a]) => [key, a.label])],
-      ];
-      list.replaceChildren();
-      for (const [verb, rows] of groups) {
-        const li = document.createElement("li");
-        const keys = document.createElement("span");
-        keys.className = "shortcut-keys";
-        const first = document.createElement("kbd");
-        first.textContent = "t";
-        keys.append(first, " then ");
-        rows.forEach(([key], n) => {
-          if (n) keys.append("/");
-          const kbd = document.createElement("kbd");
-          kbd.textContent = key;
-          keys.append(kbd);
-        });
-        const what = document.createElement("span");
-        what.textContent = `${verb}: ${rows.map(([, label]) => label).join(" / ")}`;
-        li.append(keys, what);
-        list.append(li);
-      }
-    }
-
-    surfaceBuild("shortcuts");
-    capturingShortcut = null;
-    setShortcutStatus("");
-    renderShortcutList();
-    //: **The editor's rows come from the editor's own table**
-    //: (DOCUMENTS_PLAN Phase 4 item 4: "a `?` shortcut sheet generated from the
-    //: same table so the two cannot disagree"). documents.js is lazily loaded,
-    //: so the section says where its contents are rather than sitting empty
-    //: when this dialog is opened before that bundle has ever been fetched.
-    renderChordShortcutRows($("shortcut-list-chord"));
-    ensureModule("appPalette").then(() => renderToolShortcutList($("shortcut-list-tools")));
-    const editorList = $("shortcut-list-documents");
-    const editorNote = $("shortcut-list-documents-note");
-    if (editorList && typeof renderDocShortcutSheet === "function") {
-      renderDocShortcutSheet(editorList);
-      editorNote?.classList.add("hidden");
-    } else if (editorNote) {
-      editorNote.classList.remove("hidden");
-    }
-    //: The board's rows, from the board's own table (whiteboard-commands.js),
-    //: and the section scrolled into view when "?" was pressed on a board.
-    const boardList = $("shortcut-list-whiteboard");
-    const boardNote = $("shortcut-list-whiteboard-note");
-    const onBoard = typeof wbCommandsLive === "function" && wbCommandsLive();
-    if (boardList && typeof renderWbShortcutSheet === "function") {
-      renderWbShortcutSheet(boardList);
-      boardNote?.classList.add("hidden");
-    } else if (boardNote) {
-      boardNote.classList.remove("hidden");
-    }
-    //: Audit 1028 S58: what opened the sheet gets focus back when it closes.
-    const overlay = $("shortcuts-overlay");
-    if (overlay.classList.contains("hidden")) overlay.returnFocus = document.activeElement;
-    overlay.classList.remove("hidden");
-    if (onBoard) $("shortcut-head-whiteboard")?.scrollIntoView({ block: "start" });
-    $("shortcuts-close").focus();
-  }
-
-  //: Closed, the sheet's lists were 240 idle nodes; `openShortcuts` draws them again (L676). `closeShortcuts`
-  //: announces `sheet-closed` on every path that closes the sheet (the router's and the tour's go through it).
-  document.addEventListener("sheet-closed", () => {
-    const overlay = $("shortcuts-overlay");
-    if (overlay.classList.contains("hidden")) for (const list of overlay.querySelectorAll(".shortcut-list")) list.replaceChildren();
-  });
-  Object.assign(window, { captureShortcutKey, openShortcuts, renderShortcutList });
+  Object.assign(window, { captureShortcutKey, renderShortcutList });
 })();

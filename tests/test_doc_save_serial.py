@@ -53,6 +53,7 @@ function docEolApply(t) { return t; } // LF in, LF out (L-documents-2125)
 function docSetStatusText(node, t) { node.textContent = t; }
 function docStampSaved() {}
 function toast() {}
+toast.over = () => {};
 function docRunAfterSave() {}
 function docMaxChars() { return 1e9; } // the type's own limit (L-documents-291); far above these texts
 function docEolApply(t) { return t; } // the file's own line ending (documents-cm-load.js): these texts have plain line feeds

@@ -73,7 +73,7 @@ def test_the_section_says_what_it_does_the_hidden_bar_and_what_try_does_before_i
     html = _text("frontend", "surfaces", "settings.html")
     box = html.split('id="web-clip-box"', 1)[1].split("</details>", 1)[0]
     assert "Save the page you are reading in your browser as a note" in box
-    assert "Ctrl+Shift+B" in box and "Cmd+Shift+B" in box
+    assert "Ctrl+Shift+B" in box  # the browser's own key: a Mac page writes it ⇧⌘B (settings-wiring.js)
     assert "Try it opens that small window on a made-up page" in box
     assert "Nothing is saved until you press Save as a note" in box
 

@@ -25,6 +25,17 @@ from pathlib import Path
 
 from tessellate.core import backup_turn, clock
 from tessellate.core import paths
+from tessellate.core.backup_records import (
+    ORIGINS,
+    age_hours,
+    forget_record,
+    keep_when_making,
+    own,
+    past_keep,
+    read_record,
+    record_path,
+    write_record,
+)
 from tessellate.core.logbuffer import safe_value
 
 KEEP_BACKUPS = 10
@@ -34,49 +45,9 @@ KEEP_BACKUPS = 10
 BACKUP_EVERY_HOURS = 24
 
 
-#: What made a backup, in the words its row shows (INBOX 805, the owner:
-#: "the backups need more file info and details"). Kept in a small record
-#: beside the file (`<name>.json`), not in the name, so every backup taken
-#: before this stays readable and restorable: it just says nothing about
-#: where it came from.
-ORIGINS: dict[str, str] = {
-    "daily": "Automatic daily backup",
-    "manual": "Made by you",
-    "update": "Before an update",
-    "restore": "Before a restore",
-    "erase": "Before deleting everything",
-    "skill": "Before a skill run",
-}
-
 #: A skill run's silent snapshot (L-chat-832) is kept this long, then pruned, and not taken again inside it.
 SKILL_SNAPSHOT_HOURS = 24
 SKILL_SNAPSHOT_GAP_MINUTES = 30
-
-
-def _record_path(path: Path) -> Path:
-    return path.with_name(f"{path.name}.json")
-
-
-def _write_record(path: Path, origin: str, checked: bool, **more: str) -> None:
-    """Best-effort: a backup without its record is still a backup. `more` is
-    where a second copy went (`copied_to`) or why it did not (`copy_error`)."""
-    try:
-        _record_path(path).write_text(json.dumps({"origin": origin, "checked": checked, **more}), encoding="utf-8")
-    except OSError:
-        logger.debug("could not write the record beside %s", path.name, exc_info=True)
-
-
-def _read_record(path: Path) -> dict:
-    try:
-        data = json.loads(_record_path(path).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return data if isinstance(data, dict) else {}
-
-
-def forget_record(path: Path) -> None:
-    """Remove a backup's record with it (a delete, a prune)."""
-    _record_path(path).unlink(missing_ok=True)
 
 
 def backups_dir(data_dir: Path) -> Path:
@@ -185,7 +156,7 @@ def list_backups(data_dir: Path) -> list[dict]:
     entries = []
     for index, path in enumerate(backup_files(data_dir)):
         stat = path.stat()
-        record = _read_record(path)
+        record = read_record(path)
         origin = str(record.get("origin") or "")
         entries.append(
             {
@@ -291,15 +262,15 @@ def _copy_aside(destination: Path, target: Path, keep: int) -> None:
     except OSError as exc:
         partial.unlink(missing_ok=True)
         raise OSError(f"could not copy to {target}: {exc.strerror or exc}") from exc
-    record = _record_path(destination)
+    record = record_path(destination)
     if record.exists():
         shutil.copyfile(record, target / record.name)
     copies = sorted(
         (p for p in _snapshots(target) if p.is_file() and p.stat().st_size > 0), key=_newest_key, reverse=True
     )
-    for old in copies[max(0, keep) :]:
+    for old in past_keep(copies, keep):
         old.unlink(missing_ok=True)
-        _record_path(old).unlink(missing_ok=True)
+        record_path(old).unlink(missing_ok=True)
 
 
 class BackupStopped(Exception):  # noqa: N818  # a request honoured, not a fault
@@ -338,6 +309,7 @@ def backup_now(  # noqa: ANN001
     #: `run` is the `jobruns.Run` of the caller, when it has one: the steps
     #: and lines the Background tasks row shows while this works.
     run = run if run is not None else _NoRun()
+    keep = keep_when_making(origin, keep)
     aside = copy_dir(data_dir)
     run.plan(["Copy the database", "Check the copy"] + (["Copy to your folder"] if aside else []) + ["Remove old backups"])
     run.say("Copying the database.")
@@ -370,12 +342,12 @@ def backup_now(  # noqa: ANN001
         run.step(2)
         halt()
         more = _second_copy(destination, origin, aside, keep, run)
-        _write_record(destination, origin, checked=True, **more)
+        write_record(destination, origin, checked=True, **more)
     except BackupStopped:
         _discard_partial(plain)
         _discard_partial(partial)
         destination.unlink(missing_ok=True)
-        _record_path(destination).unlink(missing_ok=True)
+        record_path(destination).unlink(missing_ok=True)
         raise
     except BaseException:
         _discard_partial(plain)
@@ -429,7 +401,7 @@ def _second_copy(destination: Path, origin: str, aside, keep: int, run) -> dict[
     if aside is None:
         return more
     run.say(f"Copying to {aside}.")
-    _write_record(destination, origin, checked=True)  # the record the copy carries
+    write_record(destination, origin, checked=True)  # the record the copy carries
     try:
         _copy_aside(destination, aside, keep)
         more["copied_to"] = str(aside)
@@ -580,11 +552,12 @@ def forget_boot_check(db_path: Path) -> None:
 
 
 def prune(data_dir: Path, keep: int = KEEP_BACKUPS) -> int:
-    """Delete every backup past the newest `keep`. Returns how many were
+    """Delete every backup past the newest `keep` (and, apart, a device's or a skill run's past
+    their own count). Returns how many were
     removed, so a caller changing the limit can say how much that freed up
     rather than the user having to reload the list to find out."""
     _expire_skill_snapshots(data_dir)
-    stale = backup_files(data_dir)[max(0, keep) :]
+    stale = past_keep(backup_files(data_dir), keep)
     for path in stale:
         path.unlink(missing_ok=True)
         forget_record(path)
@@ -592,15 +565,11 @@ def prune(data_dir: Path, keep: int = KEEP_BACKUPS) -> int:
     return len(stale)
 
 
-def _age_hours(path: Path) -> float:
-    return (clock.utc() - datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)).total_seconds() / 3600
-
-
 def _expire_skill_snapshots(data_dir: Path) -> None:
     """A skill run's snapshot is a short-lived safety net: past its window it goes,
     and it never takes one of the regular backups' places for long."""
     for path in backup_files(data_dir):
-        if _read_record(path).get("origin") == "skill" and _age_hours(path) > SKILL_SNAPSHOT_HOURS:
+        if read_record(path).get("origin") == "skill" and age_hours(path) > SKILL_SNAPSHOT_HOURS:
             path.unlink(missing_ok=True)
             forget_record(path)
 
@@ -612,7 +581,7 @@ def skill_snapshot(db_path: Path, data_dir: Path, keep: int = KEEP_BACKUPS) -> P
         if not Path(db_path).exists():
             return None
         for path in backup_files(data_dir):
-            if _read_record(path).get("origin") == "skill" and _age_hours(path) * 60 < SKILL_SNAPSHOT_GAP_MINUTES:
+            if read_record(path).get("origin") == "skill" and age_hours(path) * 60 < SKILL_SNAPSHOT_GAP_MINUTES:
                 return None
         return backup_now(db_path, data_dir, keep, origin="skill")
     except Exception:  # noqa: BLE001  # a snapshot is a courtesy; the run goes on without it
@@ -642,18 +611,14 @@ def _sweep_partials(data_dir: Path) -> None:
 
 def backup_is_due(db_path: Path, data_dir: Path) -> bool:
     """Whether the startup backup should run: there is a database, and no
-    backup newer than `BACKUP_EVERY_HOURS`. Split out so the caller can open
+    backup of the person's own newer than `BACKUP_EVERY_HOURS`. Split out so the caller can open
     the "last run" record only for a backup that is actually taken (INBOX
     438): a start that skips it is not a run."""
     if not db_path.exists():
         return False
-    newest = next(iter(backup_files(data_dir)), None)
+    newest = next(iter(own(backup_files(data_dir))), None)
     if newest is not None:
-        age_hours = (
-            clock.utc()
-            - datetime.fromtimestamp(newest.stat().st_mtime, tz=timezone.utc)
-        ).total_seconds() / 3600
-        if age_hours < BACKUP_EVERY_HOURS:
+        if age_hours(newest) < BACKUP_EVERY_HOURS:
             return False
     return True
 

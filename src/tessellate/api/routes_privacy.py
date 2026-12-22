@@ -74,7 +74,7 @@ def _model_server(config: ConfigManager) -> dict:
     scope = egress.scope_of(host) if host else "this_computer"
     where = _SCOPE_WORDS[scope]
     if scope == "this_computer":
-        note = "Your notes are read by a model on this computer."
+        note = "When a model reads your notes, it does so on this computer."
     else:
         note = (
             f"Your notes are sent to the model server at {host}"

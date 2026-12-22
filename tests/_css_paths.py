@@ -42,6 +42,8 @@ CSS_FILES = [
     CSS_DIR / "10-responsive.css",
     #: Not linked by index.html: loaded with the Library bundle (app.js
     #: `LAZY_MODULES.library`), and so after every file above.
+    #: The task box, listed before it in the same bundle.
+    CSS_DIR / "read-tasks-lazy.css",
     CSS_DIR / "library-lazy.css",
     #: The OCR workspace (`LAZY_MODULES.libraryOcr`), after the Library's.
     CSS_DIR / "ocr-lazy.css",

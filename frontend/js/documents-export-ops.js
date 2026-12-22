@@ -336,7 +336,7 @@
     await archive();
     offerUndo(
       `Archived “${clipText(doc.title || "Untitled", 40)}”`,
-      "Archived. It is in the Library's Shelved filter.",
+      "Archived. It is in the Library, under Archived.",
       async () => {
         await apiJson(`/documents/${doc.id}/unarchive`, { method: "PUT" });
         await loadDocuments(doc.id);

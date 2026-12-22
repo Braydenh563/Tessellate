@@ -13,7 +13,8 @@ from __future__ import annotations
 from tessellate.ai import help_targets, spelling
 from tessellate.ai.help_topics_core_mid import MID_TOPICS
 from tessellate.ai.help_topics_core_tail import TAIL_TOPICS
-from tessellate.ai.help_topics_more import MORE_TOPICS
+from tessellate.ai.help_topics_more import MORE_TOPICS, TOPIC_META
+from tessellate.core.shortcut_keys import Topic
 
 # One factual entry per feature area, the model's *only* source of facts
 # about the app, and what Settings, Help lists (`#settings-help`, drawn from
@@ -104,8 +105,8 @@ HELP_TOPICS: list[dict] = [
             "and after it reads a web page or a clipped or imported note, so "
             "does every change and web request. "
             "Conversations save and rename in the sidebar; the same agent pops "
-            "open over any tab with Ctrl/Cmd+Shift+A (from More on a phone), "
-            "runs with no model, numbers its answers like Chat's, and Ctrl+Z takes back its last write. "
+            "open over any tab with {keys:askAgent} (from More on a phone), "
+            "runs with no model, numbers its answers like Chat's, and {keys:undo} takes back its last write. "
             "While an answer is coming, "
             "the line under it says what is happening: Reaching Atlas, Reading "
             "your notes, Waking the model, Atlas is thinking, Atlas is writing, "
@@ -335,7 +336,7 @@ HELP_TOPICS: list[dict] = [
             "appear in the Library's Images sub-tab. A board's background colour "
             "and image are kept with the board. Board, Share and save, Export saves a PNG (1x, 2x "
             "or 3x, with a transparent background if you like), JPG, WebP, SVG or PDF named "
-            "after the board (PDF: A4 or Letter, per frame or tiled), a zip with its notes, or Copy image (also in Ctrl+K) puts the picture on the clipboard, and Copy as SVG in Ctrl+K puts the SVG there as text (right-click a selection for Export selection, Copy as image and Copy as SVG). Paste text from another app onto a board: a link "
+            "after the board (PDF: A4 or Letter, per frame or tiled), a zip with its notes, or Copy image (also in {keys:palette}) puts the picture on the clipboard, and Copy as SVG in {keys:palette} puts the SVG there as text (right-click a selection for Export selection, Copy as image and Copy as SVG). Paste text from another app onto a board: a link "
             "becomes a link box, one line a text box, a list a grid of stickies. "
             "In the command palette over a board, say what to do with the "
             'selection (or the whole board): "arrange as a grid of 3", '
@@ -360,19 +361,19 @@ HELP_TOPICS: list[dict] = [
         "id": "files-images",
         "keywords": ("image", "photo", "caption", "ocr", "vision", "scan", "pdf", "file upload"),
         "body": (
-            "Every image is read automatically, up to three ways: an AI caption of what it shows, a vision-model "
-            "transcription of any text in it, and Tesseract OCR (or RapidOCR) if that's installed: all editable and searchable. "
-            "While one runs, the picture's tile and the open viewer show a Reading or Captioning chip. "
-            "A scanned PDF is rasterised page-by-page and read by an OCR model "
-            "(no Tesseract needed); you can pick the model or leave it automatic. In Files, Text opens the words read from a file and Read this reads it; a wide "
-            "window shows the file you point at beside the list, with its first page, its words and where it is used. A "
-            "picture placed on a board or map is the exception: it stays on the board, "
-            "unlisted, unsearched and unread, until you right-click it and choose Library, Add to the image library, or press Save "
-            "beside Library in Format (then it is filed and read like any other). Captions, under "
-            "More there, draws a saved picture's caption as one muted line under it: on a "
-            "board, under the pictures in a note's popup in the Graph and its timeline "
-            "view, and the popup's menu has the same Show picture captions switch. A "
-            "file attached to a note says nothing."
+            "Every image is read automatically, up to three ways: an AI caption of what it shows, a vision-model transcription of"
+            " any text in it, and Tesseract OCR (or RapidOCR) if that's installed: all editable and searchable. While one runs, "
+            "the picture's tile and the open viewer show a Reading or Captioning chip. The viewer says how sure Tesseract was of "
+            "its text. Add a picture or file by pasting it on the Library, dropping it in the window, or Upload a file in the "
+            "command palette. One pasted into something not saved yet stays on this device, through a reload, until you save. A "
+            "scanned PDF is rasterised page-by-page and read by an OCR model (no Tesseract needed); you can pick the model or "
+            "leave it automatic. In Files, Text opens the words read from a file and Read this reads it; a wide window shows the "
+            "file you point at beside the list, with its first page, its words and where it is used. A picture placed on a board "
+            "or map is the exception: it stays on the board, unlisted, unsearched and unread, until you right-click it and choose"
+            " Library, Add to the image library, or press Save beside Library in Format (then it is filed and read like any "
+            "other). Captions, under More there, draws a saved picture's caption as one muted line under it: on a board, under "
+            "the pictures in a note's popup in the Graph and its timeline view, and the popup's menu has the same Show picture "
+            "captions switch. A file attached to a note says nothing."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -489,10 +490,10 @@ HELP_TOPICS: list[dict] = [
             "background and slows the graph physics, for a slow or small machine; Auto "
             "switches it on by itself on a machine with 2 cores or 4 GB or fewer, "
             "and On or Off overrides that. The Appearance panel (Pop out at the top, "
-            "or Ctrl+K, Appearance, or right-click the theme button) holds the same settings beside the app, with "
+            "or {keys:palette}, Appearance, or right-click the theme button) holds the same settings beside the app, with "
             "a strip of sections and a Peek button. The sliders' numbers (Zoom, "
             "Corner rounding, Glass blur) type in too. Settings, Appearance has its own row of "
-            "section buttons (Themes, Colour, Type, Effects, Faces) that opens a section and goes to it. Full screen: the top bar's arrows button, F11 (Focus mode on a document) or Ctrl+K."
+            "section buttons (Themes, Colour, Type, Effects, Faces) that opens a section and goes to it. Full screen: the top bar's arrows button, F11 (Focus mode on a document) or {keys:palette}."
         ),
         "badge": {"label": "Appearance", "section": "appearance"},
     },
@@ -518,13 +519,13 @@ HELP_TOPICS: list[dict] = [
             "picture, and the tab in muted text under it; the X beside a row or "
             "Delete takes it off, and Clear this list keeps only where you are), "
             "undo and redo, "
-            "Commands with its Ctrl/Cmd+K hint, and three icons: the agent's "
+            "Commands with its {keys:palette} hint, and three icons: the agent's "
             "mark (crosses, a circle and an arrow, a play drawn up) for the popup agent, the "
             "compass for Atlas the guide, and the magnifying glass for Find "
             "anything (hover one for its name and keys). On this computer a wifi "
             "icon says whether other devices on your network can open the app: "
             "green open, amber closed on this network, plain off; press it (or "
-            "Alt+L) for the switch, the address and the trusted networks. The offline "
+            "{keys:lanPanel}) for the switch, the address and the trusted networks. The offline "
             "badge, the power-saver badge and the running-job slot appear only "
             "when there is something to say; hover or press the first two (or Tab "
             "to one and press Enter) to read what they mean. Settings, Appearance, Status "
@@ -541,32 +542,26 @@ HELP_TOPICS: list[dict] = [
         #: said "g then a letter" until INBOX 410: the chord had been "m" for
         #: months, and the guide was the one place still teaching the old key.
         "body": (
-            "The category list is one Tab stop: "
-            "arrows, Home and End walk it, right arrow: a row's menu. "
-            "Press ? for the full list; Settings, Keyboard shortcuts rebinds any of "
-            "them (press its keys, marked with a pencil, then new ones, or Delete for none; the field "
-            "above the list finds one), and on a Mac "
-            "Cmd works in place of Ctrl. The first Tab offers Skip to the list. Everywhere: Ctrl+K "
-            "the command palette, Ctrl+P find anything, Ctrl+F find on this "
-            "page (in a note you are editing, that note), / jump to search (Chat, Graph: own box), Ctrl+Z undo, "
-            "Ctrl+Shift+Z redo (on a phone, More then Commands opens the "
-            "palette), Alt+Left and Alt+Right back and forward, F2 rename the item you are on, a double-click "
-            "on Notes or Library in the top bar back to its first sub-tab, Ctrl+, "
-            "settings, Ctrl+Shift+L light or dark, Ctrl+Shift+Y show or hide the "
-            "companion, Alt+Shift+S start the screensaver, Ctrl+R or F5 reload, Ctrl+Alt+R reload clearing "
-            "cached files. Make: Ctrl+Shift+N a new note, Alt+N a quick note "
-            "in place, Ctrl+Shift+D a new "
-            "document (in code, Debug), Ctrl+D today's note, Ctrl+Shift+V paste what you copied as a "
-            "new note, Ctrl+Shift+R record a meeting, Alt+L other devices, "
-            "Ctrl+Shift+K the sketch pad, Ctrl+Shift+B the whiteboard. "
-            "Writing: Ctrl+S save, Ctrl+/ the blocks and commands menu (in a "
-            "document it comments the line instead), Ctrl+J Atlas writes at the "
-            "cursor, Ctrl+Shift+E actions for the selected text (a right-click on the selection brings its popup back). AI: "
-            "Ctrl+Shift+A the popup agent (Ctrl+/ away from any writing opens it with the command list; its menu's Open in chat carries the conversation on in Chat), Ctrl+Shift+H ask Atlas about the app, "
-            "Ctrl+Shift+O a new chat, Ctrl+Shift+G agent mode on or off, Ctrl+. "
-            "stop the answer, Ctrl+Shift+P clip a note to your next question. "
-            "Press t then a letter to jump to a tab (m works too); the panel lists "
-            "each letter and takes a click."
+            "The category list is one Tab stop: arrows, Home and End walk it, the right arrow reaches a row's menu. Press ? "
+            "for the full list; Settings, Keyboard shortcuts rebinds any of them (press its keys, marked with a pencil, then "
+            "the new ones, or Remove keys; the field above finds one). A setting with a shortcut shows its keys beside its "
+            "name: press them to change them. On a Mac Cmd is Ctrl. The first Tab offers Skip to the list. Everywhere: "
+            "{keys:palette} the command palette, {keys:findAnything} find anything, {keys:find} find on this page (in a note "
+            "you are editing, that note), / jump to search (Chat, Graph: own box), {keys:undo} undo, {keys:redo} redo (on a "
+            "phone, More then Commands opens the palette), {keys:navigateBack} and {keys:navigateForward} back and forward, "
+            "{keys:renameRow} rename the item you are on, a double-click on Notes or Library in the top bar back to its first "
+            "sub-tab, {keys:settings} settings, {keys:toggleTheme} light or dark, {keys:toggleCompanion} show or hide the "
+            "companion, {keys:screensaver} start the screensaver, Ctrl+R or F5 reload, {keys:forceReload} reload clearing cached files. Make: {keys:newNote} a new "
+            "note, {keys:quickNote} a quick note in place, {keys:newDocument} a new document (in code, Debug), "
+            "{keys:todaysNote} today's note, {keys:pasteNote} paste what you copied as a new note, {keys:recordMeeting} "
+            "record a meeting, {keys:lanPanel} other devices, {keys:quickSketch} the sketch pad, {keys:whiteboard} the "
+            "whiteboard. Writing: {keys:save} save, {keys:editorMenu} the blocks and commands menu (in a document it comments "
+            "the line instead), {keys:inlineAi} Atlas writes at the cursor, {keys:selectionActions} actions for the selected "
+            "text. AI: {keys:askAgent} the popup agent ({keys:editorMenu} away from writing opens its command list; Open in "
+            "chat carries it on in Chat), {keys:askAtlas} ask Atlas about the app, {keys:newChat} a new chat, "
+            "{keys:agentMode} agent mode on or off, {keys:stopAI} stop the answer, {keys:attachNote} clip a note to your next "
+            "question. Press t then a letter to jump to a tab (m works too); the panel lists Go to and Do with each letter, "
+            "marks the tab you are on and takes a click."
         ),
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},
     },
@@ -650,7 +645,7 @@ HELP_TOPICS: list[dict] = [
             "Under Backups, Back up now makes a copy at once, Restore puts one back, and Restore from a file reads a full backup. "
             "Export notebook folder saves each note as markdown with its attachments and a .json file of "
             "every field, plus documents and boards, and From a Tessellate folder reads it back. "
-            "Settings, About, Health names the folder and says how big it is."
+            "Settings, About names the folder, and its Health section says how big it is."
         ),
         "badge": {"label": "Import & export", "section": "data"},
     },
@@ -791,12 +786,12 @@ HELP_TOPICS: list[dict] = [
             "Undo and Redo cover everything you change in your notebook. A deleted "
             "note, board, document, reminder, recording or OCR reading goes to the bin, not gone "
             "for good: restore it from the Library (Filter, Include the bin, or Open "
-            "the bin from Ctrl+K), or press Undo in the toast right after, which also "
+            "the bin from {keys:palette}), or press Undo in the toast right after, which also "
             "has a Go to bin button for a note. Empty the bin, in the bin's strip, clears "
             "everything in it for good, after asking. A deleted picture or file, a past "
             "question, what the notebook learned (even Forget everything), a board "
             "library and a space are kept for two weeks, so Undo brings them back. "
-            "Ctrl/Cmd+Z undoes and Ctrl+Shift+Z or Ctrl+Y redoes; the status bar's "
+            "{keys:undo} undoes and {keys:redo} or Ctrl+Y redoes; the status bar's "
             "Undo and Redo buttons do the same by click, and every step has a "
             "working Redo. Which history they walk depends on where you are: an "
             "open board or mind map has its own, an open document has its own, and "
@@ -808,7 +803,7 @@ HELP_TOPICS: list[dict] = [
             "on purpose: Delete for good and Empty bin, which ask first; sending a "
             "chat message (the chat keeps its own history); asking the model "
             "something (it changes nothing until you accept); and sign-in, lock and "
-            "background work. Inside a text box, in a dialog too, Ctrl+Z undoes your typing, and Escape puts an Undo notice away (Ctrl+Z still undoes it)."
+            "background work. Inside a text box, in a dialog too, Ctrl+Z undoes your typing, and Escape puts an Undo notice away ({keys:undo} still undoes it)."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -834,9 +829,9 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "The microphone icon on the note composer dictates a note using "
             'local Whisper: nothing sent anywhere. "Record a meeting or '
-            "lecture\" (the command palette, Ctrl+Shift+R, or a meeting's Record "
+            "lecture\" (the command palette, {keys:recordMeeting}, or a meeting's Record "
             'into it) and "Voice note" keep the audio as a recording, saved '
-            "every 10 seconds, even with no add-on; closing the recorder keeps "
+            "every 2 seconds, even with no add-on; closing the recorder keeps "
             "it recording in a bar with Pause and Stop. The recorder's "
             "Microphone fold (and Settings, General, Microphone) chooses the "
             "input, noise suppression, echo cancellation and automatic gain; "
@@ -884,7 +879,7 @@ HELP_TOPICS: list[dict] = [
             'who (a title like "Sync with Ana friday 2pm" fills When and '
             "Who from its chips), then opens the meeting as a note with Agenda, Notes, Decisions "
             "and Action items; Start and open recorder does the same and opens the "
-            'recorder, writing into its Notes; press Record in the recorder (Ctrl+Shift+R opens it too). Write an action item as "- [ ] Send the deck '
+            'recorder, writing into its Notes; press Record in the recorder ({keys:recordMeeting} opens it too). Write an action item as "- [ ] Send the deck '
             '@Sam by Friday": @Name is its owner, the plain words its due. '
             "The meeting chip on the note (or its ... menu, Meeting) opens the "
             "meeting sheet: Remind me makes an action item a reminder, asking "
@@ -989,13 +984,13 @@ HELP_TOPICS: list[dict] = [
         "id": "command-palette",
         "keywords": ("command palette", "jump anywhere", "quick actions", "jump to", "answer in the palette"),
         "body": (
-            "Ctrl/Cmd+K opens the command palette: jump to any tab or "
+            "{keys:palette|Commands in the status bar} opens the command palette: jump to any tab or "
             "setting, or run a quick action (new note, new "
             "chat, back up now, toggle the theme, and more) without leaving "
             "the keyboard. Type a note's name and the top three matching "
             "notes are listed under the commands (Enter opens one); its "
             "last row, Search everything "
-            "for, opens Find anything (Ctrl/Cmd+P) with the words already "
+            "for, opens Find anything ({keys:findAnything}) with the words already "
             "searched, for documents, files and the rest. Typed words also find every feature in Tools and "
             "features, every act Chat does (it opens Chat with the words "
             "started) and the matching settings, by what the words mean too "
@@ -1003,7 +998,7 @@ HELP_TOPICS: list[dict] = [
             "letter out offers the nearest, and what you ran for the same words comes first "
             "next time (hover a row to see why it is where it is). "
             "It's a different box from the popup agent "
-            "(Ctrl/Cmd+Shift+A): this one runs fixed commands, that one "
+            "({keys:askAgent}): this one runs fixed commands, that one "
             "answers and acts on an open-ended request. Typed as a "
             'reminder ("remind me friday 9 dentist"), its first row is '
             "that reminder, with its chips under the box; typed as a sum, a conversion or a clock "
@@ -1075,7 +1070,7 @@ HELP_TOPICS: list[dict] = [
             "Tesseract or RapidOCR read it, drag across the words on the page "
             "to select them; Ctrl+C copies them in reading order. Find in what "
             "was read marks every match, and Enter or its arrows step through them. "
-            "Deleting, cleaning up and reading again all undo with Ctrl+Z, "
+            "Deleting, cleaning up and reading again all undo with {keys:undo}, "
             "and a deleted reading goes to the bin. The reader button in the tool row (its dot is "
             "green when it can read) picks the AI document "
             "reader (a model built to transcribe a page), the general vision "
@@ -1131,7 +1126,7 @@ HELP_TOPICS: list[dict] = [
             'renames one). "Changes" shows a version side by side with the one '
             'after it on a wide window. "View" reads an old version '
             'without changing anything; "Restore" puts it back at once and keeps '
-            "the version it replaced: Ctrl+Z or the toast's Undo returns the text "
+            "the version it replaced: {keys:undo} or the toast's Undo returns the text "
             "you had. Rename, archive, a detached note or link and a dictionary "
             "word undo the same way. A stretch of "
             "editing is one entry, holding the text from before it, however many "
@@ -1413,7 +1408,9 @@ HELP_TOPICS.extend([*MID_TOPICS, *TAIL_TOPICS])
 #: **Every Settings section, the companion, the faces and the app's layout**
 #: (INBOX 430): the second half of the reference, in its own module
 #: (help_topics_more.py) so this one stays about how an answer is found.
-HELP_TOPICS.extend(MORE_TOPICS)
+MORE_TOPICS[:] = map(Topic, MORE_TOPICS)
+TOPIC_META.update({topic_id: Topic(meta) for topic_id, meta in TOPIC_META.items()})
+HELP_TOPICS[:] = [*map(Topic, HELP_TOPICS), *MORE_TOPICS]
 help_targets.apply(HELP_TOPICS)  # each tab-level topic rings its own control (L51)
 # The speller reads the help text for the app's own vocabulary (see spelling.set_topic_source).
 spelling.set_topic_source(lambda: [*HELP_TOPICS, *MORE_TOPICS])

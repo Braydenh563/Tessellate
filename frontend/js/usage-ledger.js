@@ -108,18 +108,20 @@
   async function renderCaptureHotkey() {
     const input = $("pref-capture-hotkey");
     if (!input) return;
-    input.value = prefsCache.quick_capture_hotkey || "Ctrl+Alt+N";
+    input.value = prefsCache?.quick_capture_hotkey || "";
     const on = $("pref-capture-hotkey-on");
-    if (on) on.checked = prefsCache.quick_capture_hotkey_on !== false;
+    if (on) on.checked = prefsCache?.quick_capture_hotkey_on !== false;
     const s = await apiJson("/hotkey/status", { silent: true }).catch(() => null);
     const line = $("capture-hotkey-status");
+    //: An empty preference means the server's default (core/hotkey.py), so it is the one that says it.
+    if (s && !input.value) input.value = s.combo || "";
     if (!s || !s.supported) {
       input.disabled = $("pref-capture-hotkey-on").disabled = true;
       line.textContent = s ? s.reason : "";
       return;
     }
     line.textContent = s.registered ? `${s.combo} opens a new note from any app.` : s.reason;
-    line.classList.toggle("warn", Boolean(s.reason) && !s.registered && prefsCache.quick_capture_hotkey_on !== false);
+    line.classList.toggle("warn", Boolean(s.reason) && !s.registered && prefsCache?.quick_capture_hotkey_on !== false);
   }
 
   //: Wired when Settings is built, never by asking for its ids here: this file is preloaded after boot, and

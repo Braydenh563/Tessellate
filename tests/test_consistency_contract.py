@@ -403,8 +403,6 @@ CONTEXTUAL_CHORDS = {
     "renameRow": "renames the list row that has focus; with the palette open no row has it",
     "findAnything": "the other palette; Find anything lists the same commands",
     "search": "focuses the search box of the tab you are on",
-    "undo": "acts on the last change of the surface in front",
-    "redo": "acts on the last undone change of the surface in front",
     "save": "saves whichever editor has focus",
     "selectionActions": "needs a text selection",
     "editorMenu": "needs a focused editing surface",

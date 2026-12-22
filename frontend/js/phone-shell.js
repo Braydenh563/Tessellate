@@ -85,10 +85,10 @@ const emblemArrived = new WeakSet();
 //: script (`scratchpad/ui-sweeps/emblemcost.js`). `arrive` plays the
 //: landing, `still` draws the final frame, `head` (a reply head) skips the
 //: lift.
-function emblemArt(size, { arrive = false, still = false, head = false } = {}) {
+function emblemArt(size, { arrive = false, still = false, head = false, brand = false } = {}) {
   //: The accent worn, which a look's palette sets too; `--accent` before
   //: settings.js runs (test_emblem_boot.py).
-  const accentHex = typeof currentAccentHex === "function"
+  const accentHex = brand ? "#4664f0" : typeof currentAccentHex === "function"
     ? currentAccentHex()
     : getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() ||
       prefs.get("accent-custom", null) ||
@@ -181,8 +181,10 @@ function renderEmblem(holder, size = 34, { animate = false } = {}) {
   //: redraws every emblem and must not replay it, and a new chat builds its
   //: welcome again, so the place is the holder's id where it has one.
   const place = holder.id ? (emblemState.places[holder.id] ??= {}) : holder;
-  const arrive = animate && !emblemArrived.has(place);
-  const art = emblemArt(size, { arrive, still: !animate });
+  //: The lock screen's is the mark the opening has shown since the splash: its own colours, no second entrance.
+  const opening = holder.id === "lock-emblem";
+  const arrive = animate && !opening && !emblemArrived.has(place);
+  const art = emblemArt(size, { arrive, still: !animate, brand: opening });
   holder.appendChild(art);
   if (arrive) {
     emblemArrived.add(place);
@@ -206,7 +208,7 @@ const EMBLEM_SLOTS = [
   // emblem is the dashboard's hero, and a small animated marker on the tabs
   // where the AI is doing something, asked for as "kinda like an ai symbol".
   ["ai-mark", 24, true],
-  ["lock-emblem", 76, true],
+  ["lock-emblem", 64, true],
   ["chat-empty-emblem", 52, true],
   ["graph-empty-emblem", 52, true],
   ["about-emblem", 64, true],
@@ -502,6 +504,7 @@ new MutationObserver((_, seen) => {
   tabFromTop();
 }).observe(document.body, { childList: true });
 new MutationObserver(() => {
+  document.dispatchEvent(new Event("lockscreen")); // shown or gone, for whoever would watch it too (held-files.js)
   if ($("lock-overlay").classList.contains("hidden")) tabFromTop();
 }).observe($("lock-overlay"), { attributes: true, attributeFilter: ["class"] });
 $("skip-link").addEventListener("click", (e) => {

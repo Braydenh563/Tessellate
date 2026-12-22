@@ -121,7 +121,9 @@ def test_a_spinning_fall_at_the_owners_size_rotates_nothing_on_the_overlay_threa
     before = r.sprites.rotations
     took = _throw(r, clock, speed, angle)
     r.stop()
-    assert len(took) > 60  # a new angle most ticks of the flight
+    # a real spread of new angles. Intent moved (L-general-3301): the slower throw's figure turns upright once on the way down
+    # (42 pictures), where it used to swing past upright and back over the floor (99)
+    assert len(took) > 35
     assert r.sprites.rotations == before  # every picture of the fall from the built quarter
     # measured here: 0.3 ms median, before 6.4 (a timing bound loose enough for a busy CI box)
     assert sorted(took)[len(took) // 2] < 3.0

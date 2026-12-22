@@ -61,7 +61,7 @@ def test_a_scroll_moves_it_with_its_panel_in_the_same_frame() -> None:
     follow = _fn("nameMarkBuddyFollow")
     assert "g.el.getBoundingClientRect()" in follow and "box.top + g.dy" in follow
     # A panel drawn again is found again by its path, not lost.
-    assert "document.querySelector(g.sel)" in follow
+    assert "nameMarkBuddyPanelAgain(g);" in follow and "document.querySelector(g.sel)" in _fn("nameMarkBuddyPanelAgain")
 
 
 def test_following_stops_when_the_page_is_still() -> None:
@@ -1659,7 +1659,7 @@ def test_it_perches_on_every_library_view_and_on_a_board_never_in_the_air() -> N
     assert "nmb.fresh = true;" in _fn("nameMarkBuddyViewChanged")
     assert "fresh ? null : [nmb.x, nmb.y]" in _fn("nameMarkBuddyBeat")
     # A panel found again by its path must be the same panel.
-    assert "again.className === g.cls" in _fn("nameMarkBuddyFollow")
+    assert "again.className === g.cls" in _fn("nameMarkBuddyPanelAgain")
     # A peek ignores the bar's own buttons, not a button floating over it.
     assert "if (box.top >= bar) continue;" in _fn("nameMarkBuddyHits")
     # Reflowed over a control on resize, it moves at once.

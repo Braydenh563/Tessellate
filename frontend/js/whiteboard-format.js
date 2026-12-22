@@ -979,7 +979,7 @@
         button.type = "button";
         button.className = "ghost small icon-only";
         button.dataset.wbCmd = id;
-        const words = command.keys ? `${command.label} (${command.keys})` : command.label;
+        const words = command.keys ? `${command.label} (${chordLabel(command.keys)})` : command.label;
         button.title = words;
         button.setAttribute("aria-label", command.label);
         if (command.keys) button.setAttribute("aria-keyshortcuts", command.keys.replace(/Ctrl/g, "Control"));

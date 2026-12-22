@@ -724,7 +724,7 @@
       // would be permanent clutter on a panel that is already busy.
       if (wbBoardBackground().image) {
         if (await confirmDialog("Remove this board's background image?")) {
-          if (await wbSetBackground({ image: null })) toast("Background image removed. Ctrl+Z puts it back.");
+          if (await wbSetBackground({ image: null })) toast(`Background image removed. ${keysOr("undo", "Undo")} puts it back.`);
         }
         return;
       }

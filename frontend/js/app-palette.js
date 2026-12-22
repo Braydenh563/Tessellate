@@ -359,8 +359,9 @@
     //: commands (guesses by the search model) would only sit above it.
     const noteRows = paletteObjectRows(typed);
     const shownCommands = noteRows.length ? commands.filter((row) => row.group !== "Close in meaning") : commands;
-    //: Three words or more is a note's opening (audit 1031 N13): its notes lead, as they do over rows that only mention it.
-    const lead = [typed.split(/\s+/).length > 2, shownCommands.every((row) => row.loose)].includes(true);
+    //: Three words or more is a note's opening (audit 1031 N13): its notes lead, as they do over rows that only mention
+    //: it, unless they are the words of a command's own name: "back up now" is that command (L-general-3233).
+    const lead = [!shownCommands.some((row) => paletteName(row).toLowerCase().includes(lowered)) && typed.split(/\s+/).length > 2, shownCommands.every((row) => row.loose)].includes(true);
     return [...(act ? [act] : []), ...utilityPaletteRows(lowered), ...(lead ? noteRows : []), ...shownCommands, ...(lead ? [] : noteRows), handoff];
   }
 

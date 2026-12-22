@@ -246,7 +246,7 @@
       if (undo?.length) {
         let inverse = undo;
         let taken = null; // the "Undone." chip in the card's place, so Redo puts the card back
-        const gone = (saved = chatHistoryToSend.settle(card, event, "undone")) => (card.replaceWith((taken = toolChip("ph:arrow-counter-clockwise Undone."))), saved);
+        const gone = () => card.isConnected && (card.replaceWith((taken = toolChip("ph:arrow-counter-clockwise Undone."))), chatHistoryToSend.settle(card, event, "undone"));
         const action = again
           ? null
           : pushUndo(
@@ -254,10 +254,12 @@
               () => post(inverse).then(() => gone()),
               async () => {
                 inverse = (await post(steps)).undo || [];
-                taken?.replaceWith(card);
+                taken?.replaceWith(card), follow();
                 await chatHistoryToSend.settle(card, event, "done");
               }
             );
+        const follow = () => renderActCard.follow(steps, card, () => { if (undoStack.includes(action)) settleUndoFromToast(action); gone(); });
+        follow();
         row.appendChild(
           smallButton("Undo", "Take this back", () =>
             run(inverse, () => { if (action) settleUndoFromToast(action); gone(); }, row)
@@ -315,6 +317,12 @@
     if (card.childElementCount) holder.appendChild(card);
     chatScrollToEnd();
   }
+
+  //: An act on one reminder is over once it is undone elsewhere (the bell, the list): its card says so (reminder-follow.js).
+  renderActCard.follow = (steps, card, gone) => {
+    const act = steps?.length === 1 && steps[0].name === "complete_reminder" ? steps[0].arguments : null;
+    if (act?.reminder_id) lazyScript("/js/reminder-follow.js").then(() => followReminder(act.reminder_id, card, (now) => { if (!now.gone && now.done !== (act.done !== false)) gone(); })).catch(() => {});
+  };
 
   //: **The web pages an answer read** (CHAT_PLAN decisions 37 and 66): one
   //: fold under the answer in the Thinking fold's look (`.web-fold`,

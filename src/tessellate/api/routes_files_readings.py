@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import captioning, vision_ocr
+from tessellate.api import reading_sureness
 from tessellate.api import routes_files as rf
 from tessellate.api.downloads import unsealed
 from tessellate.api.routes_files import AttachmentGalleryOut, MediaUploadOut, OcrPageReadOut
@@ -44,6 +45,7 @@ class OcrRangeReadOut(BaseModel):
     read: int = 0
     page_count: int = 0
     message: str = ""
+    sure: dict[int, float] = {}  #: page to how sure the optical reader was of it, 0 to 100
     #: Set by a page reading's delete: the bin row that holds it now, which
     #: Undo restores (`POST /reading-bin/{id}/restore`).
     binned_id: int | None = None
@@ -178,6 +180,7 @@ def _stored_range(key: tuple[str, int] | None) -> OcrRangeReadOut:
         requested=len(pages),
         read=read,
         message=f"{_pages(read)} already read.",
+        sure=reading_sureness.stored(key),
     )
 
 
@@ -489,6 +492,7 @@ class FileReadingOut(BaseModel):
     text: str
     model: str = ""
     ts: str | None = None
+    sure: float | None = None  #: how sure the optical reader was, 0 to 100 (reading_sureness.py)
 
 
 @router.get("/files/readings", response_model=list[FileReadingOut])
@@ -503,13 +507,17 @@ def file_readings(
     409 like the rest of its routes.
     """
     if source == "attachment":
-        rf._existing_attachment(session, id)
+        name = rf._existing_attachment(session, id).filename
     elif source == "upload":
-        rf._existing_upload(session, id)
+        name = rf._existing_upload(session, id).filename
     else:
         raise HTTPException(status_code=422, detail="The source must be attachment or upload.")
     rows = uploads_repo.readings(session, source, id)
-    return [FileReadingOut(kind=r[0], page=r[1] or 0, text=r[2], model=r[3] or "", ts=str(r[4]) if r[4] else None) for r in rows]
+    sure = reading_sureness.by_kind(session, source, id, name)
+    return [
+        FileReadingOut(kind=r[0], page=r[1] or 0, text=r[2], model=r[3] or "", ts=str(r[4]) if r[4] else None, sure=sure.get((r[0], r[1] or 0)))
+        for r in rows
+    ]
 
 
 @router.get("/files/{attachment_id}/meta", response_model=AttachmentGalleryOut)

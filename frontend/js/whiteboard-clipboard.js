@@ -553,7 +553,7 @@
     }
     const ok = await confirmDialog(
       `Clear this board? ${nounCount(total, "item")} will be removed. ` +
-      "One Ctrl+Z puts them all back."
+      `One ${keysOr("undo", "Undo")} puts them all back.`
     );
     if (!ok) return;
     //: One Undo step (INBOX 537), read off the board before and after; and an

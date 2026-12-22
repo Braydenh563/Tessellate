@@ -48,7 +48,7 @@ from urllib.parse import urlparse, urlunparse
 # `requests` with redirects held to the configured address (§12, S6).
 from tessellate.ai import provider_http as requests
 
-from tessellate.ai import forced_call, ollama_client, sampling
+from tessellate.ai import cloud_models, forced_call, ollama_client, sampling
 from tessellate.ai.fallback import fallback_urls, send_with_fallback
 from tessellate.ai.provider import (
     Provider,
@@ -745,6 +745,7 @@ class OpenAICompatClient(Provider):
         return response
 
     def _send(self, payload: dict, stream: bool):
+        cloud_models.refuse(self.base_url, str(payload.get("model") or ""))
         return send_with_fallback(
             lambda base, headers: self._send_to(base, payload, stream, headers),
             self.base_url,
@@ -1069,6 +1070,7 @@ class OpenAICompatClient(Provider):
 
     def embed(self, model: str, text: str) -> list[float]:
         """Embed one text through `/v1/embeddings`."""
+        cloud_models.refuse(self.base_url, model)
         try:
             response = requests.post(
                 f"{self.base_url}/embeddings",

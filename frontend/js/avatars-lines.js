@@ -21,7 +21,7 @@
   //: every mood has ten or more to draw from, and a poke is not the same two for ever.
   const NAME_MARK_COMMON = [
     "Anything to jot down?", "Your notes are all here.", "Ask me where something went.", "A quick note keeps a thought.",
-    "Try searching for it.", "Tags find things later.", "Ctrl+K finds anything.", "Nothing is lost while it is written down.",
+    "Try searching for it.", "Tags find things later.", `${keysOr("findAnything", "Find")} finds anything.`, "Nothing is lost while it is written down.",
   ];
   let lastNameMarkLine = "";
 

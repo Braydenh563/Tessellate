@@ -12,7 +12,7 @@ def test_the_welcome_is_one_card_with_no_model_text():
     js = frontend_text("onboarding.js")
     for gone in ("ONBOARDING_SLIDES", "loadOnboardingDiagnostics", "renderOnboardingActions", "onboardingBack", "Pull a model"):
         assert gone not in js
-    assert "files your notes by their words" in js and "Your notes live at" in js and "/storage" in js
+    assert "files them by their words" in js and "Your notes live at" in js and "/storage" in js
     html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
     assert "onboarding-dots" not in html and "onboarding-back" not in html
 
@@ -22,7 +22,8 @@ def test_the_name_is_asked_once_and_saved_on_the_primary_press():
     # A visible label since 2026-12-22 (it was the placeholder, gone once typing starts).
     assert 'label.textContent = "Your name (optional)"' in js and 'label.htmlFor = "onboarding-name"' in js and 'display_name: name' in js
     assert js.index("await saveOnboardingName();") < js.index("closeOnboarding();", js.index("async function onboardingNext"))
-    assert 'placeholder = "Type it"' in frontend_text("first-run.js")  # the checklist field, once clipped as "Your firs"
+    #: The checklist's row says "Add your name" beside its field, so nothing is typed in the field to clip (2026-12-22).
+    assert "input.placeholder" not in frontend_text("first-run.js")
 
 
 def test_the_tour_is_offered_not_started():

@@ -83,5 +83,6 @@ def test_the_page_sends_the_words_and_no_bubble_of_its_own():
     assert "regenerateFromBubble(bubble, { continueFrom: bubble.answerText })" in turn[at : at + 1400]
     edit = frontend_text("chat-edit.js")
     call = re.search(r"if \(continueFrom\) return sendChatMessage\(.*", edit).group(0)
-    assert "skipUserBubble: true, replaceLast: true, restore: bubble, continueFrom" in call
+    #: 6f58e6c53b: a turn that was never saved has no last row to replace, so `replaceLast` follows `unsaved`.
+    assert "skipUserBubble: true, replaceLast: !unsaved, " in call and "restore: bubble, continueFrom" in call
     assert "body.continue_from = continueFrom" in frontend_text("answer-kit.js")

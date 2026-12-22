@@ -278,9 +278,14 @@ _FUTURE_WORD = lazy_compile(
 )
 
 
+#: How far back a sentence is read, in characters.
+SENTENCE_BACK = 400
+
+
 def _happened(match: re.Match) -> bool:
     """Whether the sentence the weekday sits in says it already happened."""
-    before = match.string[: match.start()]
+    #: The words just before it: read from the start each time, a page of weekdays with no full stop took 30 s.
+    before = match.string[max(0, match.start() - SENTENCE_BACK) : match.start()]
     sentence = re.split(r"[.!?\n]", before)[-1]
     return bool(_PAST_WORD.search(sentence)) and not _FUTURE_WORD.search(sentence)
 

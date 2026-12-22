@@ -155,8 +155,8 @@
   //: "board", "map" or "both"; `needs` names a `wbCommandNeeds` test.
   const WB_COMMANDS = [
     // Edit
-    { id: "undo", group: "Edit", icon: "ph:arrow-counter-clockwise", label: "Undo", keys: "Ctrl+Z", surface: "both", run: () => wbUndo() },
-    { id: "redo", group: "Edit", icon: "ph:arrow-clockwise", label: "Redo", keys: "Ctrl+Y", surface: "both", run: () => wbRedo() },
+    { id: "undo", group: "Edit", icon: "ph:arrow-counter-clockwise", label: "Undo", get keys() { return shortcuts.undo.keys; }, surface: "both", run: () => wbUndo() },
+    { id: "redo", group: "Edit", icon: "ph:arrow-clockwise", label: "Redo", get keys() { return shortcuts.redo.keys; }, surface: "both", run: () => wbRedo() },
     { id: "select-all", group: "Edit", icon: "ph:selection-all", label: "Select all", keys: "Ctrl+A", surface: "both", run: () => wbSelectAllItems() },
     { id: "select-shapes", group: "Edit", icon: "ph:selection-all", label: "Select all shapes", keys: "Ctrl+Shift+I", surface: "board", run: () => wbSelectAllOfKind("shapes") },
     { id: "select-connectors", group: "Edit", icon: "ph:selection-all", label: "Select all connectors", keys: "", surface: "board", run: () => wbSelectAllOfKind("connectors") },
@@ -610,7 +610,7 @@
       for (const part of command.keys.split(/\s*\+\s*/)) {
         if (keys.childNodes.length) keys.append(" ");
         const kbd = document.createElement("kbd");
-        kbd.textContent = part;
+        kbd.textContent = (SHORTCUT_MAC && SHORTCUT_MAC_SYMBOLS[part]) || part;
         keys.append(kbd);
       }
       const what = document.createElement("span");
@@ -757,7 +757,7 @@
       row.className = "menu-item wb-more-map";
       row.setAttribute("role", "menuitem");
       setLabel(row, command.label);
-      if (command.keys) row.title = `${words(command.label)} (${command.keys})`;
+      if (command.keys) row.title = `${words(command.label)} (${chordLabel(command.keys)})`;
       row.addEventListener("click", (event) => {
         event.stopPropagation();
         closeActionMenus();
@@ -804,7 +804,7 @@
         //: The row shows the short `menu` name; the long sentence is its tooltip.
         //: A sentence in the row clips at 390 (L-general-84).
         label: `${command.icon} ${command.menu || command.label}`,
-        title: command.keys ? `${command.label} (${command.keys})` : command.label,
+        title: command.keys ? `${command.label} (${chordLabel(command.keys)})` : command.label,
         group: command.group,
         run: () => wbRunCommand(command.id),
       })),
@@ -1355,7 +1355,7 @@
     wbSelectToolRef?.("select");
     wbSelectMade(things);
     wbAnnounce(said);
-    toast(`${said} Ctrl+Z takes ${things.length === 1 ? "it" : "them"} back.`);
+    toast(`${said} ${keysOr("undo", "Undo")} takes ${things.length === 1 ? "it" : "them"} back.`);
     return { count: things.length, at: wbPasteAnchor(items, cx, cy) };
   }
 

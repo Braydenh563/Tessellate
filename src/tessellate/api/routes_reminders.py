@@ -249,6 +249,13 @@ REMINDERS_PAGE_SIZE_MAX = 1000
 REMINDER_COUNT_IDS_MAX = 60
 
 
+def _id_list(ids: str) -> list[int]:
+    """The ids in "3, 4,x,5", in their order, once each, up to the cap; an id past SQLite's range names nothing."""
+    parts = (part.strip() for part in ids.split(","))
+    wanted = dict.fromkeys(int(part) for part in parts if part.isascii() and part.isdigit() and len(part) <= 18)
+    return list(wanted)[:REMINDER_COUNT_IDS_MAX]
+
+
 @router.get("/counts")
 def reminder_counts(
     ids: str = Query(default="", description="Comma-separated note ids"),
@@ -273,12 +280,7 @@ def reminder_counts(
     A static path declared before `/{reminder_id}` routes so FastAPI, which
     matches in declaration order, does not try "counts" as an int and 422.
     """
-    wanted: list[int] = []
-    for part in ids.split(","):
-        part = part.strip()
-        if part.isdigit():
-            wanted.append(int(part))
-    wanted = wanted[:REMINDER_COUNT_IDS_MAX]
+    wanted = _id_list(ids)
     if not wanted:
         return {"counts": {}}
     found = reminder_repo.counts_for_notes(session, wanted, include_done=include_done)
@@ -289,6 +291,16 @@ def reminder_counts(
     for entry_id, count in found.items():
         counts[str(entry_id)] = count
     return {"counts": counts}
+
+
+@router.get("/now")
+def reminders_now(
+    ids: str = Query(default="", description="Comma-separated reminder ids"),
+    session: Session = Depends(get_session),
+) -> list[dict]:
+    """Where these reminders stand: done, in the bin, or due at another time. What a card in Ask and a row in the
+    bell read, so that one ticked, undone or moved anywhere says the same everywhere (reminder-follow.js)."""
+    return reminder_repo.states(session, _id_list(ids))
 
 
 @router.get("/due")

@@ -16,9 +16,19 @@ const { boot } = require('./lib.js');
   const base = await expr();
   // A hello.
   const face = await page.evaluate(() => { const r = document.querySelector('#nm-buddy .nm-buddy-face').getBoundingClientRect(); return [r.left + 32, r.top + 30]; });
+  // Every face from the press on, as it is set. The hello comes in the first clean frame after the press (79 to 187ms at
+  // 4x to 8x CPU), so a read at a fixed 200ms missed it on a slow runner (CI, aa33d0ed86); the click's own answer waits
+  // 280ms for a second click, and a boop's face goes over it.
+  await page.evaluate(() => {
+    const b = document.getElementById('nm-buddy');
+    window.__faces = [];
+    new MutationObserver(() => { const e = b.dataset.expr || ''; if (e !== window.__faces.at(-1)) window.__faces.push(e); }).observe(b, { attributes: true, attributeFilter: ['data-expr'] });
+  });
   await page.mouse.click(face[0], face[1]);
-  await page.waitForTimeout(200);
-  const hello = await expr();
+  await page.waitForFunction(() => window.__faces.length > 0, null, { timeout: 3000 }).catch(() => {});
+  const hello = await page.evaluate(() => window.__faces[0] || '');
+  await page.waitForFunction(() => !!nmb.exprTimer, null, { timeout: 3000 }).catch(() => {});
+  await page.waitForTimeout(400);
   // Until the face has wound down (a big face comes down through a smaller one, 1.8s then 2.4s: nameMarkBuddyExpress).
   const settled = () => page.waitForFunction(() => !nmb.exprTimer, null, { timeout: 9000 });
   await settled();
