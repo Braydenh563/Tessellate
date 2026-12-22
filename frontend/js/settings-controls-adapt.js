@@ -217,7 +217,7 @@
     }
     const ok = await confirmDialog(
       "Forget everything Atlas knows about you?\n\nWhat it remembers, what it learned from you and what it learned from your notes all go. Your notes and their history are untouched. " +
-        (marks ? "Undo brings it back, except the answers you marked not right." : "Undo brings it all back."),
+        (marks ? "Until the app is reloaded or closed, Undo brings it back, except the answers you marked not right." : "Undo brings it all back until the app is reloaded or closed."),
       { confirmLabel: "Forget everything" }
     );
     if (!ok) return;
@@ -237,8 +237,11 @@
     field.setAttribute("aria-label", "New words");
     const save = smallButton("Save", "Keep this change", async () => {
       const text = field.value.trim();
-      if (!text) return;
-      await adaptChange("Edit what it learned", "PATCH", path, { text }, redraw, back);
+      if (!text) {
+        toast("Write something, or use Forget to remove it.", true);
+        return field.focus();
+      }
+      await adaptChange(path.startsWith("/adapt/memory") ? "Edited a memory" : "Edit what it learned", "PATCH", path, { text }, redraw, back);
     }, false);
     const leave = () => redraw().then(back);
     const cancel = smallButton("Cancel", "Leave it as it was", leave, true);

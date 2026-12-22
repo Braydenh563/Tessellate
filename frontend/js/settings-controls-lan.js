@@ -666,7 +666,7 @@
           ...memoryTierItems(pref, renderMemorySettings),
           told.last,
         ];
-        row.append(text, memoryOrigin(pref), rowActions(acts, `Change, or where it is kept: ${pref.content.slice(0, 40)}`));
+        row.append(text, memoryOrigin(pref), rowActions(acts, `More for: ${pref.content.slice(0, 40)}`));
         return row;
       })
     );

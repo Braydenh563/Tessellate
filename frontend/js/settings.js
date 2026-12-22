@@ -153,6 +153,7 @@ function showSettingsSection(name, settle = false) {
     scroller.scrollTop = 0;
     scroller._top = 0;
   }
+  document.dispatchEvent(new Event("settings-section-shown")); // the jump row marks the top again (`paneTabsFollow`)
   currentSettingsSection = name;
   if (name === "about") window.loadChangelog?.(); // the 1 MB changelog is fetched with About, not every open (L-general-161)
   //: After the jump list has followed the nav (phone-shell.js), say the pane's name once.

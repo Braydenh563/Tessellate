@@ -229,6 +229,11 @@
       held = true;
       mark(tab);
     };
+    //: A pane left and come back to opens at its top, so a tab pressed the last time is no longer the choice.
+    document.addEventListener("settings-section-shown", () => {
+      held = false;
+      later();
+    });
     const own = (event) => {
       if (!event.target.contains?.(box) && !box.contains(event.target)) return;
       if (event.type === "pointerdown" && event.target !== scroller) return;

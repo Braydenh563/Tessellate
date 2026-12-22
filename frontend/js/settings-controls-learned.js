@@ -116,14 +116,15 @@
     //: this now" and a person looking for that is not going to read seven rows
     //: to find it.
     const master = learnedRow(
-      "Pause learning from your notes",
-      "What has already been worked out is kept.",
+      "Learn from your notes",
+      "Off, nothing more is worked out from them. What already was is kept.",
     );
     master.row.classList.add("learned-master");
-    master.box.id = "learned-pause-all";
-    master.box.checked = paused;
+    master.box.id = "learned-from-notes-on";
+    //: On is learning, like every switch beside it; the server stores the same thing the other way up, as `paused`.
+    master.box.checked = !paused;
     master.box.addEventListener("change", async () => {
-      await learnedSetSwitch(LEARNED_MASTER, master.box.checked);
+      await learnedSetSwitch(LEARNED_MASTER, !master.box.checked);
     });
     host.appendChild(master.row);
 
@@ -164,7 +165,7 @@
     if (banner) {
       banner.classList.toggle("hidden", !paused);
       banner.textContent = paused
-        ? `Paused. ${nounCount(learnedTotal, "thing")} already worked out are kept and stay editable above.`
+        ? `Off. ${nounCount(learnedTotal, "thing")} already worked out are kept and stay editable above.`
         : "";
     }
   }
@@ -399,8 +400,10 @@
         method: "PATCH",
         body: JSON.stringify({ text: next.trim() }),
       });
-      pushRequestUndo("Edited a learned claim", `/learned/${fact.id}`, "PATCH", { text: fact.text }, { text: next.trim() }, () => renderLearnedList());
-      toast(voiceLine("done", "Saved. No later run will overwrite it"));
+      const path = `/learned/${fact.id}`;
+      //: A first edit is undone by the reset, so the row is the model's again and not its old words marked as yours.
+      pushRoutePairUndo("Edited a learned claim", fact.edited_by_user ? [path, "PATCH", { text: fact.text }] : [`${path}/reset`, "POST"],
+        [path, "PATCH", { text: next.trim() }], () => renderLearnedList(), voiceLine("done", "Saved. No later run will overwrite it"));
       renderLearnedList();
     } catch (error) {
       toast(error.message, true);
@@ -456,7 +459,7 @@
 
   async function learnedForget() {
     const ok = await confirmDialog(
-      "Forget what it learned?\n\nEvery claim and question it worked out from your notes goes, and your corrections with them. Your notes, their history and what it remembers are untouched. Undo brings it all back.",
+      "Forget what it learned?\n\nEvery claim and question it worked out from your notes goes, and your corrections with them. Your notes, their history and what it remembers are untouched. Undo brings it all back until the app is reloaded or closed.",
       { confirmLabel: "Forget what it learned" }
     );
     if (!ok) return;

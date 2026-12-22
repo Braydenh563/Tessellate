@@ -114,3 +114,37 @@ def test_the_guide_sends_each_topic_to_its_own_group():
     assert badges["memory"]["section"] == "memory"
     assert badges["learned"]["section"] == "memory" and badges["learned"]["target"] == "settings-learned"
     assert badges["adapt"]["section"] == "memory" and badges["adapt"]["target"] == "settings-adapt"
+
+
+def test_every_learning_switch_is_on_when_it_learns():
+    """Blind test 2026-12-22: one switch was turned off and the other on to stop learning. The server still stores `paused`."""
+    learned = _js("settings-controls-learned.js")
+    assert '"Learn from your notes"' in learned and "Pause learning" not in learned
+    assert "master.box.checked = !paused;" in learned
+    assert "learnedSetSwitch(LEARNED_MASTER, !master.box.checked)" in learned
+
+
+def test_undoing_a_first_edit_gives_the_row_back_to_the_model():
+    """A PATCH of the old words left "Edited by you" on it, so no later run could correct it."""
+    edit = _js("settings-controls-learned.js").split("async function learnedEdit", 1)[1].split("\n  }\n", 1)[0]
+    assert 'fact.edited_by_user ? [path, "PATCH"' in edit and '[`${path}/reset`, "POST"]' in edit
+
+
+def test_the_old_page_names_lead_to_their_groups_in_the_palette():
+    """"What it learned" and Enter opened Chat: an act's label holds those words."""
+    features = _js("app-features.js")
+    assert re.search(r'was: "what it learned", reveal: "learned-from-notes"', features)
+    assert re.search(r'was: "adapt to me", reveal: "learned-from-you"', features)
+    assert "[place, row.was].some(" in _js("app-palette.js").split("function paletteScore", 1)[1]
+
+
+def test_undo_is_promised_for_as_long_as_it_lasts():
+    for name in ("settings-controls-adapt.js", "settings-controls-learned.js"):
+        for line in _js(name).splitlines():
+            if "Undo brings it" in line:
+                assert "reloaded or closed" in line, line.strip()[:120]
+
+
+def test_a_section_shown_again_marks_its_first_tab():
+    assert 'new Event("settings-section-shown")' in _js("settings.js")
+    assert 'addEventListener("settings-section-shown"' in _js("settings-controls-panes.js")
