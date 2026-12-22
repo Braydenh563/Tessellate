@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Chat: the composer is the box over one bar of tools (Attach, Skills, Web, Plan, Ask or Agent, persona, options, Send): one Attach button with Upload a file as its first row, the model picker in the options panel, one line at every width.
+- Chat: the suggested end of a word goes when you send; it stayed over the empty box while the answer was written.
 - Chat: the header is the title and one line of facts; Fork and Compress left it for the ⋯ menu that already held them, the token total moved into the context popover, and a phone gets a New chat button there.
 - Chat: answers read as text on the page, without a box in a box; your own message keeps its bubble, its actions and time are one line under it, and code and tables lose their second frame.
 - Chat: an agent answer's steps are one fold that counts them as they run (Finished 3 steps), where a checklist card and a list of the same steps stood one over the other.

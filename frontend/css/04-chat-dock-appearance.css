@@ -6558,10 +6558,10 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
    Widths are the container's content box (the dock less its 12px padding and
    its border, so a 800px dock queries as 774), in rem at 16px. Rows, by what
    the dock can hold:
-   - 54rem and over: every tool has its word.
-   - under 54rem: attach and the toggles are icon-only squares.
-   - under 36rem: the persona pill is its mark and caret.
-   - under 24rem: Ask and Agent give up their icons. A phone below 600 has
+   - 54rem and over: everything has its icon and its word.
+   - under 54rem: Ask, Agent and Stop give up their icons.
+   - under 47rem: attach and the toggles are icon-only squares.
+   - under 36rem: the persona pill is its mark and caret. A phone below 600 has
      already moved the toggles and the persona pill into the options sheet
      (`dockChatTools`), so its row is attach, the mode, options and Send. */
 .chat-dock {

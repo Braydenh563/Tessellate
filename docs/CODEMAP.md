@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10336, frontend ids 3106, CSS sections 558, backend routes 876, backend modules 16148, test files 4963, tests 32608, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10336, frontend ids 3106, CSS sections 558, backend routes 876, backend modules 16148, test files 4963, tests 32609, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10336)
 
@@ -16745,7 +16745,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/07-whiteboard-misc.css:15713 |
 | A note's time: the same corner on every card | frontend/css/07-whiteboard-misc.css:8314 |
 | A notification's two controls are a column of their own (INBOX 874) | frontend/css/06-timeline-dialogs.css:3434 |
-| A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:16176 |
+| A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:16181 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:15995 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2903 |
 | Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4270 |
@@ -16804,7 +16804,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Phase 10, INBOX 101: concentric corners | frontend/css/09-editor.css:1273 |
 | Phase 11 item 12: a dock's head is one row on a phone | frontend/css/09-editor.css:849 |
 | Phase 11 item 12: a dock's head is one row on a phone | frontend/css/09-editor.css:979 |
-| Phase 11 item 12: a note row designed for a thumb | frontend/css/07-whiteboard-misc.css:16583 |
+| Phase 11 item 12: a note row designed for a thumb | frontend/css/07-whiteboard-misc.css:16588 |
 | Phase 11 item 12: one bar at the foot of a phone, not two | frontend/css/09-editor.css:1445 |
 | Phase 11 item 12: the status bar on a tablet is a touch bar | frontend/css/09-editor.css:1428 |
 | Phase 11 item 1: the phone top bar is three controls, not six | frontend/css/10-responsive.css:427 |
@@ -16878,7 +16878,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | The second level: `.tabs-line` (INBOX 522) | frontend/css/05-sidebars-themes.css:4023 |
 | The selection bar's AI row (editor-inline-ai.js) | frontend/css/07-whiteboard-misc.css:5954 |
 | The surface model pickers on a phone | frontend/css/07-whiteboard-misc.css:13111 |
-| The target floor (audit 1031 class 28): WCAG 2.5.8's 24 px. Each control | frontend/css/07-whiteboard-misc.css:16566 |
+| The target floor (audit 1031 class 28): WCAG 2.5.8's 24 px. Each control | frontend/css/07-whiteboard-misc.css:16571 |
 | The thumb bar (DESIGN.md's recipe index: a bar of actions above the | frontend/css/09-editor.css:734 |
 | The two dialogs reported as off the modal recipe | frontend/css/07-whiteboard-misc.css:3973 |
 | The two rows that still wrapped at 1024 | frontend/css/07-whiteboard-misc.css:4760 |
@@ -16912,7 +16912,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Wrap and zoom sweep of the mind map and the Dashboard (owner, 2026-11-11) | frontend/css/07-whiteboard-misc.css:2805 |
 | Writing pace | frontend/css/03-dashboard-widgets.css:4656 |
 | [[wiki links]] | frontend/css/05-sidebars-themes.css:836 |
-| `.seg-multi`'s word, and the width that decides it | frontend/css/07-whiteboard-misc.css:16757 |
+| `.seg-multi`'s word, and the width that decides it | frontend/css/07-whiteboard-misc.css:16762 |
 | `.seg-multi`: one well, independent toggles | frontend/css/03-dashboard-widgets.css:413 |
 | `.selectbar`: the bar stays with you while the selection does | frontend/css/00-tokens-shell.css:1994 |
 | a Files row's facts line, one register (INBOX 421 f) | frontend/css/library-lazy.css:9258 |
@@ -17268,7 +17268,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | top bar polish | frontend/css/05-sidebars-themes.css:4320 |
 | transcluded notes (![[note]]) | frontend/css/05-sidebars-themes.css:1686 |
 | two-up cards in tablet portrait | frontend/css/07-whiteboard-misc.css:9390 |
-| type to filter a long list (row 1643, `listFilter` in sheets-selects.js) | frontend/css/07-whiteboard-misc.css:16241 |
+| type to filter a long list (row 1643, `listFilter` in sheets-selects.js) | frontend/css/07-whiteboard-misc.css:16246 |
 | user-tunable corner rounding | frontend/css/04-chat-dock-appearance.css:1916 |
 | web panel (search + reader) | frontend/css/03-dashboard-widgets.css:984 |
 | what a wide screen is for | frontend/css/00-tokens-shell.css:2831 |
@@ -17293,7 +17293,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/04-chat-dock-appearance.css | 6645 |
 | frontend/css/05-sidebars-themes.css | 6221 |
 | frontend/css/06-timeline-dialogs.css | 3774 |
-| frontend/css/07-whiteboard-misc.css | 16810 |
+| frontend/css/07-whiteboard-misc.css | 16815 |
 | frontend/css/09-editor.css | 1731 |
 | frontend/css/10-responsive.css | 641 |
 | frontend/css/agent-runs-lazy.css | 258 |
@@ -40087,7 +40087,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32608)
+## Tests (32609)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40693,7 +40693,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_followups_race.py | 2 |
 | tests/test_chat_foot_1706.py | 7 |
 | tests/test_chat_generative_l948.py | 5 |
-| tests/test_chat_ghost_l141.py | 4 |
+| tests/test_chat_ghost_l141.py | 5 |
 | tests/test_chat_goals_l290.py | 7 |
 | tests/test_chat_group_modes_1206.py | 2 |
 | tests/test_chat_handoff_1010.py | 2 |

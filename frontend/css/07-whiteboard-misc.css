@@ -16152,8 +16152,13 @@ input[type="file"]:active::file-selector-button {
 /* Ask and Agent keep their words and give up their icons before the tools
    lose their words, so the whole row is one line, down to 360. */
 @container chat-dock (width < 54rem) {
-  .chat-dock-controls .seg .ph-lead {
+  /* Stop takes Send's place at Send's width, or the row wraps while an answer is written. */
+  .chat-dock-controls .seg .ph-lead,
+  .chat-dock-bar > #chat-stop > .ph-lead {
     display: none;
+  }
+  .chat-dock-bar > #chat-stop {
+    padding-inline: var(--space-3);
   }
   /* A word with no icon beside it is shorter than a finger. */
   .chat-dock-controls .seg button {
