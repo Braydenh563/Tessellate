@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import deps, jobs, jobruns
 from tessellate.core.config import user_now
-from tessellate.core.database import writes_total
+from tessellate.core.database import every_open_space, rescope, scope, writes_total
 from tessellate.core.deps import get_session
 from tessellate.entry import tidy
 
@@ -65,7 +65,7 @@ def tidy_summary(session: Session = Depends(get_session)) -> dict:
 
 def _summary(session: Session) -> dict:
     config = deps.get_config()
-    key = (str(session.get_bind().url), writes_total(), user_now(config).date(), id(config))
+    key = (scope(session), writes_total(), user_now(config).date(), id(config))
     with _SUMMARY_LOCK:
         if _SUMMARY_MEMO.get("key") != key:
             _SUMMARY_MEMO.update(key=key, found=tidy.summary(session, config))
@@ -78,6 +78,7 @@ def warm_summary() -> None:
     0.73 s of it the filing corpus and 0.63 s the duplicates scan, both cached
     after; the badge then reads the memo."""
     with deps.get_db().session() as session:
+        rescope(session, every_open_space(session))
         _summary(session)
 
 
@@ -142,6 +143,6 @@ def tidy_undismiss(key: str, body: DismissBody) -> dict:
 def tidy_apply(key: str, body: ApplyBody, session: Session = Depends(get_session)) -> dict:
     review = _review(key)
     with jobruns.job_run("tidy", origin="you") as run:
-        result = tidy.apply(session, key, body.ids, _level(review, body.level))
+        result = tidy.apply(session, key, body.ids, _level(review, body.level), by_person=True)
         run.result = result["message"]
     return result

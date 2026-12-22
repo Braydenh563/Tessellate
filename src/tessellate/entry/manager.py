@@ -647,14 +647,32 @@ def record_filing(session: Session, entry: Entry, category_name: str, by: str | 
     return True
 
 
+def _is_sealed(session: Session, entry: Entry) -> bool:
+    """A private note, or a note in a private space."""
+    return bool(entry.is_private) or bool(
+        entry.workspace_id and session.scalar(select(Space.is_private).where(Space.id == entry.workspace_id))
+    )
+
+
+def taught_by_move(session: Session, entry: Entry) -> None:
+    """The person put this note where it is now: notes like it are guessed there (never from a private one)."""
+    if not _is_sealed(session, entry):
+        importlib.import_module("tessellate.ai.adapt_capture").learn_move(category_name_for(session, entry))
+
+
 def update_entry(
     session: Session,
     entry: Entry,
     content: str | None = None,
     category_name: str | None = None,
     tags: list[str] | None = None,
+    by_person: bool = False,
 ) -> Entry:
     """Manual override: the user can change anything the AI decided.
+
+    `by_person`: the person made this change themselves, so a new category teaches the capture defaults
+    (`taught_by_move`). Off unless the caller knows it: the agent's tools, an unpressed Tidy run and every
+    Undo come through here too, and none of them is the person's habit.
 
     **A move out of an auto-filed category is a correction, and is recorded as
     one** (Brief 13). See `ai/librarian.corrections_note` for what reads it
@@ -673,14 +691,11 @@ def update_entry(
     was_auto = (getattr(entry, "filing_state", "") or "") in (AUTO_FILED, STAND_IN, WORDS_FILED)
     # L-general-609: a private note leaves no words in the audit log (`entity_id` finds it; the reader asks the note).
     # Asked of the Space table: `entry.private_space` imports back to here (cycle lint).
-    sealed = bool(entry.is_private) or bool(
-        entry.workspace_id and session.scalar(select(Space.is_private).where(Space.id == entry.workspace_id))
-    )
-    excerpt = "" if sealed else readable_content(entry) or ""
+    excerpt = "" if _is_sealed(session, entry) else readable_content(entry) or ""
     _update_entry_fields(session, entry, content, category_name, tags)
     after_category = category_name_for(session, entry)
-    if after_category != before_category and not sealed:
-        importlib.import_module("tessellate.ai.adapt_capture").learn_move(after_category)
+    if by_person and after_category != before_category:
+        taught_by_move(session, entry)
     if was_auto and after_category != before_category:
         entry.filing_state = "done"
         log_action(

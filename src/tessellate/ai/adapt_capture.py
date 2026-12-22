@@ -23,7 +23,8 @@ MIN_SCORE = 1.5  # about two recent notes before a chip appears
 MAX_TAGS = 3
 #: Rows kept, one per name a note got: about the last 300 notes.
 KEEP = 1200
-EMPTY: dict = {"filed": [], "removed": []}
+#: `named` holds the tags the person typed in Adapt to me: offered before any note has them.
+EMPTY: dict = {"filed": [], "removed": [], "named": []}
 
 
 def part(hour: int) -> str:
@@ -46,6 +47,10 @@ def _atoms(filed: list[dict]) -> list[dict]:
 def _data(data_dir: Path) -> dict:
     data = {**EMPTY, **store.read(data_dir, NAME, {})}
     return {**data, "filed": _atoms(data["filed"]), "removed": list(data["removed"])}
+
+
+def named(data_dir: Path) -> list[str]:
+    return _data(data_dir)["named"]
 
 
 def undoable(data_dir: Path, change) -> object:  # noqa: ANN001
@@ -147,6 +152,7 @@ def remove(data_dir: Path, item_id: str, now: datetime) -> None:
     data = _data(data_dir)
     data["filed"] = [f for f in data["filed"] if not _is(f, kind, value)]
     data["removed"] = [r for r in data["removed"] if r["value"] != value]
+    data["named"] = [name for name in data["named"] if kind != "tag" or name != value]
     store.write(data_dir, NAME, data)
 
 
@@ -167,6 +173,8 @@ def edit(data_dir: Path, item_id: str, new_value: str, now: datetime) -> None:
             f = {**f, "category": new_value} if kind == "category" else {**f, "tags": [new_value]}
         filed.append(f)
     data["filed"] = filed
+    if kind == "tag" and new_value not in data["named"]:
+        data["named"] = [*data["named"], new_value]
     store.write(data_dir, NAME, data)
 
 

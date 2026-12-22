@@ -799,7 +799,7 @@ def complete_reminder(
     was = reminder.due_at.isoformat()
     complete_or_refuse(session, reminder, tz_offset_minutes)
     session.commit()
-    adapt_answers_use.acted("done", tz_offset_minutes)
+    adapt_answers_use.acted(session, reminder.entry_id, "done", tz_offset_minutes)
     #: A reminder that names a task on its note ticks it (L-general-992).
     from tessellate.api.routes_note_tasks import task_of_reminder
 
@@ -844,7 +844,7 @@ def act_from_notification(
     else:
         reminder_repo.snooze(session, reminder, NOTIFICATION_SNOOZE)
     session.commit()
-    adapt_answers_use.acted(body.action, body.tz_offset_minutes)
+    adapt_answers_use.acted(session, reminder.entry_id, body.action, body.tz_offset_minutes)
     return {"ok": True, "action": body.action}
 
 

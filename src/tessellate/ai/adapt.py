@@ -165,6 +165,15 @@ def overview(session: Session) -> dict[str, Any]:
 
 
 #: token -> undo callable, newest last: Undo is for this run of the app (the page's own undo stack is too).
+def quiet(call: Callable, *args: Any, otherwise: Any = None) -> Any:
+    """Run one learning call; whatever goes wrong in it never fails the action that fed it (`otherwise` stands in)."""
+    try:
+        return call(*args)
+    except Exception:  # noqa: BLE001  # a full disk or a broken store file must not cost a save
+        log.debug("adapt: %s failed", getattr(call, "__name__", call), exc_info=True)
+        return otherwise
+
+
 _UNDO: OrderedDict[str, Callable[[Session], None]] = OrderedDict()
 _UNDO_KEEP = 50
 

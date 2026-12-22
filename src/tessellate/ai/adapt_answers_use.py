@@ -10,7 +10,9 @@ from __future__ import annotations
 import logging
 from datetime import timedelta, timezone
 
-from tessellate.ai import adapt, adapt_answers, adapt_store
+from sqlalchemy.orm import Session
+
+from tessellate.ai import adapt, adapt_answers, adapt_store, learning
 from tessellate.core import deps
 
 log = logging.getLogger("tessellate.adapt")
@@ -44,7 +46,7 @@ def _now(tz_offset_minutes: int = 0):  # noqa: ANN202
 def learned_keys() -> list[str]:
     """The directive keys the learned default puts in force."""
     data_dir = _data_dir()
-    style = adapt_answers.default_style(data_dir) if data_dir else None
+    style = adapt.quiet(adapt_answers.default_style, data_dir) if data_dir else None
     return [KEYS[style]] if style in KEYS else []
 
 
@@ -54,27 +56,28 @@ def asked(key: str) -> str | None:
     if data_dir is None:
         return None
     if key == "normal":
-        adapt_answers.remove(data_dir, "style")
+        adapt.quiet(adapt_answers.remove, data_dir, "style")
         return None
-    return adapt_answers.record_ask(data_dir, STYLE_OF[key], _now())["say"]
+    counted = adapt.quiet(adapt_answers.record_ask, data_dir, STYLE_OF[key], _now())
+    return counted["say"] if counted else None
 
 
 def undo_default() -> None:
     data_dir = _data_dir()
     if data_dir:
-        adapt_answers.undo(data_dir)
+        adapt.quiet(adapt_answers.undo, data_dir)
 
 
-def acted(action: str, tz_offset_minutes: int = 0) -> None:
-    """A reminder done or snoozed, at the person's own hour."""
+def acted(session: Session, entry_id: int | None, action: str, tz_offset_minutes: int = 0) -> None:
+    """A reminder done or snoozed, at the person's own hour. `entry_id` is its note: a private one teaches nothing."""
     data_dir = _data_dir()
-    if data_dir:
-        adapt_answers.record_reminder(data_dir, action, _now(tz_offset_minutes))
+    if data_dir and not adapt.quiet(learning.about_private, session, [entry_id], otherwise=True):
+        adapt.quiet(adapt_answers.record_reminder, data_dir, action, _now(tz_offset_minutes))
 
 
 def suggested_hours() -> list[int]:
     data_dir = _data_dir()
-    return adapt_answers.suggest_hours(data_dir, _now()) if data_dir else []
+    return adapt.quiet(adapt_answers.suggest_hours, data_dir, _now(), otherwise=[]) if data_dir else []
 
 
 # --- Settings, Adapt to me -----------------------------------------------------------

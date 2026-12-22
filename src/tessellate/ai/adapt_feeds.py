@@ -7,17 +7,13 @@ The stores only get kinds, category and tag names and clock readings, never note
 
 from __future__ import annotations
 
-import logging
 from datetime import datetime
 from pathlib import Path
-from typing import Any
 
 from tessellate.ai import adapt, adapt_pacing
 from tessellate.ai import adapt_store as store
 from tessellate.core import deps
 from tessellate.core.config import user_now
-
-log = logging.getLogger("tessellate.adapt")
 
 #: Correction kind -> the suggestion kind it is a decision about.
 _DECISIONS = {"accept_": "accept", "dismiss_": "dismiss"}
@@ -31,29 +27,21 @@ def _now() -> datetime:
     return user_now(deps.get_config())
 
 
-def _safe(call, *args: Any) -> Any:  # noqa: ANN001
-    try:
-        return call(*args)
-    except Exception:  # noqa: BLE001  # learning never fails the action that fed it
-        log.debug("adapt feed %s failed", getattr(call, "__name__", call), exc_info=True)
-        return None
-
-
 def decision(correction_kind: str) -> None:
     """An accept_* or dismiss_* correction paces that kind of suggestion."""
     for prefix, action in _DECISIONS.items():
         if correction_kind.startswith(prefix):
-            _safe(lambda: adapt_pacing.record(_dir(), correction_kind[len(prefix):], action, _now()))
+            adapt.quiet(lambda: adapt_pacing.record(_dir(), correction_kind[len(prefix):], action, _now()))
 
 
 def pace(kind: str, action: str) -> bool:
     """The person pressed "More of this" or "Less of this" on a suggestion."""
-    return bool(_safe(lambda: adapt_pacing.record(_dir(), kind, action, _now())))
+    return bool(adapt.quiet(lambda: adapt_pacing.record(_dir(), kind, action, _now())))
 
 
 def limit(kind: str, most: int) -> int:
     """How many of `kind` to show at once, at the learned pace (never under one)."""
-    rate = _safe(lambda: adapt_pacing.rate(_dir(), kind, _now()))
+    rate = adapt.quiet(lambda: adapt_pacing.rate(_dir(), kind, _now()))
     return most if rate is None or rate >= 1 else max(1, round(most * rate))
 
 

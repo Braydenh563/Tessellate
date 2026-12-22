@@ -92,24 +92,9 @@ class EntryCreate(BaseModel):
     #: GRAPH_PLAN KG4: a note type's name; its fields are written at the top.
     note_type: str | None = Field(default=None, max_length=60)
 
-    #: Capture-default chips still showing at save ("category:X", "tag:y"): taken unless the person chose their own,
-    #: and not learned again (L-general-2322).
+    #: Capture-default chips still showing at save ("category:X", "tag:y"): `entry/capture.py` takes the ones that
+    #: still hold, unless the person chose their own, and does not learn them again (L-general-2322).
     guessed: list[str] = Field(default_factory=list, max_length=20)
-
-    @model_validator(mode="after")
-    def _take_guesses(self) -> EntryCreate:
-        taken = []
-        for item in self.guessed:
-            kind, _, value = item.partition(":")
-            if kind == "category" and value and not self.category:
-                self.category = value[:100]
-            elif kind == "tag" and value and value.lower() not in {t.lower() for t in self.tags}:
-                self.tags = [*self.tags, value[:MAX_TAG_LENGTH]]
-            else:
-                continue
-            taken.append(item)
-        self.guessed = taken
-        return self
 
     #: Set by `_answer_the_input`: a tag was cut to the tag limit, said in a response header.
     tags_clipped: bool = Field(default=False, exclude=True)
