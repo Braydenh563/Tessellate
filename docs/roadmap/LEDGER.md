@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 1 | 0 | 9 | 2 |
-| chat | 0 | 10 | 5 | 0 | 51 | 15 |
+| chat | 0 | 11 | 5 | 0 | 51 | 16 |
 | whiteboard | 0 | 1 | 0 | 1 | 6 | 1 |
 | documents | 0 | 18 | 0 | 0 | 2 | 18 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
-| ui-modernisation | 0 | 19 | 0 | 0 | 26 | 19 |
+| ui-modernisation | 0 | 20 | 0 | 0 | 26 | 20 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 90 | 1 | 6 | 60 | 91 |
-| all | 0 | 141 | 7 | 8 | 232 | 148 |
+| general | 0 | 97 | 1 | 6 | 60 | 98 |
+| all | 0 | 150 | 7 | 8 | 232 | 157 |
 
 ## Dispatch
 
@@ -70,6 +70,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3111** `chat` open, M: The Guide can still call a word that is a button or menu label outside the app: ai/guide_table.py covers the audited questions only; test every visible label resolves to a topic. From audit-b1-1222.
 - [ ] **L-chat-3246** `chat` open, S: "who is Priya?" is led by a project note's line, not by the note titled with their name. From hub 13, 2026-12-22 (follow-up tests). Evidence: ask_sentence._who; tests/_seed_follow_1222.py: 'who is Priya?' says 'Priya is the PM' from Harbor project
 - [ ] **L-chat-3247** `chat` open, M: The composer reads what was meant through any misspelling (w-typos-1222). From owner 2026-12-22.
+- [ ] **L-chat-3248** `chat` open, M: Chat answers sit in a box of their own. From owner 2026-12-22, brief w-dsgn-chat-1222 in .claude/briefs-1222.json.
 
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` owner-call, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first.
@@ -124,6 +125,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2957** `ui-modernisation` open, S: Notebook constellation: real links, old from new, larger (w-sky-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-2958** `ui-modernisation` open, M: Quick sketch: custom colours shown, redesign (w-sketch-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-2959** `ui-modernisation` open, M: Activity panel redesign with a steady height (w-activity-1222). From owner 2026-12-22.
+- [ ] **L-ui-modernisation-2960** `ui-modernisation` open, L: DESIGN.md, tokens, recipes and structure analysed against what renders, and every fault fixed. From owner 2026-12-22, brief w-dsgn-system-1222 in .claude/briefs-1222.json.
 
 ## timeline
 
@@ -216,6 +218,13 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3308** `general` open, M: Small decision models such as Laya: a measured trial before any support (w-decide-1222). From owner 2026-12-22.
 - [ ] **L-general-3309** `general` open, L: Code health: one source per fact, repeated rules, dead code (w-codehealth-1222). From owner 2026-12-22.
 - [ ] **L-general-3310** `general` open, M: Critical review of how the app is built, ten changes ranked (w-process-1222). From owner 2026-12-22.
+- [ ] **L-general-3386** `general` open, M: The screensaver can be started, switched off and customised from Settings, a shortcut, Ctrl+K, Tools and features and Find anything. From owner 2026-12-22, brief w-screensaver-1222 in .claude/briefs-1222.json.
+- [ ] **L-general-3387** `general` open, S: Update rates button: fetch the European Central Bank's rates only when pressed, with their date (supersedes CHAT_PLAN decision 43). From owner 2026-12-22, brief w-rates-1222 in .claude/briefs-1222.json.
+- [ ] **L-general-3388** `general` open, M: Companion calm by default, with the livelier behaviour a choice. From owner 2026-12-22, brief w-filingmark-1222 in .claude/briefs-1222.json.
+- [ ] **L-general-3389** `general` open, M: Security review of the merged app by someone who built none of it. From owner 2026-12-22, brief w-security-1222 in .claude/briefs-1222.json.
+- [ ] **L-general-3390** `general` open, M: RapidOCR ships with the Windows installer; measure the exact added size first. From owner 2026-12-22, brief w-ocr-1222 in .claude/briefs-1222.json.
+- [ ] **L-general-3391** `general` open, L: Missing, misplaced or unexpected things from a new person's point of view, found by two models, then built. From owner 2026-12-22, brief audit2-gaps in .claude/briefs-1222.json.
+- [ ] **L-general-3392** `general` open, L: Second full set of audits by two models: every control pressed and its result checked, then fixed, repeated until a round finds nothing real. From owner 2026-12-22, brief audit2-full in .claude/briefs-1222.json.
 
 ## Owner calls
 
@@ -228,7 +237,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-mindmap-2191** `mindmap` open, S: Phone: a large map opens on its root alone; reopen the 1:1 opening decision for narrow screens?. From audit-b2-1222, w-boardhands-1222. Evidence: 390: map with 5 branches of 4 opens at k 1 on its root (95..295), 1 of 26 topics in view (branches x 415); frontend/js/whiteboard-groups.js wbMapFrameScales, owner 2026-12-21 (L-ui-modernisation-480, L-mindmap-52). Recommend: on a phone open a too-big map at k 0.55 with the root toward the left and its first branches in view; fold nothing Owner, 2026-12-22: go with the recommendation (yes, as recommended).
 - [ ] **L-general-3210** `general` open, L: Keep the notes list on the device between starts: every start reads every note's first 300 characters again, because audit 1028 K12 bars note text from a browser cache; a copy encrypted with a key the server gives only after unlock would keep that rule. From hub 13 speed worker, 2026-12-22. Evidence: frontend/js/notes-list-load.js:225, src/tessellate/core/security.py:637; 345 KB of 390 KB at a start on 2,000 notes, every start Owner, 2026-12-22: go with the recommendation (yes, a copy encrypted with a key the server gives only after unlock; security review before merge).
 - [ ] **L-timeline-3160** `timeline` owner-call, S: Dashboard and Timeline, taste to settle: Quick access's fifth tile alone on a second row at 820; the constellation's legend with one name on a second row at 1440; the first visible Timeline row undated once its day's head scrolls off; Recently added cut mid-line at its card's end; Clock and text look over the tab bar at 390; Today floating on an empty Timeline at 390. From Dashboard and Timeline review, 2026-12-22. Evidence: measured in the app at those widths, both themes; nothing overlaps a control.
-- [ ] **L-general-3201** `general` owner-call, S: Take the filing score (Aa 59%) off the cards. From audit b1 notes, w-filing-1222. Evidence: entry-card.js filing-sure, set by INBOX 440; the audit asks for no mark when filing is sure and one Check this chip with the reason and the runner-up when it is not. Recommendation: take it
+- [ ] **L-general-3201** `general` open, S: Take the filing score (Aa 59%) off the cards. From audit b1 notes, w-filing-1222. Evidence: entry-card.js filing-sure, set by INBOX 440; the audit asks for no mark when filing is sure and one Check this chip with the reason and the runner-up when it is not. Recommendation: take it
 - [ ] **L-general-3252** `general` open, S: Done pressed on a system notification does not tick the reminder's task in its note. From hunt-daily 2026-12-22. Evidence: src/tessellate/api/routes_reminders.py act_from_notification: ungated scoped-token route that answers without reading the note Owner, 2026-12-22: go with the recommendation (yes, tick the task too, without the route answering with the note's words).
 
 ## Needs hardware
