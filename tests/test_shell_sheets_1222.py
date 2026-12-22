@@ -39,8 +39,9 @@ def test_tools_and_features_shows_one_part_at_a_time() -> None:
     body = js.split('function renderFeatures(query, only = "")', 1)[1].split("\n}\n", 1)[0]
     assert "if (only && only !== group.group) continue;" in body
     assert "featuresNav(parts, only)" in body
-    html = (FRONTEND / "index.html").read_text(encoding="utf-8")
-    assert '<nav id="features-nav" class="modal-nav' in html
+    #: The boot page holds only the box; both columns are made as the sheet first draws.
+    columns = js.split("function featuresColumns(", 1)[1].split("\n}\n", 1)[0]
+    assert 'nav.className = "modal-nav ' in columns and '"aria-label"' in columns
 
 
 def test_a_catalogue_row_is_as_tall_as_its_words() -> None:

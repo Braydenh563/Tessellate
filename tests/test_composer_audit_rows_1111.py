@@ -81,7 +81,7 @@ def test_l204_a_dated_list_does_not_restate_a_note_that_is_only_its_name(client,
 @pytest.mark.parametrize(("question", "opens"), [
     #: Both sides hold a price, so the compare says which is cheaper first (L-chat-2230, audit 1221 C-08).
     ("compare Tokyo and Lisbon", r"\*\*Lisbon trip\*\* is cheaper: \$420 against \$900 for \*\*Tokyo trip\*\*\."),
-    #: Nothing to rank by: the counts still open it.
+    #: Nothing to rank by: the counts still lead.
     ("compare Tokyo and running", r"Two notes mention Tokyo and one mentions Running\."),
 ])
 def test_l205_a_compare_opens_on_its_finding_and_cites_each_note_once(question, opens):

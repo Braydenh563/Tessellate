@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10414, frontend ids 3119, CSS sections 555, backend routes 893, backend modules 16502, test files 5019, tests 33088, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16502, test files 5019, tests 33088, plan headings 683, app scripts 44, boot scripts 59, script files 676.
 
-## Frontend functions (10414)
+## Frontend functions (10415)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6344,14 +6344,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openFeatureModelSheet` | frontend/js/feature-model-sheet.js:10 |
 | `syncFeatureModelPills` | frontend/js/feature-model-sheet.js:92 |
 
-### frontend/js/features-sheet.js (4)
+### frontend/js/features-sheet.js (5)
 
 | Name | File:line |
 |---|---|
 | `featureRow` | frontend/js/features-sheet.js:11 |
-| `featuresNav` | frontend/js/features-sheet.js:65 |
+| `featuresColumns` | frontend/js/features-sheet.js:64 |
+| `featuresNav` | frontend/js/features-sheet.js:78 |
 | `featuresPaint` | frontend/js/features-sheet.js:29 |
-| `renderFeatures` | frontend/js/features-sheet.js:89 |
+| `renderFeatures` | frontend/js/features-sheet.js:102 |
 
 ### frontend/js/field-clear.js (7)
 
@@ -13717,7 +13718,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `storable` | frontend/sw.js:65 |
 | `takeShare` | frontend/sw.js:130 |
 
-## Frontend ids (3119)
+## Frontend ids (3118)
 
 Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted by id.
 
@@ -14570,9 +14571,9 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `duplicate-threshold` | frontend/surfaces/settings.html:4576 |
 | `duplicate-threshold-value` | frontend/surfaces/settings.html:4578 |
 | `duplicates-help` | frontend/surfaces/settings.html:4565 |
-| `editor-menu` | frontend/index.html:2857 |
-| `editor-menu-list` | frontend/index.html:2858 |
-| `editor-menu-preview` | frontend/index.html:2860 |
+| `editor-menu` | frontend/index.html:2854 |
+| `editor-menu-list` | frontend/index.html:2855 |
+| `editor-menu-preview` | frontend/index.html:2857 |
 | `embed-choices` | frontend/surfaces/settings.html:732 |
 | `embed-choices-cache` | frontend/surfaces/settings.html:734 |
 | `embed-choices-status` | frontend/surfaces/settings.html:733 |
@@ -14659,11 +14660,10 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `feature-models-list` | frontend/surfaces/settings.html:340 |
 | `feature-models-reset` | frontend/surfaces/settings.html:342 |
 | `feature-models-reset-note` | frontend/surfaces/settings.html:345 |
+| `features-body` | frontend/index.html:2780 |
 | `features-card` | frontend/index.html:2763 |
 | `features-close` | frontend/index.html:2767 |
 | `features-count` | frontend/index.html:2779 |
-| `features-list` | frontend/index.html:2782 |
-| `features-nav` | frontend/index.html:2781 |
 | `features-overlay` | frontend/index.html:2761 |
 | `features-search` | frontend/index.html:2776 |
 | `find-duplicates` | frontend/surfaces/settings.html:4574 |
@@ -15360,7 +15360,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `motion-help` | frontend/surfaces/settings.html:2320 |
 | `motion-row` | frontend/surfaces/settings.html:2492 |
 | `motion-seg` | frontend/surfaces/settings.html:2497 |
-| `motion-still-sheet` | frontend/index.html:2900 |
+| `motion-still-sheet` | frontend/index.html:2897 |
 | `nav-group-about` | frontend/index.html:2222 |
 | `nav-group-ai` | frontend/index.html:2177 |
 | `nav-group-look` | frontend/index.html:2203 |
@@ -15505,17 +15505,17 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `offline-indicator` | frontend/index.html:1705 |
 | `ollama-help` | frontend/surfaces/settings.html:29 |
 | `ollama-status` | frontend/surfaces/settings.html:16 |
-| `onboarding-actions` | frontend/index.html:2798 |
-| `onboarding-atlas` | frontend/index.html:2793 |
-| `onboarding-card` | frontend/index.html:2790 |
-| `onboarding-emblem` | frontend/index.html:2792 |
-| `onboarding-icon` | frontend/index.html:2794 |
-| `onboarding-next` | frontend/index.html:2803 |
-| `onboarding-overlay` | frontend/index.html:2788 |
-| `onboarding-skip` | frontend/index.html:2801 |
-| `onboarding-slide` | frontend/index.html:2791 |
-| `onboarding-text` | frontend/index.html:2796 |
-| `onboarding-title` | frontend/index.html:2795 |
+| `onboarding-actions` | frontend/index.html:2795 |
+| `onboarding-atlas` | frontend/index.html:2790 |
+| `onboarding-card` | frontend/index.html:2787 |
+| `onboarding-emblem` | frontend/index.html:2789 |
+| `onboarding-icon` | frontend/index.html:2791 |
+| `onboarding-next` | frontend/index.html:2800 |
+| `onboarding-overlay` | frontend/index.html:2785 |
+| `onboarding-skip` | frontend/index.html:2798 |
+| `onboarding-slide` | frontend/index.html:2788 |
+| `onboarding-text` | frontend/index.html:2793 |
+| `onboarding-title` | frontend/index.html:2792 |
 | `open-exports-folder` | frontend/surfaces/settings.html:4389 |
 | `open-exports-row` | frontend/surfaces/settings.html:4388 |
 | `packages-embed-link` | frontend/surfaces/settings.html:3115 |
@@ -16238,23 +16238,23 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `tools-tabs` | frontend/surfaces/settings.html:1604 |
 | `tools-toggle` | frontend/surfaces/chat.html:467 |
 | `top-bar` | frontend/index.html:113 |
-| `tour-back` | frontend/index.html:2843 |
-| `tour-block` | frontend/index.html:2818 |
-| `tour-block-bottom` | frontend/index.html:2821 |
-| `tour-block-left` | frontend/index.html:2822 |
-| `tour-block-right` | frontend/index.html:2820 |
-| `tour-block-top` | frontend/index.html:2819 |
-| `tour-card` | frontend/index.html:2828 |
-| `tour-close` | frontend/index.html:2834 |
-| `tour-count` | frontend/index.html:2833 |
-| `tour-next` | frontend/index.html:2844 |
+| `tour-back` | frontend/index.html:2840 |
+| `tour-block` | frontend/index.html:2815 |
+| `tour-block-bottom` | frontend/index.html:2818 |
+| `tour-block-left` | frontend/index.html:2819 |
+| `tour-block-right` | frontend/index.html:2817 |
+| `tour-block-top` | frontend/index.html:2816 |
+| `tour-card` | frontend/index.html:2825 |
+| `tour-close` | frontend/index.html:2831 |
+| `tour-count` | frontend/index.html:2830 |
+| `tour-next` | frontend/index.html:2841 |
 | `tour-replay-buttons` | frontend/surfaces/settings.html:5968 |
-| `tour-section` | frontend/index.html:2831 |
-| `tour-skip` | frontend/index.html:2841 |
-| `tour-spot` | frontend/index.html:2824 |
+| `tour-section` | frontend/index.html:2828 |
+| `tour-skip` | frontend/index.html:2838 |
+| `tour-spot` | frontend/index.html:2821 |
 | `tour-start-btn` | frontend/surfaces/settings.html:5962 |
-| `tour-text` | frontend/index.html:2839 |
-| `tour-title` | frontend/index.html:2838 |
+| `tour-text` | frontend/index.html:2836 |
+| `tour-title` | frontend/index.html:2835 |
 | `ui-motion-row` | frontend/surfaces/settings.html:2507 |
 | `ui-motion-toggle` | frontend/surfaces/settings.html:2508 |
 | `undo-history-menu` | frontend/index.html:1827 |
@@ -16930,7 +16930,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Phase 10, INBOX 101: concentric corners | frontend/css/09-editor.css:1298 |
 | Phase 11 item 12: a dock's head is one row on a phone | frontend/css/09-editor.css:849 |
 | Phase 11 item 12: a dock's head is one row on a phone | frontend/css/09-editor.css:979 |
-| Phase 11 item 12: a note row designed for a thumb | frontend/css/07-whiteboard-misc.css:16749 |
+| Phase 11 item 12: a note row designed for a thumb | frontend/css/07-whiteboard-misc.css:16752 |
 | Phase 11 item 12: one bar at the foot of a phone, not two | frontend/css/09-editor.css:1470 |
 | Phase 11 item 12: the status bar on a tablet is a touch bar | frontend/css/09-editor.css:1453 |
 | Phase 11 item 1: the phone top bar is three controls, not six | frontend/css/10-responsive.css:427 |
@@ -17003,7 +17003,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | The second level: `.tabs-line` (INBOX 522) | frontend/css/05-sidebars-themes.css:4022 |
 | The selection bar's AI row (editor-inline-ai.js) | frontend/css/07-whiteboard-misc.css:5944 |
 | The surface model pickers on a phone | frontend/css/07-whiteboard-misc.css:13152 |
-| The target floor (audit 1031 class 28): WCAG 2.5.8's 24 px. Each control | frontend/css/07-whiteboard-misc.css:16732 |
+| The target floor (audit 1031 class 28): WCAG 2.5.8's 24 px. Each control | frontend/css/07-whiteboard-misc.css:16735 |
 | The thumb bar (DESIGN.md's recipe index: a bar of actions above the | frontend/css/09-editor.css:734 |
 | The two dialogs reported as off the modal recipe | frontend/css/07-whiteboard-misc.css:3968 |
 | The two rows that still wrapped at 1024 | frontend/css/07-whiteboard-misc.css:4754 |
@@ -17037,7 +17037,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Wrap and zoom sweep of the mind map and the Dashboard (owner, 2026-11-11) | frontend/css/07-whiteboard-misc.css:2798 |
 | Writing pace | frontend/css/03-dashboard-widgets.css:4593 |
 | [[wiki links]] | frontend/css/05-sidebars-themes.css:835 |
-| `.seg-multi`'s word, and the width that decides it | frontend/css/07-whiteboard-misc.css:16923 |
+| `.seg-multi`'s word, and the width that decides it | frontend/css/07-whiteboard-misc.css:16926 |
 | `.seg-multi`: one well, independent toggles | frontend/css/03-dashboard-widgets.css:413 |
 | `.selectbar`: the bar stays with you while the selection does | frontend/css/00-tokens-shell.css:1999 |
 | a Files row's facts line, one register (INBOX 421 f) | frontend/css/library-lazy.css:9333 |
@@ -17416,7 +17416,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/04-chat-dock-appearance.css | 6642 |
 | frontend/css/05-sidebars-themes.css | 6178 |
 | frontend/css/06-timeline-dialogs.css | 3792 |
-| frontend/css/07-whiteboard-misc.css | 16976 |
+| frontend/css/07-whiteboard-misc.css | 16979 |
 | frontend/css/09-editor.css | 1758 |
 | frontend/css/10-responsive.css | 641 |
 | frontend/css/agent-runs-lazy.css | 258 |
@@ -29756,7 +29756,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `kind` | src/tessellate/ai/utilities_decline.py:28 |
+| `kind` | src/tessellate/ai/utilities_decline.py:29 |
 
 ### src/tessellate/ai/vad.py (9)
 

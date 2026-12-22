@@ -324,6 +324,11 @@ def test_load_time_wiring_of_the_surface_waits_for_it(name):
                 # still: only the hook's own text counts. `document.getElementById` never builds this one, so only `$` is the harm.
                 reached = block
                 reached = re.sub(r"document\.getElementById\(\s*[\"'][\w-]+[\"']\s*\)", "", reached)
+            pressed = re.match(r"""(?:\$|document\.getElementById)\(["']([\w-]+)["']\)\.addEventListener\(""", head)
+            if pressed and pressed.group(1) not in ids:
+                # A handler on a boot-page control runs on its press and binds nothing here: a list it looks through may be
+                # empty and a section's name is only a name, so what can still go wrong is a `$` of an element not built yet.
+                reached = " ".join(re.findall(r"""(?:\$|document\.getElementById)\(\s*["'][\w-]+["']\s*\)""", reached))
             named = _selector_hits(reached, ids, classes)
             if named:
                 found.append(f"{path.name}:{number} {named[:3]}")

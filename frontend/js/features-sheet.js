@@ -60,6 +60,19 @@
     draw(FEATURES_FIRST_ROWS);
   }
 
+  //: The two columns, made as the sheet first draws: the boot page carries only their box.
+  function featuresColumns() {
+    if ($("features-list")) return;
+    const nav = document.createElement("nav");
+    nav.id = "features-nav";
+    nav.className = "modal-nav features-nav edge-fade scroll-row";
+    nav.setAttribute("aria-label", "Parts of the app");
+    const list = document.createElement("div");
+    list.id = "features-list";
+    list.className = "features-list";
+    $("features-body").replaceChildren(nav, list);
+  }
+
   //: The parts down the side, each with how many of its rows the search holds;
   //: pressing one shows that part alone. A part with nothing in it is left out.
   function featuresNav(parts, only) {
@@ -87,6 +100,7 @@
 
   //: `only`: the part shown, by name; typing searches every part again.
   function renderFeatures(query, only = "") {
+    featuresColumns();
     const list = $("features-list");
     list.replaceChildren();
     const q = (query || "").trim().toLowerCase();
