@@ -10,10 +10,7 @@
 // already returned, so the picker appears a moment late on the first use of a
 // session and on time after that.
 
-//: A picture by its name, for the one store (`/media`) that also holds PDFs.
 (() => {
-  const NOTE_PICKER_IMAGE_EXT = /\.(png|jpe?g|gif|webp|bmp|svg|avif|heic|heif)$/i;
-
   // The picker's value for "one that doesn't exist yet". A string, so it can
   // never collide with a document id.
   const NEW_DOCUMENT = "new";
@@ -259,7 +256,7 @@
       const attachments = await apiPagedList("/files/gallery", 200).catch(() => []);
       list = [
         ...list
-          .filter((row) => NOTE_PICKER_IMAGE_EXT.test(row.original_name || row.url || ""))
+          .filter((row) => isPictureName(row.original_name || row.url))
           .map((row) => ({ ...row, store: "media" })),
         ...(Array.isArray(attachments) ? attachments : [])
           .filter((row) => (row.mime || "").startsWith("image/"))

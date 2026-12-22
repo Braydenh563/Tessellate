@@ -17,7 +17,7 @@ from datetime import date
 
 from tessellate.ai import composer_frame, composer_tables, realise, recognise as rec
 from tessellate.ai.composer_ask import _words
-from tessellate.core import text_memo
+from tessellate.core import picture_kinds, text_memo
 from tessellate.core.docmeta import block_end, prose
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import NOT_ABBREVIATED
@@ -471,7 +471,7 @@ def _picture_units(view: NoteView, content: str, line_start: int, line: str) -> 
 
 
 #: A list line naming a picture file and what it shows.
-_PICTURE_ITEM = lazy_compile(r"^\s*[-*+]\s+[^:\n]{1,120}\.(?:png|jpe?g|gif|webp|heic|avif|bmp|svg)\s*:\s+\S", re.I)
+_PICTURE_ITEM = lazy_compile(r"^\s*[-*+]\s+[^:\n]{1,120}\.(?:" + picture_kinds.PICTURE_ALT + r")\s*:\s+\S", re.I)
 
 
 #: The kind a route's row is, from its own `kind` or the category the route

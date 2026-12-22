@@ -279,11 +279,10 @@
       withUploads ? apiPagedList("/media", 200, opts).catch(() => null) : [],
     ]);
     if (notes == null && uploads == null) return null;
-    const image = /\.(png|jpe?g|gif|webp|bmp|svg|avif|heic|heif)$/i;
     return [
       ...(notes || []).filter((row) => !(row.mime || "").startsWith("image/")).map((row) => ({ ...row, store: "file" })),
       ...(uploads || [])
-        .filter((row) => !image.test(row.original_name || row.url || "") && !(row.usage_incomplete && !(row.used_by || []).length))
+        .filter((row) => !isPictureName(row.original_name || row.url) && !(row.usage_incomplete && !(row.used_by || []).length))
         .map((row) => ({ ...row, mediaId: row.id, id: `m${row.id}`, store: "media", page: `/media/pdf-page/${encodeURIComponent((row.url || "").split("/").pop())}/0` })),
     ];
   };

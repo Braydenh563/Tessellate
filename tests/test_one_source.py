@@ -12,10 +12,13 @@ import functools
 import re
 from pathlib import Path
 
+from tessellate.api import routes_files
+from tessellate.core import picture_kinds, webimage
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src" / "tessellate"
+JS = ROOT / "frontend" / "js"
 
 #: The names one after another, however they are held apart: a table, an alternation, a list in a sentence.
 _SEP = r"[|,)(?:]+"
@@ -66,3 +69,46 @@ def test_no_module_says_a_day_or_a_month_its_own_way():
         if local.search(line) or year.search(line)
     ]
     assert not found, f"use day_said or month_said of core/calendar_words.py: {found}"
+
+
+def test_the_picture_kinds_are_written_once_in_python():
+    three = [re.compile(rf"\.?\b{kind}\b") for kind in ("png", "gif", "webp")]
+    again = sorted({
+        f"{name}:{line}" for name, line, text in _literals("core/picture_kinds.py")
+        if len(text) < 400 and "image/" not in text and all(rx.search(text) for rx in three) and re.search(r"\.png|\|gif", text)
+    })
+    assert not again, f"take the kinds from core/picture_kinds.py: {again}"
+
+
+#: The kinds each script may list, and why it is not simply `isPictureName`.
+JS_PICTURE_LISTS = {
+    "att-chip.js": picture_kinds.PICTURES,
+    #: A page the reader can open; the OCR workspace also opens a PDF.
+    "lightbox-read.js": picture_kinds.READABLE,
+    "library-ocr-pages.js": picture_kinds.READABLE | {".pdf"},
+    #: What the viewer draws; anything else goes to the document reader.
+    "lightbox-view.js": picture_kinds.DRAWN,
+    #: What `/media/upload` takes from a drop: an SVG only comes from a board, a video from a document.
+    "file-drop.js": routes_files.MEDIA_SUFFIXES - {".svg", ".mp4", ".webm"},
+    "chat-docs.js": routes_files.MEDIA_SUFFIXES - {".svg", ".mp4", ".webm"},
+    #: A web address the board keeps as a picture: what the server fetches, and an SVG.
+    "whiteboard-pointer-more.js": set(webimage._SUFFIX.values()) | {".jpeg", ".svg"},
+}
+
+
+def _expand(alternation: str) -> set[str]:
+    """".png", ".jpg" and ".jpeg" of "png|jpe?g"."""
+    kinds: set[str] = set()
+    for word in alternation.replace("hei[cf]", "heic|heif").split("|"):
+        kinds |= {"." + word.replace("?", ""), "." + re.sub(r".\?", "", word)}
+    return kinds
+
+
+def test_the_page_lists_the_picture_kinds_the_server_does():
+    found = {
+        path.name: _expand(m[1])
+        for path in sorted(JS.glob("*.js"))
+        for m in re.finditer(r"\\\.\((?:\?:)?((?:[a-z?]+(?:\[cf\])?\|)+[a-z?]+(?:\[cf\])?)\)", path.read_text(encoding="utf-8"))
+        if "webp" in m[1]
+    }
+    assert found == JS_PICTURE_LISTS

@@ -53,6 +53,7 @@ from typing import TYPE_CHECKING
 from sqlalchemy import event, or_, select, text
 from sqlalchemy.orm import Session
 
+from tessellate.core.picture_kinds import PICTURES
 from tessellate.ai import variants
 from tessellate.core import cjk
 from tessellate.core.database import Attachment, EmbeddingRecord, Entry, EntryLink, Reminder
@@ -1105,11 +1106,6 @@ def _has_attachment_ids(session: Session, entry_ids: list[int]) -> set[int]:
 HAS_WORDS = ("file", "image", "link", "reminder", "highlight")
 
 
-#: Extensions a `/media/...` upload or an attachment name is a picture by,
-#: for a row whose mime was never recorded.
-_IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".svg", ".heic", ".avif")
-
-
 def _has_ids(session: Session, want: str, entry_ids: list[int]) -> set[int]:
     """Which of these notes carry `want`. One query per word, candidates only."""
     if not entry_ids:
@@ -1126,7 +1122,7 @@ def _has_ids(session: Session, want: str, entry_ids: list[int]) -> set[int]:
             entry_id
             for entry_id, mime, name in rows
             if str(mime or "").startswith("image/")
-            or str(name or "").lower().endswith(_IMAGE_SUFFIXES)
+            or str(name or "").lower().endswith(tuple(PICTURES))
         }
     if want == "link":
         rows = session.execute(
@@ -1157,7 +1153,7 @@ def _row_has(row, want: str, carriers: dict[str, set[int]]) -> bool:  # noqa: AN
         if "![" in (row["body"] or ""):
             return True
         if kind == "file":
-            return str(row["title"] or "").lower().endswith(_IMAGE_SUFFIXES)
+            return str(row["title"] or "").lower().endswith(tuple(PICTURES))
         return row["ref_id"] in carriers["image"]
     if want == "reminder":
         return kind == "reminder" or row["ref_id"] in carriers["reminder"]

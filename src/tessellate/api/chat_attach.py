@@ -16,6 +16,7 @@ from datetime import timezone
 from pathlib import Path
 from sqlalchemy.orm import Session
 
+from tessellate.core.picture_kinds import PICTURE_ALT
 from tessellate.ai import starter_acts, vision_ocr
 from tessellate.core import ai_reads, deps, docview, sealed_files
 from tessellate.core.config import days_from_today
@@ -586,7 +587,7 @@ def _files_on(session: Session, entry_ids: list[int]) -> dict[int, list[str]]:
     return out
 
 
-_FILE_PICTURE = re.compile(r"^(.+\.(?:png|jpe?g|gif|webp|heic|avif|bmp)) \((.+)\)$", re.I)
+_FILE_PICTURE = re.compile(rf"^(.+\.(?:{PICTURE_ALT})) \((.+)\)$", re.I)
 
 
 def _file_pictures(files: list[str]) -> str:

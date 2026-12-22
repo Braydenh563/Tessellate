@@ -158,12 +158,14 @@
     return chipEl;
   }
 
+  //: Every picture kind there is, by name: `PICTURES` in core/picture_kinds.py, kept equal by tests/test_one_source.py.
+  const isPictureName = (name) => /\.(png|jpe?g|jfif|gif|webp|avif|bmp|ico|svg|tiff?|hei[cf]|apng)$/i.test(name || "");
+
   //: A picture by the type the browser reports, else by its extension.
   function isImageFile(file) {
     // The type the browser reports, falling back to the extension, a file
     // dragged from some archives arrives with an empty `type`.
-    if ((file.type || "").startsWith("image/")) return true;
-    return /\.(png|jpe?g|gif|webp|bmp|avif|ico|tiff?|heic|heif|svg)$/i.test(file.name || "");
+    return (file.type || "").startsWith("image/") || isPictureName(file.name);
   }
 
   /** The one-line form of the attachment card, for a surface too small for a card. */
@@ -185,5 +187,5 @@
   const plainImageAlt = (alt) => String(alt).split("|").map((part) => part.trim()).filter((part, i) => i === 0 || (part && !/^(?:\d{1,4}(?:x\d{1,4})?|left|centre|center|right)$/i.test(part))).join(" ");
   const ownFileLinks = (text) => [...String(text || "").matchAll(OWN_FILE_LINK)].map((m) => ((m[2] = plainImageAlt(m[2])), m));
 
-  Object.assign(window, { attachmentIconClass, attachmentExt, fileChip, formatFileSize, attachmentChip, isImageFile, ownFileLinks });
+  Object.assign(window, { attachmentIconClass, attachmentExt, fileChip, formatFileSize, attachmentChip, isImageFile, isPictureName, ownFileLinks });
 })();

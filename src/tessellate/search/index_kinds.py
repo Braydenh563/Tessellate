@@ -8,6 +8,7 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session, object_session
 
+from tessellate.core.picture_kinds import PICTURES
 from tessellate.search import index_core as _ix
 from tessellate.search import index_store
 from tessellate.search.index_core import (
@@ -92,12 +93,9 @@ def _attachment_row(att, want: str = "file") -> Row | None:  # noqa: ANN001
     )
 
 
-_IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".avif", ".tif", ".tiff", ".svg", ".heic"})
-
-
 def _media_is_image(filename: str | None) -> bool:
     """An upload is a picture by its file's extension: `MediaUpload` stores no MIME."""
-    return "." in (filename or "") and "." + (filename or "").rsplit(".", 1)[-1].lower() in _IMAGE_SUFFIXES
+    return "." in (filename or "") and "." + (filename or "").rsplit(".", 1)[-1].lower() in PICTURES
 
 
 def _media_row(media, want: str = "file") -> Row | None:  # noqa: ANN001

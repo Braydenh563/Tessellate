@@ -631,7 +631,7 @@ const ATT_KINDS = { pdf: "pdf", mp3: "audio", wav: "audio", ogg: "audio", m4a: "
 
 function attachmentKind(name, url) {
   const ext = attachmentExt(name, url);
-  return /^(png|jpe?g|gif|webp|bmp|svg|avif|heic|heif|ico)$/.test(ext) ? "image" : ATT_KINDS[ext] || "file";
+  return isPictureName(`.${ext}`) ? "image" : ATT_KINDS[ext] || "file";
 }
 
 //: Facts already known are written at once; a `/media` file's size and day

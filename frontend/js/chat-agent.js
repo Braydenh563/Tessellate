@@ -505,7 +505,7 @@ const CARD_KINDS = {
     //: searches for the name, the three steps this would otherwise be.
     open: (item) => focusLibraryFile(item.label, item.url || item.label),
     actions: (item) =>
-      isImageCardUrl(item.url)
+      isPictureName(item.url)
         ? [
             smallButton("ph:image View", "Open the full-size image", () =>
               openLightbox([{ filename: item.label, getUrl: () => mediaSrc(item.url) }], 0),
@@ -576,14 +576,6 @@ const CARD_KINDS = {
     },
   },
 };
-
-//: Which file urls have a full-size view worth offering. A local test rather
-//: than library.js's `isImageUrl`, which is not on `window`, duplicating one
-//: regex is cheaper than widening another file's surface, and this list only
-//: has to be right about what the lightbox can show.
-function isImageCardUrl(url) {
-  return /\.(png|jpe?g|jfif|gif|webp|bmp|svg|avif|heic|heif|tiff?)$/i.test(String(url || ""));
-}
 
 //: The preview for a kind whose text the card already carries. `empty` is
 //: said out loud rather than left blank: a panel that opens on nothing reads
