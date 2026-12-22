@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10407, frontend ids 3118, CSS sections 556, backend routes 890, backend modules 16446, test files 5012, tests 32979, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10407, frontend ids 3118, CSS sections 556, backend routes 890, backend modules 16446, test files 5012, tests 32980, plan headings 683, app scripts 44, boot scripts 59, script files 676.
 
 ## Frontend functions (10407)
 
@@ -18840,8 +18840,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_list` | src/tessellate/ai/adapt_writing.py:87 |
 | `_place` | src/tessellate/ai/adapt_writing.py:33 |
 | `_put` | src/tessellate/ai/adapt_writing.py:63 |
-| `_remove` | src/tessellate/ai/adapt_writing.py:124 |
-| `_reset` | src/tessellate/ai/adapt_writing.py:130 |
+| `_remove` | src/tessellate/ai/adapt_writing.py:122 |
+| `_reset` | src/tessellate/ai/adapt_writing.py:128 |
 | `_weights` | src/tessellate/ai/adapt_writing.py:59 |
 | `_write` | src/tessellate/ai/adapt_writing.py:68 |
 | `next_key` | src/tessellate/ai/adapt_writing.py:52 |
@@ -40622,7 +40622,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32979)
+## Tests (32980)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40666,7 +40666,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_adapt_registry.py | 17 |
 | tests/test_adapt_stores.py | 12 |
 | tests/test_adapt_undo.py | 11 |
-| tests/test_adapt_writing.py | 10 |
+| tests/test_adapt_writing.py | 11 |
 | tests/test_adaptive_context_b6.py | 18 |
 | tests/test_add_column_sites_1031.py | 3 |
 | tests/test_add_to_named_list_l730.py | 4 |
