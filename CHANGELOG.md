@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- An answer that matched only a saved chat says "Sources: 1 chat", not an empty "Sources:", and "the second one" after nothing was found no longer reads back the question the answer asked.
 - A list inside a list is drawn as one, in notes, documents, answers and shape labels: a point under step 1 no longer takes the number 2, and a tick strikes its own task only.
 - Chat: an answer that has just arrived has Edit in its menu (it came only when the chat was reopened), and an edited answer that has versions keeps the edit when the chat is reopened; Edit always works on the latest version.
 - Undo after deleting the chat you were reading opens it again, not only its row in the list; on a phone a note attached to a question is no longer half covered by the question.

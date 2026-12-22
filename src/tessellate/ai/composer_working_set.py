@@ -7,14 +7,14 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.ai import composer_shown, composer_working_table
+from tessellate.ai import composer_shown, composer_working_table, fact_check
 from tessellate.ai.composer_study_base import Ctx, Reply
 
 _MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
 _DAY_FIRST = re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)? (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b", re.I)
 _MONTH_FIRST = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* (\d{1,2})(?:st|nd|rd|th)?\b", re.I)
-#: A sentence that only says where the answer came from is no row.
-_ATTRIBUTION = re.compile(r"^(?:from|that comes|this comes|that is in|it comes|that is from)\b|^i count\b", re.I)
+#: A sentence that only says where the answer came from, or how it was made ("The model stopped ..."), is no row.
+_ATTRIBUTION = re.compile(r"^(?:from|that comes|this comes|that is in|it comes|that is from)\b|^i count\b|^the model stopped before\b|^(?:the )?search by meaning is\b", re.I)
 _FROM_NOTE = re.compile(r",? (?:from|in|as) your [^.]{0,60}? note(?: has it)?(?=\.?$)", re.I)
 _LEAD_IN = re.compile(r"^(?:also:?|you wrote:?|this is what you wrote:?|you wrote down:?)\s*", re.I)
 _MONEY = re.compile(r"([$£€])\s?(\d[\d,]*(?:\.\d+)?)")
@@ -41,7 +41,8 @@ def rows(answer: str) -> list[str]:
         if line.rstrip().endswith(":") and at < len(lines) - 1:
             continue
         for part in re.split(r"(?<=[.!?])\s+(?=[A-Z“\"])", _plain(line)):
-            part = _FROM_NOTE.sub("", _LEAD_IN.sub("", part.strip(" -•“”\"")).strip().rstrip(".")).strip() + "."
+            part = _FROM_NOTE.sub("", _LEAD_IN.sub("", part.strip(" -•“”\"")).strip().rstrip(".")).strip()
+            part += "" if part.endswith(("?", "!")) else "."
             if len(part.split()) >= 3 and not _ATTRIBUTION.search(part) and part not in found:
                 found.append(part)
     return found
@@ -50,13 +51,20 @@ def rows(answer: str) -> list[str]:
 _PICKED = re.compile(r"^The (?:first|second|third|fourth|fifth|last) one: ")
 
 
+def _said_rows(turn: dict) -> list[str]:
+    """A turn's rows; none when all it said is that nothing was found ("I couldn't find anything on kites. Which note
+    might it be in?"): "the second one" is not the question it asked back."""
+    found = rows(str(turn.get("answer") or ""))
+    return [] if fact_check.says_nothing_found(" ".join(found), str(turn.get("question") or "")) else found
+
+
 def listed_turn(ctx: Ctx) -> dict:
     """The latest turn whose answer listed lines: a turn that picked one of them ("the second one") leaves the list as the set."""
     for turn in reversed(ctx.history or []):
         said = str(turn.get("answer") or "")
-        if not _PICKED.match(said) and len(rows(said)) >= 2:
+        if not _PICKED.match(said) and len(_said_rows(turn)) >= 2:
             return turn
-    return {"answer": ctx.last_answer or ""}
+    return {"question": (ctx.history or [{}])[-1].get("question"), "answer": ctx.last_answer or ""}
 
 
 def _notes_shown(ctx: Ctx, turn: dict) -> bool:
@@ -133,7 +141,7 @@ def answer(ctx: Ctx) -> Reply | None:
     if ctx.history and (tabled := composer_working_table.answer(composer_working_table.latest(ctx.history, ctx.last_answer), asked)) is not None:
         return tabled
     listed = listed_turn(ctx)
-    items = rows(str(listed.get("answer") or ""))
+    items = _said_rows(listed)
     if len(items) < 2 or not ctx.history:
         return None
     today = ctx.now.date()
