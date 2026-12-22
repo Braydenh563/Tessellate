@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10395, frontend ids 3118, CSS sections 559, backend routes 891, backend modules 16450, test files 5006, tests 32923, plan headings 683, app scripts 44, boot scripts 59, script files 675.
+Counts: frontend functions 10395, frontend ids 3118, CSS sections 559, backend routes 891, backend modules 16450, test files 5006, tests 32924, plan headings 683, app scripts 44, boot scripts 59, script files 675.
 
 ## Frontend functions (10395)
 
@@ -9592,13 +9592,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `adaptAdder` | frontend/js/settings-controls-adapt.js:94 |
 | `adaptChange` | frontend/js/settings-controls-adapt.js:9 |
-| `adaptEditing` | frontend/js/settings-controls-adapt.js:142 |
+| `adaptEditing` | frontend/js/settings-controls-adapt.js:144 |
 | `adaptItem` | frontend/js/settings-controls-adapt.js:51 |
 | `adaptRefocus` | frontend/js/settings-controls-adapt.js:39 |
 | `adaptSay` | frontend/js/settings-controls-adapt.js:87 |
-| `adaptSection` | frontend/js/settings-controls-adapt.js:165 |
-| `adaptWriting` | frontend/js/settings-controls-adapt.js:119 |
-| `renderAdapt` | frontend/js/settings-controls-adapt.js:196 |
+| `adaptSection` | frontend/js/settings-controls-adapt.js:167 |
+| `adaptWriting` | frontend/js/settings-controls-adapt.js:121 |
+| `renderAdapt` | frontend/js/settings-controls-adapt.js:198 |
 
 ### frontend/js/settings-controls-appearance.js (9)
 
@@ -40607,7 +40607,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32923)
+## Tests (32924)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40649,7 +40649,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_adapt_learns_right.py | 15 |
 | tests/test_adapt_pacing_ui.py | 3 |
 | tests/test_adapt_page.py | 2 |
-| tests/test_adapt_page_focus.py | 3 |
+| tests/test_adapt_page_focus.py | 4 |
 | tests/test_adapt_reasons.py | 11 |
 | tests/test_adapt_registry.py | 17 |
 | tests/test_adapt_stores.py | 12 |

@@ -54,7 +54,7 @@ class Node_ {
 const make = (tag, className = "") => Object.assign(new Node_(tag), { className });
 const host = make("div"), box = make("input"), note = make("p"), off = make("p");
 const ids = { "adapt-sources": host, "pref-adapt-on": box, "adapt-status": note, "adapt-off-note": off };
-let words = [], menus = [];
+let words = [], menus = [], sent = [];
 const data = () => ({ on: true, sources: [
   { id: "words", label: "Word suggestions", group: "writing", can_add: true, can_edit: true, can_remove: true, can_reset: true, choices: [],
     items: words.map((w) => ({ id: w, text: w, why: "", less: "Suggest less often" })) },
@@ -70,6 +70,7 @@ require("vm").runInNewContext(require("fs").readFileSync(process.argv[1], "utf8"
   kebabMenu: (items) => { const wrap = make("span"); const opener = make("button", "kebab-opener"); wrap.append(opener); menus.push({ opener, items }); return wrap; },
   api: async () => ({}),
   apiJson: async (path, options) => {
+    if (options?.method) sent.push(`${options.method} ${path}`);
     if (path === "/adapt") return data();
     if (options?.method === "POST" && path === "/adapt/words") words.push(JSON.parse(options.body).text);
     if (options?.method === "DELETE") words = words.filter((w) => path !== `/adapt/words/${w}`);
@@ -99,6 +100,9 @@ const pick = async (word, label) => {
   await win.renderAdapt();
   const picker = host.querySelector(".adapt-add select");
   out.picker = { value: picker.value, first: picker.options[0].label };
+  host.querySelectorAll(".adapt-add button")[1].click();
+  await wait();
+  out.nothing = sent.filter((path) => path.startsWith("POST /adapt/style"));
   for (const [word, key] of [["standup", "add"], ["retro", "enter"], ["sprint", "add"]]) {
     const field = host.querySelector(".adapt-add input");
     field.value = word;
@@ -143,3 +147,8 @@ def test_a_row_that_goes_leaves_focus_on_the_one_in_its_place_or_the_add_box(run
     assert run["goes"] == "row sprint"
     assert run["removed"] == "row standup"  # the last row went, so the one before it
     assert run["last"] == "add box"
+
+
+def test_the_style_picker_opens_on_no_choice(run):
+    assert run["picker"] == {"value": "", "first": "Pick one"}
+    assert run["nothing"] == []  # Add with nothing picked sends nothing

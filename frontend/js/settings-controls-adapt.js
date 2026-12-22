@@ -96,6 +96,8 @@
     row.className = "row align-center adapt-add";
     const field = document.createElement(source.choices.length ? "select" : "input");
     if (source.choices.length) {
+      //: Opens on no choice: the first style ("Pirate talk") read as the one in use, which the rows below say.
+      field.add(new Option("Pick one", ""));
       for (const choice of source.choices) field.add(new Option(choice.label, choice.value));
     } else {
       field.type = "text";
@@ -105,7 +107,7 @@
     field.setAttribute("aria-label", `Add to ${source.label.toLowerCase()}`);
     const add = smallButton("ph:plus Add", `Add to ${source.label.toLowerCase()}`, async () => {
       const text = field.value.trim();
-      if (!text) return;
+      if (!text) return field.focus();
       await adaptChange(`Add to ${source.label}`, "POST", `/adapt/${encodeURIComponent(source.id)}`, { text }, redraw, () => adaptRefocus(source.id));
     }, true);
     field.addEventListener("keydown", (event) => {
