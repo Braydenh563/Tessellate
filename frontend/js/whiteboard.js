@@ -696,7 +696,7 @@ renderWhiteboard.parts.wbNodeDrag = function wbNodeDrag() {
     // exclusion its pointerdown started a card drag the same way a resize
     // handle's did before it was excluded (see that comment above), so the
     // click never registered and the toggle silently did nothing.
-    .filter((event) => !wbIsSecondTouch(event) && !WB_BRUSH_TOOLS.has(window.currentTool) && window.currentTool !== "lasso" && !event.ctrlKey && !event.button && !event.target.closest(".wb-resize-handle, .wb-rotate-handle, .wb-card-more, .wb-card-open"))
+    .filter((event) => !wbIsSecondTouch(event) && !WB_BRUSH_TOOLS.has(window.currentTool) && window.currentTool !== "lasso" && !event.ctrlKey && !event.button && !event.target.closest(".wb-resize-handle, .wb-rotate-handle, .wb-card-more, .wb-card-open, .att-chip"))
     .on("start", dragStart)
     .on("drag", dragging)
     .on("end", dragEndNode);
@@ -779,9 +779,8 @@ renderWhiteboard.parts.wbBuildCard = function wbBuildCard(d, entriesById) {
   const contentEl = card.append("div").attr("class", "wb-card-content").node();
   const text = entry.content || entry.preview || "";
   if (!text) {
-    // The thumbnail above IS the content for a sketch/image-only note, 
-    // "Empty note" next to a picture would read as a bug, not a note.
-    if (!thumbSrc) contentEl.textContent = "Empty note";
+    // The thumbnail or the files ARE the content here: "Empty note" beside them would read as a bug.
+    if (!renderWbLibrary.cardFiles(this, entry) && !thumbSrc) contentEl.textContent = "Empty note";
     return;
   }
   renderMarkdown(contentEl, text);
@@ -816,6 +815,7 @@ renderWhiteboard.parts.wbBuildCard = function wbBuildCard(d, entriesById) {
     .attr("class", "entry-more wb-card-more")
     .attr("hidden", "")
     .text(expanded() ? "Show less" : "Show more");
+  renderWbLibrary.cardFiles(this, entry);
   toggle.on("click", (event) => {
     event.stopPropagation();
     if (expanded()) wbExpandedNodes.delete(d.id);

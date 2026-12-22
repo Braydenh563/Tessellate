@@ -783,6 +783,11 @@ TAIL_TOPICS.extend(
                 "attach a pdf to a board",
                 "document on a board",
                 "print out a pdf",
+                "open a file from a board",
+                "open a picture on a board",
+                "link a shape to a file",
+                "link to a document from a map",
+                "files on a note card",
             ),
             "body": (
                 "Drop a PDF on a board, paste it, or choose it with the Image button on the tool rail, and the "
@@ -790,7 +795,11 @@ TAIL_TOPICS.extend(
                 "(the first 20 pages of a longer file), as one Undo step. Attach as one object puts the first "
                 "page on the board as one picture; double-click it to open the whole file. Either way the "
                 "pictures resize and move like any other. Escape places nothing. Without the Read scanned PDFs "
-                "extra (Settings, Packages) the file becomes a card with its name that still opens."
+                "extra (Settings, Packages) the file becomes a card with its name that still opens. For something already in "
+                "your library: Insert, A document or file. A note card shows its note's files; press one to open it. "
+                "Double-click a picture to see it whole, or right-click anything that stands for a note, picture, file "
+                "or link and choose Open. Link in an item's menu ties a shape, or a map topic, to a note, document, "
+                "file, picture or page; its mark opens it, a file or picture over the board."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

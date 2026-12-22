@@ -782,27 +782,10 @@
   //: §12.5). It is not a look, so it is not the strip's; it is one of the things
   //: the node's own menu offers, beside "add from the library", which is the
   //: other way a topic comes to stand for something else.
-  async function wbMapEditLink(node) {
-    if (!node) return;
-    const current = node.data?.link || "";
-    const next = await promptDialog(
-      "Where should this topic point? An http, https or mailto address.",
-      current,
-      { confirmLabel: current ? "Update the link" : "Add the link" }
-    );
-    //: **An empty answer changes nothing, it does not remove the link.**
-    //: `promptDialog` resolves with `""` for Escape, for Cancel and for an
-    //: empty field alike (`close("")` on all three paths), so "empty means
-    //: remove" would make Escape destructive, which is the one thing Escape
-    //: must never be. Removing a link is "Unlink" in the same menu, where a
-    //: destructive action can say what it is.
-    const trimmed = String(next ?? "").trim();
-    if (!trimmed) return;
-    if (!WB_MAP_LINK_SCHEMES.test(trimmed)) {
-      toast("A topic's link has to be an http, https or mailto address.", "info");
-      return;
-    }
-    await wbMapSetNodeStyle(node, { link: trimmed });
+  //: The same choices a board's shape has (whiteboard-comments.js): a note, a document or file, a picture, or an
+  //: address typed; taking the link off is a row of its own there.
+  function wbMapEditLink(node) {
+    if (node) wbEditItemLink(node);
   }
 
   //: **A picture in a topic** (MINDMAP_PLAN.md §12.1 item 2's fourth, the last

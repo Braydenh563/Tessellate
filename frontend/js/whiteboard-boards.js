@@ -113,6 +113,16 @@
           li.classList.add("has-thumb");
           li.prepend(thumb);
         }
+        //: **A note's files show too** (the owner, 2026-12-22: "notes with files arent rendered"): the first one's kind
+        //: as the tile where there is no picture, and its name in the quiet line.
+        const files = renderWbLibrary.files(entry);
+        if (files.length) {
+          if (!inline && !file) {
+            li.classList.add("has-thumb");
+            li.prepend(Object.assign(document.createElement("i"), { className: `ph ${attachmentIconClass(files[0].url, files[0].name) || "ph-file"} wb-library-item-thumb`, ariaHidden: "true" }));
+          }
+          meta.textContent += ` \u00b7 ${files[0].name}${files.length > 1 ? ` and ${files.length - 1} more` : ""}`;
+        }
       }
       li.title = text || String(entry.id);
       li.draggable = true;
@@ -603,5 +613,34 @@
   //: The file's surface: what other files call (L634).
   //: Private names a sweep drives (scratchpad/ui-sweeps), on an exported name so the shared scope does not grow.
   createNewBoard.sweep = { wbCreateBlankBoard };
+  //: A note's files that are not pictures: those attached, then those linked in its words. `[{ name, url, size }]`.
+  renderWbLibrary.files = (entry) => {
+    const found = (entry.attachments || []).filter((a) => !a.is_image).map((a) => ({ name: a.filename, url: `/files/${a.id}`, size: a.size, attached: true }));
+    for (const [, bang, name, url] of ownFileLinks(entry.content)) {
+      if (!bang && !isImageFile({ name: url }) && !isImageFile({ name }) && !found.some((f) => f.url === url)) found.push({ name: name || url.split("/").pop(), url });
+    }
+    return found;
+  };
+
+  //: A note card's attached files, each a chip that opens it in the viewer over the board. A file linked in the
+  //: words is already a card there (`renderMarkdown`).
+  renderWbLibrary.cardFiles = (card, entry) => {
+    const files = renderWbLibrary.files(entry).filter((f) => f.attached);
+    if (!files.length) return 0;
+    const row = document.createElement("div");
+    row.className = "wb-card-files";
+    for (const { name, url, size } of files) {
+      row.append(attachmentChip({
+        name, size, title: `Open ${name}`,
+        onOpen: (event) => {
+          event.stopPropagation();
+          openLightbox([{ filename: name, getUrl: () => mediaSrc(url) }], 0);
+        },
+      }));
+    }
+    card.append(row);
+    return files.length;
+  };
+
   Object.assign(window, { wbPlaceNote, renderWbLibrary, fetchWhiteboardState, refreshBoardList, wbSyncBoardCount, renameCurrentBoard, wbNewUntitledBoard, createNewBoard });
 })();

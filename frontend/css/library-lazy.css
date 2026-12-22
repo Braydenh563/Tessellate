@@ -6956,6 +6956,17 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   }
 }
 
+/* A note card's attached files: whole under its words, which give up the room. */
+.wb-card-files {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: var(--space-2);
+}
+.wb-card-files > .att-chip {
+  max-width: 100%;
+}
+
 /* from 07-whiteboard-misc.css */
 .wb-object-image > img {
   display: block;
@@ -14315,6 +14326,13 @@ button.ghost.doc-template-choice.wb-template-choice {
   height: var(--control-h-touch);
   border-radius: var(--radius-sm);
   object-fit: cover;
+}
+i.wb-library-item-thumb {
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--text-h3);
 }
 .wb-library-item.has-thumb > :not(.wb-library-item-thumb) {
   grid-column: 2;
