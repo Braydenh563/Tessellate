@@ -627,6 +627,8 @@ function docNativeSnippets(CM, ext) {
       const list = CM.autocomplete.ifNotIn(quiet, CM.autocomplete.completeFromList(docCodeSnippetOptions(CM, key)));
       return (context) => (context.matchBefore(/\.\w*$/) ? null : list(context));
     };
+    //: The names a script starts from; their members follow the dot (`docJsMemberSource`).
+    const globals = CM.autocomplete.completeFromList(`${Object.keys(DOC_JS_MEMBERS).join(" ")} document window fetch setTimeout setInterval Promise Map Set Date`.split(" ").map((label) => ({ label, type: "variable", boost: -1 })));
     docNativeSnippetCache = {
       py: [
         CM.python.pythonLanguage.data.of({ autocomplete: source("py") }),
@@ -634,6 +636,7 @@ function docNativeSnippets(CM, ext) {
       ],
       js: [
         CM.javascript.javascriptLanguage.data.of({ autocomplete: source("js") }),
+        CM.javascript.javascriptLanguage.data.of({ autocomplete: CM.autocomplete.ifNotIn(quiet, (context) => (context.matchBefore(/\.\w*$/) ? null : globals(context))) }),
         CM.javascript.javascriptLanguage.data.of({ autocomplete: CM.autocomplete.ifNotIn(quiet, docP5Source()) }),
         CM.javascript.javascriptLanguage.data.of({ autocomplete: CM.autocomplete.ifNotIn(quiet, docJsMemberSource()) }),
       ],

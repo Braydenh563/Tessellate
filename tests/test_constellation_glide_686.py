@@ -137,8 +137,10 @@ def test_regenerate_retargets_the_live_sketch_rather_than_rebuilding_it():
 def test_interface_animations_off_and_reduced_motion_cross_fade():
     sketch = SOURCE[SOURCE.index("p.regenerate = ") :]
     sketch = sketch[: sketch.index("\n    };") ]
-    assert "dataset.uiMotion" in sketch
-    assert "reducedMotionWanted()" in sketch
+    # Asked when pressed, not when built, through the one list of switches (it named two of them itself; review 2026-12-22).
+    assert "if (artHoldsStill()) {" in sketch
+    still = SOURCE[SOURCE.index("function artHoldsStill() {") :][:400]
+    assert "reducedMotionWanted()" in still and "dataset.uiMotion" in still
     assert "crossFade();" in sketch and "fade = { snap:" in SOURCE, "the still path is a cross-fade of the old picture"
     assert "(now - fade.start) / ART_FADE_MS" in SOURCE
 
@@ -186,7 +188,7 @@ def test_the_constellation_keeps_its_shape_and_its_height_across_a_theme_change(
     js = SOURCE
     # The drift is read off a page-lifetime clock, never a sketch's own (moved
     # on only by an idle rest, so the stars go on from where they stopped).
-    assert "const artClock = { epoch: performance.now() };" in js
+    assert re.search(r"const artClock = \{\s*epoch: performance\.now\(\),", js)
     assert "p.millis() * 0.0003" not in js
     # One place reads it, `drift`, which every draw goes through (the frame, Save PNG, the repaint after a
     # resize or under a pointer), so none of them can move the stars by reading it differently.

@@ -124,3 +124,39 @@ def test_the_calendars_arrows_stand_together_before_the_date() -> None:
     """After the title, Later moved 87px between Month and Day."""
     js = (ROOT / "frontend/js/timeline-calendar.js").read_text(encoding="utf-8")
     assert "head.prepend(back, on, title);" in js
+
+
+@needs_node
+def test_a_refused_change_goes_back_to_what_is_stored_not_to_the_change_before_it():
+    """Review 2026-12-22: two quick changes, the first refused and the second stored, and the page went back to the
+    look before both while the server held the second; the next change then overwrote it."""
+    save = HERO[HERO.index("  function save(look) {") : HERO.index("  function choose(key, value) {")]
+    writes = HERO[HERO.index("  function writes(now) {") : HERO.index("  // --- the greeting's menu")]
+    script = f"""
+let prefsCache = {{ dashboard_hero: {{}} }}; let answers = []; const said = []; const undo = [];
+const lookNow = () => prefsCache.dashboard_hero;
+const dress = () => {{}}; const syncPanel = dress; const toast = (words) => said.push(words);
+const pushRequestUndo = (name, url, verb, before, after) => undo.push([before.dashboard_hero, after.dashboard_hero]);
+const apiJson = () => new Promise((done, no) => setTimeout(() => (answers.shift() ? done({{}}) : no(new Error("500"))), 1));
+{writes}
+let saving = Promise.resolve(); const looks = writes(() => lookNow());
+{save}
+(async () => {{
+  answers = [false, true]; save({{ colour: "accent" }}); save({{ colour: "accent", size: "l" }}); await saving;
+  const kept = lookNow(); const quiet = said.length;
+  answers = [false, false]; save({{ size: "s" }}); save({{ size: "xl" }}); await saving;
+  console.log(JSON.stringify({{ kept, quiet, back: lookNow(), toasts: said.length, undo }}));
+}})();
+"""
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30)
+    both = {"colour": "accent", "size": "l"}
+    assert json.loads(out.stdout) == {"kept": both, "quiet": 0, "back": both, "toasts": 1, "undo": [[{}, both]]}
+    assert "voices.end(saved, persona)" in HERO, "the greeting's voice is kept the same way"
+
+
+def test_escape_closes_the_panel_from_the_select_it_opens_on():
+    """The panel opens on its first select, and Escape was left to every select, open or not, so it did nothing there.
+    The panel stands on the status bar: 24px over it at 1440 by 900 it covered the bar's right half."""
+    assert """!event.target.closest(".select-shell")?.querySelector('[aria-expanded="true"]')""" in HERO
+    panel = CSS[CSS.index("\n.dash-look {") :].split("}", 1)[0]
+    assert "bottom: calc(var(--status-bar-h) + var(--space-4));" in panel

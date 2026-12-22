@@ -20,7 +20,7 @@ from datetime import date, datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity
+from tessellate.ai import activity, composer_reminders
 
 log = logging.getLogger(__name__)
 
@@ -130,6 +130,8 @@ def _events(session: Session, typed: str, now: datetime) -> list[dict] | None:
     if not asked or not asked[1]:
         return None
     kind, subject = asked
+    if kind == "reminder" and composer_reminders.asks_for_one(typed):
+        return None  # "do I have a reminder about rent": when it is due is the answer, the reminder reader's
     if kind == "chat":
         rows = _chats(session, subject, typed)
         #: No chat said it: the notes may, so the question goes on to the older readers.

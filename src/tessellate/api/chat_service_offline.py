@@ -19,7 +19,7 @@ from tessellate.ai import (
     librarian,
 )
 from tessellate.ai.answer_trim import trim_assistant_padding
-from tessellate.api import chat_extra, chat_pinned, chat_ranking, chat_recent, chat_unsure, chat_service_walk
+from tessellate.api import chat_extra, chat_nearest, chat_pinned, chat_ranking, chat_recent, chat_unsure, chat_service_walk
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.repo import notes as notes_repo
@@ -496,6 +496,8 @@ def _no_notes_events(req: _StreamRequest, ollama_running: bool, prepared: dict) 
     own = _personal_unsearched(req, ollama_running)
     if own:
         return [{"type": "answer", "delta": own}]
+    if not (ollama_running and not _composed(req, ollama_running)) and (nearest := chat_nearest.outside_the_window(req, composer.plan(req.question or ""), composer._words)) is not None:
+        return nearest
     if not ollama_running and not req.images_raw and composer_unplaced.unplaced(req.question or ""):
         return _unplaced_events(req)
     return _no_notes_answer(req, ollama_running, prepared) + _web_chip(req)

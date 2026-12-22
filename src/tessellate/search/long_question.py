@@ -23,6 +23,7 @@ from collections import Counter
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.search import query as query_understanding
 
 #: The ask is kept to this many words: a request that runs on is a paste.
@@ -34,7 +35,7 @@ PRICED_TERMS = 100
 #: bm25's term-frequency saturation, FTS5's default.
 _K1 = 1.2
 
-_SENTENCES = re.compile(r"(?<=[.!?])\s+|\n+")
+_SENTENCES = re.compile(SENTENCE_END + r"\s+|\n+")
 #: A sentence with no question mark reads as a request by its first word.
 _REQUEST_LEAD = re.compile(
     r"^(?:and |so |then |now |also |but )?(?:please|tell me|explain|summari[sz]e|find|list|give|show|write|compare|describe|help|draft|"

@@ -5,6 +5,43 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Documents: "Since you wrote this" lists the newer notes that bear on a page, with no model. Add to page puts the note's sentence and a link under the right heading; Not about this and Caught up keep the list short. Private notes are never read.
+- Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
+- Dashboard: changing the theme or accent keeps the constellation on the category you were looking at.
+- Dashboard: when the notes behind the stars don't load, the constellation offers Retry; a notebook of private notes is no longer told they failed to load.
+- Dashboard: the constellation costs less than half as much to draw while the page loads (402 to 177 ms at 4x CPU with 2,000 notes).
+- Dashboard: Escape closes Clock and text look from where it opens, the panel no longer covers the status bar, and a change that could not be saved no longer undoes a later one that was.
+- Dashboard: a very long name cut short in the greeting ends in an ellipsis alone, not an ellipsis and a full stop.
+- Timeline: the first row under a date range says its day again.
+- Timeline: when it can't load, the month and the week strip still show, and no day is said to have no page.
+- Composer: a note with the question's words is shown, code and diagrams included, instead of "not in your notes" or "that's general knowledge".
+- Composer: a yes or no question whose note says the opposite is answered No with the line, and one the note does not settle says so.
+- Composer: "how much is left in the Harbor budget" takes the spent figure off that budget only, and a count with a unit price ("2 x £45") is multiplied.
+- Composer: "which is cheaper", "is X more than N" and "is X going up" are worked out from the figures in your notes, or left open when one is missing.
+- Composer: "who is Maya" leads with the note titled "Maya Fernandez", and "who is the plumber" or "who owns X" names someone only when a line says so.
+- Composer: "what is left on" and "what have I finished on" read a note's checklist, and "why did we" and "why was" give the reason the note gives.
+- Composer: "is Harbor on track" is no longer answered No by a line that only says "on Harbor", and "amounts over 90,000" reads the whole number.
+- Composer: an answer whose notes say none of what was asked is given as nothing found, not as a quote from another note.
+- Composer: "do I have any notes on tax" says when no note holds the word and the ones listed are only near in meaning.
+- Composer: "did I book the dentist follow-up" over an unticked task says Not yet, and "notes without links" no longer says no note mentions links.
+- Composer: £12 a month is not called cheaper than a price with no span or a different one.
+- Reminders: New reminder, Edit and Snooze work again; a merge had left their script naming a function that had moved, so it stopped as it loaded. A test now checks that every name a script hands out exists.
+- Chat: "do I have a reminder about the rent" says when it is due, or that there is none; "any reminders about the rent" still lists them.
+- Reminders: a repeat on several days ("every monday and thursday", "every weekday", "mon wed fri", "every day except friday") is kept whole in Quick add, Chat and the reminder tool; it was saved on one day or as once.
+- Reminders: "the 15th of every month", "every 1st of the month" and "the last day of every month" repeat on that day; they were due today with a stray "of" in the title.
+- Reminders: "at 7 tonight", "a week on friday", "three days before christmas", "wake me at 6" and the other everyday wordings of the 22 December audits are read on the day and hour they say (`ai/recognise_days.py`, `ai/recognise_repeats.py`).
+- Reminders: words that name two days or two times, a repeat no reminder can keep ("every 2 hours") and "every second tuesday" are asked about before anything is saved, in Quick add, the form, the calendar's Add, a project's task line and Chat.
+- Reminders: "tomorrow at 05:30" is half past five in the morning, in a note's date chip too; an early hour written with its zero was read as the afternoon ("at 5:30" still is).
+- Reminders: a day no calendar has ("31 February", "31/04", "29 February" in 2027) is asked about; with a clock beside it, it was saved for today.
+- Quick add: a question belongs to the words in the box; it kept the date of the phrase before.
+- Quick add: a repeat with no time asks its time and takes "5pm" as the answer; the reminders form asks too, where "dentist tomorrow" was saved for its prefilled time today.
+- Tasks: a repeat said in a project's task line ("every monday and thursday at 6pm") is kept on its reminder; it was dropped.
+- Chat: two reminders in one sentence, each with its own time, make two; one was dropped.
+- Chat: an existing reminder answers to its name ("when is my dentist reminder", "push the rent reminder back a day", "change the rent reminder to 10am" keeps its day), and its time is said on your own clock, not UTC.
+- Search and Chat: "last october", "next march" and "since last december" are month windows; they were read as no dates at all.
+- Notifications: "Show them", "Mark as read" and "Remove" are full-size targets on touch (44px both ways, side by side), with the words where they were.
+- Promises: Undo on "Marked it done" (or "Set it aside") puts the focus back on the restored row's box; it fell to the page.
+- Tasks: the add line no longer offers "Add a priority" or "Add a repeat" chips (the picker sets the priority and a task keeps no repeat), and on a narrow card its field takes the whole line, with the priority below.
+- Tasks: a project whose note opens on a checkbox is named by the words ("Buy milk"), not "- [ ] Buy milk"; every other place that names such a note drops the box too.
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
 - Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.
@@ -50,6 +87,19 @@ below). Versioning is `0.x` while the app stabilises.
 - Adapt to me: focus stays on the changed row, or in the add box, after Add, Suggest more or less often, Edit, Remove and Reset.
 - Adapt to me: a word you typed in says you added it, and a pace, answer length, default, style or filing rule you set yourself says so.
 - Suggestion pacing: accepts, dismisses and More of this or Less of this on suggestion rows and cards (Rediscover, forgotten connection, patterns, suggested tags) set how many of each kind show; in a quiet hour, learned or set on Settings, Adapt to me, the Dashboard cards, Tidy count and nudges offer nothing while lists you open still show (L-general-2321).
+- Numbers you keep: `ai/kept_numbers.py` reads a number written down again and again (blood pressure, a 5k time, boiler pressure, hours slept) out of ordinary notes as one series, with no model.
+- Numbers you keep, the page: a sheet per number (its line, every reading opening its note, a box for today's, Copy as a list, Put away with Undo), a group in a note's Connections, a line in the Digest at a new lowest or highest, a Guide topic, and charts whose axis runs round the values.
+- Numbers you keep, answered: Chat and Ask say how a number has gone, its latest, lowest and highest from the readings, with a chart and their notes, no model (`ai/kept_numbers_ask.py`, `/kept-numbers`).
+- A numbered list and the same list with dashes are one list again when repeats are looked for: the line number is no figure.
+- Numbers you keep: erasing the notebook, restoring a backup, hiding or switching a space is seen at once, and a switch of space reads no note twice.
+- Numbers you keep: a goal, a change ("up 2kg"), a denial, quoted words or last year's number is no reading; "yesterday" dates one; 12st 4lb, 82,4kg and -£40 are read whole.
+- Numbers you keep, answered: a how-to, "what did I read" and a total are left to their own readers, and "my" is never answered with another person's number.
+- Numbers you keep: a note made private empties what was read of it, the numbers are read again behind the page, and the first reading after an unlock opens no shut private space.
+- Numbers you keep: a freezer at −18°C is below nought, "84kg -> 82kg" is 82, a range or a "<82kg" is no reading, £3m and €1.200,50 are read whole by every money reader, and "on 25/11" dates one.
+- Numbers you keep, answered: a lowest or average of a month names the month, "what is blood pressure" and "what did I write about weight" stay with the notes, and a chat waits for no large notebook to be read.
+- Numbers you keep: one put away is kept as a mark, not by its name.
+- Notes deleted or changed in bulk (Delete everything, the bin emptied) and a restored backup leave the chat's memory of notes at once.
+- **Two readings are not one note twice**: "Boiler pressure 0.7" and "Boiler pressure 0.8" were warned about as repeats and offered to be merged; the figure now counts.
 - Search: words inside Settings are found again before Settings has been opened; the new jump row had stopped the search's own part from loading.
 - Promises: the list pages with the same cursor as every other list, and its New note button floats on a phone.
 - Documents: in Read, the outline and the trail above the page follow what you scroll to; they stayed on the section the caret was left in.
@@ -73,6 +123,23 @@ below). Versioning is `0.x` while the app stabilises.
 - Clock: turning an alarm on or off, saving an edit, Snooze and Dismiss each offer Undo, and a new timer is scrolled into view in a short window.
 - Focus timer: Reset is a worded button beside Start, like the Clock's.
 - Boards and maps: a note's files show in the sidebar list and on its card, where each opens; a double-click opens a picture, and Open in the right-click menu opens whatever the item stands for; Link, on a shape or a map topic, offers a note, document, file or picture as well as a page; Insert places a document or file from the library (owner, 2026-12-22).
+- Chat: "add a task", "new task" or "add a goal" on its own asks what it is, and the next message is taken as it; "remind me" and "set a reminder" now take the reply too, a reply to "make a note" no longer starts "Note:", and "add a to-do" no longer counts a "do".
+- Chat: typed, "what can you change?" says what Atlas can change (as the chip does), not the notes made this week.
+- Chat copy: "about owing Sam 20", a month-first date range reads "December 16 to 22", no bare "Sources:" line, and a reopened expired card loses "Confirm when you are ready".
+- Composer: a stop after "Dr.", "St.", "No." or an initial no longer cuts the sentence there; every reader splits sentences the same way.
+- Composer: a line is said as "you ..." only when it is surely something you did; "Fired by the kiln at noon", a job still to do and a described thing keep the note's own words.
+- Composer: a relative day in a note is said as a date only where the note tells that day; "every Friday" and "tomorrow" in a title stay as written.
+- Composer: a flight number in a note ("TP1351") is found when you ask for it.
+- Composer: "21 km in 2:04" is two hours four minutes, and a planned run is not counted as a run.
+- Composer: the greeting and the other lines that carry a count read right for one and for many.
+- Chat: a word with an accent ("café") is a word, not a nickname cut off the question.
+- Composer: a note's label is quoted with its line, never made into a sentence ("At the training log you wrote").
+- Composer: what two notes both say is said once and cites both.
+- Composer: an email address, phone number or formula it has just shown is no longer said to be missing.
+- Composer: a link to another note shows as that note's name inside a quote, not as "[[...]]".
+- Composer: an overview made mostly of quotes is one list, with dates, bookings, costs and open jobs first and the rest behind Show more.
+- Composer: a summary of one note says its relative days as dates and what its checklist still has open and has done.
+- Composer: a month or week recap no longer opens on a job you had only planned.
 - Chat: a card cancelled or undone after its answer was saved stays that way after a reload; it came back live and could be pressed.
 - Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.
 - Notices: a plain notice with something to press shows its button again ("Undo", "Where you left off", "All keys", "Open packages").
@@ -85,7 +152,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Composer: "how many notes per category" gives each category's count in the words, not only on the cards.
 - Chat: "how should I do eye contact" over a note on it is the note's answer, not the Contacts page (L-chat-2423).
 - Guide: "how do I tie a tie?" is said to be outside the app; a word one Help topic only borrows no longer claims the question.
++- Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
 - Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
+- Boards: a picture of a board (PNG, SVG, PDF) writes sticky and text box words in the board's typeface, broken into the lines the screen shows.
+- Boards: a presented board draws no outline round an empty or selected text box.
+- Boards: typing on a selected shape writes its label, and what is typed while a new shape, sticky or text box is still saving is kept; the letters no longer switch tools or go missing.
+- Boards and maps: the hand tool moves the view from anywhere, also from the middle of a sticky, a shape or a topic; it no longer drags and saves the item under it.
+- Boards and maps: two fingers only ever move and zoom the view. Pinching with the pen, a highlighter, a line, a shape or the frame tool no longer draws, and pinching with the eraser no longer erases.
 - Boards: a board being opened shows its own name and an opening line at once, and one with hundreds of items is built in steps, so the app stays live (1,501 items at 4x CPU: longest step while building 1.36 s to 0.2 s).
 - Boards: Escape closes the board's sidebar and puts you back on the button that opened it (on a phone, the canvas); the Library's group heads are full-size to tap on a phone.
 - Boards: every shape in the Shapes list has its name under its picture, in one grid of five; Connect and More tools use the same rows as the header's menus.
@@ -151,6 +224,51 @@ below). Versioning is `0.x` while the app stabilises.
 - Dashboard: widget bodies start on their title's edge, quiet buttons included; a quoted title in the Digest ends in an ellipsis; the constellation's legend comes before its note and buttons.
 - Dashboard, first steps: the second First steps menu beside Customise is gone (the card, Customise, the palette, Settings and the bell each hold them), the name tile has the other tiles' shape, a new notebook has its Quick capture card again, and "Write your first note" is offered once.
 - Dashboard, Edit layout: Widgets and Done keep their size on a phone, and the bar no longer names a width control the cards do not draw.
+- Activity: a job you stop reads "Stopped", not "Stalled cancelled".
+- Code editor: words from your notes are no longer offered in a code file, so Tab takes the shown completion.
+- Code editor: JavaScript and TypeScript complete console, Math, JSON, document and the other standard names.
+- Packages: installing one asks with an Install button, not a red OK.
+- Code run: `alert()` prints and `confirm()` reads the Input box instead of stopping with a ReferenceError; the Input box shows on the Output tab only.
+- Code editor on a phone: the gutter is one number column (44px, was 108); tap a number for a breakpoint, a problem tints its number.
+- Code editor: New code file starts on a blank file with a language picker that remembers the last one, titled with its extension.
+- Code editor: Ctrl+Shift+D, Ctrl+J, Ctrl+Shift+M and Ctrl+Shift+Y work on an open code file wherever the focus is, so Ctrl+Shift+D no longer swaps the code for a new document after pressing Run.
+- Code editor: running or debugging a file no longer opens Activity or raises a "finished" toast over it, and an HTML or CSS preview is not counted as a running job.
+- Code editor: Run on a file that has a program and a test beside it runs the program; Run tests runs the tests. A file of only tests still runs them.
+- Code editor: a program is no longer stopped at its 500th printed line: the first and last 250 stay, with the number hidden between, and only 500,000 lines stop a run.
+- Ctrl+S in a document saves once, with one toast.
+- Code editor: the run panel no longer paints over dialogs, the command palette, Settings or Activity, and the find bar opens above the pinned function line instead of under it.
+- Search: words inside Settings are found again before Settings has been opened; the new jump row had stopped the search's own part from loading.
+- Promises: the list pages with the same cursor as every other list, and its New note button floats on a phone.
+- Documents: in Read, the outline and the trail above the page follow what you scroll to; they stayed on the section the caret was left in.
+- Documents: the Suggestions panel shows more than one row on a phone.
+- Chat: a contact among an answer's sources is counted ("Sources: 1 contact") and has its own glyph.
+- Chat and Ask: "which pdfs deal with the lighthouse", "any targets to do with running", "who do I know at Acme" and the same shape for every kind answer with the items, linked; contacts and saved links are listed when named alone ("my bookmarks" is the Library's links, no longer pinned notes).
+- Ask and Chat: a reminder, goal, document, board, file, picture, recording or bookmark an answer names is a link to it and a Matching records row.
+- Addresses: a reminder, goal, saved link and contact each have their own app link, and Find anything opens that one item rather than its list.
+- Ask: a reminder's Matching records card says when it is due and has Done and Tomorrow.
+- Chat: a reminder among an answer's Sources is the same card, with its due time, Done and Tomorrow.
+- Contacts: found by Ask, Chat, Find anything and the AI's lister, which now also lists saved links; a private contact stays out.
+- Links: a goal or saved link opens on its own card, a recording or bookmark named in an answer is linked, and a board an empty answer links keeps its record.
+- Reminders: a clock time cut from the words takes its "at" or "by" with it ("golf at 1am at the park" was kept as "golf at at the park").
+- Clock: each timer and stopwatch is a card with the time large and centred and equal, worded buttons (44px); Stop is a cross in the card's head, away from Pause (owner, 2026-12-22: "these buttons being really thin is wierd").
+- Clock: with two or more timers each is a short card with its buttons beside the time, so New timer stays in reach at three.
+- Clock: the panel scrolls to its bottom edge, and the resize grip no longer takes a row or covers anything.
+- Clock: the alarm form's time sits beside its clock icon, an alarm's switch has no grey box behind it, the window shows the clock icon, and a row says "Today, in 2 h" without repeating its time.
+- Clock: a timer draws a ring (or a bar when there are several), takes +1 min, and when it runs out its card stays with Restart, +1 min and Dismiss.
+- Clock: stopwatch laps are a table of split and total with the fastest and slowest named; Reset offers Undo; Space, L and R work on the open tab.
+- Clock: alarms are a list with an on/off switch, repeat days, the next ring in words, Edit and Delete, and Snooze 10 min and Dismiss while ringing; an alarm set before this is picked up.
+- Clock: turning an alarm on or off, saving an edit, Snooze and Dismiss each offer Undo, and a new timer is scrolled into view in a short window.
+- Focus timer: Reset is a worded button beside Start, like the Clock's.
+- Boards and maps: a note's files show in the sidebar list and on its card, where each opens; a double-click opens a picture, and Open in the right-click menu opens whatever the item stands for; Link, on a shape or a map topic, offers a note, document, file or picture as well as a page; Insert places a document or file from the library (owner, 2026-12-22).
+- Chat: a card cancelled or undone after its answer was saved stays that way after a reload; it came back live and could be pressed.
+- Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.
+- Notices: a plain notice with something to press shows its button again ("Undo", "Where you left off", "All keys", "Open packages").
+- Chat: "create a board", "make a mind map" and "set up a whiteboard" open the board gallery again instead of saying chat cannot do it.
+- Composer: "when does the marathon start" says the day ("14 March") as well as the start time, and the line that leads is not said again under Also.
+- Composer: "the first one" and "and the other" after an answer pick the notes or checklist items it showed, not its sentences (L-chat-2424).
+- Composer: "how many notes per category" gives each category's count in the words, not only on the cards.
+- Chat: "how should I do eye contact" over a note on it is the note's answer, not the Contacts page (L-chat-2423).
+- Guide: "how do I tie a tie?" is said to be outside the app; a word one Help topic only borrows no longer claims the question.
 - Contacts: a contact with no fields offers "Add a field" in that section; it said Edit adds one, with Edit only inside the actions menu.
 - Documents on a phone: a csv file's name is no longer cut ("inventory" read "invent..."): its grid button is the header menu's "Edit as a grid" row there.
 - Phones: a contact's row and a one-line chat in the list are 44px tall, and two source marks side by side each take a tap on their own figure (the first was wholly covered by the second).
@@ -161,6 +279,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Local model engine: the llama-server health check connects straight to 127.0.0.1, never through a proxy set on the computer and never after a redirect.
 - Goals and lists: the add line's hover and focus words use the readable accent colour.
 - Chat folders: a folder being renamed drops its own focus ring only while the name field has one.
+- Capture: a guessed tag is now an offer (a plus chip under Save) added only when pressed, and offered only when most recent notes carry it; Save no longer writes your most used tags on every new note.
 - Capture: a press on Save is no longer lost when the Guessed chips arrive: they sit under Save, come as soon as the form is empty, and the press holds its button.
 - Capture: a private note shows and takes no Guessed chips, and the server refuses them on one; they are back when the lock is off.
 - Capture: a guessed category or tag you deleted is not made again by Save.
@@ -267,6 +386,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Companions: the split settle pick is named apart from the views' settle, and four stale companion source tests pass again (L-general-2783).
 - Lists: a row just added (a property, a contact detail, a goal or task line, a grid row) is brought into view with a row of room, by one helper (L-ui-modernisation-2861).
 - Tasks: the quick-add row has a priority picker (a typed !high still sets it), and Atlas and MCP clients can rename, delete and set the priority of a task with `edit_tasks` (L-general-2781).
+- Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
 - Documents: the Suggestions panel's resize grip keeps its own 8px hit area; its positioning was dropped, so it covered the whole editor, took every press and stayed stuck to the pointer. Suggestions rows stack (words, then their buttons) in a narrow panel, where the wide layout won before (owner, 2026-12-22).
 - Documents, read mode: the block bar stops above Back to top instead of sitting under it (owner, 2026-12-22).
 - Boards: a rotated card turns with the pointer; the turn was eased, so passing 0 degrees spun it a full circle (owner, 2026-12-22).

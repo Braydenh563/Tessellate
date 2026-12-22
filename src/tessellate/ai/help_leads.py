@@ -255,6 +255,7 @@ TOPIC_LEADS: dict[str, str] = {
     "graph-options-help": "See in a line what each of the graph's options does to the map.",
     "graph-map-keys": "Save with Ctrl+S on the map, what Esc keeps, what Reset and a saved view cover.",
     "graph-draft-map": "Turn selected notes into one draft, or lay notes out by what they mean.",
+    "kept-numbers": "Follow a weight, a time or a blood pressure you write in your notes.",
     "entities": "See every note that names a person, place or project, gathered on one page.",
     "properties": "Give notes fields such as status or owner, and find every note with a value.",
     "timeline": "See everything you wrote by date, as a feed, a table or a calendar.",

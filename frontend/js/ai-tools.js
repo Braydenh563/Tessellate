@@ -7,15 +7,6 @@
 
 // --- Wave N: tasks manager (see and quit background jobs) ---------------------------
 
-
-//: Who started a run, after its time: ", you started it" (INBOX 805).
-const TASK_ORIGIN_WORDS = {
-  you: "you started it",
-  schedule: "on its schedule",
-  "start-up": "at start-up",
-  app: "the app",
-};
-
 //: **The panel reads the jobs stream** (`GET /jobs/stream`), not a poll of
 //: its own: while Settings, Running jobs is open, its `tasks` event repaints
 //: the rows (one recipe, `renderTasks`) when they change, and its `runs`

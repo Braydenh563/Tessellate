@@ -39,11 +39,21 @@ MAX_SCAN = 5000
 
 _NON_WORD = re.compile(r"[^\w\s]")
 _SPACES = re.compile(r"\s+")
+#: A figure as it was written, whole: "0.7", "130/80", "31:20", "8". Split at its
+#: punctuation it left no word behind, so "Boiler pressure 0.7" and "Boiler
+#: pressure 0.8" scored 1.0 and were offered as one note to merge.
+_FIGURE = re.compile(r"(?<!\w)\d+(?:[.,:/]\d+)*")
+#: "1. eggs", "2) milk": the number is the line's place, and the same list with dashes is the same list.
+_LIST_MARK = re.compile(r"^[ \t]*\d{1,3}[.)](?=[ \t]+\S)[ \t]*", re.MULTILINE)
+
+
+def _plain(text: str) -> str:
+    return _LIST_MARK.sub("", text or "")
 
 
 def normalise(text: str) -> str:
     """Lowercase, strip punctuation and collapse whitespace."""
-    return _SPACES.sub(" ", _NON_WORD.sub(" ", (text or "").lower())).strip()
+    return _SPACES.sub(" ", _NON_WORD.sub(" ", _plain(text).lower())).strip()
 
 
 def _word_set(text: str) -> set[str]:
@@ -59,7 +69,19 @@ def _prepare(text: str) -> tuple[str, frozenset[str]]:
     about 196 ms of a request that does nothing else).
     """
     norm = normalise(text)
-    return norm, frozenset(word for word in norm.split() if len(word) > 1)
+    words = {word for word in norm.split() if len(word) > 1 and not word.isdigit()}
+    return norm, frozenset(words | _figures(text))
+
+
+def _figures(text: str) -> set[str]:
+    return set(_FIGURE.findall(_plain(text)))
+
+
+def another_reading(a: str, b: str) -> bool:
+    """The same words around a different figure: two readings, not one note twice."""
+    if _figures(a) == _figures(b):
+        return False
+    return normalise(_FIGURE.sub(" ", _plain(a))) == normalise(_FIGURE.sub(" ", _plain(b)))
 
 
 def _score(left: tuple[str, frozenset[str]], right: tuple[str, frozenset[str]]) -> float:

@@ -622,7 +622,8 @@ def test_run_goes_through_the_sandbox_and_trusts_only_its_frame():
     row = _function("docRunRow")
     assert "textContent" in row and "innerHTML" not in row
     #: Stop, the timeout and the line cap all end a run.
-    assert "docRunArmTimeout(id)" in _function("docRunCode") and "DOC_RUN_MAX_ROWS" in listener
+    assert "docRunArmTimeout(id)" in _function("docRunCode") and "docRunFloodCheck()" in listener
+    assert "DOC_RUN_FLOOD_ROWS) docRunStop(" in _function("docRunFloodCheck")
     assert "DOC_RUN_TIMEOUT_MS" in _function("docRunArmTimeout")
 
 

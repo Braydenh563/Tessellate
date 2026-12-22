@@ -1186,7 +1186,6 @@ const LAZY_MODULES = {
   questionsView: ["/css/questions-lazy.css", "/js/capture-ask-late.js", "/js/questions-view.js"],
   //: Notes, Goals (goals-view.js).
   goalsView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/goals-view.js"],
-  tasksView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/tasks-view.js"],
   settingsData: ["/js/settings-data.js"],
   //: Also in settingsControls: settings-find.js reads `settingsSectionText` without the Settings window.
   settingsUi: ["/js/settings-pane-tools.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
@@ -1216,7 +1215,7 @@ const LAZY_MODULES = {
   //: The dashboard's Boards & maps widget (INBOX 553(d)): see dash-boards.js.
   dashBoards: ["/js/pick-row.js", "/js/dash-boards.js"],
   //: The suggestions inbox (GRAPH_PLAN KG9): see suggestions-inbox.js.
-  inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/entity-page.js", "/js/link-types.js", "/js/note-properties.js"],
+  inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/entity-page.js", "/js/kept-numbers.js", "/js/link-types.js", "/js/note-properties.js"],
   //: 2026-10-05 (gzip budget), the next seven: each file's header says why.
   reveal: ["/js/timeline-late.js", "/js/reveal-targets.js", "/js/shortcut-sheet.js"],
   onboarding: ["/js/onboarding.js"],
@@ -1585,30 +1584,10 @@ const LAZY_ENTRY_POINTS = {
   inbox: ["openSuggestionsInbox", "openEntityPage", "openEntitiesSheet", "openLinkTypeSheet", "openRelationTypesSheet", "openNotePropertiesSheet", "openNoteTypesSheet", "openQueryTable", "showQueryOnGraph"],
   assistantAvatar: ["assistantEmblemInto"],
   quickNote: ["openQuickNote", "clipPastedLink", "pasteClipboardAsNote", "saveChatAnswerAsNote", "chatKeep", "reminderFromChatAnswer", "createNoteSafely", "announceSavedNote", "noteOutboxAdd", "flushNoteOutbox", "noteEditOutboxAdd", "renderPendingNoteRows"],
-  graph: [
-    "clearTrace",
-    "closeGraphNewNote",
-    "openGraphControlsSheet",
-    "closeGraphPopup",
-    "exportGraphPng",
-    "openGraphNewNote",
-    "placeGraphPopup",
-    "renderGraph",
-    "saveGraphNewNote",
-    "saveGraphPopup",
-    //: The layout picker's change handler (navigation.js) calls it: on the
-    //: Graph tab before the bundle has arrived (a cold first visit, the
-    //: picker changed at once) it threw "setGraphPhysicsEnabled is not
-    //: defined" and the change was lost (the companion agent's
-    //: companionreact.js, 2026-09-26). Nobody reads its return value.
-    "setGraphPhysicsEnabled",
-    "setTracePanelOpen",
-    "syncGraphPopupSave",
-  ],
+  //: `setGraphPhysicsEnabled`: the layout picker (navigation.js) calls it, on a cold first visit before the bundle is here; nobody reads its answer.
+  graph: ["clearTrace", "closeGraphNewNote", "openGraphControlsSheet", "closeGraphPopup", "exportGraphPng", "openGraphNewNote", "placeGraphPopup", "renderGraph", "saveGraphNewNote", "saveGraphPopup", "setGraphPhysicsEnabled", "setTracePanelOpen", "syncGraphPopupSave"],
   library: ["applyDocGutter", "applyMarkdown", "closeDocAiPanel", "createDocument", "expandNoteIntoDocument", "initDocSidebarTabs", "loadDocuments", "markDocDirty", "mountDocToolbarControlsFor", "mountGutterFor", "openDocDictionary", "openDocTemplateDialog", "openDocument", "renderDocStorage", "saveDocument", "showDocSidebarSection", "toggleDocFindBar", "wireMarkdownToolbar", "wireMdFormatShortcuts", "offerCreateUndo", "offerCreatedDocsUndo", "jumpToDocLine", "renameDocumentWithUndo", "archiveDocumentWithUndo", "deleteDocumentWithUndo"],
-  //: The Library's own list (audit FE-03(c)): library.js alone. A call from
-  //: it into a document is one of `library`'s stand-ins above and into a board one of `boards`' (lazy-entries.js),
-  //: which fetch the editors on first use.
+  //: The Library's own list (audit FE-03(c)): library.js alone. A call from it into a document is one of `library`'s stand-ins above and into a board one of `boards`' (lazy-entries.js), which fetch the editors on first use.
   libraryList: ["closeBinnedReader", "flashLibraryItem", "focusLibraryFile"],
 };
 
@@ -1621,8 +1600,7 @@ function installStandIns(table) {
       const standIn = (...args) =>
         ensureModule(module).then(() => {
           const real = window[name];
-          //: The module failed to load (offline, or the file is gone). Calling
-          //: the stand-in again here would recurse forever, so this is where it stops.
+          //: The module failed to load (offline, or the file is gone). Calling the stand-in again here would recurse forever, so this is where it stops.
           return typeof real !== "function" || real === standIn ? lazyLoadFailed() : real(...args);
         });
       window[name] = standIn;
@@ -1630,9 +1608,5 @@ function installStandIns(table) {
   }
 }
 installStandIns(LAZY_ENTRY_POINTS);
-//: Fetched soon after boot, not on first use: the outbox is for the moment
-//: the server is gone, when no script can be fetched (quick-note.js).
-//: The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here.
-//: The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409).
-//: After the parse: `ensureModule` needs lazy-entries.js, which a slow boot had not run at 3 s (L-world-class-949, 955).
+//: Fetched soon after boot, not on first use: the outbox is for the moment the server is gone, when no script can be fetched (quick-note.js). The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here. The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409). After the parse: `ensureModule` needs lazy-entries.js, which a slow boot had not run at 3 s (L-world-class-949, 955).
 whenScriptsLoaded().then(() => setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications", "reminders"].forEach(ensureModule), 3000));

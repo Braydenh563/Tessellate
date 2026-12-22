@@ -233,7 +233,8 @@ def _first_said(view: composer.NoteView, body: str, guide: bool) -> str:
     """The first sentence: what the note is, or the person's own plan."""
     named = _named_as(view, body)
     if named is body and not guide and _ADVICE.match(named) and _verb_led(named):
-        return f"{_pick('meant', view.id)} {_fragment(named, _NAMES.get())}"
+        #: A verb after "to" is lower case, whatever else in the notes opens on the same word ("The Book of Disquiet").
+        return f"{_pick('meant', view.id)} {named[:1].lower()}{named[1:]}"
     return named
 
 
@@ -384,6 +385,18 @@ def _gist(view: composer.NoteView, own: list[Fact]) -> list[Fact]:
     return _gist_kept(own, heads, said, keep) + _gist_tail(view, own, heads, shape, sort, chosen, material)
 
 
+#: The fewest words that say something of a note without a verb.
+_FILES_IT = 5
+#: A word that can be a sentence's verb ("Marta paints", "Sam resigned"): when in doubt the sentence counts.
+_COULD_SAY = lazy_compile(r"\b(?:am|have|had|\w+(?:ed|s|re))\b", re.I)
+
+
+def says_more_than_its_subject(held: list[Fact]) -> bool:
+    """Whether the sentences that hold the subject say something: "Portugal rail site" and "Portugal day two maybe"
+    after "Book the Alfa Pendular from Lisbon to Porto" only file their notes (audit b1, 2026-12-22)."""
+    return any(f.label or f.sentence.kind != "prose" or len(f.sentence.text.split()) >= _FILES_IT or _verb_led(f.sentence.text) or _COULD_SAY.search(f.sentence.text) for f in held)
+
+
 def _gists(members: list, facts: list[Fact]) -> list[Fact]:  # noqa: ANN001
     by_note: dict[int, list[Fact]] = {}
     for f in facts:
@@ -408,3 +421,11 @@ def a_list(view, facts: list[Fact]) -> list[Fact]:  # noqa: ANN001
     items = [f for f in facts if f.view is view and f.sentence.kind in ("item", "task")]
     prose = [s for s in view.sentences if s.kind not in ("item", "task", "title", "heading")]
     return _list_gist(view, items) if len(items) >= 4 and len(prose) <= 1 else []
+
+
+def of_the_subject(held: list[Fact], subject: set[str]) -> list[Fact]:
+    """The facts that mention the subject; the others where those say no more than its name, or there are none."""
+    said = [f for f in held if any(composer._holds(st, set(f.sentence.words)) for st in subject)]
+    if not said or says_more_than_its_subject(said):
+        return said or held
+    return [f for f in held if f not in said] or held

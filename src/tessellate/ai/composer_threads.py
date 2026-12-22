@@ -30,6 +30,7 @@ from collections import Counter
 
 from tessellate.ai import common_words, realise
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import NOT_ABBREVIATED, SENTENCE_END
 
 # --- link reasons -------------------------------------------------------------
 
@@ -197,7 +198,7 @@ _CAPTION_VERBS = frozenset(
     "fills fill covers cover surrounds surround stretches stretch glows glow rises rise falls fall flows flow grows grow "
     "wanders wander poses pose smiles smile waits wait lounges lounge perches perch crouches crouch leans lean".split()
 )
-_SENTENCE_BREAK = lazy_compile(r"[.!?][\"”’)]?\s+[A-Z]")
+_SENTENCE_BREAK = lazy_compile(r"[.!?]" + NOT_ABBREVIATED + r"[\"”’)]?\s+[A-Z]")
 
 
 def caption_form(caption: str) -> tuple[bool, str]:
@@ -373,7 +374,7 @@ def lead_said(threads: list[str], seed: int = 0) -> str:
 # --- a quote is the note's own words -------------------------------------------
 
 _QUOTED = lazy_compile(r"“([^”\n]{3,600})”")
-_PIECE_END = lazy_compile(r"(?<=[.!?])\s+")
+_PIECE_END = lazy_compile(SENTENCE_END + r"\s+")
 _MARK_CHARS = lazy_compile(r"[*_`#>~]|!\[[^\]\n]{0,300}\]\([^)\n]{0,1000}\)")
 _TOKEN = lazy_compile(r"[a-z0-9']+")
 #: How much of a piece's words a note's sentence must hold to be what the

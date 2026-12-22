@@ -19,6 +19,7 @@ from tessellate.ai.tools.tool_read import CHARS_PER_TOKEN
 from tessellate.ai.tools.tool_table import TOOLS
 from tessellate.ai.tools.tool_focus import focus_detail
 from tessellate.ai.tools.tool_write import link_type_description
+from tessellate.core.sentence_end import SENTENCE_END
 
 def ollama_tools(allowed: list[str] | None = None, session: Session | None = None) -> list[dict]:
     """The registry in the shape Ollama's /api/chat 'tools' field wants,
@@ -131,10 +132,8 @@ COMPACT_DESCRIPTION_CHARS = 150
 #: most of it ("limit", integer), so what is left is the unit or the range.
 COMPACT_PARAM_CHARS = 60
 
-#: A sentence end followed by whitespace. Cutting on this rather than on a
-#: character count keeps the trimmed description a sentence rather than a
-#: fragment that stops mid-clause.
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s")
+#: A sentence end followed by whitespace: cut here, not at a character count, a trimmed description stays a sentence.
+_SENTENCE_END = re.compile(SENTENCE_END + r"\s")
 
 
 def _first_sentence(text: str, cap: int) -> str:

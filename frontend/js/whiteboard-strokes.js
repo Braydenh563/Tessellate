@@ -266,6 +266,7 @@
         board_id: window.currentBoardId
       };
 
+      const label = wbHoldLabel(sketchData);
       try {
         //: Offline, kept drawn and sent when the server is back; the create pushes its Undo (L-whiteboard-109).
         const res = await wbInstances.outbox.createSketch(sketchData);
@@ -283,10 +284,12 @@
           renderWhiteboardNow();
           wbSelectToolRef?.("select");
           selectWbItem("sketch", res.id);
+          label(res);
         } else {
           wbScheduleRender();
         }
       } catch (err) {
+        label();
         //: Said on screen, not only in a console nobody has open (audit 1028 B22).
         toast(voiceLine("failed", "save that drawing", err.message), true);
         if (wbPen.path) wbPen.path.remove();

@@ -642,14 +642,16 @@ def test_set_reminder_offers_and_keeps_a_repeat(ai_client, session):
     from tessellate.ai.tools.tool_table import TOOLS
 
     prop = TOOLS["set_reminder"].parameters["properties"]["recurring"]
-    assert prop["enum"] == ["none", "daily", "weekly", "monthly"]
+    #: The presets, and since 2026-12-22 a rule too: "every monday and thursday" fits no preset.
+    assert all(word in prop["description"] for word in ("none", "daily", "weekly", "monthly", "FREQ=WEEKLY;BYDAY="))
     args = {"text": "water the plants", "due_at": "2030-01-02T09:00", "recurring": "weekly"}
     made = tools.execute_tool(session, "set_reminder", args)
     assert session.get(Reminder, made["id"]).recurring == "weekly"
-    assert "weekly" in made["label"]
+    #: Said in words, since a rule's own name ("FREQ=WEEKLY;BYDAY=MO,TH") is none.
+    assert "then every week" in made["label"]
     assert "every week" in tool_say.say("set_reminder", made, args)["text"]
     plain = tools.execute_tool(session, "set_reminder", {"text": "other", "due_at": "2030-01-03T09:00"})
-    assert session.get(Reminder, plain["id"]).recurring == "none" and "repeating" not in plain["label"]
+    assert session.get(Reminder, plain["id"]).recurring == "none" and "then every" not in plain["label"]
 
 
 def test_list_notes_names_the_categories_when_the_one_asked_for_does_not_exist(ai_client, session):

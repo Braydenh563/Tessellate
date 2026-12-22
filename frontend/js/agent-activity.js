@@ -96,7 +96,7 @@
     if (state === "running") return "ph:spin Running";
     if (state === "done") return "ph:check-circle Done";
     if (state === "failed") return "ph:x-circle Failed";
-    if (state === "stalled") return "ph:pause-circle Stalled";
+    if (state === "stalled") return "ph:pause-circle Stopped";
     if (state === "paused") return "ph:pause-circle Waiting for you";
     return state;
   }

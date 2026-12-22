@@ -3,7 +3,7 @@ from them (review of 2026-12-22: a typed word read "Suggested more often: you to
 
 from __future__ import annotations
 
-from tessellate.ai import adapt, adapt_answers, adapt_answers_use, adapt_capture, adapt_pacing, adapt_sources, learning  # noqa: F401
+from tessellate.ai import adapt, adapt_answers, adapt_capture, adapt_pacing, learning
 from tessellate.core import deps
 from tessellate.core.database import UserPreference, utcnow
 

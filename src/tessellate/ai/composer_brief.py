@@ -15,6 +15,7 @@ import bisect
 import itertools
 import re
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: About how many words a note may run before it is said by its gist.
 BRIEF_WORDS = 25
@@ -25,7 +26,8 @@ _SPACED_DASH = lazy_compile(r"\s[-\u2013\u2014]\s")
 #: An aside between two spaced dashes ("services, including servers, over").
 _ASIDE = lazy_compile(r"\s[-\u2013\u2014]\s[^-\u2013\u2014]*?\s[-\u2013\u2014]\s")
 #: One space, no loop: `brief` folds spaces before it splits, and CodeQL reads a `\s+` here as polynomial (PR 216).
-_SENTENCE_END = lazy_compile(r"(?<=[.!?]) (?=[A-Z0-9\"“(])")
+#: The cheap look at the next character comes first: a run of 50,000 stops is not each asked whether it is "Dr.".
+_SENTENCE_END = lazy_compile(r"(?= [A-Z0-9\"“(])" + SENTENCE_END + " ")
 _KEPT_RUN = lazy_compile(r"[^ ,;:]+")
 _CLAUSE_BREAK = lazy_compile(r",\s+(?=(?:and|but|so|because|which|then|while)\b)|;\s+|,\s+")
 #: Words a clause may not end on (cut after one, it dangles).

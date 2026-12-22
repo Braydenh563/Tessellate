@@ -6,11 +6,13 @@ from __future__ import annotations
 
 import json
 import logging
+from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import _visible
 from tessellate.core import deps, text_memo
+from tessellate.core.config import on_users_clock
 from tessellate.core.database import Category, Entry, writes
 from tessellate.core.read_scope import scope
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -100,9 +102,15 @@ def _goals(session: Session) -> list[dict]:
 
 
 def _reminders(session: Session) -> list[dict]:
+    """Every reminder, its times on the person's own clock: the readers say `due_at` as it stands, and it is stored in UTC."""
+    config = deps.get_config()
+
+    def own(moment: datetime | None) -> datetime | None:
+        return moment and on_users_clock(config, moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc))
+
     rows = reminder_repo.every(session, include_done=True, limit=300)
-    return [{"id": r.id, "text": r.text, "due_at": r.due_at, "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
-             "created_at": r.created_at, "done_at": r.done_at} for r in rows]
+    return [{"id": r.id, "text": r.text, "due_at": own(r.due_at), "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
+             "created_at": own(r.created_at), "done_at": own(r.done_at)} for r in rows]
 
 
 def _links(session: Session) -> list[dict]:

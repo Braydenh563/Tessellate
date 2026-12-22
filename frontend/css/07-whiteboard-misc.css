@@ -8665,8 +8665,7 @@ header#top-bar {
   padding-inline: var(--space-1);
 }
 .dock-menu-list .timeline-view-seg > button::after {
-  content: attr(data-timeline-view);
-  text-transform: capitalize;
+  content: attr(data-word);
 }
 .dock-arrange-label {
   display: block;
