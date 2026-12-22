@@ -4263,7 +4263,7 @@ textarea.autogrow {
    few pixels below, larger than the icon above it. Measured: 28px against
    the frame's 16px. The wordmark stays and moves to the gutter, as it does on
    a phone; a browser tab has no title-bar icon of its own, so it keeps the
-   tile. `data-chrome` is set from `GET /desktop/fullscreen` (app.js). */
+   tile. `data-chrome` is set from `GET /desktop/fullscreen` (app-fullscreen.js). */
 html[data-chrome="native"] #top-bar #brand-logo {
   display: none;
 }

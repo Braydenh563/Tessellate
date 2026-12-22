@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Reminders: one marked done, undone, moved or binned anywhere now says so in Ask's cards, chat's cards and the bell too; Done on a card moves a repeating reminder to its next time instead of ending it, and a done reminder no longer counts as unread.
 - Library: a space with nothing in it no longer keeps grey placeholders on Boards & maps, and every Library panel reaches the foot of the window with its empty message in the middle.
 - Graph: an empty graph offers Try a sample notebook beside New note; the sample notes now link to each other, and Undo takes them away.
 - Reminders: "golf at tomorrow 11am at the park" is kept as "Golf at the park", not "golf at at the park".

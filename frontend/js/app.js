@@ -818,21 +818,7 @@ function startApp() {
   // The notebook file's quick check at start: silent when it passed.
   noteDamagedNotebook();
 
-  // The desktop window's own title bar already shows the app's icon, so the
-  // header's logo tile under it is the same mark twice (INBOX 705). The server
-  // says whether this page runs in that window (`window_hook`, the same
-  // answer the documents full screen asks); the answer is kept on this
-  // device so the next launch paints without the tile, rather than drawing
-  // it and pulling it back when the reply lands. A browser tab keeps it.
-  document.documentElement.dataset.chrome = prefs.get("windowChrome", "");
-  apiJson("/desktop/fullscreen", { silent: true })
-    .then((state) => {
-      const chrome = state?.available ? "native" : "";
-      appFullscreen.set(state);
-      document.documentElement.dataset.chrome = chrome;
-      prefs.set("windowChrome", chrome);
-    })
-    .catch(() => {});
+  appFullscreen.ask();
 
   // A failed load must be visible, and one broken endpoint must never stop the
   // rest: each bootstrap step is isolated, so a rejection surfaces a toast.
