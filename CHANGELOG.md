@@ -4,6 +4,14 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
+- Dashboard: changing the theme or accent keeps the constellation on the category you were looking at.
+- Dashboard: when the notes behind the stars don't load, the constellation offers Retry; a notebook of private notes is no longer told they failed to load.
+- Dashboard: the constellation costs less than half as much to draw while the page loads (402 to 177 ms at 4x CPU with 2,000 notes).
+- Dashboard: Escape closes Clock and text look from where it opens, the panel no longer covers the status bar, and a change that could not be saved no longer undoes a later one that was.
+- Dashboard: a very long name cut short in the greeting ends in an ellipsis alone, not an ellipsis and a full stop.
+- Timeline: the first row under a date range says its day again.
+- Timeline: when it can't load, the month and the week strip still show, and no day is said to have no page.
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
 - Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.
@@ -166,6 +174,38 @@ below). Versioning is `0.x` while the app stabilises.
 - Dashboard: widget bodies start on their title's edge, quiet buttons included; a quoted title in the Digest ends in an ellipsis; the constellation's legend comes before its note and buttons.
 - Dashboard, first steps: the second First steps menu beside Customise is gone (the card, Customise, the palette, Settings and the bell each hold them), the name tile has the other tiles' shape, a new notebook has its Quick capture card again, and "Write your first note" is offered once.
 - Dashboard, Edit layout: Widgets and Done keep their size on a phone, and the bar no longer names a width control the cards do not draw.
+- Search: words inside Settings are found again before Settings has been opened; the new jump row had stopped the search's own part from loading.
+- Promises: the list pages with the same cursor as every other list, and its New note button floats on a phone.
+- Documents: in Read, the outline and the trail above the page follow what you scroll to; they stayed on the section the caret was left in.
+- Documents: the Suggestions panel shows more than one row on a phone.
+- Chat: a contact among an answer's sources is counted ("Sources: 1 contact") and has its own glyph.
+- Chat and Ask: "which pdfs deal with the lighthouse", "any targets to do with running", "who do I know at Acme" and the same shape for every kind answer with the items, linked; contacts and saved links are listed when named alone ("my bookmarks" is the Library's links, no longer pinned notes).
+- Ask and Chat: a reminder, goal, document, board, file, picture, recording or bookmark an answer names is a link to it and a Matching records row.
+- Addresses: a reminder, goal, saved link and contact each have their own app link, and Find anything opens that one item rather than its list.
+- Ask: a reminder's Matching records card says when it is due and has Done and Tomorrow.
+- Chat: a reminder among an answer's Sources is the same card, with its due time, Done and Tomorrow.
+- Contacts: found by Ask, Chat, Find anything and the AI's lister, which now also lists saved links; a private contact stays out.
+- Links: a goal or saved link opens on its own card, a recording or bookmark named in an answer is linked, and a board an empty answer links keeps its record.
+- Reminders: a clock time cut from the words takes its "at" or "by" with it ("golf at 1am at the park" was kept as "golf at at the park").
+- Clock: each timer and stopwatch is a card with the time large and centred and equal, worded buttons (44px); Stop is a cross in the card's head, away from Pause (owner, 2026-12-22: "these buttons being really thin is wierd").
+- Clock: with two or more timers each is a short card with its buttons beside the time, so New timer stays in reach at three.
+- Clock: the panel scrolls to its bottom edge, and the resize grip no longer takes a row or covers anything.
+- Clock: the alarm form's time sits beside its clock icon, an alarm's switch has no grey box behind it, the window shows the clock icon, and a row says "Today, in 2 h" without repeating its time.
+- Clock: a timer draws a ring (or a bar when there are several), takes +1 min, and when it runs out its card stays with Restart, +1 min and Dismiss.
+- Clock: stopwatch laps are a table of split and total with the fastest and slowest named; Reset offers Undo; Space, L and R work on the open tab.
+- Clock: alarms are a list with an on/off switch, repeat days, the next ring in words, Edit and Delete, and Snooze 10 min and Dismiss while ringing; an alarm set before this is picked up.
+- Clock: turning an alarm on or off, saving an edit, Snooze and Dismiss each offer Undo, and a new timer is scrolled into view in a short window.
+- Focus timer: Reset is a worded button beside Start, like the Clock's.
+- Boards and maps: a note's files show in the sidebar list and on its card, where each opens; a double-click opens a picture, and Open in the right-click menu opens whatever the item stands for; Link, on a shape or a map topic, offers a note, document, file or picture as well as a page; Insert places a document or file from the library (owner, 2026-12-22).
+- Chat: a card cancelled or undone after its answer was saved stays that way after a reload; it came back live and could be pressed.
+- Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.
+- Notices: a plain notice with something to press shows its button again ("Undo", "Where you left off", "All keys", "Open packages").
+- Chat: "create a board", "make a mind map" and "set up a whiteboard" open the board gallery again instead of saying chat cannot do it.
+- Composer: "when does the marathon start" says the day ("14 March") as well as the start time, and the line that leads is not said again under Also.
+- Composer: "the first one" and "and the other" after an answer pick the notes or checklist items it showed, not its sentences (L-chat-2424).
+- Composer: "how many notes per category" gives each category's count in the words, not only on the cards.
+- Chat: "how should I do eye contact" over a note on it is the note's answer, not the Contacts page (L-chat-2423).
+- Guide: "how do I tie a tie?" is said to be outside the app; a word one Help topic only borrows no longer claims the question.
 - Contacts: a contact with no fields offers "Add a field" in that section; it said Edit adds one, with Edit only inside the actions menu.
 - Documents on a phone: a csv file's name is no longer cut ("inventory" read "invent..."): its grid button is the header menu's "Edit as a grid" row there.
 - Phones: a contact's row and a one-line chat in the list are 44px tall, and two source marks side by side each take a tap on their own figure (the first was wholly covered by the second).

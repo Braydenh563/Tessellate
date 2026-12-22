@@ -62,3 +62,29 @@ def test_an_older_render_landing_last_is_dropped():
     out = json.loads(done.stdout)
     assert out["painted"] == ["new"], "the superseded render painted too"
     assert out["rows"] == ["new"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_failed_first_load_still_draws_the_month_and_the_week():
+    """The strip was drawn only after rows landed, so a first load that failed left the month's name and its days blank."""
+    source = frontend_text("timeline.js")
+    render = re.search(r"^async function renderTimeline\(\) \{.*?^\}", source, re.S | re.M).group(0)
+    label = re.search(r"^function timelineDayLabel\(.*?^\}", source, re.S | re.M).group(0)
+    stage = HARNESS[: HARNESS.index("%s")].replace("surfaceFailed = () => {}", "surfaceFailed = () => said.push('failed')")
+    script = (
+        "const said = []; const renderTimelineDayStrip = () => said.push('strip');\n" + stage + render + "\n" + label
+        + """
+(async () => {
+  const run = renderTimeline();
+  await new Promise((r) => setTimeout(r));
+  pending[0].resolve(null);
+  await run;
+  const days = [true, false, null].map((has) => timelineDayLabel("2026-01-02", has)).map((d) => d.label.slice(d.long.length));
+  process.stdout.write(JSON.stringify({ said, days }));
+})();"""
+    )
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr[-800:]
+    out = json.loads(done.stdout)
+    assert out["said"] == ["failed", "strip"]
+    assert out["days"] == [", has a page", ", no page yet", ""], "a day nothing is known of must not say it has no page"
