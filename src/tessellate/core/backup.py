@@ -257,7 +257,6 @@ class BackupStopped(Exception):  # noqa: N818  # a request honoured, not a fault
     before this is raised, so a caller treats it as "no backup was made"."""
 
 
-@backup_turn.alone
 def _files_now(data_dir: Path, folder: Path, origin: str) -> kept_files.Files | None:
     """The pictures and files the notebook holds now, or None when this copy leaves them to the next one."""
     known = _last_files(data_dir)
@@ -268,6 +267,7 @@ def _files_now(data_dir: Path, folder: Path, origin: str) -> kept_files.Files | 
     return kept_files.collect(data_dir, folder, known or {})[0]
 
 
+@backup_turn.alone
 def backup_now(  # noqa: ANN001
     db_path: Path,
     data_dir: Path,

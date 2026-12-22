@@ -163,6 +163,8 @@ _RESTORED = frozenset(
         "graph_topic_edits",
         "graph_topic_names",
         "kept_numbers_hidden",
+        #: The people and pages the Library was told "not now" about: they are in the notes that come back.
+        "library_not_now",
         "max_context_tokens",
         "night_shift_budget_tokens",
         "note_types_high_id",
