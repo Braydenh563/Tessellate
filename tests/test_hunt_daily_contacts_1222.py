@@ -28,3 +28,13 @@ def test_a_locked_contact_is_not_remade_from_its_placeholder():
 
 def test_enter_in_a_field_keeps_the_form():
     assert "ok.click();" in _fn("contactFormActions")
+
+
+def test_leaving_the_form_asks_before_typed_words_go():
+    """Escape, the X and Cancel threw the whole form away. They ask now, as the note editor does.
+    Source text: the scripts run in no browser under pytest."""
+    ask = _fn("askBeforeLeaving")
+    assert "confirmDialog(`Discard your changes to ${what}?`" in ask and 'event.key !== "Escape"' in ask
+    assert '.closest(".sheet-close")' in ask and 'window.addEventListener("keydown", onKey, true)' in ask
+    assert JS.count("askBeforeLeaving(card, close, () => dirty, ") == 2
+    assert JS.count("contactFormActions(leave, save, ") == 2

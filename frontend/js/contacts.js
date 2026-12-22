@@ -422,6 +422,38 @@
 
   // ---- the forms ----------------------------------------------------------------------------------------
 
+  /** Escape, the X and Cancel ask before typed words go, as the note editor does; gives the guarded close. */
+  function askBeforeLeaving(card, close, dirty, what) {
+    let asking = false;
+    const leave = async () => {
+      if (asking) return;
+      if (dirty()) {
+        asking = true;
+        const yes = await confirmDialog(`Discard your changes to ${what}?`, { confirmLabel: "Discard", cancelLabel: "Keep editing" });
+        asking = false;
+        if (!yes) return;
+      }
+      close();
+    };
+    //: On the window: the sheet's own Escape is on the document and was added after `build`.
+    const onKey = (event) => {
+      const sheet = card.closest(".sheet-overlay:not(.sheet-leaving)");
+      if (!sheet) return window.removeEventListener("keydown", onKey, true);
+      if (event.key !== "Escape" || !dirty() || document.querySelector(".confirm-overlay, .action-menu:not(.hidden)")) return;
+      if ([...document.querySelectorAll(".sheet-overlay:not(.sheet-leaving)")].pop() !== sheet) return;
+      event.preventDefault();
+      event.stopPropagation();
+      leave();
+    };
+    window.addEventListener("keydown", onKey, true);
+    card.addEventListener("click", (event) => {
+      if (!event.target.closest(".sheet-close") || !dirty()) return;
+      event.stopPropagation();
+      leave();
+    }, true);
+    return leave;
+  }
+
   function contactFormActions(close, save, saveLabel) {
     const actions = document.createElement("div");
     actions.className = "row right space-dialog-actions";
@@ -535,6 +567,7 @@
       build: (card, close) => {
         card.classList.add("inbox-card", "contact-card");
         card.addEventListener("input", () => (dirty = true));
+        const leave = askBeforeLeaving(card, close, () => dirty, "this contact");
         const body = document.createElement("div");
         body.className = "inbox-body contact-form";
         const nameRow = document.createElement("div");
@@ -614,7 +647,7 @@
           ...extra,
         );
         //: The buttons stand under the scroller, never in it (the owner, 2026-12-22: Keep contact opened cut in half).
-        card.append(body, contactFormActions(close, save, editing ? "Save" : "Keep contact"));
+        card.append(body, contactFormActions(leave, save, editing ? "Save" : "Keep contact"));
         const first = newField ? fields.add() : name;
         setTimeout(() => first.focus(), 0);
       },
@@ -639,6 +672,7 @@
       build: (card, close) => {
         card.classList.add("inbox-card", "contact-card");
         card.addEventListener("input", () => (dirty = true));
+        const leave = askBeforeLeaving(card, close, () => dirty, "this log line");
         const body = document.createElement("div");
         body.className = "inbox-body contact-form";
         const dayRow = document.createElement("div");
@@ -694,7 +728,7 @@
           openContact(page.id);
         };
         body.append(dayRow, text, contactSection("Linked notes", [linked], "", link));
-        card.append(body, contactFormActions(close, save, item ? "Save" : "Log it"));
+        card.append(body, contactFormActions(leave, save, item ? "Save" : "Log it"));
         setTimeout(() => text.focus(), 0);
       },
     });
