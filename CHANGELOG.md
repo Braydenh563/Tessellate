@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- **Mind maps on a phone:** a large map opens at 55% with its root at the left and its first branches beside it; at full size only the root was in view.
 - **Privacy:** a private note reads "Private note" on boards and maps and in every export of one (pictures, PDF, outline, find, copy; the notes folder leaves its file out), with the vault open too.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
