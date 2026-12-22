@@ -3,6 +3,15 @@
 // paint does not parse them (L-general-153). Bundle `captureSave` (lazy-entries.js); `saveEntry`, `saveEntryAsDraft`
 // and `watchFiling` are `installStandIns` stand-ins, so the first Save, Ctrl+Enter or filing watch loads it.
 
+function clearStagedImages() {
+  for (const image of captureStagedImages) {
+    //: An object URL is a document-lifetime reference to the bytes; dropping
+    //: the array alone leaks them for as long as the tab is open.
+    if (image.objectUrl) URL.revokeObjectURL(image.objectUrl);
+  }
+  captureStagedImages = [];
+}
+
 // Human explanations of how a note was filed ("visuals of what happened").
 // A "go to it" link beside the save confirmation. Replaced each save, and
 // cleared as soon as you start typing the next note.

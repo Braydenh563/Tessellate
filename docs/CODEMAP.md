@@ -827,7 +827,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `routerPaintTitle` | frontend/js/router.js:177 |
 | `routerRestore` | frontend/js/router.js:263 |
 
-### frontend/js/settings-panes.js (26)
+### frontend/js/settings-panes.js (25)
 
 | Name | File:line |
 |---|---|
@@ -850,7 +850,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `loadPreferences` | frontend/js/settings-panes.js:612 |
 | `markPrefsSaved` | frontend/js/settings-panes.js:803 |
 | `nudgeZoom` | frontend/js/settings-panes.js:905 |
-| `paletteCaughtNow` | frontend/js/settings-panes.js:1003 |
 | `refitComposer` | frontend/js/settings-panes.js:278 |
 | `reportTimezone` | frontend/js/settings-panes.js:554 |
 | `savePrefs` | frontend/js/settings-panes.js:696 |
@@ -1139,14 +1138,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `maybeShowOnboarding` | frontend/js/onboarding-gate.js:18 |
 
-### frontend/js/settings-wiring.js (36)
+### frontend/js/settings-wiring.js (35)
 
 | Name | File:line |
 |---|---|
 | `activeOverlay` | frontend/js/settings-wiring.js:872 |
 | `captureCountText` | frontend/js/settings-wiring.js:1479 |
 | `captureShortcutKey` | frontend/js/settings-wiring.js:1198 |
-| `clearStagedImages` | frontend/js/settings-wiring.js:1826 |
 | `closeOverlaysForChord` | frontend/js/settings-wiring.js:1124 |
 | `closeShortcuts` | frontend/js/settings-wiring.js:1228 |
 | `comboFromEvent` | frontend/js/settings-wiring.js:1160 |
@@ -1173,7 +1171,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `saveCurrentSearch` | frontend/js/settings-wiring.js:62 |
 | `saveShortcutOverrides` | frontend/js/settings-wiring.js:1148 |
 | `savedSearches` | frontend/js/settings-wiring.js:13 |
-| `singleKeysOn` | frontend/js/settings-wiring.js:1859 |
+| `singleKeysOn` | frontend/js/settings-wiring.js:1850 |
 | `stagedImageUrl` | frontend/js/settings-wiring.js:1811 |
 | `stampShortcutTitles` | frontend/js/settings-wiring.js:1023 |
 | `submitLockForm` | frontend/js/settings-wiring.js:328 |
@@ -1749,23 +1747,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toolPreviewPanel` | frontend/js/answer-tools.js:116 |
 | `toolTouchedRow` | frontend/js/answer-tools.js:211 |
 
-### frontend/js/app-features.js (13)
+### frontend/js/app-features.js (14)
 
 | Name | File:line |
 |---|---|
-| `featureCatalog` | frontend/js/app-features.js:45 |
-| `featureCommandRows` | frontend/js/app-features.js:260 |
-| `notificationsUnreadSaid` | frontend/js/app-features.js:349 |
-| `paletteAbouts` | frontend/js/app-features.js:30 |
-| `paletteCommands` | frontend/js/app-features.js:357 |
-| `paletteKeys` | frontend/js/app-features.js:16 |
-| `paletteRowParts` | frontend/js/app-features.js:725 |
-| `popupToolMaths` | frontend/js/app-features.js:291 |
-| `quickAccessCurrent` | frontend/js/app-features.js:693 |
-| `quickAccessItems` | frontend/js/app-features.js:684 |
-| `quickCatalogue` | frontend/js/app-features.js:662 |
-| `renderQuickLinks` | frontend/js/app-features.js:698 |
-| `renderToolShortcutList` | frontend/js/app-features.js:307 |
+| `featureCatalog` | frontend/js/app-features.js:53 |
+| `featureCommandRows` | frontend/js/app-features.js:268 |
+| `notificationsUnreadSaid` | frontend/js/app-features.js:357 |
+| `paletteAbouts` | frontend/js/app-features.js:38 |
+| `paletteCaughtNow` | frontend/js/app-features.js:12 |
+| `paletteCommands` | frontend/js/app-features.js:365 |
+| `paletteKeys` | frontend/js/app-features.js:24 |
+| `paletteRowParts` | frontend/js/app-features.js:733 |
+| `popupToolMaths` | frontend/js/app-features.js:299 |
+| `quickAccessCurrent` | frontend/js/app-features.js:701 |
+| `quickAccessItems` | frontend/js/app-features.js:692 |
+| `quickCatalogue` | frontend/js/app-features.js:670 |
+| `renderQuickLinks` | frontend/js/app-features.js:706 |
+| `renderToolShortcutList` | frontend/js/app-features.js:315 |
 
 ### frontend/js/app-import.js (6)
 
@@ -2923,19 +2922,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `guessChip` | frontend/js/capture-guess.js:13 |
 | `next` | frontend/js/capture-guess.js:49 |
 
-### frontend/js/capture-save.js (9)
+### frontend/js/capture-save.js (10)
 
 | Name | File:line |
 |---|---|
-| `filedByText` | frontend/js/capture-save.js:255 |
-| `filingChoices` | frontend/js/capture-save.js:131 |
-| `filingOutcomeText` | frontend/js/capture-save.js:208 |
-| `heldOffline` | frontend/js/capture-save.js:288 |
-| `offerJumpToNewNote` | frontend/js/capture-save.js:9 |
-| `saveEntry` | frontend/js/capture-save.js:304 |
-| `saveEntryAsDraft` | frontend/js/capture-save.js:433 |
-| `settleCaptureStatus` | frontend/js/capture-save.js:164 |
-| `watchFiling` | frontend/js/capture-save.js:49 |
+| `clearStagedImages` | frontend/js/capture-save.js:6 |
+| `filedByText` | frontend/js/capture-save.js:264 |
+| `filingChoices` | frontend/js/capture-save.js:140 |
+| `filingOutcomeText` | frontend/js/capture-save.js:217 |
+| `heldOffline` | frontend/js/capture-save.js:297 |
+| `offerJumpToNewNote` | frontend/js/capture-save.js:18 |
+| `saveEntry` | frontend/js/capture-save.js:313 |
+| `saveEntryAsDraft` | frontend/js/capture-save.js:442 |
+| `settleCaptureStatus` | frontend/js/capture-save.js:173 |
+| `watchFiling` | frontend/js/capture-save.js:58 |
 
 ### frontend/js/capture-stage.js (11)
 

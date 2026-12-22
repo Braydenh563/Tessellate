@@ -5,6 +5,14 @@
 // `openFeatures`, Quick access and `paletteAbouts` (below) wait
 // for it. It is not a `LAZY_ENTRY_POINTS` stand-in on purpose: its callers read
 // the array straight away, and a stand-in returns a promise.
+//: What the palette caught from the field it was opened over (`paletteCaught`,
+//: app-palette.js, lazy): nothing yet when that file is not in, so a caller
+//: other than the palette (Tools and features, audit 1031 Z17) cannot throw,
+//: and nothing once the row it ran has started (`live`, INBOX 1530 g).
+function paletteCaughtNow() {
+  return typeof paletteCaught === "undefined" || !paletteCaught.live ? { target: null, selection: "", start: null, end: null, range: null } : paletteCaught;
+}
+
 //: Two of the palette's row helpers live here, not in settings-panes.js (boot): every caller
 //: (the palette, Quick access, Tools and features) loads this file first, and the boot
 //: scripts have no room (test_static_compression.py).
