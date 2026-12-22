@@ -56,10 +56,12 @@ def test_an_explicit_save_while_shut_goes_through_and_says_it_was_not_checked(si
 
 
 def test_nothing_is_unchecked_while_open_or_with_nothing_private(signed_in):  # noqa: F811
-    assert signed_in.post("/entries", json={"content": "a", "from_desk": True}).json().get("private_unchecked", False) is False
+    answer = signed_in.post("/entries", json={"content": "a", "from_desk": True})
+    assert answer.json().get("private_unchecked", False) is False
     vault.revoke_all()
     assert _put(signed_in, draft="b").json()["desk"]["plain"]
-    assert signed_in.post("/entries", json={"content": "c", "from_desk": True}).json().get("private_unchecked", False) is False
+    answer = signed_in.post("/entries", json={"content": "c", "from_desk": True})
+    assert answer.json().get("private_unchecked", False) is False
 
 
 def test_what_was_judged_is_remembered_as_digests_only(signed_in):  # noqa: F811

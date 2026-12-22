@@ -376,7 +376,8 @@ def test_read_again_says_a_failed_read_and_keeps_the_reading(monkeypatch, no_tes
     assert answer.status_code == 200 and answer.json()["ocr_text"] == "typed by hand"
     client.post(f"/media/{upload_id}/ocr", json={"text": ""})
     assert _ocr_text(upload_id) is None
-    assert client.post(f"/media/{upload_id}/ocr", json={}).status_code == 200
+    answer = client.post(f"/media/{upload_id}/ocr", json={})
+    assert answer.status_code == 200
     assert _ocr_text(upload_id) == ""
 
 

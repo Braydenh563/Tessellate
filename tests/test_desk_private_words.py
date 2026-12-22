@@ -99,8 +99,10 @@ def test_an_open_private_spaces_documents_and_a_private_notes_old_version_count(
     assert _save(signed_in, words.lower()) is True
     earlier = "An earlier wording about the Larkspur diagnosis and its cost"
     note = _make(signed_in, earlier, private=False)
-    assert signed_in.put(f"/entries/{note}", json={"content": "A different thing altogether now"}).status_code == 200
-    assert signed_in.post(f"/entries/{note}/privacy", json={"private": True}).status_code == 200
+    answer = signed_in.put(f"/entries/{note}", json={"content": "A different thing altogether now"})
+    assert answer.status_code == 200
+    answer = signed_in.post(f"/entries/{note}/privacy", json={"private": True})
+    assert answer.status_code == 200
     assert _save(signed_in, earlier) is True
 
 
@@ -111,7 +113,8 @@ def test_a_source_that_is_or_may_be_private_makes_the_save_private(signed_in, ho
         _unlock(signed_in)
     source = -1 if how == "unnamed" else _make(signed_in, private=how != "private space, shut", space=work)
     if how in ("binned", "purged"):
-        assert signed_in.delete(f"/entries/{source}", headers={"X-Workspace-ID": work}).status_code == 200
+        answer = signed_in.delete(f"/entries/{source}", headers={"X-Workspace-ID": work})
+        assert answer.status_code == 200
     if how == "purged":
         emptied = signed_in.post("/recycle-bin/empty", headers={"X-Workspace-ID": work})
         assert emptied.status_code == 200, emptied.text
