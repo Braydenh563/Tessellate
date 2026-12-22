@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Filing without a model: one stray word no longer files a note ("port" on a laptop is not Travel, "run out of memory" is not Health), a garden job is not filed with the food its plants are, and a note that orders an AI about waits for you.
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
 - Dashboard: changing the theme or accent keeps the constellation on the category you were looking at.
 - Dashboard: when the notes behind the stars don't load, the constellation offers Retry; a notebook of private notes is no longer told they failed to load.

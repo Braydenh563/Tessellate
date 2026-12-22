@@ -422,6 +422,8 @@ W_TOPICS = 1.0
 #: A topic is named in a category's why only when its profile holds at
 #: least this share of its strongest topic's weight.
 TOPIC_OWN_SHARE = 0.25
+#: From this many notes, one note's one phrase ("episode" in Learning) is not the category's topic.
+TOPIC_SETTLED, TOPIC_ONE_PHRASE = 4, 2.1
 #: A category's own name counts this much towards its topic profile, against
 #: one for each note's own topics.
 NAME_TOPIC_WEIGHT = 3.0
@@ -631,11 +633,11 @@ def _candidate_for(name: str, count: int, read: _NoteRead) -> Candidate | None:
         topics={
             topic: read.hits[topic]
             for topic in sorted(read.hits, key=lambda t: -profile.get(t, 0.0))
-            if profile.get(topic, 0.0) >= TOPIC_OWN_SHARE * max(profile.values(), default=0.0) > 0
+            if profile.get(topic, 0.0) >= max(TOPIC_OWN_SHARE * max(profile.values(), default=0.0), TOPIC_ONE_PHRASE * (count >= TOPIC_SETTLED)) > 0
         },
         notes=count, named=named, lexicon=list(taught),
     )
-    candidate.evidence = filing_evidence.evidence(name, candidate.words, filing_evidence.subject_topics(candidate.topics, read.note_topics), named, bool(taught), read.sums, read.totals, proper=read.proper)
+    candidate.evidence = filing_evidence.evidence(name, candidate.words, filing_evidence.subject_topics(candidate.topics, read.note_topics), named, bool(taught), read.sums, read.totals, proper=read.proper, note_words=read.wanted)
     return candidate
 
 
@@ -648,7 +650,7 @@ def _file_if_clear(decision: Decision, sensitive_set: set) -> None:
     decision.margin = best.score - runner_up
     if not (best.score >= FILE_SCORE and best.score >= FILE_LEAD * runner_up and (best.notes >= MIN_EXAMPLES or best.named)):
         return
-    if best.evidence < filing_evidence.MIN_EVIDENCE:
+    if best.evidence < filing_evidence.MIN_EVIDENCE or (best.evidence == 1 and best.score < filing_evidence.LONE_SCORE):
         return
     decision.confidence = filing_evidence.confidence(best.evidence, best.score / sum(c.score for c in ranked))
     sensitive_here = decision.sensitive or next((t for t in best.topics if t in sensitive_set), None)
@@ -715,7 +717,7 @@ def _decide_by_vote(session: Session, content: str, exclude_entry_id: int | None
     decision = Decision(ranked=ranked, filed=None, sensitive=sensitive)
     if ranked:
         _file_if_clear(decision, sensitive_set)
-        _unfile_uncovered(decision, shape, covered)
+        _unfile_uncovered(decision, shape, held, profiles, note_shape.speaks_to_an_ai(content))
     return _with_proposal(decision, held, strong, hits, sensitive_set, shape and shape[0])
 
 
@@ -726,9 +728,10 @@ def _shape_said(shape: tuple | None, covered: bool, note_topics: dict, strong: d
     return note_topics
 
 
-def _unfile_uncovered(decision: Decision, shape: tuple | None, covered: bool) -> None:
-    """A receipt, an event or a garden job no category holds is not the category its items name."""
-    if note_shape.holds(shape) and decision.filed is not None and not covered:
+def _unfile_uncovered(decision: Decision, shape: tuple | None, held: dict, profiles: dict, to_an_ai: bool) -> None:
+    """A receipt, an event or a garden job is never the category its items name (the one filed holds the shape
+    itself), and an order to an AI is not its words' at all."""
+    if decision.filed is not None and (to_an_ai or (note_shape.holds(shape) and not _holds_topic(shape[0], {decision.filed.name: held}, profiles))):
         decision.filed, decision.confidence = None, 0
 
 

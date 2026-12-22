@@ -37,11 +37,30 @@ def plain_links(text: str) -> str:
 _BOOK_VERB = re.compile(r"\bbook(?=\s+(?:the|a|an|my|our|your|it|them|us)\b)", re.I)
 #: "250 a night", "180 dollars per night": the price of a stay, not a night.
 _PRICE_NIGHT = re.compile(r"(?<=\d)(\s?(?:dollars|bucks|aud|usd)?\s?)(?:a|per)\s+night\b", re.I)
+#: "Run the numbers", "runs out of memory", "ran the meeting", "running late": doing or lasting, never exercise.
+#: "Ran the parkrun", "a run in the park" and "running shoes" keep the word.
+_RUN_VERB = re.compile(
+    r"(?<!\ba )\b(?:run|runs|ran|running)(?=\s+(?:out|low|late|into|away|"
+    r"(?:the|a|an|my|our|some|this|that)\s+(?:numbers?|figures?|meetings?|tests?|reports?|scripts?|errands?|risk|bath|check|query|"
+    r"migration|build|app|server|update|backup|workshop|session|shop|stall|business|team|project|cost|dishwasher|washing))\b)",
+    re.I,
+)
+#: "Reading is a town", "the train to Reading": a capital word said as a place names no category or tag of that name.
+_PLACE = re.compile(
+    r"\b[A-Z][a-z]+(?=\s+is\s+a\s+(?:\w+\s+)?(?:town|city|village|suburb|place|river|county|island)\b)"
+    r"|(?<=\bin )[A-Z][a-z]+ing\b|(?<=\bto )[A-Z][a-z]+ing\b|(?<=\bnear )[A-Z][a-z]+ing\b|(?<=\bfrom )[A-Z][a-z]+ing\b"
+)
+
+
+def without_places(text: str) -> str:
+    """`text` less a word of it said as a place's name (`_PLACE`)."""
+    return _PLACE.sub(" ", text)
 
 
 def without_senses(text: str) -> str:
-    """`text` with the verb "book" and the "a night" of a price taken out: words that say how or how much (L-general-1001)."""
-    return _PRICE_NIGHT.sub(r"\1", _BOOK_VERB.sub(" ", text))
+    """`text` with words said in another sense taken out: the verb "book", the "a night" of a price, "run" that is not
+    exercise and a place named like a subject (L-general-1001; audit 2026-12-22). None of them says what the note is about."""
+    return _PRICE_NIGHT.sub(r"\1", _BOOK_VERB.sub(" ", _RUN_VERB.sub(" ", without_places(text))))
 
 
 @functools.lru_cache(maxsize=65536)  # pure; a long note repeats a few thousand words (L-general-2066)
