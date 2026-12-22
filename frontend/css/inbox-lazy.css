@@ -404,13 +404,13 @@
 }
 .contacts-row-open {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 13rem);
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   justify-items: start;
   gap: var(--space-1) var(--space-4);
   width: 100%;
   min-height: var(--target-min);
-  padding: var(--space-3) var(--space-2);
+  padding: var(--space-2);
   border: 0;
   border-radius: var(--radius-md);
   background: none;
@@ -434,8 +434,11 @@
   font-size: var(--text-sm);
   font-weight: 600;
 }
+/* Room for both lines on every row, so a person with only a name is as tall as the rest. */
 .contacts-row-who {
   display: grid;
+  align-content: center;
+  min-block-size: 3rem;
   min-width: 0;
   max-width: 100%;
 }
@@ -450,47 +453,11 @@
   font-size: var(--text-lg);
   font-weight: 600;
 }
-.contacts-row-sub,
-.contacts-row-detail,
-.contacts-row-meta {
+.contacts-row-sub {
+  overflow: hidden;
   font-size: var(--text-sm);
-}
-.contacts-row-detail {
-  grid-column: 3;
-}
-.contacts-row-meta {
-  grid-column: 4;
-}
-@media (max-width: 819.98px) {
-  .contacts-row-open {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  .contacts-row-open > .contacts-row-detail,
-  .contacts-row-open > .contacts-row-meta {
-    grid-column: 2;
-  }
-  .contacts-avatar {
-    grid-row: 1 / span 3;
-    align-self: start;
-  }
-}
-
-/* Beside a contact's page a row is the person and when you were last in touch: how to reach them is on the page. */
-@media (min-width: 820px) {
-  .beside:not(.is-bare) .contacts-row-open {
-    grid-template-columns: auto minmax(0, 1fr);
-
-    & > .contacts-row-detail {
-      display: none;
-    }
-    & > .contacts-row-meta {
-      grid-column: 2;
-    }
-    & > .contacts-avatar {
-      grid-row: 1 / span 2;
-      align-self: start;
-    }
-  }
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .contact-section-head {
@@ -498,6 +465,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  min-block-size: var(--target-min);
   margin-bottom: var(--space-2);
 }
 .contact-section-head > .entity-section-title {

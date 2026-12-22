@@ -191,12 +191,12 @@ const contentsNotePath = (entry) => (entry.is_private ? "" : entry.source_path |
 //: many are done, a note with a link says whose page it is, a picture is shown by `contentsNoteMark`. A plain note has
 //: neither mark nor fact: the same tile on every row said nothing. A private note says only that it is locked.
 contentsNoteMark.holds = (entry) => {
-  if (entry.is_private) return { glyph: "ph-lock" };
+  if (entry.is_private) return { glyph: "ph-lock", says: "Private" };
   const text = String(entry.content || "");
   const boxes = text.match(/^\s*[-*+]\s+\[[ xX]\]/gm) || [];
-  if (boxes.length) return { glyph: "ph-check-square", fact: `${boxes.filter((box) => /[xX]\]$/.test(box)).length} of ${boxes.length} done` };
+  if (boxes.length) return { glyph: "ph-check-square", says: "Has a checklist", fact: `${boxes.filter((box) => /[xX]\]$/.test(box)).length} of ${boxes.length} done` };
   const host = /https?:\/\/(?:www\.)?([^\s/?#)\]>"']+)/i.exec(text)?.[1];
-  return host ? { glyph: "ph-link", fact: host } : {};
+  return host ? { glyph: "ph-link", says: "Has a link", fact: host } : {};
 };
 
 function contentsGroups(entries) {
@@ -362,17 +362,18 @@ function contentsRowBody(link, mark, title, facts) {
   if (mark) link.append(mark);
 }
 
-function contentsGlyph(name) {
+function contentsGlyph(name, says = "") {
   const icon = document.createElement("i");
   icon.className = `ph ${name} contents-icon`;
+  if (says) icon.title = says;
   icon.setAttribute("aria-hidden", "true");
   return icon;
 }
 
 function contentsNoteMark(entry) {
-  const { glyph } = contentsNoteMark.holds(entry);
+  const { glyph, says } = contentsNoteMark.holds(entry);
   const shot = entry.is_private ? null : noteAnyImage(entry);
-  if (!shot) return glyph ? contentsGlyph(glyph) : null;
+  if (!shot) return glyph ? contentsGlyph(glyph, says) : null;
   const thumb = document.createElement("img");
   thumb.className = "contents-thumb";
   thumb.src = mediaSrc(shot.url);
@@ -437,7 +438,7 @@ function contentsDocRow(doc, heads, shallowest, forceOpen) {
   const among = contentsMode === "date";
   const facts = [
     among ? "Document" : "",
-    heads.length ? nounCount(heads.length, "section") : "",
+    heads.length ? nounCount(heads.length, "heading") : "",
     doc.updated_at ? relativeTime(doc.updated_at) : "",
   ];
   contentsRowBody(link, among ? contentsGlyph("ph-file-text") : null, doc.title || "Untitled", facts);

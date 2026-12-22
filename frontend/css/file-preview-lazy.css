@@ -102,8 +102,15 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+.file-pane-facts .linklike {
+  min-inline-size: var(--target-min);
+}
 .file-pane-title {
   margin: 0;
+}
+/* A part of a page is headed the same whichever page it is. */
+.file-pane :is(h4, .entity-section-title) {
+  font-size: var(--text-md);
 }
 
 /* A bookmark's page: the site drawn from its own icon, name and colour, then the page. */
@@ -133,6 +140,8 @@
   overflow-wrap: anywhere;
 }
 .bookmark-page-url {
+  min-block-size: var(--target-min);
+  align-content: center;
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }

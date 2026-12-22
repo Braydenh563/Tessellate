@@ -9,6 +9,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Pictures have names a person can read everywhere they are named: your own title, the note or board they are in, what their description says, or "Sketch, 12 Oct, 11:04 am", never a cut file name. The file name stays in the details and in search.
 - Library, Images: every card has the same lines at the same heights: the name, when it was added and the one place it is used by name, and a description in whole words without "A photo of". Its text, a drawing, a GIF and your rating are small marks on the picture; the menu shows on hover, focus and touch.
+- Library, Bookmarks, Contacts and Files: Tab no longer changes the page beside the list as it passes; the right arrow goes into the page and the left one back to its row.
+- Library, Contacts: every row is a name over one line, at one height. Bookmarks: a page with no kept text leads with its details, and a row's facts are no longer cut.
+- Library, Contents: the title says how many items are listed, and on a phone titles and facts are whole.
+- Library: when a page is empty its one button is the filled one.
 - Library, Images and Files: a board that uses a picture is named by its title, and a place that uses it twice is counted once.
 - Library, Bookmarks: the chosen bookmark's page is beside the list, or opens from its row in a narrow window and on a phone: what the page says, its folder, tags and note, when it was saved and last opened, and the notes and chats that name it. Edit is on it too.
 - Library, Contacts: the chosen person's page is beside the list in a wide window, with their next birthday, promises, the people they are named with, Write to them and Add a note about them.

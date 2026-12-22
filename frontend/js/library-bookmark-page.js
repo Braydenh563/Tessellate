@@ -141,10 +141,12 @@
   }
 
   function pageOf(bookmark, { titled = true, edit }) {
-    const main = el("div", "file-pane-words");
-    if (bookmark.note) main.append(part("Your note", line(bookmark.note, "file-pane-text")));
-    main.append(saysOf(bookmark));
-    const body = el("div", "file-pane-body is-split", main, el("div", "file-pane-words", factsOf(bookmark), namedOf(bookmark)));
+    const note = bookmark.note ? [part("Your note", line(bookmark.note, "file-pane-text"))] : [];
+    //: With no words of the page or yours, its facts lead: a column of its own said one sentence and stood empty under it.
+    const words = note.length || bookmark.excerpt;
+    const left = words ? [...note, saysOf(bookmark)] : [factsOf(bookmark)];
+    const right = words ? [factsOf(bookmark), namedOf(bookmark)] : [namedOf(bookmark), saysOf(bookmark)];
+    const body = el("div", "file-pane-body is-split", el("div", "file-pane-words", ...left), el("div", "file-pane-words", ...right));
     return el("div", "bookmark-page", coverOf(bookmark), headOf(bookmark, { titled, edit }), body);
   }
 
@@ -227,6 +229,7 @@
     label: "The chosen bookmark",
     wide: "(min-width: 820px)",
     refOf: (bookmark) => String(bookmark.id),
+    refAt: (node) => node.closest(".bookmark-row")?.dataset.bookmarkId,
     rowOf: (ref) => list.querySelector(`.bookmark-row[data-bookmark-id="${ref}"]`),
     sig: (b) => [b.title, b.url, b.note, b.group_name, b.tags, b.icon, b.color, b.favicon, b.excerpt, b.has_text, b.pinned, b.is_read],
     draw: (bookmark) => [pageOf(bookmark, { edit: () => editInPane(bookmark) })],
@@ -287,10 +290,6 @@
     const row = target.closest?.(".bookmark-row");
     return row && bookmarksCache.find((one) => one.id === Number(row.dataset.bookmarkId));
   };
-  list.addEventListener("focusin", (event) => {
-    const bookmark = pane.isOpen() && bookmarkAt(event.target);
-    if (bookmark) pane.show(bookmark);
-  });
   list.addEventListener("click", (event) => {
     if (event.target.closest("a, button, input, .menu-wrap")) return;
     const bookmark = bookmarkAt(event.target);

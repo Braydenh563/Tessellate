@@ -13,6 +13,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
 CSS = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
@@ -90,3 +92,11 @@ def test_no_line_beside_a_list_and_one_place_for_the_rail():
     html = (ROOT / "frontend" / "surfaces" / "library.html").read_text(encoding="utf-8")
     assert re.search(r'<nav id="contents-rail"[^>]*aria-label="Jump to a section"', html)
     assert html.index('id="contents-outline"') < html.index('id="contents-rail"'), "Tab reaches the index before its rail"
+
+
+def test_the_title_counts_what_is_listed_and_a_mark_says_what_it_is():
+    """"3 sections" counted headings inside documents under six groups, on a line of its own beside a title that repeated the tab."""
+    more = frontend_text("library-contents-more.js")
+    assert 'nounCount.dock("library-contents"' in more and "contents-summary" not in more
+    rows = frontend_text("library-contents.js")
+    assert 'says: "Has a checklist"' in rows and 'says: "Has a link"' in rows

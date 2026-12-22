@@ -69,3 +69,26 @@ def test_an_empty_files_page_is_not_laid_out_as_a_list_and_its_page():
     reached the empty state's flex column."""
     rule = CSS.split(".recordings-empty, .contacts-empty) {", 1)[1].split("}", 1)[0]
     assert "align-items: stretch;" in rule
+
+
+def test_tab_passes_the_rows_and_the_arrows_choose():
+    """Tab from the fifth bookmark reached the page after 110 controls, and it showed the last one by then. One set of
+    keys for all three pages: a passing Tab leaves the page, ArrowRight goes into it, ArrowLeft back to its row."""
+    pane = frontend_text("side-pane.js")
+    assert 'tabbing = event.key === "Tab"' in pane and "!tabbing && itemAt(" in pane
+    assert '"ArrowRight"' in pane and '"ArrowLeft"' in pane
+    for name in ("file-preview.js", "library-bookmark-page.js", "contacts.js"):
+        assert "refAt:" in frontend_text(name), name
+
+
+def test_an_empty_pages_one_button_is_filled():
+    """The bar hides its filled button on an empty page (DESIGN.md), so the empty state's is the main one."""
+    for act in ("new-document", "upload", "add-link", "capture"):
+        assert f'<button class="small" type="button" data-empty-action="{act}">' in HTML, act
+    assert 'make.className = "small";' in frontend_text("contacts.js")
+
+
+def test_neighbouring_pictures_share_their_lines():
+    """Text ended at 370 on five cards and 393 on the sixth: the name, the facts and the description are rows of the gallery."""
+    rule = CSS.split(".library-image-tile:has(> .library-image-frame) {", 1)[1].split("}", 1)[0]
+    assert "grid-template-rows: subgrid;" in rule and "grid-row: span 4;" in rule

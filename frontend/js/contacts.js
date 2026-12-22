@@ -37,7 +37,7 @@
       actions.className = "row empty-actions";
       const make = document.createElement("button");
       make.type = "button";
-      make.className = "ghost small";
+      make.className = "small";
       make.append(contactIcon("ph-plus"), " New contact");
       make.dataset.emptyAction = "new-contact";
       actions.appendChild(make);
@@ -77,12 +77,11 @@
     const who = cell("contacts-row-who", cell("contacts-row-name", c.name));
     const also = c.also_called?.length ? `Also called ${c.also_called.join(", ")}` : "";
     const about = [also, c.description || (c.locked ? "Unlock to read it" : "")].filter(Boolean).join(" · ");
-    if (about) who.append(cell("muted contacts-row-sub", about));
+    //: Every row is a name over one line, in the order it is missed: when you last spoke, who they are, how to reach them.
+    const says = [c.interactions ? `Last contact ${contactWhen(c.last_at)}` : "", about, c.first_detail?.value].filter(Boolean).join(" · ");
+    if (says) who.append(cell("muted contacts-row-sub", says));
+    if (says) open.title += `, ${says}`; // the line cuts a long one
     open.append(mark, who);
-    const first = c.first_detail;
-    if (first) open.title += `, ${first.value}`; // the column cuts a long one
-    if (first) open.append(cell("contacts-row-detail", contactIcon((CONTACT_DETAIL_KINDS[first.kind] || CONTACT_DETAIL_KINDS.link).icon), first.value));
-    if (c.interactions) open.append(cell("muted contacts-row-meta", `Last contact ${contactWhen(c.last_at)}`));
     open.addEventListener("click", (event) => contactPane.choose(c, !event.detail) || openContact(c.id));
     li.appendChild(open);
     return li;
@@ -271,6 +270,7 @@
       label: "The chosen contact",
       wide: "(min-width: 820px)",
       refOf: (row) => String(row.id),
+      refAt: (node) => node.closest(".contacts-row")?.dataset.contactId,
       rowOf: (ref) => list.querySelector(`.contacts-row[data-contact-id="${ref}"]`),
       sig: (row) => row,
       draw: (row) => (ask(row), draw(row)),
@@ -287,11 +287,6 @@
         pane.show(row, draw);
       }, held ? 120 : 0);
     }
-
-    list.addEventListener("focusin", (event) => {
-      const row = pane.isOpen() && pane.find(event.target.closest(".contacts-row")?.dataset.contactId);
-      if (row) pane.show(row);
-    });
 
     return {
       drawn: pane.drawn,

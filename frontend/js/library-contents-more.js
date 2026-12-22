@@ -93,7 +93,6 @@ async function renderContents() {
   const empty = $("contents-empty");
   const noMatch = $("contents-no-match");
   const hint = $("contents-hint");
-  const summary = $("contents-summary");
   if (!outline) return;
   showSkeletons(outline, 4);
   // Refetched on every visit, not gated behind `entriesEverLoaded`, every
@@ -115,7 +114,6 @@ async function renderContents() {
   const active = allEntries.filter((e) => !e.deleted_at && !e.archived_at);
   outline.replaceChildren();
   hint?.classList.add("hidden");
-  if (summary) summary.textContent = "";
   if (!active.length && $("empty-message")?.classList.contains("is-failed")) {
     surfaceFailed(empty, "this document's contents", renderContents);
     return;
@@ -206,15 +204,7 @@ async function renderContents() {
   for (const group of plan) contentsBuildSection(outline, { ...group, few });
   renderContents.pack(outline);
 
-  if (summary) {
-    const sections = shownDocs.reduce((n, d) => n + d.heads.length, 0);
-    const bits = [nounCount(shown.length, "note")];
-    if (shownDocs.length) {
-      bits.push(nounCount(shownDocs.length, "document"));
-      if (sections) bits.push(nounCount(sections, "section"));
-    }
-    summary.textContent = bits.join(" · ");
-  }
+  nounCount.dock("library-contents", shown.length + shownDocs.length, docs.length ? "item" : "note", undefined, active.length + docs.length);
   //: One door into the tab order: the first item. Roving from there.
   outline.querySelector('[role="treeitem"]')?.setAttribute("tabindex", "0");
 }

@@ -5,9 +5,9 @@
 
 (() => {
   /** `after`: what the pane stands beside. `rows`: where the rows are. `wide`: the window it is for. `refOf(item)` names an
-      item, `rowOf(ref)` finds its row, `sig(item)` says everything the page shows of it, `draw(item)` gives its nodes.
+      item, `rowOf(ref)` finds its row, `refAt(node)` the one a node is in, `sig(item)` says everything the page shows of it, `draw(item)` gives its nodes.
       `hold()`: true while the pane has words nobody saved, so nothing replaces it. */
-  function sidePane({ after, rows, id, label, wide, refOf, rowOf, sig, draw, hold = () => false }) {
+  function sidePane({ after, rows, id, label, wide, refOf, rowOf, refAt, sig, draw, hold = () => false }) {
     const media = matchMedia(wide);
     const root = document.createElement("aside");
     root.className = "file-pane hidden";
@@ -62,6 +62,33 @@
         if (item) show(item);
       });
     }
+
+    //: **The arrows choose, Tab passes.** The page followed any focus, so Tab from the fifth row went through a hundred and ten
+    //: controls and reached the last row's page. A row the arrows or a press reach is shown; Tab leaves the page as it is.
+    //: The right arrow goes into the page, the left one back to the row it came from.
+    let tabbing = false;
+    let from = null;
+    document.addEventListener("keydown", (event) => (tabbing = event.key === "Tab"), true);
+    document.addEventListener("pointerdown", () => (tabbing = false), true);
+    const itemAt = (node) => !root.classList.contains("hidden") && items.find((one) => refOf(one) === refAt(node));
+    const free = (event) => !event.defaultPrevented && !event.altKey && !event.ctrlKey && !event.metaKey && !event.target.closest("input, textarea, select, [role=menu]");
+    rows.addEventListener("focusin", (event) => {
+      const item = !tabbing && itemAt(event.target);
+      if (item) show(item);
+    });
+    rows.addEventListener("keydown", (event) => {
+      const item = event.key === "ArrowRight" && free(event) && itemAt(event.target);
+      if (!item || !show(item)) return;
+      event.preventDefault();
+      from = event.target;
+      (root.querySelector(".file-pane-acts button") || root.querySelector("a, button"))?.focus();
+    });
+    root.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" || !free(event) || hold()) return;
+      event.preventDefault();
+      const row = rowOf(root.dataset.shows);
+      (row?.contains(from) ? from : row?.querySelector("a, button"))?.focus();
+    });
 
     media.addEventListener("change", () => drawn(items, on));
     return { root, show, drawn, find: (ref) => items.find((one) => refOf(one) === ref), isOpen: () => !root.classList.contains("hidden") };

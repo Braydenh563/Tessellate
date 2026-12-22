@@ -70,6 +70,7 @@
     label: "Preview of the file",
     wide: "(min-width: 1100px) and (hover: hover)",
     refOf,
+    refAt: (node) => node.closest(".library-image-tile")?.dataset.obj,
     rowOf: (ref) => grid.querySelector(`:scope > [data-obj="${ref}"]`),
     sig: (image) => [image.original_name, image.caption, mediaReading(image), image.used_by],
     draw: (image) => {
@@ -97,10 +98,7 @@
     resting = setTimeout(() => point(event.target), REST_MS);
   });
   grid.addEventListener("pointerleave", () => clearTimeout(resting));
-  grid.addEventListener("focusin", (event) => {
-    clearTimeout(resting);
-    point(event.target);
-  });
+  grid.addEventListener("focusin", () => clearTimeout(resting));
 
   filterLibraryImagesGallery.drawn = drawn;
   if (filterLibraryImagesGallery.listed) drawn(filterLibraryImagesGallery.listed);

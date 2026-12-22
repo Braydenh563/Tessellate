@@ -18387,11 +18387,17 @@ input[type="color"].wb-mixed {
 }
 
 /* A picture in a gallery (DESIGN.md): the picture with its marks on it, then its name, one line of facts, what it shows.
-   Nothing is drawn round the tile, so a short one leaves the page under it and not an empty strip. */
+   The four are rows of the gallery itself, so the pictures side by side share each line and end together. */
 .library-image-tile:has(> .library-image-frame) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto auto 1fr;
+  grid-template-rows: subgrid;
+  grid-row: span 4;
+  margin-block-end: var(--space-6);
+}
+
+.library-image-grid:not(.library-file-rows) {
+  row-gap: 0;
 }
 
 .library-image-frame {
@@ -18548,6 +18554,17 @@ button.library-image-text:is(:hover, :focus-visible) {
   .library-image-frame ~ .library-image-fields > .library-image-describe:not(:has(textarea)) {
     display: none;
   }
+  /* Half a phone holds half a name: it takes two lines, and the line under it only the date. */
+  .library-image-frame ~ figcaption:not(:has(input)) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .library-image-meta > :not(:first-child) {
+    display: none;
+  }
 }
 
 .library-tile-tick {
@@ -18561,7 +18578,7 @@ button.library-image-text:is(:hover, :focus-visible) {
 @media (max-width: 599.98px) {
   .library-image-grid:not(.library-file-rows) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5) var(--space-4);
+    column-gap: var(--space-4);
   }
 }
 
@@ -18804,12 +18821,11 @@ button.library-image-text:is(:hover, :focus-visible) {
   }
 }
 
-/* A bookmark's facts are one line cut at its end, not five pieces each cut to two letters. */
+/* A bookmark's facts read as one run and take a second line before any is lost. */
 .bookmark-main > .bookmark-meta {
   display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .bookmark-main > .bookmark-meta > * {
@@ -18974,6 +18990,7 @@ button.library-image-text:is(:hover, :focus-visible) {
   justify-self: start;
   align-self: flex-start;
   max-inline-size: 100%;
+  min-block-size: 1.5rem;
 }
 
 /* What a short list could hold next, from the notes (library-offers.js). */
@@ -19063,6 +19080,16 @@ button.library-image-text:is(:hover, :focus-visible) {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+/* On a phone a title and its facts have the lines they need. */
+@media (max-width: 599.98px) {
+  .contents-row .contents-label {
+    -webkit-line-clamp: 4;
+  }
+  .library-file-meta.contents-meta {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+}
 .contents-more {
   padding: 0;
 }
@@ -19084,7 +19111,7 @@ button.library-image-text:is(:hover, :focus-visible) {
   scrollbar-width: none;
 }
 .contents-rail.is-letters {
-  width: 1.75rem;
+  width: var(--target-min);
 }
 .contents-rail-jump {
   flex: none;
