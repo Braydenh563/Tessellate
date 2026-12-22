@@ -298,8 +298,8 @@
     state.row.classList.toggle("hidden", !words && !state.row.querySelector(".qa-chip"));
   }
 
-  //: Whether the reading's instant has a clock: a chip says it, or nothing was asked ("from 3pm to 5pm" is one span).
-  const qaClocked = (state, slots) => !!(slots.time || slots.seconds) || !state.reading.question;
+  //: Whether the words have a clock: a chip says it, or a span of two hours does ("from 3pm to 5pm").
+  const qaClocked = (state, slots) => !!(slots.time || slots.seconds) || state.reading.spans.some((span) => span.kind === "range" && /\d:\d/.test(JSON.stringify(span.value)));
   //: The values the chips say, for a save. `null` when there is no reading
   //: (the caller then does what it did before quick add existed).
   function qaSlotsOf(state) {

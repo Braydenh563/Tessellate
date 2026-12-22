@@ -137,6 +137,8 @@ out.duration = run("reminder", t, [span(t, "duration", "in 30 minutes", "PT30M")
 t = "review budget friday";
 out.asks = run("reminder", t, [span(t, "date", "friday", "2026-10-16")]);
 out.notGiven = run("reminder", t, [span(t, "date", "friday", "2026-10-16")], { intent: "reminder", slots: { text: "Review budget", due_at: "2026-10-16T09:00" } });
+t = "call Sam from 3pm to 5pm";
+out.hours = run("reminder", t, [span(t, "range", "from 3pm to 5pm", ["15:00:00", "17:00:00", "time"])], { intent: "reminder", slots: { text: "Call Sam", due_at: "2026-10-16T15:00" } });
 t = "buy milk";
 out.asksWhen = run("reminder", t, []);
 t = "dentist friday 9am";
@@ -220,6 +222,8 @@ def test_a_missing_slot_is_asked_never_guessed(slots):
     assert slots["asks"]["due"] is None and slots["asks"]["missing"].startswith("What time on ")
     #: The reading's own 09:00 for a day alone is not taken (decision 50).
     assert slots["notGiven"]["due"] is None and slots["notGiven"]["chips"] == ["date"]
+    #: Two hours in the words are a clock: the reading's start is taken, nothing is asked.
+    assert slots["hours"]["due"] == "2026-10-16T15:00:00.000Z" and slots["hours"]["missing"] == ""
     assert slots["asksWhen"]["missing"].startswith("Remind you when?")
     assert slots["duration"]["due"] is not None and slots["duration"]["missing"] == ""
 

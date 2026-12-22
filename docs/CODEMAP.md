@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10605, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16947, test files 5066, tests 33591, plan headings 683, app scripts 44, boot scripts 59, script files 684.
+Counts: frontend functions 10605, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16947, test files 5066, tests 33592, plan headings 683, app scripts 44, boot scripts 59, script files 684.
 
 ## Frontend functions (10605)
 
@@ -41536,7 +41536,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33591)
+## Tests (33592)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45417,7 +45417,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_reminder_outcome_triage.py | 4 |
 | tests/test_reminder_owner_phrasings_1122.py | 7 |
 | tests/test_reminder_parse_route_1222.py | 7 |
-| tests/test_reminder_phrases_1222.py | 18 |
+| tests/test_reminder_phrases_1222.py | 19 |
 | tests/test_reminder_place_872.py | 4 |
 | tests/test_reminder_poll_shared.py | 3 |
 | tests/test_reminder_priority_flag_605.py | 2 |

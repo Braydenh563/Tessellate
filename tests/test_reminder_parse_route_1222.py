@@ -31,7 +31,8 @@ def test_a_question_saves_nothing(client, words):
 
 
 def test_a_summer_date_said_in_winter_keeps_its_clock(client):
-    assert client.put("/preferences", json={"timezone": "Europe/London"}).status_code == 200
+    saved = client.put("/preferences", json={"timezone": "Europe/London"})
+    assert saved.status_code == 200
     assert _parse(client, "call Sam on 1 April at 9am").json()["due_at"].startswith("2027-04-01T08:00")
     assert _parse(client, "call Sam on 1 February at 9am").json()["due_at"].startswith("2027-02-01T09:00")
     offered = client.post("/reminders/suggest", json={"text": "I need to call Sam on 1 April at 9am", "tz_offset_minutes": 0}).json()
