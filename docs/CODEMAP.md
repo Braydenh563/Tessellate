@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10567, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16592, test files 5052, tests 33369, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10566, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16592, test files 5052, tests 33369, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
-## Frontend functions (10567)
+## Frontend functions (10566)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -5047,7 +5047,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docWikiTargetLabel` | frontend/js/documents-embeds.js:440 |
 | `syncedRedraw` | frontend/js/documents-embeds.js:557 |
 
-### frontend/js/documents-export-ops.js (28)
+### frontend/js/documents-export-ops.js (29)
 
 | Name | File:line |
 |---|---|
@@ -5062,6 +5062,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docExportUnwrapControls` | frontend/js/documents-export-ops.js:104 |
 | `docExportVia` | frontend/js/documents-export-ops.js:234 |
 | `docIsCodeFile` | frontend/js/documents-export-ops.js:42 |
+| `docOpenFailed` | frontend/js/documents-export-ops.js:473 |
 | `docPutFields` | frontend/js/documents-export-ops.js:285 |
 | `docSetBookmark` | frontend/js/documents-export-ops.js:390 |
 | `docSetNoteLink` | frontend/js/documents-export-ops.js:371 |
@@ -5978,31 +5979,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docBoxEl` | frontend/js/documents-surface.js:180 |
 | `docEventFromCm` | frontend/js/documents-surface.js:469 |
 | `docIsOpen` | frontend/js/documents-surface.js:121 |
-| `docKeptDrafts` | frontend/js/documents-surface.js:1022 |
+| `docKeptDrafts` | frontend/js/documents-surface.js:1017 |
 | `docListMarkOpen` | frontend/js/documents-surface.js:789 |
 | `docListen` | frontend/js/documents-surface.js:485 |
 | `docMirrorPoint` | frontend/js/documents-surface.js:86 |
 | `docPlaceholderFor` | frontend/js/documents-surface.js:197 |
-| `docPositionsRead` | frontend/js/documents-surface.js:950 |
-| `docPositionsWrite` | frontend/js/documents-surface.js:959 |
+| `docPositionsRead` | frontend/js/documents-surface.js:945 |
+| `docPositionsWrite` | frontend/js/documents-surface.js:954 |
 | `docPreviewShowing` | frontend/js/documents-surface.js:41 |
-| `docRememberPosition` | frontend/js/documents-surface.js:1000 |
-| `docRememberPositionNow` | frontend/js/documents-surface.js:981 |
-| `docRestorePosition` | frontend/js/documents-surface.js:1135 |
+| `docRememberPosition` | frontend/js/documents-surface.js:995 |
+| `docRememberPositionNow` | frontend/js/documents-surface.js:976 |
+| `docRestorePosition` | frontend/js/documents-surface.js:1130 |
 | `docSetPlaceholder` | frontend/js/documents-surface.js:184 |
 | `docStr` | frontend/js/documents-surface.js:416 |
 | `docSurface` | frontend/js/documents-surface.js:404 |
 | `docSurfaceById` | frontend/js/documents-surface.js:454 |
 | `docSurfaceChanged` | frontend/js/documents-surface.js:397 |
 | `docText` | frontend/js/documents-surface.js:446 |
-| `docTopOffset` | frontend/js/documents-surface.js:974 |
-| `forgetDocEditLocally` | frontend/js/documents-surface.js:1064 |
-| `keepDocEditLocally` | frontend/js/documents-surface.js:1041 |
+| `docTopOffset` | frontend/js/documents-surface.js:969 |
+| `forgetDocEditLocally` | frontend/js/documents-surface.js:1059 |
+| `keepDocEditLocally` | frontend/js/documents-surface.js:1036 |
 | `loadDocuments` | frontend/js/documents-surface.js:637 |
 | `loadDocumentsNow` | frontend/js/documents-surface.js:650 |
 | `noteSurfaceFor` | frontend/js/documents-surface.js:16 |
 | `noteSurfaceMeta` | frontend/js/documents-surface.js:30 |
-| `offerKeptDocEdit` | frontend/js/documents-surface.js:1086 |
+| `offerKeptDocEdit` | frontend/js/documents-surface.js:1081 |
 | `openDocument` | frontend/js/documents-surface.js:832 |
 | `renderDocList` | frontend/js/documents-surface.js:695 |
 | `setDocView` | frontend/js/documents-surface.js:529 |
@@ -10976,35 +10977,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dailyNotePair` | frontend/js/timeline-late.js:10 |
 | `openTodaysPage` | frontend/js/timeline-late.js:52 |
 
-### frontend/js/timeline-scrubber.js (25)
+### frontend/js/timeline-rows.js (1)
 
 | Name | File:line |
 |---|---|
-| `drawTimelineScrubber` | frontend/js/timeline-scrubber.js:24 |
-| `drawTimelineWindow` | frontend/js/timeline-scrubber.js:54 |
-| `onTimelineViewPress` | frontend/js/timeline-scrubber.js:471 |
-| `openTimelineTableDetail` | frontend/js/timeline-scrubber.js:408 |
-| `paintTimelineTable` | frontend/js/timeline-scrubber.js:194 |
-| `setTimelineRowSelected` | frontend/js/timeline-scrubber.js:396 |
-| `syncTimelineDetailSpans` | frontend/js/timeline-scrubber.js:249 |
-| `syncTimelineSelectUi` | frontend/js/timeline-scrubber.js:425 |
-| `syncTimelineViewSeg` | frontend/js/timeline-scrubber.js:443 |
-| `timelineCalendarCall` | frontend/js/timeline-scrubber.js:438 |
-| `timelineDensitySpanOf` | frontend/js/timeline-scrubber.js:5 |
-| `timelineForgetRows` | frontend/js/timeline-scrubber.js:49 |
-| `timelineHoldWhileScrolling` | frontend/js/timeline-scrubber.js:544 |
-| `timelineKindName` | frontend/js/timeline-scrubber.js:287 |
-| `timelineRowKeys` | frontend/js/timeline-scrubber.js:556 |
-| `timelineScrollToToday` | frontend/js/timeline-scrubber.js:489 |
-| `timelineScrubTo` | frontend/js/timeline-scrubber.js:98 |
-| `timelineSortValue` | frontend/js/timeline-scrubber.js:165 |
-| `timelineSortedRows` | frontend/js/timeline-scrubber.js:176 |
-| `timelineTableColumnCount` | frontend/js/timeline-scrubber.js:226 |
-| `timelineTableRow` | frontend/js/timeline-scrubber.js:291 |
-| `timelineTableToToday` | frontend/js/timeline-scrubber.js:523 |
-| `timelineTodayRow` | frontend/js/timeline-scrubber.js:514 |
-| `timelineViewMode` | frontend/js/timeline-scrubber.js:138 |
-| `timelineWatchRow` | frontend/js/timeline-scrubber.js:39 |
+| `timelineDensitySpanOf` | frontend/js/timeline-rows.js:5 |
+
+### frontend/js/timeline-scrubber.js (22)
+
+| Name | File:line |
+|---|---|
+| `drawTimelineScrubber` | frontend/js/timeline-scrubber.js:7 |
+| `drawTimelineWindow` | frontend/js/timeline-scrubber.js:37 |
+| `onTimelineViewPress` | frontend/js/timeline-scrubber.js:454 |
+| `openTimelineTableDetail` | frontend/js/timeline-scrubber.js:391 |
+| `paintTimelineTable` | frontend/js/timeline-scrubber.js:177 |
+| `setTimelineRowSelected` | frontend/js/timeline-scrubber.js:379 |
+| `syncTimelineDetailSpans` | frontend/js/timeline-scrubber.js:232 |
+| `syncTimelineSelectUi` | frontend/js/timeline-scrubber.js:408 |
+| `syncTimelineViewSeg` | frontend/js/timeline-scrubber.js:426 |
+| `timelineCalendarCall` | frontend/js/timeline-scrubber.js:421 |
+| `timelineForgetRows` | frontend/js/timeline-scrubber.js:32 |
+| `timelineHoldWhileScrolling` | frontend/js/timeline-scrubber.js:502 |
+| `timelineKindName` | frontend/js/timeline-scrubber.js:270 |
+| `timelineRowKeys` | frontend/js/timeline-scrubber.js:514 |
+| `timelineScrollToToday` | frontend/js/timeline-scrubber.js:472 |
+| `timelineScrubTo` | frontend/js/timeline-scrubber.js:81 |
+| `timelineSortValue` | frontend/js/timeline-scrubber.js:148 |
+| `timelineSortedRows` | frontend/js/timeline-scrubber.js:159 |
+| `timelineTableColumnCount` | frontend/js/timeline-scrubber.js:209 |
+| `timelineTableRow` | frontend/js/timeline-scrubber.js:274 |
+| `timelineViewMode` | frontend/js/timeline-scrubber.js:121 |
+| `timelineWatchRow` | frontend/js/timeline-scrubber.js:22 |
 
 ### frontend/js/timeline-ticks.js (6)
 

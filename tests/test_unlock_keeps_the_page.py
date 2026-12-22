@@ -1,4 +1,6 @@
-"""Unlocking used to land on a different page from the one locked (audit b2):
+"""Source text: a lock and unlock needs a browser; the real function runs in node.
+
+Unlocking used to land on a different page from the one locked (audit b2):
 `#/library/documents` came back as `#/library/all` and `#/notes/tasks` as
 `#/notes`. `routerRestore` only ever read the address the page was *opened*
 with, so an unlock either ignored the current one or jumped back to the

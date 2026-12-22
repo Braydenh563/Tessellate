@@ -329,14 +329,12 @@ FAULTS = {
         'voiceLine("failed", "open that version")': 'fetching a saved version failed',
     },
     'documents-export-ops.js': {
+        'voiceLine("failed", "open that document", "the one on screen is unchanged")': 'fetching a document failed (audit 1028 D35); the editor keeps the one it had',
         '"Replace in every document could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         '"The export could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'documents-export.js': {
         '"The Word writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
-    },
-    'documents-surface.js': {
-        'voiceLine("failed", "open that document", "the one on screen is unchanged")': 'fetching a document failed (audit 1028 D35); the editor keeps the one it had',
     },
     'documents-md-actions.js': {
         'voiceLine("failed", "upload that picture", "add its address by hand")': 'the picture upload to the media store failed (audit 1028 U10)',

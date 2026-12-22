@@ -469,8 +469,14 @@
     document.dispatchEvent(new Event("doc-menu-done"));
   }
 
+  //: A document that did not open: a 404 ("gone") is not here to try again.
+  function docOpenFailed(doc, id) {
+    if (doc === "gone") return toastAction("That document is not here. It may be in the bin.", GO_TO_BIN.label, GO_TO_BIN.run);
+    toast(voiceLine("failed", "open that document", "the one on screen is unchanged"), true, { action: ["Try again", () => openDocument(id)] });
+  }
+
   //: The file's surface: what other files call (L-documents-117).
-  Object.assign(window, { docExportName, downloadDocumentExport, docIsCodeFile, openDocReplace, DOC_EXPORT_STRIP, docExportClean, deleteDocumentWithUndo, renameDocumentWithUndo, archiveDocumentWithUndo, offerCreateUndo, offerCreatedDocsUndo, unlinkDocNoteWithUndo, docBookmarkWithUndo, docShowSaved, restoreDocVersionWithUndo });
+  Object.assign(window, { docExportName, downloadDocumentExport, docIsCodeFile, openDocReplace, DOC_EXPORT_STRIP, docExportClean, deleteDocumentWithUndo, renameDocumentWithUndo, archiveDocumentWithUndo, offerCreateUndo, offerCreatedDocsUndo, unlinkDocNoteWithUndo, docBookmarkWithUndo, docShowSaved, restoreDocVersionWithUndo, docOpenFailed });
 
   $("doc-connections").addEventListener("click", () => {
     if (!currentDoc) return;

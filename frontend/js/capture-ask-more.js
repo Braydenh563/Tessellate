@@ -272,9 +272,9 @@ function scrollEditingEntryIntoView(id) {
     const rect = li.getBoundingClientRect();
     if (rect.top < 0) window.scrollBy(0, rect.top - 8);
   };
-  const grown = new ResizeObserver(reveal);
-  grown.observe(li);
-  setTimeout(() => grown.disconnect(), 3000);
+  const grown = { write: reveal };
+  observeSize(li, grown);
+  setTimeout(() => observeSize.stop(li, grown), 3000);
 }
 
 // Which page (1-based) a note lands on in the Notes list's *current*

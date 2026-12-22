@@ -869,13 +869,8 @@
     if (seq !== docOpenSeq) return;
     //: A fetch that failed says so (audit 1028 D35): the editor stays on the
     //: document it had, and the list goes back to marking that one.
-    if (doc === "gone") {
-      toastAction("That document is not here. It may be in the bin.", GO_TO_BIN.label, GO_TO_BIN.run);
-      renderDocList();
-      return;
-    }
-    if (!doc) {
-      toast(voiceLine("failed", "open that document", "the one on screen is unchanged"), true, { action: ["Try again", () => openDocument(id)] });
+    if (!doc || doc === "gone") {
+      docOpenFailed(doc, id);
       renderDocList();
       return;
     }

@@ -1,4 +1,6 @@
-"""Audit 1222 (b3): the formatting bar sat on top of Cancel and Save changes.
+"""Source text: the growth and the scroll need a layout; the real function runs in node against stubs.
+
+Audit 1222 (b3): the formatting bar sat on top of Cancel and Save changes.
 
 The list scrolled to the edit form one frame after it was drawn, while its editor was still mounting and had no
 height, so the card then grew past the window and its stuck foot covered the bar (1440x900: 19px; 1024x768: all
@@ -24,7 +26,8 @@ def test_an_opened_editor_is_scrolled_to_again_when_it_grows():
     fn = fn[: fn.index("\n}\n") + 2]
     script = f"""
 let grow;
-class ResizeObserver {{ constructor(cb) {{ grow = cb; }} observe() {{ grow(); }} disconnect() {{}} }}
+const observeSize = (el, job) => {{ grow = job.write; grow(); }};
+observeSize.stop = () => {{}};
 const setTimeout = () => {{}};
 const list = {{ scrollHeight: 2000, clientHeight: 700, scrollTop: 0, parentElement: null, getBoundingClientRect: () => ({{ top: 50 }}) }};
 const li = {{ parentElement: list, offsetHeight: 80, getBoundingClientRect: () => ({{ top: 300 - list.scrollTop }}) }};

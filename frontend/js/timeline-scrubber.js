@@ -2,23 +2,6 @@
 // Classic script, loaded right after timeline.js, so top-level order is unchanged. Wrapped whole: only the functions other files call go on window.
 (() => {
 
-  function timelineDensitySpanOf(density, head = -Infinity) {
-    const days = Object.keys(density);
-    if (!days.length) return null;
-    let newest = head;
-    let oldest = Infinity;
-    for (const day of days) {
-      const at = new Date(`${day}T00:00:00`).getTime();
-      if (Number.isNaN(at)) continue;
-      if (at > newest) newest = at;
-      if (at < oldest) oldest = at;
-    }
-    if (!Number.isFinite(newest) || !Number.isFinite(oldest)) return null;
-    // A range of one day would divide by zero; a day is a day wide.
-    const width = Math.max(newest - oldest, 86400000);
-    return { newest, oldest: newest - width, width };
-  }
-
   //: The strip itself is drawn by the lazy labels file (`drawTimelineStrip`,
   //: timeline-ticks.js), which the strip always needed anyway.
   function drawTimelineScrubber() {
@@ -487,7 +470,8 @@
   //: Today's section at the top of the feed's window, the days ahead above it
   //: (INBOX 904 B72); a fresh read and the dock's Today both land here.
   function timelineScrollToToday() {
-    if (timelineViewMode() === "table") return timelineTableToToday();
+    //: A table sorted by another column has no place for Today.
+    if (timelineViewMode() === "table") return timelineSort.key === "when" ? timelineRowElement.tableToToday(timelineSortedRows(timelineVisibleRows()), timelineSort.dir) : null;
     const feed = $("timeline-feed");
     const today = timelineBucketKey(new Date(), feed.dataset.scale || "day");
     const section = feed.querySelector(`.timeline-bucket[data-bucket="${today}"]`) || feed.firstElementChild;
@@ -506,32 +490,6 @@
       feed.style.paddingBottom = `${Math.max(0, Math.min(room, box.scrollTop + box.clientHeight - (box.scrollHeight - room)))}px`;
     }
     return section;
-  }
-
-  //: The row Today means in a date-sorted table: newest first, the first that
-  //: has reached today (the days ahead are above it); oldest first, the first
-  //: from today on. Failing that, the one nearest it.
-  function timelineTodayRow(sorted, dir, now = new Date()) {
-    const day = new Date(now);
-    day.setHours(0, 0, 0, 0);
-    if (dir !== "asc") day.setDate(day.getDate() + 1);
-    return sorted.find((row) => (dir === "asc" ? row.when >= day : row.when < day)) || sorted[sorted.length - 1] || null;
-  }
-
-  //: The table's half (audit b3: a phone opens on the table, and it opened
-  //: months ahead). Sorted by another column, Today has no place in it.
-  function timelineTableToToday() {
-    if (timelineSort.key !== "when") return null;
-    const found = timelineTodayRow(timelineSortedRows(timelineVisibleRows()), timelineSort.dir);
-    const tr = found && timelineRowByKey(found.key);
-    if (!tr) return null;
-    const box = $("timeline-scroll");
-    const head = $("timeline-table-head").offsetHeight;
-    //: Twice, as the feed does: the shells scrolled past change height when built.
-    const gap = () => tr.getBoundingClientRect().top - box.getBoundingClientRect().top - head;
-    box.scrollTop += gap();
-    box.scrollTop += gap();
-    return tr;
   }
 
   //: **Search filters, it does not dim** (decision 2). Dimming left every row in
@@ -828,5 +786,5 @@
     }
   });
 
-  Object.assign(window, { drawTimelineScrubber, drawTimelineWindow, openTimelineTableDetail, paintTimelineTable, syncTimelineSelectUi, syncTimelineViewSeg, timelineCalendarCall, timelineDensitySpanOf, timelineForgetRows, timelineScrollToToday, timelineTableRow, timelineViewMode, timelineWatchRow });
+  Object.assign(window, { drawTimelineScrubber, drawTimelineWindow, openTimelineTableDetail, paintTimelineTable, syncTimelineSelectUi, syncTimelineViewSeg, timelineCalendarCall, timelineForgetRows, timelineScrollToToday, timelineTableRow, timelineViewMode, timelineWatchRow });
 })();

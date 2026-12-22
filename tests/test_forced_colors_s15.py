@@ -54,6 +54,6 @@ def test_today_and_a_picked_item_are_outlined():
     """Audit b3 2026-12-22: the calendar's today was a fill alone, so this mode
     showed no today at all (measured: outline none, border 0px)."""
     body = re.sub(r"/\*.*?\*/", "", SHEET, flags=re.S)
-    rule = re.search(r"([^{}]*)\{\s*outline: 2px solid Highlight;\s*outline-offset: -2px;", body).group(1)
+    rule = re.search(r"((?:(?<=[{}])|\A)[^{}]*)\{\s*outline: 2px solid Highlight;\s*outline-offset: -2px;", body).group(1)
     for chosen in (".is-today", ".is-selected"):
         assert chosen in rule, chosen
