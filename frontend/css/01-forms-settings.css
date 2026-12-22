@@ -6176,6 +6176,8 @@ select {
 .entry-meta.note-meta:not(.is-measuring) > .chip.category {
   flex-shrink: 1;
   min-width: 5em;
+  /* A name shorter than that keeps its own width: "Gifts" had 9px of nothing after it inside its ground. */
+  min-width: calc-size(max-content, min(size, 5em));
 }
 
 @media (max-width: 599.98px) {
@@ -6235,7 +6237,10 @@ select {
 /* Phase 12 decision 7: chips only for state, so the category is its dot and
    its word, as the Timeline's rows already draw it; the pointer inks it. */
 #entry-list .entry-meta.note-meta > .chip.category {
-  padding-inline-start: 0;
+  /* Hung by its own padding: the dot stands on the note's edge at rest, and the ground it takes under the pointer
+     has the same room on both sides (the owner, 2026-12-22: "no horizontal spacing around the colour dot and text"). */
+  padding-inline: var(--space-2);
+  margin-inline-start: calc(-1 * var(--space-2));
   background: none;
   color: var(--muted);
   font-weight: 400;

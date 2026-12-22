@@ -183,7 +183,11 @@ def test_the_bar_has_a_picture_button_after_the_input_that_opens_the_picker():
     notes = frontend_text("notes-list.js")
     assert "openCaptureCard(event.target, event.type)" in notes
     # a class, not an id: the dashboard's Quick capture carries a copy of the bar (INBOX 1592)
-    assert 'event.target.closest?.(".capture-bar-picture")) captureBarPick(bar)' in notes
+    assert 'event.target.closest?.(".capture-bar-picture")) return captureBarPick(bar)' in notes
+    # a mouse press focuses the button before its click: the focus must not open the card over it, which took the
+    # button away and lost the click (the owner, 2026-12-22: "it just expands the quick note editor")
+    bar = notes[notes.index("function captureBar(bar)") :]
+    assert bar.index('type === "focusin" && event.target.closest?.("button")) return') < bar.index("captureBarPick(bar)")
 
 
 def test_pictures_are_uploaded_on_save_and_written_as_the_markdown_the_editor_writes():
