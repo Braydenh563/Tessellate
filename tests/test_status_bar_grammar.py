@@ -190,6 +190,7 @@ def test_the_state_zone_has_three_states():
     rule = rule[: rule.index("}")]
     for when in ("#status-timer:not(.hidden)", "#status-reminders.status-due", "#offline-indicator:not(.hidden)", "#power-saver-indicator:not(.hidden)"):
         assert when in rule, when
-    assert ":is(#status-notes, #status-reminders:not(.status-due))" in rule and "display: none;" in rule
+    #: Each count by its own id, not in an `:is()` (test_has_invalidation: a `:has()` restyles only what it names).
+    assert ") #status-notes," in rule and ") #status-reminders:not(.status-due) {" in rule and "display: none;" in rule
     js = (ROOT / "frontend" / "js" / "status-bar.js").read_text(encoding="utf-8")
     assert '$("status-reminders").classList.toggle("hidden", !due && !open);' in js

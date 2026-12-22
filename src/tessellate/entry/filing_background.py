@@ -239,6 +239,10 @@ def _file_entry_in_background(entry_id: int, workspace_id: str) -> None:
                 session.refresh(entry)
                 if (getattr(entry, "filing_state", "") or "") != "pending":
                     return
+                if entry.user_filed:  # placed by hand while pending: settle, never refile
+                    entry.filing_state = "done"
+                    session.commit()
+                    return
                 run = _settle_filed_entry(session, entry, entry_id, late, category, confidence, filed_by)
                 if filed_by == "semantic-match":
                     file_second_category(session, entry, text, run)

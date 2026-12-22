@@ -3,10 +3,9 @@
   // "Deepened 2026-10-10: utilities", rows 2 to 4; Brief 89; INBOX 1551).
   //
   // Lazy (`LAZY_MODULES.utilities`), reached from the palette's rows through
-  // the stand-ins in app.js: **the Clock** (`openClockPanel`: a movable panel
-  // with Timer, Stopwatch and Alarm tabs over the clocks below; the "/" rows,
-  // the palette's rows and a press on the status bar's `#status-timer` chip all
-  // open it), the counts of a selection in any editor (`textCounts`, held to
+  // the stand-ins in app.js: **the clocks and alarms** (the list, their rules,
+  // the status bar's `#status-timer` chip; clock-panel.js draws the Clock over
+  // them, `openClockPanel`), the counts of a selection in any editor (`textCounts`, held to
   // `wc` by tests/test_text_utilities.py), and a template from Settings,
   // Templates put in at the caret. The dashboard's Focus timer was the seed; it
   // stays the widget's own ring, and reads these clocks on a line under it.
@@ -32,11 +31,14 @@
   }
 
   //: Seconds left (a timer) or gone (a stopwatch), from the clock; a paused one
-  //: reads what it held.
+  //: reads what it held. A running one is read 40ms generously: the shared second
+  //: started with the clock, and a tick a few milliseconds early showed one
+  //: figure twice and then skipped the next.
   function utilityClockSeconds(clock) {
     const now = Date.now();
-    if (clock.kind === "timer") return Math.max(0, Math.ceil((clock.paused ?? clock.end - now) / 1000));
-    return Math.floor((clock.paused ?? now - clock.start) / 1000);
+    const slack = clock.paused != null ? 0 : 40;
+    if (clock.kind === "timer") return Math.max(0, Math.ceil(((clock.paused ?? clock.end - now) - slack) / 1000));
+    return Math.floor(((clock.paused ?? now - clock.start) + slack) / 1000);
   }
 
   //: The key is also what asks for this module at boot (spaces-find.js), so it stays, empty, while the
@@ -61,14 +63,14 @@
     for (const clock of due) utilityTimerDone(clock);
     const chip = $("status-timer");
     const clock = utilityShown();
-    utilityTick.panel?.();
+    utilityOps.panel?.();
     utilityOps.summary();
     if (!clock) {
       chip.classList.add("hidden");
       return;
     }
     const time = utilityTimeText(utilityClockSeconds(clock));
-    setLabel(chip, `ph:timer ${time}`);
+    setLabel(chip, `${clock.paused != null ? "ph:pause" : "ph:timer"} ${time}`);
     const noun = utilityClocks.every((c) => c.kind === "timer") ? "timers" : "clocks";
     const more = utilityClocks.length > 1 ? `, ${utilityClocks.length} ${noun} running` : "";
     const held = clock.paused != null ? ", paused" : "";
@@ -171,6 +173,9 @@
   }
 
   function utilityTimerDone(clock) {
+    //: Kept for the Clock to say so, with Restart, until it is dismissed (the newest few).
+    utilityOps.done.unshift({ id: clock.id, name: clock.name, len: clock.len ?? clock.end - clock.start });
+    utilityOps.done.splice(4);
     utilityDrop(clock);
     toast(`Time is up: the ${clock.name} timer has finished.`);
     notify("Tessellate", `Time is up: the ${clock.name} timer has finished.`);
@@ -187,11 +192,6 @@
   //: **The clock's helpers, in one object** (tests/test_global_scope_ratchet.py counts every top-level
   //: name): pause and play, laps, a typed length, the alarm, the sound pref and the dashboard's line.
   const utilityOps = (() => {
-    //: A lap's time, with the tenth that a whole second would hide.
-    function lapText(ms) {
-      return `${utilityTimeText(Math.floor(ms / 1000))}.${Math.floor((ms % 1000) / 100)}`;
-    }
-
     //: One line for the dashboard's Focus timer widget (`#focus-clocks-text`):
     //: what is running now, from the same clocks.
     function clocksLine() {
@@ -290,6 +290,48 @@
       paintUtilityChip();
     }
 
+    //: The sound is the dashboard's chime (`focusChime`), on unless turned off in the Timer tab.
+    function soundOn() {
+      return prefs.json("utility-sound", 1) !== 0;
+    }
+
+    function minutesName(minutes) {
+      if (minutes < 1) return `${Math.round(minutes * 60)} second`;
+      if (minutes % 60 === 0) return `${minutes / 60} hour`;
+      return `${Math.round(minutes * 10) / 10} minute`;
+    }
+
+    //: The Dashboard's Focus timer widget gets one line from the same list the status
+    //: bar reads, and a button into the Clock panel; `summary` repaints it each second.
+    function focusRow(body) {
+      if (!body.isConnected || body.querySelector("#focus-clocks")) return;
+      const row = document.createElement("div");
+      row.id = "focus-clocks";
+      row.className = "row focus-clocks";
+      const text = document.createElement("span");
+      text.id = "focus-clocks-text";
+      text.className = "muted focus-clocks-text";
+      text.textContent = clocksLine();
+      row.append(text, smallButton("ph:timer Clock", "Open the Clock: timers, a stopwatch and an alarm", () => openClockPanel("timer")));
+      body.appendChild(row);
+    }
+
+    return {
+      open, lockOn: noticesOn, focusRow, minutesName, clocksLine, summary, changed, soundOn,
+      //: For clock-panel.js, which draws these.
+      clocks: utilityClocks, done: [], panel: null, seconds: utilityClockSeconds, text: utilityTimeText, stop: stopUtilityClock, stopwatch: startStopwatch,
+    };
+  })();
+
+  //: What each press on a clock does.
+  Object.assign(utilityOps, (() => {
+    const { changed } = utilityOps;
+
+    //: A lap's time, with the tenth that a whole second would hide.
+    function lapText(ms) {
+      return `${utilityTimeText(Math.floor(ms / 1000))}.${Math.floor((ms % 1000) / 100)}`;
+    }
+
     //: Pause holds what was left or counted; play moves the end or the start so the
     //: held time is kept and the time paused is not counted.
     function pause(clock) {
@@ -340,55 +382,256 @@
       return Number.isFinite(minutes) && minutes > 0 ? minutes : null;
     }
 
-    //: The sound is the dashboard's chime (`focusChime`), on unless turned off in the Timer tab.
-    function soundOn() {
-      return prefs.json("utility-sound", 1) !== 0;
+    //: A running timer or a held one, a minute longer; Reset then goes back to the longer length.
+    function addMinute(clock) {
+      if (clock.paused != null) clock.paused += 60000;
+      else clock.end += 60000;
+      clock.len = (clock.len ?? 0) + 60000;
+      changed();
     }
 
-    //: The local "YYYY-MM-DDTHH:MM" for an alarm at `hhmm` ("07:30"): today when it
-    //: is still ahead, else tomorrow; null for no time. It is what `addReminder` takes.
-    function alarmValue(hhmm) {
-      const match = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "").trim());
+    //: The laps as a table's rows, newest first: number, split, total, and the
+    //: fastest and slowest split, compared as they are shown (to a tenth).
+    function lapRows(laps = []) {
+      const splits = laps.map((at, i) => at - (laps[i - 1] || 0));
+      const tenths = splits.map((ms) => Math.floor(ms / 100));
+      const low = Math.min(...tenths);
+      const high = Math.max(...tenths);
+      const mark = (i) => (splits.length < 2 || low === high ? "" : i === tenths.indexOf(low) ? "Fastest" : i === tenths.indexOf(high) ? "Slowest" : "");
+      return laps.map((total, i) => ({ n: i + 1, split: splits[i], total, mark: mark(i) })).reverse();
+    }
+
+    //: A finished timer the Clock is still showing, taken off.
+    function dismiss(id) {
+      const at = utilityOps.done.findIndex((d) => d.id === id);
+      if (at >= 0) utilityOps.done.splice(at, 1);
+      paintUtilityChip();
+    }
+
+    return { lapText, lapRows, pause, play, reset, lap, addMinute, dismiss, parseLength };
+  })());
+
+  //: **Alarms** (the owner, 2026-12-22: a list with a switch, days, snooze and
+  //: dismiss). An alarm is still an ordinary reminder, which does the ringing;
+  //: "utility-alarms" keeps which reminders are alarms, their time, days and space.
+  //: Here: the times, the days and their words.
+  utilityOps.alarm = (() => {
+    const DAYS = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+    const NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    const pad = (n) => String(n).padStart(2, "0");
+    const local = (at) => `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}`;
+    const hhmm = (at) => `${pad(at.getHours())}:${pad(at.getMinutes())}`;
+    //: Monday first, as the day buttons are.
+    const inWeek = (days) => [...days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+    const face = (at) => at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
+
+    //: The next time after `from` that is `time` ("07:30") on one of `days` (0 is Sunday; none means any day); null for no time.
+    function next(time, days = [], from = Date.now()) {
+      const match = /^(\d{1,2}):(\d{2})$/.exec(String(time || "").trim());
       if (!match) return null;
-      const at = new Date(Date.now());
-      at.setHours(Number(match[1]), Number(match[2]), 0, 0);
-      if (at.getTime() <= Date.now()) at.setDate(at.getDate() + 1);
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}`;
+      for (let add = 0; add <= 7; add++) {
+        const at = new Date(from);
+        at.setDate(at.getDate() + add);
+        at.setHours(Number(match[1]), Number(match[2]), 0, 0);
+        if (at.getTime() > from && (!days.length || days.includes(at.getDay()))) return at;
+      }
+      return null;
     }
 
-    //: An alarm is a reminder at that time (`addReminder`, shell-reminders.js: the
-    //: reminders API, its Undo, the bell and the system notification when due).
-    async function alarmSet(hhmm, label) {
-      const value = alarmValue(hhmm);
-      if (!value) return null;
-      const made = await addReminder(label || "Alarm", value);
-      return made ? value : null;
+    //: The reminder's repeat for those days, and back again (null for a rule this form has no days for).
+    function repeat(days) {
+      if (!days.length) return "none";
+      return days.length === 7 ? "daily" : `FREQ=WEEKLY;BYDAY=${inWeek(days).map((d) => DAYS[d]).join(",")}`;
     }
 
-    function minutesName(minutes) {
-      if (minutes < 1) return `${Math.round(minutes * 60)} second`;
-      if (minutes % 60 === 0) return `${minutes / 60} hour`;
-      return `${Math.round(minutes * 10) / 10} minute`;
+    function daysOf(rule, at) {
+      if (!rule || rule === "none") return [];
+      if (rule === "daily" || rule === "FREQ=DAILY") return [0, 1, 2, 3, 4, 5, 6];
+      if (rule === "weekly" || rule === "FREQ=WEEKLY") return [at.getDay()];
+      const by = /^FREQ=WEEKLY;BYDAY=([A-Z,]+)$/.exec(rule);
+      return by ? by[1].split(",").map((code) => DAYS.indexOf(code)).filter((d) => d >= 0) : null;
     }
 
-    //: The Dashboard's Focus timer widget gets one line from the same list the status
-    //: bar reads, and a button into the Clock panel; `summary` repaints it each second.
-    function focusRow(body) {
-      if (!body.isConnected || body.querySelector("#focus-clocks")) return;
-      const row = document.createElement("div");
-      row.id = "focus-clocks";
-      row.className = "row focus-clocks";
-      const text = document.createElement("span");
-      text.id = "focus-clocks-text";
-      text.className = "muted focus-clocks-text";
-      text.textContent = clocksLine();
-      row.append(text, smallButton("ph:timer Clock", "Open the Clock: timers, a stopwatch and an alarm", () => openClockPanel("timer")));
-      body.appendChild(row);
+    function daysWords(days) {
+      if (!days.length) return "Once";
+      if (days.length === 7) return "Every day";
+      const key = [...days].sort((a, b) => a - b).join("");
+      if (key === "12345") return "Weekdays";
+      return key === "06" ? "Weekends" : inWeek(days).map((d) => NAMES[d]).join(", ");
     }
 
-    return { open, lockOn: noticesOn, focusRow, minutesName, lapText, clocksLine, summary, changed, pause, play, reset, lap, parseLength, soundOn, alarmValue, alarmSet };
+    //: When the next ring is, in words: "today at 07:30, in 5 h 12 min", or
+    //: `short` under a row's own large time: "Today, in 5 h 12 min".
+    function when(at, now = Date.now(), short = false) {
+      const midnight = (ms) => new Date(ms).setHours(0, 0, 0, 0);
+      const gap = Math.round((midnight(at) - midnight(now)) / 86400000);
+      const day = gap === 0 ? "today" : gap === 1 ? "tomorrow" : new Date(at).toLocaleDateString([], { weekday: "long" });
+      const mins = Math.max(1, Math.ceil((new Date(at).getTime() - now) / 60000));
+      const [d, h, m] = [Math.floor(mins / 1440), Math.floor((mins % 1440) / 60), mins % 60];
+      const left = d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`;
+      if (short) return `${day[0].toUpperCase()}${day.slice(1)}, in ${left}`;
+      return `${day} at ${face(new Date(at))}, in ${left}`;
+    }
+
+    return { next, repeat, daysOf, daysWords, when, face, local, hhmm };
   })();
+
+  //: And the list: what each press does to the reminder and the row.
+  Object.assign(utilityOps.alarm, (() => {
+    const { next, repeat, daysOf, local, hhmm } = utilityOps.alarm;
+    const SNOOZE_MS = 10 * 60000;
+    //: Bumped by every write, so a read that started before one is taken again.
+    let writes = 0;
+    const space = () => String(activeSpaceId());
+
+    const all = () =>
+      prefs
+        .json("utility-alarms", [])
+        .filter((a) => a && Number.isInteger(a.id) && /^\d{2}:\d{2}$/.test(a.time))
+        .map((a) => ({ ...a, days: Array.isArray(a.days) ? a.days : [], label: String(a.label || "") }));
+
+    function keep(rows) {
+      writes++;
+      prefs.set("utility-alarms", JSON.stringify([...rows].sort((a, b) => a.time.localeCompare(b.time))));
+      utilityOps.panel?.();
+    }
+
+    //: One row written, `old` (the id it replaces) taken out.
+    function put(alarm, old = alarm.id) {
+      const { due: _due, roll: _roll, ...row } = alarm;
+      keep([...all().filter((a) => a.id !== old && a.id !== row.id), { space: space(), ...row }]);
+    }
+
+    const drop = (id) => keep(all().filter((a) => a.id !== id));
+
+    //: A reminder that was deleted (404) or is in the bin (409): the alarm makes a new one.
+    function gone(error) {
+      if (error.status === 404 || error.status === 409) return null;
+      throw error;
+    }
+
+    //: The reminder made to match a row: every change to an alarm, and its Undo and
+    //: Redo, is this one write. False when the reminder is gone.
+    async function match(row) {
+      const until = row.snooze > Date.now() ? row.snooze : null;
+      const body = row.on
+        ? { text: row.label || "Alarm", due_at: new Date(until ?? next(row.time, row.days)).toISOString(), recurring: repeat(row.days), done: false }
+        : { done: true, recurring: "none" };
+      const there = await apiJson(`/reminders/${row.id}`, { method: "PUT", body: JSON.stringify(body) }).then(() => true, gone);
+      loadReminders();
+      if (there || !row.on) put(row);
+      return Boolean(there);
+    }
+
+    //: One change, one step on the Undo stack; `before` is read when Undo is pressed.
+    async function step(label, said, before, after) {
+      await match(after);
+      offerUndo(label, said, () => match(before()), () => match(after));
+    }
+
+    //: Set an alarm, or change `old`: the reminder first (it is what rings), then the row.
+    async function set(time, label, days = [], old = null) {
+      const at = next(time, days);
+      if (!at) return null;
+      const row = { time: hhmm(at), days, label, on: true, snooze: undefined };
+      if (old && (await match({ ...old, ...row }))) {
+        offerUndo("Change alarm", old.on ? "Alarm saved." : "Alarm on.", () => match(old), () => match({ ...old, ...row }));
+        return at;
+      }
+      const text = label || "Alarm";
+      const made = await addReminder(text, local(at), null, { recurring: repeat(days) });
+      if (!made) return null;
+      put({ id: made.id, ...row }, old?.id ?? made.id);
+      return at;
+    }
+
+    //: Off ticks the reminder off and stops its repeat (so it is not rolled on); on sets it again.
+    async function turn(alarm, on) {
+      if (on) return set(alarm.time, alarm.label, alarm.days, alarm);
+      await step("Turn alarm off", "Alarm off.", () => alarm, { ...alarm, on: false, snooze: undefined });
+    }
+
+    async function snooze(alarm) {
+      await step("Snooze alarm", "Snoozed for 10 minutes.", () => alarm, { ...alarm, on: true, snooze: Date.now() + SNOOZE_MS });
+    }
+
+    //: A repeating one goes to its next day at its own time (a snooze moved the series);
+    //: a one-off is done. A past time cannot be set again, so Undo rings it a minute on.
+    async function dismiss(alarm) {
+      const after = { ...alarm, on: alarm.days.length > 0, snooze: undefined };
+      await step("Dismiss alarm", "Alarm dismissed.", () => ({ ...alarm, on: true, snooze: Date.now() + 60_000 }), after);
+    }
+
+    async function remove(alarm) {
+      const del = async () => {
+        await apiJson(`/reminders/${alarm.id}`, { method: "DELETE" }).catch(gone);
+        drop(alarm.id);
+        loadReminders();
+      };
+      await del();
+      offerUndo("Delete alarm", "Alarm deleted.", async () => {
+        await apiJson(`/reminders/${alarm.id}/restore`, { method: "POST" });
+        put(alarm);
+        loadReminders();
+      }, del);
+    }
+
+    //: One row against its reminder `r`: ticked off or deleted in Reminders it is off; edited there, it
+    //: moves with it. `roll` marks a repeating one that was ticked off while snoozed (to be put back to its time).
+    function square(alarm, r) {
+      if (!r) return alarm.on ? { ...alarm, on: false, snooze: undefined } : alarm;
+      const due = new Date(r.due_at);
+      const row = { ...alarm, on: true, label: r.text === "Alarm" ? "" : r.text, due };
+      if (alarm.snooze) {
+        if (Math.abs(due - alarm.snooze) < 60000) return row;
+        row.snooze = undefined;
+        if (alarm.days.length && due > Date.now()) return { ...row, roll: true };
+      }
+      return { ...row, time: hhmm(due), days: daysOf(r.recurring, due) ?? alarm.days };
+    }
+
+    //: The rows of this space, squared with the open reminders; a reminder called "Alarm" made before this list is taken in.
+    async function read() {
+      const before = writes;
+      const open = await openReminders(0);
+      if (before !== writes) return read();
+      const byId = new Map(open.map((r) => [r.id, r]));
+      const here = space();
+      const stored = all();
+      const mine = stored.filter((a) => (a.space ?? here) === here).map((a) => square(a, byId.get(a.id)));
+      for (const r of open) {
+        if (r.text !== "Alarm" || stored.some((a) => a.id === r.id)) continue;
+        const due = new Date(r.due_at);
+        mine.push({ id: r.id, time: hhmm(due), days: daysOf(r.recurring, due) ?? [], label: "", on: true, space: here, due });
+      }
+      const rows = [...stored.filter((a) => (a.space ?? here) !== here), ...mine.map(({ due: _due, roll: _roll, ...a }) => a)];
+      rows.sort((a, b) => a.time.localeCompare(b.time));
+      if (JSON.stringify(rows) !== JSON.stringify(stored)) prefs.set("utility-alarms", JSON.stringify(rows));
+      for (const a of mine) if (a.roll) await dismiss(a);
+      return mine.filter((a) => !a.roll).sort((a, b) => a.time.localeCompare(b.time));
+    }
+
+    //: A new list of open reminders was drawn (`paintReminderList`): the rows may be out of date.
+    let seenList = null;
+    function seen(list) {
+      if (list !== seenList) utilityOps.alarm.stale = true;
+      seenList = list;
+      utilityOps.panel?.();
+    }
+
+    return { stale: true, list: all, set, turn, snooze, dismiss, remove, read, seen };
+  })());
+
+  //: An alarm view squares itself when the reminders change.
+  if (window.paintReminderList) {
+    const painted = window.paintReminderList;
+    window.paintReminderList = (list) => {
+      const due = painted(list);
+      utilityOps.alarm.seen(list);
+      return due;
+    };
+  }
 
   //: A press is a way into the panel (pause, lap, reset and stop are there), never a stop (INBOX 1551).
   $("status-timer").addEventListener("click", () => openClockPanel(utilityShown()?.kind === "stopwatch" ? "stopwatch" : "timer"));
@@ -405,6 +648,7 @@
     if (target?.isContentEditable) return { text: target.innerText, whole: true };
     return { text: "", whole: true };
   }
+  utilityOps.selectedText = utilitySelectedText; // translate.js reads it (a namespace member, not a global)
 
   function countSelection(caught) {
     const { text, whole } = utilitySelectedText(caught);
@@ -449,350 +693,5 @@
     toast(voiceLine("done", `Inserted the ${template.name} template`));
   }
 
-  // --- The Clock panel (INBOX 1551, the owner: "is there a timer/stopwatch/alarm window") ---
-  //
-  //: **One window for the clocks.** `openClockPanel(tab)` is a modeless
-  //: `openSheet` (the Guide's recipe: no scrim, the app stays usable), so
-  //: `panelMovable` drags, resizes, docks and minimises it, with the tab strip of
-  //: the calculator (`tabs-line popup-kinds`) over Timer, Stopwatch and Alarm.
-  //: The list under the tabs is every clock in `utilityClocks` (the status bar's
-  //: store, so there is no second one): each row has the time, Pause or Resume,
-  //: Lap (a stopwatch) and Stop, and is repainted in place by `paintClockPanel`
-  //: on the bar's one-second tick, so a focused button keeps its focus. The "/"
-  //: rows, the palette's rows and a press on the status bar's chip all land here.
-  //: **Wrapped, so its names stay out of the shared scope** (tests/test_global_scope_ratchet.py):
-  //: the panel exports `openClockPanel` and hangs `paintClockPanel` on `utilityTick.panel`.
-  (() => {
-    const CLOCK_PRESETS = [5, 10, 15, 25, 45];
-    const CLOCK_TABS = [["timer", "Timer"], ["stopwatch", "Stopwatch"], ["alarm", "Alarm"]];
-    const CLOCK_HELP = [
-      "Timer: press a length or type one (10, 90s, 1h30m or 1:30). Several can run at once, and each has its own Pause and Stop in the list. A timer that runs out says so in a message, a notification and a chime (Sound at the end turns the chime off).",
-      "Stopwatch: Start counts up, Lap writes down the time so far, Pause holds it and Resume carries on without the time paused. Reset puts a stopwatch or a timer back to its start.",
-      "Alarm: a reminder at a time, today or tomorrow. It is an ordinary reminder, so it rings as one does and shows in Reminders and on the Dashboard.",
-      "Whatever is running also shows on the status bar. Press it to come back here. They are kept when the page reloads.",
-    ];
-    //: Every drawn Clock: the popup and any dashboard widget (INBOX 1558), each with its own tab strip and list over the one `utilityClocks` store.
-    const clockMounts = new Set();
-    const clockPanel = { sheet: null, made: 0 };
-
-    function openClockPanel(tab = "timer") {
-      if (document.querySelector('[data-sheet="clock"]')) {
-        clockPanel.sheet?.select(tab);
-        return;
-      }
-      openSheet({
-        label: "Clock",
-        name: "clock",
-        variant: "corner",
-        modal: false,
-        build: (card) => clockPanelBuild(card, tab),
-        onClose: () => {
-          clockMounts.delete(clockPanel.sheet);
-          clockPanel.sheet = null;
-        },
-      });
-    }
-
-    function clockEl(tag, className, text) {
-      const el = document.createElement(tag);
-      if (className) el.className = className;
-      if (text) el.textContent = text;
-      return el;
-    }
-
-    //: An icon-only button's name, as its title and its accessible name (WCAG 2.5.3).
-    function clockName(button, words) {
-      button.title = words;
-      button.setAttribute("aria-label", words);
-    }
-
-    function clockField(labelText, input, id) {
-      const label = clockEl("label", "clock-field");
-      label.append(clockEl("span", "muted", labelText), input);
-      input.id = id;
-      return label;
-    }
-
-    function clockTimerPane() {
-      const pane = clockEl("div", "clock-pane");
-      const presets = clockEl("div", "row clock-presets");
-      presets.setAttribute("role", "group");
-      presets.setAttribute("aria-label", "Start a timer of");
-      for (const minutes of CLOCK_PRESETS) presets.append(smallButton(`${minutes} min`, `Start a ${minutes} minute timer`, () => startUtilityTimer(minutes)));
-      const form = clockEl("form", "row field-row clock-length");
-      const input = clockEl("input");
-      input.type = "text";
-      input.autocomplete = "off";
-      input.placeholder = "10, 90s, 1h30m, 1:30";
-      input.setAttribute("aria-label", "A length for the timer");
-      input.dataset.clockFocus = "timer";
-      const note = clockEl("p", "muted clock-note");
-      note.setAttribute("role", "status");
-      const start = smallButton("ph:play Start", "Start a timer of the typed length", () => {}, false);
-      start.type = "submit";
-      form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const minutes = utilityOps.parseLength(input.value);
-        note.textContent = minutes ? "" : "Type a length such as 10, 90s, 1h30m or 1:30.";
-        if (!minutes) return;
-        startUtilityTimer(minutes);
-        input.value = "";
-      });
-      form.append(input, start);
-      const sound = clockEl("label", "check-row clock-sound");
-      const box = clockEl("input");
-      box.type = "checkbox";
-      box.checked = utilityOps.soundOn();
-      box.addEventListener("change", () => prefs.set("utility-sound", box.checked ? "1" : "0"));
-      sound.append(box, clockEl("span", "", "Sound at the end"));
-      pane.append(presets, form, note, sound);
-      return pane;
-    }
-
-    function clockStopwatchPane() {
-      const pane = clockEl("div", "clock-pane");
-      const start = smallButton("ph:play Start a stopwatch", "Start a stopwatch", () => startStopwatch(), false);
-      start.dataset.clockFocus = "stopwatch";
-      pane.append(start, clockEl("p", "muted clock-note", "Lap, Pause, Reset and Stop are on its row below."));
-      return pane;
-    }
-
-    function clockAlarmPane() {
-      const pane = clockEl("form", "clock-pane clock-alarm");
-      const time = clockEl("input");
-      time.type = "time";
-      time.required = true;
-      time.dataset.clockFocus = "alarm";
-      const label = clockEl("input");
-      label.type = "text";
-      label.maxLength = 200;
-      label.autocomplete = "off";
-      label.placeholder = "Alarm";
-      const note = clockEl("p", "muted clock-note");
-      note.setAttribute("role", "status");
-      const set = smallButton("ph:alarm Set alarm", "Set a reminder at this time", () => {}, false);
-      set.type = "submit";
-      const seeReminders = smallButton("ph:bell Open Reminders", "Open the Reminders tab", () => switchTab("reminders"));
-      seeReminders.classList.add("hidden");
-      pane.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const value = utilityOps.alarmValue(time.value);
-        if (!value) {
-          note.textContent = "Pick a time for the alarm.";
-          return;
-        }
-        try {
-          const done = await utilityOps.alarmSet(time.value, label.value.trim());
-          if (!done) return;
-          const tomorrow = new Date(value).getDate() !== new Date(Date.now()).getDate();
-          note.textContent = `Alarm set for ${time.value}${tomorrow ? " tomorrow" : ""}. It is a reminder.`;
-          seeReminders.classList.remove("hidden");
-          label.value = "";
-        } catch (error) {
-          note.textContent = error.message || "Couldn't set that alarm.";
-        }
-      });
-      const actions = clockEl("div", "row");
-      actions.append(set, seeReminders);
-      pane.append(clockField("Time", time, "clock-alarm-time"), clockField("Label (optional)", label, "clock-alarm-label"), actions, note);
-      return pane;
-    }
-
-    //: Draws the Clock into `card` (the popup's card, or a widget's body when `inline`). Ids carry the view's number so two can be on screen.
-    //: `only` draws one tab's pane with no strip (the Stopwatch and Alarm widgets, INBOX 1617); a stopwatch's list holds stopwatches only, an alarm's none (an alarm is a reminder).
-    function clockPanelBuild(card, tab, { inline = false, only = false } = {}) {
-      const n = ++clockPanel.made;
-      const view = { select: null, list: null, empty: null, rows: new Map(), wasHere: false, kinds: only ? (tab === "stopwatch" ? ["stopwatch"] : []) : null };
-      clockMounts.add(view);
-      if (inline) card.classList.add("clock-inline");
-      else {
-        card.classList.add("clock-card");
-        clockPanel.sheet = view;
-      }
-      const strip = clockEl("div", "tabs-line popup-kinds clock-tabs");
-      strip.setAttribute("role", "tablist");
-      strip.setAttribute("aria-label", "Clock tools");
-      const made = { timer: clockTimerPane, stopwatch: clockStopwatchPane, alarm: clockAlarmPane };
-      const panes = Object.fromEntries(Object.entries(made).filter(([key]) => !only || key === tab).map(([key, build]) => [key, build()]));
-      const tabs = CLOCK_TABS.filter(([key]) => !only || key === tab).map(([key, words]) => {
-        const button = clockEl("button", "", words);
-        button.type = "button";
-        button.setAttribute("role", "tab");
-        button.dataset.tab = key;
-        button.id = `clock-tab-${n}-${key}`;
-        button.setAttribute("aria-controls", `clock-panel-${n}-${key}`);
-        panes[key].setAttribute("role", "tabpanel");
-        panes[key].id = `clock-panel-${n}-${key}`;
-        panes[key].setAttribute("aria-labelledby", button.id);
-        button.addEventListener("click", () => select(button.dataset.tab));
-        return button;
-      });
-      const select = (key, { focus = true } = {}) => {
-        if (!panes[key]) key = "timer";
-        for (const button of tabs) {
-          const on = button.dataset.tab === key;
-          button.setAttribute("aria-selected", String(on));
-          button.classList.toggle("active", on);
-          button.tabIndex = on ? 0 : -1;
-        }
-        for (const [name, pane] of Object.entries(panes)) pane.classList.toggle("hidden", name !== key);
-        if (focus) panes[key].querySelector("[data-clock-focus]")?.focus();
-      };
-      view.select = select;
-      strip.addEventListener("keydown", (event) => {
-        const at = tabs.indexOf(document.activeElement);
-        const to = { ArrowRight: (at + 1) % tabs.length, ArrowLeft: (at + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
-        if (at < 0 || to === undefined) return;
-        event.preventDefault();
-        select(tabs[to].dataset.tab, { focus: false });
-        tabs[to].focus();
-      });
-      strip.append(...tabs);
-      if (only) {
-        card.classList.add("clock-only");
-        const pane = panes[tab];
-        pane.removeAttribute("aria-labelledby");
-        pane.setAttribute("role", "group");
-        pane.setAttribute("aria-label", tab === "alarm" ? "Alarm" : "Stopwatch");
-      }
-      const running = clockEl("div", "clock-running");
-      const heading = clockEl("h3", "muted clock-heading", "Running");
-      view.empty = clockEl("p", "muted clock-empty", only ? "No stopwatch is running. Press Start above." : "Nothing is running. Start a timer or a stopwatch above.");
-      view.list = clockEl("ul", "clock-list");
-      view.list.setAttribute("aria-label", "Running clocks");
-      running.append(heading, view.empty, view.list);
-      card.append(...(only ? [] : [strip]), ...Object.values(panes), ...(only && tab === "alarm" ? [] : [running]));
-      select(tab, { focus: false });
-      paintClockPanel();
-      //: A widget is drawn with the page and takes no focus. The popup does, after `openSheet` has attached the card and made its own focus pass (a microtask, not a frame).
-      if (inline) return;
-      clockPanelHelp(card);
-      Promise.resolve().then(() => {
-        select(tab);
-        paintClockPanel();
-      });
-    }
-
-    //: The head's '?' (DESIGN.md `data-help-for`): what each tab does, behind the title.
-    function clockPanelHelp(card) {
-      const head = card.querySelector(".sheet-head");
-      if (!head) return;
-      const help = clockEl("button", "icon-only ghost small dialog-head-btn");
-      help.type = "button";
-      help.setAttribute("data-help-for", "clock-help");
-      help.setAttribute("aria-controls", "clock-help");
-      help.setAttribute("aria-expanded", "false");
-      clockName(help, "About the Clock");
-      const icon = clockEl("i", "ph ph-question");
-      icon.setAttribute("aria-hidden", "true");
-      help.append(icon);
-      const group = clockEl("span", "dialog-head-actions");
-      const closeButton = head.querySelector(".sheet-close");
-      if (closeButton) group.append(closeButton);
-      head.querySelector(".sheet-title")?.after(help);
-      head.append(group);
-      const body = clockEl("div", "help-body hidden");
-      body.id = "clock-help";
-      body.setAttribute("role", "dialog");
-      body.setAttribute("aria-label", "About the Clock");
-      for (const line of CLOCK_HELP) body.append(clockEl("p", "", line));
-      head.after(body);
-    }
-
-    //: One row of the list. Its buttons look the clock up by id each press: an
-    //: Undo after Stop puts back a new object with the same id.
-    function clockRow(id) {
-      const find = () => utilityClocks.find((c) => c.id === id);
-      const el = clockEl("li", "clock-row");
-      el.dataset.clock = id;
-      const top = clockEl("div", "row clock-row-top");
-      const name = clockEl("span", "clock-name");
-      const time = clockEl("span", "clock-time");
-      time.setAttribute("role", "timer");
-      const toggle = smallButton("ph:pause", "Pause", () => {
-        const clock = find();
-        if (!clock) return;
-        if (clock.paused != null) utilityOps.play(clock);
-        else utilityOps.pause(clock);
-      });
-      const lap = smallButton("ph:flag", "Lap", () => {
-        const clock = find();
-        if (clock) utilityOps.lap(clock);
-      });
-      const reset = smallButton("ph:arrow-counter-clockwise", "Reset", () => {
-        const clock = find();
-        if (clock) utilityOps.reset(clock);
-      });
-      const stop = smallButton("ph:stop", "Stop", () => stopUtilityClock(find()));
-      top.append(name, time, toggle, lap, reset, stop);
-      const laps = clockEl("ol", "clock-laps muted");
-      el.append(top, laps);
-      return { el, name, time, toggle, lap, reset, stop, laps };
-    }
-
-    function clockRowPaint(row, clock, label) {
-      const paused = clock.paused != null;
-      row.name.textContent = label;
-      const text = utilityTimeText(utilityClockSeconds(clock));
-      if (row.time.textContent !== text) row.time.textContent = text;
-      row.el.classList.toggle("is-paused", paused);
-      const words = paused ? "Resume" : "Pause";
-      if (row.toggle.title !== `${words} ${label}`) {
-        setLabel(row.toggle, paused ? "ph:play" : "ph:pause");
-        clockName(row.toggle, `${words} ${label}`);
-      }
-      clockName(row.reset, `Reset ${label}`);
-      clockName(row.stop, `Stop ${label}`);
-      clockName(row.lap, `Lap ${label}`);
-      const isWatch = clock.kind === "stopwatch";
-      row.lap.classList.toggle("hidden", !isWatch);
-      //: A stopwatch's laps area holds its full height from the start (INBOX 1651): the card is anchored to the window's foot, so a list that grew with each lap lifted the Lap button away from the pointer.
-      row.laps.classList.toggle("clock-laps-held", isWatch);
-      const laps = clock.laps || [];
-      if (row.laps.children.length !== laps.length) {
-        //: Newest first, each with the time it took since the one before.
-        row.laps.replaceChildren(...laps.map((at, i) => clockEl("li", "", `Lap ${i + 1}: ${utilityOps.lapText(at)}, +${utilityOps.lapText(at - (laps[i - 1] || 0))}`)).reverse());
-        row.laps.classList.toggle("hidden", !laps.length && !isWatch);
-      }
-    }
-
-    //: Repaints every drawn Clock's list from `utilityClocks`, in place (called from `paintClockViews`). A view whose card was on the page and left it is dropped.
-    function paintClockPanel() {
-      const total = utilityClocks.filter((c) => c.kind === "stopwatch").length;
-      for (const view of clockMounts) {
-        const list = view.list;
-        if (!list?.isConnected) {
-          if (view.wasHere) clockMounts.delete(view);
-          continue;
-        }
-        view.wasHere = true;
-        const seen = new Set();
-        let stopwatches = 0;
-        for (const clock of utilityClocks) {
-          if (view.kinds && !view.kinds.includes(clock.kind)) continue;
-          let row = view.rows.get(clock.id);
-          if (!row) {
-            row = clockRow(clock.id);
-            view.rows.set(clock.id, row);
-            list.append(row.el);
-          }
-          if (clock.kind === "stopwatch") stopwatches++;
-          clockRowPaint(row, clock, clock.kind === "timer" ? `${clock.name} timer` : total > 1 ? `Stopwatch ${stopwatches}` : "Stopwatch");
-          seen.add(clock.id);
-        }
-        for (const [id, row] of view.rows) {
-          if (seen.has(id)) continue;
-          row.el.remove();
-          view.rows.delete(id);
-        }
-        view.empty.classList.toggle("hidden", seen.size > 0);
-      }
-    }
-
-    //: A dashboard widget's body (INBOX 1558): the same Clock drawn into it, inline, through the popup's own build.
-    openClockPanel.inline = (tab, host, { only = false } = {}) => clockPanelBuild(host, tab, { inline: true, only });
-    window.openClockPanel = openClockPanel;
-    utilityTick.panel = paintClockPanel;
-  })();
-  Object.assign(window, { countSelection, insertTemplate, startUtilityTimer, utilityOps, utilitySelectedText });
+  Object.assign(window, { countSelection, insertTemplate, startUtilityTimer, utilityOps });
 })();

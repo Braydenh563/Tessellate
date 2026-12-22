@@ -22,7 +22,7 @@
 // and load after this file in the `settingsControls` bundle (lazy-entries.js).
 //: The marker `openSettingsModal` looks for, so it only waits for this file once.
 (() => {
-  window.SettingsControlsKit = {};
+  window.SettingsControlsKit ||= {};
   const SC = window.SettingsControlsKit;
   const SETTINGS_CONTROLS_READY = true;
   //: Built here if nothing asked for a control first (settings-body.js; INBOX 1501), so every `$` finds its element.
@@ -934,18 +934,8 @@
 
   wire("dashboard-persona-select").addEventListener("change", async () => {
     const persona = $("dashboard-persona-select").value;
-    //: Set before the save, not after it: the mark and the dashboard's face
-    //: read it, and a second change while the first save was in flight was
-    //: drawn from the old value (the owner: "when I changed the persona
-    //: again, it didnt change again").
-    if (prefsCache) prefsCache.dashboard_persona = persona;
-    paintDashboardPersonaMark();
-    paintDashEmblem();
-    const saved = await apiJson("/preferences", {
-      method: "PUT",
-      body: JSON.stringify({ dashboard_persona: persona }),
-    }).then(() => true, () => false);
-    if (!saved) return toast("The dashboard greeting was not saved. Try again.", true, { action: ["Try again", () => $("dashboard-persona-select").dispatchEvent(new Event("change"))] });
+    await ensureModule("dashHero");
+    if (!(await refreshAiGreeting.setVoice(persona))) return;
     toast(persona ? `Dashboard greeting now speaks as ${persona}.` : "Dashboard greeting back to matching Chat.");
   });
 
@@ -1260,7 +1250,7 @@
   onSurface("settings-data", () => {
     apiJson("/capabilities", { silent: true })
       .then((caps) => {
-        if (caps?.features?.office_import?.installed === false) $("import-document").closest(".fold-help-wrap")?.classList.add("hidden");
+        if (caps?.features?.office_import?.installed === false) $("import-document").closest(".setting-row")?.classList.add("hidden");
       })
       .catch(() => {});
   });
@@ -1443,9 +1433,9 @@
       view.status = `Running${port ? ` on port ${port}` : ""}, ${info.backend === "docker" ? "in Docker" : "from its own virtualenv"}.`;
       return view;
     }
-    view.backend = info.backend === "docker"
-      ? "Docker is installed, so it runs as a container."
-      : "Docker isn't installed, so it runs from its own virtualenv instead. The first start takes a few minutes to download and install.";
+    //: The server's own detail already says how it will run; this line only stands in for it (2026-12-22).
+    const docker = "Docker is installed, so it runs as a container.";
+    view.backend = info.detail ? "" : info.backend === "docker" ? docker : `Docker ${info.docker_installed ? "isn't running" : "isn't installed"}, so it runs from its own virtualenv instead. The first start takes a few minutes to download and install.`;
     const port = info.port;
     view.port = port ? port.detail : "";
     view.portError = Boolean(port && !port.free && !port.held_by_searxng);

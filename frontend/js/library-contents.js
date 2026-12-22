@@ -119,24 +119,15 @@ function bookmarkRow(bookmark) {
   const actions = document.createElement("div");
   actions.className = "row bookmark-actions";
 
-  const pin = document.createElement("button");
-  pin.type = "button";
-  pin.className = "ghost small icon-only";
-  pin.title = bookmark.pinned ? "Unpin" : "Pin to the top";
-  pin.setAttribute("aria-label", pin.title);
-  // No "-fill" pin glyph in this app's bundled Phosphor set (checked: the
-  // font only has push-pin/-slash/-simple/-simple-slash), reported live as
-  // a blank icon before this went out. `-slash` for "already pinned, click
-  // to undo" is the same pairing the pinned-chat button already uses.
-  setLabel(pin, `ph:${bookmark.pinned ? "push-pin-slash" : "push-pin"}`);
-  pin.classList.toggle("bookmark-pinned", Boolean(bookmark.pinned));
-  pin.addEventListener("click", async () => {
-    await apiJson(`/bookmarks/${bookmark.id}`, {
-      method: "PUT",
-      body: JSON.stringify({ pinned: !bookmark.pinned }),
-    });
-    renderBookmarks();
-  });
+  const togglePin = async () => {
+    const setPin = async (pinned) => {
+      await apiJson(`/bookmarks/${bookmark.id}`, { method: "PUT", body: JSON.stringify({ pinned }) });
+      await renderBookmarks();
+    };
+    const next = !bookmark.pinned;
+    await setPin(next);
+    pushUndo(next ? "Pinned a bookmark" : "Unpinned a bookmark", () => setPin(!next), () => setPin(next));
+  };
 
   // **An inline form, not a chain of prompts.** This was two sequential
   // `promptDialog` calls (title, then URL) and was reported as "I still
@@ -305,18 +296,12 @@ function bookmarkRow(bookmark) {
     toggleDetails();
   });
 
-  //: **Two controls on a row at rest, not four** (the owner, 2026-09-13:
-  //: "redesign the links cards/rows ... to make them look nicer and more
-  //: modern??"). Four icon buttons at the far end of every row is 32 buttons
-  //: in a list of eight, and it is the shape UI_MODERNISATION_PLAN settled for
-  //: the Files rows a pass ago ("the last three live in the kebab, which is
-  //: where every other list in this app puts them"). Pin stays out, because it
-  //: is a state you can see rather than a verb you go looking for: the row's
-  //: mark shows it too. Copy link is new and was the gap: nothing in the
-  //: Library could get a URL back out of the notebook.
+  //: **One control on a row, the ⋯** (the owner, 2026-09-13: "redesign the links cards/rows ... to make them look nicer
+  //: and more modern??"). Four icon buttons a row was 32 in a list of eight; the pin was the last left out, and on a phone
+  //: it took the title's width. The mark still shows which are pinned; the verb is in the menu, as in every other list.
   const menu = kebabMenu(
     [
-      //: Seven rows is past the menu ceiling (DESIGN.md), so they are grouped:
+      //: Eight rows is past the menu ceiling (DESIGN.md), so they are grouped:
       //: look at it, change it, remove it.
       {
         ...makeMenuItem("ph:arrow-square-out Open", "Open this link in a new tab", () => {
@@ -332,6 +317,10 @@ function bookmarkRow(bookmark) {
           bookmark.is_read ? "Put this back on the reading list (Unread)" : "Take this off the reading list",
           toggleRead
         ),
+        group: "look",
+      },
+      {
+        ...makeMenuItem(bookmark.pinned ? "ph:push-pin-slash Unpin" : "ph:push-pin Pin", bookmark.pinned ? "Stop keeping this at the top" : "Keep this at the top of the list", togglePin),
         group: "look",
       },
       { ...makeMenuItem("ph:pencil-simple Edit this bookmark", "Change the title, address, folder, tags or note", startEditing), group: "change" },
@@ -351,7 +340,7 @@ function bookmarkRow(bookmark) {
     `Actions for ${bookmark.title || bookmark.url}`,
   );
 
-  actions.append(pin, menu);
+  actions.append(menu);
   row.append(main, actions);
   return row;
 }

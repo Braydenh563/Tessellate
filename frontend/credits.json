@@ -141,6 +141,71 @@
    ]
   },
   {
+   "title": "Comes with the installed app",
+   "rows": [
+    {
+     "name": "BGE Small (English), ONNX build",
+     "licence": "MIT",
+     "source": "https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q"
+    },
+    {
+     "name": "Silero VAD",
+     "licence": "MIT",
+     "source": "https://github.com/snakers4/silero-vad"
+    },
+    {
+     "name": "ONNX Runtime",
+     "licence": "MIT",
+     "source": "https://github.com/microsoft/onnxruntime"
+    },
+    {
+     "name": "fastembed",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/qdrant/fastembed"
+    },
+    {
+     "name": "tokenizers",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/huggingface/tokenizers"
+    },
+    {
+     "name": "huggingface_hub and hf-xet",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/huggingface/huggingface_hub"
+    },
+    {
+     "name": "Loguru",
+     "licence": "MIT",
+     "source": "https://github.com/Delgan/loguru"
+    },
+    {
+     "name": "mmh3",
+     "licence": "MIT",
+     "source": "https://github.com/hajimes/mmh3"
+    },
+    {
+     "name": "py-rust-stemmers",
+     "licence": "MIT",
+     "source": "https://github.com/qdrant/py-rust-stemmers"
+    },
+    {
+     "name": "FlatBuffers",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/google/flatbuffers"
+    },
+    {
+     "name": "Protocol Buffers",
+     "licence": "BSD-3-Clause",
+     "source": "https://github.com/protocolbuffers/protobuf"
+    },
+    {
+     "name": "tqdm",
+     "licence": "MPL-2.0 and MIT",
+     "source": "https://github.com/tqdm/tqdm"
+    }
+   ]
+  },
+  {
    "title": "Optional downloads",
    "rows": [
     {
@@ -162,11 +227,6 @@
      "name": "WeSpeaker ResNet34 (English, VoxCeleb), sherpa-onnx export",
      "licence": "Apache-2.0",
      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models"
-    },
-    {
-     "name": "Silero VAD v5.1.2",
-     "licence": "MIT",
-     "source": "https://github.com/snakers4/silero-vad"
     },
     {
      "name": "Live captions model, whisper.cpp tiny.en (q5_1)",

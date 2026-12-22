@@ -10,10 +10,9 @@ kebab 1202..1230 with the element at the kebab's centre the date, before; date
 from __future__ import annotations
 
 from pathlib import Path
-from tests._css_paths import FORMER_08, sheets
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = ROOT / "frontend" / "css"
+CSS_ROWS = (ROOT / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
 
 
 def _rule(css: str, selector: str) -> str:
@@ -21,31 +20,26 @@ def _rule(css: str, selector: str) -> str:
     return css[start : css.index("}", start)]
 
 
-def test_the_time_stops_short_of_the_kebab_by_a_gap_token() -> None:
-    css = sheets(*FORMER_08)
-    rule = _rule(css, "  #reminder-groups li .entry-meta > .entry-date")
-    # The kebab's own size, `--target-min`: it is 44px under 820 and a fixed
-    # 1.75rem left it 10px over the time at 768 (wrapzoom sweep).
-    assert "margin-inline-end: calc(var(--target-min) + var(--space-2))" in rule
+def test_the_time_and_the_kebab_are_columns_of_one_grid() -> None:
+    """The time left the row's right end for the line of facts under the words (2026-12-22), so it cannot reach
+    the ⋯: the words and their facts are one column, the actions the next, a gap token between."""
+    js = (ROOT / "frontend" / "js" / "shell-reminders.js").read_text(encoding="utf-8")
+    row = js[js.index("function reminderItem(") : js.index("function reminderTarget(")]
+    assert "main.append(" in row and "entry-date" in row and "row.append(date" not in row
+    grid = _rule(CSS_ROWS, "#reminder-groups .entry-meta")
+    assert "grid-template-columns: auto minmax(0, 1fr) auto;" in grid and "gap: 0 var(--space-3);" in grid
 
 
-def test_on_hover_the_strip_takes_the_times_place_rather_than_a_slice_of_it() -> None:
-    """wrapzoom sweep, every width: the 222px strip lay over the 250px time, so
-    29px of "Wed," showed beside "+1h"; a short time let it run over the words.
-    The time leaves the row on hover and the strip joins the row's flow."""
-    css = sheets(*FORMER_08)
-    hover = "  #reminder-groups li:is(:hover, :focus-within) .entry-meta > "
-    assert "display: none" in _rule(css, hover + ".entry-date")
-    strip = _rule(css, hover + ".entry-actions")
-    assert "position: static" in strip and "transform: none" in strip
+def test_on_hover_the_time_stays_and_nothing_lies_over_it() -> None:
+    """wrapzoom sweep, every width: the 222px strip lay over the 250px time, so 29px of "Wed," showed beside
+    "+1h". The time then left on hover; now it stays, because the strip has its own column."""
+    assert ".entry-date {\n  display: none" not in CSS_ROWS
+    assert "position: absolute" not in _rule(CSS_ROWS, "#reminder-groups .entry-actions")
 
 
 def test_the_kebab_takes_presses_at_rest_and_only_the_other_actions_wait_for_hover() -> None:
-    wide = sheets(*FORMER_08)
-    assert "pointer-events: auto" in _rule(wide, "  #reminder-groups li .entry-meta > .entry-actions > .menu-wrap")
-    strip = _rule(wide, "  #reminder-groups li .entry-meta > .entry-actions")
-    assert "pointer-events: none" in strip and "background" not in strip
-    base = (CSS / "03-dashboard-widgets.css").read_text(encoding="utf-8")
+    strip = _rule(CSS_ROWS, "#reminder-groups .entry-actions")
+    assert "opacity: 1;" in strip and "pointer-events" not in strip and "background" not in strip
     #: L-ui-modernisation-605 drew Edit as well (the one primary action), so the ones that wait for hover are the buttons before it, never the kebab's `.menu-wrap`.
-    assert "#tab-reminders .entry-actions > button:not(:last-of-type) {\n  opacity: 0;" in base
-    assert "#tab-reminders .entry-actions {\n  opacity: 0" not in base
+    assert "#tab-reminders .entry-actions > button:not(:last-of-type) {\n  opacity: 0;" in CSS_ROWS
+    assert "#tab-reminders .entry-actions {\n  opacity: 0" not in CSS_ROWS

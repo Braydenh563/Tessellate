@@ -4,21 +4,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDrawLeaving, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcArcSky, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
-
-  //: The notes best-connected first, kept until the notes or the links are replaced.
-  function gcDegreeOrder(s, degree) {
-    const c = s._degreeOrder;
-    if (c && c.nodes === s.nodes && c.adj === s.adj && c.n === s.nodes.length && c.e === s.edges.length) return c;
-    const order = s.nodes.slice().sort((a, b) => degree(b) - degree(a));
-    s._degreeOrder = { nodes: s.nodes, adj: s.adj, n: s.nodes.length, e: s.edges.length, order, degrees: order.map(degree) };
-    return s._degreeOrder;
-  }
-
-  function gcDrawnOrder(drawn, degree) {
-    const order = drawn.slice().sort((a, b) => degree(b) - degree(a));
-    return { order, degrees: order.map(degree) };
-  }
+  const { gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDegreeOrder, gcDrawLeaving, gcDrawnOrder, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcArcSky, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
 
   function gcAddLandmarkLabels(f, labelled, drawn) {
     const { s, k, labelsOn, labelZoom } = f;
@@ -60,9 +46,11 @@
       // best-connected third on pills, the look the owner kept.
       const grouped = s.straightFor === s.nodes ? s.straightAll : s.nodes.some((node) => node._straight);
       const big = s.nodes.length > GC_LABEL_ALL_MAX;
-      const count = big || grouped
+      //: No more than the map has room for, 28,000 px each: 25 names on a 706x333 map were a tangle with no dot under it.
+      const room = Math.max(5, Math.floor((s.dims.w * s.dims.h) / 28000));
+      const count = Math.min(room, big || grouped
         ? GC_LABEL_LANDMARKS
-        : Math.max(8, Math.round(s.nodes.length * GC_LABEL_LANDMARK_SHARE));
+        : Math.max(8, Math.round(s.nodes.length * GC_LABEL_LANDMARK_SHARE)));
       const minDegree = big ? 2 : 0;
       let pool;
       if (!(grouped && !big)) {
@@ -173,6 +161,7 @@
     // The ordinary ring (`.graph-core { stroke: var(--card) }`) in one pass.
     ctx.globalAlpha = 1;
     if (!over) { GC.gcDrawSelection(ctx, k, s); GC.gcDrawTraceEnds(ctx, k, s); }
+    if (!s.paintMode) GC.gcDrawLasso(ctx, k, s);
     for (const item of ringed) {
       const node = item.node;
       ctx.globalAlpha = litAlpha(node._lit) * item.ringFade;
@@ -363,6 +352,7 @@
     //: **A phone's overview names its landmarks on plates** (L-graph-68, the owner's call): at the phone fit no place is
     //: free of a dot, so these may sit over dots, on their plate; every other name keeps "never over dots".
     const plate = !beside && k <= f.labelZoom && s.dims.w < 600 && (s.coarse ??= matchMedia("(pointer: coarse)").matches);
+    const near = s.dims.w * s.dims.h < 380000; // a phone or a short window: leaders would be the busiest thing on it
     const items = [], seatable = labelled.slice(0, GC_LABEL_ITEMS_MAX); // only the ranked head becomes items (L-graph-97)
     const rooms = beside ? null : gcLabelRooms(f, seatable, drawn);
     for (const node of seatable) {
@@ -412,7 +402,7 @@
         align: seat ? seat.align : beside ? "left" : "center",
         alts,
         landmark: landmarkIds.has(node.id),
-        plated: plate && landmarkIds.has(node.id),
+        plated: plate && landmarkIds.has(node.id), near,
         cand: Boolean(f.candIds?.has(node.id)),
         cross: zoomed,
       });
@@ -620,6 +610,8 @@
       }
       s.seatJob = null;
       s.seatKept = { sig, nodes: job.nodes, k: job.f.k, at: job.at, placed: job.placed, wanted: job.book.labelsWanted, priority: job.book.labelsPriority };
+      //: A fit waiting on these names moves first, so one frame draws both (L-graph-2601).
+      GC.gcFitWhenSeated(s, job.placed);
       gcRequestDraw(s);
     };
     setTimeout(run, 0);

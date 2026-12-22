@@ -498,13 +498,12 @@ FRONT_TOPICS: list[dict] = [
             "Dates like 3/4 mean (day first or month first; automatic follows your region; answers say a day the same way round), "
             "Clock (a 12 or 24 hour clock everywhere), and My birthday, which \"on my birthday\" in a reminder uses. "
             "Search: Count the day itself in before: searches (off, before:2026-03-10 stops at the 9th). "
-            "The welcome's preferences card offers the same choices once, and Skip passes them by. "
             "Bin: auto-clear binned notes, documents, reminders and OCR readings after a "
             "number of days. Chat history: delete saved chats after a number "
             "of days (0 keeps every chat; pinned chats are never deleted). "
             "Notifications: mute everything except reminders. Writing: New starts with (short notes, the default, or long "
             "documents: New then opens a blank document, which reads in a serif until you choose otherwise; the Notes "
-            "tab's own New note button still makes a note; the welcome asks it too), smart "
+            "tab's own New note button still makes a note), smart "
             "quotes and dashes in documents, Check link text (spelling and grammar skip the words "
             "of a link unless it is on), Kinds of suggestion in a document's writing sheet (switch off style, "
             "punctuation, capital letters or word choice), and offers to turn a named note or document into a link "
@@ -532,8 +531,8 @@ FRONT_TOPICS: list[dict] = [
             (
                 "Settings, Search and index. Search engine: the built-in one (recommended, about 300 MB "
                 "of memory while open) or an Ollama model such as nomic-embed-text. "
-                "The built-in one needs the fastembed package (ONNX Runtime, no PyTorch) and a small model "
-                "from huggingface.co, about 130 MB in all. Nothing is downloaded without a yes: the first time a "
+                "It comes with the installed app; a copy run from source fetches the fastembed package "
+                "and a small model, about 130 MB, never without a yes: the first time a "
                 "save needs it Tessellate asks once, with Download and No thanks, and search uses "
                 "keywords until you say yes. The switch Download search by meaning turns it on later, "
                 "or off (downloaded, it reads Repair search by meaning by itself); Settings, Packages keeps a manual Install. Changing the engine re-reads every note in the background "
@@ -541,7 +540,7 @@ FRONT_TOPICS: list[dict] = [
                 "the new one has read every note. Embedding models lists the choices, from MiniLM "
                 "(smallest, fastest) and BGE Small (the default) to multilingual ones (Multilingual E5, "
                 "BGE M3, Qwen3), with each one's size, languages, context and licence, and its state "
-                "(Downloaded with its size on disk, Not downloaded, or Files missing, with Reinstall; "
+                "(Comes with the app, Downloaded with its size on disk, Not downloaded, or Files missing, with Reinstall; "
                 "Settings, Packages points here): Use switches in one press, and a model under other "
                 "terms (EmbeddingGemma) links to them instead; each row's ⋮ has Use, Install or "
                 "Reinstall, and Uninstall (refused on the model in use). Found on this computer lists "
@@ -715,9 +714,9 @@ FRONT_TOPICS: list[dict] = [
         "id": "maintenance",
         "keywords": (
             "maintenance", "check this computer", "doctor", "doctor.sh", "doctor.bat", "start --doctor",
-            "reinstall", "reinstall on next start", "rebuild", "venv", "reinstall.sh", "tools.sh",
-            "launcher logs", "open the launcher logs", "desktop shortcut", "make a desktop shortcut",
-            "uninstall", "uninstall steps", "remove the app", "how do i uninstall",
+            "reinstall", "rebuild", "venv", "reinstall.sh", "tools.sh",
+            "launcher logs", "desktop shortcut", "make a desktop shortcut",
+            "uninstall", "remove the app", "how do i uninstall",
         ),
         "body": (
             "Settings, About, Maintenance runs the launcher's own actions from "
@@ -773,16 +772,12 @@ FRONT_TOPICS: list[dict] = [
             "bundle", "bundles", "reinstall", "uninstall", "install several",
         ),
         "body": (
-            "Settings, Packages lists what Tessellate can do with one more "
-            "package installed: nothing there is needed to write, search, tag "
+            "Settings, Packages lists what Tessellate can do with one more package installed (and what comes with the app): nothing there is needed to write, search, tag "
             "or organise notes, each one switches on a feature that is "
             "otherwise off, downloaded from PyPI to this machine. Bundles "
-            "group the packages one kind of work needs (Documents, Vision, AI, "
-            "Voice, Desktop, Code, Languages): a bundle's Install fetches what is "
-            "missing, and its ⋮ reinstalls or removes them all. Tick packages "
-            "to install, reinstall or remove several at once from the bar "
-            "above the list; they run one after another and one that fails "
-            "does not stop the rest; a bundle's row shows each of its packages "
+            "group the packages one kind of work needs (Documents, Vision, AI, Voice, Desktop, Code, Languages): a bundle's Install fetches what is "
+            "missing, and its ⋮ reinstalls or removes them all. Tick packages to install, reinstall or remove several at once from the bar "
+            "above the list; they run one after another and one that fails does not stop the rest; a bundle's row shows each of its packages "
             "as it goes, waiting, installing or done. A download of a known size shows a bar with a percentage; "
             "pip installs show a moving bar, as pip does not say how far it is. Closing the notice does "
             "not stop the install: Activity keeps showing it. A feature that needs a missing "

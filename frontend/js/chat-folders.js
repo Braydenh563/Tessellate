@@ -255,7 +255,7 @@
     });
   }
 
-  //: The head's new-folder button, beside the new-chat one.
+  //: The head's new-folder button, after the list's view menu.
   function mount() {
     if (document.getElementById("chat-new-folder")) return;
     const head = document.querySelector("#chat-sidebar .sidebar-head-actions");
@@ -264,7 +264,7 @@
     button.id = "chat-new-folder";
     button.classList.add("icon-only");
     button.setAttribute("aria-label", "New folder");
-    head.insertBefore(button, document.getElementById("chat-new"));
+    head.appendChild(button);
   }
 
   //: Manage folders: every folder with Rename and Delete, and a way to make one.

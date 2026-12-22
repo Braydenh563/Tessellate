@@ -126,7 +126,8 @@ def test_a_misspelt_subject_is_matched_to_the_notes_own_word_but_never_printed()
 
 def test_a_short_unknown_word_is_not_forced_onto_a_note_word():
     result = ask("What is the capital of Peru?")
-    assert "“Peru”" in result["text"] and not result["grounding"]
+    #: Named with no quote marks since L-chat-1906: those are kept for a note's own words.
+    assert " capital or Peru. " in result["text"] and "“Peru" not in result["text"] and not result["grounding"], result["text"]
 
 
 def test_small_talk_between_turns_is_skipped_by_a_follow_on():

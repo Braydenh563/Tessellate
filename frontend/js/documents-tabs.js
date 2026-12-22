@@ -98,6 +98,8 @@
       }
       strip.appendChild(tab);
     }
+    //: The open one is in sight: the third tab opened on a phone was past the strip's edge, its line alone showing.
+    strip.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
   function nameTab(tab, label) {

@@ -61,6 +61,7 @@ class Source:
 
 
 SOURCES: tuple[Source, ...] = (
+    Source("core/bundled_updates.py", consts=("UNREADABLE",)),
     Source("entry/private_space.py", consts=("MOVE_OUT_TO_SHARE",)),
     Source("api/routes_recordings.py", consts=("SEALED_OUTSIDE_PRIVATE",)),
     Source("core/sealed_files.py", consts=("LOCKED_DETAIL", "DAMAGED_DETAIL", "LOOKS_SEALED_DETAIL", "CHANGED_DETAIL", "BACKGROUND_LOCKED_DETAIL")),
@@ -68,6 +69,7 @@ SOURCES: tuple[Source, ...] = (
     Source("core/syntaxcheck.py", raises=("ValueError",), functions=("check",)),
     Source("ai/insights.py", raises=("ValueError",), functions=("confirm", "dismiss")),
     Source("core/webclip.py", raises=("ClipRefused",)),
+    Source("ai/forms.py", raises=("Refused",)),
     Source(
         "core/security.py",
         raises=("UnsafeUrl",),
@@ -310,6 +312,7 @@ def test_the_collector_finds_what_it_is_pointed_at():
 #: Each computed `detail=` in the API, and where its text is written. A row
 #: here is a promise that the source is in `SOURCES` above (or is fixed text).
 REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
+    ("routes_settings_extras.py", "bundled_updates.UNREADABLE"): "a fixed sentence, core/bundled_updates.py (in SOURCES)",
     ("app_guards.py", "detail"): "the handler (moved from app.py) re-serialises an HTTPException's own detail: every raise site is checked",
     ("routes_auth.py", "problem"): "_new_password_problem in routes_auth.py, one fixed sentence",
     ("routes_bench.py", "short"): "bench.too_few in ai/bench.py, two fixed sentences with counts (L-general-151)",
@@ -390,6 +393,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_voice.py", "message"): "the sentences ai/voice.py remove_model returns, checked in SOURCES",
     ("routes_voice.py", "str(exc)"): "RuntimeError from ai/voice.py transcribe",
     ("routes_webclip.py", "WEB_OFF"): "a constant in routes_webclip.py, checked below",
+    ("chat_form.py", "str(exc)"): "forms.Refused from ai/forms.py, checked in SOURCES",
     ("routes_bookmarks.py", "WEB_OFF"): "a constant in routes_bookmarks.py, checked below",
     ("routes_bookmarks.py", "MOVED"): "a constant in routes_bookmarks.py, checked below",
     ("routes_bookmarks.py", "str(exc)"): "ClipRefused from core/webclip.py, checked in SOURCES",

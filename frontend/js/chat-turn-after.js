@@ -415,7 +415,7 @@
           if (viewing()) renderChatUsage(saved.tokens);
         }
         bubble.turnIndex = convRef.turns.length - 1;
-        for (const send of bubble.saving.splice(0)) send();
+        chatHistoryToSend.saved(bubble);
         loadConversationList();
       } catch {
         toast(voiceLine("failed", "save this chat turn"), true, { action: ["Copy the answer", () => copyToClipboard(answerRaw)] });

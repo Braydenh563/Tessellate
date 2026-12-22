@@ -62,6 +62,10 @@ CASES = [
     ({"tab": "timeline", "section": None}, "#/timeline"),
     ({"tab": "reminders", "section": None}, "#/reminders"),
     ({"tab": "settings", "section": "appearance"}, "#/settings/appearance"),
+    ({"tab": "reminders", "section": "reminder:4"}, "#/reminders/4"),
+    ({"tab": "notes", "section": "goal:2"}, "#/notes/goals/2"),
+    ({"tab": "library", "section": "bookmark:5"}, "#/library/links/5"),
+    ({"tab": "library", "section": "contact:6"}, "#/library/contacts/6"),
 ]
 
 
@@ -151,6 +155,10 @@ OBJECT_CASES = [
     ("board", 3, "#/library/board/3"),
     ("map", 3, "#/library/board/3"),
     ("graph", 9, "#/graph/focus/9"),
+    ("reminder", 4, "#/reminders/4"),
+    ("goal", 2, "#/notes/goals/2"),
+    ("bookmark", 5, "#/library/links/5"),
+    ("contact", 6, "#/library/contacts/6"),
 ]
 
 
@@ -172,6 +180,27 @@ def test_an_object_has_an_address_the_router_opens(kind, ident, hash_):
 @pytest.mark.parametrize(("kind", "ident"), [("nowhere", 1), ("note", "abc"), ("note", ""), ("chat", "1/2"), ("note", None)])
 def test_a_kind_or_id_with_no_address_gives_none(kind, ident):
     assert _run_for(f"routeHashFor({json.dumps(kind)}, {json.dumps(ident)})") == ""
+
+
+def test_an_item_with_its_own_address_opens_as_itself():
+    """Owner, 2026-12-22: "there was no card or hyperlink to go to the
+    reminder". A link, a record card and Find anything share one opener."""
+    router = ROUTER.read_text(encoding="utf-8")
+    #: The router's one-item door (`routerOpen`) hands all four to the peek's, which opens each at its own list.
+    assert "reminder|goal|bookmark|contact):(\\d+)$" in router
+    peek = (ROOT / "frontend" / "js" / "citation-peek.js").read_text(encoding="utf-8")
+    assert "return flashReminder.one(own[1], own[2]);" in peek
+    #: The openers are lazy (the boot gzip cap), beside `flashReminder` itself.
+    lazy = (ROOT / "frontend" / "js" / "capture-ask-more.js").read_text(encoding="utf-8")
+    opener_of_one = lazy[lazy.index("flashReminder.one = ") :][:1600]
+    #: A saved link's card is in the Links view, not the All grid `flashLibraryItem` reads.
+    for needle in ("flashReminder(id)", "data-goal=", "#bookmark-list [data-bookmark-id=", "openContact(id)"):
+        assert needle in opener_of_one, needle
+    search = (ROOT / "frontend" / "js" / "search.js").read_text(encoding="utf-8")
+    table = search[search.index("const FINDER_OPEN = {") :]
+    table = table[: table.index("\n};")]
+    for kind in ("goal", "reminder", "contact"):
+        assert f'{kind}: (hit) => ensureModule("captureAskMore").then(() => flashReminder.one("{kind}", hit.id))' in table, kind
 
 
 def test_the_copy_helper_writes_the_full_address_through_the_shared_clipboard_helper():

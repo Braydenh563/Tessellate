@@ -22,6 +22,69 @@ function chatTypeTarget(event, pageId = "tab-chat", boxId = "chat-input") {
   return box;
 }
 
+//: **"t" still navigates from a box the app put you in** (owner report 2026-12-22: "on some pages where typing focuses on the
+//: text box, 't' navigation doesnt work"). Chat takes the caret on arrival and both pages take the first letter typed, so the
+//: chord never got its "t". The letter is typed as it always was, so no message loses one, and it is a chord as well when the
+//: box was empty and nobody pressed into it: a second key no word goes on with ("tn", "tg") jumps at once, and after a pause
+//: the guide opens and any of its keys jumps, taking the "t" back out. Anything else typed is just the next letter.
+chatTypeTarget.chord = {
+  PAUSE_MS: 500,
+  AT_ONCE: "ncdgkqf",
+  held: null,
+  //: Drop the wait and the guide; `clear` takes the letter back out of the box.
+  end(box, clear) {
+    const held = this.held;
+    this.held = null;
+    clearTimeout(held?.timer);
+    if (held?.shown) {
+      tabJumpArmedAt = 0;
+      hideChordGuide();
+    }
+    if (clear && held && box.value === held.key) {
+      box.value = "";
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  },
+  press(event, box) {
+    const plain = !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing;
+    const held = this.held;
+    if (held) {
+      if (event.repeat || event.key === "Shift") return;
+      const live = plain && box.value === held.key && (held.shown || this.AT_ONCE.includes(event.key));
+      const closes = held.shown && /^(t|m|Escape)$/.test(event.key);
+      const jumps = live && (TAB_JUMP_KEYS[event.key] || CHORD_ACTIONS[event.key]);
+      this.end(box, closes || jumps);
+      if (!closes && !jumps) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!closes) typingBurst.jump(event.key);
+      return;
+    }
+    if (!plain || event.repeat || !/^[tm]$/.test(event.key) || box.value || box.dataset.pressed || !singleKeysOn()) return;
+    const next = (this.held = { key: event.key, shown: false });
+    next.timer = setTimeout(() => {
+      if (this.held !== next || box.value !== next.key || document.activeElement !== box) return this.end(box);
+      next.shown = true;
+      tabJumpArmedAt = performance.now();
+      showTabJumpHint();
+    }, this.PAUSE_MS);
+  },
+  wire(boxId) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    box.addEventListener("keydown", (event) => this.press(event, box));
+    //: A press into the box is a person about to write in it, until they leave.
+    box.addEventListener("pointerdown", () => {
+      box.dataset.pressed = "1";
+      this.end(box);
+    });
+    box.addEventListener("blur", () => {
+      delete box.dataset.pressed;
+      this.end(box, this.held?.shown);
+    });
+  },
+};
+
 //: **Typing on Chat goes to the message box** (owner report 2026-12-13: "if I start typing on the chat tab I want it to
 //: automatically select and start writing in the chat bar unless I'm selected in a text box or something already").
 //: A printable key with no Ctrl, Alt or Meta, pressed on the Chat tab while focus is not in a field, a select, an editable host
@@ -31,25 +94,29 @@ function chatTypeTarget(event, pageId = "tab-chat", boxId = "chat-input") {
 //: with nothing typed yet; "/" and "?", which are shortcuts (settings-wiring.js); a key while the "m" or "t" chord waits for
 //: its second key; a key already used (`defaultPrevented`); a key during composition. This listener runs in the capture phase, before
 //: settings-wiring.js's, so once the box has the focus that handler sees a person typing and leaves the key (the "m" and "t"
-//: chord keys are the box's on Chat, and still work on every other page). Bound once Chat's template is built: before
+//: chord keys are then `chatTypeTarget.chord`'s, below). Bound once Chat's template is built: before
 //: that there is no box to type into, and a capture listener still runs ahead of settings-wiring.js's bubble one.
 onSurface("chat", () => {
+  chatTypeTarget.chord.wire("chat-input");
   document.addEventListener("keydown", (event) => {
     const box = chatTypeTarget(event);
     if (!box) return;
     box.focus({ preventScroll: true });
     //: The caret goes after what is there, where the next character belongs (a focus by script keeps no caret).
     if (box.selectionStart === 0 && box.selectionEnd === 0 && box.value) box.setSelectionRange(box.value.length, box.value.length);
+    chatTypeTarget.chord.press(event, box);
   }, true);
 });
 
 //: The same on the Ask page (owner report 2026-12-21): a printable key with nothing editable focused goes to `#question`. When Ask
 //: is not the visible subtab the box sits under a hidden parent, which `chatTypeTarget` refuses.
 onSurface("notes", () => {
+  chatTypeTarget.chord.wire("question");
   document.addEventListener("keydown", (event) => {
     const box = chatTypeTarget(event, "tab-notes", "question");
     if (!box) return;
     box.focus({ preventScroll: true });
     if (box.selectionStart === 0 && box.selectionEnd === 0 && box.value) box.setSelectionRange(box.value.length, box.value.length);
+    chatTypeTarget.chord.press(event, box);
   }, true);
 });

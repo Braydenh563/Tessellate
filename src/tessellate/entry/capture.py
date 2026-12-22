@@ -19,9 +19,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from tessellate.ai import janitor, model_category
-from tessellate.ai import filing_pace
+from tessellate.ai import adapt, adapt_capture, filing_pace
 from tessellate.core import companion_events, deps, jobs
-from tessellate.core.database import Entry
+from tessellate.core.config import user_now
+from tessellate.core.database import Category, Entry
 from tessellate.entry import (
     filing_background,
     manager,
@@ -34,6 +35,7 @@ from tessellate.entry import meetings as meeting_shape
 from tessellate.entry import properties as note_properties
 from tessellate.entry.tagnames import inline_tags, normalise_tags
 from tessellate.repo import documents as documents_repo
+from tessellate.repo import tags as tags_repo
 
 logger = logging.getLogger("tessellate.api.entries")
 
@@ -245,6 +247,47 @@ def _filing_for(session: Session, body, parent, sealed: bool) -> tuple:  # noqa:
     return (*_decide_filing(session, body, parent, late), late)
 
 
+def known_guesses(session: Session, ids: list[str]) -> list[str]:
+    """Which guessed ids ("category:X", "tag:y") may still be offered or taken here: one for a category or tag this
+    space has (or that the person named in Adapt to me), and none at all in a private space."""
+    if not ids or private_space.is_private_space(session, session.info.get("workspace_id")):
+        return []
+    has = {
+        "category": set(session.scalars(select(Category.name))),
+        "tag": {tag.lower() for tag in (*tags_repo.counts(session), *adapt_capture.named(deps.get_config().data_dir))},
+    }
+    split = [(item, *item.partition(":")[::2]) for item in ids]
+    return [item for item, kind, value in split if (value.lower() if kind == "tag" else value) in has.get(kind, ())]
+
+
+def _take_guesses(session: Session, body, sealed: bool) -> None:  # noqa: ANN001
+    """The chips left on at save become the note's category and tags, less any that went meanwhile: filing a note under
+    a category deleted since the chip was drawn made that category again. A private note takes none."""
+    taken = []
+    for item in [] if sealed else known_guesses(session, body.guessed):
+        kind, _, value = item.partition(":")
+        if kind == "category" and not body.category:
+            body.category = value
+        elif kind == "tag" and value.lower() not in {t.lower() for t in body.tags}:
+            body.tags = [*body.tags, value]
+        else:
+            continue
+        taken.append(item)
+    body.guessed = taken
+
+
+def _learn_capture(entry, body, filed_by: str | None) -> None:  # noqa: ANN001
+    """What the person chose for a new note feeds the capture defaults (L-general-2322); never a private one's."""
+    if not adapt.on():
+        return
+    try:
+        config = deps.get_config()
+        tags = normalise_tags([*body.tags, *inline_tags(body.content)]) if body.inline_tags else list(body.tags)
+        adapt_capture.learn(config.data_dir, body.category if filed_by == "user" else None, tags, body.guessed, user_now(config), bool(entry.is_private))
+    except Exception:  # noqa: BLE001  # learning never costs someone their note
+        logger.warning("couldn't learn capture defaults from a new note", exc_info=True)
+
+
 def create(session: Session, body) -> Created:  # noqa: ANN001
     """Save a new note from a request body (the response is the route's)."""
     earlier = filing_background._already_delivered(session, body.client_key)
@@ -252,6 +295,7 @@ def create(session: Session, body) -> Created:  # noqa: ANN001
         return Created(earlier, None, None, False, False, body.client_key)
     parent = deps.get_or_404(session, Entry, body.parent_id, "That note could not be found.") if body.parent_id is not None else None
     sealed, by_ask = _starts_sealed(session, body)
+    _take_guesses(session, body, sealed)
     category, confidence, filed_by, defer, late = _filing_for(session, body, parent, sealed)
     content, tags = _new_note_text(session, body)
     try:
@@ -286,6 +330,8 @@ def create(session: Session, body) -> Created:  # noqa: ANN001
         manager_private.scrub_private_leftovers(session)
     else:
         _cheer_note_count(session, entry)
+    if not sealed:
+        _learn_capture(entry, body, filed_by)
     _finish_new_entry(session, entry, body, defer)
     similar = None if defer else filing_background.near_duplicate(session, entry)
     return Created(entry, filed_by, similar, True, defer, body.client_key)

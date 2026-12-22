@@ -62,7 +62,8 @@
       if (!s.lasso) return;
       if (s.lasso.box) s.lasso.points = gcBoxPoints(s.lasso.from, gcWorldPoint(event, s));
       else s.lasso.points.push(gcWorldPoint(event, s));
-      gcRequestDraw(s);
+      //: Cheap: the outline changes nothing under it (L-graph-2602).
+      gcRequestDraw(s, true);
     });
     const finish = (event) => {
       if (!s.lasso) return;
@@ -131,6 +132,20 @@
       }
       ctx.restore();
     }
+  }
+
+  //: The outline on a composed frame. The map's canvas now carries it, so it is not kept for the next one.
+  function gcDrawLassoOver(s, t) {
+    if (!s.lasso) return;
+    s.baseKey = null;
+    s.ctx.save();
+    s.ctx.setTransform(s.dpr * t.k, 0, 0, s.dpr * t.k, s.dpr * t.x, s.dpr * t.y);
+    gcDrawLasso(s.ctx, t.k, s);
+    s.ctx.restore();
+  }
+
+  //: Apart from the rings: they belong in a scene layer, the outline never does.
+  function gcDrawLasso(ctx, k, s = gcTab) {
     if (s.lasso && s.lasso.points.length > 1) {
       ctx.save();
       ctx.beginPath();
@@ -613,5 +628,5 @@
     else done();
   }
 
-  Object.assign(GC, { gcClearSelection, gcThemeGhost, gcDrawSelection, gcDrawTraceEnds, gcSelectedNodes, gcSelectionChanged, gcWireLasso, gcWireNodeMenu, gcWireSelectionDock });
+  Object.assign(GC, { gcClearSelection, gcThemeGhost, gcDrawSelection, gcDrawLasso, gcDrawLassoOver, gcDrawTraceEnds, gcSelectedNodes, gcSelectionChanged, gcWireLasso, gcWireNodeMenu, gcWireSelectionDock });
 })();

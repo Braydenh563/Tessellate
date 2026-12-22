@@ -37,6 +37,8 @@ sizeDashWidgets.held = (entries, grid) =>
 //: today-line and goals, landed after a press on another tab, from a render still in its widget loop). `render`
 //: stops before it starts and between two slices; the grid stays `dash-filling`, so the return (`switchTab`
 //: asks for a refresh) draws it whole.
+//: Home adapts (dash-home.js): the learned order, asked for before the first draw.
+renderDashboard.home = async () => (await lazyScript("/js/dash-home.js")) && dashLayout.home.load();
 renderDashboard.away = () => $("tab-dashboard")?.classList.contains("hidden") === true;
 
 async function renderDashboard({ refresh = false } = {}) {
@@ -49,6 +51,7 @@ async function renderDashboard({ refresh = false } = {}) {
   //: The catalogue (app-features.js) loads beside the preferences, for Quick access.
   lazyScript("/js/app-features.js");
   await loadPreferences().catch(() => null);
+  await renderDashboard.home();
   if (refresh && renderDashboard.fresh()) return;
   if (renderDashboard.away()) return void (renderDashboard.drawn = null);
   const dashYield = mountWidgetBody.yield;
@@ -98,12 +101,13 @@ async function renderDashboard({ refresh = false } = {}) {
   //: The one widget that needs no notes stays (unslop 1103, 20): the first screen was
   //: 349px of nothing under the steps, and Quick capture is the first thing to do.
   const bare = entriesEverLoaded && !allEntries.length && !dashEditMode;
+  const offPage = renderDashboard.putAway(layout, bare);
 
   //: A task boundary every DASH_SLICE_MS of widgets (L-world-class-363: the loop was one 85 ms task at 4x CPU).
   const DASH_SLICE_MS = 12;
   let sliceStart = performance.now();
   for (const name of layout.order) {
-    const hidden = layout.hidden.includes(name);
+    const hidden = offPage.includes(name);
     if (hidden && !dashEditMode) continue;
     if (bare && name !== "capture") continue;
     if (performance.now() - sliceStart > DASH_SLICE_MS) {
@@ -228,9 +232,12 @@ renderDashboard.draggable = (card, name, grid) => {
     card.classList.remove("dragging");
     dragWidget = null;
     const order = [...grid.querySelectorAll(".dash-widget")].map((el) => el.dataset.widget);
-    await saveDashLayout({ ...dashLayout(), order, columns: renderDashboard.columnsNow(grid) });
+    await saveDashLayout(dashLayout.home.lock(name, { ...dashLayout(), order, columns: renderDashboard.columnsNow(grid) }));
   });
 };
+//: What stays off the page. On a bare notebook only what the person hid: Quick
+//: capture is off in the default set, and there it is the one card to draw.
+renderDashboard.putAway = (layout, bare) => (bare ? prefsCache?.dashboard_layout?.hidden || [] : layout.hidden);
 //: One handler on the grid (a property, so a redraw does not add a second): a drop below a short column lands too.
 renderDashboard.dragOverGrid = (e) => {
   e.preventDefault();
@@ -291,7 +298,7 @@ renderDashboard.head = (card, widget, { name, hidden, layout, isWide }) => {
         const to = at + delta;
         if (to < 0 || to >= order.length) return;
         order.splice(to, 0, ...order.splice(at, 1));
-        await saveDashLayout({ ...dashLayout(), order });
+        await saveDashLayout(dashLayout.home.lock(name, { ...dashLayout(), order }));
         //: Focus follows the widget, so a second press moves the same card
         //: again rather than whatever landed under the pointer.
         renderDashboard.andFocus(name);
@@ -314,7 +321,7 @@ renderDashboard.head = (card, widget, { name, hidden, layout, isWide }) => {
         const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length;
         const to = (columns[name] ?? 0) + delta;
         if (to < 0 || to + (isWide ? 2 : 1) > cols) return void toast("No column that way");
-        await saveDashLayout({ ...dashLayout(), columns: { ...columns, [name]: to } });
+        await saveDashLayout(dashLayout.home.lock(name, { ...dashLayout(), columns: { ...columns, [name]: to } }));
         renderDashboard.andFocus(name);
       };
       items.push(
@@ -458,7 +465,7 @@ async function moveDashWidget(name, delta) {
   //: looking at, and preserving it means un-hiding one puts it back where it
   //: was rather than at the end.
   layout.order = [...visible, ...layout.order.filter((n) => layout.hidden.includes(n))];
-  await saveDashLayout(layout);
+  await saveDashLayout(dashLayout.home.lock(name, layout));
   renderDashboard();
   renderDashWidgetsList($("dash-widgets-search").value);
 }
@@ -695,12 +702,9 @@ function renderDashWidgetsList(filterText = "") {
 
 // --- Wave J: the notebook constellation ----------------------------------------------
 //: **Its code is dash-art.js, fetched with the widget** (INBOX 1530 d, audit 1031
-//: row 21): the sketch, its draw and p5's loader were boot bytes for one card.
-//: `renderArtWidget` is a stand-in (lazy-entries.js); these two do nothing
-//: until it has drawn, because nothing is on screen to stop or recolour.
-function stopArt() {
-  window.dashArtStop?.();
-}
+//: row 21): the sketch and its draw were boot bytes for one card.
+//: `renderArtWidget` is a stand-in (lazy-entries.js); this does nothing
+//: until it has drawn, because nothing is on screen to recolour.
 function refreshArtForTheme() {
   window.dashArtRefresh?.();
   //: The graph's canvas reads the theme's tokens once, so it is told here too.

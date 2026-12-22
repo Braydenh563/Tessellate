@@ -334,6 +334,25 @@
   //: Ids for switches that had none, so their label can name them (below).
   let settingSwitchSeq = 0;
 
+  //: A long list shows its first rows; the rest wait behind one press, as an answer's sources do (palette.js).
+  function keepRowsShort(list, keep) {
+    const rest = [...list.children].slice(keep);
+    if (rest.length < 2) return;
+    for (const row of rest) row.hidden = true;
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "ghost small";
+    more.textContent = `Show ${rest.length} more`;
+    const last = document.createElement("li");
+    more.addEventListener("click", () => {
+      for (const row of rest) row.hidden = false;
+      last.remove();
+      rest[0].querySelector("button")?.focus();
+    });
+    last.append(more);
+    list.append(last);
+  }
+
   function collapseLongSettingHints(root) {
     const scope = root || document.getElementById("settings-modal");
     if (!scope) return;
@@ -481,5 +500,33 @@
   }
   apiJson("/models/hf-token", { silent: true }).then((r) => hfTokenPaint(!!r?.set)).catch(() => {});
 
-  Object.assign(window, { collapseLongSettingHints, filterSettings, focusSettingsHeading, helpGroupFold, loadChangelog, loadSamplingSettings, paintIntegrity, settingsSectionText });
+  //: **One line that scrolls, always in reach** (the owner, 2026-12-22: "some settings pages quick nav sections are quite tall
+  //: and also they arent all sticky", then "scrolls to keep the current section in the middle ... while sticky at the top and it
+  //: has arrows on wither side to scroll it or scroll on hover sideways or two finger trackpad scroll ot touch drag"). Fourteen
+  //: tabs wrapped to four lines, too tall to stick, so the longest pages had no row at all once scrolled. It is the scroll row
+  //: recipe (the fades and `scrollRowArrows`) in a box of its own: the box is what sticks, so the arrows stay with the row.
+  //: Returns `centre(tab)`, which brings a tab to the middle.
+  function paneTabsStrip(nav) {
+    const bar = document.createElement("div");
+    bar.className = "pane-tabs-bar scroll-row-host";
+    nav.before(bar);
+    bar.append(nav);
+    nav.classList.add("edge-fade", "scroll-row");
+    edgeFadeWire(nav);
+    //: A wheel over the row moves the row, and the page again once the row is at its end.
+    nav.addEventListener("wheel", (event) => {
+      if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      const room = nav.scrollWidth - nav.clientWidth;
+      if (event.deltaY < 0 ? nav.scrollLeft <= 1 : nav.scrollLeft >= room - 1) return;
+      event.preventDefault();
+      nav.scrollBy({ left: event.deltaY * (event.deltaMode ? 16 : 1) });
+    }, { passive: false });
+    return (tab) => {
+      if (!tab || nav.scrollWidth <= nav.clientWidth + 1) return;
+      const left = tab.offsetLeft - nav.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+      nav.scrollTo({ left, behavior: reducedMotionWanted() ? "auto" : "smooth" });
+    };
+  }
+
+  Object.assign(window, { collapseLongSettingHints, filterSettings, focusSettingsHeading, helpGroupFold, keepRowsShort, loadChangelog, loadSamplingSettings, paintIntegrity, paneTabsStrip, settingsSectionText });
 })();

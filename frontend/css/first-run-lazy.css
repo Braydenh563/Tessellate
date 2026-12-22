@@ -4,7 +4,11 @@
    bar, fold, menu) and a done step. */
 
 .dash-first-steps:not(:empty) {
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+/* The card's first step is the same offer: one "write a note" fewer. */
+#tab-dashboard:has(> .dash-first-steps > .first-steps) .dash-sub-bit[data-bit="first"] {
+  display: none;
 }
 /* A done step stays readable and pressable (it still goes somewhere), but
    steps back so the next one is the one that stands out. */
@@ -21,13 +25,17 @@
 /* Its sides are a Home widget's (`--panel-pad`), so its heading starts on the same edge as the cards
    under it (L-ui-modernisation-53: 27px against 30px, the census's one near miss on Home). */
 .first-steps {
-  padding: var(--space-3) var(--panel-pad);
+  padding: var(--panel-pad);
+  margin-bottom: 0;
 }
 .first-steps-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
+  /* A widget's head row (`.dash-widget > .row`), so the two heads line up side by side. */
+  min-height: var(--control-h-lg);
+  margin-bottom: var(--space-4);
 }
 /* A card's title, as every other Home card's (`.card h2`, 16px): it drew 14.7 under the 16px Digest and Recently added (UI pass 2026-12-21). */
 .first-steps-head h2 {
@@ -60,7 +68,7 @@
     display: grid;
     grid-template:
       "title title fold menu" auto
-      "count bar bar bar" auto / auto 1fr auto auto;
+      "count bar tour tour" auto / auto 1fr auto auto;
   }
   .first-steps-head h2 {
     grid-area: title;
@@ -71,6 +79,9 @@
   .first-steps-progress {
     grid-area: bar;
     max-width: none;
+  }
+  .first-steps-tour {
+    grid-area: tour;
   }
   .first-steps-fold {
     grid-area: fold;
@@ -85,6 +96,8 @@
 }
 /* Step one is a name field in the tile: the tile, not a button. */
 .start-step-form {
+  /* The glyph and the name on the field's own middle: a field is taller than a title. */
+  align-items: center;
   cursor: default;
   /* A hover ground is a shape: the tile's own corner (INBOX 856). */
   border-radius: var(--radius-md);
@@ -93,8 +106,9 @@
 .start-step-form:is(:focus-visible, :has(:focus-visible)) {
   background: var(--surface-2);
 }
-/* The name and its field on one line: stacked, the tile was 16px taller
-   than the other two and the card shrank when it ticked (INBOX 1301 D2). */
+/* The other tiles' shape: a title, then what goes under it. The row is tall
+   enough for the field (`.start-steps`, grid-auto-rows), so the card is one
+   height before and after the name is given (INBOX 1301 D2). */
 .start-step-form > span:last-child {
   display: flex;
   align-items: center;
@@ -104,14 +118,14 @@
   min-width: 0;
 }
 .start-step-form strong {
-  flex: none;
+  flex: 1 0 100%;
 }
 /* No form-field bottom margin: it was the 10px that made this tile taller. */
 .start-step-form input {
   block-size: max(var(--target-min), var(--control-h-lg)); /* the welcome's name field's height (.onboarding-name) */
   padding-block: 0;
   text-overflow: ellipsis;
-  flex: 1 1 10rem; /* a tile is ~220px: the field wraps under the title and shows its whole placeholder (L-general-591) */
+  flex: 0 1 20rem;
   min-width: 0;
   margin: 0;
 }
@@ -149,10 +163,7 @@
     align-content: start;
     column-gap: var(--space-6);
   }
-  /* The head is `display: contents`: its banner and search dock are the grid's
-     items, and unnamed they took a column each, side by side, 102 and 109px. */
-  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-head > .dash-hero,
-  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-head > .dash-dock,
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-head,
   #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-quicklinks,
   #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-editbar {
     grid-column: 1 / -1;
@@ -162,9 +173,6 @@
     grid-column: 1;
     /* At the top of its row, folded or not (L-general-590: a folded card dropped to the row's middle). */
     align-self: start;
-    margin-bottom: 0;
-  }
-  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-first-steps > .first-steps {
     margin-bottom: 0;
   }
   #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > #dash-grid {
@@ -178,22 +186,83 @@
   }
 }
 
-/* The welcome card (onboarding.js, which fetches this file when it opens).
-   Its last slide's footer is three named buttons, "Skip the tour", "Back"
-   and "Start the tour", 302px with their gaps; the overlay's 24px sides left
-   284 at 360, so Skip took a row of its own (L-ui-modernisation-5). */
+/* --- the welcome card (onboarding.js, which waits for this file before it opens) ---
+   Atlas says hello, one title and one sentence centred under it, then a short form on one left edge: the name,
+   where the notes are kept, and the recovery key while a fresh setup can still make one (2026-12-22: the key was a
+   filled button beside the name field, as loud as Get started, and the name was a placeholder).
+   One height for every state (L-ui-modernisation-483), and the footer pinned to the bottom. */
 @media (max-width: 599.98px) {
   #onboarding-overlay {
     padding-inline: var(--space-2);
   }
 }
-
-/* One height for every step (L-ui-modernisation-483): a floor above the tallest measured step (474 px at 1440, 541 at 390), and the
-   footer pinned to the bottom so Next stays where the pointer left it. This file loads with the tour (`openOnboarding`). */
 #onboarding-card {
   min-block-size: 30rem;
   display: flex;
   flex-direction: column;
+  gap: var(--space-6);
+  max-width: 30rem;
+  padding: var(--space-6);
+}
+.onboarding-slide {
+  text-align: center;
+}
+.onboarding-atlas {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+.onboarding-atlas-say {
+  margin: 0;
+  max-width: 22rem;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+#onboarding-title {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-h3);
+}
+#onboarding-text {
+  margin: 0;
+  text-wrap: pretty;
+}
+.onboarding-actions {
+  margin-top: var(--space-4);
+  text-align: start;
+}
+/* 32 as the card's own buttons, 44 under touch (the first-steps field's height). */
+.onboarding-name {
+  width: 100%;
+  margin: 0;
+  block-size: max(var(--target-min), var(--control-h-lg));
+  padding-block: 0;
+}
+/* A named fact or act and what it does, side by side: Settings' own row, on this card. */
+.onboarding-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--divider);
+}
+.onboarding-row small {
+  display: block;
+}
+.onboarding-row > button {
+  flex: none;
+}
+/* Its caret starts on the form's edge, not its padding's. */
+.onboarding-actions > .disclosure-row {
+  margin-top: var(--space-1);
+  margin-inline-start: calc(-1 * var(--space-3));
+}
+.onboarding-actions > .onboarding-path {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 #onboarding-card > .onboarding-footer {
   margin-top: auto;
@@ -201,5 +270,10 @@
 @media (max-width: 599.98px) {
   #onboarding-card {
     min-block-size: 35rem;
+    padding: var(--space-5);
   }
+}
+/* An open card is not a chosen button: the fold's caret says which way it is. */
+button.first-steps-fold.ghost[aria-expanded] {
+  --ghost-btn-bg: transparent;
 }

@@ -1,4 +1,4 @@
-"""L-chat-1894: a best score, a follow up with nothing open, a need-then-ask, and which is newest."""
+"""L-chat-1894: a best score, "it" with nothing before it, a need-then-ask, and which is newest."""
 
 from __future__ import annotations
 

@@ -63,7 +63,8 @@ def test_a_reminder_question_lists_the_real_reminders_with_a_model_up(ai_client,
         assert text in answer, (question, answer)
     #: The latest `meta` is the one every client reads (`_fact_events`).
     meta = [e for e in events if e["type"] == "meta"][-1]
-    assert meta["raw_results"] == [] and meta["answered_by"] is None
+    #: No note is passed off as a source; each reminder named is a record of its own (the owner, 2026-12-22).
+    assert {r["kind"] for r in meta["raw_results"]} == {"reminder"} and meta["answered_by"] is None
 
 
 @pytest.mark.parametrize(

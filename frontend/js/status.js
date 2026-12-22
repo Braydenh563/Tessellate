@@ -231,8 +231,8 @@ function renderNotifMuteToggle() {
   const button = $("notif-mute-toggle");
   if (!button) return;
   const muted = notificationsMuted();
-  setLabel(button, muted ? "ph:bell-slash" : "ph:bell");
-  // button.textContent = muted ? "Bell Unmute" : "bell slash Mute";
+  //: Always the crossed bell, lit while on: an open bell here was the panel's own icon twice.
+  setLabel(button, "ph:bell-slash");
   button.title = muted
     ? "Stop muting notifications"
     : "Mute notifications except reminders";
@@ -342,17 +342,18 @@ function closeNotifications() {
 // Asked when a reminder is SET, not on first load. A permission prompt with no
 // context is refused by default, and a refusal is close to permanent, the
 // browser will not ask again, and most people never find the site settings.
-//: A refused permission says so once, in the reminders list and in Settings,
-//: rather than every due reminder quietly falling back to a toast.
+//: The reminders list and Settings say when the system notification is off or
+//: blocked, rather than every due reminder quietly falling back to a toast. The
+//: words, buttons and steps are reminder-notify.js's (lazy: the boot gzip
+//: ratchet), fetched only while a line has something to say or is showing.
 function syncNotifBlocked() {
-  const blocked = "Notification" in window && Notification.permission === "denied";
-  //: The Reminders line has an x (owner, 2026-12-21: "can I close this notification"); Settings keeps its line.
-  for (const line of document.querySelectorAll(".notif-blocked")) line.classList.toggle("hidden", !blocked || prefs.get("notifOff") && line.querySelector("#notif-x"));
+  const line = document.querySelector(".notif-blocked");
+  if (line && (window.Notification?.permission !== "granted" || !line.classList.contains("hidden")))
+    lazyScript("/js/reminder-notify.js").then((ok) => ok && announceReminders.notice());
 }
 
 //: Both lines are built lazily, so each surface syncs when it is built; the Reminders
 //: one stayed hidden until the next poll before (L914).
-document.addEventListener("click", e => e.target.closest("#notif-x") && syncNotifBlocked(prefs.set("notifOff", 1)));
 onSurface("settings-general", syncNotifBlocked);
 onSurface("reminders", syncNotifBlocked);
 
@@ -988,13 +989,14 @@ function toastYield(target = document.activeElement) {
   if (!target || target === document.body) target = [...document.querySelectorAll(".modal-overlay[role=dialog][aria-modal=true]:not(#settings-modal)")].pop() || target;
   //: Focus on a row of an open menu stands for the whole menu: the first row takes the focus, and a note's Undo toast sat on the menu's last row, Move to bin (E2E notes, 2026-12-20).
   target = target?.closest?.(".action-menu:not(.hidden)") || target;
-  if (!box?.children.length || !target || box.contains(target) || target === document.body) return box?.classList.remove("is-yielding");
+  if (!box?.children.length || !target || box.contains(target) || target === document.body) return box?.classList.remove("is-yielding", "is-above");
   const meets = (b, r) => r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
   const focused = target.getBoundingClientRect();
   //: A target that fills the window (the sketch's drawing area) hides nothing a toast could cover, and it ghosted every toast there (audit 1029 N16).
   const wide = focused.width > innerWidth / 2 && focused.height > innerHeight / 2;
   //: Skipped content-visibility buttons are not drawn; measuring one lays it out alone (INBOX 1415).
-  const area = target.closest("form, section, [role=dialog]");
+  //: The dialog before the section inside it: the Guide's own section holds only its topics, so a toast sat on its composer at 390.
+  const area = ["[role=dialog]", "form, section"].map((s) => target.closest(s)).find(Boolean);
   //: Nor Settings' panes (bt-compcomp-1109 24): custom-theme-save held the question at 0.12, inert, while Settings was open.
   //: Not the panel's resize grip (INBOX 1548): it is a button in the dialog's bottom-right corner, where every toast lands, so each one was drawn at 0.12 over Settings as if it were hiding a control.
   //: A modal dialog's selects and fields count with its buttons: a toast sat over the map look dialog's Thickness and Arrowhead rows (L-whiteboard-1587); Settings has its own rule above.
@@ -1005,11 +1007,17 @@ function toastYield(target = document.activeElement) {
   //: And the guided tour's lit control (L-general-14): focus is on the step
   //: card's Next, so the control the step points at was not counted, and at
   //: 1440 a toast sat on Chat's mode switch and gear for their whole steps.
+  //: A phone's sheet with room above it: the toast is read there, on the page behind, not ghosted over the sheet's rows.
+  const roomAbove = () => {
+    const sheet = innerWidth < 600 && area?.querySelector(":scope.sheet-overlay .sheet-card");
+    return Boolean(sheet) && sheet.getBoundingClientRect().top >= box.offsetHeight + 24;
+  };
+  box.classList.toggle("is-above", roomAbove());
   const spot = $("tour-spot");
   const lit = spot && !spot.classList.contains("hidden") ? spot.getBoundingClientRect() : null;
   box.classList.toggle("is-yielding", [...box.children].some((el) => {
     const b = el.getBoundingClientRect();
-    return (!wide && meets(b, focused)) || (lit && meets(b, lit)) || ((area?.role == "dialog" || !/toast-more/.test(el.className)) && (area?.role == "dialog" || !el.toastTimer) && work.some((r) => meets(b, r)));
+    return (!wide && meets(b, focused)) || (lit && meets(b, lit)) || ((area?.role == "dialog" || (!el.toastTimer && !/more/.test(el.className))) && work.some((r) => meets(b, r)));
   }));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
@@ -1055,6 +1063,8 @@ function toastLift(arriving = false) {
     box?.style.removeProperty("bottom");
     box?._keepClear?.();
   }
+  //: Clear of the focused field, Send and the surface's title, at any width (toast-place.js, lazy).
+  if (box?.children.length) globalThis.lazyScript?.("/js/toast-place.js").then((ok) => ok && toastPlace());
   //: The width test first: it needs no layout, and the rect read forced one on every tab switch (L-ui-modernisation-421).
   if (innerWidth >= 600 || !box?.children.length || !foot?.getClientRects().length) return;
   const r = box.getBoundingClientRect(), f = foot.getBoundingClientRect();
@@ -1216,7 +1226,7 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
   if (isError) note.setAttribute("role", "alert");
   const text = document.createElement("span");
   text.className = "toast-msg";
-  text.textContent = message;
+  toast.words(text, message, isError);
   note.appendChild(text);
   //: An error toast carries the way to report it (INBOX 256): one small
   //: button that saves the support bundle and opens a mail to the owner
@@ -1238,9 +1248,10 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
       emailSupportReport(message);
     });
     note.appendChild(toastActions(act, help));
-  }
-  const timer = setTimeout(() => dismissToast(note), isError ? 9000 : TOAST_LIFE_MS);
-  toastMark(note, key, { act: action?.[1] || null, life: isError ? 9000 : TOAST_LIFE_MS, text: String(message) });
+  } else if (action) note.appendChild(toastActions(toastActionButton(note, ...action)));
+  const life = toast.life(isError, action);
+  const timer = setTimeout(() => dismissToast(note), life);
+  toastMark(note, key, { act: action?.[1] || null, life, text: String(message) });
   note.info = isError === "";
   note.toastTimer = timer;
   note.appendChild(toastCloseButton(note, timer));
@@ -1256,6 +1267,9 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
   toastStack(box, () => box.appendChild(note));
 }
 toast.refused = new Set();
+toast.life = (isError, action) => (isError ? 9000 : action ? 8000 : TOAST_LIFE_MS);
+//: A fault leads with its glyph, so it is not told apart by a coloured edge alone.
+toast.words = (el, message, isError) => (isError ? setLabel(el, `ph:warning-circle ${message}`) : (el.textContent = message));
 
 // A toast with one action button, used for Undo (Wave J). The button
 // stays until clicked or the toast times out (a bit longer than usual,
@@ -1291,7 +1305,7 @@ function toastProgress(message) {
     //: Its action is the toast recipe's button and is kept in the bell like
     //: any other (INBOX 584: a bare link here read "this file.Show it").
     done(finalMessage, { isError = false, actionLabel = null, onAction = null, go = null, record = true } = {}) {
-      text.textContent = finalMessage;
+      toast.words(text, finalMessage, isError);
       note.classList.toggle("error", Boolean(isError));
       if (actionLabel && onAction) {
         note.appendChild(toastActions(toastActionButton(note, actionLabel, keepToastAction(finalMessage, actionLabel, onAction, { go, record }))));
@@ -1422,12 +1436,11 @@ const INSIGHT_VERDICT_ITEMS = [
   { verdict: "dismiss", label: "ph:x Not right", title: "Not right: never show this again", description: "Not right: never show this or anything like it again" },
 ];
 
-//: Done is for a plan line (INBOX 1412); a confirmed one keeps only it.
-const INSIGHT_DONE_ITEM = { verdict: "done", label: "ph:check-circle Done", title: "Finished: stop saying it is open", description: "This plan is finished: stop saying it is open" };
-
 function insightVerdictItems({ rule, confirmed } = {}) {
   const base = confirmed ? [] : INSIGHT_VERDICT_ITEMS;
-  return rule === "drift" ? [...base, INSIGHT_DONE_ITEM] : base;
+  //: Done is for a plan line (INBOX 1412); a confirmed one keeps only it.
+  const done = { verdict: "done", label: "ph:check-circle Done", title: "Finished: stop saying it is open", description: "This plan is finished: stop saying it is open" };
+  return rule === "drift" ? [...base, done] : base;
 }
 
 function insightSend(insight, verdict) {

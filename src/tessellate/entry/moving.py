@@ -16,18 +16,19 @@ from tessellate.entry import manager
 
 
 def to_category(
-    session: Session, entries: list, name: str, user_filed: bool | None = None, filing_state: str | None = None
+    session: Session, entries: list, name: str, user_filed: bool | None = None, filing_state: str | None = None,
+    by_person: bool = False,
 ) -> list[dict]:
     """Move notes into a category by name (made if new). Returns each moved
     note's old category, whether a person had filed it and who filed it
     (`filing_state`: a move out of a filed category marks it `done`), which is
-    what an Undo sends back."""
+    what an Undo sends back. `by_person`: they moved them themselves (`manager.update_entry`)."""
     previous = []
     for entry in entries:
         before = manager.category_name_for(session, entry)
         if before != name:
             previous.append({"id": entry.id, "category": before, "user_filed": bool(entry.user_filed), "filing_state": entry.filing_state})
-            manager.update_entry(session, entry, category_name=name)
+            manager.update_entry(session, entry, category_name=name, by_person=by_person)
         if user_filed is not None:
             entry.user_filed = user_filed
         if filing_state is not None:

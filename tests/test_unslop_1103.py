@@ -30,10 +30,12 @@ def _body(css: str, selector: str) -> str:
 
 
 def test_1_reminder_time_is_its_own_phone_line():
-    """Beside the words the time took 185px of 301 and left 48px for the text."""
-    css = "\n".join(_css(n) for n in ("01-forms-settings.css", "03-dashboard-widgets.css", "04-chat-dock-appearance.css", "05-sidebars-themes.css", "06-timeline-dialogs.css", "07-whiteboard-misc.css"))
-    grid = _body(css, "#reminder-groups .entry-list li > .entry-meta")
-    assert '"tick text"' in grid and '"tick when"' in grid and '"acts acts"' in grid
+    """Beside the words the time took 185px of 301 and left 48px for the text. It is under them at every width."""
+    css = _css("reminders-lazy.css")
+    assert "display: grid;" in _body(css, ".reminder-main")
+    js = _js("shell-reminders.js")
+    row = js[js.index("function reminderItem(") : js.index("function reminderTarget(")]
+    assert row.index("reminder-text") < row.index("reminder-facts")
 
 
 def test_2_skills_dock_builds_a_menu_to_fold_into():
@@ -109,14 +111,6 @@ def test_9_settings_peek_is_beside_the_title_not_among_the_utilities():
     assert "margin-inline-end: auto" in _body("\n".join(_css(n) for n in ("01-forms-settings.css", "03-dashboard-widgets.css", "04-chat-dock-appearance.css", "05-sidebars-themes.css", "06-timeline-dialogs.css", "07-whiteboard-misc.css")), ".dialog-head > #settings-peek")
 
 
-def test_10_settings_rail_head_wraps_instead_of_clipping_its_toggle():
-    css = _css("06-timeline-dialogs.css")
-    assert "flex-wrap: wrap" in _body(css, ".settings-nav-groups-head")
-    assert "white-space: nowrap" in _body(css, ".settings-nav-groups-head > *")
-    link = _body(css, ".settings-nav-groups-head .linklike")
-    assert "overflow: visible" in link and "text-overflow: clip" in link
-
-
 def test_11_dashboard_has_one_filled_button_and_no_tinted_edge_at_rest():
     tinted = _body(_css("03-dashboard-widgets.css"), ".quick-link-tinted")
     assert "border-color" not in tinted
@@ -127,12 +121,11 @@ def test_11_dashboard_has_one_filled_button_and_no_tinted_edge_at_rest():
 
 
 def test_12_reminder_when_row_takes_the_fields_height_and_corner():
-    css = "\n".join(_css(n) for n in ("01-forms-settings.css", "03-dashboard-widgets.css", "04-chat-dock-appearance.css", "05-sidebars-themes.css", "06-timeline-dialogs.css", "07-whiteboard-misc.css"))
-    assert "--button-min-h: var(--control-h-body)" in _body(css, "#reminder-due-row")
-    for selector in ("#reminder-due-row > details > summary", "#reminder-due-row .stepper"):
-        assert "border-radius: var(--radius-md)" in _body(css, selector)
-        assert "radius-pill" not in _body(css, selector)
-    assert "border-radius: var(--radius-in-md)" in _body(css, "#reminder-due-row .stepper-btn")
+    css = _css("reminders-lazy.css")
+    assert "--button-min-h: var(--control-h-body)" in _body(css, ".reminder-when")
+    assert "border-radius: var(--radius-md)" in _body(css, ".reminder-when .stepper")
+    assert "border-radius: var(--radius-in-md)" in _body(css, ".reminder-when .stepper-btn")
+    assert "radius-pill" not in css
 
 
 def _js(name: str) -> str:
@@ -140,14 +133,15 @@ def _js(name: str) -> str:
 
 
 def test_13_reminder_facts_are_one_line_of_equal_chips():
-    """Three stacked rows (107px) for a priority, a repeat and a note; the chips 21 and 24."""
+    """Three stacked rows (107px) for a priority, a repeat and a note; the chips 21 and 24. One line of words
+    since 2026-12-22, no pill each, the date first."""
     js = _js("shell-reminders.js")
-    start = js.index('row.className = "entry-meta"')
-    body = js[start : js.index("async function openCalendarPage(", start)]
-    assert body.count('className = "entry-links"') == 1, "the repeat, alert and note chips share one line"
-    assert 'chip(`ph:flag ${reminder.priority === "high"' not in body, "the edge already says high"
+    body = js[js.index("function reminderItem(") : js.index("function reminderTarget(")]
+    assert body.count("reminder-facts") == 1, "the date, repeat, alert and note share one line"
+    assert 'chip(`ph:flag ${reminder.priority === "high"' not in body, "the flag before the words already says high"
     assert '"High priority. "' in body, "the words stay for a screen reader"
-    assert "min-height: 1.5rem" in _body(_css("01-forms-settings.css"), "#reminder-groups .entry-links > .chip")
+    chips = _body(_css("reminders-lazy.css"), "#reminder-groups .reminder-facts > .chip")
+    assert "border: 0" in chips and "background: none" in chips and "font-size: inherit" in chips
 
 
 def test_boot_win_the_m_guide_panel_is_a_lazy_sheet():
@@ -195,9 +189,10 @@ def test_boot_win_the_inline_action_form_lives_with_its_one_caller():
 
 
 def test_16_first_steps_names_what_it_opens_not_a_generic_get_started():
-    """The dock button said "Get started" and its card said "Get started, 0 of 3 done"."""
+    """The dock button said "Get started" and its card said "Get started, 0 of 3 done".
+    The dock button went 2026-12-22 (a second list of the card under it); the menu names the steps."""
     first = _js("first-run.js")
-    assert 'word.textContent = "First steps"' in first
+    assert "Hide first steps" in first and 'title.textContent = `First steps, ' in first
     assert 'title.textContent = "Three steps to a working notebook"' in first
     assert '"Get started"' not in first, "no visible word left over from the old name"
     assert "Show first steps" in frontend_text("dashboard.js") and "Show first steps" in _js("app-features.js")
@@ -239,7 +234,7 @@ def test_18_an_empty_state_does_not_repeat_the_dock_button_above_it():
     assert '$("bookmark-add")?.classList.toggle("hidden", !bookmarksCache.length)' in lib
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     reminders = html[html.index('<div id="reminders-empty"') :].split("</div>", 1)[0]
-    assert "<button" not in reminders and "Add one above" in reminders
+    assert "<button" not in reminders and "Write the first one in the box beside this" in reminders
     boards = html[html.index('<div id="library-boards-empty"') :].split("</div>", 1)[0]
     assert 'data-empty-action="new-board"' not in boards and 'id="library-boards-new-map"' in boards
 

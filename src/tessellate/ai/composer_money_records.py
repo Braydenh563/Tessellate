@@ -28,6 +28,7 @@ from typing import NamedTuple
 
 from tessellate.ai import recognise
 from tessellate.ai.composer_records import Column, Fetch, Query, Source
+from tessellate.core import text_memo
 
 #: A note about money even with no currency sign: its title, category or tags say so.
 _MONEY_NOTE = re.compile(r"\b(?:budgets?|money|spending|spend|expenses?|bills?|costs?|finances?|outgoings)\b", re.I)
@@ -197,14 +198,22 @@ def _listed(note: dict, sentence: str, written: date, month: date, money: bool, 
 
 
 def of_note(note: dict) -> list[Amount]:
-    """Every amount one note holds, in the order written."""
-    title, written = title_of(note), _written(note)
+    """Every amount one note holds, in the order written. Kept by all it reads of the note (L-general-2440: 400
+    notes a turn were 0.56 s of 2.1 s profiled), so an edited note is read afresh."""
+    tags = tuple(str(t) for t in note.get("tags") or ())
+    return list(_read_note(note.get("id"), str(note.get("title") or ""), str(note.get("content") or ""), str(note.get("category") or ""), tags, _written(note)))
+
+
+@text_memo.lru(2048)
+def _read_note(note_id, name: str, content: str, category: str, tags: tuple, written: date) -> tuple[Amount, ...]:  # noqa: ANN001
+    note = {"id": note_id, "title": name, "content": content, "category": category, "tags": tags}
+    title = title_of(note)
     if _in_goals(note, title):
-        return []
+        return ()
     month = _title_month(title, written) or written.replace(day=1)
     money = _money_note(note, title)
     kind = "budget" if re.search(r"\bbudget", title, re.I) else "spent"
-    body = str(note.get("content") or "")
+    body = content
     if body.lstrip().startswith("#"):
         body = body.lstrip().split("\n", 1)[1] if "\n" in body.lstrip() else ""
     found: list[Amount] = []
@@ -214,7 +223,7 @@ def of_note(note: dict) -> list[Amount]:
         priced = _priced(note, sentence, written, month)
         listed = _listed(note, sentence, written, month, money, priced)
         found.extend([*priced, *listed] or (_labelled(note, sentence, month, kind) if money else []))
-    return found
+    return tuple(found)
 
 
 def of_notes(notes: list[dict]) -> list[Amount]:

@@ -177,15 +177,15 @@
     strip.classList.toggle("hidden", !show);
     if (!show) return;
     const step = TIMELINE_SCRUBBER_HEIGHT / TIMELINE_SCRUBBER_SLOTS;
-    // A step chart drawn from the strip's right edge, closed along it, so the
-    // shape reads as a profile of the writing rather than as a line drawing.
-    const parts = ["M 40 0"];
+    // A bar per slot from the strip's right edge, a fifth of a slot between
+    // two, filled: an outlined step chart read as a broken line down the edge.
+    // By square root, so one busy day does not flatten every other to a pixel.
+    const parts = [];
     slots.forEach((count, index) => {
-      const x = 40 - (count / peak) * 34;
-      parts.push(`L ${x.toFixed(1)} ${(index * step).toFixed(1)}`);
-      parts.push(`L ${x.toFixed(1)} ${((index + 1) * step).toFixed(1)}`);
+      if (!count) return;
+      const x = (40 - Math.sqrt(count / peak) * 36).toFixed(1);
+      parts.push(`M 40 ${(index * step).toFixed(1)} H ${x} v ${(step * 0.8).toFixed(1)} H 40 Z`);
     });
-    parts.push(`L 40 ${TIMELINE_SCRUBBER_HEIGHT}`, "Z");
     $("timeline-density-path").setAttribute("d", parts.join(" "));
     timelineTicks();
     drawTimelineWindow();

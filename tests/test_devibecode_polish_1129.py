@@ -33,12 +33,16 @@ def test_896_library_tick_sits_left_so_tab_order_matches_reading_order():
 
 
 def test_897_focused_page_editor_draws_a_hairline_accent_edge():
+    """Intent moved (the design pass, 2026-12-22): the edge is still one accent hairline that shows while the
+    page takes keys, but it is the page's top line, under the dock, and not a frame round the text column."""
     css = _css("09-editor.css")
-    rule = _rule(css, ".doc-editor .cm-editor.cm-focused:not(.doc-content-code)")
-    assert "outline: 1px solid var(--accent)" in rule
-    # Inside the box, so no pane's overflow can clip it; tokens only.
-    assert "outline-offset: -1px" in rule
+    rule = _rule(css, ".doc-dock:has(~ .doc-panes .doc-editor:focus-within)")
+    assert "border-bottom-color: var(--accent)" in rule
+    # The line itself is the dock's own, always drawn, so nothing moves on focus.
+    assert "border-bottom: 1px solid var(--divider)" in _rule(_css("04-chat-dock-appearance.css"), ".doc-main > .doc-dock")
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgb", rule)
+    # Forced colours draw every border alike, so the box stays there.
+    assert re.search(r"@media \(forced-colors: active\) \{\s*\.doc-editor \.cm-editor\.cm-focused \{\s*outline: 1px solid", css)
 
 
 def test_902_subtab_floor_is_off_the_box_and_the_line_is_the_box():

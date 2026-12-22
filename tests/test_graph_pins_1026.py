@@ -34,6 +34,7 @@ def test_reset_releases_pins_and_undo_restores_them():
 def test_unpin_all_is_in_the_more_menu_and_undoable():
     menu = re.search(r'id="graph-more-menu".*?</details>', HTML, re.S).group(0)
     assert 'id="graph-unpin-all-menu"' in menu and "doc-dock-menu-item" in menu
+    assert HTML.count('id="graph-unpin-all') == 1, "one Unpin all, not a second one in Options"
     assert '"graph-unpin-all-menu"' in GRAPH and "graphRestorePins(rows)" in GRAPH
 
 

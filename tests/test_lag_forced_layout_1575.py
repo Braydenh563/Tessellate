@@ -64,10 +64,10 @@ def test_atlas_play_restarts_by_a_frame_not_by_a_read() -> None:
 def test_a_strip_wired_by_the_pointer_is_placed_by_the_observer_not_in_the_pointerover() -> None:
     shell = (ROOT / "frontend" / "js" / "shell-reminders.js").read_text(encoding="utf-8")
     glide = shell[shell.index("function glideStrip(") : shell.index("function syncEdgeFade(")]
-    assert "if (!strip.glideLater) {\n    document.fonts?.ready?.then(() => place(false));\n    place(false);\n  }" in glide
-    listener = glide[glide.index('for (const type of ["pointerover", "focusin"])') :]
-    assert "if (strip && !strip.glide) strip.glideLater = true;" in listener
-    assert listener.index("strip.glideLater = true") < listener.index("glideStrip(strip)"), "marked before it is wired"
-    # The boot wiring of the top bar is not marked: it is placed at once, as before.
+    #: L-world-class-2442: the boot wiring is placed by the observer too (its read was the boot's first forced
+    #: layout), so no strip is measured where it is wired and the `glideLater` mark is gone.
+    assert "glideLater" not in shell
+    assert "place(" not in glide and "fonts.ready.then" not in glide
+    assert glide.count("measure(") == 1, "measured in the observer's read half only"
+    assert "read: () => measure(glide)," in glide
     assert 'glideStrip($("tab-bar"));' in shell
-    assert "glideLater" not in shell[shell.index('glideStrip($("tab-bar"));') - 80 : shell.index('glideStrip($("tab-bar"));')]

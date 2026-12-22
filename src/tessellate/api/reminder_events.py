@@ -10,10 +10,12 @@ only validates the two added fields and says them back. The place and people are
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from tessellate.ai import reminder_detail
+from tessellate.ai import adapt_answers_use, reminder_detail
+from tessellate.entry.manager import log_action
 from tessellate.repo import reminders as reminder_repo
 
 
@@ -80,3 +82,27 @@ def apply_update(reminder, sent: dict, *, start: datetime) -> None:  # noqa: ANN
         check(kind, start, end)
     reminder.kind = kind
     reminder.end_at = end if kind == "event" else None
+
+
+def apply_done(session, reminder, done: bool | None, tz_offset_minutes: int, snoozed: bool = False) -> None:  # noqa: ANN001
+    """`done` from a PUT. Done on a repeating reminder rolls it to its next time, as `/complete` does (L-general-664).
+    A snooze or a tick also teaches the suggested reminder times (L-chat-2238)."""
+    if snoozed:
+        adapt_answers_use.acted(session, reminder.entry_id, "snooze", tz_offset_minutes)
+    elif done and not reminder.done:
+        adapt_answers_use.acted(session, reminder.entry_id, "done", tz_offset_minutes)
+    if done and not reminder.done and reminder.recurring not in (None, "none"):
+        reminder_repo.complete(session, reminder, tz_offset_minutes)
+    elif done is not None and done != reminder.done:
+        reminder.done = done
+        log_action(session, "edited", "reminder", reminder.id, "done" if done else "reopened")
+
+
+def same_instant(text: str, stored: datetime) -> bool:
+    """Whether the sent time is the stored due time; an unreadable one is not (409, not a guess)."""
+    try:
+        sent = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    utc = lambda d: (d if d.tzinfo else d.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)  # noqa: E731
+    return utc(sent) == utc(stored)

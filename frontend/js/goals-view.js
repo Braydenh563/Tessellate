@@ -7,7 +7,7 @@
 // hears `goals:show`, which `showNotesSection` fires after `ensureModule("goalsView")`. The agent's `edit_goals` tool writes the same rows.
 
 (() => {
-  const goalsView = { kind: "", state: "open", term: "", history: new Map(), ready: false, seq: 0 };
+  const goalsView = { kind: "", state: "open", term: "", history: new Map(), ready: false, seq: 0, added: null };
   const TERMS = [["short", "Short term"], ["medium", "Medium term"], ["long", "Long term"], ["someday", "Someday"]];
   const REPEATS = [["daily", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"]];
 
@@ -206,6 +206,7 @@
         const text = field.value.trim();
         if (!text) return;
         field.value = "";
+        goalsView.added = goal.id;
         field.keepDraft("");
         change(() => send(`/${goal.id}/items`, "POST", { text }).catch((error) => {
           field.keepDraft(text);
@@ -219,15 +220,16 @@
     const li = document.createElement("li");
     li.className = "goal-card";
     li.dataset.goal = goal.id;
-    const head = evidenceSpan("goal-head", "", "div");
     const icon = document.createElement("i");
-    icon.className = `ph ${goal.kind === "goal" ? "ph-target" : "ph-list-checks"} ph-lead`;
+    icon.className = `ph ${goal.kind === "goal" ? "ph-target" : "ph-list-checks"}`;
     icon.setAttribute("aria-hidden", "true");
-    const title = evidenceSpan("goal-title", goal.title, "h3");
     const { total, done, percent } = goal.progress;
-    const facts = [total ? `${done} of ${total} done` : "No items yet", goal.target_date && `by ${targetWords(goal.target_date)}`, goal.term && `${goal.term === "someday" ? "someday" : `${goal.term} term`}`, goal.repeat && `repeats ${goal.repeat}`, goal.done_at && "finished"].filter(Boolean).join(", ");
-    head.classList.add("task-project-head");
-    head.append(icon, title, evidenceSpan("goal-facts muted", facts), listBar(100, percent, `${goal.title}: ${facts}`), goalMenu(goal));
+    //: A day already gone on an open goal is said, not just shown as a date.
+    const late = goal.target_date && !goal.done_at && goal.target_date < new Date().toLocaleDateString("sv");
+    const day = goal.target_date && evidenceSpan(late ? "goal-late" : "", late ? `Was due ${targetWords(goal.target_date)}` : `By ${targetWords(goal.target_date)}`);
+    const facts = [total ? `${done} of ${total} done` : "Nothing in it yet", day, goal.term && (goal.term === "someday" ? "Someday" : TERMS.find(([value]) => value === goal.term)[1]), goal.repeat && `Repeats ${goal.repeat}`, goal.done_at && "Finished"].filter(Boolean);
+    const bar = total ? [100, percent, `${goal.title}: ${done} of ${total} done`] : null;
+    const head = listHead({ lead: icon, title: goal.title, facts, bar, menu: goalMenu(goal) });
     const list = document.createElement("ul");
     list.className = "goal-items task-items";
     for (const item of goal.items) list.appendChild(itemRow(goal, item));
@@ -254,7 +256,7 @@
     for (const [kind, label] of actions) {
       const add = document.createElement("button");
       add.type = "button";
-      add.className = "ghost small";
+      add.className = kind === "goal" || actions.length === 1 ? "small" : "ghost small";
       add.dataset.emptyAction = `new-${kind}`;
       setLabel(add, label);
       add.addEventListener("click", () => makeOne(kind));
@@ -269,6 +271,13 @@
     if (spot.add) return listAddOpen(card.querySelector(".list-add"));
     //: A step taken out leaves the focus on the last one, else on the add line, never nowhere.
     (card.querySelector(`[data-item="${spot.item}"] input`) || [...card.querySelectorAll("[data-item] input")].at(-1) || card.querySelector(".list-add-open"))?.focus();
+  }
+
+  //: The step just added from a card's line is the card's last item.
+  function revealNewItem(list) {
+    if (!goalsView.added) return;
+    nearestScrollParent.revealAdded([...list.querySelectorAll(`[data-goal="${goalsView.added}"] [data-item]`)].at(-1));
+    goalsView.added = null;
   }
 
   async function loadGoals() {
@@ -289,6 +298,7 @@
     const spot = held && list.contains(held) ? { goal: held.closest("[data-goal]")?.dataset.goal, item: held.closest("[data-item]")?.dataset.item, add: !!held.closest(".list-add-form") } : null;
     list.replaceChildren(...reply.goals.map(goalCard));
     if (spot) refocus(list, spot);
+    revealNewItem(list);
     if (!reply.goals.length) list.appendChild(emptyState(finished ? "done" : goalsView.kind));
     const counts = reply.counts || {};
     for (const option of $("goals-show").options) {
@@ -335,7 +345,7 @@
     });
     row.append(input, remove);
     $("goal-new-steps").appendChild(row);
-    input.focus();
+    nearestScrollParent.revealAdded(row, input);
   }
 
   //: New goal (the owner, 2026-12-13): a sheet with the name, an optional term and target day and first steps. Repeat is a list's, so it is not here.

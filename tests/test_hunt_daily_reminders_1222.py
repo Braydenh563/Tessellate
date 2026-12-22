@@ -24,14 +24,13 @@ def test_the_focus_returns_to_the_very_field():
 
 
 def test_a_tick_that_fails_puts_the_box_back_and_says_so():
-    assert "checkbox.checked = reminder.done;\n  toast(error.message, true);\n  return false;" in SHELL
-    assert ".catch((error) => reminderItem.notTicked(checkbox, reminder, error)) === false) return;" in SHELL
-    assert "error.status === 409 || toast(error.message, true)" in SHELL
+    assert ".catch((e) => ((checkbox.checked = reminder.done), toast(e.message, true), false)) === false) return;" in SHELL
+    assert "error.status === 409 || toast(error.message, true)" in EDIT
 
 
 def test_a_window_narrowed_mid_sentence_keeps_the_form():
     """Below 1100 the form on the page is `display: none`: the words and the caret went out of sight."""
-    js = frontend_text("wiring.js")
+    js = EDIT
     at = js.index('matchMedia(REMINDER_SHEET).addEventListener("change"')
     body = js[at : js.index("\n});", at)]
     assert 'contains(document.activeElement)' in body and "reminderComposeSheetClose()" in body

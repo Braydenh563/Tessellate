@@ -80,6 +80,7 @@ VERDICT = {
     "src/tessellate/ai/composer_story.py": "not a reader: `_LEAD` is a mask that strips the time lead a per-note line starts with because the paragraph says its own, and `_QUOTED_RELATIVE` a mask that spots a quote saying today or tonight so the plain lines pin the day; recognise reads every window",
     "src/tessellate/ai/parity_acts.py": "not a reader: `_REMINDERS` and `_REMINDERS_FROM` are a mask that cuts the time part off 'make reminders from the Harbor note for tomorrow'; the cut words go to when unread",
     "src/tessellate/ai/study.py": "not a reader: `_WHEN` is a mask-like cue that ranks a sentence with a day, month or clock time above a bare number; it turns no word into a value, recognise reads the window",
+    "frontend/js/clock-panel.js": "not a reader: CLOCK_DAYS, the seven day buttons of an alarm's repeat; nothing typed is read by it",
     "frontend/js/onboarding.js": "not a reader: the week_start options (monday, saturday, sunday) of a setting, as in routes_settings",
     # 2026-11-14 (verify-d): tables the ratchet found, judged.
     # 2026-12-20 (L-chat-936): the yes/no and slot answerers' "another reader's question" cue lists.

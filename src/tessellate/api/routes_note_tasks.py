@@ -129,12 +129,22 @@ class RenameIn(_Line):
     new_text: str = Field(min_length=1, max_length=task_lines.MAX_TASK)
 
 
-class MoveIn(_Line):
+class ToNoteIn(_Line):
     to_entry: int
 
 
 class PriorityIn(_Line):
     priority: str = Field(pattern="^(high|low|normal)$")
+
+
+class NotesIn(_Line):
+    notes: str = Field(max_length=4000)
+
+
+class MoveIn(_Line):
+    target_line: int = Field(ge=0, le=200_000)
+    target_text: str = Field(min_length=1, max_length=2000)
+    after: bool = False
 
 
 class AddIn(BaseModel):
@@ -193,9 +203,9 @@ def rename(entry_id: int, body: RenameIn, session: Session = Depends(get_session
     return {**_one(session, entry), **texts, "reminders": moved}
 
 
-@router.post("/{entry_id}/move")
-def move(entry_id: int, body: MoveIn, session: Session = Depends(get_session)) -> dict:
-    """The task, its sub-tasks, its marks and its reminders go to another note.
+@router.post("/{entry_id}/to-note")
+def to_note(entry_id: int, body: ToNoteIn, session: Session = Depends(get_session)) -> dict:
+    """The task, its notes, its sub-tasks, its marks and its reminders go to another note.
     The target is written first, so a refusal on either side loses nothing."""
     if body.to_entry == entry_id:
         raise HTTPException(status_code=422, detail="The task is already in that note.")
@@ -221,6 +231,18 @@ def move(entry_id: int, body: MoveIn, session: Session = Depends(get_session)) -
 @router.post("/{entry_id}/priority")
 def priority(entry_id: int, body: PriorityIn, session: Session = Depends(get_session)) -> dict:
     entry, texts = _rewrite(session, entry_id, lambda text: task_lines.prioritise(text, body.line, body.text, body.priority))
+    return {**_one(session, entry), **texts}
+
+
+@router.post("/{entry_id}/notes")
+def notes(entry_id: int, body: NotesIn, session: Session = Depends(get_session)) -> dict:
+    entry, texts = _rewrite(session, entry_id, lambda text: task_lines.annotate(text, body.line, body.text, body.notes))
+    return {**_one(session, entry), **texts}
+
+
+@router.post("/{entry_id}/move")
+def move(entry_id: int, body: MoveIn, session: Session = Depends(get_session)) -> dict:
+    entry, texts = _rewrite(session, entry_id, lambda text: task_lines.move(text, body.line, body.text, body.target_line, body.target_text, body.after))
     return {**_one(session, entry), **texts}
 
 

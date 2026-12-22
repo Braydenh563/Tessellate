@@ -10,5 +10,7 @@ def test_the_graph_legend_entry_sits_on_the_target_floor():
 
 
 def test_the_packages_head_is_the_pane_head_size():
-    css = (CSS / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    assert "#settings-modal #settings-extras .fold-help-wrap > .settings-fold > summary > .help-head > .inline-h3 {\n  font-size: var(--text-body);" in css
+    """The page has the pane title every other page has (it was a fold's own small head, resized by a rule of its own)."""
+    html = (CSS.parent / "surfaces/settings.html").read_text(encoding="utf-8")
+    head = html.split('data-dock-name="settings-extras"', 1)[0].rsplit("<div", 1)[1]
+    assert "settings-pane-title" in head

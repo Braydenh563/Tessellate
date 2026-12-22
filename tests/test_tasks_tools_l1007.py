@@ -88,3 +88,23 @@ def test_the_tools_are_cue_offered_and_the_write_asks_first(app_state):
     assert "edit_tasks" in tool_sets.WRITE_TOOLS and "edit_tasks" in tool_sets.CHANGE_TOOLS
     assert tools.TOOLS["edit_tasks"].skill_only and tools.TOOLS["list_tasks"].skill_only
     assert "list_tasks" not in {t["function"]["name"] for t in tools.ollama_tools()}
+
+
+def test_edit_tasks_renames_prioritises_and_deletes(app_state, session):
+    trip = note(session, TRIP)
+    run(session, "edit_tasks", action="priority", note_id=trip.id, task="book flights", priority="high")
+    assert "- [ ] book flights !high\n" in text_of(session, trip)
+    run(session, "edit_tasks", action="rename", note_id=trip.id, task="book flights", text="book trains")
+    assert "- [ ] book trains !high\n" in text_of(session, trip)
+    run(session, "edit_tasks", action="priority", note_id=trip.id, task="trains", priority="normal")
+    assert "- [ ] book trains\n" in text_of(session, trip)
+    gone = run(session, "edit_tasks", action="delete", note_id=trip.id, task="pack")
+    assert "error" not in gone
+    assert "pack" not in text_of(session, trip) and "passport" not in text_of(session, trip)
+
+
+def test_edit_tasks_refuses_a_bad_priority_and_an_empty_rename(app_state, session):
+    trip = note(session, TRIP)
+    assert "error" in run(session, "edit_tasks", action="priority", note_id=trip.id, task="pack", priority="urgent")
+    assert "error" in run(session, "edit_tasks", action="priority", note_id=trip.id, task="pack")
+    assert "error" in run(session, "edit_tasks", action="rename", note_id=trip.id, task="pack", text="  ")

@@ -296,7 +296,7 @@ def test_a_moved_task_takes_its_sub_tasks_its_marks_and_its_reminders(client):
     away = _note(client, "# Away\n\n- [ ] Book\n\nLast words.")
     eid, to = trip["id"], away["id"]
     made = _soon(client, "Tape", eid)
-    out = client.post(f"/note-tasks/{eid}/move", json={"line": 2, "text": "Pack", "to_entry": to})
+    out = client.post(f"/note-tasks/{eid}/to-note", json={"line": 2, "text": "Pack", "to_entry": to})
     assert out.status_code == 200, out.text
     now = client.get(f"/entries/{eid}").json()
     assert now["content"] == "# Trip\n\n- [ ] Fly"
@@ -307,11 +307,11 @@ def test_a_moved_task_takes_its_sub_tasks_its_marks_and_its_reminders(client):
     assert _reminder(client, made["id"])["entry_id"] == to
     client.put(f"/reminders/{made['id']}", json={"entry_id": eid, "restore": True})
     assert _reminder(client, made["id"])["entry_id"] == eid
-    refused = client.post(f"/note-tasks/{eid}/move", json={"line": 2, "text": "Fly", "to_entry": 99999})
+    refused = client.post(f"/note-tasks/{eid}/to-note", json={"line": 2, "text": "Fly", "to_entry": 99999})
     assert refused.status_code == 404
     now = client.get(f"/entries/{eid}").json()
     assert "Fly" in now["content"]
-    refused = client.post(f"/note-tasks/{eid}/move", json={"line": 2, "text": "Fly", "to_entry": eid})
+    refused = client.post(f"/note-tasks/{eid}/to-note", json={"line": 2, "text": "Fly", "to_entry": eid})
     assert refused.status_code == 422
 
 
@@ -320,3 +320,46 @@ def test_a_sub_task_moved_out_becomes_a_task_of_its_own():
     block = task_lines.block(text, 1, "Tape")
     assert block == ["- [ ] Tape", "  - [ ] Roll"]
     assert task_lines.add_block("# Empty\n", block) == "# Empty\n\n- [ ] Tape\n  - [ ] Roll"
+
+
+def test_a_task_carries_the_indented_words_under_it_as_its_notes():
+    note = "- [ ] Paint\n  Two coats.\n  Matt.\n  - [ ] Sand\n- [ ] Sweep"
+    paint, sweep = task_lines.parse(note)
+    assert paint["notes"] == "Two coats.\nMatt."
+    assert paint["children"][0]["notes"] == "" and sweep["notes"] == ""
+
+
+def test_notes_are_written_under_the_task_and_cleared_with_nothing():
+    note = "- [ ] Paint\n  old\n  - [ ] Sand\n- [ ] Sweep"
+    said = task_lines.annotate(note, 0, "Paint", "Two coats.\n\n  Matt.")
+    assert said == "- [ ] Paint\n  Two coats.\n    Matt.\n  - [ ] Sand\n- [ ] Sweep"
+    assert task_lines.annotate(said, 0, "Paint", "") == "- [ ] Paint\n  - [ ] Sand\n- [ ] Sweep"
+    for bad in ("- [ ] a box", "```"):
+        with pytest.raises(ValueError):
+            task_lines.annotate(note, 0, "Paint", bad)
+
+
+def test_a_task_moves_with_its_notes_and_sub_tasks_among_its_siblings():
+    note = "# P\n\n- [ ] a\n  words\n  - [ ] a1\n    more\n- [ ] b\n- [ ] c"
+    assert task_lines.move(note, 6, "b", 2, "a") == "# P\n\n- [ ] b\n- [ ] a\n  words\n  - [ ] a1\n    more\n- [ ] c"
+    assert task_lines.move(note, 2, "a", 7, "c", after=True) == "# P\n\n- [ ] b\n- [ ] c\n- [ ] a\n  words\n  - [ ] a1\n    more"
+    with pytest.raises(ValueError):
+        task_lines.move(note, 4, "a1", 6, "b")
+    with pytest.raises(ValueError):
+        task_lines.move(note, 2, "a", 4, "a1")
+
+
+def test_a_new_task_and_a_delete_keep_notes_with_their_task():
+    note = "- [ ] a\n  - [ ] a1\n    words\n\nAfter."
+    assert task_lines.add(note, "b").startswith("- [ ] a\n  - [ ] a1\n    words\n- [ ] b\n")
+    assert task_lines.add(note, "a2", (0, "a")) == "- [ ] a\n  - [ ] a1\n    words\n  - [ ] a2\n\nAfter."
+    assert task_lines.remove(note, 1, "a1") == "- [ ] a\n\nAfter."
+
+
+def test_move_and_notes_through_the_routes(client):
+    eid = _note(client, "- [ ] a\n- [ ] b")["id"]
+    noted = client.post(f"/note-tasks/{eid}/notes", json={"line": 1, "text": "b", "notes": "why"})
+    assert noted.json()["content"] == "- [ ] a\n- [ ] b\n  why"
+    moved = client.post(f"/note-tasks/{eid}/move", json={"line": 1, "text": "b", "target_line": 0, "target_text": "a"})
+    assert moved.json()["content"] == "- [ ] b\n  why\n- [ ] a"
+    assert moved.json()["before"] == "- [ ] a\n- [ ] b\n  why"

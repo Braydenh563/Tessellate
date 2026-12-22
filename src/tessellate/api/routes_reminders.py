@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 
 from tessellate.api import paging, reminder_events
 from tessellate.api.downloads import attachment_headers
-from tessellate.api.reminder_calendar import complete_or_refuse, ics_fold, reject_if_off_the_calendar, same_instant
+from tessellate.api.reminder_calendar import complete_or_refuse, ics_fold, reject_if_off_the_calendar
 from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
 from tessellate.api.schemas import not_blank
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
 
-from tessellate.ai import recognise as rec
+from tessellate.ai import adapt_answers_use, recognise as rec
 from tessellate.ai import recognise_reminders, reminder_detail
 from tessellate.core import activity, deps, ics_import, reminder_token
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
@@ -102,8 +102,10 @@ class ReminderUpdate(DetailEdit):
     #: reminder is what gets snoozed), so the past-date rule must not refuse it.
     restore: bool = False
     #: The note it is about: a task moved to another note takes its reminder
-    #: with it (`/note-tasks/{id}/move`), and Undo and Redo put it back.
+    #: with it (`/note-tasks/{id}/to-note`), and Undo and Redo put it back.
     entry_id: int | None = None
+    #: A snooze, so the hour it was put off teaches the suggested times (L-chat-2238).
+    snoozed: bool = False
 
     @field_validator("text")
     @classmethod
@@ -722,15 +724,6 @@ def _tick_its_task(session: Session, reminder) -> None:
     task_of_reminder(session, reminder)
 
 
-def _apply_done(session: Session, reminder, done: bool | None, tz_offset_minutes: int) -> None:
-    """`done` from a PUT. Done on a repeating reminder rolls it to its next time, as `/complete` does (L-general-664)."""
-    if done and not reminder.done and reminder.recurring not in (None, "none"):
-        reminder_repo.complete(session, reminder, tz_offset_minutes)
-    elif done is not None and done != reminder.done:
-        reminder.done = done
-        log_action(session, "edited", "reminder", reminder.id, "done" if done else "reopened")
-
-
 def _move_start(reminder, body: ReminderUpdate) -> None:
     """A new start. Its own time handed back (the edit form's minute) changes nothing, so a
     rule's chosen day (`repeat_day`) and its seconds stay."""
@@ -772,7 +765,7 @@ def update_reminder(
     for field, value in reminder_detail.stored_edit(body.model_dump(exclude_unset=True)).items():
         setattr(reminder, field, value)
     was_done = reminder.done
-    _apply_done(session, reminder, body.done, tz_offset_minutes)
+    reminder_events.apply_done(session, reminder, body.done, tz_offset_minutes, body.snoozed)
     session.commit()
     if reminder.done != was_done:
         _tick_its_task(session, reminder)
@@ -796,7 +789,7 @@ def complete_reminder(
     409 and nothing rolls, so one occurrence is never skipped. The 409 carries
     the reminder as it is now, so the caller can say where it went."""
     reminder = _writable(session, reminder_id)
-    if expected_due_at and not same_instant(expected_due_at, reminder.due_at):
+    if expected_due_at and not reminder_events.same_instant(expected_due_at, reminder.due_at):
         raise HTTPException(status_code=409, detail={
             "message": "That reminder already moved on. Reload to see it.",
             "reminder": _to_out(session, reminder),
@@ -804,6 +797,7 @@ def complete_reminder(
     was = reminder.due_at.isoformat()
     complete_or_refuse(session, reminder, tz_offset_minutes)
     session.commit()
+    adapt_answers_use.acted(session, reminder.entry_id, "done", tz_offset_minutes)
     if reminder.done:
         _tick_its_task(session, reminder)
     return {**_to_out(session, reminder), "was_due_at": was}
@@ -846,6 +840,7 @@ def act_from_notification(
     else:
         reminder_repo.snooze(session, reminder, NOTIFICATION_SNOOZE)
     session.commit()
+    adapt_answers_use.acted(session, reminder.entry_id, body.action, body.tz_offset_minutes)
     return {"ok": True, "action": body.action}
 
 

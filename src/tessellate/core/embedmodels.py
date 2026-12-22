@@ -38,10 +38,20 @@ import shutil
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from tessellate.core import egress
+from tessellate.core import bundled, egress
+from tessellate.core.embedmodels_table import (  # noqa: F401  (re-exported: callers and tests read them here)
+    CONFIG_FILES,
+    EMBED_MODELS,
+    EMBED_MODELS_BY_ID,
+    EMBED_MODELS_BY_REPO,
+    OLLAMA_EMBED_MODELS,
+    OLLAMA_EMBED_MODELS_BY_NAME,
+    EmbedModel,
+    OnnxBuild,
+)
 
 logger = logging.getLogger("tessellate.embedmodels")
 
@@ -65,309 +75,6 @@ def backend_name(value: object) -> str:
     built-in one for anything else (an old "sentence-transformers" included),
     which is what every `!= "ollama"` check already read it as."""
     return "ollama" if value == "ollama" else BUILTIN_BACKEND
-
-
-@dataclass(frozen=True)
-class OnnxBuild:
-    """Where a model's ONNX files are and how fastembed reads them.
-
-    `source` is the Hub repo the files come from (fastembed's own export,
-    `Qdrant/...`, for most of the catalogue); `model_file` and `extra_files`
-    are what a snapshot must hold besides its tokenizer and config. `pooling`
-    is empty for a model fastembed knows by name, else how the loader
-    registers it ("CLS", "MEAN"), with `dim` its width.
-
-    `revision` and `sha256` pin a catalogue build (L-world-class-320, T23):
-    the commit it is fetched at and each weight file's sha256 (the Hub's LFS
-    oid, read 2026-11-21). A typed repo has neither: it is fetched at `main`."""
-
-    source: str
-    model_file: str = "onnx/model.onnx"
-    extra_files: tuple[str, ...] = ()
-    pooling: str = ""
-    dim: int = 0
-    revision: str = ""
-    sha256: tuple[tuple[str, str], ...] = ()
-
-
-#: The small files every snapshot is fetched with: fastembed reads the
-#: tokenizer from these, and a Pooling config says how a typed model pools.
-CONFIG_FILES = ("config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "1_Pooling/config.json")
-
-
-@dataclass(frozen=True)
-class EmbedModel:
-    """One embedding model, and the honest description of the trade."""
-
-    #: Stable id used by the API. Never a repo id from the client.
-    id: str
-    #: The HuggingFace repo. Only ever read from this file.
-    repo: str
-    label: str
-    #: What choosing it buys, in the user's terms.
-    about: str
-    #: Rough download size, so nobody starts one by accident on a phone tether.
-    size: str
-    #: True for the one the app loads unless told otherwise.
-    default: bool = False
-    #: INBOX 700's facts, shown on the row: parameters, languages, how much
-    #: text one vector reads, and the licence as its repository states it
-    #: (each read from the Hub's own metadata, 2026-10-06).
-    params: str = ""
-    languages: str = "English"
-    context: str = "512 tokens"
-    licence: str = ""
-    #: One line: who should pick it.
-    best_for: str = ""
-    #: Whether the app may fetch and switch to it in one press. Only for a
-    #: licence that allows it (Apache-2.0, MIT) **and** a model that loads
-    #: without running code from its repository; anything else links to
-    #: `terms_url` and says why.
-    one_press: bool = True
-    terms_url: str = ""
-    why_not: str = ""
-    #: Put in front of every text this model embeds. The E5 family and
-    #: nomic were trained with one; without it their matches are measurably
-    #: worse. One prefix for notes and questions alike: the app embeds both
-    #: through one call, and the symmetric form is the one E5's card names
-    #: for similarity between texts of the same kind.
-    prefix: str = ""
-    #: The ONNX build fastembed runs (`build_for`); None for a typed repo,
-    #: whose files are read from its own snapshot.
-    onnx: OnnxBuild | None = None
-
-
-#: The allowlist, and the catalogue Settings, Models offers (INBOX 700, the
-#: owner: "add more embedding model options ... research the best ones
-#: available today"). Each entry answers a different question: the sane
-#: default, very little disk, long notes, many languages, the best matches a
-#: laptop can run. Ordered small to large so the list reads as a trade.
-EMBED_MODELS: tuple[EmbedModel, ...] = (
-    EmbedModel(
-        id="minilm",
-        repo="sentence-transformers/all-MiniLM-L6-v2",
-        label="MiniLM L6 (English)",
-        about="Smaller and quicker, and a little blunter about what counts as "
-        "similar. The one to keep on a machine that is short of disk.",
-        size="~90 MB",
-        params="22M",
-        context="256 tokens",
-        licence="Apache-2.0",
-        best_for="An old or small machine: the fastest here, a little less precise.",
-        onnx=OnnxBuild(
-            "Qdrant/all-MiniLM-L6-v2-onnx",
-            "model.onnx",
-            revision="d13954661f83248295ba75c1ed411eef3b7b936e",
-            sha256=(("model.onnx", "bbd7b466f6d58e646fdc2bd5fd67b2f5e93c0b687011bd4548c420f7bd46f0c5"),),
-        ),
-    ),
-    EmbedModel(
-        id="bge-small",
-        repo="BAAI/bge-small-en-v1.5",
-        label="BGE Small (English)",
-        about="The default. Fast enough to embed a note as you save it, and "
-        "good enough that searching by meaning beats searching by keyword.",
-        size="~67 MB",
-        default=True,
-        params="33M",
-        licence="MIT",
-        best_for="Most notebooks in English: quick on any laptop, good matches.",
-        onnx=OnnxBuild(
-            "Qdrant/bge-small-en-v1.5-onnx-Q",
-            "model_optimized.onnx",
-            revision="aa8f8b060edb00e03bfdd08813a2949946c8ba55",
-            sha256=(("model_optimized.onnx", "51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431"),),
-        ),
-    ),
-    EmbedModel(
-        id="me5-small",
-        repo="intfloat/multilingual-e5-small",
-        label="Multilingual E5 Small",
-        about="About a hundred languages in a small model, so notes in "
-        "several languages find each other.",
-        size="~470 MB",
-        params="118M",
-        languages="About 100 languages",
-        licence="MIT",
-        best_for="Notes in more than one language on an ordinary laptop.",
-        prefix="query: ",
-        onnx=OnnxBuild(
-            "intfloat/multilingual-e5-small",
-            pooling="MEAN",
-            dim=384,
-            revision="614241f622f53c4eeff9890bdc4f31cfecc418b3",
-            sha256=(("onnx/model.onnx", "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665"),),
-        ),
-    ),
-    EmbedModel(
-        id="bge-base",
-        repo="BAAI/bge-base-en-v1.5",
-        label="BGE Base (English)",
-        about="Noticeably better matches on long notes, at roughly three times "
-        "the size and about twice the time to embed one.",
-        size="~220 MB",
-        params="110M",
-        licence="MIT",
-        best_for="English notes when better matches are worth a slower save.",
-        onnx=OnnxBuild(
-            "Qdrant/bge-base-en-v1.5-onnx-Q",
-            "model_optimized.onnx",
-            revision="199291fdd1aa89faf9c20b722dc72ad5e17aa0d0",
-            sha256=(("model_optimized.onnx", "4e556722bc4f65716c544c8a931f1e90fb3f866e5741fd93a96f051d673339c7"),),
-        ),
-    ),
-    EmbedModel(
-        id="nomic-v1.5",
-        repo="nomic-ai/nomic-embed-text-v1.5",
-        label="Nomic Embed Text v1.5 (English)",
-        about="Reads up to 8,000 tokens at once, so a long note is one vector "
-        "of the whole rather than of its start.",
-        size="~550 MB",
-        params="137M",
-        context="8,192 tokens",
-        licence="Apache-2.0",
-        best_for="Long notes and documents in English.",
-        one_press=False,
-        terms_url="https://huggingface.co/nomic-ai/nomic-embed-text-v1.5",
-        why_not="Not offered built in yet. The same model is nomic-embed-text in Ollama.",
-        prefix="search_query: ",
-        onnx=OnnxBuild(
-            "nomic-ai/nomic-embed-text-v1.5",
-            revision="e9b6763023c676ca8431644204f50c2b100d9aab",
-            sha256=(("onnx/model.onnx", "147d5aa88c2101237358e17796cf3a227cead1ec304ec34b465bb08e9d952965"),),
-        ),
-    ),
-    EmbedModel(
-        id="qwen3-0.6b",
-        repo="Qwen/Qwen3-Embedding-0.6B",
-        label="Qwen3 Embedding 0.6B",
-        about="The best matches here on the public benchmarks, in over a "
-        "hundred languages, at the cost of memory and a slower save.",
-        size="~2.4 GB",
-        params="596M",
-        languages="Over 100 languages",
-        context="32,768 tokens",
-        licence="Apache-2.0",
-        best_for="The best matches, with 8 GB of memory or more to spare.",
-        onnx=OnnxBuild(
-            "Qdrant/Qwen3-Embedding-0.6B-onnx",
-            extra_files=("onnx/model.onnx_data",),
-            revision="af95f2c416ffe9379369ad64f9113e865db6112c",
-            sha256=(
-                ("onnx/model.onnx", "754d6ba1c7a323d7b3af0d85b8268f8b716b0cd362ce73295e0f71d3dd831639"),
-                ("onnx/model.onnx_data", "15d02a315e3b95296700c73d72a436e79facf4e17d919345bed730e98433bcb4"),
-            ),
-        ),
-    ),
-    EmbedModel(
-        id="bge-m3",
-        repo="BAAI/bge-m3",
-        label="BGE M3 (multilingual)",
-        about="A large multilingual model that reads long notes whole.",
-        size="~2.3 GB",
-        params="568M",
-        languages="Over 100 languages",
-        context="8,192 tokens",
-        licence="MIT",
-        best_for="Long notes in many languages on a well-equipped machine.",
-        onnx=OnnxBuild(
-            "BAAI/bge-m3",
-            extra_files=("onnx/model.onnx_data", "onnx/Constant_7_attr__value"),
-            pooling="CLS",
-            dim=1024,
-            revision="5617a9f61b028005a4858fdac845db406aefb181",
-            sha256=(
-                ("onnx/model.onnx", "f84251230831afb359ab26d9fd37d5936d4d9bb5d1d5410e66442f630f24435b"),
-                ("onnx/model.onnx_data", "1eebfb28493f67bba03ce0ef64bfdc7fc5a3bd9d7493f818bb1d78cd798416b4"),
-                ("onnx/Constant_7_attr__value", "cdf16f72c5d07b36484056e601ed9687f78477e5d85cee85a34f2406b7fb5906"),
-            ),
-        ),
-    ),
-    EmbedModel(
-        id="embeddinggemma",
-        repo="google/embeddinggemma-300m",
-        label="EmbeddingGemma 300M",
-        about="Google's small multilingual model, strong for its size.",
-        size="~1.2 GB",
-        params="303M",
-        languages="Over 100 languages",
-        context="2,048 tokens",
-        licence="Gemma terms",
-        best_for="Multilingual notes, once you have accepted Google's terms.",
-        one_press=False,
-        terms_url="https://ai.google.dev/gemma/terms",
-        why_not="Under Google's Gemma terms, not an open licence: accept them on the Hub first, then use embeddinggemma in Ollama.",
-        onnx=OnnxBuild(
-            "onnx-community/embeddinggemma-300m-ONNX",
-            extra_files=("onnx/model.onnx_data",),
-            revision="5090578d9565bb06545b4552f76e6bc2c93e4a66",
-            sha256=(
-                ("onnx/model.onnx", "ea91fd315a7c152d427d231746f0f811a1ac93beaba656abfdf2b24e091265e4"),
-                ("onnx/model.onnx_data", "ef835ae565d8695236652475903078e8ed794c7c35faf1164d78ec3238e8a88d"),
-            ),
-        ),
-    ),
-)
-
-EMBED_MODELS_BY_ID = {model.id: model for model in EMBED_MODELS}
-EMBED_MODELS_BY_REPO = {model.repo: model for model in EMBED_MODELS}
-DEFAULT_REPO = next(model.repo for model in EMBED_MODELS if model.default)
-
-
-@dataclass(frozen=True)
-class OllamaEmbedModel:
-    """An embedding model Ollama serves, by its Ollama name."""
-
-    name: str
-    label: str
-    size: str
-    languages: str
-    context: str
-    licence: str
-    best_for: str
-    one_press: bool = True
-    terms_url: str = ""
-    why_not: str = ""
-
-
-#: Through Ollama: the model lives in Ollama, so Tessellate stays near 100 MB
-#: of memory. Licences are the upstream repositories' (read on the Hub,
-#: 2026-10-06); sizes are Ollama's library pages'.
-OLLAMA_EMBED_MODELS: tuple[OllamaEmbedModel, ...] = (
-    OllamaEmbedModel(
-        "granite-embedding", "Granite Embedding 30M", "~63 MB", "English", "512 tokens",
-        "Apache-2.0", "The smallest here: a quick English index with Ollama.",
-    ),
-    OllamaEmbedModel(
-        "nomic-embed-text", "Nomic Embed Text", "~274 MB", "English", "8,192 tokens",
-        "Apache-2.0", "Long English notes, and the usual Ollama choice.",
-    ),
-    OllamaEmbedModel(
-        "qwen3-embedding:0.6b", "Qwen3 Embedding 0.6B", "~639 MB", "Over 100 languages",
-        "32,768 tokens", "Apache-2.0", "The best matches through Ollama on a laptop.",
-    ),
-    OllamaEmbedModel(
-        "mxbai-embed-large", "mxbai Embed Large", "~670 MB", "English", "512 tokens",
-        "Apache-2.0", "Precise English matches on short notes.",
-    ),
-    OllamaEmbedModel(
-        "bge-m3", "BGE M3", "~1.2 GB", "Over 100 languages", "8,192 tokens",
-        "MIT", "Long notes in many languages.",
-    ),
-    OllamaEmbedModel(
-        "snowflake-arctic-embed2", "Snowflake Arctic Embed 2", "~1.2 GB", "About 75 languages",
-        "8,192 tokens", "Apache-2.0", "Multilingual search with long context.",
-    ),
-    OllamaEmbedModel(
-        "embeddinggemma", "EmbeddingGemma", "~622 MB", "Over 100 languages", "2,048 tokens",
-        "Gemma terms", "Multilingual notes, once you have accepted Google's terms.",
-        one_press=False,
-        terms_url="https://ai.google.dev/gemma/terms",
-        why_not="Under Google's Gemma terms, not an open licence: read them, then pull it in Ollama and pick it below.",
-    ),
-)
-
-OLLAMA_EMBED_MODELS_BY_NAME = {model.name: model for model in OLLAMA_EMBED_MODELS}
 
 
 def prefix_for(repo: str) -> str:
@@ -405,6 +112,8 @@ def catalogue() -> list[dict]:
                 "missing": health["missing"],
                 "state": snapshot_state(model.repo),
                 "on_disk": disk_size_of(model.repo),
+                "bundled": bundled_copy(model.repo) is not None,
+                "own_copy": _model_dir(model).is_dir(),
             }
         )
     rows.extend(
@@ -428,6 +137,8 @@ def catalogue() -> list[dict]:
             "missing": [],
             "state": "absent",
             "on_disk": "",
+            "bundled": False,
+            "own_copy": False,
         }
         for model in OLLAMA_EMBED_MODELS
     )
@@ -463,6 +174,10 @@ class DownloadState:
     #: The app began this one itself because the files on disk were
     #: incomplete (`repair`), so the row says "Repairing", not "Downloading".
     repair: bool = False
+    #: What to do once a newer version's files have all matched (`start_newer`).
+    landed: Callable[[], None] | None = None
+    #: The step's last words after `landed`, in place of "Pick it under ...".
+    landed_words: str = ""
 
 
 _state = DownloadState()
@@ -515,12 +230,18 @@ def _typed_build(repo: str) -> OnnxBuild:
     return OnnxBuild(repo, model_file, (f"{model_file}_data",) if split else ())
 
 
+def at_pin(build: OnnxBuild, pin: bundled.Pin) -> OnnxBuild:
+    """`build` at a newer commit of the same repository, every file checked."""
+    return replace(build, revision=pin.revision, sha256=tuple((item.name, item.sha256) for item in pin.files))
+
+
 def build_for(repo: str) -> OnnxBuild:
     """The ONNX build a built-in model runs from: the catalogue's, or a typed
     repo's own files."""
     entry = EMBED_MODELS_BY_REPO.get(repo)
     if entry is not None and entry.onnx is not None:
-        return entry.onnx
+        newer = bundled.adopted(bundled.SEARCH_MODEL) if entry.id == bundled.SEARCH_MODEL else None
+        return at_pin(entry.onnx, newer) if newer is not None else entry.onnx
     return _typed_build(repo)
 
 
@@ -533,6 +254,13 @@ def _model_dir(model: EmbedModel) -> Path:
     return _folder_for((model.onnx or build_for(model.repo)).source)
 
 
+def bundled_copy(repo: str) -> Path | None:
+    """The copy of `repo` that came with the app (LEDGER 2900), or None: the
+    search model in a packaged build, nothing in a source checkout."""
+    default = EMBED_MODELS_BY_ID[bundled.SEARCH_MODEL]
+    return bundled.folder(bundled.SEARCH_MODEL) if repo == default.repo else None
+
+
 def snapshot_state(repo: str) -> str:
     """"ready" when a snapshot holds the model's ONNX file and its config,
     "partial" when the cache folder exists without them (the folder an
@@ -543,6 +271,8 @@ def snapshot_state(repo: str) -> str:
     alone fail with `EmbeddingCacheBroken` and the person is told to reinstall
     (INBOX 1288)."""
     build = build_for(repo)
+    if bundled_copy(repo) is not None:
+        return "ready"
     if not _folder_for(build.source).is_dir():
         return "absent"
     for snapshot in _snapshots(build.source):
@@ -561,6 +291,8 @@ def is_downloaded(repo: str) -> bool:
 def disk_size_of(repo: str) -> str:
     """What the model's cache folder takes on disk, in words, or "" for none."""
     folder = model_folder(repo)
+    if not folder.is_dir():
+        folder = bundled_copy(repo) or folder
     return _human_size(_dir_size(folder)) if folder.is_dir() else ""
 
 
@@ -723,6 +455,19 @@ def _snapshot_missing(snapshot: Path, build: OnnxBuild, floor: int) -> list[str]
 
 
 def cache_health(repo: str) -> dict:
+    """Whether `repo` can load: `_downloaded_health`, or `complete` when the app
+    came with it, whatever state a downloaded copy is in."""
+    if bundled_copy(repo) is not None:
+        return {"state": "complete", "missing": []}
+    return _downloaded_health(repo)
+
+
+def downloaded_whole(repo: str) -> bool:
+    """Whether the person has a whole copy of `repo` of their own, whatever came with the app."""
+    return _downloaded_health(repo)["state"] == "complete"
+
+
+def _downloaded_health(repo: str) -> dict:
     """Whether `repo`'s cache can load: `absent` (no folder), `complete`, or
     `incomplete` with `missing` naming what is not there (101c).
 
@@ -755,15 +500,21 @@ def cache_health(repo: str) -> dict:
 
 def snapshot_path(repo: str) -> Path | None:
     """The whole snapshot fastembed loads `repo` from, or None: the folder the
-    loader hands over, so a load never touches the network."""
+    loader hands over, so a load never touches the network.
+
+    A download at the pinned commit first, then the copy that came with the app,
+    then a download from before the pin."""
     build = build_for(repo)
-    if cache_health(repo)["state"] != "complete":
-        return None
+    shipped = bundled_copy(repo)
+    if _downloaded_health(repo)["state"] != "complete":
+        return shipped
     floor = _weights_floor(repo)
     #: The pinned commit's snapshot first (L-world-class-320): one fetched
     #: from `main` before the pin stays usable until the verified one is there.
     snapshots = sorted(_snapshots(build.source), key=lambda snap: snap.name != build.revision)
-    return next((snap for snap in snapshots if not _snapshot_missing(snap, build, floor)), None)
+    if shipped is not None:
+        snapshots = [snap for snap in snapshots if snap.name == build.revision]
+    return next((snap for snap in snapshots if not _snapshot_missing(snap, build, floor)), shipped)
 
 
 def _read_json(path: Path) -> dict:
@@ -806,13 +557,16 @@ def fetch(repo: str, build: OnnxBuild | None = None) -> None:
     from huggingface_hub import snapshot_download
 
     build = build or build_for(repo)
+    #: The model the app is pinned to is in a public repository, so its request never
+    #: carries the person's token. False, not None: None lets the library look for one.
+    public = build.source == bundled.pins()[bundled.SEARCH_MODEL].source
     with egress.purpose(f"Downloading the embedding model {repo}"):
         snapshot_download(
             repo_id=build.source,
             allow_patterns=[build.model_file, *build.extra_files, *CONFIG_FILES],
             cache_dir=str(cache_root()),
             revision=build.revision or None,
-            token=hub_token() or None,
+            token=False if public else hub_token() or None,
         )
 
 
@@ -1014,7 +768,7 @@ def _arrival_problem(model: EmbedModel) -> str:
     Verified, not assumed (INBOX 700, "Reinstall re-downloads and verifies"):
     the weights must be in the snapshot, and a pinned build's must hash to
     its pins (L-world-class-320)."""
-    arrived = cache_health(model.repo)
+    arrived = _downloaded_health(model.repo)
     if arrived["state"] != "complete":
         gaps = ", ".join(arrived["missing"][:3]) or "its files"
         return f"{model.label} arrived without {gaps}. Reinstall fetches it again."
@@ -1049,6 +803,11 @@ def _run_download(model: EmbedModel) -> None:
                 if problem:
                     _state.outcome = "failed"
                     _state.step = problem
+                    return
+                if _state.landed is not None:
+                    _state.landed()
+                    _state.outcome = "completed"
+                    _state.step = _state.landed_words
                     return
                 _state.outcome = "completed"
                 _state.step = (
@@ -1121,8 +880,9 @@ def reinstall(model_id: str) -> tuple[bool, str]:
     return start(model_id)
 
 
-def start(model_id: str) -> tuple[bool, str]:
-    """Begin a download. Returns (started, message). Never raises on a bad id."""
+def start(model_id: str, landed: Callable[[], None] | None = None) -> tuple[bool, str]:
+    """Begin a download. Returns (started, message). Never raises on a bad id.
+    `landed` runs once the files are here, for a model search is waiting for."""
     model = EMBED_MODELS_BY_ID.get(model_id)
     if model is None:
         return False, "No such embedding model."
@@ -1134,10 +894,21 @@ def start(model_id: str) -> tuple[bool, str]:
             "arrives with “Search by meaning” in Settings, Packages. Install "
             "that first."
         )
-    return _begin_download(model)
+    build = replace(model, onnx=build_for(model.repo))
+    return _begin_download(build, landed=landed, words=f"{model.label} is back, and search by meaning uses it.")
 
 
-def _begin_download(model: EmbedModel, repair: bool = False) -> tuple[bool, str]:
+def start_newer(pin: bundled.Pin, landed: Callable[[], None]) -> tuple[bool, str]:
+    """Fetch the search model at a newer pin; `landed` runs once every file matched
+    its hash, before anything reads the new copy."""
+    model = EMBED_MODELS_BY_ID[pin.id]
+    words = f"The newer {model.label} is in use. Your notes don't need indexing again."
+    return _begin_download(replace(model, onnx=at_pin(model.onnx, pin)), landed=landed, words=words)
+
+
+def _begin_download(
+    model: EmbedModel, repair: bool = False, landed: Callable[[], None] | None = None, words: str = ""
+) -> tuple[bool, str]:
     with _lock:
         if _state.running:
             return False, "Another model is already downloading."
@@ -1150,6 +921,8 @@ def _begin_download(model: EmbedModel, repair: bool = False) -> tuple[bool, str]
         _state.log = []
         _state.started = time.time()
         _state.cancel_requested = False
+        _state.landed = landed
+        _state.landed_words = words
     _spawn_download(model)
     return True, f"{repair_title(model.label) if repair else 'Downloading ' + model.label}."
 
@@ -1338,11 +1111,16 @@ def remove(model_id: str) -> tuple[bool, str]:
     if _state.running and _state.model_id == model.id:
         return False, "That model is downloading right now."
     #: Never the one search uses (INBOX 700): switch first, then remove.
-    if _in_use(model.repo):
+    shipped = bundled_copy(model.repo) is not None
+    if shipped and not _model_dir(model).is_dir():
+        return False, f"{model.label} comes with the app, so it stays. Turn search by meaning off in Settings, Packages."
+    if _in_use(model.repo) and not shipped:
         return False, f"{model.label} is in use for search: switch to another model first, then remove it."
     cleared, message = _clear_directory(model)
     if not cleared:
         return False, message
+    if shipped:
+        return True, f"Your copy of {model.label} is removed. The one that came with the app takes over."
     return True, f"{model.label} removed. Downloading it again is one click."
 
 

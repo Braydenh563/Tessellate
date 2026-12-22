@@ -10,6 +10,7 @@ so both paths say the same thing.
 - the bin ("what's in my bin", `manager.list_deleted_entries`);
 - earlier chats ("what did we talk about last time", the `search_chat_history` tool);
 - how two notes are related ("how are japan trip and kyoto ideas related", `path_between`);
+- what is owed and promised, both ways ("what do I owe people", `promises_ask`);
 - where the notebook is exported (no tool: a hand-off to Settings).
 
 Two more are said only when no model runs (`answer(..., model=False)`), because
@@ -176,4 +177,6 @@ def answer(session: Session, question: str, *, model: bool = False) -> str | Non
     for pattern, reader, bare in _READERS:
         if (found := pattern.match(text)) and not (bare and model):
             return reader(session, found)
-    return None
+    from tessellate.ai import promises_ask
+
+    return promises_ask.answer(session, text)

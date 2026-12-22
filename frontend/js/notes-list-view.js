@@ -1,20 +1,6 @@
 // notes-list-view.js: notes list view modes and expand rows, out of notes-list.js (L-world-class-914 size cap).
 // Classic script, loaded right after notes-list.js, so top-level order is unchanged.
 
-// Which page (1-based) a note lands on in the Notes list's *current*
-// filter/sort: the arithmetic half of BACKLOG §77 item 2. "All notes" (no
-// pagination) always answers page 1, since there is only one. Returns null
-// for a note the current filters would hide entirely (a category filter
-// excluding it, say): a page number for a note that isn't in the list
-// would be a lie, not an answer.
-function resolveNotePage(id) {
-  if (notesPageSize === "all") return 1;
-  const order = orderedNotesForCurrentView();
-  const index = order.findIndex(([entry]) => entry.id === id);
-  if (index === -1) return null;
-  return Math.floor(index / Number(notesPageSize)) + 1;
-}
-
 //: Rows or cards.
 //:
 //: **Cards is the default, by direct instruction**, "maybe make the cards
@@ -326,6 +312,13 @@ noteWindow.reused = (entry, depth, build) => {
 };
 
 //: `appendOnly` (a page arriving into a long list) draws nothing unless the rows can be added.
+function noteListScope() {
+  if (draftsOnly) return "Drafts";
+  if (favouritesOnly) return "Favourites";
+  if (activeCategory) return `${activeCategory} notes`;
+  return noteSearch === "tag:meeting" ? "Meetings" : "All notes";
+}
+
 function renderEntries(appendOnly = false) {
   if (!$("tab-notes").classList.contains("hidden") && ($("entry-list").dataset.stale || window.notesSidebarOwed)) renderSidebar();
   //: A card is drawn by `entryItem` (entry-card.js: lazy, for the boot gzip ratchet), fetched
@@ -410,15 +403,7 @@ function renderEntries(appendOnly = false) {
   // status-bar note count): this heading used to say "entries" (the API's
   // internal name, /entries), the one place on the tab that didn't match
   // (Part C terminology audit).
-  const scope = draftsOnly
-    ? "Drafts"
-    : favouritesOnly
-      ? "Favourites"
-      : activeCategory
-        ? `${activeCategory} notes`
-        : noteSearch === "tag:meeting"
-          ? "Meetings"
-          : "All notes";
+  const scope = noteListScope();
   // Say how many matched out of how many there are. Without it a filter that
   // hides most of the notebook looks identical to a notebook that's nearly
   // empty, and there's no signal that a filter is even active.
@@ -440,6 +425,7 @@ function renderEntries(appendOnly = false) {
   //: A meaning-search answer with no rows is "nothing matched", never an empty notebook (L-ui-modernisation-324).
   const notebookEmpty = allEntries.length === 0 && !noteSemanticLoaded();
   $("empty-message").classList.toggle("hidden", !notebookEmpty);
+  $("browse").classList.toggle("is-notebook-empty", notebookEmpty);
   noMatch.classList.toggle("hidden", notebookEmpty || visible.length > 0);
   noMatchHint(noMatch);
 
@@ -641,16 +627,6 @@ async function loadCategories() {
   }
 }
 
-//: The Drafts filter, opened from outside the sidebar (the dashboard menu's "Drafts" row): a draft
-//: saved to clear the box is one press from where it waits (INBOX 1748, row 22).
-function openDrafts() {
-  draftsOnly = true;
-  favouritesOnly = false;
-  activeCategory = null;
-  showNotesSection("browse");
-  renderSidebar();
-  renderEntries();
-}
 
 function renderSidebar() {
   //: **Not for a tab nobody is on** (INBOX 1741, the owner's log: `notes-list.js Response.json.then 65ms`

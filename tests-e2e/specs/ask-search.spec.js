@@ -88,5 +88,5 @@ test("Chat with no model answers from the notes and says what a model adds", asy
   await expect(page.locator('#chat-mode-seg [data-chat-mode="agent"]')).toBeDisabled();
   // And the empty state points at what does work without one: starters asked
   // here, since Chat answers with no model (L-chat-773; it used to say "Try in Ask").
-  await expect(page.locator("#chat-messages")).toContainText("Try asking:");
+  await expect(page.getByRole("group", { name: "Try asking" }).getByRole("button").first()).toBeVisible();
 });

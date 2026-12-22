@@ -1143,10 +1143,10 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             return True
         return self.gait == "float" and self.y < self.ground_y() - 6 * self._scale()
 
-    def _go_home(self, now: float) -> None:
+    def _go_home(self, now: float, plain: bool = False) -> None:
         m = self.current_monitor()
         assert self.home_x is not None
-        self._go((min(max(self.home_x, m.area[0]), m.area[2] - self.size[0]), self.ground_y(m)), "home", now)
+        self._go((min(max(self.home_x, m.area[0]), m.area[2] - self.size[0]), self.ground_y(m)), "home", now, plain=plain)
 
     def _set_home(self) -> None:
         self.home_x = self.x

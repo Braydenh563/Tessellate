@@ -6,7 +6,7 @@ import pytest
 
 import tests._seed_bt_1109 as bt
 import tests._seed_r9_1109 as sd
-from tessellate.ai import personal
+from tessellate.ai import composer_phrases, personal
 from tessellate.ai.tool_say_links import _gist
 
 
@@ -50,7 +50,9 @@ def test_how_am_i_feeling_reads_the_feelings_newest_first(ask):
 
 def test_where_does_a_named_one_live_is_never_general_knowledge(ask):
     said = ask("where does Sara live")
-    assert "general knowledge" not in said and "“Sara”" in said
+    #: The name is said as typed after the lead, with no quote marks since L-chat-1906 (a no-answer quotes nothing).
+    assert "general knowledge" not in said
+    assert any(said.startswith(f"{lead}Sara. ") for lead in composer_phrases.phrase_options("none_found")), said
     assert personal.general("where is Paris")
 
 

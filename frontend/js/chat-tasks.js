@@ -17,6 +17,17 @@
 // fetches, so the list is filled the moment you get there rather than at the
 // next tick.
 (() => {
+  // What has stopped, newest first. Separate from the running list on purpose:
+  // mixing them means a finished job and a running one look alike at a glance,
+  // and the question this screen answers most often is "is it still going?".
+  const TASK_OUTCOMES = {
+    completed: { icon: "ph:check-circle", className: "" },
+    failed: { icon: "ph:warning", className: "task-failed" },
+    // Not an error. Reporting a user's own decision in red is how people learn
+    // to ignore red.
+    cancelled: { icon: "ph:x", className: "muted" },
+  };
+
   async function renderTasks(payload) {
     const list = $("task-list");
     const body = payload || (await apiJson("/tasks", { silent: true }).catch(() => null));

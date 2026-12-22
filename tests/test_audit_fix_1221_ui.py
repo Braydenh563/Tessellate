@@ -27,14 +27,20 @@ def test_the_connections_rail_follows_the_filtered_list():
     assert "noteEngine.shown = visible;" in _js("notes-list-view.js")
 
 
-def test_the_tidy_badge_sits_above_the_glyph():
-    block = re.search(r"\.notes-tidy > \.tab-badge \{(.*?)\}", _css("05-sidebars-themes.css"), re.S).group(1)
-    assert "top: calc(-1 * var(--space-3))" in block
+def test_the_tidy_count_never_covers_the_glyph():
+    """The fault was the count over the broom. It stood above it; now it sits beside the word, in the flow (design pass,
+    2026-12-22), so nothing places it over anything."""
+    block = re.search(r"#notes-tidy > \.tab-badge \{(.*?)\}", _css("05-sidebars-themes.css"), re.S).group(1)
+    assert "position: absolute" not in block and "top:" not in block
+    page = (ROOT / "frontend" / "surfaces" / "notes.html").read_text(encoding="utf-8")
+    tidy = page[page.index('id="notes-tidy"') :]
+    tidy = tidy[: tidy.index("</button>")]
+    assert tidy.index("ph-broom") < tidy.index('class="dock-word"') < tidy.index('id="notes-tidy-count"')
 
 
 def test_the_phone_mic_switches_do_not_bleed_past_the_host():
     css = _css("meetings-lazy.css")
-    assert '#settings-modal .settings-group .mic-controls label.check-row:has(> input[type="checkbox"])' in css
+    assert '#settings-modal .settings-group .mic-controls label.setting-check:has(> input[type="checkbox"])' in css
 
 
 def test_a_wrong_password_names_the_way_out():

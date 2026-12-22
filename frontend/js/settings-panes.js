@@ -323,10 +323,12 @@ function fitChatEmpty() {
   //: **Starters that do not fit are not drawn** (L-ui-modernisation-446: 390x844 with the no-model notice, the 4th
   //: at 534 to 578 past the pane edge 532 and the dock top 540). The first stays. Layout offsets, not rects: the
   //: starters slide in with a transform and a rect read mid-slide hid one too many.
-  const chips = [...empty.querySelectorAll("#chat-suggest > .chip-interactive")];
+  //: The offer under them ("What can you change?") goes first, whole: on a phone its top edge showed over the dock.
+  //: The fact over them went last of all but whole too: a 134px pane (200% zoom) cut it through its words.
+  const chips = [...empty.querySelectorAll(":scope > .chat-empty-fact, #chat-suggest > .chip-interactive, :scope > .help-atlas")];
   const top = (el) => (el ? el.offsetTop + top(el.offsetParent) : 0);
   for (const chip of chips) chip.classList.remove("hidden");
-  for (let i = chips.length - 1; i > 0 && top(chips[i]) - top(pane) + chips[i].offsetHeight > room; i--) chips[i].classList.add("hidden");
+  for (let i = chips.length - 1; (i > 0 || chips[i]?.matches(".chat-empty-fact")) && top(chips[i]) - top(pane) + chips[i].offsetHeight > room; i--) chips[i].classList.add("hidden");
 }
 
 //: `ring-held` holds `.chat-dock:focus-within`'s accent ring off while the
@@ -961,7 +963,7 @@ const POPUP_TOOLS = [
     id: "convert", name: "Convert units", icon: "ph:ruler", group: "Ask & chat", widget: "convert",
     keywords: "convert conversion unit units miles km kg pounds celsius fahrenheit litres currency",
     about: "Length, weight, temperature, volume and currency, with no model; the second tab of Calculator and equations.",
-    keys: "/calc", where: "Convert units, in Calculator and equations",
+    keys: "/convert", where: "Convert units, in Calculator and equations",
     guide: "calculator", open: () => ensureModule("replyKit").then(() => openCalculator("", "convert")),
   },
   {
@@ -995,12 +997,4 @@ const POPUP_TOOLS = [
     guide: "diagram-builder", open: (t) => (t ? ensureModule("library") : lazyScript("/js/documents-mermaid.js")).then(() => diagramModel.door({ target: t || null })),
   },
 ];
-
-//: What the palette caught from the field it was opened over (`paletteCaught`,
-//: app-palette.js, lazy): nothing yet when that file is not in, so a caller
-//: other than the palette (Tools and features, audit 1031 Z17) cannot throw,
-//: and nothing once the row it ran has started (`live`, INBOX 1530 g).
-function paletteCaughtNow() {
-  return typeof paletteCaught === "undefined" || !paletteCaught.live ? { target: null, selection: "", start: null, end: null, range: null } : paletteCaught;
-}
 

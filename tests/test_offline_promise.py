@@ -157,7 +157,7 @@ def test_the_privacy_page_counts_the_same_network_features():
     page = (ROOT / "docs" / "PRIVACY.md").read_text(encoding="utf-8")
     said = re.search(r"(\w+) things do touch the network", page)
     assert said, "PRIVACY.md no longer says how many things touch the network"
-    words = {"Two": 2, "Three": 3, "Four": 4, "Five": 5, "two": 2, "three": 3, "four": 4, "five": 5}
+    words = {"Two": 2, "Three": 3, "Four": 4, "Five": 5, "Six": 6, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
     claimed = words.get(said.group(1))
     assert claimed, f"unreadable count in PRIVACY.md: {said.group(1)!r}"
     table = re.search(r"\| What \| When \| What goes out \|\n\|[^\n]*\|\n((?:\|[^\n]*\|\n)+)", page)

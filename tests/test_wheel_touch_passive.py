@@ -34,6 +34,7 @@ CANCELLING = {
     "lightbox-view.js": 1,
     "math-editor.js": 1,
     "obj-drag.js": 1,
+    "settings-pane-tools.js": 1,  # a wheel over a pane's jump row scrolls the row, and the page once the row is at its end
     "timeline-scrubber.js": 1,
     "whiteboard-export-more.js": 1,
     "whiteboard-pan.js": 2,

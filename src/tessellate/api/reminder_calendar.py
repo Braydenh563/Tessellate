@@ -38,16 +38,6 @@ def complete_or_refuse(session: Session, reminder, tz_offset_minutes: int) -> No
         ) from exc
 
 
-def same_instant(text: str, stored: datetime) -> bool:
-    """Whether the sent time is the stored due time; an unreadable one is not (409, not a guess)."""
-    try:
-        sent = datetime.fromisoformat(text.replace("Z", "+00:00"))
-    except ValueError:
-        return False
-    utc = lambda d: (d if d.tzinfo else d.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)  # noqa: E731
-    return utc(sent) == utc(stored)
-
-
 def ics_fold(line: str) -> str:
     """One content line, folded at 75 octets with CRLF + space."""
     out: list[str] = []

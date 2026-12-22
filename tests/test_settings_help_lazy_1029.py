@@ -51,7 +51,7 @@ def test_leaving_help_and_closing_the_sheet_release_their_nodes() -> None:
     the lazy reveal file answers by emptying the sheet's lists."""
     root = Path(__file__).resolve().parents[1] / "frontend" / "js"
     find = (root / "settings-find.js").read_text(encoding="utf-8")
-    watch = find[find.index("function settingsIndexWatchSection(name)") :]
+    watch = find[find.index("function settingsSectionOpened(name)") :]
     watch = watch[: watch.index("lazyScript(")]
     for needle in (
         'name !== "help" && helpTopicsLoad',

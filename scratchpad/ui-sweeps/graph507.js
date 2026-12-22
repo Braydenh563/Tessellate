@@ -90,6 +90,8 @@ const phone = W < 600;
   log("legend after click", await page.evaluate(() => ({ collapsed: document.querySelector(".graph-legend-row").classList.contains("legend-collapsed"), label: document.getElementById("graph-legend-toggle").getAttribute("aria-label"), expanded: document.getElementById("graph-legend-toggle").getAttribute("aria-expanded") })));
   await page.click("#graph-legend-toggle");
   // Trace
+  await page.click("#graph-more-menu > summary");
+  await page.waitForTimeout(400);
   await page.click("#graph-trace-toggle");
   await page.waitForTimeout(500);
   log(

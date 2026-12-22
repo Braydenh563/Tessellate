@@ -57,6 +57,14 @@
           side: "bottom",
           title: "Your tabs",
           text: "Every part of Tessellate is one of these. Notes is where you write, the others read what you wrote.",
+          media: "(min-width: 600px)",
+        },
+        {
+          target: "#phone-tab-dock",
+          side: "top",
+          title: "Your tabs",
+          text: "Notes is where you write, and the others read what you wrote. The rest of Tessellate is under More.",
+          media: "(max-width: 599.98px)",
         },
         {
           target: "#space-switcher-btn",
@@ -68,7 +76,7 @@
           target: "#ai-status",
           side: "top",
           title: "Atlas, on this machine",
-          text: "This dot says what the local model is doing. It runs on this computer, so your notes are never sent away to be read.",
+          text: "This mark says what the local model is doing. It runs on this computer, so your notes are never sent away to be read.",
         },
         {
           target: "#settings-btn",
@@ -485,15 +493,14 @@
           text: "Everything you have set is listed below. These show what is open, done or all of it.",
         },
         {
-          target: "#reminder-view-toggle",
+          target: "#reminder-view-calendar",
           side: "bottom",
           tab: "reminders",
-          title: "List or calendar",
-          text: "Your reminders as a list here, or Calendar for the Timeline's calendar, where a reminder drags to another day.",
-          // Below 1100 the dock folds its arrange zone into More (app.js,
-          // `foldDockArrange`).
+          title: "Calendar",
+          text: "The Timeline's calendar with only your reminders, where one drags to another day.",
+          // Below 600 it is a row of the ⋯ (`foldDockActions`).
           or: "#reminders-more-menu",
-          orText: "More holds the list and calendar buttons on a smaller window, with the sorting.",
+          orText: "More holds Calendar on a smaller window.",
         },
       ],
     },

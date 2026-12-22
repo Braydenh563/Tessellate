@@ -213,8 +213,8 @@ def keep_first_for(question: str) -> list[str] | None:
     seconds and answered that it had no way to look (owner, 2026-10-12)."""
     if toolwords.asks_web(question) and tool_enabled("web_search"):
         return ["web_search", "read_url", *CORE_TOOLS]
-    if asks_for_plan(question):
-        return ["make_plan", *CORE_TOOLS]
+    if move := toolwords.named_move(question):
+        return list(dict.fromkeys([move, *CORE_TOOLS]))
     #: "show me where X is on screen" is answered by `find_on_screen` or not at all: last of 27, a tight budget cut it (L-chat-990).
     from tessellate.ai import act_registry
 

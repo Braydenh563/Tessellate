@@ -259,10 +259,14 @@ licence while you are there.
 ## Embeddings
 
 The **embedding** model for search by meaning (`BAAI/bge-small-en-v1.5`) runs
-inside Tessellate and downloads after your yes, along with the `fastembed`
-package it needs (ONNX Runtime, no PyTorch; about 130 MB in all). The first saved note asks once; Settings, Search and
-index, Download search by meaning turns it on later, and search uses keywords
-until then. Settings, Search and index, Search engine
+inside Tessellate, on ONNX Runtime with no PyTorch. The installers and the Docker
+image carry it, so it works from the first launch with no network. A copy run
+from source downloads it after your yes (about 130 MB with the `fastembed`
+package): the first saved note asks once, Settings, Search and index, Download
+search by meaning turns it on later, and search uses keywords until then. A weekly
+check looks for a newer version of the model (see [RELEASING.md](RELEASING.md));
+Check for a newer version in Settings, Packages offers one when you ask.
+Settings, Search and index, Search engine
 names whichever one is actually loaded. No Ollama pull is required, and you can
 switch to an Ollama embedding model (`nomic-embed-text` is the usual choice)
 later, with an automatic re-index. The built-in model holds about 300 MB in

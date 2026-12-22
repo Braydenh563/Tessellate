@@ -145,17 +145,21 @@ Installed at: /home/you/Tessellate
 Next time:    open a terminal there and run ./start.sh again
 ```
 
-**A first install needs the internet once.** The first setup downloads the packages you chose; after that Tessellate works offline. Search by meaning is a separate download that waits for your yes.
+**A first install needs the internet once.** The first setup downloads the packages you chose; after that Tessellate works offline. The Windows and Linux installers and the Docker image already carry search by meaning; a copy run from source asks before it downloads the model.
 
-**Search by meaning asks before it downloads.** The built-in search model
-(filing and search by meaning) needs `fastembed`, which the launcher
-installs with the other requirements. A packaged Windows or Linux app asks
-once, the first time a saved note needs it (Download or No thanks); after a
-yes it installs it itself: a one-time download of about 130 MB (the package
-with ONNX Runtime, plus the model from huggingface.co) that needs the
-internet. Settings, Search and index,
-Download search by meaning turns it on later, and Settings, Background tasks
-shows it running; until then search uses keywords. To avoid it, install [Ollama](https://ollama.com), run
+**Search by meaning comes with the installer.** The packaged Windows and Linux
+apps carry the search model (BGE Small, 67 MB), the speech detection model
+(Silero VAD, 2 MB) and ONNX Runtime, which runs both. Search by meaning works
+from the first launch with no network, and nothing is downloaded. Settings,
+Packages shows them as Comes with the app and can turn each off. This adds about
+100 MB to the download and 200 MB on disk.
+
+**From source, it asks before it downloads.** The launcher installs `fastembed`
+with the other requirements, and the model (about 70 MB from huggingface.co)
+waits for a yes: the first time a saved note needs it the app asks once
+(Download or No thanks). Settings, Search and index, Download search by meaning
+turns it on later, and Settings, Background tasks shows it running; until then
+search uses keywords. To avoid it, install [Ollama](https://ollama.com), run
 `ollama pull nomic-embed-text`, and pick that model under Ollama embedding
 model in the same place.
 
@@ -253,9 +257,9 @@ For a server or a NAS. From the repository root, `docker compose up -d --build`,
 - Two volumes: `/data` (database, files, certificate, backups) and `/models` (downloaded models), so resetting a notebook never downloads a model again.
 - The compose file publishes the port on the host's loopback only. For other devices, put a reverse proxy with TLS in front.
 - Behind a reverse proxy, set `TESSELLATE_ALLOWED_HOSTS` to the public name it forwards (`memory.example.com`; several are comma-separated, names only). Without it the app answers 421 to a Host that is not the container's own. A page on that name, on port 443 or 80, is then treated as the app's own page.
-- The default image has no built-in search engine (about 400 MB on disk): search by keyword and an Ollama embedder on the host (`OLLAMA_URL`). `--build-arg WITH_EMBEDDER=1` adds fastembed and ONNX Runtime (about 120 MB more); the model downloads after a yes in the app.
+- The default image carries search by meaning (928 MB on disk, 252 MB to pull), so it works with no network. `--build-arg WITH_EMBEDDER=0` leaves it out (597 MB on disk, 138 MB to pull): search by keyword and an Ollama embedder on the host (`OLLAMA_URL`).
 - What a container cannot do: the desktop window and tray, native file dialogs, the Start menu shortcuts and Repair, and the "Allow other devices" switch (use the port mapping instead).
-- Built and run on 2026-11-14 (L924): a 560 MB image that runs as `mm`, answers `/` and `/health` on port 8000 and writes to `/data`; `tests/test_docker_files.py` reads the files as text.
+- Built and run on 2026-12-22 with no network: the image runs as `mm`, answers `/` and `/health` on port 8000, writes to `/data` and finds a note by meaning; `tests/test_docker_files.py` reads the files as text.
 
 ## Running it
 
