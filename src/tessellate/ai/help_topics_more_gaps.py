@@ -390,6 +390,7 @@ GAPS_TOPICS.extend([
         "body": (
             "Open the note's menu and pick Make private: the note is sealed with your vault password and leaves search, "
             "the graph, the timeline, exports and Atlas until you open it again. Make readable takes it back. "
+            "On a board or map its card reads Private note, there and in every export. "
             "To keep many notes private, use a private space (Private spaces). Atlas cannot make a note private from Chat; use the menu."
         ),
         "badge": {"label": "Account & security", "section": "account"},
