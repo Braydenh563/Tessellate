@@ -127,12 +127,20 @@
   //: opener, and a command that navigates (Recordings, Dictate, Count words, Translate) left it there, on a tab
   //: button of the page it had just left. Once the run has settled, a focus still on the opener, the tab bar or
   //: the body moves into the topmost open dialog or popup, else the shown page's first control.
+  //: Looked at again while a board or document arrives, until a key or a press; a hidden first control takes no focus.
   function paletteSettleFocus() {
-    setTimeout(() => {
-      if (document.activeElement !== document.body && !document.activeElement?.closest("#tab-bar")) return;
-      const open = [...document.querySelectorAll("dialog[open], [role=dialog]:not(.hidden), #space-menu:not(.hidden), .help-popover:not(.hidden)")].filter((el) => el.getClientRects().length && !el.closest("#palette-overlay"));
-      (open.pop() || document.querySelector("main [role=tabpanel]:not(.hidden)"))?.querySelector("button:not([disabled]), input:not([type=hidden]), select, textarea, a[href]")?.focus({ preventScroll: true });
-    }, 350);
+    const own = new AbortController();
+    for (const kind of ["keydown", "pointerdown"]) document.addEventListener(kind, () => own.abort(), { capture: true, signal: own.signal });
+    const settle = (waits) => setTimeout(() => {
+      if (own.signal.aborted) return;
+      const lost = document.activeElement === document.body || document.activeElement?.closest("#tab-bar");
+      const drawn = (el) => el.getClientRects().length && !el.closest("#palette-overlay");
+      const open = [...document.querySelectorAll("dialog[open], [role=dialog]:not(.hidden), #space-menu:not(.hidden), .help-popover:not(.hidden)")].filter(drawn);
+      const page = lost && (open.pop() || [...document.querySelectorAll("main [role=tabpanel]:not(.hidden)")].find(drawn));
+      if (page) [...page.querySelectorAll("button:not([disabled]), input:not([type=hidden]), select, textarea, a[href]")].find(drawn)?.focus({ preventScroll: true });
+      if (waits.length) settle(waits); else own.abort();
+    }, waits.shift());
+    settle([350, 650, 1000]);
   }
 
   async function openPalette(opts) {
