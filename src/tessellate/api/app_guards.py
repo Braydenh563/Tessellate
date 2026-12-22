@@ -8,6 +8,7 @@ import time
 import uuid
 from pydantic import ValidationError as PydanticValidationError
 from sqlalchemy.exc import StatementError
+from sqlalchemy.orm.exc import ObjectDeletedError, StaleDataError
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -130,6 +131,17 @@ def _register_client_error_handlers(app: FastAPI) -> None:
             status_code=422,
             content={"detail": "That text has a character in it that can not be stored. Take it out and try again.",
                      "code": "invalid", "hint": None, "fields": []},
+        )
+
+    @app.exception_handler(StaleDataError)
+    @app.exception_handler(ObjectDeletedError)
+    async def _gone_handler(_request, exc: Exception) -> JSONResponse:
+        """Two requests at once: the row went between this one's read and its write (another tab's delete). Nothing
+        was written, and the answer is the 404 the same request a moment later gets (security review 2026-12-22)."""
+        error_logger.info("the row went while it was being changed: %s", exc)
+        return JSONResponse(
+            status_code=404,
+            content={"detail": "That was deleted a moment ago.", "code": "not_found", "hint": None},
         )
 
     @app.exception_handler(OverflowError)
