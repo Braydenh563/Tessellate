@@ -6,9 +6,6 @@ from __future__ import annotations
 
 import io
 import json
-import shutil
-import subprocess
-from pathlib import Path
 
 import pytest
 from sqlalchemy import text as sql
@@ -181,7 +178,7 @@ def test_a_folder_export_brings_the_reminders_words_back(client, session, locked
 @pytest.mark.parametrize(
     "shape",
     [
-        "if (draftFromNote) return prefs.remove(DRAFT_STORE);",
+        "if (draftFromNote) return ensureModule(\"writingDesk\").then(() => document.dispatchEvent(new Event(\"mm-desk-save\")));",
         "fields[\"@desk-from\"]",
         "if (entry.is_private) draftFromNote = entry.id;",
         "from_note_id: rec.entry_id",
@@ -192,38 +189,72 @@ def test_the_browser_keeps_no_private_desk_words_and_says_the_source(shape):
     assert shape in all_js_text()
 
 
-def test_the_desk_is_given_the_private_notes_words_and_no_others(client, session):
-    _note(client)
-    note = _note(client, "Kept to myself: " + NOTE, private=True)
-    assert client.get("/drafts/private-words").json() == [{"id": note["id"], "content": "Kept to myself: " + NOTE}]
-    assert client.delete(f"/entries/{note['id']}").status_code in (200, 204)
-    assert [n["id"] for n in client.get("/drafts/private-words").json()] == [note["id"]]
+def _desk(client, key="desk:check", headers=None, **words):
+    done = client.put("/kept-words", json={"held": {key: json.dumps(words)}}, headers=headers or {})
+    assert done.status_code == 200, done.text
+    return done.json()["desk"]
 
 
-@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def _held(client, headers=None):
+    return client.get("/kept-words", headers=headers or {}).json()["held"].get("desk:draft")
+
+
 @pytest.mark.parametrize(
-    ("text", "ids", "found"),
+    "words",
     [
-        (NOTE, [], 2),
-        (f"Draft in progress.\n{NOTE}\nAnd more.", [], 2),
-        (f"Carried on: {NOTE} and then some", [], 2),
-        ("Pin 4471\nsomething else", [], 3),
-        ("I typed Pin 4471 in passing", [], None),
-        ("an edited translation with none of the words", [], None),
-        ("an edited translation with none of the words", [3], 3),
-        ("Readable words only", [1], None),
+        {"draft": NOTE},
+        {"thoughts": f"Draft in progress.\n{NOTE}\nAnd more."},
+        {"draft": "rewritten", "versions": [{"text": NOTE}, {"text": "rewritten"}]},
+        {"draft": "an edited translation", "noteId": 1},
+        {"draft": "an edited translation", "sources": [{"id": 1, "label": "x"}]},
     ],
 )
-def test_a_draft_from_an_earlier_build_is_traced_to_its_private_note(text, ids, found):
-    source = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "writing-desk.js").read_text(encoding="utf-8")
-    function = source[source.index("  function privateSourceOf") : source.index("  //: A draft stored by an earlier")]
-    notes = [{"id": 2, "content": NOTE}, {"id": 3, "content": "Bank\nPin 4471"}]
-    script = f"{function}\nconsole.log(JSON.stringify(privateSourceOf({json.dumps(notes)}, {json.dumps(text)}, {json.dumps(ids)})));"
-    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
-    assert json.loads(out.stdout) == found
+def test_a_desk_holding_private_words_is_sealed_and_said_to_be_private(client, session, words):
+    note = _note(client, private=True)
+    assert note["id"] == 1
+    assert _desk(client, **words) == {"private": True, "held": True, "id": 1, "space": False}
+    assert json.loads(_held(client)) == words
 
 
-def test_the_desk_asks_for_a_stored_drafts_source_before_it_can_be_saved():
-    code = all_js_text()
-    assert 'onSurface("notes", findDraftSource);' in code
-    assert "await findDraftSource();" in code
+@pytest.mark.parametrize(
+    "draft",
+    [
+        "## Meeting notes\nmy own words about the garden",
+        "Readable words only, nothing of anyone's",
+        "I wrote: ring the bank before noon",
+    ],
+)
+def test_one_shared_heading_or_short_line_does_not_make_a_draft_private(client, session, draft):
+    _note(client, "## Meeting notes\nWhat the consultant said about the scan\nring the bank\nthe third line here", private=True)
+    assert _desk(client, draft=draft) == {"private": False, "held": False, "id": None, "space": False}
+    assert _held(client) is None
+
+
+def test_two_of_a_notes_lines_make_a_draft_private(client, session):
+    note = _note(client, "Bank things\nring the bank\npay the vet", private=True)
+    assert _desk(client, draft="ring the bank\nsomething of mine\npay the vet")["id"] == note["id"]
+
+
+def test_a_private_note_in_another_space_is_still_found(client, session):
+    space = client.post("/spaces", json={"name": "Elsewhere"}).json()["id"]
+    note = client.post("/entries", json={"content": NOTE}, headers={"X-Workspace-ID": space}).json()
+    done = client.post(f"/entries/{note['id']}/privacy", json={"private": True}, headers={"X-Workspace-ID": space})
+    assert done.status_code == 200, done.text
+    assert _desk(client, headers={"X-Workspace-ID": "default"}, draft=NOTE)["id"] == note["id"]
+
+
+@pytest.mark.parametrize("how", ["note", "expand"])
+def test_words_from_an_unknown_private_source_are_never_filed_readable(client, session, how):
+    if how == "note":
+        made = client.post("/entries", json={"content": "carried words", "from_note_id": -1})
+        assert session.get(Entry, made.json()["id"]).is_private is True
+    else:
+        assert client.post("/documents", json={"title": "t", "content": "carried words", "from_note_id": -1}).status_code in (400, 409, 422)
+
+
+@pytest.mark.parametrize(
+    "shape",
+    ['await holdDraft("desk:check"', "Could not check whether these words are private, so nothing was saved."],
+)
+def test_the_desk_asks_before_it_saves(shape):
+    assert shape in all_js_text()

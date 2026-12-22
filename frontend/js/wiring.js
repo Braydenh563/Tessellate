@@ -50,7 +50,7 @@ onSurface("notes", () => {
   }
 });
 onSurface("notes", () => {
-  $("draft-extract").addEventListener("click", () => openExtractPreview($("draft-text").value, { sourceEntryIds: draftFromNote ? [draftFromNote] : [] }));
+  $("draft-extract").addEventListener("click", () => openExtractPreview($("draft-text").value, { sourceEntryIds: draftFromNote > 0 ? [draftFromNote] : [] }));
 });
 $("extract-close").addEventListener("click", closeExtractPreview);
 $("extract-cancel").addEventListener("click", closeExtractPreview);
@@ -77,22 +77,14 @@ onSurface("notes", () => {
     if (!$("draft-text").value.trim() && !$("draft-thoughts").value.trim()) return;
     if (!(await confirmDialog("Discard this draft? It hasn't been saved as a note."))) return;
     foldedThoughts = "";
-    $("draft-thoughts").value = "";
-    $("draft-text").value = "";
-    $("draft-tags").value = "";
     $("draft-thinking").classList.add("hidden");
     // The earlier versions and the notes it was being written from go with it:
     // a desk that is cleared and still lists six sources and four old drafts
     // has not been cleared.
-    draftSources = [];
-    draftVersions = [];
-    renderDraftSources();
-    renderDraftVersions();
-    clearDraftTarget();
+    setDesk();
     setDraftStatus("");
     $("draft-diagram").replaceChildren();
     $("draft-diagram").classList.add("hidden");
-    updateDraftCount();
     saveDraftLocally();
   });
 });

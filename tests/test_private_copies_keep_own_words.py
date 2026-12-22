@@ -240,14 +240,14 @@ def test_extract_commit_refuses_a_private_source(client, session):
         "from_note: Boolean(entryId)",  # a selection's reminder
         "from_note: Boolean(state.opts.entryId)",  # a suggested reminder
         "from_note_id: draftFromNote",  # the desk's translation
-        "sourceEntryIds: draftFromNote ? [draftFromNote] : []",
+        "sourceEntryIds: draftFromNote > 0 ? [draftFromNote] : []",
         "source_entry_ids: extractProposal.source_entry_ids",
         "createDocumentNamed(entry.is_private ? \"\" : entry.content.trim().slice(0, 60), entry.id)",
         "from_note_id: fromNoteId",
         "appendSelectionToNote(text, { from: noteId })",
         "appendSelectionToNote(text, { jump: false, from: draftFromNote })",
         "from: block.classList.contains(\"is-full\") ? fromNote : noteIdOf(actions)",
-        "draftNoteId = draftFromNote = null;",  # Discard and every clear
+        "draftFromNote = fromNote || null;",  # the one place the desk is replaced
         "fields[\"@desk-from\"]",  # kept with the desk's saved contents
     ],
 )

@@ -647,10 +647,8 @@
     if (busy && !(await confirmDialog("Replace what is in the Writing room with this note?"))) return;
     switchTab("notes");
     showNotesSection("writing-room");
-    $("draft-thoughts").value = entry.content || "";
     //: Saved from the desk, a private note's translation is private too (writing-desk.js).
-    draftFromNote = entry.is_private ? entry.id : null;
-    $("draft-text").value = "";
+    setDesk({ thoughts: entry.content || "", fromNote: entry.is_private && entry.id });
     $("draft-kind").value = draftTranslateKind();
     $("draft-kind").dispatchEvent(new Event("change"));
     saveDraftLocally();

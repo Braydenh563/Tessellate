@@ -708,8 +708,8 @@ const DRAFT_MAX_SOURCES = 6;
 
 function saveDraftLocally() {
   try {
-    //: A private note's words on the desk are never stored here; a lock keeps them sealed (vault-unlock.js).
-    if (draftFromNote) return prefs.remove(DRAFT_STORE);
+    //: A private note's words on the desk are never stored here: the server keeps them sealed (writing-desk.js).
+    if (draftFromNote) return ensureModule("writingDesk").then(() => document.dispatchEvent(new Event("mm-desk-save")));
     prefs.set(
       DRAFT_STORE,
       JSON.stringify({
@@ -725,6 +725,7 @@ function saveDraftLocally() {
         noteLabel: draftNoteLabel,
       })
     );
+    document.dispatchEvent(new Event("mm-desk-save")); // readable or cleared: any sealed copy goes
   } catch {
     /* storage full or blocked, the draft is still on screen */
   }
@@ -734,9 +735,6 @@ function restoreDraftLocally() {
   try {
     const saved = prefs.json(DRAFT_STORE, null);
     if (!saved) return;
-    $("draft-thoughts").value = saved.thoughts || "";
-    $("draft-text").value = saved.draft || "";
-    $("draft-tags").value = saved.tags || "";
     // A stored value that is no longer an option would leave the select
     // showing its first option while sending the old one, so each is only
     // taken when the select actually holds it.
@@ -748,15 +746,9 @@ function restoreDraftLocally() {
       const select = $(id);
       if (value && [...select.options].some((o) => o.value === value)) select.value = value;
     }
-    draftSources = Array.isArray(saved.sources) ? saved.sources.slice(0, DRAFT_MAX_SOURCES) : [];
-    draftVersions = Array.isArray(saved.versions) ? saved.versions.slice(-MAX_DRAFT_VERSIONS) : [];
-    draftNoteId = Number.isInteger(saved.noteId) ? saved.noteId : null;
-    draftNoteLabel = saved.noteLabel || "";
-    if ((draftFromNote = saved.fromNote || null)) prefs.remove(DRAFT_STORE); // a copy kept before this rule
-    renderDraftSources();
-    renderDraftVersions();
-    renderDraftTarget();
-    updateDraftCount();
+    const list = (value) => (Array.isArray(value) ? value : []);
+    setDesk({ ...saved, sources: list(saved.sources).slice(0, DRAFT_MAX_SOURCES), versions: list(saved.versions).slice(-MAX_DRAFT_VERSIONS) });
+    if (saved.fromNote) saveDraftLocally(); // a copy kept before this rule
   } catch {
     /* unreadable: start clean rather than throwing on load */
   }
@@ -846,10 +838,21 @@ function renderDraftTarget() {
   if (draftNoteId !== null) save.setAttribute("aria-description", `Write this back to "${draftNoteLabel}" rather than filing a second copy`);
 }
 
-function clearDraftTarget() {
-  draftNoteId = draftFromNote = null;
-  draftNoteLabel = "";
+//: **The one place the desk's draft is replaced**: its words, earlier versions, sources, target and whose words
+//: they are go together (tests/test_desk_one_writer.py).
+function setDesk({ thoughts = "", draft = "", tags = "", sources = [], versions = [], noteId = null, noteLabel = "", fromNote = null } = {}) {
+  $("draft-thoughts").value = thoughts;
+  $("draft-text").value = draft;
+  $("draft-tags").value = tags;
+  draftSources = sources;
+  draftVersions = versions;
+  draftNoteId = noteId;
+  draftNoteLabel = noteLabel;
+  draftFromNote = fromNote || null;
+  renderDraftSources();
+  renderDraftVersions();
   renderDraftTarget();
+  updateDraftCount();
 }
 
 //: One place that writes the status line, because "error" is a class that

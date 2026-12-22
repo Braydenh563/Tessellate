@@ -266,31 +266,82 @@
     return `# ${title}\n\n${rest.replace(/^\n+/, "")}`;
   }
 
-  //: The private note among `ids`, else one whose words are in `text`: a long line wherever it stands, a
-  //: short one only as a whole line. The answer only ever makes the draft private, so a doubt names the note.
-  function privateSourceOf(notes, text, ids) {
-    const lines = new Set(text.split("\n").map((line) => line.trim()));
-    const own = (raw) => {
-      const line = raw.trim();
-      return (line.length >= 20 && text.includes(line)) || (line.length >= 8 && lines.has(line));
-    };
-    return (notes.find((n) => ids.includes(n.id)) || notes.find((n) => n.content.split("\n").some(own)))?.id ?? null;
+  //: **A private desk is kept sealed on the server** (`PUT /kept-words`, the vault key), never in the browser.
+  //: `held`: this page's desk is the sealed one, so only then may a readable or cleared desk drop that copy.
+  const sealed = { held: false, timer: 0, load: null };
+  const deskNow = () => ({
+    thoughts: $("draft-thoughts").value,
+    draft: $("draft-text").value,
+    tags: $("draft-tags").value,
+    versions: draftVersions,
+    sources: draftSources,
+    noteId: draftNoteId,
+    noteLabel: draftNoteLabel,
+    fromNote: draftFromNote,
+  });
+  //: The readable copy goes only once the server says it holds the words.
+  function nowSealed(said) {
+    if (!said?.desk?.held) return;
+    sealed.held = true;
+    prefs.remove(DRAFT_STORE);
   }
 
-  //: A draft stored by an earlier build says nothing of where its words came from. It is checked against the
-  //: private notes when the desk opens and again before a save, so their words are neither kept here nor filed readable.
-  async function findDraftSource() {
-    const text = [$("draft-thoughts").value, $("draft-text").value].join("\n");
-    const ids = [draftNoteId, ...draftSources.map((s) => Number(s.id))].filter(Boolean);
-    if (draftFromNote || (!text.trim() && !ids.length)) return;
-    const notes = await apiJson("/drafts/private-words", { silent: true }).catch(() => []);
-    const found = privateSourceOf(notes, text, ids);
-    if (!found || draftFromNote) return;
-    draftFromNote = found;
-    saveDraftLocally();
-    toast("This draft came from a private note, so it is no longer kept in this browser. Save it to keep it.");
+  //: The sealed draft comes back. Onto a desk with other words it joins the earlier drafts, so neither is lost.
+  function loadSealedDesk() {
+    sealed.load ||= ensureModule("notePanels")
+      .then(() => heldDraft("desk:draft"))
+      .then((held) => {
+        if (held === undefined) return !(sealed.load = null); // could not ask: ask again next time
+        if (held) putSealedDesk(held);
+        return true;
+      });
+    return sealed.load;
   }
-  onSurface("notes", findDraftSource);
+
+  function putSealedDesk(held) {
+    const now = deskNow();
+    const empty = !(now.thoughts.trim() || now.draft.trim());
+    const texts = empty ? [] : [held.thoughts, held.draft, now.draft].filter(Boolean);
+    const at = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const versions = [...(held.versions || []), ...now.versions, ...texts.map((text) => ({ text, words: wordCount(text), at }))];
+    const kept = versions.filter((one, i) => versions.findIndex((other) => other.text === one.text) === i);
+    setDesk({ ...(empty ? held : now), versions: kept.slice(-MAX_DRAFT_VERSIONS), fromNote: draftFromNote || held.fromNote || -1 });
+    sealed.held = true;
+  }
+
+  //: The one save of a private desk (`saveDraftLocally`), after a pause; a readable desk drops the sealed copy.
+  document.addEventListener("mm-desk-save", () => {
+    clearTimeout(sealed.timer);
+    sealed.timer = setTimeout(sealDeskNow, 600);
+  });
+
+  async function sealDeskNow() {
+    clearTimeout(sealed.timer);
+    sealed.timer = 0;
+    if (!draftFromNote) {
+      if (sealed.held && (await holdDraft("desk:draft", ""))) sealed.held = false;
+      return;
+    }
+    if (await loadSealedDesk()) nowSealed(await holdDraft("desk:draft", JSON.stringify(deskNow())));
+  }
+  window.addEventListener("pagehide", () => sealed.timer && sealDeskNow(), true);
+
+  //: **Whose words are these?** A draft stored by an earlier build does not say, so the server is asked when the
+  //: desk opens and before every save. False when it could not be asked.
+  async function findDraftSource() {
+    const desk = deskNow();
+    if (draftFromNote || !(desk.thoughts + desk.draft).trim() && !desk.versions.length && !desk.sources.length && !desk.noteId) return true;
+    await ensureModule("notePanels");
+    const said = await holdDraft("desk:check", JSON.stringify(desk));
+    if (!said) return false;
+    if (!said.desk.private || draftFromNote) return true;
+    draftFromNote = said.desk.id || -1; // -1: in a shut private space, so private and unnamed
+    nowSealed(said);
+    saveDraftLocally(); // sealed again, now saying whose words they are
+    toast("This draft came from a private note, so it is no longer kept in this browser. Save it to keep it.");
+    return true;
+  }
+  onSurface("notes", () => loadSealedDesk().then(findDraftSource));
 
   async function saveDraftAsNote(asDraft = false) {
     const content = $("draft-text").value.trim();
@@ -302,7 +353,11 @@
     }
     status.classList.remove("error");
     setLabel(status, "ph:spin Saving…");
-    await findDraftSource();
+    if (!(await findDraftSource())) {
+      status.classList.add("error");
+      status.textContent = "Could not check whether these words are private, so nothing was saved. Try again.";
+      return;
+    }
     const tags = $("draft-tags")
       .value.split(",")
       .map((t) => t.trim())
@@ -342,21 +397,13 @@
         });
       }
       const wroteBack = draftNoteId !== null;
-      clearDraftTarget();
       foldedThoughts = "";
-      $("draft-thoughts").value = "";
-      $("draft-text").value = "";
-      $("draft-tags").value = "";
       $("draft-thinking").classList.add("hidden");
       markDraftComposed(false);
       // The desk is clear, so its earlier versions and the notes this one was
       // written from go too: a row of "v1 v2 v3" over an empty box offers a way
       // back to drafts of a note that has already been filed.
-      draftSources = [];
-      draftVersions = [];
-      renderDraftSources();
-      renderDraftVersions();
-      updateDraftCount();
+      setDesk();
       saveDraftLocally();
       const kept = asDraft === true && !wroteBack;
       status.textContent = wroteBack ? "Saved back to the note." : kept ? "Saved as a draft." : "Saved as a note.";
