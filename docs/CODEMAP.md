@@ -34104,10 +34104,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `days_from_today` | src/tessellate/core/config.py:572 |
 | `default_preferences` | src/tessellate/core/config.py:388 |
 | `loaded_user_now` | src/tessellate/core/config.py:604 |
-| `loaded_users_clock` | src/tessellate/core/config.py:612 |
-| `on_users_clock` | src/tessellate/core/config.py:634 |
+| `loaded_users_clock` | src/tessellate/core/config.py:613 |
+| `on_users_clock` | src/tessellate/core/config.py:635 |
 | `resolved_data_dir` | src/tessellate/core/config.py:352 |
-| `user_now` | src/tessellate/core/config.py:618 |
+| `user_now` | src/tessellate/core/config.py:619 |
 | `week_first_day` | src/tessellate/core/config.py:588 |
 
 ### src/tessellate/core/conversation_text.py (1)
