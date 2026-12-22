@@ -681,7 +681,8 @@ function purgeLockedContent() {
   const draftBox = $("entry-content");
   if (draftBox) {
     clearTimeout(draftBox.draftTimer);
-    draftBox.held = draftBox.value.trim() && draftBox.value; //: memory only while locked, never localStorage (L-general-1119)
+    //: memory only while locked, never localStorage (L-general-1119)
+    draftBox.held = draftBox.value.trim() && draftBox.value;
     draftBox.value = "";
   }
   prefs.remove("captureDraft");
@@ -1244,12 +1245,17 @@ const LAZY_MODULES = {
   semanticNotice: ["/css/semantic-notice-lazy.css", "/js/semantic-notice.js"],
   //: The order the `<script>` tags had, kept: every cross-file call between these three is inside a function rather than at parse time, so it is not load-bearing, but it is the order the three files' own headers describe. documents-code.js and documents-prose.js were split out of documents.js (2026-09-24) and go *before* it, and that position is load-bearing: their own top level reads nothing from documents.js, while documents.js's top-level wiring names their functions, and each file here is followed by a microtask checkpoint before the next one runs. See their headers. The other documents-*.js files (DC13) go before it likewise. The whiteboard files and d3 are the `boards` bundle (lazy-entries.js), which lists these files first.
   library: [
-    "/js/documents-warm.js", //: First: the Documents open starts its list, file types, first document and engine fetches while the rest of the bundle is still arriving.
-    "/css/library-lazy.css", //: The styles only this bundle's surfaces draw, out of the boot budget.
-    "/js/undo-store.js", "/js/picture-name.js", //: First: both editors and the list read it.
+    //: First: the Documents open starts its list, file types, first document and engine fetches while the rest of the bundle is still arriving.
+    "/js/documents-warm.js",
+    //: The styles only this bundle's surfaces draw, out of the boot budget.
+    "/css/library-lazy.css",
+    //: First: both editors and the list read it.
+    "/js/undo-store.js", "/js/picture-name.js",
     "/css/read-tasks-lazy.css", "/js/read-tasks.js",
-    "/js/editor.js", //: Before the documents files, which call its "/" menu code (editorHandleInput, editorSplice); editor-boot.js (boot) keeps what runs before (L-general-153).
-    "/js/chat-picker.js", "/js/pick-row.js", //: The Attach picker's row, drawn synchronously by the board pickers.
+    //: Before the documents files, which call its "/" menu code (editorHandleInput, editorSplice); editor-boot.js (boot) keeps what runs before (L-general-153).
+    "/js/editor.js",
+    //: The Attach picker's row, drawn synchronously by the board pickers.
+    "/js/chat-picker.js", "/js/pick-row.js",
     "/css/value-field.css",
     "/js/value-field.js",
     "/css/image-edit-lazy.css",
@@ -1284,7 +1290,8 @@ const LAZY_MODULES = {
     "/js/documents-columns.js",
     "/js/documents-notes.js",
     "/js/autocorrect.js",
-    "/js/documents-view.js", //: Before documents.js, which calls into it at load.
+    //: Before documents.js, which calls into it at load.
+    "/js/documents-view.js",
     //: Wrapped pieces of documents.js (L335), before it: each only declares, and documents.js calls them (at load too).
     "/js/documents-complete.js",
     "/js/documents-prose-check.js",
@@ -1317,8 +1324,10 @@ const LAZY_MODULES = {
     "/js/documents-instruments.js",
     "/js/documents-wiring.js",
     "/js/documents.js",
-    "/js/documents-callouts.js", //: After documents.js: its top level binds through `docListen`.
-    "/js/documents-tabs.js", //: After documents.js; called only once a document opens.
+    //: After documents.js: its top level binds through `docListen`.
+    "/js/documents-callouts.js",
+    //: After documents.js; called only once a document opens.
+    "/js/documents-tabs.js",
     "/js/margin-reader.js",
   ],
 };
