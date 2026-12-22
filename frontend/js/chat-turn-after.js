@@ -454,7 +454,7 @@
       // Per-message actions: one shared list with the reopened-conversation path,
       // see `assistantMessageActions` for why that matters (it places the row).
       //: A turn stopped before its first word has its own short row (`stoppedNextSteps`).
-      if (answerRaw) Kit.assistantMessageActions({ bubble, text: answerRaw, question });
+      if (answerRaw) Kit.assistantMessageActions({ bubble, text: answerRaw, question, onEdit: () => editChatAnswer(t) });
       bubble.answerSources = t.meta?.raw_results || [];
       if (opts.priorVersions?.length) {
         Kit.assistantMessageActions.pager(bubble, [...opts.priorVersions, { text: answerRaw, sources: bubble.answerSources, made_at: new Date().toISOString() }]);

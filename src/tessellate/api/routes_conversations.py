@@ -1207,6 +1207,9 @@ def edit_answer(
         raise HTTPException(status_code=404, detail="That turn could not be found.")
     messages[position]["content"] = body.content
     messages[position]["edited"] = True
+    if messages[position].get("versions"):
+        # The pager opens on the last version, which is this answer.
+        messages[position]["versions"][-1]["text"] = body.content
     steps = _rewrite_answer_steps(messages[position].get("steps"), body.content)
     if steps:
         messages[position]["steps"] = steps

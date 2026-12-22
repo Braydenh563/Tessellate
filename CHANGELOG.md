@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: an answer that has just arrived has Edit in its menu (it came only when the chat was reopened), and an edited answer that has versions keeps the edit when the chat is reopened; Edit always works on the latest version.
 - Undo after deleting the chat you were reading opens it again, not only its row in the list; on a phone a note attached to a question is no longer half covered by the question.
 - Phones: Escape closes the list of chats, categories or documents again once Settings has been opened, and the box for editing a question is as tall as its words
 - Searching a month lists the notes that say this one or one to come, not a note dated in an earlier year

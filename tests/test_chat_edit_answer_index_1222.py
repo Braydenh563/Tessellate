@@ -62,6 +62,36 @@ const handles = { bubble: answers[2], timeline: { answerElement: () => new El(),
     assert got["calls"] == [["/conversations/7/turns/1/answer", "new words"], ["undo", "/conversations/7/turns/1/answer", "a2"]]
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_an_edit_begun_on_an_earlier_version_is_of_the_latest_one():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
+    kit = (JS_DIR / "gesture-kit.js").read_text(encoding="utf-8")
+    fn = re.search(r"^  function editChatAnswer\(.*?^  \}", kit, re.S | re.M).group(0)
+    script = (
+        HARNESS
+        + fn
+        + """
+const assistantMessageActions = { pager: (bubble, versions) => { bubble.answerText = versions.at(-1).text; } };
+const bubble = Object.assign(answers[2], { versions: [{ text: "first" }, { text: "second" }], answerText: "first" });
+(async () => {
+  editChatAnswer({ bubble, timeline: { answerElement: () => new El(), replaceAnswer() {} } });
+  const box = opened.children[0], was = box.value;
+  box.value = "mended";
+  await opened.children[1].children[0].on.click();
+  console.log(JSON.stringify([was, bubble.versions.map((v) => v.text)]));
+})();
+"""
+    )
+    got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert got == ["second", ["first", "mended"]]
+
+
+def test_an_answer_just_given_can_be_edited_as_a_reopened_one_can():
+    """Source text: the two callers of the one actions row; the live one gave no Edit until the chat was opened again."""
+    calls = re.findall(r"assistantMessageActions\(\{ bubble, text: answerRaw.*", (JS_DIR / "chat-turn-after.js").read_text(encoding="utf-8"))
+    assert len(calls) == 1 and "onEdit: () => editChatAnswer(t)" in calls[0]
+
+
 def test_the_message_actions_read_the_answer_as_it_stands():
     """Source text: the actions row is built once, at the answer's end, and an edit or another version changes the words after that."""
     js = (JS_DIR / "chat-turn.js").read_text(encoding="utf-8")

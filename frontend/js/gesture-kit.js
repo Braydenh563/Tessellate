@@ -182,6 +182,9 @@
   // hoping. Editing in place keeps the rest of the thread intact.
   function editChatAnswer(handles) {
     if (handles.bubble.querySelector(".answer-editor")) return; // already open
+    //: An edit is of the answer as saved, its latest version, so the pager goes there first.
+    const versions = handles.bubble.versions;
+    if (versions?.length > 1) assistantMessageActions.pager(handles.bubble, versions);
     //: Read when they are used: an answer deleted above moves this one up, and an earlier edit changed its words.
     const current = handles.bubble.answerText;
     const turnNow = () => [...$("chat-messages").querySelectorAll(".msg.assistant:not([data-unsaved])")].indexOf(handles.bubble);
@@ -235,6 +238,7 @@
       }
       if (chatConv.turns[turnIndex]) chatConv.turns[turnIndex].answer = next;
       handles.bubble.answerText = next;
+      if (versions?.length) versions[versions.length - 1].text = next;
       finish(next);
       if (!handles.bubble.querySelector(".edited-marker")) {
         handles.bubble.insertBefore(
