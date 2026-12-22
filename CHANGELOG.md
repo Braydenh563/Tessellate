@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Composer: "what time is the meeting with Sam" answers with the time from the meeting note, not its agenda line; the rent case did not reproduce in 8 more notebooks (L-chat-2400).
 - Ask: a short record card with a picture no longer shows "Show more"; the picture sits under the words and its copy inside the clamped text is hidden (4 of 5 short cards showed it, now 0, at 390 and 1440px) (L-chat-2422).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).

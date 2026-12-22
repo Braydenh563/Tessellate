@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 0 | 0 | 9 | 3 |
-| chat | 0 | 10 | 1 | 0 | 51 | 11 |
+| chat | 0 | 9 | 1 | 0 | 51 | 10 |
 | whiteboard | 0 | 2 | 0 | 1 | 6 | 2 |
 | documents | 0 | 5 | 0 | 0 | 2 | 5 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 33 | 2 | 6 | 231 | 35 |
+| all | 0 | 32 | 2 | 6 | 231 | 34 |
 
 ## Dispatch
 
@@ -468,7 +468,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-whiteboard-2131** `whiteboard` open, M: At 4x CPU a 250-topic map opens in one 918 to 1257 ms task (renderWbObjects 847, wbMeasureMapNodes 480, wbRenderMapEdges 341), a 300-item board in 340 to 414 ms; CSS containment showed no gain. Next: yield between the objects and edges phases of `renderWhiteboard`, and split `wbThumbFlush` first (over its complexity seed) so its draw can wait for idle. From deep-audit 2026-12-21 (w-auditmore-1221); measured in w-boards3-1221, see HISTORY. Evidence: findings-board B3
 - [ ] **L-documents-2122** `documents` open, M: 230,000-char document at 4x CPU: keystroke median 90 ms max 173 ms, 8 long tasks 52-102 ms, Ctrl+F 1,000+ matches 880 ms; make findings repaint and match highlight incremental. w-code2-1221 measured (4x CPU, 230,000-char md, 504 findings, 144 marks on screen): key median 82 ms (3,000-char floor of the same harness 68 ms); no findings 84 ms; .txt 85 ms; mapping the marks instead of rebuilding changed nothing (80 ms), so the cost is native layout, not the findings repaint; Ctrl+F then "the" 700 to 1000 ms (floor 357 ms), JS under 110 ms of it, rest native; the count already stops at 1,000. A trace of style, layout and paint per key is the next step. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-docs F6, t15.js
 - [ ] **L-documents-2560** `documents` open, S: Slash menu: add a Recent group (last used rows first) and check the /calc row's hint text. From L-documents-2124 remainder (w-docs4-1221). Evidence: slash menu has no Recent group; the /calc row hint was not located
-- [ ] **L-chat-2400** `chat` open, S: Composer slot readers: rent and meeting-time answers from the wrong note not reproduced. From worker w-chat3x-1221. Evidence: L-chat-2228 rent and meeting-time cases gave the right note and slot in 8 synthetic notebooks (tests/test_composer_audit1221.py pass); needs the audit's own notes
 - [ ] **L-general-2780** `general` open, M: Tasks: drag handle to reorder tasks (a note line move) and a free-text notes field in the details sheet. From owner 2026-12-21, tasks redesign.
 - [ ] **L-general-2781** `general` open, S: Tasks: priority needs !high on a line; a priority picker on the quick-add row and an Atlas and MCP tool for rename, delete and priority. From owner 2026-12-21, tasks redesign.
 - [ ] **L-general-2540** `general` open, S: Bring the desk Mind's stretch to within 4 hours of the table. From L-general-685 remainder. Evidence: stretch shows in 12 of 12 seeded hours against the table's 7 (a chain follower, rest_head then stretch); RARITY in behaviour.py does not reach it
