@@ -53,8 +53,10 @@ def test_boards_filter_gap_is_set_after_the_ring_room_rule():
     assert "margin-bottom: calc(var(--space-6) - var(--ring-room))" in body
     # The earlier lone-id rules never applied; they must not come back.
     assert not re.search(r"(?m)^#library-boards-filter\s*\{", _css("00-tokens-shell.css"))
-    # A lone rule, not the second line of the split group above (now in 07 since 08 dissolved).
-    assert not re.search(r"(?m)(?<!,\n)^#reminder-filter\s*\{", _css("07-whiteboard-misc.css"))
+    # A lone rule, not the second line of the split group above (now in 07 since 08 dissolved), lays the row out and
+    # sets no margin of its own.
+    lone = re.search(r"(?m)(?<!,\n)^#reminder-filter\s*\{([^}]*)\}", _css("07-whiteboard-misc.css"))
+    assert lone is None or "margin" not in lone[1]
 
 
 def test_autonomous_pass_jobs_have_no_rule_above_the_second_switch():
@@ -168,7 +170,7 @@ def test_the_snippets_bar_is_one_height_and_its_label_one_line():
     assert 'title="Save the selected code as a snippet"' in button
     assert 'aria-label="Save the selected code as a snippet"' in button
     # Every help surface that named the old label now names the button.
-    assert "press Save to keep it" in html
+    assert "Select some code and press Save." in html
     assert "press Save selection" not in _js_scope.unwrapped((ROOT / "frontend" / "js" / "documents-codekit.js").read_text(encoding="utf-8"))
 
 
