@@ -7597,6 +7597,8 @@ input.doc-title-input::placeholder {
 .doc-view-cluster {
   display: inline-flex;
   align-items: center;
+  /* With the segment's own 2px inset, a space-1 between Read's fill and the chevron's (spacing.js cramped). */
+  gap: calc(var(--space-1) / 2);
   margin-inline: var(--space-2);
   border-radius: var(--radius-choice);
   background: var(--chip-bg);

@@ -12306,11 +12306,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   min-width: 24px;
 }
 /* A finger's "+N" is a box of the floor itself (09-editor.css), so the "+ Tag"
-   after it stands a hair off that box: the shortfall this kept when the "+N"
+   after it stands a space-1 off that box, as two chips do (spacing.js cramped): the shortfall this kept when the "+N"
    was 24px wide drew 40px of blank between the two. */
 @media (max-width: 819.98px), (pointer: coarse) {
   .entry-meta.note-meta > .note-meta-more:not([hidden]) ~ .chip.tag-add {
-    margin-inline-start: calc(var(--space-1) - var(--space-6));
+    margin-inline-start: calc(var(--space-3) - var(--space-6));
   }
 }
 
