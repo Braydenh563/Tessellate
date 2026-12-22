@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10346, frontend ids 3108, CSS sections 559, backend routes 884, backend modules 16267, test files 4986, tests 32708, plan headings 683, app scripts 44, boot scripts 59, script files 671.
+Counts: frontend functions 10348, frontend ids 3108, CSS sections 559, backend routes 884, backend modules 16267, test files 4987, tests 32711, plan headings 683, app scripts 44, boot scripts 59, script files 671.
 
-## Frontend functions (10346)
+## Frontend functions (10348)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6465,24 +6465,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcAddLandmarkLabels` | frontend/js/graph-canvas-frame-more.js:23 |
 | `gcDegreeOrder` | frontend/js/graph-canvas-frame-more.js:10 |
 | `gcDrawRings` | frontend/js/graph-canvas-frame-more.js:171 |
-| `gcDrawScorePills` | frontend/js/graph-canvas-frame-more.js:656 |
+| `gcDrawScorePills` | frontend/js/graph-canvas-frame-more.js:657 |
 | `gcDrawnOrder` | frontend/js/graph-canvas-frame-more.js:18 |
-| `gcFrameEnd` | frontend/js/graph-canvas-frame-more.js:720 |
-| `gcLabelAlts` | frontend/js/graph-canvas-frame-more.js:232 |
-| `gcLabelItems` | frontend/js/graph-canvas-frame-more.js:294 |
-| `gcLabelRooms` | frontend/js/graph-canvas-frame-more.js:266 |
+| `gcFrameEnd` | frontend/js/graph-canvas-frame-more.js:721 |
+| `gcLabelAlts` | frontend/js/graph-canvas-frame-more.js:233 |
+| `gcLabelItems` | frontend/js/graph-canvas-frame-more.js:295 |
+| `gcLabelRooms` | frontend/js/graph-canvas-frame-more.js:267 |
 | `gcPaintNodes` | frontend/js/graph-canvas-frame-more.js:103 |
-| `gcSeatLabels` | frontend/js/graph-canvas-frame-more.js:423 |
-| `gcSeatLoose` | frontend/js/graph-canvas-frame-more.js:604 |
-| `gcSeatMoved` | frontend/js/graph-canvas-frame-more.js:641 |
-| `gcSeatNear` | frontend/js/graph-canvas-frame-more.js:597 |
-| `gcSeatPending` | frontend/js/graph-canvas-frame-more.js:632 |
-| `gcSeatRest` | frontend/js/graph-canvas-frame-more.js:548 |
-| `gcSeatSig` | frontend/js/graph-canvas-frame-more.js:566 |
-| `gcSeatSliced` | frontend/js/graph-canvas-frame-more.js:579 |
-| `gcSeatSlices` | frontend/js/graph-canvas-frame-more.js:514 |
-| `gcSeatStart` | frontend/js/graph-canvas-frame-more.js:608 |
-| `gcSeatStep` | frontend/js/graph-canvas-frame-more.js:523 |
+| `gcSeatLabels` | frontend/js/graph-canvas-frame-more.js:424 |
+| `gcSeatLoose` | frontend/js/graph-canvas-frame-more.js:605 |
+| `gcSeatMoved` | frontend/js/graph-canvas-frame-more.js:642 |
+| `gcSeatNear` | frontend/js/graph-canvas-frame-more.js:598 |
+| `gcSeatPending` | frontend/js/graph-canvas-frame-more.js:633 |
+| `gcSeatRest` | frontend/js/graph-canvas-frame-more.js:549 |
+| `gcSeatSig` | frontend/js/graph-canvas-frame-more.js:567 |
+| `gcSeatSliced` | frontend/js/graph-canvas-frame-more.js:580 |
+| `gcSeatSlices` | frontend/js/graph-canvas-frame-more.js:515 |
+| `gcSeatStart` | frontend/js/graph-canvas-frame-more.js:609 |
+| `gcSeatStep` | frontend/js/graph-canvas-frame-more.js:524 |
 
 ### frontend/js/graph-canvas-frame.js (18)
 
@@ -6713,7 +6713,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcDragBlit` | frontend/js/graph-canvas-scene.js:517 |
 | `gcDragStill` | frontend/js/graph-canvas-scene.js:501 |
 | `gcDrawComposed` | frontend/js/graph-canvas-scene.js:525 |
-| `gcDrawLight` | frontend/js/graph-canvas-scene.js:672 |
+| `gcDrawLight` | frontend/js/graph-canvas-scene.js:673 |
 | `gcEl` | frontend/js/graph-canvas-scene.js:18 |
 | `gcExportPng` | frontend/js/graph-canvas-scene.js:89 |
 | `gcHighlight` | frontend/js/graph-canvas-scene.js:43 |
@@ -6721,7 +6721,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcHoverLayerHide` | frontend/js/graph-canvas-scene.js:334 |
 | `gcHoverLayerPaint` | frontend/js/graph-canvas-scene.js:409 |
 | `gcLayerBand` | frontend/js/graph-canvas-scene.js:227 |
-| `gcLightFrame` | frontend/js/graph-canvas-scene.js:660 |
+| `gcLightFrame` | frontend/js/graph-canvas-scene.js:661 |
 | `gcOverCanvas` | frontend/js/graph-canvas-scene.js:340 |
 | `gcPaintLayer` | frontend/js/graph-canvas-scene.js:162 |
 | `gcRestBuild` | frontend/js/graph-canvas-scene.js:200 |
@@ -6734,30 +6734,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcWarmLeftToBands` | frontend/js/graph-canvas-scene.js:264 |
 | `gcWarmStep` | frontend/js/graph-canvas-scene.js:270 |
 
-### frontend/js/graph-canvas-select.js (20)
+### frontend/js/graph-canvas-select.js (22)
 
 | Name | File:line |
 |---|---|
 | `gcArmTouchLasso` | frontend/js/graph-canvas-select.js:31 |
 | `gcBoxPoints` | frontend/js/graph-canvas-select.js:48 |
-| `gcClearSelection` | frontend/js/graph-canvas-select.js:217 |
-| `gcCloseNodeMenu` | frontend/js/graph-canvas-select.js:370 |
-| `gcDrawSelection` | frontend/js/graph-canvas-select.js:114 |
-| `gcDrawTraceEnds` | frontend/js/graph-canvas-select.js:93 |
-| `gcLinkSelectionToOne` | frontend/js/graph-canvas-select.js:535 |
-| `gcPinSelection` | frontend/js/graph-canvas-select.js:192 |
+| `gcClearSelection` | frontend/js/graph-canvas-select.js:232 |
+| `gcCloseNodeMenu` | frontend/js/graph-canvas-select.js:385 |
+| `gcDrawLasso` | frontend/js/graph-canvas-select.js:148 |
+| `gcDrawLassoOver` | frontend/js/graph-canvas-select.js:138 |
+| `gcDrawSelection` | frontend/js/graph-canvas-select.js:115 |
+| `gcDrawTraceEnds` | frontend/js/graph-canvas-select.js:94 |
+| `gcLinkSelectionToOne` | frontend/js/graph-canvas-select.js:550 |
+| `gcPinSelection` | frontend/js/graph-canvas-select.js:207 |
 | `gcPointInPolygon` | frontend/js/graph-canvas-select.js:10 |
-| `gcRefitForSelection` | frontend/js/graph-canvas-select.js:156 |
-| `gcRelinkPairs` | frontend/js/graph-canvas-select.js:578 |
-| `gcSelectedNodes` | frontend/js/graph-canvas-select.js:226 |
-| `gcSelectionChanged` | frontend/js/graph-canvas-select.js:168 |
-| `gcShowGroundMenu` | frontend/js/graph-canvas-select.js:436 |
-| `gcShowNodeMenu` | frontend/js/graph-canvas-select.js:476 |
-| `gcThemeGhost` | frontend/js/graph-canvas-select.js:595 |
-| `gcUnlinkPairs` | frontend/js/graph-canvas-select.js:571 |
+| `gcRefitForSelection` | frontend/js/graph-canvas-select.js:171 |
+| `gcRelinkPairs` | frontend/js/graph-canvas-select.js:593 |
+| `gcSelectedNodes` | frontend/js/graph-canvas-select.js:241 |
+| `gcSelectionChanged` | frontend/js/graph-canvas-select.js:183 |
+| `gcShowGroundMenu` | frontend/js/graph-canvas-select.js:451 |
+| `gcShowNodeMenu` | frontend/js/graph-canvas-select.js:491 |
+| `gcThemeGhost` | frontend/js/graph-canvas-select.js:610 |
+| `gcUnlinkPairs` | frontend/js/graph-canvas-select.js:586 |
 | `gcWireLasso` | frontend/js/graph-canvas-select.js:52 |
-| `gcWireNodeMenu` | frontend/js/graph-canvas-select.js:374 |
-| `gcWireSelectionDock` | frontend/js/graph-canvas-select.js:230 |
+| `gcWireNodeMenu` | frontend/js/graph-canvas-select.js:389 |
+| `gcWireSelectionDock` | frontend/js/graph-canvas-select.js:245 |
 
 ### frontend/js/graph-canvas-worker.js (19)
 
@@ -40267,7 +40269,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32708)
+## Tests (32711)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42535,6 +42537,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_label_text_kept_l129.py | 2 |
 | tests/test_graph_landmark_order.py | 3 |
 | tests/test_graph_lane_gr.py | 7 |
+| tests/test_graph_lasso_composed_2602.py | 3 |
 | tests/test_graph_layer_similarity.py | 6 |
 | tests/test_graph_layers_paths.py | 11 |
 | tests/test_graph_layers_ui.py | 3 |

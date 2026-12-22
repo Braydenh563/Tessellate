@@ -42,6 +42,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: the thumbnail reads culled items' styles in idle slices before drawing; the first draw of a 250-topic map was a 307 to 539 ms task at 4x, now at most 155 ms (L-whiteboard-2131).
 - Boards: a map of 80 or more items opens in steps, a task each (items, measure, lines, framing), so a 250-topic map's one 620 ms task at 4x CPU is now at most 240 ms (L-whiteboard-2131).
 - Boards: a board opens without the library sidebar, layers panel and shape picker (519 to 488 KB of script served); the first use of any of them fetches them, and a board holding a library copy fetches them to keep it up to date (L-whiteboard-2500).
+- Graph: a lasso on a large map no longer repaints it on every pointer move (2,000 notes, 4x CPU: 32 long tasks, max 272 ms, to 7, max 115 ms). Drag, legend filter, group, saved view and PNG export driven in dark with no errors (L-graph-2602).
 - Graph: first 10 s at 2,000 notes traced by frame class; no change kept, row marked partly (L-graph-2601).
 - Graph: the 690 ms Tree-after-Radial frame no longer reproduces at 2,000 notes (1x, six switches each at 0.6 s, 2 s and 7 s spacing: max 229 ms), no code change (L-graph-2600).
 - Tests: two graph tests red at baseline follow the shortened Shape title and the chained popup-drag reset.
