@@ -9209,17 +9209,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `createRows` | frontend/js/pick-things.js:145 |
-| `embedding` | frontend/js/pick-things.js:141 |
+| `createRows` | frontend/js/pick-things.js:146 |
+| `embedding` | frontend/js/pick-things.js:142 |
 | `goalKept` | frontend/js/pick-things.js:7 |
 | `isMeeting` | frontend/js/pick-things.js:6 |
 | `linkName` | frontend/js/pick-things.js:57 |
-| `loadThings` | frontend/js/pick-things.js:111 |
+| `loadThings` | frontend/js/pick-things.js:112 |
 | `sourceOf` | frontend/js/pick-things.js:54 |
 | `thingMarkdown` | frontend/js/pick-things.js:63 |
 | `thingName` | frontend/js/pick-things.js:58 |
-| `thingRows` | frontend/js/pick-things.js:124 |
-| `unread` | frontend/js/pick-things.js:108 |
+| `thingRows` | frontend/js/pick-things.js:125 |
+| `unread` | frontend/js/pick-things.js:109 |
 
 ### frontend/js/popup-glyph.js (2)
 

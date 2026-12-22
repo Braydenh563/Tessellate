@@ -63,9 +63,10 @@
   function thingMarkdown(kind, row) {
     const name = linkName(thingName(kind, row));
     if (kind === "meeting") {
-      //: `[[ ]]` finds a note by its opening line as it is written, so one with a mark in it is linked by its address.
-      const opening = stripFrontmatter(row.content).trim().split("\n")[0].replace(/^#{1,6}\s+/, "").trim();
-      return /[[\]|*#^]/.test(opening) ? `[${name}](${routeHashFor("note", row.id)})` : `[[${opening}]]`;
+      //: `[[ ]]` finds a note by its opening words as they are written, so one with a mark in them goes by its address.
+      const plain = noteNamePlain(row.content, 120);
+      const written = stripFrontmatter(row.content).trim().replace(/^#{1,6}\s+/, "").startsWith(plain) && !/[[\]|*#^]/.test(plain);
+      return written ? `[[${plain}]]` : `[${name}](${routeHashFor("note", row.id)})`;
     }
     const url = kind === "link" ? String(row.url || "").replace(/ /g, "%20").replace(/\)/g, "%29") : routeHashFor(kind, row.id);
     return url ? `[${name}](${url})` : "";
