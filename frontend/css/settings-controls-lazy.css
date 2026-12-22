@@ -235,6 +235,7 @@
    on the next line. The words give way and wrap instead. */
 #settings-modal .row.help-head:has(> .setting-check) {
   flex-wrap: nowrap;
+  padding-block: var(--space-1); /* the '?' keeps a full step from the row's line */
 }
 #settings-modal .help-head > .setting-check {
   flex: 0 1 auto;
@@ -298,7 +299,8 @@
 /* An address or a command is long: its box takes what the label leaves, to a readable width. */
 #settings-modal #mcp-use-command,
 #settings-modal #llm-base-url {
-  width: 24rem;
+  flex: 0 1 24rem; /* and gives way at large text, where the row is narrower than the two */
+  min-width: 0;
 }
 
 /* The web search engine picker (Settings, Web search): moved out of the boot
@@ -384,6 +386,10 @@
    tint and ring lost 4px; and a button inside a sentence (Clear kept pages, the Logs'
    filtered-out count) pulled its tint 4px over the word before it. Both keep their own box. */
 :root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section > .row, p) > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+  margin-inline-start: 0;
+}
+/* Nor the page name's own action (Expand all): it follows the page's help button. */
+:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title) .dock-actions > button.ghost.settings-fold-all:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
   margin-inline-start: 0;
 }
 /* Nor beside its label: hung from the control column it met the label's '?' at 390 (Export notebook folder). */
@@ -577,7 +583,6 @@
   display: grid;
   grid-template-columns: 1fr;
   column-gap: var(--space-8);
-  margin: var(--space-5) 0 var(--space-3);
 }
 
 @media (min-width: 600px) {
@@ -625,9 +630,6 @@
   display: block;
   width: min(100%, 22rem);
 }
-#settings-modal .settings-group .row + .setting-subhead {
-  margin-top: var(--space-6);
-}
 
 /* Moved from 01-forms-settings.css: only settings-looks.js draws these. */
 /* The saved-themes grid and the "name it, save it" row beside `.setting-label`
@@ -658,9 +660,6 @@
   flex-wrap: wrap;
   padding-top: var(--space-4);
   border-top: 1px solid var(--divider);
-}
-#settings-modal .settings-section .theme-reset-row {
-  margin-top: var(--space-4);
 }
 
 /* A link that stands alone takes the target floor (426); the not-ready chip takes the ink (427: 4.30:1 muted on the row's veil). */
@@ -1070,6 +1069,12 @@
   margin: calc(var(--space-3) * -1) 0 var(--space-4);
   padding-inline-start: var(--space-6);
 }
+/* A finger's head is as tall as its buttons: there is no air above the line to take back. */
+@media (pointer: coarse) {
+  #settings-modal .settings-section > .dock + p.muted {
+    margin-block-start: 0;
+  }
+}
 
 /* The prose measure for the two Settings notes that are not `p.muted` (00-tokens-shell.css, L-ui-modernisation-606). */
 .log-dropped,
@@ -1291,7 +1296,7 @@
   }
   /* The '?' keeps its 44px reach without opening the lines of a name that wraps. */
   #settings-modal .setting-label > span > .graph-help-toggle {
-    margin-block: calc(-1 * var(--space-4));
+    margin-block: calc(var(--space-1) - var(--space-4)) calc(var(--space-1) - var(--space-2)); /* a step clear of the hairline over it and of the field under it */
   }
 }
 /* A closing or lead line inside a list or a sub-group is the size every other line under a heading is. */
@@ -1311,6 +1316,26 @@
    (the owner, 2026-12-22, with a screenshot). */
 #settings-modal #help-topics > .help-group-fold > summary > h3 {
   margin: 0;
+}
+/* A topic opened: its page (help-page.js), small headings over lists, as in the manual. */
+.help-topic-page {
+  padding-bottom: var(--space-3);
+}
+.help-topic-page h5 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.help-topic-page > p,
+.help-topic-page > ul {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+.help-topic-page > ul {
+  display: grid;
+  gap: var(--space-1);
+  padding-left: var(--space-5);
 }
 /* A switch row is a filled box, so it stands off whatever is not a row: the memory tiles met it (the owner, 2026-12-22). */
 #settings-modal .settings-section .settings-group > :not(.setting-check, .setting-row, .help-head, h3, h4, summary) + .setting-check,
@@ -1393,4 +1418,12 @@
 }
 #settings-modal .settings-section .row.address-name-field > input[type="text"] {
   min-width: 0;
+}
+
+/* The line that counts what the filters hide, then its button. */
+#logs-filtered-out {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
 }

@@ -51,6 +51,7 @@ from tessellate.core.extras_translate_data import (
 )
 
 from tessellate.core import bundled, bundled_extras, egress, extra_downloads, jobs, ocr, parse_guard
+from tessellate.core.extras_bundles import BUNDLES, BUNDLES_BY_ID, Bundle  # noqa: F401 (read as extras.*)
 from tessellate.core.extras_pip import PIP_OFFLINE_MESSAGE, _pip_reason  # noqa: F401 (read as extras.*)
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers and tests read them here)
@@ -319,112 +320,6 @@ def download_mb(extra: "Extra") -> int:
 
 
 EXTRAS_BY_ID = {extra.id: extra for extra in EXTRAS}
-
-
-@dataclass(frozen=True)
-class Bundle:
-    """A named group of extras that one kind of work needs together.
-
-    INBOX 595, the owner: "should we bundle multiple packages together for
-    bulk download if various features need multiple libraries". A bundle is
-    only a list of ids from the allowlist above, so it can never name a
-    package the allowlist does not: installing one is installing each of its
-    entries in turn, with each entry's own guards (`start_bulk`).
-    """
-
-    id: str
-    label: str
-    #: One sentence, said under the bundle's name.
-    about: str
-    extras: tuple[str, ...]
-
-
-#: Defined once, here; `GET /extras` carries them and the Packages screen
-#: draws them. An entry may be in more than one (pdfpages reads scans for
-#: both Documents and Vision), and every entry is in at least one
-#: (`tests/test_extras_bundles.py`), so nothing is reachable only by hand.
-BUNDLES: tuple[Bundle, ...] = (
-    Bundle(
-        id="documents",
-        label="Documents",
-        about="Import PDFs, Word files and slides, and read scanned PDFs.",
-        extras=("documents", "pdfpages"),
-    ),
-    Bundle(
-        id="vision",
-        label="Vision",
-        about="Read the text in pictures and in scanned pages.",
-        extras=("ocr", "rapidocr", "pdfpages"),
-    ),
-    Bundle(
-        id="ai",
-        label="AI",
-        about="Search by meaning, and tool calling and models without a separate runner.",
-        extras=("semantic", "needle", "localllm"),
-    ),
-    Bundle(
-        id="voice",
-        label="Voice",
-        about="Dictate notes and questions, transcribed on this computer.",
-        extras=("voice",),
-    ),
-    Bundle(
-        id="speakers",
-        label="Speakers",
-        about="Label who speaks in a transcript by their voice, on this computer.",
-        extras=("speakers", "speakermodels"),
-    ),
-    Bundle(
-        id="captions",
-        label="Live captions",
-        about="Captions over any screen as you speak, written on this computer.",
-        extras=("captions", "captionmodel"),
-    ),
-    Bundle(
-        id="naturalvoice",
-        label="Natural voice",
-        about="Read aloud and audio overviews in a natural voice, made on this computer.",
-        extras=("naturalvoice", "naturalvoice-voice"),
-    ),
-    Bundle(
-        id="vad",
-        label="Speech detection",
-        about="Find where speech is in a recording, on this computer.",
-        extras=("vad", "vad-model"),
-    ),
-    Bundle(
-        id="desktop",
-        label="Desktop",
-        about="Tessellate in its own window, with a tray icon on Windows.",
-        extras=("desktop",),
-    ),
-    Bundle(
-        id="languages",
-        label="Languages",
-        about="Translate a passage into Spanish, check grammar a second way, and spell-check French, German and Spanish, on this computer.",
-        extras=("translate", "languagetool", "spell-fr", "spell-de", "spell-es"),
-    ),
-    Bundle(
-        id="translate-languages",
-        label="More translation languages",
-        about="French, German, Italian and Portuguese with English, and Spanish back to English, for Translate this.",
-        extras=("translate", *(f"translate-{lang}" for lang, _n, _p in _TRANSLATE_LANGUAGES)),
-    ),
-    Bundle(
-        id="code",
-        label="Code",
-        about="Run Python files inside the app, and lint them, offline.",
-        extras=("pyodide", "ruff"),
-    ),
-    Bundle(
-        id="webreads",
-        label="Web reads",
-        about="Open sites that refuse the plain reader by presenting a browser's handshake, when you turn it on.",
-        extras=("browserreads",),
-    ),
-)
-
-BUNDLES_BY_ID = {bundle.id: bundle for bundle in BUNDLES}
 
 
 @dataclass
@@ -1055,7 +950,8 @@ EXTRA_BOUNDS = (
     "pystray>=0.19.5,<0.20",
     "markitdown>=0.1.9,<0.2",
     "pytesseract>=0.3.13,<0.4",
-    "rapidocr_onnxruntime>=1.4,<2",
+    "rapidocr>=3.10,<4",
+    "opencv-python-headless>=5.1,<6",
     "llama-cpp-python>=0.3.37,<0.4",
     "sherpa-onnx>=2.0,<3",
     "sentence-transformers>=6.3,<7",

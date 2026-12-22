@@ -41,7 +41,7 @@ def test_every_key_the_frontend_reads_comes_back(app_state):
 
 @pytest.mark.parametrize(
     "key",
-    ["ai_first_filing", "background_filing", "auto_caption_images",
+    ["ai_first_filing", "background_filing", "auto_caption_images", "category_icons_auto",
      "auto_read_image_text", "warm_search_model_at_launch"],
 )
 def test_a_switch_turned_off_stays_off(client, key):

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_tidy
+from tessellate.ai import composer_concise, composer_tidy
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS
 
 _ITEM = re.compile(r"^(\s*)(?:(\d+)([.)])|([-*+])(\s\[[ xX]\])?)\s+(.*)$")
@@ -15,17 +15,31 @@ SUMMARY_SENTENCES = 2
 
 
 def tighten(text: str) -> str:
-    """Wordy phrases shortened and fillers dropped; lines, lists and code stay."""
-    out: list[str] = []
-    for code, lines in composer_tidy._segments(text.replace("\r\n", "\n")):
-        for line in lines:
-            if code or not line.strip() or composer_tidy._HEADING.match(line):
-                out.append(line)
-                continue
-            line = composer_tidy._FILLERS.sub("", composer_tidy.concise(line))
-            line = re.sub(r"(?<=\S)  +", " ", line).replace(" ,", ",")
-            out.append(line[:1].upper() + line[1:] if line.strip() and line == line.lstrip() and line[:1].islower() else line)
-    return "\n".join(out)
+    """Wordy phrases shortened, fillers and doubled words out: `composer_concise`,
+    the pass Make concise uses, so the two never cut differently."""
+    return composer_concise.concise(text)
+
+
+#: The pass ran and the text came back as it was: never the pass's own line, which says it did something.
+NOTHING_TO_CHANGE = "Atlas found nothing to change for that, with no model."
+
+
+def improved_by_rule(text: str, asked: str = "") -> dict | None:
+    """The new text and the line saying what was done, for Improve writing with no
+    model: Make concise, or `asked` ("shorter", "more formal") by the Writing
+    room's rule passes; None when none of them does it. "Shorter" takes the
+    wordy words out first; only a text with none left loses a sentence."""
+    from tessellate.ai import composer_write
+
+    kind = composer_write.refine_kind(asked) if asked else "shorter"
+    if kind == "shorter" and ((tight := composer_concise.concise(text)) != text or not asked):
+        return {"improved": tight, "said": composer_concise.said(text, tight), "truncated": False}
+    if kind in ("", "diagram"):
+        return None
+    done = composer_write.compose(kind="", thoughts="", draft=text, instruction=asked)
+    if not done.text or done.text.strip() == text.strip():
+        return {"improved": text, "said": NOTHING_TO_CHANGE, "truncated": False}
+    return {"improved": done.text, "said": done.message, "truncated": False}
 
 
 def summarise(text: str) -> str:

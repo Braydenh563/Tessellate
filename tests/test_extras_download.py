@@ -27,7 +27,7 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.core import extra_downloads, extras, extras_model
+from tessellate.core import egress, extra_downloads, extras, extras_model, ocr_packs, ocr_rapid
 from tests.native_binaries import elf64
 
 
@@ -541,3 +541,61 @@ def test_a_corrupt_captions_model_is_refused_and_not_kept(client, monkeypatch, s
     assert extras.current().outcome == "failed" and "checksum" in extras.current().step.lower()
     assert captions_process.model_path() is None
 
+
+# --- another language to read in pictures (L-general-3390) ---
+
+PACK_FILES = {ocr_packs.MODEL_FILE: b"network", ocr_packs.CHARACTERS_FILE: b"characters"}
+
+
+def test_every_language_pack_says_its_size_and_is_fetched_only_when_asked(client, monkeypatch):
+    monkeypatch.setattr(extra_downloads, "_open_url", lambda url: pytest.fail(f"fetched {url} unasked"))
+    for pack in ocr_packs.PACKS:
+        row = _row(client, pack.id)
+        assert row["installed"] is False and re.search(r"\d+ MB", str(row["size"])), row
+    assert ocr_rapid.packs_here() == []
+
+
+@pytest.mark.parametrize("pack", ocr_packs.PACKS, ids=lambda pack: pack.key)
+def test_a_language_pack_is_downloaded_checked_and_then_read_with(client, monkeypatch, server, pack):
+    _point_at(monkeypatch, pack.id, server, PACK_FILES)
+    started = client.post(f"/extras/{pack.id}/install").json()
+    assert started["started"] is True
+    _wait()
+    assert extras.current().outcome == "completed", extras.current().step
+    assert ocr_rapid.packs_here() == [pack]
+    folder = extra_downloads.folder(pack)
+    assert {name: (folder / name).read_bytes() for name in PACK_FILES} == PACK_FILES
+
+
+def test_a_damaged_language_pack_is_refused_and_not_kept(client, monkeypatch, server):
+    _point_at(monkeypatch, "ocr-lang-greek", server, PACK_FILES, sha="0" * 64)
+    extras.start("ocr-lang-greek")
+    _wait()
+    assert extras.current().outcome == "failed" and "checksum" in extras.current().step.lower()
+    assert ocr_rapid.packs_here() == []
+
+
+def test_a_language_pack_stopped_between_its_files_leaves_nothing(client, monkeypatch, server):
+    _point_at(monkeypatch, "ocr-lang-greek", server, PACK_FILES)
+    opened = extra_downloads._open_url
+
+    def second_file_is_stopped(url):
+        if url.endswith(ocr_packs.CHARACTERS_FILE):
+            extras.cancel()
+        return opened(url)
+
+    monkeypatch.setattr(extra_downloads, "_open_url", second_file_is_stopped)
+    extras.start("ocr-lang-greek")
+    _wait()
+    assert extras.current().outcome == "cancelled"
+    assert ocr_rapid.packs_here() == [] and not extra_downloads.folder(ocr_packs.BY_KEY["greek"]).exists()
+
+
+def test_a_language_pack_with_the_offline_lock_on_says_so_and_fetches_nothing(client, monkeypatch):
+    monkeypatch.setattr(extra_downloads, "_open_url", lambda url: pytest.fail(f"fetched {url}"))
+    egress.set_offline_lock(True)
+    try:
+        answer = client.post("/extras/ocr-lang-greek/install")
+    finally:
+        egress.set_offline_lock(False)
+    assert "Offline lock is on" in answer.text and extras.current().running is False

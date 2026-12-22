@@ -82,7 +82,7 @@ step() {  # name, command...
   elif [ "$rc" = 5 ]; then failed+=("$name (exit 5: no tests collected)")
   else failed+=("$name"); fi
 }
-LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_braces.py
+LINTS=(tests/test_stack_recipe.py tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_braces.py
   # The cheap files that went red in CI three times or more on 2026-12-19 to 12-22 (scripts/ci_red.py says why that
   # matters), and three ratchets that were a hand list in CLAUDE.md 5a. All of them together are under a minute of CPU.
   tests/test_import_module_cycles.py tests/test_vendor_provenance.py tests/test_appearance_panel.py
@@ -393,7 +393,7 @@ if [ "$SWEEPS" = 1 ]; then
     done < <(bash scripts/ci_sweeps.sh --runs "$s")
     return "$rc"
   }
-  for s in errors fontmatrix deepflows docks contrast touch leaks keyboard diskspace vibecheck vibefail graphminimap wbgroupguides phonehead phonesidebar phonecapture phoneswipe phonenotepage phoneshare phonedocs phonereminders graphphone wbphone draftreadonly wbexportimage ctrlwheelzoom libreadingfoot libreader hoveronly wbtopbar820 docdaily doccodecopy docfallback doctabs dockeyboard doctoolbarstate mindmapcurve wbtopbar spinners tagoffer imagecardfoot asktab mapperf maptwokinds mapmidpan tourdim toursteps slashicons uitrio animcost noteobject mapdoors maplayouts maptheme canvasconventions mapviewmenu companionscroll companionbeats companionperf companionsmooth companionmenu companionlife deskcpu profilelook companionpin perchall iconfloor companionreact companioninteract libtlscroll wbshapetext maplinkcue calheadalign companionactease companionblend companioncollapse companionemotes companionentry companionfade companionlegs companionsay companiontabs noteeditrerender wbpresentcursor lagbudget dashstay dashfit spacing; do step "sweep-$s" run_sweep "$s"; done
+  for s in errors fontmatrix deepflows gaps docks contrast touch leaks keyboard diskspace vibecheck vibefail graphminimap wbgroupguides phonehead phonesidebar phonecapture phoneswipe phonenotepage phoneshare phonedocs phonereminders graphphone wbphone draftreadonly wbexportimage ctrlwheelzoom libreadingfoot libreader hoveronly wbtopbar820 docdaily doccodecopy docfallback doctabs dockeyboard doctoolbarstate mindmapcurve wbtopbar spinners tagoffer imagecardfoot asktab mapperf maptwokinds mapmidpan tourdim toursteps slashicons uitrio animcost noteobject mapdoors maplayouts maptheme canvasconventions mapviewmenu companionscroll companionbeats companionperf companionsmooth companionmenu companionlife deskcpu profilelook companionpin perchall iconfloor companionreact companioninteract libtlscroll wbshapetext maplinkcue calheadalign companionactease companionblend companioncollapse companionemotes companionentry companionfade companionlegs companionsay companiontabs noteeditrerender wbpresentcursor lagbudget dashstay dashfit spacing; do step "sweep-$s" run_sweep "$s"; done
 else
   skipped+=("sweeps (--sweeps, needs BASE)")
 fi

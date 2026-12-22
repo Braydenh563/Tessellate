@@ -36,6 +36,11 @@ PYTHON = "3.11"
 _OLD_SOUPSIEVE = re.compile(r"^soupsieve==2\.[^\n]*\n(?:[ \t]+[^\n]*\n)*", re.M)
 
 
+#: Locks installed into one build, one after the other (packaging/bundled_engine.py): the first takes the
+#: second's versions, or the app would ship a package the search engine was never tried with.
+TOGETHER = {"rapidocr": "semantic"}
+
+
 def without_old_soupsieve(lock: str) -> str:
     return _OLD_SOUPSIEVE.sub("", lock)
 
@@ -56,14 +61,15 @@ def main(argv: list[str] | None = None) -> None:
     constraints = extras._constraints_copy(ROOT / "requirements.txt")
     try:
         with tempfile.TemporaryDirectory() as tmp:
-            for extra in extras.EXTRAS:
+            for extra in sorted(extras.EXTRAS, key=lambda item: item.id in TOGETHER):
                 if extra.kind != "pip" or extra.id not in wanted:
                     continue
                 out = OUT / f"{extra.id}.txt"
                 source = Path(tmp) / f"{extra.id}.in"
                 source.write_text("\n".join(extra.packages) + "\n", encoding="utf-8")
+                beside = ["-c", str(OUT / f"{TOGETHER[extra.id]}.txt")] if extra.id in TOGETHER else []
                 subprocess.run(  # noqa: S603  # fixed args, no shell
-                    ["uv", "pip", "compile", "-q", str(source), "-c", str(constraints), "--universal",
+                    ["uv", "pip", "compile", "-q", str(source), "-c", str(constraints), *beside, "--universal",
                      "--generate-hashes", "--python-version", PYTHON, "--no-header",
                      "--custom-compile-command", "python scripts/lock_extras.py",
                      *(part for item in upgrades for part in ("--upgrade-package", item)),

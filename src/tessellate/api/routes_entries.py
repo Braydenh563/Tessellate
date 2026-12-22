@@ -362,13 +362,26 @@ class ImproveBody(BaseModel):
     # match the input's own maxlength; this is one line of steering, not a
     # second prompt.
     custom_instruction: str | None = Field(default=None, max_length=200)
+    #: The note is private, or its Private switch is on: rules only.
+    private: bool = False
+    #: `custom_instruction` is about a version already on screen.
+    follow_up: bool = False
+    #: The text that version came from, for "keep my second sentence".
+    first: str | None = None
 
 
 @router.post("/improve")
 def improve_writing(body: ImproveBody) -> dict:
     """An AI-polished version of some text, not saved (`assist.improve`)."""
     try:
-        return assist.improve(body.text, body.mode, body.custom_instruction)
+        return assist.improve(
+            body.text,
+            body.mode,
+            body.custom_instruction,
+            private=body.private,
+            follow_up=body.follow_up,
+            first=body.first,
+        )
     except assist.NothingToImprove as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except assist.NeedsModel as exc:
@@ -977,17 +990,14 @@ def generate_entry_title(
 def _composed_title(session: Session, entry, content: str) -> EntryOut:  # noqa: ANN001
     """**A title with no model** (O7; INBOX 904 B33: "they arent ai actions
     if the composer does them"): the note's own words, its first sentence cut
-    where a clause stops (`filing_offer.own_title`) or at seven words (`composer_voice.title_for`), never a word it does not
+    where a clause stops or at seven words (`assist.title_from_words`), never a word it does not
     hold. The client says it was taken, not written."""
-    from tessellate.ai import composer_voice
-    from tessellate.entry import filing_offer
-
     #: A title the person wrote is theirs (L-general-128): this took the first line of the body and wrote it over
     #: the heading, with no question asked. The menu offers it only where there is no title; this is the same rule
     #: for a stale menu or a script.
     if manager_text.remove_title(content) != content:
         raise HTTPException(status_code=409, detail="This note has a title already. Take it out first to have one made from its words.")
-    title = filing_offer.own_title(content) or composer_voice.title_for(content)
+    title = assist.title_from_words(content)
     if title and title.casefold() == " ".join(content.split()).rstrip(".!?").casefold():
         raise HTTPException(status_code=422, detail="This note is one line, so a title would only repeat it.")
     if not title:

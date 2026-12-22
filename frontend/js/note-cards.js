@@ -387,7 +387,7 @@ noteMetaFit.key = () => {
   return [innerWidth, document.fonts?.status, ...[...root.attributes].map((a) => (a.name === "data-scrolling" ? "" : `${a.name}=${a.value}`))].join("|");
 };
 //: The line's words but the "+N", which the fit itself rewrites.
-noteMetaFit.text = (meta, more) => [...meta.children].map((el) => (el === more ? "" : el.textContent)).join("\u0001");
+noteMetaFit.text = (meta, more) => [...meta.children].map((el) => (el === more ? "" : el.textContent + (el.dataset.categoryDot ? el.firstElementChild?.className : ""))).join("\u0001");
 //: Every width the fit asks of a line, read once in the state it measures in (every tag shown, the "+N" counting them).
 //: A line's kept fit is good while the sizing key, its card's view and its words are the same (L-general-1114).
 noteMetaFit.keyOf = (meta, key) => key + meta.parentElement?.parentElement?.className;
@@ -414,7 +414,7 @@ noteMetaFit.measure = (line, right, before) => {
   //: 292): a gallery card folded it to a lone sparkle beside a worded
   //: "Untagged" (L-ui-modernisation-414), so the status folds first.
   const isLast = (text) => text.parentElement.matches(".review, .result-reason-chip, .untagged-ai");
-  const words = [...meta.querySelectorAll(":scope > .chip:not(.category, .filing-sure, [data-tag], [data-offer], .note-meta-more) > .ph-text")]
+  const words = [...meta.querySelectorAll(":scope > .chip:not(.category, [data-tag], [data-offer], .note-meta-more) > .ph-text")]
     .reverse().sort((x, y) => isLast(x) - isLast(y));
   //: The category folds to its dot after every other fact and before those last ones: on a 273px card the offer
   //: could not keep its words otherwise (L-ui-modernisation-454); its aria-label survives (below).
@@ -470,6 +470,8 @@ function fitNoteMetasDue() {
 }
 //: The icon font landing changes a chip's width but not the line's.
 document.fonts?.addEventListener("loadingdone", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
+//: Nor does a category's icon taking its dot's place.
+document.addEventListener("categorycolours", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
 
 function fitNoteMetas(metas) {
   if (!metas.length) return;

@@ -178,30 +178,68 @@ def add_context(session: Session, entry, text: str) -> str | None:  # noqa: ANN0
     return filed_by
 
 
-def improve(text: str, mode: str, custom_instruction: str | None) -> dict:
-    """An AI-polished version of some note text without saving it: the UI
-    shows a before/after and the user decides. Never touches a note."""
+#: The modes the app does itself with no model (O7, INBOX 904 B33; Make
+#: concise, owner 2026-12-22). The rest is writing, and needs one.
+RULE_MODES = ("proofread", "concise")
+
+
+def _by_rule(text: str, mode: str) -> dict:
+    """The proofread or tightened text and the line saying what changed."""
+    from tessellate.ai import composer_edit, proofread
+
+    if mode == "concise":
+        return composer_edit.improved_by_rule(text)
+    improved, changes = proofread.proofread(text)
+    return {"improved": improved, "said": proofread.said(changes, text), "truncated": proofread.covered(text) < len(text)}
+
+
+def _without_a_model(text: str, mode: str, custom: str, *, private: bool, follow_up: bool) -> dict:
+    from tessellate.ai import composer_edit
+
+    done = _by_rule(text, mode) if mode in RULE_MODES else composer_edit.improved_by_rule(text, custom) if follow_up else None
+    if done is None and follow_up:
+        why = "This note is private, so no model reads it." if private else "That needs a model (Settings, Models)."
+        raise NeedsModel(f"{why} Without one, ask for shorter, plainer, more formal or bullets.")
+    if done is None:
+        raise NeedsModel(
+            "This note is private, so no model reads it. Proofread and Make concise work without one."
+            if private
+            else "Rewording needs a model (Settings, Models). Proofread and Make concise work without one."
+        )
+    return {"original": text, "mode": mode, "by": "composer", **done}
+
+
+def improve(
+    text: str,
+    mode: str,
+    custom_instruction: str | None,
+    *,
+    private: bool = False,
+    follow_up: bool = False,
+    first: str | None = None,
+) -> dict:
+    """A better version of some note text without saving it: the UI shows what
+    changed and the user decides. Never touches a note. `private` text is
+    done by rule whatever is running; `follow_up` is a request about a version
+    already on screen, which a rule may be able to answer, and `first` is the text that
+    version came from."""
     text = text.strip()
     if not text:
         raise NothingToImprove("There's no text to improve.")
     custom = (custom_instruction or "").strip()
     if mode == "custom" and not custom:
         raise NothingToImprove("Say what you want changed, then try again.")
-    if not deps.get_ollama().is_running():
-        #: O7 (INBOX 904 B33): proofreading is the app's own with no model;
-        #: rewording is writing, and says so.
-        if mode != "proofread":
-            raise NeedsModel("Rewording needs a model (Settings, Models). Proofread works without one.")
-        from tessellate.ai import proofread
-
-        improved, changes = proofread.proofread(text)
-        return {
-            "original": text, "improved": improved, "mode": mode, "by": "composer",
-            "said": proofread.said(changes, text), "truncated": proofread.covered(text) < len(text),
-        }
+    if private or not deps.get_ollama().is_running():
+        return _without_a_model(text, mode, custom, private=private, follow_up=follow_up)
+    first = (first or "").strip() if follow_up else ""
     try:
         improved = librarian.improve_writing(
-            text, mode, deps.get_model_manager(), deps.get_ollama(), custom_instruction=custom
+            text,
+            mode,
+            deps.get_model_manager(),
+            deps.get_ollama(),
+            custom_instruction=custom,
+            first=first if first != text else "",
         )
     except OllamaError as exc:
         # The provider's own text names the model and carries the transport's
@@ -209,3 +247,12 @@ def improve(text: str, mode: str, custom_instruction: str | None) -> dict:
         logger.warning("improve writing failed", exc_info=True)
         raise ModelFailed(librarian.AI_FAILED_MESSAGE) from exc
     return {"original": text, "improved": improved, "mode": mode}
+
+
+def title_from_words(content: str) -> str:
+    """A title with no model, from the note's own words: its first sentence cut
+    where a clause stops, or at seven words. "" when there is none to take."""
+    from tessellate.ai import composer_voice
+    from tessellate.entry import filing_offer
+
+    return filing_offer.own_title(content) or composer_voice.title_for(content)

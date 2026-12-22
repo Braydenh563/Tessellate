@@ -1,10 +1,10 @@
 // quick-access.js: arranging the dashboard's Quick access row (INBOX 461).
 //
 // Lazy (app.js, `LAZY_MODULES.quickAccess`): the row itself, the stored list
-// and the Customise and Reset menu are dashboard.js; this is the editing view
+// are dashboard.js and its menu app-features.js; this is the editing view
 // and the picker, which only a person who customises ever needs. Entered
 // through `quickAccessEdit`, a `LAZY_ENTRY_POINTS` stand-in, from
-// `renderQuickLinks` while `quickEditing` is set.
+// `renderQuickLinks` while the layout is edited (`dashEditMode`).
 //
 // The view is the row itself with a ⋯ menu beside each tile (Move left, Move
 // right, Remove: the keyboard's route to reordering, which is also what a
@@ -41,11 +41,6 @@ function dashDragOverCard(e, card, dragged, grid) {
   dashDragLockUntil = now + 220;
 }
 
-  function quickAccessLeave() {
-    quickEditing = false;
-    renderQuickLinks();
-  }
-
   //: Save, redraw, and put the focus back on the control that was used: the
   //: redraw replaces every node, and a keyboard user who moved a tile would
   //: otherwise land on the page's top.
@@ -74,8 +69,8 @@ function dashDragOverCard(e, card, dragged, grid) {
       [
         { label: "ph:arrow-left Move left", title: `Move ${link.label} one place left`, group: "move", disabled: index === 0, run: () => index > 0 && move(-1) },
         { label: "ph:arrow-right Move right", title: `Move ${link.label} one place right`, group: "move", disabled: index === ids.length - 1, run: () => index < ids.length - 1 && move(1) },
-        { label: "ph:palette Highlight", title: `Choose a colour for ${link.label}, or none`, group: "look", run: () => quickAccessPickTint(link, index) },
-        { label: "ph:trash Remove", title: `Take ${link.label} off this row`, group: "remove", disabled: ids.length < 2, run: () => ids.length > 1 && quickAccessCommit(ids.filter((id) => id !== link.id)) },
+        { label: "ph:palette Highlight", title: `Choose a colour for ${link.label}, or none`, group: "tile", run: () => quickAccessPickTint(link, index) },
+        { label: "ph:trash Remove", title: `Take ${link.label} off this row`, group: "tile", disabled: ids.length < 2, run: () => ids.length > 1 && quickAccessCommit(ids.filter((id) => id !== link.id)) },
       ],
       `${link.label}: arrange`,
     );
@@ -149,12 +144,11 @@ function dashDragOverCard(e, card, dragged, grid) {
     heading.textContent = "Quick access";
     const count = document.createElement("span");
     count.className = "muted launch-count";
-    count.textContent = `${ids.length} of ${QUICK_ACCESS_MAX}`;
-    const done = smallButton("ph:check Done", "Finish arranging", quickAccessLeave);
-    done.classList.add("launch-done");
+    count.textContent = `${ids.length} of ${QUICK_ACCESS_MAX} tiles`;
     const head = document.createElement("div");
     head.className = "launch-head";
-    head.append(heading, count, done);
+    //: The mode's Done is the edit bar's, above this row; the resets stay a press away.
+    head.append(heading, count, kebabMenu(dashQuickItems(), "Quick access options"));
 
     const row = document.createElement("div");
     row.className = "launch-row launch-row-start quick-edit-row edge-fade scroll-row";

@@ -145,15 +145,15 @@
         const list = document.createElement("div");
         list.className = "sheet-list";
         for (const name of names) {
-          list.appendChild(sheetRow("ph ph-folder", name, async () => {
+          list.appendChild(sheetRow(categoryMark(name), name, async () => {
             close();
             await write({ category: name }, `Filed under ${name}`);
           }));
         }
         list.appendChild(sheetRow("ph ph-plus", "New category…", async () => {
           close();
-          const name = await promptDialog("Name the new category", "", { confirmLabel: "Move" });
-          if (name && name.trim()) await write({ category: name.trim() }, `Filed under ${name.trim()}`);
+          const name = await openCategoryLook();
+          if (name) await write({ category: name }, `Filed under ${name}`);
         }));
         list.appendChild(sheetRow("ph ph-x", "No category", async () => {
           close();

@@ -65,9 +65,11 @@ class Transport:
 
 def test_the_pins_name_a_commit_a_hash_and_a_licence_for_every_file():
     pins = bundled.pins()
-    assert set(pins) == {"bge-small", "silero-vad"}
+    assert {name: pin.licence for name, pin in pins.items()} == {
+        "bge-small": "MIT", "silero-vad": "MIT", "ocr-lines": "Apache-2.0", "ocr-text": "Apache-2.0"
+    }
     for pin in pins.values():
-        assert pin.licence == "MIT" and pin.files
+        assert pin.files
         for item in pin.files:
             assert pin.revision in pin.url(item) and pin.url(item).startswith("https://")
 
@@ -87,6 +89,28 @@ def test_the_runtime_the_pins_name_is_the_one_the_lock_installs():
     runtime = bundled.runtime()
     for name in ("onnxruntime", "fastembed"):
         assert f"\n{name}=={runtime[name]}" in "\n" + lock, name
+    reader = (ROOT / "requirements/extras/rapidocr.txt").read_text(encoding="utf-8")
+    assert f"\nrapidocr=={runtime['rapidocr']} " in reader
+
+
+def test_the_two_locks_one_build_installs_agree_on_every_package_they_share():
+    """The Windows build installs both, one after the other: the second must not move what the search
+    engine was tried with."""
+    pinned = [
+        dict(line.split(" ")[0].split("==") for line in (ROOT / f"requirements/extras/{name}.txt").read_text(encoding="utf-8").splitlines() if "==" in line and line[0].isalpha())
+        for name in ("semantic", "rapidocr")
+    ]
+    shared = set(pinned[0]) & set(pinned[1])
+    assert "onnxruntime" in shared and "numpy" in shared
+    assert {name: pinned[0][name] for name in shared} == {name: pinned[1][name] for name in shared}
+
+
+def test_only_the_windows_build_carries_the_picture_reader(tmp_path):
+    pins, served = _small_pins(tmp_path)
+    for system, folders in (("linux", {"meaning", "speech"}), ("windows", {"meaning", "speech", "ocr-lines", "ocr-text"})):
+        out = tmp_path / system
+        fetch_bundled.fetch_all(out, pins_path=pins, open_url=Transport(served), build_for=system)
+        assert {path.name for path in out.iterdir()} == {*folders, "licences"}
 
 
 @pytest.mark.parametrize(

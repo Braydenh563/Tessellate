@@ -32,8 +32,7 @@
   /* Colour is the content in these: kept, and ringed so the edge reads. */
   .theme-swatch,
   .theme-preview,
-  .accent-swatch,
-  .contents-dot {
+  .accent-swatch {
     forced-color-adjust: none;
     outline: 1px solid CanvasText;
     outline-offset: -1px;

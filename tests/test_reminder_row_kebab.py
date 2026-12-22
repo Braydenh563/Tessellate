@@ -27,7 +27,8 @@ def test_the_time_and_the_kebab_are_columns_of_one_grid() -> None:
     row = js[js.index("function reminderItem(") : js.index("function reminderTarget(")]
     assert "main.append(" in row and "entry-date" in row and "row.append(date" not in row
     grid = _rule(CSS_ROWS, "#reminder-groups .entry-meta")
-    assert "grid-template-columns: auto minmax(0, 1fr) auto;" in grid and "gap: 0 var(--space-3);" in grid
+    # The column is still the buttons' own width; capped, so at 200% text they wrap and never cover the words.
+    assert "grid-template-columns: auto minmax(0, 1fr) fit-content(55%);" in grid and "gap: 0 var(--space-3);" in grid
 
 
 def test_on_hover_the_time_stays_and_nothing_lies_over_it() -> None:

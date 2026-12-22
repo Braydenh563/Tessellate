@@ -15,9 +15,9 @@
   }
 
   //: Manage, where it lived on the engine line: Settings, Packages, at the
-  //: Tesseract row, through the reveal recipe (its stand-in loads the piece).
+  //: RapidOCR row, through the reveal recipe (its stand-in loads the piece).
   function ocrOpenReaderSettings() {
-    return revealFeature("extra-row", "ocr");
+    return revealFeature("extra-row", "rapidocr");
   }
 
   //: One way to set the zoom from anywhere (the strip, the keys, the menu).
@@ -104,13 +104,13 @@
     if (!ocrCan("any")) {
       return {
         glyph: "ph:download-simple", title: "No reader is installed",
-        lines: ["A reader turns the picture into text on this computer. RapidOCR is one press; no AI model is needed."],
+        lines: [`A reader turns the picture into text on this computer. ${ocrReaders.engine?.fix === "install" || !ocrReaders.engine ? "RapidOCR is one press, with no other program" : ocrReaders.engine.reason.replace(/\.$/, "")}; no AI model is needed.`],
       };
     }
     if (body.source === "tesseract") {
       return {
         glyph: "ph:text-t-slash", title: "No text was found",
-        lines: [`${ocrLocalName()} looked at ${pdf ? "this page" : "this image"} and found no words. Handwriting, photos and faint print often need another reader.`],
+        lines: [`${ocrLocalName()} looked at ${pdf ? "this page" : "this image"} and found no words. Joined-up handwriting and faint print often need an AI vision model.`],
       };
     }
     return {
@@ -150,7 +150,7 @@
       actions.append(button);
     };
     if (!ocrCan("any")) {
-      offer("ocr-empty-install", "ph:download-simple Install a reader", "Open RapidOCR in Packages", () => (closeOcrWorkspace(), revealFeature("extra-row", "rapidocr")));
+      offer("ocr-empty-install", ocrReaders.engine?.fix && ocrReaders.engine.fix !== "install" ? "ph:package Open Packages" : "ph:download-simple Install a reader", "Open RapidOCR in Packages", () => (closeOcrWorkspace(), revealFeature("extra-row", "rapidocr")));
     } else if (body.source === "tesseract") {
       offer("ocr-empty-reader", "ph:swap Try another reader", "Choose which reader to use", () => {
         $("ocr-reader-menu").open = true;

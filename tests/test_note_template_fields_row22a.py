@@ -46,10 +46,11 @@ def test_every_caller_of_a_template_stops_when_a_field_is_cancelled():
 
 def test_the_help_names_the_new_variables_and_fields():
     source = help_more_text()
-    block = source.split('"id": "insert-template"', 1)[1][:1500]
+    block = source.split('"id": "insert-template"', 1)[1][:3000]
     for word in ("{{weekday}}", "{{title}}", "{{space}}", "${Label}", "{{cursor}}"):
         assert word in block
     page = (ROOT / "frontend" / "surfaces" / "settings.html").read_text(encoding="utf-8")
     popover = page.split('id="templates-help"', 1)[1][:1800]
-    for word in ("{{weekday}}", "{{space}}", "${Label}"):
-        assert word in popover
+    #: One of each kind in the '?', and the whole list in the topic its link opens.
+    for word in ("{{date}}", "${Name}", 'data-guide="insert-template#'):
+        assert word in popover, word

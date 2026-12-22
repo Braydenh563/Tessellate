@@ -1,15 +1,3 @@
-/* --- Wave N: improve-writing, link suggestions, tasks --------------------------- */
-
-.improve-box {
-  min-height: 6rem;
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--input-bg);
-  white-space: pre-wrap;
-  font-size: var(--text-lg);
-}
-
 /* The suggestions inbox (GRAPH_PLAN KG9, suggestions-inbox.js): one sheet,
    a `.seg` of four kinds with their counts, and one scroller under it. A
    reading width wider than a sheet of choices: a link row holds a name pair,
@@ -399,10 +387,14 @@
 
 /* **A `.seg` alone on its line spans the row** (INBOX 1566: "the pill has been chucked there with no thought"):
    equal segments across the width, never a well pushed to one end beside empty space. */
+.seg-fill:is(.seg, .segmented-control) {
+  width: 100%;
+  margin-bottom: 0;
+}
+
 .seg.seg-fill {
   display: flex;
   width: 100%;
-  margin-bottom: 0;
 }
 
 .seg.seg-fill > button {
@@ -1728,11 +1720,6 @@ header#top-bar select,
    button's own size (`--target-min`, 44px under touch) plus its inset and a
    gap: a fixed `--space-9` (32px) left 17px of "Ask your notes" under the
    44px button at 768 (2026-11-11 zoom sweep). */
-.quick-edit-tile > .quick-link {
-  flex: 1 1 auto;
-  pointer-events: none;
-}
-
 .quick-edit-tile > .menu-wrap {
   position: absolute;
   top: var(--space-2);
@@ -2351,8 +2338,7 @@ button.chat-trail-link {
 #dash-grid .ai-offline-note.notice {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  column-gap: var(--space-2);
-  row-gap: 0;
+  gap: var(--space-1) var(--space-2);
   align-items: start;
 }
 
@@ -2384,8 +2370,7 @@ button.chat-trail-link {
   .ai-offline-note.notice {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    column-gap: var(--space-2);
-    row-gap: 0;
+    gap: var(--space-1) var(--space-2);
     align-items: start;
   }
 
@@ -3603,10 +3588,45 @@ button.answer-figure-open {
      options, with the three of them huddled at the left end of it. */
   align-self: flex-start;
   background: var(--chip-bg);
-  border: 1px solid transparent;
   border-radius: var(--radius-choice);
   padding: var(--space-1);
   gap: var(--space-1);
+}
+
+/* **The mode strip of a dialog** (DESIGN.md, "A dialog's mode strip"; the owner, 2026-12-22, of Improve
+   writing: "is that tab pill in the popup consistent in design with the rest of the app??"). The radio form
+   alone on its row: the track is the row, the segments are equal and stretch to it, so the track's own
+   padding is the one inset on all four sides at any height, text size or density. Segments
+   share the row equally until a name needs more; names that cannot share a row wrap to a second. Improve writing and the document assistant both wear it; no panel restates it. */
+.segmented-control.seg-fill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  align-self: stretch;
+  min-height: var(--control-h);
+}
+.segmented-control.seg-fill > label {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: max-content;
+  padding-block: 0;
+  padding-inline: var(--space-2);
+  color: var(--ink);
+  text-align: center;
+}
+@media (max-width: 599.98px) {
+  .segmented-control.seg-fill > label {
+    padding-inline: var(--space-1);
+  }
+}
+.segmented-control.seg-fill > label > .ph {
+  color: var(--muted);
+}
+.segmented-control.seg-fill > label > input:checked + .ph {
+  color: inherit;
 }
 
 /* No glass-off well of its own (INBOX 621): it drew a card-white well with a
@@ -3621,11 +3641,8 @@ button.answer-figure-open {
   font-size: var(--text-md);
   font-weight: 500;
   color: var(--muted);
-  /* The one hand-picked inner radius in the app, now the token (INBOX 101).
-     It was `calc(var(--radius-md) - 0.15rem)`, which is 6px at the default
-     14px radius; `--radius-inner` is 6px there too, so this moves nothing
-     today and starts tracking the padding it is concentric to. */
-  border-radius: var(--radius-inner);
+  /* The track's corner less its padding: `--radius-inner` is a card's and is 0 at a small corner setting. */
+  border-radius: var(--radius-in-choice);
   /* Explicit properties, not `all`, `color`/`background` change on
      `:hover` below, plus `box-shadow` on the `:checked` state further down. */
   transition: color var(--ui-fast) var(--ease-out), background var(--ui-fast) var(--ease-out);
@@ -3666,6 +3683,12 @@ button.answer-figure-open {
 .segmented-control label:has(input[type="radio"]:checked) {
   color: var(--on-accent);
   background: var(--accent-surface);
+  font-weight: 600;
+}
+
+.segmented-control label:has(input[type="radio"]:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /* --- choice controls, the owner's 2026-09-24 pass (INBOX 409, 411) ---------
@@ -3723,65 +3746,6 @@ button.answer-figure-open {
   justify-content: center;
   border-radius: var(--radius-md);
   flex: 0 0 auto;
-}
-
-/* Reported live, with a screenshot: cut off at the bottom. This panel
-   (six bullets across two lists) is meaningfully longer than every other
-   help body (a single paragraph: #draft-intro, #timeline-intro,
-   #graph-help-panel itself), none of which has hit this, so the
-   cap is scoped here rather than added to the shared rule for a problem
-   only this instance has. It is a `.help-popover` now (the `data-help-for`
-   recipe), whose own ceiling is 60vh or 32rem; the lines below are what is
-   left of the fix, the visible scrollbar.
-   Two wrong attempts before this, both measured and rejected rather than
-   assumed fixed: a flat `73vh` correctly stopped the panel growing but
-   still left its own bottom edge below the window on a short viewport
-   (827px box on 800px, measured), because the panel's `top: 3.5rem` is an
-   offset from `#capture`'s own top, not the viewport's: CSS has no way
-   to know how far down the page `#capture` itself sits, so vh alone can't
-   account for it. A `calc(100vh - offset)` guess at that distance was
-   worse: it *overestimated* the room available, so the box grew tall
-   enough to fit all the content without ever triggering its own
-   scrollbar (701px of content inside a 728px cap) while still extending
-   to y=944 on an 800px screen, no internal scroll to reach the part that
-   was cut off, which is a regression on the reported bug, not a fix. A
-   small flat cap, small enough that internal scrolling reliably kicks in
-   regardless of where `#capture` sits on the page, is the one property
-   that has to hold for this to actually work, verified at 800px tall:
-   the panel's own scrollHeight (701px) now exceeds this cap, so it
-   scrolls internally and the last bullet is reachable within its own box. */
-.capture-help-hint {
-  /* **The scroll itself worked; nothing showed it did.** Reported after
-     the cap above landed: "still no visible scrollbar??", correct, and
-     not this rule's fault so much as `overflow-y: auto`'s own default:
-     most current browsers (macOS Chromium/Safari, several Windows
-     themes) render an *overlay* scrollbar that stays fully invisible
-     until the pointer is over the scrolling element, so a panel that
-     scrolls correctly can still look exactly like one that doesn't. No
-     surface in this app has ever needed a permanently visible scrollbar
-     before: every other `overflow` here either has an edge-fade
-     affordance instead (`.edge-fade`) or hides its scrollbar on purpose
-     (`.notes-subtabs`), so there is no existing pattern to reuse; this
-     is the first one. Forcing a classic, always-reserved-space scrollbar
-     (rather than styling an overlay one, which cannot be made to *always*
-     show by CSS alone) is the only property that actually answers the
-     report on every platform. */
-  scrollbar-width: thin;
-  scrollbar-color: var(--muted) transparent;
-}
-
-.capture-help-hint::-webkit-scrollbar {
-  width: 10px;
-}
-
-.capture-help-hint::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.capture-help-hint::-webkit-scrollbar-thumb {
-  background: var(--muted);
-  border-radius: var(--radius-pill);
-  border: 2px solid var(--modal-bg);
 }
 
 /* The positioning root each of these panels anchors to, an absolutely
@@ -4318,11 +4282,18 @@ button.answer-figure-open {
   border-radius: var(--radius-sm);
 }
 
+/* No widget on the page: the line stands across the whole grid. */
+#dash-grid > .empty-state {
+  grid-column: 1 / -1;
+}
+
 /* A widget's empty state (`dashEmpty`, INBOX 464 (12)) inside a card that
    has its own padding: the page-level 2rem of air took an empty Favourites
    card from 101px to 211px, twice a full one. */
 .dash-body > .empty-state {
-  padding: var(--space-3) 0;
+  /* From the title's edge, as a full widget's words are: centred, it was the one body on the page that was not. */
+  padding: 0;
+  text-align: start;
 }
 
 /* --- Writing pace ------------------------------------------------------------
@@ -4790,6 +4761,17 @@ button.answer-figure-open {
   padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
+}
+
+/* The Category mix widget is its own card with its own title: no second frame, no second heading. */
+.dash-mix {
+  margin-block: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dash-mix .ask-chart-title {
+  display: none;
 }
 
 /* Every chart answers the pointer and the keyboard (INBOX 1319, and in Chat

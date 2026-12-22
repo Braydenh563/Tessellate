@@ -20,6 +20,7 @@ from tessellate.core.database import DerivedFact, Entry
 from tests._app_js import MOVED_OUT, frontend_text, with_pieces
 from tests.test_composer_route_688 import _ask
 from tests.test_insight_verdicts import _golf, _golf_notebook
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -204,7 +205,7 @@ def test_settings_lists_them_as_their_own_group_with_the_three_actions():
     # built on first draw in What it remembers, not shipped in index.html; its help stays there.
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     section = html[html.index('id="settings-memory"') :][:6000]
-    assert "Confirmed patterns are the Patterns lines you" in section
+    assert "lists every confirmed pattern" in guide("patterns") and 'data-help-for="memory-help"' in section
     js = with_pieces("settings-controls.js")
     built = js[js.index("function confirmedHost() {") :][:1200]
     # Intent moved (L-ui-modernisation-2868): a subhead inside What it remembers, on the page that also holds what it learned.

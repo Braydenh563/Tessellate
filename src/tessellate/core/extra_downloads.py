@@ -56,6 +56,7 @@ import shutil
 import sys
 import tarfile
 import time
+import urllib.error
 import urllib.request
 import zipfile
 from dataclasses import dataclass
@@ -263,18 +264,32 @@ def effective_url(download: Download) -> str:
     return f"{mirror}/{download.url.rsplit('/', 1)[-1]}"
 
 
-def _open_url(url: str):
+class _StayOnHttps(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect, but never from https to a plain address, where anyone on the way could change the file."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001, ANN201, PLR0913
+        if req.full_url.startswith("https://") and not newurl.startswith("https://"):
+            raise urllib.error.HTTPError(req.full_url, code, "a redirect off https", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _open_url(url: str, seconds: float = 60):
     """The one place a download extra touches the network. Proxies come from
     the environment, as they do for pip, so a machine behind one works."""
     request = urllib.request.Request(url, headers={"User-Agent": "Tessellate"})
-    return urllib.request.urlopen(request, timeout=60)  # noqa: S310  # scheme checked by url_allowed
+    return urllib.request.build_opener(_StayOnHttps).open(request, timeout=seconds)  # noqa: S310  # scheme checked by url_allowed
 
 
-def read_small(url: str, limit: int, what: str) -> bytes:
-    """A small file's bytes, for the one check a person presses for
-    (`core/bundled_updates.py`). Longer than `limit` is not that file."""
-    with egress.purpose(what), _open_url(url) as response:
-        raw = response.read(limit + 1)
+def read_small(url: str, limit: int, what: str, seconds: float = 60) -> bytes:
+    """A small file's bytes, for the checks a person presses for
+    (`core/bundled_updates.py`, `ai/currency_update.py`). Longer than `limit` is
+    not that file, and `seconds` is for the whole of it, not each piece."""
+    until, raw = time.monotonic() + seconds, b""
+    with egress.purpose(what), _open_url(url, seconds) as response:
+        while len(raw) <= limit and (piece := response.read1(limit + 1 - len(raw))):
+            raw += piece
+            if time.monotonic() > until:
+                raise TimeoutError("too slow")
     if len(raw) > limit:
         raise ValueError("longer than expected")
     return raw
@@ -387,8 +402,6 @@ def _open_retrying(url: str, state):
     """`_open_url`, tried again after a 5xx, a 429 or a connection that could
     not be opened. Only the opening is retried: a body that breaks off
     part-way fails the download, which starts again from the first byte."""
-    import urllib.error
-
     for wait in (*_RETRY_WAITS, None):
         try:
             return _open_url(url)

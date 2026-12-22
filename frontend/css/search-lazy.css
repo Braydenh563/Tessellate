@@ -14,14 +14,6 @@
   align-self: center;
 }
 
-/* The operators in the '?' help, one per line. */
-.finder-help-ops {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding-inline-start: var(--space-5);
-}
-
 /* Saved searches in the Notes sidebar: the sidebar's own rows (`#sidebar li`,
    01-forms-settings.css), under a heading spaced like Most used's. */
 #saved-finds-box h2 {

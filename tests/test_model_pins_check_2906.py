@@ -38,7 +38,10 @@ class Upstream:
     """The four upstreams as they stood when the pins were made; a test moves one."""
 
     def __init__(self, pins: dict) -> None:
-        bge, vad = pins["models"]
+        bge, vad = pins["models"][:2]
+        self.pictures = {m["source"]: {"sha": m["revision"], "cardData": {"license": "apache-2.0"}, "siblings": [
+            {"rfilename": f["path"], "size": f["size"], "lfs": {"sha256": f["sha256"], "size": f["size"]}} for f in m["files"]
+        ]} for m in pins["models"][2:]}
         self.hub = {"sha": bge["revision"], "cardData": {"license": "mit"}, "siblings": [
             {"rfilename": f["path"], "size": f["size"], **({"lfs": {"sha256": f["sha256"], "size": f["size"]}} if f["size"] > 10**6 else {})}
             for f in bge["files"]
@@ -58,6 +61,8 @@ class Upstream:
 
     def read(self, url: str) -> bytes:
         self.asked.append(url)
+        if "/api/models/PaddlePaddle/" in url:
+            return json.dumps(self.pictures[urlsplit(url).path.removeprefix("/api/models/")]).encode()
         if "/api/models/" in url:
             return json.dumps(self.hub).encode()
         if "/api/models?" in url:
@@ -122,6 +127,15 @@ def test_a_newer_model_commit_is_pinned_with_its_hashes_and_the_day(pins, up):
     #: The other model is left exactly as it was.
     assert found.pins["models"][1] == pins["models"][1]
     assert bundled.same_origin(pin, bundled.pins()["bge-small"]) and bundled.same_files(pin, bundled.pins()["bge-small"])
+
+
+def test_a_newer_picture_reader_is_a_persons_to_try_and_never_proposed(pins, up):
+    """No test in the workflow reads a picture, so it cannot say the new files read as well."""
+    for answer in up.pictures.values():
+        answer["sha"], answer["siblings"][0]["lfs"]["sha256"] = NEW, "f" * 64
+    found = _look(pins, up)
+    assert not found.propose and found.pins == pins
+    assert len(found.problems) == 2 and all("scripts/ocr_bench.py" in problem for problem in found.problems)
 
 
 def test_a_commit_that_changes_none_of_the_files_is_not_a_new_version(pins, up, monkeypatch):

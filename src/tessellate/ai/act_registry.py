@@ -96,7 +96,7 @@ CONFIRM_INTENTS = frozenset({
     "delete_document", "delete_skill", "board_card", "make_map", "set_theme", "remember", "counter",
     "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore", "map_node", "map_link", "make_diagram", "make_document", "make_skill", "check_learned",
     "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder", "contact_add", "contact_log",
-    "board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples", "topic_rename", "topic_merge",
+    "board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples", "update_rates", "topic_rename", "topic_merge",
     "make_template", "template_section", "delete_template",
     "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace", "fact_edit", "reminder_rename", "goal_rename", "doc_rename",
 })
@@ -318,6 +318,8 @@ _ACTS = (
         "change my handicap to 22", ("slot", "value"), "edit_note"),
     Act("seed_examples", "add", "add the example notes", "Say add example notes in an empty notebook; the sample notes are added after you confirm, and Undo bins them again.",
         "add example notes", (), "unseed_examples"),
+    Act("update_rates", "change", "update the exchange rates", "Gets the European Central Bank's daily rates after you confirm, and at no other time; rates you typed are kept, and Undo puts the old ones back.",
+        "update the exchange rates", (), "restore_rates"),
     Act("navigate", "open", "open a part of the app", "Goes to Settings, the graph, the timeline and the rest.",
         "open settings", ("surface",), writes=False),
     Act("summarise", "summarise", "summarise notes", "Says what a set of notes holds, from the notes.",
@@ -456,36 +458,70 @@ BOARD_INTENTS = frozenset({
 
 
 #: The app acts (L-chat-389 to 391): their sentences ride the boards topic, and the settings one is named in Settings help too.
-_APP_BOARD_INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples", "fact_edit", "goal_progress"})
-_OWN_TOPIC_INTENTS = frozenset({"doc_rename", "goal_rename", "topic_rename", "topic_merge", "set_setting", "study_open", "seed_examples", "fact_edit", "goal_progress", "board_rename", "board_copy", "note_export", "notes_export", "make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace", "fact_edit"})
+_APP_BOARD_INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples", "update_rates", "fact_edit", "goal_progress"})
+_OWN_TOPIC_INTENTS = frozenset({"doc_rename", "goal_rename", "topic_rename", "topic_merge", "set_setting", "study_open", "seed_examples", "update_rates", "fact_edit", "goal_progress", "board_rename", "board_copy", "note_export", "notes_export", "make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace", "fact_edit"})
+
+
+#: The acts pages' headings (docs/DESIGN.md, "Words"), the everyday ones first; an act under none goes to the last heading.
+_ACT_HEADS = (
+    ("Reminders and events", ("reminder", "event", "complete", "uncomplete", "snooze", "reschedule", "cancel", "reminder_rename", "to_reminders")),
+    ("Write and change notes", ("new_note", "meeting", "append", "edit_text", "rename", "pin", "unpin", "link", "unlink")),
+    ("File, archive and delete", ("move", "tag", "tag_many", "untag", "archive", "unarchive", "delete", "restore")),
+    ("Tags and categories", ("create_category", "rename_category", "merge_categories", "delete_category", "rename_tag", "delete_tag")),
+    ("Find and open", ("find", "similar", "open", "open_object", "navigate", "summarise")),
+    ("Everything else", ()),
+)
+_ACT_BOARD_HEADS = (
+    ("On the whiteboard", ("board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore")),
+    ("Mind maps and diagrams", ("map_node", "map_link", "make_diagram")),
+    ("Boards, documents and exports", ("board_rename", "board_copy", "make_document", "note_export", "notes_export")),
+    ("Everything else", ()),
+)
+
+
+def _acts_page(lead: str, acts: list, heads: tuple, *after: str, to_a_line: int = 3) -> str:
+    """The lead, then each heading's example sentences, a few to a line so none is a wall."""
+    placed = {intent for _, intents in heads for intent in intents}
+    page = [lead]
+    for head, intents in heads:
+        said = [f"\"{a.example}\"" for a in acts if (a.intent in intents if intents else a.intent not in placed)]
+        page += [f"## {head}"] + [f"- Say {', '.join(said[n:n + to_a_line])}." for n in range(0, len(said), to_a_line)]
+    return "\n".join([*page, *(["## After you ask", *(f"- {line}" for line in after)] if after else [])])
 
 
 def guide_topic() -> dict:
     """The Guide's topic on acts, generated from the registry."""
     #: The examples alone: each says what it does, and the labelled list outgrew the Guide's reply budget.
     #: Template, goal and document-edit acts are named in the Guide's templates, goals and documents topics instead (L-chat-289, 290, 296).
-    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent not in BOARD_INTENTS | _OWN_TOPIC_INTENTS and not a.intent.startswith(("chat_", "contact_"))]
+    acts = [a for a in _ACTS if a.intent not in BOARD_INTENTS | _OWN_TOPIC_INTENTS and not a.intent.startswith(("chat_", "contact_"))]
     return {
         "id": "chat-acts",
         "title": "Things Chat does for you",
         "keywords": ("what can chat do", "chat commands", "commands in chat", "do it for me", "acts", "an act",
                      "with no model running", "undo an act", "things chat does"),
         "badge": {"label": "Chat", "tab": "chat"},
-        "body": "Chat does these from one sentence, with no model: " + "; ".join(lines) + "."
-        + " Each waits for Confirm, or type yes; Cancel or no drops it. Undo on the card or {keys:undo} takes it back. Say add buy milk to today's note for a bullet, or put it in today's note for a note. Board, map, document and skill sentences are under Boards, maps and documents by sentence.",
+        "body": _acts_page(
+            "Chat does these from one sentence, with no model.", acts, _ACT_HEADS,
+            "Each waits for Confirm, or type yes. Cancel or no drops it.",
+            "Undo on the card or {keys:undo} takes it back.",
+            "Add buy milk to today's note makes a bullet. Put it in today's note makes a note.",
+        ),
     }
 
 
 def guide_topic_boards() -> dict:
     """The second acts topic: the whiteboard, mind map, document and skill sentences (L-chat-60), split off to stay in the reply budget."""
-    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent in BOARD_INTENTS | _APP_BOARD_INTENTS]
     return {
         "id": "chat-acts-boards",
         "title": "Boards, maps and documents by sentence",
         "keywords": ("draw a shape by sentence", "connect two cards", "move a card on the board", "add a node to a mind map", "write a document in chat",
                      "save a skill in chat", "check what it learned", "board acts"),
         "badge": {"label": "Chat", "tab": "chat"},
-        "body": "Say one sentence and a board, map or document changes with no model, and each waits for Confirm and has Undo: " + "; ".join(lines) + ".",
+        "body": _acts_page(
+            "Say one sentence and a board, map or document changes, with no model.",
+            [a for a in _ACTS if a.intent in BOARD_INTENTS | _APP_BOARD_INTENTS], _ACT_BOARD_HEADS,
+            "Each waits for Confirm and has Undo.", to_a_line=2,
+        ),
     }
 
 
@@ -495,7 +531,7 @@ def guide_topic_boards() -> dict:
 #: its tool as well as its intent. "navigate" opens a part of the app and
 #: runs no tool.
 ACT_TOOLS: dict[str, str] = {
-    "topic_rename": "rename_topic", "topic_merge": "set_topic_edits", "board_rename": "rename_board", "board_copy": "copy_board", "note_export": "export_note", "notes_export": "export_notes", "set_setting": "set_setting", "study_open": "open_study", "seed_examples": "seed_examples", "fact_edit": "edit_note",
+    "topic_rename": "rename_topic", "topic_merge": "set_topic_edits", "board_rename": "rename_board", "board_copy": "copy_board", "note_export": "export_note", "notes_export": "export_notes", "set_setting": "set_setting", "study_open": "open_study", "seed_examples": "seed_examples", "update_rates": "update_rates", "fact_edit": "edit_note",
     "reminder": "set_reminder", "event": "add_event", "complete": "complete_reminder", "uncomplete": "complete_reminder", "cancel": "delete_reminder", "snooze": "snooze_reminder", "reschedule": "snooze_reminder", "archive": "archive_note", "unarchive": "archive_note", "tag_many": "tag_note", "make_board": "create_mindmap", "tag": "tag_note", "untag": "tag_note", "move": "edit_note",
     "new_note": "create_note", "meeting": "create_note", "pin": "pin_note", "unpin": "pin_note",
     "link": "link_notes", "unlink": "unlink_notes", "rename": "edit_note", "rename_tag": "rename_tag", "rename_category": "rename_category", "create_category": "create_category", "delete_category": "delete_category", "merge_categories": "merge_categories", "delete_tag": "delete_tag", "edit_text": "edit_note", "to_reminders": "set_reminder", "run_skill": "run_skill", "restore": "restore_note", "append": "edit_note",
@@ -666,7 +702,7 @@ NO_MODEL_READS = frozenset({
 #: how-to that reads as one of these acts keeps its topic first, the act's
 #: own line next; one whose words reached another topic gets the act first.
 ACT_HELP_TOPICS: dict[str, tuple[str, ...]] = {
-    "topic_rename": ("graph-display",), "topic_merge": ("graph-display",), "board_rename": ("whiteboard-controls",), "board_copy": ("whiteboard-controls",), "note_export": ("import-export",), "notes_export": ("import-export",), "set_setting": ("settings-overview", "personas", "companion"), "study_open": ("studyhelp",), "seed_examples": ("first-steps",),
+    "topic_rename": ("graph-display",), "topic_merge": ("graph-display",), "board_rename": ("whiteboard-controls",), "board_copy": ("whiteboard-controls",), "note_export": ("import-export",), "notes_export": ("import-export",), "set_setting": ("settings-overview", "personas", "companion"), "study_open": ("studyhelp",), "seed_examples": ("first-steps",), "update_rates": ("currency-rates",),
     "chat_sort": ("chat-list",), "chat_group": ("chat-list",), "chat_rename": ("chat-list",), "chat_pin": ("chat-list",), "chat_folder": ("chat-list",),
     "contact_add": ("contacts",), "contact_log": ("contacts",),
     "reminder": ("reminders", "reminders-controls"), "event": ("reminders", "timeline"), "complete": ("tasks",), "uncomplete": ("tasks",), "cancel": ("tasks",), "snooze": ("tasks",), "reschedule": ("reminders", "tasks"), "archive": ("archive",), "unarchive": ("archive",), "tag_many": ("tags-categories",), "make_board": ("whiteboard",), "meeting": ("meetings", "voice"), "link": ("links",),
@@ -687,12 +723,14 @@ def act_topic(intent: str) -> dict:
     """One act as a Guide topic, generated from its row: how it is said in
     Chat, what it does, and that Undo takes it back."""
     act = ACTS[intent]
+    said = f"Say it in Chat: “{act.example}”. {act.help}"
     return {
         "id": f"act-{intent}",
         "title": act.label[:1].upper() + act.label[1:],
         "keywords": (),
         "badge": {"label": "Chat", "tab": "chat"},
-        "body": f"Say it in Chat: “{act.example}”. {act.help}",
+        "body": said,
+        "page": said,
     }
 
 

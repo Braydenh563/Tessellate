@@ -81,6 +81,10 @@ RING_ROOM: list[tuple[str, str, str]] = [
     ("the board sidebar's Library, layers and Outline lists", ".wb-outline-tree", "room"),
     # The 2026-11-11 wrap/zoom sweep (wrapzoom-settings.js, ten viewports).
     ("Tools and features rows fill their list", ".feature-row", "inset"),
+    # The 2026-12-22 gap sweep (gaps.js, 1440 and 390, light and dark, 100 and 200 %).
+    ("the activity panel's disclosures fill their list", ".activity-scroll summary", "inset"),
+    ("the document status bar's buttons fill its height", ".doc-statusbar-button", "inset"),
+    ("board menu rows", ".wb-menu-item", "inset"),
 ]
 
 #: A pill track with an edge: its segments fill its inside, never the

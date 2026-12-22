@@ -59,8 +59,8 @@ TZDATA_FILES = collect_data_files("tzdata")
 # _desktop_entry` takes care never to import.
 SRC_DIR = REPO_ROOT / "src"
 
-# Search by meaning and speech detection come with the app: the engine, its
-# packages whole, and the models (packaging/bundled_engine.py says why).
+# Search by meaning, speech detection and reading text in pictures come with the
+# app: the engine, its packages whole, and the models (packaging/bundled_engine.py says why).
 sys.path.insert(0, str(REPO_ROOT / "packaging"))
 import bundled_engine  # noqa: E402
 
@@ -268,6 +268,7 @@ a = Analysis(
 )
 
 a.datas = _without_bytecode(a.datas)
+a.binaries = bundled_engine.without_films(a.binaries)
 
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 

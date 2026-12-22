@@ -72,11 +72,11 @@ CASES = [
     ("what cannot be undone", "undo-bin", NO_UNDO),
     ("which things cannot be undone", "undo-bin", NO_UNDO),
     ("can I undo delete for good", "undo-bin", NO_UNDO),
-    ("is delete permanent", "undo-bin", NO_UNDO),
+    ("is delete permanent", "undo-bin", BIN),  # the straight answer; the four exceptions are a line further down (2026-12-22)
     ("can I undo deleting a space", "undo-bin", "A deleted picture or file"),
     # moving and filing
     ("how do I move a note", "tags-categories", MOVE),
-    ("how do I move a note to a space", "tags-categories", MOVE),
+    ("how do I move a note to a space", "spaces", "Selected notes move with Move to space"),
     ("how do I move a note to another category", "tags-categories", MOVE),
     ("how do I move a private note", "tags-categories", MOVE),
     ("how do I put a note in another category", "tags-categories", MOVE),
@@ -84,10 +84,10 @@ CASES = [
     # renaming
     ("how do I rename a note", "links", RENAME),
     ("how do I retitle a note", "links", RENAME),
-    ("how do I rename a tag", "tag-manager", "Rename a tag, merge it"),
-    ("how do I merge tags", "tag-manager", "Rename a tag, merge it"),
-    ("how do I delete a tag", "tag-manager", "Rename a tag, merge it"),
-    ("how do I remove a tag from a note", "tag-manager", "Rename a tag, merge it"),
+    ("how do I rename a tag", "tag-manager", "Remove a tag from all notes"),
+    ("how do I merge tags", "tag-manager", "Remove a tag from all notes"),
+    ("how do I delete a tag", "tag-manager", "Remove a tag from all notes"),
+    ("how do I remove a tag from a note", "tag-manager", "Remove a tag from all notes"),
     ("how do I rename a mind map", "mind-map-import-export", "With a map open"),
     ("removing a note", "undo-bin", BIN),
     ("is deleting a note reversible", "undo-bin", BIN),

@@ -478,7 +478,10 @@ What follows is the architecture that gets there; each decision is a step.
 43. **A dated, editable currency table.** Offline rates with their date, said
     in the answer ("at the built-in rates from 1 June 2025", "at your rate
     from 1 October": a date only for a rate the person changed), editable in
-    Settings, Search and index; never fetched without the web toggle.
+    Settings, Search and index. **Superseded in part (the owner, 2026-12-22):**
+    "never fetched" now has one exception, Update rates: the European Central
+    Bank's daily rates, only on the person's press, under the ones they typed
+    (`ai/currency_update.py`). No timer, no fetch at start.
 44. **The playful voice** follows natural and professional, not before; the
     owner reads samples first (decision 26 stands).
 45. **The model picks among the engine's readings, never writes its own.**

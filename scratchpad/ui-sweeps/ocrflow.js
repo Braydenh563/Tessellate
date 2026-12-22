@@ -3,8 +3,10 @@
 // note, the Install flow (mocked, so the sandbox is not changed), and the
 // Packages row. Written for INBOX 443 (3).
 //
-// Two modes, because Tesseract is a separate program:
-//   MODE=missing  the server runs without it (the sandbox default)
+// Three modes, because what reads a picture may or may not be there:
+//   MODE=missing  the server has neither RapidOCR nor Tesseract
+//   MODE=rapid    the server has RapidOCR, as the Windows app comes (the package
+//                 on PYTHONPATH, its models in TESSELLATE_BUNDLED_MODELS)
 //   MODE=present  the server runs with a stand-in `tesseract` on PATH and the
 //                 real pytesseract and Pillow (see the header of the run
 //                 recipe in the commit); TESS_STUB_LOG names its call log
@@ -104,13 +106,13 @@ async function panel(page) {
 
   if (MODE === "missing") {
     check("missing: the engine line is shown and says it can't read", line.shown && /Nothing can read pages yet/.test(line.text), line.text);
-    check("missing: it names the cause", /Install RapidOCR/.test(line.text) && /Tesseract/.test(line.text));
-    check("missing: one Install button", line.buttons.filter((b) => /Install Tesseract/.test(b)).length === 1, line.buttons.join(" | "));
+    check("missing: it names the cause", /Install RapidOCR.*no other program/.test(line.text));
+    check("missing: one Install button", line.buttons.filter((b) => /Install/.test(b)).join() === "Install RapidOCR", line.buttons.join(" | "));
     // A read with nothing available: an error that says what to do, no success.
     toasts.length = 0;
     await page.evaluate(() => document.getElementById("ocr-read-page").click());
     await page.waitForTimeout(800);
-    // RapidOCR joined Tesseract, and Read is aria-disabled while nothing can
+    // Read is aria-disabled while nothing can
     // read (ocrSyncCanRead): the empty page has the reason and an Install,
     // and the press opens the reader menu on them (ocrRefusedPress).
     let p = await panel(page);
@@ -120,63 +122,70 @@ async function panel(page) {
     // The Install flow, with the server's answers mocked so nothing is installed.
     let installed = false;
     let phase = 0;
-    await page.route("**/extras/ocr/install", (route) => route.fulfill({ json: { started: true, message: "Installing" } }));
-    await page.route("**/extras", (route) => {
+    await page.route("**/extras/rapidocr/install", (route) => route.fulfill({ json: { started: true, message: "Installing" } }));
+    await page.route("**/extras?*", (route) => {
       phase += 1;
-      if (phase <= 2) return route.fulfill({ json: { extras: [], running: true, installing: "ocr", step: phase === 1 ? "pip install pytesseract Pillow" : "Installing the Tesseract program…", outcome: "", log: [] } });
+      if (phase <= 2) return route.fulfill({ json: { extras: [], running: true, installing: "rapidocr", step: phase === 1 ? "pip install rapidocr" : "Downloading PP-OCRv6 tiny…", outcome: "", log: [] } });
       installed = true;
-      return route.fulfill({ json: { extras: [], running: false, installing: "", step: "Search inside images (Tesseract OCR) is ready. Tesseract installed.", outcome: "completed", log: [] } });
+      return route.fulfill({ json: { extras: [], running: false, installing: "", step: "RapidOCR is ready.", outcome: "completed", log: [] } });
     });
     await page.route("**/ocr-readers*", async (route) => {
       const response = await route.fetch();
       const body = await response.json();
-      if (installed) body.engine = { ...body.engine, ready: true, binary: true, package: true, version: "5.3.4", reason: "", fix: "", languages: [{ code: "eng", name: "English" }, { code: "deu", name: "German" }] };
+      if (installed) body.engine = { ...body.engine, ready: true, rapidocr: true, engine: "rapidocr", engine_name: "RapidOCR", reason: "", fix: "" };
       if (installed) body.tesseract = true;
       return route.fulfill({ json: body });
     });
-    await page.evaluate(() => [...document.querySelectorAll("#ocr-engine button")].find((b) => /Install Tesseract/.test(b.textContent)).click());
+    await page.evaluate(() => [...document.querySelectorAll("#ocr-engine button")].find((b) => /Install RapidOCR/.test(b.textContent)).click());
     await page.waitForTimeout(500);
     const dialog = await page.evaluate(() => document.querySelector(".confirm-overlay")?.textContent.replace(/\s+/g, " ").trim());
-    check("install: asks first, says what it does", /Install Tesseract OCR\?.*PyPI.*nothing is sent/.test(dialog || ""), (dialog || "").slice(0, 90));
+    check("install: asks first, says what it does", /Install RapidOCR\?.*PyPI.*nothing is sent/.test(dialog || ""), (dialog || "").slice(0, 90));
     await page.evaluate(() => [...document.querySelectorAll(".confirm-overlay button")].find((b) => /install|ok|yes|confirm/i.test(b.textContent) && !/cancel/i.test(b.textContent))?.click());
     await page.waitForTimeout(700);
     line = await engineLine(page);
-    check("install: progress is shown", /Installing Tesseract/.test(line.text) && /pip install|Starting|Installing the Tesseract/.test(line.text), line.text);
+    check("install: progress is shown", /Installing RapidOCR/.test(line.text) && /pip install|Starting|Downloading/.test(line.text), line.text);
     await page.screenshot({ path: `${SHOTS}/ocrflow-missing-installing.png` });
     await page.waitForTimeout(4200);
     line = await engineLine(page);
-    check("install: ends on 'ready' with a language choice", /is ready/.test(line.text) && line.select === "", line.text);
-    check("install: the success is announced", toasts.some((t) => /Tesseract is ready/.test(t)), toasts.join(" | "));
+    check("install: ends on 'ready', and asks for no language", /RapidOCR is ready/.test(line.text) && line.select === null, line.text);
+    check("install: the success is announced", toasts.some((t) => /RapidOCR is ready/.test(t)), toasts.join(" | "));
     await page.screenshot({ path: `${SHOTS}/ocrflow-missing-after-install.png` });
     // Failure path.
-    await page.unroute("**/extras");
+    await page.unroute("**/extras?*");
     await page.unroute("**/ocr-readers*");
-    await page.route("**/extras/ocr/install", (route) => route.fulfill({ json: { started: true, message: "Installing" } }));
-    await page.route("**/extras", (route) => route.fulfill({ json: { extras: [], running: false, installing: "", step: "The Python part is installed, but the Tesseract program is not. Couldn't find a package manager to install Tesseract automatically on this system, install it by hand (see INSTALL.md).", outcome: "completed", log: [] } }));
+    await page.route("**/extras?*", (route) => route.fulfill({ json: { extras: [], running: false, installing: "", step: "Could not reach pypi.org. Check the connection and try again.", outcome: "failed", log: [] } }));
     await close();
     await open();
-    await page.waitForFunction(() => [...document.querySelectorAll("#ocr-engine button")].some((b) => /Install Tesseract/.test(b.textContent)), null, { timeout: 15000 });
-    await page.evaluate(() => [...document.querySelectorAll("#ocr-engine button")].find((b) => /Install Tesseract/.test(b.textContent)).click());
+    await page.waitForFunction(() => [...document.querySelectorAll("#ocr-engine button")].some((b) => /Install RapidOCR/.test(b.textContent)), null, { timeout: 15000 });
+    await page.evaluate(() => [...document.querySelectorAll("#ocr-engine button")].find((b) => /Install RapidOCR/.test(b.textContent)).click());
     await page.waitForTimeout(400);
     await page.evaluate(() => [...document.querySelectorAll(".confirm-overlay button")].find((b) => /install|ok|yes|confirm/i.test(b.textContent) && !/cancel/i.test(b.textContent))?.click());
     await page.waitForTimeout(2200);
     line = await engineLine(page);
     for (let i = 0; i < 30 && !/Settings, Packages/.test(line.text); i++) { await page.waitForTimeout(500); line = await engineLine(page); }
     console.log("failed line:", JSON.stringify(line));
-    check("install failure: says why and offers Try again", /by hand/.test(line.text) && line.buttons.some((b) => /Try (Tesseract )?again/.test(b)), line.text.slice(0, 160));
+    check("install failure: says why and offers Try again", /Could not reach/.test(line.text) && line.buttons.some((b) => /Try again/.test(b)), line.text.slice(0, 160));
     check("install failure: points at the log", /Settings, Packages/.test(line.text));
     await page.screenshot({ path: `${SHOTS}/ocrflow-missing-failed.png` });
     // Packages: the row offers Install and does not claim it is installed.
-    await page.unroute("**/extras");
-    await page.unroute("**/extras/ocr/install");
+    await page.unroute("**/extras?*");
+    await page.unroute("**/extras/rapidocr/install");
     await close();
     await page.evaluate(() => openSettingsModal("extras"));
     await page.waitForTimeout(1500);
     const row = await page.evaluate(() => {
-      const li = document.getElementById("extra-row-ocr");
+      const li = document.getElementById("extra-row-rapidocr");
       return li ? { text: li.textContent.replace(/\s+/g, " ").trim(), buttons: [...li.querySelectorAll("button")].map((b) => b.textContent.trim()) } : null;
     });
-    check("packages: the OCR row is not 'Installed' and offers Install", row && !/Installed/.test(row.text) && row.buttons.some((b) => /Install/.test(b)), row && row.buttons.join(" | "));
+    check("packages: the RapidOCR row is not 'Installed' and offers Install", row && !/Installed/.test(row.text) && row.buttons.some((b) => /Install/.test(b)), row && row.buttons.join(" | "));
+  } else if (MODE === "rapid") {
+    check("rapid: ready, with nothing to install and no language to choose", line.shown && /RapidOCR is ready/.test(line.text) && line.select === null && !line.buttons.some((b) => /Install/.test(b)), JSON.stringify(line));
+    check("rapid: it is the reader", (await panel(page)).reader === "rapidocr", (await panel(page)).reader);
+    await page.evaluate(() => document.getElementById("ocr-read-page").click());
+    await page.waitForFunction(() => document.querySelectorAll("#ocr-region-list > li").length >= 1, null, { timeout: 30000 }).catch(() => {});
+    const p = await panel(page);
+    check("rapid: one press reads the picture", /kickoff.*Scope: capture.*Thursday at noon/.test(p.regions.join(" ")) && /RapidOCR/.test(`${p.source} ${p.message}`), `${p.regions.length} sections | ${p.source} | ${p.message}`);
+    await page.screenshot({ path: `${SHOTS}/ocrflow-rapid-read.png` });
   } else {
     const log = process.env.TESS_STUB_LOG;
     check("present: the engine line says it is ready, with the version", line.shown && /Tesseract 5\.3\.4 is ready/.test(line.text), line.text);
@@ -248,11 +257,11 @@ async function panel(page) {
     await page.evaluate(() => openSettingsModal("extras"));
     await page.waitForTimeout(1800);
     const row = await page.evaluate(() => {
-      const li = document.getElementById("extra-row-ocr");
+      const li = document.getElementById("extra-row-rapidocr");
       return li ? { text: li.textContent.replace(/\s+/g, " ").trim(), select: li.querySelector("select.ocr-engine-lang")?.value ?? null, installChips: li.querySelectorAll("button").length } : null;
     });
     check("packages: the row is Installed and shows the same language", row && /Installed/.test(row.text) && row.select === "deu", row && `${row.select}`);
-    await page.evaluate(() => document.getElementById("extra-row-ocr")?.scrollIntoView({ block: "center" }));
+    await page.evaluate(() => document.getElementById("extra-row-rapidocr")?.scrollIntoView({ block: "center" }));
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${SHOTS}/ocrflow-present-packages.png` });
     // Reset for the next run.

@@ -152,7 +152,6 @@
     }
     surfaceRecovered($("privacy-empty"));
     privacyReceipt = receipt;
-    if (receipt.covers) $("privacy-covers").textContent = receipt.covers;
     renderPrivacyRange();
 
     const model = receipt.model_server || {};

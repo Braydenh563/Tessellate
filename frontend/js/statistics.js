@@ -492,13 +492,6 @@
     return bar;
   }
 
-  const STATS_HELP = [
-    "Every number is counted from what is in this notebook, with no model. The period at the top is for the whole page, and each change is against the same number of days before it.",
-    "Press a number, a bar or a day to see exactly what it counted, then a row to open it. Copy there copies the count as a sentence.",
-    "Private, archived, draft and deleted notes are never counted.",
-    "In the ask box, ask in your own words, then follow on with “and in June?” or “what about reminders?”. Up arrow brings back your last question. The ⋯ menu chooses the sections and saves the page.",
-  ];
-
   //: Where the page was left for a thing it opened: the lists above it, the rows read, the scroll, the button pressed.
   let left = null;
   const statsPressable = (page) => [...page.body.querySelectorAll("button, [role=button]")];
@@ -564,11 +557,12 @@
     x.classList.add("icon-only", "dialog-head-btn");
     actions.append(help, menu, x);
     head.append(title, actions);
-    const helpBody = el("div", "help-body hidden");
-    helpBody.id = "stats-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About statistics");
-    helpBody.append(...STATS_HELP.map((line) => el("p", "", line)));
+    const helpBody = helpCard("stats-help", "About statistics", "Your notebook in numbers, counted on this computer.", [
+      ["The period", "It is for the whole page. A change is against the same days before."],
+      ["Look closer", "Press a number, bar or day for what it counts, then a row to open it."],
+      ["Ask", "Type a question, then go on with “and in June?”. Up arrow brings the last one back."],
+      ["Left out", "Private, archived, draft and binned notes."],
+    ], "statistics#What it shows");
     card.append(head, helpBody, statsPeriodBar(page), page.body);
     overlay.appendChild(card);
     document.body.appendChild(overlay);

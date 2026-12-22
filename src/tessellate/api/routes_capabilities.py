@@ -97,9 +97,8 @@ def capabilities() -> dict:
             },
             "voice": {"installed": voice.whisper_available()},
             "ocr": {
-                # A local engine on the server (Tesseract, or RapidOCR where
-                # Tesseract is not ready; the key keeps its old name, which is
-                # the local reader's id). The browser's own reader and a
+                # A local engine on the server (RapidOCR or Tesseract; the key
+                # keeps its old name, which is the local reader's id). The browser's own reader and a
                 # vision model are the fallbacks, which is why `ocr` alone is
                 # never a reason to hide "read the text".
                 "tesseract": ocr.local_available(),

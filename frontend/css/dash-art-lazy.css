@@ -102,12 +102,6 @@
 .art-legend-item[aria-pressed="true"] {
   background: var(--accent-soft);
 }
-.art-legend-dot {
-  width: 0.6rem;
-  aspect-ratio: 1;
-  border-radius: var(--radius-pill);
-  flex-shrink: 0;
-}
 .art-foot {
   justify-content: space-between;
   gap: var(--space-1) var(--space-5);
