@@ -195,7 +195,7 @@
     }
     lock?.setAttribute("inert", "");
     layer.focus({ preventScroll: true });
-    shown = { layer, lock, focus, at: Date.now(), scene: screensaverScene(layer, rec, { byLock: Boolean(lock) }) };
+    shown = { layer, lock, focus, at: Date.now(), scene: screensaverScene(layer, rec) };
     //: Written once the line is on the page, so a screen reader hears it.
     afterFrames(() => { hint.textContent = `${matchMedia("(pointer: coarse)").matches ? "Touch" : "Press any key"} to ${lock ? "unlock" : "go back"}`; });
     shown.quiet = setTimeout(() => layer.classList.add("is-quiet"), 8000);

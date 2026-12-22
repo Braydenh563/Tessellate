@@ -6,7 +6,7 @@
 //
 // Behind the companion is one canvas and before it another, so grass, rain and mist pass in front of it. Frames are the
 // screen's own while they come in time; when they do not, the picture gets smaller, then fewer a second (`pace`). A
-// hidden window has none at all. Reduced motion, the preview's small pictures and "still picture" draw one frame.
+// hidden window has none at all. Reduced motion, the preview's small pictures and "still picture" (screensaver-savers.js) draw one frame.
 (() => {
   const { dice, cloth, sheet, cells, clamp } = screensaverPaint;
   const still = () => AvatarKit.nameMarkMotionStill();
@@ -18,7 +18,7 @@
   //: words chosen, and a shade put behind them as deep as 4.5 to 1 still asks for.
   const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const INK = { light: [1, 1.05], dark: [0.011, 0.061] };
-  function inkFor(pixels) {
+  function inkFor(pixels, wants) {
     let [low, high] = [1, 0];
     for (let i = 0; i < pixels.length; i += 4) {
       const lum = 0.2126 * linear(pixels[i] / 255) + 0.7152 * linear(pixels[i + 1] / 255) + 0.0722 * linear(pixels[i + 2] / 255);
@@ -33,7 +33,7 @@
       return 0.95;
     };
     const [dark, pale] = [veil(high, 0.03, (v) => v <= onDark), veil(low, 0.98, (v) => v >= onLight)];
-    return pale < dark ? { ink: "dark", veil: pale } : { ink: "light", veil: dark };
+    return (wants ? wants === "dark" : pale < dark) ? { ink: "dark", veil: pale } : { ink: "light", veil: dark };
   }
   function clock(kit) {
     const { view, rec, run } = kit;
@@ -42,14 +42,14 @@
     const [time, date] = [piece("span", "hours"), piece("span", "date")];
     box.append(time, date);
     view.append(box);
-    const probe = cloth(12, 6);
+    const probe = cloth(12, 6, 1, { willReadFrequently: true });
     const read = () => {
       const { canvas } = kit.back;
       const [vw, vh] = [view.clientWidth, view.clientHeight];
       if (!vw || kit.back.lost) return;
       const [kx, ky] = [canvas.width / vw, canvas.height / vh];
       probe.ctx.drawImage(canvas, Math.max(0, box.offsetLeft * kx), Math.max(0, box.offsetTop * ky), box.offsetWidth * kx, box.offsetHeight * ky, 0, 0, 12, 6);
-      const { ink, veil } = inkFor(probe.ctx.getImageData(0, 0, 12, 6).data);
+      const { ink, veil } = inkFor(probe.ctx.getImageData(0, 0, 12, 6).data, kit.place.ink);
       box.dataset.ink = ink;
       box.style.setProperty("--veil", veil.toFixed(2));
     };
@@ -100,9 +100,9 @@
 
   // --- a scene -------------------------------------------------------------------
   //: The timers by name, so a scene at rest keeps the clock's and drops the others; a hidden window has none.
-  function running(rec, { preview, small }) {
+  function running({ preview = false, small = false, quiet = false } = {}) {
     return {
-      on: true, preview, small, quiet: small || rec.scene === "still" || still(), ends: [], rests: [], due: new Map(),
+      on: true, preview, small, quiet: small || quiet || still(), ends: [], rests: [], due: new Map(),
       later(name, ms, fn) {
         clearTimeout(this.due.get(name)?.id);
         this.due.set(name, { fn, id: document.hidden || !this.on ? 0 : setTimeout(fn, ms) });
@@ -116,6 +116,20 @@
     };
   }
 
+  //: "From my look": a scene's own strong colour becomes the accent's, at the same depth.
+  function tintFor(rec) {
+    if (rec.colours !== "theme") return (colour) => colour;
+    const { ctx } = cloth(1, 1);
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#888";
+    ctx.fillRect(0, 0, 1, 1);
+    const accent = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    const weight = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+    return (colour) => {
+      const by = (weight(colour) + 12) / (weight(accent) + 12);
+      return accent.map((v) => Math.min(255, v * by * 0.8 + weight(colour) * 0.2));
+    };
+  }
+
   //: What a place is given to work with. `view` is measured in units of a thousandth of its height.
   function kitFor(layer, view, rec, run) {
     const canvases = ["back", "front"].map((name) => piece("canvas", name));
@@ -125,15 +139,7 @@
     const kit = { layer, view, rec, run, seed, roll: dice(seed ^ 0x5bd1), pictures: {}, cam: { x: 0, y: 0 }, t: 0, speed: SPEEDS[rec.moves] || 1, cells, unit: 1, wide: 1600 };
     kit.back = screensaverStage(canvases[0], { flat });
     kit.front = screensaverStage(canvases[1], { flat, clear: true });
-    //: "From my look": a scene's own strong colour becomes the accent's, at the same depth.
-    if (rec.colours === "theme") {
-      const { ctx } = cloth(1, 1);
-      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#888";
-      ctx.fillRect(0, 0, 1, 1);
-      const accent = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
-      const weight = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
-      kit.tint = (colour) => { const by = (weight(colour) + 12) / (weight(accent) + 12); return accent.map((v) => Math.min(255, v * by * 0.8 + weight(colour) * 0.2)); };
-    } else kit.tint = (colour) => colour;
+    kit.tint = tintFor(rec);
     kit.measure = () => {
       const [w, h] = [view.clientWidth || 1, view.clientHeight || 1];
       kit.unit = h / 1000;
@@ -253,28 +259,14 @@
     kit.go();
   }
 
-  function screensaverScene(layer, rec, { preview = false, small = false } = {}) {
-    const run = running(rec, { preview, small });
-    layer.dataset.kind = rec.scene;
-    const view = piece("div", "view");
-    view.setAttribute("aria-hidden", "true");
-    layer.prepend(view);
-    const kit = kitFor(layer, view, rec, run);
-    kit.kind = rec.scene;
-    const begun = begin(kit);
-    const sized = new ResizeObserver(() => {
-      kit.measure();
-      if (kit.place) kit.wide = Math.max(kit.place.wide || 0, kit.size[0]);
-      if (run.quiet) kit.once?.();
-      kit.read = kit.readClock;
-    });
-    sized.observe(view);
+  //: The browser's own hands on a scene: at rest, unseen, gone. `kit` has what is to be stopped.
+  function handle(kit, begun, gone) {
+    const { run } = kit;
     const halt = (keep) => {
       run.drop(keep);
       kit.halt?.();
       run.ends.splice(0).reverse().forEach((fn) => fn());
     };
-    screensaverScene.now = kit;
     return {
       kit,
       ready: begun,
@@ -286,6 +278,7 @@
       wake(on) {
         if (!on) kit.halt?.();
         else kit.go?.();
+        kit.woke?.(on);
         for (const [name, one] of [...run.due]) {
           clearTimeout(one.id);
           one.id = 0;
@@ -295,12 +288,42 @@
       stop() {
         run.on = false;
         halt();
-        sized.disconnect();
-        kit.back.stop();
-        kit.front.stop();
+        gone();
         if (screensaverScene.now === kit) screensaverScene.now = null;
       },
     };
+  }
+
+  function screensaverScene(layer, rec, how = {}) {
+    const run = running(how);
+    layer.dataset.kind = rec.scene;
+    const view = piece("div", "view");
+    view.setAttribute("aria-hidden", "true");
+    layer.prepend(view);
+    //: A battery saver has no canvas behind and before, no frames and no world: only what it puts there itself.
+    const saver = window.screensaverSavers?.[rec.scene];
+    if (saver) {
+      const kit = { layer, view, rec, run, pace: { frames: 0, ms: 0 }, tint: tintFor(rec) };
+      screensaverScene.now = kit;
+      const begun = Promise.resolve(saver(kit)).then(() => { layer.dataset.ready = "1"; });
+      return handle(kit, begun, () => kit.gone?.());
+    }
+    const kit = kitFor(layer, view, rec, run);
+    kit.kind = rec.scene;
+    const sized = new ResizeObserver(() => {
+      kit.measure();
+      if (kit.place) kit.wide = Math.max(kit.place.wide || 0, kit.size[0]);
+      if (run.quiet) kit.once?.();
+      kit.read = kit.readClock;
+    });
+    screensaverScene.now = kit;
+    const begun = begin(kit);
+    sized.observe(view);
+    return handle(kit, begun, () => {
+      sized.disconnect();
+      kit.back.stop();
+      kit.front.stop();
+    });
   }
   window.screensaverPlaces ??= {};
   Object.assign(window, { screensaverScene });

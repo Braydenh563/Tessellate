@@ -82,11 +82,19 @@
 
 .screensaver-time .screensaver-hours { font-size: clamp(var(--text-h1), 5cqw, calc(var(--text-display) * 1.8)); line-height: 1; }
 
+/* A postcard is a scene in a scene: its own canvases, no more than this much of the screen lit. */
+.screensaver-card,
+.screensaver-ember { position: absolute; inset: 0 auto auto 0; }
+
+.screensaver-card { overflow: hidden; container-type: size; border-radius: var(--radius-sm); }
+
+.screensaver-card[data-ready] .screensaver-view { opacity: 1; }
+
 /* The battery savers' own (screensaver-savers.js): black, one thing on it, moved each minute. */
 .screensaver-saver {
   position: absolute;
-  left: 50%;
-  top: 50%;
+  left: 0;
+  top: 0;
   display: grid;
   gap: var(--space-2);
   color: var(--saver-ink, rgb(176 176 172));

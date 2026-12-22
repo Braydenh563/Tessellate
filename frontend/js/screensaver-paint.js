@@ -34,11 +34,11 @@
     return (x) => parts.reduce((sum, one) => sum + (Math.sin(x * one.f * TAU + one.p) * 0.6 + Math.sin(x * one.f * 1.618 * TAU + one.p * 2.7) * 0.4) * one.a, 0) / whole;
   }
   //: A canvas of so many units, `fine` pixels to each.
-  function cloth(width, height, fine = 1) {
+  function cloth(width, height, fine = 1, how = undefined) {
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(width * fine));
     canvas.height = Math.max(1, Math.round(height * fine));
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", how);
     ctx.scale(fine, fine);
     ctx.lineCap = ctx.lineJoin = "round";
     return { canvas, ctx, width, height };

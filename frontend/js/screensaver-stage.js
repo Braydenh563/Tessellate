@@ -6,6 +6,7 @@
 //
 // The scene is measured in units: the view is always 1000 high and as wide as the window's shape makes it, y goes down.
 (() => {
+  const WHOLE = new Set(["lamps", "ringN", "from", "to"]); // the uniforms that are counts, not measures
   const HEAD = "#version 300 es\nprecision highp float;\n";
   const QUAD_VS = `${HEAD}in vec2 p; out vec2 uv; out vec2 at; uniform vec4 box; uniform vec2 view; uniform vec4 cut; uniform float flip, skew;
 void main(){ uv = mix(cut.xy, cut.zw, vec2(p.x, mix(p.y, 1.0 - p.y, flip))); at = box.xy + p * box.zw + vec2(skew * p.y, 0.0);
@@ -203,7 +204,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       for (const [name, value] of Object.entries(values)) {
         const at = made.at(name);
         if (at === null) continue;
-        if (name === "lamps" || name === "ringN") gl.uniform1i(at, value);
+        if (WHOLE.has(name)) gl.uniform1i(at, value);
         else if (typeof value === "number") gl.uniform1f(at, value);
         else if (name === "lp" || name === "rings") gl.uniform4fv(at, value);
         else if (name === "lc") gl.uniform3fv(at, value);
