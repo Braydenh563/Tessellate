@@ -140,7 +140,7 @@ def links(session: Session, q: str, found: dict[str, dict[int, object]]) -> list
     ids = found.get("bookmarks", {})
     if q and not ids:
         return []
-    marks = bookmarks_repo.by_ids(session, list(ids)) if q else bookmarks_repo.page(session, limit=PER_KIND_LIMIT, offset=0)[0]
+    marks = bookmarks_repo.by_ids(session, list(ids)) if q else bookmarks_repo.first(session, PER_KIND_LIMIT)
     return [
         {
             "kind": "link",

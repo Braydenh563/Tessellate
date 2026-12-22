@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.
 - Documents: one menu in all four places, with Tags and Move to category; "Delete document" reads "Move to bin".
@@ -41,9 +42,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: a damaged RapidOCR model is said, with how to repair it, and an installed Tesseract reads instead; pictures used to come back empty without a word.
 - Fixed: a picture with no words is read once, and a read that failed is no longer saved as an empty one; Read again says when it could not read and keeps the words already there.
 - Building: the Windows build checks its own file list for all that search by meaning and reading a picture open, and the smoke test reads a picture in the built app with the Offline lock on.
-
-## [Unreleased]
-
 - Backups: Look inside, in a backup's menu, lists what it has that is gone, in the bin or different now, and brings back only what you tick; Undo takes it out again.
 - Sync between computers counts the Library's pictures among what stayed on this computer.
 - The tick boxes in an import's preview are plain ticks again, without a switch's knob inside them.

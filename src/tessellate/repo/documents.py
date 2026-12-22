@@ -316,11 +316,6 @@ def count(session: Session) -> int:
     return session.scalar(select(func.count(Document.id))) or 0
 
 
-def count_by_type(session: Session) -> dict[str, int]:
-    """How many documents there are of each file type, in one read."""
-    return dict(session.execute(select(Document.file_type, func.count(Document.id)).group_by(Document.file_type)).tuples().all())
-
-
 def count_unbinned(session: Session) -> int:
     """How many documents are not in the bin."""
     return session.scalar(select(func.count(Document.id)).where(Document.deleted_at.is_(None))) or 0

@@ -146,14 +146,13 @@ def page(session: Session, *, limit: int, offset: int) -> tuple[list[Bookmark], 
     the same second could otherwise swap places between two pages and hide one
     of them, which is the bug a paged list without a stable sort always has.
     """
-    total = session.scalar(select(func.count(Bookmark.id))) or 0
-    rows = session.scalars(
-        select(Bookmark)
-        .order_by(Bookmark.pinned.desc(), Bookmark.created_at.desc(), Bookmark.id.desc())
-        .limit(limit)
-        .offset(offset)
-    )
-    return list(rows), total
+    return first(session, limit, offset), session.scalar(select(func.count(Bookmark.id))) or 0
+
+
+def first(session: Session, limit: int, offset: int = 0) -> list[Bookmark]:
+    """`page`'s rows alone, for a list that says no total."""
+    order = (Bookmark.pinned.desc(), Bookmark.created_at.desc(), Bookmark.id.desc())
+    return list(session.scalars(select(Bookmark).order_by(*order).limit(limit).offset(offset)))
 
 
 def by_ids(session: Session, ids: list[int]) -> list[Bookmark]:

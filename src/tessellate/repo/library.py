@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, func, literal, or_, select, union_all
 from sqlalchemy.orm import Session
 
 from tessellate.core import events, question_seal
@@ -66,8 +66,17 @@ def shelved_chats(session: Session, limit: int) -> list[Conversation]:
     ).all()
 
 
-def chat_count(session: Session) -> int:
-    return int(session.scalar(select(func.count(Conversation.id))) or 0)
+def totals(session: Session) -> tuple[int, int, dict[str, int]]:
+    """How many live notes and chats there are, and how many documents of each file type, in one read."""
+    parts = (
+        select(literal("note").label("kind"), literal("").label("type"), func.count(Entry.id).label("n")).where(*LIVE_NOTE, Entry.is_board == False),  # noqa: E712
+        select(literal("chat").label("kind"), literal("").label("type"), func.count(Conversation.id).label("n")),
+        select(literal("document").label("kind"), Document.file_type.label("type"), func.count(Document.id).label("n")).group_by(Document.file_type),
+    )
+    # Each part is a subquery, so the space and bin rules on its table still reach it.
+    rows = session.execute(union_all(*(part.subquery().select() for part in parts))).all()
+    found = {kind: n for kind, _, n in rows if kind != "document"}
+    return found["note"], found["chat"], {file_type: n for kind, file_type, n in rows if kind == "document"}
 
 
 def attached_files(session: Session, limit: int, also_ids: Iterable[int] = ()) -> list:
@@ -193,13 +202,6 @@ def drafts(session: Session, limit: int) -> list:
         .order_by(Entry.created_at.desc())
         .limit(limit)
     ).all()
-
-
-def live_note_count(session: Session) -> int:
-    return int(
-        session.scalar(select(func.count(Entry.id)).where(*LIVE_NOTE, Entry.is_board == False))  # noqa: E712
-        or 0
-    )
 
 
 #: The other logged kinds that live in a space, by `AuditLog.entity_type`.

@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 
-from sqlalchemy import select
+from sqlalchemy import null, select, type_coerce, union_all
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Attachment, Bookmark, Category, Document, MediaUpload, Recording
@@ -180,8 +180,14 @@ def tag_counts(session: Session) -> dict[str, int]:
 
 
 def tag_lists(session: Session) -> list[list[str]]:
-    """The tags of each document, file, recording and bookmark that has any."""
-    return [tags for kind in (*MODELS, "bookmark") for row in _tag_rows(session, kind) if (tags := _tags(row))]
+    """The tags of each document, file, recording and bookmark that has any, in one read of that column alone: a
+    document's whole text used to be read to count its tags. A bookmark's are written another way (`tag_list`), so
+    they have a column of their own, which also opens them with their own type."""
+    filed = [select(model.tags.label("filed"), type_coerce(null(), Bookmark.tags.type).label("marked")).where(model.tags.not_in(("", "[]"))) for model in MODELS.values()]
+    marked = select(type_coerce(null(), Document.tags.type).label("filed"), Bookmark.tags.label("marked")).where(Bookmark.tags.not_in(("", "[]")))
+    # Each part is a subquery, so the space and bin rules on its table still reach it.
+    rows = session.execute(union_all(*(part.subquery().select() for part in (*filed, marked))))
+    return [tags for held, marks in rows if (tags := tag_list(marks) if held is None else tags_from_json(held))]
 
 
 def _write_tags(row, tags: list[str]) -> None:  # noqa: ANN001
