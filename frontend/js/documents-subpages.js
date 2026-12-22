@@ -174,17 +174,6 @@
     }
   }
 
-  //: The kebab rows, for library.js's row menu: Duplicate and New sub-page always, Move under, and Move to the top level on a child.
-  function menuItems(doc) {
-    const items = [
-      makeMenuItem("ph:copy Duplicate", "Make a copy of this document beside it", () => duplicate(doc)),
-      makeMenuItem("ph:file-plus New sub-page", "Make a document under this one", () => newSubpage(doc)),
-      makeMenuItem("ph:tree-view Move under", "Put this document under another one", () => moveUnder(doc)),
-    ];
-    if (doc.parent_id != null) items.push(makeMenuItem("ph:arrow-line-left Move to the top level", "Take this document out from under its parent", () => moveUnder(doc, true)));
-    return items;
-  }
-
   //: The "/" menu's Sub-page: a child of the open document, and a link to it where the "/" was typed. The person stays
   //: in the parent, which is where they were writing; the link opens the child.
   async function slash(textarea) {
@@ -259,5 +248,5 @@
   if (typeof currentDoc !== "undefined" && currentDoc?.id) crumbs(currentDoc);
 
   //: The file's whole surface, one name in the shared scope (documents-blockref.js's pattern).
-  Object.assign(window, { docSubpagesPiece: { order, decorate, menuItems, slash, duplicate } });
+  Object.assign(window, { docSubpagesPiece: { order, decorate, slash, duplicate, newSubpage, moveUnder } });
 })();

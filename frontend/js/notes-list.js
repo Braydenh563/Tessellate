@@ -1375,6 +1375,22 @@ function boardEmbedTarget(ref) {
   return mapBoardTitled(ref.title.toLowerCase());
 }
 
+//: The heading a `[[Note#Heading]]` names, brought into view once its note or document is open.
+wikiLinks.showHeading = ({ kind, entry, heading }) => {
+  const wanted = heading.toLowerCase();
+  if (kind === "note") {
+    const found = [...document.querySelectorAll(`[data-id="${entry.id}"] :is(h1,h2,h3,h4,h5,h6)`)].find((h) => h.textContent.trim().toLowerCase() === wanted);
+    found?.scrollIntoView({ block: "center" });
+    return;
+  }
+  const lines = window.docText().split("\n");
+  const at = lines.findIndex((line) => /^#{1,6}\s/.test(line) && line.replace(/^#+\s+/, "").trim().toLowerCase() === wanted);
+  if (at < 0) return;
+  const offset = lines.slice(0, at).join("\n").length + (at ? 1 : 0);
+  window.docSurface().focus();
+  window.docSurface().setSelectionRange(offset, offset);
+};
+
 function resolveWikiTarget(name) {
   //: An id-addressed board is answered before anything is lower-cased or
   //: scanned: it names exactly one thing, and the notes-then-documents walk
@@ -1481,7 +1497,11 @@ function resolveWikiTarget(name) {
     //: likelier accident than two documents sharing one.
     (!person && docList.find((d) => (d.title || "").trim().toLowerCase().startsWith(needle)));
   if (doc) return { kind: "document", doc };
-  return person ? { kind: "person", name } : null;
+  if (person) return { kind: "person", name };
+  //: `[[Note#Heading]]`: the whole name is tried first ("C# notes"), then what is before the "#" (L-general-4631).
+  const [, base, heading] = /^([^#]+)#(.+)$/.exec(String(wikiLinkTarget(name))) || [];
+  const found = base ? resolveWikiTarget(base.trim()) : null;
+  return found && { ...found, heading: heading.trim() };
 }
 
 //: **Documents for a note card's embeds, fetched once** (review 1107): on the Notes tab nothing had filled the documents list yet
@@ -1536,19 +1556,29 @@ function renderNoteInline(element, text, terms) {
     const label = wikiLinkLabel(name);
     link.textContent = label;
     link.title = mapTarget?.kind === "person" ? `Open ${label}` : `Go to the note starting "${label}"`;
-    link.addEventListener("click", (event) => {
+    const follow = (event) => {
       event.stopPropagation();
       const target = resolveWikiTarget(name);
-      if (target && target.kind === "note") flashEntry(target.entry.id);
+      //: Ctrl+click and middle-click open it in a window of its own, to read two side by side (L-general-4638).
+      const address = target?.kind === "note" ? `#/notes/${target.entry.id}` : target?.kind === "document" ? `#/docs/${target.doc.id}` : "";
+      if (address && (event.ctrlKey || event.metaKey || event.button === 1)) {
+        event.preventDefault();
+        window.open(location.pathname + address, "_blank", "noopener");
+        return;
+      }
+      if (event.button) return;
+      if (target && target.kind === "note") flashEntry(target.entry.id).then(() => target.heading && wikiLinks.showHeading(target));
       else if (target && target.kind === "board") openWhiteboardBoard(target.entry.id);
-      else if (target && target.kind === "document") openDocument(target.doc.id);
+      else if (target && target.kind === "document") openDocument(target.doc.id).then(() => target.heading && wikiLinks.showHeading(target));
       else if (target) openMention(name);
       // Nothing by that name yet, offer to make it rather than dead-ending.
       // A link you typed on purpose is the clearest possible statement that
       // the thing should exist; making the user go and create it by hand, then
       // come back, is the friction this removes.
       else offerToCreateWikiTarget(name);
-    });
+    };
+    link.addEventListener("click", follow);
+    link.addEventListener("auxclick", follow);
     element.appendChild(link);
     //: A link to nothing says so and offers the note (audit 1029 N22).
     if (!mapTarget) appendMissingLinkChip(element, name);

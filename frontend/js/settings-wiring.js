@@ -625,7 +625,7 @@ document.addEventListener("keydown", (e) => {
         //: The chord goes through the same `performUndo`/`performRedo` the
         //: status bar's buttons press, which is where the board handoff
         //: lives (`boardHistoryActive`), so all three doors agree.
-        id === "palette" ? openPalette({ toggle: true }) : runShortcut(id);
+        id === "palette" ? openPalette({ toggle: true }) : runShortcut(id, def.keys);
         return;
       }
     }
@@ -896,7 +896,7 @@ const DEFAULT_SHORTCUTS = {
   //: WORLD_CLASS_PLAN, Placed 2026-09-09 item 99 (d): the fastest capture on
   //: a desktop. Not in a text box, where the chord is the browser's own
   //: "paste as plain text" and is left to it.
-  pasteNote: { keys: "Ctrl+Shift+V", label: "Save what you copied as a new note" },
+  pasteNote: { keys: "Alt+Shift+C", label: "Save what you copied as a new note" },
   newDocument: { keys: "Ctrl+Shift+D", label: "Start a new document" },
   //: WORLD_CLASS_PLAN D6. Opens today's page wherever it is (a note or a
   //: document titled with the day), or starts one in the composer. Not while a

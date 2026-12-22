@@ -791,7 +791,7 @@ def test_sub_pages_are_in_the_guide_and_the_popovers_in_the_controls_words() -> 
     """L-documents-44: New sub-page, Move under, /subpage and the breadcrumb are named in the Guide, the Library's
     Documents help and the document bar's help, in the words the menu rows carry."""
     root = Path(__file__).resolve().parents[1]
-    js = (root / "frontend" / "js" / "documents-subpages.js").read_text(encoding="utf-8")
+    js = (root / "frontend" / "js" / "documents-actions.js").read_text(encoding="utf-8")
     for label in ("ph:file-plus New sub-page", "ph:tree-view Move under", "ph:arrow-line-left Move to the top level"):
         assert f'"{label}"' in js, label
     from tessellate.ai.help_topics_more import MORE_TOPICS

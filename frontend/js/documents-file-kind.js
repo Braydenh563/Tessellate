@@ -97,6 +97,8 @@
     if (!quiet) offerUndo(`Changed the file type to .${ext}`, `Now a .${ext} file.`, () => docTypeChoose(before, true), () => docTypeChoose(ext, true));
   }
 
+  docTypeState.choose = docTypeChoose;
+
   function docBlankPlaceholder() {
     return docTypeState.pending
       ? `Start typing and a new .${docTypeState.pending} file is created for you.`
@@ -612,6 +614,21 @@
   ]), foldDocMenuGroup("ph:pencil-simple While you write", [
     "doc-paste-special", "doc-dim-others", "doc-typewriter", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-complete-row",
   ])];
+  //: **The open page's own copy of the document's one list** (`documents-actions.js`, L-general-4608); Download, the copy
+  //: link and the bin keep the rows the dock already has.
+  const docObjectRows = libraryNewDocument.actions({ id: 0, title: "" })
+    .filter((item) => !/Download|Copy link|Move to bin/.test(item.label))
+    .map(({ label, title }) => {
+      const row = Object.assign(document.createElement("button"), { type: "button", className: "menu-item doc-dock-menu-item", title });
+      setLabel(row, label);
+      row.addEventListener("click", () => {
+        if (!currentDoc) return toast("Write something first, and the page becomes a document.", "info");
+        libraryNewDocument.actions(currentDoc, () => loadDocuments(currentDoc?.id)).find((item) => item.label === label).run();
+      });
+      document.getElementById("doc-delete").before(row);
+      return row;
+    });
+  const docObjectGroup = foldDocMenuGroup("ph:file-text This document", docObjectRows);
   //: How to edit, where the dock has no chevron for it: a phone, and a file with one view.
   const docViewsGroup = foldDocMenuGroup("ph:eye Editing view", ["live", "source", "split", "plain"].map((view) => `#doc-view-menu [data-doc-view=${view}]`));
   docViewsGroup?.classList.add("doc-edit-views");
@@ -625,7 +642,7 @@
     const [goLine, goSymbol, debug, tests] = docCodeRows;
     const [layout, writing] = syncDocFileType.groups;
     const groups = [
-      [docDownloadGroup, "doc-copy-link", "doc-history", "doc-connections"],
+      [docDownloadGroup, docObjectGroup, "doc-copy-link", "doc-history", "doc-connections"],
       ["doc-ai", "doc-code-snippets-open", "doc-code-format", "doc-code-assist-open", "doc-csv-grid", goLine, goSymbol, "doc-find-toggle", "doc-focus-toggle"],
       [debug, tests, "doc-extract", "doc-map-headings", "doc-replace-everywhere", "doc-read-aloud"],
       [docViewsGroup, layout, writing, "doc-suggest-row", "doc-suggest-next", "doc-suggest-accept-all", "doc-suggest-reject-all", "doc-vim-row", "doc-ai-model", "#tab-documents .doc-actions > [data-help-for=doc-dock-help]"],

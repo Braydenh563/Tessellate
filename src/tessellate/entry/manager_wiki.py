@@ -74,6 +74,12 @@ def vault_matches(session: Session, wanted: str, deleted: bool = False) -> list[
 _BOARD_REF = re.compile(r"(?:board|whiteboard|map|mindmap)\s*:\s*(\d{1,18})")
 
 
+def _note_of_heading(session: Session, wanted: str, deleted: bool) -> Entry | None:
+    """`[[Note#Heading]]` links the note; the whole name was tried first ("C# notes")."""
+    base = wanted.partition("#")[0].rstrip()
+    return find_by_wiki_name(session, base, deleted) if base and base != wanted else None
+
+
 def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Entry | None:
     """The note a [[name]] refers to, or None (`deleted`: the one in the bin).
 
@@ -112,7 +118,7 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
     ).all()
     candidates = [e for e in candidates if wiki_opening(e.content).startswith(wanted)]
     if not candidates:
-        return None
+        return _note_of_heading(session, wanted, deleted)
     for entry in candidates:
         if wiki_opening(entry.content) == wanted:
             return entry  # its name, exactly: the whole opening line

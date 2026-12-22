@@ -384,7 +384,7 @@ FAULTS = {
         '`${nounCount(failed, "item")} couldn\'t be deleted.`': 'a bulk delete partly failed',
     },
     'library-docs-images.js': {
-        '`${nounCount(failed, "document")} couldn\'t be deleted.`': 'a bulk delete partly failed',
+        '`${nounCount(failed, "document")} couldn\'t be moved to the bin.`': 'a bulk delete partly failed',
     },
     'library-ocr-actions.js': {
         'words': 'a read that failed after its file was closed',

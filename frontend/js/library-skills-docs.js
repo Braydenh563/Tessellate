@@ -582,7 +582,8 @@ async function importLibraryDocuments(files) {
   }
   if (!made.length) return;
   offerCreatedDocsUndo(made);
-  await renderLibraryDocuments();
+  //: Both lists: dropped on All, the files were added and the list in front did not change (L-general-4607).
+  await Promise.all([renderLibraryDocuments(), loadLibrary()]);
   const cut = made.map(toast.importCut).filter(Boolean);
   if (cut.length) toast(cut.join(" "), "info");
   // The list is already on screen and redrawn, so "Show them" would be a
@@ -606,27 +607,15 @@ function seedLibraryDocsAll() {
     .catch(() => {});
 }
 
-//: New document, and its caret's file types (typepick-1031). switchTab first,
-//: then open, the same fix openDoc() needed ("the documents subtab document
-//: cards don't even do anything"): the document was created and loaded into
-//: the editor correctly, but the Documents page stayed hidden behind the
-//: Library tab, so nothing seemed to happen.
+//: New document, and its caret's file types: the same blank page the editor's "+" opens, with the keyboard in
+//: it and nothing made until it is written in (L-general-4604, 4605). switchTab first, or the editor stays
+//: hidden behind the Library tab.
 async function libraryNewDocument(fileType = null) {
-  //: Another type starts the way the Documents list's own caret does: a blank
-  //: page of that type, made by the first keystroke (`startBlankDocument`).
-  if (fileType && fileType !== "md") {
-    await ensureModule("library");
-    switchTab("documents");
-    //: Through `window`: the editors are in by now, and a bare name would ask the
-    //: list bundle for a stand-in it does not need (test_library_list_bundle.py).
-    await window.startBlankDocument(fileType);
-    return;
-  }
-  const doc = await createDocumentNamed();
-  if (doc) {
-    switchTab("documents");
-    openDocument(doc.id);
-  }
+  await ensureModule("library");
+  switchTab("documents");
+  //: Through `window`: the editors are in by now, and a bare name would ask the
+  //: list bundle for a stand-in it does not need (test_library_list_bundle.py).
+  await window.startBlankDocument(fileType === "md" ? null : fileType);
 }
 
 //: The caret beside New document: the Documents list's own type picker, built

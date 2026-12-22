@@ -81,6 +81,6 @@ def test_a_default_topic_is_not_a_name_to_suggest(client):
 def test_every_suggest_a_name_says_when_the_name_stays():
     """The same name back was a silent return in the board's menu, the
     gallery card's and a document's."""
-    for name in ("whiteboard-pan.js", "boards-gallery.js", "documents-surface.js"):
+    for name in ("whiteboard-pan.js", "boards-gallery.js", "documents-actions.js"):
         js = (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")
         assert 'toast("No better name found, so it keeps this one.")' in js, name

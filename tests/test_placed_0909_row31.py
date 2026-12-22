@@ -27,7 +27,7 @@ def _body(source: str, name: str) -> str:
 
 def test_paste_as_note_is_a_chord_left_to_the_browser_in_a_text_box():
     wiring = (JS / "settings-wiring.js").read_text(encoding="utf-8")
-    assert 'pasteNote: { keys: "Ctrl+Shift+V"' in wiring
+    assert 'pasteNote: { keys: "Alt+Shift+C"' in wiring
     assert 'id === "pasteNote") && inTextField) continue;' in wiring
     paste = _body(_js_scope.unwrapped((JS / "quick-note.js").read_text(encoding="utf-8")), "pasteClipboardAsNote")
     assert "navigator.clipboard.readText()" in paste and "createNoteSafely(" in paste

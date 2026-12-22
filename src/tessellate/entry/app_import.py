@@ -675,7 +675,7 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
     return {"notes": rows, "more": max(0, len(notes) - len(shown))}
 
 
-def write(session, source: str, notes: list[Imported], progress=None, uploads_dir=None) -> dict:  # noqa: ANN001
+def write(session, source: str, notes: list[Imported], progress=None, uploads_dir=None, kept_as: str = "") -> dict:  # noqa: ANN001
     """Make the notes that are not already here. Returns the counts and ids.
 
     `progress` (`export_folder.Progress`) is told every hundred notes and
@@ -684,7 +684,8 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     from tessellate.entry import export_folder, private_tags
 
     progress = progress or export_folder.Progress()
-    keys = [source_key(source, n.key) for n in notes]
+    #: A dropped file is kept as "dropped:<name>", so its chip names the file, not the reader (L-general-4662).
+    keys = [source_key(kept_as or source, n.key) for n in notes]
     existing = _already_here(session, keys)
     ids: list[int] = []
     made: list = []

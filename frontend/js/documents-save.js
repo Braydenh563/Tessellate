@@ -330,6 +330,9 @@
   $("doc-title").addEventListener("change", async () => {
     const [id, old] = [currentDoc?.id, titleAtFocus.trim()];
     titleAtFocus = $("doc-title").value;
+    //: A name ending in a known extension sets the type, with Undo: "app.js" stayed Python and downloaded as app.js.py (L-general-4663).
+    const ext = /\.([a-z0-9]+)$/i.exec(titleAtFocus.trim())?.[1].toLowerCase();
+    if (id && ext && ext !== "md" && docFileTypes.some((type) => type.ext === ext)) await docTypeState.choose(ext);
     if (!id || !old) return;
     await saveDocument({ silent: true });
     offerWikiRename(null, { renamed_from: old }, `/documents/${id}`);

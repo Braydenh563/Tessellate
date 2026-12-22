@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 324 | 1 | 7 | 17 | 325 |
-| all | 0 | 510 | 8 | 10 | 66 | 518 |
+| general | 0 | 309 | 1 | 7 | 17 | 310 |
+| all | 0 | 495 | 8 | 10 | 66 | 503 |
 
 ## Dispatch
 
@@ -299,15 +299,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4525** `general` open, M: Windows checklist for the owner, about 15 minutes, once an installer is built from merged main. From owner decision 2026-12-22.
 - [ ] **L-general-4526** `general` open, M: Rows that need a device, sorted again: 40 a Windows runner can check, 23 an Apple runner, 11 Linux extras, 10 packaging, 7 a screen reader or Android, 41 this machine. From owner 2026-12-22. Evidence: only what no runner can check stays with the owner
 - [ ] **L-general-4527** `general` open, S: CodeQL quality queries for Python never finish on pull requests: find the cause, or run them nightly only. From hub 13, 2026-12-22.
-- [ ] **L-general-4600** `general` open, S: Pressing Tab to indent a list item in a note makes an empty "Untitled document" in the Library. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:25 (steps, numbers, cause, fix)
 - [ ] **L-general-4601** `general` open, S: A note cannot be printed or saved as a PDF. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:26 (steps, numbers, cause, fix)
 - [ ] **L-general-4602** `general` open, M: The notes "Filter" button holds one switch and no filters. From audit2-a-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:27 (steps, numbers, cause, fix)
 - [ ] **L-general-4603** `general` open, M: Several ticked notes cannot be joined into one note, printed, sent out as Word or made private together. From audit2-a-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:28 (steps, numbers, cause, fix)
-- [ ] **L-general-4604** `general` open, S: After "New document" in the Library the page opens with the keyboard on nothing, so the first words typed are lost. From audit2-a-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:34 (steps, numbers, cause, fix)
-- [ ] **L-general-4605** `general` open, S: "New document" does two different things: the Library asks for a title in a dialog and makes the file, the editor's own New opens a blank page that is made by the first keystroke, and so does the Library's caret beside it. From audit2-a-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:35 (steps, numbers, cause, fix)
-- [ ] **L-general-4606** `general` open, S: A document started from the editor's "+" has no Formatting button, so a person coming from Word sees no toolbar and no way to one. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:36 (steps, numbers, cause, fix)
-- [ ] **L-general-4607** `general` open, S: Files dropped on the Library are added but the list in front of you does not change. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:37 (steps, numbers, cause, fix)
-- [ ] **L-general-4608** `general` open, M: One document has four different menus, and what you can do depends on where you met it. From audit2-a-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:38 (steps, numbers, cause, fix)
 - [ ] **L-general-4609** `general` open, M: A tag, category or property put on a picture, file or document disappears: nothing shows it and nothing finds it. From audit2-a-gap1-1222. Evidence: high, missing; scratchpad/audit2-1222/a-gap1.md:44 (steps, numbers, cause, fix)
 - [ ] **L-general-4610** `general` open, M: The Library will not keep an ordinary file: a zip, a video, a sound or a spreadsheet dropped on it is refused. From audit2-a-gap1-1222. Evidence: high, missing; scratchpad/audit2-1222/a-gap1.md:45 (steps, numbers, cause, fix)
 - [ ] **L-general-4611** `general` open, S: "All" and "Everything 35" leave out recordings, bookmarks and files not attached to a note. From audit2-a-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:46 (steps, numbers, cause, fix)
@@ -330,25 +324,19 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4628** `general` open, S: An Obsidian vault picked as a folder loses every picture and PDF without a word, and importing again does not mend it. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:81 (steps, numbers, cause, fix)
 - [ ] **L-general-4629** `general` open, S: Inline #tags are lost on every import. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:82 (steps, numbers, cause, fix)
 - [ ] **L-general-4630** `general` open, M: A picture or PDF embedded by name shows as "!cell.png Create" above its own attachment. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:83 (steps, numbers, cause, fix)
-- [ ] **L-general-4631** `general` open, S: A link to a heading in another note says the note does not exist. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:84 (steps, numbers, cause, fix)
 - [ ] **L-general-4632** `general` open, S: The folders of a vault are dropped when no model is there to file. From audit2-a-gap1-1222. Evidence: medium, data; scratchpad/audit2-1222/a-gap1.md:85 (steps, numbers, cause, fix)
 - [ ] **L-general-4633** `general` open, S: A zip kept with a note does not come back from a notebook folder export. From audit2-a-gap1-1222. Evidence: low, data; scratchpad/audit2-1222/a-gap1.md:86 (steps, numbers, cause, fix)
-- [ ] **L-general-4634** `general` open, S: A note from another year shows no year. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:87 (steps, numbers, cause, fix)
 - [ ] **L-general-4635** `general` open, S: Nothing takes one category, one tag or one search out of the notebook as a file or a printout. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:88 (steps, numbers, cause, fix)
 - [ ] **L-general-4636** `general` open, S: Word files come in one at a time and OneNote, Google Keep and Bear are not named. From audit2-a-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:89 (steps, numbers, cause, fix)
 - [ ] **L-general-4637** `general` open, M: A property can be put on a note but never used to find, sort or list notes. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:96 (steps, numbers, cause, fix)
-- [ ] **L-general-4638** `general` open, S: Two things cannot be looked at together: no document beside a note, no two documents. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:97 (steps, numbers, cause, fix)
-- [ ] **L-general-4639** `general` open, S: Ctrl+P opens Find anything, also inside a document, so the key everyone prints with does not print. From audit2-a-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:98 (steps, numbers, cause, fix)
 - [ ] **L-general-4640** `general` open, S: A filter word the app does not know is quietly matched as something else. From audit2-a-gap1-1222. Evidence: low, unexpected; scratchpad/audit2-1222/a-gap1.md:99 (steps, numbers, cause, fix)
 - [ ] **L-general-4641** `general` open, S: Ctrl+K does not know everyday words for things it has. From audit2-a-gap1-1222. Evidence: low, copy; scratchpad/audit2-1222/a-gap1.md:100 (steps, numbers, cause, fix)
 - [ ] **L-general-4642** `general` open, S: Pasting a list into a to-do makes one to-do. From audit2-a-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:101 (steps, numbers, cause, fix)
-- [ ] **L-general-4643** `general` open, S: "New code file" opens with an empty language list the first time. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:108 (steps, numbers, cause, fix)
 - [ ] **L-general-4644** `general` open, M: A backup can only replace everything; one note, document or picture cannot be taken out of it. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:115 (steps, numbers, cause, fix)
 - [ ] **L-general-4645** `general` open, M: The daily backup does not hold pictures, files or recordings, and nothing on the screen says so: after Restore they are gone for good. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:116 (steps, numbers, cause, fix)
 - [ ] **L-general-4646** `general` open, S: "Delete everything" promises "One is saved for you anyway", but that copy has none of the pictures, files or recordings it deletes. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:117 (steps, numbers, cause, fix)
 - [ ] **L-general-4647** `general` open, S: After a restore the panel says the daily backup never ran. From audit2-a-gap1-1222. Evidence: low, bug; scratchpad/audit2-1222/a-gap1.md:118 (steps, numbers, cause, fix)
 - [ ] **L-general-4648** `general` open, M: Two search boxes sit side by side on Notes and act differently. From audit2-a-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:219 (steps, numbers, cause, fix)
-- [ ] **L-general-4649** `general` open, S: Ctrl+Shift+V does one thing outside a document and another inside it. From audit2-a-gap1-1222. Evidence: low, unexpected; scratchpad/audit2-1222/a-gap1.md:220 (steps, numbers, cause, fix)
 - [ ] **L-general-4650** `general` open, L: Screensaver scenes look very basic ("can you make them really impressive?? have some light and energy/battery saver ones as well"; "impress me with them. make them true environments and very dynamic. very detailed. lots of aspects. integrated with the companion"): a set of rich scenes, light ones and battery-saver ones, chosen from live previews; the saver picks a low-power scene on battery. From owner 2026-12-22.
 - [ ] **L-general-4651** `general` open, S: Confirm cards say "Nothing changes until you confirm" twice. From w-screensaver-1222.
 - [ ] **L-general-4652** `general` open, S: The shortcut recorder takes a bare letter ("a") or F5 as a shortcut without a warning. From w-screensaver-1222.
@@ -360,10 +348,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4658** `general` open, S: Ctrl or Shift and a press on a note selects text, not notes, until Select is on. From audit2-b-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:271 (steps, numbers, cause, fix).
 - [ ] **L-general-4659** `general` open, S: "Open the bin" shows Pictures or Documents when that was the last Library tab. From audit2-b-gap1-1222. Evidence: high, bug; scratchpad/audit2-1222/a-gap1.md:278 (steps, numbers, cause, fix).
 - [ ] **L-general-4660** `general` open, S: A deleted document offers Undo only, a note Undo and Go to bin. From audit2-b-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:283 (steps, numbers, cause, fix).
-- [ ] **L-general-4661** `general` open, S: Tags, category and properties are not in one document's own menus, only behind ticking its card. From audit2-b-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:281 (steps, numbers, cause, fix).
-- [ ] **L-general-4662** `general` open, S: Any dropped .md file is labelled "Imported from Obsidian". From audit2-b-gap1-1222. Evidence: low, copy; scratchpad/audit2-1222/a-gap1.md:285 (steps, numbers, cause, fix).
-- [ ] **L-general-4663** `general` open, S: A code file named app.js stays Python and downloads as app.js.py. From audit2-b-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:292 (steps, numbers, cause, fix).
-- [ ] **L-general-4664** `general` open, S: A new empty document shows the last file's line and column. From audit2-b-gap1-1222. Evidence: low, bug; scratchpad/audit2-1222/a-gap1.md:293 (steps, numbers, cause, fix).
 - [ ] **L-general-4665** `general` open, S: The full-screen picture viewer cannot rename or delete the picture. From audit2-b-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:294 (steps, numbers, cause, fix).
 - [ ] **L-general-4666** `general` open, S: "When does Jo's passport expire" with no such note offers Jo's swimming lessons as "the nearest": the nearest note must share the thing asked about, not only the name. From hub 13, seen while checking chat answers.
 - [ ] **L-general-4667** `general` open, S: The launcher splash (scripts/splash.ps1) draws at the screen's own resolution and wears Windows 11 corners: run it on Windows at 100, 150 and 200 percent, with Details, minimise, close and the failure card. From hub 13, 2026-12-22.
@@ -454,6 +438,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4753** `general` open, S: Right-click on a mind map topic opens a wheel of six while every other right-click in the app opens a list; Copy, colour and stamps need "More", and Shift+F10 on the same topic gives the list (low). Fix: the list on right-click, the wheel on touch hold. Evidence: wheel 406 px across, over the topics beside it. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4754** `general` open, S: A mind map from another app can be brought in only by dropping the file: New offers Whiteboard, Mind map and From a template (low). Fix: "From a file" as the fourth row. Evidence: frontend/js/whiteboard.js:1338; 3 rows, no import, though OPML, FreeMind and XMind are read. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4755** `general` open, S: A board's picture in the Library keeps the look it was last seen in: a black card in a light Library (low). Fix: draw it on paper colour in both looks. Evidence: seen at 1440, one card of one. From audit2 a-gap2 2026-12-22.
+- [ ] **L-general-4760** `general` open, M: Open beside in the note and document menus, in the pane Connections uses (two things side by side in one window). From w-docways-1222. Evidence: scratchpad/audit2-1222/a-gap1.md:97; frontend/js/notes-list.js follow() opens a window only
 
 ## Owner calls
 

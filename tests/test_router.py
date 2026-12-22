@@ -218,7 +218,7 @@ COPY_LINK_SITES = [
     ("entry-menu.js", 'appLinkMenuItem("note", entry.id)'),
     ("library.js", "appLinkMenuItem(kind, id)"),
     ("boards-gallery.js", 'appLinkMenuItem(board.type === "map" ? "map" : "board", board.id)'),
-    ("documents.js", 'appLinkMenuItem("document", doc.id)'),
+    ("documents-actions.js", 'appLinkMenuItem("document", doc.id)'),
     ("documents.js", 'copyObjectAddress("document", currentDoc.id)'),
     ("chat-list.js", 'appLinkMenuItem("chat", conversation.id)'),
     ("chat.js", 'appLinkMenuItem("chat", () => chatConv.id)'),

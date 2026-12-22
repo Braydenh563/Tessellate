@@ -16,7 +16,7 @@ function openSelectionMenuFromKeyboard() {
   clampSelectionMenu(menu);
 }
 
-function runShortcut(id) {
+function runShortcut(id, keys) {
   const actions = {
     //: Handed to editor.js, which owns the menu and knows which surfaces have
     //: one. It answers false when nothing editable has focus, and then this
@@ -27,6 +27,9 @@ function runShortcut(id) {
     },
     palette: () => openPalette({ toggle: true }),
     findAnything: () => {
+      //: Ctrl+P is the key everyone prints with: on an open document it opens "Print or export", and nothing is
+      //: printed unasked (L-general-4639). Only the chord: the buttons that find still find.
+      if (keys === "Ctrl+P" && !$("tab-documents").classList.contains("hidden") && typeof currentDoc !== "undefined" && currentDoc) return $("doc-export-pdf").click();
       const overlay = $("finder-overlay");
       if (overlay?.classList.contains("hidden")) openFinder();
       else closeFinder();
