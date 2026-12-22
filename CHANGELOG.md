@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Chat: a card cancelled or undone after its answer was saved stays that way after a reload; it came back live and could be pressed.
 - Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.
 - Notices: a plain notice with something to press shows its button again ("Undo", "Where you left off", "All keys", "Open packages").
@@ -16,7 +17,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Composer: "how many notes per category" gives each category's count in the words, not only on the cards.
 - Chat: "how should I do eye contact" over a note on it is the note's answer, not the Contacts page (L-chat-2423).
 - Guide: "how do I tie a tie?" is said to be outside the app; a word one Help topic only borrows no longer claims the question.
-+- Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
+- Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
 - Suggestion pacing: accepts, dismisses and More of this or Less of this on suggestion rows and cards (Rediscover, forgotten connection, patterns, suggested tags) set how many of each kind show; in a quiet hour, learned or set on Settings, Adapt to me, the Dashboard cards, Tidy count and nudges offer nothing while lists you open still show (L-general-2321).
 - Boards: every shape in the Shapes list has its name under its picture, in one grid of five; Connect and More tools use the same rows as the header's menus.
 - Boards: black connectors are drawn white on a dark board, as black shapes are, and the colour swatch shows the colour you see.

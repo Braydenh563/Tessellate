@@ -566,13 +566,14 @@ def _read_window(remainder: str, today: date, locale: str | None, operator_dates
 _HASHTAG = lazy_compile(r"(?<!\S)#([^\W\d_][\w-]*)(?!\S)")
 
 
-def understand(question: str, now: datetime | date | None = None, locale: str | None = None) -> Understood:
+def understand(question: str, now: datetime | date | None = None, locale: str | None = None, dates: bool = True) -> Understood:
     """Read a question for a time range and a subject.
 
     Never raises and never returns nothing: a question it cannot read comes
     back as its own subject with no range, which is exactly what searching did
     before this existed. `locale` (a browser tag such as "en-US") orders a
     numeric date: "3/4" is 3 April, or 4 March where the month is written first.
+    `dates=False` leaves a day or month in the text as the word it is.
     """
     text = (question or "").strip()
     if not text:
@@ -590,10 +591,10 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
     remainder, filters, phrases, excluded, since, until = _parse_operators(text, today, locale)
     operator_dates = since is not None or until is not None
     kept = remainder
-    remainder, since, until, phrase, soft = _read_window(remainder, today, locale, operator_dates, since, until)
-    if phrase and recognise.a_topic_phrase(text, phrase):
-        #: "what do I know about Christmas": the holiday is what the notes
-        #: talk about, so it is searched for, not read as a day of writing.
+    remainder, since, until, phrase, soft = _read_window(remainder, today, locale, operator_dates or not dates, since, until)
+    if phrase and (recognise.a_topic_phrase(text, phrase) or any(phrase.lower() in said.lower() for said in phrases)):
+        #: "what do I know about Christmas": the holiday is what the notes talk about, so it is searched for,
+        #: not read as a day of writing. Words in quotes are too: they are asked for as they stand.
         remainder, since, until, phrase, soft = kept, None, None, "", False
 
     subject = _strip_scaffolding(_OWN_THOUGHT.sub(" ", remainder))
