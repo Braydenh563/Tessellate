@@ -53,4 +53,4 @@ def test_every_budget_is_listed_with_its_limit_and_test_time_878():
 def test_the_row_has_its_help_popover_878():
     body = JS[JS.index("function speedRow()"):JS.index("async function renderHealthBlock()")]
     assert 'help.dataset.helpFor = helpId' in body and 'const helpId = "health-speed-help"' in body
-    assert 'className: "help-body hidden", id: helpId' in body and "initHelpToggles(row)" in body
+    assert "helpCard(helpId," in body and "initHelpToggles(row)" in body

@@ -122,9 +122,11 @@ def test_the_page_ranks_the_widgets_on_it_so_a_hidden_one_moves_nothing():
       });
       dashLayout.home.load().then(() => console.log(JSON.stringify({
         widgets: new URL(asked[0], "http://x").searchParams.get("widgets"), shown: dashLayout.home.order(dashLayout().order),
+        kept: dashLayout.home.order(["stats", "art", "digest", "reminders"]),
       })));
     """
     out = subprocess.run([node, "-e", probe, str(JS_DIR / "dash-home.js")], capture_output=True, text=True, timeout=60)
     assert out.returncode == 0, out.stderr
     got = json.loads(out.stdout)
-    assert got == {"widgets": "art,digest,reminders", "shown": ["digest", "art", "reminders", "stats"]}
+    assert got == {"widgets": "art,digest,reminders", "shown": ["digest", "art", "reminders", "stats"],
+                   "kept": ["stats", "digest", "art", "reminders"]}  # a hidden one keeps its place for when it is added back

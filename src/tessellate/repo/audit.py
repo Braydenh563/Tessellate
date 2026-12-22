@@ -9,8 +9,9 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Entry
+from tessellate.core.database import Document, Entry, Reminder
 from tessellate.core.database_models_more import AuditLog
+from tessellate.entry.manager_text import display_title
 
 
 def events_page(session: Session, row_id: int | None, entity_type: str, limit: int) -> list[AuditLog]:
@@ -97,6 +98,26 @@ def feed(
     if tail:
         return list(session.scalars(query.order_by(AuditLog.id.desc()).limit(tail)))[::-1]
     return list(session.scalars(query.order_by(AuditLog.id.asc()).limit(limit)))
+
+
+def feed_names(session: Session, rows: list[AuditLog]) -> dict[tuple[str, int], str]:
+    """What the documents, boards and reminders these events are about are called, keyed by kind and id.
+    A note's name is the notes list's own. A private one has no entry here: the feed never says it."""
+    ids: dict[str, set[int]] = {"document": set(), "board": set(), "reminder": set()}
+    for row in rows:
+        if row.entity_type in ids and row.entity_id is not None:
+            ids[row.entity_type].add(row.entity_id)
+    wanted = {
+        "document": (select(Document.id, Document.title).where(Document.is_private.is_(False)), Document.id, str),
+        "board": (select(Entry.id, Entry.content).where(Entry.is_private.is_(False)), Entry.id, display_title),
+        "reminder": (select(Reminder.id, Reminder.text), Reminder.id, str),
+    }
+    return {
+        (kind, found): name(words or "").strip()
+        for kind, (query, key, name) in wanted.items()
+        if ids[kind]
+        for found, words in session.execute(query.where(key.in_(ids[kind])))
+    }
 
 
 def clear_type(session: Session, entity_type: str) -> int:

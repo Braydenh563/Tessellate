@@ -255,7 +255,15 @@
     f.ready = null;
   };
   //: A pose is held when nothing under the companion runs (the rest and the scroll hold pause every endless loop).
-  atlasTailCalm.flat.still = (buddy) => !buddy.getAnimations({ subtree: true }).some((a) => a.playState === "running");
+  atlasTailCalm.flat.running = (buddy) => buddy.getAnimations({ subtree: true }).filter((a) => a.playState === "running");
+  atlasTailCalm.flat.still = (buddy) => !atlasTailCalm.flat.running(buddy).length;
+  //: **Its end is waited for, not asked for** (L-general-3388: asked each second, a 2.2 s easing was a style flush a second).
+  //: An endless move has none: it is looked at again in a minute, or when the figure next changes.
+  atlasTailCalm.flat.ended = (moves, then) => {
+    if (moves.some((a) => a.effect?.getComputedTiming().endTime === Infinity)) return setTimeout(then, 60000);
+    Promise.allSettled(moves.map((a) => a.finished)).then(then);
+    return -1;
+  };
   //: And it is the drawn one when every animation stands within two frames of where it stood when drawn: a loop
   //: played and paused again changes no attribute, so the observer cannot see it, but its time moved.
   atlasTailCalm.flat.times = (buddy) => buddy.getAnimations({ subtree: true }).map((a) => a.currentTime ?? -1);
@@ -292,13 +300,16 @@
     const look = () => {
       f.soonAt = 0;
       if (!atlasTailCalm.rest.on || f.ready || f.job || atlasTailCalm.scroll.on) return;
-      //: A blink or the entrance still running, or a pointer passing (`data-atlas-pass`, L-ui-modernisation-367: drawn
-      //: there, the copy's style reads and clone landed between two moves of the pass): look again in a second.
+      const again = () => (f.soonAt = 0, f.soon(buddy));
+      //: A blink or the entrance still running is waited out; a pointer passing (`data-atlas-pass`, L-ui-modernisation-367: drawn
+      //: there, the copy's style reads and clone landed between two moves of the pass) is looked at again in a second.
       //: A spell resting (L-general-438) keeps its own keyframes running, so the figure is never still: asked each
       //: second, `still` was a style flush a second for the spell's minutes. Its class is looked at, not its animations.
       //: Nor under a board's pan or zoom (`data-board-moving`, L-mindmap-35): each slice's style reads flushed the frame the
       //: gesture had just dirtied (mapperf 200 topics at 4x, Atlas on: 190 ms of a pan in `copy`); the gesture holds the loops.
-      if (/\bnmb-act-/.test(buddy.className) || buddy.hasAttribute("data-board-moving") || !f.still(buddy) || document.documentElement.hasAttribute("data-atlas-pass")) f.soonAt = setTimeout(() => (f.soonAt = 0, f.soon(buddy)), 1000);
+      if (/\bnmb-act-/.test(buddy.className) || buddy.hasAttribute("data-board-moving") || document.documentElement.hasAttribute("data-atlas-pass")) return void (f.soonAt = setTimeout(again, 1000));
+      const moves = f.running(buddy);
+      if (moves.length) f.soonAt = f.ended(moves, again);
       else f.prepare(buddy);
     };
     const retry = () => (f.soonAt = setTimeout(() => (f.soonAt = 0, f.soon(buddy)), 1000));

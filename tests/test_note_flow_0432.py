@@ -102,8 +102,8 @@ def test_the_filing_outcome_is_said_once_and_never_as_zero_percent():
     assert "settleCaptureStatus(status)" in watch and "!shown" in watch
     outcome = _function(capture, "filingOutcomeText")
     assert 'filed_by === "none"' in outcome
-    # A confidence is quoted only when something decided.
-    assert "status.ai_confidence\n    ?" in outcome
+    # Intent moved (the owner, 2026-12-22, L-general-3201): no confidence is quoted at all; an unsure filing says to check it.
+    assert "ai_confidence" not in outcome and "status.filing_check" in capture
     # Unfiled offers a category, not a jump.
     assert "chooseNoteCategory" in watch and "chooseNoteCategory" in _function(capture, "settleCaptureStatus")
     # The line knows which note it is about.

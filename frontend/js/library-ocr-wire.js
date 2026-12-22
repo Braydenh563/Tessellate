@@ -192,15 +192,15 @@
       closeOcrWorkspace();
       revealFeature("extra-row", "rapidocr");
     });
-    const said = {
-      rapidocr: "RapidOCR will read the page: no model, nothing else to install, English and Chinese, and it marks where each block sits.",
+    const said = () => ({
+      rapidocr: `RapidOCR will read the page, no AI model needed, and it marks where each block sits. It reads ${ocrRapidReads()}.`,
       tesseract: "Tesseract will read the page, no model needed, and it marks where each block sits.",
-    };
+    });
     $("ocr-reader").addEventListener("change", () => {
       ocrSyncReaderButton();
       //: Remembered (INBOX 717): the next file opens on the reader chosen here.
       prefs.set(OCR_READER_KEY, ocrReader());
-      ocrSay(said[ocrReader()] || "The vision model will read the page.");
+      ocrSay(said()[ocrReader()] || "The vision model will read the page.");
     });
   }
 

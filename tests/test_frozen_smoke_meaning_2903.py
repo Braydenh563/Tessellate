@@ -84,5 +84,6 @@ def test_each_way_it_can_be_wrong_is_a_failure(smoke, monkeypatch, server, said)
 
 def test_the_release_runs_it_on_both_builds():
     text = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-    assert text.count("python packaging/frozen_smoke.py") == 2
+    assert text.count("python packaging/frozen_smoke.py --base") == 2
+    assert text.count("python packaging/frozen_smoke.py --bundle dist/Tessellate") == 2
     assert "unshare" in text, "the Linux build is smoked with no network at all"

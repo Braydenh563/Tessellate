@@ -130,12 +130,6 @@
 
   // --- Settings, Account & security -------------------------------------------------
 
-  const HELP = [
-    "Windows Hello (your face, fingerprint or Windows PIN) unlocks the app and your private spaces on this computer only. Your password always works too, and phones and other devices always need it.",
-    "Hello's own key, kept by Windows, locks a copy of your notebook's key, so nothing in your notebook or its backups gets easier to open. Changing your password, re-encrypting private notes or restoring a backup turns it off.",
-    "It needs a browser that offers Windows Hello's PRF extension, with the app opened at a localhost address. Where it is missing, this switch is hidden.",
-  ];
-
   function mountSettings() {
     if ($("account-hello-group")) return;
     //: A fold like every other group of Account (DESIGN.md, "A group of settings folded away"): the '?' is the wrapper's first child, drawn over the summary's slot.
@@ -172,16 +166,10 @@
     const line = document.createElement("p");
     line.className = "muted";
     line.id = "account-hello-state";
-    const body = document.createElement("div");
-    body.className = "help-body hidden";
-    body.id = "hello-help";
-    body.setAttribute("role", "dialog");
-    body.setAttribute("aria-label", "About Windows Hello unlock");
-    for (const text of HELP) {
-      const p = document.createElement("p");
-      p.textContent = text;
-      body.appendChild(p);
-    }
+    const body = helpCard("hello-help", "About Windows Hello unlock", "Unlock with your face, fingerprint or Windows PIN, on this computer.", [
+      ["Your password", "Still works, and phones always need it."],
+      ["Turned itself off", "Changing your password does that. Turn it on again."],
+    ], "security#PIN and Windows Hello");
     const row = document.createElement("label");
     row.className = "setting-check";
     row.id = "account-hello-row";

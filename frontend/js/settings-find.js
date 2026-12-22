@@ -514,8 +514,7 @@
     helpMarks(summary, topic.title, rx);
     lead.replaceChildren();
     helpMarks(lead, topic.lead, rx);
-    body.replaceChildren();
-    helpFill(body, topic.body || "", rx);
+    body.replaceChildren(...helpPage(topic.body, (el, words) => helpFill(el, words, rx)));
     //: Drawn with the text, so a closed topic fetches nothing (`help_images.py`, L-world-class-785).
     if (topic.image && !details.querySelector(".help-picture")) {
       const { src, alt, width, height } = topic.image;
@@ -540,7 +539,8 @@
     //: The topic's one line (INBOX 1612), first under its title.
     const lead = document.createElement("p");
     lead.className = "help-topic-lead";
-    details.append(summary, lead, document.createElement("p"));
+    const page = Object.assign(document.createElement("div"), { className: "help-topic-page" });
+    details.append(summary, lead, page);
     //: A link to Help from inside Help goes nowhere.
     const link = topic.id === "manual" ? { manual: true, label: "the manual" } : topic.link && topic.link.section !== "help" ? topic.link : null;
     if (topic.path || link) {

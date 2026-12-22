@@ -78,7 +78,7 @@ def test_removed_keys_are_never_said():
         assert shortcut_keys.fill("the button (or {keys:undo}), the bin, or {keys:undo}. Then") == "the button, the bin. Then"
         assert shortcut_keys.fill("{keys:palette|Commands} opens it") == "Commands opens it"
         assert "Ctrl+P" not in guide_advice.reply("best way to find a note", {})["content"]
-        said = [t["id"] for t in help_chat.HELP_TOPICS if re.search(r" \( ?\) |\{keys", t["body"].replace("( ) opens", ""))]
+        said = [t["id"] for t in help_chat.HELP_TOPICS if re.search(r" \( ?\) |\{keys", t["body"].replace("( ) key opens", ""))]
         assert said == []
 
 

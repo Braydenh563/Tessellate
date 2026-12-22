@@ -627,7 +627,7 @@
         : item("ph:power Turn off", "", () => packagesSwitchBundled(extra, false)),
       item("ph:cloud-check Check for a newer version", locked || busy, () => packagesCheckNewer(extra)),
     ];
-    if (extra.damaged) items.unshift(item("ph:download-simple Download the missing files", locked || busy, packagesFetchMissing));
+    if (extra.damaged && extra.id === "semantic") items.unshift(item("ph:download-simple Download the missing files", locked || busy, packagesFetchMissing));
     if (extra.id === "semantic") items.push(item("ph:swap Choose another model", "", () => openSettingsModal("searchindex")));
     if (extra.kind === "download") items.push(item("ph:arrow-clockwise Download again", locked || busy, () => packagesReinstallOne(extra)));
     if (extra.own_copy) items.push(item("ph:trash Remove your own copy", busy, () => packagesRemoveOne(extra), { danger: true }));

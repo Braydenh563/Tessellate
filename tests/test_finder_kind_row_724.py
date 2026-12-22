@@ -39,4 +39,3 @@ def test_the_menu_helper_greys_unavailable_items() -> None:
 
 def test_help_and_guide_say_the_row_stays_on_one_line() -> None:
     assert "More holds the rest" in _read("src/tessellate/ai/help_topics_more.py")
-    assert "More holds the rest" in _read("frontend/index.html")

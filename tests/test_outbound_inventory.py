@@ -74,8 +74,8 @@ INVENTORY = {
         "a Download click for the engine in Settings (never under the Offline lock); loopback otherwise",
     ),
     "core/extra_downloads.py": (
-        "the pinned URL of an allowlisted extra, sha256 checked; the project's list of bundled models on raw.githubusercontent.com (core/bundled_updates.py)",
-        "an Install click, or a Check for a newer version click, in Settings, Packages",
+        "the pinned URL of an allowlisted extra, sha256 checked; the project's list of bundled models on raw.githubusercontent.com (core/bundled_updates.py); the European Central Bank's daily rates on www.ecb.europa.eu (ai/currency_update.py)",
+        "an Install click, or a Check for a newer version click, in Settings, Packages; an Update rates press in Settings or Ctrl+K, or Confirm on Chat's card for it",
     ),
     "core/privacy_http.py": ("whatever its caller names; records each destination on the privacy receipt", "its callers' triggers"),
     "core/webclip.py": ("the page the person clipped, or the agent's read_url", "web_search_enabled (off by default)"),

@@ -81,7 +81,7 @@
   margin-top: 0;
 }
 .manual-topic {
-  padding: var(--space-2) 0 var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--divider);
 }
 .manual-topic h4 {
@@ -90,6 +90,22 @@
 }
 .manual-topic p {
   margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  max-width: 70ch;
+}
+
+/* A topic's page (help-page.js): small headings over lists, so the eye finds the job before the words. */
+.manual-topic h5 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.manual-topic ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-1);
+  padding-left: var(--space-5);
   font-size: var(--text-sm);
   line-height: 1.5;
   max-width: 70ch;

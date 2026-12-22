@@ -56,3 +56,11 @@ def test_the_item_sent_never_carries_the_blob_marker():
     flush = _src("quick-note.js")
     flush = flush[flush.index("function flushNoteOutbox"):]
     assert re.search(r"queued_at: _queuedAt, [^}]*blobs: hasFiles, [^}]*\.\.\.payload", flush)
+
+
+def test_every_save_of_typed_words_is_on_the_page_before_the_server_can_go():
+    """Source text: the save scripts load late, and one first asked for offline cannot be fetched: Capture's Save did
+    nothing and kept nothing (L-ui-modernisation-3062, driven with the network off)."""
+    app = _src("app.js")
+    warmed = re.search(r'setTimeout\(\(\) => \[([^\]]*)\]\.forEach\(ensureModule\)', app)
+    assert warmed and {"quickNote", "captureSave", "writingDesk", "reminders"} <= set(re.findall(r'"(\w+)"', warmed[1]))

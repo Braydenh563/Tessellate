@@ -494,11 +494,17 @@ async function editorNoModelEdit(textarea, op) {
   const nothing = { tighten: "Nothing to tighten in that.", summarise: "There is no sentence there to summarise.", continue: "The caret is not at the end of a list." }[op];
   if (got.same) return toast(nothing, "info");
   const text = op === "continue" ? `\n${got.text}` : got.text;
-  const end = op === "continue" ? from : to;
-  const old = value.slice(from, end);
+  const [label, said] = { tighten: ["Tighten", "Tightened the selection."], summarise: ["Summarise", "Summarised the selection."], continue: ["Continue the list", "Added the next line."] }[op];
+  editorPutUndoable(textarea, from, op === "continue" ? from : to, text, label, said);
+}
+
+//: **A change the app makes to a box, taken back in one step** (this, and Improve writing's "Use the suggestion"):
+//: Ctrl+Z in the box, or the toast's Undo from anywhere, which leaves words typed since alone.
+function editorPutUndoable(textarea, from, end, text, label, said) {
+  const old = String(textarea.value).slice(from, end);
   const put = (was, now) => {
+    if (String(textarea.value).slice(from, from + was.length) !== was) return toast("The text changed since, so nothing was undone.", "info");
     editorSplice(textarea, from, from + was.length, now, null);
-    editorNotifyHost(textarea);
   };
   if (textarea.kind === "codemirror" || typeof textarea.setRangeText !== "function") {
     editorSplice(textarea, from, end, text, null);
@@ -508,8 +514,6 @@ async function editorNoModelEdit(textarea, op) {
     if (!document.execCommand("insertText", false, text)) editorSplice(textarea, from, end, text, null);
   }
   editorNotifyHost(textarea);
-  //: The app's Undo too (Ctrl+Z works in the box; the toast works from anywhere).
-  const [label, said] = { tighten: ["Tighten", "Tightened the selection."], summarise: ["Summarise", "Summarised the selection."], continue: ["Continue the list", "Added the next line."] }[op];
   offerUndo(label, said, () => put(text, old), () => put(old, text));
 }
 

@@ -34,14 +34,8 @@ from tessellate.core.database import (
 from tessellate.core import events
 from tessellate.entry import move_lessons, timewords
 from tessellate.entry.cleantext import clean_category_name, name_key
+from tessellate.entry.filing_check import EDITED_AWAY_CONFIDENCE, REVIEW_CONFIDENCE, WORDS_FILED, needs_check, unsure_filing  # noqa: F401
 from tessellate.entry.tagnames import normalise_tags
-
-#: Below this confidence a filing is worth a person's look: the card's "check
-#: this" chip (`REVIEW_THRESHOLD` in app.js, the same number) and the review
-#: queue (WORLD_CLASS_PLAN section 17, row 1). Section 17 wrote "under 60%";
-#: the queue takes the card's 50 so a note in it always wears the chip that
-#: says why (recorded in the plan's Decisions made).
-REVIEW_CONFIDENCE = 50
 
 
 def review_queue_count(session: Session) -> int:
@@ -58,8 +52,10 @@ def review_queue_count(session: Session) -> int:
                 Entry.is_draft == False,  # noqa: E712
                 Entry.is_board == False,  # noqa: E712
                 Entry.user_filed == False,  # noqa: E712
+                #: One still being filed is not in the queue yet (`routes_vision.review_filter`).
+                or_(Entry.filing_state.is_(None), Entry.filing_state != "pending"),
                 or_(
-                    (Entry.ai_confidence > 0) & (Entry.ai_confidence < REVIEW_CONFIDENCE),
+                    unsure_filing(),
                     Entry.category_id.is_(None),
                     Category.name == UNCATEGORISED,
                 ),
@@ -598,10 +594,6 @@ AUTO_FILED = "auto"
 #: Filed by meaning because the model missed the wait; its answer replaces
 #: this when it lands, or on the next launch if the app closed first.
 STAND_IN = "standin"
-#: Filed by the notebook's own words with no model (`ai/lexical_filing.py`,
-#: INBOX 434): not the AI's decision, and said so, but like one in that a
-#: later move by hand is a correction the next filing learns from.
-WORDS_FILED = "words"
 #: Filing stopped by hand: nothing files it again unless asked (re-evaluate).
 FILING_STOPPED = "stopped"
 

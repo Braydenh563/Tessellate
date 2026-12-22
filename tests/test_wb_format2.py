@@ -15,6 +15,7 @@ import subprocess
 from pathlib import Path
 
 from tests._app_js import frontend_text
+from tests._guide import guide
 
 import pytest
 
@@ -121,8 +122,8 @@ def test_snap_nudge_and_the_grid_all_read_the_boards_grid_setting():
 def test_the_board_section_of_the_format_panel_has_the_grid_fields_and_help():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'id="wb-board-options"' in html and 'id="wb-bo-grid-size"' in html and 'id="wb-bo-grid-color"' in html
-    #: The panel has one '?' (2026-12-22); each group's help is a part of its popover, no longer a popover of its own.
-    assert 'data-fmt-help="boardopts" id="wb-fmt-help-boardopts"' in html
+    #: The panel has one short card (2026-12-22); the rows are written down in its Guide page.
+    assert "Grid" in guide("board-format-options")
     assert "/js/whiteboard-options.js" in (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
 
 

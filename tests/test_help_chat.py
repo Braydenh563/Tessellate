@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from tessellate.ai import help_chat
+from tessellate.ai import help_chat, help_page
 from tests._app_js import app_js_text
 from tests._app_js import with_pieces
 
@@ -321,7 +321,7 @@ def test_the_guide_can_answer_what_it_is():
     #: it uses, what it cannot see, and that nothing is kept.
     assert "utility model" in body
     assert "cannot read your notes" in body
-    assert "nothing said to it is saved" in body
+    assert "nothing said to it is saved" in body.lower()
 
 
 def test_the_empty_chat_says_what_it_is_and_the_first_turn_retires_it():
@@ -348,34 +348,6 @@ def test_the_empty_chat_says_what_it_is_and_the_first_turn_retires_it():
     #: and left a blank rectangle under the field.
     assert "list.replaceChildren()" not in clear
     assert 'empty.hidden = false' in clear
-
-
-def test_every_atlas_prompt_hangs_off_a_help_panel_that_exists():
-    """INBOX 224: the questions the app offers to ask Atlas live in one table,
-    keyed by the id of the `data-help-for` panel they belong under.
-
-    A key that names no panel is invisible: `addAtlasLine` looks the panel up
-    and finds nothing, so the line simply never appears and nothing says so.
-    Three of the first eight keys written were wrong in exactly that way, and
-    only a sweep against the running app found them.
-    """
-    from pathlib import Path
-
-    frontend = Path(__file__).resolve().parents[1] / "frontend"
-    app = app_js_text()
-    index = (frontend / "index.html").read_text(encoding="utf-8")
-
-    table = app[app.index("const ATLAS_PROMPTS = {") :]
-    table = table[: table.index("\n};")]
-    keys = re.findall(r'"([a-z0-9-]+)": "', table)
-    assert len(keys) >= 8, keys
-    panels = set(re.findall(r'data-help-for="([^"]+)"', index))
-    missing = [key for key in keys if key not in panels]
-    assert not missing, f"ATLAS_PROMPTS keys with no help popover: {missing}"
-    #: And every question reads as a question, since that is what is printed
-    #: after "Ask Atlas: ".
-    asked = re.findall(r'": "([^"]+)"', table)
-    assert all(q.endswith("?") for q in asked), [q for q in asked if not q.endswith("?")]
 
 
 def test_the_palette_offers_a_typed_question_to_atlas():
@@ -516,12 +488,12 @@ def test_the_guide_answers_from_its_own_help_text_with_no_model():
     #: INBOX 1414: that it is the app's help is said by the byline and the
     #: "From the help" tab (`system`), once, not repeated in the text.
     assert "system" in reply and help_chat.OFFLINE_LEAD not in reply["content"]
-    #: The body of the topic the keywords reached, not a paraphrase of it:
+    #: The page of the topic the keywords reached, headings and lists kept, not a paraphrase of it:
     #: the answer's "From the help" view (INBOX 787; the composed answer is
     #: the default view).
     topics = help_chat.topics_for("how do I set a reminder?")
     assert topics, "the fixture question must match a topic, or this proves nothing"
-    assert topics[0]["body"] in reply["system"]["content"]
+    assert help_page.as_markdown(topics[0]["page"]) in reply["system"]["content"]
     #: And the same chips an answered turn carries: they are what turn "that
     #: lives on the Reminders tab" into a way to get there, and they are
     #: exactly as true with the model off.
@@ -824,20 +796,35 @@ def test_a_plural_question_finds_what_the_singular_finds():
         assert one[0] in many, f"{plural!r} reached {many}, the singular reached {one}"
 
 
+#: What the foot of the help popovers used to ask Atlas, before that line became "More in the guide" (owner,
+#: 2026-12-22). People still ask these, so the Guide still has to answer them.
+POPOVER_QUESTIONS = (
+    "What can the popup agent do that Chat cannot?",
+    "What can you help me with?",
+    "What do entity and board nodes add to the graph?",
+    "What can Atlas change in my notebook on its own?",
+    "How do I turn off web search?",
+    "What does Performance mode do?",
+    "What does the app remember about me?",
+    "Where are my backups kept, and how do I restore one?",
+    "What is the utility model used for?",
+    "How do I make a template of my own?",
+    "What is the status bar telling me?",
+)
+
+
 def _atlas_questions() -> list[str]:
     """Every question the app itself offers to ask Atlas: the three starters
-    under the transcript, and the line at the foot of a help popover."""
+    under the transcript, and what the help popovers used to ask."""
     app = app_js_text()
     starters = app[app.index("const ATLAS_STARTERS = [") :]
     starters = starters[: starters.index("\n];")]
     per_tab = app[app.index("const ATLAS_TAB_STARTERS = {") :]
     per_tab = per_tab[: per_tab.index("\n};")]
-    prompts = app[app.index("const ATLAS_PROMPTS = {") :]
-    prompts = prompts[: prompts.index("\n};")]
     return (
         re.findall(r'"([^"]+)"', starters)
         + re.findall(r'"([^"]+)"', per_tab)
-        + re.findall(r'": "([^"]+)"', prompts)
+        + list(POPOVER_QUESTIONS)
     )
 
 
@@ -870,18 +857,20 @@ def test_the_panel_does_not_promise_a_model_it_may_not_use():
     is why the report keeps coming back from a reader who is in one of the
     other two.
 
-    The '?' popover carries the whole rule, in place of the promise.
+    The Guide's own topic carries the whole rule, in place of the promise (the '?' card holds only what a new person
+    needs, owner, 2026-12-22, and links to it).
     """
     index = (
         Path(__file__).resolve().parents[1] / "frontend" / "index.html"
     ).read_text(encoding="utf-8")
     assert "from your utility model" not in index
-    popover = index[index.index('id="help-chat-help"') :][:900]
+    assert 'data-guide="guide' in index[index.index('id="help-chat-help"') :][:200]
+    body = next(t for t in help_chat.HELP_TOPICS if t["id"] == "guide")["body"]
     #: The owner's decision of 2026-09-24 (WORLD_CLASS_PLAN section 20) keeps
     #: the guide on the utility model whatever the routing switch says
-    #: (`utility_resolution`), so the popover now says that instead.
-    assert "smart model routing on or" in popover
-    assert "on the chat model while it is off" not in popover
+    #: (`utility_resolution`).
+    assert "smart model routing is on or off" in body
+    assert "on the chat model while it is off" not in body
 
 
 def test_the_composer_is_not_gated_on_a_model_the_guide_does_not_need(client):

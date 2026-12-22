@@ -4,10 +4,10 @@ The owner: "does the ocr worspace give rapidocr as an alternative??" It did
 not: RapidOCR read only when Tesseract was not ready (`ocr.engine()`). The
 workspace's reader can now be "rapidocr" by name, and:
 
-- it reads with RapidOCR even when Tesseract is ready;
+- it reads with RapidOCR even when Tesseract is ready, and is the automatic pick (L-general-3390);
 - a named engine that is not installed is a 400 with the reason, never read
   by another engine under its name;
-- "tesseract" (and naming nothing) keeps the automatic pick;
+- "tesseract" reads with Tesseract while it is ready;
 - the reading records which engine read it (`model`), and is stored under the
   local reader's id.
 
@@ -48,8 +48,8 @@ def both_ready(monkeypatch):
     monkeypatch.setattr(ocr, "tesseract_available", lambda: True)
     monkeypatch.setattr(ocr, "packages_available", lambda: True)
     monkeypatch.setattr(ocr, "rapidocr_available", lambda: True)
-    monkeypatch.setattr(ocr, "_rapidocr_text", lambda path: "read by rapid")
-    monkeypatch.setattr(ocr, "_rapidocr_regions", lambda path: {
+    monkeypatch.setattr(ocr.ocr_rapid, "text", lambda path: "read by rapid")
+    monkeypatch.setattr(ocr.ocr_rapid, "regions", lambda path: {
         "width": 1, "height": 1, "engine": "rapidocr",
         "regions": [{"index": 0, "kind": "text", "text": "read by rapid", "confidence": 90.0,
                      "box": {"x": 0, "y": 0, "w": 1, "h": 1}}],
@@ -66,12 +66,13 @@ def both_ready(monkeypatch):
     return monkeypatch
 
 
-def test_the_engine_choice_overrides_a_ready_tesseract(both_ready):
-    assert ocr.engine() == "tesseract"
+def test_either_engine_can_be_named(both_ready):
+    assert ocr.engine() == "rapidocr"
+    assert ocr.engine("tesseract") == "tesseract"
     assert ocr.engine("rapidocr") == "rapidocr"
     assert ocr.engine_name("rapidocr") == "RapidOCR"
     assert ocr.extract_text(PNG, "rapidocr") == "read by rapid"
-    assert ocr.extract_text(PNG) == "read by tesseract"
+    assert ocr.extract_text(PNG, "tesseract") == "read by tesseract"
 
 
 def test_a_named_engine_that_is_missing_is_refused_with_its_reason(monkeypatch):
@@ -92,7 +93,7 @@ def test_the_allow_list_holds(monkeypatch):
     assert routes_files._checked_reader("RapidOCR") == "rapidocr"
     assert routes_files._checked_reader("tesseract") == "tesseract"
     assert routes_files._checked_engine("") == ""
-    assert routes_files._checked_engine("tesseract") == ""  # the automatic pick
+    assert routes_files._checked_engine("tesseract") == "tesseract"
     for bad in ("easyocr", "rapid"):
         with pytest.raises(HTTPException) as raised:
             routes_files._checked_reader(bad)
@@ -116,8 +117,10 @@ def test_an_image_read_with_rapidocr_by_name(client, both_ready):
     chosen = client.post(f"/media/{upload_id}/ocr", json={"engine": "rapidocr"})
     assert chosen.status_code == 200, chosen.text
     assert chosen.json()["ocr_text"] == "read by rapid"
+    other = client.post(f"/media/{upload_id}/ocr", json={"engine": "tesseract"})
+    assert other.json()["ocr_text"] == "read by tesseract"
     automatic = client.post(f"/media/{upload_id}/ocr", json={})
-    assert automatic.json()["ocr_text"] == "read by tesseract"
+    assert automatic.json()["ocr_text"] == "read by rapid"
 
 
 def test_an_image_read_with_a_missing_rapidocr_is_a_400(client, monkeypatch):

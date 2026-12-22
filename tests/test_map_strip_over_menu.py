@@ -24,12 +24,15 @@ CSS = "".join((ROOT / "frontend" / "css" / n).read_text(encoding="utf-8") for n 
 #: The board's chrome is on the layer token (L-ui-modernisation-263): a level
 #: is a number or `calc(var(--layer-raised) +/- n)`, read here as a number.
 RAISED = int(re.search(r"--layer-raised:\s*(\d+);", (ROOT / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")).group(1))
-Z_VALUE = r"z-index:\s*(\d+|calc\(var\(--layer-raised\)\s*[+-]\s*\d+\))"
+DOCK = int(re.search(r"--layer-dock:\s*(\d+);", (ROOT / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")).group(1))
+Z_VALUE = r"z-index:\s*(\d+|var\(--layer-dock\)|calc\(var\(--layer-raised\)\s*[+-]\s*\d+\))"
 
 
 def _level(value: str) -> int:
     if value.isdigit():
         return int(value)
+    if value == "var(--layer-dock)":
+        return DOCK
     sign, n = re.search(r"([+-])\s*(\d+)", value).groups()
     return RAISED + int(n) * (1 if sign == "+" else -1)
 

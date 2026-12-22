@@ -64,7 +64,7 @@
       meta.className = "row extract-note-meta";
       const category = document.createElement("span");
       category.className = "muted extract-note-category";
-      category.textContent = `Filed under: ${note.category}`;
+      category.append("Filed under: ", categoryMark(note.category), ` ${note.category}`);
       meta.append(
         category,
         field("text", "extract-note-tags", {

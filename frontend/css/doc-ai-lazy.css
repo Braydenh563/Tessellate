@@ -2,26 +2,11 @@
    Fetched with documents-ai.js (documents-ai-edit.js `docAiLazy`) the first time the panel is used, so the boot sheets
    do not carry rules for a panel that is hidden until then. */
 
-/* Edit or Ask (L-documents-300): the mode track is the verbs' track, so one height; its '?' sits at the row's end. */
+/* Edit or Ask (L-documents-300): the shared mode strip, its '?' at the row's end. */
 .doc-ai-mode-row {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-}
-
-.doc-ai-mode-row > #doc-ai-mode {
-  flex: 1 1 auto;
-  height: var(--control-h);
-  padding: var(--space-1);
-}
-
-.doc-ai-mode-row > #doc-ai-mode label {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1 1 0;
-  padding-block: 0;
-  font-size: var(--text-md);
 }
 
 .doc-ai-ask-block {

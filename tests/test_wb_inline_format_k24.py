@@ -73,4 +73,4 @@ def test_the_guide_names_it():
     from tessellate.ai.help_topics_more import MORE_TOPICS  # noqa: PLC0415
 
     topic = next(t for t in MORE_TOPICS if t["id"] == "sticky-notes")
-    assert "select words" in topic["body"] and "Ctrl+B" in topic["body"]
+    assert "Select words" in topic["body"] and "Ctrl+B" in topic["body"]

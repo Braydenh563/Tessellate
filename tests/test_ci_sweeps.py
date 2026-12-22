@@ -82,7 +82,10 @@ def test_a_long_sweep_runs_as_shards_each_well_under_the_timeout() -> None:
     sizes = re.search(r"const \[w, th\] = \[(.*?)\]\[Math", flows).group(1)
     halves = len(sizes.split("], [")) * 2  # each width x theme: settings, the rest
     assert [r[1:] for r in runs if r[0] == "deepflows"] == [[f"SHARD={n}"] for n in range(1, halves + 1)]
-    sharded = ("errors", "fontmatrix", "deepflows")
+    # gaps: every view at both widths is several minutes, so each run takes one share of the views; the shares are whole.
+    parts = [r[1].removeprefix("SHARD=").split("/") for r in runs if r[0] == "gaps"]
+    assert parts == [[str(n), str(len(parts))] for n in range(1, len(parts) + 1)]
+    sharded = ("errors", "fontmatrix", "deepflows", "gaps")
     assert [r[0] for r in runs if r[0] not in sharded] == [n for n in _stable() if n not in sharded]
     for name, secs in _seconds().items():
         assert secs <= 240, name  # seconds per run

@@ -46,10 +46,6 @@ from tessellate.repo import notes as notes_repo
 
 router = APIRouter(tags=["vision"])
 
-#: Under this, a filing Atlas made is one to check (section 17 row 1).
-#: The card's chip and the dashboard's count use the same number
-#: (`manager.REVIEW_CONFIDENCE`, the plan's recorded decision).
-REVIEW_BELOW = manager.REVIEW_CONFIDENCE
 #: How long a category must have been empty to be offered for removal.
 EMPTY_DAYS = 30
 #: How alike two category names must read to be offered as one.
@@ -81,7 +77,7 @@ def review_filter():
         or_(
             Entry.category_id.is_(None),
             Category.name == manager.UNCATEGORISED,
-            and_(Entry.ai_confidence > 0, Entry.ai_confidence < REVIEW_BELOW),
+            manager.unsure_filing(),
         ),
     )
 
@@ -92,7 +88,7 @@ def review_queue(
 ) -> dict:
     """The notes to check, newest first, and how many there are."""
     total, ids = vision_repo.review_page(session, review_filter(), limit)
-    return {"count": int(total), "ids": ids, "below": REVIEW_BELOW}
+    return {"count": int(total), "ids": ids, "below": manager.REVIEW_CONFIDENCE}
 
 
 @router.post("/review-queue/{entry_id}/accept")

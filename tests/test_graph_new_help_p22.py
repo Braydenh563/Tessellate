@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from tests._app_js import index_html_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML = index_html_text()
@@ -39,7 +40,7 @@ def test_the_help_body_exists_once_hidden_and_says_what_happens_to_the_note():
     body = re.search(r'<div class="help-body hidden" id="graph-new-help"[^>]*>(.*?)</div>', block, re.S)
     assert body, "a hidden .help-body"
     text = body.group(1)
-    assert "Private" in text and "files it in the background" in text
+    assert "Private" in text and "files a new note in the background" in guide("graph-map-keys")
     assert "!" not in text and chr(0x2014) not in text
 
 

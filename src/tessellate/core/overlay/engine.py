@@ -100,6 +100,7 @@ __all__ = [
 from .engine_afield import AfieldMixin
 from .engine_drift import DriftMixin
 from .engine_beats import BeatsMixin
+from .engine_calm import CalmMixin
 from .engine_commands import CommandsMixin
 from .engine_deskacts import SIT_REGISTERED, DeskActsMixin
 from .engine_flight import FlightMixin
@@ -118,7 +119,7 @@ IDLE_SIT = 600.0
 IDLE_SLEEP = 1200.0
 
 
-class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputMixin, BeatsMixin, FramesMixin, DeskActsMixin, SpellsMixin, TouchMixin, AfieldMixin, DriftMixin):
+class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputMixin, BeatsMixin, FramesMixin, DeskActsMixin, SpellsMixin, TouchMixin, AfieldMixin, DriftMixin, CalmMixin):
     def __init__(
         self,
         size: tuple[int, int],
@@ -625,7 +626,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             self.warp = self.afield_until = None
         if state == "stand":
             self.idle_start, self._edges = now, [0.0]  # the cycle starts from its first picture
-        if state == "stand" and self.presence and self.roam and not self.reduced:
+        if state == "stand" and self._spells_follow():
             self.state_until = now + self.rng.uniform(*SPELL_SETTLE)  # a breath between two things, not minutes of stillness
         elif state in HOLD_RANGES:
             self.state_until = now + self.rng.uniform(*HOLD_RANGES[state])
@@ -1075,7 +1076,8 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         elif self.perch is not None and now >= self.perch_until and self.gait == "walk":
             self._leave_perch(now, hop=self.rng.random() < 0.5)
         elif now >= self.state_until:
-            self._decide(now, idle)
+            if not self._rests(now):
+                self._decide(now, idle)
 
     def _stand_fixed(self, now: float, idle: float) -> bool:
         """The cases where a stand does not lead to a roam: a card, reduced motion, no roaming."""
@@ -1224,10 +1226,6 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
     def _do_crouch(self, now: float, dt: float) -> None:
         if now >= self.state_until:
             self._begin_go(now)
-
-    def set_lively(self, name: str) -> None:
-        """The menu's Activity: Calm, Usual or Lively; anything else is Usual."""
-        self.lively = name if name in LIVELY else "usual"
 
     def _pick_act(self, now: float, idle: float) -> str:
         """One weighted choice from `ACTS`: a big act only when `big_ready` has passed, a trip only

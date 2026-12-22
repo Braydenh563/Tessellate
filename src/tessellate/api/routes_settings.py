@@ -577,9 +577,9 @@ class PreferencesBody(BaseModel):
     #: undeclared setting is a control that looks saved and is not.
     model_context_windows: dict[str, int | None] | None = None
 
-    #: The currency table and the day it is from (CHAT_PLAN decision 43):
-    #: `{"date": "2026-10-01", "rates": {"EUR": 0.9}}`, units of each currency to
-    #: one US dollar, laid over the built-in table. Empty is the built-in table.
+    #: The person's own rates and the European Central Bank's, laid over the built-in table:
+    #: units of each currency to one US dollar (the shape is by `RATES_PREFERENCE`,
+    #: ai/currency_rates.py). Empty is the built-in table.
     currency_rates: dict | None = None
 
     # Optional self-hosted SearXNG instance; empty string = use DuckDuckGo.
@@ -641,6 +641,8 @@ class PreferencesBody(BaseModel):
     new_notes_private: bool | None = None
     #: WORLD_CLASS_PLAN section 17 row 3 (`librarian.FILING_STYLES`).
     filing_style: Literal["topic", "project", "time"] | None = None
+    #: An icon for a category nobody gave one (`entry/category_icons.py`).
+    category_icons_auto: bool | None = None
     background_filing: bool | None = None
     auto_caption_images: bool | None = None
     auto_read_image_text: bool | None = None
@@ -850,6 +852,7 @@ def _prefs_notebook(config) -> dict:
         "new_notes_private": config.get_preference("new_notes_private", False),
         "filing_style": config.get_preference("filing_style", "topic"),
         "background_filing": config.get_preference("background_filing", True),
+        "category_icons_auto": config.get_preference("category_icons_auto", True),
         "auto_caption_images": config.get_preference("auto_caption_images", True),
         "auto_read_image_text": config.get_preference("auto_read_image_text", True),
         "file_pasted_pictures": config.get_preference("file_pasted_pictures", False),

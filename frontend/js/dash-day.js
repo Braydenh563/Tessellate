@@ -159,9 +159,9 @@
   //: or use of them?? Can I view them"): its words read as a sentence
   //: ("university came up 4 times since 16 July") and open the notes it
   //: counted (its subject, filtered) or Tidy, which lists every pattern whole.
-  //: Confirm and Not right (CHAT_PLAN decision 60) stay behind one ⋯, the
-  //: greeting's; a confirmed one has its Edit, Not right and Remove
-  //: there instead (B9). Lazy, with the day
+  //: Confirm and Not right (CHAT_PLAN decision 60) stay behind words at the
+  //: end of the line: "Is this right?", or "Change" for a confirmed one, which
+  //: has its Edit, Not right and Remove there instead (B9). Lazy, with the day
   //: digest, for the boot gzip budget.
   function dashPatternBit(bit, pattern) {
     const link = bit.appendChild(document.createElement("a"));
@@ -179,21 +179,25 @@
         .then(() => renderDashSubmessage())
         .catch((error) => toast(error.message, true));
     const items = insightVerdictItems(pattern).map((item) => ({ label: item.label, title: item.title, description: item.description, run: () => send(item.verdict) }));
-    //: **One ⋯ in the banner** (the owner, 2026-12-22: "having 2 of those meatball menu buttons so close to each other
-    //: feels a little off"): the line's rows are a group in the greeting's own menu (dash-hero.js `mount`).
-    const toHero = (rows) => {
-      bit.heroRows = rows;
-      refreshAiGreeting.mountMenu?.();
-    };
-    if (!pattern.confirmed_id) {
-      toHero([...items, ...adaptPace.rows("insight")]);
-      return;
+    const known = Boolean(pattern.confirmed_id);
+    const words = known ? "Change" : "Is this right?";
+    const ask = kebabMenu(null, words);
+    const opener = ask.firstElementChild;
+    opener.classList.remove("icon-only", "kebab-opener");
+    opener.classList.add("ghost", "dash-pattern-ask");
+    opener.removeAttribute("title");
+    setLabel(opener, `ph:caret-down ${words}`);
+    bit.append(" ", ask);
+    if (!known) {
+      const pace = adaptPace.rows("insight").map((row) => ({ ...row, group: "pace" }));
+      return void kebabMenu.fill(ask, [...items, ...pace], "This pattern");
     }
     //: A confirmed one carries Edit, Not right and Remove (B9) where its pair was.
     //: A failed load (false) keeps the pair's own items.
     lazyScript("/js/confirmed-patterns.js").then((ready) => {
-      const all = [...items, ...(ready ? confirmedPatternItems(pattern) : [])];
-      toHero(all);
+      const rows = [...items, ...(ready ? confirmedPatternItems(pattern) : [])];
+      if (rows.length) kebabMenu.fill(ask, rows, "This pattern");
+      else ask.remove();
     });
   }
 

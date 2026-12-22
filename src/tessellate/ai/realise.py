@@ -34,7 +34,7 @@ from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 from datetime import date, datetime
 
-from tessellate.ai import day_sense
+from tessellate.ai import day_sense, quote_marks
 from tessellate.ai.recognise_holidays import NOTE_DEICTIC, deictic_day
 from tessellate.search.snippet import clip_words
 from tessellate.core.calendar_words import MONTHS, MONTH_ALT, WEEKDAYS, day_said
@@ -423,7 +423,7 @@ def quoted_name(name: str) -> str:
 
 def in_quotes(name: str) -> str:
     """The one way a chip or an answer quotes a name: “name”, paired."""
-    return f"“{quoted_name(name)}”"
+    return f"“{quoted_name(quote_marks.inner_quotes(name))}”"
 
 
 def cut_title(title: str, limit: int) -> str:

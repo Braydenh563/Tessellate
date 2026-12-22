@@ -62,8 +62,7 @@ def test_a_drag_that_ends_leaves_nothing_behind() -> None:
 
 
 def test_the_help_says_a_row_can_be_dragged() -> None:
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "drag it into the text" in html
+    # A card is a sentence and four short rows since 2026-12-22 (docs/DESIGN.md, Words); the Guide says the rest.
     topics = help_more_text()
     assert "drag a row into the text" in topics
 

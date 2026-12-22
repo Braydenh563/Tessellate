@@ -90,7 +90,7 @@ def test_the_dialog_has_a_keys_chip_a_question_mark_anywhere_and_a_help_popover_
     ask = EMBED[EMBED.index('event.key !== "?"') :][:260]
     assert "event.defaultPrevented" in ask and 'input, textarea, select, [contenteditable]' in ask and "keys();" in EMBED
     assert 'data-help-for", "dgm-dialog-help"' in EMBED and "initHelpToggles(dialog)" in EMBED
-    assert 'atlasSuggestion("How do I make a diagram?"' in EMBED
+    assert 'helpCard("dgm-dialog-help"' in EMBED
     # An open help popover takes its own Escape before the dialog closes.
     assert ".help-popover:not(.hidden)" in EMBED
     assert 'diagramModel.builder.styleDo(pane, "shortcuts")' in EMBED

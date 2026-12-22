@@ -47,6 +47,8 @@ from tessellate.core import extras  # noqa: E402
 PINS = ROOT / "src" / "tessellate" / "data" / "bundled_pins.json"
 WAIT = timedelta(days=30)
 ENGINES = ("onnxruntime", "fastembed")
+#: Pinned models no test in the workflow reads with: a newer one is a person's, who measures it first.
+UNTRIED = ("ocr-lines", "ocr-text")
 #: The family a successor would come from, and what kind of model counts: BAAI
 #: also publishes rerankers under the same name, which are not a search model.
 FAMILY = {"bge-small": "bge"}
@@ -203,6 +205,8 @@ def _model(model: dict, found: Found, today: date, read: Read, tags: Tags) -> No
     if newer is None or newer[2] == model["files"]:
         return
     revision, version, files = newer
+    if model["id"] in UNTRIED:
+        raise Problem(f"newer files at {revision[:7]}; read the pictures of scripts/ocr_bench.py with them, then move the pin by hand")
     changed = [new["name"] for new, old in zip(files, model["files"], strict=True) if new != old]
     found.moved.append(
         f"{model['label']}: {model['version']} at {model['revision'][:7]} to {version} at {revision[:7]} "

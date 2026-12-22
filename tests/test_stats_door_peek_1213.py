@@ -113,7 +113,7 @@ def test_a_document_peek_says_which_date_it_reads(client, session):
     js = frontend_text("citation-peek.js")
     source = js[js.index("async function kindPeekSource"):js.index("function linkPeek")]
     assert "made: doc?.created_at" in source and "edited: doc?.updated_at" in source
-    peek = js[js.index("function openCitationPeek"):js.index("function linkPeek")]
+    peek = js[js.index("function citationPeekFacts"):js.index("function linkPeek")]
     assert "`made ${" in js and "`edited ${" in js and "citationPeekWhen(" in peek
 
 

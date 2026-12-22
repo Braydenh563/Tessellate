@@ -38,7 +38,7 @@ PINNED = {
     "what's the shortcut for search?": "Ctrl+P opens Find anything",
     "what is the keyboard shortcut to find things?": "Ctrl+P opens Find anything",
     "how do I change the theme?": "Settings, Appearance controls theme",
-    "can I import from Notion?": "Settings, Import & export, Import from another app",
+    "can I import from Notion?": "Import from another app (Settings, Import & export",
     "what's the weather like?": f"{OUTSIDE}: I only know Tessellate's own help, so I can't see the weather or the news.",
     "what's the news today?": f"{OUTSIDE}: I only know Tessellate's own help, so I can't see the weather or the news.",
     "tell me a joke": f"{OUTSIDE}: I only know Tessellate's own help, so jokes, poems and stories are beyond me.",

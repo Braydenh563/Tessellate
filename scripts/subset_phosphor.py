@@ -16,6 +16,7 @@ subset current. Needs fonttools and brotli (`pip install fonttools brotli`).
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -25,6 +26,8 @@ DIR = ROOT / "frontend" / "vendor" / "phosphor"
 #: Where an icon name can be written: the app's files and the server's (file
 #: type and space icons are stored by name and sent down as `ph:name`).
 SCAN = ((ROOT / "frontend", ("vendor",)), (ROOT / "src" / "tessellate", ()))
+#: The automatic category icons: the first of each group is what most categories wear, so it is on the first paint.
+CATEGORY_ICONS = ROOT / "src" / "tessellate" / "ai" / "data" / "category_icons.json"
 SUFFIXES = {".js", ".html", ".css", ".py"}
 NAME = re.compile(r"""(?<![A-Za-z0-9_-])ph[:-]([a-z][a-z0-9]*(?:-[a-z0-9]+)*)""")
 #: A bare quoted icon name (`icon: "file-pdf"`, a name table): the helper adds the `ph-` itself.
@@ -40,7 +43,8 @@ def codepoints() -> dict[str, int]:
 
 
 def used_names(available: set[str]) -> set[str]:
-    found: set[str] = set()
+    groups = json.loads(CATEGORY_ICONS.read_text(encoding="utf-8"))["groups"]
+    found: set[str] = {icons.split()[0] for icons in groups}
     for base, skip in SCAN:
         for path in base.rglob("*"):
             if path.suffix not in SUFFIXES or any(part in skip for part in path.relative_to(base).parts):

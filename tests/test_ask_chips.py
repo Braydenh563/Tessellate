@@ -111,4 +111,4 @@ def test_exporting_documents_is_not_led_by_the_editors_views():
 
 def test_a_question_with_no_act_keeps_its_usual_lead():
     reply = help_chat.offline_answer("what are the document views", "documents")["content"]
-    assert "four views" in reply.split("\n\n")[0], reply
+    assert "four document views" in reply.split("\n\n")[0], reply

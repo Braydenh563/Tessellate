@@ -173,6 +173,7 @@
     height: var(--target-min);
     min-height: 0;
     margin: 0 0 0 auto;
+    margin-top: var(--grip-gap, 0px); /* minus the panel's own gap, so it counts once (panelGripRoom) */
     padding: 0;
     border: 0;
     border-radius: var(--radius-sm);

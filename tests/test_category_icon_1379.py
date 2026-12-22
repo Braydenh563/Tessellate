@@ -23,7 +23,10 @@ def _work(client) -> dict:
     return next(c for c in client.get("/categories").json() if c["name"] == "Work")
 
 
-def test_a_category_has_no_icon_until_one_is_chosen_and_null_takes_it_off(client):
+def test_a_category_wears_the_icon_chosen_and_null_takes_it_off(client):
+    """With automatic icons off, as it was before them: on, null means "you
+    choose" (`tests/test_category_icons_auto.py`; owner, 2026-12-22)."""
+    client.put("/preferences", json={"category_icons_auto": False})
     work = _work(client)
     assert work["icon"] is None
     for icon in ("ph-airplane", "✈️", "👩🏽‍💻", "#️⃣"):
@@ -50,10 +53,12 @@ def test_an_empty_body_is_refused_rather_than_read_as_clear(client):
 
 
 def test_the_dot_wears_the_icon_and_the_menu_offers_it():
+    """Brief w-caticons-1222 moved two things on purpose: every place wears the icon (a chip too, on its own mark, so
+    its words stay the name), and colour and icon are chosen in one sheet (category-look.js)."""
     js = app_js_text()
-    assert '.matches(".category-row-dot, .manage-cat-dot")' in js, "only marker dots, never a chip with words"
-    assert "/^ph-[a-z0-9-]+$/.test(icon)" in js, "a name becomes a class only in the closed shape"
-    assert '"ph:smiley Icon…"' in js and '"ph:x-circle No icon"' in js
-    panel = (ROOT / "frontend/js/categories-panel.js").read_text(encoding="utf-8")
-    assert "pickIconOrEmoji({" in panel and "`/categories/${meta.id}/icon`" in panel
-    assert "offerUndo(message, message, () => save(before), () => save(icon))" in panel
+    assert 'el.matches(".category-mark") ? el : el.querySelector(":scope > .category-mark")' in js
+    assert '/^ph-[a-z0-9-]+$/.test(icon || "")' in js, "a name becomes a class only in the closed shape"
+    assert js.count('"ph:palette Colour and icon…"') == 2, "the row's menu and the badge's"
+    look = (ROOT / "frontend/js/category-look.js").read_text(encoding="utf-8")
+    assert "pickIconOrEmoji({" in look and '["colour", "icon"]' in look and "/categories/${meta.id}/${part}`" in look
+    assert "offerUndo(" in look

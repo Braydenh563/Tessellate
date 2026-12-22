@@ -130,7 +130,7 @@ def test_the_picker_the_help_the_bundle_and_the_guide_know_the_timeline():
     html = index_html_text()
     assert '<option value="timeline">Timeline</option>' in html
     help_block = html[html.index('id="graph-layout-help"') :]
-    assert "Timeline puts the notes" in help_block[: help_block.index("</div>")]
+    assert "Timeline runs oldest to newest" in help_block[: help_block.index("</div>")]
     assert "/js/graph-timeline.js" in (JS / "lazy-entries.js").read_text(encoding="utf-8")
     assert '"timeline"' in (JS / "graph-layout.js").read_text(encoding="utf-8")
     guide = (ROOT / "src" / "tessellate" / "ai" / "help_topics_core_tail.py").read_text(encoding="utf-8")

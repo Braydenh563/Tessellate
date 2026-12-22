@@ -108,7 +108,8 @@ def test_the_time_and_the_menu_wrap_together_on_every_pointer():
 
 def test_the_low_score_sits_with_the_category():
     cards = (_read("note-cards.js") + _read("entry-card.js"))
-    assert "categoryChip ? categoryChip.after(confidenceChip) : meta.appendChild(confidenceChip)" in cards
+    #: The score is gone (the owner, 2026-12-22, L-general-3201); the doubt that took its place sits there.
+    assert "categoryChip ? categoryChip.after(checkChip) : meta.appendChild(checkChip)" in cards
 
 
 def test_the_match_reason_folds_last_like_the_low_score():

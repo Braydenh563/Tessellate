@@ -34,8 +34,8 @@ def _function(src: str, name: str) -> str:
 
 def test_the_reminders_widget_draws_its_text_as_inline_markdown():
     body = _function(_dash(), "renderRemindersWidget")
-    assert "renderInlineMarkdown(what, reminder.text, [], true)" in body
-    assert "what.textContent = reminder.text" not in body
+    #: Drawn over the shared row's plain title (`dashActionRow`, 2026-12-22).
+    assert 'renderInlineMarkdown(ul.lastElementChild.querySelector(".dash-list-title"), reminder.text, [], true)' in body
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")

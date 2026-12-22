@@ -35,16 +35,17 @@ def trip_weight(e: eng.Engine, now: float = 100.0) -> float:
     return dict(e._act_table(now, 0.0))["trip"]
 
 
-def test_the_levels_are_calm_usual_and_lively_and_anything_else_is_usual() -> None:
-    assert set(eng.LIVELY) == {"calm", "usual", "lively"}
+def test_the_levels_are_calm_lively_still_and_a_kept_usual_and_anything_else_is_usual() -> None:
+    # Intent moved (the owner, 2026-12-22, L-general-3388): Calm is the default, Still is new, Usual is kept for a saved choice.
+    assert set(eng.LIVELY) == {"calm", "usual", "lively", "still"}
     e = make("lively")
     e.set_lively("rm -rf")
     assert e.lively == "usual"
 
 
 def test_a_livelier_figure_goes_on_trips_more_readily_and_sooner() -> None:
-    calm, usual, lively = (trip_weight(make(n)) for n in ("calm", "usual", "lively"))
-    assert calm < usual < lively
+    calm, still, usual, lively = (trip_weight(make(n)) for n in ("calm", "still", "usual", "lively"))
+    assert calm == still == 0 < usual < lively, "Calm and Still take none"
     gaps = {}
     for name in ("calm", "usual", "lively"):
         e = make(name)
@@ -66,22 +67,22 @@ def test_the_choice_is_saved_given_to_the_figure_and_shown_in_the_menu(over, pre
     over.set_main_hidden(True)
     runner = FakeRunner.started[0]
     api = dc.DeskApi(over)
-    assert api.set_lively("lively") and prefs[dc.LIVELY_PREF] == "lively" and runner.lively_calls == ["usual", "lively"]
+    assert api.set_lively("lively") and prefs[dc.LIVELY_PREF] == "lively" and runner.lively_calls == ["calm", "lively"]
     assert over.panel_motion()["lively"] == "lively"
     assert not api.set_lively("wild") and not api.set_lively(None) and prefs[dc.LIVELY_PREF] == "lively"
 
 
 def test_a_new_figure_starts_as_lively_as_was_chosen(over, prefs) -> None:
-    prefs[dc.LIVELY_PREF] = "calm"
+    prefs[dc.LIVELY_PREF] = "usual"
     over.set_main_hidden(True)
-    assert FakeRunner.started[0].lively_calls == ["calm"]
+    assert FakeRunner.started[0].lively_calls == ["usual"], "a saved choice is never changed"
 
 
 def test_the_menu_has_one_row_that_steps_through_the_levels_and_the_help_names_them() -> None:
     js = (ROOT / "frontend" / "js" / "desk-companion.js").read_text(encoding="utf-8")
     assert '"Activity: ' in js or "`Activity: " in js
-    for label in ('"Calm"', '"Usual"', '"Lively"'):
+    for label in ('"Calm"', '"Usual"', '"Lively"', '"Still"'):
         assert label in js
     assert 'ask("set_lively"' in js
     help_text = help_more_text()
-    assert "Activity (Calm, Usual or Lively;" in help_text
+    assert "Activity (Calm, Lively or Still;" in help_text

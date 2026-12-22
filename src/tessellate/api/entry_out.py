@@ -93,6 +93,7 @@ def to_out(
         ai_confidence=filing_certainty.shown(
             entry.ai_confidence, user_filed=bool(getattr(entry, "user_filed", False))
         ),
+        filing_check=manager.needs_check(entry),
         tag_suggest_off=bool(getattr(entry, "tag_suggest_off", False)),
         suggested_tags=(offered := _paced_tags(tag_suggestions.open_suggestions(entry))),
         suggested_tag_reasons=tag_reasons.reasons(content, offered),

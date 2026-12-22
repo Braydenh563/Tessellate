@@ -167,7 +167,9 @@ def test_the_palette_has_a_help_button_that_takes_its_own_escape():
     card = html[html.index('id="palette-card"') : html.index('id="history-overlay"')]
     assert 'data-help-for="palette-help"' in card and 'aria-controls="palette-help"' in card
     assert 'id="palette-help"' in card
-    for word in ("Timer", "Stopwatch", "Count words"):
-        assert word in card
+    assert "<b>Timer</b>" in card
+    from tests._guide import guide
+
+    assert "a stopwatch and Count words" in guide("command-palette")
     wiring = (root / "js" / "settings-wiring.js").read_text(encoding="utf-8")
     assert "if (!e.helpPopoverSpent) closePalette();" in wiring

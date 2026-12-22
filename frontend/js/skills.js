@@ -652,14 +652,13 @@ function fillBatchCategories(hostId = "batch-category-host") {
   //: Every category, not only those with a note on the loaded page: one
   //: made empty in Manage categories was missing from this menu (INBOX 432).
   const names = [...new Set([...categoryMeta.keys(), ...allEntries.map((e) => e.category)])].filter(Boolean).sort(compareCategoryNames);
-  const items = names.map((name) =>
-    makeMenuItem(`ph:folder ${name}`, `Move the selected notes to ${name}`, () =>
-      batchMove(name)
-    )
-  );
+  const items = names.map((name) => ({
+    ...makeMenuItem(name, `Move the selected notes to ${name}`, () => batchMove(name)),
+    lead: () => categoryMark(name),
+  }));
   items.push(
     makeMenuItem("ph:plus New category…", "Move them to a category you name now", async () => {
-      const category = await promptDialog("New category name", "", { confirmLabel: "Move" });
+      const category = await openCategoryLook();
       if (category) await batchMove(category);
     })
   );

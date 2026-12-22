@@ -1988,7 +1988,7 @@ const timelineSpans = {
         notes.setAttribute("role", "list");
         notes.setAttribute("aria-label", "Notes in these days");
         for (const note of body.notes) {
-          const row = connectionRowEl("ph:note", note.title, `Open ${note.title}`, [day(note.day), note.category].filter(Boolean).join(" · "), () => {
+          const row = connectionRowEl("ph:note", note.title, `Open ${note.title}`, { fact: day(note.day), category: note.category }, () => {
             close();
             flashEntry(note.id);
           });

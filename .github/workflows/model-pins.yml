@@ -57,7 +57,7 @@ jobs:
           pip install -r requirements.txt pytest uv
 
       - name: Keep the files pinned now, to compare with
-        run: python packaging/fetch_bundled.py --out "$RUNNER_TEMP/before"
+        run: python packaging/fetch_bundled.py --all --out "$RUNNER_TEMP/before"
 
       - name: Look upstream
         id: look
@@ -114,7 +114,7 @@ jobs:
       - name: Install the engine being tried, and fetch the new files
         if: steps.look.outputs.propose == 'true'
         run: |
-          python packaging/fetch_bundled.py --out "$RUNNER_TEMP/new"
+          python packaging/fetch_bundled.py --all --out "$RUNNER_TEMP/new"
           pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
 
       - name: The quality tests, on the new beside the old

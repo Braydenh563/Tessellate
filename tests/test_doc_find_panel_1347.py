@@ -9,6 +9,7 @@ a pressed toggle was a 10% tint and a border; Help named neither Ctrl+G nor
 Shift+Enter together with the panel's keys."""
 
 from pathlib import Path
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
@@ -44,10 +45,5 @@ def test_a_pressed_toggle_is_filled_and_coloured_not_only_bordered() -> None:
 
 
 def test_help_names_the_panels_step_keys() -> None:
-    page = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
-    #: The section is one line with the rest folded (L-documents-1546), so the keys sit in its "More on this" half: read the whole section.
-    para = page.split("<p>Find and replace (Ctrl+F", 1)[1].split("</details></div>", 1)[0]
-    guide = (ROOT / "src/tessellate/ai/help_topics_core_tail.py").read_text(encoding="utf-8")
-    for words in ("Ctrl+G", "Shift+Enter"):
-        assert words in para, words
-    assert "F3 or Ctrl+G next" in guide and "Shift+Enter previous" in guide
+    keys = guide("documents-controls")
+    assert "F3 or Ctrl+G next" in keys and "Shift+Enter previous" in keys

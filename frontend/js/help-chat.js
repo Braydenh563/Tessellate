@@ -610,7 +610,7 @@ function renderHelpChatMenu() {
 
 //: The three questions Atlas is opened for, read from `ATLAS_STARTERS` in
 //: app.js: every piece of Atlas copy lives in that one table beside
-//: `ATLAS_PROMPTS`, and both hosts here read it (INBOX 224).
+//: `ATLAS_TAB_STARTERS`, and both hosts here read it (INBOX 224).
 //:
 //: Both hosts are filled from here, and either may be absent (the Settings
 //: modal is built once and the sheet exists only while it is open), so this

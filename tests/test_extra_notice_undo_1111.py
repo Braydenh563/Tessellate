@@ -44,7 +44,7 @@ def test_the_extra_cancel_kind_is_the_installers() -> None:
 
 
 def test_rapidocr_sentence_says_quickest() -> None:
-    assert re.search(r'rapidocr: "RapidOCR is the quickest way to read text in images\."', JS)
+    assert re.search(r'rapidocr: "Reading text in pictures needs RapidOCR\."', JS)
 
 
 def test_the_ocr_workspace_shows_it_when_nothing_can_read() -> None:
