@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from tests._app_js import app_js_text, script_file_text
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_a_new_note_takes_the_open_view_as_a_removable_chip():
@@ -63,3 +67,12 @@ def test_ticked_notes_join_print_go_out_as_word_and_turn_private():
     #: One merge with one Undo, shared with Tidy's duplicates.
     assert "batchEach.merge = " in script_file_text("skills.js")
     assert "batchEach.merge(" in script_file_text("settings-controls-data.js")
+
+
+def test_one_category_tag_or_search_goes_out_as_files_or_paper():
+    """L-general-4635."""
+    assert "downloadBlob.rows = " in script_file_text("skills.js")
+    assert "downloadBlob.rows(" in script_file_text("notes-list-view-late.js")
+    assert "downloadBlob.rows(" in script_file_text("tag-manager.js")
+    html = (ROOT / "frontend/surfaces/notes.html").read_text(encoding="utf-8")
+    assert 'id="notes-print-listed"' in html and 'id="notes-download-listed"' in html

@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 319 | 1 | 7 | 17 | 320 |
-| all | 0 | 505 | 8 | 10 | 66 | 513 |
+| general | 0 | 318 | 1 | 7 | 17 | 319 |
+| all | 0 | 504 | 8 | 10 | 66 | 512 |
 
 ## Dispatch
 
@@ -330,7 +330,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4632** `general` open, S: The folders of a vault are dropped when no model is there to file. From audit2-a-gap1-1222. Evidence: medium, data; scratchpad/audit2-1222/a-gap1.md:85 (steps, numbers, cause, fix)
 - [ ] **L-general-4633** `general` open, S: A zip kept with a note does not come back from a notebook folder export. From audit2-a-gap1-1222. Evidence: low, data; scratchpad/audit2-1222/a-gap1.md:86 (steps, numbers, cause, fix)
 - [ ] **L-general-4634** `general` open, S: A note from another year shows no year. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:87 (steps, numbers, cause, fix)
-- [ ] **L-general-4635** `general` open, S: Nothing takes one category, one tag or one search out of the notebook as a file or a printout. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:88 (steps, numbers, cause, fix)
 - [ ] **L-general-4636** `general` open, S: Word files come in one at a time and OneNote, Google Keep and Bear are not named. From audit2-a-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:89 (steps, numbers, cause, fix)
 - [ ] **L-general-4637** `general` open, M: A property can be put on a note but never used to find, sort or list notes. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:96 (steps, numbers, cause, fix)
 - [ ] **L-general-4638** `general` open, S: Two things cannot be looked at together: no document beside a note, no two documents. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:97 (steps, numbers, cause, fix)

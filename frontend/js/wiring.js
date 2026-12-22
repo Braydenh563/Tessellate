@@ -1040,6 +1040,12 @@ onSurface("notes", () => {
     $("notes-more-menu")?.removeAttribute("open");
     openTagsSheet();
   });
+  for (const [id, how] of [["notes-download-listed", "md"], ["notes-print-listed", "print"]]) {
+    $(id).addEventListener("click", () => {
+      $("notes-more-menu")?.removeAttribute("open");
+      ensureModule("skills").then(() => downloadBlob.rows(how, libraryVisibleRows()));
+    });
+  }
   //: The two places a note can be put away to are reachable from the list that puts it there (L-general-474).
   for (const [id, target] of [["notes-open-archived", "library-archived"], ["notes-open-bin", "library-bin"]]) {
     $(id).addEventListener("click", () => {

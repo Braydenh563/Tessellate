@@ -576,6 +576,13 @@ downloadBlob.print = async (ids) => {
   return docExportHtmlRun.markdown(...(await downloadBlob.notes(ids)));
 };
 
+//: One category, tag or search taken out, as files or on paper (L-general-4635).
+downloadBlob.rows = (how, rows) => {
+  const ids = rows.map((note) => note.id);
+  if (!ids.length) return toast("There are no notes there.", "info");
+  return how === "print" ? downloadBlob.print(ids) : downloadExport("markdown", ids);
+};
+
 //: A file written to the exports folder, said out loud (the print dialog's PDF too): there is no downloads shelf on the desktop, so
 //: the toast opens the folder ("I have to dig in the app data files to find them"), and a notification keeps the path when the
 //: toast has gone (INBOX 159). A property of `saveFile`: one name in the shared scope.
