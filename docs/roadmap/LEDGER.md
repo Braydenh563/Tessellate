@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 5 | 0 | 0 | 2 | 5 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
 | ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
-| timeline | 0 | 0 | 0 | 0 | 6 | 0 |
+| timeline | 0 | 1 | 0 | 0 | 6 | 1 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 34 | 2 | 6 | 231 | 36 |
+| general | 0 | 14 | 1 | 6 | 59 | 15 |
+| all | 0 | 38 | 2 | 7 | 231 | 40 |
 
 ## Dispatch
 
@@ -86,6 +86,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## ui-modernisation
 
 ## timeline
+- [ ] **L-timeline-1724** `timeline` open, S: Calendar Add: the heading and Day page keep the pressed day after the words or the Day field choose another. From hunt-daily 2026-12-22. Evidence: frontend/js/timeline-cal-add.js:38 and :122; calendar, Day, Add, type 'Lunch tomorrow 1pm'
 
 ## world-class
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute. Checked 2026-12-21 (w-hw-world): Needs the Windows repaint timing on real hardware; Chromium here has no Windows compositor. No Windows host or Windows browser in this Linux sandbox (Chromium, Firefox, WebKit only), so it cannot be run here.
@@ -110,6 +111,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2322** `general` open, M: Adaptive 3: capture defaults, a new note's category and tags pre-guessed from recent work, time of day and past corrections, shown as removable chips with a why, model off. From owner-2026-12-21-adaptive. Evidence: learning.signal_weights, excluded_categories, filing_evidence
 - [ ] **L-general-2323** `general` open, M: Adaptive 4: home adapts, dashboard widget order and the default tab follow use (decayed), a pinned or moved widget locks its place, reset on the How it adapts page. From owner-2026-12-21-adaptive. Evidence: entry_opens table; dashboard widgets; tab buttons
 - [ ] **L-general-2324** `general` open, S: Preload the overlay's frames at app start so the first minimise is not a cold start. From owner 2026-12-21 (hub 12), bug 9. Evidence: host.py _ready runs frames load on the window thread; cold start 10.7 s; a preload at app start (SpriteSet for the saved look) would take the cold cost off the first minimise
+- [ ] **L-general-2783** `general` open, S: count_month_figures always says nothing was spent: the composer's sum no longer reads a named month. From hunt-daily 2026-12-22. Evidence: tests/test_looking_back_1114.py:63 fails on a46ac167cc; src/tessellate/ai/tools/looking_back.py:62; composer.compose('how much have I spent in October', notes with 'Spent $45 on groceries') answers 'nothing in your notes about spent in October'
+- [ ] **L-general-2784** `general` open, S: A reminder half typed in the add form is lost on a reload (notes and documents keep theirs). From hunt-daily 2026-12-22. Evidence: #reminder-magic and #reminder-text; vault-unlock.js KEPT_TEXT_KEYS holds only the note and document drafts, so a kept reminder line must join the lock's seal
+- [ ] **L-general-2786** `general` open, S: Undo of a deleted goal puts it at the top of the list and drops its note links. From hunt-daily 2026-12-22. Evidence: frontend/js/goals-view.js delete Undo; src/tessellate/api/routes_goals.py create
 
 ## Owner calls
 
@@ -117,6 +121,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-general-2034** `general` owner-call, M: Vector index: sqlite-vec when the notebook outgrows brute force (parked, measure search p95 first; no separate vector database). From BACKLOG vector index section, triage 2026-12-21. Evidence: docs/roadmap/BACKLOG.md:505, search/chunks.py; owner: not now, measure search p95 first at hundreds of thousands of chunks
+- [ ] **L-general-2785** `general` owner-call, S: Done pressed on a system notification does not tick the reminder's task in its note. From hunt-daily 2026-12-22. Evidence: src/tessellate/api/routes_reminders.py act_from_notification: ungated scoped-token route that answers without reading the note
 
 ## Needs hardware
 

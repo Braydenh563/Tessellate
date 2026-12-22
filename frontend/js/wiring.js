@@ -1334,21 +1334,22 @@ async function copyWebLink(url, button) {
 }
 
 //: Enter adds it; Escape clears the box, and on an empty one leaves it (a phone sheet's own Escape wins).
-// **What a phone comes to Reminders for is the list** (INBOX 392,
-// UI_MODERNISATION_PLAN Phase 11 item 12): what is due, and ticking it off.
-// Measured at 390: the form filled the first screen. Below 1100 (the width at
-// which the rest of the app goes to one column) the form leaves the page and
-// the dock's "New reminder", floated as the + by `FAB_IDS` below 600, opens
-// it as a sheet: the form itself, moved in and put back on close, so its
-// handlers, its quick-set strip and its clock are the ones the desktop uses.
-// Above 1100 the button takes the caret to the form, which is on the page.
+// **What a phone comes to Reminders for is the list** (INBOX 392): measured at 390, the form filled the first screen.
+// Below 1100 (where the rest of the app goes to one column) the form leaves the page and the dock's "New reminder" (the
+// floated + below 600, `FAB_IDS`) opens it as a sheet: the form itself, moved in and put back on close, so its handlers,
+// quick-set strip and clock are the desktop's. Above 1100 the button takes the caret to the form on the page.
 const REMINDER_SHEET = "(max-width: 1099.98px)";
 let reminderComposeSheetClose = null;
-
 //: The sheet itself is in reminder-edit.js (lazy), fetched on the first press (the gzip ratchet).
 function openReminderCompose() {
   return lazyScript("/js/reminder-edit.js").then(() => reminderComposeOpen());
 }
+//: A window narrowed mid-sentence hid the form with the caret in it: the sheet takes it over, and widening gives it back to the page.
+matchMedia(REMINDER_SHEET).addEventListener("change", ({ matches }) => {
+  if (matches ? !$("reminder-compose")?.contains(document.activeElement) : !reminderComposeSheetClose) return;
+  if (!matches) reminderComposeSheetClose();
+  openReminderCompose();
+});
 
 // Nudges: adjusting an existing time is far quicker than retyping one.
 //: Each nudge fades the readout in (`.stepper-fresh`), so the change is seen
