@@ -74,7 +74,7 @@ _SOURCES = {
     ),
 }
 _COMPILED: dict[str, re.Pattern[str]] = {}
-_SAYS_REPEAT = lazy_compile(r"\b(?:every|each|once|twice|times|daily|nightly|weekly|fortnightly|monthly|yearly|annually)\b|days\b|weekends\b")
+_SAYS_REPEAT = lazy_compile(r"\b(?:every|each|once|twice|times|daily|nightly|weekly|fortnightly|monthly|yearly|annually|month)\b|days\b|weekends\b")
 #: What stands before a stretch of days that is one stretch, not a habit ("away from monday to friday").
 _ONE_STRETCH = lazy_compile(r"\b(?:from|between)\s\Z")
 
@@ -125,6 +125,12 @@ def rule_words(rule: str) -> str:
 def says_repeat(words: str) -> bool:
     """Whether a recurrence span says it repeats ("every", "mondays"). "Mon wed fri" does not: most likely a habit, asked once."""
     return bool(_SAYS_REPEAT.search(words.lower()))
+
+
+def weekly_question(rule: str) -> str:
+    """What to ask of days named with no "every": "Repeat this every week, on Monday, Wednesday and Friday?"."""
+    codes = rule.split("BYDAY=")[1].split(";")[0].split(",")
+    return f"Repeat this every week, on {_joined([DAY_NAMES[c] for c in codes])}?"
 
 
 def unkept_repeat(text: str) -> tuple[int, int] | None:

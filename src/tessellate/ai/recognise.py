@@ -31,7 +31,6 @@ pattern, except `entry/timewords.py`, which reads a saved note's own words.
 from __future__ import annotations
 
 import re
-from functools import partial
 
 from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
@@ -1256,11 +1255,11 @@ def _base_cand(base: tuple, low: str, now: datetime, bare_hours: bool) -> tuple:
     return (start, end, "datetime", datetime.combine(day, at, now.tzinfo), said, rank)
 
 
-def _part_cand(low: str, said: tuple) -> tuple[int, int, time]:
+def _part_cand(low: str, said: tuple) -> tuple:
     """"in the morning" alone, or with the clock after it ("in the morning at 7")."""
     start, end, part, usual = said
     at, end = _clock_trailing(low, end, None, part in ("evening", "night"), False)
-    return start, end, in_part(at, part, low[start:end]) if at else usual
+    return start, end, "time", in_part(at, part, low[start:end]) if at else usual, "", 0
 
 
 def _date_cands(raw: str, low: str, now: datetime, locale: str | None, tense: str | None, bare_hours: bool = False) -> list[tuple]:
@@ -1272,7 +1271,7 @@ def _date_cands(raw: str, low: str, now: datetime, locale: str | None, tense: st
     bases += [(start, end, day, 0, part) for start, end, day, part in counted_days(low, now.date(), tense)]
     out += _pattern_cands(low, now)
     if bare_hours:
-        out += [(start, end, "time", at, "", 0) for start, end, at in map(partial(_part_cand, low), parts_alone(low))]
+        out += [_part_cand(low, said) for said in parts_alone(low)]
     return out + [_base_cand(base, low, now, bare_hours) for base in bases]
 
 

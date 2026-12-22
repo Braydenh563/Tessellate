@@ -18,6 +18,8 @@ from tessellate.entry import manager, private_space, tagnames
 from tessellate.entry import manager_links
 from tessellate.repo import relation_types
 from tessellate.ai import reminder_detail
+from tessellate.ai.recognise_reminders import kept_repeat
+from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.tools.reminder_rules import held_reminder, reminder_time
 from tessellate.ai.tools.tool_read import _named
 
@@ -433,7 +435,7 @@ def _set_reminder(session: Session, args: dict) -> dict:
     held = held_reminder(session, text, due_at)
     if held:
         return held
-    repeat = next(iter({str(args.get("recurring")).lower()} & {"daily", "weekly", "monthly"}), "none")
+    repeat = kept_repeat(str(args.get("recurring") or ""))
     reminder = Reminder(text=text, due_at=due_at, entry_id=entry_id, priority=priority, recurring=repeat, **reminder_detail.stored(args))
     session.add(reminder)
     session.flush()
@@ -445,7 +447,7 @@ def _set_reminder(session: Session, args: dict) -> dict:
         #: Said back in words, so the answer repeats the app's reading of the
         #: time rather than the model's own arithmetic.
         "due": due_at.strftime("%A %d %B %Y, %H:%M"),
-        "label": f"⏰ Set a reminder for {due_at.strftime('%a %d %b %Y %H:%M')}" + (f", repeating {repeat}" if repeat != "none" else ""),
+        "label": f"⏰ Set a reminder for {due_at.strftime('%a %d %b %Y %H:%M')}" + (f", then {rule_words(repeat)}" if repeat != "none" else ""),
         "recurring": repeat,
     }
 

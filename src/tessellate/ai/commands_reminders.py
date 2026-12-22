@@ -6,8 +6,9 @@ Moved out of `commands.py` whole (L-world-class-914, a pure move); `commands` im
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from datetime import datetime
-from tessellate.ai import reminder_detail, reminder_parser, when
+from tessellate.ai import recognise_reminders, reminder_detail, reminder_parser, when
 from tessellate.ai.commands_when import _ahead
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai.commands_text import (ASKING, _THESE, _bare_target, _cap, _drop_article, _one_target, _split_last, _tags, _target)
@@ -147,8 +148,37 @@ def _read_when_or_fact(rest: str, fact: str, now: datetime, locale: str | None) 
     return rest, parsed, fact
 
 
+def _both(rest: str, now: datetime) -> dict | None:
+    """Two reminders in one sentence, each with its own time: the first, carrying the second as `also`."""
+    acts = [
+        {
+            "intent": "reminder", "text": _cap(words)[:500], "said": words[:500], "due_at": one["due_at"], "time_given": _ahead(one["due_at"], now),
+            "clock_unsaid": bool(one.get("clock_unsaid")), **_repeat_of(one),
+        }
+        for one in recognise_reminders.both_reminders(rest, now)
+        for words in (_as_typed_case(reminder_parser.worded(one["text"]), rest),)
+    ]
+    return {**acts[0], "also": acts[1]} if acts and all(a["time_given"] for a in acts) else None
+
+
+def both_planned(plans: list[dict], card: Callable[..., dict]) -> dict:
+    """Two reminders' plans as one: a card with both steps, or the lines of the ones already set."""
+    first, second = (plan.get("card") for plan in plans)
+    line = " ".join(plan["line"] for plan in plans)
+    if not (first and second):
+        return {"line": line, **({"card": first or second} if first or second else {})}
+    label = f"{first['label']}, and {second['label'][:1].lower()}{second['label'][1:]}"
+    asked = any(plan.get("duplicate") for plan in plans)
+    both = card(label, first["steps"] + second["steps"], items=first["items"] + second["items"])
+    return {"line": line if asked else f"{label}.", "card": both, **({"duplicate": True} if asked else {})}
+
+
 def _gap_or_unread(rest: str, parsed: dict | None, now: datetime) -> dict | None:
     """A time that is not usable as said: a gap the reminder asks about, or a phrase it cannot read (L-chat-550)."""
+    if parsed is not None and parsed.get("ask"):
+        if both := _both(rest, now):
+            return both
+        return {"intent": "reminder", "text": parsed["text"], "said": parsed["text"], "due_at": parsed.get("passed"), "time_given": False, "ask": parsed["ask"]}
     gap = _reminder_gap(rest, parsed, now)
     if gap is not None:
         return gap
@@ -416,7 +446,7 @@ def _change_to_day(text: str, time_of) -> dict | None:  # noqa: ANN001
     if not said or not _A_DAY.search(said["when"]) or re.search(r"\b(?:note|category|folder|tag|theme|name|title)\b", said["what"], re.I):
         return None
     due = time_of(said["when"])
-    return {"intent": "reschedule", "about": said["what"], "due_at": due, "said": said["when"]} if due else None
+    return {"intent": "reschedule", "about": said["what"], "due_at": due, "said": said["when"], "day_only": recognise_reminders.day_only(said["when"])} if due else None
 
 
 def _move_or_reschedule(text: str, time_of) -> dict | None:  # noqa: ANN001
@@ -432,4 +462,4 @@ def _move_or_reschedule(text: str, time_of) -> dict | None:  # noqa: ANN001
         return found
     if found.get("these") or not found.get("about"):
         return None
-    return {"intent": "reschedule", "about": found["about"], "due_at": due, "said": found["category"]}
+    return {"intent": "reschedule", "about": found["about"], "due_at": due, "said": found["category"], "day_only": recognise_reminders.day_only(found["category"])}

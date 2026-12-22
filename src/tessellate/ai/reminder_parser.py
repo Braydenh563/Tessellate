@@ -19,6 +19,7 @@ from datetime import datetime, timedelta
 
 from tessellate.ai import presets
 from tessellate.ai import recognise
+from tessellate.core.lazyre import lazy_compile
 
 _PRIORITIES = ("low", "normal", "high")
 
@@ -68,11 +69,16 @@ def parse_relative(text: str, now: datetime) -> dict | None:
             return None
         due, phrase = months
     due, phrase = _with_clock(text, phrase, due, now)
+    from tessellate.ai import recognise_reminders
+
+    #: "in 20 minutes and pay rent on friday": two times are asked here too.
+    ask = recognise_reminders.what_to_ask(text, now)
     return {
         "text": _tidy(text, phrase)[:500],
-        "due_at": due,
+        "due_at": None if ask else due,
         "priority": "normal",
         "source": "rule",
+        **({"ask": ask} if ask else {}),
     }
 
 _SYSTEM = (
@@ -305,7 +311,7 @@ def worded(text: str) -> str:
     return said[:1].upper() + said[1:] if said else (text or "")
 
 
-_TIME_FIRST = ("on ", "at ", "this ", "next ", "tomorrow", "today", "tonight", "in ", "monday", "tuesday",
+_TIME_FIRST = ("every ", "each ", "a week ", "on ", "at ", "this ", "next ", "tomorrow", "today", "tonight", "in ", "monday", "tuesday",
                "wednesday", "thursday", "friday", "saturday", "sunday")
 
 
@@ -313,7 +319,7 @@ _REMINDER_HEADS = (
     "remind me", "remember to", "set me a reminder", "set a reminder", "make a reminder", "add a reminder",
     "create a reminder", "new reminder", "reminder", "don't let me forget", "dont let me forget", "do not let me forget",
     "schedule a reminder", "make me a reminder", "give me a reminder", "i need a reminder", "i want a reminder",
-    "ping me", "alert me",
+    "ping me", "alert me", "nudge me",
 )
 
 
@@ -391,10 +397,20 @@ def session_ask(text: str) -> tuple[str, str] | None:
     return (what, found.group("when")) if what and what.lower().endswith(_SESSION_WORDS) else None
 
 
+#: "wake me at 6", "wake me up tomorrow at 7:30": a reminder to wake up, before noon unless it says pm.
+_WAKE = lazy_compile(r"^(?:please )?wake me(?: up)?,? (?=(?:at|on|by|every|in|tomorrow|today|this|next)\b)(?P<when>.+)$", re.I)
+_BARE_HOUR = lazy_compile(r"\bat (1[0-2]|[1-9])(?=$|[ ,.])(?! ?(?:[ap]\.?m|o'?clock|:))", re.I)
+
+
+def _wake_me(text: str) -> str:
+    said = _WAKE.match(" ".join(text.split()))
+    return f"remind me to wake up {_BARE_HOUR.sub(lambda m: m[0] + 'am', said['when'])}" if said else text
+
+
 def reminder_head(text: str) -> tuple[str, str | None]:
     """The text with a time said first moved last (where the time readers
     look), and the reminder phrase it opens with, or None."""
-    text = canonical_ask(text)
+    text = canonical_ask(_wake_me(text))
     low = text.lower()
     cut = low.find(" remind me ")
     if 0 < cut <= 40 and low.startswith(_TIME_FIRST):

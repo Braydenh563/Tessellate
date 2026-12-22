@@ -92,13 +92,19 @@ def _tidy(text: str) -> str:
         out = out[: hang.start()].rstrip(_SEPARATORS)
 
 
+def _one_time(sentence: str, now: datetime) -> dict | None:
+    """The reading of a sentence with one time in it: an offer never asks which of two was meant."""
+    parsed = reminder_parser.read_by_rule(sentence, now)
+    return None if parsed is not None and parsed["due_at"] is None else parsed
+
+
 def _read(sentence: str, now: datetime) -> dict | None:
     """The reminder a sentence states: an intention (with or without "I"),
     a command with a time, or a dated fact."""
     bare = _BARE_HEAD.match(sentence)
     if bare or _INTENT.search(sentence):
         task = _BARE_HEAD.sub(" ", sentence, count=1) if bare else _INTENT.sub(" ", sentence, count=1)
-        parsed = reminder_parser.read_by_rule(" ".join(task.split()), now)
+        parsed = _one_time(" ".join(task.split()), now)
         if parsed is None and _FORGET.search(sentence):
             #: "Don't forget to buy milk": an explicit nudge with no time is
             #: offered for tomorrow 9am, marked as a guess for the chip to say.
@@ -106,7 +112,7 @@ def _read(sentence: str, now: datetime) -> dict | None:
             due = (now + timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0)
             return {"text": words, "due_at": due, "priority": "normal", "guess": True}
         return parsed
-    parsed = reminder_parser.read_by_rule(sentence, now)
+    parsed = _one_time(sentence, now)
     if parsed is None:
         return None
     if _IMPERATIVE.match(sentence):

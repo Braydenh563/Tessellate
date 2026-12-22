@@ -147,7 +147,7 @@ def _did(ctx: Ctx, found: re.Match) -> Reply | None:
     if soonest is None:
         return None
     due = soonest["due_at"]
-    was = "was due" if due.date() < today or (due.date() == today and due <= ctx.now) else "is due"
+    was = "was due" if due.date() < today or (due.date() == today and due.replace(tzinfo=None) <= ctx.now.replace(tzinfo=None)) else "is due"
     return Reply(f"Not yet: your reminder “{str(soonest.get('text') or '').strip()}” is still open and {was} {_day_said(due, today)}.")
 
 
@@ -164,6 +164,33 @@ def _kind(ctx: Ctx, found: re.Match) -> Reply | None:
     return Reply("\n".join([head, "", *realise.capped([_line(r, today) for r in mine], 10)]))
 
 
+#: "when is the dentist reminder", "what time is my reminder to call mum": one reminder asked for by name.
+_WHEN_NAMED = re.compile(
+    rf"^{_LEAD}(?:when|what (?:time|day|date))(?:'s| is| was) (?:(?:the|my|that) )?(?:(?P<a>\w[\w' -]*?) reminder(?: (?:set|due))?(?: (?:for|on|at))?|reminder (?:to|about|for|on) (?:the |my )?(?P<b>\w.*?))\W*$", re.I)
+#: "did I set a reminder for the dentist", "do I have a reminder about rent", "is there a reminder to call mum".
+_SET_NAMED = re.compile(
+    rf"^{_LEAD}(?:did i (?:already )?(?:set|make|add|create|put in)|have i (?:already )?(?:set|made|added|created|got)|do i (?:already )?have|is there) (?:a|an|my|the) reminder (?:set )?(?:to|about|for|on) (?:the |my )?(?P<b>\w.*?)\W*$", re.I)
+#: "the next reminder", "my first reminder" name none: the records reader's.
+_ANY_ONE = frozenset({"next", "first", "last", "latest", "newest", "oldest", "earliest", "soonest", "other", "new", "recent"})
+
+
+def _named(ctx: Ctx, asked: str, yes: str) -> Reply | None:
+    """The reminder those words name and when it is due; None when none is, except that "did I set one" is told no."""
+    if asked.lower().split()[-1] in _ANY_ONE or composer_plan.window(asked, ctx.now.date()):
+        return None
+    mine = _matching(ctx, set(study.content_stems(asked)))
+    today = ctx.now.date()
+    waiting = sorted((r for r in mine if not r.get("done") and isinstance(r.get("due_at"), datetime)), key=lambda r: r["due_at"])
+    if len(waiting) == 1:
+        name, due = str(waiting[0].get("text") or "").strip(), waiting[0]["due_at"]
+        return Reply(f"{yes}{'your' if yes else 'Your'} reminder “{name}” {'was' if due.replace(tzinfo=None) <= ctx.now.replace(tzinfo=None) else 'is'} due {_day_said(due, today)}.")
+    if waiting:
+        return Reply("\n".join([f"{_count(len(waiting), 'open reminder')} on that:", "", *realise.capped([_line(r, today) for r in waiting], 10)]))
+    if mine:
+        return Reply(f"{yes}your reminder “{str(mine[0].get('text') or '').strip()}” is ticked off." if yes else f"That reminder, “{str(mine[0].get('text') or '').strip()}”, is ticked off.")
+    return Reply(f"No, there is no reminder about {asked}.") if yes else None
+
+
 def answer(ctx: Ctx) -> Reply | None:
     """A reply when a reminder answers the question, else None."""
     text = " ".join((ctx.asked or ctx.question or "").split())
@@ -171,6 +198,10 @@ def answer(ctx: Ctx) -> Reply | None:
         return None
     if found := _HAVE.match(text):
         return _have(ctx, found)
+    if found := _WHEN_NAMED.match(text):
+        return _named(ctx, (found["a"] or found["b"]).strip(), "")
+    if found := _SET_NAMED.match(text):
+        return _named(ctx, found["b"].strip(), "Yes: ")
     if found := _DID.match(text):
         return _did(ctx, found)
     if found := _KIND.match(text):
