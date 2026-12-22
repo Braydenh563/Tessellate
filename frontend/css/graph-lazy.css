@@ -144,15 +144,67 @@
   }
 }
 
-/* A note's properties in its panel (INBOX 1300 C27): a section, the
-   small-caps head with its count and its one action at the row's end, then
-   the card's table, spaced off the note's text below it. */
+/* **The words are the card's page, not a field on it**: no border, ground or padding of their own, so the text starts on
+   the title's edge, and one scroller (the body), where the editor used to scroll inside a box inside the card. */
+#graph-popup-content,
+#graph-popup .note-surface {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  box-shadow: none;
+}
+#graph-popup .note-surface:focus-within {
+  outline-offset: 2px;
+}
+#graph-popup .note-surface .cm-editor .cm-content {
+  padding: 0;
+}
+#graph-popup .note-surface .cm-editor .cm-scroller {
+  min-height: var(--control-h-lg);
+  max-height: none;
+}
+/* A heading inside the words stays under the card's own title. */
+#graph-popup .note-surface :is(.cm-md-h1, .cm-md-h2, .cm-md-h3) {
+  font-size: var(--text-md);
+}
+.graph-popup-body > .graph-popup-media {
+  margin: var(--space-3) 0 0;
+}
+
+/* What is known about the note, after its words: the topic, then the tags with Add property at the line's end, then the
+   properties once there are any. */
+.graph-popup-about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--divider);
+}
+.graph-popup-about > .graph-popup-topic {
+  flex: 1 0 100%;
+}
+.graph-popup-about > .graph-popup-tags-row {
+  flex: 1 1 12rem;
+}
+.graph-popup-about input {
+  margin: 0;
+}
+
+/* A note's properties (INBOX 1300 C27): the small-caps head with its count
+   and its one action at the row's end, then the card's table. */
 .graph-popup-props {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-1);
-  margin-bottom: var(--space-3);
+  flex: 1 0 100%;
+}
+.graph-popup-props.is-empty {
+  flex: none;
 }
 
 .graph-popup-props-head {
@@ -172,6 +224,7 @@
 
 .graph-popup-props .note-props {
   margin: 0;
+  align-items: center;
 }
 
 /* **The first map's wait** (Brief 100, `gcArriving` in graph-canvas.js): a

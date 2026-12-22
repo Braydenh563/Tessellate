@@ -829,15 +829,12 @@
         <!-- Click a node: edit it in place without leaving the map -->
         <div id="graph-popup" class="graph-popup hidden" role="dialog"
           aria-label="Note">
-          <!-- The header carries the note's identity and nothing else: the
- title, the category as the one chip, and the AI's filing
- confidence as a small muted mark beside the title rather than a
- sixth chip at the same weight as everything around it
- (GRAPH_PLAN Phase 6, INBOX 59). -->
+          <!-- The head is the note's name and one line of facts about it (where
+ it is filed, when, its links and views): one rank, one line. -->
           <div class="row space-between graph-popup-head dialog-head">
             <span class="graph-popup-ident">
               <i class="ph ph-note pop-glyph" aria-hidden="true"></i><strong id="graph-popup-title" class="dialog-head-title">Note</strong>
-              <span class="graph-popup-filed"><span id="graph-popup-category" class="chip tag hidden"></span><span id="graph-popup-confidence" class="graph-popup-confidence hidden"></span></span>
+              <span class="graph-popup-filed"><span id="graph-popup-category" class="chip tag hidden"></span><span id="graph-popup-confidence" class="graph-popup-confidence hidden"></span><span id="graph-popup-info" class="graph-popup-facts"></span></span>
             </span>
             <!-- Save stands in the head, shown once the note is edited: in the row
  under the body it made the panel 16px taller on the first keystroke and
@@ -851,27 +848,22 @@
  the save row and dock below stay put, so the scrollbar never runs
  beside the dock. -->
           <div class="graph-popup-body">
-          <!-- Date, links, views: one muted line, because they are the same
- rank of fact and five chips said they were five ranks. -->
-          <p id="graph-popup-info" class="graph-popup-meta muted"></p>
-          <!-- The note's topic: a chip that opens it on the map and a pencil
- that renames it in place (`renderGraphPopupTopic`, graph.js). -->
-          <p id="graph-popup-topic" class="graph-popup-meta graph-popup-topic hidden"></p>
-          <!-- Its properties (the note's `---` fields), each value a press that
- lights the notes sharing it, and Properties to add or change
- them (`renderGraphPopupProps`, graph.js). -->
-          <div id="graph-popup-props" class="graph-popup-props"></div>
-          <!-- A sketch is a note plus a PNG, so its node on the map used to
- show only the caption, the drawing itself was unreachable from
- the graph entirely (user-reported: "sketches don't open from
- the graph"). Any image attachment previews here. -->
-          <div id="graph-popup-media" class="graph-popup-media hidden"></div>
+          <!-- The words first: they are why the card opened. -->
           <textarea id="graph-popup-content" data-autocorrect class="autogrow" rows="4" aria-label="Note content"></textarea>
-          <!-- A visible name: once the box held text nothing said it was the tags
- (L-graph-108). -->
+          <!-- The note's files: a sketch is a note plus a PNG, so without this
+ the drawing could not be reached from the map. -->
+          <div id="graph-popup-media" class="graph-popup-media hidden"></div>
+          <!-- Then what is known about it: the topic (a chip that opens it on
+ the map and a pencil that renames it), the tags, and the note's `---`
+ properties. With no properties the last is only an Add at the end of
+ the tags' line (`renderGraphPopupProps`), so nothing takes a row empty. -->
+          <div class="graph-popup-about">
+          <div id="graph-popup-topic" class="graph-popup-topic hidden"></div>
           <div class="graph-popup-tags-row">
             <label for="graph-popup-tags" class="graph-popup-props-label">Tags</label>
             <input id="graph-popup-tags" type="text" placeholder="Comma separated">
+          </div>
+          <div id="graph-popup-props" class="graph-popup-props"></div>
           </div>
           </div>
           <!-- The status line only: "couldn't load this note" has to be able to

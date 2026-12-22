@@ -1572,15 +1572,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 /* --- graph: physics sliders + node popup ----------------------------------- */
-/* Kept for the timeline's own popup, which still shows one date chip. The
-   graph node panel's facts are a muted line now (.graph-popup-meta below). */
-.graph-popup-info {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: 0.15rem 0 var(--space-3);
-}
-
 /* The node panel's header: identity on the left, close on the right. The
    identity line wraps as a unit so a long title never pushes the close
    button off the panel. */
@@ -1624,23 +1615,17 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   grid-area: 1 / 1;
 }
 
-/* The category and how sure the filing was, on one row under the title and level with the meta lines below
-   (owner, 2026-11-10: the chip sat indented under the title and the bare "95%" floated at the far right). */
+/* The one line of facts under the title: the category, how sure the filing was, when it was made, its links and views,
+   from the glyph's column (owner, 2026-11-10: the chip sat indented and the bare "95%" floated at the far right). */
 .graph-popup-ident > .graph-popup-filed {
   grid-area: 2 / 1 / auto / -1;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   min-width: 0;
 }
 
 .graph-popup-filed > .chip {
   max-inline-size: 100%;
   min-width: 0;
-}
-
-.graph-popup-filed:not(:has(> :not(.hidden))) {
-  display: none;
+  margin-inline-end: var(--space-2);
 }
 
 /* **One line, ellipsised, and the close button never moves.** Reported on
@@ -1702,23 +1687,16 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   align-self: flex-start;
 }
 
-/* The AI's filing confidence, beside the title rather than as a fifth chip
-   in a row of chips (INBOX 59). It is a footnote about how the note was
-   filed, not a fact about the note, so it is the smallest, quietest thing in
-   the header, and the tooltip carries the sentence. */
-.graph-popup-confidence {
+/* Facts of one rank in one muted size: five bordered chips claimed they were five ranks (INBOX 59). */
+.graph-popup-confidence,
+.graph-popup-facts {
   font-size: var(--text-xs);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
-/* Date, links, views. One line, one weight: they are the same rank of fact,
-   and five bordered chips claimed they were five ranks. */
-.graph-popup-meta {
-  margin: var(--space-1) 0 var(--space-3);
-  font-size: var(--text-sm);
-  line-height: 1.4;
+.graph-popup-confidence:not(.hidden) + .graph-popup-facts::before {
+  content: "\00a0· ";
 }
 
 /* The status line's row. It holds nothing most of the time, so it must not
@@ -1898,23 +1876,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   margin-bottom: var(--space-3);
 }
 
-/* The note's own text is the reason this popup opened, so it gets room to
-   be read rather than a three-line slot above a wall of buttons.
-
-   Four lines and then it grows with the note (`.autogrow`, app.js): a fixed
-   7rem slot was two lines of whitespace under a one-line note and a
-   scrollbar inside a long one, which is the "tall content editor" INBOX 59
-   reports. 1.45 is `textarea.autogrow`'s own line-height; --space-6 stands
-   in for the field's vertical padding. */
-#graph-popup-content {
-  min-height: calc(4 * 1.45em + var(--space-6));
-}
-
-/* The tags field sat flush under the content box (the owner at release:
-   "no gap between the note content and tags textbox"). On the field, not
-   `#graph-popup-content + ...`: the text box is wrapped in a
-   `.note-surface`, so that sibling rule matched nothing. The new-note box has the same pair (the owner 2026-11-09). */
-.graph-popup-tags-row,
+/* The new-note box's tags field stands off the text above it (the owner 2026-11-09). */
 #graph-new-tags {
   margin-top: var(--space-3);
 }
