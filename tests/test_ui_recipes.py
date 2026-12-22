@@ -5477,7 +5477,7 @@ SEG_BUILT_IN_SCRIPT = {
     ("menus.js", "seg seg-compact confirm-seg"): "promptDialog's `segment`, a value",
     ("documents-export.js", "seg"): "the print setup's values",
     ("skills.js", "seg seg-compact chat-skill-pace"): "a skill's pace, a value",
-    ("whiteboard-export.js", "seg seg-compact wb-export-seg"): "Export this board: the format, a value",
+    ("whiteboard-export.js", "seg seg-compact wb-export-seg"): "Export this board: an option's value (the area, the size, where it is saved)",
     ("timeline-calendar.js", "seg seg-compact timeline-cal-span"): "not a popup: the calendar head's view mode (Month, Week, Day)",
     ("dashboard-focus.js", "seg focus-presets-seg"): "not a popup: the focus timer's length, a value (UI_MODERNISATION V8)",
 }
@@ -7406,7 +7406,7 @@ GHOST_TILE_DRIFT: set[tuple[str, str]] = set()
 SEG_SHARES_ROW: dict[tuple[str, str], str] = {
     ("documents-export.js", "seg"): "the print setup's `.doc-print-row`: the label, then its choices",
     ("skills.js", "seg seg-compact chat-skill-pace"): "`paceRow`: the label, then Auto and Manual",
-    ("whiteboard-export.js", "seg seg-compact wb-export-seg"): "a grid of option tiles that spans the dialog's width",
+    ("whiteboard-export.js", "seg seg-compact wb-export-seg"): "`.wb-export-row`: the option's name, then its choices, then what they come to",
     ("timeline-calendar.js", "seg seg-compact timeline-cal-span"): "the calendar head, beside the month and its arrows",
     ("dashboard-focus.js", "seg focus-presets-seg"): "`.focus-presets`, beside the stepper",
     ("index.html", "doc-history-filter"): "`.doc-history-bar`, beside Name this version",

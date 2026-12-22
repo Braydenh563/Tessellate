@@ -106,7 +106,7 @@ const { check, summary } = checker();
     const root = wbState.objects.find((o) => WB_MAP_KINDS.has(o.kind) && !o.parent_id);
     wbMapExportBranch(root.id);
     const branch = read();
-    document.querySelector(".wb-export-overlay #wb-export-go").parentElement.firstChild.click();
+    document.querySelector(".wb-export-overlay #wb-export-go").previousElementSibling.click();
     clearWbSelection();
     wbExportBoard();
     const board = read();

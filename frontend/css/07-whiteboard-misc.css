@@ -13552,8 +13552,9 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   font-size: var(--text-sm);
   resize: vertical;
 }
-.wb-import-about {
-  margin: 0 0 var(--space-2);
+.wb-import-about,
+.wb-import-kinds {
+  margin: 0 0 var(--space-3);
 }
 
 /* ==========================================================================
