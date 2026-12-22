@@ -916,21 +916,21 @@ class LinkProps(TypeDecorator):
 #: embedding pass touches bookkeeping) is the app's own and must not move the
 #: time the Library shows. Reported 2026-10-10: "idk why it says just now on
 #: the mindmap when I hadnt been on it". `Entry.updated_at` has
-#: `onupdate=stamp`, so *any* UPDATE moved it; opening the map's entry from
-#: an Ask result was enough. Boards only: notes have `edited_at` for the same
-#: question, and `lexical_filing` keys its stamps on a note's `updated_at`.
+#: `onupdate=stamp`, so *any* UPDATE moved it. A note keeps its time for the
+#: reading columns alone (sync: an opened copy beat a later edit made elsewhere).
 _BOARD_EDIT_COLUMNS = frozenset(
     {"content", "board_settings", "tags", "category_id", "is_deleted", "deleted_at", "archived_at"}
 )
+_READING_COLUMNS = frozenset({"access_count", "last_opened_at", "entities_extracted_at"})
 
 
 @event.listens_for(Entry, "before_update")
-def _only_a_person_moves_a_boards_time(mapper, connection, target):  # noqa: ANN001
-    if not target.is_board:
-        return
+def _only_an_edit_moves_the_time(mapper, connection, target):  # noqa: ANN001
     state = sa_inspect(target)
     changed = {attr.key for attr in state.attrs if attr.history.has_changes()}
-    if not changed or changed & _BOARD_EDIT_COLUMNS or "updated_at" in changed:
+    if not (changed.isdisjoint(_BOARD_EDIT_COLUMNS) if target.is_board else changed <= _READING_COLUMNS):
+        return
+    if not changed or "updated_at" in changed:
         return
     held = state.dict.get("updated_at")
     if held is None:

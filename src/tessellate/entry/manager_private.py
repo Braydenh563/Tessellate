@@ -436,8 +436,9 @@ def _scrub_pair_payloads(session: Session, entry_id: int) -> None:
 
 
 @events.writes("entry", "edited")
-def set_private(session: Session, entry: Entry, private: bool) -> bool:
-    """Encrypt or decrypt one note in place. False if the vault is locked.
+def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> bool:
+    """Encrypt or decrypt one note in place. False if the vault is locked. `at` is when it was
+    done on another computer, for a switch that came by sync (`sync_facts.privacy` compares the two).
 
     Making a note private also drops its embedding: a vector derived from the
     text would leak what the note is about, which defeats the point.
@@ -534,7 +535,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         "edited",
         "entry",
         entry.id,
-        f"private={private}",
+        f"private={private}" + (f" at {at}" if at else ""),
         payload={"after": {"content": entry.content, "is_private": bool(private)}},
     )
     return True
