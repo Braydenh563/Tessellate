@@ -191,6 +191,13 @@ onSurface("notes", () => {
   $("copy-btn").addEventListener("click", copyAnswer);
   $("new-chat-btn").addEventListener("click", newChat);
   $("ask-history-toggle").addEventListener("click", toggleAskHistoryPanel);
+  //: **Escape stops Ask's answer**, as Chat's: on the page, since the box is off while it is written.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented || !$("stop-btn").offsetParent) return;
+    if (document.querySelector(".modal-overlay:not(.hidden), .sheet-overlay:not(.hidden)")) return;
+    event.preventDefault();
+    stopAnswer();
+  });
 });
 //: Esc shuts the open history panel from the button or from inside it, and the keyboard goes back to the button (AI14).
 onSurface("notes", () => {

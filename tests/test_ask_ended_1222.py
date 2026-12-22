@@ -22,7 +22,7 @@ def _run(body: str) -> list:
     script = f"""const log = [], el = (id) => ({{ replaceChildren: () => log.push(`empty ${{id}}`), classList: {{ add: () => log.push(`hide ${{id}}`), toggle: (name, on) => log.push(`error ${{on}}`) }}, set textContent(text) {{ log.push(text); }} }});
 let searching = true, conversation = [];
 const $ = el, show = (...ids) => log.push(ids.join("+")), renderMarkdown = (box, text) => log.push(`draw ${{text}}`), askQuestion = {{}};
-const document = {{ querySelector: (css) => (css.includes(".ask-searching") ? searching : el("records")) }};
+const setTimeout = () => {{}}, document = {{ querySelector: (css) => (css.includes(".ask-searching") ? searching : el("records")) }};
 const turn = (answerRaw, talk = conversation) => ({{ talk, answerBox: el("answer"), answerRaw, renderLive: {{ stop: () => log.push("stop paint") }} }});
 {ended.group(0)}
 const stop = Object.assign(new Error("x"), {{ name: "AbortError" }});

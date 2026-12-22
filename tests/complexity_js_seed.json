@@ -8,7 +8,7 @@
  "app-import.js::importFromApp#0": 26,
  "app-palette.js::openPalette#0": 31,
  "app.js::api#0": 56,
- "ask-compose.js::askQuestion#0": 31,
+ "ask-compose.js::askQuestion#0": 30,
  "ask-compose.js::renderChatMeta#0": 29,
  "atlas-body.js::atlasBody#0": 63,
  "atlas-body.js::atlasHead#0": 32,

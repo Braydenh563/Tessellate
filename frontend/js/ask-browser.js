@@ -224,6 +224,8 @@
   askQuestion.ended = (error, { talk, answerBox, answerRaw, renderLive }) => {
     //: An armed paint outlives the turn it belongs to.
     renderLive.stop();
+    //: Stop hides with the focus: the box takes it once it is open again.
+    setTimeout(() => document.activeElement?.offsetParent || $("question").focus());
     if (talk !== conversation) {
       answerBox.replaceChildren();
       return true;

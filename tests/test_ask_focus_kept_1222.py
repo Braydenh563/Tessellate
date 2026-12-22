@@ -30,10 +30,10 @@ console.log(JSON.stringify([quiet, focused]));"""
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_stopped_question_takes_the_focus_only_when_nothing_has_it():
-    js = (JS_DIR / "ask-compose.js").read_text(encoding="utf-8")
-    line = re.search(r"^      if \(!stopped\) questionBox\.select\(\);.*$", js, re.M).group(0)
-    script = f"""const log = [], questionBox = {{ select: () => log.push("select"), focus: () => log.push("focus") }}, document = {{ activeElement: {{ offsetParent: null }} }};
-const run = (stopped) => {{ {line}
- }};
-run(false); run(true); document.activeElement = {{ offsetParent: 1 }}; run(true); console.log(JSON.stringify(log));"""
-    assert json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout) == ["select", "focus"]
+    js = (JS_DIR / "ask-browser.js").read_text(encoding="utf-8")
+    line = re.search(r"^    setTimeout\(.*\);$", js, re.M)
+    assert line, "nothing takes the focus"
+    script = f"""const log = [], $ = (id) => ({{ focus: () => log.push(id) }}), document = {{ activeElement: {{ offsetParent: null }} }}, setTimeout = (run) => run();
+const run = () => {{ {line.group(0)} }};
+run(); document.activeElement = {{ offsetParent: 1 }}; run(); console.log(JSON.stringify(log));"""
+    assert json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout) == ["question"]
