@@ -506,23 +506,7 @@ async function offerFreshBackup(since = "") {
 
 //: **A private note goes out readable**, so the person says first how many and may leave them out (audit
 //: 2026-12-22). Resolves null for cancel, else whether to leave them out. `ids` narrows it to those notes.
-//: A board's pictures and text files carry its cards' words: there `ids` is the scope and `kind` draws it
-//: once the private ones are asked about, with `wbFmtState.leaveOut` holding the ones to leave out.
 async function askPrivateExport(ids = [], kind = "markdown", space = "") {
-  if (kind.call) {
-    const keys = ids === "selection" ? wbSelectedKeys() : null;
-    const hidden = new Set(allEntries.filter((e) => e.is_private).map((e) => e.id));
-    const found = [...new Set(wbState.nodes.filter((n) => hidden.has(n.entry_id) && (!keys || keys.has(wbMultiKey("node", n.id)))).map((n) => n.entry_id))];
-    const asked = found.length ? await askPrivateExport(found) : { leave: false };
-    if (!asked) return;
-    wbFmtState.leaveOut = asked.leave ? hidden : null;
-    try {
-      await kind();
-    } finally {
-      wbFmtState.leaveOut = null;
-    }
-    return;
-  }
   const { count } = await apiJson(`/export/private?${new URLSearchParams({ kind, ...(space && { space }), ...(ids.length && { ids: ids.join(",") }) })}`);
   if (!count) return { leave: false };
   const answer = await confirmDialog(`Export private notes?\n\n${nounCount(count, "private note")} will be written as readable text.`, {
