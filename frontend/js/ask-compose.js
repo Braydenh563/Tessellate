@@ -871,6 +871,7 @@
     if (!question || !answer) return;
     //: `given`: a composed answer's own next questions, already in hand.
     let picks = given || [];
+    const turn = conversation.at(-1);
     if (!given) {
       try {
         picks = await apiJson("/chat/followups", {
@@ -882,6 +883,8 @@
         return;
       }
     }
+    //: Late ones are for an answer that is no longer the one on screen.
+    if (askController || lastQuestion !== question || conversation.at(-1) !== turn) return;
     if (!Array.isArray(picks) || !picks.length) return;
     const label = document.createElement("span");
     label.className = "muted";
