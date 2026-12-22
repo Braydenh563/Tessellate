@@ -288,8 +288,9 @@
     const seated = list.map(({ node, spot, x = node.x + spot.dx, y = node.y + spot.dy, a: lit }) => {
       const a = gcSmooth(lit) * (s.paintMode === "over" ? gcSmooth(node._lit ?? 1) : 1);
       const [nx, ny, box] = [x - spot.dx, y - spot.dy, spot.box];
-      const halo = !plates && !gcKeepsPlate(s, node, spot);
-      const name = { text: spot.text, align: spot.align, x, y, a, halo };
+      //: A name at a slant has no upright box to stand on: a halo, as a name off its plate has.
+      const halo = Boolean(spot.angle) || (!plates && !gcKeepsPlate(s, node, spot));
+      const name = { text: spot.text, align: spot.align, x, y, a, halo, angle: spot.angle, bold: spot.bold, lead: spot.lead, nx, ny };
       if (halo || !box) return name;
       //: **0.6, not 0.88** (the owner, 2026-12-21: "labels with heavy pill backgrounds"): at 0.88 a plate was a
       //: near-black box on the dark map's lit ground, (31, 32, 32) on (49, 51, 59). At 0.6 a line under a name is
@@ -323,21 +324,12 @@
     for (const item of placed) {
       const node = s.byId.get(item.id);
       if (!node) continue;
-      const dy = item.y - node.y;
-      const key = `${item.align}|${Math.abs(dy) < 1e-6 ? 0 : Math.sign(dy)}|${item.text}`;
-      if (node._labelSpot && node._labelA > 0 && node._labelSpot.key !== key) {
+      const spot = GC.gcNameSpot(node, item);
+      if (node._labelSpot && node._labelA > 0 && node._labelSpot.key !== spot.key) {
         s.labelGhosts.push({ node, spot: node._labelSpot, a: node._labelA });
         node._labelA = 0;
       }
-      node._labelSpot = {
-        key,
-        dx: item.x - node.x,
-        dy,
-        align: item.align,
-        text: item.text,
-        over: item.over === true,
-        box: { l: item.left - node.x, t: item.top - node.y, w: item.right - item.left, h: item.bottom - item.top },
-      };
+      node._labelSpot = spot;
       node._labelA = gcFadeToward(node._labelA || 0, 1, fadeStep);
       if (node._labelA < 1) fading = true;
       next.set(node.id, node);
@@ -377,8 +369,9 @@
     ctx.font = `500 ${fontPx}px ${GC.s.gcTokens.font}`;
     const world = ctx.getTransform();
     const r = world.a / k;
-    const say = (text, x, y, stroke) => {
-      ctx.setTransform(r, 0, 0, r, world.a * x + world.c * y + world.e, world.b * x + world.d * y + world.f);
+    const say = (text, x, y, stroke, angle = 0) => {
+      const [c, n] = [Math.cos(angle) * r, Math.sin(angle) * r];
+      ctx.setTransform(c, n, -n, c, world.a * x + world.c * y + world.e, world.b * x + world.d * y + world.f);
       if (stroke) {
         ctx.lineWidth = 3;
         ctx.strokeText(text, 0, 0);
@@ -398,16 +391,19 @@
     const plates = gcLabelPlates(s);
     if (!plates) ctx.lineJoin = "round";
     for (const list of [leaving, draws]) {
-      for (const { text, align, x, y, a, halo } of gcDrawPlates(ctx, s, list, k, plates)) {
-        ctx.globalAlpha = a;
-        ctx.textAlign = align;
+      for (const name of gcDrawPlates(ctx, s, list, k, plates)) {
+        const { text, x, y, halo } = name;
+        ctx.globalAlpha = name.a;
+        ctx.textAlign = name.align;
+        const dressed = GC.gcDressName(ctx, name, world, k);
         if (halo) {
           //: Set per name, beside the text it outlines (a colour left behind by another draw greyed them, 2026-12-13).
           ctx.strokeStyle = GC.s.gcTokens.card;
-          say(text, x, y, true);
+          say(text, x, y, true, name.angle);
         }
         ctx.fillStyle = GC.s.gcTokens.ink;
-        say(text, x, y, false);
+        say(text, x, y, false, name.angle);
+        dressed();
       }
       ctx.setTransform(world);
     }
@@ -757,5 +753,5 @@
     return { own, coversDisc, nearerOther };
   }
 
-  Object.assign(GC, { gcDotGrid, gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcAddEveryLabel, gcAddMapLabels, gcLabelText, gcNamePad, gcLabelWidth, gcLinkSpark });
+  Object.assign(GC, { gcDotGrid, gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcAddEveryLabel, gcAddMapLabels, gcLabelText, gcNamePad, gcLabelCut, gcLabelWidth, gcLinkSpark });
 })();

@@ -439,6 +439,9 @@
       book.labelBoxes = [];
     }
     let placedLabels = [];
+    //: A layout whose dots stand in rows seats its own names (graph-row-names.js).
+    const rows = GC.gcRowNames(f, drawn, book);
+    if (rows) return { book, placedLabels: rows };
     if (labelled.length && s.paintMode !== "dim") {
       const size = 12 / k;
       // Divided by the zoom so a label is a constant size on screen: the whole

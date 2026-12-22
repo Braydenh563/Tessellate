@@ -591,13 +591,11 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   const own = typeof gcTab !== "undefined" && gcTab.svg === svg;
   if (own) gcTab.fitCheck = 0; // a balance still waiting from the last layout measured that one's dots (L-graph-94)
   if (arc && nodes.length) return GraphCanvasKit.gcFrameArc(svg, zoomBehavior, nodes, width, height, instant, own);
-  const ins = own ? gcFitInsets(gcTab, true) : null;
-  const offX = ins ? ins.left : 0;
-  const offY = ins ? ins.top : 0;
-  if (ins) {
-    width = Math.max(1, width - ins.left - ins.right);
-    height = Math.max(1, height - ins.top - ins.bottom);
-  }
+  if (own && gcTab.tree?.fill) return GraphCanvasKit.gcFrameFilled(svg, zoomBehavior, width, height, instant); //: laid out for the room there is
+  const ins = own ? gcFitInsets(gcTab, true) : { left: 0, top: 0, right: 0, bottom: 0 };
+  const { left: offX, top: offY } = ins;
+  width = Math.max(1, width - offX - ins.right);
+  height = Math.max(1, height - offY - ins.bottom);
   const xs = nodes.map((n) => n.x);
   const ys = nodes.map((n) => n.y);
   //: Labels stick out past their node (right in a tree, every side on a radial; no element to measure on a canvas).

@@ -354,6 +354,7 @@ GRAPH_CANVAS_FILES = (
     "graph-canvas-frame.js",
     "graph-canvas-frame-more.js",
     "graph-canvas-overlays.js",
+    "graph-row-names.js",
     "graph-canvas-pointer.js",
     "graph-canvas-select.js",
     "graph-canvas-card.js",

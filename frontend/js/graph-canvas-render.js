@@ -523,6 +523,7 @@ function gcKeepStraight(s, nodes) {
       //: The positions a tree leaves behind are the tree's, not a force
       //: layout's, so nothing may be held from them afterwards.
       s.settledSig = null;
+      GC.gcFillRoom(s, width, height); // a camera the person set stays, and the notes still keep to the map's room
       if (gcTreeRefits(s, reframe)) {
         gcSetAutoFitDone(s, true);
         //: From the default camera (the first frame of a page load) the
