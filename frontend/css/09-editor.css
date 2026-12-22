@@ -1709,7 +1709,7 @@ sheet-host[hidden] {
 }
 
 @media (max-width: 819.98px), (pointer: coarse) {
-  .entry-meta.note-meta:not(.is-measuring) > .chip.is-icon {
+  .entry-meta.note-meta:not(.is-measuring) > .chip-interactive.is-icon {
     aspect-ratio: auto;
     min-width: var(--target-min);
   }

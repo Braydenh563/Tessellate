@@ -1110,13 +1110,12 @@ Link to another note with [[its first few words]]."></textarea>
             <div class="dock-actions">
               <button id="select-btn" class="ghost small" aria-pressed="false" data-fold-narrow title="Select several notes" aria-description="Select several notes to move, tag, or delete together"><i class="ph ph-check-square ph-lead" aria-hidden="true"></i> <span class="dock-word">Select</span></button>
               <!-- Tidy (INBOX 691): rule-based reviews of links, tags, notes
-  and reminders, no AI needed (tidy.js, lazy). One glyph in
-  the icon run, because the row has no width for a word: at
-  the desktop window's 1200 it had 32px to spare, measured.
-  The count rides on the glyph's corner in the accent, the
-  phone More's run count (`.tab-badge`): news, not a fault. -->
-              <button id="notes-tidy" class="ghost small icon-only notes-tidy" type="button"
-                title="Tidy" aria-label="Tidy"><i class="ph ph-broom" aria-hidden="true"></i><span id="notes-tidy-count" class="tab-badge notes-tidy-count" aria-hidden="true" hidden></span></button>
+  and reminders, no AI needed (tidy.js, lazy). Worded like
+  Select beside it, and like it a glyph below 1400 (the
+  desktop window's 1200 had 32px to spare, measured). The
+  count sits after the word: news, not a fault. -->
+              <button id="notes-tidy" class="ghost small notes-tidy" type="button" data-fold-narrow
+                title="Tidy" aria-label="Tidy"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> <span class="dock-word">Tidy</span><span id="notes-tidy-count" class="tab-badge notes-tidy-count" aria-hidden="true" hidden></span></button>
               <details class="doc-dock-menu dock-menu dock-more" id="notes-more-menu">
                 <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
                 <div class="doc-dock-menu-list dock-menu-list">
@@ -1210,6 +1209,7 @@ Link to another note with [[its first few words]]."></textarea>
   (notes-list.js), so the boot scripts do not carry it. -->
           <div id="capture-bar" class="capture-bar" role="group" aria-label="Add a note">
             <div id="capture-bar-row" class="capture-bar-row">
+              <i class="ph ph-plus capture-bar-lead" aria-hidden="true"></i>
               <input id="capture-bar-input" class="capture-bar-input" type="text" autocomplete="off"
                 placeholder="Add a note" aria-label="Add a note: opens the note card">
               <!-- The Note / To-do seg left the row (INBOX 1572): at rest the bar is one quiet line, and
@@ -1228,7 +1228,7 @@ Link to another note with [[its first few words]]."></textarea>
             <span class="empty-icon" aria-hidden="true"><i class="ph ph-note-pencil" aria-hidden="true"></i></span>
             <p class="empty-title">Your notebook is empty</p>
             <p class="muted">Type a thought and Atlas files it for you.</p>
-            <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
+            <button class="small" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
           </div>
           <div id="no-match-message" class="empty-state hidden">
             <span class="empty-icon" aria-hidden="true"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></span>

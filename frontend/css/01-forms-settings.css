@@ -1570,7 +1570,7 @@ input.md-task-inline:disabled,
    view's own tuned padding. --space-2 each way: the owner at release, "a
    slightly larger top margin". */
 #entry-list:not(.is-rows) li {
-  padding: var(--space-2) var(--space-5);
+  padding: var(--space-3) var(--space-5);
   /* 0.15rem read as cards touching (the owner at release: "a slightly
      larger gap between notes"). */
   margin-bottom: var(--space-3);
@@ -2739,24 +2739,17 @@ button:not(.ghost) > .spinner {
   color: var(--ink);
 }
 /* A connection is its chip and one quiet menu (INBOX 319). The menu's
-   opener is the recipe's own `.icon-only` small button, shown on approach
-   like the rest of a card's actions and always on touch. */
+   opener is the recipe's own `.icon-only` small button: always drawn on
+   touch, and with a mouse laid over the pill's end while the pill is pointed
+   at, so at rest a pill ends where its words do (it kept 24px blank). */
 .link-connection {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   min-width: 0;
 }
-#entry-list .link-connection > .menu-wrap {
-  opacity: 0;
-  transition: opacity var(--ui-base) var(--ease-out);
-}
-#entry-list li:hover .link-connection > .menu-wrap,
-#entry-list li:focus-within .link-connection > .menu-wrap {
-  opacity: 1;
-}
-
 #entry-list .link-connection {
+  position: relative;
   gap: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);

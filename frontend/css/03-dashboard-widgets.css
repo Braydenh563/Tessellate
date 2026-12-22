@@ -3119,13 +3119,23 @@ button.answer-figure-open {
    last tap leaves the row matching :hover, so a hide rule out-ranked the
    `(hover: none)` show rule and left a 44x24 button invisible yet tappable. */
 @media (hover: hover) {
-  #entry-list li:is(:hover, :focus-within) .link-connection > .menu-wrap {
+  #entry-list .link-connection > .menu-wrap {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    align-items: center;
     opacity: 0;
+    transition: opacity var(--ui-base) var(--ease-out);
   }
 
-  #entry-list li .link-connection:is(:hover, :focus-within) > .menu-wrap,
-  #entry-list li .link-connection > .menu-wrap:has([aria-expanded="true"]) {
+  #entry-list .link-connection:is(:hover, :focus-within) > .menu-wrap,
+  #entry-list .link-connection > .menu-wrap:has([aria-expanded="true"]) {
     opacity: 1;
+  }
+
+  /* The words fade out under it, whatever the card's ground is. */
+  #entry-list .link-connection:is(:hover, :focus-within) > .chip.link > .ph-text {
+    mask-image: linear-gradient(to left, transparent var(--space-6), currentColor calc(var(--space-6) + var(--space-7)));
   }
 }
 

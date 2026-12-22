@@ -4,6 +4,11 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Your notes: a held note's category chip itself reads "Needs a category" in the warning colour (it stood beside "Uncategorised", one fact twice).
+- Your notes: Tidy says its word with the count beside it, folding into the ⋯ menu when the bar is tight as Select does; on touch and phones the bulk bar is two rows with Done at the end of the first; a selected card keeps one even outline and its tint, and picking hides the add row.
+- Your notes: a link pill's own ⋮ shows on hover over the pill's end, always on touch, so pills keep one gap; cards take 12px above and below, and a gallery card's details no longer drop a lone "+" to a second row.
+- Your notes: an empty notebook shows its name, its menu and one New note; search, sort, Select and Tidy wait for a first note. The add row leads with a plus.
+- Guide: an answer that points at a control folded into a bar's ⋯ opens that menu first.
 - Writing room: Draft stands at the end of the brief it runs, level with Save as note, and Copy, Insert and Save wait for a draft, so an empty desk has one filled button; the boxes and feet of the two panes share rows (the 100px gap under the thoughts where they stack is gone); quick starts are one scrolling line; Use notes has a row with its chips; Tags is Capture's field; the bar is one row on a phone (the model is in its More menu); Save and its caret stay joined on a fresh page (owner, 2026-12-22).
 - Capture: the box's tools (Template, Attach files, From library, Sketch, Dictate, Improve) sit at the box's foot beside Clear and the count; Tags and Filing are two fields side by side, each under its own label, stacked on a narrow card; where the note files, Private, Save as draft and Save share one row ending at the card's edge (owner, 2026-12-22).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.

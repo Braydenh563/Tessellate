@@ -1257,7 +1257,14 @@ textarea.drag-over {
    body weight (its dot keeps the colour), and a link chip is muted with a
    fainter edge until pointed at. One rule set, here, last. */
 #entry-list > li:not(.list-window-sentinel) {
-  padding-inline: calc(var(--space-7) + var(--space-2)) var(--space-6);
+  /* The same inset at both ends: 26 and 16px read as a card pushed right. */
+  padding-inline: calc(var(--space-7) + var(--space-2));
+}
+@media (max-width: 599.98px) {
+  /* A phone's width is the words', not a margin's. */
+  #entry-list > li:not(.list-window-sentinel) {
+    padding-inline: var(--space-6);
+  }
 }
 
 /* --- The Ask tab's records speak in the Notes list's voice (INBOX 510) ---
@@ -3134,7 +3141,8 @@ summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):is(:focus-visible
    a ticked 16px box in the corner is not a readable answer to "which ones
    did I pick?" across a grid. Accent ring plus a tinted ground, the same
    pair every other selected/active surface in the app uses. */
-.entry-list li.selectable.is-selected {
+.entry-list li.selectable.is-selected,
+#entry-list > li.selectable.is-selected {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, var(--card));
   box-shadow: inset 0 0 0 1px var(--accent);
@@ -3614,6 +3622,13 @@ input[type="url"]:hover:not(:focus) {
 }
 
 .entry-meta.note-meta > .chip.review {
+  color: var(--warn);
+  font-weight: 500;
+}
+
+/* The category chip of a note nothing could file asks. Its dot is set where the chip is built. */
+#entry-list .entry-meta.note-meta > .chip.category.held-mark,
+.entry-meta.note-meta > .chip.category.held-mark {
   color: var(--warn);
   font-weight: 500;
 }
@@ -4197,7 +4212,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   left: var(--space-3);
   /* The card's top padding plus half the gap between the box and a 1.3 title
      line, so the box and the first line share a centre. */
-  top: calc(var(--space-2) - 0.5px);
+  top: calc(var(--space-3) - 0.5px);
 }
 
 #entry-list.is-rows > li.selectable > .select-check {
@@ -7071,6 +7086,11 @@ body.library-media-selecting
     width: var(--control-h);
     padding-inline: 0;
     justify-content: center;
+  }
+  /* With a count after its glyph it is as wide as the two. */
+  [data-dock-name="notes"] .dock-actions > #notes-tidy:has(> .tab-badge:not([hidden])) {
+    width: auto;
+    padding-inline: var(--space-2);
   }
 }
 
@@ -12811,12 +12831,12 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   font-variant-numeric: tabular-nums;
   min-width: 24px;
 }
-/* A finger's "+N" and the "+ Tag" after it each overhang to the floor, and
-   at 0px apart the later one took the "+N"'s right 10px (iphone1011, 390):
-   the two boxes sit the floor's shortfall apart, gap and margins netted out. */
+/* A finger's "+N" is a box of the floor itself (09-editor.css), so the "+ Tag"
+   after it stands a hair off that box: the shortfall this kept when the "+N"
+   was 24px wide drew 40px of blank between the two. */
 @media (max-width: 819.98px), (pointer: coarse) {
   .entry-meta.note-meta > .note-meta-more:not([hidden]) ~ .chip.tag-add {
-    margin-inline-start: calc(var(--target-min) - 24px - var(--space-6) + var(--space-1));
+    margin-inline-start: calc(var(--space-1) - var(--space-6));
   }
 }
 
@@ -16477,10 +16497,19 @@ header#top-bar[data-scrolled="1"],
   margin: 0;
 }
 
+/* The plus says the line is written into; it lies over the field's own start,
+   so a press on it lands in the field. */
+.capture-bar-lead {
+  position: absolute;
+  inset-inline-start: var(--space-4);
+  color: var(--muted);
+  pointer-events: none;
+}
+
 .capture-bar-row .capture-bar-input {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-4) 0 calc(var(--space-9) + var(--space-3));
   border: 0;
   border-radius: var(--radius-md);
   background: none;
@@ -16494,6 +16523,62 @@ header#top-bar[data-scrolled="1"],
 
 .capture-bar.is-open .capture-bar-row {
   visibility: hidden;
+}
+
+/* With no note yet there is nothing to filter, sort, pick or tidy, and the
+   page's own New note is the one to press: the dock keeps its name and its
+   menu (Archived, the bin). */
+#browse.is-empty > .dock > :is(.dock-find, .dock-arrange),
+#browse.is-empty > .dock :is(#select-btn, #notes-tidy, #notes-new-note) {
+  display: none;
+}
+
+/* Select while it is on is tinted, not filled: New note beside it is the
+   dock's one filled button. */
+.dock > .dock-actions > #select-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* The bar's buttons keep their words on one line, and on a phone it is two
+   rows: what is picked and Done, then what to do with it. Done ran off the
+   first row's end there. */
+#batch-bar button {
+  white-space: nowrap;
+}
+@media (max-width: 599.98px), (pointer: coarse) and (max-width: 819.98px) {
+  #batch-bar > .library-contextbar-end {
+    display: contents;
+  }
+  #batch-bar #batch-cancel {
+    order: 1;
+    margin-inline-start: auto;
+  }
+  #batch-bar::after {
+    content: "";
+    order: 1;
+    flex: 0 0 100%;
+  }
+  #batch-bar > .library-contextbar-end > :not(#batch-cancel) {
+    order: 2;
+  }
+}
+@media (max-width: 599.98px) {
+  #batch-bar {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+  #batch-bar button:not(.icon-only) {
+    padding-inline: var(--space-2);
+  }
+  #batch-bar button:not(.icon-only) > .ph-lead {
+    display: none;
+  }
+}
+
+/* Picking notes is not writing one. */
+#browse.selecting > .capture-bar {
+  display: none;
 }
 
 /* On the dashboard the same bar sits inside the Quick capture card (INBOX 1592): the card is the zone, so no rule above it, and an open composer takes the row's place instead of floating over what is below. */
