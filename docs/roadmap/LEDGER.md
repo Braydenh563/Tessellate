@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 1 | 0 | 9 | 2 |
 | chat | 0 | 3 | 4 | 0 | 51 | 7 |
-| whiteboard | 0 | 2 | 0 | 1 | 6 | 2 |
+| whiteboard | 0 | 1 | 0 | 1 | 6 | 1 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
 | ui-modernisation | 0 | 0 | 0 | 0 | 26 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 2 | 2 | 5 | 59 | 4 |
-| all | 0 | 9 | 7 | 6 | 231 | 16 |
+| all | 0 | 8 | 7 | 6 | 231 | 15 |
 
 ## Dispatch
 
@@ -454,7 +454,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 ```
 - [ ] **L-chat-1907** `chat` partly, L: L-chat-1107 next slices: scripted multi-turn conversations for each act and in-app feature, vague asks, and the same scripts with the model on. From L-chat-1107 rest, 2026-12-21. Evidence: slice 1 covers 5 scripts, model off only; no model-on run, no vague asks beyond 'and the X', no per-act or in-app-feature scripts Partly done 2026-12-22 (slice 2: 6 scripts in tests/test_composer_scripts_1107.py). Left: model-on run of the scripts; "and how do I unpin it" after "how do I pin a note" answers "I couldn't find anything on unpin pin"; "tag my gym note fitness" proposes a confirm, the follow-up list was not driven past Confirm.
 - [ ] **L-chat-1904** `chat` partly, M: A 7B instruct model does not reach for plan, calculate or ask_user on the seven TOOL_TURNS (bar 2 of 2 each, got 0 of 2). From w-hw-chat 2026-12-21 (L-chat-919). Evidence: tests/test_chat_model_evals.py TOOL_TURNS on Qwen2.5-7B Q4_K_M via llama-server --jinja: plan 0/2, calculate 0/2 (answered 18x42 in words), ask 0/2; check whether calculate, plan and ask_user are offered and described so a 7B reaches for them (tool shortlist, descriptions), then rerun Partly done 2026-12-22 (calculate and make_plan are now offered for these sentences: tests/test_agent_small_offers_l1904.py). Left: rerun tests/test_chat_model_evals.py on the 7B (no model here); ask_user was already offered.
-- [ ] **L-whiteboard-2131** `whiteboard` open, M: At 4x CPU a 250-topic map opens in one 918 to 1257 ms task (renderWbObjects 847, wbMeasureMapNodes 480, wbRenderMapEdges 341), a 300-item board in 340 to 414 ms; CSS containment showed no gain. Next: yield between the objects and edges phases of `renderWhiteboard`, and split `wbThumbFlush` first (over its complexity seed) so its draw can wait for idle. From deep-audit 2026-12-21 (w-auditmore-1221); measured in w-boards3-1221, see HISTORY. Evidence: findings-board B3
 - [ ] **L-general-2780** `general` open, M: Tasks: drag handle to reorder tasks (a note line move) and a free-text notes field in the details sheet. From owner 2026-12-21, tasks redesign.
 - [ ] **L-general-2540** `general` open, S: Bring the desk Mind's stretch to within 4 hours of the table. From L-general-685 remainder. Evidence: stretch shows in 12 of 12 seeded hours against the table's 7 (a chain follower, rest_head then stretch); RARITY in behaviour.py does not reach it
 - [ ] **L-graph-2600** `graph` open, M: Graph layout switch: the first whole frame of Tree after Radial is one 690 ms task. From w-graph3-1221, row 2134. Evidence: radial to tree switch at 2,000 notes, 1x: one 690 ms task with no script in it (profile: raster of one wide solid edge stroke on the visible canvas, painted whole not in bands); graphlayoutswitch.js
