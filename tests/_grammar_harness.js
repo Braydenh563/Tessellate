@@ -62,7 +62,7 @@ const NAMES = options.names || [
   "docProseFindings", "docLongSentences", "docSpellable", "docWordKnown", "docSpellRoot", "docEditsOnce", "docSpellConfident",
   "docSpellLookup", "DOC_CONFIDENT_MIN", "DOC_ALPHABET", "DOC_EDIT_SWAP", "DOC_EDIT_DROP", "DOC_EDIT_ADD",
   "DOC_EDIT_SWAP_LETTER", "docMatchCase", "docWordlistReady", "DOC_VARIANT_LABEL",
-  "DOC_GRAMMAR_SKIP_KINDS", "DOC_GRAMMAR_DASH", "docGrammarMessage", "DOC_GRAMMAR_SLIPS", "docGrammarSlips", "docGrammarFindings", "DOC_GRAMMAR_WIKI", "docGrammarOutside",
+  "DOC_GRAMMAR_SKIP_KINDS", "DOC_GRAMMAR_DASH", "docGrammarMessage", "docGrammarSlips", "docGrammarFindings", "DOC_GRAMMAR_WIKI", "docGrammarOutside",
   "docProseRemap", "docProseExtras", "DOC_FINDING_SKIP", "docCheckLinkText", "DOC_PROSE_SKIP_LINK_TEXT",
   "docSpellNameKind", "docSpellTransposed","DOC_STRUCTURAL_LINE", "docStructuralMask", "docStructuralBlank",
   "DOC_GRAMMAR_SENTENCE_KINDS", "DOC_GRAMMAR_ABBREVIATION", "docNoteWords", "docGrammarKeeps",

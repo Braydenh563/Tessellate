@@ -51,9 +51,9 @@ def test_they_load_only_when_a_word_file_is_used() -> None:
 
 def test_export_and_import_go_through_the_browser_path() -> None:
     docs = documents_text()
-    export = _function(docs, "exportDocumentDocx")
-    #: The Export submenu's Word row opens the print and export dialog (L-documents-316), whose Word choice fetches the writer.
-    assert 'docExportVia("docx")' in export
+    #: Word is a format of the print and export dialog; its own menu row went (audit c2, it only opened the dialog).
+    export = _function(docs, "docExportDialogRun")
+    assert 'setup.format === "docx") return docWordVia(setup)' in export
     via = _function(docs, "docWordVia")
     assert 'lazyScript("/js/documents-word.js")' in via and "docWordExport(setup)" in via
     assert "export.docx" not in export

@@ -175,11 +175,9 @@
   //: read `#` lines. Print stays: a code file prints its own listing (`docCodePrintFill`). A slide deck is made from headings,
   //: so plain text and CSV have none; the image bundle is markdown's alone, the server answers 400 to any other type (L-documents-2128).
   function docSyncExportRows(type) {
-    for (const id of ["doc-export-zip", "doc-export-docx", "doc-map-headings"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
+    for (const id of ["doc-export-zip", "doc-map-headings"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
     $("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ["txt", "csv"].includes(type.ext));
     $("doc-export-zip")?.classList.toggle("hidden", type.ext !== "md");
-    //: An HTML file's own download is the row above: two rows both read "Download as .html". Print or export still styles one.
-    $("doc-export-html")?.classList.toggle("hidden", type.ext === "html");
   }
   function syncDocFileType({ prose = true } = {}) {
     const type = docFileType();
@@ -604,7 +602,7 @@
   //: ninth row, behind the layout switches. The rows keep their markup order;
   //: the group is moved, so ids and handlers are untouched.
   const docDownloadGroup = foldDocMenuGroup("ph:download-simple Download or print", [
-    "doc-export-md", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-html", "doc-export-slides", "doc-export-zip", "doc-export-docx", "doc-export-pdf",
+    "doc-export-md", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-slides", "doc-export-zip", "doc-export-pdf",
   ]);
   docDownloadGroup?.parentElement?.prepend(docDownloadGroup);
   syncDocFileType.groups = [foldDocMenuGroup("ph:layout Editor and layout", [

@@ -66,13 +66,6 @@
     return docReplaceOpen(carry);
   }
 
-  //: Written in the browser by documents-word.js (Brief 42), loaded on the
-  //: first press: no server extra to install, so no 501.
-  async function exportDocumentDocx() {
-    if (docCodeExportRefused("The Word export")) return;
-    return docExportVia("docx");
-  }
-
   //: The same fetch, name and save as the zip and the Word file (audit FE-16:
   //: this was a second copy of `downloadDocumentExport`). One click, no dialog:
   //: the print dialog (L-documents-316) can still choose Markdown, but the
@@ -212,18 +205,11 @@
     return root;
   };
 
-  //: The HTML and PDF exports live in documents-export.js, fetched on the first
-  //: press of either (audit 1031 DC13).
-  function exportDocumentHtml() {
-    return docExportVia("html");
-  }
-
-  //: The deck is the same export cut at its headings, so it is a property of the
-  //: stand-in rather than a name of its own in the shared scope.
-  exportDocumentHtml.slides = async () => {
-    if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", exportDocumentHtml.slides] });
+  //: The HTML, deck and PDF exports live in documents-export.js, fetched on the first press (audit 1031 DC13).
+  async function exportDocumentSlides() {
+    if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", exportDocumentSlides] });
     return docExportHtmlRun(true);
-  };
+  }
 
   async function exportDocumentPdf() {
     await docExportVia("pdf");
@@ -490,9 +476,8 @@
 
   $("doc-export-md").addEventListener("click", exportDocumentMarkdown);
 
-  $("doc-export-html").addEventListener("click", exportDocumentHtml);
 
-  $("doc-export-slides").addEventListener("click", exportDocumentHtml.slides);
+  $("doc-export-slides").addEventListener("click", exportDocumentSlides);
 
   //: A diagram's picture from the open page (R10): the editor's own text, so an unsaved change is in it.
   for (const [id, how] of [["doc-export-svg", "svg"], ["doc-export-picture", "png"], ["doc-copy-picture", "picture"]]) {
@@ -504,7 +489,6 @@
 
   $("doc-export-zip").addEventListener("click", exportDocumentBundle);
 
-  $("doc-export-docx").addEventListener("click", exportDocumentDocx);
 
   $("doc-export-pdf").addEventListener("click", exportDocumentPdf);
 

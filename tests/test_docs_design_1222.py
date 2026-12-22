@@ -203,7 +203,8 @@ def test_a_grids_columns_are_letters_and_its_switches_show_they_are_on():
 
 
 def test_an_html_file_has_one_html_download():
-    assert '$("doc-export-html")?.classList.toggle("hidden", type.ext === "html")' in _js("documents-file-kind.js")
+    #: The "Download as .html" row is gone for every type (audit c2), so the file's own download is the only one.
+    assert "doc-export-html" not in _js("documents-file-kind.js")
 
 
 def test_versions_that_open_alike_say_their_opening_once():

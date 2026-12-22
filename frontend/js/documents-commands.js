@@ -228,13 +228,9 @@
       run: () => docRunControl("doc-page-view-menu", "Page view") },
     { id: "export-md", icon: "ph:download-simple", label: "Download as .md", keys: "none", prose: true,
       run: () => docRunControl("doc-export-md", "The markdown export") },
-    { id: "export-html", icon: "ph:file-html", label: "Download as one .html file", keys: "none", prose: true,
-      run: () => docRunControl("doc-export-html", "The HTML export") },
     { id: "export-slides", icon: "ph:presentation-chart", label: "Download as a slide deck (.html)", keys: "none", prose: true,
       run: () => docRunControl("doc-export-slides", "The slide deck export") },
-    { id: "export-docx", icon: "ph:file-doc", label: "Download as Word (.docx)", keys: "none", prose: true,
-      run: () => docRunControl("doc-export-docx", "The Word export") },
-    { id: "export-pdf", icon: "ph:file-pdf", label: "Print or export", keys: "none",
+    { id: "export-pdf", icon: "ph:file-pdf", label: "Print or export (PDF, Word, HTML)", keys: "none",
       run: () => docRunControl("doc-export-pdf", "The PDF export") },
     //: `code: true` rows are offered by the palette only while a code
     //: document is open; the shortcut sheet lists them always, marked by
