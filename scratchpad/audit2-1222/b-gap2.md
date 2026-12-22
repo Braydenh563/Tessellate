@@ -61,3 +61,9 @@ Drove: new board and map, double-click text, paste a list, duplicate, undo, sele
 Has and works: list paste to stickies or an outline, Tab/Enter map entry, templates, right-click menus, export to many formats including OPML/FreeMind/XMind, map import, topics found by Ctrl+P, drop picture or PDF.
 
 - [low] [unexpected] double-clicking a board card (the habit for "open") opens the board with a new text box being typed into where the second click landed | repro: Library, Boards & maps, double-click the middle of a card | measured: document.activeElement is `div.wb-text-content`, contentEditable (2 of 2 runs; the empty box is dropped on leaving) | cause: frontend/js/boards-gallery.js:260 opens on the first click, the second reaches the canvas | fix: ignore canvas double-click for ~500 ms after opening from the gallery | size: S
+
+## Graph
+Drove: 7 notes with 3 links: click, double-click, right-click, hover, highlight search, Options, ⋯ menu, note card and its ⋯. Read: graph-canvas-select.js. Not reached: drag to pin, lasso, path trace, large graphs, keyboard only.
+Has and works: highlight search centres the hit, note card with edit tags and links, filters, layouts, minimap, saved views, PNG export.
+
+- [low] [ux] a dot has two menus that differ: right-click gives Open, Pin, Focus, Add to selection, Hide; the card's ⋯ has Link to, Remind me, Favourite, Move to the bin, so binning or linking from a right-click is not possible | repro: Graph, right-click a dot; then click the dot and open ⋯ | measured: 5 items against 8, none of link/remind/favourite/bin in the first | cause: frontend/js/graph-canvas-select.js:535 builds its own list; graph-popup-more.js:461 builds the other | fix: build the right-click list from the card's list plus the map-only items | size: S
