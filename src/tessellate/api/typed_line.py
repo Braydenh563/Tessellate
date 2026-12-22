@@ -18,6 +18,7 @@ import json
 import re
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import NamedTuple
 
 from sqlalchemy.orm import Session
@@ -78,13 +79,17 @@ def minding(session: Session, text: str, before: str = "") -> Iterator[None]:
 
 def stream_minding(session: Session, text: str, lines: Iterator) -> Iterator:
     """`lines`, each made under `minding`: a stream's steps may run in different contexts, so none is left set."""
-    context, end = (_context(session, text) if _plain(text) else None), object()
+    return _each_under(typo_context.CTX, _context(session, text) if _plain(text) else None, lines)
+
+
+def _each_under(var: ContextVar, value, lines: Iterator) -> Iterator:  # noqa: ANN001
+    end = object()
     while True:
-        minded = typo_context.CTX.set(context)
+        minded = var.set(value)
         try:
             line = next(lines, end)
         finally:
-            typo_context.CTX.reset(minded)
+            var.reset(minded)
         if line is end:
             return
         yield line
@@ -102,9 +107,11 @@ def read(text: str, session: Session, before: str = "") -> Reading:
 
 def begin(body, session: Session) -> Reading | None:  # noqa: ANN001  # a ChatRequest
     """Puts the turn's line right in place, and the line it follows; None when nothing was."""
+    typo_context.GIVEN.set(frozenset())
     if getattr(body, "skill", None) or getattr(body, "plan", None):
         return None
     if (given := line_reading.as_typed(body.question)) is not None:
+        typo_context.GIVEN.set(frozenset(_WORD.findall(given.lower())))
         body.question, body.raw_question = given, None
         return None
     before = ""
@@ -124,6 +131,8 @@ def begin(body, session: Session) -> Reading | None:  # noqa: ANN001  # a ChatRe
 def said(lines: Iterable[str], reading: Reading | None, history: Iterable, opened) -> Iterator[str]:  # noqa: ANN001
     """The turn's lines, opened by how the line was read (`composer_ack.opened`) with the chip that asks again as
     typed, when a word that is looked up was read as another."""
+    if given := typo_context.GIVEN.get():
+        return _each_under(typo_context.GIVEN, given, iter(lines))
     if reading is None or not reading.told:
         return iter(lines)
     quoted = question_noise.repair(reading.line, known=frozenset(w for w in _WORD.findall(reading.line.lower()) if w not in question_noise.SLANG))

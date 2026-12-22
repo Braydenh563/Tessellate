@@ -54,6 +54,8 @@ class Context:
 
 
 CTX: ContextVar[Context | None] = ContextVar("typo_context", default=None)
+#: The words of a line asked "As typed: ...": no reader takes one for another, in the question or in the search (L-chat-3247).
+GIVEN: ContextVar[frozenset[str]] = ContextVar("given_words", default=frozenset())
 
 
 def note_words(notes: Iterable[dict] | None) -> frozenset:

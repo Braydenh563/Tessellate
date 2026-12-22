@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import contextvars
+
 import pytest
 
 from tessellate.api import typed_line
@@ -81,10 +83,16 @@ def test_a_slip_in_a_small_word_is_read_and_not_mentioned(book, typed: str, line
 
 
 def test_as_typed_is_asked_with_the_words_as_typed(book) -> None:  # noqa: ANN001
-    _, session = book
+    client, session = book
     body = ChatRequest(question="As typed: who ownsthe Andrroid build")
-    assert typed_line.begin(body, session) is None
+    assert contextvars.copy_context().run(typed_line.begin, body, session) is None  # a request has a context of its own
     assert body.question == "who ownsthe Andrroid build"
+    #: No later reader, and not the search, takes a word for another either: nothing is saved about a "wfii".
+    asked = "what is the wfii pasword"
+    assert "plumtree42" in _text(ev.stream(client, asked))
+    for said in (_text(ev.stream(client, f"As typed: {asked}")), client.post("/chat", json={"question": f"As typed: {asked}"}).json()["ai_response"]):
+        assert "plumtree42" not in said
+    assert "plumtree42" in _text(ev.stream(client, asked)), "the turn after is read again"
 
 
 def test_an_act_shows_the_name_it_guessed_and_changes_nothing(book) -> None:  # noqa: ANN001
@@ -105,3 +113,17 @@ def test_an_act_shows_the_name_it_guessed_and_changes_nothing(book) -> None:  # 
 def test_words_that_are_meant_stay(book, line: str) -> None:  # noqa: ANN001
     _, session = book
     assert typed_line.read(line, session).line == line
+
+
+def test_a_question_asked_before_is_not_the_notebooks_word(tmp_path) -> None:  # noqa: ANN001
+    """Chat saves each question as the chat's title: its slips were the notebook's own words from then on, so the
+    same question was never read again, and in the app (which saves it as it is asked) not the first time either."""
+    client, _, close = lines.notebook(tmp_path)
+    try:
+        typed = "what is the wfii pasword"
+        client.post("/conversations", json={"question": typed, "answer": "Nothing."}).raise_for_status()
+        events = ev.stream(client, typed)
+        assert "plumtree42" in _text(events) and _asks(events)[0] == f"As typed: {typed}"
+        assert _text(events).split("\n\n")[0].endswith("“what is the wifi password”.")
+    finally:
+        close()

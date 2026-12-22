@@ -674,8 +674,8 @@ def repair(text: str, report: list | None = None, known=frozenset(), fixed: list
     spelled out) is added to `fixed` as (typed, chosen), which is what lets an
     answer say how it read the question."""
     minded = typo_context.CTX.get()
-    known = frozenset(known) | minded.kept if minded else known
-    known = frozenset(known) | (line_reading.names_in(text) - SLANG.keys() - spelling.CONTRACTION_STEMS.keys())
+    known = frozenset(known) | (minded.kept if minded else frozenset()) | typo_context.GIVEN.get()
+    known |= (line_reading.names_in(text) - SLANG.keys() - spelling.CONTRACTION_STEMS.keys())
     #: A small-talk word is a word: "hi test" was glued into "hitest" (INBOX 1485).
     tokens = spelling.rejoin(_COMMA_RUN.sub(", ", strip_symbols(text)).split(" "), known, _small_talk_words(), fixed)
     tokens = _whole_line([spelling.drop_stray(t, known, fixed) for t in tokens], report, known, fixed)

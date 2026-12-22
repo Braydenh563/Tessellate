@@ -7,7 +7,7 @@ and only a subject word is read (after about, is, of, for, ..., or last)."""
 from __future__ import annotations
 
 
-from tessellate.ai import common_words, common_words_more, question_noise
+from tessellate.ai import common_words, common_words_more, question_noise, typo_context
 from tessellate.core.lazyre import lazy_compile
 
 #: A word after one of these (or the last word) can be the subject asked about.
@@ -64,6 +64,7 @@ def respell(question: str, names: frozenset[str], fixed: list | None = None, kno
     if not names or not question:
         return question
     tokens = question.split(" ")
+    known = known | typo_context.GIVEN.get()
     for i, token in enumerate(tokens):
         word = token.strip("?.!,;:").lower()
         if len(word) < 4 or not word.isalpha() or word in names or word in known or word in _ORDINARY or not _subject_slot(tokens, i):

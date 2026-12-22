@@ -6,7 +6,7 @@ The anything eval measured 3 of 10 of a notebook's own words rewritten
 "receipt": the corrector read only the notes' words. Two sets come from here:
 
 * `indexed`: every word of a title or tag of every kind `search_index`
-  holds outside the bin, and a file's readings (its caption and the text read from it).
+  holds outside the bin (a chat's apart), and a file's readings (its caption and the text read from it).
   The index never holds a private row, so a correction offered from these
   shows nothing private.
 * `protected`: those, the category names outside private spaces and the
@@ -25,21 +25,25 @@ import threading
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from tessellate.ai import own_words, variants
+from tessellate.ai import own_words, typo_context, variants
 from tessellate.core import deps
 
 _WORD = re.compile(r"[^\W\d_]{3,}")
 #: Rows whose body is a file's reading (caption, OCR); pictures are their own kind.
 _READ_KINDS = frozenset({"file", "image"})
+#: A chat is titled with the question it began with, slips and all: its words are no more the notebook's than the line
+#: being typed is (L-chat-3247).
+_OWN = "kind <> 'chat'"
+_KEPT = f"{_OWN} AND instr(' ' || flags || ' ', ' deleted ') = 0"
 #: One statement, the cost of asking whether anything changed.
 _FINGERPRINT = text(
-    "SELECT (SELECT count(*) FROM search_docs), (SELECT coalesce(max(rowid), 0) FROM search_docs),"
-    " (SELECT coalesce(sum(length(title)), 0) + coalesce(sum(length(tags)), 0) FROM search_docs),"
-    " (SELECT coalesce(sum(length(extra)), 0) FROM search_docs WHERE kind IN ('file', 'image')),"
-    " (SELECT count(*) FROM search_docs WHERE instr(' ' || flags || ' ', ' deleted ') > 0),"
+    "SELECT count(*), coalesce(max(rowid), 0), coalesce(sum(length(title)), 0) + coalesce(sum(length(tags)), 0),"
+    " coalesce(sum(CASE WHEN kind IN ('file', 'image') THEN length(extra) END), 0),"
+    " coalesce(sum(instr(' ' || flags || ' ', ' deleted ') > 0), 0),"
     " (SELECT count(*) FROM entities),"
     #: The categories themselves, so a rename is a change and `_read` need not ask for them again.
     " (SELECT group_concat(coalesce(workspace_id, '') || char(31) || name, char(30)) FROM categories)"
+    f" FROM search_docs WHERE {_OWN}"
 )
 _lock = threading.Lock()
 _cache: dict[str, tuple] = {}
@@ -54,7 +58,7 @@ def _read(session: Session, categories: str) -> tuple[frozenset[str], frozenset[
 
     indexed: set[str] = set()
     pairs: set[tuple[str, str]] = set()
-    for title, tags, kind, body in session.execute(text("SELECT title, tags, kind, extra FROM search_docs WHERE instr(' ' || flags || ' ', ' deleted ') = 0")):
+    for title, tags, kind, body in session.execute(text(f"SELECT title, tags, kind, extra FROM search_docs WHERE {_KEPT}")):
         indexed |= _words(title, tags, body if kind in _READ_KINDS else None)
         said = re.findall(r"[^\W\d_]+", (title or "").lower())
         pairs.update(zip(said, said[1:]))
@@ -93,8 +97,9 @@ def indexed(session: Session) -> frozenset[str]:
 
 
 def protected(session: Session) -> frozenset[str]:
-    """Words no fold may rewrite."""
-    return _current(session)[1]
+    """Words no fold may rewrite: the notebook's, and those of a line asked as typed."""
+    given = typo_context.GIVEN.get()
+    return _current(session)[1] | given if given else _current(session)[1]
 
 
 def written(session: Session) -> tuple[frozenset[str], frozenset]:
