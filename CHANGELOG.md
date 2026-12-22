@@ -3,6 +3,8 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Timeline table: "Open in editor" starts on the note's own edge, so its hover fill is no longer cut off by the panel.
+- Notes with one very long line (a pasted file) are named at once instead of after reading the whole line.
 - Code editor: a key pressed while the editor is still loading no longer raises an error behind the page.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
