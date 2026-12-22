@@ -43,5 +43,5 @@ const audio = (name) => ({ recordingReady: 1, play: () => Promise.reject(Object.
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=20)
     assert done.returncode == 0, done.stderr
     said, retry, kept = json.loads(done.stdout)
-    assert len(said) == 1 and said[0][1] is True and "raw" not in said[0][0]
+    assert len(said) == 1 and said[0][1] == "info" and "raw" not in said[0][0]
     assert retry is None and kept == 1

@@ -323,7 +323,7 @@
     } catch (error) {
       if (error.name === "AbortError") return;
       audio.recordingReady = null;
-      toast("That recording can't be played. Its file may be damaged or missing.", true);
+      toast("That recording can't be played. Its file may be damaged or missing.", "info");
     }
   };
 

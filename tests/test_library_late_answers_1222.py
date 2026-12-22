@@ -1,4 +1,6 @@
-"""A Library list draws the answer to what is in its box now (hunt 2026-12-22).
+"""Source text: each list function is cut out of its script and run in node, the Documents one up to its drawing half, which needs a page.
+
+A Library list draws the answer to what is in its box now (hunt 2026-12-22).
 
 Three searches in the Library painted whichever answer came last. Measured in
 the browser with the first request held for 1.5 s: Contacts read "ada" over
