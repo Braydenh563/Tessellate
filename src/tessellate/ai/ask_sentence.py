@@ -14,7 +14,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import ask_claim, ask_focus, realise, recognise, study
+from tessellate.ai import ask_claim, ask_focus, realise, recognise, recognise_units, study
 
 _END = r"[?.!\s]*$"
 _DID = re.compile(rf"^what (?:does|do|did) (?!i\b)(?:(?:the|my) )?(?P<who>[a-z][a-z' ]*?) (?P<verb>want|ask|cover|need|say|like|recommend)(?:s|ed)?(?: (?:me|us))?(?: (?:to do|for [a-z' ]+))?{_END}", re.I)
@@ -24,10 +24,6 @@ _WHERE = re.compile(rf"^where (?:(?:does|do) my (?P<who>[a-z]+) (?P<verb>meet|tr
 _BEFORE = re.compile(rf"^what (?:should|do) i (?:need to )?do before (?:the |my )?(?P<event>[a-z]+){_END}", re.I)
 _WHICH_IN = re.compile(rf"^which (?P<noun>[a-z]+) is in (?P<month>january|february|march|april|may|june|july|august|september|october|november|december){_END}", re.I)
 _QUICKER = re.compile(rf"^which (?:was|is) my (?P<dir>faster|fastest|quicker|quickest|slower|slowest) (?P<noun>[a-z]+){_END}", re.I)
-_TIMED = re.compile(r"\b(?P<far>\d+(?:\.\d+)?) ?(?P<unit>km|k|mi|miles?|m|laps?|lengths?) in (?P<t>\d+)(?::(?P<s>\d\d))? ?(?:minutes?|mins?)?\b", re.I)
-#: The unit's size in its own kind, so "5k in 25" and "10 km in 48" are compared by pace, not by the clock.
-_UNIT = {"km": ("m", 1000.0), "k": ("m", 1000.0), "m": ("m", 1.0), "mi": ("m", 1609.34), "mile": ("m", 1609.34), "miles": ("m", 1609.34),
-         "lap": ("lap", 1.0), "laps": ("lap", 1.0), "length": ("length", 1.0), "lengths": ("length", 1.0)}
 _CODE = re.compile(rf"^what(?: is|'s) (?:the |my )(?P<what>(?:(?!(?:on|of|in|about|for|with) )[a-z0-9']+ ){{1,3}}(?:code|password|pin)){_END}", re.I)
 _PAY = re.compile(rf"^how much does (?!it\b|my\b)(?P<name>[a-z]+) (?:earn|make|get paid){_END}", re.I)
 _COURSE = re.compile(rf"^when(?: is|'s) (?:the |my )?(?P<what>(?P<course>[a-z]{{3,4}}\d{{3,4}}) (?:final|mid sem|exam|quiz|tutorial|lecture)){_END}", re.I)
@@ -113,11 +109,11 @@ def _quicker(m: re.Match, notes: list, now: datetime):  # noqa: ANN202
     noun = m["noun"].lower()
     timed = []
     for note_id, content, sentence in _rows(notes):
-        found = _TIMED.search(sentence)
-        if found and (_has(study.note_title(content).lower(), noun) or _has(sentence, noun) or study.note_title(content).lower().startswith(noun[:3])):
-            kind, size = _UNIT[found["unit"].lower()]
-            if far := float(found["far"]) * size:
-                timed.append(((int(found["t"]) * 60 + int(found["s"] or 0)) / far, sentence, note_id, content, kind))
+        #: Compared by pace, not by the clock: "5k in 25" against "10 km in 48".
+        found = recognise_units.timed_distance(sentence)
+        if found and found[1] and (_has(study.note_title(content).lower(), noun) or _has(sentence, noun) or study.note_title(content).lower().startswith(noun[:3])):
+            kind, far, seconds = found
+            timed.append((seconds / far, sentence, note_id, content, kind))
     if len(timed) < 2 or len({row[4] for row in timed}) > 1:
         return None
     pick = max if m["dir"].lower().startswith("slow") else min

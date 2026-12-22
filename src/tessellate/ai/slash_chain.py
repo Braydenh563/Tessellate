@@ -21,7 +21,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import slash, slash_extra, slash_table
+from tessellate.ai import recognise_units, slash, slash_extra, slash_table
 
 #: Where one question becomes two: "and", "then", a comma or a semicolon, only before
 #: a word that starts a request, so "notes with no tags and no links" stays one.
@@ -31,12 +31,11 @@ _SPLIT = re.compile(
     re.I,
 )
 _END = r"\W*$"
+_NEAR = recognise_units.NEAR_WINDOWS
 #: The lists the composer answers alone, read as their command inside a chain.
 _CLAUSES = (
-    ("today", re.compile(r"^what did i (?:write|make|add) today" + _END, re.I)),
-    ("yesterday", re.compile(r"^what did i (?:write|make|add) yesterday" + _END, re.I)),
-    ("thisweek", re.compile(r"^what did i (?:write|make|add) this week" + _END, re.I)),
-    ("due", re.compile(r"^(?:what(?:'s| is| are)?|whats|show(?: me)?|any(?:thing)?)\b(?:\s+\w+){0,3}?\s+(?:over)?due(?: today| now| this week)?" + _END, re.I)),
+    *((name, re.compile(rf"^what did i (?:write|make|add) {said}" + _END, re.I)) for name, said in _NEAR.items()),
+    ("due", re.compile(rf"^(?:what(?:'s| is| are)?|whats|show(?: me)?|any(?:thing)?)\b(?:\s+\w+){{0,3}}?\s+(?:over)?due(?: now| {_NEAR['today']}| {_NEAR['thisweek']})?" + _END, re.I)),
     ("tags", re.compile(r"^(?:what|show|list)\b.*\bmy tags" + _END, re.I)),
     ("categories", re.compile(r"^(?:what|show|list)\b.*\bmy categories" + _END + r"|^what categories do i have" + _END, re.I)),
     ("count", re.compile(r"^how many notes do i have" + _END, re.I)),

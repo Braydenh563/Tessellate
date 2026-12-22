@@ -330,3 +330,13 @@ def test_the_fact_layer_has_no_quantity_pattern_of_its_own():
     from tessellate.ai import factgraph
 
     assert not hasattr(factgraph, "_QUANTITY")
+
+
+def test_a_stay_a_timed_distance_and_a_bare_price_are_read_here():
+    """Moved in from ask_focus, ask_sentence and composer_money (one reader): what each reads, and what it leaves."""
+    assert recognise_units.stay_length("Staying at the Harbour Lodge for 4 nights.") == "4 nights"
+    assert recognise_units.stay_length("Four nights at the lodge") == ""
+    assert recognise_units.timed_distance("Ran 5k in 25 minutes") == ("m", 5000.0, 1500)
+    assert recognise_units.timed_distance("20 laps in 18:30") == ("lap", 20.0, 1110)
+    assert recognise_units.timed_distance("ran for 25 minutes") is None
+    assert [v for v, _a, _b in recognise_units.bare_prices("Paid electricity 84.20, rent 1,250.00, ran 10.50 km, 3 apples")] == [84.2, 1250.0]

@@ -293,3 +293,37 @@ def says_bill(text: str) -> bool:
 def kitchen_measures(text: str) -> int:
     """How many kitchen measures ("2 cups", "1 tsp", "pinch of") `text` holds."""
     return len(_KITCHEN.findall(text or ""))
+
+
+#: The near windows a command of the same name lists, as said ("what did I write yesterday"): `slash_chain` builds
+#: its clause shapes around these, so the reader stays here and the shape stays there.
+NEAR_WINDOWS = {"today": "today", "yesterday": "yesterday", "thisweek": "this week"}
+
+_STAY = lazy_compile(r"\bfor (?P<length>\d+ (?:nights?|days?|weeks?|months?|hours?|minutes?))\b", re.I)
+_TIMED_DISTANCE = lazy_compile(r"\b(?P<far>\d+(?:\.\d+)?) ?(?P<unit>km|k|mi|miles?|m|laps?|lengths?) in (?P<t>\d+)(?::(?P<s>\d\d))? ?(?:minutes?|mins?)?\b", re.I)
+#: A figure written without a currency sign: "Paid electricity 84.20", "Netflix 10.99", never one with a unit of its own.
+_BARE_PRICE = lazy_compile(r"(?<![\w$£€¥.,:/-])(\d{1,3}(?:,\d{3})*|\d+)(\.\d{2})(?![\w.,:/%-]*\d)(?!\s?(?:st|nd|rd|th|am|pm|%|km|kg|mins?|hours?|days?|weeks?|months?|years?)\b)", re.I)
+
+
+def stay_length(text: str) -> str:
+    """How long something lasts, as written: "6 nights" of "staying for 6 nights"; "" when no length is said."""
+    found = _STAY.search(text or "")
+    return found["length"] if found else ""
+
+
+def timed_distance(text: str) -> tuple[str, float, int] | None:
+    """(kind, distance in the kind's base, seconds) of "5k in 25" or "20 laps in 18:30": metres for a length, else laps
+    or pool lengths, whose size no note gives, so the two are never set against a distance."""
+    found = _TIMED_DISTANCE.search(text or "")
+    if not found:
+        return None
+    unit, far = found["unit"].lower(), float(found["far"])
+    seconds = int(found["t"]) * 60 + int(found["s"] or 0)
+    if unit.startswith(("lap", "length")):
+        return unit.rstrip("s"), far, seconds
+    return "m", far * UNITS[unit][1], seconds
+
+
+def bare_prices(text: str) -> list[tuple[float, int, int]]:
+    """(value, start, end) of each figure with two decimals and no sign ("84.20"); a whole number may be a count."""
+    return [(float(m.group(1).replace(",", "") + m.group(2)), m.start(), m.end()) for m in _BARE_PRICE.finditer(text or "")]
