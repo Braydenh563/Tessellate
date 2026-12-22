@@ -45,7 +45,6 @@
           ["Split", "Moves some of its notes into a new one."],
           ["Delete", "Asks where the notes should go first."],
           ["Colour and icon", "Choose the mark it wears. Automatic picks one."],
-          ["Several at once", "Tick them, then choose what to do."],
         ], "manage-categories#Change a category");
         const tools = document.createElement("div");
         tools.className = "manage-cat-tools";

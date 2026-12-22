@@ -708,3 +708,25 @@ GAPS_META["screensaver"] = {
         "Press Start now, or {keys:screensaver} from anywhere, the lock screen too.",
     ),
 }
+GAPS_TOPICS.append(
+    {
+        "id": "improve-writing",
+        "keywords": (
+            "improve writing", "improve my writing", "proofread", "proofread a note", "fix my spelling", "make it shorter", "make concise",
+            "wordy", "rewrite my note", "rewrite a note", "custom rewrite", "use the suggestion", "insert below", "undo a rewrite",
+        ),
+        "body": (
+            "Improve writing suggests a cleaner version of a note's words beside your own. Your note does not change until you use it.\n"
+            "## What each one does\n- Proofread fixes spelling, doubled words, capitals and spacing.\n"
+            "- Make concise takes out wordy phrases and fillers. Both work with no model, and leave words in quotes alone.\n"
+            "- Rewrite and Custom need a model. Custom does what you type, such as make it more formal.\n"
+            "## Open it\n- Press Improve writing under the note you are writing, or in a saved note's ⋯ menu.\n"
+            "- Select some words first and only those are read. With nothing written, type or paste some there.\n"
+            "## Choose what to keep\n- Each change is listed, and you can leave any of them out. Both boxes can be edited.\n"
+            "- Ask for something different and Suggest again; the arrows go back to an earlier version.\n"
+            "- Use the suggestion replaces the words, and Insert below adds it under them. Undo takes either back in one step."
+        ),
+        "badge": {"label": "Notes", "tab": "notes"},
+    }
+)
+GAPS_META["improve-writing"] = {"title": "Improve writing", "path": "Notes, Capture, Improve writing"}

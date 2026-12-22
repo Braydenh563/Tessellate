@@ -108,14 +108,15 @@ TAIL_LATE_TOPICS.extend(
                 "quick start",
             ),
             "body": (
-                "Quick access is the row of tiles on the Dashboard. The ... at the right of its title has Edit quick access, "
-                "which opens Edit layout on the first tile; drag a tile, or use its menu's Move left, Move right, Highlight and "
-                "Remove. Add or arrange opens a list of every command with the ones on your dashboard checked and first: "
-                "check or uncheck as many as you like (up to eight), drag a row or press Alt with Up or Down to reorder, "
-                "search to narrow it, then Done saves them all at once. "
-                "The first tile is highlighted in the accent; Highlight gives any tile the accent, one of twelve colours or "
-                "No highlight. Reset highlights clears the colours (the first tile is highlighted again); Reset quick access "
-                "goes back to New note, Ask your notes, Sketch, Remind me and New meeting. The tiles are remembered per user."
+                "Quick access is the row of tiles on the Dashboard, up to eight, remembered per user.\n"
+                "## Choose and arrange\n- The ... at the right of its title has Edit quick access, which opens Edit layout on the first tile.\n"
+                "- Drag a tile, or use its menu's Move left, Move right, Highlight and Remove.\n"
+                "- Add or arrange lists every command, with the ones on your dashboard checked and first.\n"
+                "- Check as many as you like, drag a row or press Alt with Up or Down to reorder, or search to narrow it. Done saves them all at once.\n"
+                "## Colours\n- The first tile is highlighted in the accent.\n"
+                "- Highlight gives any tile the accent, one of twelve colours or No highlight.\n"
+                "## Start again\n- Reset highlights clears the colours, and the first tile is highlighted again.\n"
+                "- Reset quick access goes back to New note, Ask your notes, Sketch, Remind me and New meeting."
             ),
             "badge": {"label": "Dashboard", "tab": "dashboard"},
         },

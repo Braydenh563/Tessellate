@@ -40,10 +40,6 @@ def test_requests_that_move_the_figure_or_open_something_still_close_it() -> Non
 
 
 def test_the_guide_topic_says_a_setting_keeps_the_menu_open() -> None:
+    # The Settings card said it too until cards became a sentence and four rows (2026-12-22, docs/DESIGN.md, Words).
     text = help_more_text()
     assert "settings keep it open" in text
-
-
-def test_the_settings_popover_says_it_too() -> None:
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "a setting keeps the menu open with its new tick" in " ".join(html.split())

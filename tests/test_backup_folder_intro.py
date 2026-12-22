@@ -55,7 +55,6 @@ def test_it_rides_the_console_question_start_so_it_adds_no_global_name() -> None
 
 
 def test_help_says_so_where_it_describes_the_setting() -> None:
-    page = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    # A card is a sentence and four short rows since 2026-12-22 (docs/DESIGN.md, Words); the Guide says the rest.
     topics = help_more_text()
-    assert "asks once" in page[page.index('"Also copy each backup to" sends') :][:900]
     assert "asks once" in topics[topics.index("Also copy each backup to sends") :][:500]
