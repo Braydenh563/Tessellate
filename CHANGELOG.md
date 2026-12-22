@@ -10,6 +10,9 @@ below). Versioning is `0.x` while the app stabilises.
 - OCR workspace: save what was read as a document too, find with next and previous, put one section or the page back to the reader's words, and undo reading a PDF page again.
 - OCR workspace on a phone: the picture keeps its size after a read, the page scrolls with one finger, the file is named, and Read, Copy, Ask and Save are under the thumb.
 - OCR workspace: a picture pasted into it is kept in the Library and opens there, and undo takes it away; a picture's right-click menu in a note, a document or a chat has See text on the page, and so does the picture viewer's Text part.
+- OCR workspace: outlines and underlines stand out on the paper in a dark theme too, Find keeps the text in view when nothing matches, a saved reading says "Saved as a note" and opens it, and a PDF opens at the page you left.
+- OCR workspace, keyboard and touch: Escape clears a search before it closes anything, Enter on an outline goes to its text, and tapping the end of a line no longer copies it.
+- Reading with Tesseract keeps the line breaks of a list or a whiteboard; lines that were each a paragraph ran together into one.
 - The link "From" a file in a note saved from a reading opens that file beside its text; it opened the gallery and pointed at nothing.
 - Picture viewer: a picture attached to a note shows its details; the panel held only its size.
 - Library, Files: a tile's Text button no longer lies over the tile beside it, and where a picture is used is one short count.

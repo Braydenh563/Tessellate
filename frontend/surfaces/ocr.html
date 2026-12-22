@@ -28,10 +28,10 @@
           </div>
         </div>
         <div class="help-body hidden" id="ocr-help" role="dialog" aria-label="How the OCR workspace works">
-          <p>Read turns the page into text. Point at a word on either side to see its place on the other.</p>
-          <p>Type in the text to correct it: it saves itself. Underlined words are ones the reader was unsure of.</p>
-          <p>Drag on the picture to read or describe one part of it.</p>
-          <p>Keys: arrows turn pages, + and - zoom, 0 fits, F8 next word to check, Ctrl+F finds.</p>
+          <p>Point at or tap a word on either side to see its place on the other.</p>
+          <p>Type in the text to correct it: it saves itself. Words the reader was unsure of are underlined.</p>
+          <p>Drag on the picture to read or describe one part.</p>
+          <p class="ocr-help-keys">Keys: arrows turn pages, + and - zoom, 0 fits, F8 next word to check, Ctrl+F finds.</p>
         </div>
         <div id="ocr-dock" class="dock ocr-toolbar ocr-dock" data-dock-name="ocr" role="toolbar" aria-label="Reading tools">
           <div class="dock-arrange dock-group ocr-view-group" role="group" aria-label="View">
@@ -155,6 +155,7 @@
               <span id="ocr-source" class="ocr-source" hidden></span>
               <button type="button" id="ocr-check" class="ghost small ocr-check hidden" aria-keyshortcuts="F8"></button>
               <span id="ocr-saved" class="ocr-saved" role="status"></span>
+              <button type="button" id="ocr-kept" class="ghost small ocr-kept hidden"></button>
               <button type="button" id="ocr-save-retry" class="ghost small hidden"
                 title="Save your corrections again"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Try again</button>
               <button type="button" id="ocr-stop-read" class="ghost small hidden"
@@ -191,7 +192,7 @@
                 <span class="muted text-sm">A blank line starts a new section.</span>
               </div>
             </div>
-            <div id="ocr-empty" class="ocr-empty hidden"></div>
+            <div id="ocr-empty" class="empty-state ocr-empty hidden"></div>
             <ol id="ocr-region-list" class="ocr-region-list" tabindex="-1" aria-label="What was read, section by section"></ol>
           </div>
         </section>

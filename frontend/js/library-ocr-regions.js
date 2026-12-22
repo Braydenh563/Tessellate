@@ -32,17 +32,6 @@ let ocrRegionDrag = null;
 //: In fractions rather than pixels so it means the same thing at every zoom.
 const OCR_REGION_MIN = 0.01;
 
-//: The stage the select layer is currently inside, the single stage in
-//: one-page mode, or the current page's own stage in continuous mode. The page
-//: picture is its `<img>`, which is what the crop is taken from.
-function ocrSelectStage() {
-  return $("ocr-select")?.parentElement || null;
-}
-
-function ocrSelectImage() {
-  return ocrSelectStage()?.querySelector("img") || null;
-}
-
 //: Keep the overlays together. `#ocr-boxes` is moved into the current
 //: page's stage in continuous mode (see `ocrLoadPage`); the select layer has
 //: to follow it or a drag would be measured against a stage that is not on
@@ -152,7 +141,9 @@ function ocrRegionPoint(event) {
 //: and cropping from the displayed size would throw that away before the model
 //: ever saw it. Same-origin image, so the canvas is not tainted.
 async function ocrRegionCrop() {
-  const img = ocrSelectImage();
+  // The select layer is inside the current page's own stage, whichever way
+  // the pages are laid out; the page's picture is that stage's `<img>`.
+  const img = $("ocr-select")?.parentElement?.querySelector("img");
   if (!img || !ocrRegionRect || !img.naturalWidth) return null;
   const sx = Math.round(ocrRegionRect.x * img.naturalWidth);
   const sy = Math.round(ocrRegionRect.y * img.naturalHeight);

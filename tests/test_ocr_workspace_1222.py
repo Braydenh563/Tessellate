@@ -124,3 +124,22 @@ def test_a_picture_in_a_document_has_the_pictures_own_menu() -> None:
     findings = _js("documents-findings.js")
     assert 'event.target.matches("img")) return false' in findings[findings.index("function docEditorMenuAtPoint(") :][:500]
     assert "See text on the page" in _js("attachment-actions.js")
+
+
+def test_marks_on_the_paper_do_not_take_the_themes_lightness() -> None:
+    """Source text: the sweep measures 5.8:1 light and 5.6:1 dark; the theme's own accent was 1.5:1 on paper in the dark."""
+    for colour in ("oklch(from var(--accent) min(l, 0.5) c h)", "oklch(from var(--warn) min(l, 0.48) c h)"):
+        assert colour in CSS, colour
+    box = re.search(r"button\.ocr-box \{([^}]*)\}", CSS)
+    assert box and "border: 1px solid currentcolor" in box.group(1)
+
+
+def test_a_pdf_opens_at_the_page_it_was_left_on() -> None:
+    assert "page ?? ocrPageLeft(image)" in _js("library-ocr-workspace.js")
+    assert "tessellate.ocr.places" in _js("library-ocr-pages.js")
+
+
+def test_a_copy_button_waits_for_its_section_where_there_is_no_pointer() -> None:
+    """Invisible to the eye and still under the finger, it copied when the end of a line was tapped."""
+    touch = CSS[CSS.index("@media (hover: none)") :]
+    assert re.search(r"\.ocr-region-copy[^{]*\{[^}]*visibility: hidden", touch)

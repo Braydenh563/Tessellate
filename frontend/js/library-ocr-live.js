@@ -240,7 +240,11 @@ function ocrPaintBoxes(regions) {
       box.dataset.index = String(region.index);
       //: By index, not by closure over the region: this node outlives the
       //: answer that built it.
-      box.addEventListener("click", () => ocrSelectRegion(Number(box.dataset.index)));
+      //: Pressed with a key, the focus goes to the words too: the next Tab went on from the picture.
+      box.addEventListener("click", (event) => {
+        ocrSelectRegion(Number(box.dataset.index));
+        if (!event.detail) document.querySelector("#ocr-region-list .ocr-region.is-active .ocr-region-text")?.focus({ preventScroll: true });
+      });
       ocrSetBox(box, region);
       return box;
     },

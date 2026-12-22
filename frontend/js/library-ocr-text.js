@@ -56,6 +56,7 @@
     source.textContent = words.filter(Boolean).join(" · ");
     source.title = sure === null ? "" : "How sure the reader was of this page";
     source.hidden = !has || !ocrPageRegions().length;
+    ocrSyncKept();
   }
 
   //: The one line that is about this page and is not its text: the reader's own

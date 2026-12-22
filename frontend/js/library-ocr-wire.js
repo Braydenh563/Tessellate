@@ -235,10 +235,23 @@
       return true;
     },
     () => {
+      const find = $("ocr-find");
+      if (document.activeElement !== find || !find.value) return false;
+      find.value = "";
+      find.dispatchEvent(new Event("input"));
+      return true;
+    },
+    () => {
+      if (document.activeElement !== $("ocr-edit-box") || ocrEditIsOpen()) return false;
+      $("ocr-edit-cancel").click();
+      return true;
+    },
+    () => {
       const at = document.activeElement;
       if (!at?.matches("input, textarea, select") && !at?.isContentEditable) return false;
-      if (at.isContentEditable) $("ocr-region-list").focus({ preventScroll: true });
-      else at.blur();
+      //: With changes in the whole-page box, to its Save: they are not dropped by a key.
+      const to = at.id === "ocr-edit-box" ? $("ocr-edit-save") : $("ocr-region-list");
+      to.focus({ preventScroll: true });
       return true;
     },
     () => {

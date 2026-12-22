@@ -129,6 +129,43 @@ const layout = (page) => page.evaluate(() => {
   await page.waitForTimeout(1200);
   check("undo brings the reader's word back", /replacod/.test(await stored()) && await page.evaluate(() => /replacod/.test(ocrPageRegions()[2].text)));
 
+  // What is drawn on the paper stands out on the paper, in a dark theme too.
+  const ratio = await page.evaluate(() => {
+    const cx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
+    const light = (color) => {
+      cx.fillStyle = color;
+      cx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = [...cx.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
+    };
+    const paper = light("rgb(248, 245, 236)");
+    return Math.min(paper / light(getComputedStyle(document.querySelector("#ocr-boxes .ocr-box")).borderTopColor), paper / light(getComputedStyle(document.querySelector(".ocr-live-word.is-unsure")).boxShadow.match(/^[a-z]+\([^)]*\)/)[0]));
+  });
+  check("the marks on the paper are at least 3:1", ratio >= 3, `${ratio.toFixed(2)}:1`);
+
+  // Find never takes the text away, and Escape steps back one thing at a time.
+  const rows = () => page.evaluate(() => [...document.querySelectorAll("#ocr-region-list > li")].filter((li) => li.checkVisibility()).length);
+  const all = await rows();
+  await page.fill("#ocr-find", "zzzz");
+  await page.waitForTimeout(250);
+  check("a search with no match keeps the text", (await rows()) === all && /No match/.test(await page.textContent("#ocr-find-count")), `${await rows()} of ${all}`);
+  await page.press("#ocr-find", "Escape");
+  check("Escape clears the search first", await page.evaluate(() => document.activeElement.id === "ocr-find" && !document.activeElement.value && !document.getElementById("ocr-workspace").classList.contains("hidden")));
+
+  // A picture box pressed from the keyboard goes to its text.
+  await page.focus('#ocr-boxes .ocr-box[data-index="2"]');
+  await page.keyboard.press("Enter");
+  check("Enter on a box goes to its text", await page.evaluate(() => document.activeElement.closest(".ocr-region")?.dataset.index === "2"));
+
+  // Saved as a note is said for as long as it is true.
+  await page.click("#ocr-to-note");
+  const kept = page.locator("#ocr-kept");
+  await kept.waitFor({ state: "visible", timeout: 6000 }).catch(() => {});
+  check("a saved reading says so", await kept.isVisible(), await kept.textContent());
+  await page.evaluate(() => performUndoNow());
+  await page.waitForTimeout(900);
+  check("and stops saying it once undone", !(await kept.isVisible()));
+
   if (process.env.SCRATCH) await page.screenshot({ path: `${process.env.SCRATCH}/ocr1222-${W}-${process.env.THEME || "light"}.png` });
   check("no page errors", !errors.length, errors.join(" | ").slice(0, 300));
   await browser.close();

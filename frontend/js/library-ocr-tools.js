@@ -128,12 +128,12 @@
       box.append(el);
       return el;
     };
-    add("span", "ocr-empty-icon", glyph).setAttribute("aria-hidden", "true");
-    add("p", "ocr-empty-title", title);
-    for (const line of lines) add("p", "muted ocr-empty-line", line);
+    add("span", "empty-icon", glyph).setAttribute("aria-hidden", "true");
+    add("p", "empty-title", title);
+    for (const line of lines) add("p", "", line);
     //: **A page can always be typed** (WORLD_CLASS_PLAN 28.4 row 9), and with
     //: nothing installed the way to a reader is offered here.
-    const actions = add("div", "row ocr-empty-actions", "");
+    const actions = add("div", "row empty-actions", "");
     const offer = (id, label, name, run) => {
       const button = Object.assign(smallButton(label, name, run), { id });
       actions.append(button);
@@ -219,8 +219,8 @@
   // every width and say what each control does.
 
   //: **Fold, never wrap or scroll.** The row is measured and its controls fold
-  //: by priority until it fits: first Regions gives up its word (`is-tight`),
-  //: then the controls marked `data-fold` go, lowest number first (page layout,
+  //: by priority until it fits: first Files and Regions give up their words
+  //: (`is-tight`), then Copy and Ask (`is-tighter`), then the controls marked `data-fold` go, lowest number first (page layout,
   //: zoom, Regions), and last the reader button keeps only its dot
   //: (`is-tightest`). Whatever folded is offered as rows of the ⋯ menu, so
   //: nothing is out of reach at 390 that is on screen at 1440. Measured, not a
@@ -228,7 +228,7 @@
   //: the file is a document, and the zoom level's digits.
   //: `is-terse` last (WORLD_CLASS_PLAN 28.4 row 4): at 320 the row was 10 px
   //: too wide with everything folded, and Read sat past the edge; its icon goes.
-  const OCR_DOCK_STEPS = ["is-tight", 1, 2, 3, "is-tightest", "is-terse"];
+  const OCR_DOCK_STEPS = ["is-tight", "is-tighter", 1, 2, 3, "is-tightest", "is-terse"];
 
   function ocrDockFits(dock) {
     const box = dock.getBoundingClientRect();

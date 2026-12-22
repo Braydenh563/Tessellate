@@ -90,7 +90,6 @@
 }
 
 .dock.ocr-dock {
-  --control-h: var(--control-h-lg);
   min-width: 0;
   margin: 0;
   padding: var(--space-2) var(--space-3);
@@ -108,7 +107,8 @@
   margin-inline-start: auto;
 }
 
-.ocr-dock :is(button, summary) {
+.ocr-dock button,
+.ocr-dock summary {
   height: var(--control-h);
   margin: 0;
   padding-block: 0;
@@ -131,7 +131,8 @@
 }
 
 /* The words go before the controls do, and stay for a screen reader. */
-.ocr-dock.is-tight :is(.ocr-files-toggle, .ocr-regions-toggle, #ocr-copy-all, #ocr-to-chat) .toolbar-word,
+.ocr-dock.is-tight :is(.ocr-files-toggle, .ocr-regions-toggle) .toolbar-word,
+.ocr-dock.is-tighter :is(#ocr-copy-all, #ocr-to-chat) .toolbar-word,
 .ocr-dock.is-tightest .ocr-reader-name {
   position: absolute;
   width: 1px;
@@ -140,18 +141,23 @@
   white-space: nowrap;
 }
 
-.ocr-dock.is-tight :is(.ocr-files-toggle, .ocr-regions-toggle, #ocr-copy-all, #ocr-to-chat) {
+.ocr-dock.is-tight .ocr-files-toggle,
+.ocr-dock.is-tight .ocr-regions-toggle,
+.ocr-dock.is-tighter #ocr-copy-all,
+.ocr-dock.is-tighter #ocr-to-chat {
   justify-content: center;
   width: var(--control-h);
   padding-inline: 0;
 }
 
-.ocr-dock.is-tight :is(.ocr-files-toggle, .ocr-regions-toggle, #ocr-copy-all, #ocr-to-chat) > .ph-lead {
+.ocr-dock.is-tight :is(.ocr-files-toggle, .ocr-regions-toggle) > .ph-lead,
+.ocr-dock.is-tighter :is(#ocr-copy-all, #ocr-to-chat) > .ph-lead {
   margin-inline-end: 0;
 }
 
 /* On is the accent, as for a chosen segment. */
-.ocr-dock :is(.ocr-regions-toggle[aria-pressed="true"], .ocr-files-toggle[aria-expanded="true"]) {
+.ocr-dock .ocr-regions-toggle[aria-pressed="true"],
+.ocr-dock .ocr-files-toggle[aria-expanded="true"] {
   color: var(--accent-text);
 }
 
@@ -251,7 +257,8 @@
   min-width: 0;
 }
 
-.ocr-reader-list .dock-menu-section > :is(select, .select-shell) {
+.ocr-reader-list .dock-menu-section > select,
+.ocr-reader-list .dock-menu-section > .select-shell {
   width: 100%;
   max-width: none;
 }
@@ -503,7 +510,8 @@
   height: auto;
 }
 
-.ocr-page:not(.is-fit) :is(.ocr-stage, .ocr-stage img) {
+.ocr-page:not(.is-fit) .ocr-stage,
+.ocr-page:not(.is-fit) .ocr-stage img {
   max-width: none;
 }
 
@@ -587,11 +595,28 @@
   display: none;
 }
 
+/* What is drawn on the picture is read against the picture, not the theme: a
+   dark theme's pale accent on white paper was 1.5:1. The hue is the theme's,
+   the lightness one that stands out on paper, with a light edge for a photo. */
+.ocr-page .ocr-box,
+.ocr-page .ocr-word-mark,
+.ocr-page .ocr-marquee {
+  color: var(--accent);
+}
+
+@supports (color: oklch(from red l c h)) {
+  .ocr-page .ocr-box,
+  .ocr-page .ocr-word-mark,
+  .ocr-page .ocr-marquee {
+    color: oklch(from var(--accent) min(l, 0.5) c h);
+  }
+}
+
 .ocr-marquee {
   position: absolute;
-  border: 1.5px dashed var(--accent);
+  border: 1.5px dashed currentcolor;
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  background: color-mix(in srgb, currentcolor 14%, transparent);
   pointer-events: none;
 }
 
@@ -606,10 +631,10 @@
   min-height: 0;
   margin: calc(-1px - var(--space-1));
   padding: var(--space-1);
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border: 1px solid currentcolor;
   border-radius: var(--radius-sm);
   background: none;
-  box-shadow: none;
+  box-shadow: 0 0 0 1px color-mix(in srgb, white 60%, transparent);
   cursor: pointer;
   pointer-events: auto;
 }
@@ -619,17 +644,16 @@
 }
 
 #ocr-workspace .ocr-boxes > button.ocr-box:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  background: color-mix(in srgb, currentcolor 12%, transparent);
 }
 
 #ocr-workspace .ocr-boxes > button.ocr-box.is-active {
   margin: calc(-2px - var(--space-1));
-  border: 2px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 2px solid currentcolor;
+  background: color-mix(in srgb, currentcolor 14%, transparent);
 }
 
-/* A box whose section Find dropped fades: a page with half its boxes missing
-   reads as a failed read. */
+/* A box without a match fades while Find has one. */
 .ocr-boxes > .ocr-box.is-dimmed {
   opacity: 0.2;
 }
@@ -669,6 +693,12 @@
   box-shadow: 0 2px 0 var(--warn);
 }
 
+@supports (color: oklch(from red l c h)) {
+  .ocr-live-word.is-unsure {
+    box-shadow: 0 2px 0 oklch(from var(--warn) min(l, 0.48) c h);
+  }
+}
+
 @media (hover: hover) {
   .ocr-live-word:hover {
     background: color-mix(in srgb, var(--accent) 18%, transparent);
@@ -679,8 +709,8 @@
 .ocr-word-mark {
   position: absolute;
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--accent) 24%, transparent);
-  box-shadow: 0 0 0 2px var(--accent);
+  background: color-mix(in srgb, currentcolor 24%, transparent);
+  box-shadow: 0 0 0 2px currentcolor;
   pointer-events: none;
 }
 
@@ -775,6 +805,13 @@
 
 .ocr-state button {
   margin: 0;
+}
+
+/* A key line is for a keyboard. */
+@media (hover: none) and (pointer: coarse) {
+  .ocr-help-keys {
+    display: none;
+  }
 }
 
 .ocr-check {
@@ -932,6 +969,13 @@
   opacity: 0;
 }
 
+/* Not seen and still pressed is a stray tap that overwrites the clipboard. */
+@media (hover: none) {
+  .ocr-region:not(:focus-within, .is-active) .ocr-region-copy {
+    visibility: hidden;
+  }
+}
+
 .ocr-region-caption {
   grid-column: 1 / -1;
   margin: var(--space-1) 0 0;
@@ -991,13 +1035,16 @@
   font-size: var(--text-md);
 }
 
-:is(.ocr-other-readings, .ocr-region-results, .ocr-edit-panel):not(.hidden) {
+.ocr-other-readings:not(.hidden),
+.ocr-region-results:not(.hidden),
+.ocr-edit-panel:not(.hidden) {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 
-:is(.ocr-other-reading, .ocr-region-result) {
+.ocr-other-reading,
+.ocr-region-result {
   padding: var(--space-3);
   border-radius: var(--radius-md);
   background: var(--surface-2);
@@ -1008,7 +1055,8 @@
   outline-offset: -2px;
 }
 
-:is(.ocr-other-reading-head, .ocr-region-head) {
+.ocr-other-reading-head,
+.ocr-region-head {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -1020,7 +1068,8 @@
   font-size: var(--text-sm);
 }
 
-:is(.ocr-other-reading-delete, .ocr-region-head > .ocr-region-copy) {
+.ocr-other-reading-delete,
+.ocr-region-head > .ocr-region-copy {
   margin-inline-start: auto;
 }
 
@@ -1054,44 +1103,20 @@
 
 /* --- nothing here yet ------------------------------------------------------- */
 
-.ocr-empty:not(.hidden) {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  max-width: 24rem;
+/* The app's own empty state (`.empty-state`), in the middle of the pane. */
+.ocr-empty {
+  max-width: 26rem;
   margin: auto;
-  text-align: center;
 }
 
-.ocr-empty-icon {
-  color: var(--muted);
-  font-size: var(--text-h1);
-}
-
-.ocr-empty-title,
-.ocr-empty-line {
-  margin: 0;
-}
-
-.ocr-empty-title {
-  font-weight: 600;
-}
-
-.ocr-empty-line {
-  font-size: var(--text-md);
-}
-
-.ocr-empty-actions {
+.ocr-empty > .empty-actions {
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--space-2);
-  margin-top: var(--space-2);
+  margin-top: var(--space-4);
 }
 
 /* Over the document's other pages it is a note about this one. */
-.ocr-empty.is-compact:not(.hidden) {
-  align-items: flex-start;
+.ocr-empty.is-compact {
   max-width: none;
   margin: 0;
   padding: var(--space-3);
@@ -1100,13 +1125,51 @@
   text-align: left;
 }
 
-.ocr-empty.is-compact .ocr-empty-icon {
+.ocr-empty.is-compact > .empty-icon {
   display: none;
 }
 
-.ocr-empty.is-compact .ocr-empty-actions {
+.ocr-empty.is-compact > p {
+  margin-inline: 0;
+}
+
+.ocr-empty.is-compact > .empty-actions {
   justify-content: flex-start;
-  margin-top: 0;
+  margin-top: var(--space-2);
+}
+
+/* A short window (a laptop at 200%): one line over the text, and the spare
+   space goes to the words. */
+@media (max-height: 520px) and (min-width: 600px) {
+  .ocr-card {
+    gap: var(--space-2);
+  }
+
+  .ocr-text-head {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--space-1);
+  }
+
+  .ocr-state {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .ocr-source {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ocr-find {
+    flex: 1 1 8rem;
+  }
+
+  .ocr-regions {
+    padding-block: var(--space-1);
+  }
 }
 
 /* --- a finger, and the phone ------------------------------------------------ */
@@ -1174,7 +1237,9 @@
     order: -1;
   }
 
-  .sheet-card-page .ocr-head :is(button, summary, select) {
+  .sheet-card-page .ocr-head button,
+  .sheet-card-page .ocr-head summary,
+  .sheet-card-page .ocr-head select {
     min-height: var(--target-min);
   }
 
@@ -1203,7 +1268,8 @@
      so they are spread. */
   /* Four in a row at 360: the two everyone knows by their picture go without
      their word (their name stays), Read drops "again" and Save "as note". */
-  .ocr-phone-bar :is(.toolbar-word, .ocr-word-more) {
+  .ocr-phone-bar .toolbar-word,
+  .ocr-phone-bar .ocr-word-more {
     position: absolute;
     width: 1px;
     overflow: hidden;

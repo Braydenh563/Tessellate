@@ -947,17 +947,20 @@ def _group_blocks(data: dict, scale: float, width: float, height: float) -> tupl
         left, top = float(data["left"][i]) / scale, float(data["top"][i]) / scale
         word_w, word_h = float(data["width"][i]) / scale, float(data["height"][i]) / scale
         heights.append(word_h)
+        #: Tesseract counts lines from one again in each paragraph, so a list
+        #: of one-line paragraphs was line 1 throughout and ran together.
+        line = (int(data["par_num"][i]) if "par_num" in data else 0, int(data["line_num"][i]))
         block = blocks.setdefault(
             key,
             {"words": [], "confidences": [], "x0": left, "y0": top, "x1": left, "y1": top,
-             "line": int(data["line_num"][i]), "heights": [], "boxes": []},
+             "line": line, "heights": [], "boxes": []},
         )
         #: A newline where Tesseract says the line changed, so a paragraph
         #: comes back as a paragraph. Joining every word with a space turned
         #: an address block into one run-on line.
-        if int(data["line_num"][i]) != block["line"]:
+        if line != block["line"]:
             block["words"].append("\n")
-            block["line"] = int(data["line_num"][i])
+            block["line"] = line
         block["words"].append(word)
         block["boxes"].append(_word_box(word, left, top, word_w, word_h, width, height, confidence))
         block["confidences"].append(confidence)

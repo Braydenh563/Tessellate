@@ -400,26 +400,22 @@
     for (const row of rows) {
       const text = row.querySelector(".ocr-region-text");
       const marks = text ? ocrFindMarkRegion(text, query) : [];
-      const match = !query || marks.length > 0;
-      row.classList.toggle("hidden", !match);
-      row.classList.toggle("is-found", Boolean(query) && match);
+      row.classList.toggle("is-found", marks.length > 0);
       ocrFindHits.push(...marks);
     }
     //: Stays on the match the person was at when the same word is still found
     //: (a redraw after a page load), else starts at the first.
-    for (const heading of document.querySelectorAll("#ocr-region-list .ocr-page-break")) {
-      heading.classList.toggle("hidden", Boolean(query) && !document.querySelector(`#ocr-region-list .ocr-region[data-page="${heading.dataset.page}"]:not(.hidden)`));
-    }
     ocrFindCurrent = ocrFindHits.length ? 0 : -1;
     ocrFindShowCurrent(false);
-    //: The boxes on the picture follow the filter, so "find" answers *where* as
+    //: The boxes without a match fade (the text itself stays whole: a word is
+    //: looked for among the words round it), so "find" answers *where* as
     //: well as *what*: the one thing this workspace can do that a text search
     //: over a transcription cannot.
     for (const box of document.querySelectorAll("#ocr-boxes .ocr-box")) {
       const row = document.querySelector(
         `#ocr-region-list .ocr-region[data-index="${box.dataset.index}"]`
       );
-      box.classList.toggle("is-dimmed", Boolean(query) && row?.classList.contains("hidden"));
+      box.classList.toggle("is-dimmed", ocrFindHits.length > 0 && !row?.classList.contains("is-found"));
     }
   }
 

@@ -122,12 +122,12 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/reader.png" alt="The page reader open on a three-page scanned PDF: the page images in a rail, page one with its regions outlined, and its reading beside it" width="850">
+  <img src="docs/screenshots/reader.png" alt="The OCR workspace on a three-page scanned PDF: the pages in a rail, page one with its paragraphs outlined, and its text beside it" width="850">
   <br><sub><b>Page reader</b>: a scanned PDF read page by page</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/ocr.png" alt="The page reader on a scanned whiteboard photo, with the text it found outlined on the page and read out beside it" width="850">
+  <img src="docs/screenshots/ocr.png" alt="The OCR workspace on a whiteboard photo: the picture with what was read outlined, and its text beside it line for line" width="850">
   <br><sub><b>OCR workspace</b>: text read from a picture, region by region</sub>
 </p>
 

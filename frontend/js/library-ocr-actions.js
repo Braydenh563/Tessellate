@@ -429,30 +429,57 @@
       await ocrFlushCorrections();
       await run(keepable());
     } catch (error) {
-      toast(error.message || voiceLine("failed", "save that"), true);
+      ocrSay(error.status ? `Not saved. ${error.message}` : "Not saved: Tessellate can't be reached. Save again once it is back.", "error");
     } finally {
       setBusy(main, false);
     }
     return undefined;
   }
 
+  //: **Saved is said for as long as it is true**: once the toast had gone
+  //: nothing told a page already kept from one that was not, and a second press
+  //: made a second note. `kept` is the text that was saved; any change to it,
+  //: or undoing the save, takes the line away.
+  let kept = null;
+
+  async function keptAs(what, pushed, open) {
+    const now = { text: ocrAllText(), key: ocrRailKey(ocrWorkspaceCurrent), what, open };
+    kept = now;
+    ocrSyncKept();
+    const action = await pushed; // a promise while the undo kit is still to load
+    const { undo, redo } = action;
+    const says = (run, value) => async () => (await run(), (kept = value), ocrSyncKept());
+    Object.assign(action, { undo: says(undo, null), redo: says(redo, now) });
+  }
+
+  function ocrSyncKept() {
+    const shown = Boolean(kept) && kept.key === ocrRailKey(ocrWorkspaceCurrent) && kept.text === ocrAllText();
+    const button = $("ocr-kept");
+    button.classList.toggle("hidden", !shown);
+    if (!shown) return;
+    setLabel(button, `ph:check Saved as a ${kept.what}`);
+    button.title = `Open the ${kept.what}`;
+  }
+
   //: The workspace stays open: the next page is usually wanted too, and the
   //: toast has the way to what was made.
   const ocrSaveNote = () => keep(async ({ title, content }) => {
     const created = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: `# ${title}\n\n${content}`, defer_filing: true }) });
-    pushEntryCreateUndo(created, "Saved a picture's text as a note");
+    const open = () => (closeOcrWorkspace(), flashEntry(created.id));
+    keptAs("note", pushEntryCreateUndo(created, "Saved a picture's text as a note"), open);
     refreshEntries([created.id]).catch(() => {});
-    toastAction("Saved as a note.", "Open", () => (closeOcrWorkspace(), flashEntry(created.id)), { go: { open: "entry", id: created.id } });
+    toastAction("Saved as a note.", "Open", open, { go: { open: "entry", id: created.id } });
   });
 
   const ocrSaveDocument = () => keep(async ({ title, content }) => {
     const doc = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title, content: `# ${title}\n\n${content}\n` }) });
-    pushUndo("Saved a picture's text as a document", () => api(`/documents/${doc.id}`, { method: "DELETE" }), () => api(`/documents/${doc.id}/restore`, { method: "POST" }));
-    toastAction("Saved as a document.", "Open", () => {
+    const open = () => {
       closeOcrWorkspace();
       switchTab("documents");
       openDocument(doc.id);
-    }, { go: { open: "doc", id: doc.id } });
+    };
+    keptAs("document", pushUndo("Saved a picture's text as a document", () => api(`/documents/${doc.id}`, { method: "DELETE" }), () => api(`/documents/${doc.id}/restore`, { method: "POST" })), open);
+    toastAction("Saved as a document.", "Open", open, { go: { open: "doc", id: doc.id } });
   });
 
   const ocrAppendToNote = () => keep(({ content }) => appendSelectionToNote(content, {
@@ -492,9 +519,10 @@
     press("ocr-copy-all", (event) => copyToClipboard(ocrAllText(), event.currentTarget));
     press("ocr-to-chat", ocrAskChat);
     press("ocr-to-note", ocrSaveNote);
+    press("ocr-kept", () => kept?.open());
     press("ocr-edit-cancel", cancelEdit);
     press("ocr-edit-save", saveEdit);
   }
 
-  Object.assign(window, { ocrArrangeActions, ocrDeletePage, ocrReadRange, ocrSplitCaret, ocrStageRead, ocrSyncToolsMenu, ocrWireActions });
+  Object.assign(window, { ocrArrangeActions, ocrDeletePage, ocrReadRange, ocrSplitCaret, ocrStageRead, ocrSyncKept, ocrSyncToolsMenu, ocrWireActions });
 })();

@@ -79,6 +79,7 @@ function ocrRenderRailSwitch(current) {
     const active = segment.id === ocrRailMode;
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-selected", String(active));
+    button.setAttribute("aria-controls", "ocr-rail");
     button.title = segment.title;
     if (segment.description) button.setAttribute("aria-description", segment.description);
     const name = document.createElement("span");
@@ -90,6 +91,7 @@ function ocrRenderRailSwitch(current) {
     button.addEventListener("click", () => {
       ocrRailMode = segment.id;
       ocrRenderRail(ocrWorkspaceCurrent || current);
+      host.querySelector(".is-active")?.focus(); // the strip was drawn again under the press
     });
     host.appendChild(button);
   }
@@ -200,13 +202,9 @@ function ocrOpenSibling(row) {
   ocrRenderRail(row);
 }
 
-//: `page` is the page to open *at*, zero-based, Phase 7.1's "a way into the
-//: OCR Workspace at that page". It defaults to 0, which is what every caller
-//: that has no page in mind (a gallery row, the reopen toast) still passes by
-//: omitting it; the lightbox passes the page you were looking at, because
-//: opening a fifteen-page scan at page 1 from page 9 is navigation the reader
-//: then has to redo by hand.
-function openOcrWorkspace(image, images, page = 0) {
+//: `page` is the page to open at, zero-based: the viewer passes the one being
+//: looked at. Without one a document opens where it was last left.
+function openOcrWorkspace(image, images, page) {
   surfaceBuild("ocr");
   const overlay = $("ocr-workspace");
   if (!overlay) return;
@@ -214,7 +212,7 @@ function openOcrWorkspace(image, images, page = 0) {
   //: (a document re-read since, a negative from an off-by-one) must land on a
   //: real page, and `ocrLoadPage` clamps the upper end against the count it
   //: learns from the region response.
-  const startPage = Math.max(0, Number(page) || 0);
+  const startPage = Math.max(0, Number(page ?? ocrPageLeft(image)) || 0);
   ocrWorkspacePage = startPage;
   ocrWorkspacePages = 1;
   ocrPagesKnown = false;

@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10776, frontend ids 3138, CSS sections 553, backend routes 910, backend modules 17180, test files 5199, tests 34228, plan headings 683, app scripts 44, boot scripts 59, script files 691.
+Counts: frontend functions 10779, frontend ids 3139, CSS sections 553, backend routes 910, backend modules 17180, test files 5199, tests 34232, plan headings 683, app scripts 44, boot scripts 59, script files 691.
 
-## Frontend functions (10776)
+## Frontend functions (10779)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -7845,18 +7845,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wireRow` | frontend/js/library-links.js:399 |
 | `withLook` | frontend/js/library-links.js:24 |
 
-### frontend/js/library-ocr-actions.js (32)
+### frontend/js/library-ocr-actions.js (34)
 
 | Name | File:line |
 |---|---|
 | `binWithUndo` | frontend/js/library-ocr-actions.js:332 |
-| `cancelEdit` | frontend/js/library-ocr-actions.js:474 |
+| `cancelEdit` | frontend/js/library-ocr-actions.js:501 |
 | `foldedRows` | frontend/js/library-ocr-actions.js:112 |
 | `isShowing` | frontend/js/library-ocr-actions.js:10 |
 | `keep` | frontend/js/library-ocr-actions.js:424 |
 | `keepable` | frontend/js/library-ocr-actions.js:405 |
+| `keptAs` | frontend/js/library-ocr-actions.js:445 |
 | `nameOf` | frontend/js/library-ocr-actions.js:12 |
-| `ocrAppendToNote` | frontend/js/library-ocr-actions.js:458 |
+| `ocrAppendToNote` | frontend/js/library-ocr-actions.js:485 |
 | `ocrArrangeActions` | frontend/js/library-ocr-actions.js:21 |
 | `ocrAskChat` | frontend/js/library-ocr-actions.js:376 |
 | `ocrCleanUp` | frontend/js/library-ocr-actions.js:362 |
@@ -7866,12 +7867,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ocrReadImage` | frontend/js/library-ocr-actions.js:220 |
 | `ocrReadPage` | frontend/js/library-ocr-actions.js:265 |
 | `ocrReadRange` | frontend/js/library-ocr-actions.js:272 |
-| `ocrSaveDocument` | frontend/js/library-ocr-actions.js:448 |
-| `ocrSaveNote` | frontend/js/library-ocr-actions.js:441 |
+| `ocrSaveDocument` | frontend/js/library-ocr-actions.js:474 |
+| `ocrSaveNote` | frontend/js/library-ocr-actions.js:466 |
 | `ocrSplitCaret` | frontend/js/library-ocr-actions.js:56 |
 | `ocrStageRead` | frontend/js/library-ocr-actions.js:43 |
+| `ocrSyncKept` | frontend/js/library-ocr-actions.js:455 |
 | `ocrSyncToolsMenu` | frontend/js/library-ocr-actions.js:144 |
-| `ocrWireActions` | frontend/js/library-ocr-actions.js:488 |
+| `ocrWireActions` | frontend/js/library-ocr-actions.js:515 |
 | `pageOnStage` | frontend/js/library-ocr-actions.js:9 |
 | `pagesRead` | frontend/js/library-ocr-actions.js:390 |
 | `readFailed` | frontend/js/library-ocr-actions.js:172 |
@@ -7879,7 +7881,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `readingRows` | frontend/js/library-ocr-actions.js:83 |
 | `runRead` | frontend/js/library-ocr-actions.js:193 |
 | `said` | frontend/js/library-ocr-actions.js:178 |
-| `saveEdit` | frontend/js/library-ocr-actions.js:462 |
+| `saveEdit` | frontend/js/library-ocr-actions.js:489 |
 | `syncSaveMenu` | frontend/js/library-ocr-actions.js:71 |
 
 ### frontend/js/library-ocr-correct.js (24)
@@ -7956,45 +7958,48 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `ocrFitLiveText` | frontend/js/library-ocr-live.js:267 |
+| `ocrFitLiveText` | frontend/js/library-ocr-live.js:271 |
 | `ocrKeepNodes` | frontend/js/library-ocr-live.js:192 |
-| `ocrLiveTextSelection` | frontend/js/library-ocr-live.js:291 |
+| `ocrLiveTextSelection` | frontend/js/library-ocr-live.js:295 |
 | `ocrPaintBoxes` | frontend/js/library-ocr-live.js:226 |
 | `ocrPaintLiveText` | frontend/js/library-ocr-live.js:136 |
 | `ocrRenderOtherReadings` | frontend/js/library-ocr-live.js:43 |
 | `ocrRoveSync` | frontend/js/library-ocr-live.js:5 |
 | `ocrSelectRegion` | frontend/js/library-ocr-live.js:18 |
-| `ocrSetBox` | frontend/js/library-ocr-live.js:252 |
+| `ocrSetBox` | frontend/js/library-ocr-live.js:256 |
 | `ocrSetLiveWord` | frontend/js/library-ocr-live.js:172 |
 
-### frontend/js/library-ocr-pages.js (24)
+### frontend/js/library-ocr-pages.js (27)
 
 | Name | File:line |
 |---|---|
-| `closeOcrWorkspace` | frontend/js/library-ocr-pages.js:517 |
+| `closeOcrWorkspace` | frontend/js/library-ocr-pages.js:540 |
+| `keepPlace` | frontend/js/library-ocr-pages.js:304 |
 | `ocrApplyPageCount` | frontend/js/library-ocr-pages.js:182 |
 | `ocrAskRegions` | frontend/js/library-ocr-pages.js:232 |
-| `ocrBuildPageRail` | frontend/js/library-ocr-pages.js:448 |
-| `ocrCanOpen` | frontend/js/library-ocr-pages.js:658 |
+| `ocrBuildPageRail` | frontend/js/library-ocr-pages.js:471 |
+| `ocrCanOpen` | frontend/js/library-ocr-pages.js:677 |
 | `ocrDocumentReading` | frontend/js/library-ocr-pages.js:29 |
-| `ocrFetchFileText` | frontend/js/library-ocr-pages.js:665 |
+| `ocrFetchFileText` | frontend/js/library-ocr-pages.js:684 |
 | `ocrFillPageCaptions` | frontend/js/library-ocr-pages.js:118 |
 | `ocrFirstLook` | frontend/js/library-ocr-pages.js:251 |
-| `ocrIsTextFile` | frontend/js/library-ocr-pages.js:651 |
+| `ocrIsTextFile` | frontend/js/library-ocr-pages.js:670 |
 | `ocrKnownPages` | frontend/js/library-ocr-pages.js:141 |
-| `ocrLoadPage` | frontend/js/library-ocr-pages.js:293 |
-| `ocrLoadSiblings` | frontend/js/library-ocr-pages.js:618 |
+| `ocrLoadPage` | frontend/js/library-ocr-pages.js:315 |
+| `ocrLoadSiblings` | frontend/js/library-ocr-pages.js:637 |
 | `ocrLoadTextFile` | frontend/js/library-ocr-pages.js:262 |
-| `ocrNoRendererLink` | frontend/js/library-ocr-pages.js:438 |
+| `ocrNoRendererLink` | frontend/js/library-ocr-pages.js:461 |
+| `ocrPageLeft` | frontend/js/library-ocr-pages.js:313 |
 | `ocrPagesKept` | frontend/js/library-ocr-pages.js:289 |
 | `ocrPaintCaption` | frontend/js/library-ocr-pages.js:95 |
-| `ocrPaintReading` | frontend/js/library-ocr-pages.js:416 |
+| `ocrPaintReading` | frontend/js/library-ocr-pages.js:439 |
 | `ocrRailActive` | frontend/js/library-ocr-pages.js:169 |
 | `ocrSayLoading` | frontend/js/library-ocr-pages.js:217 |
-| `ocrSayNotOpened` | frontend/js/library-ocr-pages.js:407 |
+| `ocrSayNotOpened` | frontend/js/library-ocr-pages.js:430 |
 | `ocrShowFile` | frontend/js/library-ocr-pages.js:198 |
-| `openPageReader` | frontend/js/library-ocr-pages.js:566 |
-| `reopenOcrWorkspace` | frontend/js/library-ocr-pages.js:539 |
+| `openPageReader` | frontend/js/library-ocr-pages.js:585 |
+| `places` | frontend/js/library-ocr-pages.js:296 |
+| `reopenOcrWorkspace` | frontend/js/library-ocr-pages.js:561 |
 
 ### frontend/js/library-ocr-readers.js (18)
 
@@ -8004,8 +8009,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ocrCan` | frontend/js/library-ocr-readers.js:236 |
 | `ocrChooseReader` | frontend/js/library-ocr-readers.js:274 |
 | `ocrFindMarkRegion` | frontend/js/library-ocr-readers.js:373 |
-| `ocrFindShowCurrent` | frontend/js/library-ocr-readers.js:426 |
-| `ocrFindStep` | frontend/js/library-ocr-readers.js:455 |
+| `ocrFindShowCurrent` | frontend/js/library-ocr-readers.js:422 |
+| `ocrFindStep` | frontend/js/library-ocr-readers.js:451 |
 | `ocrIsLocal` | frontend/js/library-ocr-readers.js:229 |
 | `ocrLoadReadersNow` | frontend/js/library-ocr-readers.js:4 |
 | `ocrLocalName` | frontend/js/library-ocr-readers.js:247 |
@@ -8035,45 +8040,43 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ocrSyncStopButton` | frontend/js/library-ocr-reads.js:128 |
 | `trackOcrRead` | frontend/js/library-ocr-reads.js:79 |
 
-### frontend/js/library-ocr-regions.js (11)
+### frontend/js/library-ocr-regions.js (9)
 
 | Name | File:line |
 |---|---|
-| `ocrClearRegionSelection` | frontend/js/library-ocr-regions.js:60 |
-| `ocrMoveOverlays` | frontend/js/library-ocr-regions.js:52 |
-| `ocrPaintRegionRect` | frontend/js/library-ocr-regions.js:70 |
-| `ocrPlaceRegionPopover` | frontend/js/library-ocr-regions.js:87 |
-| `ocrRegionCrop` | frontend/js/library-ocr-regions.js:154 |
-| `ocrRegionPoint` | frontend/js/library-ocr-regions.js:138 |
-| `ocrRunRegion` | frontend/js/library-ocr-regions.js:252 |
-| `ocrSelectImage` | frontend/js/library-ocr-regions.js:42 |
-| `ocrSelectStage` | frontend/js/library-ocr-regions.js:38 |
-| `ocrShowRegionResult` | frontend/js/library-ocr-regions.js:175 |
-| `ocrStoredPageReads` | frontend/js/library-ocr-regions.js:323 |
+| `ocrClearRegionSelection` | frontend/js/library-ocr-regions.js:49 |
+| `ocrMoveOverlays` | frontend/js/library-ocr-regions.js:41 |
+| `ocrPaintRegionRect` | frontend/js/library-ocr-regions.js:59 |
+| `ocrPlaceRegionPopover` | frontend/js/library-ocr-regions.js:76 |
+| `ocrRegionCrop` | frontend/js/library-ocr-regions.js:143 |
+| `ocrRegionPoint` | frontend/js/library-ocr-regions.js:127 |
+| `ocrRunRegion` | frontend/js/library-ocr-regions.js:243 |
+| `ocrShowRegionResult` | frontend/js/library-ocr-regions.js:166 |
+| `ocrStoredPageReads` | frontend/js/library-ocr-regions.js:314 |
 
 ### frontend/js/library-ocr-text.js (19)
 
 | Name | File:line |
 |---|---|
-| `captionBlock` | frontend/js/library-ocr-text.js:121 |
-| `iconButton` | frontend/js/library-ocr-text.js:96 |
+| `captionBlock` | frontend/js/library-ocr-text.js:122 |
+| `iconButton` | frontend/js/library-ocr-text.js:97 |
 | `isPlaced` | frontend/js/library-ocr-text.js:12 |
 | `isRead` | frontend/js/library-ocr-text.js:14 |
 | `ocrPageRegions` | frontend/js/library-ocr-text.js:18 |
 | `ocrPaintSource` | frontend/js/library-ocr-text.js:45 |
-| `ocrRenderRegions` | frontend/js/library-ocr-text.js:225 |
-| `ocrSay` | frontend/js/library-ocr-text.js:259 |
-| `ocrSyncSection` | frontend/js/library-ocr-text.js:144 |
-| `pageBreak` | frontend/js/library-ocr-text.js:108 |
+| `ocrRenderRegions` | frontend/js/library-ocr-text.js:226 |
+| `ocrSay` | frontend/js/library-ocr-text.js:260 |
+| `ocrSyncSection` | frontend/js/library-ocr-text.js:145 |
+| `pageBreak` | frontend/js/library-ocr-text.js:109 |
 | `pageConfidence` | frontend/js/library-ocr-text.js:32 |
-| `paintList` | frontend/js/library-ocr-text.js:191 |
-| `paintMessage` | frontend/js/library-ocr-text.js:63 |
-| `paintReadButton` | frontend/js/library-ocr-text.js:212 |
-| `paintRegionsButton` | frontend/js/library-ocr-text.js:85 |
+| `paintList` | frontend/js/library-ocr-text.js:192 |
+| `paintMessage` | frontend/js/library-ocr-text.js:64 |
+| `paintReadButton` | frontend/js/library-ocr-text.js:213 |
+| `paintRegionsButton` | frontend/js/library-ocr-text.js:86 |
 | `readerOf` | frontend/js/library-ocr-text.js:22 |
-| `sectionRow` | frontend/js/library-ocr-text.js:169 |
-| `sectionText` | frontend/js/library-ocr-text.js:151 |
-| `sectionTools` | frontend/js/library-ocr-text.js:131 |
+| `sectionRow` | frontend/js/library-ocr-text.js:170 |
+| `sectionText` | frontend/js/library-ocr-text.js:152 |
+| `sectionTools` | frontend/js/library-ocr-text.js:132 |
 
 ### frontend/js/library-ocr-tools.js (16)
 
@@ -8100,14 +8103,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `escape` | frontend/js/library-ocr-wire.js:256 |
+| `escape` | frontend/js/library-ocr-wire.js:269 |
 | `isFilesOver` | frontend/js/library-ocr-wire.js:27 |
 | `isNarrow` | frontend/js/library-ocr-wire.js:7 |
-| `keyDown` | frontend/js/library-ocr-wire.js:275 |
+| `keyDown` | frontend/js/library-ocr-wire.js:288 |
 | `ocrMarkRegion` | frontend/js/library-ocr-wire.js:44 |
 | `ocrShowFiles` | frontend/js/library-ocr-wire.js:16 |
 | `ocrStartFiles` | frontend/js/library-ocr-wire.js:26 |
-| `pasted` | frontend/js/library-ocr-wire.js:301 |
+| `pasted` | frontend/js/library-ocr-wire.js:314 |
 | `press` | frontend/js/library-ocr-wire.js:8 |
 | `wireFiles` | frontend/js/library-ocr-wire.js:29 |
 | `wireFind` | frontend/js/library-ocr-wire.js:194 |
@@ -8119,32 +8122,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `ocrApplyZoom` | frontend/js/library-ocr-workspace.js:410 |
-| `ocrBuildScrollPages` | frontend/js/library-ocr-workspace.js:636 |
-| `ocrFitStage` | frontend/js/library-ocr-workspace.js:303 |
-| `ocrKeepCentre` | frontend/js/library-ocr-workspace.js:483 |
-| `ocrLoadReaders` | frontend/js/library-ocr-workspace.js:770 |
-| `ocrNaturalScale` | frontend/js/library-ocr-workspace.js:406 |
-| `ocrOpenSibling` | frontend/js/library-ocr-workspace.js:176 |
-| `ocrRenderRail` | frontend/js/library-ocr-workspace.js:100 |
+| `ocrApplyZoom` | frontend/js/library-ocr-workspace.js:408 |
+| `ocrBuildScrollPages` | frontend/js/library-ocr-workspace.js:634 |
+| `ocrFitStage` | frontend/js/library-ocr-workspace.js:301 |
+| `ocrKeepCentre` | frontend/js/library-ocr-workspace.js:481 |
+| `ocrLoadReaders` | frontend/js/library-ocr-workspace.js:768 |
+| `ocrNaturalScale` | frontend/js/library-ocr-workspace.js:404 |
+| `ocrOpenSibling` | frontend/js/library-ocr-workspace.js:178 |
+| `ocrRenderRail` | frontend/js/library-ocr-workspace.js:102 |
 | `ocrRenderRailSwitch` | frontend/js/library-ocr-workspace.js:11 |
-| `ocrScrollToPage` | frontend/js/library-ocr-workspace.js:698 |
-| `ocrSetViewMode` | frontend/js/library-ocr-workspace.js:573 |
-| `ocrShownZoom` | frontend/js/library-ocr-workspace.js:436 |
-| `ocrSizeStage` | frontend/js/library-ocr-workspace.js:320 |
-| `ocrStepPage` | frontend/js/library-ocr-workspace.js:738 |
-| `ocrStepZoom` | frontend/js/library-ocr-workspace.js:466 |
-| `ocrStoredViewMode` | frontend/js/library-ocr-workspace.js:548 |
-| `ocrSyncPager` | frontend/js/library-ocr-workspace.js:712 |
-| `ocrSyncViewButtons` | frontend/js/library-ocr-workspace.js:562 |
-| `ocrSyncZoomButtons` | frontend/js/library-ocr-workspace.js:503 |
-| `ocrTearDownScroll` | frontend/js/library-ocr-workspace.js:618 |
-| `ocrToggleFit` | frontend/js/library-ocr-workspace.js:495 |
-| `ocrVisibleStages` | frontend/js/library-ocr-workspace.js:310 |
-| `ocrWatchPane` | frontend/js/library-ocr-workspace.js:372 |
-| `ocrWatchScroll` | frontend/js/library-ocr-workspace.js:673 |
-| `ocrZoomAbout` | frontend/js/library-ocr-workspace.js:450 |
-| `openOcrWorkspace` | frontend/js/library-ocr-workspace.js:209 |
+| `ocrScrollToPage` | frontend/js/library-ocr-workspace.js:696 |
+| `ocrSetViewMode` | frontend/js/library-ocr-workspace.js:571 |
+| `ocrShownZoom` | frontend/js/library-ocr-workspace.js:434 |
+| `ocrSizeStage` | frontend/js/library-ocr-workspace.js:318 |
+| `ocrStepPage` | frontend/js/library-ocr-workspace.js:736 |
+| `ocrStepZoom` | frontend/js/library-ocr-workspace.js:464 |
+| `ocrStoredViewMode` | frontend/js/library-ocr-workspace.js:546 |
+| `ocrSyncPager` | frontend/js/library-ocr-workspace.js:710 |
+| `ocrSyncViewButtons` | frontend/js/library-ocr-workspace.js:560 |
+| `ocrSyncZoomButtons` | frontend/js/library-ocr-workspace.js:501 |
+| `ocrTearDownScroll` | frontend/js/library-ocr-workspace.js:616 |
+| `ocrToggleFit` | frontend/js/library-ocr-workspace.js:493 |
+| `ocrVisibleStages` | frontend/js/library-ocr-workspace.js:308 |
+| `ocrWatchPane` | frontend/js/library-ocr-workspace.js:370 |
+| `ocrWatchScroll` | frontend/js/library-ocr-workspace.js:671 |
+| `ocrZoomAbout` | frontend/js/library-ocr-workspace.js:448 |
+| `openOcrWorkspace` | frontend/js/library-ocr-workspace.js:207 |
 
 ### frontend/js/library-pick.js (5)
 
@@ -14164,7 +14167,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `storable` | frontend/sw.js:65 |
 | `takeShare` | frontend/sw.js:130 |
 
-## Frontend ids (3138)
+## Frontend ids (3139)
 
 Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted by id.
 
@@ -15873,36 +15876,37 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `notifications-help` | frontend/surfaces/settings.html:3681 |
 | `obj-tray` | frontend/index.html:1822 |
 | `ocr-boxes` | frontend/surfaces/ocr.html:128 |
-| `ocr-caption` | frontend/surfaces/ocr.html:179 |
+| `ocr-caption` | frontend/surfaces/ocr.html:180 |
 | `ocr-check` | frontend/surfaces/ocr.html:156 |
 | `ocr-close` | frontend/surfaces/ocr.html:27 |
 | `ocr-copy-all` | frontend/surfaces/ocr.html:91 |
 | `ocr-dock` | frontend/surfaces/ocr.html:36 |
-| `ocr-edit-box` | frontend/surfaces/ocr.html:187 |
-| `ocr-edit-cancel` | frontend/surfaces/ocr.html:190 |
-| `ocr-edit-panel` | frontend/surfaces/ocr.html:185 |
-| `ocr-edit-save` | frontend/surfaces/ocr.html:189 |
-| `ocr-empty` | frontend/surfaces/ocr.html:194 |
+| `ocr-edit-box` | frontend/surfaces/ocr.html:188 |
+| `ocr-edit-cancel` | frontend/surfaces/ocr.html:191 |
+| `ocr-edit-panel` | frontend/surfaces/ocr.html:186 |
+| `ocr-edit-save` | frontend/surfaces/ocr.html:190 |
+| `ocr-empty` | frontend/surfaces/ocr.html:195 |
 | `ocr-engine` | frontend/surfaces/ocr.html:88 |
 | `ocr-engine-dot` | frontend/surfaces/ocr.html:67 |
 | `ocr-file` | frontend/surfaces/ocr.html:17 |
 | `ocr-files` | frontend/surfaces/ocr.html:38 |
-| `ocr-find` | frontend/surfaces/ocr.html:167 |
-| `ocr-find-count` | frontend/surfaces/ocr.html:170 |
-| `ocr-find-next` | frontend/surfaces/ocr.html:172 |
-| `ocr-find-prev` | frontend/surfaces/ocr.html:171 |
-| `ocr-find-row` | frontend/surfaces/ocr.html:163 |
+| `ocr-find` | frontend/surfaces/ocr.html:168 |
+| `ocr-find-count` | frontend/surfaces/ocr.html:171 |
+| `ocr-find-next` | frontend/surfaces/ocr.html:173 |
+| `ocr-find-prev` | frontend/surfaces/ocr.html:172 |
+| `ocr-find-row` | frontend/surfaces/ocr.html:164 |
 | `ocr-help` | frontend/surfaces/ocr.html:30 |
 | `ocr-help-toggle` | frontend/surfaces/ocr.html:95 |
 | `ocr-image` | frontend/surfaces/ocr.html:122 |
+| `ocr-kept` | frontend/surfaces/ocr.html:158 |
 | `ocr-live-text` | frontend/surfaces/ocr.html:131 |
-| `ocr-message` | frontend/surfaces/ocr.html:177 |
+| `ocr-message` | frontend/surfaces/ocr.html:178 |
 | `ocr-model-apply` | frontend/surfaces/settings.html:306 |
 | `ocr-model-help` | frontend/surfaces/settings.html:310 |
 | `ocr-model-note` | frontend/surfaces/settings.html:308 |
 | `ocr-model-select` | frontend/surfaces/settings.html:305 |
 | `ocr-next-page` | frontend/surfaces/ocr.html:23 |
-| `ocr-other-readings` | frontend/surfaces/ocr.html:180 |
+| `ocr-other-readings` | frontend/surfaces/ocr.html:181 |
 | `ocr-page-label` | frontend/surfaces/ocr.html:22 |
 | `ocr-page-pane` | frontend/surfaces/ocr.html:120 |
 | `ocr-pager` | frontend/surfaces/ocr.html:19 |
@@ -15921,14 +15925,14 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `ocr-reader-name` | frontend/surfaces/ocr.html:68 |
 | `ocr-region-cancel` | frontend/surfaces/ocr.html:144 |
 | `ocr-region-describe` | frontend/surfaces/ocr.html:142 |
-| `ocr-region-list` | frontend/surfaces/ocr.html:195 |
+| `ocr-region-list` | frontend/surfaces/ocr.html:196 |
 | `ocr-region-popover` | frontend/surfaces/ocr.html:137 |
 | `ocr-region-read` | frontend/surfaces/ocr.html:140 |
-| `ocr-region-results` | frontend/surfaces/ocr.html:181 |
+| `ocr-region-results` | frontend/surfaces/ocr.html:182 |
 | `ocr-region-size` | frontend/surfaces/ocr.html:139 |
 | `ocr-regions` | frontend/surfaces/ocr.html:58 |
 | `ocr-save-menu-slot` | frontend/surfaces/ocr.html:104 |
-| `ocr-save-retry` | frontend/surfaces/ocr.html:158 |
+| `ocr-save-retry` | frontend/surfaces/ocr.html:159 |
 | `ocr-save-split` | frontend/surfaces/ocr.html:101 |
 | `ocr-saved` | frontend/surfaces/ocr.html:157 |
 | `ocr-scroll` | frontend/surfaces/ocr.html:148 |
@@ -15936,7 +15940,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `ocr-source` | frontend/surfaces/ocr.html:155 |
 | `ocr-stage` | frontend/surfaces/ocr.html:121 |
 | `ocr-state` | frontend/surfaces/ocr.html:154 |
-| `ocr-stop-read` | frontend/surfaces/ocr.html:160 |
+| `ocr-stop-read` | frontend/surfaces/ocr.html:161 |
 | `ocr-to-chat` | frontend/surfaces/ocr.html:93 |
 | `ocr-to-note` | frontend/surfaces/ocr.html:102 |
 | `ocr-tools-more` | frontend/surfaces/ocr.html:100 |
@@ -17510,7 +17514,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1530 |
 | a file tile shows what it has, not what it lacks | frontend/css/07-whiteboard-misc.css:2886 |
 | a file tile shows what it has, not what it lacks | frontend/css/library-lazy.css:645 |
-| a finger, and the phone | frontend/css/ocr-lazy.css:1112 |
+| a finger, and the phone | frontend/css/ocr-lazy.css:1175 |
 | a fold head's '?', beside its <summary> (INBOX 433) | frontend/css/07-whiteboard-misc.css:13280 |
 | a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1417 |
 | a help popover opens over the surface that asked for it (INBOX 205) | frontend/css/07-whiteboard-misc.css:13171 |
@@ -17540,7 +17544,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | activity, as a timeline rather than as cards | frontend/css/library-lazy.css:11005 |
 | an embedded document, drawn as a card (INBOX 421 b) | frontend/css/05-sidebars-themes.css:5420 |
 | and inside a small phone | frontend/css/05-sidebars-themes.css:5288 |
-| answers, other readings, the whole-page box | frontend/css/ocr-lazy.css:984 |
+| answers, other readings, the whole-page box | frontend/css/ocr-lazy.css:1028 |
 | appearance settings: grouped, scannable rows | frontend/css/04-chat-dock-appearance.css:1819 |
 | assistant message layout | frontend/css/05-sidebars-themes.css:4335 |
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2689 |
@@ -17655,7 +17659,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | note card density (§36B) | frontend/css/06-timeline-dialogs.css:1716 |
 | note history | frontend/css/05-sidebars-themes.css:1870 |
 | notes page polish | frontend/css/03-dashboard-widgets.css:2002 |
-| nothing here yet | frontend/css/ocr-lazy.css:1055 |
+| nothing here yet | frontend/css/ocr-lazy.css:1104 |
 | nothing interactive is bare text | frontend/css/07-whiteboard-misc.css:3438 |
 | notifications | frontend/css/07-whiteboard-misc.css:5983 |
 | numbered citations inside an answer | frontend/css/02-chat-graph.css:3220 |
@@ -17808,10 +17812,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the palette on a touch screen (INBOX 464) | frontend/css/05-sidebars-themes.css:1228 |
 | the phone header fits inside the phone | frontend/css/05-sidebars-themes.css:5257 |
 | the picker itself | frontend/css/05-sidebars-themes.css:3677 |
-| the picture | frontend/css/ocr-lazy.css:468 |
+| the picture | frontend/css/ocr-lazy.css:475 |
 | the primary action floats, where a dock has one | frontend/css/07-whiteboard-misc.css:9146 |
 | the quick-nav chord's guide | frontend/css/chord-guide-lazy.css:5 |
-| the reader menu | frontend/css/ocr-lazy.css:207 |
+| the reader menu | frontend/css/ocr-lazy.css:213 |
 | the reader: one scroller, the page set as prose | frontend/css/03-dashboard-widgets.css:1380 |
 | the reply head on Ask's answer, the draft and the guide (INBOX 471) | frontend/css/07-whiteboard-misc.css:6334 |
 | the rich picker (rich-picker.js; DESIGN.md's recipe index) | frontend/css/05-sidebars-themes.css:947 |
@@ -17836,8 +17840,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the suggestion menu, the dictionary, and the goal | frontend/css/05-sidebars-themes.css:4750 |
 | the switch's hit target (MODERNISATION_AUDIT.md Brief 8) | frontend/css/07-whiteboard-misc.css:6783 |
 | the tab strip is centred on the window, not on whatever is left of it | frontend/css/07-whiteboard-misc.css:6387 |
-| the text | frontend/css/ocr-lazy.css:725 |
-| the three columns | frontend/css/ocr-lazy.css:291 |
+| the text | frontend/css/ocr-lazy.css:755 |
+| the three columns | frontend/css/ocr-lazy.css:298 |
 | the timeline, de-vibecoded | frontend/css/06-timeline-dialogs.css:288 |
 | the tool rail (WHITEBOARD_PLAN.md Phase 1, decision 1) | frontend/css/board-lazy.css:1069 |
 | the tools panel, sorted into what each group of icons does | frontend/css/06-timeline-dialogs.css:2857 |
@@ -17939,7 +17943,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/motion-still.css | 87 |
 | frontend/css/nav-history-lazy.css | 169 |
 | frontend/css/objmove-lazy.css | 194 |
-| frontend/css/ocr-lazy.css | 1238 |
+| frontend/css/ocr-lazy.css | 1304 |
 | frontend/css/offline-split-lazy.css | 84 |
 | frontend/css/panel-movable-lazy.css | 332 |
 | frontend/css/plain-head-lazy.css | 17 |
@@ -26047,8 +26051,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1334 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1328 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1333 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1327 |
 
 ### src/tessellate/ai/help_words.py (7)
 
@@ -37386,20 +37390,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_adopt_tesseract` | src/tessellate/core/ocr.py:137 |
-| `_binary_install_attempt` | src/tessellate/core/ocr.py:1272 |
+| `_binary_install_attempt` | src/tessellate/core/ocr.py:1275 |
 | `_block_regions` | src/tessellate/core/ocr.py:568 |
 | `_extra_size` | src/tessellate/core/ocr.py:677 |
 | `_group_blocks` | src/tessellate/core/ocr.py:927 |
-| `_hand_set_count` | src/tessellate/core/ocr.py:1158 |
+| `_hand_set_count` | src/tessellate/core/ocr.py:1161 |
 | `_image_size` | src/tessellate/core/ocr.py:509 |
-| `_is_title_line` | src/tessellate/core/ocr.py:1106 |
+| `_is_title_line` | src/tessellate/core/ocr.py:1109 |
 | `_join_line_blocks` | src/tessellate/core/ocr.py:541 |
 | `_language_kwargs` | src/tessellate/core/ocr.py:329 |
 | `_line_boxes` | src/tessellate/core/ocr.py:532 |
-| `_line_words` | src/tessellate/core/ocr.py:1025 |
+| `_line_words` | src/tessellate/core/ocr.py:1028 |
 | `_log_binary_missing` | src/tessellate/core/ocr.py:713 |
 | `_log_package_missing` | src/tessellate/core/ocr.py:727 |
-| `_mostly_bullets` | src/tessellate/core/ocr.py:1098 |
+| `_mostly_bullets` | src/tessellate/core/ocr.py:1101 |
 | `_one_thread_for_tesseract` | src/tessellate/core/ocr.py:698 |
 | `_prepared` | src/tessellate/core/ocr.py:790 |
 | `_probe_windows_tesseract` | src/tessellate/core/ocr.py:108 |
@@ -37411,20 +37415,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_rapidocr_text` | src/tessellate/core/ocr.py:504 |
 | `_read_string` | src/tessellate/core/ocr.py:800 |
 | `_read_with_fallbacks` | src/tessellate/core/ocr.py:808 |
-| `_reading_block_kind` | src/tessellate/core/ocr.py:1114 |
+| `_reading_block_kind` | src/tessellate/core/ocr.py:1117 |
 | `_region_data` | src/tessellate/core/ocr.py:861 |
-| `_regions_from_blocks` | src/tessellate/core/ocr.py:972 |
+| `_regions_from_blocks` | src/tessellate/core/ocr.py:975 |
 | `_registry_tesseract_dir` | src/tessellate/core/ocr.py:76 |
-| `_word_box` | src/tessellate/core/ocr.py:1007 |
-| `attempt_binary_install` | src/tessellate/core/ocr.py:1297 |
+| `_word_box` | src/tessellate/core/ocr.py:1010 |
+| `attempt_binary_install` | src/tessellate/core/ocr.py:1300 |
 | `clear_language_cache` | src/tessellate/core/ocr.py:252 |
 | `effective_language` | src/tessellate/core/ocr.py:316 |
 | `engine` | src/tessellate/core/ocr.py:383 |
 | `engine_name` | src/tessellate/core/ocr.py:401 |
 | `engine_status` | src/tessellate/core/ocr.py:618 |
 | `extra_size` | src/tessellate/core/ocr.py:669 |
-| `extract_and_store` | src/tessellate/core/ocr.py:1163 |
-| `extract_in_background` | src/tessellate/core/ocr.py:1227 |
+| `extract_and_store` | src/tessellate/core/ocr.py:1166 |
+| `extract_in_background` | src/tessellate/core/ocr.py:1230 |
 | `extract_region_text` | src/tessellate/core/ocr.py:823 |
 | `extract_regions` | src/tessellate/core/ocr.py:879 |
 | `extract_text` | src/tessellate/core/ocr.py:743 |
@@ -37432,12 +37436,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `local_available` | src/tessellate/core/ocr.py:409 |
 | `packages_available` | src/tessellate/core/ocr.py:336 |
 | `rapidocr_available` | src/tessellate/core/ocr.py:366 |
-| `regions_from_reading` | src/tessellate/core/ocr.py:1050 |
+| `regions_from_reading` | src/tessellate/core/ocr.py:1053 |
 | `saved_language` | src/tessellate/core/ocr.py:281 |
 | `set_language` | src/tessellate/core/ocr.py:295 |
 | `tesseract_available` | src/tessellate/core/ocr.py:166 |
 | `tesseract_version` | src/tessellate/core/ocr.py:258 |
-| `text_set_by_hand` | src/tessellate/core/ocr.py:1152 |
+| `text_set_by_hand` | src/tessellate/core/ocr.py:1155 |
 | `unavailable_reason` | src/tessellate/core/ocr.py:681 |
 
 ### src/tessellate/core/ocr_prep.py (14)
@@ -42116,7 +42120,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34228)
+## Tests (34232)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45543,10 +45547,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_ocr_reading_bin.py | 5 |
 | tests/test_ocr_refused_message_529.py | 1 |
 | tests/test_ocr_region_cache.py | 13 |
-| tests/test_ocr_regions.py | 17 |
+| tests/test_ocr_regions.py | 18 |
 | tests/test_ocr_surface_file.py | 3 |
 | tests/test_ocr_workbench_o1_o3.py | 19 |
-| tests/test_ocr_workspace_1222.py | 10 |
+| tests/test_ocr_workspace_1222.py | 13 |
 | tests/test_ocr_workspace_717.py | 21 |
 | tests/test_offline_banner_776.py | 2 |
 | tests/test_offline_hint.py | 7 |

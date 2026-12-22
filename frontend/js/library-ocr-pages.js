@@ -290,6 +290,28 @@
     return (stored?.pages || []).filter((p) => [p.text, p.caption, p.regions_text].some((words) => (words || "").trim()));
   }
 
+  //: **Where each document was left**, the last forty: a long scan is read over
+  //: several sittings, and each began at page 1.
+  const PLACES_KEY = "tessellate.ocr.places";
+  const places = () => {
+    try {
+      return new Map(JSON.parse(prefs.get(PLACES_KEY, "[]")));
+    } catch {
+      return new Map();
+    }
+  };
+
+  function keepPlace(image, page) {
+    const all = places();
+    const key = ocrRailKey(image);
+    if (!ocrIsPdf(image) || (all.get(key) || 0) === page) return;
+    all.delete(key);
+    if (page) all.set(key, page);
+    prefs.set(PLACES_KEY, JSON.stringify([...all].slice(-40)));
+  }
+
+  const ocrPageLeft = (image) => (ocrIsPdf(image) && places().get(ocrRailKey(image))) || 0;
+
   async function ocrLoadPage(image, page = 0, opts = {}) {
     const seq = (ocrLoadSeq += 1);
     ocrLoadAbort?.abort();
@@ -328,6 +350,7 @@
     ocrClearRegionSelection();
     //: What to reopen, if this window is closed while a read is still running.
     ocrUi.lastOpened = { image, page: ocrWorkspacePage };
+    keepPlace(image, ocrWorkspacePage);
     ocrShowFile(image);
     const img = $("ocr-image");
     const continuous =
@@ -529,8 +552,7 @@
     if (!running || !ocrUi.lastOpened) return;
     const { image, page } = ocrUi.lastOpened;
     toastAction(`${running.label}: it keeps going.`, "Reopen", () => {
-      openOcrWorkspace(image, []);
-      if (page) setTimeout(() => ocrLoadPage(image, page), 150);
+      openOcrWorkspace(image, [], page);
     });
   }
 
@@ -538,10 +560,7 @@
   //: in flight can offer the way back through this.
   function reopenOcrWorkspace() {
     if (!ocrUi.lastOpened) return false;
-    openOcrWorkspace(ocrUi.lastOpened.image, []);
-    if (ocrUi.lastOpened.page) {
-      setTimeout(() => ocrLoadPage(ocrUi.lastOpened.image, ocrUi.lastOpened.page), 150);
-    }
+    openOcrWorkspace(ocrUi.lastOpened.image, [], ocrUi.lastOpened.page);
     return true;
   }
   window.reopenOcrWorkspace = reopenOcrWorkspace;
@@ -673,5 +692,5 @@
     return { text: await res.text(), kind: "plain", source: "file" };
   }
 
-  Object.assign(window, { closeOcrWorkspace, ocrCanOpen, ocrFirstLook, ocrIsTextFile, ocrLoadPage, ocrLoadSiblings, ocrPageCounts, openPageReader });
+  Object.assign(window, { closeOcrWorkspace, ocrCanOpen, ocrFirstLook, ocrIsTextFile, ocrLoadPage, ocrLoadSiblings, ocrPageCounts, ocrPageLeft, openPageReader });
 })();
