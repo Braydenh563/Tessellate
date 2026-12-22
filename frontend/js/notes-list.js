@@ -251,7 +251,7 @@ const noteEngine = {
   opened: { id: null, terms: [] },
   body: { q: "", ids: null, pending: "" },
   live: { q: "", ids: null, pending: "" },
-  ask(slot, q, load, fail, done = renderEntries) {
+  ask(slot, q, load, fail, done = renderEntries.again) {
     if (slot.q === q) return slot.ids;
     if (slot.pending !== q) {
       slot.pending = q;
@@ -262,8 +262,8 @@ const noteEngine = {
     return null;
   },
   bodyIds(query) {
-    const text = [...query.words, ...query.phrases.map((p) => `"${p}"`), ...query.exclude.map((w) => `-${w}`)].join(" ");
-    return noteEngine.literal(noteEngine.body, text);
+    query.asked ??= [...query.words, ...query.phrases.map((p) => `"${p}"`), ...query.exclude.map((w) => `-${w}`)].join(" ");
+    return noteEngine.literal(noteEngine.body, query.asked, noteEngine.bodyAnswered);
   },
   //: The same match for a picker's words (the `[[` link menu, Attach notes): `redraw` runs when it lands.
   pick: { q: "", ids: null, pending: "" },

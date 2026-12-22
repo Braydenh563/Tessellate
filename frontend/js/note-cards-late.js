@@ -162,7 +162,7 @@ answerFilingOffer.late = (entry, meta, rowOn, options) => {
   answerFilingOffer.chips(entry, chips, rowOn, options);
   if (!chips.childElementCount) return;
   [...meta.querySelectorAll(":scope > :is(.suggested-tag, .note-meta-more)")].pop().after(chips);
-  fitNoteMetas([meta]);
+  return meta; // a longer line: `rest.read` fits every one it drew together
 };
 
 //: **A row of the list's background pages says how many links it has, not which** (`trimmed`: `/entries?light=1`; links
@@ -193,6 +193,7 @@ Object.assign(answerFilingOffer.rest, {
     for (const entry of rows) asked.add(entry);
     const whole = await apiJson(`/entries?ids=${rows.map((entry) => entry.id).join(",")}&preview=300`, { silent: true }).catch(() => []);
     const byId = new Map(whole.map((row) => [row.id, row]));
+    const longer = [];
     for (const entry of rows) {
       const draws = waiting.get(entry);
       waiting.delete(entry);
@@ -202,8 +203,9 @@ Object.assign(answerFilingOffer.rest, {
       Object.assign(entry, { links: row.links, filing_offer: row.filing_offer });
       delete entry.trimmed;
       delete entry.links_total;
-      for (const draw of draws) draw();
+      for (const draw of draws) longer.push(draw());
     }
+    fitNoteMetas(longer.filter(Boolean));
     if (waiting.size > asked.size) answerFilingOffer.rest.read();
   },
 });

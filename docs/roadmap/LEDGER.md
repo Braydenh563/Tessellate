@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 34 | 1 | 5 | 60 | 35 |
-| all | 0 | 61 | 7 | 7 | 232 | 68 |
+| general | 0 | 36 | 1 | 5 | 60 | 37 |
+| all | 0 | 63 | 7 | 7 | 232 | 70 |
 
 ## Dispatch
 
@@ -140,6 +140,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2907** `general` open, M: The Tasks add line drops a repeat written in the words. From w-l2791-1222. Evidence: tasks-view.js readTask takes slots.title; typed 'Water the fern every friday 9am', task and reminder read 'Water the fern', recurring 'none'
 - [ ] **L-general-2908** `general` open, M: Tasks: focus falls to the page after Undo on the tick or delete notice. From w-l2791-1222. Evidence: tasks-view.js send() toastAction; after ticking a task and pressing Undo document.activeElement is BODY
 - [ ] **L-general-3253** `general` open, S: Undo of a deleted goal puts it at the top of the list and drops its note links. From hunt-daily 2026-12-22. Evidence: frontend/js/goals-view.js delete Undo; src/tessellate/api/routes_goals.py create
+- [ ] **L-general-3213** `general` open, M: The first open of a board of 150 cards holds the page for 0.3 s in one step on a slow computer (1.5 s in all, half of it the Library's own idle warm). From hub 13 speed worker, 2026-12-22 (audit 1222 c3, row 35). Evidence: frontend/js/whiteboard.js:1406 openWhiteboardBoard draws every card, then wbRestoreOrFrameBoard lays them all out to frame them, in one task: 272 to 317 ms at 4x CPU, 63 ms unthrottled. The cards outside the frame could be built after the first paint
+- [ ] **L-general-3214** `general` open, M: Graph's first visit paints 2,000 notes whole twice on a slow computer, about 0.55 s each. From hub 13 speed worker, 2026-12-22 (audit 1222 c3, row 35). Evidence: frontend/js/graph-canvas-pane.js:415 gcRevealAfterBalance shows the map while gcSeatStart is still seating its names, whose end draws it again. Holding the reveal for the seating and the layout's end was tried: one paint in 2 runs of 6 at 4x, and the map showed 0.6 s later unthrottled, so it was not kept. Fetching the bundle in idle is ruled out by L-general-154, and is not the cost: no task held a script's parse
 
 ## Owner calls
 

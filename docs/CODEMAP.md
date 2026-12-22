@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10662, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17164, test files 5197, tests 34205, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10663, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17164, test files 5199, tests 34217, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10662)
+## Frontend functions (10663)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -327,33 +327,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyEntryListTabOrder` | frontend/js/notes-list-view.js:491 |
+| `applyEntryListTabOrder` | frontend/js/notes-list-view.js:496 |
 | `applyNotesViewMode` | frontend/js/notes-list-view.js:28 |
 | `captureBar` | frontend/js/notes-list-view.js:158 |
 | `captureBarPick` | frontend/js/notes-list-view.js:139 |
-| `categoryAutoDot` | frontend/js/notes-list-view.js:569 |
-| `categoryColour` | frontend/js/notes-list-view.js:577 |
-| `categoryDotColour` | frontend/js/notes-list-view.js:582 |
-| `categoryRing` | frontend/js/notes-list-view.js:524 |
-| `compareCategoryNames` | frontend/js/notes-list-view.js:649 |
-| `entryListItems` | frontend/js/notes-list-view.js:478 |
+| `categoryAutoDot` | frontend/js/notes-list-view.js:574 |
+| `categoryColour` | frontend/js/notes-list-view.js:582 |
+| `categoryDotColour` | frontend/js/notes-list-view.js:587 |
+| `categoryRing` | frontend/js/notes-list-view.js:529 |
+| `compareCategoryNames` | frontend/js/notes-list-view.js:654 |
+| `entryListItems` | frontend/js/notes-list-view.js:483 |
 | `filterNotesBy` | frontend/js/notes-list-view.js:200 |
 | `filterNotesByTag` | frontend/js/notes-list-view.js:195 |
 | `libraryVisibleRows` | frontend/js/notes-list-view.js:214 |
 | `listedNoteIds` | frontend/js/notes-list-view.js:48 |
-| `loadCategories` | frontend/js/notes-list-view.js:606 |
+| `loadCategories` | frontend/js/notes-list-view.js:611 |
 | `noteCountExcludingDrafts` | frontend/js/notes-list-view.js:185 |
 | `noteListGrownBy` | frontend/js/notes-list-view.js:246 |
-| `noteListScope` | frontend/js/notes-list-view.js:315 |
+| `noteListScope` | frontend/js/notes-list-view.js:320 |
 | `noteListed` | frontend/js/notes-list-view.js:181 |
-| `paintCategoryDot` | frontend/js/notes-list-view.js:589 |
+| `paintCategoryDot` | frontend/js/notes-list-view.js:594 |
 | `rememberNoteFilter` | frontend/js/notes-list-view.js:282 |
-| `renderEntries` | frontend/js/notes-list-view.js:322 |
-| `renderSidebar` | frontend/js/notes-list-view.js:631 |
+| `renderEntries` | frontend/js/notes-list-view.js:327 |
+| `renderSidebar` | frontend/js/notes-list-view.js:636 |
 | `resetNoteList` | frontend/js/notes-list-view.js:256 |
 | `setNotesViewMode` | frontend/js/notes-list-view.js:85 |
-| `showEntrySkeletons` | frontend/js/notes-list-view.js:674 |
-| `showSkeletons` | frontend/js/notes-list-view.js:691 |
+| `showEntrySkeletons` | frontend/js/notes-list-view.js:679 |
+| `showSkeletons` | frontend/js/notes-list-view.js:696 |
 | `toggleExpandAllRows` | frontend/js/notes-list-view.js:74 |
 | `updateExpandAllButton` | frontend/js/notes-list-view.js:54 |
 
@@ -363,7 +363,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `_loadEntries` | frontend/js/notes-list-load.js:179 |
 | `clearSkeletons` | frontend/js/notes-list-load.js:25 |
-| `dockConnectionsInRail` | frontend/js/notes-list-load.js:770 |
+| `dockConnectionsInRail` | frontend/js/notes-list-load.js:768 |
 | `ensureCardCounts` | frontend/js/notes-list-load.js:556 |
 | `ensureMapChipsFor` | frontend/js/notes-list-load.js:610 |
 | `ensureOneCardCount` | frontend/js/notes-list-load.js:567 |
@@ -373,22 +373,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `noteFold` | frontend/js/notes-list-load.js:77 |
 | `noteTopicChip` | frontend/js/notes-list-load.js:479 |
 | `notesListIdle` | frontend/js/notes-list-load.js:71 |
-| `notesRailFocusSubject` | frontend/js/notes-list-load.js:763 |
-| `notesRailHiddenByChoice` | frontend/js/notes-list-load.js:664 |
-| `notesRailSync` | frontend/js/notes-list-load.js:675 |
-| `notesRailWanted` | frontend/js/notes-list-load.js:705 |
+| `notesRailFocusSubject` | frontend/js/notes-list-load.js:761 |
+| `notesRailHiddenByChoice` | frontend/js/notes-list-load.js:662 |
+| `notesRailSync` | frontend/js/notes-list-load.js:673 |
+| `notesRailWanted` | frontend/js/notes-list-load.js:703 |
 | `paintEntriesProgress` | frontend/js/notes-list-load.js:100 |
 | `referenceCountChip` | frontend/js/notes-list-load.js:408 |
 | `referenceCountText` | frontend/js/notes-list-load.js:396 |
 | `refreshEntries` | frontend/js/notes-list-load.js:308 |
 | `reminderCountChip` | frontend/js/notes-list-load.js:451 |
 | `renderEntriesWhenShown` | frontend/js/notes-list-load.js:133 |
-| `renderNotesRail` | frontend/js/notes-list-load.js:723 |
+| `renderNotesRail` | frontend/js/notes-list-load.js:721 |
 | `scheduleEntriesProgress` | frontend/js/notes-list-load.js:148 |
-| `scheduleNotesRail` | frontend/js/notes-list-load.js:690 |
-| `setNotesRailHidden` | frontend/js/notes-list-load.js:776 |
+| `scheduleNotesRail` | frontend/js/notes-list-load.js:688 |
+| `setNotesRailHidden` | frontend/js/notes-list-load.js:774 |
 | `skeletonRemember` | frontend/js/notes-list-load.js:4 |
-| `syncNotesRailToggle` | frontend/js/notes-list-load.js:712 |
+| `syncNotesRailToggle` | frontend/js/notes-list-load.js:710 |
 | `topicRepeatsTag` | frontend/js/notes-list-load.js:473 |
 | `warmNoteFilterIndex` | frontend/js/notes-list-load.js:89 |
 
@@ -1135,15 +1135,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `activeOverlay` | frontend/js/settings-wiring.js:884 |
-| `captureCountText` | frontend/js/settings-wiring.js:1493 |
+| `captureCountText` | frontend/js/settings-wiring.js:1491 |
 | `captureShortcutKey` | frontend/js/settings-wiring.js:1210 |
 | `closeOverlaysForChord` | frontend/js/settings-wiring.js:1136 |
 | `closeShortcuts` | frontend/js/settings-wiring.js:1242 |
 | `comboFromEvent` | frontend/js/settings-wiring.js:1172 |
-| `fileDropBox` | frontend/js/settings-wiring.js:1744 |
+| `fileDropBox` | frontend/js/settings-wiring.js:1742 |
 | `hideChordGuide` | frontend/js/settings-wiring.js:1154 |
 | `inEditable` | frontend/js/settings-wiring.js:882 |
-| `loadForgottenOrder` | frontend/js/settings-wiring.js:1344 |
+| `loadForgottenOrder` | frontend/js/settings-wiring.js:1342 |
 | `loadShortcuts` | frontend/js/settings-wiring.js:1006 |
 | `localizeStaticChords` | frontend/js/settings-wiring.js:1049 |
 | `lockFail` | frontend/js/settings-wiring.js:300 |
@@ -1154,21 +1154,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `matchesShortcut` | frontend/js/settings-wiring.js:1190 |
 | `notebookLocked` | frontend/js/settings-wiring.js:557 |
 | `persistSavedSearches` | frontend/js/settings-wiring.js:54 |
-| `renderCaptureFiles` | frontend/js/settings-wiring.js:1458 |
-| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1425 |
-| `renderInstallRow` | frontend/js/settings-wiring.js:1666 |
+| `renderCaptureFiles` | frontend/js/settings-wiring.js:1456 |
+| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1423 |
+| `renderInstallRow` | frontend/js/settings-wiring.js:1664 |
 | `renderSavedSearches` | frontend/js/settings-wiring.js:17 |
 | `restampShortcutHints` | frontend/js/settings-wiring.js:1059 |
-| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1832 |
+| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1830 |
 | `saveCurrentSearch` | frontend/js/settings-wiring.js:62 |
 | `saveShortcutOverrides` | frontend/js/settings-wiring.js:1160 |
 | `savedSearches` | frontend/js/settings-wiring.js:13 |
-| `singleKeysOn` | frontend/js/settings-wiring.js:1864 |
-| `stagedImageUrl` | frontend/js/settings-wiring.js:1825 |
+| `singleKeysOn` | frontend/js/settings-wiring.js:1862 |
+| `stagedImageUrl` | frontend/js/settings-wiring.js:1823 |
 | `stampShortcutTitles` | frontend/js/settings-wiring.js:1035 |
 | `submitLockForm` | frontend/js/settings-wiring.js:340 |
-| `textCounts` | frontend/js/settings-wiring.js:1483 |
-| `wordCount` | frontend/js/settings-wiring.js:1478 |
+| `textCounts` | frontend/js/settings-wiring.js:1481 |
+| `wordCount` | frontend/js/settings-wiring.js:1476 |
 
 ### frontend/js/spaces-find.js (24)
 
@@ -6873,34 +6873,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcYield` | frontend/js/graph-canvas-render.js:573 |
 | `renderGraphCanvas` | frontend/js/graph-canvas-render.js:254 |
 
-### frontend/js/graph-canvas-scene.js (26)
+### frontend/js/graph-canvas-scene.js (27)
 
 | Name | File:line |
 |---|---|
 | `gcBands` | frontend/js/graph-canvas-scene.js:249 |
-| `gcComposeBase` | frontend/js/graph-canvas-scene.js:466 |
-| `gcDimLayer` | frontend/js/graph-canvas-scene.js:366 |
-| `gcDragBlit` | frontend/js/graph-canvas-scene.js:522 |
-| `gcDragStill` | frontend/js/graph-canvas-scene.js:506 |
-| `gcDrawComposed` | frontend/js/graph-canvas-scene.js:530 |
-| `gcDrawLight` | frontend/js/graph-canvas-scene.js:678 |
+| `gcComposeBase` | frontend/js/graph-canvas-scene.js:478 |
+| `gcDimLayer` | frontend/js/graph-canvas-scene.js:378 |
+| `gcDragBlit` | frontend/js/graph-canvas-scene.js:534 |
+| `gcDragStill` | frontend/js/graph-canvas-scene.js:518 |
+| `gcDrawComposed` | frontend/js/graph-canvas-scene.js:542 |
+| `gcDrawLight` | frontend/js/graph-canvas-scene.js:690 |
 | `gcEl` | frontend/js/graph-canvas-scene.js:18 |
 | `gcExportPng` | frontend/js/graph-canvas-scene.js:89 |
 | `gcHighlight` | frontend/js/graph-canvas-scene.js:43 |
-| `gcHoverBox` | frontend/js/graph-canvas-scene.js:388 |
-| `gcHoverLayerHide` | frontend/js/graph-canvas-scene.js:339 |
-| `gcHoverLayerPaint` | frontend/js/graph-canvas-scene.js:414 |
+| `gcHoverBox` | frontend/js/graph-canvas-scene.js:400 |
+| `gcHoverLayerHide` | frontend/js/graph-canvas-scene.js:351 |
+| `gcHoverLayerPaint` | frontend/js/graph-canvas-scene.js:426 |
 | `gcLayerBand` | frontend/js/graph-canvas-scene.js:232 |
-| `gcLightFrame` | frontend/js/graph-canvas-scene.js:666 |
-| `gcOverCanvas` | frontend/js/graph-canvas-scene.js:345 |
+| `gcLightFrame` | frontend/js/graph-canvas-scene.js:678 |
+| `gcOverCanvas` | frontend/js/graph-canvas-scene.js:357 |
 | `gcPaintLayer` | frontend/js/graph-canvas-scene.js:167 |
 | `gcRestBuild` | frontend/js/graph-canvas-scene.js:205 |
-| `gcSceneWarm` | frontend/js/graph-canvas-scene.js:290 |
+| `gcSceneWarm` | frontend/js/graph-canvas-scene.js:299 |
 | `gcSearchOver` | frontend/js/graph-canvas-scene.js:32 |
 | `gcShownAsIs` | frontend/js/graph-canvas-scene.js:261 |
 | `gcVisibleAtTime` | frontend/js/graph-canvas-scene.js:76 |
 | `gcWarmCurrent` | frontend/js/graph-canvas-scene.js:253 |
-| `gcWarmFinish` | frontend/js/graph-canvas-scene.js:313 |
+| `gcWarmFiner` | frontend/js/graph-canvas-scene.js:292 |
+| `gcWarmFinish` | frontend/js/graph-canvas-scene.js:325 |
 | `gcWarmLeftToBands` | frontend/js/graph-canvas-scene.js:269 |
 | `gcWarmStep` | frontend/js/graph-canvas-scene.js:275 |
 
@@ -8615,7 +8616,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `answerTags` | frontend/js/note-cards-late.js:88 |
 | `binNoteWithUndo` | frontend/js/note-cards-late.js:10 |
 | `deducedStrength` | frontend/js/note-cards-late.js:80 |
-| `gistRepeatsOpening` | frontend/js/note-cards-late.js:212 |
+| `gistRepeatsOpening` | frontend/js/note-cards-late.js:214 |
 | `noteIsMeeting` | frontend/js/note-cards-late.js:73 |
 
 ### frontend/js/note-edit-kept.js (8)
@@ -41945,7 +41946,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34205)
+## Tests (34217)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44099,6 +44100,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_filing_sweep.py | 2 |
 | tests/test_filing_toast_614.py | 2 |
 | tests/test_filing_words_561.py | 16 |
+| tests/test_filter_draws_once_1222.py | 7 |
 | tests/test_filter_meaning_l628.py | 7 |
 | tests/test_final_pass_bugs.py | 5 |
 | tests/test_find_every_tab.py | 3 |
@@ -44246,7 +44248,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_arc_minimap_l1500.py | 5 |
 | tests/test_graph_arc_minimap_l91_92.py | 5 |
 | tests/test_graph_attachment_click.py | 2 |
-| tests/test_graph_band_pixels_1778.py | 2 |
+| tests/test_graph_band_pixels_1778.py | 3 |
 | tests/test_graph_cache_single_flight_626.py | 3 |
 | tests/test_graph_centrality_slot.py | 3 |
 | tests/test_graph_clearance_corridor_1029.py | 2 |
@@ -44833,7 +44835,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_library_tab_leaves_board.py | 1 |
 | tests/test_library_visit_cost.py | 3 |
 | tests/test_licence_shipped.py | 4 |
-| tests/test_light_list_rows.py | 8 |
+| tests/test_light_list_rows.py | 9 |
 | tests/test_lightbox.py | 21 |
 | tests/test_lightbox_delete_leaves_1222.py | 1 |
 | tests/test_lightbox_details_1222.py | 7 |
@@ -45291,6 +45293,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_notes_filter_on_s83.py | 1 |
 | tests/test_notes_filter_private_130.py | 1 |
 | tests/test_notes_first_screenful.py | 1 |
+| tests/test_notes_first_show_1222.py | 3 |
 | tests/test_notes_gallery_414.py | 12 |
 | tests/test_notes_home_key_long_list_1222.py | 2 |
 | tests/test_notes_last_card_open.py | 2 |
@@ -47555,12 +47558,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:152 |
+| Needs hardware | docs/roadmap/LEDGER.md:154 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:144 |
+| Owner calls | docs/roadmap/LEDGER.md:146 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -47743,7 +47746,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:372 |
+| Plan session briefs | docs/roadmap/LEDGER.md:374 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -47801,27 +47804,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:388 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:472 |
+| chat | docs/roadmap/LEDGER.md:390 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:474 |
 | documents | docs/roadmap/LEDGER.md:70 |
 | documents | docs/roadmap/LEDGER.md:93 |
-| documents | docs/roadmap/LEDGER.md:412 |
+| documents | docs/roadmap/LEDGER.md:414 |
 | general | docs/roadmap/LEDGER.md:109 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:376 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:484 |
+| graph | docs/roadmap/LEDGER.md:378 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:486 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:83 |
 | mindmap | docs/roadmap/LEDGER.md:95 |
-| mindmap | docs/roadmap/LEDGER.md:424 |
+| mindmap | docs/roadmap/LEDGER.md:426 |
 | timeline | docs/roadmap/LEDGER.md:103 |
-| timeline | docs/roadmap/LEDGER.md:448 |
+| timeline | docs/roadmap/LEDGER.md:450 |
 | ui-modernisation | docs/roadmap/LEDGER.md:97 |
-| ui-modernisation | docs/roadmap/LEDGER.md:436 |
+| ui-modernisation | docs/roadmap/LEDGER.md:438 |
 | whiteboard | docs/roadmap/LEDGER.md:67 |
-| whiteboard | docs/roadmap/LEDGER.md:400 |
+| whiteboard | docs/roadmap/LEDGER.md:402 |
 | world-class | docs/roadmap/LEDGER.md:105 |
-| world-class | docs/roadmap/LEDGER.md:460 |
+| world-class | docs/roadmap/LEDGER.md:462 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
