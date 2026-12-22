@@ -672,8 +672,10 @@ async function setPreference(key, value) {
     prefsCache = await put;
     for (const id of MIRRORED_PREFS[key] || []) {
       const box = $(id);
-      if (box && box.checked !== value) box.checked = value;
+      if (box) box.checked = value;
     }
+    //: The lists behind the window say their times over again (L-general-4738).
+    if (key === "time_format") refreshActiveTab();
     if (key === "autonomous_tasks_enabled") {
       $("autonomous-settings-panel")?.classList.toggle("hidden", !value);
     }

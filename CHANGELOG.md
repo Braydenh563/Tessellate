@@ -8,6 +8,9 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Settings: every switch ends its row, on the same edge as the menus, fields and buttons beside it.
+- Phones: with the server gone, a row's ⋯ still opens its menu, and the notice that an act was not done moves to the top of the window instead of being hidden (L-ui-modernisation-2931).
+- Settings search finds a setting by the choices in its list and by its small line: "24 hour", "monday", "date format" and "startup" now lead to their rows (L-general-4739).
+- Changing Clock to 12 or 24 hour redraws the open page's times at once; the Reminders list kept the old form (L-general-4738).
 - Settings opens on the everyday pages first; filing and pictures have their own page, and the search boxes' switches are with Search and index.
 - Settings: 23 more rows (offline notice, read aloud, status bar, companion, search engine, dashboard persona and others) have Reset to default, which says what the default is and can be undone.
 - Settings, Screen saver: the preview stays in sight while its tiles fill the row; Packages names its bundles' parts; a skill's tools have plain names and a search.

@@ -106,7 +106,7 @@ def test_the_master_pause_leaves_the_model_test_alone():
 
 def test_a_worked_out_row_takes_a_verdict_and_gives_it_back(ai_client, fake_ollama):
     """L-ui-modernisation-2932: a row under Learned from your notes could be edited or deleted, never said right or wrong."""
-    note = ai_client.post("/entries", json={"content": "Sam prefers the window seat. The kettle leaks from the base."}).json()["id"]
+    note = ai_client.post("/entries", json={"content": "The batch size should stay at 32. The kettle was repaired in March by the shop on Elm Street."}).json()["id"]
     ai_client.post("/night/run", json={"budget": 2000})
     row = next(r for r in ai_client.get("/learned").json()["items"] if r["kind"] == "claim" and r["entry_id"] == note)
     done = ai_client.post(f"/learned/{row['id']}/verdict", json={"verdict": "wrong"})
@@ -115,3 +115,82 @@ def test_a_worked_out_row_takes_a_verdict_and_gives_it_back(ai_client, fake_olla
     assert ai_client.delete(f"/learned/{done.json()['id']}").status_code == 204
     assert ai_client.post(f"/learned/{row['id']}/restore").status_code == 200
     assert row["id"] in [r["id"] for r in ai_client.get("/learned").json()["items"]]
+
+
+def _node(script: str):
+    import json
+    import subprocess
+
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr[-800:]
+    return json.loads(done.stdout)
+
+
+def _function(source: str, name: str) -> str:
+    """A top-level or nested function's whole text, by its own indent."""
+    found = re.search(rf"^( *)(?:async )?function {name}\(.*?^\1}}$", source, re.M | re.S)
+    assert found, name
+    return found.group(0)
+
+
+def test_an_error_on_a_phone_is_moved_never_hidden():
+    """L-ui-modernisation-2931: a row menu gave the focus back to its ⋯ under the notice, which then went to
+    opacity 0 and stayed there: an act that was not done said nothing."""
+    body = _function(_js("status.js"), "toastYield")
+    run = """
+    const list = (...on) => { const s = new Set(on); return { s, add: (...n) => n.forEach((x) => s.add(x)), remove: (...n) => n.forEach((x) => s.delete(x)),
+      contains: (n) => s.has(n), toggle: (n, on) => (on ? s.add(n) : s.delete(n)) }; };
+    const rect = (x, y, w, h) => ({ left: x, top: y, right: x + w, bottom: y + h, width: w, height: h });
+    const out = {};
+    for (const [name, wide, kind] of [["phoneError", 390, "error"], ["phonePlain", 390, "info"], ["deskError", 1440, "error"]]) {
+      globalThis.innerWidth = wide; globalThis.innerHeight = 844;
+      const box = { id: "toast-box", children: [{ className: `toast ${kind}`, classList: list("toast", kind), getBoundingClientRect: () => rect(8, 700, 370, 110) }], classList: list(),
+        contains: () => false, offsetHeight: 110, getBoundingClientRect: () => rect(8, 700, 370, 110) };
+      globalThis.$ = (id) => (id === "toast-box" ? box : null);
+      const target = { closest: () => null, matches: () => false, getBoundingClientRect: () => rect(330, 720, 24, 24) };
+      globalThis.document = { body: {}, activeElement: target, querySelectorAll: () => [], querySelector: () => null };
+      toastYield(target);
+      out[name] = [...box.classList.s];
+    }
+    console.log(JSON.stringify(out));
+    """
+    said = _node(body + run)
+    assert said == {"phoneError": ["is-above"], "phonePlain": ["is-yielding"], "deskError": ["is-yielding"]}
+
+
+def test_a_phone_has_the_row_menus_sheet_before_the_server_can_go():
+    """2931: a row's ⋯ on a phone is drawn by a bundle fetched on first use; offline the press did nothing."""
+    assert 'matchMedia(PHONE_ACTION_SHEET).matches && ensureModule("gestureKit")' in _js("lazy-entries.js")
+
+
+def test_settings_search_reads_a_lists_choices_and_its_small_line():
+    """L-general-4739: "24 hour" is a choice of Clock, and nothing found it."""
+    body = _function(_js("settings-find.js"), "settingRowChoices")
+    run = """
+    const row = { querySelectorAll: () => ["In  searches.", "24 hour (15:05)", ...Array(60).fill("x")].map((textContent) => ({ textContent })) };
+    const el = (inRow) => ({ matches: () => true, closest: () => (inRow ? row : null) });
+    const said = settingRowChoices(el(true));
+    console.log(JSON.stringify([said.startsWith("In searches. 24 hour (15:05) x"), said.split(" x").length <= 40, settingRowChoices(el(false))]));
+    """
+    assert _node(body + run) == [True, True, ""]
+    assert "${beside}`.toLowerCase()" in _js("settings-find.js")
+    for words in ("date format", "startup start up launch"):
+        assert words in HTML
+
+
+def test_a_kept_row_is_good_for_one_clock_only():
+    """L-general-4738: the reminders list kept its rows, and their times, when the clock changed form."""
+    text = _js("row-window.js")
+    body = text[text.index("windowRows.keyed = function keyed") :]
+    body = body[: body.index("\n  };\n") + 5]
+    run = """
+    const box = { offsetParent: {} };
+    const node = () => ({ classList: { add() {}, remove() {} }, parentNode: null });
+    const rows = windowRows.keyed();
+    const draw = () => { rows.begin("open", box); const n = rows.row(1, "same", node); rows.end?.(box); return n; };
+    const a = draw(), b = draw(); choice = "24"; const c = draw();
+    console.log(JSON.stringify([a === b, b === c]));
+    """
+    setup = 'const windowRows = {}; let choice = "auto"; const clockOptions = { choice: () => choice }; const document = { activeElement: null };\n'
+    assert _node(setup + body + run) == [True, False]
+    assert 'if (key === "time_format") refreshActiveTab();' in _js("settings-panes.js")

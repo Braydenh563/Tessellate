@@ -1007,10 +1007,16 @@ function toastYield(target = document.activeElement) {
   box.classList.toggle("is-above", roomAbove());
   const spot = $("tour-spot");
   const lit = spot && !spot.classList.contains("hidden") ? spot.getBoundingClientRect() : null;
-  box.classList.toggle("is-yielding", [...box.children].some((el) => {
+  let hides = [...box.children].some((el) => {
     const b = el.getBoundingClientRect();
     return (!wide && meets(b, focused)) || (lit && meets(b, lit)) || ((area?.role == "dialog" || (!el.toastTimer && !el.classList.contains("toast-more"))) && work.some((r) => meets(b, r)));
-  }));
+  });
+  //: On a phone that hides it whole: an error goes to the top instead (L-ui-modernisation-2931).
+  if (hides && innerWidth < 600 && [...box.children].some((el) => / error/.test(el.className))) {
+    hides = false;
+    box.classList.add("is-above");
+  }
+  box.classList.toggle("is-yielding", hides);
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
 //: L-general-1767: hover or Alt draws a dimmed toast whole; clicks pass through.

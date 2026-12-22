@@ -640,7 +640,9 @@ warmOnFirst("pointerover", ".attachment-thumb, .entry-inline-image, .dash-list-t
 //: The gallery and the miniature drawer are fetched when the pointer or focus first reaches the Boards & maps sub-tab, so the press finds them in (INBOX 1772). Not the board code: running 2.3 MB just before the press would delay the first card.
 for (const type of ["pointerover", "focusin"]) for (const bundle of ["boardsGallery", "mapPreview"]) warmOnFirst(type, '#library-subtabs [data-target="library-view-whiteboard"]', bundle);
 //: Fetched when it is likely wanted, so the first chord, drop, paste or Save finds it in.
+//: The phone's ⋯ sheet too, before the server can go away (L-ui-modernisation-2931).
 setTimeout(() => ensureModule("shortcutRun"), 3000);
+setTimeout(() => matchMedia(PHONE_ACTION_SHEET).matches && ensureModule("gestureKit"), 3000);
 warmOnFirst("focusin", "#entry-content, .note-surface, #doc-editor", "captureUpload");
 installStandIns({ chatDocs: ["importChatDocuments", "keepUnreadableChatFile", "commitStagedDocuments"] });
 //: The chat list and opening a chat (chat-list.js, 2026-11-21, the gzip budget).

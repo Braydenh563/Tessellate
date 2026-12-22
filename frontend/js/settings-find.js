@@ -37,6 +37,14 @@
     return (clone.textContent || "").replace(/\s+/g, " ").trim();
   }
 
+  //: What a row says beside its label: its small line, and each choice of its list. Capped: a list of
+  //: installed models or fonts can be long, and this is read for every row.
+  function settingRowChoices(el) {
+    const row = el.matches("label, .setting-label") && el.closest(".setting-row");
+    if (!row) return "";
+    return [...row.querySelectorAll(".setting-label small, option")].slice(0, 40).map((part) => part.textContent).join(" ").replace(/\s+/g, " ").slice(0, 900);
+  }
+
   //: Every findable setting in the Settings panes, read live from the DOM (the
   //: panes are filled by JS after their first paint) and skipping what a person
   //: cannot see: a pane's own hidden state does not count, a hidden group inside it does.
@@ -109,7 +117,9 @@
       //: the words a person types, not only by its title.
       //: The row's whole text too, its helper copy included: a setting is
       //: found by what it does ("battery"), not only by its label.
-      const haystack = `${text} ${el.textContent || ""} ${el.getAttribute("title") || ""} ${el.querySelector("input, select, textarea")?.getAttribute("aria-label") || ""} ${el.dataset.keys || ""} ${el.dataset.find || ""} ${el.dataset.synonyms || ""}`.toLowerCase();
+      //: Then its row's small line and the choices of its list, below its own words: "24 hour" is a choice of Clock (L-general-4739).
+      const beside = settingRowChoices(el);
+      const haystack = `${text} ${el.textContent || ""} ${el.getAttribute("title") || ""} ${el.querySelector("input, select, textarea")?.getAttribute("aria-label") || ""} ${el.dataset.keys || ""} ${el.dataset.find || ""} ${el.dataset.synonyms || ""} ${beside}`.toLowerCase();
       rows.push({ section: name, sectionLabel, where, text, haystack, keys: el.dataset.keys || "", find: (el.dataset.find || "").toLowerCase(), synonyms: (el.dataset.synonyms || "").toLowerCase().split(/\s+/).filter(Boolean), el, isHead: el.matches("h3, h4") });
     }
     settingRowsScan.partial.delete(pane);
