@@ -748,7 +748,10 @@ def test_the_installer_page_runs_the_apps_own_installer():
         for extra_id in group.split(",")
         if extra_id
     ]
-    assert {"semantic", "voice", "documents", "pdfpages"} <= set(sent)
+    assert {"voice", "documents", "pdfpages"} <= set(sent)
+    #: Search by meaning is in the installer itself (LEDGER 2900): a box for it
+    #: would offer to download what is already there.
+    assert "semantic" not in sent
     for extra_id in sent:
         assert extra_id in extras.EXTRAS_BY_ID
 

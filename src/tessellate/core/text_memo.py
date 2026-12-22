@@ -3,10 +3,12 @@
 A function kept by a note's text (`lru`), a bounded table of rows built from notes (`Rows`) and a memo of the last
 answer (`register`) all outlive the note they read: a note made private is sealed in the database, and its words
 stayed readable here until the app closed. Each cache names itself once, where it is made; `forget` empties them all.
-It runs when a note, a document or a space is sealed (the session events at the foot), when a session's key goes
+It runs when a note, a document or a space is sealed (the session events at the foot of
+`core/database_base.py`), when a session's key goes
 (`core/vault.py`) and when the private spaces shut (`core/spacelock.py`), never cache by cache.
 
-It imports nothing of the app, so any module may use it.
+It imports the standard library only, so any module may use it, the composer's first answer included: the database
+stays out of that import (engine probe P8).
 """
 
 from __future__ import annotations
@@ -16,10 +18,6 @@ import threading
 from collections import OrderedDict
 from collections.abc import Callable
 from typing import Any, TypeVar
-
-from sqlalchemy import event
-from sqlalchemy import inspect as sa_inspect
-from sqlalchemy.orm import Session
 
 _F = TypeVar("_F", bound=Callable[..., Any])
 
@@ -79,26 +77,3 @@ def forget() -> None:
     """Empty every cache registered here."""
     for clear in _clears.copy():
         clear()
-
-
-#: `session.info` key: something was sealed in this transaction.
-_SEALED_NOW = "sealed_now"
-
-
-@event.listens_for(Session, "after_flush")
-def _row_sealed(session, flush_context):  # noqa: ANN001, ANN202
-    for obj in (*session.new, *session.dirty):
-        if getattr(obj, "is_private", False) and sa_inspect(obj).attrs["is_private"].history.has_changes():
-            session.info[_SEALED_NOW] = True
-
-
-@event.listens_for(Session, "after_commit")
-def _forget_sealed_words(session):  # noqa: ANN001, ANN202
-    """After the commit, not at the seal: until then another request still reads the plain text, and keeps it."""
-    if session.info.pop(_SEALED_NOW, False):
-        forget()
-
-
-@event.listens_for(Session, "after_soft_rollback")
-def _seal_taken_back(session, previous_transaction):  # noqa: ANN001, ANN202
-    session.info.pop(_SEALED_NOW, None)

@@ -24,10 +24,12 @@ def test_2044_code_selection_tint_is_stronger_than_accent_soft():
     assert pct >= 30  # 34 measured 1.68:1 light, 1.93:1 dark against the ground; accent-soft was 1.1
 
 
-def test_2045_code_editor_draws_a_focus_ring():
+def test_2045_code_editor_shows_its_focus():
+    """Intent moved (the design pass, 2026-12-22): a code file shows its focus with the same edge as prose, the
+    dock's line in the accent; the four-sided outline began after the gutter and read as a stray box."""
     css = _strip(_read("css/09-editor.css"))
-    m = re.search(r"\.doc-editor \.cm-editor\.doc-content-code\.cm-focused\s*\{([^}]*)\}", css)
-    assert m and "outline: 1px solid var(--accent)" in m.group(1)
+    m = re.search(r"\.doc-dock:has\(~ \.doc-panes \.doc-editor:focus-within\)\s*\{([^}]*)\}", css)
+    assert m and "border-bottom-color: var(--accent)" in m.group(1)
 
 
 def test_2046_selection_bar_goes_under_the_last_selected_line_when_it_cannot_go_above():

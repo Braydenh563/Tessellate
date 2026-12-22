@@ -66,6 +66,40 @@
   return box;
   }
 
+  //: The one line that stands for a run's steps, and its counting words.
+  function stepGroup() {
+    const el = document.createElement("details");
+    el.className = "agent-step agent-step-group";
+    el.open = true;
+    const summary = document.createElement("summary");
+    summary.className = "fold-summary";
+    const body = document.createElement("div");
+    body.className = "agent-step-group-body";
+    el.append(summary, body);
+    return { el, summary, body, count: 0, done: false };
+  }
+
+  function groupSummary(entry) {
+    const steps = `${entry.count} ${entry.count === 1 ? "step" : "steps"}`;
+    setLabel(
+      entry.summary,
+      entry.stopped
+        ? `ph:warning Stopped after ${steps}: ${entry.stopped}`
+        : entry.done
+          ? `ph:check-circle Finished ${steps}`
+          : `ph:spin Working: ${steps}`,
+    );
+  }
+
+  //: One round of an ordinary turn: kept for saving, and said by the group's line when it failed.
+  function markTurn(entry, index, state, reason, text) {
+    if (text) entry.plan.steps[index] = text;
+    entry.plan.states[index] = { state, reason };
+    if (state !== "failed" || !entry.group) return;
+    entry.group.stopped = reason || "it did not finish";
+    groupSummary(entry.group);
+  }
+
   // --- the agent's run, as an ordered timeline --------------------------------------
   // A turn used to render into three fixed slots, thinking, then every tool chip,
   // then the answer: regardless of when those things actually happened. For a
@@ -90,28 +124,12 @@
     //: tool calls behind one line, open while running, closed once the answer
     //: starts. A new group after each answer, so order stays true.
     let group = null;
-
-    const groupSummary = (entry) => {
-      const n = entry.count;
-      const word = n === 1 ? "step" : "steps";
-      setLabel(
-        entry.summary,
-        entry.done ? `ph:check-circle Finished ${n} ${word}` : `ph:spin Working: ${n} ${word}`,
-      );
-    };
+    let lastGroup = null;
 
     const ensureGroup = () => {
       if (group) return group;
-      const el = document.createElement("details");
-      el.className = "agent-step agent-step-group";
-      el.open = true;
-      const summary = document.createElement("summary");
-      summary.className = "agent-step-group-summary";
-      const body = document.createElement("div");
-      body.className = "agent-step-group-body";
-      el.append(summary, body);
-      holder.appendChild(el);
-      group = { el, summary, body, count: 0, done: false };
+      group = lastGroup = stepGroup();
+      holder.appendChild(group.el);
       groupSummary(group);
       return group;
     };
@@ -195,7 +213,19 @@
     // always shown what happened; a skill is the first thing that knows what is
     // *meant* to happen, so it says so up front (roadmap §18).
     const plans = [];
+
+    //: **An ordinary turn's rounds (`kind: "turn"`, agent.py `_TurnCard`) are the
+    //: step group's own rows.** They had a second card under it, titled with the
+    //: question the person had just sent and listing the same calls again. Now
+    //: the record is kept for saving, and the group's line says how it ended.
+    const turnPlan = (plan) => {
+      const entry = { el: lastGroup?.el || null, group: lastGroup, items: [], plan: { ...plan, steps: [...(plan.steps || [])], states: {} } };
+      plans.push(entry);
+      for (const [index, state] of Object.entries(plan.states || {})) markTurn(entry, Number(index), state.state, state.reason);
+      return null;
+    };
     const startPlan = (plan) => {
+      if (plan.kind === "turn") return turnPlan(plan);
       const el = document.createElement("details");
       el.className = "agent-step step-plan";
       el.open = true;
@@ -205,12 +235,11 @@
       // a job the user set up, "Plan fix my categories" is one the model worked out
       // just now, and confusing the two makes the skill list look like it has
       // entries nobody added.
-      //: A turn's own card (`kind: "turn"`, agent.py `_TurnCard`) is a third shape.
-      const icon = { plan: "ph:compass", turn: "ph:list-checks" }[plan.kind] || "ph:lightning";
+      const icon = plan.kind === "plan" ? "ph:compass" : "ph:lightning";
       setLabel(summary, `${icon} ${plan.skill}`);
       el.appendChild(summary);
       const items = [];
-      if (plan.steps?.length || plan.kind === "turn") {
+      if (plan.steps?.length) {
         const list = document.createElement("ol");
         list.className = "plan-steps";
         plan.steps.forEach((step, index) => {
@@ -242,14 +271,8 @@
     // A step's state, shown on the plan itself. The timeline records what
     // happened; this is the only place that says how far through it got.
     const markStep = (entry, index, state, reason, event = {}) => {
-      let item = entry.items[index];
-      //: A turn's card grows a row per round; a skill's steps are fixed.
-      if (!item && entry.plan.kind === "turn" && event.text) {
-        item = document.createElement("li");
-        entry.el.querySelector(".plan-steps")?.appendChild(item);
-        entry.items[index] = item;
-        entry.plan.steps = [...(entry.plan.steps || []), event.text];
-      }
+      if (entry.plan.kind === "turn") return markTurn(entry, index, state, reason, event.text);
+      const item = entry.items[index];
       if (!item) return;
       //: `attempt`/`of` ride along with the state so a replayed run shows the
       //: same "attempt 2 of 3" a live one did. They are only present on a
@@ -274,7 +297,7 @@
       //: `running` look like a repeat of a step that had already failed, with
       //: no sign that anything changed. `textContent`, never markup: this is
       //: model-written text.
-      if ((state === "replanned" || entry.plan.kind === "turn") && event.text) {
+      if (state === "replanned" && event.text) {
         item.textContent = event.text;
         entry.plan.steps = entry.plan.steps.map((old, i) => (i === index ? event.text : old));
       }
@@ -397,7 +420,7 @@
           //: as "skill" and a turn's as "turn"; both were dropped on reopen.
           if (["plan", "skill", "turn"].includes(step.kind) && Array.isArray(step.steps)) {
             startPlan(step);
-            if (plans.at(-1)) plans.at(-1).el.open = false;
+            if (plans.at(-1).el) plans.at(-1).el.open = false;
           } else if (step.kind === "result") {
             this.result(step);
           } else if (step.kind === "thinking" && step.text) {
@@ -501,6 +524,8 @@
         for (const node of parent.children) {
           if (node.classList.contains("agent-step-group")) {
             walk(node.querySelector(".agent-step-group-body") || node);
+            const turn = plans.find((p) => p.el === node);
+            if (turn) out.push({ kind: "plan", ...turn.plan });
             continue;
           }
           if (node.classList.contains("step-plan")) {

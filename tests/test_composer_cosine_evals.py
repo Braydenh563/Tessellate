@@ -75,7 +75,10 @@ APART = [  # different subjects in one notebook
 
 @pytest.fixture(scope="module")
 def embed():
-    model = fastembed.TextEmbedding("BAAI/bge-small-en-v1.5")
+    #: The weekly model check (model-pins.yml) names the files it is trying.
+    named = os.environ.get("TESSELLATE_EVALS_BUNDLED")
+    where = {"specific_model_path": os.path.join(named, "meaning"), "local_files_only": True} if named else {}
+    model = fastembed.TextEmbedding("BAAI/bge-small-en-v1.5", **where)
     return lambda texts: [list(v) for v in model.embed(list(texts))]
 
 

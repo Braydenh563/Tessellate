@@ -39,6 +39,7 @@ TOPIC_LEADS: dict[str, str] = {
     "capture": "Write a note in seconds, and let a local AI file and tag it for you.",
     "quick-note": "Jot a note from any tab without leaving what you are doing.",
     "quick-add": "Type a date, time or tag in plain words and see how it was read before saving.",
+    "app-packages": "Search by meaning and speech detection are in the installer, and work offline.",
     "package-models": "Dictation sizes, embedding models and LanguageTool, set up in Packages.",
     "spelling-packs": "Check spelling in French, German or Spanish with a small pack per language.",
     "answer-offers": "One-press offers at the end of an answer, and the chart a counting question gets.",

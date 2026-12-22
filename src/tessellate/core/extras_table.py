@@ -13,6 +13,7 @@ from tessellate.core.extras_model import (  # noqa: F401  (re-exported: callers 
     Extra,
     NATURAL_VOICE_VERSION,
     VAD_MODEL_VERSION,
+    VAD_PIN,
     _spell_pack_extras,
     _translate_language_extras,
     _translate_pair_downloads,
@@ -28,8 +29,6 @@ _VOICE_PLATFORMS = ("windows-x86_64", "linux-x86_64", "linux-aarch64", "macos-ar
 #: The voice, from rhasspy/piper-voices at a commit (never `main`); both files are kept as named.
 _PIPER_VOICES = "https://huggingface.co/rhasspy/piper-voices/resolve/cf910fb59f1d79ab3b625a63993a108751c6c25d/"
 
-#: Silero VAD v5.1.2 at its commit (raw files keep a path, so no `main`).
-_SILERO = "https://raw.githubusercontent.com/snakers4/silero-vad/6478567951ae5c9979ad7b234185b5515f4be7a1/"
 
 
 #: The allowlist. Adding an entry here is the only way to make something
@@ -626,9 +625,9 @@ EXTRAS: tuple[Extra, ...] = (
         ),
     ),
     #: **Speech detection (Brief 87, L691).** Silero VAD (MIT) read straight through onnxruntime: no
-    #: torch, no `silero-vad` wheel. The model is one file from snakers4/silero-vad at the commit the
-    #: v5.1.2 tag names (never `master`). **To change it:** take the new file at one commit, write its
-    #: `sha256sum` and byte size, and bump the version.
+    #: torch, no `silero-vad` wheel. The model is one file from snakers4/silero-vad at the commit its
+    #: pin names (`data/bundled_pins.json`, never `master`); the installers carry it (LEDGER 2900) and
+    #: this row fetches the same file for a source install.
     Extra(
         id="vad",
         label="Speech detection, engine (onnxruntime)",
@@ -645,21 +644,21 @@ EXTRAS: tuple[Extra, ...] = (
         label="Speech detection, model (Silero VAD)",
         short_label="Speech detection model",
         enables="The small model that tells speech from silence and noise. It is read from this "
-        "computer's data folder; nothing is sent anywhere after the download.",
-        packages=("Silero VAD v5.1.2",),
+        "computer; nothing is sent anywhere.",
+        packages=(f"Silero VAD {VAD_PIN.version}",),
         module="",
-        size="~2.3 MB download",
+        size="~2.2 MB download",
         caveat="Trained on many languages; very quiet speech and music can be missed or kept.",
         kind="download",
         version=VAD_MODEL_VERSION,
         licence="MIT",
         downloads=(
             Download(
-                url=_SILERO + "src/silero_vad/data/silero_vad.onnx",
-                sha256="2623a2953f6ff3d2c1e61740c6cdb7168133479b267dfef114a4a3cc5bdd788f",
-                size=2327524,
+                url=VAD_PIN.url(VAD_PIN.files[0]),
+                sha256=VAD_PIN.files[0].sha256,
+                size=VAD_PIN.files[0].size,
                 unpack="file",
-                members=(("", "silero_vad.onnx"),),
+                members=(("", VAD_PIN.files[0].name),),
             ),
         ),
     ),

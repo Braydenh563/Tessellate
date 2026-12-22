@@ -359,22 +359,25 @@ function renderChatEmptyState() {
   }
   //: The persona's own line and one fact from the notebook (L-chat-773), held a line high so nothing moves
   //: when `/chat/welcome` answers; gone when it has nothing to say (an empty notebook's starters say it).
+  //: The fact opens what it is about: "One reminder is due today" was a dead line of grey text.
   const fact = document.createElement("p");
-  fact.className = "muted";
+  fact.className = "muted chat-empty-fact";
   fact.dataset.welcomeFact = "";
-  fact.textContent = "\u00a0";
   empty.append(emblem, title, blurb, fact);
   apiJson("/chat/welcome").catch(() => null).then((said) => {
-    const text = [said?.line, said?.fact].filter(Boolean).join(" ");
-    if (text) fact.textContent = text;
-    else fact.remove();
+    if (!said?.line && !said?.fact) return fact.remove();
+    if (said.line) fact.append(said.line);
+    if (!said.fact) return;
+    if (!said.opens) return fact.append(" ", said.fact);
+    const due = said.opens.kind === "reminders";
+    fact.append(smallButton(`${due ? "ph:bell" : "ph:note"} ${said.fact}`, due ? "Open Reminders" : "Open this note", () => (due ? switchTab("reminders") : chatOpenActTarget(said.opens))));
   });
   //: One line about the other assistant (INBOX 224). The empty chat is where
   //: somebody asks the app a question it cannot answer from notes, "how do I
   //: turn this off", and Atlas is the one that can.
   //: Said shorter (INBOX 464 (16)): the default label named Atlas twice in
   //: one line and took two lines at 390.
-  empty.appendChild(atlasSuggestion("What can Atlas change in my notebook?", "What can you change?"));
+  const offer = empty.appendChild(atlasSuggestion("What can Atlas change in my notebook?", "What can you change?"));
   //: **The starters belong in the empty state, not in a strip above the
   //: composer.** Measured at 1440px: the welcome was a 326px column of centred
   //: text in a 1062px pane with four suggestion chips jammed against the
@@ -385,7 +388,7 @@ function renderChatEmptyState() {
   //: to know where it lives.
   const suggest = $("chat-suggest");
   if (suggest && !suggest.classList.contains("hidden")) {
-    empty.appendChild(suggest);
+    offer.before(suggest);
   } else if (suggest) {
     //: **The card is drawn at once, the starters are skeletons** (the owner,
     //: 2026-10-12: the page "appears a second or two late and all at once").
@@ -400,7 +403,7 @@ function renderChatEmptyState() {
     suggest.replaceChildren();
     suggest.classList.remove("hidden");
     showSkeletons(suggest, 4, "span");
-    empty.appendChild(suggest);
+    offer.before(suggest);
     setTimeout(() => loadChatSuggestions.pending || chatEmptySettle(empty), 0);
     setTimeout(() => chatEmptySettle(empty), 3000);
   }
@@ -463,13 +466,11 @@ function clearChatEmptyState() {
 //: of its most prominent controls, and the row read as a pile rather than as
 //: a header.
 //:
-//: Fork and Compress rows click their visible buttons, so the disabled state
-//: and handler stay in one place; Export and Delete have no button of their
-//: own (Brief 88: the hidden proxies stacked over Fork) and call theirs.
+//: Every row calls its handler: nothing here has a second button in the head
+//: (Fork and Compress stood there as two unnamed icons beside the same rows).
 function mountChatActionsMenu() {
   const host = $("chat-actions-menu");
   if (!host || host.childElementCount) return;
-  const click = (id) => () => $(id)?.click();
   host.appendChild(
     kebabMenu(
       [
@@ -478,13 +479,13 @@ function mountChatActionsMenu() {
         //: list before (menus.js).
         { label: "ph:pencil-simple Rename this chat", group: "chat", run: () => renameCurrentConversation() },
         { label: "ph:ghost Private chat", group: "chat", run: () => chatPrivateToggle() },
-        { label: "ph:git-branch Fork this chat", group: "chat", title: $("chat-fork")?.title, run: click("chat-fork") },
+        { label: "ph:git-branch Fork this chat", group: "chat", title: "Copy this chat to try another direction", run: () => chatForks("fork") },
         { label: "ph:tree-view Forks of this chat", group: "chat", run: () => chatForks("tree", chatConv?.id) },
         {
           label: "ph:arrows-in Compress the earlier messages",
           group: "chat",
-          title: $("chat-compress")?.title,
-          run: click("chat-compress"),
+          title: "Summarise the earlier messages",
+          run: () => compressChatContext(),
         },
         { ...featureModelMenuItem("chat"), group: "chat" },
         //: The way into Activity when nothing runs: its status slot appears only while something does (HR6).
@@ -559,21 +560,28 @@ async function compressChatContext() {
     toast(`Compress needs ${KEEP_RECENT_TURNS + 2} exchanges or more. This chat has ${chatConv.turns.length}.`, false, { exempt: true });
     return;
   }
-  const button = $("chat-compress");
-  setBusy(button, true, "Summarising…");
+  // The review opens at once and says it is working: the summary can take a minute.
+  const panel = $("chat-compress-panel");
+  const apply = $("chat-compress-apply");
+  $("chat-compress-text").value = "";
+  $("chat-compress-stats").textContent = "Reading the earlier messages.";
+  panel.classList.remove("hidden");
+  setBusy(apply, true, "Summarising…");
   try {
     const result = await apiJson("/chat/compress", {
       method: "POST",
       body: JSON.stringify({ history: chatConv.turns.slice(0, covered) }),
     });
-    showCompressReview(result, covered);
+    // Cancelled while it ran: the summary is not wanted any more.
+    if (!panel.classList.contains("hidden")) showCompressReview(result, covered);
   } catch (error) {
+    panel.classList.add("hidden");
     const said = error?.message || voiceLine("failed", "summarise this conversation");
     // The model being off is not a fault to report: say so and lead to the model picker.
     if (error?.status === 503) toastAction(said, "Open Settings, Models", () => openSettingsModal("models"));
     else toast(said);
   } finally {
-    setBusy(button, false);
+    setBusy(apply, false);
   }
 }
 

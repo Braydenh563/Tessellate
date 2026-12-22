@@ -308,13 +308,15 @@
     meta.insertBefore(provenance, before);
   }
 
-  //: L-general-615: a held note (nothing could file it) read only "Uncategorised"; the warn mark says it waits on you and opens the same menu.
-  function heldCategoryMark(entry, categoryChip, options) {
+  //: L-general-615: a held note (nothing could file it) read only "Uncategorised". The category chip itself says it
+  //: waits on you: "Uncategorised" and "Needs a category" side by side was one fact twice, with one menu behind both.
+  function heldCategoryMark(entry, categoryChip) {
     if (!(entry.category === "Uncategorised" && entry.filing_state !== "pending" && !entry.user_filed && categoryChip)) return;
-    const open = options.actions && entry.id && !entry.deleted_at ? () => openCategoryChipMenu(categoryChip, entry) : null;
-    const held = chip("ph:tray Needs a category", "review held-mark", open);
-    held.title = "Nothing could file it yet";
-    categoryChip.after(held);
+    categoryChip.classList.add("review", "held-mark");
+    categoryChip.querySelector(".ph-text").textContent = "Needs a category";
+    categoryChip.style.setProperty("--category-dot", "var(--warn)");
+    categoryChip.title = "Nothing could file it yet";
+    if (categoryChip.hasAttribute("aria-label")) categoryChip.setAttribute("aria-label", "Needs a category: move or manage");
   }
 
   function entryItem(entry, options = {}) {
@@ -945,7 +947,7 @@
     }
     //: Beside the category, as the high score is: how sure leads the line.
     if (confidenceChip) categoryChip ? categoryChip.after(confidenceChip) : meta.appendChild(confidenceChip);
-    heldCategoryMark(entry, categoryChip, options);
+    heldCategoryMark(entry, categoryChip);
 
     // The documents this note feeds: notes and documents are separate on purpose; this says they are about the same one.
     for (const doc of entry.documents || []) {
