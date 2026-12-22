@@ -492,7 +492,7 @@ async function downloadFromApi(path, fallbackName, unlocked = false) {
 async function offerFreshBackup(since = "") {
   try {
     const at = (stamp) => Date.parse(/Z|[+-]\d\d:\d\d$/.test(stamp) ? stamp : `${stamp}Z`);
-    const held = (await apiJson("/backups", { silent: true })).filter((copy) => !since || at(copy.created_at) >= at(since));
+    const held = (await apiJson("/backups?elsewhere=true", { silent: true })).filter((copy) => !since || at(copy.created_at) >= at(since));
     if (!held.length) return;
     const ask = `Replace older backups?\n\nKept backups made before this, with the text still readable in them: ${held.length}. A fresh backup is made first, then those are deleted, with the only copy of any note deleted since.`;
     if (!(await confirmDialog(ask, { confirmLabel: "Replace backups" }))) return;

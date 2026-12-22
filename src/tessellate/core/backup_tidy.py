@@ -7,6 +7,7 @@ import importlib
 import logging
 import shutil
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from tessellate.core import backup
@@ -43,12 +44,18 @@ def rewrite_old_pages(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
         try:
             #: Both indexes emptied and refilled: what a delete left in them before `secure-delete`.
             connection.exec_driver_sql("BEGIN IMMEDIATE")
-            importlib.import_module("tessellate.search.index_store").repopulate(connection)
-            connection.exec_driver_sql("COMMIT")
+            try:
+                importlib.import_module("tessellate.search.index_store").repopulate(connection)
+                connection.exec_driver_sql("COMMIT")
+            except Exception:
+                connection.exec_driver_sql("ROLLBACK")
+                raise
             backup.optimize_fts(connection)
             connection.exec_driver_sql("VACUUM")
-        except Exception:
-            failed.touch()
+        except Exception as exc:
+            #: A full or failing disk is not met again for a week; "database is locked" passes by itself.
+            if isinstance(exc, OSError) or any(words in str(exc) for words in ("disk is full", "disk I/O error")):
+                failed.touch()
             raise
         finally:
             connection.exec_driver_sql("PRAGMA temp_store=MEMORY")  # the pooled connection's own setting
@@ -56,6 +63,24 @@ def rewrite_old_pages(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
         connection.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)")
     failed.unlink(missing_ok=True)
     return True
+
+
+def only_elsewhere(data_dir: Path) -> list[dict]:
+    """The backups in the second folder that are not in this one (each prunes on its own), so
+    replacing older copies can offer them too."""
+    aside = backup.copy_dir(data_dir)
+    if aside is None or not aside.is_dir():
+        return []
+    here = {path.name for path in backup.backup_files(data_dir)}
+    return [
+        {"name": path.name, "created_at": datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc).isoformat()}
+        for path in sorted(aside.iterdir())
+        if path.name not in here and _ours(path.name) and path.is_file() and path.stat().st_size
+    ]
+
+
+def _ours(name: str) -> bool:
+    return name.startswith(("tessellate-", "memorymap-")) and name.endswith((".db", ".db.gz"))  # brand: keep
 
 
 def delete_named(data_dir: Path, names: list[str], fresh: str) -> tuple[int, str]:
@@ -70,19 +95,21 @@ def delete_named(data_dir: Path, names: list[str], fresh: str) -> tuple[int, str
         #: By name in each folder: the new backup's own prune may have taken it from one already.
         if name == fresh or backup.backup_path(name, data_dir) is None or Path(name).name != name:
             continue
-        if not name.startswith(("tessellate-", "memorymap-")) or not name.endswith((".db", ".db.gz")):  # brand: keep
+        if not _ours(name):
             continue
         here = folder / name
-        if here.is_file():
+        gone = here.is_file()
+        if gone:
             here.unlink()
             backup.forget_record(here)
-            deleted += 1
         if aside is not None and not trouble:
             try:
+                gone = gone or (aside / name).is_file()
                 (aside / name).unlink(missing_ok=True)
                 backup._record_path(aside / name).unlink(missing_ok=True)
             except OSError as exc:
                 trouble = f"Copies in {aside} could not be deleted: {exc.strerror or exc}."
+        deleted += gone
     return deleted, trouble
 
 

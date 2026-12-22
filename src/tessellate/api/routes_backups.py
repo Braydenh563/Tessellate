@@ -128,12 +128,14 @@ def backup_summary(name: str) -> dict:
 
 
 @router.get("/backups")
-def list_backups() -> list[dict]:
+def list_backups(elsewhere: bool = False) -> list[dict]:
     # Unchanged shape (a plain list): `keep`/the retention bounds live on
     # GET /storage instead, which already answers "what does this app keep
     # on disk and where," rather than reshaping an endpoint existing callers
     # (including this app's own tests) already treat as one.
-    return backup.list_backups(deps.get_config().data_dir)
+    #: `elsewhere`: the copies only the second folder holds too, for replacing older backups.
+    data_dir = deps.get_config().data_dir
+    return backup.list_backups(data_dir) + (backup_tidy.only_elsewhere(data_dir) if elsewhere else [])
 
 
 @router.post("/backups", status_code=201)

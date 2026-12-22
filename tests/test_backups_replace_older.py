@@ -117,3 +117,21 @@ def test_replacing_redraws_the_settings_list():
     assert said["posts"] == [["/backups/replace", {"names": ["tessellate-old.db.gz"]}]]
     assert said["redrawn"] == 1
     assert _dialog(True, settings_open=False)["redrawn"] == 0
+
+
+def test_copies_only_in_the_second_folder_are_offered_and_deleted(client, tmp_path):
+    """Retention prunes the two folders apart, so a stale copy can be in the second one alone."""
+    from tessellate.core import deps
+
+    aside = tmp_path / "second"
+    aside.mkdir()
+    deps.get_config().set_preference("backup_copy_dir", str(aside))
+    stale = "tessellate-20200101-000000.db.gz"
+    (aside / stale).write_bytes(b"old words")
+    (aside / "holiday.db.gz").write_bytes(b"not one of ours")
+    assert stale not in [c["name"] for c in client.get("/backups").json()]
+    offered = [c["name"] for c in client.get("/backups?elsewhere=true").json()]
+    assert stale in offered and "holiday.db.gz" not in offered
+    done = client.post("/backups/replace", json={"names": offered}).json()
+    assert not (aside / stale).exists() and done["deleted"] >= 1, done
+    assert (aside / "holiday.db.gz").exists()
