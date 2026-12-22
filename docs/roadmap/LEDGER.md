@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 240 | 1 | 7 | 17 | 241 |
-| all | 0 | 427 | 8 | 10 | 66 | 435 |
+| general | 0 | 235 | 1 | 7 | 17 | 236 |
+| all | 0 | 422 | 8 | 10 | 66 | 430 |
 
 ## Dispatch
 
@@ -354,7 +354,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-5400** `general` open, S: The Ctrl+P hint in the dashboard's search box reads 4.35 to 1 in the light theme, under 4.5. From w-screensavertwo-1222, bgartcontrast.js. Evidence: kbd.dash-find-keys, 1440x900, light, the art off and on
 - [ ] **L-general-4797** `general` open, M: Sync between computers does not carry the Library's pictures, so a note arrives on the other computer with a dead picture. From w-keep-1222. Evidence: entry/sync_left.py counts them as staying since 2026-12-22 and the help says so; sync_extras sends attachments only
 - [ ] **L-general-4798** `general` open, S: A Markdown export (Settings, and Export on selected notes) leaves out the pictures and files its notes point at. From w-keep-1222. Evidence: api/routes_settings_transfer.py build_markdown_export writes .md files only; the help says so since 2026-12-22, and the notebook folder carries them
-- [ ] **L-general-4799** `general` open, M: Look inside a backup shows a note's first words only and has no search; it does not list a board that is only different now, nor chats, bookmarks, contacts, goals or reminders with no note. From w-keep-1222. Evidence: entry/backup_inside.py: notes, boards gone or binned, documents, pictures, recordings; the help says so
+- [ ] **L-general-4799** `general` open, M: Look inside a backup shows a note's first words only and has no search; it does not list a board that is only different now, nor chats, bookmarks, contacts, goals or reminders with no note. From w-keep-1222. Evidence: entry/backup_inside.py: notes, boards gone or binned, documents, pictures, recordings; the help says so. The search and the reader exist, unwired, in commit 652658c45e (frontend/js/backup-notes.js, entry/backup_notes.py, its tests): fold them into this list
 - [ ] **L-general-4756** `general` open, S: A kill between two writes leaves a scratch file behind (an upload with no row, .preferences.json.*.tmp, .sync-state.json.*.tmp, reminder_token.key.tmp); sweep them at the start. From w-soak-1222. Evidence: scripts/kill_points.py, attach and settings steps: nothing written is lost
 - [ ] **L-general-4757** `general` open, S: Notes written by v0.3.2 after an upgrade sit in memorymap.db beside tessellate.db and nothing says so; offer to bring them in. From w-soak-1222. Evidence: v0.3.2 opened on a folder this version had renamed; _adopt_old_db in core/config.py returns tessellate.db and never looks
 - [ ] **L-general-4758** `general` open, M: Measure what a power cut can take: the last commits before it may be lost, though the file stays whole. From w-soak-1222. Evidence: PRAGMA synchronous=NORMAL with WAL; kill -9 cannot show it, a power cut needs a virtual disk that drops unsynced writes

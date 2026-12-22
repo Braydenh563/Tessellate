@@ -57,5 +57,14 @@
       };
     });
   }
+  //: Paper, a list brought in, a note brought back, and what an update changed.
+  paletteCommands.keepRows = () => [
+    { label: "ph:newspaper What's new", reveal: "whats-new", keywords: "whats what is new what changed changes changelog release notes latest features after update version history", about: "What changed in each version, newest first." },
+    { label: "ph:printer Print the calendar", reveal: "timeline-print", keywords: "print month week day paper pdf hard copy planner wall", about: "The month, week or day on screen, on paper or as a PDF." },
+    { label: "ph:printer Print the tasks", reveal: "tasks-print", keywords: "print to do list todo checklist paper pdf hard copy", about: "Notes, Tasks as a list with boxes to tick by hand." },
+    { label: "ph:printer Print the reminders", reveal: "reminders-print", keywords: "print reminders list due paper pdf hard copy", about: "The reminders you see, by when they are due." },
+    { label: "ph:check-square Bring in a task list", reveal: "set-import-tasks", keywords: "import todoist tasks csv to do list asana ticktick from another app", about: "A Todoist export, or any CSV with a name, a date and a project." },
+    { label: "ph:clock-counter-clockwise Take one note back from a backup", reveal: "set-backups", keywords: "restore recover lost old note look inside backup previous version", about: "Look inside, in a backup’s menu, finds the note and brings it back." },
+  ];
   Object.assign(kit, { paletteObjectRows, PALETTE_OPEN });
 })();

@@ -72,3 +72,15 @@ def put_back(session, existing: dict, keyed: Iterable, uploads_dir: Path | None,
         done[entry_id] = write_files(session, entry, only, uploads_dir)
         session.commit()
     return done
+
+
+def beside(session, entry, note, uploads_dir) -> tuple[int, list[int]]:  # noqa: ANN001
+    """What comes with a note: its files and its reminders. `(files kept, reminder ids)`."""
+    from tessellate.repo import reminders as reminder_repo
+
+    files = note.files if uploads_dir is not None else []
+    if files or note.due:
+        session.flush()  # the id the attachment rows and the reminders point at
+    if files:
+        write_files(session, entry, note, uploads_dir)
+    return len(files), [reminder_repo.create(session, entry_id=entry.id, **due).id for due in note.due]

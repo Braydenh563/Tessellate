@@ -206,38 +206,12 @@ def _handoff_url(url: str) -> str:
     return url + ("&" if "?" in url else "?") + "from=loading"
 
 
-def _port_from_env(raw: str | None = None) -> int:
-    """The port the server binds, from TESSELLATE_PORT, default 8000.
-
-    `./start.sh --port N` and `start.bat --port N` export TESSELLATE_PORT
-    rather than passing an argument, because the value has to survive the
-    launcher's own self-update re-exec and still reach this process. Before
-    this function existed the flag was a half-kept promise: the launcher
-    checked that port, opened a browser at that port, and then started a
-    server that was still hardcoded to 8000.
-
-    A junk or out-of-range value falls back to 8000 instead of raising. The
-    launcher already rejects those with `--help` and exit 2, so anything
-    that gets here came from the environment directly, and refusing to start
-    the app over a stray variable is worse than ignoring it: the person who
-    set it is not necessarily the person now trying to open their notes.
-    """
-    if raw is None:
-        raw = os.environ.get("TESSELLATE_PORT", "")
-    try:
-        port = int(str(raw).strip())
-    except (TypeError, ValueError):
-        return 8000
-    if not 1 <= port <= 65535:
-        return 8000
-    return port
-
-
 # Read once, at import, so every reader in this module sees one value even
 # if the environment changes underneath a running process. Kept as a
 # module-level name (rather than a call at each use) because that is what
 # tests/test_desktop_launcher.py monkeypatches to point the desktop paths at
 # a scratch port.
+_port_from_env = launcher_background.port_from_env
 PORT = _port_from_env()
 
 
@@ -1851,16 +1825,13 @@ def main() -> None:
 
 def _repair_unless_open() -> None:
     """`--reinstall`: clear the cached window profile, unless a running copy holds it."""
-    # **Not under a running copy.** The profile is the open window's
-    # live WebView2 folder: on Windows its files are locked, so
-    # `rmtree(ignore_errors=True)` deleted the unlocked half and left a
-    # profile that was neither the old one nor a fresh one, and the
-    # launch then only brought the running window forward. Quit, then Repair, works.
+    # **Not under a running copy.** The profile is the open window's live WebView2 folder: on Windows its
+    # files are locked, so `rmtree(ignore_errors=True)` deleted the unlocked half and left a profile neither
+    # old nor fresh, and the launch only brought the running window forward. Quit, then Repair, works.
     state, _running = _existing_instance()
     if state in ("live", "starting"):
         print(
-            "Tessellate is open, so its window cache is in use and was not "
-            "cleared. Quit it from the tray icon, then run Repair again."
+            "Tessellate is open, so its window cache is in use and was not cleared. Quit it from the tray icon, then run Repair again."
         )
     else:
         _repair_install()

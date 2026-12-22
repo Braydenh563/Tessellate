@@ -749,18 +749,6 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
     return {"notes": rows, "more": max(0, len(notes) - len(shown))}
 
 
-def _beside(session, entry, note: Imported, uploads_dir) -> tuple[int, list[int]]:  # noqa: ANN001
-    """What comes with a note: its files and its reminders. `(files kept, reminder ids)`."""
-    from tessellate.repo import reminders as reminder_repo
-
-    files = note.files if uploads_dir is not None else []
-    if files or note.due:
-        session.flush()  # the id the attachment rows and the reminders point at
-    if files:
-        import_files.write_files(session, entry, note, uploads_dir)
-    return len(files), [reminder_repo.create(session, entry_id=entry.id, **due).id for due in note.due]
-
-
 def write(session, source: str, notes: list[Imported], progress=None, uploads_dir=None, kept_as: str = "") -> dict:  # noqa: ANN001
     """Make the notes that are not already here. Returns the counts and ids.
 
@@ -796,7 +784,7 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
             seen.add(key)
             names = people_and_places(note.body)
             entry = _make(session, note, key, names)
-            files, due = _beside(session, entry, note, uploads_dir)
+            files, due = import_files.beside(session, entry, note, uploads_dir)
             attached += files
             reminders += due
             said += note.said
