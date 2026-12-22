@@ -135,7 +135,11 @@ def test_no_network_and_no_app_imports():
     assert imported("src/tessellate/ai/recognise_around.py") <= {"__future__", "re", "calendar", "datetime", "tessellate.core.lazyre"}
     for upper in ("recognise_units", "recognise_reminders", "recognise_questions"):
         got = imported(f"src/tessellate/ai/{upper}.py")
-        assert got <= {"__future__", "re", "datetime", "tessellate.core.lazyre", "tessellate.ai.recognise", "tessellate.ai.recognise_windows"}, (upper, got)
+        # tessellate.core.text_memo (2026-12-22, L-general-2440 and the sealed-note caches): a cache kept by a note's text
+        # must be one a seal can empty; held below to the standard library with no I/O, as lazyre is.
+        memo = {"tessellate.core.text_memo"} if upper == "recognise_questions" else set()
+        assert got <= {"__future__", "re", "datetime", "tessellate.core.lazyre", "tessellate.ai.recognise", "tessellate.ai.recognise_windows"} | memo, (upper, got)
+    assert imported("src/tessellate/core/text_memo.py") <= {"__future__", "collections", "collections.abc", "functools", "threading", "typing"}
     windows = imported("src/tessellate/ai/recognise_windows.py")
     assert windows <= {"__future__", "re", "datetime", "typing", "contextlib", "contextvars", "tessellate.core.lazyre", "tessellate.ai.recognise_around", "tessellate.ai.recognise_holidays", "tessellate.ai.recognise_years"}, windows
     assert imported("src/tessellate/core/lazyre.py") <= {"__future__", "re", "threading"}

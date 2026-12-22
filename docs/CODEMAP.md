@@ -34607,30 +34607,33 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `writes` | src/tessellate/core/database.py:293 |
 | `writes_total` | src/tessellate/core/database.py:298 |
 
-### src/tessellate/core/database_base.py (20)
+### src/tessellate/core/database_base.py (23)
 
 | Name | File:line |
 |---|---|
-| `Base` | src/tessellate/core/database_base.py:73 |
-| `DateTime` | src/tessellate/core/database_base.py:35 |
-| `EventFields` | src/tessellate/core/database_base.py:282 |
-| `LinkReason` | src/tessellate/core/database_base.py:121 |
-| `PackedText` | src/tessellate/core/database_base.py:292 |
-| `PermanentIds` | src/tessellate/core/database_base.py:83 |
-| `SealMe` | src/tessellate/core/database_base.py:170 |
-| `SealOrHide` | src/tessellate/core/database_base.py:175 |
-| `SealedJSON` | src/tessellate/core/database_base.py:248 |
-| `SealedList` | src/tessellate/core/database_base.py:182 |
-| `SealedText` | src/tessellate/core/database_base.py:205 |
-| `SealedTitle` | src/tessellate/core/database_base.py:273 |
-| `SealedWriteRefused` | src/tessellate/core/database_base.py:200 |
-| `WorkspaceMixin` | src/tessellate/core/database_base.py:77 |
-| `logged_thread` | src/tessellate/core/database_base.py:339 |
-| `note_private` | src/tessellate/core/database_base.py:316 |
-| `plain_reason` | src/tessellate/core/database_base.py:113 |
-| `seal_mark` | src/tessellate/core/database_base.py:187 |
-| `stamp` | src/tessellate/core/database_base.py:28 |
-| `utcnow` | src/tessellate/core/database_base.py:23 |
+| `Base` | src/tessellate/core/database_base.py:78 |
+| `DateTime` | src/tessellate/core/database_base.py:40 |
+| `EventFields` | src/tessellate/core/database_base.py:287 |
+| `LinkReason` | src/tessellate/core/database_base.py:126 |
+| `PackedText` | src/tessellate/core/database_base.py:297 |
+| `PermanentIds` | src/tessellate/core/database_base.py:88 |
+| `SealMe` | src/tessellate/core/database_base.py:175 |
+| `SealOrHide` | src/tessellate/core/database_base.py:180 |
+| `SealedJSON` | src/tessellate/core/database_base.py:253 |
+| `SealedList` | src/tessellate/core/database_base.py:187 |
+| `SealedText` | src/tessellate/core/database_base.py:210 |
+| `SealedTitle` | src/tessellate/core/database_base.py:278 |
+| `SealedWriteRefused` | src/tessellate/core/database_base.py:205 |
+| `WorkspaceMixin` | src/tessellate/core/database_base.py:82 |
+| `_forget_sealed_words` | src/tessellate/core/database_base.py:374 |
+| `_row_sealed` | src/tessellate/core/database_base.py:367 |
+| `_seal_taken_back` | src/tessellate/core/database_base.py:381 |
+| `logged_thread` | src/tessellate/core/database_base.py:344 |
+| `note_private` | src/tessellate/core/database_base.py:321 |
+| `plain_reason` | src/tessellate/core/database_base.py:118 |
+| `seal_mark` | src/tessellate/core/database_base.py:192 |
+| `stamp` | src/tessellate/core/database_base.py:33 |
+| `utcnow` | src/tessellate/core/database_base.py:28 |
 
 ### src/tessellate/core/database_contacts.py (3)
 
@@ -37425,17 +37428,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `recent` | src/tessellate/core/taskhistory.py:128 |
 | `record` | src/tessellate/core/taskhistory.py:70 |
 
-### src/tessellate/core/text_memo.py (7)
+### src/tessellate/core/text_memo.py (4)
 
 | Name | File:line |
 |---|---|
-| `Rows` | src/tessellate/core/text_memo.py:45 |
-| `_forget_sealed_words` | src/tessellate/core/text_memo.py:96 |
-| `_row_sealed` | src/tessellate/core/text_memo.py:89 |
-| `_seal_taken_back` | src/tessellate/core/text_memo.py:103 |
-| `forget` | src/tessellate/core/text_memo.py:78 |
-| `lru` | src/tessellate/core/text_memo.py:34 |
-| `register` | src/tessellate/core/text_memo.py:29 |
+| `Rows` | src/tessellate/core/text_memo.py:43 |
+| `forget` | src/tessellate/core/text_memo.py:76 |
+| `lru` | src/tessellate/core/text_memo.py:32 |
+| `register` | src/tessellate/core/text_memo.py:27 |
 
 ### src/tessellate/core/transcript.py (13)
 
