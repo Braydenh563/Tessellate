@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 5 | 0 | 1 | 2 | 5 |
 | documents | 0 | 27 | 0 | 0 | 1 | 27 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
+| ui-modernisation | 0 | 41 | 0 | 0 | 10 | 41 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 244 | 1 | 7 | 17 | 245 |
-| all | 0 | 425 | 8 | 10 | 65 | 433 |
+| all | 0 | 423 | 8 | 10 | 65 | 431 |
 
 ## Dispatch
 
@@ -126,7 +126,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-timeline-1724** `timeline` open, S: A timeline row counts links to notes in the bin, which its card does not show. From hub 13 speed worker, 2026-12-22. Evidence: src/tessellate/entry/manager.py:1110; one link to a binned note counts 1, links_for_entries_bulk returns none
 - [ ] **L-ui-modernisation-3060** `ui-modernisation` open, L: One sheet per component: move .select-opener, .icon-only, .chip and .dock each into its last sheet, then into @layer components, a component a time with computed styles compared. From design system pass 2026-12-22. Evidence: 736 class and property pairs are set in 2 or more sheets, 211 in 3 or more; the worst are .active and .ghost background in 12, .icon-only in 10, .select-opener height in 10; 80 uses of !important
 - [ ] **L-ui-modernisation-3061** `ui-modernisation` open, M: Shorten the :where(:not()) chains in the Library's sheet until each rule is plain. From design system pass 2026-12-22. Evidence: frontend/css/library-lazy.css, 360 lines with :where(:not(; 124 names that could never apply went in the same pass
-- [ ] **L-ui-modernisation-3062** `ui-modernisation` open, M: A save made offline is sent when the connection returns. From design system pass 2026-12-22. Evidence: a blind tester saved a note offline: the status said Retrying, and the note was not saved after the connection came back; reproduce first
 - [ ] **L-ui-modernisation-3063** `ui-modernisation` open, S: Bring the last odd radii, gaps and heights onto the scale, page by page. From design system pass 2026-12-22. Evidence: computed on seven tabs at 1440 light: 12 radii (five in use on more than 20 elements), 20 gaps, 12 control heights (52.9, 61.3 and 70.9 px are card rows)
 - [ ] **L-ui-modernisation-3064** `ui-modernisation` open, S: Map node icons and the active board tool's caret and focus ring reach 3:1. From design system pass 2026-12-22. Evidence: contrastui.js: 26 map node icons at 1.63 to 2.35:1, the active board tool's caret at 2.89:1, its focus ring 1.00:1 on the accent
 - [ ] **L-ui-modernisation-2930** `ui-modernisation` open, M: Stopping all learning takes two switches, Learn from what I do and Learn from your notes: give Stop learning one switch over both, and move Model bench out of that group. From L-ui-modernisation-2868, both testers. Evidence: frontend/surfaces/settings.html learned-switches-group; settings-controls-learned.js LEARNED_SWITCH_COPY
@@ -139,7 +138,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2954** `ui-modernisation` open, L: Design passes: notes, home, library, editor, chat, settings, time, boards, overlays, phone, words (w-dsgn-*-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-2956** `ui-modernisation` open, M: Every setting and tooltip shows its shortcut as the owner set it (w-shortcuts-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-2958** `ui-modernisation` open, M: Quick sketch: custom colours shown, redesign (w-sketch-1222). From owner 2026-12-22.
-- [ ] **L-ui-modernisation-2960** `ui-modernisation` open, L: DESIGN.md, tokens, recipes and structure analysed against what renders, and every fault fixed. From owner 2026-12-22, brief w-dsgn-system-1222 in .claude/briefs-1222.json.
 - [ ] **L-ui-modernisation-3065** `ui-modernisation` open, M: Titles that hold their own quote marks are quoted twice in chat answers and act lines. From dashboard pass 2026-12-22. Evidence: ai/ask_focus.py _cited, ask_claim.py:266, ask_field.py:152, ask_slot.py:166, composer_slots.py:341, board_acts.py: raw names inside a pair; quote_marks.inner_quotes is the one fix, best in a single quoted() they all call
 - [ ] **L-general-3735** `ui-modernisation` open, M: 98 CSS rules carry four or more `:not()`, the longest 32: each new button kind has to be added to them. From w-codehealth-1222. Evidence: 07-whiteboard-misc.css, 03-dashboard-widgets.css, board-lazy.css; a class for what a plain button is would end the lists
 - [ ] **L-ui-modernisation-3000** `ui-modernisation` open, S: Tour: at 900x420 the card covers part of a tall control it points at. From w-opening-1222 2026-12-22. Evidence: ux-auditor: 4883 square px of a tall control hidden; the placer already takes the least overlap
