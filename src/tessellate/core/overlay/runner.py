@@ -49,7 +49,7 @@ from tessellate.core.overlay import perches
 from tessellate.core.overlay import props
 from tessellate.core.overlay import screenwatch
 from tessellate.core.overlay import sizing
-from tessellate.core.overlay import sprites
+from tessellate.core.overlay import preload, sprites
 from tessellate.core.overlay import tween
 from tessellate.core.overlay import win32
 
@@ -777,7 +777,9 @@ class OverlayRunner:
         """On the overlay thread, once its window exists: monitors in its own
         awareness, the frames, the engine, and the first frame drawn (hidden)."""
         self.monitors = self._read_monitors()
-        spr = sprites.SpriteSet(self.look, self.frames)
+        first = self.monitors[0]
+        self.dpi = first.dpi
+        spr = preload.adopt(self.look, self.frames, self._fdpi()) or sprites.SpriteSet(self.look, self.frames)
         if spr.missing():
             raise OSError(f"overlay frames missing: {spr.missing()[:3]}")
         self.sprites = spr
@@ -786,8 +788,6 @@ class OverlayRunner:
             reduced = not self.k.animations_enabled(self.w)
             self.reduced_reason = "os" if reduced else ""
         self.reduced = reduced
-        first = self.monitors[0]
-        self.dpi = first.dpi
         self.engine = eng.Engine(
             spr.size(self._fdpi()), self.monitors, home=self.home, reduced=reduced, roam=not self.stay, roam_windows=self.roam_windows, gait=spr.gait, hang_top=spr.top_share("hang"), idle_frames=spr.idle_count(), walk_frames=spr.walk_count(), wave_frames=spr.wave_count(), extra_frames=spr.extras(), now=self.clock(), rng=self.rng,
         )

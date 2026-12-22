@@ -39,7 +39,7 @@ import time
 from typing import Any, Callable
 
 from tessellate.core import jobs
-from tessellate.core.overlay import capture, sizing
+from tessellate.core.overlay import capture, preload, sizing
 from tessellate.core.desk_companion_scripts import (  # noqa: F401  (re-exported: callers and tests read them here)
     COMPANION_ATLAS,
     COMPANION_KIND,
@@ -1804,12 +1804,20 @@ def attach(
     if factory is None and companion.overlay_note:
         companion.overlay_why = companion.overlay_note
         logger.info("desk companion: using the card window (%s)", companion.overlay_why)
+    if overlay_factory == "auto" and factory is not None and enabled():
+        jobs.thread("desk-companion-preload", _preload_frames)
     followed = _follow(main_window, companion)
     with _lock:
         _active = companion
     #: At start, so a log with no later companion line still says it was wired (INBOX 1633).
     logger.info("desk companion: attached (on=%s, follows %s)", enabled(), ", ".join(followed))
     return companion
+
+
+def _preload_frames() -> None:
+    """The saved look's pictures, read at app start so the first minimise does not wait for them (L-general-2324)."""
+    saved = _pref(LOOK_PREF, None)
+    preload.preload(saved if _drawable_look(saved) else "masculine", _system_dpi())
 
 
 def _follow(main_window: Any, companion: DeskCompanion) -> list[str]:
