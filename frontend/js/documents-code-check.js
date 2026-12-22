@@ -88,7 +88,13 @@ function docJsonErrorAt(text) {
     if (ch === "-" || (ch >= "0" && ch <= "9")) return number();
     return fail(i >= text.length ? "The text ends where a value was expected" : "Expected a value");
   };
+  //: A comma with nothing after it is marked itself, where its fix is offered.
+  const dangling = (comma) => {
+    i = comma;
+    fail("A comma with nothing after it");
+  };
   const object = () => {
+    let comma = -1;
     i += 1;
     ws();
     if (text[i] === "}") {
@@ -98,7 +104,8 @@ function docJsonErrorAt(text) {
     for (;;) {
       ws();
       if (text[i] !== '"') {
-        fail(text[i] === "}" ? "A comma with nothing after it" : "Expected a property name in double quotes");
+        if (text[i] === "}") dangling(comma);
+        fail("Expected a property name in double quotes");
       }
       string();
       ws();
@@ -107,6 +114,7 @@ function docJsonErrorAt(text) {
       value();
       ws();
       if (text[i] === ",") {
+        comma = i;
         i += 1;
         continue;
       }
@@ -118,6 +126,7 @@ function docJsonErrorAt(text) {
     }
   };
   const array = () => {
+    let comma = -1;
     i += 1;
     ws();
     if (text[i] === "]") {
@@ -126,10 +135,11 @@ function docJsonErrorAt(text) {
     }
     for (;;) {
       ws();
-      if (text[i] === "]") fail("A comma with nothing after it");
+      if (text[i] === "]") dangling(comma);
       value();
       ws();
       if (text[i] === ",") {
+        comma = i;
         i += 1;
         continue;
       }
@@ -198,6 +208,26 @@ function docTreeDiagnostics(CM, state) {
         severity: "error",
         message: text ? `Unexpected “${text.split("\n")[0]}”` : "Something is missing here",
       });
+    },
+  });
+  return found;
+}
+
+//: **A misspelt CSS property parses** (`paddding: 4px`), so the tree says
+//: nothing; the browser knows its own names. An at-rule's descriptors, custom
+//: properties and vendor prefixes are left alone.
+function docCssUnknown(CM, state, ext) {
+  if (ext !== "css") return [];
+  const found = [];
+  CM.language.syntaxTree(state).iterate({
+    enter: (node) => {
+      if (node.name === "AtRule" || found.length >= 50) return false;
+      if (node.name !== "PropertyName") return true;
+      const name = state.doc.sliceString(node.from, node.to);
+      if (!name.startsWith("-") && !CSS.supports(name, "initial")) {
+        found.push({ from: node.from, to: node.to, severity: "warning", message: `“${name}” is not a CSS property this browser knows` });
+      }
+      return true;
     },
   });
   return found;
@@ -352,7 +382,7 @@ function docCodeLintSource(CM) {
     //: task with it after the typing paused (L-documents-213: 223 ms at 4x in a 465,000-character file).
     //: CodeMirror drops the answer if the text changed meanwhile.
     await docCodeLintSource.yieldTask();
-    return found.concat(docCodeActions("indent-mix", docIndentMixFixes(text, unit, state.tabSize, ext)), docRunTestDiagnostics(state));
+    return found.concat(docCssUnknown(CM, state, ext), docCodeActions("indent-mix", docIndentMixFixes(text, unit, state.tabSize, ext)), docRunTestDiagnostics(state));
   };
 }
 
@@ -684,7 +714,15 @@ function docPyStdlibRows(modules, imports, dotted) {
   const base = imports.get(head);
   if (!base) return null;
   const full = [base, ...dotted.split(".").slice(1)].join(".");
-  return modules[full] || null;
+  const rows = modules[full];
+  if (!rows) return null;
+  //: A submodule is a name after the dot too (`os.path`), and the table keeps it as a module of its own.
+  const listed = new Set(rows.map((row) => row[0]));
+  const under = Object.keys(modules)
+    .filter((key) => key.startsWith(`${full}.`))
+    .map((key) => key.slice(full.length + 1))
+    .filter((name) => !name.includes(".") && !listed.has(name));
+  return rows.concat(under.map((name) => [name, "namespace", "", ""]));
 }
 
 function docPyStdlibSource(CM) {

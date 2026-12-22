@@ -523,7 +523,7 @@
       title.appendChild(extra.no_build ? chip("ph:prohibit Not for this computer", "item-label extras-soon") : chip("ph:hourglass Not ready yet", "item-label extras-soon"));
     } else {
       const install = smallButton("ph:download-simple Install", `Install ${extra.label}`, () => packagesInstallOne(extra));
-      if (body.running) install.title = "Waits its turn after the install in hand.";
+      if (body.running) install.title = "Installs after the current one.";
       actions.appendChild(install);
     }
     head.appendChild(actions);

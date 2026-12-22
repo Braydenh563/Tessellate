@@ -13141,6 +13141,16 @@ i.wb-library-item-thumb {
     gap: 0;
     padding-inline: 0;
   }
+  /* Beside six buttons the status has 73px: two lines, not "Stopped…". */
+  .cm-run-panel > .cm-run-head .cm-run-status:not(:empty) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    line-height: 1.3;
+    padding-inline: 0;
+    background: none;
+  }
   /* Stop with nothing running is a dead 44px the status needs. */
   .cm-run-panel > .cm-run-head > .cm-run-actions > button:disabled {
     display: none;
@@ -13221,6 +13231,11 @@ i.wb-library-item-thumb {
 /* On a phone the lane keeps its 44px from the first paint (L-documents-286):
    it used to collapse until a breakpoint or the run panel appeared, so the
    first Run moved the code from x=85 to x=129 and cut its width by 44px. */
+
+/* The muted link over the error tint was 4.46:1; the row's own ink is not. */
+.cm-run-row.is-error .cm-run-line {
+  color: inherit;
+}
 
 /* A row's "Line N" link at the target floor, as every other control. */
 .cm-run-line {

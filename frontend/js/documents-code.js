@@ -1310,7 +1310,7 @@ function docJsonFixes(text, found, unit) {
     return k;
   };
   if (found.message === "A comma with nothing after it") {
-    const comma = back(at) - 1;
+    const comma = at;
     if (text[comma] === ",") fixes.push({ name: "Remove the trailing comma", edits: [{ from: comma, to: comma + 1, insert: "" }] });
   } else if (/^Expected a comma/.test(found.message) && at < text.length && /["{[\-0-9tfn]/.test(text[at])) {
     const end = back(at);
