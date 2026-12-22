@@ -40,7 +40,9 @@ from tessellate.core.database import (
     NoteGroupMember,
     EntryRevision,
     NoteScore,
+    PromiseMark,
     Reminder,
+    ReviewCard,
     WhiteboardNode,
     WhiteboardObject,
     WhiteboardSketch,
@@ -221,6 +223,9 @@ def _delete_entry_dependents(session: Session, ids: list[int]) -> None:
     session.execute(delete(EntryBookmark).where(EntryBookmark.entry_id.in_(ids)))
     session.execute(delete(EntityMention).where(EntityMention.entry_id.in_(ids)))
     session.execute(delete(NoteScore).where(NoteScore.entry_id.in_(ids)))
+    # A review card and a promise's mark are each a hash of a sentence in the note.
+    session.execute(delete(ReviewCard).where(ReviewCard.entry_id.in_(ids)))
+    session.execute(delete(PromiseMark).where(PromiseMark.entry_id.in_(ids)))
     # KG4: a note's property index is about the note.
     session.execute(delete(EntryProperty).where(EntryProperty.entry_id.in_(ids)))
     # Section 17 row 5: the day-by-day open counts are about the note.

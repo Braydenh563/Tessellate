@@ -62,6 +62,8 @@
   //: The syntax-tree walk over one visible range.
   const DOC_LIVE_EMPHASIS = new Map([["StrongEmphasis", "cm-md-strong"], ["Emphasis", "cm-md-em"], ["Strikethrough", "cm-md-strike"]]);
   const DOC_LIVE_MARKS = new Set(["EmphasisMark", "StrikethroughMark", "CodeMark", "CodeInfo"]);
+  //: A callout's first line is its title, set as one; its last closes the box.
+  const docCalloutEdges = (line, first, node) => (line.from === first.from ? " cm-md-callout-head" : "") + (line.to >= node.to ? " cm-md-callout-end" : "");
   const docLiveTreePass = (c, d, visible) => {
     const { state, doc, ranges, widgetRevealed, touched, lineTouched, rangeRevealed, blockRevealed, gutterOn, tree, calloutSpans, hide } = c;
     const { Decoration, hidden, DocTaskWidget, DocImageWidget, DocBulletWidget, DocCalloutWidget, DocCalloutHintWidget, DocFenceLabelWidget, DocFenceCopyWidget } = d;
@@ -334,8 +336,7 @@
           for (let at = node.from; at <= node.to; ) {
             const line = doc.lineAt(at);
             let lineCls = cites && line.from === lastLine.from ? `${cls} cm-md-quote-cite` : cls;
-            //: A callout's first line is its title, set as one.
-            if (kind && line.from === first.from) lineCls += " cm-md-callout-head";
+            if (kind) lineCls += docCalloutEdges(line, first, node);
             ranges.push(Decoration.line({ class: lineCls }).range(line.from));
             if (line.to >= node.to) break;
             at = line.to + 1;
@@ -779,6 +780,7 @@
     });
   };
 
+  //: `record.cells`, its own set at the lowest precedence: a cell wraps a selection, or "Porcelain" was two grid items on one track.
   const docLiveTablesPass = (c, d) => {
     const { view, doc, sel, ranges, record, focused, touched, source, tableSeen, hide } = c;
     const { Decoration, hidden, DocTableCellWidget, DocTableResultWidget, DocTableFilterWidget, DocTableMenuWidget } = d;
@@ -882,7 +884,7 @@
             if (formula !== null) {
               ranges.push(Decoration.replace({ widget: new DocTableResultWidget(cls, formula, row.cells[c].trim()) }).range(span.from, span.to));
             } else if (span.to > span.from) {
-              ranges.push(Decoration.mark({ class: cls }).range(span.from, span.to));
+              record.cells.push(Decoration.mark({ class: cls }).range(span.from, span.to));
             } else {
               ranges.push(Decoration.widget({ widget: new DocTableCellWidget(cls) }).range(span.from));
             }
@@ -1052,7 +1054,7 @@
   //: `[from, to, revealed]`) and whether anything read the caret's exact
   //: position rather than "touched or not" (`selFree`: a table's active cell
   //: and its menu row do), which is what lets a caret move skip the rebuild.
-  function docLiveBuild(d, view, record = { probes: [], selFree: true }) {
+  function docLiveBuild(d, view, record = { probes: [], cells: [], selFree: true }) {
     const { Decoration, syntaxTree, hidden } = d;
     const state = view.state;
     const doc = state.doc;
@@ -1343,8 +1345,9 @@
           this.modHeld({ type: "blur" });
         }
         rebuild(view) {
-          this.record = { probes: [], selFree: true };
+          this.record = { probes: [], cells: [], selFree: true };
           this.decorations = docLiveBuild(d, view, this.record);
+          this.cells = Decoration.set(this.record.cells, true);
           this.visible = docLiveVisibleOf(view);
         }
         //: The paragraph's decorations built again from a view that sees only its lines, laid
@@ -1361,7 +1364,7 @@
             probes.push(update.changes.mapPos(was[i], -1), update.changes.mapPos(was[i + 1], 1), was[i + 2]);
           }
           if (!docLiveRevealSame(probes, update.state.selection.ranges)) return false;
-          const record = { probes: [], selFree: true };
+          const record = { probes: [], cells: [], selFree: true };
           const part = docLiveBuild(
             d,
             { state: update.state, hasFocus: view.hasFocus, dom: view.dom, contentDOM: view.contentDOM, visibleRanges: [region], viewport: region },
@@ -1378,6 +1381,7 @@
             add,
             sort: true,
           });
+          this.cells = this.cells.map(update.changes); //: a patch never touches a table (`docLivePatchRegion`)
           this.record = { probes: probes.concat(record.probes), selFree: this.record.selFree && record.selFree };
           this.visible = docLiveVisibleOf(view);
           return true;
@@ -1428,6 +1432,7 @@
       },
       {
         decorations: (plugin) => plugin.decorations,
+        provide: (plugin) => CM.state.Prec.lowest(EditorView.decorations.of((view) => view.plugin(plugin)?.cells || Decoration.none)),
         eventHandlers: {
           mousedown: docLiveMousedown,
         },
@@ -1593,14 +1598,14 @@
       box.setSelectionRange(at, at + body.length);
       finishMarkdownEdit(box, "doc-content");
     };
-    //: A menu beside each of the List and Numbered buttons (the kebab recipe), mounted once.
+    //: List's and Numbered's styles, each as its button's own arrow (the kebab recipe), mounted once.
     const mount = () => {
       if (typeof kebabMenu !== "function") return;
       for (const [md, [label, rows]] of Object.entries(MENUS)) {
         const button = document.querySelector(`#doc-toolbar [data-md="${md}"]`);
         if (!button || button.nextElementSibling?.classList.contains("doc-list-styles")) continue;
         const wrap = kebabMenu(rows.map(([style, words, example]) => ({ label: words, title: example, run: () => apply(style) })), label);
-        wrap.classList.add("doc-list-styles");
+        wrap.classList.add("doc-list-styles"); wrap.querySelector?.(".ph-dots-three")?.classList.replace("ph-dots-three", "ph-caret-down");
         button.after(wrap);
       }
     };

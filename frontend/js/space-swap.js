@@ -64,6 +64,7 @@
       if (list) {
         list.replaceChildren();
         $("empty-message")?.classList.add("hidden");
+        $("browse")?.classList.remove("is-notebook-empty");
         $("no-match-message")?.classList.add("hidden");
         if (typeof showEntrySkeletons === "function") showEntrySkeletons();
       }

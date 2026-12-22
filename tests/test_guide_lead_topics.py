@@ -65,7 +65,7 @@ LEADS = [
     ("how do I dictate a note", "voice"),
     ("how do I record a meeting", "meetings"),
     ("how do I lock the app", "lock|security"),
-    ("how do I change my password", "security|lock"),
+    ("how do I change my password", "change-password"),
     ("how do I tag a note", "tags-categories"),
     ("how do I make a document", "documents"),
     ("how do I check spelling", "spelling-check"),

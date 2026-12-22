@@ -44,7 +44,7 @@ globalThis.smallButton = () => ({{}});
 const WIDGET_STALL_MS = 20000;
 {_fn("mountWidgetBody")}
 {YIELD}
-const body = () => ({{ isConnected: true, children: [], querySelector: () => null, replaceChildren() {{}} }});
+const body = () => ({{ isConnected: true, children: [], textContent: "drawn", querySelector: () => null, replaceChildren() {{}} }});
 const at = [];
 const widget = (n) => ({{ render: () => at.push([n, task]) }});
 (async () => {{

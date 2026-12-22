@@ -19,7 +19,7 @@ from typing import Iterator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import crypto
+from tessellate.core import crypto, text_memo
 from tessellate.core.database import LinkReason, Vault, utcnow
 
 # Set on unlock, cleared on lock. Deliberately module-level: this app is
@@ -122,7 +122,7 @@ def is_granted(token: str | None) -> bool:
 
 #: Told which sessions ended (None: every one), so what a job was handed for
 #: a session goes with it (`docreader.forget_sessions`, SECURITY.md T28).
-ended_hooks: list[Callable[[list[str] | None], None]] = []
+ended_hooks: list[Callable[[list[str] | None], None]] = [lambda _tokens: text_memo.forget()]
 
 
 def _ended(tokens: list[str] | None) -> None:

@@ -656,7 +656,8 @@
     if ($("doc-code-side-resize").tabIndex === 0) return side;
     const min = 240;
     const apply = (width) => {
-      const room = $("doc-source-wrap")?.getBoundingClientRect().width || window.innerWidth;
+      //: The panes' width, not the wrapper's: in Split the wrapper has no box.
+      const room = $("doc-panes")?.getBoundingClientRect().width || window.innerWidth;
       const px = Math.min(Math.max(Math.round(width), min), Math.max(min, Math.round(room * 0.5)));
       side.style.flexBasis = `${px}px`;
       prefs.set("docCodeSideWidth", String(px));

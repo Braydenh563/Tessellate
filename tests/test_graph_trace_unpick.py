@@ -53,7 +53,7 @@ def test_a_second_click_on_either_end_unpicks_it() -> None:
 
 
 def test_every_chip_has_its_own_clear_button() -> None:
-    body = GRAPH[GRAPH.index("const chip = (node, role, which)") :]
+    body = GRAPH[GRAPH.index("const chip = (node, which)") :]
     body = body[: body.index("\n  };")]
     assert "att-chip-x" in body and "unpickTraceEnd(which)" in body
 

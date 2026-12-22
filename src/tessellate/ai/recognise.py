@@ -36,7 +36,7 @@ from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
-from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS
+from tessellate.ai.recognise_units import bare_prices as bare_prices, COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS
 from tessellate.ai.recognise_around import only_window_leftover
 from tessellate.ai.recognise_days import counted_days, dotted_clocks, in_part, parts_alone, said_half
 from tessellate.ai.recognise_holidays import with_holiday_year

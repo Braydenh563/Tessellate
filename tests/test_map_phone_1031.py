@@ -19,8 +19,7 @@ from tests._css_paths import FORMER_10, sheets
 ROOT = Path(__file__).resolve().parents[1]
 WB = frontend_text("whiteboard.js")
 MAP = frontend_text("whiteboard-map.js") + frontend_text("whiteboard-map-record.js")  # L-whiteboard-49: the Undo-recorded commands moved to whiteboard-map-record.js
-SELECTS = (ROOT / "frontend" / "js" / "sheets-selects.js").read_text(encoding="utf-8")
-MISC = (ROOT / "frontend" / "css" / "board-lazy.css").read_text(encoding="utf-8")
+LAZY = (ROOT / "frontend" / "css" / "board-lazy.css").read_text(encoding="utf-8")
 RESPONSIVE = sheets(*FORMER_10)
 
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
@@ -74,10 +73,13 @@ def test_the_frame_uses_the_scales_and_a_tidy_that_spills_frames_a_narrow_canvas
     assert "wbMapSpillsOffCanvas()) wbFrameSpilledMap();" in MAP
 
 
-def test_the_boards_picker_face_is_the_name_alone_on_a_phone():
-    assert "opt.dataset.faceNarrow = board.title;" in WB
-    assert "option.dataset.faceNarrow" in SELECTS and "(max-width: 599.98px)" in SELECTS
-    assert "#wb-map-chip {\n    display: none;" in MISC
+def test_the_boards_picker_face_is_the_name_alone():
+    """The name had to lose its kind and count on a phone; design-boards 1222 gives every width that face,
+    with the kind as the row's icon and the count as a chip that goes first where the name needs the room."""
+    assert "opt.textContent = board.title;" in WB
+    assert 'opt.dataset.icon = isMap ? "tree-structure" : "squares-four";' in WB
+    rule = LAZY[LAZY.index("@media (max-width: 76rem) {\n  #wb-board-count,") :]
+    assert "display: none;" in rule[: rule.index("}")]
 
 
 def test_the_notes_list_ends_above_the_floating_button():
@@ -113,7 +115,9 @@ def test_a_new_map_takes_keyboard_focus_on_its_canvas():
     boards = frontend_text("whiteboard-boards.js")
     start = boards.index("// Selected, so Tab works on the very first")
     body = boards[start : start + 2200]
-    assert 'getElementById("whiteboard-container")?.focus({ preventScroll: true })' in body
+    # Through the active board's own instance since 4895e91b69; after the root is selected, so Tab grows from it.
+    assert "wbInstances.container()?.focus({ preventScroll: true });" in body
+    assert body.index('selectWbItem("object", root.id)') < body.index("wbInstances.container()?.focus(")
 
 
 def test_the_board_selection_bar_goes_below_when_above_would_lie_on_another_topic():

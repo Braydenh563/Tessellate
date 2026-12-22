@@ -43,6 +43,7 @@ const NAMES = ['hf.co/unsloth/Qwen3-GGUF:Q4', 'hf.co/bartowski/Llama-GGUF:Q4', '
       s.innerHTML = '<option value="">Inherited: gemma3:4b</option>' + names.map((n) => `<option value="${n}">${n}</option>`).join('');
     }, NAMES);
     await page.waitForTimeout(500);
+    await page.locator('#chat-dock-more-btn').click();
     await page.locator('#chat-feature-model ~ button.select-opener').click();
     await page.waitForTimeout(800);
     out.menus[height] = await page.evaluate(() => {

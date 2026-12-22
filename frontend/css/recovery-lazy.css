@@ -23,13 +23,21 @@
 }
 
 .lock-forgot-card .dialog-head-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: var(--text-h3);
 }
 
-/* The two paths fill the width as equal halves, so neither reads as the
-   default and both labels fit at 390. */
+/* The two paths fill the width, each as wide as its own words: equal halves
+   broke "I have my recovery key" over two lines at 390 (2026-12-22). */
 .seg.lock-forgot-seg {
   margin-bottom: var(--space-3);
+}
+
+.seg.lock-forgot-seg > button {
+  flex: 1 1 auto;
+  padding-inline: var(--space-2);
 }
 
 .lock-forgot-seg > button {

@@ -450,7 +450,15 @@ main { max-width: none; margin: 0; }
     return finished;
   }
 
-  //: The one step before the browser's dialog: four choices and Print.
+  //: The one step before the browser's dialog: the format, its page and Print.
+  //: What each format can carry, and what it gives: a file with no pages (Markdown, plain text) has no page rows and no sheet, HTML carries the style, Word the page and the style, PDF all of it.
+  docPrintSetupDialog.kinds = {
+    pdf: { carries: ["size", "orientation", "margin", "style", "numbers", "sheet"], says: "Opens your browser's print window, which prints or saves a PDF." },
+    docx: { carries: ["size", "orientation", "margin", "style", "sheet"], says: "A .docx for Word, Pages or LibreOffice." },
+    html: { carries: ["style"], says: "One web page, pictures included, that opens in any browser." },
+    md: { carries: [], says: "The document as you typed it, markdown and all." },
+    txt: { carries: [], says: "The words alone, with no markdown." },
+  };
   function docPrintSetupDialog(format = "pdf") {
     return new Promise((resolve) => {
       const setup = { ...docPrintSetupRead(), format };
@@ -558,11 +566,11 @@ main { max-width: none; margin: 0; }
       numbers.append(box, words);
       const foot = document.createElement("div");
       foot.className = "row space-dialog-actions";
-      //: What each format can carry: a file with no pages (Markdown, plain text) has no page rows and no sheet, HTML carries the style, Word the page and the style, PDF all of it.
-      const carries = { pdf: ["size", "orientation", "margin", "style", "numbers", "sheet"], docx: ["size", "orientation", "margin", "style", "sheet"], html: ["style"], md: [], txt: [] };
       function showFormat() {
-        for (const row of body.querySelectorAll("[data-key]")) if (row.dataset.key !== "format") row.classList.toggle("hidden", !carries[setup.format].includes(row.dataset.key));
-        sheet.classList.toggle("hidden", !carries[setup.format].includes("sheet"));
+        const { carries, says: line } = docPrintSetupDialog.kinds[setup.format];
+        for (const row of body.querySelectorAll("[data-key]")) if (row.dataset.key !== "format") row.classList.toggle("hidden", !carries.includes(row.dataset.key));
+        sheet.classList.toggle("hidden", !carries.includes("sheet"));
+        says.textContent = line;
         setLabel(go, setup.format === "pdf" ? "ph:printer Print" : "ph:download-simple Download");
       }
       const cancel = document.createElement("button");
@@ -575,18 +583,22 @@ main { max-width: none; margin: 0; }
       go.id = "doc-print-go";
       go.addEventListener("click", () => close(true));
       foot.append(cancel, go);
-      const body = document.createElement("div");
-      body.className = "doc-print-body";
-      body.append(
+      //: The sheet stands beside its choices, not above them: stacked, the dialog was taller than a laptop's window and
+      //: opened scrolled to its foot, with the format and the preview out of sight.
+      const [body, form] = ["doc-print-split", "doc-print-form"].map((name) => Object.assign(document.createElement("div"), { className: name }));
+      form.append(
         ...(docIsCodeFile() ? [] : [seg("Format", "format", [["pdf", "PDF"], ["docx", "Word"], ["html", "HTML"], ["md", "Markdown"], ["txt", "Plain text"]])]),
         seg("Page size", "size", [["A4", "A4"], ["Letter", "Letter"]]),
         seg("Orientation", "orientation", [["portrait", "Portrait"], ["landscape", "Landscape"]]),
         seg("Margins", "margin", [["narrow", "Narrow"], ["normal", "Normal"], ["wide", "Wide"]]),
         seg("Style", "style", [["plain", "Plain"], ["report", "Report"], ["academic", "Academic"]]),
         numbers,
-        ...extra.nodes,
+        extra.node,
       );
-      body.prepend(sheet);
+      const says = document.createElement("p");
+      says.className = "muted text-sm doc-print-says";
+      form.querySelector('[data-key="format"]')?.after(says);
+      body.append(sheet, form);
       showFormat();
       paintSheet();
       card.append(dialogHead("Print or export", () => close(false)), body, foot);
@@ -594,7 +606,7 @@ main { max-width: none; margin: 0; }
       wireBackdropClose(overlay, () => close(false));
       document.addEventListener("keydown", onKey, true);
       document.body.appendChild(overlay);
-      go.focus();
+      go.focus({ preventScroll: true });
     }).then((setup) => {
       if (!setup) return null;
       try {

@@ -139,7 +139,11 @@ def test_no_network_and_no_app_imports():
         assert got <= {"__future__", "re", "datetime", "calendar", "typing", "tessellate.core.lazyre", "tessellate.ai.recognise_windows", "tessellate.ai.recognise_around", "tessellate.ai.recognise_holidays"}, (lower, got)
     for upper in ("recognise_units", "recognise_reminders", "recognise_questions"):
         got = imported(f"src/tessellate/ai/{upper}.py")
-        assert got <= {"__future__", "re", "datetime", "calendar", "tessellate.core.lazyre", "tessellate.ai.recognise", "tessellate.ai.recognise_windows", "tessellate.ai.recognise_repeats", "tessellate.ai.recognise_days"}, (upper, got)
+        # tessellate.core.text_memo (2026-12-22, L-general-2440 and the sealed-note caches): a cache kept by a note's text
+        # must be one a seal can empty; held below to the standard library with no I/O, as lazyre is.
+        memo = {"tessellate.core.text_memo"} if upper == "recognise_questions" else set()
+        assert got <= {"__future__", "re", "datetime", "calendar", "tessellate.core.lazyre", "tessellate.ai.recognise", "tessellate.ai.recognise_windows", "tessellate.ai.recognise_repeats", "tessellate.ai.recognise_days"} | memo, (upper, got)
+    assert imported("src/tessellate/core/text_memo.py") <= {"__future__", "collections", "collections.abc", "functools", "threading", "typing"}
     windows = imported("src/tessellate/ai/recognise_windows.py")
     assert windows <= {"__future__", "re", "datetime", "typing", "contextlib", "contextvars", "tessellate.core.lazyre", "tessellate.ai.recognise_around", "tessellate.ai.recognise_holidays", "tessellate.ai.recognise_years"}, windows
     assert imported("src/tessellate/core/lazyre.py") <= {"__future__", "re", "threading"}
@@ -334,3 +338,13 @@ def test_the_fact_layer_has_no_quantity_pattern_of_its_own():
     from tessellate.ai import factgraph
 
     assert not hasattr(factgraph, "_QUANTITY")
+
+
+def test_a_stay_a_timed_distance_and_a_bare_price_are_read_here():
+    """Moved in from ask_focus, ask_sentence and composer_money (one reader): what each reads, and what it leaves."""
+    assert recognise_units.stay_length("Staying at the Harbour Lodge for 4 nights.") == "4 nights"
+    assert recognise_units.stay_length("Four nights at the lodge") == ""
+    assert recognise_units.timed_distance("Ran 5k in 25 minutes") == ("m", 5000.0, 1500)
+    assert recognise_units.timed_distance("20 laps in 18:30") == ("lap", 20.0, 1110)
+    assert recognise_units.timed_distance("ran for 25 minutes") is None
+    assert [v for v, _a, _b in recognise_units.bare_prices("Paid electricity 84.20, rent 1,250.00, ran 10.50 km, 3 apples")] == [84.2, 1250.0]

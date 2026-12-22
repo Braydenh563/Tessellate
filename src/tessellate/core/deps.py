@@ -21,7 +21,7 @@ from fastapi import HTTPException, Request
 from sqlalchemy.exc import DatabaseError
 from sqlalchemy.orm import Session
 
-from tessellate.core import embedmodels, jobruns, spacelock, stream_steps
+from tessellate.core import bundled, embedmodels, jobruns, spacelock, stream_steps
 from tessellate.core.config import ConfigManager
 from tessellate.core import board_thumbs, sealed_files, vault
 from tessellate.core.database import Entry
@@ -362,6 +362,7 @@ def _embedding_model_in_use(repo: str) -> bool:
 
 embedmodels.set_in_use_check(_embedding_model_in_use)
 embedmodels.set_token_source(lambda: get_config().get_preference("hf_token", ""))
+bundled.set_off_source(lambda: get_config().get_preference("bundled_off", []))
 
 
 #: The ids of the spaces that exist, so a request header is checked without a

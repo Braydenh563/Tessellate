@@ -828,23 +828,22 @@
   //: nested: the shared scope is capped (test_global_scope_ratchet).
   function replyRecordCards(list, entries, info, scored) {
     const byId = new Map((entries || []).map((entry) => [String(entry.id), entry]));
-    //: Three lines, then Show more (the note card's own toggle when it drew one).
     const excerpt = (li) => {
       const body = li.querySelector(":scope > .entry-content");
-      if (!body || li.querySelector(":scope > .entry-more")) return;
+      if (!body) return;
+      //: Three lines, then Show more. The picture goes under the words before the clamp is read (its copy is CSS-hidden).
+      if (body.querySelector(".thumb-wrap, img.entry-inline-image")) body.after(...li.querySelectorAll(":scope > .entry-title > img.entry-row-thumb"));
+      body.after(...body.querySelectorAll(":scope > img.entry-row-thumb"));
+      if (li.querySelector(":scope > .entry-more") || !body.textContent.trim()) return; // long already, or a picture only
       body.classList.add("entry-clamped");
-      const more = document.createElement("button");
-      more.type = "button";
-      more.className = "entry-more";
-      more.textContent = "Show more";
+      const more = Object.assign(document.createElement("button"), { type: "button", className: "entry-more", textContent: "Show more" });
       more.addEventListener("click", (event) => {
         event.stopPropagation();
         const clamped = body.classList.toggle("entry-clamped");
         more.textContent = clamped ? "Show more" : "Show less";
       });
-      body.after(more, ...body.querySelectorAll(":scope > img.entry-row-thumb"));
-      //: Measured, not guessed, by the note card's own observer: a card drawn in
-      //: a hidden tab reads 0 and waits, and a text that fits loses its button.
+      body.after(more);
+      //: The note card's own observer measures: a hidden tab reads 0 and waits, a text that fits loses its button.
       body.unclip = () => {
         noteClampFit.unobserve(body);
         body.classList.remove("entry-clamped");

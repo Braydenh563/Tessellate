@@ -11,9 +11,10 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import _visible
-from tessellate.core import deps
+from tessellate.core import deps, text_memo
 from tessellate.core.config import on_users_clock
 from tessellate.core.database import Category, Entry, writes
+from tessellate.core.read_scope import scope
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import reminders as reminder_repo
 
@@ -31,10 +32,11 @@ def _shaped(rows: list[tuple]) -> list[dict]:
 #: chats at 1,200 notes made `GET /statistics` 2.4 s. Rows, not the shaped dicts, so no caller can change what the next
 #: turn reads.
 _POOL_MEMO: dict = {}
+text_memo.register(_POOL_MEMO.clear)
 
 
 def _notes(session: Session) -> list[dict]:
-    key = (str(session.get_bind().url), writes(Entry), writes(Category))
+    key = (scope(session), writes(Entry), writes(Category))
     rows = _POOL_MEMO.get("rows")
     if _POOL_MEMO.get("key") != key or rows is None:
         rows = chat_pool_repo.newest_notes_with_category(session, tuple(_visible()), NOTE_LIMIT)

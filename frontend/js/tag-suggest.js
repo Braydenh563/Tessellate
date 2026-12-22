@@ -345,7 +345,7 @@ async function openNoteTagPopover(entry, anchor) {
   const menu = kebabMenu(
     [off
       ? { label: "ph:arrow-counter-clockwise Suggest tags for this note again", title: "Show suggested tags on this note again", run: () => { closeNoteTagPopover(); answerSuggestedTags(entry, { mute: false }); } }
-      : { label: "ph:bell-slash Don't suggest tags for this note", title: "Stop suggesting tags here", description: "Stop suggesting tags on this note; you can turn them back on from this menu", run: () => { closeNoteTagPopover(); answerSuggestedTags(entry, { mute: true }); } }],
+      : { label: "ph:bell-slash Don't suggest tags for this note", title: "Stop suggesting tags here", description: "Stop suggesting tags on this note; you can turn them back on from this menu", run: () => { closeNoteTagPopover(); answerSuggestedTags(entry, { mute: true }); } }, ...adaptPace.rows("tag")],
     "Tag suggestions for this note"
   );
   const closeBtn = document.createElement("button");

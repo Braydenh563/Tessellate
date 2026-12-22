@@ -183,6 +183,11 @@ def _opened(yes: str, line: str) -> str:
     return f"{yes}{line}" if yes else f"{line[:1].upper()}{line[1:]}"
 
 
+def asks_for_one(typed: str) -> bool:
+    """"Did I set a reminder for the dentist": whether one named reminder is asked after, not a list of them."""
+    return _SET_NAMED.match(" ".join(str(typed or "").split())) is not None
+
+
 def _named(ctx: Ctx, asked: str, yes: str) -> Reply | None:
     """The reminder those words name and when it is due; None when none is, except that "did I set one" is told no."""
     if asked.lower().split()[-1] in _ANY_ONE or composer_plan.window(asked, ctx.now.date()):

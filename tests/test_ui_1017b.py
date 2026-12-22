@@ -16,19 +16,18 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = index_html_text()
 
 
-def test_b01_first_steps_stay_reachable_in_a_menu_and_the_bell():
-    """A setup popup was closed by accident with no way back. The dashboard dock
-    has a Get started menu and the bell's first row is the same checklist."""
+def test_b01_first_steps_stay_reachable_from_customise_and_the_bell():
+    """A setup popup was closed by accident with no way back. Customise brings the
+    card back and the bell's first row is the same checklist. Intent moved
+    2026-12-22: the dock's own menu, a second list of the steps the card under it
+    already showed, is gone; the ways back are not."""
     first = frontend_text("first-run.js")
     assert "function getStartedSteps(" in first
-    assert "function getStartedItems(" in first
     assert "function firstStepsBellRow(" in first
-    assert "async function renderGetStarted(" in first
-    steps = first[first.index("async function renderFirstSteps(") :]
-    assert steps.index("renderGetStarted();") < steps.index("firstStepsState()"), "drawn whether or not the card is"
-    assert "renderFirstSteps(host, skip)" in frontend_text("dashboard.js")
-    assert 'id="dash-start"' in INDEX
-    assert INDEX.index('id="dash-start"') < INDEX.index('id="dash-customise"')
+    dash = frontend_text("dashboard.js")
+    items = dash[dash.index("function dashCustomiseItems(") :].split("\n}\n")[0]
+    assert "Show first steps" in items and "getStartedShow()" in items
+    assert 'id="dash-start"' not in INDEX and "renderGetStarted" not in first + dash
     notif = frontend_text("notifications.js")
     assert "firstStepsBellRow" in notif
 

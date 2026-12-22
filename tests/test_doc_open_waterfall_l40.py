@@ -31,5 +31,5 @@ def test_a_pending_save_still_comes_first():
     """The same document, saved and then fetched, is the saved one: the early
     ask is only made when nothing is waiting to be saved."""
     body = _body()
-    assert "const early = docDirty ? null :" in body
+    assert "const early = docDirty || docSaveQueue.inFlight ? null :" in body  # a save still going out waits too (L-documents-2121)
     assert "const doc = await (early ||" in body

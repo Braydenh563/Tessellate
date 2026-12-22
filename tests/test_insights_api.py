@@ -347,7 +347,7 @@ def test_all_tags_cache_is_scoped_to_the_notebook_it_was_built_from(app_state, s
     from tessellate.repo import tags as tags_repo
 
     fingerprint = tags_repo._tag_fingerprint(session)
-    assert str(app_state.data_dir) in fingerprint
+    assert str(app_state.data_dir) in fingerprint[0][0]  # the notebook's own file, named first in `scope`
     tags_repo.reset_tag_cache()
 
 

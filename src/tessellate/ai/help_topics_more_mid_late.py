@@ -60,7 +60,7 @@ MID_LATE_TOPICS.extend(
             "id": "sign-in",
             "keywords": ("signing in", "sign in", "password when the app opens", "ask for a password", "open without a password", "skip the password", "no password on open"),
             "body": (
-                "Settings, Account & security, Signing in. Ask for a password when the app opens is on by "
+                "Settings, Account & security, Signing in and locking. Ask for a password when the app opens is on by "
                 "default. Turned off, the app opens on this computer without asking; another device on your "
                 "network still needs the password, and so do private notes, which stay encrypted and ask for "
                 "it when you open one. Turning it off asks for your current password. The app is single-user: "
@@ -77,13 +77,17 @@ MID_LATE_TOPICS.extend(
             ),
             "body": (
                 "Notes, Tasks shows every checklist line in your notes as one list. "
+                "Drag a task by its grip (or Alt+Up and Alt+Down, or Move up in its menu) to reorder it; "
+                "its details hold a priority and free-text notes; Atlas can add, tick, "
+                "park, rename, prioritise and delete tasks. "
                 "A task is a line written as - [ ] something; a box indented under it "
                 "is its sub-task; the note that holds them is the project, named by its "
                 "first line. New task adds to your Inbox (a note headed Inbox, made with "
                 "the first task); New project makes a note with its first task; the add "
                 "row on a card adds a task to that note, and Enter keeps the field for the "
                 "next one. Words like fri 3pm set the due time, shown as chips before you "
-                "press Enter, and !high or !low sets the priority. Ticking a box edits the "
+                "press Enter; the row's priority picker (or !high or !low typed) sets the "
+                "priority. Ticking a box edits the "
                 "note, kept in its History, and its toast has Undo. Click a task for its "
                 "details: words, due, priority, sub-tasks and the project to move it to. "
                 "Keys: n a new task, x ticks, the arrows move, Delete removes. "
@@ -91,9 +95,37 @@ MID_LATE_TOPICS.extend(
                 "(shown as the task's due time; ticking either ticks the other) or parks "
                 "it for Someday, which writes #someday on the line; a note tagged someday "
                 "parks all of its tasks. The bar shows Open, Someday or Done. Private "
-                "notes stay out of the list. Ask Atlas to list, add, tick or park a "
-                "task by its words, such as tick off the book flights task; it edits "
-                "the note as the tab does and asks first."
+                "notes stay out of the list. Ask Atlas to list, add, tick, park, rename, "
+                "delete or prioritise a task by its words, such as tick off the book "
+                "flights task; it edits the note as the tab does and asks first."
+            ),
+            "badge": {"label": "Notes", "tab": "notes"},
+        },
+        #: ai/promises.py, promises-view.js.
+        {
+            "id": "promises",
+            "keywords": (
+                "promises", "promise", "what do i owe", "who owes me", "owed", "waiting on", "borrowed", "lent",
+                "commitments", "follow up with someone", "i said i would", "between me and",
+            ),
+            "body": (
+                "Notes, Promises lists what you owe people and what they owe you, read out "
+                "of the sentences you already write: I told Lena I'd send her two case "
+                "studies, still waiting on Tom for the budget, borrowed Dan's drill, Priya "
+                "to test the wording. No model is used and nothing is copied: a row is the "
+                "sentence, and pressing it opens the note there. "
+                "When a later note says it happened (Sent Priya the scope) the promise "
+                "moves to Settled with that sentence beside it. One raised in more than "
+                "one note is marked Came up again, one with a day shows when it is due, "
+                "and one nobody has mentioned for two months moves to Gone quiet. "
+                "Tick one when it is done; a tick box in its note is ticked too. Press a "
+                "name for everything between you and that person. The row's menu has Remind "
+                "me and Set aside, for a row that is not a promise. Every change has Undo. "
+                "Private and archived notes ask for nothing. "
+                "Ask or Chat answer from the same list, with or without a model: what do I "
+                "owe people, what am I waiting on, what's outstanding with Priya, what have "
+                "I borrowed, did I ever send Lena the case studies. A reminder that names a "
+                "person brings what is open between you in its Brief."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -120,9 +152,9 @@ MID_LATE_TOPICS.extend(
         #: L-general-749: ai/briefing.py, Settings, General, Briefing.
         {
             "id": "briefing",
-            "keywords": ("briefing", "morning briefing", "daily briefing", "schedule a briefing", "brief me", "weekday briefing", "what is due today"),
+            "keywords": ("briefing", "morning briefing", "daily briefing", "daily brief", "schedule a briefing", "brief me", "weekday briefing", "what is due today"),
             "body": (
-                "Settings, General, Briefing writes a chat for you on a schedule: never (the "
+                "Settings, General, Notifications and briefing. A briefing is a chat written for you on a schedule: never (the "
                 "default), every day, on weekdays or every Monday, at the time you pick. It "
                 "lists what is due today, what is overdue and which notes changed since the "
                 "last one, and is kept in Chat titled with the day. It is written once when "

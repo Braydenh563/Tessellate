@@ -18,6 +18,14 @@ def test_bar_drops_in_on_hover_and_focus():
     assert '#status-bar:is(:hover, :focus-within' in CSS
 
 
+def test_hidden_bar_keeps_a_height_of_its_own():
+    """`--status-bar-h` is 0 while it hides, and the bar took its height from it: 1px, dropping in showed nothing (measured 399 to 400 at 640x400)."""
+    body = CSS.split('[data-status-hide="on"] #status-bar {')[1].split("}")[0]
+    assert "height: calc(var(--status-h) + var(--space-3));" in body
+    assert "z-index: calc(var(--layer-bar) - 1);" in body, "the closed drawer's edge covered the AI dot at 640"
+    assert "@media (hover: none)" in CSS and '$("status-bar").tabIndex = -1;' in JS, "a finger sets no hover: a tap focuses the bar"
+
+
 def test_settings_toggle_wired():
     assert 'id="status-autohide-toggle"' in SETTINGS
     assert '"status-autohide-toggle"' in ROWS

@@ -97,8 +97,7 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-stacking.js", //: After whiteboard.js: stacking order, layer order and bulk move; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-bar.js", //: After whiteboard.js: the selection bar and context strip; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-commands.js",
-    "/js/whiteboard-library.js",
-    "/js/whiteboard-library-layers.js", //: The layers panel, out of whiteboard-library.js (L-world-class-914 size cap), sharing `WbLibraryKit`.
+    "/js/whiteboard-library-state.js", //: What the board reads of the sidebar before the `boardSide` bundle is in (L-whiteboard-2500).
     //: The New board dialog and every template's picture (INBOX 715).
     "/js/whiteboard-templates.js",
     "/js/whiteboard-format.js",
@@ -124,7 +123,6 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-effects.js", //: Text shadow, glass, a picture fill, mirroring and the status bar; joins `wbFmtState` (whiteboard-format.js), names whiteboard.js at run time only.
     "/js/whiteboard-pdf.js", //: A PDF dropped on a board, placed as pages or kept as one object; joins `wbFmtState`, names whiteboard.js at run time only.
     "/js/whiteboard-shape-table.js", //: The table of JS-drawn shapes (cylinder, cube, step...): the picker rows, resize and draw.io words; joins `wbFmtState`.
-    "/js/whiteboard-library-more.js", //: The shape picker and Replace with a library shape; names whiteboard.js and whiteboard-library.js at run time only.
     "/js/whiteboard-interchange.js",
     "/js/whiteboard-interchange-drawio.js", //: The draw.io reader and writer, out of whiteboard-interchange.js (L-world-class-914 size cap), sharing `WbInterchangeKit`.
     "/js/whiteboard-convert.js", //: GraphML, Miro, PlantUML and EMF in, through the server, and the board as PlantUML text out; joins `wbFmtState`, names whiteboard-interchange.js at run time only.
@@ -157,7 +155,7 @@ Object.assign(LAZY_MODULES, {
   //: One anatomy for every popup: the head's glyph, the glyph tab row, the bordered card (INBOX 1478).
   popupAnatomy: ["/css/popup-anatomy-lazy.css", "/js/popup-glyph.js"],
   //: Every popup panel draggable by its head and resizable from its corner (INBOX 1427): see panel-movable.js.
-  panelMovable: ["/css/panel-movable-lazy.css", "/js/panel-movable.js", "/js/panel-stacking.js"],
+  panelMovable: ["/css/panel-movable-lazy.css", "/js/panel-movable.js", "/js/panel-stacking.js", "/js/panel-edges.js"],
   //: The activity panel and the run folds it shares with Settings, Tasks (task-steps.js).
   activity: ["/css/agent-runs-lazy.css", "/js/task-steps.js", "/js/activity-runs.js", "/js/activity-panel.js"],
   //: The "/" popup's argument helper: chips and one live line once a command is chosen (L-chat-854).
@@ -187,7 +185,9 @@ Object.assign(LAZY_MODULES, {
   //: The generative background's styles and runtime (bg-art.js, 20 KB gzipped):
   //: only a notebook with the art on, or an open Appearance grid, needs them.
   bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js"],
-  dashArt: ["/js/dash-art-still.js", "/js/dash-art.js"],
+  //: The hero's menu and its clock's look (dash-hero.js), after the dashboard's first draw.
+  dashHero: ["/css/dash-hero-lazy.css", "/js/dash-hero.js"],
+  dashArt: ["/css/dash-art-lazy.css", "/js/dash-art-still.js", "/js/dash-art-sky.js", "/js/dash-art-touch.js", "/js/dash-art.js"],
   //: The Appearance quick panel (appearance-panel.js, INBOX 1435).
   appearancePanel: ["/css/appearance-panel-lazy.css", "/css/appearance-panel-own-lazy.css", "/js/appearance-panel.js"],
   //: Settings, Appearance, Glass controls: the icon buttons' glass, fetched only while the switch is on.
@@ -267,7 +267,7 @@ Object.assign(LAZY_MODULES, {
   //: boot path runs them, so they come with the first gesture; what boot reads synchronously is skills-boot.js.
   skills: ["/js/sheets-selects-late.js", "/js/skills.js"],
   //: The Timeline (timeline.js, timeline-scrubber.js; L-general-153): its tab's first press brings it.
-  timeline: ["/js/timeline.js", "/js/timeline-scrubber.js"],
+  timeline: ["/js/timeline.js", "/js/timeline-rows.js", "/js/timeline-scrubber.js"],
   //: The popup agent (palette.js; L-general-153): Ctrl+K, the status bar's agent button and the drop of files come with the first gesture; what boot reads synchronously is palette-boot.js.
   palette: ["/js/palette.js"],
   //: The "/" and "[[" menu (editor.js; L-general-153): the first selection bar, inline AI or note box brings it, as does the library bundle; editor-boot.js is what boot reads.
@@ -278,6 +278,13 @@ Object.assign(LAZY_MODULES, {
   captureAskMore: ["/js/sheets-selects-late.js", "/js/editor.js", "/js/capture-ask-more.js"],
 });
 Object.assign(LAZY_MODULES, {
+  //: The board's sidebar, layers and shape picker (L-whiteboard-2500), fetched by the first use of any of them.
+  boardSide: [
+    ...LAZY_MODULES.boards,
+    "/js/whiteboard-library.js",
+    "/js/whiteboard-library-layers.js", //: The layers panel, out of whiteboard-library.js (L-world-class-914 size cap), sharing `WbLibraryKit`.
+    "/js/whiteboard-library-more.js", //: The shape picker and Replace with a library shape.
+  ],
   //: The board's ink (L-whiteboard-145, owner 2026-12-21): the smoothed pen, shape clean-up and replay, out of the first board open.
   //: `wbInkWarm` (whiteboard-caps.js) fetches it on a drawing tool, the first ink or hollow-ended line a render meets, and a stroke's end.
   boardInk: [
@@ -588,6 +595,13 @@ installStandIns({ chatList: ["loadConversationList", "openConversation"] });
 //: Forking a chat and the tree of its forks (chat-forks.js, L-chat-1654): fetched on the first press.
 LAZY_MODULES.chatForks = ["/css/chat-forks-lazy.css", "/js/chat-forks.js"];
 installStandIns({ chatForks: ["chatForks"] });
+//: Asking about a passage, from the selection bar and the OCR workspace: a press, so not boot bytes.
+installStandIns({
+  askHistory: ["attachSelectionContext"],
+});
+//: Notes, Promises (promises-view.js): the drawn check and the chips are the Tasks view's.
+LAZY_MODULES.reminders = ["/css/reminders-lazy.css"];
+LAZY_MODULES.promisesView = ["/css/goals-lazy.css", "/css/promises-lazy.css", "/js/list-kit.js", "/js/promises-view.js"];
 //: The lock screen's prompt mode (lock-prompt.js): every caller asks after a press, so it is fetched then, not at boot (BOOT_ELEMENTS_CAP).
 LAZY_MODULES.lockPrompt = ["/js/lock-prompt.js"];
 installStandIns({ lockPrompt: ["askPasswordPrompt"] });

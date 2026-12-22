@@ -170,7 +170,8 @@ def test_a_heavy_tab_shows_its_shape_while_its_code_loads():
     assert switch.count("tabPlaceholder(lazyPage, false)") == 2
     assert "drawing = renderGraph();" in switch and "drawing = loadLibrary();" in switch
     css = "\n".join(CSS[n] for n in ("00-tokens-shell.css", "07-whiteboard-misc.css", "characters-lazy.css"))
-    assert ".tab-page.tab-loading > :not(.tab-placeholder) {" in css
+    #: L-general-780: the page's direct children are named; `:not()` there restyled the whole pane on each change.
+    assert ".tab-page.tab-loading > .tab-part {" in css
     assert ".tab-page > .tab-placeholder.tab-placeholder-leaving {" in css
 
 

@@ -228,6 +228,17 @@
         if (event.target.closest(by)) form.dataset.dueByHand = "1";
       });
     }
+    //: One entry at a time: More options hides the sentence box, so its words go into the
+    //: Reminder field, and back when it closes. Words already there are never overwritten.
+    $("reminder-more").addEventListener("toggle", (event) => {
+      const boxes = [$("reminder-magic"), $("reminder-text")];
+      const [from, to] = event.target.open ? boxes : boxes.reverse();
+      setLabel($("reminder-magic-status"), "");
+      if (!from.value.trim() || to.value.trim()) return;
+      to.value = from.value.replace(/\s+/g, " ").trim();
+      from.value = "";
+      for (const box of [from, to]) box.dispatchEvent(new Event("input", { bubbles: true }));
+    });
   });
 
   quickAddAttach.edit = { apply: qaEditApply, draw: qaEditDraw, formAsks: qaFormAsks };

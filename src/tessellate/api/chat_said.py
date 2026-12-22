@@ -13,7 +13,6 @@ from __future__ import annotations
 import json
 import logging
 import re
-from collections import OrderedDict
 from collections.abc import Iterator
 from datetime import datetime
 from sqlalchemy import or_
@@ -30,7 +29,7 @@ from tessellate.api import chat_extra, chat_items, chat_pool_linked, chat_recent
 from tessellate.api.chat_cited import _RELATED_LIMIT, _closing_name
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _composed, _meta_event
 from tessellate.api.chat_meta import meta_event
-from tessellate.core import clock, deps, private_turn, question_seal
+from tessellate.core import clock, deps, private_turn, question_seal, text_memo
 from tessellate.core.config import user_now
 from tessellate.core.database import AskTurn, Conversation, like_escape, LIKE_ESCAPE
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -702,10 +701,7 @@ def _chart_line(req: _StreamRequest) -> str:
 #: "tell me more" reads the rows the answer before it wrote instead of
 #: answering up to three earlier questions again over the same notes (second
 #: eye F8: four reads of every note on a "more" turn).
-_ROWS_KEPT: OrderedDict[tuple, list] = OrderedDict()
-
-
-_ROWS_LIMIT = 24
+_ROWS_KEPT = text_memo.Rows(24)
 
 
 def _rows_key(question: str, current: list, today) -> tuple:  # noqa: ANN001
@@ -715,9 +711,7 @@ def _rows_key(question: str, current: list, today) -> tuple:  # noqa: ANN001
 def _remember_rows(question: str, current: list, today, result: dict) -> None:  # noqa: ANN001
     if private_turn.active():
         return  # a private question is not kept, not even in memory
-    _ROWS_KEPT[_rows_key(question, current, today)] = list(result.get("grounding") or [])
-    while len(_ROWS_KEPT) > _ROWS_LIMIT:
-        _ROWS_KEPT.popitem(last=False)
+    _ROWS_KEPT.put(_rows_key(question, current, today), list(result.get("grounding") or []))
 
 
 def _asked_before(req: _StreamRequest) -> list[str]:
@@ -913,7 +907,7 @@ def _composed_lines(req: _StreamRequest, events: list[dict]) -> list[str]:
     """A turn the app answers itself, whole: the status, a meta line marking it
     composed (the Ask box labels it "Composed from your notes, no AI"), the
     events, done."""
-    events = list(events)
+    events = chat_pool_linked.named_events(req.session, events)
     meta = meta_event(search_mode="command", ollama_running=bool(req.ollama.is_running()), composed=True, raw_results=chat_pool_linked.listed_by(req.session, events))
     events = events if req.skill else composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), history=req.history, own=lambda: chat_recent.own_asks(req.session)).apply(events)
     return [json.dumps(e) + "\n" for e in ({"type": "status", "stage": "searching"}, meta, *events, {"type": "done"})]

@@ -56,6 +56,7 @@ const document = {
 const wbStudy = { on: false };
 function wbMapStudySyncBar() {}
 function wbPresentShow() {}
+function wbAnnounce() {}
 function kebabMenu(items) {
   const wrap = new El("span"); wrap.className = "menu-wrap";
   const opener = new El("button"); opener.replaceChildren = function () { this.children = []; };

@@ -33,6 +33,7 @@ before.
 from __future__ import annotations
 
 import contextvars
+import copy
 import difflib
 import re
 import sys
@@ -46,6 +47,7 @@ from tessellate.ai import composer_frame, note_recency, plain_words, spelling, s
 from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer, _plural, _tags_of, _visible  # noqa: F401
 from tessellate.core.database import Category, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
+from tessellate.core.read_scope import scope
 from tessellate.entry import manager
 from tessellate.entry import private_board
 from tessellate.repo import study as study_repo
@@ -519,7 +521,7 @@ def _notes_per_category(session: Session) -> StatAnswer:
     if not rows:
         return StatAnswer("categories", "None of your notes are filed in a category yet.")
     total = stats_ranked.total_notes(session)
-    return StatAnswer("categories", f"Notes per category: {_plural(len(rows), 'category')} hold {total} notes, {rows[0][0]} the most with {rows[0][1]}.",
+    return StatAnswer("categories", f"Notes per category: {stats_ranked.each(list(rows))}.",
                       stats_ranked.ranked(session, "category", list(rows), total))
 
 
@@ -1243,7 +1245,7 @@ def _notes_fingerprint(session: Session) -> tuple:
 
 def _note_pass(session: Session, zone) -> tuple[int, int, Counter]:  # noqa: ANN001
     """(words, distinct tags, notes made per "YYYY-MM") over the live notes."""
-    key = (str(session.get_bind().url), session.info.get("workspace_id"), str(zone))
+    key = (scope(session), str(zone))
     seen = _notes_fingerprint(session)
     held = _PASS_CACHE.get(key)
     if held and held[0] == seen:
@@ -1408,7 +1410,21 @@ def week_review(session: Session, now: datetime, first_day: int = 0) -> dict:
     """This week so far against the whole of last week (Screen Time's shape):
     notes made, words written in them, reminders ticked off. "Done" is when
     the tick was made (`Reminder.done_at`); one ticked before that column
-    existed has no week, so it is in neither."""
+    existed has no week, so it is in neither. Kept until a note, an edit or a reminder is written, or the day
+    turns (L-general-2440: under load each Statistics call counted three weeks' texts again)."""
+    written = (writes(Entry), writes(EntryRevision), writes(Reminder))
+    key = (scope(session), written, now.date(), str(now.utcoffset()), first_day)
+    found = _WEEK_MEMO.get("found")
+    if _WEEK_MEMO.get("key") != key or found is None:
+        found = _week_review(session, now, first_day)
+        _WEEK_MEMO.update(key=key, found=found)
+    return copy.deepcopy(found)
+
+
+_WEEK_MEMO: dict = {}
+
+
+def _week_review(session: Session, now: datetime, first_day: int) -> dict:
     this = week_start(now, first_day)
     last = this - timedelta(days=7)
     return {

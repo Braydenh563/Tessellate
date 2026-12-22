@@ -27,7 +27,8 @@
     }
     const number = document.createElement("strong");
     number.className = "stats-tile-value";
-    number.textContent = Number(value || 0).toLocaleString();
+    //: A reading that is already words ("15.7 GB") is shown as it is (Settings draws these too).
+    number.textContent = typeof value === "string" ? value : Number(value || 0).toLocaleString();
     const name = document.createElement("span");
     name.className = "muted stats-tile-label";
     name.textContent = label;
@@ -57,6 +58,24 @@
     //: where a click on the tile goes (none: the tile only counts).
     for (const [value, one, many = one, go] of pairs) grid.appendChild(statsTile(value, value === 1 ? one : many, go));
     return grid;
+  }
+
+  //: A list a person scans (feature names): chips, the first twelve, the rest one press away.
+  function statsChips(names, limit = 12) {
+    const row = document.createElement("div");
+    row.className = "stats-chips";
+    const draw = (all) => {
+      row.replaceChildren(...(all ? names : names.slice(0, limit)).map((name) => chip(name)));
+      if (names.length <= limit) return;
+      const more = smallButton(all ? "Show fewer" : `Show all (${names.length})`, all ? "Show the first ones only" : "Show every one", () => {
+        draw(!all);
+        row.querySelector("button").focus();
+      });
+      more.setAttribute("aria-expanded", String(all));
+      row.appendChild(more);
+    };
+    draw(false);
+    return row;
   }
 
   function statsChart(chart) {
@@ -302,9 +321,8 @@
     if (unused && unused.length) {
       const line = document.createElement("p");
       line.className = "muted stats-unused";
-      const names = unused.map((name) => labels[name] || name);
-      line.textContent = `Not used lately: ${names.slice(0, 12).join(", ")}${names.length > 12 ? `, and ${names.length - 12} more` : ""}.`;
-      section.appendChild(line);
+      line.textContent = "Not used lately";
+      section.append(line, statsChips(unused.map((name) => labels[name] || name)));
     }
     return section;
   }
@@ -524,6 +542,12 @@
     tip.append("Not used lately: ", smallButton(label, `Open ${label}`, () => statsOpenFeature(offer)));
     foot.before(tip);
   }
+
+  //: Settings draws with these too (What you use, the health readings, the hardware), so
+  //: they hang on the one object this file already shares rather than on new globals.
+  statsCard.tiles = statsTiles;
+  statsCard.chips = statsChips;
+  statsCard.openFeature = statsOpenFeature;
 
   Object.assign(window, { openStatistics, renderWeekWidget, statsCard });
 })();

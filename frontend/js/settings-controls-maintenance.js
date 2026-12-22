@@ -32,9 +32,9 @@
       return;
     }
     for (const button of buttons) button.disabled = false;
-    //: The installer's copy has no .venv to rebuild: no button, and the '?'
+    //: The installer's copy has no .venv to rebuild: no row, and the '?'
     //: says its Repair shortcut is the way.
-    $("maintenance-reinstall").classList.toggle("hidden", !state.source);
+    $("maintenance-reinstall").closest(".setting-row").classList.toggle("hidden", !state.source);
     $("maintenance-reinstall-row").classList.toggle("hidden", !(state.source && state.reinstall_pending));
     $("maintenance-uninstall").dataset.plan = JSON.stringify(state.uninstall || {});
     maintenanceSay("");

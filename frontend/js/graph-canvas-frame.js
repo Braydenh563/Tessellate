@@ -660,5 +660,19 @@
     return { x, left: x - padX, align: "left" };
   }
 
-  Object.assign(GC, { gcTreemapWidth, gcWholeShift, gcTreemapSeat, gcArcSky, gcDraw, gcLodInk, gcTreePath });
+  //: The notes best-connected first, kept until the notes or the links are replaced.
+  function gcDegreeOrder(s, degree) {
+    const c = s._degreeOrder;
+    if (c && c.nodes === s.nodes && c.adj === s.adj && c.n === s.nodes.length && c.e === s.edges.length) return c;
+    const order = s.nodes.slice().sort((a, b) => degree(b) - degree(a));
+    s._degreeOrder = { nodes: s.nodes, adj: s.adj, n: s.nodes.length, e: s.edges.length, order, degrees: order.map(degree) };
+    return s._degreeOrder;
+  }
+
+  function gcDrawnOrder(drawn, degree) {
+    const order = drawn.slice().sort((a, b) => degree(b) - degree(a));
+    return { order, degrees: order.map(degree) };
+  }
+
+  Object.assign(GC, { gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcWholeShift, gcTreemapSeat, gcArcSky, gcDraw, gcLodInk, gcTreePath });
 })();

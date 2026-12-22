@@ -571,7 +571,7 @@
     const look = folderLook(name);
     const chip = document.createElement("button");
     chip.type = "button";
-    chip.dataset.folder = name;
+    chip.dataset.folder = chip.dataset.chip = name;
     chip.className = `library-chip bookmark-folder-chip${active ? " active" : ""}`;
     withLook(chip, look.color);
     chip.setAttribute("aria-pressed", active ? "true" : "false");
@@ -606,8 +606,10 @@
     const list = $("bookmark-list");
     const mode = view();
     list?.classList.toggle("is-cards", mode === "cards");
-    const select = $("bookmark-view");
-    if (select && select.value !== mode) select.value = mode;
+    for (const button of $("bookmark-view")?.children || []) {
+      button.classList.toggle("active", button.dataset.view === mode);
+      button.setAttribute("aria-pressed", String(button.dataset.view === mode));
+    }
   }
 
   //: Two addresses are the same link when they differ only in scheme, a leading www, case, a trailing slash,
@@ -725,12 +727,12 @@
   };
 
   onDomReady(() => {
-    const select = $("bookmark-view");
-    if (!select) return;
-    select.value = view();
-    select.addEventListener("change", () => {
-      prefs.set(VIEW_KEY, select.value);
+    $("bookmark-view")?.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-view]");
+      if (!button) return;
+      prefs.set(VIEW_KEY, button.dataset.view);
       applyView();
     });
+    applyView();
   });
 })();

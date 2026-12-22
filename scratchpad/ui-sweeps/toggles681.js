@@ -2,7 +2,6 @@
 // trigger found on each tab twice with a real mouse and asserts it is closed
 // after the second press; then the same with Enter on the keyboard.
 //   BASE=http://127.0.0.1:8823 [THEME=dark] [TABS=notes,library] node scratchpad/ui-sweeps/toggles681.js
-// (INBOX 680, the Settings sidebar follow, is in settingsfollow680.js.)
 const { boot } = require('./lib.js');
 const TABS = ['notes', 'dashboard', 'chat', 'graph', 'library', 'documents', 'timeline', 'reminders', 'board', 'map', 'settings:appearance', 'settings:models', 'settings:privacy', 'settings:system'];
 const SKIP = '#tab-bar *, #tab-bar-more *, .tab-more *';

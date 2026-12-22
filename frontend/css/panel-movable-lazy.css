@@ -23,6 +23,96 @@
     flex: 1 1 auto;
     max-height: none;
   }
+  /* **A sheet's body follows its panel** (the owner, 2026-12-22: "I put the
+     templates panel on the side but it just cut half of it off"). The host
+     inside the card names its own width, which is right while the card fits
+     round it and wrong once the card has a size of its own: measured at 1440
+     by 900, all fifteen hosts kept 480 to 736px in a 370px panel. A sized card
+     is a column: the head and the actions stay put, the host fills the rest
+     and scrolls, and it is the container the rules below ask about, since the
+     window's width says nothing about a docked panel's. */
+  .sheet-card.panel-sized-w > sheet-host.space-dialog {
+    width: 100%;
+    min-width: 0;
+    container: sheet-host / inline-size;
+  }
+  .sheet-card.panel-sized-h:has(> sheet-host.space-dialog) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sheet-card.panel-sized-h > sheet-host.space-dialog {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .sheet-card.panel-sized-h > sheet-host > * {
+    flex: none;
+  }
+  .sheet-card.panel-sized-h > sheet-host > .dialog-head {
+    position: sticky;
+    top: 0;
+    z-index: var(--layer-stuck);
+  }
+  .sheet-card.panel-sized-h > sheet-host > .space-dialog-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--layer-stuck);
+    padding-top: var(--space-4);
+  }
+  /* Bare until something passes under them (the stuck-ground recipe, INBOX 1489). */
+  @supports (container-type: scroll-state) {
+    .sheet-card.panel-sized-h > sheet-host > .dialog-head,
+    .sheet-card.panel-sized-h > sheet-host > .space-dialog-actions {
+      container-type: scroll-state;
+    }
+    @container scroll-state(stuck: top) or scroll-state(stuck: bottom) {
+      .sheet-card.panel-sized-h > sheet-host > .dialog-head::before,
+      .sheet-card.panel-sized-h > sheet-host > .space-dialog-actions::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--modal-bg-opaque);
+      }
+    }
+  }
+  /* What a taller panel is for: the list, the box or the preview takes the
+     height, and no part of it is squeezed under a readable size. */
+  .sheet-card.panel-sized-h > sheet-host > :where(.doc-ai-history-list):is(.doc-ai-history-list, .doc-template-body, textarea),
+  .sheet-card.panel-sized-h > sheet-host > :where(.doc-template-body):is(.doc-ai-history-list, .doc-template-body, textarea),
+  .sheet-card.panel-sized-h > sheet-host > :where(textarea):is(.doc-ai-history-list, .doc-template-body, textarea) {
+    flex: 1 1 auto;
+    max-height: none;
+    min-height: calc(4 * var(--control-h-touch));
+  }
+  .sheet-card.panel-sized-h .doc-template-body {
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .sheet-card.panel-sized-h .doc-template-body > .doc-ai-history-list,
+  .sheet-card.panel-sized-h .doc-template-body > .doc-template-preview {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  /* Narrow: a row of switches or buttons takes a second line, never a cut or
+     a two-line button, and the preview goes under the list rather than away. */
+  .sheet-card.panel-sized-w > sheet-host .row {
+    flex-wrap: wrap;
+  }
+  .sheet-card.panel-sized-w > sheet-host .space-dialog-actions > button {
+    white-space: nowrap;
+  }
+  @container sheet-host (max-width: 599.98px) {
+    .doc-template-body.doc-template-body {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+      row-gap: 0;
+    }
+  }
   .panel-movable-on .panel-drag-head {
     cursor: grab;
     user-select: none;
@@ -40,6 +130,10 @@
   }
   .panel-movable-on:is([data-rim="nw"], [data-rim="se"]) {
     cursor: nwse-resize;
+  }
+  /* Over the head's own strip of the edge the head's grab hand gives way to it. */
+  .panel-movable-on[data-rim]:not([data-rim=""]) .panel-drag-head {
+    cursor: inherit;
   }
   /* user-select inherits, so setting it on the whole panel restyled every
      descendant at the press (measured 245ms against 90ms for the cursor at
@@ -112,12 +206,14 @@
   overflow: hidden;
   pointer-events: none;
 }
-.panel-reset[hidden] {
+.panel-place-flip {
+  transform: scaleX(-1);
+}
+.panel-place[hidden] {
   display: none;
 }
 @media not ((min-width: 600px) and (pointer: fine)) {
-  .panel-reset,
-  .panel-push,
+  .panel-place,
   .panel-min {
     display: none;
   }

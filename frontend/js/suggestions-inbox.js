@@ -241,7 +241,7 @@
     return made;
   }
 
-  function inboxGridRow(pair, signals, confidence, actions, label) {
+  function inboxGridRow(pair, signals, confidence, actions, label, kind) {
     const row = inboxEl("div", "link-suggestion inbox-row");
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", label);
@@ -262,6 +262,7 @@
     wrap.classList.add("link-suggestion-actions");
     //: The row's one accept keeps its edge; the rest are quiet (as in Links).
     wrap.querySelector("button")?.classList.remove("quiet");
+    if (kind) wrap.appendChild(adaptPace.menu(kind, label));
     row.append(text, facts, wrap);
     return row;
   }
@@ -303,7 +304,8 @@
       m.signals,
       m.confidence,
       [merge, dismiss],
-      `Merge ${m.merge_name} into ${m.keep_name}`
+      `Merge ${m.merge_name} into ${m.keep_name}`,
+      "merge"
     );
     return row;
   }
@@ -359,7 +361,8 @@
       t.signals,
       t.confidence,
       [set, dismiss],
-      `${t.source_label} to ${t.target_label}: ${t.type_label}`
+      `${t.source_label} to ${t.target_label}: ${t.type_label}`,
+      "link_type"
     );
     //: The sentence the type was read from, under the facts, the row's full width.
     if (t.context) {
@@ -481,7 +484,7 @@
       }
       tensionResolve(card, "Dismissed: this pair won't come back.");
     });
-    actions.append(accept, dismiss);
+    actions.append(accept, dismiss, adaptPace.menu("tension", "this contradiction"));
     card.append(why, gap, pair, actions);
     return card;
   }
@@ -758,7 +761,7 @@
     //: edge (the row's one accept), the dismiss a quiet cross.
     dismiss.classList.add("quiet");
     const actions = inboxEl("span", "link-suggestion-actions");
-    actions.append(addReason, link, dismiss);
+    actions.append(addReason, link, dismiss, adaptPace.menu("link", "this link"));
     row.append(text, facts, actions, reason);
     return row;
   }

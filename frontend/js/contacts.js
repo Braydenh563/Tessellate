@@ -34,7 +34,6 @@
   function contactsEmpty(kind) {
     const copy = {
       none: ["ph-address-book", "No contacts yet", "Keep a person's details and a log of what happened."],
-      match: ["ph-magnifying-glass", "No contacts match", "No contact has that in its name, details or fields."],
       failed: ["ph-warning", "Contacts did not load", "Try again in a moment."],
     }[kind];
     const li = document.createElement("li");
@@ -54,13 +53,24 @@
       actions.className = "row empty-actions";
       const make = document.createElement("button");
       make.type = "button";
-      make.className = "small";
+      make.className = "ghost small";
       make.append(contactIcon("ph-plus"), " New contact");
       make.dataset.emptyAction = "new-contact";
       actions.appendChild(make);
       li.appendChild(actions);
     }
     return li;
+  }
+
+  function initials(name) {
+    const words = name.trim().split(/\s+/).filter((word) => /^[\p{L}\p{N}]/u.test(word));
+    return [words[0], words.length > 1 ? words.at(-1) : ""].map((word) => [...(word || "")][0] || "").join("").toUpperCase() || "?";
+  }
+
+  function contactsNoMatch(q) {
+    const li = document.createElement("li");
+    li.className = "contacts-empty";
+    return nounCount.noMatch(li, `No contacts match “${q}”`, "contacts-search");
   }
 
   function contactListRow(c) {
@@ -71,17 +81,23 @@
     open.type = "button";
     open.className = "contacts-row-open";
     open.title = c.locked ? "A private contact: unlock to read it" : `Open ${c.name}`;
-    const name = document.createElement("span");
-    name.className = "contacts-row-name";
-    name.append(contactIcon(c.is_private ? "ph-lock-simple" : "ph-user"), c.name);
-    const sub = document.createElement("span");
-    sub.className = "muted contacts-row-sub";
+    const cell = (className, ...content) => {
+      const span = document.createElement("span");
+      span.className = className;
+      span.append(...content);
+      return span;
+    };
+    //: A mark of its own for each person (two letters of the name), the lock for one not readable yet.
+    const mark = cell("contacts-avatar", c.is_private ? contactIcon("ph-lock-simple") : initials(c.name));
+    mark.setAttribute("aria-hidden", "true");
+    const who = cell("contacts-row-who", cell("contacts-row-name", c.name));
+    const about = c.description || (c.locked ? "Unlock to read it" : "");
+    if (about) who.append(cell("muted contacts-row-sub", about));
+    open.append(mark, who);
     const first = c.first_detail;
-    sub.textContent = c.description || (first ? first.value : "") || (c.locked ? "Unlock to read it" : "");
-    const meta = document.createElement("span");
-    meta.className = "muted contacts-row-meta";
-    meta.textContent = c.interactions ? `${nounCount(c.interactions, "interaction")}, last ${contactWhen(c.last_at)}` : "";
-    open.append(name, sub, meta);
+    if (first) open.title += `, ${first.value}`; // the column cuts a long one
+    if (first) open.append(cell("contacts-row-detail", contactIcon((CONTACT_DETAIL_KINDS[first.kind] || CONTACT_DETAIL_KINDS.link).icon), first.value));
+    if (c.interactions) open.append(cell("muted contacts-row-meta", `Last contact ${contactWhen(c.last_at)}`));
     open.addEventListener("click", () => openContact(c.id));
     li.appendChild(open);
     return li;
@@ -113,7 +129,10 @@
       return;
     }
     const rows = body.contacts || [];
-    list.replaceChildren(...(rows.length ? rows.map(contactListRow) : [contactsEmpty(q && body.total ? "match" : "none")]));
+    nounCount.dock?.("library-contacts", rows.length, "contact", undefined, body.total || rows.length);
+    //: With none, the empty state's New contact is the one button (as on Documents and Images).
+    if (!q) $("contacts-new")?.classList.toggle("hidden", !(body.total || rows.length));
+    list.replaceChildren(...(rows.length ? rows.map(contactListRow) : [q && body.total ? contactsNoMatch(q) : contactsEmpty("none")]));
   }
 
   // ---- a contact's sheet --------------------------------------------------------------------------------
@@ -379,7 +398,12 @@
         }
         body.append(contactSection("About", about, "No description yet."));
         body.append(contactSection("Contact details", page.details.map(contactDetailRow), "No phone, email, address or link yet."));
-        body.append(contactSection("Fields", page.fields.map(contactFieldRow), "No fields yet: Edit adds one, a birthday or where you met."));
+        let field = null;
+        if (!page.fields.length) {
+          field = smallButton("ph:plus Add a field", "A name and value of your own", () => openContactEditor(page, true));
+          field.id = "contact-field-add";
+        }
+        body.append(contactSection("Fields", page.fields.map(contactFieldRow), "No fields yet: a birthday, or where you met.", field));
         const log = smallButton("ph:plus Log", "Log what happened, with the day and its notes", () => openInteractionEditor(page, null));
         log.id = "contact-log-add";
         body.append(contactSection("Interactions", page.log.map((item) => contactLogRow(page, item)), "Nothing logged yet.", log));
@@ -480,14 +504,9 @@
     return { list, add, read: () => rows.map((r) => r.read()) };
   }
 
-  /** A row just added is focused and kept a row of room inside its scroller (nearestScrollParent.reveal, the row-room recipe). */
-  function focusAddedRow(input) {
-    input.focus();
-    nearestScrollParent.reveal(input.closest(".prop-row"));
-  }
-
-  /** A new contact (`seed` may carry `name` and the entity it records) or a change to one (`page`). */
-  function openContactEditor(page = null) {
+  /** A new contact (`seed` may carry `name` and the entity it records) or a change to one (`page`);
+      `newField` opens it with an empty field already added and focused. */
+  function openContactEditor(page = null, newField = false) {
     const editing = Boolean(page && page.id);
     const seed = page || {};
     let dirty = false;
@@ -528,7 +547,10 @@
         const addButton = (label, title, list) => {
           const row = document.createElement("div");
           row.className = "row contact-form-add";
-          row.appendChild(smallButton(label, title, () => focusAddedRow(list.add())));
+          row.appendChild(smallButton(label, title, () => {
+            const input = list.add();
+            nearestScrollParent.revealAdded(input.closest(".prop-row"), input);
+          }));
           return row;
         };
         const addDetail = addButton("ph:plus Add a detail", "A phone, an email, an address or a link", details);
@@ -573,10 +595,11 @@
           contactSection("Contact details", [details.list, addDetail], ""),
           contactSection("Fields", [fields.list, addField], ""),
           ...extra,
-          contactFormActions(close, save, editing ? "Save" : "Keep contact"),
         );
-        card.appendChild(body);
-        setTimeout(() => name.focus(), 0);
+        //: The buttons stand under the scroller, never in it (the owner, 2026-12-22: Keep contact opened cut in half).
+        card.append(body, contactFormActions(close, save, editing ? "Save" : "Keep contact"));
+        const first = newField ? fields.add() : name;
+        setTimeout(() => first.focus(), 0);
       },
     });
   }
@@ -653,8 +676,8 @@
           close();
           openContact(page.id);
         };
-        body.append(dayRow, text, contactSection("Linked notes", [linked], "", link), contactFormActions(close, save, item ? "Save" : "Log it"));
-        card.appendChild(body);
+        body.append(dayRow, text, contactSection("Linked notes", [linked], "", link));
+        card.append(body, contactFormActions(close, save, item ? "Save" : "Log it"));
         setTimeout(() => text.focus(), 0);
       },
     });

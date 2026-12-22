@@ -25,6 +25,7 @@ BY_TITLE: dict[str, tuple[str, ...]] = {
     "what-is-atlas": ("what atlas does",),
     "context-window": ("how much the chat model reads at once",),
     "search-index": ("search and index",),
+    "app-packages": ("what comes with the app",),
     "package-models": ("models in packages",),
     "spelling-packs": ("spelling in other languages",),
     "settings-reset": ("resetting and moving your settings",),

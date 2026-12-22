@@ -34,5 +34,19 @@ def leads(names: list[str], n: int, total: int, noun: str) -> str:
     return f"{' and '.join([', '.join(names[:-1]), names[-1]] if len(names) > 2 else names)} lead with {of} each."
 
 
+#: Names a "per category" sentence counts out before it says how many are left to the cards.
+_EACH = 8
+
+
+def each(counts: list[tuple[str, int]]) -> str:
+    """"Uni (3), Hobbies (2) and Personal (2), 7 in all": a count asked for each one is said for each one, so the
+    words answer where no card is drawn (a copied answer, a screen reader, the records tool)."""
+    said = [f"{name} ({n})" for name, n in counts[:_EACH]]
+    if len(counts) > _EACH:
+        said.append(f"{len(counts) - _EACH} more")
+    names = f"{', '.join(said[:-1])} and {said[-1]}" if len(said) > 1 else said[0]
+    return f"{names}, {sum(n for _name, n in counts)} in all" if len(counts) > 1 else names
+
+
 def total_notes(session: Session) -> int:
     return int(session.scalar(_visible(select(func.count(Entry.id)))) or 0)

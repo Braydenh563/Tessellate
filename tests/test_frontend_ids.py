@@ -42,6 +42,10 @@ RUNTIME_IDS = {
     #: `mount` on the first open (INBOX 1727; the boot element cap).
     "space-create-private",
     "space-edit-private",
+    #: The Features sheet's two columns, built by features-sheet.js
+    #: `featuresColumns` on the first open (the boot element cap).
+    "features-nav",
+    "features-list",
     #: The lock card's Windows Hello button, built by hello-unlock.js `button`
     #: on the first lock screen that offers it (INBOX 1727; the boot element cap).
     "lock-hello",
@@ -479,13 +483,16 @@ def test_every_icon_only_button_in_the_page_has_a_name():
 
 def test_the_phone_top_bar_names_what_its_icons_hide():
     """L-ui-modernisation-608: on a phone (the 599.98 breakpoint; 420 is not
-    one of the app's breakpoints) the search doorway is its glyph
-    alone and the space button's name is hidden, so each says what it is."""
+    one of the app's breakpoints) the space button's name is hidden, so it
+    says what it is. Intent moved 2026-12-22 (design pass): the search doorway
+    was a lone glyph beside three others, so it is a field with its word there
+    too and only the shortcut key, which a phone cannot press, is hidden."""
     html = _markup()
     #: The name carries the visible words (WCAG 2.5.3, test_small_fixes_1019), so it is the whole line, not "Search everything".
     assert re.search(r'id="dash-find"[^>]*aria-label="Search your notes, documents, files and the app"', html)
     assert re.search(r'id="space-switcher-btn"[^>]*aria-label="Space: All spaces"', html, re.S)
     assert '`Space: ${current ? current.name : "All spaces"}`' in all_js_text()
     css = css_text()
-    assert re.search(r"@media \(max-width: 599\.98px\)\s*\{\s*/\*[^*]*\*/\s*\.dash-find-text\s*\{\s*display: none", css)
+    assert not re.search(r"\.dash-find-text\s*\{\s*display: none", css)
+    assert re.search(r"\.dash-find-keys\s*\{\s*display: none", css)
     assert 'Tidy, ${count.textContent} ${body.total === 1 ? "thing" : "things"} to look at' in all_js_text()

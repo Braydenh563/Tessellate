@@ -14,7 +14,7 @@ EVERYTHING_SPECS = (
     ToolSpec(
         "list_everything",
         "List things of any kind by the day made or edited. Kinds: note, board, map, diagram, document, code, file, image, "
-        "audio, recording, meeting, reminder, deck, goal, graph_view.",
+        "audio, recording, meeting, reminder, deck, goal, bookmark, contact, graph_view.",
         {
             "type": "object",
             "properties": {

@@ -237,6 +237,19 @@ _RULES: list[tuple[str, object]] = [
 ]
 
 _COMPILED = [(re.compile(pattern, re.IGNORECASE), resolve) for pattern, resolve in _RULES]
+#: The same patterns as written (all lower case), to scan lower-cased text with: ignoring case cost more than twice
+#: as long on a long note (L-general-2320, 0.44 s of 450,000 characters).
+_SCAN = {pattern: re.compile(pattern) for pattern, _ in _RULES}
+
+
+def _matches(pattern: re.Pattern, text: str, lowered: str | None):
+    """`pattern.finditer(text)`, found in `lowered` and read from `text` where it can be (same length, so same places)."""
+    if lowered is None:
+        yield from pattern.finditer(text)
+        return
+    for found in _SCAN[pattern.pattern].finditer(lowered):
+        if match := pattern.match(text, found.start()):
+            yield match
 
 
 def _offset(match: re.Match, today: date, forward: bool):
@@ -370,8 +383,12 @@ def find(text: str, now: datetime | date) -> list[Mention]:
     today = now.date() if isinstance(now, datetime) else now
     claimed: list[tuple[int, int]] = []
     found: list[tuple[int, Mention]] = []
+    text = text or ""
+    lowered = text.lower()
+    if len(lowered) != len(text):  # "İ" lowers to two characters: the places would not match
+        lowered = None
     for pattern, resolve in _COMPILED:
-        for match in pattern.finditer(text or ""):
+        for match in _matches(pattern, text, lowered):
             span = match.span()
             if any(span[0] < end and start < span[1] for start, end in claimed):
                 continue
@@ -382,7 +399,7 @@ def find(text: str, now: datetime | date) -> list[Mention]:
             if answer is None:
                 continue
             at, precision, *last = answer
-            span, mention = _with_clock(text or "", span, Mention(match.group(0), at, precision, until=last[0] if last else None))
+            span, mention = _with_clock(text, span, Mention(match.group(0), at, precision, until=last[0] if last else None))
             claimed.append(span)
             found.append((span[0], mention))
     found.sort(key=lambda pair: pair[0])

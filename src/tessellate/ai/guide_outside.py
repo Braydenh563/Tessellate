@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import functools
 import re
+from collections import Counter
 
 from tessellate.ai import AI_NAME, guide_lead
 from tessellate.ai.help_topics_core import HELP_TOPICS
@@ -33,20 +34,28 @@ _WORLD_SKIP = frozenset(
 
 
 @functools.lru_cache(maxsize=1)
-def help_stems() -> frozenset[str]:
-    words: set[str] = set()
+def help_stems() -> dict[str, bool]:
+    """Each stem of the help, and whether it is the help's own word: a keyword's, a title's or two topics' prose. One
+    topic's prose alone may only borrow it ("Vote for A, B or a tie")."""
+    prose: Counter[str] = Counter()
+    named: set[str] = set()
     for topic in HELP_TOPICS:
-        words.update(guide_lead._stems(f"{topic['body']} {' '.join(topic['keywords'])}"))
-    return frozenset(words)
+        prose.update(set(guide_lead._stems(topic["body"])))
+        named.update(guide_lead._stems(f"{topic['id'].replace('-', ' ')} {topic.get('title') or ''} {' '.join(topic['keywords'])}"))
+    return {word: word in named or prose[word] > 1 for word in {*prose, *named}}
 
 
 def world_how_to(question: str) -> bool:
-    """A how-to whose every word but the asking ones is foreign to the help."""
+    """A how-to that names nothing of the app's: every word but the asking ones is foreign to the help, or the one it
+    shares is borrowed ("how do I tie a tie?"). Two borrowed words together, or one asked alone, may still be the app's."""
     found = HOW_TO_APP.match(question)
     if not found:
         return False
     rest = [w for w in guide_lead._stems(question[found.end():]) if w not in _WORLD_SKIP]
-    return bool(rest) and not any(w in help_stems() for w in rest)
+    shared = {w for w in rest if w in help_stems()}
+    if any(help_stems()[w] for w in shared):
+        return False
+    return bool(rest) and (not shared or (len(shared) == 1 and len(rest) > 1))
 
 
 #: "are you an AI?", "is this a bot?", "am I talking to a person?" (L-chat-38).

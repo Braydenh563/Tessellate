@@ -124,7 +124,8 @@ def test_the_skill_runner_turns_the_card_off():
 
 def test_the_client_grows_a_turn_card_and_keeps_it_out_of_the_panel():
     js = app_js_text()
-    assert 'entry.plan.kind === "turn"' in js, "markStep appends a row a turn card did not start with"
+    assert 'entry.plan.kind === "turn"' in js, "a turn's rounds are kept and counted, with no second card beside the fold of what ran"
+    assert "Finished ${" in js and "Stopped after ${" in js, "the one fold of the turn's steps says how it ended"
     assert 'event.kind === "turn"' in js, "onPlan/onStep leave a turn's rows out of the activity panel"
     assert '["plan", "skill", "turn"].includes(step.kind)' in js, (
         "a saved card is spread over `kind`, so reopening must read all three"

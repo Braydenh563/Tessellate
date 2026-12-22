@@ -233,10 +233,10 @@ def test_reading_the_preferences_touches_no_pane_through_dollar():
 
 
 def test_watching_a_section_does_not_build_help_to_find_its_topics():
-    # `settingsIndexWatchSection` ran at every visit and asked `$("help-topics")`: the first open
+    # `settingsSectionOpened` ran at every visit and asked `$("help-topics")`: the first open
     # built Help (6 to 11 ms at 4x CPU, 92 elements) though Models was the pane shown.
     find = (JS / "settings-find.js").read_text(encoding="utf-8")
-    watch = find[find.index("function settingsIndexWatchSection(") :][:900]
+    watch = find[find.index("function settingsSectionOpened(") :][:900]
     assert 'document.getElementById("help-topics")' in watch
     assert '$("help-topics")' not in watch
 

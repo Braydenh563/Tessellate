@@ -87,6 +87,8 @@ ON_THE_GRAMMAR = {
     "goals",
     #: The Notes tab's Tasks sub-tab (tasks-view.js, L-general-992).
     "tasks",
+    #: The Notes tab's Promises sub-tab (promises-view.js).
+    "promises",
     "timeline",
     "reminders",
     # The Notes tab's Writing room sub-tab (WORLD_CLASS_PLAN D16): its head
@@ -99,10 +101,10 @@ ON_THE_GRAMMAR = {
     # the seven tabs) does not see it and `logsdock.js` measures it instead.
     "settings-logs",
     # Every Settings pane's head (INBOX 599): the panes written in the markup
-    # with a '?'; the rest get the same dock from `ensureSettingsPaneTitle`,
-    # and the section index goes inside it (`settingsIndexBuild`).
+    # with a '?'; the rest get the same dock from `ensureSettingsPaneTitle`.
     "settings-account",
     "settings-adapt",
+    "settings-extras",
     "settings-learned",
     "settings-memory",
     # Personas, in the markup since its dock carries New persona.

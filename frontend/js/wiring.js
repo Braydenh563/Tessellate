@@ -193,7 +193,11 @@ onSurface("chat", () => {
     $("chat-image-input").click();
   });
   $("chat-image-input").addEventListener("change", async (e) => {
-    if (e.target.files.length) await attachChatFiles(e.target.files);
+    if (e.target.files.length) {
+      //: The chooser opened from the Attach panel, and what was chosen shows as a card above the box.
+      closeNotePicker();
+      await attachChatFiles(e.target.files);
+    }
     e.target.value = ""; // so choosing the same file twice still fires "change"
   });
   let notePickerSearchDebounceTimeout;
@@ -301,7 +305,7 @@ onSurface("chat", () => {
     chatQueue.held = true;
     chatController.abort();
   });
-  $("chat-new").addEventListener("click", newChatConversation);
+  for (const id of ["chat-new", "chat-new-head"]) $(id).addEventListener("click", newChatConversation);
   $("chat-private-toggle").addEventListener("click", chatPrivateToggle);
   //: E47: search the saved chats. A search field clears itself with its X (and Escape, where
   //: the browser does that) and says `input`, so one listener covers both.
@@ -501,7 +505,7 @@ function openGlobalFind(opts = {}) {
   // overlay it's not even visible through, the lightbox's find is real
   // extracted text with nothing else underneath it, the same job this bar
   // does for a tab.
-  const lightboxFind = document.querySelector(".lightbox .lightbox-find:not(.hidden)");
+  const lightboxFind = document.querySelector(".lightbox-find:not(.hidden) input");
   if (lightboxFind) {
     lightboxFind.focus();
     return;
@@ -590,11 +594,6 @@ onSurface("chat", () => {
     renderLibraryFilters();
     renderLibrary();
   });
-
-  //: **Fork: keep this thread, try another direction.** Asked for directly.
-  //: The server copies the chat and records its parent (routes_conversation_forks.py),
-  //: so the copies read as a tree. The body is chat-forks.js (lazy, L-chat-1654).
-  $("chat-fork").addEventListener("click", () => chatForks("fork"));
 });
 
 //: Renaming, where the name is. It used to mean leaving the tab and finding
@@ -635,7 +634,6 @@ onSurface("chat", () => {
       renameCurrentConversation();
     }
   });
-  $("chat-compress").addEventListener("click", compressChatContext);
   $("chat-compress-apply").addEventListener("click", applyCompression);
   $("chat-compress-cancel").addEventListener("click", () =>
     $("chat-compress-panel").classList.add("hidden")
@@ -840,11 +838,9 @@ $("ai-status").addEventListener("keydown", (event) => {
 // The status bar (§36D). Every item goes somewhere: a count you cannot act on
 // is a number, and a number in permanent furniture is the decoration the
 // roadmap warned this bar would become if anything was added without a job.
-onSurface("notes", () => {
-  $("status-notes").addEventListener("click", () => {
-    switchTab("notes");
-    showNotesSection("browse"); // or you land on whichever sub-tab was last open
-  });
+$("status-notes").addEventListener("click", () => {
+  switchTab("notes");
+  showNotesSection("browse"); // or you land on whichever sub-tab was last open
 });
 $("status-reminders").addEventListener("click", () => switchTab("reminders"));
 //: A running job's slot opens Activity's Running tab, where it can stop
@@ -870,6 +866,8 @@ if (dashFind) {
   dashFind.addEventListener("click", () => openFinder());
   dashFind.addEventListener("keydown", (event) => {
     if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+    //: The focus comes back here when the dialog closes, and the "t" chord still has to work from it.
+    if (tabJumpArmedAt || (singleKeysOn() && /^[tm]$/.test(event.key))) return;
     event.preventDefault();
     openFinder(event.key);
     //: Opened with the letter already in it, so `openFinder`'s own `select()`
@@ -967,6 +965,7 @@ document.addEventListener("keydown", (event) => {
   // press that closes a panel and leaves full screen at the same time is the
   // bug that sentence was written to prevent.
   event.stopImmediatePropagation();
+  if (panel.contains(document.activeElement)) $("graph-options-toggle").focus(); // hidden with the panel, it fell to the page
   setGraphOptionsOpen(false);
 });
 //: The search box's own listener is in graph.js, with the match set it reads.
@@ -1347,15 +1346,14 @@ let reminderComposeSheetClose = null;
 
 //: The sheet itself is in reminder-edit.js (lazy), fetched on the first press (the gzip ratchet).
 function openReminderCompose() {
-  return lazyScript("/js/reminder-edit.js").then(() => reminderComposeOpen());
+  return Promise.all([lazyScript("/js/reminder-edit.js"), ensureModule("reminders")]).then(() => reminderComposeOpen());
 }
 
 // Nudges: adjusting an existing time is far quicker than retyping one.
 //: Each nudge fades the readout in (`.stepper-fresh`), so the change is seen
 //: where it lands. Arrow keys on a focused stepper nudge too (DESIGN.md
 //: "Stepper"): up or right later, down or left earlier, by 15 minutes, and
-//: by a day with Shift.
-//: Nudges keep a running total; Reset (shown once it is non-zero) undoes exactly that. Typing or saving restarts it.
+//: by a day with Shift. Nudges keep a running total; Reset (shown once it is non-zero) undoes exactly that. Typing or saving restarts it.
 let dueNudgeNet = 0;
 const dueNudgeReset = document.createElement("button");
 dueNudgeReset.type = "button";
@@ -1378,6 +1376,7 @@ function nudgeDueShown(minutes) {
   readout.classList.add("stepper-fresh");
 }
 onSurface("reminders", () => {
+  tickClocks(); // its clock mounts between two minute ticks and stood empty until the next
   $("reminder-text")?.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing) {
       const box = event.currentTarget;
@@ -1439,6 +1438,7 @@ onSurface("reminders", () => {
       if (!$("reminder-text").value.trim()) $("reminder-text").focus();
     });
   }
+  $("reminder-presets-menu").addEventListener("toggle", () => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo.usualTimes())); // reminder-edit.js
   dueNudgeReset.addEventListener("click", () => {
     if (dueNudgeNet) nudgeDue(-dueNudgeNet);
     dueNudgeNet = 0;

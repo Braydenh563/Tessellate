@@ -202,24 +202,22 @@ def test_the_dock_lays_itself_out_by_its_own_width():
     a sidebar), so the strip and the composer answer to the dock's own width,
     never to the window's: Skills, Web, Plan, the model picker and Ask|Agent
     were four ragged rows at 1440 with a rail open. The viewport band that
-    used to wrap the composer and scroll the strip is gone, and the two
+    used to wrap the composer and scroll the strip is gone, and the
     breakpoints the dock needs are container queries in range syntax, which
     `test_breakpoints.py` does not count as a page band."""
     css = _all_css()
     assert ".chat-dock {\n  container: chat-dock / inline-size;\n}" in css
     for query in (
-        "@container chat-dock (width < 47rem)",
         "@container chat-dock (width < 54rem)",
-        "@container chat-dock (width < 44rem)",
-        "@container chat-dock (width < 27rem)",
-        "@container chat-dock (width < 24rem)",
+        "@container chat-dock (width < 47rem)",
+        "@container chat-dock (width < 36rem)",
     ):
         assert query in css, query
     # The icon-only toggles keep their words (the accessible names): `font-size: 0`
     # keeps text in the accessibility tree, `display: none` would drop it.
-    # They go icon-only under 54rem (56rem until the 56rem column, 2026-12-21; was 35rem, 24rem before) so the mode group keeps their
-    # line with the web panel open (wrap/zoom sweep, 2026-11-11; the dock at thinner widths, 2026-12-13).
-    narrow = css[css.index("@container chat-dock (width < 54rem)"):]
+    # They go icon-only under 47rem: the model picker left the row and Ask | Agent gives up its icons first (54rem),
+    # so 1024 keeps its words (measured one line from 1024 up, 2026-12-22; it was 54rem, 56rem, 35rem before).
+    narrow = css[css.index("@container chat-dock (width < 47rem) {\n  .chat-dock-bar"):]
     assert "font-size: 0;" in narrow[: narrow.index("\n}\n")]
     # The old window-width rule is not back.
     old = "@media (max-width: 819.98px) {\n  /* One line, because five controls"

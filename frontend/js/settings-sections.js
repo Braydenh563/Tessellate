@@ -9,7 +9,7 @@
     if (!box || box.querySelector(":scope > .settings-pane-title, :scope > .dock")) return;
     const label = document.querySelector(`#settings-nav [data-section="${name}"]`)?.textContent.trim();
     if (!label) return;
-    //: A pane whose first group is already named the same (Packages) would
+    //: A pane whose first group is already named the same (Logs) would
     //: say it twice, one heading straight over the other.
     const firstHeading = box.querySelector("h3")?.textContent.trim().toLowerCase();
     if (firstHeading === label.toLowerCase()) return;
@@ -28,8 +28,7 @@
 
   //: The section's own scrolling ancestor. Shared with the back/forward
   //: history (navigation.js), which remembers where in a section you were.
-  //: Asked on every scroll event of a section (navigation.js) and every frame
-  //: of one ("On this page", settings-find.js), so the walk, a computed style
+  //: Asked on every scroll event of a section (navigation.js), so the walk, a computed style
   //: per ancestor and a forced style recalculation straight after a scroll,
   //: is done once per pane and window width (the phone band moves it).
   //: Kept on the panes' shared parent, not on each pane: the walk starts above the pane, so sibling panes
@@ -43,12 +42,15 @@
     if (name === "adapt") ensureModule("settingsControls").then(() => renderAdapt()).catch(() => {});
   }
   function fillSettingsSection(name) {
+    //: Per pane, once it is built: on the window's open the pane shown first did not exist yet, so its long hints
+    //: stood open until the next visit. Idempotent, so coming back costs nothing.
+    collapseLongSettingHints($(`settings-${name}`));
     fillAdaptPane(name);
     // The log stream is the only section that holds a connection open, so it is
     // the only one that has to be told it is no longer being looked at.
     if (name !== "logs") closeLogs();
     if (name === "logs") renderLogs();
-    const read = ["preferences", "general", "searchindex", "personas"].includes(name) && renderPrefs().catch(() => {});
+    const read = ["preferences", "general", "searchindex", "personas", "account"].includes(name) && renderPrefs().catch(() => {});
     if (name === "websearch") renderWebSearch().catch(() => {});
     //: Personas draws from the read above, not a second GET of the same document (INBOX 1696 f).
     if (name === "personas") renderPersonas(read).catch(() => {});
@@ -264,11 +266,15 @@
     //: Background tasks is built on its first visit (L675), and showing it fetches these again.
     const list = document.getElementById("job-runs-list");
     if (!list || !jobRunsList) return;
-    const reports = jobRunsList.map((run) => run.report || "").join();
-    if (list.children.length === jobRunsList.length && list.dataset.reports === reports) return;
-    list.dataset.reports = reports;
+    //: A kind that has never run and has nothing to press is a name in one closing line, not a row of its own: fifteen
+    //: rows of "Not run yet." buried the four that had run.
+    const rows = jobRunsList.filter((run) => run.ran || run.can_run || run.report);
+    const never = jobRunsList.filter((run) => !rows.includes(run)).map((run) => run.label);
+    const drawn = rows.map((run) => `${run.kind}:${run.report || ""}`).join();
+    if (list.children.length && list.dataset.drawn === drawn) return;
+    list.dataset.drawn = drawn;
     list.replaceChildren();
-    for (const run of jobRunsList) {
+    for (const run of rows) {
       const li = document.createElement("li");
       const name = document.createElement("strong");
       name.textContent = run.label;
@@ -278,13 +284,16 @@
       line.dataset.jobLine = run.kind;
       line.dataset.jobBare = "1";
       li.append(name, line);
+      //: One place for a row's presses, at its end.
+      const acts = document.createElement("div");
+      acts.className = "job-runs-acts";
       //: The last import's page of counts and skipped items (ledger 1406).
       if (run.report) {
         const page = smallButton("ph:file-text Report", `Open the report of the last ${run.label.toLowerCase()}`, async () => {
           if (await ensureModule("appImport")) openImportReport(run.report);
         });
         page.classList.add("quiet");
-        li.append(page);
+        acts.append(page);
       }
       //: A scheduled pass says when it runs and has Run now (INBOX 713, the
       //: owner: "is it possible to manually run them").
@@ -301,8 +310,16 @@
           refreshBackgroundTasks();
         });
         go.classList.add("job-run-now", "quiet");
-        li.append(when, go);
+        li.append(when);
+        acts.append(go);
       }
+      if (acts.childElementCount) li.append(acts);
+      list.appendChild(li);
+    }
+    if (never.length) {
+      const li = document.createElement("li");
+      li.className = "job-runs-never muted";
+      li.textContent = `Not run yet: ${never.join(", ")}.`;
       list.appendChild(li);
     }
   }

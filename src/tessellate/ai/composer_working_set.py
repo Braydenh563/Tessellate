@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.ai import composer_working_table
+from tessellate.ai import composer_shown, composer_working_table
 from tessellate.ai.composer_study_base import Ctx, Reply
 
 _MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
@@ -50,13 +50,21 @@ def rows(answer: str) -> list[str]:
 _PICKED = re.compile(r"^The (?:first|second|third|fourth|fifth|last) one: ")
 
 
-def listed_answer(ctx: Ctx) -> str:
-    """The latest answer that listed lines: a turn that picked one of them ("the second one") leaves the list as the set."""
+def listed_turn(ctx: Ctx) -> dict:
+    """The latest turn whose answer listed lines: a turn that picked one of them ("the second one") leaves the list as the set."""
     for turn in reversed(ctx.history or []):
         said = str(turn.get("answer") or "")
         if not _PICKED.match(said) and len(rows(said)) >= 2:
-            return said
-    return ctx.last_answer or ""
+            return turn
+    return {"answer": ctx.last_answer or ""}
+
+
+def _notes_shown(ctx: Ctx, turn: dict) -> bool:
+    """Whether "the first one" counts the notes the turn showed, or its checklist's items, not its sentences: "You have
+    four notes about harbor." is no first one. The note and item readers bind those (L-chat-2424)."""
+    frame = turn.get("frame") if isinstance(turn.get("frame"), dict) else {}
+    several = max(len(set(frame.get("note_ids") or [])), len(turn.get("objects") or [])) > 1
+    return several or composer_shown.item_of_list(ctx.asked or ctx.question or "", ctx.history)
 
 
 def when(row: str, today: date) -> date | None:
@@ -113,12 +121,19 @@ def _total(items: list[str]) -> Reply | None:
     return Reply(f"{len(amounts)} amounts add up to {amounts[0][0]}{total:,.2f}".replace(".00", "") + ".")
 
 
+def _nth(ctx: Ctx, turn: dict, items: list[str], said: str) -> Reply | None:
+    if _ORD[said] >= len(items) or _notes_shown(ctx, turn):
+        return None
+    return Reply(f"The {said} one: {items[_ORD[said]]}")
+
+
 def answer(ctx: Ctx) -> Reply | None:
     """The reply to a question about the lines the last answer gave, or None when the ask is not one."""
     asked = " ".join((ctx.asked or ctx.question or "").split())
     if ctx.history and (tabled := composer_working_table.answer(composer_working_table.latest(ctx.history, ctx.last_answer), asked)) is not None:
         return tabled
-    items = rows(listed_answer(ctx))
+    listed = listed_turn(ctx)
+    items = rows(str(listed.get("answer") or ""))
     if len(items) < 2 or not ctx.history:
         return None
     today = ctx.now.date()
@@ -130,8 +145,8 @@ def answer(ctx: Ctx) -> Reply | None:
         return _total(items)
     if _COMPARE.match(asked):
         return Reply(f"My last answer gave {len(items)} lines:\n{_list(items)}")
-    if (found := _NTH.match(asked)) and (at := _ORD[found["n"].lower()]) < len(items):
-        return Reply(f"The {found['n'].lower()} one: {items[at]}")
+    if found := _NTH.match(asked):
+        return _nth(ctx, listed, items, found["n"].lower())
     if (found := _HOW_MANY.match(asked)) and re.search(r"\bof (?:them|those|these)\b|\bthere\b", asked, re.I):
         return _count(items, found["x"])
     return None

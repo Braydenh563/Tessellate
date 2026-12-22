@@ -15,6 +15,7 @@ from __future__ import annotations
 TOPIC_LEADS: dict[str, str] = {
     "search-wording-rerank": "Two switches that sharpen a search.",
     "skill-backup": "A backup is taken before a skill that writes.",
+    "change-password": "Type the current password, then the new one twice.",
     "import-files": "Imports keep the files a note carries.",
     # Getting started
     "tabs-overview": "A map of the seven tabs and what each one is for.",
@@ -39,6 +40,7 @@ TOPIC_LEADS: dict[str, str] = {
     "capture": "Write a note in seconds, and let a local AI file and tag it for you.",
     "quick-note": "Jot a note from any tab without leaving what you are doing.",
     "quick-add": "Type a date, time or tag in plain words and see how it was read before saving.",
+    "app-packages": "Search by meaning and speech detection are in the installer, and work offline.",
     "package-models": "Dictation sizes, embedding models and LanguageTool, set up in Packages.",
     "spelling-packs": "Check spelling in French, German or Spanish with a small pack per language.",
     "answer-offers": "One-press offers at the end of an answer, and the chart a counting question gets.",
@@ -124,6 +126,7 @@ TOPIC_LEADS: dict[str, str] = {
     "open-questions": "Find the questions your notes asked in passing and mark them answered or dropped.",
     "screen-driving": "Ask Atlas where something is and it takes you there, in a frame you can stop.",
     "note-tasks": "See every checklist line of your notes as one list, by project, with sub-tasks.",
+    "promises": "See what you owe people and what they owe you, read from the sentences in your notes.",
     "goals-lists": "Track each goal or list as a card with its items and a bar for how far along it is.",
     # Documents and code
     "documents": "Write longer pieces and code in a full editor that renders as you type.",
@@ -195,6 +198,7 @@ TOPIC_LEADS: dict[str, str] = {
     "board-workshop": "Run a workshop on a board with vote dots and a countdown clock.",
     "board-paste": "Choose how text pasted onto a board lands, as stickies, a list or a table.",
     "board-pdf": "Drop a PDF on a board as one picture per page, or as one object that opens it.",
+    "board-files": "Open a note's files from its card, and link shapes and map topics to files.",
     "board-frame-binds": "Bind a frame to a note property, so a card dropped in it sets that value.",
     "board-suggest-name": "Name a board or map from what is on it, with Undo.",
     "make-a-diagram": "Make a mind map or a flowchart by typing, even with no model running.",

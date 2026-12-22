@@ -128,7 +128,7 @@ HELP_TOPICS: list[dict] = [
             "Daily review, Catch up on a topic, Find loose ends, Auto-tag my notes, Link related notes, "
             "Tidy suggestions, Notebook health check and Find notes worth combining. "
             "Research a question searches the web at most three times and reads at most five pages per run; it is hidden while Web search is off in Settings. Four of the others look back over your notebook: Prepare for a meeting, Monthly look back, Archive stale notes (it archives only the notes you pick) and Everything about a person. "
-            "The others are greyed and marked (needs a model) in the Skills menu, and their Run button on the Library's Skills tab is greyed with the reason on the card: they are unavailable while no model is connected. "
+            "The others are greyed and marked (needs a model) in the Skills menu, and their Run button on the Library's Skills tab is greyed, with Needs a model beside it: press it to connect one. "
             'Asking how to do something in the app ("run a skill", "how do I back up my notes", "help me with the app") answers with the Guide\'s steps and a button that opens or runs the tool, in Chat and the Agent, with no model; a how-to your notes hold is still answered from them.'
         ),
         "badge": {"label": "Skills", "section": "skills"},
@@ -163,7 +163,8 @@ HELP_TOPICS: list[dict] = [
             "match and pans to it, Shift and Enter to the one before, and Esc clears the search. "
             "Click a note for its panel: Open, Focus, "
             "Pin and Link are at its foot and the ⋯ holds the rest. Focus narrows the map to the notes near "
-            "that one: its dot keeps a ring and its name, the chip by the count says which note, and Show all, or Esc on the map, returns. The panel stands "
+            "that one: its dot keeps a ring and its name, the chip by the count says which note, and Show all, or Esc on the map, returns. "
+            "Trace, in the ⋯ menu, shows how two notes connect: click both, or search for each and press Enter. The panel stands "
             "beside its note and follows it as you pan and zoom; drag its title to "
             "put it somewhere else and it stays there until you close it. A hub's lines "
             "run straight and faint until you point at it. The corner strip zooms out, "
@@ -179,25 +180,26 @@ HELP_TOPICS: list[dict] = [
         #: that rule deliberately does not guess at.
         "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert", "meeting prep", "brief"),
         "body": (
-            "The Reminders tab groups items into Overdue / Today / Upcoming / "
-            "Done. To add one, at the top of Reminders, type it in plain words on the "
-            "Magic add line and press the sparkle (“probably around 7pm” is a time, “when I get "
-            "home” is left out of the title; a chip's pencil edits it, a dashed one adds a field), or fill in Remind me to, the "
-            "date and the time, then Add. Overdue has Triage: keep, drop or reschedule each or all "
-            "(Undo restores). Ticking off a reminder from a note asks how it went and adds that line. "
-            "One naming a person or topic your notes know offers Brief: the last notes about them. "
-            "Set a priority, snooze, edit inline, or make one recurring: "
-            '"every weekday", "every Monday and Thursday", "the 15th of every month", "every 2 weeks", "the last Friday of the month", '
-            'with an early alert like "1 day before". Words that could mean two days or times are asked about. '
-            'The date and time fields read "next friday". '
+            "Reminders groups items into Overdue / Today / Upcoming / "
+            "Done. To add one, type it in plain words on the Reminders tab, under "
+            "Add a reminder (New reminder opens it in a narrow window), and press Add (hedges like “probably "
+            "around 7pm” are read as the time, and a place like “when I get "
+            "home” is left out of the title; a chip's pencil edits it, a dashed one adds one), or open More options for "
+            "each field, then Add. Quick set adds your usual times. Overdue has Triage: keep, drop or reschedule each or all "
+            "(Undo restores). Ticking off a reminder from a note asks how it went and adds that line "
+            "(Skip adds nothing). One naming a person or topic your notes know offers Brief "
+            "on its toast: promises, then their last notes. Set a priority, snooze, edit inline, or make one recurring: "
+            '"every weekday", "every Monday and Thursday", "the 15th of every month", "the last Friday of the month", '
+            'with an early alert like "1 day before". Unclear times are asked about. '
+            'Date and time read "next friday". '
             'Or say "call mum tomorrow evening" in a note and '
             'let the AI schedule it. The chat sets two from "call mum tomorrow at 9 and pay rent on Friday at 5pm", answers "when is my dentist reminder?" '
             'and does "push the dentist reminder back a day". Notifications fire on the minute '
             "while a tab is open, with Done and Snooze "
-            "on them; the desktop app notifies with its window closed. If the "
-            "browser blocks them, the Notifications group in Settings says how to allow them. "
+            "on them; the desktop app notifies with its window closed. If off, "
+            "the list and Settings, General have Allow or the steps. "
             "Remind me is on a note's, document's, board's and file's ⋯ "
-            "menu too (and in a document, the / menu's Remind me about this), and the reminder's row opens what it is about; "
+            "menu too (and in a document, the / menu's Remind me about this), and its row opens what it is about; "
             "right-click a row, or hold it on a phone, for its ⋯ menu. "
             "Select words in a note and Set a reminder in the selection menu "
             'reads a reminder out of them. Tell the chat "I need to call the '
@@ -327,7 +329,7 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             "The whiteboard (Library, Boards & maps) is a pannable canvas for "
-            "freehand sketches and note cards together. Hover (or focus) a Library tile for a larger preview beside the sidebar; Escape or a drag hides it. Freehand sketches also "
+            "sketches and note cards together. Hover (or focus) a Library tile for a larger preview beside the sidebar; Escape or a drag hides it. Freehand sketches also "
             "appear in the Library's Images sub-tab. A board's background colour "
             "and image are kept with the board. Board, Share and save, Export saves a PNG (1x, 2x "
             "or 3x, with a transparent background if you like), JPG, WebP, SVG or PDF named "
@@ -342,10 +344,9 @@ HELP_TOPICS: list[dict] = [
             "can see, clear of an open sidebar, Format panel, top bar and tools "
             "dock, and refits when one opens or closes until you pan or zoom "
             "yourself. Touch and pen erase. Drag an item to move it, or type its X and Y in the "
-            "Format panel; the context bar over a selection, or the Format "
-            "panel, changes its colour, line and words; on a narrow window "
-            "the bar keeps one row and moves its order, dash and arrange "
-            "buttons into its More menu. Draw a link between "
+            "Format panel; the context bar over a selection starts with what the item is for "
+            "(Open, Crop, Add row, Rename), then its colour, line and words, with the "
+            "order in More and lining several up in Align. Draw a link between "
             "cards with the connector (C), from one card to the other; it "
             "ends in an arrow, and the bar over the rail sets its ends while "
             "the tool is held. Strokes and cards stack in one order; a new one "
@@ -361,11 +362,11 @@ HELP_TOPICS: list[dict] = [
             "transcription of any text in it, and Tesseract OCR (or RapidOCR) if that's installed: all editable and searchable. "
             "While one runs, the picture's tile and the open viewer show a Reading or Captioning chip. "
             "A scanned PDF is rasterised page-by-page and read by an OCR model "
-            "(no Tesseract needed); you can pick the model or leave it automatic. A "
+            "(no Tesseract needed); you can pick the model or leave it automatic. In Files, Text opens the words read from a file and Read this reads it. A "
             "picture placed on a board or map is the exception: it stays on the board, "
-            "unlisted, unsearched and unread, until you right-click it and choose Library, Add to the image library, or press Save to Library "
-            "in Format (then it is filed and read like any other). Captions, in the row "
-            "below it, draws a saved picture's caption as one muted line under it: on a "
+            "unlisted, unsearched and unread, until you right-click it and choose Library, Add to the image library, or press Save "
+            "beside Library in Format (then it is filed and read like any other). Captions, under "
+            "More there, draws a saved picture's caption as one muted line under it: on a "
             "board, under the pictures in a note's popup in the Graph and its timeline "
             "view, and the popup's menu has the same Show picture captions switch. A "
             "file attached to a note says nothing."
@@ -549,9 +550,9 @@ HELP_TOPICS: list[dict] = [
             "palette), Alt+Left and Alt+Right back and forward, F2 rename the item you are on, a double-click "
             "on Notes or Library in the top bar back to its first sub-tab, Ctrl+, "
             "settings, Ctrl+Shift+L light or dark, Ctrl+Shift+Y show or hide the "
-            "companion, Ctrl+Alt+R reload clearing "
-            "cached files. Make: Ctrl+Shift+N a new note, Alt+N a quick note saved "
-            "without leaving the page, Ctrl+Shift+D a new "
+            "companion, Ctrl+R or F5 reload, Ctrl+Alt+R reload clearing "
+            "cached files. Make: Ctrl+Shift+N a new note, Alt+N a quick note "
+            "in place, Ctrl+Shift+D a new "
             "document, Ctrl+D today's note, Ctrl+Shift+V paste what you copied as a "
             "new note, Ctrl+Shift+R record a meeting, Alt+L the other devices panel, "
             "Ctrl+Shift+K the quick sketch pad, Ctrl+Shift+B the whiteboard. "
@@ -638,13 +639,13 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             "Everything lives in a data folder you control: the notebook "
-            "database, uploads, and daily local backups. Settings, Import & export shows "
-            "exactly where it is on disk, and lets you export as JSON, CSV or "
-            "Markdown, export the whole notebook as a folder (Export notebook "
-            "folder: each note as markdown with its attachments and a .json file of "
-            "every field, plus documents and boards, which From a Tessellate folder "
-            "reads back), save a full backup (sealed with a password if you like) and "
-            "restore one from a file, and manage or restore backups."
+            "database, uploads, and daily local backups. "
+            "In Settings, Import & export, Export your data saves your notes as Markdown, JSON or CSV, "
+            "and Export full backup saves everything in one file (sealed with a password if you like). "
+            "Under Backups, Back up now makes a copy at once, Restore puts one back, and Restore from a file reads a full backup. "
+            "Export notebook folder saves each note as markdown with its attachments and a .json file of "
+            "every field, plus documents and boards, and From a Tessellate folder reads it back. "
+            "Settings, About, Health names the folder and says how big it is."
         ),
         "badge": {"label": "Import & export", "section": "data"},
     },

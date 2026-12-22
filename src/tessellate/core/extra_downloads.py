@@ -217,15 +217,24 @@ def folder(extra) -> Path:
     return root_dir() / extra.id
 
 
+def version_here(extra) -> str:
+    """The version on disk: the pinned one, or an earlier one the feature still reads."""
+    try:
+        found = json.loads((folder(extra) / MARKER).read_text(encoding="utf-8")).get("version")
+    except (OSError, ValueError, AttributeError):
+        return extra.version
+    return found if found in extra.older else extra.version
+
+
 def is_installed(extra) -> bool:
-    """The marker says this version finished, and every file it names is
+    """The marker says this version (or one in `older` that still works) finished, and every file it names is
     there. A disk look, never a network one."""
     target = folder(extra)
     try:
         marker = json.loads((target / MARKER).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
-    if not isinstance(marker, dict) or marker.get("version") != extra.version:
+    if not isinstance(marker, dict) or marker.get("version") not in (extra.version, *extra.older):
         return False
     return all((target / name).is_file() for name in marker.get("files") or [])
 
@@ -259,6 +268,16 @@ def _open_url(url: str):
     the environment, as they do for pip, so a machine behind one works."""
     request = urllib.request.Request(url, headers={"User-Agent": "Tessellate"})
     return urllib.request.urlopen(request, timeout=60)  # noqa: S310  # scheme checked by url_allowed
+
+
+def read_small(url: str, limit: int, what: str) -> bytes:
+    """A small file's bytes, for the one check a person presses for
+    (`core/bundled_updates.py`). Longer than `limit` is not that file."""
+    with egress.purpose(what), _open_url(url) as response:
+        raw = response.read(limit + 1)
+    if len(raw) > limit:
+        raise ValueError("longer than expected")
+    return raw
 
 
 class DownloadFailed(Exception):

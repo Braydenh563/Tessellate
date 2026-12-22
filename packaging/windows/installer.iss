@@ -196,9 +196,8 @@ end;
 
 { Custom wizard page: optional package selection.
 
-  Three checkboxes. Search by meaning starts ticked, because it is the
-  default search engine and the app would otherwise install it on first
-  use anyway; the other two start unticked. The page appears between the Task selection
+  Two checkboxes, both unticked. Search by meaning is not one of them: it
+  comes with the app. The page appears between the Task selection
   page and the Ready to Install page, matching the Inno Setup wizard flow.
 
   The IDs match core/extras.py's EXTRAS allowlist, so the same packages are
@@ -206,7 +205,6 @@ end;
 
 var
   ExtrasPage: TWizardPage;
-  ChkSemantic: TNewCheckBox;
   ChkVoice: TNewCheckBox;
   ChkDocuments: TNewCheckBox;
 
@@ -242,9 +240,9 @@ var
   PageNote: String;
 begin
   HavePython := PythonFound;
-  { The page's own line says what the downloads need. With no Python the
-    boxes start unticked: the install step runs hidden, so a ticked box
-    would download nothing and say nothing. }
+  { The page's own line says what the downloads need. With no Python
+    a ticked box downloads nothing, and the install step runs hidden, so it
+    could not say so either. }
   if HavePython then
     PageNote := 'Pick the extra features to download now.'
   else
@@ -275,28 +273,6 @@ begin
     + ' and each can be installed or removed at any time from inside the app.'
     + ' Downloading them needs Python from python.org on this computer.';
   Y := Lbl.Top + Lbl.Height + ScaleY(16);
-
-  { Semantic search }
-  ChkSemantic := TNewCheckBox.Create(ExtrasPage);
-  ChkSemantic.Parent := ExtrasPage.Surface;
-  ChkSemantic.Left := 0;
-  ChkSemantic.Top := Y;
-  ChkSemantic.Width := ExtrasPage.SurfaceWidth;
-  ChkSemantic.Height := ScaleY(17);
-  ChkSemantic.Caption := 'Search by meaning (about 2 GB, recommended)';
-  ChkSemantic.Checked := HavePython;
-  Y := Y + ScaleY(20);
-
-  Lbl := TNewStaticText.Create(ExtrasPage);
-  Lbl.Parent := ExtrasPage.Surface;
-  Lbl.Left := ScaleX(20);
-  Lbl.Top := Y;
-  Lbl.Width := ExtrasPage.SurfaceWidth - ScaleX(20);
-  Lbl.AutoSize := True;
-  Lbl.WordWrap := True;
-  Lbl.Caption := 'Search for what you meant rather than the exact words.'
-    + ' Without it, search falls back to keywords.';
-  Y := Lbl.Top + Lbl.Height + ScaleY(12);
 
   { Voice notes }
   ChkVoice := TNewCheckBox.Create(ExtrasPage);
@@ -357,11 +333,9 @@ begin
     exit;
   end;
   Packages := '';
-  if ChkSemantic.Checked then
-    Packages := Packages + 'semantic,';
   if ChkVoice.Checked then
     Packages := Packages + 'voice,';
-  { One box, two extras: the page has room for three rows and no scroll, and
+  { One box, two extras: the page has little room and no scroll, and
     reading scanned PDFs is the same user's wish as importing documents (the
     owner, 2026-09-24). Word files are written in the browser now. }
   if ChkDocuments.Checked then

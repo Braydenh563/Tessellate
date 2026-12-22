@@ -131,10 +131,12 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_usage", "capture_router", LOCKED, "/capture"),
     Row("routes_questions", "router", LOCKED, "/questions"),
     Row("routes_note_tasks", "router", LOCKED, "/note-tasks"),
+    Row("routes_promises", "router", LOCKED, "/promises"),  # what is owed, both ways, read from the notes
     Row("routes_screen_acts", "router", LOCKED, "/screen-acts"),
     Row("routes_resurface", "router", LOCKED, "/resurface"),
     Row("routes_insights", "router", LOCKED, "/insights"),
     Row("routes_insights_merge", "router", LOCKED, "/insights"),
+    Row("routes_insights_sky", "router", LOCKED, "/insights"),
     Row("routes_graph", "router", LOCKED, "/graph"),
     Row("routes_graph_paths", "router", LOCKED, "/graph"),  # the path finder and the pins of the graph (L-world-class-914)
     Row("routes_graph_projection", "router", LOCKED, "/graph"),
