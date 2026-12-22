@@ -177,7 +177,7 @@
     const want = scope.dataset.footOpen === "evidence";
     if (evidence && (evidence.getAttribute("aria-expanded") === "true") !== want) evidence.click();
     answerFootGather(scope);
-    if (scope.dataset.footOpen) requestAnimationFrame(() => answerFootReveal(scope));
+    if (scope.dataset.footOpen) answerFootReveal(scope);
   }
 
   //: The last answer's row sits at the foot of the pane, so what a chip opened was wholly below it and the press looked

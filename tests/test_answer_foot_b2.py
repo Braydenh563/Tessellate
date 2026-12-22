@@ -216,4 +216,4 @@ console.log(JSON.stringify(seen));"""
     out = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True)
     assert json.loads(out.stdout) == [["sources", "nearest"], ["row", "nearest"]]
     toggle = js.split("function answerFootToggle(")[1].split("\n  }\n")[0]
-    assert "if (scope.dataset.footOpen) requestAnimationFrame(() => answerFootReveal(scope));" in toggle
+    assert "if (scope.dataset.footOpen) answerFootReveal(scope);" in toggle
