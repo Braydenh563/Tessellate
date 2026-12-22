@@ -156,3 +156,14 @@ def test_a_slide_grows_for_a_card_over_its_edge_but_not_for_a_line_to_the_next_f
     )
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30)
     assert json.loads(out.stdout) == {"x": 0, "y": -28, "w": 400, "h": 368}
+
+
+def test_a_phone_gives_the_board_its_width():
+    """At 390: the zoom cluster was 293px wide, Fit drew a 1,480-unit board at 17%, a name broke in two."""
+    css = (ROOT / "frontend" / "css" / "board-lazy.css").read_text(encoding="utf-8")
+    phone = css[css.index("  .wb-map-first-hint {\n    display: none;") :][:900]
+    assert re.search(r"#wb-zoom-out,\s*#wb-zoom-in \{\s*display: none;", phone)
+    assert re.search(r"\.select-opener > \.ph:first-child \{\s*display: none;", phone)
+    # What the two buttons did stays reachable without a pinch: the level's own list.
+    assert "presets: [25, 50, 75, 100, 150, 200, 400" in _js("whiteboard-view.js")
+    assert "padding ??= wbMapFrameScales(container).pad;" in _js("whiteboard-groups.js")

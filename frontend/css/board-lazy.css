@@ -209,6 +209,16 @@
   .wb-map-first-hint {
     display: none;
   }
+  /* A pinch zooms here, and the level's list has every step for one finger, so the
+     cluster is the level, Fit and Full screen: 293px of a 390 screen became 197. */
+  #wb-zoom-out,
+  #wb-zoom-in {
+    display: none;
+  }
+  /* The kind's icon took 28px of the name's 123, and broke "Website relaunch" in two. */
+  .wb-topbar .select-shell:has(#wb-board-select) > .select-opener > .ph:first-child {
+    display: none;
+  }
 }
 /* **The offer must not cover the thing it is an offer about.** Measured at
    390x844 on a new map: the old card wrapped to 335x237 at the top of the

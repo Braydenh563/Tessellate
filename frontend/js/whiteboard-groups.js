@@ -376,9 +376,11 @@
    * Never zooms *in* past 1: `scaleExtent` allows 4x, but magnifying two cards
    * until they fill a 1440px window is not what anyone means by "fit".
    */
-  function wbZoomToFit({ animate = true, padding = 64, bounds = wbContentBounds(), maxScale = 1, refit = true } = {}) {
+  function wbZoomToFit({ animate = true, padding = null, bounds = wbContentBounds(), maxScale = 1, refit = true } = {}) {
     const container = wbInstances.container();
     if (!container) return;
+    //: A phone gives the board its width: 64px a side was a third of it (17% at 390, 24% with 16).
+    padding ??= wbMapFrameScales(container).pad;
     const sel = d3.select(container);
     if (!bounds) {
       // An empty board genuinely has nothing to fit, and the origin at 100% is

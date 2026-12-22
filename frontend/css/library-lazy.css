@@ -11138,6 +11138,16 @@ body.printing-doc #doc-preview p,
 @media (max-width: 599.98px) {
   .library-list .library-board-card {
     flex-wrap: wrap;
+    row-gap: 0;
+  }
+  /* The tick is 44px under a thumb, so the 3.5rem track above ended on the icon and the
+     title touched it; the counts line up under the title they belong to. */
+  .library-list .library-board-card .library-card-top {
+    flex-basis: calc(var(--target-min) + 1.5rem);
+    align-items: center;
+  }
+  .library-list .library-board-card .library-card-title {
+    align-content: center;
   }
 
   /* A 4rem basis, not 8rem: the picture, tick, 8rem and menu were 338px in a
@@ -11152,6 +11162,7 @@ body.printing-doc #doc-preview p,
     flex: 1 0 100%;
     order: 3;
     justify-content: flex-start;
+    padding-inline-start: calc(var(--target-min) + 1.5rem + var(--space-5));
   }
 
   .library-list .library-board-card .library-card-menu {
@@ -18180,7 +18191,7 @@ input[type="color"].wb-mixed {
    own 44px, so it does not grow. --- */
 @media (max-width: 599.98px) {
   .wb-topbar .select-shell > .select-opener {
-    padding-inline: var(--space-2);
+    padding-inline: var(--space-1) 0;
     gap: var(--space-1);
   }
   .wb-topbar .select-shell .select-value {
