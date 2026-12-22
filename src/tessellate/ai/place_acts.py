@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import screensaver_asks
 from tessellate.core.lazyre import lazy_compile
 
 _LEAD = r"^(?:please\s+)?(?:can you\s+|could you\s+)?"
@@ -96,7 +97,7 @@ def read(text: str) -> dict | None:
     for pattern, surface in ((_TODAY, "todays-note"), (_DICTATE, "dictate"), (_BOARD, "board-create")):
         if pattern.match(said):
             return {"intent": "navigate", "surface": surface}
-    return _part(said)
+    return screensaver_asks.read(said) or _part(said)
 
 
 def plan(parsed: dict) -> dict | None:
@@ -111,3 +112,9 @@ def plan(parsed: dict) -> dict | None:
         line = f"A new document, “{parsed['title']}”: press Create to start it."
     detail = {key: parsed[key] for key in ("url", "title") if parsed.get(key)}
     return {"line": line, "navigate": surface, **detail}
+
+
+def event(planned: dict) -> dict:
+    """The event that opens the place a planned act names, for the page (`actNavigate`): the same with a model and without."""
+    detail = {key: planned[key] for key in ("url", "title") if planned.get(key)}  # a link to clip, a document's title (L-chat-1112)
+    return {"type": "navigate", "surface": planned["navigate"], **detail, **({"minutes": planned.get("minutes"), "tab": planned["tab"]} if planned.get("tab") else {})}

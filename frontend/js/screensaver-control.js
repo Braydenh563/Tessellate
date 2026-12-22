@@ -274,6 +274,13 @@
     //: Everything as it was made, handing back what it was so the caller can offer it again.
     reset: () => change(USUAL).was,
     settings: () => revealFeature("set-screensaver"),
+    //: What the chat's card or the AI's tool asked for: a start, or a patch. Hands back what those keys were and are.
+    asked: (patch) => {
+      if (patch?.start) return start(true).then(() => [patch, patch]);
+      const { was, now } = change(patch);
+      const only = (rec) => Object.fromEntries(Object.keys(patch || {}).filter((key) => key in USUAL).map((key) => [key, rec[key]]));
+      return [only(was), only(now)];
+    },
     //: `since`: how long the lock screen has already stood. A start that locked first left its mark.
     arm: (since) => {
       const now = locked() && sessionStorage.getItem(NOW);

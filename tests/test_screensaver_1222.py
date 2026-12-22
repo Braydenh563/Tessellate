@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-PARTS = ("presses", "record", "waits", "quiet", "settings", "doors")
+PARTS = ("presses", "record", "waits", "quiet", "settings", "doors", "chat")
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -151,3 +151,11 @@ def test_every_door_starts_it(live: dict) -> None:
     assert got["menu"] == ["Lock now", *first]
     assert (got["menuFocus"], got["lockFocus"]) == ("lock-btn", "lock-screensaver")
     assert got["setup"] is False and got["lockFits"][0] is True
+
+
+def test_chat_starts_it_and_changes_its_record(live: dict) -> None:
+    """A start at once; a change after Confirm, in the one record; Undo puts back what it was."""
+    got = live["chat"]
+    assert got["starts"] and got["ended"], got
+    assert got["asks"] == [True, 3, "home"] and got["wait"] == [True, 10, "home"]
+    assert got["off"] == [False, 10, "home"] and got["undone"] == [True, 10, "home"]

@@ -1081,12 +1081,15 @@ def unrun_act_events(session: Session, state: _TurnState, called_any: bool, answ
     answered with invented XML; "Remember that I prefer short answers" with "Understood"). When the
     sentence is an act the registry reads (the reader the no-model path uses) and no tool ran, the card
     waits for Confirm: a reply that claims a write is replaced ([answer_final, card]), any other reply
-    stays and the card follows it. [] otherwise."""
-    from tessellate.ai import act_registry
+    stays and the card follows it. A place to open ("start the screensaver") opens, with its own line. [] otherwise."""
+    from tessellate.ai import act_registry, place_acts
 
     if called_any or state.did_write or not state.asked or act_registry.proposer is None:
         return []
-    card = (act_registry.propose(session, state.asked, now) or {}).get("card")
+    planned = act_registry.propose(session, state.asked, now) or {}
+    card = planned.get("card")
+    if planned.get("navigate") and not card:
+        return [{"type": "answer_final", "text": planned["line"]}, place_acts.event(planned)]
     if not card:
         return []
     if unsupported_claims(answer, state.ran_writes | state.implied) or claims_a_write(answer):

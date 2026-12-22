@@ -253,8 +253,37 @@ async function doors(out) {
   await browser.close();
 }
 
+//: Said in Chat: a start happens at once; a change waits for Confirm, is kept in the one record, and Undo puts it back.
+async function chat(out) {
+  const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  page.setDefaultTimeout(12000);
+  await page.evaluate(() => switchTab('chat'));
+  await wait(page, 800);
+  const say = async (words) => { await page.fill('#chat-input', words); await page.keyboard.press('Enter'); };
+  const kept = () => page.evaluate(async () => { const rec = await screensaverDo('read'); return [rec.on, rec.wait, rec.scene]; });
+  const press = async (label) => { await page.locator('.tool-confirm button:visible', { hasText: label }).last().click(); await wait(page, 900); };
+  await say('start the screensaver');
+  out.starts = await page.waitForSelector('body > .screensaver').then(() => true, () => false);
+  await wait(page, 400);
+  await page.keyboard.press('k');
+  await wait(page, 500);
+  out.ended = !(await up(page)) && (await page.inputValue('#chat-input')) === '';
+  await say('wait ten minutes');
+  await page.waitForSelector('.tool-confirm button');
+  out.asks = await kept();
+  await press('Confirm');
+  out.wait = await kept();
+  await say('turn the screensaver off');
+  await wait(page, 1500);
+  await press('Confirm');
+  out.off = await kept();
+  await press('Undo');
+  out.undone = await kept();
+  await browser.close();
+}
+
 (async () => {
   const out = {};
-  await { presses, record, waits, quiet, settings, doors }[process.env.PART](out);
+  await { presses, record, waits, quiet, settings, doors, chat }[process.env.PART](out);
   console.log(JSON.stringify(out));
 })().catch((error) => { console.error(error); process.exit(1); });

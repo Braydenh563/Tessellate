@@ -19,7 +19,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, setting_asks
+from tessellate.ai import act_registry, screensaver_asks, setting_asks
 from tessellate.core.lazyre import lazy_compile
 
 INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples"})
@@ -322,6 +322,8 @@ def _persona(parsed: dict, c: dict) -> dict:
 
 def _plan_setting(parsed: dict, c: dict) -> dict:
     setting = parsed["setting"]
+    if setting == "screensaver":
+        return screensaver_asks.plan(parsed, c, _say)
     if setting in setting_asks.CHOICES:
         return setting_asks.plan(parsed, c, _say)
     if setting == "persona":
@@ -474,15 +476,16 @@ def _make_persona(session: Session, persona: dict) -> str:
 
 def _set_setting(session: Session, args: dict) -> dict:
     store, key, value, previous = str(args.get("store") or ""), str(args.get("key") or ""), args.get("value"), args.get("previous")
-    known = {(m["store"], m["key"]) for m in SETTINGS.values()} | {("server", "active_persona"), ("page", "fontsize")} | setting_asks.known()
-    if (store, key) not in known:
+    known = {(m["store"], m["key"]) for m in SETTINGS.values()} | {("server", "active_persona"), ("page", "fontsize"), ("page", "screensaver")} | setting_asks.known()
+    if (store, key) not in known or (key == "screensaver" and not screensaver_asks.fits(value)):
         return {"error": "That is not a setting I change."}
     if store == "server":
         if isinstance(args.get("make"), dict) and (error := _make_persona(session, args["make"])):
             return {"error": error}
         _set_server(session, key, value)
     undo = {"tool": "set_setting", "arguments": {"store": store, "key": key, "value": previous, "previous": value}}
-    return {"label": f"Changed the setting “{key}”", "undo": undo, "page": {"key": key, "value": value} if store == "page" else None}
+    label = screensaver_asks.label(value, past=True) if key == "screensaver" else f"Changed the setting “{key}”"
+    return {"label": label, "undo": undo, "page": {"key": key, "value": value} if store == "page" else None}
 
 
 def _open_study(session: Session, args: dict) -> dict:

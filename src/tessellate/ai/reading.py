@@ -28,7 +28,7 @@ from datetime import date, datetime
 
 from tessellate.ai import act_registry
 from tessellate.ai import recognise as rec
-from tessellate.ai import recognise_reminders
+from tessellate.ai import recognise_reminders, screensaver_asks
 from tessellate.core import text_memo
 
 #: The bands of decision 48, highest first: a reading is in the first band
@@ -626,7 +626,7 @@ def follow(text: str, turns: list[dict] | None, now: datetime) -> tuple[str, str
     if not turns or not raw:
         return None
     low = raw.lower().rstrip("?.")
-    slot = _follow_slot(raw, turns[-1], now)
+    slot = _follow_slot(raw, turns[-1], now) or screensaver_asks.follow(raw, str(turns[-1]["text"]))
     if slot:
         return slot, "slot"
     if re.match(_AGAIN, low):
