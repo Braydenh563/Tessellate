@@ -19,7 +19,8 @@ STYLES = ("shorter", "longer", "plainer")
 AFTER = 3
 #: Three recent acts at one hour, with room for the days they are spread over (two never reach it).
 NEEDED = 2.5
-EMPTY = {"asks": [], "default": None, "told": False, "previous": None, "times": []}
+#: `chosen` is the style the person typed on the Adapt page: its reason is that, not the three asks.
+EMPTY = {"asks": [], "default": None, "told": False, "previous": None, "times": [], "chosen": None}
 
 
 def _data(data_dir: Path) -> dict:
@@ -81,14 +82,15 @@ def suggest_hours(data_dir: Path, now: datetime, limit: int = 2) -> list[int]:
 
 def list_items(data_dir: Path, now: datetime) -> list[dict]:
     rows = []
-    d = _data(data_dir)["default"]
+    data = _data(data_dir)
+    d = data["default"]
     if d:
         rows.append(
             {
                 "id": "style",
                 "label": "Answer length",
                 "value": d,
-                "why": "You asked for answers this way three times.",
+                "why": "You chose this." if data["chosen"] == d else "You asked for answers this way three times.",
             }
         )
     rows.extend(
@@ -106,14 +108,14 @@ def list_items(data_dir: Path, now: datetime) -> list[dict]:
 def edit(data_dir: Path, item_id: str, value: str) -> None:
     if item_id == "style" and value in STYLES:
         data = _data(data_dir)
-        data["previous"], data["default"] = data["default"], value
+        data["previous"], data["default"], data["chosen"] = data["default"], value, value
         store.write(data_dir, NAME, data)
 
 
 def remove(data_dir: Path, item_id: str) -> None:
     data = _data(data_dir)
     if item_id == "style":
-        data["default"], data["previous"], data["asks"] = None, None, []
+        data["default"], data["previous"], data["asks"], data["chosen"] = None, None, [], None
     else:
         data["times"] = [t for t in data["times"] if f"hour:{t['hour']}" != item_id]
     store.write(data_dir, NAME, data)

@@ -44,6 +44,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings, Help: the search box, the topics and the manual are one group, with the topic groups as hairline rows.
 - Settings: long hints fold behind their ? on the first page opened too (the pass ran before that page was built).
 - Settings: a page names its sections once, in its tab row; the "On this page" list is gone from the sidebar and the section names from the phone picker, which now always shows the page (at 390 it read "Bin, dates and c...").
+- Settings on a phone: the jump list names the pane you are on; it showed the group being read, cut off ("What it learned ..." on Adapt to me). Its group rows still jump there.
+- Adapt to me: the answer style picker opens on "Pick one", not on "Pirate talk".
+- Adapt to me: focus stays on the changed row, or in the add box, after Add, Suggest more or less often, Edit, Remove and Reset.
+- Adapt to me: a word you typed in says you added it, and a pace, answer length, default, style or filing rule you set yourself says so.
+- Suggestion pacing: accepts, dismisses and More of this or Less of this on suggestion rows and cards (Rediscover, forgotten connection, patterns, suggested tags) set how many of each kind show; in a quiet hour, learned or set on Settings, Adapt to me, the Dashboard cards, Tidy count and nudges offer nothing while lists you open still show (L-general-2321).
 - Search: words inside Settings are found again before Settings has been opened; the new jump row had stopped the search's own part from loading.
 - Promises: the list pages with the same cursor as every other list, and its New note button floats on a phone.
 - Documents: in Read, the outline and the trail above the page follow what you scroll to; they stayed on the section the caret was left in.
