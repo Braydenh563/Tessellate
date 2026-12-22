@@ -82,7 +82,8 @@ def _thing(promise: Promise) -> str:
 
 def _when(ledger: Ledger, promise: Promise) -> str:
     if promise.due:
-        return f"{'was due' if promise.due < ledger.today else 'by'} {_day(ledger, promise.due)}"
+        by = "likely by" if promise.guess else "by"
+        return f"{'was due' if promise.due < ledger.today else by} {_day(ledger, promise.due)}"
     first, last = promise.said[0], promise.said[-1]
     if promise.notes > 1:
         return f"from {_day(ledger, first.at)}, up again on {_day(ledger, last.at)}"
@@ -90,8 +91,10 @@ def _when(ledger: Ledger, promise: Promise) -> str:
 
 
 def _row(ledger: Ledger, promise: Promise, *, name: bool = True) -> str:
-    who = f"**{ledger.people.name(promise.person)}**: " if name else ""
+    who = f"**{ledger.names(promise.owing)}**: " if name else ""
     thing = _thing(promise) if name else promise.what
+    if not name and len(promise.owing) > 1:
+        thing = f"{thing} ({ledger.names(promise.owing)})"
     return f"- {who}{thing}, {_when(ledger, promise)} ({_link(ledger, promise.said[-1])})"
 
 
@@ -118,7 +121,7 @@ def _handed(ledger: Ledger, side: str) -> str:
     found = [p for p in ledger.of("open", side) + ledger.of("quiet", side) if p.what.startswith("Give back")]
     if not found:
         return "Your notes show nothing borrowed that has not gone back." if side == MINE else "Your notes show nothing lent that has not come back."
-    head = f"You have {_count(found)} to give back:" if side == MINE else f"{_people(found).capitalize()} {'has' if len({p.person for p in found}) == 1 else 'have'} {_count(found)} of yours:"
+    head = f"You have {_count(found)} to give back:" if side == MINE else f"{_people(found).capitalize()} {'has' if _persons(found) == 1 else 'have'} {_count(found)} of yours:"
     return f"{head}\n\n{_rows(ledger, found)}"
 
 
@@ -154,19 +157,23 @@ def _sum_first(ledger: Ledger, found: list[Promise]) -> tuple[str, list[Promise]
 
 
 def _owes(ledger: Ledger, promise: Promise) -> str:
-    name = ledger.people.name(promise.person)
+    name = ledger.names(promise.owing)
     who = f"You owe {name}" if promise.side == MINE else f"{name} owes you"
     return f"{who} {promise.what}, {_when(ledger, promise)} ({_link(ledger, promise.said[-1])})."
 
 
 def _people(found: list[Promise]) -> str:
-    return realise.count_noun(len({p.person for p in found}), "person")
+    return realise.count_noun(_persons(found), "person")
+
+
+def _persons(found: list[Promise]) -> int:
+    return len({key for p in found for key in p.owing})
 
 
 def _one(ledger: Ledger, side: str, said_name: str) -> str | None:
     """What is open with one person, else the last thing that was settled with them. None when they are not in it."""
     key = ledger.people.key(re.sub(r"['’]s$", "", said_name.strip()))
-    if not any(p.person == key for p in ledger.promises):
+    if not any(key in p.everyone for p in ledger.promises):
         return None
     name = ledger.people.name(key)
     found = {way: [*ledger.of("open", way, key), *ledger.of("quiet", way, key)] for way in (MINE, THEIRS) if side in ("", way)}
@@ -192,9 +199,9 @@ def _did(ledger: Ledger, m: re.Match) -> str | None:
     rest = m.group("rest")
     asker = None if side == MINE else ledger.people.key(m.group("who"))
     for promise in reversed(ledger.promises):
-        if promise.side != side or promise.dropped or (asker and promise.person != asker):
+        if promise.side != side or promise.dropped or (asker and asker not in promise.everyone):
             continue
-        if _meant(promise, ledger.people.name(promise.person), rest, bool(asker)):
+        if _meant(promise, " ".join(ledger.name(key) for key in promise.everyone), rest, bool(asker)):
             return _happened(ledger, promise)
     return None
 
@@ -208,7 +215,7 @@ def _meant(promise: Promise, name: str, rest: str, named: bool) -> bool:
     words = words_of(thing, besides=name)
     if any(len(said.line.words) > 1 and said.line.words <= words for said in promise.said):
         return True
-    if not named and who_key(name).split()[0] not in rest.casefold():
+    if not named and not any(one in rest.casefold() for one in who_key(name).split()):
         return False
     if not words:
         return not promise.said[0].line.words or words_of(verb) == promise.said[0].line.words

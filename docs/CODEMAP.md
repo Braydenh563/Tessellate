@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10662, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17164, test files 5197, tests 34205, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10662, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17169, test files 5198, tests 34213, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
 ## Frontend functions (10662)
 
@@ -9240,25 +9240,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chip` | frontend/js/promises-view.js:128 |
 | `chips` | frontend/js/promises-view.js:136 |
 | `dayWords` | frontend/js/promises-view.js:43 |
-| `draw` | frontend/js/promises-view.js:224 |
-| `drawPeople` | frontend/js/promises-view.js:218 |
+| `draw` | frontend/js/promises-view.js:232 |
+| `drawPeople` | frontend/js/promises-view.js:226 |
 | `glyph` | frontend/js/promises-view.js:37 |
-| `init` | frontend/js/promises-view.js:280 |
-| `load` | frontend/js/promises-view.js:256 |
+| `init` | frontend/js/promises-view.js:288 |
+| `load` | frontend/js/promises-view.js:264 |
 | `menuFor` | frontend/js/promises-view.js:107 |
-| `nothingAtAll` | frontend/js/promises-view.js:203 |
-| `page` | frontend/js/promises-view.js:252 |
+| `nothingAtAll` | frontend/js/promises-view.js:211 |
+| `page` | frontend/js/promises-view.js:260 |
 | `part` | frontend/js/promises-view.js:31 |
 | `quote` | frontend/js/promises-view.js:119 |
 | `remind` | frontend/js/promises-view.js:88 |
 | `reminderWords` | frontend/js/promises-view.js:83 |
-| `row` | frontend/js/promises-view.js:158 |
+| `row` | frontend/js/promises-view.js:160 |
 | `rows` | frontend/js/promises-view.js:80 |
 | `say` | frontend/js/promises-view.js:58 |
-| `showMore` | frontend/js/promises-view.js:240 |
-| `showPerson` | frontend/js/promises-view.js:211 |
-| `side` | frontend/js/promises-view.js:183 |
-| `who` | frontend/js/promises-view.js:148 |
+| `showMore` | frontend/js/promises-view.js:248 |
+| `showPerson` | frontend/js/promises-view.js:219 |
+| `side` | frontend/js/promises-view.js:191 |
+| `who` | frontend/js/promises-view.js:150 |
 
 ### frontend/js/questions-view.js (10)
 
@@ -18742,7 +18742,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:301 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:316 |
 
-## Backend modules (17164)
+## Backend modules (17169)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -27498,49 +27498,50 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Ledger` | src/tessellate/ai/promises.py:279 |
+| `Ledger` | src/tessellate/ai/promises.py:302 |
 | `Promise` | src/tessellate/ai/promises.py:67 |
 | `Said` | src/tessellate/ai/promises.py:54 |
-| `_Live` | src/tessellate/ai/promises.py:245 |
-| `_People` | src/tessellate/ai/promises.py:128 |
-| `_about` | src/tessellate/ai/promises.py:204 |
-| `_amounts` | src/tessellate/ai/promises.py:179 |
-| `_done` | src/tessellate/ai/promises.py:210 |
-| `_kept` | src/tessellate/ai/promises.py:220 |
-| `_matches` | src/tessellate/ai/promises.py:183 |
-| `_named_by_the_deed` | src/tessellate/ai/promises.py:237 |
-| `_one_amount` | src/tessellate/ai/promises.py:190 |
-| `_same_deed` | src/tessellate/ai/promises.py:196 |
-| `_taken_back` | src/tessellate/ai/promises.py:215 |
-| `alike` | src/tessellate/ai/promises.py:172 |
-| `key_of` | src/tessellate/ai/promises.py:120 |
-| `ledger` | src/tessellate/ai/promises.py:443 |
-| `listing` | src/tessellate/ai/promises.py:458 |
-| `set_state` | src/tessellate/ai/promises.py:475 |
+| `_Live` | src/tessellate/ai/promises.py:262 |
+| `_People` | src/tessellate/ai/promises.py:145 |
+| `_about` | src/tessellate/ai/promises.py:221 |
+| `_amounts` | src/tessellate/ai/promises.py:196 |
+| `_done` | src/tessellate/ai/promises.py:227 |
+| `_kept` | src/tessellate/ai/promises.py:237 |
+| `_matches` | src/tessellate/ai/promises.py:200 |
+| `_named_by_the_deed` | src/tessellate/ai/promises.py:254 |
+| `_one_amount` | src/tessellate/ai/promises.py:207 |
+| `_same_deed` | src/tessellate/ai/promises.py:213 |
+| `_taken_back` | src/tessellate/ai/promises.py:232 |
+| `alike` | src/tessellate/ai/promises.py:189 |
+| `key_of` | src/tessellate/ai/promises.py:137 |
+| `ledger` | src/tessellate/ai/promises.py:497 |
+| `listing` | src/tessellate/ai/promises.py:512 |
+| `set_state` | src/tessellate/ai/promises.py:529 |
 
-### src/tessellate/ai/promises_ask.py (19)
+### src/tessellate/ai/promises_ask.py (20)
 
 | Name | File:line |
 |---|---|
-| `_count` | src/tessellate/ai/promises_ask.py:105 |
+| `_count` | src/tessellate/ai/promises_ask.py:108 |
 | `_day` | src/tessellate/ai/promises_ask.py:68 |
-| `_did` | src/tessellate/ai/promises_ask.py:189 |
-| `_everyone` | src/tessellate/ai/promises_ask.py:125 |
-| `_handed` | src/tessellate/ai/promises_ask.py:116 |
-| `_happened` | src/tessellate/ai/promises_ask.py:228 |
+| `_did` | src/tessellate/ai/promises_ask.py:196 |
+| `_everyone` | src/tessellate/ai/promises_ask.py:128 |
+| `_handed` | src/tessellate/ai/promises_ask.py:119 |
+| `_happened` | src/tessellate/ai/promises_ask.py:235 |
 | `_link` | src/tessellate/ai/promises_ask.py:73 |
-| `_meant` | src/tessellate/ai/promises_ask.py:202 |
-| `_nothing_open` | src/tessellate/ai/promises_ask.py:181 |
-| `_one` | src/tessellate/ai/promises_ask.py:166 |
-| `_owes` | src/tessellate/ai/promises_ask.py:156 |
-| `_people` | src/tessellate/ai/promises_ask.py:162 |
-| `_row` | src/tessellate/ai/promises_ask.py:92 |
-| `_rows` | src/tessellate/ai/promises_ask.py:98 |
-| `_same_deed` | src/tessellate/ai/promises_ask.py:218 |
-| `_sum_first` | src/tessellate/ai/promises_ask.py:147 |
+| `_meant` | src/tessellate/ai/promises_ask.py:209 |
+| `_nothing_open` | src/tessellate/ai/promises_ask.py:188 |
+| `_one` | src/tessellate/ai/promises_ask.py:173 |
+| `_owes` | src/tessellate/ai/promises_ask.py:159 |
+| `_people` | src/tessellate/ai/promises_ask.py:165 |
+| `_persons` | src/tessellate/ai/promises_ask.py:169 |
+| `_row` | src/tessellate/ai/promises_ask.py:93 |
+| `_rows` | src/tessellate/ai/promises_ask.py:101 |
+| `_same_deed` | src/tessellate/ai/promises_ask.py:225 |
+| `_sum_first` | src/tessellate/ai/promises_ask.py:150 |
 | `_thing` | src/tessellate/ai/promises_ask.py:77 |
 | `_when` | src/tessellate/ai/promises_ask.py:83 |
-| `answer` | src/tessellate/ai/promises_ask.py:240 |
+| `answer` | src/tessellate/ai/promises_ask.py:247 |
 
 ### src/tessellate/ai/promises_deeds.py (6)
 
@@ -27563,30 +27564,34 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `made_until` | src/tessellate/ai/promises_doubt.py:37 |
 | `said_by` | src/tessellate/ai/promises_doubt.py:55 |
 
-### src/tessellate/ai/promises_read.py (20)
+### src/tessellate/ai/promises_read.py (24)
 
 | Name | File:line |
 |---|---|
-| `Line` | src/tessellate/ai/promises_read.py:258 |
-| `_Reader` | src/tessellate/ai/promises_read.py:328 |
-| `_bare` | src/tessellate/ai/promises_read.py:576 |
-| `_deed` | src/tessellate/ai/promises_read.py:561 |
-| `_denied` | src/tessellate/ai/promises_read.py:567 |
-| `_ordinary` | src/tessellate/ai/promises_read.py:322 |
-| `_recipient` | src/tessellate/ai/promises_read.py:542 |
-| `_rx` | src/tessellate/ai/promises_read.py:107 |
-| `_said_at` | src/tessellate/ai/promises_read.py:550 |
-| `_short` | src/tessellate/ai/promises_read.py:628 |
-| `_stem` | src/tessellate/ai/promises_read.py:288 |
-| `_thing` | src/tessellate/ai/promises_read.py:604 |
-| `_to_nobody` | src/tessellate/ai/promises_read.py:587 |
-| `_with_back` | src/tessellate/ai/promises_read.py:555 |
-| `is_person` | src/tessellate/ai/promises_read.py:297 |
-| `names_somebody` | src/tessellate/ai/promises_read.py:311 |
-| `read_note` | src/tessellate/ai/promises_read.py:642 |
-| `timed` | src/tessellate/ai/promises_read.py:221 |
-| `who_key` | src/tessellate/ai/promises_read.py:275 |
-| `words_of` | src/tessellate/ai/promises_read.py:281 |
+| `Line` | src/tessellate/ai/promises_read.py:288 |
+| `_Reader` | src/tessellate/ai/promises_read.py:369 |
+| `_bare` | src/tessellate/ai/promises_read.py:654 |
+| `_deed` | src/tessellate/ai/promises_read.py:639 |
+| `_denied` | src/tessellate/ai/promises_read.py:645 |
+| `_names_a_kind` | src/tessellate/ai/promises_read.py:241 |
+| `_ordinary` | src/tessellate/ai/promises_read.py:363 |
+| `_recipient` | src/tessellate/ai/promises_read.py:620 |
+| `_rx` | src/tessellate/ai/promises_read.py:117 |
+| `_said_at` | src/tessellate/ai/promises_read.py:628 |
+| `_said_names` | src/tessellate/ai/promises_read.py:601 |
+| `_short` | src/tessellate/ai/promises_read.py:711 |
+| `_small_names` | src/tessellate/ai/promises_read.py:606 |
+| `_stem` | src/tessellate/ai/promises_read.py:324 |
+| `_thing` | src/tessellate/ai/promises_read.py:687 |
+| `_to_nobody` | src/tessellate/ai/promises_read.py:665 |
+| `_with_back` | src/tessellate/ai/promises_read.py:633 |
+| `is_person` | src/tessellate/ai/promises_read.py:338 |
+| `names_in` | src/tessellate/ai/promises_read.py:333 |
+| `names_somebody` | src/tessellate/ai/promises_read.py:352 |
+| `read_note` | src/tessellate/ai/promises_read.py:725 |
+| `timed` | src/tessellate/ai/promises_read.py:246 |
+| `who_key` | src/tessellate/ai/promises_read.py:311 |
+| `words_of` | src/tessellate/ai/promises_read.py:317 |
 
 ### src/tessellate/ai/proofread.py (8)
 
@@ -41945,7 +41950,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34205)
+## Tests (34213)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45771,6 +45776,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_promises.py | 27 |
 | tests/test_promises_ask.py | 11 |
 | tests/test_promises_carried.py | 5 |
+| tests/test_promises_people.py | 8 |
 | tests/test_promises_read.py | 11 |
 | tests/test_promises_view.py | 10 |
 | tests/test_prompt_budget.py | 38 |

@@ -137,8 +137,10 @@
     const meta = part("span", "promise-chips");
     if (item.state === "settled" || item.state === "dropped") return meta;
     if (item.due) {
-      const words = item.overdue ? `Was due ${dayWords(item.due)}` : `By ${dayWords(item.due)}`;
-      meta.append(chip(item.overdue ? "is-late" : "", "ph-calendar-blank", words));
+      //: A day read from the kind of thing ("a christmas present") says it is a guess.
+      const by = item.guess ? "Likely by" : "By";
+      const words = item.overdue ? `Was due ${dayWords(item.due)}` : `${by} ${dayWords(item.due)}`;
+      meta.append(chip(item.overdue ? "is-late" : "", "ph-calendar-blank", words, item.guess ? "A guess from what it is, not a day you named" : ""));
     }
     if (item.times > 1) meta.append(chip("", "ph-arrows-clockwise", "Came up again", `In ${item.times} of your notes`));
     return meta;
@@ -164,7 +166,12 @@
       : listCheck(closed, `Done: ${item.what}, ${item.person.name}`, (box) => say(item, box.checked ? "done" : "open"));
     const body = part("div", "promise-body");
     const head = part("p", "promise-head");
-    head.append(who(item.person), part("span", "promise-what", item.what));
+    //: Each person has a press of their own: "Gene and Jayden" shows either one's side.
+    item.people.forEach((person, i) => {
+      if (i) head.append(part("span", "muted", i === item.people.length - 1 ? "and" : ","));
+      head.append(who(person));
+    });
+    head.append(part("span", "promise-what", item.what));
     body.append(head);
     const marks = chips(item);
     if (marks.children.length) body.append(marks);
@@ -172,6 +179,7 @@
     const said = item.said;
     if (said.length > 1) body.append(quote(said[0]), quote(said[said.length - 1]));
     else body.append(quote(said[0]));
+    for (const done of item.done_for || []) body.append(quote(done, `${done.name}’s is done: `));
     if (item.settled?.quote && item.settled.by === "note") body.append(quote(item.settled, "Then: "));
     else if (item.settled && item.settled.by === "you") body.append(part("p", "promise-word", `Marked done by you on ${dayWords(item.settled.at)}`));
     li.append(lead, body);
