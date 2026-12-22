@@ -1193,8 +1193,13 @@ function effectiveDensity() {
 //: A window that crosses 700px tall changes Auto's answer.
 //: Its reads run after the frame that drew the resize (`resizeNextFrame`), not as the first reader of its restyle
 //: (L-general-555: 111 to 116ms forced style on the graph at 4x CPU).
+//: The density alone: the whole of `applyAppearance` applied the palette again, which built the dashboard's art
+//: and the graph's colours anew for a window made shorter (47 to 116ms of forced style each time at 4x CPU).
 DENSITY_SHORT.addEventListener("change", () => resizeNextFrame({ write() {
-  if (!prefs.get("density", null)) applyAppearance();
+  if (!prefs.get("density", null)) {
+    document.documentElement.dataset.density = effectiveDensity();
+    applyDashDensity(dashDensity(), { persist: false });
+  }
   settingsReadouts.auto?.();
 } }));
 

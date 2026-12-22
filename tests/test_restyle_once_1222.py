@@ -106,3 +106,57 @@ def test_the_arrows_of_a_scrolling_row_read_nothing_after_a_write():
     assert row.index("const [top, left, width]") < row.index("start.hidden =")
     fade = frontend_text("shell-reminders.js")
     assert "scrollRowArrows(bar, hidden > 1, seen.at)" in fade
+
+
+def _body(name: str, start: str) -> str:
+    """One function of a file, to the brace at its own indent."""
+    text = frontend_text(name)
+    at = text.index(start)
+    indent = text[text.rfind("\n", 0, at) + 1 : at]
+    end = f"\n{indent}}}\n"
+    return text[at : text.index(end, at) + len(end)]
+
+
+@needs_node
+def test_skeletons_are_sized_in_the_frames_read_phase_not_in_the_press():
+    out = _run(
+        """
+        let reads = 0; const jobs = [];
+        const resizeNextFrame = (job) => jobs.push(job); const prefs = { json: () => ({ list: [2, 40, 100] }) };
+        const document = { createElement: () => ({ style: {}, setAttribute() {}, isConnected: true,
+          getBoundingClientRect() { reads += 1; return { top: 0, bottom: 80 }; } }) };
+        const kids = []; const list = { id: "list", children: kids, setAttribute() {}, appendChild: (el) => kids.push(el) };
+        """
+        + _body("notes-list-view.js", "function showSkeletons(")
+        + """
+        showSkeletons(list); const inPress = reads;
+        for (const job of jobs) job.write(job.read());
+        const sized = kids.map((el) => el.style.height);
+        for (const el of kids) el.isConnected = false; // the answer beat the frame
+        for (const job of jobs) job.write(job.read());
+        console.log(JSON.stringify({ inPress, sized, after: kids.map((el) => el.style.height) }));"""
+    )
+    assert out == {"inPress": 0, "sized": ["50px", "50px"], "after": ["50px", "50px"]}
+
+
+def test_a_later_visit_to_account_keeps_its_facts_until_the_answer():
+    body = _body("settings-controls-panes.js", "async function renderAccount(")
+    assert "replaceChildren" not in body[: body.index("await ")]
+    assert "facts.replaceChildren(...rows.map(" in body
+
+
+def test_only_a_panel_docked_to_a_side_is_measured_for_the_push():
+    body = _body("panel-movable.js", "function panelPushSync(")
+    assert body.index('st?.dock !== "left"') < body.index("panelShown(el)")
+
+
+def test_a_shorter_window_changes_the_density_alone():
+    text = frontend_text("settings.js")
+    job = text[text.index('DENSITY_SHORT.addEventListener("change"') :][:420]
+    assert "dataset.density = effectiveDensity()" in job and "applyDashDensity(dashDensity(), { persist: false })" in job
+    assert "applyAppearance()" not in job  # it built the dashboard's art and the graph's colours again
+
+
+def test_the_timeline_table_counts_its_columns_only_for_an_open_row():
+    body = _body("timeline-scrubber.js", "function syncTimelineDetailSpans(")
+    assert "cells.length ? timelineTableColumnCount() : 0" in body

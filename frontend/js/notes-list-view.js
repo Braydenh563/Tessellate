@@ -705,12 +705,16 @@ function showSkeletons(container, count = 3, tag = "div") {
     container.appendChild(el);
   }
   //: Real rows and skeletons have different gaps between them, so the
-  //: skeletons are then sized to cover the same span the rows did.
-  const span = seen?.[2];
-  const first = container.firstElementChild;
-  if (span && first) {
-    const drawn = container.lastElementChild.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
-    const height = Math.max(8, seen[1] + (span - drawn) / seen[0]);
-    if (drawn > 0) for (const el of container.children) el.style.height = `${height}px`;
-  }
+  //: skeletons are then sized to cover the same span the rows did. In the next
+  //: frame's read phase, still before they are painted: read here it laid the
+  //: page out inside the press, once a list (four in a row on Settings, Account).
+  const rows = [...container.children];
+  if (!seen?.[2] || !rows.length) return;
+  resizeNextFrame({
+    read: () => (rows[0].isConnected ? rows.at(-1).getBoundingClientRect().bottom - rows[0].getBoundingClientRect().top : 0),
+    write(drawn) {
+      const height = Math.max(8, seen[1] + (seen[2] - drawn) / seen[0]);
+      if (drawn > 0) for (const el of rows) el.style.height = `${height}px`;
+    },
+  });
 }

@@ -368,8 +368,8 @@
   onSurface("settings-tools", renderSmallModelAuto);
 
   async function renderAccount() {
+    //: A later visit keeps the last facts until the answer lands: cleared first, they flashed grey each time.
     const facts = $("account-facts");
-    facts.replaceChildren();
     showSkeletons(facts, 3, "li");
     const info = await apiJson("/auth/account").catch(() => null);
     clearSkeletons(facts);
@@ -377,7 +377,7 @@
       const li = document.createElement("li");
       li.className = "muted";
       li.textContent = "Couldn't read the account state.";
-      facts.appendChild(li);
+      facts.replaceChildren(li);
       return;
     }
     const rows = [
@@ -406,7 +406,7 @@
     if (info.hello) privateSpaces("hello", "settings", info.hello);
     renderLanAccess().catch(() => {});
     renderSessions().catch(() => {});
-    for (const [label, value] of rows) {
+    facts.replaceChildren(...rows.map(([label, value]) => {
       //: A label column and a value column (`.account-facts`), not "Label: value"
       //: in bold run-in: four facts read as a table, so they are laid out as one.
       const li = document.createElement("li");
@@ -416,8 +416,8 @@
       const text = document.createElement("span");
       text.textContent = value;
       li.append(name, text);
-      facts.appendChild(li);
-    }
+      return li;
+    }));
   }
 
   //: "PIN for this computer" (owner, 2026-10-12): the fields show only where a

@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10663, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17164, test files 5200, tests 34222, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10663, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17164, test files 5200, tests 34227, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
 ## Frontend functions (10663)
 
@@ -1471,56 +1471,56 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `accentInk` | frontend/js/settings.js:1048 |
 | `accentTone` | frontend/js/settings.js:1052 |
 | `activeAccent` | frontend/js/settings.js:592 |
-| `activePalette` | frontend/js/settings.js:1536 |
+| `activePalette` | frontend/js/settings.js:1541 |
 | `activeThemePreset` | frontend/js/settings.js:929 |
 | `appearancePref` | frontend/js/settings.js:946 |
-| `applyAppearance` | frontend/js/settings.js:1275 |
+| `applyAppearance` | frontend/js/settings.js:1280 |
 | `applyCustomAccent` | frontend/js/settings.js:1076 |
 | `applyCustomCss` | frontend/js/settings.js:1120 |
 | `applyCustomCssLegacy` | frontend/js/settings.js:1143 |
 | `applyEffectiveAccent` | frontend/js/settings.js:654 |
 | `applyPageBackground` | frontend/js/settings.js:1093 |
-| `applyResolvedMode` | frontend/js/settings.js:1381 |
-| `applyThemeChoice` | frontend/js/settings.js:1403 |
-| `applyZoomVar` | frontend/js/settings.js:1271 |
-| `bgArtOn` | frontend/js/settings.js:1560 |
-| `bgArtRefreshSeed` | frontend/js/settings.js:1554 |
-| `bgArtStyle` | frontend/js/settings.js:1573 |
+| `applyResolvedMode` | frontend/js/settings.js:1386 |
+| `applyThemeChoice` | frontend/js/settings.js:1408 |
+| `applyZoomVar` | frontend/js/settings.js:1276 |
+| `bgArtOn` | frontend/js/settings.js:1565 |
+| `bgArtRefreshSeed` | frontend/js/settings.js:1559 |
+| `bgArtStyle` | frontend/js/settings.js:1578 |
 | `bgLuma` | frontend/js/settings.js:1034 |
 | `bumpLogErrorBadge` | frontend/js/settings.js:439 |
 | `closeSettingsModal` | frontend/js/settings.js:357 |
 | `currentAccentHex` | frontend/js/settings.js:609 |
 | `currentPageBackground` | frontend/js/settings.js:1104 |
 | `effectiveDensity` | frontend/js/settings.js:1187 |
-| `effectiveTheme` | frontend/js/settings.js:1342 |
+| `effectiveTheme` | frontend/js/settings.js:1347 |
 | `hexRatio` | frontend/js/settings.js:1039 |
 | `hexToHsl` | frontend/js/settings.js:976 |
 | `hexToRgbParts` | frontend/js/settings.js:1016 |
 | `hslToHex` | frontend/js/settings.js:997 |
-| `jobDurationWords` | frontend/js/settings.js:1851 |
-| `jobRunLine` | frontend/js/settings.js:1862 |
+| `jobDurationWords` | frontend/js/settings.js:1856 |
+| `jobRunLine` | frontend/js/settings.js:1867 |
 | `lessTransparencyWanted` | frontend/js/settings.js:1167 |
 | `logLevelRank` | frontend/js/settings.js:417 |
-| `measureLabelOptics` | frontend/js/settings.js:1226 |
-| `noticePerfMode` | frontend/js/settings.js:1794 |
+| `measureLabelOptics` | frontend/js/settings.js:1231 |
+| `noticePerfMode` | frontend/js/settings.js:1799 |
 | `openSettingsModal` | frontend/js/settings.js:232 |
-| `paintJobLine` | frontend/js/settings.js:1893 |
+| `paintJobLine` | frontend/js/settings.js:1898 |
 | `perfModeOn` | frontend/js/settings.js:1173 |
-| `refreshJobRuns` | frontend/js/settings.js:1909 |
+| `refreshJobRuns` | frontend/js/settings.js:1914 |
 | `renderActiveLogView` | frontend/js/settings.js:432 |
 | `renderLogErrorBadge` | frontend/js/settings.js:445 |
-| `renderThemeToggle` | frontend/js/settings.js:1370 |
+| `renderThemeToggle` | frontend/js/settings.js:1375 |
 | `repaintThemeAtOnce` | frontend/js/settings.js:500 |
-| `resolvedTheme` | frontend/js/settings.js:1353 |
+| `resolvedTheme` | frontend/js/settings.js:1358 |
 | `scheduleThemeArt` | frontend/js/settings.js:519 |
 | `setSettingsPeek` | frontend/js/settings.js:208 |
 | `settingsScroller` | frontend/js/settings.js:71 |
 | `showSettingsSection` | frontend/js/settings.js:133 |
 | `smallMachine` | frontend/js/settings.js:1160 |
 | `sortLogRecords` | frontend/js/settings.js:423 |
-| `startBgArt` | frontend/js/settings.js:1578 |
-| `stopBgArt` | frontend/js/settings.js:1564 |
-| `taskLogButton` | frontend/js/settings.js:1771 |
+| `startBgArt` | frontend/js/settings.js:1583 |
+| `stopBgArt` | frontend/js/settings.js:1569 |
+| `taskLogButton` | frontend/js/settings.js:1776 |
 | `themeValue` | frontend/js/settings.js:939 |
 | `toggleTheme` | frontend/js/settings.js:531 |
 | `updatePeekAvailability` | frontend/js/settings.js:220 |
@@ -9085,65 +9085,65 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `panelAdopt` | frontend/js/panel-movable.js:511 |
-| `panelApply` | frontend/js/panel-movable.js:288 |
-| `panelChip` | frontend/js/panel-movable.js:920 |
-| `panelClamp` | frontend/js/panel-movable.js:319 |
+| `panelAdopt` | frontend/js/panel-movable.js:512 |
+| `panelApply` | frontend/js/panel-movable.js:289 |
+| `panelChip` | frontend/js/panel-movable.js:921 |
+| `panelClamp` | frontend/js/panel-movable.js:320 |
 | `panelClampMove` | frontend/js/panel-movable.js:54 |
 | `panelClampSize` | frontend/js/panel-movable.js:60 |
-| `panelCloseBtn` | frontend/js/panel-movable.js:846 |
-| `panelDock` | frontend/js/panel-movable.js:409 |
-| `panelFit` | frontend/js/panel-movable.js:386 |
-| `panelFull` | frontend/js/panel-movable.js:450 |
-| `panelGripDown` | frontend/js/panel-movable.js:689 |
-| `panelGripKey` | frontend/js/panel-movable.js:763 |
-| `panelGripRoom` | frontend/js/panel-movable.js:595 |
-| `panelHeadDown` | frontend/js/panel-movable.js:605 |
-| `panelHeadOf` | frontend/js/panel-movable.js:315 |
-| `panelHeadSettle` | frontend/js/panel-movable.js:832 |
-| `panelId` | frontend/js/panel-movable.js:273 |
-| `panelInset` | frontend/js/panel-movable.js:365 |
-| `panelKeyDelta` | frontend/js/panel-movable.js:198 |
-| `panelLayout` | frontend/js/panel-movable.js:247 |
-| `panelMinHost` | frontend/js/panel-movable.js:818 |
-| `panelMinKey` | frontend/js/panel-movable.js:1016 |
-| `panelMinPlace` | frontend/js/panel-movable.js:907 |
-| `panelMinTray` | frontend/js/panel-movable.js:893 |
-| `panelMinimise` | frontend/js/panel-movable.js:947 |
-| `panelModalSync` | frontend/js/panel-movable.js:872 |
-| `panelMovableOn` | frontend/js/panel-movable.js:252 |
-| `panelMoved` | frontend/js/panel-movable.js:421 |
-| `panelOf` | frontend/js/panel-movable.js:262 |
+| `panelCloseBtn` | frontend/js/panel-movable.js:847 |
+| `panelDock` | frontend/js/panel-movable.js:410 |
+| `panelFit` | frontend/js/panel-movable.js:387 |
+| `panelFull` | frontend/js/panel-movable.js:451 |
+| `panelGripDown` | frontend/js/panel-movable.js:690 |
+| `panelGripKey` | frontend/js/panel-movable.js:764 |
+| `panelGripRoom` | frontend/js/panel-movable.js:596 |
+| `panelHeadDown` | frontend/js/panel-movable.js:606 |
+| `panelHeadOf` | frontend/js/panel-movable.js:316 |
+| `panelHeadSettle` | frontend/js/panel-movable.js:833 |
+| `panelId` | frontend/js/panel-movable.js:274 |
+| `panelInset` | frontend/js/panel-movable.js:366 |
+| `panelKeyDelta` | frontend/js/panel-movable.js:199 |
+| `panelLayout` | frontend/js/panel-movable.js:248 |
+| `panelMinHost` | frontend/js/panel-movable.js:819 |
+| `panelMinKey` | frontend/js/panel-movable.js:1017 |
+| `panelMinPlace` | frontend/js/panel-movable.js:908 |
+| `panelMinTray` | frontend/js/panel-movable.js:894 |
+| `panelMinimise` | frontend/js/panel-movable.js:948 |
+| `panelModalSync` | frontend/js/panel-movable.js:873 |
+| `panelMovableOn` | frontend/js/panel-movable.js:253 |
+| `panelMoved` | frontend/js/panel-movable.js:422 |
+| `panelOf` | frontend/js/panel-movable.js:263 |
 | `panelPinned` | frontend/js/panel-movable.js:153 |
-| `panelPreviewEl` | frontend/js/panel-movable.js:355 |
+| `panelPreviewEl` | frontend/js/panel-movable.js:356 |
 | `panelPushOn` | frontend/js/panel-movable.js:150 |
 | `panelPushSide` | frontend/js/panel-movable.js:162 |
 | `panelPushSync` | frontend/js/panel-movable.js:165 |
-| `panelPushToggle` | frontend/js/panel-movable.js:1026 |
-| `panelReopen` | frontend/js/panel-movable.js:850 |
-| `panelReset` | frontend/js/panel-movable.js:454 |
-| `panelResetSize` | frontend/js/panel-movable.js:468 |
-| `panelRestore` | frontend/js/panel-movable.js:971 |
-| `panelRestoreOn` | frontend/js/panel-movable.js:195 |
+| `panelPushToggle` | frontend/js/panel-movable.js:1027 |
+| `panelReopen` | frontend/js/panel-movable.js:851 |
+| `panelReset` | frontend/js/panel-movable.js:455 |
+| `panelResetSize` | frontend/js/panel-movable.js:469 |
+| `panelRestore` | frontend/js/panel-movable.js:972 |
+| `panelRestoreOn` | frontend/js/panel-movable.js:196 |
 | `panelSafe` | frontend/js/panel-movable.js:111 |
-| `panelSave` | frontend/js/panel-movable.js:480 |
-| `panelScrimLift` | frontend/js/panel-movable.js:309 |
-| `panelScrimOf` | frontend/js/panel-movable.js:306 |
-| `panelShowZone` | frontend/js/panel-movable.js:368 |
+| `panelSave` | frontend/js/panel-movable.js:481 |
+| `panelScrimLift` | frontend/js/panel-movable.js:310 |
+| `panelScrimOf` | frontend/js/panel-movable.js:307 |
+| `panelShowZone` | frontend/js/panel-movable.js:369 |
 | `panelShown` | frontend/js/panel-movable.js:159 |
 | `panelSnapZone` | frontend/js/panel-movable.js:69 |
 | `panelSpanAxis` | frontend/js/panel-movable.js:81 |
-| `panelSt` | frontend/js/panel-movable.js:280 |
-| `panelStoreFits` | frontend/js/panel-movable.js:240 |
-| `panelStoreParse` | frontend/js/panel-movable.js:204 |
-| `panelStoreRead` | frontend/js/panel-movable.js:215 |
-| `panelStoreWrite` | frontend/js/panel-movable.js:223 |
-| `panelSync` | frontend/js/panel-movable.js:425 |
-| `panelTitle` | frontend/js/panel-movable.js:821 |
-| `panelUnsnap` | frontend/js/panel-movable.js:415 |
-| `panelWatchOpen` | frontend/js/panel-movable.js:432 |
-| `panelWindowResized` | frontend/js/panel-movable.js:1038 |
-| `panelZoneFor` | frontend/js/panel-movable.js:191 |
+| `panelSt` | frontend/js/panel-movable.js:281 |
+| `panelStoreFits` | frontend/js/panel-movable.js:241 |
+| `panelStoreParse` | frontend/js/panel-movable.js:205 |
+| `panelStoreRead` | frontend/js/panel-movable.js:216 |
+| `panelStoreWrite` | frontend/js/panel-movable.js:224 |
+| `panelSync` | frontend/js/panel-movable.js:426 |
+| `panelTitle` | frontend/js/panel-movable.js:822 |
+| `panelUnsnap` | frontend/js/panel-movable.js:416 |
+| `panelWatchOpen` | frontend/js/panel-movable.js:433 |
+| `panelWindowResized` | frontend/js/panel-movable.js:1039 |
+| `panelZoneFor` | frontend/js/panel-movable.js:192 |
 | `panelZoneRect` | frontend/js/panel-movable.js:86 |
 
 ### frontend/js/panel-stacking.js (8)
@@ -11087,24 +11087,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `drawTimelineScrubber` | frontend/js/timeline-scrubber.js:7 |
 | `drawTimelineWindow` | frontend/js/timeline-scrubber.js:37 |
-| `onTimelineViewPress` | frontend/js/timeline-scrubber.js:452 |
-| `openTimelineTableDetail` | frontend/js/timeline-scrubber.js:389 |
+| `onTimelineViewPress` | frontend/js/timeline-scrubber.js:454 |
+| `openTimelineTableDetail` | frontend/js/timeline-scrubber.js:391 |
 | `paintTimelineTable` | frontend/js/timeline-scrubber.js:175 |
-| `setTimelineRowSelected` | frontend/js/timeline-scrubber.js:377 |
+| `setTimelineRowSelected` | frontend/js/timeline-scrubber.js:379 |
 | `syncTimelineDetailSpans` | frontend/js/timeline-scrubber.js:230 |
-| `syncTimelineSelectUi` | frontend/js/timeline-scrubber.js:406 |
-| `syncTimelineViewSeg` | frontend/js/timeline-scrubber.js:432 |
-| `timelineCalendarCall` | frontend/js/timeline-scrubber.js:428 |
+| `syncTimelineSelectUi` | frontend/js/timeline-scrubber.js:408 |
+| `syncTimelineViewSeg` | frontend/js/timeline-scrubber.js:434 |
+| `timelineCalendarCall` | frontend/js/timeline-scrubber.js:430 |
 | `timelineForgetRows` | frontend/js/timeline-scrubber.js:32 |
-| `timelineHoldWhileScrolling` | frontend/js/timeline-scrubber.js:500 |
-| `timelineKindName` | frontend/js/timeline-scrubber.js:268 |
-| `timelineRowKeys` | frontend/js/timeline-scrubber.js:512 |
-| `timelineScrollToToday` | frontend/js/timeline-scrubber.js:470 |
+| `timelineHoldWhileScrolling` | frontend/js/timeline-scrubber.js:502 |
+| `timelineKindName` | frontend/js/timeline-scrubber.js:270 |
+| `timelineRowKeys` | frontend/js/timeline-scrubber.js:514 |
+| `timelineScrollToToday` | frontend/js/timeline-scrubber.js:472 |
 | `timelineScrubTo` | frontend/js/timeline-scrubber.js:81 |
 | `timelineSortValue` | frontend/js/timeline-scrubber.js:146 |
 | `timelineSortedRows` | frontend/js/timeline-scrubber.js:157 |
 | `timelineTableColumnCount` | frontend/js/timeline-scrubber.js:207 |
-| `timelineTableRow` | frontend/js/timeline-scrubber.js:272 |
+| `timelineTableRow` | frontend/js/timeline-scrubber.js:274 |
 | `timelineViewMode` | frontend/js/timeline-scrubber.js:119 |
 | `timelineWatchRow` | frontend/js/timeline-scrubber.js:22 |
 
@@ -41946,7 +41946,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34222)
+## Tests (34227)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45999,7 +45999,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_restore_drain_1031.py | 7 |
 | tests/test_restore_roundtrip.py | 2 |
 | tests/test_restored_focus_opens_nothing.py | 2 |
-| tests/test_restyle_once_1222.py | 5 |
+| tests/test_restyle_once_1222.py | 10 |
 | tests/test_resurface_spec.py | 16 |
 | tests/test_reveal_added_row.py | 2 |
 | tests/test_reveal_grouped_rows.py | 1 |
