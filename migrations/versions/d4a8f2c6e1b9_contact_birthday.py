@@ -4,7 +4,7 @@ Additive only. `birthday` is sealed text, empty for every existing contact;
 a date typed in a "birthday" field is still read from there.
 
 Revision ID: d4a8f2c6e1b9
-Revises: c9e3a7d1b5f2
+Revises: e8c4a1d6b3f9
 Create Date: 2026-12-22
 
 """
@@ -17,7 +17,7 @@ import sqlalchemy as sa
 # revision identifiers, used by Alembic (read by attribute name; see the baseline migration).
 __all__ = ["revision", "down_revision", "branch_labels", "depends_on"]
 revision: str = "d4a8f2c6e1b9"
-down_revision: Union[str, Sequence[str], None] = "c9e3a7d1b5f2"
+down_revision: Union[str, Sequence[str], None] = "e8c4a1d6b3f9"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
