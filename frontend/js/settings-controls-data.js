@@ -689,6 +689,45 @@
     renderMcpClients();
   }
 
-  Object.assign(SC, { exportFullBackup, mergeNamedPrompts, renderDuplicateGroups, renderMcpSnippet, restoreFullBackup });
+  // Open a picker, parse the chosen file, hand the object to `apply`.
+  function pickJsonFile(inputId, apply) {
+    const input = $(inputId);
+    input.onchange = async () => {
+      const file = input.files[0];
+      input.value = "";
+      if (!file) return;
+      let data;
+      try {
+        data = JSON.parse(await file.text());
+      } catch {
+        return toast("That file isn't valid JSON.", "info");
+      }
+      //: The apply step is awaited: a refused save (a prompt over its limit)
+      //: used to be an unhandled rejection, so an import said nothing at all
+      //: (audit 1031 HR12).
+      try {
+        await apply(data);
+      } catch (error) {
+        toast(error?.message || voiceLine("failed", "import that file"), "info");
+      }
+    };
+    input.click();
+  }
+
+  function textToSteps(text) {
+    return text
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+  }
+
+  function textToInputs(text) {
+    return textToSteps(text).map((line) => {
+      const [name, ...rest] = line.split(":");
+      return { name: name.trim(), label: rest.join(":").trim(), required: true };
+    });
+  }
+
+  Object.assign(SC, { exportFullBackup, mergeNamedPrompts, pickJsonFile, renderDuplicateGroups, renderMcpSnippet, restoreFullBackup, textToInputs, textToSteps });
   Object.assign(window, { renderStatusBarSettings });
 })();

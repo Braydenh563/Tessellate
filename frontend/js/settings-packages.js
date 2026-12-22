@@ -407,15 +407,8 @@
         const shownIn = (id) => packagesUi.bulkBundle || (body.bundles || []).find((each) => each.extras.includes(id))?.id;
         const mine = (bulk.items || []).filter((item) => bundle.extras.includes(item.id) && shownIn(item.id) === bundle.id);
         if (mine.length && (bulk.running || packagesUi.bulkSeen)) {
-          if (bulk.running) {
-            const bar = document.createElement("progress");
-            bar.className = "task-progress";
-            bar.max = mine.length;
-            bar.value = mine.filter((item) => item.outcome !== "queued" && item.outcome !== "running").length;
-            bar.setAttribute("aria-label", `${bundle.label}: ${bar.value} of ${mine.length} done`);
-            li.appendChild(bar);
-          }
-          li.appendChild(taskSteps(mine));
+          if (bulk.running) li.appendChild(taskTotalBar(mine, bundle.label, (body.extras || []).find((each) => each.installing)?.fraction));
+          li.appendChild(taskSteps(mine, { bars: false }));
         }
         return li;
       })

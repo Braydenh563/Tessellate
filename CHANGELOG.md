@@ -3,6 +3,10 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Library: scrolled, the bar at the top stands 8px clear of the panel's edge with its own border and a shadow; it was flush, its top edge cut off. The Notes bar has the same shadow.
+- Settings, About, Health: Search index runs full width under its name, the largest kinds first, and says in a line whether search by meaning is ready.
+- Settings, Packages: installing one package shows one bar, and several share one that moves with the package in hand; an empty bar sat above the moving one.
+- Settings, Account, Address names: Reset to default, with Undo; ".localhost" sits beside its field and both fields are one width.
 - Guide: everyday how-to questions (turning the AI off, locking a note, setting a PIN, uninstalling, merging and duplicating notes, shortcuts, categories, chats, downloads, language, Markdown and about 30 more) are answered with their own sentences instead of another subject.
 - Guide: new help entries for Needle, Plan mode, Markdown and the / menu, merging and duplicating notes, and the app's language.
 - Help: making a note private no longer says it leaves exports; JSON, CSV and Markdown exports made while unlocked hold it as readable text.

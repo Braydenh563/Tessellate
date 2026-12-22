@@ -4103,7 +4103,7 @@ button.is-on {
   }
   #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"] {
     background: var(--modal-bg-opaque);
-    box-shadow: inset 0 -1px 0 var(--border);
+    box-shadow: inset 0 -1px 0 var(--border), var(--shadow-sm);
   }
 }
 /* **Nothing the keyboard reaches scrolls in under the strip** (WCAG 2.4.11,

@@ -5875,7 +5875,7 @@
                   <span><label for="account-local-name">Short name on this computer</label></span>
                   <small class="muted">Opens the app at this name instead of 127.0.0.1.</small>
                 </div>
-                <div class="row setting-control">
+                <div class="row setting-control address-name-field">
                   <input id="account-local-name" type="text" maxlength="63" autocomplete="off" spellcheck="false"
                     placeholder="tessellate">
                   <span class="muted" id="account-local-name-suffix">.localhost</span>
@@ -5887,12 +5887,13 @@
                   <span><label for="account-domains">Domain names for a reverse proxy</label></span>
                   <small class="muted">Separate several with a comma.</small>
                 </div>
-                <input id="account-domains" class="setting-control" type="text" autocomplete="off" spellcheck="false"
+                <input id="account-domains" class="setting-control address-name-field" type="text" autocomplete="off" spellcheck="false"
                   placeholder="notes.example.com">
               </div>
               <p class="muted text-sm flush hidden" id="account-domains-env"></p>
               <div class="row settings-row-spaced">
-                <button id="account-names-save" class="ghost small" type="button">Save names</button>
+                <button id="account-names-save" class="small" type="button">Save names</button>
+                <button id="account-names-reset" class="ghost small" type="button">Reset to default</button>
                 <span id="account-names-status" class="status" role="status"></span>
               </div>
             </details>
@@ -6458,10 +6459,10 @@
                    "why did search not find my note" report, which is whether
                    the thing was indexed at all and whether the vectors are
                    loaded. -->
-              <div class="setting-row is-fact">
+              <div class="setting-row setting-row-stack">
                 <div class="setting-label">
                   <span>Search index</span>
-                  <small class="muted">What search can see, by kind.</small>
+                  <small class="muted" id="health-search-state">What search can see, by kind.</small>
                 </div>
                 <div class="setting-control muted stats-wide" id="health-search">, </div>
               </div>

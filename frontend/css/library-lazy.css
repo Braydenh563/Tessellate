@@ -19164,6 +19164,11 @@ input[type="color"].wb-mixed {
    takes the band over the dock and carries Select all and Done itself. The All view's card holds its items as well
    as its dock (L-ui-modernisation-543), so its dock sticks inside its card like the other seven. */
 @media (min-width: 600px) and (min-height: 480px) {
+  /* The stuck band stands off the scroller's top: flush with it, the dock's own top border was cut and the bar read
+     as sliced rather than floating (the owner, 2026-12-22). The selection bars take the same inset, so they still cover it. */
+  .library-view-section {
+    --selectbar-top: var(--space-3);
+  }
   .library-view-section .dock[data-dock-name^="library"] {
     position: sticky;
     top: calc(var(--selectbar-top) - var(--ring-room));
@@ -19171,7 +19176,7 @@ input[type="color"].wb-mixed {
   }
   .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"] {
     background: var(--modal-bg-opaque);
-    box-shadow: inset 0 -1px 0 var(--border);
+    box-shadow: inset 0 -1px 0 var(--border), var(--shadow-sm);
   }
   /* The edge fade, as the Notes dock (DESIGN.md "A sticky bar that content scrolls under"): a gradient, never a blur. */
   .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::before,

@@ -1,4 +1,4 @@
-// settings-controls-lan.js: LAN access, the memory settings pane and the JSON file picker.
+// settings-controls-lan.js: LAN access, the memory settings pane.
 // Split out of settings-controls.js (L-world-class-914): wrapped, sharing `window.SettingsControlsKit` (`SC`) with its siblings, loaded after it in the `settingsControls` bundle (lazy-entries.js), in the order that list gives.
 
 (() => {
@@ -432,6 +432,7 @@
     const fromEnv = names.allowed_hosts_env || [];
     const domainNote = $("account-domains-env");
     domainNote.classList.toggle("hidden", !fromEnv.length);
+    $("account-names-reset").disabled = !domains.value && (!!envLabel || !label.value);
     domainNote.textContent = fromEnv.length ? `Also set by TESSELLATE_ALLOWED_HOSTS: ${fromEnv.join(", ")}.` : "";
   }
 
@@ -460,6 +461,7 @@
       }
       renderLanState(reply);
       status.textContent = "Saved.";
+      return true;
     } catch (error) {
       status.textContent = "";
       toast(error.message, true); // a 4xx (bad name, wrong password) shows plain; a fault gets Report this
@@ -467,6 +469,23 @@
   }
 
   wire("account-names-save").addEventListener("click", saveAddressNames);
+
+  //: No names of your own: the app is back at tessellate.localhost, and no domain is accepted. Undo puts
+  //: both fields back and saves them, asking for the password where a domain needs it.
+  wire("account-names-reset").addEventListener("click", async () => {
+    const [label, domains] = [$("account-local-name"), $("account-domains")];
+    const was = [label.value, domains.value];
+    if (!label.disabled) label.value = "";
+    domains.value = "";
+    if (!(await saveAddressNames())) return;
+    $("account-names-status").textContent = "";
+    const undo = () => {
+      if (!label.disabled) label.value = was[0];
+      domains.value = was[1];
+      saveAddressNames();
+    };
+    toast("Address names are back to the default.", false, { action: ["Undo", undo] });
+  });
 
   async function renderLanAccess() {
     if (!$("account-allow-lan")) return;
@@ -477,44 +496,6 @@
     }
   }
 
-  // Open a picker, parse the chosen file, hand the object to `apply`.
-  function pickJsonFile(inputId, apply) {
-    const input = $(inputId);
-    input.onchange = async () => {
-      const file = input.files[0];
-      input.value = "";
-      if (!file) return;
-      let data;
-      try {
-        data = JSON.parse(await file.text());
-      } catch {
-        return toast("That file isn't valid JSON.", "info");
-      }
-      //: The apply step is awaited: a refused save (a prompt over its limit)
-      //: used to be an unhandled rejection, so an import said nothing at all
-      //: (audit 1031 HR12).
-      try {
-        await apply(data);
-      } catch (error) {
-        toast(error?.message || voiceLine("failed", "import that file"), "info");
-      }
-    };
-    input.click();
-  }
-
-  function textToSteps(text) {
-    return text
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean);
-  }
-
-  function textToInputs(text) {
-    return textToSteps(text).map((line) => {
-      const [name, ...rest] = line.split(":");
-      return { name: name.trim(), label: rest.join(":").trim(), required: true };
-    });
-  }
   //: Settings, General, Microphone (UI_MODERNISATION V2): drawn by the
   //: recorder's bundle, so the two copies are one set of controls.
   onSurface("settings-general", () => {
@@ -790,6 +771,5 @@
     );
   }
 
-  Object.assign(SC, { pickJsonFile, textToInputs, textToSteps });
   Object.assign(window, { renderSessions, lanAllowHere, lanEmptyRow, lanNetworkRows, lanTrustNetwork, renderLanAccess, renderLanAddresses, renderLanState, renderMemorySettings, settingsControlState });
 })();
