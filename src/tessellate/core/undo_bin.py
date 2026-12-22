@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import re
 import shutil
 import time
@@ -79,8 +80,10 @@ def stash(
     payload: dict[str, Any],
     files: dict[str, Path] | None = None,
 ) -> str:
-    """Keep `payload` (JSON-safe) and move each of `files` (`{name: path}`) into the bin.
+    """Keep `payload` (JSON-safe) and a second name for each of `files` (`{name: path}`) in the bin.
 
+    The file itself stays where it is: the caller drops it once the delete
+    commits (`core/file_drop.py`), so a delete that fails has lost nothing.
     A file that is not there is skipped, so a row whose bytes were already
     lost can still be put back as a row. Returns the token.
     """
@@ -93,7 +96,11 @@ def stash(
         source = Path(source)
         if not source.is_file():
             continue
-        shutil.move(str(source), str(folder / f"file-{len(kept)}"))
+        held = folder / f"file-{len(kept)}"
+        try:
+            os.link(source, held)
+        except OSError:  # a disk without links (FAT, some network folders)
+            shutil.copy2(source, held)
         kept.append(name)
     (folder / "stash.json").write_text(
         json.dumps({"kind": kind, "payload": payload, "files": kept}), encoding="utf-8"

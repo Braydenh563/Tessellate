@@ -60,8 +60,8 @@ def loads_stored(text: str) -> Any:
     return json.loads(whole)
 
 
-def atomic_write_text(path: str | os.PathLike[str], text: str) -> None:
-    """Replace `path`'s contents with `text`, atomically."""
+def atomic_write_text(path: str | os.PathLike[str], text: str, *, newline: str | None = None) -> None:
+    """Replace `path`'s contents with `text`, atomically. `newline=""` writes its line endings as they are."""
     target = Path(path)
     fd, tmp_name = tempfile.mkstemp(
         dir=target.parent, prefix=f".{target.name}.", suffix=".tmp"
@@ -69,7 +69,7 @@ def atomic_write_text(path: str | os.PathLike[str], text: str) -> None:
     try:
         # UTF-8 always: Windows' default is the ANSI code page, which cannot
         # write every character and reads back differently on another locale.
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
+        with os.fdopen(fd, "w", encoding="utf-8", newline=newline) as f:
             f.write(text)
             f.flush()
             os.fsync(f.fileno())

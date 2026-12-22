@@ -59,6 +59,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
+from tessellate.core.atomic_io import atomic_write_text
 from tessellate.core import filetypes, parse_guard, pdfpages, textdecode, zipread
 
 #: Files that are already text. Read straight off disk and decoded, no
@@ -773,13 +774,14 @@ def write_text_file(path: Path, text: str) -> None:
     UTF-8 with no BOM, and `newline=""` so the text is written exactly as the
     editor produced it rather than having "\n" translated by the platform, 
     a Windows round trip would otherwise turn every line ending into "\r\n"
-    on save and grow the file a little each time.
+    on save and grow the file a little each time. Whole or not at all: a full
+    disk half way used to leave the old file cut short.
 
     Callers must have asked `editability` first; this does not re-check,
     because the route needs the message anyway and a second check here would
     be a second place to keep the rule.
     """
-    path.write_text(text, encoding="utf-8", newline="")
+    atomic_write_text(path, text, newline="")
 
 
 def extract(path: Path, vision_reader=None) -> ViewedFile:
