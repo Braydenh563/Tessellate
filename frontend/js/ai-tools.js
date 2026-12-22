@@ -453,6 +453,7 @@ const DEVICE_ONLY_KEYS = [
 // visit.
 const MIRRORED_UI_EXTRAS = [
   "themePreset",
+  "opening-hue",
   "motion",
   "ui-motion",
   "reply-motion",
@@ -579,6 +580,9 @@ function flushUiState() {
   // guard is the same one, for the same reason.
   if (!authToken()) return;
   if (!uiStateSeeded) return;
+  //: What the splash and the loading window colour themselves from next time (core/opening.py).
+  const hue = getComputedStyle(document.documentElement).getPropertyValue("--opening-hue").trim();
+  if (hue !== prefs.get("opening-hue", "")) prefs.set("opening-hue", hue);
   const state = uiStatePayload();
   const sending = JSON.stringify(state);
   //: Nothing has changed since the server and this browser last agreed, so

@@ -3,6 +3,10 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Opening the app: the launcher's splash, the loading window, the page's splash and the lock screen are one picture now, with the mark, the name and the bar in one place and one size. It wears the hue of your accent, light or dark as you chose, and the Tessellate mark's indigo until you pick one (the splash was flat grey, the loading window always near black).
+- Opening the app: the progress bar carries on from the splash; it ran backwards when the loading window took over.
+- Lock screen and first run: the title and field stand on the opening's ground with no card around them, and the mark keeps its colours and place from the splash on.
+- Launcher's splash: a failed step no longer cuts "Stopped at step 4 of 6" short, and the reason may take two lines.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.

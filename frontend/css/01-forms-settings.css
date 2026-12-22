@@ -2280,10 +2280,7 @@ button:not(.ghost) > .spinner {
   justify-content: center;
   overflow-y: auto;
   z-index: calc(var(--layer-bar) + 1);
-  background:
-    radial-gradient(600px 400px at 15% 8%, var(--blob-a), transparent 70%),
-    radial-gradient(700px 500px at 85% 90%, var(--blob-b), transparent 70%),
-    var(--page);
+  background: var(--page);
 }
 /* One inset on all four sides, and the field and Unlock one height (40, or
    the 44 touch floor): the card was 13 over the emblem and 21 under the
@@ -2293,6 +2290,35 @@ button:not(.ghost) > .spinner {
   width: min(420px, 90vw);
   padding: var(--space-8);
   text-align: center;
+}
+/* Unlock and setup stand on the opening's ground with no card: the mark, the
+   title, the line under it and the field take the places the mark, the name,
+   the tagline and the bar had while the app opened (00-tokens-shell.css). A
+   prompt over the app is still a card. */
+#lock-overlay:not([data-mode="prompt"]) .lock-card {
+  flex: none;
+  width: min(360px, 100vw - 48px);
+  margin: 0;
+  padding: 0 0 var(--space-8);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  --accent-text: var(--ink);
+  & #lock-title {
+    margin: 0;
+    font-size: var(--text-h1);
+    font-weight: 700;
+    line-height: 34px;
+  }
+  & #lock-message {
+    margin: 0 0 var(--space-6);
+    font-size: var(--text-sm);
+    line-height: 20px;
+  }
+  & input {
+    border-color: var(--muted);
+  }
 }
 .lock-card #lock-error:empty {
   margin-block: 0;

@@ -438,6 +438,18 @@ the edge it lives on, and nothing moves to decorate.
   (GATE=1): visible layout shift 0 at boot (0.073 with sign-in off before),
   and the companion's head never changes size by more than 2% between two
   frames after it first shows.
+- **The opening is one picture** (the owner, 2026-12-22: "could the launcher
+  splash be a better colour??"): the launcher's splash (`scripts/splash.ps1`),
+  the loading window (`launcher_loading.py`), `.boot-splash` and the lock
+  screen share one ground, one mark and one bar. The ground is one hue at a
+  fixed lightness (`RECIPE`, `src/tessellate/core/opening.py`), never a mix of
+  the accent, so every accent reads the same: words 4.5:1 or more, the bar
+  3:1 or more on its track. The hue is `--opening-hue`: the accent picked,
+  else the look's own, else the mark's `#4f6df5`. The mark is 64px with its
+  top edge 196px over the middle of the window, always in its own colours;
+  the name 24px on a 34px line; the bar 440 by 4. On the lock screen the
+  title and field stand on the ground with no card; a password asked for
+  over the app is still a card. Lint: `tests/test_opening.py`.
 - **The companion arrives at its own size**: after the curtain lifts, by a
   move and a fade; an entrance never squashes or grows it (that was "the
   head goes large then small then large again"), and a keyframe

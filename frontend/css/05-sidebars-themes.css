@@ -3472,6 +3472,7 @@ body.resizing-sidebar {
    holds 5.3:1 on white; the grey ground is warm rather than blue-grey so the
    one blue on the page is the thing that acts. -------------------------------- */
 :root[data-palette="utilitarian"] {
+  --opening-hue: #4f6df5;
   --page: #f4f3f1;
   --blob-a: transparent;
   --blob-b: transparent;

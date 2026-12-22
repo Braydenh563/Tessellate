@@ -76,13 +76,11 @@
        <link> order above and this has to be correct before first paint,
        same reasoning as that file's own :root block. -->
   <div id="boot-splash" class="boot-splash" aria-hidden="true">
-    <div class="boot-splash-mark">
-      <img src="/favicon.svg" alt="" width="40" height="40">
-      <span>Tessellate</span>
-    </div>
-    <span class="typing-dots boot-splash-dots" role="status" aria-label="Opening Tessellate">
-      <span></span><span></span><span></span>
-    </span>
+    <!-- The picture the launcher's splash and the desktop loading window
+         leave, in the same places (tests/test_opening.py). -->
+    <img class="boot-splash-mark" src="/favicon.svg" alt="" width="64" height="64">
+    <span class="boot-splash-name">Tessellate</span>
+    <span>Your notes, pieced together</span>
     <!-- Fills toward ~90% on its own (CSS, boot-splash-progress-fill's
          animation) so it always reads as moving rather than stalled, then
          JS (hideBootSplash) snaps it to 100% the instant /auth/status
