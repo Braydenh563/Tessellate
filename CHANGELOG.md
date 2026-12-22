@@ -12,6 +12,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: Arrange has Group and Lock as rows, and its flyouts are one job each: Order, Align, Space and match size, Turn and flip, Lay out, Connect and measure.
 - Boards: a card that points at a note or a file is a plain card, with no blue outline or stripe; the Format panel is as tall as what it holds.
 - Library: a board's picture shows every item whole, in its own colours, with words you can read in dark mode. Undoing a copied board takes the copy away.
+- Boards: right-click on empty canvas is grouped, shows its keys and opens the board's settings; a frame has one icon everywhere; a board style keeps its colours under the pointer.
+- Maps: the Outline's keys are behind its "?", as every other sidebar tab's are.
+- Boards: Select all on a full board shows a third sooner. (L-general-3290)
 - Board History: moments after a Tidy or a map-wide style reset show the topics where they went and as they looked. (L-general-3180)
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".

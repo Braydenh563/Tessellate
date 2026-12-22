@@ -230,8 +230,8 @@
     //: draw.io's Alt+Shift+T: the Data tab opens on the Tooltip field (shapes, lines and connectors have one).
     { id: "edit-tooltip", group: "Item", icon: "ph:chat-centered-text", label: "Edit the tooltip", keys: "Alt+Shift+T", surface: "board", needs: "one", run: () => wbFmtState.dataKeys.tooltip() },
     { id: "filter-tag", group: "View", icon: "ph:funnel", label: "Show only one tag", keys: "", surface: "board", run: () => wbFmtState.structure.openFilter() },
-    { id: "find-in-frame", group: "Edit", icon: "ph:frame-corners", label: "Find in this frame", keys: "", surface: "board", needs: "inFrame", run: () => { wbOpenBoardSearch(); wbFmtState.structure.setScope(true); } },
-    { id: "export-frame", group: "Item", icon: "ph:frame-corners", label: "Export this frame", bar: "ph:export Export", keys: "", surface: "board", needs: "frame",
+    { id: "find-in-frame", group: "Edit", icon: "ph:hash", label: "Find in this frame", keys: "", surface: "board", needs: "inFrame", run: () => { wbOpenBoardSearch(); wbFmtState.structure.setScope(true); } },
+    { id: "export-frame", group: "Item", icon: "ph:hash", label: "Export this frame", bar: "ph:export Export", keys: "", surface: "board", needs: "frame",
       run: () => wbExportFrame(wbFindItem("object", wbSelectedItem.id)) },
     // The library (decision 25, whiteboard-library.js)
     { id: "open-library", group: "Library", icon: "ph:shapes", label: "Open the library", menu: "Shapes, icons and frames…", keys: "", surface: "both", run: () => wbOpenSidebar("library") },
@@ -327,7 +327,7 @@
     // Insert
     { id: "insert-sticky", group: "Insert", icon: "ph:note", label: "Sticky note", keys: "N", surface: "board", run: wbTool("sticky") },
     { id: "insert-text", group: "Insert", icon: "ph:text-t", label: "Text box", keys: "T", surface: "board", run: wbTool("text") },
-    { id: "insert-frame", group: "Insert", icon: "ph:frame-corners", label: "Frame", keys: "F", surface: "board", run: wbTool("frame") },
+    { id: "insert-frame", group: "Insert", icon: "ph:hash", label: "Frame", keys: "F", surface: "board", run: wbTool("frame") },
     //: canvasdepth2: draw.io's table, rows and columns of text cells.
     { id: "insert-table", group: "Insert", icon: "ph:table", label: "Table", keys: "", surface: "board", run: () => wbInsertTable() },
     //: draw.io's Insert, Polygon: click the corners, double-click or Enter closes, Escape cancels (whiteboard-shapes-js.js).

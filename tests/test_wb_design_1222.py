@@ -125,13 +125,14 @@ def test_a_layer_row_shows_the_name_and_leaves_the_kind_to_its_icon():
 
 
 def test_the_sidebars_help_is_behind_a_question_mark_in_its_head():
-    """Three lines of keys sat over the foot of the Library, Layers and Pages lists for good."""
+    """Three lines of keys sat over the foot of the Library, Layers, Pages and Outline lists for good."""
     html = (ROOT / "frontend" / "surfaces" / "library.html").read_text(encoding="utf-8")
     head = html[html.index('<div class="wb-sidebar-head">') : html.index('id="wb-sidebar-close"')]
     for tab, body in (
         ("library", "wb-lib-keys"),
         ("layers", "wb-layers-keys"),
         ("pages", "wb-pages-keys"),
+        ("outline", "wb-outline-keys"),
     ):
         assert f'data-side-only="{tab}" data-help-for="{body}"' in head
         assert f'<div class="help-body hidden" id="{body}" role="dialog"' in html

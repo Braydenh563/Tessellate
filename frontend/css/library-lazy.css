@@ -10626,8 +10626,7 @@ Every other embed in this editor draws an *object* through the renderer
   box-shadow: none;
 }
 
-/* The outline's and the markers popover's one line of help. */
-.wb-outline-hint,
+/* The markers popover's one line of help. */
 .wb-map-markers-hint {
   margin: 0;
   font-size: var(--text-sm);
@@ -12478,8 +12477,17 @@ sheet-host.doc-history-dialog {
 }
 
 .wb-board-menu .wb-menu-item > kbd,
-.wb-ctx-menu .menu-item > kbd {
+.wb-ctx-menu .menu-item > kbd,
+.action-menu .menu-item > .menu-keys {
   margin-inline-start: auto;
+}
+/* A shared menu's key (kebabMenu `keys`: the canvas's own right-click menu) reads as the board menus' keys do. */
+.action-menu .menu-item > .menu-keys {
+  padding-inline-start: var(--space-4);
+  color: var(--muted);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: var(--text-sm);
+  font-weight: 400;
 }
 /* A switch row's key sits before its switch, in the line the keys of the rows below stand in. */
 .wb-board-menu label.wb-menu-row:has(> kbd) {
@@ -12487,7 +12495,7 @@ sheet-host.doc-history-dialog {
 }
 /* No key to press on a touch screen, so a menu there is its words. */
 @media (hover: none) and (pointer: coarse) {
-  :is(.wb-board-menu, .wb-ctx-menu) kbd {
+  :is(.wb-board-menu, .wb-ctx-menu, .action-menu) kbd {
     display: none;
   }
   .wb-board-menu label.wb-menu-row:has(> kbd) {
@@ -16205,6 +16213,11 @@ input[type="color"].wb-mixed {
   border-width: 2px;
   background: var(--swatch);
   font-size: var(--text-sm);
+}
+/* It is its own colours: a ghost button's hover ground made "Blue" a grey box with grey words. */
+.wb-board-style-list .wb-board-style-btn:is(:hover, :active, :focus-visible) {
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 
 /* Edit style as text (Format panel, Data tab): the JSON box fills the panel's width, in the code face. */

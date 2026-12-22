@@ -489,7 +489,7 @@
     const frames = wbFramesInOrder();
     if (!frames.length) return null;
     return makeMenuItem("ph:presentation A page of this board…", "Link this to a frame: the mark scrolls and zooms to it", () => {
-      setTimeout(() => openMenuAtPoint(frames.map((f) => makeMenuItem(`ph:frame-corners ${wbFrameTitle(f)}`, "", () => set(`frame:${f.id}`))), "Pages", x, y), 0);
+      setTimeout(() => openMenuAtPoint(frames.map((f) => makeMenuItem(`ph:hash ${wbFrameTitle(f)}`, "", () => set(`frame:${f.id}`))), "Pages", x, y), 0);
     });
   }
 

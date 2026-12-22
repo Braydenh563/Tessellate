@@ -473,7 +473,7 @@
       return WB_FILLABLE_SHAPES.has(parsed.shape) ? "ph-shapes" : "ph-scribble";
     }
     if (WB_MAP_REFERENCE_KINDS.has(item.kind)) return WB_MAP_ICONS[item.kind];
-    return { image: "ph-image", frame: "ph-frame-corners", text: item.data?.bg ? "ph-note-blank" : "ph-text-t" }[item.kind] || "ph-square";
+    return { image: "ph-image", frame: "ph-hash", text: item.data?.bg ? "ph-note-blank" : "ph-text-t" }[item.kind] || "ph-square";
   }
 
   function wbLayerEntry(li) {

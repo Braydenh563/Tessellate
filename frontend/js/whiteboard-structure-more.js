@@ -314,7 +314,7 @@
   function searchControls(bar) {
     if (document.getElementById("wb-search-frame")) return;
     const after = document.getElementById("wb-search-regex") || document.getElementById("wb-search-input");
-    const button = smallButton("ph:frame-corners", "Search this frame only", () => setScope(!state.scope));
+    const button = smallButton("ph:hash", "Search this frame only", () => setScope(!state.scope));
     button.id = "wb-search-frame";
     button.setAttribute("aria-pressed", "false");
     const select = document.createElement("select");

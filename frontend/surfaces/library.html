@@ -714,7 +714,7 @@
               <button type="button" class="wb-menu-item" data-wb-insert="sticky"><i class="ph ph-note ph-lead" aria-hidden="true"></i><span>Sticky note</span><kbd>N</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-insert="text"><i class="ph ph-text-t ph-lead" aria-hidden="true"></i><span>Text box</span><kbd>T</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="insert-table" data-wb-surface="board"><i class="ph ph-table ph-lead" aria-hidden="true"></i><span>Table</span></button>
-              <button type="button" class="wb-menu-item" data-wb-insert="frame" data-wb-surface="board"><i class="ph ph-frame-corners ph-lead" aria-hidden="true"></i><span>Frame</span><kbd>F</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-insert="frame" data-wb-surface="board"><i class="ph ph-hash ph-lead" aria-hidden="true"></i><span>Frame</span><kbd>F</kbd></button>
             </div>
             <div class="wb-menu-section" role="group" aria-label="Shapes and lines">
               <button type="button" class="wb-menu-item" data-wb-insert="rect"><i class="ph ph-square ph-lead" aria-hidden="true"></i><span>Rectangle</span><kbd>R</kbd></button>
@@ -1954,6 +1954,7 @@
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="layers" data-help-for="wb-layers-keys" aria-controls="wb-layers-keys" aria-expanded="false" title="How layers work" aria-label="How layers work" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="pages" data-help-for="wb-pages-keys" aria-controls="wb-pages-keys" aria-expanded="false" title="How pages work" aria-label="How pages work" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="map" data-help-for="wb-side-map-help" aria-controls="wb-side-map-help" aria-expanded="false" title="Where are the templates?" aria-label="Where are the templates?" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
+          <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="outline" data-help-for="wb-outline-keys" aria-controls="wb-outline-keys" aria-expanded="false" title="How the outline works" aria-label="How the outline works" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" id="wb-lib-more" class="ghost small icon-only dialog-head-btn" data-side-only="library" title="New library, import, export" aria-label="Library actions" aria-haspopup="menu"><i class="ph ph-dots-three-vertical" aria-hidden="true"></i></button>
           <button type="button" id="wb-sidebar-close" class="ghost small icon-only dialog-head-btn" title="Close the sidebar" aria-label="Close the sidebar"><i class="ph ph-x" aria-hidden="true"></i></button>
         </div>
@@ -2025,7 +2026,14 @@
   topic in the tree's order, read-only until a double click, F2 or
   its pencil opens it, and kept in step with the canvas both ways (`wbOutlineSync`, whiteboard-map.js). -->
           <div id="wb-outline-tree" class="wb-outline-tree" role="tree" aria-label="Outline"></div>
-          <p class="wb-outline-hint muted">F2 renames, Enter saves, Esc cancels. Shift+Enter adds a topic; Tab and Shift+Tab change its level.</p>
+          <div class="help-body hidden" id="wb-outline-keys" role="dialog" aria-label="How the outline works" data-guide="mind-map-features#Layout and views">
+            <p>Every topic on the map, in order. A change here changes the map.</p>
+            <ul>
+              <li><b>Rename</b> Press F2, then Enter. Esc cancels.</li>
+              <li><b>Add a topic</b> Press Shift+Enter.</li>
+              <li><b>Change its level</b> Press Tab or Shift+Tab.</li>
+            </ul>
+          </div>
         </section>
       </div>
     </aside>

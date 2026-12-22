@@ -111,3 +111,41 @@ def test_a_previews_words_are_inked_for_the_block_they_stand_on():
     themes = (CSS / "05-sidebars-themes.css").read_text(encoding="utf-8")
     for side in ("light", "dark"):
         assert f".board-minimap-label.board-minimap-label-{side} {{" in themes
+
+
+def test_the_canvas_menus_are_grouped_and_show_their_keys():
+    """Right-click on empty canvas: nine rows in one flat list, their keys only in the hover title."""
+    src = _src("whiteboard-pointer.js")
+    helper = src[src.index('const row = (group, label, title, run, keys = "")') :][:200]
+    assert "keys: keys && chordLabel(keys)" in helper
+    for name in ("openMapCanvasMenu", "openBoardCanvasMenu"):
+        body = src[src.index(f"const {name} = (") :]
+        body = body[: body.index("openMenuAtPoint(items")]
+        assert "makeMenuItem(" not in body, name
+        groups = re.findall(r'row\(\s*"([\w-]+)"', body)
+        runs = [g for i, g in enumerate(groups) if i == 0 or groups[i - 1] != g]
+        assert len(set(groups)) >= 3, groups
+        assert name != "openBoardCanvasMenu" or [r for r in runs if not r.startswith("lock")] == ["paste", "add", "view", "look"]
+        assert "wbFmtState.look.settings()" in body
+
+
+def test_a_board_style_swatch_keeps_its_colours_under_the_pointer():
+    css = (CSS / "library-lazy.css").read_text(encoding="utf-8")
+    rule = css[css.index(".wb-board-style-list .wb-board-style-btn:is(:hover, :active, :focus-visible) {") :]
+    assert "background: var(--swatch);" in rule[: rule.index("}")]
+
+
+def test_a_frame_wears_the_docks_icon_everywhere():
+    """Frame-corners is Fit everything: the Insert menu, Layers and the right-click menu drew a frame with it too."""
+    for name in ("whiteboard-commands.js", "whiteboard-pointer.js", "whiteboard-draw-more.js", "whiteboard-library-layers.js"):
+        for line in _src(name).splitlines():
+            if "frame-corners" in line and re.search(r'insert-frame|find-in-frame|export-frame|Add a frame|wbFrameTitle|frame: "ph-', line):
+                raise AssertionError(f"{name}: {line.strip()[:100]}")
+
+
+def test_every_named_section_of_the_topic_menu_has_an_icon():
+    src = _src("whiteboard-ctxmenu.js")
+    table = src[src.index("const WB_MAP_GROUP_LABELS = {") :]
+    table = table[: table.index("};")]
+    for name in re.findall(r'subItem\("(\w+)"', src):
+        assert re.search(rf"\b{name}: \"ph:", table), name

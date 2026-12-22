@@ -104,6 +104,8 @@
     const WB_MAP_GROUP_LABELS = {
       Add: "ph:plus Add",
       Content: "ph:note-pencil Topic",
+      Look: "ph:paint-brush Look",
+      Topics: "ph:tree-structure Topics",
       Lines: "ph:path Line",
       Branch: "ph:tree-structure Branch",
       Order: "ph:stack Order",
