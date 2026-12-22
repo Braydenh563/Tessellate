@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 37 | 0 | 0 | 10 | 37 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 223 | 1 | 7 | 15 | 224 |
-| all | 0 | 398 | 8 | 10 | 63 | 406 |
+| general | 0 | 222 | 1 | 7 | 15 | 223 |
+| all | 0 | 397 | 8 | 10 | 63 | 405 |
 
 ## Dispatch
 
@@ -269,7 +269,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4501** `general` open, M: Tooltips and "?" help are walls of text: short first line, the rest behind it, one length limit (w-helpshort-1222). From owner 2026-12-22.
 - [ ] **L-general-4502** `general` open, M: Improve writing: edit the answer in the sheet, undo it, ask for a change, say before Start what needs a model, and use the app's tab strip (w-improve-1222). From owner 2026-12-22.
 - [ ] **L-general-4503** `general` open, S: Quick Sketch zoom: type a number or choose one from the list, as on boards (w-sketch-1222). From owner 2026-12-22.
-- [ ] **L-general-4504** `general` open, M: A reminder done, undone or moved in one place shows the same in Ask, Chat, the bell and the list; a repeating one keeps its next date. From owner 2026-12-22. Evidence: the Ask card and the bell keep their own flag; the hub is building this
 - [ ] **L-general-4505** `general` open, S: Act cards for pin, archive and tag do not follow a change made elsewhere. From owner 2026-12-22. Evidence: the same shape as the reminder card
 - [ ] **L-general-4506** `general` open, S: The order of the main tabs: suggest one, let a person drag them, with a reset. From owner 2026-12-22. Evidence: needs the owner's answer before a tab moves
 - [ ] **L-general-4507** `general` open, M: Opening the app, signing in and changing page show pieces one at a time: smoother transitions, placeholders and first paint on every page (w-pageload-1222). From owner 2026-12-22.
