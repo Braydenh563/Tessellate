@@ -128,7 +128,8 @@ def test_the_strip_says_the_journal_streak():
     head = HTML[HTML.index('class="timeline-daystrip-head"') : HTML.index('id="timeline-daystrip-days"')]
     assert re.search(r'<span id="timeline-streak" class="[^"]*\bhidden\b[^"]*"', head)
     body = _function(TIMELINE, "async function renderTimelineDayStrip(")
-    assert "/entries/daily?through=${today}&days=366" in body
+    assert "/entries/daily?through=${today}&days=366" in body and "timelineStreakPaint(journal)" in body
+    body = _function(TIMELINE, "function timelineStreakPaint(")
     assert 'nounCount(days, "day")} in a row' in body and "days >= 2" in body
 
 

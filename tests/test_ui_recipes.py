@@ -5893,17 +5893,17 @@ def test_an_insights_verdicts_are_one_compact_pair_on_the_sentences_row() -> Non
     """INBOX 782, the owner: "redesign the confirm and not right buttons ... and
     any other similar instances of them across the app". Chat's pattern lines
     and Tidy's Patterns draw them with `insightLine` (status.js); the
-    dashboard's ⋯ takes the same two items from `INSIGHT_VERDICT_ITEMS`. No
+    dashboard's ⋯ takes the same two items from `INSIGHT_VERDICT_ITEMS` (status-late.js). No
     other file words the pair, and the pair is quiet (no edge, no fill at
     rest), not two full-size bordered buttons under the sentence."""
     status = with_pieces("status.js")
     assert "function insightLine(" in status and "function insightVerdicts(" in with_pieces("status-late.js")
-    assert "const INSIGHT_VERDICT_ITEMS" in status
+    assert "const INSIGHT_VERDICT_ITEMS" in with_pieces("status-late.js")
     copies = []
     for path in JS:
         text = path.read_text(encoding="utf-8")
         code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("//"))
-        if path.name != "status.js" and re.search(r"""["'](?:ph:x )?Not right["']""", code):
+        if path.name != "status-late.js" and re.search(r"""["'](?:ph:x )?Not right["']""", code):
             copies.append(path.name)
         if path.name not in ("status.js", "status-late.js") and "insightVerdicts(" in code:
             copies.append(f"{path.name} calls the pair directly: use insightLine")

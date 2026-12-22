@@ -182,13 +182,6 @@ def _short(day: date) -> str:
     return realise.say_day(day, short=True)
 
 
-def _add_months(day: date, n: int) -> date:
-    month = day.month - 1 + n
-    year, month = day.year + month // 12, month % 12 + 1
-    last = (date(year + (month == 12), month % 12 + 1, 1) - timedelta(days=1)).day
-    return date(year, month, min(day.day, last))
-
-
 def _unit_span(low: str, today: date) -> tuple[date, date, str] | None:
     found = _SPAN_WORDS.search(low)
     if not found:
@@ -200,7 +193,7 @@ def _unit_span(low: str, today: date) -> tuple[date, date, str] | None:
         return None  # a bare "next week" is the calendar's (when_words)
     n = int(raw) if raw and raw.isdigit() else _UNIT_N.get(raw or "a", 1)
     unit = found.group("unit").lower()
-    end = _add_months(today, n) - timedelta(days=1) if unit == "month" else today + timedelta(days=n * (7 if unit == "week" else 1) - 1)
+    end = tense.add_months(today, n) - timedelta(days=1) if unit == "month" else today + timedelta(days=n * (7 if unit == "week" else 1) - 1)
     return today, end, f"the next {n} {unit}{'s' if n != 1 else ''}"
 
 

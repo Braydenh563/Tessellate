@@ -364,15 +364,9 @@ def _place_reminders(session: Session, reminders_found: list, placed: list[dict]
     )
 
 
-def _reminder_rows(session: Session, scale: str, reminders_found: list) -> list[dict]:
-    placed: list[dict] = []
-    _place_reminders(session, reminders_found, placed, scale, timeline_repo.space_names(session))
-    return placed
-
-
 def _coming(session: Session, scale: str, kinds: tuple, also: bool, window: tuple) -> list[dict]:
     """The coming days of what repeats, as rows (`timeline_repeats`); the calendar's alone (`also`), and none when reminders are not asked for."""
-    return timeline_repeats.rows(session, partial(_reminder_rows, session, scale), *window) if also and "reminder" in kinds else []
+    return timeline_repeats.rows(session, scale, _place_reminders, *window) if also and "reminder" in kinds else []
 
 
 def _place_goals(goals_found: list, placed: list[dict], scale: str) -> None:

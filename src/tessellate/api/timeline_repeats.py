@@ -13,10 +13,17 @@ from tessellate.ai import event_times
 from tessellate.core import clock
 from tessellate.core.database import utcnow
 from tessellate.repo import reminders as reminder_repo
+from tessellate.repo import timeline as timeline_repo
 
 
-def rows(session: Session, place: Callable, since: datetime | None, until: datetime | None, tz: int) -> list[dict]:
-    """`place` is the feed's `_place_reminders` for one list of reminders."""
+def rows(session: Session, scale: str, placer: Callable, since: datetime | None, until: datetime | None, tz: int) -> list[dict]:
+    """`placer` is the feed's own `_place_reminders`."""
+
+    def place(found: list) -> list[dict]:
+        placed: list[dict] = []
+        placer(session, found, placed, scale, timeline_repo.space_names(session))
+        return placed
+
     if since is None or until is None:
         return []
     zone = reminder_repo.their_zone(tz)
