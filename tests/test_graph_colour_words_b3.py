@@ -41,5 +41,5 @@ console.log(JSON.stringify([gcKeyName("space", "default"), gcKeyName("space", "w
 
 
 def test_cluster_says_that_a_shared_tag_joins() -> None:
-    assert ">Cluster (links and tags)</option>" in frontend_text("surfaces/graph.html")
+    assert ">Cluster, with tags</option>" in frontend_text("surfaces/graph.html")
     assert "linked or sharing a tag" in frontend_text("graph-canvas-legend.js")
