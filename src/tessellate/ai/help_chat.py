@@ -335,7 +335,7 @@ _HOW_FRAME = lazy_compile(r"^\s*(?:how (?:do|can|would|should) (?:i|you)|how to|
 #: branch to a mind map" is that surface's own how-to, not a note act.
 _OTHER_SURFACE = lazy_compile(
     r"\b(?:graph|board|whiteboard|canvas|sticky|map|mind ?map|branch|document|chat|category|categories|timeline|"
-    r"library|palette|tab|folder|space|file|photo|template|word|order|sort|arrange|reorder|diagram|flowchart|model)s?\b", re.I)
+    r"library|palette|tab|task|to[- ]?do|folder|space|file|photo|template|word|order|sort|arrange|reorder|diagram|flowchart|model)s?\b", re.I)
 
 
 def _act_of(question: str) -> tuple[str, bool] | None:

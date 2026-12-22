@@ -378,6 +378,8 @@ MID_TOPICS: list[dict] = [
             "hashtag",
             "add a tag",
             "tag a note",
+            "tag many notes",
+            "tag several notes",
             "category",
             "categories",
             "categorise",
@@ -396,6 +398,7 @@ MID_TOPICS: list[dict] = [
             "## Tag a note\n- Type #word anywhere in a note to tag it. The tags field completes from your tags (arrows, then Enter or Tab).\n"
             "- Change tags from the note's own row (press Add tags), or press the category there.\n"
             "- Press a tag chip to show the notes with that tag. Right-click it (or the menu key) to rename or remove it.\n"
+            "## Tag many notes\n- To add a tag to many notes at once, press Select in Notes, tick them, then press Tags.\n"
             "## Change a category\n- In Capture, choose one in the Filing menu, or press the File under suggestion (hover for the reason) to set it.\n"
             "- Move a note to another category from its ... menu (Move to category) or its category chip.\n"
             "- Move it to another space from the selection bar's ... menu (Move to space).\n"

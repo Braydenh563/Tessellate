@@ -412,6 +412,8 @@ function boardsNewShown(shown) {
 //: The boards counted per type, with the just-made empty one added back; split from `drawLibraryBoardsGallery`.
 //: The gallery goes away with the open: the focus moves to the board, not to the body (L-whiteboard-100).
 drawLibraryBoardsGallery.open = async function (board) {
+  //: The second click of a double-click lands on the board now under it (L-general-4688, whiteboard-pointer.js).
+  drawLibraryBoardsGallery.openedAt = performance.now();
   await openWhiteboardBoard(board.id, { board });
   const now = document.activeElement;
   if (!now || now === document.body || !now.isConnected || !now.checkVisibility?.()) $("whiteboard-container")?.focus({ preventScroll: true });

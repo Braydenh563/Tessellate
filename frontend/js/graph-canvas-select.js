@@ -488,37 +488,27 @@
   //: hand-built one had. The `graph-node-menu` class stays on the opened menu:
   //: it carries the 13rem minimum width that keeps "Remove from selection" on
   //: one line, and `scratchpad/ui-sweeps/graph4.js` reads the menu by it.
-  function gcShowNodeMenu(node, clientX, clientY, s = gcTab) {
+  async function gcShowNodeMenu(node, clientX, clientY, s = gcTab) {
     GC.gcHoverCardDismiss(s);
-    const isNote = gcIsNote(node);
     const selected = s.selected.has(node.id);
-    const items = [];
-    if (isNote) {
-      items.push({
-        label: "ph:arrow-square-out Open",
-        title: "Open this note in the notes list",
-        run: () => flashEntry(node.id),
-      });
-    } else if (node.type === "attachment" || node.type === "document") {
+    //: **A note's right-click is its card's list** (L-general-4689): link, remind, favourite and the bin
+    //: were reachable only through the card. The map-only rows follow.
+    const entry = gcIsNote(node) ? await apiJson(`/entries/${node.id}`).catch(() => null) : null;
+    const items = entry ? graphPopupActionList(entry).map((a) => ({
+      label: `ph:${a.icon} ${a.word}`, title: a.title, description: a.description, run: () => a.run(null), danger: a.danger, group: a.group,
+    })) : [];
+    if (node.type === "attachment" || node.type === "document") {
       items.push({
         label: "ph:arrow-square-out Open",
         title: node.type === "document" ? "Open this document" : "Open this file",
         run: () => GC.gcOpenNodeTarget(node),
       });
     }
-    items.push({
-      label: node.fx != null ? "ph:push-pin-slash Unpin" : "ph:push-pin Pin in place",
-      title: node.fx != null ? "Let the layout move this note again" : "Keep this note where it is",
-      run: () => gcTogglePin(node, s),
-    });
-    if (isNote) {
+    if (!entry) {
       items.push({
-        label: "ph:crosshair Focus on this note",
-        title: "Show only this note and its links", description: "Show only this note and what it connects to",
-        run: () => {
-          graphFocusModeId = node.id;
-          renderGraph();
-        },
+        label: node.fx != null ? "ph:push-pin-slash Unpin" : "ph:push-pin Pin in place",
+        title: node.fx != null ? "Let the layout move this note again" : "Keep this note where it is",
+        run: () => gcTogglePin(node, s),
       });
     }
     items.push({

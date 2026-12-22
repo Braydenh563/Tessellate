@@ -74,7 +74,7 @@ MID_LATE_TOPICS.extend(
             "id": "note-tasks",
             "keywords": (
                 "tasks in my notes", "task list", "sub-task", "sub-tasks", "subtasks", "projects", "new project",
-                "someday", "park a task", "to dos", "my to do list", "checklist lines", "tasks tab", "task due",
+                "someday", "park a task", "rename a task", "rename a to do", "edit a task", "to dos", "my to do list", "checklist lines", "tasks tab", "task due",
             ),
             "body": (
                 "Notes, Tasks shows every checklist line in your notes as one list.\n"
@@ -86,6 +86,7 @@ MID_LATE_TOPICS.extend(
                 "- Day, Time and Priority chips set the rest.\n"
                 "- Typing high or low after an exclamation mark sets a priority.\n"
                 "- Ticking a box edits the note, kept in its History, and its toast has Undo.\n"
+                "## Change a task\n- To rename a task, click its title, change the words and press Enter.\n"
                 "## Arrange tasks\n- Drag a task by its grip to reorder, or use Alt+Up and Alt+Down, or Move up.\n"
                 "- Click a task for words, due, priority, sub-tasks, notes and the project to move it to.\n"
                 "## Keys and menu\n- Keys: n new task, x ticks, arrows move, Delete removes.\n"
