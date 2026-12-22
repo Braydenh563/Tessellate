@@ -17,6 +17,7 @@ from tests._app_js import JS_DIR
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_an_earlier_answer_is_quoted_and_the_last_one_is_only_named():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     kit = (JS_DIR / "answer-kit.js").read_text(encoding="utf-8")
     rewrite = re.search(r"^  function rewriteAnswerWith\(.*?^  \}", kit, re.S | re.M).group(0)
     script = f"""const sent = [], first = {{ answerText: "about owls" }}, last = {{ answerText: "about bees" }};
@@ -30,6 +31,7 @@ console.log(JSON.stringify(sent));"""
 
 
 def test_both_buttons_say_which_answer():
+    """Read from source: the wiring between files, which only a browser would run end to end."""
     turn = (JS_DIR / "chat-turn.js").read_text(encoding="utf-8")
     calls = re.findall(r"rewriteAnswerWith\(.*?\n          \)", turn, re.S)
     assert len(calls) == 2 and all(call.rstrip(" )\n").endswith("bubble") for call in calls)

@@ -35,13 +35,16 @@ console.log(JSON.stringify(carried));
 
 
 def test_with_no_form_open_the_control_is_put_back():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     assert _carried(None, None) == "held"
 
 
 def test_a_form_whose_body_takes_the_caret_is_left_to_it():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     assert _carried(7, 7) is None
     assert _carried(7, None) == "held"
 
 
 def test_a_list_that_only_grew_keeps_its_rows_and_their_focus():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     assert _carried(None, None, grown=True) is None

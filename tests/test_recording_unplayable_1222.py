@@ -20,12 +20,14 @@ SOURCE = {name: (JS_DIR / name).read_text(encoding="utf-8") for name in FILES}
 
 
 def test_no_recording_is_played_without_reading_the_refusal():
+    """Read from source: the wiring between files, which only a browser would run end to end."""
     for name, source in SOURCE.items():
         assert not re.search(r"^\s*audio\.play\(\);", source, re.M), name
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_refused_play_is_said_once_and_a_pause_mid_load_is_not():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     source = SOURCE["meetings-recordings.js"]
     start = source.index("  recordingReady.play = ")
     script = (

@@ -40,6 +40,7 @@ def _node(script: str):
 
 
 def test_contacts():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     source = (JS_DIR / "contacts.js").read_text(encoding="utf-8")
     got = _node(
         HELD

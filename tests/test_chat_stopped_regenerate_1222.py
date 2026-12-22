@@ -55,5 +55,6 @@ console.log(JSON.stringify([none, wrote]));"""
 
 
 def test_regenerate_from_here_hands_the_answer_over_to_put_back():
+    """Read from source: the wiring between files, which only a browser would run end to end."""
     edit = (JS_DIR / "chat-edit.js").read_text(encoding="utf-8")
     assert "restore: bubble" in edit.split("function regenerateFrom(")[1].split("\n}\n")[0]

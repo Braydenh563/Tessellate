@@ -61,6 +61,7 @@ def test_an_answer_being_written_is_not_written_over():
 
 
 def test_what_stood_beside_the_last_answer_goes_with_it():
+    """Read from source: the wiring between files, which only a browser would run end to end."""
     more = (JS_DIR / "capture-ask-more.js").read_text(encoding="utf-8")
     clear = re.search(r"^function clearAskAnswerFoot\(\) \{.*?^\}", more, re.S | re.M).group(0)
     for part in ("ask-pre", "ask-notes", "ask-chart"):

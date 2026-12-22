@@ -17,6 +17,7 @@ from tests._app_js import JS_DIR
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_waiting_message_goes_only_where_it_was_written():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     spec = re.search(r"^const chatQueue = \{.*?^\};", (JS_DIR / "chat.js").read_text(encoding="utf-8"), re.S | re.M).group(0)
     more = re.search(r"^  Object\.assign\(chatQueue, \{.*?^  \}\);", (JS_DIR / "chat-turn-after.js").read_text(encoding="utf-8"), re.S | re.M).group(0)
     queue = re.search(r"^function composerQueue\(.*?^\}", (JS_DIR / "palette-boot.js").read_text(encoding="utf-8"), re.S | re.M).group(0)
@@ -45,5 +46,6 @@ console.log(JSON.stringify({{ said, sent }}));"""
 
 
 def test_the_chat_opened_takes_its_waiting_messages_back():
+    """Read from source: the wiring between files, which only a browser would run end to end."""
     body = (JS_DIR / "chat-list.js").read_text(encoding="utf-8").split("async function openConversation(")[1]
     assert body.index("releaseChatComposer();") < body.index("if (live) chatConv = live.conv;") < body.index("chatQueue.enter();")

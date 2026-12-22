@@ -24,6 +24,7 @@ def _node(script: str) -> list:
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_the_chord_stops_what_is_on_screen_and_holds_the_queue():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     js = (JS_DIR / "shortcut-run.js").read_text(encoding="utf-8")
     action = re.search(r"^    stopAI: (.*?),\n    agentMode:", js, re.S | re.M).group(1)
     got = _node(f"""const log = [], button = {{ offsetParent: null }}, $ = () => button, stopAnswer = () => log.push("ask"), chatQueue = {{ held: false }};
@@ -36,6 +37,7 @@ console.log(JSON.stringify(log));""")
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_escape_stops_ask_only_while_its_stop_is_on_screen():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     js = (JS_DIR / "settings-wiring.js").read_text(encoding="utf-8")
     handler = re.search(r"//: \*\*Escape stops Ask's answer\*\*.*?document\.addEventListener\(\"keydown\", (.*?\n  \})\);", js, re.S)
     assert handler, "Escape does nothing in Ask"

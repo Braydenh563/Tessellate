@@ -44,10 +44,12 @@ console.log(JSON.stringify(landed));
 
 
 def test_home_lands_on_the_first_note():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     assert _land("Home", 1) == "a"
 
 
 def test_the_other_keys_land_where_they_did():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     assert _land("End", 1) == "g"
     assert _land("ArrowUp", 1) == "c"
     assert _land("ArrowDown", 1) == "e"

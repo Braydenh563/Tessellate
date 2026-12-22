@@ -22,10 +22,12 @@ def _rules_for(target: str):
 
 
 def test_the_chat_list_has_no_height_cap_of_its_own():
+    """Read from the stylesheet: nothing in this suite lays a page out."""
     rules = list(_rules_for("#conversation-list"))
     assert rules
     assert [name for name, body in rules if "max-height" in body] == []
 
 
 def test_the_way_to_the_other_chats_is_not_hidden():
+    """Read from the stylesheet: nothing in this suite lays a page out."""
     assert [name for name, body in _rules_for(r"\.conv-browse-all") if "display: none" in body] == []

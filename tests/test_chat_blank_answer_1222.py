@@ -17,6 +17,7 @@ from tests._app_js import JS_DIR
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_an_empty_saved_answer_has_words():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     js = (JS_DIR / "chat-list.js").read_text(encoding="utf-8")
     lines = re.search(r"^  //: A turn stopped before its first word.*?^  \}", js, re.S | re.M).group(0)
     script = f"""const document = {{ createElement: () => ({{}}) }};

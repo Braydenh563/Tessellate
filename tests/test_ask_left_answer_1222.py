@@ -38,10 +38,12 @@ console.log(JSON.stringify(opened)); }})();"""
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_question_in_the_box_is_not_written_over():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     assert _run("await askReloadAnswer();") == [3], "an empty box still gets its answer back"
     assert _run('$("question").value = "the one that failed"; await askReloadAnswer();') == []
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_new_chat_is_still_new_after_a_reload():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     assert _run("newChat(); await askReloadAnswer();") == []

@@ -17,6 +17,7 @@ def _css(name: str) -> str:
 
 
 def test_the_question_ends_before_its_clear_button():
+    """Read from the stylesheet: nothing in this suite lays a page out."""
     css = _css("07-whiteboard-misc.css")
     clear = css.index("#ask-clear {")
     phone = css[css.rindex("@media (max-width: 599.98px)", 0, clear) : css.index("\n}", clear)]
@@ -26,4 +27,5 @@ def test_the_question_ends_before_its_clear_button():
 
 
 def test_an_answer_with_nothing_in_it_is_not_drawn():
+    """Read from the stylesheet: nothing in this suite lays a page out."""
     assert re.search(r"^\.answer:empty \{\s*display: none;", _css("01-forms-settings.css"), re.M)

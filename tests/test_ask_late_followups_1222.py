@@ -17,6 +17,7 @@ from tests._app_js import JS_DIR
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_only_the_answer_on_screen_gets_its_next_questions():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     js = (JS_DIR / "ask-compose.js").read_text(encoding="utf-8")
     render = re.search(r"^  async function renderAskFollowups\(.*?^  \}", js, re.S | re.M).group(0)
     script = f"""const drawn = [], waiting = [];

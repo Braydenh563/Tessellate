@@ -1,4 +1,6 @@
-"""A refresh that fails once keeps the gallery, and refused bulk tags stay in their sheet (bug hunt 2026-12-22).
+"""Source text: the bulk sheet needs a page to be built, so its deciding lines are read; the gallery runs in node.
+
+A refresh that fails once keeps the gallery, and refused bulk tags stay in their sheet (bug hunt 2026-12-22).
 
 Images and Files are two lists. Either one failing (the six-second look included) counted as an empty list, so the page
 showed nothing with nothing said. And the bulk tag sheet closed on a refused save, with the typed tags in it."""
@@ -49,7 +51,7 @@ def test_a_failed_look_keeps_the_rows_and_a_failed_first_one_says_so():
     """Runs the shipped code in node, since the suite has no browser; the source is read only to load it."""
     source = frontend_text("library.js")
     start = source.index("async function renderLibraryImagesGallery(")
-    shipped = source[start : source.index("\n}\n", start) + 3]
+    shipped = source[start : source.index("\nrenderLibraryImagesGallery.waits", start) + 1]
     ran = subprocess.run(
         ["node", "-e", HARNESS.replace("FUNCTION", shipped)],
         capture_output=True,

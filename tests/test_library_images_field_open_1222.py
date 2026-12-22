@@ -22,9 +22,9 @@ def _run(steps: str):
     source = (JS_DIR / "library.js").read_text(encoding="utf-8")
     start = source.index("async function renderLibraryImagesGallery(")
     body = source[start : source.index("\n}\n", start) + 3]
-    at = source.find("renderLibraryImagesGallery.waits = ")
+    at = source.find("renderLibraryImagesGallery.kept = ")
     if at >= 0:
-        body += source[at : source.index("\n};\n", at) + 4]
+        body += source[at : source.index("\n};\n", source.index("renderLibraryImagesGallery.waits = ")) + 4]
     script = """
 const field = { isConnected: false }, seen = [];
 const grid = { querySelector: (sel) => (sel.includes("ocr-input") && sel.includes("rename-input") && sel.includes("caption-input") && field.isConnected ? field : null), replaceChildren() {} };
@@ -46,10 +46,12 @@ const tick = async () => { for (const fn of timers.splice(0)) fn(); for (let i =
 
 
 def test_with_no_field_open_it_draws_at_once():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     assert _run("await renderLibraryImagesGallery();") == ["skeletons", "1"]
 
 
 def test_an_open_field_holds_the_redraw_until_it_closes():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     assert _run("""
 field.isConnected = true; await renderLibraryImagesGallery(); await tick(); await tick(); seen.push("typed on");
 field.isConnected = false; await tick();
@@ -57,6 +59,7 @@ field.isConnected = false; await tick();
 
 
 def test_a_field_opened_while_the_list_is_out_holds_it_too():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     assert _run("""
 late = () => { field.isConnected = true; late = null; };
 await renderLibraryImagesGallery({ ifUnchanged: "skip" }); seen.push("typed on");

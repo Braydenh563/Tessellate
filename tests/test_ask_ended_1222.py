@@ -33,18 +33,21 @@ console.log(JSON.stringify(log));"""
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_failed_first_question_stops_searching_and_can_be_asked_again():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     log = _run('log.push(askQuestion.ended(new Error("The model fell over."), turn("")));')
     assert log == ["stop paint", "draw ", "empty raw-results", "hide records", "The model fell over.", "error true", "retry-btn+new-chat-btn", False]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_stop_keeps_what_was_written_and_the_notes_that_came():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     log = _run('searching = null; log.push(askQuestion.ended(stop, turn("Half an ans")));')
     assert log == ["stop paint", "draw Half an ans", "Stopped.", "error false", "retry-btn+new-chat-btn", "copy-btn+speak-btn", True]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_new_chat_ends_the_answer_and_keeps_nothing_of_it():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     assert _run('log.push(askQuestion.ended(stop, turn("Half", [])));') == ["stop paint", "empty answer", True]
     more = (JS_DIR / "capture-ask-more.js").read_text(encoding="utf-8")
     new_chat = re.search(r"^function newChat\(\) \{.*?^\}", more, re.S | re.M).group(0)

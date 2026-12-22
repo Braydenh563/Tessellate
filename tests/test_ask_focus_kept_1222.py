@@ -17,6 +17,7 @@ from tests._app_js import JS_DIR
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_new_chat_hands_its_focus_to_the_box():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     more = (JS_DIR / "capture-ask-more.js").read_text(encoding="utf-8")
     new_chat = re.search(r"^function newChat\(.*?^\}", more, re.S | re.M).group(0)
     script = f"""const focused = [], els = {{}}, $ = (id) => (els[id] ??= {{ id, dataset: {{}}, classList: {{ add() {{}}, remove() {{}} }}, focus: () => focused.push(id) }});
@@ -30,6 +31,7 @@ console.log(JSON.stringify([quiet, focused]));"""
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_stopped_question_takes_the_focus_only_when_nothing_has_it():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     js = (JS_DIR / "ask-browser.js").read_text(encoding="utf-8")
     line = re.search(r"^    setTimeout\(.*\);$", js, re.M)
     assert line, "nothing takes the focus"

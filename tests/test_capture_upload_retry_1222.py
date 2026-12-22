@@ -38,6 +38,7 @@ def _node(script: str):
 
 
 def test_a_second_press_of_save_sends_the_picture_once():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     got = _node(
         """
   captureStagedImages = [{ key: "a", file: { name: "pic.png" } }];
@@ -49,6 +50,7 @@ def test_a_second_press_of_save_sends_the_picture_once():
 
 
 def test_a_refused_file_can_be_sent_again_to_the_same_note():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     got = _node(
         """
   captureStagedFiles = [{ name: "a.csv" }, { name: "b.csv" }];

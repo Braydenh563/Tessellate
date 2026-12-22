@@ -29,6 +29,7 @@ def _node(script: str) -> dict:
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_the_status_line_is_written_only_by_the_chat_on_screen():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     own = re.search(r"ownStatus: (\(status, viewing\) => \(\{.*?^    \}\)),", _js("chat-turn.js"), re.S | re.M).group(1)
     got = _node(
         f"""const own = {own};
@@ -43,6 +44,7 @@ console.log(JSON.stringify({{ seen, after: line.textContent }}));"""
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_leaving_a_chat_takes_its_error_and_its_offer_with_it():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     release = re.search(r"^function releaseChatComposer\(.*?^\}", _js("chat-attach.js"), re.S | re.M).group(0)
     got = _node(
         f"""var chatController = null, chatStreaming = null, attachedDocuments = [], chatWeb = {{ lastUrl: "x" }}, chatQueue = {{ leave() {{}} }};
@@ -59,6 +61,7 @@ console.log(JSON.stringify({{ said: status.textContent, red: status.red, offer: 
 
 
 def test_a_turn_out_of_view_leaves_the_composer_and_the_review_alone():
+    """Read from source: the wiring between files, which only a browser would run end to end."""
     js = app_js_text()
     for guarded in (
         "if (t.viewing()) renderChatContextMeter(event);",

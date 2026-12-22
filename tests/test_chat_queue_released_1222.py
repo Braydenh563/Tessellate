@@ -18,6 +18,7 @@ from tests._app_js import JS_DIR
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_turn_that_copied_its_options_still_frees_the_chat():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     send = re.search(r"^async function sendChatMessage\(.*?^\}", (JS_DIR / "chat-attach.js").read_text(encoding="utf-8"), re.S | re.M).group(0)
     after = (JS_DIR / "chat-turn-after.js").read_text(encoding="utf-8")
     marks = "\n".join(line for line in after.split("    teardown(t) {")[1].split("live.delete")[0].splitlines() if "inishing" in line and "//:" not in line)

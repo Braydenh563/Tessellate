@@ -44,6 +44,7 @@ B2 = {**B, "prompt": "Do it twice"}
 
 
 def test_a_delete_from_the_library_is_one_step():
+    """Read from source: the wiring between files, which only a browser would run end to end."""
     body = _slice(SKILLS, "async function deleteSavedSkill(", "\n}\n")
     assert "pushUndo(" not in body and "customSkills()" in body
 

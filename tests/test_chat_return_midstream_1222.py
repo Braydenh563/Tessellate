@@ -67,6 +67,7 @@ def _row(*pairs: tuple[str, str]) -> dict:
 
 
 def test_the_turn_in_flight_is_drawn_once_and_can_be_stopped():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     half = _row(("q0", "a0"), ("asked now", ""))
     got = _open("scope.chatQueue.live.set(live.conv, live);", [half])
     assert got["pane"] == ["q0", "a0", "q now", "a now"]
@@ -76,11 +77,13 @@ def test_the_turn_in_flight_is_drawn_once_and_can_be_stopped():
 
 
 def test_an_answer_asked_again_leaves_out_the_one_it_replaces():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     got = _open("live.replaces = true; scope.chatQueue.live.set(live.conv, live);", [_row(("q0", "a0"))])
     assert got["pane"] == ["q now", "a now"]
 
 
 def test_an_answer_that_ended_while_the_chat_was_read_is_read_again():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     before = """scope.chatQueue.live.set(live.conv, live);
   const read = scope.apiJson;
   scope.apiJson = async () => {

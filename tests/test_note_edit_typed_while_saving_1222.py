@@ -58,6 +58,7 @@ SAVED = '{ ok: true, json: async () => ({ content: textarea.sent, content_hash: 
 
 
 def test_words_typed_while_saving_keep_the_form_open_on_the_saved_text():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     got = _node(
         f"""
   textarea.value = textarea.sent = "Body one"; const saving = save(); await settle();
@@ -71,6 +72,7 @@ def test_words_typed_while_saving_keep_the_form_open_on_the_saved_text():
 
 
 def test_a_second_press_sends_nothing_and_another_notes_form_stays():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     got = _node(
         f"""
   textarea.value = textarea.sent = "Body one"; const saving = save(); save(); await settle();
@@ -83,6 +85,7 @@ def test_a_second_press_sends_nothing_and_another_notes_form_stays():
 
 
 def test_take_theirs_leaves_nothing_of_mine_behind():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     got = _node(
         """
   textarea.value = "Mine"; const saving = save(); await settle();

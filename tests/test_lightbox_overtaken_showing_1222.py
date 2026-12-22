@@ -20,6 +20,7 @@ from tests._app_js import JS_DIR
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_slow_pdf_does_not_draw_over_the_picture_paged_to_since():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     source = (JS_DIR / "lightbox-doc.js").read_text(encoding="utf-8")
     script = (
         """

@@ -114,6 +114,7 @@ answer({ saved: { id: 1 } }); await settle(); say([captureCard.root.hidden, focu
 
 
 def test_the_quick_note_keeps_words_typed_while_it_saves():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     script = """
 const say = (value) => console.log(JSON.stringify(value)), noop = () => {};
 class Event { constructor(type) { this.type = type; } }

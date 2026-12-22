@@ -22,6 +22,7 @@ def _js(name: str) -> str:
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_only_the_deleted_chats_answer_is_stopped_and_it_saves_nothing():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     methods = re.search(r"^  Object\.assign\(chatQueue, \{.*?^  \}\);", _js("chat-turn-after.js"), re.S | re.M).group(0)
     checkpoint = re.search(r"^    (async writeCheckpoint\(t\) \{.*?^    \}),", _js("chat-turn-after.js"), re.S | re.M).group(1)
     undo = re.search(r"^function chatDeleteUndo\(.*?^\}", _js("chat-attach.js"), re.S | re.M).group(0)
@@ -41,5 +42,6 @@ stage.writeCheckpoint({{ question: "q", opts: {{}}, toolEvents: none, sentImages
 
 
 def test_the_answer_is_ended_before_the_new_chat_opens():
+    """Read from source: the wiring between files, which only a browser would run end to end."""
     gone = _js("chat-attach.js").split("async function deleteCurrentChat(")[1].split("\n}\n")[0]
     assert gone.index("chatDeleteUndo(gone)") < gone.rindex("newChatConversation();")

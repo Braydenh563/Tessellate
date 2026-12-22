@@ -57,16 +57,19 @@ regenerateLast(host.querySelectorAll()[{pressed}]).then(() => console.log(JSON.s
 
 
 def test_a_failed_question_asked_again_is_a_new_turn():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     got = _retry([False, True], 1)
     assert got["sent"] == [["q1", False, True]]
 
 
 def test_a_saved_answer_asked_again_replaces_itself():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     got = _retry([False, False], 1)
     assert got["sent"] == [["q1", True, True]]
 
 
 def test_try_again_further_up_asks_its_own_question_not_the_last_one():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     got = _retry([False, True, False], 1)
     assert got["sent"] == [["q1", False, False]]
     assert got["left"] == ["q0", "a0", "q2", "a2"]
@@ -87,9 +90,11 @@ Kit.chatSendTurn.stage.unanswered(t).then(() => console.log(JSON.stringify({{ sa
 
 
 def test_a_failure_the_server_never_got_is_marked_and_one_it_has_keeps_its_row():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     assert _unanswered(False) == {"saved": 0, "unsaved": "1"}
     assert _unanswered(True) == {"saved": 1, "unsaved": ""}
 
 
 def test_a_failed_question_is_saved_when_the_server_can_be_reached():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     assert _unanswered(False, reached=True) == {"saved": 1, "unsaved": ""}, "the question was gone once another chat was opened"

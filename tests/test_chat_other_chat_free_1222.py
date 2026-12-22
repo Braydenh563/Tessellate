@@ -22,6 +22,7 @@ def _js(name: str) -> str:
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_leaving_lets_go_of_the_turn_and_a_lock_stops_every_one():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     release = re.search(r"^function releaseChatComposer\(.*?^\}", _js("chat-attach.js"), re.S | re.M).group(0)
     spec = re.search(r"^const chatQueue = \{.*?^\};", _js("chat.js"), re.S | re.M).group(0)
     more = re.search(r"^  Object\.assign\(chatQueue, \{.*?^  \}\);", _js("chat-turn-after.js"), re.S | re.M).group(0)
@@ -43,6 +44,7 @@ console.log(JSON.stringify([free, stopped, chatQueue.items]));"""
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_edit_and_delete_say_why_they_wait():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     edit = re.search(r"^function editAndResend\(.*?^\}", _js("chat-edit.js"), re.S | re.M).group(0)
     delete = re.search(r"^  async function deleteChatTurn\(.*?^  \}", _js("chat-turn.js"), re.S | re.M).group(0)
     script = f"""const said = [], toast = (t) => said.push(t), chatQueue = {{ busy: () => true }};

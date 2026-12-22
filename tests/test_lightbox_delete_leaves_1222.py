@@ -20,6 +20,7 @@ from tests._app_js import JS_DIR
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_delete_and_rename_in_the_viewer_reach_its_list_and_the_gallery():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     source = (JS_DIR / "lightbox-read.js").read_text(encoding="utf-8")
     script = (
         """

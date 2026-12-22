@@ -17,6 +17,7 @@ from tests._app_js import JS_DIR
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_the_words_come_back_once_and_a_private_chats_do_not():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     js = (JS_DIR / "chat-list.js").read_text(encoding="utf-8")
     piece = re.search(r"^//: \*\*The box after a reload\*\*.*?^\}\);", js, re.S | re.M)
     assert piece, "a reload empties the box"

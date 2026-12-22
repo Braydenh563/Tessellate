@@ -38,6 +38,7 @@ const pushRequestUndo = (label, url, method, undo) => calls.push(["undo", url, u
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_an_edit_lands_on_its_own_turn_and_the_next_edit_opens_on_the_new_words():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     kit = (JS_DIR / "gesture-kit.js").read_text(encoding="utf-8")
     fn = re.search(r"^  function editChatAnswer\(.*?^  \}", kit, re.S | re.M).group(0)
     script = (

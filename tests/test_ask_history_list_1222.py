@@ -39,16 +39,19 @@ console.log(JSON.stringify(out)); }})();"""
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_show_more_twice_adds_the_next_page_once():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     assert _run("loadAskHistoryPage(false); loadAskHistoryPage(false); await answer(1); await answer(2); out.push(ids());") == [[0, 1, 2, 3]]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_the_newest_search_wins():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     assert _run("loadAskHistoryPage(false); loadAskHistoryPage(true); await answer(2); await answer(1); out.push(ids());") == [[0, 1]]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_changed_row_leaves_the_list_as_long_and_the_focus_on_it():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     got = _run("""loadAskHistoryPage(false); await answer(1);
 const row = $("ask-history-list").children[2]; document.activeElement = { className: "icon-btn ask-history-pin active", closest: () => row };
 loadAskHistoryPage("again"); await answer(2); out.push(ids(), focused);""")

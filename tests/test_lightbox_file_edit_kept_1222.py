@@ -23,6 +23,7 @@ KEYS = (JS_DIR / "lightbox-keys.js").read_text(encoding="utf-8")
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_typed_edit_is_asked_about_and_a_clean_one_is_not():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     start = KEYS.index("    lb.mayLeaveEdit = ")
     body = KEYS[start : KEYS.index("\n    };\n", start) + 8]
     script = (
@@ -58,6 +59,7 @@ const lb = { docEdit: editor, lightboxEditTarget: null };
 
 
 def test_every_way_out_goes_through_the_question():
+    """Read from source: the wiring between files, which only a browser would run end to end."""
     assert re.search(r"lb\.leave = async \(\) => \{\s+if \(await lb\.mayLeaveEdit\(\)\) lb\.close\(\);", KEYS)
     assert 'wireBackdropClose(lb.overlay, lb.leave,' in KEYS
     assert 'lb.closeBtn.addEventListener("click", lb.leave);' in KEYS

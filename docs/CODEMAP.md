@@ -7875,10 +7875,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `filterLibraryImagesGallery` | frontend/js/library.js:271 |
-| `libraryImageOrigin` | frontend/js/library.js:190 |
-| `libraryMediaSort` | frontend/js/library.js:146 |
-| `renderLibraryImageOrigins` | frontend/js/library.js:208 |
+| `filterLibraryImagesGallery` | frontend/js/library.js:275 |
+| `libraryImageOrigin` | frontend/js/library.js:194 |
+| `libraryMediaSort` | frontend/js/library.js:150 |
+| `renderLibraryImageOrigins` | frontend/js/library.js:212 |
 | `renderLibraryImagesGallery` | frontend/js/library.js:10 |
 
 ### frontend/js/lightbox-actions.js (3)

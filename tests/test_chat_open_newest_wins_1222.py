@@ -18,6 +18,7 @@ from tests._app_js import JS_DIR
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_a_slow_chat_does_not_take_the_screen_back():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     read = re.search(r"^openConversation\.read = .*?^\};", (JS_DIR / "chat-list.js").read_text(encoding="utf-8"), re.S | re.M).group(0)
     release = re.search(r"^function releaseChatComposer\(.*?^\}", (JS_DIR / "chat-attach.js").read_text(encoding="utf-8"), re.S | re.M).group(0)
     script = f"""globalThis.window = globalThis;

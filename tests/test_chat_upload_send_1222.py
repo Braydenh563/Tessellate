@@ -37,11 +37,13 @@ pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
 def test_the_chat_is_busy_and_the_box_empty_while_it_uploads():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     got = _upload("const p = stage.upload({}, input, status); out.mid = [input.value, chatQueue.finishing.has(chatConv)]; out.sent = await p;")
     assert got == {"mid": ["", True], "sent": True, "box": "", "status": "", "waiting": 0, "said": []}
 
 
 def test_leaving_the_chat_or_a_failed_upload_gives_the_words_back():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     left = _upload("const p = stage.upload({}, input, status); chatConv = { id: 2 }; input.value = 'more'; out.sent = await p;")
     assert left["sent"] is False and left["box"] == "look\nmore" and left["waiting"] == 0 and "not sent" in left["said"][0]
     failed = _upload("fails = true; out.sent = await stage.upload({}, input, status);")
@@ -49,4 +51,5 @@ def test_leaving_the_chat_or_a_failed_upload_gives_the_words_back():
 
 
 def test_the_send_waits_on_that_stage():
+    """Read from source: the wiring between files, which only a browser would run end to end."""
     assert "if (!(await chatSendTurn.stage.upload(opts, input, status, importFiles))) return { done: true };" in app_js_text()

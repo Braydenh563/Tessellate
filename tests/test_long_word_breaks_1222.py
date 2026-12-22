@@ -15,6 +15,7 @@ from tests._css_paths import CSS_DIR
 
 @pytest.mark.parametrize(("name", "rule"), [("02-chat-graph.css", ".msg"), ("01-forms-settings.css", ".answer")])
 def test_a_long_word_breaks(name: str, rule: str):
+    """Read from the stylesheet: nothing in this suite lays a page out."""
     css = re.sub(r"/\*.*?\*/", "", (CSS_DIR / name).read_text(encoding="utf-8"), flags=re.S)
     body = re.search(rf"^{re.escape(rule)} \{{(.*?)\}}", css, re.S | re.M).group(1)
     assert "white-space: pre-wrap" in body

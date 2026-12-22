@@ -17,6 +17,7 @@ from tests._app_js import JS_DIR
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_enter_on_a_button_in_the_row_is_the_buttons():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     js = (JS_DIR / "ask-history.js").read_text(encoding="utf-8")
     row = re.search(r"^  function askHistoryRow\(.*?^  \}", js, re.S | re.M).group(0)
     script = f"""const log = [], node = () => ({{ dataset: {{}}, on: {{}}, setAttribute() {{}}, appendChild() {{}}, append() {{}}, addEventListener(type, run) {{ this.on[type] = run; }} }});

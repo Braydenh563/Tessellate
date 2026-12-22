@@ -30,9 +30,7 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
   //: (`scratchpad/ui-sweeps/smooth1005-tabs.js`). The filter below puts it
   //: back when the gallery really is empty.
   if (grid.querySelector(":scope > .skeleton")) empty?.classList.add("hidden");
-  //: One list that cannot be read keeps the rows it had: a refresh that failed once emptied the page.
-  const kept = (attached) => (libraryImagesLoaded ? libraryImagesCache.filter((row) => Boolean(row._isAttachment) === attached) : null);
-  const images = await apiPagedList("/media", MEDIA_PAGE_SIZE, { silent: true }).catch(() => kept(false));
+  const images = await apiPagedList("/media", MEDIA_PAGE_SIZE, { silent: true }).catch(renderLibraryImagesGallery.kept(false));
   if (gen !== libraryImagesGen) return;
   // A note's own attached file (`Attachment`, not `MediaUpload`) never came
   // from `/media` at all: reported directly, twice: "a pdf I uplaoded to a
@@ -48,7 +46,7 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
   // extension-sniffing `isImageUrl()` below: which is exactly right for a
   // `/media/{name}.ext` row: would silently call every attachment a "file"
   // regardless of its real mime.
-  const attachments = await apiPagedList("/files/gallery", 200, { silent: true }).catch(() => kept(true));
+  const attachments = await apiPagedList("/files/gallery", 200, { silent: true }).catch(renderLibraryImagesGallery.kept(true));
   if (gen !== libraryImagesGen) return;
   if (renderLibraryImagesGallery.waits(grid, ifUnchanged)) return;
   clearSkeletons(grid);
@@ -74,8 +72,8 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
     item.caption = item.caption || "";
     item.vision_ocr_text = item.vision_ocr_text || "";
   }
-  const rows = [...(images || []), ...(attachments || [])];
-  libraryImagesLoaded = Boolean(images && attachments);
+  const rows = [images, attachments].filter(Boolean).flat();
+  libraryImagesLoaded = [images, attachments].every(Boolean);
   const fingerprint = libraryImagesFingerprint(rows);
   const unchanged = fingerprint === libraryImagesSignature;
   libraryImagesSignature = fingerprint;
@@ -88,10 +86,16 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
     else empty?.classList.remove("hidden");
     return;
   }
-  if (!libraryImagesLoaded && ifUnchanged !== "skip") toast("Some of your files could not be loaded. Trying again shortly.", "info");
+  renderLibraryImagesGallery.partly(ifUnchanged);
   surfaceRecovered(empty);
   filterLibraryImagesGallery();
 }
+
+//: One list that cannot be read keeps the rows it had: a refresh that failed once emptied the page.
+renderLibraryImagesGallery.kept = (attached) => () => (libraryImagesLoaded ? libraryImagesCache.filter((row) => Boolean(row._isAttachment) === attached) : null);
+renderLibraryImagesGallery.partly = (ifUnchanged) => {
+  if (!libraryImagesLoaded && ifUnchanged !== "skip") toast("Some of your files could not be loaded. Trying again shortly.", "info");
+};
 
 //: Every tile is rebuilt by a draw, so one asked for while a name, a description or a reading is being typed on
 //: a card waits for that field to close: an upload finishing took the field away and saved the half-typed name.

@@ -18,6 +18,7 @@ from tests._app_js import JS_DIR
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_only_the_words_that_were_sent_leave_the_box():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     keep = re.search(r"^    (keepDraft\(preset, opts, input, typed\) \{.*?^    \}),", (JS_DIR / "chat-turn-after.js").read_text(encoding="utf-8"), re.S | re.M).group(1)
     script = f"""globalThis.window = globalThis;
 const chatTidyTyped = (t) => t.trim();
@@ -31,6 +32,7 @@ console.log(JSON.stringify([kept(undefined, "typed"), kept("chip", "half typed")
 
 
 def test_every_send_asks_and_the_nudge_names_its_draft():
+    """Read from source: the wiring between files, which only a browser would run end to end."""
     turn = (JS_DIR / "chat-turn.js").read_text(encoding="utf-8")
     assert "opts = chatSendTurn.stage.keepDraft(preset, opts, input, typed);" in turn
     assert "renderChatNudge.taken = text.trim()" in (JS_DIR / "chat-nudge.js").read_text(encoding="utf-8")

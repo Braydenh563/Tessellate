@@ -33,6 +33,7 @@ def _fn(name: str) -> str:
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_the_question_goes_out_with_everything_it_carried():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
     carried = re.search(r"^questionForBubble\.carried = .*?^\};", EDIT, re.S | re.M).group(0)
     script = f"""
 const sent = [], host = {{ children: [], querySelectorAll: () => host.children.filter((n) => n.role === "assistant") }};
@@ -59,4 +60,5 @@ const regenerateLastAnswer = {{}}, assistantMessageActions = {{ versionsOf: () =
 
 
 def test_an_edited_question_carries_them_too():
+    """Read from source: the wiring between files, which only a browser would run end to end."""
     assert "...questionForBubble.carried(bubble)" in EDIT.split("function editAndResend(")[1].split("\n}\n")[0]

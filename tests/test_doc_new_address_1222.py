@@ -1,4 +1,6 @@
-"""A new document gets its own address when it is made, and a dropped one leaves the history (bug hunt 2026-12-22).
+"""Source text: the shipped functions are cut from their files to run in node, no browser runs here.
+
+A new document gets its own address when it is made, and a dropped one leaves the history (bug hunt 2026-12-22).
 
 New, then typing, saved a second document while the address still named the one open before, so a reload opened that
 one and Back skipped a page. Runs the shipped functions in node."""
