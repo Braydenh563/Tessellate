@@ -514,7 +514,11 @@
 
   //: Given names (Make private's offer), those older backups are swapped for the fresh one.
   async function backupNow(older) {
-    if (Array.isArray(older)) return apiJson("/backups/replace", { method: "POST", body: JSON.stringify({ names: older }) });
+    if (Array.isArray(older)) {
+      const done = await apiJson("/backups/replace", { method: "POST", body: JSON.stringify({ names: older }) });
+      if ($("backup-list")) renderBackups();
+      return done;
+    }
     const status = $("backup-status");
     try {
       const made = await apiJson("/backups", { method: "POST" });

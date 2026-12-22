@@ -3,7 +3,15 @@
 `POST /backups/replace` takes a fresh backup first and only then deletes the ones named.
 """
 
+import json
+import re
+import shutil
+import subprocess
+
+import pytest
+
 from tessellate.core import backup, deps
+from tests._app_js import frontend_text
 
 
 def test_named_backups_are_replaced_by_a_fresh_one(client):
@@ -62,3 +70,50 @@ def test_the_second_folder_keeps_its_copies_when_the_fresh_one_does_not_reach_it
     assert (aside / old).exists()
     assert "No space left" in done["kept_elsewhere"]
     assert done["deleted"] == 1
+
+
+# --- the dialog (skills.js `offerFreshBackup`) ---------------------------------
+
+
+def _dialog(answer: bool, *, settings_open: bool = True) -> dict:
+    """The two real functions run with the app around them stubbed."""
+    skills = frontend_text("skills.js")
+    data = frontend_text("settings-data.js")
+    offer = re.search(r"^async function offerFreshBackup\(.*?^\}", skills, re.S | re.M)
+    now = re.search(r"^( *)async function backupNow\(.*?^\1\}", data, re.S | re.M)
+    assert offer and now, "the offer or the backup job is gone"
+    held = [{"name": "tessellate-old.db.gz", "created_at": "2026-01-01T00:00:00"}]
+    script = f"""
+const said = {{ asked: [], posts: [], toasts: [], redrawn: 0 }};
+async function apiJson(path, options = {{}}) {{
+  if (options.method === "POST") {{ said.posts.push([path, JSON.parse(options.body)]); return {{ kept_elsewhere: "" }}; }}
+  return {json.dumps(held)};
+}}
+async function confirmDialog(text) {{ said.asked.push(text); return {json.dumps(answer)}; }}
+function toast(text) {{ said.toasts.push(text); }}
+function renderBackups() {{ said.redrawn += 1; }}
+function $(id) {{ return {json.dumps(settings_open)} ? {{}} : null; }}
+{now.group(0)}
+{offer.group(0)}
+offerFreshBackup().then(() => process.stdout.write(JSON.stringify(said)));
+"""
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+    return json.loads(done.stdout)
+
+
+needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+
+
+@needs_node
+def test_the_dialog_says_deleted_notes_go_with_the_old_backups():
+    said = _dialog(False)
+    assert "note deleted since" in said["asked"][0]
+    assert said["posts"] == []
+
+
+@needs_node
+def test_replacing_redraws_the_settings_list():
+    said = _dialog(True)
+    assert said["posts"] == [["/backups/replace", {"names": ["tessellate-old.db.gz"]}]]
+    assert said["redrawn"] == 1
+    assert _dialog(True, settings_open=False)["redrawn"] == 0
