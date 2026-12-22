@@ -54,6 +54,11 @@ def _feature_help(question: str, absent: list[str]) -> tuple[str, str] | None:
     best = help_line(question, help_chat.topics_for(question or ""))
     if best is None:
         return None
+    #: A tool is one the topic is named for: "plant watering" only shared a
+    #: word with what the companion does (audit 1222 c1).
+    title = {_stem(w) for w in re.findall(r"[a-z]+", _topic_named(best[1]).lower())}
+    if not _undo_lead(words) and not {_stem(w) for w in words} <= title:
+        return None
     #: The thing asked for is named in the help line itself: "spare key
     #: where" is a lost key, not the keyboard shortcuts (test_composer_eval_741).
     #: Outside the line's own examples: "who is Sam" is a person, not the
