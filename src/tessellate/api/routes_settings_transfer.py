@@ -28,6 +28,7 @@ from tessellate.core import activity, backup_bundle, deps, jobruns, jobs, logbuf
 from tessellate.core.database import impersonate_workspace, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import memberships, promises
+from tessellate.repo import notes as notes_repo
 from tessellate.entry import importer, manager
 from tessellate.entry import frontmatter_keys, manager_text, manager_wiki, note_file, people
 from tessellate.repo import relation_types
@@ -324,14 +325,14 @@ def export_board_folder(
     png: UploadFile | None = None,
     name: str = Form(default="", max_length=200),
     ids: str = Form(default="", max_length=60_000),
-    leave_private: bool = Form(default=False),
     session: Session = Depends(get_session),
 ) -> Response:
     """A board or map as a folder (WORLD_CLASS_PLAN decision 66): its picture
     as SVG and PNG, and every note it links as Markdown, the same files the
     selection's Export writes, under `notes/`. One zip, one folder inside.
     `ids` is the note ids, comma separated; a browser that could not draw a
-    PNG sends none and still exports. Built on disk past 4 MB and streamed."""
+    PNG sends none and still exports. Built on disk past 4 MB and streamed.
+    A private note's file is left out: no board export carries its words."""
     try:
         note_ids = sorted({int(part) for part in ids.split(",") if part.strip()})
     except ValueError:
@@ -343,9 +344,11 @@ def export_board_folder(
     if png is not None:
         if not _check_upload(png, BOARD_PNG_MAX, "PNG", _is_png):
             raise HTTPException(status_code=422, detail="The PNG could not be read.")
+    private = {entry.id for entry in notes_repo.by_ids(session, note_ids) if entry.is_private}
+    note_ids = [i for i in note_ids if i not in private]
     #: The ASCII form: it names the download in a header, which is Latin-1.
     slug = paths.slug(name, 60, ascii_only=True, fallback="board")
-    write_notes = (lambda archive, prefix: write_markdown_notes(session, note_ids, archive, prefix, leave_private)) if note_ids else None
+    write_notes = (lambda archive, prefix: write_markdown_notes(session, note_ids, archive, prefix)) if note_ids else None
     spool = build_board_folder(svg.file, png.file if png is not None else None, slug, write_notes)
     return StreamingResponse(
         _stream_and_close(spool),

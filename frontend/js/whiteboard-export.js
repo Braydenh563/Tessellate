@@ -494,7 +494,7 @@
     return { minX: box.minX - pad, minY: box.minY - pad, width: box.width + pad * 2, height: box.height + pad * 2 };
   }
 
-  function wbBuildExportSvg(scope, { transparent = false, pad = 0, skipSketches = null, skipNotes = wbFmtState.leaveOut } = {}) {
+  function wbBuildExportSvg(scope, { transparent = false, pad = 0, skipSketches = null } = {}) {
     const { minX, minY, width, height } = wbExportBox(scope, pad);
     const onlyKeys = scope === "selection" ? wbSelectedKeys() : null;
     //: Everything read off the drawn page comes through this one object, once a drop's held links are drawn.
@@ -558,9 +558,9 @@
     // way real SVG does, a simplified rect + label stands in for the live
     // card, matching what the live card itself shows (raw content, truncated;
     // it has no private-note masking of its own to match either).
-    const exportEntriesById = new Map(allEntries.map((e) => [String(e.id), e]));
+    const exportEntriesById = wbBoardNotes();
     const drawNode = (node) => {
-      if ((onlyKeys && !onlyKeys.has(wbMultiKey("node", node.id))) || wbItemHidden("node", node) || skipNotes?.has(node.entry_id)) return;
+      if ((onlyKeys && !onlyKeys.has(wbMultiKey("node", node.id))) || wbItemHidden("node", node)) return;
       const entry = exportEntriesById.get(String(node.entry_id));
       const { w, h, paint: cardPaint } = look.card(node);
       const label = entry ? notePreviewText(entry.content || "") : `Note ${node.entry_id}`;
@@ -1232,7 +1232,7 @@
   async function wbCopyAsImage() {
     const scope = wbMultiSelection.size > 0 || wbSelectedItem ? "selection" : "visible";
     try {
-      await wbFmtState.drawAsked(scope, () => wbExportCopyImage(scope));
+      await wbExportCopyImage(scope);
     } catch (err) {
       toast(err.message || voiceLine("failed", "copy the picture"), true);
     }
@@ -1245,10 +1245,8 @@
     const scope = wbMultiSelection.size > 0 || wbSelectedItem ? "selection" : "visible";
     try {
       if (!navigator.clipboard?.writeText) throw new Error("This browser cannot copy text. Export an SVG instead.");
-      await wbFmtState.drawAsked(scope, async () => {
-        await navigator.clipboard.writeText(wbBuildExportSvg(scope, { transparent: wbExportPngPrefs().transparent }).svg);
-        toast(voiceLine("done", "Copied the SVG. Paste it into an editor"));
-      });
+      await navigator.clipboard.writeText(wbBuildExportSvg(scope, { transparent: wbExportPngPrefs().transparent }).svg);
+      toast(voiceLine("done", "Copied the SVG. Paste it into an editor"));
     } catch (err) {
       toast(err.message || voiceLine("failed", "copy the SVG"), true);
     }
@@ -1354,7 +1352,7 @@
       //: "Folder with notes" was 4px wider than its tile in a 438px dialog (mapdepth2 mapxmind); tiles do not wrap.
       value: "folder", label: "Notes folder", scopes: ["selection", "whole"], picture: true,
       group: "Document", about: "Picture and notes",
-      note: "A zip: the picture as SVG and PNG, with every note on it as Markdown.",
+      note: "A zip: the picture as SVG and PNG, with every note on it as Markdown. Private notes are left out.",
       run: async function wbExportBoardFolder(scope) {
         const { scale, transparent } = wbExportPngPrefs();
         const keys = scope === "selection" ? wbSelectedKeys() : null;
@@ -1365,7 +1363,6 @@
         const form = new FormData(); //: below, ids are all cards: the server leaves the private ones out
         form.append("name", wbBoardTitleForExport() || "Board");
         form.append("ids", ids.join(","));
-        form.append("leave_private", String(Boolean(wbFmtState.leaveOut)));
         form.append("svg", new Blob([await wbInlineSvgImages(svg)], { type: "image/svg+xml" }), "board.svg");
         if (png) form.append("png", png, "board.png");
         const response = await api("/export/board-folder", { method: "POST", body: form });
@@ -1589,7 +1586,7 @@
   //: The frame's own rows on its context menu (out of `wbBuildContextMenu`, function-size cap).
   wbExportFrame.rows = (frame, item) => {
     item("ph:frame-corners Fit to contents", "Snug the frame to what is inside it, with a margin all round", () => wbFrameFit(frame, "nesw"));
-    item("ph:tree-structure Copy as Mermaid", "The connectors inside this frame as a Mermaid flowchart on the clipboard", () => wbFmtState.drawAsked("whole", () => wbExportMermaid.frame(frame)));
+    item("ph:tree-structure Copy as Mermaid", "The connectors inside this frame as a Mermaid flowchart on the clipboard", () => wbExportMermaid.frame(frame));
     item("ph:export Export this frame…", "The frame and what is inside it, as a picture, PDF or SVG", () => wbExportFrame(frame));
   };
 
@@ -1773,8 +1770,7 @@
       const where = scope;
       close();
       try {
-        //: Card titles: ask about private ones first (the rest write none, or the server masks them).
-        await (chosen.map && chosen.drawsCards === false ? chosen.run(where) : wbFmtState.drawAsked(where, () => chosen.run(where)));
+        await chosen.run(where);
       } catch (err) {
         toast(err.message || voiceLine("failed", "export the board"), true);
       }

@@ -123,6 +123,7 @@ def _note_reference_label(db: Session, ref_id: int, fallback: str) -> str:
     from tessellate.entry import manager_text
 
     entry = whiteboard_repo.entry(db, ref_id)
+    #: Private first: a binned private note must not fall back to words saved on the node.
     if entry is not None and entry.is_private:
         return "Private note"
     if entry is None or entry.is_deleted:

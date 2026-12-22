@@ -51,10 +51,10 @@ def _board_folder(client, ids, **extra):
     return _files(client.post("/export/board-folder", data=data, files=files))
 
 
-def test_the_boards_notes_folder_can_leave_private_notes_out(client, two):
-    assert WORDS in "".join(_board_folder(client, two).values())
-    left = _board_folder(client, two, leave_private="true")
-    assert WORDS not in "".join(left.values()) and "plain note" in "".join(left.values())
+def test_the_boards_notes_folder_never_carries_a_private_note(client, two):
+    """No board export writes one out (owner, 2026-12-22), so there is nothing to ask."""
+    files = "".join(_board_folder(client, two).values())
+    assert WORDS not in files.replace(f"{WORDS} plain", "") and "plain note" in files
 
 
 def test_the_notebook_folder_names_and_marks_a_private_note(client, two):
@@ -138,13 +138,8 @@ def test_no_private_notes_asks_nothing():
     assert not said["asked"] and said["downloads"][0][1] == "tessellate-export.json"
 
 
-def test_the_board_and_the_settings_button_go_through_the_dialog():
-    """Source text: a board export and the Settings button need the drawn app."""
-    board = frontend_text("whiteboard-export.js")
-    run = board[board.index("async function wbExportBoardFolder(") :][:2500]
-    assert 'form.append("leave_private"' in run
-    for name in ("async function wbCopyAsImage(", "async function wbCopyAsSvg(", "const send = async (chosen)"):
-        assert "wbFmtState.drawAsked(" in board[board.index(name) :][:900], name
+def test_the_settings_button_goes_through_the_dialog():
+    """Source text: the Settings button needs the drawn app."""
     assert 'downloadExport("folder")' in frontend_text("settings-controls.js")
 
 
@@ -178,57 +173,17 @@ def test_the_count_is_asked_for_the_kind_being_written():
 # --- a board's pictures and text files (item 5 of the second review) -----------
 
 
-def _cards(*, answer, private_on_board=True, scope="whole") -> dict:
-    source = frontend_text("whiteboard-export-more.js")
-    ask = source[source.index("wbFmtState.drawAsked = ") :]
-    ask = ask[: ask.index("\n};\n") + 4]
-    cards = [{"id": 1, "entry_id": 7}, {"id": 2, "entry_id": 8 if private_on_board else 9}]
-    script = f"""
-const said = {{ asked: 0, left: "not drawn" }};
-const wbFmtState = {{}};
-const wbState = {{ nodes: {json.dumps(cards)} }};
-const allEntries = [{{ id: 7 }}, {{ id: 8, is_private: true }}, {{ id: 9 }}];
-const wbSelectedKeys = () => new Set();
-const wbMultiKey = (kind, id) => `${{kind}}:${{id}}`;
-async function askPrivateExport() {{ said.asked += 1; return {json.dumps(answer)}; }}
-{ask}
-wbFmtState.drawAsked({json.dumps(scope)}, () => {{ said.left = [...(wbFmtState.leaveOut ?? [])]; }})
-  .then(() => {{ said.after = wbFmtState.leaveOut ?? null; process.stdout.write(JSON.stringify(said)); }});
-"""
-    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
-    return json.loads(done.stdout)
-
-
 @needs_node
-def test_a_board_with_a_private_card_asks_before_drawing():
-    assert _cards(answer=None) == {"asked": 1, "left": "not drawn", "after": None}
-    assert _cards(answer={"leave": True}) == {"asked": 1, "left": [8], "after": None}
-    assert _cards(answer={"leave": False})["left"] == []
-
-
-@needs_node
-def test_a_board_with_no_private_card_asks_nothing():
-    assert _cards(answer=None, private_on_board=False)["asked"] == 0
-    assert _cards(answer=None, scope="selection")["asked"] == 0
-
-
-def test_the_dialog_asks_for_every_format_that_writes_card_titles():
-    board = frontend_text("whiteboard-export.js")
-    send = board[board.index("const send = async (chosen)") :][:700]
-    assert "chosen.map && chosen.drawsCards === false ? chosen.run(where) : wbFmtState.drawAsked(" in send
-    #: draw.io, outline and Mermaid draw no picture but write titles: none is exempt by name.
-    assert "drawio" not in send
-
-
-@needs_node
-def test_a_left_out_card_is_not_named_in_a_text_format():
+def test_a_private_card_is_not_named_in_a_text_format():
     source = frontend_text("whiteboard-interchange.js")
     #: Indented inside its module, which `_function` does not read.
     card_title = source[source.index("function wbCardTitleForExport(") :]
     card_title = card_title[: card_title.index("\n}\n") + 3]
+    board = frontend_text("whiteboard.js")
+    masked = board[board.index("function wbBoardNote(") :]
+    card_title = masked[: masked.index("\n}\n") + 3] + card_title
     script = f"""
-const wbFmtState = {{ leaveOut: new Set([8]) }};
-const allEntries = [{{ id: 7, content: "Seven" }}, {{ id: 8, content: "Secret plan" }}];
+const allEntries = [{{ id: 7, content: "Seven" }}, {{ id: 8, content: "Secret plan", is_private: true }}];
 const noteNamePlain = (words) => words;
 {card_title}
 process.stdout.write(JSON.stringify([7, 8].map((id) => wbCardTitleForExport({{ entry_id: id }}))));

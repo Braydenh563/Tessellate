@@ -805,6 +805,8 @@ renderWhiteboard.parts.wbBuildCard = function wbBuildCard(d, entriesById) {
   const card = d3.select(this);
   renderWhiteboard.parts.wbCardOpen.call(this, card, d);
   const entry = entriesById.get(String(d.entry_id));
+  this.dataset.note = String(d.entry_id);
+  this.dataset.private = String(Boolean(entry?.is_private));
   if (!entry) {
     // **"Loading…" with nothing loading.** `entriesById` is built from
     // `allEntries`, the app's in-memory note list, so a card whose note
@@ -943,6 +945,41 @@ renderWhiteboard.parts.wbUpdateCards = function wbUpdateCards(nodeSelection, nod
     });
 };
 
+//: **A private note's words are never drawn on a board or written out of one**, the vault
+//: open or not (owner, 2026-12-22): a board is shown, projected and sent to people. Every
+//: card, export and search reads its note through these two.
+function wbBoardNote(entry) {
+  return entry?.is_private ? { id: entry.id, is_private: true, content: "Private note", title: "Private note" } : entry;
+}
+
+function wbBoardNotes() {
+  return new Map((typeof allEntries !== "undefined" ? allEntries : []).map((e) => [String(e.id), wbBoardNote(e)]));
+}
+
+//: A card's words are built once; one whose note has changed privacy since is built again.
+renderWhiteboard.parts.wbDropStaleCards = function wbDropStaleCards(notes) {
+  for (const card of wbInstances.queryAll("#wb-html-layer .wb-card.node-card")) {
+    if (Boolean(notes.get(card.dataset.note)?.is_private) !== (card.dataset.private === "true")) card.remove();
+  }
+};
+
+//: A note sealed or unsealed while a board is loaded: its title leaves what is held, and the
+//: board is drawn again, since a return to the tab draws nothing.
+renderWhiteboard.parts.wbForgetPrivate = function wbForgetPrivate(notes) {
+  const sealed = new Set((notes || []).filter((e) => e.is_private).map((e) => e.id));
+  const key = [...sealed].sort().join();
+  if (key === renderWhiteboard.parts.sealedKey) return;
+  const first = renderWhiteboard.parts.sealedKey === undefined;
+  renderWhiteboard.parts.sealedKey = key;
+  for (const obj of wbState.objects) {
+    if (obj.kind !== "note" || !sealed.has(obj.data?.ref_id)) continue;
+    obj.data.content = "";
+    window.wbMapState?.labels?.delete(obj.id);
+  }
+  if (!first && (wbState.nodes.length || wbState.objects.length)) renderWhiteboard();
+};
+appState.subscribe("notes", renderWhiteboard.parts.wbForgetPrivate);
+
 //: A render places every topic from its data; a dragged branch's layer would carry them a
 //: second time, so it is undone first (the first line below).
 function renderWhiteboard() {
@@ -964,7 +1001,7 @@ function renderWhiteboard() {
   // whiteboard update, not just once. A note's id never changes shape
   // (string vs number) across a session, so this Map stays valid for the
   // whole render pass below.
-  const entriesById = new Map(allEntries.map((e) => [String(e.id), e]));
+  const entriesById = wbBoardNotes();
 
   renderWhiteboard.parts.wbSyncEmptyHint();
 
@@ -1008,6 +1045,7 @@ function renderWhiteboard() {
   const canvas = d3.select(wbInstances.layer("wb-html-layer"));
   //: One sort of the board's items serves the bands above, the cards here and the objects below (W30).
   const stackRank = new Map(stackOrder.map((e, i) => [e.key, i + 1]));
+  renderWhiteboard.parts.wbDropStaleCards(entriesById);
   const nodeSelection = canvas.selectAll(".wb-card.node-card")
     .data(wbState.nodes, d => d.id);
     

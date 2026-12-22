@@ -56,6 +56,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Categories: deleting or merging one that holds a document or file works (it failed), takes them along, and Undo files them back.
 - Tags: renaming, merging or removing a tag changes documents, files and saved links too, and Undo puts them back.
 - Boards: a note that names a board with [[board:...]] is linked to it, in Connections and on the Graph.
+- **Suggest a name** skips a new map's "Untitled map" topic, and says so when the name would stay the same.
+- **Boards:** a plain text box left with no words is removed; an empty sticky note stays.
+- **Boards on a phone:** a tool's tip goes away when the tools sheet opens, and an empty board no longer says to press a key there.
+- **Mind maps on a phone:** a large map opens at 55% with its root at the left and its first branches beside it; at full size only the root was in view.
+- **Privacy:** a private note reads "Private note" on boards and maps and in every export of one (pictures, PDF, outline, find, copy; the notes folder leaves its file out), with the vault open too.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Security: a private note's file name is kept sealed and comes back when the note is readable again; its reminders are sealed with it; the search indexes drop deleted words at once; space and board exports ask about private notes; the command line export runs again; replacing backups covers copies only your second folder holds.
 - Security: a private note's file name (often its first words) is kept out of exports, the database and the import log; replacing older backups keeps the second folder's copies unless the fresh one reached it; the board and notebook folders ask about private notes and an export with them unlocks first; a made-up X-Forwarded-For no longer buys more password tries when a domain name is saved; the one-time rewrite works on disk, not in memory, and waits when space is short.

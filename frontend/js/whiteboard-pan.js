@@ -231,7 +231,8 @@
       if (!boardId) return;
       const current = document.getElementById("wb-board-select")?.selectedOptions?.[0]?.dataset.title || "";
       const got = await apiJson(`/whiteboard/boards/${boardId}/suggest-title`, { method: "POST" }).catch((e) => toast(e.message, true));
-      if (!got?.title || got.title === current || window.currentBoardId !== boardId) return;
+      if (!got?.title || window.currentBoardId !== boardId) return;
+      if (got.title === current) return void toast("No better name found, so it keeps this one.");
       try {
         const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title: got.title }) });
         await refreshBoardList(board);

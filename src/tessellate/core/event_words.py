@@ -9,6 +9,8 @@ the item was private.
 
 from __future__ import annotations
 
+import importlib
+
 from sqlalchemy.orm import Session
 
 from tessellate.core import question_seal, sealed_tags
@@ -38,6 +40,8 @@ def kept(session: Session, action: str, entity_type: str, entity_id: int | None,
         return PRIVATE_LABELS[entity_type], None
     if entity_id is not None and entity_type == "entry" and names_words(action, detail) and _owner_private(session, entity_type, entity_id):
         detail = PRIVATE_NOTE_LABEL
+    #: A map node's log line carries the note's title; imported here, as `private_map` sits above this layer.
+    payload = importlib.import_module("tessellate.entry.private_map").kept_payload(session, entity_type, payload)
     return question_seal.of(session, action, detail[:500] if detail else detail), sealed_tags.sealed_in(session, entity_type, entity_id, payload)  # L-general-779; a label, not a copy of the input (L-general-483)
 
 

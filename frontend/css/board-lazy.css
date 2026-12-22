@@ -891,6 +891,12 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   pointer-events: none;
   z-index: 1;
 }
+/* A touch screen has no `?` to press. */
+@media (pointer: coarse) {
+  .wb-cue-keys {
+    display: none;
+  }
+}
 .wb-map-text code {
   background: var(--chip-bg);
   border-radius: var(--radius-sm);

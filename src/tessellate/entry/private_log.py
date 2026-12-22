@@ -14,6 +14,7 @@ from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
 from tessellate.core import event_words
+from tessellate.entry import private_map
 from tessellate.core.database import Bookmark, Conversation, Entry, Recording, Reminder
 from tessellate.core.database_models_more import AuditLog
 
@@ -62,4 +63,4 @@ def hide_notes(session: Session, entry_id: int | None = None) -> int:
         .values(detail=event_words.PRIVATE_NOTE_LABEL)
         .execution_options(synchronize_session="fetch")
     )
-    return done.rowcount or 0
+    return (done.rowcount or 0) + private_map.scrub(session, entry_id)

@@ -1105,10 +1105,10 @@
       if (type === "focusout" && event.target !== content) return;
       fn.call(content, object.__data__, event);
     });
-    // Saved on blur, not on every keystroke, a PUT per character would
-    // flood the server and make undo/redo of everything *else* land
-    // between two half-typed states.
-    on("focusout", function (d) {
+    // Saved on blur, not per keystroke: a PUT per character would flood the
+    // server and land undo/redo of everything *else* between half-typed states.
+    on("focusout", function (d, event) {
+      if (wbDropUndoEntry.blankBox?.(d, this, event.relatedTarget)) return;
       wbEndTextEdit(this);
       const edited = wbEditedText(this);
       //: Unchanged: nothing to save or record, but the box still goes back

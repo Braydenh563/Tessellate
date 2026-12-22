@@ -764,7 +764,8 @@
           //: own words do; renamed through Rename's undoable path.
           makeMenuItem("ph:sparkle Suggest a name", "A name from what the document says", async () => {
             const got = await apiJson(`/documents/${doc.id}/suggest-title`, { method: "POST" }).catch((e) => toast(e.message, true));
-            if (got?.title && got.title !== doc.title) await renameDocumentWithUndo(doc, got.title).catch((e) => toast(e.message, true));
+            if (got?.title === doc.title) toast("No better name found, so it keeps this one.");
+            else if (got?.title) await renameDocumentWithUndo(doc, got.title).catch((e) => toast(e.message, true));
           }),
           makeMenuItem("ph:copy Duplicate", "Make a copy of this document beside it", () => lazyScript("/js/documents-subpages.js").then(() => docSubpagesPiece.duplicate(doc))),
           appLinkMenuItem("document", doc.id),

@@ -44,6 +44,7 @@
 
     function wbOpenToolsSheet() {
       if (wbToolsSheetClose || !toolGroup || typeof openSheet !== "function") return;
+      wbFmtState.hints?.dropToolHints(); // the tip over the dock showed through the sheet
       const home = { parent: toolGroup.parentNode, next: toolGroup.nextSibling };
       toolsOpener?.setAttribute("aria-expanded", "true");
       wbToolsSheetClose = openSheet({

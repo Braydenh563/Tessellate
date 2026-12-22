@@ -108,6 +108,24 @@
     wbUpdateUndoRedoButtons();
   }
 
+  //: **A plain box left with no words goes** (audit b2#43: T, a click and Escape
+  //: left an empty dashed box). A sticky, a filled or bordered box and one with a
+  //: connector stay. Also kept: the window losing focus (`el` is still the active
+  //: element), focus moving to the box's own controls (`to`), and the page going,
+  //: whose request would not outlive it. One made and left wordless takes its
+  //: "create" step with it, so Undo never brings it back.
+  wbDropUndoEntry.blankBox = (d, el, to) => {
+    if (d.kind !== "text" || wbEditedText(el).trim() || document.activeElement === el || wbCommitOpenEdit.leaving) return false;
+    if (to?.closest?.(".wb-context, .wb-format, .action-menu, [role=menu], [role=dialog], [role=listbox]")) return false;
+    const data = d.data || {};
+    if (wbIsSticky(d) || data.sticker || data.bg || data.border_color || wbLinksTouching("object", d.id).length) return false;
+    wbEndTextEdit(el);
+    const made = data.content ? null : wbUndoStack.at(-1);
+    wbDeleteObject(d); // pushes its own step before it first waits
+    if (made?.action === "create" && made.kind === "object" && made.id === d.id) [wbUndoStack.at(-1), made].forEach(wbDropUndoEntry);
+    return true;
+  };
+
   //: A delete the server refused: the undo entry goes, the redo history the
   //: push wiped comes back, and the user is told (audit B8; it was a console line).
   function wbDeleteFailed(entry, redoBefore, e, retry) {
