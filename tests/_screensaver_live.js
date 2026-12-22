@@ -441,11 +441,11 @@ async function rest(out) {
     await page.waitForFunction(() => !!document.querySelector('body > .screensaver[data-ready]'));
     await wait(page, 500); await page.keyboard.press('k'); await wait(page, 200);
   };
-  //: The app goes on loading its own parts for some seconds after it opens, thousands of nodes at a time: the middle one
-  //: of nine starts is what a start leaves.
+  //: What every start adds. The app goes on loading its own parts for the first of them on a new notebook, thousands of
+  //: nodes at a time, so the third lowest of nine: a start that leaves something leaves it each time.
   const counts = [];
   for (let i = 0; i < 10; i += 1) { await up(); counts.push(await left()); }
-  out.left = [0, 1].map((k) => counts.slice(1).map((n, i) => n[k] - counts[i][k]).sort((a, b) => a - b)[4]);
+  out.left = [0, 1].map((k) => counts.slice(1).map((n, i) => n[k] - counts[i][k]).sort((a, b) => a - b)[2]);
   out.flat = {};
   await page.evaluate(() => { screensaverScene.flat = true; });
   for (const id of await page.evaluate(() => screensaverScenes.filter((one) => one.group !== 'saver').map((one) => one.id))) {

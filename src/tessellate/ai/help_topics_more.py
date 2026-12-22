@@ -201,8 +201,7 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Settings, Appearance, Animated background: Style is a card per art, lightest first.\n"
             "## Choose and tune\n- Each card has a preview and its cost, Light, Medium or Heavy. Picking one turns the background on.\n"
-            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n"
-            "- Places from the screensaver, such as the lake, come last: they use the most power, and stay faint enough to read over.\n"
+            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Places from the screensaver, such as the lake, come last: they use the most power, and stay faint enough to read over.\n"
             "- Movement sets how much it moves and Intensity how strong it is.\n"
             "- Page background in Theme & colour sets the colour under it.\n"
             "- A background that has been paused for 20 seconds (hidden window, idle, covered) becomes a picture of itself and carries on when you come back.\n"
