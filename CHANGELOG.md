@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Numbers you keep, answered: Chat and Ask say how a number has gone, its latest, lowest and highest from the readings, with a chart and their notes, no model (`ai/kept_numbers_ask.py`, `/kept-numbers`).
 - A numbered list and the same list with dashes are one list again when repeats are looked for: the line number is no figure.
 - Numbers you keep: erasing the notebook, restoring a backup, hiding or switching a space is seen at once, and a switch of space reads no note twice.
+- Numbers you keep: a goal, a change ("up 2kg"), a denial, quoted words or last year's number is no reading; "yesterday" dates one; 12st 4lb, 82,4kg and -£40 are read whole.
 - **Two readings are not one note twice**: "Boiler pressure 0.7" and "Boiler pressure 0.8" were warned about as repeats and offered to be merged; the figure now counts.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).

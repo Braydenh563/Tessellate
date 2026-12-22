@@ -18,10 +18,10 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from statistics import median
 
-from tessellate.ai import realise, recognise, recognise_units, recognise_windows
+from tessellate.ai import kept_numbers_words, realise, recognise, recognise_units, recognise_windows
 from tessellate.core.lazyre import lazy_compile
 
 #: A series needs this many notes, on at least two days, with at least two values.
@@ -37,16 +37,7 @@ _FILLER = frozenset(
     "s a an the my our his her their your is was are were be been am i we he she it its now again today tonight this that morning evening "
     "afternoon night yesterday back to at of in on by up down only just about around roughly nearly almost currently still reading readings "
     "me for from and so also well badly terribly poorly ok okay great got had have has did done do came come took take hit reached new latest "
-    "measured recorded checked check all day after before not".split()
-)
-#: Words that make the clause advice, a plan, a limit or an old value, never today's reading.
-_ADVICE = frozenset(
-    "should must would could might may shall will target aim aims goal limit max maximum min minimum under below above over if when until unless need "
-    "needs needed want wants wanted ideal normal usual usually average budget estimate estimated quote quoted keep supposed recommended "
-    "next last previous previously every each per never no nor than says said "
-    #: Asking, telling and instructions: "what is 15% of", "remind me in 20 minutes", "bake 50 minutes".
-    "you what who how there then else between many another remind convert translate make find found add bake cook simmer roast grill fry prove preheat oven boil "
-    "chill mix stir buy".split()
+    "measured recorded checked check all day after before not went".split()
 )
 #: Alone before an amount, these say money moved, not whose number it is ("Paid £90").
 _SPENT = frozenset("paid pay spent spend spending cost costs worth bought bill price total owe owes owed lent sold tip fee deposit".split())
@@ -70,7 +61,7 @@ _FASTER = frozenset("parkrun lap laps marathon mile sprint erg crossword sudoku 
 _SCORED = frozenset("pain mood energy score test quiz mark marks spelling spellings rating rated stress anxiety itch headache nausea fatigue tiredness".split())
 _OUT_OF = frozenset((5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100))
 #: Words that may follow a bare number and leave it a reading; any other word makes the number that word's.
-_AFTER = frozenset("again today now this after before with and but then when since tonight yesterday so because as while at on first fasting".split())
+_AFTER = frozenset("again today now this after before with and but then when since tonight yesterday so because as while at on first fasting up down needs need is was".split())
 #: Dropped from the name of a stopwatch time: "5k time 31:20", "parkrun PB 27:02" are the 5k's and the parkrun's.
 _CLOCKED = frozenset(("time", "times", "pb"))
 _UPS = frozenset("press push pull sit chin step".split())
@@ -87,7 +78,14 @@ _BULLET = lazy_compile(r"^\s*(?:#{1,6}\s+|[-*+•]\s+(?!\[)|[-*+]\s+\[[xX]\]\s+|
 _SKIPPED = lazy_compile(r"^\s*(?:[-*+]\s+\[ \]|\||>)")
 _PAIR = lazy_compile(r"(?<![\d/.])(\d{1,3})\s?(?:/|\bover\b)\s?(\d{1,3})(?![\d/]|\.\d)")
 _BARE = lazy_compile(r"(?<![\w.,:/£$€#+-])(\d{1,3}(?:,\d{3})+|\d{1,7})(\.\d+)?(\s?(?:°\s?[CF]\b|mmol/[lL]\b)|(?<=\d)[CF]\b)?(?![\w:/%+]|-\d|[.,]\d)")
-_TYPED = lazy_compile(r"[£$€]?\d[\d.,:/ ]*\s?[^\W\d_]{0,8}%?")
+_FIGURES = lazy_compile(r"\d+(?:[.,]\d+)*")
+_SPACED = lazy_compile(r"\d\s+[^\W\d_]")
+_TYPED = lazy_compile(r"-?[£$€]?\d[\d.,:/ ]*\s?[^\W\d_]{0,8}(?:\s?\d{1,2}\s?[^\W\d_]{0,8})?%?")
+#: A bare number after a stone or a foot is the rest of it: "12 stone 4", "5ft 11".
+_REST = lazy_compile(r"\s?(\d{1,2})(?![\w.,:/])")
+_SMALLER = {"stone": ("lb", 14), "feet": ("in", 12)}
+#: After a bare number, what says nothing of it: a tag, a word in quotes.
+_ASIDE = lazy_compile(r"#\w[\w-]*|[\"“][^\"”]*[\"”]")
 
 
 @dataclass(frozen=True)
@@ -113,6 +111,8 @@ class _Found:
     unit: str
     said: str
     words: str
+    #: Days before the note was written that the clause puts it: "yesterday" is 1.
+    back: int = 0
 
 
 @dataclass
@@ -153,12 +153,23 @@ class Series:
             return "/".join(str(round(v)) for v in values)
         if self.clocked():
             return clock(values[0])
+        if parts := self._in_parts(values[0]):
+            return parts
         figure = plain(values[0] / self.size())
         if self.dimension == "money":
-            return self.unit + (f"{values[0]:,.2f}" if values[0] % 1 else f"{values[0]:,.0f}")
+            size = abs(values[0])
+            return ("-" if values[0] < 0 else "") + self.unit + (f"{size:,.2f}" if size % 1 else f"{size:,.0f}")
         if self.dimension.startswith("score/"):
             return f"{figure}/{self.dimension[6:]}"
         return f"{figure}{self.joiner}{self.unit}"
+
+    def _in_parts(self, value: float) -> str:
+        """"12st 4lb" for a person who writes a weight in two parts, else ""."""
+        small, per = _SMALLER.get(recognise_units.UNITS[self.unit][2] if self.unit in recognise_units.UNITS else "", ("", 0))
+        if not small or not any(len(_FIGURES.findall(r.said)) > 1 for r in self.readings):
+            return ""
+        whole, left = divmod(round(value / recognise_units.UNITS[small][1]), per)
+        return f"{whole}{self.joiner}{self.unit} {left}{small}"
 
 
 def plain(value: float) -> str:
@@ -195,9 +206,9 @@ def _opens(part: str) -> bool:
     return at >= 0 and part.count(" ", 0, at) <= LABEL_WORDS * 2 + 2
 
 
-def _blank_dates(text: str) -> str:
+def _blank(text: str, phrases: list[tuple[int, int, str]]) -> str:
     """`text` with each date phrase blanked at its own length, so an offset still points at the words as written."""
-    for start, end, _phrase in recognise_windows.find(text):
+    for start, end, _phrase in phrases:
         text = text[:start] + " " * (end - start) + text[end:]
     return text
 
@@ -248,12 +259,19 @@ def _with_measures(out: list[_Span], part: str) -> list[_Span]:
     for measure in recognise.measures(part):
         dimension, value, unit, at = measure
         before = out[-1] if out else None
-        joins = before is not None and before.dimension == "time" and before.unit != ":" and 0 <= at - before.end <= 1
-        if joins and (dimension == "time" or unit == "m"):
+        beside = before is not None and before.unit in recognise_units.UNITS and at >= before.end and part[before.end:at].strip() in ("", "and")
+        if beside and before.dimension == "time" and (dimension == "time" or unit == "m"):
             minutes = value if dimension == "time" else value * 60  # "7h 30m": the m after an hour is minutes
             before.end, before.values = measure.end, (before.values[0] + minutes,)
+        elif beside and before.dimension == dimension and recognise_units.UNITS[unit][1] < recognise_units.UNITS[before.unit][1]:
+            before.end, before.values = measure.end, (before.values[0] + value,)  # "12st 4lb", "5ft 11in"
         else:
-            out.append(_Span(at, measure.end, dimension, (value,), unit))
+            below = dimension == "money" and part[at - 1:at] in ("-", "−") and not part[:at - 1].strip()[-1:].isdigit()
+            out.append(_Span(at - below, measure.end, dimension, (-value if below else value,), unit))
+    for span in out:
+        small, _ = _SMALLER.get(recognise_units.UNITS[span.unit][2] if span.unit in recognise_units.UNITS else "", ("", 0))
+        if small and (rest := _REST.match(part, span.end)):
+            span.end, span.values = rest.end(), (span.values[0] + int(rest.group(1)) * recognise_units.UNITS[small][1],)
     return out
 
 
@@ -275,9 +293,13 @@ def _names_something(raw: str, value: float, before: list[str]) -> bool:
 def _bare_ok(part: str, span: _Span, meaning: list[str]) -> str | None:
     """The noun a bare number counts ("steps"), "" when it is the name's own value, None when it is neither."""
     before = [w.lower() for w in _WORD.findall(part[:span.start])]
-    if _COUNTER.intersection(meaning) or "." not in part[span.start:span.end] and _names_something(part[span.start:span.end], span.values[0], before):
+    if _COUNTER.intersection((*meaning, *before[-1:])) or "." not in part[span.start:span.end] and _names_something(part[span.start:span.end], span.values[0], before):
         return None
-    rest = part[span.end:].strip(" .!:)")
+    if part[span.end:span.end + 1] in ('"', "'", "”", "′"):
+        return None  # 6" is a length
+    rest = _ASIDE.sub(" ", part[span.end:]).strip()
+    while rest and not rest[0].isalnum():
+        rest = rest[1:].lstrip()  # an emoji, a mark
     return _counted(rest, bool(span.unit), before) if rest else ""
 
 
@@ -318,32 +340,32 @@ def _placed(span: _Span, meaning: list[str], distance: str, noun: str) -> str | 
     return span.dimension
 
 
-def _reading(part: str, shown: str, carried: str) -> tuple[_Found | None, str]:
+def _reading(part: str, shown: str, carried: str) -> tuple[_Found | None, str, tuple[int, int]]:
     """One part of a sentence read: the reading, and the name a next part may still belong to ("Ran 5k at Roundhay, 33:10")."""
     spans = _spans(part)
     if not spans:
-        return None, part if not carried else ""
+        return None, part if not carried else "", (0, 0)
     follow = part if spans[0].dimension == "length" else ""
     named = _named(part, spans, carried)
     if named is None:
-        return None, ""
+        return None, "", (0, 0)
     span, before, distance = named
     if span is not spans[0]:
         follow = ""
     meaning, written = _tokens(before)
     noun = _noun(part, span, before, meaning)
     if noun is None:
-        return None, ""
+        return None, "", (0, 0)
     alone = bool(noun) and not meaning
     unit = noun or span.unit
     if alone:
         meaning, written, noun = noun.split(), "", ""  # "8,412 steps": the noun is the name
     dimension = _placed(span, meaning, distance, noun) if _is_name(meaning, distance) else None
     if dimension is None:
-        return None, follow
+        return None, follow, (0, 0)
     #: "~steps" is written after its number: "8,412 steps".
     surface = f"{written} {distance}".strip() or f"~{unit}"
-    return _Found(_key(meaning, distance, span.unit == ":"), dimension, surface, span.values, unit, shown[span.start:_said_end(part, span, noun)].strip(), shown.strip()), follow
+    return _Found(_key(meaning, distance, span.unit == ":"), dimension, surface, span.values, unit, shown[span.start:_said_end(part, span, noun)].strip(), shown.strip()), follow, (span.start, span.end)
 
 
 def _is_name(meaning: list[str], distance: str) -> bool:
@@ -372,12 +394,15 @@ def _named(part: str, spans: list[_Span], carried: str) -> tuple[_Span, str, str
     """The figure a part is about, the words before it that name it, and its distance ("Ran 5k in 33:10"). None when
     the words are advice or the name carried from the last part is another number's."""
     span, before, distance = spans[0], part[:spans[0].start], ""
+    said = before
     timed = next((s for s in spans[1:2] if s.dimension == "time"), None)
     if span.dimension == "length" and timed is not None:
         distance, span = _distance(span), timed
+        said = part[:timed.start]
         between = " ".join(w for w in _WORD.findall(part[spans[0].end:timed.start]) if w.lower() in _ACTIVITY)
         before = f"{before} {between}"
     elif carried and not _tokens(before)[0]:
+        said = f"{carried} {before}"
         held = _spans(carried)
         if held and held[0].dimension == "length" and span.dimension == "time":
             distance, before = _distance(held[0]), carried[:held[0].start]
@@ -385,28 +410,55 @@ def _named(part: str, spans: list[_Span], carried: str) -> tuple[_Span, str, str
             return None
         else:
             before = carried + " "
-    return None if {w.lower() for w in _WORD.findall(before)} & _ADVICE else (span, before, distance)
+    settled = span.dimension == "pair" or span.unit == ":"
+    if kept_numbers_words.no_name(said, pair=settled) or kept_numbers_words.no_value(part[span.end:], settled=settled):
+        return None
+    return span, before, distance
 
 
-def readings_in(content: str) -> list[_Found]:
-    """The readings in one note's text, in the order written, the first of each name and kind."""
+def readings_in(content: str, on: date | None = None) -> list[_Found]:
+    """The readings in one note's text, in the order written, the first of each name, kind and day. `on` is the day the
+    note was written: what "yesterday" and "last year" beside a figure are counted from."""
     out: dict[tuple, _Found] = {}
     for line in _lines(content or ""):
-        for sentence in _SENTENCES.split(line):
-            if sentence.rstrip().endswith("?") or not any(c.isdigit() for c in sentence):
-                continue
-            if not any(_opens(part) for part in _PARTS.split(sentence)):
-                continue
-            text = _blank_dates(sentence)
-            carried, at = "", 0
-            for cut in [*_PARTS.finditer(text), None]:
-                end = cut.start() if cut else len(text)
-                part, shown = text[at:end], sentence[at:end]
-                found, carried = _reading(part, shown, carried)
-                if found is not None:
-                    out.setdefault((found.tokens, found.dimension), replace(found, words=" ".join(sentence.split())[:160]))
-                at = cut.end() if cut else end
+        at, text = 0, kept_numbers_words.figures_only(line)
+        for cut in [*_SENTENCES.finditer(text), None]:
+            end = cut.start() if cut else len(text)
+            for found in _in_sentence(text[at:end], line[at:end], on):
+                out.setdefault((found.tokens, found.dimension, found.back), found)
+            at = cut.end() if cut else end
     return list(out.values())
+
+
+def _in_sentence(sentence: str, shown: str, on: date | None) -> list[_Found]:
+    if sentence.rstrip().endswith("?") or not any(c.isdigit() for c in sentence) or not any(_opens(part) for part in _PARTS.split(sentence)):
+        return []
+    phrases = recognise_windows.find(sentence)
+    text = _blank(sentence, phrases)
+    out: list[_Found] = []
+    carried, at, days = "", 0, 0
+    for cut in [*_PARTS.finditer(text), None]:
+        #: A break runs over the spaces beside it, and a blanked time is spaces: the time stays with its own side.
+        end = max([cut.start(), *(b for a, b, _ in phrases if a < cut.end() and cut.start() < b < cut.end())]) if cut else len(text)
+        found, carried_on, figure = _reading(text[at:end], shown[at:end], carried)
+        inside = [(a - at, b - at, phrase) for a, b, phrase in phrases if at <= a and b <= end]
+        if on is not None and inside and not text[at:end].strip(" ().:!"):
+            #: "Last year, BP was 150/95": a time on its own is the time of what follows, or of the reading before it.
+            named = kept_numbers_words.day_named(sentence[at:end], (end - at, end - at), inside, on)
+            if out:
+                last = out.pop()
+                out += [] if named is None else [replace(last, back=named)]
+            else:
+                days = named
+            carried_on = carried
+        elif found is not None:
+            own = kept_numbers_words.day_named(sentence[at:end], figure, inside, on) if on is not None else 0
+            back = days if own == 0 and not inside else own
+            if back is not None:
+                out.append(replace(found, back=back, words=" ".join(shown.split())[:160]))
+        carried = carried_on
+        at = min([cut.end(), *(a for a, _, _ in phrases if end <= a < cut.end())]) if cut else end
+    return out
 
 
 # --- the notebook -------------------------------------------------------------------------
@@ -430,10 +482,10 @@ def read(notes: list[dict]) -> list[Series]:
     """Every series in `notes` (`{"id", "content", "created_at"}`), the one written most first."""
     groups: dict[tuple, dict[str, list[tuple[_Found, dict]]]] = {}
     for note in sorted(notes, key=lambda n: (n["created_at"], n["id"])):
-        content = str(note.get("content") or "")
-        mark = hash(content)
+        content, day = str(note.get("content") or ""), note["created_at"].date()
+        mark = hash((content, day))
         before = _READ.get(note["id"])
-        found = before[1] if before is not None and before[0] == mark else readings_in(content)
+        found = before[1] if before is not None and before[0] == mark else readings_in(content, day)
         _READ[note["id"]] = (mark, found)
         for item in found:
             groups.setdefault(item.tokens, {}).setdefault(item.dimension, []).append((item, note))
@@ -443,23 +495,29 @@ def read(notes: list[dict]) -> list[Series]:
 
 def _series(tokens: tuple, kinds: dict[str, list[tuple[_Found, dict]]]) -> list[Series]:
     _adopt_bare(kinds)
-    return [_one_series(tokens, dimension, sorted(rows, key=lambda r: (r[1]["created_at"], r[1]["id"]))) for dimension, rows in kinds.items() if _kept(rows)]
+    return [_one_series(tokens, dimension, sorted(rows, key=lambda r: (_when(*r), r[1]["id"]))) for dimension, rows in kinds.items() if _kept(rows)]
+
+
+def _when(found: _Found, note: dict) -> datetime:
+    """The moment a reading is dated: its note's, or the same hour of the day the note gives it."""
+    return note["created_at"] - timedelta(days=found.back)
 
 
 def _kept(rows: list[tuple[_Found, dict]]) -> bool:
-    """Enough notes, on more than one day, and not one number repeated."""
-    return len({note["id"] for _, note in rows}) >= MIN_NOTES and len({note["created_at"].date() for _, note in rows}) > 1 and len({f.values for f, _ in rows}) > 1
+    """Written down often enough, on more than one day, and not one number repeated. A week put in one note is seven."""
+    return len({(note["id"], f.back) for f, note in rows}) >= MIN_NOTES and len({_when(f, note).date() for f, note in rows}) > 1 and len({f.values for f, _ in rows}) > 1
 
 
 def _one_series(tokens: tuple, dimension: str, rows: list[tuple[_Found, dict]]) -> Series:
     units = Counter(f.unit for f, _ in rows if f.unit)
     unit = ":" if ":" in units else units.most_common(1)[0][0] if units else ""
-    spaced = Counter(" " in f.said for f, _ in rows if f.unit == unit)
+    spaced = Counter(bool(_SPACED.search(f.said)) for f, _ in rows if f.unit == unit and unit in f.said)
+    noun = bool(unit) and unit not in recognise_units.UNITS and unit.isalpha()  # "3 coffees", never "3coffees"
     label = _label(tokens, [f.surface for f, _ in rows])
     return Series(key=f"{' '.join(tokens)}|{dimension}", label=label[:1].upper() + label[1:],
                   dimension=dimension.split(":")[0] if dimension.startswith(("money", "number", "count")) else dimension,
-                  unit=unit, write_as=rows[-1][0].surface, joiner=" " if spaced and spaced.most_common(1)[0][0] else "",
-                  readings=[Reading(n["id"], n["created_at"], f.values, f.said, f.words) for f, n in rows])
+                  unit=unit, write_as=rows[-1][0].surface, joiner=" " if (spaced.most_common(1)[0][0] if spaced else noun) else "",
+                  readings=[Reading(n["id"], _when(f, n), f.values, f.said, f.words) for f, n in rows])
 
 
 def _label(tokens: tuple, surfaces: list[str]) -> str:

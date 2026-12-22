@@ -109,6 +109,85 @@ def test_a_repeated_line_that_is_not_a_reading(line):
     assert not found, [(s.label, said(s)) for s in found]
 
 
+def _read_as(line: str) -> list[tuple[str, str]]:
+    return [(" ".join(f.tokens), f.said) for f in kn.readings_in(line, NOW.date())]
+
+
+@pytest.mark.parametrize("line", [
+    # A goal, a plan or a try, wherever its word stands.
+    "5k target 25:00", "5k goal: 25:00", "5k plan: 24:00", "5k 25:00 is the goal", "Tried for 5k 25:00 but managed 27:10", "Hoping to run 5k in 25:00",
+    "Goal for the 5k, 25:00", "5k, goal 25:00", "Weight 75kg would be nice", "Weight 75kg by June", "Weight 75kg by Christmas", "Weight 75kg if I stop the wine",
+    # A change, not a value.
+    "Weight up 2kg", "Weight down by about 1.5kg", "Weight gain 2kg", "Lost 2kg weight", "Weight 2kg down", "Weight 2kg down on last week", "Boiler pressure up 0.2",
+    "5k 30 seconds faster", "Weight up from 81kg to 82kg", "Boiler pressure from 0.8 to 1.2", "Slept 2 hours less than usual",
+    # A denial.
+    "Boiler pressure not 0.8", "Boiler pressure wasn't 1.2 today", "Boiler pressure isn\u2019t 1.2", "Weight never 82kg", "Boiler pressure not quite 0.8",
+    # Another time's number, with no day to give it.
+    "BP last year was 150/95", "Last year, BP was 150/95", "BP 150/95 last year", "Weight in March 84kg", "Weight 80kg next month",
+    # Someone else's words.
+    '"Ran 5k 24:10," said Tom', "Tom: \u201cRan 5k in 24:10\u201d",
+    # A figure in a list of days, not a value.
+    "Rent day 3",
+])
+def test_words_that_make_a_figure_no_reading(line):
+    assert _read_as(line) == []
+
+
+@pytest.mark.parametrize(("line", "said"), [
+    # The same words where they change nothing.
+    ("Weight up to 82kg", "82kg"), ("Boiler pressure back up to 1.2", "1.2"), ("Boiler pressure 0.8 down from 1.2", "0.8"), ("Boiler pressure 0.8, down again", "0.8"),
+    ("Boiler pressure not great, 0.8", "0.8"), ("Slept 8 hours, not enough", "8 hours"), ("Dad BP 130/80 before breakfast", "130/80"),
+    ("Ran 5k in 31:20 with Tom", "31:20"), ("Slept 7 hours last night", "7 hours"), ("Weight 82kg this week", "82kg"), ("Weight 82kg as planned", "82kg"),
+    ("Boiler pressure 0.8 needs topping up", "0.8"),
+    # A figure read whole or not at all.
+    ("Weight 82,4kg", "82,4kg"), ("Weight 82,4", "82,4"), ("Weight 12st 4lb", "12st 4lb"), ("Weight 12 stone 4", "12 stone 4"), ("Height 5ft 11in", "5ft 11in"), ("Slept 7 hours and 20 minutes", "7 hours and 20 minutes"),
+    ("Bank balance -£40", "-£40"), ("Bank balance £1,240", "£1,240"), ("Steps 8,412", "8,412"),
+    # What follows a figure and says nothing of it.
+    ("Boiler pressure 0.8 \U0001f62c", "0.8"), ("Boiler pressure 0.8 #house", "0.8"), ('Boiler pressure 0.8 "again"', "0.8"), ("Boiler pressure 0.8 \U0001f62c again #house #boiler", "0.8"),
+    ("Weight 82 \U0001f389", "82"),
+])
+def test_a_reading_is_still_read(line, said):
+    assert [s for _, s in _read_as(line)] == [said]
+
+
+def test_words_said_of_a_figure_are_not_its_name():
+    assert _read_as("Boiler pressure not great, 0.8") == [("boiler pressure", "0.8")]
+    assert _read_as("Ran 5k as planned, 31:20")[-1] == ("5k", "31:20")
+
+
+def test_a_counted_thing_is_said_with_a_space():
+    s = one("3 coffees", "2 coffees", "4 coffees")
+    assert s.shown(s.readings[0]) == "3 coffees"
+
+
+def test_a_figure_in_two_parts_is_one_value():
+    s = one("Weight 12st 4lb", "Weight 12st 1lb", "Weight 11st 13lb")
+    assert [round(r.values[0], 1) for r in s.readings] == [78.0, 76.7, 75.7]
+    assert s.say(s.readings[0].values) == "12st 4lb"
+    assert kn.line_for(s, "11st 12lb") == "Weight 11st 12lb"
+    assert one("Bank balance £40", "Bank balance -£12", "Bank balance £5").say((-12.5,)) == "-£12.50"
+    assert [r.values[0] for r in one("Weight 82,4kg", "Weight 82kg", "Weight 81,9kg").readings] == [82.4, 82.0, 81.9]
+
+
+@pytest.mark.parametrize(("line", "back"), [
+    #: Written on Monday 21 December 2026.
+    ("BP 130/80, yesterday", 1), ("Yesterday - BP 130/80", 1), ("BP 130/80 (yesterday)", 1), ("Weight on 3 December 82kg", 18), ("3 Dec: weight 82kg", 18),
+    ("Weight 82kg two days ago", 2), ("Blood sugar 5.6 after lunch yesterday", 1), ("Weight 82kg", 0), ("Weight 82kg today", 0), ("Slept 7 hours last night", 0),
+    # A day it is only set beside.
+    ("Weight 82kg, down on last Monday", 0), ("Weight 82kg, same as Monday", 0), ("Weight 82.4kg since Monday", 0), ("Rent £950 until June", 0),
+])
+def test_the_day_a_clause_names(line, back):
+    assert [f.back for f in kn.readings_in(line, NOW.date())] == [back]
+
+
+def test_a_reading_belongs_to_the_day_it_names():
+    s = one("BP 130/80", "BP yesterday 128/79", "Monday's BP was 126/78")
+    #: Written on 17, 19 and 21 December 2026 (a Monday).
+    assert [(r.said, r.at.day) for r in s.readings] == [("130/80", 17), ("128/79", 18), ("126/78", 21)]
+    week = kn.read(notes("- Weight Friday 82.4kg\n- Weight Saturday 82.1kg\n- Weight Sunday 81.9kg", "Weight 82.6kg", "Weight 81.8kg", every=7))
+    assert [r.said for r in week[0].readings] == ["82.4kg", "82.1kg", "81.9kg", "82.6kg", "81.8kg"]
+
+
 def test_code_and_front_matter_are_not_read():
     assert not kn.read(notes(*(f"```\nweight 8{n}\n```" for n in (1, 2, 3))))
     assert not kn.read(notes(*(f"---\nweight: 8{n}\n---\nHello" for n in (1, 2, 3))))
