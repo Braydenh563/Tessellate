@@ -34,7 +34,6 @@ initEntryListKeyboardNav.adding = () => {
 };
 
 function initEntryListKeyboardNav() {
-  initEntryListKeyboardNav.adding();
   const list = $("entry-list");
   //: The card a Tab or an arrow moved the focus onto in the same task, else null: a click, or the focus put back
   //: after a dialog or a save, is not the keyboard choosing it (read by the Enter branch).
@@ -129,6 +128,7 @@ function initEntryListKeyboardNav() {
 }
 
 window.wireNotesRail = function wireNotesRail() {
+    initEntryListKeyboardNav.adding();
     const rail = $("notes-rail");
     const list = $("entry-list");
     if (!rail || !list) return;

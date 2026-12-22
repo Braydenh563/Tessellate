@@ -309,16 +309,6 @@
     meta.insertBefore(provenance, before);
   }
 
-  //: L-general-615: a held note (nothing could file it) read only "Uncategorised". The category chip itself says it
-  //: waits on you: "Uncategorised" and "Needs a category" side by side was one fact twice, with one menu behind both.
-  function heldCategoryMark(entry, categoryChip) {
-    if (!(entry.category === "Uncategorised" && entry.filing_state !== "pending" && !entry.user_filed && categoryChip)) return;
-    categoryChip.classList.add("review", "held-mark");
-    categoryChip.querySelector(".ph-text").textContent = "Needs a category";
-    categoryChip.title = "Nothing could file it yet";
-    if (categoryChip.hasAttribute("aria-label")) categoryChip.setAttribute("aria-label", "Needs a category: move or manage");
-  }
-
   //: **The category leads every note's line, its state follows** (draft, meeting, favourite, private): a state in
   //: front pushed the category along, so no two rows' categories lined up.
   function entryStateChips(entry, options, meta, after) {
@@ -369,6 +359,16 @@
     more.setAttribute("aria-haspopup", "dialog");
     more.setAttribute("aria-expanded", "false");
     meta.insertBefore(more, date);
+  }
+
+  //: L-general-615: a held note (nothing could file it) read only "Uncategorised". The category chip itself says it
+  //: waits on you: "Uncategorised" and "Needs a category" side by side was one fact twice, with one menu behind both.
+  function heldCategoryMark(entry, categoryChip) {
+    if (!(entry.category === "Uncategorised" && entry.filing_state !== "pending" && !entry.user_filed && categoryChip)) return;
+    categoryChip.classList.add("review", "held-mark");
+    categoryChip.querySelector(".ph-text").textContent = "Needs a category";
+    categoryChip.title = "Nothing could file it yet";
+    if (categoryChip.hasAttribute("aria-label")) categoryChip.setAttribute("aria-label", "Needs a category: move or manage");
   }
 
   function entryItem(entry, options = {}) {
