@@ -117,3 +117,9 @@ def test_a_one_letter_address_is_not_a_css_error_and_a_real_one_still_is():
     assert done.stdout, done.stderr[-600:]
     one, two, broken = json.loads(done.stdout)
     assert (one, two) == (0, 0) and broken >= 1
+
+
+def test_what_an_ask_is_about_follows_a_selection_made_by_keys():
+    kit = _js("documents-codekit.js")
+    listener = kit[kit.index('document.addEventListener("selectionchange"') :][:200]
+    assert "docAssistSyncScope" in listener

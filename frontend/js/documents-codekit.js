@@ -997,7 +997,10 @@
     event.preventDefault();
     docAssistAsk("ask");
   });
-  $("doc-code-assist").addEventListener("pointerenter", docAssistSyncScope);
+  //: The line that says what an ask is about follows the selection, made by keys too (it waited for the pointer).
+  document.addEventListener("selectionchange", () => {
+    if ($("doc-code-assist").getBoundingClientRect().height) requestAnimationFrame(docAssistSyncScope);
+  });
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { docCodeSideClose, docCodeSideOpen, docCodeSideToggle, docKit });

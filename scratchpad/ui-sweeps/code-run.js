@@ -51,7 +51,7 @@ const times = {};
       return {
         status: panel.querySelector(".cm-run-status").textContent,
         rows: [...panel.querySelectorAll(".cm-run-row")].map((r) => ({
-          cls: r.className.replace("cm-run-row ", ""),
+          cls: r.className.replace("cm-run-row ", "").replace(" is-go", ""),
           text: r.querySelector(".cm-run-text")?.textContent || "",
           why: r.querySelector(".cm-run-why")?.textContent || "",
           line: r.querySelector(".cm-run-line")?.textContent || null,
@@ -84,8 +84,8 @@ const times = {};
         if (!panel) continue;
         if (first === null && panel.querySelector(".cm-run-row, .cm-run-table, .cm-run-test")) first = performance.now() - t0;
         const status = panel.querySelector(".cm-run-status").textContent;
-        const stop = panel.querySelector(".cm-run-head button[title='Stop the run']");
-        if (status && !/^(Preparing|Running|Starting|Checking|Loading)/.test(status) && stop && stop.disabled) break;
+        const stop = [...panel.querySelectorAll(".cm-run-head button")].find((b) => /^Stop/.test(b.getAttribute("aria-label") || b.textContent.trim()));
+        if (status && !/^(Preparing|Running|Starting|Checking|Loading)/.test(status) && stop && stop.classList.contains("hidden")) break;
         if (/^Page loaded|^Preview/.test(status)) break;
       }
       return { first: first === null ? null : Math.round(first), end: Math.round(performance.now() - t0) };
@@ -346,14 +346,15 @@ const times = {};
     ok("js selection: an indented line runs dedented, on its own line", sel && J(sel.rows.map((r) => [r.text, r.line])) === J([["b", "Line 5"]]), J(sel && sel.rows));
   }
   if (!pyReady && want("nopy")) {
-    //: L-documents-294: Run disabled, and one install prompt on screen: the card notice's.
+    //: With no Python runner a press says so and offers it, once.
     await open("nopy.py", "py", "print('hi')\n");
+    await page.click("#doc-code-run");
+    await page.waitForTimeout(900);
     const state = await page.evaluate(() => ({
-      disabled: document.getElementById("doc-code-run").disabled,
-      shown: !document.getElementById("doc-code-run").classList.contains("hidden"),
-      prompts: [...document.querySelectorAll("#tab-documents button, #tab-documents a")].filter((b) => b.getBoundingClientRect().width > 0 && /install/i.test(b.textContent)).length,
+      text: document.querySelector(".cm-run-panel")?.innerText || "",
+      offers: [...document.querySelectorAll("#tab-documents button")].filter((b) => b.getBoundingClientRect().width > 0 && /Get the Python runner/.test(b.textContent)).length,
     }));
-    ok("no python: Run shows, disabled, with one install prompt", state.shown && state.disabled && state.prompts === 1, J(state));
+    ok("no python: a press says what is needed and offers it once", /needs the Python runner/.test(state.text) && state.offers === 1, J(state));
   }
   if (!pyReady) console.log("SKIP  python runs: the Pyodide extra is not installed in this data dir");
 
@@ -410,10 +411,10 @@ const times = {};
     const help = await page.evaluate(() => {
       const body = document.getElementById("doc-run-help");
       const r = body.getBoundingClientRect();
-      return { shown: !body.classList.contains("hidden") && r.height > 20, left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom), lines: body.querySelectorAll("p").length, w: innerWidth, h: innerHeight };
+      return { shown: !body.classList.contains("hidden") && r.height > 20, left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom), lines: body.querySelectorAll("li").length, w: innerWidth, h: innerHeight };
     });
-    //: Five since Brief 70 added Debug's line and Brief 71 the tabs' and keys' lines.
-    ok(`layout ${WIDTH}: the '?' opens five lines of help inside the window`, help.shown && help.lines === 5 && help.left >= 0 && help.right <= help.w && help.top >= 0 && help.bottom <= help.h, J(help));
+    //: One sentence and four rows, as every help card (docs/DESIGN.md, Words).
+    ok(`layout ${WIDTH}: the '?' opens four rows of help inside the window`, help.shown && help.lines === 4 && help.left >= 0 && help.right <= help.w && help.top >= 0 && help.bottom <= help.h, J(help));
     await page.click(".cm-run-help");
   }
 

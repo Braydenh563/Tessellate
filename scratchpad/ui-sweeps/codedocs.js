@@ -79,7 +79,7 @@ const SNIP = `Sum a range ${Date.now() % 100000}`;
     await open("Snippet probe", "py", "def main():\n    total = 0\n    for n in range(3):\n        total += n\n    return total\n");
     const showTab = async () => {
       const open = await page.evaluate(() => !document.getElementById("doc-code-side").classList.contains("hidden"));
-      if (!open) await page.click("#doc-code-snippets-open");
+      if (!open) await page.evaluate(() => document.getElementById("doc-code-snippets-open").click()); // a row of More for a code file
       await page.waitForTimeout(900);
     };
     await showTab();
@@ -202,7 +202,7 @@ const SNIP = `Sum a range ${Date.now() % 100000}`;
     await page.click("#doc-assist-send");
     await page.waitForTimeout(1500);
     const said = await page.evaluate(() => document.getElementById("doc-assist-answer").textContent);
-    ok("with no model a question says plainly what needs one", shape.modelLine && /need a model/.test(said), J({ said, line: shape.modelLine }));
+    ok("with no model a question says plainly what needs one", shape.modelLine && /needs a model/.test(said), J({ said, line: shape.modelLine }));
     // Find usages, a tool with no model.
     await page.evaluate(() => { const v = docCmView; v.dispatch({ selection: { anchor: 5 } }); });
     await page.evaluate(() => document.querySelector('[data-assist-tool="find_usages"]').click());
@@ -214,7 +214,7 @@ const SNIP = `Sum a range ${Date.now() % 100000}`;
     await page.route("**/code-assist", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ kind: "change", text: "Add now adds.", code: "def add(a, b):\n    return a + b\n", answered_by: "test-model" }) }));
     await page.evaluate(() => { const v = docCmView; v.dispatch({ selection: { anchor: 0, head: v.state.doc.line(2).to } }); });
     if (phone) { await page.evaluate(() => document.getElementById("doc-code-assist-open").click()); await page.waitForTimeout(700); }
-    await page.evaluate(() => { modelStatus = { ...(modelStatus || {}), ollama_running: true, ai_off: false }; syncModelGatedControls(); });
+    await page.evaluate(() => { modelStatus = { ...(modelStatus || {}), ollama_running: true, model_ready: true, ai_off: false }; syncModelGatedControls(); });
     await page.evaluate(() => document.querySelector('#doc-code-assist [data-assist="refactor"]').click());
     await page.waitForTimeout(1200);
     const diff = await page.evaluate(() => {
@@ -242,7 +242,7 @@ const SNIP = `Sum a range ${Date.now() % 100000}`;
   if (want("contrast")) {
     await page.evaluate(() => localStorage.setItem("docCodeSide", ""));
     await open("Contrast probe", "py", "x = 1\n");
-    await page.click("#doc-code-snippets-open");
+    await page.evaluate(() => document.getElementById("doc-code-snippets-open").click()); // a row of More for a code file
     await page.waitForTimeout(900);
     const measure = () => page.evaluate(() => {
       const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);

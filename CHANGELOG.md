@@ -13,6 +13,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Code: Debug opens on one Start debugging button instead of five that do nothing.
 - Code: Notebook data, behind the arrow beside Run, lets the next run read one CSV file or the notes with a tag as `notebook`; private notes are left out and nothing can be changed. A console line that names something from a file not run yet offers to run it first.
 - Code: the Assistant panel no longer repeats Format, Run tests and Quick fix; Rename joins Find usages there.
+- Code: the Assistant panel's "About ..." line follows a selection made with the keyboard.
 - Documents on a phone: the ⋯ menu opens on the tools (Find, Format, Assistant, Go to line), not on filing, and a code file no longer lists AI edit beside Assistant.
 - Code: a JavaScript file with `export` or `import` runs, instead of "Unexpected token 'export'"; `url(x)` in CSS is no longer an error.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
