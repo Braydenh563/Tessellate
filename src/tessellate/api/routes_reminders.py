@@ -20,11 +20,11 @@ from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
 
-from tessellate.ai import adapt_answers_use, recognise as rec
+from tessellate.ai import adapt_answers_use, event_times, recognise as rec
 from tessellate.ai import recognise_reminders, reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.core import activity, clock, deps, ics_import, reminder_token, textdecode
-from tessellate.core.config import on_users_clock
+from tessellate.core.config import loaded_users_clock, on_users_clock
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space
@@ -352,13 +352,22 @@ def _event_details(session: Session, reminder) -> str:
     return " ".join(readable_content(entry).split())[:280]
 
 
+def _ics_span(reminder) -> list[str]:
+    """When it is. Whole days are written as days, whose end is the day after (RFC 5545 3.6.1), so another calendar draws them so."""
+    end = reminder.end_at if reminder.kind == "event" else None
+    if end:
+        first, till = (loaded_users_clock(at).replace(tzinfo=None) for at in (reminder.due_at, end))
+        if event_times.whole_day(first, till):
+            return [f"DTSTART;VALUE=DATE:{first:%Y%m%d}", f"DTEND;VALUE=DATE:{till + timedelta(days=1):%Y%m%d}"]
+    return [f"DTSTART:{_ics_time(reminder.due_at)}", f"DTEND:{_ics_time(end or reminder.due_at + timedelta(minutes=15))}"]
+
+
 def _ics_event(session: Session, reminder, stamp: str) -> list[str]:
     lines = [
         "BEGIN:VEVENT",
         f"UID:reminder-{reminder.id}@memorymap.local",
         f"DTSTAMP:{stamp}",
-        f"DTSTART:{_ics_time(reminder.due_at)}",
-        f"DTEND:{_ics_time(reminder.end_at if reminder.kind == 'event' and reminder.end_at else reminder.due_at + timedelta(minutes=15))}",
+        *_ics_span(reminder),
         f"SUMMARY:{_ics_text(reminder.text)}",
         # The import tells an event's real end from a reminder's 15 minute stand-in by this (L-timeline-1720).
         f"X-TESSELLATE-KIND:{(reminder.kind or 'reminder').upper()}",
@@ -425,7 +434,7 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
     to a third party and into its history, so the note's text is not in it; the
     .ics file, saved here, keeps its description (`_event_details`)."""
     reminder = _existing(session, reminder_id)
-    end = reminder.due_at + timedelta(minutes=15)
+    end = reminder.end_at or reminder.due_at + timedelta(minutes=15)
     google = {
         "action": "TEMPLATE",
         "text": reminder.text,
@@ -720,7 +729,7 @@ def _move_start(reminder, body: ReminderUpdate) -> None:
         _reject_if_in_the_past(body.due_at)
     if clock.naive_utc(body.due_at) != clock.naive_utc(reminder.due_at):
         reminder.repeat_day = None
-    reminder.due_at = body.due_at
+    reminder_repo.move(reminder, body.due_at)
 
 
 @router.put("/{reminder_id}")

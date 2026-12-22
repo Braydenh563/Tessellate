@@ -37,7 +37,7 @@ from tessellate.core.database import Entry, EntryDate, utcnow
 from tessellate.repo import properties as properties_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import goals as goals_repo
-from tessellate.api import timeline_photos
+from tessellate.api import timeline_photos, timeline_repeats
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
 from tessellate.repo.documents import Document
@@ -364,6 +364,12 @@ def _place_reminders(session: Session, reminders_found: list, placed: list[dict]
     )
 
 
+def _reminder_rows(session: Session, scale: str, reminders_found: list) -> list[dict]:
+    placed: list[dict] = []
+    _place_reminders(session, reminders_found, placed, scale, timeline_repo.space_names(session))
+    return placed
+
+
 def _place_goals(goals_found: list, placed: list[dict], scale: str) -> None:
     """One feed row per open goal that has a target day, placed on that day (L-timeline-15). All day,
     like a meeting with no time: the row says `due`, as a reminder does, because it is here for the
@@ -573,6 +579,8 @@ def timeline(
         #: (a note, document or reminder on its day), so the sum is the total;
         #: only the first page has the strip, and a later page leaves it out.
         "total": None if cursor else sum(density.values()),
+        #: The calendar's own rows, with the first page (`timeline_repeats`).
+        "coming": [] if cursor or not also or "reminder" not in kinds else timeline_repeats.rows(session, partial(_reminder_rows, session, scale), since, until, tz),
         "next_cursor": next_cursor,
         "has_more": has_more,
     }
