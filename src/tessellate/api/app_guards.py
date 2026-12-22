@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import time
 import uuid
@@ -62,6 +63,19 @@ def _code_for_status(status_code: int) -> str:
     friendly name.
     """
     return _STATUS_CODES.get(status_code, f"http_{status_code}")
+
+
+async def storable_text(request: Request) -> None:
+    """Refuse a JSON body that holds half an emoji before any route keeps it (security review 2026-12-22): a store
+    that is a JSON file took it, and every later read of that file was a 500. The error is `_surrogate_handler`'s.
+    Only a body the route has read (`_body`), and only one with such an escape, is looked at again."""
+    raw = getattr(request, "_body", b"")
+    if b"\\ud" in raw or b"\\uD" in raw:
+        try:
+            said = json.dumps(json.loads(raw), ensure_ascii=False)
+        except (ValueError, RecursionError):  # not JSON: the route's to answer
+            return
+        said.encode("utf-8")
 
 
 def _register_client_error_handlers(app: FastAPI) -> None:

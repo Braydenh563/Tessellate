@@ -50,6 +50,16 @@ def _replace(source: str, target: Path) -> None:
             time.sleep(0.05 * (attempt + 1))
 
 
+def loads_stored(text: str) -> Any:
+    """`json.loads` for a file of ours. Half an emoji (a lone surrogate) saved before `app_guards.storable_text`
+    refused it reads as the replacement mark: kept as it was, every answer that carried it was a 500."""
+    value = json.loads(text)
+    if "\\ud" not in text.lower():
+        return value
+    whole = json.dumps(value, ensure_ascii=False).encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+    return json.loads(whole)
+
+
 def atomic_write_text(path: str | os.PathLike[str], text: str) -> None:
     """Replace `path`'s contents with `text`, atomically."""
     target = Path(path)
