@@ -50,6 +50,7 @@
     const token = ++docNewerToken;
     chip.hidden = true; //: The last document's count never sits under this one's words.
     chip.onclick = () => window.docNewerShow?.();
+    window.docNewerForget?.();
     let body = null;
     if (currentDoc?.id != null) {
       body = await apiJson(`/documents/${currentDoc.id}/newer`, { silent: true }).catch(() => null);

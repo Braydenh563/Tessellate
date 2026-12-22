@@ -809,7 +809,7 @@
     renderDocStats(); renderDocCounts();
     renderDocOutline();
     renderDocProperties();
-    renderDocComments();
+    renderDocComments(); renderDocNewer();
     document.dispatchEvent(new CustomEvent("doc-shown", { detail: null }));
     //: **A new empty page opens to write in** (audit 1028 U8). A phone's default
     //: is Rendered, where the first tap on a blank page did nothing. Not stored:

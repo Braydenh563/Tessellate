@@ -17,12 +17,13 @@
 
   //: Where a quoted line goes: the end of the named heading's section (before the next heading as high or higher),
   //: or the end of the page. Returns the one edit, so the editor's own undo takes it back whole.
-  function docNewerInsert(text, section, quote, link) {
+  function docNewerInsert(text, section, quote, link, nth = 0) {
     const line = `- ${quote}${link ? ` [[${link}]]` : ""}`;
     const lines = text.split("\n");
     const wanted = (section || "").trim().toLowerCase();
     let fenced = false;
     let level = 0;
+    let passed = 0;
     let end = lines.length;
     for (let i = 0; i < lines.length; i++) {
       if (/^\s*(```|~~~)/.test(lines[i])) fenced = !fenced;
@@ -32,7 +33,7 @@
         end = i;
         break;
       }
-      if (!level && wanted && headingWords(lines[i]) === wanted) level = found[1].length;
+      if (!level && wanted && headingWords(lines[i]) === wanted && passed++ === nth) level = found[1].length;
     }
     if (!level) end = lines.length;
     while (end > 0 && !lines[end - 1].trim()) end--;
@@ -65,6 +66,7 @@
       help.textContent = "Newer notes that share this page's words.";
       const list = document.createElement("ul");
       list.className = "doc-outline doc-newer-list";
+      list.setAttribute("data-holds-notebook", ""); // Lock empties it (the quotes are note text)
       //: A few at a time: the headings above keep their room, and the rest are one press away.
       const more = smallButton("Show more", "Show the other newer notes", () => {
         opened = true;
@@ -118,6 +120,7 @@
     apiJson(`/documents/${id}/newer`, { method: "POST", body: JSON.stringify(body) }).then(() => window.renderDocNewer());
 
   async function newerSeen() {
+    if (shownFor !== currentDoc?.id) return;
     const id = currentDoc?.id;
     if (id == null) return;
     let was;
@@ -131,6 +134,7 @@
   }
 
   async function newerSkip(note) {
+    if (shownFor !== currentDoc?.id) return;
     const id = currentDoc?.id;
     if (id == null) return;
     try {
@@ -143,10 +147,11 @@
   }
 
   function newerAdd(note) {
+    if (shownFor !== currentDoc?.id) return;
     if (docView === "rendered") setDocView("live");
     const surface = docSurface();
     if (!surface) return;
-    const edit = docNewerInsert(surface.text, note.section, note.quote, note.link);
+    const edit = docNewerInsert(surface.text, note.section, note.quote, note.link, note.nth);
     docReplaceRange(surface, edit.at, edit.at, edit.insert);
     markDocDirty();
     surface.focus();
@@ -207,5 +212,10 @@
     host.querySelector(".doc-newer-list button")?.focus({ preventScroll: true });
   }
 
-  Object.assign(window, { docNewerPaint, docNewerShow });
+  //: The last page's rows go before the next page's answer arrives.
+  function docNewerForget() {
+    if (shown.length && shownFor !== currentDoc?.id) docNewerPaint([]);
+  }
+
+  Object.assign(window, { docNewerForget, docNewerPaint, docNewerShow });
 })();

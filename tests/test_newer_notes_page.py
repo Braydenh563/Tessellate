@@ -18,11 +18,11 @@ JS = ROOT / "frontend" / "js"
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
 
-def _insert(text: str, section: str, quote: str = "Q.", link: str = "N") -> str:
+def _insert(text: str, section: str, quote: str = "Q.", link: str = "N", nth: int = 0) -> str:
     """The page as `Add to page` leaves it, run by node over the region the browser runs."""
     source = unwrapped((JS / "documents-newer.js").read_text(encoding="utf-8"))
     region = source[source.index("// DOC-NEWER-BEGIN") : source.index("// DOC-NEWER-END")]
-    call = json.dumps([text, section, quote, link])
+    call = json.dumps([text, section, quote, link, nth])
     script = f"{region}\nconst e = docNewerInsert(...{call}); const t = {json.dumps(text)};\nconsole.log(JSON.stringify(t.slice(0, e.at) + e.insert + t.slice(e.at)));"
     out = subprocess.run(["node", "-"], input=script, capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr[-600:]
@@ -53,3 +53,20 @@ def test_the_page_is_wired_to_the_list():
     panels = (JS / "documents-links-panels.js").read_text(encoding="utf-8")
     assert "/newer" in panels and 'lazyScript("/js/documents-newer.js")' in panels
     assert 'id="doc-newer"' in (ROOT / "frontend" / "surfaces" / "documents.html").read_text(encoding="utf-8")
+
+
+@node
+def test_add_to_page_counts_down_to_the_right_one_of_two_headings():
+    page = "## One\n### Food\na\n## Two\n### Food\nb"
+    assert _insert(page, "Food", link="", nth=1) == page + "\n\n- Q."
+
+
+def test_rows_never_outlive_their_page_or_the_lock():
+    """Seen in review: the last page's rows stayed pressable on the next one, and stayed in the page after Lock."""
+    newer = (JS / "documents-newer.js").read_text(encoding="utf-8")
+    panels = (JS / "documents-links-panels.js").read_text(encoding="utf-8")
+    surface = (JS / "documents-surface.js").read_text(encoding="utf-8")
+    assert "docNewerForget" in newer and "window.docNewerForget?.()" in panels
+    assert newer.count("if (shownFor !== currentDoc?.id) return") >= 3
+    assert 'list.setAttribute("data-holds-notebook", "")' in newer
+    assert "renderDocNewer();" in surface.split("function showNoDocument")[1].split("\n  }\n")[0]

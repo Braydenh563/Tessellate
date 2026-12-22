@@ -898,6 +898,7 @@ def _existing_documents(session) -> set:  # noqa: ANN001
 
 
 def _write_documents_in(session, records: list[dict], idmap: dict, said: list[str]) -> tuple[int, int]:  # noqa: ANN001
+    from tessellate.ai import newer_notes
     from tessellate.core.database import Document, DocumentLink, Reminder
 
     existing = _existing_documents(session)
@@ -909,6 +910,7 @@ def _write_documents_in(session, records: list[dict], idmap: dict, said: list[st
             continue
         document = Document()
         _restore(document, record, _ROW_LEFT_OUT)
+        document.newer_state = newer_notes.moved(record.get("newer_state") or "", idmap)
         session.add(document)
         session.flush()
         written += 1

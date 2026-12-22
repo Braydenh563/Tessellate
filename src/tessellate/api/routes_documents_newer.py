@@ -95,6 +95,7 @@ def newer(document_id: int, session: Session = Depends(get_session)) -> dict:
                 "title": o.title,
                 "made": o.made.replace(tzinfo=timezone.utc).isoformat(),
                 "section": o.section,
+                "nth": o.nth,
                 "shared": o.shared,
                 "quote": o.quote,
                 "link": o.link,

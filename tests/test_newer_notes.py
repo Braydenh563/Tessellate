@@ -6,6 +6,7 @@ which words, which heading they belong under, and quotes the note's own sentence
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -210,3 +211,26 @@ def test_each_mark_can_be_taken_back(client, day):
     was = client.post(f"/documents/{doc}/newer", json={"seen": True}).json()["was"]
     client.post(f"/documents/{doc}/newer", json={"at": was})
     assert _ids(client, doc) == [a]
+
+
+def test_a_repeated_heading_is_told_apart():
+    """"Food" under day one and under day two are two places: the offer says which."""
+    content = "## Day one\n### Food\nPasteis near the river.\n## Day two\n### Food\nSardines at the harbour grill.\n"
+    found = _find([_note(20, "Book the grill for sardines by the harbour")], content=content, title="x")
+    assert [(o.section, o.nth) for o in found] == [("Food", 1)]
+
+
+def test_a_note_that_starts_with_code_is_quoted_and_linked_by_its_words():
+    found = _find([_note(21, "```python\nprint('store review')\n```\nThe store review rejected the screenshots.")])
+    assert [(o.quote, o.link) for o in found] == [("The store review rejected the screenshots.", "The store review rejected the screenshots.")]
+
+
+def test_a_note_that_is_only_code_is_not_offered():
+    assert _find([_note(22, "```\nstore review screenshots\n```")]) == []
+
+
+def test_an_imported_page_skips_the_same_notes_under_their_new_ids():
+    """The folder export keeps the mark; ids are new in the notebook it is read into."""
+    moved = newer_notes.moved('{"at": "2026-03-01T00:00:00+00:00", "skip": [4, 9]}', {4: 40})
+    assert json.loads(moved) == {"at": "2026-03-01T00:00:00+00:00", "skip": [40]}
+    assert newer_notes.moved("not json", {}) == ""

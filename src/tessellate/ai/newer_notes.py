@@ -11,6 +11,8 @@ The caller chooses the notes (newer than the page's mark, never private ones) an
 
 from __future__ import annotations
 
+import functools
+import json
 import math
 from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
@@ -70,6 +72,8 @@ class Offer:
     made: datetime
     #: The heading of the page the words belong under; "" is the page as a whole.
     section: str
+    #: Which of the headings so named, from 0.
+    nth: int
     shared: list[str]
     quote: str
     #: What `[[…]]` would name the note by; "" when it has no name short enough to link.
@@ -84,42 +88,57 @@ def _key(word: str) -> str:
     return tag_stem.stem(word)
 
 
+@functools.lru_cache(maxsize=65536)  # pure, and every open of a page reads the same words again
+def _read(found: str) -> str | None:
+    """The key a written word counts under; None for one that says nothing about a subject."""
+    word = found.casefold().replace("’", "'").removesuffix("'s").replace("'", "")
+    if len(word) < 3 or word.isdigit() or word in STOPWORDS or word in _PLAIN:
+        return None
+    return _key(word)
+
+
 def _terms(text: str) -> dict[str, str]:
     """{stem: the word as first written} for the words that could be what a text is about."""
     out: dict[str, str] = {}
-    for found in _WORD.findall(text or ""):
-        word = found.casefold().replace("’", "'").removesuffix("'s").replace("'", "")
-        if len(word) < 3 or word.isdigit() or word in STOPWORDS or word in _PLAIN:
-            continue
-        out.setdefault(_key(word), found)
+    for found in dict.fromkeys(_WORD.findall(text or "")):
+        key = _read(found)
+        if key is not None:
+            out.setdefault(key, found)
     return out
 
 
-def _sections(title: str, content: str) -> list[tuple[str, str]]:
-    """(heading, its own text) down the page; fenced code is not read. The text above any other heading, and a first
-    heading that only repeats the title, belong to the page as a whole ("")."""
-    out: list[tuple[str, list[str]]] = [("", [])]
-    fenced = False
-    for line in (content or "").split("\n"):
-        stripped = line.strip()
-        if stripped.startswith("```") or stripped.startswith("~~~"):
+def _prose(text: str) -> list[str]:
+    """The lines outside fenced code."""
+    out, fenced = [], False
+    for line in (text or "").split("\n"):
+        if line.lstrip().startswith(("```", "~~~")):
             fenced = not fenced
-            continue
-        if fenced:
-            continue
+        elif not fenced:
+            out.append(line)
+    return out
+
+
+def _sections(title: str, content: str) -> list[tuple[str, int, str]]:
+    """(heading, which one of that name, its own text) down the page; fenced code is not read. The text above any other heading, and a first
+    heading that only repeats the title, belong to the page as a whole ("")."""
+    out: list[tuple[str, int, list[str]]] = [("", 0, [])]
+    named: Counter[str] = Counter()
+    for line in _prose(content):
         found = _HEADING.match(line)
         if found:
             name = manager_text.plain_label(found.group(2).rstrip("# \t"), 120)
-            out.append(("" if name.casefold() == (title or "").strip().casefold() else name, [name]))
+            key = "" if name.casefold() == (title or "").strip().casefold() else name
+            out.append((key, named[key.casefold()], [name]))
+            named[key.casefold()] += 1
         else:
-            out[-1][1].append(line)
-    return [(name, "\n".join(lines)) for name, lines in out]
+            out[-1][2].append(line)
+    return [(name, nth, "\n".join(lines)) for name, nth, lines in out]
 
 
 def _sentences(text: str) -> list[tuple[bool, str]]:
     """(is a heading, sentence) for each sentence of a note, its line marks taken off."""
     out = []
-    for line in text.split("\n"):
+    for line in _prose(text):
         heading = bool(_HEADING.match(line))
         bare = manager_text.wiki_plain(_LEAD.sub("", line.strip())).replace("**", "").strip()
         out.extend((heading, part.strip()) for part in _STOP_AT.split(bare) if part.strip())
@@ -138,8 +157,9 @@ def _quote(text: str, weights: dict[str, float]) -> str:
 
 
 def _link_name(text: str) -> str:
-    own = manager_text.extract_title(text)
-    name = own or next((line.strip() for line in text.split("\n") if line.strip()), "")
+    lines = _prose(text)
+    own = manager_text.extract_title("\n".join(lines).strip())
+    name = own or next((line.strip() for line in lines if line.strip()), "")
     name = name.strip()
     return name if 0 < len(name) <= LINK_CHARS and not any(c in name for c in "[]|#") else ""
 
@@ -165,17 +185,17 @@ def _weights(corpus: Iterable[Note], titled: dict[str, str]) -> Callable[[str], 
     return weight
 
 
-def _place(words: dict[str, str], sections: list, titled: dict[str, str], weight: Callable[[str], float]) -> tuple[float, str, list[str]]:
-    """(score, heading, shared words) for where a note's words bear hardest; no words when it bears nowhere."""
-    best: tuple[float, str, list[str]] = (0.0, "", [])
-    for name, terms in sections:
+def _place(words: dict[str, str], sections: list, titled: dict[str, str], weight: Callable[[str], float]) -> tuple[float, str, int, list[str]]:
+    """(score, heading, which of that name, shared words) for where a note's words bear hardest; no words when it bears nowhere."""
+    best: tuple[float, str, int, list[str]] = (0.0, "", 0, [])
+    for name, nth, terms in sections:
         shared = [s for s in words if (s in terms or s in titled) and weight(s) > 0]
         #: At least one word from the heading's own text, unless this is the page as a whole.
         if len(shared) < NEEDED or (name and not any(s in terms for s in shared)):
             continue
         score = sum(weight(s) * (1.5 if s in titled else 1.0) for s in shared) + (0.01 if name else 0.0)
         if score > best[0]:
-            best = (score, name, shared)
+            best = (score, name, nth, shared)
     return best
 
 
@@ -185,7 +205,7 @@ def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note]
         return []
     titled = _terms(title)
     weight = _weights(corpus, titled)
-    sections = [(name, _terms(body)) for name, body in _sections(title, content)]
+    sections = [(name, nth, _terms(body)) for name, nth, body in _sections(title, content)]
     linked = {manager_text.wiki_target(inner).casefold() for inner in _WIKI.findall(content or "")}
     page = _flat(content)
 
@@ -193,12 +213,12 @@ def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note]
     for note in notes:
         text = note.text[:NOTE_CHARS]
         words = _terms(text)
-        score, section, shared = _place(words, sections, titled, weight)
+        score, section, nth, shared = _place(words, sections, titled, weight)
         if not shared:
             continue
         link = _link_name(note.text)
         quote = _quote(text, {s: weight(s) for s in shared})
-        if (link and link.casefold() in linked) or (quote and _flat(quote.rstrip("…")) in page):
+        if not quote or (link and link.casefold() in linked) or _flat(quote.rstrip("…")) in page:
             continue
         offers.append(
             Offer(
@@ -206,6 +226,7 @@ def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note]
                 title=manager_text.display_title(note.text),
                 made=note.made,
                 section=section,
+                nth=nth,
                 shared=[words[s].casefold() for s in sorted(shared, key=lambda s: (-weight(s), s))][:4],
                 quote=quote,
                 link=link,
@@ -214,3 +235,13 @@ def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note]
         )
     offers.sort(key=lambda o: (-o.score, -o.made.timestamp(), o.id))
     return offers[:limit]
+
+
+def moved(state: str, idmap: dict) -> str:
+    """A page's mark (`Document.newer_state`) read into another notebook: skipped notes under their new ids."""
+    try:
+        held = json.loads(state)
+        skip = [idmap[i] for i in held.get("skip", []) if i in idmap]
+    except (AttributeError, TypeError, ValueError):
+        return ""
+    return json.dumps({**held, "skip": skip})
