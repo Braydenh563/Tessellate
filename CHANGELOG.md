@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Companion: a key pressed elsewhere no longer wakes the resting Atlas; each arrow or Escape played its hundred loops for two seconds (style work after an arrow at 4x CPU: 260 to 7 ms).
+- Menus: a ⋯ menu, a list and the dashboard's menu open in about half the time on a slow computer (traced at 4x CPU: 176 to 96 ms, 148 to 88 ms); each was styled three times on its way out of its card.
+- Settings: opening it no longer writes its lists again when nothing in them changed (359 elements restyled a press to 157).
 - Reminders: one marked done, undone, moved or binned anywhere now says so in Ask's cards, chat's cards and the bell too; Done on a card moves a repeating reminder to its next time instead of ending it, and a done reminder no longer counts as unread.
 - Library: a space with nothing in it no longer keeps grey placeholders on Boards & maps, and every Library panel reaches the foot of the window with its empty message in the middle.
 - Graph: an empty graph offers Try a sample notebook beside New note; the sample notes now link to each other, and Undo takes them away.

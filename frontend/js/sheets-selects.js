@@ -145,7 +145,9 @@ function enhanceSelect(select) {
   let faceGlyph = null; // the chosen option's picture, if it names one
   const syncValue = () => {
     const chosen = select.options[select.selectedIndex];
-    valueText.textContent = chosen ? chosen.textContent.trim() : "";
+    //: Only a changed word is written: every fill sets its selects again, and a new text node restyled the row (`:has()`).
+    const words = chosen ? chosen.textContent.trim() : "";
+    if (valueText.textContent !== words) valueText.textContent = words;
     faceGlyph?.remove();
     faceGlyph = optionGlyph(chosen);
     if (faceGlyph) opener.insertBefore(faceGlyph, valueText);

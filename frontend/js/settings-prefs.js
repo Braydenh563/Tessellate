@@ -87,7 +87,10 @@ async function renderPrefs() {
   SURFACES.fill("pref-holiday-region", async (el) => {
     const body = await apiJson(`/timeline/holidays/regions?locale=${encodeURIComponent(navigator.language || "")}`).catch(() => ({ regions: [] }));
     const regions = body.regions || [];
-    el.replaceChildren(new Option("Most states (default)", ""), ...regions.map((r) => new Option(r.name, r.value)));
+    //: The list is rebuilt when it differs: Settings fills on every open, and 59 new options restyled 200 elements.
+    if (el.options.length !== regions.length + 1 || regions.some((r, i) => el.options[i + 1].value !== r.value)) {
+      el.replaceChildren(new Option("Most states (default)", ""), ...regions.map((r) => new Option(r.name, r.value)));
+    }
     el.value = regions.some((r) => r.value === prefsCache.holiday_region) ? prefsCache.holiday_region : "";
     el.onchange = (event) => setPreference("holiday_region", event.target.value);
     el.closest("#pref-holiday-region-row")?.classList.toggle("hidden", !regions.length);
