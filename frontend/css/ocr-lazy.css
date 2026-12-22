@@ -374,7 +374,7 @@
   cursor: pointer;
 }
 
-.ocr-rail-tab:hover {
+.ocr-rail-tab:is(:hover, :focus-visible) {
   color: var(--ink);
 }
 
@@ -442,7 +442,7 @@
 }
 
 @media (hover: hover) {
-  .ocr-rail-item:hover {
+  .ocr-rail-item:is(:hover, :focus-visible) {
     border-color: var(--border);
     color: var(--ink);
   }
@@ -598,25 +598,21 @@
 /* What is drawn on the picture is read against the picture, not the theme: a
    dark theme's pale accent on white paper was 1.5:1. The hue is the theme's,
    the lightness one that stands out on paper, with a light edge for a photo. */
-.ocr-page .ocr-box,
-.ocr-page .ocr-word-mark,
-.ocr-page .ocr-marquee {
-  color: var(--accent);
+.ocr-page {
+  --ocr-mark: var(--accent);
 }
 
 @supports (color: oklch(from red l c h)) {
-  .ocr-page .ocr-box,
-  .ocr-page .ocr-word-mark,
-  .ocr-page .ocr-marquee {
-    color: oklch(from var(--accent) min(l, 0.5) c h);
+  .ocr-page {
+    --ocr-mark: oklch(from var(--accent) min(l, 0.5) c h);
   }
 }
 
 .ocr-marquee {
   position: absolute;
-  border: 1.5px dashed currentcolor;
+  border: 1.5px dashed var(--ocr-mark);
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, currentcolor 14%, transparent);
+  background: color-mix(in srgb, var(--ocr-mark) 14%, transparent);
   pointer-events: none;
 }
 
@@ -631,7 +627,7 @@
   min-height: 0;
   margin: calc(-1px - var(--space-1));
   padding: var(--space-1);
-  border: 1px solid currentcolor;
+  border: 1px solid var(--ocr-mark);
   border-radius: var(--radius-sm);
   background: none;
   box-shadow: 0 0 0 1px color-mix(in srgb, white 60%, transparent);
@@ -644,13 +640,13 @@
 }
 
 #ocr-workspace .ocr-boxes > button.ocr-box:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, currentcolor 12%, transparent);
+  background: color-mix(in srgb, var(--ocr-mark) 12%, transparent);
 }
 
 #ocr-workspace .ocr-boxes > button.ocr-box.is-active {
   margin: calc(-2px - var(--space-1));
-  border: 2px solid currentcolor;
-  background: color-mix(in srgb, currentcolor 14%, transparent);
+  border: 2px solid var(--ocr-mark);
+  background: color-mix(in srgb, var(--ocr-mark) 14%, transparent);
 }
 
 /* A box without a match fades while Find has one. */
@@ -700,7 +696,7 @@
 }
 
 @media (hover: hover) {
-  .ocr-live-word:hover {
+  .ocr-live-word:is(:hover, :focus-visible) {
     background: color-mix(in srgb, var(--accent) 18%, transparent);
   }
 }
@@ -709,8 +705,8 @@
 .ocr-word-mark {
   position: absolute;
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, currentcolor 24%, transparent);
-  box-shadow: 0 0 0 2px currentcolor;
+  background: color-mix(in srgb, var(--ocr-mark) 24%, transparent);
+  box-shadow: 0 0 0 2px var(--ocr-mark);
   pointer-events: none;
 }
 
@@ -956,11 +952,11 @@
 /* Shown for the section in hand, where there is a pointer to show it with; a
    finger's section is in hand once it is tapped. */
 @media (hover: hover) {
-  .ocr-region:hover {
+  .ocr-region:is(:hover, :focus-visible, :has(:focus-visible)) {
     background: var(--surface-2);
   }
 
-  .ocr-region.is-active:hover {
+  .ocr-region.is-active:is(:hover, :focus-visible, :has(:focus-visible)) {
     background: var(--accent-soft);
   }
 }

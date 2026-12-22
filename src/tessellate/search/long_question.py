@@ -43,6 +43,9 @@ _REQUEST_LEAD = re.compile(
     re.IGNORECASE,
 )
 
+#: A lettered part's own mark ("B. Why is it so?"), which a sentence end leaves on it as it would an initial.
+_LETTER = re.compile(r"^[A-Za-z][.)]\s+")
+
 
 def _sentences(text_value: str) -> list[str]:
     return [part.strip() for part in _SENTENCES.split(text_value) if part and part.strip()]
@@ -55,8 +58,9 @@ def ask_of(text_value: str) -> str:
     if not sentences:
         return ""
     for sentence in reversed(sentences):
-        if sentence.endswith("?") or _REQUEST_LEAD.match(sentence):
-            return sentence
+        asked = _LETTER.sub("", sentence)
+        if asked.endswith("?") or _REQUEST_LEAD.match(asked):
+            return asked
     return sentences[-1]
 
 

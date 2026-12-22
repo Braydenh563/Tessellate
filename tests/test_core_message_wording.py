@@ -314,6 +314,7 @@ def test_the_collector_finds_what_it_is_pointed_at():
 #: Each computed `detail=` in the API, and where its text is written. A row
 #: here is a promise that the source is in `SOURCES` above (or is fixed text).
 REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
+    ("routes_reminders.py", "UNREAD_TIME"): "a constant in routes_reminders.py, one fixed sentence (in SOURCES)",
     ("routes_reminders.py", "parsed['ask']"): "the question a sentence's times leave open, ai/recognise_reminders.py (in SOURCES)",
     ("routes_meetings.py", "parsed['ask']"): "the question a sentence's times leave open, ai/recognise_reminders.py (in SOURCES)",
     ("routes_settings_extras.py", "bundled_updates.UNREADABLE"): "a fixed sentence, core/bundled_updates.py (in SOURCES)",

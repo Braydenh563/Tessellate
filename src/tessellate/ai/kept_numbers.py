@@ -59,6 +59,8 @@ _SYNONYM = {"bp": "blood pressure", "slept": "sleep", "sleeping": "sleep", "weig
             "running": "run", "walk": "walked", "hr": "heart rate", "temp": "temperature"}
 _NAMED = {("sleep",): "Sleep", ("weight",): "Weight"}
 RUN_WORDS = frozenset(("run", "runs"))
+#: Every way a kilometre is written; a distance is named by the first ("5 km" is 5k).
+KILOMETRES = ("k", "km", "kms", "kilometre", "kilometer", "kilometres", "kilometers")
 _ACTIVITY = frozenset("swim swam row rowed cycle cycled ride rode bike biked walk walked hike hiked ski skied".split())
 #: What besides a distance makes "1:45" a stopwatch time and not a clock.
 _TIMED = frozenset("plank parkrun lap laps marathon mile hold sit crossword sprint erg sudoku cube hang wordle".split())
@@ -263,7 +265,12 @@ def names(text: str, words: Iterable[str]) -> bool:
     """Whether a note could hold a reading named by all of `words`, by their letters alone: no reading is missed,
     and a note of prose costs a search and not a parse."""
     low = text.lower()
-    return all(any(said in low for said in (w[:-1] if len(w) > 3 and w.endswith("s") else w, *_WRITTEN.get(w, ()))) for w in words)
+    return all(any(said in low for said in (w[:-1] if len(w) > 3 and w.endswith("s") else w, *_written(w))) for w in words)
+
+
+def _written(word: str) -> tuple[str, ...] | list[str]:
+    """How else a word of a name stands in a note: "5k" as "5 km" too."""
+    return (f"{word[:-1]} k",) if word[:1].isdigit() and word.endswith("k") else _WRITTEN.get(word, ())
 
 
 #: How else each word of a name is written: "blood" as "bp", "sleep" as "slept".
@@ -277,8 +284,14 @@ def name_words(text: str) -> list[str]:
     """The words of a name in one spelling, a distance kept whole: "Ran 5k" is run and 5k, "BP" blood and pressure."""
     out: list[str] = []
     for word in text.split():
-        out += [word.lower()] if word[:1].isdigit() else _tokens(word)[0]
+        out += [_in_k(word.lower())] if word[:1].isdigit() else _tokens(word)[0]
     return out
+
+
+def _in_k(word: str) -> str:
+    """ "5km" and "5kms" as "5k"; any other figure as it is."""
+    figure = word.rstrip("abcdefghijklmnopqrstuvwxyz")
+    return f"{figure}k" if word[len(figure):] in KILOMETRES else word
 
 
 @dataclass
@@ -349,7 +362,7 @@ def _smaller(unit: str) -> tuple[str, int]:
 
 def _distance(span: _Span) -> str:
     """The distance as a name: "5k", "3 miles"."""
-    if span.unit in ("k", "km", "kms", "kilometres", "kilometers"):
+    if span.unit in KILOMETRES:
         return f"{plain(span.values[0] / 1000)}k"
     name = recognise_units.UNITS[span.unit][2]
     return f"{plain(span.values[0] / recognise_units.UNITS[span.unit][1])}{'m' if name == 'metres' else ' ' + name}"

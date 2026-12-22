@@ -1,6 +1,6 @@
 """A half-typed message survives what else is pressed (chat hunt, 2026-12-22).
 
-Regenerate, a follow-up chip, Rewrite this shorter and every other button that sends its own words emptied the box, so
+Regenerate, a chip for the next question, Rewrite this shorter and every other button that sends its own words emptied the box, so
 a message being written was lost without a word.
 """
 

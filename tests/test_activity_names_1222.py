@@ -15,6 +15,7 @@ from alembic.operations import Operations
 from tessellate.core import activity, crypto, jobruns, run_about, run_chat, vault
 from tessellate.core.database import Conversation, Entry, JobRunLog
 from tessellate.core.database_models_more import Document
+from tests._clock import SUITE_NOW, pin_clock
 from tests.test_process_ledger import _wait_for
 from tests.test_question_seal_review_637 import CANARY, PASS, _stream
 
@@ -130,9 +131,10 @@ def test_a_locked_panel_does_not_say_a_chat_question(ai_client, session, fake_ol
     assert "ZEBRAQUARTZ3" not in ai_client.get("/activity").text + ai_client.get("/activity/history").text
 
 
-def test_a_binned_note_keeps_its_name_and_offers_nothing_to_open(client, session):
+def test_a_binned_note_keeps_its_name_and_offers_nothing_to_open(client, session, monkeypatch):
     from tessellate.core.database import utcnow
 
+    pin_clock(monkeypatch, SUITE_NOW)
     note = _add(session, Entry(content="# Old", deleted_at=utcnow()))
     _run("file-entry", ("note", note.id), title="Filing a note")
     assert _history(client)["about"] == [{"kind": "note", "id": None, "name": "Old"}]

@@ -499,7 +499,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 #chat-sidebar .chat-new-row > .ph {
   margin: 0;
   font-size: 1.15em;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 #chat-sidebar .chat-new-row:hover,

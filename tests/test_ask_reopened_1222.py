@@ -1,6 +1,6 @@
 """An answer opened from Ask history is the answer in hand (chat hunt, 2026-12-22).
 
-Its Save as a note kept the answer that was on screen before it, a follow-up was sent without it, after a reload its
+Its Save as a note kept the answer that was on screen before it, a next question was sent without it, after a reload its
 options were missing, and pressing one while another was being written mixed the two.
 """
 

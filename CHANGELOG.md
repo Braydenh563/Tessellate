@@ -3,6 +3,9 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
+- Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
+- OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.
 - Find boxes: the first search by meaning reads its rows a little at a time, so it no longer holds the app for seconds.
 - Companion: left alone over a crowded page it no longer searches for a new place every three seconds (a quarter second each time); it asks less and less until something changes.
 - Documents: the Suggestions header fills its panel while the list scrolls, and the reading line stops where that panel starts.

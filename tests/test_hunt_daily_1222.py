@@ -84,8 +84,8 @@ def test_the_more_line_never_dims_a_new_undo_out_of_reach(name, dims):
     body = _fn(frontend_text("status.js"), "function toastYield(", "\n}\n")
     script = """
     const rect = (l, t, w, h) => ({ left: l, top: t, right: l + w, bottom: t + h, width: w, height: h });
-    let on = false;
-    const el = { className: %s, getBoundingClientRect: () => rect(900, 700, 200, 40) };
+    let on = false; const name = %s;
+    const el = { className: name, classList: { contains: (c) => name.split(" ").includes(c) }, getBoundingClientRect: () => rect(900, 700, 200, 40) };
     const box = { children: [el], contains: () => false, classList: { remove: () => { on = false; }, toggle: (c, v) => { on = v; } } };
     const $ = (id) => (id === "toast-box" ? box : null);
     const document = { body: {}, activeElement: null, querySelectorAll: () => [] }; const innerWidth = 1200, innerHeight = 800;

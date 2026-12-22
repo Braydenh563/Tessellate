@@ -273,7 +273,7 @@
   border: 0;
   background: none;
 }
-.activity-scroll :is(.agent-run-row, .activity-row > details) > summary:not(.icon-only):not(.icon-button):hover {
+.activity-scroll :is(.agent-run-row, .activity-row > details) > summary:not(.icon-only):not(.icon-button):is(:hover, :focus-visible) {
   background: var(--row-hover-bg);
 }
 

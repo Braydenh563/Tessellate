@@ -430,7 +430,7 @@
   height: var(--control-h-lg);
   border-radius: 50%;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: var(--text-sm);
   font-weight: 600;
 }

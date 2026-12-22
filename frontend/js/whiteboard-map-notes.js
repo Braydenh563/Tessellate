@@ -42,20 +42,15 @@
   //: text asks: "mine" saves over it, "theirs" shows it, "Not now" keeps the typed words.
   //: `{ was, now }` when saved, `{ now }` for theirs, `{ held }` (the newer text) for Not now.
   async function wbSaveCardText(opened, id, text) {
-    let base = opened.content_hash;
-    let was = opened.content;
-    for (;;) {
-      try {
-        const saved = await apiJson(`/entries/${id}`, { method: "PUT", body: JSON.stringify({ content: text, base_hash: base }) });
-        return { was, now: saved.content };
-      } catch (error) {
-        if (!isEditConflict(error)) throw error;
-        const current = error.detail.current;
-        const answer = await editConflictPrompt({ noun: "note", mine: text, theirs: current.content || "" });
-        if (answer !== "mine") return answer === "theirs" ? { now: current.content } : { held: current.content };
-        base = current.content_hash;
-        was = current.content;
-      }
+    try {
+      const saved = await apiJson(`/entries/${id}`, { method: "PUT", body: JSON.stringify({ content: text, base_hash: opened.content_hash }) });
+      return { was: opened.content, now: saved.content };
+    } catch (error) {
+      if (!isEditConflict(error)) throw error;
+      const { current } = error.detail;
+      const answer = await editConflictPrompt({ noun: "note", mine: text, theirs: current.content || "" });
+      if (answer === "mine") return wbSaveCardText(current, id, text);
+      return answer === "theirs" ? { now: current.content } : { held: current.content };
     }
   }
   wbMapOpenNote.saveCard = wbSaveCardText;
