@@ -3,6 +3,7 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Documents: the Suggestions header fills its panel while the list scrolls, and the reading line stops where that panel starts.
 - Library: scrolled, the bar at the top stands 8px clear of the panel's edge with its own border and a shadow; it was flush, its top edge cut off. The Notes bar has the same shadow.
 - Settings, About, Health: Search index runs full width under its name, the largest kinds first, and says in a line whether search by meaning is ready.
 - Settings, Packages: installing one package shows one bar, and several share one that moves with the package in hand; an empty bar sat above the moving one.

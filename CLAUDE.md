@@ -136,6 +136,8 @@ Run targeted tests against the base branch first.
   have found something real when they fail: fix the cause, never widen a rule.
 - Strict-xfail spec tests: remove a marker only when its test passes alone.
 - Comments explain why; prompt text is budgeted.
+- **One source per fact** (owner, 2026-12-22: "hard coding should be avoided"): a shortcut, limit, count, option or
+  model name the app already holds is read from there when shown, in help and tooltips too, never typed again.
 
 ## 8. Token budget
 

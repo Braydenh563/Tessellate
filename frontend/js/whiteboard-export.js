@@ -65,10 +65,9 @@
   //: and fill; a highlight is a rect behind it, at the position that count
   //: gives. `x`, `y` are the first line's left and baseline.
   function wbSvgRunLines(text, { x, y, maxWidth, maxLines, fontSize, fill, lineHeight, charWidth }) {
-    const words = [];
-    let word = null;
-    const chars = wbRunChars(String(text).replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1"));
-    for (const c of wbFmtState.textMore?.markScripts(chars) ?? chars) {
+    let words = [], word = null;
+    const mark = wbFmtState.textMore?.markScripts ?? ((chars) => chars);
+    for (const c of mark(wbRunChars(String(text).replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1")))) {
       if (/\s/.test(c.ch)) {
         word = null;
       } else {
