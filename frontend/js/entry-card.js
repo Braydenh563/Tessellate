@@ -1442,7 +1442,7 @@
         thumb: attachment.is_image ? () => attachmentObjectUrl(attachment) : null,
         gallery: attachment.is_image
           ? () => ({
-            items: images.map((a) => ({ filename: a.filename, getUrl: () => attachmentObjectUrl(a) })),
+            items: images.map((a) => ({ filename: a.filename, about: `/files/${a.id}`, getUrl: () => attachmentObjectUrl(a) })),
             index: images.indexOf(attachment),
           })
           : null,

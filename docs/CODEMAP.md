@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10772, frontend ids 3138, CSS sections 553, backend routes 910, backend modules 17180, test files 5199, tests 34224, plan headings 683, app scripts 44, boot scripts 59, script files 691.
+Counts: frontend functions 10776, frontend ids 3138, CSS sections 553, backend routes 910, backend modules 17180, test files 5199, tests 34228, plan headings 683, app scripts 44, boot scripts 59, script files 691.
 
-## Frontend functions (10772)
+## Frontend functions (10776)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2208,11 +2208,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderAttachToDocument` | frontend/js/attach-to.js:122 |
 | `renderNotePickerList` | frontend/js/attach-to.js:285 |
 
-### frontend/js/attachment-actions.js (13)
+### frontend/js/attachment-actions.js (14)
 
 | Name | File:line |
 |---|---|
-| `attachmentAction` | frontend/js/attachment-actions.js:417 |
+| `attachmentAction` | frontend/js/attachment-actions.js:435 |
 | `attachmentBlob` | frontend/js/attachment-actions.js:36 |
 | `attachmentFileId` | frontend/js/attachment-actions.js:30 |
 | `attachmentLabel` | frontend/js/attachment-actions.js:26 |
@@ -2221,8 +2221,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `copyImage` | frontend/js/attachment-actions.js:113 |
 | `imageBlobOf` | frontend/js/attachment-actions.js:92 |
 | `imageSource` | frontend/js/attachment-actions.js:128 |
-| `openPictureMenu` | frontend/js/attachment-actions.js:153 |
+| `openPictureMenu` | frontend/js/attachment-actions.js:169 |
 | `pictureAtEvent` | frontend/js/attachment-actions.js:142 |
+| `pictureText` | frontend/js/attachment-actions.js:156 |
 | `pngBlobOf` | frontend/js/attachment-actions.js:101 |
 | `pngFromUrl` | frontend/js/attachment-actions.js:79 |
 
@@ -3285,7 +3286,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chordGuideKey` | frontend/js/chord-guide.js:80 |
 | `showTabJumpHint` | frontend/js/chord-guide.js:87 |
 
-### frontend/js/citation-peek.js (13)
+### frontend/js/citation-peek.js (15)
 
 | Name | File:line |
 |---|---|
@@ -3296,11 +3297,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `evidenceBlock` | frontend/js/citation-peek.js:263 |
 | `evidenceSignals` | frontend/js/citation-peek.js:241 |
 | `kindLibraryItem` | frontend/js/citation-peek.js:287 |
-| `kindPeekFields` | frontend/js/citation-peek.js:326 |
-| `kindPeekSource` | frontend/js/citation-peek.js:300 |
-| `linkPeek` | frontend/js/citation-peek.js:332 |
-| `linkPeekOpen` | frontend/js/citation-peek.js:381 |
+| `kindPeekFields` | frontend/js/citation-peek.js:343 |
+| `kindPeekSource` | frontend/js/citation-peek.js:323 |
+| `linkPeek` | frontend/js/citation-peek.js:349 |
+| `linkPeekOpen` | frontend/js/citation-peek.js:398 |
+| `mapWords` | frontend/js/citation-peek.js:314 |
 | `openCitationPeek` | frontend/js/citation-peek.js:67 |
+| `openUpload` | frontend/js/citation-peek.js:301 |
 | `scheduleCitationPeekClose` | frontend/js/citation-peek.js:13 |
 
 ### frontend/js/clip.js (13)
@@ -5161,18 +5164,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyDocProseDock` | frontend/js/documents-findings.js:679 |
-| `docClipboardMenuItems` | frontend/js/documents-findings.js:430 |
-| `docCodeSideGrip` | frontend/js/documents-findings.js:654 |
+| `applyDocProseDock` | frontend/js/documents-findings.js:680 |
+| `docClipboardMenuItems` | frontend/js/documents-findings.js:431 |
+| `docCodeSideGrip` | frontend/js/documents-findings.js:655 |
 | `docEditorMenuAtPoint` | frontend/js/documents-findings.js:363 |
 | `docFindingAnchor` | frontend/js/documents-findings.js:191 |
 | `docFindingAtOffset` | frontend/js/documents-findings.js:91 |
 | `docFindingAtPoint` | frontend/js/documents-findings.js:245 |
-| `docFindingKeyBox` | frontend/js/documents-findings.js:517 |
+| `docFindingKeyBox` | frontend/js/documents-findings.js:518 |
 | `docFindingMarks` | frontend/js/documents-findings.js:129 |
 | `docFindingOfMark` | frontend/js/documents-findings.js:219 |
-| `docFindingStep` | frontend/js/documents-findings.js:530 |
-| `docGoToFinding` | frontend/js/documents-findings.js:547 |
+| `docFindingStep` | frontend/js/documents-findings.js:531 |
+| `docGoToFinding` | frontend/js/documents-findings.js:548 |
 | `docMarkAnchor` | frontend/js/documents-findings.js:166 |
 | `docMarkRects` | frontend/js/documents-findings.js:154 |
 | `docOffsetOf` | frontend/js/documents-findings.js:98 |
@@ -5180,19 +5183,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docOpenSuggestAtPoint` | frontend/js/documents-findings.js:344 |
 | `docOpenSuggestFor` | frontend/js/documents-findings.js:280 |
 | `docPointerMenuOpen` | frontend/js/documents-findings.js:236 |
-| `docProseApplyWidth` | frontend/js/documents-findings.js:600 |
-| `docProseDockChoice` | frontend/js/documents-findings.js:585 |
-| `docProseDockSide` | frontend/js/documents-findings.js:594 |
-| `docProseResizeHandle` | frontend/js/documents-findings.js:672 |
-| `docProseSavedWidth` | frontend/js/documents-findings.js:620 |
+| `docProseApplyWidth` | frontend/js/documents-findings.js:601 |
+| `docProseDockChoice` | frontend/js/documents-findings.js:586 |
+| `docProseDockSide` | frontend/js/documents-findings.js:595 |
+| `docProseResizeHandle` | frontend/js/documents-findings.js:673 |
+| `docProseSavedWidth` | frontend/js/documents-findings.js:621 |
 | `docRectHolds` | frontend/js/documents-findings.js:159 |
 | `docRectUsable` | frontend/js/documents-findings.js:186 |
 | `docRevealForSuggest` | frontend/js/documents-findings.js:269 |
-| `docSideGrip` | frontend/js/documents-findings.js:633 |
-| `docTableGripMenu` | frontend/js/documents-findings.js:477 |
-| `docTableMenuAtPoint` | frontend/js/documents-findings.js:387 |
+| `docSideGrip` | frontend/js/documents-findings.js:634 |
+| `docTableGripMenu` | frontend/js/documents-findings.js:478 |
+| `docTableMenuAtPoint` | frontend/js/documents-findings.js:388 |
 | `docTableTab` | frontend/js/documents-findings.js:66 |
-| `toggleDocProseDock` | frontend/js/documents-findings.js:711 |
+| `toggleDocProseDock` | frontend/js/documents-findings.js:712 |
 
 ### frontend/js/documents-flow-layout.js (18)
 
@@ -8093,7 +8096,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ocrSyncReadMenu` | frontend/js/library-ocr-tools.js:55 |
 | `ocrWatchDock` | frontend/js/library-ocr-tools.js:6 |
 
-### frontend/js/library-ocr-wire.js (13)
+### frontend/js/library-ocr-wire.js (14)
 
 | Name | File:line |
 |---|---|
@@ -8104,6 +8107,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ocrMarkRegion` | frontend/js/library-ocr-wire.js:44 |
 | `ocrShowFiles` | frontend/js/library-ocr-wire.js:16 |
 | `ocrStartFiles` | frontend/js/library-ocr-wire.js:26 |
+| `pasted` | frontend/js/library-ocr-wire.js:301 |
 | `press` | frontend/js/library-ocr-wire.js:8 |
 | `wireFiles` | frontend/js/library-ocr-wire.js:29 |
 | `wireFind` | frontend/js/library-ocr-wire.js:194 |
@@ -8256,7 +8260,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `infoLine` | frontend/js/lightbox-info.js:19 |
 | `infoPanel` | frontend/js/lightbox-info.js:75 |
 | `infoPart` | frontend/js/lightbox-info.js:6 |
-| `lightboxInfo` | frontend/js/lightbox-info.js:140 |
+| `lightboxInfo` | frontend/js/lightbox-info.js:142 |
 | `say` | frontend/js/lightbox-info.js:26 |
 | `usedChips` | frontend/js/lightbox-info.js:38 |
 
@@ -8276,13 +8280,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `fileRows` | frontend/js/lightbox-read.js:227 |
-| `lightboxJobs` | frontend/js/lightbox-read.js:241 |
-| `lightboxMoreMenu` | frontend/js/lightbox-read.js:361 |
-| `lightboxPrivateMenu` | frontend/js/lightbox-read.js:217 |
+| `fileRows` | frontend/js/lightbox-read.js:242 |
+| `lightboxJobs` | frontend/js/lightbox-read.js:256 |
+| `lightboxMoreMenu` | frontend/js/lightbox-read.js:364 |
+| `lightboxPrivateMenu` | frontend/js/lightbox-read.js:232 |
 | `lightboxRead` | frontend/js/lightbox-read.js:5 |
-| `manageRows` | frontend/js/lightbox-read.js:322 |
-| `readRows` | frontend/js/lightbox-read.js:283 |
+| `manageRows` | frontend/js/lightbox-read.js:325 |
+| `readRows` | frontend/js/lightbox-read.js:298 |
 
 ### frontend/js/lightbox-view.js (5)
 
@@ -17770,7 +17774,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the first steps (first-run.js; the head row, the fold and the bar are | frontend/css/05-sidebars-themes.css:3796 |
 | the flat looks carry no glow on a button | frontend/css/07-whiteboard-misc.css:13321 |
 | the flat looks: a selected tab is a place, not an action | frontend/css/07-whiteboard-misc.css:11391 |
-| the foot | frontend/css/lightbox-lazy.css:571 |
+| the foot | frontend/css/lightbox-lazy.css:572 |
 | the formatting strip says what the caret is already in | frontend/css/09-editor.css:1105 |
 | the glass card | frontend/css/00-tokens-shell.css:2908 |
 | the graph node panel becomes a sheet (GRAPH_PLAN Phase 6) | frontend/css/07-whiteboard-misc.css:8762 |
@@ -17923,8 +17927,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/inbox-lazy.css | 569 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 149 |
-| frontend/css/library-lazy.css | 19195 |
-| frontend/css/lightbox-lazy.css | 729 |
+| frontend/css/library-lazy.css | 19203 |
+| frontend/css/lightbox-lazy.css | 730 |
 | frontend/css/locked-picture-lazy.css | 50 |
 | frontend/css/manual-lazy.css | 178 |
 | frontend/css/math-editor-lazy.css | 174 |
@@ -26043,8 +26047,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1333 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1327 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1334 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1328 |
 
 ### src/tessellate/ai/help_words.py (7)
 
@@ -42112,7 +42116,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34224)
+## Tests (34228)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45542,7 +45546,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_ocr_regions.py | 17 |
 | tests/test_ocr_surface_file.py | 3 |
 | tests/test_ocr_workbench_o1_o3.py | 19 |
-| tests/test_ocr_workspace_1222.py | 6 |
+| tests/test_ocr_workspace_1222.py | 10 |
 | tests/test_ocr_workspace_717.py | 21 |
 | tests/test_offline_banner_776.py | 2 |
 | tests/test_offline_hint.py | 7 |

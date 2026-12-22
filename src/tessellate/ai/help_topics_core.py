@@ -1061,14 +1061,14 @@ HELP_TOPICS: list[dict] = [
             "pdf text",
         ),
         "body": (
-            "OCR workspace: open any image or PDF from the Library or a note and "
-            'choose "Read text", or open it from Commands, Find anything or '
-            "Quick access (search ocr). A pinch, two fingers on a touch screen "
+            "OCR workspace: open any image or PDF beside the text read from it, from a "
+            "file in the Library, from See text on the page in a picture's right-click menu or viewer, "
+            "from Commands or Quick access (search ocr), or by pasting a picture into it. A pinch, two fingers on a touch screen "
             "or Ctrl and the wheel zooms the page about the pointer. Where "
             "Tesseract or RapidOCR read it, drag across the words on the page "
             "to select them; Ctrl+C copies them in reading order. Find in what "
-            "was read marks every match, and Enter or its arrows step through them. Saving an "
-            "edit, deleting, cleaning up and reading again all undo with Ctrl+Z, "
+            "was read marks every match, and Enter or its arrows step through them. "
+            "Deleting, cleaning up and reading again all undo with Ctrl+Z, "
             "and a deleted reading goes to the bin. The reader button in the tool row (its dot is "
             "green when it can read) picks the AI document "
             "reader (a model built to transcribe a page), the general vision "

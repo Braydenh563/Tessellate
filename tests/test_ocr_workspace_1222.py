@@ -88,3 +88,39 @@ def test_a_failed_save_waits_for_the_server_and_says_so() -> None:
     pages = _js("library-ocr-pages.js")
     body = pages[pages.index("function ocrSayNotOpened(") :][:900]
     assert "ocrUi.readNote" in body and '"server-back"' in body, "a page that could not open waits for a press after the server is back"
+
+
+def test_a_saved_readings_link_leads_back_to_where_it_was_read() -> None:
+    """The link in a saved note opened the gallery and pointed at nothing (a PDF), or a bare picture in another tab."""
+    peek = _js("citation-peek.js")
+    body = peek[peek.index("async function openUpload(") :][:900]
+    assert 'await ensureModule("library")' in body, "isImageUrl and mediaHasBeenRead are the library bundle's"
+    assert "openOcrWorkspace(row, [])" in body
+    assert 'word === "image" ? () => openUpload(id)' in peek
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_notes_picture_named_by_its_words_still_opens_beside_its_text() -> None:
+    """`![minutes](/media/x.jpg)`: the viewer knows it as "minutes", and offered no way into the workspace."""
+    read = _js("lightbox-read.js")
+    line = next(one for one in read.splitlines() if "lb.canOpenBeside = " in one)
+    script = "const lb = { mediaId: (item) => item.id };" + line + """
+      const at = (filename, url, id = 1) => lb.canOpenBeside({ id, filename, getUrl: () => url });
+      console.log(JSON.stringify([at("minutes", "/media/x.jpg?token=1"), at("a.png", "blob:x"), at("words", "/media/x.svg"), at("a.png", "/media/a.png", 0), lb.canOpenBeside({ attachmentId: 3, filename: "a.png", getUrl: () => "/files/3" })]));
+    """
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(out.stdout) == [True, True, False, False, True]
+    assert "lb.openBeside()" in _js("lightbox-info.js"), "the viewer's text has no button to correct it beside the picture"
+
+
+def test_a_pasted_picture_is_kept_and_undone_and_words_stay_the_texts() -> None:
+    wire = _js("library-ocr-wire.js")
+    body = wire[wire.index("async function pasted(") : wire.index("  Object.assign(window")]
+    assert 'getData("text/plain")' in body, "pasting words into a section would be taken for a picture"
+    assert "pushUploadUndo(" in body and "openOcrWorkspace(row, [])" in body
+
+
+def test_a_picture_in_a_document_has_the_pictures_own_menu() -> None:
+    findings = _js("documents-findings.js")
+    assert 'event.target.matches("img")) return false' in findings[findings.index("function docEditorMenuAtPoint(") :][:500]
+    assert "See text on the page" in _js("attachment-actions.js")

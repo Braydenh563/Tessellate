@@ -9,6 +9,10 @@ below). Versioning is `0.x` while the app stabilises.
 - OCR workspace: corrections save themselves and say so, wait for the connection when there is none, and undo; closing the workspace threw them away.
 - OCR workspace: save what was read as a document too, find with next and previous, put one section or the page back to the reader's words, and undo reading a PDF page again.
 - OCR workspace on a phone: the picture keeps its size after a read, the page scrolls with one finger, the file is named, and Read, Copy, Ask and Save are under the thumb.
+- OCR workspace: a picture pasted into it is kept in the Library and opens there, and undo takes it away; a picture's right-click menu in a note, a document or a chat has See text on the page, and so does the picture viewer's Text part.
+- The link "From" a file in a note saved from a reading opens that file beside its text; it opened the gallery and pointed at nothing.
+- Picture viewer: a picture attached to a note shows its details; the panel held only its size.
+- Library, Files: a tile's Text button no longer lies over the tile beside it, and where a picture is used is one short count.
 - Activity: after a reload the newest kept agent runs that fit are listed; with more than twelve the list stopped part way and could drop a run of this page.
 - Reading several pages of a PDF names the file in Activity by its own name, not its stored one.
 - Text reader: a word corrected in what was read is kept, for a picture and for a page of a PDF; reading a page again keeps the old reading in the bin.

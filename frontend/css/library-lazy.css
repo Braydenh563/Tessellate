@@ -18784,8 +18784,16 @@ input[type="color"].wb-mixed {
   white-space: nowrap;
 }
 
+/* The last fact gives way before it runs under Text. */
+.library-image-meta > span:last-of-type {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .library-image-text-chip {
   position: relative;
+  flex: none;
   height: auto;
   min-height: 1.5rem;
   margin-inline-start: auto;

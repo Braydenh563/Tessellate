@@ -296,6 +296,29 @@
     return null;
   }
 
+  //: An upload opens in the app, never as a bare file in another tab: beside its text when it is a document or has been
+  //: read (the link a saved reading carries leads back to where it was read), else in the viewer.
+  async function openUpload(id) {
+    await ensureModule("library");
+    const row = (await apiPagedList("/media", MEDIA_PAGE_SIZE, { silent: true }).catch(() => [])).find((one) => one.id === id);
+    if (!row) {
+      openHistoryEntry(routeEntry("#/library/images"));
+      return toast("That file is no longer in the Library.", "info");
+    }
+    row._isImage = isImageUrl(row.url);
+    if (row._isImage && !mediaHasBeenRead(row)) return openLightbox([{ filename: row.original_name, getUrl: () => mediaSrc(row.url), id }], 0);
+    return openOcrWorkspace(row, []);
+  }
+
+  //: The topics of a mind map, joined: its opening words.
+  async function mapWords(id) {
+    const tree = await apiJson(`/whiteboard/boards/${id}/tree`).catch(() => null);
+    const topics = [];
+    const walk = (nodes) => nodes.forEach((n) => (n.text && topics.push(n.text), walk(n.children || [])));
+    walk(tree?.roots || []);
+    return topics.join(" · ");
+  }
+
   //: What the card says for one address: its kind, title, opening words, date, picture and door.
   async function kindPeekSource(href, label) {
     const [, path, word, rawId] = /^#\/(docs|library\/(board|image|file|recording))\/(\d+)$/.exec(href) || [];
@@ -310,15 +333,9 @@
     const item = await kindLibraryItem(word, id, label);
     const kind = item?.kind === "map" ? "map" : word;
     let content = item?.preview || "";
-    if (kind === "map") {
-      const tree = await apiJson(`/whiteboard/boards/${id}/tree`).catch(() => null);
-      const topics = [];
-      const walk = (nodes) => nodes.forEach((n) => (n.text && topics.push(n.text), walk(n.children || [])));
-      walk(tree?.roots || []);
-      content = topics.join(" · ") || content;
-    }
+    if (kind === "map") content = (await mapWords(id)) || content;
     const thumb = item?.kind === "image" ? (item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url) : "";
-    const open = item ? () => ensureModule("libraryList").then(() => openLibraryItem(item)) : () => openHistoryEntry(routeEntry(`#/library/${word}s`));
+    const open = word === "image" ? () => openUpload(id) : item ? () => ensureModule("libraryList").then(() => openLibraryItem(item)) : () => openHistoryEntry(routeEntry(`#/library/${word}s`));
     return { kind, title: item?.title || label, content: content || item?.detail || "", when: item?.updated_at, thumb, open };
   }
 

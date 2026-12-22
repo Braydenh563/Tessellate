@@ -296,6 +296,34 @@
     run();
   }
 
+  //: **A pasted picture opens here** (a screenshot, most of the time): it is kept in the Library like any upload, so its
+  //: reading is too, and undoing the paste takes it away again. Words on the clipboard are the text's, as everywhere.
+  async function pasted(event) {
+    if (event.defaultPrevented || $("ocr-workspace").classList.contains("hidden") || event.clipboardData?.getData("text/plain")) return;
+    const file = [...(event.clipboardData?.files || [])].find((one) => /^image\/|^application\/pdf$/.test(one.type));
+    if (!file) return;
+    event.preventDefault();
+    const form = new FormData();
+    form.append("file", file);
+    form.append("direct", "true");
+    const button = $("ocr-read-page");
+    setBusy(button, true, "Adding…");
+    try {
+      const made = await (await api.upload("/media/upload", form)).json();
+      pushUploadUndo(`Added “${file.name}”`, "/media", made, () => {
+        if (ocrWorkspaceCurrent?.id === made.id && !ocrWorkspaceCurrent._isAttachment) closeOcrWorkspace();
+        return ocrLoadSiblings({ force: true });
+      });
+      const row = { ...(await apiJson(`/media/meta/${encodeURIComponent(made.url.split("/").pop())}`)), _isImage: file.type.startsWith("image/") };
+      await ocrLoadSiblings({ force: true });
+      openOcrWorkspace(row, []);
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "add that picture"), true);
+    } finally {
+      setBusy(button, false);
+    }
+  }
+
   Object.assign(window, { ocrMarkRegion, ocrStartFiles });
 
   onSurface("ocr", () => {
@@ -303,6 +331,7 @@
     //: The backdrop closes, the card keeps working, as in every dialog.
     $("ocr-workspace").addEventListener("click", (event) => event.target === event.currentTarget && closeOcrWorkspace());
     document.addEventListener("keydown", keyDown);
+    document.addEventListener("paste", pasted);
     wireFiles();
     wireView();
     wireFind();
