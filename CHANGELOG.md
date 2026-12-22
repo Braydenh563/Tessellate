@@ -9,6 +9,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Writing desk: with private notes locked, a draft that was not checked against them is not kept on this device, and the desk says so; a note saved while locked says it was not checked.
+- Tags: renaming, deleting or adding tags while private notes are locked leaves the private items alone and says how many.
+- A recording's mark notes and a document version's name are encrypted when private; empty values stay empty, a value another password sealed is never written over, and words sealed by putting a picture into a private note also leave the database's log.
 - The launcher, the loading window and the lock screen are a neutral charcoal or near white again, not navy; the accent is the bar and the button. The launcher is drawn at the screen's own resolution, so its text and corners are no longer blocky on a scaled display.
 - Library, Files: an open file sits beside the list again.
 - Reminders: Tab leaves the month beside the list instead of staying on its last button.
