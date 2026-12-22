@@ -93,9 +93,10 @@ def test_the_pager_says_when_the_server_cut_the_list_431():
     assert ", newest only" in _read("frontend/js/library-render.js")
 
 
-def test_the_graph_legend_fades_where_it_scrolls_444():
-    css = _read("frontend/css/graph-lazy.css")
-    assert "animation-timeline: scroll(self)" in css and "@keyframes legend-fade" in css
+def test_the_graph_legend_says_what_it_folds_444():
+    """It faded where its second row scrolled; one row since 2026-12-22, and a button counts what is folded."""
+    js = _read("frontend/js/graph-canvas-legend.js")
+    assert "${folded} more" in js and 'id="graph-legend-more"' in _read("frontend/surfaces/graph.html")
 
 
 def test_a_burst_of_keys_is_one_suggestion_rebuild_419():

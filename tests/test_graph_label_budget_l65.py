@@ -39,21 +39,20 @@ def _run(script: str):
 
 
 def _consts() -> str:
-    names = ["GC_LINE_CELL", "GC_LABEL_ZOOM_SHARE", "GC_RING_ANGLES"]
+    names = ["GC_LINE_CELL", "GC_LABEL_ZOOM_SHARE", "GC_RING_ANGLES", "GC_REST_SPOTS"]
     names += [n for n in ("GC_DOT_CROWD", "GC_DOT_CROWD_MIN") if re.search(rf"\nconst {n} = ", CANVAS)]
     return "".join(_const(n) for n in names)
 
 
 KIT = (
-    "const gcTab = {}; const gcVisibleAtTime = () => true; const GC = { gcVisibleAtTime };\n"
+    "const gcTab = {}; const gcVisibleAtTime = () => true; const GC = { gcVisibleAtTime, gcDotGrid };\n"
     + _consts()
     + "const gcClipT = [0, 1];\n"
     + "".join(
         _function(n)
         for n in (
             "gcDotScale", "gcDotR", "gcLineGrid", "gcClipEdge", "gcBoxLineCount",
-            "gcPlaceLabels", "gcClampBox", "gcLabelRing", "gcLabelAlts",
-            "gcLabelFar", "gcLabelLeads", "gcLeadSpot", "gcLeadHits",
+            "gcDotGrid", "gcPlaceLabels", "gcClampBox", "gcLabelRing", "gcLabelAlts",
         )
     )
 )
@@ -93,14 +92,15 @@ const named = (k) => {
   const queue = past ? view : view.filter((n) => n.deg >= 2).slice(0, 120);
   const half = 6 / k + 2 / k, padX = 4 / k, width = 160 / k;
   const items = queue.map((n, i) => { const r = gcDotR(n, s); const y = n.y + r + 13 / k;
-    return { id: n.id, rank: 2, force: false, landmark: i < 10, cand: !past, cross: past, left: n.x - width / 2 - padX, right: n.x + width / 2 + padX, top: y - half, bottom: y + half, x: n.x, y, alts: gcLabelAlts(n, r, k, width, padX, half) }; });
+    return { id: n.id, rank: 2, force: false, landmark: i < 10, cand: !past, rest: !past, cross: past, left: n.x - width / 2 - padX, right: n.x + width / 2 + padX, top: y - half, bottom: y + half, x: n.x, y, alts: gcLabelAlts(n, r, k, width, padX, half) }; });
   const discs = view.map((n) => ({ id: n.id, x: n.x, y: n.y, r: gcDotR(n, s) }));
   const bounds = { left: -w / 2, right: w / 2, top: -h / 2, bottom: h / 2 };
-  return gcPlaceLabels(items, discs, (bx, limit) => gcBoxLineCount(grid, bx, limit), [], bounds, past ? Infinity : 12, gcLabelFar).length;
+  return gcPlaceLabels(items, discs, (bx, limit) => gcBoxLineCount(grid, bx, limit), [], bounds, past ? Infinity : 12).length;
 };
 console.log(JSON.stringify([0.45, 0.72, 1, 1.52, 2.1].map(named)));
 """
     out = _run(script)
     fit = out[0]
-    assert fit >= 6, out
-    assert all(n >= fit for n in out[1:]), out
+    # The fault was 0 names at k 1. The rule was "never fewer than the fit", kept by leading names out of the crowd on
+    # grey leaders; those are gone (the owner, 2026-12-22), so what is named is what has a place off every dot: 6, 6, 5.
+    assert fit >= 6 and all(n >= 5 for n in out), out

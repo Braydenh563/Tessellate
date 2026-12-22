@@ -5,18 +5,19 @@ beside its dot was under one of them had its name set out on a leader into the o
 names it took pushed the visible rows' names out on leaders too (11 leaders, names piled at both
 edges). A tree's name has one place, beside its dot, which its row spacing is built round: one
 that cannot sit there waits for the scroll that brings its row into view. The placement is run in
-node; the wiring is source text.
+node; the wiring is source text. The last test here asserted that a web still led a landmark out; the
+leaders are gone everywhere since 2026-12-22 (tests/test_graph_label_leaders.py).
 """
 import json
 
 from tests.test_graph_label_clarity import PLACE, _box, _run
-from tests.test_graph_label_leaders import FAR, NEAR
+from tests.test_graph_label_leaders import NEAR
 
 
 def _place(item: dict) -> list:
     discs = [{"id": 1, "x": 0, "y": 0, "r": 5}, {"id": 2, "x": 0, "y": 40, "r": 5}]
-    call = f"gcPlaceLabels({json.dumps([item])}, {json.dumps(discs)}, null, {json.dumps(NEAR)}, null, Infinity, gcLabelFar)"
-    return _run(PLACE + FAR + f"console.log(JSON.stringify({call}))")
+    call = f"gcPlaceLabels({json.dumps([item])}, {json.dumps(discs)}, null, {json.dumps(NEAR)}, null, Infinity)"
+    return _run(PLACE + f"console.log(JSON.stringify({call}))")
 
 
 def test_a_tree_name_whose_place_is_taken_is_not_led_out() -> None:
@@ -24,10 +25,3 @@ def test_a_tree_name_whose_place_is_taken_is_not_led_out() -> None:
     row["landmark"] = True
     row["align"] = "left"
     assert _place(row) == []
-
-
-def test_a_landmark_on_a_web_still_takes_a_leader() -> None:
-    hub = _box(1, 0, 15, alts=[(0, -15), (30, 0), (-30, 0)])
-    hub["landmark"] = True
-    out = _place(hub)
-    assert len(out) == 1 and out[0]["lead"], out

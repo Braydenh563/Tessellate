@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10815, frontend ids 3141, CSS sections 550, backend routes 913, backend modules 17500, test files 5273, tests 34790, plan headings 683, app scripts 44, boot scripts 59, script files 693.
+Counts: frontend functions 10819, frontend ids 3142, CSS sections 550, backend routes 913, backend modules 17500, test files 5274, tests 34796, plan headings 684, app scripts 44, boot scripts 59, script files 693.
 
-## Frontend functions (10815)
+## Frontend functions (10819)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6621,12 +6621,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleHistory` | frontend/js/goals-view.js:57 |
 | `useAgain` | frontend/js/goals-view.js:122 |
 
-### frontend/js/graph-arrange-worker.js (12)
+### frontend/js/graph-arrange-worker.js (15)
 
 | Name | File:line |
 |---|---|
 | `applyForces` | frontend/js/graph-arrange-worker.js:267 |
 | `applyGrouping` | frontend/js/graph-arrange-worker.js:206 |
+| `frameForget` | frontend/js/graph-arrange-worker.js:358 |
+| `frameStretch` | frontend/js/graph-arrange-worker.js:379 |
+| `frameTick` | frontend/js/graph-arrange-worker.js:361 |
 | `groupingOn` | frontend/js/graph-arrange-worker.js:200 |
 | `hubForce` | frontend/js/graph-arrange-worker.js:19 |
 | `leafForce` | frontend/js/graph-arrange-worker.js:162 |
@@ -6661,43 +6664,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcTooltipMatches` | frontend/js/graph-canvas-card.js:445 |
 | `gcWriteUnresolved` | frontend/js/graph-canvas-card.js:564 |
 
-### frontend/js/graph-canvas-frame-more.js (20)
+### frontend/js/graph-canvas-frame-more.js (21)
 
 | Name | File:line |
 |---|---|
-| `gcAddLandmarkLabels` | frontend/js/graph-canvas-frame-more.js:19 |
-| `gcDrawRings` | frontend/js/graph-canvas-frame-more.js:157 |
-| `gcDrawScorePills` | frontend/js/graph-canvas-frame-more.js:647 |
-| `gcFrameEnd` | frontend/js/graph-canvas-frame-more.js:711 |
-| `gcLabelAlts` | frontend/js/graph-canvas-frame-more.js:219 |
-| `gcLabelItems` | frontend/js/graph-canvas-frame-more.js:281 |
-| `gcLabelRooms` | frontend/js/graph-canvas-frame-more.js:253 |
-| `gcLandmarkCount` | frontend/js/graph-canvas-frame-more.js:12 |
-| `gcPaintNodes` | frontend/js/graph-canvas-frame-more.js:87 |
-| `gcSeatLabels` | frontend/js/graph-canvas-frame-more.js:414 |
-| `gcSeatLoose` | frontend/js/graph-canvas-frame-more.js:595 |
-| `gcSeatMoved` | frontend/js/graph-canvas-frame-more.js:632 |
-| `gcSeatNear` | frontend/js/graph-canvas-frame-more.js:588 |
-| `gcSeatPending` | frontend/js/graph-canvas-frame-more.js:623 |
-| `gcSeatRest` | frontend/js/graph-canvas-frame-more.js:539 |
-| `gcSeatSig` | frontend/js/graph-canvas-frame-more.js:557 |
-| `gcSeatSliced` | frontend/js/graph-canvas-frame-more.js:570 |
-| `gcSeatSlices` | frontend/js/graph-canvas-frame-more.js:505 |
-| `gcSeatStart` | frontend/js/graph-canvas-frame-more.js:599 |
-| `gcSeatStep` | frontend/js/graph-canvas-frame-more.js:514 |
+| `gcAddLandmarkLabels` | frontend/js/graph-canvas-frame-more.js:24 |
+| `gcDrawRings` | frontend/js/graph-canvas-frame-more.js:162 |
+| `gcDrawScorePills` | frontend/js/graph-canvas-frame-more.js:655 |
+| `gcFrameEnd` | frontend/js/graph-canvas-frame-more.js:719 |
+| `gcLabelAlts` | frontend/js/graph-canvas-frame-more.js:227 |
+| `gcLabelItems` | frontend/js/graph-canvas-frame-more.js:289 |
+| `gcLabelRooms` | frontend/js/graph-canvas-frame-more.js:261 |
+| `gcLandmarkCount` | frontend/js/graph-canvas-frame-more.js:15 |
+| `gcPaintNodes` | frontend/js/graph-canvas-frame-more.js:92 |
+| `gcPhoneMap` | frontend/js/graph-canvas-frame-more.js:20 |
+| `gcSeatLabels` | frontend/js/graph-canvas-frame-more.js:423 |
+| `gcSeatLoose` | frontend/js/graph-canvas-frame-more.js:604 |
+| `gcSeatMoved` | frontend/js/graph-canvas-frame-more.js:641 |
+| `gcSeatNear` | frontend/js/graph-canvas-frame-more.js:597 |
+| `gcSeatPending` | frontend/js/graph-canvas-frame-more.js:632 |
+| `gcSeatRest` | frontend/js/graph-canvas-frame-more.js:548 |
+| `gcSeatSig` | frontend/js/graph-canvas-frame-more.js:566 |
+| `gcSeatSliced` | frontend/js/graph-canvas-frame-more.js:579 |
+| `gcSeatSlices` | frontend/js/graph-canvas-frame-more.js:514 |
+| `gcSeatStart` | frontend/js/graph-canvas-frame-more.js:608 |
+| `gcSeatStep` | frontend/js/graph-canvas-frame-more.js:523 |
 
-### frontend/js/graph-canvas-frame.js (21)
+### frontend/js/graph-canvas-frame.js (23)
 
 | Name | File:line |
 |---|---|
-| `gcArcSky` | frontend/js/graph-canvas-frame.js:610 |
+| `gcArcSky` | frontend/js/graph-canvas-frame.js:612 |
 | `gcCollectNodes` | frontend/js/graph-canvas-frame.js:454 |
 | `gcDashPlan` | frontend/js/graph-canvas-frame.js:312 |
-| `gcDegreeOrder` | frontend/js/graph-canvas-frame.js:674 |
+| `gcDegreeOrder` | frontend/js/graph-canvas-frame.js:684 |
 | `gcDraw` | frontend/js/graph-canvas-frame.js:134 |
 | `gcDrawEdges` | frontend/js/graph-canvas-frame.js:317 |
 | `gcDrawUnder` | frontend/js/graph-canvas-frame.js:101 |
-| `gcDrawnOrder` | frontend/js/graph-canvas-frame.js:682 |
+| `gcDrawnOrder` | frontend/js/graph-canvas-frame.js:692 |
 | `gcEdgeList` | frontend/js/graph-canvas-frame.js:277 |
 | `gcFitWhenSeated` | frontend/js/graph-canvas-frame.js:120 |
 | `gcFrameKeepable` | frontend/js/graph-canvas-frame.js:129 |
@@ -6705,22 +6709,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcInkFloor` | frontend/js/graph-canvas-frame.js:49 |
 | `gcLineInk` | frontend/js/graph-canvas-frame.js:80 |
 | `gcLodInk` | frontend/js/graph-canvas-frame.js:67 |
+| `gcNameWeight` | frontend/js/graph-canvas-frame.js:676 |
+| `gcNewer` | frontend/js/graph-canvas-frame.js:681 |
 | `gcOverEdges` | frontend/js/graph-canvas-frame.js:287 |
 | `gcSetStroke` | frontend/js/graph-canvas-frame.js:22 |
-| `gcTreePath` | frontend/js/graph-canvas-frame.js:596 |
-| `gcTreemapSeat` | frontend/js/graph-canvas-frame.js:653 |
-| `gcTreemapWidth` | frontend/js/graph-canvas-frame.js:636 |
-| `gcWholeShift` | frontend/js/graph-canvas-frame.js:620 |
+| `gcTreePath` | frontend/js/graph-canvas-frame.js:598 |
+| `gcTreemapSeat` | frontend/js/graph-canvas-frame.js:655 |
+| `gcTreemapWidth` | frontend/js/graph-canvas-frame.js:638 |
+| `gcWholeShift` | frontend/js/graph-canvas-frame.js:622 |
 
-### frontend/js/graph-canvas-legend.js (22)
+### frontend/js/graph-canvas-legend.js (23)
 
 | Name | File:line |
 |---|---|
 | `gcFilterChip` | frontend/js/graph-canvas-legend.js:32 |
 | `gcKeyName` | frontend/js/graph-canvas-legend.js:141 |
-| `gcLegendEdgeKey` | frontend/js/graph-canvas-legend.js:380 |
-| `gcLegendRingKey` | frontend/js/graph-canvas-legend.js:455 |
-| `gcLegendSizeKey` | frontend/js/graph-canvas-legend.js:429 |
+| `gcLegendEdgeKey` | frontend/js/graph-canvas-legend.js:430 |
+| `gcLegendFoldWire` | frontend/js/graph-canvas-legend.js:215 |
+| `gcLegendRingKey` | frontend/js/graph-canvas-legend.js:512 |
+| `gcLegendSizeKey` | frontend/js/graph-canvas-legend.js:486 |
 | `gcLinkKindHidden` | frontend/js/graph-canvas-legend.js:23 |
 | `gcLinkKindRows` | frontend/js/graph-canvas-legend.js:48 |
 | `gcRenderFilterChips` | frontend/js/graph-canvas-legend.js:61 |
@@ -6728,16 +6735,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcRuleKey` | frontend/js/graph-canvas-legend.js:121 |
 | `gcRuleScale` | frontend/js/graph-canvas-legend.js:160 |
 | `gcSitsTogether` | frontend/js/graph-canvas-legend.js:148 |
-| `gcSkinColour` | frontend/js/graph-canvas-legend.js:643 |
-| `graphApplySkin` | frontend/js/graph-canvas-legend.js:636 |
-| `graphLegendRove` | frontend/js/graph-canvas-legend.js:186 |
+| `gcSkinColour` | frontend/js/graph-canvas-legend.js:700 |
+| `graphApplySkin` | frontend/js/graph-canvas-legend.js:693 |
+| `graphLegendRove` | frontend/js/graph-canvas-legend.js:236 |
 | `graphLegendWire` | frontend/js/graph-canvas-legend.js:181 |
-| `graphRenderLegend` | frontend/js/graph-canvas-legend.js:203 |
-| `graphRenderStats` | frontend/js/graph-canvas-legend.js:472 |
-| `graphRestat` | frontend/js/graph-canvas-legend.js:533 |
-| `graphShowSwitched` | frontend/js/graph-canvas-legend.js:625 |
-| `graphSyncLayoutChip` | frontend/js/graph-canvas-legend.js:541 |
-| `graphSyncTimeSlider` | frontend/js/graph-canvas-legend.js:568 |
+| `graphRenderLegend` | frontend/js/graph-canvas-legend.js:253 |
+| `graphRenderStats` | frontend/js/graph-canvas-legend.js:529 |
+| `graphRestat` | frontend/js/graph-canvas-legend.js:590 |
+| `graphShowSwitched` | frontend/js/graph-canvas-legend.js:682 |
+| `graphSyncLayoutChip` | frontend/js/graph-canvas-legend.js:598 |
+| `graphSyncTimeSlider` | frontend/js/graph-canvas-legend.js:625 |
 
 ### frontend/js/graph-canvas-motion.js (41)
 
@@ -6785,36 +6792,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcTweenFromPrior` | frontend/js/graph-canvas-motion.js:249 |
 | `gcUnframed` | frontend/js/graph-canvas-motion.js:716 |
 
-### frontend/js/graph-canvas-overlays.js (26)
+### frontend/js/graph-canvas-overlays.js (23)
 
 | Name | File:line |
 |---|---|
 | `gcAddEveryLabel` | frontend/js/graph-canvas-overlays.js:265 |
 | `gcAddMapLabels` | frontend/js/graph-canvas-overlays.js:251 |
+| `gcDotGrid` | frontend/js/graph-canvas-overlays.js:702 |
 | `gcDrawDrift` | frontend/js/graph-canvas-overlays.js:161 |
 | `gcDrawEdgeHover` | frontend/js/graph-canvas-overlays.js:181 |
-| `gcDrawLabels` | frontend/js/graph-canvas-overlays.js:313 |
-| `gcDrawLead` | frontend/js/graph-canvas-overlays.js:417 |
+| `gcDrawLabels` | frontend/js/graph-canvas-overlays.js:317 |
 | `gcDrawPill` | frontend/js/graph-canvas-overlays.js:232 |
-| `gcDrawPlates` | frontend/js/graph-canvas-overlays.js:282 |
-| `gcDrawTrace` | frontend/js/graph-canvas-overlays.js:594 |
-| `gcDupTitles` | frontend/js/graph-canvas-overlays.js:493 |
+| `gcDrawPlates` | frontend/js/graph-canvas-overlays.js:286 |
+| `gcDrawTrace` | frontend/js/graph-canvas-overlays.js:591 |
+| `gcDupTitles` | frontend/js/graph-canvas-overlays.js:483 |
 | `gcFillSparks` | frontend/js/graph-canvas-overlays.js:139 |
-| `gcLabelCut` | frontend/js/graph-canvas-overlays.js:481 |
-| `gcLabelFar` | frontend/js/graph-canvas-overlays.js:707 |
-| `gcLabelLeads` | frontend/js/graph-canvas-overlays.js:715 |
-| `gcLabelRoomCut` | frontend/js/graph-canvas-overlays.js:533 |
-| `gcLabelTail` | frontend/js/graph-canvas-overlays.js:512 |
-| `gcLabelText` | frontend/js/graph-canvas-overlays.js:546 |
-| `gcLabelWidth` | frontend/js/graph-canvas-overlays.js:448 |
-| `gcLeadHits` | frontend/js/graph-canvas-overlays.js:741 |
-| `gcLeadSpot` | frontend/js/graph-canvas-overlays.js:726 |
+| `gcKeepsPlate` | frontend/js/graph-canvas-overlays.js:278 |
+| `gcLabelCut` | frontend/js/graph-canvas-overlays.js:468 |
+| `gcLabelRoomCut` | frontend/js/graph-canvas-overlays.js:530 |
+| `gcLabelTail` | frontend/js/graph-canvas-overlays.js:502 |
+| `gcLabelText` | frontend/js/graph-canvas-overlays.js:543 |
+| `gcLabelWidth` | frontend/js/graph-canvas-overlays.js:435 |
 | `gcLinkSpark` | frontend/js/graph-canvas-overlays.js:94 |
-| `gcNamePad` | frontend/js/graph-canvas-overlays.js:277 |
+| `gcNamePad` | frontend/js/graph-canvas-overlays.js:281 |
 | `gcPlateAlpha` | frontend/js/graph-canvas-overlays.js:272 |
 | `gcQuadAt` | frontend/js/graph-canvas-overlays.js:84 |
-| `gcTraceRouteAt` | frontend/js/graph-canvas-overlays.js:668 |
-| `gcTreeCut` | frontend/js/graph-canvas-overlays.js:541 |
+| `gcTraceRouteAt` | frontend/js/graph-canvas-overlays.js:665 |
+| `gcTreeCut` | frontend/js/graph-canvas-overlays.js:538 |
 
 ### frontend/js/graph-canvas-pane.js (15)
 
@@ -7008,41 +7012,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcArrows` | frontend/js/graph-canvas.js:953 |
+| `gcArrows` | frontend/js/graph-canvas.js:930 |
 | `gcAutoFitDone` | frontend/js/graph-canvas.js:189 |
-| `gcBowPoint` | frontend/js/graph-canvas.js:967 |
-| `gcBoxLineCount` | frontend/js/graph-canvas.js:820 |
-| `gcClampBox` | frontend/js/graph-canvas.js:725 |
-| `gcClipEdge` | frontend/js/graph-canvas.js:805 |
-| `gcCurvedLinks` | frontend/js/graph-canvas.js:922 |
-| `gcEdgeLook` | frontend/js/graph-canvas.js:991 |
-| `gcEdgeStyle` | frontend/js/graph-canvas.js:1026 |
-| `gcEnsureCanvas` | frontend/js/graph-canvas.js:1076 |
-| `gcHexToRgb` | frontend/js/graph-canvas.js:1170 |
-| `gcHubSpokeMin` | frontend/js/graph-canvas.js:454 |
-| `gcIsNote` | frontend/js/graph-canvas.js:420 |
+| `gcBowPoint` | frontend/js/graph-canvas.js:944 |
+| `gcBoxLineCount` | frontend/js/graph-canvas.js:795 |
+| `gcClampBox` | frontend/js/graph-canvas.js:700 |
+| `gcClipEdge` | frontend/js/graph-canvas.js:780 |
+| `gcCurvedLinks` | frontend/js/graph-canvas.js:897 |
+| `gcEdgeLook` | frontend/js/graph-canvas.js:968 |
+| `gcEdgeStyle` | frontend/js/graph-canvas.js:1003 |
+| `gcEnsureCanvas` | frontend/js/graph-canvas.js:1053 |
+| `gcHexToRgb` | frontend/js/graph-canvas.js:1147 |
+| `gcHubSpokeMin` | frontend/js/graph-canvas.js:456 |
+| `gcIsNote` | frontend/js/graph-canvas.js:422 |
 | `gcKeyboardId` | frontend/js/graph-canvas.js:201 |
-| `gcLabelPlates` | frontend/js/graph-canvas.js:934 |
-| `gcLabelRing` | frontend/js/graph-canvas.js:704 |
-| `gcLabelZoom` | frontend/js/graph-canvas.js:941 |
-| `gcLineGrid` | frontend/js/graph-canvas.js:743 |
-| `gcLinkWidth` | frontend/js/graph-canvas.js:947 |
+| `gcLabelPlates` | frontend/js/graph-canvas.js:911 |
+| `gcLabelRing` | frontend/js/graph-canvas.js:679 |
+| `gcLabelZoom` | frontend/js/graph-canvas.js:918 |
+| `gcLineGrid` | frontend/js/graph-canvas.js:718 |
+| `gcLinkWidth` | frontend/js/graph-canvas.js:924 |
 | `gcMaxDegree` | frontend/js/graph-canvas.js:246 |
-| `gcMixRgb` | frontend/js/graph-canvas.js:1186 |
+| `gcMixRgb` | frontend/js/graph-canvas.js:1163 |
 | `gcMs` | frontend/js/graph-canvas.js:381 |
-| `gcNodeSprite` | frontend/js/graph-canvas.js:1222 |
-| `gcPaintCore` | frontend/js/graph-canvas.js:1200 |
-| `gcPlaceLabels` | frontend/js/graph-canvas.js:552 |
-| `gcPlacePill` | frontend/js/graph-canvas.js:869 |
-| `gcPruneSimilarity` | frontend/js/graph-canvas.js:492 |
+| `gcNodeSprite` | frontend/js/graph-canvas.js:1199 |
+| `gcPaintCore` | frontend/js/graph-canvas.js:1177 |
+| `gcPlaceLabels` | frontend/js/graph-canvas.js:553 |
+| `gcPlacePill` | frontend/js/graph-canvas.js:844 |
+| `gcPruneSimilarity` | frontend/js/graph-canvas.js:494 |
 | `gcRadius` | frontend/js/graph-canvas.js:266 |
 | `gcReadTokens` | frontend/js/graph-canvas.js:342 |
-| `gcResize` | frontend/js/graph-canvas.js:1039 |
-| `gcRimShare` | frontend/js/graph-canvas.js:1195 |
+| `gcResize` | frontend/js/graph-canvas.js:1016 |
+| `gcRimShare` | frontend/js/graph-canvas.js:1172 |
 | `gcSetAutoFitDone` | frontend/js/graph-canvas.js:193 |
 | `gcSetHovered` | frontend/js/graph-canvas.js:205 |
-| `gcSimilarityBand` | frontend/js/graph-canvas.js:535 |
-| `gcSimilarityCutoff` | frontend/js/graph-canvas.js:900 |
+| `gcSimilarityBand` | frontend/js/graph-canvas.js:537 |
+| `gcSimilarityCutoff` | frontend/js/graph-canvas.js:875 |
 | `gcStill` | frontend/js/graph-canvas.js:391 |
 | `gcSurface` | frontend/js/graph-canvas.js:37 |
 | `gcThemeChanged` | frontend/js/graph-canvas.js:370 |
@@ -7051,13 +7055,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `clearChordInv` | frontend/js/graph-clearance-worker.js:303 |
-| `clearCurve` | frontend/js/graph-clearance-worker.js:269 |
-| `clearNearest` | frontend/js/graph-clearance-worker.js:310 |
-| `clearPush` | frontend/js/graph-clearance-worker.js:341 |
-| `clearSplitTurn` | frontend/js/graph-clearance-worker.js:374 |
-| `clearanceForce` | frontend/js/graph-clearance-worker.js:380 |
-| `orbitForce` | frontend/js/graph-clearance-worker.js:201 |
+| `clearChordInv` | frontend/js/graph-clearance-worker.js:307 |
+| `clearCurve` | frontend/js/graph-clearance-worker.js:273 |
+| `clearNearest` | frontend/js/graph-clearance-worker.js:314 |
+| `clearPush` | frontend/js/graph-clearance-worker.js:345 |
+| `clearSplitTurn` | frontend/js/graph-clearance-worker.js:378 |
+| `clearanceForce` | frontend/js/graph-clearance-worker.js:384 |
+| `orbitForce` | frontend/js/graph-clearance-worker.js:205 |
 | `orbitRadiusAt` | frontend/js/graph-clearance-worker.js:70 |
 | `orbitReach` | frontend/js/graph-clearance-worker.js:37 |
 | `orbitUpdate` | frontend/js/graph-clearance-worker.js:143 |
@@ -7434,9 +7438,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `alphaDecayFor` | frontend/js/graph-worker.js:136 |
-| `calmPass` | frontend/js/graph-worker.js:1422 |
+| `calmPass` | frontend/js/graph-worker.js:1424 |
 | `carryForce` | frontend/js/graph-worker.js:699 |
-| `clampToWorld` | frontend/js/graph-worker.js:1227 |
+| `clampToWorld` | frontend/js/graph-worker.js:1229 |
 | `collidePadFor` | frontend/js/graph-worker.js:1015 |
 | `collideRadius` | frontend/js/graph-worker.js:1023 |
 | `dragHeat` | frontend/js/graph-worker.js:839 |
@@ -7445,8 +7449,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `introCancel` | frontend/js/graph-worker.js:984 |
 | `introInto` | frontend/js/graph-worker.js:903 |
 | `introStep` | frontend/js/graph-worker.js:973 |
-| `loop` | frontend/js/graph-worker.js:1281 |
-| `loopYield` | frontend/js/graph-worker.js:1394 |
+| `loop` | frontend/js/graph-worker.js:1283 |
+| `loopYield` | frontend/js/graph-worker.js:1396 |
 | `markFollowers` | frontend/js/graph-worker.js:682 |
 | `nudgeBumped` | frontend/js/graph-worker.js:811 |
 | `nudgeEnd` | frontend/js/graph-worker.js:793 |
@@ -7462,15 +7466,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `pendingSnap` | frontend/js/graph-worker.js:1111 |
 | `pendingStart` | frontend/js/graph-worker.js:1132 |
 | `pendingStep` | frontend/js/graph-worker.js:1176 |
-| `post` | frontend/js/graph-worker.js:1236 |
+| `post` | frontend/js/graph-worker.js:1238 |
 | `quadCharge` | frontend/js/graph-worker.js:338 |
 | `quadCollide` | frontend/js/graph-worker.js:526 |
-| `run` | frontend/js/graph-worker.js:1443 |
+| `run` | frontend/js/graph-worker.js:1445 |
 | `settleGlideCancel` | frontend/js/graph-worker.js:1079 |
 | `settleGlideFrom` | frontend/js/graph-worker.js:1044 |
 | `settleGlideStep` | frontend/js/graph-worker.js:1064 |
 | `smoothstep` | frontend/js/graph-worker.js:1060 |
-| `stopLoop` | frontend/js/graph-worker.js:1270 |
+| `stopLoop` | frontend/js/graph-worker.js:1272 |
 | `tickOnce` | frontend/js/graph-worker.js:639 |
 
 ### frontend/js/graph.js (20)
@@ -14213,7 +14217,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `storable` | frontend/sw.js:65 |
 | `takeShare` | frontend/sw.js:130 |
 
-## Frontend ids (3141)
+## Frontend ids (3142)
 
 Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted by id.
 
@@ -15223,27 +15227,27 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `goals-show` | frontend/surfaces/notes.html:966 |
 | `goals-term` | frontend/surfaces/notes.html:972 |
 | `graph-add-node` | frontend/surfaces/graph.html:126 |
-| `graph-arrows` | frontend/surfaces/graph.html:580 |
+| `graph-arrows` | frontend/surfaces/graph.html:581 |
 | `graph-attachments` | frontend/surfaces/graph.html:438 |
-| `graph-autofit` | frontend/surfaces/graph.html:584 |
-| `graph-box` | frontend/surfaces/graph.html:731 |
-| `graph-canvas` | frontend/surfaces/graph.html:757 |
+| `graph-autofit` | frontend/surfaces/graph.html:585 |
+| `graph-box` | frontend/surfaces/graph.html:733 |
+| `graph-canvas` | frontend/surfaces/graph.html:759 |
 | `graph-card` | frontend/surfaces/graph.html:1 |
-| `graph-card-on` | frontend/surfaces/graph.html:564 |
+| `graph-card-on` | frontend/surfaces/graph.html:565 |
 | `graph-colour` | frontend/surfaces/graph.html:280 |
 | `graph-colour-label` | frontend/surfaces/graph.html:279 |
 | `graph-concept-maps` | frontend/surfaces/graph.html:74 |
-| `graph-curved` | frontend/surfaces/graph.html:568 |
+| `graph-curved` | frontend/surfaces/graph.html:569 |
 | `graph-display` | frontend/surfaces/graph.html:530 |
 | `graph-display-help` | frontend/surfaces/graph.html:532 |
 | `graph-display-label` | frontend/surfaces/graph.html:531 |
 | `graph-documents` | frontend/surfaces/graph.html:421 |
-| `graph-empty` | frontend/surfaces/graph.html:844 |
-| `graph-empty-emblem` | frontend/surfaces/graph.html:850 |
-| `graph-empty-filtered` | frontend/surfaces/graph.html:864 |
-| `graph-empty-filtered-why` | frontend/surfaces/graph.html:866 |
-| `graph-empty-fresh` | frontend/surfaces/graph.html:856 |
-| `graph-empty-show-all` | frontend/surfaces/graph.html:867 |
+| `graph-empty` | frontend/surfaces/graph.html:846 |
+| `graph-empty-emblem` | frontend/surfaces/graph.html:852 |
+| `graph-empty-filtered` | frontend/surfaces/graph.html:866 |
+| `graph-empty-filtered-why` | frontend/surfaces/graph.html:868 |
+| `graph-empty-fresh` | frontend/surfaces/graph.html:858 |
+| `graph-empty-show-all` | frontend/surfaces/graph.html:869 |
 | `graph-entities` | frontend/surfaces/graph.html:417 |
 | `graph-export-png` | frontend/surfaces/graph.html:123 |
 | `graph-filter-help` | frontend/surfaces/graph.html:460 |
@@ -15255,9 +15259,9 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `graph-focus-neighbours` | frontend/surfaces/graph.html:354 |
 | `graph-focus-out` | frontend/surfaces/graph.html:350 |
 | `graph-focus-section` | frontend/surfaces/graph.html:335 |
-| `graph-fullscreen` | frontend/surfaces/graph.html:842 |
-| `graph-gravity` | frontend/surfaces/graph.html:645 |
-| `graph-group` | frontend/surfaces/graph.html:667 |
+| `graph-fullscreen` | frontend/surfaces/graph.html:844 |
+| `graph-gravity` | frontend/surfaces/graph.html:646 |
+| `graph-group` | frontend/surfaces/graph.html:668 |
 | `graph-group-add` | frontend/surfaces/graph.html:518 |
 | `graph-group-query` | frontend/surfaces/graph.html:515 |
 | `graph-groups` | frontend/surfaces/graph.html:521 |
@@ -15268,44 +15272,45 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `graph-help-toggle` | frontend/surfaces/graph.html:81 |
 | `graph-hide-orphans` | frontend/surfaces/graph.html:446 |
 | `graph-highlight-clear` | frontend/surfaces/graph.html:64 |
-| `graph-label-fade` | frontend/surfaces/graph.html:589 |
-| `graph-label-plates` | frontend/surfaces/graph.html:576 |
-| `graph-labels` | frontend/surfaces/graph.html:560 |
+| `graph-label-fade` | frontend/surfaces/graph.html:590 |
+| `graph-label-plates` | frontend/surfaces/graph.html:577 |
+| `graph-labels` | frontend/surfaces/graph.html:561 |
 | `graph-layout` | frontend/surfaces/graph.html:223 |
 | `graph-layout-chip` | frontend/surfaces/graph.html:49 |
 | `graph-layout-help` | frontend/surfaces/graph.html:241 |
 | `graph-layout-label` | frontend/surfaces/graph.html:213 |
-| `graph-legend` | frontend/surfaces/graph.html:729 |
+| `graph-legend` | frontend/surfaces/graph.html:730 |
+| `graph-legend-more` | frontend/surfaces/graph.html:731 |
 | `graph-legend-toggle` | frontend/surfaces/graph.html:323 |
-| `graph-length-score` | frontend/surfaces/graph.html:661 |
-| `graph-link-force` | frontend/surfaces/graph.html:655 |
+| `graph-length-score` | frontend/surfaces/graph.html:662 |
+| `graph-link-force` | frontend/surfaces/graph.html:656 |
 | `graph-link-kinds` | frontend/surfaces/graph.html:477 |
-| `graph-link-width` | frontend/surfaces/graph.html:594 |
+| `graph-link-width` | frontend/surfaces/graph.html:595 |
 | `graph-maps` | frontend/surfaces/graph.html:430 |
-| `graph-minimap` | frontend/surfaces/graph.html:734 |
-| `graph-minimap-corner` | frontend/surfaces/graph.html:599 |
-| `graph-minimap-dots` | frontend/surfaces/graph.html:749 |
-| `graph-minimap-edges` | frontend/surfaces/graph.html:748 |
-| `graph-minimap-frame` | frontend/surfaces/graph.html:751 |
-| `graph-minimap-here` | frontend/surfaces/graph.html:750 |
-| `graph-minimap-size` | frontend/surfaces/graph.html:610 |
-| `graph-minimap-svg` | frontend/surfaces/graph.html:746 |
-| `graph-minimap-toggle` | frontend/surfaces/graph.html:737 |
+| `graph-minimap` | frontend/surfaces/graph.html:736 |
+| `graph-minimap-corner` | frontend/surfaces/graph.html:600 |
+| `graph-minimap-dots` | frontend/surfaces/graph.html:751 |
+| `graph-minimap-edges` | frontend/surfaces/graph.html:750 |
+| `graph-minimap-frame` | frontend/surfaces/graph.html:753 |
+| `graph-minimap-here` | frontend/surfaces/graph.html:752 |
+| `graph-minimap-size` | frontend/surfaces/graph.html:611 |
+| `graph-minimap-svg` | frontend/surfaces/graph.html:748 |
+| `graph-minimap-toggle` | frontend/surfaces/graph.html:739 |
 | `graph-more-menu` | frontend/surfaces/graph.html:104 |
-| `graph-nebula` | frontend/surfaces/graph.html:572 |
-| `graph-new` | frontend/surfaces/graph.html:809 |
-| `graph-new-close` | frontend/surfaces/graph.html:818 |
-| `graph-new-content` | frontend/surfaces/graph.html:828 |
-| `graph-new-help` | frontend/surfaces/graph.html:821 |
-| `graph-new-hint` | frontend/surfaces/graph.html:825 |
-| `graph-new-note-title` | frontend/surfaces/graph.html:826 |
-| `graph-new-private` | frontend/surfaces/graph.html:834 |
-| `graph-new-save` | frontend/surfaces/graph.html:835 |
-| `graph-new-status` | frontend/surfaces/graph.html:833 |
-| `graph-new-tags` | frontend/surfaces/graph.html:830 |
-| `graph-new-title` | frontend/surfaces/graph.html:812 |
+| `graph-nebula` | frontend/surfaces/graph.html:573 |
+| `graph-new` | frontend/surfaces/graph.html:811 |
+| `graph-new-close` | frontend/surfaces/graph.html:820 |
+| `graph-new-content` | frontend/surfaces/graph.html:830 |
+| `graph-new-help` | frontend/surfaces/graph.html:823 |
+| `graph-new-hint` | frontend/surfaces/graph.html:827 |
+| `graph-new-note-title` | frontend/surfaces/graph.html:828 |
+| `graph-new-private` | frontend/surfaces/graph.html:836 |
+| `graph-new-save` | frontend/surfaces/graph.html:837 |
+| `graph-new-status` | frontend/surfaces/graph.html:835 |
+| `graph-new-tags` | frontend/surfaces/graph.html:832 |
+| `graph-new-title` | frontend/surfaces/graph.html:814 |
 | `graph-options` | frontend/surfaces/graph.html:193 |
-| `graph-options-reset` | frontend/surfaces/graph.html:692 |
+| `graph-options-reset` | frontend/surfaces/graph.html:693 |
 | `graph-options-toggle` | frontend/surfaces/graph.html:76 |
 | `graph-pane` | frontend/surfaces/notes.html:39 |
 | `graph-pane-body` | frontend/surfaces/notes.html:56 |
@@ -15320,28 +15325,28 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `graph-pane-options` | frontend/surfaces/notes.html:63 |
 | `graph-pane-out` | frontend/surfaces/notes.html:77 |
 | `graph-pane-toggle` | frontend/surfaces/notes.html:42 |
-| `graph-physics` | frontend/surfaces/graph.html:623 |
-| `graph-physics-help` | frontend/surfaces/graph.html:632 |
-| `graph-physics-label` | frontend/surfaces/graph.html:631 |
-| `graph-popup` | frontend/surfaces/graph.html:759 |
-| `graph-popup-actions` | frontend/surfaces/graph.html:804 |
-| `graph-popup-category` | frontend/surfaces/graph.html:766 |
-| `graph-popup-close` | frontend/surfaces/graph.html:774 |
-| `graph-popup-confidence` | frontend/surfaces/graph.html:766 |
-| `graph-popup-content` | frontend/surfaces/graph.html:781 |
-| `graph-popup-grow` | frontend/surfaces/graph.html:773 |
-| `graph-popup-info` | frontend/surfaces/graph.html:766 |
-| `graph-popup-media` | frontend/surfaces/graph.html:784 |
-| `graph-popup-props` | frontend/surfaces/graph.html:795 |
-| `graph-popup-save` | frontend/surfaces/graph.html:771 |
-| `graph-popup-saverow` | frontend/surfaces/graph.html:800 |
-| `graph-popup-status` | frontend/surfaces/graph.html:801 |
-| `graph-popup-tags` | frontend/surfaces/graph.html:793 |
-| `graph-popup-title` | frontend/surfaces/graph.html:765 |
-| `graph-popup-topic` | frontend/surfaces/graph.html:790 |
+| `graph-physics` | frontend/surfaces/graph.html:624 |
+| `graph-physics-help` | frontend/surfaces/graph.html:633 |
+| `graph-physics-label` | frontend/surfaces/graph.html:632 |
+| `graph-popup` | frontend/surfaces/graph.html:761 |
+| `graph-popup-actions` | frontend/surfaces/graph.html:806 |
+| `graph-popup-category` | frontend/surfaces/graph.html:768 |
+| `graph-popup-close` | frontend/surfaces/graph.html:776 |
+| `graph-popup-confidence` | frontend/surfaces/graph.html:768 |
+| `graph-popup-content` | frontend/surfaces/graph.html:783 |
+| `graph-popup-grow` | frontend/surfaces/graph.html:775 |
+| `graph-popup-info` | frontend/surfaces/graph.html:768 |
+| `graph-popup-media` | frontend/surfaces/graph.html:786 |
+| `graph-popup-props` | frontend/surfaces/graph.html:797 |
+| `graph-popup-save` | frontend/surfaces/graph.html:773 |
+| `graph-popup-saverow` | frontend/surfaces/graph.html:802 |
+| `graph-popup-status` | frontend/surfaces/graph.html:803 |
+| `graph-popup-tags` | frontend/surfaces/graph.html:795 |
+| `graph-popup-title` | frontend/surfaces/graph.html:767 |
+| `graph-popup-topic` | frontend/surfaces/graph.html:792 |
 | `graph-prop-chips` | frontend/surfaces/graph.html:479 |
 | `graph-refresh` | frontend/surfaces/graph.html:120 |
-| `graph-reshuffle` | frontend/surfaces/graph.html:671 |
+| `graph-reshuffle` | frontend/surfaces/graph.html:672 |
 | `graph-search` | frontend/surfaces/graph.html:55 |
 | `graph-search-count` | frontend/surfaces/graph.html:58 |
 | `graph-search-hidden` | frontend/surfaces/graph.html:61 |
@@ -15367,10 +15372,10 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `graph-similarity-min-row` | frontend/surfaces/graph.html:316 |
 | `graph-size` | frontend/surfaces/graph.html:299 |
 | `graph-size-label` | frontend/surfaces/graph.html:298 |
-| `graph-skin` | frontend/surfaces/graph.html:550 |
-| `graph-skin-label` | frontend/surfaces/graph.html:549 |
-| `graph-skin-row` | frontend/surfaces/graph.html:548 |
-| `graph-spread` | frontend/surfaces/graph.html:650 |
+| `graph-skin` | frontend/surfaces/graph.html:551 |
+| `graph-skin-label` | frontend/surfaces/graph.html:550 |
+| `graph-skin-row` | frontend/surfaces/graph.html:549 |
+| `graph-spread` | frontend/surfaces/graph.html:651 |
 | `graph-stats` | frontend/surfaces/graph.html:44 |
 | `graph-tags` | frontend/surfaces/graph.html:434 |
 | `graph-tess-look` | frontend/surfaces/graph.html:258 |
@@ -15380,11 +15385,11 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `graph-time-play` | frontend/surfaces/graph.html:471 |
 | `graph-time-slider` | frontend/surfaces/graph.html:473 |
 | `graph-toggle-group` | frontend/surfaces/graph.html:373 |
-| `graph-topic` | frontend/surfaces/graph.html:714 |
-| `graph-trace` | frontend/surfaces/graph.html:704 |
-| `graph-trace-clear` | frontend/surfaces/graph.html:709 |
-| `graph-trace-ends` | frontend/surfaces/graph.html:707 |
-| `graph-trace-result` | frontend/surfaces/graph.html:708 |
+| `graph-topic` | frontend/surfaces/graph.html:715 |
+| `graph-trace` | frontend/surfaces/graph.html:705 |
+| `graph-trace-clear` | frontend/surfaces/graph.html:710 |
+| `graph-trace-ends` | frontend/surfaces/graph.html:708 |
+| `graph-trace-result` | frontend/surfaces/graph.html:709 |
 | `graph-trace-toggle` | frontend/surfaces/graph.html:114 |
 | `graph-unpin-all-menu` | frontend/surfaces/graph.html:121 |
 | `graph-unresolved` | frontend/surfaces/graph.html:442 |
@@ -15394,10 +15399,10 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `graph-view-save` | frontend/surfaces/graph.html:116 |
 | `graph-view-section` | frontend/surfaces/graph.html:204 |
 | `graph-views-section` | frontend/surfaces/graph.html:110 |
-| `graph-zoom` | frontend/surfaces/graph.html:838 |
-| `graph-zoom-fit` | frontend/surfaces/graph.html:841 |
-| `graph-zoom-in` | frontend/surfaces/graph.html:840 |
-| `graph-zoom-out` | frontend/surfaces/graph.html:839 |
+| `graph-zoom` | frontend/surfaces/graph.html:840 |
+| `graph-zoom-fit` | frontend/surfaces/graph.html:843 |
+| `graph-zoom-in` | frontend/surfaces/graph.html:842 |
+| `graph-zoom-out` | frontend/surfaces/graph.html:841 |
 | `guide-body` | frontend/surfaces/settings.html:1357 |
 | `guide-examples` | frontend/surfaces/settings.html:1360 |
 | `guide-fold` | frontend/surfaces/settings.html:1347 |
@@ -15661,7 +15666,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `library-view-recordings` | frontend/surfaces/library.html:2804 |
 | `library-view-skills` | frontend/surfaces/library.html:308 |
 | `library-view-whiteboard` | frontend/surfaces/library.html:389 |
-| `link-suggest-btn` | frontend/surfaces/graph.html:690 |
+| `link-suggest-btn` | frontend/surfaces/graph.html:691 |
 | `live-region` | frontend/index.html:2277 |
 | `llm-base-url` | frontend/surfaces/settings.html:83 |
 | `llm-privacy-warning` | frontend/surfaces/settings.html:121 |
@@ -17669,7 +17674,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | motion: a list settles in where its skeleton was (2026-10-05) | frontend/css/07-whiteboard-misc.css:14526 |
 | motion: a menu or popover grows from what opened it (INBOX 103, 2026-10-05) | frontend/css/09-editor.css:1263 |
 | motion: a menu that hangs off a button grows from it (INBOX 1565) | frontend/css/ui-reveal-lazy.css:49 |
-| motion: a note's hover card fades and grows from its dot | frontend/css/graph-lazy.css:564 |
+| motion: a note's hover card fades and grows from its dot | frontend/css/graph-lazy.css:563 |
 | motion: a page arrives (INBOX 459 (2), 580) | frontend/css/07-whiteboard-misc.css:14673 |
 | motion: a panel or bar that a click shows fades in (INBOX 1565) | frontend/css/ui-reveal-lazy.css:8 |
 | motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:16928 |
@@ -17970,7 +17975,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/forced-colors-lazy.css | 56 |
 | frontend/css/glass-controls-lazy.css | 23 |
 | frontend/css/goals-lazy.css | 473 |
-| frontend/css/graph-lazy.css | 964 |
+| frontend/css/graph-lazy.css | 973 |
 | frontend/css/help-chat-lazy.css | 38 |
 | frontend/css/icon-picker.css | 175 |
 | frontend/css/improve-lazy.css | 110 |
@@ -42604,7 +42609,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34790)
+## Tests (34796)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44931,6 +44936,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_attachment_click.py | 2 |
 | tests/test_graph_band_pixels_1778.py | 3 |
 | tests/test_graph_cache_single_flight_626.py | 3 |
+| tests/test_graph_calm_1222.py | 8 |
 | tests/test_graph_centrality_slot.py | 3 |
 | tests/test_graph_clearance_corridor_1029.py | 2 |
 | tests/test_graph_clearance_split.py | 1 |
@@ -44993,7 +44999,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_label_clarity.py | 10 |
 | tests/test_graph_label_frame_pf10.py | 7 |
 | tests/test_graph_label_layers.py | 1 |
-| tests/test_graph_label_leaders.py | 5 |
+| tests/test_graph_label_leaders.py | 4 |
 | tests/test_graph_label_room_l61.py | 3 |
 | tests/test_graph_label_text_kept_l129.py | 2 |
 | tests/test_graph_landmark_order.py | 3 |
@@ -45114,7 +45120,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_trace_unpick.py | 6 |
 | tests/test_graph_tree_fit_names_1800.py | 2 |
 | tests/test_graph_tree_fit_race_94.py | 3 |
-| tests/test_graph_tree_names_l96.py | 2 |
+| tests/test_graph_tree_names_l96.py | 1 |
 | tests/test_graph_tree_opening_frame_1222.py | 5 |
 | tests/test_graph_tree_reads_1222.py | 5 |
 | tests/test_graph_tree_refit_1213.py | 2 |
@@ -47884,7 +47890,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_zoom_wheel_delta.py | 3 |
 | tests/test_zoom_wrap_1717.py | 20 |
 
-## Plan headings (683)
+## Plan headings (684)
 
 Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, except the HISTORY.md archive. Sorted by heading.
 
@@ -48230,6 +48236,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Decision made, 2026-10-11: a drag moves, a double-click pins | docs/roadmap/GRAPH_PLAN.md:267 |
 | Decision made, 2026-10-11: the drawn map is for reading | docs/roadmap/GRAPH_PLAN.md:322 |
 | Decision made, 2026-10-26: a landscape map is laid out landscape, a hub's lines are rays | docs/roadmap/GRAPH_PLAN.md:624 |
+| Decision made, 2026-12-22: the map at rest is quiet, and a bare dot is not a fault | docs/roadmap/GRAPH_PLAN.md:628 |
 | Decisions made | docs/roadmap/MINDMAP_PLAN.md:838 |
 | Decisions made | docs/roadmap/UI_MODERNISATION_PLAN.md:70 |
 | Decisions made | docs/roadmap/UI_MODERNISATION_PLAN.md:825 |
@@ -48247,7 +48254,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Deepened 2026-10-10: statistics (Brief 72b, decision 71) | docs/roadmap/UI_MODERNISATION_PLAN.md:1071 |
 | Deepened 2026-10-10: the command palette and Find anything (Brief 72b, decision 71) | docs/roadmap/UI_MODERNISATION_PLAN.md:1128 |
 | Deepened 2026-10-10: utilities (Brief 72b, decision 71) | docs/roadmap/UI_MODERNISATION_PLAN.md:1102 |
-| Design brief: the Subway layout (L-graph-116, 2026-12-20) | docs/roadmap/GRAPH_PLAN.md:643 |
+| Design brief: the Subway layout (L-graph-116, 2026-12-20) | docs/roadmap/GRAPH_PLAN.md:653 |
 | Design requests | docs/roadmap/CHAT_PLAN.md:821 |
 | Design requests | docs/roadmap/DOCUMENTS_PLAN.md:1221 |
 | Design requests | docs/roadmap/UI_MODERNISATION_PLAN.md:902 |
@@ -48290,12 +48297,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:232 |
+| Needs hardware | docs/roadmap/LEDGER.md:238 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:221 |
+| Owner calls | docs/roadmap/LEDGER.md:227 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -48433,7 +48440,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-10-27 (speed and smoothness, 1415) | docs/roadmap/UI_MODERNISATION_PLAN.md:1184 |
 | Placed from INBOX, 2026-10-29 (1435 Appearance panel, 1436 sketch and noise art) | docs/roadmap/UI_MODERNISATION_PLAN.md:1188 |
 | Placed from INBOX, 2026-10-30 | docs/roadmap/WHITEBOARD_PLAN.md:1378 |
-| Placed from INBOX, 2026-10-31 | docs/roadmap/GRAPH_PLAN.md:628 |
+| Placed from INBOX, 2026-10-31 | docs/roadmap/GRAPH_PLAN.md:638 |
 | Placed from INBOX, 2026-10-31 | docs/roadmap/UI_MODERNISATION_PLAN.md:1194 |
 | Placed from INBOX, 2026-10-31 | docs/roadmap/WHITEBOARD_PLAN.md:1382 |
 | Placed from INBOX, 2026-11-01 (1510(a), the draw.io Format panel gap list; board-1101) | docs/roadmap/WHITEBOARD_PLAN.md:1386 |
@@ -48445,7 +48452,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-11-04 | docs/roadmap/MINDMAP_PLAN.md:1794 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/WHITEBOARD_PLAN.md:1402 |
 | Placed from INBOX, 2026-11-04 (1657, what the two lag rounds left) | docs/roadmap/UI_MODERNISATION_PLAN.md:1198 |
-| Placed from INBOX, 2026-11-04 (audit Rank 36, hover decision) | docs/roadmap/GRAPH_PLAN.md:632 |
+| Placed from INBOX, 2026-11-04 (audit Rank 36, hover decision) | docs/roadmap/GRAPH_PLAN.md:642 |
 | Placed from INBOX, 2026-11-05 (the Ask columns and folds) | docs/roadmap/CHAT_PLAN.md:1860 |
 | Placed from INBOX, 2026-11-07 (room for 1694) | docs/roadmap/CHAT_PLAN.md:1871 |
 | Placed from INBOX, 2026-11-08 | docs/roadmap/UI_MODERNISATION_PLAN.md:1206 |
@@ -48463,7 +48470,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from W34, 2026-11-11 (gap5: model-facts rows, sized) | docs/roadmap/CHAT_PLAN.md:1882 |
 | Placed from W34, 2026-11-11 (gap5: open board rows, sized) | docs/roadmap/WHITEBOARD_PLAN.md:1408 |
 | Placed from W34, 2026-11-11 (gap5: open perf and tooling rows, sized) | docs/roadmap/UI_MODERNISATION_PLAN.md:1214 |
-| Placed from W34, 2026-11-11 (gap5: the open graph rows, sized) | docs/roadmap/GRAPH_PLAN.md:637 |
+| Placed from W34, 2026-11-11 (gap5: the open graph rows, sized) | docs/roadmap/GRAPH_PLAN.md:647 |
 | Placed from review, 2026-10-27 (counted answers, `fact_check.keeps`) | docs/roadmap/BACKLOG.md:469 |
 | Placed from the guide round, 2026-10-27 (INBOX 1414 follow-ups) | docs/roadmap/BACKLOG.md:475 |
 | Placed from the owner's list, 2026-10-10 | docs/roadmap/BACKLOG.md:421 |
@@ -48478,7 +48485,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1852 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:452 |
+| Plan session briefs | docs/roadmap/LEDGER.md:458 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -48535,28 +48542,28 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:535 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:60 |
-| chat | docs/roadmap/LEDGER.md:468 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:552 |
-| documents | docs/roadmap/LEDGER.md:80 |
-| documents | docs/roadmap/LEDGER.md:106 |
-| documents | docs/roadmap/LEDGER.md:492 |
-| general | docs/roadmap/LEDGER.md:136 |
+| chat | docs/roadmap/LEDGER.md:66 |
+| chat | docs/roadmap/LEDGER.md:474 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:558 |
+| documents | docs/roadmap/LEDGER.md:86 |
+| documents | docs/roadmap/LEDGER.md:112 |
+| documents | docs/roadmap/LEDGER.md:498 |
+| general | docs/roadmap/LEDGER.md:142 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:456 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:564 |
+| graph | docs/roadmap/LEDGER.md:462 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:570 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
-| mindmap | docs/roadmap/LEDGER.md:100 |
-| mindmap | docs/roadmap/LEDGER.md:108 |
-| mindmap | docs/roadmap/LEDGER.md:504 |
-| timeline | docs/roadmap/LEDGER.md:130 |
-| timeline | docs/roadmap/LEDGER.md:528 |
-| ui-modernisation | docs/roadmap/LEDGER.md:110 |
-| ui-modernisation | docs/roadmap/LEDGER.md:516 |
-| whiteboard | docs/roadmap/LEDGER.md:75 |
-| whiteboard | docs/roadmap/LEDGER.md:480 |
-| world-class | docs/roadmap/LEDGER.md:132 |
-| world-class | docs/roadmap/LEDGER.md:540 |
+| mindmap | docs/roadmap/LEDGER.md:106 |
+| mindmap | docs/roadmap/LEDGER.md:114 |
+| mindmap | docs/roadmap/LEDGER.md:510 |
+| timeline | docs/roadmap/LEDGER.md:136 |
+| timeline | docs/roadmap/LEDGER.md:534 |
+| ui-modernisation | docs/roadmap/LEDGER.md:116 |
+| ui-modernisation | docs/roadmap/LEDGER.md:522 |
+| whiteboard | docs/roadmap/LEDGER.md:81 |
+| whiteboard | docs/roadmap/LEDGER.md:486 |
+| world-class | docs/roadmap/LEDGER.md:138 |
+| world-class | docs/roadmap/LEDGER.md:546 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

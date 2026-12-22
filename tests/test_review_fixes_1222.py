@@ -52,11 +52,12 @@ def _js(name: str) -> str:
 
 
 def test_a_small_map_names_fewer_notes_and_draws_no_leaders():
-    """25 names and their leaders over a 706x333 map hid the dots they named (measured at 720x450: 8 now)."""
+    """25 names and their leaders over a 706x333 map hid the dots they named (measured at 720x450: 8 now). The small
+    map's own rule went the same day: no map at any size draws a leader (GRAPH_PLAN, "the map at rest is quiet")."""
     more = _js("graph-canvas-frame-more.js")
     assert "Math.floor((s.dims.w * s.dims.h) / 28000)" in more and "Math.min(room, big || grouped" in more
-    assert "const near = s.dims.w * s.dims.h < 380000;" in more
-    assert "if (!mine || box.near) return null;" in _js("graph-canvas-overlays.js")
+    for path in sorted((ROOT / "frontend/js").glob("graph-canvas*.js")):
+        assert "gcLabelFar" not in path.read_text(encoding="utf-8"), f"{path.name} leads a name out again"
 
 
 def test_a_phones_graph_search_shows_the_words_typed():

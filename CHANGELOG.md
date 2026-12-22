@@ -68,6 +68,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Goals: Undo of a deleted goal (the notice, Ctrl+Z or Chat) puts it back in its place with its ticks and note links; it came back on top with no links.
 - Tasks and Goals: Undo (the notice or Ctrl+Z) puts the focus back on the row or card it brought back; it fell to the page.
 - Tasks: a repeat said without a time ("every friday") in the add line is kept, due at nine on its first day; it was dropped with its words.
+- Graph: at rest only names that fit beside their own dot are drawn, best-linked and pinned first (15 of 42 on a 1280 map, 39 before), none over a line or another dot; zoom, hover, focus and Text fade bring the rest.
+- Graph: the grey leader lines from a name to its dot are gone; they read as links.
+- Graph: Label backgrounds starts off, so a name is text with a soft edge, not a box; a choice you made is kept.
+- Graph: the settled Force map fills the shape of the free canvas (79% of a 1280 map's width, 34% before) and keeps it while you drag.
+- Graph: the key is one row; what does not fit folds behind N more, which opens it upward (Escape closes).
+- Graph: links are drawn thinner, and Text fade no longer shrinks the dots.
+- Graph: a category's unlinked notes stand in a block beside it; with a dozen categories nine of them stood in a column half the map high (120 notes now open at about 0.6x, 0.46x before).
+- Graph: the key's lines match the map's (a link in its category's colours, a line between categories in grey), and a favourite's ring stands clear of its dot.
+- Graph: a name no longer ends in half a word, and a shortened one does not stop on "to the".
+- Graph: the key is a named group for a screen reader, and the map's spoken keys include N (step through a note's links).
 - Graph: the Tree draws each category as a bracket with its notes in named columns, so no line runs through another note's dot (71 did on a 51-note notebook); a reply's line is dashed, and every dot with room has its name (63 of 63 at 1440x900, 22 before).
 - Graph: past a whole fit the Tree pans at the zoom its names are read at (0.5), and a short shared-start name no longer shows two ellipses.
 - Graph: the Options and Help panels float over the map in every layout; no fit counts them, so a layout picked with Options open is framed the same as with it shut (tree sat 174 px left and kept it).

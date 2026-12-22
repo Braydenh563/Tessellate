@@ -133,8 +133,10 @@ def test_links_wear_their_category_and_curve_by_default():
     # Restored when graph.js loads, not only by the SVG render the canvas
     # path never runs (a stored "off" came back on after a reload).
     stored = graph[graph.index("const GRAPH_STORED_SWITCHES") :].split("\n", 1)[0]
-    for box in ("graph-curved", "graph-label-plates", "graph-nebula", "graph-length-score", "graph-group"):
+    for box in ("graph-curved", "graph-nebula", "graph-length-score", "graph-group"):
         assert f'"{box}"' in stored, box
+    # Off unless asked for since 2026-12-22 (a box behind every name: "looks really busy again").
+    assert '"graph-label-plates"' in graph[graph.index("const GRAPH_STORED_OFF") :].split("\n", 1)[0]
     assert "if (box) box.checked = prefs.get(id, null) !== \"0\";" in graph
     assert "\ngraphRestoreSwitches();\n" in graph
     assert 'id="graph-curved" checked' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -199,16 +201,17 @@ def test_names_stand_on_a_plate_and_the_palette_is_calmer():
 
 
 def test_label_backgrounds_are_a_switch_and_off_is_the_old_halo():
-    """The owner: "can we make the dark background behind the graph labels
+    """Off by default since 2026-12-22 ("my graph looks really busy again": 42 names, each in a dark box); a stored
+    choice is kept. The owner: "can we make the dark background behind the graph labels
     togglable??". On: the plate. Off: the 3px card-coloured halo; the
     placement (clear of lines) is the same either way."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     fold = html[html.index('id="graph-display"') : html.index("</details>", html.index('id="graph-display"'))]
-    assert 'id="graph-label-plates" checked' in fold
+    assert 'id="graph-label-plates"' in fold and 'id="graph-label-plates" checked' not in fold
     for moved in ("graph-labels", "graph-curved", "graph-nebula"):
         assert f'id="{moved}"' in fold, moved
     canvas = canvas_text()
-    assert 'prefs.get("graph-label-plates", null) !== "0"' in canvas
+    assert 'prefs.get("graph-label-plates", null) === "1"' in canvas
     draw = canvas[canvas.index("function gcDrawLabels") :]
     draw = draw[: draw.index("\n}\n")]
     assert "const plates = gcLabelPlates(s);" in draw
@@ -219,5 +222,5 @@ def test_label_backgrounds_are_a_switch_and_off_is_the_old_halo():
     #: overwritten there on every name and went with the per-name card colour (e3f9b273b).
     assert "ctx.lineWidth = 3;" in draw and draw.index("ctx.lineWidth = 3;") < draw.index("ctx.strokeText(text, 0, 0);")
     graph = with_pieces("graph.js")
-    assert '"graph-label-plates": true,' in graph
+    assert '"graph-label-plates": false,' in graph
     assert 'prefs.set("graph-label-plates"' in graph

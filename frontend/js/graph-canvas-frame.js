@@ -459,7 +459,9 @@
     // pinned, held, hub or on a path get their own stroke.
     const haloByColour = new Map();
     const labelZoom = s.size === "full" ? gcLabelZoom() : GC_LABEL_ZOOM;
-    s.dotScale = gcDotScale(k, labelZoom, s.dotCover || 0);
+    //: Text fade moves how far out names show, never how big a dot is: at its right end 42 notes were specks of 1 to 5 px.
+    const dotZoom = Math.max(labelZoom, GC_LABEL_ZOOM);
+    s.dotScale = gcDotScale(k, dotZoom, s.dotCover || 0);
     //: Past the name zoom, not merely crowded, a name may cross a line (`gcLabelItems`).
     s.dotZoomed = k > labelZoom;
     let dotArea = 0;
@@ -576,7 +578,7 @@
     //: a frame whose view changed it much asks for one more at the new size.
     if (!over && s.paintMode !== "still") {
       s.dotCover = (Math.PI * dotArea) / Math.max(1e-9, (screen.right - screen.left) * (screen.bottom - screen.top));
-      if (Math.abs(gcDotScale(k, labelZoom, s.dotCover) - s.dotScale) > 0.02) f.fading = true;
+      if (Math.abs(gcDotScale(k, dotZoom, s.dotCover) - s.dotScale) > 0.02) f.fading = true;
     }
     //: No card-coloured ring and no accent ring on hubs any more: the sprite
     //: carries its own rim, and a hub is told by its size and its wider glow
@@ -670,19 +672,27 @@
     return { x, left: x - padX, align: "left" };
   }
 
+  //: How early a note is named: its links, a favourite counted as three more (so one with no link is named too).
+  function gcNameWeight(node, s) {
+    return (s.adj.get(node.id) || { size: 0 }).size + (node.pinned ? 3 : 0);
+  }
+
+  //: Of two notes with as many links, the newer is named first.
+  const gcNewer = (a, b) => String(b.created_at || "").localeCompare(String(a.created_at || ""));
+
   //: The notes best-connected first, kept until the notes or the links are replaced.
   function gcDegreeOrder(s, degree) {
     const c = s._degreeOrder;
     if (c && c.nodes === s.nodes && c.adj === s.adj && c.n === s.nodes.length && c.e === s.edges.length) return c;
-    const order = s.nodes.slice().sort((a, b) => degree(b) - degree(a));
+    const order = s.nodes.slice().sort((a, b) => degree(b) - degree(a) || gcNewer(a, b));
     s._degreeOrder = { nodes: s.nodes, adj: s.adj, n: s.nodes.length, e: s.edges.length, order, degrees: order.map(degree) };
     return s._degreeOrder;
   }
 
   function gcDrawnOrder(drawn, degree) {
-    const order = drawn.slice().sort((a, b) => degree(b) - degree(a));
+    const order = drawn.slice().sort((a, b) => degree(b) - degree(a) || gcNewer(a, b));
     return { order, degrees: order.map(degree) };
   }
 
-  Object.assign(GC, { gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcWholeShift, gcTreemapSeat, gcArcSky, gcDraw, gcLodInk, gcTreePath });
+  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcWholeShift, gcTreemapSeat, gcArcSky, gcDraw, gcLodInk, gcTreePath });
 })();
