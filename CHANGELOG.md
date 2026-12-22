@@ -14,6 +14,12 @@ project follows a "waves and phases" development history (see the milestones
 - Command palette: Undo and Redo show their keys.
 - Atlas and the manual: help says the shortcuts you have set, finds a feature by your own keys, and leaves out keys you removed.
 - Help: a recording is saved every 2 seconds (it said 10), and Other devices no longer names a port that can differ.
+- Back to top rises off a small button, such as a note's More actions, once the scroll stops, and the companion moves off the new page's buttons sooner after a tab switch.
+- Library, Files: undoing a rating or a flag shows on the card even after the list has read again, and a file deleted meanwhile leaves the list.
+- Shortcuts: with Caps Lock on, Ctrl+Shift and a letter does what it says; in a document Ctrl+Shift+A opened the Agent and selected everything, and Ctrl+Shift+S saved instead of striking through.
+- Command palette: typing a command's own name puts the command first, above a note that says the same words.
+- Settings: two quick changes to one list, such as deleting a skill and adding another, are two undos; a slider's ticks are still one.
+- Notices: "Couldn't save" goes as soon as the save goes through, and so do the lasting ones: a reading's corrections, a new device answered in Settings, other devices turned back on, the greeting, the clock and a map's pins.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.

@@ -271,7 +271,7 @@ async function bulkDeleteLibraryMedia() {
     if (!gone) continue; // refused, and said so: the tile and its tick stay
     kept.push(libraryMediaBinItem(image, endpoint, gone));
     libraryMediaSelection.delete(mediaRowKey(image));
-    const idx = libraryImagesCache.indexOf(image);
+    const idx = libraryImagesCache.indexOf(filterLibraryImagesGallery.live(image));
     if (idx !== -1) libraryImagesCache.splice(idx, 1);
   }
   pushTokenUndo(rows.length === 1 ? `Deleted “${rows[0].original_name}”` : `Deleted ${nounCount(kept.length, "file")}`, kept, libraryMediaRepaint(answer.checked));

@@ -177,6 +177,8 @@ Object.assign(LAZY_MODULES, {
   featureModelSheet: ["/js/phone-shell-late.js", "/js/ai-tools-late.js", "/js/feature-model-sheet.js"],
   //: The composer's model picker: search, Recent, a row per source, pins (model-menu.js's header; INBOX 1477).
   modelMenu: ["/css/model-menu-lazy.css", "/js/model-menu.js"],
+  //: Back to top rests beside a small control (navigation-scroll.js calls it as the page scrolls).
+  navLate: ["/js/navigation-late.js"],
   //: The dashboard's Loose ends, While you were away and day digest widgets.
   dashLazy: ["/css/dash-orphans-lazy.css", "/css/dash-night-lazy.css", "/js/navigation-late.js", "/js/dash-orphans.js", "/js/dash-night.js", "/js/dash-day.js"],
   //: What the app draws into a reply beside its words (reply-kit.js's header).

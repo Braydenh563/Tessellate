@@ -591,6 +591,13 @@ typingBurst.skips = (id, e) => {
   return false;
 };
 
+//: **Caps Lock never changes a chord** (L-documents-3254): under it a shifted letter comes in lower case, and the
+//: editor took Ctrl+Shift+A for Ctrl+A. Ahead of every other listener, a chord's letter gets the case Shift says.
+window.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || !/^[a-z]$/i.test(e.key)) return;
+  Object.defineProperty(e, "key", { value: e.shiftKey ? e.key.toUpperCase() : e.key.toLowerCase() });
+}, true);
+
 //: **Ctrl+R and F5 reload in the desktop window** (owner, 2026-12-22: "no ctrl r to refresh??"). pywebview turns the web
 //: view's own keys off, so nothing answered them; a browser still does it itself. On `window`, after every `document`
 //: listener, so a board's Turn 90 degrees, the debugger and a rebound chord keep the key; `beforeunload` guards unsaved work.

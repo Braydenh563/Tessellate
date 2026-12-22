@@ -85,6 +85,7 @@
     try {
       const out = await sendCorrection(job.image, job.page, sectionsOf(job.edits, "after"));
       state.failed = false;
+      toast.over("ocr-corrections");
       sayState(state.pending ? "Saving…" : "Saved");
       rememberUndo(job);
       adopt(job.image, job.page, out);
@@ -254,7 +255,7 @@
   function ocrLeaveCorrections(image) {
     ocrFlushCorrections().then(() => {
       if (!state.failed || !state.pending) return;
-      toastAction(`Your corrections to ${image?.original_name || "this reading"} are not saved.`, "Try again", flush, { sticky: true });
+      toastAction(`Your corrections to ${image?.original_name || "this reading"} are not saved.`, "Try again", () => ocrLeaveCorrections(image), { sticky: true, about: "ocr-corrections" });
     });
     if (!ocrUi.galleryStale) return;
     ocrUi.galleryStale = false;

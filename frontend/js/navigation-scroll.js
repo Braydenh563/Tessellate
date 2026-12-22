@@ -282,12 +282,7 @@ function coversAFormPrimary(button) {
     //: Off-screen footers cannot be covered, and skipping them keeps this to
     //: a handful of rect reads per scroll event.
     if (s.bottom < 0 || s.top > innerHeight) continue;
-    const clear =
-      f.right < s.left - pad ||
-      f.left > s.right + pad ||
-      f.bottom < s.top - pad ||
-      f.top > s.bottom + pad;
-    if (!clear) return true;
+    if (f.right >= s.left - pad && f.left <= s.right + pad && f.bottom >= s.top - pad && f.top <= s.bottom + pad) return true;
   }
   return false;
 }
@@ -351,6 +346,7 @@ function initScrollTopButton() {
     //: shows, and once more on the frame it goes, so it hides where it was.
     if (visible || wasVisible) positionScrollTopForNested(button, tab);
     wasVisible = visible;
+    if (visible) ensureModule("navLate").then(() => liftScrollTop());
   };
   // Capture, because scroll events do not bubble: the listener has to see them
   // on whichever .tab-page is currently the scroll container, and that changes
