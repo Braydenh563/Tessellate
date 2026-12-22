@@ -168,5 +168,5 @@ def test_a_halo_is_card_coloured_on_every_name() -> None:
     loop = src[src.index("for (const list of [leaving, draws])") :]
     loop = loop[: loop.index("ctx.globalAlpha = 1;")]
     halo = loop[loop.index("if (halo) {") :]
-    assert halo.index("ctx.strokeStyle = GC.s.gcTokens.card") < halo.index("say(text, x, y, true)")
+    assert halo.index("ctx.strokeStyle = GC.s.gcTokens.card") < halo.index("say(text, x, y, true")
     assert loop.index("gcDrawPlates(") < loop.index("ctx.strokeStyle = GC.s.gcTokens.card")

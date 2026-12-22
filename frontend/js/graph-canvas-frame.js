@@ -116,6 +116,11 @@
     if (scene) GC.gcDrawTrace(ctx, k, s);
   }
 
+  //: What a layout keeps readable over its notes (the Timeline's dates); the hover layer never repaints it.
+  function gcDrawFront({ s, ctx, k, over }) {
+    if (!over && s.tree?.front) s.tree.front(ctx, s, k);
+  }
+
   //: The fit balance waits for the timed label seating (L-graph-67).
   function gcFitWhenSeated(s, placedLabels) {
     if (!(s.fitCheck > 0) || GC.gcSeatPending(s)) return;
@@ -237,6 +242,7 @@
       else GC.gcPaintNodes(f, haloByColour, hotHalos);
       GC.gcDrawRings(f, ringed);
       if (!tess) GC.gcDrawRefMarks(f, drawn);
+      gcDrawFront(f);
     }
     const labelled = tess ? gcTess.loose(f, wanted) : wanted;
     //: The drag still seats no names and keeps the scene's (L-graph-66): the drag frame draws them.
@@ -607,13 +613,6 @@
     return edge._path2d;
   }
 
-  //: An arc's names keep under its line, off its arcs (lane AF): the sky over the line is a blocked
-  //: box for `gcPlaceLabels`, so its ring and far places keep under the line too.
-  function gcArcSky(s, frame, k, beside) {
-    const line = s.tree?.arc && !beside ? s.nodes.find((n) => Number.isFinite(n.y))?.y : undefined;
-    return line === undefined ? [] : [{ left: frame.left, right: frame.right, top: frame.top, bottom: line - 6 / k }];
-  }
-
   //: **A treemap's cells are centred on the canvas, not on what the minimap band leaves** (L-graph-130:
   //: 259 px left against 69 right at 1280x800, the cells' height setting the scale with the width to
   //: spare). The cells sit in the middle of the width the other overlays leave; only a box that meets the
@@ -694,5 +693,5 @@
     return { order, degrees: order.map(degree) };
   }
 
-  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcWholeShift, gcTreemapSeat, gcArcSky, gcDraw, gcLodInk, gcTreePath });
+  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcWholeShift, gcTreemapSeat, gcDraw, gcLodInk, gcTreePath });
 })();

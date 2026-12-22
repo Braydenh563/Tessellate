@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 10 | 2 | 0 | 6 | 12 |
+| graph | 0 | 12 | 2 | 0 | 6 | 14 |
 | chat | 0 | 42 | 5 | 1 | 15 | 47 |
 | whiteboard | 0 | 4 | 0 | 1 | 2 | 4 |
 | documents | 0 | 29 | 0 | 0 | 2 | 29 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 331 | 1 | 7 | 17 | 332 |
-| all | 0 | 515 | 8 | 10 | 66 | 523 |
+| all | 0 | 517 | 8 | 10 | 66 | 525 |
 
 ## Dispatch
 
@@ -58,10 +58,12 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-2750** `graph` open, S: A restored saved view loses its drawn-out shape on the first drag. From w-graphcalm-1222. Evidence: the worker's frameShape is made by a settle only; a view restored into a fresh worker has none, so its first drag lets the cloud contract toward a circle (without frameTick 42 notes go from 1,061 units wide to 599)
 - [ ] **L-graph-2751** `graph` open, M: A link with a reason looks like a link inside a blue category. From w-graphcalm-1222. Evidence: ux-auditor, light theme: the reasoned link's accent is 1.45:1 from the blue category's dots and lines; mark a reason by width or a tick rather than hue, or keep the accent out of the category palette
 - [ ] **L-graph-2752** `graph` open, M: On a phone a crowded map's hub names cover dots, and most dots are too small to tap. From w-graphcalm-1222. Evidence: 390 px, 120 notes: 5 names, 4 of them on plates over another note's dot (the hubs, L-graph-68), and 94 of 120 dots under 8 px (smallest 4.3); at 1280, 75 of 120 under 8 px
-- [ ] **L-graph-2753** `graph` open, S: The phone's graph key hides what the lines mean four swipes away. From w-graphcalm-1222. Evidence: 390 px: the key scrolls sideways, about 1,900 px of it in a 336 px window; the line, Favourite and size keys start at x 1,258; the desktop key folds behind N more
 - [ ] **L-graph-2754** `graph` open, S: The hover card covers the neighbours it lights. From w-graphcalm-1222. Evidence: ux-auditor, 42 notes at 1280: the 285x185 card hides or clips three or more of the neighbour names the hover has just drawn; keyboard focus the same
 - [ ] **L-graph-2755** `graph` open, M: At 500 notes a few hubs thrown clear of the cloud keep the map narrow. From w-graphcalm-1222. Evidence: 500 notes, 620 links, 1262x641 canvas: 52 to 54% of the width used (43% before this branch), 90% of the height: three or four hubs stand far above the cloud and set the height, so the fit zooms out to 0.28x; 42 and 120 notes use 87 and 90%
 - [ ] **L-general-4510** `graph` open, M: Graph: fit beside the legend, Timeline fits the screen, names on Arc, and the foot of a note's card (w-graphviews-1222). From owner 2026-12-22.
+- [ ] **L-graph-2800** `graph` open, M: Tab from a note's card on the map reaches zoom and key buttons the card covers. From w-graphviews-1222. Evidence: 1000x513, card open: Tab after the card's last control lands on Zoom out under the card (WCAG 2.4.11); ux-auditor 2026-12-22
+- [ ] **L-graph-2801** `graph` open, S: A note card on a small map shows under half of a note with many properties. From w-graphviews-1222. Evidence: 1000x513: body 127 of 305 px, capped at 280 by graphPopupCap so it can stand by its dot; the note had status, due, source and three tags
+- [ ] **L-graph-2802** `graph` open, S: Arc on a phone names 26 of 55 dots, each 1.1 px in radius. From w-graphviews-1222. Evidence: 390x844, 42 notes in 12 categories: scale 0.133 puts the dots 8 px apart and a line of text needs 12.8; every category is named
 
 ## chat
 - [ ] **L-general-3110** `chat` open, L: Chat and the Guide look alike and each refuses the other's question (what is on Friday, which model): one box that says which it used, the Guide sheet kept as a list of topics. From audit-b1-1222. Owner, 2026-12-22: go with the recommendation (yes, one box that says which it used).

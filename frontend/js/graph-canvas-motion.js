@@ -126,7 +126,7 @@
   //: layout frames the same with them open or shut. Names still keep out from under them. The dock is
   //: counted, but its menu opening inside it does not refit.
   //: While a fit still waits to be balanced on the names (`fitCheck`) they are not kept clear either, or the balance would measure fewer.
-  const GC_FLOATING = ["#graph-options", "#graph-help-panel"];
+  const GC_FLOATING = ["#graph-options", "#graph-help-panel", ".legend-open > .graph-legend-key"];
   const GC_FIT_MENUS = "#graph-card > .graph-overlay > .dock";
 
   const GC_FIT_GAP = 4;
@@ -787,6 +787,6 @@
     gcRequestDraw(s);
   }
 
-  Object.assign(GC, { gcDotR, gcEdgePath, gcDotScale, GC_FIT_MENUS, GC_FIT_OVERLAYS, GC_GLIDE_MAX_MS, GC_GLIDE_MIN_MS, GC_HOVER_GROW, gcAimNodes, gcAutoFitTurnedOn, gcBalanceFit, gcBornAlpha, gcCameraStill, gcDrawHeld, gcDrawLeaving, gcDrawLeavingLines, gcFadeStep, gcFadeToward, gcFitInsets, gcFitRead, gcGlideFinish, gcGlideStep, gcHoverChanged, gcHoverGrow, gcHoverStep, gcLitAlpha, gcMarkLeaving, gcOverlayBoxes, gcRefitForPanels, gcRequestDraw, gcSizeChanged, gcRequestMinimapFrame, gcSmooth, gcTabHidden, gcTickDraw, gcTickSettles, gcTickSnaps, gcTweenFromPrior });
+  Object.assign(GC, { gcDotR, gcEdgePath, gcDotScale, GC_FIT_GAP, GC_FIT_MENUS, GC_FIT_OVERLAYS, GC_GLIDE_MAX_MS, GC_GLIDE_MIN_MS, GC_HOVER_GROW, gcAimNodes, gcAutoFitTurnedOn, gcBalanceFit, gcBornAlpha, gcCameraStill, gcDrawHeld, gcDrawLeaving, gcDrawLeavingLines, gcFadeStep, gcFadeToward, gcFitInsets, gcFitRead, gcGlideFinish, gcGlideStep, gcHoverChanged, gcHoverGrow, gcHoverStep, gcLitAlpha, gcMarkLeaving, gcOverlayBoxes, gcRefitForPanels, gcRequestDraw, gcSizeChanged, gcRequestMinimapFrame, gcSmooth, gcTabHidden, gcTickDraw, gcTickSettles, gcTickSnaps, gcTweenFromPrior });
   Object.assign(window, { gcAutoFitTurnedOn, gcFitInsets, gcRequestDraw });
 })();

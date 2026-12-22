@@ -40,7 +40,7 @@ CATEGORY_TOOLS = {"create_category", "rename_category", "merge_categories", "del
 MANUAL = {
     "create_note": ("capture-ask.js", 'apiJson("/entries", {', "Notes, Capture box"),
     "edit_note": ("note-edit-panels.js", "base_hash: base", "a note's Edit form"),
-    "tag_note": ("note-edit-panels.js", 'tagField.className = "tag-field note-edit-tags";', "a note's Edit form, Tags"),
+    "tag_note": ("note-edit-panels.js", "tagChipsField(tagsInput, {", "a note's Edit form, Tags"),
     "pin_note": ("entry-card.js", 'button.classList.add("favourite-btn");', "a note's star, or a chat's Pin in its menu"),
     "archive_note": ("entry-menu.js", 'await apiJson(`/entries/${entry.id}/archive`, { method: "POST" });', "a note's ⋮ menu, Archive (and Unarchive)"),
     "link_notes": ("graph-canvas.js", 'method: "POST", body: JSON.stringify({ target', "Graph, drag one note to another"),

@@ -453,7 +453,7 @@ mark.lightbox-hit {
   margin: 0;
   /* One label column, so the values keep their edge from file to file. */
   grid-template-columns: 5.5rem minmax(0, 1fr);
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-1) var(--space-4);
 }
 /* One rule between two things, never one over nothing. */
 .lightbox-info > :not(.hidden) ~ .lightbox-part {

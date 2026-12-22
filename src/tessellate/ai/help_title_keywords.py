@@ -16,6 +16,7 @@ BY_TITLE: dict[str, tuple[str, ...]] = {
     "documents-features": ("document editor features",),
     "graph-display": ("more graph controls",),
     "graph-options-help": ("what the options sections do",),
+    "graph-row-layouts": ("timeline, arc and subway layouts",),
     "chat-context": ("when a chat outgrows the window",),
     "notes-controls": ("notes keys, filters and selection",),
     "graph-categories": ("categories on the graph",),

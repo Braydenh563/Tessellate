@@ -4,7 +4,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDegreeOrder, gcDrawLeaving, gcDrawnOrder, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcArcSky, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
+  const { gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDegreeOrder, gcDrawLeaving, gcDrawnOrder, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
 
   //: **How many names the overview asks for: a share of the notes, and no more than the map has room for**
   //: (28,000 px a name). The owner has said it three times: 0.3.31 ("the labels on the graph are a bit much"),
@@ -439,6 +439,9 @@
       book.labelBoxes = [];
     }
     let placedLabels = [];
+    //: A layout whose dots stand in rows seats its own names (graph-row-names.js).
+    const rows = GC.gcRowNames(f, drawn, book);
+    if (rows) return { book, placedLabels: rows };
     if (labelled.length && s.paintMode !== "dim") {
       const size = 12 / k;
       // Divided by the zoom so a label is a constant size on screen: the whole
@@ -450,7 +453,7 @@
       // under the node rather than rotated onto the spoke: GRAPH_PLAN.md's "Built" section.)
       //: **The Map of meaning is a web, not rows** (L-graph-86, the owner: the map "is hard to read"):
       //: beside its dot, a name had that one place, and 5 of 15 on 41 notes found it taken.
-      const beside = Boolean(s.tree) && !s.tree.map && !s.tree.radial && (!s.tree.arc || s.tree.vertical);
+      const beside = Boolean(s.tree) && !s.tree.map && !s.tree.radial;
       ctx.textAlign = beside ? "left" : "center";
       ctx.textBaseline = "middle";
       ctx.lineJoin = "round";
@@ -483,7 +486,7 @@
       //: The card is placed first so the names are seated around where it is
       //: (INBOX 1744: dot names ran under the hover card).
       GC.gcHoverCardFrame(s);
-      const blocked = [...(s.topicPlates || []), ...gcOverlayBoxes(s, t), ...gcCat.cardBoxes(s, t), ...gcArcSky(s, frame, k, beside)];
+      const blocked = [...(s.topicPlates || []), ...gcOverlayBoxes(s, t), ...gcCat.cardBoxes(s, t)];
       const job = { f, s, labelled, drawn, book, size, beside, lineless, curvedLinks, frame, blocked, slice: { i: 0, cand: 0, plated: 0, pause: () => false } };
       if (gcSeatSlices(f)) return { book, placedLabels: gcSeatSliced(job) };
       if (!gcSeatRest(job)) gcSeatStep(job, job.slice.pause);

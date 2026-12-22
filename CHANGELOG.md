@@ -48,6 +48,17 @@ below). Versioning is `0.x` while the app stabilises.
 - Writing desk: with private notes locked, a draft that was not checked against them is not kept on this device, and the desk says so; a note saved while locked says it was not checked.
 - Tags: renaming, deleting or adding tags while private notes are locked leaves the private items alone and says how many.
 - A recording's mark notes and a document version's name are encrypted when private; empty values stay empty, a value another password sealed is never written over, and words sealed by putting a picture into a private note also leave the database's log.
+- Graph on a phone: the key is one row with "N more", which opens all of it with counts and what each line means, instead of a row four swipes long.
+- Graph, Timeline layout: the dates stay at the foot of the map when you zoom in or pan, instead of scrolling out of sight, and read clearly over a coloured region.
+- Graph, Subway layout: a map too big for a name under every note names them beside their dots where there is room; it named three or four.
+- Graph, Arc layout on a phone: every category in bold has its name; the first one lost its place to the notebook's.
+- Graph, a note's card: after Escape from renaming the topic, the keyboard is back on the pencil instead of at the top of the page.
+- Graph: the opened key is one compact panel with each category's note count, every kind of line on the map named and Fewer inside it, and the map slides up clear of it at the same zoom; Fewer puts the view back. On a small laptop the key folds behind "N more" instead of scrolling sideways. Pressing an entry with the keyboard no longer loses your place.
+- Graph: the foot of a note's card is the note's own properties table: tags as chips you open, remove or add, the topic only when no tag says the same word, and Add property as the last row, all one height. It is shown whole when there is room, and stands clear of the row in Timeline, Arc and Subway.
+- Tags: the list of tags you have used no longer offers one the note already has.
+- Graph, Arc layout: every note has its name at one slant under the line while there is room, categories in bold, and the line fills the width of the map; on a phone it no longer starts under the bar.
+- Graph, Subway layout: each line is one row with every note named under it while there is room, instead of five names on a drawing in the middle of an empty map.
+- Graph, Timeline layout: the drawing fills the map with the date line at its foot, every note of a small notebook has its name, busy weeks are drawn wider than empty months with a break in the line where time is cut short, and weeks and weekdays appear as you zoom in.
 - The launcher, the loading window and the lock screen are a neutral charcoal or near white again, not navy; the accent is the bar and the button. The launcher is drawn at the screen's own resolution, so its text and corners are no longer blocky on a scaled display.
 - Library, Files: an open file sits beside the list again.
 - Reminders: Tab leaves the month beside the list instead of staying on its last button.

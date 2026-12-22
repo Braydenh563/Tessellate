@@ -1158,6 +1158,7 @@ TOPIC_META: dict[str, dict] = {
     "graph-categories": {"title": "Categories on the graph", "path": "Graph tab, Map, Tessellation, Tree, Radial"},
     "graph-select": {"title": "Selecting several notes on the graph", "path": "Graph tab"},
     "graph-options-help": {"title": "What the Options sections do", "path": "Graph tab, Options"},
+    "graph-row-layouts": {"title": "Timeline, Arc and Subway layouts", "path": "Graph tab, Options, View, Layout"},
     "graph-map-keys": {"title": "Saving on the map, Reset and saved views", "path": "Graph tab, Options"},
     "graph-draft-map": {"title": "Draft from notes and the map of meaning", "path": "Graph tab, Options, View"},
     "properties": {"title": "Note properties and types", "path": "a note's ⋯, Properties; or the command palette, Note types"},
@@ -1215,12 +1216,11 @@ TOPIC_META: dict[str, dict] = {
     "movable-panels": {"title": "Moving and resizing panels", "path": "Any panel with a title row, on a computer with a mouse"},
 }
 
-#: **How Settings, Help lists the entries** (INBOX 448 (1)). The page used to
-#: hold thirteen hand-written topics beside this table's sixty, kept in step by
-#: hand, and they had drifted (it still taught "g then a letter" for the tab
-#: chord). It is drawn from this table now (`GET /help/topics`, settings-find.js
-#: `renderHelpTopics`), in these groups and this order, so a new entry shows
-#: on the page the moment it exists; `tests/test_help_coverage.py` fails when an
+#: **How Settings, Help lists the entries** (INBOX 448 (1)): drawn from this table
+#: (`GET /help/topics`, settings-find.js `renderHelpTopics`), in these groups and
+#: this order. A page with its own hand-written list drifted from it (it still
+#: taught "g then a letter" for the tab chord); a new entry now shows the moment
+#: it exists, and `tests/test_help_coverage.py` fails when an
 #: entry is in no group, or in two.
 HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     ("Getting started", (
@@ -1252,7 +1252,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "files-images", "image-viewer", "ocr-workspace", "ocr-correct", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
-        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "reminders",
+        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "reminders",
         "reminders-controls", "dashboard", "dashboard-controls", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
     )),
     ("Small tools", (
