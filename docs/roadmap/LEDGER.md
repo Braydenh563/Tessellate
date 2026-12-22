@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
-| timeline | 0 | 0 | 0 | 0 | 6 | 0 |
+| timeline | 0 | 1 | 0 | 0 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 4 | 1 | 5 | 60 | 5 |
-| all | 0 | 13 | 7 | 7 | 232 | 20 |
+| general | 0 | 6 | 1 | 6 | 60 | 7 |
+| all | 0 | 16 | 7 | 8 | 232 | 23 |
 
 ## Dispatch
 
@@ -86,6 +86,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2867** `ui-modernisation` open, M: Settings lists draw their rows four ways (Templates and Personas as cards, Skills, Memory and Backups as divided rows): one list row recipe in DESIGN.md, then every list on it. From design pass settings 2026-12-22. Evidence: frontend/surfaces/settings.html:953
 
 ## timeline
+- [ ] **L-timeline-1724** `timeline` open, S: A timeline row counts links to notes in the bin, which its card does not show. From hub 13 speed worker, 2026-12-22. Evidence: src/tessellate/entry/manager.py:1110; one link to a binned note counts 1, links_for_entries_bulk returns none
 
 ## world-class
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute. Checked 2026-12-21 (w-hw-world): Needs the Windows repaint timing on real hardware; Chromium here has no Windows compositor. No Windows host or Windows browser in this Linux sandbox (Chromium, Firefox, WebKit only), so it cannot be run here.
@@ -104,6 +105,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2791** `general` open, M: Tasks, Promises and notification findings from the hub review. From hub 13 review of the merged hub, 2026-12-22. Evidence: Not reproduced here. (1) tasks-view.js:333: 'Add a priority' chip offered beside a picker reading High; at 390 the input is 180px and typed text scrolls away. (2) tasks-view.js:354: project heading shows raw markdown '- [ ] Buy milk'. (3) At 390 #tasks-list button.task-title is 201x30 (44 high wanted), #entry-list checklist input 18x18. (4) Promises: focus falls to body after Undo on 'Marked it done'; return it to the row's checkbox. (5) #notif-list at 390: 'Show them' 79x24, 'Mark as read' and 'Remove' 24x44. Test first.
 - [ ] **L-general-2902** `general` open, S: A test writes the repo's data/ folder. From agent report 2026-12-22. Evidence: on the hub head too, test_ask_records_linked_962 run alone leaves an empty data/uploads after passing the guard (made after teardown); a data/tessellate.db appeared at 03:40Z during a 613-file composer run, writer not identified; run those files with -p no:xdist on a tree with no data/
 - [ ] **L-general-2906** `general` open, S: "last october" and "last march" are not read as a month of writing, in search and in Ask. From hub 13, 2026-12-22. Evidence: query.understand('bread last october') gives no window (since None); 'last march' the same
+- [ ] **L-general-3211** `general` open, M: The home page opens with about 50 requests, one of them (/goals) sent twice: fold the small home reads into one answer. From hub 13 speed worker, 2026-12-22. Evidence: scratchpad measure at start: 50 requests on 2,000 notes with four widgets shown; dashboard.js:522 and :753 ask /goals twice under cacheMs 4000
+- [ ] **L-general-3212** `general` open, M: Duplicating a note blocks the page for a second and a half on a slow computer. From hub 13 speed worker, 2026-12-22. Evidence: frontend/js/entry-menu.js:448 fillEntryMenu.duplicate; long tasks 1,526 ms at 4x CPU, 4.9 s to quiet on 2,000 notes
 
 ## Owner calls
 
@@ -112,6 +115,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-general-2034** `general` owner-call, M: Vector index: sqlite-vec when the notebook outgrows brute force (parked, measure search p95 first; no separate vector database). From BACKLOG vector index section, triage 2026-12-21. Evidence: docs/roadmap/BACKLOG.md:505, search/chunks.py; owner: not now, measure search p95 first at hundreds of thousands of chunks
 - [ ] **L-ui-modernisation-2868** `ui-modernisation` owner-call, L: What it remembers, What it learned and Adapt to me are three pages about one idea (what Atlas knows of you): merge into one page with three groups, recommended yes. From design pass settings 2026-12-22. Evidence: frontend/surfaces/settings.html:1540
+- [ ] **L-general-3210** `general` owner-call, L: Keep the notes list on the device between starts: every start reads every note's first 300 characters again, because audit 1028 K12 bars note text from a browser cache; a copy encrypted with a key the server gives only after unlock would keep that rule. From hub 13 speed worker, 2026-12-22. Evidence: frontend/js/notes-list-load.js:225, src/tessellate/core/security.py:637; 345 KB of 390 KB at a start on 2,000 notes, every start
 
 ## Needs hardware
 
