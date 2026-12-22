@@ -275,15 +275,7 @@ under `tests/test_documents_*.py`, `scratchpad/ui-sweeps/editor.js`.
 
 Built (found by audit 2026-11-14), moved to HISTORY.md ("Moved from the plans, 2026-11-14 (documents-plan audit: found built)"). PHP stays out (its size, section 9 decision).
 
-### The code editor's arrangement (owner, 2026-12-22; w-dsgn-code-1222)
-
-- Header, old: Format, Assistant, Snippets, help, focus, More, Run; Tests and Debug two levels down in More, and lines or a cell by shortcut only.
-- Header, new: Format, Assistant, help, focus, More, then **Run with its own menu**: selected lines, this cell, tests, debug, input lines, notebook data, time limit, panel. Snippets is a tab of the side panel and a row in More.
-- Panel head, old: five tabs and seven icons without words, the same on every tab, Stop there with nothing to stop, Run again beside Run; two rows on a phone.
-- Panel head, new: five tabs, what happened, the one action that tab has (Tests: Run tests; a preview: Live; a table: Query as SQL), Stop while something runs, More (input, clear), help, Close. One row on a phone.
-- Status bar, new: the number of problems, counted with the panel closed; it opens Problems. Before, nothing on screen opened the panel.
-- Rows, new: ink words with the tone on an icon, the whole row goes to its line. Old: red and yellow bands, and only the small "Line 3" was a button.
-- Debug, new: Start debugging in words, Breakpoints and Watch; Variables and Call stack once a run is on. Old: four boxes, two saying the same sentence.
+The code editor's arrangement (2026-12-22): built, HISTORY.md "Moved from the plans, 2026-12-22 (the code editor's arrangement)".
 
 ## Built, Phases 0 to 2 (the chrome, the engine, the editor), 2026-09-09
 Moved to HISTORY.md ("Moved from the plans, 2026-09-09", DOCUMENTS_PLAN.md): a plan holds open work only.

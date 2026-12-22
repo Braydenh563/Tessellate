@@ -7,8 +7,13 @@ and rows that carry their tone on an icon.
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -93,3 +98,22 @@ def test_the_status_has_a_line_of_its_own_on_a_phone():
     phone = CSS[CSS.index("/* The panel on a phone") :][:1600]
     rule = re.search(r"\.cm-run-status:not\(:empty\) \{([^}]*)\}", phone)
     assert rule and "flex: 1 0 100%" in rule.group(1) and "line-clamp" not in rule.group(1)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_a_one_letter_address_is_not_a_css_error_and_a_real_one_still_is():
+    """L-general-3255: the grammar gives `url(x)` an error node; `url(ab)` has none."""
+    check = _js("documents-code-check.js")
+    bundle = (ROOT / "frontend/vendor/codemirror/codemirror.min.js").read_text(encoding="utf-8")
+    script = (
+        "delete globalThis.exports; delete globalThis.module; const window = globalThis;"
+        "globalThis.navigator = globalThis.navigator || { userAgent: 'node', platform: '' };\n" + bundle + "\n"
+        "const docDiagnosticRange = (doc, line) => ({ from: doc.line(line).from, to: doc.line(line).to });\n"
+        + check[check.index("function docTreeDiagnostics(") : check.index("//: A misspelt CSS property")]
+        + "const CM = globalThis.CM6; const count = (doc) => docTreeDiagnostics(CM, CM.state.EditorState.create({ doc, extensions: [CM.css.css()] })).length;\n"
+        "console.log(JSON.stringify([count('a { b: url(x); }'), count('a { b: url(ab); }'), count('a { b: ( ; }')]));"
+    )
+    done = subprocess.run(["node", "-"], input=script, capture_output=True, text=True, timeout=60, check=False)
+    assert done.stdout, done.stderr[-600:]
+    one, two, broken = json.loads(done.stdout)
+    assert (one, two) == (0, 0) and broken >= 1
