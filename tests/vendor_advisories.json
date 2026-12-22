@@ -1,6 +1,7 @@
 {
   "note": "Pinned by hand, offline. A row says: this library is vulnerable below fixed_in. Add a row when the weekly dependency-audit run or an advisory feed names a vendored library; raise the vendored copy, never the row.",
   "advisories": [
-    {"library": "Mammoth", "fixed_in": "1.11.0", "id": "CVE-2025-11849", "summary": "path traversal through an external link in a docx"}
+    {"library": "Mammoth", "fixed_in": "1.11.0", "id": "CVE-2025-11849", "summary": "path traversal through an external link in a docx"},
+    {"library": "Mermaid", "fixed_in": "12.3.0", "id": "GHSA-c6gr-qvv4-5v3f", "summary": "the DOMPurify inside, below 3.4.17: five advisories (with GHSA-55q2-fjhq-7xh7, GHSA-6688-9rhm-gjv2, GHSA-cg2g-xh64-v4q7, GHSA-mrv2-3pqr-j5jr)"}
   ]
 }

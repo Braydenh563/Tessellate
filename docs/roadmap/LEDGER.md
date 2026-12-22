@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 265 | 1 | 7 | 17 | 266 |
-| all | 0 | 446 | 8 | 10 | 65 | 454 |
+| general | 0 | 264 | 1 | 7 | 17 | 265 |
+| all | 0 | 445 | 8 | 10 | 65 | 453 |
 
 ## Dispatch
 
@@ -254,8 +254,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3827** `general` open, S: A phone is shown full folder paths with the computer's user name. From the security review w-security-1222, 2026-12-22. Evidence: `/storage`, `/capabilities`, `/files/exports` and `/support-bundle` answer another device with absolute paths; show the folder's name there.
 - [ ] **L-general-3831** `general` open, S: A waiting card's id approves any batch, not only its own calls. From the security review w-security-1222, 2026-12-22. Evidence: `api/routes_chat_meta.py`: the id is checked for being open, not against the calls sent with it (reviewer's probe). The caller is already signed in, so nothing is gained today.
 - [ ] **L-general-3832** `general` open, S: A waiting edit card overwrites what was written since it was asked. From the security review w-security-1222, 2026-12-22. Evidence: `edit_note` applied from a card does not check the note's version from when the card was drawn (reviewer's probe); Undo is offered.
-- [ ] **L-general-3834** `general` open, M: About 40 of the assistant's sentence patterns take over a second on 20,000 crafted characters. From the security review w-security-1222, 2026-12-22. Evidence: Timed by a reviewer, one pattern at a time, none reached through a route yet; a note of 80,000 line breaks took 5 to 10 s to save. The four that a route did reach were fixed under w-security-1222.
-- [ ] **L-general-3835** `general` open, S: The bundled Mermaid carries DOMPurify 3.4.12, which has open advisories. From the security review w-security-1222, 2026-12-22. Evidence: Mermaid 12.2.0; the seven advisories need options the app does not set, so nothing is reachable today. Move to the next Mermaid that updates it.
 - [ ] **L-general-3836** `general` open, S: Text read out of a private note's pictures stays readable on disk. From the security review w-security-1222, 2026-12-22. Evidence: For the private-note worker: `page_reads.regions` (and `BinnedReading.regions`) is missing from the sealed columns in `core/database.py`; reviewer's probe found the words in the file.
 - [ ] **L-general-3837** `general` open, S: A note's properties stay readable on disk after its space is made private. From the security review w-security-1222, 2026-12-22. Evidence: For the private-note worker: `entry/private_space.py` seals the note's words and not its `entry_properties` rows (reviewer's probe).
 - [ ] **L-general-3838** `general` open, S: A private bookmark's tags and group name are never sealed. From the security review w-security-1222, 2026-12-22. Evidence: For the private-note worker: `core/database.py` seals the title and address only (reviewer's probe).
@@ -390,6 +388,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4694** `general` open, S: "how do I add a tag to many notes?" is answered with the one-note way only, though Notes, Select has a Tags button for all ticked (low). Fix: add the Select, Tags sentence. Evidence: src/tessellate/ai/help_topics_core_mid.py:430; answer names a note's own row or Capture; the bar shows "7 selected · Tags". (Its "type #word to tag" line is also untrue while editing, L-general-461. From audit2 b-gap2 2026-12-22.
 - [ ] **L-general-4695** `general` open, S: The bell's "Came due" notice offers Open and Done, no Snooze, though the system notification and the reminder's menu both snooze (low). Fix: add Snooze 10 min beside Done. Evidence: frontend/js/status.js:625; buttons "Open", "Done". From audit2 b-gap2 2026-12-22.
 - [ ] **L-general-4696** `general` open, S: Searching settings for "dark" lists Night shift, "check what it learned each night", a night cap and Dim after above the dark mode switch (named "Mode"), and the pane jumps to "What it knows about you" (low). Fix: score the typed word above its synonyms. Evidence: frontend/js/settings-find.js:122 treats "night" and "dark" as one word and scores them alike; Mode is 6th of 8 results. From audit2 b-gap2 2026-12-22.
+- [ ] **L-general-4697** `general` open, M: A private space's category and note group names lie readable in the database file. From w-securitythree-1222, found while closing L-general-3833, 2026-12-22. Evidence: Category.name and NoteGroup.name (core/database.py) are not in _SEALED_COLUMNS, so the file on disk shows them while the space is locked; read from the code, no route shows them. Both are matched and kept unique by name in SQL, so sealing needs a compare in Python as Conversation.folder has.
 
 ## Owner calls
 

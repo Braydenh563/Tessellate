@@ -654,27 +654,27 @@
   "sha256": "ec9fb67dcb25eccc416ed56e1aab819222c805a2a4bfe4cb19e7556bf2ffde80",
   "size": 1089,
   "library": "Mermaid",
-  "version": "12.2.0 (mermaid.min.js, unchanged from the npm package; mermaid/VERSION.txt)",
+  "version": "12.4.1 (mermaid.min.js, unchanged from the npm package; mermaid/VERSION.txt)",
   "upstream": "https://mermaid.js.org",
   "licence": "MIT",
   "notice": "frontend/vendor/mermaid/LICENSE"
  },
  {
   "path": "frontend/vendor/mermaid/VERSION.txt",
-  "sha256": "75846c589a7e4b7b7a0a89bec318a11e8006f849e65f6375b9530dedb296066f",
+  "sha256": "cae6e25c3ed1e64536288693705ad2e290c832b37569196f7e42857ddabf6a8e",
   "size": 485,
   "library": "Mermaid",
-  "version": "12.2.0 (mermaid.min.js, unchanged from the npm package; mermaid/VERSION.txt)",
+  "version": "12.4.1 (mermaid.min.js, unchanged from the npm package; mermaid/VERSION.txt)",
   "upstream": "https://mermaid.js.org",
   "licence": "MIT",
   "notice": "frontend/vendor/mermaid/LICENSE"
  },
  {
   "path": "frontend/vendor/mermaid/mermaid.min.js",
-  "sha256": "a8a6a6f805b074a8261a2825c86f99c8054acb3b35f50bb7e24a4f9f2c3c3b9f",
-  "size": 5494801,
+  "sha256": "9b5293fd4b93ee841010d1089147c585d2a29a7f9605070d2a0d8d3c32f90820",
+  "size": 5757583,
   "library": "Mermaid",
-  "version": "12.2.0 (mermaid.min.js, unchanged from the npm package; mermaid/VERSION.txt)",
+  "version": "12.4.1 (mermaid.min.js, unchanged from the npm package; mermaid/VERSION.txt)",
   "upstream": "https://mermaid.js.org",
   "licence": "MIT",
   "notice": "frontend/vendor/mermaid/LICENSE"

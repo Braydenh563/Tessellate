@@ -564,7 +564,7 @@ Tessellate/
 │   │                        #   about 80 lazy sheets (`*-lazy.css` and a few
 │   │                        #   others: icon-picker, sketch-pad, value-field)
 │   │                        #   fetched with their scripts
-│   └── vendor/              # d3 v7, p5, CodeMirror, Mermaid 12.2.0, Phosphor icons, the
+│   └── vendor/              # d3 v7, p5, CodeMirror, Mermaid 12.4.1, Phosphor icons, the
 │                            #   spelling wordlist: local, never a CDN
 ├── tests/                   # pytest; every AI call faked (tests/fakes.py)
 ├── tests-e2e/               # the Playwright smoke suite CI runs

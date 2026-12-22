@@ -17,6 +17,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Diagrams: Mermaid is 12.4.1 (was 12.2.0), which carries a newer sanitiser (DOMPurify 3.4.17). Every kind of diagram draws as before.
+- Fixed: one note that named twenty people in a row ("Waiting on Mom, Mom, ...") held Promises for 11 seconds, and each further name doubled it. It now reads at once.
+- Fixed: a note with tens of thousands of empty lines took 5 seconds to save, and a question with thousands of commas or dashes in a row held Chat for up to 30.
 - Private spaces: a chat folder made in one keeps its name sealed and is not listed while the space is locked, or in another space.
 - Private spaces: renaming a chat through Atlas, its follow-up suggestions, its finished actions and a picture's read text are stored sealed; they were written to the file in clear until the next unlock.
 - Guide: goals and lists belong to no space, so they show while a private space is locked. It now says so.
