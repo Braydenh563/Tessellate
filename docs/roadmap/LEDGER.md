@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 318 | 1 | 7 | 17 | 319 |
-| all | 0 | 504 | 8 | 10 | 66 | 512 |
+| general | 0 | 317 | 1 | 7 | 17 | 318 |
+| all | 0 | 503 | 8 | 10 | 66 | 511 |
 
 ## Dispatch
 
@@ -300,7 +300,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4526** `general` open, M: Rows that need a device, sorted again: 40 a Windows runner can check, 23 an Apple runner, 11 Linux extras, 10 packaging, 7 a screen reader or Android, 41 this machine. From owner 2026-12-22. Evidence: only what no runner can check stays with the owner
 - [ ] **L-general-4527** `general` open, S: CodeQL quality queries for Python never finish on pull requests: find the cause, or run them nightly only. From hub 13, 2026-12-22.
 - [ ] **L-general-4600** `general` open, S: Pressing Tab to indent a list item in a note makes an empty "Untitled document" in the Library. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:25 (steps, numbers, cause, fix)
-- [ ] **L-general-4602** `general` open, M: The notes "Filter" button holds one switch and no filters. From audit2-a-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:27 (steps, numbers, cause, fix)
 - [ ] **L-general-4604** `general` open, S: After "New document" in the Library the page opens with the keyboard on nothing, so the first words typed are lost. From audit2-a-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:34 (steps, numbers, cause, fix)
 - [ ] **L-general-4605** `general` open, S: "New document" does two different things: the Library asks for a title in a dialog and makes the file, the editor's own New opens a blank page that is made by the first keystroke, and so does the Library's caret beside it. From audit2-a-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:35 (steps, numbers, cause, fix)
 - [ ] **L-general-4606** `general` open, S: A document started from the editor's "+" has no Formatting button, so a person coming from Word sees no toolbar and no way to one. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:36 (steps, numbers, cause, fix)

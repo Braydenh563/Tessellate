@@ -120,7 +120,7 @@ MID_TOPICS: list[dict] = [
             "## Narrow and save\n- Operators such as tag:work, -word or tags:<2 (how many tags) narrow a search.\n"
             "- is:deleted looks in the bin, which is otherwise left out.\n"
             "- The star saves a search as a row in the Notes sidebar.\n"
-            "- To narrow only the notes list, use Filter notes on the Your notes tab.\n"
+            "- To narrow only the notes list, use Filter notes on the Your notes tab; the Filter button beside it picks category, tag, date, kind, has a file and favourite.\n"
             "- A small typo that finds nothing is searched as the nearest word your notes use, with \"showing results for\".\n"
             "- When nothing matches, it says what was searched and offers one way on: every kind, Maybe you mean, a spelling or a feature.\n"
             "## Suggestions as you type\n- Every search box suggests recent searches, then titles, tags and categories that start with your words.\n"

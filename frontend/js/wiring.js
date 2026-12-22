@@ -1036,6 +1036,9 @@ onSurface("notes", () => {
 });
 setTimeout(() => ensureModule("tidy"), 4e3);
 onSurface("notes", () => {
+  $("notes-filter-menu").addEventListener("toggle", (event) => {
+    if (event.target.open) ensureModule("categories").then(() => showNotesFilter.menu());
+  });
   $("notes-manage-tags").addEventListener("click", () => {
     $("notes-more-menu")?.removeAttribute("open");
     openTagsSheet();

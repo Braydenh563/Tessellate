@@ -76,3 +76,14 @@ def test_one_category_tag_or_search_goes_out_as_files_or_paper():
     assert "downloadBlob.rows(" in script_file_text("tag-manager.js")
     html = (ROOT / "frontend/surfaces/notes.html").read_text(encoding="utf-8")
     assert 'id="notes-print-listed"' in html and 'id="notes-download-listed"' in html
+
+
+def test_the_filter_menu_holds_real_filters():
+    """L-general-4602: each picker writes the word the box reads."""
+    html = (ROOT / "frontend/surfaces/notes.html").read_text(encoding="utf-8")
+    for pick in ("category", "tag", "date", "kind", "file", "favourite"):
+        assert f'id="filter-{pick}"' in html, pick
+    js = script_file_text("notes-list-late.js")
+    assert "showNotesFilter.menu = " in js
+    for word in ('`cat:"${v}"`', "`after:${v}`", "`kind:${v}`", '"has:file"', '"is:favourite"'):
+        assert word in js, word

@@ -31,6 +31,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - A note prints and saves as a PDF from its menu; ticked notes merge into one, print, go out as one Word file and turn private together.
 - One category, tag or search can be downloaded or printed: from its menu, or "what is listed" in the Notes menu.
+- Filter holds real filters: category, tag, when made, kind, has a file and favourite; each writes its word into the filter box.
 - Notes: a note added while a category, `tag:` search or Favourites is open goes there, shown as a chip you can press off.
 - Library: any file is kept (zip, video, spreadsheet and the rest, as a download); sound goes to Recordings.
 - Notes: a file no note takes is said when it is chosen, with "Keep in Library".

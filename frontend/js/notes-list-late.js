@@ -261,3 +261,32 @@ function noteRowGlance(content, li, entry) {
     block.before(brief);
   }
 }
+
+//: **The Filter menu's pickers** (L-general-4602): each writes the word the box already reads, so the box shows what is
+//: on, and Save this filter keeps the picks.
+showNotesFilter.menu = () => {
+  const box = $("note-search");
+  const picks = {
+    category: [/(?<!\S)(?:category|cat|in):("[^"]*"|\S*)/gi, (v) => `cat:"${v}"`],
+    tag: [/(?<!\S)(?:tag:|#)("[^"]*"|\S*)/gi, (v) => (/\s/.test(v) ? `tag:"${v}"` : `tag:${v}`)],
+    date: [/(?<!\S)after:(\S*)/gi, (v) => `after:${v}`],
+    kind: [/(?<!\S)kind:(\S*)/gi, (v) => `kind:${v}`],
+    file: [/(?<!\S)has:(file)(?!\S)/gi, () => "has:file"],
+    favourite: [/(?<!\S)is:(favou?rites?|pinned|starred)(?!\S)/gi, () => "is:favourite"],
+  };
+  const listed = allEntries.filter(noteListed);
+  const names = { category: listed.map((e) => e.category), tag: listed.flatMap((e) => e.tags || []) };
+  for (const [key, [word, write]] of Object.entries(picks)) {
+    const control = $(`filter-${key}`);
+    if (names[key]) control.replaceChildren(control.options[0], ...[...new Set(names[key].filter(Boolean))].sort((a, b) => a.localeCompare(b)).map((n) => new Option(n, n)));
+    const now = [...box.value.matchAll(word)][0]?.[1].replace(/"/g, "").toLowerCase();
+    if (control.type === "checkbox") control.checked = now !== undefined;
+    else control.value = [...control.options].find((o) => o.value.toLowerCase() === now)?.value || "";
+    control.onchange = () => {
+      const on = control.type === "checkbox" ? control.checked : control.value;
+      const rest = box.value.replace(word, "").replace(/\s+/g, " ").trim();
+      box.value = [rest, on ? write(control.value) : ""].filter(Boolean).join(" ");
+      box.dispatchEvent(new Event("input"));
+    };
+  }
+};
