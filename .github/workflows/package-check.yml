@@ -90,6 +90,16 @@ jobs:
         shell: bash
         run: python packaging/fetch_bundled.py
 
+      # Only a real WebView2 can say its own printing works: a PDF of the page's own paper, and a print that arrives at a
+      # printer whose port is a file (packaging/print_check.py).
+      - name: The desktop window's own PDF and print
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force C:\printed | Out-Null
+          Add-PrinterPort -Name "C:\printed\out.pdf"
+          Add-Printer -Name "Print check" -DriverName "Microsoft Print To PDF" -PortName "C:\printed\out.pdf"
+          python packaging/print_check.py --printer "Print check" --file C:\printed\out.pdf
+
       - name: Build the frozen app (PyInstaller)
         shell: bash
         run: |

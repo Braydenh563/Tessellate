@@ -22,6 +22,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Categories: the icon shows in the category's colour wherever the category is named: notes, the sidebar, Manage, menus, pickers, search, the Library, dashboard, Timeline, graph, boards and chat.
 - Settings: Automatic category icons, under Background tasks, turns the chosen-for-you icons off and keeps your own picks.
 - Categories: undoing the delete of a space brings its categories' icons back with them.
+- Documents: Print or export shows the real pages beside the options (below them on a phone), drawn again as you choose and never while you type; what it shows is what prints, page for page.
+- Documents: more to choose when printing: A3, A5, Legal and own sizes, own margins, text size, font, spacing, columns, what stands in the header and footer, cover and contents pages, numbered headings, web addresses, some pages or the selection, black and white. Choices are kept, in named sets too, with Reset.
+- Documents: a print has its numbers beside tick boxes, dark ink whatever the theme, the name once instead of three times, a task's second line under its words, and even margins; no heading ends a page, no table row or picture is cut, and a long table says its head again on each page.
+- Documents: the print dialog's switches have room before them, and an option the chosen format cannot carry is not shown.
+- Documents: a code file prints in a code font again, a diagram file prints as its picture instead of its source, and an embedded card or a second copy of a diagram keeps its words and arrowheads on paper.
+- Documents: in the Windows app, Save as PDF writes the file straight to the exports folder and Print sends to the printer, copies and sides you choose, with no Windows print window unless you ask for it.
+- Manual: it prints by the same dialog, with the same preview.
+- Help: a Guide topic on printing, and the find panel's help names its options menu.
+- Documents: opening and shutting Replace no longer moves the page behind it (38px each way), and opening Find in a scrolled document keeps your place.
+- Documents: the find box is 432px wide instead of 640, in the menus' own white; Match case, Whole word, Regular expression, Keep case, In selection and the two that search every document are one options menu. In a narrow pane it is a row across the top.
 - The launcher, the loading window and the lock screen are a neutral charcoal or near white again, not navy; the accent is the bar and the button. The launcher is drawn at the screen's own resolution, so its text and corners are no longer blocky on a scaled display.
 - Library, Files: an open file sits beside the list again.
 - Reminders: Tab leaves the month beside the list instead of staying on its last button.

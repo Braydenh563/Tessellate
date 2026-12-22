@@ -1148,12 +1148,12 @@ TAIL_TOPICS.extend(
                 "- A pattern that does not read says so before anything runs.\n"
                 "## Find in one document\n- The find panel (Ctrl+F) floats at the editor's top right. The arrow opens Replace.\n"
                 "- The magnifier opens it too, as does Find and replace in the ⋯ menu on a phone.\n"
-                "- Aa, ab and .* set Match case, Whole word and Regular expression.\n"
+                "- Its ... menu turns Match case, Whole word and Regular expression on and off.\n"
                 "- Every match is marked. Enter, F3 or Ctrl+G goes to the next, and Shift+Enter or Ctrl+Shift+G to the previous.\n"
-                "- The Replace row has Keep case (found Cat or CAT is written as Dog or DOG).\n"
-                "- In selection makes Replace and Replace all touch only the text selected when you pressed it.\n"
+                "- While Replace is open, the same menu has Keep case (found Cat or CAT is written as Dog or DOG).\n"
+                "- In selection, in that menu, makes Replace and Replace all touch only the text selected when you pressed it.\n"
                 "- Replace all is one undo step, and Esc closes the panel.\n"
-                "- Its ... menu has Find in all documents and Replace in all documents, which open these with your words and options.\n"
+                "- Find in all documents and Replace in all documents are there too, and open these with your words and options.\n"
                 "## Headings\n- Go to a heading ({keys:palette}) lists the headings: type a few letters, press Enter."
             ),
             "badge": {"label": "Library", "tab": "library"},

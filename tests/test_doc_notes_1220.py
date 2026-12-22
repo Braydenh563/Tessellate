@@ -15,7 +15,7 @@ from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = ROOT / "frontend" / "js" / "documents-notes.js"
-PRINT = ROOT / "frontend" / "js" / "documents-print.js"
+PAGES = ROOT / "frontend" / "js" / "print-pages.js"
 
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
@@ -27,9 +27,7 @@ def _region(path: Path, name: str) -> str:
 
 
 def _run(path: Path, region: str, expr: str):
-    # the two tables the region reads live just above it in the file; the style is empty here
-    prelude = 'const DOC_PRINT_MARGINS = { narrow: "12mm", normal: "20mm", wide: "28mm" }; const DOC_PRINT_STYLES = {};\n'
-    script = prelude + _region(path, region) + f"\nconsole.log(JSON.stringify({expr}));"
+    script = _region(path, region) + f"\nconsole.log(JSON.stringify({expr}));"
     out = subprocess.run(["node", "-"], input=script, capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr[-600:]
     return json.loads(out.stdout.strip())
@@ -37,10 +35,6 @@ def _run(path: Path, region: str, expr: str):
 
 def notes(expr: str):
     return _run(NOTES, "DOC-NOTES", expr)
-
-
-def css(expr: str):
-    return _run(PRINT, "DOC-PRINT-CSS", expr)
 
 
 @node
@@ -143,58 +137,14 @@ def test_signature_block_has_the_three_lines_and_the_caret_on_the_name():
     assert got["caret"] == got["value"].index("Name: ") + len("Name: ")
 
 
-BASE = {"size": "A4", "orientation": "portrait", "margin": "normal", "numbers": True,
-        "firstPage": False, "mirror": False, "numberFormat": "1"}
-
-
-def _page(**over):
-    return css(f"docPrintPageCss({json.dumps({**BASE, **over})}, \"My title\", true)")
-
-
 @node
-def test_print_css_number_formats():
-    assert 'content: counter(page);' in _page(numberFormat="1")
-    assert "content: counter(page, lower-roman);" in _page(numberFormat="i")
-    assert "content: counter(page, lower-alpha);" in _page(numberFormat="a")
-    assert 'content: "Page " counter(page) " of " counter(pages);' in _page(numberFormat="of")
-
-
-@node
-def test_print_css_different_first_page_blanks_the_head_and_foot_of_page_one():
-    plain = _page()
-    assert ":first" not in plain
-    first = _page(firstPage=True)
-    assert "@page :first {" in first
-    tail = first[first.index("@page :first"):]
-    assert "@top-center { content: none; }" in tail and "@bottom-center { content: none; }" in tail
-
-
-@node
-def test_print_css_mirror_puts_the_number_on_the_outer_side():
-    plain = _page()
-    assert "@bottom-center" in plain and ":left" not in plain
-    mirrored = _page(mirror=True)
-    assert "@page :left { @bottom-left { content: counter(page);" in mirrored
-    assert "@page :right { @bottom-right { content: counter(page);" in mirrored
-    assert "@bottom-center" not in mirrored
-    # with a different first page the blanked page one also loses the outer boxes
-    both = _page(mirror=True, firstPage=True)
-    assert "@bottom-right { content: none; }" in both[both.index("@page :first"):]
-
-
-@node
-def test_print_css_numbers_off_draws_no_boxes_and_no_browser_support_draws_none():
-    off = _page(numbers=False, firstPage=True, mirror=True)
-    assert "@bottom" not in off and "@top" not in off and ":first" not in off
-    none = css(f"docPrintPageCss({json.dumps(BASE)}, \"T\", false)")
-    assert "@bottom" not in none
-
-
-@node
-def test_print_css_escapes_the_title():
-    got = css(f"docPrintPageCss({json.dumps(BASE)}, 'a \"b\"', true)")
-    assert r'@top-center { content: "a \"b\";' not in got
-    assert r'content: "a \"b\""' in got
+def test_the_page_number_formats():
+    """The header, the footer, the first page and the mirrored pages are read off the drawn sheets (tests/test_print_pages_1222.py)."""
+    got = _run(PAGES, "PRINT-FORMATS", '["1", "i", "a", "of"].map((key) => [1, 4, 9, 26, 27, 1994].map((n) => FORMATS[key].text(n, 2000)))')
+    assert got[0] == ["1", "4", "9", "26", "27", "1994"]
+    assert got[1] == ["i", "iv", "ix", "xxvi", "xxvii", "mcmxciv"]
+    assert got[2][:5] == ["a", "d", "i", "z", "aa"]
+    assert got[3][1] == "Page 4 of 2000"
 
 
 def test_new_script_is_registered_with_its_siblings():
@@ -215,10 +165,10 @@ def test_the_commands_and_rows_exist():
 
 
 def test_the_print_dialog_has_the_three_controls_and_saves_them_with_numbers():
-    export = (ROOT / "frontend" / "js" / "documents-export.js").read_text(encoding="utf-8")
-    assert "docPrintExtraControls(" in export
-    src = PRINT.read_text(encoding="utf-8")
-    for field in ("firstPage:", "mirror:", "numberFormat:"):
-        assert field in src
+    src = (ROOT / "frontend" / "js" / "print-dialog.js").read_text(encoding="utf-8")
+    pages = PAGES.read_text(encoding="utf-8")
+    assert "numberFormat:" in pages
+    for field in ("firstPage", "mirror"):
+        assert f'"{field}"' in src and field in pages.split("SWITCHES = ")[1].split(";")[0], field
     for label in ("Different first page", "Mirror odd and even pages", "Number format"):
         assert label in src
