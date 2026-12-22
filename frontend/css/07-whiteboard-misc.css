@@ -10498,7 +10498,9 @@ body .chip.item-label,
 #tab-dashboard[data-density="compact"] .dash-fact {
   font-size: var(--text-sm);
 }
-#tab-dashboard:is([data-density="compact"], [data-density="focused"]) .dash-hero :is(.dash-fact, .dash-submessage, .dash-clock-date) {
+#tab-dashboard:is([data-density="compact"], [data-density="focused"]) .dash-hero .dash-fact,
+#tab-dashboard:is([data-density="compact"], [data-density="focused"]) .dash-hero .dash-submessage,
+#tab-dashboard:is([data-density="compact"], [data-density="focused"]) .dash-hero .dash-clock-date {
   line-height: var(--space-7);
 }
 #tab-dashboard[data-density="compact"] .dash-hero-emblem {
@@ -11651,7 +11653,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 }
 
 #settings-help .help-accordion kbd {
-  font-size: 0.8em;
+  font-size: var(--text-sm);
 }
 /* Below 600 the rail goes while closed (the board needs its width), and the
    top bar's Library button opens the sidebar across the board, its tabs a

@@ -53,7 +53,7 @@ def test_adding_the_first_reminder_brings_the_line_without_waiting_for_the_minut
 def test_both_surfaces_carry_the_same_parts_and_no_list_of_browsers(surface):
     html = surface_text(surface)
     for part in ('class="small notif-allow hidden">Allow</button>', "notif-say", "notif-how",
-                 'class="notif-steps"', "only the system notification is off"):
+                 'class="notif-steps"', "<b>Still works</b> Reminders ring and show"):
         assert part in html, part
     #: The launcher's line, which only Settings shows.
     assert ("notif-system hidden" in html) is (surface == "settings")

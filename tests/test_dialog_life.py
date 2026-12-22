@@ -18,7 +18,7 @@ CODE = SOURCE[SOURCE.index("function dialogLife(") :]
 #: These end their own way: a preview to stop, a board window, a print setup, a draft to ask about, a place in the
 #: history, a sheet that fades out. The list only gets shorter.
 ENDS_ITS_OWN_WAY = {
-    "companion-menu.js", "diagram-embed.js", "documents-export.js", "lightbox-actions.js", "manual.js", "phone-shell.js", "statistics.js",
+    "companion-menu.js", "diagram-embed.js", "lightbox-actions.js", "manual.js", "phone-shell.js", "statistics.js",
     "update-dialogs.js", "whiteboard-export.js", "whiteboard-library-more.js", "whiteboard-map-stamps.js",
 }  # fmt: skip
 

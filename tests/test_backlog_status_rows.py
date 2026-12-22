@@ -77,7 +77,7 @@ def test_quickaccess_sweep_uses_the_rows_own_menu():
     assert "#dash-quicklinks .launch-head', 'Edit quick access'" in code
     assert "#dash-customise" not in code and ".launch-done" not in code
     assert "rich-picker-row" not in code
-    dashboard = frontend_text("app-features.js")
+    dashboard = frontend_text("dashboard-focus.js")
     # The two menu rows the sweep presses exist under those words.
     for row in ("Edit quick access", "Reset quick access"):
         assert row in code and row in dashboard

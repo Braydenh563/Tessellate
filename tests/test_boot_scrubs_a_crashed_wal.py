@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import shutil
 import sqlite3
-import time
 
+from sqlalchemy import event
 from tessellate.core.database_manager import DatabaseManager
 
 
@@ -44,12 +44,15 @@ def test_a_reader_holding_the_log_is_said_and_does_not_hold_the_start(tmp_path, 
     writer.execute("INSERT INTO scratch VALUES ('x')")
     writer.commit()
     writer.close()
-    started = time.monotonic()
+    said = []
+    event.listen(manager.engine, "before_cursor_execute", lambda conn, cur, statement, *rest: said.append(statement))
     with caplog.at_level("WARNING"):
         manager._scrub_after_crash()
-    took = time.monotonic() - started
     reader.close()
     with manager.engine.connect() as connection:
         assert connection.exec_driver_sql("PRAGMA busy_timeout").scalar() == 5000
     manager.engine.dispose()
-    assert took < 3 and "write-ahead log" in caplog.text
+    #: The wait in force at the checkpoint is a tenth of the usual one.
+    at = next(i for i, statement in enumerate(said) if "wal_checkpoint" in statement)
+    assert said[at - 1] == "PRAGMA busy_timeout=500", said
+    assert "write-ahead log" in caplog.text

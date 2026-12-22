@@ -4451,7 +4451,8 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   gap: 0;
 }
 
-.bookmark-edit-field > :is(input, textarea) {
+.bookmark-edit-field > input,
+.bookmark-edit-field > textarea {
   margin: 0;
   width: 100%;
 }
@@ -8219,7 +8220,8 @@ Every other embed in this editor draws an *object* through the renderer
   line-height: 1.9;
   overflow-wrap: anywhere;
 }
-.doc-diff-flow :is(del, ins) {
+.doc-diff-flow del,
+.doc-diff-flow ins {
   padding-inline: 0.1em;
   border-radius: var(--radius-sm);
   text-decoration: none;
@@ -14132,7 +14134,12 @@ input[type="color"].wb-mixed {
    a selection's bar was hit-tested as the heading line below it). Raised
    only while the mode is on. Equal to the page's 1000 and later in the DOM,
    so they paint over it. */
-:root[data-fullscreen~="documents"] :is(.selection-bar, .editor-menu, .doc-block-bar, .scroll-top, #doc-suggest-menu, #doc-complete-list) {
+:root[data-fullscreen~="documents"] :where(.selection-bar):is(.selection-bar, #doc-suggest-menu),
+:root[data-fullscreen~="documents"] :where(.editor-menu):is(.editor-menu, #doc-suggest-menu),
+:root[data-fullscreen~="documents"] :where(.doc-block-bar):is(.doc-block-bar, #doc-suggest-menu),
+:root[data-fullscreen~="documents"] :where(.scroll-top):is(.scroll-top, #doc-suggest-menu),
+:root[data-fullscreen~="documents"] #doc-suggest-menu,
+:root[data-fullscreen~="documents"] #doc-complete-list {
   z-index: var(--layer-sheet);
 }
 
@@ -14984,7 +14991,8 @@ input[type="color"].wb-mixed {
 }
 
 /* The chevron and the steps are quiet glyph buttons; the options button is filled with the accent while an option is on. */
-:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step) {
+:is(.doc-editor, .note-surface) .cm-search .cm-search-chevron,
+:is(.doc-editor, .note-surface) .cm-search .cm-search-step {
   padding: 0;
   border-radius: var(--radius-sm);
   border-color: transparent;
@@ -14997,8 +15005,10 @@ input[type="color"].wb-mixed {
   outline-offset: 1px;
 }
 
-:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step):hover,
-:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step):is(:focus-visible, :has(:focus-visible)) {
+:is(.doc-editor, .note-surface) .cm-search .cm-search-chevron:hover,
+:is(.doc-editor, .note-surface) .cm-search .cm-search-step:hover,
+:is(.doc-editor, .note-surface) .cm-search .cm-search-chevron:is(:focus-visible, :has(:focus-visible)),
+:is(.doc-editor, .note-surface) .cm-search .cm-search-step:is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg-hover);
   color: var(--text);
 }
@@ -18084,7 +18094,8 @@ input[type="color"].wb-mixed {
   .library-image-frame ~ .library-image-actions {
     opacity: 1;
   }
-  .library-image-frame ~ :is(figcaption, .library-image-meta) {
+  .library-image-frame ~ :where(figcaption):is(figcaption, .library-image-meta),
+  .library-image-frame ~ .library-image-meta {
     padding-inline-end: calc(var(--target-min) + var(--space-2));
   }
 }

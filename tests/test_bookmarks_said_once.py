@@ -31,4 +31,4 @@ def test_the_empty_state_does_not_repeat_the_lede():
     assert 'data-empty-action="add-link"' in block
     # The line under the dock is gone (2026-12-22): the '?' says what the shelf is for, once.
     assert "library-lede" not in INDEX
-    assert "Links to websites you visit often, kept in the notebook instead of the browser." in INDEX
+    assert INDEX.count("Keep links to websites here instead of in your browser.") == 1

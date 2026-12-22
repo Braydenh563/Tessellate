@@ -109,7 +109,8 @@
   margin: 0;
 }
 /* A part of a page is headed the same whichever page it is. */
-.file-pane :is(h4, .entity-section-title) {
+.file-pane :where(h4):is(h4, .entity-section-title),
+.file-pane .entity-section-title {
   font-size: var(--text-md);
 }
 

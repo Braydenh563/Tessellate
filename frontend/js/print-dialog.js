@@ -451,13 +451,8 @@
       const heading = source.heading || "Print or export";
       overlay.setAttribute("aria-label", heading);
       d.card = el("div", "card modal-card space-dialog doc-print-card");
-      const returnFocus = document.activeElement;
-      const close = (setup, how) => {
-        if (d.closed) return;
+      const life = dialogLife(overlay, ({ setup = null, how } = {}) => {
         d.closed = true;
-        document.removeEventListener("keydown", onKey, true);
-        overlay.remove();
-        returnFocus?.focus?.();
         printPages.unmount();
         if (setup) printPages.save(setup);
         const prints = setup?.format === "pdf";
@@ -465,14 +460,11 @@
         if (prints && how === "browser") printPages.print(d.job, { range });
         else if (prints) toWindow(d, setup, range, how === "file");
         resolve(prints ? null : setup);
-      };
-      const onKey = (event) => {
+      }, {
         //: A name being asked for, or an open list, over this dialog takes the key itself.
-        if (event.key !== "Escape" || [...document.querySelectorAll(".modal-overlay")].pop() !== overlay || document.querySelector(".value-field-list:popover-open, .action-menu:not(.hidden)")) return;
-        event.preventDefault();
-        event.stopPropagation();
-        close(null);
-      };
+        keys: () => [...document.querySelectorAll(".modal-overlay")].pop() !== overlay || Boolean(document.querySelector(".value-field-list:popover-open, .action-menu:not(.hidden)")),
+      });
+      const close = (setup, how) => life.close({ setup, how });
       const split = el("div", "doc-print-split");
       split.append(formOf(d), previewPane(d));
       const foot = buttons(d, close);
@@ -480,9 +472,7 @@
       showRows(d);
       d.card.append(dialogHead(heading, () => close(null)), split, foot);
       overlay.append(d.card);
-      wireBackdropClose(overlay, () => close(null));
-      document.addEventListener("keydown", onKey, true);
-      document.body.append(overlay);
+      life.open();
       d.go.focus({ preventScroll: true });
       d.tray.append(el("p", "muted", "Making the pages"));
       changed(d, "open");

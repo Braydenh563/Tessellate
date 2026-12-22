@@ -28,7 +28,8 @@
   width: var(--target-min);
   margin-inline-start: calc(-1 * var(--target-min));
 }
-#tab-dashboard:is([data-density="compact"], [data-density="focused"]) .dash-hero-text > :is(.dash-hero-menu, .name-nudge) {
+#tab-dashboard:is([data-density="compact"], [data-density="focused"]) .dash-hero-text > .dash-hero-menu,
+#tab-dashboard:is([data-density="compact"], [data-density="focused"]) .dash-hero-text > .name-nudge {
   font-size: var(--text-h2);
 }
 /* The question after a pattern's words, in their style: a button that reads as the end of the sentence, and the

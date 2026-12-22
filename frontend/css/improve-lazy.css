@@ -28,7 +28,9 @@
   background: var(--modal-bg);
 }
 
-#improve-card > :is(p, .row, input),
+#improve-card > :where(p):is(p, .row),
+#improve-card > .row,
+#improve-card > :where(input):is(input, .row),
 #improve-card textarea {
   margin: 0;
 }

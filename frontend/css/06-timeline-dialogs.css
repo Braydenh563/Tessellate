@@ -2030,25 +2030,27 @@
 }
 .notif-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   min-height: var(--notif-line);
 }
-/* The row's action is quiet text at the meta line's end, never a block heavier
-   than the message: the target's height, taken back in margins so the line and
-   its words stay where they were. */
-#notif-panel .notif-row {
-  /* The action reaches below its line, and stays inside its own row. */
-  padding-block-end: max(var(--space-3), calc((var(--target-min) - var(--notif-line)) / 2));
+/* The row's action is quiet text at the time line's end, never a block heavier
+   than the message. Its target has room of its own: taken back in margins it lay
+   over the detail above and the next row below, and its ring was cut. */
+.notif-foot:has(> .notif-cta) {
+  margin-block-start: var(--space-1);
 }
 #notif-panel .notif-row .notif-cta {
   height: var(--target-min);
   min-height: var(--target-min);
   position: relative;
   margin: 0 0 0 auto;
-  margin-block: calc((var(--notif-line) - var(--target-min)) / 2);
   padding: 0 var(--space-2);
   font-size: var(--text-sm);
+}
+.notif-cta + .notif-cta {
+  margin-inline-start: 0;
 }
 .notif-cta-state {
   margin-inline-start: auto;
@@ -2089,8 +2091,9 @@
 .notif-row-actions {
   display: inline-flex;
   align-items: center;
-  /* Two targets edge to edge, partly in the row's own padding: the words keep the width. */
-  margin-inline-end: calc(-1 * var(--space-2));
+  gap: var(--space-1);
+  /* Two targets, partly in the row's own padding: the words keep the width, and Remove's ring its room. */
+  margin-inline-end: calc(var(--ring-room) - var(--space-3));
   align-self: center;
   grid-column: 3;
   grid-row: 1;
@@ -2146,6 +2149,10 @@
 .notif-actionable {
   cursor: pointer;
   border-radius: var(--radius-sm);
+}
+/* The list clips at its own edges, which cut 4px of a ring drawn outside the row: it goes inside. */
+.notif-actionable:focus-visible {
+  outline-offset: -2px;
 }
 .notif-actionable:hover,
 .notif-actionable:is(:focus-visible, :has(:focus-visible)) {

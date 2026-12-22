@@ -24,6 +24,7 @@ from pathlib import Path
 import pytest
 from tests._js_scope import canvas_text
 from tests._app_js import index_html_text, with_pieces
+from tessellate.ai.help_chat import HELP_TOPICS
 
 ROOT = Path(__file__).resolve().parent.parent
 GRAPH = with_pieces("graph.js")
@@ -88,12 +89,16 @@ def test_the_help_panel_is_short_lines_that_fit_without_scrolling() -> None:
     text = re.sub(r"\s+", " ", re.sub(r"<!--.*?-->|<[^>]+>", " ", panel, flags=re.S)).strip()
     assert len(text) <= 1000, len(text)
     items = re.findall(r"<li>(.*?)</li>", panel, re.S)
-    assert len(items) >= 5
+    assert len(items) == 4
     for item in items:
         words = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", item)).strip()
         assert len(words) <= 190, words
-    for phrase in ("Hover a note", "dates", "Drop one note onto another", "Trace", "bigger dot", "Treemap", "mind map"):
-        assert phrase in text or phrase.lower() in text.lower(), phrase
+    for phrase in ("Press its dot", "Hold Alt and drop one", "Focus", "bigger dot"):
+        assert phrase in text, phrase
+    #: What the four rows leave out is in the Guide.
+    guide = " ".join(topic["body"] for topic in HELP_TOPICS if topic["id"].startswith("graph"))
+    for phrase in ("Hover a note for its dates", "Trace", "Treemap", "Mind map"):
+        assert phrase in guide, phrase
 
 
 @needs_node
@@ -127,8 +132,7 @@ def test_the_minimap_top_corners_start_below_the_rail() -> None:
 
 def test_the_zoom_strip_says_its_arrow_keys_in_the_help_panel_and_its_description() -> None:
     """L-graph-1811: the strip is one roving Tab stop, and two places tell the reader so."""
-    panel = HTML[HTML.index('id="graph-help-panel"') :]
-    panel = panel[: panel.index("</div>")]
-    assert "zoom buttons are one Tab stop" in panel
+    body = next(topic["body"] for topic in HELP_TOPICS if topic["id"] == "graph")
+    assert "The corner strip zooms out, in and fits, and arrow keys move along it." in body
     strip = HTML[HTML.index('id="graph-zoom"') :].split(">", 1)[0]
     assert "aria-description=" in strip and "arrow keys" in strip

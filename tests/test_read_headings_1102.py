@@ -27,6 +27,6 @@ def test_every_demoted_heading_keeps_its_level_in_aria_level() -> None:
 
 def test_the_contents_list_leaves_the_added_title_out() -> None:
     documents = documents_text()
-    preview = documents[documents.index("function renderDocPreview("):]
+    preview = documents[documents.index("function docPreviewFill("):]
     preview = preview[: preview.index("\n}\n")]
     assert preview.index("head?.remove()") < preview.index("mdFillTocs(preview)") < preview.index("preview.prepend(head)")

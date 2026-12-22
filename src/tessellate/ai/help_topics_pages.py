@@ -693,7 +693,7 @@ PAGE_TOPICS: list[dict] = [
             "- Properties has a chip per value your notes carry. Press one to light those notes and dim the rest.\n"
             "- Type words under Groups and press Add, and matching notes, later ones too, take one colour.\n"
             "- A group's colour wins over Colour, and the x beside it removes it.\n"
-            "## Display\n- Labels name the best-connected notes and favourites, more as you zoom. Off, only the pointed-at note is named.\n"
+            "## Display\n- Labels name the best-connected notes and favourites, more as you zoom, and never cover a dot. Off, only the pointed-at note is named.\n"
             "- Text fade sets how far out names stay visible, and Link thickness how thick the lines are.\n"
             "- Cluster glow washes colour behind each cluster, and Label backgrounds puts a plate behind each name.\n"
             "- The minimap shows the whole map. Pick its corner or Off, drag on it to move, or fold it.\n"

@@ -179,7 +179,10 @@
 .graph-popup-about .hidden {
   display: none;
 }
-.graph-popup-about :is(.tag-pair > button, .tag-field-plus, .graph-popup-topic button, .graph-popup-addprop) {
+.graph-popup-about :is(.tag-pair > button),
+.graph-popup-about :where(.tag-field-plus):is(.tag-field-plus, .tag-pair > button),
+.graph-popup-about :is(.graph-popup-topic button),
+.graph-popup-about :where(.graph-popup-addprop):is(.graph-popup-addprop, .tag-pair > button) {
   min-height: var(--control-h-hit);
   height: var(--control-h-hit);
   border: 0;
@@ -189,7 +192,10 @@
   font-size: var(--text-sm);
   font-weight: 400;
 }
-.graph-popup-about :is(.tag-pair > button, .tag-field-plus, .graph-popup-topic button, .graph-popup-addprop):is(:hover, :focus-visible) {
+.graph-popup-about :is(.tag-pair > button):is(:hover, :focus-visible),
+.graph-popup-about :where(.tag-field-plus):is(.tag-field-plus, .tag-pair > button):is(:hover, :focus-visible),
+.graph-popup-about :is(.graph-popup-topic button):is(:hover, :focus-visible),
+.graph-popup-about :where(.graph-popup-addprop):is(.graph-popup-addprop, .tag-pair > button):is(:hover, :focus-visible) {
   color: var(--ink);
 }
 .graph-popup-about .graph-popup-addprop {
@@ -220,7 +226,8 @@
 .graph-popup-about .tag-field-plus {
   padding: 0 var(--space-2);
 }
-.graph-popup-about :is(.note-edit-tag-input, .graph-topic-rename) {
+.graph-popup-about .note-edit-tag-input,
+.graph-popup-about .graph-topic-rename {
   flex: 1 1 7rem;
   min-width: 0;
   height: var(--control-h-hit);
@@ -232,7 +239,13 @@
 /* A finger gets the touch floor in every row (audit 1029 G20: 24px). A tag's chip keeps its size and its two halves
    reach past it, as a suggested tag's do. */
 @media (pointer: coarse) {
-  .graph-popup-about :is(.tag-pair > button, .tag-field-plus, .graph-popup-topic button, .graph-popup-topic > .chip-interactive, .graph-popup-addprop, .note-edit-tag-input, .graph-topic-rename) {
+  .graph-popup-about :where(.tag-pair > button):is(.tag-pair > button, .graph-popup-topic > .chip-interactive),
+  .graph-popup-about :where(.tag-field-plus):is(.tag-field-plus, .graph-popup-topic > .chip-interactive),
+  .graph-popup-about :where(.graph-popup-topic button):is(.graph-popup-topic button, .graph-popup-topic > .chip-interactive),
+  .graph-popup-about :is(.graph-popup-topic > .chip-interactive),
+  .graph-popup-about :where(.graph-popup-addprop):is(.graph-popup-addprop, .graph-popup-topic > .chip-interactive),
+  .graph-popup-about :where(.note-edit-tag-input):is(.note-edit-tag-input, .graph-popup-topic > .chip-interactive),
+  .graph-popup-about :where(.graph-topic-rename):is(.graph-topic-rename, .graph-popup-topic > .chip-interactive) {
     min-height: var(--target-min);
     height: var(--target-min);
   }

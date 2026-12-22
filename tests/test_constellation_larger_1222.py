@@ -40,6 +40,7 @@ globalThis.setLabel = (el, label) => { el.label = label; };
 globalThis.flashEntry = (n) => { out.opened = n; };
 globalThis.showCategoryNotes = (n) => { out.shown = n; };
 globalThis.lazyScript = async () => true;
+globalThis.helpCard = (id, label, sentence, rows) => Object.assign(wired(node("div")), { id, label, sentence, rows });
 Object.assign(globalThis, { innerWidth: 1280, innerHeight: 720 });
 const keys = [];
 globalThis.addEventListener = (type, f) => keys.push(f); globalThis.removeEventListener = (type, f) => keys.splice(keys.indexOf(f), 1);

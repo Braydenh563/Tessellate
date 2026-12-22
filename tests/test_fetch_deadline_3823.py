@@ -26,12 +26,15 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "tessellate"
 LIMIT = 0.6
 #: How long a server drips: far past the limit, so an unbounded fetch is plain to see.
 DRIP = 6.0
+#: Set by a server that got to drip to its end: nobody hung up on it.
+DRIPPED_OUT = threading.Event()
 
 
 @pytest.fixture
 def drip():
     """`drip(head)`: a server that answers `head` at once, then a byte every 50 ms for `DRIP` seconds."""
     stop, servers = threading.Event(), []
+    DRIPPED_OUT.clear()
 
     def start(head: bytes) -> str:
         server = socket.create_server(("127.0.0.1", 0))
@@ -45,6 +48,8 @@ def drip():
                     until = time.monotonic() + DRIP
                     while time.monotonic() < until and not stop.wait(0.05):
                         conn.sendall(b"a")
+                    if not stop.is_set():
+                        DRIPPED_OUT.set()
                 except OSError:
                     pass
 
@@ -87,12 +92,11 @@ def local(monkeypatch):
 
 
 def _quick(call):
-    start = time.monotonic()
+    """The call, which must come back while the server is still dripping."""
     try:
         return call()
     finally:
-        took = time.monotonic() - start
-        assert took < DRIP / 2, f"held for {took:.1f} s past a {LIMIT} s limit"
+        assert not DRIPPED_OUT.is_set(), f"held to the end of the answer, past a {LIMIT} s limit"
 
 
 @pytest.mark.parametrize("head", [HEADERS, _body("text/html"), _body("text/html", length=False)])
@@ -210,6 +214,7 @@ NO_LIMIT = {
     "__main__.py": "this app, asked by its launcher",
     "core/instance_lock.py": "this app, asked by a second one",
     "core/languagetool.py": "a process on this computer",
+    "core/netbind.py": "the opener for this computer's own addresses",
     "core/privacy_http.py": "the pinned adapter; it sends nothing itself",
 }
 

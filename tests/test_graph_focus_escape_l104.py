@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 
 from tests._js_scope import unwrapped
+from tessellate.ai.help_chat import HELP_TOPICS
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 POPUP = (JS / "graph-popup-more.js").read_text(encoding="utf-8")
@@ -35,5 +36,6 @@ def test_escape_on_the_map_leaves_focus_mode_before_it_leaves_the_map():
 
 
 def test_the_help_says_so():
-    panel = re.sub(r"\s+", " ", re.search(r'<div id="graph-help-panel".*?</div>', HTML, re.S).group(0))
-    assert "the chip beside the count names it. Show all or Esc leaves.</li>" in panel
+    body = next(topic["body"] for topic in HELP_TOPICS if topic["id"] == "graph")
+    assert "and Show all, or Esc on the map, returns." in body
+    assert "the chip by the count says which note." in body

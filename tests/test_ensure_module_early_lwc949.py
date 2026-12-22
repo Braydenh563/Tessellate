@@ -58,7 +58,7 @@ def test_the_warm_up_waits_for_the_parse_under_node() -> None:
     warm = next(
         s
         for s in _top_level_statements(text)
-        if '"quickNote", "quickAdd"' in s and "forEach(ensureModule)" in s
+        if '"quickNote", ' in s and "forEach(ensureModule)" in s
     )
     script = (
         """

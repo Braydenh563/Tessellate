@@ -38,8 +38,10 @@ def test_atlas_life_reads_no_name_from_avatars_closure() -> None:
 
 
 def test_pacer_registers_the_hook_on_its_first_beat() -> None:
-    beat = AV[AV.index("function nameMarkBuddyTempo()") :][:400]
-    assert "atlasTailCalm.rest.pacer = nameMarkBuddyKick" in beat
+    beat = AV[AV.index("function nameMarkBuddyTempo()") :]
+    assert "nameMarkBuddyParks(buddy, now)" in beat[: beat.index("\n}\n")]
+    parks = AV[AV.index("function nameMarkBuddyParks(") :]
+    assert "if (calm && !calm.rest.pacer) calm.rest.pacer = nameMarkBuddyKick;" in parks[: parks.index("\n}\n")]
 
 
 @needs_node

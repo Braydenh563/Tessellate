@@ -202,6 +202,46 @@
      "name": "tqdm",
      "licence": "MPL-2.0 and MIT",
      "source": "https://github.com/tqdm/tqdm"
+    },
+    {
+     "name": "PP-OCRv6 tiny, finds text",
+     "licence": "Apache-2.0",
+     "source": "https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx"
+    },
+    {
+     "name": "PP-OCRv6 tiny, reads text",
+     "licence": "Apache-2.0",
+     "source": "https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_rec_onnx"
+    },
+    {
+     "name": "RapidOCR",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/RapidAI/RapidOCR"
+    },
+    {
+     "name": "OpenCV",
+     "licence": "Apache-2.0, with the third-party texts in cv2/LICENSE-3RD-PARTY.txt",
+     "source": "https://github.com/opencv/opencv-python"
+    },
+    {
+     "name": "Shapely, with GEOS",
+     "licence": "BSD-3-Clause; GEOS is LGPL-2.1, a separate library in shapely.libs",
+     "source": "https://github.com/shapely/shapely"
+    },
+    {
+     "name": "pyclipper",
+     "licence": "MIT",
+     "source": "https://github.com/fonttools/pyclipper"
+    },
+    {
+     "name": "OmegaConf",
+     "licence": "BSD-3-Clause",
+     "source": "https://github.com/omry/omegaconf"
+    },
+    {
+     "name": "colorlog, six",
+     "licence": "MIT",
+     "source": "https://github.com/borntyping/python-colorlog, https://github.com/benjaminp/six"
     }
    ]
   },

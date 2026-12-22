@@ -139,3 +139,4 @@ date | item | type | rung | rework | note
 2026-12-22 | private notes' write side, reviewed twice | security | opus | 1 | 
 2026-12-22 | tags, categories and properties on every kind (w-tagsall) | feature | opus | 1 | 
 2026-12-22 | Library pages redesign (w-libpages) | design | opus | 1 | 
+2026-12-22 | w-doing-1222 merged and the 33 reds of the wide run fixed | merge | opus | 1 | 

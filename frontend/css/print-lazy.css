@@ -5,7 +5,8 @@
    The colours are the light theme's whatever the app is set to: print-pages.js puts the app's own `:root` values on
    `.print-desk` and `.print-page` again, and the few below are what paper needs darker than a screen does. */
 
-:is(.print-desk, .print-page) {
+.print-desk,
+.print-page {
   --ink: black;
   --text: black;
   --muted: dimgray;
@@ -127,14 +128,20 @@
 
 /* --- the text --- */
 
-.print-flow :is(h1, h2, h3, h4, h5, h6) {
+.print-flow h1,
+.print-flow h2,
+.print-flow h3,
+.print-flow h4,
+.print-flow h5,
+.print-flow h6 {
   margin-block: 1.4em 0.4em;
   color: black;
   break-after: avoid;
   break-inside: avoid;
 }
 
-.print-flow :is(.md-h1, .md-h2) {
+.print-flow .md-h1,
+.print-flow .md-h2 {
   margin-block-start: 1.1em;
 }
 
@@ -146,7 +153,10 @@
   margin-block-start: 0;
 }
 
-.print-flow :is(p, ul, ol, dl) {
+.print-flow p,
+.print-flow ul,
+.print-flow ol,
+.print-flow dl {
   margin-block: 0 0.7em;
 }
 
@@ -156,11 +166,14 @@
   margin-block: 0;
 }
 
-.print-flow :is(li + li, li > ul, li > ol) {
+.print-flow :is(li + li),
+.print-flow :is(li > ul),
+.print-flow :is(li > ol) {
   margin-block: 0.3em 0;
 }
 
-.print-flow :is(ul, ol) {
+.print-flow ul,
+.print-flow ol {
   padding-inline-start: 1.8em;
 }
 
@@ -207,7 +220,8 @@
   margin-inline-start: -1.6em;
 }
 
-.print-flow li.print-task > :is(ul, ol) {
+.print-flow li.print-task > ul,
+.print-flow li.print-task > ol {
   margin-inline-start: 1.6em;
 }
 
@@ -248,15 +262,33 @@
 }
 
 /* Kept whole: a row, a line of code, a picture, and anything here that is less than half a page tall (`.print-long` is what is not). */
-.print-flow :is(tr, img, svg, figure, .md-picture, .cm-md-image-frame, .callout-head, .print-task-words > .print-box) {
+.print-flow :where(tr):is(tr, .print-task-words > .print-box),
+.print-flow :where(img):is(img, .print-task-words > .print-box),
+.print-flow :where(svg):is(svg, .print-task-words > .print-box),
+.print-flow :where(figure):is(figure, .print-task-words > .print-box),
+.print-flow :where(.md-picture):is(.md-picture, .print-task-words > .print-box),
+.print-flow :where(.cm-md-image-frame):is(.cm-md-image-frame, .print-task-words > .print-box),
+.print-flow :where(.callout-head):is(.callout-head, .print-task-words > .print-box),
+.print-flow :is(.print-task-words > .print-box) {
   break-inside: avoid;
 }
 
-.print-flow :is(pre, table, blockquote, .code-block, .md-table-block, .callout, .md-mermaid, .md-math-block, .md-base, .md-graph):not(.print-long) {
+.print-flow :where(pre):is(pre, .code-block):not(.print-long),
+.print-flow :where(table):is(table, .code-block):not(.print-long),
+.print-flow :where(blockquote):is(blockquote, .code-block):not(.print-long),
+.print-flow .code-block:not(.print-long),
+.print-flow .md-table-block:not(.print-long),
+.print-flow .callout:not(.print-long),
+.print-flow .md-mermaid:not(.print-long),
+.print-flow .md-math-block:not(.print-long),
+.print-flow .md-base:not(.print-long),
+.print-flow .md-graph:not(.print-long) {
   break-inside: avoid;
 }
 
-.print-flow :is(.callout-head, thead, .callout-icon) {
+.print-flow .callout-head,
+.print-flow :where(thead):is(thead, .callout-head),
+.print-flow .callout-icon {
   break-after: avoid;
 }
 
@@ -272,7 +304,10 @@
   display: none;
 }
 
-.print-flow :is(img, svg, video, canvas) {
+.print-flow img,
+.print-flow svg,
+.print-flow video,
+.print-flow canvas {
   max-width: 100%;
 }
 
@@ -288,7 +323,11 @@
 }
 
 /* Nothing scrolls on paper: what is wide wraps, and what has no space to wrap at breaks. */
-.print-flow :is(pre, .code-block, .md-table-wrap, .db-scroll, .md-math-block) {
+.print-flow :where(pre):is(pre, .code-block),
+.print-flow .code-block,
+.print-flow .md-table-wrap,
+.print-flow .db-scroll,
+.print-flow .md-math-block {
   overflow: visible;
 }
 
@@ -330,7 +369,8 @@
   width: 100%;
 }
 
-.print-flow :is(th, td) {
+.print-flow th,
+.print-flow td {
   white-space: normal;
   overflow-wrap: break-word;
   color: black;
@@ -377,7 +417,8 @@
 
 /* `\newpage`: the next part on a new page, and no trace of the line it is on screen. The flow's pages are columns, so `column` is
    what turns one. */
-.print-flow > :is(.md-page-break, .print-new-page) {
+.print-flow > .md-page-break,
+.print-flow > .print-new-page {
   break-before: column;
 }
 
@@ -401,7 +442,15 @@
 }
 
 /* What is wide takes the page's whole width, as in Read. */
-.print-cols > :is(.doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols, .md-toc, .md-footnotes) {
+.print-cols > .doc-preview-title,
+.print-cols > .doc-props-read,
+.print-cols > .md-table-block,
+.print-cols > :where(table):is(table, .doc-preview-title),
+.print-cols > :where(pre):is(pre, .doc-preview-title),
+.print-cols > .code-block,
+.print-cols > .doc-cols,
+.print-cols > .md-toc,
+.print-cols > .md-footnotes {
   column-span: all;
 }
 
@@ -497,7 +546,8 @@
 
 /* --- the manual: a topic's name, its one line and where it is stay with the topic --- */
 
-.print-flow > :is(.manual-lead, .manual-where) {
+.print-flow > .manual-lead,
+.print-flow > .manual-where {
   break-after: avoid;
 }
 
@@ -524,12 +574,14 @@
 }
 
 /* The card of an embedded board or document: outlined, with nothing to press. */
-.print-flow :is(.board-embed-open, .embed-card) {
+.print-flow .board-embed-open,
+.print-flow .embed-card {
   cursor: auto;
   box-shadow: none;
 }
 
-.print-flow :is(.db-card, .db-day) {
+.print-flow .db-card,
+.print-flow .db-day {
   text-align: start;
 }
 
@@ -537,14 +589,22 @@
   display: none;
 }
 
-.print-flow :is(.db-col, .db-card, .db-day, .db-hit, .md-sections, .board-embed-open, .embed-card) {
+.print-flow .db-col,
+.print-flow .db-card,
+.print-flow .db-day,
+.print-flow .db-hit,
+.print-flow .md-sections,
+.print-flow .board-embed-open,
+.print-flow .embed-card {
   break-inside: avoid;
 }
 
 /* --- black and white: print-pages.js turns the inks grey one by one, since a filter over the page would print it as a picture with
    no words in it; the pictures are pictures already --- */
 
-.print-mono :is(img, svg, video) {
+.print-mono img,
+.print-mono svg,
+.print-mono video {
   filter: grayscale(1);
 }
 

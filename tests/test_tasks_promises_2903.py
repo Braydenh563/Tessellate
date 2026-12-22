@@ -62,4 +62,5 @@ def test_a_notifications_buttons_are_the_touch_target_both_ways():
         assert "min-width: var(--target-min)" in _blocks(css, "\n#notif-panel .notif-row " + name), name
     cta = _blocks(css, "\n#notif-panel .notif-row .notif-cta")
     assert "min-height: var(--target-min)" in cta
-    assert "margin-block: calc((var(--notif-line) - var(--target-min)) / 2)" in cta
+    #: The target's own room: a negative margin laid it over the row below and cut its ring (`gaps.js`).
+    assert "margin-block: calc(" not in cta and ".notif-foot:has(> .notif-cta) {\n  margin-block-start: var(--space-1);" in css

@@ -71,6 +71,9 @@ def _no_act_reader(monkeypatch):
 
 
 class _Session:
+    def get(self, model, key):
+        return None
+
     def rollback(self):
         return None
 

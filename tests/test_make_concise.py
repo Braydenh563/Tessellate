@@ -8,9 +8,9 @@ or code, so more than half of these are sentences it must hand back untouched.
 
 from __future__ import annotations
 
-import time
-
 import pytest
+
+from tests._clock import cpu_now
 
 from tessellate.ai import composer_concise as concise
 
@@ -169,9 +169,9 @@ def test_it_says_how_many_words_went():
 
 def test_a_long_note_is_read_in_linear_time():
     text = ("In order to win we train, \"" + "a " * 40 + "\n") * 2000 + "'" * 20000 + "[" * 20000
-    began = time.perf_counter()
+    began = cpu_now()
     concise.concise(text)
-    assert time.perf_counter() - began < 3.0
+    assert cpu_now() - began < 3.0
 
 
 def test_a_pass_that_changes_nothing_does_not_say_it_did():

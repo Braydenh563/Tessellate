@@ -29,6 +29,9 @@ def test_the_line_is_exactly_newpage():
 
 
 def test_a_print_breaks_the_page():
-    css = (ROOT / "frontend" / "css" / "09-editor.css").read_text(encoding="utf-8")
-    at = css.index(".md-page-break {")
-    assert "break-before: page" in css[at:at + 120]
+    """The printed flow's pages are columns, so a column break is what turns one; a web page saved from the document breaks by the page."""
+    css = (ROOT / "frontend" / "css" / "print-lazy.css").read_text(encoding="utf-8")
+    at = css.index(".print-flow > .md-page-break,")
+    assert "break-before: column" in css[at:css.index("}", at)]
+    saved = (ROOT / "frontend" / "js" / "documents-export.js").read_text(encoding="utf-8")
+    assert ".md-page-break { break-before: page;" in saved

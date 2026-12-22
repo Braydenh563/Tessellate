@@ -33,7 +33,8 @@
   gap: var(--space-1) var(--space-3);
 }
 
-.doc-print-row > :is(.seg, .doc-print-number) {
+.doc-print-row > .seg,
+.doc-print-row > .doc-print-number {
   justify-self: start;
 }
 
