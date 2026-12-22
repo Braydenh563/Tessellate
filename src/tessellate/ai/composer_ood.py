@@ -134,11 +134,7 @@ def _how_to_unsaid(asked: str, result: dict, notes: list[dict]) -> bool:
 
 def phone_only(asked: str) -> bool:
     """A phone assistant's verb with no act here; "call Genevieve Gen" is a nickname (`nickname_words`), no call."""
-    if not NOT_AN_ACT.match(asked):
-        return False
-    from tessellate.ai import nickname_words  # it reads the notebook's tables: not part of the composer's cold import
-
-    return nickname_words.read(asked) is None
+    return bool(NOT_AN_ACT.match(asked)) and not act_registry.names_a_nickname(asked)
 
 
 def kind(question: str, result: dict, notes: list[dict]) -> str:

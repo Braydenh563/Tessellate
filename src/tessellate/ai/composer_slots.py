@@ -21,7 +21,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body, composer_side_by_side
-from tessellate.ai import composer_named_days, slot_words
+from tessellate.ai import composer_named_days, composer_slot_words
 from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.ai import when as when_words
 from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
@@ -1051,7 +1051,7 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     if missing == "time":
         return False  # the ordinary answer words the line, and `composer_notime` says when it has no time
     flat = " ".join(_flat(ask.subject, _AUX | _SELF))
-    subject = slot_words.thing(flat, " ".join(s.text for *_, s in near))
+    subject = composer_slot_words.thing(flat, " ".join(s.text for *_, s in near))
     if not near:
         out.lines.append(f"I found no note about {subject or flat or stems[0]}, so I have no {missing} to give. Do you remember roughly when you wrote it?")  # a dead end names a way on (L-chat-1644)
         return True
@@ -1239,7 +1239,7 @@ def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
         return True
     if _counted(out, q, views) or _state(out, " ".join(q.lower().split()).rstrip("?.!"), views, today):
         return True
-    tokens = slot_words.tokens(q)
+    tokens = composer_slot_words.tokens(q)
     shaped = _by_words(out, tokens, views, today, q)
     if shaped is not None:
         return shaped
