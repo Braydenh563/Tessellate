@@ -384,7 +384,8 @@ function renderEntries(appendOnly = false) {
   //: Any other control of a row (the tag field, a button) is put back by the draw itself, not by its
   //: callers: a page of a full read painted while the person was typing a tag, and the read had looked
   //: for the focus before they clicked Edit (L-general-746, 1 of 16 notes.spec.js runs).
-  const carried = !grown && focusBodyAfterRender !== editing ? heldNoteControl() : null;
+  //: `Number`: with no form open both were null, and nothing was ever put back (Ctrl+A in Select left the page focused).
+  const carried = !grown && focusBodyAfterRender !== Number(editing) ? heldNoteControl() : null;
   const keep = grown ? null : resetNoteList(list);
   // Re-applied on every render, not just on a click: `replaceChildren`
   // above leaves the class alone, but a later render that rebuilt the <ul>
