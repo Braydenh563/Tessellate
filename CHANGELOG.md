@@ -3,6 +3,7 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Composer: "anything more?" after an answer reads as "what else"; six more multi-turn scripts (acts, features, vague asks).
 - Composer: "what does the mid sem cover" answers with the sentence that says what it covers.
 - Agent: a 7B-size model is now offered `calculate` for "15% of 240" and `make_plan` for a request spelt out in steps.
 - Composer: "key points of X" no longer adds that no note mentions "key".
