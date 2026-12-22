@@ -139,7 +139,7 @@ def test_the_card_closes_with_its_x_or_escape_and_stays_while_the_x_is_reached()
 
 def test_show_details_on_hover_is_a_stored_display_switch_default_on() -> None:
     assert 'id="graph-card-on" checked' in HTML and "Show details on hover" in HTML
-    stored = GRAPH[GRAPH.index("const GRAPH_STORED_SWITCHES") :].split("\n", 1)[0]
+    stored = GRAPH[GRAPH.index("const GRAPH_STORED_SWITCHES") :].split("];", 1)[0]
     assert '"graph-card-on"' in stored
     assert 'prefs.set("graph-card-on"' in GRAPH and '"graph-card-on": true,' in GRAPH
     on = _function(CANVAS, "gcHoverCardOn")
