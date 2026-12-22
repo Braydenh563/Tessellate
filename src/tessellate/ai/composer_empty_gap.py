@@ -103,7 +103,25 @@ def note_gap(out: _Answer, question: str, terms: list[str], views: list[NoteView
     missing = [w for w in asked if _lacks(out, w, have, quoted, quoted_text)]
     if not missing or len(missing) == len(asked) or not _scattered_here(asked, views):
         return []
+    if not (_of_another(missing, lead, views) or _is_the_ask(question, missing)):
+        return []
     return [_span(question, [t for _, t in asked])]
+
+
+def _of_another(missing: list[tuple[str, str]], lead, views: list[NoteView]) -> bool:  # noqa: ANN001
+    """The missing word is another note's ("tom" has notes, and the lead is Mum's birthday). A word no note holds is
+    only the person's name for the thing: "car maintenance" is the Car service note's, so the lead answers."""
+    others = [v.words | v.title_words | v.filed_words for v in views if v.id != lead.id]
+    return any(_holds(s, have) or _says(s, t, have) for s, t in missing for have in others)
+
+
+#: Who holds a role, or where someone lives: the last word is the fact asked for, so a note without it has no answer.
+_ASKED_FOR = re.compile(r"\b(?:who(?: is|['\u2019]s) .*['\u2019]s|where (?:does|do|did) .+) (?P<fact>[\w-]+)[?.!\s]*$", re.I)
+
+
+def _is_the_ask(question: str, missing: list[tuple[str, str]]) -> bool:
+    found = _ASKED_FOR.search(question or "")
+    return bool(found) and found["fact"].lower() in {t for _, t in missing}
 
 
 def _scattered_here(asked: list[tuple[str, str]], views: list[NoteView]) -> bool:
