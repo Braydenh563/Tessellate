@@ -36,6 +36,11 @@
     image: { tab: "library", prefix: "image:", path: "library/image" },
     file: { tab: "library", prefix: "file:", path: "library/file" },
     recording: { tab: "library", prefix: "recording:", path: "library/recording" },
+    //: The items with a list of their own (owner, 2026-12-22: "there was no card or hyperlink to go to the reminder"); `openOne` opens one.
+    reminder: { tab: "reminders", prefix: "reminder:", path: "reminders" },
+    goal: { tab: "notes", prefix: "goal:", path: "notes/goals" },
+    bookmark: { tab: "library", prefix: "bookmark:", path: "library/links" },
+    contact: { tab: "library", prefix: "contact:", path: "library/contacts" },
     graph: { tab: "graph", prefix: "focus:", path: "graph/focus" },
     topic: { tab: "graph", prefix: "topic:", path: "graph/topic" },
   };
@@ -120,6 +125,12 @@
     return title || `${kind.charAt(0).toUpperCase()}${kind.slice(1)} ${entry.section.slice(ROUTE_OBJECTS[kind].prefix.length)}`;
   }
 
+  function routeItem(address) {
+    const [, path, id] = /^(.+)\/(\d+)$/.exec(address) || [];
+    const kind = ["reminder", "goal", "bookmark", "contact"].find((key) => ROUTE_OBJECTS[key].path === path);
+    return kind ? { tab: ROUTE_OBJECTS[kind].tab, section: `${kind}:${id}` } : null;
+  }
+
   //: The entry a hash names, or null when the hash is not a route (an empty
   //: one, an in-page anchor, a tab that does not exist, an id that is not one).
   function routeEntry(hash) {
@@ -133,6 +144,9 @@
     const rest = match[2] || "";
     const number = (text) => (/^\d+$/.test(text) ? text : null);
     if (!rest) return { tab, section: null };
+    //: An item with its own list (`#/reminders/7`, `#/notes/goals/7`): the address `ROUTE_OBJECTS` writes.
+    const own = routeItem(match[1] + "/" + rest);
+    if (own) return own;
     switch (tab) {
       case "notes":
         if (ROUTE_NOTES_SECTIONS.includes(rest)) return { tab, section: rest };
@@ -220,6 +234,15 @@
     history.go(delta);
     return true;
   }
+
+  //: True when the entry was opened here: an overlay (`overlayGo`), or one item with its own list (`flashReminder.one`, capture-ask-more.js).
+  routeHashFor.openOne = async (entry, overlaid) => {
+    if (await overlaid) return true;
+    if (!/^(reminder|goal|bookmark|contact):\d+$/.test(entry?.section)) return false;
+    await ensureModule("captureAskMore");
+    await flashReminder.one(...entry.section.split(":"));
+    return true;
+  };
 
   //: Open a view named by an address that has no entry behind it: a pasted
   //: link, a bookmark, a hash typed by hand, a reload. A fresh visit, opened by

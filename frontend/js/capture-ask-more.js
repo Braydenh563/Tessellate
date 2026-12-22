@@ -354,6 +354,21 @@ async function flashEntry(id, { terms = [] } = {}) {
   });
 }
 
+//: Out of notes-list-view.js (the boot gzip cap): `flashEntry` here is its one caller.
+// Which page (1-based) a note lands on in the Notes list's *current*
+// filter/sort: the arithmetic half of BACKLOG §77 item 2. "All notes" (no
+// pagination) always answers page 1, since there is only one. Returns null
+// for a note the current filters would hide entirely (a category filter
+// excluding it, say): a page number for a note that isn't in the list
+// would be a lie, not an answer.
+function resolveNotePage(id) {
+  if (notesPageSize === "all") return 1;
+  const order = orderedNotesForCurrentView();
+  const index = order.findIndex(([entry]) => entry.id === id);
+  if (index === -1) return null;
+  return Math.floor(index / Number(notesPageSize)) + 1;
+}
+
 // ROADMAP.md Tier 2 §13: changeRow's View button only ever reached notes and
 // documents: reminders and categories had no navigation target at all, on
 // top of having no backend id/name resolver. Same shape as flashEntry above.
@@ -398,6 +413,33 @@ async function flashReminder(id) {
   clearTimeout(flashReminder.timer);
   flashReminder.timer = setTimeout(() => item.classList.remove("flash"), 2700);
 }
+
+//: **One reminder, goal, saved link or contact, opened as itself** (owner,
+//: 2026-12-22): what its link, its record card and Find anything all do, by way
+//: of `routeHashFor.openOne` (router.js, whose gzip cap is why it is out here).
+//: Each goes to the item's own list first, so the address moves on and the same
+//: link works a second time.
+flashReminder.one = async (kind, key) => {
+  const id = Number(key);
+  if (kind === "reminder") return flashReminder(id);
+  if (kind === "contact") {
+    await openHistoryEntry({ tab: "library", section: "library-view-contacts" });
+    return openContact(id);
+  }
+  const goal = kind === "goal";
+  await openHistoryEntry(goal ? { tab: "notes", section: "goals" } : { tab: "library", section: "library-view-links" });
+  const selector = goal ? `#goals-list [data-goal="${id}"]` : `#bookmark-list [data-bookmark-id="${id}"]`;
+  let card = null;
+  for (let tries = 0; tries < 30 && !card; tries++) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    card = document.querySelector(selector);
+  }
+  if (!card) return toast(goal ? "That goal is not in this list. It may be under Done." : "That link is not in this list. Clear its search to find it.", "info");
+  card.scrollIntoView({ block: "center" });
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash", "flash-target");
+};
 
 // Categories have no single note to scroll to, "View" means "show me what's
 // in it", the same job the sidebar's own category filter already does.

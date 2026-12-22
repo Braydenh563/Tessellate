@@ -913,7 +913,7 @@ def _composed_lines(req: _StreamRequest, events: list[dict]) -> list[str]:
     """A turn the app answers itself, whole: the status, a meta line marking it
     composed (the Ask box labels it "Composed from your notes, no AI"), the
     events, done."""
-    events = list(events)
+    events = chat_pool_linked.named_events(req.session, events)
     meta = meta_event(search_mode="command", ollama_running=bool(req.ollama.is_running()), composed=True, raw_results=chat_pool_linked.listed_by(req.session, events))
     events = events if req.skill else composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), history=req.history, own=lambda: chat_recent.own_asks(req.session)).apply(events)
     return [json.dumps(e) + "\n" for e in ({"type": "status", "stage": "searching"}, meta, *events, {"type": "done"})]

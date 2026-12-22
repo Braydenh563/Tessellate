@@ -37,7 +37,7 @@ def _functions(*names: str) -> str:
 
 
 def _run(expr: str):
-    script = _functions("routeHash", "routeEntry") + f"\nprocess.stdout.write(JSON.stringify({expr}));"
+    script = _functions("routeHash", "routeItem", "routeEntry") + f"\nprocess.stdout.write(JSON.stringify({expr}));"
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
     return json.loads(out)
 
@@ -62,6 +62,10 @@ CASES = [
     ({"tab": "timeline", "section": None}, "#/timeline"),
     ({"tab": "reminders", "section": None}, "#/reminders"),
     ({"tab": "settings", "section": "appearance"}, "#/settings/appearance"),
+    ({"tab": "reminders", "section": "reminder:4"}, "#/reminders/4"),
+    ({"tab": "notes", "section": "goal:2"}, "#/notes/goals/2"),
+    ({"tab": "library", "section": "bookmark:5"}, "#/library/links/5"),
+    ({"tab": "library", "section": "contact:6"}, "#/library/contacts/6"),
 ]
 
 
@@ -151,11 +155,15 @@ OBJECT_CASES = [
     ("board", 3, "#/library/board/3"),
     ("map", 3, "#/library/board/3"),
     ("graph", 9, "#/graph/focus/9"),
+    ("reminder", 4, "#/reminders/4"),
+    ("goal", 2, "#/notes/goals/2"),
+    ("bookmark", 5, "#/library/links/5"),
+    ("contact", 6, "#/library/contacts/6"),
 ]
 
 
 def _run_for(expr: str):
-    script = _functions("routeHash", "routeEntry", "routeHashFor") + f"\nprocess.stdout.write(JSON.stringify({expr}));"
+    script = _functions("routeHash", "routeItem", "routeEntry", "routeHashFor") + f"\nprocess.stdout.write(JSON.stringify({expr}));"
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
     return json.loads(out)
 
@@ -172,6 +180,27 @@ def test_an_object_has_an_address_the_router_opens(kind, ident, hash_):
 @pytest.mark.parametrize(("kind", "ident"), [("nowhere", 1), ("note", "abc"), ("note", ""), ("chat", "1/2"), ("note", None)])
 def test_a_kind_or_id_with_no_address_gives_none(kind, ident):
     assert _run_for(f"routeHashFor({json.dumps(kind)}, {json.dumps(ident)})") == ""
+
+
+def test_an_item_with_its_own_address_opens_as_itself():
+    """Owner, 2026-12-22: "there was no card or hyperlink to go to the
+    reminder". A link, a record card and Find anything share one opener."""
+    router = ROUTER.read_text(encoding="utf-8")
+    nav = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+    opener = nav[nav.index("async function openHistoryEntry(") :][:400]
+    assert "routeHashFor.openOne(entry, window.overlayGo?.(entry))" in opener
+    assert 'flashReminder.one(...entry.section.split(":"))' in router
+    #: The openers are lazy (the boot gzip cap), beside `flashReminder` itself.
+    lazy = (ROOT / "frontend" / "js" / "capture-ask-more.js").read_text(encoding="utf-8")
+    opener_of_one = lazy[lazy.index("flashReminder.one = ") :][:1600]
+    #: A saved link's card is in the Links view, not the All grid `flashLibraryItem` reads.
+    for needle in ("flashReminder(id)", "data-goal=", "#bookmark-list [data-bookmark-id=", "openContact(id)"):
+        assert needle in opener_of_one, needle
+    search = (ROOT / "frontend" / "js" / "search.js").read_text(encoding="utf-8")
+    table = search[search.index("const FINDER_OPEN = {") :]
+    table = table[: table.index("\n};")]
+    for kind in ("goal", "reminder", "contact"):
+        assert f"{kind}: (hit) => routeHashFor.openOne({{ section: `{kind}:${{hit.id}}` }})" in table, kind
 
 
 def test_the_copy_helper_writes_the_full_address_through_the_shared_clipboard_helper():
@@ -224,7 +253,7 @@ def test_the_app_link_row_is_one_recipe_and_the_wiki_row_is_named_apart():
 def _run_address(expr: str):
     script = (
         'globalThis.location = {origin: "http://127.0.0.1:8877", pathname: "/", href: "http://127.0.0.1:8877/"};\n'
-        + _functions("routeHash", "routeEntry", "appAddressHash")
+        + _functions("routeHash", "routeItem", "routeEntry", "appAddressHash")
         + f"\nprocess.stdout.write(JSON.stringify({expr}));"
     )
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout

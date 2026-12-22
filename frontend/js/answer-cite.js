@@ -76,7 +76,29 @@
     const date = Object.assign(document.createElement("span"), { className: "entry-date", textContent: relativeTime(entry.created_at) });
     meta.append(kindChip(entry), date);
     li.append(title, ...(text && text !== title.textContent ? [body] : []), meta);
+    if (entry.kind === "reminder" && entry.state) reminderFacts(li, entry, date);
     return li;
+  }
+
+  //: **A reminder's one fact is when it is due, and its acts are the list's own** (owner, 2026-12-22: "there was
+  //: no card or hyperlink to go to the reminder or do anything"): Done and Tomorrow, each undone from its toast.
+  function reminderFacts(li, entry, date) {
+    const due = (iso) => `Due ${reminderDueText(iso)}`;
+    date.textContent = entry.state === "done" ? "Done" : due(entry.created_at);
+    if (entry.state === "done") return;
+    const actions = Object.assign(document.createElement("div"), { className: "row record-acts" });
+    const settle = (words) => { date.textContent = words; actions.remove(); };
+    actions.append(
+      smallButton("ph:check Done", "Mark this reminder done", () =>
+        reminderPutUndoably(entry.id, "Completed a reminder", { done: false }, { done: true }, "Reminder done.").then(() => settle("Done"))),
+      smallButton("ph:arrow-right Tomorrow", "Snooze to tomorrow 9am", () => {
+        const when = presetDate("tomorrow");
+        lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo({ id: entry.id, due_at: entry.created_at, done: false }, when)).then(() => settle(due(when.toISOString())));
+      }),
+    );
+    //: The card opens on a press; a press on an act is the act's own.
+    actions.addEventListener("click", (event) => event.stopPropagation());
+    li.append(actions);
   }
 
   function clickableResult(entry) {

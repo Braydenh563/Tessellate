@@ -67,6 +67,7 @@ const FINDER_KINDS = [
   { key: "space", icon: "ph:circles-four", one: "space", many: "spaces" },
   { key: "view", icon: "ph:funnel", one: "saved search", many: "saved searches" },
   { key: "template", icon: "ph:file-dashed", one: "template", many: "templates" },
+  { key: "contact", icon: "ph:address-book", one: "contact", many: "contacts" },
   { key: "action", icon: "ph:lightning", one: "action", many: "actions" },
 ];
 
@@ -110,10 +111,11 @@ const FINDER_OPEN = {
   template: () => openSettingsModal("templates"),
   study: (hit) => { switchTab("documents"); openDocument(hit.id); },
   meeting: (hit) => { switchTab("notes"); flashEntry(hit.id, { terms: finderState.terms() }); },
-  goal: () => { switchTab("reminders"); document.querySelector('[data-section="goals"]')?.click(); },
+  goal: (hit) => routeHashFor.openOne({ section: `goal:${hit.id}` }),
   file: (hit) => finderState.kinds.openUpload(hit),
   bookmark: (hit) => flashLibraryItem("link", hit.id),
-  reminder: () => switchTab("reminders"),
+  reminder: (hit) => routeHashFor.openOne({ section: `reminder:${hit.id}` }),
+  contact: (hit) => routeHashFor.openOne({ section: `contact:${hit.id}` }),
   recording: (hit) => ensureModule("meetings").then(() => openRecordings(hit.id)),
   //: A chat opens in Chat, an Ask turn in the Ask section (`finderState.kinds.openChat`, search-kinds.js).
   chat: (hit) => finderState.kinds.openChat(hit),
