@@ -12,14 +12,14 @@ from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 
-from tessellate.api import paging
+from tessellate.api import library_offers, paging
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.core import activity
 from tessellate.core import deps, jobs, webclip
 from tessellate.core.deps import get_session
-from tessellate.repo import bookmarks, bookmarks_html
+from tessellate.repo import bookmarks, bookmarks_html, bookmarks_named
 
 router = APIRouter(prefix="/bookmarks", tags=["bookmarks"])
 
@@ -71,6 +71,7 @@ def _to_out(bookmark, duplicate_of: int | None = None) -> dict:
         "favicon": f"/bookmarks/{bookmark.id}/icon" if bookmark.has_icon else "",
         "excerpt": bookmark.excerpt or "",
         "has_text": bool(bookmark.has_text),
+        "opened_at": bookmark.opened_at.isoformat() if bookmark.opened_at else None,
         "created_at": bookmark.created_at.isoformat(),
     }
     if duplicate_of is not None:
@@ -121,6 +122,18 @@ def export_bookmarks(session: Session = Depends(get_session)) -> Response:
         media_type="text/html; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="tessellate-bookmarks.html"'},
     )
+
+
+@router.get("/offers")
+def bookmark_offers(session: Session = Depends(get_session)) -> dict:
+    """Addresses the notes hold that are not bookmarks yet, a few; none from a private note, and nothing is fetched."""
+    return {"offers": bookmarks_named.offers(session, library_offers.kept_back())}
+
+
+@router.post("/offers/not-now")
+def bookmark_offer_not_now(body: library_offers.NotNow) -> dict:
+    """"Not now": this address is not offered again; `undo` offers it again."""
+    return library_offers.keep_back(body)
 
 
 @router.post("/import")
@@ -284,6 +297,20 @@ def bookmark_icon(
 def bookmark_text(bookmark_id: int, session: Session = Depends(get_session)) -> dict:
     """The page text the last fetch kept, apart from the list so a long shelf stays light."""
     return {"text": bookmarks.get(session, bookmark_id).page_text or ""}
+
+
+@router.post("/{bookmark_id}/opened")
+def open_bookmark(bookmark_id: int, session: Session = Depends(get_session)) -> dict:
+    """The app opened the link: it is read, and its page says when."""
+    bookmark = bookmarks.opened(session, bookmark_id)
+    session.commit()
+    return _to_out(bookmark)
+
+
+@router.get("/{bookmark_id}/named-in")
+def bookmark_named_in(bookmark_id: int, session: Session = Depends(get_session)) -> dict:
+    """The notes, documents and chats that name this link: `{items: [{kind, id, title, at}]}`."""
+    return {"items": bookmarks_named.naming(session, bookmarks.get(session, bookmark_id))}
 
 
 @router.delete("/{bookmark_id}")

@@ -12,7 +12,7 @@ from sqlalchemy import delete as sa_delete
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Bookmark, DocumentBookmark, EntryBookmark, utcnow
+from tessellate.core.database import Bookmark, DocumentBookmark, EntryBookmark, stamp, utcnow
 from tessellate.entry.manager import log_action
 from tessellate.repo import Invalid, NotFound
 
@@ -230,6 +230,13 @@ def update(session: Session, bookmark_id: int, **fields) -> Bookmark:
             setattr(bookmark, name, value)
     if edited:
         log_action(session, "edited", "bookmark", bookmark.id, (bookmark.title or bookmark.url)[:200])
+    return bookmark
+
+
+def opened(session: Session, bookmark_id: int) -> Bookmark:
+    """Opened from the app: read, and when. No edit, so nothing is logged and a sync does not carry it."""
+    bookmark = get(session, bookmark_id)
+    bookmark.is_read, bookmark.opened_at = True, stamp()
     return bookmark
 
 
