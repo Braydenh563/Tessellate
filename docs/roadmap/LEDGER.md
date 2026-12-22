@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 0 | 0 | 0 | 26 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 2 | 2 | 5 | 59 | 4 |
-| all | 0 | 9 | 8 | 6 | 231 | 17 |
+| general | 0 | 2 | 2 | 6 | 59 | 4 |
+| all | 0 | 9 | 8 | 7 | 231 | 17 |
 
 ## Dispatch
 
@@ -107,6 +107,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-general-2034** `general` owner-call, M: Vector index: sqlite-vec when the notebook outgrows brute force (parked, measure search p95 first; no separate vector database). From BACKLOG vector index section, triage 2026-12-21. Evidence: docs/roadmap/BACKLOG.md:505, search/chunks.py; owner: not now, measure search p95 first at hundreds of thousands of chunks
+- [ ] **L-general-2783** `general` owner-call, S: Settings, Adapt to me: Suggest less often on a word just added (+0.8) lands on neutral, so its row vanishes; step past neutral, or say it was dropped. From Adapt to me review, 2026-12-22. Evidence: ai/adapt_writing.py _adjust; tests/test_adapt_writing.py pins the drop
 
 ## Needs hardware
 
