@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind map outline: a clicked topic no longer shows a caret and a field ring as if it were being edited; the ring comes back with the keyboard (owner, 2026-12-22).
 - Mind maps: the branch lines are redrawn when a topic's shape, icon, text size or weight changes from its toolbar, so they meet the new edge (owner, 2026-12-22).
 - New contact: the form opens tall enough for its fields and its buttons stay under the scrolling part, in view (owner, 2026-12-22).
+- Panels: one position menu in every window's head docks it left, right or bottom, fills the window, puts it back or stops it moving the app aside; a dock keeps the width or height its inner edge is dragged to, through a resize and a reload; docked and narrow dialogs lay their contents out to fit instead of cutting them off (owner, 2026-12-22).
 - Panels: the top edge is easier to catch, 12px deep and 8px beyond a dialog's edge (owner, 2026-12-22).
 - Keyboard: `t` then a letter works from an empty Chat or Ask box, which takes the caret on arrival and used to swallow it (owner, 2026-12-22).
 - The animated logo is never drawn with its top piece missing: it lands once per screen and is visible all the way (owner, 2026-12-22).

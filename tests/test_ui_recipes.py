@@ -7110,10 +7110,12 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     rule = anatomy[anatomy.index("\n.pane-tabs {") :].split("}", 1)[0]
     assert "overflow-x: auto" in rule and "flex-wrap" not in rule
     assert "data-tall" not in css and "data-tall" not in panes
-    strip = panes[panes.index("function paneTabsStrip(nav)") :].split("\n  }\n", 1)[0]
+    # The strip itself lives in settings-pane-tools.js since the size cap moved it (2026-12-22).
+    tools = (ROOT / "frontend" / "js" / "settings-pane-tools.js").read_text(encoding="utf-8")
+    strip = tools[tools.index("SettingsControlsKit.paneTabsStrip = (nav) => {") :].split("\n  };\n", 1)[0]
     # the scroll row recipe: the fades, the arrows, and a box that sticks with both
     assert 'nav.classList.add("edge-fade", "scroll-row")' in strip and "edgeFadeWire(nav)" in strip
-    assert "const centre = paneTabsStrip(nav);" in wire
+    assert "const centre = SC.paneTabsStrip(nav);" in wire
 
 
 def test_the_theme_tile_is_four_overlapping_dots_over_the_name() -> None:
@@ -7152,8 +7154,8 @@ def test_a_popup_head_keeps_its_tools_with_close_at_the_end() -> None:
     the minimise sat mid-head (268px from Close at 1440; People and things
     250px). The class: a head whose end group is not wrapped in
     `.dialog-head-actions` must put the title's slack on the title, not
-    between the buttons, and the buttons panel-movable.js adds (reset, push,
-    minimise) go beside Close, never after it."""
+    between the buttons, and what panel-movable.js adds (the position menu,
+    minimise) goes beside Close, never after it."""
     css = sheets(*FORMER_10)
     head = re.search(r"\.sheet-head \{([^}]*)\}", css)
     assert head and "space-between" not in head.group(1), "a sheet head spreads its buttons; the title takes the slack"
@@ -7167,8 +7169,9 @@ def test_a_popup_head_keeps_its_tools_with_close_at_the_end() -> None:
                 assert "space-between" not in body, f"{path.name}: {sel.strip()[:60]} spreads a shared popup head"
     js = (ROOT / "frontend" / "js" / "panel-movable.js").read_text(encoding="utf-8")
     adopt = js[js.index("function panelAdopt") : js.index("function panelGripRoom")]
-    assert "const closeBtn = panelCloseBtn(panel)" in adopt and "insertBefore(btn, slot)" in adopt and "insertBefore(push, btn)" in adopt, (
-        "reset and push go before Close when the head has no actions wrapper (they were appended after it)"
+    # The menu joins Close's own group and `panelHeadSettle`, run by every adopt, puts it in front (2026-12-22).
+    assert "(closeBtn?.parentElement || actions || head).append(st.place)" in adopt and "panelHeadSettle(panel, st);" in adopt, (
+        "the position menu goes before Close when the head has no actions wrapper (it was appended after it)"
     )
     design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
     assert "| A popup head's end group" in design and "`tests/test_ui_recipes.py` (`test_a_popup_head_keeps_its_tools_with_close_at_the_end`" in design
@@ -7226,13 +7229,14 @@ def test_close_is_the_last_control_of_every_popup_head() -> None:
     settle = js[js.index("function panelHeadSettle") : js.index("function panelCloseBtn")]
     assert "tail.insertBefore(st.min, closeBtn)" in settle, "minimise goes directly before Close"
     # The owner, 2026-12-16 (L-chat-725), moved this order: reset and push no longer go before the head's help, which
-    # put them left of the title on Find anything. They open the right-hand group that holds Close.
-    assert "tail.insertBefore(st.reset, ref);\n  tail.insertBefore(st.push, ref);" in settle, "reset and push open the group that holds Close"
+    # put them left of the title on Find anything. They open the right-hand group that holds Close. 2026-12-22: the two
+    # are one position menu (`.panel-place`), in the same place.
+    assert "tail.insertBefore(st.place, ref);" in settle, "the position menu opens the group that holds Close"
     assert "own[own.indexOf(lead) + 1] || st.min || closeBtn" in settle, "a group that holds the title starts after it"
     assert js.count("panelHeadSettle(panel, st);") == 1 and "panelHeadSettle(panel, st);\n  if (st.min) {" in js, "every adopt settles the head"
 
     # No head button has a fill of its own at rest (hover, focus and pressed may).
-    head_buttons = re.compile(r"\.(?:dialog-head-btn|panel-reset|panel-push|panel-min|sheet-close)\b")
+    head_buttons = re.compile(r"\.(?:dialog-head-btn|panel-place|panel-min|sheet-close)\b")
     states = re.compile(r":(?:hover|focus|focus-visible|active)|\[aria-(?:expanded|pressed)|:disabled|\[disabled")
     for path in sorted((ROOT / "frontend" / "css").glob("*.css")):
         text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)

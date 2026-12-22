@@ -1,7 +1,9 @@
-// panel-edges.js: which edge or corner of a movable panel a point names, for the resize cursor and the press.
+// panel-edges.js: which edge or corner of a movable panel a point names, for the resize cursor and the press, and the head's position menu.
 // Moved out of panel-movable.js for the file size cap (L624); loads right after it and hangs on its `panelAdopt`.
 (() => {
-  const { PANEL_SKIP, panelAdopt, panelMovableOn, panelScrimOf, panelSt } = panelId.kit;
+  const {
+    PANEL_SKIP, panelAdopt, panelDock, panelMovableOn, panelMoved, panelPinned, panelPushOn, panelPushToggle, panelReset, panelSave, panelScrimOf, panelSt, panelZoneFor,
+  } = panelId.kit;
   //: **Every edge and corner resizes (INBOX 1536, the owner: "can you make the
   //: edges and corners of popups resizable??")**: the outer 6 pixels of
   //: a movable panel. The box is read once as the pointer comes in (`st.rim`,
@@ -78,5 +80,59 @@
     panel.addEventListener("pointermove", panelAdopt.rimHover);
     const scrim = panelScrimOf(panel);
     if (scrim && scrim !== panel) scrim.addEventListener("pointermove", panelAdopt.rimHover);
+  };
+  //: **One menu for where a panel sits** (the owner, 2026-12-22: "the dragging, resizing, docking and adjustment of
+  //: panels needs a full refurbishment"). A dock was found only by dragging a head to a screen edge, and the head
+  //: carried two glyphs, put back and move aside, that came and went. The menu names every place, marks the one the
+  //: panel is in and holds both of those; the drag, the title's double-click and Home stay. A zone the panel does
+  //: not allow (`data-panel-zones`) is left out. The rows are made at each press, so they read the panel as it is.
+  const PANEL_PLACES = [
+    ["left", "ph:square-half Dock to the left"],
+    ["right", "ph:square-half Dock to the right"],
+    ["bottom", "ph:square-half-bottom Dock to the bottom"],
+    ["max", "ph:arrows-out Fill the window"],
+  ];
+  function panelPlaceRows(panel) {
+    const st = panelSt(panel);
+    const moved = panelMoved(st);
+    const rows = PANEL_PLACES.filter(([zone]) => panelZoneFor(panel, zone)).map(([zone, label]) => ({
+      label, group: "place", radio: true, current: st.dock === zone,
+      run: () => { panelDock(panel, st, zone); panelSave(panel); },
+    }));
+    rows.push({
+      label: "ph:arrow-counter-clockwise Put back in the middle", group: "place", radio: true, current: !moved,
+      title: "Settings, Appearance stops remembering", run: () => panelReset(panel),
+    });
+    if (panelPinned(panel)) rows.push({
+      label: "ph:columns Move the app aside", group: "app", current: panelPushOn(),
+      title: "Beside a side dock, not under it", run: panelPushToggle,
+    });
+    return rows;
+  }
+  //: One glyph for both sides, turned over for the left: the filled half is the side the panel takes.
+  const panelPlaceFlip = (menu, panel) => {
+    if (panelZoneFor(panel, "left")) menu.querySelector(".ph-square-half")?.classList.add("panel-place-flip");
+  };
+  panelAdopt.placeMenu = (panel) => {
+    const wrap = kebabMenu(null, "Panel position");
+    wrap.classList.add("panel-place");
+    const opener = wrap.firstElementChild;
+    setLabel(opener, "ph:layout");
+    opener.classList.add("dialog-head-btn", "ghost");
+    let menu = null;
+    wrap.addEventListener("click", (e) => {
+      if (!opener.contains(e.target)) return;
+      if (menu) {
+        menu.replaceChildren();
+        kebabMenu.rows(menu, panelPlaceRows(panel));
+        panelPlaceFlip(menu, panel);
+        return;
+      }
+      e.stopPropagation();
+      kebabMenu.fill(wrap, panelPlaceRows(panel), "Panel position").press();
+      menu = wrap.lastElementChild;
+      panelPlaceFlip(menu, panel);
+    }, true);
+    return wrap;
   };
 })();
