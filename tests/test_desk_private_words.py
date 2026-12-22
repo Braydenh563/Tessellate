@@ -223,7 +223,9 @@ def test_a_shut_vault_still_saves_words_that_name_no_private_note(signed_in):
     public = _make(signed_in, "A readable shopping list", private=False)
     vault.revoke_all()
     assert _save(signed_in, "Buy apples and pears") is False
-    assert _keep(signed_in, thoughts="Buy apples", draft="", noteId=public, fromNote=None, sources=[], versions=[])["plain"]
+    #: The desk's own copy is another matter: with something private and nothing to compare it with, it is not
+    #: written readable (tests/test_desk_locked_words.py).
+    assert _keep(signed_in, thoughts="Buy apples", draft="", noteId=public, fromNote=None, sources=[], versions=[])["unchecked"]
     on = signed_in.post("/entries", json={"content": "And plums", "from_desk": True, "from_note_id": public})
     assert on.status_code == 201, on.text
 

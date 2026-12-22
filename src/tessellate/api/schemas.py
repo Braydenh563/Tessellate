@@ -346,6 +346,8 @@ class EntryOut(BaseModel):
     #: Only on `/entries/{id}/related`: why this note is offered beside the
     #: one asked about (a shared tag, name or week, else "similar in meaning").
     link_reason: str | None = None
+    #: A writing desk save with the vault shut: its words could not be compared with private ones (left out otherwise).
+    private_unchecked: bool = False
     #: `content` is the first part only (`GET /entries?preview=`).
     content_truncated: bool = False
     #: A long note's one-line gist for its card (`ai/composer_gist`); "" for a short one.
@@ -482,7 +484,7 @@ class EntryOut(BaseModel):
     @model_serializer(mode="wrap")
     def _drop_empty_memberships(self, handler):  # noqa: ANN001, ANN202
         out = handler(self)
-        for key in ("also_in", "groups", "trimmed", "filing_offer"):
+        for key in ("also_in", "groups", "trimmed", "filing_offer", "private_unchecked"):
             if key in out and not out[key]:
                 del out[key]
         #: Null on every list row (only `GET /entries/{id}` sets it); 21 bytes a row against the byte budget.

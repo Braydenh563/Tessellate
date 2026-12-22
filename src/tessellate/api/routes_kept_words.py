@@ -119,8 +119,10 @@ def keep(
     dek = vault.key()
     if dek is None:
         #: A desk that names and quotes nothing private needs no seal: the page may keep it itself.
-        if "desk:draft" in body.held and _plain_desk(session, body.held["desk:draft"]):
-            return {"kept": 0, "desk": {"held": False, "plain": True}}
+        if "desk:draft" in body.held:
+            said = _shut_desk(session, body.held["desk:draft"])
+            if said != private_words.PRIVATE:
+                return {"kept": 0, "desk": {"held": False, said: True}}
         raise HTTPException(status_code=409, detail="Unlock first.")
     with _LOCK:
         now = _load(config, dek)
@@ -142,14 +144,15 @@ def keep(
     return {"kept": len(fields), **({"desk": desk} if desk else {})}
 
 
-def _plain_desk(session: Session, text: str) -> bool:
-    if not private_words.any_private(session):
-        return True
+def _shut_desk(session: Session, text: str) -> str:
+    """What may become of a draft there is no key to seal: `plain`, `unchecked` or private."""
     try:
         desk = json.loads(text)
-        return "clear" in desk or not private_words.desk_is_private(session, desk)
+        if "clear" in desk or not private_words.any_private(session):
+            return private_words.PLAIN
+        return private_words.judge_desk(session, desk)
     except (ValueError, TypeError, AttributeError):
-        return False
+        return private_words.PRIVATE
 
 
 def _hold_desk(session: Session, held: dict, text: str, token: str | None) -> dict:
@@ -166,6 +169,8 @@ def _hold_desk(session: Session, held: dict, text: str, token: str | None) -> di
         slot = str(desk.get("id") or "")[:40]
     except (ValueError, TypeError, AttributeError):
         raise HTTPException(status_code=422, detail="Not a writing desk draft.") from None
+    #: Judged while the key is open, so that it is still known to be private once it is not.
+    private_words.judge_desk(session, desk)
     old = held.get(f"desk:{slot}") if slot else None
     forked = bool(old) and json.loads(old["text"]).get("rev") != desk.get("base")
     if forked or not slot:
