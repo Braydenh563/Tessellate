@@ -43,6 +43,14 @@ pageArrives.fade = (to) => {
   clearTimeout(to.pageIn);
   to.pageIn = setTimeout(() => to.classList.remove("page-in"), 400);
 };
+//: The page being left is held where it stands (a section: cut to what its page was showing of it).
+pageArrives.stay = (from) => {
+  if (from.classList.contains("page-staying")) return;
+  const box = from.getBoundingClientRect(), page = from.closest(".tab-page")?.getBoundingClientRect() || box;
+  for (const side of ["top", "left", "width", "height"]) from.style.setProperty(`--stay-${side}`, `${box[side]}px`);
+  from.style.setProperty("--stay-cut", `${Math.max(0, page.top - box.top)}px -100vw ${Math.max(0, box.bottom - page.bottom)}px`);
+  from.classList.add("page-staying");
+};
 //: What was drawn for another space arrives again as a first visit does, but for the page on screen (space-swap.js, `spaceHeld`).
 pageArrives.anew = (but) => { for (const page of document.querySelectorAll("[data-arrived]")) if (!but?.contains(page)) delete page.dataset.arrived; };
 pageArrives.held = () => new Promise((over) => setTimeout(over, PAGE_HOLD_MS));
@@ -64,13 +72,7 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
   const parts = new Set([to]);
   const a = { to, from, held: true, shown, until: began + hold, owed: 1, lists: new Set(), works: [], last: [] };
   pageArrives.live.add(a);
-  if (a.from && !a.from.classList.contains("page-staying")) {
-    //: A section is held where it stands, and cut to what its page was showing of it.
-    const box = a.from.getBoundingClientRect(), page = a.from.closest(".tab-page")?.getBoundingClientRect() || box;
-    for (const side of ["top", "left", "width", "height"]) a.from.style.setProperty(`--stay-${side}`, `${box[side]}px`);
-    a.from.style.setProperty("--stay-cut", `${Math.max(0, page.top - box.top)}px -100vw ${Math.max(0, box.bottom - page.bottom)}px`);
-    a.from.classList.add("page-staying");
-  }
+  if (a.from) pageArrives.stay(a.from);
   //: The caller hides it after this, in the same task; it goes when the new page comes (`leave`).
   a.keep = () => queueMicrotask(() => a.held && a.from?.classList.remove("hidden"));
   a.keep();
