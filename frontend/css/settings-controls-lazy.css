@@ -386,7 +386,7 @@
    stands on the pane's scrolling edge, whose 4px of ring room the -8px outdent overran, so the
    tint and ring lost 4px; and a button inside a sentence (Clear kept pages, the Logs'
    filtered-out count) pulled its tint 4px over the word before it. Both keep their own box. */
-:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section > .row, p) > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section > .row, p, .entry-actions) > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
   margin-inline-start: 0;
 }
 /* Nor the page name's own action (Expand all): it follows the page's help button. */

@@ -164,9 +164,9 @@ tabFirstRead.take = (name, ask) => {
 };
 
 async function switchTab(name) {
+  if (!(await confirmLeavingUnsavedWork(name))) return;
   //: Boards are a page of the Library, with no tab of their own: "Open the whiteboard" still says the old name.
   if (name === "whiteboard") return switchTab("library").then(() => document.querySelector('#library-subtabs [data-target="library-view-whiteboard"]')?.click());
-  if (!(await confirmLeavingUnsavedWork(name))) return;
   surfaceBuild(name);
   SURFACES.idleArm();
   infoOff(); refreshAiGreeting.closeLook(name); //: the hero's look panel previews the dashboard

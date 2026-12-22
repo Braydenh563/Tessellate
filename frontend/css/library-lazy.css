@@ -6523,7 +6523,6 @@ textarea.has-gutter {
   }
   .wb-map-strip .stepper-unit {
     min-width: 1.5rem;
-    padding-inline: 0;
   }
 }
 
@@ -18080,6 +18079,7 @@ input[type="color"].wb-mixed {
 .library-image-frame ~ .library-image-actions {
   grid-area: 2 / 1 / span 2;
   place-self: start end;
+  margin-block-start: var(--space-1);
   opacity: 0;
   transition: opacity var(--ui-fast) var(--ease-out);
 }
@@ -18104,6 +18104,7 @@ input[type="color"].wb-mixed {
 
 .library-image-meta {
   grid-area: 3 / 1;
+  margin-block-start: var(--space-1);
   flex-wrap: nowrap;
   white-space: nowrap;
 }
@@ -18173,8 +18174,12 @@ button.library-image-text:is(:hover, :focus-visible) {
   min-width: 0;
 }
 
+.library-image-frame ~ .library-image-fields {
+  margin-block-start: var(--space-1);
+}
+
 .library-image-frame ~ .library-image-fields .library-image-caption {
-  padding-block: var(--space-1) 0;
+  padding-block: 0;
   font-size: var(--text-sm);
 }
 
@@ -18190,7 +18195,7 @@ button.library-image-text:is(:hover, :focus-visible) {
   .library-image-frame ~ .library-image-meta {
     flex-wrap: wrap;
     align-self: start;
-    row-gap: 0;
+    row-gap: var(--space-1);
   }
 }
 
