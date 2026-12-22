@@ -239,7 +239,7 @@
  "settings.js::openSettingsModal#0": 27,
  "status-bar.js::refreshModelStatus#0": 26,
  "status-settings.js::renderSettings#0": 27,
- "status-tasks.js::noticeTaskTransitions#0": 34,
+ "status-tasks.js::noticeTaskTransitions#0": 33,
  "status.js::toast#0": 26,
  "theme-boot.js::<anonymous>#0": 27,
  "timeline.js::renderTimelineDayStrip#0": 26,
