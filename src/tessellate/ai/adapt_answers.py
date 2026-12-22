@@ -77,7 +77,7 @@ def suggest_hours(data_dir: Path, now: datetime, limit: int = 2) -> list[int]:
     for t in _data(data_dir)["times"]:
         w = store.decay(1.0, t["at"], now) * (1.0 if t["action"] == "done" else -0.5)
         score[t["hour"]] = score.get(t["hour"], 0.0) + w
-    return [h for h, s in sorted(score.items(), key=lambda p: (-p[1], p[0])) if s >= NEEDED][:limit]
+    return [h for h, s in sorted(score.items(), key=lambda p: (-p[1], p[0])) if s > NEEDED][:limit]
 
 
 def list_items(data_dir: Path, now: datetime) -> list[dict]:

@@ -9224,7 +9224,7 @@ body.printing-doc #doc-preview p,
   box-shadow: none;
   padding: var(--space-3) var(--space-4);
 }
-.wb-object-text:is(:hover, .wb-selected, .wb-text-editing, :has(> .wb-text-content:empty)) {
+.wb-object-text:is(:hover, :focus-visible, .wb-selected, .wb-text-editing, :has(> .wb-text-content:empty)) {
   border-color: color-mix(in srgb, var(--muted) 45%, transparent);
 }
 
@@ -17298,7 +17298,7 @@ input[type="color"].wb-mixed {
     flex: 0 0 auto;
     flex-wrap: nowrap;
   }
-  #tab-documents .doc-actions > :is(#doc-ai, #doc-code-snippets-open, #doc-code-assist-open, #doc-code-format, #doc-focus-toggle, .graph-help-toggle),
+  #tab-documents .doc-actions > :is(#doc-ai, #doc-code-snippets-open, #doc-code-assist-open, #doc-code-format, #doc-csv-grid, #doc-focus-toggle, .graph-help-toggle),
   #tab-documents .doc-view-menu,
   #tab-documents #doc-crumbs {
     display: none;
@@ -19316,6 +19316,7 @@ input[type="color"].wb-mixed {
 }
 
 .library-list .library-card:hover,
+.library-list .library-card:is(:focus-visible, :has(:focus-visible)),
 .library-list .library-card.menu-open {
   border-color: transparent;
   border-bottom-color: var(--divider);
@@ -19326,8 +19327,10 @@ input[type="color"].wb-mixed {
 /* The ground is the pointer's: a finger leaves its hover on the last row it touched. */
 @media (hover: hover) {
   .library-list .library-card:hover,
+  .library-list .library-card:is(:focus-visible, :has(:focus-visible)),
   .library-list .library-card.menu-open,
-  #library-docs-list:not(.library-docs-cards) .doc-list-item:hover {
+  #library-docs-list:not(.library-docs-cards) .doc-list-item:hover,
+  #library-docs-list:not(.library-docs-cards) .doc-list-item:is(:focus-visible, :has(:focus-visible)) {
     border-radius: var(--radius-md);
     background: var(--surface-3);
   }
@@ -19486,7 +19489,8 @@ input[type="color"].wb-mixed {
   background: var(--card);
 }
 
-#library-docs-list.library-docs-cards .doc-list-item:hover {
+#library-docs-list.library-docs-cards .doc-list-item:hover,
+#library-docs-list.library-docs-cards .doc-list-item:is(:focus-visible, :has(:focus-visible)) {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
@@ -19780,7 +19784,8 @@ input[type="color"].wb-mixed {
 }
 
 @media (hover: hover) {
-  .library-file-rows > .library-image-tile:hover {
+  .library-file-rows > .library-image-tile:hover,
+  .library-file-rows > .library-image-tile:is(:focus-visible, :has(:focus-visible)) {
     border-radius: var(--radius-md);
     background: var(--surface-3);
   }

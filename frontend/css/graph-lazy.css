@@ -350,7 +350,8 @@
 }
 .graph-link-peek-notes > button.ghost:hover,
 .graph-link-peek-notes > button.ghost:is(:focus-visible, :has(:focus-visible)),
-.graph-link-peek-actions > button.ghost:not([aria-pressed="true"]):hover {
+.graph-link-peek-actions > button.ghost:not([aria-pressed="true"]):hover,
+.graph-link-peek-actions > button.ghost:not([aria-pressed="true"]):is(:focus-visible, :has(:focus-visible)) {
   background: var(--hover-veil);
 }
 .graph-link-panel-reason {

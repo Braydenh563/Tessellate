@@ -12,9 +12,7 @@ anywhere in Settings, held here.
 
 The stylesheet half: no rule that reaches an element of the Settings dialog
 lets it scroll on the x axis (`overflow-x: auto|scroll`, or a two-value
-`overflow` whose first value is). The runtime half, every pane at 1440 and
-390, is `scratchpad/ui-sweeps/settingsnav.js` ("nothing in Settings scrolls
-sideways").
+`overflow` whose first value is).
 
 One exception, the owner's newer decision (2026-12-22): a pane's jump row,
 `.pane-tabs`, is one sticky line that scrolls ("a horizontal scroll bar ...
