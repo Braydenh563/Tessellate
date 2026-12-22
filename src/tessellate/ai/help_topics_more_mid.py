@@ -797,7 +797,7 @@ MID_TOPICS.extend(
                 "## What it reads well\n- It reads print and neat handwriting. For joined-up handwriting choose an AI vision model.\n"
                 "- A read it cannot do falls to another reader, which each reading names. Read again reads afresh.\n"
                 "## Tesseract\n- If you already have that program, it is a choice in the same menu.\n"
-                "- Its row in Settings, Packages sets whether it reads new pictures, and in which language.\n"
+                "- Its row in Settings, Packages sets whether it reads new pictures, and in which language. RapidOCR reads them unless you chose it there, or saved a language for it that RapidOCR cannot read.\n"
                 "- The workspace remembers the reader you chose."
             ),
             "badge": {"label": "Packages", "section": "extras"},
