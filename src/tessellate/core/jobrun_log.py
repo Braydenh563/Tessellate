@@ -48,7 +48,7 @@ def persist(entry: dict, replaced: str, db, clip, keep_rows: int = KEEP_ROWS, ke
                     label=words["label"], origin=entry["origin"], why=clip(entry["why"]),
                     outcome=entry["outcome"], detail=clip(entry["detail"]), started=entry["started"],
                     ended=entry["ended"], duration_ms=entry["duration_ms"], count=entry["count"],
-                    lines=entry["lines"], logged_at=now,
+                    lines=entry["lines"], about=entry["about"], logged_at=now,
                 )
             )
             session.flush()
@@ -59,6 +59,22 @@ def persist(entry: dict, replaced: str, db, clip, keep_rows: int = KEEP_ROWS, ke
             session.commit()
     except Exception:  # noqa: BLE001  # the history is a convenience, never a reason to fail a run
         logger.debug("could not keep the run history", exc_info=True)
+
+
+def link(run_id: str, about: list, db) -> None:  # noqa: ANN001
+    """Store what a finished run turned out to be about (`run_chat.saved`)."""
+    if db is None:
+        return
+    try:
+        from tessellate.core.database import JobRunLog
+
+        with db.session() as session:
+            row = session.get(JobRunLog, run_id)
+            if row is not None:
+                row.about = about
+                session.commit()
+    except Exception:  # noqa: BLE001
+        logger.debug("could not link a run", exc_info=True)
 
 
 def forget(db) -> None:  # noqa: ANN001
@@ -101,7 +117,7 @@ def stored(limit: int, db, seen: set) -> list[dict]:  # noqa: ANN001
                             "title": question_seal.TURN_HIDDEN if hide else row.title, "origin": row.origin, "why": row.why,
                             "outcome": row.outcome, "detail": row.detail, "started": row.started,
                             "ended": row.ended, "duration_ms": row.duration_ms,
-                            "lines": list(row.lines or []), "count": row.count,
+                            "lines": list(row.lines or []), "count": row.count, "about": list(row.about or []),
                         }
                     )
         except Exception:  # noqa: BLE001

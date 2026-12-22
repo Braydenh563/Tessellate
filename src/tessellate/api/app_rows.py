@@ -160,7 +160,8 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_recordings", "router", LOCKED, "/recordings"),
     Row("routes_recordings", "media_router", MEDIA, "/media"),
     Row("routes_captions", "router", LOCKED, "/voice"),
-    Row("routes_tasks", "router", LOCKED, "/activity /desktop /jobs /running-copies /shutdown /tasks"),
+    Row("routes_tasks", "router", LOCKED, "/desktop /jobs /running-copies /shutdown /tasks"),
+    Row("routes_activity", "router", LOCKED, "/activity"),  # the Activity panel: running, ended, history, Stop
     Row("routes_activity_runs", "router", LOCKED, "/activity"),
     Row("routes_timeline", "router", LOCKED, "/timeline"),
     Row("routes_library", "router", LOCKED, "/bin /library"),

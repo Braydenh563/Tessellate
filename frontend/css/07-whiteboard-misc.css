@@ -404,7 +404,7 @@ textarea.drag-over {
   position: fixed;
   bottom: var(--space-8);
   left: var(--space-8);
-  width: min(30rem, calc(100vw - var(--space-8) * 2));
+  width: min(26rem, calc(100vw - var(--space-8) * 2));
   z-index: var(--layer-sheet);
   padding: var(--space-4);
   box-shadow: var(--shadow-md);
@@ -459,21 +459,6 @@ textarea.drag-over {
     border-bottom: none;
     border-left: none;
     border-right: none;
-  }
-  /* **The panel takes a third of a phone screen, and on the Graph tab that
-     is unrecoverable.** Measured at 320x568: the header and tab bar cost
-     ~110px, the graph's own toolbar ~80px, and this panel ~130px, leaving
-     192px of a 568px viewport for the canvas that is the entire point of the
-     tab. Every other tab was given breathing room by padding its scroll
-     container, since removed (the owner, 2026-11-22), but the Graph is a pan/zoom
-     canvas with no document-flow scroller, so that fix cannot reach it and
-     the panel simply sits on top of the map.
-     So: on a narrow screen the log area collapses to roughly two lines
-     instead of eight. The panel keeps its header, its close button and its
-     most recent messages, which is what it is actually read for, and gives
-     back about 100px of canvas. It scrolls, so nothing is lost. */
-  .monitor-logs {
-    max-height: 3.5rem;
   }
 }
 /* **A floating panel takes no room** (the owner, 2026-11-22: with Agent runs open the dashboard's scroll grew at the
@@ -882,9 +867,6 @@ textarea.drag-over {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  max-height: 12.5rem;
-  padding-top: var(--space-3);
-  overflow-y: auto;
   font-size: var(--text-md);
 }
 /* --- the run list (AGENT_SKILLS_REFORM.md, Phase C) --------------------------
@@ -15599,7 +15581,6 @@ header#top-bar[data-scrolled="1"],
   .timeline-bucket-head,
   .note-edit-foot,
   #capture .capture-commit-row,
-  .agent-monitor > .monitor-header,
   .timeline-table thead th,
   .doc-prose-panel > .doc-prose-head,
   .dgm-dock:has(> .dgm-addsplit) .dgm-more {
@@ -15611,7 +15592,6 @@ header#top-bar[data-scrolled="1"],
     .timeline-bucket-head::before,
     .note-edit-foot::before,
     #capture .capture-commit-row::before,
-    .agent-monitor > .monitor-header::before,
     .timeline-table thead th::before,
     .doc-prose-panel > .doc-prose-head::before,
     .dgm-dock:has(> .dgm-addsplit) .dgm-more::before {
@@ -15634,7 +15614,6 @@ header#top-bar[data-scrolled="1"],
   .timeline-bucket-head,
   .note-edit-foot,
   #capture .capture-commit-row,
-  .agent-monitor > .monitor-header,
   .timeline-table thead th,
   .doc-prose-panel > .doc-prose-head,
   .dgm-dock:has(> .dgm-addsplit) .dgm-more {

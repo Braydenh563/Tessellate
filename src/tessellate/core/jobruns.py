@@ -195,7 +195,7 @@ ORIGIN_WHY: dict[str, str] = {
 }
 
 #: What the History tab keeps across restarts lives in `jobrun_log.py` (the file size cap).
-from tessellate.core import jobrun_log  # noqa: E402
+from tessellate.core import jobrun_log, run_about  # noqa: E402
 from tessellate.core.jobrun_log import KEEP_DAYS, KEEP_ROWS  # noqa: E402, F401
 
 _finished: deque[dict] = deque(maxlen=FINISHED_KEEP)
@@ -359,6 +359,7 @@ class Run:
         #: run (a pool job's): `/tasks` then adds its lines, not a second row.
         self.listed = False
         self.result = ""
+        self.about: list[list] = []  # what it works on (`run_about`)
         self.started_at = clock.utc()
         self._t0 = time.monotonic()
         self._db = db
@@ -442,6 +443,7 @@ class Run:
             "log": [text for _, text in list(self._log)],
             "lines": self.lines(),
             "listed": self.listed,
+            "about": self.about,
             "steps": steps,
         }
 
@@ -586,12 +588,11 @@ class Run:
             "why": self.why,
             "outcome": outcome,
             "detail": self._error if outcome == "failed" else _clip(self.result),
-            "started": self._started_epoch,
-            "ended": ended,
+            "started": self._started_epoch, "ended": ended,
             "at": datetime.fromtimestamp(ended, timezone.utc).isoformat(),
             "duration_ms": round((time.monotonic() - self._t0) * 1000, 1),
             "lines": self.lines(),
-            "count": 1,
+            "count": 1, "about": self.about,
         }
         replaced = ""
         with _live_lock:
@@ -604,8 +605,7 @@ class Run:
                 and entry["ended"] - run["ended"] <= MERGE_WITHIN_S
             ), None)
             if last is not None:
-                entry["count"] = last["count"] + 1
-                replaced = last["run_id"]
+                replaced = run_about.fold(entry, last)
                 _finished.remove(last)
             _finished.append(entry)
         _persist(entry, replaced, self._db, quotes=bool(self.log_title))  # a chat run's title quotes the question

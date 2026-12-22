@@ -104,7 +104,7 @@ def _settle_filed_entry(session, entry, entry_id: int, late, category, confidenc
     if run is not None:
         how = "by Atlas" if filed_by == "llm" else "by meaning" if filed_by != "none" else "with no model"
         run.say(f"Filed in {category or 'no category'} {how}.")
-        run.result = f"note {entry_id} filed in {category or 'no category'} {how}"
+        run.result = f"Filed in {category or 'no category'}, {how}"
     return run
 
 
