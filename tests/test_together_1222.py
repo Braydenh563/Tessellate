@@ -354,7 +354,7 @@ def test_a_meeting_is_found_with_words_not_its_properties_fence(client):
         ("notifications.js", 'action: { open: "reminder", id: reminder.id }'),
         ("status.js", 'action: { open: "reminder", id: reminder.id }'),
         ("meetings.js", "flashReminder(item.reminder_id)"),
-        ("contacts.js", "flashReminder(e.id)"),
+        ("contact-page.js", "flashReminder(e.id)"),
         ("reply-kit.js", "reminder: () => flashReminder(item.id)"),
         ("meetings-recordings.js", "flashEntry(rec.note.id)"),
         ("reminder-edit.js", 'editField("About"'),

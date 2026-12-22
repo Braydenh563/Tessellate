@@ -16,6 +16,7 @@ import pytest
 from tests._app_js import JS_DIR
 
 HARNESS = """
+const docSyncFormatShow = () => {};
 const els = {};
 const $ = (id) => (els[id] ??= { value: "", classList: { add() {} } });
 const visits = [], tabHistory = { stack: [{ tab: "documents", section: "doc:3" }, { tab: "documents", section: "doc:9" }] };

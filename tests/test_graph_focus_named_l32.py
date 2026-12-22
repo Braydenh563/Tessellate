@@ -57,5 +57,7 @@ def test_the_focused_dot_is_ringed_and_labelled_first() -> None:
     assert 's.size === "full" && graphFocusModeId' in CANVAS
 
 
-def test_the_help_says_so() -> None:
-    assert "the chip beside the count names it" in HTML
+def test_the_guide_says_so() -> None:
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    assert any("the chip beside the count names it" in topic["body"] for topic in HELP_TOPICS)

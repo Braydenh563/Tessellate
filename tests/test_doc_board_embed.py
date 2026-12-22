@@ -101,9 +101,9 @@ def test_full_screen_in_the_panel_fills_the_window_and_the_print_rules_hide_the_
 def test_a_plot_its_key_and_a_table_of_notes_print_in_the_sheets_ink_and_inside_its_width() -> None:
     # Paper is white whatever the theme: the sheet itself says the ink, the grid and the ground, for every block on it (2026-12-22).
     paper = (ROOT / "frontend" / "css" / "print-lazy.css").read_text(encoding="utf-8")
-    sheet = paper.split(":is(.print-desk, .print-page) {")[1].split("}")[0]
+    sheet = paper.split(".print-desk,\n.print-page {")[1].split("}")[0]
     for said in ("--ink: black;", "--card: white;", "--muted: dimgray;", "color-scheme: light;"):
         assert said in sheet, said
     # A table that cannot scroll wraps (a long word breaks); one that is still too wide for the sheet breaks anywhere.
-    assert "overflow-wrap: break-word;" in paper.split(".print-flow :is(th, td) {")[1].split("}")[0]
+    assert "overflow-wrap: break-word;" in paper.split(".print-flow th,\n.print-flow td {")[1].split("}")[0]
     assert "overflow-wrap: anywhere;" in paper.split(".print-flow .print-tight td {")[1].split("}")[0]

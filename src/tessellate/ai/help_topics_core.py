@@ -161,7 +161,7 @@ HELP_TOPICS: list[dict] = [
             "- Also \"pinned\", \"with pictures\" and \"edited last week\". Other words still have to match, though a slip still finds one.\n"
             "- The box says how many notes match. Enter jumps to the next match, Shift and Enter back, Esc clears the search.\n"
             "## A note's panel\n- Click a note for its panel: Open, Focus, Pin and Link are at its foot and the ⋯ holds the rest.\n"
-            "- Focus narrows the map to the notes near that one, and Show all, or Esc on the map, returns.\n"
+            "- Focus narrows the map to the notes near that one; the chip beside the count names it. Show all, or Esc on the map, returns.\n"
             "- The focused dot keeps a ring and its name, and the chip by the count says which note.\n"
             "- Trace, in the ⋯ menu, shows how two notes connect: click both, or search for each and press Enter.\n"
             "- The panel follows its note as you pan and zoom. Drag its title and it stays there until you close it.\n"
