@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- "How much has my rent changed" gives the amounts again, "my smallest board" names the board, and "how many boards" counts the mind maps too, in one sentence.
 - "Open the whiteboard" (Ctrl+Shift+B, or your own key) opens the Library's boards; it showed an empty page.
 - In Contents, a group's name stops under the bar as you scroll instead of 6px behind it.
 - A file made just after the Library opens is in the list and in the open tabs at once.
@@ -9262,7 +9263,6 @@ Chat: a date the person typed small ("12 november", "1 january") is said with it
 
 ### Fixed
 
-- "How much has my rent changed" gives the amounts again, "my smallest board" names the board, and "how many boards" counts the mind maps too, in one sentence.
 - Filing: a sensitive note is held on every path (words, embedder, model) until the Settings switch is on, and only a category named as the sensitive topic itself holds a note; "Dad Jokes" was held as Relationships.
 - Draft tag suggestions with a model running no longer fail on an unbound name; the "I meant ..." correction follow-on no longer fails on its second form.
 - The code editor's output grip states its height to assistive technology and remembers it through the preferences door; the Word writer's load failure offers Try again.
