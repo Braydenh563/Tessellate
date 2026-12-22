@@ -292,6 +292,23 @@ def _typed_tool_events(session, tool: dict | None, consent_id: str, label: str) 
     ]
 
 
+def _declined_events(session, label: str, what: str, consent_id: str) -> list[dict]:  # noqa: ANN001
+    """A typed no: the refusal is logged, the card settles and nothing is written."""
+    if session is not None:
+        manager.log_action(session, "ai_declined", "chat", detail=f"{label[:200]} (card declined)", actor=f"ai:declined@{deps.get_model_manager().chat_model()}"[:60])
+        session.commit()
+    return [
+        {"type": "answer", "delta": f"Cancelled: {what.rstrip('.')}. Nothing was changed."},
+        {"type": "act", "cancel": True, "label": label, "consent_id": consent_id},
+    ]
+
+
+def _runnable_steps(proposal: dict | None) -> bool:
+    """An act's own steps, every one of them a command Confirm may run."""
+    steps = (proposal or {}).get("steps")
+    return bool(steps) and all(str(step.get("name") or "") in commands.RUNNABLE for step in steps)
+
+
 def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
     """The events for a typed yes or no to the card that waits (`ai/consent.py`).
 
@@ -307,13 +324,7 @@ def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
     label = str((proposal or {}).get("label") or found["label"])
     what = label[:1].lower() + label[1:]
     if found["verdict"] == "no":
-        if session is not None:
-            manager.log_action(session, "ai_declined", "chat", detail=f"{label[:200]} (card declined)", actor=f"ai:declined@{deps.get_model_manager().chat_model()}"[:60])
-            session.commit()
-        return [
-            {"type": "answer", "delta": f"Cancelled: {what.rstrip('.')}. Nothing was changed."},
-            {"type": "act", "cancel": True, "label": label, "consent_id": found["id"]},
-        ]
+        return _declined_events(session, label, what, found["id"])
     if proposal and proposal.get("handoff"):
         #: The page's own skill or plan card: the hand-over goes again, already agreed, and the card settles.
         return [
@@ -321,7 +332,7 @@ def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
             {"type": "act", "settle": True, "label": label, "consent_id": found["id"]},
             {**proposal["handoff"], "consented": True},
         ]
-    if proposal and proposal.get("steps") and all(str(step.get("name") or "") in commands.RUNNABLE for step in proposal["steps"]):
+    if _runnable_steps(proposal):
         return run_card_events(session, label, proposal["steps"], proposal["skipped"], proposal.get("say"), found["id"])
     if (ran := _typed_tool_events(session, (proposal or {}).get("tool"), found["id"], label)) is not None:
         return ran

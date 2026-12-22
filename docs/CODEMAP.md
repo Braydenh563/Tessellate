@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10370, frontend ids 3111, CSS sections 559, backend routes 887, backend modules 16325, test files 4992, tests 32774, plan headings 683, app scripts 44, boot scripts 59, script files 674.
+Counts: frontend functions 10370, frontend ids 3111, CSS sections 559, backend routes 887, backend modules 16327, test files 4992, tests 32774, plan headings 683, app scripts 44, boot scripts 59, script files 674.
 
 ## Frontend functions (10370)
 
@@ -325,40 +325,39 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wikiForms` | frontend/js/notes-list.js:1289 |
 | `wikiStem` | frontend/js/notes-list.js:1307 |
 
-### frontend/js/notes-list-view.js (30)
+### frontend/js/notes-list-view.js (29)
 
 | Name | File:line |
 |---|---|
-| `applyEntryListTabOrder` | frontend/js/notes-list-view.js:505 |
-| `applyNotesViewMode` | frontend/js/notes-list-view.js:42 |
-| `captureBar` | frontend/js/notes-list-view.js:172 |
-| `captureBarPick` | frontend/js/notes-list-view.js:153 |
-| `categoryAutoDot` | frontend/js/notes-list-view.js:583 |
-| `categoryColour` | frontend/js/notes-list-view.js:591 |
-| `categoryDotColour` | frontend/js/notes-list-view.js:596 |
-| `categoryRing` | frontend/js/notes-list-view.js:538 |
-| `compareCategoryNames` | frontend/js/notes-list-view.js:673 |
-| `entryListItems` | frontend/js/notes-list-view.js:492 |
-| `filterNotesBy` | frontend/js/notes-list-view.js:214 |
-| `filterNotesByTag` | frontend/js/notes-list-view.js:209 |
-| `libraryVisibleRows` | frontend/js/notes-list-view.js:228 |
-| `listedNoteIds` | frontend/js/notes-list-view.js:62 |
-| `loadCategories` | frontend/js/notes-list-view.js:620 |
-| `noteCountExcludingDrafts` | frontend/js/notes-list-view.js:199 |
-| `noteListGrownBy` | frontend/js/notes-list-view.js:260 |
-| `noteListed` | frontend/js/notes-list-view.js:195 |
-| `openDrafts` | frontend/js/notes-list-view.js:646 |
-| `paintCategoryDot` | frontend/js/notes-list-view.js:603 |
-| `rememberNoteFilter` | frontend/js/notes-list-view.js:296 |
-| `renderEntries` | frontend/js/notes-list-view.js:329 |
-| `renderSidebar` | frontend/js/notes-list-view.js:655 |
-| `resetNoteList` | frontend/js/notes-list-view.js:270 |
-| `resolveNotePage` | frontend/js/notes-list-view.js:10 |
-| `setNotesViewMode` | frontend/js/notes-list-view.js:99 |
-| `showEntrySkeletons` | frontend/js/notes-list-view.js:698 |
-| `showSkeletons` | frontend/js/notes-list-view.js:715 |
-| `toggleExpandAllRows` | frontend/js/notes-list-view.js:88 |
-| `updateExpandAllButton` | frontend/js/notes-list-view.js:68 |
+| `applyEntryListTabOrder` | frontend/js/notes-list-view.js:491 |
+| `applyNotesViewMode` | frontend/js/notes-list-view.js:28 |
+| `captureBar` | frontend/js/notes-list-view.js:158 |
+| `captureBarPick` | frontend/js/notes-list-view.js:139 |
+| `categoryAutoDot` | frontend/js/notes-list-view.js:569 |
+| `categoryColour` | frontend/js/notes-list-view.js:577 |
+| `categoryDotColour` | frontend/js/notes-list-view.js:582 |
+| `categoryRing` | frontend/js/notes-list-view.js:524 |
+| `compareCategoryNames` | frontend/js/notes-list-view.js:659 |
+| `entryListItems` | frontend/js/notes-list-view.js:478 |
+| `filterNotesBy` | frontend/js/notes-list-view.js:200 |
+| `filterNotesByTag` | frontend/js/notes-list-view.js:195 |
+| `libraryVisibleRows` | frontend/js/notes-list-view.js:214 |
+| `listedNoteIds` | frontend/js/notes-list-view.js:48 |
+| `loadCategories` | frontend/js/notes-list-view.js:606 |
+| `noteCountExcludingDrafts` | frontend/js/notes-list-view.js:185 |
+| `noteListGrownBy` | frontend/js/notes-list-view.js:246 |
+| `noteListed` | frontend/js/notes-list-view.js:181 |
+| `openDrafts` | frontend/js/notes-list-view.js:632 |
+| `paintCategoryDot` | frontend/js/notes-list-view.js:589 |
+| `rememberNoteFilter` | frontend/js/notes-list-view.js:282 |
+| `renderEntries` | frontend/js/notes-list-view.js:315 |
+| `renderSidebar` | frontend/js/notes-list-view.js:641 |
+| `resetNoteList` | frontend/js/notes-list-view.js:256 |
+| `setNotesViewMode` | frontend/js/notes-list-view.js:85 |
+| `showEntrySkeletons` | frontend/js/notes-list-view.js:684 |
+| `showSkeletons` | frontend/js/notes-list-view.js:701 |
+| `toggleExpandAllRows` | frontend/js/notes-list-view.js:74 |
+| `updateExpandAllButton` | frontend/js/notes-list-view.js:54 |
 
 ### frontend/js/notes-list-load.js (30)
 
@@ -2826,34 +2825,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `evidenceSpan` | frontend/js/capture-ask-late.js:16 |
 
-### frontend/js/capture-ask-more.js (24)
+### frontend/js/capture-ask-more.js (25)
 
 | Name | File:line |
 |---|---|
-| `clearAskAnswerFoot` | frontend/js/capture-ask-more.js:434 |
+| `clearAskAnswerFoot` | frontend/js/capture-ask-more.js:448 |
 | `clearCaptureTagSuggestions` | frontend/js/capture-ask-more.js:184 |
-| `copyAnswer` | frontend/js/capture-ask-more.js:478 |
+| `copyAnswer` | frontend/js/capture-ask-more.js:492 |
 | `createDocumentNamed` | frontend/js/capture-ask-more.js:19 |
-| `evidenceSwitchReset` | frontend/js/capture-ask-more.js:418 |
-| `flashCategory` | frontend/js/capture-ask-more.js:406 |
-| `flashEntry` | frontend/js/capture-ask-more.js:271 |
-| `flashReminder` | frontend/js/capture-ask-more.js:371 |
+| `evidenceSwitchReset` | frontend/js/capture-ask-more.js:432 |
+| `flashCategory` | frontend/js/capture-ask-more.js:420 |
+| `flashEntry` | frontend/js/capture-ask-more.js:285 |
+| `flashReminder` | frontend/js/capture-ask-more.js:385 |
 | `focusCaptureBox` | frontend/js/capture-ask-more.js:153 |
-| `loadAskHistoryBadge` | frontend/js/capture-ask-more.js:500 |
+| `loadAskHistoryBadge` | frontend/js/capture-ask-more.js:514 |
 | `loadCaptureDocuments` | frontend/js/capture-ask-more.js:7 |
-| `loadSuggestions` | frontend/js/capture-ask-more.js:482 |
-| `newChat` | frontend/js/capture-ask-more.js:457 |
+| `loadSuggestions` | frontend/js/capture-ask-more.js:496 |
+| `newChat` | frontend/js/capture-ask-more.js:471 |
 | `noteTemplateForUse` | frontend/js/capture-ask-more.js:115 |
 | `openDocumentFromNote` | frontend/js/capture-ask-more.js:138 |
-| `openNoteAtPassage` | frontend/js/capture-ask-more.js:366 |
+| `openNoteAtPassage` | frontend/js/capture-ask-more.js:380 |
 | `renderCaptureDocumentAdder` | frontend/js/capture-ask-more.js:78 |
 | `renderCaptureDocuments` | frontend/js/capture-ask-more.js:39 |
 | `renderCaptureTagSuggestions` | frontend/js/capture-ask-more.js:195 |
 | `resetCaptureForm` | frontend/js/capture-ask-more.js:160 |
-| `retryAnswer` | frontend/js/capture-ask-more.js:474 |
+| `resolveNotePage` | frontend/js/capture-ask-more.js:277 |
+| `retryAnswer` | frontend/js/capture-ask-more.js:488 |
 | `scheduleCaptureTagSuggestions` | frontend/js/capture-ask-more.js:221 |
 | `scrollEditingEntryIntoView` | frontend/js/capture-ask-more.js:246 |
-| `stopAnswer` | frontend/js/capture-ask-more.js:453 |
+| `stopAnswer` | frontend/js/capture-ask-more.js:467 |
 
 ### frontend/js/capture-card-more.js (13)
 
@@ -18341,7 +18341,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16325)
+## Backend modules (16327)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -29875,21 +29875,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `name_of` | src/tessellate/api/bounds.py:32 |
 | `squeeze_blanks` | src/tessellate/api/bounds.py:69 |
 
-### src/tessellate/api/chat_agent.py (14)
+### src/tessellate/api/chat_agent.py (16)
 
 | Name | File:line |
 |---|---|
 | `_agent_events` | src/tessellate/api/chat_agent.py:51 |
 | `_close_quietly` | src/tessellate/api/chat_agent.py:213 |
+| `_declined_events` | src/tessellate/api/chat_agent.py:295 |
 | `_first_agent_event` | src/tessellate/api/chat_agent.py:113 |
 | `_made_frame` | src/tessellate/api/chat_agent.py:269 |
 | `_refuse_failed` | src/tessellate/api/chat_agent.py:236 |
 | `_refuse_if_off` | src/tessellate/api/chat_agent.py:228 |
+| `_runnable_steps` | src/tessellate/api/chat_agent.py:306 |
 | `_starter_read` | src/tessellate/api/chat_agent.py:32 |
 | `_stoppable` | src/tessellate/api/chat_agent.py:222 |
 | `_typed_tool_events` | src/tessellate/api/chat_agent.py:277 |
 | `_undo_steps` | src/tessellate/api/chat_agent.py:251 |
-| `consent_events` | src/tessellate/api/chat_agent.py:295 |
+| `consent_events` | src/tessellate/api/chat_agent.py:312 |
 | `run_card_events` | src/tessellate/api/chat_agent.py:257 |
 | `stop_when_gone` | src/tessellate/api/chat_agent.py:155 |
 | `with_dry_run` | src/tessellate/api/chat_agent.py:43 |
