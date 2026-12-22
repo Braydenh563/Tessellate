@@ -203,6 +203,41 @@ def _jobs_held(request: Request) -> Iterator[None]:
             yield
 
 
+def _which_file(path: Path) -> tuple[int, int] | None:
+    """The file at `path` as itself, not its name: another one after a swap."""
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+    return stat.st_ino, stat.st_mtime_ns
+
+
+@contextlib.contextmanager
+def _notebook_replaced(request: Request) -> Iterator[None]:
+    """The live database closed for the length of a restore, and reopened after.
+
+    SEC-07: the restored file has its own vault row (and maybe its own
+    password), so every session ends and the key in memory is dropped; the app
+    shows the lock screen and the password unwraps the restored key. That
+    happens here, the moment the file is another one, so nothing that fails
+    later can leave the old key sealing notes the restored vault never opens."""
+    config = deps.get_config()
+    with _jobs_held(request):
+        # Every connection must be closed while the file is replaced, and no
+        # chat step left inside a query (core/stream_steps.py).
+        stream_steps.drain()
+        deps.get_db().engine.dispose()
+        before = _which_file(config.db_path)
+        try:
+            yield
+        finally:
+            if _which_file(config.db_path) != before:
+                routes_auth.end_every_session()
+                sync_state.restored(config.data_dir)  # what the backup lacks was not deleted here
+            deps.reload_db()
+        jobruns.mark_interrupted(restored=True)
+
+
 def _recheck_data_folder() -> None:
     """The data folder's check again, on the notebook just restored: the
     start's report was about the file it replaced (INBOX 1573)."""
@@ -225,35 +260,23 @@ def restore_backup(body: RestoreBody, request: Request) -> dict:
     """Swap the live database for a backup. A safety snapshot of the
     current state is taken first, so a restore is itself undoable."""
     config = deps.get_config()
-    with _jobs_held(request):
-        # Every connection must be closed while the file is replaced, and no
-        # chat step left inside a query (core/stream_steps.py).
-        stream_steps.drain()
-        deps.get_db().engine.dispose()
-        try:
+    try:
+        with _notebook_replaced(request):
             backup.restore_backup(body.name, config.db_path, config.data_dir, _retention(config))
-        except FileNotFoundError as exc:
-            raise HTTPException(status_code=404, detail=str(exc)) from exc
-        except ValueError as exc:
-            # A backup that is damaged or empty: the live database was not touched
-            # (restore_backup checks a temp copy first), and the sentence is the
-            # one that function wrote for the person.
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
-        finally:
-            deps.reload_db()
-        jobruns.mark_interrupted(restored=True)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        # A backup that is damaged or empty: the live database was not touched
+        # (restore_backup checks a temp copy first), and the sentence is the
+        # one that function wrote for the person.
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     session = deps.get_db().session()
     try:
         manager.log_action(session, "restored", "data", detail=body.name)
         session.commit()
     finally:
         session.close()
-    # SEC-07: the restored file has its own vault row (and maybe its own
-    # password), so every session ends and the key in memory is dropped; the
-    # app shows the lock screen and the password unwraps the restored key.
     _recheck_data_folder()
-    routes_auth.end_every_session()
-    sync_state.restored(deps.get_config().data_dir)  # what the backup lacks was not deleted here
     return {"restored": body.name, "signed_out": True}
 
 
@@ -364,15 +387,8 @@ def restore_bundle(request: Request, file: UploadFile = File(...), password: str
                 archive = Path(zip_path)
             else:
                 archive = Path(upload_path)
-            with _jobs_held(request):
-                # Every connection must be closed while the file is replaced.
-                stream_steps.drain()
-                deps.get_db().engine.dispose()
-                try:
-                    result = backup_bundle.restore_zip(archive, config.db_path, config.data_dir, _retention(config))
-                finally:
-                    deps.reload_db()
-                jobruns.mark_interrupted(restored=True)
+            with _notebook_replaced(request):
+                result = backup_bundle.restore_zip(archive, config.db_path, config.data_dir, _retention(config))
         except (backup_bundle.BundleError, ValueError) as exc:
             # BundleError is ValueError: the sentence is the one the module
             # wrote for the person, and the live notebook was not touched.
@@ -400,8 +416,5 @@ def restore_bundle(request: Request, file: UploadFile = File(...), password: str
         session.commit()
     finally:
         session.close()
-    # SEC-07, as `restore_backup`: the restored file has its own vault row.
     _recheck_data_folder()
-    routes_auth.end_every_session()
-    sync_state.restored(deps.get_config().data_dir)  # what the backup lacks was not deleted here
     return {"restored": True, "files": result["files"], "skipped": result["skipped"], "signed_out": True}

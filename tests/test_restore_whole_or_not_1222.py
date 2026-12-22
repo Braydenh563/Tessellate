@@ -1,0 +1,132 @@
+"""A full backup goes in whole or not at all, and a swapped notebook always signs everyone out.
+
+The restore replaced the database first and unpacked the attached files over
+the live ones after: a damaged file in the zip, or a full disk, left the old
+notes gone, a live attachment emptied, and the old sessions (with the old data
+key) still writing private notes the restored vault could never open
+(audit w-security-1222, H2; SEC-07 again).
+"""
+
+from __future__ import annotations
+
+import io
+import os
+import zipfile
+
+import pytest
+from fastapi.testclient import TestClient
+
+from tessellate.api import routes_auth
+from tessellate.core import backup_bundle, deps
+from tests.test_backup_bundle import _notes, _seed
+
+LIVE = b"%PDF-1.4 the newer live file, longer than the one in the zip" * 3
+
+
+def _damaged(good: bytes) -> bytes:
+    """The same backup with one byte of an attached file changed (a worn USB stick)."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(good)) as source, zipfile.ZipFile(out, "w", zipfile.ZIP_STORED) as zf:
+        for name in source.namelist():
+            zf.writestr(name, source.read(name))
+    raw = bytearray(out.getvalue())
+    raw[raw.find(b"%PDF-1.4 a scanned page") + 12] ^= 1
+    return bytes(raw)
+
+
+def _restore(client, blob: bytes):
+    return TestClient(client.app, raise_server_exceptions=False).post(
+        "/backups/bundle/restore", files={"file": ("x.zip", blob)}
+    )
+
+
+@pytest.fixture
+def ended(monkeypatch):
+    calls: list[int] = []
+    real = routes_auth.end_every_session
+    monkeypatch.setattr(routes_auth, "end_every_session", lambda: (calls.append(1), real())[1])
+    return calls
+
+
+def _leftovers() -> list[str]:
+    return [name for name in os.listdir(deps.get_config().data_dir) if name.startswith(backup_bundle.STAGING_PREFIX)]
+
+
+def test_a_damaged_file_in_the_zip_changes_nothing(client, ended):
+    _seed(client)
+    good = client.get("/export/backup").content
+    client.post("/entries", json={"content": "written after the backup"})
+    live = deps.get_config().data_dir / "uploads" / "scan.pdf"
+    live.write_bytes(LIVE)
+    reply = _restore(client, _damaged(good))
+    assert reply.status_code == 422 and "damaged" in reply.json()["detail"]
+    assert "written after the backup" in _notes(client)
+    assert live.read_bytes() == LIVE
+    assert not ended and not _leftovers()
+
+
+def test_a_full_disk_while_unpacking_changes_nothing(client, monkeypatch):
+    _seed(client)
+    good = client.get("/export/backup").content
+    client.post("/entries", json={"content": "written after the backup"})
+
+    def full(*_args):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(backup_bundle, "_stage_files", full)
+    assert _restore(client, good).status_code == 507
+    assert "written after the backup" in _notes(client)
+
+
+@pytest.mark.parametrize("step", ["_place_files", "reload"])
+def test_once_the_notebook_is_swapped_every_session_ends_whatever_fails_next(client, ended, monkeypatch, step):
+    _seed(client)
+    good = client.get("/export/backup").content
+
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("after the swap")
+
+    real = deps.reload_db
+    if step == "reload":
+        monkeypatch.setattr(deps, "reload_db", lambda: (real(), boom())[1])
+    else:
+        monkeypatch.setattr(backup_bundle, step, boom)
+    assert _restore(client, good).status_code == 500
+    assert ended == [1]
+
+
+def test_a_local_backup_ends_every_session_whatever_fails_next(client, ended, monkeypatch):
+    _seed(client)
+    name = client.post("/backups").json()["name"]
+    real = deps.reload_db
+
+    def reopened_then_failed():
+        real()
+        raise RuntimeError("after the swap")
+
+    monkeypatch.setattr(deps, "reload_db", reopened_then_failed)
+    raw = TestClient(client.app, raise_server_exceptions=False)
+    assert raw.post("/backups/restore", json={"name": name}).status_code == 500
+    assert ended == [1]
+
+
+def test_a_file_that_cannot_be_put_back_is_counted_not_fatal(client):
+    """A folder sits where the zip has a file: the rest still arrives and the reply says one was skipped."""
+    _seed(client)
+    good = client.get("/export/backup").content
+    live = deps.get_config().data_dir / "uploads" / "scan.pdf"
+    live.unlink()
+    (live / "in the way").mkdir(parents=True)
+    reply = _restore(client, good)
+    assert reply.status_code == 200, reply.text
+    assert reply.json()["skipped"] >= 1 and reply.json()["signed_out"] is True
+
+
+def test_settings_that_lie_about_their_size_are_left_out(tmp_path, monkeypatch):
+    monkeypatch.setattr(backup_bundle, "MAX_PREFERENCES_BYTES", 10)
+    archive = tmp_path / "a.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("preferences.json", b'{"theme": "dark"}')
+    with zipfile.ZipFile(archive) as zf:
+        zf.getinfo("preferences.json").file_size = 5
+        assert backup_bundle._read_preferences(zf, zf.namelist()) == {}
