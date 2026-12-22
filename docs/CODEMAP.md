@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10343, frontend ids 3110, CSS sections 559, backend routes 876, backend modules 16148, test files 4965, tests 32634, plan headings 683, app scripts 44, boot scripts 59, script files 669.
+Counts: frontend functions 10344, frontend ids 3110, CSS sections 559, backend routes 876, backend modules 16148, test files 4965, tests 32634, plan headings 683, app scripts 44, boot scripts 59, script files 669.
 
-## Frontend functions (10343)
+## Frontend functions (10344)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -11182,18 +11182,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `createNewBoard` | frontend/js/whiteboard-boards.js:470 |
-| `fetchWhiteboardState` | frontend/js/whiteboard-boards.js:161 |
-| `refreshBoardList` | frontend/js/whiteboard-boards.js:223 |
-| `renameCurrentBoard` | frontend/js/whiteboard-boards.js:342 |
+| `createNewBoard` | frontend/js/whiteboard-boards.js:446 |
+| `fetchWhiteboardState` | frontend/js/whiteboard-boards.js:137 |
+| `refreshBoardList` | frontend/js/whiteboard-boards.js:199 |
+| `renameCurrentBoard` | frontend/js/whiteboard-boards.js:318 |
 | `renderWbLibrary` | frontend/js/whiteboard-boards.js:56 |
-| `wbBoardCountWords` | frontend/js/whiteboard-boards.js:312 |
-| `wbCreateBlankBoard` | frontend/js/whiteboard-boards.js:543 |
-| `wbMakeBoard` | frontend/js/whiteboard-boards.js:417 |
-| `wbNewUntitledBoard` | frontend/js/whiteboard-boards.js:411 |
+| `wbBoardCountWords` | frontend/js/whiteboard-boards.js:288 |
+| `wbCreateBlankBoard` | frontend/js/whiteboard-boards.js:519 |
+| `wbMakeBoard` | frontend/js/whiteboard-boards.js:393 |
+| `wbNewUntitledBoard` | frontend/js/whiteboard-boards.js:387 |
 | `wbPlaceNote` | frontend/js/whiteboard-boards.js:8 |
-| `wbRememberedBoardKind` | frontend/js/whiteboard-boards.js:452 |
-| `wbSyncBoardCount` | frontend/js/whiteboard-boards.js:319 |
+| `wbRememberedBoardKind` | frontend/js/whiteboard-boards.js:428 |
+| `wbSyncBoardCount` | frontend/js/whiteboard-boards.js:295 |
 
 ### frontend/js/whiteboard-caps.js (17)
 
@@ -12593,21 +12593,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbReadableInk` | frontend/js/whiteboard-map-node.js:341 |
 | `wbRelativeLuminance` | frontend/js/whiteboard-map-node.js:300 |
 
-### frontend/js/whiteboard-map-notes.js (13)
+### frontend/js/whiteboard-map-notes.js (14)
 
 | Name | File:line |
 |---|---|
 | `wbMapCloseNote` | frontend/js/whiteboard-map-notes.js:45 |
-| `wbMapCubicAt` | frontend/js/whiteboard-map-notes.js:436 |
-| `wbMapEdgeHasArrow` | frontend/js/whiteboard-map-notes.js:429 |
-| `wbMapEdgeIsRibbon` | frontend/js/whiteboard-map-notes.js:557 |
-| `wbMapEdgeWeight` | frontend/js/whiteboard-map-notes.js:416 |
-| `wbMapOpenLink` | frontend/js/whiteboard-map-notes.js:257 |
-| `wbMapRibbonD` | frontend/js/whiteboard-map-notes.js:448 |
+| `wbMapCubicAt` | frontend/js/whiteboard-map-notes.js:440 |
+| `wbMapEdgeHasArrow` | frontend/js/whiteboard-map-notes.js:433 |
+| `wbMapEdgeIsRibbon` | frontend/js/whiteboard-map-notes.js:561 |
+| `wbMapEdgeWeight` | frontend/js/whiteboard-map-notes.js:420 |
+| `wbMapOpenLink` | frontend/js/whiteboard-map-notes.js:261 |
+| `wbMapPaintLinkMark` | frontend/js/whiteboard-map-notes.js:238 |
+| `wbMapRibbonD` | frontend/js/whiteboard-map-notes.js:452 |
 | `wbMapSetTask` | frontend/js/whiteboard-map-notes.js:74 |
-| `wbMapSmoothThrough` | frontend/js/whiteboard-map-notes.js:534 |
-| `wbMapStartResizeDrag` | frontend/js/whiteboard-map-notes.js:298 |
-| `wbMapTenth` | frontend/js/whiteboard-map-notes.js:526 |
+| `wbMapSmoothThrough` | frontend/js/whiteboard-map-notes.js:538 |
+| `wbMapStartResizeDrag` | frontend/js/whiteboard-map-notes.js:302 |
+| `wbMapTenth` | frontend/js/whiteboard-map-notes.js:530 |
 | `wbMapToggleTaskDone` | frontend/js/whiteboard-map-notes.js:83 |
 | `wbPaintMapNodeStyle` | frontend/js/whiteboard-map-notes.js:98 |
 

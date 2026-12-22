@@ -232,6 +232,10 @@
         noteMark.setAttribute("aria-label", "Open the note behind this topic");
       }
     }
+    wbMapPaintLinkMark(node, data);
+  }
+
+  function wbMapPaintLinkMark(node, data) {
     const href = typeof data.link === "string" ? data.link : "";
     const link = wbMapCache.part(node, "link", Boolean(href));
     if (link) {

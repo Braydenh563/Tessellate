@@ -102,7 +102,7 @@
   .sheet-card.panel-sized-w > sheet-host .space-dialog-actions > button {
     white-space: nowrap;
   }
-  @container sheet-host (max-width: 32rem) {
+  @container sheet-host (max-width: 599.98px) {
     .doc-template-body.doc-template-body {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
