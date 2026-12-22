@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10394, frontend ids 3118, CSS sections 559, backend routes 891, backend modules 16450, test files 5005, tests 32920, plan headings 683, app scripts 44, boot scripts 59, script files 675.
+Counts: frontend functions 10395, frontend ids 3118, CSS sections 559, backend routes 891, backend modules 16450, test files 5006, tests 32923, plan headings 683, app scripts 44, boot scripts 59, script files 675.
 
-## Frontend functions (10394)
+## Frontend functions (10395)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -9586,18 +9586,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `saveGuides` | frontend/js/settings-controls-about.js:373 |
 | `skillRow` | frontend/js/settings-controls-about.js:130 |
 
-### frontend/js/settings-controls-adapt.js (8)
+### frontend/js/settings-controls-adapt.js (9)
 
 | Name | File:line |
 |---|---|
-| `adaptAdder` | frontend/js/settings-controls-adapt.js:78 |
+| `adaptAdder` | frontend/js/settings-controls-adapt.js:94 |
 | `adaptChange` | frontend/js/settings-controls-adapt.js:9 |
-| `adaptEditing` | frontend/js/settings-controls-adapt.js:126 |
-| `adaptItem` | frontend/js/settings-controls-adapt.js:37 |
-| `adaptSay` | frontend/js/settings-controls-adapt.js:71 |
-| `adaptSection` | frontend/js/settings-controls-adapt.js:148 |
-| `adaptWriting` | frontend/js/settings-controls-adapt.js:103 |
-| `renderAdapt` | frontend/js/settings-controls-adapt.js:179 |
+| `adaptEditing` | frontend/js/settings-controls-adapt.js:142 |
+| `adaptItem` | frontend/js/settings-controls-adapt.js:51 |
+| `adaptRefocus` | frontend/js/settings-controls-adapt.js:39 |
+| `adaptSay` | frontend/js/settings-controls-adapt.js:87 |
+| `adaptSection` | frontend/js/settings-controls-adapt.js:165 |
+| `adaptWriting` | frontend/js/settings-controls-adapt.js:119 |
+| `renderAdapt` | frontend/js/settings-controls-adapt.js:196 |
 
 ### frontend/js/settings-controls-appearance.js (9)
 
@@ -40606,7 +40607,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32920)
+## Tests (32923)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40648,6 +40649,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_adapt_learns_right.py | 15 |
 | tests/test_adapt_pacing_ui.py | 3 |
 | tests/test_adapt_page.py | 2 |
+| tests/test_adapt_page_focus.py | 3 |
 | tests/test_adapt_reasons.py | 11 |
 | tests/test_adapt_registry.py | 17 |
 | tests/test_adapt_stores.py | 12 |

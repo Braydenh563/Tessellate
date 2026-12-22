@@ -6,7 +6,7 @@
 
   //: One change with its Undo and Redo (the page's undo stack): `send` makes the request and returns the server's undo token.
   //: Undo asks the server to put it back; Redo repeats the request.
-  async function adaptChange(label, method, path, body, redraw) {
+  async function adaptChange(label, method, path, body, redraw, then) {
     const send = () => apiJson(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
     //: The home page asks again for what it has learned, after an Undo or a Redo as well.
     const show = async () => {
@@ -20,6 +20,7 @@
       return adaptSay(error);
     }
     await show();
+    then?.();
     pushUndo(
       label,
       async () => {
@@ -33,10 +34,25 @@
     );
   }
 
+  //: A redraw replaces every row and field, so focus fell to <body>. It goes back to the row's menu, else the row
+  //: now in its place (`at`), else the add box (where it goes after Add: no row is named), else the source's heading.
+  function adaptRefocus(sourceId, itemId, at) {
+    const group = $("adapt-sources").querySelector(`[data-source="${CSS.escape(sourceId)}"]`);
+    if (!group) return;
+    const rows = [...group.querySelectorAll(".adapt-item")];
+    const row = rows.find((li) => li.dataset.item === itemId) || rows[Math.min(at, rows.length - 1)];
+    const target = row?.querySelector(".kebab-opener") || group.querySelector(".adapt-add input, .adapt-add select");
+    const head = !target && group.querySelector("h3");
+    if (head) head.tabIndex = -1;
+    (target || head)?.focus();
+  }
+
   //: Draws one item: its words, its why, and a menu with Edit and Remove where the source allows them.
-  function adaptItem(source, item, redraw) {
+  function adaptItem(source, item, redraw, at) {
     const li = document.createElement("li");
     li.className = "entry-item adapt-item";
+    li.dataset.item = String(item.id);
+    const back = () => adaptRefocus(source.id, li.dataset.item, at);
     const words = document.createElement("p");
     words.className = "adapt-text";
     words.textContent = item.text;
@@ -50,17 +66,17 @@
       menuRows.push({
         label: `${icon} ${item[way]}`,
         title: item[way],
-        run: () => adaptChange("Adjust what it learned", "POST", `${path}/adjust`, { step }, redraw),
+        run: () => adaptChange("Adjust what it learned", "POST", `${path}/adjust`, { step }, redraw, back),
       });
     }
     if (source.can_edit) {
-      menuRows.push({ label: "ph:pencil-simple Edit", title: "Change these words", run: () => adaptEditing(li, words, item, path, redraw) });
+      menuRows.push({ label: "ph:pencil-simple Edit", title: "Change these words", run: () => adaptEditing(li, words, item, path, redraw, back) });
     }
     if (source.can_remove) {
       menuRows.push({
         label: "ph:trash Remove",
         title: "Forget this one",
-        run: () => adaptChange("Remove what it learned", "DELETE", path, null, redraw),
+        run: () => adaptChange("Remove what it learned", "DELETE", path, null, redraw, back),
       });
     }
     li.append(words, why);
@@ -90,7 +106,7 @@
     const add = smallButton("ph:plus Add", `Add to ${source.label.toLowerCase()}`, async () => {
       const text = field.value.trim();
       if (!text) return;
-      await adaptChange(`Add to ${source.label}`, "POST", `/adapt/${encodeURIComponent(source.id)}`, { text }, redraw);
+      await adaptChange(`Add to ${source.label}`, "POST", `/adapt/${encodeURIComponent(source.id)}`, { text }, redraw, () => adaptRefocus(source.id));
     }, true);
     field.addEventListener("keydown", (event) => {
       if (event.key === "Enter") add.click();
@@ -110,7 +126,7 @@
     head.appendChild(title);
     if (sources.some((source) => source.items.length)) {
       head.appendChild(smallButton("ph:arrow-counter-clockwise Reset all", "Forget all word suggestions and answer styles", () =>
-        adaptChange("Reset what it learned about your writing", "POST", "/adapt/group/writing/reset", null, redraw), true));
+        adaptChange("Reset what it learned about your writing", "POST", "/adapt/group/writing/reset", null, redraw, () => adaptRefocus(sources[0].id)), true));
     }
     const links = document.createElement("div");
     links.className = "row align-center adapt-links";
@@ -123,7 +139,7 @@
   }
 
   //: The words become a field with Save and Cancel; Enter saves, Escape cancels.
-  function adaptEditing(li, words, item, path, redraw) {
+  function adaptEditing(li, words, item, path, redraw, back) {
     const field = document.createElement("input");
     field.type = "text";
     field.className = "adapt-edit";
@@ -132,12 +148,13 @@
     const save = smallButton("Save", "Keep this change", async () => {
       const text = field.value.trim();
       if (!text) return;
-      await adaptChange("Edit what it learned", "PATCH", path, { text }, redraw);
+      await adaptChange("Edit what it learned", "PATCH", path, { text }, redraw, back);
     }, false);
-    const cancel = smallButton("Cancel", "Leave it as it was", () => redraw(), true);
+    const leave = () => redraw().then(back);
+    const cancel = smallButton("Cancel", "Leave it as it was", leave, true);
     field.addEventListener("keydown", (event) => {
       if (event.key === "Enter") save.click();
-      if (event.key === "Escape") redraw();
+      if (event.key === "Escape") leave();
     });
     words.replaceWith(field);
     li.querySelector(".menu-wrap")?.remove();
@@ -157,7 +174,7 @@
     head.appendChild(title);
     if (source.can_reset && source.items.length) {
       head.appendChild(smallButton("ph:arrow-counter-clockwise Reset", `Forget everything under ${source.label}`, async () => {
-        await adaptChange(`Reset ${source.label}`, "POST", `/adapt/${encodeURIComponent(source.id)}/reset`, null, redraw);
+        await adaptChange(`Reset ${source.label}`, "POST", `/adapt/${encodeURIComponent(source.id)}/reset`, null, redraw, () => adaptRefocus(source.id));
       }, true));
     }
     group.appendChild(head);
@@ -171,7 +188,7 @@
     }
     const list = document.createElement("ul");
     list.className = "entry-list";
-    for (const item of source.items) list.appendChild(adaptItem(source, item, redraw));
+    for (const [at, item] of source.items.entries()) list.appendChild(adaptItem(source, item, redraw, at));
     group.appendChild(list);
     return group;
   }
