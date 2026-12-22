@@ -548,6 +548,8 @@
       return false;
     }
     const beautify = DOC_BEAUTIFY_TYPES.has(type.ext) && (await docLoadBeautify());
+    //: Python's formatter is the optional Ruff package (documents-code-lint.js).
+    const ruff = type.ext === "py" && (await lazyScript("/js/documents-code-lint.js")) && (await DOC_LINT_CONFIG.codeLint.ready(true));
     //: The server check is a round trip, and so is the formatter's first
     //: load; typing during either would make the result a format of text
     //: that is no longer there.
@@ -570,6 +572,11 @@
       result = docFormatJsonText(piece, unit, /^[ \t]*/.exec(first.text)[0], false);
       if (result.error) result.error = result.error.replace("Not formatted:", "Not formatted, the selection is not a whole JSON value:");
       if (!result.error) changes = docFormatChanges(piece, result.text, sel.from);
+    } else if (ruff) {
+      const from = selection ? first.from : 0;
+      const piece = selection ? state.sliceDoc(first.from, last.to) : text;
+      result = DOC_LINT_CONFIG.codeLint.format(piece, unit);
+      if (!result.error) changes = docFormatChanges(piece, result.text, from);
     } else if (selection && beautify) {
       //: A selection of whole lines goes through js-beautify too (ledger 1565),
       //: at the indent level of the line it starts on and with no newline added
@@ -592,7 +599,7 @@
     }
     if (!changes.length) {
       //: The plain pass only re-indents braces and trims line ends; saying "Already formatted" of Python was a claim it cannot make.
-      toast(docFormatSaid(type, beautify, selection, false));
+      docFormatTell(type, beautify || ruff, selection, false);
       return true;
     }
     //: The save refuses a file over its type's limit, `docMaxChars` (422), so a Format that grows a file past it
@@ -606,15 +613,22 @@
       changes,
       annotations: [CM.commands.isolateHistory.of("full"), CM.state.Transaction.userEvent.of("format")],
     });
-    toast(docFormatSaid(type, beautify, selection, true));
+    docFormatTell(type, beautify || ruff, selection, true);
     return true;
+  }
+
+  //: Without Ruff, a Python file's message carries the way to get it.
+  function docFormatTell(type, full, selection, changed) {
+    const said = docFormatSaid(type, full, selection, changed);
+    if (type.ext === "py" && !full) toastAction(said, "Get Ruff", () => revealFeature("extra-row", "ruff"));
+    else toast(said);
   }
 
   //: What Format says when it is done (L-documents-2127): a type with a layout formatter says "formatted"; one with only the plain pass (Python, YAML, SQL,
   //: shell and the like) says what it did, braces re-indented or line ends trimmed, and that it is no full formatter.
   function docFormatSaid(type, beautify, selection, changed) {
     const full = beautify || DOC_FORMAT_REINDENT.has(type.ext) || ["json", "html", "xml"].includes(type.ext);
-    const none = " There is no full formatter for this language here.";
+    const none = type.ext === "py" ? " The Ruff package formats Python." : " There is no full formatter for this language here.";
     if (!changed) {
       if (selection) return "The selection is already formatted.";
       if (beautify || ["json", "html", "xml"].includes(type.ext)) return "Already formatted.";
