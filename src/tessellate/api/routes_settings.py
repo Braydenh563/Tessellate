@@ -1083,6 +1083,15 @@ _THIS_COMPUTER_PREFERENCES: dict[str, object] = {
     #: off, never on (L-general-449).
     "autonomous_tasks_enabled": False,
     "tools_enabled": False,
+    #: An outside program changing notes, a browser-like fetch made from here,
+    #: a model downloaded here, this computer's own hotkey, and a tool switched
+    #: back on ("more": the switched-off list may only grow).
+    "mcp_writes_enabled": False,
+    "web_browser_reads": False,
+    "voice_model": None,
+    "quick_capture_hotkey": None,
+    "quick_capture_hotkey_on": None,
+    "disabled_tools": "more",
 }
 
 
@@ -1101,6 +1110,8 @@ def _loosens(key: str, value: object, current: dict) -> bool:
     if value == before:
         return False
     safe = _THIS_COMPUTER_PREFERENCES[key]
+    if safe == "more":
+        return not set(before or []) <= set(value or [])  # type: ignore[arg-type, call-overload]
     if safe == "shorter":
         try:
             return int(value) > int(before or 720)  # type: ignore[arg-type]
