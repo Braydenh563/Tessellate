@@ -620,6 +620,8 @@
       }
       s.seatJob = null;
       s.seatKept = { sig, nodes: job.nodes, k: job.f.k, at: job.at, placed: job.placed, wanted: job.book.labelsWanted, priority: job.book.labelsPriority };
+      //: A fit waiting on these names moves first, so one frame draws both (L-graph-2601).
+      GC.gcFitWhenSeated(s, job.placed);
       gcRequestDraw(s);
     };
     setTimeout(run, 0);

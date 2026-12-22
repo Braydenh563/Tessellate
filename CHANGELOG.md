@@ -21,6 +21,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Code editor: a key in a long code file no longer copies the whole text to look for a p5 sketch; the answer is kept per unchanged block (L-documents-2581, partly).
 - Graph: drag, lasso, legend filter, groups, saved views, export and hover driven at 2,000 notes with no fault found (L-graph-2602 closed).
 - Graph: the slim `/graph` payload says an unchanged note's time once (`updated_at` only when it differs; `graphFill` puts it back): 2,000 new notes, 905 to 832 KB raw, 117 to 112 KB gzipped.
+- Graph: a waiting fit moves before the finished names are drawn, so one frame paints both (full redraws after a 2,000-note layout ends: 6 to 7 down to 3 to 4, L-graph-2601).
+- Graph: on a map of 1,000 notes or more whose full draw passes 20 ms, a fade lands on its first frame (2,000 notes at 4x CPU, L-graph-2601).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.
