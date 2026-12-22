@@ -95,11 +95,11 @@ function editorWebLink(t) {
 // straight over: the behaviour wrapDocSelection() already establishes for the
 // formatting toolbar, kept identical here so the two feel like one editor.
 function editorSplice(textarea, start, end, text, select) {
-  //: CodeMirror gets a transaction rather than a whole-document rewrite: one
-  //: keeps the editor's own undo history granular, the other collapses every
-  //: insertion into "the document became this string".
+  //: CodeMirror gets a transaction, not a whole-document rewrite, so its undo history stays granular. It
+  //: announces the change with the caret still at the "[[": `busy` keeps that from opening the list again.
   if (textarea.kind === "codemirror") {
-    textarea.replaceRange(start, end, text);
+    editorSplice.busy = true;
+    try { textarea.replaceRange(start, end, text); } finally { editorSplice.busy = false; }
   } else {
     const value = textarea.value;
     textarea.value = value.slice(0, start) + text + value.slice(end);
@@ -1513,7 +1513,7 @@ function editorRefreshMenu() {
 //: So the body is a function, and documents.js's update listener calls it for
 //: the engine. One implementation, two ways in.
 function editorHandleInput(textarea, typed = false) {
-  if (!textarea) return;
+  if (!textarea || editorSplice.busy) return;
   if (!editorSurfaceKind(textarea)) return;
   //: A code file's "/" is a comment or a path and "[[" is an index: neither
   //: opens a menu of headings and links (INBOX 1400 dogfood: a `//` comment

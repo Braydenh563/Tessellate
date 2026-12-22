@@ -18,7 +18,7 @@ from tessellate.core.database import (
 )
 from tessellate.entry import manager_purge
 from tessellate.entry import manager_text
-from tessellate.entry.service import REFERENCE_SOURCES_MAX
+from tessellate.entry.service import REFERENCE_SOURCES_MAX, connection_label
 from tessellate.entry.mentions import MENTION_MIN_TITLE_CHARS, names_label
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import references as references_repo
@@ -108,7 +108,7 @@ def _board_row(board_id: int, board: Entry) -> dict:
 
 def _reference_rows_batch(session: Session, entries: list[Entry]) -> dict[int, list[dict]]:
     """Everything that points at each of these notes: documents, notes,
-    boards, maps. Four statements for the whole page, whatever its size.
+    boards, maps. Five statements for the whole page, whatever its size.
 
     INBOX 246, the owner's second sentence: "I want it to show in notes if
     they are attached to or referenced in/by a document, note, whiteboard, or
@@ -116,7 +116,8 @@ def _reference_rows_batch(session: Session, entries: list[Entry]) -> dict[int, l
 
     **Two kinds of pointing, and they are found two different ways.** A board
     or a map carries a note as a real row (`WhiteboardNode.entry_id`), so that
-    half is a join and is exact. A document or another note carries it as
+    half is a join and is exact; a connection someone made (`EntryLink`) is a
+    row too. A document or another note carries it as
     text, either a `[[wiki link]]` or a bare mention of its label, so that
     half is the same LIKE-then-verify scan `routes_documents._backlinks`
     runs, and it says which of the two it found because "it links to this"
@@ -148,16 +149,28 @@ def _reference_rows_batch(session: Session, entries: list[Entry]) -> dict[int, l
     distinct = sorted(set(label_of.values()))
     document_hits = _document_mentions(session, distinct)
     note_hits = _note_mentions(session, distinct)
+    linked = _link_rows(session, {entry.id for entry in entries})
     for entry in entries:
-        rows = list(result.get(entry.id, []))
+        rows = result.get(entry.id, []) + linked.get(entry.id, [])
         label = label_of.get(entry.id)
         if label is not None:
-            rows += _mention_rows(entry.id, label, document_hits[label], note_hits[label])
+            known = {row["id"] for row in linked.get(entry.id, [])}
+            rows += [row for row in _mention_rows(entry.id, label, document_hits[label], note_hits[label]) if row["kind"] != "note" or row["id"] not in known]
             #: Links before mentions, so the rows someone chose come first, and the
             #: boards before both because they are exact.
             rows.sort(key=lambda row: {"on it": 0, "links to it": 1, "mentions it": 2}[row["how"]])
         result[entry.id] = rows[:REFERENCE_ROWS_MAX]
     return result
+
+
+def _link_rows(session: Session, wanted: set[int]) -> dict[int, list[dict]]:
+    """Per note, a row for each note connected to it, a note once."""
+    rows: dict[int, dict[int, dict]] = {}
+    for target_id, source in references_repo.linked_from(session, wanted):
+        rows.setdefault(target_id, {}).setdefault(
+            source.id, {"kind": "note", "id": source.id, "label": connection_label(source, 60), "how": "links to it"}
+        )
+    return {target_id: list(found.values()) for target_id, found in rows.items()}
 
 
 def _document_mentions(session: Session, distinct: list[str]) -> dict[str, list[tuple[int, str, str]]]:

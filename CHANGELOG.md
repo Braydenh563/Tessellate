@@ -4,6 +4,10 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Editor: after Enter picks a `[[` link, the list stays closed, so the next Enter is a new line and not a second link.
+- Notes: opening Capture with a mouse or the keyboard puts the cursor in the box; the first words typed ran single-key shortcuts.
+- Notes: "Referenced by" and the card's count include notes connected to this one, as Connections does.
+- Notes: the filter box finds a word with or without its accents ("luis" finds "Luís"), `has:task` finds notes with a checkbox (in Find anything too), and a filter it does not know is named.
 - Sort them: a tag you gave a note is the first evidence for its shelf ("You tagged it #harbor"), and one stray word no longer names a group for a series of notes.
 - Editing a note you filed yourself no longer offers another category for it.
 - Titles taken from a note's words stop where a clause does ("A 14 day JR pass costs 80,000 yen now", not "costs 80"), a label such as "App idea:" keeps what follows it, and a one-line note is not given itself as a title.

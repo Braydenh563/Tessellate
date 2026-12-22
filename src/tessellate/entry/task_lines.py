@@ -57,6 +57,11 @@ def _boxes(text: str):  # noqa: ANN202
             yield number, found
 
 
+def has_task(text: str | None) -> bool:
+    """Whether a text holds a checkbox line, ticked or not (`has:task`)."""
+    return any(True for _box in _boxes(text or ""))
+
+
 def _continued(lines: list[str], start: int, depth: int) -> int:
     """The last line after `start` that is indented past `depth`: what markdown keeps under the item."""
     last = start

@@ -30,7 +30,7 @@ def _source() -> str:
         m = re.search(rf"^const {name} =.*?;\n", text, re.M | re.S)
         assert m, name
         out.append(m.group(0))
-    for name in ("parseNoteQuery", "noteQueryIsEmpty", "noteFold", "matchesSearch"):
+    for name in ("parseNoteQuery", "noteQueryIsEmpty", "foldAccents", "noteFold", "matchesSearch"):
         m = re.search(rf"^function {name}\(.*?^\}}\n", text, re.M | re.S)
         assert m, name
         out.append(m.group(0))

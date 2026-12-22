@@ -122,7 +122,7 @@ MID_TOPICS: list[dict] = [
             "chats and recordings (by title and by what was said) at once, by your words and by meaning; each result wears "
             "its kind, and the chips narrow it to one. Operators: tag:work, "
             "in:work for a space or category, cat:work (or -cat:work), tags:<2 for how many tags, kind:chat, before:tuesday, after:2025-06-30, "
-            "has:image, is:pinned, title:budget for titles only, is:deleted to look in the bin "
+            "has:image, has:task, is:pinned, title:budget for titles only, is:deleted to look in the bin "
             '(otherwise left out), a "quoted phrase", and -word or -tag:work (also -kind:, -is:, -title:) to leave something '
             "out. An unknown filter is named under the box. Numbers match as typed. The star saves a search as a row in the Notes sidebar. A small typo that "
             "finds nothing is searched as the nearest word your notes use, "

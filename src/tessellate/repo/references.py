@@ -9,7 +9,7 @@ from __future__ import annotations
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject
+from tessellate.core.database import Entry, EntryLink, WhiteboardNode, WhiteboardObject
 
 
 def boards_holding_cards(session: Session, wanted: set[int]) -> list[tuple[int, int | None, Entry]]:
@@ -38,6 +38,19 @@ def boards_holding_note_objects(session: Session, wanted: set[int]) -> list[tupl
                 Entry.is_deleted.is_(False),
             )
             .order_by(WhiteboardObject.id)
+        ).all()
+    ]
+
+
+def linked_from(session: Session, wanted: set[int]) -> list[tuple[int, Entry]]:
+    """(note id, the note linking to it) for every connection made to one of these notes, newest first."""
+    return [
+        tuple(row)
+        for row in session.execute(
+            select(EntryLink.target_entry_id, Entry)
+            .join(Entry, Entry.id == EntryLink.source_entry_id)
+            .where(EntryLink.target_entry_id.in_(wanted), Entry.is_deleted.is_(False), Entry.is_board.is_(False))
+            .order_by(EntryLink.id.desc())
         ).all()
     ]
 

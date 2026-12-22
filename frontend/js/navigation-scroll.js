@@ -7,7 +7,11 @@ function initNotesSubtabs() {
   strip.dataset.ready = "1";
   strip.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-section]");
-    if (button) showNotesSection(button.dataset.section);
+    if (!button) return;
+    showNotesSection(button.dataset.section);
+    //: With a keyboard, Capture opens ready to type: left on the tab, the first words ran single-key shortcuts.
+    //: Not on touch, where it would raise the on-screen keyboard over the form.
+    if (button.dataset.section === "capture" && window.matchMedia("(pointer: fine)").matches) focusCaptureBox();
   });
   strip.addEventListener("keydown", (event) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
