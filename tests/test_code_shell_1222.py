@@ -92,7 +92,8 @@ def test_shift_f5_stops_any_run_and_works_from_the_run_button():
 
 def test_with_nothing_selected_the_whole_statement_runs():
     """The caret's line alone was `function add(a, b) {`: an error for code that is right."""
-    assert "syntaxTree(docCmView.state)" in _fn(_js("documents-code.js"), "docRunSelection")
+    assert "docWordAt.statement(" in _fn(_js("documents-code.js"), "docRunSelection")
+    assert "while (node.parent?.parent)" in _js("documents-code-tools.js")
     assert "Run this statement" in _js("documents-file-kind.js")
 
 

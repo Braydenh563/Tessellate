@@ -96,7 +96,7 @@
  "documents-cm.js::docLiveTablesPass#0": 52,
  "documents-cm.js::enter#0": 92,
  "documents-code-check.js::<arrow>#1": 26,
- "documents-code-debug.js::docDebugRender#0": 40,
+ "documents-code-debug.js::docDebugRender#0": 37,
  "documents-code-format.js::docFormatCode#0": 26,
  "documents-code-format.js::docFormatMarkupText#0": 61,
  "documents-code-lint.js::enter#0": 53,

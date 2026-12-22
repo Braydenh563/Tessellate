@@ -334,19 +334,8 @@ async function docRunCode(options = {}) {
       return false;
     }
   }
-  const note = docDebugBreaks.notice(prepared, type); if (note) docRunRow("info", note, null);
-  //: What was picked for this run (Run's Notebook data): read once nothing else can stop the run, and then let go.
-  try {
-    const given = await window.docRunData?.take(prepared.message.kind);
-    if (!docRun || docRun.id !== id) return false;
-    if (given) prepared.message.data = given.data;
-    if (given) docRunRow("info", given.note, null);
-  } catch (error) {
-    if (!docRun || docRun.id !== id) return false;
-    docRunRow("error", String(error?.message || error), null);
-    docRunSetStatus("Not run.", false);
-    return false;
-  }
+  //: The runner's notice, then what was picked for this run (Run's Notebook data): read once nothing else can stop the run.
+  if ((await docDebugBreaks.before(prepared, type, id)) === false) return false;
   //: One frame, two pages: Python's for .py, the other for the rest. A
   //: switch reloads the frame, and the run waits for its `ready`.
   const runner = prepared.page === "python" ? DOC_RUN_SANDBOX_PY_URL : DOC_RUN_SANDBOX_URL;
@@ -372,16 +361,8 @@ async function docRunCode(options = {}) {
 function docRunSelection() {
   if (!docCmView || !DOC_RUN_KINDS[docFileType().ext]) return false;
   const { doc, selection } = docCmView.state;
-  let { from, to } = selection.main;
-  //: Nothing selected: the whole statement the caret is in. Its line alone (`function add(a, b) {`) is not code that runs.
-  if (from === to) {
-    let node = window.CM6.language.syntaxTree(docCmView.state).resolveInner(from + /^\s*/.exec(doc.sliceString(from, doc.lineAt(from).to))[0].length, 1);
-    while (node.parent?.parent) node = node.parent;
-    if (node.parent) ({ from, to } = node);
-  }
-  from = doc.lineAt(from);
-  to = doc.lineAt(to);
-  return docRunCode({ range: { from: from.from, to: to.to }, dedent: true });
+  const { from, to } = selection.main.empty ? docWordAt.statement(docCmView.state) : selection.main;
+  return docRunCode({ range: { from: doc.lineAt(from).from, to: doc.lineAt(to).to }, dedent: true });
 }
 
 //: The cell at the caret (D9): from the `# %%` (or `// %%`, `-- %%`) line

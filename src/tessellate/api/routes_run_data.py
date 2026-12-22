@@ -29,14 +29,14 @@ MAX_TITLE = 120
 
 
 @router.get("/choices")
-def choices(session: Session = Depends(get_session)) -> dict:
-    """The CSV documents and tags to pick from; a tag that only private notes carry is not named."""
+def choices(limit: int = Query(2000, ge=1, le=5000), session: Session = Depends(get_session)) -> dict:
+    """The CSV documents and tags to pick from, up to `limit` of each (the newest files, the most used tags); a tag that only private notes carry is not named."""
     counts: Counter[str] = Counter()
     for _id, tags in run_data.open_note_tags(session):
         counts.update(set(manager.tags_from_json(tags)))
     return {
-        "csv": [{"id": d.id, "title": d.title} for d in run_data.open_csv(session)],
-        "tags": [{"name": name, "notes": n} for name, n in sorted(counts.items(), key=lambda row: (-row[1], row[0].casefold()))],
+        "csv": [{"id": d.id, "title": d.title} for d in run_data.open_csv(session)[:limit]],
+        "tags": [{"name": name, "notes": n} for name, n in sorted(counts.items(), key=lambda row: (-row[1], row[0].casefold()))[:limit]],
     }
 
 

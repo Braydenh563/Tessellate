@@ -248,6 +248,13 @@ function docWordAt(state, pos) {
   if (!name || /^\d/.test(name)) return null;
   return { from: pos - before.length, to: pos + after.length, name };
 }
+//: The whole top-level statement the caret is in: its line alone (`function add(a, b) {`) is not code that runs.
+docWordAt.statement = ({ doc, selection }, tree = window.CM6.language.syntaxTree(docCmView.state)) => {
+  const at = selection.main.head;
+  let node = tree.resolveInner(at + /^\s*/.exec(doc.sliceString(at, doc.lineAt(at).to))[0].length, 1);
+  while (node.parent?.parent) node = node.parent;
+  return node.parent ? node : { from: at, to: at };
+};
 
 //: Every use of `name` as a whole word in code, as `{ from, to }`.
 function docReferencesOf(CM, state, name) {
@@ -757,12 +764,16 @@ async function docRenameSymbol() {
 }
 
 //: What a run says before it starts: the runner's own notice, else that Run does not stop at a breakpoint,
-//: only Debug does (L-documents-2129), so the dots do not look broken.
-//: A property, not a global (the scope ratchet).
+//: only Debug does (L-documents-2129), so the dots do not look broken. A property, not a global (the scope ratchet).
 docDebugBreaks.notice = function (prepared, type) {
   if (prepared.notice) return prepared.notice;
   const breaks = !prepared.debug && !prepared.tests && DOC_DEBUG_KINDS.has(type.ext) && docDebugBreaks().length;
   return breaks ? "Run does not stop at breakpoints. Press F5 to debug and stop at them." : "";
+};
+docDebugBreaks.before = (prepared, type, id) => {
+  const note = docDebugBreaks.notice(prepared, type);
+  if (note) docRunRow("info", note, null);
+  return window.docRunData?.give(prepared.message, id);
 };
 
 //: The line just said gets the button that goes to the package's row.

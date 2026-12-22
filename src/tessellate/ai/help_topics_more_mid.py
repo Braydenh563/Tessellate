@@ -1099,8 +1099,7 @@ MID_TOPICS.extend(
                 "- Python runs once installed in Settings, Packages. input() and prompt() read lines from the panel's Input box.\n"
                 "- The arrow beside Run runs the selected lines and the cell at the caret (between # %% markers).\n"
                 "- Stop ends a run; one still going after two seconds is listed in Activity, whose Stop ends it too.\n"
-                "## Notebook data\n- Notebook data, behind the arrow beside Run, lets the next run read a CSV file or the notes with a tag.\n"
-                "- They are notebook.csv (headings first) and notebook.notes (title, text, tags, date), read-only and without private notes.\n"
+                "## Notebook data\n- Notebook data, behind the arrow beside Run, lets the next run read a CSV file (notebook.csv) or a tag's notes (notebook.notes), read-only and without private notes.\n"
                 "## Preview and tests\n- HTML, CSS (over a sample page), SVG and p5.js sketches show as a page; Live refreshes it as you type.\n"
                 "- A CSV or TSV shows as a read-only table (first 500 rows). Grid edits a CSV or TSV as cells.\n"
                 "- Add and Delete row and column, and Ctrl+Z undoes (see the CSV grid topic).\n"
@@ -1155,8 +1154,7 @@ MID_TOPICS.extend(
                 "- A breakpoint inside a test stops there, and the Tests tab lists each result.\n"
                 "- Python's input() asks in the panel mid-run.\n"
                 "- Python debugging needs a window with SharedArrayBuffer, which the app's own has.\n"
-                "- JavaScript is stepped by an ES5 interpreter, so newer syntax is rewritten for it.\n"
-                "- That covers let, const, arrows, classes, destructuring, spread, getters, async, await, generators, Map and Set.\n"
+                "- JavaScript is stepped by an ES5 interpreter, so newer syntax (classes, async, generators) is rewritten for it, and what it lacks (Map, Set) is added.\n"
                 "- A script that uses the page debugs against a stand-in document, so nothing is drawn."
             ),
             "badge": {"label": "Library", "tab": "library"},

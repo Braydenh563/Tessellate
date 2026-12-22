@@ -31,7 +31,7 @@ def test_python_error_lists_the_calls_leading_to_it():
 def test_run_says_it_skips_breakpoints():
     src = (JS / "documents-code-tools.js").read_text(encoding="utf-8")
     assert "Run does not stop at breakpoints. Press F5 to debug" in src
-    assert "docDebugBreaks.notice(prepared, type)" in (JS / "documents-code.js").read_text(encoding="utf-8")
+    assert "docDebugBreaks.before(prepared, type, id)" in (JS / "documents-code.js").read_text(encoding="utf-8")
 
 
 def test_problems_panel_says_checking_is_off_when_large():

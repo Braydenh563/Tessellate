@@ -381,14 +381,13 @@ function docDebugRender() {
   else {
     const locals = Array.isArray(stop.locals) ? stop.locals : [];
     const globals = Array.isArray(stop.globals) ? stop.globals : [];
-    for (const row of locals) parts.vars.appendChild(docDebugValueRow(String(row.name), String(row.value), String(row.type || ""), false, row.children));
+    parts.vars.append(...docDebugRender.rows(locals));
     if (!locals.length) docDebugEmpty(parts.vars, "No local names yet.");
     if (globals.length) {
       const head = document.createElement("li");
       head.className = "cm-debug-sub";
       head.textContent = "Globals";
-      parts.vars.appendChild(head);
-      for (const row of globals) parts.vars.appendChild(docDebugValueRow(String(row.name), String(row.value), String(row.type || ""), false, row.children));
+      parts.vars.append(head, ...docDebugRender.rows(globals));
     }
   }
 
@@ -430,6 +429,7 @@ function docDebugRender() {
   }
   if (!breaks.length) docDebugEmpty(parts.breaks, "Click beside a line number, or press F9, to add one.");
 }
+docDebugRender.rows = (names) => names.map((row) => docDebugValueRow(String(row.name), String(row.value), String(row.type || ""), false, row.children));
 
 //: The panel's tabs (D8), one row each: its words, the chord that shows it
 //: (VS Code's) or "none". A tab is added here and nowhere else: the head,

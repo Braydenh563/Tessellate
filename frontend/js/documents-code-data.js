@@ -111,6 +111,23 @@
     return { data, note };
   }
 
+  //: Puts the pick in the run's message; false when the run went, or could not be given what was picked.
+  async function give(message, id) {
+    const gone = () => !docRun || docRun.id !== id;
+    try {
+      const given = await take(message.kind);
+      if (gone()) return false;
+      if (given) message.data = given.data;
+      if (given) docRunRow("info", given.note, null);
+      return true;
+    } catch (error) {
+      if (gone()) return false;
+      docRunRow("error", String(error?.message || error), null);
+      docRunSetStatus("Not run.", false);
+      return false;
+    }
+  }
+
   const missing = (text) => /(?:ReferenceError: |^|\s)([A-Za-z_$][\w$]*) is not defined/.exec(text)?.[1] || /name '(\w+)' is not defined/.exec(text)?.[1] || "";
 
   //: The line that makes a name in this file (`def add`, `const add =`), or 0.
@@ -157,5 +174,5 @@
     wait();
   }
 
-  window.docRunData = { choose, take, show, hint };
+  window.docRunData = { choose, give, show, hint };
 })();

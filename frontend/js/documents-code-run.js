@@ -377,13 +377,7 @@ function docRunRow(level, text, line, into = null, follow = true) {
     row.appendChild(mark);
   }
   //: The tone is on an icon that says it, the words stay ink: a page of red bands was hard to read.
-  const tone = docRunRow.icons[level];
-  if (tone) {
-    const icon = Object.assign(document.createElement("i"), { className: `ph ${tone[0]} cm-run-tone` });
-    icon.setAttribute("role", "img");
-    icon.setAttribute("aria-label", tone[1]);
-    row.appendChild(icon);
-  }
+  docRunRow.icon(row, docRunRow.icons[level]);
   const words = document.createElement("span");
   words.className = "cm-run-text";
   words.textContent = String(text).length > 4000 ? `${String(text).slice(0, 4000)}\nOutput cut at 4,000 characters.` : String(text);
@@ -411,6 +405,10 @@ function docRunRow(level, text, line, into = null, follow = true) {
   if (follow) docRun.view.requestMeasure({ key: docRun.log, read: () => null, write: () => docRun?.log.lastElementChild?.scrollIntoView({ block: "nearest" }) });
 }
 
+docRunRow.icon = (row, tone) => {
+  if (!tone) return;
+  row.appendChild(Object.assign(document.createElement("i"), { className: `ph ${tone[0]} cm-run-tone`, role: "img", ariaLabel: tone[1] }));
+};
 docRunRow.icons = { error: ["ph-x-circle", "Error"], warn: ["ph-warning", "Warning"] };
 
 //: A statement's result (SQL, D5): a table row in the log, its cells as

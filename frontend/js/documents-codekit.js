@@ -962,8 +962,7 @@
   function docAssistTool(tool, args = {}, { keep = false } = {}) {
     if (!docCmView) return;
     if (!keep) docAssistAnswerArea();
-    //: On a phone the sheet covers the editor, where each tool shows its
-    //: result (a menu at the caret, the run panel): it goes first.
+    //: On a phone the sheet covers the editor, where each tool shows its result: it goes first.
     if (tool === "find_usages" && args.name) docAssistCaretTo(String(args.name));
     if ((tool === "find_usages" || tool === "rename_symbol") && !docWordAt(docCmView.state, docCmView.state.selection.main.head)) return docAssistSay("Put the caret on a name first.");
     if (docKit.sheetClose) docKit.sheetClose();
@@ -976,8 +975,7 @@
       rename_symbol: () => docRenameSymbol(),
       symbols: () => docOpenSymbols(),
     }[tool];
-    //: After the press that asked has finished: the quick fixes and the uses
-    //: open as a menu at the caret, which that same click would close.
+    //: After the press that asked: the quick fixes and the uses open as a menu, which that same click would close.
     if (run) setTimeout(run, 0);
   }
 
@@ -999,9 +997,7 @@
     docAssistAsk("ask");
   });
   //: The line that says what an ask is about follows the selection, made by keys too (it waited for the pointer).
-  document.addEventListener("selectionchange", () => {
-    if ($("doc-code-assist").getBoundingClientRect().height) requestAnimationFrame(docAssistSyncScope);
-  });
+  document.addEventListener("selectionchange", () => $("doc-code-assist").getBoundingClientRect().height && setTimeout(docAssistSyncScope, 0));
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { docCodeSideClose, docCodeSideOpen, docCodeSideToggle, docKit });

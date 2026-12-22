@@ -1,4 +1,6 @@
-"""Notebook data for a code run (L-documents-2685): picked per run, read-only, and nothing private in it.
+"""Source text: what the page does with a pick needs a browser and a sandboxed frame, so its order is read from its source.
+
+Notebook data for a code run (L-documents-2685): picked per run, read-only, and nothing private in it.
 
 The server decides what can be read (no browser needed); the sandbox's side is its own source run in node and Python."""
 
@@ -17,7 +19,6 @@ from tests.test_private_spaces import _in, _space, signed_in  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "src/tessellate/api/run_sandbox_assets"
-BASE = "/documents/run-data"
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
 
 
@@ -37,7 +38,7 @@ def test_the_notes_with_a_tag_come_whole_and_oldest_first(client):
     _note(client, "# Kiln\nFire on Friday", ["clay"])
     _note(client, "buy glaze", ["Clay", "shop"])
     _note(client, "elsewhere", ["garden"])
-    body = client.get(f"{BASE}/notes", params={"tag": "clay"}).json()
+    body = client.get("/documents/run-data/notes", params={"tag": "clay"}).json()
     assert [n["title"] for n in body["notes"]] == ["Kiln", "buy glaze"]
     assert set(body["notes"][0]) == {"title", "text", "tags", "date"} and "Fire on Friday" in body["notes"][0]["text"]
     assert body["left_out"] == 0
@@ -45,18 +46,21 @@ def test_the_notes_with_a_tag_come_whole_and_oldest_first(client):
 
 def test_a_private_note_is_never_named_counted_or_sent(signed_in):  # noqa: F811
     client = signed_in
-    assert client.post("/private-spaces/unlock", json={"secret": "first-pass"}).status_code == 200
+    done = client.post("/private-spaces/unlock", json={"secret": "first-pass"})
+    assert done.status_code == 200
     vault = _space(client)
     _note(client, "open words", ["clay"])
     hidden = _note(client, "hidden words one", ["clay", "only-private"])
-    assert client.post(f"/entries/{hidden}/privacy", json={"private": True}).status_code == 200
+    done = client.post(f"/entries/{hidden}/privacy", json={"private": True})
+    assert done.status_code == 200
     _note(client, "hidden words two", ["clay", "only-space"], headers=_in(client, vault))
     for headers in ({}, _in(client, "all"), _in(client, vault)):
-        choices = client.get(f"{BASE}/choices", headers=headers).json()
+        choices = client.get("/documents/run-data/choices", headers=headers).json()
         assert not {t["name"] for t in choices["tags"]} & {"only-private", "only-space"}, headers
-        sent = client.get(f"{BASE}/notes", params={"tag": "clay"}, headers=headers).text
+        sent = client.get("/documents/run-data/notes", params={"tag": "clay"}, headers=headers).text
         assert "hidden words" not in sent, headers
-    assert client.get(f"{BASE}/choices").json()["tags"] == [{"name": "clay", "notes": 1}]
+    choices = client.get("/documents/run-data/choices").json()
+    assert choices["tags"] == [{"name": "clay", "notes": 1}]
 
 
 def test_a_private_or_binned_file_is_neither_listed_nor_read(signed_in):  # noqa: F811
@@ -68,31 +72,46 @@ def test_a_private_or_binned_file_is_neither_listed_nor_read(signed_in):  # noqa
     gone = _csv(client, "gone.csv", "a\n5\n")
     client.delete(f"/documents/{gone}")
     for headers in ({}, _in(client, "all"), _in(client, vault)):
-        assert "sealed.csv" not in client.get(f"{BASE}/choices", headers=headers).text
+        listed = client.get("/documents/run-data/choices", headers=headers).text
+        assert "sealed.csv" not in listed
         for held in (sealed, gone):
-            assert client.get(f"{BASE}/csv/{held}", headers=headers).status_code == 404
-    assert [d["title"] for d in client.get(f"{BASE}/choices").json()["csv"]] == ["open.csv"]
+            refused = client.get(f"/documents/run-data/csv/{held}", headers=headers)
+            assert refused.status_code == 404
+    listed = client.get("/documents/run-data/choices").json()["csv"]
+    assert [d["title"] for d in listed] == ["open.csv"]
+
+
+def test_the_choices_stop_at_the_limit(client):
+    for name in ("one.csv", "two.csv"):
+        _csv(client, name, "a\n1\n")
+    _note(client, "a note", ["clay", "kiln"])
+    choices = client.get("/documents/run-data/choices", params={"limit": 1}).json()
+    assert [len(choices["csv"]), len(choices["tags"])] == [1, 1]
 
 
 def test_an_archived_note_is_left_out_as_an_archived_file_is(client):
     kept = _note(client, "still here", ["clay"])
     away = _note(client, "put away", ["clay"])
-    assert client.post(f"/entries/{away}/archive").status_code == 200
-    assert kept and [n["title"] for n in client.get(f"{BASE}/notes", params={"tag": "clay"}).json()["notes"]] == ["still here"]
+    done = client.post(f"/entries/{away}/archive")
+    assert done.status_code == 200
+    notes = client.get("/documents/run-data/notes", params={"tag": "clay"}).json()["notes"]
+    assert kept and [n["title"] for n in notes] == ["still here"]
 
 
 def test_a_text_document_is_not_a_file_to_read_here(client):
     prose = client.post("/documents", json={"title": "Plan", "content": "words"}).json()["id"]
-    assert client.get(f"{BASE}/csv/{prose}").status_code == 404
+    refused = client.get(f"/documents/run-data/csv/{prose}")
+    assert refused.status_code == 404
 
 
 def test_both_kinds_stop_at_the_size_limit(client, monkeypatch):
     monkeypatch.setattr(routes_run_data, "MAX_CHARS", 130)
     big = _csv(client, "big.csv", "a,b\n" + "1,2\n" * 60)
-    assert client.get(f"{BASE}/csv/{big}").status_code == 413
+    refused = client.get(f"/documents/run-data/csv/{big}")
+    assert refused.status_code == 413
     for n in range(3):
         _note(client, f"note {n} with some words", ["clay"])
-    body = client.get(f"{BASE}/notes", params={"tag": "clay"}).json()
+    body = client.get("/documents/run-data/notes", params={"tag": "clay"}).json()
     assert len(body["notes"]) == 1 and body["left_out"] == 2
 
 
@@ -149,17 +168,16 @@ def test_javascript_reads_it_and_cannot_change_it():
 
 
 def test_a_run_sends_nothing_unless_something_was_picked_and_lets_the_pick_go():
-    code = (ROOT / "frontend/js/documents-code.js").read_text(encoding="utf-8")
-    assert "if (given) prepared.message.data = given.data;" in code
     data = (ROOT / "frontend/js/documents-code-data.js").read_text(encoding="utf-8")
     take = data[data.index("async function take(") : data.index("const missing")]
+    assert "if (given) message.data = given.data;" in take
     assert "if (!chosen) return null;" in take and "pick = null" in take
     assert not re.search(r"localStorage|sessionStorage|savePref", data), "a pick is never kept"
 
 
 def test_the_pick_is_kept_until_nothing_else_can_stop_the_run_and_a_sketch_is_given_none():
     code = (ROOT / "frontend/js/documents-code.js").read_text(encoding="utf-8")
-    assert code.index("docRunPythonMissing();") < code.index("docRunData?.take(")
+    assert code.index("docRunPythonMissing();") < code.index("docDebugBreaks.before(")
     data = (ROOT / "frontend/js/documents-code-data.js").read_text(encoding="utf-8")
     assert 'if (kind === "p5")' in data
     page = (ASSETS / "sandbox_page.html").read_text(encoding="utf-8")
