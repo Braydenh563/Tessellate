@@ -23,6 +23,7 @@ function loadingLine(label, tag = "p") {
 //:     fades in alone (`clearSkeletons`).
 //: Drawn means the promises given to `wait` are done and no list inside is still holding skeletons: `showSkeletons` and
 //: `clearSkeletons` report to it, so a loader that uses them needs nothing more.
+lazyScript("/js/page-ahead.js"); //: ready before the password is: the first page's reads leave with it
 const PAGE_HOLD_MS = 300;
 const PAGE_LATE_MS = 1500;
 pageArrives.live = new Set();

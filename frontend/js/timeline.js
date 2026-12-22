@@ -615,12 +615,11 @@ async function renderTimeline() {
   const quiet = timelineRenders.quiet; //: the reader stays where they are (timeline-scrubber.js's `notes` subscriber)
   timelineRenders.quiet = false;
   const url = `${timelineQuery()}&limit=${quiet ? Math.min(TIMELINE_PAGE, Math.max(TIMELINE_FIRST, timelineRows.length)) : TIMELINE_FIRST}`;
-  //: Which of these entries are maps, awaited alongside the timeline rather
-  //: than before it, because neither needs the other's answer.
   const feed = $("timeline-feed");
   if (!quiet && !feed.closest(".hidden")) showSkeletons(feed, 5);
-  const arrival = pageArrives.over(feed); //: both reads come with the page (the recall row moves the rows under it), not after it
-  if (arrival) [renderTimelineRecall(), renderTimelineDayStrip({ fresh: true })].forEach((work) => arrival.wait(work));
+  const arrival = pageArrives.over(feed);
+  if (arrival) [renderTimelineRecall(), renderTimelineDayStrip({ fresh: true })].forEach((work) => arrival.wait(work)); //: both with the page (the recall row moves the rows), not after it
+  //: Which entries are maps is asked with the timeline, not before it: neither needs the other's answer.
   const [body] = await Promise.all([apiJson(url).catch(() => null), loadMapBoardIndex()]);
   //: A newer render started while this one waited (a range chosen after the
   //: tab's own render, L483): its answer is the one painted, this one is not.

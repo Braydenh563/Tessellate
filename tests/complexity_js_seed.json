@@ -221,7 +221,6 @@
  "settings-pane-tools.js::filterSettings#0": 26,
  "settings-sections.js::fillSettingsSection#0": 36,
  "settings-wiring.js::<arrow>#63": 108,
- "settings.js::openSettingsModal#0": 27,
  "status-bar.js::refreshModelStatus#0": 26,
  "status-settings.js::renderSettings#0": 27,
  "status-tasks.js::noticeTaskTransitions#0": 33,
