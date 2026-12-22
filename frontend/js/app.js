@@ -700,7 +700,7 @@ function purgeLockedContent() {
   } catch {
     /* chat.js not loaded yet (a lock at boot): nothing in memory to drop */
   }
-  //: The debugger's breakpoints hold lines and their conditions (code): they go with the lock (L-documents-174).
+  //: The debugger's breakpoints hold code: they go with the lock (L-documents-174).
   try {
     typedWords("drop");
     localStorage.removeItem("doc-debug-breakpoints");
@@ -1244,9 +1244,9 @@ const LAZY_MODULES = {
   semanticNotice: ["/css/semantic-notice-lazy.css", "/js/semantic-notice.js"],
   //: The order the `<script>` tags had, kept: every cross-file call between these three is inside a function rather than at parse time, so it is not load-bearing, but it is the order the three files' own headers describe. documents-code.js and documents-prose.js were split out of documents.js (2026-09-24) and go *before* it, and that position is load-bearing: their own top level reads nothing from documents.js, while documents.js's top-level wiring names their functions, and each file here is followed by a microtask checkpoint before the next one runs. See their headers. The other documents-*.js files (DC13) go before it likewise. The whiteboard files and d3 are the `boards` bundle (lazy-entries.js), which lists these files first.
   library: [
-    "/js/picture-name.js", "/js/documents-warm.js", //: First: the Documents open starts its list, file types, first document and engine fetches while the rest of the bundle is still arriving.
+    "/js/documents-warm.js", //: First: the Documents open starts its list, file types, first document and engine fetches while the rest of the bundle is still arriving.
     "/css/library-lazy.css", //: The styles only this bundle's surfaces draw, out of the boot budget.
-    "/js/undo-store.js", //: First: both editors and the list read it.
+    "/js/undo-store.js", "/js/picture-name.js", //: First: both editors and the list read it.
     "/css/read-tasks-lazy.css", "/js/read-tasks.js",
     "/js/editor.js", //: Before the documents files, which call its "/" menu code (editorHandleInput, editorSplice); editor-boot.js (boot) keeps what runs before (L-general-153).
     "/js/chat-picker.js", "/js/pick-row.js", //: The Attach picker's row, drawn synchronously by the board pickers.

@@ -303,20 +303,25 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
   //: to tell apart: each is the group's glyph and its count, and its name is
   //: the group's heading (so a screen reader hears "3 Files it uses").
   if (counts.length > 1) {
-    const stats = document.createElement("div");
-    stats.className = "connection-stats";
-    for (const [heading, n, short] of counts) {
-      const chip = document.createElement("span");
-      chip.className = "chip chip-quiet";
-      chip.title = heading.split(" ").slice(1).join(" ");
-      //: A word that has a singular is a pair: "1 document", never "1 documents".
-      setLabel(chip, `${heading.split(" ")[0]} ${n} ${Array.isArray(short) ? short[n === 1 ? 0 : 1] : short}`);
-      stats.appendChild(chip);
-    }
-    list.prepend(stats);
+    list.prepend(buildConnectionGroups.stats(counts));
   }
   return shown;
 }
+
+//: The counts over the groups.
+buildConnectionGroups.stats = (counts) => {
+  const stats = document.createElement("div");
+  stats.className = "connection-stats";
+  for (const [heading, n, short] of counts) {
+    const chip = document.createElement("span");
+    chip.className = "chip chip-quiet";
+    chip.title = heading.split(" ").slice(1).join(" ");
+    //: A word that has a singular is a pair: "1 document", never "1 documents".
+    setLabel(chip, `${heading.split(" ")[0]} ${n} ${Array.isArray(short) ? short[n === 1 ? 0 : 1] : short}`);
+    stats.appendChild(chip);
+  }
+  return stats;
+};
 
 
 //: The Notes column's answer for one note, drawn (moved out of `renderNotesRail` for the gzip budget; INBOX 1525).

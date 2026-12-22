@@ -1222,46 +1222,8 @@ function reminderItem(reminder, label) {
   text.className = "reminder-text";
   text.textContent = reminder.text;
 
-  //: **One line of facts under the words, in their own column**: when it is due first, since that
-  //: is what the list is read for, then the repeat, the early alert, the place and the note. The
-  //: date stood at the row's far end, 900px from its words, and gave way to the actions on hover.
-  const facts = document.createElement("div");
-  facts.className = "entry-links reminder-facts";
-  const due = document.createElement("span");
-  due.className = "entry-date";
-  //: The day and clock, then how far off (dog2 item 8).
-  due.textContent = `${reminderDueText(reminder.due_at)} · ${relativeWhen(reminder.due_at)}`;
-  facts.appendChild(due);
-  //: A flag before the words says "high" to the eye, and the words go to a screen reader in the
-  //: row (uisweep-1011: a state shown only by colour). Low is a quieter text, so it is said.
-  if (reminder.priority === "high") {
-    const said = Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: "High priority. " });
-    text.prepend(Object.assign(document.createElement("i"), { className: "ph ph-flag reminder-flag", ariaHidden: "true" }), " ", said);
-  } else if (reminder.priority === "low") {
-    const level = chip("ph:flag Low priority", "tag");
-    level.title = "Set in Edit this reminder";
-    facts.appendChild(level);
-  }
-  if (reminder.recurring && reminder.recurring !== "none") {
-    const words = reminder.repeat_words || reminder.recurring;
-    const repeat = chip(`ph:repeat ${words}`, "tag");
-    repeat.title = `Repeats ${words}`;
-    facts.appendChild(repeat);
-  }
-  if (reminder.alert_words) {
-    const early = chip(`ph:bell-ringing ${reminder.alert_words}`, "tag");
-    early.title = `An alert ${reminder.alert_words} it is due`;
-    facts.appendChild(early);
-  }
-
-  if (reminder.location) facts.appendChild(chip(`ph:map-pin ${reminder.location}`, "tag"));
   const target = reminderTarget(reminder);
-  if (target && (reminder.target_title || reminder.entry_preview)) {
-    const noteChip = chip(`${target.icon} ${reminder.target_title || reminder.entry_preview}`, "link", target.open);
-    noteChip.title = target.label.replace(/^ph:\S+ /, "");
-    facts.appendChild(noteChip);
-  }
-  if (!reminder.done && loadReminders.assumed(reminder)) facts.appendChild(chip("ph:clock Time assumed · change", "link", () => edit()));
+  const facts = reminderItem.facts(reminder, text, target, () => edit());
   text.addEventListener("dblclick", () => edit()); // the words open Edit (L-general-4680)
   const main = document.createElement("div");
   main.className = "reminder-main";
@@ -1343,6 +1305,49 @@ function reminderItem(reminder, label) {
   li.appendChild(row);
   return li;
 }
+
+//: **One line of facts under the words, in their own column**: when it is due first, since that
+//: is what the list is read for, then the repeat, the early alert, the place and the note. The
+//: date stood at the row's far end, 900px from its words, and gave way to the actions on hover.
+reminderItem.facts = (reminder, text, target, edit) => {
+  const facts = document.createElement("div");
+  facts.className = "entry-links reminder-facts";
+  const due = document.createElement("span");
+  due.className = "entry-date";
+  //: The day and clock, then how far off (dog2 item 8).
+  due.textContent = `${reminderDueText(reminder.due_at)} · ${relativeWhen(reminder.due_at)}`;
+  facts.appendChild(due);
+  //: A flag before the words says "high" to the eye, and the words go to a screen reader in the
+  //: row (uisweep-1011: a state shown only by colour). Low is a quieter text, so it is said.
+  if (reminder.priority === "high") {
+    const said = Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: "High priority. " });
+    text.prepend(Object.assign(document.createElement("i"), { className: "ph ph-flag reminder-flag", ariaHidden: "true" }), " ", said);
+  } else if (reminder.priority === "low") {
+    const level = chip("ph:flag Low priority", "tag");
+    level.title = "Set in Edit this reminder";
+    facts.appendChild(level);
+  }
+  if (reminder.recurring && reminder.recurring !== "none") {
+    const words = reminder.repeat_words || reminder.recurring;
+    const repeat = chip(`ph:repeat ${words}`, "tag");
+    repeat.title = `Repeats ${words}`;
+    facts.appendChild(repeat);
+  }
+  if (reminder.alert_words) {
+    const early = chip(`ph:bell-ringing ${reminder.alert_words}`, "tag");
+    early.title = `An alert ${reminder.alert_words} it is due`;
+    facts.appendChild(early);
+  }
+
+  if (reminder.location) facts.appendChild(chip(`ph:map-pin ${reminder.location}`, "tag"));
+  if (target && (reminder.target_title || reminder.entry_preview)) {
+    const noteChip = chip(`${target.icon} ${reminder.target_title || reminder.entry_preview}`, "link", target.open);
+    noteChip.title = target.label.replace(/^ph:\S+ /, "");
+    facts.appendChild(noteChip);
+  }
+  if (!reminder.done && loadReminders.assumed(reminder)) facts.appendChild(chip("ph:clock Time assumed · change", "link", () => edit()));
+  return facts;
+};
 
 //: Opens a reminder in Google Calendar's or Outlook's add-event page, in a new
 //: tab that cannot reach back. The tab is opened on the press, before the
