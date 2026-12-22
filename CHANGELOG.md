@@ -174,7 +174,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: coming back to Force from another layout or shape puts every note where it was; adding a note while Tree showed no longer leaves Force in columns, and the corner map follows a layout's glide.
 - Boards: Group by theme moves the view to the frames it made, and it and Stickies to a mind map count "Deploys" and "Deploy" as one word.
 - Boards: a connector between two shapes follows them while a selection or a frame is moved or turned.
-- Boards: History replays a delete or restore of several things item by item, and a deleted map branch leaves every later moment; both used to bring things back.
+- Boards: History replays a move, delete or restore of several things item by item, and a deleted map branch leaves every later moment; both used to bring things back.
 - Documents: New document takes the address and tab name off the old one, so a reload finds the new document; six templates put each label line in a list.
 - Digest with no model: a line of bill, title and to-do fragments is no longer "what happened", and a tie for second place is not named as "then".
 - Library: Select all and Select none in the All view change the selection, not only the ticks.

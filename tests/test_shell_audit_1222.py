@@ -29,6 +29,7 @@ def test_a_restored_backup_leaves_no_job_running(client) -> None:
 
 
 def test_the_markdown_preview_names_the_files_it_leaves_out() -> None:
+    """Source text: the preview is a dialog only the browser draws; measured there at 1440, 1024 and 390."""
     data = (JS_DIR / "settings-data.js").read_text(encoding="utf-8")
     assert "markdownPreview(chosen, status, zips, inside, skipped)" in data
     sheet = (JS_DIR / "app-import.js").read_text(encoding="utf-8")
