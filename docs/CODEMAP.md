@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32608, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32608, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
-## Frontend functions (10335)
+## Frontend functions (10334)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -245,11 +245,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `selectionSource` | frontend/js/selection.js:10 |
 | `syncSelectionPopup` | frontend/js/selection.js:408 |
 
-### frontend/js/row-window.js (16)
+### frontend/js/row-window.js (15)
 
 | Name | File:line |
 |---|---|
-| `firstScreenful` | frontend/js/row-window.js:469 |
 | `rowWindowCarry` | frontend/js/row-window.js:43 |
 | `rowWindowFarRows` | frontend/js/row-window.js:83 |
 | `rowWindowFold` | frontend/js/row-window.js:206 |
