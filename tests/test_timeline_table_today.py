@@ -55,6 +55,6 @@ def test_today_is_the_first_row_that_has_reached_today(whens, direction, expecte
 def test_the_table_is_scrolled_on_open_on_a_view_switch_and_by_the_button():
     assert 'timelineViewMode() === "table"' in _function("timelineScrollToToday")
     assert 'if (mode === "feed" || mode === "table") timelineScrollToToday();' in _function("onTimelineViewPress")
-    assert 'if (timelineViewMode() !== "calendar") timelineScrollToToday();' in JS
+    assert 'if (!quiet && timelineViewMode() !== "calendar") timelineScrollToToday();' in JS
     button = JS[JS.index('$("timeline-jump-today")?.addEventListener') :][:900]
     assert 'timelineSort = { key: "when", dir: "desc" }' in button

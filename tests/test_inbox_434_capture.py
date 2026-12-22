@@ -30,7 +30,8 @@ def test_a_save_with_the_server_gone_is_held_and_sent_later():
     held in the outbox, the box cleared, sent 174 ms after the server came
     back (captureaudit.js `offline`)."""
     code = app_js_text()
-    assert 'quickNote: ["/js/quick-note.js",' in code
+    #: The Quick note bundle loads other late files before its own module now.
+    assert re.search(r'quickNote: \[[^\]]*"/js/quick-note\.js",', code)
     assert '"noteOutboxAdd", "flushNoteOutbox"' in code
     # Loaded on the boot timer with the Clear controls (INBOX 466).
     #: Two boot timers exist now (lazy-entries.js, app.js), and app.js wraps its own in `whenScriptsLoaded().then(...)`

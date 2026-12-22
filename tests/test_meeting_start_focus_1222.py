@@ -1,4 +1,6 @@
-"""After "Start the meeting" the first words typed go into the note (audit b3).
+"""Source text: where the focus lands needs a browser, and none runs in this suite.
+
+After "Start the meeting" the first words typed go into the note (audit b3).
 
 `flashEntry` focused the card from its animation frame, after the editor had
 taken the caret, so typing ran the list's shortcuts instead. Measured by hand

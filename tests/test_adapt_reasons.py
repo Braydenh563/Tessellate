@@ -4,6 +4,7 @@ from them (review of 2026-12-22: a typed word read "Suggested more often: you to
 from __future__ import annotations
 
 from tessellate.ai import adapt, adapt_answers, adapt_capture, adapt_pacing, learning
+from tessellate.api import routes_adapt  # noqa: F401  (registers the sources, as the app does)
 from tessellate.core import deps
 from tessellate.core.database import UserPreference, utcnow
 from tests._clock import SUITE_NOW, pin_clock
@@ -108,7 +109,10 @@ def test_a_pace_the_person_typed_says_so_until_their_answers_move_it(session, mo
     assert _whys(session, "pacing")["tag"] == "From your accepts, dismisses and Less / More presses."
 
 
-def test_a_renamed_default_says_the_person_renamed_it(session):
+def test_a_renamed_default_says_the_person_renamed_it(client, session):
+    #: A default is listed only while a note carries it.
+    for category, tag in (("Work", "standup"), ("Office", "daily")):
+        client.post("/entries", json={"content": f"{category} note", "category": category, "tags": [tag]})
     data_dir = deps.get_config().data_dir
     for _ in range(3):
         adapt_capture.record_filed(data_dir, "Work", ["standup"], utcnow())

@@ -24,7 +24,7 @@ const sent = [], notices = [], drawn = [];
 class FormData { append(k, file) { this.file = file; } }
 const authHeaders = () => ({}), lazyScript = async () => {};
 const toast = (m) => notices.push({ m }), toastAction = (m, label, run) => notices.push({ m, label, run });
-const renderCaptureFiles = () => drawn.push(captureStagedFiles.length), loadEntries = async () => { loads += 1; };
+const renderCaptureFiles = () => drawn.push(captureStagedFiles.length), refreshEntries = async () => { loads += 1; };
 const apiJson = async (path, { body }) => { sent.push(body.file.name); return { url: "/media/" + sent.length }; };
 const api = { upload: async (path, form) => { if (refuse.has(form.file.name)) throw new Error("Disk full"); sent.push(path + " " + form.file.name); } };
 """

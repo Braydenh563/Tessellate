@@ -46,7 +46,7 @@ def _run(scenario: str) -> dict:
         "async function openDocument(id) {",
         "async function startBlankDocument(fileType = null) {",
         "async function loadDocumentsNow(selectId) {",
-        "async function deleteDocumentWithUndo(doc, ask = false) {",
+        "async function deleteDocumentWithUndo(doc) {",
         "async function archiveDocumentWithUndo(doc",
     ]
     #: The doors the fix added; absent in an older tree, where the scenarios fail on their own terms.

@@ -133,6 +133,13 @@ def frame_thing(frame: dict, *, article: bool) -> tuple[str, tuple]:
     return (subject if plain else f"the {subject}"), ids
 
 
+def judged_frame(asked: str, note_id: int, about: str) -> dict:
+    """The frame of a question read once from one note's sentence (`ask_events`): its subject in the question's own
+    words ("GP", not the stem "gp" it was matched by) and the person it asks about, so "email her" still knows who."""
+    span = _noun_span(_asked_span(asked, subject_terms(asked)).strip(" “”\"'"), asked)
+    return {"note_ids": [note_id] if note_id else [], "subject": _plain(span or about), "person": asked_person(asked), "ask": " ".join(asked.split())[:200], "refs": []}
+
+
 def turn_frame(asked: str, result: dict, notes: list[dict], today) -> dict:  # noqa: ANN001  # a date
     """What a composed answer showed, sent with it and echoed back by the page with the next
     turn: the notes it used (ids, at most five), the thing and person it was about, the
