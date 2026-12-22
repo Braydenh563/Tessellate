@@ -49,11 +49,16 @@ COMPANION: tuple[tuple[str, object, tuple], ...] = (
     ("companion_size", "1.3", (_c(rf"(?:make|set|get|have)\s+{_T}\s+(?:a bit |a little |much |way |slightly )?(?:bigger|larger|big|large|huge)"), _c(rf"(?:enlarge|grow)\s+{_T}"), _c(rf"{_T}\s+(?:bigger|larger)"))),
     ("companion_size", "0.8", (_c(rf"(?:make|set|get|have)\s+{_T}\s+(?:a bit |a little |much |way |slightly )?(?:smaller|small|tiny|little)"), _c(rf"(?:shrink|downsize)\s+{_T}"), _c(rf"{_T}\s+smaller"))),
     ("companion_size", "1", (_c(rf"(?:make|set|put|reset)\s+{_T}\s+(?:back )?(?:to )?(?:its )?(?:normal|default|medium|regular) size"), _c(rf"reset (?:the )?size of {_T}"))),
+    ("companion_actions", "calm", (
+        _c(rf"(?:calm|calm down|settle)\s+{_T}(?:\s+down)?"),
+        _c(rf"(?:make|keep|get)\s+{_T}\s+(?:calm(?:er)?|less (?:active|busy|lively))"),
+        _c(rf"{_T}\s+(?:is|keeps)\s+(?:too|so)\s+(?:busy|lively)"),
+    )),
     ("companion_actions", "off", (
-        _c(rf"(?:mute|silence|quieten|shush|hush|calm|calm down|settle)\s+{_T}"),
+        _c(rf"(?:mute|silence|quieten|shush|hush)\s+{_T}"),
         _c(rf"(?:stop|quit)\s+{_T}\s+(?:from )?(?:talking|speaking|chattering|fidgeting|waving|moving|animating|jumping|bouncing|doing (?:things|stuff|tricks))"),
-        _c(rf"(?:make|keep|get)\s+{_T}\s+(?:stop (?:talking|waving|moving)|quiet(?:er)?|calm(?:er)?|still|less (?:chatty|active|busy|lively))"),
-        _c(rf"{_T}\s+(?:is|keeps)\s+(?:too|so)\s+(?:chatty|noisy|busy|lively|distracting|annoying)"),
+        _c(rf"(?:make|keep|get)\s+{_T}\s+(?:stop (?:talking|waving|moving)|quiet(?:er)?|still|less chatty)"),
+        _c(rf"{_T}\s+(?:is|keeps)\s+(?:too|so)\s+(?:chatty|noisy|distracting|annoying)"),
     )),
     ("companion_actions", "normal", (_c(rf"unmute\s+{_T}"), _c(rf"(?:make|let)\s+{_T}\s+(?:livelier|more (?:active|lively|chatty|animated))"), _c(rf"let\s+{_T}\s+(?:talk|move|wave|play|roam) again"))),
     ("companion_who", "me", (_c(rf"(?:change|switch|set|make|swap|turn)\s+{_T}\s+(?:in)?to\s+(?:be )?(?:my (?:own )?(?:avatar|face|look)|me)"), _c(r"use (?:my (?:own )?(?:avatar|face)|me) as (?:the |my )?(?:corner )?(?:companion|buddy|mascot)"))),
@@ -68,7 +73,7 @@ _WEB = r"(?:web ?search|internet search|online search|searching the web|the web|
 #: are the browser's (`chatOpenActTarget.setting`), `server` ones are preferences.
 CHOICES: dict[str, dict] = {
     "companion_size": {"store": "page", "key": "avatar-buddy-size", "default": "1", "label": {"1.3": "Make the corner companion larger", "0.8": "Make the corner companion smaller", "1": "Put the corner companion back to its normal size"}},
-    "companion_actions": {"store": "page", "key": "avatar-buddy-actions", "default": "fewer", "label": {"off": "Quieten the corner companion (it only blinks and looks)", "normal": "Let the corner companion be lively again"}},
+    "companion_actions": {"store": "page", "key": "avatar-buddy-actions", "default": "calm", "label": {"calm": "Make the corner companion calm (it rests until something happens)", "off": "Keep the corner companion still (it only blinks and looks)", "normal": "Let the corner companion be lively again"}},
     "companion_who": {"store": "page", "key": "avatar-buddy", "default": "persona", "label": {"me": "Use your avatar as the corner companion", "atlas": "Use Atlas as the corner companion", "persona": "Use the chat's persona as the corner companion"}},
     "companion_follow": {"store": "page", "key": "avatar-follow", "default": "off", "label": {"on": "Make faces follow the pointer (eyes and heads turn towards your mouse)", "off": "Stop faces following the pointer"}},
     "answer_length": {"store": "server", "key": "response_mode", "default": "normal", "label": {"quick": "Set how long answers are to Short", "normal": "Set how long answers are to Normal", "detailed": "Set how long answers are to Detailed"}},

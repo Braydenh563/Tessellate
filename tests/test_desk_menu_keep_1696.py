@@ -15,8 +15,8 @@ MENU = JS.split("async function openMenu(kind)")[1].split("\n  }\n")[0]
 
 def test_the_setting_rows_keep_the_menu_open() -> None:
     for call in ('ask("set_stay", false)', 'ask("set_stay", true)', 'ask("set_roam", !motion.roam)', 'ask("set_lively"', 'ask("set_figure_size", name)'):
-        at = MENU.index(call)
-        line = MENU[MENU.rindex("\n", 0, at) : MENU.index("\n", at)]
+        at = JS.index(call)  # the Activity row is its own function (`activityRow`, L-general-3388)
+        line = JS[JS.rindex("\n", 0, at) : JS.index("\n", at)]
         assert "keepOpen(() => " + call in line and "leave(() => " + call not in line, call
 
 

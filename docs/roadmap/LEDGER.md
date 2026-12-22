@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 20 | 0 | 0 | 26 | 20 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 109 | 1 | 8 | 61 | 110 |
-| all | 0 | 168 | 8 | 10 | 233 | 176 |
+| general | 0 | 108 | 1 | 8 | 61 | 109 |
+| all | 0 | 167 | 8 | 10 | 233 | 175 |
 
 ## Dispatch
 
@@ -234,7 +234,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3310** `general` open, M: Critical review of how the app is built, ten changes ranked (w-process-1222). From owner 2026-12-22.
 - [ ] **L-general-3386** `general` open, M: The screensaver can be started, switched off and customised from Settings, a shortcut, Ctrl+K, Tools and features and Find anything. From owner 2026-12-22, brief w-screensaver-1222 in .claude/briefs-1222.json.
 - [ ] **L-general-3387** `general` open, S: Update rates button: fetch the European Central Bank's rates only when pressed, with their date (supersedes CHAT_PLAN decision 43). From owner 2026-12-22, brief w-rates-1222 in .claude/briefs-1222.json.
-- [ ] **L-general-3388** `general` open, M: Companion calm by default, with the livelier behaviour a choice. From owner 2026-12-22, brief w-filingmark-1222 in .claude/briefs-1222.json.
 - [ ] **L-general-3389** `general` open, M: Security review of the merged app by someone who built none of it. From owner 2026-12-22, brief w-security-1222 in .claude/briefs-1222.json.
 - [ ] **L-general-3390** `general` open, M: RapidOCR ships with the Windows installer; measure the exact added size first. From owner 2026-12-22, brief w-ocr-1222 in .claude/briefs-1222.json.
 - [ ] **L-general-3391** `general` open, L: Missing, misplaced or unexpected things from a new person's point of view, found by two models, then built. From owner 2026-12-22, brief audit2-gaps in .claude/briefs-1222.json.

@@ -27,6 +27,7 @@ from .engine_consts import (
     PERCH_MOVED,
     Perch,
     SCRABBLE_FOR,
+    SETTLED,
     SLIP_REACH,
     SLIP_SPEED,
     THROW_MAX,
@@ -85,7 +86,7 @@ class RoamMixin:
         keys = {p.key for p in self.windows} | {p.key for p in self.hangs}
         fresh = keys - self.seen_keys
         self.seen_keys = keys
-        if not fresh or self.perch is not None or not (self.roam and self.roam_windows) or self.reduced:
+        if not fresh or self.perch is not None or not (self.roam and self.roam_windows) or self.reduced or self.lively in SETTLED:
             return
         kind = "climb" if any(p.key in fresh for p in self._candidates()) else "hang" if any(p.key in fresh for p in self.hangs) else ""
         if not kind:

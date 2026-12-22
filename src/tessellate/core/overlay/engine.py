@@ -61,7 +61,7 @@ from . import travel as tv
 from . import vitals
 from . import landing as ld, wisps  # tests patch `eng.ld.smack` and `eng.wisps.phase`
 from .engine_consts import (
-    ACTS, AMBIENT_EVERY, AMBIENT_SKEW, AWAY, AWAY_STAND_FOR, BIG_EVERY, BIG_FIRST, BLINK_FOR,
+    ACTS, CALM_ACT, SETTLED, AMBIENT_EVERY, AMBIENT_SKEW, AWAY, AWAY_STAND_FOR, BIG_EVERY, BIG_FIRST, BLINK_FOR,
     CARD_SWAP, CARRY_STAGES, CLIMB_FIRST, CROUCH_FOR, Cover, DASH_K, DIZZY_WAIT, DOUBLE_GAP, DOUBLE_SHARE,
     DRAG_STEP_MAX, DRIFT_BREATH, DRIFT_BREATH_S, EASE_IN, EASE_OUT, EMERGE_FOR, EXERTING,
     EXHALE_AFTER, EXHALE_DIP, EXHALE_FOR, FLING_FACE, FLOAT_BAND, FLOAT_LEG, FLOAT_SPEED,
@@ -624,7 +624,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             self.warp = self.afield_until = None
         if state == "stand":
             self.idle_start, self._edges = now, [0.0]  # the cycle starts from its first picture
-        if state == "stand" and self.presence and self.roam and not self.reduced:
+        if state == "stand" and self.presence and self.roam and not self.reduced and self.lively not in SETTLED:
             self.state_until = now + self.rng.uniform(*SPELL_SETTLE)  # a breath between two things, not minutes of stillness
         elif state in HOLD_RANGES:
             self.state_until = now + self.rng.uniform(*HOLD_RANGES[state])
@@ -1106,6 +1106,8 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
 
     def _decide(self, now: float, idle: float) -> None:
         """A settled spell is over: follow, go home, or do the next thing."""
+        if self.lively in SETTLED and self._rests(now):
+            return
         if self.busy:
             if not self.reduced and self.roam and self.perch is None and self.card is None and self.presence and self.come is None:
                 self._spell_quietly(now)  # the person is typing: the spell goes on, in place, not a freeze
@@ -1125,6 +1127,16 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             return
         self._tell_mind(now, idle)
         self._perform(self._pick_act(now, idle), now)
+
+    def _rests(self, now: float) -> bool:
+        """Calm or Still: it stays where it is until it is asked, touched or keeps company; a figure away from its
+        spot goes home first. Calm does a small thing in place now and then; Still nothing."""
+        if self.follow_until > now or self.come is not None or (self._away() and self.perch is None and not self.busy):
+            return False
+        self.state_until = now + self.rng.uniform(*CALM_ACT)
+        if self.lively == "calm" and not self.busy:
+            self._start_act(self.mind.pick(self.rng, now, self.gait, self.hour), now)
+        return True
 
     def _tell_mind(self, now: float, idle: float) -> None:
         """What the person is doing, for the mind's considerations: seconds since they last did anything and
@@ -1234,7 +1246,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             self._begin_go(now)
 
     def set_lively(self, name: str) -> None:
-        """The menu's Activity: Calm, Usual or Lively; anything else is Usual."""
+        """The menu's Activity: Calm, Lively, Still or a kept Usual; anything else is Usual."""
         self.lively = name if name in LIVELY else "usual"
 
     def _pick_act(self, now: float, idle: float) -> str:

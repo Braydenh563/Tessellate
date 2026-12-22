@@ -250,7 +250,7 @@ MID_TOPICS.extend(
                 "with the pick or its category holds few notes. A note its words filed is read "
                 "again when you edit it, and asks instead of moving if the words now point "
                 "elsewhere. A note you filed yourself is never asked about. With no AI model running, a "
-                "note is filed by your other notes and a built-in topic list, "
+                "note is filed by your notebook's words and a built-in topic list, "
                 "only into a category you have, never on a shared everyday word "
                 "alone such as ask or booked (it needs a telling word or a topic), and says "
                 "why (It mentions squat (Fitness), like the 9 notes in Gym). Unsure, "

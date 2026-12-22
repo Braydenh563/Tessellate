@@ -502,9 +502,24 @@
     clearTimeout(nmbTempo.timer);
     nmbTempo.timer = setTimeout(nameMarkBuddyTempoLaid, 0);
   };
+  //: **Resting, there is no beat** (L-general-3388: asleep it still looked once a second, 25 restyles in 50 s of an untouched
+  //: page). Everything held, nothing asked for: the pacer parks till an input, an act or a new face (`nmb.tempoWake`).
+  //: "Motion at rest" set to move keeps it going.
+  nmb.tempoWake = () => {
+    if (!nmbTempo.parked || nmbTempo.timer) return;
+    nmbTempo.timer = setTimeout(nameMarkBuddyTempoLaid, 0);
+  };
+  nmb.parked = () => !!nmbTempo.parked;
+  function nameMarkBuddyParks(buddy, now) {
+    const calm = globalThis.atlasTailCalm;
+    if (calm && !calm.rest.pacer) calm.rest.pacer = nameMarkBuddyKick;
+    const acting = nmb.act && !NMB_RESTING_ACTS.has(nmb.act);
+    nmbTempo.parked = K.nameMarkBuddyAtRest() && nmbTempo.seen > 0 && nmbTempo.held && !acting && !buddy.matches(".nm-buddy-dragging, .nmb-walking") && calm?.rest?.holds?.() !== false;
+    if (nmbTempo.parked) nmbTempo.at = now;
+    return nmbTempo.parked;
+  }
   function nameMarkBuddyTempo() {
     nmbTempo.timer = 0;
-    if (globalThis.atlasTailCalm && !atlasTailCalm.rest.pacer) atlasTailCalm.rest.pacer = nameMarkBuddyKick;
     const buddy = document.getElementById("nm-buddy");
     if (!buddy || typeof buddy.getAnimations !== "function") {
       nmbTempo.anims = [];
@@ -521,6 +536,7 @@
       return;
     }
     nmbTempo.skips = 0;
+    if (nameMarkBuddyParks(buddy, now)) return;
     //: Not while a page or popup is arriving: `getAnimations` flushes all the style it has dirtied (306ms at 4x, INBOX 1534).
     //: Nor behind a modal (INBOX 1587): the beats go on with the list it has.
     const due = now - nmbTempo.seen > 1000 && now >= (window.uiSettlingUntil || 0) && !nmb.written() && !nameMarkBuddyBehindCover() && nmbTempo.calm(now);

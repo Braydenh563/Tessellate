@@ -3,6 +3,9 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Companion: calm by default. Left alone it rests, and moves when you touch it or something happens; Settings, Appearance and its own menu offer Calm, Lively and Still. A choice you had saved is kept. An untouched page is measured once a minute (it was in 33 of 50 seconds).
+- Desktop companion: Activity is Calm (the default), Lively or Still. Calm and Still stay where they are until asked or touched; a saved Usual is kept.
+- Settings: the companion's behaviour shows the choice in use after a preset, its menu or chat changed it.
 - Notes: a note that only shares a stray word with a category is offered the new category its topic names ("Ran 5k" offers Fitness, not only Shopping).
 - Notes: cards no longer show how sure the filing was. A sure filing shows nothing; an unsure one has one "Check this" chip that says why and files the note in the runner-up, keeps it or opens every category, with Undo. The number is in the category's menu and History.
 - Notes: a filing the note's own words argue against counts as unsure, and Check this, `is:review`, the review count and the capture line follow one rule.

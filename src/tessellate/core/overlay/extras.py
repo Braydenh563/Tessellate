@@ -19,6 +19,7 @@ from typing import Any, NamedTuple
 
 from . import behaviour as bh
 from . import faces, gaze, props, windspirit
+from .engine_consts import SETTLED
 
 #: In-place acts while it stands: one every this many seconds, in the mind's own weighing (`mind.pick`).
 LIFE_EVERY = (50.0, 130.0)
@@ -733,8 +734,10 @@ class Extras:
     def life(self, now: float) -> None:
         """Now and then, while it stands with nothing else to do, it does something in place. Asked every tick: a
         tick that is not a free stand (a trip, a card, a stall of the clock) holds the next one back, so an act never
-        starts the instant the figure is free again."""
+        starts the instant the figure is free again. Calm and Still rest here: the engine's `_rests` has their say."""
         e = self.e
+        if e.lively in SETTLED:
+            return
         if self.act_ready is None or now - self.seen_at > LIFE_STALL:
             self.act_ready = now + self.rng.uniform(*LIFE_EVERY)
         self.seen_at = now

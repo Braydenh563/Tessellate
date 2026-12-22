@@ -359,18 +359,20 @@
         run: () => nameMarkBuddySetSize(value),
       })),
     });
-    //: **A quiet switch where the noise is** (companion dive 1107: it had no quiet entry, and the
-    //: owner calls it distracting): Off is "only blinks and looks"; the default, Fewer, is the way back.
-    const lively = nameMarkBuddyActions() !== "off";
+    //: **How it behaves, where it is** (companion dive 1107: it had no quiet entry): Settings' own three, Calm the default.
+    const actions = nameMarkBuddyActions();
     items.push({
       group: "settings",
-      label: lively ? "ph:speaker-slash Quieter" : "ph:speaker-high Livelier",
-      title: lively ? "Reduce actions: off" : "Reduce actions: fewer",
-      //: Answers in its own voice: the row only relabelled itself, which read as nothing happening.
-      run: async () => {
-        await choose("avatar-buddy-actions", lively ? "off" : "fewer");
-        nameMarkSay(buddy, lively ? "Quieter now." : "Livelier again.");
-      },
+      label: "ph:lightning Behaviour",
+      items: [["calm", "Calm", "Rests until touched"], ["normal", "Lively", "Waves, strolls and goes out"], ["off", "Still", "Only blinks and looks"]].map(([value, name, title]) => ({
+        label: tick(actions === value, name),
+        title,
+        //: Answers in its own voice: the row only relabelled itself, which read as nothing happening.
+        run: async () => {
+          await choose("avatar-buddy-actions", value);
+          nameMarkSay(buddy, `${name} now.`);
+        },
+      })),
     });
     items.push({
       group: "settings",
@@ -961,14 +963,14 @@
       return Math.min(3, lonely + (dt * (0.5 + sociability)) / NMB_MIND.K.company);
     },
     floor(o) {
-      return NMB_MIND.K.floor * (o.stay || 1) * (o.mode === "full" ? 1 : 2) * (o.actions === "fewer" ? 1.5 : 1);
+      return NMB_MIND.K.floor * (o.stay || 1) * (o.mode === "full" ? 1 : 2) * (o.actions === "normal" ? 1 : 1.5);
     },
     //: How long it stays out when it goes out: 90 seconds to 4 minutes, a tired cat longer.
     awayFor: (energy, jitter) => Math.round(90000 + (1 - Math.max(0, Math.min(1, energy))) * 150000 + jitter * 20000),
     //: A walk in or out of `px` at 6 to 11 ms a pixel (90 to 170 px/s), never under 1.2 s or over 12 (a wide window is still walked at its pace).
     walkMs: (px, roll) => Math.round(Math.max(1200, Math.min(12000, px * (6 + 5 * roll)))),
     //: **Out for a while** (INBOX 1673, "a house cat ... has a mind of its own").
-    //: Only with Reduce actions on Normal, full motion, and you away from the
+    //: Only with Behaviour on Lively, full motion, and you away from the
     //: keys for 3 minutes. A moment's look at the way out, then on foot off the
     //: nearest side along its own line, away for 90 seconds to 4 minutes
     //: (`NMB_MIND.awayFor`), and back by `nameMarkBuddyAppear(buddy, true)` at the
@@ -1024,6 +1026,12 @@
       const want = Math.max(o.lonely, o.bored);
       if (want < 1 + 0.8 * o.whim || roll >= 0.5) return none;
       if (!o.roomSeen) return o.comeOn ? { kind: "come", why: "keeps you company" } : none;
+      return NMB_MIND.out(o) || none;
+    },
+    //: Bored where it is. Calm: it comes over when you change page, and otherwise stays put.
+    out(o) {
+      if (o.actions === "calm") return null;
+      const K = NMB_MIND.K;
       if (o.mode === "full" && o.actions === "normal" && o.afieldOn && o.idle >= K.afieldIdle && o.now - o.lastAfield >= K.afieldGap) return { kind: "afield", why: "goes out" };
       return { kind: "stroll", why: "bored" };
     },

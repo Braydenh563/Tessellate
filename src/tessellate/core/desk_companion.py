@@ -105,7 +105,7 @@ ROAM_PREF = "desktop_companion_roam"
 STAY_PREF = "desktop_companion_stay"
 #: The menu's Activity (research DG5): how lively the figure is.
 LIVELY_PREF = "desktop_companion_lively"
-LIVELY_LEVELS = ("calm", "usual", "lively")
+LIVELY_LEVELS = ("calm", "usual", "lively", "still")
 #: "Hide for 10 minutes" (menu): minutes, and the menu requests the figure takes.
 SNOOZE_MINUTES = 10
 #: The menu's Small, Medium and Large: the in-app steps (`NMB_SIZES` in avatars.js; a test holds them equal).
@@ -598,9 +598,9 @@ def clean_size(width: Any, height: Any) -> tuple[int, int]:
 
 
 def _lively_pref() -> str:
-    """The saved Activity, Usual when none or an unknown one is saved."""
-    saved = _pref(LIVELY_PREF, "usual")
-    return saved if saved in LIVELY_LEVELS else "usual"
+    """The saved Activity, Calm when none or an unknown one is saved (the owner, 2026-12-22)."""
+    saved = _pref(LIVELY_PREF, "calm")
+    return saved if saved in LIVELY_LEVELS else "calm"
 
 
 class DeskApi:
@@ -1205,7 +1205,7 @@ class DeskCompanion:
         return bool(runner.command(name))
 
     def set_lively(self, name: str) -> bool:
-        """The menu's Activity: Calm, Usual or Lively, saved, and the running figure follows. False for another name."""
+        """The menu's Activity (`LIVELY_LEVELS`), saved, and the running figure follows. False for another name."""
         if name not in LIVELY_LEVELS:
             return False
         _set_pref(LIVELY_PREF, name)

@@ -616,12 +616,13 @@ def test_it_follows_a_tab_change_only_once_you_stay_and_comes_in_smoothly():
 def test_reduce_actions_and_atlas_stances_at_rest():
     # INBOX 430: "a Reduce actions setting (Appearance > Companion) ... Off,
     # Fewer (the default) and Normal", and stances of each look's own.
+    # Intent moved (the owner, 2026-12-22, L-general-3388): Calm is the default, Lively and Still beside it; Fewer only for whoever had chosen it.
     assert 'id="avatar-buddy-actions"' in HTML
-    for value in ('value="off"', 'value="fewer"', 'value="normal"'):
+    for value in ('value="calm">Calm', 'value="normal">Lively', 'value="off">Still', 'value="fewer" hidden'):
         assert value in HTML[HTML.index('id="avatar-buddy-actions"') :][:400]
     decide = _fn("nameMarkBuddyDecide")
     # Fewer is a third, except in its large view, where it is watched.
-    assert "if (!NMB_QUIET_ACTS.includes(act)) w *= { off: 0, fewer: nmb.visit ? 1 : 0.33, normal: 1 }[actions] ?? 0.33;" in decide
+    assert "if (!NMB_QUIET_ACTS.includes(act)) w *= { off: 0, calm: Number(!!nmb.visit), fewer: nmb.visit ? 1 : 0.33, normal: 1 }[actions] ?? 0;" in decide
     assert "if (stance && (!nmb.atlasLook || nmb.atlasLook !== stance.look)) w = 0;" in decide
     for stance, look in (("hips", "masculine"), ("hip", "masculine"), ("clasp", "feminine"), ("sway", "feminine")):
         assert f'{stance}: {{ ms:' in AV and f'look: "{look}" }}' in AV
