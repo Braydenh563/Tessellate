@@ -31,6 +31,7 @@ from tessellate.core import events, vault
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
 from tessellate.entry import private_board, private_files, private_tags
+from tessellate.entry import private_once  # noqa: F401  # registers its after-grant pass
 
 
 def _encrypt_history(session: Session, entry: Entry, key: bytes) -> None:
@@ -371,7 +372,7 @@ def _redact_conversation(conversation, entry_id: int, fragments) -> int:  # noqa
 def _reindex_reminders(session: Session, entry_id: int, private: bool) -> None:
     """A note's reminders: their search rows go (or come back) with it, and sealing scrubs the words their audit rows quote.
 
-    Text of the person's own stays (words quoted from the note are replaced first, `reminders.reword_quotes`); what is
+    Text of the person's own stays (words quoted from the note are replaced first, `repo/reminders_private`); what is
     removed here is the copy in the search index and the first 80 characters in the log.
     """
     from tessellate.core.database_models_more import AuditLog
@@ -472,7 +473,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         if plain is not None:
             private_files.embed_media(session, plain)
             #: A reminder prints its words when due, locked or not (`importlib`: repo imports the manager).
-            importlib.import_module("tessellate.repo.reminders").reword_quotes(session, entry, plain)
+            importlib.import_module("tessellate.repo.reminders_private").seal_for(session, entry, plain)
         entry.is_private = True
         private_tags.seal(session, entry, key)  # L-general-779
         session.execute(delete(EmbeddingRecord).where(EmbeddingRecord.entry_id == entry.id))
@@ -515,6 +516,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
             entry.content = crypto.decrypt(key, entry.content)
         entry.is_private = False
         private_tags.unseal(session, entry)  # L-general-779
+        importlib.import_module("tessellate.repo.reminders_private").restore_for(session, entry)
         record_dates(session, entry)  # readable again, so it can be read again
         _unseal_link_reasons(session, entry)
         private_files.unseal(session, entry)
