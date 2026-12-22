@@ -4,50 +4,155 @@
    the utilitarian palette's override in 08-consistency.css still outranks
    them (0,4,0 against 0,2,0), so arriving later in the cascade changes nothing. */
 /* --- the export dialog (WHITEBOARD_PLAN.md Phase 3, decision 4) -----------
-   Two rows of segments, a line saying what the pair will do, and one primary
-   button, on the modal recipe. The dropdown this replaced painted its own
-   surface and placed itself against whichever button opened it, which is how
-   it came to run off the bottom of the window (INBOX 12). Its rules are gone;
-   the name still appears in some grouped selectors in 08-consistency.css that
-   cover every menu in the app, which cost nothing to leave. */
-/* Never taller than the window (L-whiteboard-1581): at 900 px high the card
-   was 932 and its Export button sat at y 901. Wider, so the seven formats
-   take two rows, not four; and a scroll for a short window. */
+   The formats in a list at the left, by what they are for; the chosen one's
+   options at the right, each its name then its control on one line; the head
+   and the foot hold still and what is between them scrolls, so Export is in
+   reach at any window height (L-whiteboard-1581). */
 .wb-export-card {
-  width: min(40rem, 94vw);
-  max-height: calc(100dvh - var(--space-8));
-  overflow-y: auto;
+  width: min(47rem, 94vw);
+  max-height: calc(100dvh - var(--space-8) * 2);
+  overflow: hidden;
 }
-.wb-export-card .wb-export-label {
+.wb-export-body {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) minmax(min-content, 1fr);
+  gap: var(--space-6);
+  min-height: 0;
+  /* The focus ring's reach, so the scroller does not cut it. */
+  margin: var(--space-2) calc(-1 * var(--ring-room)) 0;
+  padding: var(--ring-room);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.wb-export-formats,
+.wb-export-options,
+.wb-export-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.wb-export-formats {
+  gap: var(--space-4);
+}
+.wb-export-group-name {
+  padding: 0 var(--space-3) var(--space-1);
+  color: var(--muted);
   font-size: var(--text-xs);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
 }
-/* The segments wrap rather than shrinking their words: seven formats do not
-   fit one line of a 390px dialog, and a segment whose labels are ellipsised
-   is a row of guesses. */
-.wb-export-card .wb-export-seg {
-  flex-wrap: wrap;
-  width: 100%;
+/* The choice row, its word beside the name rather than under it: eleven of
+   them stand in one column. */
+button.ghost.doc-template-choice.wb-export-format {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h-body);
+  padding-block: var(--space-1);
+  white-space: normal;
 }
-.wb-export-card .wb-export-note {
+.wb-export-format > .muted {
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+/* One that is off fades its name and not its reason, which is there to be read. */
+button.wb-export-format:disabled {
+  opacity: 1;
+}
+.wb-export-format:disabled > strong {
+  opacity: 0.55;
+}
+.wb-export-options {
+  gap: var(--space-4);
+}
+.wb-export-note {
   margin: 0;
   color: var(--muted);
+  font-size: var(--text-md);
 }
-/* The "some of these notes are collapsed" line (INBOX 238). `--warn` rather
-   than `--error`, because nothing has gone wrong: the export will work, it
-   will just carry what the board is showing, which is the whole point of the
-   sentence. It sits under the format and scope note in the same column so it
-   reads as a second line of the same explanation rather than as an alert
-   bolted onto the dialog.
-   Written with `.wb-export-card` in front of it, and immediately after the
-   rule it has to beat, because the element carries both classes: a bare
-   `.wb-export-warning` is one class against that rule's two, so the muted
-   grey won and the line was measured rendering at rgb(76, 85, 99). */
-.wb-export-card .wb-export-warning {
+/* `--warn`, not `--error`: the export works, it carries what the board shows. */
+.wb-export-note.wb-export-warning {
   color: var(--warn);
+}
+/* The name's column, then the control; a control the line cannot hold (a
+   phone, 200% zoom) drops under its name instead of shrinking its words. */
+.wb-export-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: var(--control-h-lg);
+}
+.wb-export-row[hidden] {
+  display: none;
+}
+.wb-export-label {
+  flex: 0 0 6rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.wb-export-control {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-width: min-content;
+}
+.wb-export-seg {
+  flex-wrap: nowrap;
+  margin-bottom: 0;
+}
+.wb-export-seg > button {
+  padding-inline: var(--space-4);
+  white-space: nowrap;
+}
+.wb-export-control > input[type="number"] {
+  width: 4.5rem;
+  margin: 0;
+}
+.wb-export-said {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.space-dialog label.wb-export-switch {
+  display: inline-flex;
+  /* 44px on a touch screen, by the token. */
+  min-height: var(--control-h-body);
+  margin: 0 calc(-1 * var(--space-3));
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+@media (max-width: 599.98px) {
+  /* One height for every format, so the row under the finger stays there. */
+  .wb-export-card {
+    height: 100dvh;
+  }
+  .wb-export-body {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  /* A segment takes the line under its name, with room for its number. */
+  .wb-export-row:has(.seg) > .wb-export-label {
+    flex-basis: 100%;
+  }
+  /* Two to a row, the name alone: the line under them says what the chosen
+     one is for. One that is off keeps its reason. */
+  .wb-export-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wb-export-group-name {
+    grid-column: 1 / -1;
+  }
+  button.ghost.doc-template-choice.wb-export-format {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wb-export-format:not(:disabled) > .muted {
+    display: none;
+  }
 }
 /* --- the Shape libraries dialog (WHITEBOARD_PLAN, "More shapes") -----------
    One switch row per set on the modal recipe: the name, then its count at the
@@ -1025,5 +1130,13 @@ body.wb-canvas-open #toast-box {
   body.wb-canvas-open:not([data-tab=chat]) #toast-box {
     top: auto;
     bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + env(safe-area-inset-bottom, 0px) + var(--space-9) * 3);
+  }
+}
+@media (max-width: 599.98px) {
+  #wb-template-dialog .doc-template-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #wb-template-dialog .doc-template-preview {
+    display: none;
   }
 }

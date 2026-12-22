@@ -1982,44 +1982,6 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   font-weight: 600;
 }
 
-/* from 06-timeline-dialogs.css (L-ui-modernisation-51) */
-.wb-export-card .wb-export-label {
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.wb-export-card .wb-export-label:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--muted);
-}
-
-/* The "some of these notes are collapsed" line (INBOX 238). `--warn` rather
-   than `--error`, because nothing has gone wrong: the export will work, it
-   will just carry what the board is showing, which is the whole point of the
-   sentence. It sits under the format and scope note in the same column so it
-   reads as a second line of the same explanation rather than as an alert
-   bolted onto the dialog.
-   Written with `.wb-export-card` in front of it, and immediately after the
-   rule it has to beat, because the element carries both classes: a bare
-   `.wb-export-warning` is one class against that rule's two, so the muted
-   grey won and the line was measured rendering at rgb(76, 85, 99). */
-/* from 06-timeline-dialogs.css (L-ui-modernisation-51) */
-.wb-export-card .wb-export-note:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
-  margin-top: 0;
-  margin-right: 0;
-  margin-bottom: 0;
-  margin-left: 0;
-}
-
-.wb-export-card .wb-export-note:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
-  color: var(--muted);
-}
-
-.wb-export-card .wb-export-warning:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
-  color: var(--warn);
-}
-
 /* The note card's own edge stands down while the selection box is on it: two
    rectangles two pixels apart is the "the outline on note objects differs from
    every other object kind" report (INBOX 25), and the box is the one that
@@ -3955,54 +3917,6 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 
 .wb-map-node[data-shape="ellipse"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is( .doc-sidebar-section, .doc-sidebar .doc-outline-wrap, .library-view-section, .doc-list, .wb-side-section ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-inline: var(--space-7);
-}
-
-/* "is there a way to better design all instances of these menu bar elements
-   in popups": the board export's Format row is seven choices in a track
-   built for two to four, so it wrapped, FreeMind alone on a second line of a
-   well. More than four exclusive choices in a dialog are option tiles: a
-   grid of equal buttons with a hairline each, the chosen one ringed in the
-   accent, the way a print or export dialog offers its formats. Its "How
-   much" row wears the same tiles so the two questions read as one form. */
-.wb-export-overlay .seg.wb-export-seg {
-  gap: var(--space-2);
-}
-
-@media (max-width: 599.98px) {
-.wb-export-overlay .seg.wb-export-seg:where(:not(.dgm-dialog:has(.dgm-plain) :is(.dgm-kindbtn, .dgm-kindlabel), .dgm-dialog[data-view="source"] .dgm-wrapbtn, .dgm-dialog[data-view="source"] :is(.dgm-kindbtn, .dgm-kindlabel, .dgm-sideways), .dgm-dialog[data-view="source"] :is(.dgm-pane, .dgm-listcol), .doc-dock .doc-actions .toolbar-word, .dock[data-dock-name="library-skills"] > .dock-arrange, .mic-controls .setting-row:has(> .select-shell), .nm-atlas.atl-head :is(.atl-fx-sparkle, .atl-fx-hearts, .atl-fx-zz, .atl-fx-dots, .atl-fx-q, .atl-fx-bang, .atl-fx-sweat, .atl-fx-tear))) {
-  display: grid;
-}
-}
-
-@media (min-width: 600px) and (max-width: 1099.98px) {
-.wb-export-overlay .seg.wb-export-seg:where(:not(.dgm-body.dgm-fold-left > :is(.dgm-listcol, .dgm-split-handle), .dgm-body.dgm-fold-right > :is(.dgm-stage, .dgm-split-handle), .dgm-dialog:has(.dgm-plain) :is(.dgm-kindbtn, .dgm-kindlabel), .dgm-dialog[data-view="source"] .dgm-wrapbtn, .dgm-dialog[data-view="source"] :is(.dgm-pane, .dgm-listcol), .doc-dock .doc-actions .toolbar-word, .mic-controls .setting-row:has(> .select-shell), .nm-atlas.atl-head :is(.atl-fx-sparkle, .atl-fx-hearts, .atl-fx-zz, .atl-fx-dots, .atl-fx-q, .atl-fx-bang, .atl-fx-sweat, .atl-fx-tear))) {
-  display: grid;
-}
-}
-
-@media (min-width: 1100px) {
-.wb-export-overlay .seg.wb-export-seg:where(:not(.dgm-body.dgm-fold-left > :is(.dgm-listcol, .dgm-split-handle), .dgm-body.dgm-fold-right > :is(.dgm-stage, .dgm-split-handle), .dgm-dialog:has(.dgm-plain) :is(.dgm-kindbtn, .dgm-kindlabel), .dgm-dialog[data-view="source"] .dgm-wrapbtn, .dgm-dialog[data-view="source"] :is(.dgm-pane, .dgm-listcol), .mic-controls .setting-row:has(> .select-shell), .nm-atlas.atl-head :is(.atl-fx-sparkle, .atl-fx-hearts, .atl-fx-zz, .atl-fx-dots, .atl-fx-q, .atl-fx-bang, .atl-fx-sweat, .atl-fx-tear))) {
-  display: grid;
-}
-}
-
-.wb-export-overlay .seg.wb-export-seg:where(:not(.mic-controls .setting-row:has(> .select-shell))) {
-  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
-}
-
-.wb-export-overlay .seg.wb-export-seg:where(:not(.lock-overlay:has(.lock-forgot-card:not(.hidden)))) {
-  padding-top: 0;
-  padding-right: 0;
-  padding-bottom: 0;
-  padding-left: 0;
-}
-
-.wb-export-overlay .seg.wb-export-seg:where(:not(.appearance-panel.peeking > .dialog-head, .capture-bar-row .capture-bar-input:focus-visible, .capture-bar-row .capture-bar-input:hover, .entry-links > .chip.link, .finder-filters .library-chip:not(.active))) {
-  background: none;
-}
-
-.wb-export-overlay .seg.wb-export-seg:where(:not(.finder-filters .library-chip.active)) {
-  box-shadow: none;
 }
 
 /* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
@@ -7470,16 +7384,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   border-left-style: dashed;
 }
 
-/* A row of three fills three columns rather than leaving a fourth empty. */
-.wb-export-overlay .seg.wb-export-seg:has(> button:nth-child(3):last-child) {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.wb-export-overlay .seg.wb-export-seg > button:not(.active):not(:disabled):hover,
-.wb-export-overlay .seg.wb-export-seg > button:not(.active):not(:disabled):is(:focus-visible, :has(:focus-visible)) {
-  background: var(--ghost-btn-bg);
-}
-
 .library-file-rows .library-image-tile > .library-file-facts > * + *::before {
   content: "\00b7";
   color: var(--muted);
@@ -7545,21 +7449,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 .wb-link-label.wb-link-label-chip {
   stroke-width: 12;
   stroke-linejoin: round;
-}
-
-.wb-export-overlay .seg.wb-export-seg > button {
-  justify-content: center;
-  min-height: var(--target-min);
-  min-width: 0;
-  padding-inline: var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: transparent;
-  box-shadow: none;
-  color: var(--ink);
-  /* One line per tile (the owner: "the image library text clashes with the
-     button card borders"): a wrapped label sat on the tile's edge. */
-  white-space: nowrap;
 }
 
 .wb-layer-row:focus-visible {
@@ -9555,13 +9444,6 @@ Every other embed in this editor draws an *object* through the renderer
        left edges in one column. The name is ink, and the column's three
        blocks share one inset. */
 .library-file-rows .library-image-tile > figcaption {
-  color: var(--ink);
-}
-
-.wb-export-overlay .seg.wb-export-seg > button.active {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  box-shadow: inset 0 0 0 1px var(--accent);
   color: var(--ink);
 }
 
@@ -13499,6 +13381,23 @@ body.printing-doc #doc-preview p,
   margin-bottom: var(--space-2);
 }
 
+/* The list takes the room its hints need; the picture stands beside it with
+   the name under it, a column of its own rather than half the dialog. */
+#wb-template-dialog .doc-template-body {
+  grid-template-columns: minmax(0, 1fr) 17rem;
+}
+
+.wb-template-pick,
+.wb-template-made {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+#wb-template-dialog :is(.doc-ai-history-list, .doc-template-preview, .wb-template-search, label) {
+  margin: 0;
+}
+
 .wb-template-group {
   padding: var(--space-4) var(--space-3) var(--space-1);
   color: var(--muted);
@@ -13544,14 +13443,15 @@ button.ghost.doc-template-choice.wb-template-choice {
   color: var(--muted);
   font-size: var(--text-sm);
   font-weight: 400;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 /* The preview: the chosen template's name and hint at the top, on the
-   padding the document templates' page has, then its picture large. */
-.doc-template-preview.wb-template-preview {
+   padding the document templates' page has, then its picture. */
+#wb-template-dialog .doc-template-preview {
+  /* Its column stands wherever the two do, a little narrower than the documents' dialog keeps it. */
+  display: block;
+  height: auto;
   mask-image: none;
 }
 
@@ -13559,8 +13459,8 @@ button.ghost.doc-template-choice.wb-template-choice {
    is still left out below 44rem, every row carrying its own picture. */
 .wb-template-preview-inner {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  height: 100%;
+  /* Two lines of hint or one, the picture and the name under it stay put. */
+  grid-template-rows: minmax(4.5rem, auto) auto;
 }
 
 .wb-template-preview-text {
@@ -13576,7 +13476,7 @@ button.ghost.doc-template-choice.wb-template-choice {
 }
 
 .wb-template-preview-art {
-  min-height: 0;
+  aspect-ratio: 4 / 3;
   padding: var(--space-3);
 }
 
