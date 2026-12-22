@@ -246,8 +246,13 @@ editorHintPlaceholder.text = function editorHintText(box) {
   return tall || fits(joined) ? joined : plain;
 };
 
+//: Only the boxes not wired yet: a wired one is decided by its size job, and asking it again here measured it in the middle of
+//: building a surface (92ms of forced layout on the first Settings open at 4x CPU, one box after another).
 function editorHintAllPlaceholders() {
-  for (const id of Object.keys(EDITOR_SURFACES)) editorHintPlaceholder(document.getElementById(id));
+  for (const id of Object.keys(EDITOR_SURFACES)) {
+    const box = document.getElementById(id);
+    if (box && !box.dataset.hintBase) editorHintPlaceholder(box);
+  }
 }
 
 //: Twice: once at boot for the surfaces the markup ships, and once whenever a
