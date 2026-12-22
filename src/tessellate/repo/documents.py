@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from tessellate.core.database import (
     LIKE_ESCAPE,
     Document,
+    Entry,
     DocumentAiEdit,
     DocumentAskTurn,
     DocumentLink,
@@ -29,7 +30,7 @@ from tessellate.core.database import (
     like_escape,
     utcnow,
 )
-from tessellate.repo import NotFound
+from tessellate.repo import Invalid, NotFound
 
 logger = logging.getLogger(__name__)
 
@@ -66,8 +67,11 @@ def get_any(session: Session, document_id: int) -> Document:
     return document
 
 
-def create(session: Session, *, title: str, content: str, file_type: str) -> Document:
-    """A new document with its id; the route logs and commits."""
+def create(session: Session, *, title: str, content: str, file_type: str, from_note_id: int | None = None) -> Document:
+    """A new document with its id; the route logs and commits. Refused when expanded from a private note."""
+    source = session.get(Entry, from_note_id) if from_note_id is not None else None
+    if source is not None and source.is_private:
+        raise Invalid("A private note's words stay in the note: make it public to expand it.")
     document = Document(title=title, content=content, file_type=file_type)
     session.add(document)
     session.flush()

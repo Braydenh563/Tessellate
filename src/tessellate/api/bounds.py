@@ -24,6 +24,11 @@ class NulFree(BaseModel):
         return value
 
 
+class FromNote(NulFree):
+    #: The note the text was taken from: a private one is never made into a document (`repo/documents.create`).
+    from_note_id: int | None = None
+
+
 #: A stored display name (an attachment, a media upload): long enough for any
 #: real filename, short enough to be a readable row and an aria-label.
 NAME_MAX = 120

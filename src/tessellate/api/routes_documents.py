@@ -81,7 +81,7 @@ MAX_AI_EDIT_LOG_PER_DOCUMENT = 20
 SELECTION_EXCERPT_CHARS = 160
 
 
-class DocumentBody(bounds.NulFree):
+class DocumentBody(bounds.FromNote):
     title: str = Field(default="Untitled", min_length=1, max_length=200)
     content: str = Field(default="", max_length=MAX_CODE_CONTENT)
     #: A bare extension ("md", "py"), a dotted one or a filename. An unknown
@@ -572,6 +572,7 @@ def create_document(
         title=body.title.strip() or "Untitled",
         content=body.content,
         file_type=filetypes.normalise(body.file_type),
+        from_note_id=body.from_note_id,
     )
     document.parent_id = parent_id
     log_action(session, "created", "document", document.id, private_space.audit_title(session, document))
