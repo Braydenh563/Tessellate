@@ -1440,7 +1440,12 @@
           <section class="settings-section hidden" id="settings-memory">
           <template data-surface="settings-memory">
             <div class="dock settings-pane-title" data-dock-name="settings-memory">
-              <div class="dock-identity"><h3>What it knows about you</h3></div>
+              <div class="dock-identity"><h3>What it knows about you</h3>
+                <button type="button" class="icon-only ghost small graph-help-toggle"
+                  data-help-for="knows-help" aria-controls="knows-help" aria-expanded="false"
+                  title="About this page" aria-label="About this page">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button></div>
             </div>
             <p class="muted">Everything Atlas remembers or has learned, yours to correct, stop or forget.</p>
             <nav class="tabs-line popup-kinds pane-tabs" id="knows-tabs" aria-label="What it knows sections">
@@ -1450,6 +1455,18 @@
               <button type="button" data-target='[data-fold-key="learned-what-may-run"]'><i class="ph ph-toggle-left pop-tab-glyph ph-lead" aria-hidden="true"></i>Stop or pause learning</button>
               <button type="button" data-target='[data-fold-key="learned-all-of-it-at-once"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>Export or forget everything</button>
             </nav>
+            <div class="help-body hidden" id="knows-help" role="dialog" aria-label="About this page">
+              <p>
+                The first three groups are what Atlas knows: what you told it to
+                remember, what it learned from how you work, and what it worked
+                out while reading your notes. Each line can be corrected or
+                forgotten there.
+              </p>
+              <p>
+                Below them, learning can be stopped or paused, then exported or
+                forgotten all at once. None of it changes your notes.
+              </p>
+            </div>
             <div class="help-body hidden" id="memory-help" role="dialog" aria-label="About what it remembers">
               <p>
                 Atlas can keep standing instructions, say
