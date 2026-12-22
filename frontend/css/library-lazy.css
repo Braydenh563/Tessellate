@@ -15663,7 +15663,7 @@ input[type="color"].wb-mixed {
 }
 
 /* The chevron, the steps and the option toggles are quiet glyph buttons; a toggle that is on is filled with the accent. */
-:is(.doc-editor, .note-surface) .cm-search .cm-search-chevron, :is(.doc-editor, .note-surface) .cm-search .cm-search-step, :is(.doc-editor, .note-surface) .cm-search .cm-search-toggle {
+:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle) {
   padding: 0;
   border-color: transparent;
   background: none;
@@ -15675,7 +15675,7 @@ input[type="color"].wb-mixed {
   outline-offset: 1px;
 }
 
-:is(.doc-editor, .note-surface) .cm-search .cm-search-chevron:hover, :is(.doc-editor, .note-surface) .cm-search .cm-search-step:hover, :is(.doc-editor, .note-surface) .cm-search .cm-search-toggle:hover,
+:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):hover,
 :is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg-hover);
   color: var(--text);

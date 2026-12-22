@@ -181,6 +181,7 @@ def sections(content: str) -> list[Section]:
 
 #: A list marker before a line's words: "- ", "* ", "3. ", "[ ] ", "- [x] ".
 _TITLE_MARK = re.compile(r"^(?:[-*+]\s+|\d{1,3}[.)]\s+)?(?:\[[ xX]\]\s+)?")
+_FIRST_END = re.compile(SENTENCE_END + r"\s")
 
 
 def note_title(content: object, *, size: int = 80) -> str:
@@ -203,7 +204,10 @@ def title_of(content: str, *, size: int = 80) -> str:
         text = clean(_TITLE_MARK.sub("", _heading_text(heading) if heading else line.strip(), count=1))
         if heading:
             return realise.cut_title(text, size)
-        first = re.split(SENTENCE_END + r"\s", text, maxsplit=1)[0]
+        #: Only the first end is wanted, and only where the cut below can still see it: a line can be a whole pasted file.
+        text = text[: size * 40]
+        end = _FIRST_END.search(text)
+        first = text[: end.start()] if end else text
         return realise.cut_title(first.rstrip(".") if len(first.split()) >= 3 else text, size)
     return ""
 
