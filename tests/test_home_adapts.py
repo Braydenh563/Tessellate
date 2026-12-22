@@ -7,8 +7,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from tessellate.ai import adapt, adapt_home
-from tessellate.api import routes_adapt
-from tessellate.core import deps
+from tessellate.api import routes_adapt, routes_usage
 from tests._app_js import JS_DIR
 
 T0 = datetime(2026, 12, 21, 9, 0)
@@ -19,16 +18,25 @@ VIEW = {"widgets": ["recent", "pinned", "capture"], "tabs": ["dashboard", "notes
 def clock(monkeypatch):
     now = [T0]
     monkeypatch.setattr(routes_adapt, "_now", lambda: now[0])
+    monkeypatch.setattr(routes_usage, "_now", lambda: now[0])
     return now
 
 
 def _use(client, kind, name, times):
     for _ in range(times):
-        assert client.post("/adapt/home/use", json={"kind": kind, "name": name}).status_code == 200
+        response = client.post("/usage", json={"features": [f"home:{kind}:{name}"]})
+        assert response.status_code == 200
 
 
-def _view(client):
-    return client.post("/adapt/home/view", json=VIEW).json()
+def _view(client, locked=()):
+    query = {"widgets": ",".join(VIEW["widgets"]), "tabs": ",".join(VIEW["tabs"]), "locked": ",".join(locked)}
+    return client.get("/adapt/home/view", params=query).json()
+
+
+def _move(client, locked):
+    """What the page saves after a move: the layout with the held names."""
+    response = client.put("/preferences", json={"dashboard_layout": {"order": VIEW["widgets"], "locked": locked}})
+    assert response.status_code == 200
 
 
 def test_use_reorders_widgets_and_decays(client, clock):
@@ -42,11 +50,8 @@ def test_use_reorders_widgets_and_decays(client, clock):
 
 
 def test_a_moved_widget_keeps_its_place(client, clock):
-    assert client.post("/adapt/home/lock", json={"name": "recent", "index": 0}).status_code == 200
     _use(client, "widget", "capture", 4)
-    assert _view(client)["order"] == ["recent", "capture", "pinned"]
-    client.post("/adapt/home/unlock-all")
-    assert _view(client)["order"] == ["capture", "recent", "pinned"]
+    assert _view(client, ["recent"])["order"] == ["recent", "capture", "pinned"]
 
 
 def test_the_starting_tab_needs_a_clear_lead(client, clock):
@@ -54,11 +59,6 @@ def test_the_starting_tab_needs_a_clear_lead(client, clock):
     assert _view(client)["tab"] == "graph"
     _use(client, "tab", "notes", 3)
     assert _view(client)["tab"] is None
-
-
-def test_names_are_validated(client):
-    assert client.post("/adapt/home/use", json={"kind": "note", "name": "x"}).status_code == 422
-    assert client.post("/adapt/home/use", json={"kind": "tab", "name": "a b<"}).status_code == 422
 
 
 def test_switch_off_learns_and_reorders_nothing(client, clock):
@@ -73,7 +73,7 @@ def test_switch_off_learns_and_reorders_nothing(client, clock):
 def test_the_page_lists_removes_resets_and_undoes(client, clock):
     _use(client, "widget", "capture", 4)
     _use(client, "tab", "graph", 4)
-    client.post("/adapt/home/lock", json={"name": "recent", "index": 0})
+    _move(client, ["recent"])
 
     def items():
         sources = client.get("/adapt").json()["sources"]
@@ -90,8 +90,8 @@ def test_the_page_lists_removes_resets_and_undoes(client, clock):
     assert len(items()) == 3
 
 
-def test_the_registry_and_store_are_wired():
-    assert "home" in adapt.SOURCES and adapt_home.NAME == "home" and deps
-    js = "".join((JS_DIR / f).read_text("utf-8") for f in ("dashboard.js", "dashboard-widgets.js"))
-    for path in ("/adapt/home/use", "/adapt/home/view", "/adapt/home/lock", "/adapt/home/unlock-all"):
-        assert path in js, path
+def test_the_registry_and_page_are_wired():
+    assert "home" in adapt.SOURCES and adapt_home.NAME == "home"
+    js = "".join((JS_DIR / f).read_text("utf-8") for f in ("dash-home.js", "dashboard-widgets.js"))
+    for text in ("/adapt/home/view", "home:widget:", "home:tab:", "dashLayout.home.lock("):
+        assert text in js, text

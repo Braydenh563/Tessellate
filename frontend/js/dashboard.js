@@ -162,56 +162,6 @@ const DASH_OPT_IN = ["activity", "night", "week", "backups", "goals", "cards"];
   }
 }
 
-//: **Home adapts** (L-general-2323): widgets and the starting tab follow what gets used (routes_adapt.py, `/adapt/home`).
-//: The learned order is asked for once a load, so cards never jump mid-session, and is shown, not saved: a save
-//: (a move, a resize) makes the saved order the screen's again. A moved widget is locked where it was put.
-const dashHome = {
-  rank: null,
-  asked: null,
-  counted: new Set(),
-  tabNames: () => [...document.querySelectorAll('[id^="tab-btn-"]')].map((b) => b.id.slice(8)),
-  ask() {
-    dashHome.asked ||= apiJson("/adapt/home/view", {
-      method: "POST",
-      noHistory: true,
-      body: JSON.stringify({ widgets: dashLayout().order, tabs: dashHome.tabNames() }),
-    }).catch(() => null);
-    return dashHome.asked;
-  },
-  async load() {
-    const view = await dashHome.ask();
-    if (view && !dashHome.spent) dashHome.rank = view.order;
-  },
-  order(names) {
-    if (!dashHome.rank) return names;
-    const at = (n) => (dashHome.rank.includes(n) ? dashHome.rank.indexOf(n) : dashHome.rank.length);
-    return [...names].sort((a, b) => at(a) - at(b));
-  },
-  send(path, body) {
-    apiJson(path, { method: "POST", noHistory: true, body: JSON.stringify(body) }).catch(() => null);
-  },
-  lock(name, order) {
-    const index = order.indexOf(name);
-    if (index >= 0) dashHome.send("/adapt/home/lock", { name, index });
-  },
-  //: One widget counts once a load: ten presses in a card are one use of it.
-  used(name) {
-    if (dashHome.counted.has(name)) return;
-    dashHome.counted.add(name);
-    dashHome.send("/adapt/home/use", { kind: "widget", name });
-  },
-  forget() {
-    dashHome.rank = dashHome.asked = null;
-    dashHome.spent = false;
-  },
-};
-document.addEventListener("click", (event) => {
-  const tab = event.target.closest?.('[id^="tab-btn-"]');
-  if (tab) return dashHome.send("/adapt/home/use", { kind: "tab", name: tab.id.slice(8) });
-  const widget = event.target.closest?.("#dash-grid .dash-body")?.closest(".dash-widget");
-  if (widget) dashHome.used(widget.dataset.widget);
-}, true);
-
 function dashLayout() {
   const saved = (prefsCache && prefsCache.dashboard_layout) || {};
   //: Empty lists count as never arranged: the preference's own default is
@@ -235,7 +185,7 @@ function dashLayout() {
   // layout still works.
   const legacyWide = Object.keys(saved.sizes || {}).filter((n) => saved.sizes[n] === "wide");
   return {
-    order: dashHome.order(order.filter((n) => DASH_WIDGETS[n])),
+    order: dashLayout.home ? dashLayout.home.order(order.filter((n) => DASH_WIDGETS[n])) : order.filter((n) => DASH_WIDGETS[n]),
     hidden,
     //: `narrow` is what someone set back to one column. Without it, Narrow on
     //: the heatmap (the only default wide widget) saved an empty `wide`, which
@@ -245,6 +195,7 @@ function dashLayout() {
       : (legacyWide.length ? legacyWide : DASH_DEFAULT_WIDE.filter((n) => DASH_WIDGETS[n])))
       .filter((n) => !(saved.narrow || []).includes(n)),
     narrow: [...(saved.narrow || [])],
+    locked: [...(saved.locked || [])],
     columns: { ...saved.columns },
   };
 }
@@ -252,8 +203,7 @@ function dashLayout() {
 async function saveDashLayout(layout) {
   const before = prefsCache?.dashboard_layout || { order: [], hidden: [], wide: [], sizes: {} };
   const was = prefsCache;
-  dashHome.rank = null;
-  dashHome.spent = true;
+  dashLayout.home?.saved();
   prefsCache = await apiJson("/preferences", {
     method: "PUT",
     noHistory: true,

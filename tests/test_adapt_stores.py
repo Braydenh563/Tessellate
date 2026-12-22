@@ -71,10 +71,7 @@ def test_home_orders_by_use_and_lock_holds_place(tmp_path):
     for _ in range(5):
         adapt_home.record_use(tmp_path, "widget", "c", T0)
     assert adapt_home.widget_order(tmp_path, cur, T0) == ["c", "a", "b"]
-    adapt_home.lock(tmp_path, "a", 0)
-    assert adapt_home.widget_order(tmp_path, cur, T0) == ["a", "c", "b"]
-    adapt_home.remove(tmp_path, "lock:a")
-    assert adapt_home.widget_order(tmp_path, cur, T0)[0] == "c"
+    assert adapt_home.widget_order(tmp_path, cur, T0, ["a"]) == ["a", "c", "b"]
     adapt_home.reset(tmp_path)
     assert adapt_home.widget_order(tmp_path, cur, T0) == cur
 

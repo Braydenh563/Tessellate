@@ -49,7 +49,7 @@ async function renderDashboard({ refresh = false } = {}) {
   //: The catalogue (app-features.js) loads beside the preferences, for Quick access.
   lazyScript("/js/app-features.js");
   await loadPreferences().catch(() => null);
-  await dashHome.load();
+  await dashLayout.home.load();
   if (refresh && renderDashboard.fresh()) return;
   if (renderDashboard.away()) return void (renderDashboard.drawn = null);
   const dashYield = mountWidgetBody.yield;
@@ -229,8 +229,7 @@ renderDashboard.draggable = (card, name, grid) => {
     card.classList.remove("dragging");
     dragWidget = null;
     const order = [...grid.querySelectorAll(".dash-widget")].map((el) => el.dataset.widget);
-    dashHome.lock(name, order);
-    await saveDashLayout({ ...dashLayout(), order, columns: renderDashboard.columnsNow(grid) });
+    await saveDashLayout(dashLayout.home.lock(name, { ...dashLayout(), order, columns: renderDashboard.columnsNow(grid) }));
   });
 };
 //: One handler on the grid (a property, so a redraw does not add a second): a drop below a short column lands too.
@@ -283,8 +282,7 @@ renderDashboard.head = (card, widget, { name, hidden, layout, isWide }) => {
         const to = at + delta;
         if (to < 0 || to >= order.length) return;
         order.splice(to, 0, ...order.splice(at, 1));
-        dashHome.lock(name, order);
-        await saveDashLayout({ ...dashLayout(), order });
+        await saveDashLayout(dashLayout.home.lock(name, { ...dashLayout(), order }));
         renderDashboard();
         //: Focus follows the widget, so a second press moves the same card
         //: again rather than whatever landed under the pointer.
@@ -310,8 +308,7 @@ renderDashboard.head = (card, widget, { name, hidden, layout, isWide }) => {
         const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length;
         const to = (columns[name] ?? 0) + delta;
         if (to < 0 || to + (isWide ? 2 : 1) > cols) return void toast("No column that way");
-        dashHome.lock(name, dashLayout().order);
-        await saveDashLayout({ ...dashLayout(), columns: { ...columns, [name]: to } });
+        await saveDashLayout(dashLayout.home.lock(name, { ...dashLayout(), columns: { ...columns, [name]: to } }));
         renderDashboard();
         setTimeout(() => {
           document.querySelector(`[data-widget="${name}"] .dash-edit-actions .kebab-opener`)?.focus();
@@ -458,8 +455,7 @@ async function moveDashWidget(name, delta) {
   //: looking at, and preserving it means un-hiding one puts it back where it
   //: was rather than at the end.
   layout.order = [...visible, ...layout.order.filter((n) => layout.hidden.includes(n))];
-  dashHome.lock(name, layout.order);
-  await saveDashLayout(layout);
+  await saveDashLayout(dashLayout.home.lock(name, layout));
   renderDashboard();
   renderDashWidgetsList($("dash-widgets-search").value);
 }
@@ -596,7 +592,6 @@ function dashWidgetsSummary(layout) {
       //: An empty layout is what `dashLayout()` reads as "no preference", so
       //: this is a reset rather than a second copy of the default order kept
       //: in a place that could drift from the real one.
-      dashHome.send("/adapt/home/unlock-all", {});
       await saveDashLayout({ order: [], hidden: [], wide: [], sizes: {} });
       renderDashboard();
       renderDashWidgetsList($("dash-widgets-search")?.value || "");

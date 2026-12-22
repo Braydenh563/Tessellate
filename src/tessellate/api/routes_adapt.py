@@ -5,9 +5,8 @@ from __future__ import annotations
 import importlib
 from datetime import datetime
 from pathlib import Path
-from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -26,25 +25,6 @@ class TextBody(BaseModel):
 
 class SwitchBody(BaseModel):
     on: bool
-
-
-#: A widget id or tab name; nothing else is ever stored.
-NAME_PATTERN = r"^[A-Za-z0-9_-]{1,40}$"
-
-
-class UseBody(BaseModel):
-    kind: Literal["widget", "tab"]
-    name: str = Field(pattern=NAME_PATTERN)
-
-
-class LockBody(BaseModel):
-    name: str = Field(pattern=NAME_PATTERN)
-    index: int = Field(ge=0, le=200)
-
-
-class ViewBody(BaseModel):
-    widgets: list[str] = Field(max_length=100)
-    tabs: list[str] = Field(max_length=30)
 
 
 def _now() -> datetime:
@@ -76,34 +56,21 @@ def switch(body: SwitchBody) -> dict:
     return {"on": adapt.set_on(body.on)}
 
 
-# Home adapts (L-general-2323). Declared before the `{source}` routes, which would otherwise take them.
-@router.post("/home/use")
-def home_use(body: UseBody) -> dict:
-    return {"kept": adapt.on() and adapt_home.record_use(_data_dir(), body.kind, body.name, _now())}
-
-
-@router.post("/home/view")
-def home_view(body: ViewBody) -> dict:
+# Home adapts (L-general-2323): what use suggests; a GET, so asking writes nothing.
+@router.get("/home/view")
+def home_view(
+    widgets: str = Query(default="", max_length=4000),
+    tabs: str = Query(default="", max_length=600),
+    locked: str = Query(default="", max_length=4000),
+) -> dict:
+    names = [n for n in widgets.split(",") if n]
     if adapt.ignoring():
-        return {"order": body.widgets, "tab": None}
+        return {"order": names, "tab": None}
     data_dir, now = _data_dir(), _now()
     return {
-        "order": adapt_home.widget_order(data_dir, body.widgets, now),
-        "tab": adapt_home.default_tab(data_dir, now, body.tabs, None),
+        "order": adapt_home.widget_order(data_dir, names, now, locked.split(",")),
+        "tab": adapt_home.default_tab(data_dir, now, tabs.split(","), None),
     }
-
-
-@router.post("/home/lock")
-def home_lock(body: LockBody) -> dict:
-    if adapt.on():
-        adapt_home.lock(_data_dir(), body.name, body.index)
-    return {"status": "ok"}
-
-
-@router.post("/home/unlock-all")
-def home_unlock_all() -> dict:
-    adapt_home.unlock_all(_data_dir())
-    return {"status": "ok"}
 
 
 @router.patch("/{source}/{item}")
