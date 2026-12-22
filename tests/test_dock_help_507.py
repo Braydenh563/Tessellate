@@ -92,24 +92,26 @@ def test_graph_view_menu_is_folded_into_the_gears_panel():
     assert 'id="graph-view-menu"' not in HTML, "one way in: the gear"
     dock_start = HTML.index('data-dock-name="graph"')
     dock = HTML[dock_start : HTML.index('id="graph-selection-dock"', dock_start)]
-    assert not re.search(r"class=\"[^\"]*dock-arrange", dock), "the Graph dock has no arrange zone left"
+    # Intent moved 2026-12-22: Layout is a main job, so it alone stands in the bar's arrange zone, at every width.
+    zone = dock[dock.index("dock-arrange") : dock.index("dock-actions")]
+    assert "data-keep-narrow" in zone and re.findall(r'<select id="([^"]+)"', zone) == ["graph-layout"]
     panel = HTML[HTML.index('id="graph-options"') : HTML.index('id="graph-trace"')]
     section = panel.index('id="graph-view-section"')
     # The view section is the panel's first, ahead of physics.
     assert section < panel.index('id="graph-physics"')
     # Every option the menu offered is still reachable, by the same ids.
-    for ident in ("graph-layout", "graph-colour", "graph-size", "graph-legend-toggle"):
+    for ident in ("graph-shape", "graph-lines", "graph-colour", "graph-size", "graph-legend-toggle"):
         assert f'id="{ident}"' in panel, ident
     for value in ("force", "tree", "radial", "arc"):
-        assert f'<option value="{value}"' in panel[panel.index('id="graph-layout"') : panel.index('id="graph-colour"')], value
+        assert f'<option value="{value}"' in zone, value
     # INBOX 670: the layout is a list beside Colour and Size, not a radio well.
-    assert '<select id="graph-layout"' in panel and 'type="radio"' not in panel
+    assert 'type="radio"' not in panel
     colour = panel[panel.index('id="graph-colour"') : panel.index('id="graph-size"')]
     for value in ("category", "cluster", "kind", "age", "space", "tag", "file"):
         assert f'<option value="{value}">' in colour, value
     # Labelled for keyboard and screen reader users: a label bound to each select.
-    assert 'for="graph-colour"' in panel and 'for="graph-size"' in panel and 'for="graph-layout"' in panel
-    assert 'aria-labelledby="graph-layout-label"' in panel
+    assert 'for="graph-colour"' in panel and 'for="graph-size"' in panel
+    assert 'aria-label="Layout"' in zone
 
 
 def test_the_options_panel_stays_open_when_a_button_in_it_rewrites_its_own_label():

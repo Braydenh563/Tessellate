@@ -306,7 +306,7 @@ def test_a_category_header_band_is_the_target_not_the_cells_below_it():
     (a cell) and a point off every rectangle are no category."""
     script = "\n".join(
         [
-            "globalThis.gcTab = null; globalThis.gcVisibleAtTime = () => true;",
+            "globalThis.gcTab = null; globalThis.gcVisibleAtTime = () => true; globalThis.gcBubbleAt = () => null;",
             CANVAS[CANVAS.index("const gcCat = (() => {") : CANVAS.index("\n})();\n", CANVAS.index("const gcCat = (() => {")) + 7],
             """
 const s = { size: "full", tree: { treemap: [

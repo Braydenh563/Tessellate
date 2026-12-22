@@ -10,7 +10,6 @@ import subprocess
 
 import pytest
 
-from tests._app_js import script_file_text
 from tests.test_graph_timeline_l115 import JS, NODE, needs_node
 
 KIT = """
@@ -130,12 +129,6 @@ say({ n: names.length, leads: names.filter((b) => b.lead).length, clashes: clash
     )
     assert got["n"] == 3 and got["leads"] >= 1
     assert got["clashes"] == 0 and got["dots"] == 0
-
-
-def test_the_layout_chip_is_shown_before_the_map_is_fitted():
-    """On a phone it puts the bar on a second row, which the fit then kept no room for: the first notes stood under it."""
-    code = script_file_text("graph-canvas-render.js")
-    assert code.index("GC.graphSyncLayoutChip(s.layoutKind)") < code.index("frameTree(s.svg")
 
 
 SUBWAY = """

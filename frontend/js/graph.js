@@ -734,7 +734,7 @@ function initGraphViews() {
 //: so Curved links and Cluster glow came back on after a
 //: reload while drawn from the box.
 (function graphRestoreSwitches() {
-  const GRAPH_STORED_SWITCHES = ["graph-curved", "graph-nebula", "graph-length-score", "graph-group", "graph-card-on",
+  const GRAPH_STORED_SWITCHES = ["graph-curved", "graph-nebula", "graph-bubbles", "graph-length-score", "graph-group", "graph-card-on",
     "graph-focus-in", "graph-focus-out", "graph-focus-neighbours", "graph-pane-in", "graph-pane-out", "graph-pane-neighbours", "graph-autofit"];
   //: Off by default, so stored "1" means on; and the sliders' stored values.
   const GRAPH_STORED_OFF = ["graph-arrows", "graph-tidy", "graph-label-plates"];
@@ -925,6 +925,18 @@ function toggleGraphFullscreen() {
 
 $("graph-fullscreen")?.addEventListener("click", toggleGraphFullscreen);
 
+//: L-general-718: which links the Force map draws at rest (`gcMainLines`).
+(() => {
+  const lines = $("graph-lines");
+  if (!lines) return;
+  lines.value = prefs.get("graph-lines", "main") === "all" ? "all" : "main";
+  lines.addEventListener("change", () => {
+    prefs.set("graph-lines", lines.value);
+    if (!(typeof gcTab !== "undefined" && gcTab?.userZoomed)) graphAutoFitDone = false;
+    renderGraph();
+  });
+})();
+
 // INBOX 693: the force layout's Shape (`gcShape`, the worker's `SHAPES`).
 // Remembered; a change re-lays the map out from where every note stands, so
 // the notes travel to the new shape rather than jumping to it.
@@ -970,6 +982,11 @@ $("graph-curved")?.addEventListener("change", (event) => {
 //: nebulae could be a togglable feature??"); like Curved links it is a redraw.
 $("graph-nebula")?.addEventListener("change", (event) => {
   prefs.set("graph-nebula", event.target.checked ? "1" : "0");
+  gcRequestDraw();
+});
+
+$("graph-bubbles")?.addEventListener("change", (event) => {
+  prefs.set("graph-bubbles", event.target.checked ? "1" : "0");
   gcRequestDraw();
 });
 
@@ -1061,6 +1078,7 @@ const GRAPH_DEFAULTS = {
   //: The Force layout's Shape (L-graph-57: Reset left it where it was and said the map was on its defaults).
   "graph-shape": "organic",
   "graph-skin": "plain",
+  "graph-lines": "main",
   "graph-gravity": "50",
   "graph-spread": "50",
   "graph-link-force": "50",
@@ -1086,6 +1104,7 @@ const GRAPH_DEFAULTS = {
   "graph-label-plates": false,
   "graph-card-on": true,
   "graph-nebula": true,
+  "graph-bubbles": true,
   "graph-length-score": true,
   "graph-group": true,
   "graph-tidy": false,

@@ -99,7 +99,7 @@ def test_frontend_draws_ties_names_and_the_fallback_line():
 
 def test_the_layout_control_says_what_distance_means_and_the_guide_agrees():
     html = (ROOT / "frontend" / "index.html").read_text()
-    row = html[html.index('id="graph-layout-label"') :][:900]
+    row = html[html.index('id="graph-view-section"') :][:900]  # Layout is in the bar; its help leads the View section.
     assert 'data-help-for="graph-layout-help"' in row
     from tests._guide import guide
 

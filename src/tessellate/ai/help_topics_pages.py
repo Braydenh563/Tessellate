@@ -661,11 +661,14 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "graph-lines",
-        "keywords": ("matrix", "treemap",),
+        "keywords": ("matrix", "treemap", "main lines", "all lines", "too many lines", "busy graph", "category bubbles", "bubbles"),
         "badge": {"label": "Graph", "tab": "graph"},
         "body": (
             "What you are looking at on the graph.\n"
             "## Lines and dots\n- Solid lines are links you or Atlas made. Dashed ones are trains of thought, and coloured dashed ones join similar notes.\n"
+            "- Main lines, the first setting, draws only the lines that keep notes joined, and every link with a reason. All lines (Options, View) draws the rest.\n"
+            "- Point at a note to see all its links. Search and Ask always use every one.\n"
+            "- Zoom a Force map far out and each category becomes one bubble. Press a bubble to go to its notes.\n"
             "- A bigger dot has more links, and a small dark spot on it means the note has references.\n"
             "## Layouts\n- Force lets links pull notes together. Tree, Radial and Arc lay them out from one note.\n"
             "- Treemap boxes notes by category, sized by their links. Tessellation gives each note a cell of a tiled plane.\n"

@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Graph: a map past 60 links draws its main lines, the fewest that keep linked notes joined; point at a note for all of its links, or pick All lines under Options.
+- Graph: zoomed far out, the Force map becomes one bubble per category with its name and count; press one to go to its notes. Bubbles when zoomed out, under Options, turns it off.
+- Graph: Layout is in the bar, one press away; Suggest links and Go to mind maps are in the ⋯ menu, and on a phone the bar is one row.
+- Graph: the minimap stays away while the whole map is in view, and an empty notebook shows only New note, help and the menu.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.

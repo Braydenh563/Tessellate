@@ -321,7 +321,7 @@ function openGraphLinkPeek(edge, event, nodes) {
         { two_way: next },
         () => renderGraph()
       );
-      for (const drawn of gcTab.edges) if (drawn.id === edge.id && drawn.kind === "link") drawn.two_way = next;
+      for (const drawn of GraphCanvasKit.gcAllLines(gcTab)) if (drawn.id === edge.id && drawn.kind === "link") drawn.two_way = next;
       edge.two_way = next;
       direction.setAttribute("aria-pressed", String(next));
       gcRequestDraw();

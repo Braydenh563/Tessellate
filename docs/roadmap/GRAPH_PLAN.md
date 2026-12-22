@@ -635,6 +635,23 @@ plate stays); the settled cloud is drawn out to the free canvas's shape; the key
 Text fade name the rest. An audit that reports a bare dot is answered here. Held by `tests/test_graph_calm_1222.py` and
 `scratchpad/ui-sweeps/graphcalm.js`.
 
+## Decision made, 2026-12-22: the bar, the panel and the lines, old and new
+
+Old: bar = count, layout chip (words only), search, Mind maps, Options, help, more, New note. Layout, Shape, Colour, Size,
+Legend, five folds, Suggest links and Reset sat in Options; seven help marks in it. Every link was drawn (1.35 lines a note).
+
+New, by the main jobs in the order they are done:
+1. Find a note (search), 2. change what the map is (Layout), 3. change how it looks (Options), 4. add a note: all in the bar.
+2. Layout is a select in the bar at every width: two presses, was three. The chip that only named it is gone.
+3. Options holds what you set (Shape, Colour, Size, Lines, Legend, then the folds, then Reset).
+4. The more menu holds what you do now and then: saved views, Trace, Suggest links, Mind maps, reload, unpin, export.
+5. Lines (L-general-718, the owner: a picture to read first): **Main lines** draws every link that carries words, a type or a
+   reply, and of the rest only the strongest that keep linked notes joined, category first. Counts, dot size, search and Ask
+   use every link; pointing at a note draws all of its own; Options, Lines, All lines draws the rest. 60 links or fewer: all.
+6. Zoomed out past reading a dot, one bubble per category; press it to go in.
+7. An empty notebook shows no search, Layout or Options: there is nothing to use them on.
+8. A note's menu: open, link, arrange, select, then the bin last. No card stands beside an open menu.
+
 ## Placed from INBOX, 2026-10-31
 
 - INBOX 1306, closed 2026-11-14: toasts fixed (graph1306), hub crossings built (W34), ring tuning closed (decision 3), label fades built (`gcDrawLabels.frame`). Moved to HISTORY.md ("Moved from the plans, 2026-11-14 (graph-counts)").

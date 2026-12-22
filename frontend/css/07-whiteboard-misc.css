@@ -7646,11 +7646,6 @@ input[type="file"] {
   .dock-identity .dock-chip {
     display: none;
   }
-  /* ...except the map's layout chip: a fixed layout that is not named looks
-     like a broken map, and a phone has no other place that says so. */
-  .dock-identity > #graph-layout-chip:not(.hidden) {
-    display: inline-flex;
-  }
 
   /* Search on its own row; arrange and actions share the next one, the
      actions pushed to its right edge. Measured on the Graph: five rows

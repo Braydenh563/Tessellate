@@ -15,11 +15,11 @@ HTML = index_html_text()
 def test_the_view_section_has_one_help_button_covering_all_four_pickers():
     section = HTML[HTML.index('id="graph-view-section"') : HTML.index('id="graph-toggle-group"')]
     view = section[: section.index('id="graph-show-label"') if 'id="graph-show-label"' in section else len(section)]
-    head = view[: view.index('id="graph-layout"')]
+    head = view[: view.index('id="graph-layout-help"')]
     assert head.count("data-help-for=") == 1 and 'data-help-for="graph-layout-help"' in head
     box = view[view.index('id="graph-layout-help"') :].split("</div>")[0]
     #: One row a picker (docs/DESIGN.md, Words); Match strength has its own line in the Guide.
-    for word in ("<b>Layout</b>", "<b>Shape</b>", "<b>Colour</b>", "<b>Size</b>"):
+    for word in ("<b>Layout</b>", "<b>Shape</b>", "<b>Colour</b>", "<b>Size</b>", "<b>Lines</b>"):
         assert word in box
 
 

@@ -24,7 +24,7 @@ CANVAS_TOPICS: list[dict] = [
             "why is a week wider",
         ),
         "body": (
-            "Timeline, Arc and Subway stand your notes in rows, under Options, View, Layout.\n"
+            "Timeline, Arc and Subway stand your notes in rows, under Layout, in the bar.\n"
             "## Timeline\n- It runs left to right by when each note was made. A busy week is drawn wider and a quiet month narrower.\n"
             "- A break in the date line marks where time is cut short.\n"
             "- Zoom in for weeks and days. The dates stay at the foot of the map.\n"

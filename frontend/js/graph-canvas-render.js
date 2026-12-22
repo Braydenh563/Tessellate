@@ -401,6 +401,7 @@ function gcKeepStraight(s, nodes) {
       graphMinimapShown(false);
       s.nodes = [];
       s.edges = [];
+      s.restEdges = [];
       s.adj = new Map();
       s.byId = new Map();
       graphNodesRef = s.nodes;
@@ -411,7 +412,6 @@ function gcKeepStraight(s, nodes) {
 
     const [width, height] = [s.dims.w, s.dims.h];
     s.layoutKind = graphLayout();
-    GC.graphSyncLayoutChip(s.layoutKind); // before the fit: on a phone it puts the bar on a second row
     const room = gcLayoutRoom(s, width, height);
     s.tree =
       s.layoutKind === "force"
@@ -491,6 +491,8 @@ function gcKeepStraight(s, nodes) {
     gcDressNodes(s, nodes, visibleEdges, adj);
     //: Seeded on the indexes built aside (`gcSeedBesideNeighbours` reads only `adj` and `byId`).
     if (!s.tree) gcSeedSpiral({ adj, byId }, nodes, width, height);
+    //: The Force map is drawn, and pulled together, by its main lines; `adj`, a dot's size and the counts keep every link.
+    const lines = GC.gcDrawnLines(edges, byId, s);
     await gcYield();
     if (sequence !== s.renderSeq) return;
     s.byId = byId;
@@ -509,7 +511,8 @@ function gcKeepStraight(s, nodes) {
     s.nodes = nodes;
     s.drawn = drawn;
     gcKeepStraight(s, nodes);
-    s.edges = edges;
+    s.edges = lines.main;
+    s.restEdges = lines.rest;
     graphNodesRef = nodes;
     graphAdjacency = s.adj;
     s.quadtreeDirty = true;
@@ -540,7 +543,7 @@ function gcKeepStraight(s, nodes) {
       //: The stale simulation could still have spent the flag during the
       //: awaits above (it is only cut off by the epoch bump, just now).
       if (reframe) gcSetAutoFitDone(s, false);
-      gcStartWorker(nodes, edges, gcWorldFor(nodes.length, width, height, 120), s, {
+      gcStartWorker(nodes, lines.main, gcWorldFor(nodes.length, width, height, 120), s, {
         alpha: heldForAdd ? GC_ADD_ALPHA : viewPositions && !unplacedByView ? 0 : 1,
         freezeIds: heldForAdd || seededUnpinnedIds,
         restore: restoring,

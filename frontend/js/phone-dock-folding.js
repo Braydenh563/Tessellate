@@ -168,7 +168,8 @@
     }
     const menu = dock.querySelector(":scope > .dock-actions > .dock-more > .dock-menu-list");
     if (menu) {
-      foldZoneIntoMenu(dock, menu, fold);
+      //: A zone that is one of the bar's main jobs stays in it at every width (the Graph's Layout).
+      foldZoneIntoMenu(dock, menu, fold && !dock.querySelector(":scope > .dock-arrange[data-keep-narrow]"));
       return;
     }
     // A dock whose only overflow menu lives *inside* the arrange zone cannot
