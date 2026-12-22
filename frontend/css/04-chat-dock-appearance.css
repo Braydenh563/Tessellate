@@ -4192,9 +4192,12 @@ span > .chip {
 }
 
 #doc-panes.split>.doc-source-wrap,
+/* The page is the card's own ground, so Edit and Read are one sheet; beside the
+   text a line parts the two. */
 #doc-panes.split>.doc-preview {
   flex: 1 1 0;
   min-width: 0;
+  border-inline-start: 1px solid var(--divider);
 }
 
 /* Side by side stops being an improvement once each pane is a narrow column of
@@ -4694,9 +4697,6 @@ span > .chip {
   min-height: 0;
   overflow-y: auto;
   padding: var(--space-5) var(--space-6);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
-  background: var(--card);
 }
 
 .doc-preview.hidden {

@@ -56,22 +56,22 @@
   margin-inline: auto;
 }
 
-/* **A hairline accent edge on the focused page** (L-world-class-897, the owner):
-   the theme draws no ring on a focused editor (`&.cm-focused` is outline none,
-   documents-cm-theme.js), so a page read as a blank sheet whether or not it was
-   taking keys. The search field's recipe, one pixel of `--accent`, drawn inside
-   the box so no pane's overflow clips it. A code file keeps its caret and gutter. */
-.doc-editor .cm-editor.cm-focused:not(.doc-content-code) {
-  outline: 1px solid var(--accent);
-  outline-offset: -1px;
+/* **A hairline accent edge on the focused page** (L-world-class-897, the owner, and
+   L-documents-2045 for a code file): the theme draws no ring on a focused editor
+   (`&.cm-focused` is outline none, documents-cm-theme.js), so a page read as a blank
+   sheet whether or not it was taking keys. The edge is the page's top one, the line
+   it already has under the dock, in `--accent`: drawn as a box round the text column
+   it was a blue frame in the middle of the pane the whole time you wrote, and in a
+   code file it started after the gutter. */
+.doc-dock:has(~ .doc-panes .doc-editor:focus-within) {
+  border-bottom-color: var(--accent);
 }
-
-/* **A code file shows its focus too** (L-documents-2045, ux-auditor: outline and
-   box-shadow none at 1440 and 390, the caret the only sign). The page's hairline
-   recipe, one pixel of `--accent` inside the box; the gutter and caret stay. */
-.doc-editor .cm-editor.doc-content-code.cm-focused {
-  outline: 1px solid var(--accent);
-  outline-offset: -1px;
+/* High contrast draws every border in one colour, so the box stays there. */
+@media (forced-colors: active) {
+  .doc-editor .cm-editor.cm-focused {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
 }
 
 /* **The gutter is opaque** (L-documents-2051): it is sticky over a scrolling line, and
@@ -1158,7 +1158,7 @@ sheet-host[hidden] {
      248), which the head row already shows. On a phone the head row is the
      name and the pane pads as the card does: the line is at 199. */
   #doc-panes.reading > #doc-preview {
-    padding: var(--space-6);
+    padding: var(--space-3);
   }
 }
 

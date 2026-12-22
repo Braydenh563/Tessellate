@@ -238,6 +238,10 @@
   server, because Ctrl+/ and Tab act on keystrokes and cannot
   wait for a round trip, and a second copy here would be a
   second thing to update. -->
+            <span class="doc-dock-status">
+              <span id="doc-saved" class="muted doc-saved" role="status"></span>
+              <span id="doc-vim-mode" class="dock-chip hidden" role="status" title="The Vim mode"></span>
+            </span>
           </span>
           <span class="row dock-actions doc-actions">
             <!-- **The counts moved out of here.** Reported: "redesign,
@@ -253,13 +257,45 @@
   where this editor now has a real status bar, so the word
   count and the goal live there, with the character count, the
   caret position and the writing checks that were already there.
-  Save state stays: it is a fact about the *file*, and it
-  belongs next to the file's name. -->
-            <span class="doc-dock-status">
-              <span id="doc-saved" class="muted doc-saved" role="status"></span>
-              <span id="doc-vim-mode" class="dock-chip hidden" role="status" title="The Vim mode"></span>
-            </span>
-
+  Save state sits in the identity, beside the name: it is a
+  fact about the *file*. -->
+            <!-- PLAN.md D1: the formatting strip is hidden until asked for,
+  and this is what asks. It used to collapse to a 36px strip of
+  its own ("Formatting ▾" and three icons) under this row, 
+  measured, 139px of chrome above the first line at 1440. One
+  button here, one strip that appears below only while on. -->
+            <!-- **The way back to a hidden formatting strip, where it was**
+  (INBOX 574, the owner: "an easier way to open the formatting
+  toolbar ... in case the user accidentally closes it"). Shown
+  only while the strip is hidden (`applyDocToolbarCollapsed`). -->
+            <button id="doc-format-show" class="ghost small doc-format-show hidden" type="button"
+              title="Formatting toolbar (Ctrl+Shift+X)" aria-label="Show the formatting toolbar (Ctrl+Shift+X)"><i class="ph ph-text-aa ph-lead" aria-hidden="true"></i> <span>Formatting</span></button>
+            <button id="doc-ai-model-pill" class="chat-usage chat-model-button" data-feature-pill="documents" type="button" hidden
+              title="Documents model" aria-description="The model Atlas runs on in documents, click to change it"></button>
+            <button id="doc-ai" data-needs-model="AI editing needs the local AI" data-model-offer="The writing check, find, outline, export and history work without one." class="ghost small" type="button"
+              title="Ask Atlas to rewrite" aria-description="Ask Atlas to rewrite this document, or the text you've selected" aria-label="AI edit"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span class="doc-ai-label">AI edit</span></button>
+            <!-- A code document's Format (the owner, 2026-09-23: "a button
+  to automatically format the whole document, ot just a
+  selection"). One button for both, as Shift+Alt+F is: the
+  selection when there is one, else the file. Shown only for a
+  code type, where the markdown strip above is hidden
+  (syncDocFileType swaps the two). -->
+            <button id="doc-code-format" class="ghost small hidden" type="button"
+              title="Format code (Shift+Alt+F)" aria-description="Format the selected lines, or the whole file when nothing is selected (Shift+Alt+F)" aria-label="Format"><i class="ph ph-brackets-curly ph-lead" aria-hidden="true"></i><span class="toolbar-word"> Format</span></button>
+            <!-- Grid (L328, D42): a .csv or .tsv document as an editable table (documents-csvgrid.js, a lazy module).
+  Shown for that type only (syncDocFileType); every edit is a change to the editor's own text. -->
+            <button id="doc-csv-grid" class="ghost small hidden" type="button" aria-pressed="false"
+              title="Edit this file as a table of cells" aria-label="Grid"><i class="ph ph-table ph-lead" aria-hidden="true"></i><span class="toolbar-word"> Grid</span></button>
+            <!-- The code panel's ways in (INBOX 788): the Assistant is a code
+  file's (`.doc-code-only`, hidden for prose by library-lazy.css);
+  Snippets is for every document, and reads Sections beside
+  prose (INBOX 904 B18, `.doc-prose-only`). -->
+            <button id="doc-code-assist-open" class="ghost small doc-code-only" type="button" aria-controls="doc-code-side" data-side="assist" aria-expanded="false"
+              title="Code assistant" aria-description="Assistant: explain, fix, write tests or refactor the selection or the file" aria-label="Assistant"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span class="doc-ai-label">Assistant</span></button>
+            <button id="doc-code-snippets-open" class="ghost small" type="button" aria-controls="doc-code-side" data-side="snippets" aria-expanded="false"
+              title="Snippets" aria-description="Snippets: insert one at the caret, or save the selection as one" aria-label="Snippets"><i class="ph ph-puzzle-piece ph-lead" aria-hidden="true"></i> <span class="doc-ai-label doc-code-only">Snippets</span><span class="doc-ai-label doc-prose-only">Sections</span></button>
+            <!-- The tools come before the views: Read hides Formatting and Sections, and Edit and
+  Read must not move under the pointer that pressed one of them. -->
             <!-- Four ways to look at the same document, as four named options rather than one Preview tickbox, which could not say which mode you were in.
   · Live renders as you write; the phrase the caret is in shows its raw markdown. · Source is the plain textarea, and the only mode for a code file.
   · Split is source and a rendered pane side by side, scrolling together. · Read is the rendered document alone, full width, no editor. -->
@@ -310,41 +346,6 @@
               </div>
             </details>
           </span>
-            <!-- PLAN.md D1: the formatting strip is hidden until asked for,
-  and this is what asks. It used to collapse to a 36px strip of
-  its own ("Formatting ▾" and three icons) under this row, 
-  measured, 139px of chrome above the first line at 1440. One
-  button here, one strip that appears below only while on. -->
-            <!-- **The way back to a hidden formatting strip, where it was**
-  (INBOX 574, the owner: "an easier way to open the formatting
-  toolbar ... in case the user accidentally closes it"). Shown
-  only while the strip is hidden (`applyDocToolbarCollapsed`). -->
-            <button id="doc-format-show" class="ghost small doc-format-show hidden" type="button"
-              title="Formatting toolbar (Ctrl+Shift+X)" aria-label="Show the formatting toolbar (Ctrl+Shift+X)"><i class="ph ph-text-aa ph-lead" aria-hidden="true"></i> <span>Formatting</span></button>
-            <button id="doc-ai-model-pill" class="chat-usage chat-model-button" data-feature-pill="documents" type="button" hidden
-              title="Documents model" aria-description="The model Atlas runs on in documents, click to change it"></button>
-            <button id="doc-ai" data-needs-model="AI editing needs the local AI" data-model-offer="The writing check, find, outline, export and history work without one." class="ghost small" type="button"
-              title="Ask Atlas to rewrite" aria-description="Ask Atlas to rewrite this document, or the text you've selected" aria-label="AI edit"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span class="doc-ai-label">AI edit</span></button>
-            <!-- A code document's Format (the owner, 2026-09-23: "a button
-  to automatically format the whole document, ot just a
-  selection"). One button for both, as Shift+Alt+F is: the
-  selection when there is one, else the file. Shown only for a
-  code type, where the markdown strip above is hidden
-  (syncDocFileType swaps the two). -->
-            <button id="doc-code-format" class="ghost small hidden" type="button"
-              title="Format code (Shift+Alt+F)" aria-description="Format the selected lines, or the whole file when nothing is selected (Shift+Alt+F)" aria-label="Format"><i class="ph ph-brackets-curly ph-lead" aria-hidden="true"></i><span class="toolbar-word"> Format</span></button>
-            <!-- Grid (L328, D42): a .csv or .tsv document as an editable table (documents-csvgrid.js, a lazy module).
-  Shown for that type only (syncDocFileType); every edit is a change to the editor's own text. -->
-            <button id="doc-csv-grid" class="ghost small hidden" type="button" aria-pressed="false"
-              title="Edit this file as a table of cells" aria-label="Grid"><i class="ph ph-table ph-lead" aria-hidden="true"></i><span class="toolbar-word"> Grid</span></button>
-            <!-- The code panel's ways in (INBOX 788): the Assistant is a code
-  file's (`.doc-code-only`, hidden for prose by library-lazy.css);
-  Snippets is for every document, and reads Sections beside
-  prose (INBOX 904 B18, `.doc-prose-only`). -->
-            <button id="doc-code-assist-open" class="ghost small doc-code-only" type="button" aria-controls="doc-code-side" data-side="assist" aria-expanded="false"
-              title="Code assistant" aria-description="Assistant: explain, fix, write tests or refactor the selection or the file" aria-label="Assistant"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span class="doc-ai-label">Assistant</span></button>
-            <button id="doc-code-snippets-open" class="ghost small" type="button" aria-controls="doc-code-side" data-side="snippets" aria-expanded="false"
-              title="Snippets" aria-description="Snippets: insert one at the caret, or save the selection as one" aria-label="Snippets"><i class="ph ph-puzzle-piece ph-lead" aria-hidden="true"></i> <span class="doc-ai-label doc-code-only">Snippets</span><span class="doc-ai-label doc-prose-only">Sections</span></button>
             <!-- Export and delete, folded away. Same `<details>` disclosure
   the Library's image tiles use, for the same reason: the
   browser gives the open/close, the keyboard handling and the
@@ -420,10 +421,10 @@
                 <button class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="doc-focus-toggle"><i class="ph ph-corners-out ph-lead" aria-hidden="true"></i> Focus mode</button>
                 <button class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="#tab-documents .doc-actions > [data-help-for=doc-dock-help]"><i class="ph ph-question ph-lead" aria-hidden="true"></i> About these controls</button>
                 <button class="menu-item doc-dock-menu-item doc-phone-only hidden" type="button" data-click-proxy="doc-csv-grid"><i class="ph ph-table ph-lead" aria-hidden="true"></i> Edit as a grid</button>
-                <button class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="#doc-view-menu [data-doc-view=live]"><i class="ph ph-article ph-lead" aria-hidden="true"></i> Edit as Live</button>
-                <button class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="#doc-view-menu [data-doc-view=source]"><i class="ph ph-code ph-lead" aria-hidden="true"></i> Edit as Source</button>
-                <button class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="#doc-view-menu [data-doc-view=split]"><i class="ph ph-columns ph-lead" aria-hidden="true"></i> Edit as Split</button>
-                <button class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="#doc-view-menu [data-doc-view=plain]"><i class="ph ph-text-align-left ph-lead" aria-hidden="true"></i> Edit as Plain text</button>
+                <button class="menu-item doc-dock-menu-item" type="button" data-click-proxy="#doc-view-menu [data-doc-view=live]"><i class="ph ph-article ph-lead" aria-hidden="true"></i> Live</button>
+                <button class="menu-item doc-dock-menu-item" type="button" data-click-proxy="#doc-view-menu [data-doc-view=source]"><i class="ph ph-code ph-lead" aria-hidden="true"></i> Source</button>
+                <button class="menu-item doc-dock-menu-item" type="button" data-click-proxy="#doc-view-menu [data-doc-view=split]"><i class="ph ph-columns ph-lead" aria-hidden="true"></i> Split</button>
+                <button class="menu-item doc-dock-menu-item" type="button" data-click-proxy="#doc-view-menu [data-doc-view=plain]"><i class="ph ph-text-align-left ph-lead" aria-hidden="true"></i> Plain text</button>
                 <button id="doc-format-toggle" class="menu-item doc-dock-menu-item" type="button" aria-pressed="false"
                   title="Formatting toolbar (Ctrl+Shift+X)" aria-description="Show the formatting toolbar above the editor (Ctrl+Shift+X)"><i class="ph ph-text-aa ph-lead" aria-hidden="true"></i> <span id="doc-format-toggle-label">Show formatting toolbar</span></button>
 

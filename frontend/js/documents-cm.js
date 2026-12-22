@@ -882,7 +882,9 @@
             if (formula !== null) {
               ranges.push(Decoration.replace({ widget: new DocTableResultWidget(cls, formula, row.cells[c].trim()) }).range(span.from, span.to));
             } else if (span.to > span.from) {
-              ranges.push(Decoration.mark({ class: cls }).range(span.from, span.to));
+              //: Its own set, at the lowest precedence, so a cell always wraps a selection or find match: the other way round one
+              //: cell became two grid items on one track, "Porcelain" drawn as "Porcela" with "in" over it.
+              record.cells.push(Decoration.mark({ class: cls }).range(span.from, span.to));
             } else {
               ranges.push(Decoration.widget({ widget: new DocTableCellWidget(cls) }).range(span.from));
             }
@@ -1052,7 +1054,7 @@
   //: `[from, to, revealed]`) and whether anything read the caret's exact
   //: position rather than "touched or not" (`selFree`: a table's active cell
   //: and its menu row do), which is what lets a caret move skip the rebuild.
-  function docLiveBuild(d, view, record = { probes: [], selFree: true }) {
+  function docLiveBuild(d, view, record = { probes: [], cells: [], selFree: true }) {
     const { Decoration, syntaxTree, hidden } = d;
     const state = view.state;
     const doc = state.doc;
@@ -1343,8 +1345,10 @@
           this.modHeld({ type: "blur" });
         }
         rebuild(view) {
-          this.record = { probes: [], selFree: true };
-          this.decorations = docLiveBuild(d, view, this.record);
+          const record = { probes: [], cells: [], selFree: true };
+          this.decorations = docLiveBuild(d, view, record);
+          this.cells = Decoration.set(record.cells, true);
+          this.record = { probes: record.probes, selFree: record.selFree };
           this.visible = docLiveVisibleOf(view);
         }
         //: The paragraph's decorations built again from a view that sees only its lines, laid
@@ -1361,7 +1365,7 @@
             probes.push(update.changes.mapPos(was[i], -1), update.changes.mapPos(was[i + 1], 1), was[i + 2]);
           }
           if (!docLiveRevealSame(probes, update.state.selection.ranges)) return false;
-          const record = { probes: [], selFree: true };
+          const record = { probes: [], cells: [], selFree: true };
           const part = docLiveBuild(
             d,
             { state: update.state, hasFocus: view.hasFocus, dom: view.dom, contentDOM: view.contentDOM, visibleRanges: [region], viewport: region },
@@ -1378,6 +1382,8 @@
             add,
             sort: true,
           });
+          //: A patch never touches a table (`docLivePatchRegion`), so its cells only move.
+          this.cells = this.cells.map(update.changes);
           this.record = { probes: probes.concat(record.probes), selFree: this.record.selFree && record.selFree };
           this.visible = docLiveVisibleOf(view);
           return true;
@@ -1428,6 +1434,7 @@
       },
       {
         decorations: (plugin) => plugin.decorations,
+        provide: (plugin) => CM.state.Prec.lowest(EditorView.decorations.of((view) => view.plugin(plugin)?.cells || Decoration.none)),
         eventHandlers: {
           mousedown: docLiveMousedown,
         },

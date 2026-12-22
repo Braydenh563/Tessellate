@@ -4,6 +4,16 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: Read is the card itself, not a second card inside it with a blank band at the top, and on a phone the page has the same margin on both sides.
+- Documents: on a phone Edit and Read say their names again, and a table wider than the screen no longer pushes the text past the right edge.
+- Documents: the header reads left to right as the file, its tools, how it is shown, and more: "Saved" sits beside the title, Edit and Read are one control with the Edit menu's arrow, and Read leaves out Formatting and Sections, which did nothing there.
+- Documents: the More menu is grouped (the file, the tools, the settings, delete) with a line between, and the editing views fold into one Editing view row, shown only where the Edit menu is not.
+- Documents: the page's focus edge is the header's line in the accent, not a blue box round the text column; high contrast keeps the box.
+- Documents: the status bar is a line at the foot with the counts, goal and suggestions together on the left, and the suggestion count is warning ink without a box.
+- Documents: the heading trail leaves out the title and hides at the top of the page, and every tab shows its close button, so the names have no holes between them.
+- Documents: in Split at 1100px and up the side panel (Suggestions, Assistant, Comments) sits after the preview instead of between the text and its preview.
+- Documents: a selection or a found word inside a table cell no longer shifts the row's columns.
+- Documents: the slash menu and the selection bar close when another document opens.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.
