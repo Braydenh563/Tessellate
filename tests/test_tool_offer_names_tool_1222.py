@@ -20,3 +20,13 @@ def test_a_plain_notes_ask_gets_no_tool_offer(question):
 @pytest.mark.parametrize("question", ["timer", "phone", "notes", "calculator"])
 def test_a_named_tool_is_still_offered(question):
     assert "tool for that too" in composer_help.offered(dict(ANSWER), question)["text"]
+
+
+def test_search_and_index_does_not_call_a_missing_engine_in_use():
+    """Audit 1222 b2: "not installed yet" and "bge-small, in use" at once."""
+    from tests._app_js import app_js_text
+
+    js = app_js_text()
+    picker = js[js.index("function renderEmbeddingPicker("):][:2000]
+    assert picker.index("builtin_embedding_installed === false") < picker.index(': "in use"')
+    assert "not installed" in picker
