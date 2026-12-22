@@ -101,7 +101,24 @@
       strip.appendChild(tab);
       if (held && active) tab.focus();
     }
+    openTabInView.write(openTabInView.read());
   }
+
+  //: The open document's tab is on screen: opened from the list with a row of tabs already there, or the window narrowed,
+  //: it stood past the strip's edge, and the strip named every document but the one being written. The strip's own
+  //: scrollLeft, never `scrollIntoView`, which walks every scrolling box above it.
+  const openTabInView = {
+    read() {
+      const box = $("doc-tabs");
+      const tab = box?.querySelector('.doc-tab[aria-selected="true"]');
+      if (!tab) return 0;
+      const [edge, own] = [box.getBoundingClientRect(), tab.getBoundingClientRect()];
+      return Math.min(0, own.left - edge.left) || Math.max(0, own.right - edge.right);
+    },
+    write(by) {
+      if (by) $("doc-tabs").scrollLeft += by;
+    },
+  };
 
   function nameTab(tab, label) {
     tab.querySelector(".doc-tab-name").textContent = label;
@@ -172,6 +189,7 @@
     strip.addEventListener("click", onStripClick);
     strip.addEventListener("keydown", onStripKey);
     strip.addEventListener("auxclick", onStripAux);
+    observeSize(strip, openTabInView);
     //: A rename shows on its tab as it is typed.
     $("doc-title")?.addEventListener("input", () => {
       const tab = strip.querySelector(`.doc-tab[aria-selected="true"]`);

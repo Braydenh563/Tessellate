@@ -176,7 +176,7 @@ const document = { activeElement: null, createElement: () => node() };
 function node() {
   const kids = [], n = { dataset: {}, classList: { toggle() {} }, setAttribute() {}, removeAttribute() {}, append: (...k) => kids.push(...k), appendChild: (k) => kids.push(k),
     replaceChildren() { if (kids.includes(document.activeElement)) document.activeElement = null; kids.length = 0; }, contains: (k) => k !== null && kids.includes(k),
-    querySelector: () => ({}), focus() { document.activeElement = n; }, kids };
+    querySelector: () => ({ getBoundingClientRect: () => ({ left: 0, right: 0 }) }), getBoundingClientRect: () => ({ left: 0, right: 100 }), scrollLeft: 0, focus() { document.activeElement = n; }, kids };
   return n;
 }
 const row = node(), strip = node();
@@ -207,8 +207,9 @@ def test_a_rename_or_a_delete_of_another_document_reaches_its_tab() -> None:
     script = (
         """
 const heard = {};
+const observeSize = () => {};
 const node = () => {
-  const n = { children: [], dataset: {}, textContent: "", classList: { toggle() {}, remove() {}, add() {} }, setAttribute() {}, removeAttribute() {}, addEventListener() {}, focus() {},
+  const n = { getBoundingClientRect: () => ({ left: 0, right: 0 }), children: [], dataset: {}, textContent: "", classList: { toggle() {}, remove() {}, add() {} }, setAttribute() {}, removeAttribute() {}, addEventListener() {}, focus() {},
     append(...k) { n.children.push(...k); }, appendChild(k) { n.children.push(k); }, replaceChildren() { n.children.length = 0; }, contains: () => false,
     querySelector: (s) => n.children.find((k) => k.className === s.slice(1)) || node() };
   return n;
@@ -244,3 +245,25 @@ console.log(JSON.stringify(out));
     assert json.loads(result.stdout) == [["One", "Two", "Open one"], True, ["Uno", "Two", "Open one"], ["Uno", "Open one"]]
     listed = DOCS[DOCS.index("function renderDocList() {") :]
     assert 'new Event("docs-listed")' in listed[: listed.index("\n}\n")]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_open_documents_tab_is_scrolled_into_the_strip():
+    """Bug hunt 2026-12-22: at 1024 and 390 the open document's tab stood past the strip's edge, so the strip named every
+    file but the one being written; opened from the list it was hidden the same way."""
+    start = TABS.index("  const openTabInView = {")
+    job = TABS[start : TABS.index("\n  };\n", start) + 5]
+    script = (
+        "const tab = { x: 0, getBoundingClientRect: () => ({ left: tab.x - strip.scrollLeft, right: tab.x + 60 - strip.scrollLeft }) };"
+        "const strip = { scrollLeft: 0, getBoundingClientRect: () => ({ left: 0, right: 100 }), querySelector: () => tab };"
+        "const $ = () => strip;"
+        + job
+        + "const at = (x, from) => { tab.x = x; strip.scrollLeft = from; openTabInView.write(openTabInView.read()); return strip.scrollLeft; };"
+        "console.log(JSON.stringify([at(200, 0), at(0, 160), at(20, 0)]));"
+    )
+    ran = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert ran.returncode == 0, ran.stderr
+    assert json.loads(ran.stdout) == [160, 0, 0], "past the right edge, past the left, and already in view"
+    assert "observeSize(strip, openTabInView);" in TABS, "a narrower window looks again"
+    render = TABS[TABS.index("function docTabsRender() {") :]
+    assert "openTabInView.write(openTabInView.read());" in render[: render.index("\n  }\n")]
