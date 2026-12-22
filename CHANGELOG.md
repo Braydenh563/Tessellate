@@ -16,6 +16,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Capture: a guessed category or tag you deleted is not made again by Save.
 - Capture: a save that beats the guesses no longer doubles the chips on the next note.
 - Spaces: the week's counts, tidy proposals, spending sums and the other remembered figures belong to the space they were read in.
+- Spaces: link suggestions belong to the space they were read in; the next space could be shown the last one's for five minutes.
 - Adapt to me: it learns from your own moves and edits only, not from Tidy running by itself or the assistant's edits.
 - Private notes: making a note private, or locking the vault, empties every cache that held note text.
 - Adapt to me: each Undo takes back its own change and leaves what was learned since, and an old Undo can no longer revert another change.

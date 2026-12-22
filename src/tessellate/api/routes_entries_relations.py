@@ -23,6 +23,7 @@ from tessellate.api.schemas import (
 )
 from tessellate.core import deps, jobruns
 from tessellate.core.deps import get_session
+from tessellate.core.read_scope import scope
 from tessellate.entry import duplicates, link_facts, manager
 from tessellate.entry import manager_links
 from tessellate.entry import manager_text
@@ -95,7 +96,7 @@ def _count_statement(state) -> None:  # noqa: ANN001
 @router.get("/link-suggestions")
 def link_suggestions(session: Session = Depends(get_session)) -> list[dict]:
     """The pairs `_link_suggestions` finds, kept until something is written."""
-    key = (id(deps.get_db()), _writes[0], deps.get_embeddings().is_ready())
+    key = (scope(session), id(deps.get_db()), _writes[0], deps.get_embeddings().is_ready())
     now = time.monotonic()
     if _link_cache["key"] != key or now - _link_cache["at"] >= _LINK_CACHE_SECONDS:
         _link_cache.update(key=key, at=now, value=_link_suggestions(session))
