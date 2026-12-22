@@ -1088,7 +1088,7 @@
       if (settled) {
         state = await apiJson(`/whiteboard/boards/${id}/thumbnail/state`);
         if (state.stored === state.fp) return void (wbThumbState.drawn = rows);
-        await wbThumbWarm(container);
+        await wbExportPaint.warm(container);
         if (container.offsetParent === null || String(wbThumbBoardId()) !== String(id)) return;
       }
       built = wbBuildExportSvg("board");

@@ -1,5 +1,5 @@
 """L-whiteboard-2131: a 250-topic map opened in one 620 ms task at 4x CPU (objects, measure,
-edges and framing back to back). A large map's open now draws in steps with a frame between
+edges and framing back to back). A large map's open now draws in steps with a break between
 them; a render that arrives meanwhile finishes the held steps first, so none is lost or run twice.
 """
 
@@ -17,8 +17,8 @@ WB = frontend_text("whiteboard.js")
 
 
 def _phases() -> str:
-    start = WB.index("const wbPhases = ")
-    return WB[start : WB.index("//: A render places every topic", start)]
+    start = WB.index("renderWhiteboard.parts.phases = {")
+    return WB[start : WB.index("\n};\n", start) + 4]
 
 
 def _run(objects: int, body: str) -> dict:
@@ -30,55 +30,58 @@ const log = [];
 const box = { style: { visibility: "" } };
 const wbInstances = { container: () => box };
 const wbState = { objects: new Array(%d) };
-globalThis.requestAnimationFrame = (fn) => setTimeout(() => { log.push("frame:" + (box.style.visibility || "shown")); fn(); }, 0);
+const renderWhiteboard = { parts: {} };
+const wait = globalThis.setTimeout;
+globalThis.setTimeout = (fn, ms) => wait(() => { if (ms === 0) log.push("wait:" + (box.style.visibility || "shown")); fn(); }, ms);
 const renderWhiteboardNow = () => {
-  wbRenderRest();
+  phases.rest();
   log.push("objects");
-  for (const name of ["measure", "edges", "chrome"]) wbRenderStep(() => log.push(name));
+  for (const name of ["measure", "edges", "chrome"]) phases.step(() => log.push(name));
 };
 """
         % objects
         + _phases()
+        + "const phases = renderWhiteboard.parts.phases;\n"
         + body
     )
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
     return json.loads(done.stdout)
 
 
-def test_a_large_map_draws_one_step_per_frame_and_is_hidden_until_done():
-    out = _run(200, "wbRenderPhased().then(() => process.stdout.write(JSON.stringify({ log, after: box.style.visibility })));")
-    hidden = "frame:hidden"
+def test_a_large_map_draws_one_step_per_task_and_is_hidden_until_done():
+    out = _run(200, "phases.open().then(() => process.stdout.write(JSON.stringify({ log, after: box.style.visibility })));")
+    hidden = "wait:hidden"
     assert out["log"] == ["objects", hidden, "measure", hidden, "edges", hidden, "chrome", hidden], out
     assert out["after"] == ""
 
 
 def test_a_small_map_draws_at_once():
-    out = _run(10, "wbRenderPhased(); process.stdout.write(JSON.stringify({ log }));")
+    out = _run(10, "phases.open(); process.stdout.write(JSON.stringify({ log }));")
     assert out["log"] == ["objects", "measure", "edges", "chrome"]
 
 
 def test_a_render_during_a_wait_finishes_the_held_steps_first_and_once():
     body = """
-const open = wbRenderPhased();
-setTimeout(() => { log.push("again"); renderWhiteboardNow(); }, 0);
-open.then(() => process.stdout.write(JSON.stringify({ log: log.filter((l) => !l.startsWith("frame")) })));
+const open = phases.open();
+wait(() => { log.push("again"); renderWhiteboardNow(); }, 0);
+open.then(() => process.stdout.write(JSON.stringify({ log: log.filter((l) => !l.startsWith("wait")) })));
 """
     out = _run(200, body)
-    assert out["log"] == ["objects", "again", "measure", "edges", "chrome", "objects", "measure", "edges", "chrome"], out
+    assert out["log"] == ["objects", "measure", "again", "edges", "chrome", "objects", "measure", "edges", "chrome"], out
 
 
 def test_the_render_hands_its_later_steps_to_the_phases():
     render = WB[WB.index("function renderWhiteboard() {") :]
     render = render[: render.index("const WB_OBJECT_MIN_SIZE")]
-    assert "wbRenderRest();" in render[:300]
-    assert render.index("wbRenderStep(") < render.index("wbRenderMapEdges();")
+    assert "parts.phases.rest();" in render[:300]
+    assert render.index("parts.phases.step(") < render.index("wbRenderMapEdges();")
     items = frontend_text("whiteboard-items.js")
-    assert items.index("wbRenderStep(") < items.index("if (mapIndex) wbMeasureMapNodes(")
+    assert items.index("parts.phases.step(") < items.index("if (mapIndex) wbMeasureMapNodes(")
     after = frontend_text("whiteboard-render.js")
     after = after[after.index("function renderWhiteboardNow() {") :][:1200]
-    assert after.index("wbRenderStep(") < after.index("wbRenderNavigator();")
+    assert after.index("parts.phases.step(") < after.index("wbRenderNavigator();")
     opening = WB[WB.index("async function openWhiteboardBoard(") :]
-    assert opening.index("await wbRenderPhased();") < opening.index("wbRestoreOrFrameBoard(")
+    assert opening.index("parts.phases.open();") < opening.index("wbRestoreOrFrameBoard(")
 
 
 def test_the_settled_thumbnail_warms_styles_in_slices_before_it_draws():
@@ -87,21 +90,22 @@ def test_the_settled_thumbnail_warms_styles_in_slices_before_it_draws():
     if not shutil.which("node"):
         pytest.skip("node is not installed")
     export = frontend_text("whiteboard-export.js")
-    start = export.index("async function wbThumbWarm(")
-    warm = export[start : export.index("function wbExportPaint(", start)]
+    start = export.index("wbExportPaint.warm = ")
+    warm = export[start : export.index("//: A map topic", start)]
     script = (
         """
 let slices = 0, read = 0;
+const wbExportPaint = {};
 const window = { requestIdleCallback: (fn) => { slices++; setTimeout(fn, 0); } };
 const getComputedStyle = () => ({ get color() { read++; return ""; } });
 const els = Array.from({ length: 50 }, () => ({ querySelector: () => null }));
 const box = { querySelectorAll: () => els };
 """
         + warm
-        + "wbThumbWarm(box).then(() => process.stdout.write(JSON.stringify({ slices, read })));"
+        + "wbExportPaint.warm(box).then(() => process.stdout.write(JSON.stringify({ slices, read })));"
     )
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
     assert json.loads(done.stdout) == {"slices": 3, "read": 50}
     flush = frontend_text("whiteboard-interchange.js")
     flush = flush[flush.index("async function wbThumbFlush(") :]
-    assert flush.index("await wbThumbWarm(container);") < flush.index("container.offsetParent === null || String(") < flush.index('built = wbBuildExportSvg("board");')
+    assert flush.index("await wbExportPaint.warm(container);") < flush.index("container.offsetParent === null || String(") < flush.index('built = wbBuildExportSvg("board");')

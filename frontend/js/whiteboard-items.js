@@ -1504,7 +1504,7 @@
       if (!mapHidden?.has(id)) wbMapNodePool.delete(id);
     }
 
-    wbRenderStep(() => {
+    renderWhiteboard.parts.phases.step(() => {
       if (mapIndex) wbMeasureMapNodes(objectUpdate, repainted);
       if (wbAddGate.renderHold) wbAddGate.renderHold.moves.push(...movesLater);
       else for (const [el, place] of movesLater) el.style.transform = place;

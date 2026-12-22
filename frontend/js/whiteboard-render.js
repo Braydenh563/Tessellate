@@ -615,7 +615,7 @@ function renderWhiteboardNow() {
   }
   wbRenderQueued = false;
   renderWhiteboard();
-  wbRenderStep(() => {
+  renderWhiteboard.parts.phases.step(() => {
     if (cancelled) wbUpdateSelectionBar();
     // A render replaces cards, so search highlights and the navigator's rectangles re-apply from state.
     wbApplySearchHighlight();

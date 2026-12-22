@@ -179,20 +179,6 @@
     return `color-mix(in srgb, ${bg} ${Math.round(Math.max(0, alpha) * 100)}%, transparent)`;
   }
 
-  //: **A culled item's style is worked out when first read** (content-visibility), so the first
-  //: export forced all of them in one task (477ms at 4x on 250 topics, 92 once read). The
-  //: thumbnail reads them first, twenty to an idle slice (L-whiteboard-2131).
-  async function wbThumbWarm(container) {
-    const items = container.querySelectorAll(".wb-object, .wb-card");
-    for (let i = 0; i < items.length; i += 20) {
-      await new Promise((resolve) => (window.requestIdleCallback || setTimeout)(resolve, { timeout: 500 }));
-      for (let k = i; k < Math.min(i + 20, items.length); k++) {
-        const words = items[k].querySelector(".wb-map-text");
-        void (getComputedStyle(items[k]).color + (words ? getComputedStyle(words).color : ""));
-      }
-    }
-  }
-
   function wbExportPaint(el, inkEl) {
     if (!el) return null;
     const style = getComputedStyle(el);
@@ -203,6 +189,20 @@
       ink: wbExportColour(getComputedStyle(inkEl || el).color) || "#1f2430",
     };
   }
+
+  //: **A culled item's style is worked out when first read** (content-visibility), so the first
+  //: export forced all of them in one task (477ms at 4x on 250 topics, 92 once read). The
+  //: thumbnail reads them first, twenty to an idle slice (L-whiteboard-2131).
+  wbExportPaint.warm = async function warm(container) {
+    const items = container.querySelectorAll(".wb-object, .wb-card");
+    for (let i = 0; i < items.length; i += 20) {
+      await new Promise((resolve) => (window.requestIdleCallback || setTimeout)(resolve, { timeout: 500 }));
+      for (let k = i; k < Math.min(i + 20, items.length); k++) {
+        const words = items[k].querySelector(".wb-map-text");
+        void (getComputedStyle(items[k]).color + (words ? getComputedStyle(words).color : ""));
+      }
+    }
+  };
 
   //: A map topic's effect in the exported picture: a filter attribute for its
   //: box, with the filter defined once in `parts`. The glow's ring is a rect
@@ -1705,5 +1705,5 @@
 
   //: The file's surface: what other files call (L286).
   wbExportBoard.sweep = { WB_EXPORT_FORMATS };
-  Object.assign(window, { wbSvgEscape, wbSvgWrapLines, wbSvgText, wbExportColour, wbPaperPaint, wbExportPaint, wbThumbWarm, wbBuildExportSvg, wbInlineSvgImages, wbRasterizeSvg, wbExportMapText, wbImportOutlineFile, wbBoardTitleForExport, wbExportFileName, wbCopyAsImage, wbCopyAsSvg, wbExportFrame, wbExportBoard });
+  Object.assign(window, { wbSvgEscape, wbSvgWrapLines, wbSvgText, wbExportColour, wbPaperPaint, wbExportPaint, wbBuildExportSvg, wbInlineSvgImages, wbRasterizeSvg, wbExportMapText, wbImportOutlineFile, wbBoardTitleForExport, wbExportFileName, wbCopyAsImage, wbCopyAsSvg, wbExportFrame, wbExportBoard });
 })();

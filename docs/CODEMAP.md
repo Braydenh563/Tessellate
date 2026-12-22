@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10339, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32612, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32612, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
-## Frontend functions (10339)
+## Frontend functions (10334)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -11535,7 +11535,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stop` | frontend/js/whiteboard-export-more.js:150 |
 | `textChunk` | frontend/js/whiteboard-export-more.js:52 |
 
-### frontend/js/whiteboard-export.js (38)
+### frontend/js/whiteboard-export.js (37)
 
 | Name | File:line |
 |---|---|
@@ -11555,7 +11555,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbExportLabelTop` | frontend/js/whiteboard-export.js:136 |
 | `wbExportLook` | frontend/js/whiteboard-export.js:255 |
 | `wbExportMapText` | frontend/js/whiteboard-export.js:866 |
-| `wbExportPaint` | frontend/js/whiteboard-export.js:196 |
+| `wbExportPaint` | frontend/js/whiteboard-export.js:182 |
 | `wbExportPdf` | frontend/js/whiteboard-export.js:1237 |
 | `wbExportPicture` | frontend/js/whiteboard-export.js:1180 |
 | `wbExportPng` | frontend/js/whiteboard-export.js:1129 |
@@ -11576,7 +11576,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbSvgText` | frontend/js/whiteboard-export.js:48 |
 | `wbSvgWrapLines` | frontend/js/whiteboard-export.js:29 |
 | `wbSyncExportSeg` | frontend/js/whiteboard-export.js:1424 |
-| `wbThumbWarm` | frontend/js/whiteboard-export.js:185 |
 
 ### frontend/js/whiteboard-format-colour-menu.js (5)
 
@@ -13543,29 +13542,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `useWorkspace` | frontend/js/whiteboard-workspace.js:127 |
 | `workspaceRows` | frontend/js/whiteboard-workspace.js:160 |
 
-### frontend/js/whiteboard.js (20)
+### frontend/js/whiteboard.js (16)
 
 | Name | File:line |
 |---|---|
-| `addBoardToNote` | frontend/js/whiteboard.js:1731 |
-| `dragging` | frontend/js/whiteboard.js:1124 |
+| `addBoardToNote` | frontend/js/whiteboard.js:1719 |
+| `dragging` | frontend/js/whiteboard.js:1112 |
 | `handleWbZoom` | frontend/js/whiteboard.js:276 |
-| `highlighterBlend` | frontend/js/whiteboard.js:1751 |
-| `openWhiteboardBoard` | frontend/js/whiteboard.js:1396 |
-| `pickNotesDialog` | frontend/js/whiteboard.js:1643 |
-| `renderWbGestureHints` | frontend/js/whiteboard.js:1511 |
-| `renderWhiteboard` | frontend/js/whiteboard.js:936 |
-| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1567 |
-| `wbCancelBoardTimers` | frontend/js/whiteboard.js:1375 |
-| `wbCanvasOpenClass` | frontend/js/whiteboard.js:1304 |
+| `highlighterBlend` | frontend/js/whiteboard.js:1739 |
+| `openWhiteboardBoard` | frontend/js/whiteboard.js:1384 |
+| `pickNotesDialog` | frontend/js/whiteboard.js:1631 |
+| `renderWbGestureHints` | frontend/js/whiteboard.js:1499 |
+| `renderWhiteboard` | frontend/js/whiteboard.js:924 |
+| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1555 |
+| `wbCancelBoardTimers` | frontend/js/whiteboard.js:1363 |
+| `wbCanvasOpenClass` | frontend/js/whiteboard.js:1292 |
 | `wbEndPanShield` | frontend/js/whiteboard.js:257 |
-| `wbLeaveFullscreen` | frontend/js/whiteboard.js:1360 |
-| `wbNextFrame` | frontend/js/whiteboard.js:901 |
-| `wbRenderPhased` | frontend/js/whiteboard.js:913 |
-| `wbRenderRest` | frontend/js/whiteboard.js:896 |
-| `wbRenderStep` | frontend/js/whiteboard.js:891 |
-| `wbShowBoardsLanding` | frontend/js/whiteboard.js:1322 |
-| `wbShowCanvasView` | frontend/js/whiteboard.js:1308 |
+| `wbLeaveFullscreen` | frontend/js/whiteboard.js:1348 |
+| `wbShowBoardsLanding` | frontend/js/whiteboard.js:1310 |
+| `wbShowCanvasView` | frontend/js/whiteboard.js:1296 |
 | `wbZoomFilter` | frontend/js/whiteboard.js:77 |
 
 ### frontend/js/wiki-peek.js (1)

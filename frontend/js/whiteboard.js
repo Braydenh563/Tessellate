@@ -535,6 +535,42 @@ let wbRenderFrame = 0;
 
 //: The pieces of one render, by job. Properties of the function so they add no names to the shared scope.
 renderWhiteboard.parts = {};
+//: **A large map opens in steps** (L-whiteboard-2131: one 620ms task at 4x on 250 topics).
+//: While `collect` is set, a render's later steps (measure, lines, chrome) are held instead of
+//: run; a render arriving in a wait runs them first, so none is lost. The canvas is hidden
+//: (still laid out, so it measures) until the last: no frame shows topics without their lines.
+renderWhiteboard.parts.phases = {
+  collect: false,
+  pending: [],
+  from: 80,
+  step(run) {
+    if (this.collect) this.pending.push(run);
+    else run();
+  },
+  rest() {
+    if (!this.collect) while (this.pending.length) this.pending.shift()();
+  },
+  async open() {
+    if ((wbState.objects || []).length < this.from) return renderWhiteboardNow();
+    const box = wbInstances.container();
+    box.style.visibility = "hidden";
+    try {
+      this.collect = true;
+      try {
+        renderWhiteboardNow();
+      } finally {
+        this.collect = false;
+      }
+      while (this.pending.length) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        this.pending.shift()?.();
+      }
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    } finally {
+      box.style.visibility = "";
+    }
+  },
+};
 
 //: Card resize: asked for directly ("resizing... cards"). `width`/`height`
 //: are nullable (unset means "auto", the CSS-sized default every card used
@@ -883,61 +919,13 @@ renderWhiteboard.parts.wbUpdateCards = function wbUpdateCards(nodeSelection, nod
     });
 };
 
-//: **A large map opens in steps, a frame apart** (L-whiteboard-2131: one 620ms task at 4x
-//: on 250 topics). While `collect` is set, a render's later steps (measure, lines, chrome) are
-//: held instead of run; a render arriving in a wait runs them first, so none is lost.
-const wbPhases = { collect: false, pending: [], from: 80 };
-
-function wbRenderStep(step) {
-  if (wbPhases.collect) wbPhases.pending.push(step);
-  else step();
-}
-
-function wbRenderRest() {
-  if (!wbPhases.collect) while (wbPhases.pending.length) wbPhases.pending.shift()();
-}
-
-//: A drawn frame, or 200ms where a hidden tab draws none.
-function wbNextFrame() {
-  return new Promise((resolve) => {
-    const late = setTimeout(resolve, 200);
-    requestAnimationFrame(() => {
-      clearTimeout(late);
-      setTimeout(resolve, 0);
-    });
-  });
-}
-
-//: The canvas is hidden (still laid out, so it measures) until the last step: no frame shows
-//: topics without their lines.
-async function wbRenderPhased() {
-  if ((wbState.objects || []).length < wbPhases.from) return renderWhiteboardNow();
-  const box = wbInstances.container();
-  box.style.visibility = "hidden";
-  try {
-    wbPhases.collect = true;
-    try {
-      renderWhiteboardNow();
-    } finally {
-      wbPhases.collect = false;
-    }
-    while (wbPhases.pending.length) {
-      await wbNextFrame();
-      wbPhases.pending.shift()?.();
-    }
-    await wbNextFrame();
-  } finally {
-    box.style.visibility = "";
-  }
-}
-
 //: A render places every topic from its data; a dragged branch's layer would carry them a
 //: second time, so it is undone first (the first line below).
 function renderWhiteboard() {
   if (wbMapDragLayer.live) wbMapDragLayer.close();
   wbPruneSelection();
   wbMapDragLayer.release();
-  wbRenderRest();
+  renderWhiteboard.parts.phases.rest();
   //: A render replaces every map node's element, so every measurement taken
   //: from the previous set is about to describe something that is gone.
   wbClearMapNodeSizeCache();
@@ -1045,7 +1033,7 @@ function renderWhiteboard() {
   wbScheduleCardClampSync();
 
   renderWbObjects(canvas, stackRank);
-  wbRenderStep(() => {
+  renderWhiteboard.parts.phases.step(() => {
     if (typeof wbFmtState !== "undefined") wbFmtState.paintCaptions?.();
 
     // After the nodes, never before: an edge is drawn between two *measured*
@@ -1456,7 +1444,7 @@ async function openWhiteboardBoard(boardId, opts = null) {
   //: measures the nodes it is about to fit (a map node is `height: auto`, so
   //: its real size only exists once it is in the document).
   if (wbIsMap()) {
-    await wbRenderPhased();
+    await renderWhiteboard.parts.phases.open();
     await wbMapTidyFresh({ onlyStacked: true });
   }
   wbRestoreOrFrameBoard(boardId ?? null, Boolean(opts?.restore));
