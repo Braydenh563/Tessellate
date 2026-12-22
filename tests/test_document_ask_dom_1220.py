@@ -14,7 +14,7 @@ def test_the_panel_has_the_mode_control_and_the_thread_ids():
     panel = panel[: panel.index("</script>")]
     for ident in ("doc-ai-mode", "doc-ai-ask-block", "doc-ai-thread", "doc-ai-ask-head", "doc-ai-mode-help"):
         assert len(re.findall(rf'id="{ident}"', panel)) == 1, ident
-    assert re.search(r'id="doc-ai-mode"[^>]*class="segmented-control"', panel)
+    assert re.search(r'id="doc-ai-mode"[^>]*class="segmented-control seg-fill"', panel)
     assert 'name="doc-ai-mode" value="edit"' in panel and 'name="doc-ai-mode" value="ask"' in panel
     assert 'data-help-for="doc-ai-mode-help"' in panel
     thread = re.search(r'id="doc-ai-thread"[^>]*>', panel).group(0)

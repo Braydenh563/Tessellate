@@ -68,11 +68,7 @@ function drawSidebar() {
     if (!category) setLabel(name, `ph:stack ${label}`);
     else {
       name.textContent = label;
-      const dot = document.createElement("i");
-      dot.className = "ph category-row-dot ph-lead";
-      dot.setAttribute("aria-hidden", "true");
-      paintCategoryDot(dot, category);
-      name.prepend(dot);
+      name.prepend(categoryMark(category, "ph category-row-dot ph-lead"));
     }
     name.title = label;
     const badge = document.createElement("span");

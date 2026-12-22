@@ -38,7 +38,7 @@
       return;
     }
     const box = chipEl.getBoundingClientRect();
-    openMenuAtPoint(items, ariaLabel, x ?? box.left, y ?? box.bottom + 4);
+    openMenuAtPoint(items, ariaLabel, x ?? box.left, y ?? box.bottom + 4, null, x === undefined ? "start" : null);
     const menu = document.querySelector(".action-menu:not(.hidden)");
     if (menu) {
       //: The chip is the menu's opener as far as the closer is concerned: it is
@@ -72,9 +72,32 @@
         { label: "ph:folder-open Move to another category…", title: "Move this note to a different category", run: () => chooseNoteCategory([entry.id], name) },
         { label: "ph:copy-simple Also file under…", title: "Also show it in more categories", description: "Show this note in more categories too; the sorting leaves them alone", run: () => openNoteGroupsSheet(entry, "also") },
         { label: "ph:folders Add to a group…", title: "Gather this note with others by hand", run: () => openNoteGroupsSheet(entry, "groups") },
+        ...(name === "Uncategorised" || !categoryMeta.has(name) ? [] : [{ label: "ph:palette Colour and icon…", title: `Choose how ${name} looks`, group: "all", run: () => openCategoryLook([categoryMeta.get(name)]) }]),
         { label: "ph:sliders-horizontal Manage categories…", title: "Rename, merge, split, delete categories", description: "Rename, merge, split or delete categories", group: "all", run: () => openManageCategories(name) },
       ],
       `Category ${name}`
+    );
+  }
+
+  //: "Check this" (L-general-3201): why the app asks, the category it would try next, keep it, or the full choice.
+  //: `after` is told once an answer landed, for a surface that draws the note itself (the graph's panel).
+  async function openFilingCheckMenu(chipEl, entry, after = () => {}) {
+    if (entry.filing_choices === undefined) {
+      const got = await apiJson(`/entries/filing-offer/choices?ids=${entry.id}`, { silent: true }).catch(() => ({}));
+      entry.filing_choices = got[entry.id] || null;
+    }
+    const { check = "It is not sure where this goes.", categories = [] } = entry.filing_choices || {};
+    const answer = (run) => async () => (await run()) && after();
+    const choose = () => chooseNoteCategory([entry.id], entry.category);
+    openChipMenu(
+      chipEl,
+      [
+        { label: `ph:info ${check}`, title: categories[0]?.why || categoryWhyHere(entry), run: choose },
+        ...categories.map((c) => ({ lead: () => categoryMark(c.name), label: `File in ${c.name}`, title: `File it under ${c.name}`, description: c.why, run: answer(() => moveNotesToCategory([entry.id], c.name)) })),
+        { lead: () => categoryMark(entry.category), label: `Keep in ${entry.category}`, title: "It is right: do not ask again", run: answer(() => filingChoiceChips.keep(entry)) },
+        { label: "ph:folder-open Choose another category…", title: "Move this note to a different category", run: choose },
+      ],
+      "Check this filing"
     );
   }
 
@@ -96,5 +119,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { openCategoryChipMenu, openTagChipMenu });
+  Object.assign(window, { openCategoryChipMenu, openFilingCheckMenu, openTagChipMenu });
 })();

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.ai import commands, place_acts, slash, slash_make, slash_table
+from tessellate.ai import commands, help_page, place_acts, slash, slash_make, slash_table
 from tessellate.core.database import Category, Entry
 from tessellate.entry import manager
 from tests._app_js import app_js_text
@@ -187,7 +187,7 @@ def test_the_registry_the_guide_and_the_help_hold_the_new_commands(client, noteb
     assert slash.answer(notebook, "/clip not a link", NOW, typed_only=True) == slash_make.GUIDE["clip"]
     rows = {row["name"] for row in client.get("/chat/commands").json()["commands"]}
     assert set(new + slash_table.PLACES) <= rows
-    body = slash_table.make_topic()["body"]
+    body = help_page.flat(slash_table.make_topic()["body"])
     assert all(f"/{name}" in body for name in new + slash_table.PLACES) and "tagged idea" in body and len(body) < 1900
     for line in list(slash_make.GUIDE.values()) + list(place_acts.LINES.values()):
         assert "!" not in line and "\u2014" not in line and line[0].isupper()

@@ -88,6 +88,19 @@ async function dashActivityItems() {
   return dashActivity.items;
 }
 
+//: Newest first, and the same thing done to the same item in a row is one line: three saves of one document read
+//: "Edited, 3 times", not three rows of it.
+function dashActivityFold(items) {
+  const lines = [];
+  for (const item of [...items].reverse()) {
+    const last = lines.at(-1);
+    const times = item.snapshot || 1;
+    if (last && ["entity_type", "entity_id", "action", "actor"].every((key) => last[key] === item[key])) last.times += times;
+    else lines.push({ ...item, times });
+  }
+  return lines;
+}
+
 async function renderActivityWidget(body) {
   let items;
   try {
@@ -104,25 +117,20 @@ async function renderActivityWidget(body) {
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   const ul = document.createElement("ul");
   ul.className = "dash-list";
-  for (const item of [...items].reverse()) {
-    const entry = item.entity_type === "entry" || item.entity_type === "board" ? byId.get(item.entity_id) : null;
+  for (const item of dashActivityFold(items)) {
+    const entry = item.entity_type === "entry" ? byId.get(item.entity_id) : null;
     const noun = DASH_ACTIVITY_NOUNS[item.entity_type] || "Item";
-    const name = entry ? noteNamePlain(entry.content, 60) : "";
+    //: The feed names a document, a board and a reminder; a note is named by the notes list.
+    const name = entry ? noteNamePlain(entry.content, 60) : item.name;
     const verb = HISTORY_ACTION_WORDS[item.action] || item.action.replace(/_/g, " ");
-    //: A compacted run is one line, not a burst of edits (the feed's own
-    //: `snapshot` count says how many it stands for).
-    const run = item.snapshot ? ` (${item.snapshot} edits)` : "";
-    const who = historyActorLabel(item.actor);
-    const meta = [who, relativeTime(item.created_at)].filter(Boolean).join(" · ");
-    const open = entry && !entry.is_deleted
-      ? () => flashEntry(entry.id)
-      : item.entity_type === "document" && item.action !== "deleted"
-        ? () => {
-            switchTab("documents");
-            openDocument(item.entity_id);
-          }
-        : null;
-    const title = `${verb}${run}: ${name || noun.toLowerCase()}`;
+    //: Said once, with how many times (`dashActivityFold`; a compacted run counts as its `snapshot`).
+    const run = item.times > 1 ? `, ${item.times} times` : "";
+    const meta = [`${verb}${run}`, historyActorLabel(item.actor), relativeTime(item.created_at)].filter(Boolean).join(" · ");
+    const gone = item.action === "deleted" || item.action === "purged";
+    const opens = { document: openDocument, board: openWhiteboardBoard, reminder: flashReminder };
+    const open = entry && !entry.is_deleted ? () => flashEntry(entry.id)
+      : item.name && !gone ? () => opens[item.entity_type](item.entity_id) : null;
+    const title = name || (item.entity_type === "entry" ? "A note that is gone" : `Untitled ${noun.toLowerCase()}`);
     if (open) {
       dashActionRow(ul, { title, meta, hint: `Open this ${noun.toLowerCase()}`, onOpen: open });
       continue;
@@ -424,9 +432,9 @@ async function renderTensionsWidget(body) {
     ? [`${nounCount(counts.open, "disagreement")} to look at`, linked].filter(Boolean).join(", ") + "."
     : accepted
       ? `${nounCount(accepted, "place")} where your notes contradict each other.`
-      : "Nothing here can tell you where you changed your mind, until you look.";
+      : "Your notes have not been checked for disagreements yet.";
   //: A quiet hour (L-general-2321): nothing offered; the review button below still opens them all.
-  if (known?.quiet) blurb.textContent = "No disagreement is offered at this hour.";
+  if (known?.quiet) blurb.textContent = "Disagreements are not suggested during your quiet hours.";
   body.appendChild(blurb);
 
   if (pending.length) {

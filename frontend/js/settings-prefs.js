@@ -170,6 +170,7 @@ function renderAutonomousSettings() {
   $("pref-auto-caption-images").checked = prefsCache.auto_caption_images ?? true;
   $("pref-auto-read-image-text").checked = prefsCache.auto_read_image_text ?? true;
   $("pref-file-pasted-pictures").checked = prefsCache.file_pasted_pictures ?? false;
+  $("pref-category-icons").checked = prefsCache.category_icons_auto ?? true;
   $("pref-auto-tag").checked = prefsCache.auto_tag_enabled ?? true;
   $("pref-auto-link").checked = prefsCache.auto_link_enabled ?? true;
   $("pref-auto-dedupe").checked = prefsCache.auto_dedupe_enabled ?? true;

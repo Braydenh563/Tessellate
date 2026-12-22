@@ -467,6 +467,25 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   font-size: calc(var(--text-display) * 1.4);
 }
 
+/* On its own card the clock needs no second box around it. */
+.dash-widget .clock-only .clock-item {
+  padding: 0;
+  border-width: 0;
+  background: none;
+}
+
+/* One stopwatch is named by the widget's title; a second gives them names to tell apart. */
+.dash-widget .clock-only .clock-item:only-child {
+  position: relative;
+}
+.dash-widget .clock-only .clock-item:only-child > .clock-item-head {
+  position: absolute;
+  inset: 0 0 auto auto;
+}
+.dash-widget .clock-only .clock-item:only-child .clock-name {
+  display: none;
+}
+
 .clock-item.is-paused .clock-time {
   color: var(--muted);
 }

@@ -45,7 +45,8 @@ FEATURES: list[tuple[str, tuple[str, ...], str]] = [
     ("addresses", ("Copy app link", "same window"), "how do I copy a link to a note to open it in the app"),
     # Filing, tags and categories
     ("suggested-tags", ("+ tag",), "what are the plus tags on my note"),
-    ("filing-confidence", ("83%",), "what does the percentage mean on a note"),
+    # Intent moved (the owner, L-general-3201): a card shows Check this, not the number; the percentage is in the category's menu.
+    ("filing-confidence", ("Check this beside the category", "percentage"), "what does the percentage mean on a note"),
     ("filing-no-ai", ("notebook's words",), "how are notes filed without ai"),
     ("filing-stop", ("File it myself", "File by meaning"), "a note is stuck on filing"),
     ("tag-manager", ("Manage tags", "merge"), "how do I rename a tag everywhere"),

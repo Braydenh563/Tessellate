@@ -642,20 +642,13 @@
   }
 
   //: A group's head shows while one of its rows does (INBOX 1510(a)): a
-  //: line's Style tab has no Fill head over nothing. So does its More fold, and
-  //: so does its part of the panel's one help popover.
+  //: line's Style tab has no Fill head over nothing. So does its More fold.
   const WB_FMT_LIVE = "[data-fmt]:not([hidden]), .wb-fmt-commands:not([hidden])";
   function wbFmtShowGroups(panel) {
     for (const group of panel.querySelectorAll("[data-format-panel] .wb-fmt-group")) {
       group.hidden = !group.querySelector(WB_FMT_LIVE);
       for (const fold of group.querySelectorAll(".wb-fmt-more")) fold.hidden = !fold.querySelector(WB_FMT_LIVE);
     }
-    for (const group of panel.querySelectorAll(".wb-fmt-group")) {
-      const help = document.getElementById(`wb-fmt-help-${group.dataset.fmtGroup}`);
-      if (help) help.hidden = group.hidden || Boolean(group.closest(".wb-fmt-section")?.hidden);
-    }
-    const button = document.getElementById("wb-format-help");
-    if (button) button.hidden = ![...document.querySelectorAll("[data-fmt-help]")].some((part) => !part.hidden);
   }
 
   //: **Only the tabs with something in them** (a board with nothing selected has none, a picture has no Text):

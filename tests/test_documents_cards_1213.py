@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 from tests._app_js import frontend_text, index_html_text
+from tests._guide import guide
 
 CSS = Path(__file__).resolve().parent.parent / "frontend" / "css" / "library-lazy.css"
 
@@ -87,6 +88,4 @@ def test_the_cards_use_the_boards_grid_track_and_tokens_only() -> None:
 
 
 def test_the_help_names_the_switch() -> None:
-    html = index_html_text()
-    help_text = html[html.index('id="library-docs-help"') :][:2500]
-    assert "Rows" in help_text and "Cards" in help_text
+    assert "rows or cards, by the Rows and Cards buttons" in guide("library")

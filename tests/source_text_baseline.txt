@@ -980,7 +980,6 @@ test_sheet_modeless_resize.py
 test_shell_fixes.py
 test_shell_halfwindow.py
 test_shell_ux_1030.py
-test_shell_zoom_1111.py
 test_shortcut_chip_pencil.py
 test_shortcut_hints.py
 test_shortcuts_focus_s58.py

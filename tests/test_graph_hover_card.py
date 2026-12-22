@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 from tests._design import design_text
 from tests._js_scope import gc_frame, canvas_text
+from tests._guide import guide
 from tests._app_js import frontend_text, index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -114,8 +115,8 @@ def test_the_card_is_on_the_recipe_and_styled_with_tokens() -> None:
 
 
 def test_the_help_says_hover_shows_the_card() -> None:
-    help_panel = HTML[HTML.index('id="graph-help-panel"') :][:3400]
-    assert "dates" in help_panel and "Hover a note" in help_panel
+    #: The card opens with what a new person needs; the hover card is in the Guide topic (standing order 13).
+    assert "Hover a note for its dates, links" in guide("graph-controls")
 
 
 def test_the_card_closes_with_its_x_or_escape_and_stays_while_the_x_is_reached() -> None:

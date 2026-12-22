@@ -52,7 +52,7 @@ from collections.abc import Iterator
 from tessellate.core import clock
 from tessellate import SUPPORT_EMAIL
 from tessellate.ai.provider import ProviderError
-from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_lead, guide_outside, guide_table, guide_titles, guide_ways, help_title_keywords, help_words, presets, variants
+from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_lead, guide_outside, guide_table, guide_titles, guide_ways, help_page, help_title_keywords, help_words, presets, variants
 from tessellate.ai.guide_lead import help_sentences  # the sentence cutter, a leaf with the lead rules (G5)
 from tessellate.ai.help_topics_core import HELP_TOPICS  # the table, moved out whole (AI23)
 from tessellate.ai.help_words import normalise_keys as _normalise_keys  # a leaf: chords in one spelling
@@ -560,7 +560,7 @@ def system_answer(topics: list[dict], said: str = "", question: str = "") -> dic
     lines = ([said.strip()] if said.strip() else []) + [f"### {topic_title(first)}"]
     if meta.get("path"):
         lines.append(f"**Where:** {meta['path']}")
-    lines.append(first["body"])
+    lines.append(help_page.as_markdown(first["page"]))
     steps = meta.get("steps") or ()
     if steps:
         lines.append("\n".join(f"{n}. {step}" for n, step in enumerate(steps, 1)))
@@ -594,7 +594,7 @@ def help_listing() -> dict:
                     "title": topic_title(topic),
                     "path": TOPIC_META.get(topic_id, {}).get("path", ""),
                     "lead": TOPIC_LEADS.get(topic_id, ""),  # never prompt text (INBOX 1612)
-                    "body": topic["body"],
+                    "body": topic["page"],  # drawn as a page (help-page.js)
                     "find": help_words.find_words(topic["keywords"], topic_title(topic)),
                     "link": topic["badge"],
                     "image": image_for(topic_id),

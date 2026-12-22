@@ -47,6 +47,20 @@ def test_a_notebook_with_categories_files_no_more_wrongly(session):
     assert counts.get("wrong", 0) <= 1, counts
 
 
+def test_a_stray_word_does_not_hide_the_new_category(session):
+    """L-general-3480: "Ran 5k" shares a word with Shopping at 0.24, too weak to file, and that alone took the
+    Fitness offer away. A vote strong enough to file still offers nothing new."""
+    seed(session, "few")
+    for text, new in (("Ran 5k in 30 minutes", "Fitness"), ("Try the lentil soup recipe", "Cooking")):
+        call = lexical_filing.filing_call(session, text)
+        assert call.category is None and [name for name, _ in call.choices][0] == "Shopping", text
+        assert call.proposal is not None and call.proposal.name == new, text
+    counts = _counts(session)
+    #: Before: offered 8, offered_wrong 7.
+    assert counts.get("offered", 0) >= 10, counts
+    assert counts.get("offered_wrong", 0) <= 5, counts
+
+
 def test_a_gifts_category_takes_a_gift(session):
     """A sure match files itself."""
     manager.create_entry(session, "Scarf for Mum", category_name="Gifts")

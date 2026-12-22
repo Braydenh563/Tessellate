@@ -133,7 +133,15 @@ spacious reach everything. **Every margin, padding and gap is one of these.**
 | A card's edge and its content | `--card-pad-y`, `--card-pad-x` (`--panel-pad`, 12px) |
 
 **The floor between neighbours is `--space-1`**; only a joined group (a `.seg`, a split button) touches. The space
-around a group is larger than the space inside it. `scratchpad/ui-sweeps/spacing.js` measures both.
+around a group is larger than the space inside it. `scratchpad/ui-sweeps/gaps.js` measures the first on every surface,
+popover, dialog and disclosure (what touches, what hugs its box, whose focus ring a clip cuts); `spacing.js` the second.
+
+**The stack.** The children of a panel stand `--space-4` apart with nothing to write: a Settings page, a card, a
+dialog, a sheet, a help popover, an opened disclosure and any `.stack` get it from one rule (01-forms-settings.css). A
+column that lays out with flex or grid gets the same step as its `gap`. A new panel joins the rule's list or wears
+`.stack`; it does not give its children margins of their own. A group that needs more room sets its own margin; the two
+collapse, so the larger wins and nothing doubles. What is joined on purpose is named once, with its reason, in the
+sweep's `JOINED` and `ROWS`.
 
 A density rule never names a component. A size (a control's height, a target) is not spacing and does not take density.
 
@@ -273,6 +281,14 @@ Every list, panel and dialog has all six before it is finished.
 - A button is a verb and says what happens: "Move to bin", "Save look". Never "OK".
 - Say the thing, not the mechanism. An error says what to do next.
 - One line of help in place at most; the rest behind the `?` (`data-help-for`).
+- **The help card** (what a `?` opens) is read in ten seconds: one plain sentence that says what this is for, then at
+  most four rows, each a bold lead of two or three words and up to about twelve words, then "More in the guide", which
+  opens the topic at the right heading. Sixty words at most, no scrollbar at 390px. Rows go in the order a new person
+  needs them. Leave out what the screen already says. A semicolon or a bracket means it is two rows, or the guide's.
+- A key in a card is `<kbd data-keys="action">`, filled from the shortcut registry, never typed.
+- A `title` is one short phrase and its shortcut.
+- **A Guide topic** is a page: a sentence or two, then short headings over lists, the common job first. Every feature
+  is there; a card has only what a new person needs.
 - The app narrates; the model is "the AI" or "the model" and says "I" only in its own replies.
 
 ### Glossary: one word per thing

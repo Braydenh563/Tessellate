@@ -1086,6 +1086,7 @@ def improve_writing(
     model_manager: ModelManager,
     ollama: OllamaClient,
     custom_instruction: str = "",
+    first: str = "",
 ) -> str:
     """Return an improved version of `text` (proofread / rewrite / concise /
     custom). Raises OllamaError if the model is unavailable, the caller
@@ -1101,6 +1102,8 @@ def improve_writing(
     restated after it: last word wins for a model reading top to bottom, so
     a custom instruction that tried to talk the model into adding commentary
     still loses to the app's own constraint on the reply shape.
+
+    `first`, the text `text` is a version of, is sent as the turn before.
     """
     if mode == "custom" and custom_instruction:
         instruction = f'The user asked for this change: "{custom_instruction}"'
@@ -1110,13 +1113,10 @@ def improve_writing(
         f"You are a careful copy-editor. {instruction} Reply with ONLY the "
         "edited note text: no preamble, no quotes, no explanation."
     )
-    reply = ollama.chat(
-        model_manager.utility_model(),
-        [
-            {"role": "system", "content": system},
-            {"role": "user", "content": text},
-        ],
-    )
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": first or text}]
+    if first:
+        messages += [{"role": "assistant", "content": text}, {"role": "user", "content": custom_instruction}]
+    reply = ollama.chat(model_manager.utility_model(), messages)
     # Thinking models may reason first; content already has think-tags split.
     return reply["content"].strip()
 

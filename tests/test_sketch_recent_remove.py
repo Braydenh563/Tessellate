@@ -11,6 +11,8 @@ follows. Since 2026-12-22 the row is "Yours" and lives in sketch-colour.js.
 import re
 from pathlib import Path
 
+from tests._guide import guide
+
 ROOT = Path(__file__).resolve().parents[1]
 PAD = (ROOT / "frontend" / "js" / "sketch-pad.js").read_text(encoding="utf-8")
 COLOUR = (ROOT / "frontend" / "js" / "sketch-colour.js").read_text(encoding="utf-8")
@@ -59,6 +61,6 @@ def test_remove_button_shows_on_hover_and_focus_and_a_finger_has_the_picker():
 
 
 def test_the_pad_help_says_how():
-    colours = PAD[PAD.index('["Colours", ') :]
-    colours = colours[: colours.index("]")]
+    #: The pad's own card says the first four things; this is on the Guide's page for it (standing order 13).
+    colours = guide("quick-sketch").split("## Colours", 1)[1].split("## ", 1)[0]
     assert "Delete" in colours and "Yours" in colours

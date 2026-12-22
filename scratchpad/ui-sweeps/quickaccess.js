@@ -33,7 +33,8 @@ const check = (label, ok, detail = '') => {
     await page.waitForTimeout(800);
   };
   const clickMenu = async (scope, text) => {
-    await page.keyboard.press('Escape');
+    //: Only with a menu open: with none, Escape leaves Edit layout.
+    if (await page.locator('.menu-item:visible').count()) await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     //: Scrolled to first and let settle: Playwright's own scroll-to-click on a
     //: phone's sideways row fires a scroll event that closes a menu opened in
@@ -55,9 +56,9 @@ const check = (label, ok, detail = '') => {
   await shot('default');
 
   // Customise.
-  await clickMenu('#dash-customise', 'Edit quick access');
+  await clickMenu('#dash-quicklinks .launch-head', 'Edit quick access');
   check('editing: five wrapped tiles + add', (await page.locator('.quick-edit-tile').count()) === 5 && (await page.locator('.quick-edit-add').count()) === 1);
-  check('count shown', (await page.textContent('.launch-count')) === '5 of 8');
+  check('count shown', (await page.textContent('.launch-count')) === '5 of 8 tiles');
   await shot('editing');
 
   // Add from the manager (INBOX 524: a checklist dialog with one Done, no
@@ -71,7 +72,7 @@ const check = (label, ok, detail = '') => {
   check('manager leaves out existing tiles from More commands',
     (await page.locator('ul[aria-label="More commands"] .note-picker-text', { hasText: /^New note$/ }).count()) === 0);
   await shot('picker');
-  await page.fill('.quick-pick-search', 'graph');
+  await page.fill('.quick-pick-search input', 'graph');
   await page.waitForTimeout(200);
   const first = await page.locator('ul[aria-label="More commands"] .note-picker-text').first().textContent();
   await page.locator('ul[aria-label="More commands"] .note-picker-row').first().click();
@@ -110,7 +111,7 @@ const check = (label, ok, detail = '') => {
   check('removed', !now.includes('Sketch') && now.length === 5, now.join('|'));
 
   // Done, then reload: the arrangement is stored.
-  await page.locator('.launch-done').click();
+  await page.locator('#dash-edit').click();
   await page.waitForTimeout(400);
   check('done leaves editing', (await page.locator('.quick-edit-tile').count()) === 0);
   const arranged = (await labels()).join('|');
@@ -134,14 +135,14 @@ const check = (label, ok, detail = '') => {
   await go();
 
   // Reset.
-  await clickMenu('#dash-customise', 'Reset quick access');
+  await clickMenu('#dash-quicklinks .launch-head', 'Reset quick access');
   check('reset', (await labels()).join('|') === 'New note|Ask your notes|Sketch|Remind me|New meeting', (await labels()).join('|'));
 
   // Eight at most.
   await page.evaluate(async () => { prefsCache = await apiJson('/preferences', { method: 'PUT', body: JSON.stringify({ dashboard_quick_access: ['new-note', 'ask-ai', 'sketch', 'remind-me', 'meeting-notes', 'tab:graph', 'tab:timeline', 'tab:library'] }) }); });
   await go();
   check('eight tiles', (await labels()).length === 8, (await labels()).join('|'));
-  await clickMenu('#dash-customise', 'Edit quick access');
+  await clickMenu('#dash-quicklinks .launch-head', 'Edit quick access');
   //: The add tile stays at eight (it opens the manager, which is also where a
   //: tile is taken off), and the manager refuses a ninth in its own words.
   await page.locator('.quick-edit-add').click();
@@ -156,7 +157,7 @@ const check = (label, ok, detail = '') => {
   await page.waitForTimeout(300);
   check('no horizontal overflow', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   await shot('eight');
-  await page.locator('.launch-done').click();
+  await page.locator('#dash-edit').click();
   await page.waitForTimeout(300);
   await shot('eight-done');
   const box = await page.evaluate(() => {

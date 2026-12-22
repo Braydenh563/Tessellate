@@ -41,9 +41,8 @@ def test_every_named_reader_is_wrapped():
         pdfpages._count_pages,
         pdfpages._render_all,
         pdfpages._draw_page,
-        ocr.extract_text,
-        ocr.extract_region_text,
-        ocr.extract_regions,
+        ocr._read_text,
+        ocr._read_regions,
     ):
         assert hasattr(fn, "__wrapped__"), f"{fn.__name__} parses an upload in the server process"
 

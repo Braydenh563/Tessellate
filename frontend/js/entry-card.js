@@ -315,7 +315,6 @@
     if (!(entry.category === "Uncategorised" && entry.filing_state !== "pending" && !entry.user_filed && categoryChip)) return;
     categoryChip.classList.add("review", "held-mark");
     categoryChip.querySelector(".ph-text").textContent = "Needs a category";
-    categoryChip.style.setProperty("--category-dot", "var(--warn)");
     categoryChip.title = "Nothing could file it yet";
     if (categoryChip.hasAttribute("aria-label")) categoryChip.setAttribute("aria-label", "Needs a category: move or manage");
   }
@@ -915,39 +914,19 @@
     const alarms = reminderCountChip(entry, options);
     if (alarms) meta.appendChild(alarms);
 
-    // "AI 0%: check this" warns about the AI's filing, so only where the AI filed: on a note you filed, or one saved with no AI, it accused a good note.
-    const aiDidFile = entry.ai_confidence > 0 && !entry.user_filed;
-    // Plain words on hover: "confidence" is jargon, and the number alone does not say what it is about.
-    const confidenceHint = "Atlas's estimate that it picked the right category. Low, so worth a look.";
-    //: A confident score is quiet text beside the category (INBOX 440); a low
-    //: one is the warn mark, because that one is a request to check.
+    //: A sure filing says nothing; an unsure one asks, beside the category (L-general-3201). The number is in the
+    //: category's own menu and History, for who wants it.
     const categoryChip = meta.querySelector(".chip.category");
-    if (aiDidFile && categoryChip && entry.ai_confidence >= REVIEW_THRESHOLD) {
-      categoryChip.title = `Filed by Atlas, ${entry.ai_confidence}% sure`;
-      const byWords = entry.filing_state === "words";
-      const who = byWords ? "your notebook's words" : "Atlas";
-      if (byWords) categoryChip.title = `Filed from your words, ${entry.ai_confidence}% sure`;
-      const sure = chip(`${byWords ? "ph:text-aa" : "ph:sparkle"} ${entry.ai_confidence}%`, "item-fact filing-sure");
-      sure.title = "How sure the filing was";
-      sure.setAttribute("aria-label", `Filed by ${who}, ${entry.ai_confidence}% sure`);
-      categoryChip.after(sure);
-    }
-    const confidenceChip = aiDidFile && entry.ai_confidence < REVIEW_THRESHOLD
-      ? // Low confidence from a real attempt, worth a human look (Phase 3).
-        //: A words filing is only this low once an edit took its words away (L-general-616).
-        chip(`ph:warning ${entry.filing_state === "words" ? "Words" : "AI"} ${entry.ai_confidence}%: check this`, "review")
-      : null;
-    if (confidenceChip) confidenceChip.title = entry.filing_state === "words" ? "Edited since filing: check category" : confidenceHint;
-    // Flash the badge once when this note's confidence just changed (user request); the category when the score is in its tooltip.
-    const flashed = confidenceChip || categoryChip;
+    const checkChip = filingChoiceChips.check(entry, options);
+    if (checkChip) categoryChip ? categoryChip.after(checkChip) : meta.appendChild(checkChip);
+    // Flash once when a re-read moved this note or changed its verdict (user request).
+    const flashed = checkChip || categoryChip;
     if (flashed && entry.id === flashConfidenceId) {
       flashed.classList.add("badge-flash");
       flashConfidenceId = null;
     }
-    //: Beside the category, as the high score is: how sure leads the line.
-    if (confidenceChip) categoryChip ? categoryChip.after(confidenceChip) : meta.appendChild(confidenceChip);
     heldCategoryMark(entry, categoryChip);
-    filingChoiceChips(entry, categoryChip, rowOn, options);
+    filingChoiceChips(entry, checkChip || categoryChip, rowOn, options);
 
     // The documents this note feeds: notes and documents are separate on purpose; this says they are about the same one.
     for (const doc of entry.documents || []) {
@@ -1350,26 +1329,8 @@
     const row = document.createElement("div");
     //: `.night-questions-row` is the wrapping line of small buttons this is.
     row.className = "row night-questions-row entry-review";
-    const set = async (accepted) => {
-      await apiJson(`/entries/${entry.id}/filing`, { method: "POST", body: JSON.stringify({ accepted }) });
-      for (const e of allEntries) if (e.id === entry.id) e.user_filed = accepted;
-      renderEntries();
-    };
     const where = entry.category || "Uncategorised";
-    const accept = smallButton("ph:check Accept", `Keep it in ${where}`, async () => {
-      try {
-        await set(true);
-      } catch (error) {
-        toast(error.message, true);
-        return;
-      }
-      const message = `Kept in ${where}.`;
-      const action = pushUndo(message, () => set(false), () => set(true));
-      toastAction(message, "Undo", async () => {
-        settleUndoFromToast(action);
-        await set(false).catch((error) => toast(error.message, true));
-      });
-    });
+    const accept = smallButton("ph:check Accept", `Keep it in ${where}`, () => filingChoiceChips.keep(entry));
     const refile = smallButton("ph:folder-open Refile…", `Now in ${where}; choose another`, () => chooseNoteCategory([entry.id], entry.category));
     const split = smallButton(
       "ph:scissors Split…",

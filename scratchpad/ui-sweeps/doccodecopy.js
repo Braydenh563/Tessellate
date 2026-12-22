@@ -88,13 +88,13 @@ const DOC = [
     JSON.stringify(read.langs)
   );
   //: Each bar also carries the wrap toggle (markdown.js `wrapToggle`; DESIGN.md, the card head:
-  //: "Wrapping is an icon toggle in the shell, beside Copy"), so three buttons a block.
-  ok("with a Copy and a Save on each", read.copies === 6 && read.icons.filter((c) => c === "ph-copy").length === 2 && read.icons.filter((c) => c === "ph-download-simple").length === 2, `${read.copies} buttons`);
+  //: "Wrapping is an icon toggle in the shell, beside Copy"), so three buttons a block, and a Python block a Run.
+  ok("with a Copy and a Save on each", read.copies === 7 && read.icons.filter((c) => c === "ph-copy").length === 2 && read.icons.filter((c) => c === "ph-download-simple").length === 2, `${read.copies} buttons`);
   //: The fault this probe actually found. A label that is nothing but words
   //: leaves no `i.ph` behind, so counting the icons is the measurement.
   ok(
     "both buttons are drawn with the app's own icons",
-    JSON.stringify(read.icons) === JSON.stringify(["ph-text-align-left", "ph-copy", "ph-download-simple", "ph-text-align-left", "ph-copy", "ph-download-simple"]),
+    JSON.stringify(read.icons) === JSON.stringify(["ph-text-align-left", "ph-play", "ph-copy", "ph-download-simple", "ph-text-align-left", "ph-copy", "ph-download-simple"]),
     JSON.stringify(read.icons)
   );
   ok(

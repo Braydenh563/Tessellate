@@ -189,4 +189,4 @@ def test_help_moves_with_the_panel():
     more = help_more_text()
     assert "Pop out" in chat + more
     assert 'data-help-for' in PANEL or "dataset.helpFor" in PANEL
-    assert 'id = "appearance-panel-help"' in PANEL
+    assert 'helpCard("appearance-panel-help"' in PANEL

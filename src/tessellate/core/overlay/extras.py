@@ -733,8 +733,10 @@ class Extras:
     def life(self, now: float) -> None:
         """Now and then, while it stands with nothing else to do, it does something in place. Asked every tick: a
         tick that is not a free stand (a trip, a card, a stall of the clock) holds the next one back, so an act never
-        starts the instant the figure is free again."""
+        starts the instant the figure is free again. Calm and Still rest here: the engine's `_rests` has their say."""
         e = self.e
+        if e.settled:
+            return
         if self.act_ready is None or now - self.seen_at > LIFE_STALL:
             self.act_ready = now + self.rng.uniform(*LIFE_EVERY)
         self.seen_at = now

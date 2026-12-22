@@ -179,6 +179,7 @@ function fillCategoryOptions(select, selected) {
     const option = document.createElement("option");
     option.value = name;
     option.textContent = name;
+    option.dataset.category = name;
     if (name === selected) option.selected = true;
     select.appendChild(option);
   }
@@ -298,11 +299,10 @@ const TAG_COUNT_RE = /^tags:(<=|>=|<|>|=)?(\d+)$/;
 
 //: The review queue (WORLD_CLASS_PLAN section 17, row 1): the janitor was
 //: unsure, or left the note in Uncategorised, and nobody has decided since.
-//: The server's `review_queue_count` is the same rule.
+//: The server's `review_queue_count` is the same rule, and `filing_check` its verdict.
 function entryNeedsReview(entry) {
   if (!entry || entry.user_filed || entry.is_draft || entry.is_board || entry.filing_state === "pending") return false;
-  const unsure = entry.ai_confidence > 0 && entry.ai_confidence < REVIEW_THRESHOLD;
-  return unsure || !entry.category || entry.category === "Uncategorised";
+  return !!entry.filing_check || !entry.category || entry.category === "Uncategorised";
 }
 
 //: **The Notes tab, filtered, from anywhere.** The palette's "Show untagged

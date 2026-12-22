@@ -103,6 +103,7 @@
       rows.push({
         group: "Categories",
         label: `ph:folder Go to category: ${name}`,
+        category: name,
         about: `${n} ${n === 1 ? "note" : "notes"}`,
         run: paletteLater(() => paletteGoToCategory(name)),
       });

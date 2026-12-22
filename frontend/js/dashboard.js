@@ -563,13 +563,12 @@ async function renderDashSubmessage() {
       bit.dataset.bit = kind;
       bit.textContent = (i && kind !== "patterns" ? " · " : "") + (i < bits.length - 1 ? text.replace(/(?<!\.)\.$/, "") : text); //: no ". · Pattern" (owner 2026-12-13)
       if (whole) bit.title = whole;
-      //: B84: its words open its notes; its ⋯ asks if it is right (dash-day.js).
+      //: B84: its words open its notes, the words after them ask if it is right (dash-day.js).
       if (kind === "patterns") dashPatternBit(bit, pattern);
       if (kind === "first") refreshAiGreeting.firstNote(bit);
       return bit;
     })
   );
-  refreshAiGreeting.mountMenu?.(); // its rows for the last pattern go with it
 }
 
 //: The hero from what is here already, with nothing asked for: the cached greeting (or the handwritten one, until a new
@@ -1233,9 +1232,8 @@ function dashDensityChosen() {
 //: canvas of that many pixels: scaling the holder would either leave an 80px box
 //: around a 48px drawing or resample the canvas. 0 means the level does not
 //: carry it at all, and the CSS hides the holder to match.
-//: Full is about the height of the words beside it: at 46px it was 41% of them and read as squeezed into the corner
-//: (the owner, 2026-12-22, with a screenshot).
-const DASH_EMBLEM_SIZE = { full: 80, compact: 48, focused: 0 };
+//: The size it is drawn at: the most the level shows. css/01-forms-settings.css shows it as tall as the words beside it.
+const DASH_EMBLEM_SIZE = { full: 96, compact: 56, focused: 0 };
 
 //: **The dashboard has drawn its banner at least once.** Set by the render,
 //: read by the density switch, because the switch used to ask whether a canvas
@@ -1484,7 +1482,6 @@ async function saveQuickTints(tints) {
 
 //: True while the row is being arranged: the editing view and its picker are
 //: quick-access.js (lazy: only a person who customises pays for it).
-let quickEditing = false;
 
 //: **The note you were last in**, the menu's Continue row (INBOX 60). Most
 //: recently *touched*, where touching is opening or editing, and not created.
@@ -1549,19 +1546,17 @@ function dashMoreItems(entries) {
   for (const link of recentSkillLinks()) {
     // The full name is in the title; the row says when it last ran, which is
     // the question asked before spending a model call (INBOX 60).
-    items.push({ ...row(link, "skills"), title: `Run \u201c${link.skillName}\u201d in the chat. ${link.hint}` });
+    items.push({ ...row(link, "resume"), title: `Run \u201c${link.skillName}\u201d in the chat. ${link.hint}` });
   }
-  items.push({ label: "ph:lightning All skills\u2026", title: "Every skill, in the chat's skill picker", group: "skills", run: () => switchTab("chat") });
+  items.push({ label: "ph:lightning All skills\u2026", title: "Every skill, in the chat's skill picker", group: "find", run: () => switchTab("chat") });
   for (const link of QUICK_GO) items.push(row(link, "find"));
   return items;
 }
 
-//: **Arranging the page is its own control, beside the ⋯** (INBOX 488, the
-//: owner: "confusing to have the widget management stuff in the meatball menu
-//: button above the meatball menu button which covers the quick access"). The
-//: ⋯ is for doing (Continue, skills, Tools & features, Commands); Customise is
-//: for arranging this page (view, widgets, layout and the Quick access row,
-//: whose own ⋯ it replaces), so one menu no longer opens over the other.
+//: **Arranging the page is its own control, beside the ⋯** (INBOX 488): the ⋯
+//: is for doing, Customise for this page's view, widgets and layout. The Quick
+//: access tiles' rows are in that row's own ⋯ (`dashQuickItems`,
+//: app-features.js) and nowhere else (owner, 2026-12-22: an overloaded menu).
 //: Below 600 the view is not offered: a phone's Full is already compact.
 function dashCustomiseItems() {
   const items = [];
@@ -1571,7 +1566,6 @@ function dashCustomiseItems() {
     const current = document.getElementById("tab-dashboard")?.dataset.density || dashDensity();
     items.push({
       label: "ph:layout View",
-      group: "page",
       items: DASH_DENSITIES.map((value) => ({
         label: `${current === value ? "ph:check" : "ph:dot-outline"} ${DASH_VIEW_LABELS[value]}`,
         title: `Show the dashboard ${DASH_VIEW_LABELS[value].toLowerCase()}`,
@@ -1582,11 +1576,10 @@ function dashCustomiseItems() {
       })),
     });
   }
-  items.push({ label: "ph:squares-four Widgets\u2026", title: "Add, remove or widen any widget", group: "page", run: () => $("dash-widgets-open").click() });
+  items.push({ label: "ph:squares-four Widgets\u2026", title: "Add, remove or widen any widget", run: () => $("dash-widgets-open").click() });
   items.push({
     label: dashEditMode ? "ph:check Done editing" : "ph:arrows-out-cardinal Edit layout",
-    title: "Move, widen and remove widgets", description: "Move, widen and remove the widgets on this page",
-    group: "page",
+    title: "Arrange the tiles and widgets", description: "Move, widen and remove the Quick access tiles and the widgets on this page",
     run: () => $("dash-edit").click(),
   });
   //: The way back from Get started's Hide or Mark all as done (INBOX 1301 D3).
@@ -1594,28 +1587,9 @@ function dashCustomiseItems() {
     items.push({
       label: "ph:list-checks Show first steps",
       title: "Show the first steps card", description: "The first steps card, as it was",
-      group: "page",
       run: () => lazyScript("/js/first-run.js").then(() => getStartedShow()),
     });
   }
-  items.push({ label: "ph:pencil-simple Edit quick access", title: "Edit the Quick access tiles", description: "Add, remove and reorder the Quick access tiles", group: "quick", run: () => { quickEditing = true; renderQuickLinks(); } });
-  //: The colours alone, keeping the tiles (INBOX 603, the owner: "reset the
-  //: highlights on the quick access back to default or at least the first
-  //: one being auto highlighted"). Only when one has been chosen.
-  if (Object.keys(prefsCache?.dashboard_quick_tints || {}).length) {
-    items.push({
-      label: "ph:palette Reset highlights",
-      title: "Reset the tile highlights", description: "No colours chosen: the first tile is highlighted again",
-      group: "quick",
-      run: async () => { await saveQuickTints({}); renderQuickLinks(); renderDashMore(); },
-    });
-  }
-  items.push({
-    label: "ph:arrow-counter-clockwise Reset quick access",
-    title: "Reset the Quick access tiles", description: "Back to New note, Ask your notes, Sketch, Remind me and New meeting, the first highlighted",
-    group: "quick",
-    run: async () => { await saveQuickAccess([]); await saveQuickTints({}); renderQuickLinks(); },
-  });
   return items;
 }
 
@@ -1628,7 +1602,14 @@ async function renderDashMore() {
   if (!host) return;
   const serial = ++dashMoreSerial;
   const custom = $("dash-customise");
-  if (custom) {
+  //: Refilled in place once drawn: a new opener on every draw dropped the focus of the dialog it had opened to the page.
+  const refill = (wrap, items) => {
+    const menu = wrap?.querySelector(".action-menu");
+    menu?.replaceChildren();
+    if (menu) kebabMenu.rows(menu, items);
+    return Boolean(menu);
+  };
+  if (custom && !refill(custom, dashCustomiseItems())) {
     const menu = kebabMenu(dashCustomiseItems(), "Customise the dashboard");
     const opener = menu.querySelector("button");
     //: The word in its own span so a phone can keep only the glyph.
@@ -1642,7 +1623,7 @@ async function renderDashMore() {
     opener.classList.add("ghost");
     custom.replaceChildren(menu);
   }
-  const build = (entries) => host.replaceChildren(kebabMenu(dashMoreItems(entries), "More actions"));
+  const build = (entries) => refill(host, dashMoreItems(entries)) || host.replaceChildren(kebabMenu(dashMoreItems(entries), "More actions"));
   build(entriesEverLoaded ? allEntries : []);
   if (entriesEverLoaded) return;
   const entries = await dashEntries().catch(() => []);

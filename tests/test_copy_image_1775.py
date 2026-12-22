@@ -23,6 +23,7 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import frontend_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -187,7 +188,7 @@ def test_every_surface_reaches_the_one_helper():
     assert "copyPictureNow();" in lightbox
     #: The viewer's Ctrl+C is the picture's only while nothing is selected or typed in.
     assert re.search(r'e\.key !== "c".*typing\(e\.target\).*getSelection', lightbox)
-    assert "Ctrl+C copies the picture" in lightbox
+    assert "Ctrl+C (copy the picture)" in guide("image-viewer")
 
 
 def test_the_helper_lives_in_the_lazy_file_and_boot_only_warms_it():

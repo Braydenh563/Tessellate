@@ -17,6 +17,7 @@ from pathlib import Path
 from tests._js_scope import unwrapped
 
 import pytest
+from tests._guide import guide
 
 CARDS = unwrapped((Path(__file__).resolve().parent.parent / "frontend" / "js" / "entry-card.js").read_text(encoding="utf-8"))
 
@@ -57,5 +58,4 @@ def test_the_count_follows_a_replaced_or_longer_list():
 def test_the_chip_title_carries_it_and_the_help_says_so():
     assert "const carrying = tagAddChipKind.carrying(tag);" in CARDS
     assert "notes carry" in CARDS
-    guide = (Path(__file__).resolve().parent.parent / "src" / "tessellate" / "ai" / "help_topics_more_mid.py").read_text(encoding="utf-8")
-    assert "hover a tag chip on a note card to see how" in guide
+    assert "Hover a tag chip on a note card to see how many notes carry it" in guide("tag-manager")

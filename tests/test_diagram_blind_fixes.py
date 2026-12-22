@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from tests._app_js import index_html_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -28,10 +29,9 @@ def test_chosen_row_does_not_spend_its_width_on_connect_words():
     assert '.dgm-block[aria-selected="true"] > .dgm-card .dgm-connect .ph-text' not in CSS
 
 
-def test_document_help_names_the_diagram():
-    start = INDEX.index('id="doc-dock-help"')
-    body = INDEX[start : start + 6000]
-    assert "A diagram (.mmd) opens the builder" in body and "exclamation mark" in body
+def test_the_guide_names_the_diagram_file_and_how_to_embed_one():
+    assert "a .mmd diagram opens the builder" in guide("documents-toolbar")
+    assert "![[name]]" in guide("diagram-elsewhere") and "exclamation mark" in guide()
 
 
 def test_the_walkthrough_names_the_first_block_and_stays_with_ticks_until_the_first_arrow():

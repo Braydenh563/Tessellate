@@ -69,7 +69,7 @@ BOUNDED = {
     "/graph/match": "ids only, capped at 5,000 matches",
     "/graph/path": "one path between two notes",
     "/insights/on-this-day": "the first five matches, read as five",
-    "/insights/sky": "at most 24 notes in each of eight categories, cut in the query",
+    "/insights/sky": "at most 96 notes in each of 24 categories, cut in the query",
     "/insights/stats": "per category, and categories are few by design",
     "/insights/tag-cloud": "the top sixty tags",
     "/learned/export": "an export, read whole on purpose, capped at 10,000 facts",

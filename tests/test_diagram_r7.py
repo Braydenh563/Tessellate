@@ -39,7 +39,7 @@ def test_canvas_and_blocks_are_two_layouts_of_the_one_rendered_view():
     setter = DOCS[DOCS.index("function setDocView(") :]
     setter = setter[: setter.index("\n}\n")]
     assert "docViewState.layout" in setter
-    preview = DOCS[DOCS.index("function renderDocPreview() {") :]
+    preview = DOCS[DOCS.index("function docPreviewDiagram(") :]
     preview = preview[: preview.index("\n}\n")]
     assert "dgmLayout" in preview
     assert '[data-dgm-layout="canvas"]' in CSS and '[data-dgm-layout="blocks"]' in CSS
