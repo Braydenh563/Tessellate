@@ -70,7 +70,7 @@ const check = (name, ok, detail) => {
     });
     check('a press scrolls the pane, the dock stays at the top, the head is clear of it, focus lands on it',
       after.scrollTop > 200 && after.stuck && after.headBelowDock && after.focusOnHead, after);
-    check('the group you are in is marked (and the jump list follows)', after.current === after.last && /^tools#\d+$/.test(after.jumpValue || ''), after);
+    check('the group you are in is marked (and the jump list names the pane)', after.current === after.last && (!phone || after.jumpValue === 'tools'), after);
     // Scrolled back to the top by hand, the first group is the marked one.
     await page.evaluate(() => { const s = document.querySelector('#settings-modal .modal-content'); s.dispatchEvent(new WheelEvent('wheel')); s.scrollTop = 0; });
     await page.waitForTimeout(400);

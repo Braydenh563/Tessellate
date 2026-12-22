@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10395, frontend ids 3118, CSS sections 559, backend routes 891, backend modules 16450, test files 5006, tests 32924, plan headings 683, app scripts 44, boot scripts 59, script files 675.
+Counts: frontend functions 10395, frontend ids 3118, CSS sections 559, backend routes 891, backend modules 16450, test files 5007, tests 32925, plan headings 683, app scripts 44, boot scripts 59, script files 675.
 
 ## Frontend functions (10395)
 
@@ -9843,21 +9843,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `findSettings` | frontend/js/settings-find.js:213 |
-| `helpAlternation` | frontend/js/settings-find.js:765 |
-| `helpApplySearch` | frontend/js/settings-find.js:898 |
-| `helpEmphasis` | frontend/js/settings-find.js:771 |
-| `helpFill` | frontend/js/settings-find.js:792 |
-| `helpMarks` | frontend/js/settings-find.js:805 |
-| `helpMatches` | frontend/js/settings-find.js:882 |
-| `helpQueryTerms` | frontend/js/settings-find.js:875 |
-| `helpSearchBind` | frontend/js/settings-find.js:956 |
-| `helpTopicLink` | frontend/js/settings-find.js:733 |
-| `helpTopicPaint` | frontend/js/settings-find.js:819 |
-| `helpTopicRow` | frontend/js/settings-find.js:841 |
-| `helpTopicsDrop` | frontend/js/settings-find.js:724 |
+| `helpAlternation` | frontend/js/settings-find.js:762 |
+| `helpApplySearch` | frontend/js/settings-find.js:895 |
+| `helpEmphasis` | frontend/js/settings-find.js:768 |
+| `helpFill` | frontend/js/settings-find.js:789 |
+| `helpMarks` | frontend/js/settings-find.js:802 |
+| `helpMatches` | frontend/js/settings-find.js:879 |
+| `helpQueryTerms` | frontend/js/settings-find.js:872 |
+| `helpSearchBind` | frontend/js/settings-find.js:953 |
+| `helpTopicLink` | frontend/js/settings-find.js:730 |
+| `helpTopicPaint` | frontend/js/settings-find.js:816 |
+| `helpTopicRow` | frontend/js/settings-find.js:838 |
+| `helpTopicsDrop` | frontend/js/settings-find.js:721 |
 | `openSettingRow` | frontend/js/settings-find.js:280 |
-| `renderCredits` | frontend/js/settings-find.js:978 |
-| `renderHelpTopics` | frontend/js/settings-find.js:1026 |
+| `renderCredits` | frontend/js/settings-find.js:975 |
+| `renderHelpTopics` | frontend/js/settings-find.js:1023 |
 | `renderSettingResults` | frontend/js/settings-find.js:329 |
 | `settingNearAdd` | frontend/js/settings-find.js:345 |
 | `settingQueryAlts` | frontend/js/settings-find.js:194 |
@@ -9870,15 +9870,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `settingRowsWarm` | frontend/js/settings-find.js:129 |
 | `settingRowsWarmSoon` | frontend/js/settings-find.js:164 |
 | `settingVocab` | frontend/js/settings-find.js:180 |
-| `settingsIndexBuild` | frontend/js/settings-find.js:564 |
-| `settingsIndexClear` | frontend/js/settings-find.js:531 |
+| `settingsIndexBuild` | frontend/js/settings-find.js:561 |
+| `settingsIndexClear` | frontend/js/settings-find.js:524 |
 | `settingsIndexGo` | frontend/js/settings-find.js:448 |
 | `settingsIndexHeads` | frontend/js/settings-find.js:410 |
-| `settingsIndexJump` | frontend/js/settings-find.js:539 |
+| `settingsIndexJump` | frontend/js/settings-find.js:532 |
 | `settingsIndexList` | frontend/js/settings-find.js:440 |
 | `settingsIndexMark` | frontend/js/settings-find.js:494 |
 | `settingsIndexOffset` | frontend/js/settings-find.js:434 |
-| `settingsIndexWatchSection` | frontend/js/settings-find.js:679 |
+| `settingsIndexWatchSection` | frontend/js/settings-find.js:676 |
 | `settingsNavFollow` | frontend/js/settings-find.js:473 |
 | `settingsPaneTitleHead` | frontend/js/settings-find.js:426 |
 
@@ -40607,7 +40607,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32924)
+## Tests (32925)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44683,6 +44683,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_import_privacy_h3.py | 2 |
 | tests/test_settings_index_layout_free.py | 2 |
 | tests/test_settings_jump_lazy_l516.py | 2 |
+| tests/test_settings_jump_names_pane.py | 1 |
 | tests/test_settings_kept_rendered_1108.py | 3 |
 | tests/test_settings_lag_1696.py | 5 |
 | tests/test_settings_nav_fold.py | 5 |

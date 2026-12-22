@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings on a phone: the jump list names the pane you are on; it showed the group being read, cut off ("What it learned ..." on Adapt to me). Its group rows still jump there.
 - Adapt to me: the answer style picker opens on "Pick one", not on "Pirate talk".
 - Adapt to me: focus stays on the changed row, or in the add box, after Add, Suggest more or less often, Edit, Remove and Reset.
 - Adapt to me: a word you typed in says you added it, and a pace, answer length, default, style or filing rule you set yourself says so.

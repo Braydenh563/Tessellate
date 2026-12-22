@@ -518,13 +518,6 @@
       for (const other of links) if (other !== link) other.removeAttribute("aria-current");
       link.setAttribute("aria-current", "location");
     }
-    //: The phone's jump list follows the group you are reading.
-    const jump = document.getElementById("settings-jump");
-    const value = `${name}#${current}`;
-    if (jump && jump.value !== value && jump.querySelector(`option[value="${CSS.escape(value)}"]`)) {
-      jump.value = value;
-      window.echoSettingsPaneTitle?.(jump);
-    }
   }
 
   //: Take the groups out of the sidebar and the jump list.
@@ -553,6 +546,10 @@
     jump._groupsWired = true;
     jump.addEventListener("change", () => {
       const [pane, at] = jump.value.split("#");
+      //: The closed list names the pane, never a group: Adapt to me's first one, cut off at 390, read as the "What
+      //: it learned" pane. Back before the head is measured, so the pane's echoed title is hidden for that reading.
+      jump.value = pane;
+      window.echoSettingsPaneTitle?.(jump);
       const link = settingsIndexList(pane)?.querySelectorAll(".settings-nav-group")[Number(at)];
       if (link) settingsIndexGo(pane, link._head);
     });

@@ -61,10 +61,11 @@ def test_the_sidebar_scroller_the_marker_follows_is_found_once():
     assert body.index("settingsNavFollow.box?.contains(link)") < body.index("nearestScrollParent(link)")
 
 
-def test_the_marker_finds_the_jump_list_by_id_each_frame():
+def test_the_marker_leaves_the_jump_list_alone():
+    """Was: finds it by id, never by querySelector, each frame. The jump list no longer follows the scroll (it names
+    the pane, test_settings_jump_names_pane.py), so the marker does not look for it at all."""
     body = _body("settings-find.js", "function settingsIndexMark(name) {")
-    assert 'document.getElementById("settings-jump")' in body
-    assert 'querySelector(".settings-jump")' not in body
+    assert "settings-jump" not in body
 
 
 def test_the_marker_follows_the_sidebar_before_it_moves_the_mark():
