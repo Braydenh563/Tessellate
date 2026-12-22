@@ -89,7 +89,7 @@ PILL_TRACKS = [".chat-dock-controls .seg > button"]
 
 #: Text that ellipsises sits in a line box of at least 1.25, or keeps its
 #: descender by a clip margin (INBOX 685: "Categories", "Skill logs").
-TEXT_ROOM = [(".sidebar-head h2", r"line-height:\s*1\.25"), (".tab-label", r"overflow-clip-margin")]
+TEXT_ROOM = [(".sidebar-head h2", r"line-height:\s*1\.3"), (".tab-label", r"overflow-clip-margin")]
 
 SECTION_HEAD = "Ring room (INBOX 685"
 

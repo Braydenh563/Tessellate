@@ -146,7 +146,7 @@
   /* Not 1: the heading ellipsises (`overflow: hidden` below), so a line box
      the font's own height clipped the descender of "Categories" and "Skill
      logs" (INBOX 685). 1.25 holds the ink. */
-  line-height: 1.25;
+  line-height: 1.3;
 }
 .sidebar-head>button {
   height: var(--sidebar-toggle-size);
@@ -750,7 +750,7 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
   font-weight: 600;
 }
 .saved-search-remove {
-  font-weight: 700;
+  font-weight: 600;
   opacity: 0.6;
 }
 .saved-search-remove:hover {
@@ -1117,7 +1117,7 @@ button.map-chip:focus-visible {
   padding: var(--space-2) var(--space-3) var(--space-1);
   background: var(--modal-bg, var(--card));
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--label-track);
   text-transform: var(--label-case);
   color: var(--muted);
@@ -1191,7 +1191,7 @@ button.map-chip:focus-visible {
 .rich-picker-hit {
   background: none;
   color: var(--accent-text);
-  font-weight: 700;
+  font-weight: 600;
 }
 /* The keycap: the way to do it without the picker (the markdown the row
    writes, or the chord that runs it). It teaches, so it stays legible rather
@@ -1296,7 +1296,7 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
   align-items: center;
   gap: var(--space-2);
   margin: 0 0 var(--space-1);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--text-md);
 }
 .rich-picker-preview-about {
@@ -1572,7 +1572,7 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
   gap: var(--space-2);
   margin: 0 0 var(--space-2);
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--label-track);
   text-transform: var(--label-case);
   color: var(--muted);
@@ -2680,7 +2680,7 @@ body.resizing-sidebar {
    One line, ellipsised: it's context, never worth stealing a second row. */
 .conv-meta {
   font-size: var(--text-sm);
-  line-height: 1.2;
+  line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3731,7 +3731,7 @@ body.resizing-sidebar {
 .theme-card-name {
   font-size: var(--text-md);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 /* A ghost button that is currently *on*. Peek is the first of these: it is an
    action you hold rather than a setting you leave, so it needs to look pressed
@@ -3784,13 +3784,13 @@ button.is-on {
 .theme-name {
   font-size: var(--text-md);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 .theme-note {
   font-size: var(--text-sm);
   font-weight: 400;
   color: var(--muted);
-  line-height: 1.35;
+  line-height: 1.4;
 }
 /* --- the first steps (first-run.js; the head row, the fold and the bar are
    first-run-lazy.css) ------------------------------------------------------
@@ -4004,7 +4004,7 @@ button.is-on {
      goes one step deeper on hover; a surface of any colour takes the veil,
      a wash laid over whatever ground it has. */
   --accent-surface-hover: color-mix(in oklab, var(--accent-surface) 86%, #000);
-  --hover-veil: rgba(31, 36, 48, 0.07);
+  --hover-veil: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 :root[data-mode="dark"] {
   /* The accent is light here, so lighten it further and use dark ink on it. */
@@ -4213,7 +4213,7 @@ textarea.autogrow {
   resize: none;
   overflow-y: hidden;
   min-height: 2.75rem;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 /* The one-time offer to set a name for the greeting. Quiet enough to ignore. */
 .name-nudge {
@@ -5315,7 +5315,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   padding-left: var(--space-1);
   color: var(--muted);
   font-size: var(--text-sm);
-  line-height: 1.45;
+  line-height: 1.5;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -5463,7 +5463,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--text-md);
 }
 .embed-card-meta {

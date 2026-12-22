@@ -184,7 +184,7 @@
   border-radius: var(--radius-md);
   cursor: pointer;
   font-size: var(--text-lg);
-  line-height: 1.35;
+  line-height: 1.4;
 }
 /* Names ellipsise instead of wrapping, so no row is twice the height of its
    neighbours. Applied to whichever element holds the label, the sidebar has
@@ -2750,7 +2750,7 @@ button:not(.ghost) > .spinner {
 .chip.link .unlink {
   cursor: pointer;
   margin-left: var(--space-1);
-  font-weight: 700;
+  font-weight: 600;
 }
 /* The ✕ follows the card's own actions: present on hover and focus, out of the
    way while reading. It stays reachable by keyboard because focus-within
@@ -3797,7 +3797,7 @@ html.modal-open body {
   overflow: clip visible;
 }
 .log-list .what {
-  font-weight: 700;
+  font-weight: 600;
   flex-shrink: 0;
   min-width: 3.6rem;
 }
@@ -3813,7 +3813,7 @@ html.modal-open body {
 .live-clock .clock-time {
   display: block;
   font-size: var(--text-h2);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
 }
@@ -3918,7 +3918,7 @@ html.modal-open body {
 .dash-wordmark {
   margin: 0 0 var(--space-1);
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--label-track);
   text-transform: var(--label-case);
   color: var(--accent-text);
@@ -3929,7 +3929,7 @@ html.modal-open body {
 .dash-greeting {
   margin: 0;
   font-size: var(--text-h1);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 /* The one true thing the greeting names (L-chat-954): a line of its own, hidden when there is none. */
@@ -4164,7 +4164,7 @@ html.modal-open body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 .dash-edit-actions {
   flex: none;
@@ -4214,7 +4214,7 @@ html.modal-open body {
    draws (`mountWidgetBody`, INBOX 596). */
 .dash-big {
   font-size: var(--text-h1);
-  font-weight: 700;
+  font-weight: 600;
   margin: 0 0 var(--space-3);
 }
 .dash-list {
@@ -4321,7 +4321,7 @@ html.modal-open body {
 }
 .focus-ring-time {
   font-size: calc(var(--text-h1) * 1.35);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }

@@ -296,7 +296,7 @@
 }
 
 .timeline-feed .timeline-row-title {
-  line-height: 1.25;
+  line-height: 1.3;
 }
 .timeline-row-snippet {
   font-size: var(--text-sm);
@@ -1032,7 +1032,7 @@
   background: var(--error);
   color: var(--on-error);
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
 }
 /* Per-record copy. Present but quiet until the row is hovered or the button
@@ -1684,7 +1684,7 @@
      rather than inferred. The optical-alignment intent this rule exists for is
      unaffected; every chip still shares one min-height. */
   min-height: 1.5rem;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
 /* The map chip's height was its words' line box (`line-height: 24px`), not a
@@ -1827,7 +1827,7 @@
   background: var(--accent);
   color: var(--card);
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 0.95rem;
   text-align: center;
 }
@@ -1901,7 +1901,7 @@
   background: var(--accent);
   color: var(--card);
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25rem;
 }
 .notif-head-actions {
@@ -2894,7 +2894,7 @@
 }
 .wb-tool-section-label {
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--label-track);
   text-transform: var(--label-case);
   color: var(--muted);

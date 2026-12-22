@@ -1130,7 +1130,7 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   box-shadow: var(--shadow-md);
   color: var(--ink);
   font-size: var(--text-sm);
-  line-height: 1.35;
+  line-height: 1.4;
   text-align: center;
   text-wrap: balance;
   pointer-events: none;

@@ -811,7 +811,8 @@ def test_a_field_is_deeper_than_a_track_in_both_themes():
     `rgba(31, 36, 48, 0.07)`. Light's field is now the deeper of the two, by
     alpha over the same ink, and deeper than every light palette's chip."""
     css = _stylesheet()
-    alpha = lambda v: float(re.search(r",\s*([0-9.]+)\)\s*$", v).group(1))  # noqa: E731
+    #: Light's tints are a share of the look's own ink, `color-mix(in srgb, var(--ink) 7%, transparent)`.
+    alpha = lambda v: float(re.search(r"var\(--ink\) ([0-9.]+)%, transparent\)$", v).group(1)) / 100  # noqa: E731
     # The first declaration of each is the light `:root` one (00-tokens-shell.css).
     light_field = re.search(r"--field-inset:\s*([^;]+);", css).group(1).strip()
     light_chip = re.search(r"--chip-bg:\s*([^;]+);", css).group(1).strip()
@@ -1462,3 +1463,26 @@ def test_the_dark_palette_is_written_once() -> None:
     assert 0 < len(pairs) <= 12
     for name, value in pairs:
         assert f"{name}: {value};" in dark, name
+
+
+def test_type_keeps_three_weights_and_four_line_heights() -> None:
+    """400, 500, 600, and line heights 1, 1.3, 1.4, 1.5 (docs/DESIGN.md, Type). What is left off the scale is a
+    document's own type, a diagram's measured label or a clock's digits: these caps only fall."""
+    from tests._css_paths import CSS_DIR
+
+    css = "\n".join(_no_comments(p.read_text(encoding="utf-8")) for p in CSS_DIR.glob("*.css"))
+    leading = [v for v in re.findall(r"line-height:\s*(1\.\d+)\s*;", css) if v not in ("1.3", "1.4", "1.5")]
+    bold = re.findall(r"font-weight:\s*700\s*;", css)
+    assert len(leading) <= 47, f"{len(leading)} line heights off the scale: use 1.3, 1.4 or 1.5"
+    assert len(bold) <= 13, f"{len(bold)} bold rules: a title is 600"
+
+
+def test_a_neutral_tint_is_a_share_of_the_looks_own_ink() -> None:
+    """Hover, chip, divider and edge tints were a fixed blue-grey, cold on every warm look. A look that sets its ink
+    now gets its own greys."""
+    from tests._css_paths import CSS_DIR
+
+    text = _no_comments((CSS_DIR / "00-tokens-shell.css").read_text(encoding="utf-8"))
+    for name in ("border", "chip-bg", "row-hover-bg", "control-edge", "surface-2", "surface-3", "divider"):
+        first = re.search(rf"--{name}:\s*([^;]+);", text).group(1)
+        assert first.startswith("color-mix(in srgb, var(--ink) "), (name, first)

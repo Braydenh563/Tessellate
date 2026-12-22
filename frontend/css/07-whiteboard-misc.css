@@ -627,7 +627,7 @@ textarea.drag-over {
      height the `<input>` it replaced had. */
   resize: none;
   font-family: inherit;
-  line-height: 1.45;
+  line-height: 1.5;
   min-height: 0;
   /* The grow function caps the height; past that this is what scrolls. */
   overflow-y: auto;
@@ -1430,7 +1430,7 @@ html.is-farewell {
   flex: 1 0 100%;
   margin-top: var(--space-2);
   font-size: var(--text-md);
-  line-height: 1.45;
+  line-height: 1.5;
   white-space: normal;
 }
 
@@ -3752,7 +3752,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   background: var(--surface-2);
   color: var(--ink);
   font-size: var(--text-sm);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 .searxng-host .row {
   margin: 0;
@@ -4486,7 +4486,7 @@ rect.board-minimap-card,
 .dialog-head > .dialog-head-title,
 .dialog-head-title {
   margin: 0;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
 /* **The title is one voice, whatever tag carries it.** `.card h3` is the
@@ -4679,7 +4679,7 @@ rect.board-minimap-card,
    down. */
 .whiteboard-floating-panel .wb-panel-group-label {
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--label-track);
   text-transform: var(--label-case);
   color: var(--muted);
@@ -5959,7 +5959,7 @@ rect.board-minimap-card,
 }
 .wb-board-menu .wb-panel-group-label {
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--label-track);
   text-transform: var(--label-case);
   color: var(--muted);
@@ -6798,7 +6798,7 @@ rect.board-minimap-card,
   box-shadow: var(--shadow-lg), 0 0 0 6px color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--ink);
   font-size: var(--text-h3);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -9697,7 +9697,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   #dash-quicklinks .launch-row-start:not(.quick-edit-row) .quick-link-label {
     font-size: var(--text-sm);
     font-weight: 500;
-    line-height: 1.25;
+    line-height: 1.3;
     white-space: normal;
   }
 }
@@ -13469,7 +13469,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   display: flex;
   flex-direction: column;
   min-width: 0;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 
 .atlas-head-name {
