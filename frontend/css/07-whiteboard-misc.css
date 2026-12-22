@@ -2630,8 +2630,6 @@ dialog[data-panel-moved]::backdrop {
   /* Scrollbar space reserved up front so a row's controls don't jump
      sideways the moment the list grows past one screenful. */
   scrollbar-gutter: stable;
-  padding-right: var(--space-2);
-  margin-inline-end: calc(-2 * var(--space-2)); /* the gutter and its room hang in the card's padding: rows end where the search box does */
 }
 .dash-widgets-group-label {
   margin: var(--space-5) 0 var(--space-2);
@@ -14659,14 +14657,16 @@ input[type="file"]:active::file-selector-button {
 
 /* The Widgets dialog's list scrolls, and its first row's Reset stood on the
    top edge: 4px of its ring cut at scrollTop 0, every viewport (2026-11-11
-   zoom sweep). Room down, and at the start across (the end already has the
-   scrollbar's `--space-2`). */
+   zoom sweep). Room on every side. */
 .dash-widgets-list {
-  padding-block: var(--ring-room);
-  padding-inline-start: var(--ring-room);
-  margin-block: calc(-1 * var(--ring-room));
-  margin-inline-start: calc(-1 * var(--ring-room));
+  padding: var(--ring-room);
+  margin: calc(-1 * var(--ring-room));
   scroll-padding-block: var(--ring-room);
+}
+@media (pointer: fine) {
+  .dash-widgets-list {
+    margin-inline-end: calc(-10px - var(--ring-room)); /* the 10px bar hangs in the card's padding: rows end where the search box does */
+  }
 }
 
 /* A movable panel's resize grip is sticky in its bottom-right corner, flush

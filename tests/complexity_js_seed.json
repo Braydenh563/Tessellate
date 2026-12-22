@@ -205,7 +205,7 @@
  "notes-wire.js::<arrow>#3": 38,
  "ocr-engine.js::ocrEnginePaint#0": 40,
  "palette.js::cmdPaletteAsk#0": 38,
- "panel-movable.js::panelAdopt#0": 36,
+ "panel-movable.js::panelAdopt#0": 34,
  "quick-note.js::<arrow>#8": 26,
  "quickadd.js::qaSlotsOf#0": 43,
  "reply-calc-tex.js::walk#0": 29,

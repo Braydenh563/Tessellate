@@ -250,6 +250,11 @@
     return Number(panel.dataset.panelLayout || (host && host.dataset.panelLayout)) || 0;
   }
 
+  //: What the panel puts round its last child: its padding, and the gap it spaces its rows by.
+  function panelGripPad(cs) {
+    return [cs.paddingRight, cs.paddingBottom, /flex|grid/.test(cs.display) ? cs.rowGap : "0"].map((v) => parseFloat(v) || 0);
+  }
+
   function panelMovableOn() {
     return window.matchMedia(PANEL_MEDIA).matches;
   }
@@ -519,7 +524,7 @@
     const grip0 = !st.grip || !st.grip.isConnected || st.grip.parentElement !== panel;
     const pinned = head0 && panelPinned(panel);
     const cs = grip0 && getComputedStyle(panel);
-    const pad = cs && [parseFloat(cs.paddingRight) || 0, parseFloat(cs.paddingBottom) || 0, /flex|grid/.test(cs.display) ? parseFloat(cs.rowGap) || 0 : 0];
+    const pad = cs && panelGripPad(cs);
     if (!panel.classList.contains("panel-movable-on")) {
       if (panelFull(panel)) { st.skip = true; return; }
       //: Not laid out yet (a panel touched while hidden): adopt it next time.
@@ -599,9 +604,8 @@
     const size = Math.max(right, bottom) > 25 ? grip.offsetHeight || 28 : 28;
     const cap = (v) => Math.max(0, Math.min(v, size));
     const pb = cap(bottom);
-    //: A panel that spaces its children by a gap would put one more over the grip's row; a sheet that pulls the
-    //: grip up itself (graph-lazy, utilities-lazy) has counted it.
-    if (gap && !parseFloat(getComputedStyle(grip).marginTop)) grip.style.marginTop = `${-gap}px`;
+    //: Handed to the sheet, not set: graph-lazy and utilities-lazy pull their own grip further up.
+    if (gap) grip.style.setProperty("--grip-gap", `${-gap}px`);
     grip.style.marginRight = `${-cap(right)}px`;
     grip.style.marginBottom = `${-pb}px`;
     grip.style.bottom = `${-pb}px`;
