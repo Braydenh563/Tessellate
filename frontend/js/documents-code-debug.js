@@ -433,16 +433,6 @@ const DOC_RUN_EMPTY = {
   Console: "Type a line below to run it in what the last run left.",
 };
 
-//: The run panel's '?' (the `data-help-for` recipe): what a run is, in
-//: three lines, the Guide's "Running code" topic at length.
-const DOC_RUN_HELP = [
-  "Run sends this file to a sandbox with no network and none of your notes. What it prints and its errors come back in Output; Line N goes to the line.",
-  "JavaScript, TypeScript (types removed, not checked), SQL (a SQLite per run, with any CSV document the query names as a table; on a CSV, Query as SQL starts one) and Python (once installed; Input feeds input(), and prompt() in JavaScript) run. HTML, CSS, SVG and p5.js sketches show as a page, a CSV or TSV as a table; Live refreshes it as you type.",
-  "Problems lists every finding the checks underline. Tests lists each test with its time, a failure underlined on its line. Console evaluates a line in what the last run left: Python for a .py file, JavaScript for the rest, in its own worker apart from any page the file shows.",
-  "Debug (F5, or the Debug tab's first button) runs JavaScript, TypeScript or Python to the first breakpoint (F9, or click beside a line number; right-click for a condition), then steps: F10 over, F11 in, Shift+F11 out, Shift+F5 stop. The tab shows variables, watches, the call stack and the breakpoints.",
-  "The head's buttons are icons; point at one for its name. Ctrl+J shows or hides the panel, Ctrl+Shift+M opens Problems, Ctrl+Shift+Y the Console, Ctrl+Shift+D Debug; drag the top edge for its height, kept for each tab. A run still going after two seconds is in Activity, where Stop ends it too.",
-];
-
 //: The panel's tabs (D8), one row each: its words, the chord that shows it
 //: (VS Code's) or "none". A tab is added here and nowhere else: the head,
 //: the keys (`docPanelChord`), the grip's heights and the sheet read it.
@@ -616,16 +606,12 @@ docRunPanel.parts = {
     help.setAttribute("aria-expanded", "false");
     const close = button("Close", "ph-x", () => docRunClose(), "Close the panel (Ctrl+J)");
     close.classList.add("cm-run-close");
-    const helpBody = document.createElement("div");
-    helpBody.className = "help-body hidden";
-    helpBody.id = "doc-run-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About the panel");
-    for (const line of DOC_RUN_HELP) {
-      const p = document.createElement("p");
-      p.textContent = line;
-      helpBody.appendChild(p);
-    }
+    const helpBody = helpCard("doc-run-help", "About the panel", "Run your code here, kept away from your notes and the internet.", [
+      ["Output", "What it printed, and any errors."],
+      ["Problems", "Mistakes found before you run it."],
+      ["Tests", "Which passed and which failed."],
+      ["Debug", "Stops at a line you pick, and shows the values."],
+    ], "code-run-panel#Tabs");
     return { again, tests, live, stopButton, query, clear, stdinButton, stdinWrap, stdin, help, close, helpBody };
   },
 

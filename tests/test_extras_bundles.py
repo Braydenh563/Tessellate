@@ -437,7 +437,7 @@ def test_the_help_says_how_bundles_and_bulk_actions_work():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     popover = html[html.index('id="packages-help"') :]
     popover = popover[: popover.index("</div>")]
-    assert "bundle" in popover and "Reinstall" in popover
+    assert "<b>Add one</b>" in popover and "Reinstall" in popover
     topic = next(t for t in help_topics_more.MORE_TOPICS if t["id"] == "packages")
     assert "bundle" in topic["body"].lower() and "reinstall" in topic["body"].lower()
 

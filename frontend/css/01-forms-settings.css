@@ -5777,47 +5777,47 @@ select {
    flex column takes the same step as its `gap`, below. One selector per tag,
    at a tag's weight: any class wins, and the rule stays out of the universal
    bucket (tests/test_css_rule_buckets.py). */
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > p,
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > ul,
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > ol,
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > dl,
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > pre,
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > h3,
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > h4 {
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > p,
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > ul,
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > ol,
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > dl,
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > pre,
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > h3,
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > h4 {
   margin-block: 0;
 }
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > p:where(:not(:last-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > ul:where(:not(:last-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > ol:where(:not(:last-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > dl:where(:not(:last-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > pre:where(:not(:last-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h3:where(:not(:last-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h4:where(:not(:last-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h5:where(:not(:last-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > div:where(:not(:last-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > section:where(:not(:last-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > details:where(:not(:last-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > form:where(:not(:last-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > fieldset:where(:not(:last-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > table:where(:not(:last-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > figure:where(:not(:last-child)) {
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > p:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > ul:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > ol:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > dl:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > pre:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h3:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h4:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h5:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > div:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > section:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > details:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > form:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > fieldset:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > table:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > figure:where(:not(:last-child)) {
   margin-block-end: var(--space-4);
 }
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > p:where(:not(:first-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > ul:where(:not(:first-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > ol:where(:not(:first-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > dl:where(:not(:first-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > pre:where(:not(:first-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h3:where(:not(:first-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h4:where(:not(:first-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h5:where(:not(:first-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > div:where(:not(:first-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > section:where(:not(:first-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > details:where(:not(:first-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > form:where(:not(:first-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > fieldset:where(:not(:first-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > table:where(:not(:first-child)),
-:where(.stack, .help-body, .help-body > div, .help-body details, .doc-help-more, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > figure:where(:not(:first-child)) {
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > p:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > ul:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > ol:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > dl:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > pre:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h3:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h4:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h5:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > div:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > section:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > details:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > form:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > fieldset:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > table:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > figure:where(:not(:first-child)) {
   margin-block-start: var(--space-4);
 }
 :where(.modal-card),
@@ -5826,15 +5826,21 @@ select {
 :where(.help-popover) {
   gap: var(--space-4);
 }
-.help-body ul,
-.help-body ol {
-  padding-left: var(--space-6);
+.help-body > ul {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
 }
-.help-body li + li {
-  margin-top: var(--space-2);
+.help-body > ul > li {
+  display: table;
+  width: 100%;
 }
-.help-body h4 {
-  font-size: var(--text-md);
+/* A table row, so the words beside the lead need no element of their own (test_boot_diet3's cap). */
+.help-body > ul > li > b {
+  display: table-cell;
+  width: 6.5rem;
+  padding-right: var(--space-2);
   font-weight: 600;
 }
 /* --- the settings sheet takes the touch floor -----------------------------

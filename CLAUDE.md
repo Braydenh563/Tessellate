@@ -77,9 +77,9 @@ latest dated additions are at the top of
    surface is on the glass-off list, spacing and radius are tokens. A new need
    gets its recipe and lint in the same commit (`tests/test_ui_recipes.py`).
 12. **Concise style:** no preamble or narration; bullets; five-line reports.
-13. **Help moves with the UI:** popovers, Settings, Help, the Guide topics
-   (`ai/help_chat.py`, `ai/help_topics_more.py`) and
-   `tests/test_manual_parity.py`, in the same commit.
+13. **Help moves with the UI:** a new feature goes into its Guide topic (`ai/help_topics*.py`; `tests/test_manual_parity.py`
+   looks there), and into the '?' card only if it earns one of its four rows: another row goes, a card never grows
+   (`tests/test_help_short.py`; `docs/DESIGN.md`, Words). Same commit.
 
 ## 3. Where things are written down
 

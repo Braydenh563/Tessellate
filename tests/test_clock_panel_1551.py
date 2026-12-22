@@ -323,10 +323,9 @@ def test_a_stopped_clock_still_offers_undo_from_the_panel():
 # Count words has no surface of its own (a palette row that toasts), so its help is the Guide topic.
 def test_the_clock_panel_head_has_a_help_popover_naming_each_tab():
     assert 'help.setAttribute("data-help-for", "clock-help")' in PANEL
-    assert 'body.id = "clock-help"' in PANEL
-    help_lines = PANEL.split("const CLOCK_HELP = [", 1)[1].split("];", 1)[0]
-    for lead in ('"Timer: ', '"Stopwatch: ', '"Alarm: '):
-        assert lead in help_lines, lead
+    card = PANEL.split('helpCard("clock-help"', 1)[1].split("]);", 1)[0]
+    for word in ("timer", "stopwatch", "Alarm"):
+        assert word in card, word
 
 
 def test_count_words_and_the_clock_have_guide_topics():

@@ -6824,7 +6824,6 @@ PANEL_FIXED_JS = {
     "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
-    "documents-code-debug.js": "help bodies and anchored menus",
     "documents-export.js": "an anchored overlay (the print setup)",
     "edit-conflict.js": "a blocking choice",
     "editor-inline-ai.js": "an anchored overlay",
@@ -6838,9 +6837,7 @@ PANEL_FIXED_JS = {
     "settings-controls-maintenance.js": "an anchored control overlay",
     "whiteboard-map-more.js": "a topic's audio player, an anchored popover",
     "whiteboard-map-stamps.js": "the affinity sort's confirm card (head from `dialogHead`), fixed like every confirm",
-    "companion-settings.js": "a help body (the habits row's popover)",
-    "settings-health.js": "a help body (the data folder check's popover)",
-    "hello-unlock.js": "a help body (Unlock with Windows Hello's popover in Settings)",
+    "menus-help.js": "the help card every script's '?' is built by (`helpCard`), an anchored popover",
     "sheets-selects.js": "the select popup",
     "skills.js": "an anchored panel",
     "status-panels.js": "an anchored readout (the model offer popover)",
@@ -6916,7 +6913,7 @@ def test_the_panel_movable_recipe_is_in_the_index_and_the_guide() -> None:
     design = design_text()
     assert "`panelMovable`" in design and "panel-movable.js" in design
     topics = help_more_text()
-    assert "drag its head" in topics
+    assert "Drag its head" in topics
 
 
 def test_the_appearance_panel_recipe_is_in_the_index_and_the_guide() -> None:
@@ -7319,9 +7316,9 @@ def test_the_format_panel_is_one_grid_of_helped_groups():
     pointer or the focus.
 
     Moved 2026-12-22 (a '?' on every head drew a column of question marks):
-    the panel has one '?', and what was "each group has a popover that names
-    its controls" is asked more closely of the one popover: every row's own
-    name is in its group's part."""
+    the panel has one '?'. The same day the '?' became a short card, so what was
+    "each group has a popover that names its controls" is asked of the Guide's
+    pages for the panel: every row's own name is there."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     panel = html[html.index('<aside id="wb-format"') : html.index("</aside>", html.index('<aside id="wb-format"'))]
     assert "wb-fmt-grid" not in panel
@@ -7330,15 +7327,16 @@ def test_the_format_panel_is_one_grid_of_helped_groups():
     assert re.findall(r'data-help-for="([^"]+)"', panel) == ["wb-fmt-help"]
     groups = re.split(r'<div class="wb-fmt-group" data-fmt-group="', panel)[1:]
     assert len(groups) == panel.count('class="wb-fmt-group') >= 10, len(groups)
+    #: Every board topic: the panel's groups are spread over them by what a group is for.
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    said = " ".join(t["body"] for t in HELP_TOPICS if t["id"].startswith("board-")).lower()
     asked = 0
     for group in groups:
         gid = group[: group.index('"')]
         assert re.search(r'<h4 class="wb-fmt-head"><i class="ph ph-[\w-]+" aria-hidden="true"></i><span[^>]*>[^<]+</span></h4>', group), gid
-        help_part = re.search(rf'<section data-fmt-help="{gid}" id="wb-fmt-help-{gid}">(.*?)</section>', panel, re.S)
-        assert help_part, gid
-        said = {name.strip() for run in re.findall(r"<b>([^<]+)</b>", help_part.group(1)) for name in run.split(",")}
         for label in re.findall(r'<span class="wb-fmt-label"[^>]*>([^<]+)</span>', group):
-            assert label in said, (gid, label, sorted(said))
+            assert label.lower() in said, (gid, label)
             asked += 1
     assert asked > 60, asked
     assert panel.count('class="wb-fmt-pair"') >= 2 and re.search(r'id="wb-fmt-link" class="[^"]*\bwb-fmt-lock\b', panel)

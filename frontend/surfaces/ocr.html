@@ -27,11 +27,14 @@
             <button id="ocr-close" class="icon-only ghost small dialog-head-btn" type="button" aria-label="Close" title="Close (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
           </div>
         </div>
-        <div class="help-body hidden" id="ocr-help" role="dialog" aria-label="How the OCR workspace works">
-          <p>Point at or tap a word on either side to see its place on the other.</p>
-          <p>Type in the text to correct it: it saves itself. Words the reader was unsure of are underlined.</p>
-          <p>Drag on the picture to read or describe one part.</p>
-          <p class="ocr-help-keys">Keys: arrows turn pages, + and - zoom, 0 fits, F8 next word to check, Ctrl+F finds.</p>
+        <div class="help-body hidden" id="ocr-help" role="dialog" aria-label="How the OCR workspace works" data-guide="ocr-correct#Find your place">
+          <p>Check the words read from your picture and put them right.</p>
+          <ul>
+            <li><b>Find a word</b> Press it on either side to see its place.</li>
+            <li><b>Correct it</b> Type over it. It saves itself.</li>
+            <li><b>Unsure words</b> They are underlined. F8 goes to the next.</li>
+            <li><b>One part</b> Drag on the picture to read only that.</li>
+          </ul>
         </div>
         <div id="ocr-dock" class="dock ocr-toolbar ocr-dock" data-dock-name="ocr" role="toolbar" aria-label="Reading tools">
           <div class="dock-arrange dock-group ocr-view-group" role="group" aria-label="View">

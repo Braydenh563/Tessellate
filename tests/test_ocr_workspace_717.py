@@ -216,7 +216,7 @@ def test_one_short_help_in_the_head():
     assert body
     lines = re.findall(r"<(?:p|li)>", body.group(1))
     words = re.sub(r"<[^>]+>|\s+", " ", body.group(1)).strip()
-    assert 1 <= len(lines) <= 4 and len(words) <= 360, (len(lines), len(words))
+    assert 1 <= len(lines) <= 5 and len(words) <= 360, (len(lines), len(words))
 
 
 def test_an_empty_reading_says_what_to_do_first():

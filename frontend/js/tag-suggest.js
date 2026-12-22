@@ -336,12 +336,10 @@
     help.title = "About adding tags";
     help.append(Object.assign(document.createElement("i"), { className: "ph ph-question" }));
     help.firstChild.setAttribute("aria-hidden", "true");
-    const helpBody = document.createElement("div");
-    helpBody.className = "help-body hidden";
-    helpBody.id = "note-tag-pop-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About adding tags");
-    helpBody.textContent = "A note with fewer than three tags shows + Tag. The suggested tags come from the words in the note and from your own tags; one press adds one. Don't suggest tags for this note stops the suggestions on this card only, and the same menu turns them back on.";
+    const helpBody = helpCard("note-tag-pop-help", "About adding tags", "Tags help you find notes about the same thing.", [
+      ["Add one", "Press a suggestion, or type your own."],
+      ["No thanks", "The menu here stops suggestions for this note."],
+    ], "suggested-tags#Take or turn down");
     const off = Boolean(entry.tag_suggest_off);
     const menu = kebabMenu(
       [off

@@ -27,14 +27,6 @@
   //: `openLightbox` itself, as `readingDelete` does, so the kit costs no global name.
   const LightboxParts = {};
 
-  const LIGHTBOX_HELP = [
-    "Details shows what is known about the file, and More has what else can be done with it.",
-    "Scroll to zoom where the pointer is, drag to move a zoomed picture, and double-click to switch between fit and actual size.",
-    "Keys: Left and Right move between files, plus and minus zoom, 0 fits, 1 shows actual size, R rotates, I shows or hides the details, Ctrl+C copies the picture, Escape closes.",
-    "On a touch screen, swipe sideways to move between files and pinch to zoom.",
-    "The bars fade when the mouse rests on the picture and come back when it moves.",
-  ];
-
   //: How far one wheel event zooms. In proportion to the travel, so a wheel's
   //: one notch of 100 is one even step (x1.22); a line or a page of travel
   //: (`deltaMode` 1, 2) counts as 40px. A trackpad pinch (a Ctrl wheel) goes by
@@ -186,16 +178,11 @@
     helpBtn.setAttribute("aria-controls", "lightbox-help");
     helpBtn.setAttribute("aria-expanded", "false");
     helpBtn.classList.add("lightbox-help-btn");
-    const helpBody = document.createElement("div");
-    helpBody.className = "help-body hidden";
-    helpBody.id = "lightbox-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About the viewer");
-    for (const line of LIGHTBOX_HELP) {
-      const p = document.createElement("p");
-      p.textContent = line;
-      helpBody.appendChild(p);
-    }
+    const helpBody = helpCard("lightbox-help", "About the viewer", "Look closely at a picture or file.", [
+      ["Zoom", "Scroll, or pinch on a phone. Double-click fits it."],
+      ["Next one", "Left and Right keys, or swipe."],
+      ["About it", "Details shows its date, size and where it is used."],
+    ], "image-viewer#Zoom and pages");
     dockHelpZone.append(helpBody);
     wireHelpPopover(helpBtn, helpBody);
     lb.dockNextBtn = lb.actionBtn("ph:caret-right", "Next (Right arrow)", () => lb.go(lb.index + 1), dockNextZone);

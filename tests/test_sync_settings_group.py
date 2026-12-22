@@ -12,6 +12,7 @@ from pathlib import Path
 from tessellate.ai import help_chat
 from tessellate.ai.help_topics_more import TOPIC_META
 from tests._app_js import app_js_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
@@ -32,7 +33,9 @@ def test_the_group_offers_both_ways_in_under_one_status_line():
     assert folder < group.index('id="sync-folder-open"') < group.index('id="sync-status"')
     assert group.count('role="status"') == 1, "one last-synced line for both ways"
     help_text = group.split('id="sync-help"', 1)[1].split("</div>", 1)[0]
-    assert "Over the home network" in help_text and "through a folder" in help_text and "never kept" in help_text
+    assert "network" in help_text and "folder" in help_text
+    told = guide("folder-sync")
+    assert "over the home network" in told and "through a folder" in told and "never saved" in told
 
 
 def test_the_line_names_the_way_and_the_folder_sheet_refreshes_it():
@@ -65,8 +68,7 @@ def test_the_group_has_a_button_for_a_new_sync_id_and_every_sentence_that_names_
 
     group = _group()
     assert group.index('id="sync-now"') < group.index('id="sync-reset"') < group.index('<h4 class="setting-subhead">Sync through a folder</h4>')
-    help_text = group.split('id="sync-help"', 1)[1].split("</div>", 1)[0]
-    assert "Make a new sync id" in help_text and "Make a new sync id" in sync_segments.SAME_ID
+    assert "Make a new sync id" in sync_segments.SAME_ID
     rows = (FRONTEND / "js" / "settings-rows.js").read_text(encoding="utf-8")
     assert 'SURFACES.wire("sync-reset", "click", syncReset);' in rows and "/sync/reset" in rows
     assert "Make a new sync id" in {t["id"]: t["body"] for t in help_chat.HELP_TOPICS}["folder-sync"]

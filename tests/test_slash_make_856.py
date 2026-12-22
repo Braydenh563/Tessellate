@@ -12,7 +12,7 @@ from datetime import datetime
 
 import pytest
 
-from tessellate.ai import slash, slash_make, slash_table
+from tessellate.ai import help_page, slash, slash_make, slash_table
 from tessellate.entry import manager
 from tessellate.core.database import Entry
 
@@ -98,7 +98,7 @@ def test_the_registry_the_menu_and_the_guide_hold_the_same_twelve(client):
     assert set(slash_table.MAKE) <= set(slash.COMMANDS)
     rows = {row["name"] for row in client.get("/chat/commands").json()["commands"]}
     assert set(slash_table.MAKE) <= rows
-    body = slash_table.make_topic()["body"]
+    body = help_page.flat(slash_table.make_topic()["body"])
     assert all(f"/{name} " in body for name in slash_table.MAKE) and len(body) < 1900
 
 

@@ -406,16 +406,6 @@
     },
   };
 
-  //: The head '?' (INBOX 1530 g M6): the dialog is worked out by the app with no model; one line per tab, then where Insert writes.
-  const REPLY_CALC_HELP = [
-    "Worked out by the app, with no model.",
-    "Sum: type or key a sum, a percentage or a conversion (12 * (3 + 4), 15% of 80, 5 km to miles). It is drawn as maths under the box as you type, and a preview shows once it is a whole sum; Enter keeps it, and = also leaves the figure in the box to carry on from. ( ) opens or closes a bracket and the Backspace key deletes the last character. Scientific adds sine, cosine, tangent and their inverses, logs, powers, roots, a factorial, pi and e, with Degrees or Radians and a memory (MC, MR, M+, M-).",
-    "Units: pick a kind, an amount and two units. Currency rates carry their date; Update rates in Settings, Search and index gets the European Central Bank's. Time zone takes a time of day and two places (09:00, London, Tokyo) and reads each place's clock from this computer, so it works offline.",
-    "Equation: click a dotted box to fill it; a box you empty again comes back. / makes a fraction, ^ and _ a power or a subscript, and LaTeX such as \\frac or \\alpha turns into the symbol as you type it. Pick a structure or a symbol from the palette; a selection goes into the first box. The row of groups jumps to one; Pin makes a tile a favourite, and Recent shows the last ones used. Inline sits in a sentence, Display on its own line. Click a drawn equation in a note, or open this with the cursor inside one, to edit it.",
-    "History: each tab keeps its last twenty answers on this device. Open History under the keypad, press a row to put it back in the fields, or use Copy, Edit (the next keep replaces that row) and Remove; Clear empties it, and Undo brings it back. Every answer has a Copy button beside it.",
-    "Insert writes into the text box you opened this from (Alt+= in a box, or the command palette over one). With none open, Copy is the way out. Ctrl+Enter inserts an equation.",
-  ];
-
   //: One bracket key, as a phone's calculator has it, leaves room for Backspace in the four columns (L-general-436).
   const REPLY_CALC_KEYS = [
     ["C", "clear"], ["( )", "paren"], ["ph:backspace", "back"], ["ph:divide", "/"],
@@ -579,16 +569,12 @@
       if (closeButton) group.appendChild(closeButton);
       head.querySelector(".sheet-title")?.after(help);
       head.appendChild(group);
-      const body = document.createElement("div");
-      body.className = "help-body hidden";
-      body.id = helpId;
-      body.setAttribute("role", "dialog");
-      body.setAttribute("aria-label", "About Calculator and equations");
-      for (const line of REPLY_CALC_HELP) {
-        const p = document.createElement("p");
-        p.textContent = line;
-        body.appendChild(p);
-      }
+      const body = helpCard(helpId, "About Calculator and equations", "Work out sums and conversions, or write an equation.", [
+        ["Sum", "Type it: 15% of 80, or 5 km to miles."],
+        ["Units", "Pick a kind and an amount. It changes time zones too."],
+        ["Equation", "Fill in the dotted boxes."],
+        ["Earlier answers", "History keeps the last twenty."],
+      ], "calculator");
       head.after(body);
     }
     const first = Math.max(0, kinds.findIndex(([key]) => key === mode));
@@ -1001,28 +987,16 @@
   //: button on the `data-help-for` recipe; its `.help-body` is built per badge
   //: because `wireHelpPopover` takes one trigger per panel.
   const REPLY_BY_WHAT = {
-    notes: "This answer was written without an AI model. The app picked sentences from your own notes and joined them.",
-    help: "This answer was written without an AI model. It is the app's own help text for what you asked.",
-    engine: "This answer was worked out by the app itself, without an AI model: a greeting, a count, a time, a sum.",
+    notes: "This answer uses sentences from your own notes, with no AI model.",
+    help: "This answer is the app's own help text, with no AI model.",
+    engine: "The app worked this out itself, with no AI model.",
   };
 
   function replyByHelpPanel(kind) {
-    const panel = document.createElement("div");
-    panel.className = "help-body hidden";
-    panel.id = `reply-by-help-${(replyByHelpPanel.seq = (replyByHelpPanel.seq || 0) + 1)}`;
-    panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "About this badge");
-    for (const line of [
-      REPLY_BY_WHAT[kind] || REPLY_BY_WHAT.notes,
-      "Every sentence in a notes answer is quoted from a note and cited. The only words the app adds are the joining ones and the counts and dates it measured. It does not guess, so it can miss what a model would work out.",
-      "A model's answer shows the model's name here instead, and its sentences are new wording.",
-      "To use a model, turn on the switch labelled AI in Ask when a model is running, or connect one in Settings, Models.",
-    ]) {
-      const p = document.createElement("p");
-      p.textContent = line;
-      panel.appendChild(p);
-    }
-    return panel;
+    replyByHelpPanel.seq = (replyByHelpPanel.seq || 0) + 1;
+    const model = ["Use a model", "Connect one in Settings, Models."];
+    const quoted = [["Check it", "Each sentence says which note it is from."], ["Can miss things", "It never guesses."]];
+    return helpCard(`reply-by-help-${replyByHelpPanel.seq}`, "About this badge", REPLY_BY_WHAT[kind] || REPLY_BY_WHAT.notes, [...(kind === "notes" ? quoted : []), model], "composer-badge");
   }
 
   //: Hover opens it where the device has hover and the pointer rests (a

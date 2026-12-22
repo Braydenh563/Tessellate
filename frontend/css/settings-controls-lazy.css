@@ -1317,6 +1317,26 @@
 #settings-modal #help-topics > .help-group-fold > summary > h3 {
   margin: 0;
 }
+/* A topic opened: its page (help-page.js), small headings over lists, as in the manual. */
+.help-topic-page {
+  padding-bottom: var(--space-3);
+}
+.help-topic-page h5 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.help-topic-page > p,
+.help-topic-page > ul {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+.help-topic-page > ul {
+  display: grid;
+  gap: var(--space-1);
+  padding-left: var(--space-5);
+}
 /* A switch row is a filled box, so it stands off whatever is not a row: the memory tiles met it (the owner, 2026-12-22). */
 #settings-modal .settings-section .settings-group > :not(.setting-check, .setting-row, .help-head, h3, h4, summary) + .setting-check,
 #settings-modal .settings-section .settings-group > .setting-check + :not(.setting-check, .setting-row, .help-body) {

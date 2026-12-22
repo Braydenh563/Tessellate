@@ -822,29 +822,6 @@
 .sp-help.hidden {
   display: none;
 }
-/* The fourteen keys in two columns, then one line per area. */
-.sp-help-keys {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-1) var(--space-4);
-  margin: 0 0 var(--space-3);
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-sm);
-}
-.sp-help-areas {
-  margin: 0;
-  padding-left: var(--space-4);
-  font-size: var(--text-sm);
-}
-.sp-help-areas li + li {
-  margin-top: var(--space-1);
-}
-.sp-help kbd {
-  font-family: inherit;
-  font-weight: 600;
-}
-
 .sp-hidden {
   display: none;
 }

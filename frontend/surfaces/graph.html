@@ -150,28 +150,13 @@
           <span id="graph-selection-more"></span>
           <button id="graph-selection-clear" class="ghost small icon-only" type="button" title="Clear the selection" aria-label="Clear the selection"><i class="ph ph-x" aria-hidden="true"></i></button>
         </div>
-        <div id="graph-help-panel" class="help-body hidden" role="dialog" aria-label="How to use this map">
-          <!-- Short lines, not three paragraphs (audit 1029 G23: 1,296 characters
- scrolled inside the panel). The Options sections carry their own
- '?' for the rest. -->
-          <p class="muted">
-            <strong>Drag a note to move it.</strong> Double-click pins it, or
-            frees it.
-          </p>
-          <ul class="muted">
-            <li><strong>Hover a note</strong> for its dates, links and tags
-              (move onto the card to use it); click it to edit.</li>
-            <li><strong>Hold Alt and drop one note onto another</strong> to link them.
-              Double-click empty space adds a note; Private seals it.</li>
-            <li><strong>Select several</strong>: Shift-click, or Shift-drag a box (on touch, hold, then drag).</li>
-            <li><strong>Trace</strong>, under More, shows how two notes connect.</li>
-            <li><strong>Focus</strong> shows a note's neighbours; the chip beside the count names it. Show all or Esc leaves.</li>
-            <li>Solid lines are your links, dashed trains of thought, dotted similar.</li>
-            <li>A bigger dot has more links; a small dark spot on it means the note has references. Click a legend colour to hide it; N more shows all.</li>
-            <li>Other layouts stay still; Layout's ? says each.</li>
-            <li>In Treemap and Tessellation a name bar selects its notes (double-click zooms, C steps).</li>
-            <li>The zoom buttons are one Tab stop; arrows move.</li>
-            <li>Draw your own under <strong>Mind maps</strong>.</li>
+        <div id="graph-help-panel" class="help-body hidden" role="dialog" aria-label="How to use this map" data-guide="graph-lines#Lines and dots">
+          <p>Your notes as dots, joined by the links between them.</p>
+          <ul>
+            <li><b>Open a note</b> Press its dot. Point at one to see its links.</li>
+            <li><b>Link two notes</b> Hold Alt and drop one on the other.</li>
+            <li><b>Find your way</b> Scroll to zoom. Focus shows only a note's neighbours.</li>
+            <li><b>Dots</b> A bigger dot has more links. Colours are in the legend.</li>
           </ul>
         </div>
         <!-- The display options, on the dock-menu recipe (INBOX 41: "the
@@ -239,17 +224,14 @@
               </select>
             </div>
             <div class="help-body hidden" id="graph-layout-help" role="dialog"
-              aria-label="What Layout, Shape, Colour and Size do">
-              <p>Layout is how the notes are placed: Force lets links pull them together, Tree, Radial and Arc lay them out from one note, Treemap boxes them by category, and Tessellation gives every note a cell of a tiled plane (under Look, Cells size by links and Hexes are one size).</p>
-              <p>Shape is Force's own: Organic follows the links, Clusters gathers each category, Galaxy puts the best-connected notes in the middle.</p>
-              <p>Colour paints the dots by category, topic, note type, age, tag or another rule; Size makes a dot bigger for more connections, a longer note or a more recent one.</p>
-              <p>Map of meaning: the closer two notes sit, the more alike they are in meaning, and a name over a group says what its notes share. Faint lines join each note to its nearest by meaning.</p>
-              <p>With no search model installed it places notes by the words they share instead; Settings, Search and index installs one for the real map.</p>
-              <p>Treemap sizes categories by their links; Tessellation makes each note a cell, named when the name fits.</p>
-              <p>Matrix lists the notes down and across by category, a filled square where two are linked; past 300 notes it groups by category.</p>
-              <p>Timeline puts the notes left to right by when they were made, with links as arcs above.</p>
-              <p>Subway draws each category as a coloured line, each note a station, links at straight or 45 degree angles around the stations and names. It is under More: clear on a small notebook, crowded past a few hundred notes.</p>
-              <p>Match strength appears while Similarity (under Show) is on: raise it to keep only the closest matches.</p>
+              aria-label="What Layout, Shape, Colour and Size do" data-guide="graph-lines#Layouts">
+              <p>Choose how the map places and colours your notes.</p>
+              <ul>
+                <li><b>Layout</b> Force puts linked notes close together. Timeline runs oldest to newest.</li>
+                <li><b>Shape</b> The outline a Force map takes: loose, grouped or a spiral.</li>
+                <li><b>Colour</b> Paints dots by category, tag, age or type.</li>
+                <li><b>Size</b> Makes a dot bigger for more links or longer notes.</li>
+              </ul>
             </div>
             <!-- Q31: the Tessellation view's two looks; shown under that layout only
  (`setGraphPhysicsEnabled`). -->
@@ -373,30 +355,14 @@
             <details name="graph-options-fold" class="dock-menu-section settings-fold graph-options-fold" id="graph-toggle-group">
             <summary><span class="muted dock-menu-label" id="graph-show-label">Show</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
             <div class="help-body hidden" id="graph-show-help" role="dialog"
-              aria-label="What these add to the map">
-              <p>
-                An entity is a person, place or thing Atlas found named across
-                your notes, drawn as its own node joined to every note that
-                mentions it.
-              </p>
-              <p>
-                Documents adds a node for each document your notes are attached
-                to, and Boards adds one for each mind map or whiteboard, joined
-                to the notes on it.
-              </p>
-              <p>
-                Tags and Attachments add a node for each tag and each file or
-                picture, joined to its notes. Unwritten links draws each
-                [[name]] no note answers to as a faint node; click it to write
-                that note.
-              </p>
-              <p>
-                Similarity joins each note to its two closest matches in
-                meaning with a faint dashed line: the stronger the match, the
-                darker the line. Solid lines are links you or Atlas made. Point
-                at a note to see how close each match is, and raise Match strength
-                (under Size) to keep only the closest.
-              </p>
+              aria-label="What these add to the map" data-guide="graph-show#Show">
+              <p>Turn on a switch to add more to the map.</p>
+              <ul>
+                <li><b>Entities</b> People, places and things your notes name.</li>
+                <li><b>Tags</b> A dot for each tag, joined to its notes.</li>
+                <li><b>Similarity</b> A dashed line to each note's closest matches.</li>
+                <li><b>Unwritten links</b> Notes you mentioned in [[ ]] and have not written yet.</li>
+              </ul>
             </div>
             <!-- Two columns, not one (graph.md section 2, beyond its own two
  named candidates: those two rows plus the tightened section
@@ -457,10 +423,13 @@
             title="What the Filter controls do" aria-label="What the Filter controls do"><i class="ph ph-question" aria-hidden="true"></i></button>
             <details name="graph-options-fold" class="dock-menu-section settings-fold graph-options-fold" id="graph-filter-section">
             <summary><span class="muted dock-menu-label" id="graph-filter-label">Filter</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
-            <div class="help-body hidden" id="graph-filter-help" role="dialog" aria-label="What the Filter controls do">
-              <p>Show up to hides every note made after the date the slider points at; all the way right shows everything. Play moves it forward from the start, so the notes appear in the order you made them.</p>
-              <p>Kinds of link: each chip is one kind of line on the map. Press it to hide that kind, and press it again to bring it back.</p>
-              <p>Properties: each chip is a value some of your notes carry. Press it to light those notes and dim the rest; the lit chip is outlined, and pressing it again clears the light.</p>
+            <div class="help-body hidden" id="graph-filter-help" role="dialog" aria-label="What the Filter controls do" data-guide="graph-show#Filter and Groups">
+              <p>Hide part of the map so you can see the rest.</p>
+              <ul>
+                <li><b>By day</b> Drag the slider back, or press Play to watch it grow.</li>
+                <li><b>By link</b> Press a kind of link to hide it. Press again to show it.</li>
+                <li><b>By property</b> Press one to light up the notes that have it.</li>
+              </ul>
             </div>
             <!-- The read-out ends the label's line, not the slider's: its words change width while you drag. -->
             <div class="graph-option-row">
@@ -498,9 +467,12 @@
             title="What Groups do" aria-label="What Groups do"><i class="ph ph-question" aria-hidden="true"></i></button>
             <details name="graph-options-fold" class="dock-menu-section settings-fold graph-options-fold" id="graph-groups-section">
             <summary><span class="muted dock-menu-label" id="graph-groups-label">Groups</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
-            <div class="help-body hidden" id="graph-groups-help" role="dialog" aria-label="What Groups do">
-              <p>Type some words and press Add: every note that matches them takes one colour, and the group is listed in the legend. A note you write later that matches joins the group by itself.</p>
-              <p>A group's colour wins over the Colour setting for its notes. Press the x beside a group to remove it; the notes go back to their usual colour.</p>
+            <div class="help-body hidden" id="graph-groups-help" role="dialog" aria-label="What Groups do" data-guide="graph-show#Filter and Groups">
+              <p>Give one colour to every note that has certain words.</p>
+              <ul>
+                <li><b>Add one</b> Type the words and press Add. New notes join by themselves.</li>
+                <li><b>Remove it</b> Press the x. The usual colours come back.</li>
+              </ul>
             </div>
             <!-- Not a `.graph-option-row`: that recipe is "one setting, one
  row, what it is on the left and the control that changes it on
@@ -529,21 +501,13 @@
             title="What the Display controls do" aria-label="What the Display controls do"><i class="ph ph-question" aria-hidden="true"></i></button>
             <details name="graph-options-fold" class="dock-menu-section settings-fold graph-options-fold" id="graph-display">
             <summary><span class="muted dock-menu-label" id="graph-display-label">Display</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
-            <div class="help-body hidden" id="graph-display-help" role="dialog" aria-label="What the Display controls do">
-              <p>These change how the map is drawn, never what is on it.</p>
+            <div class="help-body hidden" id="graph-display-help" role="dialog" aria-label="What the Display controls do" data-guide="graph-show#Display">
+              <p>Change how the map is drawn, never your notes.</p>
               <ul>
-                <li>Labels: names for the best-connected notes, more as you zoom in. A name never covers a dot; zoomed in, it may cross a line on its plate. A well-linked note in a crowd is named a little way off, tied to its ringed dot by a thin line. Point at a note to see its name. Off, only the pointed-at note is named.</li>
-                <li>Show details on hover: a card of dates, links and properties beside the note you point at; its X or Esc hides it, and off turns it away.</li>
-                <li>Curved links: links bend gently instead of running straight.</li>
-                <li>Cluster glow: a faint wash of colour behind each cluster.</li>
-                <li>Labels: at rest the best-connected notes and your favourites are named where there is room. Zoom in, point at a note, or move Text fade to its right end for the rest.</li>
-                <li>Label backgrounds: a plate behind each name, so a line under it stops at its edge. Off at first.</li>
-                <li>Arrows: a spark on each link, pointing away from the note that made it.</li>
-                <li>Fit on view change: the map is framed again when you change layout or resize.</li>
-                <li>Text fade: to the right, names stay visible from further out on a big map.</li>
-                <li>Link thickness: how thick the lines are.</li>
-                <li>Minimap: a small picture of the whole map, with a box for the part you are looking at. Pick its corner, or Off; click or drag on it to move the view, and fold it to one button.</li>
-                <li>Skin: Plain, Night sky (notes as stars, sized by how often each is opened) or Sea chart (ink on parchment).</li>
+                <li><b>Names</b> Labels shows them. Text fade keeps more of them on.</li>
+                <li><b>Hard to read</b> Label backgrounds puts a plate behind each name.</li>
+                <li><b>Big map</b> Minimap shows where you are.</li>
+                <li><b>A new look</b> Skin has a night sky and a sea chart.</li>
               </ul>
             </div>
             <div class="graph-option-row" id="graph-skin-row">
@@ -630,15 +594,12 @@
  section's last row now, a menu row like the panel's other
  actions (Trace, Legend, Suggest links, Reset). -->
             <summary><span class="muted dock-menu-label" id="graph-physics-label">Physics</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
-            <div class="help-body hidden" id="graph-physics-help" role="dialog" aria-label="What the Physics controls do">
-              <p>These shape the Force layout. Gravity and Spread also shape Tree and Radial, and Spread the Arc; under Map of meaning, Treemap and Tessellation they are dimmed.</p>
+            <div class="help-body hidden" id="graph-physics-help" role="dialog" aria-label="What the Physics controls do" data-guide="graph-show#Physics">
+              <p>Change how tightly the map packs together.</p>
               <ul>
-                <li>Gravity: how hard every note is drawn toward the middle, so the map packs tighter or spreads wider.</li>
-                <li>Spread: how far apart linked notes sit.</li>
-                <li>Link force: how hard each link pulls its two notes together.</li>
-                <li>Length by similarity: notes that match more closely in meaning sit nearer each other.</li>
-                <li>Group by category: each category gathers in a place of its own, and a note with no links sits with its category. Tidy spacing, under it and off by default, moves dots off the lines they would sit on; a large notebook takes longer to settle.</li>
-                <li>Reshuffle layout lays the map out again from a new start. Pinned notes stay put; Unpin all, in the ⋯ menu, frees them.</li>
+                <li><b>Spread</b> How far apart linked notes sit.</li>
+                <li><b>Gravity</b> How hard notes are pulled to the middle.</li>
+                <li><b>Start again</b> Reshuffle layout. Pinned notes stay put.</li>
               </ul>
             </div>
             <div class="graph-option-row">
@@ -820,9 +781,13 @@
               <button id="graph-new-close" class="icon-only ghost small dialog-head-btn" type="button" aria-label="Close" title="Close (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
             </div>
           </div>
-          <div class="help-body hidden" id="graph-new-help" role="dialog" aria-label="About adding a note">
-            <p>The note is saved as you typed it and joins the map at once. Atlas files it in the background; a #tag in the text, or a tag you add here, is kept.</p>
-            <p>Private seals this one note: it stays out of search and out of Atlas. Ctrl+S or Ctrl+Enter adds it; Esc asks before it throws typed text away.</p>
+          <div class="help-body hidden" id="graph-new-help" role="dialog" aria-label="About adding a note" data-guide="graph-map-keys">
+            <p>Write a note, and it joins the map straight away.</p>
+            <ul>
+              <li><b>Add it</b> Press Ctrl and Enter.</li>
+              <li><b>Tag it</b> Type #word, or use the tags field.</li>
+              <li><b>Keep it private</b> Private keeps it out of search and Atlas.</li>
+            </ul>
           </div>
           <p class="muted hidden" id="graph-new-hint">This note will be linked to the one you grew it from.</p>
           <input id="graph-new-note-title" data-autocorrect type="text" maxlength="200"

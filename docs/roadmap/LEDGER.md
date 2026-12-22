@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 242 | 1 | 7 | 17 | 243 |
-| all | 0 | 423 | 8 | 10 | 65 | 431 |
+| general | 0 | 244 | 1 | 7 | 17 | 245 |
+| all | 0 | 425 | 8 | 10 | 65 | 433 |
 
 ## Dispatch
 
@@ -236,6 +236,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3708** `general` open, M: One lazy surface loads as real modules, as the way out of one shared scope. From w-process-1222, the process review. Evidence: 686 JS files, 44 of them classic scripts in one scope; native modules need no build step. First step: one leaf surface behind the lazy loader
 - [ ] **L-general-3709** `general` open, M: A Windows runner starts the packaged app, waits for the splash to end and drags the window. From w-process-1222, the process review. Evidence: the splash was reported seven times over about 65 days and fixed eight times, never run on Windows before the owner did; package-check.yml already builds there on windows-latest
 - [ ] **L-general-3710** `general` open, M: CHANGELOG and HISTORY are cut by month, and the app shows the newest part. From w-process-1222, the process review. Evidence: CHANGELOG.md 3,379,451 bytes, docs/roadmap/HISTORY.md 8,742,643
+- [ ] **L-general-3870** `general` open, S: A help card's link says guide and the page it opens is titled Manual: one word for both. From w-helpshort-1222. Evidence: manual.js:203 dialogHead("Manual"); menus-help.js:206 "More in the guide"
+- [ ] **L-general-3871** `general` open, S: Button and option names a new person did not understand, which a help card can only explain: plainer labels for them. From w-helpshort-1222. Evidence: two blind readers of the help cards, 2026-12-22: graph Force, Entities, Similarity; reminders Triage; Packages; Snippets
 - [ ] **L-general-3800** `general` open, S: The accept route of the filing review queue has no caller: remove it, or give the card's check one. From w-filingmark-1222. Evidence: src/tessellate/api/routes_vision.py:94, 0 callers in frontend/ since L-general-3201
 - [ ] **L-general-3731** `general` open, M: The shape of a task line `- [ ]` is written about 60 ways in Python and the page. From w-codehealth-1222. Evidence: they differ (indent, `*`, `[X]`, `[/]`), so one reader changes what some lists count; a red test per difference first
 - [ ] **L-general-3732** `general` open, M: Small page helpers are written many times: a hex colour test (26), a regex escape (8), a scroller test (15), a slug (9), hex to rgb (4). From w-codehealth-1222. Evidence: grep `[0-9a-f]{6}` in frontend/js; one lint in tests/test_one_source.py per helper moved

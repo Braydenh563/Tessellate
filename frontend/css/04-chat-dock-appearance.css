@@ -3889,9 +3889,6 @@ i.category-mark:not([data-emoji=""])::before {
   padding: var(--space-8) var(--doc-gutter);
 }
 
-/* Same default-<p>-margin fix as .doc-hint below, this is the other half of
-   the gap that stacked on top of it. */
-
 /* --- the dock above the editor ------------------------------------------------
    Title on the left, everything else on the right, wrapping between the two
    rather than through the middle of a control group. See the note on
@@ -4393,13 +4390,6 @@ i.category-mark:not([data-emoji=""])::before {
   font-size: 1em;
   font-weight: 600;
   color: var(--muted);
-}
-
-.doc-hint kbd {
-  padding: 0.05rem var(--space-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
 }
 
 .doc-ai-card {

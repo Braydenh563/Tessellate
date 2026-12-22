@@ -15,6 +15,7 @@ from tessellate.ai import learning
 from tessellate.core import deps
 from tests.test_suggestions_inbox_kg9 import _entity, _note
 from tests._app_js import index_html_text, frontend_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = index_html_text()
@@ -123,7 +124,7 @@ def test_a_long_note_name_is_cut_with_an_ellipsis_not_mid_word(client):
 def test_the_page_has_the_list_its_help_and_wires_restore():
     assert 'id="dismissed-list"' in INDEX and 'id="dismissed-toggle"' in INDEX
     assert 'class="ghost small disclosure-row hidden"' in INDEX, "a disclosure is the row recipe"
-    assert "Review them one by one" in INDEX[INDEX.index('id="clear-help"') : INDEX.index('id="clear-help"') + 1800], "the help names the list"
+    assert "Review them one by one" in guide("troubleshooting"), "the Guide names the list"
     assert "/suggestions/dismissed/items" in DATA and "/suggestions/dismissed/item/restore" in DATA
     assert "rowActions(" in DATA[DATA.index("function dismissedRow") :], "Restore is the row-actions recipe, not a bordered button"
     assert 'label: "Restore"' in DATA and "settingsClearDone(" in DATA[DATA.index("async function dismissedRestore") :]

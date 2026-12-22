@@ -159,6 +159,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: the greyed Agent button and the web panel say Agent mode needs a model or the Needle extra, as Help does.
 - Chat: a short notes question ("health notes", "plant watering") is no longer given a pointer to an unrelated Help topic.
 below). Versioning is `0.x` while the app stabilises.
+- Help: every "?" opens a short card: one sentence, at most four rows, and "More in the guide", which opens the manual at the right heading. The Reminders one was 432 words with a scrollbar and is under 60 words with none.
+- Help: keys in a card are the ones you have set, not typed-in defaults.
+- Guide: every topic is a page of short lines under headings, the common job first, in the manual and in Settings, Help. Forty new topics hold what the popovers used to say.
+- Settings: the lines under switches are one short sentence, and long tooltips are a phrase.
 - Chat names the pictures and files it left out when a message is full; the extra ones went without a word.
 - The picture viewer says how sure the reader was of the text it shows, and warns under 60% as the page reader does. The words' places on a private picture are no longer kept unsealed beside it.
 - Reloading at a picture's, file's or recording's address opens it over the Library list that holds it, and keeps the address; the Dashboard was drawn under it and a second reload lost it. One that is gone says so.

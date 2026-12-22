@@ -54,10 +54,7 @@ def _said(*places: str) -> str:
 
 SETTINGS = "surfaces/settings.html"
 ROWS = [
-    ("a recording saves", lambda: _js("meetings.js", r"MEETING_CHUNK_MS = (\d+)") // 1000, "every {} seconds", ["index.html"]),
     ("a recording saves", lambda: _js("meetings.js", r"MEETING_CHUNK_MS = (\d+)") // 1000, "every {} seconds", ["guide:voice"]),
-    ("a recording saves", lambda: _js("meetings.js", r"MEETING_CHUNK_MS = (\d+)") // 1000, "every {} seconds", ["surfaces/library.html"]),
-    ("the network door closes unused", lambda: lantrust.UNUSED_DAYS, "nused for {} days", [SETTINGS]),
     ("the network door closes unused", lambda: lantrust.UNUSED_DAYS, "unused for {} days", ["guide:lan-networks"]),
     ("the network door closes unused", lambda: lantrust.UNUSED_DAYS, "unused for {} days", ["js/lan-watch.js"]),
     ("a password's least length", lambda: routes_auth.NEW_PASSWORD_MIN_CHARS, "at least {} characters", ["index.html"]),
@@ -69,7 +66,6 @@ ROWS = [
     ("a question's length", lambda: f"{_limit(chat_request.ChatRequest, 'question', 'max_length'):,}", "{} characters", ["guide:chat-controls"]),
     ("a question's length", lambda: f"{_limit(chat_request.ChatRequest, 'question', 'max_length'):,}", "limit is {}.", ["js/chat-edit.js"]),
     ("the run limit", lambda: _js("documents-code-tools.js", r'"docRunTimeoutMs", (\d+)') // 1000, "({} seconds unless", ["guide:code-run"]),
-    ("the search model", lambda: next(m.size for m in embedmodels_table.EMBED_MODELS if m.default).strip("~"), "({})", [SETTINGS]),
     ("the search model", lambda: next(m.size for m in embedmodels_table.EMBED_MODELS if m.default).strip("~"), "({})", ["guide:app-packages"]),
     ("the search model", lambda: next(m.size for m in embedmodels_table.EMBED_MODELS if m.default).strip("~"), "{}, from huggingface.co", ["js/settings-packages.js"]),
     ("the second grammar checker", lambda: _extra("252 MB"), "({})", ["guide:package-models"]),

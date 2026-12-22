@@ -104,8 +104,6 @@ def test_the_help_says_what_the_focused_hero_holds():
     topic = next(t for t in help_chat.HELP_TOPICS if t["id"] == "dashboard-controls")
     body = topic["body"]
     assert "Focused" in body and "due today" in body and "to file" in body
-    popover = INDEX[INDEX.index('id="dash-help"') : INDEX.index("</div>", INDEX.index('id="dash-help"'))]
-    assert "Focused" in popover
 
 
 DRIVER = r"""

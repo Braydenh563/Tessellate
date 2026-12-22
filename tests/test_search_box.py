@@ -17,6 +17,7 @@ from sqlalchemy import text as sa_text
 
 from tessellate.core import deps
 from tessellate.search.query import understand
+from tests._guide import guide
 
 NOW = date(2026, 6, 3)
 
@@ -243,10 +244,8 @@ def test_the_keys_are_arrows_enter_and_escape():
 
 
 def test_the_help_names_every_operator():
-    index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    help_body = index[index.index('id="finder-help"') :]
-    help_body = help_body[: help_body.index("</div>")]
-    for op in ("tag:", "in:", "kind:", "before:", "after:", "has:", "is:", "&quot;exact phrase&quot;" if "&quot;" in help_body else '"exact phrase"', "-word"):
+    help_body = guide("search-operators")
+    for op in ("tag:", "in:", "kind:", "before:", "after:", "has:", "is:", 'a "quoted phrase"', "-word"):
         assert op in help_body, op
 
 

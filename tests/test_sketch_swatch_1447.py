@@ -17,6 +17,8 @@ yours", in the one picker.
 import re
 from pathlib import Path
 
+from tests._guide import guide
+
 ROOT = Path(__file__).resolve().parents[1]
 PAD = (ROOT / "frontend" / "js" / "sketch-pad.js").read_text(encoding="utf-8")
 COLOUR = (ROOT / "frontend" / "js" / "sketch-colour.js").read_text(encoding="utf-8")
@@ -62,9 +64,9 @@ def test_the_remove_mark_is_small_and_leaves_the_colour_its_centre() -> None:
 
 
 def test_the_pad_help_names_the_way_to_add_and_remove() -> None:
-    colours = PAD[PAD.index('["Colours", ') :]
-    colours = colours[: colours.index('"],')]
-    assert "Add makes a colour" in colours and "removes it" in colours
+    #: The pad's own card says the first four things; this is on the Guide's page for it (standing order 13).
+    colours = guide("quick-sketch").split("## Colours", 1)[1].split("## ", 1)[0]
+    assert "Add makes a colour" in colours and "takes it off" in colours
 
 
 def test_the_remove_mark_is_a_quiet_glyph_not_a_badge() -> None:

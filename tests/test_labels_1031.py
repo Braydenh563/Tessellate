@@ -13,6 +13,7 @@ from pathlib import Path
 from tessellate.ai import help_chat, help_topics_more
 from tests._app_js import app_js_text
 from tests._js_scope import unwrapped
+from tests._guide import guide
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 
@@ -52,12 +53,13 @@ def test_the_date_chip_says_it_is_not_a_reminder():
     from tessellate.ai.help_chat import HELP_TOPICS
 
     assert "not a reminder" in next(t for t in HELP_TOPICS if t["id"] == "tags-categories")["body"]
-    assert "not a reminder" in (FRONTEND / "index.html").read_text(encoding="utf-8")
+    assert "which are not reminders" in guide("notes-filter")
 
 
 def test_the_filter_menus_say_what_they_hold():
     html = (FRONTEND / "index.html").read_text(encoding="utf-8")
-    assert 'title="Filter options"' in html and "Filter options lets you match notes by meaning and keep a search" in html
+    assert 'title="Filter options"' in html
+    assert "Filter options matches by meaning and keeps a search" in guide("notes-filter")
     assert 'aria-description="Filter options: match by meaning, or include the bin"' in html
 
 
