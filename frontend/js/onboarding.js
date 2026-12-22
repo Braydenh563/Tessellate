@@ -116,7 +116,13 @@
     $("onboarding-text").textContent = WELCOME.text;
     const box = $("onboarding-actions");
     const kept = whereKept();
-    box.replaceChildren(...[...nameField(), ...kept, recoveryButton()].filter(Boolean));
+    //: Somebody moving from another computer has a way in from the first card (L-general-4675).
+    const bring = smallButton("ph:tray-arrow-down Bring a notebook or backup in", "Settings, Import and export", () => {
+      closeOnboarding();
+      openSettingsModal("data");
+    });
+    bring.className = "linklike";
+    box.replaceChildren(...[...nameField(), ...kept, recoveryButton(), bring].filter(Boolean));
     sayFolder(kept[1]);
   }
 

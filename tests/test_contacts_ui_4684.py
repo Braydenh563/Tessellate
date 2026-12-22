@@ -1,5 +1,7 @@
 """The contact sheet's add buttons, the birthday field and the .vcf menu (L-general-4684 to 4687)."""
 
+from pathlib import Path
+
 from tests._app_js import frontend_text
 from tests.test_hunt_daily_contacts_1222 import JS
 
@@ -42,3 +44,16 @@ def test_birthdays_are_read_by_the_calendar_the_dashboard_and_reminders():
     assert "birthdays.soon()" in frontend_text("dashboard-cards.js")
     assert "birthdays.soon(0)" in frontend_text("dashboard.js")
     assert "birthdays.onReminders(" in frontend_text("shell-reminders.js")
+
+
+def test_the_welcome_card_can_bring_a_notebook_in():
+    """L-general-4675."""
+    js = frontend_text("onboarding.js")
+    assert "Bring a notebook or backup in" in js and 'openSettingsModal("data")' in js
+
+
+def test_calendar_has_a_door_by_name():
+    """L-general-4683: no tab is renamed; Find anything has a Calendar row and the Timeline's switch says the word."""
+    assert '"ph:calendar-blank Calendar"' in frontend_text("app-features.js")
+    css = "".join(p.read_text(encoding="utf-8") for p in (Path(__file__).parents[1] / "frontend/css").glob("*.css"))
+    assert ".timeline-view-seg > #timeline-view-calendar::after" in css

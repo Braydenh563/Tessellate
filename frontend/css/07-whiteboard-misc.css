@@ -8219,6 +8219,16 @@ header#top-bar {
 .dock-menu-list .timeline-view-seg > button::after {
   content: attr(data-word);
 }
+/* Calendar says its name in the switch too: it is where a calendar is found (L-general-4683). */
+.timeline-view-seg > #timeline-view-calendar {
+  width: auto;
+  aspect-ratio: auto;
+  gap: var(--space-1);
+  padding-inline: var(--space-2);
+}
+.timeline-view-seg > #timeline-view-calendar::after {
+  content: attr(data-word);
+}
 .dock-arrange-label {
   display: block;
   padding: var(--space-3) var(--space-3) 0;

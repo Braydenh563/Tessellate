@@ -88,7 +88,7 @@
         }
         if (!rows.length) {
           const p = document.createElement("p");
-          p.className = "muted inbox-empty";
+          p.className = "muted empty-line inbox-empty";
           p.textContent = "No one in that file has a name.";
           body.append(p);
         }
