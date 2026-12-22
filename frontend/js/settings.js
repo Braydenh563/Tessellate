@@ -174,10 +174,9 @@ function showSettingsSection(name, settle = false) {
       else button.removeAttribute("aria-current");
     }
   }
-  //: A long section gets its own index (settings-find.js, loaded on the first
-  //: open of Settings).
-  if (typeof settingsIndexWatchSection === "function") settingsIndexWatchSection(name);
-  //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e), after its "On this page" list is drawn.
+  //: Loaded on the first open of Settings (settings-find.js).
+  if (typeof settingsSectionOpened === "function") settingsSectionOpened(name);
+  //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e).
   //: A frame on: the section was just switched, and this walk's style reads (`nearestScrollParent`) plus two
   //: rects laid the window out inside the press (54ms style and 14 layout at 4x, INBOX 1111).
   afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);

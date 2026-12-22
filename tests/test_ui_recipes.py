@@ -4168,24 +4168,16 @@ def _css_block(selector: str) -> str:
     return match.group(1)
 
 
-def test_a_settings_pane_lists_its_groups_in_the_sidebar() -> None:
-    """DESIGN.md, "A long Settings section's index" (INBOX 622). The pane's
-    group links are the sidebar's second level under the pane's own link, not
-    a strip in the pane that scrolls sideways. The pane's dock still sticks
-    (`position: sticky`) on `--modal-bg-opaque`, never a tint alone; the links
-    are the Quiet tier (no fill at rest) and the one you are in is painted from
-    `aria-current` with a weight step and an accent rail, not a class and not a
-    second fill beside the pane's own."""
+def test_a_settings_pane_names_its_groups_once() -> None:
+    """DESIGN.md, "A long Settings section's index". The groups are named in the
+    pane's tab row; the sidebar and the phone's picker hold pages only (they
+    repeated the groups under "On this page", so a page named its sections
+    three times over). The pane's dock still sticks on `--modal-bg-opaque`,
+    never a tint alone."""
     bar = _css_block("#settings-modal .settings-section > .dock")
     assert "position: sticky" in bar and "var(--modal-bg-opaque)" in bar
-    link = _css_block("#settings-nav .settings-nav-group")
-    assert "background: transparent" in link and "box-shadow: none" in link
-    current = _css_block('#settings-nav .settings-nav-group[aria-current="location"]')
-    assert "var(--accent)" in current and "font-weight: 600" in current
-    assert "--accent-surface" not in current and "background" not in current
-    code = unwrapped((ROOT / "frontend" / "js" / "settings-find.js").read_text(encoding="utf-8"))
-    assert "scrollIntoView" not in re.sub(r"//.*", "", code), "scroll the pane's own scrollTop"
-    assert code.count('"settings-nav-groups"') >= 1 and "aria-current" in code
+    code = (ROOT / "frontend" / "js" / "settings-find.js").read_text(encoding="utf-8")
+    assert "settings-nav-group" not in code and "settingsIndex" not in code
 
 
 def test_the_setting_search_results_are_quiet_rows() -> None:
@@ -5051,8 +5043,7 @@ def test_every_settings_pane_opens_on_its_dock() -> None:
 
     A pane written in the markup opens on `.dock.settings-pane-title`; a pane
     without one gets the same shape from `ensureSettingsPaneTitle`, and the
-    dock is what sticks. The index went from inside the dock to the sidebar's
-    second level (INBOX 622, `settingsIndexBuild`).
+    dock is what sticks. The index is the pane's own tab row (`.pane-tabs`).
     """
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     html = re.sub(r"<!--.*?-->", "", html, flags=re.S)
@@ -5064,10 +5055,6 @@ def test_every_settings_pane_opens_on_its_dock() -> None:
     settings = with_pieces("settings.js")
     body = _function_body(settings, "ensureSettingsPaneTitle")
     assert '"dock settings-pane-title"' in body and '"dock-identity"' in body
-    find = unwrapped((ROOT / "frontend" / "js" / "settings-find.js").read_text(encoding="utf-8"))
-    # The index is the sidebar's second level now (INBOX 622), not a strip in
-    # this dock.
-    assert '$("settings-nav")' in _function_body(find, "settingsIndexBuild")
     title = _css_block("#settings-modal .settings-section > .dock h3")
     # 600 is `.card h3`'s own weight; the size and the ink are this rule's.
     assert "var(--text-body)" in title and "var(--ink)" in title
@@ -8121,10 +8108,7 @@ def test_a_picked_sidebar_row_keeps_a_row_of_room():
     helper = settings.split("nearestScrollParent.reveal = function revealRow(", 1)[1].split("\n};\n", 1)[0]
     #: The room is the row's own height, not a pad in pixels.
     assert "Math.min(at.height," in helper and "box.scrollTo(" in helper
-    #: A sidebar's own follow and the trees' keys never scroll by hand again beside it.
-    find = unwrapped((js / "settings-find.js").read_text(encoding="utf-8"))
-    follow = find.split("function settingsNavFollow(link) {", 1)[1].split("\n}\n", 1)[0]
-    assert "nearestScrollParent.reveal(" in follow and "scrollTo(" not in follow and "scrollIntoView" not in follow
+    #: The trees' keys never scroll by hand beside it.
     library = frontend_text("library.js")
     tree = library.split("function contentsTreeKeys(event) {", 1)[1].split("\n}\n", 1)[0]
     assert "nearestScrollParent.reveal(target)" in tree and "scrollIntoView" not in tree

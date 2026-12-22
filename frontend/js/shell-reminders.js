@@ -335,8 +335,8 @@ $("tab-bar")?.addEventListener("scroll", () => syncTabOverflowFade());
 //: is wired the first time the pointer or the focus reaches it (the top bar
 //: at boot); a class, `aria-selected` or `aria-current` change moves it, and
 //: a resize or the webfont re-places it.
-const GLIDE_STRIPS = "#tab-bar, #settings-nav, .settings-nav-groups, .tabs-line, .seg:not(.seg-multi):not(.wb-export-seg)";
-const GLIDE_CHOSEN = ':scope > .active, :scope > [aria-selected="true"], :scope > [role="group"] > .active, :scope > [aria-current="location"]';
+const GLIDE_STRIPS = "#tab-bar, #settings-nav, .tabs-line, .seg:not(.seg-multi):not(.wb-export-seg)";
+const GLIDE_CHOSEN = ':scope > .active, :scope > [aria-selected="true"], :scope > [role="group"] > .active';
 function glideStrip(strip) {
   if (!strip || strip.glide) return;
   let at = null;
@@ -385,8 +385,8 @@ function glideStrip(strip) {
   const place = (move) => draw(measure(move));
   strip.glide = place;
   //: `childList` too (the owner, 2026-10-10: "There's overlap on these
-  //: settings tabs in the sidebar"): a page's "On this page" list opening or
-  //: closing above the chosen row moves the row and not its size, so neither
+  //: settings tabs in the sidebar"): a block opening or closing above the
+  //: chosen row moves the row and not its size, so neither
   //: observer saw it and the fill stayed where the row had been (measured: 20
   //: px under it after an 18 px insert).
   //: Placed when the frame's layout is done, by the observer's own report: not

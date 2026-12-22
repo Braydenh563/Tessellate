@@ -29,7 +29,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-/* Settings' "On this page" rows (01-forms-settings.css `.settings-nav-group`). */
+/* The contents rows, the Quiet tier: no fill at rest, a rail on the one being read. */
 .manual-jump {
   justify-content: flex-start;
   height: auto;

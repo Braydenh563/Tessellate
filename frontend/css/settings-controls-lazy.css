@@ -731,13 +731,6 @@
   vertical-align: middle;
 }
 
-/* Show fewer takes the fold's recipe: room round the words under the hover veil,
-   given back at the rail's edge (the owner 2026-12-13: "no space around text"). */
-.settings-nav-groups-head .linklike {
-  padding: 0 var(--space-2);
-  margin-inline-end: calc(-1 * var(--space-2));
-}
-
 /* **A fold head is the row's full width, its '?' at the head's end** (the owner,
    2026-12-13: "these arent 100% width like the others"; 214, 253 and 164px
    against 724 at 1440). The '?' was right after the words, so a full-width head

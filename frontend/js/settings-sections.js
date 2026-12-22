@@ -28,8 +28,7 @@
 
   //: The section's own scrolling ancestor. Shared with the back/forward
   //: history (navigation.js), which remembers where in a section you were.
-  //: Asked on every scroll event of a section (navigation.js) and every frame
-  //: of one ("On this page", settings-find.js), so the walk, a computed style
+  //: Asked on every scroll event of a section (navigation.js), so the walk, a computed style
   //: per ancestor and a forced style recalculation straight after a scroll,
   //: is done once per pane and window width (the phone band moves it).
   //: Kept on the panes' shared parent, not on each pane: the walk starts above the pane, so sibling panes

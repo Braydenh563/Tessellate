@@ -13,7 +13,6 @@ from __future__ import annotations
 import re
 
 from tests._css_paths import CSS_DIR
-from tests._js_scope import unwrapped
 
 
 def _css(name: str) -> str:
@@ -72,16 +71,6 @@ def test_an_icon_pickers_track_is_never_narrower_than_its_button():
     # there are no tracks left to overflow; the holder is a plain row.
     block = _block("07-whiteboard-misc.css", ".space-icon-picker")
     assert "display: flex;" in block and "grid-template-columns" not in block
-
-
-def test_a_settings_nav_group_link_keeps_one_line():
-    """Wrap: "Use these tools from another app" ran to two lines in its 212px
-    link. One line, an ellipsis, and the whole name in the title."""
-    block = _block("01-forms-settings.css", "#settings-nav .settings-nav-group")
-    for line in ("white-space: nowrap;", "text-overflow: ellipsis;", "overflow: hidden;"):
-        assert line in block
-    js = unwrapped((CSS_DIR.parent / "js" / "settings-find.js").read_text(encoding="utf-8"))
-    assert "link.title = label;" in js
 
 
 def test_a_background_style_cards_facts_keep_one_line():

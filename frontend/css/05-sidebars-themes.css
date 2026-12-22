@@ -4192,9 +4192,8 @@ button.is-on {
   transform: scaleX(1);
 }
 
-/* A sub-tab strip's indicator is its 2px line, a group's its rail. */
-.tabs-line,
-.settings-nav-groups {
+/* A sub-tab strip's indicator is its 2px line. */
+.tabs-line {
   --glide-radius: 0;
   --glide-ring: none;
 }

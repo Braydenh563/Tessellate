@@ -102,7 +102,7 @@
   //: **A pane's glyph tab row** (INBOX 1478, DESIGN.md "A popup's anatomy"): a
   //: `.pane-tabs` nav in the markup whose buttons name a section by
   //: `data-target`. A press opens the section's fold and goes to it (the pane is
-  //: one scroll, so nothing is hidden and Find, "On this page" and Expand all
+  //: one scroll, so nothing is hidden and Find and Expand all
   //: still reach everything); a fold opened by anything else marks its tab.
   function ensurePaneTabs(box) {
     const nav = box?.querySelector(":scope > .pane-tabs");

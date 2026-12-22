@@ -9919,8 +9919,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 :where(.seg),
 :where(#settings-nav),
 :where(#tab-bar),
-:where(.tabs-line),
-:where(.settings-nav-groups) {
+:where(.tabs-line) {
   --glide-x: 0px;
   --glide-y: 0px;
   --glide-fill: var(--accent-surface);
@@ -14954,7 +14953,6 @@ input[type="file"]:active::file-selector-button {
      that paints a chosen option (the flat looks' top tab is (1,3,1)). */
   :root .has-glide > .active:not(#glide):not(#glide),
   :root .has-glide > [aria-selected="true"]:not(#glide):not(#glide),
-  :root .has-glide > [aria-current="location"]:not(#glide):not(#glide),
   :root .has-glide > [role="group"] > .active:not(#glide):not(#glide) {
     background: transparent;
     box-shadow: none;

@@ -20,7 +20,6 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 SETTINGS = (JS / "settings.js").read_text(encoding="utf-8")
@@ -93,7 +92,6 @@ def test_fractions_round_away_from_the_row():
 
 def test_every_sidebar_pick_goes_through_the_one_helper():
     sites = {
-        "settings-find.js": "nearestScrollParent.reveal(link, box, !still);",
         "library-contents-more.js": "    nearestScrollParent.reveal(target);\n  };\n  const expanded",
         "manual.js": "if (current) nearestScrollParent.reveal(current.jump, contents);",
     }
@@ -106,8 +104,6 @@ def test_every_sidebar_pick_goes_through_the_one_helper():
     #: The helper and the sidebar's wiring stay out of the eager scripts' gzip budget (notes-list.js and menus.js).
     for name in ("notes-list.js", "menus.js"):
         assert "nearestScrollParent.reveal" not in (JS / name).read_text(encoding="utf-8"), name
-    #: The follow's old 8px pad is gone, not kept beside the helper.
-    assert "const pad = 8;" not in unwrapped((JS / "settings-find.js").read_text(encoding="utf-8"))
 
 
 def test_a_short_window_scrolls_the_manual_contents_rather_than_squeezing_them():
