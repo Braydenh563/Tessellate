@@ -44,7 +44,9 @@ _SHORT = 90
 
 
 def _stems(text: str) -> set[str]:
-    return {w[:5] for w in re.findall(r"[a-z]+", text.lower()) if len(w) > 2}
+    """Each word's first five letters, a last "s" off first: "Ctrl+Enter saves" says how to save."""
+    words = (w for w in re.findall(r"[a-z]+", text.lower()) if len(w) > 2)
+    return {(w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w)[:5] for w in words}
 
 
 def _content(question: str) -> list[str]:
@@ -68,7 +70,7 @@ def _keys_said(sentence: str) -> str:
 def _scored(question: str, words: list[str], topics: list[dict]) -> tuple[list[tuple[float, int, int, str, dict]], dict]:
     """(score, topic rank, sentence index, sentence, topic) for each sentence that names a word asked, and
     each topic's sentences by rank."""
-    asked = {w[:5] for w in words}
+    asked = _stems(" ".join(words))
     wants_keys = bool(re.search(r"\b(?:shortcut|key|keys|hotkey|keyboard)\b", question, re.I))
     wants_place = bool(re.match(r"^where\b", question, re.I))
     lowered = question.lower()
@@ -99,7 +101,7 @@ def _howto_reads_it(question: str, words: list[str], topics: list[dict]) -> bool
     from tessellate.ai import composer_help
 
     best = composer_help.help_line(question, topics)
-    return bool(best) and bool({w[:5] for w in words} & _stems(best[0]))
+    return bool(best) and bool(_stems(" ".join(words)) & _stems(best[0]))
 
 
 def answer(session: Session, typed: str) -> str | None:

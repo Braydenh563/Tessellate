@@ -36,8 +36,8 @@ WEATHER_VERBS = frozenset("rained snowed poured drizzled hailed stormed thundere
 #: What the word after a past says it is. "Baked bread" has its object, so the writer did it; "Built by hand",
 #: "Closed on Mondays" and "Serviced 4 October by Dave" do not: something was built, closed or serviced, and only
 #: a verb that needs no object is the writer's there ("Walked by the river", "Worked on the talk"). Unsure, the
-#: note keeps its own words (audit 1222).
-_BY_NEXT = re.compile(r"[A-Za-z]+(?: (?:again|twice|already|finally|entirely|mostly|partly|just|also|only|[a-z]+ly))*(?: (?P<by>by)\b|(?P<none>\s*(?:[,;.!?(]|$))|\s+(?P<next>[\w'’]+)(?:\s+(?P<then>[\w'’]+))?)", re.I)
+#: note keeps its own words (audit 1222). A currency sign is stepped over: "Spent $84" has its amount as its object.
+_BY_NEXT = re.compile(r"[A-Za-z]+(?: (?:again|twice|already|finally|entirely|mostly|partly|just|also|only|[a-z]+ly))*(?: (?P<by>by)\b|(?P<none>\s*(?:[,;.!?(]|$))|\s+(?:[$£€¥]\s?)?(?P<next>[\w'’]+)(?:\s+(?P<then>[\w'’]+))?)", re.I)
 _LINKS = frozenset("""
 about above across after against along among around as at because before behind below beneath beside between beyond but
 during except for from in inside into like near of off on onto opposite outside over past per since than through throughout
