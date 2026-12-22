@@ -62,7 +62,7 @@ def stored_tags(data_dir: Path) -> list[str]:
 
 
 def forget_tags(data_dir: Path, tags: set[str]) -> None:
-    """Tags now only private notes carry (lower case): their rows and removals leave the file."""
+    """Tags no open note carries any more (lower case): their rows and removals leave the file."""
     data = _data(data_dir)
     filed = [f for f in data["filed"] if not any(t.lower() in tags for t in f["tags"])]
     removed = [r for r in data["removed"] if r["kind"] != "tag" or r["value"].lower() not in tags]
@@ -226,15 +226,10 @@ def learn(data_dir: Path, category: str | None, tags: list[str], guessed: list[s
     return record_filed(data_dir, kept, tags, now, private=private, note=True)
 
 
-def forget_tags(gone: set[str]) -> None:
+def forget_deleted_tags(gone: set[str]) -> None:
     """These tags left the notebook with their last note: their rows go. A name typed in Adapt to me stays."""
     try:
-        data_dir = importlib.import_module("tessellate.core.deps").get_config().data_dir
-        data = _data(data_dir)
-        filed = [f for f in data["filed"] if not gone.intersection(f["tags"])]
-        removed = [r for r in data["removed"] if r["kind"] != "tag" or r["value"] not in gone]
-        if (len(filed), len(removed)) != (len(data["filed"]), len(data["removed"])):
-            store.write(data_dir, NAME, {**data, "filed": filed, "removed": removed})
+        forget_tags(importlib.import_module("tessellate.core.deps").get_config().data_dir, {tag.lower() for tag in gone})
     except Exception:  # noqa: BLE001  # forgetting never stops a delete
         log.warning("couldn't forget the tags of a deleted note", exc_info=True)
 

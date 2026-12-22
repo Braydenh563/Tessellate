@@ -1523,7 +1523,6 @@ function editorHandleInput(textarea, typed = false) {
     editorRefreshMenu();
     return;
   }
-  if (editorSplice.writing) return;
   // Not open yet: does what was just typed start a token?
   //
   //: "[[" is this menu's in every surface, the note box included (INBOX 430,

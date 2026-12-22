@@ -181,6 +181,10 @@ def _reminder_slots(text: str, spans: list, now: datetime, locale: str | None, k
         return {"text": rec.strip_lead(text.strip()) or text.strip(), "due_at": None}, used
     slots = {"text": parsed["text"], "due_at": parsed["due_at"], "priority": parsed["priority"]}
     slots.update({k: parsed[k] for k in ("ask", "confirm") if k in parsed})
+    if tense == "future" and "ask" in parsed and (both := recognise_reminders.both_reminders(text, now, locale)):
+        #: Two questions, one answer: a field that can save both says so, any other asks for them one at a time.
+        slots["both"] = f"{recognise_reminders.two_said(both)} Add again to save both."
+        slots["ask"] = f"{recognise_reminders.two_said(both)} Add them one at a time."
     return slots, used
 
 
@@ -291,7 +295,7 @@ def _read_dated(raw: str, surface: str, spans: list, now: datetime, locale: str,
     ask, confirm = slots.pop("ask", ""), slots.pop("confirm", "")
     if slots["due_at"] is None:
         return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder", question=ask or DATED_SURFACES[surface])
-    if surface != "timeline" and not any(s.rank == 0 and s.kind in _CLOCKED for s in spans):
+    if surface != "timeline" and not any(s.rank == 0 and (s.kind in _CLOCKED or s.kind == "range" and s.value[2] == "time") for s in spans):
         #: A day with no time is asked, never filled with 9:00 (decision 50).
         day = slots["due_at"]
         return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder",

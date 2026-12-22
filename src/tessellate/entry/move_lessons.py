@@ -35,7 +35,7 @@ def untaught(session: Session, tags: set[str]) -> None:
     #: By name: `repo.tags` imports the manager, which imports this file.
     gone = tags - set(importlib.import_module("tessellate.repo.tags").counts(session))
     if gone:
-        importlib.import_module("tessellate.ai.adapt_capture").forget_tags(gone)
+        importlib.import_module("tessellate.ai.adapt_capture").forget_deleted_tags(gone)
 
 
 def taught_by(session: Session, moved: list[dict], name_of) -> None:  # noqa: ANN001
