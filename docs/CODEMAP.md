@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10567, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16595, test files 5044, tests 33363, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10567, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16595, test files 5044, tests 33364, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
 ## Frontend functions (10567)
 
@@ -34459,7 +34459,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `delete_node` | src/tessellate/api/wb_items.py:143 |
 | `delete_object` | src/tessellate/api/wb_items.py:468 |
 | `delete_sketch` | src/tessellate/api/wb_items.py:233 |
-| `save_items` | src/tessellate/api/wb_items.py:424 |
+| `save_items` | src/tessellate/api/wb_items.py:423 |
 | `update_node` | src/tessellate/api/wb_items.py:105 |
 | `update_object` | src/tessellate/api/wb_items.py:332 |
 | `update_sketch` | src/tessellate/api/wb_items.py:203 |
@@ -41042,7 +41042,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33363)
+## Tests (33364)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41428,7 +41428,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_board_format_panel_movable.py | 2 |
 | tests/test_board_format_switch_target.py | 1 |
 | tests/test_board_gallery_scrolls.py | 1 |
-| tests/test_board_history.py | 18 |
+| tests/test_board_history.py | 19 |
 | tests/test_board_inward_grips.py | 2 |
 | tests/test_board_keyed_placement_cascades.py | 2 |
 | tests/test_board_kind_switch.py | 5 |
