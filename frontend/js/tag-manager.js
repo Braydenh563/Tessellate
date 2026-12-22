@@ -76,8 +76,6 @@
       return result;
     }
     let { before, library } = result;
-    await refreshAfterTagEdit();
-    if (moves) retargetTagFilter(moves);
     const undo = async () => {
       await apiJson("/tags/restore", { method: "POST", body: JSON.stringify({ notes: before, library }) });
       await refreshAfterTagEdit();
@@ -88,6 +86,8 @@
       await refreshAfterTagEdit();
     };
     const action = pushUndo(message, undo, redo);
+    await refreshAfterTagEdit();
+    if (moves) retargetTagFilter(moves);
     //: Documents, files and saved links wear the same tags and follow (`also`).
     const also = result.also ? ` and ${nounCount(result.also, "item")} in the Library` : "";
     toastAction(`${message} (${tagNotesWord(result.changed)}${also}).`, "Undo", async () => {

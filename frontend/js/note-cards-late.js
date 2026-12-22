@@ -23,6 +23,16 @@ async function binNoteWithUndo(entry) {
   const leave = uiTiming("exit");
   const faded = leaving && leave.duration ? leaving.animate([{ opacity: 1 }, { opacity: 0 }], { ...leave, fill: "forwards" }).finished.catch(() => {}) : null;
   await api(`/entries/${entry.id}`, { method: "DELETE" });
+  //: Before the fade, so Ctrl+Z during it is for this note.
+  const restoreIt = async () => {
+    await api(`/entries/${entry.id}/restore`, { method: "POST" });
+    await refreshEntries([entry.id]);
+  };
+  const binIt = async () => {
+    await api(`/entries/${entry.id}`, { method: "DELETE" });
+    await refreshEntries([entry.id]);
+  };
+  const action = pushUndo("Moved a note to the bin", restoreIt, binIt);
   await faded;
   await refreshEntries([entry.id]);
   const held = document.activeElement;
@@ -34,15 +44,6 @@ async function binNoteWithUndo(entry) {
     if (empty && !heir) empty.tabIndex = -1;
     (heir || empty || document.getElementById("capture-bar-input"))?.focus();
   }
-  const restoreIt = async () => {
-    await api(`/entries/${entry.id}/restore`, { method: "POST" });
-    await refreshEntries([entry.id]);
-  };
-  const binIt = async () => {
-    await api(`/entries/${entry.id}`, { method: "DELETE" });
-    await refreshEntries([entry.id]);
-  };
-  const action = pushUndo("Moved a note to the bin", restoreIt, binIt);
   window.nameMarkBuddyReact?.("binned");
   toastAction(`Moved “${noteNamePlain(entry.content, 40) || "a note"}” to the bin.`, "Undo", async () => {
     settleUndoFromToast(action);

@@ -66,5 +66,5 @@ def test_palette_note_rows_are_lexical_only():
 
 def test_redo_waits_for_an_undo_still_settling():
     status = (ROOT / "frontend/js/status.js").read_text()
-    assert "historyQueue.step.then(performUndoNow" in status
-    assert "historyQueue.step.then(performRedoNow" in status
+    assert "allSettled([historyQueue.step," in status and "historyQueue.step = run" in status
+    assert "historyTurn(performUndoNow)" in status and "historyTurn(performRedoNow)" in status

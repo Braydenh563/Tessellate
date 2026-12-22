@@ -181,6 +181,7 @@ PIECE_CAP = 32_000
 #: small boards-pack files into neighbours and splitting 13 branchy functions put it at 250,431 with those merges in. The cap did not move.
 #: 2026-12-21, L-general-153: the w-perf14 head read 251,254 (cap 250,450). The selection menu's `remindFromSelection`, `wrapFieldSelection`, `clampSelectionMenu`, `clippingMarkdown`, `saveSelectionAsNote` and `appendSelectionToNote` moved from selection.js into the lazy selection-popup.js (two stand-ins in lazy-entries.js, the bundle `shortcutRun` loads it): 250,113, cap unchanged.
 #: 2026-12-22, the hero's menu and look: 250,475, 25 over. `TASK_OUTCOMES` and `TASK_ORIGIN_WORDS` moved from ai-tools.js to the lazy chat-tasks.js, which alone reads them. The cap did not move.
+#: 2026-12-22, Undo waits for a redraw (`historyTurn`, status.js): 250,515, 65 over. `NOTIFICATION_ICONS` moved from status.js to the lazy notifications.js and `SHORTCUT_LIST_IDS` from settings-wiring.js to shortcut-sheet.js, which alone read them. The cap did not move.
 TOTAL_CAP = 250_450
 
 

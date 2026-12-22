@@ -5,8 +5,22 @@
 // The store, the badge, the toasts that record into it and `closeNotifications`
 // stay in status.js: they run before the panel is ever opened.
 
-//: Whether a kept action can still run from this session's closure.
 (() => {
+  //: Which icon a kind gets. Colour alone is never the signal (DESIGN.md), and
+  //: these read as a list of *kinds* rather than a list of times.
+  const NOTIFICATION_ICONS = {
+    reminder: "ph:alarm",
+    task: "ph:gear",
+    run: "ph:strategy",
+    error: "ph:warning",
+    export: "ph:download-simple",
+    assist: "ph:sparkle",
+    undo: "ph:arrow-counter-clockwise",
+    done: "ph:check-circle",
+    info: "•",
+  };
+
+  //: Whether a kept action can still run from this session's closure.
   function noticeLiveValid(live) {
     if (!live || (live.once && live.used)) return false;
     if (live.stacked) return undoStack.includes(live.stacked);

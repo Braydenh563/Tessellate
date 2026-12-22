@@ -35,7 +35,7 @@ def _code(text: str) -> str:
 
 
 def test_refresh_patches_from_one_request_and_checks_the_total():
-    body = _code(_function("notes-list.js", "refreshEntries"))
+    body = _code(_function("notes-list.js", "refreshEntriesNow"))
     assert body.count("api(") == 1 and "/entries?ids=" in body
     assert 'headers.get("X-Total-Count")' in body
     # Anything it cannot patch is the full read, never a partial list.

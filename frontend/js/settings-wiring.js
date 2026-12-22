@@ -1199,11 +1199,6 @@ function matchesShortcut(event, combo) {
 
 let capturingShortcut = null; // the id being rebound, or null
 
-// The same list is mounted twice, in the ? overlay and in Settings →
-// Keyboard shortcuts. Rendering both from one function is what keeps them
-// from drifting apart; two copies of this logic is how one of them goes stale.
-const SHORTCUT_LIST_IDS = ["shortcut-list", "shortcut-list-settings"];
-
 // While rebinding, this handler runs before everything else and swallows the
 // keypress: otherwise pressing Ctrl+K to rebind it would also open the
 // palette you're trying to move.

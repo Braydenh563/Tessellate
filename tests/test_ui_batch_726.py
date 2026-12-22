@@ -186,5 +186,5 @@ def test_1400_a_worded_small_button_is_named_by_its_words():
 
 
 def test_1401_most_used_follows_a_write():
-    body = _fn(frontend_text("notes-list.js"), "refreshEntries")
+    body = _fn(frontend_text("notes-list.js"), "refreshEntriesNow")
     assert 'if (typeof loadMostUsed === "function") loadMostUsed().catch(() => {});' in body

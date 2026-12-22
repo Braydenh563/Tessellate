@@ -1,6 +1,11 @@
 // shortcut-sheet.js: the keyboard shortcut sheet: its lists, rebinding a key, and opening it.
 // Moved out of reveal-targets.js whole for the file size cap (L624); loads right after it in the reveal bundle.
 (() => {
+  // The same list is mounted twice, in the ? overlay and in Settings →
+  // Keyboard shortcuts. Rendering both from one function is what keeps them
+  // from drifting apart; two copies of this logic is how one of them goes stale.
+  const SHORTCUT_LIST_IDS = ["shortcut-list", "shortcut-list-settings"];
+
   //: Moved here from settings-wiring.js and spaces-find.js (the boot gzip budget): the
   //: shortcut sheet and the New space dialog open only by a click or a chord, through
   //: stand-ins (lazy-entries.js) and the rows above.

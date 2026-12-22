@@ -755,8 +755,7 @@ async function deleteBookmarksWithUndo(links) {
   libraryLinksSelection.clear();
   const failed = links.length - deleted;
   if (failed) toast(`${nounCount(failed, "bookmark")} couldn't be deleted.`, true, { action: ["Reload the list", renderBookmarks] });
-  await renderBookmarks();
-  if (!deleted) return;
+  if (!deleted) return renderBookmarks();
   // Undo makes new rows, so Redo takes those by id: by address it took a second copy that was never deleted.
   let made = [];
   const restore = async () => {
@@ -772,6 +771,7 @@ async function deleteBookmarksWithUndo(links) {
     for (const id of made) await apiJson(`/bookmarks/${id}`, { method: "DELETE" }).catch((e) => toast(e.message, true));
     await renderBookmarks();
   });
+  await renderBookmarks();
   toastAction(deleted === 1 ? "Bookmark deleted." : `${deleted} bookmarks deleted.`, "Undo", async () => {
     settleUndoFromToast(action);
     await restore();

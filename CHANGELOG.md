@@ -3,6 +3,7 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Undo: Ctrl+Z pressed while the list is still redrawing takes back what was just done (a note put in the bin, a tag or category change); it took back the step before.
 - Search: the words in a file attached to a note, and in a picture, are found as soon as the file has been read; they were found only after a restart or a rebuild of the index. Files already read are put right at the next start.
 - Notes: Edit, and "Open them" for words kept on this device, bring the note on screen when a filter or another tab hides it; the form opened where nobody could see it.
 - Notes: Edit opens the note's form after Settings has been open; the form was hidden until the page was loaded again. Renaming in a map's outline too.
