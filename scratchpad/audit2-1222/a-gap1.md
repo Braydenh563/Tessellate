@@ -97,8 +97,7 @@ Did what I assumed: "ursla" finds Ursula and says so, "dana quote" finds the quo
 - [medium] [missing] Two things cannot be looked at together: no document beside a note, no two documents | repro: open a document, Ctrl+K "split", "side by side"; Ctrl+click and middle-click a link in it | measured: nothing in the palette for a document (a code file can be split with itself only); Ctrl+click replaces the page, middle-click does nothing, still 1 window; opening the address by hand in a second window does work | cause: frontend/js/documents-commands.js:365; notes-list.js:1530 builds links as buttons with no address | fix: smallest version, Ctrl+click and middle-click open `#/notes/6` or `#/docs/12` in a new window; then "Open beside" in the note and document menus, in the pane Connections uses | size: S then M
 - [medium] [unexpected] Ctrl+P opens Find anything, also inside a document, so the key everyone prints with does not print | repro: open Trip report, click in the text, Ctrl+P | measured: `#finder-overlay` opens, no print dialog; documents-print.js says "A plain Ctrl+P prints the document" and prepares a page for it that can no longer be asked for by key | cause: frontend/js/settings-wiring.js:976 | fix: with a document, board or note open for editing, Ctrl+P opens "Print or export"; elsewhere it stays the finder | size: S
 - [low] [unexpected] A filter word the app does not know is quietly matched as something else | repro: Find anything, `created:today`, then `date:today` | measured: one hit each, "Biology 101 lecture 3" and "Essay plan", no notice, though all 15 notes were made today and `after:` works | cause: src/tessellate/search/query.py:278 falls through to plain words | fix: say "created: is not a filter; try after:2026-12-21" and accept created, date and on as names for it | size: S
-- [low] [copy] Ctrl+K does not know everyday words for things it has | repro: type "bold", "move to another space", "share", "copy link", "kanban" | measured: "Nothing here is called “bold”; the nearest is Fold every block in a code file", Rename space, Privacy settings, Copy diagnostics, nothing | cause: the keyword lists in frontend/js/app-features.js | fix: add those words to the rows that do the job | size: S
-- [low] [missing] A note has no "Copy link" | repro: a note's "...", every submenu | measured: Copy card only, though `#/notes/6` opens the note and `[[name]]` links it | cause: the Copy and arrange submenu | fix: Copy link gives the `[[name]]` and the address | size: S
+- [low] [copy] Ctrl+K does not know everyday words for things it has | repro: type "bold", "move to another space", "share", "copy link", "groups" | measured: the first answers are "Fold every block in a code file", Rename space, Settings Privacy, Copy diagnostics and "Group the chat list"; a note's own "Copy app link" and the sidebar's Groups are not among them | cause: the keyword lists in frontend/js/app-features.js | fix: add those words to the rows that do the job | size: S
 - [low] [missing] Pasting a list into a to-do makes one to-do | repro: Capture, "- [ ] ", paste three lines milk, eggs, bread | measured: `- [ ] milk\neggs\nbread`, one box and two loose lines, and Tasks then counts "0 of 1" | cause: no paste handler for several lines in the note editor | fix: give each pasted line the mark of the line it lands on | size: S
 
 ## Code files
@@ -110,6 +109,143 @@ Did what I assumed: indent after a colon, name selected for typing on creation, 
 
 ## Backups and a mistake a week old
 
-Drove: the backup list, restore row, note and document history, Ctrl+K "restore". Read: routes_backups.py, core/backup.py. Not reached: a restore carried out on a big notebook.
+Drove: the backup list, restore row, note and document history, Ctrl+K "restore". Read: routes_backups.py, core/backup.py. Restored twice for real in a scratch notebook, and pressed Delete everything there. Not reached: a restore on a big notebook, the second-folder copy of the desktop app.
+Did what I assumed: Restore says how many notes and documents each side holds, saves the present state first, and asks for the password again; a note's and a document's own history put an older text back.
 
 - [medium] [missing] A backup can only replace everything; one note, document or picture cannot be taken out of it | repro: Settings, Import & export, Backups, a kept copy | measured: its only action is Restore, which swaps the whole database and signs everyone out, so last week's note costs this week's work | cause: src/tessellate/api/routes_backups.py:223 | fix: "Look inside": list the copy's notes and documents that are gone or different now, with "Bring back" on each, reusing the import preview sheet | size: M
+- [high] [data] The daily backup does not hold pictures, files or recordings, and nothing on the screen says so: after Restore they are gone for good | repro: upload roof.png, Back up now (it says "Verified"), delete the picture, Restore that backup, sign in, Library, Images | measured: the header says "1 image" over an empty page, `data/media` has 0 files, the picture's address answers "That media file could not be found."; neither the backup row, the help behind "?", nor the question "Restore this backup? It holds 41 notes and 14 documents" mentions it | cause: src/tessellate/core/backup.py copies the database only; src/tessellate/api/routes_backups.py:223 swaps only that | fix: keep files a kept backup still names (move them to a store the backups share, cleared when the last such backup goes); until then say "Pictures, files and recordings are not in these; use Export full backup" on the list and in the question | size: M, words S
+- [high] [data] "Delete everything" promises "One is saved for you anyway", but that copy has none of the pictures, files or recordings it deletes | repro: a note with a picture, Settings, Import & export, Delete everything, type DELETE and the password | measured: "Deleted. A copy was saved first."; `data/media` went from 1 file to 0; that the copy leaves files out is said only behind the "?" of the block; the line in view lists "file" among what goes and then promises a copy | cause: src/tessellate/api/routes_erase.py:54 (its own docstring says it) with the line in frontend/surfaces/settings.html | fix: save the full backup (POST /backups/bundle already makes one) instead of the database copy, or say it in the line in view | size: S
+- [low] [bug] After a restore the panel says the daily backup never ran | repro: restore a copy made after today's automatic one | measured: "It has not run on this notebook yet. Next due Wednesday, December 23" above a list that shows "Automatic daily backup, 1:25 PM" | cause: frontend/js/settings-data.js:291 reads the job record, not the list | fix: when the list holds a daily copy, take the time from it | size: S
+
+## Jobs
+
+Presses are clicks and chords from the open app, typing not counted. "Looked" is first, then second, then third place.
+
+| # | Job | Looked | What I assumed? | Presses |
+| --- | --- | --- | --- | --- |
+| 1 | Write a note | New note | yes | 2 |
+| 2 | Enter for the next line, list goes on | the box | yes | 1 |
+| 3 | Indent a list item | Tab | indents, and leaves an empty document in the Library | 1 |
+| 4 | Paste a list after a tick box | the box | no, one box only | 1 |
+| 5 | Drop a text file on Notes | the list | yes, with Undo | 1 drag |
+| 6 | Tick several, add a tag | Select, click, shift+click | yes, one Undo | 4 |
+| 7 | Join three notes into one | bar, "...", Ctrl+K | no | - |
+| 8 | Rename a note, document | F2, right-click | yes, offers to mend links | 2 |
+| 9 | Double-click a card to edit | the card | no, selects a word; pencil or Enter edits | 1 |
+| 10 | Put notes in my own order | drag the handle | yes, with Undo; the handle shows only on hover | 1 drag |
+| 11 | Sort by last edited | "...", Sort and view | yes | 2 |
+| 12 | Show only tagged notes of last month | Filter, help, typing words | not by pressing; by typing `tag:` and `after:` | 1 |
+| 13 | File a note under a category | drag to the sidebar | yes; not to a category just made, which is hidden | 1 drag |
+| 14 | A category inside a category | right-click | no | - |
+| 15 | Move a note to another space | its menu, right-click, Select, "..." | only the third way | 5 |
+| 16 | Move a document to another space | menu, right-click, Ctrl+K | no | - |
+| 17 | Add a tag to a picture and find it again | picture, search, filter | the tag is kept and shown nowhere | - |
+| 18 | Keep a zip or a video in the Library | drop, Upload | refused | - |
+| 19 | Keep a sound file with a note | Attach files | refused after Save | 3 |
+| 20 | Make an album | Images, menu, Select | no | - |
+| 21 | Turn a photo, zoom it, next one | click it | yes | 2 |
+| 22 | Undo | Ctrl+Z, the toast, status bar | yes; several dropped files one by one | 1 |
+| 23 | Bring back a deleted note | toast, Library, Ctrl+K "bin" | yes; the bin itself was the third place | 3 |
+| 24 | Bring back a deleted picture | the same | no once the toast has gone | - |
+| 25 | See last week's text of a note | menu, Manage, History | yes | 3 |
+| 26 | See last week's text of a document | "...", History | yes, with names and changes | 2 |
+| 27 | One lost note out of last week's backup | Settings, Backups | no, all or nothing | - |
+| 28 | Print a note | Ctrl+P, menu, Ctrl+K | no | - |
+| 29 | Print a document | Ctrl+P, "...", Print or export | second place | 2 |
+| 30 | Send a report as Word or PDF | "...", Print or export | yes, with page size, margins, numbers | 3 |
+| 31 | Copy a link to a note | right-click, menu, Ctrl+K | third level of the menu, two kinds | 3 |
+| 32 | Follow a link and come back | click, back arrow | yes | 2 |
+| 33 | Open a link in a new window | Ctrl+click, middle-click, right-click | no | - |
+| 34 | A note and a document side by side | drag, menu, Ctrl+K | no; two browser windows do it and stay in step | - |
+| 35 | Search inside a note, a document | Ctrl+F | yes, with replace | 1 |
+| 36 | Find a thing half remembered, misspelt | Search everything | yes ("ursla", "dana quote"), after Enter | 1 |
+| 37 | See and remove a tag everywhere | sidebar, Tags | yes | 3 |
+| 38 | Today's note | Ctrl+D | yes | 1 |
+| 39 | Start from a template | Capture, Template; Ctrl+K | yes | 2 |
+| 40 | Save a web page | Ctrl+K "clip" | yes, a bookmark button to set up once | 3 |
+| 41 | Keep a bookmark | Library, Bookmarks | yes | 3 |
+| 42 | Move over from Obsidian | Settings, Import | text, dates, links yes; folder pick loses pictures; inline tags lost | 4 |
+| 43 | Move over from OneNote or Keep | Settings, Import | not named | - |
+| 44 | Take everything out | Settings, Export notebook folder | all but Library pictures | 3 |
+| 45 | Take one subject out | category menu, Settings | one space, or tick by hand | 5 |
+| 46 | Keep a reading list with status and marks | note, Properties | can be written, not listed or sorted by; a tag and a search block do half | 6 |
+| 47 | Run a project (move house) | Tasks, New project | yes, days and repeats read from the words, cursor stays for the next | 3 |
+| 48 | Plan a term | Timeline, Tasks | reminders and tasks by date yes; no table of notes by week | 4 |
+| 49 | Write and run a small script | Ctrl+K, New code file | file yes; language list empty the first time; running needs a download | 3 |
+| 50 | Use it on two computers | Settings, Sync | found, worded clearly; not driven with two machines | 3 |
+
+## Compared with
+
+From knowledge of the apps, no account made and no page opened. "Has": as good. "Weaker": there, but harder to find or less. "Miss": people would miss it. "Right": rightly left out.
+
+| Everyday feature | Best known from | Here |
+| --- | --- | --- |
+| Links both ways, unlinked mentions, graph, aliases | Obsidian | has |
+| Panes side by side | Obsidian, VS Code | miss |
+| Properties | Obsidian, Notion | weaker: written and shown, not searched |
+| Tables and boards made of notes | Notion, Obsidian | miss |
+| Nested folders or pages | Obsidian, Notion, OneNote, Apple Notes | weaker: documents nest, categories do not |
+| Any file kept in the notebook | OneNote, Obsidian | miss in the Library; with a note, not sound or video |
+| Slash menu, callouts, columns, toggles | Notion | has |
+| Templates | Notion, Obsidian | has |
+| Daily note | Obsidian | has |
+| Web clipper | OneNote, Notion | has, as a bookmark button |
+| Text in pictures found by search | Apple Notes, OneNote | has |
+| Smart folders, saved searches | Apple Notes | has: Save this filter, shown once a filter is typed |
+| Locked notes | Apple Notes | has |
+| Version history | Notion, Word | has |
+| Bin for everything, 30 days | Apple Notes, Notion | weaker: not pictures and files |
+| Tasks with natural dates and repeats | Todoist | has |
+| Paste lines, get a task each | Todoist | miss |
+| Drag a day, week and month views | Google Calendar | has views; dragging not driven here |
+| Page setup, contents, Word in and out | Word | has |
+| Print anything in view | Word, Apple Notes | weaker: documents only, not by Ctrl+P |
+| Comments and changes from other people | Word, Notion | right: one person, one computer |
+| Share by web link | Notion, Google Calendar | right: offline; a file is the honest way |
+| Hand one thing to the phone's or computer's share sheet | Apple Notes | weaker: Download .md or Word only |
+| Tabs, command palette, rebinding, snippets | VS Code | has |
+| Extensions | VS Code, Obsidian | right: a plugin could read every note |
+| Endless canvas, frames, sticky notes | Miro | has |
+| Merge notes | Apple Notes (by hand), Notion (move blocks) | weaker: duplicates only |
+
+## Fit
+
+Driven while doing the jobs; findings already on a line above are only named here.
+
+- Wrong place: Tags among the places (it is a tool); the bin, found only by search; the two copy links under "Share and export" while "Copy card" is under "Copy and arrange".
+- Two ways that differ: New document in the Library and in the editor; the four menus of one document; importing an Obsidian vault as a folder and as a zip; `tag:` typed in a note at first and in an edit.
+- Stops half way: properties, nested tags, tags on pictures and files, folders on import, spaces (notes only), the bin (not files), merge (duplicates only), backups (not files).
+- Names that promise something else: "Filter" (no filters), "Verified" backup (its pictures are not in it), "All" in the Library (not everything), "Restore" (more than one lost thing).
+- [low] [ux] Two search boxes sit side by side on Notes and act differently | repro: type "dana" in "Search everything", then in "Filter notes"; then `type:note` in the second | measured: the first shows nothing until Enter, the second narrows as you type; `kind:note` lists 16 notes in the filter and `type:note` lists 0 | cause: frontend/js/notes-list.js:395 and src/tessellate/search/query.py:52 each read the filter words themselves | fix: results while typing in both, and one list of words and spellings for both | size: M
+- [low] [unexpected] Ctrl+Shift+V does one thing outside a document and another inside it | repro: press it on Notes, then in a document | measured: outside it saves the clipboard as a note, inside it pastes without formatting | cause: the chord is given to both in frontend/js/settings-wiring.js and the document editor | fix: keep the paste everywhere and give clipping another chord | size: S
+
+## Smallest version of what is missing
+
+- Files in backups: a shared store beside `backups/`, filled when a picture or file is deleted while a kept backup names it. Reuses: the undo bin's move, the retention sweep. The bin for pictures and files uses the same store.
+- Take one thing out of a backup: "Look inside" on the row. Reuses: the import preview sheet and its tick list.
+- Search by property: `name:value` in both boxes. Reuses: the property index and the chips already drawn on the card. Table view after that. Reuses: the Timeline's table.
+- Two things at once: Ctrl+click opens a window; then "Open beside" in the Connections pane. Reuses: `#/notes/6` addresses, the live updates between windows that already work.
+- Any file in the Library: keep it as a card with its name and size. Reuses: the file card notes already show for plan.zip.
+- Print a note: "Print or save as PDF" under Share and export, and Ctrl+P. Reuses: the document's Print or export dialog.
+- Tags and category on pictures, files and documents: a chip row on the tile and in the viewer. Reuses: the note card's chips; the tag page lists them beside notes. Albums come free, as a category.
+- Categories inside categories: a parent on the category, one level of fold in the sidebar. Reuses: Uni/Biology names, which the import already sees.
+- Move anything to a space: "Move to space" in every object menu. Reuses: the bulk bar's chooser.
+- Take one subject out: "Export" and "Print" on a category, tag and saved filter. Reuses: the notebook folder export, given a list of notes.
+
+## Top fifteen
+
+1. A daily backup has no pictures, files or recordings, and says "Verified": restore it and they are gone (Backups).
+2. "Delete everything" promises a copy that leaves them out too (Backups).
+3. A deleted picture or file never reaches the bin (Bin).
+4. The notebook folder export leaves out Library pictures, so documents come back with dead ones (Export).
+5. An Obsidian vault picked as a folder loses its pictures and PDFs without a word (Import).
+6. Inline #tags are lost on every import, and a #tag typed while editing is only text (Import, Tags).
+7. Tab in a note leaves an empty "Untitled document" in the Library (Notes).
+8. Tags and categories given to pictures, files and documents are shown and found nowhere (Library).
+9. The Library refuses ordinary files: zip, video, sound, spreadsheet (Library).
+10. A note cannot be printed, and Ctrl+P does not print a document either (Notes, Search).
+11. One lost note cannot be taken out of a backup (Backups).
+12. Properties cannot be searched, sorted or listed, so no reading list or tracker (Search).
+13. Nothing opens side by side, nor in a new window from a link (Search).
+14. The first words typed in a new Library document are lost, and the Library list does not show what was just dropped (Documents).
+15. Only notes can change space, and categories cannot nest, so a big notebook cannot be put in order (Tags).
