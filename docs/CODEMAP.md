@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10662, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17164, test files 5197, tests 34205, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10662, frontend ids 3133, CSS sections 550, backend routes 910, backend modules 17178, test files 5198, tests 34216, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
 ## Frontend functions (10662)
 
@@ -17827,7 +17827,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
 
-## Backend routes (908)
+## Backend routes (910)
 
 `@router.<method>(`, `@<name>_router.<method>(` and `@app.<method>(` decorators in `src/tessellate/api/*.py`, sorted by path. The line is the decorator's.
 
@@ -18095,9 +18095,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/files/{attachment_id}/mark` | PUT | `mark_attachment` | src/tessellate/api/routes_files_readings.py:782 |
 | `/files/{attachment_id}/meta` | GET | `attachment_meta` | src/tessellate/api/routes_files_readings.py:510 |
 | `/files/{attachment_id}/ocr-clean-loops` | POST | `clean_attachment_reading_loops` | src/tessellate/api/routes_files_readings.py:619 |
+| `/files/{attachment_id}/ocr-correction` | PUT | `correct_attachment_reading` | src/tessellate/api/routes_ocr_corrections.py:155 |
 | `/files/{attachment_id}/ocr-page-read` | POST | `attachment_ocr_page_read` | src/tessellate/api/routes_files_readings.py:217 |
 | `/files/{attachment_id}/ocr-range-read` | POST | `attachment_ocr_range_read` | src/tessellate/api/routes_files_readings.py:179 |
-| `/files/{attachment_id}/ocr-regions` | GET | `attachment_ocr_regions` | src/tessellate/api/routes_files_ocr.py:613 |
+| `/files/{attachment_id}/ocr-regions` | GET | `attachment_ocr_regions` | src/tessellate/api/routes_files_ocr.py:618 |
 | `/files/{attachment_id}/page-caption` | POST | `attachment_page_caption` | src/tessellate/api/routes_files_readings.py:439 |
 | `/files/{attachment_id}/page-reads` | GET | `attachment_page_reads` | src/tessellate/api/routes_files_readings.py:516 |
 | `/files/{attachment_id}/page-reads/{page}` | DELETE | `delete_attachment_page_read` | src/tessellate/api/routes_files_readings.py:573 |
@@ -18263,9 +18264,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/media/{upload_id}/mark` | PUT | `mark_upload` | src/tessellate/api/routes_files_readings.py:776 |
 | `/media/{upload_id}/ocr` | POST | `ocr_media` | src/tessellate/api/routes_files_exports.py:402 |
 | `/media/{upload_id}/ocr-clean-loops` | POST | `clean_media_reading_loops` | src/tessellate/api/routes_files_readings.py:645 |
+| `/media/{upload_id}/ocr-correction` | PUT | `correct_media_reading` | src/tessellate/api/routes_ocr_corrections.py:147 |
 | `/media/{upload_id}/ocr-page-read` | POST | `media_ocr_page_read` | src/tessellate/api/routes_files_readings.py:235 |
 | `/media/{upload_id}/ocr-range-read` | POST | `media_ocr_range_read` | src/tessellate/api/routes_files_readings.py:198 |
-| `/media/{upload_id}/ocr-regions` | GET | `media_ocr_regions` | src/tessellate/api/routes_files_ocr.py:578 |
+| `/media/{upload_id}/ocr-regions` | GET | `media_ocr_regions` | src/tessellate/api/routes_files_ocr.py:583 |
 | `/media/{upload_id}/page-caption` | POST | `media_page_caption` | src/tessellate/api/routes_files_readings.py:461 |
 | `/media/{upload_id}/page-reads` | GET | `media_page_reads` | src/tessellate/api/routes_files_readings.py:532 |
 | `/media/{upload_id}/page-reads/{page}` | DELETE | `delete_media_page_read` | src/tessellate/api/routes_files_readings.py:587 |
@@ -18307,8 +18309,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/objects/{object_id}` | DELETE | `delete_object` | src/tessellate/api/wb_items.py:466 |
 | `/objects/{object_id}` | PUT | `update_object` | src/tessellate/api/wb_items.py:330 |
 | `/ocr-model` | POST | `set_ocr_model` | src/tessellate/api/routes_models.py:1176 |
-| `/ocr-readers` | GET | `ocr_readers` | src/tessellate/api/routes_files_ocr.py:1293 |
-| `/ocr/language` | POST | `set_ocr_language` | src/tessellate/api/routes_files_ocr.py:1361 |
+| `/ocr-readers` | GET | `ocr_readers` | src/tessellate/api/routes_files_ocr.py:1311 |
+| `/ocr/language` | POST | `set_ocr_language` | src/tessellate/api/routes_ocr_corrections.py:169 |
 | `/offer` | GET | `offer` | src/tessellate/api/routes_usage.py:62 |
 | `/on-this-day` | GET | `on_this_day` | src/tessellate/api/routes_insights.py:708 |
 | `/one` | GET | `kept_one` | src/tessellate/api/routes_kept_numbers.py:48 |
@@ -18742,7 +18744,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:301 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:316 |
 
-## Backend modules (17164)
+## Backend modules (17178)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -33157,56 +33159,54 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `save_media_to_library` | src/tessellate/api/routes_files_exports.py:260 |
 | `unsave_media_from_library` | src/tessellate/api/routes_files_exports.py:283 |
 
-### src/tessellate/api/routes_files_ocr.py (46)
+### src/tessellate/api/routes_files_ocr.py (44)
 
 | Name | File:line |
 |---|---|
-| `OcrLanguageBody` | src/tessellate/api/routes_files_ocr.py:1355 |
-| `OcrPageReadOut` | src/tessellate/api/routes_files_ocr.py:647 |
-| `OcrReadersOut` | src/tessellate/api/routes_files_ocr.py:1255 |
+| `OcrPageReadOut` | src/tessellate/api/routes_files_ocr.py:652 |
+| `OcrReadersOut` | src/tessellate/api/routes_files_ocr.py:1273 |
 | `OcrRegionBox` | src/tessellate/api/routes_files_ocr.py:51 |
-| `OcrRegionOut` | src/tessellate/api/routes_files_ocr.py:68 |
-| `OcrRegionsOut` | src/tessellate/api/routes_files_ocr.py:132 |
-| `OcrStoredReadingOut` | src/tessellate/api/routes_files_ocr.py:91 |
+| `OcrRegionOut` | src/tessellate/api/routes_files_ocr.py:70 |
+| `OcrRegionsOut` | src/tessellate/api/routes_files_ocr.py:135 |
+| `OcrStoredReadingOut` | src/tessellate/api/routes_files_ocr.py:94 |
 | `OcrWordOut` | src/tessellate/api/routes_files_ocr.py:60 |
-| `_checked_engine` | src/tessellate/api/routes_files_ocr.py:827 |
-| `_checked_reader` | src/tessellate/api/routes_files_ocr.py:801 |
-| `_describe_page` | src/tessellate/api/routes_files_ocr.py:1147 |
-| `_engine_choice` | src/tessellate/api/routes_files_ocr.py:821 |
-| `_forget_region_misses` | src/tessellate/api/routes_files_ocr.py:458 |
-| `_forget_regions` | src/tessellate/api/routes_files_ocr.py:338 |
-| `_local_pdf_text` | src/tessellate/api/routes_files_ocr.py:850 |
-| `_local_region_text` | src/tessellate/api/routes_files_ocr.py:877 |
-| `_local_regions` | src/tessellate/api/routes_files_ocr.py:883 |
-| `_local_text` | src/tessellate/api/routes_files_ocr.py:843 |
-| `_look_at_readers` | src/tessellate/api/routes_files_ocr.py:1301 |
-| `_page_read_count_map` | src/tessellate/api/routes_files_ocr.py:1020 |
-| `_page_read_key` | src/tessellate/api/routes_files_ocr.py:888 |
-| `_page_read_text_map` | src/tessellate/api/routes_files_ocr.py:984 |
-| `_pdf_regions_for` | src/tessellate/api/routes_files_ocr.py:179 |
-| `_prune_region_misses` | src/tessellate/api/routes_files_ocr.py:451 |
-| `_read_page` | src/tessellate/api/routes_files_ocr.py:1104 |
-| `_reader_model` | src/tessellate/api/routes_files_ocr.py:692 |
-| `_region_lock` | src/tessellate/api/routes_files_ocr.py:471 |
-| `_regions_for` | src/tessellate/api/routes_files_ocr.py:395 |
-| `_regions_read` | src/tessellate/api/routes_files_ocr.py:488 |
-| `_regions_text` | src/tessellate/api/routes_files_ocr.py:1053 |
-| `_reindex_file` | src/tessellate/api/routes_files_ocr.py:935 |
-| `_remember_page_caption` | src/tessellate/api/routes_files_ocr.py:953 |
-| `_remember_page_read` | src/tessellate/api/routes_files_ocr.py:897 |
-| `_remember_regions` | src/tessellate/api/routes_files_ocr.py:313 |
-| `_set_edited_reading` | src/tessellate/api/routes_files_ocr.py:363 |
-| `_stored_page_reads` | src/tessellate/api/routes_files_ocr.py:1071 |
-| `_stored_readings` | src/tessellate/api/routes_files_ocr.py:101 |
-| `_stored_regions` | src/tessellate/api/routes_files_ocr.py:283 |
-| `_tesseract_read_page` | src/tessellate/api/routes_files_ocr.py:1212 |
-| `_vision_read_page` | src/tessellate/api/routes_files_ocr.py:712 |
-| `_whose_readers` | src/tessellate/api/routes_files_ocr.py:1347 |
-| `attachment_ocr_regions` | src/tessellate/api/routes_files_ocr.py:614 |
+| `_checked_engine` | src/tessellate/api/routes_files_ocr.py:834 |
+| `_checked_reader` | src/tessellate/api/routes_files_ocr.py:808 |
+| `_describe_page` | src/tessellate/api/routes_files_ocr.py:1165 |
+| `_engine_choice` | src/tessellate/api/routes_files_ocr.py:828 |
+| `_forget_region_misses` | src/tessellate/api/routes_files_ocr.py:463 |
+| `_forget_regions` | src/tessellate/api/routes_files_ocr.py:343 |
+| `_local_pdf_text` | src/tessellate/api/routes_files_ocr.py:857 |
+| `_local_region_text` | src/tessellate/api/routes_files_ocr.py:884 |
+| `_local_regions` | src/tessellate/api/routes_files_ocr.py:890 |
+| `_local_text` | src/tessellate/api/routes_files_ocr.py:850 |
+| `_look_at_readers` | src/tessellate/api/routes_files_ocr.py:1319 |
+| `_page_read_count_map` | src/tessellate/api/routes_files_ocr.py:1038 |
+| `_page_read_key` | src/tessellate/api/routes_files_ocr.py:895 |
+| `_page_read_text_map` | src/tessellate/api/routes_files_ocr.py:1002 |
+| `_pdf_regions_for` | src/tessellate/api/routes_files_ocr.py:184 |
+| `_prune_region_misses` | src/tessellate/api/routes_files_ocr.py:456 |
+| `_read_page` | src/tessellate/api/routes_files_ocr.py:1122 |
+| `_reader_model` | src/tessellate/api/routes_files_ocr.py:699 |
+| `_region_lock` | src/tessellate/api/routes_files_ocr.py:476 |
+| `_regions_for` | src/tessellate/api/routes_files_ocr.py:400 |
+| `_regions_read` | src/tessellate/api/routes_files_ocr.py:493 |
+| `_regions_text` | src/tessellate/api/routes_files_ocr.py:1071 |
+| `_reindex_file` | src/tessellate/api/routes_files_ocr.py:953 |
+| `_remember_page_caption` | src/tessellate/api/routes_files_ocr.py:971 |
+| `_remember_page_read` | src/tessellate/api/routes_files_ocr.py:904 |
+| `_remember_regions` | src/tessellate/api/routes_files_ocr.py:318 |
+| `_set_edited_reading` | src/tessellate/api/routes_files_ocr.py:368 |
+| `_stored_page_reads` | src/tessellate/api/routes_files_ocr.py:1089 |
+| `_stored_readings` | src/tessellate/api/routes_files_ocr.py:104 |
+| `_stored_regions` | src/tessellate/api/routes_files_ocr.py:288 |
+| `_tesseract_read_page` | src/tessellate/api/routes_files_ocr.py:1230 |
+| `_vision_read_page` | src/tessellate/api/routes_files_ocr.py:719 |
+| `_whose_readers` | src/tessellate/api/routes_files_ocr.py:1365 |
+| `attachment_ocr_regions` | src/tessellate/api/routes_files_ocr.py:619 |
 | `bind` | src/tessellate/api/routes_files_ocr.py:45 |
-| `media_ocr_regions` | src/tessellate/api/routes_files_ocr.py:579 |
-| `ocr_readers` | src/tessellate/api/routes_files_ocr.py:1294 |
-| `set_ocr_language` | src/tessellate/api/routes_files_ocr.py:1362 |
+| `media_ocr_regions` | src/tessellate/api/routes_files_ocr.py:584 |
+| `ocr_readers` | src/tessellate/api/routes_files_ocr.py:1312 |
 
 ### src/tessellate/api/routes_files_readings.py (37)
 
@@ -33969,6 +33969,27 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `task_of_reminder` | src/tessellate/api/routes_note_tasks.py:266 |
 | `tick` | src/tessellate/api/routes_note_tasks.py:178 |
 | `to_note` | src/tessellate/api/routes_note_tasks.py:217 |
+
+### src/tessellate/api/routes_ocr_corrections.py (16)
+
+| Name | File:line |
+|---|---|
+| `OcrCorrectionBody` | src/tessellate/api/routes_ocr_corrections.py:37 |
+| `OcrLanguageBody` | src/tessellate/api/routes_ocr_corrections.py:163 |
+| `OcrSectionText` | src/tessellate/api/routes_ocr_corrections.py:32 |
+| `_correct` | src/tessellate/api/routes_ocr_corrections.py:123 |
+| `_correct_page` | src/tessellate/api/routes_ocr_corrections.py:98 |
+| `_correct_sections` | src/tessellate/api/routes_ocr_corrections.py:75 |
+| `_correct_some` | src/tessellate/api/routes_ocr_corrections.py:111 |
+| `_is_pdf` | src/tessellate/api/routes_ocr_corrections.py:46 |
+| `_is_vision` | src/tessellate/api/routes_ocr_corrections.py:87 |
+| `_sections_of` | src/tessellate/api/routes_ocr_corrections.py:94 |
+| `_set_text` | src/tessellate/api/routes_ocr_corrections.py:50 |
+| `_store_regions` | src/tessellate/api/routes_ocr_corrections.py:70 |
+| `_stored_text` | src/tessellate/api/routes_ocr_corrections.py:63 |
+| `correct_attachment_reading` | src/tessellate/api/routes_ocr_corrections.py:156 |
+| `correct_media_reading` | src/tessellate/api/routes_ocr_corrections.py:148 |
+| `set_ocr_language` | src/tessellate/api/routes_ocr_corrections.py:170 |
 
 ### src/tessellate/api/routes_origin_handoff.py (6)
 
@@ -35772,24 +35793,24 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `ActivityRun` | src/tessellate/core/database_models_more.py:656 |
-| `AuditLog` | src/tessellate/core/database_models_more.py:759 |
+| `ActivityRun` | src/tessellate/core/database_models_more.py:659 |
+| `AuditLog` | src/tessellate/core/database_models_more.py:762 |
 | `BinnedReading` | src/tessellate/core/database_models_more.py:257 |
 | `Document` | src/tessellate/core/database_models_more.py:16 |
 | `DocumentAiEdit` | src/tessellate/core/database_models_more.py:96 |
 | `DocumentAskTurn` | src/tessellate/core/database_models_more.py:136 |
 | `DocumentLink` | src/tessellate/core/database_models_more.py:73 |
-| `DocumentRevision` | src/tessellate/core/database_models_more.py:341 |
-| `DurableJob` | src/tessellate/core/database_models_more.py:680 |
-| `JobRun` | src/tessellate/core/database_models_more.py:599 |
-| `JobRunLog` | src/tessellate/core/database_models_more.py:626 |
-| `MediaUpload` | src/tessellate/core/database_models_more.py:509 |
+| `DocumentRevision` | src/tessellate/core/database_models_more.py:344 |
+| `DurableJob` | src/tessellate/core/database_models_more.py:683 |
+| `JobRun` | src/tessellate/core/database_models_more.py:602 |
+| `JobRunLog` | src/tessellate/core/database_models_more.py:629 |
+| `MediaUpload` | src/tessellate/core/database_models_more.py:512 |
 | `PageRead` | src/tessellate/core/database_models_more.py:155 |
-| `Recording` | src/tessellate/core/database_models_more.py:290 |
-| `UserPreference` | src/tessellate/core/database_models_more.py:725 |
-| `WhiteboardNode` | src/tessellate/core/database_models_more.py:378 |
-| `WhiteboardObject` | src/tessellate/core/database_models_more.py:444 |
-| `WhiteboardSketch` | src/tessellate/core/database_models_more.py:424 |
+| `Recording` | src/tessellate/core/database_models_more.py:293 |
+| `UserPreference` | src/tessellate/core/database_models_more.py:728 |
+| `WhiteboardNode` | src/tessellate/core/database_models_more.py:381 |
+| `WhiteboardObject` | src/tessellate/core/database_models_more.py:447 |
+| `WhiteboardSketch` | src/tessellate/core/database_models_more.py:427 |
 
 ### src/tessellate/core/database_models_promises.py (1)
 
@@ -37215,20 +37236,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_adopt_tesseract` | src/tessellate/core/ocr.py:137 |
-| `_binary_install_attempt` | src/tessellate/core/ocr.py:1265 |
+| `_binary_install_attempt` | src/tessellate/core/ocr.py:1272 |
 | `_block_regions` | src/tessellate/core/ocr.py:568 |
 | `_extra_size` | src/tessellate/core/ocr.py:677 |
 | `_group_blocks` | src/tessellate/core/ocr.py:927 |
-| `_hand_set_count` | src/tessellate/core/ocr.py:1151 |
+| `_hand_set_count` | src/tessellate/core/ocr.py:1158 |
 | `_image_size` | src/tessellate/core/ocr.py:509 |
-| `_is_title_line` | src/tessellate/core/ocr.py:1099 |
+| `_is_title_line` | src/tessellate/core/ocr.py:1106 |
 | `_join_line_blocks` | src/tessellate/core/ocr.py:541 |
 | `_language_kwargs` | src/tessellate/core/ocr.py:329 |
 | `_line_boxes` | src/tessellate/core/ocr.py:532 |
-| `_line_words` | src/tessellate/core/ocr.py:1020 |
+| `_line_words` | src/tessellate/core/ocr.py:1025 |
 | `_log_binary_missing` | src/tessellate/core/ocr.py:713 |
 | `_log_package_missing` | src/tessellate/core/ocr.py:727 |
-| `_mostly_bullets` | src/tessellate/core/ocr.py:1091 |
+| `_mostly_bullets` | src/tessellate/core/ocr.py:1098 |
 | `_one_thread_for_tesseract` | src/tessellate/core/ocr.py:698 |
 | `_prepared` | src/tessellate/core/ocr.py:790 |
 | `_probe_windows_tesseract` | src/tessellate/core/ocr.py:108 |
@@ -37240,20 +37261,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_rapidocr_text` | src/tessellate/core/ocr.py:504 |
 | `_read_string` | src/tessellate/core/ocr.py:800 |
 | `_read_with_fallbacks` | src/tessellate/core/ocr.py:808 |
-| `_reading_block_kind` | src/tessellate/core/ocr.py:1107 |
+| `_reading_block_kind` | src/tessellate/core/ocr.py:1114 |
 | `_region_data` | src/tessellate/core/ocr.py:861 |
 | `_regions_from_blocks` | src/tessellate/core/ocr.py:972 |
 | `_registry_tesseract_dir` | src/tessellate/core/ocr.py:76 |
 | `_word_box` | src/tessellate/core/ocr.py:1007 |
-| `attempt_binary_install` | src/tessellate/core/ocr.py:1290 |
+| `attempt_binary_install` | src/tessellate/core/ocr.py:1297 |
 | `clear_language_cache` | src/tessellate/core/ocr.py:252 |
 | `effective_language` | src/tessellate/core/ocr.py:316 |
 | `engine` | src/tessellate/core/ocr.py:383 |
 | `engine_name` | src/tessellate/core/ocr.py:401 |
 | `engine_status` | src/tessellate/core/ocr.py:618 |
 | `extra_size` | src/tessellate/core/ocr.py:669 |
-| `extract_and_store` | src/tessellate/core/ocr.py:1156 |
-| `extract_in_background` | src/tessellate/core/ocr.py:1220 |
+| `extract_and_store` | src/tessellate/core/ocr.py:1163 |
+| `extract_in_background` | src/tessellate/core/ocr.py:1227 |
 | `extract_region_text` | src/tessellate/core/ocr.py:823 |
 | `extract_regions` | src/tessellate/core/ocr.py:879 |
 | `extract_text` | src/tessellate/core/ocr.py:743 |
@@ -37261,12 +37282,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `local_available` | src/tessellate/core/ocr.py:409 |
 | `packages_available` | src/tessellate/core/ocr.py:336 |
 | `rapidocr_available` | src/tessellate/core/ocr.py:366 |
-| `regions_from_reading` | src/tessellate/core/ocr.py:1043 |
+| `regions_from_reading` | src/tessellate/core/ocr.py:1050 |
 | `saved_language` | src/tessellate/core/ocr.py:281 |
 | `set_language` | src/tessellate/core/ocr.py:295 |
 | `tesseract_available` | src/tessellate/core/ocr.py:166 |
 | `tesseract_version` | src/tessellate/core/ocr.py:258 |
-| `text_set_by_hand` | src/tessellate/core/ocr.py:1145 |
+| `text_set_by_hand` | src/tessellate/core/ocr.py:1152 |
 | `unavailable_reason` | src/tessellate/core/ocr.py:681 |
 
 ### src/tessellate/core/ocr_prep.py (14)
@@ -38143,16 +38164,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_label` | src/tessellate/core/reading_bin.py:57 |
 | `_owner` | src/tessellate/core/reading_bin.py:52 |
-| `bin_field` | src/tessellate/core/reading_bin.py:92 |
+| `bin_field` | src/tessellate/core/reading_bin.py:95 |
 | `bin_page` | src/tessellate/core/reading_bin.py:63 |
-| `binned` | src/tessellate/core/reading_bin.py:155 |
-| `empty` | src/tessellate/core/reading_bin.py:169 |
+| `binned` | src/tessellate/core/reading_bin.py:158 |
+| `empty` | src/tessellate/core/reading_bin.py:172 |
 | `forget_page_reads` | src/tessellate/core/reading_bin.py:31 |
 | `page_reads_of` | src/tessellate/core/reading_bin.py:20 |
-| `purge` | src/tessellate/core/reading_bin.py:160 |
-| `purge_expired` | src/tessellate/core/reading_bin.py:174 |
+| `purge` | src/tessellate/core/reading_bin.py:163 |
+| `purge_expired` | src/tessellate/core/reading_bin.py:177 |
 | `put_page_reads_back` | src/tessellate/core/reading_bin.py:39 |
-| `restore` | src/tessellate/core/reading_bin.py:121 |
+| `restore` | src/tessellate/core/reading_bin.py:124 |
 
 ### src/tessellate/core/readings.py (3)
 
@@ -41945,7 +41966,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34205)
+## Tests (34216)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45345,6 +45366,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_object_actions.py | 10 |
 | tests/test_ocr.py | 22 |
 | tests/test_ocr_clean_loops.py | 7 |
+| tests/test_ocr_corrections.py | 11 |
 | tests/test_ocr_ctrl_z_543.py | 2 |
 | tests/test_ocr_edit.py | 4 |
 | tests/test_ocr_engine.py | 12 |

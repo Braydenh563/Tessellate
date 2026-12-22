@@ -551,7 +551,7 @@ def _join_line_blocks(boxes: list[dict], width, height) -> list[dict]:  # noqa: 
         )
         if joins:
             last["lines"].append(b["text"])
-            last["words"] += _line_words(b["text"], b["x0"], b["y0"], b["x1"], b["y1"], width, height)
+            last["words"] += _line_words(b["text"], b["x0"], b["y0"], b["x1"], b["y1"], width, height, 100 * b["score"])
             last["scores"].append(b["score"])
             last["heights"].append(line_h)
             last["x0"], last["y0"] = min(last["x0"], b["x0"]), min(last["y0"], b["y0"])
@@ -560,7 +560,7 @@ def _join_line_blocks(boxes: list[dict], width, height) -> list[dict]:  # noqa: 
         else:
             blocks.append({
                 **b, "lines": [b["text"]], "scores": [b["score"]], "heights": [line_h], "line_h": line_h,
-                "words": _line_words(b["text"], b["x0"], b["y0"], b["x1"], b["y1"], width, height),
+                "words": _line_words(b["text"], b["x0"], b["y0"], b["x1"], b["y1"], width, height, 100 * b["score"]),
             })
     return blocks
 
@@ -959,7 +959,7 @@ def _group_blocks(data: dict, scale: float, width: float, height: float) -> tupl
             block["words"].append("\n")
             block["line"] = int(data["line_num"][i])
         block["words"].append(word)
-        block["boxes"].append(_word_box(word, left, top, word_w, word_h, width, height))
+        block["boxes"].append(_word_box(word, left, top, word_w, word_h, width, height, confidence))
         block["confidences"].append(confidence)
         block["heights"].append(word_h)
         block["x0"] = min(block["x0"], left)
@@ -1004,20 +1004,27 @@ def _regions_from_blocks(blocks: dict, heights: list[float], width: float, heigh
     return regions
 
 
-def _word_box(text: str, left: float, top: float, w: float, h: float, width: float, height: float) -> dict:
+def _word_box(
+    text: str, left: float, top: float, w: float, h: float, width: float, height: float, confidence: float | None = None
+) -> dict:
     """One word where it sits, normalised like a region's box: what the
     workspace's Live Text layer positions over the page (WORLD_CLASS_PLAN 28.4
-    row 7), so a drag across the picture selects the words themselves."""
+    row 7), so a drag across the picture selects the words themselves.
+    `confidence` is the reader's own for this word (a line's, from RapidOCR):
+    the workspace marks the ones it was unsure of."""
     return {
         "text": text,
         "x": round(left / width, 5),
         "y": round(top / height, 5),
         "w": round(w / width, 5),
         "h": round(h / height, 5),
+        "confidence": None if confidence is None else round(confidence, 1),
     }
 
 
-def _line_words(text: str, x0: float, y0: float, x1: float, y1: float, width: float, height: float) -> list[dict]:
+def _line_words(
+    text: str, x0: float, y0: float, x1: float, y1: float, width: float, height: float, confidence: float | None = None
+) -> list[dict]:
     """RapidOCR boxes lines, not words: each word gets the slice of its line
     its characters take, which is close for the proportional text of a page
     and keeps a selection in reading order."""
@@ -1028,7 +1035,7 @@ def _line_words(text: str, x0: float, y0: float, x1: float, y1: float, width: fl
     out, at = [], x0
     per = (x1 - x0) / chars
     for word in words:
-        out.append(_word_box(word, at, y0, per * len(word), y1 - y0, width, height))
+        out.append(_word_box(word, at, y0, per * len(word), y1 - y0, width, height, confidence))
         at += per * (len(word) + 1)
     return out
 

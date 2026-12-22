@@ -60,9 +60,10 @@ def _label(owner: MediaUpload | Attachment | None) -> str:
     return (getattr(owner, "original_name", None) or getattr(owner, "filename", "") or "")[:300]
 
 
-def bin_page(session: Session, kind: str, source_id: int, page: int) -> int | None:
-    """Move one page's reading into the bin. Its id, or None when there was no
-    reading to move. Does not commit."""
+def bin_page(session: Session, kind: str, source_id: int, page: int, keep: bool = False) -> int | None:
+    """Move one page's reading into the bin, or copy it there (`keep`: a fresh
+    reading is about to replace it). Its id, or None when there was no reading.
+    Does not commit."""
     row = (
         session.query(PageRead)
         .filter(PageRead.kind == kind, PageRead.source_id == int(source_id), PageRead.page == int(page))
@@ -80,11 +81,13 @@ def bin_page(session: Session, kind: str, source_id: int, page: int) -> int | No
         text=row.text or "",
         caption=row.caption or "",
         caption_model=row.caption_model or "",
+        regions=row.regions or "",
         label=_label(_owner(session, kind, source_id)),
         deleted_at=utcnow(),
     )
     session.add(binned)
-    session.delete(row)
+    if not keep:
+        session.delete(row)
     session.flush()
     return binned.id
 
@@ -136,7 +139,7 @@ def restore(session: Session, bin_id: int) -> BinnedReading | None:
                 text=binned.text or "",
                 caption=binned.caption or "",
                 caption_model=binned.caption_model or "",
-                regions="",
+                regions=binned.regions or "",
             )
         )
     else:
