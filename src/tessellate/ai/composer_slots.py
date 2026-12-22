@@ -19,7 +19,7 @@ from typing import NamedTuple
 
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
-from tessellate.ai import composer_ask, composer_table_rows, recognise_reminders
+from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body, composer_side_by_side
 from tessellate.ai import composer_named_days
 from tessellate.ai.composer_span import pair_subject as _pair_subject
@@ -1262,7 +1262,7 @@ def _by_words(out, tokens: list[str], views: list, today: date, raw: str = "") -
 def _how(out, tokens: list[str], views: list, today: date, raw: str = "") -> bool:  # noqa: ANN001
     """A doing counted from the lines that say it was done (audit 1030 Z23),
     how often the notes are filed under a subject, or how old a thing is."""
-    if composer_doings.answer(out, " ".join(tokens), views, today):
+    if composer_how_often.answer(out, " ".join(tokens), views, today) or composer_doings.answer(out, " ".join(tokens), views, today):
         return True
     if len(tokens) > 4 and tokens[1] == "often" and tokens[2] in _AUX - {"should"} and tokens[3] in _SELF and _often(out, tokens[4:], views, today):
         return True

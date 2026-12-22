@@ -60,7 +60,7 @@ def _stemmed(rows: list[tuple[int, str]]) -> tuple[dict[int, set[str]], dict[str
     """Each sticky's words as stems ("deploys" is "deploy"), and each stem's shortest written form."""
     written = {i: _words(text) for i, text in rows}
     every = sorted(set().union(*written.values()), key=lambda w: (len(w), w))
-    stem_of = dict(zip(every, note_rank.word_stems(every), strict=True))
+    stem_of = dict(zip(every, note_rank.word_keys(every), strict=True))
     names: dict[str, str] = {}
     for w in every:
         names.setdefault(stem_of[w], w)

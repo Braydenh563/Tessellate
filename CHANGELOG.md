@@ -774,6 +774,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Picture viewer: a file that answers late (a slow PDF, a locked one) no longer draws its name, facts and page stepper over the picture paged to since, and its pages are never drawn twice.
 - Picture viewer: Delete takes the picture out of the viewer (the next one shows, the strip and the count follow, the last one closes it), and the gallery behind follows a rename or delete.
 - Library, Images and Files: the six-second look no longer swaps the rows out from under the tiles, so a flag or star shows at once and a deleted picture leaves the grid; a rename or mark made elsewhere now redraws.
+- Chat: "how often should I feed the starter?" (or must, need to, "should it be fed") gives the rate a note states, not a count of notes; when only another thing's rate is written, it is said as that.
+- Chat: "when is bin day?" is "Thursday", every week, not the Thursday after the note was written.
+- Chat: "what's due for the car?" and "which reports are due on Friday?" list the reminders that name it.
+- Chat: "is 14 March 2027 a Sunday?" and "when is 14 March 2027?" are answered from the calendar.
+- Chat: "is the launch on Friday?" no longer reads the day a note was written as the event's day, a year out.
+- Chat: a heading, a board's title or a map's is no longer said as an older value of a fact ("it was the last four weeks").
+- Digest: the line on what the week held keeps only clauses with a subject and a verb, and is left out when only one is left; "most went under" names no category that shares its place.
 - Chat: "what's on tomorrow morning?" (and any day's morning, afternoon, evening or night) lists that part of the day by the clock, and names what the day does hold when the part is empty; "am I free tomorrow evening?" reads a reminder's own time.
 - Chat: a question of fact is answered by the note before a reminder that only shares its words ("do I need a car?" gave "Renew car insurance").
 - Chat: "when do I fly to Lisbon?" gives the reminder's day and time, not the day the plan was written.

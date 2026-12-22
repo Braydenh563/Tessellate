@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 31 | 1 | 9 | 60 | 32 |
-| all | 0 | 53 | 7 | 15 | 232 | 60 |
+| general | 0 | 34 | 1 | 9 | 60 | 35 |
+| all | 0 | 56 | 7 | 15 | 232 | 63 |
 
 ## Dispatch
 
@@ -513,3 +513,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-3091** `general` open, S: The Guide answers "how do I tie a tie?" from the capture topic, where its test wants the outside line. From w-chatsafe-1222. Evidence: tests/test_guide_offline_l38.py, 3 tests, fail alone on hub-1219-ledger: the Guide answers how to save a note
 - [ ] **L-general-3092** `general` open, S: The navigate event of a slash make has no link or title its test expects. From w-chatsafe-1222. Evidence: tests/test_slash_make_1112.py::test_the_navigate_event_carries_the_link_and_the_title fails alone on hub-1219-ledger
 - [ ] **L-general-3093** `general` open, S: A skill step or an approved run can still send note words to a web search with no card. From w-chatsafe-1222. Evidence: agent_guards: a skill step or approved run has no typed question, so the words guard has nothing to compare and asks nothing (kept from L-chat-527)
+- [ ] **L-general-3050** `general` open, S: With only a reminder on a subject (no note), "tell me about the boiler" and "what do I know about the boiler" say nothing was found; name the reminder and its day. From worker w-composer-dates-1222. Evidence: src/tessellate/ai/composer_reminder_rank.py:1
+- [ ] **L-general-3051** `general` open, S: The week digest's opening line does not name the note each clause came from (tests/test_composer_audit_1212_summarise.py pins the exact sentence). From audit 1222 a2, worker w-composer-dates-1222. Evidence: src/tessellate/ai/composer_happened.py:120
+- [ ] **L-general-3052** `general` open, S: A day named in a note edited after it was made ("Decided with Priya on 9 December", made 21 November) is read as last year's: read it from the day the note was last edited. From audit 1222 a1, worker w-composer-dates-1222. Evidence: src/tessellate/ai/composer_slots.py:709

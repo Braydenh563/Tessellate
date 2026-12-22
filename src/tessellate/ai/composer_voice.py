@@ -755,8 +755,7 @@ def _review_span(v: _Voice, views: list[NoteView], today: date, span: str = "v_r
 def _review_filed(v: _Voice, views: list[NoteView]) -> None:
     """" Most went under **Work** (three), then **Travel** (two)." Not for two notes or fewer."""
     cats = Counter(str(w.note.get("category")) for w in views if w.note.get("category") and not str(w.note.get("category")).lower().startswith("uncategor"))
-    top = composer_happened.top_places(cats.most_common(3))
-    if len(views) <= 2 or not top:
+    if len(views) <= 2 or not (top := composer_happened.most_filed(cats.most_common(3))):
         return
     v.t("v_review_most")
     #: Two at the same count are one place, not a first and a "then" (L-chat-491).

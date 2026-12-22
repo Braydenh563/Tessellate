@@ -814,16 +814,21 @@ def _part_asked(ctx: Ctx, win, text: str) -> Reply | None:  # noqa: ANN001
     return _part_of_day(ctx, win[0], part) if part else None
 
 
+def _due_about(ctx: Ctx, win, subject: set[str], today: date) -> Reply | None:  # noqa: ANN001
+    """The dated items of a kind ("birthdays"), or that name a thing ("the car") when a reminder does; else the notes' to answer."""
+    if subject <= _KIND_STEMS:
+        return _meetings_ahead(ctx, today) if {_KIND_OF[k] for k in subject} == {"meeting"} else _kind_due(ctx, _kind_stems(subject), today)
+    kept = [e for e in events(ctx, *(win[:2] if win else (today, today + timedelta(days=366))))[0] if subject <= _stems(e.text)]
+    return Reply("\n".join([due_lines.about_head(kept), *_grouped(kept, today)]), cites=due_lines.cites(kept)) if any(e.kind == "reminder" for e in kept) else None
+
+
 def _due_reply(ctx: Ctx, text: str, today: date) -> Reply | None:
     if schedule := _SCHEDULE.match(text):
         return _meetings_ahead(ctx, today) if schedule.group("meet") else _due(ctx, ahead_default(today))
     win = window(text, today)
     leftover = _subject_stems(text, win) - plan_kinds.LIST_STEMS
-    kind = leftover & _KIND_STEMS
-    if kind and leftover == kind and not ctx.open_ids:
-        return _meetings_ahead(ctx, today) if {_KIND_OF[k] for k in kind} == {"meeting"} else _kind_due(ctx, _kind_stems(kind), today)
-    if leftover or (win is None and ctx.open_ids):
-        return None  # a subject, or "what is the deadline?" with a note open: the notes' (composer_open)
+    if leftover or (win is None and ctx.open_ids):  # with a note open, "what is the deadline?" is the notes' (composer_open)
+        return None if ctx.open_ids else _due_about(ctx, win, leftover, today)
     #: A bare "coming up" names no day: it is the one default window (Z27), though `window` reads it as seven days.
     named = win if win and win[2] != "coming up" else None
     return _part_asked(ctx, win, text) or _due(ctx, named or ahead_default(today), agenda=not _DUE_PATH.search(text), due_only=bool(due_lines.DUE_ONLY.match(text)))
