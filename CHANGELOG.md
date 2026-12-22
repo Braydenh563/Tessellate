@@ -17,6 +17,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Companion: pressing it answers in half the time; the grabbing hand no longer restyles its whole drawing twice (at 4x CPU: 288 to 144 ms).
 - Companion: looking for a clear place after a tab press no longer reads every word of a long page (longest look at 4x CPU, 1,180 notes: 461 to 250 ms).
 - Library: Contents and Skills open sooner with many notes; only the rows and cards on screen are laid out, and coming back to Skills no longer builds its cards again (at 4x CPU, 1,180 notes: Contents 880 to 376 ms, Skills 320 to 200 ms).
 - Companion: a key pressed elsewhere no longer wakes the resting Atlas; each arrow or Escape played its hundred loops for two seconds (style work after an arrow at 4x CPU: 260 to 7 ms).
