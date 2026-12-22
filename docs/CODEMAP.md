@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32607, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4965, tests 32615, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10334)
 
@@ -6518,50 +6518,51 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `graphSyncLayoutChip` | frontend/js/graph-canvas-legend.js:510 |
 | `graphSyncTimeSlider` | frontend/js/graph-canvas-legend.js:537 |
 
-### frontend/js/graph-canvas-motion.js (40)
+### frontend/js/graph-canvas-motion.js (41)
 
 | Name | File:line |
 |---|---|
-| `gcAimNodes` | frontend/js/graph-canvas-motion.js:583 |
-| `gcAutoFitTurnedOn` | frontend/js/graph-canvas-motion.js:243 |
+| `gcAimNodes` | frontend/js/graph-canvas-motion.js:575 |
+| `gcAutoFitTurnedOn` | frontend/js/graph-canvas-motion.js:235 |
 | `gcBalanceFit` | frontend/js/graph-canvas-motion.js:40 |
-| `gcBornAlpha` | frontend/js/graph-canvas-motion.js:305 |
-| `gcCameraStill` | frontend/js/graph-canvas-motion.js:703 |
-| `gcCoolGap` | frontend/js/graph-canvas-motion.js:622 |
-| `gcCooling` | frontend/js/graph-canvas-motion.js:603 |
-| `gcDotR` | frontend/js/graph-canvas-motion.js:431 |
-| `gcDotScale` | frontend/js/graph-canvas-motion.js:425 |
-| `gcDrawHeld` | frontend/js/graph-canvas-motion.js:645 |
-| `gcDrawLeaving` | frontend/js/graph-canvas-motion.js:371 |
-| `gcDrawLeavingLines` | frontend/js/graph-canvas-motion.js:361 |
-| `gcDrawTick` | frontend/js/graph-canvas-motion.js:613 |
-| `gcEaseOut` | frontend/js/graph-canvas-motion.js:396 |
+| `gcBornAlpha` | frontend/js/graph-canvas-motion.js:297 |
+| `gcCameraStill` | frontend/js/graph-canvas-motion.js:695 |
+| `gcCoolGap` | frontend/js/graph-canvas-motion.js:614 |
+| `gcCooling` | frontend/js/graph-canvas-motion.js:595 |
+| `gcDotR` | frontend/js/graph-canvas-motion.js:423 |
+| `gcDotScale` | frontend/js/graph-canvas-motion.js:417 |
+| `gcDrawHeld` | frontend/js/graph-canvas-motion.js:637 |
+| `gcDrawLeaving` | frontend/js/graph-canvas-motion.js:363 |
+| `gcDrawLeavingLines` | frontend/js/graph-canvas-motion.js:353 |
+| `gcDrawTick` | frontend/js/graph-canvas-motion.js:605 |
+| `gcEaseOut` | frontend/js/graph-canvas-motion.js:388 |
 | `gcEdgePath` | frontend/js/graph-canvas-motion.js:15 |
-| `gcFadeStep` | frontend/js/graph-canvas-motion.js:497 |
-| `gcFadeToward` | frontend/js/graph-canvas-motion.js:484 |
-| `gcFitInsets` | frontend/js/graph-canvas-motion.js:169 |
-| `gcFitRead` | frontend/js/graph-canvas-motion.js:208 |
-| `gcGlideFinish` | frontend/js/graph-canvas-motion.js:672 |
-| `gcGlideStep` | frontend/js/graph-canvas-motion.js:653 |
-| `gcHoverChanged` | frontend/js/graph-canvas-motion.js:404 |
-| `gcHoverGrow` | frontend/js/graph-canvas-motion.js:435 |
-| `gcHoverStep` | frontend/js/graph-canvas-motion.js:443 |
-| `gcLitAlpha` | frontend/js/graph-canvas-motion.js:490 |
-| `gcMarkLeaving` | frontend/js/graph-canvas-motion.js:325 |
-| `gcNoteDrawCost` | frontend/js/graph-canvas-motion.js:538 |
+| `gcFadeStep` | frontend/js/graph-canvas-motion.js:489 |
+| `gcFadeToward` | frontend/js/graph-canvas-motion.js:476 |
+| `gcFitInsets` | frontend/js/graph-canvas-motion.js:167 |
+| `gcFitRead` | frontend/js/graph-canvas-motion.js:206 |
+| `gcGlideFinish` | frontend/js/graph-canvas-motion.js:664 |
+| `gcGlideStep` | frontend/js/graph-canvas-motion.js:645 |
+| `gcHoverChanged` | frontend/js/graph-canvas-motion.js:396 |
+| `gcHoverGrow` | frontend/js/graph-canvas-motion.js:427 |
+| `gcHoverStep` | frontend/js/graph-canvas-motion.js:435 |
+| `gcLitAlpha` | frontend/js/graph-canvas-motion.js:482 |
+| `gcMarkLeaving` | frontend/js/graph-canvas-motion.js:317 |
+| `gcNoteDrawCost` | frontend/js/graph-canvas-motion.js:530 |
 | `gcOverlayBoxes` | frontend/js/graph-canvas-motion.js:141 |
-| `gcRefitForPanels` | frontend/js/graph-canvas-motion.js:235 |
-| `gcRequestDraw` | frontend/js/graph-canvas-motion.js:725 |
-| `gcRequestMinimapFrame` | frontend/js/graph-canvas-motion.js:757 |
-| `gcShownRect` | frontend/js/graph-canvas-motion.js:200 |
-| `gcSizeChanged` | frontend/js/graph-canvas-motion.js:769 |
-| `gcSmooth` | frontend/js/graph-canvas-motion.js:479 |
-| `gcTabHidden` | frontend/js/graph-canvas-motion.js:694 |
-| `gcTickDraw` | frontend/js/graph-canvas-motion.js:627 |
-| `gcTickSettles` | frontend/js/graph-canvas-motion.js:610 |
-| `gcTickSnaps` | frontend/js/graph-canvas-motion.js:542 |
-| `gcTweenFromPrior` | frontend/js/graph-canvas-motion.js:258 |
-| `gcUnframed` | frontend/js/graph-canvas-motion.js:721 |
+| `gcReadOverlays` | frontend/js/graph-canvas-motion.js:152 |
+| `gcRefitForPanels` | frontend/js/graph-canvas-motion.js:227 |
+| `gcRequestDraw` | frontend/js/graph-canvas-motion.js:717 |
+| `gcRequestMinimapFrame` | frontend/js/graph-canvas-motion.js:749 |
+| `gcShownRect` | frontend/js/graph-canvas-motion.js:198 |
+| `gcSizeChanged` | frontend/js/graph-canvas-motion.js:761 |
+| `gcSmooth` | frontend/js/graph-canvas-motion.js:471 |
+| `gcTabHidden` | frontend/js/graph-canvas-motion.js:686 |
+| `gcTickDraw` | frontend/js/graph-canvas-motion.js:619 |
+| `gcTickSettles` | frontend/js/graph-canvas-motion.js:602 |
+| `gcTickSnaps` | frontend/js/graph-canvas-motion.js:534 |
+| `gcTweenFromPrior` | frontend/js/graph-canvas-motion.js:250 |
+| `gcUnframed` | frontend/js/graph-canvas-motion.js:713 |
 
 ### frontend/js/graph-canvas-overlays.js (22)
 
@@ -6594,13 +6595,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcArcClear` | frontend/js/graph-canvas-pane.js:525 |
+| `gcArcClear` | frontend/js/graph-canvas-pane.js:526 |
 | `gcArriving` | frontend/js/graph-canvas-pane.js:402 |
 | `gcBalanceArc` | frontend/js/graph-canvas-pane.js:466 |
-| `gcFrameArc` | frontend/js/graph-canvas-pane.js:546 |
+| `gcFrameArc` | frontend/js/graph-canvas-pane.js:547 |
 | `gcReveal` | frontend/js/graph-canvas-pane.js:427 |
 | `gcRevealAfterBalance` | frontend/js/graph-canvas-pane.js:415 |
-| `gcTreeNameWidth` | frontend/js/graph-canvas-pane.js:539 |
+| `gcTreeNameWidth` | frontend/js/graph-canvas-pane.js:540 |
 | `graphPaneColour` | frontend/js/graph-canvas-pane.js:184 |
 | `graphPaneDocumentNote` | frontend/js/graph-canvas-pane.js:320 |
 | `graphPaneEnsure` | frontend/js/graph-canvas-pane.js:162 |
@@ -6911,28 +6912,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tokensInk` | frontend/js/graph-matrix.js:280 |
 | `tree_box` | frontend/js/graph-matrix.js:244 |
 
-### frontend/js/graph-minimap.js (20)
+### frontend/js/graph-minimap.js (19)
 
 | Name | File:line |
 |---|---|
 | `closeGraphNewNote` | frontend/js/graph-minimap.js:49 |
 | `exportGraphPng` | frontend/js/graph-minimap.js:107 |
-| `graphGlide` | frontend/js/graph-minimap.js:550 |
-| `graphGlideMs` | frontend/js/graph-minimap.js:481 |
-| `graphMinimapCanShow` | frontend/js/graph-minimap.js:209 |
-| `graphMinimapChildren` | frontend/js/graph-minimap.js:231 |
-| `graphMinimapEdgePairs` | frontend/js/graph-minimap.js:164 |
-| `graphMinimapFinite` | frontend/js/graph-minimap.js:586 |
-| `graphMinimapFrame` | frontend/js/graph-minimap.js:600 |
-| `graphMinimapPaint` | frontend/js/graph-minimap.js:327 |
-| `graphMinimapQueuePaint` | frontend/js/graph-minimap.js:216 |
-| `graphMinimapSet` | frontend/js/graph-minimap.js:249 |
-| `graphMinimapShown` | frontend/js/graph-minimap.js:201 |
+| `graphGlide` | frontend/js/graph-minimap.js:491 |
+| `graphGlideMs` | frontend/js/graph-minimap.js:422 |
+| `graphMinimapCanShow` | frontend/js/graph-minimap.js:186 |
+| `graphMinimapChildren` | frontend/js/graph-minimap.js:208 |
+| `graphMinimapFinite` | frontend/js/graph-minimap.js:527 |
+| `graphMinimapFrame` | frontend/js/graph-minimap.js:541 |
+| `graphMinimapPaint` | frontend/js/graph-minimap.js:282 |
+| `graphMinimapQueuePaint` | frontend/js/graph-minimap.js:193 |
+| `graphMinimapSet` | frontend/js/graph-minimap.js:226 |
+| `graphMinimapShown` | frontend/js/graph-minimap.js:178 |
 | `graphNewMayLeave` | frontend/js/graph-minimap.js:31 |
-| `graphRailOffset` | frontend/js/graph-minimap.js:724 |
-| `initGraphDockHeightToken` | frontend/js/graph-minimap.js:684 |
-| `initGraphRailToken` | frontend/js/graph-minimap.js:729 |
-| `initGraphToastClearance` | frontend/js/graph-minimap.js:756 |
+| `graphRailOffset` | frontend/js/graph-minimap.js:665 |
+| `initGraphDockHeightToken` | frontend/js/graph-minimap.js:625 |
+| `initGraphRailToken` | frontend/js/graph-minimap.js:670 |
+| `initGraphToastClearance` | frontend/js/graph-minimap.js:697 |
 | `placeGraphNewNote` | frontend/js/graph-minimap.js:7 |
 | `saveGraphNewNote` | frontend/js/graph-minimap.js:60 |
 
@@ -7239,28 +7239,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `graphApplySettings` | frontend/js/graph.js:1163 |
-| `graphApplyView` | frontend/js/graph.js:639 |
-| `graphAutoFitOn` | frontend/js/graph.js:783 |
-| `graphCaptureSettings` | frontend/js/graph.js:1129 |
-| `graphCaptureView` | frontend/js/graph.js:610 |
-| `graphCloseOtherMenus` | frontend/js/graph.js:844 |
-| `graphControlsSheetParts` | frontend/js/graph.js:1293 |
-| `graphResetToDefaults` | frontend/js/graph.js:1209 |
-| `graphRestoreSwitches` | frontend/js/graph.js:767 |
-| `graphSaveCurrentView` | frontend/js/graph.js:629 |
-| `graphSavedViews` | frontend/js/graph.js:594 |
-| `graphSettingsEqual` | frontend/js/graph.js:1151 |
-| `graphSyncSimilarityRow` | frontend/js/graph.js:1025 |
-| `graphZoomBy` | frontend/js/graph.js:858 |
-| `graphZoomRoving` | frontend/js/graph.js:870 |
-| `initGraphMinimap` | frontend/js/graph.js:396 |
-| `initGraphViews` | frontend/js/graph.js:713 |
-| `openGraphControlsSheet` | frontend/js/graph.js:1309 |
-| `placeGraphFoldHelp` | frontend/js/graph.js:1355 |
-| `renderGraphViews` | frontend/js/graph.js:683 |
-| `toggleGraphFullscreen` | frontend/js/graph.js:909 |
-| `wireMinimapFold` | frontend/js/graph.js:563 |
+| `graphApplySettings` | frontend/js/graph.js:1149 |
+| `graphApplyView` | frontend/js/graph.js:625 |
+| `graphAutoFitOn` | frontend/js/graph.js:769 |
+| `graphCaptureSettings` | frontend/js/graph.js:1115 |
+| `graphCaptureView` | frontend/js/graph.js:596 |
+| `graphCloseOtherMenus` | frontend/js/graph.js:830 |
+| `graphControlsSheetParts` | frontend/js/graph.js:1279 |
+| `graphResetToDefaults` | frontend/js/graph.js:1195 |
+| `graphRestoreSwitches` | frontend/js/graph.js:753 |
+| `graphSaveCurrentView` | frontend/js/graph.js:615 |
+| `graphSavedViews` | frontend/js/graph.js:580 |
+| `graphSettingsEqual` | frontend/js/graph.js:1137 |
+| `graphSyncSimilarityRow` | frontend/js/graph.js:1011 |
+| `graphZoomBy` | frontend/js/graph.js:844 |
+| `graphZoomRoving` | frontend/js/graph.js:856 |
+| `initGraphMinimap` | frontend/js/graph.js:382 |
+| `initGraphViews` | frontend/js/graph.js:699 |
+| `openGraphControlsSheet` | frontend/js/graph.js:1295 |
+| `placeGraphFoldHelp` | frontend/js/graph.js:1341 |
+| `renderGraphViews` | frontend/js/graph.js:669 |
+| `toggleGraphFullscreen` | frontend/js/graph.js:895 |
+| `wireMinimapFold` | frontend/js/graph.js:549 |
 
 ### frontend/js/harper-worker.js (5)
 
@@ -16723,7 +16723,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Section | File:line |
 |---|---|
 | "Tools it can use": the row, measured against a normal one | frontend/css/03-dashboard-widgets.css:4684 |
-| "how are these connected?" | frontend/css/02-chat-graph.css:3802 |
+| "how are these connected?" | frontend/css/02-chat-graph.css:3803 |
 | 1. One menu row | frontend/css/07-whiteboard-misc.css:13284 |
 | 1. touch targets, one step, one block | frontend/css/07-whiteboard-misc.css:8688 |
 | 2. A disclosure inside a card is a header, not a button | frontend/css/07-whiteboard-misc.css:10409 |
@@ -16758,7 +16758,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Capture: the two labelled rows under the note box | frontend/css/07-whiteboard-misc.css:2249 |
 | Capture: three families, three rows | frontend/css/07-whiteboard-misc.css:4512 |
 | Carbon: near-monochrome, minimal colour, maximum text contrast. | frontend/css/05-sidebars-themes.css:3346 |
-| Chat sources: every card reads from the top | frontend/css/02-chat-graph.css:4724 |
+| Chat sources: every card reads from the top | frontend/css/02-chat-graph.css:4725 |
 | Chat: the user's bubble as a quiet surface, not an accent slab | frontend/css/04-chat-dock-appearance.css:2574 |
 | Columns and image options (DOCUMENTS_PLAN Phase 3 item 5) | frontend/css/09-editor.css:375 |
 | Curated palettes (Settings, Appearance, Theme) | frontend/css/05-sidebars-themes.css:3103 |
@@ -16945,7 +16945,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a settings row where nothing squashes anything else | frontend/css/07-whiteboard-misc.css:3836 |
 | a sheet (DESIGN.md's recipe index, "A sheet") | frontend/css/07-whiteboard-misc.css:13754 |
 | a sticker (MINDMAP_PLAN decision 44, INBOX 642) | frontend/css/library-lazy.css:13275 |
-| a stored file that is no longer stored | frontend/css/02-chat-graph.css:4224 |
+| a stored file that is no longer stored | frontend/css/02-chat-graph.css:4225 |
 | a traced path (§9) | frontend/css/graph-lazy.css:5 |
 | a turn that is still working says so, for as long as it is | frontend/css/03-dashboard-widgets.css:4454 |
 | a zone that cannot shrink says so, instead of spilling | frontend/css/07-whiteboard-misc.css:13114 |
@@ -17007,7 +17007,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | finding your way about inside Settings (INBOX 444) | frontend/css/01-forms-settings.css:5895 |
 | first-run onboarding tour | frontend/css/04-chat-dock-appearance.css:2445 |
 | forms | frontend/css/01-forms-settings.css:231 |
-| glass reaches the floating chrome that sat outside it | frontend/css/02-chat-graph.css:5439 |
+| glass reaches the floating chrome that sat outside it | frontend/css/02-chat-graph.css:5440 |
 | glass restraint (UI_MODERNISATION_PLAN.md, Phase 3) | frontend/css/07-whiteboard-misc.css:7412 |
 | graph minimap | frontend/css/02-chat-graph.css:3622 |
 | graph polish | frontend/css/03-dashboard-widgets.css:3729 |
@@ -17073,7 +17073,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | notes page polish | frontend/css/03-dashboard-widgets.css:2077 |
 | nothing interactive is bare text | frontend/css/07-whiteboard-misc.css:3658 |
 | notifications | frontend/css/07-whiteboard-misc.css:6718 |
-| numbered citations inside an answer | frontend/css/02-chat-graph.css:3864 |
+| numbered citations inside an answer | frontend/css/02-chat-graph.css:3865 |
 | one column of full-width cards, with the phone's tighter gap | frontend/css/library-lazy.css:923 |
 | one control height per Library header row | frontend/css/07-whiteboard-misc.css:5175 |
 | one gap under every card heading | frontend/css/01-forms-settings.css:5111 |
@@ -17138,7 +17138,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the OCR rail's own switch | frontend/css/07-whiteboard-misc.css:6071 |
 | the Shape libraries dialog (WHITEBOARD_PLAN, "More shapes") | frontend/css/board-lazy.css:52 |
 | the Skills dropdown | frontend/css/04-chat-dock-appearance.css:1196 |
-| the Sources panel | frontend/css/02-chat-graph.css:4479 |
+| the Sources panel | frontend/css/02-chat-graph.css:4480 |
 | the accessible card: the title opens it (INBOX 433) | frontend/css/07-whiteboard-misc.css:14176 |
 | the agent activity panel: nothing scrolls sideways, nothing folds onto | frontend/css/07-whiteboard-misc.css:10386 |
 | the agent's run, as a timeline | frontend/css/02-chat-graph.css:692 |
@@ -17160,9 +17160,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the bottom docks | frontend/css/07-whiteboard-misc.css:8916 |
 | the chat dock follows its own width (INBOX 694) | frontend/css/04-chat-dock-appearance.css:6642 |
 | the chat page fills its height (§36A) | frontend/css/06-timeline-dialogs.css:1461 |
-| the chat sidebar on a phone | frontend/css/02-chat-graph.css:5026 |
+| the chat sidebar on a phone | frontend/css/02-chat-graph.css:5027 |
 | the chat toolbar, grouped (§36B) | frontend/css/06-timeline-dialogs.css:1613 |
-| the citation peek (INBOX 80) | frontend/css/02-chat-graph.css:3926 |
+| the citation peek (INBOX 80) | frontend/css/02-chat-graph.css:3927 |
 | the code editor: gutter + monospace | frontend/css/library-lazy.css:8314 |
 | the code panel, one compact header and a padded body (the owner, | frontend/css/library-lazy.css:14850 |
 | the composer dock (asked for directly) | frontend/css/04-chat-dock-appearance.css:887 |
@@ -17204,10 +17204,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the help popover is a popover, not a page (INBOX 206) | frontend/css/07-whiteboard-misc.css:7346 |
 | the in-app confirm dialog (§35F) | frontend/css/06-timeline-dialogs.css:1273 |
 | the lightbox on a phone (INBOX 430) | frontend/css/02-chat-graph.css:3141 |
-| the live action line | frontend/css/02-chat-graph.css:4255 |
+| the live action line | frontend/css/02-chat-graph.css:4256 |
 | the lock screen | frontend/css/07-whiteboard-misc.css:14309 |
 | the log console (§1) | frontend/css/06-timeline-dialogs.css:860 |
-| the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5048 |
+| the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5049 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12737 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:7803 |
 | the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19913 |
@@ -17244,7 +17244,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the status bar on a small phone | frontend/css/00-tokens-shell.css:2676 |
 | the status bar's Other devices icon and panel (INBOX 896) | frontend/css/lan-lazy.css:77 |
 | the status line and the recent searches | frontend/css/03-dashboard-widgets.css:1094 |
-| the step group (Perplexity's "Finished N steps") | frontend/css/02-chat-graph.css:4328 |
+| the step group (Perplexity's "Finished N steps") | frontend/css/02-chat-graph.css:4329 |
 | the strip's three doors (MINDMAP_PLAN.md §13b) | frontend/css/board-lazy.css:750 |
 | the strips that appear only when they apply | frontend/css/00-tokens-shell.css:1978 |
 | the structural blocks (INBOX 421 b) | frontend/css/05-sidebars-themes.css:1523 |
@@ -17276,7 +17276,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:397 |
 | what the AI remembers (ROADMAP §39B) | frontend/css/07-whiteboard-misc.css:1446 |
 | what the agent found, as things you can open | frontend/css/07-whiteboard-misc.css:5134 |
-| what the answering model is | frontend/css/02-chat-graph.css:4845 |
+| what the answering model is | frontend/css/02-chat-graph.css:4846 |
 | what the phone block assumed, and the sheet undoes | frontend/css/07-whiteboard-misc.css:9454 |
 | whiteboard fixes (§41) | frontend/css/07-whiteboard-misc.css:1562 |
 | whiteboard objects: images and text boxes, neither tied to a note | frontend/css/07-whiteboard-misc.css:1 |
@@ -17288,7 +17288,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |---|---|
 | frontend/css/00-tokens-shell.css | 3522 |
 | frontend/css/01-forms-settings.css | 6810 |
-| frontend/css/02-chat-graph.css | 5551 |
+| frontend/css/02-chat-graph.css | 5552 |
 | frontend/css/03-dashboard-widgets.css | 5300 |
 | frontend/css/04-chat-dock-appearance.css | 6751 |
 | frontend/css/05-sidebars-themes.css | 6224 |
@@ -40087,7 +40087,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32607)
+## Tests (32615)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42364,6 +42364,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_middle_pan.py | 2 |
 | tests/test_graph_minimap_contrast_l103.py | 3 |
 | tests/test_graph_minimap_fit_repaint.py | 1 |
+| tests/test_graph_minimap_same_picture_1222.py | 5 |
 | tests/test_graph_motion_1519.py | 6 |
 | tests/test_graph_nebula_theme.py | 1 |
 | tests/test_graph_neighbours_follow.py | 2 |
@@ -42375,6 +42376,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_options_scroll.py | 1 |
 | tests/test_graph_options_touch_lgraph64.py | 1 |
 | tests/test_graph_pane_collapse.py | 3 |
+| tests/test_graph_panels_float_1222.py | 3 |
 | tests/test_graph_parity_514.py | 9 |
 | tests/test_graph_paths.py | 34 |
 | tests/test_graph_payload_cache.py | 9 |

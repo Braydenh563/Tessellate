@@ -242,7 +242,8 @@ def test_a_fit_centres_on_the_canvas_not_round_the_corner_widgets():
     # folded. The zoom strip stays corner furniture the fit centres past.
     overlays = _const_block("GC_FIT_OVERLAYS")
     assert '"#graph-minimap"' in overlays and '"#graph-zoom"' not in overlays
-    assert '"#graph-options"' in overlays
+    # Options left the fit on 2026-12-22 (owner: a layout must not depend on an open panel).
+    assert '"#graph-options"' not in overlays
 
 
 def _const_block(name: str) -> str:

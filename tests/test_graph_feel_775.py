@@ -143,17 +143,18 @@ def test_an_open_panel_is_kept_clear_and_a_fitted_map_refits_round_it():
     # INBOX 792, the owner: fitting "should be based on what panels are
     # currently showing". Measured (scratchpad/ui-sweeps/graphfeel.js's panel
     # probe): Options open, the dots' right edge 998 against the panel's 1079.
+    # Options and Help left the list on 2026-12-22 (the owner: "idk if the layout should even adjust
+    # based on if the options panel is open or not"): they float (tests/test_graph_panels_float_1222.py).
     overlays = CANVAS[CANVAS.index("const GC_FIT_OVERLAYS = [") : CANVAS.index("];", CANVAS.index("const GC_FIT_OVERLAYS = ["))]
-    for panel in ("#graph-options", "#graph-help-panel", "#graph-selection-dock", "#graph-trace", "#graph-topic"):
+    for panel in ("#graph-selection-dock", "#graph-trace", "#graph-topic"):
         assert f'"{panel}"' in overlays, panel
     # The panels ride the canvas's job in the one resize phase (L-graph-89).
     assert 'for (const el of document.querySelectorAll(GC_FIT_OVERLAYS.join(","))) observeSize(el, s.sizeJob);' in CANVAS
     # The owner, 2026-10-11: opening or closing the gear panel or the dock's
     # menu must not move a node or the camera, so those two never refit
-    # (graphmenustill.js measures it), and so must the help panel (2026-10-12:
-        # it moved the camera 215px); the other panels still do.
+    # (graphmenustill.js measures it); the other panels still do.
     assert "if (entries.some((entry) => entry.target.id !== s.boxId && !entry.target.matches(GC_FIT_MENUS))) gcRefitForPanels(s);" in CANVAS
-    assert 'const GC_FIT_MENUS = "#graph-options, #graph-help-panel, #graph-card > .graph-overlay > .dock";' in CANVAS
+    assert 'const GC_FIT_MENUS = "#graph-card > .graph-overlay > .dock";' in CANVAS
     refit = CANVAS[CANVAS.index("\nfunction gcRefitForPanels(") : CANVAS.index("\n}\n", CANVAS.index("\nfunction gcRefitForPanels("))]
     assert "s.userZoomed || s.intro || s.refitPending || !s.zoom" in refit  # the read-again guard joined the list (L-graph-20) and "else if (s.fittedOnce) fitGraphToView(" in refit
 
