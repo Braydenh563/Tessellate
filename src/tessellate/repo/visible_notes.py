@@ -85,3 +85,9 @@ def with_figures(session: Session, *, limit: int) -> list:
         .where(*_visible(), Entry.is_board == False, Entry.is_draft == False, Entry.content.op("GLOB")("*[0-9]*"))  # noqa: E712
         .order_by(Entry.created_at.desc()).limit(limit)
     ).all()
+
+
+def ids_anywhere(session: Session) -> set[int]:
+    """The ids of the visible notes in every space, the locked and the hidden ones too: whether a note still is, for a
+    memory of it to be dropped. Read on the connection, so no space narrows it; ids only."""
+    return set(session.connection().execute(select(Entry.id).where(*_visible())).scalars())

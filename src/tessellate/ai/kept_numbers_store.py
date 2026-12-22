@@ -6,6 +6,7 @@ Private, deleted, draft and board notes never reach the reader (`repo/visible_no
 
 from __future__ import annotations
 
+import threading
 from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
@@ -14,7 +15,6 @@ from tessellate.ai import kept_numbers, kept_numbers_ask
 from tessellate.ai.kept_numbers import Series
 from tessellate.core import deps
 from tessellate.core.config import on_users_clock
-from tessellate.core.database import Entry, writes
 from tessellate.repo import visible_notes
 
 #: The keys of the series put away ("Not this number"), a plain preference: it goes with a backup and holds no value.
@@ -26,22 +26,53 @@ NOTE_LIMIT = 6_000
 #: So many notes with a figure are read while a page waits, about 0.4 ms each.
 AT_HAND = 400
 
-_KEPT: dict = {}
+#: What was read, by whose rows it is: (notebook file, space) -> (a mark of the rows, their series).
+_KEPT: dict[tuple, tuple[int, list[Series]]] = {}
+KEPT_MOST = 12
+#: One reading at a time: a page opened while the notebook warms waits for that read instead of doing it over.
+_READING = threading.RLock()
 
 
 def everything(session: Session) -> list[Series]:
-    """Every series, the ones put away too. Read again only when a note changed, or the space or its locks did."""
-    info, settings = session.info, deps.get_config()
+    """Every series, the ones put away too."""
+    return _series_of(session, _rows(session))
+
+
+def _rows(session: Session) -> list:
+    return visible_notes.with_figures(session, limit=NOTE_LIMIT)
+
+
+def _series_of(session: Session, rows: list) -> list[Series]:
+    """The series in `rows`, read again only when a row or the person's clock changed.
+
+    The rows themselves are the key: a count of writes misses a bulk delete, a restored file and a space hidden or
+    locked, and answers from notes that are gone."""
+    settings = deps.get_config()
+    place = (str(session.get_bind().url), session.info.get("workspace_id"))
+    mark = hash((str(settings.get_preference("timezone", "") or ""), tuple((r.id, r.created_at, r.content) for r in rows)))
+    known = _KEPT.get(place)
+    if known is not None and known[0] == mark:
+        return known[1]
 
     def here(at: datetime) -> datetime:
         """The stored instant on the person's own clock: a run at 23:30 is that day's, not the next."""
         return on_users_clock(settings, at.replace(tzinfo=timezone.utc)).replace(tzinfo=None)
 
-    key = (str(session.get_bind().url), info.get("workspace_id"), tuple(sorted(info.get("sealed_workspaces") or ())), writes(Entry), str(settings.get_preference("timezone", "") or ""))
-    if _KEPT.get("key") != key:
-        rows = visible_notes.with_figures(session, limit=NOTE_LIMIT)
-        _KEPT.update(key=key, series=kept_numbers.read([{"id": r.id, "content": r.content, "created_at": here(r.created_at)} for r in rows]))
-    return _KEPT["series"]
+    with _READING:
+        _forget_gone(session, rows)
+        series = kept_numbers.read([{"id": r.id, "content": r.content, "created_at": here(r.created_at)} for r in rows])
+    if len(_KEPT) >= KEPT_MOST and place not in _KEPT:
+        _KEPT.clear()
+    _KEPT[place] = (mark, series)
+    return series
+
+
+def _forget_gone(session: Session, rows: list) -> None:
+    """Drop what was read from a note that is deleted or private now. One that is only in another space is kept: a
+    switch of space reads no note twice."""
+    away = kept_numbers.known().difference(r.id for r in rows)
+    if away:
+        kept_numbers.forget(away.difference(visible_notes.ids_anywhere(session)))
 
 
 def hidden() -> list[str]:
@@ -87,9 +118,10 @@ def records(session: Session, today: date) -> list[dict]:
 
 
 def at_hand(session: Session) -> bool:
-    """Whether a page can read the numbers as it draws: read once since the app started (`warm_reads`), or few enough
-    notes to read now. A large notebook's first reading takes seconds, and the dashboard waits for nothing."""
-    return bool(_KEPT) or len(visible_notes.with_figures(session, limit=AT_HAND + 1)) <= AT_HAND
+    """Whether a page can read the numbers as it draws: all but a few of these notes were read before (`warm_reads`).
+    A large notebook's first reading takes seconds, and the dashboard waits for nothing."""
+    known = kept_numbers.known()
+    return sum(r.id not in known for r in _rows(session)) <= AT_HAND
 
 
 def brief(kept: Series, today: date) -> dict:

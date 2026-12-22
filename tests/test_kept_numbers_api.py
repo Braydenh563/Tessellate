@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from tessellate.ai import kept_numbers, kept_numbers_store
 from tessellate.core.database import Entry
 from tests._clock import pin_clock
 from tests.test_chat_quiz_route_l283 import _chat
@@ -161,9 +162,7 @@ def test_the_digest_says_a_number_that_reached_a_new_end_and_no_other(book, sess
 
 
 def test_the_digest_waits_for_no_large_first_reading(book, session, monkeypatch):
-    from tessellate.ai import kept_numbers_store
-
-    monkeypatch.setattr(kept_numbers_store, "_KEPT", {})
+    monkeypatch.setattr(kept_numbers, "_READ", {})
     monkeypatch.setattr(kept_numbers_store, "AT_HAND", 3)
     assert _digest_numbers(session) == []
     kept_numbers_store.everything(session)
@@ -175,3 +174,99 @@ def test_no_model_rewords_a_reading(book, session):
 
     line = [n for n in day_digest.compose(session, NOW)["lines"] if n["part"] == "numbers"]
     assert day_digest.refine(line, lambda _: pytest.fail("a reading went to a model")) == line
+
+
+# --- the memory of what was read (review 2026-12-22) ------------------------------------------
+
+
+def _space(client, name: str, **more) -> str:
+    return client.post("/spaces", json={"name": name, **more}).json()["id"]
+
+
+def test_an_erased_notebook_keeps_no_number(session, monkeypatch, app_state):
+    from tests.test_erase_everything_991 import PASSWORD, here
+
+    pin_clock(monkeypatch, NOW)
+    book = here.__wrapped__(app_state)
+    for days, text in [(9, "Sugar 5.1"), (5, "Sugar 5.6"), (2, "Sugar 5.3")]:
+        _write(session, days, text)
+    assert _labels(book) == ["Sugar"]
+    assert book.post("/notebook/erase", json={"password": PASSWORD, "word": "DELETE"}).status_code == 200
+    assert book.get("/kept-numbers").json() == {"numbers": [], "hidden": []}
+
+
+def test_a_notebook_file_swapped_underneath_is_read_again(book, session):
+    """A restore replaces the rows with no ORM write to count."""
+    assert "Dad BP" in _labels(book)
+    with session.get_bind().begin() as raw:
+        raw.exec_driver_sql("DELETE FROM entries WHERE content LIKE 'Dad BP%'")
+    assert _labels(book) == ["Boiler pressure"]
+    assert not {i for i in kept_numbers._READ if i in {5, 6, 7}}, "and its words are forgotten"
+
+
+def test_a_space_taken_out_of_all_spaces_takes_its_numbers_with_it(book, session):
+    space = _space(book, "Gym")
+    for days, text in [(9, "Bench press 60kg"), (5, "Bench press 62kg"), (2, "Bench press 65kg")]:
+        _write(session, days, text, workspace_id=space)
+    every = {"X-Workspace-ID": "all"}
+    labels = lambda: [n["label"] for n in book.get("/kept-numbers", headers=every).json()["numbers"]]  # noqa: E731
+    assert "Bench press" in labels()
+    assert book.put(f"/spaces/{space}", json={"hidden_from_all": True}).status_code == 200
+    assert "Bench press" not in labels()
+
+
+def test_a_space_switch_reads_no_note_twice(book, session, monkeypatch):
+    space = _space(book, "Gym")
+    for days, text in [(9, "Bench press 60kg"), (5, "Bench press 62kg"), (2, "Bench press 65kg")]:
+        _write(session, days, text, workspace_id=space)
+    every, there = {"X-Workspace-ID": "all"}, {"X-Workspace-ID": space}
+    book.get("/kept-numbers", headers=every)
+    parsed: list[str] = []
+    real = kept_numbers.readings_in
+    monkeypatch.setattr(kept_numbers, "readings_in", lambda content, *on: parsed.append(content) or real(content, *on))
+    for headers in (there, every, there):
+        assert book.get("/kept-numbers", headers=headers).json()["numbers"]
+    assert parsed == []
+
+
+def test_at_hand_asks_whether_these_notes_were_read(book, session, monkeypatch):
+    """Having read some notebook once says nothing of the notes on the page now."""
+    kept_numbers_store.everything(session)
+    assert kept_numbers_store.at_hand(session)
+    monkeypatch.setattr(kept_numbers_store, "AT_HAND", 2)
+    assert kept_numbers_store.at_hand(session)
+    monkeypatch.setattr(kept_numbers, "_READ", {})
+    assert not kept_numbers_store.at_hand(session)
+
+
+def test_two_requests_at_once_each_get_their_own_space(book, session, monkeypatch):
+    """The other request's read lands between this one's keeping its series and its answering."""
+    from tessellate.core import deps
+
+    space = _space(book, "Gym")
+    for days, text in [(9, "Bench press 60kg"), (5, "Bench press 62kg"), (2, "Bench press 65kg")]:
+        _write(session, days, text, workspace_id=space)
+
+    def labels(place: str) -> list[str]:
+        with deps.get_db().session() as own:
+            own.info["workspace_id"] = place
+            return [s.label for s in kept_numbers_store.everything(own)]
+
+    class Interrupted(dict):
+        busy = False
+
+        def _other(self) -> None:
+            if not self.busy:
+                self.busy = True
+                assert labels(space) == ["Bench press"]
+
+        def update(self, *a, **k):
+            super().update(*a, **k)
+            self._other()
+
+        def __setitem__(self, key, value):
+            super().__setitem__(key, value)
+            self._other()
+
+    monkeypatch.setattr(kept_numbers_store, "_KEPT", Interrupted())
+    assert "Bench press" not in labels("default")

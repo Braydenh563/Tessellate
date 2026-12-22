@@ -411,25 +411,32 @@ def readings_in(content: str) -> list[_Found]:
 
 # --- the notebook -------------------------------------------------------------------------
 
-#: note id -> (its text's hash, its readings): a write re-reads the one note it changed. Ids no longer passed are dropped
-#: on each read, so a note made private leaves nothing here.
+#: note id -> (its text's hash, its readings): a write re-reads the one note it changed. A note deleted or made private
+#: is dropped by `forget` (`kept_numbers_store._forget_gone`).
 _READ: dict[int, tuple[int, list[_Found]]] = {}
+
+
+def known() -> set[int]:
+    """The notes whose readings are remembered."""
+    return set(_READ)
+
+
+def forget(ids: Iterable[int]) -> None:
+    for note_id in ids:
+        _READ.pop(note_id, None)
 
 
 def read(notes: list[dict]) -> list[Series]:
     """Every series in `notes` (`{"id", "content", "created_at"}`), the one written most first."""
-    global _READ
-    fresh: dict[int, tuple[int, list[_Found]]] = {}
     groups: dict[tuple, dict[str, list[tuple[_Found, dict]]]] = {}
     for note in sorted(notes, key=lambda n: (n["created_at"], n["id"])):
         content = str(note.get("content") or "")
         mark = hash(content)
-        known = _READ.get(note["id"])
-        found = known[1] if known is not None and known[0] == mark else readings_in(content)
-        fresh[note["id"]] = (mark, found)
+        before = _READ.get(note["id"])
+        found = before[1] if before is not None and before[0] == mark else readings_in(content)
+        _READ[note["id"]] = (mark, found)
         for item in found:
             groups.setdefault(item.tokens, {}).setdefault(item.dimension, []).append((item, note))
-    _READ = fresh
     made = [s for tokens, kinds in groups.items() for s in _series(tokens, kinds)]
     return sorted(made, key=lambda s: (-len(s.readings), s.label))
 
