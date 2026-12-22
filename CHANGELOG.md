@@ -4,6 +4,14 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Notebook constellation: a line between two stars is a link between those notes, and a long faint one a link across categories; a category with few links keeps a dotted figure.
+- Notebook constellation: this week's notes shine, today's the most.
+- Notebook constellation: each category is named once, in the sky with its count; the row under it holds only names the sky had to cut and categories past the eight it draws.
+- Notebook constellation: a Larger view, with the names of the stars near the pointer, every name in a category you enter, and a way to every note by keyboard and screen reader.
+- Notebook constellation: the larger view shows the sky as it was on any day since its first star, and Watch it grow fills it from the start (never on its own; with less motion, only the slider).
+- Notebook constellation: a notebook with one category gets the whole sky, its oldest note on the left and its newest on the right.
+- Notebook constellation: Save PNG is 3200 pixels wide, enough to print.
+- Notebook constellation: Space looks closer at a category from the keyboard, and back.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
 - Settings on a phone: Expand all and Pop out sit on their own line above the jump row, which was painting over them, and Privacy's two links are a full finger high.

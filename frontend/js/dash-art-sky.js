@@ -3,8 +3,9 @@
 // `dashArt` bundle loads it after dash-art-still.js, and `window.dashArtStill.sky` is its surface.
 //
 // A star is a note, its size the note's length; a cluster is a category, its spread
-// the category's share. A cluster's brightest stars are joined by the shortest lines
-// that join them all, so it reads as a figure rather than a mesh.
+// the category's share. A line is a link between two notes, and linked notes stand near
+// each other; a thread is a link across categories. A category with few links keeps its
+// dotted figure: the shortest lines through its biggest stars.
 
 (() => {
   //: As many as `GET /insights/sky` answers with (routes_insights.py `SKY_CATEGORIES`, `SKY_EACH`).
@@ -12,9 +13,16 @@
   const EACH = 24;
   //: How many of a cluster's stars, the biggest first, its figure is drawn through.
   const FIGURE = 9;
+  //: How many links across categories are drawn at rest (a star in hand shows all of its own), one for any two categories.
+  const THREADS = 8;
+  //: How many of this week's notes shine. After an import every note is this week's, and a sky of nothing but glints says nothing.
+  const FRESH = 12;
   //: The name under a cluster: its size, and the room kept for it.
   const LABEL_PX = 12;
   const LABEL_ROOM = 22;
+
+  //: A hue below nought is no hue: the notes in no category, grey here as in the legend.
+  const ART_GREY = -220;
 
   //: The grid whose cells are nearest to one and a half wide: eight categories are four by two
   //: on a wide card and three by three on a phone, so names never share a line of sky.
@@ -30,6 +38,7 @@
 
   //: Each category's cell in a shuffled order, its centre moved about inside the room its spread leaves.
   function artClusters(p, groups, width, height) {
+    if (groups.length === 1) return [artBand(p, groups[0], width, height)];
     const { rows, cols } = artGrid(groups.length, width, height);
     const order = groups.map((group) => ({ group, at: p.random() })).sort((a, b) => a.at - b.at);
     const cellH = height / rows;
@@ -39,12 +48,13 @@
       const inRow = row === rows - 1 ? groups.length - cols * row : cols;
       const cellW = width / inRow;
       const share = 0.6 + 0.4 * Math.sqrt(group.count / most);
-      const rx = Math.min(cellW * 0.4, 104) * share;
-      const ry = ((cellH - LABEL_ROOM) / 2 - 8) * share;
+      const rx = Math.min(cellW * 0.4, cellH * 0.85) * share;
+      const ry = ((cellH - LABEL_ROOM) / 2 - 12) * share;
       const roomX = Math.max(0, Math.min(cellW / 2 - rx - 10, cellW * 0.16));
-      const roomY = Math.max(0, (cellH - LABEL_ROOM) / 2 - ry - 6);
+      const roomY = Math.max(0, (cellH - LABEL_ROOM) / 2 - ry - 11);
       return {
         name: group.name,
+        count: group.count,
         hue: group.hue,
         x: cellW * ((i % cols) + 0.5) + p.random(-roomX, roomX),
         y: cellH * row + (cellH - LABEL_ROOM) / 2 + p.random(-roomY, roomY),
@@ -53,6 +63,33 @@
         room: cellW - 12,
       };
     });
+  }
+
+  //: **A notebook with one category has the whole sky** (the owner, 2026-12-22): its stars cross it as a band, the
+  //: oldest on the left and the newest on the right, with the months those are at its ends.
+  const month = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
+  function artBand(p, group, width, height) {
+    //: A handful of stars stay near the name under them.
+    const few = Math.min(1, 0.55 + group.count / 26);
+    const [rx, ry] = [width * 0.44 * few, (height - LABEL_ROOM) * 0.42 * few];
+    const band = { name: group.name, count: group.count, hue: group.hue, x: width / 2, y: (height - LABEL_ROOM) / 2, rx, ry, room: width * 0.4, band: true, turn: p.random(p.TWO_PI) };
+    const ends = [group.notes.at(-1), group.notes[0]].map((note) => note && month.format(new Date(note.created_at)));
+    if (ends[0] === ends[1]) return band;
+    band.marks = ends.map((name, i) => ({ name, cat: group.name, hue: ART_GREY, x: band.x + (i ? 1 : -1) * (rx - 30), y: band.y, ry, room: width * 0.28 }));
+    return band;
+  }
+
+  //: A place for a star in its cluster: anywhere in the oval, or on the band at its own time.
+  function artSpot(p, c, star, count) {
+    if (!c.band) {
+      const turn = p.random(p.TWO_PI);
+      const out = Math.sqrt(p.random());
+      return { x: c.x + Math.cos(turn) * out * c.rx, y: c.y + Math.sin(turn) * out * c.ry };
+    }
+    //: A slow wave, its stars to either side of it by turns, so no two links lie along one line.
+    const along = (count - 1 - star.idx + p.random(0.25, 0.75)) / count;
+    const side = star.idx % 2 ? 1 : -1;
+    return { x: c.x + (along * 2 - 1) * c.rx, y: c.y + c.ry * (0.42 * Math.sin(along * p.TWO_PI + c.turn) + side * p.random(0.08, 0.58)) };
   }
 
   //: Join the stars given by the shortest set of lines that reaches all of them (Prim's): each
@@ -71,42 +108,134 @@
     }
   }
 
-  //: A cluster's stars: the notes there are to name, or as many unnamed ones as its count when
-  //: the names did not arrive. Each takes the emptiest of a few random places, so none hide another.
+  //: A cluster's stars: the notes there are to name, or as many unnamed ones as its count when the names did not arrive.
   function artStars(p, cluster, group, sized) {
-    const notes = group.notes;
-    const stars = [];
+    const { notes } = group;
     const count = notes.length || Math.min(EACH, group.count);
     const grow = Math.min(1, Math.sqrt(14 / count));
-    for (let i = 0; i < count; i++) {
-      let place = null;
-      for (let tries = 0; tries < 9; tries++) {
-        const turn = p.random(p.TWO_PI);
-        const out = Math.sqrt(p.random());
-        const x = cluster.x + Math.cos(turn) * out * cluster.rx;
-        const y = cluster.y + Math.sin(turn) * out * cluster.ry;
-        const gap = stars.length ? Math.min(...stars.map((s) => Math.hypot(s.baseX - x, s.baseY - y))) : 1;
-        if (!place || gap > place.gap) place = { x, y, gap };
+    return Array.from({ length: count }, (_, i) => ({
+      baseX: 0,
+      baseY: 0,
+      x: 0,
+      y: 0,
+      phase: p.random(p.TWO_PI),
+      amp: p.random(1, 4),
+      size: (2.6 + (notes.length ? sized(notes[i].length) : p.random()) * 6.4) * (0.7 + 0.3 * grow) * cluster.scale,
+      hue: cluster.hue,
+      //: Which star this is across a Regenerate (INBOX 686): the n-th star
+      //: of a category glides to where the n-th star of that category goes.
+      cat: cluster.name,
+      idx: i,
+      note: notes[i] || null,
+      //: Every star its note is linked to; those a line is drawn to from here, and those a thread is.
+      near: [],
+      links: [],
+      far: [],
+      //: How far a line from here bows: on a band, where straight ones would lie along each other.
+      bow: cluster.band ? 0.16 : 0,
+      fresh: 0,
+    }));
+  }
+
+  const artFar = (a, b) => Math.hypot(a.baseX - b.baseX, a.baseY - b.baseY);
+
+  //: Where a cluster's stars stand: the most linked first, each in the emptiest of a few places, nearer the stars it
+  //: is linked to; then eased apart where two are too close and together where a link is long.
+  function artPlace(p, cluster, stars) {
+    const space = Math.min(cluster.ry, Math.sqrt((Math.PI * cluster.rx * cluster.ry) / stars.length));
+    const placed = [];
+    for (const star of [...stars].sort((a, b) => b.near.length - a.near.length)) {
+      const kin = star.near.filter((other) => placed.includes(other));
+      let best = null;
+      for (let tries = 0; tries < 12; tries++) {
+        const { x: baseX, y: baseY } = artSpot(p, cluster, star, stars.length);
+        const gap = Math.min(space, ...placed.map((other) => artFar(other, { baseX, baseY })));
+        const score = gap - kin.reduce((sum, other) => sum + artFar(other, { baseX, baseY }), 0) / (kin.length * 2 || 1);
+        if (!best || score > best.score) best = { baseX, baseY, score };
       }
-      const says = notes.length ? sized(notes[i].length) : p.random();
-      stars.push({
-        baseX: place.x,
-        baseY: place.y,
-        x: 0,
-        y: 0,
-        phase: p.random(p.TWO_PI),
-        amp: p.random(1, 4),
-        size: (2.6 + says * 6.4) * (0.7 + 0.3 * grow),
-        hue: cluster.hue,
-        //: Which star this is across a Regenerate (INBOX 686): the n-th star
-        //: of a category glides to where the n-th star of that category goes.
-        cat: cluster.name,
-        idx: i,
-        note: notes[i] || null,
-      });
+      star.baseX = best.baseX;
+      star.baseY = best.baseY;
+      placed.push(star);
     }
+    for (let round = 0; round < 40; round++) artSettle(cluster, stars, space);
+    if (cluster.band || stars.length < 3) return;
+    //: Links draw a cluster in; opened out again, it fills the room it has.
+    const mid = (key) => stars.reduce((sum, star) => sum + star[key], 0) / stars.length;
+    const [mx, my] = [mid("baseX"), mid("baseY")];
+    const reach = Math.max(...stars.map((star) => Math.hypot((star.baseX - mx) / cluster.rx, (star.baseY - my) / cluster.ry)));
+    for (const star of stars) {
+      star.baseX = cluster.x + (star.baseX - mx) / reach;
+      star.baseY = cluster.y + (star.baseY - my) / reach;
+    }
+  }
+  function artSettle(c, stars, space) {
+    const move = (a, b, by) => {
+      const d = artFar(a, b) || 1;
+      const [dx, dy] = [((b.baseX - a.baseX) / d) * by, ((b.baseY - a.baseY) / d) * by];
+      //: On a band the place along it is the note's time, so only its height gives.
+      if (!c.band) [a.baseX, b.baseX] = [a.baseX - dx, b.baseX + dx];
+      [a.baseY, b.baseY] = [a.baseY - dy, b.baseY + dy];
+    };
+    stars.forEach((a, i) => {
+      for (let j = i + 1; j < stars.length; j++) {
+        const d = artFar(a, stars[j]);
+        if (d < space * 0.8) move(a, stars[j], (space * 0.8 - d) * 0.25);
+      }
+      for (const b of a.near) if (b.cat === a.cat && artFar(a, b) > space * 1.4) move(a, b, (space * 1.4 - artFar(a, b)) * 0.06);
+    });
+    for (const star of stars) {
+      const out = Math.hypot(c.band ? 0 : (star.baseX - c.x) / c.rx, (star.baseY - c.y) / c.ry);
+      if (out <= 1) continue;
+      if (!c.band) star.baseX = c.x + (star.baseX - c.x) / out;
+      star.baseY = c.y + (star.baseY - c.y) / out;
+    }
+  }
+
+  //: Each link between two of these stars once, the shortest first.
+  function artLinks(stars, wanted) {
+    const at = new Map(stars.map((star, i) => [star, i]));
+    return stars
+      .flatMap((a) => a.near.filter((b) => at.get(b) > at.get(a) && wanted(a, b)).map((b) => ({ a, b, d: artFar(a, b) })))
+      .sort((x, y) => x.d - y.d);
+  }
+  //: The lines a cluster shows: the links that hold its stars together first, then its shortest, up to about one a
+  //: star; and where it has few, its figure under them.
+  function artWeave(stars) {
+    const links = artLinks(stars, (a, b) => a.cat === b.cat);
+    const root = new Map();
+    const top = (star) => (root.has(star) ? top(root.get(star)) : star);
+    const spare = [];
+    let room = Math.round(stars.length * 1.1);
+    const draw = ({ a, b }) => (a.links.push(b), (room -= 1));
+    for (const link of links) {
+      const [a, b] = [top(link.a), top(link.b)];
+      if (a === b) spare.push(link);
+      else {
+        root.set(a, b);
+        draw(link);
+      }
+    }
+    for (const link of spare) if (room > 0) draw(link);
+    if (links.length >= stars.length / 2) return;
     artFigure([...stars].sort((a, b) => b.size - a.size).slice(0, FIGURE));
-    return stars;
+    for (const star of stars) if (star.near.includes(star.to)) star.to = null;
+  }
+  //: The links across categories that are drawn: the shortest between any two.
+  function artThreads(stars) {
+    const drawn = new Set();
+    for (const { a, b } of artLinks(stars, (x, y) => x.cat !== y.cat)) {
+      const two = [a.cat, b.cat].sort().join("\u0000");
+      if (drawn.size === THREADS || drawn.has(two)) continue;
+      drawn.add(two);
+      a.far.push(b);
+    }
+  }
+  //: This week's notes shine and today's the most, the newest of them when there are many.
+  function artShine(stars, now) {
+    const week = now - 7 * 86_400_000;
+    const at = (star) => new Date(star.note.created_at);
+    const recent = stars.filter((star) => star.note && at(star) > week).sort((a, b) => at(b) - at(a));
+    for (const star of recent.slice(0, FRESH)) star.fresh = at(star).toDateString() === new Date(now).toDateString() ? 2 : 1;
   }
 
   function layout(p, groups, width, height) {
@@ -118,7 +247,20 @@
     const least = Math.min(...lengths);
     const range = Math.max(Math.log(8), Math.max(...lengths) - least);
     const sized = (length) => (Math.log(Math.max(length, 20)) - least) / range;
-    return { clusters, stars: clusters.flatMap((cluster) => artStars(p, cluster, byName.get(cluster.name), sized)) };
+    //: Stars are bigger in a taller sky, and in one with few of them.
+    const few = groups.reduce((n, group) => n + group.count, 0) < 14 ? 1.2 : 1;
+    const scale = Math.min(1.5, Math.max(1, Math.sqrt(height / 340))) * few;
+    const sets = clusters.map((cluster) => artStars(p, Object.assign(cluster, { scale }), byName.get(cluster.name), sized));
+    const stars = sets.flat();
+    const byNote = new Map(stars.filter((star) => star.note).map((star) => [star.note.id, star]));
+    for (const star of stars) star.near = (star.note?.links || []).map((id) => byNote.get(id)).filter(Boolean);
+    sets.forEach((set, i) => {
+      artPlace(p, clusters[i], set);
+      artWeave(set);
+    });
+    artThreads(stars);
+    artShine(stars, Date.now());
+    return { clusters, stars };
   }
 
   //: **One path and one fill per colour, not one per shape** (INBOX 1501's
@@ -127,8 +269,6 @@
   //: star's twinkle are cut into steps too fine to see (0.03 and a twelfth), so
   //: the lines and the glows fall into a handful of buckets, each drawn as one
   //: `Path2D` with one `strokeStyle`/`fillStyle`; the bucket's colour string is made once (`ART_CSS`).
-  //: A hue below nought is no hue: the notes in no category, grey here as in the legend.
-  const ART_GREY = -220;
   const ART_CSS = new Map();
   const artCss = (hue, sat, light, alpha) => {
     const key = `${hue}|${sat}|${light}|${alpha}`;
@@ -147,22 +287,40 @@
     if (!bucket) buckets.set(key, (bucket = { hue, step, path: new Path2D() }));
     return bucket.path;
   };
+  //: From one star to another, the same curve whichever of the two it is drawn from.
+  function artLine(path, a, b, bow) {
+    path.moveTo(a.x, a.y);
+    if (bow) path.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2 - Math.abs(b.x - a.x) * bow, b.x, b.y);
+    else path.lineTo(b.x, b.y);
+  }
+  //: The threads, then the dotted figures, then the links, each fainter than the next.
   function artDrawLines(ctx, particles, lines, dark) {
     if (lines <= 0) return;
-    const buckets = new Map();
-    for (const a of particles) {
-      const b = a.to;
-      if (!b) continue;
-      const alpha = 0.6 * lines * Math.min(a.vis, b.vis) * a.lit;
-      const path = artBucket(buckets, a.hue, Math.round(alpha / ART_LINE_STEP));
-      path.moveTo(a.x, a.y);
-      path.lineTo(b.x, b.y);
-    }
     ctx.lineWidth = 1;
-    for (const { hue, step, path } of buckets.values()) {
-      ctx.strokeStyle = artCss(hue, dark ? 60 : 50, dark ? 72 : 45, (step * ART_LINE_STEP).toFixed(3));
-      ctx.stroke(path);
+    for (const [kind, strength] of [["far", 0.21], ["to", 0.36], ["links", 0.72]]) {
+      const buckets = new Map();
+      for (const a of particles) {
+        for (const b of a[kind] ? [a[kind]].flat() : []) {
+          const alpha = strength * lines * Math.min(a.vis, b.vis) * Math.min(a.lit, b.lit);
+          const path = artBucket(buckets, kind === "far" ? ART_GREY : a.hue, Math.round(alpha / ART_LINE_STEP));
+          artLine(path, a, b, kind === "far" ? 0.14 : kind === "links" ? a.bow : 0);
+        }
+      }
+      ctx.setLineDash(kind === "to" ? [1.5, 4] : []);
+      for (const { hue, step, path } of buckets.values()) {
+        ctx.strokeStyle = artCss(hue, dark ? 60 : 50, dark ? 72 : 45, (step * ART_LINE_STEP).toFixed(3));
+        ctx.stroke(path);
+      }
     }
+    ctx.setLineDash([]);
+  }
+  //: Every link of the star in hand, whichever of them are drawn at rest.
+  function artDrawHeld(ctx, star, dark) {
+    ctx.beginPath();
+    for (const other of star.near) artLine(ctx, star, other, star.bow);
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = artCss(star.hue, 80, dark ? 82 : 32, 0.95);
+    ctx.stroke();
   }
   //: A light-theme star's core lightness: 40, or darker until it is 3:1 on the
   //: well (ledger 934: yellow was 2.1:1, cyan 2.0). Saturation 80, as drawn.
@@ -197,6 +355,27 @@
     artGlows.set(key, canvas);
     return canvas;
   }
+  //: This week's star: four thin points of light, drawn once a colour like the glow.
+  const artGlints = new Map();
+  function artGlint(hue, dark) {
+    const key = `${hue}|${dark}`;
+    if (artGlints.has(key)) return artGlints.get(key);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = GLOW_PX * 2;
+    const ctx = canvas.getContext("2d");
+    const c = GLOW_PX;
+    ctx.fillStyle = artCss(hue, dark ? 90 : 80, dark ? 88 : artCoreLight(hue), 0.9);
+    ctx.beginPath();
+    ctx.moveTo(c, 0);
+    //: A ray is a needle, a twentieth as wide at the star as it is long.
+    for (const [x, y, side, down] of [[c * 2, c, 1, -1], [c, c * 2, 1, 1], [0, c, -1, 1], [c, 0, -1, -1]]) {
+      ctx.lineTo(c + side * c * 0.05, c + down * c * 0.05);
+      ctx.lineTo(x, y);
+    }
+    ctx.fill();
+    artGlints.set(key, canvas);
+    return canvas;
+  }
   //: The stars: a soft glow halo under a bright core, twinkling. Every halo is
   //: drawn, then every core, so a neighbour's halo never covers a core.
   function artDrawStars(ctx, dots, t, dark) {
@@ -205,8 +384,12 @@
       const twinkle = (0.85 + 0.15 * Math.sin(t * 2 + dot.phase)) * dot.vis * dot.lit;
       const step = Math.round(twinkle * ART_TWINKLE_STEPS);
       const reach = dot.drawSize * 3;
-      ctx.globalAlpha = Math.max(0, twinkle);
+      ctx.globalAlpha = Math.max(0, dot.fresh ? twinkle : twinkle * 0.75);
       ctx.drawImage(artGlow(dot.hue, dark), dot.x - reach, dot.y - reach, reach * 2, reach * 2);
+      if (dot.fresh) {
+        const point = dot.drawSize * (dot.fresh > 1 ? 3.2 : 2.1);
+        ctx.drawImage(artGlint(dot.hue, dark), dot.x - point, dot.y - point, point * 2, point * 2);
+      }
       const core = artBucket(cores, dot.hue, step);
       core.moveTo(dot.x + dot.drawSize / 2, dot.y);
       core.arc(dot.x, dot.y, dot.drawSize / 2, 0, Math.PI * 2);
@@ -267,40 +450,45 @@
     return canvas;
   }
 
-  //: A cluster's name as a picture, its rim and letters drawn once and copied each frame: outlining the
+  //: A cluster's name and count as a picture, its rim and letters drawn once and copied each frame: outlining the
   //: letters was half of what a frame cost (222 of 402 ms in the first 2.6 s of a load at 4x CPU).
-  //: Not kept while a font is still coming, or the name would stay in the one before it.
-  function artSign(c, { washHue, dark, font }) {
-    if (c.sign) return c.sign;
-    const scale = Math.ceil(window.devicePixelRatio) || 1;
+  //: Not kept while a font is still coming, or the name would stay in the one before it. `c.cut` is whether it lost letters.
+  function artSign(c, { washHue, dark, font, scale, plain }) {
+    const key = plain ? "plainSign" : "sign";
+    if (c[key]?.scale === scale) return c[key];
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
     const write = () => (ctx.font = `600 ${LABEL_PX}px ${font}`);
     write();
-    const words = artFit(ctx, c.name, c.room);
-    const [w, h] = [Math.ceil(ctx.measureText(words).width) + 8, LABEL_PX * 2];
+    const count = c.count && !plain ? `  ${c.count}` : "";
+    const counted = count && ctx.measureText(count).width;
+    const words = artFit(ctx, c.name, c.room - counted);
+    c.cut = words !== c.name;
+    const named = ctx.measureText(words).width;
+    const [w, h] = [Math.ceil(named + counted) + 8, LABEL_PX * 2];
     canvas.width = w * scale;
     canvas.height = h * scale;
     ctx.scale(scale, scale);
     write();
-    ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineJoin = "round";
     ctx.lineWidth = 3;
     ctx.strokeStyle = artCss(washHue, 34, dark ? 13 : 95, 0.8);
-    ctx.strokeText(words, w / 2, h / 2);
+    ctx.strokeText(words + count, 4, h / 2);
     ctx.fillStyle = artCss(c.hue, dark ? 60 : 55, dark ? 86 : 26, 1);
-    ctx.fillText(words, w / 2, h / 2);
+    ctx.fillText(words, 4, h / 2);
+    ctx.fillStyle = artCss(c.hue, dark ? 30 : 30, dark ? 72 : 34, 1);
+    ctx.fillText(count, 4 + named, h / 2);
     const sign = { canvas, w, h, scale };
-    if (document.fonts?.status !== "loading") c.sign = sign;
+    if (document.fonts?.status !== "loading") c[key] = sign;
     return sign;
   }
 
   //: The names, in the sky under their clusters. Drawn after the view is undone, so they keep
   //: their size while the stars come closer; a rim of the sky's own colour keeps a line off the letters.
   function artLabels(ctx, clusters, { view, strength, lit, ...ink }) {
-    for (const c of clusters) {
-      const alpha = strength * lit(c.name);
+    for (const c of clusters.flatMap((cluster) => [cluster, ...(cluster.marks || [])])) {
+      const alpha = strength * lit(c.cat || c.name);
       if (alpha < 0.02) continue;
       const { canvas, w, h, scale } = artSign(c, ink);
       //: On whole pixels, or the copy is a blur.
@@ -326,5 +514,5 @@
     ctx.stroke();
   }
 
-  window.dashArtStill.sky = { CATEGORIES, ART_GREY, layout, artDrawLines, artDrawStars, artGround, artLabels, artRing };
+  window.dashArtStill.sky = { CATEGORIES, ART_GREY, layout, artDrawLines, artDrawHeld, artDrawStars, artGround, artLabels, artRing, artFit };
 })();

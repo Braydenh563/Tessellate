@@ -13,7 +13,7 @@
   //: The canvas and its loop, from dash-art-still.js (loaded before this file by the `dashArt` bundle).
   //: p5 did this for the moving sky, a megabyte that had to arrive before one star was drawn.
   const { dashArtStill: artStill } = window;
-  const { layout: artLayout, artDrawLines, artDrawStars, artGround, artLabels, artRing, CATEGORIES, ART_GREY } = artStill.sky;
+  const { layout: artLayout, artDrawLines, artDrawHeld, artDrawStars, artGround, artLabels, artRing, CATEGORIES, ART_GREY } = artStill.sky;
   let artInstance = null; // the one live sketch, if any
   let artNonce = 0; // bumped by "Regenerate" for a fresh arrangement
   //: The drift reads a page-lifetime clock, so a rebuilt sketch (theme change,
@@ -47,6 +47,10 @@
   let artHolder = null;
   //: What it is drawn from: `[{ name, count, hue, notes }]`, the biggest categories first.
   let artGroups = [];
+  //: The categories past those, `[{ name, count }]`, and how many names the row under the sky holds.
+  let artRest = [];
+  const ART_UNSAID = 5;
+  const ART_UNSAID_NARROW = 2;
   //: Whether the names were asked for and did not come (an empty answer is private notes, not a failure).
   let artUnnamed = false;
 
@@ -113,6 +117,7 @@
   //: the new one; with interface animations off or less motion asked for there
   //: is no veil and the change is instant, as before.
   function refreshArtForTheme() {
+    artStill.view?.recolour();
     if (!artHolder || !artHolder.isConnected) {
       artHolder = null;
       return;
@@ -231,6 +236,9 @@
     body.appendChild(box);
   }
 
+  //: What a sky says it is, on the card and in the larger view.
+  const ART_SAYS = "Notebook constellation. Arrow keys walk the notes, Enter opens one, Space looks closer at its category.";
+
   //: The names the stars carry. A sky without them is still a sky, so a slow or refused answer costs the names only.
   const ART_NAMES_MS = 5000;
 
@@ -274,45 +282,23 @@
     holder.className = "art-holder";
     holder.tabIndex = 0;
     holder.setAttribute("role", "application");
-    holder.setAttribute("aria-label", "Notebook constellation. Arrow keys walk the notes, Enter opens one.");
+    holder.setAttribute("aria-label", ART_SAYS);
 
     //: From the counts in hand, in the same pass (L-ui-modernisation-408): a second ask came back as a second
     //: request when the counts took over 2 s, and the card grew 394 to 413px under columns already placed.
+    const counts = (stats.categories || []).filter((cat) => cat.count > 0);
+    artGroups = counts.slice(0, CATEGORIES).map(({ name, count }) => ({ name, count, hue: categoryHue(name), notes: notes.filter((note) => note.category === name) }));
+    artRest = counts.slice(CATEGORIES);
     const legend = document.createElement("div");
     legend.className = "art-legend";
     legend.setAttribute("role", "group");
-    legend.setAttribute("aria-label", "Look closer at a category");
-    artGroups = [];
-    for (const cat of (stats.categories || []).slice(0, CATEGORIES)) {
-      artGroups.push({ name: cat.name, count: cat.count, hue: categoryHue(cat.name), notes: notes.filter((note) => note.category === cat.name) });
-      const dot = document.createElement("span");
-      dot.className = "art-legend-dot";
-      dot.style.background = categoryDotColour(cat.name);
-      const count = document.createElement("span");
-      count.className = "muted";
-      count.textContent = cat.count;
-      const item = smallButton("", `Look closer at ${cat.name}`, () => artInstance?.focus(artInstance.focused() === cat.name ? null : cat.name));
-      item.classList.remove("icon-only");
-      item.removeAttribute("aria-label");
-      item.classList.add("art-legend-item");
-      item.dataset.category = cat.name;
-      item.setAttribute("aria-pressed", "false");
-      item.append(dot, document.createTextNode(cat.name), count);
-      legend.appendChild(item);
-    }
-
-    const rest = (stats.categories || []).length - CATEGORIES;
-    if (rest > 0) {
-      const more = document.createElement("span");
-      more.className = "muted art-legend-more";
-      more.textContent = `and ${rest} more`;
-      legend.appendChild(more);
-    }
+    legend.setAttribute("aria-label", "Categories the sky has no room to name");
 
     const foot = document.createElement("div");
     foot.className = "row art-foot";
     const caption = document.createElement("div");
     caption.className = "muted art-caption";
+    caption.setAttribute("aria-live", "polite");
     const controls = document.createElement("div");
     controls.className = "row art-controls";
     controls.appendChild(
@@ -328,16 +314,63 @@
         if (artInstance) artInstance.saveSettled();
       })
     );
+    controls.appendChild(smallButton("ph:arrows-out Larger view", "The sky with room for names, and its months", artOpenView));
     foot.append(caption, controls);
     body.append(holder, legend, foot);
+    startArt(holder);
     artSay(body, null);
-    return startArt(holder);
+  }
+
+  //: The larger view (dash-art-view.js), fetched the first time it is asked for: the card does not pay for it.
+  async function artOpenView() {
+    if (!artStill.view && !(await lazyScript("/js/dash-art-view.js"))) return lazyLoadFailed("The larger view");
+    artStill.view({ startArt, groups: artGroups, says: ART_SAYS, holdsStill: artHoldsStill, again: () => (artNonce += 1), follow: () => artInstance?.regenerate() });
+  }
+
+  //: **Each category is named once** (the owner, 2026-12-22): in the sky, with its count. Under it are only the names
+  //: that lost letters for want of room, and the categories past the eight a sky draws.
+  function artLegend(body, clusters) {
+    const legend = body?.querySelector(".art-legend");
+    if (!legend) return;
+    const cut = new Set(clusters.filter((c) => c.cut).map((c) => c.name));
+    const unsaid = [...artGroups.filter((group) => cut.has(group.name)), ...artRest];
+    const row = (cat) => {
+      const drawn = cut.has(cat.name);
+      const dot = document.createElement("span");
+      dot.className = "art-legend-dot";
+      dot.style.background = categoryDotColour(cat.name);
+      const count = document.createElement("span");
+      count.className = "muted";
+      count.textContent = cat.count;
+      const item = smallButton("", drawn ? `Look closer at ${cat.name}` : `The notes in ${cat.name}`, () => {
+        if (drawn) artInstance?.focus(artInstance.focused() === cat.name ? null : cat.name);
+        else showCategoryNotes(cat.name);
+      });
+      item.classList.remove("icon-only");
+      item.removeAttribute("aria-label");
+      item.classList.add("art-legend-item");
+      if (drawn) item.setAttribute("aria-pressed", String(artInstance?.focused() === cat.name));
+      item.dataset.category = cat.name;
+      item.append(dot, document.createTextNode(cat.name), count);
+      return item;
+    };
+    const room = artLastWidth < 480 ? ART_UNSAID_NARROW : ART_UNSAID;
+    //: One name left over takes no more room than the words saying so.
+    const said = unsaid.length > room + 1 ? unsaid.slice(0, room) : unsaid;
+    legend.replaceChildren(...said.map(row));
+    if (said.length === unsaid.length) return;
+    const more = smallButton(`${unsaid.length - said.length} more`, "", () => {
+      legend.replaceChildren(...unsaid.map(row));
+      legend.children[said.length]?.focus();
+    });
+    more.classList.add("art-legend-item");
+    legend.append(more);
   }
 
   //: The line under the sky, and which category's button is down: what the picture is, or what is in the
   //: category being looked at with the way to its notes.
   function artSay(body, name) {
-    for (const item of body.querySelectorAll(".art-legend-item")) item.setAttribute("aria-pressed", String(item.dataset.category === name));
+    for (const item of body.querySelectorAll(".art-legend-item[aria-pressed]")) item.setAttribute("aria-pressed", String(item.dataset.category === name));
     const caption = body.querySelector(".art-caption");
     const group = artGroups.find((g) => g.name === name);
     if (!caption) return;
@@ -349,7 +382,7 @@
         });
         caption.replaceChildren("The notes behind the stars didn't load.", retry);
       } else if (artGroups.every((g) => !g.notes.length)) caption.textContent = "Private notes stay unnamed here. Press a category to look closer.";
-      else caption.textContent = window.matchMedia("(pointer: coarse)").matches ? "Tap a star for its name, again to open it. Tap a category to look closer." : "Press a star to open its note, or a category to look closer.";
+      else caption.textContent = window.matchMedia("(pointer: coarse)").matches ? "Tap a star for its name, again to open it. Tap a category to look closer." : artReads(artInstance?.artStars() || []);
       return;
     }
     const newest = group.notes.length < group.count ? `, the newest ${group.notes.length} here` : "";
@@ -357,7 +390,17 @@
     caption.replaceChildren(`${name}: ${nounCount(group.count, "note")}${group.notes.length ? newest : ""}`, show);
   }
 
+  //: How to read the sky that is up: only what is in it.
+  function artReads(stars) {
+    const lines = stars.some((star) => star.links.length || star.far.length);
+    const shine = stars.some((star) => star.fresh);
+    if (lines) return shine ? "A line is a link. This week's notes shine." : "A line is a link between two notes.";
+    return shine ? "This week's notes shine. Press one to open it." : "Press a star to open its note, or a category to look closer.";
+  }
+
   const ART_HEIGHT = 280;
+  //: Save PNG's width, whatever the sky's own: a page printed at 300 dots an inch is about 3,000 across.
+  const ART_PRINT_PX = 3200;
   //: What the dashboard's constellation draws at. See `p.setup` below for why thirty.
   const ART_FRAME_RATE = 30;
   //: How long the drift runs after the pointer was last on the card or Regenerate was
@@ -368,9 +411,9 @@
   const ART_DIM = 0.14;
 
   //: Whether the drift rests: nothing is moving to finish (`calm`) and the attention window ran out, a modal is open
-  //: or a switch that asks for stillness is on (read each frame: it can be turned on while the sky drifts).
-  function artShouldRest(calm, attendUntil) {
-    return calm && (performance.now() > attendUntil || artHoldsStill() || !!document.querySelector(".modal-overlay:not(.hidden)"));
+  //: over it or a switch that asks for stillness is on (read each frame: it can be turned on while the sky drifts).
+  function artShouldRest(calm, attendUntil, holder) {
+    return calm && (performance.now() > attendUntil || artHoldsStill() || document.querySelector(".modal-overlay:not(.hidden)")?.contains(holder) === false);
   }
 
   //: **Every switch that means "stop moving things", not only the OS hint**: the app's own Motion
@@ -389,7 +432,9 @@
   //: Where the sky is looked at from: the whole of it, or close to one category, kept inside the
   //: picture's edges.
   function artView(width, height, cluster) {
-    const k = cluster ? Math.min(2.2, Math.max(1.25, Math.min(width / (cluster.rx * 2 + 120), height / (cluster.ry * 2 + 80)))) : 1;
+    //: A band is the whole sky already: closer would push its first and last months out of it.
+    const near = cluster && !cluster.band;
+    const k = near ? Math.min(3, Math.max(1.25, Math.min(width / (cluster.rx * 2 + Math.min(120, width / 6)), height / (cluster.ry * 2 + 80)))) : 1;
     const within = (at, size) => Math.min(size - size / 2 / k, Math.max(size / 2 / k, at));
     return { k, x: cluster ? within(cluster.x, width) : width / 2, y: cluster ? within(cluster.y + 8, height) : height / 2 };
   }
@@ -410,8 +455,8 @@
 
   //: The way into the sky: the view as it is and as it is heading, and how lit each category is. `sx` and
   //: `sy` put a point of the sky on the screen; `moving` while it is on its way, `step` a frame of that.
-  function artCamera(height) {
-    let width = 0;
+  function artCamera() {
+    let [width, height] = [0, 0];
     let view = null;
     let aim = null;
     let light = {};
@@ -424,8 +469,8 @@
       sx: (x) => (x - view.x) * view.k + width / 2,
       sy: (y) => (y - view.y) * view.k + height / 2,
       //: Look at `name`'s cluster, or at all of them: at once when nothing may move or the sky is new (`cut`).
-      look(name, clusters, wide, cut) {
-        width = wide;
+      look(name, clusters, size, cut) {
+        [width, height] = size;
         camera.focused = name;
         aim = artView(width, height, clusters.find((c) => c.name === name));
         lightAim = Object.fromEntries(clusters.map((c) => [c.name, !name || c.name === name ? 1 : ART_DIM]));
@@ -452,6 +497,42 @@
     return camera;
   }
 
+  //: How far the glide is, 0 to 1, a frame on. Its own clock, advanced by each drawn frame and by no more than
+  //: `ART_GLIDE_STEP_MS` per frame: it starts at the first frame drawn after the click, not at the click, and a late
+  //: frame (a busy machine) stalls the glide rather than jumping it.
+  function artGlideStep(glide, now) {
+    if (glide.last !== null) glide.elapsed += Math.min(now - glide.last, ART_GLIDE_STEP_MS);
+    glide.last = now;
+    return Math.min(1, glide.elapsed / ART_GLIDE_MS);
+  }
+
+  //: Stars with no place in the new sky fade where they stand, gone by six tenths of the way so the arrivals are not
+  //: crowded by them.
+  function artLeave(leaving, u) {
+    const out = artEaseOut(Math.min(1, u / 0.6));
+    for (const dot of leaving) dot.vis = dot.from.vis * (1 - out);
+    return leaving;
+  }
+
+  //: The old picture over the new, going.
+  function artOver(ctx, picture, strength, width, height) {
+    ctx.globalAlpha = strength;
+    ctx.drawImage(picture, 0, 0, width, height);
+    ctx.globalAlpha = 1;
+  }
+
+  //: The canvas Save PNG saves, `draw({ ctx, scale })` having painted the sky on it.
+  function artPrint(width, height, draw) {
+    const scale = ART_PRINT_PX / width;
+    const print = document.createElement("canvas");
+    print.width = ART_PRINT_PX;
+    print.height = Math.round(height * scale);
+    const ctx = print.getContext("2d");
+    ctx.scale(scale, scale);
+    draw({ ctx, scale });
+    return print;
+  }
+
   function artCopy(canvas) {
     const copy = document.createElement("canvas");
     copy.width = canvas.width;
@@ -473,18 +554,23 @@
       dot.y = from && from.y !== null ? from.y + (y - from.y) * e : y;
       dot.vis = from ? from.vis + (1 - from.vis) * e : 1;
       dot.drawSize = from ? from.size + (dot.size - from.size) * e : dot.size;
-      dot.lit = lit(dot.cat);
+      dot.lit = lit(dot);
     }
   }
 
   //: **Drawn in the same task as its card, from data already in hand**: no wait stands between the empty
   //: holder and the sky, so there is no state in which the card can go on waiting (the owner's endless
   //: skeleton, 2026-12-22). What can still go wrong says so, with Retry.
-  function startArt(holder) {
+  //: `view` is the larger view's own (dash-art-view.js): its groups, size and what it draws over the stars; the card has none.
+  function startArt(holder, view = null) {
     //: A recolour of the sky in hand keeps the category being looked at; a new card starts wide.
-    const looked = artHolder === holder && artInstance ? artInstance.focused() : null;
-    stopArt();
-    artHolder = holder;
+    const looked = view ? view.looked : artHolder === holder && artInstance ? artInstance.focused() : null;
+    if (!view) {
+      stopArt();
+      artHolder = holder;
+    }
+    const groups = view ? view.groups : artGroups;
+    const pixels = Math.ceil(window.devicePixelRatio) || 1;
     // data-mode is always resolved to light or dark, including under "System".
     const dark = resolvedTheme() === "dark";
     // The wash is the palette's own accent, whatever the palette.
@@ -496,7 +582,7 @@
       let clusters = [];
       let ground = null;
       let width = 0;
-      const height = ART_HEIGHT;
+      let height = view ? view.height : ART_HEIGHT;
       //: The glide in hand (INBOX 686): when it began, how strong the lines
       //: were then, the ground it leaves, and the stars still fading out. `null` at rest.
       let glide = null;
@@ -513,55 +599,43 @@
       let attendUntil = performance.now() + ART_SETTLE_MS;
       //: The star under the pointer or the keys.
       let held = null;
-      const camera = artCamera(height);
+      const camera = artCamera();
+      const lit = view ? (star) => camera.lit(star.cat) * view.born(star) : (star) => camera.lit(star.cat);
 
+      //: One seed, so the ground painted again for a print has the same dust.
+      const compose = (scale) => {
+        p.randomSeed(artSeed(groups) + artNonce * 997);
+        const next = artLayout(p, groups, width, height);
+        return { ...next, ground: artGround(p, next.clusters, width, height, washHue, dark, scale) };
+      };
       const arrange = () => {
-        p.randomSeed(artSeed(artGroups) + artNonce * 997);
-        const next = artLayout(p, artGroups, width, height);
-        clusters = next.clusters;
-        ground = artGround(p, clusters, width, height, washHue, dark, Math.ceil(window.devicePixelRatio) || 1);
+        const next = compose(pixels);
+        ({ clusters, ground } = next);
         return next.stars;
       };
       //: `settled` draws the arrangement the glide is heading for, whatever
       //: point it has reached: what Save PNG saves.
-      const scene = (t, settled = false) => {
-        const ctx = p.drawingContext;
+      const scene = (t, settled = false, onto = { ctx: p.drawingContext, ground, scale: pixels }) => {
+        const { ctx } = onto;
         const now = p.millis();
-        //: The glide's own clock, advanced by each drawn frame and by no more
-        //: than `ART_GLIDE_STEP_MS` per frame: it starts at the first frame
-        //: drawn after the click, not at the click, and a late frame (a busy
-        //: machine) stalls the glide rather than jumping it.
-        if (glide && !settled) {
-          if (glide.last !== null) glide.elapsed += Math.min(now - glide.last, ART_GLIDE_STEP_MS);
-          glide.last = now;
-        }
-        const u = glide && !settled ? Math.min(1, glide.elapsed / ART_GLIDE_MS) : 1;
+        const u = glide && !settled ? artGlideStep(glide, now) : 1;
         const e = glide?.soft ? artEaseSoft(u) : artEaseOut(u);
-        artPlaceStars(particles, t, u < 1, e, camera.lit);
+        artPlaceStars(particles, t, u < 1, e, lit);
         const lines = u < 1 ? artLineFade(glide.lineFrom, u) : 1;
         ctx.save();
         camera.apply(ctx);
-        ctx.drawImage(ground, 0, 0, width, height);
-        if (u < 1) {
-          ctx.globalAlpha = 1 - e;
-          ctx.drawImage(glide.ground, 0, 0, width, height);
-          ctx.globalAlpha = 1;
-        }
+        ctx.drawImage(onto.ground, 0, 0, width, height);
+        if (u < 1) artOver(ctx, glide.ground, 1 - e, width, height);
         artDrawLines(ctx, particles, lines, dark);
-        //: Stars with no place in the new sky fade where they stand, gone by
-        //: six tenths of the way so the arrivals are not crowded by them.
-        const leaving = u < 1 ? glide.leaving : [];
-        const out = artEaseOut(Math.min(1, u / 0.6));
-        for (const dot of leaving) dot.vis = dot.from.vis * (1 - out);
+        if (held && !settled) artDrawHeld(ctx, held, dark);
+        const leaving = u < 1 ? artLeave(glide.leaving, u) : [];
         artDrawStars(ctx, leaving.concat(particles), t, dark);
         ctx.restore();
-        artLabels(ctx, clusters, { view: camera, strength: lines, lit: camera.lit, washHue, dark, font });
+        const ink = { washHue, dark, font, scale: onto.scale, plain: view?.growing() };
+        artLabels(ctx, clusters, { view: camera, strength: lines, lit: view ? (name) => camera.lit(name) * view.named(name) : camera.lit, ...ink });
+        if (view && !settled) view.over(ctx, { stars: particles, clusters, camera, held, width, height, strength: lines, ink });
         if (held && !settled) artRing(ctx, camera.sx(held.x), camera.sy(held.y), (held.drawSize / 2) * camera.zoom() + 5, dark);
-        if (fade && !settled) {
-          ctx.globalAlpha = 1 - Math.min(1, (now - fade.start) / ART_FADE_MS);
-          ctx.drawImage(fade.snap, 0, 0, width, height);
-          ctx.globalAlpha = 1;
-        }
+        if (fade && !settled) artOver(ctx, fade.snap, 1 - Math.min(1, (now - fade.start) / ART_FADE_MS), width, height);
       };
       const drift = () => artDriftAt(p.rested);
       const paint = () => scene(drift());
@@ -599,10 +673,14 @@
       //: Save PNG takes the settled sky, whole, then puts the frame in hand back
       //: before the browser paints, so the save never shows on screen.
       p.saveSettled = () => {
-        camera.whole(() => scene(drift(), true));
-        p.saveCanvas("tessellate-constellation", "png");
+        const whole = (onto) => camera.whole(() => scene(drift(), true, { ...onto, ground: compose(onto.scale).ground }));
+        p.saveCanvas("tessellate-constellation", "png", artPrint(width, height, whole));
         paint();
       };
+      //: For the larger view: a frame now, and the drift woken.
+      p.repaint = () => paint();
+      p.stepBack = () => (held ? touch.clear() : p.focus(null));
+      p.attend = () => attend();
       //: What the stars are drawn at, for the sweep that measures the glide.
       p.artStars = () => particles;
       p.focused = () => camera.focused;
@@ -610,24 +688,26 @@
         touch.clear();
         const still = artHoldsStill();
         if (still) crossFade();
-        camera.look(name, clusters, width);
-        artSay(holder.parentElement, name);
+        camera.look(name, clusters, [width, height]);
+        if (view) view.say(name);
+        else artSay(holder.parentElement, name);
         if (still) return;
         attend();
         p.frameRate(ART_GLIDE_FPS);
       };
 
       p.setup = () => {
-        width = artLastWidth || 300;
+        width = view ? view.width : artLastWidth || 300;
         p.createCanvas(width, height);
         particles = arrange();
-        camera.look(looked, clusters, width, true);
+        camera.look(looked, clusters, [width, height], true);
         //: **Thirty frames a second, for a drift that takes twenty seconds to
         //: go round.** A star moves about a fiftieth of a pixel between frames at sixty,
         //: which nobody can see and everybody's battery pays for. Halving is safe
         //: because `scene` runs off the clock below, not a frame count.
         p.frameRate(ART_FRAME_RATE);
         paint();
+        if (!view && artLastWidth) artLegend(holder.parentElement, clusters);
         if (artHoldsStill()) rest(); // one still frame: no animation for reduced-motion users
       };
       //: Resting stops the loop and the drift clock with it (`artClock.skip`): the stars go on from
@@ -654,7 +734,7 @@
           return;
         }
         //: Nothing is drawn behind a modal (INBOX 1620 f); attention ends the rest.
-        if (artShouldRest(!glide && !fade && !camera.moving, attendUntil)) {
+        if (artShouldRest(!glide && !fade && !camera.moving && !view?.tick(), attendUntil, holder)) {
           rest();
           return;
         }
@@ -680,21 +760,24 @@
       //: late widget had dirtied the page (INBOX 1465: 64 to 89 ms).
       const resync = (reported) => {
         if (!holder.isConnected) return;
-        const next = Math.round(reported ?? holder.clientWidth);
+        const next = Math.round(reported?.width ?? holder.clientWidth);
+        const tall = view ? Math.round(reported?.height ?? holder.clientHeight) : height;
         // A transient 0 mid-reflow must not shrink the canvas to nothing.
-        if (!next || next === width) return;
-        width = artLastWidth = next;
+        if (!next || !tall || (next === width && tall === height)) return;
+        [width, height] = [next, tall];
+        if (!view) artLastWidth = next;
         p.resizeCanvas(width, height);
         glide = null;
         held = null;
         particles = arrange();
-        camera.look(camera.focused, clusters, width, true);
+        camera.look(camera.focused, clusters, [width, height], true);
         //: **Paint the new size at once.** `resizeCanvas` clears the canvas and
         //: a resting or hidden sketch draws nothing after it (INBOX
         //: 1620, measured: 0 star pixels after a window resize at rest).
         scene(drift());
+        if (!view) artLegend(holder.parentElement, clusters);
       };
-      const sizeJob = { read: (entries) => entries?.at(-1)?.contentRect.width, write: resync }; // a job on the shared observer: the repaint waits for every read
+      const sizeJob = { read: (entries) => entries?.at(-1)?.contentRect, write: resync }; // a job on the shared observer: the repaint waits for every read
       observeSize(holder, sizeJob);
       //: **Rests while scrolled out of view or on another tab** (audit 1029 row 38: on a long
       //: Dashboard this scene was 185 ms of every 3 s at 1x with the card off
@@ -725,6 +808,7 @@
         held: () => held,
         focused: () => camera.focused,
         focus: (name) => p.focus(name),
+        leave: view?.leave,
         hold(star) {
           held = star;
           paint();
@@ -745,6 +829,7 @@
 
     //: Everything but a theme change's veil (`refreshArtForTheme`).
     holder.replaceChildren(...holder.querySelectorAll(":scope > .art-veil"));
+    if (view) return artStill(sketch, holder);
     try {
       artInstance = artStill(sketch, holder);
     } catch (error) {

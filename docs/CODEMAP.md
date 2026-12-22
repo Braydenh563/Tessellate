@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10662, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17164, test files 5197, tests 34205, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10695, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17165, test files 5198, tests 34218, plan headings 683, app scripts 44, boot scripts 59, script files 687.
 
-## Frontend functions (10662)
+## Frontend functions (10695)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -3525,26 +3525,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openInteractionEditor` | frontend/js/contacts.js:664 |
 | `renderContacts` | frontend/js/contacts.js:122 |
 
-### frontend/js/dash-art-sky.js (16)
+### frontend/js/dash-art-sky.js (28)
 
 | Name | File:line |
 |---|---|
-| `artBucket` | frontend/js/dash-art-sky.js:144 |
-| `artClusters` | frontend/js/dash-art-sky.js:32 |
-| `artCoreLight` | frontend/js/dash-art-sky.js:170 |
-| `artCss` | frontend/js/dash-art-sky.js:133 |
-| `artDrawLines` | frontend/js/dash-art-sky.js:150 |
-| `artDrawStars` | frontend/js/dash-art-sky.js:202 |
-| `artFigure` | frontend/js/dash-art-sky.js:60 |
-| `artFit` | frontend/js/dash-art-sky.js:313 |
-| `artGlow` | frontend/js/dash-art-sky.js:187 |
-| `artGrid` | frontend/js/dash-art-sky.js:21 |
-| `artGround` | frontend/js/dash-art-sky.js:226 |
-| `artLabels` | frontend/js/dash-art-sky.js:301 |
-| `artRing` | frontend/js/dash-art-sky.js:321 |
-| `artSign` | frontend/js/dash-art-sky.js:273 |
-| `artStars` | frontend/js/dash-art-sky.js:76 |
-| `layout` | frontend/js/dash-art-sky.js:112 |
+| `artBand` | frontend/js/dash-art-sky.js:71 |
+| `artBucket` | frontend/js/dash-art-sky.js:284 |
+| `artClusters` | frontend/js/dash-art-sky.js:40 |
+| `artCoreLight` | frontend/js/dash-art-sky.js:328 |
+| `artCss` | frontend/js/dash-art-sky.js:273 |
+| `artDrawHeld` | frontend/js/dash-art-sky.js:318 |
+| `artDrawLines` | frontend/js/dash-art-sky.js:297 |
+| `artDrawStars` | frontend/js/dash-art-sky.js:381 |
+| `artFar` | frontend/js/dash-art-sky.js:140 |
+| `artFigure` | frontend/js/dash-art-sky.js:97 |
+| `artFit` | frontend/js/dash-art-sky.js:501 |
+| `artGlint` | frontend/js/dash-art-sky.js:360 |
+| `artGlow` | frontend/js/dash-art-sky.js:345 |
+| `artGrid` | frontend/js/dash-art-sky.js:29 |
+| `artGround` | frontend/js/dash-art-sky.js:409 |
+| `artLabels` | frontend/js/dash-art-sky.js:489 |
+| `artLine` | frontend/js/dash-art-sky.js:291 |
+| `artLinks` | frontend/js/dash-art-sky.js:195 |
+| `artPlace` | frontend/js/dash-art-sky.js:144 |
+| `artRing` | frontend/js/dash-art-sky.js:509 |
+| `artSettle` | frontend/js/dash-art-sky.js:171 |
+| `artShine` | frontend/js/dash-art-sky.js:234 |
+| `artSign` | frontend/js/dash-art-sky.js:456 |
+| `artSpot` | frontend/js/dash-art-sky.js:83 |
+| `artStars` | frontend/js/dash-art-sky.js:112 |
+| `artThreads` | frontend/js/dash-art-sky.js:224 |
+| `artWeave` | frontend/js/dash-art-sky.js:203 |
+| `layout` | frontend/js/dash-art-sky.js:241 |
 
 ### frontend/js/dash-art-touch.js (1)
 
@@ -3552,34 +3564,60 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `artTip` | frontend/js/dash-art-touch.js:13 |
 
-### frontend/js/dash-art.js (24)
+### frontend/js/dash-art-view.js (14)
 
 | Name | File:line |
 |---|---|
-| `artApproach` | frontend/js/dash-art.js:398 |
+| `artBar` | frontend/js/dash-art-view.js:184 |
+| `artDays` | frontend/js/dash-art-view.js:33 |
+| `artHelp` | frontend/js/dash-art-view.js:147 |
+| `artList` | frontend/js/dash-art-view.js:167 |
+| `artMore` | frontend/js/dash-art-view.js:338 |
+| `artMount` | frontend/js/dash-art-view.js:253 |
+| `artNameSign` | frontend/js/dash-art-view.js:81 |
+| `artNamed` | frontend/js/dash-art-view.js:107 |
+| `artNames` | frontend/js/dash-art-view.js:123 |
+| `artTime` | frontend/js/dash-art-view.js:218 |
+| `artViewKeys` | frontend/js/dash-art-view.js:266 |
+| `el` | frontend/js/dash-art-view.js:27 |
+| `made` | frontend/js/dash-art-view.js:29 |
+| `open` | frontend/js/dash-art-view.js:279 |
+
+### frontend/js/dash-art.js (31)
+
+| Name | File:line |
+|---|---|
+| `artApproach` | frontend/js/dash-art.js:443 |
 | `artAttention` | frontend/js/dash-art.js:35 |
-| `artCamera` | frontend/js/dash-art.js:413 |
-| `artCopy` | frontend/js/dash-art.js:455 |
+| `artCamera` | frontend/js/dash-art.js:458 |
+| `artCopy` | frontend/js/dash-art.js:536 |
 | `artDriftAt` | frontend/js/dash-art.js:33 |
 | `artDriftMs` | frontend/js/dash-art.js:30 |
-| `artEaseOut` | frontend/js/dash-art.js:175 |
-| `artEaseSoft` | frontend/js/dash-art.js:182 |
-| `artFailed` | frontend/js/dash-art.js:217 |
-| `artHexHue` | frontend/js/dash-art.js:70 |
-| `artHoldsStill` | frontend/js/dash-art.js:379 |
-| `artLineFade` | frontend/js/dash-art.js:190 |
-| `artPlaceStars` | frontend/js/dash-art.js:467 |
-| `artRetarget` | frontend/js/dash-art.js:200 |
-| `artSay` | frontend/js/dash-art.js:339 |
-| `artSeed` | frontend/js/dash-art.js:87 |
-| `artShouldRest` | frontend/js/dash-art.js:372 |
-| `artView` | frontend/js/dash-art.js:391 |
-| `categoryHue` | frontend/js/dash-art.js:64 |
-| `hueFor` | frontend/js/dash-art.js:54 |
-| `refreshArtForTheme` | frontend/js/dash-art.js:115 |
-| `renderArtWidget` | frontend/js/dash-art.js:237 |
-| `startArt` | frontend/js/dash-art.js:483 |
-| `stopArt` | frontend/js/dash-art.js:95 |
+| `artEaseOut` | frontend/js/dash-art.js:180 |
+| `artEaseSoft` | frontend/js/dash-art.js:187 |
+| `artFailed` | frontend/js/dash-art.js:222 |
+| `artGlideStep` | frontend/js/dash-art.js:503 |
+| `artHexHue` | frontend/js/dash-art.js:74 |
+| `artHoldsStill` | frontend/js/dash-art.js:422 |
+| `artLeave` | frontend/js/dash-art.js:511 |
+| `artLegend` | frontend/js/dash-art.js:332 |
+| `artLineFade` | frontend/js/dash-art.js:195 |
+| `artOpenView` | frontend/js/dash-art.js:325 |
+| `artOver` | frontend/js/dash-art.js:518 |
+| `artPlaceStars` | frontend/js/dash-art.js:548 |
+| `artPrint` | frontend/js/dash-art.js:525 |
+| `artReads` | frontend/js/dash-art.js:394 |
+| `artRetarget` | frontend/js/dash-art.js:205 |
+| `artSay` | frontend/js/dash-art.js:372 |
+| `artSeed` | frontend/js/dash-art.js:91 |
+| `artShouldRest` | frontend/js/dash-art.js:415 |
+| `artView` | frontend/js/dash-art.js:434 |
+| `categoryHue` | frontend/js/dash-art.js:68 |
+| `hueFor` | frontend/js/dash-art.js:58 |
+| `refreshArtForTheme` | frontend/js/dash-art.js:119 |
+| `renderArtWidget` | frontend/js/dash-art.js:245 |
+| `startArt` | frontend/js/dash-art.js:565 |
+| `stopArt` | frontend/js/dash-art.js:99 |
 
 ### frontend/js/dash-boards.js (4)
 
@@ -17756,7 +17794,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/companion-throw-lazy.css | 54 |
 | frontend/css/companion-travel-lazy.css | 411 |
 | frontend/css/connections-lazy.css | 146 |
-| frontend/css/dash-art-lazy.css | 128 |
+| frontend/css/dash-art-lazy.css | 177 |
 | frontend/css/dash-hero-lazy.css | 293 |
 | frontend/css/dash-night-lazy.css | 29 |
 | frontend/css/dash-orphans-lazy.css | 68 |
@@ -18434,7 +18472,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/sketches/{sketch_id}` | DELETE | `delete_sketch` | src/tessellate/api/wb_items.py:231 |
 | `/sketches/{sketch_id}` | PUT | `update_sketch` | src/tessellate/api/wb_items.py:201 |
 | `/skills` | GET | `list_skills` | src/tessellate/api/routes_settings.py:1437 |
-| `/sky` | GET | `sky` | src/tessellate/api/routes_insights_sky.py:21 |
+| `/sky` | GET | `sky` | src/tessellate/api/routes_insights_sky.py:25 |
 | `/source-status` | GET | `source_update_status` | src/tessellate/api/routes_update.py:730 |
 | `/spaces` | GET | `get_spaces` | src/tessellate/api/routes_spaces.py:75 |
 | `/spaces` | POST | `create_space` | src/tessellate/api/routes_spaces.py:110 |
@@ -18742,7 +18780,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:301 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:316 |
 
-## Backend modules (17164)
+## Backend modules (17165)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -25897,8 +25935,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1333 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1327 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1335 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1329 |
 
 ### src/tessellate/ai/help_words.py (7)
 
@@ -33555,7 +33593,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `sky` | src/tessellate/api/routes_insights_sky.py:22 |
+| `sky` | src/tessellate/api/routes_insights_sky.py:26 |
 
 ### src/tessellate/api/routes_kept_numbers.py (8)
 
@@ -40789,15 +40827,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `forget_turned_down_tags` | src/tessellate/repo/inbox.py:24 |
 | `turned_down_tag_rows` | src/tessellate/repo/inbox.py:14 |
 
-### src/tessellate/repo/insights.py (6)
+### src/tessellate/repo/insights.py (7)
 
 | Name | File:line |
 |---|---|
 | `_notes` | src/tessellate/repo/insights.py:17 |
 | `created_since` | src/tessellate/repo/insights.py:27 |
-| `on_this_day` | src/tessellate/repo/insights.py:72 |
-| `shared_since` | src/tessellate/repo/insights.py:89 |
+| `on_this_day` | src/tessellate/repo/insights.py:85 |
+| `shared_since` | src/tessellate/repo/insights.py:102 |
 | `sky` | src/tessellate/repo/insights.py:36 |
+| `sky_links` | src/tessellate/repo/insights.py:72 |
 | `total_and_oldest` | src/tessellate/repo/insights.py:22 |
 
 ### src/tessellate/repo/library.py (18)
@@ -41945,7 +41984,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34205)
+## Tests (34218)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43382,11 +43421,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_console_keeps_declarations_l282.py | 1 |
 | tests/test_console_stop_l293.py | 3 |
 | tests/test_constellation_glide_686.py | 11 |
+| tests/test_constellation_larger_1222.py | 11 |
 | tests/test_constellation_live_1222.py | 6 |
 | tests/test_constellation_modal_rest_1620.py | 2 |
 | tests/test_constellation_once_1110.py | 1 |
 | tests/test_constellation_return_1222.py | 2 |
-| tests/test_constellation_sky_1222.py | 4 |
+| tests/test_constellation_sky_1222.py | 6 |
 | tests/test_constellation_veil_584.py | 1 |
 | tests/test_contact_acts_1908.py | 6 |
 | tests/test_contacts_api_747.py | 22 |

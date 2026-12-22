@@ -17,5 +17,5 @@ def test_leaving_the_dashboard_keeps_the_sky():
 
 def test_a_full_redraw_still_takes_the_old_sky_down_first():
     art = frontend_text("dash-art.js")
-    start = art[art.index("startArt(holder) {") :]
+    start = art[art.index("function startArt(holder, view = null) {") :]
     assert start.index("stopArt();") < start.index("artInstance = ")
