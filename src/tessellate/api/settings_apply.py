@@ -87,7 +87,7 @@ def _validated_quick_tints(value: object) -> dict[str, str]:
 #: attributes on the hero.
 _HERO_LOOK = {
     "style": ("tiles", "dial"),
-    "face": ("atkinson", "serif", "mono"),
+    "face": ("atkinson", "mono"),
     "size": ("s", "m", "l", "xl"),
     "weight": ("regular",),
     "colour": ("accent", "muted"),

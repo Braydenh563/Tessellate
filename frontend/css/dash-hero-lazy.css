@@ -41,9 +41,6 @@
 #dash-hero[data-face="atkinson"] :is(.dash-greeting, .dash-clock) {
   font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-#dash-hero[data-face="serif"] :is(.dash-greeting, .dash-clock) {
-  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
-}
 #dash-hero[data-face="mono"] :is(.dash-greeting, .dash-clock) {
   font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
 }
@@ -165,11 +162,17 @@
   order: -2;
 }
 #tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+#tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] .dash-hero-emblem {
+  grid-column: 1;
+}
+#tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] :is(.dash-hero-text, .dash-clock) {
+  grid-column: 2;
 }
 #tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] .dash-clock {
   display: flex;
-  flex: 1 0 100%;
   flex-direction: row;
   align-items: center;
   gap: var(--space-4);
@@ -178,10 +181,22 @@
 #tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] .dash-clock-date {
   margin: 0;
 }
-/* Focused's line is date then time: a clock drawn taller than text sits on
-   the line's middle, not its baseline. */
-#tab-dashboard[data-density="focused"] #dash-hero:is([data-style], [data-size]) .dash-clock {
+/* Focused keeps one small line, date then time: a chosen size stops at one and
+   a half of the date's, on a shared baseline (the dial, on the middle). */
+#tab-dashboard[data-density="focused"] #dash-hero[data-size="s"] .dash-clock-time {
+  font-size: var(--text-sm);
+}
+#tab-dashboard[data-density="focused"] #dash-hero[data-size="m"] .dash-clock-time {
+  font-size: var(--text-lg);
+}
+#tab-dashboard[data-density="focused"] #dash-hero:is([data-size="l"], [data-size="xl"]) .dash-clock-time {
+  font-size: calc(var(--text-sm) * 1.5);
+}
+#tab-dashboard[data-density="focused"] #dash-hero[data-style="dial"] .dash-clock {
   align-items: center;
+}
+#tab-dashboard[data-density="focused"] #dash-hero[data-style="dial"] .dash-dial {
+  width: 1.75rem;
 }
 
 /* --- the look panel: not modal, the hero behind it is the preview ----------- */
@@ -249,6 +264,13 @@
 @media (max-width: 599.98px) {
   #tab-dashboard #dash-hero[data-place="below"] .dash-clock {
     display: flex;
+  }
+  /* No mark on a phone, so no column or gap held for one. */
+  #tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] :is(.dash-hero-text, .dash-clock) {
+    grid-column: 1;
   }
   .dash-look {
     right: 0;

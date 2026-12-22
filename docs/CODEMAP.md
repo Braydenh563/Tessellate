@@ -17139,7 +17139,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3488 |
 | optional extras (Settings) | frontend/css/00-tokens-shell.css:1789 |
 | page margins (Appearance > Page Margins) | frontend/css/07-whiteboard-misc.css:2159 |
-| position (Full and Compact; Focused keeps its one line) | frontend/css/dash-hero-lazy.css:158 |
+| position (Full and Compact; Focused keeps its one line) | frontend/css/dash-hero-lazy.css:155 |
 | previews on the Library's document and board cards | frontend/css/library-lazy.css:10853 |
 | radio groups as choices, not as a list of dots (§35L) | frontend/css/06-timeline-dialogs.css:1446 |
 | reading a scan against its own pages | frontend/css/lightbox-lazy.css:82 |
@@ -17219,7 +17219,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the chat sidebar on a phone | frontend/css/02-chat-graph.css:4925 |
 | the chat toolbar, grouped (§36B) | frontend/css/06-timeline-dialogs.css:1687 |
 | the citation peek (INBOX 80) | frontend/css/02-chat-graph.css:3825 |
-| the clock: size, weight, colour. Two ids, so a choice outranks the | frontend/css/dash-hero-lazy.css:51 |
+| the clock: size, weight, colour. Two ids, so a choice outranks the | frontend/css/dash-hero-lazy.css:48 |
 | the code editor: gutter + monospace | frontend/css/library-lazy.css:8322 |
 | the code panel, one compact header and a padded body (the owner, | frontend/css/library-lazy.css:14868 |
 | the composer dock (asked for directly) | frontend/css/04-chat-dock-appearance.css:887 |
@@ -17230,7 +17230,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the dashboard and the labels, de-vibecoded | frontend/css/07-whiteboard-misc.css:11582 |
 | the dashboard's three densities | frontend/css/07-whiteboard-misc.css:11288 |
 | the desk's own rows (WORLD_CLASS_PLAN D16) | frontend/css/04-chat-dock-appearance.css:3735 |
-| the dial | frontend/css/dash-hero-lazy.css:105 |
+| the dial | frontend/css/dash-hero-lazy.css:102 |
 | the dialog | frontend/css/sketch-pad.css:9 |
 | the dock (UI_MODERNISATION_PLAN.md Phase 8) | frontend/css/07-whiteboard-misc.css:8044 |
 | the dock above the editor | frontend/css/04-chat-dock-appearance.css:4237 |
@@ -17263,7 +17263,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the live action line | frontend/css/02-chat-graph.css:4154 |
 | the lock screen | frontend/css/07-whiteboard-misc.css:14250 |
 | the log console (§1) | frontend/css/06-timeline-dialogs.css:915 |
-| the look panel: not modal, the hero behind it is the preview | frontend/css/dash-hero-lazy.css:187 |
+| the look panel: not modal, the hero behind it is the preview | frontend/css/dash-hero-lazy.css:202 |
 | the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:4947 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12745 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:7796 |
@@ -17320,7 +17320,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the whiteboard's panels are one surface each | frontend/css/board-lazy.css:241 |
 | the whiteboard's tools become a bottom strip | frontend/css/07-whiteboard-misc.css:9991 |
 | the writing room | frontend/css/04-chat-dock-appearance.css:3531 |
-| tiles | frontend/css/dash-hero-lazy.css:83 |
+| tiles | frontend/css/dash-hero-lazy.css:80 |
 | tools & features browser | frontend/css/03-dashboard-widgets.css:1792 |
 | tools and page | frontend/css/sketch-pad.css:413 |
 | top bar polish | frontend/css/05-sidebars-themes.css:4320 |
@@ -17376,7 +17376,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/companion-travel-lazy.css | 411 |
 | frontend/css/connections-lazy.css | 141 |
 | frontend/css/dash-art-lazy.css | 128 |
-| frontend/css/dash-hero-lazy.css | 262 |
+| frontend/css/dash-hero-lazy.css | 284 |
 | frontend/css/dash-night-lazy.css | 29 |
 | frontend/css/dash-orphans-lazy.css | 68 |
 | frontend/css/desk-companion-lazy.css | 244 |

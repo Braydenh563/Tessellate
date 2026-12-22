@@ -9,7 +9,7 @@
   //: (`settings_apply._HERO_LOOK`).
   const LOOK = [
     { key: "style", label: "Clock style", options: [["", "Digits"], ["tiles", "Tiles"], ["dial", "Dial"]] },
-    { key: "face", label: "Typeface", options: [["", "App font"], ["atkinson", "Atkinson Hyperlegible"], ["serif", "Serif"], ["mono", "Monospace"]] },
+    { key: "face", label: "Typeface", options: [["", "App font"], ["atkinson", "Atkinson Hyperlegible"], ["mono", "Monospace"]] },
     { key: "size", label: "Clock size", options: [["", "Follows the view"], ["s", "Small"], ["m", "Medium"], ["l", "Large"], ["xl", "Extra large"]] },
     { key: "weight", label: "Clock weight", options: [["", "Bold"], ["regular", "Regular"]] },
     { key: "colour", label: "Clock colour", options: [["", "Ink"], ["accent", "Accent"], ["muted", "Muted"]] },

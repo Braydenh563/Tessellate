@@ -34,8 +34,8 @@ def test_the_panel_and_the_server_offer_the_same_look():
 
 
 def test_only_known_choices_are_stored():
-    assert _validated_hero_look({"face": "serif", "size": "huge", "x": "y", "seconds": "on"}) == {
-        "face": "serif",
+    assert _validated_hero_look({"face": "mono", "size": "huge", "x": "y", "seconds": "on"}) == {
+        "face": "mono",
         "seconds": "on",
     }
     assert _validated_hero_look("serif") == {}
