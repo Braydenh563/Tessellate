@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
 | timeline | 0 | 0 | 0 | 1 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 7 | 1 | 5 | 60 | 8 |
-| all | 0 | 26 | 7 | 11 | 232 | 33 |
+| general | 0 | 10 | 1 | 5 | 60 | 11 |
+| all | 0 | 29 | 7 | 11 | 232 | 36 |
 
 ## Dispatch
 
@@ -114,6 +114,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2906** `general` open, S: "last october" and "last march" are not read as a month of writing, in search and in Ask. From hub 13, 2026-12-22. Evidence: query.understand('bread last october') gives no window (since None); 'last march' the same
 - [ ] **L-general-2907** `general` open, M: The Tasks add line drops a repeat written in the words. From w-l2791-1222. Evidence: tasks-view.js readTask takes slots.title; typed 'Water the fern every friday 9am', task and reminder read 'Water the fern', recurring 'none'
 - [ ] **L-general-2908** `general` open, M: Tasks: focus falls to the page after Undo on the tick or delete notice. From w-l2791-1222. Evidence: tasks-view.js send() toastAction; after ticking a task and pressing Undo document.activeElement is BODY
+- [ ] **L-general-3100** `general` open, M: Run Pin the chats I return to, Archive stale notes and Fix my links without a model. From audit b1, w-chatview-1222. Evidence: src/tessellate/ai/skill_composer.py needs_a_model; 3 of 19 gated skills read or write without judgement
+- [ ] **L-general-3101** `general` open, M: Long chat: draw the last 20 turns with Show earlier; content-visibility on a whole message clips its out-of-flow action row. From audit b3, w-chatview-1222. Evidence: frontend/css/02-chat-graph.css:2; 40 turns at 4x, 1440: style about 180ms after the fix, 57ms with the thread hidden
+- [ ] **L-general-3102** `general` open, S: Phone chat: fold the no-model banner once an answer is on screen. From audit b1, w-chatview-1222. Evidence: frontend/js/status-bar.js renderAiOfflineNotice; at 390 the banner stays after the first answer
 
 ## Owner calls
 
