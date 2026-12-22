@@ -1,0 +1,159 @@
+"""Second review of the private-copy guards (2026-12-22): a purge gives a reminder its own words back, a private
+contact's name leaves the database file, words read out of a private note's file start private, a restored folder
+keeps the words, and the writing desk keeps no private words in the browser."""
+
+from __future__ import annotations
+
+import io
+
+import pytest
+from sqlalchemy import text as sql
+
+from tests._app_js import all_js_text
+from tessellate.core import deps, vault
+from tessellate.core.database import Entry, Reminder
+
+PLACEHOLDER = "Follow up on a private note"
+NOTE = "Call the vet Friday about Quillfeather"
+
+
+@pytest.fixture(autouse=True)
+def open_vault(session):
+    vault.close()
+    vault.create(session, "test-passphrase")
+    session.commit()
+    yield
+    vault.close()
+
+
+def _note(client, content=NOTE, private=False):
+    note = client.post("/entries", json={"content": content}).json()
+    if private:
+        _privacy(client, note["id"], True)
+    return note
+
+
+def _privacy(client, entry_id, private):
+    done = client.post(f"/entries/{entry_id}/privacy", json={"private": private})
+    assert done.status_code == 200, done.text
+
+
+def _remind(client, note_id, words):
+    made = client.post("/reminders", json={"text": words, "entry_id": note_id, "due_at": "2099-01-01T09:00:00Z"})
+    assert made.status_code in (200, 201), made.text
+    return made.json()["id"]
+
+
+def _row(session, reminder_id):
+    session.expire_all()
+    row = session.get(Reminder, reminder_id)
+    return row.text, row.entry_id
+
+
+def _purge(client, note_id):
+    assert client.delete(f"/entries/{note_id}").status_code in (200, 204)
+    done = client.delete(f"/entries/{note_id}/purge")
+    assert done.status_code == 200, done.text
+
+
+@pytest.mark.parametrize("words", [NOTE, "Follow up: Call the vet Friday"])
+def test_deleting_the_private_note_for_good_gives_the_reminder_its_words_back(client, session, words):
+    note = _note(client)
+    made = _remind(client, note["id"], words)
+    _privacy(client, note["id"], True)
+    assert _row(session, made)[0] == PLACEHOLDER
+    _purge(client, note["id"])
+    assert _row(session, made) == (words, None)
+
+
+def test_a_purge_while_locked_keeps_the_words_sealed_until_the_next_unlock(client, session):
+    from tessellate.entry import manager_purge, private_once
+
+    note = _note(client)
+    made = _remind(client, note["id"], NOTE)
+    _privacy(client, note["id"], True)
+    assert client.delete(f"/entries/{note['id']}").status_code in (200, 204)
+    vault.close()
+    session.expire_all()
+    manager_purge.purge_expired_deleted(session, days=-1, uploads_dir=deps.get_config().uploads_dir)
+    assert _row(session, made) == (PLACEHOLDER, None)
+    stored = session.execute(sql("SELECT kept_words FROM reminders WHERE id = :i"), {"i": made}).scalar()
+    assert stored and "Quillfeather" not in stored
+    assert vault.open_with(session, "test-passphrase")
+    private_once.run(session)
+    assert _row(session, made) == (NOTE, None)
+
+
+def test_a_private_contacts_name_leaves_the_database_file(client, session):
+    made = client.post("/contacts", json={"name": "Zephyrine Quillwort"})
+    assert made.status_code in (200, 201), made.text
+    done = client.post(f"/contacts/{made.json()['id']}/privacy", json={"private": True})
+    assert done.status_code == 200, done.text
+    data_dir = deps.get_config().data_dir
+    holding = [p.name for p in data_dir.rglob("*") if p.is_file() and b"Zephyrine" in p.read_bytes() and p.suffix != ".log"]
+    assert holding == []
+
+
+def _attach(client, note_id):
+    sent = client.post(f"/entries/{note_id}/files", files={"file": ("scan.png", io.BytesIO(b"\x89PNG\r\n\x1a\n" + b"0" * 64), "image/png")})
+    assert sent.status_code == 201, sent.text
+    return sent.json()["attachments"][0]["id"]
+
+
+@pytest.mark.parametrize("path", ["/files/{}", "/files/{}/pdf-page/0"])
+def test_words_read_from_a_private_notes_file_start_private(client, session, path):
+    note = _note(client)
+    file_id = _attach(client, note["id"])
+    _privacy(client, note["id"], True)
+    made = client.post("/entries", json={"content": "Text read from it", "from_file": path.format(file_id)})
+    assert made.status_code in (200, 201), made.text
+    session.expire_all()
+    assert session.get(Entry, made.json()["id"]).is_private is True
+
+
+def test_words_read_from_a_readable_notes_file_stay_readable(client, session):
+    note = _note(client)
+    file_id = _attach(client, note["id"])
+    made = client.post("/entries", json={"content": "Text read from it", "from_file": f"/files/{file_id}"})
+    session.expire_all()
+    assert not session.get(Entry, made.json()["id"]).is_private
+
+
+@pytest.mark.parametrize("locked_at_export", [False, True])
+def test_a_folder_export_brings_the_reminders_words_back(client, session, locked_at_export):
+    note = _note(client)
+    made = _remind(client, note["id"], NOTE)
+    _privacy(client, note["id"], True)
+    if locked_at_export:
+        vault.close()
+    archive = client.get("/export/folder").content
+    if locked_at_export:
+        assert vault.open_with(session, "test-passphrase")
+    _purge(client, note["id"])
+    assert client.delete(f"/reminders/{made}").status_code in (200, 204)
+    done = client.post("/import/app?source=memorymap", files=[("files", ("tessellate-notebook.zip", archive, "application/zip"))])
+    assert done.status_code == 201, done.text
+    session.expire_all()
+    new_id, words, entry_id, kept = session.execute(
+        sql("SELECT id, text, entry_id, kept_words FROM reminders WHERE entry_id IS NOT NULL ORDER BY id DESC LIMIT 1")
+    ).one()
+    assert words == PLACEHOLDER
+    assert kept and "Quillfeather" not in kept, "the kept words are stored sealed"
+    _privacy(client, entry_id, False)
+    assert _row(session, new_id)[0] == NOTE
+
+
+@pytest.mark.parametrize(
+    "shape",
+    [
+        "thoughts: draftFromNote ? \"\" : $(\"draft-thoughts\").value",
+        "draft: draftFromNote ? \"\" : $(\"draft-text\").value",
+        "versions: draftFromNote ? [] : draftVersions",
+        "fields[\"@desk-from\"]",
+        "if (entry.is_private) draftFromNote = entry.id;",
+        "from_note_id: rec.entry_id",
+        "from_file: raw",
+    ],
+)
+def test_the_browser_keeps_no_private_desk_words_and_says_the_source(shape):
+    assert shape in all_js_text()

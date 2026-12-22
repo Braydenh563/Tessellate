@@ -21,7 +21,7 @@ _SAME_MOMENT = timedelta(seconds=1)
 
 
 def run(session) -> None:  # noqa: ANN001
-    """Needs the key. Does nothing the second time."""
+    """Needs the key. The pass over old rows runs once; waiting reminders are given back each time."""
     import importlib
 
     from tessellate.core import database
@@ -34,6 +34,8 @@ def run(session) -> None:  # noqa: ANN001
     reminders = importlib.import_module("tessellate.repo.reminders_private")
     contacts = importlib.import_module("tessellate.repo.contacts")
     with database.impersonate_workspace(session, ""):
+        reminders.restore_orphans(session)  # every unlock: a purge while locked leaves some waiting
+        session.commit()
         log = database.AuditLog
         if session.scalar(select(log.id).where(log.action == _MARK[0], log.entity_type == _MARK[1]).limit(1)):
             return
@@ -55,7 +57,7 @@ def run(session) -> None:  # noqa: ANN001
             contact.made_entity_id = entity.id
             contacts.drop_own_entity(session, contact)
         log_action(session, _MARK[0], _MARK[1], 0)
-    session.commit()
+    importlib.import_module("tessellate.entry.manager_private").scrub_private_leftovers(session)  # commits
 
 
 def _sweep(token: str) -> None:

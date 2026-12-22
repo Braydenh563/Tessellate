@@ -348,6 +348,7 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
     # "water the tomatoes" is still a thing you asked to be reminded of after
     # the note that prompted it has gone, and deleting the reminder would throw
     # away something the user set by hand.
+    importlib.import_module("tessellate.repo.reminders_private").release(session, ids)  # its own words back first
     session.execute(
         Reminder.__table__.update()
         .where(Reminder.entry_id.in_(ids))

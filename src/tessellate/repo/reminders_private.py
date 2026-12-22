@@ -8,11 +8,13 @@ space and announced without their words, so they are left."""
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import re
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import text as sql
+from sqlalchemy.orm import Session, object_session
 
 from tessellate.core.database import Entry, Reminder
 from tessellate.core.database_base import seal_mark
@@ -145,19 +147,62 @@ def seal_for(session: Session, entry: Entry, note: str) -> None:
     session.flush()
 
 
-def restore_for(session: Session, entry: Entry) -> None:
-    """The note is readable again: put back what sealing replaced, unless it has been rewritten since."""
-    for reminder in _on_note(session, entry.id):
-        kept = _kept(reminder)
-        if not kept:
-            continue
-        if "text" in kept and reminder.text == PRIVATE_NOTE_REMINDER:
-            reminder.text = kept["text"]
-            reminder.kept_words = _mark(kept["text"]) if kept.get("made") else None
-            if "description" not in kept or reminder.description:
-                continue
-        if "description" in kept and not reminder.description:
-            reminder.description = kept["description"]
-            if "text" not in kept:
-                reminder.kept_words = None
+def _give_back(reminder: Reminder) -> bool:
+    """Put back what sealing replaced, unless it has been rewritten since. Needs the key."""
+    kept = _kept(reminder)
+    if not kept:
+        return False
+    if "text" in kept and reminder.text == PRIVATE_NOTE_REMINDER:
+        reminder.text = kept["text"]
+        reminder.kept_words = _mark(kept["text"]) if kept.get("made") else None
+        if "description" not in kept or reminder.description:
+            return True
+    if "description" in kept and not reminder.description:
+        reminder.description = kept["description"]
+        if "text" not in kept:
+            reminder.kept_words = None
+    return True
+
+
+def _restored(session: Session, reminders: list[Reminder]) -> None:
+    search_index = importlib.import_module("tessellate.search.index")
+    for reminder in reminders:
+        if _give_back(reminder):
+            search_index.touch(session, "reminders", reminder.id)
     session.flush()
+
+
+def restore_for(session: Session, entry: Entry) -> None:
+    """The note is readable again."""
+    _restored(session, _on_note(session, entry.id))
+
+
+def release(session: Session, entry_ids: list[int]) -> None:
+    """These notes are being deleted for good: their reminders get the words back first. With the vault locked the
+    words stay sealed on the reminder, and `restore_orphans` gives them back at the next unlock."""
+    for entry_id in entry_ids:
+        _restored(session, _on_note(session, entry_id))
+
+
+def restore_orphans(session: Session) -> None:
+    """Reminders whose private note was deleted while the vault was locked. Needs the key."""
+    from tessellate.entry.bin import including_binned
+
+    waiting = select(Reminder).where(Reminder.entry_id.is_(None), Reminder.text == PRIVATE_NOTE_REMINDER, Reminder.kept_words.is_not(None))
+    with including_binned(session):
+        _restored(session, list(session.scalars(waiting)))
+
+
+def carried(reminder: Reminder) -> str | None:
+    """`kept_words` for an export: readable while the vault is open (as the note's text is), its sealed text while
+    it is locked, so a restored copy gets the words back either way."""
+    if reminder.kept_words:
+        return reminder.kept_words
+    session = object_session(reminder)
+    return session.execute(sql("SELECT kept_words FROM reminders WHERE id = :i"), {"i": reminder.id}).scalar() or None
+
+
+def take_in(reminder: Reminder) -> None:
+    """A restored row: readable kept words are sealed again on the way in."""
+    if (reminder.kept_words or "").startswith("{"):
+        reminder.kept_words = seal_mark(reminder.kept_words)
