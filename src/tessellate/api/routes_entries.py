@@ -1053,6 +1053,9 @@ class ExtractPreviewBody(BaseModel):
 def extract_preview(body: ExtractPreviewBody, session: Session = Depends(get_session)) -> dict:
     """Propose one or more notes from `body.text`, with the links they'd get
     and why: nothing saved yet. See `ai.extractor.build_extraction`."""
+    if any(note.is_private for note in notes_repo.by_ids(session, body.source_entry_ids or [])):
+        #: Refused before anything reads the text: the split would be new, readable notes.
+        raise HTTPException(status_code=422, detail="A private note's words stay in the note: make it public to split it.")
     try:
         return extractor.build_extraction(
             session,

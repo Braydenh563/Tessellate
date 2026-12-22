@@ -45,10 +45,10 @@ function selectionMenuItems() {
 
   items.push(
     makeMenuItem("ph:note-pencil Save as a note", "File this straight into your notebook", () =>
-      saveSelectionAsNote(text)
+      saveSelectionAsNote(text, { from: noteId })
     ),
     makeMenuItem("ph:pencil-simple-line Save as a draft", "Keep it as an unfinished draft", () =>
-      saveSelectionAsNote(text, { draft: true })
+      saveSelectionAsNote(text, { draft: true, from: noteId })
     ),
     makeMenuItem("ph:plus-circle Add to a note…", "Append this to a note you already have", () =>
       appendSelectionToNote(text)
@@ -60,7 +60,7 @@ function selectionMenuItems() {
       makeMenuItem(
         "ph:quotes Save with its source",
         `Save as a quote, credited to ${source.title || source.url}`,
-        () => saveSelectionAsNote(text, { source })
+        () => saveSelectionAsNote(text, { source, from: noteId })
       )
     );
   }
@@ -101,7 +101,7 @@ function selectionMenuItems() {
   // the text by its own headings and paragraphs and says so.
   items.push(
     makeMenuItem("ph:scissors Extract notes…", "Split this into one or more linked notes, with a preview first", () =>
-      openExtractPreview(text)
+      openExtractPreview(text, { sourceEntryIds: noteId ? [noteId] : [] })
     ),
     makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about the selection", () => {
       switchTab("chat");
@@ -272,7 +272,7 @@ function clippingMarkdown(text, source) {
   return `${quoted}\n\n: [${label}](${source.url})`;
 }
 
-async function saveSelectionAsNote(text, { draft = false, source = null } = {}) {
+async function saveSelectionAsNote(text, { draft = false, source = null, from = null } = {}) {
   const content = source ? clippingMarkdown(text, source) : text;
   // Real metadata beside the body's own quote and link (BACKLOG §65): the body
   // keeps the note a portable markdown file, the columns let a card show a
@@ -280,6 +280,7 @@ async function saveSelectionAsNote(text, { draft = false, source = null } = {}) 
   const sourceFields = source
     ? { source_url: source.url, source_title: source.title || "" }
     : {};
+  sourceFields.from_note_id = from; //: words selected in a private note make a private one
   //: **Said the moment it is pressed** (INBOX 446): the save waits on the
   //: server, which files the note first, and seconds of nothing read as a dead
   //: menu item. A progress toast now, then where it went, with Open.

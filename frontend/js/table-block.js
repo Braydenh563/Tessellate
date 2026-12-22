@@ -333,7 +333,7 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
       {
         label: "ph:note-pencil Save as a note",
         title: "Save the table as a new note", description: "File this table in your notebook as a new note",
-        run: () => saveSelectionAsNote(rawTable.join("\n")),
+        run: () => saveSelectionAsNote(rawTable.join("\n"), { from: Number(actions.closest("#entry-list li[data-id], .note-page-list li[data-id]")?.dataset.id) || null }),
       },
       {
         label: "ph:file-csv Save as CSV",

@@ -89,6 +89,8 @@ def known_note_colour(value: str | None) -> str | None:
 class EntryCreate(BaseModel):
     content: str = Field(min_length=1, max_length=MAX_NOTE_CONTENT, description="The thought to store")
     tags: list[str] = Field(default_factory=list, max_length=200)
+    #: The note these words were taken from (a duplicate, a selection): private, and this one starts private.
+    from_note_id: int | None = None
     #: GRAPH_PLAN KG4: a note type's name; its fields are written at the top.
     note_type: str | None = Field(default=None, max_length=60)
 

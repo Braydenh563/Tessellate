@@ -459,6 +459,7 @@
           content: /^#\s+\S/.test(content || "")
             ? content.replace(/^#\s+[^\n]*/, (line) => `${line.trimEnd()} (copy)`)
             : content,
+          from_note_id: entry.id, //: a private note's copy is private
           category: entry.category ?? full.category,
           tags: entry.tags || full.tags || [],
         }),
@@ -647,6 +648,9 @@
     switchTab("notes");
     showNotesSection("writing-room");
     $("draft-thoughts").value = entry.content || "";
+    //: Saved from the desk, a private note's translation is private too (writing-desk.js).
+    if (entry.is_private) prefs.set("deskFromNote", String(entry.id));
+    else prefs.remove("deskFromNote");
     $("draft-text").value = "";
     $("draft-kind").value = draftTranslateKind();
     $("draft-kind").dispatchEvent(new Event("change"));
