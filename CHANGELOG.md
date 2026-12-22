@@ -8,6 +8,9 @@ project follows a "waves and phases" development history (see the milestones
 - Screensaver: the companion at rest no longer runs 29 animations behind a still picture.
 - Screensaver: the companion home takes a quarter of the processor it did (12% of a core instead of 48%, drawn in software at 1920 by 1080): it walks to a place, does its act and then rests, and dimmed it is still.
 - Screensaver: dimmed, the time dims too and can still be read in a light look (contrast 5.5 to 1, from 19 in the dark and 1.7 in the light); a screen reader is told what covers the page; Reset to default keeps the focus, a wait that is off looks off, and the group names the shortcut.
+- Screensaver: its shortcut works on the lock screen too, and pressing it while the scene is up only ends it.
+- Chat: "put the screensaver on now" and "screensaver please" start it, "what are my screensaver settings" opens them, "reset the screensaver" puts its defaults back with Undo; Help no longer promises Alt+Shift+S to someone who chose other keys.
+- Screensaver settings: a wait outside 1 to 60 minutes says so (0 silently became 3), and an empty box keeps what was set.
 - Links into Settings open the group the control is in.
 - Chat: "start the screensaver" starts it at once; "turn the screensaver off", "make the screensaver wait ten minutes", "set the screensaver to the clock" (and "wait ten minutes" or "turn it off" right after) are a card with Confirm and Undo, with and without a model; the AI's `set_setting` takes screensaver.
 - Chat with a model in agent mode: a sentence that opens a place ("open settings") opens it when the model made no call; it was dropped.

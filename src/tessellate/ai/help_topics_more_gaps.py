@@ -600,10 +600,10 @@ GAPS_TOPICS.append(
         "body": (
             "A quiet scene over the whole window after the lock screen has stood for a while (three minutes unless you "
             "change it). Any key, press, touch or move of the mouse ends it; the first one does nothing else, and you "
-            "are back where you were. Start it now with Alt+Shift+S, Start screensaver in the command palette or Find "
+            "are back where you were. Start it now with Alt+Shift+S (unless you chose other keys in Settings, Keyboard shortcuts), Start screensaver in the command palette or Find "
             "anything, a right-click on Lock in the top bar, the App menu on a phone, the lock screen's own button, or "
             "by asking in Chat (start the screensaver, turn the screensaver off, make the screensaver wait ten "
-            "minutes). Settings, Account & security, Screensaver has the scene (Companion home, Companion at rest, "
+            "minutes, reset the screensaver). Settings, Account & security, Screensaver has the scene (Companion home, Companion at rest, "
             "Notebook constellation, Clock) with a live preview, how long it waits (1 to 60 minutes), whether it may "
             "also start while the app is open and idle, whether it locks the app as it starts, when it dims, the time, "
             "and for each scene the room's hour, who is in it, its colours and how much moves; Reset to default can be "
@@ -620,6 +620,6 @@ GAPS_META["screensaver"] = {
     "steps": (
         "Open Settings, Account & security, Screensaver.",
         "Pick a scene and how long it waits; the preview shows it.",
-        "Press Start now, or Alt+Shift+S from anywhere.",
+        "Press Start now, or Alt+Shift+S from anywhere, the lock screen too (unless you chose other keys).",
     ),
 }

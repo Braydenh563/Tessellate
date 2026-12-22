@@ -57,11 +57,18 @@
     screensaverDo("set", { [key]: value });
   }
 
+  //: Past an end of the wait, the end itself, and said; no number at all leaves what was chosen.
+  async function minutes(key, el) {
+    const said = Math.round(Number(el.value));
+    const is = el.value.trim() ? Math.min(60, Math.max(1, said)) : (await screensaverDo("read"))[key];
+    if (is !== said || !el.value.trim()) toast("The screensaver can wait 1 to 60 minutes.");
+    el.value = String(is);
+    set(key, el);
+  }
   for (const key of ["on", "scene", "wait", "where", "lock", "time", "dim", "hour", "who", "colours", "moves"]) {
     const el = control(key);
     el.addEventListener("change", () => {
-      //: Past an end of the wait, the end itself.
-      if (el.type === "number") el.value = String(Math.min(60, Math.max(1, Math.round(Number(el.value)) || 3)));
+      if (el.type === "number") return minutes(key, el);
       set(key, el);
     });
   }

@@ -219,7 +219,8 @@
   }
   //: Whether this event still belongs to the press or key that ended it.
   function leftOver(event) {
-    if (event.type.startsWith("key") || event.type === "beforeinput") return Boolean(after.key) && (event.repeat || event.type !== "keydown");
+    //: A chord ends it by its first key (Alt); the rest of the chord is the same press, or the start's own keys would start it again.
+    if (event.type.startsWith("key") || event.type === "beforeinput") return Boolean(after.key) && (event.repeat || event.type !== "keydown" || (/^(Alt|Shift|Control|Meta)$/.test(after.key) && event.getModifierState(after.key)));
     return !after.key && event.type !== "pointerdown";
   }
   function moved(event) {
@@ -242,7 +243,7 @@
     event.preventDefault();
     event.stopImmediatePropagation();
     if (shown) ENDS[event.type]?.(event);
-    else if (event.type === "keyup") letGo();
+    else if (event.type === "keyup" && event.key === after.key) letGo();
     else letGoSoon();
   }
 
@@ -280,7 +281,8 @@
     //: What the chat's card or the AI's tool asked for: a start, or a patch. Hands back what those keys were and are.
     asked: (patch) => {
       if (patch?.start) return start(true).then(() => [patch, patch]);
-      const { was, now } = change(patch);
+      const { was, now } = change(patch?.reset ? USUAL : patch);
+      if (patch?.reset) return [was, now];
       const only = (rec) => Object.fromEntries(Object.keys(patch || {}).filter((key) => key in USUAL).map((key) => [key, rec[key]]));
       return [only(was), only(now)];
     },

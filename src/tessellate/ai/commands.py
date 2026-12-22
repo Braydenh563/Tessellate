@@ -37,7 +37,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, set_acts, surface_acts, task_acts, task_times, template_acts, topic_acts, when
-from tessellate.ai import act_registry, act_steps, act_synonyms, commands_targets, every_bare, place_acts, recognise
+from tessellate.ai import act_registry, act_steps, act_synonyms, commands_targets, every_bare, place_acts, recognise, screensaver_asks
 from tessellate.ai import capture_said, composer_calendar, reminder_detail
 from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
@@ -440,6 +440,8 @@ _ASKS_ABOUT_DELETING = re.compile(r"^(?:can i|could i|may i|should i|would you|h
 def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
     """The command `text` is, as {"intent", ...arguments}, or None. `locale`
     orders a numeric date in a reminder ("3/4"); none reads day first."""
+    if act := screensaver_asks.at_once(text):  # its "now" and "please" go with the chatter below
+        return act
     command, question, polite, urgent = _fold_urgent(_without_chatter(text))
     if not command or composer_calendar.bulk(command):
         return None

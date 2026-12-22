@@ -625,6 +625,12 @@ installStandIns({ lockPrompt: ["askPasswordPrompt"] });
 LAZY_MODULES.screensaver = ["/css/screensaver-lazy.css", "/js/screensaver.js", "/js/screensaver-control.js"];
 LAZY_MODULES.screensaverSettings = ["/js/screensaver-settings.js"];
 installStandIns({ screensaver: ["screensaverDo"] });
+//: The one shortcut a locked notebook answers (settings-wiring.js drops the rest): the scene shows nothing of it.
+document.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey || e.altKey) || !notebookLocked() || !matchesShortcut(e, shortcuts.screensaver.keys)) return;
+  e.preventDefault();
+  screensaverDo("start");
+});
 const screensaverArm = () => {
   const wait = sessionStorage.getItem("screensaver-now") ? 0 : 20000;
   setTimeout(() => document.getElementById("lock-overlay").classList.contains("hidden") || screensaverDo("arm", wait), wait);

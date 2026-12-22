@@ -18,8 +18,10 @@ from tests.test_setting_asks_l797 import _ask, _step
 NOW = datetime(2026, 3, 4, 9, 0)
 
 STARTS = ["start the screensaver", "Start screensaver", "please start the screen saver now", "run the screensaver", "show me the screensaver",
-          "begin the lock screen picture"]
-OPENS = ["open the screensaver settings", "screensaver settings", "change the screensaver", "customise my screensaver", "set up the screen saver"]
+          "begin the lock screen picture", "can you put the screensaver on now", "put the screensaver on", "turn on the screensaver now", "turn the screensaver on right now",
+          "screen saver please", "screensaver now"]
+OPENS = ["open the screensaver settings", "screensaver settings", "change the screensaver", "customise my screensaver", "set up the screen saver", "what are my screensaver settings?", "show my screensaver settings",
+         "what is my screensaver set to"]
 CHANGES = [
     ("turn the screensaver off", {"on": False}),
     ("turn off the screensaver", {"on": False}),
@@ -28,7 +30,9 @@ CHANGES = [
     ("i don't want the screensaver", {"on": False}),
     ("turn the screensaver on", {"on": True}),
     ("enable the screensaver", {"on": True}),
-    ("turn on the screensaver now", {"on": True}),
+    ("reset the screensaver", {"reset": True}),
+    ("reset the screensaver settings to default", {"reset": True}),
+    ("put the screensaver back to its defaults", {"reset": True}),
     ("make the screensaver wait ten minutes", {"wait": 10}),
     ("start the screensaver after 5 minutes", {"wait": 5}),
     ("screensaver after a minute", {"wait": 1}),
@@ -110,12 +114,16 @@ def test_the_step_runs_only_with_a_patch_the_record_knows(session):
     ok = app_acts.run_step(session, "set_setting", {"store": "page", "key": "screensaver", "value": {"on": False}, "previous": {"on": True}})
     assert ok["page"] == {"key": "screensaver", "value": {"on": False}} and ok["undo"]["arguments"]["value"] == {"on": True}
     assert ok["label"] == "The screensaver is off"
-    for bad in ({"on": "no"}, {"wait": 99}, {"nope": 1}, "off", {}):
+    #: Undo of a reset puts the whole record back.
+    whole = {"on": False, "scene": "sky", "wait": 9, "where": "open", "lock": False, "time": True, "dim": 0, "hour": "dusk", "who": "me", "colours": "night", "moves": "calm"}
+    back = app_acts.run_step(session, "set_setting", {"store": "page", "key": "screensaver", "value": whole, "previous": {}})
+    assert back["page"]["value"] == whole and "screensaver" in back["label"]
+    for bad in ({"reset": False}, {"dim": 61}, {"on": "no"}, {"wait": 99}, {"nope": 1}, "off", {}):
         assert "error" in app_acts.run_step(session, "set_setting", {"store": "page", "key": "screensaver", "value": bad})
 
 
 @pytest.mark.parametrize(("value", "want"), [
-    ("start", {"start": True}), ("off", {"on": False}), ("on", {"on": True}), ("10 minutes", {"wait": 10}), ("clock", {"scene": "clock"}),
+    ("start", {"start": True}), ("off", {"on": False}), ("on", {"on": True}), ("reset", {"reset": True}), ("default", {"reset": True}), ("10 minutes", {"wait": 10}), ("clock", {"scene": "clock"}),
     ("wait ten minutes", {"wait": 10}), ("constellation", {"scene": "sky"}), ("hide the time", {"time": False}),
 ])
 def test_the_ai_tool_reaches_it(session, value, want):
@@ -154,3 +162,13 @@ def test_with_a_model_running_both_still_work(ai_client, agent):
     assert [e["surface"] for e in ask("start the screensaver") if e["type"] == "navigate"] == ["screensaver"]
     cards = [e for e in ask("turn the screensaver off") if e["type"] == "act"]
     assert [s["arguments"]["value"] for s in cards[0]["steps"]] == [{"on": False}] and len(cards) == 1
+
+
+@pytest.mark.parametrize(("said", "surface"), [("can you put the screensaver on now", "Starting the screensaver"), ("what are my screensaver settings?", "set-screensaver")])
+def test_a_plain_way_to_ask_is_not_answered_with_a_description(client, said, surface):
+    assert surface in str(_ask(client, said))
+
+
+def test_help_does_not_promise_keys_that_were_changed(client):
+    body = client.post("/help/ask", json={"question": "how do i start the screensaver?"}).json()["content"]
+    assert "unless you chose other keys" in body

@@ -14,9 +14,13 @@ from tessellate.ai import recognise as rec
 from tessellate.core.lazyre import lazy_compile
 
 #: The record's choices a sentence can name, as the page holds them (`CHOICES` in screensaver-control.js).
-CHOICES = {"scene": ("home", "still", "sky", "clock"), "where": ("lock", "open")}
+CHOICES = {
+    "scene": ("home", "still", "sky", "clock"), "where": ("lock", "open"), "hour": ("auto", "dawn", "day", "dusk", "night"),
+    "who": ("current", "atlas", "me"), "colours": ("look", "night"), "moves": ("calm", "usual", "lively"),
+}
 _SWITCHES = ("on", "time", "lock")
 WAIT = range(1, 61)
+_MINUTES = {"wait": WAIT, "dim": range(0, 61)}
 WAIT_LINE = "The screensaver can wait 1 to 60 minutes."
 
 _LEAD = r"^(?:(?:please|pls|hey|ok|okay|now|so|and|then|can you|could you|would you|i want you to|i want to|i'?d like to|let'?s|just)\s+)*"
@@ -39,15 +43,23 @@ def _c(body: str):  # noqa: ANN202
 
 _OPENS = _c(
     rf"(?:(?:open|show(?: me)?|go to|take me to|change|edit|customi[sz]e|adjust|set up|configure|manage|choose|pick)\s+)?{_IT}(?:'s)? (?:settings|options|preferences|setup)"
-    rf"|(?:change|edit|customi[sz]e|adjust|set up|configure|manage|choose|pick)\s+{_IT}")
-_STARTS = _c(rf"(?:start|run|begin|launch|play|show(?: me)?|open)\s+{_IT}")
+    rf"|(?:change|edit|customi[sz]e|adjust|set up|configure|manage|choose|pick)\s+{_IT}"
+    rf"|(?:what(?:'s| is| are)|see|view|check|tell me)\s+{_IT}(?:'s)? (?:settings|options|preferences|set to|set up as)")
+#: "Put it on" and "turn it on now" are asking to see it; "turn it on" alone is the switch.
+_STARTS = _c(
+    rf"(?:start|run|begin|launch|play|show(?: me)?|open)\s+{_IT}|put (?:on )?{_IT}(?: on| up)?")
+_NOW = _c(rf"{_IT} (?:right )?(?:now|please)|(?:(?:turn|switch) on {_IT}|(?:turn|switch) {_IT} on) (?:right )?now")
+_START = {"intent": "navigate", "surface": "screensaver", "line": "Starting the screensaver. Any key, press or touch ends it."}
 #: What a sentence changes, in the order they are tried: (the patch, its phrasings). Named in full, with the screensaver in it.
 _CHANGES: tuple[tuple[dict, tuple], ...] = (
     ({"on": False}, (
         _c(rf"(?:turn off|switch off|disable|deactivate|get rid of|remove|stop using)\s+{_IT}"), _c(rf"(?:turn|switch)\s+{_IT}\s+off"),
         _c(rf"(?:stop|don'?t let|never let)\s+{_IT}\s+(?:from )?(?:start(?:ing)?|com(?:e|ing) on|show(?:ing)?)(?: up| by itself| on its own)?"),
         _c(rf"(?:i (?:don'?t|do not) (?:want|need|like)|no more)\s+{_IT}(?: any ?more)?"))),
-    ({"on": True}, (_c(rf"(?:turn on|switch on|enable|activate|bring back|turn back on)\s+{_IT}"), _c(rf"(?:turn|switch|bring|put)\s+{_IT}\s+(?:back )?(?:on|back)"))),
+    ({"on": True}, (_c(rf"(?:turn on|switch on|enable|activate|bring back|turn back on)\s+{_IT}"), _c(rf"(?:turn|switch|bring|put)\s+{_IT}\s+(?:back on|on|back)"))),
+    ({"reset": True}, (
+        _c(rf"(?:reset|restore)\s+{_IT}(?:'s)?(?: settings)?(?: (?:back )?to (?:its |the )?(?:defaults?|usual|normal)(?: settings)?)?"),
+        _c(rf"(?:put|set|change|turn)\s+{_IT}(?:'s)?(?: settings)? (?:back )?to (?:its |the )?(?:defaults?|usual|normal)(?: settings)?"))),
     ({"time": False}, (_c(rf"(?:hide|remove|turn off|don'?t show)\s+the (?:time|clock) (?:on|from|in|during) {_IT}"),)),
     ({"time": True}, (_c(rf"(?:show|put|turn on|add)\s+the time (?:on|to|in|during) {_IT}"),)),
     ({"where": "open"}, (_c(rf"(?:start|show|run|use|let)\s+{_IT}\s+(?:start |run |show )?(?:also )?(?:while|when) (?:the app|tessellate|it) is (?:also )?(?:open|idle|open and idle)(?: too| as well)?"),)),
@@ -106,13 +118,18 @@ def _patch(said: str) -> dict | None:
     return None
 
 
+def at_once(text: str) -> dict | None:
+    """A start that only its "now" or "please" makes one: "turn the screensaver on now", "screensaver please"."""
+    return dict(_START) if _NOW.match(" ".join(text.split()).rstrip(" .!?")) else None
+
+
 def read(text: str) -> dict | None:
     """The act `text` is: a start or the settings page (`navigate`), a change (`set_setting`), or None."""
     said = _words(text)
     if len(said) > 100 or not re.search(r"saver|lock[- ]?screen (?:picture|scene)", said, re.I):
         return None
     if _STARTS.match(said):
-        return {"intent": "navigate", "surface": "screensaver", "line": "Starting the screensaver. Any key, press or touch ends it."}
+        return dict(_START)
     if (patch := _patch(said)) is not None:
         return {"intent": "set_setting", "setting": "screensaver", "value": patch}
     if _OPENS.match(said):
@@ -146,7 +163,8 @@ def asked(value: object) -> dict | None:
     said = _words(str(value if value is not None else "")).lower()
     if said in ("start", "start now", "now", "run", "show"):
         return {"start": True}
-    whole = {"on": "turn on the screensaver", "off": "turn off the screensaver", "true": "turn on the screensaver", "false": "turn off the screensaver"}.get(said)
+    whole = {"on": "turn on the screensaver", "off": "turn off the screensaver", "true": "turn on the screensaver", "false": "turn off the screensaver",
+             "reset": "reset the screensaver", "default": "reset the screensaver", "defaults": "reset the screensaver"}.get(said)
     tries = [whole] if whole else [said, f"set the screensaver to ~{said}" if said.isdigit() else f"set the screensaver to {said}", follow(said, "start the screensaver") or ""]
     return next((patch for one in tries if one and (patch := _patch(one)) and fits(patch)), None)
 
@@ -154,10 +172,12 @@ def asked(value: object) -> dict | None:
 def fits(patch: object) -> bool:
     """Whether `patch` is one the record can take."""
     def one(key: str, value: object) -> bool:
-        if key == "wait":
-            return type(value) is int and value in WAIT
+        if key in _MINUTES:
+            return type(value) is int and value in _MINUTES[key]
         return isinstance(value, bool) if key in _SWITCHES else value in CHOICES.get(key, ())
 
+    if patch == {"reset": True}:
+        return patch["reset"] is True
     return isinstance(patch, dict) and bool(patch) and all(one(k, v) for k, v in patch.items())
 
 
@@ -166,6 +186,8 @@ _SCENE_NAMES = {"home": "the companion at home", "still": "the companion at rest
 
 def label(patch: dict, past: bool = False) -> str:
     """The change in one line: what a card asks, or what the tool did (`past`)."""
+    if len(patch) > 1:  # the whole record, which is Undo of a reset
+        return "The screensaver is set as it was" if past else "Set the screensaver as it was"
     (key, value), = patch.items()
     if key == "start":
         return "Started the screensaver"
@@ -175,6 +197,7 @@ def label(patch: dict, past: bool = False) -> str:
     if key == "scene":
         return f"The screensaver now shows {_SCENE_NAMES[value]}" if past else f"Show {_SCENE_NAMES[value]} as the screensaver"
     asks = {
+        ("reset", True): ("Put the screensaver back to its defaults", "The screensaver is back to its defaults"),
         ("on", True): ("Turn on the screensaver", "The screensaver is on"), ("on", False): ("Turn off the screensaver", "The screensaver is off"),
         ("time", True): ("Show the time on the screensaver", "The screensaver shows the time"),
         ("time", False): ("Hide the time on the screensaver", "The screensaver hides the time"),

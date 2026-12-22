@@ -74,7 +74,8 @@ async function record(out) {
   out.old = await page.evaluate(async () => { const all = []; for (const v of ['off', 'still', 'home']) { prefs.set('screensaver', v); const r = await screensaverDo('read'); all.push([v, r.on, r.scene]); } prefs.remove('screensaver'); return all; });
   // Each scene: what is drawn, and no word of the notebook in any.
   await page.evaluate(() => api('/entries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: 'Zebrafish appointment with Marguerite' }) }).catch(() => {}));
-  await page.evaluate(() => screensaverDo('set', { scene: 'sky' })); await wait(page, 1500);
+  await page.evaluate(() => screensaverDo('set', { scene: 'sky' }));
+  await page.waitForFunction(() => prefs.get('screensaver-sky', ''), null, { timeout: 15000 }).catch(() => {});
   out.skyKept = await page.evaluate(() => prefs.get('screensaver-sky', ''));
   out.scenes = {};
   for (const scene of ['home', 'still', 'sky', 'clock']) {
@@ -229,6 +230,12 @@ async function seen(out) {
   out.wait = await page.$eval('#screensaver-wait', (el) => [el.getAttribute('aria-label'), el.labels[0].textContent, (el.getAttribute('aria-describedby') || '').split(' ').map((id) => document.getElementById(id)?.textContent.trim())]);
   const help = () => page.$eval('#screensaver-help', (el) => el.textContent.replace(/\s+/g, ' '));
   out.help = (await help()).includes(`with ${await page.evaluate(() => shortcutHint('screensaver'))},`);
+  await page.evaluate(() => screensaverDo('set', { on: true, wait: 7 })); await wait(page, 200);
+  out.waits = [];
+  for (const typed of ['0', '999', '']) {
+    await page.fill('#screensaver-wait', typed); await page.locator('#screensaver-wait').blur(); await wait(page, 200);
+    out.waits.push([typed, await page.inputValue('#screensaver-wait'), await page.evaluate(() => [...document.querySelectorAll('.toast, #toast')].some((t) => t.textContent.includes('1 to 60 minutes')))]);
+  }
   await page.focus('#screensaver-reset'); await page.keyboard.press('Enter'); await wait(page, 500);
   out.focus = await page.evaluate(() => document.activeElement?.id);
   await browser.close();
@@ -283,6 +290,12 @@ async function doors(out) {
   await page.evaluate(() => { closeSettingsModal?.(); showLockScreen(true); }); await wait(page, 300);
   out.setup = await page.isVisible('#lock-screensaver');
   await page.evaluate(() => showLockScreen(false)); await wait(page, 300);
+  //: The shortcut answers there too, from the password box, and types nothing in it; a second press only ends it.
+  await page.focus('#lock-password'); await page.keyboard.press('Alt+Shift+S');
+  out.lockKey = [await started(), await page.inputValue('#lock-password')];
+  await page.keyboard.press('Alt+Shift+S'); await page.waitForSelector('body > .screensaver'); await wait(page, 400);
+  await page.keyboard.press('Alt+Shift+S'); await wait(page, 900);
+  out.twice = await up(page);
   await page.click('#lock-screensaver');
   out.lock = await started();
   out.lockFocus = await page.evaluate(() => document.activeElement?.id);

@@ -149,6 +149,7 @@ def test_every_door_starts_it(live: dict) -> None:
     first = ["Start screensaver", "Screensaver settings"]
     assert {typed: rows for typed, rows in got["asked"].items() if rows != [first, first]} == {}
     assert got["menu"] == ["Lock now", *first]
+    assert (got["lockKey"], got["twice"]) == ([True, ""], False)
     assert (got["menuFocus"], got["lockFocus"]) == ("lock-btn", "lock-screensaver")
     assert got["setup"] is False and got["lockFits"][0] is True
 
@@ -187,3 +188,8 @@ def test_the_group_says_what_is_off_and_keeps_the_focus(live: dict) -> None:
     focus kept when Reset switches itself off."""
     got = live["seen"]
     assert (float(got["off"]), got["date"], got["help"], got["focus"]) == (0.5, False, True, "screensaver-start")
+
+
+def test_a_wait_out_of_range_says_the_range(live: dict) -> None:
+    """0 went back to the usual three minutes and 999 became 60, without a word; an empty box keeps what was set."""
+    assert live["seen"]["waits"] == [["0", "1", True], ["999", "60", True], ["", "60", True]]
