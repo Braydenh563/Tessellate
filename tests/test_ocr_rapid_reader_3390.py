@@ -188,7 +188,7 @@ def test_a_missing_model_is_an_error_and_never_a_download(package, tmp_path):
     assert package.started == []
     picture = tmp_path / "p.png"
     picture.write_bytes(b"x")
-    assert ocr.extract_text(picture, "rapidocr") == ""
+    assert ocr.extract_text(picture, "rapidocr") is None
 
 
 def test_every_model_it_starts_with_is_named_and_there(package, tmp_path):

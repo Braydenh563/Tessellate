@@ -89,12 +89,7 @@ def _install(monkeypatch, module_name: str, reader_cls) -> None:
     module.RapidOCR = reader_cls
     monkeypatch.setattr(ocr_rapid, "_paths", lambda module, pack: (Path("lines.onnx"), Path("text.onnx"), None))
     monkeypatch.setitem(sys.modules, module_name, module)
-    real_find = ocr.importlib.util.find_spec
-    monkeypatch.setattr(
-        ocr.importlib.util,
-        "find_spec",
-        lambda name, *a: object() if name == module_name else (None if name in ocr_rapid.MODULES else real_find(name, *a)),
-    )
+    monkeypatch.setattr(ocr_rapid, "_here", lambda name: name in (module_name, "onnxruntime"))
     ocr_rapid.reader.cache_clear()
 
 
@@ -236,7 +231,7 @@ def test_a_page_with_no_text_and_a_failing_reader(monkeypatch, no_tesseract, pag
             raise RuntimeError("onnxruntime fell over")
 
     _install(monkeypatch, "rapidocr_onnxruntime", Broken)
-    assert ocr.extract_text(page) == ""
+    assert ocr.extract_text(page) is None
     assert ocr.extract_regions(page) is None
 
 
@@ -281,3 +276,148 @@ def test_the_engine_is_chosen_in_settings_and_remembered(monkeypatch, client):
     answer = client.post("/ocr/engine", json={"engine": ""})
     assert answer.json()["engine"] == "rapidocr"
     ocr_rapid.reader.cache_clear()
+
+
+# --- a failed read is not a picture with no words ------------------------------
+
+
+class _NoWords:
+    def __call__(self, path):
+        return None, None
+
+
+class _FailsToRead:
+    def __call__(self, path):
+        raise RuntimeError("onnxruntime fell over")
+
+
+def _stored_upload(session, name: str = "p.png", text: str | None = None) -> int:
+    from tessellate.core.database import MediaUpload
+
+    upload = MediaUpload(filename=name, original_name=name, ocr_text=text)
+    session.add(upload)
+    session.commit()
+    upload_id = upload.id
+    session.close()
+    return upload_id
+
+
+def _ocr_text(upload_id: int) -> str | None:
+    from tessellate.core import deps
+    from tessellate.core.database import MediaUpload
+
+    with deps.get_db().session() as check:
+        return check.get(MediaUpload, upload_id).ocr_text
+
+
+@pytest.mark.parametrize("tesseract", [False, True])
+@pytest.mark.parametrize("reader, stored", [(_NoWords, ""), (_FailsToRead, None)])
+def test_the_background_pass_stores_no_words_and_not_a_failed_read(
+    app_state, session, monkeypatch, page, tesseract, reader, stored
+):
+    """Whether Tesseract happens to be installed says nothing about what RapidOCR read."""
+    _install(monkeypatch, "rapidocr_onnxruntime", reader)
+    monkeypatch.setattr(ocr, "tesseract_available", lambda: tesseract)
+    upload_id = _stored_upload(session)
+    ocr.extract_and_store(upload_id, page)
+    assert _ocr_text(upload_id) == stored
+
+
+def test_a_failed_read_is_none_and_no_words_is_empty(monkeypatch, no_tesseract, page):
+    _install(monkeypatch, "rapidocr_onnxruntime", _NoWords)
+    assert ocr.extract_text(page) == "" == ocr.extract_region_text(page)
+    _install(monkeypatch, "rapidocr_onnxruntime", _FailsToRead)
+    assert ocr.extract_text(page) is None and ocr.extract_region_text(page) is None
+
+
+def test_a_private_picture_with_no_words_is_stored_read(app_state, session, monkeypatch, page):
+    import contextlib
+
+    from tessellate.core import ocr_private
+
+    upload_id = _stored_upload(session)
+    monkeypatch.setattr(
+        ocr_private.sealed_files, "for_background", lambda path, token: contextlib.nullcontext((path, lambda: None))
+    )
+    for answer, stored in ((None, None), ("", "")):
+        monkeypatch.setattr(ocr, "extract_text", lambda path, answer=answer: answer)
+        ocr_private._HANDED[upload_id] = ("token", _workspace_of(upload_id))
+        ocr_private.extract_private_and_store(upload_id, page)
+        assert _ocr_text(upload_id) == stored
+
+
+def _workspace_of(upload_id: int) -> str:
+    from tessellate.core import deps
+    from tessellate.core.database import MediaUpload
+
+    with deps.get_db().session() as check:
+        return check.get(MediaUpload, upload_id).workspace_id
+
+
+def _upload_picture(client, page: Path) -> int:
+    created = client.post(
+        "/media/upload", files={"file": ("shot.png", page.read_bytes(), "image/png")}, data={"direct": "true"}
+    )
+    assert created.status_code == 200, created.text
+    return created.json()["id"]
+
+
+def test_read_again_says_a_failed_read_and_keeps_the_reading(monkeypatch, no_tesseract, client, page):
+    upload_id = _upload_picture(client, page)
+    client.post(f"/media/{upload_id}/ocr", json={"text": "typed by hand"})
+    _install(monkeypatch, "rapidocr_onnxruntime", _FailsToRead)
+    answer = client.post(f"/media/{upload_id}/ocr", json={})
+    assert answer.status_code == 409 and "couldn't read" in answer.json()["detail"]
+    assert _ocr_text(upload_id) == "typed by hand"
+    # Finding no words is an answer, and it never wipes a reading that has some.
+    _install(monkeypatch, "rapidocr_onnxruntime", _NoWords)
+    answer = client.post(f"/media/{upload_id}/ocr", json={})
+    assert answer.status_code == 200 and answer.json()["ocr_text"] == "typed by hand"
+    client.post(f"/media/{upload_id}/ocr", json={"text": ""})
+    assert _ocr_text(upload_id) is None
+    assert client.post(f"/media/{upload_id}/ocr", json={}).status_code == 200
+    assert _ocr_text(upload_id) == ""
+
+
+def test_a_region_and_a_page_say_a_failed_read(monkeypatch, no_tesseract, client, page, tmp_path):
+    from tessellate.api import routes_files
+
+    _install(monkeypatch, "rapidocr_onnxruntime", _FailsToRead)
+    upload_id = _upload_picture(client, page)
+    answer = client.post(
+        f"/media/{upload_id}/region-read",
+        files={"crop": ("region.png", page.read_bytes(), "image/png")},
+        data={"page": "0", "mode": "read", "reader": "rapidocr"},
+    )
+    assert answer.status_code == 409 and "couldn't read" in answer.json()["detail"]
+
+    monkeypatch.setattr(routes_files.pdfpages, "available", lambda: True)
+    monkeypatch.setattr(routes_files.pdfpages, "page_count", lambda path: 1)
+    monkeypatch.setattr(routes_files.pdfpages, "render_page", lambda path, index: page.read_bytes())
+    monkeypatch.setattr(routes_files.pdfpages, "render_pages", lambda path: [page.read_bytes()])
+    pdf = tmp_path / "scan.pdf"
+    pdf.write_bytes(b"%PDF-1.4")
+    out = routes_files._read_page(pdf, 0, "rapidocr")
+    assert out.text == "" and "couldn't read page 1" in out.message
+
+    from fastapi import HTTPException
+
+    from tessellate.core import docview
+
+    monkeypatch.setattr(docview, "extract", lambda path: types.SimpleNamespace(text=""))
+    with pytest.raises(HTTPException) as raised:
+        routes_files._local_pdf_text(pdf)
+    assert raised.value.status_code == 409
+
+
+def test_an_attachment_read_that_failed_keeps_its_reading(monkeypatch, no_tesseract, page):
+    from fastapi import HTTPException
+
+    from tessellate.api import routes_files
+
+    attachment = types.SimpleNamespace(id=1, filename="a.png", ocr_text="kept")
+    body = routes_files.AttachmentAnalyseBody(kind="ocr")
+    _install(monkeypatch, "rapidocr_onnxruntime", _FailsToRead)
+    with pytest.raises(HTTPException) as raised:
+        routes_files._read_locally(None, attachment, page, body, True)
+    assert raised.value.status_code == 409 and attachment.ocr_text == "kept"

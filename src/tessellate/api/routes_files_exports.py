@@ -446,7 +446,10 @@ def ocr_media(
         read = _local_pdf_text if is_pdf else _base._local_text
         with unsealed(media_dir / upload.filename) as plain:
             text = read(plain, choice)
-        if text:
+        if text is None:
+            raise HTTPException(status_code=409, detail=ocr.failed_read_reason(choice))
+        #: No words marks an unread picture as read, and never wipes a reading that has some.
+        if text or upload.ocr_text is None:
             upload.ocr_text = text
             session.commit()
             _forget_regions(_page_read_key(None, upload.id))

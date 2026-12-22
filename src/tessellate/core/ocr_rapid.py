@@ -411,9 +411,10 @@ def line_text(row: tuple[Piece, ...]) -> str:
     return " ".join(piece.text for piece in row)
 
 
-def text(path: Path) -> str:
+def text(path: Path) -> str | None:
+    """The page's words: "" for a picture with none, None when it could not be read."""
     page = read_page(path)
-    return "\n".join(line_text(row) for row in page.rows).strip() if page else ""
+    return None if page is None else "\n".join(line_text(row) for row in page.rows).strip()
 
 
 def word_box(

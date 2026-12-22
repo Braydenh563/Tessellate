@@ -13,6 +13,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Reading text in pictures: Cyrillic, Greek, Arabic, Japanese, Korean, Devanagari, Thai, Tamil and Telugu are one download each in Settings, Packages (8 to 21 MB), with progress, cancel and a checksum, and say so when the Offline lock is on. A page is tried with them by itself when the usual reading looks wrong.
 - Fixed: RapidOCR could never be installed in the Windows app: the package it asked for (`rapidocr-onnxruntime` 1.4.4) needs Python below 3.13.
 - Fixed: the language chosen for Tesseract did not reach the process that reads, so pages were read in its default language.
+- Fixed: a picture with no words is read once, and a read that failed is no longer saved as an empty one; Read again says when it could not read and keeps the words already there.
 - Building: the Windows build checks its own file list for all that search by meaning and reading a picture open, and the smoke test reads a picture in the built app with the Offline lock on.
 
 ## [Unreleased]
