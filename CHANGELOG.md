@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Timeline: the table's tick boxes are whole, Select puts the focus on its bar and Done gives it back, and notes deleted, moved or brought back there leave or join the rows at once.
 - Dashboard: adding, removing, moving or widening a widget keeps the focus where it was, quick presses in a row all count, and a layout that could not be saved says so.
 - Dashboard, digest and Chat: "due today", "overdue", "yesterday" and a reminder's hour are read on your clock, not UTC (in the evening the hero, the digest and the badge gave three counts).
 - Contacts: removing a detail or field counts as a change and keeps the focus; a slow search answer no longer replaces a newer one; Enter keeps the form; deleting a locked contact says it can't be brought back.

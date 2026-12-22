@@ -123,8 +123,6 @@
     drawTimelineWindow();
   }
 
-
-
   //: **The table** (TIMELINE_PLAN Phase 2, decision 6). The same rows the feed
   //: draws, in the shape you want when the question is "which of these" rather
   //: than "what happened then": every column at once, sortable, and several rows
@@ -426,8 +424,17 @@
     $("timeline-select-btn").setAttribute("aria-pressed", String(selectMode));
   }
 
-
-
+  //: Notes written while the Timeline is on screen (a bulk delete, its Undo) left the old rows up: it asks again and stays
+  //: where the reader is. Not under an open row, which may hold words being typed.
+  appState.subscribe("notes", (notes) => {
+    if (timelineRenders.shown || $("tab-timeline").classList.contains("hidden")) return;
+    if (timelineOpenKey && notes.some((note) => note.id === timelineById.get(timelineOpenKey)?.id)) return;
+    const box = $("timeline-scroll");
+    const top = box.scrollTop;
+    timelineRenders.shown = { key: timelineRenders.key(), at: Date.now() };
+    timelineRenders.quiet = true;
+    renderTimeline().then(() => (box.scrollTop = top));
+  });
 
   //: **The calendar is a lazy file** (TIMELINE_PLAN section 9): the boot
   //: scripts are at their budget, so its code arrives the first time it is
@@ -435,7 +442,6 @@
   function timelineCalendarCall(name, ...args) {
     return lazyScript("/js/timeline-calendar.js").then((ok) => ok && window[name](...args));
   }
-
 
   function syncTimelineViewSeg() {
     const mode = timelineViewMode();
@@ -445,7 +451,6 @@
       button.setAttribute("aria-pressed", String(on));
     }
   }
-
 
   //: Grouping decides what the band filter offers, so it rebuilds the options
   //: and repaints. It does not refetch either: every row already carries its
@@ -457,13 +462,6 @@
   //: filter is not remembered: it hides rows, and a remembered filter shows a
   //: timeline with most of the notebook missing and no obvious reason why.
   const TIMELINE_GROUP_KEY = "timeline-group";
-
-
-
-
-
-
-
 
   function onTimelineViewPress(event) {
     const button = event.target.closest("[data-timeline-view]");
@@ -669,7 +667,7 @@
     });
     $("timeline-select-btn").addEventListener("click", () => {
       if (selectMode) exitSelectMode();
-      else enterSelectMode();
+      else Promise.resolve(enterSelectMode()).then(() => $("timeline-batch-select-all").focus()); //: its menu closes
     });
     $("timeline-batch-tag").addEventListener("click", batchTag);
     $("timeline-batch-delete").addEventListener("click", batchDelete);
