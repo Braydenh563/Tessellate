@@ -31,6 +31,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Tasks: the add row has a priority picker, and Atlas and MCP clients can rename, delete and prioritise a task (L-general-2781).
 - Composer: "what time is the meeting with Sam" answers with the time from the meeting note, not its agenda line; the rent case did not reproduce in 8 more notebooks (L-chat-2400).
 - Ask: a short record card with a picture no longer shows "Show more"; the picture sits under the words and its copy inside the clamped text is hidden (4 of 5 short cards showed it, now 0, at 390 and 1440px) (L-chat-2422).
+- Composer: a comparison says when one note is counted for two subjects, so the counts add up (L-chat-2421, C-02).
+- Composer: a list line such as "Gym 30" or "apple 3" is no longer read as a date heading and dropped, so a later entry can be the answer (L-chat-2420).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

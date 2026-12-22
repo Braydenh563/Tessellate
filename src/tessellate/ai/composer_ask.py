@@ -47,6 +47,16 @@ def user_today() -> date:
 _MONTHS = "January February March April May June July August September October November December".split()
 
 
+#: A real month, whole or cut short: any word there read "Gym 30" and "Phone 25" as date headings and dropped
+#: those lines from a list (L-chat-2420).
+_MONTH_WORD = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b"
+DAY_HEADING = lazy_compile(
+    r"^(?:[A-Za-z]+:\s*)?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?"
+    rf"(?:\d{{1,2}}(?:st|nd|rd|th)?\s+{_MONTH_WORD}|{_MONTH_WORD}\s+\d{{1,2}}(?:st|nd|rd|th)?)(?:,?\s+\d{{4}})?\.?$",
+    re.I,
+)
+
+
 def month_name(month: int) -> str:
     """The month's name for its number, 1 to 12."""
     return _MONTHS[month - 1]

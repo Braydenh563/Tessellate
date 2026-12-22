@@ -242,19 +242,13 @@ def _picture_of(view: composer.NoteView) -> Fact | None:
     return _picture_fact(view, shown, read) if shown or read else None
 
 
-_MONTH = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"  # not any word: "Gym 30" is a bill (L-chat-2420)
-_DAY_HEADING = lazy_compile(
-    rf"^(?:[A-Za-z]+:\s*)?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?(?:\d{{1,2}}(?:st|nd|rd|th)?\s+{_MONTH}|{_MONTH}\s+\d{{1,2}}(?:st|nd|rd|th)?)(?:,?\s+\d{{4}})?\.?$", re.I,
-)
-
-
 def _left_out(view: composer.NoteView, s, known) -> bool:  # noqa: ANN001
     """A picture's sentences are said as one fact; one the person marked wrong is not said."""
     if s.kind in ("picture", "picture_text") or bool(known and known.is_wrong(view.id, s.text)):
         return True
     #: "Diary: Saturday 24 October." is the note's day, not something it says
     #: (audit 1031 C13); a note that is only that line still says it.
-    return len(view.sentences) > 1 and bool(_DAY_HEADING.match(s.text.strip()))
+    return len(view.sentences) > 1 and bool(composer_ask.DAY_HEADING.match(s.text.strip()))
 
 
 _IT_IS = lazy_compile(r"^it(?:'s|’s| is)\s+", re.I)
