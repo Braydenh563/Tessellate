@@ -1474,7 +1474,7 @@ TAIL_TOPICS.extend(
                 "click a legend colour to hide that category. Shift and drag on empty map boxes notes, "
                 "and the selection bar can Pin, Unpin, Tag, Link together, Link to one, Unlink (all undoable) or make"
                 " a Mind map of them, built from their links, "
-                "with Open on the notice that follows. Trace, in the ⋯ menu, shows how two notes connect: click both, or search for each and press Enter. Options (the gear) opens with View: Layout"
+                "with Open on the notice that follows. Options (the gear) opens with View: Layout"
                 " (Force, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway), "
                 "Shape (Organic, Clusters or Galaxy; Force only, dimmed elsewhere), Skin (Night sky or Sea chart), Colour, Size, Match "
                 "strength (with Similarity on: higher is closer) "
@@ -1553,7 +1553,7 @@ TAIL_TOPICS.extend(
                 "kind of link on the map (press one to take those links off, again "
                 "to bring them back) and per property value (press to light those "
                 "notes). Colour: Note type paints each note its type's colour (Person, Project, Meeting, Book and Place come built in). "
-                "In Trace, arrows show the way, a click on a dashed route reads it, and a step marked +2 has two more reasons (point at it)."
+                "On a traced path arrows show the way, a click on a dashed route reads it, and +2 on a step means two more reasons."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
