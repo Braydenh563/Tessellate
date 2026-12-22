@@ -89,6 +89,6 @@ function ensureModule(name) { asked.push(name); return lazyFiles([name]); }
     assert res.returncode == 0, res.stderr
     assert json.loads(res.stdout.strip().splitlines()[-1]) == {
         "early": "ok",
-        "asked": 10,
+        "asked": warm.count('", "') + 1,  # every module the warm-up names
         "outbox": True,
     }

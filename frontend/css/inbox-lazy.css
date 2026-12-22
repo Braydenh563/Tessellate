@@ -409,7 +409,7 @@
   justify-items: start;
   gap: var(--space-1) var(--space-4);
   width: 100%;
-  min-height: var(--target-min);
+  min-height: max(var(--row-h), var(--target-min));
   padding: var(--space-3) var(--space-2);
   border: 0;
   border-radius: var(--radius-md);
