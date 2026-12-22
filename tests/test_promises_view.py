@@ -21,7 +21,9 @@ def test_the_tab_its_section_and_its_help_are_there():
 def test_the_view_is_lazy_and_shown_by_its_event():
     js = app_js_text()
     assert 'promisesView: ["/css/goals-lazy.css", "/css/promises-lazy.css", "/js/list-kit.js", "/js/promises-view.js"]' in js
-    assert 'ensureModule("promisesView").then((ok) => ok && document.dispatchEvent(new Event("promises:show")))' in js
+    # one line for the three lazy sub-tabs: the module and the event are named from the sub-tab
+    assert 'if (["goals", "tasks", "promises"].includes(name)) {' in js
+    assert "ensureModule(`${name}View`).then((ok) => ok && document.dispatchEvent(new Event(`${name}:show`)))" in js
     assert '"notes-promises": { tab: "notes", open: () => showNotesSection("promises")' in js
 
 

@@ -476,17 +476,10 @@ revealTab.tabStop = (button) => {
 
 //: The sub-tabs whose code loads when they are first shown: each hears its own event, every time.
 function showLazyNotesSection(name) {
-  //: Goals (Brief 98) re-reads too: the agent may have ticked an item in Chat.
-  if (name === "goals") {
-    ensureModule("goalsView").then((ok) => ok && document.dispatchEvent(new Event("goals:show")));
-  }
-  //: Tasks (L-general-992) re-reads too: a box ticked in a note shows here.
-  if (name === "tasks") {
-    ensureModule("tasksView").then((ok) => ok && document.dispatchEvent(new Event("tasks:show")));
-  }
-  //: Promises re-reads each time: a note written since may have settled one.
-  if (name === "promises") {
-    ensureModule("promisesView").then((ok) => ok && document.dispatchEvent(new Event("promises:show")));
+  //: Each re-reads every time: the agent may have ticked a goal in Chat, a box ticked in a note shows in
+  //: Tasks (L-general-992), and a note written since may have settled a promise.
+  if (["goals", "tasks", "promises"].includes(name)) {
+    ensureModule(`${name}View`).then((ok) => ok && document.dispatchEvent(new Event(`${name}:show`)));
   }
   //: A phone's strip holds four of the eight: one opened by a link or the palette comes into sight.
   const tab = document.querySelector(`#notes-subtabs [data-section="${name}"]`);

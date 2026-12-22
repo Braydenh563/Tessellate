@@ -785,7 +785,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:399 |
 | `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:418 |
 | `showLazyNotesSection` | frontend/js/navigation-tabs.js:478 |
-| `showNotesSection` | frontend/js/navigation-tabs.js:496 |
+| `showNotesSection` | frontend/js/navigation-tabs.js:489 |
 | `stripMarkdownPreview` | frontend/js/navigation-tabs.js:346 |
 | `switchTab` | frontend/js/navigation-tabs.js:14 |
 | `tabPlaceholder` | frontend/js/navigation-tabs.js:280 |
@@ -46050,7 +46050,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Phases 0 to 2: built 2026-09-09 | docs/roadmap/DOCUMENTS_PLAN.md:119 |
 | Phases 0 to 6: built | docs/roadmap/UI_MODERNISATION_PLAN.md:243 |
 | Phases, each with the gate it is finished against | docs/roadmap/MINDMAP_PLAN.md:1235 |
-| Placed (last 20, newest first) | docs/roadmap/INBOX.md:53 |
+| Placed (last 20, newest first) | docs/roadmap/INBOX.md:50 |
 | Placed from Brief 40, 2026-10-10 (research and placement) | docs/roadmap/BACKLOG.md:427 |
 | Placed from Brief 40, 2026-10-10 (the phone over HTTPS) | docs/roadmap/WORLD_CLASS_PLAN.md:2182 |
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/CHAT_PLAN.md:1697 |
