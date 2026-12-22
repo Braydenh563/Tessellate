@@ -547,7 +547,6 @@ EXEMPT: dict[str, str] = {
     "settings-controls.js:(anonymous /websearch/searxng/stop)": "job: starts or stops work or a model; deletes no user data",
     "settings-controls.js:(anonymous /websearch/searxng/reinstall)": "job: starts or stops work or a model; deletes no user data",
     "settings-controls.js:(anonymous /websearch/detect-searxng${query})": "job: starts or stops work or a model; deletes no user data",
-    "settings-templates.js:(anonymous /templates/draft)": "read: asks the model to draft a template, shown for review",
     "settings-controls.js:(anonymous /tasks/trigger-autonomous)": "job: starts a background pass",
     "settings-controls.js:(anonymous /tasks/history/clear)": "telemetry: clears the list of finished background tasks",
     "settings-controls.js:(anonymous /tasks/autonomous/last/clear)": "telemetry: clears the last background-run note",

@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from tessellate import __version__
 from tessellate.ai import budget as run_budget
-from tessellate.ai import librarian, presets, skill_composer, skills, writing_guides
+from tessellate.ai import librarian, persona_draft, presets, skill_composer, skills, writing_guides
 from tessellate.ai.writing_guides import MAX_GUIDES, GuideItem
 from tessellate.api.settings_apply import (  # the write path lives there
     _apply_preference,
@@ -197,6 +197,24 @@ def suggest_persona_thinking_words(body: SuggestThinkingWordsBody) -> dict:
         )
         words = []
     return {"thinking_words": words}
+
+
+class DraftPersonaBody(BaseModel):
+    words: str = Field(min_length=3, max_length=300)
+    #: What the form holds: a name already typed is kept, and the voice there is not written again.
+    name: str = Field(default="", max_length=40)
+    current: str = Field(default="", max_length=2000)
+
+
+@router.post("/personas/draft")
+def draft_persona(body: DraftPersonaBody) -> dict:
+    """"Draft with Atlas" in Settings, Personas: a name and a voice from a few words, for the form. Nothing is saved.
+    With no model, or one that failed, `source` is "words": written from the words alone, and `reason` says why."""
+    saved = deps.get_config().get_preference("personas", [])
+    taken = [str(one.get("name", "")) for one in [*librarian.BUILTIN_PERSONAS, *saved]]
+    return persona_draft.draft(
+        body.words, body.name.strip(), body.current, taken, deps.get_model_manager(), deps.get_ollama()
+    )
 
 
 class DraftTemplateBody(BaseModel):

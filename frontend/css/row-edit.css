@@ -36,3 +36,13 @@
   margin: 0;
   font-size: var(--text-sm);
 }
+/* A form Atlas drafts into (settings-drafts.js): the few words sit above the fields they fill, and the draft is read whole before it is
+   added, so its box grows with it too. */
+.draft-row {
+  margin-bottom: var(--space-3);
+}
+#settings-modal :is(#persona-prompt, #template-body) {
+  field-sizing: content;
+  min-height: calc(var(--control-h) * 2);
+  max-height: min(22rem, 45vh);
+}

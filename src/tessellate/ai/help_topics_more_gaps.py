@@ -367,6 +367,19 @@ GAPS_TOPICS.append({
     "badge": {"label": "Skills", "section": "skills"},
 })
 GAPS_META["settings-row-edit"] = {"title": "Editing an item in Settings", "path": "Settings, Skills, Your skills"}
+GAPS_TOPICS.append({
+    "id": "persona-draft",
+    "keywords": ("generate a persona", "draft a persona", "make a persona", "create a persona", "write a persona for me", "persona with atlas",
+                 "new persona from a few words"),
+    "body": (
+        "Draft with Atlas makes a persona from a few words, such as a blunt editor who hates adverbs. In Settings, Personas, "
+        "Add your own, type them and press it: it fills in a name and a prompt for you to edit; "
+        "nothing is saved until you press Add persona. Stop ends a draft part way and Undo puts back what the form held. "
+        "With no model connected the draft is put together from your words alone and the form says so."
+    ),
+    "badge": {"label": "Personas", "section": "personas"},
+})
+GAPS_META["persona-draft"] = {"title": "Drafting a persona", "path": "Settings, Personas, Add your own"}
 GAPS_META["writing-guides"] = {"title": "Writing guides", "path": "Settings, Skills, Writing guides; Chat, Use the guide; a document, AI panel"}
 
 

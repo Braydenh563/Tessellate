@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Personas: Draft with Atlas, in Settings, Personas, Add your own, makes a name and a prompt from a few words ("a blunt editor who hates adverbs") for you to edit; nothing is saved until Add persona, Stop ends a draft part way and stops the model, Undo puts the form back, and with no model the draft comes from your words alone and says so. Draft with Atlas for a template shares the Stop and Undo.
 - Settings: Edit opens an item in its own row, with Save and Cancel (Escape too, asking once about unsaved words, and focus goes back to the row): writing guides, skills, templates, personas, what it remembers, what it learned and Adapt to me share one editor (`row-edit.js`). The Add forms only make new items and refuse a name the list has; the undo line names what was edited.
 - Currency: only the rates you change carry the date you give; every other answer, the calculator and the form say "the built-in rates from 1 June 2025", and the form says those are typed in by hand and nothing is fetched. A table already saved keeps its changed rates and their date.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.

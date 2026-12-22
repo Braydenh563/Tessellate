@@ -1080,7 +1080,14 @@
             </div>
             </details>
             <details class="settings-group settings-fold" data-fold-key="personas-add-your-own">
-            <summary><h3 class="inline-h3">Add your own</h3></summary>
+            <summary><h3 class="inline-h3" data-synonyms="draft generate create make persona character voice few words">Add your own</h3></summary>
+            <!-- The owner, 2026-12-22: "option to generate a persona with atlas?" Fills the two fields under it; Add saves. Works with no model
+                 (persona_draft.py `from_words`), so it carries no `data-needs-model`. -->
+            <div class="row draft-row">
+              <input id="persona-words" aria-label="A few words about the persona" type="text" maxlength="200" placeholder="In a few words, e.g. a blunt editor who hates adverbs">
+              <button id="persona-draft" class="ghost small" type="button"
+                title="Draft a name and a voice" aria-description="Atlas writes the name and the prompt into the fields below; nothing is saved until you press Add persona"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Draft with Atlas</button>
+            </div>
             <input id="persona-name" aria-label="Persona name" type="text" maxlength="40" placeholder="Name (e.g. Pirate)">
             <textarea id="persona-prompt" rows="2" maxlength="2000" aria-label="Persona system prompt"
               placeholder="System prompt, e.g. You are a cheerful pirate captain."></textarea>
