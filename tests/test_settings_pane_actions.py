@@ -4,7 +4,7 @@ leftover of INBOX 599: "the Settings pane docks hold only title, index and
 its fold"). Personas, Skills and Templates each make new things, and the
 form that makes one was the last group of a long pane, folded on Skills. Now
 the pane's dock carries "+ New ..." (a ghost: the form's own Add stays the
-page's one filled button), which opens the form, cancels an edit in progress
+page's one filled button), which opens the form
 and puts the cursor in its name field. `scratchpad/ui-sweeps/paneacts.js`
 presses each one at 1440 and 390, light and dark.
 """
@@ -19,9 +19,9 @@ HTML = index_html_text()
 JS = with_pieces("settings-controls.js")
 
 PANES = {
-    "personas": ("persona-name", None, "New persona"),
-    "skills": ("skill-name", "skill-cancel", "New skill"),
-    "templates": ("template-name", "template-cancel", "New template"),
+    "personas": ("persona-name", "New persona"),
+    "skills": ("skill-name", "New skill"),
+    "templates": ("template-name", "New template"),
 }
 
 
@@ -31,7 +31,7 @@ def _section(name: str) -> str:
 
 
 def test_each_making_pane_has_its_new_action_in_its_dock():
-    for pane, (field, cancel, word) in PANES.items():
+    for pane, (field, word) in PANES.items():
         section = _section(pane)
         dock = section[section.index('class="dock settings-pane-title"') :]
         dock = dock[: dock.index('class="dock-actions"') + 600]
@@ -40,8 +40,8 @@ def test_each_making_pane_has_its_new_action_in_its_dock():
         tag = button.group(0)
         assert 'class="ghost small' in tag, f"{pane}: the dock action is a ghost; the form's Add is the filled one"
         assert word in button.group(1)
-        if cancel:
-            assert f'data-cancel="{cancel}"' in tag
+        #: The form holds only a new item's words (an edit is in its own row, row-edit.js), so New has no edit to cancel first.
+        assert "data-cancel" not in tag
         assert f'id="{field}"' in section
 
 

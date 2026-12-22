@@ -236,38 +236,30 @@ def test_the_persona_rows_carry_thinking_words_pre_filled_from_the_builtin() -> 
 
 
 def test_the_editor_has_a_textarea_a_suggest_button_and_client_side_validation() -> None:
-    body = _function(SHEETS, "renderPersonas")
-    assert '"persona-words-box"' in body
-    assert '"Suggest with AI"' in body
-    assert "/personas/suggest-thinking-words" in body
+    editor = _function(SHEETS, "editPersona")
+    assert "Thinking words (one per line, 8 to 40)" in editor
+    assert "after: ({ control }, now) => suggestWords(persona, control, now)" in editor
+    suggest = _function(SHEETS, "suggestWords")
+    assert '"Suggest with AI"' in suggest
+    assert "/personas/suggest-thinking-words" in suggest
     #: The same three rules the backend enforces (PersonaItem, routes_settings.py),
     #: checked here too so a mistake reads as one sentence beside the box
-    #: rather than a raw 422 after Save has already closed the editor.
-    assert "thinkingWords.length < 8 || thinkingWords.length > 40" in body
-    assert 'w.length > 40' in body
-    assert 'w.includes("!")' in body
-    assert "String.fromCharCode(8212)" in body
+    #: rather than a raw 422.
+    wrong = _function(SHEETS, "wordsWrong")
+    assert "words.length < 8 || words.length > 40" in wrong
+    assert "w.length > 40" in wrong
+    assert 'w.includes("!")' in wrong
+    assert "String.fromCharCode(8212)" in wrong
 
 
 def test_save_sends_thinking_words_as_a_plain_array() -> None:
-    body = _function(SHEETS, "renderPersonas")
-    assert "thinking_words: thinkingWords" in body
+    assert "thinking_words: wordsOf(words)" in _function(SHEETS, "editPersona")
 
 
 def test_a_save_failure_is_shown_not_swallowed() -> None:
-    """`savePersonaList` throws on a validation error the client check
-    missed; before this it was an unhandled rejection (a console error, no
-    UI at all) rather than something the person editing the persona could
-    see and fix."""
-    # The closure's indent removed: personas-pane.js is wrapped in one closure (audit row 37a), which added two spaces to every line
-    # and pushed the catch past the 2600-character window; the window measures the handler, not its indent.
-    body = re.sub(r"^  ", "", _function(SHEETS, "renderPersonas"), flags=re.M)
-    save_at = body.index('"Save"')
-    save_block = body[save_at : save_at + 2600]
-    assert "try {" in save_block
-    assert "await savePersonaList(updated);" in save_block
-    assert "catch (error)" in save_block
-    assert "wordsStatus.textContent = error.message" in save_block
+    """`savePersonaList` throws on a validation error the client check missed. The row editor awaits it and says the error in the
+    form, which stays open (tests/test_row_edit_1222.py runs that); so the editor must hand the promise back."""
+    assert "return savePersonaList(" in _function(SHEETS, "editPersona")
 
 
 def test_reduced_motion_re_declares_rather_than_removes_the_transition() -> None:

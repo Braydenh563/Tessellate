@@ -346,13 +346,27 @@ GAPS_TOPICS.append({
         "Writing guides are instructions the AI follows while it writes: four come with the app (Assignment, LaTeX, "
         "Diagram and Meeting notes). Settings, Skills, Writing guides lists them; add your own with a name, when it "
         "applies (a few words, comma separated) and what it asks for. A guide can carry examples, sent only when "
-        "Send the examples too is ticked, since they take room from your notes. Saving a guide with a built-in's name "
-        "replaces it, and Reset brings the built-in back. In Chat, writing a request a guide fits offers Use the "
+        "Send the examples too is ticked, since they take room from your notes. Edit opens a guide in its "
+        "own row, with Save and Cancel; Reset brings a built-in back. In Chat, writing a request a guide fits offers Use the "
         "guide under the box; up to three stay on as chips until you remove them. In a document, the AI panel's "
         "Writing guide picker applies one to an edit."
     ),
     "badge": {"label": "Skills", "section": "skills"},
 })
+#: The owner, 2026-12-22: "there is no way to cancel edits on writing guides in settings".
+GAPS_TOPICS.append({
+    "id": "settings-row-edit",
+    "keywords": ("edit a skill", "edit a persona", "edit a writing guide", "edit a memory", "cancel an edit", "cancel editing",
+                 "discard an edit", "rename a skill", "edit something in settings"),
+    "body": (
+        "Edit on a row in Settings opens that item in its own place in the list: a writing guide, a skill, a persona, a "
+        "template, something it remembers, something it learned or a line under Adapt to me. Save keeps it; Cancel or Escape "
+        "puts the row back, asking first when words would be lost. The Add form under a list only makes new items, "
+        "so a name the list already has is refused there. A saved edit can be undone from its message or Recent changes."
+    ),
+    "badge": {"label": "Skills", "section": "skills"},
+})
+GAPS_META["settings-row-edit"] = {"title": "Editing an item in Settings", "path": "Settings, Skills, Your skills"}
 GAPS_META["writing-guides"] = {"title": "Writing guides", "path": "Settings, Skills, Writing guides; Chat, Use the guide; a document, AI panel"}
 
 

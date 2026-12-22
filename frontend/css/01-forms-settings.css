@@ -4696,21 +4696,6 @@ html.modal-open body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The persona editor's thinking-words field (sheets-selects.js): a label,
-   the textarea (sized by the base `textarea` rule above, so it needs
-   nothing of its own), a hint line, and the status line "Suggest with AI"
-   and Save write validation errors into. */
-.persona-words-label {
-  display: block;
-  margin-top: var(--space-4);
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
-.persona-words-hint,
-.persona-words-status {
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-sm);
-}
 /* Advanced response settings (Settings, Models). One row per sampling knob:
    a label with a badge saying where the value came from, the plain-language
    help, then the slider, its readout and a per-row reset. */

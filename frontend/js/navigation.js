@@ -1843,7 +1843,8 @@ function recordingLive() {
 window.addEventListener("beforeunload", (event) => {
   //: A private chat is gone with its tab (chat-private.js).
   const privateChat = chatConv.private && chatConv.turns.length;
-  if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !privateChat) return;
+  //: Words in a Settings row's editor (row-edit.js) are kept by a tab switch, not by a reload.
+  if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !privateChat && !document.querySelector(".row-editor.is-dirty")) return;
   event.preventDefault();
   event.returnValue = "";
 });

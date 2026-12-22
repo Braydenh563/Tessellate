@@ -943,7 +943,3 @@
   margin: 0;
   font-size: var(--text-sm);
 }
-.adapt-edit {
-  grid-area: text;
-  min-width: 0;
-}

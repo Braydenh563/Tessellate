@@ -25,7 +25,7 @@
 
   //: Draws one item: its words, its why, and a menu with Edit and Remove where the source allows them.
   function adaptItem(source, item, redraw) {
-    const li = document.createElement("li");
+    const li = rowEdit.row(document.createElement("li"), item.id);
     li.className = "entry-item adapt-item";
     const words = document.createElement("p");
     words.className = "adapt-text";
@@ -36,7 +36,7 @@
     const menuRows = [];
     const path = `/adapt/${encodeURIComponent(source.id)}/${encodeURIComponent(item.id)}`;
     if (source.can_edit) {
-      menuRows.push({ label: "ph:pencil-simple Edit", title: "Change these words", run: () => adaptEditing(li, words, item, path, redraw) });
+      menuRows.push({ label: "ph:pencil-simple Edit", title: "Change these words", run: () => adaptEditing(li.parentElement, item, path, redraw) });
     }
     if (source.can_remove) {
       menuRows.push({
@@ -50,33 +50,15 @@
     return li;
   }
 
-  //: The words become a field with Save and Cancel; Enter saves, Escape cancels.
-  function adaptEditing(li, words, item, path, redraw) {
-    const field = document.createElement("input");
-    field.type = "text";
-    field.className = "adapt-edit";
-    field.value = item.text.replace(/ \(off\)$/, "");
-    field.setAttribute("aria-label", "New words");
-    const save = smallButton("Save", "Keep this change", async () => {
-      const text = field.value.trim();
-      if (!text) return;
-      try {
-        await adaptChange("Edit what it learned", "PATCH", path, { text }, redraw);
-      } catch (error) {
-        const note = $("adapt-status");
-        note.textContent = String(error?.message || error);
-        note.classList.remove("hidden");
-      }
-    }, false);
-    const cancel = smallButton("Cancel", "Leave it as it was", () => redraw(), true);
-    field.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") save.click();
-      if (event.key === "Escape") redraw();
+  function adaptEditing(list, item, path, redraw) {
+    rowEdit.open({
+      list,
+      key: item.id,
+      label: "what it learned",
+      title: "Edit what it learned",
+      fields: [{ name: "text", label: "New words", value: item.text.replace(/ \(off\)$/, ""), max: 300, required: "Write the new words, or cancel and press Remove." }],
+      save: ({ text }) => adaptChange("Edit what it learned", "PATCH", path, { text }, redraw),
     });
-    words.replaceWith(field);
-    li.querySelector(".menu-wrap")?.remove();
-    li.append(save, cancel);
-    field.focus();
   }
 
   function adaptSection(source, redraw) {
@@ -104,7 +86,8 @@
     }
     const list = document.createElement("ul");
     list.className = "entry-list";
-    for (const item of source.items) list.appendChild(adaptItem(source, item, redraw));
+    list.dataset.rowList = `adapt-${source.id}`;
+    rowEdit.fill(list, source.items.map((item) => adaptItem(source, item, redraw)));
     group.appendChild(list);
     return group;
   }

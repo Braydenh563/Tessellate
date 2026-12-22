@@ -1017,9 +1017,12 @@
     const has = new Set(next.map(keyOf));
     const added = next.filter((item) => !had.has(keyOf(item)));
     const removed = old.filter((item) => !has.has(keyOf(item)));
+    const where = settingName(change.key).toLowerCase(); // below: one item edited in its row, or "Skills: 1 item to 1 item"
+    const was = new Set(old.map((item) => JSON.stringify(item)));
+    const [edited, second] = old.length === next.length ? next.filter((item) => !was.has(JSON.stringify(item))) : [];
+    if (edited && !second) return added.length ? `Renamed ${nameOf(removed[0])} to ${nameOf(edited)} in ${where}` : `Edited ${nameOf(edited)} in ${where}`;
     if (added.length + removed.length !== 1) return "";
     const [item] = added.length ? added : removed;
-    const where = settingName(change.key).toLowerCase();
     if (change.key === "disabled_tools") return `${added.length ? "Turned off" : "Turned on"} ${nameOf(item)}`;
     return `${added.length ? "Added" : "Removed"} ${nameOf(item)} ${added.length ? "to" : "from"} ${where}`;
   }

@@ -1,4 +1,4 @@
-// personas-pane.js: Settings, Personas (the built-in and custom persona list with inline edit), moved out of sheets-selects.js on 2026-10-12 for the boot gzip budget. Drawn when the pane opens and awaited or ignored by every caller: `LAZY_ENTRY_POINTS.personasPane` (app.js) stands in. `personaEditing`, `builtinPersonas` and `personaNamesNow` stay in sheets-selects.js.
+// personas-pane.js: Settings, Personas (the built-in and custom persona list with inline edit), moved out of sheets-selects.js on 2026-10-12 for the boot gzip budget. Drawn when the pane opens and awaited or ignored by every caller: `LAZY_ENTRY_POINTS.personasPane` (app.js) stands in. `builtinPersonas` stays in sheets-selects.js; the inline edit is row-edit.js's.
 
 //: The names the pickers offer, from what is already in memory.
 (() => {
@@ -14,6 +14,88 @@
     });
     await renderPersonas();
     personaOptions();
+  }
+
+  //: **Thinking words: one per line, the plain-text shape the backend itself stores
+  //: them in** (`PersonaItem.thinking_words`), rather than comma-separated, since a
+  //: phrase can itself contain a comma ("Reading, then re-reading" is a fine
+  //: thinking word). Left empty means "use the default list, or this built-in's own".
+  function wordsOf(text) {
+    return text.split("\n").map((w) => w.trim()).filter(Boolean);
+  }
+
+  //: The backend's own rule (`PersonaItem._bounded_thinking_words`), checked here
+  //: too so a mistake reads as one clear sentence beside the box.
+  function wordsWrong(text) {
+    const words = wordsOf(text);
+    if (words.length && (words.length < 8 || words.length > 40)) {
+      return `${nounCount(words.length, "word")}: use 8 to 40, or leave it empty for the default list.`;
+    }
+    const tooLong = words.find((w) => w.length > 40);
+    if (tooLong) return `"${tooLong}" is longer than 40 characters.`;
+    //: Built from its code point, not typed literally: this file is
+    //: itself swept for the character by `tests/test_no_em_dashes.py`.
+    const emDash = String.fromCharCode(8212);
+    const badWord = words.find((w) => w.includes("!") || w.includes(emDash));
+    return badWord ? `"${badWord}": no exclamation marks or em dashes.` : "";
+  }
+
+  //: "Suggest with AI" under the thinking words: about sixteen, put in the box to be edited, never saved.
+  function suggestWords(persona, wordsBox, now) {
+    const wrap = Object.assign(document.createElement("div"), { className: "row" });
+    const said = Object.assign(document.createElement("span"), { className: "status" });
+    said.setAttribute("role", "status");
+    const suggest = smallButton("Suggest with AI", "Ask the local model for about sixteen, in this persona's voice", async () => {
+      suggest.disabled = true;
+      setLabel(said, "ph:spin Asking the model…");
+      try {
+        const prompt = now().prompt || persona.prompt;
+        const reply = await apiJson("/personas/suggest-thinking-words", { method: "POST", body: JSON.stringify({ name: persona.name, prompt }) });
+        if (reply.thinking_words?.length) {
+          wordsBox.value = reply.thinking_words.join("\n");
+          wordsBox.dispatchEvent(new Event("input", { bubbles: true }));
+          said.textContent = `${reply.thinking_words.length} suggested. Edit any of them, then Save.`;
+        } else {
+          said.textContent = "The model didn't suggest any this time. Try again, or write your own.";
+        }
+      } catch (error) {
+        said.textContent = error.message || "Couldn't reach the model.";
+      } finally {
+        suggest.disabled = false;
+      }
+    });
+    wrap.append(suggest, said);
+    return wrap;
+  }
+
+  function editPersona(persona) {
+    rowEdit.open({
+      list: $("persona-list"),
+      key: persona.name,
+      label: `the “${persona.name}” persona`,
+      title: `Edit ${persona.name}`,
+      fields: [
+        { name: "prompt", label: "How this persona speaks and works", value: persona.prompt, rows: 5, max: 2000, required: "A persona needs its prompt." },
+        {
+          name: "words",
+          label: "Thinking words (one per line, 8 to 40)",
+          value: (persona.thinkingWords || []).join("\n"),
+          rows: 6,
+          hint: "Shown beside the thinking dots while this persona answers. Leave empty to use the default list.",
+          after: ({ control }, now) => suggestWords(persona, control, now),
+        },
+      ],
+      check: ({ words }) => {
+        const wrong = wordsWrong(words);
+        return wrong && [wrong, "words"];
+      },
+      save: ({ prompt, words }) => {
+        const next = { name: persona.name, prompt, thinking_words: wordsOf(words) };
+        const before = (prefsCache && prefsCache.personas) || [];
+        const at = before.findIndex((p) => p.name === persona.name);
+        return savePersonaList(at < 0 ? [...before, next] : before.with(at, next));
+      },
+    });
   }
 
   //: `read`: the Settings section's GET of the preferences already on its way (renderPrefs), so the pane does not
@@ -32,7 +114,6 @@
     clearSkeletons(list);
     const custom = (prefsCache && prefsCache.personas) || [];
     const overrides = new Map(custom.map((p) => [p.name, p]));
-    list.replaceChildren();
 
     const rows = [
       ...Object.keys(builtinPersonas()).map((name) => ({
@@ -55,129 +136,9 @@
     renderDashboardPersonaSelect(rows.map((p) => p.name));
 
     const faces = [];
+    const drawn = [];
     for (const persona of rows) {
-      const li = document.createElement("li");
-
-      if (personaEditing === persona.name) {
-        // Inline editor: prompt, thinking words, save/cancel.
-        const textarea = document.createElement("textarea");
-        textarea.rows = 3;
-        textarea.value = persona.prompt;
-
-        //: **Thinking words: one per line, the plain-text shape the backend
-        //: itself stores them in** (`PersonaItem.thinking_words`), rather than
-        //: comma-separated, since a phrase can itself contain a comma
-        //: ("Reading, then re-reading" is a fine thinking word). Left empty
-        //: means "use the default list, or this built-in's own", named in
-        //: the hint below rather than guessed at from a blank box.
-        const wordsLabel = document.createElement("label");
-        wordsLabel.className = "persona-words-label";
-        wordsLabel.textContent = "Thinking words (one per line, 8 to 40)";
-        const wordsHint = document.createElement("p");
-        wordsHint.className = "muted persona-words-hint";
-        wordsHint.textContent =
-          "Shown beside the thinking dots while this persona answers. Leave empty to use the default list.";
-        const wordsBox = document.createElement("textarea");
-        wordsBox.className = "persona-words-box";
-        wordsBox.rows = 6;
-        wordsBox.value = (persona.thinkingWords || []).join("\n");
-        const wordsStatus = document.createElement("p");
-        wordsStatus.className = "muted persona-words-status";
-
-        const suggestBtn = smallButton(
-          "Suggest with AI",
-          "Ask the local model for about sixteen, in this persona's voice",
-          async () => {
-            suggestBtn.disabled = true;
-            setLabel(wordsStatus, "ph:spin Asking the model…");
-            try {
-              const promptNow = textarea.value.trim() || persona.prompt;
-              const reply = await apiJson("/personas/suggest-thinking-words", {
-                method: "POST",
-                body: JSON.stringify({ name: persona.name, prompt: promptNow }),
-              });
-              if (reply.thinking_words && reply.thinking_words.length) {
-                wordsBox.value = reply.thinking_words.join("\n");
-                wordsStatus.textContent = `${reply.thinking_words.length} suggested. Edit any of them, then Save.`;
-              } else {
-                wordsStatus.textContent = "The model didn't suggest any this time. Try again, or write your own.";
-              }
-            } catch (error) {
-              wordsStatus.textContent = error.message || "Couldn't reach the model.";
-            } finally {
-              suggestBtn.disabled = false;
-            }
-          }
-        );
-
-        const row = document.createElement("div");
-        row.className = "row";
-        row.appendChild(
-          smallButton(
-            "Save",
-            "",
-            async () => {
-              const prompt = textarea.value.trim();
-              if (!prompt) return;
-              const thinkingWords = wordsBox.value
-                .split("\n")
-                .map((w) => w.trim())
-                .filter(Boolean);
-              //: The backend's own rule (`PersonaItem._bounded_thinking_words`),
-              //: checked here too so a mistake reads as one clear sentence
-              //: beside the box instead of a raw 422 from a save that has
-              //: already closed the editor.
-              if (thinkingWords.length && (thinkingWords.length < 8 || thinkingWords.length > 40)) {
-                wordsStatus.textContent = `${nounCount(thinkingWords.length, "word")}: use 8 to 40, or leave it empty for the default list.`;
-                return;
-              }
-              const tooLong = thinkingWords.find((w) => w.length > 40);
-              if (tooLong) {
-                wordsStatus.textContent = `"${tooLong}" is longer than 40 characters.`;
-                return;
-              }
-              //: Built from its code point, not typed literally: this file is
-              //: itself swept for the character by `tests/test_no_em_dashes.py`.
-              const emDash = String.fromCharCode(8212);
-              const badWord = thinkingWords.find((w) => w.includes("!") || w.includes(emDash));
-              if (badWord) {
-                wordsStatus.textContent = `"${badWord}": no exclamation marks or em dashes.`;
-                return;
-              }
-              const updated = custom.filter((p) => p.name !== persona.name);
-              updated.push({ name: persona.name, prompt, thinking_words: thinkingWords });
-              try {
-                await savePersonaList(updated);
-                personaEditing = null;
-              } catch (error) {
-                //: **Neither field is touched, and the editor stays open.**
-                //: `renderPersonas()` (what `savePersonaList` calls on success)
-                //: rebuilds this whole `<li>` from scratch, so calling it here
-                //: too, on a failure, would throw away `textarea`/`wordsBox`
-                //: and everything just typed into them along with the error
-                //: it was meant to explain: a validation mistake would both
-                //: fail to save and lose the edit. `personaEditing` was never
-                //: cleared (only after `savePersonaList` succeeds, above), so
-                //: nothing else that might re-render meanwhile mistakes this
-                //: for a closed editor either.
-                wordsStatus.textContent = error.message || "Couldn't save.";
-              }
-            },
-            false
-          )
-        );
-        row.appendChild(
-          smallButton("Cancel", "", () => {
-            personaEditing = null;
-            renderPersonas();
-          })
-        );
-        li.append(chip(persona.name), textarea, wordsLabel, wordsBox, wordsHint, suggestBtn, wordsStatus, row);
-        list.appendChild(li);
-        setTimeout(() => textarea.focus(), 0);
-        continue;
-      }
-
+      const li = rowEdit.row(document.createElement("li"), persona.name);
       const row = document.createElement("div");
       row.className = "entry-meta persona-row";
       //: Each persona its own mark, so a list of them is told apart at a
@@ -200,10 +161,7 @@
       const actions = document.createElement("span");
       actions.className = "entry-actions";
       actions.appendChild(
-        smallButton("Edit", "Edit this persona's prompt", () => {
-          personaEditing = persona.name;
-          renderPersonas();
-        })
+        rowEdit.button("Edit this persona's prompt", () => editPersona(persona))
       );
       if (persona.builtin && persona.overridden) {
         actions.appendChild(
@@ -221,8 +179,9 @@
         );
       }
       li.append(row, actions);
-      list.appendChild(li);
+      drawn.push(li);
     }
+    rowEdit.fill(list, drawn);
     //: **The faces after the rows' frame** (INBOX 1696 f): a new face is measured where it is drawn, and measured
     //: straight after the rows were written it paid the page's style and layout (89 to 113 ms forced at 4x CPU).
     //: One a frame: a new face is 15 to 30 ms at 4x on its own, so five in one task were a long one again. The face fills its holder: 36 on desktop, 44 on a phone (L-chat-523).

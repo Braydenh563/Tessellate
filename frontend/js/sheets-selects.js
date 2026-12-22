@@ -1344,8 +1344,6 @@ function builtinPersonas() {
   };
 }
 
-let personaEditing = null; // name currently in inline-edit mode
-
 //: "Same as Chat" follows Chat's picker, so its face does too.
 document.addEventListener("change", (event) => {
   if (event.target?.id === "persona-select") paintDashboardPersonaMark();

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings: Edit opens an item in its own row, with Save and Cancel (Escape too, asking once about unsaved words, and focus goes back to the row): writing guides, skills, templates, personas, what it remembers, what it learned and Adapt to me share one editor (`row-edit.js`). The Add forms only make new items and refuse a name the list has; the undo line names what was edited.
 - Currency: only the rates you change carry the date you give; every other answer, the calculator and the form say "the built-in rates from 1 June 2025", and the form says those are typed in by hand and nothing is fetched. A table already saved keeps its changed rates and their date.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).

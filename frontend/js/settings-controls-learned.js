@@ -274,6 +274,7 @@
     const li = document.createElement("li");
     li.className = "entry-item learned-row";
     li.dataset.factId = String(fact.id);
+    rowEdit.row(li, fact.id);
 
     const head = document.createElement("div");
     head.className = "row align-center learned-row-head";
@@ -369,7 +370,7 @@
     learnedTotal = Number(data.total) || 0;
     learnedSelected.clear();
     syncLearnedSelectbar();
-    list.replaceChildren(...data.items.map(learnedRow));
+    rowEdit.fill(list, data.items.map(learnedRow));
     if (empty) empty.classList.toggle("hidden", data.items.length > 0 || Boolean(q) || Boolean(kind));
     if (count) {
       if (!learnedTotal) count.textContent = q || kind ? "Nothing matches." : "";
@@ -388,30 +389,18 @@
     $("learned-pager")?.classList.toggle("hidden", learnedTotal <= LEARNED_PAGE);
   }
 
-  async function learnedEdit(fact) {
-    //: `promptDialog`, the app's one text dialog, rather than an inline
-    //: textarea grown in the row: standing order 11, new UI comes from the
-    //: recipe index. Its field is one line, which suits a derived claim (20 to
-    //: 300 characters by `facts.MIN_SENTENCE_CHARS`/`MAX_SENTENCE_CHARS`).
-    const next = await promptDialog("What should this say?", fact.text, { confirmLabel: "Save" });
-    //: Empty is Cancel here, the way it is at every other `promptDialog` call
-    //: site in the app: the dialog resolves with `""` for Cancel, for Escape
-    //: and for a backdrop click alike, so a caller that treated empty as a
-    //: value would answer a cancelled dialog with an error toast. Clearing the
-    //: box and pressing Save therefore also does nothing, which is right:
-    //: deleting a fact is the button next to this one.
-    if (!next.trim() || next.trim() === fact.text.trim()) return;
-    try {
-      await apiJson(`/learned/${fact.id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ text: next.trim() }),
-      });
-      pushRequestUndo("Edited a learned claim", `/learned/${fact.id}`, "PATCH", { text: fact.text }, { text: next.trim() }, () => renderLearnedList());
-      toast(voiceLine("done", "Saved. No later run will overwrite it"));
-      renderLearnedList();
-    } catch (error) {
-      toast(error.message, true);
-    }
+  function learnedEdit(fact) {
+    rowEdit.open({
+      list: $("learned-list"),
+      key: fact.id,
+      label: "this claim",
+      title: "Correct what this says",
+      fields: [
+        { name: "text", label: "What it should say", value: fact.text, rows: 2, max: 300, required: "Write what it should say, or cancel and press Delete.", hint: "No later run overwrites words you wrote." },
+      ],
+      save: ({ text }) => rowEdit.undoable("this claim", (words) =>
+        apiJson(`/learned/${fact.id}`, { method: "PATCH", body: JSON.stringify({ text: words }) }).then(renderLearnedList), fact.text, text),
+    });
   }
 
   async function learnedReset(fact) {

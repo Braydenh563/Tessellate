@@ -78,7 +78,6 @@
  "notes-list.js::renderNoteText": 158,
  "notifications.js::openNotifications": 225,
  "palette.js::cmdPaletteAsk": 533,
- "personas-pane.js::renderPersonas": 211,
  "phone-shell.js::openSheet": 196,
  "quick-access.js::quickAccessManage": 280,
  "reply-calc-panes.js::replyCalcWorkPane": 165,

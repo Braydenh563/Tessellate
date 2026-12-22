@@ -553,10 +553,7 @@
   }
   //: Where a line came from, on every row (L-chat-847): the date stays in the tooltip.
   function memoryOrigin(pref) {
-    const origin = document.createElement("span");
-    origin.className = "memory-proposed-tag";
-    origin.textContent = pref.provenance || "";
-    return origin;
+    return Object.assign(document.createElement("span"), { className: "memory-proposed-tag", textContent: pref.provenance || "" });
   }
   function memoryBudgetLine(data) {
     const live = data.preferences.filter((p) => p.active && !p.proposed);
@@ -566,6 +563,18 @@
     if (count("recall")) parts.push(`${count("recall")} recalled when a question applies`);
     if (count("archive")) parts.push(`${count("archive")} archived, never sent`);
     return `${parts.join(", ")}.`;
+  }
+
+  function editMemory(pref) {
+    rowEdit.open({
+      list: $("memory-list"),
+      key: pref.id,
+      label: "this instruction",
+      title: "Edit this instruction",
+      fields: [{ name: "content", label: "What Atlas should always do", value: pref.content, max: 200, required: "Write what it should do, or cancel and press Forget." }],
+      save: ({ content }) => rowEdit.undoable("this instruction", (words) =>
+        apiJson(`/memory/${pref.id}`, { method: "PATCH", body: JSON.stringify({ content: words }) }).then(renderMemorySettings), pref.content, content),
+    });
   }
 
   async function renderMemorySettings() {
@@ -599,14 +608,13 @@
       ...data.preferences.filter((p) => !p.proposed),
     ];
 
-    list.replaceChildren(
-      ...ordered.map((pref) => {
-        const row = document.createElement("div");
-        row.className =
-          "memory-row" + (pref.proposed ? " is-proposed" : pref.active ? "" : " is-off");
+    rowEdit.fill(
+      list,
+      ordered.map((pref) => {
+        const row = rowEdit.row(document.createElement("div"), pref.id);
+        row.className = "memory-row" + (pref.proposed ? " is-proposed" : pref.active ? "" : " is-off");
 
-        const text = document.createElement("span");
-        text.className = "memory-text";
+        const text = Object.assign(document.createElement("span"), { className: "memory-text" });
         text.textContent = pref.content;
         text.title = pref.created_at
           ? `Saved ${whenText(new Date(pref.created_at))}`
@@ -694,7 +702,7 @@
           renderMemorySettings();
         });
 
-        row.append(text, memoryOrigin(pref), memoryTierMenu(pref, renderMemorySettings), toggle, remove);
+        row.append(text, memoryOrigin(pref), memoryTierMenu(pref, renderMemorySettings), rowEdit.button("Change these words", () => editMemory(pref)), toggle, remove);
         return row;
       })
     );
