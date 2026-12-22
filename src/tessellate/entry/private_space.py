@@ -348,6 +348,9 @@ def unseal_space_members(session: Session, space_id: str) -> int:
     owned = _not_privately_noted(session, _owned_rows(session, space_id))
     for row in owned:
         unseal_row(row)
+    for row in owned:
+        if isinstance(row, database.Contact):
+            importlib.import_module("tessellate.repo.contacts").relink_own_entity(session, row)
     _seal_files(owned, False)
     private_files.read_after_commit(session, owned)
     return count + sum(int(unseal_document(session, document)) for document in documents)

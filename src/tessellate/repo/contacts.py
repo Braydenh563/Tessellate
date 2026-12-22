@@ -154,6 +154,7 @@ def _link_entity(session: Session, contact: Contact, entity_id: int | None) -> N
     """Point the contact at its person: the entity asked for, else the one the notes call it, else a new
     person entity, unless the contact is private (a private name is never copied out of its sealed row)."""
     if entity_id is not None:
+        contact.made_entity_id = None
         entity = _survivor(session, session.get(Entity, entity_id))
         if entity is None:
             raise NotFound("That name could not be found.")
@@ -172,22 +173,36 @@ def _link_entity(session: Session, contact: Contact, entity_id: int | None) -> N
         made = Entity(name=contact.name, kind="person", model="local")
         session.add(made)
         session.flush()
-        contact.entity_id = made.id
+        contact.entity_id = contact.made_entity_id = made.id
 
 
 def drop_own_entity(session: Session, contact: Contact) -> None:
-    """A contact being sealed takes back the person it made: the entity table is plain. One the notes name (a mention,
-    or another name merged into it) stays, since its name came from them."""
-    if contact.entity_id is None:
-        return
-    ids = list(_merged_into(session, [contact.entity_id]))
-    if len(ids) > 1 or session.scalar(select(EntityMention.entry_id).where(EntityMention.entity_id.in_(ids)).limit(1)) is not None:
+    """A contact being sealed takes back the person it made, because the entity table is plain: only one this
+    contact created, untouched since (same name, no other name, still a person, nothing merged either way), named by
+    no note and held by no other contact in any space. Anything else was there before or is someone's work: it stays."""
+    if contact.entity_id is None or contact.made_entity_id != contact.entity_id:
         return
     entity = session.get(Entity, contact.entity_id)
+    if entity is None or entity.name != contact.name or entity.aliases or entity.kind != "person" or entity.merged_into:
+        return
+    if len(_merged_into(session, [entity.id])) > 1:
+        return
+    if session.scalar(select(EntityMention.entry_id).where(EntityMention.entity_id == entity.id).limit(1)) is not None:
+        return
+    with database.impersonate_workspace(session, ""):
+        other = session.scalar(select(Contact.id).where(Contact.entity_id == entity.id, Contact.id != contact.id).limit(1))
+    if other is not None:
+        return
     contact.entity_id = None
     session.flush()
-    if entity is not None:
-        session.delete(entity)
+    session.delete(entity)
+
+
+def relink_own_entity(session: Session, contact: Contact) -> None:
+    """Readable again: the person sealing took back is linked (or made) once more."""
+    if contact.entity_id is None and contact.made_entity_id is not None:
+        contact.made_entity_id = None
+        _link_entity(session, contact, None)
 
 
 def _merged_into(session: Session, entity_ids: list[int]) -> dict[int, int]:
@@ -446,7 +461,7 @@ def update(session: Session, contact: Contact, changes: dict) -> Contact:
         contact.fields = json.dumps(clean_fields(changes["fields"]))
     if "entity_id" in changes:
         if changes["entity_id"] is None:
-            contact.entity_id = None
+            contact.entity_id = contact.made_entity_id = None
         else:
             _link_entity(session, contact, int(changes["entity_id"]))
     contact.updated_at = _now()
@@ -475,6 +490,8 @@ def set_private(session: Session, contact: Contact, private: bool) -> Contact:
             seal_row(item, every_column=True)
         else:
             unseal_row(item)
+    if not private:
+        relink_own_entity(session, contact)
     contact.updated_at = _now()
     session.flush()
     _log(session, "edited", contact, "private" if private else "ordinary")
