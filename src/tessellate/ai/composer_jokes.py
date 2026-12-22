@@ -75,7 +75,7 @@ def context_facts(view: composer.NoteView) -> list[Fact]:
         return [Fact(view, s, "Joke", s.text.strip().rstrip("."), "") for s in view.sentences]
     whole = " ".join(s.text.strip() for s in view.sentences)
     head = _PREFIX.match(whole)
-    label = head.group(1).strip() if head else "Joke"
+    label = head.group(1).strip() if head else "Joke" if context_note(view) else ""
     body = head.group(2) if head else whole
     return [Fact(view, view.sentences[0], label, body.strip().rstrip("."), "")] if view.sentences else []
 

@@ -530,11 +530,17 @@ def _at(window: tuple | None) -> str:
     return f"@{window[0].isoformat()}..{window[1].isoformat()}" if window else ""
 
 
+#: "How many notes mention Harbor" counts the word, wherever it is written; the tag of that name is on fewer (audit 1222).
+_MENTIONS = re.compile(r"\b(?:mention\w*|contain\w*|refer(?:s|ring)? to|talk(?:s|ing)? about|say|says|saying)\b")
+
+
 def _named_count(text: str, session: Session) -> StatAnswer | None:
     """"How many travel notes" / "how many notes are in Work": the count for
     one category or tag the question names, or None when it names neither.
     A window in the question ("gym notes this month") counts only the notes
     written in it."""
+    if _MENTIONS.search(text):
+        return None
     window = _window(text)
     in_window = (lambda q: q.where(Entry.created_at >= window[0], Entry.created_at <= window[1])) if window else (lambda q: q)
     said = f" {window[2]}" if window else ""
@@ -577,8 +583,10 @@ def _mention_count(text: str, session: Session) -> StatAnswer | None:
 
 #: "notes have the word Lisbon", "notes contain Lisbon", "notes with the phrase X".
 _HOLDING = re.compile(
-    r"\bnotes?\b(?: (?:do |did )?(?:i|we|you)(?: (?:write|make|take|add|save))?)? (?:have|has|contains?|holds?|with|including|containing)(?:(?: (?:the|a))? (?:words?|terms?|phrases?)| (?!(?:the|a|an|any|no|tags?|categor\w+|links?|images?|checklists?|tasks?|titles?)\b)) ?([a-z0-9][\w'-]{1,29})$"
+    r"\bnotes?\b(?: (?:do |did )?(?:i|we|you)(?: (?:write|make|take|add|save))?)? (?:have|has|contains?|holds?|with|including|containing|mention(?:s|ed|ing)?|refers? to|talks? about)(?:(?: (?:the|a))? (?:words?|terms?|phrases?)| (?!(?:the|a|an|any|no|tags?|categor\w+|links?|images?|checklists?|tasks?|titles?)\b)) ?([a-z0-9][\w'-]{1,29})$"
 )
+#: "How many notes mention oat milk": a name of a few words, never two joined by "and" nor a place or time after it.
+_MENTIONING = re.compile(r"\bnotes?\b (?:mention(?:s|ed|ing)?|contains?) (?:(?:the|a|an|my) )?([a-z0-9][\w'-]*(?: (?!(?:and|or|in|on|from|since|before|after|about|but|with|this|last)\b)[\w'-]+){1,3})$")
 #: "Sara comes up in how many notes", "in how many notes does Sara appear": the same count as "how many notes mention Sara" (R3-35).
 _COMES_UP = re.compile(r"^(?:([a-z0-9][\w'-]{1,29}) (?:comes|come|shows|appears|turns) up in how many notes|in how many notes (?:does|do) ([a-z0-9][\w'-]{1,29}) (?:come up|appear|show up|get mentioned))$")
 
@@ -613,7 +621,7 @@ def _held_word(text: str, message: str) -> str:
     if quoted:
         return quoted
     flat = " ".join(text.split()).rstrip(" ?.!")
-    found = _HOLDING.search(flat) or _COMES_UP.match(flat)
+    found = _HOLDING.search(flat) or _MENTIONING.search(flat) or _COMES_UP.match(flat)
     word = (found.group(1) or found.group(2) if found and found.re is _COMES_UP else found.group(1)) if found else ""
     if not word or _counted_word(word):
         return ""
@@ -623,9 +631,11 @@ def _held_word(text: str, message: str) -> str:
 
 
 def _mention_of(word: str, session: Session) -> StatAnswer:
-    """How many notes hold `word`, said as that and never as the total."""
+    """How many notes hold `word`, said as that and never as the total; a name every note writes with a capital is said with it ("Tokyo")."""
     said = re.compile(rf"(?<!\w){re.escape(word)}(?:s|es)?(?!\w)", re.I)
-    n = sum(1 for body in session.scalars(_visible(select(Entry.content))) if said.search(body or ""))
+    held = [m for body in session.scalars(_visible(select(Entry.content))) if (m := said.search(body or ""))]
+    written = {m.group(0)[: len(word)] for m in held}
+    n, word = len(held), min(written) if written and not any(w.islower() for w in written) else word
     said_n = f"{_plural(n, 'note')} mention{'s' if n == 1 else ''} {word}." if n else f"None of your notes mention {word}."
     return StatAnswer("mention-count", said_n, [{"label": word, "count": n}])
 

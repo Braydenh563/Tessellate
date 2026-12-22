@@ -148,6 +148,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat help: says Ask, and that Agent needs a model (or the Needle extra, for the app's own tools only).
 - Models: a model that only makes search numbers is no longer offered, or accepted, as the chat, background, image, text-reading or feature model; the pickers say "As in Settings" for the model they follow.
 - Chat: a long answer is read from its start; the thread follows it only until your question reaches the top, with Jump to latest for the rest.
+- Composer: "which tiles are the most expensive", "my cheapest subscription" and "what will the tiles cost if I pick zellige" are read from the prices inside one note.
+- Composer: "how many nights in Japan" counts the trip's dates, and "how many people does the soup feed" is the note's "Serves 4".
+- Composer: "is my blood pressure going down" compares the oldest reading with the newest, whatever days they were written.
+- Composer: "what decisions have I made" also lists notes titled "Decision: ..." and "We chose X because ...", and "which notes have no category" lists them.
+- Composer: "find the note about X" finds the note, not a board, and "how do you say thank you in Portuguese" is no longer taken as thanks.
+- Composer: "which people are in my notes" and "list everyone I mention" list the people found in your notes.
+- Composer: "how many notes mention Harbor" counts the notes with the word, not the ones with the tag.
+- Composer: "what's on my reading list" gives the whole list, and "is the pricing page done" says yes or no when a note says so.
+- Composer: a right answer no longer ends with a line that doubts it (no note mentions "distance", "your notes do not say what would happen", "just the one note mentions that").
+- Composer: a recipe step is not given a day ("Simmer 25 minutes on 12 November"), and a quoted line ends before the note's name begins.
+- Composer: names and titles in a list keep their capitals, one flashcard is "one flashcard", and a note is labelled a joke only when it is one.
+- Composer: the gap between two prices over a thousand is right ($52,800, not $53).
+- Composer: a vague ask is no longer answered "Cool how?".
+- Reminders: a table of your reminders has the day each one is due.
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
 - Dashboard: changing the theme or accent keeps the constellation on the category you were looking at.
 - Dashboard: when the notes behind the stars don't load, the constellation offers Retry; a notebook of private notes is no longer told they failed to load.
