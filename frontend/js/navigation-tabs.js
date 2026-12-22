@@ -1,6 +1,17 @@
 // navigation-tabs.js: tab switching and skeletons, out of navigation.js (L-world-class-914 size cap).
 // Classic script, loaded right after navigation.js, so top-level order is unchanged.
 
+//: The one wait with no shape to draw (DESIGN.md, "Loading, one family"): the ring and what is coming, centred in
+//: the area it stands in, after a beat so a fast load never flashes it. A list with a known shape uses showSkeletons.
+function loadingLine(label, tag = "p") {
+  const el = document.createElement(tag);
+  el.className = "loading-line";
+  el.setAttribute("role", "status");
+  //: Words a task after insertion: a live region announces a change, not a node born full (1374).
+  setTimeout(() => setLabel(el, `ph:spin ${label}`), 0);
+  return el;
+}
+
 //: **The arriving page takes focus after the frame** (L-general-1107, 1111: `focus()` settles style and layout, and inside
 //: `switchTab` that was the whole arriving page, 49 + 22ms at 4x on a Notes jump from Tasks): checked then, since a field
 //: focused meanwhile keeps it and a tab left meanwhile is not pulled back.

@@ -348,11 +348,14 @@ function finderRenderNothing(results) {
 
 function finderWhyNothing(query) {
   const kind = FINDER_KINDS.find((k) => k.key === finderKind);
-  //: Private notes are never indexed, so an empty answer is not the whole truth when the notebook holds some (W6).
-  const sealed = (finderKind || "note") === "note" && allEntries.some((e) => e.is_private) ? " Private notes are not searched." : "";
+  const sealed = finderSealed() && ` ${finderSealed()}`;
   if (kind) return `No ${kind.many} hold “${query}”.${sealed}`;
   return `No note, document, board, file, bookmark, reminder or chat holds “${query}”, and no part of the app is called that.${sealed}`;
 }
+
+//: Private notes are never indexed, so no answer about notes is the whole truth when the notebook holds some (W6):
+//: beside results as much as without any (b3: a note in an open private space, and "1 result" with no word on it).
+const finderSealed = () => ((finderKind || "note") === "note" && allEntries.some((e) => e.is_private) ? "Private notes are not searched." : "");
 
 async function finderOffer(button, query) {
   const run = finderState.run;
@@ -450,9 +453,10 @@ function finderRender() {
     return;
   }
   if (summary) {
+    const notices = [...finderState.notices, finderSealed()].filter(Boolean);
     summary.textContent = `${finderKind !== "action" && finderState.total > rows.length ? `${rows.length} of ${finderState.total} results` : nounCount(rows.length, "result")}${
       finderState.corrected ? `, showing results for “${finderState.corrected}”` : ""
-    }${finderState.notices.length ? `. ${finderState.notices.join(" ")}` : ""}`;
+    }${notices.length ? `. ${notices.join(" ")}` : ""}`;
   }
   const sameSpace = rows.length > 1 && new Set(rows.map((hit) => hit.space || "default")).size === 1;
   const icons = Object.fromEntries(FINDER_KINDS.map((k) => [k.key, k.icon]));

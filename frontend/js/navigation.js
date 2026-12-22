@@ -1843,6 +1843,7 @@ function recordingLive() {
 window.addEventListener("beforeunload", (event) => {
   //: A private chat is gone with its tab (chat-private.js).
   const privateChat = chatConv.private && chatConv.turns.length;
+  if (lockedByHand && !recordingLive()) return; //: Lock sealed the words, then loads the page afresh (`lockNow`)
   if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !privateChat) return;
   event.preventDefault();
   event.returnValue = "";

@@ -114,7 +114,7 @@ MID_TOPICS.extend(
                 "counts what is waiting, with Try now to send it at once. A note "
                 "sent twice is still saved once. An edit left unsaved in a note's "
                 "form is kept on this device too: after a reload or a closed "
-                "window, a message offers Open them to carry on. A document's "
+                "window, a message offers Open them to carry on; a private note's edit is kept sealed with the notebook instead. A document's "
                 "last words before a reload are kept the same way, and Put them "
                 "back returns them when that document opens. On a board, a drawing, shape, card, new note card (a card's arrow or a branch, with its note), "
                 "text box, picture, picture change or move made while the server is away stays put (new ones faded) and is sent once it is back, while the tab is open."

@@ -219,11 +219,11 @@ function pickEntryDialog(message) {
       const served = needle ? noteEngine.literal(noteEngine.pick, needle, paint) : null;
       const items = allEntries
         .filter((e) => !e.is_draft && !e.is_deleted)
-        .filter((e) => !needle || (e.content || "").toLowerCase().includes(needle) || served?.has(e.id))
+        .filter((e) => !needle || (!e.is_private && (e.content || "").toLowerCase().includes(needle)) || served?.has(e.id))
         .slice(0, 40)
         .map((entry) => ({
           icon: "ph:note",
-          label: entry.title || clipText(notePreviewText(entry.content), 200),
+          label: entry.is_private ? "Private note" : entry.title || clipText(notePreviewText(entry.content), 200),
           about: pickerNoteAbout(entry),
           value: entry,
         }));

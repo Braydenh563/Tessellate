@@ -18,7 +18,7 @@ import pytest
 from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
-PANELS = JS / "note-edit-panels.js"
+PANELS = JS / "note-edit-kept.js"
 
 
 def _function(source: str, head: str) -> str:
@@ -45,7 +45,7 @@ def test_every_change_is_kept_and_save_or_cancel_forgets_it():
 def _offer(kept: dict | None, note_content: str, api_error: str | None = None) -> dict:
     source = frontend_text("note-edit-panels.js")
     parts = [
-        _function(source, "function keepNoteEditLocally(draft) {"),
+        _function(source, "function keepNoteEditLocally(draft, now = false) {"),
         _function(source, "function forgetNoteEditLocally() {"),
         _function(source, "async function offerKeptNoteEdit() {"),
     ]
@@ -62,7 +62,7 @@ const prefs = {
 let editingId = null; const appState = { get: () => editingId }; const setEditingNote = (id) => { editingId = id; };
 const toasts = [];
 function toastAction(message, label) { toasts.push([message, label]); }
-const keptEdit = { awaitsUnlock: false };
+const keptEdit = { awaitsUnlock: false, timer: 0 };
 async function apiJson() {
   if (API_ERROR) throw Object.assign(new Error("x"), JSON.parse(API_ERROR));
   return { id: 4, content: NOTE_CONTENT };
@@ -126,8 +126,8 @@ def test_opening_the_note_restores_its_kept_edit_instead_of_wiping_it():
     # Only a form that was open (and confirmed away) drops the kept copy.
     assert "formWasOpen && typeof forgetNoteEditLocally" in opener
     form = frontend_text("note-edit-panels.js")
-    form = form[form.index("function restoreKeptNoteEdit(entry) {") :]
-    form = form[: form.index("\n  }\n")]
+    form = form[form.index("function restoreKeptNoteEdit(entry, discard) {") :]
+    form = form[: form.index("\n}\n")]
     assert "prefs.json(NOTE_EDIT_KEPT" in form
     assert "kept.id !== entry.id" in form
     assert "noteFormDraft = { id: kept.id" in form

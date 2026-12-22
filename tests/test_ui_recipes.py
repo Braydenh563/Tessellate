@@ -9611,7 +9611,7 @@ def test_a_wait_is_the_loading_family_and_arrives_after_a_beat():
     and what is coming, centred, a polite status) or, on a status line that later says the result, the ring in its
     label; never bare "Loading…" words. A placeholder and a loading line arrive after --motion-slow, so a fast load
     never flashes one (the skeleton's every animation list carries the delayed fade, reduced motion included)."""
-    app = (ROOT / "frontend/js/app.js").read_text(encoding="utf-8")
+    app = (ROOT / "frontend/js/navigation-tabs.js").read_text(encoding="utf-8")
     helper = app[app.index("function loadingLine(") :][:400]
     assert 'el.className = "loading-line"' in helper and 'setAttribute("role", "status")' in helper
     assert "setLabel(el, `ph:spin ${label}`)" in helper

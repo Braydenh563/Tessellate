@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 16 | 1 | 7 | 60 | 17 |
-| all | 0 | 36 | 7 | 13 | 232 | 43 |
+| general | 0 | 19 | 1 | 8 | 60 | 20 |
+| all | 0 | 39 | 7 | 14 | 232 | 46 |
 
 ## Dispatch
 
@@ -131,6 +131,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-general-2034** `general` owner-call, M: Vector index: sqlite-vec when the notebook outgrows brute force (parked, measure search p95 first; no separate vector database). From BACKLOG vector index section, triage 2026-12-21. Evidence: docs/roadmap/BACKLOG.md:505, search/chunks.py; owner: not now, measure search p95 first at hundreds of thousands of chunks
+- [ ] **L-general-3170** `general` owner-call, S: A board card shows a private note's words while the vault is open, live and in the board's picture export: mask it as Private note, or keep the board as one of the note's own places. From w-private-1222. Evidence: frontend/js/whiteboard.js:906 fills a card from allEntries, whiteboard-export.js:522 the exported one; 1 of 1 private card readable on an open board
 - [ ] **L-documents-2684** `documents` owner-call, S: [low] Code run: with Python not installed Run is disabled and only its title says why on a phone. Recommend: a press offers the install. From audit b3 code 2026-12-22. Evidence: frontend/js/documents-code-tools.js:567; decided by L-documents-294 (Run disabled, one prompt)
 - [ ] **L-documents-2685** `documents` owner-call, L: [idea] Code run: a notebook object handing a picked CSV, table or tagged notes to JS and Python. Recommend: yes, read-only, picked per run. From audit b3 code 2026-12-22. Evidence: sandbox has no fetch or storage; SQL already reads CSV documents by name
 - [ ] **L-mindmap-2191** `mindmap` owner-call, S: Phone: a large map opens on its root alone; reopen the 1:1 opening decision for narrow screens?. From audit-b2-1222, w-boardhands-1222. Evidence: 390: map with 5 branches of 4 opens at k 1 on its root (95..295), 1 of 26 topics in view (branches x 415); frontend/js/whiteboard-groups.js wbMapFrameScales, owner 2026-12-21 (L-ui-modernisation-480, L-mindmap-52). Recommend: on a phone open a too-big map at k 0.55 with the root toward the left and its first branches in view; fold nothing
@@ -494,3 +495,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-2950** `general` open, S: Numbers you keep: read figures under a heading that names them. From Numbers you keep, step 1. Evidence: "Weight", then "Mon 82.4" and "Tue 82.1" on their own lines, gives no reading; each line has to hold the name
 - [ ] **L-general-2951** `general` open, S: Opening a note from another tab before Notes was ever drawn scrolls past its card. From Numbers you keep, checked in the browser 2026-12-22. Evidence: flashEntry on a fresh load with 69 notes, 1440x900: the card settles at top -187px; the second open lands at 435px
 - [ ] **L-chat-2426** `chat` open, S: The how-to answer for adding a reminder no longer names Magic add: test or help topic to agree. From agent run 1222 (chat missing part). Evidence: tests/test_composer_owner_1017.py::test_a_how_to_in_chat_leads_with_the_sentence_that_answers_it expects 'Magic add'; fails at 0854925459
+- [ ] **L-general-3171** `general` open, M: A lock that another tab made, or a 401, covers and purges this tab but does not load it afresh, because words typed here can no longer be sealed. From w-private-1222. Evidence: frontend/js/settings-wiring.js:287, app.js:271: purge and cover only, no reload; allEntries and the panels' caches stay in memory
+- [ ] **L-general-3172** `general` open, S: A private note, or an edit of one, held while the server is away waits in plain text in this browser until it is sent. From w-private-1222. Evidence: frontend/js/quick-note.js:43 noteOutbox holds the body as typed; vault-unlock.js KEPT_TEXT_KEYS leaves it out
+- [ ] **L-general-3173** `general` open, S: A private note's file name is sent to the paired computer in plain text while its sealed bytes stay home. From w-private-1222. Evidence: src/tessellate/entry/sync_extras.py:260 file_state sends att.filename while the vault is open; file_bytes keeps the sealed bytes home

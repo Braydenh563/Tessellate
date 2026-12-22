@@ -523,11 +523,13 @@ async function apiJson(path, options = {}) {
 //:
 //: `autoSessionOffered`: `/auth/status` said this caller may have one.
 //: `lockedByHand`: the person pressed Lock, so a 401 afterwards must not
-//: quietly start a new session; the next load does (the decision taken).
+//: quietly start a new session; the next load does (the decision taken), but
+//: not the load `lockNow` makes itself (`loadAfresh`, vault-unlock.js; read once).
 //: `vaultOpen`: null until an unlock, the auto-session or the account
 //: answer says; false only when it is known to be locked (store.js).
 let autoSessionOffered = false;
-let lockedByHand = false;
+let lockedByHand = sessionStorage.getItem("locked-by-hand");
+sessionStorage.removeItem("locked-by-hand");
 let autoSessionPending = null;
 //: The open prompt: `{ submit, resolve }`, or null.
 let lockPrompt = null;
@@ -690,10 +692,7 @@ function purgeLockedContent() {
     draftBox.value = "";
   }
   prefs.remove("captureDraft");
-  for (const id of LOCK_PURGE_IDS) {
-    const el = $(id);
-    if (el) el.replaceChildren();
-  }
+  for (const id of LOCK_PURGE_IDS) $(id)?.replaceChildren();
   //: `data-holds-notebook` marks a panel of the notebook's words (1031 DC1).
   for (const el of document.querySelectorAll("[data-holds-notebook]")) {
     el.matches("input, textarea") ? (el.value = "") : el.replaceChildren();
@@ -718,17 +717,17 @@ function purgeLockedContent() {
 
 async function lockNow() {
   //: The typed words are sealed and emptied before the key goes (INBOX 1747, row 22).
-  await typedWords("keep").catch(() => false);
-  try {
-    await api("/auth/lock", { method: "POST" });
-  } catch {
-    /* locking locally regardless */
-  }
+  const kept = await typedWords("keep").catch(() => false);
+  //: Locking locally regardless of the answer.
+  const told = await api("/auth/lock", { method: "POST" }).then(() => true, () => false);
   localStorage.removeItem("token");
   lockedByHand = true;
   vaultOpen = false;
   purgeLockedContent();
   showLockScreen(false);
+  //: Then the page itself goes (`loadAfresh`). Not when that would lose something: words that could
+  //: not be sealed, a recording in hand, or a server that is not there to answer the reload.
+  if (kept && told && !recordingLive()) typedWords("afresh");
 }
 
 // Fades out and removes #boot-splash (index.html): called once, from
@@ -779,7 +778,7 @@ async function initAuth() {
   // Sign-in off, on this computer: straight in, no lock screen. A token
   // still live is kept by the server; a stale one is replaced.
   autoSessionOffered = !!status.auto_session;
-  if (autoSessionOffered) {
+  if (autoSessionOffered && !lockedByHand) {
     const started = await startWithoutPassword();
     if (started) {
       enterWithoutPassword(started);
@@ -1104,17 +1103,6 @@ function spinnerEl() {
   return el;
 }
 
-//: The one wait with no shape to draw (DESIGN.md, "Loading, one family"): the ring and what is coming, centred in
-//: the area it stands in, after a beat so a fast load never flashes it. A list with a known shape uses showSkeletons.
-function loadingLine(label, tag = "p") {
-  const el = document.createElement(tag);
-  el.className = "loading-line";
-  el.setAttribute("role", "status");
-  //: Words a task after insertion: a live region announces a change, not a node born full (1374).
-  setTimeout(() => setLabel(el, `ph:spin ${label}`), 0);
-  return el;
-}
-
 //: A busy button: disabled, `aria-busy`, the ring first. `label` swaps the words meanwhile; off puts back exactly what was there. Idempotent.
 function setBusy(button, busy, label = null) {
   if (!button) return;
@@ -1223,7 +1211,7 @@ const LAZY_MODULES = {
   updates: ["/js/update-dialogs.js"],
   //: With the feature rows it lists (app-features.js).
   appPalette: ["/js/navigation-late.js", "/js/meaning.js", "/js/app-features.js", "/js/palette-notes.js", "/js/palette-utility.js", "/js/palette-objects.js", "/js/app-palette.js"],
-  notePanels: ["/js/notes-list-late.js", "/js/note-cards-late.js", "/js/note-panels.js", "/js/note-edit-panels.js", "/js/note-pick-preview.js"],
+  notePanels: ["/js/notes-list-late.js", "/js/note-cards-late.js", "/js/note-panels.js", "/js/note-edit-kept.js", "/js/note-edit-panels.js", "/js/note-pick-preview.js"],
   attachTo: ["/js/pick-row.js", "/js/attach-to.js"],
   vault: ["/js/vault-unlock.js"],
   //: The one icon and emoji picker, on first use (MINDMAP_PLAN decision 43): see icon-picker.js.
@@ -1342,6 +1330,7 @@ const LAZY_MODULES = {
     "/js/documents-live-table.js",
     "/js/documents-undo.js",
     "/js/documents-surface.js",
+    "/js/documents-kept.js",
     "/js/documents-file-kind.js",
     "/js/documents-export-ops.js",
     "/js/documents-md-actions.js",
@@ -1560,7 +1549,7 @@ const LAZY_ENTRY_POINTS = {
   tour: ["openTour", "renderTourReplay"],
   updates: ["checkForUpdate", "applyUpdateNow", "showSourceUpdatedDialog", "askUpdateChoiceOnce"],
   appPalette: ["openPalette"],
-  notePanels: ["beginOrCompleteLink", "linkCancel", "toggleRelated", "toggleReferences", "toggleFaded", "toggleNoteReminders", "renderEditForm", "richPickerNote"],
+  notePanels: ["beginOrCompleteLink", "linkCancel", "toggleRelated", "toggleReferences", "toggleFaded", "toggleNoteReminders", "renderEditForm", "richPickerNote", "holdDraft", "heldDraft"],
   vault: ["unlockPrivateNotes", "ensureVaultOpen", "typedWords"],
   accountRecovery: ["openForgotPassword", "offerRecoveryKey", "showRecoveryKey", "makeRecoveryKey", "recoveryAccountRow"],
   attachTo: ["renderAttachToBoard", "renderAttachToDocument", "renderNotePickerList"],

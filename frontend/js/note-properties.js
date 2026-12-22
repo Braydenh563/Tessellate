@@ -56,7 +56,7 @@
         body.className = "inbox-body";
         const names = document.createElement("datalist");
         names.id = "prop-note-names";
-        for (const e of (typeof allEntries !== "undefined" ? allEntries : []).slice(0, 300)) {
+        for (const e of (typeof allEntries !== "undefined" ? allEntries : []).filter((e) => !e.is_private).slice(0, 300)) {
           const opt = document.createElement("option");
           opt.value = noteNamePlain(e.title || e.content).slice(0, 80);
           names.appendChild(opt);

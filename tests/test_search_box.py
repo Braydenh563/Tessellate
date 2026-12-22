@@ -277,9 +277,11 @@ def test_a_tag_alone_finds_every_note_it_is_on_not_the_newest_page(client):
 
 def test_search_rows_of_a_private_notes_files_are_removed_at_the_next_start(app_state):
     """SEC-A2: rows indexed before files of private notes were left out are cleared once."""
+    from tessellate.core import crypto, vault
     from tessellate.core.database import Attachment, Entry
     from tessellate.search import index
 
+    vault.set_key(crypto.new_dek())  # a private note's file name is sealed: it is stored with the key held
     with deps.get_db().session() as session:
         private = Entry(content="p", is_private=True)
         plain = Entry(content="q")

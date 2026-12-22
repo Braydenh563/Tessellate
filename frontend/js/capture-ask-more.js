@@ -4,6 +4,20 @@
 // this file. capture-ask.js keeps every `let` and `const` (other files read them), the surface blocks and the functions whose
 // value a caller reads at once (`withTitle`, `announce`, `liveMarkdownRenderer`, `noteTemplateText`, `noteSurfaceIfAny`, `captureNeedsWords`).
 
+// Which page (1-based) a note lands on in the Notes list's *current*
+// filter/sort: the arithmetic half of BACKLOG §77 item 2. "All notes" (no
+// pagination) always answers page 1, since there is only one. Returns null
+// for a note the current filters would hide entirely (a category filter
+// excluding it, say): a page number for a note that isn't in the list
+// would be a lie, not an answer.
+function resolveNotePage(id) {
+  if (notesPageSize === "all") return 1;
+  const order = orderedNotesForCurrentView();
+  const index = order.findIndex(([entry]) => entry.id === id);
+  if (index === -1) return null;
+  return Math.floor(index / Number(notesPageSize)) + 1;
+}
+
 async function loadCaptureDocuments() {
   //: To the end, not the first page: the picker exists to file this note
   //: under *any* document, and a document past the server's page would be

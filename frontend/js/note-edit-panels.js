@@ -219,24 +219,13 @@
     };
   }
 
-  //: A kept edit comes back when its note's form opens (L-general-461); only Save, Cancel or Discard drop it.
-  function restoreKeptNoteEdit(entry) {
-    if (noteFormDraft && noteFormDraft.id === entry.id) return noteFormDraft;
-    const kept = prefs.json(NOTE_EDIT_KEPT, {});
-    const text = withTitle(String(kept.content || "").trim(), kept.title);
-    if (kept.id !== entry.id || text === entry.content || (entry.content.startsWith("---") && entry.content.endsWith(`\n${text}`))) return null;
-    noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category };
-    toastAction("Your unsaved changes to this note were restored.", "Discard them", () => closeNoteForm());
-    return noteFormDraft;
-  }
-
   //: The note edit form, moved from notes-list.js (boot gzip): `entryItem`
   //: reaches it through its stand-in (`LAZY_ENTRY_POINTS.notePanels`), and the
   //: bundle is fetched a few seconds after boot so the first Edit is not a wait.
   //: The form edits the whole text, never a list row's preview (INBOX 1525): an open from a clipped row, or a list
   //: reload while editing, hands it a row with a part. Every way into the form comes here, so the read is here only. A clipped row restores nothing yet (L-general-461).
   function renderEditForm(li, entry) {
-    const draft = entry.content_truncated ? null : restoreKeptNoteEdit(entry);
+    const draft = entry.content_truncated ? null : restoreKeptNoteEdit(entry, closeNoteForm);
     noteFormDirty = Boolean(draft);
     if (entry.content_truncated) return fullEntry(entry.id).then((whole) => renderEditForm(li, whole), (error) => (toast(error.message, true), closeNoteForm()));
     //: **A title field, as Capture has** (INBOX 432: renaming a note meant
@@ -409,7 +398,7 @@
     drawCategoryChip();
     categorySelect.addEventListener("change", drawCategoryChip);
     const keepDraft = () => {
-      noteFormDraft = { id: entry.id, title: titleInput.value, content: textarea.value, tags: tagsInput.value, category: categorySelect.value };
+      noteFormDraft = { id: entry.id, title: titleInput.value, content: textarea.value, tags: tagsInput.value, category: categorySelect.value, private: entry.is_private };
       keepNoteEditLocally(noteFormDraft);
     };
     for (const field of [titleInput, textarea]) field.addEventListener("input", keepDraft);
@@ -702,68 +691,6 @@ ${textarea.value}`));
     if (back != null && wasInside) focusNoteRow(back);
   }
 
-  //: **An edit survives a reload** (INBOX 648, the owner: "unsaved edits
-  //: survive tab switch, reload and a server restart"; found by the e2e flow
-  //: pass, tests-e2e/specs/notes.spec.js). The Capture box kept its draft on
-  //: this device and the edit form did not: the browser asked before a reload,
-  //: and a Leave (or the desktop window closed, which asks nothing) lost the
-  //: edit for good. Each change is kept here until Save or Cancel, and the
-  //: next start offers it back, once, beside the note it belongs to.
-  const NOTE_EDIT_KEPT = "note-edit-draft";
-
-  function keepNoteEditLocally(draft) {
-    prefs.setJSON(NOTE_EDIT_KEPT, { ...draft, at: Date.now() });
-  }
-
-  function forgetNoteEditLocally() {
-    prefs.remove(NOTE_EDIT_KEPT);
-  }
-
-  //: Run once, when this file arrives (preloaded three seconds after start); a kept edit equal to the note goes quietly.
-  //: **Only a note that is gone, or already equal, lets the copy go.** A server that restarted answers the first
-  //: requests with 401 until sign-in, and this runs three seconds after start: that failed read once counted as
-  //: "no such note" and threw the kept edit away (tests-e2e/specs/draft-recovery.spec.js). A locked or unreachable
-  //: server keeps the copy; a lock waits for the unlock, which runs `startApp` again.
-  const keptEdit = { awaitsUnlock: false };
-  //: `startApp` (dashboard-activity.js, its one owner) says `app-started` when it ends, so no second override of it is needed here.
-  window.addEventListener("app-started", () => {
-    if (keptEdit.awaitsUnlock) {
-      keptEdit.awaitsUnlock = false;
-      offerKeptNoteEdit();
-    }
-  });
-
-  async function offerKeptNoteEdit() {
-    const kept = prefs.json(NOTE_EDIT_KEPT, {});
-    if (!Number.isInteger(kept.id) || appState.get("note") !== null) return;
-    let note = null;
-    try {
-      note = await apiJson(`/entries/${kept.id}`, { silent: true });
-    } catch (error) {
-      if (error.isLockout) keptEdit.awaitsUnlock = true;
-      if (error.isLockout || error.status !== 404) return;
-    }
-    const keptText = withTitle(String(kept.content || "").trim(), kept.title);
-    //: The form holds a typed note's block aside, so a kept body is the note's
-    //: text after its block.
-    if (!note || keptText === note.content || (note.content.startsWith("---") && note.content.endsWith(`\n${keptText}`))) {
-      forgetNoteEditLocally();
-      return;
-    }
-    const name = kept.title || noteNamePlain(note.content, 40) || "a note";
-    toastAction(`Your unsaved changes to “${name}” were kept.`, "Open them", async () => {
-      await switchTab("notes");
-      showNotesSection("browse");
-      if (!(await openNoteEditor(kept.id))) return;
-      //: After the open, which clears any draft for a different note.
-      noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category };
-      keepNoteEditLocally(noteFormDraft);
-      entryItem.live = null; // the one redraw that must build the form again, from the draft
-      renderEntries();
-    });
-  }
-  offerKeptNoteEdit();
-
 
   //: **The formatting row the note edit form never had.**
   //:
@@ -876,5 +803,5 @@ ${textarea.value}`));
     }
     return bar;
   }
-  Object.assign(window, { forgetNoteEditLocally, offerKeptNoteEdit, renderEditForm });
+  Object.assign(window, { renderEditForm });
 })();

@@ -43,7 +43,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core import private_turn, question_seal, sealed_tags
+from tessellate.core import event_words, private_turn, question_seal, sealed_tags
 from tessellate.core.database import (
     Entry,
     EntryRevision,
@@ -202,37 +202,6 @@ def _turn_bookkeeping(action: str, entity_type: str) -> bool:
 _TURN_ENTITIES = frozenset({"chat", "skill"})
 
 
-#: INBOX 1727, L-general-448: the log's words for a private item, whose title is sealed; the payload goes.
-_PRIVATE_LABELS = {
-    "board": "a private board",
-    "document": "a private document",
-    "reminder": "a private reminder",
-    "conversation": "a private chat",
-    "bookmark": "a private bookmark", "recording": "a private recording",
-}
-
-
-def _private_words(session: Session, action: str, entity_type: str, entity_id: int | None, detail, payload):  # noqa: ANN001, ANN202
-    """`detail` and `payload` as the log may keep them for this row."""
-    if entity_id is not None and entity_type in _PRIVATE_LABELS and _owner_private(session, entity_type, entity_id):
-        return _PRIVATE_LABELS[entity_type], None
-    return question_seal.of(session, action, detail[:500] if detail else detail), sealed_tags.sealed_in(session, entity_type, entity_id, payload)  # L-general-779; a label, not a copy of the input (L-general-483)
-
-
-def _owner_private(session: Session, entity_type: str, entity_id: int) -> bool:
-    from tessellate.core.database import Bookmark, Conversation, Document, Entry, Recording, Reminder, Space
-
-    model = {"board": Entry, "reminder": Reminder, "conversation": Conversation, "bookmark": Bookmark, "recording": Recording}.get(entity_type, Document)
-    with session.no_autoflush:
-        row = session.get(model, entity_id)
-        if row is None:
-            return False
-        if getattr(row, "is_private", False):
-            return True
-        space = session.get(Space, row.workspace_id or session.info.get("workspace_id") or "default")
-        return bool(space is not None and space.is_private)
-
-
 def record(
     session: Session,
     action: str,
@@ -272,7 +241,7 @@ def record(
         )
         return None
 
-    detail, payload = _private_words(session, action, entity_type, entity_id, detail, payload)
+    detail, payload = event_words.kept(session, action, entity_type, entity_id, detail, payload)
     row = AuditLog(
         action=action,
         entity_type=entity_type,

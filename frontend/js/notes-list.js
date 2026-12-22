@@ -1971,7 +1971,7 @@ function paginateNotesForDisplay(items) {
 //
 // Reads the same module-level filter state `renderEntries` does
 // (`draftsOnly`, `activeCategory`, `noteSearch`, `noteSort`), a caller that
-// wants a *different* view's ordering (see `resolveNotePage` below) sets
+// wants a *different* view's ordering (`resolveNotePage`, capture-ask-more.js) sets
 // those first, the same way `flashEntry` already resets category/search/
 // drafts before it ever draws anything.
 function orderedNotesForCurrentView(visible = libraryVisibleRows()) {
