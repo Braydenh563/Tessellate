@@ -344,6 +344,12 @@ const { resizeNextFrame, onViewportResize, observeSize } = (() => {
     resizePhase.observer ||= new ResizeObserver((entries) => {
       const now = new Map();
       for (const entry of entries) {
+        //: A box put away with its tab or its Settings pane reports 0 by 0: its jobs then wrote zeros (fades, arrows, jump rows)
+        //: which the next show wrote back, restyling the arriving surface twice more. It reports again when shown.
+        if (!entry.contentRect?.width && entry.target.closest?.(".tab-page.hidden, .settings-section.hidden")) {
+          resizePhase.size.delete(entry.target);
+          continue;
+        }
         //: A box whose size held reports only to the jobs that observed it since its last report: a tab
         //: press re-observed `#tab-bar` for the glide, and `tabBarJob`'s next-frame read forced a style
         //: and layout of the arriving page each press (25 to 76ms at 4x, the owner's `afterFrames 54ms`).
@@ -374,6 +380,13 @@ const { resizeNextFrame, onViewportResize, observeSize } = (() => {
     if (!jobs?.delete(job) || jobs.size) return;
     resizePhase.on.delete(el);
     resizePhase.observer?.unobserve(el);
+  };
+  //: **A measured size written as a custom property, only when it changed**: a property is inherited, so each write
+  //: restyles everything under `el`, the same value included (500 elements a Settings press, 7,254 on a board).
+  observeSize.vars = (el, sizes) => {
+    for (const [name, value] of Object.entries(sizes)) {
+      if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
+    }
   };
   return { resizeNextFrame, onViewportResize, observeSize };
 })();

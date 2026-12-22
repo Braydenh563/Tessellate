@@ -16,9 +16,10 @@ def _body(js: str, head: str) -> str:
 
 def test_reveal_tab_resets_only_a_page_that_scrolled():
     js = frontend_text("navigation.js")
+    #: The reset is `revealTab.toTop` since 2026-12-22 (tests/test_restyle_once_1222.py runs it): before the pages flip.
     body = _body(js, "function revealTab(name) {")
-    assert "revealTab.scrolled.delete(page)) page.scrollTo(" in body
-    assert "scrollingPage()?.scrollTo(" not in body
+    assert body.index("revealTab.toTop()") < body.index("classList.toggle(\"hidden\", tab !== name)")
+    assert "scrollTo(" not in body
     assert "revealTab.scrolled.add(event.target)" in js
 
 

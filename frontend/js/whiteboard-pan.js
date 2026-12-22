@@ -623,11 +623,11 @@
           // A hidden panel measures 0, and a 0 here would collapse the offset
           // of whatever is clearing it right on top of the panel above. The
           // CSS fallbacks stay in charge until there is a real size to use.
-          if (box.height > 0) wbPanelMetricsRoot.style.setProperty(`--wb-h-${name}`, `${Math.round(box.height)}px`);
+          if (box.height > 0) observeSize.vars(wbPanelMetricsRoot, { [`--wb-h-${name}`]: `${Math.round(box.height)}px` });
           // The tools panel's width is read back by its own side-dock rule
           // (`width: var(--wb-w-tools)`), so a width taken while it lay along the
           // bottom (758px at 768) became the side column's width.
-          if (box.width > 0 && (name !== "tools" || panel.dataset.dock === "side")) wbPanelMetricsRoot.style.setProperty(`--wb-w-${name}`, `${Math.round(box.width)}px`);
+          if (box.width > 0 && (name !== "tools" || panel.dataset.dock === "side")) observeSize.vars(wbPanelMetricsRoot, { [`--wb-w-${name}`]: `${Math.round(box.width)}px` });
           if (name === "tools") panel.classList.toggle("wb-rail-wrapped", wrapped && panel.dataset.dock !== "side");
         };
         observeSize(panel, { read: panelRead, write: panelWrite });

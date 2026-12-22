@@ -442,7 +442,8 @@ function edgeFadeRead(bar) {
   const overflow = getComputedStyle(bar).overflowX;
   const hidden = overflow === "auto" || overflow === "scroll" ? bar.scrollWidth - bar.clientWidth : 0;
   const shed = bar.id === "status-bar" && (bar.scrollWidth > bar.clientWidth || !!bar.querySelector("#status-clock[hidden], #status-lan[hidden], #status-tray[hidden]"));
-  return { overflow, hidden, left: bar.scrollLeft, shed };
+  const at = bar.matches(".scroll-row") && [bar.offsetTop + bar.clientHeight / 2, bar.offsetLeft, bar.offsetWidth];
+  return { overflow, hidden, left: bar.scrollLeft, shed, at };
 }
 function syncEdgeFade(bar, seen = bar && edgeFadeRead(bar)) {
   if (!bar) return;
@@ -461,7 +462,7 @@ function syncEdgeFade(bar, seen = bar && edgeFadeRead(bar)) {
   bar.classList.toggle("fade-end", hidden - seen.left > 1);
   //: scroll-row.js, the arrows, is fetched by the first row that overflows.
   if (bar.matches(".scroll-row")) {
-    if (window.scrollRowArrows) scrollRowArrows(bar, hidden > 1);
+    if (window.scrollRowArrows) scrollRowArrows(bar, hidden > 1, seen.at);
     else if (hidden > 1) lazyScript("/js/scroll-row.js").then(() => syncEdgeFade(bar));
   }
 }

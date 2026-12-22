@@ -191,8 +191,7 @@
       },
       write: ([dockH, stickH, shown]) => {
         tabs().forEach((tab, i) => { tab.hidden = !shown[i]; });
-        box.style.setProperty("--pane-dock-h", `${dockH}px`);
-        box.style.setProperty("--pane-stick-h", `${stickH}px`);
+        observeSize.vars(box, { "--pane-dock-h": `${dockH}px`, "--pane-stick-h": `${stickH}px` });
       },
     };
     observeSize(nav, stick);

@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10663, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17164, test files 5199, tests 34217, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10663, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17164, test files 5200, tests 34222, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
 ## Frontend functions (10663)
 
@@ -637,44 +637,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `armMinuteTick` | frontend/js/shell-reminders.js:41 |
-| `clipText` | frontend/js/shell-reminders.js:875 |
-| `curtainShell` | frontend/js/shell-reminders.js:1676 |
-| `defaultDueValue` | frontend/js/shell-reminders.js:1585 |
+| `clipText` | frontend/js/shell-reminders.js:876 |
+| `curtainShell` | frontend/js/shell-reminders.js:1677 |
+| `defaultDueValue` | frontend/js/shell-reminders.js:1586 |
 | `edgeFadeRead` | frontend/js/shell-reminders.js:438 |
-| `edgeFadeWire` | frontend/js/shell-reminders.js:475 |
+| `edgeFadeWire` | frontend/js/shell-reminders.js:476 |
 | `glideStrip` | frontend/js/shell-reminders.js:342 |
-| `liftLockScreen` | frontend/js/shell-reminders.js:1700 |
-| `loadReminders` | frontend/js/shell-reminders.js:971 |
-| `markScrollEdge` | frontend/js/shell-reminders.js:547 |
-| `markTabBarRecede` | frontend/js/shell-reminders.js:626 |
-| `notePreviewText` | frontend/js/shell-reminders.js:911 |
-| `nudgeDue` | frontend/js/shell-reminders.js:1518 |
-| `onScrollEdge` | frontend/js/shell-reminders.js:662 |
-| `openCalendarPage` | frontend/js/shell-reminders.js:1344 |
-| `presetDate` | frontend/js/shell-reminders.js:1406 |
-| `previewBlocks` | frontend/js/shell-reminders.js:902 |
-| `refreshMediaSession` | frontend/js/shell-reminders.js:1640 |
-| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1539 |
-| `relativeWhen` | frontend/js/shell-reminders.js:1386 |
-| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1527 |
-| `reminderDueText` | frontend/js/shell-reminders.js:1381 |
-| `reminderFocusBack` | frontend/js/shell-reminders.js:1092 |
-| `reminderFocusHeld` | frontend/js/shell-reminders.js:1084 |
-| `reminderItem` | frontend/js/shell-reminders.js:1182 |
-| `reminderMadeUndo` | frontend/js/shell-reminders.js:1564 |
-| `reminderPutUndoably` | frontend/js/shell-reminders.js:1551 |
-| `reminderTarget` | frontend/js/shell-reminders.js:1361 |
+| `liftLockScreen` | frontend/js/shell-reminders.js:1701 |
+| `loadReminders` | frontend/js/shell-reminders.js:972 |
+| `markScrollEdge` | frontend/js/shell-reminders.js:548 |
+| `markTabBarRecede` | frontend/js/shell-reminders.js:627 |
+| `notePreviewText` | frontend/js/shell-reminders.js:912 |
+| `nudgeDue` | frontend/js/shell-reminders.js:1519 |
+| `onScrollEdge` | frontend/js/shell-reminders.js:663 |
+| `openCalendarPage` | frontend/js/shell-reminders.js:1345 |
+| `presetDate` | frontend/js/shell-reminders.js:1407 |
+| `previewBlocks` | frontend/js/shell-reminders.js:903 |
+| `refreshMediaSession` | frontend/js/shell-reminders.js:1641 |
+| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1540 |
+| `relativeWhen` | frontend/js/shell-reminders.js:1387 |
+| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1528 |
+| `reminderDueText` | frontend/js/shell-reminders.js:1382 |
+| `reminderFocusBack` | frontend/js/shell-reminders.js:1093 |
+| `reminderFocusHeld` | frontend/js/shell-reminders.js:1085 |
+| `reminderItem` | frontend/js/shell-reminders.js:1183 |
+| `reminderMadeUndo` | frontend/js/shell-reminders.js:1565 |
+| `reminderPutUndoably` | frontend/js/shell-reminders.js:1552 |
+| `reminderTarget` | frontend/js/shell-reminders.js:1362 |
 | `revealActiveTab` | frontend/js/shell-reminders.js:303 |
-| `safeMdSlice` | frontend/js/shell-reminders.js:789 |
-| `setDue` | frontend/js/shell-reminders.js:1455 |
+| `safeMdSlice` | frontend/js/shell-reminders.js:790 |
+| `setDue` | frontend/js/shell-reminders.js:1456 |
 | `startClockTicker` | frontend/js/shell-reminders.js:77 |
 | `startMinuteTicker` | frontend/js/shell-reminders.js:60 |
 | `stopClockTicker` | frontend/js/shell-reminders.js:81 |
-| `stripFrontmatter` | frontend/js/shell-reminders.js:885 |
-| `syncDueFromParts` | frontend/js/shell-reminders.js:1469 |
-| `syncEdgeFade` | frontend/js/shell-reminders.js:447 |
-| `syncPartsFromDue` | frontend/js/shell-reminders.js:1461 |
-| `syncScrollEdges` | frontend/js/shell-reminders.js:728 |
+| `stripFrontmatter` | frontend/js/shell-reminders.js:886 |
+| `syncDueFromParts` | frontend/js/shell-reminders.js:1470 |
+| `syncEdgeFade` | frontend/js/shell-reminders.js:448 |
+| `syncPartsFromDue` | frontend/js/shell-reminders.js:1462 |
+| `syncScrollEdges` | frontend/js/shell-reminders.js:729 |
 | `syncTabOverflowFade` | frontend/js/shell-reminders.js:281 |
 | `tabBarMode` | frontend/js/shell-reminders.js:244 |
 | `tabBarRead` | frontend/js/shell-reminders.js:252 |
@@ -682,12 +682,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tabContentWidth` | frontend/js/shell-reminders.js:221 |
 | `tabRowSpace` | frontend/js/shell-reminders.js:154 |
 | `tickClocks` | frontend/js/shell-reminders.js:12 |
-| `toLocalInputValue` | frontend/js/shell-reminders.js:1399 |
-| `updateDueReadout` | frontend/js/shell-reminders.js:1481 |
-| `updateReminderBadge` | frontend/js/shell-reminders.js:1146 |
-| `wikiLinkLabel` | frontend/js/shell-reminders.js:836 |
-| `wikiLinkShown` | frontend/js/shell-reminders.js:862 |
-| `wikiLinkTarget` | frontend/js/shell-reminders.js:853 |
+| `toLocalInputValue` | frontend/js/shell-reminders.js:1400 |
+| `updateDueReadout` | frontend/js/shell-reminders.js:1482 |
+| `updateReminderBadge` | frontend/js/shell-reminders.js:1147 |
+| `wikiLinkLabel` | frontend/js/shell-reminders.js:837 |
+| `wikiLinkShown` | frontend/js/shell-reminders.js:863 |
+| `wikiLinkTarget` | frontend/js/shell-reminders.js:854 |
 
 ### frontend/js/markdown.js (34)
 
@@ -733,39 +733,39 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `arrowNavTarget` | frontend/js/navigation.js:212 |
-| `backgroundWriteFailed` | frontend/js/navigation.js:1914 |
-| `chatMidStream` | frontend/js/navigation.js:1845 |
-| `closeNavHistoryMenu` | frontend/js/navigation.js:952 |
-| `confirmLeavingUnsavedWork` | frontend/js/navigation.js:1876 |
-| `entryLabel` | frontend/js/navigation.js:1049 |
-| `goToTabHistory` | frontend/js/navigation.js:1144 |
-| `hasUnsavedWork` | frontend/js/navigation.js:1824 |
-| `hideClosedDockMenuLists` | frontend/js/navigation.js:1571 |
-| `insideClosedDetails` | frontend/js/navigation.js:1634 |
-| `loadSurface` | frontend/js/navigation.js:1359 |
+| `backgroundWriteFailed` | frontend/js/navigation.js:1930 |
+| `chatMidStream` | frontend/js/navigation.js:1861 |
+| `closeNavHistoryMenu` | frontend/js/navigation.js:968 |
+| `confirmLeavingUnsavedWork` | frontend/js/navigation.js:1892 |
+| `entryLabel` | frontend/js/navigation.js:1065 |
+| `goToTabHistory` | frontend/js/navigation.js:1160 |
+| `hasUnsavedWork` | frontend/js/navigation.js:1840 |
+| `hideClosedDockMenuLists` | frontend/js/navigation.js:1587 |
+| `insideClosedDetails` | frontend/js/navigation.js:1650 |
+| `loadSurface` | frontend/js/navigation.js:1375 |
 | `mdAppLinkRow` | frontend/js/navigation.js:388 |
-| `menuOfOpener` | frontend/js/navigation.js:1656 |
-| `menuRowsOf` | frontend/js/navigation.js:1641 |
+| `menuOfOpener` | frontend/js/navigation.js:1672 |
+| `menuRowsOf` | frontend/js/navigation.js:1657 |
 | `mermaidSoon` | frontend/js/navigation.js:378 |
-| `openHistoryEntry` | frontend/js/navigation.js:1216 |
-| `openNavHistoryMenu` | frontend/js/navigation.js:990 |
+| `openHistoryEntry` | frontend/js/navigation.js:1232 |
+| `openNavHistoryMenu` | frontend/js/navigation.js:1006 |
 | `openRowMenu` | frontend/js/navigation.js:162 |
 | `openSelectionScope` | frontend/js/navigation.js:325 |
-| `paintTabHistory` | frontend/js/navigation.js:997 |
-| `placeDockMenuInWindow` | frontend/js/navigation.js:1430 |
-| `recordTabVisit` | frontend/js/navigation.js:1090 |
-| `recordingLive` | frontend/js/navigation.js:1852 |
+| `paintTabHistory` | frontend/js/navigation.js:1013 |
+| `placeDockMenuInWindow` | frontend/js/navigation.js:1446 |
+| `recordTabVisit` | frontend/js/navigation.js:1106 |
+| `recordingLive` | frontend/js/navigation.js:1868 |
 | `renderMarkdown` | frontend/js/navigation.js:405 |
-| `restoreSettingsScroll` | frontend/js/navigation.js:1195 |
-| `restoreTimelineView` | frontend/js/navigation.js:1204 |
-| `revealTab` | frontend/js/navigation.js:854 |
+| `restoreSettingsScroll` | frontend/js/navigation.js:1211 |
+| `restoreTimelineView` | frontend/js/navigation.js:1220 |
+| `revealTab` | frontend/js/navigation.js:868 |
 | `rowMenuAtEvent` | frontend/js/navigation.js:139 |
-| `stepTabHistory` | frontend/js/navigation.js:1134 |
-| `surfaceRecovered` | frontend/js/navigation.js:1337 |
-| `tabLabel` | frontend/js/navigation.js:1036 |
-| `usageCount` | frontend/js/navigation.js:1919 |
-| `usageFlush` | frontend/js/navigation.js:1923 |
-| `watchDockMenuPlacement` | frontend/js/navigation.js:1492 |
+| `stepTabHistory` | frontend/js/navigation.js:1150 |
+| `surfaceRecovered` | frontend/js/navigation.js:1353 |
+| `tabLabel` | frontend/js/navigation.js:1052 |
+| `usageCount` | frontend/js/navigation.js:1935 |
+| `usageFlush` | frontend/js/navigation.js:1939 |
+| `watchDockMenuPlacement` | frontend/js/navigation.js:1508 |
 | `wireLongPress` | frontend/js/navigation.js:25 |
 
 ### frontend/js/navigation-tabs.js (14)
@@ -1045,7 +1045,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:134 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1611 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1612 |
 | `focusTabPage` | frontend/js/phone-shell.js:387 |
 | `initBottomTabBar` | frontend/js/phone-shell.js:698 |
 | `initHeaderHeightToken` | frontend/js/phone-shell.js:556 |
@@ -1055,7 +1055,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `initPhoneChatRow` | frontend/js/phone-shell.js:1127 |
 | `initPhoneHeaderMore` | frontend/js/phone-shell.js:742 |
 | `initPhoneStatus` | frontend/js/phone-shell.js:865 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1638 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1639 |
 | `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:899 |
 | `ocrPhonePage` | frontend/js/phone-shell.js:1006 |
 | `openSheet` | frontend/js/phone-shell.js:1183 |
@@ -9670,7 +9670,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `scrollRowArrows` | frontend/js/scroll-row.js:9 |
+| `scrollRowArrows` | frontend/js/scroll-row.js:11 |
 
 ### frontend/js/search-kinds.js (23)
 
@@ -9969,28 +9969,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appendToolRow` | frontend/js/settings-controls-panes.js:684 |
-| `applyToolFilter` | frontend/js/settings-controls-panes.js:748 |
-| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:256 |
+| `appendToolRow` | frontend/js/settings-controls-panes.js:683 |
+| `applyToolFilter` | frontend/js/settings-controls-panes.js:747 |
+| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:255 |
 | `ensurePaneTabs` | frontend/js/settings-controls-panes.js:107 |
 | `ensureSettingsFoldAll` | frontend/js/settings-controls-panes.js:65 |
-| `paneTabsFollow` | frontend/js/settings-controls-panes.js:211 |
-| `queueToolSave` | frontend/js/settings-controls-panes.js:599 |
-| `renderAccount` | frontend/js/settings-controls-panes.js:371 |
+| `paneTabsFollow` | frontend/js/settings-controls-panes.js:210 |
+| `queueToolSave` | frontend/js/settings-controls-panes.js:598 |
+| `renderAccount` | frontend/js/settings-controls-panes.js:370 |
 | `renderAutoChoices` | frontend/js/settings-controls-panes.js:16 |
-| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:456 |
-| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:273 |
-| `renderPinSettings` | frontend/js/settings-controls-panes.js:427 |
-| `renderRunBudget` | frontend/js/settings-controls-panes.js:585 |
+| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:455 |
+| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:272 |
+| `renderPinSettings` | frontend/js/settings-controls-panes.js:426 |
+| `renderRunBudget` | frontend/js/settings-controls-panes.js:584 |
 | `renderSmallModelAuto` | frontend/js/settings-controls-panes.js:41 |
-| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:573 |
-| `renderToolFocus` | frontend/js/settings-controls-panes.js:547 |
-| `renderToolSettings` | frontend/js/settings-controls-panes.js:472 |
-| `saveToolGroup` | frontend/js/settings-controls-panes.js:651 |
-| `saveToolSwitch` | frontend/js/settings-controls-panes.js:608 |
-| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:640 |
-| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:631 |
-| `toolGroupOpen` | frontend/js/settings-controls-panes.js:784 |
+| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:572 |
+| `renderToolFocus` | frontend/js/settings-controls-panes.js:546 |
+| `renderToolSettings` | frontend/js/settings-controls-panes.js:471 |
+| `saveToolGroup` | frontend/js/settings-controls-panes.js:650 |
+| `saveToolSwitch` | frontend/js/settings-controls-panes.js:607 |
+| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:639 |
+| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:630 |
+| `toolGroupOpen` | frontend/js/settings-controls-panes.js:783 |
 
 ### frontend/js/settings-controls.js (24)
 
@@ -41946,7 +41946,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34217)
+## Tests (34222)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45999,6 +45999,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_restore_drain_1031.py | 7 |
 | tests/test_restore_roundtrip.py | 2 |
 | tests/test_restored_focus_opens_nothing.py | 2 |
+| tests/test_restyle_once_1222.py | 5 |
 | tests/test_resurface_spec.py | 16 |
 | tests/test_reveal_added_row.py | 2 |
 | tests/test_reveal_grouped_rows.py | 1 |
