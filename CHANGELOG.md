@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+<<<<<<< HEAD
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
 - Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.
@@ -86,6 +87,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Guide: "how do I tie a tie?" is said to be outside the app; a word one Help topic only borrows no longer claims the question.
 - Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
 - Suggestion pacing: accepts, dismisses and More of this or Less of this on suggestion rows and cards (Rediscover, forgotten connection, patterns, suggested tags) set how many of each kind show; in a quiet hour, learned or set on Settings, Adapt to me, the Dashboard cards, Tidy count and nudges offer nothing while lists you open still show (L-general-2321).
+=======
+>>>>>>> 82d504a0
 - Boards: a board being opened shows its own name and an opening line at once, and one with hundreds of items is built in steps, so the app stays live (1,501 items at 4x CPU: longest step while building 1.36 s to 0.2 s).
 - Boards: Escape closes the board's sidebar and puts you back on the button that opened it (on a phone, the canvas); the Library's group heads are full-size to tap on a phone.
 - Boards: every shape in the Shapes list has its name under its picture, in one grid of five; Connect and More tools use the same rows as the header's menus.
@@ -111,6 +114,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: Export is a list of formats grouped as Picture, Document and For other apps, a word beside each, with the chosen one's options in rows at the right: Size says the pixels it makes, Print dpi the paper size, Save to replaces the library tick box and the library "format", Copy image moved to the foot. The PNG dialog is 615px tall (was 926px in a 900px window), the head and foot hold still, a GIF that is off says it needs pen strokes, and Enter on Cancel no longer exports. A picture saved to the library alone now takes the border, dpi and editable copy too.
 - Boards: New board gives the template list the wide column, so its hints are read whole, with the picture and the name beside it; Bring in a diagram says what to do in one line and lists the file kinds under the box.
 - Boards: the Format panel is on one grid (every control starts at one line, fields one height), with only the tabs and rows the selection takes, one help button for the panel, named board styles, opacity presets in a menu beside the slider, switches for every on/off setting, X, Y and Blur on one line, and the settings used least under a More in each group; a shape's Style tab went from 1,114 to 585px.
+<<<<<<< HEAD
 - Dashboard: on a phone the clock wraps instead of running off the screen and its position leads Clock and text look; the dial in Focused is large enough to read; Tab past the panel's end goes back to the greeting.
 - Dashboard: the constellation's line says what a press does, and on a touch screen what a tap and a second tap do.
 - Timeline, calendar: both arrows stand together before the date, so they no longer move as it changes, and a five-week month fits at 1024 by 768.
@@ -155,6 +159,31 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents on a phone: a csv file's name is no longer cut ("inventory" read "invent..."): its grid button is the header menu's "Edit as a grid" row there.
 - Phones: a contact's row and a one-line chat in the list are 44px tall, and two source marks side by side each take a tap on their own figure (the first was wholly covered by the second).
 - Sort into categories: a category named from a shared phrase keeps the capitals the notes write ("Jordan Ellis", not "Jordan ellis"), and a pair with a verb or a bare word ("owe Jordan", "allotment number") names none.
+=======
+- Search: words inside Settings are found again before Settings has been opened; the new jump row had stopped the search's own part from loading.
+- Promises: the list pages with the same cursor as every other list, and its New note button floats on a phone.
+- Documents: in Read, the outline and the trail above the page follow what you scroll to; they stayed on the section the caret was left in.
+- Documents: the Suggestions panel shows more than one row on a phone.
+- Chat: a contact among an answer's sources is counted ("Sources: 1 contact") and has its own glyph.
+- Chat and Ask: "which pdfs deal with the lighthouse", "any targets to do with running", "who do I know at Acme" and the same shape for every kind answer with the items, linked; contacts and saved links are listed when named alone ("my bookmarks" is the Library's links, no longer pinned notes).
+- Ask and Chat: a reminder, goal, document, board, file, picture, recording or bookmark an answer names is a link to it and a Matching records row.
+- Addresses: a reminder, goal, saved link and contact each have their own app link, and Find anything opens that one item rather than its list.
+- Ask: a reminder's Matching records card says when it is due and has Done and Tomorrow.
+- Chat: a reminder among an answer's Sources is the same card, with its due time, Done and Tomorrow.
+- Contacts: found by Ask, Chat, Find anything and the AI's lister, which now also lists saved links; a private contact stays out.
+- Links: a goal or saved link opens on its own card, a recording or bookmark named in an answer is linked, and a board an empty answer links keeps its record.
+- Reminders: a clock time cut from the words takes its "at" or "by" with it ("golf at 1am at the park" was kept as "golf at at the park").
+- Clock: each timer and stopwatch is a card with the time large and centred and equal, worded buttons (44px); Stop is a cross in the card's head, away from Pause (owner, 2026-12-22: "these buttons being really thin is wierd").
+- Clock: with two or more timers each is a short card with its buttons beside the time, so New timer stays in reach at three.
+- Clock: the panel scrolls to its bottom edge, and the resize grip no longer takes a row or covers anything.
+- Clock: the alarm form's time sits beside its clock icon, an alarm's switch has no grey box behind it, the window shows the clock icon, and a row says "Today, in 2 h" without repeating its time.
+- Clock: a timer draws a ring (or a bar when there are several), takes +1 min, and when it runs out its card stays with Restart, +1 min and Dismiss.
+- Clock: stopwatch laps are a table of split and total with the fastest and slowest named; Reset offers Undo; Space, L and R work on the open tab.
+- Clock: alarms are a list with an on/off switch, repeat days, the next ring in words, Edit and Delete, and Snooze 10 min and Dismiss while ringing; an alarm set before this is picked up.
+- Clock: turning an alarm on or off, saving an edit, Snooze and Dismiss each offer Undo, and a new timer is scrolled into view in a short window.
+- Focus timer: Reset is a worded button beside Start, like the Clock's.
+- Boards and maps: a note's files show in the sidebar list and on its card, where each opens; a double-click opens a picture, and Open in the right-click menu opens whatever the item stands for; Link, on a shape or a map topic, offers a note, document, file or picture as well as a page; Insert places a document or file from the library (owner, 2026-12-22).
+>>>>>>> 82d504a0
 - Chat: a card cancelled or undone after its answer was saved stays that way after a reload; it came back live and could be pressed.
 - Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.
 - Notices: a plain notice with something to press shows its button again ("Undo", "Where you left off", "All keys", "Open packages").
