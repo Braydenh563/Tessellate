@@ -700,9 +700,9 @@ def _activity(session: Session, q: str = "") -> list[dict]:
     ARCH-24, ARCH-05): it loaded whole rows, each `payload` a whole note, 200
     of them to print a verb; it ignored `q` (every other kind here honours
     it); and the audit log has no space, so "personal" listed what was done
-    in "work". A row about a note now follows that note's space, the way the
-    space hook narrows every other read; a row about anything else is the
-    notebook's and shows in every space.
+    in "work". A row about an item (a note, a document, a reminder) follows
+    that item's space, the way the space hook narrows every other read; a row
+    about anything else is the notebook's and shows in every space.
     """
     hidden_now = question_seal.hiding_among(session, rows := library_repo.activity(session, q, PER_KIND_LIMIT))
     items = []

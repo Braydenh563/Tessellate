@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Library Activity no longer shows another space's documents, reminders, chats, bookmarks or contacts by name.
+- The welcome card names model downloads among what uses the internet, as the lock screen does.
 - A meeting with nothing written previews as No notes yet, with who was there, not its empty headings.
 - Boards and documents say Move to bin and no longer ask first, as notes do.
 - On a phone a note card's facts keep their words instead of shrinking to bare icons.

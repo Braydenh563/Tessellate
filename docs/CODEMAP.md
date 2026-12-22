@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10566, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16592, test files 5052, tests 33369, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10566, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16593, test files 5053, tests 33370, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
 ## Frontend functions (10566)
 
@@ -8900,24 +8900,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeOnboarding` | frontend/js/onboarding.js:279 |
-| `firstRunPump` | frontend/js/onboarding.js:216 |
-| `firstRunSurfaceOpen` | frontend/js/onboarding.js:164 |
-| `firstRunToastsGone` | frontend/js/onboarding.js:184 |
-| `firstRunTurn` | frontend/js/onboarding.js:201 |
-| `firstRunWelcomeDue` | frontend/js/onboarding.js:208 |
-| `maybeShowConsoleViewIntro` | frontend/js/onboarding.js:316 |
-| `nameField` | frontend/js/onboarding.js:63 |
-| `offerTour` | frontend/js/onboarding.js:293 |
-| `onboardingNext` | frontend/js/onboarding.js:299 |
-| `openOnboarding` | frontend/js/onboarding.js:266 |
-| `recoveryButton` | frontend/js/onboarding.js:25 |
-| `renderOnboardingSlide` | frontend/js/onboarding.js:93 |
-| `saveOnboardingName` | frontend/js/onboarding.js:81 |
-| `showOnboarding` | frontend/js/onboarding.js:271 |
-| `showOnboardingTurn` | frontend/js/onboarding.js:249 |
-| `showWhere` | frontend/js/onboarding.js:114 |
-| `whenFirstRunClear` | frontend/js/onboarding.js:177 |
+| `closeOnboarding` | frontend/js/onboarding.js:280 |
+| `firstRunPump` | frontend/js/onboarding.js:217 |
+| `firstRunSurfaceOpen` | frontend/js/onboarding.js:165 |
+| `firstRunToastsGone` | frontend/js/onboarding.js:185 |
+| `firstRunTurn` | frontend/js/onboarding.js:202 |
+| `firstRunWelcomeDue` | frontend/js/onboarding.js:209 |
+| `maybeShowConsoleViewIntro` | frontend/js/onboarding.js:317 |
+| `nameField` | frontend/js/onboarding.js:64 |
+| `offerTour` | frontend/js/onboarding.js:294 |
+| `onboardingNext` | frontend/js/onboarding.js:300 |
+| `openOnboarding` | frontend/js/onboarding.js:267 |
+| `recoveryButton` | frontend/js/onboarding.js:26 |
+| `renderOnboardingSlide` | frontend/js/onboarding.js:94 |
+| `saveOnboardingName` | frontend/js/onboarding.js:82 |
+| `showOnboarding` | frontend/js/onboarding.js:272 |
+| `showOnboardingTurn` | frontend/js/onboarding.js:250 |
+| `showWhere` | frontend/js/onboarding.js:115 |
+| `whenFirstRunClear` | frontend/js/onboarding.js:178 |
 
 ### frontend/js/origin-bridge.js (4)
 
@@ -18622,7 +18622,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16592)
+## Backend modules (16593)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -39914,27 +39914,28 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `sky` | src/tessellate/repo/insights.py:36 |
 | `total_and_oldest` | src/tessellate/repo/insights.py:22 |
 
-### src/tessellate/repo/library.py (17)
+### src/tessellate/repo/library.py (18)
 
 | Name | File:line |
 |---|---|
-| `_plain_words` | src/tessellate/repo/library.py:249 |
-| `_sealed_questions_matching` | src/tessellate/repo/library.py:260 |
-| `activity` | src/tessellate/repo/library.py:201 |
-| `attached_files` | src/tessellate/repo/library.py:69 |
-| `binned_notes` | src/tessellate/repo/library.py:106 |
-| `boards_by_ids` | src/tessellate/repo/library.py:286 |
-| `chat_count` | src/tessellate/repo/library.py:65 |
-| `chats` | src/tessellate/repo/library.py:37 |
-| `drafts` | src/tessellate/repo/library.py:179 |
-| `first_images` | src/tessellate/repo/library.py:118 |
-| `found_media` | src/tessellate/repo/library.py:274 |
-| `live_note_count` | src/tessellate/repo/library.py:194 |
-| `notes` | src/tessellate/repo/library.py:140 |
-| `notes_with_marks` | src/tessellate/repo/library.py:164 |
-| `recordings_by_ids` | src/tessellate/repo/library.py:282 |
-| `shelved_chats` | src/tessellate/repo/library.py:56 |
-| `shelved_notes` | src/tessellate/repo/library.py:127 |
+| `_in_another_space` | src/tessellate/repo/library.py:218 |
+| `_plain_words` | src/tessellate/repo/library.py:293 |
+| `_sealed_questions_matching` | src/tessellate/repo/library.py:304 |
+| `activity` | src/tessellate/repo/library.py:239 |
+| `attached_files` | src/tessellate/repo/library.py:73 |
+| `binned_notes` | src/tessellate/repo/library.py:110 |
+| `boards_by_ids` | src/tessellate/repo/library.py:330 |
+| `chat_count` | src/tessellate/repo/library.py:69 |
+| `chats` | src/tessellate/repo/library.py:41 |
+| `drafts` | src/tessellate/repo/library.py:183 |
+| `first_images` | src/tessellate/repo/library.py:122 |
+| `found_media` | src/tessellate/repo/library.py:318 |
+| `live_note_count` | src/tessellate/repo/library.py:198 |
+| `notes` | src/tessellate/repo/library.py:144 |
+| `notes_with_marks` | src/tessellate/repo/library.py:168 |
+| `recordings_by_ids` | src/tessellate/repo/library.py:326 |
+| `shelved_chats` | src/tessellate/repo/library.py:60 |
+| `shelved_notes` | src/tessellate/repo/library.py:131 |
 
 ### src/tessellate/repo/library_meta.py (12)
 
@@ -41043,7 +41044,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33369)
+## Tests (33370)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43789,6 +43790,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_library_activity_quiet_ui6.py | 1 |
 | tests/test_library_activity_rows.py | 3 |
 | tests/test_library_activity_scope.py | 1 |
+| tests/test_library_activity_scope_items.py | 1 |
 | tests/test_library_acts_1114.py | 10 |
 | tests/test_library_all_panel_543.py | 2 |
 | tests/test_library_batch_more_392.py | 3 |
