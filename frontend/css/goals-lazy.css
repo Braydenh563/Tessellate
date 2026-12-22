@@ -311,6 +311,10 @@
   box-shadow: none;
 }
 
+.list-add-form .select-shell {
+  flex: 0 0 auto;
+}
+
 .list-add-form input:focus {
   border-bottom-color: var(--accent);
   outline: none;

@@ -83,7 +83,8 @@ MID_LATE_TOPICS.extend(
                 "the first task); New project makes a note with its first task; the add "
                 "row on a card adds a task to that note, and Enter keeps the field for the "
                 "next one. Words like fri 3pm set the due time, shown as chips before you "
-                "press Enter, and !high or !low sets the priority. Ticking a box edits the "
+                "press Enter; the row's priority picker (or !high or !low typed) sets the "
+                "priority. Ticking a box edits the "
                 "note, kept in its History, and its toast has Undo. Click a task for its "
                 "details: words, due, priority, sub-tasks and the project to move it to. "
                 "Keys: n a new task, x ticks, the arrows move, Delete removes. "
@@ -91,9 +92,9 @@ MID_LATE_TOPICS.extend(
                 "(shown as the task's due time; ticking either ticks the other) or parks "
                 "it for Someday, which writes #someday on the line; a note tagged someday "
                 "parks all of its tasks. The bar shows Open, Someday or Done. Private "
-                "notes stay out of the list. Ask Atlas to list, add, tick or park a "
-                "task by its words, such as tick off the book flights task; it edits "
-                "the note as the tab does and asks first."
+                "notes stay out of the list. Ask Atlas to list, add, tick, park, rename, "
+                "delete or prioritise a task by its words, such as tick off the book "
+                "flights task; it edits the note as the tab does and asks first."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },

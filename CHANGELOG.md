@@ -27,6 +27,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: on a map of 1,000 notes or more whose full draw passes 20 ms, a fade lands on its first frame (2,000 notes at 4x CPU, L-graph-2601).
 - Settings, Adapt to me: "What it learned about your writing" lists the learned word suggestions and answer styles together, each with Edit and Remove, more or less (suggest more or less often; shorter or longer, friendlier or more formal), Add, Reset all and Undo, with Writing guides and What it remembers linked; with Adapt to me off, word suggestions no longer rank by, or add to, what was learned (L-documents-2680).
 - Capture: the New note form shows Guessed category and tag chips learned from what you chose and moved (time of day weighted, private notes never, model off); press one to take it off, and Settings, Adapt to me lists, edits and resets them (L-general-2322).
+- A row added to any list (contact details, note and document properties, CSV rows, goal and task items) is scrolled into view (L-ui-modernisation-2861).
+- Tasks: the add row has a priority picker, and Atlas and MCP clients can rename, delete and prioritise a task (L-general-2781).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

@@ -122,7 +122,7 @@
         });
         const add = smallButton("ph:plus Add a property", "A new name and value", () => {
           addRow("", "text", null);
-          list.lastElementChild?.querySelector(".prop-key")?.focus();
+          nearestScrollParent.revealAdded(list.lastElementChild, list.lastElementChild?.querySelector(".prop-key"));
         });
         const actions = document.createElement("div");
         actions.className = "row right space-dialog-actions";
