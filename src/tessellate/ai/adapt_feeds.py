@@ -34,9 +34,16 @@ def decision(correction_kind: str) -> None:
             adapt.quiet(lambda: adapt_pacing.record(_dir(), correction_kind[len(prefix):], action, _now()))
 
 
-def pace(kind: str, action: str) -> bool:
-    """The person pressed "More of this" or "Less of this" on a suggestion."""
-    return bool(adapt.quiet(lambda: adapt_pacing.record(_dir(), kind, action, _now())))
+def pace(kind: str, action: str) -> str | None:
+    """The person pressed "More of this" or "Less of this" on a suggestion: the token that takes this press back,
+    or None when it taught nothing (Adapt to me is off)."""
+    kept: list[bool] = []
+
+    def press() -> None:
+        kept.append(adapt_pacing.record(_dir(), kind, action, _now()))
+
+    undo = adapt.quiet(lambda: store.undoable_file(_dir(), adapt_pacing.NAME, adapt_pacing.EMPTY, press))
+    return adapt.keep_undo(undo) if undo and kept[0] else None
 
 
 def limit(kind: str, most: int) -> int:

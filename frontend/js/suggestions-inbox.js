@@ -267,17 +267,23 @@
     return row;
   }
 
-  //: "More of this" and "Less of this" (L-general-2321): the pace of a kind. Undo is the opposite press.
+  //: "More of this" and "Less of this" (L-general-2321): the pace of a kind. Undo takes the press itself back: the
+  //: opposite press left both in the count of quiet hours.
   function inboxPaceMenu(kind, label) {
     const send = (action) => apiJson("/adapt/signal", { method: "POST", body: JSON.stringify({ kind, action }) });
-    const row = (action, other, icon, name) => ({
+    const row = (action, icon, name) => ({
       label: `ph:${icon} ${name}`,
       title: `Show ${action} suggestions like this one`,
       run: async () => {
-        await send(action).then(() => pushUndo(name, () => send(other), () => send(action)), (error) => toast(error.message, true));
+        let token = null;
+        const press = async () => (token = (await send(action)).undo);
+        await press().then(
+          () => pushUndo(name, async () => token && (await api(`/adapt/undo/${token}`, { method: "POST" })), press),
+          (error) => toast(error.message, true),
+        );
       },
     });
-    return kebabMenu([row("more", "less", "thumbs-up", "More of this"), row("less", "more", "thumbs-down", "Less of this")], `How often: ${label}`);
+    return kebabMenu([row("more", "thumbs-up", "More of this"), row("less", "thumbs-down", "Less of this")], `How often: ${label}`);
   }
 
   // --- Names: two names for one thing (KG5's merge, decided here) -------------

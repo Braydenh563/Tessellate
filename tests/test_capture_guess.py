@@ -37,6 +37,11 @@ def test_a_save_asks_for_the_next_notes_guesses_without_a_new_focus(run):
     assert run["askedOncePerNote"] == 2
 
 
+def test_a_press_on_save_holds_the_button_when_a_row_above_it_comes_or_goes(run):
+    """The offers row hid in the middle of a press, Save rose 33px, and nothing was sent."""
+    assert run["held"] == [7]
+
+
 def test_an_answer_for_the_note_before_adds_no_chip(run):
     assert run["afterALateAnswer"] == ["tag:new"]
 

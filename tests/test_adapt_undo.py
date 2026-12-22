@@ -147,3 +147,12 @@ def test_the_fixed_adapt_routes_still_answer(client):
     assert answer.status_code == 200
     answer = client.post("/adapt/undo/nothing")
     assert answer.status_code == 404
+
+
+def test_undo_of_less_of_this_takes_the_press_back_and_no_other(client):
+    """The opposite press as Undo left two words in the count: three undone presses still made a quiet hour."""
+    first = client.post("/adapt/signal", json={"kind": "merge", "action": "less"}).json()
+    client.post("/adapt/signal", json={"kind": "link", "action": "more"})
+    undone = client.post(f"/adapt/undo/{first['undo']}")
+    assert undone.status_code == 200
+    assert _ids(client, "pacing") == {"link"}

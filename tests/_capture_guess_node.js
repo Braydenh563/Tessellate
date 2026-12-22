@@ -15,6 +15,11 @@ function form() {
     replaceChildren(...items) { this.children = items; },
   };
   const capture = { addEventListener: (type, fn) => ((heard[type] ??= []).push(fn)) };
+  const held = [];
+  const save = {
+    addEventListener: (type, fn) => type === "pointerdown" && fn({ currentTarget: save, pointerId: 7 }),
+    setPointerCapture: (id) => held.push(id),
+  };
   const reads = [];
   const undos = [];
   const apiJson = (path) =>
@@ -24,7 +29,7 @@ function form() {
     return item;
   };
   vm.runInNewContext(src, {
-    $: (id) => (id === "capture" ? capture : row),
+    $: (id) => ({ capture, "save-btn": save })[id] || row,
     apiJson,
     api: () => Promise.resolve(),
     chip,
@@ -33,7 +38,7 @@ function form() {
   const say = (type) => (heard[type] || []).forEach((fn) => fn({}));
   //: What resetCaptureForm does to the row; the file under test may hear "reset" as well.
   const labels = () => row.children.map((c) => c.value);
-  return { row, reads, undos, say, labels };
+  return { row, reads, undos, say, labels, held };
 }
 const guess = (id) => [{ id, label: id, why: "" }];
 
@@ -43,6 +48,7 @@ const guess = (id) => [{ id, label: id, why: "" }];
   f.reads[0](guess("category:Work"));
   await settle();
   out.first = f.labels();
+  out.held = f.held;
   f.say("reset");
   out.askedOnReset = f.reads.length;
   out.emptiedOnReset = f.labels();

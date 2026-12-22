@@ -53,6 +53,9 @@
     ask();
   }
 
+  //: The rows above Save (the offers, the tag suggestions) come and go by the clock too: the press holds its
+  //: button, so one that moves under the pointer still saves.
+  $("save-btn").addEventListener("pointerdown", (event) => event.currentTarget.setPointerCapture(event.pointerId));
   form.addEventListener("focusin", ask);
   form.addEventListener("reset", next);
   ask();

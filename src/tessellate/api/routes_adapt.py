@@ -75,7 +75,8 @@ def switch(body: SwitchBody) -> dict:
 
 @router.post("/signal")
 def signal(body: SignalBody) -> dict:
-    return {"kept": adapt_feeds.pace(body.kind, body.action)}
+    undo = adapt_feeds.pace(body.kind, body.action)
+    return {"kept": undo is not None, "undo": undo}
 
 
 class RemovedBody(BaseModel):
