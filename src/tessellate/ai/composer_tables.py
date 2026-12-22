@@ -394,10 +394,3 @@ __all__ = [
     "SHAPE_WORDS",
     "VOICE_VARIANTS",
 ]
-
-#: "notes without tags", "without a title": what a note carries beside its text.
-#: These are not words a note mentions, so a note without them is a count
-#: of the notebook (`notebook_stats`), never a "do not mention" list.
-METADATA_WORDS = frozenset(
-    "tag tags title titles category categories folder folders space spaces link links label labels attachment attachments reminder reminders".split()
-)

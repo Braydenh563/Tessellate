@@ -137,7 +137,7 @@ from pathlib import Path  # noqa: E402
 _ROOT = Path(__file__).resolve().parents[1]
 _LIB = (_ROOT / "frontend/js/library.js").read_text(encoding="utf-8")
 _HTML = (_ROOT / "frontend/index.html").read_text(encoding="utf-8")
-_LB = (_ROOT / "frontend/js/lightbox-doc.js").read_text(encoding="utf-8")
+_LB = (_ROOT / "frontend/js/lightbox-info.js").read_text(encoding="utf-8")
 
 
 def test_the_card_menu_rates_and_flags_through_the_mark_routes():
@@ -159,7 +159,7 @@ def test_the_filter_and_sorts_are_wired_and_not_stored():
 def test_the_viewer_shows_the_date_taken_as_written_and_the_place():
     """The EXIF date has no zone, so it is built from its own digits and never passed through a Date parse of the string."""
     assert "new Date(+day[1], +day[2] - 1, +day[3])" in _LB
-    assert _LB.count("facts.push(...window.openLightbox.photoFacts(item)") == 2  # the image panel and the document panel
+    assert "of window.openLightbox.photoFacts(item)) add(label, value);" in _LB  # one facts table, pictures and documents
 
 
 def test_the_migration_adds_and_removes_the_five_columns_on_both_tables(tmp_path):

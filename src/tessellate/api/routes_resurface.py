@@ -13,7 +13,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from tessellate.ai import resurface
+from tessellate.ai import adapt_feeds, resurface
 from tessellate.core import jobruns
 from tessellate.repo import resurface as resurface_repo
 from tessellate.core.deps import get_session
@@ -107,6 +107,7 @@ def compute(session: Session = Depends(get_session)) -> dict:
 def today(
     as_of: str = Query(default=""),
     limit: int = Query(default=resurface.DAILY, ge=1, le=20),
+    unprompted: bool = False,
     session: Session = Depends(get_session),
 ) -> dict:
     """The day's cards. `as_of=YYYY-MM-DD` asks for another day's set, which
@@ -121,8 +122,11 @@ def today(
     # Once a day, whichever read gets here first. `ensure_fresh` says why the
     # read is allowed to do this rather than a night shift: the night shift
     # only runs with the AI on, and this feature needs no model.
+    #: Offered without being asked (the Dashboard card): nothing in a quiet hour.
+    if unprompted and adapt_feeds.quiet():
+        return {"items": [], "quiet": True}
     resurface.ensure_fresh(session)
-    entries = resurface.for_day(session, day=day, limit=limit)
+    entries = resurface.for_day(session, day=day, limit=adapt_feeds.limit("resurface", limit))
     return {"items": [_card(session, entry) for entry in entries]}
 
 
@@ -153,11 +157,13 @@ def ranked(
 
 
 @router.get("/connection")
-def connection(session: Session = Depends(get_session)) -> dict:
+def connection(unprompted: bool = False, session: Session = Depends(get_session)) -> dict:
     """The day's forgotten connection: two old, unlinked notes about one thing (L-general-697)."""
     from tessellate.ai import forgotten_connection
     from tessellate.core import clock as clock_module
 
+    if unprompted and adapt_feeds.quiet():
+        return {"pair": None}
     found = forgotten_connection.pick(session, clock_module.today())
     if found is None:
         return {"pair": None}

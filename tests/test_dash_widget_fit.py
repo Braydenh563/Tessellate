@@ -37,11 +37,15 @@ def test_the_entry_and_the_keys_stay_inside_the_card() -> None:
     assert "!important" not in KIT_CSS.split("**Side by side only where there is room**", 1)[1][:900]
 
 
-def test_a_running_clock_row_takes_two_lines_in_a_narrow_widget() -> None:
-    assert re.search(r"\.clock-inline \{\s*container: clock-inline / inline-size;", CLOCK_CSS)
-    narrow = CLOCK_CSS.split("@container clock-inline (max-width: 599.98px) {", 1)[1].split("\n}\n", 1)[0]
-    assert "grid-template-columns: repeat(4, minmax(0, 1fr))" in narrow
-    assert ".clock-name" in narrow and ".clock-time" in narrow
+def test_a_clock_card_fits_a_narrow_widget() -> None:
+    # The Clock was one row of name, time and four icons that a container query broke in two; since the
+    # 2026-12-22 redesign each clock is a card in a column whose buttons, presets and days share the
+    # width equally, so there is nothing to break at any width.
+    for selector, columns in ((".clock-actions", "grid-auto-columns: minmax(0, 1fr)"),
+                              (".clock-presets", "repeat(5, minmax(0, 1fr))"),
+                              (".clock-days", "repeat(7, minmax(0, 1fr))")):
+        assert columns in CLOCK_CSS.split(selector + " {", 1)[1].split("}", 1)[0], selector
+    assert re.search(r"\.clock-inline \{[^}]*flex-direction: column;[^}]*min-width: 0;", CLOCK_CSS)
 
 
 def test_the_overflow_sweep_fails_on_a_spill_and_runs_in_the_gate() -> None:

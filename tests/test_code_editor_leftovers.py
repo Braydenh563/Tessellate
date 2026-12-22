@@ -142,10 +142,10 @@ def test_the_printed_code_is_monospaced_with_numbers_and_keeps_a_line_whole():
 def test_the_recording_waveform_is_taller_than_a_touch_target_and_stays_on_tokens():
     css = _css("meetings-lazy.css")
     rule = re.search(r"\n\.recording-wave \{[^}]*\}", css).group(0)
-    assert "height: calc(var(--control-h-touch) * 1.6)" in rule
+    #: One height at every width since 2026-12-22 (it was 1.6 wide, 1.2 on a phone): the name and its facts beside it.
+    assert "height: calc(var(--control-h-touch) * 1.2)" in rule
+    assert css.count("\n  height: calc(var(--control-h-touch)") == 1
     assert not re.search(r"height:\s*\d+px", rule)
-    phone = re.search(r"@media \(max-width: 599\.98px\) \{\s*\.recording-wave \{[^}]*\}", css)
-    assert phone and "calc(var(--control-h-touch) * 1.2)" in phone.group(0)
 
 
 def test_zip_and_slides_rows_follow_the_file_type_l_documents_2128():

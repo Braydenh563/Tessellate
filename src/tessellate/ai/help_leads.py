@@ -15,6 +15,7 @@ from __future__ import annotations
 TOPIC_LEADS: dict[str, str] = {
     "search-wording-rerank": "Two switches that sharpen a search.",
     "skill-backup": "A backup is taken before a skill that writes.",
+    "change-password": "Type the current password, then the new one twice.",
     "import-files": "Imports keep the files a note carries.",
     # Getting started
     "tabs-overview": "A map of the seven tabs and what each one is for.",
@@ -197,6 +198,7 @@ TOPIC_LEADS: dict[str, str] = {
     "board-workshop": "Run a workshop on a board with vote dots and a countdown clock.",
     "board-paste": "Choose how text pasted onto a board lands, as stickies, a list or a table.",
     "board-pdf": "Drop a PDF on a board as one picture per page, or as one object that opens it.",
+    "board-files": "Open a note's files from its card, and link shapes and map topics to files.",
     "board-frame-binds": "Bind a frame to a note property, so a card dropped in it sets that value.",
     "board-suggest-name": "Name a board or map from what is on it, with Undo.",
     "make-a-diagram": "Make a mind map or a flowchart by typing, even with no model running.",

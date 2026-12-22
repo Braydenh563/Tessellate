@@ -42,7 +42,7 @@ def test_the_current_colour_has_a_save_colour_plus() -> None:
     assert 'title: "Save colour"' in PAD and '"data-sp": "keep"' in PAD
     assert "rememberColour(current)" in _fn("keepColour")
     paint = _fn("paintKeep")
-    assert "aria-disabled" in paint and "already a swatch" in paint
+    assert "aria-disabled" in paint and "Already a swatch" in paint
     assert "paintKeep(current)" in _fn("paintWells"), "the state follows the colour"
     # The picker no longer wears the plus, so the two controls are not the same picture.
     custom = PAD[PAD.index('const custom = h("label"') :][:600]

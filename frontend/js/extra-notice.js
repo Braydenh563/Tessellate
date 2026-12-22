@@ -18,7 +18,7 @@
   //: One sentence per package in the registry (`core/extras.py`), plus SearXNG,
   //: which has its own installer. Sentence case, under 90 characters.
   const EXTRA_NOTICE_WHAT = {
-    pdfpages: "Opening scanned PDF pages needs the PDF pages package.",
+    pdfpages: "Showing this PDF's pages needs the PDF pages package.",
     browserreads: "Reading walled sites needs the Browser-like reads package.",
     voice: "Voice notes need the voice package.",
     vad: "Skipping silence in recordings needs the speech detection package.",

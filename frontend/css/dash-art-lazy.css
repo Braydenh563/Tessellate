@@ -1,0 +1,128 @@
+/* The Notebook constellation (dash-art.js and its pieces), fetched with its bundle. */
+.art-holder {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  /* The sketch's own height (dash-art.js `ART_HEIGHT`): a theme change swaps the canvas for a
+     veil that is absolutely placed, and the holder must not fall to 0 for that frame (INBOX 838). */
+  min-block-size: 280px;
+  line-height: 0;
+}
+.art-holder:focus-visible {
+  outline-offset: -2px;
+}
+.art-holder.is-on-star {
+  cursor: pointer;
+}
+.art-holder canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-lg);
+}
+/* **The sky arrives over a fade** (Brief 100, the owner: "it kinda just appears after the page
+   loads"). A theme change's sky mounts under the old one's veil, which does that fade, so it
+   starts opaque. A sibling, not `:has()` before an unkeyed canvas (tests/test_has_invalidation.py). */
+.art-holder > canvas:not(.art-veil) {
+  transition: opacity var(--ui-slow) var(--ease-out);
+}
+@starting-style {
+  .art-holder > canvas:not(.art-veil) {
+    opacity: 0;
+  }
+  .art-holder > .art-veil ~ canvas {
+    opacity: 1;
+  }
+}
+/* Less motion asked for, by the system or the app: the sky is cut in, as
+   the sketch itself holds still (`startArt`). */
+:root[data-motion="reduced"] .art-holder > canvas:not(.art-veil) {
+  transition: none;
+}
+/* The old sky over the new one for a theme change, fading out (`refreshArtForTheme`).
+   `--ui-slow` (one of the three motion durations), which is 0 with interface animations
+   off, so that case is instant (L-general-584). */
+.art-holder > .art-veil {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity var(--ui-slow) var(--ease-out);
+}
+.art-holder > .art-veil.is-leaving {
+  opacity: 0;
+}
+/* The note a star is, beside it. */
+.art-tip {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: grid;
+  gap: var(--space-1);
+  max-width: min(16rem, calc(100% - var(--space-5)));
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-md);
+  line-height: 1.35;
+  opacity: 0;
+  pointer-events: none;
+}
+.art-tip.is-on {
+  opacity: 1;
+}
+.art-tip > strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.art-tip > span {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.art-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin-block: var(--space-3) var(--space-1);
+  /* The first name starts on the sky's edge, not a button's padding in from it. */
+  margin-inline-start: calc(-1 * var(--space-3));
+}
+.art-legend > .art-legend-item {
+  padding-inline: var(--space-3);
+  gap: var(--space-2);
+  color: var(--ink);
+}
+.art-legend-item[aria-pressed="true"] {
+  background: var(--accent-soft);
+}
+.art-legend-dot {
+  width: 0.6rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+}
+.art-legend-more {
+  padding-inline: var(--space-3);
+  font-size: var(--text-md);
+}
+.art-foot {
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-5);
+  line-height: 1.4;
+}
+.art-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-height: var(--control-h);
+  font-size: var(--text-md);
+}
+.art-controls {
+  gap: var(--space-1);
+  /* Wrapped under the line, the first word starts where the line does. */
+  margin-inline-start: calc(-1 * var(--space-5));
+}

@@ -284,7 +284,7 @@ def record(
     from tessellate.ai import adapt_feeds  # noqa: PLC0415  # it reaches config, which reaches this module
 
     if not adapt.quiet(sealed_entry_ids, session, _notes_named(kind, subject), otherwise=True):
-        adapt_feeds.decision(kind)
+        adapt_feeds.decision(kind, payload["subject"], row.id)
     return _as_correction(row)
 
 

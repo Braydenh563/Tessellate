@@ -80,6 +80,16 @@ monday tuesday wednesday thursday friday saturday sunday january february march 
 august september october november december
 """.split())
 _WORD = re.compile(r"[A-Za-z][A-Za-z']+")
+#: A pair holding one of these names no category: "owe Jordan" is something to
+#: do and "garden number" a detail, neither a shelf.
+_NO_NAME = frozenset("""
+owe owes owed owing pay pays paid lend lends lent borrow borrows borrowed buy buys bought sell sells sold
+send sends sent bring brings brought pick picks picked drop drops dropped ring rings rang rung text texted
+email emailed message messaged meet meets met see saw seen tell tells told speak speaks spoke read find
+finds found look looked check checked remember remembered remind reminded fix fixed use used like liked
+love loved know knows knew come comes came go goes went gone put ran run gave wrote write
+number numbers amount total info details stuff name names
+""".split())
 #: The pack reads "basil" as cooking; a job done to it says garden.
 _GARDEN_JOB = re.compile(r"\b(?:water|plant|repot|prune|sow|weed|harvest) (?:the|out|up)\b|\b(?:seedlings?|raised beds?|compost)\b", re.I)
 #: "200C" or "gas mark 6" beside one weak cooking word is a recipe.
@@ -110,7 +120,7 @@ def _phrases(text: str) -> set[str]:
     for sentence in re.split(r"[.!?:;,\n()\[\]]+", lexical_filing.clean(text)):
         run = [w.lower() for w in _WORD.findall(sentence)]
         for left, right in zip(run, run[1:]):
-            if all(len(w) >= 3 and w not in _PLAIN and lexical_filing.tokens(w) for w in (left, right)):
+            if _NO_NAME.isdisjoint((left, right)) and all(len(w) >= 3 and w not in _PLAIN and lexical_filing.tokens(w) for w in (left, right)):
                 found.add(f"{left} {right}")
     return found
 
@@ -254,6 +264,23 @@ def _quoted(words: list[str]) -> str:
     return " and ".join(f"“{w}”" for w in list(dict.fromkeys(words))[:2])
 
 
+def _as_written(phrase: str, texts: list[str]) -> str:
+    """The phrase with the capitals its notes give it: "Jordan Ellis", "booking
+    flow". A word that opens a sentence is capital whatever it is, so that place
+    counts only for capitals further in ("NHS", "iPad")."""
+    seen: list[Counter] = [Counter() for _ in phrase.split()]
+    pattern = re.compile(r"\b" + r"[^A-Za-z.!?:;,\n]+".join(map(re.escape, phrase.split())) + r"\b", re.I)
+    for text in texts:
+        text = lexical_filing.clean(text)
+        for match in pattern.finditer(text):
+            before = text[: match.start()].rstrip(" \t\"'“‘(")
+            opens = not before or before[-1] in ".!?\n"
+            for at, word in enumerate(_WORD.findall(match.group(0))):
+                if at or not opens or word[1:] != word[1:].lower():
+                    seen[at][word] += 1
+    return " ".join(c.most_common(1)[0][0] if c else w for w, c in zip(phrase.split(), seen))
+
+
 def _by_phrase(pile, groups: dict[str, _Group], placed: dict[int, str]) -> None:
     """Pass 3. A phrase whose notes mostly sit in one group already adds the
     rest to it; a phrase of its own makes a group. A note alone in its subject
@@ -264,15 +291,17 @@ def _by_phrase(pile, groups: dict[str, _Group], placed: dict[int, str]) -> None:
     for entry, text in pile:
         for phrase in _phrases(text):
             where[phrase].append(entry.id)
+    texts = {entry.id: text for entry, text in pile}
     for phrase, ids in sorted(where.items(), key=lambda kv: (-len(kv[1]), kv[0])):
         if len(ids) < MIN_PHRASE_NOTES:
             continue
         free = [i for i in ids if i not in placed or i in alone]
-        key = _phrase_home(groups, placed, alone, phrase, ids, free)
+        written = _as_written(phrase, [texts[i] for i in ids])
+        key = _phrase_home(groups, placed, alone, written, ids, free)
         if key is None:
             continue
         for note_id in free:
-            why = f"Says “{phrase}”, like {len(ids) - 1} other{'s' if len(ids) > 2 else ''}"
+            why = f"Says “{written}”, like {len(ids) - 1} other{'s' if len(ids) > 2 else ''}"
             _move(groups, placed, note_id, key, why)
             alone.discard(note_id)
 
@@ -285,7 +314,7 @@ def _phrase_home(groups, placed, alone, phrase: str, ids: list[int], free: list[
         return homes.most_common(1)[0][0]
     if len(free) < MIN_PHRASE_NOTES:
         return None
-    _group(groups, phrase.capitalize())
+    _group(groups, phrase[:1].upper() + phrase[1:] if phrase.split()[0].islower() else phrase)
     return phrase.casefold()
 
 

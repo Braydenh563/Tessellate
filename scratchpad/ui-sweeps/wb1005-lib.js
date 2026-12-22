@@ -11,9 +11,9 @@ async function openBoard(opts = {}) {
   await page.click('[data-tab="library"]');
   await page.waitForTimeout(700);
   await page.click('#library-subtabs [data-target="library-view-whiteboard"]');
-  await page.waitForFunction(() => typeof window.initWhiteboard === "function", null, { timeout: 30000 });
-  // The library's scripts load lazily; on a loaded machine 1.2 s is not always enough.
-  await page.waitForFunction(() => typeof initWhiteboard === "function", null, { timeout: Number(process.env.BOOT_MS || 30000) });
+  // The app's own loader, not `typeof initWhiteboard`: that one is there several bundles before the last
+  // (whiteboard-format.js's shared state), and starting the board in between throws.
+  await page.evaluate(() => ensureModule("boards"));
   await page.evaluate(async () => {
     window.confirmDialog = async () => true;
     const v = document.getElementById("library-view-whiteboard");

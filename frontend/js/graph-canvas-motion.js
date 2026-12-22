@@ -118,7 +118,6 @@
     "#graph-help-panel",
     "#graph-selection-dock",
     "#graph-trace",
-    "#graph-trace-result",
     "#graph-topic",
     "#graph-minimap",
   ];

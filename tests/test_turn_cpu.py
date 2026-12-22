@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-
 from sqlalchemy import event
 
 from tessellate.ai import composer_money_records as records
@@ -12,6 +10,7 @@ from tessellate.core import deps
 from tessellate.core.database import utcnow
 from tessellate.entry import manager
 from tessellate.search import title_rank
+from tests._clock import SUITE_NOW, pin_clock
 
 
 def test_a_note_s_amounts_are_read_once_until_it_changes(monkeypatch):
@@ -35,10 +34,11 @@ def test_text_checks_are_kept_by_the_text():
         assert kept(text) == first and kept.cache_info().hits == hits + 1
 
 
-def test_the_week_review_is_counted_once_until_a_write(session):
+def test_the_week_review_is_counted_once_until_a_write(session, monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
     manager.create_entry(session, "# One\n\nfirst note")
     session.commit()
-    now = utcnow().astimezone(datetime.now().astimezone().tzinfo)
+    now = utcnow().astimezone(SUITE_NOW.astimezone().tzinfo)
     seen = []
     engine = deps.get_db().engine
     watch = lambda *a: seen.append(1)  # noqa: E731

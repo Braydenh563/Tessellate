@@ -17,6 +17,6 @@ JS = (Path(__file__).resolve().parents[1] / "frontend/js/panel-movable.js").read
 
 def test_a_head_dressed_again_first_loses_the_buttons_of_the_card_before():
     adopt = JS[JS.index("function panelAdopt(panel) {") : JS.index("panelHeadSettle(panel, st);")]
-    clear = 'head?.querySelectorAll(".panel-reset, .panel-push, .panel-min").forEach((old) => old.remove());'
+    clear = 'head?.querySelectorAll(".panel-place, .panel-min").forEach((old) => old.remove());'
     assert clear in adopt
-    assert adopt.index(clear) < adopt.index('btn.className = "icon-only ghost small dialog-head-btn panel-reset";')
+    assert adopt.index(clear) < adopt.index("st.place = panelAdopt.placeMenu(panel);")

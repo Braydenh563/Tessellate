@@ -17,6 +17,7 @@ from tessellate.ai.composer_answer import _Answer, _SESSION
 from tessellate.ai.composer_ask import _holds, _stem, user_today
 from tessellate.ai.composer_help import _result
 from tessellate.ai.composer_intent import _RECALL_VERBS, Plan
+from tessellate.ai.composer_metadata import lacks_metadata
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
@@ -237,14 +238,6 @@ def empty_window(when: str, first: date | None, last: date | None, *, voice: str
     return f"{lead} {span}"
 
 
-_WITHOUT = re.compile(r"\b(?:without|(?:have|has|with) no)\b", re.I)
-
-
-def _words_only(question: str, absent: list[str]) -> list[str]:
-    """The absent words a note could mention: "notes without links" asks for what a note carries (R2)."""
-    return [w for w in absent if w.lower() not in composer_tables.METADATA_WORDS] if _WITHOUT.search(question) else absent
-
-
 def _nothing(
     shape: str,
     unsure: list[dict] | None = None,
@@ -258,10 +251,12 @@ def _nothing(
     if out is None:
         out = _Answer({}, user_today())
         out.voice = composer_tables.voice_of(voice)
-    absent = _words_only(out.question or "", absent or [])
+
+    if absent and lacks_metadata(out.question):
+        absent = None
     parts: list[tuple] = [("template", PHRASES[out.voiced("nothing")])]
     if _REGISTER.get():
-        parts = _nothing_parts(out, _REGISTER.get(), absent)
+        parts = _nothing_parts(out, _REGISTER.get(), absent or [])
     elif absent:
         #: Measured over the notes found: the words asked about that none of
         #: them holds, said before the question back.

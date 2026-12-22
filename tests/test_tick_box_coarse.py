@@ -8,7 +8,8 @@ this holds the rule's shape; the numbers are the sweep.
 import re
 from pathlib import Path
 
-CSS = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "07-whiteboard-misc.css").read_text()
+CSS_DIR = Path(__file__).resolve().parents[1] / "frontend" / "css"
+CSS = (CSS_DIR / "07-whiteboard-misc.css").read_text()
 
 
 def _coarse_block() -> str:
@@ -28,8 +29,11 @@ def test_the_drawn_box_is_half_the_target():
     block = _coarse_block()
     assert "width: calc(var(--target-min) / 2);" in block
     assert "height: calc(var(--target-min) / 2);" in block
-    for owner in (".library-card-tick", ".doc-list-tick", "#reminder-groups .entry-list"):
+    for owner in (".library-card-tick", ".doc-list-tick"):
         assert owner in block
+    #: A reminder's box is drawn at one size for a mouse and a finger inside the same target (2026-12-22).
+    rows = CSS_DIR.joinpath("reminders-lazy.css").read_text(encoding="utf-8")
+    assert "inset: calc((100% - 1.25rem) / 2);" in rows
 
 
 def test_a_checked_tick_fills_the_drawn_box_not_the_frame():

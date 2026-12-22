@@ -239,7 +239,9 @@ def folder(pin_id: str) -> Path | None:
 
 
 def _engine_bundled(module: str) -> bool:
-    if root() is None:
+    #: A packaged app is judged by where the engine is, so one whose model folder
+    #: went missing is damaged, not an app that never carried one.
+    if root() is None and not getattr(sys, "frozen", False):
         return False
     try:
         spec = importlib.util.find_spec(module)
@@ -260,6 +262,13 @@ def extra_bundled(extra_id: str) -> bool:
     if extra_id in _ENGINES:
         return _engine_bundled(_ENGINES[extra_id])
     return extra_id in _MODELS and folder(_MODELS[extra_id]) is not None
+
+
+def damaged(extra_id: str) -> bool:
+    """Whether the engine came with the app and the search model beside it is gone or
+    cut short (an antivirus, a copy that stopped half way). `folder` already says None
+    then; this is the difference between that and an app that never had one."""
+    return extra_id == "semantic" and extra_bundled(extra_id) and folder(SEARCH_MODEL) is None
 
 
 #: Which rows the person turned off (the `bundled_off` setting), handed in by

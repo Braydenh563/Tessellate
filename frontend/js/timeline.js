@@ -431,9 +431,10 @@ function syncTimelineKindsLabel(chosen = timelineKindChoice()) {
   const words = TIMELINE_KINDS.filter((kind) => chosen.includes(kind.key)).map((kind) =>
     kind.label.toLowerCase()
   );
-  //: Photos are off until chosen, so the usual five read as "all but photos", not as a list of five.
+  //: The caption speaks only when it is filtering: photos are off until chosen, so the usual set is the resting state,
+  //: and "Kinds: all but photos" on an untouched journal was 175px saying nothing had been chosen.
   const usual = !all && chosen.length === TIMELINE_KINDS.length - 1 && !chosen.includes("photo");
-  label.textContent = `Kinds: ${all ? "all" : usual ? "all but photos" : words.join(", ")}`;
+  label.textContent = all || usual ? "Kinds" : `Kinds: ${words.join(", ")}`;
   const button = $("timeline-kinds-btn");
   if (button) {
     button.title = all
@@ -622,7 +623,7 @@ async function renderTimeline() {
   if (render !== timelineRenders.n) return;
   clearSkeletons(feed);
   //: A null here is a request that failed, not a notebook with nothing in it,
-  //: and the two used to look identical on screen: "Nothing to plot yet" over
+  //: and the two used to look identical on screen: "Nothing here yet" over
   //: a notebook full of dated notes. See `surfaceFailed`.
   if (!body) {
     timelineRenders.shown = null;
@@ -814,7 +815,8 @@ function timelineUnitText(n, unit) {
 }
 //: Which kinds the items are (1031 SH15: "230 items" for 206 notes, the rest
 //: reminders, maps and documents, said nothing). Only when there is more than
-//: one kind; a feed of notes alone reads as before.
+//: one kind. It is the count's hover and the Kinds menu's own column, not the
+//: count itself: in the dock the bracket was 400px of a row the search box shares.
 function timelineKindsText(rows) {
   const counts = new Map();
   for (const row of rows) counts.set(row.kind, (counts.get(row.kind) || 0) + 1);
@@ -823,10 +825,10 @@ function timelineKindsText(rows) {
     const name = (TIMELINE_KIND_NAMES[kind] || "Note").toLowerCase();
     return nounCount(n, name);
   };
-  return ` (${TIMELINE_KINDS.filter((k) => counts.has(k.key)).map((k) => word(k.key, counts.get(k.key))).join(", ")})`;
+  return TIMELINE_KINDS.filter((k) => counts.has(k.key)).map((k) => word(k.key, counts.get(k.key))).join(", ");
 }
 
-function timelineCountLine(shown, loaded, tail, rows = []) {
+function timelineCountLine(shown, loaded, tail) {
   //: Said as a figure when the first page told the range's total, and as a
   //: plus only when it did not (an older server, a failed count).
   const total = timelineRenders.total;
@@ -835,8 +837,13 @@ function timelineCountLine(shown, loaded, tail, rows = []) {
   let count = shown === loaded ? `${shown}${more}` : `${shown} of ${loaded}${more}`;
   if (known) count = shown === loaded ? `${shown} of ${total}` : `${shown} of ${loaded}`;
   const range = known && shown !== loaded ? ` (${total} in the range)` : "";
-  return `${count} item${shown === 1 && !more && !known ? "" : "s"}${range}${timelineKindsText(rows)} · ${tail}`;
+  return `${count} item${shown === 1 && !more && !known ? "" : "s"}${range} · ${tail}`;
 }
+//: The one place that writes the count: the line, and the kinds on its hover.
+timelineCountLine.show = (loaded, tail, rows) => {
+  $("timeline-count").textContent = rows.length ? timelineCountLine(rows.length, loaded, tail) : "";
+  $("timeline-count").dataset.kinds = timelineKindsText(rows);
+};
 
 //: **The feed is windowed** (`windowRows`, notes-list.js): a row is built only
 //: near the reader, and a row far from them is a one-element shell holding its
@@ -899,6 +906,7 @@ function appendTimelineRows(fresh) {
   const feed = $("timeline-feed");
   const scale = feed.dataset.scale || "day";
   const shownRows = timelineVisibleRows();
+  timelineRowElement.markDays(shownRows);
   const visible = new Set(shownRows.map((row) => row.key));
   const win = timelineWindow.win || newTimelineWindow(feed.dataset.density || "full");
   //: A later page is not "arriving": its rows are seen before they build, so none fades (L462).
@@ -925,9 +933,7 @@ function appendTimelineRows(fresh) {
     if (count) count.textContent = String(list.childElementCount);
   }
   applyTimelineRowTabOrder();
-  $("timeline-count").textContent = timelineCountLine(
-    visible.size, visible.size, timelineUnitText(feed.querySelectorAll(".timeline-bucket").length, scale),
-    shownRows);
+  timelineCountLine.show(shownRows.length, timelineUnitText(feed.querySelectorAll(".timeline-bucket").length, scale), shownRows);
 }
 
 // What a row belongs to under the current grouping: the value the band filter
@@ -1023,7 +1029,7 @@ function paintTimeline() {
   //: with nothing in it is still a month to look at and drop a reminder on.
   const nothingLoaded = timelineRows.length === 0 && !calendar;
   $("timeline-empty").classList.toggle("hidden", !nothingLoaded);
-  timelineBodyEmpty(nothingLoaded);
+  timelineBodyEmpty(!calendar && rows.length === 0);
   $("timeline-no-match").classList.toggle("hidden", calendar || nothingLoaded || rows.length > 0);
   $("timeline-scroll").classList.toggle("hidden", !calendar && rows.length === 0);
   $("tab-timeline").classList.toggle("is-calendar", calendar);
@@ -1067,6 +1073,7 @@ function paintTimelineFeed(rows) {
   feed.replaceChildren();
   newTimelineWindow(density);
 
+  timelineRowElement.markDays(rows);
   // Buckets in the order the rows are in, so the grouping is one pass and the
   // feed's order is the array's order: the two cannot drift.
   const buckets = [];
@@ -1084,9 +1091,7 @@ function paintTimelineFeed(rows) {
   //: "Items", not "notes": the feed holds documents, boards and reminders
   //: since Phase 4, and a count line that calls a reminder a note is the same
   //: small lie the response's `notes` key was telling until today.
-  $("timeline-count").textContent = rows.length
-    ? timelineCountLine(rows.length, timelineRows.length, timelineUnitText(buckets.length, unit), rows)
-    : "";
+  timelineCountLine.show(timelineRows.length, timelineUnitText(buckets.length, unit), rows);
 
   const fragment = document.createDocumentFragment();
   //: **Today's own day, whether or not anything is in it** (TIMELINE_PLAN
@@ -1537,7 +1542,7 @@ function applyTimelineRowTabOrder() {
   for (const row of rows) {
     timelineRowStop(row).tabIndex = keepKey ? (row.dataset.key === keepKey ? 0 : -1) : -1;
   }
-  if (!keepKey && rows.length) timelineRowStop(rows[0]).tabIndex = 0;
+  if (!keepKey && rows.length) timelineRowStop(rows.find((row) => row.dataset.key === timelineRowElement.stopKey) || rows[0]).tabIndex = 0;
 }
 
 //: **A feed row is a list item holding one open button**, its title: the
@@ -1568,6 +1573,7 @@ function timelineSetRowOpen(row, on) {
 //: formats identically, so the text is unchanged.
 const TIMELINE_ROW_TIME = clockOptions.formatter({ hour: "numeric", minute: "2-digit" });
 const TIMELINE_ROW_DAY = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
+TIMELINE_ROW_DAY.named = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
 const TIMELINE_ROW_WRITTEN = clockOptions.formatter({
   year: "numeric", month: "numeric", day: "numeric",
   hour: "numeric", minute: "numeric", second: "numeric",
@@ -1588,6 +1594,7 @@ TIMELINE_ROW_FULL_DATE.name = (el, row, hover = TIMELINE_ROW_FULL_DATE.hover(row
   if (hover.length > 40) el.setAttribute("aria-description", hover);
 };
 
+//: A row's date column (`timelineRowElement.when`, `.markDays`) is in timeline-rows.js.
 function timelineRowElement(row, density) {
   const li = document.createElement("li");
   li.className = "timeline-row";
@@ -1655,20 +1662,7 @@ function timelineRowElement(row, density) {
       meta.appendChild(chip(tag, "tag hashtag"));
     }
   }
-  const when = document.createElement("time");
-  when.className = "timeline-row-when";
-  when.dateTime = row.whenIso;
-  // A day's rows all share their date with the header above them, so the row
-  // shows the time; any longer bucket shows the date, which is the thing the
-  // header no longer says.
-  when.textContent =
-    density === "full"
-      ? row.until ? `To ${TIMELINE_ROW_DAY.format(new Date(`${row.until}T00:00:00`))}` : row.allDay ? "All day" : timelineEvent.clock(row)
-      : row.until ? TIMELINE_ROW_FULL_DATE.span(row.when, row.until) : TIMELINE_ROW_DAY.format(row.when);
-  TIMELINE_ROW_FULL_DATE.name(when, row);
-  meta.appendChild(when);
-
-  li.append(mark, main, meta);
+  li.append(mark, timelineRowElement.when(row, density), main, meta);
 
   // A row that continues another says so and goes there (decision 5's one
   // surviving thread affordance). Only where there is room to say it.

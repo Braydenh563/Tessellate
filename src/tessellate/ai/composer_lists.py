@@ -16,7 +16,8 @@ from __future__ import annotations
 import re
 from datetime import date, timedelta
 
-from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_tables, composer_versus, filed_name, note_recency, realise, recognise, utilities
+from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, filed_name, note_recency, realise, recognise, utilities
+from tessellate.ai.composer_metadata import is_metadata
 from tessellate.core.lazyre import lazy_compile
 
 #: At most this many lines under the opening; the rest are on the right.
@@ -291,7 +292,7 @@ def without_ask(question: str) -> tuple[str, str] | None:
     left = re.sub(r"^(?:the\s+word\s+|the\s+|my\s+)", "", q[found.end() :].strip(" ,\"'"), flags=re.I)
     if not left or len(left.split()) > 4 or len(kept.split()) > 5:
         return None
-    if all(w in composer_tables.METADATA_WORDS for w in re.findall(r"[a-z]+", left.lower()) if w not in ("a", "an", "any", "no", "the")):
+    if is_metadata(left):
         return None
     return kept, left
 

@@ -62,7 +62,8 @@ def test_b41_the_greeting_line_never_repeats_in_twenty_draws(notes):
 
 def test_b41_the_dashboard_draws_the_composed_line_with_a_moving_seed():
     dash = frontend_text("dashboard.js")
-    assert "dashTodayLine(dashLine.bucket)" in dash and "Math.floor(Date.now() / DASH_LINE_MS)" in dash
+    #: "Write it again" turns the line on by hand (2026-12-22), on top of the hour's own turn.
+    assert "dashTodayLine(dashLine.bucket + refreshAiGreeting.rotation)" in dash and "Math.floor(Date.now() / DASH_LINE_MS)" in dash
 
 
 def test_b23_every_number_in_the_day_digest_links_to_its_list(session):

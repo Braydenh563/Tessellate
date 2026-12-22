@@ -45,7 +45,7 @@ ANSWERED = [
     ("documents from June", "Garden notes"),
     ("which documents mention the quay", "Harbor report"),
     ("show me documents about churn", "Q4 plan"),
-    ("do I have any documents about submarines", "no documents"),
+    ("do I have any documents about submarines", "no document matches"),
     ("which documents do I have", "Q4 plan"),
     ("how many documents do I have", "3 documents"),
     ("boards from June", "Harbor plan board"),
@@ -55,7 +55,7 @@ ANSWERED = [
     ("files named invoice", "invoice-marek.pdf"),
     ("files from October", "starter-photo.jpg"),
     ("do I have a file called starter", "starter-photo.jpg"),
-    ("files about the lighthouse", "no files"),
+    ("files about the lighthouse", "no file matches"),
     ("how many notes do I have", "50 notes"),
     ("what did I write about the kitchen", "kitchen"),
     ("what is Doug", "starter"),
@@ -81,7 +81,7 @@ def test_the_shape_follows_the_question(ask) -> None:
     count = ask("how many documents do I have")
     assert "\n" not in count.strip()  # a count is one line
     listed = ask("my documents about the harbor")
-    assert listed.count("\n- ") >= 1 and "[Harbor report](#/docs/" in listed  # a list is a list with its link
+    assert listed.count("\n- ") >= 1 and "[**Harbor report**](#/docs/" in listed  # a list is a list with its link
     boards = ask("boards from June")
     assert "(#/library/board/" in boards
     table = ask("which documents do I have")

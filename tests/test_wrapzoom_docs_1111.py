@@ -194,11 +194,14 @@ def test_the_format_panel_leaves_the_selection_bar_and_the_zoom_cluster_clear():
 
 def test_the_arrange_rows_put_four_touch_targets_under_their_name():
     """Four 44px targets are wider than the field track beside a 6rem name;
-    under the finger the name takes its own line and the buttons stay one row."""
+    under the finger the name takes its own line and the buttons stay one row.
+    Since 2026-12-22 the rule reads the row (four buttons or more) rather than
+    the Arrange tab, and starts at 600, where the panel stops being the board's
+    width and the four no longer fit beside the name."""
     css = _css("library-lazy.css")
-    touch = "".join(_at_blocks(css, "@media (max-width: 819.98px), (pointer: coarse)"))
-    assert "minmax(0, 1fr)" in _rule(touch, ".wb-fmt-commands > .wb-fmt-row")
-    assert "flex-wrap: nowrap" in _rule(css, ".wb-fmt-commands .wb-fmt-buttons")
+    touch = "".join(_at_blocks(css, "@media (min-width: 600px) and (max-width: 819.98px), (min-width: 600px) and (pointer: coarse)"))
+    assert "minmax(0, 1fr)" in _rule(touch, ".wb-fmt-row:has(> .wb-fmt-buttons > button:nth-of-type(4))")
+    assert re.search(r"\.wb-fmt-buttons,\n\.wb-fmt-slider \{[^}]*flex-wrap: nowrap", css)
 
 
 def test_a_code_documents_dock_folds_its_help_under_820():

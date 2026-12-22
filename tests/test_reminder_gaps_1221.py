@@ -23,7 +23,7 @@ def test_the_chips_row_keeps_the_form_row_gap_off_its_field() -> None:
 
 
 def test_an_open_more_options_form_keeps_the_row_gap_off_its_summary() -> None:
-    assert "margin-top: var(--space-3);" in rule("03-dashboard-widgets.css", ".reminder-more[open] > .reminder-form")
+    assert "margin-top: var(--space-3);" in rule("reminders-lazy.css", ".reminder-form")
 
 
 def test_the_autocorrect_underline_is_styled_wherever_autocorrect_runs() -> None:

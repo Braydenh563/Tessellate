@@ -15,7 +15,7 @@ async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
   surfaceBuild(name);
   SURFACES.idleArm();
-  infoOff();
+  infoOff(); refreshAiGreeting.closeLook(name); //: the hero's look panel previews the dashboard
   usageCount(`tab:${name}`);
   // Profiled directly: leaving the Graph tab left `graphSimulation` running (only `.stop()`-ed before a rebuild), so its
   // tick handler cost main-thread time on every other tab until alpha decayed. Under 6x CPU throttling on a 120-note
@@ -64,8 +64,7 @@ async function switchTab(name) {
     // get back with.
     if ($("graph-card")?.classList.contains("graph-fullscreen")) toggleGraphFullscreen();
   }
-  // The generative-art animation only needs to run while it's on screen.
-  if (name !== "dashboard") stopArt();
+  //: The constellation stays up: it stops drawing out of view by itself (dash-art.js `sight`), and a return redraws nothing.
   // The Library's Images/Files sub-tab polls `/media` every six seconds
   // (library.js), and only another Library *sub-tab* stopped it: leaving the
   // Library itself left it fetching on every other tab until the person came
@@ -241,6 +240,15 @@ const TAB_SKELETONS = {
     for (let i = 0; i < 7; i++) list.appendChild(tabSkeletonPiece({ height: "3.2rem", marginBottom: "var(--space-2)" }));
     area.appendChild(list);
     if (!phone) area.appendChild(tabSkeletonPiece({}));
+  } },
+  reminders: { name: "reminders", rows: "auto 1fr", build: (add) => {
+    //: The add form's rail and the rows beside it; below 1100 the rows alone.
+    const rail = matchMedia("(min-width: 1100px)").matches;
+    const area = add({ display: "grid", gridTemplateColumns: rail ? "22rem 1fr" : "1fr", gap: "var(--space-4)", background: "none", border: "0", animation: "none" }, false);
+    if (rail) area.appendChild(tabSkeletonPiece({ height: "14rem" }));
+    const list = document.createElement("div");
+    for (let i = 0; i < 6; i++) list.appendChild(tabSkeletonPiece({ height: "3.4rem", marginBottom: "var(--space-2)" }));
+    area.appendChild(list);
   } },
 };
 

@@ -1,80 +1,3 @@
-/* --- the trace strip --------------------------------------------------------
-   Its own row rather than a tenth control in the toolbar: everything up there
-   is a *setting you leave*, and this is a *question you ask*. Built to the
-   control-strip rule in DESIGN.md, one height for every control in it, and
-   the outside margins each control arrives with zeroed, because a margin on a
-   flex item is centred with the item and lifts it above its neighbours. */
-.graph-trace {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex-wrap: nowrap;
-  margin: 0;
-  padding: var(--space-3);
-  /* --modal-bg, not --glass-bg (aliased to the page-card tier): this floats
-     over the graph canvas, same reasoning as every other popup in
-     DESIGN.md's glass tier. --glass-blur (14px by default, a user preference), not a hand-picked 12px. */
-  background: var(--modal-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  /* The app's control height (INBOX 437 (4)): this said 1.875rem (30px)
-     beside a graph dock whose controls are all 32. */
-  --control-h: var(--control-h-lg);
-}
-
-:root[data-glass="off"] .graph-trace {
-  background: var(--card);
-  border: 1px solid var(--border);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-.graph-trace select,
-.graph-trace button {
-  height: var(--control-h);
-  margin: 0;
-  padding-block: 0;
-  font-size: var(--text-md);
-  width: auto;
-  flex: 1;
-  max-width: 15rem;
-  flex: 0 1 auto;
-}
-
-/* The close sits at the strip's far end, where every popup's X is, and is
-   the icon button's square rather than a stretched strip control. */
-.graph-trace .graph-trace-close {
-  flex: 0 0 auto;
-  width: var(--control-h);
-  margin-left: auto;
-  padding: 0;
-}
-
-.graph-trace-label {
-  font-size: var(--text-md);
-  font-weight: 600;
-}
-
-/* The strip's own caption: redesigned twice this session (ROADMAP.md
-   item 5). Round one put one row per note plus one row per connector,
-   stacked vertically, and was reported back immediately as "crushes the
-   graph, takes up most of the page": a path of four or five hops was
-   eight-plus rows tall, in a box that sits in normal document flow
-   directly above the canvas, so it pushed the whole map down out of
-   view: never actually looked at running before that. Round two goes
-   back to the original's horizontal, wrapping shape (chips and
-   connectors flow and wrap together like a sentence, same footprint the
-   pre-redesign version had) with `max-height` + scroll as a hard floor
-   underneath: whatever the wrapping does, this box cannot grow past a
-   few lines regardless of how long a traced path gets. */
-.graph-trace-result {
-  margin: 0 0 var(--space-3);
-  font-size: var(--text-md);
-}
-
 .graph-trace-path {
   display: flex;
   flex-wrap: wrap;
@@ -84,9 +7,6 @@
      it scrolls internally instead of pushing the canvas below it down. */
   max-height: 5.5rem;
   overflow-y: auto;
-  /* Inset like the panel around it: the chips sat on this box's own edges
-     (the owner, 2026-09-14: "there's just no padding around the text"). */
-  padding: var(--space-2) var(--space-3);
 }
 
 /* A real chip: the earlier plain text-link read as a wall of underlined
@@ -151,7 +71,6 @@
 
 /* Generate from path: the filled button recipe; after `.graph-trace-note` to win. */
 .story-mode-btn {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -168,20 +87,9 @@
   white-space: nowrap;
 }
 
-/* The story menu is a `<details>`, so `margin-left: auto` belongs on *it*: 
-   the summary inside is not a flex child of the header and pushing the button
-   would have left the menu's own box at the start of the row with the button
-   floating away from it. */
-.graph-trace-story {
-  margin-left: auto;
-}
-
-/* …and then the summary must not push itself again, or it slides off the end
-   of its own `<details>`. */
+/* A `<summary>` shows a disclosure triangle by default, and this one already
+   carries an explicit caret icon, two markers on one control. */
 .graph-trace-story > .story-mode-btn {
-  margin-left: 0;
-  /* A `<summary>` shows a disclosure triangle by default, and this one already
-     carries an explicit caret icon, two markers on one control. */
   list-style: none;
   cursor: pointer;
 }
@@ -193,10 +101,6 @@
 .story-mode-btn:is(:hover, :focus-visible, :has(:focus-visible)) {
   --button-ground: var(--accent-surface-hover);
   text-decoration: none;
-}
-
-.graph-trace-result.is-empty {
-  color: var(--muted);
 }
 
 /* :not(.hidden) so these never override the hide rule, an ID selector would
@@ -1026,7 +930,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   display: inline-flex;
   align-items: center;
   padding: 0;
-  gap: 0;
 }
 
 .chat-dock-controls select {
@@ -1514,15 +1417,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 /* --- graph: physics sliders + node popup ----------------------------------- */
-/* Kept for the timeline's own popup, which still shows one date chip. The
-   graph node panel's facts are a muted line now (.graph-popup-meta below). */
-.graph-popup-info {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: 0.15rem 0 var(--space-3);
-}
-
 /* The node panel's header: identity on the left, close on the right. The
    identity line wraps as a unit so a long title never pushes the close
    button off the panel. */
@@ -1566,23 +1460,17 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   grid-area: 1 / 1;
 }
 
-/* The category and how sure the filing was, on one row under the title and level with the meta lines below
-   (owner, 2026-11-10: the chip sat indented under the title and the bare "95%" floated at the far right). */
+/* The one line of facts under the title: the category, how sure the filing was, when it was made, its links and views,
+   from the glyph's column (owner, 2026-11-10: the chip sat indented and the bare "95%" floated at the far right). */
 .graph-popup-ident > .graph-popup-filed {
   grid-area: 2 / 1 / auto / -1;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   min-width: 0;
 }
 
 .graph-popup-filed > .chip {
   max-inline-size: 100%;
   min-width: 0;
-}
-
-.graph-popup-filed:not(:has(> :not(.hidden))) {
-  display: none;
+  margin-inline-end: var(--space-2);
 }
 
 /* **One line, ellipsised, and the close button never moves.** Reported on
@@ -1644,23 +1532,16 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   align-self: flex-start;
 }
 
-/* The AI's filing confidence, beside the title rather than as a fifth chip
-   in a row of chips (INBOX 59). It is a footnote about how the note was
-   filed, not a fact about the note, so it is the smallest, quietest thing in
-   the header, and the tooltip carries the sentence. */
-.graph-popup-confidence {
+/* Facts of one rank in one muted size: five bordered chips claimed they were five ranks (INBOX 59). */
+.graph-popup-confidence,
+.graph-popup-facts {
   font-size: var(--text-xs);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
-/* Date, links, views. One line, one weight: they are the same rank of fact,
-   and five bordered chips claimed they were five ranks. */
-.graph-popup-meta {
-  margin: var(--space-1) 0 var(--space-3);
-  font-size: var(--text-sm);
-  line-height: 1.4;
+.graph-popup-confidence:not(.hidden) + .graph-popup-facts::before {
+  content: "\00a0· ";
 }
 
 /* The status line's row. It holds nothing most of the time, so it must not
@@ -1840,27 +1721,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   margin-bottom: var(--space-3);
 }
 
-/* The note's own text is the reason this popup opened, so it gets room to
-   be read rather than a three-line slot above a wall of buttons.
-
-   Four lines and then it grows with the note (`.autogrow`, app.js): a fixed
-   7rem slot was two lines of whitespace under a one-line note and a
-   scrollbar inside a long one, which is the "tall content editor" INBOX 59
-   reports. 1.45 is `textarea.autogrow`'s own line-height; --space-6 stands
-   in for the field's vertical padding. */
-#graph-popup-content {
-  min-height: calc(4 * 1.45em + var(--space-6));
-}
-
-/* The tags field sat flush under the content box (the owner at release:
-   "no gap between the note content and tags textbox"). On the field, not
-   `#graph-popup-content + ...`: the text box is wrapped in a
-   `.note-surface`, so that sibling rule matched nothing. The new-note box has the same pair (the owner 2026-11-09). */
-.graph-popup-tags-row,
-#graph-new-tags {
-  margin-top: var(--space-3);
-}
-
 /* The label and its field on one line, so naming the field costs no height
    (L-graph-108). */
 .graph-popup-tags-row {
@@ -1992,45 +1852,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   margin-top: 0;
 }
 
-/* About's own hero box (Settings, About): the emblem and app name read as
-   a title card, not one more scannable row, so this is the one settings-group
-   whose top is centred rather than left-aligned like the rest of the page.
-   The description and version stay left-aligned underneath: a paragraph of
-   running text centred at this width reads worse, not better. */
-.about-hero {
-  text-align: center;
-}
-
-.about-hero .emblem {
-  display: flex;
-  justify-content: center;
-  margin-bottom: var(--space-3);
-}
-
-.about-hero p {
-  text-align: left;
-}
-
-/* Task #40: the restart row (`#about-restart-row`, added after this
-   `.about-hero p` override was written) is a `.row`, not a `<p>`, so the
-   centred `text-align` above still reached it, measured before this fix,
-   "Restart Tessellate" wrapped to two lines that each centred independently
-   (57px vs 73px wide, left edges 8px apart) and the muted hint beside it did
-   the same. `.row` covers the hint (`text-align` inherits into its `<span>`
-   fine), but a `<button>` does not take an inherited `text-align`, the UA
-   stylesheet sets one directly on the element, which always beats an
-   inherited value regardless of where it is set on an ancestor. So the
-   button needs its own declaration; restating it on the row too keeps this
-   readable as one rule for "everything in this row reads left" rather than
-   two unrelated-looking ones. */
-.about-hero .row {
-  text-align: left;
-}
-
-.about-hero .row button {
-  text-align: left;
-}
-
 /* The sentence explaining why you would restart takes its own line rather
    than a third of the row. Reported with a screenshot: two buttons squeezed
    against the left edge with a two-line paragraph running off to the right,
@@ -2124,7 +1945,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 .setting-label>span {
-  font-weight: 600;
+  font-weight: 500;
   font-size: var(--text-lg);
 }
 
@@ -2379,57 +2200,9 @@ label.setting-check,
      (measured at 390: 39 rows, 114 to 202px of empty space, the tall gap above
      "Tokens per step" in Tools it can use). The extra class outranks that
      later rule without a second 640px query (test_breakpoints). */
-  .settings-group > .setting-row > .setting-label {
+  .settings-group .setting-row > .setting-label {
     flex: 0 0 auto;
   }
-}
-
-/* --- first-run onboarding tour ------------------------------------------------- */
-#onboarding-card {
-  max-width: 30rem;
-  text-align: center;
-}
-
-.onboarding-slide {
-  padding: var(--space-6) var(--space-3) var(--space-1);
-  min-height: 8.5rem;
-}
-
-.onboarding-icon {
-  font-size: 2.6rem;
-  line-height: 1;
-  margin-bottom: var(--space-4);
-}
-
-#onboarding-title {
-  margin: 0 0 var(--space-3);
-}
-
-#onboarding-text {
-  margin: 0 auto;
-  max-width: 24rem;
-}
-
-/* The name field and the recovery key button on the welcome, centred and wrapping to match the text above them. */
-.onboarding-actions {
-  justify-content: center;
-  flex-wrap: wrap;
-  margin: var(--space-5) auto 0;
-  max-width: 24rem;
-}
-
-.onboarding-actions.hidden {
-  display: none;
-}
-
-/* The welcome's name field and the first-steps one (first-run-lazy.css) are
-   as tall as the card's own buttons, 32 (`.small`): the base field's 42 stood
-   over Skip and Get started (UI pass 2026-12-21); 44 under touch. */
-.onboarding-name {
-  flex: 1 1 10rem;
-  min-width: 0;
-  block-size: max(var(--target-min), var(--control-h-lg));
-  padding-block: 0;
 }
 
 /* --- help guide accordion ------------------------------------------------------ */
@@ -2580,8 +2353,6 @@ label.setting-check,
 }
 
 
-
-
 .setup-snippet {
   background: var(--chip-bg);
   padding: var(--space-4) var(--space-5);
@@ -2597,16 +2368,6 @@ label.setting-check,
   overflow-wrap: anywhere;
   min-width: 0;
   margin: 0 0 var(--space-3);
-}
-
-/* --- the web-search engine picker ------------------------------------------ */
-/* One row per engine, each with its own sentence: which engine answers is not
-   obvious from a three-word label, and "auto" in particular means something
-   specific (fall back) that a radio button alone cannot say. */
-.provider-picker {
-  display: grid;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 var(--space-1);
 }
 
 .provider-option input {
@@ -4063,45 +3824,6 @@ span > .chip {
    the other application design style"). This gives it the same card
    language, border, icon, hover state, the "All" library view's cards
    already use, rather than a third, once again different, look. */
-/* Reported: "can't rename, multi select, or delete documents in the library
-   subtab" - each row was only ever the Open button below. Reported again
-   after that first pass: the tick and ⋯ menu it gained were squeezed in as
-   extra flex siblings instead of living *inside* the row the way a
-   library-card's own tick and menu do. `.doc-list-item` is now the same
-   article-not-button shape `libraryCard()` uses (a button cannot contain
-   another button, which the tick and the kebab both are), `position:
-   relative` so `.doc-list-menu` below can pin itself to a corner, the tick
-   an ordinary inline child in `.doc-list-top` instead of a permanent flex
-   sibling, and the kebab hover/focus-revealed like every other Library
-   view's card menu rather than always visible. */
-.doc-list-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  width: 100%;
-  text-align: left;
-  padding: var(--space-5);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-  color: inherit;
-  cursor: pointer;
-}
-
-.doc-list-item:hover,
-.doc-list-item:focus-visible {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.doc-list-title {
-  font-weight: 600;
-  font-size: var(--text-lg);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 .doc-main {
   display: flex;
@@ -4478,16 +4200,6 @@ span > .chip {
 .doc-dock-menu.doc-dock-menu-up > .doc-dock-menu-list {
   top: auto;
   bottom: calc(100% + var(--space-2));
-}
-
-/* Quick set's list kept the id it had when it was a row of chips, and with it
-   that row's `margin: --space-5 0 --space-4` and `gap: --space-3` (02 and 03):
-   the menu opened 19px below its button instead of 6, and its eight rows
-   stood 8px apart where every other menu's rows touch, 392px of list for
-   eight times (menus.js). The id and the class together outrank the id. */
-#reminder-presets.doc-dock-menu-list {
-  margin: 0;
-  gap: 0;
 }
 
 .doc-dock-menu-item {
@@ -4926,9 +4638,9 @@ span > .chip {
    21 panes opened on a bare 18.4px title with its '?' far right, while Logs
    and every Library view opened on a `.dock` bar at a 16px title, and Logs'
    own title drew 12px (the `.card h3` eyebrow). Every pane now opens on the
-   bar, its title the dock's 16px 600 and its '?' in the actions zone. */
+   bar, its title the page's heading and its '?' in the actions zone. */
 #settings-modal .settings-section > .dock h3 {
-  font-size: var(--text-body);
+  font-size: var(--text-h3);
   color: var(--ink);
   text-transform: none;
   letter-spacing: 0;
@@ -5814,6 +5526,11 @@ input.doc-title-input:focus-visible {
   justify-content: space-between;
   gap: var(--space-3);
   margin-top: var(--space-5);
+}
+
+/* Words, not a box: they start on the text's own edge. */
+.tour-actions > .ghost {
+  margin-inline-start: calc(-1 * var(--space-5));
 }
 
 .tour-actions-end {

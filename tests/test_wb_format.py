@@ -129,7 +129,9 @@ def test_a_multi_selection_shows_what_it_shares_and_says_mixed() -> None:
     for part in ('"wb-mixed"', 'option.hidden = true', '"Mixed"', 'el.placeholder'):
         assert part in shown, part
     assert "indeterminate = mixed(" in sync
-    assert '"mixed"' in sync and '? "Mixed"' in sync
+    #: A slider's number says Mixed in the one function that shows a slider (2026-12-22), which the sync calls for each of them.
+    slider = FORMAT[FORMAT.index("function wbFmtShowSlider(") :]
+    assert '"Mixed"' in slider[: slider.index("\n  }\n")] and "wbFmtShowSlider(" in sync
     # Every edit still goes through the one-gesture writer. The window grew from 400 when INBOX 1685 put a
     # comment and the one-at-a-time wrapper ahead of it; the call is unchanged.
     assert "await wbRecordGesture(async () => {" in FORMAT[FORMAT.index("async function wbFmtApply(") :][:700]

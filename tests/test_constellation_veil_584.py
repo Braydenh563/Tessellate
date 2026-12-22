@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-CSS = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
+CSS = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "dash-art-lazy.css").read_text(encoding="utf-8")
 
 
 def test_the_theme_change_veil_fades_in_under_half_a_second():

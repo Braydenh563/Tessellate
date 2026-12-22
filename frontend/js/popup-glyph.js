@@ -31,6 +31,7 @@ const POPUP_GLYPHS = [
   [/^tray$/i, "tray"],
   [/^agent$/i, "strategy"],
   [/snapshot|history|earlier/i, "clock-counter-clockwise"],
+  [/\bclock\b/i, "clock"],
   [/remind/i, "bell"],
   [/add to/i, "calendar-plus"],
   [/answer|explain|suggest|tidy/i, "sparkle"],

@@ -407,6 +407,9 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     actions = actions.filter(Boolean);
     const row = document.createElement("div");
     row.className = "msg-actions";
+    //: One Tab stop per message (L-chat-2425): the arrows walk it, by the app's one toolbar helper (the file holding it only declares).
+    row.setAttribute("role", "toolbar");
+    row.setAttribute("aria-label", "Message actions");
     const make = (action) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -452,6 +455,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       if (spoken >= 0) more.querySelectorAll(":scope > .action-menu > .menu-item, :scope > .action-menu > .menu-group > .menu-item")[spoken].dataset.speak = "1";
       row.appendChild(more);
     }
+    lazyScript("/js/documents-mermaid.js").then((ok) => ok && wireToolbarRoving(row));
     return row;
   }
 
@@ -962,7 +966,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
         if (grounded?.size && ["document", "diagram", "code"].includes(entry.kind) && !quotes.has(entry.id)) continue;
         const doc = ["document", "diagram", "code"].includes(entry.kind) && entry.kind_source !== "snippets";
         const key = doc ? null : `${entry.kind}:${entry.kind_source}:${entry.id}`;
-        add({ kind: entry.kind, id: entry.id, key, label: entry.title || entry.category, snippet: preview(entry.content), open: () => Kit.openRecordItem(entry) });
+        add({ kind: entry.kind, id: entry.id, key, label: entry.title || entry.category, snippet: preview(entry.content), open: () => Kit.openRecordItem(entry), record: entry });
         continue;
       }
       if (grounded?.size && !grounded.has(entry.id)) continue;
@@ -1165,6 +1169,28 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     return facts ? [Object.assign(document.createElement("span"), { className: "chat-source-meta muted", textContent: facts })] : [];
   }
 
+  //: A source note's own files, three named and the rest counted; null with none.
+  function chatSourceFiles(entry) {
+    const files = (entry?.attachments || []).filter((file) => !file.is_image);
+    if (!files.length) return null;
+    const strip = document.createElement("span");
+    strip.className = "chat-source-files";
+    for (const file of files.slice(0, 3)) {
+      const chip = document.createElement("span");
+      chip.className = "chip chat-source-file";
+      setLabel(chip, `ph:paperclip ${file.filename || "file"}`);
+      chip.title = file.filename || "";
+      strip.appendChild(chip);
+    }
+    if (files.length > 3) {
+      const more = document.createElement("span");
+      more.className = "chip chat-source-file muted";
+      chipWords(more, `+${files.length - 3}`);
+      strip.appendChild(more);
+    }
+    return strip;
+  }
+
   function chatSourcesPanel(input) {
     //: `input.sources` when the caller has already built the list, so the
     //: numbers on these rows are the same numbers the inline citations used.
@@ -1189,7 +1215,9 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     //: The heading counts by kind, "4 notes · 2 files", rather than saying
     //: "6 sources". A reader deciding whether to open this wants to know what
     //: is in it, and the breakdown is the same length as the total was.
-    const counts = CHAT_SOURCE_GROUPS.map((g) => {
+    //: A contact's row is said here, in lazy code: the table itself loads at boot, where there is no room.
+    const groups = [...CHAT_SOURCE_GROUPS, { key: "contact", icon: "ph:address-book", one: "contact", many: "contacts" }];
+    const counts = groups.map((g) => {
       const n = sources.filter((s) => s.kind === g.key).length;
       return n ? `${n} ${n === 1 ? g.one : g.many}` : null;
     }).filter(Boolean);
@@ -1209,7 +1237,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       grid.setAttribute("role", "region");
       grid.setAttribute("aria-label", "Sources");
     }
-    const icons = Object.fromEntries(CHAT_SOURCE_GROUPS.map((g) => [g.key, g.icon]));
+    const icons = Object.fromEntries(groups.map((g) => [g.key, g.icon]));
     sources.forEach((source, index) => {
       if (row) return grid.appendChild(row(source, icons, numbering.indexOf(source) + 1));
       //: Three shapes, one card. A web source is an anchor, a local one that
@@ -1308,25 +1336,8 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
         Kit.deactivateControls(snippet);
         if (text) card.appendChild(snippet);
       }
-      const files = (source.entry?.attachments || []).filter((file) => !file.is_image);
-      if (files.length) {
-        const strip = document.createElement("span");
-        strip.className = "chat-source-files";
-        for (const file of files.slice(0, 3)) {
-          const chip = document.createElement("span");
-          chip.className = "chip chat-source-file";
-          setLabel(chip, `ph:paperclip ${file.filename || "file"}`);
-          chip.title = file.filename || "";
-          strip.appendChild(chip);
-        }
-        if (files.length > 3) {
-          const more = document.createElement("span");
-          more.className = "chip chat-source-file muted";
-          chipWords(more, `+${files.length - 3}`);
-          strip.appendChild(more);
-        }
-        card.appendChild(strip);
-      }
+      const files = chatSourceFiles(source.entry);
+      if (files) card.appendChild(files);
       //: A web card says where it is from; a note's kind is its icon already, and
       //: the bare word "note" under it was a line of its own (INBOX 1496).
       if (source.url) {
@@ -1337,6 +1348,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       }
       grid.appendChild(card);
     });
+    clickableResult.amongSources(grid, sources, numbering, row);
     body.appendChild(grid);
     chatKeptPagesRow(body, sources);
     details.appendChild(body);

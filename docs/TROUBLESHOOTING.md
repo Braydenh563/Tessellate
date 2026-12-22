@@ -64,6 +64,15 @@ nothing. On the first launch after an install they read your notes for search by
 meaning in the background; Settings, Background tasks lists the job, and search
 uses keywords until it finishes.
 
+**Files missing, in Settings, Packages**, means the search files that came with the
+app are gone or damaged (a security program removed one, or a copy stopped half
+way). Search uses keywords. The row's ... menu has Download the missing files (67 MB,
+from huggingface.co); installing Tessellate again also puts them back.
+
+**If you said No thanks to that download in an earlier version**, search by meaning
+starts turned off after the update. Settings, Packages, Search by meaning, Turn on
+starts it with nothing to download.
+
 A copy run from source needs the `fastembed` package and the model. The first time
 search by meaning is needed the app asks once (Download or No thanks): about 130 MB
 that needs the internet. Settings, Search and index, Download search by meaning

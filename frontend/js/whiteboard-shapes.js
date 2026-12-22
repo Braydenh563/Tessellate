@@ -579,9 +579,7 @@ const WB_OBJECT_RESET_KEYS = ["color", "bg", "border_color", "font_size", "bold"
 //: **The kind to controls table** (WHITEBOARD_PLAN.md decision 2). One row
 //: per thing that can be selected, saying which of the context bar's groups
 //: it shows and which sections of the "..." menu it opens. A new kind of
-//: object gets its controls by adding a row here, not by adding a panel; and
-//: "the bar shows only what applies" is then a property of this table rather
-//: than of forty `classList.toggle` calls spread through a function.
+//: object gets its controls by adding a row here, not by adding a panel.
 //:
 //: The keys are the selection's shape, not the storage kind: a `sketch` is a
 //: drawn line, an arrow or a closed shape and those take different controls,
@@ -590,23 +588,25 @@ const WB_OBJECT_RESET_KEYS = ["color", "bg", "border_color", "font_size", "bold"
 const WB_CONTEXT_CONTROLS = {
   // Nothing selected, a drawing tool held: what the next stroke will use.
   tool: { bar: ["tool"], more: ["more-style"] },
-  line: { bar: ["ink", "caps", "stroke", "order"], more: ["more-link", "more-style"] },
-  shape: { bar: ["ink", "stroke", "fill", "order"], more: ["more-link", "more-shape", "more-style"] },
+  line: { bar: ["ink", "caps", "stroke"], more: ["more-link", "more-order", "more-style"] },
+  shape: { bar: ["ink", "stroke", "fill"], more: ["more-link", "more-order", "more-shape", "more-style"] },
   link: { bar: ["ink", "route", "caps", "stroke"], more: ["more-style"] },
-  text: { bar: ["ink", "text", "order"], more: ["more-link", "more-style", "more-card"] },
-  image: { bar: ["order"], more: ["more-link", "more-style"] },
-  // A note card: its look comes from the note, so what it offers is where it
-  // sits and what it can become.
-  note: { bar: ["order"], more: ["more-mindmap", "more-notes"] },
-  multi: { bar: ["arrange", "order"], more: ["more-tidy", "more-notes"] },
+  text: { bar: ["ink", "text"], more: ["more-link", "more-order", "more-style", "more-card"] },
+  // `acts`: what the item is selected for, in words (command ids; `wbFillActs`).
+  image: { bar: ["acts"], acts: ["image-crop", "image-replace"], more: ["more-link", "more-order", "more-style"] },
+  table: { bar: ["acts"], acts: ["table-add-row", "table-add-column"], more: ["more-link", "more-order", "more-style"] },
+  frame: { bar: ["acts"], acts: ["frame-rename", "fit-frame", "export-frame"], more: [] },
+  reference: { bar: ["acts"], acts: ["open-source"], more: ["more-link", "more-order"] },
+  // A note card's look comes from the note.
+  note: { bar: ["acts"], acts: ["open-source"], more: ["more-order", "more-mindmap", "more-notes"] },
+  multi: { bar: ["arrange"], more: ["more-order", "more-tidy", "more-notes"] },
   //: Several topics on a map (INBOX 617, `wbMapMultiTopics`): the map's own
   //: verbs, never the board's arrange and order, which fight the layout.
   mapmulti: { bar: ["mapmulti"], more: [] },
 };
 
-//: Every group and menu section the table can name, so hiding "everything
-//: else" never has to list them.
-const WB_CONTEXT_GROUPS = ["tool", "ink", "route", "caps", "stroke", "fill", "paper", "text", "arrange", "order", "mapmulti"];
+//: Every group the table can name, so hiding "everything else" lists none.
+const WB_CONTEXT_GROUPS = ["acts", "tool", "ink", "route", "caps", "stroke", "fill", "paper", "text", "arrange", "mapmulti"];
 
 //: **After Enter names a card, letters name it again** (audit 2026-10-05,
 //: UX-06). The editor's Enter left the card selected and the next word typed
