@@ -105,6 +105,12 @@
     groupSummary(entry.group);
   }
 
+  //: A step that is a whole sentence is followed by another, never by ".,".
+  const afterStep = (step, said) => {
+    const whole = /[.!?]$/.test((step || "").trim());
+    return whole ? ` ${said.charAt(0).toUpperCase()}${said.slice(1)}` : `, ${said}`;
+  };
+
   // --- the agent's run, as an ordered timeline --------------------------------------
   // A turn used to render into three fixed slots, thinking, then every tool chip,
   // then the answer: regardless of when those things actually happened. For a
@@ -272,12 +278,6 @@
       }
       current = null;
       return el;
-    };
-
-    //: A step that is a whole sentence is followed by another, never by ".,".
-    const afterStep = (step, said) => {
-      const whole = /[.!?]$/.test((step || "").trim());
-      return whole ? ` ${said.charAt(0).toUpperCase()}${said.slice(1)}` : `, ${said}`;
     };
 
     // A step's state, shown on the plan itself. The timeline records what
