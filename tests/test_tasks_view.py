@@ -63,3 +63,14 @@ def test_a_row_is_a_drawn_check_a_title_button_and_chips():
 def test_a_tick_and_a_delete_offer_their_undo_in_a_toast():
     view = frontend_text("tasks-view.js")
     assert 'toastAction(`${label}.`, "Undo"' in view and "settleUndoFromToast(action)" in view
+
+
+def test_the_add_row_has_a_priority_picker():
+    view = frontend_text("tasks-view.js")
+    assert 'level.setAttribute("aria-label", "Priority")' in view
+    assert "priority picker" in next(t for t in help_chat.HELP_TOPICS if t["id"] == "note-tasks")["body"]
+
+
+def test_an_open_select_list_does_not_close_the_add_row():
+    #: The list is moved to the body on open, so focus leaves the row without the person leaving it.
+    assert 'held?.closest(".select-menu")' in frontend_text("list-kit.js")

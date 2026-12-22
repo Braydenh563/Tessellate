@@ -558,7 +558,7 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
     #: "what can the reminders tab do": about the part, Help's (L-chat-256), not a list of them.
     #: The checklist lines of the notes (L-general-1007), not the reminders the line below calls tasks.
     ("list_tasks", r"\bchecklist (?:tasks|items|boxes)\b|\btasks\b.*\b(?:in|across) my notes\b"),
-    ("edit_tasks", r"\b(?:tick|check) off the .+ task\b|\bpark the .+ task\b|\badd (?:a )?task\b.+ to the .+ note\b"),
+    ("edit_tasks", r"\b(?:tick|check) off the .+ task\b|\bpark the .+ task\b|\badd (?:a )?task\b.+ to the .+ note\b|\b(?:rename|delete|remove) the .+ task\b|\b(?:set|change) the priority of the .+ task\b"),
     ("add_event", r"^(?:add|log|record) (?:an? )?(?:calendar )?(?:event|meeting)\b"),
     ("list_events", r"^(?:what|which|list|show)\b.*\b(?:calendar )?events\b"),
     #: The Atlas names, not the notes that mention them (L-chat-1652); "who is Sam" is the entity card's, not a list.

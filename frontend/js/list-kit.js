@@ -100,9 +100,14 @@
       open.focus();
     });
     //: Leaving the field empty, for anywhere but the chips under it, puts the button back.
+    //: Read a microtask later: a select's list moves to the body as it opens and takes the focus with it, which is not leaving.
     root.addEventListener("focusout", (event) => {
       if (field.value.trim() || root.contains(event.relatedTarget)) return;
-      close();
+      queueMicrotask(() => {
+        const held = document.activeElement;
+        if (field.value.trim() || root.contains(held) || held?.closest(".select-menu")) return;
+        close();
+      });
     });
     return root;
   }
