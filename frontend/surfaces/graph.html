@@ -167,7 +167,7 @@
             <li><strong>Trace</strong>, under More, shows how two notes connect.</li>
             <li><strong>Focus</strong> shows a note's neighbours; the chip beside the count names it. Show all or Esc leaves.</li>
             <li>Solid lines are your links, dashed trains of thought, dotted similar.</li>
-            <li>A bigger dot has more links; a small dark spot on it means the note has references. Click a legend colour to hide it.</li>
+            <li>A bigger dot has more links; a small dark spot on it means the note has references. Click a legend colour to hide it; its N more opens the rest of the key.</li>
             <li>Other layouts stay still; Layout's ? says each.</li>
             <li>In Treemap and Tessellation a name bar selects its notes (double-click zooms, C steps).</li>
             <li>The zoom buttons are one Tab stop; arrows move.</li>
@@ -547,7 +547,8 @@
                 <li>Show details on hover: a card of dates, links and properties beside the note you point at; its X or Esc hides it, and off turns it away.</li>
                 <li>Curved links: links bend gently instead of running straight.</li>
                 <li>Cluster glow: a faint wash of colour behind each cluster.</li>
-                <li>Label backgrounds: a plate behind each name, so a line under it stops at its edge.</li>
+                <li>Labels: at rest the best-connected notes and your favourites are named where there is room. Zoom in, point at a note, or move Text fade to its right end for the rest.</li>
+                <li>Label backgrounds: a plate behind each name, so a line under it stops at its edge. Off at first.</li>
                 <li>Arrows: a spark on each link, pointing away from the note that made it.</li>
                 <li>Fit on view change: the map is framed again when you change layout or resize.</li>
                 <li>Text fade: to the right, names stay visible from further out on a big map.</li>
@@ -566,7 +567,7 @@
               </select>
             </div>
             <div class="graph-toggle-grid">
-              <label class="graph-option-row tools-toggle" title="Show note names" aria-description="Show names for the best-connected notes, more as you zoom in (off = a name only when you hover)">
+              <label class="graph-option-row tools-toggle" title="Show note names" aria-description="Name the best-connected notes and favourites, more as you zoom in; Text fade at its right end names every note (off = a name only when you hover)">
                 <span>Labels</span>
                 <input type="checkbox" id="graph-labels" checked>
               </label>
@@ -582,9 +583,9 @@
                 <span>Cluster glow</span>
                 <input type="checkbox" id="graph-nebula" checked>
               </label>
-              <label class="graph-option-row tools-toggle" title="Plate behind names" aria-description="A plate in the map's own colour behind each name, so a line under it stops at its edge (off = the name with a thin outline)">
+              <label class="graph-option-row tools-toggle" title="Plate behind names" aria-description="A plate in the map's own colour behind each name, so a line under it stops at its edge (off = the name alone, with a thin outline)">
                 <span>Label backgrounds</span>
-                <input type="checkbox" id="graph-label-plates" checked>
+                <input type="checkbox" id="graph-label-plates">
               </label>
               <label class="graph-option-row tools-toggle" title="Link direction sparks" aria-description="A spark on each link pointing away from the note that made it, the line wider at that end">
                 <span>Arrows</span>
@@ -598,7 +599,7 @@
             <div class="graph-option-row">
               <label for="graph-label-fade">Text fade</label>
               <input id="graph-label-fade" type="range" data-unit="" min="0" max="100" value="50"
-                title="Name distance" aria-description="How far out names stay on a big map: to the right, names show from further away">
+                title="Name distance" aria-description="How far out names stay: to the right, names show from further away, and at the end every note with room is named">
             </div>
             <div class="graph-option-row">
               <label for="graph-link-width">Link thickness</label>
@@ -738,6 +739,7 @@
  via the toolbar button. -->
       <div class="graph-legend-row">
         <div id="graph-legend" class="recent edge-fade scroll-row"></div>
+        <button id="graph-legend-more" class="legend-item hidden" type="button" aria-expanded="false" aria-controls="graph-legend"></button>
       </div>
       <div id="graph-box">
           <!-- Floats over the canvas, bottom-right. Inside #graph-box rather
