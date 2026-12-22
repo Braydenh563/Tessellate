@@ -862,7 +862,6 @@ def _capitalised_inside(views: list[composer.NoteView]) -> set[str]:
 #: "Remind you to", "you planned to") goes only before a verb, a title is
 #: named and never said as if spoken, and "[[x]]" is said as x.
 
-#: The lines, chips and labels read it here.
 _unlinked = composer_tidy.unlinked
 
 

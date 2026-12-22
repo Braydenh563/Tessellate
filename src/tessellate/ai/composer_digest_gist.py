@@ -397,6 +397,14 @@ def says_more_than_its_subject(held: list[Fact]) -> bool:
     return any(f.label or f.sentence.kind != "prose" or len(f.sentence.text.split()) >= _FILES_IT or _verb_led(f.sentence.text) or _COULD_SAY.search(f.sentence.text) for f in held)
 
 
+def of_the_subject(held: list[Fact], subject: set[str]) -> list[Fact]:
+    """The facts that mention the subject; the others where those say no more than its name, or there are none."""
+    said = [f for f in held if any(composer._holds(st, set(f.sentence.words)) for st in subject)]
+    if not said or says_more_than_its_subject(said):
+        return said or held
+    return [f for f in held if f not in said] or held
+
+
 def _gists(members: list, facts: list[Fact]) -> list[Fact]:  # noqa: ANN001
     by_note: dict[int, list[Fact]] = {}
     for f in facts:

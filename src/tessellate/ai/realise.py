@@ -255,9 +255,8 @@ def past_plan(text: str, due: date | None, today: date) -> str:
 
 
 def pin_deictic(text: str, written: date | None, today: date) -> str:
-    """"yesterday", "today" and "this morning" in a note written before today
-    are said as the day they meant ("on 4 November"): said now they are stale
-    (L-chat-331). Unchanged for a note written today or with no day."""
+    """"yesterday", "today" and "this morning" in a note written before today are said as the day they meant
+    ("on 4 November"): said now they are stale (L-chat-331). Unchanged for a note written today or with no day."""
     if written is None or written >= today:
         return text
 
