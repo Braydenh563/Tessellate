@@ -42,17 +42,17 @@
 //: on the first failure, which is deliberate: Save must not write a note
 //: whose picture is a dead `staged:` url, and it must not silently drop the
 //: picture either: the same rule `commitStagedImages` follows for chat.
+//: A picture already sent (a save the server then refused, pressed again) keeps
+//: its url and is not sent twice, as in the capture card (capture-stage.js).
 async function commitCaptureImages() {
   const urlByKey = {};
   for (const image of captureStagedImages) {
-    const form = new FormData();
-    form.append("file", image.file);
-    const uploaded = await apiJson("/media/upload", {
-      method: "POST",
-      headers: authHeaders(),
-      body: form,
-    });
-    urlByKey[image.key] = uploaded.url;
+    if (!image.uploaded) {
+      const form = new FormData();
+      form.append("file", image.file);
+      image.uploaded = (await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form })).url;
+    }
+    urlByKey[image.key] = image.uploaded;
   }
   return urlByKey;
 }
