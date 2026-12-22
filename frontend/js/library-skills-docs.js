@@ -554,7 +554,8 @@ onDomReady(() => onSurface("library", () => {
 //: `Content-Type`), and passing `headers` to `api()` replaces its defaults
 //: whole, which is why the workspace goes in by hand (without it the document
 //: lands in the default space whichever one is open).
-async function importLibraryDocuments(files) {
+//: `asFile`: what the importer turns down is handed back to be kept as a file (L-general-4610), not only refused.
+async function importLibraryDocuments(files, asFile) {
   const made = [];
   for (const file of files) {
     const form = new FormData();
@@ -577,7 +578,9 @@ async function importLibraryDocuments(files) {
         });
       made.push(document_);
     } catch (error) {
-      toast(voiceLine("failed", `import “${file.name}”`, error.message || "the file could not be read"), true);
+      //: A server that answered and said no: an unreachable one is not a reason to file it differently.
+      if (asFile && error.status) asFile(file);
+      else toast(voiceLine("failed", `import “${file.name}”`, error.message || "the file could not be read"), true);
     }
   }
   if (!made.length) return;

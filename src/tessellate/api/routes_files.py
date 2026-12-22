@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.picture_kinds import DRAWN, MEDIA as MEDIA_SUFFIXES
 from tessellate.ai import captioning, docreader, vision_ocr
-from tessellate.api import bounds, paging, svg_upload
+from tessellate.api import media_kinds, bounds, paging, svg_upload
 from tessellate.api.routes_photo_marks import PhotoFactsOut, of as photo_of, stamp as photo_stamp
 from tessellate.api.downloads import sealed_aware, unsealed
 from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
@@ -1246,13 +1246,7 @@ def upload_media(
 
     suffix = Path(file.filename or "file").suffix[:12].lower()
     removed = svg_upload.prepare(file, suffix, board and not direct, trust_svg)
-    if suffix not in MEDIA_SUFFIXES:
-        raise HTTPException(
-            status_code=415,
-            detail=f"{suffix[1:].upper()} pictures cannot be shown here. Save it as a JPEG or PNG and add that."
-            if suffix in {".heic", ".heif", ".tif", ".tiff", ".jfif", ".apng"}
-            else "Only images, PDFs and MP4 or WebM video can be dropped in here. Use the note's attachments for anything else.",
-        )
+    suffix, plain = media_kinds.stored_suffix(suffix, direct, MEDIA_SUFFIXES)
     sealed = private_files.lands_sealed(session, private)
     if sealed is None:
         raise HTTPException(status_code=409, detail="Unlock first.")
@@ -1264,7 +1258,7 @@ def upload_media(
     file_drop.unless_committed(session, destination)
 
     try:
-        if suffix != ".svg":
+        if suffix != ".svg" and not plain:
             bounds.check_image_upload(sealed_files.read_range(destination, 0, 63), size, suffix)
     except HTTPException:
         destination.unlink(missing_ok=True)
@@ -1290,7 +1284,7 @@ def upload_media(
     # Only fired here for `direct=True` (the Library's own upload button);
     # every staged upload gets processed later, at the moment it's actually
     # committed: see this function's own docstring and media_process.py's.
-    if direct:
+    if direct and not plain:
         media_process.process_committed_upload(upload, media_dir)
     # `id` lets a caller that changes its mind (the capture form's own
     # attachment chip, removable with a click) call DELETE /media/{id}
@@ -1865,7 +1859,9 @@ def get_media(
     endpoint that decides what the browser executes.
     """
     name = safe_filename(filename)
-    if Path(name).suffix.lower() not in MEDIA_SUFFIXES:
+    #: Any other ending is a file the Library keeps (L-general-4610): listed, and served only as a download.
+    plain = Path(name).suffix.lower() not in MEDIA_SUFFIXES
+    if plain and not uploads_repo.is_listed(session, name):
         raise HTTPException(status_code=404, detail="That media file could not be found.")
     path = deps.get_config().data_dir / "media" / name
     if not path.is_file():
@@ -1884,6 +1880,8 @@ def get_media(
     # its row is in this request's reads (the space is open).
     if sealed_files.is_sealed(path) and not uploads_repo.is_listed(session, name):
         raise HTTPException(status_code=423, detail=sealed_files.LOCKED_DETAIL)
+    if plain:
+        return sealed_aware(path, request_range=range, **media_kinds.download(name))
     return sealed_aware(
         path,
         media_type=VIDEO_TYPES.get(Path(name).suffix.lower()) or mimetypes.guess_type(name)[0],

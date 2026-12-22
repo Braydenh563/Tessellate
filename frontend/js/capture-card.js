@@ -407,6 +407,8 @@
     if (typedInto) from.value = "";
     captureCard.root.hidden = false;
     captureCard.host.classList.add("is-open");
+    //: The view's chip (notes-sidebar.js), only in the Notes tab's bar.
+    if (captureCard.host.closest("#tab-notes")) globalThis.drawSidebar?.viewChip?.(captureCardField("status"));
     //: A bar's To-do icon opens the card as a list; anything else keeps the mode the draft was in.
     setCaptureMode(from?.closest?.(".capture-bar-list") ? "todo" : captureCard.mode);
   }
@@ -491,6 +493,10 @@
       const names = captureCard.files.map((file) => file.name).join(", ");
       const body = { content: [text, pictures].filter(Boolean).join("\n\n") || names, tags: captureTagList(draft.tags) };
       if (draft.colour) body.colour = draft.colour;
+      const view = (captureCard.host.closest("#tab-notes") && globalThis.drawSidebar?.viewTaken?.(captureCardField("status"))) || {};
+      if (view.category) body.category = view.category;
+      if (view.pinned) body.pinned = true;
+      if (view.tag && !body.tags.includes(view.tag)) body.tags.push(view.tag);
       Object.assign(body, captureCard.lockAsk());
       //: Files need the note's id, so a note with files is not held for later: it fails whole and stays staged.
       const result = await createNoteSafely(body, { online: captureCard.files.length > 0 });

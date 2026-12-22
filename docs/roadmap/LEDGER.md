@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 259 | 1 | 7 | 17 | 260 |
-| all | 0 | 446 | 8 | 10 | 66 | 454 |
+| general | 0 | 240 | 1 | 7 | 17 | 241 |
+| all | 0 | 427 | 8 | 10 | 66 | 435 |
 
 ## Dispatch
 
@@ -291,26 +291,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4525** `general` open, M: Windows checklist for the owner, about 15 minutes, once an installer is built from merged main. From owner decision 2026-12-22.
 - [ ] **L-general-4526** `general` open, M: Rows that need a device, sorted again: 40 a Windows runner can check, 23 an Apple runner, 11 Linux extras, 10 packaging, 7 a screen reader or Android, 41 this machine. From owner 2026-12-22. Evidence: only what no runner can check stays with the owner
 - [ ] **L-general-4527** `general` open, S: CodeQL quality queries for Python never finish on pull requests: find the cause, or run them nightly only. From hub 13, 2026-12-22.
-- [ ] **L-general-4601** `general` open, S: A note cannot be printed or saved as a PDF. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:26 (steps, numbers, cause, fix)
-- [ ] **L-general-4602** `general` open, M: The notes "Filter" button holds one switch and no filters. From audit2-a-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:27 (steps, numbers, cause, fix)
-- [ ] **L-general-4603** `general` open, M: Several ticked notes cannot be joined into one note, printed, sent out as Word or made private together. From audit2-a-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:28 (steps, numbers, cause, fix)
-- [ ] **L-general-4610** `general` open, M: The Library will not keep an ordinary file: a zip, a video, a sound or a spreadsheet dropped on it is refused. From audit2-a-gap1-1222. Evidence: high, missing; scratchpad/audit2-1222/a-gap1.md:45 (steps, numbers, cause, fix)
-- [ ] **L-general-4611** `general` open, S: "All" and "Everything 35" leave out recordings, bookmarks and files not attached to a note. From audit2-a-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:46 (steps, numbers, cause, fix)
-- [ ] **L-general-4612** `general` open, S: Attaching a sound or video to a note is refused only after the note is saved. From audit2-a-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:47 (steps, numbers, cause, fix)
-- [ ] **L-general-4630** `general` open, M: A picture or PDF embedded by name shows as "!cell.png Create" above its own attachment. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:83 (steps, numbers, cause, fix)
-- [ ] **L-general-4635** `general` open, S: Nothing takes one category, one tag or one search out of the notebook as a file or a printout. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:88 (steps, numbers, cause, fix)
-- [ ] **L-general-4636** `general` open, S: Word files come in one at a time and OneNote, Google Keep and Bear are not named. From audit2-a-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:89 (steps, numbers, cause, fix)
-- [ ] **L-general-4640** `general` open, S: A filter word the app does not know is quietly matched as something else. From audit2-a-gap1-1222. Evidence: low, unexpected; scratchpad/audit2-1222/a-gap1.md:99 (steps, numbers, cause, fix)
-- [ ] **L-general-4641** `general` open, S: Ctrl+K does not know everyday words for things it has. From audit2-a-gap1-1222. Evidence: low, copy; scratchpad/audit2-1222/a-gap1.md:100 (steps, numbers, cause, fix)
-- [ ] **L-general-4642** `general` open, S: Pasting a list into a to-do makes one to-do. From audit2-a-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:101 (steps, numbers, cause, fix)
-- [ ] **L-general-4648** `general` open, M: Two search boxes sit side by side on Notes and act differently. From audit2-a-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:219 (steps, numbers, cause, fix)
 - [ ] **L-general-4650** `general` open, L: Screensaver scenes look very basic ("can you make them really impressive?? have some light and energy/battery saver ones as well"; "impress me with them. make them true environments and very dynamic. very detailed. lots of aspects. integrated with the companion"): a set of rich scenes, light ones and battery-saver ones, chosen from live previews; the saver picks a low-power scene on battery. From owner 2026-12-22.
-- [ ] **L-general-4653** `general` open, S: A note added while a category, tag or Favourites is open does not go there, and is not in the list in view. From audit2-b-gap1-1222. Evidence: high, unexpected; scratchpad/audit2-1222/a-gap1.md:302 (steps, numbers, cause, fix).
-- [ ] **L-general-4654** `general` open, S: Double-click does nothing on a note card or a sidebar category. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:267 (steps, numbers, cause, fix).
-- [ ] **L-general-4655** `general` open, S: Enter does not continue a list in a note, as it does in a document. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:268 (steps, numbers, cause, fix).
-- [ ] **L-general-4656** `general` open, S: With no model, each saved note raises two notices, the first a promise to file that is not kept. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:269 (steps, numbers, cause, fix).
-- [ ] **L-general-4657** `general` open, S: An empty category says no notes match your filter. From audit2-b-gap1-1222. Evidence: low, copy; scratchpad/audit2-1222/a-gap1.md:270 (steps, numbers, cause, fix).
-- [ ] **L-general-4658** `general` open, S: Ctrl or Shift and a press on a note selects text, not notes, until Select is on. From audit2-b-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:271 (steps, numbers, cause, fix).
 - [ ] **L-general-4666** `general` open, S: "When does Jo's passport expire" with no such note offers Jo's swimming lessons as "the nearest": the nearest note must share the thing asked about, not only the name. From hub 13, seen while checking chat answers.
 - [ ] **L-general-4667** `general` open, S: The launcher splash (scripts/splash.ps1) draws at the screen's own resolution and wears Windows 11 corners: run it on Windows at 100, 150 and 200 percent, with Details, minimise, close and the failure card. From hub 13, 2026-12-22.
 - [ ] **L-library-4300** `general` open, M: A bookmark's page draws the site from its icon, name and colour; keep the picture the page itself offers (og:image) when it is fetched, on this computer like the icon, and show it there. From w-libpages-1222, 2026-12-22. Evidence: frontend/js/library-bookmark-page.js coverOf; no og:image is read under src/tessellate

@@ -99,6 +99,7 @@ class FromDesk(BaseModel):
 class EntryCreate(FromDesk):
     content: str = Field(min_length=1, max_length=MAX_NOTE_CONTENT, description="The thought to store")
     tags: list[str] = Field(default_factory=list, max_length=200)
+    pinned: bool = False  #: Written in the Favourites view (L-general-4653).
     #: The picture or file these words were read from ("/files/12", "/media/x.png"): private, and so is this.
     from_file: str | None = Field(default=None, max_length=500)
     #: GRAPH_PLAN KG4: a note type's name; its fields are written at the top.

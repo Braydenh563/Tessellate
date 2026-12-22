@@ -20,6 +20,11 @@
       title: "Save a copy of this note as a Word file",
       run: () => ensureModule("skills").then(() => downloadBlob.asWord(entry.title || noteNamePlain(entry.content, 80), entry.content || "")),
     },
+    {
+      label: "ph:printer Print or save as PDF",
+      title: "Print this note, or save it as a PDF",
+      run: () => ensureModule("skills").then(() => downloadBlob.print([entry.id])),
+    },
   ];
 
   //: **Edit, where the card's own Edit button is not drawn** (L-general-621): a phone's card keeps only ⋯, so editing

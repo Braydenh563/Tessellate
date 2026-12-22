@@ -95,6 +95,22 @@ below). Versioning is `0.x` while the app stabilises.
 - Statistics: your own dates end today, so "1 june" typed there is the last one, and dates given the wrong way round are put right.
 - Statistics: on the Dashboard's own menu and in the phone's More; Back returns to the place on the page you left.
 - Fixed: on a phone a tap on a chart's column did nothing, and Escape did not leave a list on the Statistics page.
+- A note prints and saves as a PDF from its menu; ticked notes merge into one, print, go out as one Word file and turn private together.
+- One category, tag or search can be downloaded or printed: from its menu, or "what is listed" in the Notes menu.
+- Filter holds real filters: category, tag, when made, kind, has a file and favourite; each writes its word into the filter box.
+- Library: "Everything" lists recordings and bookmarks too, not only when searched.
+- A picture or file embedded by name (`![[cell.png]]`) shows in the note instead of offering to create a note called that.
+- "Import a document" takes several files at once, and says how to bring notes from OneNote, Google Keep and Bear.
+- Search and the Notes filter read `on:`, `created:` and `date:`, and an unknown filter word says so.
+- Ctrl+K finds bold, move to another space, share, copy link and groups.
+- Enter carries a list on in a note, and a list pasted into a to-do becomes a list of to-dos.
+- With no AI model a saved note raises one notice, and the reason it waits is said once a session.
+- An empty category or Favourites says so and offers Add a note.
+- Double-click edits a note or renames a category; Ctrl or Shift+click starts selecting notes.
+- The sidebar search box says it wants Enter, and `type:note` filters like `kind:note`.
+- Notes: a note added while a category, `tag:` search or Favourites is open goes there, shown as a chip you can press off.
+- Library: any file is kept (zip, video, spreadsheet and the rest, as a download); sound goes to Recordings.
+- Notes: a file no note takes is said when it is chosen, with "Keep in Library".
 - Writing desk: a private draft on a computer whose private notes are locked says so, and Save asks for the password and then saves it private. It used to say "Save it to keep it", and that save was refused.
 - Sign-in: wrong passwords tried from another device no longer lock out the computer Tessellate runs on.
 - An edit card says when the note or document was changed after Atlas prepared the edit, shows the changes against the newer text, and offers both: Use Atlas's version, or Keep the newer text. It used to write over the newer words.

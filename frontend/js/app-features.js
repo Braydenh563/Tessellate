@@ -400,6 +400,13 @@ paletteCommands.hero = () =>
     },
   }));
 
+paletteCommands.everyday = () => [
+  //: Everyday words for what lives on a note (L-general-4641).
+  { label: "ph:stack Move notes to another space", keywords: "move to workspace", about: "Tick the notes, then More, Move to space.", act: () => switchTab("notes").then(() => { enterSelectMode(); hud("Tick notes, then More, Move to space"); }) },
+  { label: "ph:export Share a note or copy its link", keywords: "share copy link export send", about: "A note's menu, Share and export.", act: () => switchTab("notes").then(() => hud("Open a note's menu, then Share and export")) },
+  { label: "ph:folders Note groups", keywords: "groups gather collection set", about: "Notes you gathered by hand.", act: () => openNoteGroupsSheet() },
+];
+
 //: Activity's Agent runs and History tabs are rows of their own: they sat four presses deep (L-world-class-780).
 function paletteCommands() {
   const [editor, board] = paletteCommands.groups();
@@ -651,7 +658,7 @@ function paletteCommands() {
     //: the row says which it will do, since this list is built per query.
     { label: nameMarkBuddyShowing() ? "ph:eye-slash Hide companion" : "ph:person-simple Show companion", chord: "toggleCompanion", act: () => nameMarkBuddyToggle() },
     ...(nameMarkBuddyShowing() ? [{ label: "ph:crosshair Focus companion", keywords: "companion atlas keyboard tab reach arrow keys menu", about: "Put the keyboard on it: arrow keys move it, Enter says hello, Shift+F10 opens its menu.", act: () => setTimeout(() => document.querySelector("#nm-buddy .nm-buddy-face")?.focus(), 150) }] : []),
-    { label: "ph:keyboard Keyboard shortcuts", reveal: "shortcuts", chord: "help" },
+    { label: "ph:keyboard Keyboard shortcuts", reveal: "shortcuts", chord: "help", keywords: "bold italic underline heading formatting keys" }, ...paletteCommands.everyday(),
     //: INBOX 896: the status bar's wifi icon, by name, from anywhere.
     { label: "ph:wifi-high Other devices", keywords: "lan network wifi phone open close trusted networks address", about: "Whether a phone on this network can open the app, with the switch and the trusted networks.", chord: "lanPanel", act: () => openLanPanel() },
     { label: "ph:arrow-left Go back", about: "To the page or view you were on before.", chord: "navigateBack", act: () => stepTabHistory(-1) },

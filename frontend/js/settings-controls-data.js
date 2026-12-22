@@ -146,27 +146,10 @@
     ));
     if (!ok) return;
 
-    //: The kept note's words and tags as they were, for Undo (INBOX 537): the
-    //: others went to the bin, so Undo also brings them back.
-    const keeper = await fullEntry(ids[0]).catch(() => null);
     try {
-      const result = await apiJson("/duplicates/merge", {
-        method: "POST",
-        body: JSON.stringify({ ids, use_ai: useAi }),
-      });
+      if (!(await ensureModule("skills"))) return;
+      await batchEach.merge(ids, useAi);
       card.remove();
-      const binned = result.binned_ids || [];
-      const swap = (back) => async () => {
-        if (keeper) await api(`/entries/${result.id}`, { method: "PUT", body: JSON.stringify(back ? { content: keeper.content, tags: keeper.tags } : { content: result.content }) });
-        for (const id of binned) await api(back ? `/entries/${id}/restore` : `/entries/${id}`, { method: back ? "POST" : "DELETE" });
-        await refreshEntries([result.id, ...binned]);
-      };
-      const action = pushUndo(`Merged ${nounCount(result.merged_count, "note")}`, swap(true), swap(false));
-      toastAction(`Merged ${nounCount(result.merged_count, "note")}${result.used_ai ? " with Atlas" : ""}.`, "Undo", async () => {
-        settleUndoFromToast(action);
-        await swap(true)();
-      });
-      await refreshEntries([result.id, ...binned]);
     } catch (error) {
       status.classList.add("error");
       status.textContent = error.message;

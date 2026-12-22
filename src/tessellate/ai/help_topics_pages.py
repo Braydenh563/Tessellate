@@ -31,7 +31,7 @@ PAGE_TOPICS: list[dict] = [
             "- kind:chat keeps one kind: note, document, board, map, file, bookmark, reminder, chat or recording.\n"
             "- tags:<2 goes by how many tags a thing has.\n"
             "- Spaces, saved searches, templates, flashcard and quiz sets, meetings and contacts are found by name, each its own kind.\n"
-            "## By date and state\n- before:2026-01 and after:2025-06-30 go by the day written. before:tuesday leaves Tuesday out.\n"
+            "## By date and state\n- before:2026-01 and after:2025-06-30 go by the day written. before:tuesday leaves Tuesday out.\n- on:today, created:2026-09 and date:tuesday keep what was made then.\n"
             "- has:image, file, link, reminder, task or highlight keeps what carries one.\n"
             "- is:pinned, archived, done, open or draft keeps that state. is:deleted looks in the bin.\n"
             "## Exact words and leaving out\n- title:budget looks in titles only, and a \"quoted phrase\" keeps words in that order.\n"

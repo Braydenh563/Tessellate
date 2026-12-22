@@ -247,12 +247,23 @@ function paintSearchWhy() {
 
 function noMatchHint(box) {
   const line = box.querySelector(".muted");
+  //: A category or Favourites with nothing in it is not a filter that missed (L-general-4657).
+  const place = !noteSearch.trim() && (activeCategory || (favouritesOnly && "Favourites"));
+  const title = box.querySelector(".empty-title");
+  title.dataset.was ??= title.textContent;
+  title.textContent = place ? `Nothing in ${place} yet` : title.dataset.was;
+  for (const button of box.querySelectorAll("button")) button.classList.toggle("hidden", (button.dataset.emptyAction === "capture") !== Boolean(place));
   const bad = noteSearch && parseNoteQuery(noteSearch).flags.find((flag) => !NOTE_FLAGS.includes(flag));
   line.dataset.was ??= line.textContent;
   const parsed = noteSearch ? parseNoteQuery(noteSearch) : null;
   //: Private notes are not searched by their words, so a words filter that finds nothing says how many were left out (L-general-473).
   const hidden = parsed && (parsed.words.length || parsed.phrases.length) ? allEntries.filter((e) => e.is_private).length : 0;
-  line.textContent = bad
+  const odd = parsed?.words.find((w) => /^[a-z][a-z-]{1,24}:[a-z0-9"]/.test(w) && !/^(https?|mailto|ftp|file|www|tel|sms|re|fwd):/.test(w));
+  line.textContent = place
+    ? "Add a note and it goes here."
+    : odd
+    ? `No filter reads ${odd}. Try tag:, cat:, title:, on:, before:, after:, has:, kind: or is:.`
+    : bad
     ? `No filter named is:${bad}. Try is:favourite, is:private, is:linked, is:draft, is:untagged, is:untitled or is:review.`
     : parsed?.engine.length && noteEngine.notice ? noteEngine.notice
     : hidden ? `${line.dataset.was} Private notes are not searched (${hidden}). Try is:private.` : line.dataset.was;
@@ -417,3 +428,38 @@ onSurface("notes", () => {
     $("draft-thoughts").focus();
   });
 });
+
+//: **A card or a category takes the mouse's usual presses** (L-general-4654, 4658): a double-click on a note's words
+//: edits it, on a category renames it; Ctrl or Shift+click starts selecting with that note.
+(() => {
+  const noteCard = (event) => (event.target.closest?.("a, button, input, textarea, summary, .chip, img, .unlink") ? null : event.target.closest?.("#entry-list > li[data-id]"));
+  const modified = (event) => event.ctrlKey || event.metaKey || event.shiftKey;
+  //: Or the browser paints the text between two such clicks.
+  document.addEventListener("mousedown", (event) => {
+    if (event.button === 0 && modified(event) && noteCard(event)) event.preventDefault();
+  });
+  document.addEventListener("click", async (event) => {
+    //: The first press on a category redraws the list, so no `dblclick` is raised: the second press says so itself.
+    const row = event.detail === 2 && event.target.closest?.("#category-list > li");
+    const rename = row && row.querySelector(".menu-wrap")?.rowMenu?.items.find((it) => /^ph:\S+ Rename\b/.test(it.label || ""));
+    if (rename) return rename.run();
+    const card = !selectMode && modified(event) && noteCard(event);
+    if (!card) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const id = card.dataset.id;
+    await enterSelectMode(); //: a stand-in until its file arrives
+    //: Ticked through the set, not the box: the list redraws a frame later. It anchors a Shift+click's range.
+    selectedIds.add(Number(id));
+    rangeAnchor = card;
+    updateBatchCount();
+    renderEntries();
+  }, true);
+  document.addEventListener("dblclick", (event) => {
+    const card = !selectMode && !modified(event) && noteCard(event);
+    if (card?.querySelector(".entry-actions")) {
+      window.getSelection()?.removeAllRanges();
+      openNoteEditor(Number(card.dataset.id));
+    }
+  });
+})();

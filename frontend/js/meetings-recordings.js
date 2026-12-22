@@ -623,5 +623,6 @@
   });
 
   Object.assign(kit, { openRecordings, recordingFacts, recordingReady, renderRecordings });
+  renderRecordings.importAudio = importAudioFiles; //: For the Library's drop (library-add-files.js); no name of its own in the shared scope.
   Object.assign(window, { openRecordings, renderRecordings });
 })();

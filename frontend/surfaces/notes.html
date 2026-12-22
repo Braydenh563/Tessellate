@@ -11,7 +11,7 @@
         <div class="search-field sidebar-search">
           <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
           <input id="sidebar-find" type="search" class="search-field-input" autocomplete="off"
-            placeholder="Search everything" aria-label="Search everything you keep. Press Enter to open the results">
+            placeholder="Search, then Enter" aria-label="Search everything you keep. Press Enter to open the results">
         </div>
         <ul id="category-list"></ul>
         <!-- The same action as the head's sliders button, for a sidebar too
@@ -1056,6 +1056,39 @@ Link to another note with [[its first few words]], or name somebody with @."></t
               <details class="doc-dock-menu dock-menu" id="notes-filter-menu">
                 <summary class="ghost small doc-dock-menu-btn" title="Filter options"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
                 <div class="doc-dock-menu-list dock-menu-list">
+                  <div class="dock-menu-section">
+                    <label class="muted dock-menu-label" for="filter-category">Category</label>
+                    <select id="filter-category" aria-label="Filter by category">
+                      <option value="">Any category</option>
+                    </select>
+                  </div>
+                  <div class="dock-menu-section">
+                    <label class="muted dock-menu-label" for="filter-tag">Tag</label>
+                    <select id="filter-tag" aria-label="Filter by tag">
+                      <option value="">Any tag</option>
+                    </select>
+                  </div>
+                  <div class="dock-menu-section">
+                    <label class="muted dock-menu-label" for="filter-date">Made</label>
+                    <select id="filter-date" aria-label="Filter by made">
+                      <option value="">Any time</option>
+                      <option value="yesterday">Today</option>
+                      <option value="7d">Last 7 days</option>
+                      <option value="30d">Last 30 days</option>
+                      <option value="365d">Last year</option>
+                    </select>
+                  </div>
+                  <div class="dock-menu-section">
+                    <label class="muted dock-menu-label" for="filter-kind">Kind</label>
+                    <select id="filter-kind" aria-label="Filter by kind">
+                      <option value="">Any kind</option>
+                      <option value="note">Note</option>
+                      <option value="board">Board</option>
+                      <option value="map">Mind map</option>
+                    </select>
+                  </div>
+                  <label class="dock-menu-check semantic-toggle"><input type="checkbox" id="filter-file"> <i class="ph ph-paperclip ph-lead" aria-hidden="true"></i> Has a file</label>
+                  <label class="dock-menu-check semantic-toggle"><input type="checkbox" id="filter-favourite"> <i class="ph ph-star ph-lead" aria-hidden="true"></i> Favourite</label>
                   <label class="dock-menu-check semantic-toggle" title="Search by concept" aria-description="Search by concept instead of exact keywords">
                     <input type="checkbox" id="semantic-search-toggle"> <i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Semantic: match by meaning
                   </label>
@@ -1108,6 +1141,10 @@ Link to another note with [[its first few words]], or name somebody with @."></t
                     title="Fetch the list again from the notebook"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Reload notes</button>
                   <button type="button" id="notes-manage-tags" class="doc-dock-menu-item"
                     title="Manage tags" aria-description="Rename, merge or remove tags across every note"><i class="ph ph-hash ph-lead" aria-hidden="true"></i> Manage tags…</button>
+                  <button type="button" id="notes-download-listed" class="doc-dock-menu-item"
+                    title="Download listed notes" aria-description="Markdown files of the notes in this list: one category, tag or search"><i class="ph ph-download-simple ph-lead" aria-hidden="true"></i> Download what is listed</button>
+                  <button type="button" id="notes-print-listed" class="doc-dock-menu-item"
+                    title="Print listed notes" aria-description="Print the notes in this list, or save them as a PDF"><i class="ph ph-printer ph-lead" aria-hidden="true"></i> Print what is listed</button>
                   <button type="button" id="notes-open-archived" class="doc-dock-menu-item"
                     title="Archived notes" aria-description="Notes you archived to get them out of the list"><i class="ph ph-archive ph-lead" aria-hidden="true"></i> Archived notes</button>
                   <button type="button" id="notes-open-bin" class="doc-dock-menu-item"
@@ -1206,6 +1243,7 @@ Link to another note with [[its first few words]], or name somebody with @."></t
             <span class="empty-icon" aria-hidden="true"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></span>
             <p class="empty-title">No notes match your filter</p>
             <p class="muted">Try a different word, or clear the search box.</p>
+            <button class="small hidden" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add a note</button>
             <button class="ghost small" type="button" data-empty-action="clear-filter"><i class="ph ph-x ph-lead" aria-hidden="true"></i> Clear the filter</button>
             <button class="ghost small" type="button" data-empty-action="search-everything"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i> Search everything</button>
           </div>

@@ -563,6 +563,26 @@ downloadBlob.asWord = async (title, markdown) => {
   return docWordExport.save(title, markdown);
 };
 
+//: One note or several as one text, each under its title when the text does not already say it, a rule between them.
+downloadBlob.notes = async (ids) => {
+  const notes = await Promise.all(ids.map(fullEntry));
+  const parts = notes.map((note) => (note.title && !(note.content || "").includes(note.title) ? `# ${note.title}\n\n` : "") + (note.content || ""));
+  const title = notes.length === 1 ? notes[0].title || noteNamePlain(notes[0].content, 80) : nounCount(notes.length, "note");
+  return [title, parts.join("\n\n---\n\n")];
+};
+//: **Print or save notes as PDF** (L-general-4601): the document print sheet. Callers `ensureModule("skills")` first.
+downloadBlob.print = async (ids) => {
+  if (!(await ensureModule("library")) || !(await lazyScript("/js/documents-export.js"))) return toast("The print dialog could not be loaded.", true, { action: ["Try again", () => downloadBlob.print(ids)] });
+  return docExportHtmlRun.markdown(...(await downloadBlob.notes(ids)));
+};
+
+//: One category, tag or search taken out, as files or on paper (L-general-4635).
+downloadBlob.rows = (how, rows) => {
+  const ids = rows.map((note) => note.id);
+  if (!ids.length) return toast("There are no notes there.", "info");
+  return how === "print" ? downloadBlob.print(ids) : downloadExport("markdown", ids);
+};
+
 //: A file written to the exports folder, said out loud (the print dialog's PDF too): there is no downloads shelf on the desktop, so
 //: the toast opens the folder ("I have to dig in the app data files to find them"), and a notification keeps the path when the
 //: toast has gone (INBOX 159). A property of `saveFile`: one name in the shared scope.
@@ -756,6 +776,25 @@ async function batchEach(labelFor, ids, forward, backward) {
     await undo();
   });
 }
+
+//: **Join notes into one**, the first ticked keeping its place, with one Undo (the others go to the bin). The
+//: selection bar and Tidy's duplicates both call it, so the two cannot drift.
+batchEach.merge = async (ids, useAi = false) => {
+  const keeper = await fullEntry(ids[0]).catch(() => null);
+  const result = await apiJson("/duplicates/merge", { method: "POST", body: JSON.stringify({ ids, use_ai: useAi }) });
+  const binned = result.binned_ids || [];
+  const swap = (back) => async () => {
+    if (keeper) await api(`/entries/${result.id}`, { method: "PUT", body: JSON.stringify(back ? { content: keeper.content, tags: keeper.tags } : { content: result.content }) });
+    for (const id of binned) await api(back ? `/entries/${id}/restore` : `/entries/${id}`, { method: back ? "POST" : "DELETE" });
+    await refreshEntries([result.id, ...binned]);
+  };
+  const action = pushUndo(`Merged ${nounCount(result.merged_count, "note")}`, swap(true), swap(false));
+  toastAction(`Merged ${nounCount(result.merged_count, "note")}${result.used_ai ? " with Atlas" : ""}.`, "Undo", async () => {
+    settleUndoFromToast(action);
+    await swap(true)();
+  });
+  await refreshEntries([result.id, ...binned]);
+};
 
 
 //: Stand-in: the selection bar's More menu and the actions it holds live in the lazy batch-more.js.

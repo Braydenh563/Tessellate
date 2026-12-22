@@ -295,12 +295,25 @@ function swapNoteRows(...ids) {
 function renderNoteInline(element, text, terms) {
   let cursor = 0;
   for (const match of text.matchAll(wikiLinks.pattern)) {
-    if (match.index > cursor) {
+    const name = match[1].trim();
+    //: `![[cell.png]]` names a file on this note: drawn in place, not offered as a note to create (L-general-4630).
+    const wanted = text[match.index - 1] === "!" && name.split("|")[0].trim().toLowerCase();
+    const file = wanted && renderNoteInline.files?.find((f) => f.filename.toLowerCase() === wanted);
+    const upTo = match.index - (file ? 1 : 0);
+    if (upTo > cursor) {
       const span = document.createElement("span");
-      renderInlineMarkdown(span, text.slice(cursor, match.index), terms);
+      renderInlineMarkdown(span, text.slice(cursor, upTo), terms);
       element.appendChild(span);
     }
-    const name = match[1].trim();
+    if (file) {
+      if (!file.is_image) element.appendChild(fileCard(file.filename, `/files/${file.id}`, file.size));
+      else {
+        const img = element.appendChild(Object.assign(document.createElement("img"), { className: "entry-inline-image", alt: file.filename }));
+        attachmentObjectUrl(file).then((src) => (img.src = src), () => img.replaceWith(file.filename));
+      }
+      cursor = match.index + match[0].length;
+      continue;
+    }
     //: **A link that names a map draws as a map chip** (MINDMAP_PLAN.md §5
     //: item 12: "note bodies"). Resolved here rather than on click, which is
     //: what every other kind still does, because the *shape* of the control
@@ -375,4 +388,33 @@ wikiLinks.showHeading = ({ kind, entry, heading }) => {
   const offset = lines.slice(0, at).join("\n").length + (at ? 1 : 0);
   window.docSurface().focus();
   window.docSurface().setSelectionRange(offset, offset);
+};
+
+//: **The Filter menu's pickers** (L-general-4602): each writes the word the box already reads, so the box shows what is
+//: on, and Save this filter keeps the picks.
+showNotesFilter.menu = () => {
+  const box = $("note-search");
+  const picks = {
+    category: [/(?<!\S)(?:category|cat|in):("[^"]*"|\S*)/gi, (v) => `cat:"${v}"`],
+    tag: [/(?<!\S)(?:tag:|#)("[^"]*"|\S*)/gi, (v) => (/\s/.test(v) ? `tag:"${v}"` : `tag:${v}`)],
+    date: [/(?<!\S)after:(\S*)/gi, (v) => `after:${v}`],
+    kind: [/(?<!\S)kind:(\S*)/gi, (v) => `kind:${v}`],
+    file: [/(?<!\S)has:(file)(?!\S)/gi, () => "has:file"],
+    favourite: [/(?<!\S)is:(favou?rites?|pinned|starred)(?!\S)/gi, () => "is:favourite"],
+  };
+  const listed = allEntries.filter(noteListed);
+  const names = { category: listed.map((e) => e.category), tag: listed.flatMap((e) => e.tags || []) };
+  for (const [key, [word, write]] of Object.entries(picks)) {
+    const control = $(`filter-${key}`);
+    if (names[key]) control.replaceChildren(control.options[0], ...[...new Set(names[key].filter(Boolean))].sort((a, b) => a.localeCompare(b)).map((n) => new Option(n, n)));
+    const now = [...box.value.matchAll(word)][0]?.[1].replace(/"/g, "").toLowerCase();
+    if (control.type === "checkbox") control.checked = now !== undefined;
+    else control.value = [...control.options].find((o) => o.value.toLowerCase() === now)?.value || "";
+    control.onchange = () => {
+      const on = control.type === "checkbox" ? control.checked : control.value;
+      const rest = box.value.replace(word, "").replace(/\s+/g, " ").trim();
+      box.value = [rest, on ? write(control.value) : ""].filter(Boolean).join(" ");
+      box.dispatchEvent(new Event("input"));
+    };
+  }
 };

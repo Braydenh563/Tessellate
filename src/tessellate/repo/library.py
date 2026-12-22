@@ -326,8 +326,12 @@ def found_media(session: Session, ids: list[int] | None, limit: int, suffixes: f
     return list(session.scalars(stmt.where(named if having else ~named).limit(limit)))
 
 
-def recordings_by_ids(session: Session, ids: list[int]) -> list[Recording]:
-    return list(session.scalars(select(Recording).where(Recording.id.in_(ids))))
+def recordings_by_ids(session: Session, ids: list[int] | None, limit: int) -> list[Recording]:
+    """The recordings among `ids`, or with None the newest `limit`."""
+    stmt = select(Recording).order_by(Recording.created_at.desc()).limit(limit)
+    if ids is not None:
+        stmt = stmt.where(Recording.id.in_(ids))
+    return list(session.scalars(stmt))
 
 
 def boards_by_ids(session: Session, ids: set[int]) -> list[Entry]:

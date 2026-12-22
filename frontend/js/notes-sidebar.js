@@ -138,7 +138,39 @@ function drawSidebar() {
   }
   sidebarRovingRows(ul);
   foldSide();
+  for (const anchor of [$("capture-defaults"), document.querySelector('#tab-notes #capture-card [data-cc="status"]')]) if (anchor) drawSidebar.viewChip(anchor);
 }
+
+//: **A new note belongs where you are looking** (L-general-4653): the open category, `tag:` search or Favourites is
+//: preset on both composers as a chip after `anchor`; pressing it takes it off until the view changes.
+drawSidebar.viewChip = (anchor) => {
+  const tag = /^tag:"?([^"]+?)"?$/.exec(noteSearch.trim())?.[1];
+  const view = activeCategory && activeCategory !== "Uncategorised" ? { category: activeCategory }
+    : favouritesOnly ? { pinned: true } : tag ? { tag } : null;
+  const key = view ? JSON.stringify(view) : "";
+  if (drawSidebar.viewOff !== key) drawSidebar.viewOff = null;
+  let item = anchor.previousElementSibling;
+  if (!item?.classList.contains("note-view-chip")) item = null;
+  if (!key || drawSidebar.viewOff === key) return item?.remove();
+  if (item?.dataset.view === key) return;
+  item?.remove();
+  const name = view.category ? `In ${view.category}` : view.tag ? `Tagged ${view.tag}` : "In Favourites";
+  item = chip(`ph:x ${name}`, "tag note-view-chip", () => {
+    drawSidebar.viewOff = key;
+    item.remove();
+  });
+  item.dataset.view = key;
+  item.title = "From the open view. Press to remove.";
+  item.setAttribute("aria-label", `${name}. Remove`);
+  anchor.before(item);
+};
+
+//: What the chip says a save should carry. Off the Notes tab (the dashboard's bar) there is none.
+drawSidebar.viewTaken = (anchor) => {
+  const item = anchor.previousElementSibling;
+  if ($("tab-notes").classList.contains("hidden") || !item?.classList.contains("note-view-chip")) return {};
+  return JSON.parse(item.dataset.view);
+};
 
 //: **One shape for the rows that are not categories** (Drafts, Favourites,
 //: Meetings): a glyph and a name, a count, the current one marked, a press

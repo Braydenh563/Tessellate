@@ -81,6 +81,8 @@ def _mark_new_entry(entry, body, filed_by: str | None) -> None:  # noqa: ANN001
         entry.map_topic = True
     if body.colour:
         entry.colour = body.colour
+    if body.pinned:
+        entry.pinned = True
     if body.source_url:
         entry.source_url = body.source_url
         entry.source_title = body.source_title

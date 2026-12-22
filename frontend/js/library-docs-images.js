@@ -547,7 +547,7 @@ function setLibraryMediaKind(kind) {
   if (input) {
     input.accept =
       libraryMediaKind === "files"
-        ? "application/pdf,video/mp4,video/webm,text/plain,text/markdown,text/csv,application/json"
+        ? "" // any file is kept (L-general-4610)
         : "image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp,image/x-icon";
   }
 }

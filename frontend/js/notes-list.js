@@ -200,7 +200,7 @@ async function resolveCategoryChoice(select) {
 
 //: KG7: the structural terms, `-` included, quoted or [[bracketed]] values whole.
 //: And `prop:key="a value"` whole (query.py's `_TOKEN`).
-const LIVE_QUERY_RE = /(^|\s)(-?(?:type|prop|links|rel|entity):(?:\[\[[^\]]{1,120}\]\]|"[^"]{1,200}"|[^\s"=<>!]{1,60}[=<>!]{1,2}"[^"]{1,200}"|\S+))/gi;
+const LIVE_QUERY_RE = /(^|\s)(-?(?!type:notes?(?:\s|$))(?:type|prop|links|rel|entity):(?:\[\[[^\]]{1,120}\]\]|"[^"]{1,200}"|[^\s"=<>!]{1,60}[=<>!]{1,2}"[^"]{1,200}"|\S+))/gi;
 //: The ids the server gives for these terms, or null while it is asked.
 function liveQueryIds(q) {
   return noteEngine.ask(noteEngine.live, q, () => apiJson(`/entries/query?q=${encodeURIComponent(q)}`, { silent: true }).then((body) => ({ ids: new Set(body.ids || []) })), new Set());
@@ -211,7 +211,7 @@ function liveQueryIds(q) {
 //: nothing), and `GET /search` (`search/query.py`) has all three. They are
 //: asked of the engine, the way `type:` and `prop:` are asked of
 //: `/entries/query`, and the list keeps its own order and its own look.
-const ENGINE_QUERY_RE = /(^|\s)((?:kind|has|space|is(?=:(?:archived|done|open|urgent|clipped)(?:\s|$))):(?:"[^"]{1,200}"|[^\s"]+))/gi;
+const ENGINE_QUERY_RE = /(^|\s)((?:kind|has|space|type(?=:notes?(?:\s|$))|is(?=:(?:archived|done|open|urgent|clipped)(?:\s|$))):(?:"[^"]{1,200}"|[^\s"]+))/gi;
 //: One object for this file's engine state (the global-scope ratchet counts
 //: top-level `let`s): `ids` answers `q`, `pending` is the question in the air,
 //: `capped` says the engine's page (50) was full, `notice` what it could not answer (`has:` with a word it does not know), `semanticFor` is the box text
@@ -253,7 +253,7 @@ const noteEngine = {
 //: Notes only (`kind=note`) unless the terms name a kind themselves.
 //: Every page of the engine's answer, up to 500 notes (audit 1031 N16); `more` is true only if page ten had more.
 function engineQueryIds(q) {
-  const kind = /(^|\s)kind:/i.test(q) ? "" : "&kind=note";
+  const kind = /(^|\s)(kind|type):/i.test(q) ? "" : "&kind=note";
   return noteEngine.ask(noteEngine, q, async () => {
     const ids = new Set();
     let more, notice;
@@ -376,6 +376,7 @@ function parseNoteQuery(raw) {
     titles: [],
     before: null,
     after: null,
+    on: null,
     structural: [],
     engine: [],
     props: [],
@@ -428,6 +429,8 @@ function parseNoteQuery(raw) {
       const [key, word] = lower.split(":");
       query[key] = parseNoteQuery.day(word)[key === "before" ? "first" : "last"];
     }
+    //: `on:`, `created:` and `date:` are the day or span itself (L-general-4640).
+    else if (/^(created|date|on):\S+$/.test(lower) && parseNoteQuery.day(lower.split(":")[1])) query.on = parseNoteQuery.day(lower.split(":")[1]);
     else if (lower.startsWith("is:")) query.flags.push(lower.slice(3));
     else if (tagCountMatch) {
       query.tagCount = { op: tagCountMatch[1] || "=", n: Number(tagCountMatch[2]) };
@@ -475,6 +478,7 @@ function noteQueryIsEmpty(query) {
     !query.titles.length &&
     !query.before &&
     !query.after &&
+    !query.on &&
     !query.structural.length &&
     !query.engine.length &&
     !query.props.length
@@ -496,6 +500,17 @@ function matchesTagCount(tagCount, n) {
       return n === tagCount.n;
   }
 }
+
+//: Days compared as YYYY-MM-DD in local time, the date the card shows.
+parseNoteQuery.made = (query, createdAt) => {
+  const made = createdAt ? new Date(createdAt) : null;
+  if (!made || Number.isNaN(made.getTime())) return false;
+  const day = `${made.getFullYear()}-${String(made.getMonth() + 1).padStart(2, "0")}-${String(made.getDate()).padStart(2, "0")}`;
+  if (query.before && !(day < query.before)) return false;
+  if (query.after && !(day > query.after)) return false;
+  return !query.on || (day >= query.on.first && day <= query.on.last);
+};
+
 
 //: True while the list on screen is the engine's answer to the box (the
 //: Semantic toggle is on and its results were loaded for this very text).
@@ -537,14 +552,7 @@ function matchesSearch(entry) {
     const title = foldText(noteSortName(entry));
     if (!query.titles.every((t) => title.includes(t))) return false;
   }
-  //: Days compared as YYYY-MM-DD in local time, the date the card shows.
-  if (query.before || query.after) {
-    const made = entry.created_at ? new Date(entry.created_at) : null;
-    if (!made || Number.isNaN(made.getTime())) return false;
-    const day = `${made.getFullYear()}-${String(made.getMonth() + 1).padStart(2, "0")}-${String(made.getDate()).padStart(2, "0")}`;
-    if (query.before && !(day < query.before)) return false;
-    if (query.after && !(day > query.after)) return false;
-  }
+  if ((query.before || query.after || query.on) && !parseNoteQuery.made(query, entry.created_at)) return false;
   if (query.categories.length && !query.categories.some((c) => category.includes(c))) {
     return false;
   }

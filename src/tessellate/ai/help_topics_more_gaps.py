@@ -156,7 +156,7 @@ GAPS_TOPICS.extend([
                      "download a note", "download this note", "download .md", "download as word", "note as word", "save a note as markdown"),
         "body": (
             "Share a note as a file, by its address, or by opening the notebook on another device. Nothing goes through a server.\n"
-            "## Send or show it\n- The note's menu, Download .md, saves a Markdown file, and Download as Word saves a .docx.\n"
+            "## Send or show it\n- The note's menu, Download .md, saves a Markdown file, and Download as Word saves a .docx. Print or save as PDF opens the print dialog.\n## Several at once\n- Select, tick them, then the bar's ... menu joins them into one, prints them, saves one Word file, or makes them private.\n- One category, tag or search: the menu beside a category or tag has Download .md and Print; the Notes ... menu does the same for what is listed.\n"
             "- A chat answer has both in its actions.\n"
             "- Or copy its address (every view has one) for someone opening this notebook with you.\n"
             "- Or let them open the notebook over your network (Settings, Account & security, Other devices)."

@@ -1,16 +1,20 @@
 // library-add-files.js: the one way a file goes into the Library (L-general-3342, 3344). Its Upload button, Create,
 // the command palette, a drop anywhere and a paste on the page all come here, so each takes the same kinds and each
-// says where the file went. A picture lands under Images, a PDF or a video under Files; anything else that holds
-// words becomes a document.
+// says where the file went. A picture lands under Images, a PDF or a video under Files, a sound under Recordings,
+// anything else that holds words becomes a document, and what nothing reads is kept under Files as it is
+// (L-general-4610: it was refused).
 
 (() => {
   //: What `/media/upload` answers for: the kinds it stores, and the pictures it refuses with its own words (a phone's
   //: HEIC, a scanner's TIFF), which would otherwise be read as a document's text.
   const NOT_PICTURE = /\.(pdf|mp4|webm)$/i;
   const isKept = (file) => isPictureName(file.name) || NOT_PICTURE.test(file.name);
+  //: A sound is a recording (it plays and transcribes there); these are never words, so the importer is not asked.
+  const SOUND = /\.(mp3|m4a|wav|ogg|oga|opus|flac|aac|weba)$/i;
+  const AS_IS = /\.(zip|7z|rar|gz|tar|tgz|bz2|xz|mov|mkv|avi|m4v|exe|msi|apk|dmg|iso|bin|dat|db|sqlite|psd|ai|ttf|otf|woff2?)$/i;
   const NAMES = { images: "Images", files: "Files" };
 
-  const landsIn = (file) => (NOT_PICTURE.test(file.name) ? "files" : "images");
+  const landsIn = (file) => (isPictureName(file.name) && !NOT_PICTURE.test(file.name) ? "images" : "files");
   const subtab = (where) => document.getElementById(`library-subtab-${where}`);
   const onScreen = () => !document.getElementById("tab-library")?.classList.contains("hidden");
   const showing = (where) => onScreen() && subtab(where)?.getAttribute("aria-selected") === "true";
@@ -48,7 +52,16 @@
   async function addLibraryFiles(files, { open = false } = {}) {
     const landed = { images: [], files: [] };
     const made = [];
-    for (const file of files.filter(isKept)) {
+    const sounds = files.filter((file) => SOUND.test(file.name));
+    const rest = files.filter((file) => !sounds.includes(file));
+    const written = rest.filter((file) => !isKept(file) && !AS_IS.test(file.name));
+    //: Words first: what the importer turns down is kept as the file it is, with the rest.
+    const refused = [];
+    if (written.length) {
+      await ensureModule("libraryList");
+      await importLibraryDocuments(written, (file) => refused.push(file));
+    }
+    for (const file of [...rest.filter((one) => !written.includes(one)), ...refused]) {
       const form = new FormData();
       form.append("file", file);
       //: The upload is the commit: nothing is staged, so its text and description are read from now on
@@ -72,11 +85,7 @@
       say(landed, open);
       redraw();
     }
-    const written = files.filter((one) => !isKept(one));
-    if (written.length) {
-      await ensureModule("libraryList");
-      await importLibraryDocuments(written);
-    }
+    if (sounds.length && (await ensureModule("meetings"))) await renderRecordings.importAudio(sounds);
   }
 
   //: The file picker, from a page that has no list of files on it (Create, the palette).
