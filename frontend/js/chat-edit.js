@@ -222,7 +222,7 @@ async function regenerateFrom(bubble, opts = {}) {
   //: notes (audit 1028 E62; `attempt`, as `regenerateLast` sends it).
   const attempt = (Number(asked.bubble.dataset.attempt) || 0) + 1;
   asked.bubble.dataset.attempt = String(attempt);
-  sendChatMessage(asked.text, { ...asked.sent, skipUserBubble: true, replaceLast: !unsaved, again: true, attempt, priorVersions: versions, ...(opts.persona ? { persona: opts.persona } : {}), ...(opts.oneModel ? { oneModel: opts.oneModel } : {}) });
+  sendChatMessage(asked.text, { ...asked.sent, restore: bubble, skipUserBubble: true, replaceLast: !unsaved, again: true, attempt, priorVersions: versions, ...(opts.persona ? { persona: opts.persona } : {}), ...(opts.oneModel ? { oneModel: opts.oneModel } : {}) });
 }
 
 //: **An answer that changed the notebook is not re-run silently.** A composer

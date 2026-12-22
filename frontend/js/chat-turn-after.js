@@ -320,8 +320,10 @@
       if (opts.replaceLast) {
         //: No new answer: the old one goes back (audit 1029 H7).
         bubble.remove();
-        if (opts.restore) $("chat-messages").appendChild(opts.restore);
-        toast("The model returned nothing that time. Try again.", "info");
+        //: Only in its own chat: left meanwhile, the answer was put under the next one opened, and that chat, come
+        //: back to, is drawn from its saved copy.
+        if (opts.restore && t.viewing()) $("chat-messages").appendChild(opts.restore);
+        if (!t.stopped) toast("The model returned nothing that time. Try again.", "info");
         return;
       }
       // A turn that ended by starting a skill said nothing on purpose, the run
@@ -518,6 +520,8 @@
     async writeCheckpoint(t) {
       const { question, opts, timeline, toolEvents, sentImages, sentDocuments, sentFiles, sentMediaFiles, sentAttachments, sentBoards, followupOf, sentPersona, convRef, viewing } = t;
       try {
+        //: Asked again and nothing written yet: the saved answer stays until there is one, or Stop would leave it empty.
+        if (opts.replaceLast && !timeline.text()) return;
         const partial = {
           prior_versions: opts.priorVersions?.length ? opts.priorVersions : null,
           question,
