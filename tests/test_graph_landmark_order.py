@@ -14,7 +14,7 @@ _JS = Path(__file__).resolve().parent.parent / "frontend/js"
 _FRAME = (_JS / "graph-canvas-frame.js").read_text()
 _MORE = (_JS / "graph-canvas-frame-more.js").read_text()
 #: The cached degree order (frame.js) and the landmark pass that reads it (frame-more.js).
-SRC = (_FRAME[_FRAME.index("function gcDegreeOrder") : _FRAME.index("Object.assign(GC, { gcDegreeOrder")]
+SRC = (_FRAME[_FRAME.index("function gcNameWeight") : _FRAME.index("Object.assign(GC, { gcNameWeight")]
        + _MORE[_MORE.index("  function gcLandmarkCount") : _MORE.index("function gcPaintNodes")])
 
 SCRIPT = r"""
@@ -23,7 +23,7 @@ const GC = {GC_LABEL_ALL_MAX: 300, GC_LABEL_ALL_SMALL: 20, GC_LABEL_LANDMARKS: 1
 global.window = {GraphCanvasKit: GC};
 const {GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_LANDMARKS, GC_LABEL_SPARE_FACTOR} = GC;
 const GC_LABEL_HUB_DEGREE = 3, GC_LABEL_LANDMARK_SHARE = 0.3;
-eval(process.argv[1] + '; GC.gcAddLandmarkLabels = gcAddLandmarkLabels;');
+eval(process.argv[1] + '; GC.gcAddLandmarkLabels = gcAddLandmarkLabels; GC.gcNameWeight = gcNameWeight;');
 const nodes = [], adj = new Map();
 for (let i = 0; i < 2000; i++) { nodes.push({id: i, x: 0, y: 0, _dim: i % 7 === 0}); adj.set(i, new Set(Array.from({length: (i * 37) % 11}, (_, j) => j))); }
 const s = {dims: {w: 1400, h: 800}, nodes, adj, edges: [], tree: null};

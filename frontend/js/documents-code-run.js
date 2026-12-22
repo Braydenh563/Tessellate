@@ -1,5 +1,5 @@
 // documents-code-run.js: run output, problems and console panels, plus completion name tables.
-// Split out of documents-code.js (L-world-class-914): plain top-level functions in the shared global scope, called at run time only; nothing here runs at load.
+// Split out of documents-code.js (L-world-class-914): plain top-level functions in the shared global scope, called at run time; at load it only adds the panel's key listener.
 
 //: Show one of the panel's tabs. Problems is drawn as it is shown; the
 //: grip (documents-ide.js) hears `mm-panel-tab` and sets that tab's height.
@@ -39,8 +39,7 @@ function docPanelToggle(tab = null) {
   return true;
 }
 
-//: The panel's chords, from `DOC_PANEL_TABS`: true when one was pressed and
-//: done. Read by the editor's keymap (documents-ide.js) and the panel's own.
+//: The panel's chords, from `DOC_PANEL_TABS`: true when one was pressed and done (also documents-ide.js's keymap).
 function docPanelChord(event) {
   if (matchesShortcut(event, "Ctrl+J")) return docPanelToggle(null);
   for (const tab of DOC_PANEL_TABS) {
@@ -48,6 +47,14 @@ function docPanelChord(event) {
   }
   return false;
 }
+
+//: The panel's chords reach an open code file from anywhere in the window, before the app's table (after Run,
+//: Ctrl+Shift+D was "new document"). The key first, then the boxes: measured on every key, they cost 134 to 320 ms a key.
+document.addEventListener("keydown", (event) => {
+  if (!docCmView || !["Ctrl+J", ...DOC_PANEL_TABS.map((tab) => tab.keys)].some((keys) => keys !== "none" && matchesShortcut(event, keys))) return;
+  if (!docCmView.dom.getClientRects().length || docCmView.dom.contains(event.target) || [...document.querySelectorAll(".modal-overlay:not(.hidden), dialog[open]")].some((m) => m.getClientRects().length)) return;
+  if (docPanelChord(event)) { event.preventDefault(); event.stopImmediatePropagation(); }
+}, true);
 
 //: Clear clears the tab you are looking at; Problems is the checks', not
 //: yours to clear.
@@ -115,7 +122,8 @@ async function docConsoleEval(source) {
     if (!docRun) return false;
     if (!ready) {
       docRunSetStatus("Not run.", false);
-      docRunRow("info", "The Python console needs the Pyodide extra: install it in Settings, Packages, Run Python files.", null, log, false);
+      docRunRow("info", "The Python console needs the Python runner.", null, log, false);
+      docRunOfferPython(log);
       return false;
     }
   }
@@ -305,7 +313,7 @@ function docRunJobArm(id, prepared) {
   run.jobWait = setTimeout(async () => {
     if (!live()) return;
     const label = `Running ${currentDoc?.title || "a code document"}`.slice(0, 120);
-    const body = await docRunJobCall("/documents/run-jobs", { method: "POST", body: JSON.stringify({ label }) });
+    const body = await docRunJobCall("/documents/run-jobs", { method: "POST", body: JSON.stringify({ label, ran_ms: DOC_RUN_JOB_AFTER_MS }) });
     if (!body?.id) return;
     if (!live()) {
       docRunJobCall(`/documents/run-jobs/${encodeURIComponent(body.id)}`, { method: "DELETE" });
@@ -328,7 +336,8 @@ function docRunJobEnd(run, outcome = "") {
   clearInterval(run.jobBeat);
   const job = run.job;
   run.job = null;
-  if (job) docRunJobCall(`/documents/run-jobs/${encodeURIComponent(job)}${outcome ? `?outcome=${outcome}` : ""}`, { method: "DELETE" });
+  const limit = outcome === "timeout" ? `&limit=${DOC_RUN_TIMEOUT_MS / 1000}` : "";
+  if (job) docRunJobCall(`/documents/run-jobs/${encodeURIComponent(job)}${outcome ? `?outcome=${outcome}${limit}` : ""}`, { method: "DELETE" });
 }
 
 function docRunClear() {
@@ -586,13 +595,13 @@ function docRunClose() {
   docCmView?.focus();
 }
 
-//: The ten seconds, from now, for run `id`.
+//: The time limit, from now, for run `id`.
 function docRunArmTimeout(id) {
   if (!docRun) return;
   clearTimeout(docRun.timer);
   docRun.timer = setTimeout(() => {
     if (docRun && docRun.id === id && docRun.running) {
-      docRunStop("Stopped after 10 seconds: the script was still running.", "timeout");
+      docRunStop(`Stopped after ${DOC_RUN_TIMEOUT_MS / 1000} seconds: the script was still running.`, "timeout");
     }
   }, DOC_RUN_TIMEOUT_MS);
 }

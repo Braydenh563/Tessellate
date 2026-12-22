@@ -290,7 +290,7 @@ def test_the_page_sends_what_confirm_made_as_the_turns_frame():
     script = f"""
 const $ = () => ({{ querySelectorAll: () => [] }});
 const chatConv = {{ id: null, turns: [{{ question: "new note: x", answer: "Next.", frame: {{ note_ids: [1], subject: "old" }} }}] }};
-const chatSummary = null, MAX_CLIENT_HISTORY = 20;
+const chatSummary = null, MAX_CLIENT_HISTORY = 20, askSettled = () => {{}};
 {send}
 {settle}
 const card = {{ closest: () => ({{ turnIndex: 0 }}) }};

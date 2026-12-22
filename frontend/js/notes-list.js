@@ -238,7 +238,7 @@ function liveQueryIds(q) {
 const ENGINE_QUERY_RE = /(^|\s)((?:kind|has|space|is(?=:(?:archived|done|open|urgent|clipped)(?:\s|$))):(?:"[^"]{1,200}"|[^\s"]+))/gi;
 //: One object for this file's engine state (the global-scope ratchet counts
 //: top-level `let`s): `ids` answers `q`, `pending` is the question in the air,
-//: `capped` says the engine's page (50) was full, `semanticFor` is the box text
+//: `capped` says the engine's page (50) was full, `notice` what it could not answer (`has:` with a word it does not know), `semanticFor` is the box text
 //: the Semantic toggle's results were loaded for, and `rank` their order.
 //: `jumpId` is set by `flashEntry` while it renders: the first paint must reach that id.
 //: `ask` is the one way a query is put to the server: the answer is kept on `slot` under `q`, `null` comes back until it
@@ -251,7 +251,7 @@ const noteEngine = {
   opened: { id: null, terms: [] },
   body: { q: "", ids: null, pending: "" },
   live: { q: "", ids: null, pending: "" },
-  ask(slot, q, load, fail, done = renderEntries) {
+  ask(slot, q, load, fail, done = renderEntries.again) {
     if (slot.q === q) return slot.ids;
     if (slot.pending !== q) {
       slot.pending = q;
@@ -262,8 +262,8 @@ const noteEngine = {
     return null;
   },
   bodyIds(query) {
-    const text = [...query.words, ...query.phrases.map((p) => `"${p}"`), ...query.exclude.map((w) => `-${w}`)].join(" ");
-    return noteEngine.literal(noteEngine.body, text);
+    query.asked ??= [...query.words, ...query.phrases.map((p) => `"${p}"`), ...query.exclude.map((w) => `-${w}`)].join(" ");
+    return noteEngine.literal(noteEngine.body, query.asked, noteEngine.bodyAnswered);
   },
   //: The same match for a picker's words (the `[[` link menu, Attach notes): `redraw` runs when it lands.
   pick: { q: "", ids: null, pending: "" },
@@ -279,13 +279,14 @@ function engineQueryIds(q) {
   const kind = /(^|\s)kind:/i.test(q) ? "" : "&kind=note";
   return noteEngine.ask(noteEngine, q, async () => {
     const ids = new Set();
-    let more = false;
+    let more, notice;
     for (let page = 1; page <= 10; page++) {
       const body = await apiJson(`/search?q=${encodeURIComponent(clipFor("search", q))}${kind}&limit=50&page=${page}`, { silent: true });
       for (const hit of body.hits || []) if (hit.kind === "note") ids.add(hit.id);
-      if (!(more = Boolean(body.more))) break;
+      notice ||= body.notices?.[0];
+      if (!(more = body.more)) break;
     }
-    return { ids, capped: more };
+    return { ids, capped: more, notice };
   }, new Set());
 }
 
@@ -331,6 +332,26 @@ const MEANING_ENGINE_WORDS = "The meaning engine is not ready, so only the words
 //: The `is:` words the filter knows (`matchesSearch` below). Any other is a typo or a
 //: filter that does not exist, and an empty list says so (audit 1031 N18).
 const NOTE_FLAGS = "pinned favourite favourites favorite starred private linked draft drafts untagged untitled review".split(" ");
+
+//: A linked note's chip names this one (c1#11: it outlived the bin, "No such note."), so the notes linked to
+//: one whose words changed, or that left or came back, are read again too (`refreshEntries`).
+function linkNeighbours(wanted, rows) {
+  const now = new Map(rows.map((row) => [row.id, row]));
+  const near = new Set();
+  for (const id of wanted) {
+    const was = allEntries.find((entry) => entry.id === id);
+    if (was?.content === now.get(id)?.content) continue;
+    for (const link of [...(was?.links || []), ...(now.get(id)?.links || [])]) near.add(link.entry_id);
+    for (const entry of allEntries) if (entry.links?.some((link) => link.entry_id === id)) near.add(entry.id);
+  }
+  return [...near].filter((id) => !wanted.includes(id));
+}
+
+//: Text as the filter compares it: no accents, no commas between thousands (a1#11: "18500" is "$18,500"), lower case.
+//: `search/literal.py` `_fold` is the server's half.
+function foldText(text) {
+  return String(text).normalize("NFD").replace(/[\u0300-\u036f]|(?<=\d),(?=\d{3}(?!\d))/g, "").normalize("NFC").toLowerCase();
+}
 
 function parseNoteQuery(raw) {
   const query = {
@@ -465,11 +486,15 @@ function noteSemanticLoaded() {
   return Boolean(noteSearch) && noteEngine.semanticFor === noteSearch && Boolean($("semantic-search-toggle")?.checked);
 }
 
-//: The query is parsed once a search, not once a note.
+//: The query is parsed once a search, not once a note, and its words lose their accents as the notes' do.
 const _noteQueryParsed = { raw: null, query: null };
 function matchesSearch(entry) {
   if (!noteSearch) return true;
-  if (_noteQueryParsed.raw !== noteSearch) Object.assign(_noteQueryParsed, { raw: noteSearch, query: parseNoteQuery(noteSearch) });
+  if (_noteQueryParsed.raw !== noteSearch) {
+    const query = parseNoteQuery(noteSearch);
+    "words phrases exclude tags categories titles groups".split(" ").forEach((key) => (query[key] = query[key].map(foldText)));
+    Object.assign(_noteQueryParsed, { raw: noteSearch, query });
+  }
   const { query } = _noteQueryParsed;
   if (noteQueryIsEmpty(query)) return true;
 
@@ -490,9 +515,9 @@ function matchesSearch(entry) {
   if (query.tags.length && !query.tags.every((t) => tags.some((tag) => tag === t || tag.startsWith(`${t}/`)))) {
     return false;
   }
-  if (query.groups.length && !query.groups.every((g) => (entry.groups || []).some((n) => n.replace(/"/g, "").toLowerCase() === g))) return false;
+  if (query.groups.length && !query.groups.every((g) => (entry.groups || []).some((n) => foldText(n.replace(/"/g, "")) === g))) return false;
   if (query.titles.length) {
-    const title = noteSortName(entry).toLowerCase();
+    const title = foldText(noteSortName(entry));
     if (!query.titles.every((t) => title.includes(t))) return false;
   }
   //: Days compared as YYYY-MM-DD in local time, the date the card shows.
@@ -582,7 +607,7 @@ const INLINE_MD =
 // below: adds `__bold__`/`_italic_` and bare `https://…` autolinking, and its
 // Kept textually separate from INLINE_MD so neither caller's matching moves; selected by `options.underscoreSyntax`.
 const INLINE_MD_LEGACY =
-  /`([^`]+)`|\*\*([^*]+)\*\*|__([^_]+)__|~~([^~]+)~~|==(?:(yellow|green|blue|pink|purple|orange|red|grey)\|)?([^=]+?)==|\+\+(yellow|green|blue|pink|purple|orange|red|grey)\|([^+]+?)\+\+|\*([^*]+)\*|(?<![\w])_([^_]+)_(?![\w])|!\[([^\]]{0,200})\]\(([^)\s]{1,500})\)|\[([^\]]{0,200})\]\(([^)\s]{1,500})\)|(https?:\/\/[^\s)]+)|\{\{((?:(?:size|font|ink|hl)=[a-z0-9]{1,12} ?){1,4})\|([^}\n]{1,2000}?)\}\}|<(?<htmlmark>u|sup|sub)>([^<\n]{1,500}?)<\/\k<htmlmark>>/g;
+  /`([^`]+)`|\*\*([^*]+)\*\*|(?<![\w])__([^_]+)__(?![\w])|~~([^~]+)~~|==(?:(yellow|green|blue|pink|purple|orange|red|grey)\|)?([^=]+?)==|\+\+(yellow|green|blue|pink|purple|orange|red|grey)\|([^+]+?)\+\+|\*([^*]+)\*|(?<![\w])_([^_]+)_(?![\w])|!\[([^\]]{0,200})\]\(([^)\s]{1,500})\)|\[([^\]]{0,200})\]\(([^)\s]{1,500})\)|(https?:\/\/[^\s)]+)|\{\{((?:(?:size|font|ink|hl)=[a-z0-9]{1,12} ?){1,4})\|([^}\n]{1,2000}?)\}\}|<(?<htmlmark>u|sup|sub)>([^<\n]{1,500}?)<\/\k<htmlmark>>/g;
 
 // Same allowlist an <img src> or <a href> built from note text has to pass:
 // an absolute http(s) URL, or a same-origin relative path (one leading
@@ -609,7 +634,7 @@ function isRenderableUrl(url) {
 //: five shapes for the same idea (an inline thumbnail with a round x, a file
 //: card with a save button, a bare thumbnail, two chips stretched to its
 //: height), and the edit form's picture card was the one in the report: a
-//: name cut to "Gary The Moss Mons...", three unlabelled glyphs under it, no
+//: name cut to "The long moss na...", three unlabelled glyphs under it, no
 //: kind, no size, no open, no download, no rename.
 //:
 //: Now: a tile (the picture, or the kind's glyph on a tint), the whole name
@@ -1410,6 +1435,7 @@ function resolveWikiTarget(name) {
   //: two `find`s over it. The plain-opening match still wins over the
   //: marker-stripped one, which is what the two passes were for: it is
   //: remembered rather than searched for twice.
+  const titled = (forms) => forms.title.startsWith(needle) && /^[ \t\r]*(\n|$)/.test(forms.title.slice(needle.length));
   const noteNamed = () => {
     let note = null;
     let titleMatch = null;
@@ -1417,7 +1443,7 @@ function resolveWikiTarget(name) {
       if (entry.is_private || entry.is_board) continue;
       const forms = wikiForms(entry, needle.length);
       //: The note called exactly this beats one that only starts with it, as on the server.
-      if (forms.title.startsWith(needle) && /^[ \t\r]*(\n|$)/.test(forms.title.slice(needle.length))) {
+      if (titled(forms)) {
         note = entry;
         break;
       }
@@ -1427,7 +1453,9 @@ function resolveWikiTarget(name) {
     return note || titleMatch;
   };
   const note = noteNamed();
-  if (note) return { kind: "note", entry: note };
+  //: "@Ada" is a person (mention.js), unless something is titled exactly that.
+  const person = needle.startsWith("@");
+  if (note && (!person || titled(wikiForms(note, needle.length)))) return { kind: "note", entry: note };
   //: **The document list the documents editor holds, when this one is
   //: empty.** `editorDocumentCache` is filled only once the `[[` picker has
   //: been opened, so until then every `![[A document]]` in the Read view said
@@ -1450,9 +1478,9 @@ function resolveWikiTarget(name) {
     //: fallback `note` above already gets for exactly the same reason,
     //: and a link that is a genuine prefix of a longer title is a much
     //: likelier accident than two documents sharing one.
-    docList.find((d) => (d.title || "").trim().toLowerCase().startsWith(needle));
+    (!person && docList.find((d) => (d.title || "").trim().toLowerCase().startsWith(needle)));
   if (doc) return { kind: "document", doc };
-  return null;
+  return person ? { kind: "person", name } : null;
 }
 
 //: **Documents for a note card's embeds, fetched once** (review 1107): on the Notes tab nothing had filled the documents list yet
@@ -1506,13 +1534,14 @@ function renderNoteInline(element, text, terms) {
     link.dataset.wiki = name;
     const label = wikiLinkLabel(name);
     link.textContent = label;
-    link.title = `Go to the note starting "${label}"`;
+    link.title = mapTarget?.kind === "person" ? `Open ${label}` : `Go to the note starting "${label}"`;
     link.addEventListener("click", (event) => {
       event.stopPropagation();
       const target = resolveWikiTarget(name);
       if (target && target.kind === "note") flashEntry(target.entry.id);
       else if (target && target.kind === "board") openWhiteboardBoard(target.entry.id);
       else if (target && target.kind === "document") openDocument(target.doc.id);
+      else if (target) openMention(name);
       // Nothing by that name yet, offer to make it rather than dead-ending.
       // A link you typed on purpose is the clearest possible statement that
       // the thing should exist; making the user go and create it by hand, then
@@ -1611,32 +1640,31 @@ function highlightInto(element, text, terms) {
     element.textContent = text;
     return;
   }
-  // One pass, longest terms first so "bread rolls" wins over "bread".
-  const ordered = [...terms].sort((a, b) => b.length - a.length);
-  const lower = text.toLowerCase();
-  let cursor = 0;
-  while (cursor < text.length) {
-    let bestAt = -1;
-    let bestTerm = "";
-    for (const term of ordered) {
-      const at = lower.indexOf(term, cursor);
-      if (at !== -1 && (bestAt === -1 || at < bestAt)) {
-        bestAt = at;
-        bestTerm = term;
-      }
+  //: Matched as the filter matches (`foldText`), on the text with its accents apart: a letter takes the accents after
+  //: it, two digits the comma between them. Longest term first, so "bread rolls" wins over "bread".
+  const marks = "[\\u0300-\\u036f]*";
+  const loose = (term) => [...term.normalize("NFD")].map((ch) => ch.replace(/[\\^$.*+?()[\]{}|/]/, "\\$&") + marks).join("").replace(/(\d\[[^\]]*\]\*)(?=\d)/g, "$1,?");
+  const ordered = terms.map(foldText).filter(Boolean).sort((a, b) => b.length - a.length);
+  if (!ordered.length) return void (element.textContent = text);
+  //: Not the first half of a letter written apart (が, 한): the filter does not match those either.
+  const parts = text.normalize("NFD").split(new RegExp(`((?:${ordered.map(loose).join("|")})(?![\\p{M}\\u1160-\\u11ff]))`, "giu"));
+  //: Each piece as the note wrote it: a note typed on a Mac keeps its accents apart, and copies as it is.
+  let at = 0;
+  const written = (length) => {
+    const from = at;
+    for (let done = 0; done < length; ) {
+      const letter = String.fromCodePoint(text.codePointAt(at));
+      done += letter.normalize("NFD").length;
+      at += letter.length;
     }
-    if (bestAt === -1) {
-      element.appendChild(document.createTextNode(text.slice(cursor)));
-      return;
-    }
-    if (bestAt > cursor) {
-      element.appendChild(document.createTextNode(text.slice(cursor, bestAt)));
-    }
-    const mark = document.createElement("mark");
-    mark.textContent = text.slice(bestAt, bestAt + bestTerm.length);
-    element.appendChild(mark);
-    cursor = bestAt + bestTerm.length;
-  }
+    return text.slice(from, at);
+  };
+  parts.forEach((part, i) => {
+    if (!part) return;
+    const piece = i % 2 ? document.createElement("mark") : document.createTextNode("");
+    piece.textContent = written(part.length);
+    element.appendChild(piece);
+  });
 }
 
 // Sort comparator for the chosen mode (Wave J). Pinned always floats to

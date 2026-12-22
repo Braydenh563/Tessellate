@@ -17,6 +17,8 @@ def test_setup_note_is_one_short_line():
     assert len(note.split()) <= 20, note
     #: L-ui-modernisation-494 said the floor as the error does ("at least 8 characters"), one way on the card.
     assert "at least 8 characters" in note and "Private notes" in note
+    #: Audit b3: nothing said a forgotten password without the key loses them.
+    assert "without a recovery key" in note
 
 
 def test_setup_button_has_no_ampersand():

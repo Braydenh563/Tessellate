@@ -844,7 +844,7 @@ def _title_only(view) -> bool:  # noqa: ANN001
 
 #: A diary line's "-ing" start is what the writer was doing then, but only
 #: before a lower-case word: "Thinking, Fast and Slow" is a book (C39).
-_DOING_NOW = lazy_compile(r"^(?:thinking|planning|looking|hoping|considering|saving up|trying|learning|getting into)\s+(?=[a-z])", re.I)
+_DOING_NOW = lazy_compile(r"^(?:thinking(?! in\b)|planning|looking|hoping|considering|saving up|trying|learning|getting into)\s+(?=[a-z])", re.I)
 
 
 def _fresh(written: date | None) -> bool:

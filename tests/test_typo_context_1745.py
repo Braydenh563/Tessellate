@@ -47,6 +47,8 @@ CASES = [
     Case("uk", "show me the messages form 2025", "show me the messages from 2025"),
     Case("uk", "where did i write down the recipe form mum", "where did i write down the recipe from mum"),
     Case("us", "fill in the form", "fill in the form"),
+    Case("uk", "submit form B12 by 3 march", "submit form B12 by 3 march"),
+    Case("us", "fill in form B27 tomorrow", "fill in form B27 tomorrow"),
     Case("uk", "where is the tax form", "where is the tax form"),
     Case("us", "i hate this form", "i hate this form"),
     # A note's own word is not a typo: "skull" is this notebook's topic, "skill" another notebook's.

@@ -213,3 +213,12 @@ def test_the_paper_picker_is_anchored_to_the_bar_not_hidden():
     anchor = re.search(r"(?m)^\.sp-picker-anchor \{([^}]*)\}", css).group(1)
     assert "display" not in anchor and "position: absolute" in anchor
     assert re.search(r"(?m)^\.sp-actions \{[^}]*position: relative", css)
+
+
+@needs_node
+def test_the_page_stands_the_way_the_room_does():
+    """Audit b3: a phone got a 960 by 600 page, a strip across the middle of its screen."""
+    assert _geometry("g.spPageShape(374, 560)") == [600, 960]
+    assert _geometry("g.spPageShape(1100, 700)") == [960, 600]
+    #: Near square keeps the wide page.
+    assert _geometry("g.spPageShape(600, 640)") == [960, 600]

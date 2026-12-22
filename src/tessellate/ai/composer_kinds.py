@@ -109,6 +109,10 @@ def _find_asked(text: str, inside: re.Match | None) -> re.Match | None:
     return asked
 
 
+#: "Find the note about the oak board": the noun after the verb is the kind asked for, the board is what it is about.
+_A_NOTE = re.compile(r"(?:(?:me|a|an|the|my|that|any|all|of) )*(?:notes?|entry|entries)\b", re.I)
+
+
 def _asked(text: str, today: date, titled: bool = False) -> tuple[str | None, str] | None:
     """(the kind named, the words to search) of a find question, or None when it is not one. `titled`: the
     question names a kind and a title ("find the document Test Document"), which the open act answers with its
@@ -123,6 +127,8 @@ def _asked(text: str, today: date, titled: bool = False) -> tuple[str | None, st
         said = _kind_said(inside.group("kind"))
         return (said, inside.group("rest")) if said else None
     rest = asked.group("rest")
+    if _A_NOTE.match(rest):
+        return None
     said = _kind_said(rest)
     if said is None and re.search(r"\bnotes?\b", rest, re.I):
         return None

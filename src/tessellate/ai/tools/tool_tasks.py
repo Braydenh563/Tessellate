@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
 from tessellate.ai.tools._common import ToolError, ToolSpec, _require_note
+from tessellate.ai.tools.tool_read import _named
 from tessellate.core.database import Entry
 from tessellate.entry import manager, manager_text, task_lines
 from tessellate.repo import reminders as reminder_repo
@@ -138,7 +139,7 @@ def _edit_tasks(session: Session, args: dict) -> dict:
     result = _edit_note(session, {"note_id": entry.id, "content": after})
     if action == "tick":
         _complete_reminder(session, entry, said)
-    result.update({"action": action, "task": said, "label": f"{icon} “{said[:60]}” in note #{entry.id}"})
+    result.update({"action": action, "task": said, "label": f"{icon} “{said[:60]}” in {_named(entry)}"})
     return result
 
 

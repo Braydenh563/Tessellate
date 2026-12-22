@@ -48,7 +48,7 @@ import threading
 import time
 from pathlib import Path
 
-from tessellate.core.extras import NOT_A_REASON
+from tessellate.core.extras_pip import NOT_A_REASON
 from tessellate.core.logbuffer import safe_value
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.search import websearch

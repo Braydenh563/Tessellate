@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import (
     composer,
+    composer_casing,
     composer_jokes,
     composer_brief,
     composer_read, realise,
@@ -163,10 +164,15 @@ def _named_as(view: composer.NoteView, body: str) -> str:
     return f"you saved your {title}, {body[0].lower() + body[1:]}"
 
 
+def _list_item(text: str) -> str:
+    """An item of a list keeps the capitals of a title ("A Pattern Language"); an errand loses its first ("call Sam")."""
+    return text if composer_casing.title_cased(text) and not _VERB_FIRST.match(text[:1].lower() + text[1:]) else _fragment(text, _NAMES.get())
+
+
 def _listed(facts: list[Fact]) -> str:
     #: "and one more" names nothing; a single item left over is said (R3-13).
     shown = facts[:GIST_ITEMS + 1] if len(facts) == GIST_ITEMS + 1 else facts[:GIST_ITEMS]
-    items = [_fragment(_plain_item(f.body), _NAMES.get()) for f in shown]
+    items = [_list_item(_plain_item(f.body)) for f in shown]
     if len(facts) > len(shown):
         items.append(f"{realise.count_word(len(facts) - len(shown))} more")
     #: Items with their own "and" or comma, run together, read as one (the owner, 2026-12-13): semicolons part them.

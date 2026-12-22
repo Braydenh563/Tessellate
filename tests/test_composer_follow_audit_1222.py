@@ -1,4 +1,4 @@
-"""The follow-up findings of the audits of 2026-12-22 (a1, b1, c1): a short follow-up keeps the
+"""The findings on second questions of the audits of 2026-12-22 (a1, b1, c1): a short one keeps the
 thing the last answer showed. Each chain runs over `/chat/stream` with no model, echoing the frame
 and the cited titles back as the page does; the sentence asserted is the note's own. Fixed clock."""
 

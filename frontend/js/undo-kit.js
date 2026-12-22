@@ -92,13 +92,13 @@ function pushBinPairUndo(label, binPath, restorePath, restored, refresh) {
 //: **Two routes that undo each other** (archive and unarchive, pin and unpin,
 //: hide and show): `back` and `again` are `[path, method]` pairs, or lists of
 //: them for a bulk act; a third item is the request body.
-function pushRoutePairUndo(label, back, again, refresh) {
+function pushRoutePairUndo(label, back, again, refresh, message) {
   const run = (routes) => async () => {
     const list = Array.isArray(routes[0]) ? routes : [routes];
     for (const [path, method, body] of list) await api(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
     await refresh?.();
   };
-  return pushUndo(label, run(back), run(again));
+  return message ? offerUndo(label, message, run(back), run(again)) : pushUndo(label, run(back), run(again));
 }
 
 //: **Deciding a contradiction** (accept, or "not a contradiction"): Undo asks

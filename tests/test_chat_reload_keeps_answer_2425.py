@@ -1,4 +1,4 @@
-"""L-chat-2425: a page reloaded while an answer is being written keeps the words it had.
+"""L-chat-3240: a page reloaded while an answer is being written keeps the words it had.
 
 The browser cuts the stream as the page goes, and the save that error made was cut off with it: the question came back
 with no answer, and one asked in an existing chat did not come back at all."""

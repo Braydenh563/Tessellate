@@ -163,5 +163,5 @@ def said(session: Session, question: str, now: datetime, words: ask_claim.Words)
         return None
     _, span, sentence, note_id, content = best
     quote = realise.shift_person(sentence).rstrip(".")
-    text = f"{span[:1].upper() + span[1:]}: “{quote[:1].upper() + quote[1:]}”, {ask_focus._cited(note_id, content)}."
+    text = f"{ask_focus.opening(span)}: “{ask_focus.opening(quote)}”, {ask_focus._cited(note_id, content)}."
     return text, note_id, " ".join(slot.about)

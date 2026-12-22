@@ -447,7 +447,7 @@ def summarise_branch(board_id: int, node_id: int, db: Session = Depends(get_sess
     summary, source, reason = "", "outline", "offline"
     if len(outline) > 1 and deps.get_ollama().is_running():
         try:
-            with activity.track("generation", "Summarising a branch", stoppable=False):
+            with activity.track("generation", "Summarising a branch", stoppable=False, about=("board", board_id)):
                 summary = _ask_for_summary(outline)
             reason = "unusable"
         except Exception:

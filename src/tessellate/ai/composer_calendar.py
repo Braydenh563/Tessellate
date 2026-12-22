@@ -41,14 +41,20 @@ _EVERYTHING = lazy_compile(r"^(?:everything|all|all of it|all of them|it all|the
 
 CLEAR_LINE = (
     "I do not clear a whole calendar or list in one go. Each item is a reminder: to drop one, say "
-    "\"cancel the reminder about\" and what it is; to see what is there, say \"show my reminders\"."
+    "\"cancel the reminder about\" and what it is; for several, say which, like \"cancel my reminders for this week\" "
+    "or \"cancel all reminders about the boiler\"; to see what is there, say \"show my reminders\"."
+)
+#: "delete all my reminders", "clear my reminders": the whole list by its own name.
+_EVERY_ONE = lazy_compile(
+    rf"{_LEAD}(?:remove|delete|cancel|clear|bin|empty|wipe|dismiss|get rid of)\s+(?:out\s+)?(?:(?:all|every|each)(?:\s+(?:of|my|the|one|single))*\s+reminders?|(?:my|the)\s+reminders|(?:all|every|each)(?:\s+(?:of|my|the|one|single))*\s+(?:alarms?|tasks?|to-?dos?))$",
+    re.IGNORECASE,
 )
 
 
 def bulk(text: str) -> bool:
     """A sentence that would empty a calendar or a list, whole."""
     said = " ".join(str(text or "").split()).rstrip(" .!?")
-    if _NO_LONGER.match(said) or _TAKE_ALL.match(said):
+    if _NO_LONGER.match(said) or _TAKE_ALL.match(said) or _EVERY_ONE.match(said):
         return True
     gone = _REMOVE.match(said)
     return bool(gone and _EVERYTHING.match(gone.group("what").strip()))

@@ -44,7 +44,7 @@
       }
       actions.appendChild(
         smallButton("ph:alarm Open in reminders", "Show this in the Reminders tab", () => {
-          switchTab("reminders");
+          flashReminder(row.id);
         })
       );
       detail.appendChild(actions);
@@ -68,8 +68,7 @@
       detail.appendChild(line);
       actions.appendChild(
         smallButton("ph:target Open in goals", "Show this in the Goals list", () => {
-          switchTab("notes");
-          showNotesSection("goals", { focus: true });
+          ensureModule("captureAskMore").then(() => flashReminder.one("goal", row.id));
         })
       );
       detail.appendChild(actions);

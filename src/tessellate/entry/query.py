@@ -26,7 +26,8 @@ from dataclasses import dataclass
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Entity, EntityMention, Entry, EntryLink, EntryProperty
+from tessellate.core.database import EntityMention, Entry, EntryLink, EntryProperty
+from tessellate.entry import people_names
 
 STRUCTURAL = ("type", "prop", "links", "rel", "entity")
 #: `key<op>"a value"` is one token (2026-10-10): a property's value with a
@@ -160,11 +161,7 @@ def _rel_ids(session: Session, term: Term, _everyone: dict[int, Entry]) -> set[i
 
 
 def _entity_ids(session: Session, term: Term, _everyone: dict[int, Entry]) -> set[int]:
-    want = term.value.casefold()
-    ids = [
-        e.id for e in session.scalars(select(Entity).where(Entity.merged_into.is_(None)))
-        if e.name.casefold() == want or want in {str(a).casefold() for a in (e.aliases or [])}
-    ]
+    ids = [e.id for e in people_names.holders(session, term.value)]
     if not ids:
         return set()
     return set(session.scalars(select(EntityMention.entry_id).where(EntityMention.entity_id.in_(ids))))

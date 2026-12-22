@@ -15,8 +15,8 @@ CSS = Path(__file__).resolve().parent.parent / "frontend" / "css"
 
 def test_ocr_card_size_yields_to_the_page_variant():
     """Source text: the cascade between two rules is resolved by a browser; this pins the selector weight and order."""
-    lazy = (CSS / "library-lazy.css").read_text()
-    rule = re.search(r"(?m)^(\.ocr-card[^{]*)\{([^}]*)\}", lazy)
+    lazy = (CSS / "ocr-lazy.css").read_text()
+    rule = re.search(r"(?m)^(\.ocr-card[^{]*)\{([^}]*width: min[^}]*)\}", lazy)
     assert rule, "the .ocr-card rule moved"
     selector, body = rule.group(1), rule.group(2)
     assert "width: min(96vw" in body

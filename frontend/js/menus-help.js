@@ -29,6 +29,8 @@
     //: A trigger re-rendered away (a card redrawn while its popover was open) has no
     //: place to point at: the popover closes rather than land in the window's corner.
     if (!trigger.isConnected) return [...openHelpPopovers].find((o) => o.panel === panel)?.close();
+    //: The month is taller than the room beside its field on a phone: its stylesheet stands it at the bottom edge.
+    if (panel.classList.contains("date-pop") && window.innerWidth < 600) return void Object.assign(panel.style, { top: "", left: "", maxHeight: "", visibility: "" });
     const margin = 8;
     const anchor = trigger.getBoundingClientRect();
     //: **The other half of the flicker, which this function did not have.**
@@ -204,6 +206,8 @@
         panel.classList.add("hidden");
         if (focusInside) trigger.focus({ preventScroll: true });
         trigger.setAttribute("aria-expanded", "false");
+        //: For a trigger that stands in for something else while its panel is open (a quick-add chip's picker).
+        trigger.dispatchEvent(new Event("help:close", { bubbles: true }));
         //: **After the exit, not now** (motion-1005: "Help popovers close at
         //: once"): moving the node home cancelled its fade, so the placement
         //: and the move wait for `.help-popover.hidden`'s transition, as an

@@ -116,7 +116,7 @@
       list.appendChild(card);
     }
     body.appendChild(list);
-    //: I9: what Rediscover was told to hide, and why, is in What it learned.
+    //: I9: what Rediscover was told to hide, and why, is in Learned from your notes.
     body.appendChild(openSettingsModal.learnedLink(""));
   }
 
@@ -681,7 +681,7 @@
             return toast(error.message, true);
           }
           if (token) offerUndo(name, said, back, press);
-          else toast("Adapt to me is off, so nothing was learned.");
+          else toast("Learn from what I do is off, so nothing was learned.");
         },
       }));
     },

@@ -13,7 +13,9 @@ hold (read past the column type, which answers a pass with the locked
 placeholder) and is opened with both keys on the other side, as a private
 note is (decision 12). Its hash is its time and its row counts, since the
 two computers' ciphertexts of the same words differ. An item a private space
-seals is listed with an empty hash: it exists, and it stays home.
+seals is listed with an empty hash: it exists, and it stays home. So is a
+private note's file whose bytes are sealed; its name says what it is about, so
+where the bytes may still go (sealed at the next unlock) the name goes as stored.
 """
 
 from __future__ import annotations
@@ -40,7 +42,8 @@ from tessellate.core.database import (
     WhiteboardSketch,
     impersonate_workspace,
 )
-from tessellate.entry import export_folder, private_board, sync_links
+from tessellate.entry import export_folder, import_spaces, private_board, sync_kinds, sync_links, sync_rows, sync_spaces
+from tessellate.entry.bin import including_binned
 from tessellate.entry.rows import _iso, _row
 from tessellate.entry.sync_segments import note_sid
 
@@ -52,7 +55,8 @@ KINDS = ("document", "board", "file")
 CANVAS = (("nodes", WhiteboardNode), ("sketches", WhiteboardSketch), ("objects", WhiteboardObject))
 #: The columns a private board seals (as `database._SEALED_COLUMNS` has them).
 SEALED = {Document: ("title", "content", "threads"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",),
-          WhiteboardNode: ("comments",)}  # a card's thread (L-whiteboard-204)
+          WhiteboardNode: ("comments",),  # a card's thread (L-whiteboard-204)
+          Attachment: ("filename",)}
 _ROW_LEFT_OUT = {"workspace_id", "board_id", "created_at"}
 
 
@@ -80,7 +84,7 @@ class Names:
     def __init__(self, session: Session, device: str, landed: dict[str, dict[str, list]]) -> None:
         self.session, self.device = session, device
         self.arrived = {kind: {sid: local for sid, (local, stamp) in rows.items() if _still(session, kind, local, stamp)}
-                        for kind, rows in landed.items()}
+                        for kind, rows in landed.items() if kind in KINDS}  # `sync_rows` reads its own
         self._back = {kind: {i: s for s, i in rows.items()} for kind, rows in self.arrived.items()}
 
     def of(self, kind: str, local_id: int) -> str:
@@ -120,7 +124,7 @@ def document_state(session: Session, doc: Document, names: Names) -> dict[str, A
         "title": doc.title, "content": doc.content, "threads": doc.threads or ""}
     linked = session.scalars(select(DocumentLink.entry_id).where(DocumentLink.document_id == doc.id))
     state = {"kind": "document", "sid": names.of("document", doc.id), **words, "file_type": doc.file_type,
-             "space": doc.workspace_id or "default", "is_private": bool(doc.is_private),
+             **import_spaces.sent(session, doc.workspace_id), "is_private": bool(doc.is_private),
              "archived_at": iso(doc.archived_at), "deleted_at": iso(doc.deleted_at),
              "notes": sorted({s for s in map(names.note, linked) if s}), "updated_at": iso(doc.updated_at) or "",
              #: The day it was made goes with it, so the other computer never says it was made the day it arrived
@@ -162,7 +166,7 @@ def board_state(session: Session, board: Entry, names: Names) -> dict[str, Any]:
         if isinstance(ref, int):
             refs[str(ref)] = names.note(ref)
     return {"kind": "board", "sid": note_sid(board, names.device), "content": board.content,
-            "board_settings": private_board.raw_settings(board), "space": board.workspace_id or "default",
+            "board_settings": private_board.raw_settings(board), **import_spaces.sent(session, board.workspace_id),
             "is_private": bool(board.is_private), "is_deleted": bool(board.is_deleted),
             "deleted_at": iso(board.deleted_at), "archived_at": iso(board.archived_at),
             "canvas": canvas, "refs": {k: v for k, v in refs.items() if v}, "updated_at": _stamp(board, canvas),
@@ -199,6 +203,10 @@ def _line(row: dict, places: dict) -> dict:
     return record
 
 
+#: What rides in an item's state and is no part of its sameness: its times, what this notebook calls things.
+_NOT_HASHED = ("refs", "updated_at", "created_at", "size", "space_named")
+
+
 def _portable_board(state: dict) -> dict:
     """What a board's hash covers: its canvas by place and by note sid, no ids and no times
     (`created_at` rides in the state for a new board but is not part of its sameness)."""
@@ -217,7 +225,7 @@ def _portable_board(state: dict) -> dict:
     for rows in canvas.values():
         for row in rows:
             row.pop("updated_at", None)
-    return {k: v for k, v in state.items() if k not in ("canvas", "refs", "updated_at", "created_at")} | {"canvas": canvas}
+    return {k: v for k, v in state.items() if k not in ("canvas", *_NOT_HASHED)} | {"canvas": canvas}
 
 
 def item_hash(state: dict) -> str:
@@ -228,7 +236,7 @@ def item_hash(state: dict) -> str:
                        state.get("archived_at"), counts])
     if state["kind"] == "board":
         return digest(_portable_board(state))
-    return digest({k: v for k, v in state.items() if k not in ("updated_at", "created_at", "size")})
+    return digest({k: v for k, v in state.items() if k not in _NOT_HASHED})
 
 
 #: SHA-1 of an upload by (stored name, size, mtime_ns): a manifest is built for every sync, and the
@@ -260,9 +268,17 @@ def _file_sha1(path: Path, stored_name: str) -> str:
 
 def file_state(att: Attachment, names: Names, uploads: Path) -> dict[str, Any]:
     sha1 = _file_sha1(uploads / att.stored_name, att.stored_name)
+    name = raw(names.session, Attachment, att.id)["filename"] if note_private(names.session, att.entry_id) else att.filename
     return {"kind": "file", "sid": names.of("file", att.id), "note": names.note(att.entry_id),
-            "filename": att.filename, "mime": att.mime, "size": att.size, "sha1": sha1,
+            "filename": name, "mime": att.mime, "size": att.size, "sha1": sha1,
             "created_at": iso(att.created_at)}
+
+
+def _file_stays(att: Attachment, note: Entry | None, uploads: Path) -> bool:
+    """A file with no note, on a private space's note, or sealed with its private note (L-world-class-52)."""
+    if note is None or note.sealed_by_space:
+        return True
+    return bool(note.is_private) and sealed_files.is_sealed(uploads / att.stored_name)
 
 
 def _rows(session: Session, names: Names, uploads: Path) -> Iterator[tuple[dict | None, str, str]]:
@@ -274,27 +290,40 @@ def _rows(session: Session, names: Names, uploads: Path) -> Iterator[tuple[dict 
     # One query for every file and its note; the notes land in the session, so `names.note` finds them there.
     for att, note in session.execute(select(Attachment, Entry).join(Entry, Entry.id == Attachment.entry_id, isouter=True)
                                      .order_by(Attachment.id)).all():
-        kept = note is None or note.sealed_by_space
-        yield (None if kept else file_state(att, names, uploads)), "file", names.of("file", att.id)
+        yield (None if _file_stays(att, note, uploads) else file_state(att, names, uploads)), "file", names.of("file", att.id)
 
 
 def names_for(session: Session, data_dir: Path, device: str) -> Names:
-    return Names(session, device, sync_state.arrived(data_dir))
+    with including_binned(session):  # one in the bin keeps its name, or it would arrive again as new
+        return Names(session, device, sync_state.arrived(data_dir))
 
 
-def lines(session: Session, data_dir: Path, device: str) -> list[dict[str, str]]:
-    """One line per document, board and file: kind, sid and the hash of its state."""
-    names = names_for(session, data_dir, device)
-    with impersonate_workspace(session, ""):
-        return [{"kind": kind, "sid": sid, "hash": item_hash(state) if state else ""}
+def version(line: dict) -> str:
+    """An item as it was at one time: by its hash alone, a change taken back looks like no change at all."""
+    return f"{line['hash']}@{line.get('at')}"
+
+
+def lines(session: Session, data_dir: Path, device: str) -> list[dict[str, Any]]:
+    """One line per document, board and file: kind, sid and the hash of its state; and its time, with the versions of it
+    this computer took from another (`had`), by which that one knows a change made from its own."""
+    names, had = names_for(session, data_dir, device), sync_state.taken_from_peers(data_dir)
+    with including_binned(session), impersonate_workspace(session, ""):
+        return [_line_of(state, kind, sid, had.get(f"{kind}|{sid}", [])) if state else {"kind": kind, "sid": sid, "hash": ""}
                 for state, kind, sid in _rows(session, names, data_dir / "uploads")]
 
 
+def _line_of(state: dict, kind: str, sid: str, had: list[str]) -> dict[str, Any]:
+    return {"kind": kind, "sid": sid, "hash": item_hash(state), "at": state.get("updated_at") or "", "had": had}
+
+
 def manifest(session: Session, data_dir: Path, device: str, folder: bool = False) -> dict[str, Any]:
-    """The lines, and the links between notes beside them (`sync_links`; an older version reads past those)."""
-    listed = lines(session, data_dir, device)
+    """The lines, and beside them the links between notes, the space each item is in and the kinds of row `sync_rows`
+    carries (`sync_links`, `sync_spaces`; an older version reads past those)."""
+    listed, names = lines(session, data_dir, device), names_for(session, data_dir, device)
     return {"format": FORMAT, "device": device, "items": listed, "digest": digest(listed),
-            "links": sync_links.export(session, device, folder)}
+            "links": sync_links.export(session, device, folder),
+            "spaces": sync_spaces.export(session, names, folder),
+            **{kind.name: sync_rows.export(session, data_dir, names, kind) for kind in sync_kinds.KINDS}}
 
 
 def _find_row(session: Session, names: Names, kind: str, sid: str) -> Any:
@@ -311,7 +340,7 @@ def items(session: Session, data_dir: Path, device: str, kind: str, sids: list[s
     """The whole state of each asked item that is here and may leave."""
     names = names_for(session, data_dir, device)
     out = []
-    with impersonate_workspace(session, ""):
+    with including_binned(session), impersonate_workspace(session, ""):
         for sid in sids[:MAX_ITEMS]:
             row = _find_row(session, names, kind, sid)
             state = _state(session, names, kind, row, data_dir / "uploads") if row is not None else None
@@ -322,8 +351,7 @@ def items(session: Session, data_dir: Path, device: str, kind: str, sids: list[s
 
 def _state(session: Session, names: Names, kind: str, row: Any, uploads: Path) -> dict | None:
     if kind == "file":
-        note = session.get(Entry, row.entry_id)
-        return file_state(row, names, uploads) if note is not None and not note.sealed_by_space else None
+        return None if _file_stays(row, session.get(Entry, row.entry_id), uploads) else file_state(row, names, uploads)
     if row.sealed_by_space:
         return None
     return document_state(session, row, names) if kind == "document" else board_state(session, row, names)

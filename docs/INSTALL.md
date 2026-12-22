@@ -256,7 +256,7 @@ For a server or a NAS. From the repository root, `docker compose up -d --build`,
 - `TESSELLATE_FIRST_PASSWORD` is used only while no password is set, is never logged and is removed from the process once read. Take it out of your compose file after the first start.
 - Two volumes: `/data` (database, files, certificate, backups) and `/models` (downloaded models), so resetting a notebook never downloads a model again.
 - The compose file publishes the port on the host's loopback only. For other devices, put a reverse proxy with TLS in front.
-- Behind a reverse proxy, set `TESSELLATE_ALLOWED_HOSTS` to the public name it forwards (`memory.example.com`; several are comma-separated, names only). Without it the app answers 421 to a Host that is not the container's own. A page on that name, on port 443 or 80, is then treated as the app's own page.
+- Behind a reverse proxy, set `TESSELLATE_ALLOWED_HOSTS` to the public name it forwards (`memory.example.com`; several are comma-separated, names only). Without it the app answers 421 to a Host that is not the container's own. A page on that name, on port 443 or 80, is then treated as the app's own page. A proxy on the same computer as the app (not in the compose setup) also needs `FORWARDED_ALLOW_IPS=127.0.0.1`, or every visitor shares one count of wrong passwords.
 - The default image carries search by meaning (928 MB on disk, 252 MB to pull), so it works with no network. `--build-arg WITH_EMBEDDER=0` leaves it out (597 MB on disk, 138 MB to pull): search by keyword and an Ollama embedder on the host (`OLLAMA_URL`).
 - What a container cannot do: the desktop window and tray, native file dialogs, the Start menu shortcuts and Repair, and the "Allow other devices" switch (use the port mapping instead).
 - Built and run on 2026-12-22 with no network: the image runs as `mm`, answers `/` and `/health` on port 8000, writes to `/data` and finds a note by meaning; `tests/test_docker_files.py` reads the files as text.
@@ -293,7 +293,7 @@ Other commands:
 
 | Command | What it does |
 | --- | --- |
-| `python -m tessellate --export PATH` | Write your notes to PATH as a Markdown zip, then exit |
+| `python -m tessellate --export PATH` | Write your notes to PATH as a Markdown zip, then exit. Private notes go in without their text (no password is asked); `--leave-private` leaves them out |
 | `python -m tessellate --reset-password` | Clear a forgotten password so you can set a new one; private notes stay sealed (the lock screen's "Forgot your password?" does the same, or keeps them with a recovery key) |
 | `python -m tessellate --reinstall` | One-click repair: clears the app window's cached profile, then starts normally; what the installer's Repair shortcut runs, and your notes and settings are never touched |
 | `python -m tessellate --capture` | Open a one-line capture window on the running app: bind it to a key in your system settings |

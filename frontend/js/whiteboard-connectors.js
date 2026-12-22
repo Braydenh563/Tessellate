@@ -54,7 +54,8 @@
     if (!box) return null;
     const c = wbBoxCenter(box);
     if (kind === "sketch") {
-      const parsed = typeof item._dragLiveD === "string" ? { d: item._dragLiveD } : wbSketchParsedData(item);
+      const live = item._dragLiveD ?? item._liveD; //: a group move keeps its path in `_liveD`
+      const parsed = typeof live === "string" ? { d: live } : wbSketchParsedData(item);
       const segs = parsed ? wbRoundedPathD.flat(parsed.d) : [];
       const dx = towardX - c.x, dy = towardY - c.y;
       if (segs.length && (dx || dy)) {

@@ -124,6 +124,28 @@ for (let i = 0; i < (scenario.ticks || 300) && timers.length; i++) {
   sent.length = 0;
   sandbox.onmessage({ data: { type: "recycle", buffer: new Float32Array(scenario.nodes.length * 2).buffer } });
 }
+//: `drags: [{id, dx, dy}]`, once the map is at rest: each note carried and let go, then left to settle.
+for (const d of scenario.drags || []) {
+  const send = (phase, x, y) => sandbox.onmessage({ data: { type: "drag", phase, id: d.id, x, y } });
+  const turns = (n) => {
+    for (let i = 0; i < n && timers.length; i++) {
+      timers.shift()();
+      const tick = sent.filter((m) => m.type === "tick").pop();
+      if (tick) last = Array.from(tick.positions);
+      sent.length = 0;
+      sandbox.onmessage({ data: { type: "recycle", buffer: new Float32Array(scenario.nodes.length * 2).buffer } });
+    }
+  };
+  const at = scenario.nodes.findIndex((n) => n.id === d.id);
+  const [x, y] = [last[at * 2], last[at * 2 + 1]];
+  send("start", x, y);
+  for (let step = 1; step <= 10; step++) {
+    send("move", x + (d.dx * step) / 10, y + (d.dy * step) / 10);
+    turns(1);
+  }
+  send("end", x + d.dx, y + d.dy);
+  turns(600);
+}
 const positions = {};
 scenario.nodes.forEach((n, i) => {
   positions[n.id] = [last[i * 2], last[i * 2 + 1]];

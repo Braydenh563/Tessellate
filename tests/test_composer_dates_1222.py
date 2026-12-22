@@ -6,7 +6,7 @@ import datetime as dt
 
 import pytest
 
-from tessellate.ai import insights, recognise_questions
+from tessellate.ai import composer_happened, insights, supersede, recognise_questions
 from tessellate.core.database import Document, Reminder
 from tessellate.entry import manager
 from tests._clock import pin_clock
@@ -197,3 +197,68 @@ def test_a_subject_on_a_coming_day_is_not_general_knowledge(book, ask):
 def test_only_the_writers_own_plan_is_a_plan(line, plan):
     found = insights.drift([{"id": 1, "content": line, "created_at": "2026-10-15"}], NOW.date())
     assert [f"your plan to {plan}" in i.text for i in found] == ([True] if plan else [])
+
+
+@pytest.mark.parametrize(("line", "tells"), [
+    ("Rent 1,450 due on the 1st.", False), ("Electricity bill 86.20 in November.", False), ("Anarres vs Urras.", False), ("Rated 5 of 5 by Marcus.", False),
+    ("Talk to Marcus about the prototype.", False), ("Meeting notes with Dana Petrova.", False),
+    ("Rent goes up to $1,950 in January.", True), ("Slept 5 hours.", True), ("Marcus wants the prototype by May.", True), ("The launch moves to 15 January.", True), ("Flights cost $900 return.", True),
+])
+def test_what_happened_is_a_subject_and_its_verb(line, tells):
+    notes = [{"created_at": "2026-12-21T09:00", "content": line}, {"created_at": "2026-12-20T09:00", "content": "Dana asked for a plan."}]
+    said = composer_happened.happened(notes, [], "this week")
+    assert (said.startswith("This week: ") and "; Dana asked for a plan." in said) if tells else said == ""
+
+
+@pytest.mark.parametrize("ask", ["how often should I feed the starter", "how often do I need to feed the starter", "how often must the starter be fed", "how often does the starter need feeding"])
+def test_how_often_should_i_is_the_stated_rate(book, ask):
+    go = book(["Feed the starter every 12 hours when it lives on the counter.", ("Starter feed: smelled sour, fed twice.", D(2026, 12, 15, 9))])
+    said = go(ask)
+    assert said.startswith("Every 12 hours: Feed the starter every 12 hours"), said
+    assert "titled or tagged" not in said and "None of these" not in said
+
+
+def test_how_often_offers_another_things_rate_as_that(book):
+    go = book(["Fiddle leaf fig: water every ten days, less in winter.", "# Garden plan\nTomatoes by the fence, beans on the north side."])
+    said = go("how often should I water the garden")
+    assert said.startswith("None of your notes say how often to water the garden. The nearest: Fiddle leaf fig"), said
+    assert go("how often should I water the fiddle leaf").startswith("Every ten days: ")
+
+
+def test_a_bin_day_is_every_week_and_a_results_day_is_once(book):
+    go = book([("# House admin\nBin day is Thursday. Recycling every other week.", D(2026, 12, 3, 9)), ("Results day is Thursday.", D(2026, 12, 2, 9))])
+    assert go("when is bin day").startswith("Bin day is Thursday, ")
+    assert go("when is results day").startswith("Results day was Thursday 3 December")
+    assert "Bin day is Thursday" in go("what's on Thursday")
+
+
+def test_a_notes_own_day_is_not_the_events(book):
+    go = book([("Launch party plans are coming along with Dana", D(2026, 11, 14, 9))])
+    said = go("is the launch on friday")
+    assert "2027" not in said and not said.startswith("No, not"), said
+
+
+@pytest.mark.parametrize(("ask", "said"), [("is 14 March 2027 a Sunday", "Yes. That is Sunday 14 March 2027."), ("is 14 March 2027 a Monday", "No. That is Sunday 14 March 2027."), ("when is 14 March 2027", "That is Sunday 14 March 2027.")])
+def test_a_dates_weekday_is_the_calendars(book, ask, said):
+    assert book(["The launch budget is 900."])(ask) == said
+
+
+@pytest.mark.parametrize("ask", ["what's due for the car", "which car reminders are due on Friday"])
+def test_what_is_due_for_a_thing_is_its_reminders(book, ask):
+    said = book(["Milk is in the fridge."], [("Renew car insurance", D(2026, 12, 25, 9)), ("Send the sales report", D(2026, 12, 25, 9))])(ask)
+    assert "Renew car insurance" in said and "sales report" not in said, said
+
+
+@pytest.mark.parametrize(("ranked", "said"), [
+    ([("Travel", 7), ("Work", 6), ("Home", 6)], ["Travel"]), ([("Travel", 6), ("Work", 6), ("Home", 6)], []),
+    ([("Travel", 7), ("Work", 6), ("Home", 5)], ["Travel", "Work"]), ([("Travel", 6), ("Work", 6)], ["Travel", "Work"]), ([("Travel", 6)], ["Travel"]),
+])
+def test_most_went_under_names_no_tie_as_a_place(ranked, said):
+    assert [name for name, _n in composer_happened.most_filed(ranked)] == said
+
+
+@pytest.mark.parametrize("older", [{"content": "# Harbor: the last four weeks\nBeta, then launch."}, {"content": "Harbor: the last four weeks", "kind": "board"}])
+def test_a_title_is_no_fact_a_later_note_replaced(older):
+    notes = [{**older, "id": 1, "created_at": "2026-12-01"}, {"id": 2, "content": "Harbor: a redesign of the booking flow", "created_at": "2026-12-20"}]
+    assert supersede.current("what is Harbor", notes)[1] == []
+    assert supersede.current("what is Harbor", [{**notes[0], "content": "Harbor: a new logo", "kind": ""}, notes[1]])[1]

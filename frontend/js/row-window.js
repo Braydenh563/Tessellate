@@ -92,6 +92,20 @@
     return far;
   }
 
+  //: **The row being read stays put across a fold** (L-general-3133): a run is sized by today's guess and the
+  //: shells it takes were drawn at an older one, so thousands of pixels could leave the list above the window.
+  function rowWindowHold(root, live, box) {
+    for (const li of live) {
+      const at = li.getBoundingClientRect();
+      if (at.bottom <= box.top || at.top >= box.bottom) continue;
+      return () => {
+        const moved = li.getBoundingClientRect().top - at.top;
+        if (moved) (root || window).scrollBy(0, moved);
+      };
+    }
+    return () => {};
+  }
+
   //: Unbuilt rows `from` to `to - 1` as spacers of `size` rows: `spacer(k, end)` makes each.
   function rowWindowSpacers(size, from, to, spacer) {
     const out = [];
@@ -334,6 +348,7 @@
     function settle() {
       if (off) return;
       const box = root ? root.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+      const held = rowWindowHold(root, live, box);
       for (const [li, height] of rowWindowFarRows(live, box, o.stays)) {
         const at = info.get(li);
         if (height) learn(o.keyOf(at.items[at.i]), height);
@@ -343,6 +358,7 @@
         observer.observe(shell);
       }
       if (o.run) for (const list of owned) fold(list, box);
+      held();
       o.onSettle?.();
     }
     const fold = (list, box) => (list.isConnected

@@ -21,14 +21,14 @@ console.log(JSON.stringify([
 
 
 def test_consecutive_topics_take_hues_far_apart() -> None:
-    script = _function(frontend_text("graph-render.js"), "graphFarApartScheme") + """
-const graphCalmScheme = () => [...Array(12).keys()];
-console.log(JSON.stringify(graphFarApartScheme()));
+    script = _function(frontend_text("graph-render.js"), "graphCalmScheme") + """
+const categoryRing = (n) => [...Array(n).keys()];
+console.log(JSON.stringify(graphCalmScheme(12, 5)));
 """
     hues = _run(script)
     assert sorted(hues) == list(range(12))
     assert all(min((a - b) % 12, (b - a) % 12) >= 4 for a, b in zip(hues, hues[1:]))
-    assert "d3.scaleOrdinal(graphFarApartScheme())" in frontend_text("graph-canvas-render.js")
+    assert "d3.scaleOrdinal(graphCalmScheme(12, 5))" in frontend_text("graph-canvas-render.js")
 
 
 def test_the_legend_says_names_not_stored_keys() -> None:
@@ -41,5 +41,5 @@ console.log(JSON.stringify([gcKeyName("space", "default"), gcKeyName("space", "w
 
 
 def test_cluster_says_that_a_shared_tag_joins() -> None:
-    assert ">Cluster (links and tags)</option>" in frontend_text("surfaces/graph.html")
+    assert ">Cluster, with tags</option>" in frontend_text("surfaces/graph.html")
     assert "linked or sharing a tag" in frontend_text("graph-canvas-legend.js")

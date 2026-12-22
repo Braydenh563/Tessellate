@@ -582,8 +582,10 @@ def test_js_beautify_is_vendored_with_its_licence_and_loaded_on_demand():
     assert 'DOC_BEAUTIFY_BUNDLE = "/vendor/js-beautify/beautify.min.js"' in _source()
     fmt = _function("docFormatCode")
     assert "DOC_BEAUTIFY_TYPES.has(type.ext) && (await docLoadBeautify())" in fmt
-    assert "else if (selection && beautify) {" in fmt and "indent_level: level" in _function("docBeautifyText")
-    assert "else if (beautify) result = docBeautifyText(text, type.ext, unit);" in fmt
+    #: The same two paths, moved out of `docFormatCode` (complexity ratchet).
+    assert "docBeautifyText(before, type.ext, unit, { level, endWithNewline: false })" in _function("docFormatRun")
+    assert "indent_level: level" in _function("docBeautifyText")
+    assert "if (beautify) return docBeautifyText(text, type.ext, unit);" in _function("docFormatWhole")
 
 
 @node

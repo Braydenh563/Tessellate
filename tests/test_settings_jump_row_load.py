@@ -11,7 +11,7 @@ import re
 
 from tests._app_js import JS_DIR, lazy_modules_source
 
-_MADE = re.compile(r"^  window\.(\w+Kit) = ", re.M)
+_MADE = re.compile(r"^  window\.(\w+Kit) (?:\|\|)?= ", re.M)
 _READ = re.compile(r"^  (?:const [^=\n]+ = )?window\.(\w+Kit)\b(?! = |\?\.)", re.M)
 
 

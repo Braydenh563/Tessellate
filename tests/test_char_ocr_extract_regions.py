@@ -56,7 +56,7 @@ def test_a_block_box_is_the_union_of_its_words_and_confidence_their_mean(monkeyp
     assert region["box"] == {"x": 0.1, "y": 0.3, "w": 0.4, "h": 0.3}
     assert region["confidence"] == 85.5 and region["text"] == "one\ntwo"
     assert [w["text"] for w in region["words"]] == ["one", "two"]
-    assert region["words"][1] == {"text": "two", "x": 0.3, "y": 0.5, "w": 0.2, "h": 0.1}
+    assert region["words"][1] == {"text": "two", "x": 0.3, "y": 0.5, "w": 0.2, "h": 0.1, "confidence": 91.0}
 
 
 def test_a_block_much_taller_than_the_page_median_is_a_heading_and_equal_ones_are_text(monkeypatch):

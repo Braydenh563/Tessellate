@@ -323,6 +323,16 @@ def safe_doing(question: str) -> bool:
     return bool(_SAFE_DOING.match(_clean(question)))
 
 
+#: "tag Harbor project as work", "file the soup note under Cooking": the thing and what it gets are both said, so
+#: "could you ..." asks for it to be done ("can you tag my notes as work" is still a question of what the app can do).
+_GIVEN = lazy_compile(
+    r"^(?:please |just )*(?:tag|label|file|put|move) (?!(?:my |the |all )*(?:notes?|things?|stuff|everything)\b)\S.* (?:as|with|under|to|into|in) \S", re.I)
+
+
+def _names_its_object(rest: str) -> bool:
+    return bool(_GIVEN.match(rest))
+
+
 def asks(question: str) -> bool:
     """Whether `question` asks what Atlas can do rather than asking it to."""
     text = _clean(question)
@@ -334,7 +344,7 @@ def asks(question: str) -> bool:
     if not m:
         return False
     rest = next(g for g in (m.group("rest"), m.group("rest2"), m.group("rest3"), m.group("rest4")) if g)
-    if _REQUEST.search(rest) or len(rest.split()) > 6:
+    if _REQUEST.search(rest) or len(rest.split()) > 6 or _names_its_object(rest):
         return False
     return any(c.words.search(rest) for c in CAPABILITIES) or bool(re.match(r"^(?:help|do (?:things|stuff|anything))\b", rest, re.I))
 

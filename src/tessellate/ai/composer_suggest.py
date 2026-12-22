@@ -312,7 +312,7 @@ _FEELING_TEXT = (
 )
 _VAGUE_TEXT = (
     "I can do a few useful things without a model. What are you in the mood for? Pick one, or say what you have in mind.",
-    "Cool how? Here are some things worth trying, or tell me what you are after.",
+    "Here are some things worth trying, or tell me what you are after.",
     "Happy to. Do you want to look something up, tidy something, or see what is coming up? A few ideas below.",
     "Can you say a little more? In the meantime, here are some things I do well.",
 )
@@ -354,7 +354,7 @@ def reply(question: str, titles: list[str], *, seed: str = "") -> dict:
     asks = [ideas[(start + i * 2) % len(ideas)] for i in range(3)]
     if shown:
         asks.append(_the_note("Open", shown[int(hashlib.sha1(seed.encode()).hexdigest(), 16) % len(shown)]))
-    #: A feeling is answered as one first ("I'm bored" is not "Cool how?", INBOX 1749).
+    #: A feeling is answered as one first ("I'm bored" is not a vague ask, INBOX 1749).
     feeling = _FEELING_TEXT if _FEELS.search(question or "") else _VAGUE_TEXT
     return {"text": _pick(list(feeling), question, seed), "asks": list(dict.fromkeys(asks))}
 

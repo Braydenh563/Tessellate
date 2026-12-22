@@ -207,7 +207,8 @@ def test_settings_lists_them_as_their_own_group_with_the_three_actions():
     assert "Confirmed patterns are the Patterns lines you" in section
     js = with_pieces("settings-controls.js")
     built = js[js.index("function confirmedHost() {") :][:1200]
-    assert '$("settings-memory")' in built and '"settings-group"' in built and '"Confirmed patterns"' in built
+    # Intent moved (L-ui-modernisation-2868): a subhead inside What it remembers, on the page that also holds what it learned.
+    assert '$("memory-list")?.closest(".settings-group")' in built and '"Confirmed patterns"' in built
     assert 'host.id = "memory-confirmed-list"' in built and "const host = confirmedHost();" in js
     body = js[js.index("async function drawConfirmed() {") :][:2600]
     # Intent moved (PR 216 review): the list is read page by page to its end (`confirmedPages`), not

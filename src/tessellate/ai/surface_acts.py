@@ -41,9 +41,12 @@ _MAP_OF = re.compile(
 _MAP_INTO = re.compile(rf"{ACT_LEAD}(?:turn|make|convert)\s+(?:the |my )?(?P<t>.+?)\s+(?:in)?to\s+(?:a |the )?mind ?map$", re.I)
 #: The sentence the tool cue `save_user_preference` names (act_registry `TOOL_CUES`): a preference of the person's, never a note.
 _REMEMBER = re.compile(rf"{ACT_LEAD}(?:remember(?: that)?|keep in mind(?: that)?|note(?: that)?|bear in mind(?: that)?)\s+(?P<t>i(?:['’]m)?\s+(?:prefer|like|want)\b.+)$", re.I)
+#: "remember that I am allergic to nuts" (b1 1222): what is so of the person, for What it remembers. Something they did is a note.
+_REMEMBER_ME = re.compile(rf"{ACT_LEAD}(?:remember|keep in mind|bear in mind)(?: that)?\s+(?P<t>i(?:['’]m| am|(?: really| always| never| usually)?(?: can['’]?t| cannot| don['’]?t| do not)?(?: really| always| never| usually)? (?:eat|drink|hate|love|dislike|live|work|speak|drive|use|write|answer|sleep|wake))\b(?!.*\b(?:today|tonight|tomorrow|yesterday|this (?:week|morning|evening))\b).+)$", re.I)
 #: "I prefer short answers, remember that" and "from now on use British spelling" (L-chat-346).
 _REMEMBER_AFTER = re.compile(rf"{ACT_LEAD}(?P<t>i(?:['’]m)?\s+(?:prefer|like|want)\b.+?),?\s+(?:please\s+)?(?:remember|keep) that$", re.I)
 _REMEMBER_FROM = re.compile(rf"{ACT_LEAD}from now on,?\s+(?P<t>(?:use|write|answer|reply|keep|give|call|speak)\b.+)$", re.I)
+_REMEMBERS = (_REMEMBER, _REMEMBER_ME, _REMEMBER_AFTER, _REMEMBER_FROM)
 _THEME = (
     re.compile(rf"{ACT_LEAD}(?:switch|change|go|turn|set|use|put|enable|activate|swap)(?: (?:it|the app|this|everything|me|over))*(?: (?:to|on|into))?\s+(?:the |my )?(?P<t>dark|light|system)\s+(?:mode|theme)(?:\s+(?:on|please))?$", re.I),
     re.compile(rf"{ACT_LEAD}(?:switch|go|change|swap)\s+(?:over\s+)?to\s+(?:the )?(?P<t>dark|light)$", re.I),
@@ -88,7 +91,7 @@ def read(text: str, one_target) -> dict | None:  # noqa: ANN001
         return {"intent": "delete_document", "name": name}
     if name := _named(_SKILL, text):
         return {"intent": "delete_skill", "name": name}
-    if found := _REMEMBER.match(text) or _REMEMBER_AFTER.match(text) or _REMEMBER_FROM.match(text):
+    if found := next((m for r in _REMEMBERS if (m := r.match(text))), None):
         said = _name(found.group("t"))
         return {"intent": "remember", "preference": said[:1].upper() + said[1:]} if said and len(said) <= 200 else None
     if found := _BOARD_CARD.match(text):
@@ -217,7 +220,8 @@ def plan(session: Session, parsed: dict, note_ids: list[int] | None, c: dict) ->
     if intent == "delete_skill":
         return _delete_skill(parsed, c)
     if intent == "remember":
-        label = f"Suggest remembering that {parsed['preference'][:1].lower()}{parsed['preference'][1:]}"
+        what = parsed["preference"]
+        label = "Suggest remembering that " + (what if what.split(" ")[0] == "I" else what[:1].lower() + what[1:])
         return {"line": c["confirm"](label), "card": c["card"](label, [{"name": "save_user_preference", "arguments": {"preference": parsed["preference"]}}])}
     if intent == "make_map" and parsed.get("title"):
         label = f"Start a mind map called “{parsed['title']}”"

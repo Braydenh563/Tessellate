@@ -32,20 +32,20 @@ from tessellate.ai import (
     validate,
 )
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
-from tessellate.api import chat_attach, chat_degrade, chat_items, chat_extra, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
+from tessellate.api import chat_people, chat_attach, chat_degrade, chat_items, chat_extra, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
 from tessellate.ai import chat_directives, writing_guides
 from tessellate.core import activity, concurrency, deps, model_gate, private_turn, question_seal
 from tessellate.core.config import user_now
 from tessellate.search import chunks as search_chunks
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_files, _attached_media_files, _attached_notes, _grounding_candidates
 from tessellate.api.chat_meta import check_meta
-from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamRequest, _Turn, _apply_open, _apply_scope, _chat_model_sees_images, _check_refs, _composed, _event, _image_caption_context, _in_full, _meta_event, _resolve_chat_images, _resolve_mode, _resolve_persona, _resolve_skill
+from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamRequest, _Turn, _apply_open, _chat_model_sees_images, _check_refs, _composed, _event, _image_caption_context, _in_full, _meta_event, _resolve_chat_images, _resolve_mode, _resolve_persona, _resolve_skill
 from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _window_documents, _with_sources, mark_open_category
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
 from tessellate.api.chat_agent import HEARTBEAT_SECONDS, with_dry_run, stop_when_gone, _agent_events, consent_events, _first_agent_event
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
 from tessellate.api import chat_service_scope, chat_service_composed, chat_turn
-from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
+from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, unbacked, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
 
 from collections.abc import AsyncIterator
 from tessellate.api.chat_service_retrieve import _resolve_plan, _worked_out, _from_records, _activity, _computed_answer, _recall_window, _search_notes, _retrieve_for, _rewind_as_of, _placed, _context_note, _context_notes, _retrieve_ranked  # noqa: F401
@@ -103,12 +103,12 @@ def _prepare(
 
     _log_question(session, found, question, surface)
     mark_open_category(session, attached, notes)
-    return {**_chat_payload(session, found, notes, config, as_of), "recalled": memory.recalled_for(session, question)}  # the recall tier (L-chat-845)
+    return {**chat_people.with_told(session, question, _chat_payload(session, found, notes, config, as_of)), "recalled": memory.recalled_for(session, question)}  # the recall tier (L-chat-845)
 
 
 def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
     _check_refs(session, body)
-    _apply_scope(session, body)
+    chat_service_scope.apply(session, body)
     _apply_open(session, body)
     #: Held directives ("talk like a pirate" until stopped, `api/chat_held.py`): the stream's hook, in one piece (L-chat-407).
     said = chat_held.once(
@@ -242,7 +242,7 @@ def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
     fields = {k: meta[k] for k in ChatResponse.model_fields if k in meta and k not in skip}
     return ChatResponse(
         ai_response=("" if meta.get("search_mode") == "stats" else f"{cause}\n\n") + "".join(text).strip(),
-        raw_results=meta.get("raw_results") or [],
+        raw_results=[{"content": "", **row} for row in meta.get("raw_results") or []],  # a contact has no text, and a lean row leaves it out
         search_mode=meta.get("search_mode") or "keyword",
         ollama_running=False,
         **fields,
@@ -412,7 +412,7 @@ def _ground_final(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
     #: The model's own `[Sn]` marks name rows too (L-chat-59); a document or an item is said as itself.
     grounding = chat_attach.cited_by_kind(cite_marks.with_cited(t.answer_text, grounding, prepared.get("mark_scrubber"), {n["id"] for n in candidates}), candidates)
     if not grounding:
-        return grounding, None
+        return grounding, unbacked(req, prepared, t)
     # A touched note is not in `raw_results`, so the client has no text to
     # name it by; the label rides on each entry.
     labels = {note["id"]: " ".join(str(note.get("content") or "").split())[:60] for note in candidates}
@@ -441,7 +441,7 @@ def _unsaid_greeting(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[
 
 def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
     yield from chain(_unsaid_greeting(req, prepared, t), chat_layout.settle(req, prepared, t))  # the layout is read from the words the greeting left
-    yield from _trim_answer(t)
+    yield from _trim_answer(t, prepared)
     yield from _check_model_prose(req, prepared, t)
     grounding, grounding_event = _ground_final(req, prepared, t)
     if grounding_event is not None:
@@ -553,7 +553,7 @@ def _stream_request(body: ChatRequest, session: Session, seen: tuple | None = No
     # cannot tell them apart, which is what gives a plan the ticked steps, the
     # change list and the Undo on each without a second implementation.
     skill = _resolve_skill(body) or _resolve_plan(body)
-    if body.as_of is not None and not skill:
+    if (body.as_of is not None or body.continue_from) and not skill:
         use_tools = False
     question, address, full_question = _asked(body, session, skill)
     if not skill and (filled := chat_extra.slot_reply(session, question, history)) != question:
@@ -597,7 +597,7 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
     _check_refs(session, body)
     if body.peek:
         body.answer_from = "notes"
-    _apply_scope(session, body)
+    chat_service_scope.apply(session, body)
     _apply_open(session, body)
     #: A bare "keep it short" asks the turn before again (L-chat-420), so it is read before a held directive could take it.
     body, shapes = _brief(body, again=True)

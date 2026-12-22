@@ -25,8 +25,7 @@ const SCROLL_STICK_SLACK = 40; // px: a scrollbar rarely lands exactly at 0
 //: slack, so the next token dragged the reader back).
 
 function followReleased(element) {
-  const SCROLL_RELEASE_MS = 300;
-  return performance.now() - Number(element.dataset.releasedAt || 0) < SCROLL_RELEASE_MS;
+  return performance.now() - (element.dataset.releasedAt || 0) < 300; // ms
 }
 
 //: A nested scroller (code, table, fold) not at its top takes the wheel up itself.
@@ -64,16 +63,22 @@ function followBottom(element) {
   //: past the slack in between read as the reader leaving, so following
   //: stopped at the next heading, list or code block and the pane fell
   //: behind the writing (the jump button was the only way back).
+  //: Nor a shrink: Stop folds the run, the browser moves the pane up with it, and the row
+  //: under the answer had grown by the time the event came. A height that changed is ours.
   let lastTop = element.scrollTop;
+  let lastHeight = element.scrollHeight;
   element.addEventListener(
     "scroll",
     () => {
       const distance =
         element.scrollHeight - element.scrollTop - element.clientHeight;
-      const up = element.scrollTop < lastTop;
+      const up = element.scrollTop < lastTop && element.scrollHeight === lastHeight;
       lastTop = element.scrollTop;
+      lastHeight = element.scrollHeight;
       if (distance <= SCROLL_STICK_SLACK) {
         if (!followReleased(element)) element.dataset.stuck = "1";
+        //: Past where the app holds a long answer, so the reader went to the end themselves.
+        if (!up) keepAtBottom.lift?.(element, element.scrollTop);
       } else if (up) element.dataset.stuck = "0";
       //: The chat pane is the one place this flag has a visible consequence
       //:, see `syncChatJumpLatest`. Guarded by id rather than wired at the
@@ -103,7 +108,8 @@ function chatPositions() {
 
 function noteChatPosition(element, atEnd) {
   const id = chatConv?.id;
-  if (!id || (typeof chatStreaming !== "undefined" && chatStreaming)) return;
+  //: A pane kept at its end while an answer writes forgets the old place: leaving mid-answer reopened there.
+  if (!id || (chatStreaming && !atEnd)) return;
   clearTimeout(chatPositionTimer);
   chatPositionTimer = setTimeout(() => {
     const map = chatPositions();
@@ -119,13 +125,16 @@ function noteChatPosition(element, atEnd) {
   }, 250);
 }
 
+//: No hold until the turn's own files are in (chat-turn-stream.js).
+keepAtBottom.holdTop = () => Infinity;
+
 // Scroll to the bottom, unless the reader has scrolled away from it.
 function keepAtBottom(element) {
   if (!element) return;
   followBottom(element);
   if (element.dataset.stuck === "0") return;
   element.dataset.appScrollAt = String(performance.now()); // stamps the pin: onScrollEdge (shell-reminders.js) skips a scroll the app just made on a region seen scrolled (L-general-670)
-  element.scrollTop = element.scrollHeight;
+  element.scrollTop = Math.min(keepAtBottom.holdTop(element), element.scrollHeight); // the browser clamps it to the end
 }
 
 //: **The "still writing" pill, for when the writing is off-screen.**
@@ -179,12 +188,13 @@ function syncChatJumpLatest() {
     const needed = hasMessages && spare > 0 && spare + (had ? 0 : gap) > SCROLL_STICK_SLACK;
     if (needed !== had) transcript.classList[needed ? "add" : "remove"]("has-jump-gap");
     //: A pane that was following the end keeps following it through the resize.
-    if (needed !== had && pane.dataset.stuck !== "0") pane.scrollTop = pane.scrollHeight;
+    if (needed !== had) keepAtBottom(pane);
   }
   const distance = pane.scrollHeight - pane.scrollTop - pane.clientHeight;
   //: Far from the bottom is "away" only once the reader left (`followBottom`);
   //: growth under a following pane is the pin's to close (INBOX 534).
-  const scrolledAway = distance > SCROLL_STICK_SLACK && pane.dataset.stuck === "0";
+  //: A held answer (`keepAtBottom.holdTop`) is away from the end too.
+  const scrolledAway = distance > SCROLL_STICK_SLACK && (pane.dataset.stuck === "0" || keepAtBottom.holdTop(pane) < distance + pane.scrollTop);
   if (distance <= SCROLL_STICK_SLACK && !followReleased(pane)) pane.dataset.stuck = "1";
   const overflowing = pane.scrollHeight - pane.clientHeight > SCROLL_STICK_SLACK;
   //: And never on a transcript with no messages: the owner's screenshot of a
@@ -542,8 +552,8 @@ const CARD_KINDS = {
   },
   reminder: {
     icon: "ph:alarm",
-    title: "Go to Reminders",
-    open: () => switchTab("reminders"),
+    title: "Open this reminder",
+    open: (item) => flashReminder(item.id),
     actions: (item) =>
       item.done
         ? []

@@ -167,7 +167,8 @@ def test_an_answered_card_does_not_flip(client):
     assert _put(client, cid2, outcome="cancelled", consent_id=key2, label="Pin the dentist note").status_code == 409
     assert _put(client, cid2, outcome="undone", consent_id=key2, label="Pin the dentist note").status_code == 200
     assert _acts(client, cid2)[0]["state"] == "undone"
-    assert _put(client, cid2, outcome="done", consent_id=key2, label="Pin the dentist note").status_code == 409
+    #: Redo ran it again, so the saved card follows (2026-12-22): it was refused, and reopened as "Undone." over a done act.
+    assert _put(client, cid2, outcome="done", consent_id=key2, label="Pin the dentist note").status_code == 200
 
 
 def test_more_than_six_cards_are_cut_not_refused(client):
@@ -293,7 +294,7 @@ def test_a_typed_yes_still_reads_done(client):
 _SETTLE = """
 const sent = [], chatConv = { id: 7, turns: [{}] };
 const apiJson = (url, o) => { sent.push([url, JSON.parse(o.body).outcome]); return Promise.resolve({}); };
-const toast = () => {}, chatHistoryToSend = {};
+const toast = () => {}, chatHistoryToSend = {}, askSettled = () => {};
 const msg = { saving: [], turnIndex: undefined }, card = { closest: () => msg };
 %s
 %s

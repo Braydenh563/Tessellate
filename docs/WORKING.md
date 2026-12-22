@@ -249,10 +249,8 @@ here is new" is a fact rather than a guess.
 
 - **Do not install torch or `sentence-transformers`.** Set up by hand:
   `python3 -m venv .venv && .venv/bin/pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv requests numpy "fsspec[http]" bcrypt cryptography python-multipart pytest pytest-xdist httpx2 ruff defusedxml rapidfuzz inflect holidays hypothesis fonttools brotli Pillow` (Pillow: the overlay and desk tests draw frames with it)
-- The suite collects 61,121 tests (`pytest --collect-only -q`, measured
-  2026-12-06); the old "under 9 minutes with `python -m pytest -n auto
-  tests/` on four cores, about 25 serial" was timed at about 12,500. When to
-  run it is standing order 5a. `PYTHONPATH=src` is needed to run the app.
+- The suite is 74,452 tests, about 80 minutes on CI in two legs
+  (2026-12-22). When to run it is standing order 5a. `PYTHONPATH=src` is needed to run the app.
 - `scripts/gate.sh` is the merge gate in one command: the lint set,
   `node --check`, ruff. `--changed` adds the tests that name files changed
   since `origin/main` (the routine local gate). `--staged` runs the lint set
@@ -273,7 +271,7 @@ here is new" is a fact rather than a guess.
   `grep -n "^function name" frontend/js/*.js` finds a function's file.
   `docs/CODEMAP.md` lists every function, id, route, CSS section, module,
   test file and plan heading as `name | file:line`; `python scripts/codemap.py`
-  regenerates it, and `tests/test_codemap_fresh.py` fails when it is stale.
+  builds it (1.5 s). It is not in git: the session hook and the gate build it.
 - These lints exist because the suite cannot see the DOM:
   `test_style_scale.py`, `test_ui_signatures.py`, `test_css_braces.py`,
   `test_frontend_ids.py`, `test_frontend_handlers.py`, `test_dock_grammar.py`,

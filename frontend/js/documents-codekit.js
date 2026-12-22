@@ -882,7 +882,8 @@
       return docAssistTool(body.tool, body.args || {}, { keep: true });
     }
     const area = docAssistAnswerArea();
-    if (body.kind === "needs_model") return docAssistSay(body.text);
+    //: The panel's notice above already says which need one.
+    if (body.kind === "needs_model") return docAssistSay($("doc-assist-model-line").classList.contains("hidden") ? body.text : "That question needs a model.");
     if (body.text) {
       const prose = document.createElement("div");
       prose.className = "md doc-assist-prose";

@@ -19,7 +19,7 @@ from tessellate.ai import (
     librarian,
 )
 from tessellate.ai.answer_trim import trim_assistant_padding
-from tessellate.api import chat_extra, chat_nearest, chat_pinned, chat_ranking, chat_recent, chat_unsure, chat_service_walk
+from tessellate.api import chat_extra, chat_nearest, chat_people, chat_pinned, chat_ranking, chat_recent, chat_unsure, chat_service_walk
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.repo import notes as notes_repo
@@ -532,6 +532,6 @@ def _no_notes_answer(req: _StreamRequest, ollama_running: bool, prepared: dict) 
 
 def _early_small_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list[dict] | None:
     """The person's name, or a bare hello or thanks: no model round (G7, L-chat-791)."""
-    if (named := chat_extra.name_events(req.session, req.question or "")) is not None:
+    if (named := chat_extra.name_events(req.session, req.question or "") or chat_people.nickname_events(req.session, req.question or "")) is not None:
         return named
     return _bare_small_talk_events(req, prepared) if ollama_running else None

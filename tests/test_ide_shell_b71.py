@@ -216,3 +216,12 @@ console.log(JSON.stringify(docHtmlDiagnostics(CM, st).map((d) => [d.severity, st
     assert out.returncode == 0, out.stderr[-2000:]
     assert __import__("json").loads(out.stdout) == [["error", 3], ["warning", 6]]
     assert 'ext === "html"' in _function(CODE, "docCodeLintSource")
+
+
+def test_a_split_stacks_on_a_phone():
+    """Side by side at 390 each half was 174px, 107 of them line numbers."""
+    from pathlib import Path
+
+    css = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    phone = css.split("/* One above the other on a phone:")[1].split("\n}\n")[0]
+    assert "@media (max-width: 599.98px)" in phone and "flex-direction: column;" in phone

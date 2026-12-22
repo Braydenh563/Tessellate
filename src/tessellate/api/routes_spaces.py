@@ -92,7 +92,7 @@ def space_summary(space_id: str, session: Session = Depends(get_session)):
 
 
 @router.get("/spaces/{space_id}/export")
-def export_space(space_id: str, background_tasks: BackgroundTasks, session: Session = Depends(get_session)):
+def export_space(space_id: str, background_tasks: BackgroundTasks, session: Session = Depends(get_session), leave_private: bool = False):
     """One space as a notebook folder zip (L-world-class-22): its notes,
     documents and boards and nothing from any other space, the same files
     as Settings' folder export. A locked private space is refused (its notes
@@ -104,7 +104,7 @@ def export_space(space_id: str, background_tasks: BackgroundTasks, session: Sess
         raise HTTPException(status_code=423, detail="Unlock your private spaces first.")
     name = paths.slug(space.name, 40, ascii_only=True, fallback="space")
     with impersonate_workspace(session, space.id):
-        return folder_zip(session, background_tasks, f"tessellate-{name}.zip", f"folder, space {space.id}")
+        return folder_zip(session, background_tasks, f"tessellate-{name}.zip", f"folder, space {space.id}", leave_private)
 
 
 @router.post("/spaces", response_model=SpaceResponse)
@@ -152,12 +152,22 @@ def update_space(space_id: str, space_in: SpaceUpdate, session: Session = Depend
 def _move_space_contents(session: Session, source: str, target: str) -> dict:
     """Every row of `source` becomes `target`'s (see `repo.spaces.move_contents`)."""
     manifest = space_repo.move_contents(session, source, target)
+    _log_moved(session, manifest["moved"], target)
     # These statements move notes round the ORM, so `updated_at` stays put
     # and the filing corpus's diff would not see them (`lexical_filing`).
     from tessellate.ai import lexical_filing
 
     lexical_filing.forget_corpus()
     return manifest
+
+
+def _log_moved(session: Session, moved: dict[str, list[int]], target: str) -> None:
+    """The move said once in the log, for the other computer too (`moving.log_placed`)."""
+    from tessellate.entry import moving
+
+    entries, documents = moved.get("entries") or [], moved.get("documents") or []
+    count = len(entries) + len(documents)
+    moving.log_placed(session, f"{count} item(s) to the space {target}", entry=entries, document=documents)
 
 
 class SpaceRestore(BaseModel):
@@ -171,6 +181,8 @@ class SpaceRestore(BaseModel):
     sealed_notes: list[int] = Field(default_factory=list)
     #: The same for its documents (L-world-class-892).
     sealed_documents: list[int] = Field(default_factory=list)
+    #: And its contacts, private in their own right only since the delete.
+    sealed_contacts: list[int] = Field(default_factory=list)
 
 
 def _refuse_locked_private(private: bool, token: str | None) -> None:
@@ -203,7 +215,7 @@ def restore_space(
     if body.move_to:
         _move_back(session, body, sid)
     if body.space.is_private:
-        _seal_restored(session, sid, body.sealed_notes, body.sealed_documents)
+        _seal_restored(session, sid, body)
     session.commit()
     if body.space.is_private:
         from tessellate.entry import manager_private
@@ -215,6 +227,7 @@ def restore_space(
 def _move_back(session: Session, body: SpaceRestore, sid: str) -> None:
     """Every row the delete moved out, moved back, and each merged category made again."""
     space_repo.move_back(session, body.merged, body.moved, body.move_to, sid)
+    _log_moved(session, body.moved, sid)
     from tessellate.ai import lexical_filing
     from tessellate.search import index as search_index
 
@@ -223,14 +236,14 @@ def _move_back(session: Session, body: SpaceRestore, sid: str) -> None:
     lexical_filing.forget_corpus()
 
 
-def _seal_restored(session: Session, sid: str, sealed_notes: list[int] | None = None, sealed_documents: list[int] | None = None) -> None:
+def _seal_restored(session: Session, sid: str, body: SpaceRestore) -> None:
     """Whatever came back into a private space is sealed again, a note made
     ordinary since the delete included: a restore never lands one in the clear."""
     from tessellate.entry import private_space
 
     session.expire_all()  # moved back by statement: read them as they are now
     private_space.seal_space_members(session, sid)
-    private_space.mark_sealed_by_space(session, sid, sealed_notes or [], sealed_documents or [])
+    private_space.mark_sealed_by_space(session, sid, body.sealed_notes, body.sealed_documents, body.sealed_contacts)
 
 
 class SpaceDeleted(SpaceResponse):
@@ -248,11 +261,12 @@ def _delete_space_moving(session: Session, space: Space, move_to: str) -> SpaceD
     response = SpaceResponse.model_validate(space)
     forgotten: list[int] = []
     forgotten_documents: list[int] = []
+    forgotten_contacts: list[int] = []
     if space.is_private and not target.is_private:
         from tessellate.entry import private_space
 
         private_space.unseal_space_files(session, space_id)
-        forgotten, forgotten_documents = private_space.forget_sealed_by_space(session, space_id)
+        forgotten, forgotten_documents, forgotten_contacts = private_space.forget_sealed_by_space(session, space_id)
     manifest = _move_space_contents(session, space_id, move_to)
     space_repo.delete(session, space)
     session.commit()
@@ -263,7 +277,7 @@ def _delete_space_moving(session: Session, space: Space, move_to: str) -> SpaceD
     session.commit()
     return SpaceDeleted(
         **response.model_dump(),
-        restore={"space": response.model_dump(), "move_to": move_to, **manifest, "sealed_notes": forgotten, "sealed_documents": forgotten_documents},
+        restore={"space": response.model_dump(), "move_to": move_to, **manifest, "sealed_notes": forgotten, "sealed_documents": forgotten_documents, "sealed_contacts": forgotten_contacts},
     )
 
 
@@ -297,10 +311,13 @@ def purge_space_contents(session: Session, space_id: str) -> list:
     """Every row a space holds, bin included, gone and forgotten by the search index;
     the files they named come back, to unlink after the commit. The space row stays
     (`delete everything` empties the default space and keeps it)."""
-    from tessellate.entry import bin as other_bin
+    from tessellate.core.database import Document
+    from tessellate.entry import bin as other_bin, stay_home
 
     with impersonate_workspace(session, "all"), other_bin.including_binned(session):
         ids, to_unlink = _purge_collect(session, space_id)
+        for model, key in ((Entry, "entry"), (Document, "document")):
+            stay_home.keep(session, model, ids[key])
         _purge_forget_index(session, ids)
         space_repo.purge_side_tables(session, ids)
         space_repo.purge_rows(session, space_id, ids["category"])

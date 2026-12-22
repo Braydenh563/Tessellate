@@ -223,8 +223,8 @@ EXTRAS: tuple[Extra, ...] = (
         label="Python lint (Ruff)",
         short_label="Ruff",
         enables="Underlines in a .py document for an unused import or variable, a name that is "
-        "not defined and similar mistakes, with Ruff's own fix where it has one. It runs in the "
-        "page, on this computer, and works offline once installed.",
+        "not defined and similar mistakes, with Ruff's own fix where it has one; Format "
+        "lays the file out as Ruff does. It runs on this computer and works offline once installed.",
         packages=("ruff-wasm-web 0.17.5",),
         module="",
         size="~3.7 MB download, 10 MB on disk",

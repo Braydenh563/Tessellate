@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import time
-
 import pytest
+from tests._clock import cpu_now
 
 from tessellate.core import deps, spacelock, vault
 from tessellate.entry import manager
@@ -409,7 +408,7 @@ def test_a_long_run_of_text_does_not_stall_the_rewrite(filler):
     from tessellate.entry import wiki_names
 
     swap = wiki_names._swapper(None, "Old", "New")
-    started = time.perf_counter()
+    started = cpu_now()
     out = swap(f"see [[Old]]\n\n{filler}")
-    assert time.perf_counter() - started < 3  # linear is milliseconds; quadratic was tens of seconds
+    assert cpu_now() - started < 3  # linear is milliseconds; quadratic was tens of seconds
     assert out.startswith("see [[New]]")

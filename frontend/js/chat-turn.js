@@ -53,6 +53,11 @@
   }
 
 
+  //: An answer nothing backs is saved with no rows, not with none asked: its count of none comes back on a reload.
+  function groundingToSave(t) {
+    return t.groundingSentences?.length || t.groundingSupport ? t.groundingSentences || [] : null;
+  }
+
   // The row the finished turn is saved as: its answer and everything a reload redraws it from.
   function chatTurnPayload(t, turnRecord) {
     const { opts, question, sentAttachments, sentImages, sentDocuments, sentFiles, sentBoards, followupOf, sentPersona, bubble, timeline, toolEvents, effectiveUseTools, answerRaw, thinkingRaw, elapsedMs, resumeState, model } = t;
@@ -113,7 +118,7 @@
       // The "Grounded in" chips' own data: same reasoning as raw_results
       // just above. Only meaningful alongside raw_results (renderAnswerGrounding
       // looks note content up in it), so there's nothing to persist without it.
-      sentence_grounding: t.groundingSentences?.length ? t.groundingSentences : null,
+      sentence_grounding: groundingToSave(t),
       support: t.meta?.composed ? t.groundingSupport : null,
       acts: t.actCards?.length ? t.actCards : null,
       chart: t.chart || null, panels: t.panels || null,
@@ -392,7 +397,7 @@
       }
       if (preset == null && CHAT_UNDO_WORDS.test(typed)) {
         input.value = "";
-        return { done: true, value: chatWriteRecord("chatHistoryTyped", /^undo/i.test(typed)) };
+        return { done: true, value: chatWriteRecord("chatHistoryTyped", /^undo/i.test(typed), typed) };
       }
 
       opts = chatSendTurn.stage.keepDraft(preset, opts, input, typed);
@@ -625,7 +630,7 @@
   // follow-ups it is fired after the turn is saved, never awaited, silent on
   // every failure, and only drawn if its bubble is still on screen.
   async function offerReminder(bubble, question) {
-    if (!bubble || !question) return;
+    if (!bubble || !question || bubble.querySelector(".tool-confirm")) return; // a card is already the act
     let found = null;
     try {
       const read = await apiJson("/reminders/suggest", {
@@ -706,7 +711,7 @@
     //: A call's asks arrive mid-stream and are only drawn then (ask-compose.js);
     //: saved here, after the turn, so they cannot race its save (INBOX 1300 C42).
     //: Merged with them, as Ask does: a hello's own chip and the notebook's subjects are one strip (2026-12-13).
-    picks = [...new Set([...(picks || []), ...JSON.parse(bubble.dataset.followups || "[]")])].slice(0, 4);
+    picks = AnswerKit.nextPicks(JSON.parse(bubble.dataset.followups || "[]"), picks);
     if (!Array.isArray(picks) || !picks.length) return;
     // `isConnected` is the check that matters: a deleted turn, a cleared chat or
     // a switched conversation all detach the bubble, and appending to a detached
@@ -1042,17 +1047,22 @@
       //: A stopped run with no step to name, a plain agent turn, or a skill
       //: stopped before its first step finished. It still did work worth not
       //: repeating, so the offer is the same one the round limit gets.
+      //: Words with nothing done are one answer that grows: the question that was asked goes again with them
+      //: (`continue_from`). The notes were searched for the canned sentence's own words.
+      const words = !spec.skill && !spec.hasTools;
       bubble.appendChild(
         continueRunControls({
-          label: spec.skill || spec.hasTools ? "ph:play Resume" : "ph:arrow-right Continue",
-          hint: "Picks up from what it had already done.",
+          label: words ? "ph:arrow-right Continue" : "ph:play Resume",
+          hint: words ? "Picks up from where it stopped." : "Picks up from what it had already done.",
           onClick: () =>
-            sendChatMessage(
-              "Continue from where you stopped. Don't redo what you have " +
-                "already done: carry on with what is left, and say when it is " +
-                "all finished.",
-              { useTools: Boolean(spec.skill || spec.hasTools || spec.useTools) }
-            ),
+            words
+              ? regenerateFromBubble(bubble, { continueFrom: bubble.answerText })
+              : sendChatMessage(
+                  "Continue from where you stopped. Don't redo what you have " +
+                    "already done: carry on with what is left, and say when it is " +
+                    "all finished.",
+                  { useTools: true }
+                ),
         })
       );
     } else if (!stopped && stoppedAtStep !== null && spec.skill && pausedForManual) {
@@ -1155,6 +1165,7 @@
     const hard = long && /[\ud800-\udbff]/.test(text[BUBBLE_CLIP - 1]) ? BUBBLE_CLIP - 1 : BUBBLE_CLIP;
     const clipped = long ? `${text.slice(0, space > BUBBLE_CLIP * 0.8 ? space : hard).trimEnd()}\u2026` : text;
     body.textContent = long ? clipped : text;
+    if (role === "user") drawMentions(body);
     bubble.append(label, body);
     //: **A question past ten lines folds** (the owner, 2026-11-02, "auto collapse with the see more/see less
     //: at about like 10 lines", as Perplexity does): the body is the notes' clamp (`entry-clamped`, ten lines
@@ -1222,10 +1233,8 @@
   //: floated over its corner, a row lay over text (B2's review); a question's
   //: row stays under its bubble.
   assistantMessageActions.models = [];
-  //: L-chat-361: an embedding model cannot answer, so no "answer with" list offers one.
-  const chatCapableModels = (installed) => (installed || []).map((m) => m.name).filter((n) => n && !/embed/i.test(n));
   apiJson("/models/status", { cacheMs: 600, silent: true })
-    .then((s) => Object.assign(assistantMessageActions.models, chatCapableModels(s.installed_models), { current: s.chat_model }))
+    .then((s) => Object.assign(assistantMessageActions.models, answeringNames(s), { current: s.chat_model }))
     .catch(() => {});
 
   //: L165: every version of an answer is kept; the pager (answer-versions.js) shows past one.
@@ -1287,7 +1296,7 @@
       prefs.set("notRightNoted", "1");
       offerUndo(
         "Marked an answer not right",
-        first ? "Stored only on this device. Clear it in Settings, What it learned." : "Marked not right. Those notes come last for a question like this.",
+        first ? "Stored only on this device. Clear it in Settings, What it knows about you." : "Marked not right. Those notes come last for a question like this.",
         async () => {
           await Promise.all(made.ids.map((id) => api(`/learned/corrections/${id}`, { method: "DELETE" })));
           delete bubble.dataset.notRight;

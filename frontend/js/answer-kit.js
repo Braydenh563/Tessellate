@@ -132,7 +132,7 @@
     onWhy, onWaiting,
     onOffer, onTip,
     peek,
-    attempt,
+    attempt, continueFrom,
     isPrivate,
     oneModel,
   }) {
@@ -143,6 +143,7 @@
     body.turn_id = crypto.randomUUID ? crypto.randomUUID() : `t${Date.now()}${Math.random().toString(36).slice(2, 12)}`;
     //: "Try again" (CHAT_PLAN decision 34): an answer from the notes reworded.
     if (attempt) body.attempt = attempt;
+    if (continueFrom) body.continue_from = continueFrom;
     if (isPrivate) body.private = true;
     if (persona) Object.assign(body, { persona }, personaAsked ? { persona_asked: true } : {}); // Regenerate as <persona>: an edit is written in it too (`persona_scope`).
     //: Regenerate with (L165): a model name for this answer, or "composer" for the app's own words.
@@ -355,7 +356,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     const waiting = [...$("chat-messages").querySelectorAll(".tool-confirm[data-pending-act]")];
     const open = waiting.at(-1);
     for (const card of waiting) delete card.dataset.pendingAct;
-    let turns = open && chatConv.turns.length ? [...chatConv.turns.slice(0, -1), { ...chatConv.turns.at(-1), pending_act: open.dataset.askedAct, ...(open.consentId ? { pending_id: open.consentId } : {}) }] : chatConv.turns;
+    let turns = open && chatConv.turns.length ? [...chatConv.turns.slice(0, -1), { ...chatConv.turns.at(-1), pending_act: open.dataset.askedAct, ...(open.consentId ? { pending_id: open.consentId } : {}), ...(open.picks?.() ? { pending_only: open.picks() } : {}) }] : chatConv.turns;
     //: The answer's note offer (Gather them, Track your lifts) is held by the server under an id; the last turn
     //: carries it until the button is pressed, so a typed yes makes that note (`composer_talk.held_offer`).
     //: A card confirmed on the last turn tells the next one what ran, so a goodbye can name it (`done_act`).
@@ -379,10 +380,21 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     ];
   }
 
+  //: **A settled card's line stops asking** (2026-12-22 audit, c1): "Press Confirm to do it, or Cancel."
+  //: and "Add another? Confirm below and I'll add it." stood above "All set" with only Undo left. The sentence
+  //: that asks goes, wherever in the line it stands; what was asked about stays.
+  const ASKS_CONFIRM = /([.?!”])(?: Add another\?)?\s+[^.?!:“”]*\bConfirm\b[^.?!:“”]*\.(?: Cancel drops it\.)?(?![^“]*”)/g;
+  function askSettled(answer) {
+    const words = answer && document.createTreeWalker(answer, NodeFilter.SHOW_TEXT);
+    while (words?.nextNode()) if (words.currentNode.data.includes("Confirm")) words.currentNode.data = words.currentNode.data.replace(ASKS_CONFIRM, "$1");
+  }
+  chatHistoryToSend.asked = askSettled;
   chatHistoryToSend.settle = (card, event, outcome, { made, ...extra } = {}) => {
+    askSettled(card.closest(".msg.assistant, #chat-results") || card.parentElement);
+    const msg = card.closest(".msg.assistant");
+    if (!msg) return; // the Ask page keeps no thread: there is no turn to save the outcome to
     const framed = made && (made.note_ids?.length || made.refs?.length) ? made : null;
     chatHistoryToSend.ran = outcome === "done" ? { label: event.label || event.name || "", turns: chatConv.turns.length, ...(framed ? { made: framed } : {}) } : null;
-    const msg = card.closest(".msg.assistant");
     const send = () => {
       const index = msg.turnIndex ?? [...$("chat-messages").querySelectorAll(".msg.assistant:not([data-unsaved])")].indexOf(msg);
       if (chatConv.id === null || index < 0 || !Number.isInteger(event.act_slot)) return;
@@ -759,7 +771,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     musing.className = "progress-musing";
     musing.hidden = true;
     wrap.appendChild(musing);
-    let at = Math.floor(Math.random() * PROGRESS_MUSINGS.length);
+    let at = Math.floor(Math.random() * 10);
     const showMusing = () => {
       //: Skipped, not fatal: `livingInterval` below decides when this indicator
       //: is actually finished with, and a node mid-re-parent is not.
@@ -772,7 +784,8 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       //: restarts a CSS transition on an element that is already on screen;
       //: without the reflow the browser coalesces both writes and nothing
       //: animates at all.
-      musing.textContent = PROGRESS_MUSINGS[at % PROGRESS_MUSINGS.length];
+      const lines = progressMusings();
+      musing.textContent = lines[at % lines.length];
       musing.hidden = false;
       musing.classList.add("is-shown");
       progressFadeIn(musing, true);
@@ -1218,8 +1231,13 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     //: The heading counts by kind, "4 notes · 2 files", rather than saying
     //: "6 sources". A reader deciding whether to open this wants to know what
     //: is in it, and the breakdown is the same length as the total was.
-    //: A contact's row is said here, in lazy code: the table itself loads at boot, where there is no room.
-    const groups = [...CHAT_SOURCE_GROUPS, { key: "contact", icon: "ph:address-book", one: "contact", many: "contacts" }];
+    //: The kinds a search can match beyond the boot table's (which has no room), said here in lazy code: a kind missing
+    //: from both left "Sources:" with nothing after it, over a chat drawn as a note. The finder's words and glyphs.
+    const groups = [...CHAT_SOURCE_GROUPS, ...[
+      ["contact", "address-book", "contact", "contacts"], ["chat", "chat-circle", "chat", "chats"], ["meeting", "users-three", "meeting", "meetings"],
+      ["study", "cards", "study set", "study sets"], ["space", "circles-four", "space", "spaces"], ["view", "funnel", "saved search", "saved searches"],
+      ["template", "file-dashed", "template", "templates"],
+    ].map(([key, icon, one, many]) => ({ key, icon: `ph:${icon}`, one, many }))];
     const counts = groups.map((g) => {
       const n = sources.filter((s) => s.kind === g.key).length;
       return n ? `${n} ${n === 1 ? g.one : g.many}` : null;
@@ -1323,7 +1341,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
         //: the note's own title, which is the card's title line already, starts
         //: after it instead of saying it twice.
         let text = source.snippet
-          .replace(wikiLinks.pattern, "$1")
+          .replace(wikiLinks.shown, "$1")
           .replace(/(^|\s)#{1,6}\s+/g, "$1")
           .replace(/(^|\s)>\s+/g, "$1")
           .trim();
@@ -1691,6 +1709,8 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   };
   //: The answer's foot row (CHAT_PLAN B2) is its own lazy file: a self-contained observer, fetched with the first answer.
   lazyScript("/js/answer-foot.js");
+  //: An offer's asks with the next questions, one strip of four in Chat and Ask. The asks lead: "Show the whole answer" came fifth and was dropped.
+  Kit.nextPicks = (asks, picks) => [...new Set([...(asks || []), ...(picks || [])])].slice(0, 4);
   Kit.askPicks = (offer) => [offer, ...(offer?.also || [])].find((o) => o?.kind === "ask" && o.asks?.length)?.asks || null;
   Object.assign(Kit, { MATCH_REASON_LABEL, followupStrip, askableQuotes, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel });
   Object.assign(window, { addAssistantBubble, agentRunStep, agentRunTitle, agentRunTool, applyPendingChatTitle, applyPlanMode, assistantLabel, chatHistoryToSend, chatMessageActions, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel, chatTurnObjects, followupChain, isStreamingConversation, messageMetaLine, noticeUnwatchedAnswer, paintPersonaAvatar, progressLine, reattachStreamingTurn, refreshFollowupVisibility, renderFollowups, restoreChatPosition, rewriteAnswerWith, savedPersona, startPlannedRun, streamChat, streamChatEvents, userMarkEl, verificationRow, webPageContextBlock });

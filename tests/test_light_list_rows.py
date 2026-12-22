@@ -80,7 +80,7 @@ def _node(script: str):
 
 def test_the_filters_and_counts_of_light_rows_are_the_whole_lists(client, session):
     _notebook(client, session)
-    names = ("parseNoteQuery", "noteQueryIsEmpty", "noteFold", "matchesSearch")
+    names = ("foldText", "parseNoteQuery", "noteQueryIsEmpty", "noteFold", "matchesSearch")
     source = "\n".join(
         [_piece(rf"^const {name} =.*?;\n") for name in ("LIVE_QUERY_RE", "ENGINE_QUERY_RE", "TAG_COUNT_RE", "_noteFolds", "_noteQueryParsed")]
         + [_piece(rf"^function {name}\(.*?^\}}\n") for name in names]
@@ -98,7 +98,7 @@ process.stdout.write(JSON.stringify([kept({json.dumps(_list(client))}), kept({js
 
 def _late(body: str):
     pieces = "\n".join(
-        [_piece(r"^const REFRESH_ENTRIES_MAX = \d+;"), "const answerFilingOffer = () => {};",
+        [_piece(r"^const REFRESH_ENTRIES_MAX = \d+;"), "const answerFilingOffer = () => {};", "const fitNoteMetas = () => {};",
          _piece(r"^answerFilingOffer\.rest = .*?^\};\n"), _piece(r"^Object\.assign\(answerFilingOffer\.rest, \{.*?^\}\);\n")]
     )
     return _node(f"""
@@ -146,6 +146,18 @@ def test_a_cards_links_keep_their_order_however_many_notes_are_asked_for(client,
     whole = links(_list(client))
     assert whole == sorted(whole) and len(whole) > 4
     assert links(client.get(f"/entries?ids={ids[2]}").json()) == whole
+
+
+def test_one_note_read_whole_lists_its_links_in_the_lists_order(client, session):
+    # The whole read keeps the newest hundred links; it gave them newest first, so a card's links swapped ends the
+    # first time its note was read whole.
+    ids = [client.post("/entries", json={"content": f"Note {n}"}).json()["id"] for n in range(4)]
+    for other in ids[1:]:
+        client.post(f"/entries/{ids[0]}/links", json={"target_id": other})
+    listed = [link["link_id"] for link in client.get(f"/entries?ids={ids[0]}").json()[0]["links"]]
+    whole = [link["link_id"] for link in client.get(f"/entries/{ids[0]}").json()["links"]]
+    assert len(listed) == 3
+    assert whole == listed
 
 
 def test_a_long_draw_asks_no_more_ids_than_the_route_takes_and_reads_every_row():

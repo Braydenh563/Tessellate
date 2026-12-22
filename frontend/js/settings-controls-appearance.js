@@ -255,7 +255,9 @@
       row.className = "row setting-control";
       const input = document.createElement("input");
       input.type = "color";
-      input.value = chosen[tab] || "#4664f0";
+      //: A tab with no colour of its own wears the app's accent, so that is what its well shows.
+      const own = () => { const hex = currentAccentHex(); return /^#[0-9a-f]{6}$/i.test(hex) ? hex : "#4664f0"; };
+      input.value = chosen[tab] || own();
       input.setAttribute("aria-label", `${label} accent colour`);
       const name = document.createElement("span");
       name.textContent = label;
@@ -266,7 +268,7 @@
       clear.setAttribute("aria-label", `Clear the ${label} accent`);
       clear.hidden = !chosen[tab];
       input.addEventListener("input", () => { clear.hidden = false; save(tab, input.value); });
-      clear.addEventListener("click", () => { clear.hidden = true; save(tab, null); });
+      clear.addEventListener("click", () => { clear.hidden = true; save(tab, null); input.value = own(); });
       row.append(input, name, clear);
       return row;
     }));

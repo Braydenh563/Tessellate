@@ -576,5 +576,5 @@
     }
   }
 
-  Object.assign(GC, { GC_ENTITY_CATEGORY, GC_ENTITY_HELP, gcClickNode, gcDropTargetFor, gcHoverCardFrame, gcOpenNodeTarget, gcTooltip });
+  Object.assign(GC, { GC_ENTITY_CATEGORY, GC_ENTITY_HELP, gcClickNode, gcDropTargetFor, gcHoverCardDismiss, gcHoverCardFrame, gcOpenNodeTarget, gcTooltip });
 })();

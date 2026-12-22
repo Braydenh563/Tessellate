@@ -1,6 +1,10 @@
 // library-ocr-workspace.js: the OCR workspace: rail, sizing, pane and PDF render, out of library.js (L-world-class-914 size cap).
 // Classic script, loaded right before library.js, so top-level order is unchanged.
 
+//: **Which list the rail is showing.** "pages" is only reachable while a PDF
+//: is open; the other two are always available, which is the point.
+let ocrRailMode = "images";
+
 //: Build the switch above the rail. Rebuilt on every rail render because the
 //: counts change with the notebook and the "Pages" segment only exists while
 //: a paged document is open.
@@ -75,6 +79,7 @@ function ocrRenderRailSwitch(current) {
     const active = segment.id === ocrRailMode;
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-selected", String(active));
+    button.setAttribute("aria-controls", "ocr-rail");
     button.title = segment.title;
     if (segment.description) button.setAttribute("aria-description", segment.description);
     const name = document.createElement("span");
@@ -86,6 +91,7 @@ function ocrRenderRailSwitch(current) {
     button.addEventListener("click", () => {
       ocrRailMode = segment.id;
       ocrRenderRail(ocrWorkspaceCurrent || current);
+      host.querySelector(".is-active")?.focus(); // the strip was drawn again under the press
     });
     host.appendChild(button);
   }
@@ -196,13 +202,9 @@ function ocrOpenSibling(row) {
   ocrRenderRail(row);
 }
 
-//: `page` is the page to open *at*, zero-based, Phase 7.1's "a way into the
-//: OCR Workspace at that page". It defaults to 0, which is what every caller
-//: that has no page in mind (a gallery row, the reopen toast) still passes by
-//: omitting it; the lightbox passes the page you were looking at, because
-//: opening a fifteen-page scan at page 1 from page 9 is navigation the reader
-//: then has to redo by hand.
-function openOcrWorkspace(image, images, page = 0) {
+//: `page` is the page to open at, zero-based: the viewer passes the one being
+//: looked at. Without one a document opens where it was last left.
+function openOcrWorkspace(image, images, page) {
   surfaceBuild("ocr");
   const overlay = $("ocr-workspace");
   if (!overlay) return;
@@ -210,18 +212,17 @@ function openOcrWorkspace(image, images, page = 0) {
   //: (a document re-read since, a negative from an off-by-one) must land on a
   //: real page, and `ocrLoadPage` clamps the upper end against the count it
   //: learns from the region response.
-  const startPage = Math.max(0, Number(page) || 0);
+  const startPage = Math.max(0, Number(page ?? ocrPageLeft(image)) || 0);
   ocrWorkspacePage = startPage;
   ocrWorkspacePages = 1;
   ocrPagesKnown = false;
   //: Answers about regions belong to the file they were asked about. They are
   //: not stored anywhere, so opening another document has to take them away
   //: rather than leave them looking like something known about the new one.
-  const answers = $("ocr-region-results");
-  if (answers) {
-    answers.replaceChildren();
-    answers.classList.add("hidden");
-  }
+  $("ocr-region-results").replaceChildren();
+  $("ocr-region-results").classList.add("hidden");
+  ocrMarkRegion(false);
+  ocrStartFiles();
   ocrClearRegionSelection();
   //: The remembered mode is *wanted*, not yet applied: whether it can be
   //: honoured depends on the page count, which only the region response
@@ -236,8 +237,7 @@ function openOcrWorkspace(image, images, page = 0) {
   //: Both answers change while the app runs, a model gets loaded, an extra
   //: gets installed: so the picker is rebuilt on every open, not at boot.
   ocrLoadReaders();
-  const find = $("ocr-find");
-  if (find) find.value = "";
+  $("ocr-find").value = "";
   const rail = $("ocr-rail");
   //: A document's rail is its *pages*; a gallery image's rail is the other
   //: images beside it. Two different lists in one strip, so the page rail is
@@ -337,7 +337,10 @@ function ocrSizeStage(stage, img) {
   if (availableWidth <= 0 || availableHeight <= 0) return;
   //: Never upscale: a small screenshot blown up to fill the pane is blurry
   //: and says nothing more than it did at its own size.
-  const scale = Math.min(availableWidth / naturalWidth, availableHeight / naturalHeight, 1);
+  //: The width by default: a page fitted whole into half a window is a page
+  //: nobody can read (441px of 769 at 1440, measured).
+  const tall = ocrUi.fitMode === "page" ? availableHeight / naturalHeight : 1;
+  const scale = Math.min(availableWidth / naturalWidth, tall, 1);
   stage.style.width = `${Math.floor(naturalWidth * scale)}px`;
 }
 
@@ -372,7 +375,7 @@ function ocrWatchPane() {
     if ($("ocr-workspace")?.classList.contains("hidden")) return;
     //: Only Fit depends on the pane's size. At a fixed zoom the stage is the
     //: page's own pixels and re-running this would fight the user's scroll.
-    if (ocrZoom === null) ocrFitStage();
+    if (ocrZoom === null) ocrApplyZoom();
   });
   ocrPaneObserver.observe(pane);
 }
@@ -393,7 +396,7 @@ const OCR_PDF_RENDER_SCALE = 2;
 //: The steps the ± buttons walk. Wide at the bottom because reading a scan at
 //: 50% is a real thing to want, and fine at the top because the point of
 //: zooming into an OCR page is to check one word.
-const OCR_ZOOM_STEPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3];
+const OCR_ZOOM_STEPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
 //: `null` means Fit: the mode, not a number, so resizing the window keeps
 //: fitting rather than freezing at whatever fit happened to be.
 let ocrZoom = null;
@@ -408,34 +411,25 @@ function ocrApplyZoom() {
   const img = $("ocr-image");
   const label = $("ocr-zoom-level");
   if (!pane || !stage || !img) return;
+  pane.classList.toggle("is-fit", ocrZoom === null);
   if (ocrZoom === null) {
-    pane.classList.add("is-fit");
     ocrFitStage();
-    //: The level reads "Fit" while the Fit button beside it is lit: the strip
-    //: is one control now (INBOX 717), and a readout that vanished made the
-    //: strip change width under the pointer.
-    if (label) {
-      label.textContent = "Fit";
-      label.setAttribute("aria-label", "Zoom level: Fit. Press for 100%");
-    }
-    return;
+    ocrUi.fitLevel = ocrShownZoom();
   }
-  pane.classList.remove("is-fit");
   //: The page's own size on paper is the rendered width divided by the scale
   //: it was rendered at; the zoom multiplies *that*, so 100% is 100%. Applied
   //: to every stage on screen, which in continuous mode is every page.
-  for (const [pageStage, pageImg] of ocrVisibleStages()) {
+  for (const [pageStage, pageImg] of ocrZoom === null ? [] : ocrVisibleStages()) {
     const natural = pageImg?.naturalWidth || 0;
     if (!pageStage || !natural) continue;
     pageStage.style.width = `${Math.round((natural / ocrNaturalScale()) * ocrZoom)}px`;
   }
-  if (label) {
-    label.textContent = `${Math.round(ocrZoom * 100)}%`;
-    label.setAttribute(
-      "aria-label",
-      ocrZoom === 1 ? "Zoom level: 100%. Press to fit the page" : `Zoom level: ${label.textContent}. Press for 100%`
-    );
-  }
+  if (!label) return;
+  //: Always the size the page really has: "Fit" said which button was pressed
+  //: and not how large the print was.
+  const percent = Math.round(ocrShownZoom() * 100);
+  label.textContent = `${percent}%`;
+  label.setAttribute("aria-label", `Zoom level: ${percent}%. Press ${percent === 100 ? "to fit the page" : "for 100%"}`);
 }
 
 //: The level on screen as a number: Fit is whatever Fit currently *is*, so a
@@ -445,28 +439,29 @@ function ocrShownZoom() {
   const [stage, img] = ocrVisibleStages()[0] || [];
   const shown = stage ? stage.getBoundingClientRect().width : 0;
   const paper = (img?.naturalWidth || 0) / ocrNaturalScale();
-  return paper ? Math.min(3, Math.max(0.25, shown / paper)) : 1;
+  return paper && shown ? shown / paper : 1;
 }
 
-//: **A pinch zooms about the fingers** (WORLD_CLASS_PLAN 28.4 row 3): the
-//: point of the page under (clientX, clientY) stays under it, the way a
-//: photo viewer pinches, where the buttons keep the middle (`ocrKeepCentre`).
-//: Continuous between the strip's first and last steps.
-const ocrWheel = { pending: null };
+//: **A pinch zooms about the fingers** (WORLD_CLASS_PLAN 28.4 row 3): the point of the page taken hold of stays under
+//: (clientX, clientY), where the buttons keep the middle (`ocrKeepCentre`). The hold lasts the gesture: while the page is
+//: smaller than its pane it is centred and cannot follow, and a point taken again each event drifted (137px on a 600 dpi plan).
+function ocrHold(clientX, clientY) {
+  const away = (box) => Math.max(box.top - clientY, clientY - box.bottom, 0);
+  const [near] = ocrVisibleStages().map(([stage]) => ({ stage, box: stage.getBoundingClientRect() })).sort((a, b) => away(a.box) - away(b.box));
+  if (!near?.box.width) return null;
+  const { stage, box } = near;
+  return { stage, fx: (clientX - box.left) / box.width, fy: (clientY - box.top) / box.height };
+}
 
-function ocrZoomAbout(level, clientX, clientY) {
+//: From the first step, or a fit smaller than that (a 600 dpi plan fits at 11%), to the last.
+function ocrZoomAbout(level, clientX, clientY, hold = ocrHold(clientX, clientY)) {
   const pane = $("ocr-page-pane");
-  const next = Math.min(OCR_ZOOM_STEPS.at(-1), Math.max(OCR_ZOOM_STEPS[0], level));
-  if (!pane) return;
-  const box = pane.getBoundingClientRect();
-  const dx = clientX - box.left;
-  const dy = clientY - box.top;
-  const fx = (pane.scrollLeft + dx) / Math.max(1, pane.scrollWidth);
-  const fy = (pane.scrollTop + dy) / Math.max(1, pane.scrollHeight);
-  ocrZoom = next;
+  if (!pane || !hold) return;
+  ocrZoom = Math.min(OCR_ZOOM_STEPS.at(-1), Math.max(Math.min(OCR_ZOOM_STEPS[0], ocrUi.fitLevel || 1), level));
   ocrApplyZoom();
-  pane.scrollLeft = fx * pane.scrollWidth - dx;
-  pane.scrollTop = fy * pane.scrollHeight - dy;
+  const box = hold.stage.getBoundingClientRect();
+  pane.scrollLeft += box.left + hold.fx * box.width - clientX;
+  pane.scrollTop += box.top + hold.fy * box.height - clientY;
   ocrSyncZoomButtons();
 }
 
@@ -498,26 +493,26 @@ function ocrKeepCentre(apply) {
   return undefined;
 }
 
+//: From a zoom, back to the fit it left; from a fit, the other one.
+function ocrToggleFit() {
+  if (ocrZoom === null) ocrUi.fitMode = ocrUi.fitMode === "page" ? "width" : "page";
+  ocrSetZoom(null);
+}
+
 //: The strip describes one state, so it is painted from it rather than each
 //: button tracking its own idea of what is showing. The level button's title
-//: says what pressing it does from here: 100%, or back to the fitted page.
+//: says what pressing it does from here, and Fit names the fit it goes to.
 function ocrSyncZoomButtons() {
+  const toPage = (ocrZoom === null) !== (ocrUi.fitMode === "page");
   const fit = $("ocr-zoom-fit");
-  if (fit) {
-    fit.setAttribute("aria-pressed", String(ocrZoom === null));
-    //: The glyph swaps with the state (L457): drawn in while fitted, out while zoomed.
-    const glyph = fit.querySelector("i");
-    if (glyph) glyph.className = ocrZoom === null ? "ph ph-arrows-in" : "ph ph-arrows-out";
-  }
-  const level = $("ocr-zoom-level");
-  if (level) {
-    level.title = ocrZoom === 1 ? "Fit the whole page (0)" : "Show the page at 100%";
-  }
+  const name = toPage ? "Fit the whole page" : "Fit the width";
+  fit.title = `${name} (0)`;
+  fit.setAttribute("aria-label", name);
+  fit.querySelector("i").className = toPage ? "ph ph-arrows-in" : "ph ph-arrows-horizontal";
+  $("ocr-zoom-level").title = ocrZoom === 1 ? `${name} (0)` : "Show the page at 100%";
   ocrSyncToolsMenu();
-  const out = $("ocr-zoom-out");
-  const zin = $("ocr-zoom-in");
-  if (out) out.disabled = ocrZoom !== null && ocrZoom <= OCR_ZOOM_STEPS[0];
-  if (zin) zin.disabled = ocrZoom !== null && ocrZoom >= OCR_ZOOM_STEPS.at(-1);
+  $("ocr-zoom-out").disabled = ocrZoom !== null && ocrZoom <= OCR_ZOOM_STEPS[0];
+  $("ocr-zoom-in").disabled = ocrZoom !== null && ocrZoom >= OCR_ZOOM_STEPS.at(-1);
 }
 
 //: **One page at a time, or the whole document under your thumb.**

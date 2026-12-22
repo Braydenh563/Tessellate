@@ -25,7 +25,7 @@ LEADS = [
     ("how do I stop the AI mid answer", "chat-controls"),
     ("how do I compress a long chat", "chat-controls"),
     ("how do I attach a note to a chat", "chat-controls"),
-    ("what is plan mode", "chat-controls"),
+    ("what is plan mode", "chat-controls|plan-mode"),
     ("how do I plan first before an answer", "chat-controls"),
     ("how do I use the composer", "ask-chat"),
     ("what is the composer", "ask-chat"),

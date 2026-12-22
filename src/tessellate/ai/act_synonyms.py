@@ -15,6 +15,14 @@ _STATES = r"(?!(?:done|complete|completed|finished|read|unread|private|public|pi
 #: The app's own places (`commands_notes._SURFACES`): "jump to conclusions" is not a place to go.
 _PLACES = r"(?:the |my )?(?:settings|preferences|graph|dashboard|home|chat|library|documents|timeline|calendar|reminders|notes)(?:\s+(?:page|view|screen|tab))?"
 
+_DETAIL = r"(?P<k>email|phone|address|link)(?: (?:address|number))?"
+#: What has a reader of its own after "schedule" and "book": a reminder, a review, a job.
+_OWN_KIND = r"(?:(?:an?|the|my|some)\s+)?(?:reminders?|tasks?|reviews?(?! with\b)|study|revision|quiz|backups?|events?|calendar|notes?|day|week|time)"
+#: With a clock time it is an event.
+_AT_A_TIME = r"(?:at\s+(?:\d{1,2}|noon|midday|midnight)|\d{1,2}(?::\d\d)?\s?[ap]m|\d{1,2}:\d\d)\b.*"
+#: Or with someone, on a day: "schedule lunch with Priya on Thursday" is a date, "schedule lunch" is not yet.
+_WITH_SOMEONE = r"with\s+(?!(?:my|the|all|these|those|them)\b)\S+(?: \S+){0,3}?\s+(?:tomorrow|today|tonight|(?:on|for|this|next)\s+(?:next\s+)?(?:mon|tues?|wednes|thurs?|fri|satur|sun|\d)\S*)\b.*"
+
 _RULES: tuple[tuple[str, str], ...] = (
     # archive
     (r"(?:file|tuck|put|stash|pop)\s+(?P<x>.+?)\s+away(?:\s+in\s+(?:the|my)\s+archive)?", "archive {x}"),
@@ -47,7 +55,15 @@ _RULES: tuple[tuple[str, str], ...] = (
     (r"(?:change|make|set)\s+(?P<x>.+?)['’]s\s+title(?:\s+to)?\s+(?P<t>.+)", "rename {x} to {t}"),
     #: A bare "the note" is the kind word, not the note's name: "rename the note passport to Travel ID" reads as typed.
     (r"(?:relabel|rename|retitle)\s+(?!(?:the |my |a |this |that )?(?:note|entry)\s)(?P<x>.+?\b(?:note|entry))\s+(?:as\s+)?(?P<t>(?!to\b)\S.*)", "rename {x} to {t}"),
+    (r"(?:rename|relabel)\s+(?:the |my )?(?!categor|folder|(?:the|my|a|this|that|tag)\b)(?P<x>\S+(?: \S+){0,3}?)\s+(?:category|folder)\s+(?:to|as)\s+(?P<t>.+)", "rename category {x} to {t}"),
     (r"(?P<x>.+?\b(?:note|entry))\s+should\s+be\s+(?:called|named|titled)\s+(?P<t>.+)", "rename {x} to {t}"),
+    # the plain ways of the 2026-12-22 audits: a contact, an event at a time, a figure on a goal, a note read out
+    (rf"(?:add|save|put|make)\s+(?P<x>\S+(?: \S+){{0,3}}?)\s+(?:as|to be)\s+a\s+(?:new\s+)?contact[,;]?\s+(?:with|whose|on|at)?\s*(?:the |an? )?{_DETAIL}\s+(?:is\s+)?(?P<v>\S.*)", "new contact {x}, {k} {v}"),
+    (r"(?:add|save|put|make)\s+(?P<x>\S+(?: \S+){0,3}?)\s+(?:as\s+a\s+(?:new\s+)?contact|to\s+(?:my\s+)?contacts)", "new contact {x}"),
+    (r"(?:add|create|make|put)\s+(?:an?\s+|in an\s+)?(?:new\s+)?(?:calendar\s+)?event\s*[:,-]\s*(?P<x>.+)", "add an event {x}"),
+    (rf"(?:schedule|book(?! (?:club|group|fair|launch|signing|shop|talk|swap)s?\b)|book in|pencil in|arrange|set up)\s+(?!{_OWN_KIND}\b)(?:an?\s+|the\s+|my\s+)?(?P<x>.*?\S\s+(?:{_AT_A_TIME}|{_WITH_SOMEONE}))", "add an event {x}"),
+    (r"(?:log|record|track)\s+(?P<n>\d+(?:[.,]\d+)?)\s+(?P<u>[a-z]+)\s+(?:on|to|for|towards|against)\s+(?:the |my )?(?P<x>.+?)\s+goal", "log {n} {x} {u}"),
+    (r"read\s+(?:me\s+|out\s+|me out\s+)?(?P<x>(?:the|my)\s+.+?\bnote)(?:\s+(?:to me|out|aloud))?", "open {x}"),
 )
 _COMPILED = tuple((re.compile(rf"^{pattern}$", re.I), said) for pattern, said in _RULES)
 

@@ -140,7 +140,9 @@ def test_the_chips_are_drawn_by_the_follow_up_strip():
     assert "renderFollowups(bubble, offer.asks);" in body and "saveFollowups(" not in body.split("\n}\n")[0]
     #: Moved 2026-12-13 (8ceb4047): the strip still takes the asks it was left, now merged with a composed
     #: answer's own next questions (`[]` once hid the offer), so the assertion follows the merged line.
-    assert "askOfferAsks || given;" in compose and "...(askOfferAsks || [])" in compose
+    #: Moved 2026-12-22: one merge for Chat and Ask, the asks first (`Kit.nextPicks`); its order is run in
+    #: test_chat_directives.py::test_the_tap_leads_the_next_questions.
+    assert "AnswerKit.nextPicks(askOfferAsks, given) : askOfferAsks || given;" in compose
     #: Both are drawn after the offer: the offer first, the strip after.
     assert ask.index("digestOffer(answerBox, answerOffer)") < ask.index("const followups = () => renderAskFollowups")
     assert "digestOffer([...bubble.querySelectorAll" in chat

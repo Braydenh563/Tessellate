@@ -97,7 +97,7 @@ HELP_TOPICS: list[dict] = [
             "model, Chat also acts (remind me to..., pin or delete the X note), with Undo. "
             "An answer can end with an offer as a link, or a chart (see Offers and charts in an answer). "
             "A note's "
-            "... menu, under Atlas, has Explain this note: read aloud, then what it links to "
+            "... menu, under Atlas, has Explain this note: read aloud, with its links "
             "and why. Agent mode "
             "(a toggle in Chat) needs a model, and lets the assistant use its tools to search, link, "
             "tag, organise and create; changing or removing asks first, "
@@ -120,13 +120,14 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "Skills are one-click requests shown above the chat box (e.g. "
             '"Summarise my week"). Built-in skills ship with the app; add your '
-            "own in Settings, Skills (its tab row goes to Your skills, Add or Share; New skill in the pane's bar opens the form). A skill can use the AI's tools, so it "
+            "own in Settings, Skills (New skill in the pane's bar opens the form). A skill can use the AI's tools, so it "
             "does the work rather than just describing it (start a Chat message with dry run: and Agent says what it would change, changing nothing). A skill can also be "
             "a Markdown file saved in the skills folder that Settings, Skills "
             "names; it is listed without a restart. A finished skill run ends with Run again: the inputs reopen, filled with the last run's, and OK starts a new run. A skill another program saved is marked From and that program's name in the Library, and each change it makes asks first until you edit it. With no model running, nine built-in skills "
             "still run, read straight off your notes with no AI and labelled as such: Summarise my week, "
             "Daily review, Catch up on a topic, Find loose ends, Auto-tag my notes, Link related notes, "
             "Tidy suggestions, Notebook health check and Find notes worth combining. "
+            "Untick a wrong tag or link, then Confirm. "
             "Research a question searches the web at most three times and reads at most five pages per run; it is hidden while Web search is off in Settings. Four of the others look back over your notebook: Prepare for a meeting, Monthly look back, Archive stale notes (it archives only the notes you pick) and Everything about a person. "
             "The others are greyed and marked (needs a model) in the Skills menu, and their Run button on the Library's Skills tab is greyed, with Needs a model beside it: press it to connect one. "
             'Asking how to do something in the app ("run a skill", "how do I back up my notes", "help me with the app") answers with the Guide\'s steps and a button that opens or runs the tool, in Chat and the Agent, with no model; a how-to your notes hold is still answered from them.'
@@ -185,21 +186,21 @@ HELP_TOPICS: list[dict] = [
             "Add a reminder (New reminder opens it in a narrow window), and press Add (hedges like “probably "
             "around 7pm” are read as the time, and a place like “when I get "
             "home” is left out of the title; a chip's pencil edits it, a dashed one adds one), or open More options for "
-            "each field, then Add. Quick set adds your usual times. Overdue has Triage: keep, drop or reschedule each or all "
+            "each field. Quick set adds your usual times. Overdue has Triage: keep, drop or reschedule each or all "
             "(Undo restores). Ticking off a reminder from a note asks how it went and adds that line "
             "(Skip adds nothing). One naming a person or topic your notes know offers Brief "
             "on its toast: promises, then their last notes. Set a priority, snooze, edit inline, or make one recurring: "
             '"every weekday", "every Monday and Thursday", "the 15th of every month", "the last Friday of the month", '
-            'with an early alert like "1 day before". Unclear times are asked about. '
+            'with an early alert like "1 day before". A time unclear or gone, or a repeat that ends, is asked about. '
             'Date and time read "next friday". '
             'Or say "call mum tomorrow evening" in a note and '
-            'let the AI schedule it. The chat sets two from "call mum tomorrow at 9 and pay rent on Friday at 5pm", answers "when is my dentist reminder?" '
+            'let the AI schedule it. "Call mum tomorrow at 9 and pay rent on Friday at 5pm" sets two; the chat answers "when is my dentist reminder?" '
             'and does "push the dentist reminder back a day". Notifications fire on the minute '
             "while a tab is open, with Done and Snooze "
             "on them; the desktop app notifies with its window closed. If off, "
             "the list and Settings, General have Allow or the steps. "
             "Remind me is on a note's, document's, board's and file's ⋯ "
-            "menu too (and in a document, the / menu's Remind me about this), and its row opens what it is about; "
+            "menu (and in a document, the / menu's Remind me about this), and its row opens what it is about; "
             "right-click a row, or hold it on a phone, for its ⋯ menu. "
             "Select words in a note and Set a reminder in the selection menu "
             'reads a reminder out of them. Tell the chat "I need to call the '
@@ -227,7 +228,7 @@ HELP_TOPICS: list[dict] = [
             "and widgets. Widgets include reminders, recent notes, stats, your streak, "
             "Most opened this month, Filings to check and Cards due (off until you add it). The Digest widget is your day "
             "with no AI: what is due, open questions, what changed since "
-            "yesterday, a number you keep at a new low or high, and topics gone quiet. Each line is a count or a quote that "
+            "yesterday, new lows and highs in numbers you keep, and quiet topics, each a count or a quote that "
             "opens its note. With a model running and Save power off, it rewords the counted lines once the page has shown, and only where every number and link stays the same; quotes are never reworded. The Digest's week, on request, is written by Atlas or, with no model, composed from your notes: what you made, edited and binned, what is overdue and coming. Customise, beside the search box, has Edit "
             "layout and Widgets to show, hide and rearrange them; the layout is "
             "remembered per user."
@@ -306,7 +307,8 @@ HELP_TOPICS: list[dict] = [
             "shows lines, characters and the language instead; past 200 lines the "
             "caret's place adds a percent through. The type button lists file types; Markdown is rich text, "
             "a .mmd diagram opens beside its picture (Library, Diagrams). Search "
-            'documents reads a time window: "harbor last week".'
+            "documents reads a time window: \"harbor last week\". A note has no PDF export of its own: "
+            "press Select, then More, Write a document, and download that as PDF."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -362,7 +364,8 @@ HELP_TOPICS: list[dict] = [
             "transcription of any text in it, and Tesseract OCR (or RapidOCR) if that's installed: all editable and searchable. "
             "While one runs, the picture's tile and the open viewer show a Reading or Captioning chip. "
             "A scanned PDF is rasterised page-by-page and read by an OCR model "
-            "(no Tesseract needed); you can pick the model or leave it automatic. In Files, Text opens the words read from a file and Read this reads it. A "
+            "(no Tesseract needed); you can pick the model or leave it automatic. In Files, Text opens the words read from a file and Read this reads it; a wide "
+            "window shows the file you point at beside the list, with its first page, its words and where it is used. A "
             "picture placed on a board or map is the exception: it stays on the board, "
             "unlisted, unsearched and unread, until you right-click it and choose Library, Add to the image library, or press Save "
             "beside Library in Format (then it is filed and read like any other). Captions, under "
@@ -409,9 +412,9 @@ HELP_TOPICS: list[dict] = [
             "Tessellate can pick up small facts and preferences as you write and "
             "chat, always asking first, never assumed. Accept or decline each "
             "suggestion right in the chat, and review or forget anything it has "
-            "learned in Settings, What it remembers, which also lists the patterns you confirmed, to edit, remove or mark not right. Each memory sits in a tier you choose from its three-dot menu: Always in the prompt (carried on every turn, inside a small budget), Recalled when it applies (carried only on a turn whose question shares a word with it), or Keep, never send (kept for you, never sent). A move has Undo, and nothing moves or goes by itself."
+            "learned in Settings, What it knows about you. The page starts with What it remembers (Edit, turn up or down, switch off or remove one; pick an answer style; Forget all of these), then what it learned from you and from your notes, then Stop learning, and last Export or forget. What it remembers also lists the patterns you confirmed, to edit, remove or mark not right. Forget everything empties what it remembers and all it learned, with an Undo, and never touches your notes. Each memory sits in a tier you choose from its three-dot menu: Always in the prompt (carried on every turn, inside a small budget), Recalled when it applies (carried only on a turn whose question shares a word with it), or Keep, never send (kept for you, never sent). A move has Undo, and nothing moves or goes by itself."
         ),
-        "badge": {"label": "What it remembers", "section": "memory"},
+        "badge": {"label": "What it knows about you", "section": "memory"},
     },
     {
         "id": "spaces",
@@ -538,12 +541,12 @@ HELP_TOPICS: list[dict] = [
         #: said "g then a letter" until INBOX 410: the chord had been "m" for
         #: months, and the guide was the one place still teaching the old key.
         "body": (
-            "The first Tab offers Skip to the list. The category list is one Tab stop: "
+            "The category list is one Tab stop: "
             "arrows, Home and End walk it, the right arrow reaches a row's menu. "
             "Press ? for the full list; Settings, Keyboard shortcuts rebinds any of "
             "them (press its keys, marked with a pencil, then the new ones; the field "
             "above the list finds one), and on a Mac "
-            "Cmd works in place of Ctrl. Everywhere: Ctrl+K "
+            "Cmd works in place of Ctrl. The first Tab offers Skip to the list. Everywhere: Ctrl+K "
             "the command palette, Ctrl+P find anything, Ctrl+F find on this "
             "page (in a note you are editing, that note), / jump to search (Chat, Graph: own box), Ctrl+Z undo, "
             "Ctrl+Shift+Z redo (on a phone, More then Commands opens the "
@@ -616,7 +619,10 @@ HELP_TOPICS: list[dict] = [
             "model answer short simple questions in Chat and Ask while the chat "
             "model keeps the long or involved ones; it needs two or more chat "
             "models installed, and a model you pick for a feature or with "
-            "Regenerate with always wins."
+            "Regenerate with always wins. There is no single switch that turns Atlas off: a model is "
+            "used only while one is connected and running, so stop your model server and answers come "
+            "from your notes instead. To keep a model connected but leave plain Ask off it, set Who "
+            "answers plain Ask here to Quoted from your notes."
         ),
         "badge": {"label": "Models", "section": "models"},
     },
@@ -748,16 +754,18 @@ HELP_TOPICS: list[dict] = [
             "internet, and with no model connected it still answers from your notes. "
             "Private notes and their attached files are encrypted at rest with a key derived from your "
             "unlock password. The app binds to localhost, has no account or "
-            "telemetry, and nothing leaves your machine unless you explicitly "
-            "turn on web search. Settings, Privacy, Where your data went lists "
+            "telemetry, and nothing leaves your machine unless you ask: web search, a download or a "
+            "hosted model. Nobody else can open the notebook over your network until you turn on Other "
+            "devices (Settings, Account & security); notes that are not private sit readable in the data "
+            "folder. Settings, Privacy, Where your data went lists "
             "every connection the app made, recorded as it happened, Since "
             "launch or All time, one row per place with what it was for (the "
             "file downloaded, the search words); its addresses are under "
             'Addresses. "Nothing left this computer." means none. The '
             "Local chip in the top bar says the same for this launch (Local, "
             "Local network or Online) and opens that record; on a phone it "
-            "is a row in the top bar's More menu. The Offline lock in the same "
-            "pane refuses every connection past this computer and your network, "
+            "is a row in the top bar's More menu. Settings, Privacy, Offline lock refuses every "
+            "connection past this computer and your network, "
             "whatever else is switched on."
         ),
         "badge": {"label": "Privacy", "section": "privacy"},
@@ -846,9 +854,9 @@ HELP_TOPICS: list[dict] = [
             "play from it; a line's copy button copies it, Shift-click picks a run of "
             "lines, and the transcript's more menu copies the picked lines or all of "
             "them, with or without times) and downloads them as SRT or VTT subtitles; with "
-            "the Speakers bundle (Settings, Packages) a transcript labels who speaks by voice, as Speaker 1, 2 and so on; "
+            "the Speakers bundle (Settings, Packages) a transcript labels who speaks by voice, as Speaker 1, 2; "
             "with only the AI on, turns are labelled from what is said. Rename a speaker names a label for good. "
-            "In a note or document, ![[name]] plays a recording and [[name]] opens it. A saved transcript keeps each line's time. "
+            "A recording's row opens its note. In a note or document, ![[name]] plays a recording and [[name]] opens it. A saved transcript keeps each line's time. "
             "Read aloud plays an answer back to you; its item turns to Stop "
             "reading while it speaks, and Settings, General, Read aloud sets the speed (0.75x to 1.5x)."
         ),
@@ -1061,14 +1069,14 @@ HELP_TOPICS: list[dict] = [
             "pdf text",
         ),
         "body": (
-            "OCR workspace: open any image or PDF from the Library or a note and "
-            'choose "Read text", or open it from Commands, Find anything or '
-            "Quick access (search ocr). A pinch, two fingers on a touch screen "
-            "or Ctrl and the wheel zooms the page about the pointer. Where "
+            "OCR workspace: open any image or PDF beside the text read from it, from a "
+            "file in the Library, from See text on the page in a picture's right-click menu or viewer, "
+            "from Commands or Quick access (search ocr), or by pasting a picture into it. A pinch or Ctrl "
+            "and the wheel zooms the page about the pointer; a double-click goes from fit to 100% and back. Where "
             "Tesseract or RapidOCR read it, drag across the words on the page "
             "to select them; Ctrl+C copies them in reading order. Find in what "
-            "was read marks every match, and Enter or its arrows step through them. Saving an "
-            "edit, deleting, cleaning up and reading again all undo with Ctrl+Z, "
+            "was read marks every match, and Enter or its arrows step through them. "
+            "Deleting, cleaning up and reading again all undo with Ctrl+Z, "
             "and a deleted reading goes to the bin. The reader button in the tool row (its dot is "
             "green when it can read) picks the AI document "
             "reader (a model built to transcribe a page), the general vision "
@@ -1331,7 +1339,7 @@ _KEYWORDS_ADD: dict[str, tuple[str, ...]] = {
         "last week",
         "what i wrote",
     ),
-    "memory": ("forget", "remembers", "about me"),
+    "memory": ("forget", "remembers", "about me", "forget everything", "what it knows"),
     "spaces": ("separate", "work and personal", "personal notes", "different notebooks"),
     "statusbar": ("dot", "bottom corner", "at the bottom"),
     "models": (
@@ -1400,9 +1408,7 @@ for _topic in HELP_TOPICS:
         k for k in _KEYWORDS_ADD.get(_topic["id"], ()) if k not in _topic["keywords"]
     )
 
-HELP_TOPICS.extend(MID_TOPICS)
-
-HELP_TOPICS.extend(TAIL_TOPICS)
+HELP_TOPICS.extend([*MID_TOPICS, *TAIL_TOPICS])
 
 
 #: **Every Settings section, the companion, the faces and the app's layout**

@@ -16,13 +16,13 @@ from tessellate.core.database import (
     LIKE_ESCAPE,
     Category,
     Conversation,
-    Entity,
     Entry,
     MediaUpload,
     User,
     like_escape,
 )
 from tessellate.core.database_models_more import AuditLog
+from tessellate.entry import people_names
 
 
 def glossary_key(session: Session) -> tuple:
@@ -159,7 +159,7 @@ def word_known(session: Session, word: str) -> bool:
         text("SELECT 1 FROM entries_fts WHERE entries_fts MATCH :w LIMIT 1"), {"w": f'"{word}"'}
     ).first() is not None:
         return True
-    return session.scalar(select(Entity.id).where(func.lower(Entity.name) == word).limit(1)) is not None
+    return people_names.holder(session, word) is not None
 
 
 def newest_contents(session: Session, filters: tuple, limit: int) -> list[tuple]:

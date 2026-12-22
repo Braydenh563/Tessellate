@@ -131,6 +131,11 @@ def _lift_table(members, today: date) -> tuple[str, str] | None:
     return what, "\n".join([what.capitalize(), "", head, rule, *body])
 
 
+def _opened_small(text: str) -> str:
+    """The text as it reads mid-sentence: its first word in lower case, a name after it as written ("for Lisbon")."""
+    return text.lower() if text.isupper() else text[:1].lower() + text[1:]
+
+
 def _still_open(views, listed) -> list[str]:  # noqa: ANN001
     """The other open items that notes besides the list name."""
     open_bits = []
@@ -140,7 +145,7 @@ def _still_open(views, listed) -> list[str]:  # noqa: ANN001
             if still and w is not listed:
                 topic = next((str(x) for x in (w.note.get("tags") or []) if str(x).lower() not in still.group(1).lower()), "")
                 #: "the Camping the tent" doubled the article.
-                what = re.sub(r"^(the|a|an) ", "", still.group(1).lower()) if topic else still.group(1).lower()
+                what = re.sub(r"^(the|a|an) ", "", _opened_small(still.group(1)), flags=re.I) if topic else _opened_small(still.group(1))
                 open_bits.append(f"the {topic[:1].upper() + topic[1:] + ' ' if topic else ''}{what}")
     return open_bits
 
@@ -154,9 +159,9 @@ def _left(out: _Out, question: str, members, views, names: set[str], today: date
     v, s, head = lists[-1]
     #: "..., and Piranesi": the list's own "and" is not part of its last item (W7 B7).
     items = [re.sub(r"^and\s+", "", i.strip().rstrip("."), flags=re.I) for i in head.group(2).split(",") if i.strip()]
-    what = re.sub(r"^(?:want|need|have|plan)s? to ", "to ", head.group(1).strip().lower())
+    what = re.sub(r"^(?:want|need|have|plan)s? to ", "to ", _opened_small(head.group(1).strip()))
     #: A note with a name of its own is named by it, not by the day it was written.
-    source = f"your {v.title} note" if v.titled and v.title and v.title.lower() != what else f"your list of {_day(v.written, today)}"
+    source = f"your {v.title} note" if v.titled and v.title and v.title.lower() != what.lower() else f"your list of {_day(v.written, today)}"
     #: Decision 71: what is left is a checklist, the opening then a box an
     #: item, so the list reads down rather than along one sentence.
     opening = f"{realise.count_word(len(items)).capitalize()} {what}, from {source}"

@@ -181,6 +181,56 @@
   function graphLegendWire(legend) {
     graphLegendRove(legend);
     edgeFadeWire(legend);
+    gcLegendFoldWire(legend);
+  }
+
+  //: **One quiet row, the rest behind "N more"** (owner, 2026-12-22: a map of 12 categories stood under two full rows
+  //: of key). What wraps past the first row is folded: out of sight, off the Tab order, counted on the button. The
+  //: open key grows upward over the map and the row's own box keeps its size, so the map is not framed again for it.
+  //: A phone's row does not wrap (it scrolls sideways), so nothing folds there.
+  const gcLegendFold = {
+    read() {
+      const items = [...document.querySelectorAll("#graph-legend > *")];
+      const tops = items.map((item) => item.offsetTop);
+      return items.map((item, i) => [item, tops[i] > tops[0] + 4]);
+    },
+    write(seen) {
+      const more = document.getElementById("graph-legend-more");
+      const row = more?.closest(".graph-legend-row");
+      if (!row) return;
+      const was = more.classList.contains("hidden");
+      const folded = seen.filter(([, past]) => past).length;
+      const open = row.classList.toggle("legend-open", folded > 0 && row.classList.contains("legend-open"));
+      for (const [item, past] of seen) item.classList.toggle("legend-folded", past && !open);
+      row.classList.toggle("legend-folds", folded > 0);
+      more.classList.toggle("hidden", !folded);
+      more.setAttribute("aria-expanded", String(open));
+      setLabel(more, open ? "ph:caret-down Fewer" : `ph:caret-up ${folded} more`);
+      //: The button's own width moves where the chips wrap: read once more after it comes or goes.
+      if (was !== !folded) resizeNextFrame(gcLegendFold);
+      more.title = open ? "Show one row of the key" : "Show the whole key";
+    },
+  };
+
+  function gcLegendFoldWire(legend) {
+    if (!legend) return;
+    resizeNextFrame(gcLegendFold);
+    const more = document.getElementById("graph-legend-more");
+    if (!more || more.dataset.wired) return;
+    more.dataset.wired = "1";
+    const row = more.closest(".graph-legend-row");
+    const flip = (open) => {
+      row.classList.toggle("legend-open", open);
+      gcLegendFold.write(gcLegendFold.read());
+    };
+    more.addEventListener("click", () => flip(!row.classList.contains("legend-open")));
+    row.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !row.classList.contains("legend-open")) return;
+      event.stopPropagation();
+      flip(false);
+      more.focus();
+    });
+    observeSize(document.getElementById("graph-box"), gcLegendFold, true);
   }
 
   function graphLegendRove(legend) {
@@ -189,7 +239,7 @@
     if (!legend || legend.dataset.roved) return;
     legend.dataset.roved = "1";
     legend.addEventListener("keydown", (event) => {
-      const list = [...legend.querySelectorAll(".legend-toggle")];
+      const list = [...legend.querySelectorAll(".legend-toggle:not(.legend-folded)")];
       const at = list.indexOf(document.activeElement);
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
       const to = event.key === "Home" ? 0 : event.key === "End" ? list.length - 1 : at + step;
@@ -402,13 +452,20 @@
       const line = document.createElement("span");
       line.className = `legend-line legend-line-${kind}`;
       line.setAttribute("aria-hidden", "true");
-      key.append(line, document.createTextNode(word));
+      key.append(line, document.createTextNode(`${word} `)); // the space parts them for a screen reader
+      return line;
     };
     //: A link with a reason is drawn in the accent (`GC_EDGE_REASONED`), a plain one in --muted: each is
     //: keyed when the map has it, so a map of both never leaves one colour unexplained.
     const links = (data.edges || []).filter((e) => e.kind === "link");
     const reasoned = links.filter((e) => e.reason).length;
-    if (reasoned < links.length || !links.length) swatch("link", "Link");
+    if (reasoned < links.length || !links.length) {
+      //: A link inside a category wears its colour (`edge._tint`), so the key's line runs through three of the map's
+      //: own: a grey one read as the line between categories, which is the grey one on the map.
+      const inks = [...legend.querySelectorAll(".legend-toggle .legend-dot")].slice(0, 3).map((dot) => dot.style.background).filter(Boolean);
+      const line = swatch("link", "Link");
+      if (inks.length > 1) line.style.borderImage = `linear-gradient(90deg, ${inks.map((ink, i) => `${ink} ${(100 * i) / inks.length}% ${(100 * (i + 1)) / inks.length}%`).join(", ")}) 1`;
+    }
     if (reasoned) swatch("reasoned", "Link with a reason");
     if (similar) swatch("similar", "Similar");
     if (cross) swatch("cross", "Between categories");
@@ -504,7 +561,7 @@
             : "") +
           `, ${graphStructure.orphan_count} connected to nothing.`
         : layoutKind === "tree"
-          ? "filed left to right; replies branch off the note they answer."
+          ? "filed left to right on solid lines; a dashed line runs to a reply."
           : layoutKind === "radial"
             ? "categories around the centre; replies branch off the note they answer."
             : layoutKind === "arc"

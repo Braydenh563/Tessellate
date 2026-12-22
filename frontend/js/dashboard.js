@@ -531,9 +531,11 @@ async function renderDashSubmessage() {
   else if (composed) bits.push(["notes", composed]);
   else if (stats && !space) bits.push(["notes", `You have ${nounCount(n, "note")}`]);
   //: One count for every surface that says it (ai/due_summary.py, audit 2 G3).
-  const counted = dashGlanceFacts({ reminders, goals }).find((f) => f.id === "due");
-  if (counted.today + counted.overdue) bits.push(["reminders", counted.say]);
-  else if (counted.later) bits.push(["reminders", `${nounCount(counted.later, "reminder")} coming up`]);
+  const dueBit = (counted) => {
+    if (counted.today + counted.overdue) bits.push(["reminders", counted.say]);
+    else if (counted.later) bits.push(["reminders", `${nounCount(counted.later, "reminder")} coming up`]);
+  };
+  dueBit(dashGlanceFacts({ reminders, goals }).find((f) => f.id === "due"));
   if (stats && stats.per_day) {
     const streak = dashStreak(stats.per_day);
     if (streak > 1) bits.push(["streak", `${streak}-day capture streak`]);
@@ -565,6 +567,7 @@ async function renderDashSubmessage() {
       return bit;
     })
   );
+  refreshAiGreeting.mountMenu?.(); // its rows for the last pattern go with it
 }
 
 function renderDashboardGreeting() {
@@ -1226,10 +1229,12 @@ function dashDensityChosen() {
 //: while Focused kept a bigger banner than Compact had.
 //:
 //: A size rather than a CSS rule because the mark is a p5 sketch drawn into a
-//: canvas of that many pixels: scaling the holder would either leave a 46px box
-//: around a 30px drawing or resample the canvas. 0 means the level does not
+//: canvas of that many pixels: scaling the holder would either leave an 80px box
+//: around a 48px drawing or resample the canvas. 0 means the level does not
 //: carry it at all, and the CSS hides the holder to match.
-const DASH_EMBLEM_SIZE = { full: 46, compact: 30, focused: 0 };
+//: Full is about the height of the words beside it: at 46px it was 41% of them and read as squeezed into the corner
+//: (the owner, 2026-12-22, with a screenshot).
+const DASH_EMBLEM_SIZE = { full: 80, compact: 48, focused: 0 };
 
 //: **The dashboard has drawn its banner at least once.** Set by the render,
 //: read by the density switch, because the switch used to ask whether a canvas

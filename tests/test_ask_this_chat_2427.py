@@ -1,4 +1,4 @@
-"""L-chat-2427: "rename this chat" said in Ask names the chat open in the Chat tab, and says so.
+"""L-chat-3242: "rename this chat" said in Ask names the chat open in the Chat tab, and says so.
 
 Ask keeps no chat of its own: it offered to rename one that was not on the page, with no word of where it was."""
 

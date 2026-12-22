@@ -160,8 +160,10 @@ function buildFileReadingSummary(image, summary, images) {
   fullText.tabIndex = 0;
   fullText.setAttribute("role", "region");
   fullText.setAttribute("aria-label", `Text read from ${image.original_name || "this file"}`);
-  const pages = mediaReading(image).split("\f").map((part) => part.trim()).filter(Boolean);
+  //: Untrimmed: a page nobody has read is an empty part, so the marks after it keep their numbers.
+  const pages = (image.vision_ocr_text || image.ocr_text || "").split("\f").map((part) => part.trim());
   pages.forEach((pageText, index) => {
+    if (!pageText) return;
     if (pages.length > 1) {
       const mark = document.createElement("p");
       mark.className = "library-file-page-mark";

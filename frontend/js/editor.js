@@ -222,35 +222,9 @@ function editorInsertBlock(textarea, markdown) {
   editorSplice(textarea, start, textarea.selectionEnd, `${lead}${markdown}\n\n`, null);
 }
 
-//: The "/" menu's board object: choose the board, then write its reference.
-//:
-//: The chooser is `pickLibraryItemDialog`, the app's own one-thing picker,
-//: asked for its board source. A fifth chooser for a fifth kind is exactly
-//: the "the same object drawn five ways" failure this app already has a rule
-//: against, and the dialog hands the row back, so the reference can say
-//: whether it is a board or a map without a second request.
-//: The "/" menu's bookmark link: the app's one-thing picker on its Bookmarks
-//: source (`LIBRARY_PICK_SOURCES`, kind "link"), then `[title](url)` inline
-//: at the caret, where the "/" was typed.
-async function editorInsertBookmarkLink(textarea) {
-  if (typeof pickLibraryItemDialog !== "function") return;
-  const at = textarea.selectionStart;
-  const chosen = await pickLibraryItemDialog("Which bookmark?", { sources: ["link"] });
-  if (!chosen) return;
-  const row = chosen.row || {};
-  const url = String(row.url || "").replace(/ /g, "%20").replace(/\)/g, "%29");
-  if (!url) return;
-  const text = String(row.title || chosen.label || url).replace(/[[\]]/g, "");
-  textarea.focus();
-  editorSplice(textarea, at, at, `[${text}](${url})`, null);
-}
-
-async function editorInsertBoardObject(textarea) {
-  if (typeof pickLibraryItemDialog !== "function") return;
-  const chosen = await pickLibraryItemDialog("Which board or map?", { sources: ["board"] });
-  if (!chosen) return;
-  editorInsertBlock(textarea, boardEmbedMarkdown(chosen.row || { id: chosen.id, title: chosen.label }));
-}
+//: The "/" menu's rows that point at a thing (a bookmark, a board, a file, a meeting, a goal, a reminder, a recording):
+//: the app's one-thing picker on that kind, then its link where the "/" was typed (pick-things.js).
+const editorInsertThing = (textarea, kind) => ensureModule("libraryPick").then((ok) => ok && pickLibraryItemDialog.insert(textarea, kind));
 
 // ---------------------------------------------------------------------------
 // The command table
@@ -335,6 +309,7 @@ function chatCommands() {
     { id: "chat-attach-document", primary: true, group: "Attach", icon: "ph:file-text", label: "A document", hint: "from Documents", keywords: ["attach", "document", "doc"], run: pick("documents") },
     { id: "chat-attach-file", primary: true, group: "Attach", icon: "ph:paperclip", label: "A file", hint: "from the Library", keywords: ["attach", "file", "pdf", "spreadsheet"], run: pick("files") },
     { id: "chat-attach-image", group: "Attach", icon: "ph:image", label: "An image", hint: "from the Library", keywords: ["attach", "image", "picture", "photo", "sketch"], run: pick("images") },
+    { id: "chat-person", group: "Attach", icon: "ph:address-book", label: "A person", hint: "ask about their notes", keywords: ["contact", "person", "people", "mention", "@"], run: (t) => { editorSplice(t, t.selectionStart, t.selectionEnd, "@"); editorOpenMenu(t, "@"); } },
     { id: "chat-upload", primary: true, group: "Attach", icon: "ph:upload-simple", label: "Upload something new", hint: "any file", keywords: ["upload", "new", "file", "attach"], run: press("attach-image") },
     { id: "chat-web", primary: true, group: "This message", icon: "ph:globe", label: "Web search", hint: "toggle", keywords: ["web", "search", "online", "internet"], run: afterPress(() => toggleWebSearch()) },
     { id: "chat-plan", primary: true, group: "This message", icon: "ph:compass", label: "Plan first", hint: "toggle", keywords: ["plan", "steps", "think"], run: press("chat-plan") },
@@ -553,7 +528,7 @@ function editorBlockRows(context) {
   add({ id: "h6", group: "Basic", icon: "ph:text-h-six", label: "Heading 6", about: "The smallest heading", keys: "######", keywords: ["h6", "heading"], sample: "###### The smallest heading", run: act("h6") });
   add({ id: "bullets", group: "Basic", icon: "ph:list-bullets", label: "Bulleted list", about: "Points in no particular order", keys: "-", keywords: ["list", "bullet", "ul", "points"], sample: "- First point\n- Second point", run: act("ul") });
   add({ id: "numbered", group: "Basic", icon: "ph:list-numbers", label: "Numbered list", about: "Steps, in order", keys: "1.", keywords: ["ordered", "numbered", "list", "ol", "steps"], sample: "1. First step\n2. Second step", run: act("ol") });
-  add({ id: "checklist", group: "Basic", icon: "ph:check-square", label: "To-do list", about: "Tick things off as they are done", keys: "- [ ]", keywords: ["task", "todo", "check", "checklist", "list"], sample: "- [x] Research\n- [ ] Draft\n- [ ] Send", run: act("task") });
+  add({ id: "checklist", group: "Basic", icon: "ph:check-square", label: "To-do list", about: "Tick things off as they are done", keys: "- [ ]", keywords: ["task", "todo", "check", "checkbox", "tick", "checklist", "list"], sample: "- [x] Research\n- [ ] Draft\n- [ ] Send", run: act("task") });
   add({ id: "quote", group: "Basic", icon: "ph:quotes", label: "Quote", about: "Somebody else's words, set apart", keys: ">", keywords: ["quote", "blockquote", "cite"], sample: "> Words worth keeping.", run: act("quote") });
   add({ id: "quote-cite", group: "Basic", icon: "ph:quotes", label: "Quote with attribution", about: "The words, and who said them", keys: "> ... -- Name", keywords: ["quote", "cite", "attribution", "author", "pull quote", "source"], sample: "> Stay hungry, stay foolish.\n> -- Stewart Brand", run: (t) => editorBlock(t, "> ", "Words worth keeping", "\n> -- Who said it") });
   //: MINDMAP_PLAN decision 46: the one icon and emoji picker, from "/".
@@ -600,6 +575,7 @@ function editorBlockRows(context) {
 
   // --- Media ----------------------------------------------------------------
   add({ id: "image", group: "Media", icon: "ph:image", label: "Image", about: "From a file or a link; pasting or dropping works too", keys: "![](url)", keywords: ["image", "picture", "photo", "figure", "screenshot"], run: (t) => editorApplyNamed(t, "image") });
+  add({ id: "image-library", group: "Media", icon: "ph:images", label: "Picture from the Library", about: "One you already uploaded", keys: "![](url)", keywords: ["image", "picture", "photo", "library", "uploaded"], run: (t) => editorInsertThing(t, "image") });
   if (inDocument) add({ id: "image-caption", group: "Media", icon: "ph:image-square", label: "Image with caption", about: "Centred, with a line under it", keys: "![Caption|center](url)", keywords: ["image", "caption", "figure", "photo", "centre", "center"], run: (t) => editorBlock(t, "![A caption|center](", "https://", ")") });
   if (inDocument) add({ id: "video", group: "Media", icon: "ph:video-camera", label: "Video", about: "Pick a video file; it plays in Read view", keys: "[name](video.mp4)", keywords: ["video", "movie", "clip", "mp4", "webm", "film", "recording"], run: (t) => editorApplyNamed(t, "video") });
   add({ id: "codeblock", group: "Media", icon: "ph:code", label: "Code block", about: "Pick a language next; highlighted and copyable", keys: "```", keywords: ["code", "fence", "snippet", "program", "language", "syntax"], sample: "```js\nconst answer = 42;\n```", run: (t) => { t.codeBlockStart = { text: t.value, from: t.selectionStart, to: t.selectionEnd }; editorBlock(t, "```", "", "\n\n```", { caretInside: true }); editorOpenMenu(t, "```"); } });
@@ -608,8 +584,8 @@ function editorBlockRows(context) {
     //: ```mermaid fence drew nothing until its syntax was looked up.
     add({ id: "flowchart", group: "Media", icon: "ph:flow-arrow", label: "Flowchart", about: "Boxes and arrows, drawn from the text", keys: "```mermaid", keywords: ["flowchart", "diagram", "mermaid", "chart", "boxes", "arrows", "process"], sample: "flowchart TD\n  A[Start] --> B[Next]", run: (t) => editorBlock(t, "```mermaid\nflowchart TD\n  A[Start] --> B[Next]\n```", "", "") });
     //: DOCUMENTS_PLAN 16: a plot with sliders, drawn by documents-graph.js (lazy) in Read and in Live.
-    add({ id: "base", group: "Media", icon: "ph:table", label: "Notes table", about: "A table of the notes that have a property", keys: "```base", keywords: ["base", "database", "table", "notes", "properties", "query"], sample: "type: Book\ncolumns: author, rating", run: (t) => editorBlock(t, "```base\ntype: Book\ncolumns: author, rating\n```", "", "") });
-    add({ id: "query", group: "Media", icon: "ph:list-magnifying-glass", label: "Saved search", about: "A saved search, live", keys: "```query", keywords: ["saved search"], sample: "saved: Reading list", run: (t) => editorBlock(t, "```query\nsaved: Reading list\n```", "", "") });
+    add({ id: "base", group: "Media", icon: "ph:table", label: "Notes table", about: "A table of the notes that have a property", keys: "```base", keywords: ["base", "database", "table", "notes", "properties", "query"], sample: "type: Book\ncolumns: author, rating", run: (t) => editorInsertThing(t, "type") });
+    add({ id: "query", group: "Media", icon: "ph:list-magnifying-glass", label: "Saved search", about: "A saved search, live", keys: "```query", keywords: ["saved search"], sample: "saved: Reading list", run: (t) => editorInsertThing(t, "view") });
     //: L-documents-49: the graph of this document's labelled sections (^name) and the [[#^name|why]] links between them.
     add({ id: "sections", group: "Media", icon: "ph:graph", label: "Section graph", about: "This document's labelled sections and their links", keys: "```sections", keywords: ["sections", "local graph", "linked ideas", "labels"], run: (t) => editorBlock(t, "```sections\ntitle: Linked ideas\n```", "", "") });
     add({ id: "graph", group: "Media", icon: "ph:chart-line", label: "Graph", about: "Plot y = f(x) with sliders you can move", keys: "```graph", keywords: ["graph", "plot", "function", "curve", "desmos", "slider", "equation", "chart", "axes"], sample: "y = sin(a x)\na = 1 [0, 5]", run: (t) => editorBlock(t, "```graph\ny = sin(a x)\na = 1 [0, 5]\n```", "", "") });
@@ -625,15 +601,24 @@ function editorBlockRows(context) {
   }
 
   // --- Embeds: other things in this notebook, and the web. ------------------
-  add({ id: "wikilink", group: "Embeds", icon: "ph:link", label: "Link to a note", about: "Pick a note, document or board to link", keys: "[[", keywords: ["link", "note", "wiki", "reference", "connect", "document"], run: (t) => { editorApplyAction(t, { insert: "[[" }); editorOpenMenu(t, "[["); } });
+  add({ id: "wikilink", group: "Embeds", icon: "ph:link", label: "Link to a note", about: "Or a document, board, goal, reminder, file", keys: "[[", keywords: ["link", "note", "wiki", "reference", "connect", "document"], run: (t) => { editorApplyAction(t, { insert: "[[" }); editorOpenMenu(t, "[["); } });
+  //: The "@" picker's door here: somebody known, or a new contact from the name typed (mention.js).
+  add({ id: "contact", group: "Embeds", icon: "ph:address-book", label: "Contact", about: "Mention somebody, or make a new contact", keys: "@", keywords: ["contact", "person", "people", "mention", "someone", "@"], run: (t) => { editorApplyAction(t, { insert: "@" }); editorOpenMenu(t, "@"); } });
   add({ id: "embed", group: "Embeds", icon: "ph:paperclip", label: "Embed a note or document", about: "Its content, or a card for it, shown here", keys: "![[", keywords: ["embed", "transclude", "include", "inline", "note", "document", "card"], run: (t) => { editorApplyAction(t, { insert: "![[" }); editorOpenMenu(t, "[["); } });
-  //: DX7: "/file" used to land on the Failure callout. The `[[` picker already lists uploaded files beside notes, so this is its second door.
-  add({ id: "file-link", group: "Embeds", icon: "ph:file-arrow-up", label: "File attachment", about: "Pick an uploaded file to link here", keys: "[[", keywords: ["file", "attachment", "attach", "upload", "pdf", "document", "download"], run: (t) => { editorApplyAction(t, { insert: "[[" }); editorOpenMenu(t, "[["); } });
-  add({ id: "board-object", group: "Embeds", icon: "ph:squares-four", label: "Board or mind map", about: "A live preview of it, here in the text", keys: "![[board:]]", keywords: ["board", "whiteboard", "map", "mindmap", "canvas", "object", "embed", "attach", "diagram"], run: (t) => editorInsertBoardObject(t) });
+  //: DX7: "/file" used to land on the Failure callout; then on the `[[` list, notes first. The picker shows files alone.
+  add({ id: "file-link", group: "Embeds", icon: "ph:file-arrow-up", label: "File attachment", about: "Pick an uploaded file to link here", keys: "[name](file)", keywords: ["file", "attachment", "attach", "upload", "pdf", "document", "download"], run: (t) => editorInsertThing(t, "file") });
+  add({ id: "board-object", group: "Embeds", icon: "ph:squares-four", label: "Board or mind map", about: "A live preview of it, here in the text", keys: "![[board:]]", keywords: ["board", "whiteboard", "map", "mindmap", "canvas", "object", "embed", "attach", "diagram"], run: (t) => editorInsertThing(t, "board") });
   //: A saved bookmark as a link where the caret is (owner, 0.3.31: "I want
   //: to attach bookmark links not just general links ... in notes and other
   //: text areas as well, like the / menu").
-  add({ id: "bookmark-link", group: "Embeds", icon: "ph:bookmark-simple", label: "Bookmark link", about: "Pick a saved bookmark and link it here", keys: "[Title](url)", keywords: ["bookmark", "link", "reference", "url", "web", "saved", "source"], run: (t) => editorInsertBookmarkLink(t) });
+  add({ id: "bookmark-link", group: "Embeds", icon: "ph:bookmark-simple", label: "Bookmark link", about: "Pick a saved bookmark and link it here", keys: "[Title](url)", keywords: ["bookmark", "link", "reference", "url", "web", "saved", "source"], run: (t) => editorInsertThing(t, "link") });
+  //: The things the app keeps, each its own row (owner, 2026-12-22): "/meeting" only pasted a template, "/goal" and "/reminder" found nothing.
+  const thing = (kind, icon, label, about, ...keywords) => add({ id: `thing-${kind}`, group: "Embeds", icon, label, about, keys: kind.endsWith("meeting") ? "[[Title]]" : "[Title](#/)", keywords: ["link", ...keywords], run: (t) => editorInsertThing(t, kind) });
+  thing("meeting", "ph:users-three", "Meeting", "Link a meeting you have", "call", "sync");
+  thing("new-meeting", "ph:users-three", "New meeting", "Start one now and link it here", "call", "sync", "start");
+  thing("goal", "ph:target", "Goal", "Link one of your goals", "target", "progress");
+  thing("reminder", "ph:bell", "Reminder", "Link a reminder you set", "remind", "due");
+  thing("recording", "ph:microphone", "Recording", "Link audio you recorded", "audio", "voice", "sound");
   add({ id: "link-card", group: "Embeds", icon: "ph:cursor-click", label: "Link card", about: "A web link drawn as a card you press", keys: "[Title](url)", keywords: ["link", "card", "button", "bookmark", "url", "web", "preview"], run: (t) => editorBlock(t, "[", "Title", "](https://)") });
   add({ id: "weblink", group: "Embeds", icon: "ph:globe", label: "Web link", about: "A link inside the sentence", keys: "[text](url)", keywords: ["url", "web", "href", "external", "link"], run: (t) => editorWebLink(t) });
   if (inDocument) {
@@ -751,7 +736,7 @@ function editorCommands(context) {
       id: `template-${template.name}`,
       group: "Templates",
       icon: "ph:file-text",
-      label: `${template.name}`,
+      label: commands.some((row) => row.label === template.name) ? `${template.name} template` : template.name,
       about: "Insert this template",
       keywords: ["template", template.name],
       sample: noteTemplateText(template.content).replaceAll(NOTE_TEMPLATE_CURSOR, "").split("\n").slice(0, 8).join("\n"),
@@ -871,10 +856,11 @@ function editorPositionMenu(textarea, retried = false) {
 function editorLinkBox(surface, on) {
   const box = surface?.el;
   if (!box) return;
-  for (const name of ["aria-controls", "aria-haspopup", "aria-activedescendant"]) box.removeAttribute(name);
+  for (const name of ["aria-autocomplete", "aria-controls", "aria-haspopup", "aria-activedescendant"]) box.removeAttribute(name);
   if (on) {
     box.setAttribute("aria-controls", "editor-menu-list");
     box.setAttribute("aria-haspopup", "listbox");
+    box.setAttribute("aria-autocomplete", "list");
   }
 }
 
@@ -925,10 +911,10 @@ function editorTokenAt(textarea, trigger) {
   // A newline means they moved on and left the token behind.
   if (fragment.includes("\n")) return null;
   if (editorTokenAt.closed(trigger, upto, open, fragment)) return null;
+  if (doc && (trigger === "/" || trigger === "@") && window.docCmParts?.caretInCode(textarea.view.state, caret)) return null;
   if (trigger === "/") {
     const before = open === 0 ? "\n" : upto[open - 1];
     if (!/\s/.test(before)) return null;
-    if (doc && window.docCmParts?.caretInCode(textarea.view.state, caret)) return null;
     // A slash command runs on past a space only while some row still holds the words typed so far; else it is prose.
     if (/\s/.test(fragment) && !editorTokenAt.phrase(textarea, fragment)) return null;
   }
@@ -940,10 +926,12 @@ function editorTokenAt(textarea, trigger) {
   return { start: lineStart + open, fragment };
 }
 
-//: A "[[" already closed, or an "@" that is not the start of a word (an address, "5 @ noon"), is not a token.
+//: A "[[" already closed is not a token, nor an "@" that does not start a word (an address, "5 @ noon", a citation's
+//: "[@key]"), stands in `code`, or is followed by more than a name (`mentionToken`, mention.js; a word until it is in).
 editorTokenAt.closed = (trigger, upto, open, fragment) =>
   (trigger === "[[" && upto.slice(open).includes("]]")) ||
-  (trigger === "@" && ((open > 0 && !/\s/.test(upto[open - 1])) || /^\s|\s.*\s/.test(fragment)));
+  (trigger === "@" && (/[^\s(“"'‘*~>]$/.test(upto.slice(0, open)) || upto.slice(0, open).split("`").length % 2 === 0 ||
+    !(window.mentionToken?.(fragment) ?? /^[^\s,;:!?()[\]{}<>|"=`/\\]*$/.test(fragment))));
 
 //: **Two or three words are one command** (DX7, audit 1102): "/page break",
 //: "/heading 4" and "/link to a note" closed the menu at the space and left the
@@ -957,12 +945,6 @@ editorTokenAt.phrase = (textarea, fragment) => {
     [row.label, ...(row.keywords || [])].some((text) => ` ${String(text).toLowerCase()}`.includes(` ${phrase}`))
   );
 };
-
-//: Ranked by `editorFuzzyRank` (EDITOR-BLOCKS, tested in node): a label
-//: prefix, a word in the label, a keyword, then the letters in order anywhere.
-function editorRankCommands(commands, needle) {
-  return editorFuzzyRank(commands, needle);
-}
 
 // The notes a "[[" token could mean. Private notes are excluded for the same
 // reason app.js's own [[ suggest excludes them: they cannot be link targets,
@@ -995,14 +977,15 @@ function editorLinkMatches(needle) {
     .sort((a, b) => a.rank - b.rank || a.order - b.order)
     .map((row) => row.e)
     .slice(0, 6)
-    .map((entry) => ({
+    .map((entry) => [entry, [entry.properties?.type || []].flat().some((type) => /^meeting$/i.test(type))])
+    .map(([entry, met]) => ({
       id: `note-${entry.id}`,
       group: "Notes",
-      icon: "ph:note",
+      icon: met ? "ph:users-three" : "ph:note",
       //: The note's opening line only: its whole text flattened read as the
       //: title then the picture's alt text then the title again (INBOX 784).
       label: noteNamePlain(entry.content, 60) || "(empty note)",
-      hint: "note",
+      hint: met ? "meeting" : "note",
       //: The note itself, for the preview: its first lines are what "is
       //: this the one I mean" is answered by (`editorRenderPreview`).
       entry,
@@ -1091,7 +1074,9 @@ function editorLinkMatches(needle) {
     }))
     .filter((item) => item.value);
 
-  return [...notes, ...documents, ...boards, ...files];
+  const found = [...notes, ...documents, ...boards, ...files];
+  //: Goals, reminders, recordings and bookmarks, then "Create" for a name nothing has (pick-things.js, fetched by the first "[[").
+  return typeof pickLibraryItemDialog === "undefined" ? found : [...found, ...(pickLibraryItemDialog.linkRows?.(needle, found) || [])];
 }
 
 //: The Library's own gallery payload, fetched once per menu session the same
@@ -1125,8 +1110,6 @@ async function editorLoadFiles() {
   }));
 }
 
-// Documents are fetched once per menu session rather than per keystroke.
-
 //: **The menu, drawn** (INBOX 421 b). Two columns inside one popup: the list
 //: (`#editor-menu-list`, the listbox) and, where the window has room for it,
 //: a preview of the row the keyboard or the pointer is on
@@ -1137,10 +1120,7 @@ async function editorLoadFiles() {
 //:
 //: Built with createElement throughout: a row's label can be a note's own
 //: title (the `[[` picker), and note text is never parsed as markup.
-function editorMenuIcon(item) {
-  if (item.icon) return item.icon;
-  return "ph:dot-outline";
-}
+const editorMenuIcon = (item) => item.icon || "ph:dot-outline";
 
 function editorMenuList() {
   return $("editor-menu-list") || $("editor-menu");
@@ -1153,20 +1133,12 @@ function editorRenderMenu() {
   //: **A command that matches nothing says so** (audit 1206 row 21): "/zzzz"
   //: closed the menu without a word. One dimmed row stays until Escape or a
   //: space; with no items, Enter and the arrows go on to the text as before. `[[` says "No notes yet" or "No match" (L-ui-modernisation-476).
-  if (!items.length && trigger !== "[[" && !(trigger === "/" && query)) return editorCloseMenu();
+  const note = editorMenuNote();
+  if (!items.length && !note) return editorCloseMenu();
 
+  list.ariaLabel = trigger === "@" ? "People to mention" : "Insert a block, or link to a note";
+  list.dataset.trigger = trigger;
   list.replaceChildren();
-  if (!items.length) {
-    const linking = trigger === "[[";
-    const none = richPickerRow({ icon: "ph:magnifying-glass", label: !linking ? "No command matches" : query ? "No match" : "No notes yet", about: linking && !query ? "Notes you write appear here to link to" : "Press Escape, or a space to keep writing", className: "editor-menu-empty" });
-    none.setAttribute("aria-disabled", "true");
-    list.removeAttribute("aria-activedescendant");
-    editorMenuState.textarea?.el?.removeAttribute("aria-activedescendant");
-    list.appendChild(none);
-    menu.classList.remove("hidden");
-    editorRenderPreview(null);
-    return editorPositionMenu(editorMenuState.textarea);
-  }
   let lastGroup = null;
   items.forEach((item, position) => {
     if (item.group && item.group !== lastGroup) {
@@ -1225,10 +1197,29 @@ function editorRenderMenu() {
     });
     list.appendChild(row);
   });
+  if (note) {
+    //: Under real rows it is not a choice to be counted; alone it is what the listbox holds.
+    const said = richPickerRow({ ...note, className: "editor-menu-empty", role: items.length ? "presentation" : "option" });
+    if (!items.length) said.setAttribute("aria-disabled", "true");
+    list.appendChild(said);
+  }
 
   menu.classList.remove("hidden");
-  editorSetActive(Math.min(index, items.length - 1), true);
+  if (items.length && index >= 0) editorSetActive(Math.min(index, items.length - 1), true);
+  else {
+    for (const box of [list, editorMenuState.textarea?.el]) box?.removeAttribute("aria-activedescendant");
+    editorRenderPreview(null);
+  }
   editorPositionMenu(editorMenuState.textarea);
+}
+
+//: The row that is not a choice: nothing matches, or what the people list says of itself (`mentionRows`).
+function editorMenuNote() {
+  const { items, trigger, query } = editorMenuState;
+  if (trigger === "@") return items.note;
+  if (items.length || (trigger !== "[[" && !(trigger === "/" && query))) return null;
+  const linking = trigger === "[[";
+  return { icon: "ph:magnifying-glass", label: !linking ? "No command matches" : query ? "No match" : "No notes yet", about: linking && !query ? "Notes you write appear here to link to" : "Press Escape, or a space to keep writing" };
 }
 
 //: **The preview**, for "/" rows and for a note a "[[" row would link to
@@ -1324,27 +1315,6 @@ function editorRevealRow(list, row) {
   if (Number(row.dataset.index) === 0) list.scrollTop = 0;
 }
 
-//: The index of the first row of each group, in order.
-function editorGroupStarts() {
-  const starts = [];
-  let last = null;
-  editorMenuState.items.forEach((item, i) => {
-    if (i === 0 || item.group !== last) starts.push(i);
-    last = item.group;
-  });
-  return starts;
-}
-
-function editorNextGroupStart(step) {
-  const starts = editorGroupStarts();
-  const at = editorMenuState.index;
-  let current = 0;
-  starts.forEach((start, i) => {
-    if (start <= at) current = i;
-  });
-  return starts[(current + step + starts.length) % starts.length];
-}
-
 // Apply the highlighted item: drop the trigger token that summoned the menu,
 // then let the item do its work at that spot.
 function editorRunItem(position) {
@@ -1382,7 +1352,8 @@ function editorRunItem(position) {
     //: first. Asked for as "cross-link everything: notes, documents, files,
     //: maps from anywhere", the picker covered two of the four.
     const at = textarea.selectionStart;
-    const open = trigger === "[[" ? at - trigger.length : at;
+    //: And the `!` of an `![[`: the markdown says for itself whether it is a picture.
+    const open = trigger === "[[" ? at - trigger.length - (textarea.value[at - 3] === "!" ? 1 : 0) : at;
     editorSplice(textarea, open, at, item.markdown, null);
   } else if (item.value !== undefined) {
     // A link target: close the brackets and step past them.
@@ -1391,6 +1362,7 @@ function editorRunItem(position) {
   } else if (typeof item.run === "function") {
     item.run(textarea);
   }
+  item.after?.();
 }
 
 //: The `[[` list opens on notes alone and gains documents and files a moment later; an empty first list closes the menu, so the
@@ -1408,6 +1380,7 @@ function editorOpenMenu(textarea, trigger) {
       if (editorMenuState.open) editorRefreshMenu();
       else if (editorMenuState.trigger === "[[" && editorMenuState.textarea && editorTokenAt(editorMenuState.textarea, "[[")) editorOpenMenu(editorMenuState.textarea, "[[");
     };
+    ensureModule("libraryPick").then(again);
     if (editorDocumentCache === null) {
       editorDocumentCache = [];
       //: Paged to the end: a document missing from this list is a `[[link]]` the menu cannot offer, silently.
@@ -1425,6 +1398,7 @@ function editorOpenMenu(textarea, trigger) {
       editorLoadFiles().then(again);
     }
   }
+  if (trigger === "@") editorPeopleRows.load();
   const pane = $("editor-menu-preview");
   if (pane) delete pane.dataset.for;
   editorRefreshMenu();
@@ -1455,7 +1429,7 @@ function editorRefreshMenu() {
   if (trigger === "/") {
     const all = editorCommands(context);
     if (token.fragment) {
-      items = editorRankCommands(all, token.fragment).slice(0, 40);
+      items = editorFuzzyRank(all, token.fragment).slice(0, 40);
     } else {
       //: **Everything, grouped, with what you used last first.** The old
       //: menu showed a curated shortlist with nothing typed, which is how
@@ -1482,19 +1456,31 @@ function editorRefreshMenu() {
     //: The name typed after the fence is the fence word of one language when it is one ("js"): that row leads, so Enter
     //: keeps what was typed (it took JSON, whose label merely starts with "js"; a blind tester, 2026-12-13).
     const typed = token.fragment.trim().toLowerCase();
-    items = editorRankCommands(editorCodeLanguageRows(), token.fragment);
+    items = editorFuzzyRank(editorCodeLanguageRows(), token.fragment);
     const exact = items.findIndex((row) => row.fence === typed);
     if (exact > 0) items.unshift(...items.splice(exact, 1));
-  } else {
-    items = (trigger === "@" ? editorPeopleMatches : editorLinkMatches)(token.fragment).slice(0, 20);
-  }
+  } else if (trigger === "@") items = editorPeopleRows(token.fragment, textarea);
+  else items = editorLinkMatches(token.fragment).slice(0, 30);
 
+  //: A new query starts at the best match (`start`: -1 where Enter stays the writer's); the same query (a redraw,
+  //: or the people read again) keeps the row the reader was on.
+  const held = changed ? -1 : items.findIndex((row) => row.id && row.id === editorMenuState.items[editorMenuState.index]?.id);
+  const kept = held >= 0 || changed || !editorMenuState.items.length ? held : Math.min(editorMenuState.index, items.length - 1);
   editorMenuState.items = items;
-  //: A new query starts at the best match; the same query (a redraw) keeps
-  //: the row the reader was on.
-  editorMenuState.index = changed ? 0 : Math.min(editorMenuState.index, Math.max(0, items.length - 1));
+  editorMenuState.index = kept >= 0 ? kept : items.start ?? 0;
   editorRenderMenu();
 }
+
+//: The "@" menu's rows (mention.js, fetched with the first "@"): until they are in, the menu is open and says so.
+function editorPeopleRows(fragment, surface) {
+  if (window.mentionRows) return mentionRows(fragment, surface);
+  return Object.assign([], { note: editorPeopleRows.failed ? { icon: "ph:warning-circle", label: "Your contacts could not be read" } : { icon: "ph:hourglass", label: "Reading your contacts" } });
+}
+//: Read again at every opening, so a contact made a second ago is there; the rows repaint when the answer lands.
+editorPeopleRows.load = () =>
+  ensureModule("mention").then((ok) => (editorPeopleRows.failed = !ok) || mentionRefresh()).then(() => {
+    if (editorMenuState.open && editorMenuState.trigger === "@") editorRefreshMenu();
+  });
 
 // ---------------------------------------------------------------------------
 // Wiring: one delegated listener per event, for every surface at once
@@ -1512,8 +1498,9 @@ function editorRefreshMenu() {
 //: So the body is a function, and documents.js's update listener calls it for
 //: the engine. One implementation, two ways in.
 function editorHandleInput(textarea, typed = false) {
-  if (!textarea) return;
-  if (!editorSurfaceKind(textarea)) return;
+  if (!textarea || editorSplice.writing) return;
+  const kind = editorSurfaceKind(textarea);
+  if (!kind && !asSurface.mentions(textarea.el)) return;
   //: A code file's "/" is a comment or a path and "[[" is an index: neither
   //: opens a menu of headings and links (INBOX 1400 dogfood: a `//` comment
   //: at a line start raised "Heading 1" over a .sql file).
@@ -1523,7 +1510,6 @@ function editorHandleInput(textarea, typed = false) {
     editorRefreshMenu();
     return;
   }
-  if (editorSplice.writing) return;
   // Not open yet: does what was just typed start a token?
   //
   //: "[[" is this menu's in every surface, the note box included (INBOX 430,
@@ -1533,13 +1519,13 @@ function editorHandleInput(textarea, typed = false) {
   //: its own, `#wiki-suggest`, drawn in the flow under the whole box; it is
   //: gone, and the box has one mechanism for both triggers, placed at the
   //: caret by `editorPlaceMenu`.
-  for (const trigger of ["/", "[[", "@"]) {
-    if (editorTokenAt(textarea, trigger)) {
-      editorOpenMenu(textarea, trigger);
-      return;
-    }
+  for (const trigger of kind ? ["/", "[[", "@"] : ["@"]) {
+    const token = editorTokenAt(textarea, trigger);
+    //: An "@" menu put away with Escape stays away while that word is being written.
+    if (token && (trigger !== "@" || token.start !== editorMenuState.passed)) return editorOpenMenu(textarea, trigger);
+    if (trigger === "@" && !token) editorMenuState.passed = null;
   }
-  if (editorHandleInput.fenceOpens(textarea, typed)) editorOpenMenu(textarea, "```");
+  if (kind && editorHandleInput.fenceOpens(textarea, typed)) editorOpenMenu(textarea, "```");
 }
 
 //: A typed "```" at a line start opens the language step (L-documents-236), unless it is a block's closing fence:

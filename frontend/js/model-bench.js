@@ -161,6 +161,7 @@
         const prompt = document.createElement("textarea");
         prompt.rows = 3;
         prompt.maxLength = 800;
+        prompt.dataset.noMention = "";
         prompt.placeholder = "A question or a task for both models";
         prompt.setAttribute("aria-label", "Prompt");
         const samples = document.createElement("select");
@@ -302,7 +303,7 @@
       box.classList.add("hidden");
       return;
     }
-    const installed = (status.installed_models || []).map((m) => m.name).filter((n) => n && !/embed/i.test(n));
+    const installed = answeringNames(status);
     box.classList.toggle("hidden", !status.ollama_running || installed.length === 0 || !state.enabled);
     const picks = $("bench-models");
     const chosen = new Set([...picks.querySelectorAll("input:checked")].map((i) => i.value));
@@ -364,7 +365,7 @@
   ensureModule.llamaEngine = openLlamaEngine;
   ensureModule.blindCompare = async () => {
     const status = await apiJson("/models/status").catch(() => ({}));
-    const names = (status.installed_models || []).map((m) => m.name).filter((n) => n && !/embed/i.test(n));
+    const names = answeringNames(status);
     if (names.length < 2) toast("Install two models first, in Settings, Models.", "info");
     else openBlindCompare(names);
   };

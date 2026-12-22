@@ -38,7 +38,7 @@ const layer = (hidden = false, unseen = false) => ({{ matches: () => false, chec
 const sheet = {{ contains: (el) => el === "row" }};
 {wire}
 wireInPlaceSheetDismissal({{ find: () => sheet, close: () => shut.push(1) }});
-const escape = () => on.keydown({{ key: "Escape", stopPropagation() {{}} }});
+const escape = () => on.keydown({{ key: "Escape", target: {{}}, stopPropagation() {{}} }});
 const press = (inLayer) => on.pointerdown({{ target: {{ closest: () => (inLayer ? {{}} : null) }} }});
 const count = (run) => (run(), shut.splice(0).length);
 const out = [];
@@ -127,3 +127,64 @@ def test_a_notes_card_does_not_slide_under_the_question_it_came_with():
     css = (JS_DIR.parent / "css" / "answer-foot-lazy.css").read_text(encoding="utf-8")
     phone = css[css.index("  #chat-messages {\n    gap: var(--space-4);") :]
     assert re.search(r"#chat-messages > \.msg-attachments \{\s*margin-block-end: 0;", phone)
+
+
+def test_escape_clears_a_search_before_it_shuts_the_list():
+    """The list shut, the browser emptied the box without an `input`, and every chat looked gone when it opened again.
+
+    Runs the page's own code in node with stubs: no browser runs in this suite."""
+    source = _read("sidebar-resize.js")
+    wire = re.search(r"^  function wireInPlaceSheetDismissal\(.*?^  \}", source, re.S | re.M).group(0)
+    got = _node(f"""const on = {{}}, did = [];
+const document = {{ addEventListener: (type, run) => (on[type] = run), querySelectorAll: () => [] }};
+{wire}
+wireInPlaceSheetDismissal({{ find: () => ({{}}), close: () => did.push("shut") }});
+const target = {{ type: "search", value: "kites", dispatchEvent: (event) => did.push(event.type + ":" + target.value) }};
+const escape = () => on.keydown({{ key: "Escape", target, stopPropagation() {{}}, preventDefault() {{}} }});
+escape(); escape();
+console.log(JSON.stringify(did));""")
+    assert got == ["input:", "shut"]
+
+
+def test_a_folder_with_one_chat_is_asked_about_in_the_singular():
+    """It read "It holds 1 chat. They stay in your list". Runs the page's own code in node with stubs."""
+    ask = re.search(r"^  async function deleteChoice\(.*?^  \}", _read("chat-folders.js"), re.S | re.M).group(0)
+    got = _node(f"""const said = [];
+const confirmDialog = async (text) => (said.push(text), {{ ok: false }});
+const plural = (n, one, many) => `${{n}} ${{n === 1 ? one : many}}`;
+{ask}
+(async () => {{ await deleteChoice("Trips", 1); await deleteChoice("Trips", 2); console.log(JSON.stringify(said)); }})();""")
+    assert "It holds 1 chat. It stays in your list unless you delete it too." in got[0]
+    assert "It holds 2 chats. They stay in your list unless you delete them too." in got[1]
+
+
+def test_skills_opens_inside_the_phones_sheet_and_run_shuts_it():
+    """Read from source: the panel hung 185px above the page, which only a browser measures (checked there at 390)."""
+    css = (JS_DIR.parent / "css" / "09-editor.css").read_text(encoding="utf-8")
+    rule = css.split("\n.chat-dock-more-toggles .chat-skills-panel {", 1)[1].split("}", 1)[0]
+    assert "position: static;" in rule and "grid-column: 1 / -1;" in rule
+    assert 'run.addEventListener("click", () => chatDockMoreSheetClose?.());' in _read("skills.js")
+
+
+def test_plan_or_web_left_on_shows_on_the_phones_gear():
+    """Read from source: both switches are inside the sheet at that width, and a shut sheet said nothing."""
+    css = (JS_DIR.parent / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
+    assert '#chat-dock-more-btn:has(+ .chat-dock-more-panel :is(#chat-plan, #web-search-toggle)[aria-pressed="true"]),' in css
+    assert 'if (!chatDockMoreSheetClose) $("chat-input").focus();' in _read("wiring.js")
+
+
+def test_shutting_the_web_panel_hands_the_focus_back():
+    """Runs the page's own code in node with stubs: on a phone the Web button is inside a shut sheet, and the focus fell to the page."""
+    close = re.search(r"^function toggleWebPanel\(force\).*?^\}", _read("web-panel.js"), re.S | re.M).group(0)
+    got = _node(f"""const run = (phone, inside) => {{
+  const said = [];
+  const list = {{ contains: () => false, toggle() {{}}, remove() {{}} }};
+  const el = (id, seen) => ({{ id, classList: list, dataset: {{}}, checkVisibility: () => seen, focus: () => said.push(id), contains: () => inside, closest: () => null, setAttribute() {{}} }});
+  const all = {{ "web-panel": el("web-panel", true), "web-search-toggle": el("web", !phone), "chat-dock-more-btn": el("gear", true) }};
+  const $ = (id) => (all[id] ||= el(id, true));
+  const document = {{ activeElement: {{}} }};
+  try {{ (new Function("$", "document", {json.dumps(close)} + "; toggleWebPanel(false);"))($, document); }} catch (error) {{ said.push("late " + error.name); }}
+  return said.find((word) => !word.startsWith("late")) ?? null;
+}};
+console.log(JSON.stringify([run(false, true), run(true, true), run(true, false)]));""")
+    assert got == ["web", "gear", None]

@@ -241,13 +241,16 @@
     if (!line) return;
     const old = line.parentElement.querySelector(":scope > .dash-hero-menu");
     const focused = old?.contains(document.activeElement);
+    //: The Pattern line's own rows (dash-day.js), under the greeting's: the banner has one ⋯.
+    const patternRows = document.querySelector('#dash-submessage [data-bit="patterns"]')?.heroRows;
     const menu = kebabMenu(
       [
         { label: "ph:arrows-clockwise Write it again", group: "write", title: "A new greeting line in this voice", run: writeAgain },
         ...voiceRows(),
         { label: "ph:clock Clock and text look…", group: "look", run: () => openLook() },
+        ...(patternRows?.length ? [{ heading: "This pattern", group: "pattern" }, ...patternRows.map((row) => ({ ...row, group: "pattern" }))] : []),
       ],
-      "Greeting and clock"
+      patternRows?.length ? "Greeting, clock and pattern" : "Greeting and clock"
     );
     menu.classList.add("dash-hero-menu");
     if (old) old.replaceWith(menu);
@@ -440,6 +443,7 @@
   refreshAiGreeting.closeLook = closeLook;
   refreshAiGreeting.openLook = openLook;
   refreshAiGreeting.openMenu = () => document.querySelector("#dash-hero .dash-hero-menu .kebab-opener")?.click();
+  refreshAiGreeting.mountMenu = mount;
   refreshAiGreeting.dressHero = () => {
     mount();
     dress();

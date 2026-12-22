@@ -224,7 +224,7 @@
       const el = wbBulkMoveElement(entry, WB_SELECTOR_BY_KIND[entry.kind](entry.id));
       if (el) el.style.transform = wbItemTransform(entry.item);
     }
-    for (const entry of origin.values()) if (entry.kind !== "sketch") wbUpdateLinkedSketches(entry.id, entry.linked);
+    for (const entry of origin.values()) if (entry.linked?.length) wbUpdateLinkedSketches(entry.id, entry.linked);
   }
 
   function wbFrameTurnLive(d) {

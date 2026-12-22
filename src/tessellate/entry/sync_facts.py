@@ -132,6 +132,9 @@ Pair = tuple[int, int]
 #: `-> entry 12`, then a reason in brackets, or ` at <when>` for a change that came by sync.
 _LINK_LINE = re.compile(r"-> entry (\d+)(?: at (\S+))?")
 _LINK_ACTIONS = ("linked", "relinked", "unlinked")
+#: One line for many links: the audit that rewrote their reasons, and the undo that put them back
+#: (`ai.links`). Its payload names them; the ends are read off the links that are still here.
+_BATCH_ACTIONS = ("audited", "restored")
 
 
 class LinkLine(NamedTuple):
@@ -148,17 +151,26 @@ def pair(one: int, other: int) -> Pair:
 
 def said_of_links(session: Session, about: int | None = None) -> dict[Pair, LinkLine]:
     """The newest line about each pair, or about the pairs of one note."""
-    query = select(AuditLog.entity_id, AuditLog.detail, AuditLog.action, AuditLog.created_at, AuditLog.actor).where(
-        AuditLog.entity_type == "entry", AuditLog.action.in_(_LINK_ACTIONS)).order_by(AuditLog.id)
+    one, many = AuditLog.action.in_(_LINK_ACTIONS), AuditLog.action.in_(_BATCH_ACTIONS) & AuditLog.entity_id.is_(None)
     if about is not None:
-        query = query.where((AuditLog.entity_id == about) | AuditLog.detail.startswith(f"-> entry {about}", autoescape=True))
+        one &= (AuditLog.entity_id == about) | AuditLog.detail.startswith(f"-> entry {about}", autoescape=True)
     out: dict[Pair, LinkLine] = {}
-    for source, detail, action, logged, actor in session.execute(query):
-        found = _LINK_LINE.match(detail or "")
-        if found and source is not None:
-            out[pair(source, int(found[1]))] = LinkLine(when(found[2]) or utc(logged), action == "unlinked",
-                                                      (actor or "").startswith("sync:"))
+    for row in session.execute(select(AuditLog.entity_id, AuditLog.detail, AuditLog.action, AuditLog.created_at, AuditLog.actor,
+                                      AuditLog.payload).where(AuditLog.entity_type == "entry", one | many).order_by(AuditLog.id)):
+        found = _LINK_LINE.match(row.detail or "")
+        pairs = _batch_pairs(session, row.payload) if row.entity_id is None else [
+            pair(row.entity_id, int(found[1]))] if found else []
+        line = LinkLine((found and when(found[2])) or utc(row.created_at), row.action == "unlinked",
+                        (row.actor or "").startswith("sync:"))
+        out.update(dict.fromkeys(pairs, line))
     return out
+
+
+def _batch_pairs(session: Session, payload: object) -> list[Pair]:
+    links = payload.get("links") if isinstance(payload, dict) else None
+    ids = [x["id"] for x in links or [] if isinstance(x, dict) and isinstance(x.get("id"), int)]
+    return [pair(*ends) for start in range(0, len(ids), 500) for ends in session.execute(
+        select(EntryLink.source_entry_id, EntryLink.target_entry_id).where(EntryLink.id.in_(ids[start:start + 500])))]
 
 
 def made_here(session: Session, entry_id: int) -> bool:

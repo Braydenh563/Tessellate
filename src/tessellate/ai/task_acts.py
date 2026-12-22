@@ -638,6 +638,8 @@ def _the_names(items: list[dict]) -> str:
 
 def _each_label(head: str, tail: str, items: list[dict]) -> str:
     where = "" if len(items) > 1 or items[0]["kind"] == "reminder" else f" ({items[0]['where']})"
+    if head == "Remove" and all(i["kind"] == "reminder" for i in items):
+        head = "Remove the reminder" + "s" * (len(items) > 1)  # never "Cancel “…”", over a button Cancel that keeps it (audit b1)
     return f"{head} {_the_names(items)}{f' {tail}' if tail else ''}{where}"
 
 
@@ -690,10 +692,8 @@ def plan_uncomplete(session: Session, parsed: dict, card, title) -> dict:  # noq
 
 
 def plan_cancel(session: Session, parsed: dict, card, title) -> dict:  # noqa: ANN001
-    """The card that bins the reminders named or removes the checklist lines
-    named, run at once with Undo (a binned reminder is restored, an edited note
-    put back), or the question that asks which."""
-    return _plan_each(session, parsed, card, title, "Cancel", "", lambda i: {"name": "delete_reminder", "arguments": {"reminder_id": i["id"]}}, _without_line)
+    """The card, with Undo, that bins the reminders or removes the checklist lines named, or the question that asks which."""
+    return _plan_each(session, parsed, card, title, "Remove", "", lambda i: {"name": "delete_reminder", "arguments": {"reminder_id": i["id"]}}, _without_line)
 
 
 def _without_line(content: str, line: str) -> str:

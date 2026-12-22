@@ -1,0 +1,39 @@
+"""The categories a waiting note is offered, as its card and Tidy's row say them.
+
+Both read the note's own status (`service._offered_categories`), so the card, the Capture line and Tidy
+never disagree (L-general-618).
+"""
+
+from __future__ import annotations
+
+from sqlalchemy.orm import Session
+
+from tessellate.core.listing import listed
+from tessellate.entry import manager, service
+
+
+def card_choices(session: Session, entry) -> dict | None:  # noqa: ANN001
+    """What a card that waits for a category offers in one press: at most two categories the note's
+    words point to, and a new one where they point to none it has. None for a note that is not waiting."""
+    category = manager.category_name_for(session, entry)
+    waiting = category == manager.UNCATEGORISED and not entry.user_filed and entry.filing_state != "pending"
+    if not waiting or entry.is_private or entry.is_deleted:
+        return None
+    names, reasons, proposal, _held, _why = service._offered_categories(session, entry, category)  # noqa: SLF001
+    pointed = [name for name in names if reasons.get(name) and reasons[name] != service.RECENT_WHY]
+    if not pointed and proposal is None:
+        return None
+    return {"categories": [{"name": name, "why": reasons[name]} for name in pointed[:2]], "new": proposal}
+
+
+def by_hand_offer(session: Session, entry) -> tuple[str, str]:  # noqa: ANN001
+    """`(detail, change)` of Tidy's row for a note nothing filed, read from the note's own
+    status so the two never disagree: Tidy said "No clear match" where the card offered
+    Work, Hobbies and People (L-general-618). Only choices the note's words point to count;
+    which of them is right is the person's to say, so the row is never ticked."""
+    category = manager.category_name_for(session, entry)
+    names, reasons, _proposal, _held, why = service._offered_categories(session, entry, category)  # noqa: SLF001
+    names = [name for name in names if reasons.get(name) and reasons[name] != service.RECENT_WHY]
+    if not names:
+        return "No clear match in your other notes", "File it by hand"
+    return why or reasons[names[0]], f"File it by hand: {listed(names, 'or')}"

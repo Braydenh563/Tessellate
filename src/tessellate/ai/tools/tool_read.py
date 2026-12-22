@@ -34,16 +34,16 @@ def _named(entry: Entry) -> str:
     return f"“{link_wording.title(entry.content or '', limit=48) or 'Untitled note'}”"
 
 
+def _in_ask_order(found, query: str) -> list:
+    """The same order Ask lists in (audit 1029 C20), unless the search gave the newest; only what a token's scope
+    (core/mcp_scope.py) lets it see."""
+    entries = found.entries if found.mode == "recent" else note_rank.lead(found.entries, query)
+    return [entry for entry in entries if mcp_scope.in_scope(entry.id)]
+
+
 def _search_notes(session: Session, args: dict) -> dict:
-    # A big window earns more results than the flat five this used to return, 
-    # a 32k model reading five previews is the tool being timid, and the model
-    # then pages through with repeated calls it does not need.
-    #
-    # But it earns *more*, not *unbounded*. The first version of this scaled
-    # the ceiling with the window too (`max_limit = default * 2`), so a 128k
-    # model's search could return 768 previews, about 38k tokens of notes for
-    # one call, which is not a search result, it is the notebook. Only the
-    # default moves; MAX_LIST_LIMIT stays the ceiling it was written to be.
+    # A big window earns more results than a flat five, but not unbounded: scaled with the window too, the ceiling let a
+    # 128k model's search return 768 previews (about 38k tokens), so only the default moves.
     ctx = args.get("__context_tokens__") or DEFAULT_CONTEXT_TOKENS
     earned = int((ctx * SEARCH_CONTEXT_SHARE * CHARS_PER_TOKEN) / PREVIEW_CHARS)
     default = min(max(5, earned), MAX_LIST_LIMIT)
@@ -53,9 +53,7 @@ def _search_notes(session: Session, args: dict) -> dict:
         session, str(args["query"]), deps.get_embeddings(), limit=limit if mcp_scope.current.get() is None else MAX_LIST_LIMIT
     )
     notes = []
-    #: The same order Ask lists in (audit 1029 C20), unless the search gave the newest.
-    entries = found.entries if found.mode == "recent" else note_rank.lead(found.entries, str(args["query"]))
-    entries = [entry for entry in entries if mcp_scope.in_scope(entry.id)][:limit]  # a token's scope (core/mcp_scope.py)
+    entries = _in_ask_order(found, str(args["query"]))[:limit]
     for entry in entries:
         summary = _note_summary(session, entry)
         if entry.id in found.connected_ids:
@@ -74,7 +72,7 @@ def _search_notes(session: Session, args: dict) -> dict:
     }
     if fell_back:
         result.update(_none_matched(notes))
-    elif missed := note_rank.not_matches(entries, notes, str(args["query"])):
+    elif found.mode != "recent" and (missed := note_rank.not_matches(entries, notes, str(args["query"]))):  # newest asked for: no words to find
         result["not_matches"] = missed
     if found.when_phrase:
         # The question carried a date range and it was applied. Said out loud
@@ -412,7 +410,7 @@ def _find_similar_notes(session: Session, args: dict) -> dict:
     return {
         "note_id": entry.id,
         "similar": suggestions,
-        "label": f"ph:sparkle Found {len(suggestions)} similar notes to #{entry.id}",
+        "label": f"ph:sparkle Found {len(suggestions)} notes like {_named(entry)}",
         "how_to_read_more": (
             "These notes share conceptual similarities based on their semantic "
             "embeddings, even if they don't share exact keywords. Use link_notes "

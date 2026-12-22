@@ -242,6 +242,11 @@ class _Answer:
 
         return composer_frame.name_of(view.note)
 
+    def _end_the_quote(self) -> None:
+        """A quoted line that ends on a bare word gets its stop before the next sentence starts ("ruins your sleep From your")."""
+        if self.parts and re.search(r"[\w)%]$", str(self.parts[-1][1])):
+            self.t("stop")
+
     def cite(self, view: NoteView, again: bool = False, opening: str = "cite_from") -> _Answer:
         """The note an answer rests on, once per note unless `again`. No bracketed
         title follows the quote (decision D25, owner 2026-11-10): the numbered mark
@@ -262,6 +267,7 @@ class _Answer:
         if self._said_before(view.title) or self._opener_names_the_note():
             return self
         bold = view.title
+        self._end_the_quote()
         if again:
             #: A row of a list from several notes: the title, plainly, in a parenthesis.
             self.t("open_paren", "bold")

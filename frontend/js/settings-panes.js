@@ -811,18 +811,6 @@ function markPrefsSaved() {
   document.getElementById("prefs-unsaved")?.classList.add("hidden");
 }
 
-// Downloads need the auth header, so plain <a href> won't do: fetch the
-// bytes and hand the browser a blob instead.
-async function downloadExport(kind) {
-  const response = await api(`/export/${kind}`);
-  // Markdown and the full backup arrive as zips; the rest are single files.
-  const name =
-    kind === "markdown" ? "tessellate-markdown.zip" :
-    kind === "backup" ? "tessellate-backup.zip" :
-    `tessellate-export.${kind}`;
-  await saveFile(name, await response.blob());
-}
-
 // --- Wave F: backups UI -------------------------------------------------------------
 
 // --- Wave F: command palette (Ctrl/Cmd-K) -------------------------------------------

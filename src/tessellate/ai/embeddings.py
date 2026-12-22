@@ -1323,9 +1323,11 @@ class EmbeddingService:
         logger.info("fastembed missing: installing it automatically")
 
         def _retry_once_installed() -> None:
-            while extras.current().running:
+            while extras.current().running and extras.current().extra_id == "semantic":
                 time.sleep(1)
-            if extras.current().outcome == "completed":
+            #: A queued install may be in hand by now: then ask what is there.
+            now = extras.current()
+            if now.outcome == "completed" if now.extra_id == "semantic" else extras.is_installed(extras.EXTRAS_BY_ID["semantic"]):
                 logger.info("fastembed auto-install finished: retrying the load")
                 # CPython's path-based import finders cache directory
                 # listings for speed, so a package that didn't exist the

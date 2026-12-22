@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.core.database import WRITTEN_MODELS, Contact, Entity, Entry, PromiseMark, writes
+from tessellate.entry import people_names
 
 
 def _readable(space: str | None) -> list:
@@ -39,7 +40,7 @@ def seen(session: Session, space: str | None = None) -> tuple | None:
         return None
     info = session.info
     sees = tuple(frozenset(info.get(name) or ()) for name in ("sealed_workspaces", "hidden_workspaces"))
-    names, marked = tuple(sorted(people(session))), tuple(sorted(marks(session).items()))
+    names, marked = tuple(sorted(people(session))), (*sorted(marks(session).items()), *sorted(same_people(session).items()))
     #: `writes(Entry)`: two edits in one clock tick share every column above.
     return (str(session.get_bind().url), space, info.get("workspace_id"), sees, writes(Entry), *row, names, marked)
 
@@ -71,6 +72,13 @@ def people(session: Session) -> list[str]:
         names.append(name)
         names.extend(a for a in aliases or [] if isinstance(a, str))
     return [name for name in names if name and name.strip()]
+
+
+def same_people(session: Session) -> dict[str, str]:
+    """`{other name: the person's own name}`, so what is owed to Gen and to Genevieve is one list. A name two
+    people go by is neither's."""
+    book = people_names.book(session)
+    return {other: person.name for person in book.people for other in person.others if book.who(other) is person}
 
 
 def marks(session: Session) -> dict[tuple[int, str], tuple[str, datetime]]:

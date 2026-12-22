@@ -34,9 +34,9 @@ import re
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 
-from tessellate.ai import directive_scope, meaning, style_asks, variants
-from tessellate.ai.chat_directives_render import clock_pairs, local, whole
 from tessellate.core.listing import listed
+from tessellate.ai import answer_brevity, directive_scope, meaning, style_asks, variants
+from tessellate.ai.chat_directives_render import clock_pairs, local, short, whole
 from tessellate.core.lazyre import lazy_compile
 
 log = logging.getLogger(__name__)
@@ -365,6 +365,7 @@ class Turn:
     once: list[str] = field(default_factory=list)  # for this answer only ("in 24 hour time")
     asked: str = ""  # the message as typed, for the clock example the model is shown (`_line`)
     learned: list[str] = field(default_factory=list)  # in force from the learned default, told to the model
+    again: bool = False  # the turn before asked again: its own answer is not history to it
 
 
 @dataclass
@@ -436,8 +437,28 @@ def _again(turn: Turn, r: _Read) -> bool:
     extra = targets(m.group("how")) if m.group("how") else ["brief"]
     if not extra:
         return False
-    turn.reply = whole(r.last_a.replace(ASK_LINE, "").strip(), [*effective(turn.held, r.saved_keys), *extra], r.last_q)
+    last = r.last_a.replace(ASK_LINE, "").strip()
+    if "brief" in extra and short(last)[1] == 0:
+        #: A list keeps every row under the rule, so asked to be shorter it is said in one line.
+        last = answer_brevity.shape_text(last, frozenset({answer_brevity.SHORT}))
+    turn.reply = whole(last, [*effective(turn.held, r.saved_keys), *extra], r.last_q)
     return True
+
+
+#: The one tap under an answer the short-answers rule cut: the question again, the rule off for that answer.
+WHOLE_ASK = "Show the whole answer"
+
+
+def _uncut(turn: Turn, r: _Read) -> bool:
+    if r.low != WHOLE_ASK.lower() or not r.last_q.strip() or plain(r.last_q) == r.low:
+        return False
+    turn.question, turn.once, turn.again = r.last_q, ["-brief"], True
+    return True
+
+
+def cut_line(left: int) -> str:
+    """Said under an answer the rule cut: a short answer never passes for the whole one."""
+    return f"Kept short: {left} more {'paragraph' if left == 1 else 'paragraphs'} left out."
 
 
 def _cancel_all(turn: Turn, r: _Read) -> bool:
@@ -597,7 +618,7 @@ def begin(question: str, history, session=None, *, private: bool = False, acts: 
     last_q, last_a = _last(history)
     r = _Read(plain(question), str(question or ""), last_q, last_a, saved, session, private, acts, own_shorter)
     turn = Turn(held=held_from(history), asked=str(question or ""))
-    for step in (_undo_default, _choice, _again, _cancel_all, _cancel_named, _remember, _hold):
+    for step in (_undo_default, _choice, _uncut, _again, _cancel_all, _cancel_named, _remember, _hold):
         if step(turn, r):
             break
     if learns:
@@ -607,7 +628,7 @@ def begin(question: str, history, session=None, *, private: bool = False, acts: 
     learned = [] if private or adapt.ignoring() else adapt_answers_use.learned_keys()
     held = effective(turn.held, [*learned, *r.saved_keys])
     turn.learned = [k for k in learned if k in held and k not in (turn.held or [])]
-    turn.keys = held + [k for k in turn.once if k not in held]
+    turn.keys = effective(turn.once, held)
     return turn
 
 
@@ -639,8 +660,9 @@ prompt_line = directive_scope.prompt_line
 @contextmanager
 def scope(turn: Turn | None):
     """The turn's own directives in force for a model call made inside it."""
-    told = tuple(k for k in [*(turn.learned), *(turn.held or []), *turn.once] if not k.startswith("-")) if turn else ()
-    off = tuple(k[1:] for k in (turn.held or []) if k.startswith("-")) if turn else ()
+    said = [*turn.learned, *(turn.held or []), *turn.once] if turn else []
+    off = tuple(k[1:] for k in said if k.startswith("-"))
+    told = tuple(k for k in said if not k.startswith("-") and k not in off)
     with directive_scope.live(_line(told, off, turn.asked if turn else "")):
         yield
 

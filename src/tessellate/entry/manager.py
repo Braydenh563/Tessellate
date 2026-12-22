@@ -910,6 +910,7 @@ def record_dates(session: Session, entry: Entry, now: datetime | None = None) ->
             payload={"dates": resolved},
         )
         session.flush()
+        importlib.import_module("tessellate.entry.name_matching").read_note(session, entry)  # who it names, by any name
     except Exception:  # noqa: BLE001  # never let this stop a note being saved
         logging.getLogger("tessellate.entries").warning(
             "Couldn't resolve the dates in entry %s", entry.id, exc_info=True

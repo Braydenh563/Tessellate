@@ -174,6 +174,8 @@ def test_suggestions_drop_what_ask_again_already_offers(client, session):
 
     before = client.get("/chat/suggestions").json()
     assert "What have I saved about jokes?" in before
+    #: Categories with as many notes as each other stand by name, so Fitness is offered and Shopping waits.
+    assert "What have I saved about fitness?" in before
 
     _asked(session, "What have I saved about jokes?")
     after = client.get("/chat/suggestions").json()
@@ -182,7 +184,7 @@ def test_suggestions_drop_what_ask_again_already_offers(client, session):
     assert "What have I saved about jokes?" in client.get("/chat/recent").json()
     # Same length, one new candidate promoted into the gap.
     assert len(after) == len(before)
-    assert set(after) - set(before) == {"What have I saved about fitness?"}
+    assert set(after) - set(before) == {"What have I saved about shopping?"}
 
 
 def test_suggestions_ignore_case_and_spacing_of_what_was_asked(client, session):

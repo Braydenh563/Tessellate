@@ -7,7 +7,7 @@ from tests.test_graph_label_clarity import _function, _run
 
 def test_a_plain_word_lights_the_notes_tagged_with_it() -> None:
     src = frontend_text("graph-search.js")
-    script = "".join(_function(src, n) for n in ("graphPreviewLower", "graphNodeHolds", "graphNodeMatches")) + """
+    script = "".join(_function(src, n) for n in ("graphPreviewLower", "graphNodeMatches")) + """
 const graphPhrase = { q: "", ids: null, rest: "", words: null };
 const node = { id: 1, preview: "Chapter two draft", tags: ["Thesis"] };
 console.log(JSON.stringify(["thesis", "thes", "draft", "bread"].map((q) => graphNodeMatches(node, q))));

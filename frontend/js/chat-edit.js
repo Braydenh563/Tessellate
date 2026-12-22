@@ -193,7 +193,7 @@ function showCopyFallback(text) {
 //: Regenerate from a given answer (chat.js `regenerateFromBubble` loads this file).
 //: `opts.persona` answers it once in another persona (audit 1028 E60), the picker unchanged.
 async function regenerateFrom(bubble, opts = {}) {
-  if (chatQueue.busy()) return toast("Wait for the current answer to finish.");
+  if (chatQueue.busy()) return toast("Wait for the current answer to finish."), false;
   const asked = questionForBubble(bubble);
   if (!asked) return toast("There is no question above this answer to re-ask.");
   if (!(await confirmRerun(bubble))) return;
@@ -225,6 +225,9 @@ async function regenerateFrom(bubble, opts = {}) {
   //: How many times this question has been asked again, kept on its bubble:
   //: the server words the answer anew and, from the first retry, reads more
   //: notes (audit 1028 E62; `attempt`, as `regenerateLast` sends it).
+  //: Continue asks it no more often: the stopped answer grows, and comes back if nothing more is said.
+  const { continueFrom } = opts;
+  if (continueFrom) return sendChatMessage(asked.text, { ...asked.sent, skipUserBubble: true, replaceLast: !unsaved, again: true, restore: bubble, continueFrom, useTools: false });
   const attempt = (Number(asked.bubble.dataset.attempt) || 0) + 1;
   asked.bubble.dataset.attempt = String(attempt);
   sendChatMessage(asked.text, { ...asked.sent, restore: bubble, skipUserBubble: true, replaceLast: !unsaved, again: true, attempt, priorVersions: versions, ...(opts.persona ? { persona: opts.persona } : {}), ...(opts.oneModel ? { oneModel: opts.oneModel } : {}) });

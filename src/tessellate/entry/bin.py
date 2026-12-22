@@ -38,7 +38,7 @@ from tessellate.core.database import (
     utcnow,
 )
 from tessellate.core import events, reading_bin, recordings
-from tessellate.entry import manager_purge
+from tessellate.entry import manager_purge, stay_home
 
 
 @contextmanager
@@ -66,6 +66,7 @@ def purge_document(session: Session, document: Document) -> None:
     `routes_documents.delete_document`'s git log). A reminder about it is the
     person's, not the document's: it stays, about nothing.
     """
+    stay_home.keep(session, Document, [document.id])
     for model, column in (
         (DocumentRevision, DocumentRevision.document_id),
         (DocumentAiEdit, DocumentAiEdit.document_id),

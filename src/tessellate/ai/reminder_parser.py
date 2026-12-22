@@ -2,8 +2,8 @@
 
 Reuses the local utility model, the same one the digest/janitor use, so
 nothing leaves the machine. Parsing is best-effort: if the model is unavailable
-or returns something unusable, callers get a sensible fallback (the raw text,
-due tomorrow at 9am, normal priority) rather than an error.
+or returns something unusable, callers get the question to ask (`ask`, with no
+`due_at`): a time nobody said is never saved.
 
 The `now` handed in is the user's local wall-clock time, not the server's UTC:
 "this evening" is meaningless against the wrong clock, and getting it wrong put
@@ -20,8 +20,9 @@ from datetime import datetime, timedelta
 from tessellate.core.calendar_words import WEEKDAYS_LOWER
 from tessellate.ai import presets
 from tessellate.ai import recognise, recognise_reminders
+from tessellate.ai.recognise_days import ahead
 
-_PRIORITIES = ("low", "normal", "high")
+PRIORITIES = ("low", "normal", "high")
 
 # --- clock-level phrases, resolved without asking a model ------------------------
 #
@@ -60,9 +61,10 @@ def _with_clock(text: str, phrase: str, due: datetime, now: datetime) -> tuple[d
 def parse_relative(text: str, now: datetime) -> dict | None:
     """A reminder from an "in ..." phrase ("in 20 minutes", "in 1.5 hours",
     "in 6 months"), with no model involved."""
+    text = recognise_reminders.said_plainly(text)
     found = relative_delta(text)
     if found is not None:
-        due, phrase = now + found[0], found[1]
+        due, phrase = ahead(now, found[0]), found[1]
     else:
         months = recognise.relative_months(text, now)
         if months is None:
@@ -83,29 +85,33 @@ _SYSTEM = (
     "You convert a short natural-language reminder into JSON. "
     "The current date and time is {now}. "
     'Reply with ONLY a JSON object of the form '
-    '{{"text": string, "due_at": ISO-8601 date-time, "priority": one of '
+    '{{"text": string, "due_at": ISO-8601 date-time or null, "priority": one of '
     '"low"/"normal"/"high"}}. '
     "That time is the user's own local clock, answer on the same clock, and "
     "resolve relative times (tomorrow, this evening, next week, in 2 hours) "
     "against it. If a time of day is given but no date, choose the next time "
-    "that is still in the future. If no time at all is given, use 9am the "
-    "following morning. If no priority is given, use normal. Keep the reminder "
+    "that is still in the future. If no day or time is given, due_at is null. "
+    "If no priority is given, use normal. Keep the reminder "
     "text short and imperative."
 )
 
 
-def read_by_rule(text: str, now: datetime) -> dict | None:
+def read_by_rule(text: str, now: datetime, locale: str | None = None, *, pair: bool = False) -> dict | None:
     """Magic Add's reading with no model: the sentence as heard (misspellings
     and hedges put right), by the "in ..." reader, then the wall-clock reader,
-    and the words made a task. None when no rule finds a time. The route and
+    and the words made a task. Two reminders in one sentence are a question, or
+    with `pair` the first of them with the second as `also`. None when no rule finds a time. The route and
     the table of hard phrasings (`tests/test_reminder_magic_hard_2210.py`) both
     read through this."""
     from tessellate.ai import when
 
     heard_text = heard(text)
+    if pair and (both := recognise_reminders.both_reminders(heard_text, now, locale)):
+        first, second = ({**one, "text": worded(one["text"])} for one in both)
+        return {**first, "also": second}
     parsed = parse_relative(heard_text, now)
     if parsed is None:
-        parsed = when.parse_reminder_text(heard_text, now)
+        parsed = recognise_reminders.asked(when.parse_reminder_text(heard_text, now, locale=locale))
     if parsed is None:
         return None
     parsed["text"] = worded(parsed["text"])
@@ -121,9 +127,12 @@ def says_no_time(text: str) -> bool:
     return bool(_VAGUE.search(text or ""))
 
 
-def _fallback(text: str, now: datetime) -> dict:
-    due = (now + timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0)
-    return {"text": text.strip() or "Reminder", "due_at": due, "priority": "normal"}
+#: What to ask when neither a rule nor the model found a time.
+ASK_WHEN = "When should it remind you? Add a day or a time, like \u201cfriday 9am\u201d."
+
+
+def _no_time(text: str) -> dict:
+    return {"text": text.strip() or "Reminder", "due_at": None, "priority": "normal", "ask": ASK_WHEN}
 
 
 def _extract_json(content: str) -> dict | None:
@@ -156,24 +165,24 @@ def parse_reminder(text: str, ollama, model_manager, now: datetime) -> dict:
     try:
         reply = ollama.chat(model_manager.utility_model(), messages, mode=presets.BACKGROUND_MODE)
     except Exception:  # noqa: BLE001  # any model failure degrades gracefully
-        return _fallback(text, now)
+        return _no_time(text)
 
     parsed = _extract_json(reply.get("content", "") if isinstance(reply, dict) else "")
+    result = _no_time(text)
     if not parsed:
-        return _fallback(text, now)
-
-    result = _fallback(text, now)
+        return result
     if isinstance(parsed.get("text"), str) and parsed["text"].strip():
         result["text"] = parsed["text"].strip()[:500]
     priority = str(parsed.get("priority", "")).lower()
-    if priority in _PRIORITIES:
+    if priority in PRIORITIES:
         result["priority"] = priority
     due_raw = parsed.get("due_at")
     if isinstance(due_raw, str):
         try:
             result["due_at"] = datetime.fromisoformat(due_raw.replace("Z", "+00:00"))
         except ValueError:
-            pass  # keep the fallback due time
+            return result  # not a time: asked
+        result.pop("ask")
     return result
 
 

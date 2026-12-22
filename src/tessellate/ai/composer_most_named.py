@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_names, realise
+from tessellate.ai import composer_aliases, composer_names, realise
 
 _ASKED = re.compile(r"^\s*who (?:do|did) (?:i|we) (?:mention|write about|talk about|name) (?:the )?most(?: often)?\s*\??\s*$", re.I)
 _NOT_PEOPLE = frozenset(
@@ -31,6 +31,12 @@ def _short_names(notes: list[dict]) -> set[str]:
     return {w.lower() for w in re.findall(r"\b[A-Z][a-z]{2}\b", text)} - lower - _NOT_SHORT
 
 
+def _count(found: dict[str, list[dict]], name: str, held: list[dict]) -> None:
+    """Gen and Genevieve are one person, counted under their own name; a note that says both counts once."""
+    own = found.setdefault(composer_aliases.known_as(name)[0].lower(), [])
+    own += [n for n in held if n not in own]
+
+
 def _people(notes: list[dict]) -> dict[str, list[dict]]:
     """Each single-word name the notes write with a capital, by the notes that hold it; a title is not a person."""
     titles = {str(n.get("title") or "").strip().lower() for n in notes}
@@ -43,7 +49,7 @@ def _people(notes: list[dict]) -> dict[str, list[dict]]:
         #: A person does or is told things: "Dana asked", "with Dana", "Raj is blocked", never "Kyoto:" or "Hall B".
         acts = re.compile(rf"(?:\b(?:with|call|called|met|ask|asked|tell|told)\s+{re.escape(name)}\b)|(?:\b{re.escape(name)}(?:'s|:)?\s+(?:{_DOES})\b)", re.I)
         if held and any(acts.search(str(n.get("content") or "")) for n in held):
-            found[name] = held
+            _count(found, name, held)
     return found
 
 

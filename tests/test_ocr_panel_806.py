@@ -8,18 +8,16 @@ caption, a vision reading and a Tesseract reading beside it: the section list
 was 0 px tall at 1366x768 and 1280x720 and 84 px at 1440x900 (scrollHeight
 3,202), because it was the only thing in the column allowed to shrink. Now the
 column is the scroller, the list keeps its own height, and the reading's
-actions stick to the column's foot on the stuck-ground recipe.
+actions stay in reach (stuck to its foot then, in the tool row now).
 """
 
 from __future__ import annotations
 
 import re
 from pathlib import Path
-from tests._css_paths import css08_text
 
 ROOT = Path(__file__).resolve().parents[1]
-LAZY = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
-RECIPE = css08_text()
+LAZY = (ROOT / "frontend/css/ocr-lazy.css").read_text(encoding="utf-8")
 
 
 def _body(css: str, selector: str) -> str:
@@ -33,13 +31,15 @@ def test_the_column_scrolls_and_the_list_is_not_crushed():
     column = _body(LAZY, ".ocr-regions")
     assert "overflow-y: auto" in column
     listing = _body(LAZY, ".ocr-region-list")
-    assert "flex: none" in listing and "overflow-y: auto" not in listing, (
+    assert "flex: none" in _body(LAZY, ".ocr-regions > :not(.hidden)") and "overflow-y: auto" not in listing, (
         "the list is a second scroller again: the sections above crush it to 0 px at laptop heights"
     )
 
 
-def test_the_actions_stay_in_reach_on_the_stuck_ground_recipe():
-    foot = _body(LAZY, ".ocr-card .ocr-regions-foot")
-    assert "position: sticky" in foot and "bottom: 0" in foot
-    start = RECIPE.index("@supports (container-type: scroll-state)")
-    assert ".ocr-card .ocr-regions-foot" in RECIPE[start : start + 4000]
+def test_the_actions_stay_in_reach_outside_the_scroller():
+    """They stuck to the column's foot, a second bar of actions, until 2026-12-22; now they are in
+    the one tool row (the thumb bar on a phone), which the column's scroll never moves."""
+    html = (ROOT / "frontend/surfaces/ocr.html").read_text(encoding="utf-8")
+    column = html.index('class="ocr-regions"')
+    for ident in ("ocr-read-split", "ocr-copy-all", "ocr-to-chat", "ocr-save-split"):
+        assert html.index(f'id="{ident}"') < html.index('class="ocr-panes"') < column, ident

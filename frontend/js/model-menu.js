@@ -269,7 +269,22 @@
   //: read, then the menu is drawn again in the picker's shape.
   function decorateModelMenu(menu, select, opener) {
     const rows = [...menu.querySelectorAll(":scope > .select-option")];
-    if (!rows.length) return;
+    //: No model to search (a stand-in and sentinels): the plain list says it, with a way to connect one.
+    menu.classList.toggle("model-menu", rows.some((row) => row.dataset.value && !row.dataset.value.startsWith("__")));
+    if (!menu.classList.contains("model-menu")) {
+      if (modelStatus?.ollama_running === false && rows.length === 1) {
+        const connect = rows[0].cloneNode();
+        connect.classList.remove("is-chosen");
+        connect.removeAttribute("aria-selected");
+        connect.textContent = "Connect a model";
+        connect.addEventListener("click", () => {
+          closeActionMenus();
+          openSettingsModal("models");
+        });
+        menu.append(connect);
+      }
+      return;
+    }
     const fresh = menu.classList.contains("hidden");
     const kept = fresh ? "" : menu._modelQuery || "";
     const state = {
@@ -291,7 +306,6 @@
     const search = modelMenuSearch(state);
     state.input.value = kept;
     state.input.addEventListener("input", () => (menu._modelQuery = state.input.value));
-    menu.classList.add("model-menu");
     menu.replaceChildren(search, state.body);
     state.render();
     if (!menu.dataset.modelKeys) {

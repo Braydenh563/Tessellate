@@ -54,6 +54,6 @@ fillBatchMore.run = (host) => {
 function batchExport() {
   const ids = batchSelection();
   if (!ids.length) return;
-  downloadFromApi(`/export/markdown?ids=${ids.join(",")}`, `memorymap-${ids.length}-notes.zip`);
+  downloadExport("markdown", ids);
 }
 })();

@@ -33,15 +33,16 @@ from sqlalchemy.orm.attributes import set_committed_value
 from tessellate.core import crypto, events, sync_state, vault
 from tessellate.core.database import (
     Attachment,
+    Document,
     DocumentLink,
     Entry,
     EntryRevision,
-    Space,
     WhiteboardNode,
     impersonate_workspace,
 )
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import manager, manager_private, manager_purge, sync_facts, sync_keys
+from tessellate.entry import private_space  # noqa: F401  # its hook seals what lands in a private space here
+from tessellate.entry import import_spaces, manager, manager_private, manager_purge, sync_facts, sync_keys
 from tessellate.entry.sync_facts import iso as _iso, utc as _utc, when as _when
 
 FORMAT = 1
@@ -105,7 +106,7 @@ def note_state(session: Session, entry: Entry, device: str, mark: sync_facts.Mar
         "content": entry.content,
         "tags": events.tags_of(entry),
         "category": manager.category_name_for(session, entry),
-        "space": entry.workspace_id or "default",
+        **import_spaces.sent(session, entry.workspace_id),
         "is_private": bool(entry.is_private),
         "is_deleted": bool(entry.is_deleted),
         "deleted_at": _iso(entry.deleted_at),
@@ -190,11 +191,6 @@ def _find(session: Session, me: str, sid: str) -> Entry | None:
     return session.scalars(select(Entry).where(Entry.client_key == KEY_PREFIX + sid)).first()
 
 
-def _space(session: Session, item: dict) -> str:
-    """The note's own space if this notebook has one by that id, else the default."""
-    return item["space"] if session.get(Space, item["space"]) is not None else "default"
-
-
 def _set_state(session: Session, entry: Entry, item: dict) -> None:
     """Write the whole state; ciphertext stays ciphertext, sealed with this key when `sync_keys.opened` could."""
     entry.is_private = item["is_private"]  # first: the category's read flushes, and only a private row's tags are sealed
@@ -216,8 +212,7 @@ def _set_state(session: Session, entry: Entry, item: dict) -> None:
 
 
 def _create(session: Session, item: dict) -> None:
-    space = _space(session, item)
-    entry = Entry(content="", client_key=KEY_PREFIX + item["sid"], workspace_id=space)
+    entry = Entry(content="", client_key=KEY_PREFIX + item["sid"], workspace_id=import_spaces.land(session, item))
     session.add(entry)
     sync_facts.fill(entry, item, theirs=True, untouched=True)
     session.flush()
@@ -410,12 +405,13 @@ class _Match:
         return content if self.private else self.item.get("plain", content)
 
 
-def _hold_time(session: Session, entry: Entry, value: datetime | None) -> None:
+def _hold_time(session: Session, entry: Entry | Document, value: datetime | None) -> None:
     """The note's time as the sync says, not the moment it was applied. Written by itself after everything else:
     set together with a change to the row, a time equal to the one held is left out and the column's `onupdate`
     moves it."""
     session.flush()
-    session.execute(update(Entry.__table__).where(Entry.__table__.c.id == entry.id).values(updated_at=value))
+    table = entry.__table__
+    session.execute(update(table).where(table.c.id == entry.id).values(updated_at=value))
     set_committed_value(entry, "updated_at", value)
 
 
@@ -423,8 +419,8 @@ def _apply_one(session: Session, me: str, peer: str, item: dict, both: sync_keys
     entry = _find(session, me, item["sid"])
     key = both[1] if both else vault.key()
     if entry is None:
-        if item["is_private"] and key is None:
-            return "waiting"  # taken now it would stay sealed under the other computer's key
+        if (item["is_private"] and key is None) or import_spaces.closed(session, item):
+            return "waiting"  # taken now it would stay sealed under the other computer's key, or not be sealed at all
         _create(session, item)
         return "applied"
     match = _Match(session, entry, item, (me, peer, key))

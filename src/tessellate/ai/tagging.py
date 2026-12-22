@@ -28,6 +28,7 @@ and "university" (the Study bug). Measured on `tests/fixtures/tagging/`
 
 from __future__ import annotations
 
+import itertools
 import json
 import logging
 import re
@@ -36,7 +37,7 @@ from dataclasses import dataclass
 from sqlalchemy import or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.ai import filing_decision, lexical_filing
+from tessellate.ai import filing_decision, filing_noise, lexical_filing, plain_words
 from tessellate.ai.lexical_filing import clean, tokens
 from tessellate.ai.tag_stem import stem
 
@@ -118,6 +119,12 @@ _FEELING = re.compile(
 #: #social tag is backed by when the notebook has no such words in the note.
 _COMPANY = re.compile(r"\bwith\s+([A-Z][a-z]{2,})(?:\s+and\s+([A-Z][a-z]{2,}))?")
 _COMPANY_TAGS = {"friends", "friend", "social", "people"}
+#: The pack files kin under one topic with friends; a note about Mum is not #friends.
+_FRIENDS = frozenset(stem(word) for word in ("friend", "friends"))
+_KIN = frozenset(
+    "mum mom mother dad father parents parent sister brother aunt uncle nan nana grandma grandpa granny son daughter wife husband "
+    "cousin niece nephew birthday anniversary family".split()
+)
 #: A word long enough to be read as a slip of a tag's word.
 _SLIP_WORD = re.compile(r"[A-Za-z]{4,}")
 
@@ -144,6 +151,16 @@ def _purpose_grounds(tag: str, content: str, raw: str | None = None) -> list[str
     return found or _lexicon_grounds(tag, raw if raw is not None else content)
 
 
+def _topic_hits(own: str) -> dict[str, list[str]]:
+    """The pack's topics the cleaned note names, a word in another sense left out; the plants of a garden job are
+    not its cooking ("aphids on the peppers")."""
+    from tessellate.ai import note_shape, taxonomy
+
+    hits = taxonomy.topic_hits(filing_noise.without_senses(own))
+    shape = note_shape.shape_of(own)
+    return {topic: said for topic, said in hits.items() if topic != "Cooking"} if shape and shape[0] == "Gardening" else hits
+
+
 def grounds(
     tag: str, content: str, hits: dict[str, list[str]] | None = None, note_stems: set[str] | None = None,
     own: str | None = None,
@@ -164,8 +181,10 @@ def grounds(
     named = taxonomy.name_topics(tag)
     if not named:
         return _purpose_grounds(tag, own, content)
-    hits = taxonomy.topic_hits(own) if hits is None else hits
+    hits = _topic_hits(own) if hits is None else hits
     found = list(dict.fromkeys(phrase for topic in named for phrase in hits.get(topic, ())))
+    if tag_stems(tag) & _FRIENDS:
+        found = [phrase for phrase in found if phrase not in _KIN]
     return found or _lexicon_grounds(tag, content)
 
 
@@ -178,22 +197,37 @@ def reason(
     on one note cleans and stems the text once, not once a tag (L-world-class-20)."""
     found = grounds(tag, content, hits, note_stems, own)
     if not found:
-        return ""
+        text = clean(content) if own is None else own
+        #: A topic offered as a new tag is that topic by its own name ("vehicle-maintenance").
+        topic = next((said for name, said in _topic_hits(text).items() if _topic_tag(name) == tag), [])
+        said = _names_of(tag, text) or topic[:2]
+        return f"It mentions {filing_decision._quote_list(said)}." if said else ""
     quoted = filing_decision._quote_list(found[:2])
     if stems(tokens(" ".join(found))) <= tag_stems(tag):
         return f"It says {quoted}."
     return f"It mentions {quoted}."
 
 
+def _names_of(tag: str, own: str) -> list[str]:
+    """The word of the note that only names what `tag` does ("Kyoto" for #japan): why `suggest`'s related pass offered it."""
+    from tessellate.ai import related_terms
+
+    wanted = tag_stems(tag)
+    for found in _related_words(own):
+        near = related_terms.related(found.group(0)) if found.start() in _opening(own) else related_terms.close(found.group(0))
+        if any(stem(form) in wanted for word in near[:NEAREST_RELATED] for form in related_terms.forms(word)):
+            return [found.group(0)]
+    return []
+
+
 def grounded(content: str, tags: list[str], limit: int = TAG_LIMIT) -> list[str]:
     """`tags` (a model's or the notebook's) kept only where the note has a
     word for them, in order, at most `limit`."""
-    from tessellate.ai import taxonomy
 
     if not tags:
         return []
     own = clean(content)
-    hits = taxonomy.topic_hits(own)
+    hits = _topic_hits(own)
     note_stems = stems(tokens(own))
     return [tag for tag in tags if grounds(tag, content, hits, note_stems, own)][:limit]
 
@@ -213,11 +247,10 @@ class _Ask:
 def _read(content: str) -> _Ask:
     own = clean(content)
     words = tokens(own)
-    from tessellate.ai import taxonomy
 
     return _Ask(
         words=words, lead_stems=stems(tokens(lead(own))), note_stems=stems(words), content=own,
-        hits=taxonomy.topic_hits(own),
+        hits=_topic_hits(own),
     )
 
 
@@ -439,6 +472,8 @@ def _offer(session: Session, text: str, have: list[str], exclude_entry_id: int |
     return [vocab.spelled[key] for key in _choose(ask, vocab, ranked, own, have)[:limit]]
 
 
+#: The words that open a note, where it says what it is ("Dear diary").
+OPENING_WORDS = 3
 #: A word names a tag's word only through the first few words it is related to (nearest first).
 NEAREST_RELATED = 2
 
@@ -451,16 +486,35 @@ def _slip(word: str, known: set[str]) -> str | None:
     return None if folded and word.startswith(folded) and len(word) - len(folded) > 1 else folded
 
 
+def _opening(content: str) -> set[int]:
+    """Where the note's first words start."""
+    return {found.start() for found in itertools.islice(re.finditer(r"\w+", content), OPENING_WORDS)}
+
+
+def _related_words(content: str) -> list[re.Match]:
+    """The words of `content` that may name a tag they do not say: those that open it, a name and one of the family."""
+    from tessellate.ai import related_terms
+
+    opening = _opening(content)
+    return [
+        found for found in _SLIP_WORD.finditer(content)
+        if (word := found.group(0).lower()) not in plain_words.EVERYDAY
+        and (found.start() in opening or found.group(0)[0].isupper() or not _KIN.isdisjoint(related_terms.forms(word)))
+    ]
+
+
 def _slips_as_tags(content: str, docs: list, related: bool = False) -> str:
     """`content` with a slip of a tag's word read as that word: "Japn trip"
     is #japan's (L-general-182), by the same fold as a search word
     (`meaning.fold_typo`: never a word of the language or the person's own);
     and a word that only names what a tag's word names ("Kyoto trip" is
     #japan's, "Jogging" #running's) is read as that tag word
-    (`related_terms`, L-general-187), when `related`. The word that opens a note
-    also reads as the tag of the topic it is a term of ("Probability homework"
+    (`related_terms`, L-general-187), when `related`. The words that open a note
+    also read as the tag of the topic it is a term of ("Probability homework"
     is #statistics', L-general-432); a topic's term mid-line ("keep for the
-    warranty") names only what it is about, never the note."""
+    warranty") names only what it is about, never the note. Past the opening words only a name or
+    one of the family is read so ("the flight to Hiroshima" is #japan's, "my cousins" #family's): "food" in a budget and "paper" in the recycling are not what
+    those notes are about, and "Call the lender" is not a meeting (audit 2026-12-22)."""
     from tessellate.ai import related_terms
 
     known = {word for _id, doc in docs for tag in doc.tags for word in tag_words(tag)}
@@ -470,7 +524,8 @@ def _slips_as_tags(content: str, docs: list, related: bool = False) -> str:
     single = {word for _id, doc in docs for tag in doc.tags if len(tag_words(tag)) == 1 for word in tag_words(tag)}
     by_form = {form: word for form, word in by_form.items() if word in single}
 
-    opening = (_SLIP_WORD.search(content) or re.search(r"$", content)).start()
+    opening = _opening(content)
+    named = {found.start() for found in _related_words(content)} if related else set()
 
     def related_tag_word(word: str, opens: bool) -> str | None:
         if word in known or any(form in known for form in related_terms.forms(word)):
@@ -480,7 +535,7 @@ def _slips_as_tags(content: str, docs: list, related: bool = False) -> str:
 
     def read(found: re.Match) -> str:
         word = found.group(0)
-        folded = _slip(word.lower(), known) or (related and related_tag_word(word.lower(), found.start() == opening) or None)
+        folded = _slip(word.lower(), known) or (related_tag_word(word.lower(), found.start() in opening) if found.start() in named else None)
         return word if not folded else (folded.capitalize() if word[0].isupper() else folded)
 
     return _SLIP_WORD.sub(read, content)
@@ -541,10 +596,11 @@ def own_words(session: Session, content: str, taken: list[str]) -> list[str]:
     barred = _sensitive_words(content) | _common_words(session, said)
     words = [
         word for word in said
-        if word not in barred and _key(word) not in skip and not (stems([word]) & skip)
+        if word not in barred and word not in plain_words.EVERYDAY and _key(word) not in skip and not (stems([word]) & skip)
         and any(form.startswith(word[:4]) for form in lowered)
     ]
-    return sorted(words, key=lambda word: -said[word])
+    text = lexical_filing.clean(content).lower()
+    return [filing_noise.said_as(word, text) for word in sorted(words, key=lambda word: -said[word])]
 
 
 def _said_twice(content: str) -> dict[str, int]:
@@ -593,6 +649,10 @@ def _named_topics(content: str) -> dict[str, int]:
     return named
 
 
+def _topic_tag(topic: str) -> str:
+    return topic.casefold().replace(" ", "-")
+
+
 def new_topics(session: Session, content: str, taken: list[str]) -> list[str]:
     """Tags for the subjects `content` names (the pack's topics, in at least
     `NEW_TOPIC_PHRASES` different phrases, most phrases first) that the
@@ -606,7 +666,7 @@ def new_topics(session: Session, content: str, taken: list[str]) -> list[str]:
         scope = lexical_filing._scope(session)
         used = {_key(tag) for doc in lexical_filing._corpus_for(session).docs.values() if scope(doc) for tag in doc.tags}
     skip = used | {_key(tag) for tag in taken}
-    tags = [topic.casefold().replace(" ", "-") for topic in sorted(named, key=named.get, reverse=True)]
+    tags = [_topic_tag(topic) for topic in sorted(named, key=named.get, reverse=True)]
     return [tag for tag in tags if _key(tag) not in skip]
 
 

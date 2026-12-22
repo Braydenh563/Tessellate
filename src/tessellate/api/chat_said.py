@@ -29,7 +29,7 @@ from tessellate.api import chat_extra, chat_items, chat_pool_linked, chat_recent
 from tessellate.api.chat_cited import _closing_name
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _composed, _meta_event
 from tessellate.api.chat_meta import meta_event
-from tessellate.core import clock, deps, private_turn, question_seal, text_memo
+from tessellate.core import clock, deps, private_turn, question_seal, run_chat, text_memo
 from tessellate.core.config import user_now
 from tessellate.core.database import AskTurn
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -795,9 +795,7 @@ def _run_title(req) -> str:  # noqa: ANN001
     paste left on the question is not part of it."""
     if private_turn.active():
         return "Private chat"
-    asked = " ".join(str(getattr(req.body, "question", "") or "").split()).strip("\\'\" ")
-    if len(asked) > 60:
-        asked = asked[:59] + "…"
+    asked = run_chat.quoted(getattr(req.body, "question", ""))
     if req.skill:
         name = str(req.skill.get("name") or req.skill.get("title") or "a skill")
         return f"Running {name}" + (f": '{asked}'" if asked else "")

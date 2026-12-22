@@ -34,7 +34,7 @@ _SHAPES = (_DID, _WHO, _PROVIDER, _WHERE, _BEFORE, _WHICH_IN, _QUICKER, _CODE, _
 
 def _led(sentence: str, note_id: int, content: str, subject: str) -> tuple[str, int, str]:
     said = realise.shift_person(sentence).rstrip(".")
-    return f"{said[:1].upper()}{said[1:]}, {ask_focus._cited(note_id, content)}.", note_id, subject
+    return f"{ask_focus.opening(said)}, {ask_focus._cited(note_id, content)}.", note_id, subject
 
 
 def _has(text: str, word: str) -> bool:
@@ -87,7 +87,7 @@ def _where(m: re.Match, notes: list, now: datetime):  # noqa: ANN202
     for note_id, content, sentence in _rows(about):
         if (not verb or re.search(rf"\b{verb}", sentence, re.I)) and (place := ask_focus._place(sentence, now)):
             text, note, _ = _led(sentence, note_id, content, subject)
-            return f"{place[:1].upper()}{place[1:]}: {text}", note, subject
+            return f"{ask_focus.opening(place)}: {text}", note, subject
     return None
 
 

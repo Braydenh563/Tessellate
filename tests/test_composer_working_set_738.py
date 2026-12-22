@@ -15,6 +15,19 @@ def test_rows_drop_the_attribution_and_keep_every_line():
     assert ws.rows(ANSWER) == ["You applied to PwC on 3 December.", "You applied to Deloitte on 5 December.", "KPMG applications close on 15 January."]
 
 
+MISS = ("I couldn't find anything on kites. Do you remember roughly when you wrote it?\n\nSearch by meaning is off, so this read your words only; "
+        "turn it on in Settings, Search and index.\n\nThe model stopped before it could answer, so this is Atlas's answer from your notes.")
+
+
+def test_the_words_on_how_an_answer_was_made_are_no_rows():
+    assert ws.rows(MISS) == ["I couldn't find anything on kites.", "Do you remember roughly when you wrote it?"]
+
+
+def test_the_second_one_after_nothing_found_is_not_the_question_it_asked_back(client):
+    text = _ask_set._ask(client, "second one", [{"question": "What did I write about kites?", "answer": MISS}])["text"]
+    assert "roughly when" not in text and "The second one:" not in text, text
+
+
 def test_a_day_reads_in_either_order_and_rolls_to_the_next_year():
     today = date(2026, 12, 21)
     assert ws.when("closes on 15 January", today) == date(2027, 1, 15)

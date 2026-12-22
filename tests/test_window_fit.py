@@ -129,6 +129,8 @@ def _dotnet():
         "delegate": lambda fn: fn,
         "size": lambda w, h: _box(Width=w, Height=h),
         "rect": lambda x, y, w, h: _box(X=x, Y=y, Width=w, Height=h),
+        "point": lambda x, y: _box(X=x, Y=y),
+        "maximized": 2,
     }
 
 
@@ -426,3 +428,165 @@ def test_the_app_window_has_no_frameless_shadow_margin():
 
     assert window_fit.SHADOW is False
     assert inspect.getsource(launcher).count("shadow=window_fit.SHADOW") == 2
+
+
+# Leaving full screen (the owner's log, 2026-12-22, 200%) ---------------------
+
+#: Where Windows puts a maximised window on the owner's screen.
+MAXIMISED = (-13, -13, 2586, 1530)
+NORMAL_BOUNDS = (200, 100, 1800, 1200)
+
+
+class _StateForm(_Form):
+    """`_Form` with WinForms' window states and pywebview 6.2.1's toggle."""
+
+    def __init__(self, bounds=NORMAL_BOUNDS, state=0):
+        self._state, self.is_fullscreen, self.log = 0, False, []
+        super().__init__(bounds=bounds, minimum=(840, 752))
+        if state:
+            self.WindowState = state
+
+    def move(self, x, y, w, h):
+        super().move(x, y, w, h)
+        if self._state == 0:
+            self.RestoreBounds = self.Bounds
+
+    Bounds = property(lambda self: self._bounds, lambda self, v: self._set(v))
+
+    def _set(self, box):
+        self._bounds = box
+        if self._state == 0:
+            self.RestoreBounds = box
+
+    @property
+    def WindowState(self):  # noqa: N802
+        return self._state
+
+    @WindowState.setter
+    def WindowState(self, state):  # noqa: N802
+        if state == self._state:
+            return
+        self._state = state
+        self.log.append(state)
+        if state == 2:
+            self._bounds = _box(**dict(zip(("X", "Y", "Width", "Height"), MAXIMISED)))
+        elif state == 0:
+            self._bounds = self.RestoreBounds
+
+    def Invoke(self, delegate):  # noqa: N802
+        delegate()
+
+    def pywebview_toggle(self):
+        """`BrowserView.BrowserForm.toggle_fullscreen`, without the DWM calls."""
+        b = self.Bounds
+        if not self.is_fullscreen:
+            self.old_size = _box(Width=b.Width, Height=b.Height)
+            self.old_location = _box(X=b.X, Y=b.Y)
+            self.move(0, 0, 2560, 1600)
+            self.WindowState = 2
+            self.is_fullscreen = True
+        else:
+            self.WindowState = 0
+            self.is_fullscreen = False
+            self.move(self.old_location.X, self.old_location.Y, b.Width, b.Height)
+            self.move(self.old_location.X, self.old_location.Y, self.old_size.Width, self.old_size.Height)
+
+
+class _Dwm:
+    def __init__(self):
+        self.calls = []
+
+    def DwmSetWindowAttribute(self, handle, attribute, value, size):  # noqa: N802
+        self.calls.append((attribute, value._obj.value))
+
+
+def _full(form, dwm=None):
+    window = SimpleNamespace(native=form, toggle_fullscreen=form.pywebview_toggle)
+    return window_fit.fullscreen_toggle(
+        window, dwm=dwm or _Dwm(), user32=_User32Win(), work=lambda _u, _h: OWNER_WORK, dotnet=_dotnet
+    )
+
+
+def _xywh(box):
+    return box.X, box.Y, box.Width, box.Height
+
+
+def test_leaving_full_screen_from_maximised_stays_maximised_with_its_normal_bounds():
+    form, dwm = _StateForm(), _Dwm()
+    form.WindowState = 2
+    toggle = _full(form, dwm)
+    toggle()
+    assert form.is_fullscreen
+    toggle()
+    assert form.WindowState == 2 and not form.is_fullscreen
+    assert _xywh(form.RestoreBounds) == NORMAL_BOUNDS
+    form.WindowState = 0  # the owner's restore-down
+    assert _xywh(form.Bounds) == NORMAL_BOUNDS
+    # No animated second jump: transitions off around the leave, then back on.
+    assert dwm.calls == [(3, 1), (3, 0)]
+
+
+def test_leaving_full_screen_from_normal_goes_back_to_its_own_bounds():
+    form = _StateForm()
+    toggle = _full(form)
+    toggle()
+    toggle()
+    assert form.WindowState == 0 and _xywh(form.Bounds) == NORMAL_BOUNDS
+
+
+def test_oversized_normal_bounds_are_not_kept_through_full_screen():
+    form = _StateForm(bounds=MAXIMISED)
+    toggle = _full(form)
+    toggle()
+    toggle()
+    assert form.Bounds.Width <= 2560 and form.Bounds.Height <= 1504
+
+
+def test_a_window_with_no_winforms_form_just_toggles():
+    calls = []
+    window = SimpleNamespace(native=None, toggle_fullscreen=lambda: calls.append(1))
+    window_fit.fullscreen_toggle(window)()
+    assert calls == [1]
+
+
+@pytest.mark.parametrize(
+    "bounds, healed", [(MAXIMISED, True), ((0, 0, 3000, 900), False), (NORMAL_BOUNDS, False)]
+)
+def test_a_window_restored_to_more_than_the_work_area_is_brought_back(caplog, bounds, healed):
+    caplog.set_level(logging.INFO, logger=window_fit.logger.name)
+    clock, form = _Clock(), _StateForm(state=2)
+    watch = _watch(form, _User32Win(), clock)
+    form.run_queued()
+    form.RestoreBounds = _box(**dict(zip(("X", "Y", "Width", "Height"), bounds)))
+    form.WindowState = 0
+    _settle(watch, clock, _xywh(form.Bounds))
+    form.run_queued()
+    assert (_xywh(form.Bounds) != bounds) is healed
+    if healed:
+        assert form.Bounds.Width <= 2560 and form.Bounds.Height <= 1504
+
+
+def test_a_normal_window_the_owner_stretched_is_left_alone():
+    clock, form = _Clock(), _StateForm()
+    watch = _watch(form, _User32Win(), clock)
+    form.move(*MAXIMISED)
+    _settle(watch, clock, MAXIMISED)
+    form.run_queued()
+    assert _xywh(form.Bounds) == MAXIMISED
+
+
+def test_the_desktop_window_registers_the_fitted_full_screen_toggle():
+    import tessellate.__main__ as launcher
+
+    assert "window_fit.fullscreen_toggle(window)" in inspect.getsource(launcher)
+
+
+def test_a_restored_event_that_runs_late_does_not_forget_maximised():
+    import tessellate.__main__ as launcher
+
+    events = SimpleNamespace(maximized=_Event(), restored=_Event(), minimized=_Event())
+    window = SimpleNamespace(events=events, native=SimpleNamespace(WindowState=2))
+    launcher._track_window_state(window)
+    for handler in events.maximized.handlers + events.restored.handlers:
+        handler()
+    assert launcher._WINDOW_MEMORY[id(window)]["maximised"] is True

@@ -19,7 +19,7 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
 from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, composer_plan_kinds as plan_kinds, question_noise, realise, recognise, study
-from tessellate.ai import open_work, recognise_questions, recognise_windows
+from tessellate.ai import act_registry, open_work, recognise_questions, recognise_windows
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import composer_day_part as day_part
@@ -721,9 +721,8 @@ def _until(ctx: Ctx, subject: str) -> Reply | None:
     today = ctx.now.date()
     far = today + timedelta(days=900)
     found, _o = events(ctx, today, far)
-    #: The shared ranker orders the events by their note (audit 1029 rank 18):
-    #: the note titled as the subject, then the one that defines it, keep
-    #: their place; reminders and the rest stay in date order.
+    #: The shared ranker orders the events by their note (audit 1029 rank 18): the note titled as the subject, then
+    #: the one that defines it, keep their place; reminders and the rest stay in date order.
     by_id = {n.get("id"): n for n in ctx.notes}
     found = note_rank.lead_by(found, subject, lambda e: by_id.get(e.note_id) or {"content": ""})
     ev = event_fit.counting_down_to(found, wanted, today)
@@ -813,16 +812,21 @@ def _part_asked(ctx: Ctx, win, text: str) -> Reply | None:  # noqa: ANN001
     return _part_of_day(ctx, win[0], part) if part else None
 
 
+def _due_about(ctx: Ctx, win, subject: set[str], today: date) -> Reply | None:  # noqa: ANN001
+    """The dated items of a kind ("birthdays"), or that name a thing ("the car") when a reminder does; else the notes' to answer."""
+    if subject <= _KIND_STEMS:
+        return _meetings_ahead(ctx, today) if {_KIND_OF[k] for k in subject} == {"meeting"} else _kind_due(ctx, _kind_stems(subject), today)
+    kept = [e for e in events(ctx, *(win[:2] if win else (today, today + timedelta(days=366))))[0] if subject <= _stems(e.text)]
+    return Reply("\n".join([due_lines.about_head(kept), *_grouped(kept, today)]), cites=due_lines.cites(kept)) if any(e.kind == "reminder" for e in kept) else None
+
+
 def _due_reply(ctx: Ctx, text: str, today: date) -> Reply | None:
     if schedule := _SCHEDULE.match(text):
         return _meetings_ahead(ctx, today) if schedule.group("meet") else _due(ctx, ahead_default(today))
     win = window(text, today)
     leftover = _subject_stems(text, win) - plan_kinds.LIST_STEMS
-    kind = leftover & _KIND_STEMS
-    if kind and leftover == kind and not ctx.open_ids:
-        return _meetings_ahead(ctx, today) if {_KIND_OF[k] for k in kind} == {"meeting"} else _kind_due(ctx, _kind_stems(kind), today)
-    if leftover or (win is None and ctx.open_ids):
-        return None  # a subject, or "what is the deadline?" with a note open: the notes' (composer_open)
+    if leftover or (win is None and ctx.open_ids):  # with a note open, "what is the deadline?" is the notes' (composer_open)
+        return None if ctx.open_ids else _due_about(ctx, win, leftover, today)
     #: A bare "coming up" names no day: it is the one default window (Z27), though `window` reads it as seven days.
     named = win if win and win[2] != "coming up" else None
     return _part_asked(ctx, win, text) or _due(ctx, named or ahead_default(today), agenda=not _DUE_PATH.search(text), due_only=bool(due_lines.DUE_ONLY.match(text)))
@@ -1029,7 +1033,8 @@ def answer(ctx: Ctx) -> Reply | None:
 
 def _answer_text(ctx: Ctx, text: str) -> Reply | None:
     #: "schedule a reminder" or "a study session for Saturday at 2pm" starts one; it is not a plan to lay out (INBOX 1668 a, L-chat-464).
-    if reminder_parser.canonical_ask(text) != text or reminder_parser.session_ask(text):
+    #: "schedule lunch with Priya on Thursday at 1pm" puts one thing in the calendar (b1, 2026-12-22).
+    if reminder_parser.canonical_ask(text) != text or reminder_parser.session_ask(text) or act_registry.schedules(text):
         return None
     today = ctx.now.date()
     if _BARE_ON.match(text):

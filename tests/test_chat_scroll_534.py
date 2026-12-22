@@ -178,3 +178,56 @@ console.log(JSON.stringify(out));
         "hiddenOverflowIgnored": "0",
         "wheelDownInCode": "1",
     }
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_pane_the_app_shrinks_is_not_the_reader_leaving():
+    """Stop folds the run: the browser moves the pane up with it, then the Resume row grows it past the slack."""
+    source = with_pieces("chat-agent.js")
+    code = _between(source, "const SCROLL_STICK_SLACK", "//: **The \"still writing\" pill")
+    script = (
+        code
+        + """
+let chatController = null;
+globalThis.performance = { now: () => 9000 };
+function pane() {
+  const listeners = {};
+  return {
+    dataset: {}, scrollHeight: 900, scrollTop: 0, clientHeight: 300,
+    addEventListener(type, fn) { (listeners[type] = listeners[type] || []).push(fn); },
+    move(top, height) { this.scrollTop = top; this.scrollHeight = height; listeners.scroll.forEach((fn) => fn({})); },
+  };
+}
+const out = [];
+const a = pane(); keepAtBottom(a); a.move(600, 900);
+a.move(560, 960); out.push(a.dataset.stuck);
+a.move(660, 960); a.move(500, 960); out.push(a.dataset.stuck);
+console.log(JSON.stringify(out));
+"""
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == ["1", "0"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_following_an_answer_forgets_the_place_the_chat_was_left_at():
+    """Asked from halfway up and left mid-answer, a chat reopened at the old place, the new answer out of sight."""
+    source = with_pieces("chat-agent.js")
+    code = _between(source, "const CHAT_POSITIONS_KEY", "// Scroll to the bottom, unless")
+    script = (
+        """
+let kept = { 7: { top: 0, at: 1 } }, chatStreaming = {}, chatConv = { id: 7 };
+const prefs = { json: () => kept, set: (key, value) => { kept = JSON.parse(value); } };
+globalThis.setTimeout = (fn) => (fn(), 0); globalThis.clearTimeout = () => {};
+"""
+        + code
+        + """
+const out = [];
+noteChatPosition({ scrollTop: 40 }, false); out.push(kept[7]?.top);
+noteChatPosition({ scrollTop: 900 }, true); out.push(kept[7]?.top ?? null);
+chatStreaming = null; noteChatPosition({ scrollTop: 40 }, false); out.push(kept[7]?.top);
+console.log(JSON.stringify(out));
+"""
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [0, None, 40]

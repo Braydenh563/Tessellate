@@ -31,6 +31,7 @@ from tessellate.ai import promises_read as read
 from tessellate.ai.promises_read import MINE, THEIRS, Line, who_key
 from tessellate.ai.study import note_title
 from tessellate.core import clock, config
+from tessellate.core.listing import listed
 from tessellate.repo import promises as rows
 
 STATES = ("open", "quiet", "settled", "dropped")
@@ -74,6 +75,18 @@ class Promise:
     dropped: bool = False
     mark: str | None = None
     n: int = 0  # its place in the order they were made
+    others: list[str] = field(default_factory=list)  # who else it is with: "Gene and Jayden"
+    part_done: dict[str, Said] = field(default_factory=dict)  # whose part a note says is done
+
+    @property
+    def everyone(self) -> list[str]:
+        return [self.person, *self.others]
+
+    @property
+    def owing(self) -> list[str]:
+        """Who it is still with: all of them, less those whose part is done. Closed, it is everyone's again."""
+        left = [key for key in self.everyone if key not in self.part_done]
+        return left if left and not self.settled_by else self.everyone
 
     @property
     def id(self) -> str:
@@ -104,6 +117,11 @@ class Promise:
         return next((s.line.due for s in reversed(self.said) if s.line.due), None)
 
     @property
+    def guess(self) -> bool:
+        """Whether `due` was read from the kind of thing it is ("a christmas present"), not from a day named."""
+        return next((s.line.guess for s in reversed(self.said) if s.line.due), False)
+
+    @property
     def notes(self) -> int:
         return len({s.entry_id for s in self.said})
 
@@ -128,7 +146,10 @@ def key_of(quote: str) -> str:
 class _People:
     """One key per person. "Priya" is Priya Nair when hers is the only full name that starts so."""
 
-    def __init__(self, names: Iterable[str]) -> None:
+    def __init__(self, names: Iterable[str], same: dict[str, str] | None = None) -> None:
+        #: Each other name's key and the person's own, and how that person's name is written.
+        self.same = {who_key(other): who_key(name) for other, name in (same or {}).items()}
+        self._main = {who_key(name): name for name in (same or {}).values()}
         self.known = {who_key(name) for name in names}
         self.known |= {key.split()[0] for key in self.known if " " in key}
         self._full: dict[str, set[str]] = {}
@@ -141,11 +162,11 @@ class _People:
             self._full.setdefault(key.split()[0], set()).add(key)
 
     def meet(self, line: Line) -> None:
-        for name in (*line.people, *([line.who] if line.who else [])):
+        for name in (*line.people, *line.names):
             self._add(who_key(name))
 
     def key(self, name: str) -> str:
-        key = who_key(name)
+        key = self.same.get(who_key(name), who_key(name))
         full = self._full.get(key, set())
         return next(iter(full)) if len(full) == 1 else key
 
@@ -156,10 +177,16 @@ class _People:
         return key
 
     def name(self, key: str) -> str:
-        """As the notes most often write them."""
+        """As the notes most often write them; somebody with other names, by their own."""
+        if key in self._main:
+            return self._main[key]
         spelt = self._spelt.get(key)
         name = spelt.most_common(1)[0][0] if spelt else key.title()
         return name[0].upper() + name[1:]
+
+    def called(self, key: str) -> list[str]:
+        """Every name a person's key is said by."""
+        return [self.name(key), *(other for other, own in self.same.items() if own == key)]
 
 
 # -- the replay ----------------------------------------------------------------
@@ -217,18 +244,18 @@ def _taken_back(promise: Promise, line: Line) -> bool:
     return bool(line.who) and promise.side == MINE and line.what in _TOOK and promise.what.startswith("Give back")
 
 
-def _kept(promise: Promise, line: Line, person: str, people: _People) -> bool:
+def _kept(promise: Promise, line: Line, persons: list[str], people: _People) -> bool:
     """Whether a sentence that says something happened settles this promise."""
-    if person and person != promise.person:
+    if persons and not set(persons) & set(promise.owing):
         return False
     about = _about(promise, line)
     if line.side and line.side != promise.side:
         return about and _taken_back(promise, line)
     if not _done(promise, line):
         return False
-    if person:
+    if persons:
         return about or _named_by_the_deed(promise, line)
-    if promise.person in {people.key(name) for name in line.people}:
+    if set(promise.owing) & {people.key(name) for name in line.people}:
         return about
     #: Nobody is named at all: every word of the promise has to be there, and more than one of them.
     return any(len(s.line.words) > 1 and s.line.words <= line.words for s in promise.said if s.line.words)
@@ -251,29 +278,35 @@ class _Live:
         self._words: dict[str, dict[int, Promise]] = {}
 
     def add(self, promise: Promise, line: Line) -> None:
-        self._with.setdefault((promise.side, promise.person), {})[promise.n] = promise
+        for person in promise.owing:
+            self._with.setdefault((promise.side, person), {})[promise.n] = promise
         for word in line.words:
             self._words.setdefault(word, {})[promise.n] = promise
 
+    def leave(self, promise: Promise, person: str) -> None:
+        self._with.get((promise.side, person), {}).pop(promise.n, None)
+
     def drop(self, promise: Promise) -> None:
-        self._with.get((promise.side, promise.person), {}).pop(promise.n, None)
+        for person in promise.everyone:
+            self.leave(promise, person)
         for said in promise.said:
             for word in said.line.words:
                 self._words.get(word, {}).pop(promise.n, None)
 
-    def again(self, line: Line, side: str, person: str) -> Promise | None:
+    def again(self, line: Line, side: str, persons: list[str]) -> Promise | None:
         """The newest promise of one person this sentence raises again. "Still waiting on Tom" is about whatever he
         already owes."""
-        held = self._with.get((side, person), {})
+        held = {n: p for person in persons for n, p in self._with.get((side, person), {}).items()}
         near = held if not line.words else {n for word in line.words for n in self._words.get(word, ()) if n in held}
         return next((held[n] for n in sorted(near, reverse=True) if _matches(held[n], line)), None)
 
-    def could_settle(self, line: Line, person: str) -> list[Promise]:
+    def could_settle(self, line: Line, persons: list[str]) -> list[Promise]:
         """What a sentence that says something happened could be about."""
         if line.words:
             near = {n: p for word in line.words for n, p in self._words.get(word, {}).items()}
-            return [p for p in near.values() if not person or p.person == person]
-        return [p for side in (MINE, THEIRS) for p in self._with.get((side, person), {}).values()]
+            return [p for p in near.values() if not persons or set(persons) & set(p.owing)]
+        found = {n: p for person in persons or [""] for side in (MINE, THEIRS) for n, p in self._with.get((side, person), {}).items()}
+        return list(found.values())
 
 
 class Ledger:
@@ -287,7 +320,7 @@ class Ledger:
         self._hand = {entry_id for entry_id, _ in self._marks}
         self._notes = {}
         self.promises: list[Promise] = []
-        self.people = _People(rows.people(session))
+        self.people = _People(rows.people(session), rows.same_people(session))
         self._replay(self._read(rows.notes(session, space)))
         for promise in self.promises:
             self._mark(promise, None)
@@ -317,40 +350,59 @@ class Ledger:
         live = _Live()
         marked: dict[tuple[str, str], dict[int, Promise]] = {}
         for one, archived in said:
-            line = one.line
-            if line.kind == "keeps":
+            if one.line.kind == "keeps":
                 self._settle(live, one)
-                continue
-            if archived:
-                continue  # an archived note asks for nothing, and what it says was done was done
-            key = (line.side, self.people.spell(line.who))
-            for promise in list(marked.get(key, {}).values()):
-                self._mark(promise, one.at)
-                if promise.closed:
-                    live.drop(promise)
-            promise = live.again(line, *key)
-            if promise is not None:
-                promise.said.append(one)
-            elif line.kind == "makes":
-                promise = Promise(line.side, key[1], [one], n=len(self.promises))
-                self.promises.append(promise)
-            else:
-                continue
-            live.add(promise, line)
-            if one.entry_id in self._hand:
-                marked.setdefault(key, {})[promise.n] = promise
-            if line.box:
-                promise.settled_by, promise.evidence, promise.settled_at = "tick", one, one.at
+            elif not archived:  # an archived note asks for nothing, and what it says was done was done
+                self._say(live, marked, one)
+
+    def _say(self, live: _Live, marked: dict, one: Said) -> None:
+        """One sentence that asks for something: a new promise, or an old one said again."""
+        line = one.line
+        persons = list(dict.fromkeys(self.people.spell(name) for name in line.names))
+        keys = [(line.side, person) for person in persons]
+        for promise in [p for key in keys for p in marked.get(key, {}).values()]:
+            self._mark(promise, one.at)
+            if promise.closed:
                 live.drop(promise)
+        promise = self._heard(live, one, persons)
+        if promise is None:
+            return
+        live.add(promise, line)
+        if one.entry_id in self._hand:
+            for key in keys:
+                marked.setdefault(key, {})[promise.n] = promise
+        if line.box:
+            promise.settled_by, promise.evidence, promise.settled_at = "tick", one, one.at
+            live.drop(promise)
+
+    def _heard(self, live: _Live, one: Said, persons: list) -> Promise | None:
+        """The promise `one` is about: the live one said again, or a new one where the sentence makes one."""
+        line = one.line
+        promise = live.again(line, line.side, persons)
+        if promise is not None:
+            promise.said.append(one)
+            if line.kind == "makes":
+                promise.others.extend(p for p in persons if p not in promise.everyone)
+        elif line.kind == "makes":
+            promise = Promise(line.side, persons[0], [one], n=len(self.promises), others=persons[1:])
+            self.promises.append(promise)
+        return promise
 
     def _settle(self, live: _Live, one: Said) -> None:
-        person = self.people.key(one.line.who) if one.line.who else ""
-        for promise in live.could_settle(one.line, person):
-            if not _kept(promise, one.line, person, self.people):
+        persons = [self.people.key(name) for name in one.line.names]
+        for promise in live.could_settle(one.line, persons):
+            if not _kept(promise, one.line, persons, self.people):
                 continue
             state, at = self._marked(promise)
             if state == "open" and at is not None and at >= one.at:
                 continue  # it was said not to be: only a newer note settles it
+            #: What I owe two people is a thing each: "bought Gene's present" leaves Jayden's to buy. What two
+            #: people owe me is one thing, and either of them can bring it.
+            if promise.side == MINE and persons and set(promise.owing) - set(persons):
+                for person in set(persons) & set(promise.owing):
+                    promise.part_done[person] = one
+                    live.leave(promise, person)
+                continue
             promise.settled_by, promise.evidence, promise.settled_at = "note", one, one.at
             live.drop(promise)
 
@@ -380,7 +432,7 @@ class Ledger:
         found = [
             p
             for p in self.promises
-            if p.state(self.today) == state and (side is None or p.side == side) and (person is None or p.person == person)
+            if p.state(self.today) == state and (side is None or p.side == side) and (person is None or person in p.owing)
         ]
         if state in ("settled", "dropped"):
             return sorted(found, key=lambda p: (p.settled_at or p.last), reverse=True)
@@ -397,11 +449,20 @@ class Ledger:
         """What is open with anybody `text` names, to have to hand before meeting them."""
         said = " ".join(re.findall(r"[^\W_]+", text.casefold()))
         words = f" {said} "
-        keys = {p.person for p in self.promises if f" {p.person} " in words or f" {self.people.name(p.person).casefold()} " in words}
-        return [p for side in (MINE, THEIRS) for p in self.of("open", side) if p.person in keys]
+        everyone = {key for p in self.promises for key in p.owing}
+        keys = {key for key in everyone if any(f" {name.casefold()} " in words for name in (key, *self.people.called(key)))}
+        return [p for side in (MINE, THEIRS) for p in self.of("open", side) if keys & set(p.owing)]
 
     def title(self, entry_id: int) -> str:
         return note_title(self._notes[entry_id].content, size=60)
+
+    def names(self, keys: list[str]) -> str:
+        """"Gene", "Gene and Jayden", "Gene, Jayden and Sam"."""
+        said = [self.name(key) for key in keys]
+        return listed(said)
+
+    def name(self, key: str) -> str:
+        return self.people.name(key)
 
     def as_json(self, promise: Promise) -> dict:
         due = promise.due
@@ -414,7 +475,10 @@ class Ledger:
         return {
             "id": promise.id,
             "side": promise.side,
-            "person": {"key": promise.person, "name": self.people.name(promise.person)},
+            "person": {"key": promise.owing[0], "name": self.names(promise.owing)},
+            "people": [{"key": key, "name": self.name(key)} for key in promise.owing],
+            "done_for": [{"name": self.name(key), **self._quoted(said)} for key, said in promise.part_done.items()] if not promise.settled_by else [],
+            "guess": promise.guess,
             "what": promise.what,
             "state": promise.state(self.today),
             "said": [self._quoted(s) for s in promise.said],
@@ -461,8 +525,8 @@ def listing(session: Session, state: str = "open", person: str = "", *, limit: i
     state, and `people` everyone in this state with how many are between you."""
     book = ledger(session)
     here = {MINE: book.of(state, MINE), THEIRS: book.of(state, THEIRS)}
-    between = Counter(p.person for side in here.values() for p in side)
-    kept = {side: [p for p in found if not person or p.person == person] for side, found in here.items()}
+    between = Counter(key for side in here.values() for p in side for key in p.owing)
+    kept = {side: [p for p in found if not person or person in p.owing] for side, found in here.items()}
     people = [{"key": key, "name": book.people.name(key), "count": count} for key, count in between.items()]
     return {
         **{side: [book.as_json(p) for p in found[offset : offset + limit]] for side, found in kept.items()},

@@ -258,10 +258,21 @@ def _archive_state(session: Session, args: dict, result: dict) -> str | None:
     return None
 
 
+def _names_kept(args: dict, result: dict) -> str | None:
+    """An other name given is among theirs, and one taken off is not."""
+    from tessellate.entry.people_names import folded
+
+    has = folded(args.get("name")) in {folded(n) for n in result["also_called"]}
+    wrong = {"nickname": not has, "unnickname": has}.get(str(args.get("action")), False)
+    return f"“{args.get('name')}” {'is still' if has else 'is not'} one of their names" if wrong else None
+
+
 def _contacts_edited(session: Session, args: dict, result: dict) -> str | None:
     """The contact it names is there (or gone, for a take-back), and a logged line is on it."""
     from tessellate.core.database import Contact, ContactInteraction
 
+    if "also_called" in result:
+        return _names_kept(args, result)
     taken = str(args.get("action")) in ("delete", "unlog")
     contact = _row(session, Contact, result.get("id"))
     if str(args.get("action")) == "delete":

@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import importlib
 from tessellate.core import clock
+from tessellate.entry import provenance
 import hashlib
 import io
 import logging
@@ -256,6 +257,7 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
                 category=meta.get("category") or None,
                 created=meta.get("created"),
                 path=name,
+                record={"is_private": True} if meta.get("private") else None,
             )
         )
     _attach_referenced(result.notes, files)
@@ -532,12 +534,14 @@ def _already_here(session, keys: list[str]) -> set[str]:  # noqa: ANN001
     from tessellate.core.database import Entry
 
     existing: set[str] = set()
+    live = select(Entry.source_path).where(Entry.is_deleted.is_(False))
     for at in range(0, len(keys), 500):
-        existing.update(
-            session.scalars(
-                select(Entry.source_path).where(Entry.source_path.in_(keys[at : at + 500]), Entry.is_deleted.is_(False))
-            ).all()
-        )
+        existing.update(session.scalars(live.where(Entry.source_path.in_(keys[at : at + 500]))).all())
+    #: A sealed note remembers a digest of its key, not the key (`provenance.sealed_path`).
+    hidden = {provenance.hidden_path(key): key for key in keys}
+    for stored in session.scalars(live.where(Entry.source_path.contains(provenance.SEALED_PATH, autoescape=True))):
+        if (key := hidden.get(provenance.path_key(stored))) is not None:
+            existing.add(key)
     return existing
 
 
@@ -588,8 +592,15 @@ def source_why(source_path: str | None, category: str) -> str:
     return f"It was kept under “{category}” in {label}." if label else ""
 
 
+def _scrub_if_sealed(session, made: list) -> None:  # noqa: ANN001
+    from tessellate.entry import manager_private
+
+    if any(entry.is_private for entry in made):
+        manager_private.scrub_private_leftovers(session)
+
+
 def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa: ANN001, ANN202
-    from tessellate.entry import manager
+    from tessellate.entry import manager, manager_private
 
     kept = "" if note.category else kept_under(note)
     entry = manager.create_entry(
@@ -619,6 +630,8 @@ def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa
     #: "Tomorrow" in a note from 2024 meant a day in 2024: the dated mentions
     #: are read once, on the day the note was written (`dates=False` above).
     manager.record_dates(session, entry)
+    if (note.record or {}).get("is_private"):
+        manager_private.set_private(session, entry, True)  # sealed before the first commit
     return entry
 
 
@@ -656,7 +669,7 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     `progress` (`export_folder.Progress`) is told every hundred notes and
     asked before each one whether to stop; every hundred notes are
     committed (and the rest at the end or on a stop), so a stop keeps what was written."""
-    from tessellate.entry import export_folder
+    from tessellate.entry import export_folder, private_tags
 
     progress = progress or export_folder.Progress()
     keys = [source_key(source, n.key) for n in notes]
@@ -668,28 +681,30 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     named: dict[str, set[str]] = {"people": set(), "places": set()}
     stopped = False
     attached = 0
-    for done, (note, key) in enumerate(zip(notes, keys), 1):
-        if progress.stopped is not None and progress.stopped():
-            stopped = True
-            break
-        if progress.step is not None and done % progress.every == 0:
-            progress.step(done, len(notes))
-        if key in existing or key in seen:
-            already += 1
-            continue
-        seen.add(key)
-        names = people_and_places(note.body)
-        entry = _make(session, note, key, names)
-        if note.files and uploads_dir is not None:
-            session.flush()  # the id the attachment rows point at
-            export_folder._write_attachments(session, entry, note, uploads_dir)
-            attached += len(note.files)
-        for kind, found in names.items():
-            named[kind].update(found)
-        ids.append(entry.id)
-        made.append(entry)
-        if done % progress.every == 0:
-            session.commit()  # in batches, not one fsync per note
+    with private_tags.forgetting_once(session):  # one look for shared tags, however many are private
+        for done, (note, key) in enumerate(zip(notes, keys), 1):
+            if progress.stopped is not None and progress.stopped():
+                stopped = True
+                break
+            if progress.step is not None and done % progress.every == 0:
+                progress.step(done, len(notes))
+            if key in existing or key in seen:
+                already += 1
+                continue
+            seen.add(key)
+            names = people_and_places(note.body)
+            entry = _make(session, note, key, names)
+            if note.files and uploads_dir is not None:
+                session.flush()  # the id the attachment rows point at
+                export_folder._write_attachments(session, entry, note, uploads_dir)
+                attached += len(note.files)
+            for kind, found in names.items():
+                named[kind].update(found)
+            ids.append(entry.id)
+            made.append(entry)
+            if done % progress.every == 0:
+                session.commit()  # in batches, not one fsync per note
     session.commit()
+    _scrub_if_sealed(session, made)
     return {"imported": len(ids), "already": already, "ids": ids, "entries": made, "stopped": stopped,
             "attachments": attached, "people": sorted(named["people"])[:50], "places": sorted(named["places"])[:50]}

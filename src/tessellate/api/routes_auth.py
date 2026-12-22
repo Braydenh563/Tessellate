@@ -18,6 +18,7 @@ import base64
 import hashlib
 import ipaddress
 import logging
+import os
 import re
 import secrets
 import threading
@@ -412,15 +413,22 @@ register_cache_reset(_clear_unlock_failures)
 
 
 def _client_key(request: Request | None) -> str:
-    """Who is guessing: the address uvicorn resolved for this connection.
+    """Who is guessing: the socket's peer, or the address a configured proxy forwards.
 
-    `request.client.host` already honours `--forwarded-allow-ips`, so a
-    proxy the operator trusts is seen through and one they do not is not;
-    nothing here reads a forwarding header itself, which is what would let a
-    guesser name a fresh address per request.
+    uvicorn trusts `X-Forwarded-For` from a loopback peer by default, so any
+    program here could name a fresh address per guess. An address it took from
+    the header has port 0: without `FORWARDED_ALLOW_IPS`, the one setting that
+    names a proxy, that caller is counted as this computer. An allowed host
+    name is not one.
     """
     if request is None or request.client is None:
         return "unknown"
+    if (
+        request.client.port == 0
+        and request.headers.get(netbind.FORWARDED_FOR)
+        and not os.environ.get("FORWARDED_ALLOW_IPS")
+    ):
+        return "127.0.0.1"
     return request.client.host or "unknown"
 
 

@@ -151,7 +151,8 @@ def test_the_empty_outline_speaks_of_the_file_it_is_in():
 
 def test_read_has_no_formatting_strip_and_its_lists_start_where_the_editor_draws_them():
     assert _hidden_in_read("#doc-toolbar")
-    assert re.search(r"#doc-preview > :is\(ul, ol\),\n#doc-preview li > :is\(ul, ol\) \{\s*padding-inline-start: var\(--space-8\)", LAZY)
+    for lists in (r"#doc-preview > ul,\n#doc-preview > ol", r"#doc-preview li > :is\(ul, ol\)"):
+        assert re.search(lists + r" \{\s*padding-inline-start: var\(--space-8\)", LAZY), lists
 
 
 def test_the_open_tab_is_in_sight():
@@ -211,7 +212,8 @@ def test_a_grids_columns_are_letters_and_its_switches_show_they_are_on():
 
 
 def test_an_html_file_has_one_html_download():
-    assert '$("doc-export-html")?.classList.toggle("hidden", type.ext === "html")' in _js("documents-file-kind.js")
+    #: The "Download as .html" row is gone for every type (audit c2), so the file's own download is the only one.
+    assert "doc-export-html" not in _js("documents-file-kind.js")
 
 
 def test_versions_that_open_alike_say_their_opening_once():

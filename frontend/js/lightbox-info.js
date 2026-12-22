@@ -127,6 +127,8 @@
       const value = lb.shownText();
       if (value && (await copyToClipboard(value, button)) && !button) toast(voiceLine("done", "Copied the text"));
     };
+    //: Correcting it is done beside the picture; the ⋯ row alone was found by nobody who was looking at the text.
+    const besideBtn = lb.actionBtn("ph:selection-all", "Correct the text beside the picture", () => lb.openBeside(), reading.head);
     const copyTextBtn = lb.actionBtn("ph:copy", "Copy this text", lb.copyText, reading.head);
     const unread = infoLine("muted lightbox-byline");
     //: The install offer belongs to the text it would read, so it lives in this block (extra-notice.js mounts in it).
@@ -134,11 +136,11 @@
     lb.readWithAiBtn = lb.actionBtn("ph:sparkle Read text with AI", "Read this text with a vision model", () => (lb.docPageCount ? lb.readWithAi() : lb.jobs(lb.items[lb.index]).vision()), reading.part);
     lb.readWithAiBtn.before(lb.infoText, bylineRow(infoByline, infoTextDelete), infoAltText, bylineRow(infoAltByline, infoAltDelete), unread, offer);
     lb.info.append(lb.infoFacts, pages.part, caption.part, reading.part);
-    return { pages, caption, reading, infoCaption, infoCaptionByline, describeBtn, infoByline, infoAltText, infoAltByline, infoTextDelete, infoAltDelete, copyTextBtn, unread, offer };
+    return { pages, caption, reading, infoCaption, infoCaptionByline, describeBtn, infoByline, infoAltText, infoAltByline, infoTextDelete, infoAltDelete, besideBtn, copyTextBtn, unread, offer };
   }
 
   function lightboxInfo(lb) {
-    const { pages, caption, reading, infoCaption, infoCaptionByline, describeBtn, infoByline, infoAltText, infoAltByline, infoTextDelete, infoAltDelete, copyTextBtn, unread, offer } = infoPanel(lb);
+    const { pages, caption, reading, infoCaption, infoCaptionByline, describeBtn, infoByline, infoAltText, infoAltByline, infoTextDelete, infoAltDelete, besideBtn, copyTextBtn, unread, offer } = infoPanel(lb);
 
     //: Which item the panel was last drawn for, so a page change can redraw it.
     lb.lightboxInfoItem = null;
@@ -185,6 +187,7 @@
       say(infoAltText, shown.alt);
       say(infoAltByline, shown.alt && item.altByline);
       copyTextBtn.classList.toggle("hidden", !shown.text);
+      besideBtn.classList.toggle("hidden", !shown.text || !(lb.docPageCount ? lb.lightboxOcrTarget : lb.canOpenBeside(item)));
       //: Not on a document's page: that text is the page's own `PageRead`, deleted from the workspace.
       const id = lb.mediaId(item);
       infoTextDelete.classList.toggle("hidden", shown.perPage || !id || !shown.text || !item.textSource);
@@ -235,7 +238,9 @@
     //: its id. Once per file per viewer, and where it is used (a scan of every note) only while the panel is open.
     const metaCache = new Map();
     async function rowOf(item) {
-      const url = await Promise.resolve(item.getUrl()).catch(() => "");
+      //: `about` is the file's address where what is drawn is a copy of it (a note's attachment is a blob, and its panel
+      //: held nothing but the picture's size).
+      const url = item.about || (await Promise.resolve(item.getUrl()).catch(() => ""));
       const media = /\/media\/([^/?#]+)/.exec(url || "")?.[1];
       const file = /\/files\/(\d+)(?:[/?#]|$)/.exec(url || "")?.[1];
       if (!media && !file) return null;
@@ -265,7 +270,9 @@
       };
       fill("caption", row.caption);
       fill("captionByline", lb.captionBylineFor(row));
-      if (source === "upload") fill("metaId", row.id);
+      //: The workspace takes either, by the file's own name (a note's picture is called what the note says of it).
+      fill(source === "upload" ? "metaId" : "attachmentId", row.id);
+      fill("ownName", row.original_name);
       if (!item.text) Object.assign(item, { text: readings.text, textSource: readings.textSource });
       fill("byline", readings.byline);
       if (!item.altText) Object.assign(item, { altText: readings.altText, altByline: readings.altByline, altSource: readings.altSource });

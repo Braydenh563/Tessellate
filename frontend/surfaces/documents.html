@@ -465,15 +465,6 @@
                   title="Download the diagram as a PNG picture"><i class="ph ph-file-png ph-lead" aria-hidden="true"></i> Download as .png</button>
                 <button id="doc-copy-picture" class="menu-item doc-dock-menu-item hidden" type="button"
                   title="Copy as picture" aria-description="Copy the diagram as a picture to paste into a note, a document or a chat"><i class="ph ph-image ph-lead" aria-hidden="true"></i> Copy as picture</button>
-                <!-- **One HTML file that needs nothing else**
-  (DOCUMENTS_PLAN Phase 7). Rendered in the browser from the
-  pane that is already rendered, with its images as data
-  URIs and a stylesheet of its own, because there is no
-  server-side markdown renderer here and the plan forbids
-  adding one. The glyph is the download arrow the app's
-  other four export actions use. -->
-                <button id="doc-export-html" class="menu-item doc-dock-menu-item" type="button"
-                  title="Download as HTML" aria-description="Download as one self-contained .html file, images and all"><i class="ph ph-file-html ph-lead" aria-hidden="true"></i> Download as .html</button>
                 <button id="doc-export-slides" class="menu-item doc-dock-menu-item" type="button"
                   title="Download as slides" aria-description="Download as a slide deck: each heading starts a slide, arrow keys move between them"><i class="ph ph-presentation-chart ph-lead" aria-hidden="true"></i> Download as slides</button>
                 <!-- **The markdown with its pictures beside it**
@@ -485,12 +476,8 @@
   on the server because the files are on the server. -->
                 <button id="doc-export-zip" class="menu-item doc-dock-menu-item" type="button"
                   title="Download as zip" aria-description="Download the markdown and its images as one zip"><i class="ph ph-file-zip ph-lead" aria-hidden="true"></i> Download with images (.zip)</button>
-                <!-- Word, written in the browser by the vendored docx library
-  (the documents Word module), loaded on the first press. -->
-                <button id="doc-export-docx" class="menu-item doc-dock-menu-item" type="button"
-                  title="Download as a Word .docx file"><i class="ph ph-file-doc ph-lead" aria-hidden="true"></i> Download as .docx</button>
                 <button id="doc-export-pdf" class="menu-item doc-dock-menu-item" type="button"
-                  title="Print or export as PDF" aria-description="Choose the format, page size, margins and style, then print or export"><i class="ph ph-file-pdf ph-lead" aria-hidden="true"></i> Print or export</button>
+                  title="Print or export as PDF" aria-description="PDF, Word, HTML, Markdown or plain text, with page size, margins and style"><i class="ph ph-file-pdf ph-lead" aria-hidden="true"></i> Print or export</button>
                 <!-- Asked for directly: "there should be the option to have
   the tool bar as a horizontal scroll or expanded." Expanded
   (wrapping) is the default because it is also what stops the

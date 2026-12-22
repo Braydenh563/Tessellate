@@ -4,7 +4,7 @@ and the writes each will make, approved once, then each step's diff after).
 
 A step the act registry reads (`acts.parse`) is previewed as its card says it,
 so the line is the exact change ("Tag 3 notes about the harbor with harbor").
-A step that names a write tool says which ("May change notes: tag_note"). A
+A step that names a write tool says which ("maybe tag a note"). A
 step that names neither says it reads; the model may still write in it, and
 every write it makes is listed under the step when it is done (`changes` on
 the step's `done` event) and goes on the undo bar.
@@ -20,7 +20,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, acts, commands
+from tessellate.ai import act_registry, acts, commands, tool_says
 from tessellate.ai.tools import WRITE_TOOLS
 from tessellate.core.database import UNCATEGORISED
 
@@ -36,7 +36,7 @@ def step_writes(session: Session, step: str, now: datetime) -> list[str]:
         card = planned.get("card")
         return [card["label"] if card else planned["line"]]
     named = sorted(set(_WORD.findall(step.lower())) & WRITE_TOOLS)
-    return [f"May change your notebook: {', '.join(named)}"] if named else []
+    return [f"maybe {' or '.join(tool_says.said(name) for name in named)}"] if named else []
 
 
 #: What a step that is an act is offered besides its own tools: the reads

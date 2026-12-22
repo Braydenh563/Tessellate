@@ -832,23 +832,7 @@ sheet-host[hidden] {
     border-radius: 0;
     border-width: 1px 0 0;
   }
-  /* Every control in the head and the toolbar a finger lands on. The toolbar
-     still scrolls sideways, which is the same answer the app gives every
-     overflowing strip, but each stop on it can now be hit. */
-  .sheet-card-page :is(.ocr-head, .ocr-toolbar) :is(button, summary, select, .checkbox-label) {
-    min-height: var(--target-min);
-  }
-  .sheet-card-page :is(.ocr-head, .ocr-toolbar) .icon-only {
-    min-width: var(--target-min);
-  }
-  /* And the track grows round them: `.ocr-head .seg` is `height:
-     var(--control-h)` (32px), so the 44px segments stood 6px below their
-     neighbours and 12px past their own track (`wbtopbar.js`, the OCR head at
-     390). */
-  .sheet-card-page .ocr-toolbar .seg-compact {
-    height: auto;
-    min-height: var(--target-min);
-  }
+
   .modal-overlay:not(.sheet-overlay) > .modal-card {
     max-height: min(96dvh, 100%);
   }
@@ -1183,6 +1167,16 @@ sheet-host[hidden] {
 }
 .chat-dock-more-toggles button {
   justify-content: center;
+}
+/* Its button is no box of its own here, so the Skills panel hung from the page's top edge, 185px out of sight. */
+.chat-dock-more-toggles .chat-skills-panel {
+  position: static;
+  order: 1;
+  grid-column: 1 / -1;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  box-shadow: none;
 }
 .chat-dock-more-voice > .chat-voice-slot,
 .chat-dock-more-tools ~ .chat-dock-more-model > .select-shell {

@@ -47,9 +47,9 @@ def test_the_constellation_reads_its_width_from_the_observer_entry():
     #: and the write falls back to `clientWidth` only when no entry reported one.
     js = frontend_text("dash-art.js")
     job = _between(js, "const sizeJob = {", "observeSize(holder, sizeJob);")
-    assert "contentRect.width" in job and "clientWidth" not in job
+    assert "contentRect" in job and "clientWidth" not in job
     resync = _between(js, "const resync = (reported) => {", "const sizeJob = {")
-    assert "reported ?? holder.clientWidth" in resync
+    assert "reported?.width ?? holder.clientWidth" in resync
 
 
 def test_a_closed_select_menu_builds_no_rows_at_boot():

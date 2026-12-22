@@ -23,6 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import arithmetic, lexical_filing, realise, recognise
+from tessellate.entry import people_names
 
 #: The row under the editor holds this many; more is a list nobody reads.
 LIMIT = 5
@@ -208,14 +209,14 @@ def _totals(text: str, quoted: list) -> Iterator[dict]:
             yield _total_offer(found, amounts, worked, said)
 
 
-def _names(session: Session, text: str, spans: list[recognise.Span]) -> list[tuple[int, int, str]]:
-    """(start, end, name) for each person or place the recogniser read and
-    each entity the notebook knows, found in `text` as whole words."""
+def _names(session: Session, text: str, spans: list[recognise.Span]) -> list[tuple[int, int, str, str]]:
+    """(start, end, said, name) for each person or place the recogniser read and each entity the notebook knows,
+    found in `text` as whole words. `name` is what the notebook calls the one `said` is an other name of."""
     low = text.lower()
-    seen: dict[str, tuple[int, int, str]] = {}
+    seen: dict[str, tuple[int, int, str, str]] = {}
     for span in spans:
         if span.kind in ("person", "place") and not span.rank:
-            seen.setdefault(span.text.lower(), (span.start, span.end, span.text))
+            seen.setdefault(span.text.lower(), (span.start, span.end, span.text, span.text))
     from tessellate.core.database import Entity
 
     for name in session.scalars(select(Entity.name).limit(5000)):
@@ -224,7 +225,12 @@ def _names(session: Session, text: str, spans: list[recognise.Span]) -> list[tup
             continue
         found = re.search(r"(?<!\w)" + re.escape(key) + r"(?!\w)", low)
         if found:
-            seen[key] = (found.start(), found.end(), text[found.start():found.end()])
+            seen[key] = (*found.span(), text[slice(*found.span())], text[slice(*found.span())])
+    for person in people_names.book(session).people:
+        hits = [(at, end) for other in person.others for at, end in people_names.spans(text, other)]
+        if hits and person.name.lower() not in seen:
+            at, end = min(hits)
+            seen[text[at:end].lower()] = (at, end, text[at:end], person.name)
     return sorted(seen.values())
 
 
@@ -232,19 +238,30 @@ def _links(session: Session, text: str, spans: list[recognise.Span], quoted: lis
     from tessellate.entry.manager_wiki import find_by_wiki_name
 
     linked = [(m.start(), m.end()) for m in _LINKED.finditer(text)]
-    for start, end, name in _names(session, text, spans):
+    for start, end, said, name in _names(session, text, spans):
         if _inside(start, end, quoted) or _inside(start, end, linked):
             continue
-        note = find_by_wiki_name(session, name)
+        note = find_by_wiki_name(session, name) or (find_by_wiki_name(session, said) if name != said else None)
         if note is None or note.id == entry_id:
             continue
         opening = re.sub(r"\s+", " ", (note.content or "").lstrip("# ").strip())[:48]
+        #: "[[Genevieve|Gen]]": the link goes to the note's own name and the sentence keeps its word.
+        link = f"[[{said}]]" if name == said or not find_by_wiki_name(session, name) else f"[[{name}|{said}]]"
         yield {
-            "kind": "link", "start": start, "end": end, "said": name,
-            "label": f"Link [[{name}]]",
+            "kind": "link", "start": start, "end": end, "said": said,
+            "label": f"Link {link}",
             "reason": f"A note opens with “{opening}”",
-            "value": {"replace": f"[[{name}]]", "entry_id": note.id},
+            "value": {"replace": link, "entry_id": note.id},
         }
+
+
+def _filed_by_person(session: Session, entry_id: int | None) -> bool:
+    """Whether the person chose this note's category: an edit then offers no other (audit 2026-12-22: 14 of 71 offers, none right)."""
+    from tessellate.core.database import Entry
+    from tessellate.entry import manager
+
+    entry = session.get(Entry, entry_id) if entry_id else None
+    return bool(entry and entry.user_filed) and manager.category_name_for(session, entry) != manager.UNCATEGORISED
 
 
 def _filing(session: Session, text: str, entry_id: int | None, category: str | None) -> list[dict]:
@@ -252,7 +269,7 @@ def _filing(session: Session, text: str, entry_id: int | None, category: str | N
     "File in X" where a save would file it (`decided`), else the two or three
     choices it waits on, each with the words that put it forward. Nothing once
     the person has picked one of them."""
-    if len(text.strip()) < FILING_MIN_CHARS:
+    if len(text.strip()) < FILING_MIN_CHARS or _filed_by_person(session, entry_id):
         return []
     call = lexical_filing.filing_call(session, text, exclude_entry_id=entry_id)
     if category and category in {name for name, _ in call.candidates}:

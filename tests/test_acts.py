@@ -14,7 +14,7 @@ from sqlalchemy import select
 
 from tessellate.ai import act_registry, acts, commands, help_chat
 from tessellate.core import chat_view
-from tessellate.core.database import Contact, ContactInteraction, Conversation, Document, Entry, EntryLink, Reminder, UserPreference, WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.database import Contact, ContactInteraction, Conversation, Document, Entity, Entry, EntryLink, Reminder, UserPreference, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.entry import manager
 from tessellate.repo import goals
 from tests._clock import pin_clock
@@ -83,6 +83,8 @@ def _state(session, categories: bool = False, by_name: bool = False) -> tuple:
     chats = tuple((c.id, c.title, c.pinned, c.folder or "") for c in session.scalars(select(Conversation).order_by(Conversation.id)))
     #: The contact acts (L-chat-1908): each contact and the lines logged on it.
     chats += tuple((c.id, c.name) for c in session.scalars(select(Contact).order_by(Contact.id))) + tuple((i.id, i.contact_id, i.text) for i in session.scalars(select(ContactInteraction).order_by(ContactInteraction.id)))
+    #: The nickname acts (w-nicknames-1222): the other names each person goes by.
+    chats += tuple((e.id, e.name, tuple(e.aliases)) for e in session.scalars(select(Entity).order_by(Entity.id)) if e.aliases)
     #: The settings the app acts reach (L-chat-390).
     #: Read as the app reads them, with their defaults: Undo writes the default back, which is the same setting.
     settings = tuple(deps.get_config().get_preference(k, d) for k, d in (("spelling_variant", "auto"), ("grammar_check", True), ("autonomous_tasks_enabled", False), ("desktop_companion", False), ("active_persona", "Atlas")))
@@ -181,6 +183,13 @@ def test_every_write_act_has_an_inverse_that_restores_the_notebook(client, sessi
     if act.intent == "contact_log":
         session.add(Contact(name="Sarah Lee"))
         session.commit()
+    if act.intent in ("contact_nickname", "contact_unnickname"):
+        #: Their person is there already: a first other name makes one, which Undo leaves with no other name.
+        her = Entity(name="Genevieve", kind="person", aliases=["Gen"] if act.intent == "contact_unnickname" else [])
+        session.add(her)
+        session.flush()
+        session.add(Contact(name="Genevieve", entity_id=her.id))
+        session.commit()
     if act.intent in ("topic_rename", "topic_merge"):
         #: The graph's topics (lane Q): three linked notes per tag make the glaze and kiln topics.
         for word in ("glaze", "kiln"):
@@ -243,7 +252,7 @@ def test_the_capability_line_is_the_registry_said():
 def test_the_guide_topic_is_generated_from_the_registry():
     #: The chat-list sentences are in the "chat-list" topic beside the sort menu they drive (L-world-class-180).
     #: The template sentences are in the "templates" topic beside Settings, Templates (L-chat-289), the goal sentences in "goals-lists" (L-chat-290) and the document-edit sentences in "documents-agent-edit" (L-chat-298) and the topic sentences in "graph" (lane Q), which kept chat-acts in the reply budget.
-    body = " ".join(t["body"] for t in help_chat.HELP_TOPICS if t["id"] in ("chat-acts", "chat-acts-boards", "chat-list", "contacts", "templates", "goals-lists", "documents-agent-edit", "graph"))
+    body = " ".join(t["body"] for t in help_chat.HELP_TOPICS if t["id"] in ("chat-acts", "chat-acts-boards", "chat-list", "contacts", "contact-names", "templates", "goals-lists", "documents-agent-edit", "graph"))
     for act in acts.ACTS.values():
         assert act.example in body
     assert help_chat.topics_for("what can chat do with no model")[0]["id"] == "chat-acts"

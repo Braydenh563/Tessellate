@@ -31,6 +31,7 @@ from tessellate.ai import arithmetic, realise, recognise, study, utilities
 from tessellate.ai import recognise_questions
 from tessellate.ai.utilities import NUMBER
 from tessellate.core import cjk
+from tessellate.core.calendar_words import WEEKDAYS
 from tessellate.ai import composer_compose as compose
 from tessellate.ai.composer_study import Ctx, Reply, topic_notes
 from tessellate.core.lazyre import lazy_compile
@@ -182,7 +183,26 @@ def _weekday_of(rest: str, target: date, today: date) -> Reply:
     return Reply(realise.localised_days(f"{said}\n\n_Read as the {'last' if target < today else 'next'} {target.day} {target:%B}._"))
 
 
+#: "is 14 March 2027 a Sunday", "when is 14 March 2027": the calendar's, not what was written then (audit 1222 c1).
+_IS_A_DAY = lazy_compile(r"^\W*(?:(?:is|was|will) (?P<rest>.+?) (?:be )?(?:on )?an? (?P<day>[a-z]+day)|when(?:'s|’s| is| was) (?P<when>.+?))\W*$", re.I)
+
+
+def _is_a_day(text: str, today: date) -> Reply | None:
+    m = _IS_A_DAY.match(text)
+    rest = (m["rest"] or m["when"]).strip() if m else ""
+    target = _resolve(rest, today) if _PLAIN_DATE.match(rest) else None
+    if target is None:
+        return None
+    said = _weekday_of(rest, target, today)
+    if m["when"]:
+        return said
+    asked = m["day"].capitalize()
+    return Reply(f"{'Yes' if WEEKDAYS[target.weekday()] == asked else 'No'}. {said.text}") if asked in WEEKDAYS else None
+
+
 def _day_question(text: str, today: date) -> Reply | None:
+    if said := _is_a_day(text, today):
+        return said
     found = _DAYQ.match(text)
     if not found:
         return None

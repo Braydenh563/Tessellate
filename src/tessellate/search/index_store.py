@@ -33,6 +33,8 @@ migration and `ensure` at startup share it), `revert` the other way.
 """
 from __future__ import annotations
 
+import sqlite3
+
 #: The FTS5 table's indexed columns, in bm25 weight order (`index.BM25_WEIGHTS`).
 FTS_COLUMNS = ("title", "body", "tags")
 
@@ -91,8 +93,28 @@ _TRIGGERS = (
 )
 
 
+def secure_delete(connection, table: str) -> None:  # noqa: ANN001
+    """Have FTS5 take a deleted row's words out as it goes, not leave them behind a marker for a
+    later merge (SEC-03). SQLite 3.42 and later; an older one keeps the merge alone."""
+    if sqlite3.sqlite_version_info >= (3, 42):
+        _run(connection, f"INSERT INTO {table} ({table}, rank) VALUES ('secure-delete', 1)")  # noqa: S608  # a fixed name
+
+
+def repopulate(connection) -> None:  # noqa: ANN001
+    """Empty the index and fill it from the rows, once, for a notebook from before `secure_delete`."""
+    for table in ("search_index", "entries_fts"):
+        if _exists(connection, table):
+            secure_delete(connection, table)
+    if _exists(connection, "search_index"):
+        _run(connection, "INSERT INTO search_index (search_index) VALUES ('delete-all')")
+        _run(connection, "INSERT INTO search_index (rowid, title, body, tags) SELECT rowid, title, body, tags FROM search_rows")
+    if _exists(connection, "entries_fts"):
+        _run(connection, "INSERT INTO entries_fts (entries_fts) VALUES ('rebuild')")
+
+
 def _create_fts(connection) -> None:  # noqa: ANN001
     _run(connection, f"CREATE VIRTUAL TABLE search_index USING fts5({', '.join(FTS_COLUMNS)}, tokenize='porter unicode61', content='')")
+    secure_delete(connection, "search_index")
     for statement in _TRIGGERS:
         _run(connection, statement)
 

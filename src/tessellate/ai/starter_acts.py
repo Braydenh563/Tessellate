@@ -23,7 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
-from tessellate.ai import act_steps, commands, day_digest, lexical_filing, realise, tagging, utilities
+from tessellate.ai import act_steps, commands, day_digest, filing_noise, lexical_filing, realise, tagging, utilities
 from tessellate.ai import recognise_questions
 from tessellate.ai.composer_frame import note_title
 from tessellate.core.database import Document, Entry, EntryLink, Reminder
@@ -274,7 +274,7 @@ def _tag_untagged(session: Session, **_: object) -> tuple[str, dict | None]:
     if not steps:
         return f"{realise.count_noun(len(bare), 'note').capitalize()} without a tag, and none has a word that matches a tag you use.", None
     label = f"Tag {realise.count_noun(len(steps), 'untagged note')} with tags you already use"
-    return commands._confirm(label) + left, commands._card(label, steps, items=items)
+    return commands._confirm(label) + left, commands._card(label, steps, items=items, pick=True)
 
 
 def _tag_open(session: Session, *, note_ids: list[int], **_: object) -> tuple[str, dict | None]:
@@ -325,19 +325,27 @@ def _best_pairs(entries: list[Entry], vectors: dict[int, dict[str, float]], link
             key = frozenset((first.id, second.id))
             if key in linked:
                 continue
+            shared = filing_noise.telling_shared(vectors[first.id], vectors[second.id])
+            if len(shared) < filing_noise.PAIR_WORDS:
+                continue
             score = lexical_filing._cosine(vectors[first.id], vectors[second.id])
             if score >= LINK_FLOOR:
-                pairs.append((score, first, second))
+                pairs.append((score, first, second, shared))
     pairs.sort(key=lambda p: -p[0])
     chosen, used = [], set()
-    for score, first, second in pairs:
+    for score, first, second, shared in pairs:
         if first.id in used or second.id in used:
             continue
-        chosen.append((score, first, second))
+        chosen.append((score, first, second, [filing_noise.said_as(word, first.content or "") for word in shared[:3]]))
         used.update((first.id, second.id))
         if len(chosen) >= LINK_PAIRS:
             break
     return chosen
+
+
+def pair_line(_score: float, first: Entry, second: Entry, shared: list[str]) -> str:
+    """The two notes and the words that pair them, so a wrong pair can be seen."""
+    return f"{commands._item(first)} and {commands._item(second)} (both mention {realise.join_items(shared)})"
 
 
 def _link_related(session: Session, **_: object) -> tuple[str, dict | None]:
@@ -345,10 +353,10 @@ def _link_related(session: Session, **_: object) -> tuple[str, dict | None]:
     chosen = _best_pairs(entries, _vectors(entries), _linked(session))
     if not chosen:
         return "No two unlinked notes share enough words to link them.", None
-    steps = [{"name": "link_notes", "arguments": {"note_id": a.id, "other_note_id": b.id}} for _, a, b in chosen]
-    items = [f"{commands._item(a)} and {commands._item(b)}" for _, a, b in chosen]
+    steps = [{"name": "link_notes", "arguments": {"note_id": a.id, "other_note_id": b.id}} for _, a, b, _shared in chosen]
+    items = [pair_line(*pair) for pair in chosen]
     label = f"Link {realise.count_noun(len(chosen), 'pair')} of notes that share the most words"
-    return commands._confirm(label), commands._card(label, steps, items=items)
+    return commands._confirm(label), commands._card(label, steps, items=items, pick=True)
 
 
 def _today_note(session: Session, now: datetime) -> Entry | None:

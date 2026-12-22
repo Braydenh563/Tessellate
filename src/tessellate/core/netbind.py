@@ -54,7 +54,8 @@ NEARBY = (*RFC1918, *(ipaddress.ip_network(n) for n in ("100.64.0.0/10", "169.25
 #: Headers a proxy or tunnel adds. On a loopback connection they mean the
 #: person asking is somewhere else, whatever address they claim. They are only
 #: ever *looked for*, never believed.
-FORWARDING_HEADERS = ("forwarded", "x-forwarded-for", "x-forwarded-host", "x-forwarded-proto", "x-real-ip")
+FORWARDED_FOR = "x-forwarded-for"
+FORWARDING_HEADERS = ("forwarded", FORWARDED_FOR, "x-forwarded-host", "x-forwarded-proto", "x-real-ip")
 
 _current: str | None = None
 _current_lan_port: int | None = None

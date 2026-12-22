@@ -472,6 +472,7 @@ mark.lightbox-hit {
 }
 .lightbox-part-head > h3 {
   margin: 0;
+  margin-inline-end: auto;
 }
 .lightbox-caption,
 .lightbox-text,

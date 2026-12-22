@@ -9,6 +9,7 @@
     try {
       const entry = await apiJson(`/entries/${state.entryId}`);
       if (wbMapNoteState !== state) return;
+      if (entry.is_private) throw new Error("Private note: open it in Notes to read or edit it.");
       box.value = String(entry.content || "");
       state.before = box.value;
       state.loaded = true;
@@ -22,17 +23,21 @@
     }
   };
 
+  //: The one save of a note's words from a board, over the text whose hash is `base`.
+  function wbPutNoteText(id, content, base) {
+    return apiJson(`/entries/${id}`, { method: "PUT", body: JSON.stringify({ content, base_hash: base }) });
+  }
+
   //: A note's text written from a board goes only over the text it was read as (`wrote`), so
   //: a step or panel from before a link rename or another window's edit never puts old words
   //: back. `{ was, now }` as stored, or null when the note was left.
   async function wbWriteNoteText(entryId, content, wrote) {
-    const put = (base) => apiJson(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify({ content, base_hash: base }) });
     const current = await apiJson(`/entries/${entryId}`);
     if (wrote !== undefined && current.content !== wrote) {
-      toastAction("That note has changed since, so it was left as it is.", "Replace it", () => put().then(() => loadEntries()));
+      toastAction("That note has changed since, so it was left as it is.", "Replace it", () => wbPutNoteText(entryId, content).then(() => refreshEntries([entryId])));
       return null;
     }
-    const saved = await put(current.content_hash);
+    const saved = await wbPutNoteText(entryId, content, current.content_hash);
     return { was: current.content, now: saved.content };
   }
   wbMapOpenNote.write = wbWriteNoteText;
@@ -41,20 +46,15 @@
   //: text asks: "mine" saves over it, "theirs" shows it, "Not now" keeps the typed words.
   //: `{ was, now }` when saved, `{ now }` for theirs, `{ held }` (the newer text) for Not now.
   async function wbSaveCardText(opened, id, text) {
-    let base = opened.content_hash;
-    let was = opened.content;
-    for (;;) {
-      try {
-        const saved = await apiJson(`/entries/${id}`, { method: "PUT", body: JSON.stringify({ content: text, base_hash: base }) });
-        return { was, now: saved.content };
-      } catch (error) {
-        if (!isEditConflict(error)) throw error;
-        const current = error.detail.current;
-        const answer = await editConflictPrompt({ noun: "note", mine: text, theirs: current.content || "" });
-        if (answer !== "mine") return answer === "theirs" ? { now: current.content } : { held: current.content };
-        base = current.content_hash;
-        was = current.content;
-      }
+    try {
+      const saved = await wbPutNoteText(id, text, opened.content_hash);
+      return { was: opened.content, now: saved.content };
+    } catch (error) {
+      if (!isEditConflict(error)) throw error;
+      const { current } = error.detail;
+      const answer = await editConflictPrompt({ noun: "note", mine: text, theirs: current.content || "" });
+      if (answer === "mine") return wbSaveCardText(current, id, text);
+      return answer === "theirs" ? { now: current.content } : { held: current.content };
     }
   }
   wbMapOpenNote.saveCard = wbSaveCardText;

@@ -9,10 +9,12 @@ on:
   pull_request:
   workflow_dispatch: # lets you run it by hand from the Actions tab
 
-# Cancel superseded runs on the same branch/PR so pushes don't pile up.
+# A run that has started is left to finish; of the pushes that arrive meanwhile only the newest waits, so runs do not pile
+# up. Cancelling it on every push left 43 of the 74 runs of 2026-12-19 to 12-22 with no whole suite on any version, and
+# nobody knew the state of the branch.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read

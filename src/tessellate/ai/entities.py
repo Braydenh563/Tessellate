@@ -34,6 +34,7 @@ from tessellate.core.database import (
     like_escape,
     utcnow,
 )
+from tessellate.entry import people_names
 
 logger = logging.getLogger("tessellate.entities")
 
@@ -140,33 +141,20 @@ def _find_or_create_entity(session: Session, name: str, cache: dict[str, Entity]
         select(Entity).where(Entity.name.ilike(like_escape(name), escape=LIKE_ESCAPE))
     ).first()
     if existing is None:
-        #: The alias map, built once per pass and kept in the same cache under
+        #: Everyone with other names, read once per pass and kept in the same cache under
         #: a key no name can be (names are stripped, never a NUL).
-        aliases = cache.get("\0aliases")
-        if aliases is None:
-            aliases = {}
-            for row in session.scalars(select(Entity).where(Entity.aliases.is_not(None))):
-                for alias in row.aliases or []:
-                    aliases.setdefault(str(alias).casefold(), row)
-            cache["\0aliases"] = aliases  # type: ignore[assignment]
-        existing = aliases.get(name.casefold())  # type: ignore[union-attr]
-    existing = _survivor(session, existing)
+        others = cache.get("\0aliases")
+        if others is None:
+            others = {people_names.folded(a): e for e in reversed(people_names.with_other_names(session)) for a in e.aliases or []}
+            cache["\0aliases"] = others  # type: ignore[assignment]
+        existing = others.get(people_names.folded(name))  # type: ignore[union-attr]
+    existing = people_names.survivor(session, existing)
     # B4's stamp: a new name keeps the model that found it.
     entity = existing or Entity(name=name, model=model)
     if not existing:
         session.add(entity)
         session.flush()  # need entity.id for the EntityMention below
     cache[key] = entity
-    return entity
-
-
-def _survivor(session: Session, entity: Entity | None) -> Entity | None:
-    """The entity a chain of merges ends at (ten hops at most: a cycle is a
-    bug elsewhere and must not hang a background pass)."""
-    for _ in range(10):
-        if entity is None or entity.merged_into is None:
-            return entity
-        entity = session.get(Entity, entity.merged_into)
     return entity
 
 

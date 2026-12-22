@@ -120,7 +120,8 @@ def _reevaluate_refile(session: Session, entry) -> tuple[str | None, str | None]
     # The last "filing" run (INBOX 438). This step swallows its own errors so a
     # down model never fails the re-evaluation, which is exactly why the record
     # has to be told about them: `refiling` is how the screen hears.
-    refiling = jobruns.begin("filing")
+    refiling = jobruns.begin("filing", title="Filing a note again", origin="you")
+    refiling.about = [["note", entry.id]]
     try:
         category, confidence, filed_by = janitor.categorise(
             session,
@@ -132,7 +133,7 @@ def _reevaluate_refile(session: Session, entry) -> tuple[str | None, str | None]
         )
         if filed_by != "none" and not entry.user_filed and _keeps_its_place(session, entry, category, confidence, filed_by):
             session.commit()
-            refiling.result = f"note {entry.id} re-read, category kept (a weaker call than the one that filed it)"
+            refiling.result = "Kept where it was: a weaker call than the one that filed it"
         elif filed_by != "none":
             entry.ai_confidence = confidence
             if not entry.user_filed:
@@ -149,9 +150,9 @@ def _reevaluate_refile(session: Session, entry) -> tuple[str | None, str | None]
                     entry.filing_state = janitor.settled_state(filed_by)
             session.commit()
             refiling.result = (
-                f"note {entry.id} moved to {recategorised_to}"
+                f"Moved to {recategorised_to}"
                 if recategorised_to
-                else f"note {entry.id} re-read, category kept"
+                else "Kept where it was"
             )
         else:
             refiling.fail("No filing model or embeddings were available.")

@@ -42,14 +42,23 @@ def _window(phrase: str, today: date) -> tuple[date, date]:
     }[phrase]
 
 
+#: Where a line came from and when it was written, which is no day of the event ("written on 14 November", "your note of 1 December").
+_WRITTEN = re.compile(r"(\bwritten\b[^.\n]*|\b[Nn]otes? (?:of|from) [^.,\n]*)")
+
+
+def _spelled(text: str, today: date) -> str:
+    """`text` with the event's days in full and a note's own day as it stood: read as one to come, "1 December" was next year's."""
+    return "".join(p if i % 2 else composer_ahead.long_form(p, today) if p.strip() else p for i, p in enumerate(_WRITTEN.split(text)))
+
+
 def verdict(question: str, text: str, today: date) -> str:
     """`text` with "Yes, " or "Not <window>: " before it, or as it was."""
     said = recognise_questions.event_window_asked(question)
-    day = composer_ahead.date_in(text.split("\n", 1)[0], today) if said else None
+    day = composer_ahead.date_in(_WRITTEN.sub(" ", text.split("\n", 1)[0]), today) if said else None
     if day is None:
         return text
     first, last = _window(said, today)
-    text = composer_ahead.long_form(text, today)
+    text = _spelled(text, today)
     if first <= day <= last:
         #: A weekday or a month starts the sentence with its capital ("Yes, Tuesday 10 November at 2pm").
         return f"Yes, {text if text.split(None, 1)[0].strip(',.') in _NAMED else text[:1].lower() + text[1:]}"

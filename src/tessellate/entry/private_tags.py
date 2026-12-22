@@ -24,9 +24,11 @@ import json
 import logging
 from contextlib import contextmanager
 
+
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from tessellate.entry import provenance
 from tessellate.ai import adapt_capture
 from tessellate.core import crypto, jobs, vault
 from tessellate.core.database import Entry, EntryRevision, seal_row, unseal_row
@@ -117,8 +119,23 @@ def unseal(session: Session, entry: Entry) -> None:
         unseal_row(revision)
 
 
+def _seal_paths(session: Session, key: bytes) -> int:
+    """Private notes sealed by an earlier version still name their file in plain text."""
+    rows = session.scalars(
+        select(Entry).where(
+            Entry.is_private.is_(True), Entry.source_path != "", Entry.source_path.not_like("%#sealed-%")
+        )
+    ).all()
+    changed = 0
+    for entry in rows:
+        sealed = provenance.sealed_path(entry.source_path, key)
+        changed += sealed != entry.source_path
+        entry.source_path = sealed
+    return changed
+
+
 def seal_legacy(session: Session | None = None) -> int:
-    """Seal every private note's tags an older version left plain. Needs the key;
+    """Seal every private note's tags and file name an older version left plain. Needs the key;
     returns how many values it sealed. Raw SQL, as the typed column reads plaintext."""
     from tessellate.core import deps
 
@@ -128,7 +145,7 @@ def seal_legacy(session: Session | None = None) -> int:
     own = session is None
     session = session or deps.get_db().session()
     try:
-        sealed = _seal_columns(session, key) + _seal_payloads(session, key)
+        sealed = _seal_columns(session, key) + _seal_payloads(session, key) + _seal_paths(session, key)
         if sealed:
             session.commit()
         return sealed
@@ -142,6 +159,7 @@ def _seal_columns(session: Session, key: bytes) -> int:
     queries = (
         ("entries", ("tags", "suggested_tags", "discarded_tags"), "is_private = 1"),
         ("entry_revisions", ("tags",), "entry_id IN (SELECT id FROM entries WHERE is_private = 1)"),
+        ("reminders", ("text", "description", "location", "people"), "entry_id IN (SELECT id FROM entries WHERE is_private = 1)"),
     )
     conn = session.connection()
     for table, columns, where in queries:

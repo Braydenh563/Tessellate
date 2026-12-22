@@ -263,8 +263,11 @@ def test_one_bulk_at_a_time_and_no_single_install_beside_it(client, monkeypatch)
     assert extras.start_bulk("install", ["voice"])[0]
     started, message = extras.start_bulk("install", ["rapidocr"])
     assert not started and message.endswith(".")
+    #: A single install asked for meanwhile waits its turn (it was refused and
+    #: forgotten); it still does not run beside the bulk one.
     started, message = extras.start("rapidocr")
-    assert not started and "already running" in message
+    assert started and message.startswith("Queued")
+    assert extras.current().extra_id != "rapidocr"
     started, message = extras.remove("rapidocr")
     assert not started
 

@@ -109,6 +109,11 @@ def _next(text: str, q: Query) -> Query:
     return replace(q, only="upcoming", order="oldest", pick="" if n > 1 else "next", limit=n if n > 1 else None)
 
 
+def _named_columns(text: str, q: Query) -> tuple[str, ...]:
+    """The columns asked for. "A table of my reminders" names the rows, not a column to show alone: it had no due day (audit 1222)."""
+    return () if q.columns == ("text",) and not re.search(r"\b(?:just|only|names?|titles?)\b", text, re.I) else q.columns
+
+
 def _shaped(text: str, q: Query, src: Source) -> tuple[Query, Source]:
     """The query as the reminders mean it: which ones, ordered by which time, how many."""
     only = _only(text, q)
@@ -116,7 +121,7 @@ def _shaped(text: str, q: Query, src: Source) -> tuple[Query, Source]:
     q = _next(text, q) if _NEXT.search(text) else replace(q, only=only)
     if when == "made" and q.pick:
         q = replace(q, only="")
-    columns = q.columns or (("text", when) if when != "due" else ())
+    columns = _named_columns(text, q) or (("text", when) if when != "due" else ())
     columns = columns if not columns or "text" in columns else ("text", *columns)
     order = q.order or ("oldest" if when == "due" and not q.pick else "")
     return replace(q, columns=columns, order=order), replace(src, when=when, say=None)

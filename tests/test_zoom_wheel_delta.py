@@ -66,3 +66,27 @@ def test_a_pinch_and_a_plain_wheel_zoom_as_they_did(event: dict) -> None:
 def test_the_board_and_the_graph_use_it() -> None:
     assert ".wheelDelta(zoomWheelDelta)" in frontend_text("whiteboard.js")
     assert ".wheelDelta(zoomWheelDelta)" in canvas_text()
+
+
+def test_a_trackpad_pinch_takes_a_scan_from_fit_to_three_hundred_percent_in_a_gesture_or_two() -> None:
+    """The owner, 2026-12-22: "zooming with the trackpad on the ocr workspace is tedious". The page had its own rate: 254 events
+    of 2 to 8 pixels from a fit of 23% to 300%. The board, the graph, the picture viewer and the page now share this one."""
+    level, events = 0.227, 0
+    while level < 3 and events < 300:
+        level *= 2 ** _delta({"deltaY": -(2 + events % 7), "deltaMode": 0, "ctrlKey": True})
+        events += 1
+    assert events <= 45, events
+    wire = frontend_text("library-ocr-wire.js")
+    assert "zoomWheelDelta(event)" in wire and "Math.exp(" not in wire
+    assert "zoomWheelDelta(e)" in frontend_text("lightbox-view.js")
+
+
+def test_the_page_keeps_the_point_the_gesture_took_hold_of() -> None:
+    """Source text: scroll and layout need a browser; scratchpad/ui-sweeps/ocr1222.js measures the drift (under 1px)."""
+    wire = frontend_text("library-ocr-wire.js")
+    assert "ocrWheel.hold ||= ocrHold(x, y);" in wire
+    assert 'pane.addEventListener("dblclick"' in wire
+    # Ctrl with +, - or 0 zooms the page rather than the app, from a field too.
+    assert '(chord && !"+=-0".includes(event.key))' in wire
+    steps = frontend_text("library-ocr-workspace.js")
+    assert "const OCR_ZOOM_STEPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];" in steps

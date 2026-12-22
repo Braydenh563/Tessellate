@@ -21,7 +21,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import filing_certainty, janitor, lexical_filing, lexical_hold, model_category, sensitive_rules
-from tessellate.core.listing import listed
 from tessellate.core import deps
 from tessellate.core.database import LIKE_ESCAPE, Entry, MediaUpload, Space, WhiteboardNode, impersonate_workspace, like_escape
 from tessellate.entry import app_import, manager, manager_links, manager_private, manager_text, manager_wiki
@@ -539,18 +538,6 @@ def _offered_categories(session: Session, entry, category: str) -> tuple[list[st
     suggestions = [name for name, _ in explained]
     reasons = {name: reason for name, reason in explained if reason}
     return suggestions, reasons, proposal, held, why
-
-
-def by_hand_offer(session: Session, entry) -> tuple[str, str]:  # noqa: ANN001
-    """`(detail, change)` of Tidy's row for a note nothing filed, read from the note's own
-    status so the two never disagree: Tidy said "No clear match" where the card offered
-    Work, Hobbies and People (L-general-618). Only choices the note's words point to count;
-    which of them is right is the person's to say, so the row is never ticked."""
-    names, reasons, _proposal, _held, why = _offered_categories(session, entry, manager.category_name_for(session, entry))
-    names = [name for name in names if reasons.get(name) and reasons[name] != RECENT_WHY]
-    if not names:
-        return "No clear match in your other notes", "File it by hand"
-    return why or reasons[names[0]], f"File it by hand: {listed(names, 'or')}"
 
 
 def _filing_why(session: Session, entry, category: str) -> str:  # noqa: ANN001

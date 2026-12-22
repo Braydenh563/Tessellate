@@ -52,7 +52,7 @@ def test_the_format_range_has_no_margin():
 def test_the_tools_width_is_published_only_while_docked_at_the_side():
     js = frontend_text("whiteboard.js")
     assert 'name !== "tools" || panel.dataset.dock === "side"' in js
-    assert "wbPanelMetricsRoot.style.setProperty(`--wb-w-${name}`" in js
+    assert "observeSize.vars(wbPanelMetricsRoot, { [`--wb-w-${name}`]:" in js
 
 
 def test_the_sidebar_keeps_a_floor_on_a_short_window():

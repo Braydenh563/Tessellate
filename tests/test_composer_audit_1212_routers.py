@@ -48,7 +48,8 @@ def test_we_decided_is_a_notes_question_unless_the_chat_is_named(ask):
 
 def test_start_a_new_chat_is_the_chat_tool(ask):
     said = ask("start a new chat")
-    assert "starts a new chat" in said, said
+    #: Chat opens it (`place_acts`), where it used to say which key does.
+    assert said == "Starting a new chat. This one stays in your chats.", said
     assert "deadlift" not in said.lower(), said
 
 

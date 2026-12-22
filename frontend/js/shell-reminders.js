@@ -442,7 +442,8 @@ function edgeFadeRead(bar) {
   const overflow = getComputedStyle(bar).overflowX;
   const hidden = overflow === "auto" || overflow === "scroll" ? bar.scrollWidth - bar.clientWidth : 0;
   const shed = bar.id === "status-bar" && (bar.scrollWidth > bar.clientWidth || !!bar.querySelector("#status-clock[hidden], #status-lan[hidden], #status-tray[hidden]"));
-  return { overflow, hidden, left: bar.scrollLeft, shed };
+  const at = bar.matches(".scroll-row") && [bar.offsetTop + bar.clientHeight / 2, bar.offsetLeft, bar.offsetWidth];
+  return { overflow, hidden, left: bar.scrollLeft, shed, at };
 }
 function syncEdgeFade(bar, seen = bar && edgeFadeRead(bar)) {
   if (!bar) return;
@@ -461,7 +462,7 @@ function syncEdgeFade(bar, seen = bar && edgeFadeRead(bar)) {
   bar.classList.toggle("fade-end", hidden - seen.left > 1);
   //: scroll-row.js, the arrows, is fetched by the first row that overflows.
   if (bar.matches(".scroll-row")) {
-    if (window.scrollRowArrows) scrollRowArrows(bar, hidden > 1);
+    if (window.scrollRowArrows) scrollRowArrows(bar, hidden > 1, seen.at);
     else if (hidden > 1) lazyScript("/js/scroll-row.js").then(() => syncEdgeFade(bar));
   }
 }
@@ -851,11 +852,12 @@ function wikiLinkLabel(name) {
 //: reference (`board:12|House jobs`) uses the bar for the board's title and is
 //: read by `boardEmbedRef`, so it comes back whole from both.
 //: Every reader of a note link takes its shape from here: `pattern` finds them (for `replace`, `matchAll` and `search`,
-//: which leave its `lastIndex` alone), `words` is a text with each link as its own words, `name` is one written
+//: which leave its `lastIndex` alone), `shown` finds the words one is drawn with (after its first bar), `words` is a text with each link as those, `name` is one written
 //: `[[name]]` without the brackets, and `embed` the name on a line that is only `![[name]]`.
 const wikiLinks = {
   pattern: /\[\[([^[\]]{1,120})\]\]/g,
-  words: (text) => text.replace(wikiLinks.pattern, "$1"),
+  shown: /\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g,
+  words: (text) => text.replace(wikiLinks.shown, "$1"),
   name: (value) => String(value).replace(/^\[\[|\]\]$/g, ""),
   embed: (line) => /^\s*!\[\[([^[\]]{1,120})\]\]\s*$/.exec(line)?.[1].trim(),
 };
@@ -922,7 +924,7 @@ function notePreviewText(content) {
   return footnoteMarks(previewBlocks(stripFrontmatter(content || "")), true)
     .replace(/[\u202a-\u202e\u2066-\u2069]/g, "") // bidi controls reorder a label (N20)
     .replace(/^#{1,6}\s+/gm, "")
-    .replace(wikiLinks.pattern, "$1")
+    .replace(wikiLinks.shown, "$1")
     .replace(
       new RegExp(INLINE_MD.source, "g"),
       // m[10]/m[12] are the image/link *URLs*, only checked for "which branch
@@ -977,6 +979,8 @@ appState.subscribe("reminders", (rows) => {
 });
 
 const reminderRows = windowRows.keyed();
+//: Up to this many open, the last few done are drawn under them, so one late reminder is not the whole page.
+const REMINDERS_SHORT = 5;
 
 async function loadReminders() {
   //: A sentinel, not `[]`: "you have no reminders" and "the reminders could
@@ -988,8 +992,8 @@ async function loadReminders() {
   //: on screen until the answer replaces it.
   if (!loadReminders.loaded) showSkeletons($("reminder-groups"), 3);
   //: Open whole always (badge, status bar and timer read it, and it is
-  //: small); done one page (a single row when the Open filter hides them,
-  //: for the total that keeps "Clear completed" and the empty state honest).
+  //: small); done one page (the last few under the Open filter, whose total
+  //: keeps "Clear completed" and the empty state honest).
   const token = ++remindersDone.token;
   const wantDone = reminderFilter !== "open";
   //: Search (L-timeline-1723): the open list is already here, so it narrows in the page; the
@@ -998,7 +1002,7 @@ async function loadReminders() {
   remindersDone.q = q ? `&q=${encodeURIComponent(q)}` : "";
   const [openRows, donePage] = await Promise.all([
     openReminders(0).then((rows) => (q ? rows.filter((r) => loadReminders.matches(r, q)) : rows)).catch(() => null),
-    api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : 1}${remindersDone.q}`)
+    api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : `${REMINDERS_SHORT}&newest=true`}${remindersDone.q}`)
       .then(async (r) => ({ rows: await r.json(), total: Number(r.headers.get("X-Total-Count")) || 0, cursor: r.headers.get("X-Next-Cursor") }))
       .catch(() => null),
   ]);
@@ -1034,6 +1038,7 @@ async function loadReminders() {
     groupsBox.appendChild(none);
   }
 
+  if (!wantDone && !q && openRows.length <= REMINDERS_SHORT) groups["Done recently"] = donePage.rows;
   loadReminders.draw(groupsBox, groups, donePage.total);
   reminderRows.end(groupsBox);
   reminderFocusBack(groupsBox, held);
@@ -1056,8 +1061,8 @@ loadReminders.group = function groupReminders(reminders) {
 };
 //: One heading and keyed list per non-empty group; Done counts the server's total, not the page on screen.
 loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
-  for (const label of ["Overdue", "Today", "Upcoming", "Done"]) {
-    const items = groups[label];
+  for (const label of ["Overdue", "Today", "Upcoming", "Done", "Done recently"]) {
+    const items = groups[label] || [];
     if (!items.length) continue;
     const heading = document.createElement("h3");
     heading.className = `reminder-group-head group-${label.toLowerCase()}`;
@@ -1067,7 +1072,7 @@ loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
     count.className = "group-count";
     //: Done counts the server's total, not the page on screen.
     count.textContent = label === "Done" ? doneTotal : items.length;
-    heading.append(text, count);
+    heading.append(text, ...(label === "Done recently" ? [] : [count])); // five of them is not a count of anything
     if (label === "Overdue") {
       const triage = smallButton("ph:funnel Triage", "Keep, drop or reschedule each", () =>
         loadReminders.act("triage", items)
@@ -1271,6 +1276,7 @@ function reminderItem(reminder, label) {
   const main = document.createElement("div");
   main.className = "reminder-main";
   main.append(text, facts);
+  drawMentions(text);
   row.appendChild(main);
 
   const actions = document.createElement("span");
@@ -1571,13 +1577,15 @@ async function reminderPutUndoably(id, label, before, after, message = "") {
 
 //: Create's inverse is the bin, and its redo the bin's restore, so the
 //: reminder that comes back is the same one, its id and target kept.
+//: Two said in one sentence (`also`, from /reminders/parse) are one act, undone together.
 function reminderMadeUndo(reminder) {
   if (!reminder?.id) return;
+  const ids = [reminder.id, reminder.also?.id].filter(Boolean);
   const call = (path, method) => async () => {
-    await apiJson(path, { method });
+    for (const id of ids) await apiJson(`/reminders/${id}${path}`, { method });
     loadReminders();
   };
-  pushUndo("Added a reminder", call(`/reminders/${reminder.id}`, "DELETE"), call(`/reminders/${reminder.id}/restore`, "POST"));
+  pushUndo(ids.length > 1 ? "Added two reminders" : "Added a reminder", call("", "DELETE"), call("/restore", "POST"));
 }
 
 // Magic Add (`magicAddReminder`) is quickadd.js's, with the chips.

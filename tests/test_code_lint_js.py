@@ -124,3 +124,57 @@ def test_without_the_extra_there_are_no_underlines_and_the_question_is_asked_onc
     out = _node({"a": {"op": "py", "text": "import os\n"}, "b": {"op": "py", "text": "import os\n"}}, ROWS, installed=False)
     assert out["a"] == [] and out["b"] == []
     assert out["asked"] == 1
+
+
+_FORMAT = """
+L.load = async () => ({
+  PositionEncoding: { Utf16: 1 },
+  Workspace: class {
+    constructor(options) { this.style = options.format?.["indent-style"] || "none"; }
+    format(text) {
+      if (text.includes("(((")) throw new Error("Expected an expression");
+      return text.replace(/def +f\( a \)/g, "def f(a)") + (this.style === "tab" ? "# tab\\n" : "");
+    }
+    free() {}
+  },
+});
+(async () => {
+  const ready = await L.ready(true);
+  console.log(JSON.stringify({ ready, out: ready ? CALLS.map(([text, unit]) => L.format(text, unit)) : [] }));
+})();
+"""
+
+
+def _format(calls: list, installed: bool = True) -> dict:
+    head = _HARNESS.split("(async () => {")[0].split("L.load = ")[0]
+    script = f"const CALLS = {json.dumps(calls)};\nconst INSTALLED = {json.dumps(installed)};\n" + (head + _FORMAT) % {
+        "cm": CM_JS.read_text(encoding="utf-8"),
+        "piece": PIECE.read_text(encoding="utf-8"),
+    }
+    done = subprocess.run(["node", "-"], input=script, capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr[-2000:]
+    return json.loads(done.stdout)
+
+
+def test_ruff_formats_python_a_file_or_an_indented_selection():
+    """Format did nothing to `def  f( a ):` with Ruff installed: it was used for lint alone."""
+    out = _format([
+        ["def  f( a ):\n    return a\n", "    "],
+        ["    def  f( a ):\n        return a\n\n    x = 1", "    "],
+        ["    a = 1\nb = 2", "    "],
+        ["((( \n", "    "],
+        ["def  f( a ):\n\tpass\n", "\t"],
+    ])["out"]
+    assert out[0] == {"text": "def f(a):\n    return a\n"}
+    assert out[1] == {"text": "    def f(a):\n        return a\n\n    x = 1"}
+    assert out[2] == {"error": "Not formatted: the selection is not whole statements."}
+    assert out[3] == {"error": "Not formatted: Expected an expression."}
+    assert out[4]["text"].endswith("# tab\n")
+    assert _format([], installed=False) == {"ready": False, "out": []}
+
+
+def test_format_uses_ruff_for_python_and_offers_it_when_it_is_missing():
+    """Source text: the toolbar's Format asks Ruff, and says where to get it."""
+    source = (ROOT / "frontend" / "js" / "documents-code-format.js").read_text(encoding="utf-8")
+    assert "DOC_LINT_CONFIG.codeLint.ready(true)" in source and "DOC_LINT_CONFIG.codeLint.format(" in source
+    assert 'revealFeature("extra-row", "ruff")' in source

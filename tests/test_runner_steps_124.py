@@ -52,7 +52,7 @@ def test_every_agent_state_but_done_has_a_function():
 
 def _turn(**loop):
     return agent._Turn(
-        session=None, ollama=None, plan=SimpleNamespace(), state=SimpleNamespace(progressed=True, messages=[]),
+        session=None, ollama=None, plan=SimpleNamespace(), state=SimpleNamespace(progressed=True, messages=[], prose=[]),
         loop=agent._Loop(**{"allowance": 3, "ceiling": 6, **loop}), spend=None,
         card=SimpleNamespace(start_round=lambda called: iter([{"type": "step", "called": called}])),
         question="q", mode=None, history=None, show_plan=True, exhausted_note=None,

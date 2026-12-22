@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import events
 from tessellate.core.database import EmbeddingRecord
 from tessellate.core.events import ACTOR_USER_AND_AI
-from tessellate.entry import capture, filing_background, manager, manager_text, manager_wiki, private_files, private_space, revision_sitting, wiki_names
+from tessellate.entry import capture, filing_background, manager, manager_text, manager_wiki, people, private_files, private_space, revision_sitting, wiki_names
 
 logger = logging.getLogger("tessellate.api.entries")
 
@@ -61,7 +61,7 @@ def _content_change(entry, body) -> tuple[bool, str | None]:  # noqa: ANN001
     return content_changed, new_content
 
 
-def _after_content_edit(session: Session, entry, text: str | None) -> None:  # noqa: ANN001
+def _after_content_edit(session: Session, entry, text: str | None, before: str = "") -> None:  # noqa: ANN001
     """What an edited text sets going: the stale vector goes, links resolve, media settles."""
     # The old vector describes the old text, refresh it, best effort.
     try:
@@ -83,6 +83,7 @@ def _after_content_edit(session: Session, entry, text: str | None) -> None:  # n
     try:
         manager_wiki.sync_wiki_links(session, entry)
         manager_wiki.resolve_links_to(session, entry)
+        people.sync(session, entry, before)
         session.commit()
     except Exception:
         session.rollback()
@@ -184,7 +185,7 @@ def update(session: Session, entry, body) -> dict | None:  # noqa: ANN001
         session.commit()
     _apply_flags(session, entry, body)
     if content_changed:
-        _after_content_edit(session, entry, body.content)
+        _after_content_edit(session, entry, body.content, before)
         if body.category is None:
             _reread_filing(session, entry, body.content or "", before)
     return _wiki_rename(session, entry, old_name)

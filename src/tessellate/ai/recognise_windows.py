@@ -15,7 +15,7 @@ from contextvars import ContextVar
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
-from tessellate.ai.recognise_around import AROUND_RX, same_day_months_on, unit_around  # noqa: F401  # read by recognise_questions
+from tessellate.ai.recognise_around import AROUND_RX, unit_around
 from tessellate.ai.recognise_years import nearest_year
 from tessellate.ai.recognise_holidays import CALENDAR_TOPICS, HOLIDAY_NAMES, HOLIDAYS, POINTED_HOLIDAY, country_of, holiday_day, holiday_said, region_subdiv
 from tessellate.core.calendar_words import ISO_DATE, MONTH_ALT_LOWER, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS
@@ -71,7 +71,7 @@ _NUMBERS = {
 _ANCHORED = lazy_compile(
     r"^(\d{1,3}|half an|a couple of|a few|[a-z-]+) (minutes?|mins?|hours?|hrs?) (before|after) (.+)$"
 )
-_CLOCK = lazy_compile(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?(?=\s|$)")
+_CLOCK = lazy_compile(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?(?=\s|$|-?ish\b)")
 _DAY_MONTH = lazy_compile(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([a-z]+)\b")
 _MONTH_DAY = lazy_compile(r"\b([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?\b")
 _WEEKDAY = lazy_compile(r"\b(?:(this|on|next|coming)\s+)?(" + "|".join(WEEKDAY_NUMBERS) + r")\b")
@@ -844,7 +844,7 @@ def _span_day_and_month(text: str, a: date, tense: str | None) -> Any:
     try:
         if year:
             return _one_day(date(year, month, int(day_word)))
-        options = [date(a.year + k, month, int(day_word)) for k in (-1, 0, 1)]
+        options = [date(a.year + k, month, int(day_word)) for k in (-1, 0, 1) if _valid_day(a.year + k, month, int(day_word))]
         #: With no tense the nearer year by days wins, a tie going to the past
         #: (notes mostly say what happened): "Flight on 20 October", written on
         #: 2 October, is 18 days on, not 347 days back (INBOX 1518).

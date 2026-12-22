@@ -110,10 +110,14 @@ function editorSurfaceFor(box) {
 //: the first "/" of a session would always be the one that did nothing, which
 //: is the worst possible one to lose: it is the keystroke somebody presses to
 //: find out whether the feature exists.
+//: "@Ada" in drawn text is the chip that opens them (mention.js, fetched by the first text with a name after an "@").
+const drawMentions = (root, text = root.textContent) => /(?:^|[^\w.@/+%\\-])@\w/m.test(text) && mentionLayer(root);
+
 let editorSurfaceModulePending = null;
+//: An "@" just typed in any box brings the menu's files; they say whether the box takes a mention (`asSurface.mentions`).
 function editorEnsureSurfaceModule(box) {
   const el = box && box.nodeType === 1 ? box : null;
-  if (!el || !(el.id in EDITOR_SURFACES)) return;
+  if (!el || !(el.id in EDITOR_SURFACES || (el.matches("textarea, input[data-mention]") && el.value[el.selectionStart - 1] === "@"))) return;
   if (!editorSurfaceModulePending) {
     editorSurfaceModulePending = Promise.all([ensureModule("editor"), ensureModule("library")]).catch(() => false);
   }
@@ -394,9 +398,9 @@ function editorFuzzyRank(rows, query) {
     const keywords = (row.keywords || []).map((k) => String(k).toLowerCase());
     let score = -1;
     if (label === needle) score = 0;
-    //: From four letters (a word, as below) the closer label leads among prefixes: "/tabl" took Table
-    //: of contents, first in menu order, over Table (L-documents-196). Shorter keeps the menu order.
-    else if (label.startsWith(needle)) score = 0.5 + (needle.length >= 4 ? Math.min(label.length, 400) / 1000 : 0);
+    //: From three letters the closer label leads among prefixes: "/tab" took Table of contents, first in
+    //: menu order, over Table (L-documents-196, audit b2). Shorter keeps the menu order.
+    else if (label.startsWith(needle)) score = 0.5 + (needle.length >= 3 ? Math.min(label.length, 400) / 1000 : 0);
     else if (label.split(/[\s-]+/).some((word) => word.startsWith(needle)) || ` ${label}`.includes(` ${needle}`)) score = 1;
     else if (keywords.some((k) => k.startsWith(needle))) score = 2;
     else if (label.includes(needle)) score = 3;
@@ -439,6 +443,7 @@ const editorMenuState = {
   index: 0,
   start: 0, // index in textarea.value where the trigger token begins
   query: "", // what was typed after the trigger, for the highlight
+  passed: null, // where the "@" the writer closed with Escape stands
   byButton: null, // the "/" the Insert button wrote, so Escape can take it back out
 };
 
@@ -465,7 +470,7 @@ document.addEventListener("input", (event) => {
   if (typeof docEventFromCm === "function" && docEventFromCm(event.target)) return;
   const surface = editorSurfaceFor(event.target);
   if (typeof editorHandleInput !== "function") {
-    if (surface && editorSurfaceKind(surface)) editorEnsureSurfaceModule(event.target);
+    if (surface) editorEnsureSurfaceModule(event.target);
     return;
   }
   editorHandleInput(surface, event.inputType === "insertText");

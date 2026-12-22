@@ -985,7 +985,7 @@ BUILTIN_SKILLS: list[dict] = [
             _step(
                 "Say how many things it checked, what it retired and what it "
                 "flagged, each with its reason. Say the retired ones can be "
-                "put back from Settings, What it learned.",
+                "put back from Settings, What it knows about you.",
                 "answer_only",
             ),
         ],

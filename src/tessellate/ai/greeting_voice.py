@@ -139,15 +139,17 @@ def _pool(voice: Voice, slot: str, facts: gc.NotebookFacts, now: datetime) -> li
     return list(dict.fromkeys(plain))
 
 
-def compose(now: datetime, facts: gc.NotebookFacts, voice: Voice, rotate: int = 0) -> tuple[str, str]:
+def compose(now: datetime, facts: gc.NotebookFacts, voice: Voice, rotate: int = 0, due: bool = False) -> tuple[str, str]:
     """A hello (no name, no final mark) and its mark, in this voice.
 
     A plain hello by the clock; what is true of the notebook is said next to it
     by `greeting_fact` (L-chat-954). The day's hellos are put in a fixed order
     for the date, the hour and the voice, and `rotate` steps along it:
-    consecutive Regenerates never repeat a line."""
+    consecutive Regenerates never repeat a line. `due`: the line under it names
+    something due or overdue, so "All is calm" is not said over it."""
     slot = gc.slot_for(now.hour)
-    plain = _pool(voice, slot, facts, now)
+    pool = _pool(voice, slot, facts, now)
+    plain = [line for line in pool if not (due and line[0].startswith("All is "))] or pool
     persona = "atlas" not in voice.names
     rng = random.Random(f"{now.date().isoformat()}|{now.hour}|{'+'.join(voice.names)}{'|' + voice.mark if persona else ''}")
     rng.shuffle(plain)

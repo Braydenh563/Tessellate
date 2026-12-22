@@ -525,8 +525,8 @@ Tessellate/
 │   ├── library.js           # Library: files, images, the OCR workspace
 │   ├── undo-store.js · margin-reader.js # lazy with the Library: the stored undo
 │   │                        #   histories both editors read; the margin reader
-│   ├── suggestions-inbox.js · entity-page.js · link-types.js · note-properties.js
-│   │                        #   lazy: the suggestions inbox, an entity's page,
+│   ├── suggestions-inbox.js · entity-page.js · other-names.js · link-types.js · note-properties.js
+│   │                        #   lazy: the suggestions inbox, an entity's page, "Also called" (contacts too),
 │   │                        #   kinds of link, a note's properties
 │   ├── model-bench.js · web-clip.js · app-import.js · usage-ledger.js
 │   │                        #   lazy Settings groups: the model bench, the web
@@ -621,6 +621,7 @@ gate** (`routes_auth.require_unlock`). Routers are grouped by feature area:
 | `routes_help` | `/help` | the Guide's chat (`POST /help/ask`), app guidance only, no persisted history |
 | `routes_timeline` | `/timeline` | the notebook on a time axis, in bands |
 | `routes_tasks` | `/tasks` | what is running in the background right now (`GET /tasks`), and `GET /jobs/last-runs`: when each kind of job last ran and how it went, one entry per kind in `jobruns.KINDS`, from the database so it survives a restart; `GET /jobs` and the server-sent `GET /jobs/stream`, the durable job rows (`core/jobstore.py`), and `POST /jobs/{id}/cancel` for a queued one |
+| `routes_activity` | `/activity` | the Activity panel: `GET /activity` (what runs now, what ended in the last half hour, the model's state), `GET /activity/history` (every run kept), `POST /activity/{id}/stop`. `activity_names.dressed` names what each run worked on at the request, so a private note's name is never stored with a run or shown while locked |
 | `routes_library` | `/library` | **everything you have made, in one list**: notes, documents, chats, files, tags, bin, activity, assembled server-side |
 | `routes_whiteboard` | `/whiteboard` | note cards and freehand sketches on a pannable canvas (§39C). A *board* is itself an entry, so it is searchable and filable like anything else; `board_id IS NULL` is the unnamed scratch board |
 | `routes_debug` | `/debug` | `GET /debug/health`: one cheap, under-20ms read across data that already exists elsewhere (running jobs, task history, the log), for "is this notebook okay" in one glance |
@@ -1063,7 +1064,7 @@ SQLite via SQLAlchemy 2.0 (`core/database.py`). Main tables:
 - **user_preferences**: the memory stream (§39B): standing instructions the
   model wrote for itself with `save_user_preference`, replayed into its system
   prompt on every later turn. `active` exists so one can be switched off, and
-  Settings → What it remembers lists the rows, says how much of them reaches the
+  Settings → What it knows about you lists the rows (its first group, What it remembers), says how much of them reaches the
   model, and lets each be edited, switched off or forgotten (`/memory`).
 - **embeddings**: per-entry vectors, stored as raw `float32` bytes.
 - **attachments**: uploaded files, kept in `data/uploads/`.

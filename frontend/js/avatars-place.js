@@ -286,14 +286,19 @@
   //: `NMB_MOVE_GAP_MS` at most. The look asks again when the wait is up. A modal cover and a drag are not here.
   const NMB_COVER_HOLD_MS = 600;
   const NMB_MOVE_GAP_MS = 3000;
+  //: **A page with no clear place is not searched for ever** (the owner's log, 2026-12-22: 205 to 328 ms every three seconds for
+  //: two minutes on a Library left alone). Each move doubles the wait for the next, to 96 s; a scroll, content added or removed, another tab or
+  //: window size, a place you gave it, or four quiet minutes starts again at three seconds.
   function nmbChurnClear(kind) {
     if (nmb.churn) nmb.churn[kind] = 0;
   }
-  function nmbChurnGate(kind) {
+  function nmbChurnGate(kind, tab) {
     const now = performance.now();
-    const c = (nmb.churn = nmb.churn || { last: -Infinity });
+    const c = (nmb.churn = nmb.churn || { last: -Infinity, tries: 0 });
+    const page = `${tab}|${innerWidth}x${innerHeight}|${nmb.perch === "yours" ? `${nmb.x},${nmb.y}` : ""}`;
+    if (c.page !== page || nmb.grewAt > c.last || nmbFollow.scrollAt > c.last || now - c.last > 240000) Object.assign(c, { page, tries: 0 });
     if (!c[kind]) c[kind] = now;
-    const wait = Math.max(NMB_COVER_HOLD_MS - (now - c[kind]), NMB_MOVE_GAP_MS - (now - c.last));
+    const wait = Math.max(NMB_COVER_HOLD_MS - (now - c[kind]), NMB_MOVE_GAP_MS * 2 ** Math.min(c.tries, 5) - (now - c.last));
     if (wait > 0) {
       clearTimeout(nmbFollow.recheck);
       nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, wait + 30);
@@ -301,6 +306,7 @@
     }
     c[kind] = 0;
     c.last = now;
+    c.tries += 1;
     return true;
   }
 
@@ -436,7 +442,7 @@
         nmb.owed = "its perch went";
         return;
       }
-      if (!nmbChurnGate("perch")) return;
+      if (!nmbChurnGate("perch", tab)) return;
       nmb.unheldAt = Date.now();
       nmb.moves = (nmb.moves || 0) + 1;
       nmb.moveWhy = "its perch went";
@@ -499,7 +505,7 @@
     }
     nmb.faceScan = "";
     nmb.lastClear = null;
-    if (!nmbChurnGate("cover")) return;
+    if (!nmbChurnGate("cover", tab)) return;
     const obstacles = [...yours(nameMarkBuddyObstacles(tab)), ...under];
     const here = { ...(nmb.spot || {}), x: nmb.x, y: nmb.y, pose: nmb.pose, legs: nmb.legs };
     const aside = nameMarkBuddyStepAside(here, obstacles);

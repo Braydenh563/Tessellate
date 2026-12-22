@@ -27,13 +27,14 @@ def _media_blocks(css: str, query: str) -> list[str]:
 
 
 def test_a_touch_legend_is_one_sideways_row() -> None:
-    """L-graph-2137 replaces L-graph-68's two vertical rows: 12 entries were 246 px in 94, three out of reach."""
+    """L-graph-2137 replaces L-graph-68's two vertical rows: 12 entries were 246 px in 94, three out of reach.
+    (Its `animation: none` cancelled the two-row fade, gone with the second row on 2026-12-22.)"""
     blocks = _media_blocks(CSS, "(pointer: coarse)")
     rule = next((b for b in blocks if ".graph-legend-row #graph-legend {" in b), "")
     assert rule, "no coarse-pointer rule sets the legend row"
     body = rule[rule.index(".graph-legend-row #graph-legend {") :]
     body = body[: body.index("}")]
-    for line in ("flex-wrap: nowrap;", "overflow-x: auto;", "overflow-y: hidden;", "max-height: none;", "animation: none;"):
+    for line in ("flex-wrap: nowrap;", "overflow-x: auto;", "overflow-y: hidden;", "max-height: none;"):
         assert line in body, line
     assert "scroll-snap" not in CSS.split("L-graph-2137")[1].split("The Generate from path")[0]
 

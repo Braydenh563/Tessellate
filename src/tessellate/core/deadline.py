@@ -31,6 +31,9 @@ DEADLINES: dict[tuple[str, str], float] = {
     #: Both waited out a slow model's whole 25 s (deep audit 1212 harness row 10).
     ("POST", "/chat/compress"): 30.0,
     ("POST", "/personas/suggest-thinking-words"): 15.0,
+    #: Listed so Stop in the form stops the model too (settings-drafts.js).
+    ("POST", "/personas/draft"): 30.0,
+    ("POST", "/templates/draft"): 30.0,
     #: The answer with no stream and no Stop button (the API's and an MCP
     #: client's route): a hung runner held it 25 s and more (audit 1031 HR3).
     #: The page's own chat is `/chat/stream`, which stays out.

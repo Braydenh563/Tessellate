@@ -469,6 +469,9 @@ function skillLastRunIndex(rows) {
   return index;
 }
 
+// A built-in is defined in the app, and a skill file is edited in the skills folder where it lies.
+const skillIsYours = (skill) => !skill.builtin && !skill.folder;
+
 function skillCard(skill, lastRun) {
   const card = document.createElement("article");
   card.className = "skill-card";
@@ -611,15 +614,14 @@ function skillCard(skill, lastRun) {
   run.addEventListener("click", () => runSkill(skill));
   footer.append(run, skillCard.gate(skill, run));
 
-  // A built-in has nothing to edit, it is defined in the app, not in your
-  // preferences: so offering Edit on one would open a form that cannot save.
-  if (!skill.builtin) {
+  // Offering Edit on one that is not yours would open a form that cannot save.
+  if (skillIsYours(skill)) {
     const edit = document.createElement("button");
     edit.className = "ghost small";
     setLabel(edit, "ph:pencil-simple Edit");
     edit.addEventListener("click", async () => {
       await openSettingsModal("skills");
-      await skillEditor("start", skill);
+      await skillEditor("edit", skill);
     });
     footer.appendChild(edit);
   }
@@ -647,13 +649,13 @@ function skillCard(skill, lastRun) {
 }
 //: The Run gate of a skill card, as a property so it is no new name in the shared scope (L-chat-294).
 skillCard.gate = function skillCardGate(skill, run) {
-  //: With no model, a skill that writes in its own words cannot run: the chat picker greys it
+  //: With no model, a skill the composer does not run cannot run: the chat picker greys it
   //: (`aiIsOff() && !skill.composer`), so Run does here, with the reason beside it and not
   //: only in a tooltip (L-chat-294). Two words that open the offer, not a sentence repeated on every card.
   const gate = smallButton("Needs a model", "Why, and where to connect one", () => openModelOffer(gate));
   gate.classList.add("quiet", "skill-card-gate");
   gate.setAttribute("aria-haspopup", "dialog");
-  gate.dataset.needsModel = "This skill writes in its own words";
+  gate.dataset.needsModel = "This skill needs a model";
   gate.dataset.modelOffer = "";
   //: Re-read when the model status changes (`mm-model-gate`) for as long as the card is on the page; the
   //: closure keeps this a card-local rule, not another name in the shared scope.

@@ -403,7 +403,8 @@ button.ai-unavailable,
 input.ai-unavailable,
 textarea.ai-unavailable,
 select.ai-unavailable,
-.editor-menu-item.ai-unavailable {
+.editor-menu-item.ai-unavailable,
+.action-menu .menu-item.ai-unavailable {
   /* The muted ink at full strength, not half opacity: a faded blue read 2.32:1 light and 3.05:1 dark
      (L-ui-modernisation-348). The dashed edge says "unavailable" without costing the contrast. */
   color: var(--muted);
@@ -839,6 +840,7 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
   color: var(--accent-text);
   font: inherit;
   font-weight: 600;
+  text-align: start;
   padding: 0 0.3em;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -1187,6 +1189,15 @@ button.map-chip:focus-visible {
   white-space: nowrap;
   font-size: var(--text-xs);
   color: var(--muted);
+}
+/* Two people can share the start of a name: "@" rows wrap to a second line instead of being cut. */
+#editor-menu-list[data-trigger="@"] :is(.rich-picker-label, .rich-picker-about) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .rich-picker-hit {
   background: none;
@@ -4102,7 +4113,7 @@ button.is-on {
   }
   #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"] {
     background: var(--modal-bg-opaque);
-    box-shadow: inset 0 -1px 0 var(--border);
+    box-shadow: inset 0 -1px 0 var(--border), var(--shadow-sm);
   }
 }
 /* **Nothing the keyboard reaches scrolls in under the strip** (WCAG 2.4.11,

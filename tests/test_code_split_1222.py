@@ -144,6 +144,7 @@ def test_the_status_bar_reads_the_half_the_caret_is_in():
         """
         + surface
         + """
+        asSurface.mentions = () => false; // none of these is a box a person writes in
         for (const at of ["first", "second", "elsewhere"]) out.push(asSurface(new Node(at)));
         delete window.docIdeToggleSplit; out.push(asSurface(new Node("second")), asSurface(null));
         """

@@ -693,6 +693,7 @@ def _startup_maintenance() -> None:
             ("_compact_event_log", "Tidy the edit history"),
             ("_clear_dangling_filing_pointers", "Clear stale duplicate warnings"),
             ("_clear_dangling_similar", "Clear near-duplicate marks to deleted notes"),
+            ("_rewrite_old_pages", "Clear old copies of text from the database file"),
             ("_backup_if_due", "Back up if today's is due"),
             ("_choose_chat_model_if_missing", "Choose a chat model you have"),
             ("_install_pending_extras", "Install the packages picked in Setup"),
@@ -709,6 +710,19 @@ def _startup_maintenance() -> None:
                 run.say(f"That step did not finish: {words.lower()}. The server log has the detail.")
             run.step(index + 1)
         run.result = "at start"
+
+
+def _rewrite_old_pages() -> None:
+    """A notebook from an earlier version, rewritten once (`backup_tidy.rewrite_old_pages`)."""
+    from tessellate.ai import adapt_capture
+    from tessellate.core import backup_tidy
+    from tessellate.entry import private_tags
+
+    if not backup_tidy.rewrite_old_pages(deps.get_db().engine):
+        return
+    #: Once, with the rewrite: an earlier version kept a private note's tags in the capture defaults.
+    with deps.get_db().session() as session:
+        private_tags.forget_unshared(session, adapt_capture.stored_tags(deps.get_config().data_dir))
 
 
 def _mend_category_names() -> None:

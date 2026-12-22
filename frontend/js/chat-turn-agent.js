@@ -76,7 +76,7 @@
     const body = document.createElement("div");
     body.className = "agent-step-group-body";
     el.append(summary, body);
-    return { el, summary, body, count: 0, done: false };
+    return { el, summary, body, count: 0, failed: 0, done: false };
   }
 
   function groupSummary(entry) {
@@ -86,17 +86,22 @@
       entry.stopped
         ? `ph:warning Stopped after ${steps}: ${entry.stopped}`
         : entry.done
-          ? `ph:check-circle Finished ${steps}`
+          ? entry.failed === entry.count
+            ? `ph:x-circle ${steps} failed`
+            : entry.failed
+              ? `ph:warning Finished ${steps}, ${entry.failed} failed`
+              : `ph:check-circle Finished ${steps}`
           : `ph:spin Working: ${steps}`,
     );
   }
 
-  //: One round of an ordinary turn: kept for saving, and said by the group's line when it failed.
+  //: One round of an ordinary turn: kept for saving, and said by the group's line when the turn ended on it (a
+  //: `reason`). A round whose calls all failed has none: the turn went on, and `entry.failed` counts them.
   function markTurn(entry, index, state, reason, text) {
     if (text) entry.plan.steps[index] = text;
     entry.plan.states[index] = { state, reason };
-    if (state !== "failed" || !entry.group) return;
-    entry.group.stopped = reason || "it did not finish";
+    if (state !== "failed" || !reason || !entry.group) return;
+    entry.group.stopped = reason;
     groupSummary(entry.group);
   }
 
@@ -254,7 +259,7 @@
       if (plan.tools?.length) {
         const line = document.createElement("div");
         line.className = "plan-tools";
-        line.textContent = `Tools for this run: ${plan.tools.join(", ")}`;
+        line.textContent = `This run can: ${(plan.tools_said || plan.tools.map((name) => name.replace(/_/g, " "))).join(", ")}`;
         el.appendChild(line);
       }
       holder.appendChild(el);
@@ -332,7 +337,8 @@
           state === "retrying" || state === "replanned" || state === "paging"
             ? `, ${stepStateWords(state, { ...event, reason })}`
             : `, ${reason}`;
-        item.appendChild(why);
+        //: Right after the step's own words: after the writes line it began a line with its comma.
+        item.insertBefore(why, item.querySelector(".plan-step-writes"));
       }
       //: Each step's diff after (row 3): what it wrote, each with its Undo.
       if (state === "done" && event.changes?.length) {
@@ -398,6 +404,7 @@
         const entry = ensureGroup();
         entry.body.appendChild(node);
         entry.count += 1;
+        if (node.toolStep?.ok === false) entry.failed += 1;
         groupSummary(entry);
         current = null; // whatever comes next begins a fresh step
       },

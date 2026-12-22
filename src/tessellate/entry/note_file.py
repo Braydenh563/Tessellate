@@ -30,6 +30,8 @@ def markdown_files(session: Session, entries: list[Entry]) -> Iterator[tuple[Ent
             front.append(note_properties._line("note-groups", in_groups[entry.id]))
         if entry.pinned:
             front.append("pinned: true")
+        if entry.is_private:
+            front.append("private: true")  # so importing it keeps it private
         words = manager_text.readable_content(entry)
         end = note_properties.block_end(words)
         if end:

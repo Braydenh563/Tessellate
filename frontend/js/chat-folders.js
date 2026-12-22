@@ -122,7 +122,7 @@
   async function deleteChoice(name, count) {
     const them = count === 1 ? "it" : "them";
     const answer = await confirmDialog(
-      `Delete the folder “${name}”?\n\nIt holds ${plural(count, "chat", "chats")}. They stay in your list unless you delete ${them} too. Undo brings either back.`,
+      `Delete the folder “${name}”?\n\nIt holds ${plural(count, "chat", "chats")}. ${count === 1 ? "It stays" : "They stay"} in your list unless you delete ${them} too. Undo brings either back.`,
       { confirmLabel: "Delete folder", checkbox: { label: `Also delete ${count === 1 ? "its chat" : "its chats"}`, title: "The folder and every chat in it" } },
     );
     return answer.ok ? (answer.checked ? "delete" : "keep") : null;

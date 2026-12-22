@@ -105,7 +105,7 @@
   //: dissappeared but I cant undo or ctrl z it"). A finished goal leaves the Open view for Finished,
   //: so the toast says where it went, and Undo (the toast or Ctrl+Z) sets it back.
   async function setDone(goal, done) {
-    const flip = (to) => send(`/${goal.id}`, "PATCH", { done: to }).then(loadGoals);
+    const flip = (to) => send(`/${goal.id}`, "PATCH", { done: to }).then(loadGoals).then(() => focusCard(goal.id));
     const ok = await send(`/${goal.id}`, "PATCH", { done }).catch((error) => {
       toast(error.message || voiceLine("failed", done ? "finish that" : "reopen that"), true);
       return null;
@@ -151,13 +151,12 @@
       return null;
     });
     if (!gone) return;
-    //: Undo makes it again (a new id), so Redo deletes that one.
+    //: The answer posted back is the goal as it was: its place, its steps and its note links (L-general-3253).
     let current = null;
     const again = async () => {
-      current = await send("", "POST", { title: gone.title, kind: gone.kind, target_date: gone.target_date, items: gone.items, term: gone.term, repeat: gone.repeat, period_start: gone.period_start, history: gone.history });
-      //: A finished one comes back finished, not into the open list.
-      if (gone.done_at) await send(`/${current.id}`, "PATCH", { done: true });
+      current = await send("", "POST", gone);
       await loadGoals();
+      focusCard(current.id);
     };
     const redo = async () => {
       if (current) await send(`/${current.id}`, "DELETE");
@@ -172,10 +171,12 @@
     const path = `/${goal.id}/items`;
     await change(async () => {
       const gone = await send(`${path}/${item.id}`, "DELETE");
-      const back = () => send(path, "POST", { text: gone.text, done: gone.done, id: gone.id }).then(loadGoals);
+      const back = () => send(path, "POST", { text: gone.text, done: gone.done, id: gone.id }).then(loadGoals).then(() => listRefocus($("goals-list").querySelector(`[data-goal="${goal.id}"] [data-item="${gone.id}"] input`)));
       offerUndo(`Removed a ${goal.kind === "goal" ? "step" : "line"}`, `Removed “${gone.text}”.`, back, () => send(`${path}/${gone.id}`, "DELETE").then(loadGoals));
     }, "remove that");
   }
+
+  const focusCard = (id) => listRefocus($("goals-list").querySelector(`[data-goal="${id}"] button`));
 
   //: A step is the Tasks row (list-kit.js's drawn check, `.task-row`), its words a label for the box, its remove in the row's hover actions.
   function itemRow(goal, item) {

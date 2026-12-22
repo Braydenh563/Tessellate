@@ -31,7 +31,7 @@ def test_a_tick_s_undo_waits_for_the_undo_kit_and_puts_the_reminder_back():
     const tasksView = { chain: Promise.resolve() };
     const loadTasks = async () => calls.push("load");
     const toast = () => {}; const toastAction = (m, l, fn) => { press = fn; }; const pushUndo = () => {};
-    const undoLastAction = () => {}; const undoStack = [];
+    const undoLastAction = () => {}; const undoStack = []; const listRefocus = () => {}; const $ = () => null;
     const settleUndoFromToast = async (a) => a.undo();
     const apiJson = async (path, o) => { calls.push(path + " " + (o?.body || "")); return { before: "b", content: "c", reminders: [{ id: 7, before: { done: false }, after: { done: true } }] }; };
     const pushEntriesPutUndo = async (label, changes, after) => ({ undo: () => after("before") });
@@ -61,7 +61,7 @@ def test_n_is_a_new_task_only_while_tasks_is_on_screen():
 
 def test_a_task_changes_project_whole_and_today_is_never_a_time_gone_by():
     assert '"/move"' in TASKS
-    assert "when < Date.now()" in _fn(TASKS, "async function readTask(", "\n}\n")
+    assert "when < Date.now()" in _fn(TASKS, "function dueOf(", "\n}\n")
 
 
 def test_a_new_goal_dialog_closes_only_once_the_goal_is_kept():
@@ -73,7 +73,8 @@ def test_a_new_goal_dialog_closes_only_once_the_goal_is_kept():
 def test_a_removed_step_and_a_finished_goal_come_back_as_they_were():
     remove = _fn(GOALS, "async function removeItem(", "\n}\n")
     assert "offerUndo(" in remove and "id: gone.id" in remove
-    assert 'if (gone.done_at) await send(`/${current.id}`, "PATCH", { done: true })' in GOALS
+    #: The goal is posted back whole, `done_at` with it; the server's restore keeps it finished (test_tasksthree_1222).
+    assert 'current = await send("", "POST", gone);' in GOALS
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
@@ -83,8 +84,8 @@ def test_the_more_line_never_dims_a_new_undo_out_of_reach(name, dims):
     body = _fn(frontend_text("status.js"), "function toastYield(", "\n}\n")
     script = """
     const rect = (l, t, w, h) => ({ left: l, top: t, right: l + w, bottom: t + h, width: w, height: h });
-    let on = false;
-    const el = { className: %s, getBoundingClientRect: () => rect(900, 700, 200, 40) };
+    let on = false; const name = %s;
+    const el = { className: name, classList: { contains: (c) => name.split(" ").includes(c) }, getBoundingClientRect: () => rect(900, 700, 200, 40) };
     const box = { children: [el], contains: () => false, classList: { remove: () => { on = false; }, toggle: (c, v) => { on = v; } } };
     const $ = (id) => (id === "toast-box" ? box : null);
     const document = { body: {}, activeElement: null, querySelectorAll: () => [] }; const innerWidth = 1200, innerHeight = 800;

@@ -1,7 +1,5 @@
 """Capture defaults are wired (L-general-2322): learned from the person's saves and moves, offered, removable."""
 
-from datetime import datetime
-
 import pytest
 
 from tessellate.ai import adapt, adapt_capture
@@ -188,9 +186,9 @@ def test_sealing_a_space_forgets_its_tags(client, session):
 
 def test_what_an_older_version_kept_is_not_listed(client):
     _save(client, content="One", tags=["garden"])
-    adapt_capture.record_filed(deps.get_config().data_dir, None, ["ghost"], datetime.now())
-    adapt_capture.record_filed(deps.get_config().data_dir, None, ["ghost"], datetime.now())
-    adapt_capture.record_filed(deps.get_config().data_dir, None, ["ghost"], datetime.now())
+    adapt_capture.record_filed(deps.get_config().data_dir, None, ["ghost"], SUITE_LOCAL)
+    adapt_capture.record_filed(deps.get_config().data_dir, None, ["ghost"], SUITE_LOCAL)
+    adapt_capture.record_filed(deps.get_config().data_dir, None, ["ghost"], SUITE_LOCAL)
     assert "ghost" not in _listed(client)
 
 

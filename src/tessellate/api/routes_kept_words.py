@@ -33,9 +33,10 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, spacelock, vault
 from tessellate.core.config import ConfigManager
-from tessellate.core.database import Document, Entry, impersonate_workspace
+from tessellate.core.database import impersonate_workspace
 from tessellate.core.deps import get_config, get_session
 from tessellate.entry import private_space
+from tessellate.repo import content
 
 router = APIRouter(prefix="/kept-words", tags=["kept-words"])
 
@@ -86,11 +87,10 @@ def _in_private_space(session: Session, key: str) -> bool:
     """Whether the thing this draft is of sits behind the private spaces' own lock. One that
     cannot be read counts as inside: a shut space hides its rows from every query."""
     kind, _, number = key.partition(":")
-    model = {"note": Entry, "document": Document}.get(kind)
-    if model is None or not number.isdigit():
+    if kind not in ("note", "document") or not number.isdigit():
         return private_space.is_private_space(session, session.info.get("workspace_id"))
     with impersonate_workspace(session, ""):
-        row = session.get(model, int(number))
+        row = content.KINDS[kind].find_any(session, int(number))
     return row is None or private_space.is_private_space(session, row.workspace_id)
 
 

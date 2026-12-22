@@ -947,6 +947,7 @@
     //: Beside the category, as the high score is: how sure leads the line.
     if (confidenceChip) categoryChip ? categoryChip.after(confidenceChip) : meta.appendChild(confidenceChip);
     heldCategoryMark(entry, categoryChip);
+    filingChoiceChips(entry, categoryChip, rowOn, options);
 
     // The documents this note feeds: notes and documents are separate on purpose; this says they are about the same one.
     for (const doc of entry.documents || []) {
@@ -1442,7 +1443,7 @@
         thumb: attachment.is_image ? () => attachmentObjectUrl(attachment) : null,
         gallery: attachment.is_image
           ? () => ({
-            items: images.map((a) => ({ filename: a.filename, getUrl: () => attachmentObjectUrl(a) })),
+            items: images.map((a) => ({ filename: a.filename, about: `/files/${a.id}`, getUrl: () => attachmentObjectUrl(a) })),
             index: images.indexOf(attachment),
           })
           : null,

@@ -48,7 +48,7 @@ UNCOUNTED = "uncounted_write"
 
 @event.listens_for(Session, "do_orm_execute")
 def _count_bulk_writes(execute_state):
-    """`delete(Entry).where(...)` flushes no object, so the count above never saw it: Settings, Delete everything and
+    """A statement-level delete flushes no object, so the count above never saw it: Settings, Delete everything and
     the bin's purge left the chat answering from the notes just deleted. One that touched no row is no write."""
     if not (execute_state.is_update or execute_state.is_delete) or execute_state.execution_options.get(UNCOUNTED):
         return None

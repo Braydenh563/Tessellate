@@ -115,7 +115,7 @@
       snippet,
       own
         .slice(0, 200)
-        .replace(wikiLinks.pattern, "$1")
+        .replace(wikiLinks.shown, "$1")
         .replace(/(^|\s)#{1,6}\s+/g, "$1")
         .replace(/(^|\s)>\s+/g, "$1"),
       null,
@@ -124,7 +124,21 @@
     return snippet;
   }
 
-  finderState.kinds = { snippetLine, thumb, kindWord, openChat, openSnippet, openView, kindOffer, dragKey, openUpload };
+  //: Nothing matched: the words typed can be the thing itself, as the [[ list offers. Not for a filter (`tag:x`, `>`).
+  function makeOffer(box, query) {
+    const wanted = query.replace(/["\u201c\u201d]/g, "").trim();
+    if (!wanted || wanted.length > 120 || /^[#>]|\b[a-z]+:/i.test(wanted)) return;
+    const make = smallButton("ph:plus Create note", `Start a note called \u201c${wanted}\u201d`, async () => {
+      const made = await offerToCreateWikiTarget.make("note", wanted);
+      if (!made) return;
+      closeFinder();
+      flashEntry(made.id);
+    });
+    make.classList.add("finder-nothing-make");
+    box.append(make);
+  }
+
+  finderState.kinds = { snippetLine, thumb, kindWord, openChat, openSnippet, openView, kindOffer, dragKey, openUpload, makeOffer };
 })();
 
 (() => {

@@ -208,9 +208,10 @@ def _habit(views: list, obj: list[str]):  # noqa: ANN202
 
 
 #: A stated rate: "twice a day", "3 times a week", "every three days", "daily".
-_RATE = re.compile(r"\b(?:(?:once|twice|\d{1,2}|two|three|four|five|six|seven) (?:times )?(?:a|per|each|every) (?:day|week|fortnight|month|year)"
-                   r"|every (?:(?:other|second|third|\d{1,2}|two|three|four|five|six|seven|few) )?(?:day|days|week|weeks|fortnight|month|months|morning|evening|night)"
-                   r"|daily|weekly|fortnightly|monthly|nightly)\b", re.I)
+_SMALL = r"\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|twelve"
+_RATE = re.compile(rf"\b(?:(?:once|twice|{_SMALL}) (?:times )?(?:a|per|each|every) (?:day|week|fortnight|month|year)"
+                   rf"|every (?:(?:other|second|third|few|couple of|(?:{_SMALL})(?: ?(?:-|to|or) ?(?:{_SMALL}))?) )?(?:hour|day|week|fortnight|month|year|morning|evening|night)s?"
+                   r"|daily|weekly|fortnightly|monthly|nightly|yearly)\b", re.I)
 
 
 def _rule(views: list, forms: frozenset[str], obj: list[str]):  # noqa: ANN202
@@ -227,16 +228,20 @@ def _rule(views: list, forms: frozenset[str], obj: list[str]):  # noqa: ANN202
 def _say_rule(out, views: list, forms: frozenset[str], obj: list[str], done: list[Done]) -> bool:  # noqa: ANN001
     """How often by the stated rate (L-chat-319), with the last time a line logs it."""
     got = _rule(views, forms, obj)
-    if got is None:
-        return False
+    if got is not None:
+        say_rate(out, got, done)
+    return got is not None
+
+
+def say_rate(out, got: tuple, done: list[Done]) -> None:  # noqa: ANN001
+    """The line `_rule` found, said and cited."""
     view, s, rate = got
-    line = f"{rate[:1].upper()}{rate[1:]}, going by {_source(view)}: {s.text.strip()}"
+    line = f"{rate[:1].upper()}{rate[1:]}{going_by(view, s)}: {s.text.strip()}"
     logged = [d for d in done if d.sentence is not s]
     if logged:
         line += realise.localised_days(f" You last logged it on {logged[-1].day.day} {logged[-1].day:%B}.")
     out.lines.append(line)
     composer_lists._cite(out, view, s, line)  # noqa: SLF001
-    return True
 
 
 def _stated(out, views: list, forms: frozenset[str], obj: list[str], done: list[Done]) -> bool:  # noqa: ANN001
@@ -247,6 +252,12 @@ def _stated(out, views: list, forms: frozenset[str], obj: list[str], done: list[
 def _source(view) -> str:  # noqa: ANN001
     title = composer_lists._title(view)  # noqa: SLF001
     return f"your {title} note" if getattr(view, "titled", False) and title[:1].isupper() else title
+
+
+def going_by(view, s, lead: str = ", going by ") -> str:  # noqa: ANN001
+    """The note a line is read from, or "" when the note's name is that line's own first words."""
+    said = _source(view).strip("\u201c\u201d\u2026 .")
+    return "" if s.text.strip().startswith(said) else lead + _source(view)
 
 
 def _say_habit(out, views: list, obj: list[str], shape: str) -> bool:  # noqa: ANN001

@@ -93,6 +93,8 @@ def apply_done(session, reminder, done: bool | None, tz_offset_minutes: int, sno
     elif done is not None and done != reminder.done:
         reminder.done = done
         log_action(session, "edited", "reminder", reminder.id, "done" if done else "reopened")
+    elif session.is_modified(reminder):  # when it was changed is what a sync goes by (`entry/sync_rows.py`)
+        log_action(session, "edited", "reminder", reminder.id, "snoozed" if snoozed else "changed")
 
 
 def same_instant(text: str, stored: datetime) -> bool:

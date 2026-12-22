@@ -15,6 +15,7 @@ import re
 from sqlalchemy import delete, or_, select, text, update
 from sqlalchemy.orm import Session
 
+from tessellate.entry import provenance
 from tessellate.core.database import (
     Attachment,
     ChunkVector,
@@ -369,22 +370,24 @@ def _redact_conversation(conversation, entry_id: int, fragments) -> int:  # noqa
 
 
 def _reindex_reminders(session: Session, entry_id: int, private: bool) -> None:
-    """A note's reminders: their search rows go (or come back) with it, and sealing scrubs the words their audit rows quote.
-
-    The reminder's own text stays, since it fires a notification with the vault locked and every lister already words
-    it as a private one; what is removed is the copy in the search index and the first 80 characters in the log.
+    """A note's reminders follow it: their words are sealed or written back, their search rows go or
+    come back, and sealing takes the words out of the activity log. A locked list or notification
+    says "A private reminder", as in a private space.
     """
-    from tessellate.core.database_models_more import AuditLog
-    from tessellate.core.database import Reminder
+    from tessellate.core.database import Reminder, seal_row, unseal_row
+    from tessellate.entry import private_log
 
     search_index = importlib.import_module("tessellate.search.index")
-    ids = session.scalars(select(Reminder.id).where(Reminder.entry_id == entry_id)).all()
-    for reminder_id in ids:
-        search_index.touch(session, "reminders", reminder_id)
-    if private and ids:
-        for row in session.scalars(select(AuditLog).where(AuditLog.entity_type == "reminder", AuditLog.entity_id.in_(ids))):
-            if row.detail and row.detail not in ("done", "reopened", "rolled on"):
-                row.detail = "(private note)"
+    rows = session.scalars(select(Reminder).where(Reminder.entry_id == entry_id)).all()
+    for row in rows:
+        if private:
+            seal_row(row, every_column=True)
+        else:
+            unseal_row(row)  # a private space seals it again at the flush
+    for row in rows:
+        search_index.touch(session, "reminders", row.id)
+    if private:
+        private_log.hide_rows(session, rows)
 
 
 def _scrub_derived(session: Session, entry_id: int) -> None:
@@ -450,10 +453,6 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         return False
 
     if private:
-        # SEC-03: zero what this transaction frees (the plaintext row's old
-        # cell, its search rows), not just unlink it. Per connection, and only
-        # on this path; `scrub_private_leftovers` finishes the job after commit.
-        session.connection().exec_driver_sql("PRAGMA secure_delete=ON")
         if not crypto.is_encrypted(entry.content):
             plain: str | None = entry.content
             # Before the text is sealed: the redaction looks for its sentences.
@@ -507,6 +506,7 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         _encrypt_history(session, entry, key)
         _seal_link_reasons(session, entry, key)
         private_files.seal(session, entry)  # L-general-643: its files' bytes and text with it
+        entry.source_path = provenance.sealed_path(entry.source_path, key)  # a file name is often its words
         if entry.is_board:  # L-whiteboard-163: and a board's objects, sketches and log
             private_board.seal_board_items(session, entry, key)
         private_board.seal_card_threads(session, entry, key, seal=True)  # L-whiteboard-204
@@ -515,6 +515,7 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
             entry.content = crypto.decrypt(key, entry.content)
         entry.is_private = False
         private_tags.unseal(session, entry)  # L-general-779
+        entry.source_path = provenance.opened_path(entry.source_path, key)
         record_dates(session, entry)  # readable again, so it can be read again
         _unseal_link_reasons(session, entry)
         private_files.unseal(session, entry)
@@ -568,16 +569,14 @@ def scrub_private_leftovers(session: Session) -> None:
     row's tokens in its segment blobs behind a delete marker, so a PIN or a
     place name from a private note stayed readable with `strings` in the
     database, every backup and the export zip. This merges both FTS tables
-    (`optimize`) with `secure_delete` on, so the freed pages are zeroed, and
-    then truncates the WAL, whose old frames still hold the plaintext pages.
+    (`optimize`); every connection has `secure_delete` on
+    (`database_manager`), so the freed pages are zeroed. Then it truncates the WAL, whose old frames still hold the plaintext pages.
     The checkpoint is best effort: a reader holding a snapshot can stop it
     from finishing, and the next one takes it the rest of the way.
     """
     from tessellate.core.backup import optimize_fts
 
-    connection = session.connection()
-    connection.exec_driver_sql("PRAGMA secure_delete=ON")
-    optimize_fts(connection)
+    optimize_fts(session.connection())
     session.commit()
     raw = session.get_bind().raw_connection()
     try:

@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import mcp_scope
 from tessellate.core.database import Entry
 from tessellate.ai.tools._common import ToolError, _clip, _readable, _require_note
-from tessellate.ai.tools.tool_read import GRAPH_PREVIEW_CHARS
+from tessellate.ai.tools.tool_read import GRAPH_PREVIEW_CHARS, _named
 from tessellate.entry import manager, paths
 from tessellate.entry.properties import strip as strip_properties
 
@@ -66,7 +66,7 @@ def _path_between(session: Session, args: dict) -> dict:
             "found": False,
             "from": source.id,
             "to": target.id,
-            "label": f"ph:prohibit No path between #{source.id} and #{target.id}",
+            "label": f"ph:prohibit No path between {_named(source)} and {_named(target)}",
             "note": (
                 "These two notes are not connected, not by a link, not by a "
                 "reply, and not by a shared tag, within "

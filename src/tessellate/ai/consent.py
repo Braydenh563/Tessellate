@@ -102,7 +102,8 @@ def _attach_card(payload: dict) -> dict:
 
 
 def read(question: str, history: list[dict] | None) -> dict | None:
-    """The reply to the card the last turn left waiting: `{verdict, label, id}`, or
+    """The reply to the card the last turn left waiting: `{verdict, label, id}` (and `only`,
+    the places still ticked, when some were left out), or
     None when no card waits or the message is not a consent or a refusal. A
     consent only ever reaches the card of the last assistant turn."""
     last = (history or [{}])[-1] if history else {}
@@ -111,7 +112,8 @@ def read(question: str, history: list[dict] | None) -> dict | None:
         return None
     key = str(last.get("pending_id") or "")
     if (verdict := says(question)) is not None:
-        return {"verdict": verdict, "label": label, "id": key}
+        only = last.get("pending_only")
+        return {"verdict": verdict, "label": label, "id": key, **({} if only is None else {"only": only})}
     from tessellate.core import deps
     from tessellate.core.config import user_now
 

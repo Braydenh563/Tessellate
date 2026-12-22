@@ -1384,7 +1384,7 @@ TAIL_TOPICS.extend(
                 'image with no description, link text like "click here"), Suggest '
                 "changes (tracked changes, accepted or rejected one at a time or "
                 "all at once), Read aloud (Esc stops), autocorrect, and word "
-                "suggestions (Tab accepts). Word: Download as .docx keeps headings, emphasis, "
+                "suggestions (Tab accepts). Word export keeps headings, emphasis, "
                 "links, nested lists, tables, code (with its language), pictures, "
                 "task boxes, footnotes (as Word footnotes), formulas (as Word "
                 "equations), diagrams (as pictures), [TOC], callouts and columns (as Word's own) and suggested changes as "
@@ -1477,7 +1477,7 @@ TAIL_TOPICS.extend(
                 " (Force, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway), "
                 "Shape (Organic, Clusters or Galaxy; Force only, dimmed elsewhere), Skin (Night sky or Sea chart), Colour, Size, Match "
                 "strength (with Similarity on: higher is closer) "
-                "and Legend (hides the key). Then the Show switches (Similarity, Entities, Documents, Boards, Tags, Attachments, "
+                "and Legend (hides the key; N more on it opens the rest). Then the Show switches (Similarity, Entities, Documents, Boards, Tags, Attachments, "
                 "Unwritten links, Hide unlinked), a Filter with a time slider you can play, Groups that paint notes matching some "
                 "words one colour, Display (Labels, Label backgrounds, Curved links, Cluster glow, Arrows, Fit on view change, "
                 "the minimap's position, size and fold), Physics (Reshuffle layout, Gravity, Spread, Tidy spacing; More graph controls "
@@ -1528,13 +1528,13 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "Show adds Tags (a node per tag), Attachments (a node per file or picture) and Unwritten links: each "
-                "[[name]] no note answers to is a faint node, and clicking it writes "
+                "[[name]] no note answers to is a faint node; a click writes "
                 "that note, named in its heading, linked from every note that named "
-                "it. Display holds Labels, Show details on hover (Esc hides it), Label backgrounds (off draws names on a "
-                "thin outline), Curved links, Cluster glow, Arrows (off at first: a "
+                "it. Display holds Labels (at rest the best linked with room), Show details on hover (Esc hides it), Label backgrounds "
+                "(off at first), Curved links, Cluster glow, Arrows (off at first: a "
                 "spark on each link; pointing at a note sends a spark along "
-                "its links unless motion is reduced), Fit on view change, Text fade (how far out names show on a big "
-                "map) and Link thickness. Physics adds Link force, Length by "
+                "its links unless motion is reduced), Fit on view change, Text fade (to "
+                "the end names every note with room) and Link thickness. Physics adds Link force, Length by "
                 "similarity and Group by category. In focus mode a Focus section sets "
                 "Depth (1 to 5 links) and Incoming, Outgoing and Neighbour links; "
                 "the Local map beside a note has the same four under Options. "
@@ -1549,16 +1549,14 @@ TAIL_TOPICS.extend(
                 "(they stay put until Unpin all), double-click to rename, "
                 "click it for its card. A note's card and its panel show its topic; "
                 "pressing it opens the graph on that topic. Filter holds a chip per "
-                "kind of link on the map (press one to take those links off, again "
+                "kind of link on the map (press to take those links off, again "
                 "to bring them back) and per property value (press to light those "
                 "notes). Colour: Note type paints each note its type's colour (Person, Project, Meeting, Book and Place come built in). "
                 "On a traced path arrows show the way, a click on a dashed route reads it, and +2 on a step means two more reasons."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
-        #: INBOX 1400, the owner: the graph's controls "aren't really easy to
-        #: understand". Its own entry, since graph-controls and graph-display
-        #: both sit at the reply budget.
+        #: INBOX 1400 (the controls "aren't really easy to understand"): its own entry, for the reply budget.
         {
             "id": "graph-options-help",
             "keywords": (
@@ -1582,7 +1580,9 @@ TAIL_TOPICS.extend(
                 "Display and Physics) has a ? beside its name that says in a line what each of its "
                 "controls does to the map. Physics shapes the Force layout; Gravity and Spread shape Tree and Radial, and Spread the Arc. Its Tidy spacing "
                 "(off by default) keeps dots off the lines but a large notebook settles slower. All but View "
-                "fold away; open one to change it (time is under Filter, the Minimap under Display; Unpin all is in the ⋯ menu), and Reset to defaults puts them all back."
+                "fold away; open one to change it (time is under Filter, the Minimap under Display; Unpin all is in the ⋯ menu), and Reset to defaults puts them all back. "
+                "The panel floats: opening or closing it never moves the map. In Tree a solid line files a note "
+                "and a dashed one runs to a reply."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
@@ -1705,6 +1705,8 @@ TAIL_TOPICS.extend(
                 "organisation",
                 "who is",
                 "other names",
+                "also called",
+                "nickname",
                 "alias",
                 "aliases",
                 "merge names",
@@ -1722,7 +1724,7 @@ TAIL_TOPICS.extend(
                 "draws them; two named together in two notes or more are joined. "
                 "Click one, open People and things from the command palette, or "
                 "a name under a note's Connections, People and projects it names, "
-                "for its page: Open items (a project's unticked tasks and "
+                "for its page: Also called (the other names it goes by: Add a name, or its × to remove one), Open items (a project's unticked tasks and "
                 "reminders, or the tasks that name a person), Claims (each sentence "
                 "in its notes that names it, with its note and who found it; click "
                 "one to open the note at that sentence), What changed (the claims "
@@ -1730,10 +1732,10 @@ TAIL_TOPICS.extend(
                 "notes by month, every note that names it with the sentence, "
                 "Linked notes (joined to its notes without naming it), what it is "
                 "named with, and the dates its notes mention. The line under its name says which model found it, and when. Its ⋯ sets the Kind, "
-                "Renames it, edits Other names (the names it also goes by) and "
+                "Renames it and "
                 "Merges it into another, moving every mention; Undo in the toast, "
                 "or Ctrl+Z, splits the two back as they were. Suggestions, Names "
-                'offers the merges that look right ("Sam" and "Sam Lee"). Type @ before a name in a note, a document or the chat box to pick a person Atlas has found, by name or other name.'
+                'offers the merges that look right ("Sam" and "Sam Lee"). Type @ before a name anywhere you write to pick a contact, or a person your notes name; the last row makes them a contact.'
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
@@ -1844,17 +1846,17 @@ TAIL_TOPICS.extend(
             "body": (
                 "In Capture a thought, Ctrl+Enter saves, "
                 "the strip's Live, Source and Read buttons change how the box shows (Live by default, Read is the finished note), "
-                "/ (or Ctrl+/) opens the blocks and commands menu, Ctrl+J asks "
+                "/ (or Ctrl+/) opens the blocks and commands menu (your goals, meetings and files too), Ctrl+J asks "
                 "Atlas to write at the cursor, and selecting text shows an actions "
-                "menu (Ctrl+Shift+E from the keyboard). From anywhere, Ctrl+Shift+N "
+                "menu (Ctrl+Shift+E). From anywhere, Ctrl+Shift+N "
                 "starts a note, Ctrl+D opens today's note and Ctrl+Shift+R records a "
                 "meeting. In the list, Up and Down move note to note and Tab walks "
                 "that note's buttons. The filter box understands, with no AI: two words (both, "
-                'in any order), "a quoted phrase", tag:work, cat:recipes, '
+                'in any order, with or without accents), "a quoted phrase", tag:work, cat:recipes, '
                 "#tag, title:, in:, before: and after: (a date such as 2026-09, or a day word such as "
                 "today, tuesday, march or 2w; before: leaves its own day out unless Settings, General, Search counts it), "
                 "is:favourite, is:pinned, is:private, is:linked, is:untagged, "
-                "is:draft, tags:<2 (also <=, > and >=), has:link (also file, image or "
+                "is:draft, tags:<2 (also <=, > and >=), has:link (also file, image, task or "
                 "reminder), space:work and kind:note (asked of the search engine), and -word or NOT word to leave a word "
                 "out, and OR or | between words for any of them. is:review lists the filings to check (Atlas's estimate is under 50%, "
                 "or it left the note in Uncategorised), each with Accept, Refile and "

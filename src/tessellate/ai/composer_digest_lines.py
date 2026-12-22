@@ -969,14 +969,14 @@ def _price_gap(body: str) -> str:
     """The gap between two prices of one thing, a budget and what it came to
     (INBOX 870); not between rent and groceries (audit 1030 Z6): the two
     share a period, and one is the plan and the other the outcome."""
-    prices = re.findall(r"\$\s?(\d+(?:\.\d+)?)", body)
+    prices = [p.replace(",", "") for p in re.findall(r"\$\s?(\d[\d,]*(?:\.\d+)?)", body)]
     if len(prices) != 2 or prices[0] == prices[1]:
         return ""
     periods = {m.group(1).lower() for m in _PER.finditer(body)}
     if len(periods) > 1 or (periods and len(_PER.findall(body)) == 1) or not ((_PLANNED_PRICE.search(body) and _ACTUAL_PRICE.search(body)) or _RIVAL_PRICES.search(body)):
         return ""
     gap = abs(float(prices[0]) - float(prices[1]))
-    return PHRASES["price_gap"].format(gap=("about " if "about $" in body else "") + f"${gap:g}")
+    return PHRASES["price_gap"].format(gap=("about " if "about $" in body else "") + f"${gap:,.10g}")
 
 
 def _relate(body: str, today: date | None) -> str:

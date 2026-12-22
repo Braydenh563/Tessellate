@@ -37,11 +37,11 @@
 
   //: How far one wheel event zooms. In proportion to the travel, so a wheel's
   //: one notch of 100 is one even step (x1.22); a line or a page of travel
-  //: (`deltaMode` 1, 2) counts as 40px. A trackpad pinch (a Ctrl wheel of small
-  //: pixel deltas) moves at the diagram view's rate, 0.01 a pixel: at the
-  //: notch's 0.002 it was "very slow or minimal" (the owner, INBOX 1694).
+  //: (`deltaMode` 1, 2) counts as 40px. A trackpad pinch (a Ctrl wheel) goes by
+  //: the graph's and the boards' one rule: the lightbox's own was slower, and at
+  //: the notch's 0.002 "very slow or minimal" (the owner, INBOX 1694).
   function lightboxZoomFactor(e) {
-    if (e.ctrlKey && e.deltaMode === 0 && Math.abs(e.deltaY) < 50) return Math.exp(-e.deltaY * 0.01);
+    if (e.ctrlKey) return 2 ** zoomWheelDelta(e);
     const travel = Math.max(-200, Math.min(200, e.deltaY * (e.deltaMode ? 40 : 1)));
     return Math.exp(-travel * 0.002);
   }
