@@ -1,4 +1,6 @@
-"""Source text: the caret is browser code with no runner here. Audit a3: "Jump to search" (slash) never put the caret in the box from any tab (focus was asked
+"""Source text: a shortcut table that switches tabs and moves focus, which needs the page.
+
+Audit a3: "Jump to search" (slash) never put the caret in the box from any tab (focus was asked
 while `switchTab` had not revealed Notes yet), and on the graph it threw you out to Notes."""
 
 from tests._app_js import app_js_text
