@@ -71,3 +71,32 @@ console.log(JSON.stringify([inside, opened, stopped]));
 """
     )
     assert got == [[0, 0], 1, 1]
+
+
+@pytest.mark.parametrize(
+    ("step", "field", "state", "opens", "text"),
+    [("captionEdit", "caption", "setCaptionState", "startEditingCaption", "captionText"), ("ocrEdit", "ocr_text", "setOcrState", "startEditingOcr", "ocrText")],
+)
+def test_a_refused_edit_goes_back_to_the_saved_words(step, field, state, opens, text):
+    source = frontend_text("library.js")
+    start = source.index(f"    const {opens} = () => {{")
+    method = source[start : source.index("\n    };\n", start) + 8]
+    got = _node(
+        f"""
+const box = {{ on: {{}}, addEventListener(type, fn) {{ this.on[type] = fn; }}, focus() {{}}, select() {{}}, setAttribute() {{}} }};
+const document = {{ createElement: () => box }}, autoGrow = () => {{}}, toasts = [], toast = (m) => toasts.push(m), t = {{}};
+let refuse = true;
+const analyseMediaRow = async (row, kind, {{ text }}) => {{ if (refuse) throw new Error("Busy"); return {{ {field}: text }}; }};
+const image = {{ original_name: "a.png", {field}: "Old words" }}, shown = [];
+const {state} = (text) => {{ image.{field} = text; shown.push(text); }};
+const {text} = {{ querySelector: () => null, classList: {{ remove() {{}} }}, replaceChildren() {{}} }};
+{method}
+(async () => {{
+  {opens}(); box.value = "New words"; await box.on.blur();
+  const refused = [image.{field}, ...shown]; refuse = false;
+  {opens}(); box.value = "New words"; await box.on.blur();
+  console.log(JSON.stringify([refused, toasts, image.{field}]));
+}})();
+"""
+    )
+    assert got == [["Old words", "New words", "Old words"], ["Busy"], "New words"]

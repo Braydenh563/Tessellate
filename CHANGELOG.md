@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Images and Files: a description or a text the server refused goes back to the saved words on the card; the refused words stayed as if saved.
 - Images and Files: a space and a new line (Shift+Enter) can be typed in a picture's description and in its text; the card took the key and the words ran together.
 - Images: the search box finds a picture by the text the vision model read in it, as its placeholder says; only the other reader's text was searched.
 - Capture: a file the server refused after the note was saved can be sent again from its notice; it was dropped with only a passing message.

@@ -307,7 +307,8 @@ const ocrTileSteps = {
       const cancel = () => finish(image.ocr_text);
       const save = async () => {
         const next = box.value.trim();
-        if (next === (image.ocr_text || "")) return cancel();
+        const saved = image.ocr_text || "";
+        if (next === saved) return cancel();
         finish(next); // optimistic, corrected below if the server refuses it
         try {
           if (!next) {
@@ -319,7 +320,7 @@ const ocrTileSteps = {
           const updated = await analyseMediaRow(image, "ocr", { text: next });
           setOcrState(updated.ocr_text);
         } catch (error) {
-          setOcrState(image.ocr_text);
+          setOcrState(saved);
           toast(error.message || voiceLine("failed", "save that text"), true);
         }
       };

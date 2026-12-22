@@ -810,7 +810,8 @@ filterLibraryImagesGallery.steps = {
       const cancel = () => finish(image.caption);
       const save = async () => {
         const next = box.value.trim();
-        if (next === (image.caption || "")) return cancel();
+        const saved = image.caption || "";
+        if (next === saved) return cancel();
         finish(next); // optimistic, corrected below if the server refuses it
         try {
           const updated = await analyseMediaRow(image, "caption", { text: next });
@@ -819,7 +820,7 @@ filterLibraryImagesGallery.steps = {
             caption_edited: updated.caption_edited,
           });
         } catch (error) {
-          setCaptionState(image.caption);
+          setCaptionState(saved);
           toast(error.message || voiceLine("failed", "save that caption"), true);
         }
       };
