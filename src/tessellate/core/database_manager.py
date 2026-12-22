@@ -263,6 +263,9 @@ class DatabaseManager(IndexesMixin):
     """Owns the one engine + session factory for the whole app."""
 
     def __init__(self, db_path: Path) -> None:
+        #: A log with something in it at a start means the last run did not close cleanly.
+        log = Path(f"{db_path}-wal")
+        crashed = log.is_file() and log.stat().st_size > 0
         # check_same_thread=False because FastAPI serves requests from a
         # threadpool; SQLAlchemy still gives each request its own session.
         self.engine = create_engine(
@@ -331,6 +334,14 @@ class DatabaseManager(IndexesMixin):
         )
         self._ensure_search_index()
         self._ensure_default_spaces()
+        if crashed:
+            self._scrub_after_crash()
+
+    def _scrub_after_crash(self) -> None:
+        """Words written over just before a crash (a note being made private) are still in the write-ahead log:
+        fold it into the file and empty it. The search tables drop a deleted row's words as they go (secure-delete)."""
+        with self.engine.connect() as connection:
+            connection.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)")
 
     def _ensure_search_index(self) -> None:
         """The index that covers every kind (`search/index.py`), built once.
