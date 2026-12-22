@@ -248,7 +248,7 @@ function featureCatalog() {
       { name: "Welcome tour", desc: "Replay the introduction to Tessellate.", reveal: "onboarding" },
     ]},
     //: Each row declares where it goes (`tab`, `reveal` or `act`) and
-    //: `catalogueRun` (settings-panes.js) makes the `run` the dialog calls, so every row
+    //: `catalogueRun` (below) makes the `run` the dialog calls, so every row
     //: lands on what it names (tests/test_catalogue_reveal.py).
   ];
   //: The popup tools (settings-panes.js `POPUP_TOOLS`) join their groups from
@@ -257,6 +257,16 @@ function featureCatalog() {
     groups.find((group) => group.group === tool.group)?.items.push({ name: tool.name, desc: `${tool.about} Keys: ${tool.keys}.`, act: tool.open });
   }
   return groups.map((group) => ({ ...group, items: group.items.map(catalogueRun) }));
+}
+
+//: A row's declaration, turned into the `run` the three lists call.
+function catalogueRun(row) {
+  if (typeof row.run === "function") return row;
+  let run = () => {};
+  if (row.reveal) run = () => revealFeature(row.reveal, row.arg);
+  else if (row.tab) run = () => switchTab(row.tab);
+  else if (typeof row.act === "function") run = row.act;
+  return { ...row, run };
 }
 
 //: **Every palette row is in the catalogue** (audit 1031 Z3): "Count words",

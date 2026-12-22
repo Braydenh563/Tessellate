@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10573, frontend ids 3133, CSS sections 550, backend routes 900, backend modules 16603, test files 5054, tests 33408, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10573, frontend ids 3133, CSS sections 550, backend routes 900, backend modules 16603, test files 5054, tests 33410, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
 ## Frontend functions (10573)
 
@@ -824,7 +824,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `routerPaintTitle` | frontend/js/router.js:165 |
 | `routerRestore` | frontend/js/router.js:251 |
 
-### frontend/js/settings-panes.js (25)
+### frontend/js/settings-panes.js (24)
 
 | Name | File:line |
 |---|---|
@@ -833,26 +833,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `autoGrowLimit` | frontend/js/settings-panes.js:32 |
 | `autoGrowStillFits` | frontend/js/settings-panes.js:166 |
 | `autoGrowVisible` | frontend/js/settings-panes.js:209 |
-| `catalogueRun` | frontend/js/settings-panes.js:939 |
 | `chatDockReleaseRing` | frontend/js/settings-panes.js:369 |
 | `chatDockSuppressRing` | frontend/js/settings-panes.js:350 |
-| `checkForSourceUpdateNotice` | frontend/js/settings-panes.js:639 |
-| `currentZoom` | frontend/js/settings-panes.js:840 |
-| `downloadExport` | frontend/js/settings-panes.js:814 |
+| `checkForSourceUpdateNotice` | frontend/js/settings-panes.js:641 |
+| `currentZoom` | frontend/js/settings-panes.js:842 |
+| `downloadExport` | frontend/js/settings-panes.js:816 |
 | `fitChatEmpty` | frontend/js/settings-panes.js:299 |
 | `fitComposerToDock` | frontend/js/settings-panes.js:252 |
-| `hud` | frontend/js/settings-panes.js:886 |
-| `initAutoGrow` | frontend/js/settings-panes.js:470 |
+| `hud` | frontend/js/settings-panes.js:888 |
+| `initAutoGrow` | frontend/js/settings-panes.js:472 |
 | `initComposerResize` | frontend/js/settings-panes.js:385 |
-| `loadPreferences` | frontend/js/settings-panes.js:614 |
-| `markPrefsSaved` | frontend/js/settings-panes.js:805 |
-| `nudgeZoom` | frontend/js/settings-panes.js:907 |
+| `loadPreferences` | frontend/js/settings-panes.js:616 |
+| `markPrefsSaved` | frontend/js/settings-panes.js:807 |
+| `nudgeZoom` | frontend/js/settings-panes.js:909 |
 | `refitComposer` | frontend/js/settings-panes.js:278 |
-| `reportTimezone` | frontend/js/settings-panes.js:556 |
-| `savePrefs` | frontend/js/settings-panes.js:698 |
-| `setPreference` | frontend/js/settings-panes.js:662 |
-| `setZoom` | frontend/js/settings-panes.js:844 |
-| `watchOverlays` | frontend/js/settings-panes.js:482 |
+| `reportTimezone` | frontend/js/settings-panes.js:558 |
+| `savePrefs` | frontend/js/settings-panes.js:700 |
+| `setPreference` | frontend/js/settings-panes.js:664 |
+| `setZoom` | frontend/js/settings-panes.js:846 |
+| `watchOverlays` | frontend/js/settings-panes.js:484 |
 
 ### frontend/js/media.js (9)
 
@@ -1742,24 +1741,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toolPreviewPanel` | frontend/js/answer-tools.js:116 |
 | `toolTouchedRow` | frontend/js/answer-tools.js:211 |
 
-### frontend/js/app-features.js (14)
+### frontend/js/app-features.js (15)
 
 | Name | File:line |
 |---|---|
+| `catalogueRun` | frontend/js/app-features.js:263 |
 | `featureCatalog` | frontend/js/app-features.js:53 |
-| `featureCommandRows` | frontend/js/app-features.js:268 |
-| `notificationsUnreadSaid` | frontend/js/app-features.js:357 |
+| `featureCommandRows` | frontend/js/app-features.js:278 |
+| `notificationsUnreadSaid` | frontend/js/app-features.js:367 |
 | `paletteAbouts` | frontend/js/app-features.js:38 |
 | `paletteCaughtNow` | frontend/js/app-features.js:12 |
-| `paletteCommands` | frontend/js/app-features.js:383 |
+| `paletteCommands` | frontend/js/app-features.js:393 |
 | `paletteKeys` | frontend/js/app-features.js:24 |
-| `paletteRowParts` | frontend/js/app-features.js:751 |
-| `popupToolMaths` | frontend/js/app-features.js:299 |
-| `quickAccessCurrent` | frontend/js/app-features.js:719 |
-| `quickAccessItems` | frontend/js/app-features.js:710 |
-| `quickCatalogue` | frontend/js/app-features.js:688 |
-| `renderQuickLinks` | frontend/js/app-features.js:724 |
-| `renderToolShortcutList` | frontend/js/app-features.js:315 |
+| `paletteRowParts` | frontend/js/app-features.js:761 |
+| `popupToolMaths` | frontend/js/app-features.js:309 |
+| `quickAccessCurrent` | frontend/js/app-features.js:729 |
+| `quickAccessItems` | frontend/js/app-features.js:720 |
+| `quickCatalogue` | frontend/js/app-features.js:698 |
+| `renderQuickLinks` | frontend/js/app-features.js:734 |
+| `renderToolShortcutList` | frontend/js/app-features.js:325 |
 
 ### frontend/js/app-import.js (6)
 
@@ -41057,7 +41057,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33408)
+## Tests (33410)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43581,7 +43581,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_hover_grounds_have_a_radius.py | 1 |
 | tests/test_hover_invalidation_l367.py | 6 |
 | tests/test_howto_lead_l229.py | 3 |
-| tests/test_hunt_daily_1222.py | 7 |
+| tests/test_hunt_daily_1222.py | 9 |
 | tests/test_hunt_daily_contacts_1222.py | 5 |
 | tests/test_hunt_daily_dashboard_1222.py | 4 |
 | tests/test_hunt_daily_reminders_1222.py | 6 |

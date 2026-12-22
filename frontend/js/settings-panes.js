@@ -453,13 +453,15 @@ function initComposerResize() {
     dragging = event.clientX >= rect.right - GRABBER && event.clientY >= rect.bottom - GRABBER;
     if (dragging) box.dataset.resizing = "1";
   });
-  window.addEventListener("pointerup", () => {
+  const release = () => {
     held.pressed = false;
     if (!dragging) return;
     dragging = false;
     delete box.dataset.resizing;
     record();
-  });
+  };
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
   const observer = new ResizeObserver(() => {
     if (dragging || !held.pressed) return;
     record();
@@ -934,16 +936,6 @@ document.addEventListener(
   },
   true
 );
-
-//: A row's declaration, turned into the `run` the three lists call.
-function catalogueRun(row) {
-  if (typeof row.run === "function") return row;
-  let run = () => {};
-  if (row.reveal) run = () => revealFeature(row.reveal, row.arg);
-  else if (row.tab) run = () => switchTab(row.tab);
-  else if (typeof row.act === "function") run = row.act;
-  return { ...row, run };
-}
 
 //: **The popup tools, one registry** (INBOX K27): the palette, Tools and
 //: features, the shortcuts dialog's Tools list, both "/" menus and the Guide

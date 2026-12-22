@@ -4,6 +4,7 @@ The server halves are in test_task_lines.py and test_goal_undo_l307.py; these ru
 """
 
 import json
+import re
 import shutil
 import subprocess
 
@@ -96,3 +97,17 @@ def test_the_more_line_never_dims_a_new_undo_out_of_reach(name, dims):
     out = subprocess.run([NODE, "-e", script], capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     assert out.stdout.strip() == str(dims).lower()
+
+
+@pytest.mark.parametrize("script", ["doc-view.js", "settings-panes.js"])
+def test_a_cancelled_drag_lets_go(script):
+    """A pointer the browser takes back (touch scroll, a system gesture) sends pointercancel and no pointerup:
+    the page-width drag kept following the pointer, and the chat box counted every later size change as chosen."""
+    text = frontend_text(script)
+    assert re.search(r'addEventListener\("pointercancel", (up|release)\)', text)
+
+
+def test_a_press_on_the_page_edge_alone_sets_no_width():
+    """A press and release without a move saved the width of the moment, which then stopped following the window."""
+    text = frontend_text("doc-view.js")
+    assert "if (width) docViewSave({ measure: width });" in text
