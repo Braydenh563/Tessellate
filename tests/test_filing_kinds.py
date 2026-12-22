@@ -203,7 +203,7 @@ def test_a_200_note_import_is_queued_for_filing_in_the_cpu_budget(settled, sessi
     words = [n["content"] for n in NOTES if n["kind"] == "import"]
     files = [("files", (f"vault/Folder{i % 7}/note{i}.md", f"{words[i % 12]} number {i}".encode(), "text/markdown")) for i in range(200)]
     with cpu_time() as cpu:
-        reply = settled.post("/import/app?source=obsidian", files=files)
+        reply = settled.post("/import/app?source=obsidian&folders=0", files=files)  # a folder files a note by itself (L-general-4632)
     assert reply.status_code == 201, reply.text
     assert cpu.took < 10, (cpu.took, cpu.why)
     assert len(queued) == 200

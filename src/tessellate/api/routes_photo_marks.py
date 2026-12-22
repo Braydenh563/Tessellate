@@ -1,6 +1,6 @@
 """A picture's date taken and position, and the owner's rating and flag, for the Library (L-general-727).
 
-`PhotoFactsOut` is the five fields both gallery shapes (`MediaUploadOut`, `AttachmentGalleryOut`) carry; `of` fills them from a row and `stamp` reads them off the file on upload. The two mark routes are in `routes_files_readings.py`, so this module stays below `routes_files.py`.
+`PhotoFactsOut` is what both gallery shapes (`MediaUploadOut`, `AttachmentGalleryOut`) carry; `of` fills the five photo fields from a row and `stamp` reads them off the file on upload. The two mark routes are in `routes_files_readings.py`, so this module stays below `routes_files.py`.
 """
 
 from __future__ import annotations
@@ -11,6 +11,10 @@ from tessellate.core import photometa, sealed_files
 
 
 class PhotoFactsOut(BaseModel):
+    #: What it is filed under (`library_meta.shown`), as a note's card says.
+    tags: list[str] = []
+    category: str = ""
+    properties: dict[str, str] = {}
     #: ISO-8601 local time from the EXIF, "" when the file has none (the never-null convention of the readings beside it).
     date_taken: str = ""
     gps_lat: float | None = None

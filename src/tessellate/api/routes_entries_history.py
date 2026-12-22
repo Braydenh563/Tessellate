@@ -185,7 +185,7 @@ def entry_history(
                 # Decrypted for display exactly like the note itself, so a
                 # private note's history is readable while unlocked and not
                 # otherwise.
-                "content": editing.readable(at_the_time.get("content") or ""),
+                "content": manager_text.readable(at_the_time.get("content") or ""),
                 "tags": sealed_tags.tags_in(at_the_time.get("tags")) or [],
                 # Whether this event's values were dropped by the compactor
                 # (`events.compact`), so the sheet can say "the text from this

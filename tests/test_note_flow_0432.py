@@ -323,7 +323,10 @@ def test_note_boxes_are_live_with_a_source_switch_not_a_preview():
 def test_tags_have_a_place_in_the_notes_sidebar():
     side = _function(_read("notes-sidebar.js"), "drawSidebar")
     # The Tags row is built by notes-list.js's `sheetRow` helper since the Groups row joined it (L-world-class-172).
-    assert 'sheetRow("ph:hash Tags"' in side and "openTagsSheet()" in side
+    # A press opens the row to the most used tags, and its last row is the manager: Tags sits among the places, and
+    # opened a tool (L-general-4620).
+    assert 'sheetRow("ph:hash Tags"' in side and 'foldSide("tags")' in side
+    assert "openTagsSheet()" in _function(_js_scope.unwrapped(_read("sidebar-more.js")), "tagRows")
     panel = _read("tag-manager.js")
     for name in ("openTagsSheet", "renameTagEverywhere", "removeTagsEverywhere", "mergeTagsInto"):
         assert f"function {name}(" in panel, name

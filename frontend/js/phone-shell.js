@@ -936,9 +936,10 @@ onSurface("library", mountPhoneSidebarOpeners);
 
 //: Choosing a category or a chat on a phone closes the drawer, so what it chose is what shows; a row's ⋯ stops
 //: its own click before this. Chat's + too: it left Conversations over the new chat (chatpass blind test, 390).
-//: `pick` says whether a click chose something (a chat row's ⋯, fork mark or folder head does not).
+//: `pick` says whether a click chose something (a chat row's ⋯, fork mark or folder head does not, nor the Notes rows that
+//: only show more rows: Tags and the empty categories).
 //: A property of the mount, not a function of its own (no new global); the ids it is handed are the surface's, read at click time.
-mountPhoneSidebarOpeners.closeOnChoose = (asideId, ids, pick = () => true) => {
+mountPhoneSidebarOpeners.closeOnChoose = (asideId, ids, pick = (at) => !at.closest('[data-row="tags"], .category-empty-toggle')) => {
   for (const id of ids) {
     $(id)?.addEventListener("click", (event) => {
       if (!pick(event.target)) return;

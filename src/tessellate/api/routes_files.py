@@ -48,7 +48,7 @@ from tessellate.core.database import Attachment, MediaUpload
 from tessellate.core.deps import get_session
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.entry import manager, manager_purge, private_files
-from tessellate.repo import uploads as uploads_repo
+from tessellate.repo import library_meta, uploads as uploads_repo
 from tessellate.repo.content import FILES
 
 logger = logging.getLogger(__name__)
@@ -379,13 +379,14 @@ def list_attachment_gallery(
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
     ids = [attachment.id for attachment, _ in rows]
+    filed = library_meta.shown(session, [attachment for attachment, _ in rows])
     page_text = _page_read_text_map("attachment", ids)
     pages_read = _page_read_count_map("attachment", ids)
     attached = media_gc.pictures_attached(session, {entry.id for _, entry in rows})
     return [
         AttachmentGalleryOut(
             id=attachment.id,
-            **photo_of(attachment),
+            **photo_of(attachment), **filed[attachment.id],
             pages_read=pages_read.get(attachment.id, 0),
             url=f"/files/{attachment.id}",
             original_name=attachment.filename,
@@ -471,7 +472,7 @@ def _attachment_out(session: Session, attachment: Attachment) -> AttachmentGalle
     entry = uploads_repo.note_of(session, attachment.entry_id)
     return AttachmentGalleryOut(
         id=attachment.id,
-        **photo_of(attachment),
+        **photo_of(attachment), **library_meta.shown(session, [attachment])[attachment.id],
         url=f"/files/{attachment.id}",
         original_name=attachment.filename,
         mime=attachment.mime or "application/octet-stream",
@@ -1444,7 +1445,7 @@ def list_media(
                 u.size_bytes = 0
         session.commit()
 
-    media_page_text = _page_read_text_map("upload", [u.id for u in uploads])
+    media_page_text, filed = _page_read_text_map("upload", [u.id for u in uploads]), library_meta.shown(session, uploads)
     #: Asked once per page of the gallery: an import check, the same answer for
     #: every row (OPEN.md, "A Files row asks for a PDF first page that this
     #: sandbox cannot render": the tile used to guess from the name and 404).
@@ -1453,7 +1454,7 @@ def list_media(
     return [
         MediaUploadOut(
             id=u.id,
-            **photo_of(u),
+            **photo_of(u), **filed[u.id],
             pages_read=media_pages_read.get(u.id, 0),
             used_by=used.get(u.filename, []),
             usage_incomplete=usage_incomplete,
@@ -1576,7 +1577,7 @@ def media_meta(filename: str, usage: bool = False, session: Session = Depends(ge
     used, usage_incomplete = media_gc.usage_map(session) if usage else ({}, False)
     return MediaUploadOut(
         id=upload.id,
-        **photo_of(upload),
+        **photo_of(upload), **library_meta.shown(session, [upload])[upload.id],
         used_by=used.get(upload.filename, []), usage_incomplete=usage_incomplete,
         url=f"/media/{upload.filename}",
         original_name=upload.original_name,

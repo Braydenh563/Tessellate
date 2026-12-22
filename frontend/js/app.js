@@ -1135,7 +1135,7 @@ const LAZY_MODULES = {
   //: Run, preview and test for a code document (DOCUMENTS_PLAN 23, D1): the protocol and its languages, loaded on the first Run.
   run: ["/js/run-core.js", "/js/run-tests.js", "/js/run-debug.js"],
   editConflict: ["/js/edit-conflict.js"],
-  categories: ["/js/phone-shell-late.js", "/js/notes-list-late.js", "/js/notes-list-view-late.js", "/js/categories-panel.js", "/js/category-look.js"],
+  categories: ["/js/phone-shell-late.js", "/js/notes-list-late.js", "/js/notes-list-view-late.js", "/js/sidebar-more.js", "/js/categories-panel.js", "/js/category-look.js"],
   //: The tag manager and the bulk tag dialog (INBOX 447): see tag-manager.js.
   tagManager: ["/js/phone-shell-late.js", "/js/tag-manager.js"],
   //: The menus a note card's category and tag chips open: see chip-menus.js.
@@ -1201,10 +1201,10 @@ const LAZY_MODULES = {
   appImport: ["/js/app-import.js"],
   usageLedger: ["/css/usage-lazy.css", "/js/navigation-late.js", "/js/usage-ledger.js"],
   //: The Library list without the editors (audit FE-03(c)): they were about 900 KB gzipped. A document or a board brings the whole `library` surface.
-  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/value-field.js", "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-ocr-live.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-add-files.js", "/js/library-selectbars.js"],
+  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/value-field.js", "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-ocr-live.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-add-files.js", "/js/library-selectbars.js"],
   //: The Capture box's template picker (note-templates.js's header).
   noteTemplates: ["/js/editor.js", "/js/note-templates.js"],
-  meetings: ["/css/meetings-lazy.css", "/js/media-late.js", "/js/meetings.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js"],
+  meetings: ["/css/meetings-lazy.css", "/js/media-late.js", "/js/filed.js", "/js/meetings.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js"],
   quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
   //: The Statistics page and This week (statistics.js's header).
   statistics: ["/css/utilities-lazy.css", "/js/navigation-late.js", "/js/ask-chart.js", "/js/statistics.js"],
@@ -1219,8 +1219,6 @@ const LAZY_MODULES = {
   helpChat: ["/css/help-chat-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/help-chat.js", "/js/help-chat-stream.js"],
   //: Atlas's mood cues and bold small-size brows (atlas.js `atlasSheet`).
   atlasFaces: ["/css/atlas-lazy.css"],
-  //: A selection's Move to space (batch-space.js's header).
-  batchSpace: ["/js/batch-space.js"],
   undoKit: ["/js/undo-kit.js"],
   //: Settings, Tasks (chat-tasks.js's header).
   sharedIntake: ["/js/shared-intake.js"],
@@ -1257,7 +1255,7 @@ const LAZY_MODULES = {
     "/css/image-edit-lazy.css",
     "/js/image-layout.js",
     //: Before the editors: it holds the file-type table they read.
-    "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-ocr-live.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-selectbars.js",
+    "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-ocr-live.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-selectbars.js",
     "/js/documents-code.js",
     "/js/documents-code-check.js",
     "/js/documents-code-css.js",
@@ -1511,7 +1509,6 @@ const LAZY_ENTRY_POINTS = {
   companionMenu: ["nameMarkBuddyMenu", "openNameMarkViewer", "mountBuddyPresets"],
   //: Opened, asked or drawn for their effect; `openHelpChat`'s close is read by no caller.
   helpChat: ["openHelpChat", "toggleHelpChat", "askAtlas", "renderAtlasStarters"],
-  batchSpace: ["batchMoveToSpace", "rmSpace", "moveNotesToSpace"],
   notifications: ["openNotifications"],
   webClip: ["runWebSearch", "renderWebSearchHistory", "startSearxng"],
   sharedIntake: ["takeSharedIntake"],

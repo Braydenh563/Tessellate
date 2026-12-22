@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 309 | 1 | 7 | 17 | 310 |
-| all | 0 | 496 | 8 | 10 | 66 | 504 |
+| general | 0 | 295 | 1 | 7 | 17 | 296 |
+| all | 0 | 482 | 8 | 10 | 66 | 490 |
 
 ## Dispatch
 
@@ -300,27 +300,14 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4606** `general` open, S: A document started from the editor's "+" has no Formatting button, so a person coming from Word sees no toolbar and no way to one. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:36 (steps, numbers, cause, fix)
 - [ ] **L-general-4607** `general` open, S: Files dropped on the Library are added but the list in front of you does not change. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:37 (steps, numbers, cause, fix)
 - [ ] **L-general-4608** `general` open, M: One document has four different menus, and what you can do depends on where you met it. From audit2-a-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:38 (steps, numbers, cause, fix)
-- [ ] **L-general-4609** `general` open, M: A tag, category or property put on a picture, file or document disappears: nothing shows it and nothing finds it. From audit2-a-gap1-1222. Evidence: high, missing; scratchpad/audit2-1222/a-gap1.md:44 (steps, numbers, cause, fix)
 - [ ] **L-general-4610** `general` open, M: The Library will not keep an ordinary file: a zip, a video, a sound or a spreadsheet dropped on it is refused. From audit2-a-gap1-1222. Evidence: high, missing; scratchpad/audit2-1222/a-gap1.md:45 (steps, numbers, cause, fix)
 - [ ] **L-general-4611** `general` open, S: "All" and "Everything 35" leave out recordings, bookmarks and files not attached to a note. From audit2-a-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:46 (steps, numbers, cause, fix)
 - [ ] **L-general-4612** `general` open, S: Attaching a sound or video to a note is refused only after the note is saved. From audit2-a-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:47 (steps, numbers, cause, fix)
-- [ ] **L-general-4613** `general` open, S: There is no way to group pictures: no album, no folder, and the category and tags that could stand in for one are not shown or filterable. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:48 (steps, numbers, cause, fix)
-- [ ] **L-general-4614** `general` open, S: A picture's own menu cannot put it anywhere: only "Copy markdown reference". From audit2-a-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:49 (steps, numbers, cause, fix)
-- [ ] **L-general-4616** `general` open, S: A #tag typed while editing a note is not a tag. From audit2-a-gap1-1222. Evidence: high, bug; scratchpad/audit2-1222/a-gap1.md:57 (steps, numbers, cause, fix)
-- [ ] **L-general-4617** `general` open, M: Only notes can change space: a document, picture, file, bookmark or recording stays for good in the space it was made in. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:58 (steps, numbers, cause, fix)
-- [ ] **L-general-4618** `general` open, S: One note cannot be moved to a space from its own menu. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:59 (steps, numbers, cause, fix)
-- [ ] **L-general-4619** `general` open, S: A category just made is hidden at once, so nothing can be dragged on to it. From audit2-a-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:60 (steps, numbers, cause, fix)
-- [ ] **L-general-4620** `general` open, M: "Tags" sits among the places in the sidebar but opens a tool for managing tags. From audit2-a-gap1-1222. Evidence: medium, misplaced; scratchpad/audit2-1222/a-gap1.md:61 (steps, numbers, cause, fix)
-- [ ] **L-general-4621** `general` open, M: Nested tags stop half way: search knows the family, nothing else does. From audit2-a-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:62 (steps, numbers, cause, fix)
-- [ ] **L-general-4622** `general` open, M: Categories cannot nest and a note has one, so Uni, Biology, Lectures from any other app arrives flat. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:63 (steps, numbers, cause, fix)
-- [ ] **L-general-4629** `general` open, S: Inline #tags are lost on every import. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:82 (steps, numbers, cause, fix)
 - [ ] **L-general-4630** `general` open, M: A picture or PDF embedded by name shows as "!cell.png Create" above its own attachment. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:83 (steps, numbers, cause, fix)
 - [ ] **L-general-4631** `general` open, S: A link to a heading in another note says the note does not exist. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:84 (steps, numbers, cause, fix)
-- [ ] **L-general-4632** `general` open, S: The folders of a vault are dropped when no model is there to file. From audit2-a-gap1-1222. Evidence: medium, data; scratchpad/audit2-1222/a-gap1.md:85 (steps, numbers, cause, fix)
 - [ ] **L-general-4634** `general` open, S: A note from another year shows no year. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:87 (steps, numbers, cause, fix)
 - [ ] **L-general-4635** `general` open, S: Nothing takes one category, one tag or one search out of the notebook as a file or a printout. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:88 (steps, numbers, cause, fix)
 - [ ] **L-general-4636** `general` open, S: Word files come in one at a time and OneNote, Google Keep and Bear are not named. From audit2-a-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:89 (steps, numbers, cause, fix)
-- [ ] **L-general-4637** `general` open, M: A property can be put on a note but never used to find, sort or list notes. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:96 (steps, numbers, cause, fix)
 - [ ] **L-general-4638** `general` open, S: Two things cannot be looked at together: no document beside a note, no two documents. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:97 (steps, numbers, cause, fix)
 - [ ] **L-general-4639** `general` open, S: Ctrl+P opens Find anything, also inside a document, so the key everyone prints with does not print. From audit2-a-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:98 (steps, numbers, cause, fix)
 - [ ] **L-general-4640** `general` open, S: A filter word the app does not know is quietly matched as something else. From audit2-a-gap1-1222. Evidence: low, unexpected; scratchpad/audit2-1222/a-gap1.md:99 (steps, numbers, cause, fix)
@@ -342,7 +329,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4662** `general` open, S: Any dropped .md file is labelled "Imported from Obsidian". From audit2-b-gap1-1222. Evidence: low, copy; scratchpad/audit2-1222/a-gap1.md:285 (steps, numbers, cause, fix).
 - [ ] **L-general-4663** `general` open, S: A code file named app.js stays Python and downloads as app.js.py. From audit2-b-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:292 (steps, numbers, cause, fix).
 - [ ] **L-general-4664** `general` open, S: A new empty document shows the last file's line and column. From audit2-b-gap1-1222. Evidence: low, bug; scratchpad/audit2-1222/a-gap1.md:293 (steps, numbers, cause, fix).
-- [ ] **L-general-4665** `general` open, S: The full-screen picture viewer cannot rename or delete the picture. From audit2-b-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:294 (steps, numbers, cause, fix).
 - [ ] **L-general-4666** `general` open, S: "When does Jo's passport expire" with no such note offers Jo's swimming lessons as "the nearest": the nearest note must share the thing asked about, not only the name. From hub 13, seen while checking chat answers.
 - [ ] **L-general-4667** `general` open, S: The launcher splash (scripts/splash.ps1) draws at the screen's own resolution and wears Windows 11 corners: run it on Windows at 100, 150 and 200 percent, with Details, minimise, close and the failure card. From hub 13, 2026-12-22.
 - [ ] **L-library-4300** `general` open, M: A bookmark's page draws the site from its icon, name and colour; keep the picture the page itself offers (og:image) when it is fetched, on this computer like the icon, and show it there. From w-libpages-1222, 2026-12-22. Evidence: frontend/js/library-bookmark-page.js coverOf; no og:image is read under src/tessellate

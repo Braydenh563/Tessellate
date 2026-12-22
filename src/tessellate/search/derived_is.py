@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.database import Category, Entry, UNCATEGORISED
 from tessellate.entry.filing_check import unsure_filing
-from tessellate.search import query as query_understanding
+from tessellate.search import filed_rows, query as query_understanding
 from tessellate.search.index_store import ENTRY_KINDS
 
 
@@ -28,7 +28,7 @@ def apply(session: Session, rows: list, asked, has_ids) -> list:  # noqa: ANN001
     if "private" in asked_for:
         return []
     if "untagged" in asked_for:
-        rows = [row for row in rows if not (row["tags"] or "").strip()]
+        rows = [row for row in rows if not filed_rows.own_tags(row).strip()]
     if "untitled" in asked_for:
         rows = [row for row in rows if not (row["title"] or "").strip()]
     if "linked" in asked_for:

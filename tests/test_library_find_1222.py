@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from tests import _js_scope
+
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 SURFACE = JS.parent / "surfaces" / "library.html"
 TYPES = "\n".join((JS / name).read_text(encoding="utf-8") for name in ("library-doc-types.js", "library-contents-more.js"))
@@ -59,7 +61,7 @@ def test_every_tab_with_a_search_uses_the_one_no_match_block():
 
 def test_a_rebuilt_chip_row_gives_the_focus_back():
     for name, box in (("library-doc-types.js", "library-filters"), ("boards-gallery.js", "library-boards-filter"), ("library-link-groups.js", "bookmark-group-chips")):
-        text = (JS / name).read_text(encoding="utf-8")
+        text = _js_scope.unwrapped((JS / name).read_text(encoding="utf-8"))
         body = text[text.index(f'const box = $("{box}");') :]
         body = body[: body.index("\n}\n")]
         assert body.index("nounCount.keepChip(box)") < body.index("box.replaceChildren()") < body.rindex("refocus();"), name

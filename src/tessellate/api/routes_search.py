@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 from tessellate.api import typed_line
 from tessellate.core import companion_events, deps
 from tessellate.core.deps import get_session
-from tessellate.search import engine, literal
+from tessellate.search import engine, filed_rows, literal
 from tessellate.search import code_literal
 from tessellate.search import extras as search_extras
 from tessellate.search import index as search_index
@@ -98,8 +98,8 @@ def _with_typo_fix(session: Session, q: str, hits: list, ctx: dict, want: int, h
     return hits, (retry if hits else "")
 
 
-def _notices_for(q: str, hits: list) -> list[str]:
-    asked = search_query.understand(q)
+def _notices_for(session: Session, q: str, hits: list) -> list[str]:
+    asked = search_query.understand(filed_rows.take_properties(session, q, search_query.RESERVED)[0])
     notices = list(asked.notices)
     if asked.filters["title"] and not hits:
         notices.append("No title says " + " or ".join(f"\u201c{value}\u201d" for value in asked.filters["title"]) + ".")
@@ -156,7 +156,7 @@ def search(
         else engine.search_with_reach(session, q, ctx=ctx or None, limit=want, reach=MAX_LIMIT * MAX_PAGE, hybrid=hybrid, kinds=kinds or None)
     )
     hits, corrected = _with_typo_fix(session, q, hits, ctx, want, hybrid, kinds)
-    notices = _notices_for(q, hits)
+    notices = _notices_for(session, q, hits)
     nearest = _first_page_said(session, q, hits, page, kinds, space)
     more = len(hits) > page * limit
     found = {

@@ -13,6 +13,7 @@ from __future__ import annotations
 import importlib
 import json
 import threading
+from collections import Counter
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -21,7 +22,7 @@ from tessellate.core import database, events, vault
 from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape, writes
 from tessellate.core.read_scope import scope
 from tessellate.entry.manager import entry_tags, log_action, mark_edited, note_is_sealed, record_revision, tags_from_json
-from tessellate.entry.tagnames import normalise_tags
+from tessellate.entry.tagnames import families as _families, normalise_tags, renamed
 from tessellate.repo import NotFound
 
 class _TagCache:
@@ -190,6 +191,16 @@ def _retag(session: Session, entries, change) -> dict[int, list[str]]:
     return before
 
 
+def families(session: Session, elsewhere: list[list[str]]) -> dict[str, int]:
+    """`tagnames.families` over every note and the tag lists of everything else. The notes are read only when some tag
+    is nested: `counts` is kept, and this walks them all."""
+    if not any("/" in tag for tags in ([*counts(session)], *elsewhere) for tag in tags):
+        return {}
+    locked = note_is_sealed(True)
+    rows = session.execute(select(Entry.tags, Entry.is_private).where(Entry.is_deleted.is_(False)))
+    return _families([*([] if private and locked else tags_from_json(raw) for raw, private in rows), *elsewhere])
+
+
 def rename(session: Session, olds: list[str], new: str, only: list[int] | None = None) -> dict[int, list[str]]:
     """Rename (or merge, if `new` already exists, or if several `olds` are
     given) tags everywhere, in one transaction.
@@ -199,7 +210,8 @@ def rename(session: Session, olds: list[str], new: str, only: list[int] | None =
     intact and put an empty-string tag on every note that had `old`
     (measured: four notes). The result on each note is normalised too, so
     renaming onto a tag the note already has in another case ("Food" onto a
-    note with "food") folds into that one instead of leaving both. `only` keeps to the notes it names.
+    note with "food") folds into that one instead of leaving both. The tags nested under an old one go with it
+    (`tagnames.renamed`). `only` keeps to the notes it names.
     """
     cleaned = normalise_tags([new])
     if not cleaned:
@@ -212,12 +224,10 @@ def rename(session: Session, olds: list[str], new: str, only: list[int] | None =
         return {}
 
     def change(entry: Entry, tags: list[str]) -> list[str]:
-        if not wanted.intersection(tags):
-            return tags
-        return [t for t in tags if t not in wanted] + [new]
+        return renamed(tags, wanted, new)
 
     among = select(Entry) if only is None else select(Entry).where(Entry.id.in_(only))
-    holders = [e for e in session.scalars(among) if not shut_out(session, e) and wanted.intersection(entry_tags(e))]
+    holders = [e for e in session.scalars(among) if not shut_out(session, e) and change(e, held := entry_tags(e)) != held]
     return _retag(session, holders, change)
 
 
@@ -283,16 +293,11 @@ def get(session: Session, name: str) -> int:
     return found
 
 
-def page(session: Session, *, limit: int) -> tuple[dict[str, int], int]:
-    """The tags most used first, cut to `limit`, and the total in use.
-
-    The count is already ordered most-used first, so the cut keeps the tags
-    that matter most and drops the long tail, which is the right end to lose.
-    """
-    every = counts(session)
-    if len(every) <= limit:
-        return every, len(every)
-    return dict(list(every.items())[:limit]), len(every)
+def page(session: Session, *, limit: int, elsewhere: dict[str, int] | None = None) -> tuple[dict[str, int], int]:
+    """The tags most used first, cut to `limit`, and the total in use. `elsewhere` is how many other things carry each
+    (`library_meta.tag_counts`), added to the notes'."""
+    found = Counter(counts(session)) + Counter(elsewhere or {})
+    return dict(sorted(found.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]), len(found)
 
 
 def remove_from(session: Session, wanted: dict[int, set[str]]) -> dict[int, list[str]]:

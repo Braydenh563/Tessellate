@@ -12,6 +12,7 @@ through `POST /tags/rename`.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Iterable
 
 from tessellate.entry.cleantext import is_blank, strip_invisible
@@ -94,6 +95,22 @@ def inline_tags(text: str | None) -> list[str]:
     return normalise_tags(found)
 
 
+def follow_words(tags: Iterable[object], before: str | None, after: str | None) -> list[str]:
+    """`tags` as an edit from `before` to `after` leaves them (L-general-4616): a `#tag` newly written is put on, one
+    whose words went is taken off. One already in the text is left as the person has it, so a chip taken off by hand
+    stays off, and a half-typed `#swi` that was saved goes when `#swimming` replaces it."""
+    was, now = inline_tags(before), inline_tags(after)
+    had, has = {t.casefold() for t in was}, {t.casefold() for t in now}
+    return retagged([str(t) for t in tags], [t for t in now if t.casefold() not in had], had - has)
+
+
+def follow_edit(tags: list[str] | None, held: list[str], before: str | None, after: str | None) -> list[str] | None:
+    """The tags an edit is saved with: `follow_words` over what it sent, or over what the note holds when it sent none
+    (then None when nothing moves, so the edit is not one of tags)."""
+    followed = follow_words(held if tags is None else tags, before, after)
+    return None if tags is None and followed == held else followed
+
+
 def retagged(tags: list[str], add: Iterable[object], remove_folded: set[str]) -> list[str]:
     """`tags` less the removed ones (already case-folded), plus the added ones not there yet (compared case-folded)."""
     kept = [t for t in tags if t.casefold() not in remove_folded]
@@ -101,3 +118,34 @@ def retagged(tags: list[str], add: Iterable[object], remove_folded: set[str]) ->
         if str(tag).casefold() not in {t.casefold() for t in kept}:
             kept.append(str(tag))
     return kept
+
+
+def renamed(tags: list[str], olds: Iterable[str], new: str) -> list[str]:
+    """`tags` once `olds` are renamed or merged to `new`: a nested one keeps its place under its parent (`uni/bio`
+    under `uni` becomes `school/bio`), and what changed goes last, in the order it was. One already at or under `new`
+    stays, so `uni` can become `uni/2024` twice. Letter for letter, as a tag's name is everywhere it is written."""
+    longest = sorted(olds, key=len, reverse=True)
+
+    def carried(tag: str) -> str:
+        if tag == new or tag.startswith(f"{new}/"):
+            return tag
+        old = next((o for o in longest if tag == o or tag.startswith(f"{o}/")), None)
+        return tag if old is None else new + tag[len(old):]
+
+    pairs = [(tag, carried(tag)) for tag in tags]
+    return [now for was, now in pairs if was == now] + [now for was, now in pairs if was != now]
+
+
+def families(lists: Iterable[Iterable[str]]) -> dict[str, int]:
+    """Every tag that has others nested under it, and how many of the things in `lists` carry it or one of them."""
+    totals: Counter[str] = Counter()
+    parents: set[str] = set()
+    for tags in lists:
+        held: set[str] = set()
+        for tag in tags:
+            parts = tag.split("/")
+            above = {"/".join(parts[:n]) for n in range(1, len(parts)) if all(parts[:n])}
+            parents |= above
+            held |= {tag, *above}
+        totals.update(held)
+    return {name: totals[name] for name in parents}

@@ -39,6 +39,7 @@
   async function createDressed(name, look) {
     const make = async () => {
       const row = await apiJson("/categories", { method: "POST", body: JSON.stringify({ name }) });
+      foldSide.made.add(row.name); // shown while empty, so there is a row to drag a note on to
       await loadCategories();
       return row;
     };

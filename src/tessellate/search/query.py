@@ -107,17 +107,16 @@ class Understood:
     #: know, or `name:` that is no operator. Reported beside the results (audit 1029 N16: `has:attachment` said nothing).
     notices: list[str] = field(default_factory=list)
     #: `cat:Work` and `category:"Home office"`, the notes filed under any of
-    #: these (audit 1031 N1: the Notes filter box always read them; the finder
-    #: treated `cat:` as a word). Not in `filters` because the index has no
-    #: category column: the engine checks them against the notes themselves.
+    #: these (audit 1031 N1). Not in `filters` because the index has no
+    #: category column: the engine reads them from the things themselves.
     categories: list[str] = field(default_factory=list)
-    #: `-cat:Work`: notes filed under any of these are dropped (audit 1031
-    #: N1, the filter box's `-cat:`), and `tags:<2`, `tags:0`, `tags:>=3`: how
-    #: many tags a note carries, as `(operator, number)`.
+    #: `-cat:Work`: notes filed under any of these are dropped, and `tags:<2`,
+    #: `tags:0`, `tags:>=3`: how many tags a note carries, as `(operator, number)`.
     without_categories: list[str] = field(default_factory=list)
     tag_count: tuple[str, int] | None = None
-    #: `group:"Trip plan"`: notes in every group named (L-world-class-693), as the Notes box reads it.
-    groups: list[str] = field(default_factory=list)
+    groups: list[str] = field(default_factory=list)  # `group:"Trip plan"`: in every group named (L-world-class-693)
+    only: frozenset[int] | None = None  # the index rows its categories and properties leave, and
+    drop: frozenset[int] = frozenset()  # rule out: filled in by the engine (`filed_rows.narrowed`)
 
     @property
     def has_range(self) -> bool:
@@ -313,6 +312,7 @@ _UNKNOWN_OPERATOR = lazy_compile(r'(?<!\S)([A-Za-z][A-Za-z-]{1,24}):(?=[A-Za-z0-
 
 #: `before:` and `after:` are dates rather than filters: see `Understood.filters`.
 _DATE_OPERATORS = ("before", "after", "since", "until")
+RESERVED = (*_OPERATOR_NAMES, "cat", "category", "group", *_DATE_OPERATORS)  # never a property's name
 #: Whether `before:` counts its own day (Q25: Settings, General, Search; off by
 #: default). Kept here, set from Settings and at start (`configure_before`),
 #: because `understand` is called from a dozen places with no config in hand.

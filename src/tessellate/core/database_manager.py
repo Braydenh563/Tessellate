@@ -397,7 +397,8 @@ class DatabaseManager(IndexesMixin):
                 late = search_index.reconcile_sources(session)
                 private_files = search_index.reconcile_private_files(session)
                 note_files = search_index.reconcile_note_files(session)
-                if boards or split or late or private_files or note_files:
+                filed = search_index.reconcile_filed(session)
+                if boards or split or late or private_files or note_files or filed:
                     session.commit()
             return
         # Only on the one startup that creates the table: every write after

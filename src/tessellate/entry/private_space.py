@@ -247,11 +247,15 @@ def _owned_rows(session: Session, space_id: str) -> list:
 
     with including_binned(session), impersonate_workspace(session, ""):
         rows = [row for model in SPACE_OWNED for row in session.scalars(select(model).where(model.workspace_id == space_id))]
-    # A contact's log has no space of its own: it goes with its contact (L-general-747).
+    return _with_contact_log(session, rows)
+
+
+def _with_contact_log(session: Session, rows: list) -> list:
+    """A contact's log has no space of its own: it goes with its contact (L-general-747)."""
     contact_ids = [row.id for row in rows if isinstance(row, database.Contact)]
     if contact_ids:
         log = database.ContactInteraction
-        rows += list(session.scalars(select(log).where(log.contact_id.in_(contact_ids))))
+        rows = [*rows, *session.scalars(select(log).where(log.contact_id.in_(contact_ids)))]
     return rows
 
 
@@ -305,7 +309,11 @@ def seal_space_members(session: Session, space_id: str) -> int:
                 count += int(seal_entry(session, entry))
     for document in documents:
         count += int(seal_document(session, document))
-    owned = _owned_rows(session, space_id)
+    _seal_owned(session, _owned_rows(session, space_id))
+    return count
+
+
+def _seal_owned(session: Session, owned: list) -> None:
     from tessellate.repo import other_names as names  # it seals before the row does, while they are readable
 
     for row in owned:
@@ -316,7 +324,31 @@ def seal_space_members(session: Session, space_id: str) -> int:
         chat_folders.claim(deps.get_config(), space_id, conversations_repo.folders_only_in(session, space_id))
     private_log.hide_rows(session, owned)
     _seal_files(owned, True)
-    return count
+
+
+def _unseal_owned(session: Session, owned: list) -> None:
+    from tessellate.entry import private_files
+    from tessellate.repo import other_names as names
+
+    for row in owned:
+        unseal_row(row)
+        if isinstance(row, database.Contact):
+            names.unseal(session, row)
+            RELINK_CONTACT(session, row)
+    _seal_files(owned, False)
+    private_files.read_after_commit(session, owned)
+
+
+def seal_rows(session: Session, rows: list) -> None:
+    """These rows joined a private space, one by one rather than with it (`moving_things`)."""
+    if rows:
+        _seal_owned(session, _with_contact_log(session, rows))
+
+
+def unseal_rows(session: Session, rows: list) -> None:
+    """These rows left one: opened, less what is private in its own right."""
+    if rows:
+        _unseal_owned(session, _not_privately_noted(session, _with_contact_log(session, rows)))
 
 
 def _not_privately_noted(session: Session, rows: list) -> list:
@@ -349,20 +381,9 @@ RELINK_CONTACT = lambda session, contact: None  # noqa: E731
 
 def unseal_space_members(session: Session, space_id: str) -> int:
     """"Make them ordinary": everything the space sealed, nothing else."""
-    from tessellate.entry import private_files
-
     entries, documents = _members(session, space_id)
     count = sum(int(unseal_entry(session, entry)) for entry in entries)
-    owned = _not_privately_noted(session, _owned_rows(session, space_id))
-    from tessellate.repo import other_names as names
-
-    for row in owned:
-        unseal_row(row)
-        if isinstance(row, database.Contact):
-            names.unseal(session, row)
-            RELINK_CONTACT(session, row)
-    _seal_files(owned, False)
-    private_files.read_after_commit(session, owned)
+    _unseal_owned(session, _not_privately_noted(session, _owned_rows(session, space_id)))
     chat_folders.release(deps.get_config(), space_id)
     return count + sum(int(unseal_document(session, document)) for document in documents)
 

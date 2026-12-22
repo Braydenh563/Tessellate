@@ -40,7 +40,7 @@ from tessellate.repo import content as content_repo
 from tessellate.repo.content import DOCUMENTS, unshelved
 from tessellate.repo import bookmarks as bookmark_repo
 from tessellate.repo import visible_notes
-from tessellate.repo import documents as document_repo
+from tessellate.repo import documents as document_repo, library_meta
 from tessellate.repo.documents import Document
 from tessellate.entry.mentions import (
     BACKLINK_ROWS_MAX,
@@ -517,7 +517,8 @@ def list_documents(
     rows, total = document_repo.page(session, term=term, since=since, until=until, limit=limit, offset=offset)
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
-    return [_summary(d) for d in rows]
+    filed = library_meta.shown(session, rows)
+    return [_summary(d) | docmeta.with_filed(d.content or "", filed[d.id]) for d in rows]
 
 
 #: How many documents and how many headings per document the Library's

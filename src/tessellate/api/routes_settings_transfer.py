@@ -11,6 +11,7 @@ import io
 import json
 import logging
 import os
+import posixpath
 import tempfile
 import zipfile
 from pathlib import Path
@@ -28,13 +29,15 @@ from tessellate.core.database import impersonate_workspace, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import memberships, promises
 from tessellate.repo import notes as notes_repo
-from tessellate.entry import importer, manager
+from tessellate.entry import app_import, importer, manager
 from tessellate.entry import frontmatter_keys, manager_text, manager_wiki, note_file, people
 from tessellate.repo import relation_types
 from tessellate.api import picture_kinds
 from tessellate.api.export_rows import export_rows
 from tessellate.api.routes_settings_audit import _csv_safe
 from tessellate.entry.cleantext import import_path
+from tessellate.entry.import_folders import kept_folder
+from tessellate.entry.tagnames import inline_tags, normalise_tags
 from tessellate.entry.dir_import_parts import (  # noqa: F401  # the folder import's parts, by their old names
     _import_root_for, _inside, _text_hash, _already_imported, _directory_import_detail, _until_stopped,
     _already_in, _bin_again,
@@ -470,18 +473,19 @@ def _vault_file(p: Path, f: Path):
     return meta, body, relative
 
 
-def _note_from_vault_file(session: Session, meta: dict, body: str, relative: str):
+def _note_from_vault_file(session: Session, meta: dict, body: str, relative: str, folder: str = ""):
     #: **The file's own text, unchanged.** An earlier attempt at this prepended `# <filename>` so the note
     #: would carry its vault name: and three existing tests caught it, rightly: an importer that edits what it
     #: imports is a data-loss bug waiting to be reported, and a note has no separate title, its opening words
     #: *are* its name. The filename is preserved on `source_path` instead, where `find_by_wiki_name` reads it,
     #: so `[[wiki links]]` resolve without a single character of the note changing.
+    kept = kept_folder(folder)  # where the vault kept it, when the note does not say (L-general-4632)
     entry = manager.create_entry(
         session,
         body.strip(),
-        category_name=meta.get("category") or manager.UNCATEGORISED,
-        tags=meta.get("tags") or [],
-        ai_confidence=100 if meta.get("category") else 0,
+        category_name=meta.get("category") or kept or manager.UNCATEGORISED,
+        tags=normalise_tags([*(meta.get("tags") or []), *inline_tags(body)]),
+        ai_confidence=100 if meta.get("category") else app_import.SOURCE_CONFIDENCE if kept else 0,
         commit=False,
     )
     #: Relative to the vault root, never absolute, see `Entry.source_path`. `as_posix` so a vault imported on
@@ -556,7 +560,7 @@ def _import_directory_files(directory_path: str, run: "jobruns.Run"):
                     logging.getLogger("tessellate.import").warning("skipped %s", frontmatter_keys.LOCKED_PRIVATE)
                     n["skipped"] += 1
                     continue
-                made.append(_note_from_vault_file(session, meta, body, relative))
+                made.append(_note_from_vault_file(session, meta, body, relative, posixpath.dirname(relative)))
                 n["imported"] += 1
                 known.setdefault(relative, set()).add(_text_hash(body.strip()))
                 if n["imported"] % 50 == 0:
@@ -598,11 +602,11 @@ def import_directory(req: ImportDirectoryRequest):
 @router.post("/import/markdown", status_code=201)
 
 def import_markdown(
-    files: list[UploadFile], exclude: str = Form(""), session: Session = Depends(get_session)
+    files: list[UploadFile], exclude: str = Form(""), folders: bool = Form(True), session: Session = Depends(get_session)
 ) -> dict:
     """Turn uploaded .md files, or a .zip of them, into notes (Obsidian-friendly: the same
     frontmatter the export writes is understood on the way back in). `exclude`: the zip's
-    files unticked in the preview."""
+    files unticked in the preview. `folders`: each note filed under the folder it was kept in."""
     try:
         left_out = importer.unticked(exclude)
     except ValueError as exc:
@@ -623,7 +627,7 @@ def import_markdown(
             return not job.stopped
 
         try:
-            result = _import_markdown_files(files, session, made, left_out, going_on)
+            result = _import_markdown_files(files, session, made, left_out, going_on, folders)
         except importer.TooManyNotes as exc:
             raise HTTPException(status_code=422, detail=importer.too_many(exc.count)) from None
         except Exception:
@@ -655,7 +659,8 @@ def _link_imported(session: Session, entries: list) -> None:
 
 
 def _import_markdown_files(
-    files: list[UploadFile], session: Session, made: list, left_out: set[str] = frozenset(), going_on=lambda done, total: True
+    files: list[UploadFile], session: Session, made: list, left_out: set[str] = frozenset(), going_on=lambda done, total: True,
+    folders: bool = True,
 ) -> dict:
     """`going_on(done, total)` hears of each file before it is read, and answers False to stop there; what came in
     stays, and the same files again bring the rest."""
@@ -670,7 +675,7 @@ def _import_markdown_files(
     known = _already_imported(session)
     already = 0
     stopped = False
-    total = importer.how_many(files, left_out)
+    total, kept_in = importer.how_many(files, left_out), importer.folders(files) if folders else {}
     for done, (name, text, refusal, _) in enumerate(importer.markdown_files(files, MAX_IMPORT_BYTES, left_out)):
         if not going_on(min(done, total), total):
             stopped = True
@@ -694,7 +699,7 @@ def _import_markdown_files(
         if frontmatter_keys.locked_out(meta):
             skipped.append(f"{name}: {frontmatter_keys.LOCKED_PRIVATE}")
             continue
-        entry = _note_from_vault_file(session, meta, body, relative)
+        entry = _note_from_vault_file(session, meta, body, relative, kept_in.get(name, ""))
         imported += 1
         binned += bool(entry.is_deleted)
         ids.append(entry.id)

@@ -10,7 +10,7 @@
     if (action === "menu") return libraryMetaMenu(bar, kind, ids, after);
     ids = ids.map(Number).filter(Boolean);
     if (!ids.length) return;
-    const noun = kind === "media" ? "file" : "document";
+    const noun = { document: "document", recording: "recording" }[kind] || "file";
     const write = async (body, label) => {
       let out;
       try {
@@ -182,6 +182,7 @@
       { label: "ph:tag Tags…", run: run("tags"), group: "edit" },
       { label: "ph:folder-simple Move to category…", run: run("category"), group: "edit" },
       { label: "ph:list-dashes Set a property…", run: run("property"), group: "edit" },
+      { label: "ph:stack Move to space…", run: () => moveThingsToSpace(kind, ids().map(Number).filter(Boolean), after), group: "edit" },
     ], `More for the selected ${kind === "media" ? "files" : "documents"}`));
   }
 

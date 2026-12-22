@@ -6,6 +6,8 @@ Moved whole out of `entry/manager.py` (audit K24, BK11), unchanged. A layer belo
 from __future__ import annotations
 
 import re
+from types import SimpleNamespace
+
 from tessellate.core import first_line
 from tessellate.core.database import Entry
 from tessellate.core.lookahead import Ahead
@@ -41,6 +43,14 @@ def readable_content(entry: Entry) -> str:
         # Kept deliberately non-fatal. The stored bytes are still there, so a
         # key problem is recoverable; crashing the list is not.
         return "This private note couldn't be decrypted."
+
+
+def readable(content: str) -> str:
+    """Decrypt stored content for display, the same way a note itself is.
+
+    `readable_content` reads one attribute, so an event's stored
+    content can borrow it without a row to hang it on."""
+    return readable_content(SimpleNamespace(content=content or ""))
 
 
 def _heading_text(stripped: str) -> str | None:

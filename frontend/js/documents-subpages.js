@@ -254,9 +254,32 @@
     trail.replaceChildren(...links);
   }
 
-  SURFACES.on("documents", document, "doc-shown", (event) => event.detail?.id && crumbs(event.detail));
+  //: What the open document is filed under, over its text in Edit and in Read, once it is filed under something
+  //: (filed.js); until then the way in is its ⋯ menu.
+  function filedOver(doc) {
+    const panes = $("doc-panes");
+    const host = panes?.parentElement.querySelector(".doc-filed") || Object.assign(document.createElement("div"), { className: "doc-filed hidden" });
+    if (!host.isConnected) panes?.before(host);
+    if (doc?.id) filedLine(host, "document", doc.id, { quiet: true });
+    else host.classList.add("hidden");
+  }
+  $("doc-filed-menu")?.addEventListener("click", async () => {
+    const doc = currentDoc;
+    if (!doc?.id) return toast("Save this document first.", "info");
+    await lazyScript("/js/filed.js");
+    const at = $("doc-dock-menu").getBoundingClientRect();
+    openMenuAtPoint(filedMenu("document", doc.id, () => currentDoc?.id === doc.id && filedOver(doc))[0].items, "Tags, category and space", at.right, at.bottom, $("doc-dock-menu").querySelector("summary"));
+  });
+
+  SURFACES.on("documents", document, "doc-shown", (event) => {
+    filedOver(event.detail);
+    if (event.detail?.id) crumbs(event.detail);
+  });
   //: Opened before this file landed: draw for the document already on screen.
-  if (typeof currentDoc !== "undefined" && currentDoc?.id) crumbs(currentDoc);
+  if (typeof currentDoc !== "undefined" && currentDoc?.id) {
+    crumbs(currentDoc);
+    filedOver(currentDoc);
+  }
 
   //: The file's whole surface, one name in the shared scope (documents-blockref.js's pattern).
   Object.assign(window, { docSubpagesPiece: { order, decorate, menuItems, slash, duplicate } });

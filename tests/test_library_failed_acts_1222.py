@@ -64,7 +64,10 @@ def test_a_refused_media_delete_keeps_the_tile_and_its_tick():
     source = frontend_text("library.js")
     one = source[source.index("  thumbDelete(t) {") :]
     one = one[: one.index("\n  },\n")]
-    assert one.index("if (!gone) return;") < one.index("libraryMediaSelection.delete(")
+    #: The act is media-acts.js's, shared with the viewer (L-general-4665): it answers false for a refusal, and the card stops there.
+    refused = _function(source, "async function mediaDelete(row, repaint) {")
+    assert "if (!gone) return false;" in refused
+    assert re.search(r"if \(!\(await mediaActs\.remove\([^\n]*\)\)\) return;", one[: one.index("libraryMediaSelection.delete(")])
     many = _function(source, "async function bulkDeleteLibraryMedia() {")
     assert re.search(r"if \(!gone\) continue;.*\s+kept\.push\(.*\);\s+libraryMediaSelection\.delete\(mediaRowKey\(image\)\);", many)
     assert "libraryMediaSelection.clear()" not in many

@@ -44,6 +44,15 @@ below). Versioning is `0.x` while the app stabilises.
 - Delete everything: the copy it takes holds the pictures and files, and nothing is deleted if one of them cannot be copied. Daily backups no longer push that copy out of the list.
 - Backups: after a restore the panel no longer says the daily backup has not run yet.
 - Backups: restoring a full backup brings back which reader (RapidOCR or Tesseract) you chose for text in pictures.
+- Tags: a #tag typed while editing a note, in any editor, is a tag of that note, and deleting the word takes it off; before, only a new note read its words.
+- Import: a #tag in an imported note's words is a tag, not only the ones listed at its top.
+- Import: folders come in as categories. A note from Uni, Biology goes in "Uni/Biology", from a folder, a .zip, an Obsidian vault or Apple Notes; the list before you import shows each note's folder and can turn this off.
+- Tags, categories and properties put on a document, a picture, a file or a recording show on it, are found by search and by the Library's own boxes, and are a filter over the pictures and files.
+- Search and the Notes box: a property is a filter by its name (status:reading, rating:>3, -status:done), and Sort lists each property. cat: on its own finds every note in the category and those under it, not only the newest.
+- Spaces: Move to space is in the menu of every note, document, picture, file, recording, saved link, reminder, contact and chat, with Undo. Deleting a space and keeping its things keeps their categories.
+- Tags: renaming or merging a tag takes the tags nested under it, and the tag manager counts and opens everything that has a tag, not only notes.
+- Notes sidebar: Tags opens to the tags used most; categories named "Uni/Biology" sit under Uni, which folds; a category just made stays in sight while it is empty.
+- Pictures: Add to a note, and New note with this, in a picture's menu; the viewer renames and deletes any picture or file it opens.
 - Writing desk: a private draft on a computer whose private notes are locked says so, and Save asks for the password and then saves it private. It used to say "Save it to keep it", and that save was refused.
 - Sign-in: wrong passwords tried from another device no longer lock out the computer Tessellate runs on.
 - An edit card says when the note or document was changed after Atlas prepared the edit, shows the changes against the newer text, and offers both: Use Atlas's version, or Keep the newer text. It used to write over the newer words.

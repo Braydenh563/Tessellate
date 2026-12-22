@@ -222,7 +222,7 @@ function libraryVisibleRows() {
     : favouritesOnly
       ? allEntries.filter((e) => e.pinned && noteListed(e))
       : activeCategory
-        ? allEntries.filter((e) => (e.category === activeCategory || (e.also_in || []).includes(activeCategory)) && noteListed(e))
+        ? allEntries.filter((e) => inCategory(e, activeCategory) && noteListed(e))
         : allEntries.filter(noteListed);
   const matched = visible.filter(matchesSearch);
   //: UX-04: no match, and /search corrected a typo: show what it found.
@@ -439,7 +439,7 @@ function renderEntries(appendOnly = false) {
   // hides most of the notebook looks identical to a notebook that's nearly
   // empty, and there's no signal that a filter is even active.
   const inView = draftsOnly ? (e) => e.is_draft : favouritesOnly ? (e) => e.pinned && noteListed(e)
-    : activeCategory ? (e) => (e.category === activeCategory || (e.also_in || []).includes(activeCategory)) && noteListed(e) : noteListed;
+    : activeCategory ? (e) => inCategory(e, activeCategory) && noteListed(e) : noteListed;
   const total = allEntries.filter(inView).length;
   //: Meaning search holds only its answer in `allEntries`: the notebook's size is what it was before.
   const outOf = noteSemanticLoaded() && noteEngine.fullTotal ? noteEngine.fullTotal : total;
@@ -687,6 +687,11 @@ function renderSidebar() {
   }
   window.notesSidebarOwed = false;
   return drawSidebar();
+}
+
+//: In a category: filed there or put there by hand, or in one nested under it ("Uni/Biology" is in Uni, L-general-4622).
+function inCategory(entry, name) {
+  return [entry.category, ...(entry.also_in || [])].some((held) => held === name || held?.startsWith(`${name}/`));
 }
 
 function compareCategoryNames(a, b) {

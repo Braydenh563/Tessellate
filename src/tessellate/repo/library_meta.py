@@ -1,8 +1,8 @@
-"""What a document or a file is filed under: tags, a category and properties.
+"""What a document, a file or a recording is filed under: tags, a category and properties.
 
 WORLD_CLASS_PLAN decision 65 (L-world-class-392, 393): the selection bars of
-the Library's Documents and Media lists do what the Notes bar does, so the two
-tables carry the same three things a note does. Every verb here flushes and
+the Library's Documents and Media lists do what the Notes bar does, so every
+table of `core/filed.py` carries the same three things a note does. Every verb here flushes and
 never commits (the route owns the transaction) and answers with `before`, the
 state of each changed row, which `restore` takes back for one Undo.
 """
@@ -10,18 +10,19 @@ state of each changed row, which `restore` takes back for one Undo.
 from __future__ import annotations
 
 import json
+from collections import Counter
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Bookmark, Category, Document, MediaUpload
+from tessellate.core.database import Attachment, Bookmark, Category, Document, MediaUpload, Recording
 from tessellate.entry.manager import category_label, get_or_create_category, tags_from_json
-from tessellate.entry.tagnames import normalise_tags
+from tessellate.entry.tagnames import normalise_tags, renamed
 from tessellate.repo import Invalid
 from tessellate.repo.bookmarks import clean_tags, tag_list
 from tessellate.repo.tags import shut_out
 
-MODELS = {"document": Document, "media": MediaUpload}
+MODELS = {"document": Document, "media": MediaUpload, "attachment": Attachment, "recording": Recording}
 #: How many properties one row may hold, and how long a name and a value may be.
 MAX_PROPERTIES = 50
 MAX_NAME = 60
@@ -56,6 +57,16 @@ def state(session: Session, row) -> dict:  # noqa: ANN001
         "tags": tags_from_json(row.tags),
         "category": _category_name(session, row),
         "properties": properties_of(row),
+    }
+
+
+def shown(session: Session, rows: list) -> dict[int, dict]:
+    """What each row of a list is filed under, by id: the tags, category and properties its card draws and its search box reads."""
+    ids = {row.category_id for row in rows if row.category_id is not None}
+    names = dict(session.execute(select(Category.id, Category.name).where(Category.id.in_(ids))).all()) if ids else {}
+    return {
+        row.id: {"tags": tags_from_json(row.tags), "category": names.get(row.category_id) or "", "properties": properties_of(row)}
+        for row in rows
     }
 
 
@@ -163,6 +174,16 @@ def _tags(row) -> list[str]:  # noqa: ANN001
     return tag_list(row.tags) if isinstance(row, Bookmark) else tags_from_json(row.tags)
 
 
+def tag_counts(session: Session) -> dict[str, int]:
+    """How many documents, files, recordings and bookmarks carry each tag."""
+    return dict(Counter(tag for tags in tag_lists(session) for tag in set(tags)))
+
+
+def tag_lists(session: Session) -> list[list[str]]:
+    """The tags of each document, file, recording and bookmark that has any."""
+    return [tags for kind in (*MODELS, "bookmark") for row in _tag_rows(session, kind) if (tags := _tags(row))]
+
+
 def _write_tags(row, tags: list[str]) -> None:  # noqa: ANN001
     row.tags = clean_tags(tags) if isinstance(row, Bookmark) else json.dumps(normalise_tags(tags, split=False), ensure_ascii=False)
 
@@ -171,17 +192,18 @@ def retag_everywhere(
     session: Session, olds: list[str], new: str = "", only: dict[str, list[int]] | None = None
 ) -> dict[str, dict[int, list[str]]]:
     """`repo/tags.py`'s rename and remove (`new` empty) on the documents, files and bookmarks: a tag is one name
-    wherever it is, and it used to stay behind on these. The names match as they do there, letter for letter; `only`
-    keeps to the rows it names. Answers each changed row's tags from before, by kind."""
-    gone, held = set(olds), {}
+    wherever it is, and it used to stay behind on these. The names match as they do there, letter for letter, and a nested
+    tag goes with the one it is under; `only` keeps to the rows it names. Answers each changed row's tags from before, by kind."""
+    held: dict[str, dict[int, list[str]]] = {}
     for kind in (*MODELS, "bookmark"):
         for row in _tag_rows(session, kind):
             if shut_out(session, row):
                 continue
             tags = _tags(row)
-            if gone.intersection(tags) and (only is None or row.id in only.get(kind, ())):
+            left = renamed(tags, olds, new) if new else [t for t in tags if t not in olds]
+            if left != tags and (only is None or row.id in only.get(kind, ())):
                 held.setdefault(kind, {})[row.id] = tags
-                _write_tags(row, [t for t in tags if t not in gone] + ([new] if new else []))
+                _write_tags(row, left)
     session.flush()
     return held
 

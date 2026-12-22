@@ -40,6 +40,7 @@ from __future__ import annotations
 import importlib
 from tessellate.core import clock
 from tessellate.entry import folder_files, import_files, provenance
+from tessellate.entry.import_folders import folders_of, kept_folder
 import hashlib
 import io
 import logging
@@ -52,6 +53,7 @@ from typing import BinaryIO, Callable
 from urllib.parse import unquote
 from tessellate.core import deps, zipread
 from tessellate.entry.import_types import Imported, ReadResult, _text  # noqa: F401  (the readers and the importers name them here)
+from tessellate.entry.tagnames import inline_tags, normalise_tags
 from tessellate.entry.importer import NOTE_SUFFIXES
 from tessellate.entry.provenance import APP_LABELS
 
@@ -294,6 +296,7 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
     passed in so a vault reads exactly as the existing Import markdown reads
     it, front matter properties kept in the text included."""
     result = ReadResult()
+    folders = folders_of([name for name, _ in files])
     for name, data in files:
         parts = name.split("/")
         if any(p.startswith(".") for p in parts):  # .obsidian/, .trash/
@@ -316,6 +319,7 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
                 body=body.strip(),
                 tags=list(tags) if isinstance(tags, list) else [str(tags)],
                 category=meta.get("category") or None,
+                hint=folders.get(name),
                 created=meta.get("created"),
                 path=name,
                 record={"is_private": True} if meta.get("private") else None,
@@ -478,6 +482,7 @@ def read_evernote(files: list[tuple[str, bytes]]) -> ReadResult:
 
 def read_apple(files: list[tuple[str, bytes]]) -> ReadResult:
     result = ReadResult()
+    folders = folders_of([name for name, _ in files])
     for name, data in files:
         lower = name.lower()
         if not lower.endswith(NOTE_SUFFIXES + _HTML_SUFFIXES):
@@ -491,7 +496,7 @@ def read_apple(files: list[tuple[str, bytes]]) -> ReadResult:
             result.skipped.append(f"{name}: empty")
             continue
         title = posixpath.splitext(posixpath.basename(name))[0].strip() or _title_from_body(body)
-        folder = posixpath.basename(posixpath.dirname(name))
+        folder = folders.get(name) or posixpath.basename(posixpath.dirname(name))
         result.notes.append(Imported(key=name, title=title, body=_with_title(title, body), hint=folder or None, path=name))
     _attach_referenced(result.notes, files)
     return result
@@ -652,17 +657,9 @@ def folder_hint(source_path: str | None) -> str:
 
 #: How sure a filing by the source's folder is said to be: as a thread's (75), under a choice (100).
 SOURCE_CONFIDENCE = 75
-#: Folder names an app gives everything, which say nothing about a note.
-_SAYS_NOTHING = frozenset({
-    "notes", "inbox", "untitled", "notebook", "export", "imported", "archive", "all", "general", "misc", "other",
-    "my notes", "my notebook", "first notebook", "all notes", "imported notes", "quick notes", "on my mac", "on my iphone", "icloud",
-})
-
-
 def kept_under(note: Imported) -> str:
-    """The folder name that is worth filing under, or ""."""
-    name = " ".join((note.hint or "").split())
-    return "" if name.lower() in _SAYS_NOTHING or not any(c.isalpha() for c in name) else name
+    """`kept_folder` of where a note says it was kept."""
+    return kept_folder(note.hint)
 
 
 def source_why(source_path: str | None, category: str) -> str:
@@ -686,7 +683,7 @@ def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa
         session,
         note.body,
         category_name=note.category or kept or manager.UNCATEGORISED,
-        tags=[*note.tags, *name_tags(names or {"people": [], "places": []})],
+        tags=normalise_tags([*note.tags, *inline_tags(note.body), *name_tags(names or {"people": [], "places": []})]),
         ai_confidence=100 if note.category else SOURCE_CONFIDENCE if kept else 0,
         commit=False,
         dates=False,
@@ -737,7 +734,8 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
             "title": note.title or "Untitled",
             "snippet": body[:140],
             "path": note.path,
-            "tags": note.tags[:5],
+            "tags": normalise_tags([*note.tags, *inline_tags(note.body)])[:5],
+            "folder": "" if note.category else kept_under(note),
             "already": here is not None,
             "files": len(note.files),
             "missing": len(lost.get(here, ())),

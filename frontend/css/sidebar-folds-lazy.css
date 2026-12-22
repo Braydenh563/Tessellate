@@ -94,3 +94,13 @@
   display: inline;
   margin-inline: var(--space-2);
 }
+
+/* What a row opens to: the categories under "Uni", the tags under Tags (sidebar-more.js). One step in for each parent,
+   on the logical edge the row's own inset is on. */
+#sidebar #category-list li.category-nested .category-name {
+  padding-inline-start: calc(var(--space-4) * var(--nest));
+}
+#category-list .sidebar-nest-toggle {
+  flex: none;
+  margin-block: calc(var(--space-2) * -1);
+}

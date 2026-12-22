@@ -144,6 +144,7 @@
       ...(rec.note?.id ? [makeMenuItem("ph:note-pencil Open its note", "Open the note this recording is in", () => flashEntry(rec.note.id))] : []),
       makeMenuItem("ph:download-simple Download audio", "Save the recording as an audio file", () => downloadFromApi(`/media/recordings/${rec.id}`, `${(rec.title || "recording").replace(/[^A-Za-z0-9._ -]/g, "_")}.${RECORDING_EXTENSIONS[meetingContainerName(rec.mime)] || meetingContainerName(rec.mime)}`)),
       makeMenuItem("ph:scissors Trim", "Keep part of it as a new recording; the original stays until the bin is emptied", () => openRecordingTrim(rec)),
+      ...filedMenu("recording", rec.id, renderRecordings),
     ];
     //: Always offered. It used to appear only when `voiceStatus` said the add-on
     //: was there, and that is fetched by the recorder alone: a library opened

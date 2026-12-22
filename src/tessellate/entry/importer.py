@@ -20,6 +20,7 @@ from typing import BinaryIO, NamedTuple
 
 from tessellate.core import parse_guard, textdecode
 from tessellate.entry import manager_text
+from tessellate.entry.import_folders import folders_of, kept_folder
 
 INSTALL_HINT = (
     "Importing documents needs an add-on that isn't installed yet. Install "
@@ -187,6 +188,16 @@ def how_many(files: list, left_out: set[str] = frozenset()) -> int:
     return len(files) - len(zips) + sum(ticked)
 
 
+def folders(files: list) -> dict[str, str]:
+    """The folders each uploaded note sat in, by its name (`folders_of`): the categories it is kept under."""
+    zips = _opened_zips(files)
+    names = [str(upload.filename or "") for at, upload in enumerate(files) if at not in zips]
+    found = folders_of(names)
+    for archive in zips.values():
+        found |= folders_of([info.filename for info in _members(archive)[0]]) if archive is not None else {}
+    return found
+
+
 def markdown_files(files: list, limit: int, left_out: set[str] = frozenset()) -> Iterator[NoteFile]:
     """Every uploaded file, a .zip opened into the notes in it: the app's own Markdown export, or a vault zipped up
     (audit a1). `left_out` holds the keys unticked in the preview. One file in memory at a time."""
@@ -217,7 +228,7 @@ def markdown_files(files: list, limit: int, left_out: set[str] = frozenset()) ->
 PREVIEW_ROWS = 1000
 
 
-def preview_row(key: str, name: str, body: str, already: bool) -> dict:
+def preview_row(key: str, name: str, body: str, already: bool, folder: str = "") -> dict:
     """One note as the import preview draws it: named by its first heading, else by its file, else (this app's export
     names a file `<id>-<its words>`) as the note is named in a list."""
     first, _, rest = body.strip().partition("\n")
@@ -227,7 +238,7 @@ def preview_row(key: str, name: str, body: str, already: bool) -> dict:
     elif re.match(r"\d+-", title):
         title = manager_text.display_title(body)
         words = rest if title == first.strip() else body
-    return {"key": key, "title": title, "snippet": " ".join(words.split())[:140], "already": already}
+    return {"key": key, "title": title, "snippet": " ".join(words.split())[:140], "already": already, "folder": kept_folder(folder)}
 
 
 def unticked(text: str) -> set[str]:

@@ -108,3 +108,21 @@ def test_mentioning_matches_anywhere_or_only_the_start_of_a_tag(session):
     at_start = list(session.scalars(select(Entry.id).where(*tags.mentioning(["list"], whole_start=True))))
     plural = list(session.scalars(select(Entry.id).where(*tags.mentioning(["grocerys"], whole_start=True))))
     assert anywhere == [a.id] and at_start == [] and plural == [a.id]
+
+
+def test_a_rename_or_merge_carries_the_nested_tags_and_a_removal_does_not(session):
+    """L-general-4621: `uni/bio` stayed behind when `uni` was renamed or merged."""
+    a, b, c = _note(session, "uni/bio", "uni"), _note(session, "university"), _note(session, "uni/bio/lab", "school")
+    before = tags.rename(session, ["uni"], "school")
+    assert _has(session, a) == ["school/bio", "school"] and _has(session, b) == ["university"]
+    assert _has(session, c) == ["school", "school/bio/lab"] and set(before) == {a.id, c.id}
+    _note(session, "school")
+    assert tags.families(session, [["school/art"], ["x"]]) == {"school": 4, "school/bio": 2}
+    tags.remove(session, ["school"])
+    assert _has(session, a) == ["school/bio"]
+
+
+def test_a_tag_can_be_renamed_to_a_place_under_itself(session):
+    a = _note(session, "uni", "uni/bio", "uni/2024/art")
+    tags.rename(session, ["uni"], "uni/2024")
+    assert _has(session, a) == ["uni/2024/art", "uni/2024", "uni/2024/bio"]

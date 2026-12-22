@@ -123,10 +123,10 @@ function drawSidebar() {
     filterRow(label, allEntries.filter((e) => keep(e) && noteListed(e)).length, noteSearch === query && !draftsOnly && !favouritesOnly, title, () => filterNotesBy(query));
   queryRow("ph:users-three Meetings", (e) => e.tags.includes("meeting"), "tag:meeting", "").classList.add("category-meetings-row");
   queryRow("ph:lock Private", (e) => e.is_private, "is:private", "");
-  //: Tags, beside Drafts and Favourites (INBOX 432): a sheet of every tag
-  //: (categories-panel.js `openTagsSheet`), not a second long list here.
+  //: Tags, beside Drafts and Favourites (INBOX 432): a place like them, so a press opens it to the tags most used
+  //: (sidebar-more.js, L-general-4620); its last row is the manager, the sheet of every tag.
   const sheetRow = (...args) => drawSidebar.sheetRow(ul, ...args);
-  sheetRow("ph:hash Tags", "Every tag: see its notes, rename, merge or remove it", () => openTagsSheet());
+  sheetRow("ph:hash Tags", "Your most used tags, and every tag to rename, merge or remove", () => foldSide("tags")).dataset.row = "tags";
   //: Groups of notes gathered by hand (L-world-class-172), a sheet too.
   sheetRow("ph:folders Groups", "Notes you gathered by hand, apart from categories and tags", () => openNoteGroupsSheet());
 
@@ -184,7 +184,10 @@ drawSidebar.sheetRow = (ul, label, title, open) => {
   row.addEventListener("click", open);
   wireSidebarRowKeys(row);
   ul.appendChild(row);
+  return row;
 };
+drawSidebar.pick = sidebarPickCategory;
+drawSidebar.queries = SIDEBAR_QUERIES;
 
 //: **One tab stop for the whole category list** (UX1: 62 stops for 31
 //: categories, every name and then its ⋯, before the first note). The row that

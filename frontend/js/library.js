@@ -169,7 +169,7 @@ onDomReady(() => onSurface("library", () => {
   document
     .getElementById("library-media-read")
     ?.addEventListener("change", () => filterLibraryImagesGallery());
-  document.getElementById("library-media-marks")?.addEventListener("change", () => filterLibraryImagesGallery());
+  for (const id of ["library-media-marks", "library-media-filed"]) document.getElementById(id)?.addEventListener("change", () => filterLibraryImagesGallery());
   //: `change`, not `click`: the checkbox sits inside its own label, so a press
   //: on the words fires a click on both and a click handler would toggle twice.
   document.getElementById("library-media-origins")?.addEventListener("change", (event) => {
@@ -285,7 +285,7 @@ function filterLibraryImagesGallery() {
   //: The empty state's Upload is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
   $("library-images-upload")?.classList.toggle("hidden", !ofKind.length);
   const matched = query
-    ? ofKind.filter((i) => [pictureName(i), i.original_name, i.caption, i.ocr_text, i.vision_ocr_text].some((words) => (words || "").toLowerCase().includes(query)))
+    ? ofKind.filter((i) => [pictureName(i), i.original_name, i.caption, i.ocr_text, i.vision_ocr_text].some((words) => (words || "").toLowerCase().includes(query)) || filedFilter.has(i, query))
     : ofKind;
   //: Sorted last, on a copy. A copy because `ofKind` can *be*
   //: `libraryImagesCache` when nothing is filtered, and sorting in place would
@@ -488,38 +488,7 @@ filterLibraryImagesGallery.steps = {
     setLabel(del, "ph:trash");
     del.addEventListener("click", async (e) => {
       e.stopPropagation();
-      //: **The second question, asked once, in the same dialog.** Reported:
-      //: "notes still mention removed images", deleting the file left every
-      //: `![](…)` behind, so those notes rendered a "this image was removed"
-      //: placeholder for the rest of their lives. Ticked by default because
-      //: a reference to a file that no longer exists is not something anyone
-      //: keeps on purpose; unticking it keeps the old behaviour exactly.
-      const answer = await confirmDialog(
-        `Delete "${pictureName(image)}"?\n\n${GO_TO_BIN.promise()} Until then, any note or board still showing it has a "deleted" placeholder instead.`,
-        {
-          checkbox: {
-            label: "Also remove it from the notes that show it",
-            title: "Remove from notes that embed it", description: "Takes the ![image](…) out of every note that embeds this file. Links to it are left alone.",
-            checked: true,
-          },
-        },
-      );
-      if (!answer.ok) return;
-      // An Attachment row (image._isAttachment) lives at a completely
-      // different id space from MediaUpload, `DELETE /media/{id}` here
-      // would either 404 or, worse, delete an unrelated MediaUpload row
-      // that happened to share the same numeric id.
-      const endpoint = `${mediaRowDeleteEndpoint(image)}${answer.checked ? "?strip_references=true" : ""}`;
-      const gone = await apiJson(endpoint, { method: "DELETE" }).catch((err) =>
-        toast(err.message, true)
-      );
-      if (!gone) return; // refused, and said so: the tile stays
-      pushTokenUndo(`Deleted “${pictureName(image)}”`, [libraryMediaBinItem(image, endpoint, gone)], libraryMediaRepaint(answer.checked),
-        `Moved “${pictureName(image)}” to the bin.`, { also: GO_TO_BIN });
-      //: The notes on screen are now out of date by exactly the edit the
-      //: server just made, so they are refetched rather than left showing a
-      //: picture that is gone from both the disk and the note.
-      if (answer.checked) loadEntries().catch(() => {});
+      if (!(await mediaActs.remove(image, renderLibraryImagesGallery))) return; // kept, or refused and said so: the tile stays
       libraryMediaSelection.delete(mediaRowKey(image));
       syncLibraryMediaSelectbar();
       const idx = libraryImagesCache.indexOf(filterLibraryImagesGallery.live(image));
@@ -588,58 +557,13 @@ filterLibraryImagesGallery.steps = {
         // Optimistic, then corrected: the server is the authority on what a
         // name may contain, and it rejects with a reason worth showing.
         finish(typed);
-        try {
-          //: **An attachment renames too, through its own route.** Reported:
-          //: "i cant rename or delete files via a kebab button in the files
-          //: subtab." The kebab was there and Delete worked; Rename was
-          //: withheld from `Attachment` rows on the reasoning that "an
-          //: attachment's name is the note's own file list's business". That
-          //: was a judgement about where the name belongs, and the report
-          //: overrules it: a file shown in the Library is a file you expect to
-          //: manage in the Library.
-          //:
-          //: Two tables, two routes, and they take different field names, 
-          //: `PUT /files/{id}` wants `filename`, `PUT /media/{id}` wants
-          //: `original_name`. Both already existed and both already enforce
-          //: the workspace and private-note checks; nothing new was needed on
-          //: the server.
-          const saved = await apiJson(
-            image._isAttachment ? `/files/${image.id}` : `/media/${image.id}`,
-            {
-              method: "PUT",
-              body: JSON.stringify(
-                image._isAttachment ? { filename: next } : { original_name: next }
-              ),
-            }
-          );
-          //: `PUT /files/{id}` answers with the whole note (`EntryOut`), not
-          //: the attachment, so the new name is read back from the row rather
-          //: than from a field the response does not have.
-          const savedName = image._isAttachment
-            ? (saved.attachments || []).find((a) => a.id === image.id)?.filename || next
-            : saved.original_name;
-          const wasName = image.original_name;
-          if (savedName !== wasName) {
-            pushRequestUndo(
-              "Renamed a file",
-              image._isAttachment ? `/files/${image.id}` : `/media/${image.id}`,
-              "PUT",
-              image._isAttachment ? { filename: wasName } : { original_name: wasName },
-              image._isAttachment ? { filename: savedName } : { original_name: savedName },
-              () => renderLibraryImagesGallery()
-            );
-          }
-          image.original_name = savedName;
-          const shown = pictureName(image);
-          cap.replaceChildren(document.createTextNode(shown));
-          cap.title = shown;
-          img.alt = shown;
-          rename.title = `Rename “${shown}”`;
-          del.title = `Delete “${shown}”`;
-        } catch (error) {
-          cap.replaceChildren(document.createTextNode(pictureName(image)));
-          toast(error.message, true);
-        }
+        image.original_name = (await mediaActs.rename(image, next, renderLibraryImagesGallery)) || image.original_name;
+        const shown = pictureName(image);
+        cap.replaceChildren(document.createTextNode(shown));
+        cap.title = shown;
+        img.alt = shown;
+        rename.title = `Rename “${shown}”`;
+        del.title = `Delete “${shown}”`;
       };
       box.addEventListener("keydown", (keyEvent) => {
         if (keyEvent.key === "Enter") {
@@ -1109,7 +1033,14 @@ filterLibraryImagesGallery.steps = {
     rows.splice(menuRows.findIndex((row) => row.text), 0, { label: "ph:text-aa Text and description", items: menuRows.filter((row) => row.text) });
     //: The picture itself on the clipboard (INBOX 1775); the right-click on a tile opens this same menu (obj-ref.js).
     if (image._isImage) rows.unshift({ label: "ph:image Copy image", title: `Copy “${pictureName(image)}” as a picture`, run: () => attachmentAction("copy-image", { url: image.url, name: image.original_name }) });
-    rows.splice(1, 0, ...filterLibraryImagesGallery.marks(image));
+    rows.splice(1, 0, ...filterLibraryImagesGallery.marks(image), ...filedMenu(image._isAttachment ? "attachment" : "media", image.id, renderLibraryImagesGallery));
+    //: Into a note, not only on to the clipboard (L-general-4614). An upload's own reference: a note's file is its note's.
+    if (!image._isAttachment) {
+      const markdown = `${image._isImage ? "!" : ""}[${image.original_name}](${image.url})`;
+      rows.splice(rows.findIndex((row) => row.label.endsWith("Copy markdown reference")), 0,
+        { label: "ph:note-pencil Add to a note…", title: "Put this at the end of a note you choose", run: () => appendSelectionToNote(markdown, { jump: false, message: `Add “${pictureName(image)}” to which note?`, what: "this" }) },
+        { label: "ph:file-plus New note with this", title: "Start a note that holds this", run: () => saveSelectionAsNote(markdown) });
+    }
     const menu = kebabMenu(rows, `More actions for “${pictureName(image)}”`);
     //: What is marked shows without opening the menu: a picture's on its corner (`corner`), a file's before its menu.
     if (!image._isImage) actions.append(...filterLibraryImagesGallery.marks.badge(image));
@@ -1321,6 +1252,8 @@ filterLibraryImagesGallery.steps = {
     if (links.length) facts.lastChild.title = `Used ${links.map((use) => use.label).join(", ")}. Open the menu to go there`;
     else if (image.usage_incomplete) facts.lastChild.title = "A locked note could not be checked";
     fields.replaceChildren(t.captionField);
+    const filed = filedWords(image);
+    if (filed) fields.prepend(Object.assign(document.createElement("p"), { className: "muted library-image-filed", textContent: filed }));
     //: Mounted only while somebody corrects a reading; `openRowReadings` carries it across the gallery's poll. Correcting one
     //: is the menu's "Type the text in this picture", which mounts the editable panel through `revealReading`.
     if (openRowReadings.has(mediaRowKey(image))) revealReading();
@@ -1393,7 +1326,7 @@ filterLibraryImagesGallery.ofKind = () => {
     //: the sort still runs over what is left.
     .filter((i) => libraryMediaKind === "files" || libraryImageOriginsOn.has(pictureName.origin(i)))
     .filter(filterLibraryImagesGallery.marked);
-  return ofKind;
+  return ofKind.filter(filedFilter($("library-media-filed"), libraryImagesCache.filter((i) => Boolean(i._isImage) === (libraryMediaKind !== "files"))));
 };
 
 //: **Rating (0 to 5) and a flag** on a picture or file (L-general-727), kept on its row and shown on its card.

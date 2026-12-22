@@ -551,6 +551,7 @@
     if (!(await ensureModule("appImport"))) return { files, exclude: [] };
     files = files.filter((file) => !zips.includes(file));
     const shown = files.slice(0, 1000);
+    const choices = {};
     const rows = await Promise.all(shown.map(async (file, at) => {
       const name = (file.webkitRelativePath || file.name).replace(/\.(md|markdown|txt)$/i, "");
       const text = (await file.slice(0, 400).text().catch(() => "")).replace(/^---[\s\S]*?\n---\s*/, "").trimStart();
@@ -563,11 +564,11 @@
       status.textContent = `No notes to import. ${[skipped, ...inside.skipped.slice(0, 5)].filter(Boolean).join("; ")}`;
       return null;
     }
-    const left = await importPreview({ label: "your files", rows: [...rows, ...inside.notes], more: files.length - shown.length + inside.more, skipped });
+    const left = await importPreview({ label: "your files", rows: [...rows, ...inside.notes], more: files.length - shown.length + inside.more, skipped, choices });
     status.textContent = left ? "" : "Nothing was imported.";
     if (!left) return null;
     const skip = new Set(left);
-    return { files: [...files.filter((file, at) => !skip.has(String(at))), ...zips], exclude: left.filter((key) => key.includes("//")) };
+    return { files: [...files.filter((file, at) => !skip.has(String(at))), ...zips], exclude: left.filter((key) => key.includes("//")), folders: choices.folders !== false };
   }
 
   async function zippedNotes(zips, status, read) {
@@ -612,13 +613,14 @@
       const inside = await zippedNotes(zips, status, (form) => api.upload("/import/markdown/preview", form));
       const ticked = await markdownPreview(chosen, status, zips, inside, skipped);
       if (!ticked) return;
-      const { files: keep, exclude } = ticked;
+      const { files: keep, exclude, folders } = ticked;
       //: One request takes at most this many files (`MAX_IMPORT_FILES`), so thousands go in batches (L979).
       const IMPORT_MARKDOWN_BATCH = 500;
       for (let at = 0; at < keep.length; at += IMPORT_MARKDOWN_BATCH) {
         const form = new FormData();
         for (const file of keep.slice(at, at + IMPORT_MARKDOWN_BATCH)) form.append("files", file, file.webkitRelativePath || file.name);
         if (exclude.length) form.append("exclude", JSON.stringify(exclude));
+        if (!folders) form.append("folders", "0");
         const label = `Importing ${nounCount(keep.length, "file")}${at ? `, ${at} done` : ""}`;
         const watch = window.watchImport ? watchImport(status, label) : setLabel(status, `ph:spin ${label}…`);
         // `api.upload` (F5) sends X-Workspace-ID, without which the notes land in the default space.

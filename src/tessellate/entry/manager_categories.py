@@ -7,7 +7,8 @@ from __future__ import annotations
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-from tessellate.core.database import Category, Document, EmbeddingRecord, Entry, EntryCategory, MediaUpload
+from tessellate.core.database import Category, EmbeddingRecord, Entry, EntryCategory
+from tessellate.core.filed import Filed
 from tessellate.entry import category_icons
 from tessellate.entry.cleantext import is_blank, name_key
 from tessellate.entry.manager import BROKEN_BAR, UNCATEGORISED, category_label, category_space, get_or_create_category, log_action, note_filter
@@ -183,7 +184,7 @@ def _reassign(session: Session, from_id: int, to_id: int, filed: bool = True) ->
 
     Its documents and files go too, or with `filed` False (the category is deleted) are in none, which is
     what an unfiled one is: left naming the row, they refused the whole delete or merge (a foreign key)."""
-    for model in (Document, MediaUpload):
+    for model in Filed.__subclasses__():
         for row in session.scalars(select(model).where(model.category_id == from_id)):
             row.category_id = to_id if filed else None
     entries = list(session.scalars(select(Entry).where(Entry.category_id == from_id)))

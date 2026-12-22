@@ -224,3 +224,14 @@ def prose(text: str) -> str:
     matching reads past it. A span with plain words ("`git rebase`") is still prose."""
     text = _SPAN.sub(lambda m: " " if _PATHLIKE.search(m.group(1)) else m.group(0), text or "")
     return _TOKEN.sub(" ", text)
+
+
+def with_filed(text: str, filed: dict) -> dict:
+    """What a listed document is filed under (`library_meta.shown`), for its card; and `properties`, which the list's
+    filter offers, with what was set on it from outside its text beside what its front matter says."""
+    pairs = properties(text)
+    outside = [("category", filed["category"]), *(("tags", tag) for tag in filed["tags"]), *filed["properties"].items()]
+    for key, value in outside:
+        if value and value not in pairs.get(key, []):
+            pairs.setdefault(key, []).append(value)
+    return {"tags": filed["tags"], "category": filed["category"], "properties": pairs}

@@ -7,7 +7,7 @@ keeps capture working even when every AI piece is down (plan §4).
 
 from __future__ import annotations
 
-from tessellate.entry.manager_text import content_for_entry, readable_content
+from tessellate.entry.manager_text import content_for_entry, readable, readable_content
 
 import importlib
 import json
@@ -35,7 +35,7 @@ from tessellate.core import events
 from tessellate.entry import move_lessons, timewords
 from tessellate.entry.cleantext import clean_category_name, name_key
 from tessellate.entry.filing_check import EDITED_AWAY_CONFIDENCE, REVIEW_CONFIDENCE, WORDS_FILED, needs_check, unsure_filing  # noqa: F401
-from tessellate.entry.tagnames import normalise_tags
+from tessellate.entry.tagnames import follow_edit, normalise_tags
 
 
 def review_queue_count(session: Session) -> int:
@@ -665,6 +665,8 @@ def update_entry(
     was_auto = (getattr(entry, "filing_state", "") or "") in (AUTO_FILED, STAND_IN, WORDS_FILED)
     # L-general-609: a private note leaves no words in the audit log (`entity_id` finds it; the reader asks the note).
     excerpt = "" if move_lessons.is_sealed(session, entry) else readable_content(entry) or ""
+    if content is not None and (tags is None or by_person):  # an undo hands back both, and they are kept as given
+        tags = follow_edit(tags, entry_tags(entry), readable_content(entry), readable(content))
     _update_entry_fields(session, entry, content, category_name, tags)
     after_category = category_name_for(session, entry)
     if by_person and after_category != before_category:

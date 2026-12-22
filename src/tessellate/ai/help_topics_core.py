@@ -425,7 +425,7 @@ HELP_TOPICS: list[dict] = [
             "## Move and export\n- Export this space, in Edit space, downloads its notes, documents and boards as a zip.\n"
             "- Nothing from another space goes in, and a locked private space asks to unlock first.\n"
             "- The export button on a space's row in the picker does the same.\n"
-            "- Selected notes move with Move to space under the selection bar's More, files and reminders with them.\n"
+            "- One thing of any kind (note, document, picture, file, recording, link, reminder, contact or chat) moves from its own ⋯ menu, with Undo.\n- Selected notes move with Move to space under the selection bar's More, files and reminders with them.\n"
             "- When they link to notes staying behind, it asks whether to bring those too.\n"
             "- Moving keeps every link. The link's chip names the other space, and both notes list it.\n"
             "## Delete or lock\n- Deleting a space asks whether to move everything to another space (the default) or delete everything in it.\n"

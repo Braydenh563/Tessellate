@@ -61,7 +61,8 @@ loadConversationList.menuItems = function conversationMenuItems(conversation) {
   items.push(
     makeMenuItem("ph:folder Move to folder", "File this chat in a folder, make one, or manage folders", async () => {
       if (await lazyScript("/js/chat-order.js")) ChatOrder.move(conversation);
-    })
+    }),
+    makeMenuItem("ph:stack Move to space…", "Move this chat to another space", () => moveThingsToSpace("chat", [conversation.id], loadConversationList))
   );
   items.push(
     makeMenuItem("ph:sparkle Name with Atlas", "Let Atlas name this chat", async () => {

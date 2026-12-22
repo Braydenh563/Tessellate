@@ -999,7 +999,7 @@
     ul.querySelector(".category-empty-toggle")?.remove();
     const empty = [...ul.children].filter((li) => !li.classList.contains("category-drafts-row")
       && li.querySelector(".category-actions") && li.querySelector(".count")?.textContent === "0"
-      && li.getAttribute("aria-current") !== "true");
+      && li.getAttribute("aria-current") !== "true" && !foldSide.made.has(li.dataset.category));
     const show = prefs.bool("sidebarShowEmpty", false);
     for (const li of empty) {
       li.classList.add("category-empty");
@@ -1035,8 +1035,13 @@
     ul.appendChild(row);
   }
 
-  function foldSide() {
+  //: The categories made since the page was opened: shown while empty, or there is nothing to drag a note on to (L-general-4619).
+  foldSide.made = new Set();
+  //: `foldSide("tags")` is the Tags row pressed, before this bundle came or after.
+  function foldSide(pressed) {
+    if (pressed === "tags") return sidebarTags();
     sidebarFoldsWire();
+    sidebarTags.nest();
     sidebarEmptyRows();
   }
 

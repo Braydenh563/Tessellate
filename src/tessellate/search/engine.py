@@ -61,7 +61,7 @@ from tessellate.entry.highlights import has_highlight
 from tessellate.entry.task_lines import has_task
 from tessellate.entry.manager_text import strip_bidi
 from tessellate.entry.properties import strip as strip_properties
-from tessellate.search import chunks as search_chunks, date_words, derived_is
+from tessellate.search import chunks as search_chunks, date_words, derived_is, filed_rows
 from tessellate.search import matrix_hooks, name_terms
 from tessellate.search import index as search_index
 from tessellate.search.explain_words import explain_words as _explain_words
@@ -820,6 +820,7 @@ def _narrow(
     flags: list[str] | tuple[str, ...],
     tags: list[str] | tuple[str, ...],
     substrings: list[str] | tuple[str, ...] = (),
+    asked=None,  # noqa: ANN001
 ) -> None:
     """The filters every raw index query shares, applied in SQL.
 
@@ -862,6 +863,8 @@ def _narrow(
     for index, piece in enumerate(substrings):
         sql.append(f"AND instr(lower(title || ' ' || body || ' ' || tags), :sub{index}) > 0")
         params[f"sub{index}"] = piece.lower()
+    if asked is not None:
+        filed_rows.narrow_sql(sql, params, asked)
 
 
 def _candidates(
@@ -875,6 +878,7 @@ def _candidates(
     flags: list[str] | tuple[str, ...] = (),
     tags: list[str] | tuple[str, ...] = (),
     substrings: list[str] | tuple[str, ...] = (),
+    asked=None,  # noqa: ANN001
 ) -> list[dict]:
     """The keyword pass: one query, every kind, filters applied in SQL.
 
@@ -891,7 +895,7 @@ def _candidates(
         "FROM search_index WHERE search_index MATCH :expr) JOIN search_rows ON search_rows.rowid = hit WHERE 1 = 1"
     ]
     params: dict = {"expr": expression, "depth": depth}
-    _narrow(sql, params, kinds, space, since, until, flags, tags, substrings)
+    _narrow(sql, params, kinds, space, since, until, flags, tags, substrings, asked)
     sql.append("ORDER BY score LIMIT :depth")
     rows = session.execute(text(" ".join(sql)), params).mappings().all()
     return [dict(row) for row in rows]
@@ -907,6 +911,7 @@ def _filter_only(
     tags: list[str] | tuple[str, ...] = (),
     flags: list[str] | tuple[str, ...] = (),
     substrings: list[str] | tuple[str, ...] = (),
+    asked=None,  # noqa: ANN001
 ) -> list[dict]:
     """The rows a query with no words at all asks for.
 
@@ -921,7 +926,7 @@ def _filter_only(
         "0.0 AS score FROM search_rows WHERE 1 = 1"
     ]
     params: dict = {"depth": depth}
-    _narrow(sql, params, kinds, space, since, until, flags, tags, substrings)
+    _narrow(sql, params, kinds, space, since, until, flags, tags, substrings, asked)
     sql.append("ORDER BY written DESC, rowid DESC LIMIT :depth")
     rows = session.execute(text(" ".join(sql)), params).mappings().all()
     return [dict(row) for row in rows]
@@ -957,7 +962,7 @@ def _keyword_pass(
         try:
             read = lambda: _candidates(  # noqa: E731
                 session, _match_expression(plain, phrases, asked.excluded, mode, _title_terms(asked)), kinds, space,  # noqa: B023
-                asked.since, asked.until, depth, flags=wanted_is, tags=asked.filters["tag"], substrings=substrings,
+                asked.since, asked.until, depth, flags=wanted_is, tags=asked.filters["tag"], substrings=substrings, asked=asked,
             )
             rows = name_terms.more_rows(read(), read)
         except Exception:  # noqa: BLE001  # a malformed MATCH is a typed query, not a bug
@@ -977,7 +982,7 @@ def _substring_rows(session: Session, asked, substrings: list[str], kinds: list[
     words to leave out are dropped here, as in the filter-only path."""
     rows = _filter_only(
         session, kinds, space, asked.since, asked.until, depth,
-        tags=asked.filters["tag"], flags=flags, substrings=substrings,
+        tags=asked.filters["tag"], flags=flags, substrings=substrings, asked=asked,
     )
     return [row for row in rows if not _mentions(row, asked.excluded)] if asked.excluded else rows
 
@@ -1206,17 +1211,6 @@ def _search_space(session: Session, context: dict, asked) -> str | None:  # noqa
     return context.get("space") or _in_scope(session, asked)[0] or _session_space(session)
 
 
-def _by_category(session: Session, rows: list, asked) -> list:  # noqa: ANN001
-    """Only the notes filed under a category `in:` or `cat:` named."""
-    wanted = {name.casefold() for name in _in_scope(session, asked)[1]}
-    if not wanted:
-        return rows
-
-    ids = [row["ref_id"] for row in rows if row["kind"] in ENTRY_KINDS]
-    filed = memberships.folded_names(session, ids)
-    return [row for row in rows if row["kind"] in ENTRY_KINDS and filed.get(row["ref_id"], set()) & wanted]
-
-
 def _by_group(session: Session, rows: list, asked) -> list:  # noqa: ANN001
     """Only the notes in every group `group:` named (L-world-class-693)."""
     wanted = {name.casefold() for name in asked.groups}
@@ -1242,18 +1236,7 @@ def _by_tag_count(rows: list, asked) -> list:  # noqa: ANN001
     if asked.tag_count is None:
         return rows
     compare, want = _COUNTED[asked.tag_count[0]], asked.tag_count[1]
-    return [row for row in rows if compare(len((row["tags"] or "").split()), want)]
-
-
-def _without_categories(session: Session, rows: list, asked) -> list:  # noqa: ANN001
-    """Less the notes filed under a category `-cat:` ruled out."""
-    ruled_out = {name.casefold() for name in asked.without_categories}
-    if not ruled_out:
-        return rows
-
-    ids = [row["ref_id"] for row in rows if row["kind"] in ENTRY_KINDS]
-    filed = memberships.folded_names(session, ids)
-    return [row for row in rows if not filed.get(row["ref_id"], set()) & ruled_out]
+    return [row for row in rows if compare(len(filed_rows.own_tags(row).split()), want)]
 
 
 @name_terms.asked
@@ -1267,7 +1250,7 @@ def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, 
         # with no model running.
         rows = _filter_only(
             session, wanted_kinds, space, asked.since, asked.until, max(depth, limit),  # L-general-462: a filter alone lists every match
-            tags=asked.filters["tag"], flags=_flag_filters(asked)[0],
+            tags=asked.filters["tag"], flags=_flag_filters(asked)[0], asked=asked,
         )
         if asked.excluded:
             # There is no MATCH to hang a `NOT` on here, so the exclusion is
@@ -1348,7 +1331,7 @@ def _filter_rows(session: Session, rows: list, asked) -> list:  # noqa: ANN001
     rows = derived_is.apply(session, _by_flags_and_title(rows, asked, wanted_is), asked, _has_ids)
     if wanted_has:
         rows = _having(session, rows, wanted_has)
-    rows = _without_categories(session, _by_tag_count(_by_group(session, _by_category(session, rows, asked), asked), asked), asked)
+    rows = _by_tag_count(_by_group(session, filed_rows.kept_rows(rows, asked), asked), asked)
     return _without(_by_tags(rows, asked), asked)
 
 
@@ -1426,23 +1409,25 @@ def _rank_rows(session: Session, rows: list, subject: str, q: str, terms: list, 
 
 
 def _asks_for_something(terms: list, asked) -> bool:  # noqa: ANN001
-    return bool(terms or asked.phrases or any(asked.filters.values()) or asked.categories or asked.without_categories or asked.groups or asked.tag_count is not None or asked.has_range)
+    return bool(terms or asked.phrases or any(asked.filters.values()) or asked.categories or asked.without_categories or asked.only is not None or asked.groups or asked.tag_count is not None or asked.has_range)
 
 
 def _ranked(session: Session, q: str, ctx: dict | None, limit: int, hybrid: bool, kinds: list[str] | None, depth: int) -> tuple[list[Scored], list, bool]:
     """Every row that answers `q`, best first, the terms they matched on, and
     whether `limit` decided how many rows were read (only a filter with no
     words reads `max(depth, limit)` rows; words read `depth` whatever is asked)."""
+    q, properties = filed_rows.take_properties(session, q, query_understanding.RESERVED)
     asked = query_understanding.understand(q)
-    read = functools.partial(_ranked_as, session, q, ctx, limit, hybrid, kinds, depth)
+    read = functools.partial(_ranked_as, session, q, ctx, limit, hybrid, kinds, depth, properties=properties)
     return date_words.with_the_words(q, asked, read) if date_words.names_a_date(q, asked) else read(asked)
 
 
-def _ranked_as(session: Session, q: str, ctx: dict | None, limit: int, hybrid: bool, kinds: list[str] | None, depth: int, asked) -> tuple[list[Scored], list, bool]:  # noqa: ANN001
+def _ranked_as(session: Session, q: str, ctx: dict | None, limit: int, hybrid: bool, kinds: list[str] | None, depth: int, asked, properties: list = ()) -> tuple[list[Scored], list, bool]:  # noqa: ANN001
     """`_ranked` for one reading of the query."""
     subject, terms = _plan_terms(q, asked)
     context = ctx or {}
     space = _search_space(session, context, asked)
+    asked = filed_rows.narrowed(session, asked, _in_scope(session, asked)[1], properties)
     wanted_kinds = [kind for kind in (kinds or asked.filters["kind"]) if kind in search_index.KINDS]
 
     # Something has to be *asked for*. An empty box, or a query that is only

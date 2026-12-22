@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session, object_session
 
 from tessellate.core.picture_kinds import PICTURES
 from tessellate.search import index_core as _ix
-from tessellate.search import index_store
+from tessellate.search import filed_rows, index_store
 from tessellate.search.index_core import (
     SLOT_STRIDE,
     Row,
@@ -45,12 +45,18 @@ def _document_row(doc, want: str = "document") -> Row | None:  # noqa: ANN001
     flags = ["archived"] if getattr(doc, "archived_at", None) else []
     return Row(
         title=doc.title or "",
-        body=doc.content or "",
-        tags=_type_words(getattr(doc, "file_type", "") or "", want),
+        body=_with_properties(doc.content or "", doc),
+        tags=filed_rows.words(_type_words(getattr(doc, "file_type", "") or "", want), doc),
         space=getattr(doc, "workspace_id", "default") or "default",
         flags=" ".join(flags),
         written=_written(getattr(doc, "created_at", None)),
     )
+
+
+def _with_properties(body: str, obj) -> str:  # noqa: ANN001
+    """The words with what its owner's properties say after them."""
+    lines = filed_rows.property_lines(obj)
+    return f"{body}\n{lines}" if body and lines else body or lines
 
 
 def _type_words(file_type: str, want: str) -> str:
@@ -86,8 +92,8 @@ def _attachment_row(att, want: str = "file") -> Row | None:  # noqa: ANN001
     return Row(
         title=att.filename or "",
         # Every reading, pages included (F10, `core/readings.text_of`).
-        body=readings.text_of(att, "attachment"),
-        tags=getattr(att, "mime", "") or "",
+        body=_with_properties(readings.text_of(att, "attachment"), att),
+        tags=filed_rows.words(getattr(att, "mime", "") or "", att),
         space=getattr(att, "workspace_id", "default") or "default",
         written=_written(getattr(att, "created_at", None)),
     )
@@ -113,7 +119,8 @@ def _media_row(media, want: str = "file") -> Row | None:  # noqa: ANN001
         title=getattr(media, "original_name", "") or "",
         # Every reading (F10): the vision model's reading of an upload, and
         # its pages, were the two the search could not find words in.
-        body=readings.text_of(media, "upload"),
+        body=_with_properties(readings.text_of(media, "upload"), media),
+        tags=filed_rows.words("", media),
         space=getattr(media, "workspace_id", "default") or "default",
         written=_written(getattr(media, "created_at", None)),
     )

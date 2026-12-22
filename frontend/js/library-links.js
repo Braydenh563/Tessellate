@@ -220,6 +220,7 @@
       page && row("change", "ph:arrows-clockwise Refresh", "Fetch the page again for its icon and text (needs the web switched on)", () => refresh(bookmark, renderBookmarks)),
       row("change", "ph:palette Icon and colour", "Choose an icon and a highlight colour for this bookmark", () => chooseBookmarkLook(bookmark, bookmarkKind(bookmark.url))),
       row("change", "ph:folder-simple Move to folder", "Move this bookmark to a folder", () => moveToFolder(bookmark)),
+      { ...filedMenu("bookmark", bookmark.id, renderBookmarks)[0], group: "change" },
       row("change", "ph:copy Copy address", "Copy the address to the clipboard", async () => {
         //: A menu row is gone by the time a copy could flash it, so it says so in a toast.
         if (await copyToClipboard(bookmark.url)) toast("Address copied.");

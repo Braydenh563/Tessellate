@@ -8,6 +8,8 @@ what `POST /tags/restore` takes to undo it in one transaction too."""
 
 from __future__ import annotations
 
+from collections import Counter
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -46,10 +48,23 @@ def list_tags(
     limit: int = Query(default=TAGS_PAGE_SIZE, ge=1, le=5000),
     session: Session = Depends(get_session),
 ) -> dict[str, int]:
-    """Every tag in use → how many entries carry it (most used first)."""
-    counts, total = tags_repo.page(session, limit=limit)
+    """Every tag in use → how many things carry it, notes and the rest (most used first)."""
+    found, total = tags_repo.page(session, limit=limit, elsewhere=library_meta.tag_counts(session))
     response.headers["X-Total-Count"] = str(total)
-    return counts
+    return found
+
+
+@router.get("/overview")
+def tags_overview(session: Session = Depends(get_session)) -> dict[str, dict[str, int]]:
+    """What the tag manager draws: `counts` as `GET /tags`, `elsewhere` (of those, how many are not notes: documents,
+    files, recordings and bookmarks) and `families` (a tag with others nested under it, and how many things have any)."""
+    lists = library_meta.tag_lists(session)
+    elsewhere = Counter(tag for tags in lists for tag in set(tags))
+    return {
+        "counts": dict(Counter(tags_repo.counts(session)) + elsewhere),
+        "elsewhere": dict(elsewhere),
+        "families": tags_repo.families(session, lists),
+    }
 
 
 class MergeBody(BaseModel):
@@ -66,8 +81,8 @@ class BulkBody(BaseModel):
 class RestoreBody(BaseModel):
     #: JSON object keys are strings; they are note ids.
     notes: dict[int, list[str]] = Field(max_length=5000)
-    #: `library` as the write answered it: tags by row id, by kind (document, media, bookmark).
-    library: dict[str, dict[int, list[str]]] = Field(default_factory=dict, max_length=3)
+    #: `library` as the write answered it: tags by row id, by kind (`library_meta.MODELS` and bookmark).
+    library: dict[str, dict[int, list[str]]] = Field(default_factory=dict, max_length=len(library_meta.MODELS) + 1)
 
 
 def _answer(before: dict[int, list[str]], library: dict[str, dict[int, list[str]]] | None = None, skipped: int = 0) -> dict:

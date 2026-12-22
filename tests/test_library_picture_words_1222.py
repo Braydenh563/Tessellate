@@ -19,7 +19,7 @@ import subprocess
 
 import pytest
 
-from tests._app_js import frontend_text
+from tests._app_js import filed_words_js, frontend_text
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -35,7 +35,8 @@ def test_the_search_reads_every_text_a_picture_has():
     start = source.index("  const matched = query\n")
     block = source[start : source.index("    : ofKind;", start) + 13]
     got = _node(
-        """
+        filed_words_js()
+        + """
 const pictureName = (row) => row.shown || "";
 const rows = [{ original_name: "Zebra.png" }, { caption: "a zebra" }, { ocr_text: "ZEBRA" }, { vision_ocr_text: "Zebra crossing" }, { caption: "a horse" }, { shown: "Zebra plan" }];
 const find = (query, ofKind) => {"""

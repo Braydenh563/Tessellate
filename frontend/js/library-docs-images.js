@@ -64,6 +64,8 @@ libraryDocsScroll.item = function (doc) {
     meta.append(...[words && mk("span", "doc-list-size", words), when && mk("span", "doc-list-when", when)].filter(Boolean));
     //: Named for what the row shows (kind, size, when), as the Library cards are.
     cardOpener(title, openDoc, `${doc.title || "Untitled"}${words ? `, ${words}` : ""}${when ? `, ${when}` : ""}`);
+    const filed = filedWords(doc);
+    if (filed) meta.append(mk("span", "doc-list-filed", filed));
     body.append(title, meta);
     if (!doc.preview) open.classList.add("doc-list-bare");
 
@@ -128,6 +130,7 @@ libraryDocsScroll.item = function (doc) {
           await renameDocumentWithUndo(doc, next).catch((e) => toast(e.message, true));
           renderLibraryDocuments();
         }),
+        ...filedMenu("document", doc.id, renderLibraryDocuments),
         ...(window.docSubpagesPiece?.menuItems(doc) || []),
         makeMenuItem("ph:download-simple Download .md", "Save a copy as a markdown file", () => {
           downloadFromApi(`/documents/${doc.id}/export.md`, "document.md");
@@ -144,15 +147,7 @@ libraryDocsScroll.item = function (doc) {
     ], "document", doc.title, doc.id), `Actions for "${doc.title || "Untitled"}"`);
     menu.classList.add("doc-list-menu");
     menu.addEventListener("click", (event) => event.stopPropagation());
-    // **Reported: "the documents popup menu in the library subtab gets cut
-    // off."** `.library-view-section` (07-whiteboard-misc.css) is
-    // `overflow-y: auto`, and `.action-menu`, the shared kebab menu
-    // `kebabMenu()` builds: is `position: absolute`, so it is clipped by
-    // The escape-to-<body> fix this list needed (it is clipped by
-    // `#library-view-media`/`#tab-library` the same way
-    // `.library-image-menu-list` was) now lives inside `kebabMenu()` itself,
-    // so there is no call here: wiring it twice installs two
-    // MutationObservers on one menu, which do the same reparent twice.
+    // `kebabMenu()` moves its own list out of the clipping panel; wiring that here too would reparent it twice.
 
     open.append(top, page, body, menu);
     libraryDocsScroll.tree?.decorate(item, open, doc, renderLibraryDocuments);
@@ -391,7 +386,7 @@ function libraryImagesFingerprint(rows) {
       row.caption || "",
       row.ocr_text || "",
       row.vision_ocr_text || "",
-      [row.usage_count ?? null, row.rating || 0, Boolean(row.flagged)],
+      [row.usage_count ?? null, row.rating || 0, Boolean(row.flagged), filedWords(row)],
     ]),
   );
 }
@@ -650,7 +645,7 @@ function fileMetaLine(image, usage) {
   const size = formatFileSize(image.size_bytes);
   if (size) parts.push(size);
   if (image.page_count) parts.push(nounCount(image.page_count, "page"));
-  parts.push(usage);
+  parts.push(filedWords(image), usage);
   return metaLine(parts);
 }
 

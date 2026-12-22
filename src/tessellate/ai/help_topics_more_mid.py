@@ -307,20 +307,20 @@ MID_TOPICS.extend(
                 "unused tags", "used once",
             ),
             "body": (
-                "The tag manager lists every tag with how many notes use it.\n"
-                "## Open it\n- Use the Notes ... menu (Manage tags), the sidebar's Tags row, Settings or the command palette.\n"
+                "The tag manager lists every tag with how many things carry it, notes and the rest.\n"
+                "## Open it\n- Use the Notes ... menu (Manage tags), Manage tags under the sidebar's Tags row, Settings or the command palette.\n"
                 "## Rename, merge, remove\n- Remove a tag from all notes, rename it or merge it into another, one or several at a time.\n"
-                "- Documents, files and saved links follow, each change shows in the notes' history, and one Undo reverses it.\n"
-                "- Renaming onto a tag that exists merges the two. Merge into folds one or more into another.\n"
+                "- Documents, files, recordings and saved links follow, each change shows in the notes' history, and one Undo reverses it.\n"
+                "- Tags nested under it follow too: uni/bio with uni. Renaming onto a tag that exists merges the two. Merge into folds one or more into another.\n"
                 "- Select several with Space to merge or remove them together. Nothing tagged is ever deleted.\n"
-                "## Sort and tidy\n- Sort by name, notes or most recent. Used once lists tags on one note, the usual place for a typo.\n"
+                "## Sort and tidy\n- Sort by name, notes or most recent. Used once lists tags on one thing, the usual place for a typo.\n"
                 "- Look-alikes (idea and ideas, to-do and todo) are offered as one Merge above the list.\n"
-                "- The count after a tag shows its notes.\n"
+                "- The count after a tag shows what has it.\n"
                 "- Tags turned down on three notes or more are under Turned down, where Offer again restores one.\n"
                 "## One note or many\n- Right-click a tag chip (or menu key): Show notes, Rename in all notes, Remove from this note, Manage tags.\n"
                 "- Hover a tag chip on a note card to see how many notes carry it.\n"
                 "- The selection bar's Tags adds or removes tags on every selected note at once.\n"
-                "## Keys\n- Arrows move, Space selects, Enter shows the notes, F2 renames and Delete removes."
+                "## Keys\n- Arrows move, Space selects, Enter shows what has it, F2 renames and Delete removes."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },

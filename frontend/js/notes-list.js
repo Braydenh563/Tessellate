@@ -329,6 +329,40 @@ function foldText(text) {
   return String(text).normalize("NFD").replace(/[\u0300-\u036f]|(?<=\d),(?=\d{3}(?!\d))/g, "").normalize("NFC").toLowerCase();
 }
 
+//: **`name:value`, for a property some note has** (L-general-4637): `status:reading`, `rating:>3`, `-status:done`, a name
+//: or a value of more than one word in quotes. Any other word with a colon stays a word, and what the box already reads
+//: stays its own (the names the pattern in `parseNoteQuery` passes over). `search/filed_rows.py` is the server's half,
+//: and `says` its `says`: two numbers by size, a day by its date, words by holding them.
+const noteProps = {
+  take(into, all, lead, minus, quoted, bare, compare, said, word) {
+    const name = (quoted || bare).trim().toLowerCase();
+    if (!allEntries.some((entry) => Object.keys(entry.properties || {}).some((key) => key.toLowerCase() === name))) return all;
+    into.push({ name, compare: compare || "", value: (said ?? word).trim().toLowerCase(), without: Boolean(minus) });
+    return lead || " ";
+  },
+  values(entry, name) {
+    return Object.entries(entry.properties || {}).flatMap(([key, held]) => (key.toLowerCase() === name ? held : [])).map((value) => String(value).trim().toLowerCase());
+  },
+  number: (value) => (/^-?[\d,]*\.?\d+$/.test(value) ? Number(value.replaceAll(",", "")) : NaN),
+  says(entry, { name, compare, value, without }) {
+    const order = { "<": (a, b) => a < b, "<=": (a, b) => a <= b, ">": (a, b) => a > b, ">=": (a, b) => a >= b, "=": (a, b) => a === b };
+    const says = (held) => {
+      const [have, want] = [noteProps.number(held), noteProps.number(value)];
+      if (!Number.isNaN(have) && !Number.isNaN(want)) return order[compare || "="](have, want);
+      return compare ? Boolean(held) && order[compare](held.slice(0, value.length), value) : held.includes(value);
+    };
+    return noteProps.values(entry, name).some(says) !== without;
+  },
+  //: By a property: its own order (numbers by size, a date written year first by its day), the notes without it last.
+  order(name) {
+    const held = new Map(allEntries.map((entry) => [entry.id, noteProps.values(entry, name)[0] ?? ""]));
+    return (a, b) => {
+      const [left, right] = [held.get(a.id) || "", held.get(b.id) || ""];
+      return Number(!left) - Number(!right) || left.localeCompare(right, undefined, { numeric: true }) || b.id - a.id;
+    };
+  },
+};
+
 function parseNoteQuery(raw) {
   const query = {
     words: [],
@@ -344,8 +378,13 @@ function parseNoteQuery(raw) {
     after: null,
     structural: [],
     engine: [],
+    props: [],
   };
-  raw = (raw || "").replace(LIVE_QUERY_RE, (_, lead, term) => {
+  raw = (raw || "").replace(
+    /(^|\s)(-?)(?!(?:tags?|cat|category|in|title|group|is|kind|has|space|before|after|type|prop|links|rel|entity):)(?:"([^":]{1,60})"|([\p{L}\p{N}_][\p{L}\p{N}_-]{0,59})):(<=|>=|<|>|=)?(?:"([^"]*)"|([^\s"]+))/giu,
+    (...found) => noteProps.take(query.props, ...found)
+  );
+  raw = raw.replace(LIVE_QUERY_RE, (_, lead, term) => {
     query.structural.push(term);
     return lead || " ";
   });
@@ -437,11 +476,13 @@ function noteQueryIsEmpty(query) {
     !query.before &&
     !query.after &&
     !query.structural.length &&
-    !query.engine.length
+    !query.engine.length &&
+    !query.props.length
   );
 }
 
 function matchesTagCount(tagCount, n) {
+  if (!tagCount) return true;
   switch (tagCount.op) {
     case "<":
       return n < tagCount.n;
@@ -528,7 +569,8 @@ function matchesSearch(entry) {
     //: nobody has decided on (`entryNeedsReview`, above).
     if (flag === "review" && !entryNeedsReview(entry)) return false;
   }
-  if (query.tagCount && !matchesTagCount(query.tagCount, tags.length)) return false;
+  if (!matchesTagCount(query.tagCount, tags.length)) return false;
+  if (!query.props.every((asked) => noteProps.says(entry, asked))) return false;
   const unwanted = query.exclude.some((word) => haystack.includes(word));
   //: With Semantic on, the list *is* the engine's answer for these words, which
   //: includes notes that share none of them; testing the words again here
@@ -1622,7 +1664,7 @@ function sortEntries(entries) {
   //: chose is still theirs.
   const ranked = noteSort === "newest" && noteSemanticLoaded() && noteEngine.rank.size;
   const place = (e) => noteEngine.rank.get(e.id) ?? noteEngine.rank.size;
-  const cmp = ranked ? (a, b) => place(a) - place(b) : modes[noteSort] || modes.newest;
+  const cmp = ranked ? (a, b) => place(a) - place(b) : noteSort.startsWith("prop:") ? noteProps.order(noteSort.slice(5)) : modes[noteSort] || modes.newest;
   return [...entries].sort((a, b) => byPinned(a, b) || cmp(a, b));
 }
 

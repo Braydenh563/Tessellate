@@ -34,7 +34,7 @@
   });
 
   //: Resolves to the keys left unticked, or null when it was closed.
-  function importPreview({ label, rows, more = 0, skipped = "", asks = importWords(label, rows, more) }) {
+  function importPreview({ label, rows, more = 0, skipped = "", asks = importWords(label, rows, more), choices = {} }) {
     return new Promise((resolve) => {
       let answered = false;
       const answer = (value) => {
@@ -78,6 +78,17 @@
             smallButton("Select all", `Tick every ${asks.what}`, all(true)),
             smallButton("Select none", `Untick every ${asks.what}`, all(false)),
           );
+          //: The folders the notes were kept in are their categories unless this is off (L-general-4632).
+          if (rows.some((row) => row.folder)) {
+            const folders = document.createElement("label");
+            folders.className = "row align-center checkbox-label small";
+            const box = document.createElement("input");
+            box.type = "checkbox";
+            box.checked = true;
+            box.addEventListener("change", () => { choices.query = box.checked ? "" : "&folders=0"; });
+            folders.append(box, "Use folder names as categories");
+            tools.append(folders);
+          }
           const list = document.createElement("ul");
           list.className = "entry-list import-report-list";
           const item = (row, at) => {
@@ -98,7 +109,7 @@
             tick.append(box, name);
             const detail = document.createElement("p");
             detail.className = "muted task-detail";
-            detail.textContent = asks.state(row) + (row.snippet || "");
+            detail.textContent = asks.state(row) + (row.folder ? `${row.folder}: ` : "") + (row.snippet || "");
             li.append(tick, detail);
             return li;
           };
@@ -242,6 +253,7 @@
     let batch = "";
     const drop = () => batch && api(`/import/app/batches/${batch}`, { method: "DELETE", silent: true }).catch(() => {});
     let left = [];
+    const choices = { query: "" };
     try {
       setLabel(status, `ph:spin Reading ${spec.label}…`);
       batch = (await (await api.upload("/import/app/batches")).json()).batch;
@@ -257,7 +269,7 @@
         status.textContent = `No ${spec.label} notes in what you chose.`;
         return;
       }
-      const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more });
+      const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more, choices });
       if (chosen === null) {
         drop();
         status.textContent = "Nothing was imported.";
@@ -276,7 +288,7 @@
     try {
       //: `api.upload` throws the server's own words on a refusal; the catch
       //: below shows them.
-      const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}`, form);
+      const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}${choices.query}`, form);
       const body = await response.json().catch(() => ({}));
       status.textContent = importedLine(body, spec.label, unused);
       if (body.report) status.append(" ", importReportButton(body.report));
