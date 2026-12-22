@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 34 | 1 | 5 | 60 | 35 |
-| all | 0 | 61 | 7 | 7 | 232 | 68 |
+| general | 0 | 42 | 1 | 8 | 60 | 43 |
+| all | 0 | 69 | 7 | 10 | 232 | 76 |
 
 ## Dispatch
 
@@ -140,6 +140,14 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2907** `general` open, M: The Tasks add line drops a repeat written in the words. From w-l2791-1222. Evidence: tasks-view.js readTask takes slots.title; typed 'Water the fern every friday 9am', task and reminder read 'Water the fern', recurring 'none'
 - [ ] **L-general-2908** `general` open, M: Tasks: focus falls to the page after Undo on the tick or delete notice. From w-l2791-1222. Evidence: tasks-view.js send() toastAction; after ticking a task and pressing Undo document.activeElement is BODY
 - [ ] **L-general-3253** `general` open, S: Undo of a deleted goal puts it at the top of the list and drops its note links. From hunt-daily 2026-12-22. Evidence: frontend/js/goals-view.js delete Undo; src/tessellate/api/routes_goals.py create
+- [ ] **L-general-3700** `general` open, M: The red tests at the shared base are fixed before any more work is handed out. From w-process-1222, the process review. Evidence: aa33d0ed: 77 red cases in 60 tests (scripts/ci_red.py claude/hub-1219-ledger --list). Of 56 traced, 30 arrived red in one worker's branch, 20 were already on the base, 6 failed only once merged
+- [ ] **L-general-3701** `general` open, M: The gate picks the tests a change can break from recorded coverage, not from file names. From w-process-1222, the process review. Evidence: scripts/gate.sh --changed picks up to 1,827 files and times out; 613 of the 628 tests red in CI on 2026-12-19 to 12-22 are outside the lint set. First step: one CI leg with coverage contexts, saved as a file-to-tests map
+- [ ] **L-general-3702** `general` open, L: Tests that read the source's wording are replaced by tests of behaviour, or deleted, whenever one goes red for a rewording. From w-process-1222, the process review. Evidence: scripts/source_text_tests.py: 7,502 of 34,142; 81 were edited to turn green in three days. First step: those 81
+- [ ] **L-general-3705** `general` open, S: Two branches never give a new row the same id. From w-process-1222, the process review. Evidence: scripts/ledger.py next_id is the highest number plus one, so 88 of the 617 merges of 2026-12-19 to 12-22 met one id on two rows. First step: refuse an id outside the range the branch was given
+- [ ] **L-general-3707** `general` open, M: A cap on line length for new code replaces the caps that only move code between files. From w-process-1222, the process review. Evidence: JS files 93 (2026-10-05) to 686, lines over 120 characters 1,917 to 12,466; Python lines over 120 3,161 to 10,248. First step: a ratchet on lines over 160 characters, then delete one count cap
+- [ ] **L-general-3708** `general` open, M: One lazy surface loads as real modules, as the way out of one shared scope. From w-process-1222, the process review. Evidence: 686 JS files, 44 of them classic scripts in one scope; native modules need no build step. First step: one leaf surface behind the lazy loader
+- [ ] **L-general-3709** `general` open, M: A Windows runner starts the packaged app, waits for the splash to end and drags the window. From w-process-1222, the process review. Evidence: the splash was reported seven times over about 65 days and fixed eight times, never run on Windows before the owner did; package-check.yml already builds there on windows-latest
+- [ ] **L-general-3710** `general` open, M: CHANGELOG and HISTORY are cut by month, and the app shows the newest part. From w-process-1222, the process review. Evidence: CHANGELOG.md 3,379,451 bytes, docs/roadmap/HISTORY.md 8,742,643
 
 ## Owner calls
 
@@ -148,6 +156,9 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-general-2034** `general` owner-call, M: Vector index: sqlite-vec when the notebook outgrows brute force (parked, measure search p95 first; no separate vector database). From BACKLOG vector index section, triage 2026-12-21. Evidence: docs/roadmap/BACKLOG.md:505, search/chunks.py; owner: not now, measure search p95 first at hundreds of thousands of chunks
 - [ ] **L-timeline-3160** `timeline` owner-call, S: Dashboard and Timeline, taste to settle: Quick access's fifth tile alone on a second row at 820; the constellation's legend with one name on a second row at 1440; the first visible Timeline row undated once its day's head scrolls off; Recently added cut mid-line at its card's end; Clock and text look over the tab bar at 390; Today floating on an empty Timeline at 390. From Dashboard and Timeline review, 2026-12-22. Evidence: measured in the app at those widths, both themes; nothing overlaps a control.
+- [ ] **L-general-3703** `general` owner-call, S: CI runs one Python version per push, and all three on main and nightly. From w-process-1222, the process review. Evidence: 739 failures compared: 701 failed on all three versions, 38 on fewer, mostly timing; the other two versions cost about 5,400 runner-minutes in three days. The main branch ruleset names all three checks
+- [ ] **L-general-3704** `general` owner-call, S: The branch merges to main at every green run, not after weeks. From w-process-1222, the process review. Evidence: PR 391: 3,484 commits, 3,474 files, no approval; PR 222: 8,394 commits. None can be reviewed or undone as one piece
+- [ ] **L-general-3706** `general` owner-call, S: Two weeks of repairs only, then features the owner never uses are removed. From w-process-1222, the process review. Evidence: routes 440 (2026-10-05), 644, 794, 908; 21% of 4,439 rows came from an owner report. Settings, General, What you use names the unused ones
 
 ## Needs hardware
 
