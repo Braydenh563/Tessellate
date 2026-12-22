@@ -986,57 +986,41 @@ function closeNotePageIfGone() {
 // it is already the app's `.modal-overlay` + `.card.modal-card` dialog; this
 // changes its size and where its actions sit, nothing else.
 //
-// Measured at 390x844 before: a 342x776 card inset 24px from each edge with a
-// 14px rounded top, so a page you were reading had a window's worth of scrim
-// around it; the Regions checkbox label 36px tall, a zoom segment button 35px
-// wide, the two rail tabs 13x25 and the find box 343x20. And the panes are a
-// grid of two columns below 1100 with three children in it, so the reading
-// pane fell into an implicit second row at 0px wide: on a phone the
-// transcription had no width at all, and at 1024 the hidden rail's column
-// still took 593px while the page was squeezed into the 320px column beside
-// it. The column half is fixed in 07-whiteboard-misc.css's 1100 band, where
-// it was wrong at every width, not only this one.
+// Measured at 390x844 before: a 342x776 card inset 24px from each edge, with
+// controls down to 13x25. The panes (the picture over the text) are laid out
+// by ocr-lazy.css's phone block.
 //
 // The actions move rather than being redrawn, the way `openNotePage` moves a
 // row's own actions: same buttons, same ids, same handlers, and the code that
-// shows and hides them (`ocrSyncDeleteButton`, the describe button's own
-// rules) finds them exactly where it did.
+// shows, orders and fills them (`ocrStageRead`) finds them where they stand.
 const OCR_PHONE_BAR_ID = "ocr-phone-bar";
 
 function ocrPhonePage(phone) {
   const overlay = $("ocr-workspace");
   const card = overlay?.querySelector(".ocr-card");
-  const foot = overlay?.querySelector(".ocr-regions-foot");
   const close = $("ocr-close");
-  if (!overlay || !card || !foot || !close) return;
+  if (!card || !close) return;
   overlay.classList.toggle("sheet-overlay", phone);
   card.classList.toggle("sheet-card", phone);
   card.classList.toggle("sheet-card-page", phone);
-  let bar = $(OCR_PHONE_BAR_ID);
-  if (phone) {
-    if (!bar) {
-      bar = document.createElement("div");
-      bar.id = OCR_PHONE_BAR_ID;
-      bar.className = "thumb-bar ocr-phone-bar";
-      bar.setAttribute("role", "toolbar");
-      bar.setAttribute("aria-label", "What was read");
-      card.appendChild(bar);
-    }
-    while (foot.firstChild) bar.appendChild(foot.firstChild);
-    // The way out of a page is Back, not an X: an X says "this was over what
-    // you were doing", and on a phone the reader is the screen.
-    setLabel(close, "ph:arrow-left");
-    close.setAttribute("aria-label", "Back");
-    close.title = "Back (Escape)";
-  } else {
-    if (bar) {
-      while (bar.firstChild) foot.appendChild(bar.firstChild);
-      bar.remove();
-    }
-    setLabel(close, "ph:x");
-    close.setAttribute("aria-label", "Close");
-    close.title = "Close";
+  const bar = $(OCR_PHONE_BAR_ID);
+  if (phone && !bar) {
+    const made = document.createElement("div");
+    made.id = OCR_PHONE_BAR_ID;
+    made.className = "thumb-bar ocr-phone-bar";
+    made.setAttribute("role", "toolbar");
+    made.setAttribute("aria-label", "This page");
+    card.appendChild(made);
   }
+  //: Back in the tool row before the bar goes, or they would go with it.
+  if (!phone && bar) $("ocr-dock").querySelector(".dock-actions").append(...bar.childNodes);
+  if (!phone) bar?.remove();
+  ocrArrangeActions();
+  // The way out of a page is Back, not an X: an X says "this was over what
+  // you were doing", and on a phone the reader is the screen.
+  setLabel(close, phone ? "ph:arrow-left" : "ph:x");
+  close.setAttribute("aria-label", phone ? "Back" : "Close");
+  close.title = phone ? "Back (Escape)" : "Close (Esc)";
 }
 
 function initOcrPhonePage() {

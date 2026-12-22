@@ -157,3 +157,16 @@ def test_an_attached_file_is_corrected_the_same_way(monkeypatch, client):
     out = client.put(f"/files/{file_id}/ocr-correction", json={"page": 0, "sections": [{"index": 1, "text": "2nd block"}]})
     assert out.status_code == 200, out.text
     assert client.get(f"/files/{file_id}/ocr-regions").json()["regions"][1]["text"] == "2nd block"
+
+
+def test_undoing_a_whole_page_edit_brings_its_boxes_back(read_image, client):
+    was = client.get(f"/media/{read_image}/ocr-regions").json()
+    client.put(f"/media/{read_image}/ocr-correction", json={"text": "Typed over"})
+    typed = client.get(f"/media/{read_image}/ocr-regions").json()
+    assert typed["regions"][0]["box"] is None
+    back = client.put(f"/media/{read_image}/ocr-correction", json={"was": was})
+    assert back.status_code == 200, back.text
+    again = client.get(f"/media/{read_image}/ocr-regions").json()
+    assert again["source"] == "tesseract"
+    assert again["regions"] == was["regions"]
+    assert again["readings"][0]["text"] == "Tlmber store\n\nsecond block"

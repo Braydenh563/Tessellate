@@ -5300,15 +5300,18 @@ def test_the_autonomous_override_names_what_it_falls_back_to():
 
 
 def test_the_ocr_toolbars_segment_track_grows_round_its_touch_buttons() -> None:
-    """OPEN.md, "the OCR workspace head": `.ocr-head .seg` is `height:
-    var(--control-h)`, and below 600 the segments lift to `--target-min`, so
-    the 32px page-size track sat 12px short of its 44px buttons and the
-    buttons 6px below their neighbours (`wbtopbar.js` with `ONLY=ocr`). The
-    track grows round them on the same band."""
-    css = sheets(*FORMER_10)
-    at = css.index("  .sheet-card-page .ocr-toolbar .seg-compact {\n")
-    block = css[at : css.index("}", at)]
-    assert "height: auto;" in block and "min-height: var(--target-min);" in block
+    """OPEN.md, "the OCR workspace head": the segment's track was 32px while a
+    finger's buttons in it were 44, so it sat 12px short and they sat 6px below
+    their neighbours. The workspace's one dock has one height for all of it, at
+    least a finger's: the track, the zoom's buttons and the presses beside them
+    read `--control-h`."""
+    css = sheets("ocr-lazy.css")
+    at = css.index("@media (pointer: coarse), (max-width: 819.98px) {")
+    block = css[at : css.index("\n}\n", at)]
+    assert "--control-h: max(var(--control-h-lg), var(--target-min));" in block
+    assert re.search(r"\.ocr-zoom > button \{\s*height: var\(--control-h\);", block)
+    base = sheets(*FORMER_10)
+    assert re.search(r"\.seg \{[^}]*height: var\(--control-h\)", base)
 
 
 #: **A control inside a rounded container takes the container's tokens**
@@ -9027,7 +9030,7 @@ def test_the_ocr_region_bar_keeps_its_buttons_one_size_on_one_line() -> None:
     last `left` and "Read text" wrapped (42.8px against Describe's 32 at 1280).
     It takes its own natural width, wraps its parts rather than a label, and is
     measured from the pane's left edge."""
-    css = sheets("07-whiteboard-misc.css")
+    css = sheets("ocr-lazy.css")
     bar = next(body for sel, body in _rules(css) if sel == ".ocr-region-popover")
     assert "width: max-content" in bar and "flex-wrap: wrap" in bar
     assert "max-width: calc(100% - var(--space-4))" in bar
@@ -9641,7 +9644,7 @@ def test_no_surface_keeps_its_own_loading_motion():
         assert f"@keyframes {gone}" not in every, gone
     graph = css["graph-lazy.css"]
     assert "animation: progress-sweep" in graph[graph.index('#graph-stats[aria-busy="true"] {') :][:300]
-    library = css["library-lazy.css"]
+    library = css["ocr-lazy.css"]
     assert "animation: spinner-pulse" in library[library.index(".ocr-engine-dot.is-busy {") :][:200]
     delayed = "ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards"
     for name, selector in (("mermaid-lazy.css", ".md-mermaid-pending::before {"),

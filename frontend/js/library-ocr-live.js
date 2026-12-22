@@ -1,10 +1,21 @@
 //: The OCR reader's live-text layer and region list helpers, split out of library-ocr-reads.js (L624, the 800-line bar): painting the words and boxes of a read as it streams in, and the regions and other readings the workspace lists. Loads right after library-ocr-reads.js in the same lists; every call is inside a function.
 
 
+//: One tab stop in a list of rows: the current one is 0, the rest -1.
+function ocrRoveSync(container, selector) {
+  if (!container) return;
+  const rows = [...container.querySelectorAll(selector)].filter((row) => !row.classList.contains("hidden"));
+  const current = rows.find((row) => row === document.activeElement)
+    || rows.find((row) => row.classList.contains("is-active"))
+    || rows[0];
+  for (const row of rows) row.tabIndex = row === current ? 0 : -1;
+}
+
 //: The section last selected, by page and index, so a re-read or a page turn
 //: that rebuilds the list puts the selection back (INBOX 717).
 
-function ocrSelectRegion(index) {
+//: `scroll: false`: the choice was made in the text, which is in view already.
+function ocrSelectRegion(index, { scroll = true } = {}) {
   const chosen = document.querySelector(`#ocr-region-list .ocr-region[data-index="${Number(index)}"]`);
   ocrUi.activeRegion = chosen ? { index: Number(index), page: chosen.dataset.page } : null;
   for (const box of document.querySelectorAll("#ocr-boxes .ocr-box")) {
@@ -15,8 +26,9 @@ function ocrSelectRegion(index) {
     row.classList.toggle("is-active", active);
     //: `nearest`, not `start`: a row already fully on screen should not jerk
     //: the list when you click its box.
-    if (active) row.scrollIntoView({ block: "nearest" });
+    if (active && scroll) row.scrollIntoView({ block: "nearest" });
   }
+  ocrRoveSync($("ocr-boxes"), ".ocr-box");
 }
 
 //: **Every stored reading of a picture, as the lightbox shows them** (INBOX
@@ -31,11 +43,14 @@ let ocrWorkspaceReadings = [];
 function ocrRenderOtherReadings(body, stored) {
   const box = $("ocr-other-readings");
   ocrWorkspaceReadings = (body?.readings || []).map((r) => ({ ...r }));
+  //: Stored while this page was being asked for (an upload reads itself): the
+  //: sections came from the same reader, so it is not another reading.
+  const shown = { reading: "vision", "edited-vision": "vision", tesseract: "tesseract", "edited-tesseract": "tesseract" }[body?.source];
   for (const [kind, source] of [["vision", "vision"], ["ocr", "tesseract"]]) {
     const row = (stored || []).find((r) => r.kind === kind && !r.page && (r.text || "").trim());
     const have = ocrWorkspaceReadings.find((r) => r.source === source);
     if (row && have) have.text = row.text;
-    else if (row) ocrWorkspaceReadings.push({ source, text: row.text, label: kind === "ocr" ? "Read with Tesseract OCR" : `Read by ${row.model || "a vision model"}` });
+    else if (row) ocrWorkspaceReadings.push({ source, in_regions: source === shown, text: row.text, label: kind === "ocr" ? "Read with Tesseract OCR" : `Read by ${row.model || "a vision model"}` });
   }
   const image = ocrWorkspaceCurrent;
   if (!stored && image?.id) {
@@ -55,9 +70,8 @@ function ocrRenderOtherReadings(body, stored) {
     const label = document.createElement("span");
     label.className = "ocr-other-reading-label";
     label.textContent = ocrWorkspaceReadings.some((r) => r.in_regions) ? `Also: ${reading.label}` : reading.label;
-    //: "Clean up repeated lines" (INBOX 423f), same reasoning and route as
-    //: the workspace's own `ocr-clean-loops` button: no reader branch needed
-    //: here, the route cleans whichever of the media item's fields actually
+    //: "Clean up repeated lines" (INBOX 423f), the same route as the
+    //: workspace's own menu row: no reader branch needed here, the route cleans whichever of the media item's fields actually
     //: hold a loop, this reading's own or not.
     const clean = document.createElement("button");
     clean.type = "button";
@@ -232,6 +246,7 @@ function ocrPaintBoxes(regions) {
     },
     (box, { region }) => ocrSetBox(box, region)
   );
+  ocrRoveSync(layer, ".ocr-box");
 }
 
 function ocrSetBox(box, region) {
@@ -262,6 +277,9 @@ function ocrFitLiveText() {
     if (room && ink) fits.push([span, room / ink]);
   }
   for (const [span, ratio] of fits) {
+    //: The stretch is of the whole span, so its own width is taken back by it:
+    //: a short word in a wide box ran, and was pressed, past the page's edge.
+    span.style.width = `${parseFloat(span.style.width) / ratio}%`;
     span.style.setProperty("--word-sx", String(ratio));
     span.dataset.fitted = "1";
   }

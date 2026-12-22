@@ -48,8 +48,8 @@ def test_ocr_words_are_read_together_then_written_together():
 
 
 def test_a_pinch_zooms_once_per_frame():
-    lib = frontend_text("library.js")
-    start = lib.index('$("ocr-page-pane")?.addEventListener("wheel"')
+    lib = frontend_text("library-ocr-wire.js")
+    start = lib.index('pane.addEventListener("wheel"')
     wheel = lib[start : lib.index("{ passive: false });", start)]
     assert "ocrWheel.pending" in wheel and "setTimeout(" in wheel
     assert wheel.count("ocrZoomAbout(") == 1

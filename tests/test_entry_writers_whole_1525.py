@@ -61,7 +61,7 @@ ALLOWED = {
     "gesture-kit.js:saveThought": _NEW,
     "graph-canvas-card.js:gcWriteUnresolved": _NEW,
     "graph-minimap.js:saveGraphNewNote": _NEW,
-    "library-ocr-edit.js:<top>": _NEW,
+    "library-ocr-actions.js:<top>": _NEW,
     "entry-card.js:renderInlineAction": _NEW,
     "media.js:saveSketch": _NEW,
     #: L-whiteboard-118: the board outbox makes a new card's note first, under the card's key plus `-note`.

@@ -41,6 +41,10 @@ class OcrCorrectionBody(BaseModel):
     #: Or the whole page at once, for a reading that has no sections (a vision
     #: model's page) and for a page typed by hand. Wins over `sections`.
     text: str | None = Field(default=None, max_length=400_000)
+    #: Or the page as it was, sections and boxes, for Undo: typing over the
+    #: whole of a boxed page drops its places on the picture, and only the
+    #: reading itself can bring them back. Wins over both.
+    was: OcrRegionsOut | None = None
 
 
 def _is_pdf(row: MediaUpload | Attachment) -> bool:
@@ -120,6 +124,17 @@ def _correct_some(
     return out
 
 
+def _corrected(
+    shown: OcrRegionsOut | None, body: OcrCorrectionBody, stored: str, field: str
+) -> tuple[OcrRegionsOut, str]:
+    """What the page's reading becomes, and its words as one text."""
+    if body.text is not None and body.was is None:
+        text = body.text.strip()
+        return _correct_page(shown, text, stored, field), text
+    out = body.was or _correct_some(shown, body.sections, stored, field)
+    return out, "\n\n".join(r.text for r in out.regions if r.text)
+
+
 def _correct(session: Session, row, key: tuple[str, int], body: OcrCorrectionBody) -> OcrRegionsOut:  # noqa: ANN001
     page = body.page if _is_pdf(row) else 0
     shown = reading._stored_regions(key, page)
@@ -127,12 +142,7 @@ def _correct(session: Session, row, key: tuple[str, int], body: OcrCorrectionBod
     vision = not (shown and shown.source == "tesseract") and _is_vision(row, shown)
     field = "vision" if vision else "tesseract"
     stored = _stored_text(session, row, key, page, vision)
-    if body.text is None:
-        out = _correct_some(shown, body.sections, stored, field)
-        text = "\n\n".join(r.text for r in out.regions if r.text)
-    else:
-        text = body.text.strip()
-        out = _correct_page(shown, text, stored, field)
+    out, text = _corrected(shown, body, stored, field)
     _set_text(session, row, key, page, text, vision)
     #: Back to the reader's own words: nothing of ours is left to keep.
     _store_regions(session, key, page, None if out.source == "reading" else out)

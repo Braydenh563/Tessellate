@@ -208,7 +208,7 @@ from pathlib import Path  # noqa: E402  (the lints below are a separate concern)
 LIBRARY = frontend_text("library.js")
 INDEX = index_html_text()
 CSS = unwrap_all(
-    Path("frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8") + Path("frontend/css/library-lazy.css").read_text(encoding="utf-8")
+    Path("frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8") + Path("frontend/css/ocr-lazy.css").read_text(encoding="utf-8")
 )  # L-ui-modernisation-51: moved rules end in :where(:not(...))
 
 
@@ -225,7 +225,7 @@ def test_the_boxes_layer_lets_the_drag_through_and_the_boxes_do_not():
     `pointer-events` it swallowed every press meant to start a drag."""
     boxes = CSS.split(".ocr-boxes {")[1].split("}")[0]
     assert "pointer-events: none" in boxes
-    box = CSS.split(".ocr-box {")[1].split("}")[0]
+    box = CSS.split("button.ocr-box {")[1].split("}")[0]
     assert "pointer-events: auto" in box
 
 

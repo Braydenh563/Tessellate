@@ -110,8 +110,10 @@ def test_the_ocr_workspace_opens_with_focus_inside_and_says_why_read_is_off():
     opener = _body(lib, "function openOcrWorkspace(")
     assert opener.index('overlay.classList.remove("hidden")') < opener.index('$("ocr-close")?.focus(')
     can = _body(lib, "function ocrSyncCanRead(")
-    assert "ocr-empty-line" in can and "? ocrEmptyLine() : why" in can
-    assert "ocrReadersLoading.then(ocrSyncCanRead)" in _body(lib, "function ocrPaintEmpty(")
+    # The empty page is drawn again when a reader arrives or goes, and with
+    # none it says so and offers the install.
+    assert "ocr-empty-install" in can and "ocrPaintEmpty(" in can
+    assert "ocr-empty-install" in _body(lib, "function ocrPaintEmpty(")
 
 
 def test_one_failure_helper_marks_links_and_returns_focus():

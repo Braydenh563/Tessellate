@@ -15,7 +15,7 @@ from tests._css_paths import CSS_DIR
 
 
 def test_the_reader_page_variant_beats_the_cards_own_size() -> None:
-    css = (CSS_DIR / "library-lazy.css").read_text(encoding="utf-8")
+    css = (CSS_DIR / "ocr-lazy.css").read_text(encoding="utf-8")
     m = re.search(r"@media \(max-width: 599\.98px\) \{\s*\.ocr-card\.sheet-card-page \{([^}]*)\}", css)
     assert m, "no phone rule sizing .ocr-card.sheet-card-page"
     body = m.group(1)

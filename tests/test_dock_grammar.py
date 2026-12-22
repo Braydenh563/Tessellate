@@ -232,8 +232,11 @@ class _Parser(HTMLParser):
             for f in self.stack[:-1]
         )
         if not in_menu and current_zone:
-            if "split-button" in classes and in_run:
-                dock.filled.append(a.get("id") or "(no id)")
+            # A split is as filled as its default press: of the OCR workspace's
+            # two (Read, then Save once it is read) the later stage's press is
+            # ghost, and `stagePrimary` swaps them.
+            if "split-button-main" in classes and "ghost" not in classes:
+                dock.filled.append(self.stack[-2]["id"] or "(no id)")
             if (
                 tag == "button"
                 and in_run

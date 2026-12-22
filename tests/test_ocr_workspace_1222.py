@@ -1,0 +1,90 @@
+"""Source text: the widths, the one row and the saves are measured in a running browser by
+scratchpad/ui-sweeps/ocr1222.js; there is no browser in the test run.
+
+The OCR workspace's layout (the owner, 2026-12-22: "I think the ocr workspace needs a bit of a
+visual ui/ux upgrade and redesign").
+
+Measured with scratchpad/ui-sweeps/ocr1222.js. Before: the text had 31% of the room at 1440 (416 px
+beside 769), a second row of actions with a second kebab under it, a card of 101 to 167 px round
+every paragraph, and a word corrected in place was lost on closing. Now: the picture and its text
+share the room (592 and 592), one tool row at every width, one kebab, one filled action, and a
+correction saves itself. The numbers are the sweep's; these tests pin what gives them, and run the
+word pairing in node.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
+SURFACE = (FRONTEND / "surfaces" / "ocr.html").read_text(encoding="utf-8")
+CSS = (FRONTEND / "css" / "ocr-lazy.css").read_text(encoding="utf-8")
+
+
+def _js(name: str) -> str:
+    return (FRONTEND / "js" / name).read_text(encoding="utf-8")
+
+
+def test_the_picture_and_its_text_share_the_room() -> None:
+    """Source text: widths are only measured in a running browser (the sweep); this pins the columns that give them."""
+    panes = re.search(r"\n\.ocr-panes \{([^}]*)\}", CSS)
+    assert panes, "the two panes lost their rule"
+    assert "grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)" in panes.group(1)
+
+
+def test_one_tool_row_with_one_kebab_holds_every_action() -> None:
+    dock = SURFACE[SURFACE.index('id="ocr-dock"') : SURFACE.index('class="ocr-panes"')]
+    for control in ("ocr-files", "ocr-zoom", "ocr-view", "ocr-regions", "ocr-reader-menu", "ocr-read-page", "ocr-copy-all", "ocr-to-chat", "ocr-to-note", "ocr-tools-more"):
+        assert f'id="{control}"' in dock, f"{control} is not in the one tool row"
+    assert SURFACE.count("dock-more") == 1, "a second kebab is back"
+    assert "ocr-regions-foot" not in SURFACE, "the second row of actions under the text is back"
+
+
+def test_every_word_of_the_old_foot_is_still_offered() -> None:
+    """Nothing the second bar and its kebab did may be harder to find than one press on the kebab or Save's caret."""
+    actions = _js("library-ocr-actions.js")
+    for row in ("Read one part of the page", "Edit all the text", "Clean up repeated lines", "Undo my corrections", "Manage readers in Settings",
+                "Delete this reading", "Save as a new note", "Save as a document", "Add to an existing note"):
+        assert row in actions, f"{row!r} is offered nowhere"
+
+
+def test_the_picture_mark_and_the_unsure_words_say_what_the_reader_said() -> None:
+    link = _js("library-ocr-link.js")
+    assert re.search(r"const OCR_SURE = \d+;", link)
+    assert 'aria-keyshortcuts="F8"' in SURFACE
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_corrected_word_keeps_its_place_in_the_picture() -> None:
+    """The printed words are paired with the text as it now is: one for one, then from both ends inwards round a change."""
+    link = _js("library-ocr-link.js")
+    tokens = link[link.index("  const tokensOf =") : link.index("  //: Which run of characters")]
+    fn = link[link.index("  const maps = new WeakMap();") : link.index("  const textOf =")]
+    script = tokens + fn + """
+      const words = "The roof is to be replacod before autumn".split(" ").map((text) => ({ text }));
+      const pair = (text) => { const link = linkOf({ text, words }); return link.toToken.map((t) => link.tokens[t]?.text ?? null); };
+      console.log(JSON.stringify({
+        same: pair("The roof is to be replaced before autumn"),
+        joined: pair("The roof is to be put back before autumn"),
+        cut: pair("The roof is before autumn"),
+      }));
+    """
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
+    pairs = json.loads(out.stdout)
+    assert pairs["same"] == "The roof is to be replaced before autumn".split()
+    assert pairs["joined"][5] == "put" and pairs["joined"][6:] == ["before", "autumn"]
+    assert pairs["cut"] == ["The", "roof", "is", None, None, None, "before", "autumn"]
+
+
+def test_a_failed_save_waits_for_the_server_and_says_so() -> None:
+    correct = _js("library-ocr-correct.js")
+    assert 'addEventListener("server-back", () => state.failed && flush())' in correct
+    pages = _js("library-ocr-pages.js")
+    body = pages[pages.index("function ocrSayNotOpened(") :][:900]
+    assert "ocrUi.readNote" in body and '"server-back"' in body, "a page that could not open waits for a press after the server is back"

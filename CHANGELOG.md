@@ -4,6 +4,13 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- **OCR workspace, redesigned:** the picture and its text stand side by side at the same size (the text had a third of the room), with one tool row in the order of the work, one kebab, and one highlighted next step: Read, then Save.
+- OCR workspace: a word you point at or put the caret in is marked in the picture, and the other way round; words the reader was unsure of are underlined and F8 steps through them.
+- OCR workspace: corrections save themselves and say so, wait for the connection when there is none, and undo; closing the workspace threw them away.
+- OCR workspace: save what was read as a document too, find with next and previous, put one section or the page back to the reader's words, and undo reading a PDF page again.
+- OCR workspace on a phone: the picture keeps its size after a read, the page scrolls with one finger, the file is named, and Read, Copy, Ask and Save are under the thumb.
+- Activity: after a reload the newest kept agent runs that fit are listed; with more than twelve the list stopped part way and could drop a run of this page.
+- Reading several pages of a PDF names the file in Activity by its own name, not its stored one.
 - Text reader: a word corrected in what was read is kept, for a picture and for a page of a PDF; reading a page again keeps the old reading in the bin.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.

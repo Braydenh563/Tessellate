@@ -405,7 +405,7 @@ async function refreshBackgroundTasks() {
 const QUIET_TASK_KINDS = new Set([
   "job-warm-filing", "job-file-entry", "filing-late",
   "embeddings", "embedding-model", "reindex", "searxng-start", "searxng",
-  "job-caption", "caption", "page-read", "pull", "extra",
+  "job-caption", "caption", "page-read", "ocr-range", "pull", "extra",
   "job-warm", "maintenance", "job-maintenance", "redate", "job-redate", "backup",
 ]);
 

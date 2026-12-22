@@ -43,6 +43,8 @@ CSS_FILES = [
     #: Not linked by index.html: loaded with the Library bundle (app.js
     #: `LAZY_MODULES.library`), and so after every file above.
     CSS_DIR / "library-lazy.css",
+    #: The OCR workspace (`LAZY_MODULES.libraryOcr`), after the Library's.
+    CSS_DIR / "ocr-lazy.css",
     #: The Activity panel's run list and the Connections sheet, moved out of 07 (L-world-class-350); each loads with its bundle.
     CSS_DIR / "agent-runs-lazy.css",
     CSS_DIR / "slash-args-lazy.css",

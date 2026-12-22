@@ -12,7 +12,8 @@ function ocrRegionsUrl(image, page = 0) {
   //: one nobody asked for. A page that already has stored regions is served
   //: from the store either way, so this only governs the first read.
   const reader = document.getElementById("ocr-reader")?.value || "";
-  const auto = reader === "tesseract" || reader === "rapidocr" ? "1" : "0";
+  const local = reader === "tesseract" || reader === "rapidocr";
+  const auto = local && !ocrUi.setAside.has(`${ocrRailKey(image)}:${page}`) ? "1" : "0";
   //: RapidOCR by name reads the first look too (INBOX 717).
   return `${base}?page=${page}&auto=${auto}${reader === "rapidocr" ? "&engine=rapidocr" : ""}`;
 }
@@ -116,6 +117,7 @@ function ocrReadInFlight(image) {
 function ocrStopRead() {
   const record = ocrReadInFlight(ocrWorkspaceCurrent);
   if (!record || !record.controller) return false;
+  ocrUi.setAside.add(`${ocrRailKey(ocrWorkspaceCurrent)}:${ocrWorkspacePage}`);
   record.controller.abort();
   return true;
 }
