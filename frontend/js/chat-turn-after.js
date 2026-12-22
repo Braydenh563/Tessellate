@@ -439,6 +439,7 @@
       // still on its way is let land first, so this sees its id and replaces its
       // row rather than racing it to create a second conversation.
       if (t.checkpointRun) await t.checkpointRun;
+      if (convRef.gone) return; // the chat was deleted meanwhile
       try {
         const payload = Kit.chatTurnPayload(t, turnRecord);
         if (convRef.private) {
@@ -521,7 +522,7 @@
       const { question, opts, timeline, toolEvents, sentImages, sentDocuments, sentFiles, sentMediaFiles, sentAttachments, sentBoards, followupOf, sentPersona, convRef, viewing } = t;
       try {
         //: Asked again and nothing written yet: the saved answer stays until there is one, or Stop would leave it empty.
-        if (opts.replaceLast && !timeline.text()) return;
+        if (convRef.gone || (opts.replaceLast && !timeline.text())) return;
         const partial = {
           prior_versions: opts.priorVersions?.length ? opts.priorVersions : null,
           question,
@@ -587,6 +588,15 @@
     leave() {
       if (chatQueue.items.length) chatQueue.parked.set(chatConv, chatQueue.items);
       Object.assign(chatQueue, { items: [], held: false }).show();
+    },
+    //: A deleted chat's answer is stopped and saved nowhere: it went on, was announced as coming, and failed to save.
+    end(id) {
+      for (const turn of chatQueue.live.values()) {
+        if (turn.conv.id !== id) continue;
+        turn.announced = turn.conv.gone = true;
+        turn.controller.abort();
+      }
+      chatQueue.items = chatConv.id === id ? [] : chatQueue.items;
     },
     //: A lock: every chat still answered is stopped, and nothing waits.
     drop() {

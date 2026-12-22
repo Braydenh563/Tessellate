@@ -1109,11 +1109,11 @@ async function deleteCurrentChat() {
       return;
     }
   }
-  newChatConversation();
-  loadConversationList();
   // Document delete already confirms this way; chat delete silently reset
   // the pane instead, the same success-feedback gap in miniature.
   if (gone) chatDeleteUndo(gone);
+  newChatConversation();
+  loadConversationList();
 }
 
 //: A deleted chat comes back with Undo (undo-1005), from all three of its
@@ -1123,6 +1123,7 @@ async function deleteCurrentChat() {
 function chatDeleteUndo(gone, after = () => {}) {
   if (!gone?.restore) return;
   const row = gone.restore;
+  chatQueue.end?.(row.id);
   const remake = async () => {
     await apiJson("/conversations/restore", { method: "POST", body: JSON.stringify(row) });
     loadConversationList();
