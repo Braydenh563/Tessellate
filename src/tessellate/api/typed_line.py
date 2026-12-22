@@ -52,6 +52,14 @@ def _plain(text: str) -> bool:
     return "\n" not in text and "`" not in text and not text.lstrip().startswith("/") and len(text.split()) <= line_reading.MAX_WORDS
 
 
+def _as_written(session: Session, text: str) -> set[str]:
+    """The words that stand as they are: those in quotation marks, and those the notebook itself spells so."""
+    given = {w.lower() for quoted in _GIVEN.findall(text) for w in re.findall(r"[^\W\d_]+", quoted)}
+    known = question_noise.SLANG | question_noise.SOCIAL
+    unread = {w for w in re.findall(r"[^\W\d_]{2,}", text.lower()) if w not in known and not spelling.is_word(w)}
+    return given | own_vocabulary.spelt_so(session, unread)
+
+
 def _context(session: Session, text: str, before: str = "") -> typo_context.Context:
     """The notebook as the speller weighs it, and the words of the line that are its own. A note's words are asked of
     the search index, for the words of this line only: a notebook of any size costs the same."""
@@ -61,9 +69,7 @@ def _context(session: Session, text: str, before: str = "") -> typo_context.Cont
     odd = [w for w in said if w not in titles and not variants.is_english(w)]
     near = search_manager.nearest_words(session, odd) if odd else {}
     own.update((w, _BODY) for w in near.values() if w not in own)
-    given = {w.lower() for quoted in _GIVEN.findall(text) for w in re.findall(r"[^\W\d_]+", quoted)}
-    unread = {w for w in re.findall(r"[^\W\d_]{2,}", text.lower()) if not (w in question_noise.SLANG or w in question_noise.SOCIAL or spelling.is_word(w))}
-    kept = {w for w, found in near.items() if w == found} | own_vocabulary.spelt_so(session, unread) | {w for w in said if w in titles} | given
+    kept = {w for w, found in near.items() if w == found} | {w for w in said if w in titles} | _as_written(session, text)
     return typo_context.Context(own, frozenset(_WORD.findall(before.lower())), beside, frozenset(kept))
 
 
