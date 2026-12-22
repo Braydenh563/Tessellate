@@ -1058,6 +1058,8 @@ def _swap_answer(found: re.Match, a: str, b: str, now: datetime) -> list[tuple] 
 READING_WPM = 220
 _ATX = lazy_compile(r"^(#{1,6})[ \t]+(.+?)[ \t#]*$")
 _SETEXT = lazy_compile(r"^\s*(=+|-{2,})\s*$")
+#: A line that opens or closes the properties block (documents-props.js `DOC_FM_FENCE`).
+_FENCE_RULE = lazy_compile(r"^---[ \t]*\r?$")
 _NOT_PARAGRAPH = lazy_compile(r"^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|>|\|)")
 
 
@@ -1107,11 +1109,16 @@ def _heading_at(lines: list[str], index: int, found: list[dict], max_level: int)
 def outline(text: str, max_level: int = 6, limit: int | None = None) -> list[dict]:
     """`{line, level, text}` for each heading, `line` zero-based: `#` headings
     to `max_level`, and the underlined (setext) form, as the editor draws
-    them; a `#` inside a fenced block is code, not a heading."""
+    them; a `#` inside a fenced block is code, not a heading, and the
+    properties block at the top (`---` to `---`) is not text at all."""
     found: list[dict] = []
     fenced = False
     lines = str(text or "").split("\n")
+    rules = [i for i, line in enumerate(lines) if _FENCE_RULE.match(line)] if _FENCE_RULE.match(lines[0]) else []
+    properties = rules[1] if len(rules) > 1 else -1
     for index, line in enumerate(lines):
+        if index <= properties:
+            continue
         if line.strip().startswith(("```", "~~~")):
             fenced = not fenced
             continue

@@ -327,7 +327,11 @@
     const headings = [];
     let inFence = false;
     const lines = String(text == null ? "" : text).split("\n");
+    //: The properties block is not text: its closing `---` made a heading of the last property ("tags: [a, b]").
+    const fence = /^---\s*$/;
+    const properties = fence.test(lines[0]) ? lines.findIndex((line, index) => index > 0 && fence.test(line)) : -1;
     lines.forEach((line, index) => {
+      if (index <= properties) return;
       // A "# " inside a code fence is code, not a heading.
       if (/^(```|~~~)/.test(line.trim())) inFence = !inFence;
       if (inFence) return;

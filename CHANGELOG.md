@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- The Outline no longer lists the last line of the properties block as a heading, in the editor and in the Library's contents.
 - Read view: the Outline, the trail and a heading picked by name scroll the page and mark where it is, and Edit opens where you read to.
 - Code editor: Debug with no Python package says so instead of running for good, the Debug tab is drawn whenever it is shown, and Stop and the step buttons keep the keyboard's place.
 - Code editor: the run panel no longer covers the Activity window, menus and dialogs that open over it.
