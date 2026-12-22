@@ -57,8 +57,8 @@ def _age_days(created_at, now) -> int:  # noqa: ANN001  # datetime, kept off the
 
 def _tags_of(entry: Entry) -> list[str]:
     """The note's tags as a list, whatever shape the column holds. Empty for a
-    private note while the vault is locked: they are as private as its text."""
-    if manager.note_is_sealed(entry.is_private):
+    private note, unlocked too: the hover card and legend show them to anyone looking."""
+    if entry.is_private:
         return []
     try:
         tags = json.loads(entry.tags or "[]")
