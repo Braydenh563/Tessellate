@@ -144,6 +144,9 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     # download on the first save, unasked): off means nothing is fetched and
     # search stays on keywords, and Settings, Packages keeps its manual Install.
     "semantic_auto_install": False,
+    # Packages that came with the app and the person turned off, by id
+    # (`core/bundled.py`); written by `POST /extras/{id}/bundled`.
+    "bundled_off": [],
     # Re-rank a search's top hits with the helper model (search/rerank.py). Off: one short model call per search.
     "search_rerank_enabled": False,
     # The one-time question has been answered, either way (the same ask-once

@@ -79,6 +79,12 @@ jobs:
             python-multipart defusedxml tzdata pywebview pystray Pillow pyinstaller \
             holidays inflect rapidfuzz
           pip install -e . --no-deps
+          # Search by meaning, at the versions and hashes the app itself pins.
+          pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
+
+      - name: Fetch the bundled models (pinned commit, checked sha256)
+        shell: bash
+        run: python packaging/fetch_bundled.py
 
       - name: Build the frozen app (PyInstaller)
         shell: bash

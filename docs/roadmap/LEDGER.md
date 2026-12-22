@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 3 | 0 | 0 | 26 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 4 | 2 | 5 | 59 | 6 |
-| all | 0 | 8 | 8 | 6 | 231 | 16 |
+| general | 0 | 4 | 2 | 5 | 60 | 6 |
+| all | 0 | 8 | 8 | 6 | 232 | 16 |
 
 ## Dispatch
 
@@ -325,6 +325,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-2640** `general` blocked-hardware, M: Companion eyes follow (562 slice 586, blocked hardware). From L-general-562 (586). Evidence: Both eyes follow the pointer on the desktop companion: not reproduced in 2,507 samples; waits on a real-GPU report.
 - [ ] **L-general-2641** `general` blocked-hardware, M: Viewer first open animation count (562 slice 588, blocked hardware). From L-general-562 (588). Evidence: Viewer first open: 74 animated targets, goal 65; needs a quiet box to measure.
 - [ ] **L-general-2760** `general` blocked-hardware, S: Real Windows: confirm the fallback card window is see-through (background_color key #010101), has no taskbar button, and the log says why the overlay fell back. From owner 2026-12-21 desk companion in an opaque white box with a taskbar thumbnail. Evidence: tests/test_companion_card_fallback.py; needs real Windows
+- [ ] **L-general-2901** `general` blocked-hardware, S: Run a Windows installer built with the bundled models: Package check green, the installer's real size read, search by meaning found with no network. From L-general-2900. Evidence: only the Linux build and the Docker image were run; installer.iss was not compiled here
 
 ## Plan session briefs
 

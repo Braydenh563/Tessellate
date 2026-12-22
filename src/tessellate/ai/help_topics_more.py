@@ -41,7 +41,7 @@ MORE_TOPICS: list[dict] = [
             "transcribing (on) stops Whisper writing words into the quiet around "
             "a clip; Dictation language skips the guess; Words to expect lists "
             "names and terms it should spell your way. Embedding models lists "
-            "the built-in models on this machine, each downloaded once and kept; "
+            "the built-in models: one comes with the app, the rest are downloaded once and kept; "
             "which one search uses is chosen in Settings, Search and index. "
             "LanguageTool, a second grammar checker (252 MB), needs Java already installed and runs only while you write."
         ),
@@ -1326,7 +1326,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Models and the AI", (
         "models", "what-is-atlas", "model-downloads", "model-bench", "tools-setting", "mcp-links", "mcp-outside", "review-queue", "model-blind", "llama-engine", "autonomous", "websearch", "assistant-browser", "searxng",
-        "search-index", "search-wording-rerank", "search-engine-moved", "packages", "package-models", "spelling-packs",
+        "search-index", "search-wording-rerank", "search-engine-moved", "packages", "app-packages", "package-models", "spelling-packs",
     )),
     ("Privacy and your data", (
         "privacy", "security", "private-note", "encryption", "lock", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",

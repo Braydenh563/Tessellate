@@ -196,8 +196,9 @@ Python environment, installs dependencies and opens <http://localhost:8000>.
 Add `--doctor` to check the machine and print a fix for each problem.
 
 **A first install needs the internet once.** Setup downloads the packages you
-chose; after that Tessellate works offline. Search by meaning is a separate,
-optional download of about 130 MB that waits for your yes.
+chose; after that Tessellate works offline. The Windows and Linux installers carry
+search by meaning, so it works from the first launch with no network; a copy run
+from source asks before it downloads the model.
 
 **First run.** Choose a password (a PIN or Windows Hello can unlock this
 computer afterwards), write a note in Notes and ask about it in Notes, Ask.
@@ -263,7 +264,7 @@ None is needed for the core app.
 
 | Extra | What it adds |
 | --- | --- |
-| Search by meaning (fastembed) | Matching ideas rather than words; about 60 MB, plus a 67 MB model |
+| Search by meaning (fastembed) | Matching ideas rather than words; comes with the installed app, about 130 MB from source |
 | Voice notes (faster-whisper) | Local dictation for the microphone buttons |
 | Desktop window (pywebview) | The app in its own window, and a tray icon on Windows |
 | Import documents (markitdown) | PDF, Word and slide decks become notes |
@@ -283,8 +284,8 @@ None is needed for the core app.
 | Live captions, engine (whisper.cpp) | Words appear as you speak into the microphone, on this computer; the Live captions bundle installs it with its model in one click |
 | Live captions, model (tiny.en) | The small English speech model the engine reads; a pinned 32 MB download kept in the data folder; works offline |
 | Natural voice, engine (Piper) | Reads notes and a spoken overview aloud in a natural voice, on this computer; the Natural voice bundle installs it with its voice in one click |
-| Speech detection, engine (onnxruntime) | Finds where speech is in a recording, on this computer; the Speech detection bundle installs it with its model in one click |
-| Speech detection, model (Silero VAD) | The small model that tells speech from silence; a pinned 2.3 MB download kept in the data folder; works offline |
+| Speech detection, engine (onnxruntime) | Finds where speech is in a recording, on this computer; comes with the installed app, and from source the Speech detection bundle installs it with its model in one click |
+| Speech detection, model (Silero VAD) | The small model that tells speech from silence; comes with the installed app, a pinned 2.2 MB download from source; works offline |
 | Natural voice, voice (LJ Speech) | The public-domain US English voice the engine speaks with; a pinned 64 MB download kept in the data folder; works offline |
 
 </details>
