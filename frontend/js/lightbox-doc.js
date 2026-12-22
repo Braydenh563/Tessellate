@@ -416,6 +416,7 @@
     }
 
     async function show(i) {
+      if (!(await lb.mayLeaveEdit())) return;
       lb.index = (i + lb.items.length) % lb.items.length;
       const item = lb.items[lb.index];
       //: Each showing takes a turn, and one overtaken by a newer arrow press

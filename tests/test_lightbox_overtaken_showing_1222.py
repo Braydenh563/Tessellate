@@ -58,6 +58,7 @@ const tick = () => new Promise((r) => setTimeout(r, 5));
   base.syncTitle = (item) => { title = item.filename; };
   base.resetDocPages = () => { base.docPageCount = 0; };
   base.loadDocPageReads = async () => {};
+  base.mayLeaveEdit = async () => true;
   const lb = new Proxy(base, { get: (o, k) => (k in o || known.has(k) ? o[k] : () => {}) });
   window.openLightbox.parts.show(lb);
   lb.show(0); await tick();
