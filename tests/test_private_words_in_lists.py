@@ -75,6 +75,7 @@ def _contents() -> str:
     return (
         CONTENTS
         + _lift("chat-attach.js", "function noteLabel(")
+        + _lift("shell-reminders.js", "function clipText(")
         + helpers
         + "".join(_lift("library-contents.js", f"function {name}(") for name in ("contentsGroups", "contentsNoteName", "contentsNoteMark", "contentsNoteFacts", "contentsNoteRow"))
     )
@@ -85,7 +86,7 @@ def test_library_contents_names_a_private_note_private_note_in_every_grouping():
         """
 const document = { createElement: () => ({ setAttribute() {}, addEventListener() {}, appendChild() {} }) };
 const contentsTreeItem = (el) => el; const flashEntry = () => {};
-const contentsRowBody = (_link, mark, name, facts) => said.push([contentsMode, name, mark.glyph, ...facts]);
+const contentsRowBody = (_link, mark, name, facts) => said.push([contentsMode, name, mark?.glyph, ...facts.filter((f) => f !== undefined)]);
 """
         + _contents()
         + """

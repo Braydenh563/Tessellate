@@ -48,7 +48,6 @@
  "graph.js::initGraphMinimap": 160,
  "icon-picker.js::openIconPicker": 351,
  "library-cards.js::libraryCard": 177,
- "library-contents-more.js::renderContents": 152,
  "library-contents.js::bookmarkRow": 354,
  "library-create-skills.js::skillCard": 176,
  "library-render.js::libraryActions": 241,

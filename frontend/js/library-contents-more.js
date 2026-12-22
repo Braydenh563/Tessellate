@@ -110,6 +110,7 @@ async function renderContents() {
   ]);
   contentsTopics = topics;
   clearSkeletons(outline);
+  renderContents.pack.clear(outline);
 
   const active = allEntries.filter((e) => !e.deleted_at && !e.archived_at);
   outline.replaceChildren();
@@ -193,40 +194,17 @@ async function renderContents() {
     }
     for (const key of monthDocs.keys()) if (!groups.has(key)) groups.set(key, []);
   }
-  for (const key of contentsOrderedKeys(groups)) {
-    const members = groups.get(key);
-    const docsHere = monthDocs.get(key) || [];
-    contentsBuildSection(outline, {
-      key,
-      label: contentsSectionLabel(key),
-      total: members.length + docsHere.length,
-      fill: (list) => {
-        for (const entry of members.slice(0, CONTENTS_GROUP_CAP)) list.appendChild(contentsNoteRow(entry));
-        for (const { doc, heads, shallowest, forceOpen } of docsHere.slice(0, CONTENTS_GROUP_CAP)) {
-          list.appendChild(contentsDocRow(doc, heads, shallowest, forceOpen));
-        }
-        if (members.length > CONTENTS_GROUP_CAP) {
-          const more = document.createElement("li");
-          more.setAttribute("role", "none");
-          more.className = "muted text-sm contents-more";
-          more.textContent = `…and ${members.length - CONTENTS_GROUP_CAP} more`;
-          list.appendChild(more);
-        }
-      },
-    });
-  }
-  if (shownDocs.length && contentsMode !== "date") {
-    contentsBuildSection(outline, {
-      key: CONTENTS_DOCS_KEY,
-      label: "Documents",
-      total: shownDocs.length,
-      fill: (list) => {
-        for (const { doc, heads, shallowest, forceOpen } of shownDocs.slice(0, CONTENTS_GROUP_CAP)) {
-          list.appendChild(contentsDocRow(doc, heads, shallowest, forceOpen));
-        }
-      },
-    });
-  }
+  const docRows = (items) => items.map(({ doc, heads, shallowest, forceOpen }) => () => contentsDocRow(doc, heads, shallowest, forceOpen));
+  const plan = contentsOrderedKeys(groups).map((key) => ({
+    key,
+    label: contentsSectionLabel(key),
+    rows: [...groups.get(key).map((entry) => () => contentsNoteRow(entry)), ...docRows(monthDocs.get(key) || [])],
+  }));
+  if (shownDocs.length && contentsMode !== "date") plan.push({ key: CONTENTS_DOCS_KEY, label: "Documents", rows: docRows(shownDocs) });
+  //: What a filter found is all shown: it was asked for by name.
+  const few = needle ? CONTENTS_GROUP_CAP : renderContents.pack.few(outline, plan.map((group) => group.rows.length));
+  for (const group of plan) contentsBuildSection(outline, { ...group, few });
+  renderContents.pack(outline);
 
   if (summary) {
     const sections = shownDocs.reduce((n, d) => n + d.heads.length, 0);
@@ -240,6 +218,192 @@ async function renderContents() {
   //: One door into the tab order: the first item. Roving from there.
   outline.querySelector('[role="treeitem"]')?.setAttribute("tabindex", "0");
 }
+
+//: **A long section is its first few rows and a door to the rest** ("7 more", opened in place). `rows` are the rows'
+//: builders, so what is not shown is not built. The door is a tree item like the rows (the arrow keys walk to it), opens
+//: `CONTENTS_GROUP_CAP` at a time, and says "Show fewer" once everything is there. One or two rows are never behind it.
+function contentsFillList(list, key, label, rows, few) {
+  const kept = (contentsFillList.kept ||= new Set());
+  const mine = `${contentsMode}/${key}`;
+  const first = Math.min(rows.length, CONTENTS_GROUP_CAP, rows.length <= few + 2 ? rows.length : few);
+  const door = document.createElement("li");
+  door.className = "contents-more";
+  door.setAttribute("role", "none");
+  const press = contentsTreeItem(document.createElement("button"), 2);
+  press.type = "button";
+  press.className = "link-button contents-label";
+  door.appendChild(press);
+  list.appendChild(door);
+  door.hidden = first === rows.length;
+  const show = (count) => {
+    while (list.children.length - 1 > count) door.previousElementSibling.remove();
+    while (list.children.length - 1 < count) door.before(rows[list.children.length - 1]());
+    const left = rows.length - count;
+    press.textContent = left ? `${left} more` : "Show fewer";
+    press.setAttribute("aria-label", left ? `${left} more in ${label}` : `Show fewer in ${label}`);
+    press.setAttribute("aria-expanded", left ? "false" : "true");
+  };
+  press.contentsSet = (open) => {
+    if (open) kept.add(mine);
+    else kept.delete(mine);
+    show(open ? Math.min(rows.length, list.children.length - 1 + CONTENTS_GROUP_CAP) : first);
+  };
+  press.addEventListener("click", (event) => {
+    const had = list.children.length - 1;
+    const opening = press.getAttribute("aria-expanded") === "false";
+    press.contentsSet(opening);
+    //: The keyboard lands on the first row it opened; a pointer stays where it is.
+    if (opening && event.detail === 0) list.children[had]?.querySelector('[role="treeitem"]')?.focus();
+    if (!opening) nearestScrollParent.reveal(press);
+  });
+  show(kept.has(mine) ? Math.min(rows.length, first + CONTENTS_GROUP_CAP) : first);
+}
+
+//: **The index packs** (the owner, 2026-12-22: "a little barren in some categories"). A grid of whole sections left the
+//: height of the tallest bare beside every short one. The sections go into columns that each fill from the top, in
+//: reading order down the first and then the next, so the page order is the order the arrow keys and a screen reader
+//: take. Which column a section is in changes only when the window's width does: opening "7 more" pushes down what is
+//: under it and moves nothing else. The rail beside it jumps to a section and marks the ones in sight.
+renderContents.pack = (() => {
+  const REM = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const COLUMN = 26, GAP = 1.25, MOST = 3; // rem: a two-line name's room, `--space-5`, and past three the eye loses the order
+  const NAMES = 12, LETTERS = 3; // rem: the rail's two widths, with its gap
+  let seen = null;
+
+  //: Each section's column: the lowest tallest column that keeps the order (a search over the height, filled greedily).
+  function split(heights, columns) {
+    const fill = (limit) => {
+      let column = 0, used = 0;
+      return heights.map((height) => {
+        if (used && used + height > limit) { column += 1; used = 0; }
+        used += height;
+        return column;
+      });
+    };
+    let low = Math.max(...heights), high = heights.reduce((sum, height) => sum + height, 0);
+    while (high - low > 1) {
+      const middle = (low + high) / 2;
+      if (fill(middle).at(-1) < columns) high = middle;
+      else low = middle;
+    }
+    return fill(fill(low).at(-1) < columns ? low : high);
+  }
+
+  //: How many rows a long section starts with: as many as the window has room for (`room`, in rows), six at least.
+  function firstFew(totals, room) {
+    let few = Math.max(6, ...totals);
+    while (few > 6 && totals.reduce((sum, total) => sum + Math.min(total, few) + 2, 0) > room) few -= 1;
+    return few;
+  }
+
+  const columnsIn = (rem) => Math.max(1, Math.min(MOST, Math.floor((rem + GAP) / (COLUMN + GAP))));
+  //: The height left for the index in its window, whatever the page is scrolled to.
+  function roomFor(outline) {
+    const box = nearestScrollParent(outline) || document.documentElement;
+    const top = outline.getBoundingClientRect().top - Math.max(0, box.getBoundingClientRect().top) + (box === document.documentElement ? 0 : box.scrollTop);
+    return Math.max(200, box.clientHeight - top);
+  }
+
+  function rail(outline, sections, wide) {
+    const nav = $("contents-rail");
+    seen?.disconnect();
+    seen = null;
+    nav.replaceChildren();
+    const tall = Math.max(...[...outline.children].map((column) => column.offsetHeight)) > roomFor(outline);
+    //: Topics run largest first, so their first letters say nothing: named, or not there.
+    const show = tall && sections.length > 4 && (wide || contentsMode !== "topic");
+    nav.classList.toggle("hidden", !show);
+    nav.classList.toggle("is-letters", !wide);
+    if (!show) return;
+    const buttons = new Map();
+    let last = null;
+    for (const section of sections) {
+      const name = section.querySelector(".contents-heading-name").textContent;
+      const short = contentsMode === "date" ? name.slice(0, 3) : (/[\p{L}\p{N}]/u.exec(name)?.[0] || "#").toUpperCase();
+      if (!wide && last?.dataset.short === short) { buttons.set(section, last); continue; }
+      last = document.createElement("button");
+      last.type = "button";
+      last.className = "contents-rail-jump";
+      last.dataset.short = short;
+      last.textContent = wide ? name : short;
+      if (!wide) last.setAttribute("aria-label", `${short}: ${name}`);
+      last.title = name;
+      last.addEventListener("click", () => { jump(section); mark(); });
+      buttons.set(section, last);
+      nav.appendChild(last);
+    }
+    const box = nearestScrollParent(outline);
+    const inSight = new Set();
+    //: Every section in sight is marked; the current one is where the focus is, else the first of them.
+    const mark = () => {
+      const here = new Set([...inSight].map((section) => buttons.get(section)));
+      for (const button of nav.children) button.classList.toggle("is-here", here.has(button));
+      const now = buttons.get(sections.find((section) => inSight.has(section) && section.contains(document.activeElement)) || sections.find((section) => inSight.has(section)));
+      nav.querySelector("[aria-current]")?.removeAttribute("aria-current");
+      now?.setAttribute("aria-current", "true");
+      if (now && nav.scrollHeight > nav.clientHeight) nearestScrollParent.reveal(now, nav);
+    };
+    seen = new IntersectionObserver((changes) => {
+      for (const { target, isIntersecting } of changes) inSight[isIntersecting ? "add" : "delete"](target);
+      mark();
+    }, { root: box === document.documentElement ? null : box, rootMargin: "-56px 0px -24px 0px" });
+    for (const section of sections) seen.observe(section);
+  }
+
+  function jump(section) {
+    section.scrollIntoView({ block: "start", behavior: reducedMotionWanted() ? "auto" : "smooth" });
+    section.querySelector(".contents-heading").focus({ preventScroll: true });
+  }
+
+  //: `width` is the body's (the index and its rail), so the rail coming or going changes no count.
+  function place(outline, width) {
+    const sections = [...outline.querySelectorAll(".contents-section")];
+    if (!sections.length) return;
+    const held = document.activeElement?.closest?.("#contents-outline [role='treeitem']");
+    const wide = width >= 60 && columnsIn(width - NAMES) === columnsIn(width - LETTERS);
+    const columns = Math.min(columnsIn(width - (wide ? NAMES : LETTERS)), sections.length);
+    const boxes = Array.from({ length: columns }, () => document.createElement("div"));
+    for (const box of boxes) { box.className = "contents-column"; box.setAttribute("role", "none"); }
+    boxes[0].append(...sections);
+    outline.replaceChildren(...boxes);
+    //: Measured at the width they will have; the gap between two sections counts with them.
+    const heights = columns > 1 ? sections.map((section) => section.offsetHeight + REM()) : sections.map(() => 1);
+    split(heights, columns).forEach((column, index) => boxes[column].append(sections[index]));
+    rail(outline, sections, wide);
+    if (held && document.activeElement !== held) held.focus({ preventScroll: true });
+  }
+
+  //: The page's one shared observer says when the panel's width changed (`observeSize`); a repack only when the count of columns does.
+  const counts = (width) => [columnsIn(width / REM() - LETTERS), columnsIn(width / REM() - NAMES)].join();
+  const sized = {
+    last: 0,
+    outline: null,
+    read: () => (sized.outline ? Math.round(sized.outline.parentElement.clientWidth) : 0),
+    write(now) {
+      if (!now || now === sized.last) return;
+      const changed = counts(sized.last) !== counts(now);
+      sized.last = now;
+      if (changed) place(sized.outline, now / REM());
+    },
+  };
+
+  function pack(outline) {
+    sized.outline = outline;
+    sized.last = sized.read();
+    place(outline, sized.last / REM());
+    observeSize(outline.parentElement, sized, true);
+  }
+  pack.few = (outline, totals) => {
+    const columns = columnsIn(outline.parentElement.clientWidth / REM() - LETTERS);
+    return firstFew(totals, (columns * roomFor(outline)) / (2.75 * REM()));
+  };
+  pack.clear = () => {
+    sized.outline = null;
+    seen?.disconnect();
+    $("contents-rail").classList.add("hidden");
+  };
+  return pack;
+})();
 
 //: Expand or collapse everything the index has: every section heading and
 //: every document with headings. Reads the items themselves (`contentsSet`)

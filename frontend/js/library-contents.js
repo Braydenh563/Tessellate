@@ -418,6 +418,18 @@ function contentsMonthKey(value) {
 const contentsNoteTags = (entry) => (entry.is_private ? [] : entry.tags || []);
 const contentsNotePath = (entry) => (entry.is_private ? "" : entry.source_path || "");
 
+//: **What a note holds beyond its words, when it holds something** (the owner, 2026-12-22): a list with ticks says how
+//: many are done, a note with a link says whose page it is, a picture is shown by `contentsNoteMark`. A plain note has
+//: neither mark nor fact: the same tile on every row said nothing. A private note says only that it is locked.
+function contentsNoteHolds(entry) {
+  if (entry.is_private) return { glyph: "ph-lock" };
+  const text = String(entry.content || "");
+  const boxes = text.match(/^\s*[-*+]\s+\[[ xX]\]/gm) || [];
+  if (boxes.length) return { glyph: "ph-check-square", fact: `${boxes.filter((box) => /[xX]\]$/.test(box)).length} of ${boxes.length} done` };
+  const host = /https?:\/\/(?:www\.)?([^\s/?#)\]>"']+)/i.exec(text)?.[1];
+  return host ? { glyph: "ph-link", fact: host } : {};
+}
+
 function contentsGroups(entries) {
   const groups = new Map();
   const addTo = (key, entry) => {
@@ -524,9 +536,9 @@ function contentsNoteName(entry) {
   if (entry.is_private) return noteLabel(entry);
   const first = String(entry.content || "").split("\n").find((line) => line.trim()) || "";
   const heading = /^\s*#{1,6}\s+(.+)$/.exec(first);
-  if (!heading) return noteLabel(entry, 80);
-  const name = notePreviewText(heading[1]).replace(/\s+/g, " ").trim();
-  return name || noteLabel(entry, 80);
+  //: Two lines of a phone's row, cut at a word; the row wraps before the style sheet cuts it.
+  const name = heading ? notePreviewText(heading[1]).replace(/\s+/g, " ").trim() : "";
+  return clipText(name || noteLabel(entry, 200), 84);
 }
 
 //: The documents section's key in the fold sets. Not a word a person could
@@ -564,13 +576,9 @@ function contentsTreeItem(el, level) {
   return el;
 }
 
-//: **A row of the index** (INBOX 496, the redesign): a mark, then the title
-//: over one muted line of facts, in one column. It used to be a grid of up to
-//: three columns of one-line rows with the facts at each row's right edge,
-//: so the eye ran across rows rather than down them and a long title pushed
-//: its date into the next column's gap. The mark is the note's picture when
-//: it has one (reported: "the contents tab doesnt render images"), and the
-//: kind's glyph otherwise, so every title starts at one edge.
+//: **A row of the index** (INBOX 496, the redesign): the title over one muted line of facts, in one column, every title
+//: on its heading's edge. What the row holds beyond words, its picture (reported: "the contents tab doesnt render
+//: images") or a small glyph, closes the row, so a row with nothing to say about itself leaves no gap at its start.
 function contentsRowBody(link, mark, title, facts) {
   link.classList.add("contents-row");
   const body = document.createElement("div");
@@ -581,7 +589,8 @@ function contentsRowBody(link, mark, title, facts) {
   text.title = title;
   body.appendChild(text);
   if (facts.some(Boolean)) body.appendChild(metaLine(facts, "contents-meta"));
-  link.append(mark, body);
+  link.append(body);
+  if (mark) link.append(mark);
 }
 
 function contentsGlyph(name) {
@@ -592,18 +601,17 @@ function contentsGlyph(name) {
 }
 
 function contentsNoteMark(entry) {
-  if (entry.is_private) return contentsGlyph("ph-lock");
-  const shot = noteAnyImage(entry);
-  if (!shot) return contentsGlyph("ph-note-blank");
+  const { glyph } = contentsNoteHolds(entry);
+  const shot = entry.is_private ? null : noteAnyImage(entry);
+  if (!shot) return glyph ? contentsGlyph(glyph) : null;
   const thumb = document.createElement("img");
   thumb.className = "contents-thumb";
   thumb.src = mediaSrc(shot.url);
   thumb.alt = "";
   thumb.loading = "lazy";
   thumb.decoding = "async";
-  //: A picture that will not load becomes the glyph, so the title keeps its
-  //: edge (the missing-media placeholder is a 170px box).
-  thumb.addEventListener("error", () => thumb.replaceWith(contentsGlyph("ph-note-blank")));
+  //: A picture that will not load leaves its glyph (the missing-media placeholder is a 170px box).
+  thumb.addEventListener("error", () => thumb.replaceWith(contentsGlyph("ph-image-broken")));
   return thumb;
 }
 
@@ -637,7 +645,7 @@ function contentsNoteRow(entry) {
   //: (the name its `[[wiki links]]` use). Otherwise a note with a heading is
   //: named by it, one without by its opening words.
   const fileName = contentsMode === "folder" ? contentsNotePath(entry).split("/").pop() : "";
-  contentsRowBody(link, contentsNoteMark(entry), fileName || contentsNoteName(entry), contentsNoteFacts(entry));
+  contentsRowBody(link, contentsNoteMark(entry), fileName || contentsNoteName(entry), [...contentsNoteFacts(entry), contentsNoteHolds(entry).fact]);
   link.addEventListener("click", (e) => {
     e.preventDefault();
     flashEntry(entry.id);
@@ -656,12 +664,14 @@ function contentsDocRow(doc, heads, shallowest, forceOpen) {
   li.setAttribute("role", "none");
   const link = contentsTreeItem(document.createElement("a"), 2);
   link.href = "#";
+  //: Among a month's notes it says it is a document; under Documents every row is one.
+  const among = contentsMode === "date";
   const facts = [
-    contentsMode === "date" ? "" : "Document",
+    among ? "Document" : "",
     heads.length ? nounCount(heads.length, "section") : "",
     doc.updated_at ? relativeTime(doc.updated_at) : "",
   ];
-  contentsRowBody(link, contentsGlyph("ph-file-text"), doc.title || "Untitled", facts);
+  contentsRowBody(link, among ? contentsGlyph("ph-file-text") : null, doc.title || "Untitled", facts);
   if (heads.length) {
     const caret = document.createElement("i");
     caret.className = "ph ph-caret-down contents-caret contents-doc-caret";
@@ -737,7 +747,7 @@ function contentsGroupMark(key) {
 
 //: One group: a heading that folds (caret, mark, name, count), and the rows
 //: under it.
-function contentsBuildSection(outline, { key, label, total, fill }) {
+function contentsBuildSection(outline, { key, label, rows, few }) {
   const folded = contentsCollapsed[contentsMode];
   const section = document.createElement("section");
   section.className = "contents-section";
@@ -758,7 +768,7 @@ function contentsBuildSection(outline, { key, label, total, fill }) {
   name.textContent = label;
   const count = document.createElement("span");
   count.className = "contents-count";
-  count.textContent = total;
+  count.textContent = rows.length;
   //: The words and the count name the button as drawn (a space between them,
   //: invisible in a flex row), so the name starts with the visible text.
   heading.append(caret, contentsGroupMark(key), name, " ", count);
@@ -777,7 +787,7 @@ function contentsBuildSection(outline, { key, label, total, fill }) {
   setOpen(!folded.has(key));
   heading.addEventListener("click", () => setOpen(list.hidden));
   contentsWireTopicHeading(heading, key);
-  fill(list);
+  contentsFillList(list, key, label, rows, few);
   section.append(heading, list);
   outline.appendChild(section);
 }

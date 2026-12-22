@@ -1474,7 +1474,7 @@ details.library-image-reading:not([open]) > .library-image-reading-body:where(:n
 
 /* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 01-forms-settings.css (L-ui-modernisation-51) */
-/* The mark: a 2rem square, the picture or the kind's glyph centred in it. */
+/* The picture that closes a row: a 2rem square. */
 .contents-thumb {
   width: 2rem;
   height: var(--control-h-lg);
@@ -1497,29 +1497,14 @@ details.library-image-reading:not([open]) > .library-image-reading-body:where(:n
   flex: 0 0 auto;
 }
 
-.contents-row > .contents-icon {
-  width: 2rem;
-  height: var(--control-h-lg);
-  border-radius: var(--radius-sm);
-}
-
 .contents-heading > .contents-icon {
   flex: 0 0 auto;
 }
 
 /* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 01-forms-settings.css (L-ui-modernisation-51) */
+/* A small glyph, not a tile: a list with ticks, a link, a lock. A plain note has none. */
 .contents-row > .contents-icon {
-  justify-items: center;
-}
-
-.contents-row > .contents-icon:where(:not(:is(.linklike, .link-button):has(> .ph))) {
-  display: inline-grid;
-}
-
-.contents-row > .contents-icon {
-  align-items: center;
-  background: var(--surface-3);
   color: var(--muted);
   font-size: var(--text-body);
 }
@@ -1531,9 +1516,8 @@ details.library-image-reading:not([open]) > .library-image-reading-body:where(:n
 /* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 01-forms-settings.css (L-ui-modernisation-51) */
 /* A row: the `.timeline-row` shape, a transparent border so the hover moves
-   nothing, the ground arriving with the pointer. The left gutter is where a
-   document's caret sits, so every title starts at one edge whether or not
-   its row folds. */
+   nothing, the ground arriving with the pointer. Every title starts under its
+   heading's name, by the list's own edge; a document's caret sits before it. */
 .contents-row,
 .contents-heading-row {
   position: relative;
@@ -1575,14 +1559,14 @@ details.library-image-reading:not([open]) > .library-image-reading-body:where(:n
 @media (max-width: 819.98px) {
 .contents-row:where(:not(.sidebar-panel ~ :where(.tab-main, .doc-main, .notes-rail))),
 .contents-heading-row:where(:not(.sidebar-panel ~ :where(.tab-main, .doc-main, .notes-rail))) {
-  padding-left: calc(var(--space-6) + var(--space-3));
+  padding-left: var(--space-3);
 }
 }
 
 @media (min-width: 820px) {
 .contents-row,
 .contents-heading-row {
-  padding-left: calc(var(--space-6) + var(--space-3));
+  padding-left: var(--space-3);
 }
 }
 
@@ -1593,7 +1577,7 @@ details.library-image-reading:not([open]) > .library-image-reading-body:where(:n
 
 .contents-heading-row {
   --depth: 0;
-  padding-inline-start: calc(var(--space-6) + 2rem + var(--space-3) + var(--depth) * var(--space-6));
+  padding-inline-start: calc(var(--space-6) + var(--depth) * var(--space-6));
   color: var(--muted);
 }
 
@@ -3185,13 +3169,11 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 
 /* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 01-forms-settings.css (L-ui-modernisation-51) */
-/* One column, under a guide line that starts below the heading's caret, so
-   the eye runs down the titles the way it runs down a book's index. */
+/* One column of titles under the heading's name: the edge is the guide, so no line is drawn beside it. */
 .contents-list {
   list-style: none;
-  margin: 0 0 0 calc(var(--space-3) + 0.5em);
+  margin: 0;
   padding-right: 0;
-  border-left: 1px solid var(--divider);
   display: flex;
   flex-direction: column;
   column-gap: var(--row-gap);
@@ -3204,13 +3186,13 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 
 @media (max-width: 819.98px) {
 .contents-list:where(:not(.sidebar-panel ~ :where(.tab-main, .doc-main, .notes-rail))) {
-  padding-left: var(--space-2);
+  padding-left: calc(3 * var(--space-3) + 2em);
 }
 }
 
 @media (min-width: 820px) {
 .contents-list {
-  padding-left: var(--space-2);
+  padding-left: calc(3 * var(--space-3) + 2em);
 }
 }
 
@@ -4581,8 +4563,8 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 
 .contents-doc-caret {
   position: absolute;
-  inset-inline-start: 0;
-  width: var(--space-6);
+  inset-inline-start: -1em;
+  width: 1em;
   text-align: center;
 }
 
@@ -6875,15 +6857,6 @@ textarea.has-gutter {
   object-fit: cover;
   /* A quiet ground while it loads, not a flash of page in a hole. */
   background: var(--chip-bg);
-}
-
-/* The Contents index is the one list whose group names are headings over
-   whole groups, so in this look it takes the Timeline's day-head grammar
-   (ink, 600, the accent underline). */
-:root[data-palette="utilitarian"] .contents-heading {
-  font-size: var(--text-body);
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  box-shadow: inset 0 -2px 0 var(--accent-soft);
 }
 
 .bookmark-edit-actions {
@@ -19082,11 +19055,98 @@ input[type="color"].wb-mixed {
   .library-view-section .contents-heading {
     top: 2.75rem;
   }
-  /* Only with something to pack: four sections, or seven rows in one. A short index stays one column. */
-  .contents-outline:has(> :nth-child(4), > .contents-section > .contents-list > :nth-child(7)) {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(28rem, 1fr));
-    column-gap: var(--space-5);
-    align-items: start;
-  }
+}
+
+/* The Library's Contents (library-contents-more.js, `renderContents.pack`): columns that each fill from the
+   top, whole sections in reading order, and the rail that jumps to one. */
+.contents-body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+.contents-body > .contents-outline {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+}
+.contents-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.contents-section {
+  scroll-margin-top: calc(var(--space-9) + var(--space-6));
+}
+/* A category's dot takes the room of a glyph, so every heading's name starts at one edge. */
+.contents-heading > .contents-dot {
+  margin-inline: 0.2em;
+}
+.contents-row .contents-label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.contents-more {
+  padding: 0;
+}
+.contents-more > .contents-label {
+  min-height: var(--target-min);
+  padding-inline: calc(var(--space-3) + 1px) var(--space-3); /* a row's border */
+  font-size: var(--text-md);
+}
+.contents-rail {
+  flex: 0 0 auto;
+  position: sticky;
+  top: 3.5rem;
+  display: flex;
+  flex-direction: column;
+  width: 10.75rem;
+  margin-top: var(--space-4);
+  max-height: calc(100dvh - 9rem);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.contents-rail.is-letters {
+  width: 1.75rem;
+}
+.contents-rail-jump {
+  flex: none;
+  display: block;
+  min-height: var(--target-min);
+  margin: 0;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.is-letters > .contents-rail-jump {
+  padding: 0;
+  text-align: center;
+}
+.contents-rail-jump:hover,
+.contents-rail-jump:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--row-hover-bg);
+  color: var(--ink);
+}
+/* In sight: ink and weight. The one you are in has the ground. */
+.contents-rail-jump.is-here {
+  color: var(--ink);
+  font-weight: 600;
+}
+.contents-rail-jump[aria-current] {
+  background: var(--accent-soft);
 }

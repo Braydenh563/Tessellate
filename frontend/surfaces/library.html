@@ -2907,11 +2907,14 @@
         </div>
       </div>
       <div class="help-body hidden" id="contents-intro" role="dialog" aria-label="What is this page?">
-<p>An index of your notebook, grouped by category, tag, the month you wrote it, or the folder it came from if you imported a vault (a note written here has no folder). Filter it, fold a group away, or open a note, a document or one of its headings. For how notes link to each other, see the Graph tab.</p>
+<p>An index of your notebook, grouped by category, tag, the month you wrote it, or the folder it came from if you imported a vault (a note written here has no folder). Filter it, fold a group away, or open a note, a document or one of its headings. A long group shows its first few, and “7 more” opens the rest there. The rail beside it jumps to a group. For how notes link to each other, see the Graph tab.</p>
 </div>
       <p id="contents-summary" class="muted text-xs contents-summary" role="status" aria-live="polite"></p>
       <p id="contents-hint" class="muted contents-folder-hint hidden"></p>
-      <div id="contents-outline" class="contents-outline" role="tree" aria-label="Notebook index"></div>
+      <div class="contents-body">
+        <div id="contents-outline" class="contents-outline" role="tree" aria-label="Notebook index"></div>
+        <nav id="contents-rail" class="contents-rail hidden" aria-label="Jump to a section"></nav>
+      </div>
       <div id="contents-no-match" class="empty-state hidden"></div>
       <div id="contents-empty" class="empty-state hidden">
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-list-bullets ph-lead" aria-hidden="true"></i></span>

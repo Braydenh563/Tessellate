@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Library, Contents: sections fill columns from the top, a third one where there is room, with no gaps beside a long one; a long section shows its first few and opens the rest in place.
+- Library, Contents: a rail beside the index jumps to a section and marks the ones in sight.
+- Library, Contents: a row says what it holds (a picture, 2 of 5 done, a link's site) instead of the same note tile on each, names wrap before they are cut, and the lines under and beside each section are gone.
 - The launcher, the loading window and the lock screen are a neutral charcoal or near white again, not navy; the accent is the bar and the button. The launcher is drawn at the screen's own resolution, so its text and corners are no longer blocky on a scaled display.
 - Library, Files: an open file sits beside the list again.
 - Reminders: Tab leaves the month beside the list instead of staying on its last button.
