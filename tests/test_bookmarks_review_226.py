@@ -11,7 +11,6 @@ import threading
 from tessellate.core import deps, webclip
 from tessellate.core.database import Bookmark
 from tests.test_webclip import FakeResponse, net, page  # noqa: F401  (net and page are fixtures)
-from tests._app_js import frontend_text
 
 ICON = "data:image/png;base64," + "A" * 40_000
 
@@ -132,9 +131,9 @@ def test_the_app_sends_the_fetch_flag_on_its_own_saves():
     from pathlib import Path
 
     js = Path(__file__).resolve().parents[1] / "frontend" / "js"
-    #: The add form and the edit form (library.js), and Save on a web result (web-results.js, lazy).
-    assert frontend_text("library.js").count("fetch: true") == 2
-    assert "fetch: true" in (js / "web-results.js").read_text()
+    #: The add form, the bookmark's own page (a new one, an edited one) and Save on a web result.
+    for name, saves in (("library-selectbars.js", 1), ("library-bookmark-page.js", 2), ("web-results.js", 1)):
+        assert (js / name).read_text(encoding="utf-8").count("fetch: true") == saves, name
 
 
 def test_an_icon_too_large_by_its_header_is_refused_before_reading(net):  # noqa: F811

@@ -1,7 +1,7 @@
 """Source text: which scripts load where is bundle text, driven separately in Chromium. The Library list no longer carries six of its seven library-ocr files (L-ui-modernisation-2053).
 
 `library-ocr-reads.js` (the list's read-state helpers) stays in `libraryList` and
-`library`; regions, pages, workspace, readers, tools and edit are the `libraryOcr`
+`library`; live, regions, pages, workspace, readers, tools and edit are the `libraryOcr`
 bundle, fetched on the first read or reader open through stand-ins
 (lazy-entries.js). Three things keep that honest, each read here:
 
@@ -20,7 +20,7 @@ from tests import test_lazy_bundle_calls as bundles
 
 JS = bundles.FRONTEND / "js"
 DEFERRED = [f"library-ocr-{part}.js" for part in (
-    "regions", "text", "link", "correct", "actions", "pages", "workspace", "readers", "tools", "edit", "wire")]
+    "live", "regions", "text", "link", "correct", "actions", "pages", "workspace", "readers", "tools", "edit", "wire")]
 #: Called from a file that stays, so each is a stand-in (lazy-entries.js).
 ENTRY_POINTS = ["openOcrWorkspace", "openPageReader", "ocrLoadPage", "ocrOfferBinUndo", "ocrBinField",
                 "ocrCleanLoops", "analyseMediaRow"]

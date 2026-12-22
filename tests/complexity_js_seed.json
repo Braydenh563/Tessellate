@@ -103,7 +103,7 @@
  "documents-code.js::docRunCode#0": 58,
  "documents-comments.js::renderDocComments#0": 26,
  "documents-csvgrid.js::onKey#0": 30,
- "documents-file-kind.js::syncDocFileType#0": 56,
+ "documents-file-kind.js::syncDocFileType#0": 55,
  "documents-graph.js::parse#0": 26,
  "documents-instruments.js::docSpellable#0": 29,
  "documents-json-schema.js::check#0": 28,

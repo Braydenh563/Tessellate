@@ -227,7 +227,7 @@
     // The formatting toolbar is markdown syntax. In a .py file every button on
     // it inserts something wrong.
     $("doc-toolbar")?.classList.toggle("hidden", !type.previewable);
-    if (typeof docSyncFormatShow === "function") docSyncFormatShow();
+    docSyncFormatShow();
     //: And the other way round: Format lays out code, and has nothing to say
     //: to prose, plain text or a CSV. The pair swap in one place, so a
     //: document never shows both or neither.

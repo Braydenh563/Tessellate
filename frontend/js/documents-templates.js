@@ -618,7 +618,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
       docTypeState.pending = null;
       currentDoc = doc;
       docsMadeThisSession.add(doc.id);
-      if (typeof docSyncFormatShow === "function") docSyncFormatShow(); //: a page started from "+" had no Formatting button (L-general-4606)
+      docSyncFormatShow(); //: a page started from "+" had no Formatting button (L-general-4606)
       docs.unshift({ ...doc });
       //: The blank page's own entry takes the address the document now has, so a reload finds it.
       if (tabHistory.stack[tabHistory.index]?.tab === "documents") recordTabVisit("documents", `doc:${doc.id}`, doc.title, { refine: true });

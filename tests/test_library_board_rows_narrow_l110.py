@@ -29,7 +29,7 @@ def test_a_board_row_stacks_on_a_phone_so_nothing_runs_off_the_card():
     block = _narrow_block()
     assert block, "no narrow rule for .library-list .library-card"
     # The only track that can grow may also shrink to nothing: no fixed title track is left to push the menu off.
-    assert re.search(r"grid-template-columns: 1\.75rem auto minmax\(0, 1fr\) auto;", block)
+    assert re.search(r"grid-template-columns: max\(1\.75rem, var\(--target-min\)\) auto minmax\(0, 1fr\) auto;", block)
     # The title has the first line, the counts a line of their own under it.
     assert re.search(r"\.library-card-title,[^{]*\{[^}]*grid-row: 1;", block)
     assert re.search(r"library-card-meta,[^{]*\{[^}]*grid-row: 3;", block)

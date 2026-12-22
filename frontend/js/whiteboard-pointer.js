@@ -620,7 +620,7 @@
       if (!wbIsEmptyCanvasTarget(e.target) || wbIsEditingTarget(e.target)) return;
       if (e.target.closest?.(".wb-map-edge-group, .sketch-group")) return;
       //: Not the end of the double-click that opened the board from its card (L-general-4688).
-      if (typeof drawLibraryBoardsGallery === "function" && performance.now() - drawLibraryBoardsGallery.openedAt < 600) return;
+      if (performance.now() - window.drawLibraryBoardsGallery?.openedAt < 600) return;
       e.preventDefault();
       const [x, y] = getLogicalMouse(e);
       if (wbIsMap()) wbMapAddRootAt(x, y);

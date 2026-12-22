@@ -233,7 +233,7 @@
   }
 
   window.addEventListener("popstate", async (event) => {
-    if (typeof closeActionMenus === "function") closeActionMenus();
+    closeActionMenus();
     //: router-overlays.js (lazy): Back with an overlay open closes the overlay.
     if (typeof routerBackHook === "function" && routerBackHook(event)) return;
     const navId = event.state && event.state.navId;

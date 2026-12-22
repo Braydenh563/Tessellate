@@ -34,10 +34,12 @@ const apiJson = async () => { if (fail) throw new Error("busy"); return { undo_t
 const toast = (message, bad) => { said.push(bad ? "failed" : message); };
 const voiceLine = (kind, words) => words, makeMenuItem = (label, title, run) => ({ label, run });
 const confirmDialog = async () => true, libraryIsDoc = () => false, askAtlasAboutThing = () => {};
-const pushRoutePairUndo = () => {}, pushBinPairUndo = () => {}, pushTokenUndo = () => {};
+const pushRoutePairUndo = () => {}, pushBinPairUndo = () => {}, pushTokenUndo = (label, items, reload, message) => said.push(message); // its toast carries the Undo
+const GO_TO_BIN = { promise: () => "" }, pushUndo = () => {}, nounCount = (n, w) => `${n} ${w}`, loadReminders = async () => {}, renderLibraryImagesGallery = async () => {};
 const loadLibrary = async () => {}, loadEntries = async () => {}, refreshEntries = async () => {}, loadConversationList = async () => {};
 """
         + _function(source, "function binRoutes(item) {")
+        + _function(source, "async function bringBack(items) {")
         + _function(source, "function libraryActions(item) {")
         + "libraryActions.door = (item) => ({ get: `/files/${item.id}`, del: `/files/${item.id}`, restore: \"/files/restore\" });\n"
         + """
@@ -71,4 +73,4 @@ def test_a_refused_media_delete_keeps_the_tile_and_its_tick():
     many = _function(source, "async function bulkDeleteLibraryMedia() {")
     assert re.search(r"if \(!gone\) continue;.*\s+kept\.push\(.*\);\s+libraryMediaSelection\.delete\(mediaRowKey\(image\)\);", many)
     assert "libraryMediaSelection.clear()" not in many
-    assert "Deleted ${nounCount(kept.length" in many, "the Undo step counts what went"
+    assert ": nounCount(kept.length" in many and "pushTokenUndo(`Deleted ${named}`, kept," in many, "the Undo step counts what went"

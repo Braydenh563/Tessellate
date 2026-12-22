@@ -1086,7 +1086,7 @@ const historyTitles = new Map();
 function recordTabVisit(name, section = null, title = "", { refine = false } = {}) {
   if (section && title) historyTitles.set(section, String(title).trim());
   //: No menu outlives the view it was opened on (L-general-4690): its rows still aim at the hidden item.
-  if (typeof closeActionMenus === "function") closeActionMenus();
+  closeActionMenus();
   // A back/forward press is a move *through* history, not a new entry.
   if (tabHistory.navigating) return;
   const current = tabHistory.stack[tabHistory.index];

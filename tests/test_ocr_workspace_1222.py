@@ -183,7 +183,7 @@ def test_reading_again_over_a_correction_can_be_undone_and_says_so() -> None:
 
 def test_a_stopped_read_leaves_a_read_page_as_it_was() -> None:
     """Source text: stopping "Read every page" said "Page 1 hasn't been read" over page 1's own text, and took its boxes."""
-    assert "if (!ocrUi.reading.canUse) ocrUi.setAside.add(" in _js("library-ocr-reads.js")
+    assert "if (!ocrUi.reading.canUse) ocrUi.setAside.add(" in _js("library-ocr-live.js")
 
 
 def test_back_off_a_link_closes_what_the_link_opened() -> None:

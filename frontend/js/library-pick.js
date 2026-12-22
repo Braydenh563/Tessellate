@@ -1,56 +1,56 @@
 // library-pick.js: the Library item picker dialog (bookmark, board, note or document) and the uploaded-picture picker (`pickMediaDialog`, 2026-10-29, audit 1029 rows 44 to 56 paid for in the same gzip budget), moved out of selection.js on 2026-10-12 for the boot gzip budget. Every caller awaits it: `lazy-entries.js` stands in until this loads. Its source table and remembered-tab helper stay in selection.js.
 
-//: **Choose any one thing the library holds**, a note, a document, a file or
-//: a saved link, as `{kind, id, label, row}`. Not `pickEntryDialog` (notes
-//: only), `pickMediaDialog` (an upload) or the chat's Attach picker (a
-//: multi-select bound to the composer). `kind` is the *server's* vocabulary
-//: (`MAP_REFERENCE_KINDS` in routes_whiteboard.py), so a map's reference node
-//: posts it as is and the server resolves the label (MINDMAP_PLAN.md §9.2).
-//: **`optIn` keeps a source out of the default set**: a board is a fine thing
-//: to point at from a note (INBOX 309), but not from a map's reference node,
-//: so only a caller that names it in `sources` is shown it.
-//: `icon` is per row where the row says more than its source does: a file by
-//: its type (`attachmentIconClass`, the file surfaces' own table), a link by
-//: what it points at (`bookmarkKind`), a board by whether it is a map; then
-//: `empty` is the source's own glyph for its empty state. `hint` is that
-//: state's sentence: where this kind of thing comes from.
-const LIBRARY_PICK_SOURCES = [
-  { kind: "note", label: "Notes", icon: "ph:note", placeholder: "Search your notes…", hint: NOTE_PICK_HINT },
-  {
-    kind: "document", label: "Documents", icon: "ph:file-text", path: "/documents",
-    placeholder: "Search your documents…", hint: "Documents you write in the Library show up here.",
-  },
-  {
-    kind: "file", label: "Files", placeholder: "Search your files…",
-    icon: (row) => `ph:${(attachmentIconClass("", row?.original_name || row?.filename || "file") || "ph-file").slice(3)}`,
-    empty: "ph:paperclip", hint: "Files you upload or attach to notes show up here.",
-  },
-  {
-    kind: "link", label: "Bookmarks", path: "/bookmarks", placeholder: "Search your bookmarks…",
-    icon: (row) => bookmarkKind(row?.url).icon,
-    empty: "ph:link-simple", hint: "Links you save in the Library show up here.",
-  },
-  {
-    kind: "board",
-    label: "Boards & maps",
-    //: Per row: a whiteboard and a mind map sit in one list, and a list of
-    //: bare titles gave no way to tell them apart.
-    icon: (row) => (row?.type === "board" ? "ph:squares-four" : "ph:tree-structure"),
-    empty: "ph:tree-structure",
-    hint: "Boards and maps you make show up here.",
-    path: "/whiteboard/boards",
-    placeholder: "Search your boards and maps…",
-    //: The unnamed scratch board (`id: null`) is where things land when nobody
-    //: chose a board, not somewhere to point at (`renderAttachToBoard`).
-    keep: (row) => row && row.id != null,
-    optIn: true,
-  },
-];
-
-//: One row's label per source, in one table (`notePickerShape`'s reason).
-//: Long enough that the row's own width clips it (an ellipsis in CSS):
-//: clipped at 70 characters, a title stopped short with half the row empty.
 (() => {
+  //: **Choose any one thing the library holds**, a note, a document, a file or
+  //: a saved link, as `{kind, id, label, row}`. Not `pickEntryDialog` (notes
+  //: only), `pickMediaDialog` (an upload) or the chat's Attach picker (a
+  //: multi-select bound to the composer). `kind` is the *server's* vocabulary
+  //: (`MAP_REFERENCE_KINDS` in routes_whiteboard.py), so a map's reference node
+  //: posts it as is and the server resolves the label (MINDMAP_PLAN.md §9.2).
+  //: **`optIn` keeps a source out of the default set**: a board is a fine thing
+  //: to point at from a note (INBOX 309), but not from a map's reference node,
+  //: so only a caller that names it in `sources` is shown it.
+  //: `icon` is per row where the row says more than its source does: a file by
+  //: its type (`attachmentIconClass`, the file surfaces' own table), a link by
+  //: what it points at (`bookmarkKind`), a board by whether it is a map; then
+  //: `empty` is the source's own glyph for its empty state. `hint` is that
+  //: state's sentence: where this kind of thing comes from.
+  const LIBRARY_PICK_SOURCES = [
+    { kind: "note", label: "Notes", icon: "ph:note", placeholder: "Search your notes…", hint: NOTE_PICK_HINT },
+    {
+      kind: "document", label: "Documents", icon: "ph:file-text", path: "/documents",
+      placeholder: "Search your documents…", hint: "Documents you write in the Library show up here.",
+    },
+    {
+      kind: "file", label: "Files", placeholder: "Search your files…",
+      icon: (row) => `ph:${(attachmentIconClass("", row?.original_name || row?.filename || "file") || "ph-file").slice(3)}`,
+      empty: "ph:paperclip", hint: "Files you upload or attach to notes show up here.",
+    },
+    {
+      kind: "link", label: "Bookmarks", path: "/bookmarks", placeholder: "Search your bookmarks…",
+      icon: (row) => bookmarkKind(row?.url).icon,
+      empty: "ph:link-simple", hint: "Links you save in the Library show up here.",
+    },
+    {
+      kind: "board",
+      label: "Boards & maps",
+      //: Per row: a whiteboard and a mind map sit in one list, and a list of
+      //: bare titles gave no way to tell them apart.
+      icon: (row) => (row?.type === "board" ? "ph:squares-four" : "ph:tree-structure"),
+      empty: "ph:tree-structure",
+      hint: "Boards and maps you make show up here.",
+      path: "/whiteboard/boards",
+      placeholder: "Search your boards and maps…",
+      //: The unnamed scratch board (`id: null`) is where things land when nobody
+      //: chose a board, not somewhere to point at (`renderAttachToBoard`).
+      keep: (row) => row && row.id != null,
+      optIn: true,
+    },
+  ];
+
+  //: One row's label per source, in one table (`notePickerShape`'s reason).
+  //: Long enough that the row's own width clips it (an ellipsis in CSS):
+  //: clipped at 70 characters, a title stopped short with half the row empty.
   function libraryPickLabel(kind, row) {
     if (kind === "note") return noteLabel(row, 200);
     if (kind === "board") return row.title || (row.type === "board" ? "Untitled board" : "Untitled map");
@@ -338,5 +338,5 @@ const LIBRARY_PICK_SOURCES = [
   };
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { pickLibraryItemDialog, pickMediaDialog });
+  Object.assign(window, { LIBRARY_PICK_SOURCES, pickLibraryItemDialog, pickMediaDialog });
 })();

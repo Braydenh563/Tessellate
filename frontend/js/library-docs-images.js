@@ -663,71 +663,8 @@ function mediaFileKind(url) {
   return (ext || "file").toUpperCase();
 }
 
-//: One call for "read this file with the models", whichever table the row
-//: came from. A `MediaUpload` has three endpoints (`/media/{id}/caption`,
-//: `/ocr`, `/vision-ocr`); an `Attachment` has one that takes the kind
-//: (`/files/{id}/analyse`), because that side was built after it was clear
-//: the three differ only in which column they write. The tile does not care:
-//: it asks for a kind and gets the updated row back either way.
-//:
-//: Asked for directly: "the files tab needs vision model and ocr model
-//: caption and text extraction… the text and analysis needs to be accessible
-//: to the ai models and modifyable by the user."
-// --- The OCR workspace (three panes) -------------------------------------
-//
-// Asked for with three screenshots of Baidu's Unlimited-OCR: "for the
-// document ocr I want smth like this". The reading this app already did was
-// a paragraph under a thumbnail, you could read it, but not *check* it:
-// nothing said which part of the page a line came from, and a wrong line was
-// a wall of text to re-type rather than a row to fix.
-//
-// The two halves that make it checkable are the overlay and the list, and
-// they are one selection: clicking a box scrolls to its text, clicking a row
-// highlights its box. Boxes are fractions of the image (core/ocr.py), so the
-// overlay is a percentage-positioned layer over the `<img>` and stays right
-// at any panel width, which is why nothing here reads `naturalWidth`.
-//: **The tool row's own state** (INBOX 717), in one object rather than eight
-//: top-level names (tests/test_global_scope_ratchet.py): the section last
-//: selected, whether the remembered reader was applied, the reading menu's
-//: last arguments, the row's fit frame and observer, the two menus' rebuild
-//: keys, the last page range asked for, and whether Tesseract is installing.
-const ocrUi = {
-  activeRegion: null,
-  readerPicked: false,
-  //: What is on the text side: the answer it was drawn from, whether any page
-  //: of the file has words, and whether the page on screen does (`canUse`).
-  reading: { body: null, has: false, page: 0, canUse: false },
-  //: What the next drawing of the page says first ([words, tone, action]):
-  //: how the read that led to it ended.
-  readNote: null,
-  //: Fit's two meanings, "width" and "page", and the page last brought into view.
-  fitMode: "width",
-  revealed: "",
-  //: A correction changed a card behind the workspace; drawn on the way out.
-  galleryStale: false,
-  //: Pages whose reading was just deleted or stopped: opening one again does
-  //: not read it unasked, or the reading was back before the toast faded.
-  setAside: new Set(),
-  //: The regions address the page on screen was drawn from.
-  asked: "",
-  //: The file and page to reopen if the workspace is closed over a read.
-  lastOpened: null,
-  //: A page answered while the whole-page box was being typed in.
-  waiting: false,
-  dockFrame: 0,
-  dockObserver: null,
-  //: The step the dock last fitted at, and for which width and content: an
-  //: open at the same size starts there (WORLD_CLASS_PLAN 28.4 row 9).
-  dockFit: { key: "", step: 0 },
-  toolsMenuKey: "",
-  lastRange: "",
-  readMenuKey: "",
-  installing: false,
-  //: Which file `ocrWorkspacePages` was counted for (`ocrBuildPageRail`).
-  pagesFor: "",
-  //: A PDF's own bookmarks by file (`pdf-info`'s `outline`), the rail's Contents.
-  outlines: new Map(),
-};
+//: What the picture-reading workspace has open, kept here because a read outlives it (`trackOcrRead`); its other
+//: state is `ocrUi` (library-ocr-live.js), fetched with it.
 let ocrWorkspaceImages = [], ocrWorkspaceCurrent = null, ocrWorkspaceRegions = [];
 //: Which page of a multi-page document is on the stage, and how many there
 //: are. 0/1 for an image, which is a one-page document with no rail.

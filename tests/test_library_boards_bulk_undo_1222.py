@@ -28,6 +28,7 @@ const libraryBoardsSelection = new Map([[1, { id: 1 }], [2, { id: 2 }], [3, { id
 const apiJson = async (path, { method }) => { if (path === "/entries/1") throw new Error("busy"); calls.push(`${method} ${path}`); };
 const confirmDialog = async () => true, toast = () => {}, toastAction = () => {}, loadLibrary = () => {}, settleUndoFromToast = () => {};
 const nounCount = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`, renderLibraryBoardsGallery = () => {};
+const GO_TO_BIN = { label: "Go to bin", run: () => {}, promise: () => "" };
 const pushUndo = (label, undo) => (step = { label, undo });
 """
         + body

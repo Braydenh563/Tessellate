@@ -1,39 +1,6 @@
 // library-ocr-reads.js: OCR read tracking and the reading summaries, out of library.js (L-world-class-914 size cap).
 // Classic script, loaded right before library.js, so top-level order is unchanged.
 
-function ocrRegionsUrl(image, page = 0) {
-  const base = image._isAttachment
-    ? `/files/${image.id}/ocr-regions`
-    : `/media/${image.id}/ocr-regions`;
-  //: **`auto` says whether a first look may run Tesseract** (the owner,
-  //: 2026-09-21). The workspace's reader select is the answer: if the person
-  //: has chosen the vision model, opening a page must not quietly transcribe
-  //: it with the other reader, and an edited reading must not be replaced by
-  //: one nobody asked for. A page that already has stored regions is served
-  //: from the store either way, so this only governs the first read.
-  const reader = document.getElementById("ocr-reader")?.value || "";
-  const local = reader === "tesseract" || reader === "rapidocr";
-  const auto = local && !ocrUi.setAside.has(`${ocrRailKey(image)}:${page}`) ? "1" : "0";
-  //: The engine picked reads the first look too (INBOX 717).
-  return `${base}?page=${page}&auto=${auto}${local ? `&engine=${reader}` : ""}`;
-}
-
-//: The rendered picture of one page, an image is itself the page, a PDF has
-//: to be rasterised, and the endpoints for that already exist for the file
-//: viewer and the Files tile.
-//: `thumb` is the rail's picture: a quarter of the width, drawn in ~7 ms where
-//: the page is ~116 ms, so twenty-four of them never queue ahead of the page
-//: you asked for (measured, attach-1026 O1).
-function ocrPageImageUrl(image, page = 0, thumb = false) {
-  if (!ocrIsPdf(image)) return image._src || mediaSrc(image.url);
-  return mediaSrc(
-    (image._isAttachment
-      ? `/files/${image.id}/pdf-page/${page}`
-      : `/media/pdf-page/${encodeURIComponent((image.url || "").split("/").pop())}/${page}`)
-      + (thumb ? "?thumb=1" : "")
-  );
-}
-
 //: **A reading outlives the window that started it.**
 //:
 //: Reported: *"I begin generating ocr for a document, I close the lightbox,
@@ -109,18 +76,6 @@ function trackOcrRead(image, label, promise, controller = null) {
 
 function ocrReadInFlight(image) {
   return image ? ocrActiveReads.get(ocrRailKey(image)) || null : null;
-}
-
-//: Abandon the read on the file currently on the stage, and say so.
-//: Returns whether there was one to stop, so the caller can stay quiet when
-//: the read finished between the button appearing and the click landing.
-function ocrStopRead() {
-  const record = ocrReadInFlight(ocrWorkspaceCurrent);
-  if (!record || !record.controller) return false;
-  //: Not looked at again by itself, unless it has a reading: that one stays, boxes and all (it said "hasn't been read" over its own text).
-  if (!ocrUi.reading.canUse) ocrUi.setAside.add(`${ocrRailKey(ocrWorkspaceCurrent)}:${ocrWorkspacePage}`);
-  record.controller.abort();
-  return true;
 }
 
 //: The Stop button exists only while something is running. A control that is

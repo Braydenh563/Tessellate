@@ -34,7 +34,7 @@ def test_the_library_tab_takes_the_list_bundle():
     #: library-links.js (the Links tab's folders and cards) is list-only too.
     #: value-field.js: carries media-busy.js (folded in), the busy mark every media-reading card shares, list-only too.
     #: undo-store.js since DX11 (audit 1102): a purge from the list forgets the item's stored history.
-    assert re.search(r'libraryList: \[("/css/library-lazy\.css", )?("/js/undo-store\.js", )?("/js/value-field\.js", )?("/js/(library-[a-z-]+|filed|media-acts)\.js", )*"/js/library\.js"(, "/js/library-[a-z-]+\.js")*\]', modules)
+    assert re.search(r'libraryList: \[("/css/library-lazy\.css", )?("/js/picture-name\.js", )?("/js/undo-store\.js", )?("/js/value-field\.js", )?("/js/(library-[a-z-]+|filed|documents-actions|media-acts)\.js", )*"/js/library\.js"(, "/js/library-[a-z-]+\.js")*\]', modules)
     library = re.search(r"\n  library: \[(.*?)\]", modules, re.S).group(1)
     assert '"/js/library.js"' in library, "the whole surface still includes the list"
 

@@ -1,5 +1,105 @@
-//: The OCR reader's live-text layer and region list helpers, split out of library-ocr-reads.js (L624, the 800-line bar): painting the words and boxes of a read as it streams in, and the regions and other readings the workspace lists. Loads right after library-ocr-reads.js in the same lists; every call is inside a function.
+//: The picture-reading workspace's state, addresses and live-text layer: painting the words and boxes of a read as it streams in, and the regions and other readings the workspace lists. First of the `libraryOcr` bundle's files (lazy-entries.js), so the Library list does not carry it; every call is inside a function.
 
+// --- The OCR workspace (three panes) -------------------------------------
+//
+// Asked for with three screenshots of Baidu's Unlimited-OCR: "for the
+// document ocr I want smth like this". The reading this app already did was
+// a paragraph under a thumbnail, you could read it, but not *check* it:
+// nothing said which part of the page a line came from, and a wrong line was
+// a wall of text to re-type rather than a row to fix.
+//
+// The two halves that make it checkable are the overlay and the list, and
+// they are one selection: clicking a box scrolls to its text, clicking a row
+// highlights its box. Boxes are fractions of the image (core/ocr.py), so the
+// overlay is a percentage-positioned layer over the `<img>` and stays right
+// at any panel width, which is why nothing here reads `naturalWidth`.
+//: **The tool row's own state** (INBOX 717), in one object rather than eight
+//: top-level names (tests/test_global_scope_ratchet.py): the section last
+//: selected, whether the remembered reader was applied, the reading menu's
+//: last arguments, the row's fit frame and observer, the two menus' rebuild
+//: keys, the last page range asked for, and whether Tesseract is installing.
+const ocrUi = {
+  activeRegion: null,
+  readerPicked: false,
+  //: What is on the text side: the answer it was drawn from, whether any page
+  //: of the file has words, and whether the page on screen does (`canUse`).
+  reading: { body: null, has: false, page: 0, canUse: false },
+  //: What the next drawing of the page says first ([words, tone, action]):
+  //: how the read that led to it ended.
+  readNote: null,
+  //: Fit's two meanings, "width" and "page", and the page last brought into view.
+  fitMode: "width",
+  revealed: "",
+  //: A correction changed a card behind the workspace; drawn on the way out.
+  galleryStale: false,
+  //: Pages whose reading was just deleted or stopped: opening one again does
+  //: not read it unasked, or the reading was back before the toast faded.
+  setAside: new Set(),
+  //: The regions address the page on screen was drawn from.
+  asked: "",
+  //: The file and page to reopen if the workspace is closed over a read.
+  lastOpened: null,
+  //: A page answered while the whole-page box was being typed in.
+  waiting: false,
+  dockFrame: 0,
+  dockObserver: null,
+  //: The step the dock last fitted at, and for which width and content: an
+  //: open at the same size starts there (WORLD_CLASS_PLAN 28.4 row 9).
+  dockFit: { key: "", step: 0 },
+  toolsMenuKey: "",
+  lastRange: "",
+  readMenuKey: "",
+  installing: false,
+  //: Which file `ocrWorkspacePages` was counted for (`ocrBuildPageRail`).
+  pagesFor: "",
+  //: A PDF's own bookmarks by file (`pdf-info`'s `outline`), the rail's Contents.
+  outlines: new Map(),
+};
+
+function ocrRegionsUrl(image, page = 0) {
+  const base = image._isAttachment
+    ? `/files/${image.id}/ocr-regions`
+    : `/media/${image.id}/ocr-regions`;
+  //: **`auto` says whether a first look may run Tesseract** (the owner,
+  //: 2026-09-21). The workspace's reader select is the answer: if the person
+  //: has chosen the vision model, opening a page must not quietly transcribe
+  //: it with the other reader, and an edited reading must not be replaced by
+  //: one nobody asked for. A page that already has stored regions is served
+  //: from the store either way, so this only governs the first read.
+  const reader = document.getElementById("ocr-reader")?.value || "";
+  const local = reader === "tesseract" || reader === "rapidocr";
+  const auto = local && !ocrUi.setAside.has(`${ocrRailKey(image)}:${page}`) ? "1" : "0";
+  //: The engine picked reads the first look too (INBOX 717).
+  return `${base}?page=${page}&auto=${auto}${local ? `&engine=${reader}` : ""}`;
+}
+
+//: The rendered picture of one page, an image is itself the page, a PDF has
+//: to be rasterised, and the endpoints for that already exist for the file
+//: viewer and the Files tile.
+//: `thumb` is the rail's picture: a quarter of the width, drawn in ~7 ms where
+//: the page is ~116 ms, so twenty-four of them never queue ahead of the page
+//: you asked for (measured, attach-1026 O1).
+function ocrPageImageUrl(image, page = 0, thumb = false) {
+  if (!ocrIsPdf(image)) return image._src || mediaSrc(image.url);
+  return mediaSrc(
+    (image._isAttachment
+      ? `/files/${image.id}/pdf-page/${page}`
+      : `/media/pdf-page/${encodeURIComponent((image.url || "").split("/").pop())}/${page}`)
+      + (thumb ? "?thumb=1" : "")
+  );
+}
+
+//: Abandon the read on the file currently on the stage, and say so.
+//: Returns whether there was one to stop, so the caller can stay quiet when
+//: the read finished between the button appearing and the click landing.
+function ocrStopRead() {
+  const record = ocrReadInFlight(ocrWorkspaceCurrent);
+  if (!record || !record.controller) return false;
+  //: Not looked at again by itself, unless it has a reading: that one stays, boxes and all (it said "hasn't been read" over its own text).
+  if (!ocrUi.reading.canUse) ocrUi.setAside.add(`${ocrRailKey(ocrWorkspaceCurrent)}:${ocrWorkspacePage}`);
+  record.controller.abort();
+  return true;
+}
 
 //: One tab stop in a list of rows: the current one is 0, the rest -1.
 function ocrRoveSync(container, selector) {
