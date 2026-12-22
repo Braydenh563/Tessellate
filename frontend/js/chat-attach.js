@@ -410,7 +410,7 @@ function flattenNoteMarkdown(md) {
   const unpictured = words.replace(/!\[[^\]]{0,300}\]\([^)]{0,500}\)?/g, "");
   return (/\S/.test(unpictured) ? unpictured : words)
     .replace(/!?\[([^\]|]{0,300})[^\]]{0,300}\]\([^)]{0,500}\)?/g, "$1")
-    .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")
+    .replace(wikiLinks.pattern, "$1")
     .replace(/\s+/g, " ")
     .trim();
 }

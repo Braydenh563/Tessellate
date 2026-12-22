@@ -183,3 +183,13 @@ def test_a_named_value_is_written_in_one_module():
             homes.setdefault(value, set()).add(f"{name}:{target}")
     again = [sorted(places) for places in homes.values() if len({p.split(":")[0] for p in places}) > 1]
     assert not again, f"import the value from the module that owns the rule: {again}"
+
+
+#: A note link's shape as a pattern: the find, the brackets off, and a block's safe address.
+JS_LINK = re.compile(r"\\\[\\\[\(?\[\^\[\\\]\]\{1,120\}|/\^\\\[\\\[\|\\\]\\\]\$/|https\?:\\/\\/\[\^\\s\"\]\+\|\\\[\\\[")
+
+
+def test_the_page_reads_a_note_link_one_way():
+    again = {p.name: len(found) for p in JS.glob("*.js") if (found := JS_LINK.findall(p.read_text(encoding="utf-8")))}
+    assert again.pop("shell-reminders.js") == 4, "the pattern, a written link, the embed line and the safe address"
+    assert not again, f"`wikiLinks` (shell-reminders.js) finds, names and checks a note link: {again}"

@@ -277,7 +277,7 @@ function renderGraphPopupProps(entry) {
     dt.textContent = key;
     const dd = document.createElement("dd");
     for (const value of (values || []).filter(Boolean)) {
-      const shown = String(value).replace(/^\[\[|\]\]$/g, "");
+      const shown = wikiLinks.name(value);
       const light = chip(shown, "refs", async () => {
         const row = await apiJson(`/entries/query?q=${encodeURIComponent(propQuery(key, shown))}`, { silent: true }).catch(() => null);
         if (!row) return;

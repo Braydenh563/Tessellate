@@ -86,7 +86,7 @@
       for (const [key, values] of Object.entries(e.properties || {})) {
         for (const value of values || []) {
           if (!value) continue;
-          const pair = `${key}: ${String(value).replace(/^\[\[|\]\]$/g, "")}`;
+          const pair = `${key}: ${wikiLinks.name(value)}`;
           if (!pairs.has(pair)) pairs.set(pair, []);
           pairs.get(pair).push(e.id);
         }

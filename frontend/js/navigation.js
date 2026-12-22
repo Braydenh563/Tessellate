@@ -666,11 +666,10 @@ function renderMarkdown(container, text, depth = 0) {
     // Transclusion: a line that is only ![[name]] inlines that note's text.
     // **Notes only**: a document would need a fetch, and renderMarkdown runs
     // on every streamed chat chunk, so a document renders as a labelled link.
-    const embedded = line.match(/^\s*!\[\[([^[\]]{1,120})\]\]\s*$/);
-    if (embedded) {
+    const embedded = wikiLinks.embed(line);
+    if (embedded !== undefined) {
       closeList();
-      const name = embedded[1].trim();
-      container.appendChild(mdEmbedElement(name, depth));
+      container.appendChild(mdEmbedElement(embedded, depth));
       i++;
       continue;
     }

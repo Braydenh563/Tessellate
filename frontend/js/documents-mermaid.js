@@ -267,7 +267,6 @@
   const DGM_CLASSDEF = /^classDef\s+([\w-]+)\s+(\S.*)$/;
   const DGM_CLASS = /^class\s+([\w-]+(?:\s*,\s*[\w-]+)*)\s+([\w-]+)$/;
   const DGM_CLICK = /^click\s+([\w-]+)\s+(?:href\s+)?"([^"]*)"(?:\s+"([^"]*)")?$/;
-  const dgmSafeTarget = (url) => /^(?:https?:\/\/[^\s"]+|\[\[[^\]"\n]+\]\])$/i.test(url);
 
   const DGM_LINKSTYLE = /^linkStyle\s+(\d+)\s+stroke:(#[0-9a-f]{6}),stroke-width:2px$/;
 
@@ -291,7 +290,7 @@
       const ids = m.nodes.filter((n) => n.cls === c.name).map((n) => n.id);
       if (ids.length) out.push(`${indent(0)}class ${ids.join(",")} ${c.name}`);
     }
-    for (const n of m.nodes) if (dgmSafeTarget(n.href || "")) out.push(`${indent(0)}click ${n.id} "${n.href}"${n.tip && !/["\n]/.test(n.tip) ? ` "${n.tip}"` : ""}`);
+    for (const n of m.nodes) if (wikiLinks.safe(n.href || "")) out.push(`${indent(0)}click ${n.id} "${n.href}"${n.tip && !/["\n]/.test(n.tip) ? ` "${n.tip}"` : ""}`);
     //: An arrow's colour (1679 slice 10): `linkStyle N`, N the edge's place in the canonical order, which is `m.edges`' own.
     m.edges.forEach((e, i) => /^#[0-9a-f]{6}$/.test(e.colour || "") && out.push(`${indent(0)}linkStyle ${i} stroke:${e.colour},stroke-width:2px`));
     return out.join("\n") + "\n";
@@ -408,7 +407,7 @@
       const ids = put && put[1].split(/\s*,\s*/).map((id) => m.nodes.find((n) => n.id === id));
       if (ids && ids.every((n) => n && !n.cls) && m.classes.some((c) => c.name === put[2])) return ids.forEach((n) => (n.cls = put[2])), false;
       const go = DGM_CLICK.exec(k.line);
-      const linked = go && dgmSafeTarget(go[2]) && m.nodes.find((n) => n.id === go[1] && !n.href);
+      const linked = go && wikiLinks.safe(go[2]) && m.nodes.find((n) => n.id === go[1] && !n.href);
       if (linked) return (linked.href = go[2]), go[3] && (linked.tip = go[3]), false;
       const hit = DGM_STYLE.exec(k.line);
       const node = hit && dgmTint(hit[3]) === hit[2] && m.nodes.find((n) => n.id === hit[1]);
