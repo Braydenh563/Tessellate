@@ -142,7 +142,10 @@
     const offer = infoLine("lightbox-offer", "div");
     lb.readWithAiBtn = lb.actionBtn("ph:sparkle Read text with AI", "Read this text with a vision model", () => (lb.docPageCount ? lb.readWithAi() : lb.jobs(lb.items[lb.index]).vision()), reading.part);
     lb.readWithAiBtn.before(unsure, lb.infoText, bylineRow(infoByline, infoTextDelete), infoAltText, bylineRow(infoAltByline, infoAltDelete), unread, offer);
-    lb.info.append(lb.infoFacts, pages.part, caption.part, reading.part);
+    //: What it is filed under, and the menu that changes it (filed.js), for a file with a row of its own.
+    const filed = infoPart("Filed under");
+    lb.infoFiled = filed.part.appendChild(infoLine("lightbox-filed", "div"));
+    lb.info.append(lb.infoFacts, filed.part, pages.part, caption.part, reading.part);
     return { pages, caption, reading, infoCaption, infoCaptionByline, describeBtn, infoByline, infoAltText, infoAltByline, infoTextDelete, infoAltDelete, besideBtn, copyTextBtn, unread, unsure, offer };
   }
 
@@ -252,6 +255,9 @@
         })
       );
       lb.infoFacts.classList.toggle("hidden", !rows.length);
+      const [kind, id] = item.attachmentId ? ["attachment", item.attachmentId] : ["media", lb.mediaId(item)];
+      lb.infoFiled.parentElement.classList.toggle("hidden", !id || Boolean(item.private));
+      if (id && !item.private && lb.infoWanted && lb.infoFiled.dataset.filed !== `${kind}:${id}`) filedLine(lb.infoFiled, kind, id, { after: item.onFiled });
       pages.part.classList.toggle("hidden", !lb.docPageCount);
       const shown = shownReading(lb, item);
       //: The AI jobs need a media row (`lightboxMoreMenu`), and a picture that is on screen.

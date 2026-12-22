@@ -57,7 +57,7 @@ from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import Session, object_session
 
 from tessellate.core import clock
-from tessellate.search import index_store, title_rank
+from tessellate.search import filed_rows, index_store, title_rank
 from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers and tests read them here
     _BY_MODEL,
     _SOURCES,
@@ -859,8 +859,8 @@ def _recording_row(rec) -> Row | None:  # noqa: ANN001
     marked = " ".join(mark["note"].strip() for mark in transcript.marks_of(rec) if mark["note"].strip())
     return Row(
         title=rec.title or "Recording",
-        body=" ".join(part for part in (spoken.strip(), marked) if part),
-        tags=rec.derived or "",
+        body="\n".join(filter(None, (" ".join(filter(None, (spoken.strip(), marked))), filed_rows.property_lines(rec)))),
+        tags=filed_rows.words(rec.derived or "", rec),
         space=getattr(rec, "workspace_id", "default") or "default",
         written=_written(getattr(rec, "created_at", None)),
     )
@@ -895,6 +895,25 @@ def reconcile_sources(session: Session) -> bool:
             _write(connection, source, ref_id, row)
             changed = changed or row is not None
     return changed
+
+
+def reconcile_filed(session: Session) -> bool:
+    """Write the rows of things tagged, or given a property, before the index held either (L-general-4609).
+    A diff over the ones that have any, so a second startup writes nothing."""
+    from tessellate.core.filed import Filed
+
+    if _table_missing(session):
+        return False
+    connection, stale = session.connection(), []
+    for model in Filed.__subclasses__():
+        for obj in session.scalars(select(model).where(model.tags.not_in(("", "[]")) | model.properties.not_in(("", "{}")))):
+            for source in _BY_MODEL.get(model, ()):
+                row = source.read(obj)
+                held = connection.exec_driver_sql("SELECT tags, body FROM search_rows WHERE rowid = ?", (_rowid(source, obj.id),)).first()
+                if row is not None and (held is None or tuple(held) != (row.tags, row.body)):
+                    stale.append((source, obj.id, row))
+    _write_many(connection, stale)
+    return bool(stale)
 
 
 def reconcile_note_files(session: Session) -> bool:

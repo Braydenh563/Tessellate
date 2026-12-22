@@ -40,7 +40,7 @@ from tessellate.entry import meetings as meeting_shape
 from tessellate.entry.manager import log_action
 from tessellate.repo import content as content_repo
 from tessellate.repo import recordings as recordings_repo
-from tessellate.repo import notes as notes_repo
+from tessellate.repo import library_meta, notes as notes_repo
 
 router = APIRouter(tags=["recordings"])
 #: `<audio src>` sends the media cookie, never the X-Auth-Token header, so
@@ -141,7 +141,8 @@ def list_recordings(
     paging.finish(response, offset, limit, total)
     announced = [recordings.as_dict(row) for row in recovered]
     notes = recordings_repo.notes_of(session, rows)
-    found = [{**recordings.as_dict(row), "note": _note_named(notes.get(row.entry_id))} for row in rows]
+    filed = library_meta.shown(session, rows)
+    found = [{**recordings.as_dict(row), **filed[row.id], "note": _note_named(notes.get(row.entry_id))} for row in rows]
     if needle:
         for row, item in zip(rows, found, strict=True):
             item["match"] = transcript.first_match(row.segments, needle)

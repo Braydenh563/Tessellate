@@ -64,6 +64,8 @@ libraryDocsScroll.item = function (doc) {
     meta.append(...[words && mk("span", "doc-list-size", words), when && mk("span", "doc-list-when", when)].filter(Boolean));
     //: Named for what the row shows (kind, size, when), as the Library cards are.
     cardOpener(title, openDoc, `${doc.title || "Untitled"}${words ? `, ${words}` : ""}${when ? `, ${when}` : ""}`);
+    const filed = filedWords(doc);
+    if (filed) meta.append(mk("span", "doc-list-filed", filed));
     body.append(title, meta);
     if (!doc.preview) open.classList.add("doc-list-bare");
 
@@ -128,6 +130,7 @@ libraryDocsScroll.item = function (doc) {
           await renameDocumentWithUndo(doc, next).catch((e) => toast(e.message, true));
           renderLibraryDocuments();
         }),
+        ...filedMenu("document", doc.id, renderLibraryDocuments),
         ...(window.docSubpagesPiece?.menuItems(doc) || []),
         makeMenuItem("ph:download-simple Download .md", "Save a copy as a markdown file", () => {
           downloadFromApi(`/documents/${doc.id}/export.md`, "document.md");
@@ -390,7 +393,7 @@ function libraryImagesFingerprint(rows) {
       row.caption || "",
       row.ocr_text || "",
       row.vision_ocr_text || "",
-      [row.usage_count ?? null, row.rating || 0, Boolean(row.flagged)],
+      [row.usage_count ?? null, row.rating || 0, Boolean(row.flagged), filedWords(row)],
     ]),
   );
 }
@@ -649,7 +652,7 @@ function fileMetaLine(image, usage) {
   const size = formatFileSize(image.size_bytes);
   if (size) parts.push(size);
   if (image.page_count) parts.push(nounCount(image.page_count, "page"));
-  parts.push(usage);
+  parts.push(filedWords(image), usage);
   return metaLine(parts);
 }
 

@@ -579,6 +579,7 @@
     try {
       const made = await apiJson("/categories", { method: "POST", body: JSON.stringify({ name: name.trim() }) });
       if (made.created) {
+        foldSide.made.add(made.name);
         pushUndo(
           `Made the category “${made.name}”`,
           async () => {
@@ -1109,7 +1110,7 @@
     ul.querySelector(".category-empty-toggle")?.remove();
     const empty = [...ul.children].filter((li) => !li.classList.contains("category-drafts-row")
       && li.querySelector(".category-actions") && li.querySelector(".count")?.textContent === "0"
-      && li.getAttribute("aria-current") !== "true");
+      && li.getAttribute("aria-current") !== "true" && !foldSide.made.has(li.dataset.category));
     const show = prefs.bool("sidebarShowEmpty", false);
     for (const li of empty) {
       li.classList.add("category-empty");
@@ -1145,8 +1146,11 @@
     ul.appendChild(row);
   }
 
+  //: The categories made since the page was opened: shown while empty, or there is nothing to drag a note on to (L-general-4619).
+  foldSide.made = new Set();
   function foldSide() {
     sidebarFoldsWire();
+    sidebarNest();
     sidebarEmptyRows();
   }
 

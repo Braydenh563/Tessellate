@@ -1368,6 +1368,8 @@ try {
 }
 onSurface("notes", () => {
   const select = $("note-sort");
+  //: A sort by a property is an option only once the notes are read (sidebar-more.js), so the chosen one is put in now.
+  if (noteSort.startsWith("prop:")) select.add(new Option(noteSort.slice(5), noteSort));
   select.value = noteSort;
   select.value ||= noteSort = "newest";
 });

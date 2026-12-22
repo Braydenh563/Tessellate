@@ -325,16 +325,16 @@ MID_TOPICS.extend(
                 "unused tags", "used once",
             ),
             "body": (
-                "The tag manager lists every tag with how many notes use it. Open "
-                "it from the Notes ... menu (Manage tags), the Tags row in the "
+                "The tag manager lists every tag with how much carries it, notes and everything else. Open "
+                "it from the Notes ... menu (Manage tags), Manage tags under the Tags row in the "
                 "notes sidebar, Settings or the command palette. Rename a tag, "
-                "merge it into another, or remove it from all notes (documents, files and saved links follow), one or "
+                "merge it into another, or remove it from all notes (documents, files, recordings and saved links follow, and a rename or merge takes the tags nested under it, uni/bio under uni), one or "
                 "several at a time; each change shows in the notes' history and "
                 "has one Undo. Sort it by name, by notes or by the tag used most "
                 "recently; Used once lists the tags only one note carries; tags "
                 "that look like one (idea and ideas, to-do and todo) are offered "
-                "as one Merge above the list, and the count after a tag shows its "
-                "notes. Right-click a tag chip (or press the menu key on it) for "
+                "as one Merge above the list, and the count after a tag shows what "
+                "has it. Right-click a tag chip (or press the menu key on it) for "
                 "Show notes, Rename in all notes, Remove from this note "
                 "and Manage tags; hover a tag chip on a note card to see how "
                 "many notes carry it. The selection bar's Tags adds or removes tags on "

@@ -386,6 +386,34 @@ class MoveNotesBody(BaseModel):
     keep_private: bool = True
 
 
+def _open_target(session: Session, space_id: str) -> Space:
+    """The space things are moved to: one space, there, and unlocked when it is private."""
+    if space_id == "all":
+        raise HTTPException(400, "Pick one space to move them to.")
+    target = deps.get_or_404(session, Space, space_id, "That space could not be found.")
+    # A locked private space's rows are out of every read, so only the target can be locked here.
+    if target.is_private and session.info.get("sealed_workspaces"):
+        raise HTTPException(status_code=423, detail="Unlock your private spaces first.")
+    return target
+
+
+class MoveThingsBody(MoveNotesBody):
+    #: One of `moving_things.KINDS`.
+    kind: str
+
+
+@router.post("/spaces/{space_id}/move")
+def move_things_to_space(space_id: str, body: MoveThingsBody, session: Session = Depends(get_session)) -> dict:
+    """Move documents, files, recordings, links, reminders, contacts or chats into one space (L-general-4617):
+    `move-notes` for everything else, on the same terms. `from` is where each thing that went was, by kind."""
+    from tessellate.entry import moving_things
+
+    _open_target(session, space_id)
+    if body.kind not in moving_things.KINDS:
+        raise HTTPException(400, f"kind must be one of {', '.join(moving_things.KINDS)}.")
+    return moving_things.to_space(session, space_id, body.kind, body.ids, keep_private=body.keep_private)
+
+
 @router.post("/spaces/{space_id}/move-notes")
 def move_notes_to_space(space_id: str, body: MoveNotesBody, session: Session = Depends(get_session)) -> dict:
     """Move these notes into one space (WORLD_CLASS_PLAN 5 item 5, section 8
@@ -400,17 +428,9 @@ def move_notes_to_space(space_id: str, body: MoveNotesBody, session: Session = D
     and shows on both notes, its chip naming the other space. `from` is each note's old
     space, which is what an Undo sends back.
     """
-    from tessellate.entry import moving
+    from tessellate.entry import manager_private, moving, private_space
 
-    if space_id == "all":
-        raise HTTPException(400, "Pick one space to move them to.")
-    from tessellate.entry import private_space
-    from tessellate.entry import manager_private
-
-    target = deps.get_or_404(session, Space, space_id, "That space could not be found.")
-    # A locked private space's notes are out of this read, so only the target can be locked here.
-    if target.is_private and session.info.get("sealed_workspaces"):
-        raise HTTPException(status_code=423, detail="Unlock your private spaces first.")
+    target = _open_target(session, space_id)
     leaving = private_space.leaving_ids(session, space_id, body.ids)
     moved = moving.to_space(session, space_id, body.ids)
     if leaving:

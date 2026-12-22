@@ -79,6 +79,11 @@
         title: `Now in ${entry.category || "Uncategorised"}; choose another`,
         run: () => chooseNoteCategory([entry.id], entry.category),
       },
+      {
+        label: "ph:stack Move to space…",
+        title: "Move this note to another space",
+        run: () => moveNotesToSpace([entry.id]),
+      },
       //: A note with three or more headings gets a way to jump to one (S74).
       ...(fillEntryMenu.headingCount(entry) >= 3
         ? [{ label: "ph:list-dashes Headings", title: "Jump to a heading in this note", run: () => fillEntryMenu.headings(entry) }]

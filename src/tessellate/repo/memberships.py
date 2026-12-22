@@ -42,25 +42,6 @@ def also_ids(session: Session, category_id: int) -> set[int]:
     return set(session.scalars(select(EntryCategory.entry_id).where(EntryCategory.category_id == category_id)))
 
 
-def folded_names(session: Session, ids: list[int]) -> dict[int, set[str]]:
-    """Every category name a note is in, filed or also, case-folded: what the
-    search filters `in:`, `cat:` and `-cat:` compare."""
-    found: dict[int, set[str]] = {}
-    if not ids:
-        return found
-    for entry_id, name in session.execute(
-        select(Entry.id, Category.name).join(Category, Category.id == Entry.category_id).where(Entry.id.in_(ids))
-    ):
-        found.setdefault(entry_id, set()).add(str(name).casefold())
-    for entry_id, name in session.execute(
-        select(EntryCategory.entry_id, Category.name)
-        .join(Category, Category.id == EntryCategory.category_id)
-        .where(EntryCategory.entry_id.in_(ids))
-    ):
-        found.setdefault(entry_id, set()).add(str(name).casefold())
-    return found
-
-
 def also_in_bulk(session: Session, entries: list[Entry]) -> dict[int, list[str]]:
     """Each note's further category names, in name order, never its own primary."""
     ids = [e.id for e in entries if e.id]

@@ -16,7 +16,7 @@ router = APIRouter(prefix="/library/meta", tags=["library"])
 
 
 class BulkBody(BaseModel):
-    #: "document" or "media"; the repository refuses any other.
+    #: One of `library_meta.MODELS`; the repository refuses any other.
     kind: str
     ids: list[int] = Field(min_length=1, max_length=5000)
     add: list[str] = Field(default_factory=list, max_length=100)

@@ -47,6 +47,7 @@ from sqlalchemy.orm.attributes import flag_modified
 
 from tessellate.core.packed_vector import PackedVector
 from tessellate.core.photo_marks import PhotoMarks
+from tessellate.core.filed import SEALED as FILED, Filed
 
 from tessellate.core.write_counts import UNCOUNTED, WRITTEN_MODELS, writes, writes_total  # noqa: F401  (re-exported)
 from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers and tests read them here)
@@ -1174,7 +1175,7 @@ class StagedEmbedding(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
-class Attachment(PhotoMarks, Base, WorkspaceMixin, PermanentIds):
+class Attachment(PhotoMarks, Filed, Base, WorkspaceMixin, PermanentIds):
     """A file the user attached to an entry. The bytes live in
     the uploads/ folder under a random stored_name; the original
     filename is kept for downloads."""
@@ -1807,7 +1808,7 @@ __all__ = ["ActivityRun", "AuditLog", "BinnedReading", "Contact", "ContactIntera
 
 _SEALED_COLUMNS.update(
     {
-        Document: ("title", "content", "threads"),
+        Document: ("title", "content", "threads", *FILED),
         DocumentRevision: ("title", "content"),
         DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"), DocumentAskTurn: ("question", "answer"),
         Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
@@ -1816,9 +1817,9 @@ _SEALED_COLUMNS.update(
         AskTurn: ("question", "answer"),
         Reminder: ("text", "description", "location", "people"),
         Bookmark: ("url", "title", "note"),
-        Recording: ("title", "segments"),
-        MediaUpload: ("original_name", "ocr_text", "caption", "vision_ocr_text"),
-        Attachment: ("filename", "ocr_text", "caption", "vision_ocr_text"),
+        Recording: ("title", "segments", *FILED),
+        MediaUpload: ("original_name", "ocr_text", "caption", "vision_ocr_text", *FILED),
+        Attachment: ("filename", "ocr_text", "caption", "vision_ocr_text", *FILED),
     }
 )
 

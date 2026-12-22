@@ -437,8 +437,8 @@ HELP_TOPICS: list[dict] = [
             "(not in All spaces). Export this space, in Edit space, downloads that space's notes, documents and boards "
             "as a zip with nothing from another space; a locked private space asks to unlock first. The export button "
             "on a space's row in the picker does the same. "
-            "Selected notes move with Move to space under the selection bar's More, files and "
-            "reminders with them; when they link to notes staying behind, it asks whether to bring those too. "
+            "Move to space in the ⋯ menu of a note, document, picture, file, recording, saved link, reminder, contact or chat moves it, "
+            "with Undo. Selected notes move from the selection bar's More, files and reminders with them; when they link to notes staying behind, it asks whether to bring those too. "
             "Moving notes to another space keeps every link: the link's chip names the other space, and both notes list it."
         ),
         "badge": {"label": "Account & security", "section": "account"},

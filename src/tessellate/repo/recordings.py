@@ -12,7 +12,7 @@ import json
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import LIKE_ESCAPE, Entry, Recording, like_escape
+from tessellate.core.database import LIKE_ESCAPE, Category, Entry, Recording, like_escape
 
 
 def find(session: Session, recording_id: int) -> Recording | None:
@@ -36,7 +36,7 @@ ORDERS = {
 
 def page(session: Session, needle: str, offset: int, limit: int, sort: str = "newest") -> tuple[list[Recording], int]:
     """Saved recordings in `sort`'s order (a key of `ORDERS`, or "az"): one page and the whole count. `needle`
-    keeps those whose name or transcript has the words; the transcript is
+    keeps those whose name, transcript, tags or category has the words; the transcript is
     stored as JSON, so a quote in the words is an escaped quote there."""
     where = [Recording.state == "saved"]
     if needle:
@@ -45,6 +45,9 @@ def page(session: Session, needle: str, offset: int, limit: int, sort: str = "ne
             or_(
                 Recording.title.ilike(f"%{like_escape(needle)}%", escape=LIKE_ESCAPE),
                 Recording.segments.ilike(f"%{like_escape(stored)}%", escape=LIKE_ESCAPE),
+                #: What it is filed under, as the gallery's box reads (`#` is how a tag is shown, not part of it).
+                Recording.tags.ilike(f"%{like_escape(stored.lstrip('#'))}%", escape=LIKE_ESCAPE),
+                Recording.category_id.in_(select(Category.id).where(Category.name.ilike(f"%{like_escape(needle)}%", escape=LIKE_ESCAPE))),
             )
         )
     total = session.scalar(select(func.count(Recording.id)).where(*where)) or 0

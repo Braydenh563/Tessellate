@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.database import Base, Category, Document, Entry, Space, workspace_scoped_models
 from tessellate.core.database import impersonate_workspace
+from tessellate.core.filed import Filed
 
 
 def ids(session: Session) -> set[str]:
@@ -244,6 +245,21 @@ def _stored(row) -> bool:  # noqa: ANN001
     return bool(getattr(row, "stored_name", None) or getattr(row, "filename", None))
 
 
+def _refile_everything_else(session: Session, was: int, now: int, only: dict | None = None) -> dict[str, list[int]]:
+    """The documents, files and recordings of one category filed under another; `only` keeps to the ids it names by table.
+    They used to lose their category when a space's was merged away. Answers the ids it moved, by table."""
+    done = {}
+    for table in (model.__table__ for model in Filed.__subclasses__()):
+        ids = list(session.scalars(sa_select(table.c.id).where(table.c.category_id == was)))
+        if only is not None:
+            ids = [i for i in ids if i in set(only.get(table.name) or ())]
+        for start in range(0, len(ids), 500):
+            session.execute(sa_update(table).where(table.c.id.in_(ids[start:start + 500])).values(category_id=now))
+        if ids:
+            done[table.name] = ids
+    return done
+
+
 def move_contents(session: Session, source: str, target: str) -> dict:
     """Every row of `source` becomes `target`'s. Categories are the one
     per-space unique name: a category the target already has is merged
@@ -276,6 +292,7 @@ def move_contents(session: Session, source: str, target: str) -> dict:
                 "colour": category.colour,
                 "created_at": category.created_at.isoformat() if category.created_at else None,
                 "into": existing[category.name], "entry_ids": pointing,
+                "filed": _refile_everything_else(session, category.id, existing[category.name]),
             })
             session.execute(
                 sa_update(entries)
@@ -317,6 +334,7 @@ def move_back(session: Session, merged: list[dict], moved: dict[str, list[int]],
                 .where(entries.c.id.in_(ids[start:start + 500]), entries.c.category_id == int(item["into"]))
                 .values(category_id=cid)
             )
+        _refile_everything_else(session, int(item["into"]), cid, item.get("filed") or {})
     for name_, ids in moved.items():
         table = tables.get(name_)
         if table is None:

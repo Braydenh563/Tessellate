@@ -41,11 +41,15 @@
     });
   }
 
+  async function askSpace(what) {
+    if (!spacesCache.length) await loadSpaces().catch(() => {});
+    return pickSpaceDialog(`Move ${what} to which space?`);
+  }
+
   async function batchMoveToSpace() {
     const ids = batchSelection();
     if (!ids.length) return;
-    if (!spacesCache.length) await loadSpaces().catch(() => {});
-    const space = await pickSpaceDialog(`Move ${batchNoun(ids)} to which space?`);
+    const space = await askSpace(batchNoun(ids));
     if (!space) return;
     if (await moveNotesToSpace(ids, space)) exitSelectMode();
   }
@@ -53,7 +57,9 @@
   //: The move itself, for the picker above and for a card carried onto a space in
   //: the switcher's menu (obj-carry.js): one request, one toast, one Undo. Null
   //: when it failed; the answer when it did (`moved` 0: all there already).
-  async function moveNotesToSpace(ids, space) {
+  async function moveNotesToSpace(ids, chosen = null) {
+    const space = chosen || (await askSpace(ids.length === 1 ? "this note" : batchNoun(ids)));
+    if (!space) return null;
     let moved;
     //: Out of a private space it asks once: keep it private (the default) or make it ordinary (INBOX 1727).
     const fromPrivate = spacesCache.find((s) => s.id === activeSpaceId())?.is_private && !space.is_private;
@@ -100,6 +106,54 @@
     };
     const action = pushUndo(`Moved ${batchNoun(ids)} to ${space.name}`, back, again);
     toastAction(`Moved ${moved.moved} to ${space.name}.`, "Undo", async () => {
+      settleUndoFromToast(action);
+      await back();
+    });
+    return moved;
+  }
+
+  //: **Anything but a note into another space** (L-general-4617), one or a selection of one kind (`moving_things.KINDS`).
+  //: The answer names everything that went, a document's pages and pictures too, so Undo sends each back where it was.
+  const THING_WORDS = { document: "document", media: "file", attachment: "file", recording: "recording", bookmark: "link", reminder: "reminder", contact: "contact", chat: "chat" };
+  async function moveThingsToSpace(kind, ids, after) {
+    const noun = THING_WORDS[kind];
+    const space = await askSpace(ids.length === 1 ? `this ${noun}` : nounCount(ids.length, noun));
+    if (!space) return null;
+    const send = (to, what, which, from, keep = true) => apiJson(`/spaces/${encodeURIComponent(to)}/move`, {
+      method: "POST",
+      headers: { "X-Workspace-ID": from },
+      body: JSON.stringify({ kind: what, ids: which, keep_private: keep }),
+    });
+    const fromPrivate = spacesCache.find((s) => s.id === activeSpaceId())?.is_private && !space.is_private;
+    //: Only a document and a contact can be private outside a private space.
+    const asks = fromPrivate && (kind === "document" || kind === "contact");
+    const keep = asks ? await privateSpaces("askKeep", ids.length === 1 ? `this ${noun}` : `these ${noun}s`) : true;
+    if (keep === null) return null;
+    let moved;
+    try {
+      moved = await send(space.id, kind, ids, activeSpaceId(), keep);
+    } catch (error) {
+      toast(error.message, true);
+      return null;
+    }
+    if (!moved.moved) {
+      toast(moved.held ? `${moved.held === 1 ? "It goes" : "They go"} with the note or document that has ${moved.held === 1 ? "it" : "them"}. Move that instead.` : `Already in ${space.name}.`, "info");
+      return moved;
+    }
+    const each = async (one) => {
+      for (const [what, rows] of Object.entries(moved.from)) await one(what, rows);
+      await after?.();
+    };
+    const back = () => each(async (what, rows) => {
+      const groups = new Map();
+      for (const [id, from] of Object.entries(rows)) groups.set(from, [...(groups.get(from) || []), Number(id)]);
+      for (const [from, group] of groups) await send(from, what, group, space.id);
+    });
+    const again = () => each((what, rows) => send(space.id, what, Object.keys(rows).map(Number), SPACE_ALL, keep));
+    await after?.();
+    const words = `Moved ${nounCount(moved.moved, noun)} to ${space.name}`;
+    const action = pushUndo(words, back, again);
+    toastAction(`${words}.`, "Undo", async () => {
       settleUndoFromToast(action);
       await back();
     });
@@ -237,5 +291,5 @@
       error.textContent = err.message;
     }
   }
-  Object.assign(window, { batchMoveToSpace, moveNotesToSpace, rmSpace });
+  Object.assign(window, { batchMoveToSpace, moveNotesToSpace, moveThingsToSpace, rmSpace });
 })();

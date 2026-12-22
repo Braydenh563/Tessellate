@@ -9,11 +9,12 @@ from datetime import datetime
 from sqlalchemy import Boolean, ForeignKey, Integer, Float, String, Text, UniqueConstraint, text as sql_text
 from sqlalchemy.orm import Mapped, mapped_column
 from tessellate.core.packed_payload import PackedJSON
+from tessellate.core.filed import Filed
 from tessellate.core.photo_marks import PhotoMarks
 from tessellate.core.database_base import Base, DateTime, PermanentIds, SealedJSON, SealedText, SealedTitle, WorkspaceMixin, stamp
 
 
-class Document(Base, WorkspaceMixin, PermanentIds):
+class Document(Filed, Base, WorkspaceMixin, PermanentIds):
     """A long-form document (the editor tab).
 
     Kept separate from Entry on purpose. A note is a captured thought, short,
@@ -56,13 +57,6 @@ class Document(Base, WorkspaceMixin, PermanentIds):
     #: In the recycle bin since then (WORLD_CLASS_PLAN 5 item 10); null is live.
     #: Hidden from every read by `_hide_binned`; a purge is the hard delete.
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
-    #: What a person files it under, as a note's own are (WORLD_CLASS_PLAN
-    #: decision 65, L-world-class-393): tags a JSON string array, the category
-    #: by id, properties a JSON object of name to text. Additive: "[]", null and
-    #: "{}" are what every older row reads, and the selection bars write them.
-    tags: Mapped[str] = mapped_column(Text, default="[]", server_default=sql_text("'[]'"))
-    category_id: Mapped[int | None] = mapped_column(ForeignKey("categories.id"), default=None)
-    properties: Mapped[str] = mapped_column(Text, default="{}", server_default=sql_text("'{}'"))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
@@ -287,7 +281,7 @@ class BinnedReading(Base):
     deleted_at: Mapped[datetime] = mapped_column(DateTime, default=stamp, index=True)
 
 
-class Recording(Base, WorkspaceMixin, PermanentIds):
+class Recording(Filed, Base, WorkspaceMixin, PermanentIds):
     """A recording is an object, not an attachment (WORLD_CLASS_PLAN "Audio
     in the notebook", decision 2): its own identity, opened on its own, and
     pointed at from any number of notes, like a board or a map.
@@ -506,7 +500,7 @@ class WhiteboardObject(Base, WorkspaceMixin, PermanentIds):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=stamp, onupdate=stamp)
 
 
-class MediaUpload(PhotoMarks, Base, WorkspaceMixin, PermanentIds):
+class MediaUpload(PhotoMarks, Filed, Base, WorkspaceMixin, PermanentIds):
     """Every file `/media/upload` has ever produced: an image pasted or
     dropped into a *note's* own markdown, unlike a whiteboard image object
     (`WhiteboardObject`), had no row tracking it at all: nothing could list
@@ -587,13 +581,6 @@ class MediaUpload(PhotoMarks, Base, WorkspaceMixin, PermanentIds):
     #: Library row, no search hit, no caption or reading job, until the person
     #: chooses Save to Library (`POST /media/{id}/library`), which clears this.
     board_only: Mapped[bool] = mapped_column(Boolean, default=False)
-    #: What a person files it under, as a note's own are (WORLD_CLASS_PLAN
-    #: decision 65, L-world-class-393): tags a JSON string array, the category
-    #: by id, properties a JSON object of name to text. Additive: "[]", null and
-    #: "{}" are what every older row reads, and the selection bars write them.
-    tags: Mapped[str] = mapped_column(Text, default="[]", server_default=sql_text("'[]'"))
-    category_id: Mapped[int | None] = mapped_column(ForeignKey("categories.id"), default=None)
-    properties: Mapped[str] = mapped_column(Text, default="{}", server_default=sql_text("'{}'"))
 
 
 class UserPreference(Base):

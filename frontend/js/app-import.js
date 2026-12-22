@@ -69,7 +69,7 @@
             const box = document.createElement("input");
             box.type = "checkbox";
             box.checked = true;
-            box.addEventListener("change", () => { choices.folders = box.checked; });
+            box.addEventListener("change", () => { choices.query = box.checked ? "" : "&folders=0"; });
             folders.append(box, "Use folder names as categories");
             tools.append(folders);
           }
@@ -207,7 +207,7 @@
     let batch = "";
     const drop = () => batch && api(`/import/app/batches/${batch}`, { method: "DELETE", silent: true }).catch(() => {});
     let left = [];
-    const choices = {};
+    const choices = { query: "" };
     try {
       setLabel(status, `ph:spin Reading ${spec.label}…`);
       batch = (await (await api.upload("/import/app/batches")).json()).batch;
@@ -242,7 +242,7 @@
     try {
       //: `api.upload` throws the server's own words on a refusal; the catch
       //: below shows them.
-      const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}${choices.folders === false ? "&folders=0" : ""}`, form);
+      const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}${choices.query}`, form);
       const body = await response.json().catch(() => ({}));
       const parts = [`Imported ${nounCount(body.imported, "note")} from ${spec.label}.`];
       if (body.already) parts.push(`${body.already} ${body.already === 1 ? "was" : "were"} already here.`);

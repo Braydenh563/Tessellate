@@ -206,19 +206,6 @@ function mediaRowKey(image) {
   return `${kind}:${image.id}`;
 }
 
-//: The one place that knows where each kind of row is deleted, so the tile's
-//: own Delete and the bulk bar cannot drift apart.
-function mediaRowDeleteEndpoint(image) {
-  if (image._isAttachment) return `/files/${image.id}`;
-  return `/media/${image.id}`;
-}
-
-//: A deleted Library file in the undo kit's shape (INBOX 898): the server kept
-//: its row and bytes under `gone.undo_token`.
-function libraryMediaBinItem(image, endpoint, gone) {
-  return { del: [endpoint, "DELETE"], restore: `${image._isAttachment ? "/files" : "/media"}/restore`, token: gone.undo_token };
-}
-
 //: What shows the Library's files, drawn again after a delete's Undo or Redo.
 const libraryMediaRepaint = (notesToo) => async () => {
   await renderLibraryImagesGallery();

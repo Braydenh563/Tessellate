@@ -1679,14 +1679,14 @@ TAIL_TOPICS.extend(
                 "in its properties, the type's fields it has not written yet show as empty rows, and a value you enter is written as one "
                 "line. Its Add icon and Add cover set an emoji or icon and a colour band, kept as icon: and cover: lines. "
                 "A lang property such as fr turns the spelling check off for a document, because only the English list is installed. "
-                "The notes filter asks about them: type:meeting, prop:status=open "
+                "The notes filter asks about them: status:open, effort:>2, type:meeting, prop:status=open "
                 '(a value with a space in quotes: prop:status="in progress") '
                 "(or prop:effort>2), links:[[Kiln plan]], rel:supports, "
                 'entity:"Sam Lee", with - before any of them to leave those out; '
                 "a bar over the list then shows the same notes as a Table, with "
                 "their properties as columns, or lit on the graph. The table's "
                 "last row rolls each column up over every match: Count, and Sum, "
-                "Min and Max for numbers, Earliest and Latest for dates. On the "
+                "Min and Max for numbers, Earliest and Latest for dates. The list's Sort has each property under By property. On the "
                 "graph, View, Colour, Note type paints each note by its type; a type's ⋮ in Note types has Colour to choose which, and Icon puts an emoji or icon beside its name."
             ),
             "badge": {"label": "Notes", "tab": "notes"},

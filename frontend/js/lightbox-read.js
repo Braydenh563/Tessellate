@@ -325,38 +325,31 @@
     return [...rows, ...beside];
   }
 
-  //: Rename and delete are the Library's to offer (`item.id`): taken from a note's picture, a delete would leave a hole
-  //: in the note being read.
+  //: Rename and delete, the card's own (media-acts.js), wherever the picture was opened from (L-general-4665): the delete
+  //: asks to take it out of the notes that show it, so the note being read is not left with a hole.
   function manageRows(lb, item) {
+    const row = () => ({ id: lb.mediaId(item) || item.attachmentId, original_name: item.ownName || item.filename || "this file", _isAttachment: !lb.mediaId(item) });
     //: The gallery behind the viewer, drawn again after a rename or a delete in it, and after their undo.
     const repaint = () => (typeof renderLibraryImagesGallery === "function" ? renderLibraryImagesGallery() : null);
     const rename = async () => {
-      const was = item.filename || "";
-      const next = await promptDialog("Rename this file", was, { confirmLabel: "Rename", required: true });
-      if (!next || next === was) return;
-      try {
-        const updated = await apiJson(`/media/${item.id}`, { method: "PUT", body: JSON.stringify({ original_name: next }) });
-        pushRequestUndo("Renamed an image", `/media/${item.id}`, "PUT", { original_name: was }, { original_name: updated.original_name }, repaint);
-        repaint();
-        item.filename = updated.original_name;
-        if (lb.overlay.isConnected) lb.renderInfo(lb.items[lb.index], true);
-      } catch (err) {
-        toast(err.message || voiceLine("failed", "rename that image"), true);
-      }
+      const file = row();
+      const next = await promptDialog("Rename this file", file.original_name, { confirmLabel: "Rename", required: true });
+      if (!next || next === file.original_name) return;
+      await lazyScript("/js/media-acts.js");
+      const name = await mediaRename(file, next, repaint);
+      if (!name) return;
+      repaint();
+      Object.assign(item, { filename: name, ownName: name });
+      if (lb.overlay.isConnected) lb.renderInfo(lb.items[lb.index], true);
     };
     const remove = async () => {
-      if (!(await confirmDialog(`Delete "${item.filename || "this image"}"?`))) return;
-      try {
-        const gone = await apiJson(`/media/${item.id}`, { method: "DELETE" });
-        pushTokenUndo(`Deleted “${item.filename || "an image"}”`, [{ del: [`/media/${item.id}`, "DELETE"], restore: "/media/restore", token: gone.undo_token }], repaint);
-        repaint();
-        const at = lb.items.indexOf(item);
-        if (at >= 0) lb.items.splice(at, 1);
-        if (!lb.items.length) lb.close();
-        else if (lb.overlay.isConnected) lb.show(Math.min(lb.index, lb.items.length - 1));
-      } catch (err) {
-        toast(err.message || voiceLine("failed", "delete that image"), true);
-      }
+      await lazyScript("/js/media-acts.js");
+      if (!(await mediaDelete(row(), repaint))) return;
+      repaint();
+      const at = lb.items.indexOf(item);
+      if (at >= 0) lb.items.splice(at, 1);
+      if (!lb.items.length) lb.close();
+      else if (lb.overlay.isConnected) lb.show(Math.min(lb.index, lb.items.length - 1));
     };
     return [
       { label: "ph:pencil-simple Rename", title: "Rename this file", group: "manage", run: rename },
@@ -371,7 +364,7 @@
     let moreMenu = null;
     lb.syncMoreMenu = (item) => {
       if (moreMenu?.querySelector('.kebab-opener[aria-expanded="true"]')) return;
-      const own = item.id && !item.kind;
+      const own = !item.kind && (lb.mediaId(item) || item.attachmentId);
       const rows = [
         ...fileRows(lb, item),
         ...(item.private ? lightboxPrivateMenu(item) : readRows(lb, item)),

@@ -10,6 +10,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Tags: a #tag typed while editing a note, in any editor, is a tag of that note, and deleting the word takes it off; before, only a new note read its words.
 - Import: a #tag in an imported note's words is a tag, not only the ones listed at its top.
 - Import: folders come in as categories. A note from Uni, Biology goes in "Uni/Biology", from a folder, a .zip, an Obsidian vault or Apple Notes; the list before you import shows each note's folder and can turn this off.
+- Tags, categories and properties put on a document, a picture, a file or a recording show on it, are found by search and by the Library's own boxes, and are a filter over the pictures and files.
+- Search and the Notes box: a property is a filter by its name (status:reading, rating:>3, -status:done), and Sort lists each property. cat: on its own finds every note in the category and those under it, not only the newest.
+- Spaces: Move to space is in the menu of every note, document, picture, file, recording, saved link, reminder, contact and chat, with Undo. Deleting a space and keeping its things keeps their categories.
+- Tags: renaming or merging a tag takes the tags nested under it, and the tag manager counts and opens everything that has a tag, not only notes.
+- Notes sidebar: Tags opens to the tags used most; categories named "Uni/Biology" sit under Uni, which folds; a category just made stays in sight while it is empty.
+- Pictures: Add to a note, and New note with this, in a picture's menu; the viewer renames and deletes any picture or file it opens.
 - The launcher, the loading window and the lock screen are a neutral charcoal or near white again, not navy; the accent is the bar and the button. The launcher is drawn at the screen's own resolution, so its text and corners are no longer blocky on a scaled display.
 - Library, Files: an open file sits beside the list again.
 - Reminders: Tab leaves the month beside the list instead of staying on its last button.

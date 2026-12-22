@@ -326,6 +326,7 @@ function bookmarkRow(bookmark) {
       { ...makeMenuItem("ph:pencil-simple Edit this bookmark", "Change the title, address, folder, tags or note", startEditing), group: "change" },
       { ...makeMenuItem("ph:palette Icon and colour", "Choose an icon and a highlight colour for this bookmark", () => LinkShelf.chooseBookmarkLook(bookmark, kind)), group: "change" },
       { ...makeMenuItem("ph:folder-simple Move to folder", "Move this bookmark to a folder", moveToGroup), group: "change" },
+      { ...filedMenu("bookmark", bookmark.id, renderBookmarks)[0], group: "change" },
       {
         ...makeMenuItem("ph:copy Copy address", "Copy the address to the clipboard", async () => {
           //: `copyToClipboard` flashes the button it is given, and a menu row is
