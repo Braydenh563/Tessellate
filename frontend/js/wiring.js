@@ -840,11 +840,9 @@ $("ai-status").addEventListener("keydown", (event) => {
 // The status bar (§36D). Every item goes somewhere: a count you cannot act on
 // is a number, and a number in permanent furniture is the decoration the
 // roadmap warned this bar would become if anything was added without a job.
-onSurface("notes", () => {
-  $("status-notes").addEventListener("click", () => {
-    switchTab("notes");
-    showNotesSection("browse"); // or you land on whichever sub-tab was last open
-  });
+$("status-notes").addEventListener("click", () => {
+  switchTab("notes");
+  showNotesSection("browse"); // or you land on whichever sub-tab was last open
 });
 $("status-reminders").addEventListener("click", () => switchTab("reminders"));
 //: A running job's slot opens Activity's Running tab, where it can stop

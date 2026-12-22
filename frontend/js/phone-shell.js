@@ -508,15 +508,13 @@ $("skip-link").addEventListener("click", (e) => {
 });
 //: Past the sidebar, the dock and the composer to the first row of the page's
 //: list (UX1: 51 Tabs from the composer to the first note).
-onSurface("notes", () => {
-  $("skip-to-list").addEventListener("click", (e) => {
-    e.preventDefault();
-    const page = $(`tab-${prefs.get("activeTab", null) || "notes"}`);
-    const rows = page?.querySelectorAll("#entry-list > li, .library-card .card-open, li[tabindex], tbody tr[tabindex]") || [];
-    const first = [...rows].find((el) => el.tabIndex >= 0 && el.checkVisibility?.() !== false);
-    //: The tab panel is the fallback: a heading is not focusable, so on chat, graph, timeline and reminders the link did nothing (audit 2026-12-21).
-    (first || page || $(`tab-btn-${prefs.get("activeTab", null) || "notes"}`))?.focus?.();
-  });
+$("skip-to-list").addEventListener("click", (e) => {
+  e.preventDefault();
+  const page = $(`tab-${prefs.get("activeTab", null) || "notes"}`);
+  const rows = page?.querySelectorAll("#entry-list > li, .library-card .card-open, li[tabindex], tbody tr[tabindex]") || [];
+  const first = [...rows].find((el) => el.tabIndex >= 0 && el.checkVisibility?.() !== false);
+  //: The tab panel is the fallback: a heading is not focusable, so on chat, graph, timeline and reminders the link did nothing (audit 2026-12-21).
+  (first || page || $(`tab-btn-${prefs.get("activeTab", null) || "notes"}`))?.focus?.();
 });
 initSelectionPopup();
 onSurface("notes", initEntryListKeyboardNav);

@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32607, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32608, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10334)
 
@@ -1045,45 +1045,45 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeNotePageIfGone` | frontend/js/phone-shell.js:972 |
-| `dockChatAttachments` | frontend/js/phone-shell.js:1083 |
-| `dockChatTools` | frontend/js/phone-shell.js:1141 |
-| `dockPhoneStatus` | frontend/js/phone-shell.js:828 |
-| `dockTabBar` | frontend/js/phone-shell.js:666 |
+| `closeNotePageIfGone` | frontend/js/phone-shell.js:970 |
+| `dockChatAttachments` | frontend/js/phone-shell.js:1081 |
+| `dockChatTools` | frontend/js/phone-shell.js:1139 |
+| `dockPhoneStatus` | frontend/js/phone-shell.js:826 |
+| `dockTabBar` | frontend/js/phone-shell.js:664 |
 | `emblemArt` | frontend/js/phone-shell.js:86 |
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1685 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1683 |
 | `focusTabPage` | frontend/js/phone-shell.js:384 |
-| `initBottomTabBar` | frontend/js/phone-shell.js:697 |
-| `initHeaderHeightToken` | frontend/js/phone-shell.js:555 |
-| `initKeyboardInset` | frontend/js/phone-shell.js:1600 |
-| `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:590 |
-| `initOcrPhonePage` | frontend/js/phone-shell.js:1041 |
-| `initPhoneChatRow` | frontend/js/phone-shell.js:1205 |
-| `initPhoneHeaderMore` | frontend/js/phone-shell.js:741 |
-| `initPhoneStatus` | frontend/js/phone-shell.js:864 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1711 |
-| `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:898 |
-| `ocrPhonePage` | frontend/js/phone-shell.js:1005 |
-| `openSheet` | frontend/js/phone-shell.js:1265 |
-| `phoneMoreDueCount` | frontend/js/phone-shell.js:1553 |
-| `phoneMoreRunCount` | frontend/js/phone-shell.js:1518 |
-| `phoneSheetDialogs` | frontend/js/phone-shell.js:1062 |
+| `initBottomTabBar` | frontend/js/phone-shell.js:695 |
+| `initHeaderHeightToken` | frontend/js/phone-shell.js:553 |
+| `initKeyboardInset` | frontend/js/phone-shell.js:1598 |
+| `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:588 |
+| `initOcrPhonePage` | frontend/js/phone-shell.js:1039 |
+| `initPhoneChatRow` | frontend/js/phone-shell.js:1203 |
+| `initPhoneHeaderMore` | frontend/js/phone-shell.js:739 |
+| `initPhoneStatus` | frontend/js/phone-shell.js:862 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1709 |
+| `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:896 |
+| `ocrPhonePage` | frontend/js/phone-shell.js:1003 |
+| `openSheet` | frontend/js/phone-shell.js:1263 |
+| `phoneMoreDueCount` | frontend/js/phone-shell.js:1551 |
+| `phoneMoreRunCount` | frontend/js/phone-shell.js:1516 |
+| `phoneSheetDialogs` | frontend/js/phone-shell.js:1060 |
 | `releaseDetachedEmblems` | frontend/js/phone-shell.js:168 |
 | `releaseEmblem` | frontend/js/phone-shell.js:151 |
 | `renderBrandLogo` | frontend/js/phone-shell.js:212 |
 | `renderEmblem` | frontend/js/phone-shell.js:174 |
 | `renderEmblemWhenShown` | frontend/js/phone-shell.js:249 |
-| `sheetOverOpener` | frontend/js/phone-shell.js:1217 |
+| `sheetOverOpener` | frontend/js/phone-shell.js:1215 |
 | `syncEmblemBusy` | frontend/js/phone-shell.js:122 |
-| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1562 |
-| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1527 |
+| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1560 |
+| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1525 |
 | `tabFromTop` | frontend/js/phone-shell.js:485 |
 | `tabPageScroller` | frontend/js/phone-shell.js:400 |
 | `watchEmblemVisibility` | frontend/js/phone-shell.js:16 |
-| `watchStatusBarIdle` | frontend/js/phone-shell.js:810 |
+| `watchStatusBarIdle` | frontend/js/phone-shell.js:808 |
 
 ### frontend/js/wiring.js (33)
 
@@ -1091,9 +1091,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `askAtlasAbout` | frontend/js/wiring.js:133 |
 | `chatRecallStep` | frontend/js/wiring.js:670 |
-| `clearDueNudges` | frontend/js/wiring.js:1367 |
+| `clearDueNudges` | frontend/js/wiring.js:1365 |
 | `closeGlobalFind` | frontend/js/wiring.js:550 |
-| `copyWebLink` | frontend/js/wiring.js:1332 |
+| `copyWebLink` | frontend/js/wiring.js:1330 |
 | `dashboardGreetingPersona` | frontend/js/wiring.js:795 |
 | `escapeForFind` | frontend/js/wiring.js:328 |
 | `globalFindClearHighlights` | frontend/js/wiring.js:380 |
@@ -1101,27 +1101,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `globalFindShowActive` | frontend/js/wiring.js:463 |
 | `globalFindStep` | frontend/js/wiring.js:476 |
 | `globalFindWalkableRoot` | frontend/js/wiring.js:361 |
-| `initGraphOptionFolds` | frontend/js/wiring.js:897 |
+| `initGraphOptionFolds` | frontend/js/wiring.js:895 |
 | `initHelpToggles` | frontend/js/wiring.js:144 |
 | `noteSourceOn` | frontend/js/wiring.js:747 |
-| `nudgeDueShown` | frontend/js/wiring.js:1371 |
+| `nudgeDueShown` | frontend/js/wiring.js:1369 |
 | `openGlobalFind` | frontend/js/wiring.js:482 |
-| `openReminderCompose` | frontend/js/wiring.js:1349 |
-| `openWebPageExternally` | frontend/js/wiring.js:1327 |
+| `openReminderCompose` | frontend/js/wiring.js:1347 |
+| `openWebPageExternally` | frontend/js/wiring.js:1325 |
 | `paintDashboardPersonaMark` | frontend/js/wiring.js:804 |
 | `reflectOnlineState` | frontend/js/wiring.js:16 |
 | `renameCurrentConversation` | frontend/js/wiring.js:620 |
-| `renderPlanToggle` | frontend/js/wiring.js:1172 |
-| `setFullscreenSurface` | frontend/js/wiring.js:997 |
-| `setGraphOptionsOpen` | frontend/js/wiring.js:918 |
+| `renderPlanToggle` | frontend/js/wiring.js:1170 |
+| `setFullscreenSurface` | frontend/js/wiring.js:995 |
+| `setGraphOptionsOpen` | frontend/js/wiring.js:916 |
 | `setNoteSource` | frontend/js/wiring.js:765 |
 | `settingsSectionContaining` | frontend/js/wiring.js:374 |
-| `startNewNote` | frontend/js/wiring.js:1057 |
+| `startNewNote` | frontend/js/wiring.js:1055 |
 | `syncNoteSourceButtons` | frontend/js/wiring.js:755 |
-| `timelineSelectableRows` | frontend/js/wiring.js:1115 |
-| `toggleSelectAllRows` | frontend/js/wiring.js:1099 |
-| `toggleWebSearch` | frontend/js/wiring.js:1207 |
-| `watchFullscreenSurface` | frontend/js/wiring.js:1003 |
+| `timelineSelectableRows` | frontend/js/wiring.js:1113 |
+| `toggleSelectAllRows` | frontend/js/wiring.js:1097 |
+| `toggleWebSearch` | frontend/js/wiring.js:1205 |
+| `watchFullscreenSurface` | frontend/js/wiring.js:1001 |
 
 ### frontend/js/app-fullscreen.js (5)
 
@@ -1417,7 +1417,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `dashActionRow` | frontend/js/dashboard-focus.js:606 |
+| `dashActionRow` | frontend/js/dashboard-focus.js:605 |
 | `focusChime` | frontend/js/dashboard-focus.js:344 |
 | `focusRing` | frontend/js/dashboard-focus.js:278 |
 | `focusStep` | frontend/js/dashboard-focus.js:418 |
@@ -40087,7 +40087,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32607)
+## Tests (32608)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44368,7 +44368,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_surface_hook_upward.py | 3 |
 | tests/test_surface_idle_park.py | 3 |
 | tests/test_surface_park_listeners.py | 6 |
-| tests/test_surface_scripts.py | 13 |
+| tests/test_surface_scripts.py | 14 |
 | tests/test_surface_template_budget.py | 3 |
 | tests/test_surface_templates.py | 11 |
 | tests/test_surface_warm_fetch_1630.py | 2 |
