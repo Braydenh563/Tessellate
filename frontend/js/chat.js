@@ -355,7 +355,7 @@ function renderChatEmptyState() {
     helpText.textContent =
       `${aiName} answers from your saved notes and shows the notes behind each ` +
       "answer; an empty chat greets you with what is due today or your newest note. In Agent mode it can also create, tag, link and organise notes " +
-      "for you, and asks before changing a note. The Librarian mode only reads and answers; Agent mode with no model uses the app's own tools (the time, sums, counts, notes on a topic), and the Needle extra picks a tool for the rest. Attach adds a note, a document, a file or an image. Chat options holds private chat, the persona's instructions and search sensitivity.";
+      "for you, and asks before changing a note. Ask only reads and answers. Agent needs a model; with none, only the Needle extra turns it on, for the app's own tools (the time, sums, counts, notes on a topic). Attach adds a note, a document, a file or an image. Chat options holds private chat, the persona's instructions and search sensitivity.";
   }
   //: The persona's own line and one fact from the notebook (L-chat-773), held a line high so nothing moves
   //: when `/chat/welcome` answers; gone when it has nothing to say (an empty notebook's starters say it).
