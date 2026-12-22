@@ -1768,7 +1768,7 @@ MORE_TOPICS.append({
     ),
     "body": (
         "A document can sit under another one.\n"
-        "## Make and move\n- A document's ... menu has Duplicate, New sub-page, Move under, Tags, Move to category and Move to bin: in the Library's lists, the editor's list, and under This document on the open page.\n- On an open document Ctrl+P opens Print or export. Ctrl+click or middle-click a [[link]] opens it in its own window.\n"
+        "## Make and move\n- A document's ... menu has Duplicate, New sub-page, Move under, Tags, Move to category and Move to bin.\n- It is the same in the Library's lists, the editor's list, and under This document on the open page.\n- On an open document Ctrl+P opens Print or export. Ctrl+click or middle-click a [[link]] opens it in its own window.\n"
         "- Duplicate makes a copy beside it, \"(copy)\" on its title. New sub-page opens a new document under it.\n"
         "- Move under picks a parent, and Move to the top level takes it out again.\n"
         "- In a document, type /subpage: it makes a sub-page and puts a link to it where you typed.\n"

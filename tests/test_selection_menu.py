@@ -146,7 +146,7 @@ def test_every_shortcut_has_something_to_run():
     ids = re.findall(r"^\s{2}(\w+):\s*\{ keys:", defaults, flags=re.M)
     assert len(ids) >= 17, ids
 
-    actions = source.split("function runShortcut(id) {")[1].split("\n  actions[id]")[0]
+    actions = source.split("function runShortcut(id")[1].split("\n  actions[id]")[0]
     for name in ids:
         assert re.search(rf"\b{name}[,:]", actions), f"{name} has no action"
 
