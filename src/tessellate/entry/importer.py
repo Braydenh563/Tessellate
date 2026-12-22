@@ -12,7 +12,7 @@ import importlib.util
 import re
 from pathlib import Path
 
-from tessellate.core import parse_guard
+from tessellate.core import parse_guard, textdecode
 
 INSTALL_HINT = (
     "Importing documents needs an add-on that isn't installed yet. Install "
@@ -51,7 +51,7 @@ def convert_to_markdown(path: Path) -> str:
     when the file hung, crashed or overfilled the reader's child process
     (L-world-class-321)."""
     if path.suffix.lower() in PLAIN_SUFFIXES:
-        return path.read_text(encoding="utf-8", errors="replace").strip()
+        return textdecode.decode(path.read_bytes())[0].strip()
     if not markitdown_available():
         raise RuntimeError(INSTALL_HINT)
     from markitdown import MarkItDown  # imported only when present
@@ -81,18 +81,13 @@ def split_into_sections(text: str) -> list[str]:
 
 
 def read_markdown_upload(file, limit: int) -> tuple[str, str, str]:  # noqa: ANN001  # a Starlette UploadFile
-    """(name, text, why it is refused): a file over `limit` bytes, one that is not UTF-8 and one holding a NUL
+    """(name, text, why it is refused): a file over `limit` bytes and one that is not text, holding a NUL
     (binary; a note's text refuses it, `schemas.not_blank`: L-general-1120) are passed over."""
     raw = file.file.read(limit + 1)
     name = file.filename or "note.md"
     if len(raw) > limit:
         return name, "", "larger than 1 MB"
-    #: A UTF-16 file with its BOM (older Windows Notepad's save) is text, not binary (deep audit N-12).
-    codec = "utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8"
-    try:
-        text = raw.decode(codec)
-    except UnicodeDecodeError:
-        return name, "", "not a text file"
+    text = textdecode.decode(raw)[0]
     if "\x00" in text:
         return name, "", "not a text file"
     from tessellate.api.schemas import MAX_NOTE_CONTENT  # lazy: api imports this module

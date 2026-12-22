@@ -738,7 +738,7 @@ def import_document(
     if suffix in docview.HTML_SUFFIXES and viewed.text.strip():
         #: The page is source to the viewer (the code limit) but prose once converted: kept to the prose view.
         converted, cut = docview._clip(docview.html_to_markdown(viewed.text))  # noqa: SLF001
-        viewed = docview.ViewedFile(text=converted, kind="markdown", source="converted", truncated=viewed.truncated or cut)
+        viewed = docview.ViewedFile(text=converted, kind="markdown", source="converted", truncated=viewed.truncated or cut, encoding=viewed.encoding)
 
     if not viewed.text.strip():
         # The extractor's own message says *why*, a scan with no text layer
@@ -773,6 +773,8 @@ def import_document(
     return {
         **_full(document, session),
         "truncated": viewed.truncated,
+        "encoding_note": "Read as Windows-1252, as older Windows apps save text. Check the accents."
+        if viewed.encoding == "windows-1252" else "",
         "kept_chars": docview.MAX_VIEW_CHARS if viewed.source == "converted" else docview.view_limit(suffix),
     }
 
