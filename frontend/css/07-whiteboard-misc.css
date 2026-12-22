@@ -10073,8 +10073,11 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
    `--motion-base`, so loading is never shown raw. Opacity only. The page's
    direct children are named (`.tab-part`, set by `tabPlaceholder`): `> :not()`
    or `> *` here makes each change of the page's class restyle its whole
-   subtree (582 elements, 21ms at 4x CPU on Library: L-general-780). */
-:where(.tab-loading, .tab-revealing) {
+   subtree (582 elements, 21ms at 4x CPU on Library: L-general-780). Not the
+   board: `#wb-canvas-view` has no height of its own, its toolbars stand in
+   `#library-view-whiteboard`, and as their box it held them at the top of the
+   page until the fade was over (y 9, then 808). */
+:where(.tab-loading, .tab-revealing):where(:not(#wb-canvas-view)) {
   position: relative;
 }
 

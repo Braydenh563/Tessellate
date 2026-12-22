@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- "Open the whiteboard" (Ctrl+Shift+B, or your own key) opens the Library's boards; it showed an empty page.
+- A file made just after the Library opens is in the list and in the open tabs at once.
+- A board's and a map's toolbars no longer start at the top of the page while it loads.
 - A sub-page's trail in the document head shows the whole focus ring on each parent.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".

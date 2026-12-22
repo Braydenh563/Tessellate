@@ -12,7 +12,8 @@ test("a reminder typed in plain words gets a due time, survives a reload, and ca
   const errors = watchErrors(page);
   await openApp(page);
   await openTab(page, "reminders");
-  const who = `Sam ${Date.now() % 10000}`;
+  // Five figures: four can be a clock time ("Sam 2109"), and the box then rightly asks whether it is one.
+  const who = `Sam ${70000 + (Date.now() % 10000)}`;
   await page.click("#reminder-magic");
   await page.keyboard.insertText(`call ${who} tomorrow evening`);
   await page.click("#reminder-magic-add");

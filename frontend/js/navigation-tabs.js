@@ -148,19 +148,24 @@ function focusArrivingPage(name) {
 }
 
 //: **A tab's data is asked for with the press** on its first visit, beside the code that draws it and not after it:
-//: the loader takes the answer once (`take`). The Library's is `apiJson`'s own short cache.
+//: the loader takes the answer once (`take`). It waits in `apiJson`'s own cache, so a write throws it away there too: one left
+//: untaken was handed out as the list much later, and a file made meanwhile was missing from it and from the open tabs.
 function tabFirstRead(name) {
   const read = name === "graph" ? fetchDashGraph(true) : name === "documents" ? apiPagedList("/documents", DOCUMENTS_PAGE_SIZE) : name === "library" ? apiJson("/library", { cacheMs: 60_000 }) : name.startsWith("board:") && apiJson(`/whiteboard/?board_id=${name.slice(6)}`);
-  if (read) read.catch(() => {});
-  tabFirstRead[name] = read;
+  if (!read) return;
+  read.catch(() => {});
+  _apiCache.set(`first:${name}`, read);
 }
+tabFirstRead.peek = (name) => _apiCache.get(`first:${name}`);
 tabFirstRead.take = (name, ask) => {
-  const read = tabFirstRead[name];
-  tabFirstRead[name] = null;
+  const read = tabFirstRead.peek(name);
+  _apiCache.delete(`first:${name}`);
   return read || ask?.();
 };
 
 async function switchTab(name) {
+  //: Boards are a page of the Library, with no tab of their own: "Open the whiteboard" still says the old name.
+  if (name === "whiteboard") return switchTab("library").then(() => document.querySelector('#library-subtabs [data-target="library-view-whiteboard"]')?.click());
   if (!(await confirmLeavingUnsavedWork(name))) return;
   surfaceBuild(name);
   SURFACES.idleArm();
