@@ -295,7 +295,7 @@
       const field = event.target;
       if (field.type === "search" && field.value) {
         field.value = "";
-        return field.dispatchEvent(new Event("input", { bubbles: true }));
+        return field.dispatchEvent(new Event("input"));
       }
       close(open);
     }, true);

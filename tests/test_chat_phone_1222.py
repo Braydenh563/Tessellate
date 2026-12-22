@@ -144,3 +144,15 @@ const escape = () => on.keydown({{ key: "Escape", target, stopPropagation() {{}}
 escape(); escape();
 console.log(JSON.stringify(did));""")
     assert got == ["input:", "shut"]
+
+
+def test_a_folder_with_one_chat_is_asked_about_in_the_singular():
+    """It read "It holds 1 chat. They stay in your list". Runs the page's own code in node with stubs."""
+    ask = re.search(r"^  async function deleteChoice\(.*?^  \}", _read("chat-folders.js"), re.S | re.M).group(0)
+    got = _node(f"""const said = [];
+const confirmDialog = async (text) => (said.push(text), {{ ok: false }});
+const plural = (n, one, many) => `${{n}} ${{n === 1 ? one : many}}`;
+{ask}
+(async () => {{ await deleteChoice("Trips", 1); await deleteChoice("Trips", 2); console.log(JSON.stringify(said)); }})();""")
+    assert "It holds 1 chat. It stays in your list unless you delete it too." in got[0]
+    assert "It holds 2 chats. They stay in your list unless you delete them too." in got[1]
