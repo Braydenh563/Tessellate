@@ -291,6 +291,8 @@
   //: copied whole is a new group, and a shape moves by its path, not its x/y
   //: (see `wbTransformPathD`: a sketch's own x/y do not place it).
   async function wbCreateCopies(items, dx, dy, noComments = false) {
+    //: An Alt-drag of only topics or note cards leaves nothing to copy: an empty paste is a 422 and an error toast.
+    if (!items.length) return [];
     if (items.length > WB_PASTE_MAX) {
       //: A notice, not a fault: nothing broke, so the toast offers no report.
       toast(`Paste up to ${WB_PASTE_MAX} items at a time. Select fewer and try again.`, "info", { exempt: true });

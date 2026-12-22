@@ -62,7 +62,7 @@ async function offerToCreateWikiTarget(name) {
       editorDocumentCache = [...(editorDocumentCache || []), doc];
       offerCreateUndo(doc);
       toast(voiceLine("done", `Created “${wanted}”`));
-      openDocument(doc.id);
+      openDocumentFromNote(doc.id);
     }
   } catch (error) {
     toast(error.message || voiceLine("failed", "create that"), true);
