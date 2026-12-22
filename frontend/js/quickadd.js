@@ -374,7 +374,8 @@
     //: Unsure (two readings of the same words): asked once, then Enter takes the chips as shown.
     if (slots.due) return state.reading.band === "unsure" && state.reading.question && !state.answered && state.reading.slots?.due_at !== null ? state.reading.question : "";
     if (state.reading.question && !slots.date && !slots.time) return state.reading.question;
-    if (slots.date || slots.first) return `What time on ${qaDayWords(slots.date || slots.first)}?`;
+    //: A day with no time is not a question: `qaAssume` gives it the usual hour and the row says so (L-general-4671).
+    if (slots.date || slots.first) return "";
     if (slots.time) return `Which day, at ${slots.time}?`;
     return "Remind you when? Add a day or a time, like “friday 9am”.";
   }
@@ -404,29 +405,15 @@
     return true;
   }
 
-  //: **A day asked its time stays asked** (dog2 item 7; CHAT_PLAN decision 50). The day is held on the field; an answer that
-  //: is only a time (“5pm”) joins it, and a different phrase that replaces it is told what was left out, never silently dropped.
-  function qaHold(field, slots, text) {
-    const state = qaFields.get(field);
-    if (!state) return;
-    const date = slots.date || slots.first;
-    state.held = date && !slots.time && !slots.ask ? { title: slots.title, date, recurring: slots.recurring, text } : null;
-  }
-
-  function qaResume(field, slots, text) {
-    const state = qaFields.get(field);
-    const held = state?.held;
-    if (!held || !slots || text === held.text) return slots;
-    state.held = null;
-    //: Only a time was said (a recurrence names its own day, L-ui-modernisation-415): the reading's day is a guess, the held day is not. A line with a question of its own is no answer.
-    const said = qaSpans(state).map((span) => span.kind);
-    if (slots.time && !slots.ask && !slots.seconds && !slots.recurring && !said.some((kind) => ["date", "datetime", "recurrence"].includes(kind))) {
-      const joined = { ...slots, date: held.date, recurring: held.recurring, title: /^(at )?\d{1,2}(:\d{2})?\s*(am|pm)?$/i.test(slots.title) ? held.title : slots.title || held.title, joined: true };
-      joined.due = qaDue(joined);
-      return joined;
-    }
-    if (slots.title !== held.title) toast(`Left out “${held.text}”: it had no time. Type it again with one to keep it.`, "info");
-    return slots;
+  //: **A day with no time is saved at once** (L-general-4671): at the hour the person acts on reminders
+  //: (Settings, What it knows about you, "Reminder time"), else 9:00; a time today already gone is an hour from now.
+  async function qaAssume(slots) {
+    const day = slots?.date || slots?.first;
+    if (!day || slots.due || slots.ask || slots.time) return slots;
+    const { hours } = await apiJson("/adapt/reminder-hours", { silent: true }).catch(() => ({}));
+    const due = new Date(`${day}T${String(hours?.[0] ?? 9).padStart(2, "0")}:00:00`);
+    if (due < Date.now()) due.setTime(Math.min(Date.now() + 3600000, new Date(due).setHours(23, 59)));
+    return { ...slots, due, assumed: true };
   }
 
   function quickAddClear(field) {
@@ -441,7 +428,6 @@
     state.on.clear();
     state.edits = null;
     state.answered = false;
-    state.held = null;
     for (const old of state.row.querySelectorAll(".qa-chip, .qa-chip-edit, .qa-chip-add, .qa-chip-host")) old.remove();
     qaSetAsk(state, "");
   }
@@ -462,9 +448,8 @@
     }
     status.classList.remove("error");
     quickAddAttach(input, "reminder", { after: input });
-    const slots = qaResume(input, await quickAddSlots(input), text);
-    if (slots && !slots.joined && quickAddAsk(input, true)) {
-      qaHold(input, slots, text);
+    const slots = await qaAssume(await quickAddSlots(input));
+    if (slots && quickAddAsk(input, true)) {
       //: The question is said once, in the chips' own status line (W28).
       status.textContent = "";
       return;
@@ -481,7 +466,8 @@
       quickAddClear(input);
       reminderFormClear(); // the form's own error is about words no longer there (L-ui-modernisation-447)
       reminderMadeUndo(reminder);
-      status.textContent = `Added ${reminderMadeUndo.says(reminder)}. Edit ${reminder.also ? "them" : "it"} below if needed.`;
+      loadReminders.assumed.mark(reminder, slots);
+      status.textContent = `Added ${reminderMadeUndo.says(reminder)}. ${slots?.assumed ? "The time was assumed: change it on the row." : `Edit ${reminder.also ? "them" : "it"} below if needed.`}`;
       if (reminder.duplicate) toast(`You already had “${reminder.text}” at that time, so there are now two.`, "info");
       askNotificationPermission();
       loadReminders();
@@ -527,13 +513,18 @@
     }
   }
 
+  //: The form's reading, a day with no time given the usual hour unless the fields were set by hand.
+  async function qaFormSlots(slots) {
+    return $("reminder-compose").dataset.dueByHand ? slots : qaAssume(slots);
+  }
+
   async function reminderComposeAddOnce() {
     reminderFormClear();
     const box = $("reminder-text");
     let text = box.value.trim();
     let due = $("reminder-due").value;
     let recurring = $("reminder-recurring").value;
-    const slots = text ? await quickAddSlots(box).catch(() => null) : null;
+    const slots = text ? await qaFormSlots(await quickAddSlots(box).catch(() => null)) : null;
     if (quickAddAttach.edit?.formAsks(slots) && quickAddAsk(box, true)) return box.focus();
     if (slots?.both && !$("reminder-compose").dataset.dueByHand) return quickAddAttach.edit.addBoth(text, reminderComposeDone, reminderFormError);
     if (slots?.title && !slots.ask && (slots.due || slots.date || slots.recurring)) {
@@ -544,7 +535,8 @@
     if (!text || !due) return reminderFormError(text ? "Pick a due time for this reminder." : "Write what to be reminded of.", text ? "reminder-date" : "reminder-text");
     try {
       await lazyScript("/js/reminder-edit.js");
-      await addReminder(text, due, null, { priority: $("reminder-priority").value, recurring, detail: snoozeReminderTo.event.detail(), event: $("reminder-is-event").checked ? snoozeReminderTo.event.fields(due) : null });
+      const made = await addReminder(text, due, null, { priority: $("reminder-priority").value, recurring, detail: snoozeReminderTo.event.detail(), event: $("reminder-is-event").checked ? snoozeReminderTo.event.fields(due) : null });
+      loadReminders.assumed.mark(made, slots);
     } catch (error) {
       return reminderFormError(error.message, "reminder-date");
     }
@@ -638,7 +630,8 @@
     return null;
   }
 
-  async function qaPaletteRemind(text, slots) {
+  async function qaPaletteRemind(text, said) {
+    const slots = await qaAssume(said);
     if (!slots.due || slots.reading.band === "unsure") {
       await switchTab("reminders");
       openReminderCompose();
@@ -656,6 +649,7 @@
         body: JSON.stringify({ text: slots.title || text, due_at: slots.due.toISOString(), priority: slots.priority || "normal", recurring: slots.recurring || "none", alert_minutes: slots.alert }),
       });
       askNotificationPermission();
+      loadReminders.assumed.mark(reminder, slots);
       loadReminders();
       reminderMadeUndo(reminder);
       toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}.`, "Go to it", () => flashReminder(reminder.id), { go: { open: "reminder", id: reminder.id } });

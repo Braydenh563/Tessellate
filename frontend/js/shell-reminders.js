@@ -1204,6 +1204,23 @@ let editingReminderId = null;
 //: Lazy acts (reminder-triage.js) arrive as events, so the file adds no global names.
 loadReminders.act = (name, detail) => lazyScript("/js/reminder-triage.js").then(() => document.dispatchEvent(new CustomEvent(`reminders:${name}`, { detail })));
 
+//: A tick on a reminder, from its row or the home widget (L-general-4674): one act, one Undo.
+loadReminders.tick = async (reminder, checkbox) => {
+  const before = { due_at: reminder.due_at, done: reminder.done };
+  //: A repeating one rolls on to its next time instead (reminder-edit.js).
+  if (checkbox.checked && reminder.recurring && reminder.recurring !== "none") return lazyScript("/js/reminder-edit.js").then(() => loadReminders.roll(reminder, before));
+  if (await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked }, checkbox.checked ? voiceLine("done", "Reminder done") : "").catch((e) => ((checkbox.checked = reminder.done), toast(e.message, true), false)) === false) return;
+  //: A reminder ticked off: Atlas looks proud (INBOX 742).
+  if (checkbox.checked) {
+    atlasOn("done");
+    reminder.entry_id && loadReminders.act("outcome", reminder);
+  }
+};
+
+//: The reminders whose time was assumed (quickadd.js `qaAssume`), by the time they were given: a time changed since is the person's own.
+loadReminders.assumed = (reminder) => JSON.parse(prefs.get("assumedTimes") || "{}")[reminder.id] === reminder.due_at;
+loadReminders.assumed.mark = (made, slots) => slots?.assumed && made?.id && prefs.set("assumedTimes", JSON.stringify({ ...JSON.parse(prefs.get("assumedTimes") || "{}"), [made.id]: made.due_at }));
+
 function reminderItem(reminder, label) {
   const li = document.createElement("li");
   li.dataset.id = reminder.id; // flashReminder's own hook, same shape as #entry-list's data-id
@@ -1227,17 +1244,7 @@ function reminderItem(reminder, label) {
   checkbox.checked = reminder.done;
   checkbox.title = reminder.done ? "Reopen" : "Mark done";
   checkbox.setAttribute("aria-label", `${reminder.done ? "Reopen" : "Mark done"}: ${reminder.text || "this reminder"}`);
-  checkbox.addEventListener("change", async () => {
-    const before = { due_at: reminder.due_at, done: reminder.done };
-    //: A repeating one rolls on to its next time instead (reminder-edit.js).
-    if (checkbox.checked && reminder.recurring && reminder.recurring !== "none") return lazyScript("/js/reminder-edit.js").then(() => loadReminders.roll(reminder, before));
-    if (await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked }, checkbox.checked ? voiceLine("done", "Reminder done") : "").catch((e) => ((checkbox.checked = reminder.done), toast(e.message, true), false)) === false) return;
-    //: A reminder ticked off: Atlas looks proud (INBOX 742).
-    if (checkbox.checked) {
-      atlasOn("done");
-      reminder.entry_id && loadReminders.act("outcome", reminder);
-    }
-  });
+  checkbox.addEventListener("change", () => loadReminders.tick(reminder, checkbox));
   row.appendChild(checkbox);
 
   const text = document.createElement("span");
@@ -1283,6 +1290,8 @@ function reminderItem(reminder, label) {
     noteChip.title = target.label.replace(/^ph:\S+ /, "");
     facts.appendChild(noteChip);
   }
+  if (!reminder.done && loadReminders.assumed(reminder)) facts.appendChild(chip("ph:clock Time assumed · change", "link", () => edit()));
+  text.addEventListener("dblclick", () => edit()); // the words open Edit (L-general-4680)
   const main = document.createElement("div");
   main.className = "reminder-main";
   main.append(text, facts);
@@ -1321,6 +1330,7 @@ function reminderItem(reminder, label) {
     );
   }
   menuItems.push({ label: "ph:pencil-simple Edit", run: edit, group: "edit" });
+  menuItems.push({ label: "ph:check-square-offset Select", title: "Pick several (Ctrl+click)", run: () => lazyScript("/js/row-select.js").then(() => document.dispatchEvent(new CustomEvent("rows:select", { detail: li }))), group: "edit" });
   menuItems.push(
     { label: "ph:copy-simple Duplicate", run: () => lazyScript("/js/reminder-edit.js").then(() => loadReminders.duplicate(reminder)), group: "edit" },
     { label: "ph:chat-circle Ask Atlas about this", run: () => askAtlasAboutThing("reminder", reminder.text), group: "go" },
@@ -1621,6 +1631,7 @@ function defaultDueValue() {
 //: reminder in this space, one file. The menu closes first so the save
 //: dialog (or the desktop's saved-to toast) is not drawn under it.
 onSurface("reminders", () => {
+  lazyScript("/js/row-select.js"); // Ctrl or Shift+click picks several rows
   $("reminders-export-ics").addEventListener("click", () => {
     $("reminders-more-menu").removeAttribute("open");
     downloadFromApi("/reminders/export.ics", "tessellate-reminders.ics");

@@ -21,6 +21,7 @@
     ["Ctrl C", "Copy the focused card; pasting then attaches it in the chat box or places it on a board"],
     ["Left / Right / Up / Down / Home / End", "Move between the Library's cards and rows, and the Web results"],
     ["Shift click", "Tick every row between this one and the last you ticked"],
+    ["Ctrl click / Ctrl Space", "Pick a task, goal line or reminder; Shift click picks the run, then Done, Move or Delete"],
   ];
 
   function renderFixedKeys(list) {

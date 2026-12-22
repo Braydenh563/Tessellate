@@ -129,6 +129,7 @@ const ROW_MENU_HOSTS = [
   ".doc-snippet-item",
   //: A row with its own ⋯ joins here (tests/test_row_menu_hosts_l103.py).
   "#reminder-groups li",
+  ".task-row",
   ".skill-card",
   ".manage-cat-row",
   ".recording-row",

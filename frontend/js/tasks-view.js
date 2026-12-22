@@ -59,8 +59,19 @@
     return !task.done && (tasksView.show === "someday" ? someday : !someday);
   }
 
+  //: The box's words against the task's own (L-general-4679); a parent of a match is kept by `shown`.
+  const found = (task) => !tasksView.find || task.text.toLowerCase().includes(tasksView.find);
+
+  //: "As written" is the note's order. A due time, else the day in the words; no day goes last.
+  const RANK = { high: 0, normal: 1, low: 2 };
+  const SORTS = { due: (task) => task.due_at || task.due_day || "9999", priority: (task) => RANK[task.priority] ?? 1 };
+  function sorted(tasks) {
+    const key = SORTS[prefs.get("tasks-sort", "note")];
+    return key ? [...tasks].sort((a, b) => (key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0)) : tasks;
+  }
+
   function shown(task, parked) {
-    return inView(task, parked) || task.children.some((child) => shown(child, parked));
+    return (inView(task, parked) && found(task)) || task.children.some((child) => shown(child, parked));
   }
 
   const part = (tag, className, text = "") => evidenceSpan(className, text, tag);
@@ -165,6 +176,7 @@
       [
         { label: "ph:pencil-simple Details", run: () => openDetails(project, task), group: "task" },
         { label: "ph:plus Add a sub-task", run: () => addUnder(project, task), group: "task" },
+        { label: "ph:check-square-offset Select", title: "Pick several (Ctrl+click)", run: () => document.dispatchEvent(new CustomEvent("rows:select", { detail: li })), group: "order" },
         ...(task.done || task.due_at ? [] : [{ label: "ph:bell Remind me", run: () => remind(project, task), group: "task" }]),
         ...(task.done ? [] : [task.someday
           ? { label: "ph:arrow-u-up-left Bring back", title: "Back to the open list", run: () => change(() => send(project, "/someday", { ...named(task), someday: false }, "Brought a task back"), "bring that back"), group: "task" }
@@ -423,7 +435,7 @@
     if (kids.length) {
       const list = document.createElement("ul");
       list.className = "goal-items task-children";
-      list.append(...kids.map((child) => taskRow(project, child)));
+      list.append(...sorted(kids).map((child) => taskRow(project, child)));
       li.append(list);
     }
     return li;
@@ -479,6 +491,24 @@
     }, "add that");
   }
 
+  //: One task per pasted line, one Undo for the lot (L-general-4676): the note as it was, and as it is after.
+  async function addLines(project, lines) {
+    await change(async () => {
+      let rest = lines;
+      let before = null;
+      if (await ensureNote(project, rest[0])) rest = rest.slice(1);
+      let saved = null;
+      for (const text of rest) {
+        saved = await apiJson(`/note-tasks/${project.entry_id}/add`, { method: "POST", body: JSON.stringify({ text }) });
+        before ??= saved.before;
+      }
+      if (!saved) return;
+      const said = `Added ${nounCount(lines.length, "task")}`;
+      const action = await pushEntriesPutUndo(said, [{ id: project.entry_id, before: { content: before }, after: { content: saved.content } }], loadTasks);
+      offerUndo.shown(action, `${said}.`);
+    }, "add those");
+  }
+
   //: The add line is the shared one (list-kit.js) with the app's quick-add chips in it: day, time and priority, read from the words or chosen, and a repeat as the words say it. The Inbox's field stands at rest.
   function addLine(project) {
     return listAddLine({
@@ -486,6 +516,7 @@
       ariaLabel: `Add a task to ${project.title}`,
       key: `task-${project.entry_id}`,
       always: isInbox(project),
+      onLines: (lines) => addLines(project, lines),
       onSubmit: (field) => submitTask(project, field),
       decorate: (form, field) => {
         //: Escape empties the words, and the chips chosen for them with them.
@@ -541,7 +572,7 @@
     if (!folded) {
       const list = document.createElement("ul");
       list.className = "goal-items task-items";
-      list.append(...project.tasks.filter((task) => shown(task, project.someday)).map((task) => taskRow(project, task)));
+      list.append(...sorted(project.tasks).filter((task) => shown(task, project.someday)).map((task) => taskRow(project, task)));
       li.append(list);
       if (inbox && !list.children.length) li.append(part("p", "muted task-inbox-hint", "Tasks with no project land here."));
       if (tasksView.show === "open") li.append(addLine(project));
@@ -550,9 +581,9 @@
   }
 
   function emptyState() {
-    const [glyph, heading, sentence] = EMPTY[tasksView.show];
+    const [glyph, heading, sentence] = tasksView.find ? ["ph-magnifying-glass", "No tasks match", "Clear the search, or change which tasks show."] : EMPTY[tasksView.show];
     const li = listEmpty(glyph, heading, sentence);
-    if (tasksView.show === "open") {
+    if (tasksView.show === "open" && !tasksView.find) {
       const first = smallButton("ph:plus New task", "Write your first task", () => { tasksView.compose = true; loadTasks(); });
       li.append(first);
     }
@@ -568,8 +599,8 @@
 
   //: The cards to draw: those with a task in this view. The Inbox leads the open list, a real note when one is headed so, else a card that becomes the note with its first task.
   function arrange(all) {
-    let projects = all.filter((project) => project.tasks.some((task) => shown(task, project.someday)) || (tasksView.show === "open" && isInbox(project)));
-    if (tasksView.show !== "open") return projects;
+    let projects = all.filter((project) => project.tasks.some((task) => shown(task, project.someday)) || (tasksView.show === "open" && !tasksView.find && isInbox(project)));
+    if (tasksView.show !== "open" || tasksView.find) return projects;
     const inbox = projects.find(isInbox) || (tasksView.compose || projects.length ? { entry_id: null, title: INBOX, someday: false, counts: { open: 0, done: 0, someday: 0 }, tasks: [] } : null);
     if (inbox) projects = [inbox, ...projects.filter((project) => project !== inbox)];
     return projects;
@@ -694,6 +725,15 @@
     if (tasksView.ready || !$("tasks")) return;
     tasksView.ready = true;
     const show = $("tasks-show");
+    $("tasks-find").addEventListener("input", (event) => {
+      tasksView.find = event.target.value.trim().toLowerCase();
+      loadTasks();
+    });
+    $("tasks-sort").value = prefs.get("tasks-sort", "note");
+    $("tasks-sort").addEventListener("change", (event) => {
+      prefs.set("tasks-sort", event.target.value);
+      loadTasks();
+    });
     show.addEventListener("change", () => {
       tasksView.show = show.value;
       tasksView.kept.clear();

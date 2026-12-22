@@ -509,3 +509,12 @@
   justify-content: flex-start;
   gap: var(--space-2);
 }
+
+/* A renamed line's field stands where its words were; the words are a button that looks like them (L-general-4681). */
+.task-line button.task-title { cursor: text; }
+.task-line input.task-rename { flex: 1; min-width: 0; }
+
+/* A picked row (row-select.js). */
+.task-row.is-picked > .task-line { background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: var(--radius-sm); }
+
+.row-selectbar .library-contextbar-end { flex-wrap: wrap; }

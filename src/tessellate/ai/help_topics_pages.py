@@ -192,7 +192,9 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Notes", "tab": "notes"},
         "body": (
             "The smaller things the cards on Notes, Goals and Notes, Tasks can do.\n"
-            "- Press + Add a step or Add a line at a card's foot to type one. Escape closes it.\n"
+            "## On a card\n- Press + Add a step or Add a line at a card's foot to type one. Escape closes it.\n"
+            "## Change and clear\n- Click a line's words to rename it. Pasted lines become one line each.\n"
+            "- Ctrl+click or Shift+click picks several lines: Done, Move or Delete.\n"
             "- Use again copies a goal or list with every step unticked.\n"
             "- Finishing and deleting offer Undo.\n"
             "- A task's details hold notes, written as indented lines under the task."

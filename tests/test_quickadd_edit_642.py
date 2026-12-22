@@ -125,10 +125,10 @@ def test_a_list_of_days_is_confirmed_as_a_repeat_and_kept_whole(edited):
     assert confirm["missing"] == "Repeat this every week?"
 
 
-def test_a_repeat_with_no_time_asks_the_time(edited):
+def test_a_repeat_with_no_time_asks_nothing_and_takes_the_usual_hour(edited):
     none = edited["noTime"]
     assert (none["due"], none["recurring"], none["title"]) == (None, "monthly", "pay rent")
-    assert "15" in none["missing"] and none["missing"].startswith("What time on ")
+    assert none["missing"] == ""
 
 
 def test_a_question_is_about_the_words_in_the_box_now():

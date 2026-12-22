@@ -186,8 +186,11 @@
     const line = evidenceSpan("task-line", "", "div");
     const id = `goal-step-${goal.id}-${item.id}`;
     const check = listCheck(item.done, `Done: ${item.text}`, (box) => change(() => send(`/${goal.id}/items/${item.id}`, "PATCH", { done: box.checked }), "tick that"), id);
-    const text = evidenceSpan("task-title", item.text, "label");
-    text.htmlFor = id;
+    //: The words edit in place; only the box ticks (L-general-4681, -4682).
+    const text = evidenceSpan("task-title", item.text, "button");
+    text.type = "button";
+    text.title = "Edit this line";
+    text.addEventListener("click", () => renameItem(goal, item, text));
     const drop = smallButton("ph:x", `Remove “${item.text}”`, () => removeItem(goal, item));
     drop.classList.add("quiet");
     const actions = evidenceSpan("task-actions");
@@ -197,12 +200,73 @@
     return li;
   }
 
+  //: Enter or leaving the field saves, Escape keeps the old words; an emptied field keeps them too (the cross removes).
+  function renameItem(goal, item, words) {
+    const field = document.createElement("input");
+    field.type = "text";
+    field.className = "task-title task-rename";
+    field.maxLength = 300;
+    field.value = item.text;
+    field.setAttribute("aria-label", `Words of “${item.text}”`);
+    let done = false;
+    const finish = async (keep, refocus) => {
+      if (done) return;
+      done = true;
+      const next = field.value.trim();
+      if (!keep || !next || next === item.text) {
+        field.replaceWith(words);
+        if (refocus) words.focus();
+        return;
+      }
+      const put = (text) => () => send(`/${goal.id}/items/${item.id}`, "PATCH", { text }).then(loadGoals);
+      await change(async () => {
+        await send(`/${goal.id}/items/${item.id}`, "PATCH", { text: next });
+        offerUndo(`Renamed a ${goal.kind === "goal" ? "step" : "line"}`, `Renamed to “${next}”.`, put(item.text), put(next));
+      }, "rename that");
+      if (refocus) listRefocus($("goals-list").querySelector(`[data-goal="${goal.id}"] [data-item="${item.id}"] .task-title`));
+    };
+    field.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      finish(event.key === "Enter", true);
+    });
+    field.addEventListener("blur", () => finish(true, false));
+    words.replaceWith(field);
+    field.focus();
+    field.select();
+  }
+
+  //: One item per pasted line, one Undo for the lot (L-general-4676).
+  async function addLines(goal, lines) {
+    const path = `/${goal.id}/items`;
+    await change(async () => {
+      const known = new Set(goal.items.map((item) => item.id));
+      let made = [];
+      for (const text of lines) {
+        const after = await send(path, "POST", { text });
+        made = (after.items || []).filter((item) => !known.has(item.id));
+      }
+      const back = async () => {
+        for (const item of made) await send(`${path}/${item.id}`, "DELETE");
+        await loadGoals();
+      };
+      const again = async () => {
+        for (const item of made) await send(path, "POST", { text: item.text, id: item.id });
+        await loadGoals();
+      };
+      const said = `Added ${nounCount(lines.length, goal.kind === "goal" ? "step" : "line")}`;
+      offerUndo(said, `${said}.`, back, again);
+    }, "add those");
+  }
+
   function addLine(goal) {
     const label = goal.kind === "goal" ? "Add a step" : "Add a line";
     return listAddLine({
       label,
       ariaLabel: `Add to ${goal.title}`,
       key: `goal-${goal.id}`,
+      onLines: (lines) => addLines(goal, lines),
       onSubmit: (field) => {
         const text = field.value.trim();
         if (!text) return;

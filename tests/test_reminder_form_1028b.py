@@ -45,6 +45,6 @@ def test_the_form_errors_are_inline_and_nothing_rejects_unhandled():
 
 def test_a_question_is_said_once_and_the_due_label_is_a_word():
     quick = _js_scope.unwrapped((JS_DIR / "quickadd.js").read_text(encoding="utf-8"))
-    ask = quick[quick.index("qaHold(input, slots, text);"):]
+    ask = quick[quick.index("if (slots && quickAddAsk(input, true)) {"):]
     assert 'status.textContent = "";' in ask[:300]
     assert "tmrw" not in app_js_text()

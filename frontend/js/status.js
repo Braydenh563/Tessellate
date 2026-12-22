@@ -1478,6 +1478,13 @@ function offerUndo(label, message, undo, redo, opts = {}) {
   return action;
 }
 
+//: The notice for an entry something else put on the stack (`pushEntriesPutUndo`): its Undo is that entry.
+offerUndo.shown = (action, message) =>
+  toastAction(message, "Undo", async () => {
+    settleUndoFromToast(action);
+    await action.undo().catch((error) => toast(error.message, true));
+  });
+
 // A few call sites also offer an immediate toast "Undo" button alongside the
 // global stack (Wave J's pattern, from before this stack existed). If that
 // button is used, the action has to come off the undo stack, otherwise a

@@ -467,3 +467,7 @@ li.priority-low .reminder-text {
     bottom: calc(-1 * (var(--target-min) + var(--space-5) + var(--space-3)));
   }
 }
+
+#reminder-groups li.is-picked { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+.row-selectbar .library-contextbar-end { flex-wrap: wrap; }

@@ -944,7 +944,19 @@ Link to another note with [[its first few words]], or name somebody with @."></t
                 <i class="ph ph-question" aria-hidden="true"></i>
               </button>
             </div>
-            <div class="dock-arrange">
+            <div class="dock-group dock-find">
+              <div class="search-field dock-search">
+                <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+                <input id="tasks-find" type="search" class="library-search search-field-input"
+                  placeholder="Search tasks" aria-label="Search tasks">
+              </div>
+            </div>
+            <div class="dock-group dock-arrange">
+              <select id="tasks-sort" aria-label="Sort tasks by" title="Sort by">
+                <option value="note">As written</option>
+                <option value="due">Due date</option>
+                <option value="priority">Priority</option>
+              </select>
               <select id="tasks-show" aria-label="Which tasks to show" title="Which tasks to show">
                 <option value="open" data-label="Open">Open</option>
                 <option value="someday" data-label="Someday">Someday</option>

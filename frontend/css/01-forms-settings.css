@@ -6853,3 +6853,5 @@ select {
 .autocorrect-mark:is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
+
+.dash-list li > .dash-check { flex: none; align-self: center; }
