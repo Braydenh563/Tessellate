@@ -1325,6 +1325,7 @@ progress:indeterminate::-moz-progress-bar {
   border-radius: var(--radius-lg);
   padding: var(--space-5) var(--space-6);
   white-space: pre-wrap;
+  overflow-wrap: break-word;
   backdrop-filter: blur(8px);
 }
 /* Markdown-rendered answer: tighten the default block spacing so the

@@ -23,6 +23,7 @@
   /* A flex item's automatic minimum is its content, which is how a pasted
      URL or a wide table stretched the bubble past the column. */
   min-width: 0;
+  overflow-wrap: break-word; /* and its words ran out of it, cut at the pane's edge */
 }
 /* Nothing inside a bubble may be wider than the bubble. Blocks that genuinely
    need the room (code, tables) scroll inside themselves, set alongside their
