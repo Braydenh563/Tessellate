@@ -48,7 +48,9 @@
     const chip = $("doc-newer");
     if (!chip) return;
     const token = ++docNewerToken;
-    chip.hidden = true; //: The last document's count never sits under this one's words.
+    //: The last document's count never sits under this one's words; its own stays while it is asked again.
+    if (chip.dataset.doc !== String(currentDoc?.id)) chip.hidden = true;
+    chip.dataset.doc = String(currentDoc?.id);
     chip.onclick = () => docNewer.show?.();
     docNewer.forget?.();
     let body = null;

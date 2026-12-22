@@ -75,3 +75,23 @@ def test_rows_never_outlive_their_page_or_the_lock():
     assert newer.count("if (shownFor !== currentDoc?.id) return") >= 3
     assert 'list.setAttribute("data-holds-notebook", "")' in newer
     assert "docNewer.render();" in surface.split("function showNoDocument")[1].split("\n  }\n")[0]
+
+
+@node
+def test_only_the_same_words_still_offered_are_added():
+    """Review: a note made private, binned or edited while the page was open still had its old sentence written in."""
+    source = unwrapped((JS / "documents-newer.js").read_text(encoding="utf-8"))
+    region = source[source.index("// DOC-NEWER-BEGIN") : source.index("// DOC-NEWER-END")]
+    shown = {"id": 1, "quote": "Q.", "link": "N"}
+    answers = [[], [{**shown, "quote": "Changed."}], [{**shown, "link": ""}], [{**shown, "section": "Ships"}]]
+    script = f"{region}\nconsole.log(JSON.stringify({json.dumps(answers)}.map((fresh) => docNewerStill({json.dumps(shown)}, fresh)?.section ?? null)));"
+    out = subprocess.run(["node", "-"], input=script, capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, out.stderr[-600:]
+    assert json.loads(out.stdout) == [None, None, None, "Ships"]
+
+
+def test_adding_asks_the_server_again_before_it_writes():
+    """Source text: the press needs a running page; the order is what keeps a stale quote out of it."""
+    newer = (JS / "documents-newer.js").read_text(encoding="utf-8")
+    add = newer[newer.index("async function newerAdd") : newer.index("function newerItem")]
+    assert add.index("await apiJson(`/documents/${id}/newer`") < add.index("docNewerStill(") < add.index("docReplaceRange(")

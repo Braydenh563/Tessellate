@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10617, frontend ids 3135, CSS sections 550, backend routes 905, backend modules 16944, test files 5065, tests 33614, plan headings 683, app scripts 44, boot scripts 59, script files 685.
+Counts: frontend functions 10618, frontend ids 3135, CSS sections 550, backend routes 905, backend modules 16944, test files 5065, tests 33616, plan headings 683, app scripts 44, boot scripts 59, script files 685.
 
-## Frontend functions (10617)
+## Frontend functions (10618)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -5380,12 +5380,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `attachBookmarkToDocument` | frontend/js/documents-links-panels.js:149 |
+| `attachBookmarkToDocument` | frontend/js/documents-links-panels.js:151 |
 | `docInsertReferenceLink` | frontend/js/documents-links-panels.js:14 |
 | `renderDocBacklinks` | frontend/js/documents-links-panels.js:24 |
-| `renderDocBookmarks` | frontend/js/documents-links-panels.js:103 |
+| `renderDocBookmarks` | frontend/js/documents-links-panels.js:105 |
 | `renderDocNewer` | frontend/js/documents-links-panels.js:47 |
-| `renderDocNotes` | frontend/js/documents-links-panels.js:67 |
+| `renderDocNotes` | frontend/js/documents-links-panels.js:69 |
 
 ### frontend/js/documents-live-table.js (8)
 
@@ -5492,24 +5492,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openDiagramBuilder` | frontend/js/documents-mermaid.js:638 |
 | `wireToolbarRoving` | frontend/js/documents-mermaid.js:733 |
 
-### frontend/js/documents-newer.js (14)
+### frontend/js/documents-newer.js (15)
 
 | Name | File:line |
 |---|---|
-| `docNewerForget` | frontend/js/documents-newer.js:216 |
+| `docNewerForget` | frontend/js/documents-newer.js:245 |
 | `docNewerInsert` | frontend/js/documents-newer.js:20 |
-| `docNewerPaint` | frontend/js/documents-newer.js:194 |
-| `docNewerShow` | frontend/js/documents-newer.js:203 |
-| `firstRows` | frontend/js/documents-newer.js:92 |
+| `docNewerPaint` | frontend/js/documents-newer.js:223 |
+| `docNewerShow` | frontend/js/documents-newer.js:232 |
+| `docNewerStill` | frontend/js/documents-newer.js:50 |
+| `firstRows` | frontend/js/documents-newer.js:97 |
 | `headingWords` | frontend/js/documents-newer.js:7 |
-| `markAgain` | frontend/js/documents-newer.js:119 |
-| `newerAdd` | frontend/js/documents-newer.js:149 |
-| `newerHost` | frontend/js/documents-newer.js:52 |
-| `newerItem` | frontend/js/documents-newer.js:163 |
-| `newerSeen` | frontend/js/documents-newer.js:122 |
-| `newerSkip` | frontend/js/documents-newer.js:136 |
-| `paintCount` | frontend/js/documents-newer.js:105 |
-| `paintList` | frontend/js/documents-newer.js:94 |
+| `markAgain` | frontend/js/documents-newer.js:124 |
+| `newerAdd` | frontend/js/documents-newer.js:157 |
+| `newerHost` | frontend/js/documents-newer.js:55 |
+| `newerItem` | frontend/js/documents-newer.js:189 |
+| `newerSeen` | frontend/js/documents-newer.js:127 |
+| `newerSkip` | frontend/js/documents-newer.js:141 |
+| `paintCount` | frontend/js/documents-newer.js:110 |
+| `paintList` | frontend/js/documents-newer.js:99 |
 
 ### frontend/js/documents-notes.js (10)
 
@@ -41564,7 +41565,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33614)
+## Tests (33616)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44703,7 +44704,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_new_notes_recency_1102.py | 5 |
 | tests/test_new_untitled.py | 2 |
 | tests/test_newer_notes.py | 29 |
-| tests/test_newer_notes_page.py | 6 |
+| tests/test_newer_notes_page.py | 8 |
 | tests/test_newest_notes_clause_671.py | 1 |
 | tests/test_night_bar_614.py | 4 |
 | tests/test_night_card_grows.py | 1 |

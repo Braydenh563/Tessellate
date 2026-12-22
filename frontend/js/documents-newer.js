@@ -45,6 +45,9 @@
     const tail = after && !after.startsWith("\n") && after.trim() ? "\n" : "";
     return { at: before.length, insert: gap + line + tail, caret: before.length + gap.length + line.length };
   }
+
+  //: Still offered, in the same words: asked again at the moment of adding.
+  const docNewerStill = (note, fresh) => fresh.find((n) => n.id === note.id && n.quote === note.quote && n.link === note.link);
   // DOC-NEWER-END
 
   const SECTION = "doc-newer-wrap";
@@ -67,6 +70,8 @@
       const list = document.createElement("ul");
       list.className = "doc-outline doc-newer-list";
       list.setAttribute("data-holds-notebook", ""); // Lock empties it (the quotes are note text)
+      //: Emptied from outside is the lock: the count goes with the rows.
+      new MutationObserver(() => !list.childElementCount && shown.length && docNewerPaint([])).observe(list, { childList: true });
       //: A few at a time: the headings above keep their room, and the rest are one press away.
       const more = smallButton("Show more", "Show the other newer notes", () => {
         opened = true;
@@ -146,18 +151,39 @@
     offerUndo("Not about this", "Not offered again.", () => markAgain(id, { unskip: [note.id] }), () => markAgain(id, { skip: [note.id] }));
   }
 
-  function newerAdd(note) {
+  //: **The rows are what was offered then.** A note since made private, binned or rewritten must not reach the page.
+  let adding = false;
+  let addedTo = null;
+  async function newerAdd(note) {
     if (shownFor !== currentDoc?.id) return;
-    if (docView === "rendered") setDocView("live");
-    const surface = docSurface();
-    if (!surface) return;
-    const edit = docNewerInsert(surface.text, note.section, note.quote, note.link, note.nth);
-    docReplaceRange(surface, edit.at, edit.at, edit.insert);
-    markDocDirty();
-    surface.focus();
-    surface.setSelectionRange(edit.caret, edit.caret);
-    toast(note.section ? `Added under ${note.section}` : "Added at the end");
-    docNewerPaint(shown.filter((n) => n.id !== note.id));
+    if (adding) return;
+    const id = currentDoc?.id;
+    if (id == null) return;
+    adding = true;
+    try {
+      const { notes } = await apiJson(`/documents/${id}/newer`);
+      if (currentDoc?.id !== id) return;
+      const now = docNewerStill(note, notes);
+      if (!now) {
+        docNewerPaint(notes);
+        return toast("That note has changed, so nothing was added.");
+      }
+      if (docView === "rendered") setDocView("live");
+      const surface = docSurface();
+      if (!surface) return;
+      const edit = docNewerInsert(surface.text, now.section, now.quote, now.link, now.nth);
+      docReplaceRange(surface, edit.at, edit.at, edit.insert);
+      addedTo = id;
+      markDocDirty();
+      surface.focus();
+      surface.setSelectionRange(edit.caret, edit.caret);
+      toast(now.section ? `Added under ${now.section}` : "Added at the end");
+      docNewerPaint(notes.filter((n) => n.id !== note.id));
+    } catch (error) {
+      toast(error.message, true);
+    } finally {
+      adding = false;
+    }
   }
 
   function newerItem(note) {
@@ -187,7 +213,10 @@
     add.classList.add("doc-backlink-action");
     skip.classList.add("doc-backlink-action");
     foot.append(add, skip);
-    item.append(open, quote, why, foot);
+    //: Each row's buttons say which note they act on; a one-line note is its title, so it is not said twice.
+    for (const button of [add, skip]) button.setAttribute("aria-label", `${button.textContent}: ${note.title}`);
+    const bare = (words) => words.replace(/[\s.…]+$/, "").toLowerCase();
+    item.append(open, ...(bare(note.title).includes(bare(note.quote)) ? [] : [quote]), why, foot);
     return item;
   }
 
@@ -216,6 +245,15 @@
   function docNewerForget() {
     if (shown.length && shownFor !== currentDoc?.id) docNewerPaint([]);
   }
+
+  //: An undo of Add to page is told by the next save; a note changed on another tab or window, on coming back.
+  document.addEventListener("doc-saved", () => addedTo !== null && addedTo === currentDoc?.id && docNewer.render());
+  document.addEventListener("visibilitychange", () => !document.hidden && shown.length && docNewer.render());
+  let away = false;
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && away) docNewer.render();
+    away = !entry.isIntersecting;
+  }).observe($("tab-documents"));
 
   Object.assign(docNewer, { forget: docNewerForget, paint: docNewerPaint, show: docNewerShow });
 })();
