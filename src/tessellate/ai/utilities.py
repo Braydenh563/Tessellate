@@ -1058,7 +1058,7 @@ def _swap_answer(found: re.Match, a: str, b: str, now: datetime) -> list[tuple] 
 READING_WPM = 220
 _ATX = lazy_compile(r"^(#{1,6})[ \t]+(.+?)[ \t#]*$")
 _SETEXT = lazy_compile(r"^\s*(=+|-{2,})\s*$")
-_PROPERTIES = lazy_compile(r"\A---[ \t\r]*\n(?:.*\n)*?---[ \t\r]*(?:\n|\Z)")
+_PROPERTIES = lazy_compile(r"\A---[ \t\r]*\n(?:(?!---[ \t\r]*(?:\n|\Z)).*\n)*---[ \t\r]*(?:\n|\Z)")
 _NOT_PARAGRAPH = lazy_compile(r"^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|>|\|)")
 
 

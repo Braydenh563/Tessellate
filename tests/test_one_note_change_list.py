@@ -79,8 +79,10 @@ def test_the_list_after_a_star_a_tag_an_archive_and_an_undo_is_the_whole_list(cl
     ]
     one = made[3]
     put = lambda body: lambda: client.put(f"/entries/{one}", json=body)  # noqa: E731
-    assert _after(client, put({"pinned": True}), [one])[0]["id"] == one
-    assert _after(client, put({"pinned": False}), [one])[0]["id"] != one
+    pinned = _after(client, put({"pinned": True}), [one])
+    assert pinned[0]["id"] == one
+    unpinned = _after(client, put({"pinned": False}), [one])
+    assert unpinned[0]["id"] != one
     tagged = _after(client, put({"tags": ["tag3", "new tag"]}), [one])
     assert sum("new tag" in e["tags"] for e in tagged) == 1
     assert not any("new tag" in e["tags"] for e in _after(client, put({"tags": ["tag3"]}), [one]))

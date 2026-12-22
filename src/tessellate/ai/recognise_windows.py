@@ -15,7 +15,7 @@ from contextvars import ContextVar
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
-from tessellate.ai.recognise_around import AROUND_RX, same_day_months_on, unit_around  # noqa: F401  # read by recognise_questions
+from tessellate.ai.recognise_around import AROUND_RX, unit_around
 from tessellate.ai.recognise_years import nearest_year
 from tessellate.ai.recognise_holidays import CALENDAR_TOPICS, HOLIDAY_NAMES, HOLIDAYS, POINTED_HOLIDAY, country_of, holiday_day, holiday_said, region_subdiv
 from tessellate.core.lazyre import lazy_compile

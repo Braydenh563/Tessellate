@@ -271,7 +271,7 @@ def test_agent_with_no_model_says_it_runs_the_apps_tools_only():
     #: The help panel says the buttons' own names (audit b1: it said "Librarian mode" and that Agent
     #: works with no model, where the button is greyed unless the Needle extra is installed).
     panel = frontend_text("chat.js")
-    assert "Librarian mode" not in panel and "Agent needs a model; with none, only the Needle extra turns it on" in panel
+    assert "Librarian mode" not in panel and "Agent mode needs a model; with none, only the Needle extra turns it on" in panel
     html = re.sub(r"<!--.*?-->", "", INDEX.read_text(encoding="utf-8"), flags=re.S)
     assert 'id="chat-agent-hint"' in html and 'role="status"' in html
 

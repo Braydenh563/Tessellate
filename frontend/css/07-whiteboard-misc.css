@@ -16420,11 +16420,7 @@ header#top-bar[data-scrolled="1"],
 .atl-figure-box > .atl-flat { position: absolute; max-width: none; pointer-events: none; }
 
 /* A Help group is a fold around its accordion (L-ui-modernisation-384): the topics' own summaries keep the
-   accordion's look, not the fold's bold and margin. The fold's head is the group's h3. */
-#help-topics > .help-group-fold > summary > h3 {
-  display: inline;
-  margin: 0;
-}
+   accordion's look, not the fold's bold and margin. */
 #help-topics > .help-group-fold .help-accordion summary {
   margin: 0;
 }

@@ -1285,6 +1285,26 @@
   margin: 0;
   border-top: 1px solid var(--divider);
 }
+/* The fold's head is the group's h3, level with its chevron: the group heading's own 16px and 8px margins sat it 3px low
+   (the owner, 2026-12-22, with a screenshot). */
+#settings-modal #help-topics > .help-group-fold > summary > h3 {
+  margin: 0;
+}
+/* A switch row is a filled box, so it stands off whatever is not a row: the memory tiles met it (the owner, 2026-12-22). */
+#settings-modal .settings-section .settings-group > :not(.setting-check, .setting-row, .help-head, h3, h4, summary) + .setting-check,
+#settings-modal .settings-section .settings-group > .setting-check + :not(.setting-check, .setting-row, .help-body) {
+  margin-top: var(--space-4);
+}
+#settings-modal :is(#mcp-skill-toggle, .setting-check:has(> #skill-verify-untagged)) {
+  margin-top: var(--space-2);
+}
+/* A field and its one button stay on one line; the field gives way. */
+#settings-modal .modal-content #sync-pair-row .setting-control {
+  flex-wrap: nowrap;
+}
+#settings-modal .settings-section #sync-pair-row .setting-control > input {
+  min-width: 0;
+}
 /* A task's Logs button is the row's one action, so it shows at rest. */
 #settings-modal #task-history .entry-actions {
   opacity: 1;

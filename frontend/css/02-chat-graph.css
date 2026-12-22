@@ -2011,6 +2011,19 @@ kbd {
   gap: var(--space-2);
   min-width: 0;
 }
+/* Accent per tab: seven wells in columns under the words, not one tall column at the row's far end. */
+.accent-tabs-row {
+  flex-wrap: wrap;
+}
+#accent-tabs {
+  flex: 1 0 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+#accent-tabs > .row {
+  flex-wrap: nowrap;
+}
 .accent-custom-block .setting-control {
   flex-wrap: wrap;
   gap: var(--space-3);

@@ -1,5 +1,5 @@
-// toast-place.js: a toast never covers the focused field, the composer's Send, a note's Save row or
-// a surface's title
+// toast-place.js: a toast never covers the focused field, Chat's composer or the last answer's buttons, a note's
+// Save row or a surface's title
 // (L-ui-modernisation-2866). Lazy: `toastLift` (status.js) fetches it with the first toast and asks on every
 // toast, tab change and Notes section. `toastYield` still fades a toast when there is no free space at all.
 (() => {
@@ -54,7 +54,7 @@
         const page = document.querySelector(".tab-page:not(.hidden)");
         //: The named title first: a page's screen-reader heading is an h2 too, 1px square.
         const title = page?.querySelector("#chat-title, #doc-title") || [...(page?.querySelectorAll("h2") || [])].find((h) => h.offsetWidth > 1);
-        const keep = [focused(), rect(title), rect(document.getElementById("chat-send")), rect(document.querySelector("#capture .capture-commit-row")), ...editRows()].filter(Boolean);
+        const keep = [focused(), rect(title), rect(document.querySelector("#tab-chat .chat-dock")), rect([...document.querySelectorAll("#chat-messages .msg-actions")].pop()), rect(document.querySelector("#capture .capture-commit-row")), ...editRows()].filter(Boolean);
         const foot = [...document.querySelectorAll("#status-bar, #bottom-tabs")].map(rect).filter(Boolean);
         const head = rect(document.querySelector("header"));
         const at = top(card, keep, [head ? head[3] : 0, Math.min(innerHeight, ...foot.map((r) => r[1]))]);

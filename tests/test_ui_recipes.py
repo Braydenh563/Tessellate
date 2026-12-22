@@ -6164,9 +6164,11 @@ def test_the_chat_strip_is_one_pill_family() -> None:
     """DESIGN.md, Bar controls (L-world-class-250): Chat, the busiest screen,
     counted 12 control recipes, three of them pills in one row (the chips,
     the chosen Ask | Agent segment on a fill with no edge, the other on
-    none) and the Ask Atlas offer on a hairline with no ground. Each segment
-    is a chip now, the well behind them stepped back, and the offer rests on
-    the chip's ground and lifts to the chip's accent."""
+    none) and the Ask Atlas offer on a hairline with no ground. The Ask |
+    Agent pair is one chip: the track carries the ground and the unchosen
+    half none (a chip each read as two buttons, the owner, 2026-12-22, "could
+    be better"), and the offer rests on the chip's ground and lifts to the
+    chip's accent."""
     rules: dict[str, str] = {}
     for sel, body in _rules(_css_all()):
         key = " ".join(sel.split())
@@ -6183,9 +6185,11 @@ def test_the_chat_strip_is_one_pill_family() -> None:
     )
     for decl in ("border-radius: var(--radius-pill)", "border: 1px solid transparent", "background: var(--chip-bg)"):
         assert decl in family, decl
-    assert "background: none" in rules.get(".chat-dock-controls .seg", ""), "the well behind the segments draws no second ground"
+    track = rules.get(".chat-dock-controls .seg", "")
+    for decl in ("background: var(--chip-bg)", "border-radius: var(--radius-pill)", "overflow: hidden"):
+        assert decl in track, f"the pair is one track: {decl}"
     unchosen = rules.get('.chat-dock-controls .seg>button:not(.active, [aria-pressed="true"])', "")
-    assert "background: var(--chip-bg)" in unchosen, "an unchosen segment rests on the chip ground"
+    assert "background: none" in unchosen, "an unchosen segment shows the track, not a second ground"
     offer = rules.get(".help-atlas > .atlas-suggest", "")
     assert "background: var(--chip-bg)" in offer and "border: 1px solid transparent" in offer
     lift = rules.get(".help-atlas > .atlas-suggest:hover, .help-atlas > .atlas-suggest:focus-visible", "")

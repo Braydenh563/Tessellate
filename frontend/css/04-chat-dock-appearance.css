@@ -966,58 +966,25 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   overflow: hidden;
 }
 
-/* **Ask | Agent are two chips of the strip's family** (L-world-class-250):
-   the well drew a second ground and no edge around segments that drew none,
-   so the busiest screen counted three pill recipes in one row (the chips,
-   the chosen segment, the other one). The well steps back; each segment
-   takes the chip's edge and ground, and the chosen one keeps the strip's
-   sliding fill (08-consistency.css, `.has-glide`), so the chosen look and
-   its per-palette colours are unchanged. Lint: `tests/test_ui_recipes.py`
-   (`test_the_chat_strip_is_one_pill_family`). */
+/* **Ask | Agent is one track with one sliding pill** (the owner, 2026-12-22: "could be better"). The halves were two
+   chips with square inner corners: the chosen one was drawn as a full pill (08's glide), the other as a half-pill with
+   its own accent edge under the pointer, so the pair showed two outlines of two shapes, touching. The track carries the
+   chip's ground, the pill marks the choice, and a half under the pointer only tints its own pill. */
 .chat-dock-controls .seg {
   gap: 0;
-  background: none;
-}
-
-/* One control with two halves: the inner corners are square, so Ask and Agent
-   meet instead of standing apart as two pills nobody read as a pair. */
-.chat-dock-controls .seg>button:first-child {
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
-}
-
-.chat-dock-controls .seg>button:last-child {
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-}
-
-.chat-dock-controls .seg>button:not(.active, [aria-pressed="true"]) {
-  background: var(--chip-bg);
-}
-
-/* **One family, not four.** Asked for: *"redesign the docked ui control
-   elements and how they are visualised."*
-
-   The strip already had one height and one gap, and it still read as
-   assembled: a native `<select>` with the platform's own square corners and
-   caret, beside a `.ghost` button with the app's radius, beside a `.seg` with
-   a pill radius, beside a bare emoji. Four borders, three corner radii, two
-   backgrounds: every one arriving from a different rule written for a
-   different surface. Consistent *size* is not consistent *form*.
-
-   So everything in here is drawn the same way: the app's pill radius, one
-   border, one background, one hover. The selects keep their function and give
-   up their chrome: `appearance: none` plus a caret drawn from the same colour
-   the text uses, so it dims and brightens with the control instead of staying
-   the operating system's grey. */
-.chat-dock-controls .seg {
-  border-radius: var(--radius-pill);
-  /* The `.seg` choice-control recipe (a tinted well, no edge), not the card
-     one -- see `.segmented-control` in 03-dashboard-widgets.css. */
   border: 1px solid transparent;
+  border-radius: var(--radius-pill);
   background: var(--chip-bg);
   box-shadow: none;
   overflow: hidden;
+}
+
+.chat-dock-controls .seg>button:not(.active, [aria-pressed="true"]) {
+  background: none;
+}
+
+.chat-dock-controls .seg>button:not(.active, [aria-pressed="true"]):is(:hover, :focus-visible) {
+  background: var(--accent-soft);
 }
 
 .chat-dock-controls select {
@@ -1045,7 +1012,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-dock-controls select:hover,
 .chat-dock-controls>.chat-tool-group>button:hover,
 .chat-dock-controls .chat-dock-more>button:hover,
-.chat-dock-controls .seg>button:not(.active, [aria-pressed="true"]):is(:hover, :focus-visible),
 .chat-dock-controls select:is(:focus-visible, :has(:focus-visible)),
 .chat-dock-controls>.chat-tool-group>button:is(:focus-visible, :has(:focus-visible)),
 .chat-dock-controls .chat-dock-more>button:is(:focus-visible, :has(:focus-visible)) {
