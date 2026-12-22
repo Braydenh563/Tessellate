@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10577, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16593, test files 5108, tests 33538, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10578, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16593, test files 5109, tests 33542, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
-## Frontend functions (10577)
+## Frontend functions (10578)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -567,24 +567,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `applySidebarSheetMode` | frontend/js/sidebar-resize.js:234 |
 | `applySidebarWidth` | frontend/js/sidebar-resize.js:110 |
-| `applyWebPanelWidth` | frontend/js/sidebar-resize.js:581 |
+| `applyWebPanelWidth` | frontend/js/sidebar-resize.js:586 |
 | `eachSidebar` | frontend/js/sidebar-resize.js:211 |
 | `holdPeekOff` | frontend/js/sidebar-resize.js:46 |
-| `initResizableSidebars` | frontend/js/sidebar-resize.js:523 |
-| `initSidebarSheetDismissal` | frontend/js/sidebar-resize.js:301 |
+| `initResizableSidebars` | frontend/js/sidebar-resize.js:528 |
+| `initSidebarSheetDismissal` | frontend/js/sidebar-resize.js:306 |
 | `layoutIsStacked` | frontend/js/sidebar-resize.js:56 |
-| `makeSidebarResizable` | frontend/js/sidebar-resize.js:397 |
-| `makeWebPanelResizable` | frontend/js/sidebar-resize.js:618 |
-| `resetWebPanelWidth` | frontend/js/sidebar-resize.js:599 |
+| `makeSidebarResizable` | frontend/js/sidebar-resize.js:402 |
+| `makeWebPanelResizable` | frontend/js/sidebar-resize.js:623 |
+| `resetWebPanelWidth` | frontend/js/sidebar-resize.js:604 |
 | `setSidebarSheet` | frontend/js/sidebar-resize.js:228 |
 | `sidebarDefault` | frontend/js/sidebar-resize.js:23 |
 | `sidebarFittedWidth` | frontend/js/sidebar-resize.js:96 |
 | `sidebarWidth` | frontend/js/sidebar-resize.js:25 |
 | `syncSidebarInert` | frontend/js/sidebar-resize.js:224 |
-| `trackSeparatorValue` | frontend/js/sidebar-resize.js:336 |
-| `webPanelIsNarrow` | frontend/js/sidebar-resize.js:565 |
-| `webPanelMaxWidth` | frontend/js/sidebar-resize.js:575 |
-| `wireInPlaceSheetDismissal` | frontend/js/sidebar-resize.js:283 |
+| `trackSeparatorValue` | frontend/js/sidebar-resize.js:341 |
+| `webPanelIsNarrow` | frontend/js/sidebar-resize.js:570 |
+| `webPanelMaxWidth` | frontend/js/sidebar-resize.js:580 |
+| `wireInPlaceSheetDismissal` | frontend/js/sidebar-resize.js:286 |
 
 ### frontend/js/sheets-selects.js (29)
 
@@ -3212,34 +3212,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addBubble` | frontend/js/chat-turn.js:1118 |
-| `appendRunResumeControls` | frontend/js/chat-turn.js:996 |
-| `assistantMessageActions` | frontend/js/chat-turn.js:1336 |
-| `chatAttachmentStrip` | frontend/js/chat-turn.js:855 |
-| `chatCapableModels` | frontend/js/chat-turn.js:1224 |
+| `addBubble` | frontend/js/chat-turn.js:1120 |
+| `appendRunResumeControls` | frontend/js/chat-turn.js:998 |
+| `assistantMessageActions` | frontend/js/chat-turn.js:1338 |
+| `chatAttachmentStrip` | frontend/js/chat-turn.js:857 |
+| `chatCapableModels` | frontend/js/chat-turn.js:1226 |
 | `chatSendTurn` | frontend/js/chat-turn.js:22 |
 | `chatTurnPayload` | frontend/js/chat-turn.js:57 |
-| `commitStagedImages` | frontend/js/chat-turn.js:755 |
-| `continueRunControls` | frontend/js/chat-turn.js:1540 |
-| `deleteChatTurn` | frontend/js/chat-turn.js:1477 |
-| `forkFromBubble` | frontend/js/chat-turn.js:1589 |
-| `manualPauseControls` | frontend/js/chat-turn.js:1620 |
-| `markAnswerNotRight` | frontend/js/chat-turn.js:1276 |
-| `markFollowup` | frontend/js/chat-turn.js:1646 |
-| `mountChatTimer` | frontend/js/chat-turn.js:809 |
-| `offerFollowups` | frontend/js/chat-turn.js:687 |
-| `offerReminder` | frontend/js/chat-turn.js:625 |
-| `paintChatTimer` | frontend/js/chat-turn.js:796 |
-| `regenerateAsItems` | frontend/js/chat-turn.js:1306 |
-| `regenerateWithItems` | frontend/js/chat-turn.js:1321 |
-| `removeChatBubble` | frontend/js/chat-turn.js:1670 |
-| `renderRecordsDetails` | frontend/js/chat-turn.js:1432 |
-| `revalidateSelection` | frontend/js/chat-turn.js:569 |
-| `saveFollowups` | frontend/js/chat-turn.js:781 |
-| `selectionContextBlock` | frontend/js/chat-turn.js:728 |
-| `settlePendingAgentQuestion` | frontend/js/chat-turn.js:839 |
-| `startChatTimer` | frontend/js/chat-turn.js:822 |
-| `stopChatTimer` | frontend/js/chat-turn.js:830 |
+| `commitStagedImages` | frontend/js/chat-turn.js:757 |
+| `continueRunControls` | frontend/js/chat-turn.js:1542 |
+| `deleteChatTurn` | frontend/js/chat-turn.js:1479 |
+| `forkFromBubble` | frontend/js/chat-turn.js:1591 |
+| `manualPauseControls` | frontend/js/chat-turn.js:1622 |
+| `markAnswerNotRight` | frontend/js/chat-turn.js:1278 |
+| `markFollowup` | frontend/js/chat-turn.js:1648 |
+| `mountChatTimer` | frontend/js/chat-turn.js:811 |
+| `offerFollowups` | frontend/js/chat-turn.js:689 |
+| `offerReminder` | frontend/js/chat-turn.js:627 |
+| `paintChatTimer` | frontend/js/chat-turn.js:798 |
+| `regenerateAsItems` | frontend/js/chat-turn.js:1308 |
+| `regenerateWithItems` | frontend/js/chat-turn.js:1323 |
+| `removeChatBubble` | frontend/js/chat-turn.js:1672 |
+| `renderRecordsDetails` | frontend/js/chat-turn.js:1434 |
+| `revalidateSelection` | frontend/js/chat-turn.js:571 |
+| `saveFollowups` | frontend/js/chat-turn.js:783 |
+| `selectionContextBlock` | frontend/js/chat-turn.js:730 |
+| `settlePendingAgentQuestion` | frontend/js/chat-turn.js:841 |
+| `startChatTimer` | frontend/js/chat-turn.js:824 |
+| `stopChatTimer` | frontend/js/chat-turn.js:832 |
 
 ### frontend/js/chat-undo.js (11)
 
@@ -6095,24 +6095,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `read` | frontend/js/documents-tabs.js:18 |
 | `write` | frontend/js/documents-tabs.js:19 |
 
-### frontend/js/documents-templates.js (14)
+### frontend/js/documents-templates.js (15)
 
 | Name | File:line |
 |---|---|
-| `chooseDocTemplate` | frontend/js/documents-templates.js:422 |
-| `createDocument` | frontend/js/documents-templates.js:398 |
+| `chooseDocTemplate` | frontend/js/documents-templates.js:438 |
+| `createDocument` | frontend/js/documents-templates.js:413 |
 | `docDropIfUntouched` | frontend/js/documents-templates.js:360 |
 | `docIsUntouched` | frontend/js/documents-templates.js:352 |
 | `docNextName` | frontend/js/documents-templates.js:356 |
 | `docTemplateFill` | frontend/js/documents-templates.js:309 |
-| `docTemplateListKeys` | frontend/js/documents-templates.js:453 |
+| `docTemplateListKeys` | frontend/js/documents-templates.js:469 |
 | `docUntitledName` | frontend/js/documents-templates.js:342 |
-| `ensureDocumentExists` | frontend/js/documents-templates.js:546 |
-| `openDocTemplateDialog` | frontend/js/documents-templates.js:473 |
-| `showDocTemplatePreview` | frontend/js/documents-templates.js:526 |
+| `ensureDocumentExists` | frontend/js/documents-templates.js:562 |
+| `openDocTemplateDialog` | frontend/js/documents-templates.js:489 |
+| `showDocTemplatePreview` | frontend/js/documents-templates.js:542 |
+| `shutDocListSheet` | frontend/js/documents-templates.js:377 |
 | `slugify` | frontend/js/documents-templates.js:204 |
-| `startBlankDocument` | frontend/js/documents-templates.js:379 |
-| `useDocTemplate` | frontend/js/documents-templates.js:435 |
+| `startBlankDocument` | frontend/js/documents-templates.js:393 |
+| `useDocTemplate` | frontend/js/documents-templates.js:451 |
 
 ### frontend/js/documents-threads.js (10)
 
@@ -41055,7 +41056,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33538)
+## Tests (33542)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41740,6 +41741,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_parts_l632.py | 8 |
 | tests/test_chat_perf_534.py | 7 |
 | tests/test_chat_persona_marks.py | 5 |
+| tests/test_chat_phone_1222.py | 4 |
 | tests/test_chat_phone_list_1222.py | 2 |
 | tests/test_chat_pick_history.py | 4 |
 | tests/test_chat_picture_lightbox_l1108.py | 2 |
