@@ -14,6 +14,7 @@
     // textarea whose content becomes a note with an id a moment later. A
     // document's own editor writes into a document, which has no attachment
     // table, so it keeps the inline-markdown path for everything.
+    if (textarea.id === "quick-note-text") return quickNoteFiles.add(files); // chips under its box, sent with the note
     const canStage = textarea.id === "entry-content";
     const images = canStage ? files.filter((f) => f.type.startsWith("image/")) : files;
     const others = canStage ? files.filter((f) => !f.type.startsWith("image/")) : [];
@@ -58,6 +59,9 @@
       textarea.dispatchEvent(new Event("input", { bubbles: true }));
       const at = cursorPosition + inserted.length;
       textarea.setSelectionRange(at, at);
+      //: Kept at once, words and bytes: a crash inside the draft's own delay lost the line that names the picture (L-general-3340).
+      prefs.set("captureDraft", textarea.value);
+      renderCaptureFiles();
       toast(
         files.length === 1
           ? `“${files[0].name}” will be saved with the note.`
@@ -77,12 +81,9 @@
     for (const file of files) {
       const formData = new FormData();
       formData.append("file", file);
+      if (textarea.dataset.private) formData.append("private", "true"); // a private note being edited: sealed as it lands
       try {
-        const res = await apiJson("/media/upload", {
-          method: "POST",
-          headers: authHeaders(),
-          body: formData
-        });
+        const res = await heldFilesKeep("uploads", file, () => apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: formData }));
         // Image syntax (`![]()`) unconditionally became an <img> at render
         // time (renderInlineMarkdown): a non-image upload (PDF, docx, audio)
         // failed to decode as an image and the img.onerror handler then
@@ -106,7 +107,10 @@
         console.error("Upload failed", err);
         textarea.value = textarea.value.replace(`![Uploading ${file.name}…]()\n`, "");
         textarea.dispatchEvent(new Event('input', { bubbles: true }));
-        toast(err.message || voiceLine("failed", `upload "${file.name}"`), true);
+        const why = err.message || voiceLine("failed", `upload "${file.name}"`);
+        //: Refused, it would be again; not reached, the file is still held (held-files.js) and one press sends it.
+        if (err.status && err.status < 500) toast(why, true);
+        else toastAction(`${file.name}: ${why}`, "Try again", () => run(textarea, [file]), { sticky: true });
       }
     }
     if (added) pushTextUndo("Added a file", textarea, originalText, textarea.value);

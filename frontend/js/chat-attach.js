@@ -76,6 +76,7 @@ let attachedImages = [];
 
 
 function renderImageAttachments() {
+  heldFilesKeep("chat", [...attachedImages, ...attachedDocuments]); // the ones not sent yet, through a reload (held-files.js)
   const box = $("chat-image-attachments");
   if (!box) return;
   box.replaceChildren();
@@ -303,6 +304,7 @@ function attachDocumentToChat(id, name, kind) {
 }
 
 function renderDocumentAttachments() {
+  heldFilesKeep("chat", [...attachedImages, ...attachedDocuments]);
   const box = $("chat-doc-attachments");
   if (!box) return;
   box.replaceChildren();

@@ -135,7 +135,9 @@ Object.assign(LAZY_MODULES, {
   //: What a keyboard shortcut does, and the shortcuts list's Reset and status line (shortcut-run.js, out of settings-wiring.js; L-world-class-914). Warmed after boot.
   shortcutRun: ["/js/timeline-late.js", "/js/settings-wiring-late.js", "/js/selection-popup.js", "/js/shortcut-run.js"],
   //: Dropping, pasting and picking files into a note box, and uploading what the composer staged (capture-upload.js, out of settings-wiring.js; L-world-class-914).
-  captureUpload: ["/js/capture-upload.js"],
+  captureUpload: ["/js/attach-accept.js", "/js/capture-upload.js"],
+  //: Files put into something not saved yet, kept through a reload (held-files.js's header; L-general-3340).
+  heldFiles: ["/js/held-files.js"],
   //: The offline studio's sheet and the natural voice's reading (studio.js's header; WORLD_CLASS_PLAN rows 35 and 37).
   studio: ["/js/studio.js"],
   //: Sync between computers through a folder, no server (sync-folder.js's header; WORLD_CLASS_PLAN row 36).
@@ -381,6 +383,7 @@ installStandIns({
   appearancePanel: ["openAppearancePanel"],
   shortcutRun: ["runShortcut", "resetShortcuts", "setShortcutStatus", "setShortcutStatusError"],
   captureUpload: ["handleFileUpload", "commitCaptureImages", "uploadStagedFiles"],
+  heldFiles: ["heldFilesKeep"],
 });
 //: A lone Alt is nobody's (INBOX 1422): its release hands focus to the window's
 //: own menu, which stays until blur. Cancelled; Alt+key is untouched.

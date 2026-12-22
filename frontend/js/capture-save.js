@@ -307,6 +307,7 @@ async function heldOffline(error, body, contentBox, titleBox, sent) {
   clearStagedImages(left.content);
   resetCaptureForm(contentBox, titleBox, left);
   captureStagedFiles = [];
+  renderCaptureFiles();
   focusCaptureBox();
   status.textContent = "Saved on this device. It goes into your notebook as soon as the server answers.";
   return true;
@@ -389,7 +390,7 @@ async function saveEntry() {
     //: A failure throws out of here and the save stops with the reason, a note
     //: saved with a dead `staged:` url in it would be a broken picture forever,
     //: and dropping the picture silently would be worse.
-    const stagedUrls = await commitCaptureImages();
+    const stagedUrls = await commitCaptureImages(content);
     payload.content = rewriteStagedUrls(content, stagedUrls);
     const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload) });
     status.textContent = filedByText(saved);
@@ -486,7 +487,7 @@ async function saveEntryAsDraft() {
   try {
     //: Same commit-then-write order as a full save, a draft is a note with
     //: an id, so its pictures are real from the same moment.
-    const stagedUrls = await commitCaptureImages();
+    const stagedUrls = await commitCaptureImages(content);
     payload.content = rewriteStagedUrls(content, stagedUrls);
     const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload) });
     status.textContent = "Saved as a draft, find it later under Drafts in the sidebar.";

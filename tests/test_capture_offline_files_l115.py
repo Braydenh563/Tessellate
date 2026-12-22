@@ -36,14 +36,15 @@ def test_the_staged_bytes_are_held_with_the_note_not_refused():
 
 def test_the_outbox_stores_blobs_in_indexeddb_and_flushes_them_in_order():
     text = _src("quick-note.js")
-    assert 'indexedDB.open("noteOutboxFiles", 1)' in text
+    files = _src("quick-note-files.js")
+    assert 'indexedDB.open("noteOutboxFiles", 1)' in files and '"/media/upload"' in files
     add = text[text.index("function noteOutboxAdd"):]
     add = add[: add.index("\n  }\n")]
-    assert "held" in add and "noteFilesPut(key, held)" in add
+    assert "held" in add and "quickNoteFiles.put(key, held)" in add
     flush = text[text.index("function flushNoteOutbox"):]
     flush = flush[: flush.index("function returnNoteToCapture")]
     # pictures first (rewriting the staged urls), then the note, then the bytes are dropped and the files attach from memory (a failure toasts per file, as online)
-    order = [flush.index(s) for s in ('"/media/upload"', "rewriteStagedUrls(", 'apiJson("/entries", { method: "POST"', "noteFilesDrop(", "/files`")]
+    order = [flush.index(s) for s in ("quickNoteFiles.upload(", "rewriteStagedUrls(", 'apiJson("/entries", { method: "POST"', "quickNoteFiles.drop(", "uploadStagedFiles(")]
     assert order == sorted(order)
     # a network failure mid-way keeps both the item and the bytes for the next try
     assert "noteServerGone(error)" in flush

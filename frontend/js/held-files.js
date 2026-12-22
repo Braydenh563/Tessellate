@@ -1,0 +1,348 @@
+// held-files.js: a picture or file put into something not saved yet, kept on this device until it is (L-general-3340).
+// Staged files lived in the tab's memory alone (the owner's rule: nothing goes to the Library before the note is
+// saved or the message sent), so a reload or a crash of the tab lost them. Each is a row in this browser's
+// IndexedDB now, put back when the page is.
+//
+// **Sealed, or not written.** With sign-in on, name and bytes are sealed (AES-GCM) with a key derived from the
+// vault's (`GET /kept-words/file-key`), held in memory and dropped at a lock. No key, no copy: the file stays in the
+// tab and the person is told. With sign-in off nothing in the notebook is sealed, and neither is this.
+//
+// A **slot** is one box's files: `capture`, `card` (the capture card), `quick`, `chat`, and `uploads` (files on their
+// way to a box that uploads at once: a document, a board, a reminder). Lazy (`LAZY_MODULES.heldFiles`); fetched soon
+// after boot, and at once when `heldFilesWaiting` says there is something to put back.
+
+(() => {
+  const DB = "heldFiles";
+  const WAITING = "heldFilesWaiting";
+  const DAY_MS = 86400000;
+  const names = new WeakMap(); // a File to its key, for the lists that hold bare Files
+  const mine = new Map(); // slot -> Set of the keys this window put in or took back: only those are ever removed
+  const by = `w-${Math.random().toString(36).slice(2, 10)}`; // this window, for `uploads` still on their way
+  let ring = null; // the server's last answer about keys
+  let chain = Promise.resolve();
+  let order = 0;
+  const stranded = new Map(); // "slot:key" -> [slot, key, file]: in this tab only, written once a key is to be had
+
+  navigator.locks?.request?.(`held-files-${by}`, () => new Promise(() => {})).catch(() => {});
+
+  const locked = () => !document.getElementById("lock-overlay")?.classList.contains("hidden");
+  const inTurn = (job) => (chain = chain.then(job, job).catch(() => null));
+
+  function run(mode, act) {
+    return new Promise((resolve, reject) => {
+      const open = indexedDB.open(DB, 1);
+      open.onupgradeneeded = () => open.result.createObjectStore("held", { keyPath: "id" });
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction("held", mode);
+        const request = act(tx.objectStore("held"));
+        tx.oncomplete = () => { open.result.close(); resolve(request?.result); };
+        tx.onerror = tx.onabort = () => { open.result.close(); reject(tx.error); };
+      };
+    });
+  }
+
+  // --- sealing -----------------------------------------------------------------
+
+  //: The keys as the server has them now; with the server gone, the ones it gave last.
+  async function keys() {
+    let told;
+    try {
+      told = await apiJson("/kept-words/file-key", { silent: true });
+    } catch (error) {
+      if (!(error instanceof TypeError)) ring = null; // answered, and no: locked
+      return ring;
+    }
+    const open = async (text) => {
+      if (!text || !crypto.subtle) return null;
+      return crypto.subtle.importKey("raw", Uint8Array.from(atob(text), (c) => c.charCodeAt(0)), "AES-GCM", false, ["encrypt", "decrypt"]);
+    };
+    ring = { needed: told.needed, use: told.use, vault: await open(told.vault), space: await open(told.space) };
+    return ring;
+  }
+
+  //: One file as it is stored. Null when it has to be sealed and cannot be.
+  async function pack(file, held) {
+    const about = { name: file.name, type: file.type, at: file.lastModified };
+    if (!held) return null;
+    if (!held.needed) return { about, data: new Blob([file], { type: file.type }) };
+    const key = held[held.use];
+    if (!key) return null;
+    const seal = async (bytes) => {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      return { iv, box: await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, bytes) };
+    };
+    return { scope: held.use, about: await seal(new TextEncoder().encode(JSON.stringify(about))), data: await seal(await file.arrayBuffer()) };
+  }
+
+  //: The file back, or null while its key is not to be had.
+  async function unpack(row, held) {
+    if (!row.scope) return new File([row.data], row.about.name, { type: row.about.type, lastModified: row.about.at });
+    const key = held?.[row.scope];
+    if (!key) return null;
+    try {
+      const open = ({ iv, box }) => crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, box);
+      const about = JSON.parse(new TextDecoder().decode(await open(row.about)));
+      return new File([await open(row.data)], about.name, { type: about.type, lastModified: about.at });
+    } catch {
+      return null; // another notebook's key
+    }
+  }
+
+  // --- a box's files -------------------------------------------------------------
+
+  function keyOf(item) {
+    if (item.key) return item.key;
+    if (!names.has(item.file)) names.set(item.file, `f-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
+    return names.get(item.file);
+  }
+
+  const had = (slot) => mine.get(slot) || mine.set(slot, new Set()).get(slot);
+
+  //: What a box holds now, `[{ file, key? }]`: called wherever the box redraws its files. A new one is written, one
+  //: this window kept and the box no longer has is removed. `("uploads", file, send)` is `heldFileSend`.
+  function heldFilesKeep(slot, items, send) {
+    if (send) return heldFileSend(items, send);
+    if (locked()) return chain;
+    const held = had(slot);
+    const now = new Map(items.filter((item) => item.file).map((item) => [keyOf(item), item.file]));
+    for (const key of [...held]) {
+      if (now.has(key)) continue;
+      held.delete(key);
+      stranded.delete(`${slot}:${key}`);
+      inTurn(() => run("readwrite", (store) => store.delete(`${slot}:${key}`)));
+    }
+    for (const [key, file] of now) {
+      if (held.has(key)) continue;
+      held.add(key);
+      inTurn(() => write(slot, key, file));
+    }
+    return chain;
+  }
+
+  async function write(slot, key, file) {
+    const held = had(slot);
+    if (!held.has(key)) return; // taken out again before its turn came
+    let why = "";
+    try {
+      const packed = await pack(file, await keys());
+      if (packed) {
+        prefs.set(WAITING, "1");
+        await run("readwrite", (store) => store.put({ id: `${slot}:${key}`, slot, key, by, order: (order += 1), when: Date.now(), ...packed }));
+        stranded.delete(`${slot}:${key}`);
+        return;
+      }
+      why = crypto.subtle ? "the notebook is locked or not answering" : "this address is not a secure one";
+    } catch {
+      why = "this browser has no room for it";
+    }
+    const told = stranded.has(`${slot}:${key}`);
+    stranded.set(`${slot}:${key}`, [slot, key, file]);
+    if (!told && slot !== "uploads") toast(`“${file.name}” is only in this window for now: ${why}. Save before you close or reload.`, "info");
+  }
+
+  //: The server is back, or the notebook open: what is only in this tab is written after all. The keys are asked
+  //: for whether or not anything waits: a first paste with the server gone has none otherwise.
+  function retry() {
+    if (locked()) return;
+    if (!ring) inTurn(keys);
+    for (const [slot, key, file] of stranded.values()) inTurn(() => write(slot, key, file));
+  }
+
+  //: A slot's files from the last page, `[{ key, file }]` in the order they were added. `shut` counts the ones whose
+  //: key is not here (the vault or the private spaces are shut): they stay where they are. `take` puts them in the box,
+  //: in the same breath as they become this window's: a redraw in between would remove them as dropped.
+  function heldFilesBack(slot, take) {
+    return inTurn(async () => {
+      const rows = ((await run("readonly", (store) => store.getAll())) || []).filter((row) => row.slot === slot && !had(slot).has(row.key));
+      const back = Object.assign([], { shut: 0 });
+      if (!rows.length) return back;
+      const open = await keys();
+      for (const row of rows.sort((a, b) => a.when - b.when || a.order - b.order)) {
+        const file = await unpack(row, open);
+        if (!file) {
+          back.shut += 1;
+          continue;
+        }
+        names.set(file, row.key);
+        back.push({ key: row.key, file, when: row.when, by: row.by });
+        //: Kept before sign-in was turned on: sealed from here on.
+        if (!row.scope && open?.needed) {
+          const sealed = await pack(file, open);
+          if (sealed) await run("readwrite", (store) => store.put({ ...row, ...sealed }));
+        }
+      }
+      for (const { key } of back) had(slot).add(key);
+      if (back.length) take(back);
+      return back;
+    });
+  }
+
+  // --- a box that uploads at once --------------------------------------------------
+
+  //: Send a file that goes up the moment it is put in, holding it until it is there: a reload, a crash or a server
+  //: that is gone in between offers it again (`offerUnfinished`) instead of losing it.
+  async function heldFileSend(file, send) {
+    heldFileHold(file);
+    try {
+      const answer = await send();
+      heldFileLetGo(file);
+      return answer;
+    } catch (error) {
+      if (error?.status && error.status < 500) heldFileLetGo(file); // read and refused: it would be again
+      throw error;
+    }
+  }
+  const sending = new Set();
+  //: Held with no upload under way: a board's picture, waiting for the server on that tab.
+  function heldFileHold(file) {
+    sending.add(file);
+    heldFilesKeep("uploads", [...sending].map((one) => ({ file: one })));
+  }
+  function heldFileLetGo(file) {
+    if (sending.delete(file)) heldFilesKeep("uploads", [...sending].map((one) => ({ file: one })));
+  }
+
+  //: Uploads the last page never finished. Another window's are its own while it is open (its lock says so).
+  async function offerUnfinished() {
+    const open = new Set(((await navigator.locks?.query?.())?.held || []).map((lock) => lock.name));
+    let left = [];
+    await heldFilesBack("uploads", (rows) => {
+      for (const row of rows) if (open.has(`held-files-${row.by}`)) had("uploads").delete(row.key);
+      left = rows.filter((row) => had("uploads").has(row.key));
+      for (const { file } of left) sending.add(file);
+    });
+    if (!left.length) return;
+    const what = left.length === 1 ? `“${left[0].file.name}”` : `${left.length} files`;
+    toastAction(`${what} did not finish uploading before the page closed.`, "Put in Library", () => sendUnfinished(left), {
+      sticky: true,
+      also: { label: "Discard", run: () => left.forEach(({ file }) => heldFileLetGo(file)) },
+    });
+  }
+
+  async function sendUnfinished(left) {
+    let sent = 0;
+    for (const { file } of left) {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("direct", "true");
+      try {
+        await api.upload("/media/upload", form);
+        heldFileLetGo(file);
+        sent += 1;
+      } catch (error) {
+        toastAction(`${file.name}: ${error.message}`, "Try again", () => sendUnfinished([{ file }]));
+      }
+    }
+    if (sent) toast(sent === 1 ? "It is in the Library now." : `${sent} files are in the Library now.`);
+  }
+
+  // --- the page's start --------------------------------------------------------------
+
+  const NAMED = /!\[([^\]\n]{0,200})\]\(staged:([^)\n]{1,120})\)\n?/g;
+
+  async function captureBack() {
+    const rows = await heldFilesBack("capture", (back) => {
+      for (const { key, file } of back) {
+        if (!key.startsWith("img-")) captureStagedFiles.push(file);
+        else if (!captureStagedImages.some((image) => image.key === key)) captureStagedImages.push({ key, file, objectUrl: URL.createObjectURL(file), name: file.name });
+      }
+    });
+    return rows?.shut || 0;
+  }
+
+  //: The Capture box against what came back: a picture whose bytes are really gone is taken out of the words and named.
+  function settleCapture(shut) {
+    const box = document.getElementById("entry-content");
+    if (!box) return;
+    const gone = [];
+    const text = box.value.replace(NAMED, (line, name, key) => {
+      if (shut || captureStagedImages.some((image) => image.key === key)) return line;
+      gone.push(name || "a picture");
+      return "";
+    });
+    if (gone.length) {
+      box.value = text;
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+      toast(`${gone.map((name) => `“${name}”`).join(", ")} could not be brought back, so ${gone.length === 1 ? "its line was" : "their lines were"} taken out of your draft.`);
+    }
+    $("entry-attachment-chips").chipsSig = null;
+    renderCaptureFiles();
+  }
+
+  async function chatBack() {
+    const rows = await heldFilesBack("chat", (back) => {
+      for (const { key, file } of back) {
+        if (isImageFile(file)) attachedImages.push({ key, file, objectUrl: URL.createObjectURL(file), name: file.name });
+        else attachedDocuments.push({ key, file, name: file.name });
+      }
+    });
+    if (!rows?.length) return;
+    onSurface("chat", () => {
+      renderImageAttachments();
+      renderDocumentAttachments();
+    });
+  }
+
+  let shutLast = 0;
+  let restoring = null;
+  //: Everything the last page held, back where it was; again after an unlock. Safe to call twice.
+  function heldFilesRestore() {
+    if (locked()) return Promise.resolve();
+    if (restoring) return restoring.then(heldFilesRestore); // the words came back while the files did: settled after both
+    return (restoring = (async () => {
+      if (prefs.has(WAITING)) {
+        shutLast = await captureBack();
+        await chatBack();
+        await offerUnfinished();
+        document.dispatchEvent(new CustomEvent("held-files-back"));
+        await sweep();
+      }
+      retry();
+      onSurface("notes", () => settleCapture(shutLast));
+    })().finally(() => { restoring = null; }));
+  }
+
+  //: A picture whose words were deleted leaves a row nothing names; a day is long enough to undo that.
+  async function sweep() {
+    const rows = (await inTurn(() => run("readonly", (store) => store.getAll()))) || [];
+    if (!rows.length) return prefs.remove(WAITING);
+    const box = document.getElementById("entry-content")?.value || prefs.get("captureDraft", "");
+    for (const row of rows) {
+      if (row.slot !== "capture" || !row.key.startsWith("img-") || Date.now() - row.when < DAY_MS || box.includes(row.key)) continue;
+      had("capture").delete(row.key);
+      await inTurn(() => run("readwrite", (store) => store.delete(row.id)));
+    }
+  }
+
+  //: The outbox's files go through the same seal (quick-note-files.js `put`): `{images: [{key, file}], files}` in,
+  //: `null` when they have to be sealed and cannot be.
+  async function heldFilesPack({ images = [], files = [] }) {
+    const open = await keys();
+    const out = { images: [], files: [] };
+    for (const { key, file } of images) out.images.push({ key, held: await pack(file, open) });
+    for (const file of files) out.files.push({ held: await pack(file, open) });
+    return [...out.images, ...out.files].every((item) => item.held) ? out : null;
+  }
+
+  //: Back again; `null` while the key is not here. Rows from before the seal hold the files themselves.
+  async function heldFilesUnpack(stored) {
+    if (!stored) return { images: [], files: [] };
+    const open = await keys();
+    const file = async (item) => (item instanceof Blob ? item : item.held ? unpack(item.held, open) : item.file);
+    const images = await Promise.all((stored.images || []).map(async (item) => ({ key: item.key, file: await file(item) })));
+    const files = await Promise.all((stored.files || []).map(file));
+    return images.every((image) => image.file) && files.every(Boolean) ? { images, files } : null;
+  }
+
+  document.addEventListener("server-back", retry);
+  window.addEventListener("online", retry);
+  document.addEventListener("typed-words-back", () => heldFilesRestore());
+  const lock = document.getElementById("lock-overlay");
+  if (lock) new MutationObserver(() => (locked() ? (ring = null) : heldFilesRestore())).observe(lock, { attributes: true, attributeFilter: ["class"] });
+
+  //: One name on the page: the rest hang off it, read once `ensureModule("heldFiles")` has answered.
+  Object.assign(heldFilesKeep, { back: heldFilesBack, hold: heldFileHold, letGo: heldFileLetGo, restore: heldFilesRestore, pack: heldFilesPack, unpack: heldFilesUnpack });
+  window.heldFilesKeep = heldFilesKeep;
+  heldFilesRestore();
+})();

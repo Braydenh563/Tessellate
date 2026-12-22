@@ -48,6 +48,7 @@
         event.preventDefault();
         addCaptureFiles(files);
       });
+      if (!captureCard.discardOnClose) ensureModule("heldFiles").then((ok) => ok && heldFilesKeep.back("card", (rows) => addCaptureFiles(rows.map((row) => row.file))));
     }
   }
 
@@ -82,6 +83,11 @@
     thumbs.hidden = !captureCard.pictures.length;
     chips.replaceChildren(...captureCard.files.map(captureFileChip));
     chips.classList.toggle("hidden", !captureCard.files.length);
+    //: Through a reload too (held-files.js), but not on the desk, whose Close discards them.
+    if (!captureCard.discardOnClose) {
+      heldFilesKeep("card", [...captureCard.pictures, ...captureCard.files.map((file) => ({ file }))]);
+      captureCard.keepDraft();
+    }
     captureCard.settle();
   }
 
@@ -125,13 +131,17 @@
   //: sent twice. Returns the markdown lines, one picture a paragraph.
   async function uploadCapturePictures() {
     const lines = [];
+    //: A private note's picture is sealed as it lands; one sent readable before Private was pressed goes again.
+    const isPrivate = captureCard.lockAsk().private ?? Boolean(prefsCache?.new_notes_private);
     for (const picture of captureCard.pictures) {
-      if (!picture.uploaded) {
+      if (!picture.uploaded || (isPrivate && !picture.sealed)) {
         const form = new FormData();
         form.append("file", picture.file, picture.file.name);
+        if (isPrivate) form.append("private", "true");
         const sent = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form });
         if (!sent?.url) throw new Error("Couldn't upload a picture. Nothing was saved.");
         picture.uploaded = sent.url;
+        picture.sealed = isPrivate;
       }
       lines.push(`![${picture.alt}](${picture.uploaded})`);
     }

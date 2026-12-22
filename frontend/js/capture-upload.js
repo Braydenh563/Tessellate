@@ -44,16 +44,24 @@
 //: picture either: the same rule `commitStagedImages` follows for chat.
 //: A picture already sent (a save the server then refused, pressed again) keeps
 //: its url and is not sent twice, as in the capture card (capture-stage.js).
-async function commitCaptureImages() {
+//: Only the pictures `content` still names, and each sealed as it lands when the note is to be private: one
+//: sent readable before Private was pressed is sent again (L-general-3340).
+async function commitCaptureImages(content, asked = createNoteSafely.lock?.ask() || {}) {
   const urlByKey = {};
-  for (const image of captureStagedImages) {
-    if (!image.uploaded) {
+  const isPrivate = asked.private ?? Boolean(prefsCache?.new_notes_private);
+  for (const image of captureStagedImages.filter((one) => content.includes(stagedImageUrl(one.key)))) {
+    if (!image.uploaded || (isPrivate && !image.sealed)) {
       const form = new FormData();
       form.append("file", image.file);
+      if (isPrivate) form.append("private", "true");
       image.uploaded = (await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form })).url;
+      image.sealed = isPrivate;
     }
     urlByKey[image.key] = image.uploaded;
   }
+  //: Still sealed, or not back yet after a reload: a note is never saved naming a picture nobody has.
+  const missing = [...content.matchAll(/!\[([^\]\n]*)\]\(staged:([^)\n]+)\)/g)].find(([, , key]) => !urlByKey[key]);
+  if (missing) throw new Error(`“${missing[1] || "A picture"}” is not open here yet. Unlock the notebook, or take its line out, then save.`);
   return urlByKey;
 }
 
@@ -72,7 +80,7 @@ async function uploadStagedFiles(entryId, again = null) {
     form.append("file", file);
     // `api.upload` (F5): multipart keeps its own type, and both headers ride.
     try {
-      await api.upload(`/entries/${entryId}/files`, form);
+      await heldFilesKeep("uploads", file, () => api.upload(`/entries/${entryId}/files`, form));
     } catch (error) {
       failures++;
       toastAction(`${file.name}: ${error.message}`, "Try again", () => uploadStagedFiles(entryId, [file]));

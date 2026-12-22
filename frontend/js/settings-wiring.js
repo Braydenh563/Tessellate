@@ -1455,6 +1455,7 @@ function renderEntryAttachmentChips(boxId = "entry-content", hostId = "entry-att
 //: waiting for Save changes: they are drawn in the same row now.
 function renderCaptureFiles() {
   renderEntryAttachmentChips();
+  heldFilesKeep("capture", [...captureStagedImages, ...captureStagedFiles.map((file) => ({ file }))]); // through a reload (held-files.js)
   //: The clear button counts staged files as something to clear (field-clear.js).
   if (typeof fieldClearSyncAll === "function") fieldClearSyncAll();
 }
@@ -1555,50 +1556,22 @@ onSurface("notes", () => {
   });
 });
 
-//: A staged picture's bytes live in this tab and nowhere else, so a restored
-//: draft cannot show one, the Blob went with the page that made it. Left in,
-//: the note would carry `![x](staged:img-…)` forever: a dead link that Save
-//: would happily write to disk, since the rewrite only knows about images
-//: staged in *this* session.
-//:
-//: Removed rather than kept-and-warned, because there is nothing the reader
-//: can do about it and nothing to recover, the picture was never uploaded.
-//: The line below says so once, so a vanished screenshot is explained rather
-//: than mysterious.
-const STAGED_IN_DRAFT = /!\[[^\]\n]{0,200}\]\(staged:[^)\n]{1,120}\)\n?/g;
-
-// Restore an unsaved draft on load.
+// Restore an unsaved draft on load. A picture in it is an address (`staged:<key>`) whose bytes held-files.js puts
+// back; one that cannot be is taken out of the words there, and named, so no note is ever saved with a dead address.
 onSurface("notes", () => {
     const stored = prefs.get("captureDraft", null);
     if (!stored) return;
-    const draft = stored.replace(STAGED_IN_DRAFT, "");
-    const lostImages = draft !== stored;
-    //: A draft that is only blank lines (older builds saved those, and removing
-    //: a staged image can leave nothing else) restores as nothing, so the
-    //: box stays empty and its placeholder shows.
-    if (!draft.trim()) {
-      prefs.remove("captureDraft");
-      if (lostImages) toast("Your restored draft only held images that were never uploaded, so it was cleared.");
-      return;
-    }
+    //: A draft that is only blank lines (older builds saved those) restores as nothing, so the box stays empty and
+    //: its placeholder shows.
+    if (!stored.trim()) return prefs.remove("captureDraft");
     const box = $("entry-content");
-    box.value = draft;
+    box.value = stored;
     autoGrow(box); // a long restored draft shouldn't arrive in a one-line box
-    $("entry-count").textContent = captureCountText(draft);
+    $("entry-count").textContent = captureCountText(stored);
     renderEntryAttachmentChips();
     const status = $("save-status");
     if (status) status.textContent = "Restored your unsaved draft.";
-    //: A toast rather than the status line for the images, because this runs at
-    //: module load, before the lock screen is even answered, and every status
-    //: line written here is overwritten by the boot sequence that follows.
-    //: Measured: the line came back empty in a driven browser. `toast` queues
-    //: and shows once the app is up, which is when there is somebody to read it.
-    if (lostImages) {
-      toast(
-        "Your restored draft mentioned images that were never uploaded, they " +
-          "could not come back, so those lines were removed.",
-      );
-    }
+    if (stored.includes(`](${STAGED_URL_PREFIX}`)) ensureModule("heldFiles");
 });
 
 //: The title and the tags are the draft too (INBOX 434): measured, a reload
