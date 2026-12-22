@@ -3,6 +3,7 @@ a comparison (the reds of 2026-12-22: "jr pass" read as "jar pass", "iaas" as "i
 
 import pytest
 
+from tessellate.api import typed_line
 from tessellate.ai import composer, question_noise, typo_context
 from tessellate.search import own_vocabulary
 
@@ -34,3 +35,10 @@ def test_a_word_anything_holds_is_the_notebooks(client, session):
 def test_what_about_a_name_keeps_the_question_about_it():
     follow = composer.follow_on("what about Lisbon?", [{"question": "What do my notes say about running?", "answer": "x"}])
     assert follow.question == "What do my notes say about Lisbon?"
+
+
+def test_a_typed_line_is_read_against_the_notebook(client, session):
+    """The front door every chat, search and reminder goes through (2026-12-22: it raised, and nothing here took it)."""
+    client.post("/entries", json={"content": "Renewed the iaas contract."})
+    with typed_line.minding(session, "u know wat the iaas contract is"):
+        assert "iaas" in question_noise.repair("wat is the iaas contract")
