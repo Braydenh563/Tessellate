@@ -117,6 +117,7 @@ async function renderSkillsDashboard() {
   const [skills, prefs, runs] = await read;
   const lastRuns = skillLastRunIndex(runs);
   clearSkeletons(container);
+  if (loadSkills.saidFailed(container, "div", renderSkillsDashboard)) return;
   container.replaceChildren();
 
   // --- background workers, in this app's own controls ------------------------

@@ -36,7 +36,7 @@ pageArrives.over = (el) => { for (const a of pageArrives.live) if (a.to.contains
 //: A page that is one thing (the graph: `wait`'s `sole`) has nothing else to show: its outline stays, four times as long at most.
 pageArrives.late = (a, timers, whole) => (a.sole && a.owed && performance.now() < a.until + 4 * PAGE_LATE_MS ? timers.push(setTimeout(pageArrives.late, PAGE_HOLD_MS, a, timers, whole)) : whole());
 //: A window comes with the dim behind it: the dim alone was a grey screen for a third of a second.
-pageArrives.veil = (to) => to.closest(".modal-overlay") || to;
+pageArrives.veil = (to) => (to.parentElement.matches(".modal-overlay") ? to.parentElement : to);
 //: The one fade a page comes in by, the first time and every time back: a parked page (`.hidden` keeps it laid out) has no `@starting-style`.
 pageArrives.fade = (to) => {
   if (!to || to.parentElement.closest(".page-in")) return; //: a section of a page that is fading in comes with it

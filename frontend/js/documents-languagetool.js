@@ -18,6 +18,7 @@
   //: a 134 KB upload answered 422 on every pause).
   const state = { off: false, warm: false, cap: 100000 };
   const STARTING = "Starting the second grammar checker, which takes a few seconds the first time.";
+  const STARTING_AFTER_MS = 600; //: said of a real wait only: where it is not installed the line came and went in 30 ms
   const LANGUAGE = { us: "en-US", uk: "en-GB", au: "en-AU", ca: "en-CA" };
 
   //: A match as a Harper lint, so the rest of the pipeline treats both alike.
@@ -55,8 +56,9 @@
     //: returns null and the caller keeps Harper's lints alone.
     let body;
     const line = !state.warm && $("doc-status");
-    const told = line && !line.textContent && !line.classList.contains("error");
-    if (told) line.textContent = STARTING;
+    const told = line && setTimeout(() => {
+      if (!line.textContent && !line.classList.contains("error")) line.textContent = STARTING;
+    }, STARTING_AFTER_MS);
     try {
       body = await apiJson("/grammar/languagetool", { method: "POST", body: JSON.stringify({ text, language }), silent: true });
     } catch (error) {
@@ -64,7 +66,8 @@
       if (error && error.status >= 400 && error.status < 500) state.off = true;
       return null;
     } finally {
-      if (told && line.textContent === STARTING) line.textContent = "";
+      clearTimeout(told);
+      if (line && line.textContent === STARTING) line.textContent = "";
     }
     if (body && body.max_chars > 0) state.cap = body.max_chars;
     if (body && !body.available) state.off = true;

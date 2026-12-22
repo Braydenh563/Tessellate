@@ -4735,7 +4735,7 @@ def test_sub_views_whose_read_failed_say_so_instead_of_claiming_empty() -> None:
         at = js.index(start)
         return js[at : at + length]
 
-    assert 'surfaceFailed(empty, "your images"' in body("async function renderLibraryImagesGallery(", 9000)
+    assert 'surfaceFailed(empty, LIBRARY_MEDIA_COPY[libraryMediaKind].what' in body("async function renderLibraryImagesGallery(", 9000)
     assert "surfaceFailed(empty, \"this document's contents\", renderContents)" in body("async function renderContents(")
     assert 'surfaceFailed(empty, "your bookmarks", renderBookmarks)' in body("async function renderBookmarks(")
     assert 'surfaceFailed(empty, "your documents", renderLibraryDocuments)' in body("async function renderLibraryDocuments(")

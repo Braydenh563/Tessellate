@@ -313,12 +313,13 @@ function greetingCacheSlot(now = new Date()) {
   return `${now.toDateString()}|${now.getHours()}|${name}|${notes}`;
 }
 
-function cachedGreetingPhrase(now = new Date()) {
+function cachedGreetingPhrase(now = new Date(), shown = !entriesEverLoaded) {
   try {
     const cached = prefs.json("greetingCache", null);
     const slot = greetingCacheSlot(now);
-    //: Before the notes are in, their count (the slot's last part) is not known: the words last shown this hour stand.
-    if (cached && (entriesEverLoaded ? cached.slot === slot : cached.slot?.startsWith(slot.slice(0, slot.lastIndexOf("|") + 1))) && cached.phrase) {
+    //: To show (and before the notes are in) their count, the slot's last part, is left out: the words last shown this
+    //: hour stand until the next are here. Another space has another count, and coming back said "Evening." first.
+    if (cached && (!shown ? cached.slot === slot : cached.slot?.startsWith(slot.slice(0, slot.lastIndexOf("|") + 1))) && cached.phrase) {
       return {
         phrase: cached.phrase,
         punctuation: cached.punctuation || ".",
@@ -575,7 +576,7 @@ async function renderDashSubmessage() {
 //: phrase replaces it), the clock, and the mark, which reads the current accent and cannot be sized while the tab is
 //: hidden. The page's outline shows it as well (page-outline.js), so the first frame has the real one.
 renderDashboardGreeting.known = () => {
-  const cached = cachedGreetingPhrase();
+  const cached = cachedGreetingPhrase(new Date(), true);
   $("dash-greeting").textContent = cached ? withDisplayName(cached.phrase, cached.punctuation, cached.appendName) : dashboardGreetingText();
   paintDashEmblem();
   paintDashClock();
@@ -1680,7 +1681,7 @@ function mountWidgetBody(widget, body) {
     const note = document.createElement("p");
     note.className = "muted";
     note.textContent = message;
-    const retry = smallButton("ph:arrow-clockwise Retry", "Load this widget again", () => {
+    const retry = smallButton("ph:arrow-clockwise Try again", "Load this widget again", () => {
       body.replaceChildren();
       mountWidgetBody(widget, body);
     });

@@ -791,7 +791,8 @@
           : "No suggestions";
     //: A phone shows the short form (L-documents-1344).
     const brief = docProse.hidden ? "Hidden" : found ? found.toLocaleString("en") : "None";
-    count.replaceChildren(
+    //: The same words again drew the whole bar again, two seconds after the document was up.
+    if (count.textContent !== full + brief) count.replaceChildren(
       Object.assign(document.createElement("span"), { className: "doc-prose-long", textContent: full }),
       Object.assign(document.createElement("span"), { className: "doc-prose-short", textContent: brief }),
     );

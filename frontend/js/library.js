@@ -82,7 +82,7 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
   libraryImagesCache = rows;
   if (!images && !attachments?.length) {
     grid.replaceChildren();
-    if (!images && empty) surfaceFailed(empty, "your images", renderLibraryImagesGallery);
+    if (!images && empty) surfaceFailed(empty, LIBRARY_MEDIA_COPY[libraryMediaKind].what, renderLibraryImagesGallery);
     else empty?.classList.remove("hidden");
     return;
   }

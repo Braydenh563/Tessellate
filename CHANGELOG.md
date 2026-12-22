@@ -31,6 +31,11 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Every page arrives as one piece: signing in, a tab, a sub-tab and Settings are laid out whole behind what you were looking at and shown in one short fade, instead of a panel at a time from the top. A slow page shows its outline first, and a page you have already opened is there at once.
 - Opening the app on a slow computer or server: the Dashboard's reads leave together instead of one after another, and until they are in it shows its own last arrangement under the real greeting, then everything at once.
+- Settings: each section opens whole. Skills, Packages, Templates, Tasks and six more showed first and then moved under the pointer as their lists came in (Skills by 1,738px).
+- Loading: the outline of a slow page is that page's own last shape, on every page and at your window's width.
+- Notes, Skills and Contacts say when they could not be loaded, with Try again; Notes and Skills said there were none.
+- Every "Retry" is now "Try again". The unlock button says "Opening…" from the press, and Tab waits for a page that is still opening instead of landing on something you cannot see.
+- Coming back to a space keeps the greeting it had this hour; the Dashboard said "Evening." first. A document on a phone no longer rewrites its suggestions count two seconds later.
 - Switching space changes the page in one fade instead of clearing it and filling it again, and the Timeline on screen no longer keeps the other space's rows.
 - Coming back to a page or to the list of boards fades it in as the first visit does; it cut in.
 - Notes' toolbar no longer stays on two rows after a switch from an empty space.

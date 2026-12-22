@@ -133,6 +133,6 @@ sky = real; await retry().run(); out.after = said(); out.named = art().artStars(
 sky = []; await renderArtWidget(body); out.sealed = said(); out.noRetry = !retry();
 """
     )
-    assert out["failed"] == "The notes behind the stars didn't load." and "Retry" in out["retry"]
+    assert out["failed"] == "The notes behind the stars didn't load." and "Try again" in out["retry"]
     assert out["named"] and out["after"].startswith("Press a star")
     assert out["sealed"].startswith("Private notes stay unnamed") and out["noRetry"]

@@ -47,11 +47,11 @@ class El {
       replace: (a, b) => set.delete(a) && set.add(b) };
   }
   contains(el) { for (; el; el = el.parent) if (el === this) return true; return false; }
-  get parentElement() { return this.parent || { closest: () => null }; }
+  get parentElement() { return this.parent || { closest: () => null, matches: () => false }; }
+  matches(sel) { return sel === ".modal-overlay" && !!this.overlay; }
   closest(sel) {
     if (sel === ".page-in") { for (let el = this; el; el = el.parent) if (el.set.has("page-in")) return el; return null; }
     if (sel === ".hidden") { for (let el = this; el; el = el.parent) if (el.set.has("hidden")) return el; return null; }
-    if (sel === ".modal-overlay") return this.parent?.overlay ? this.parent : null;
     return this;
   }
   querySelector() { return this.skeletons ? {} : null; }
@@ -133,6 +133,72 @@ def test_a_window_and_the_dim_behind_it_come_together():
         await tick(200); at.push(dim.set.has("page-arriving"));
         console.log(JSON.stringify(at));""")
     assert out == [True, False]
+
+
+def test_a_section_of_a_window_arrives_alone_and_the_window_stays_up():
+    """Every section's arrival put the whole Settings window out of sight for it (2026-12-22)."""
+    out = _run("""
+        const dim = new El("dim", null, false), card = new El("card", dim, false); dim.overlay = true;
+        const general = new El("general", card, false), skills = new El("skills", card);
+        press(skills, general, later(100)); await settle();
+        const at = [dim.set.has("page-arriving"), seen(general, skills)];
+        await tick(200); at.push(seen(general, skills));
+        console.log(JSON.stringify(at));""")
+    assert out == [False, "general", "skills"]
+
+
+def test_a_settings_section_comes_with_what_it_reads():
+    """Skills showed its form, then its list came in over it and put the form 1,738px down."""
+    show = frontend_text("js/settings.js").split("function showSettingsSection(", 1)[1].split("\n}\n", 1)[0]
+    assert show.index("pageArrives.part(") < show.index("scroller.scrollTop = 0") and "arrival?.ready(fillSettingsSection(name));" in show
+    fill = frontend_text("js/settings-sections.js").split("function fillSettingsSection(", 1)[1]
+    for drawn in ("renderSkillSettings", "renderExtras", "renderHealthBlock", "renderAccount", "renderTasks", "renderTemplateSettings"):
+        assert f"comes({drawn}())" in fill, drawn
+
+
+def test_a_failed_read_is_said_where_it_was_for_and_never_as_none_yet():
+    """A 500 read as "Your notebook is empty", "No skills of your own yet", and contacts with no way to ask again."""
+    load = frontend_text("js/notes-list-load.js").split("async function loadEntries(", 1)[1].split("\n}\n", 1)[0]
+    assert 'SURFACES.fill("empty-message", (el) => loadEntries.failed && surfaceFailed(el, "your notes", loadEntries))' in load
+    assert "loadSkills.saidFailed(container" in frontend_text("js/library-skills-docs.js")
+    assert "loadSkills.saidFailed(list" in frontend_text("js/settings-controls-about.js")
+    assert 'surfaceFailed(failed, "your contacts", renderContacts)' in frontend_text("js/contacts.js")
+    assert 'what: "your files"' in frontend_text("js/library-docs-images.js")
+
+
+def test_the_unlock_button_says_it_is_opening_from_the_press():
+    form = frontend_text("js/settings-wiring.js").split("async function submitLockForm(", 1)[1].split("\n}\n", 1)[0]
+    assert form.index('setBusy(held, true, "Opening…")') < form.index("lockOpened(await lockRequest(")
+
+
+OUTLINE = (JS_DIR / "page-outline.js").read_text(encoding="utf-8")
+
+
+def _boxes(tree: str):
+    code = OUTLINE[OUTLINE.index("  const BOXES_MOST") : OUTLINE.index("  const boxesAt")]
+    code += OUTLINE[OUTLINE.index("  function boxesIn(") : OUTLINE.index("  function rememberBoxes(")]
+    script = """const innerHeight = 900;
+        const getComputedStyle = (el) => ({ visibility: "visible", opacity: "1", boxShadow: "none", borderTopWidth: "0px", backgroundColor: el.fill ? "rgb(1, 1, 1)" : "rgba(0, 0, 0, 0)" });
+        const el = (fill, left, top, width, height, children = []) => ({ fill, children, matches: () => false, getBoundingClientRect: () => ({ left, top, width, height }) });
+        """ + code + f"const page = {tree}; console.log(JSON.stringify(boxesIn(page, {{ left: 8, top: 50 }})));"
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+def test_an_outline_is_the_pages_own_boxes_the_outermost_first():
+    """Reminders' calendar used the count up before the list beside it, and Images' twelve tiles stood for one empty card."""
+    got = _boxes("""el(0, 0, 0, 1440, 900, [
+        el(0, 8, 50, 300, 800, [el(1, 8, 50, 300, 400, Array.from({ length: 40 }, (_, i) => el(1, 10 + i, 60, 60, 60)))]),
+        el(1, 320, 50, 1100, 200, [el(1, 330, 60, 80, 30)]), el(1, 0, 2000, 900, 900), el(1, 5, 5, 20, 20)])""")
+    assert got[:2] == [[312, 0, 1100, 200], [0, 0, 300, 400]], "both cards, whatever is in them; a short card is not looked into"
+    assert len(got) == 30 and [310, 10, 80, 30] not in got
+
+
+def test_tab_waits_at_the_door_of_a_page_that_is_still_coming():
+    """Up to 111 controls nobody could see took the focus (Reminders, 550 ms in)."""
+    door = OUTLINE.split('document.addEventListener("keydown"', 1)[1].split("}, true);", 1)[0]
+    assert 'event.key !== "Tab" || !pageArrives.live.size' in door and "page.focus({ preventScroll: true })" in door
 
 
 def test_the_settings_window_waits_for_its_switches_and_the_timeline_for_its_days():

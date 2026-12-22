@@ -513,6 +513,7 @@ let libraryMediaKind = "images";
 const LIBRARY_MEDIA_COPY = {
   images: {
     title: "Images",
+    what: "your images",
     icon: "ph ph-images-square ph-lead",
     emptyTitle: "No images yet",
     emptyBody: "Paste, drop, or attach one to a note and it shows up here.",
@@ -521,6 +522,7 @@ const LIBRARY_MEDIA_COPY = {
   },
   files: {
     title: "Files",
+    what: "your files",
     icon: "ph ph-file-text ph-lead",
     emptyTitle: "No files yet",
     emptyBody:

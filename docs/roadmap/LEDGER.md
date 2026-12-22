@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 325 | 1 | 7 | 17 | 326 |
-| all | 0 | 511 | 8 | 10 | 66 | 519 |
+| general | 0 | 329 | 1 | 7 | 17 | 330 |
+| all | 0 | 515 | 8 | 10 | 66 | 523 |
 
 ## Dispatch
 
@@ -455,6 +455,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4754** `general` open, S: A mind map from another app can be brought in only by dropping the file: New offers Whiteboard, Mind map and From a template (low). Fix: "From a file" as the fourth row. Evidence: frontend/js/whiteboard.js:1338; 3 rows, no import, though OPML, FreeMind and XMind are read. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4755** `general` open, S: A board's picture in the Library keeps the look it was last seen in: a black card in a light Library (low). Fix: draw it on paper colour in both looks. Evidence: seen at 1440, one card of one. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4756** `general` open, M: Library Contents reads every note, a page at a time, before it draws: read the outline's own rows in one request. From page arrival, 2026-12-22. Evidence: frontend/js/library-contents-more.js:renderContents awaits loadEntries: at 2,200 notes the first Contents shows at 1332 ms, in two pieces (plain, 1440)
+- [ ] **L-general-4757** `general` open, S: Board library: on a slow server a board's thumbnail comes after its card. From page arrival, 2026-12-22. Evidence: ux audit finding 8, pagearrive.js lib-boards at API 400: card at one frame, its picture up to 300 ms later
+- [ ] **L-general-4758** `general` open, M: Graph: the first map of a big notebook takes 0.6 s longer to show, whole, than it took to show in pieces. From page arrival, 2026-12-22. Evidence: pagearrive.js graph cold, 2,200 notes, 1440: whole map at 2285 ms (base 1651, in 8 pieces); it waits for the layout to settle
+- [ ] **L-general-4759** `general` open, M: Page arrival: six pages still come in three steps on a first visit with a slow computer or server. From page arrival, 2026-12-22. Evidence: pagearrive.js at CPU 4 or API 400: Notes, Chat, Timeline, Documents, Skills and Boards show 3 (previous page, outline, late part)
+- [ ] **L-general-4760** `general` open, S: Notes rail counts All 0 when the notes could not be read. From page arrival, 2026-12-22. Evidence: frontend/js/notes-rail*.js with GET /entries answering 500: the list says Try again, the rail counts All 0
 
 ## Owner calls
 

@@ -31,7 +31,7 @@ const PAGES = [
   ['notes', '#/notes'], ['ask', '#/notes/ask'], ['chat', '#/chat'], ['timeline', '#/timeline'], ['reminders', '#/reminders'], ['graph', '#/graph'],
   ['library', '#/library'], ['lib-docs', '#/library/documents'], ['lib-boards', '#/library/boards'], ['lib-images', '#/library/images'],
   ['lib-files', '#/library/files'], ['lib-recordings', '#/library/recordings'], ['lib-skills', '#/library/skills'], ['lib-links', '#/library/links'],
-  ['lib-contacts', '#/library/contacts'], ['lib-contents', '#/library/contents'], ['documents', '#/docs'], ['document', 'doc'], ['board', 'board'], ['settings', 'settings'], ['dashboard', '#/dashboard'],
+  ['lib-contacts', '#/library/contacts'], ['lib-contents', '#/library/contents'], ['documents', '#/docs'], ['document', 'doc'], ['board', 'board'], ['settings', 'settings'], ['set-skills', 'settings:skills'], ['set-extras', 'settings:extras'], ['set-about', 'settings:about'], ['dashboard', '#/dashboard'],
 ];
 const want = (process.env.PAGES || '').split(',').filter(Boolean);
 const wanted = (name) => !want.length || want.includes(name);
@@ -49,7 +49,10 @@ function record() {
     const own = (log.run = {});
     const look = () => {
       if (own !== log.run) return;
-      if (!log.lift && document.querySelector('.lock-leaving, #boot-splash.boot-splash-leaving')) log.lift = performance.timeOrigin + performance.now();
+      const cover = !!document.querySelector('#boot-splash, #lock-overlay:not(.hidden, .lock-leaving)');
+      // With motion off the cover goes in one step and is never seen leaving: gone is lifted too.
+      if (!log.lift && (document.querySelector('.lock-leaving, #boot-splash.boot-splash-leaving') || (own.covered && !cover))) log.lift = performance.timeOrigin + performance.now();
+      own.covered ||= cover;
       if (log.lift && !log.clear && ![...document.querySelectorAll('.lock-leaving, #boot-splash')].some((el) => el.checkVisibility() && getComputedStyle(el).opacity >= 0.5)) log.clear = performance.timeOrigin + performance.now();
       if (!log.first) for (const el of [...document.querySelectorAll(sel)].slice(0, 12)) {
         if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
@@ -179,7 +182,7 @@ async function analyse({ frames, t0, from, clear, end, box, masks, skies, maps, 
   const go = (hash) => (key) => page.evaluate(({ hash, key }) => {
     const t = performance.timeOrigin + performance.now();
     window.__arrive.watch(key);
-    if (hash === 'settings') document.getElementById('settings-btn').click(); else if (hash.startsWith('space:')) {
+    if (hash === 'settings') document.getElementById('settings-btn').click(); else if (hash.startsWith('settings:')) showSettingsSection(hash.slice(9)); else if (hash.startsWith('space:')) {
       const held = document.startViewTransition; //: what moves while the old page's picture is up is under it, as behind the lock
       document.startViewTransition = (run) => { document.startViewTransition = held; const fade = document.startViewTransition(run); fade.ready.then(() => { window.__arrive.lift = performance.timeOrigin + performance.now() + 17; }); return fade; };
       setActiveSpace(hash.slice(6));
@@ -226,12 +229,13 @@ async function analyse({ frames, t0, from, clear, end, box, masks, skies, maps, 
       //: Left from a quiet page: Reminders has the least of its own to move.
       await page.evaluate((away) => { location.hash = away; }, name === 'reminders' ? '#/timeline' : '#/reminders');
       await page.waitForTimeout(CPU > 1 || API ? 1700 : 700); // the page left is still: its own late rows are not the next one's
-      await arrival(name, visit, KEY[name] || (name.startsWith('lib-') ? '.library-view-section:not(.hidden) :is(li, .library-card, .card, .empty-state, tr, [data-id])' : '#tab-' + name), go(to));
+      if (name.startsWith('set-')) { await page.evaluate(() => openSettingsModal('general')); await page.waitForTimeout(CPU > 1 || API ? 3000 : 1500); }
+      await arrival(name, visit, KEY[name] || (name.startsWith('set-') && `#settings-${name.slice(4)} > :not(.hidden)`) || (name.startsWith('lib-') ? '.library-view-section:not(.hidden) :is(li, .library-card, .card, .empty-state, tr, [data-id])' : '#tab-' + name), go(to));
       if (visit === 'back' && /^(dashboard|notes|timeline|reminders|library)$/.test(name)) { // and the same page in another space, and back
         await page.waitForTimeout(1500);
         for (const [as, id] of [['space', 'work'], ['space-back', 'all']]) await arrival(name, as, 'body', go(`space:${id}`));
       }
-      if (name === 'settings') { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+      if (/^set/.test(name)) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
     }
   }
   await browser.close();

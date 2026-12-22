@@ -50,7 +50,7 @@
       area.appendChild(list);
       if (!phone) area.appendChild(tabSkeletonPiece({}));
     } },
-    reminders: { name: "reminders", rows: "auto 1fr", build: (add) => {
+    reminders: { name: "reminders", rows: "1fr", build: (add) => {
       //: The add form's rail and the rows beside it; below 1100 the rows alone.
       const rail = matchMedia("(min-width: 1100px)").matches;
       const area = add({ display: "grid", gridTemplateColumns: rail ? "22rem 1fr" : "1fr", gap: "var(--space-4)", background: "none", border: "0", animation: "none" }, false);
@@ -58,10 +58,9 @@
       const list = document.createElement("div");
       for (let i = 0; i < 6; i++) list.appendChild(tabSkeletonPiece({ height: "3.4rem", marginBottom: "var(--space-2)" }));
       area.appendChild(list);
-    } },
-    //: The dashboard as it was last time: its head is the real one from the first frame (`live`, drawn by `known`), and under
-    //: it each panel's own box (`panels`). A width it has not been seen at has the grid's own columns instead.
-    dashboard: { rows: "1fr", dock: false, live: [".dash-head", "#dash-submessage", "#dash-glance"], panels: ".dash-quicklinks > *, #dash-first-steps > *, #dash-grid > .dash-widget",
+    }, dock: false },
+    //: The dashboard's head is the real one from the first frame (`live`, drawn by `known`), and its panels come under it.
+    dashboard: { rows: "1fr", dock: false, live: [".dash-head", "#dash-submessage", "#dash-glance"],
       known: () => renderDashboardGreeting.known(),
       build: (add) => {
         const grid = add({ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(18rem, 100%), 1fr))", gridAutoRows: "12rem", gap: "var(--space-4)", alignContent: "start", overflow: "hidden", background: "none", border: "0", animation: "none" }, false);
@@ -98,21 +97,46 @@
     return area;
   }
 
-  //: **The boxes a page had, for the next time it opens**: taken once it is whole and at rest, and again as the window is
-  //: put away (a layout can change meanwhile). By the window's width, the last few, from the live part's own corner.
+  //: **The boxes a page had, for the next time it opens** (every page, 2026-12-22: Reminders' outline began 47px under its
+  //: page, and Images' twelve tiles stood where one empty card was): taken once it is whole and at rest, and again as the
+  //: window is put away. By space and width, the last few. A first visit ever has the shape above.
+  const ONE_CANVAS = ["tab-graph", "wb-canvas-view"]; //: the same shape always, drawn above
   const BOXES_KEPT = 4;
-  const boxesAt = () => `${innerWidth}`;
+  const BOXES_MOST = 30;
+  const BOX_TALL = 300; //: a box taller than this is drawn with what stands in it
+  const BOX_LEAST = 48;
+  const boxesAt = () => `${activeSpaceId()}|${innerWidth}`;
+  const specOf = (page) => TAB_SKELETONS[page.id.replace(/^tab-/, "")];
+  //: The Library's sub-tabs and the Settings window's sections are each a page of their own shape.
+  const boxesOf = (page) => {
+    const part = page.id ? [...page.children].find((el) => el.id.startsWith("library-view-") && !el.classList.contains("hidden"))?.id : currentSettingsSection;
+    return part ? `${page.id}/${part}` : page.id;
+  };
+  //: What is painted as a box of its own: a fill, a border or a shadow. Anything else is looked into, the outermost first,
+  //: so a calendar's days never use up the count before the list beside it.
+  function boxesIn(page, from, live) {
+    const found = [], rows = [page];
+    for (const el of rows) {
+      for (const part of el.children) {
+        const box = part.getBoundingClientRect();
+        if (box.width < BOX_LEAST || box.height < BOX_LEAST / 2 || box.top > innerHeight || live?.some((name) => part.matches(name))) continue;
+        const look = getComputedStyle(part);
+        if (look.visibility !== "visible" || look.opacity === "0") continue;
+        const boxed = look.backgroundColor !== "rgba(0, 0, 0, 0)" || look.boxShadow !== "none" || parseFloat(look.borderTopWidth) > 0;
+        if (boxed && found.push([box.left - from.left, box.top - from.top, box.width, box.height].map(Math.round)) >= BOXES_MOST) return found;
+        if (!boxed || box.height > BOX_TALL) rows.push(part);
+      }
+    }
+    return found;
+  }
   function rememberBoxes(page) {
-    const spec = TAB_SKELETONS[page.id.replace(/^tab-/, "")];
-    const live = spec?.panels && !page.closest(".hidden") && !page.querySelector(":scope > .tab-placeholder") && page.querySelector(spec.live[0]);
-    if (!live) return;
-    const from = live.getBoundingClientRect();
-    const boxes = [...page.querySelectorAll(spec.panels)].map((el) => el.getBoundingClientRect())
-      .filter((box) => box.width && box.height && box.top - from.top < innerHeight)
-      .map((box) => [box.left - from.left, box.top - from.top, box.width, box.height].map(Math.round));
-    const kept = prefs.json("pageBoxes", {});
-    const mine = Object.entries(kept[page.id] || {}).filter(([at]) => at !== boxesAt()).slice(1 - BOXES_KEPT);
-    kept[page.id] = Object.fromEntries([...mine, [boxesAt(), [spec.live.map((part) => page.querySelector(part)?.offsetHeight || 0), boxes]]]);
+    const spec = specOf(page);
+    if (ONE_CANVAS.includes(page.id) || !page.isConnected || page.closest(".hidden") || page.querySelector(":scope > .tab-placeholder")) return;
+    const live = spec?.live;
+    const boxes = boxesIn(page, (live ? page.querySelector(live[0]) : page).getBoundingClientRect(), live);
+    const kept = prefs.json("pageBoxes", {}), name = boxesOf(page);
+    const mine = Object.entries(kept[name] || {}).filter(([at]) => at !== boxesAt()).slice(1 - BOXES_KEPT);
+    kept[name] = Object.fromEntries([...mine, [boxesAt(), [(live || []).map((part) => page.querySelector(part)?.offsetHeight || 0), boxes]]]);
     prefs.setJSON("pageBoxes", kept);
   }
   document.addEventListener("visibilitychange", () => {
@@ -120,19 +144,23 @@
     if (page?.dataset.arrived) rememberBoxes(page);
   });
 
-  //: The live part, at the height it will have with the lines still coming inside it, and the boxes under it; false when
-  //: this width has none yet.
+  //: The boxes, under the live part when there is one (at the height it will have with the lines still coming inside it);
+  //: false when this width has none yet.
   function drawBoxes(ph, page, spec) {
-    const [heights = [], boxes] = prefs.json("pageBoxes", {})[page.id]?.[boxesAt()] || [];
+    const [heights = [], boxes = []] = prefs.json("pageBoxes", {})[boxesOf(page)]?.[boxesAt()] || [];
+    if (spec.live) drawLive(ph, page, spec, heights);
+    else if (boxes.length) (ph.replaceChildren(), Object.assign(ph.style, { inset: "0", maxWidth: "none", gridTemplateRows: "1fr" })); //: the page's own corner
+    for (const [left, top, width, tall] of boxes) {
+      ph.appendChild(tabSkeletonPiece({ position: "absolute", left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${tall}px` }, false));
+    }
+    return !!boxes.length;
+  }
+  function drawLive(ph, page, spec, heights) {
     spec.live.forEach((part, i) => (page.querySelector(part).style.minHeight = heights[i] ? `${heights[i]}px` : ""));
     spec.known();
     const live = page.querySelector(spec.live[0]);
     live.classList.replace("tab-part", "tab-live");
     ph.style.paddingTop = `calc(${heights[0] || live.offsetHeight}px + var(--space-4))`;
-    for (const [left, top, width, tall] of boxes || []) {
-      ph.appendChild(tabSkeletonPiece({ position: "absolute", left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${tall}px` }));
-    }
-    return !!boxes?.length;
   }
 
   //: A section inside a page (a Library sub-tab, Tasks, the Settings window) has a bar and rows; no name, its page is up.
@@ -185,7 +213,7 @@
       if (spec.dock !== false) ph.appendChild(tabSkeletonDock());
       //: Named, so the page's class changes restyle these and not the whole pane (07-whiteboard-misc.css, `.tab-part`).
       for (const part of page.children) part.classList.add("tab-part");
-      if (!spec.live || !drawBoxes(ph, page, spec)) spec.build((style, bars) => ph.appendChild(tabSkeletonPiece(style, bars)));
+      if (!drawBoxes(ph, page, spec)) spec.build((style, bars) => ph.appendChild(tabSkeletonPiece(style, bars)));
       if (spec.name) {
         //: The loading family's line (`loadingLine`, DESIGN.md "Loading, one family"), on a pill so the words
         //: read over the outline, and there with it: 400 ms later it was one more arrival (2026-12-22).
@@ -216,6 +244,17 @@
       for (const part of TAB_SKELETONS[page.id.replace(/^tab-/, "")]?.live || []) page.querySelector(part).style.minHeight = "";
     }, 260);
   }
+
+  //: **Tab waits at the door of a page that is still coming**: its controls are laid out but not to be seen, and focus on one
+  //: is lost (five pages, up to 111 of them, 2026-12-22). The page itself holds it (`tabindex="-1"`); the next Tab, once it is there, is
+  //: its first control. Not `inert`: a loader that focuses its field while the page arrives would lose that.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab" || !pageArrives.live.size) return;
+    setTimeout(() => {
+      const at = document.activeElement, page = pageArrives.over(at)?.to.closest(".tab-page, [tabindex]");
+      if (page && at !== page) page.focus({ preventScroll: true });
+    });
+  }, true);
 
   Object.assign(window, { tabPlaceholder });
 })();

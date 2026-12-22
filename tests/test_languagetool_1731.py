@@ -305,15 +305,17 @@ def test_only_english_data_is_kept_but_every_language_class_and_the_identifier_w
 
 def test_overlapping_matches_are_one_underline_and_the_cold_start_wait_is_shown_then_cleared():
     """L-documents-111: measured in the page, a cold Java start held every grammar
-    underline for 12.3 s (request at 3.4 s, answer at 15.6 s) with nothing said."""
+    underline for 12.3 s (request at 3.4 s, answer at 15.6 s) with nothing said. Said of a real wait only
+    since 2026-12-22: an answer that is there at once (not installed) flashed the line for 30 ms on every open."""
     script = r"""
     const el = {textContent: "", classList: {contains: () => false}}; const seen = [];
     global.window = {docSpell: {}}; global.docSpellingVariant = () => "us"; global.$ = () => el;
-    global.apiJson = async () => { seen.push(el.textContent);
+    let late = null; global.setTimeout = (run, ms) => { late = { run, ms }; return 1; }; global.clearTimeout = () => { late = null; };
+    global.apiJson = async () => { seen.push(el.textContent); seen.push(late.ms); late.run(); seen.push(el.textContent);
       return {available: true, matches: [{start: 0, end: 8, message: "a", suggestions: []}, {start: 5, end: 12, message: "b", suggestions: []}, {start: 20, end: 24, message: "c", suggestions: []}]}; };
     eval(require("fs").readFileSync(process.argv[1], "utf8"));
     window.docSpell.languageTool([], "x".repeat(30)).then((r) => {
-      console.log(JSON.stringify({spans: r.map((l) => [l.start, l.end]), during: seen[0], after: el.textContent}));
+      console.log(JSON.stringify({spans: r.map((l) => [l.start, l.end]), atOnce: seen[0], wait: seen[1], during: seen[2], after: el.textContent, left: late}));
     });
     """
     path = str(ROOT / "frontend/js/documents-languagetool.js")
@@ -324,7 +326,8 @@ def test_overlapping_matches_are_one_underline_and_the_cold_start_wait_is_shown_
         got["during"]
         == "Starting the second grammar checker, which takes a few seconds the first time."
     )
-    assert got["after"] == ""
+    assert got["atOnce"] == "" and got["wait"] >= 300
+    assert got["after"] == "" and got["left"] is None
 
 
 def test_harper_findings_are_drawn_before_languagetool_answers():

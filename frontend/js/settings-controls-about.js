@@ -192,7 +192,7 @@
     } finally {
       clearSkeletons(list);
     }
-    rowEdit.fill(list, allSkills().map(skillRow));
+    if (!loadSkills.saidFailed(list, "li", renderSkillSettings)) rowEdit.fill(list, allSkills().map(skillRow));
     $("skills-count").textContent = String(allSkills().length);
     renderSkillFolderLine();
     if (!$("skill-tool-list").children.length) skillEditor("blank", true);

@@ -145,6 +145,7 @@ function showSettingsSection(name, settle = false) {
   //: Help's topics (about 2,100 nodes, from the Guide's own table, settings-find.js) are
   //: drawn when Help is shown or Settings is searched (filterSettings), not on every open; `?.` covers a bundle that failed to load.
   if (name === "help") window.renderHelpTopics?.(true);
+  const arrival = pageArrives.part($(`settings-${name}`), SETTINGS_SECTIONS.map((section) => `settings-${section}`));
   //: Reported: reopening Settings lands on Models "but the scroll doesn't
   //: reset", so the first section opened halfway down. The section's own
   //: scrolling ancestor goes back to the top whenever the section changes.
@@ -188,7 +189,7 @@ function showSettingsSection(name, settle = false) {
   //: rects laid the window out inside the press (54ms style and 14 layout at 4x, INBOX 1111).
   afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);
   updatePeekAvailability(name);
-  fillSettingsSection(name);
+  arrival?.ready(fillSettingsSection(name));
   //: The "Last run" lines on this section's controls, and the Background jobs
   //: overview (INBOX 438): one fetch fills every line on the page.
   if (!settle) return refreshJobRuns();

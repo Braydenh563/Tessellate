@@ -163,12 +163,12 @@ async function loadEntries() {
   entriesEarly.resolve();
   entriesEarly.promise = new Promise((resolve) => { entriesEarly.resolve = resolve; });
   const mine = { promise: entriesEarly.promise, resolve: entriesEarly.resolve };
-  //: Wrapped, because every path below this either paints the notebook or
-  //: throws, and a throw used to leave the skeletons and then the empty state
-  //: on screen: "Your notebook is empty" is a claim about the person's own
-  //: notes that a failed GET is no basis for. See `surfaceFailed`.
+  //: Wrapped: a throw left the skeletons, then "Your notebook is empty", a claim a failed GET is no basis for
+  //: (`surfaceFailed`); kept for a Notes that is not built yet, which opened as an empty notebook.
   const held = heldNoteControl();
   const result = await loadSurface(document.getElementById("empty-message"), "your notes", _loadEntries).finally(() => mine.resolve());
+  loadEntries.failed = result === null;
+  if (loadEntries.failed) SURFACES.fill("empty-message", (el) => loadEntries.failed && surfaceFailed(el, "your notes", loadEntries));
   restoreNoteControl(held);
   return result;
 }

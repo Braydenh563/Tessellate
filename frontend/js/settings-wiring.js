@@ -351,6 +351,7 @@ async function submitLockForm() {
         return;
       }
     }
+    setBusy(held, true, "Opening…"); //: from the press, not from the answer (0.5 to 1.1 s later)
     try {
       lockOpened(await lockRequest(mode, password, errorLine), mode, password);
     } catch (error) {

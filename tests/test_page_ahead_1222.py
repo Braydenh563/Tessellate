@@ -107,7 +107,8 @@ def test_the_dashboards_outline_is_its_own_last_shape_under_its_real_head():
     outline = (JS_DIR / "page-outline.js").read_text(encoding="utf-8")
     spec = outline.split("    dashboard: {", 1)[1].split("\n      } },", 1)[0]
     assert 'live: [".dash-head", "#dash-submessage", "#dash-glance"]' in spec
-    assert "#dash-grid > .dash-widget" in spec and "renderDashboardGreeting.known()" in spec
+    #: Its boxes are remembered as every page's are since the ux audit of 2026-12-22 (`boxesIn`, no list of its own).
+    assert "renderDashboardGreeting.known()" in spec and "boxesIn(page, " in outline
     known = frontend_text("js/dashboard.js").split("renderDashboardGreeting.known = () => {", 1)[1].split("\n};", 1)[0]
     assert "api" not in known, "it is drawn from what is here"
     #: Taken when the page is whole, never as it is being drawn; put back to its own height when the outline goes.
