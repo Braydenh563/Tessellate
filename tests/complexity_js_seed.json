@@ -135,7 +135,7 @@
  "extra-notice.js::extraNoticeCheck#0": 30,
  "goals-view.js::loadGoals#0": 26,
  "graph-canvas-card.js::gcHoverCardFrame#0": 49,
- "graph-canvas-frame-more.js::gcAddLandmarkLabels#0": 37,
+ "graph-canvas-frame-more.js::gcAddLandmarkLabels#0": 35,
  "graph-canvas-frame-more.js::gcFrameEnd#0": 45,
  "graph-canvas-frame-more.js::gcLabelItems#0": 30,
  "graph-canvas-frame.js::gcCollectNodes#0": 74,

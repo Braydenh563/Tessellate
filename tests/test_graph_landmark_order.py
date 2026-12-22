@@ -15,7 +15,7 @@ _FRAME = (_JS / "graph-canvas-frame.js").read_text()
 _MORE = (_JS / "graph-canvas-frame-more.js").read_text()
 #: The cached degree order (frame.js) and the landmark pass that reads it (frame-more.js).
 SRC = (_FRAME[_FRAME.index("function gcDegreeOrder") : _FRAME.index("Object.assign(GC, { gcDegreeOrder")]
-       + _MORE[_MORE.index("  function gcAddLandmarkLabels") : _MORE.index("function gcPaintNodes")])
+       + _MORE[_MORE.index("  function gcLandmarkCount") : _MORE.index("function gcPaintNodes")])
 
 SCRIPT = r"""
 const names = ["gcDotR","GC_KIND_DASH","GC_LABEL_ALL_MAX","GC_LABEL_ALL_SMALL","GC_LABEL_FORCE_MAX","GC_LABEL_HUB_DEGREE","GC_LABEL_LANDMARKS","GC_LABEL_LANDMARK_HUBS","GC_LABEL_LANDMARK_SHARE","GC_LABEL_SPARE_FACTOR","GC_LOD_PX","GC_MIN_DOT_PX"];
