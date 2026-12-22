@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 - @ mentions: a mention is a link in notes, documents, boards, comments, chat and reminders; it opens the contact, and hovering or focusing it shows who they are. A plain `@Name` from before works where one person has the name.
 - The / menu: Contact mentions somebody or makes a new contact; the page layout it used to insert is Contact template.
 - Boards: a topic, and a text box with its markdown off, show a link's words instead of `[[brackets]]`; the first press picks the item, the next opens the link.
+- Boards: an exported picture shows a link's words instead of `[[brackets]]`.
 - Tasks and one-line previews show a link's words instead of its brackets.
 - Contacts: a contact's page lists the notes, documents, boards and reminders that mention it (`[[@Name]]`, or a plain `@Name` only one person has), and renaming a contact offers to change its mentions, with Undo.
 - Ask and Chat: a question that mentions a person reads the notes that name them.
