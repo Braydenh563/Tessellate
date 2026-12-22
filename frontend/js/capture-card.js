@@ -452,14 +452,14 @@
   //: What the card holds beside what was `sent`: it takes keys while the save is away, so words added after the
   //: sent ones, a field changed since and a file staged since stay as the next note. Null when there is nothing.
   captureCard.late = (sent) => {
-    const now = captureCardDraft();
+    const latest = captureCardDraft();
     const words = (draft) => (draft.mode === "todo" ? captureItemsToLines(draft.items) : draft.body.trim());
     const plain = (draft) => captureLinesToItems(words(draft)).join("\n");
-    const [was, is] = [words(sent), now.mode !== sent.mode && plain(now) === plain(sent) ? words(sent) : words(now)];
+    const [was, is] = [words(sent), latest.mode !== sent.mode && plain(latest) === plain(sent) ? words(sent) : words(latest)];
     const late = {
       words: is.startsWith(was) ? is.slice(was.length).trim() : is,
-      title: now.title === sent.title ? "" : now.title,
-      tags: now.tags === sent.tags ? "" : now.tags,
+      title: latest.title === sent.title ? "" : latest.title,
+      tags: latest.tags === sent.tags ? "" : latest.tags,
       files: [...captureCard.pictures.filter((picture) => !picture.uploaded).map((picture) => picture.file), ...captureCard.files],
     };
     return late.words || late.title || late.tags || late.files.length ? late : null;
