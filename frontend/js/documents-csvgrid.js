@@ -495,7 +495,7 @@
     reload();
     if (then) {
       state.active = { r: Math.max(0, then.r), c: Math.max(0, then.c) };
-      focusCell(state.active.r, state.active.c);
+      if (focusCell(state.active.r, state.active.c)) nearestScrollParent.added(null, cellAt(state.active.r, state.active.c));
     }
     //: toastAction, not toast: a plain toast drops its action, so the old Undo on Row deleted never showed.
     if (message) toastAction(message, "Undo", () => undoRedo(false));

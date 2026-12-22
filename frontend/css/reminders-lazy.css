@@ -367,4 +367,16 @@ li.priority-low .reminder-text {
     padding-block: var(--space-2);
     background: var(--modal-bg-opaque);
   }
+  /* Tab stops a field above the foot, not under it (WCAG 2.4.11). */
+  /* On the scroller, twice the foot: a text area is scrolled to by its caret, not its own margin. */
+  #tab-reminders:has(.reminder-edit),
+  #reminder-compose {
+    scroll-padding-bottom: calc(2 * var(--target-min) + var(--space-6));
+  }
+}
+/* A phone's page ends in the floating button's room, which editing hides: the foot stands on the page's edge instead. */
+@media (max-width: 599.98px) {
+  .reminder-edit > .row {
+    bottom: calc(-1 * (var(--target-min) + var(--space-5) + var(--space-3)));
+  }
 }

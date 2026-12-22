@@ -30,8 +30,9 @@ def test_sheet_menus_are_left_open_by_a_scroll():
 def test_a_box_that_does_not_hold_the_opener_leaves_the_menu_open():
     """Source text: reminders-timeline's bin test shows it: the add rail's own late scroll shut a row's open menu."""
     body = _scroll_close_body()
-    guard = "openMenus.every((menu) => menu._escapedOpener && !target.contains(menu._escapedOpener))) return;"
-    assert guard in body
+    guard = "openMenus.some((menu) => menu.contains(target) ||"
+    #: A detached opener (its list redrawn) is no reason to stay.
+    assert "menu._escapedOpener?.isConnected && !target.contains(menu._escapedOpener)" in body and guard in body
     assert body.index(guard) < body.index("closeActionMenus();")
 
 

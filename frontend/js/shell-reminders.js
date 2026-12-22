@@ -1296,10 +1296,8 @@ function reminderItem(reminder, label) {
     );
   }
   actions.appendChild(smallButton("ph:pencil-simple Edit", "Edit this reminder", edit));
-  //: Delete joins the row's other connections in one menu (INBOX 393, the
-  //: integration vocabulary every object already speaks: its note, Atlas,
-  //: copy). The two snoozes and Edit are on the row for a mouse, being what a
-  //: reminder is touched for, and in here too: a finger's row has the ⋯ alone.
+  //: One menu holds every act (INBOX 393). The snoozes and Edit are on the row
+  //: for a mouse and in here too: a finger's row has the ⋯ alone.
   //: A deleted reminder goes to the recycle bin (WORLD_CLASS_PLAN 5 item
   //: 10); Undo restores the same reminder, its id and its target kept.
   //: Bin with Undo, in the lazy reminder-edit.js: only a press needs it.
@@ -1570,7 +1568,7 @@ function refreshReminderDefaults() {
 async function reminderPutUndoably(id, label, before, after, message = "") {
   const put = (body) => async () => {
     await apiJson(`/reminders/${id}`, { method: "PUT", body: JSON.stringify(body) });
-    loadReminders();
+    await loadReminders();
   };
   await put(after)();
   //: `restore`: the time it goes back to may be past (an overdue one edited); `message` adds a toast with Undo (L-general-659).

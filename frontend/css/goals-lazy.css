@@ -306,6 +306,43 @@
   flex: none;
 }
 
+/* The grip shows as the kebab does; a list of one has nothing to move. */
+.task-line .task-grip {
+  flex: none;
+  align-self: flex-start;
+  min-height: max(var(--control-h-lg), var(--target-min));
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.task-line:hover .task-grip,
+.task-line:focus-within .task-grip {
+  opacity: 1;
+}
+
+.task-row:only-child > .task-line .task-grip {
+  visibility: hidden;
+}
+
+.task-row.is-dragging {
+  opacity: 0.6;
+}
+
+.task-row.is-drop-before {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.task-row.is-drop-after {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+@media (hover: none) {
+  .task-line .task-grip {
+    opacity: 1;
+  }
+}
+
 /* The add line rests as one quiet button; it opens into a plus and a bare field, a hairline under it only while it has the focus. */
 .list-add-open {
   justify-content: flex-start;
@@ -314,6 +351,13 @@
   border: 0;
   box-shadow: none;
   background: transparent;
+}
+
+/* The priority beside a new task is wide enough for its longest word. */
+.list-add-form > :is(.list-add-priority, :has(> .list-add-priority)) {
+  flex: none;
+  width: auto;
+  min-width: 7rem;
 }
 
 .list-add-form {
@@ -402,7 +446,13 @@
   .task-meta {
     order: 3;
     flex-basis: 100%;
-    padding: 0 0 var(--space-1) calc(var(--target-min) + var(--space-2));
+    min-height: 0;
+    padding: 0 0 var(--space-2) calc(var(--target-min) + var(--space-2));
+  }
+
+  /* The words keep the line: Move up and Move down are in the ⋯, and Alt+arrows on a keyboard. */
+  .task-line .task-grip {
+    display: none;
   }
 }
 

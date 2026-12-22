@@ -71,6 +71,7 @@
 
   //: "!high" and "!low" are the priority marks written on the line, so they show before Enter as a chip.
   const MARK = /(?:^|\s)!(high|low)\b/i;
+  const PRIORITIES = [["normal", "Normal"], ["high", "High"], ["low", "Low"]];
 
   async function remind(project, task) {
     const said = await promptDialog("When is it due?", "", { confirmLabel: "Set", type: "datetime-local", required: true });
@@ -122,20 +123,78 @@
     return change(() => send(project, "/delete", named(task), "Deleted a task", true), "delete that");
   }
 
-  function taskMenu(project, task) {
+  //: How many tasks share this one's list: the project's own, or its parent's sub-tasks.
+  function siblingCount(project, task) {
+    const under = [project, ...flatTasks(project.tasks)].find((one) => (one.tasks || one.children || []).some((kid) => kid.line === task.line));
+    return under ? (under.tasks || under.children).length : 0;
+  }
+
+  function taskMenu(project, task, li) {
+    //: The same move without a drag, for a hand that cannot hold one (WCAG 2.5.7).
+    const move = (down) => ({ label: down ? "ph:arrow-down Move down" : "ph:arrow-up Move up", group: "order", title: down ? "Alt+Down on the task" : "Alt+Up on the task", run: () => moveByKey(li, down) });
     return kebabMenu(
       [
-        { label: "ph:pencil-simple Details", run: () => openDetails(project, task) },
-        { label: "ph:plus Add a sub-task", run: () => addUnder(project, task) },
-        ...(task.done || task.due_at ? [] : [{ label: "ph:bell Remind me", run: () => remind(project, task) }]),
+        { label: "ph:pencil-simple Details", run: () => openDetails(project, task), group: "task" },
+        { label: "ph:plus Add a sub-task", run: () => addUnder(project, task), group: "task" },
+        ...(task.done || task.due_at ? [] : [{ label: "ph:bell Remind me", run: () => remind(project, task), group: "task" }]),
         ...(task.done ? [] : [task.someday
-          ? { label: "ph:arrow-u-up-left Bring back", title: "Back to the open list", run: () => change(() => send(project, "/someday", { ...named(task), someday: false }, "Brought a task back"), "bring that back") }
-          : { label: "ph:hourglass Someday", title: "Park it out of the open list", run: () => change(() => send(project, "/someday", { ...named(task), someday: true }, "Parked a task"), "park that") }]),
-        { label: "ph:note Open the note", run: () => flashEntry(project.entry_id) },
-        { label: "ph:trash Delete", title: "Take it out of the note", danger: true, run: () => removeTask(project, task) },
+          ? { label: "ph:arrow-u-up-left Bring back", title: "Back to the open list", run: () => change(() => send(project, "/someday", { ...named(task), someday: false }, "Brought a task back"), "bring that back"), group: "task" }
+          : { label: "ph:hourglass Someday", title: "Park it out of the open list", run: () => change(() => send(project, "/someday", { ...named(task), someday: true }, "Parked a task"), "park that"), group: "task" }]),
+        ...(siblingCount(project, task) > 1 ? [move(false), move(true)] : []),
+        { label: "ph:note Open the note", group: "note", run: () => flashEntry(project.entry_id) },
+        { label: "ph:trash Delete", title: "Take it out of the note", danger: true, group: "note", run: () => removeTask(project, task) },
       ],
       `Menu for ${task.text}`
     );
+  }
+
+  function dueField(project, cur) {
+    const due = document.createElement("input");
+    due.type = "datetime-local";
+    const at = cur.due_at ? parseServerTime(cur.due_at) : null;
+    if (at) due.value = new Date(at.getTime() - at.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    due.addEventListener("change", async () => {
+      const when = due.value ? new Date(due.value) : null;
+      if (!when || Number.isNaN(when.getTime())) return;
+      if (cur.reminder_id) await moveDue(cur, when);
+      else await setDue(project, cur, when);
+    });
+    return due;
+  }
+
+  function subTaskFields(project, cur) {
+    //: The sub-tasks are the list's own rows: ticked here, or added at the foot.
+    const subs = part("ul", "goal-items task-sub-list");
+    const subRow = (kid) => {
+      const li = part("li", `task-row${kid.done ? " is-done" : ""}`);
+      const line = part("div", "task-line");
+      line.append(
+        listCheck(kid.done, `Done: ${kid.text}`, (box) => {
+          li.classList.toggle("is-done", box.checked);
+          change(() => send(project, "/tick", { ...named(kid), done: box.checked }, box.checked ? "Ticked a task" : "Unticked a task", box.checked), "tick that");
+        }),
+        part("span", "task-title", kid.text)
+      );
+      li.append(line);
+      return li;
+    };
+    subs.append(...(cur.children || []).map(subRow));
+    const sub = document.createElement("input");
+    sub.type = "text";
+    sub.maxLength = 300;
+    sub.placeholder = "Add a sub-task";
+    sub.setAttribute("aria-label", "Add a sub-task");
+    sub.addEventListener("keydown", async (event) => {
+      if (event.key !== "Enter" || !sub.value.trim()) return;
+      event.preventDefault();
+      const text = sub.value.trim();
+      sub.value = "";
+      await change(() => send(project, "/add", { text, under_line: cur.line, under_text: cur.text }, "Added a sub-task"), "add that");
+      //: Its line number is the note's, so the row comes from the list just reloaded.
+      const kids = [...flatTasks(tasksView.projects.find((one) => one.entry_id === project.entry_id)?.tasks || [])].find((one) => one.line === cur.line)?.children || [];
+      subs.replaceChildren(...kids.map(subRow));
+    });
+    return [subs, sub];
   }
 
   //: The details sheet: every field saves as it is left, each one an edit of the note with its Undo.
@@ -162,20 +221,9 @@
           await change(() => send(project, "/rename", { ...named(cur), new_text: next }, "Renamed a task"), "rename that");
           cur.text = next;
         });
-        const due = document.createElement("input");
-        due.type = "datetime-local";
-        if (cur.due_at) {
-          const when = parseServerTime(cur.due_at);
-          if (when) due.value = new Date(when.getTime() - when.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-        }
-        due.addEventListener("change", async () => {
-          const when = due.value ? new Date(due.value) : null;
-          if (!when || Number.isNaN(when.getTime())) return;
-          if (cur.reminder_id) await moveDue(cur, when);
-          else await setDue(project, cur, when);
-        });
+        const due = dueField(project, cur);
         const level = document.createElement("select");
-        for (const [value, label] of [["normal", "Normal"], ["high", "High"], ["low", "Low"]]) level.append(new Option(label, value));
+        for (const [value, label] of PRIORITIES) level.append(new Option(label, value));
         level.value = cur.priority || "normal";
         level.addEventListener("change", () => change(() => send(project, "/priority", { ...named(cur), priority: level.value }, "Set a priority"), "set that priority"));
         const where = document.createElement("select");
@@ -190,47 +238,26 @@
             await send(project, "/delete", named(cur), "Moved a task");
           }, "move that");
         });
+        const notes = document.createElement("textarea");
+        notes.rows = 4;
+        notes.maxLength = 4000;
+        notes.value = cur.notes || "";
+        notes.setAttribute("aria-label", "Notes");
+        notes.addEventListener("change", async () => {
+          await change(() => send(project, "/notes", { ...named(cur), notes: notes.value }, "Changed a task's notes"), "save those notes");
+          cur.notes = notes.value;
+        });
         const open = smallButton("ph:note Open the note", "Show the note this task is written in", () => { close(); flashEntry(project.entry_id); });
         const drop = smallButton("ph:trash Delete", "Take it out of the note", async () => { close(); await removeTask(project, cur); });
         drop.classList.add("danger");
-        //: The sub-tasks are the list's own rows: ticked here, or added at the foot.
-        const subs = part("ul", "goal-items task-sub-list");
-        const subRow = (kid) => {
-          const li = part("li", `task-row${kid.done ? " is-done" : ""}`);
-          const line = part("div", "task-line");
-          line.append(
-            listCheck(kid.done, `Done: ${kid.text}`, (box) => {
-              li.classList.toggle("is-done", box.checked);
-              change(() => send(project, "/tick", { ...named(kid), done: box.checked }, box.checked ? "Ticked a task" : "Unticked a task", box.checked), "tick that");
-            }),
-            part("span", "task-title", kid.text)
-          );
-          li.append(line);
-          return li;
-        };
-        subs.append(...(cur.children || []).map(subRow));
-        const sub = document.createElement("input");
-        sub.type = "text";
-        sub.maxLength = 300;
-        sub.placeholder = "Add a sub-task";
-        sub.setAttribute("aria-label", "Add a sub-task");
-        sub.addEventListener("keydown", async (event) => {
-          if (event.key !== "Enter" || !sub.value.trim()) return;
-          event.preventDefault();
-          const text = sub.value.trim();
-          sub.value = "";
-          await change(() => send(project, "/add", { text, under_line: cur.line, under_text: cur.text }, "Added a sub-task"), "add that");
-          //: Its line number is the note's, so the row comes from the list just reloaded.
-          const kids = [...flatTasks(tasksView.projects.find((one) => one.entry_id === project.entry_id)?.tasks || [])].find((one) => one.line === cur.line)?.children || [];
-          subs.replaceChildren(...kids.map(subRow));
-        });
+        const [subs, sub] = subTaskFields(project, cur);
         const group = part("div", "task-field");
         group.append(part("span", "task-field-label muted", "Sub-tasks"), subs, sub);
         const pair = part("div", "task-field-pair");
         pair.append(field("Priority", level), field("Project", where));
         const actions = part("div", "task-details-actions");
         actions.append(open, drop);
-        card.append(field("Task", title), field("Due", due), pair, group, actions);
+        card.append(field("Task", title), field("Due", due), pair, field("Notes", notes), group, actions);
         title.focus();
       },
     });
@@ -245,6 +272,68 @@
     glyph.setAttribute("aria-hidden", "true");
     chip.append(glyph, document.createTextNode(reminderDueText(task.due_at)));
     return chip;
+  }
+
+  //: A task put before or after another of its own list: the note's lines move, sub-tasks and notes with them.
+  function moveTask(project, task, target, after) {
+    tasksView.moved = { project: project.entry_id, text: task.text };
+    return change(() => send(project, "/move", { ...named(task), target_line: target.line, target_text: target.text, after }, "Moved a task", true), "move that");
+  }
+
+  const findTask = (project, line) => [...flatTasks(project.tasks)].find((one) => String(one.line) === line);
+  const siblings = (row) => [...row.parentElement.children].filter((one) => one.classList.contains("task-row"));
+
+  //: The grip: pointer events, not the browser's drag, so a finger moves a row as a mouse does. Escape or a cancelled pointer moves nothing.
+  function taskGrip(project, task, row) {
+    const grip = document.createElement("button");
+    grip.type = "button";
+    grip.className = "ghost small icon-only task-grip";
+    grip.setAttribute("aria-label", `Move ${task.text} (drag, or Alt+Up and Alt+Down)`);
+    const dots = document.createElement("i");
+    dots.className = "ph ph-dots-six-vertical";
+    dots.setAttribute("aria-hidden", "true");
+    grip.append(dots);
+    grip.addEventListener("pointerdown", (down) => {
+      if (down.button !== 0) return;
+      down.preventDefault();
+      grip.focus();
+      grip.setPointerCapture(down.pointerId);
+      let drop = null;
+      const mark = (next) => {
+        drop?.row.classList.remove("is-drop-before", "is-drop-after");
+        drop = next;
+        drop?.row.classList.add(drop.after ? "is-drop-after" : "is-drop-before");
+      };
+      const over = (event) => {
+        const rows = siblings(row);
+        const at = rows.find((one) => event.clientY < one.getBoundingClientRect().bottom) || rows.at(-1);
+        if (at === row) return mark(null);
+        const box = at.getBoundingClientRect();
+        mark({ row: at, after: event.clientY > box.top + box.height / 2 });
+      };
+      const end = (event) => {
+        const to = event.type === "pointerup" ? drop : null;
+        mark(null);
+        row.classList.remove("is-dragging");
+        grip.removeEventListener("pointermove", over);
+        grip.removeEventListener("pointerup", end);
+        grip.removeEventListener("pointercancel", end);
+        grip.removeEventListener("keydown", escape);
+        const target = to && findTask(project, to.row.dataset.line);
+        if (target) moveTask(project, task, target, to.after);
+      };
+      const escape = (event) => {
+        if (event.key !== "Escape") return;
+        event.stopPropagation();
+        end(event);
+      };
+      row.classList.add("is-dragging");
+      grip.addEventListener("pointermove", over);
+      grip.addEventListener("pointerup", end);
+      grip.addEventListener("pointercancel", end);
+      grip.addEventListener("keydown", escape);
+    });
+    return grip;
   }
 
   function taskRow(project, task) {
@@ -263,14 +352,16 @@
     title.className = "task-title";
     title.textContent = task.text || "Untitled task";
     title.addEventListener("click", () => openDetails(project, task));
-    line.append(label, title);
+    //: The grip stands after the words, not before the check, so the checks keep the card's one left edge.
+    line.append(label, title, taskGrip(project, task, li));
     const meta = part("span", "task-meta");
     if (task.priority && task.priority !== "normal") meta.append(part("span", `task-chip task-priority is-${task.priority}`, task.priority === "high" ? "High" : "Low"));
     if (task.due_at) meta.append(dueChip(task));
     if (task.children.length) meta.append(part("span", "task-chip", `${task.children.filter((kid) => kid.done).length}/${task.children.length}`));
+    if (task.notes) meta.append(part("span", "task-chip", "Notes"));
     if (meta.children.length) line.append(meta);
     const actions = part("span", "task-actions");
-    actions.append(taskMenu(project, task));
+    actions.append(taskMenu(project, task, li));
     line.append(actions);
     //: Anywhere else on the row opens the details too; the box, the menu and the title keep their own jobs.
     line.addEventListener("click", (event) => { if (event.target === line || event.target === meta || meta.contains(event.target)) openDetails(project, task); });
@@ -296,7 +387,8 @@
       if (!Number.isNaN(when.getTime())) due = when;
       if (slots.title) text = slots.title.trim() || text;
     }
-    const level = MARK.exec(text)?.[1]?.toLowerCase() || "normal";
+    //: A mark typed in the words wins over the picker beside them.
+    const level = MARK.exec(text)?.[1]?.toLowerCase() || field.form?.querySelector(".list-add-priority")?.value || "normal";
     text = text.replace(MARK, " ").replace(/\s+/g, " ").trim();
     return { text, due, level };
   }
@@ -319,7 +411,7 @@
     }, "add that");
   }
 
-  //: The add line is the shared one (list-kit.js); the field's priority mark gets a preview and its words the app's quick-add chips (dates and times, read as the reminder box reads them).
+  //: The add line is the shared one (list-kit.js); a priority picker sits beside the field (a "!high" typed sets it), and its words get the app's quick-add chips (dates and times, read as the reminder box reads them).
   function addLine(project) {
     return listAddLine({
       label: "Add a task",
@@ -327,14 +419,16 @@
       key: String(project.entry_id),
       onSubmit: (field) => submitTask(project, field),
       decorate: (form, field) => {
-        const preview = part("span", "task-chip task-priority hidden");
-        preview.setAttribute("aria-live", "polite");
+        const picker = document.createElement("select");
+        picker.className = "list-add-priority";
+        picker.setAttribute("aria-label", "Priority");
+        for (const [value, label] of PRIORITIES) picker.append(new Option(label, value));
         field.addEventListener("input", () => {
-          const level = MARK.exec(field.value)?.[1]?.toLowerCase();
-          preview.className = `task-chip task-priority is-${level || "high"}${level ? "" : " hidden"}`;
-          preview.textContent = level === "low" ? "Low priority" : "High priority";
+          const typed = MARK.exec(field.value)?.[1]?.toLowerCase();
+          if (typed) picker.value = typed;
+          if (!field.value) picker.value = "normal";
         });
-        form.append(preview);
+        form.append(picker);
         quickAddAttach(field, "reminder", { after: form });
       },
     });
@@ -401,7 +495,7 @@
   function focusSpot(list) {
     const held = document.activeElement;
     if (!held || !list.contains(held)) return null;
-    return { project: held.closest("[data-project]")?.dataset.project, line: held.closest("[data-line]")?.dataset.line, add: !!held.closest(".list-add-form"), title: held.classList.contains("task-title") };
+    return { project: held.closest("[data-project]")?.dataset.project, line: held.closest("[data-line]")?.dataset.line, add: !!held.closest(".list-add-form"), title: held.classList.contains("task-title"), grip: held.classList.contains("task-grip") };
   }
 
   //: The cards to draw: those with a task in this view. The Inbox leads the open list, a real note when one is headed so, else a card that becomes the note with its first task.
@@ -418,17 +512,23 @@
       //: The Inbox card had no note until its first task, so it is found again as the first card.
       const card = list.querySelector(`[data-project="${spot.project}"]`) || (spot.project === "null" ? list.querySelector(".task-project") : null);
       if (spot.add) listAddOpen(card?.querySelector(".list-add"));
-      else card?.querySelector(`[data-line="${spot.line}"] ${spot.title ? ".task-title" : "input"}`)?.focus();
+      else card?.querySelector(`[data-line="${spot.line}"] ${spot.title ? ".task-title" : spot.grip ? ".task-grip" : ".task-check input"}`)?.focus();
     }
     if (tasksView.compose) {
       tasksView.compose = false;
       listAddOpen(list.querySelector(".list-add"));
     }
+    //: A moved task is at another line, so its title is found by its words.
+    if (tasksView.moved) {
+      const { project, text } = tasksView.moved;
+      tasksView.moved = null;
+      [...list.querySelectorAll(`[data-project="${project}"] .task-title`)].find((one) => one.textContent === text)?.focus();
+    }
     if (tasksView.added) {
       const { project, text } = tasksView.added;
       tasksView.added = null;
       const rows = [...list.querySelectorAll(`[data-project="${project}"] .task-row`)].filter((row) => row.querySelector(".task-title")?.textContent === text);
-      rows.at(-1)?.scrollIntoView({ block: "nearest" });
+      nearestScrollParent.added(null, rows.at(-1));
     }
   }
 
@@ -471,6 +571,46 @@
     listAddOpen($("tasks-list").querySelector(".task-project .list-add"));
   }
 
+  function rowTask(row) {
+    const project = tasksView.projects.find((one) => String(one.entry_id) === row.closest("[data-project]").dataset.project);
+    const task = project && findTask(project, row.dataset.line);
+    return task ? [project, task] : [];
+  }
+
+  //: Alt+arrows on a title or its grip: the task changes places with the sibling that way.
+  function moveByKey(row, down) {
+    const rows = siblings(row);
+    const other = rows[rows.indexOf(row) + (down ? 1 : -1)];
+    const [project, task] = rowTask(row);
+    const target = other && project && findTask(project, other.dataset.line);
+    if (task && target) moveTask(project, task, target, down);
+  }
+
+  //: Keys on a task's title: x ticks, Delete takes it out (its Undo is the toast's), arrows move between tasks.
+  function taskKeys(event) {
+    const arrow = event.key === "ArrowUp" || event.key === "ArrowDown";
+    const held = event.target.closest?.(".task-title, .task-grip");
+    if (held && event.altKey && arrow) {
+      event.preventDefault();
+      moveByKey(held.closest(".task-row"), event.key === "ArrowDown");
+      return;
+    }
+    const title = event.target.closest?.(".task-title");
+    if (!title || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (arrow) {
+      event.preventDefault();
+      const all = [...$("tasks-list").querySelectorAll(".task-title")];
+      all[all.indexOf(title) + (event.key === "ArrowDown" ? 1 : -1)]?.focus();
+    } else if (event.key === "x") {
+      event.preventDefault();
+      title.closest(".task-row").querySelector(".task-check input").click();
+    } else if (event.key === "Delete" || event.key === "Backspace") {
+      event.preventDefault();
+      const [project, task] = rowTask(title.closest(".task-row"));
+      if (task) removeTask(project, task);
+    }
+  }
+
   function initTasksView() {
     if (tasksView.ready || !$("tasks")) return;
     tasksView.ready = true;
@@ -489,26 +629,7 @@
       tasksView.compose = true;
       loadTasks();
     });
-    //: Keys on a task's title: x ticks, Delete takes it out (its Undo is the toast's), arrows move between tasks.
-    $("tasks-list").addEventListener("keydown", (event) => {
-      const title = event.target.closest?.(".task-title");
-      if (!title || event.ctrlKey || event.metaKey || event.altKey) return;
-      const all = [...$("tasks-list").querySelectorAll(".task-title")];
-      const at = all.indexOf(title);
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        event.preventDefault();
-        all[at + (event.key === "ArrowDown" ? 1 : -1)]?.focus();
-      } else if (event.key === "x") {
-        event.preventDefault();
-        title.closest(".task-row").querySelector(".task-check input").click();
-      } else if (event.key === "Delete" || event.key === "Backspace") {
-        event.preventDefault();
-        const row = title.closest(".task-row");
-        const project = tasksView.projects.find((one) => String(one.entry_id) === row.closest("[data-project]").dataset.project);
-        const task = project && [...flatTasks(project.tasks)].find((one) => String(one.line) === row.dataset.line);
-        if (task) removeTask(project, task);
-      }
-    });
+    $("tasks-list").addEventListener("keydown", taskKeys);
     //: n anywhere on the tab, when no field has the keys, is a new task.
     document.addEventListener("keydown", (event) => {
       if (event.key !== "n" || event.ctrlKey || event.metaKey || event.altKey || $("tasks").classList.contains("hidden")) return;

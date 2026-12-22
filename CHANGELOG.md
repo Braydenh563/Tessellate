@@ -12,8 +12,14 @@ below). Versioning is `0.x` while the app stabilises.
 - Tasks and Goals: cards stand two to a line where there is room, each with its name, one line of facts and a bar under it; an empty Inbox is one line; a goal past its day says Was due. A task's sheet ticks its sub-tasks.
 - Contacts: a row is a mark with two letters of the name, the person over a line about them, the first way to reach them and the last contact, in columns.
 - Tasks and Goals: the check, the name and the menu share one line whatever the name's length, the menu is always drawn, New goal puts its term and day side by side, and a phone no longer floats New note over either list.
+- Tasks: a task's menu has Move up and Move down, the grip stands after the name (a phone's row leaves it to the menu, so the name keeps the line), and the add line's priority shows its whole word.
+- Reminders: leaving a row's edit puts the focus back on Edit, not on the tick, and Tab never stops on a field under the sticky Save or Add.
 - Contacts: a contact's sheet is a table of facts, one hairline row each, with links a finger can hit.
 - Dashboard: Remind me opens the New reminder sheet in a narrow window; it focused a box that was not on the page.
+- Companions: the split settle pick is named apart from the views' settle, and four stale companion source tests pass again (L-general-2783).
+- Lists: a row just added (a property, a contact detail, a goal or task line, a grid row) is brought into view with a row of room, by one helper (L-ui-modernisation-2861).
+- Tasks: the quick-add row has a priority picker (a typed !high still sets it), and Atlas and MCP clients can rename, delete and set the priority of a task with `edit_tasks` (L-general-2781).
+- Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

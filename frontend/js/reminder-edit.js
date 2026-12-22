@@ -29,6 +29,12 @@
     return field;
   }
 
+  //: The form gone, focus is on what opened it (the ⋯ where a finger has only that), never the row's tick: Space there completes it.
+  function backToEdit(id) {
+    const openers = document.querySelectorAll(`#reminder-groups li[data-id="${id}"] :is([title="Edit this reminder"], .kebab-opener)`);
+    [...openers].find((button) => button.checkVisibility())?.focus({ preventScroll: true });
+  }
+
   function reminderEditForm(reminder) {
     const wrap = document.createElement("div");
     wrap.className = "reminder-edit";
@@ -117,6 +123,7 @@
         editingReminderId = null;
         try {
           const action = await reminderPutUndoably(reminder.id, "Edited a reminder", before, after);
+          backToEdit(reminder.id);
           //: The same Undo toast delete and snooze give (it was Ctrl+Z only).
           toastAction(`Saved ${toastName(text, "the reminder")}.`, "Undo", async () => {
             settleUndoFromToast(action);
@@ -134,9 +141,10 @@
       }, false)
     );
     row.appendChild(
-      smallButton("Cancel", "", () => {
+      smallButton("Cancel", "", async () => {
         editingReminderId = null;
-        loadReminders();
+        await loadReminders();
+        backToEdit(reminder.id);
       })
     );
     wrap.append(

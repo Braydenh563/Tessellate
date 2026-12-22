@@ -64,3 +64,22 @@ def test_a_row_is_a_drawn_check_a_title_button_and_chips():
 def test_a_tick_and_a_delete_offer_their_undo_in_a_toast():
     view = frontend_text("tasks-view.js")
     assert 'toastAction(`${label}.`, "Undo"' in view and "settleUndoFromToast(action)" in view
+
+
+def test_a_task_moves_by_its_grip_and_by_alt_arrows():
+    """Source-pinned: the drag and Alt+arrow behaviour needs a real layout, which only the browser sweep has."""
+    view = frontend_text("tasks-view.js")
+    css = Path("frontend/css/goals-lazy.css").read_text()
+    for said in ('"ph ph-dots-six-vertical"', '"/move"', "target_line", "setPointerCapture", "event.altKey"):
+        assert said in view, said
+    assert "touch-action: none;" in css and ".task-row.is-drop-after" in css
+    assert "Alt+Up" in index_html_text()
+    #: The same move without a drag (WCAG 2.5.7), and the check keeps the row's left edge.
+    assert "ph:arrow-down Move down" in view and "ph:arrow-up Move up" in view
+    assert "line.append(label, title, taskGrip(" in view
+
+
+def test_the_details_sheet_has_a_notes_field_and_the_add_row_a_priority_picker():
+    view = frontend_text("tasks-view.js")
+    assert 'document.createElement("textarea")' in view and '"/notes"' in view
+    assert 'picker.setAttribute("aria-label", "Priority")' in view
