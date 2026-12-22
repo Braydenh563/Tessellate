@@ -17,7 +17,7 @@ NODE = shutil.which("node")
 
 PROBE = """
 const src = require("fs").readFileSync(process.argv[1], "utf8").replace("Object.assign(window, {", "Object.assign(window, { adaptChange,");
-const win = { SettingsControlsKit: {} }, log = [], held = [];
+const win = { SettingsControlsKit: { wire: () => ({ addEventListener() {} }) } }, log = [], held = [];
 const note = { classList: { remove() {} } };
 let refuse = false;
 require("vm").runInNewContext(src, {

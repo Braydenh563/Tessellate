@@ -80,7 +80,7 @@
     if (name === "filing") {
       comes(setPreference.read().then((prefs) => {
         prefsCache = prefs;
-        renderFilingSettings();
+        renderAutonomousSettings.filing();
       }));
     }
     if (name === "tasks") {

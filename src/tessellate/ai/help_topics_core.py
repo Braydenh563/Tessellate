@@ -714,9 +714,7 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             "Yes, it works offline: Tessellate runs on this computer and needs no account or internet. With no model connected it still answers from your notes.\n"
-            "## What stays private\n- Private notes and their attached files are encrypted at rest with a key derived from your unlock password.\n"
-            "- Settings, Privacy, Check my private notes reads how each one is stored, with its files and backups.\n"
-            "- It says they are all sealed, or names what is not and seals it.\n"
+            "## What stays private\n- Private notes and their attached files are encrypted at rest with a key derived from your unlock password.\n- Settings, Privacy, Check my private notes says whether each one is sealed, and seals what is not.\n"
             "- The app binds to localhost, has no telemetry, and nothing leaves your machine unless you ask.\n"
             "- That means web search, a download or a hosted model.\n"
             "- Nobody else can open the notebook over your network until you turn on Other devices.\n"

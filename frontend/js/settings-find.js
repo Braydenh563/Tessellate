@@ -683,59 +683,6 @@
     });
   }
 
-  //: **Settings, Help, Credits**: every library the app is built on, from
-  //: frontend/credits.json (scripts/build_credits.py writes it from docs/THIRD_PARTY.md;
-  //: tests/test_credits.py holds the two equal). Drawn the first time the fold opens:
-  //: a group head per part, then a row per library with its licence and source link.
-  let creditsLoad = null;
-  function renderCredits() {
-    const fold = $("credits-fold");
-    const box = $("credits-list");
-    if (!fold || !box || fold.dataset.wired) return;
-    fold.dataset.wired = "1";
-    const draw = () => {
-      if (!fold.open || creditsLoad) return;
-      creditsLoad = api("/credits.json", { silent: true })
-        .then((answer) => (answer.ok ? answer.json() : Promise.reject(new Error(String(answer.status)))))
-        .then((data) => {
-          const parts = [];
-          for (const group of data.groups || []) {
-            const head = document.createElement("h4");
-            head.className = "setting-subhead";
-            head.textContent = group.title;
-            const list = document.createElement("ul");
-            list.className = "credits-rows";
-            for (const row of group.rows) {
-              const item = document.createElement("li");
-              const name = document.createElement("a");
-              name.href = row.source;
-              name.target = "_blank";
-              name.rel = "noopener noreferrer";
-              name.textContent = row.name;
-              const licence = document.createElement("span");
-              licence.className = "muted";
-              licence.textContent = row.licence;
-              item.append(name, licence);
-              list.append(item);
-            }
-            parts.push(head, list);
-          }
-          box.replaceChildren(...parts);
-          box.removeAttribute("aria-busy");
-        })
-        .catch(() => {
-          creditsLoad = null;
-          const line = document.createElement("p");
-          line.className = "muted";
-          line.textContent = "The credits did not load. The full list is in docs/THIRD_PARTY.md.";
-          box.replaceChildren(line);
-          box.removeAttribute("aria-busy");
-        });
-    };
-    fold.addEventListener("toggle", draw);
-    draw();
-  }
-
   function renderHelpTopics(full = false) {
     helpSearchBind();
     const box = $("help-topics");
@@ -780,5 +727,5 @@
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: One property of the scan object, not a global of its own (the global-name cap).
   settingRowsScan.warmSoon = settingRowsWarmSoon;
-  Object.assign(window, { settingRowsDrop: (el) => settingRowsScan.panes.delete(el), findSettings, openSettingRow, renderCredits, renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic, settingRowText, settingRowsScan, settingsSectionOpened });
+  Object.assign(window, { settingRowsDrop: (el) => settingRowsScan.panes.delete(el), findSettings, openSettingRow, renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic, settingRowText, settingRowsScan, settingsSectionOpened });
 })();

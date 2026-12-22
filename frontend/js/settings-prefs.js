@@ -136,7 +136,7 @@ async function renderPrefs() {
 // settings reset the moment anything on it was touched without the
 // Web-search tab having been opened first in the same session.
 //: Settings, Filing and pictures: what happens to a note or a picture when it is saved.
-function renderFilingSettings() {
+renderAutonomousSettings.filing = function () {
   //: **The standing rules a held topic files by** (L-general-599), under the switch they are the
   //: narrow form of: "Health notes file into Health & Fitness", each with a way to stop it.
   function renderSensitiveRules() {
@@ -174,7 +174,7 @@ function renderFilingSettings() {
   $("pref-auto-read-image-text").checked = prefsCache.auto_read_image_text ?? true;
   $("pref-file-pasted-pictures").checked = prefsCache.file_pasted_pictures ?? false;
   $("pref-category-icons").checked = prefsCache.category_icons_auto ?? true;
-}
+};
 
 function renderAutonomousSettings() {
   $("pref-autonomous-tasks").checked = Boolean(prefsCache.autonomous_tasks_enabled);

@@ -500,8 +500,7 @@ async function downloadFromApi(path, fallbackName, unlocked = false) {
 
 //: A backup made before a note was sealed still has its text readable: say how many are kept and offer
 //: a fresh one in their place (`backupNow(names)`; the server takes it before it deletes). `since`: the note's
-//: `created_at`, so copies made before the note existed are left out.
-//: `names`: only those copies ("Check my private notes" has looked inside each).
+//: `created_at`, so copies made before the note existed are left out. `names`: only those copies (private-check.js).
 async function offerFreshBackup(since = "", names = null) {
   try {
     const at = (stamp) => Date.parse(/Z|[+-]\d\d:\d\d$/.test(stamp) ? stamp : `${stamp}Z`);

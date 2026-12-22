@@ -1,4 +1,6 @@
-"""The 1222 design pass over Settings: one edge for every control, one arrangement, one way back."""
+"""Source text: the arrangement and edges are markup and CSS, measured in a browser this suite does not run.
+
+The 1222 design pass over Settings: one edge for every control, one arrangement, one way back."""
 
 import re
 from pathlib import Path
@@ -35,7 +37,7 @@ def test_filing_has_a_page_and_background_tasks_keeps_what_runs():
         assert f'id="{control}"' in filing and f'id="{control}"' not in tasks
     assert 'id="pref-autonomous-tasks"' in tasks
     fill = _js("settings-sections.js").split('if (name === "filing")', 1)[1][:260]
-    assert "renderFilingSettings()" in fill, "the page shows what is saved, not the markup's own defaults"
+    assert "renderAutonomousSettings.filing()" in fill, "the page shows what is saved, not the markup's own defaults"
 
 
 def test_the_search_boxes_switches_sit_with_search():
