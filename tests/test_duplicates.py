@@ -51,6 +51,11 @@ def test_another_reading_is_the_same_words_round_another_figure():
     assert not duplicates.another_reading("Buy milk", "buy milk")
 
 
+def test_a_numbered_list_is_the_same_list_with_dashes():
+    assert duplicates.similarity("1. eggs\n2. milk\n3. bread", "- eggs\n- milk\n- bread") == 1.0
+    assert duplicates.similarity("1) eggs\n2) milk", "eggs\nmilk") == 1.0
+
+
 def test_unrelated_notes_are_not_reported(client):
     _make(client, "bread proving times vary by temperature")
     _make(client, "kayaking trip planned for March")
