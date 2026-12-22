@@ -8,13 +8,20 @@ function noteIdOf(el) {
   return at ? Number(at.dataset.noteId || at.dataset.obj?.slice(5) || at.dataset.id) || null : null;
 }
 
+//: The picture on the text workspace's stage, by address, when `el` is inside it: the words there are read out of it.
+function pictureOf(el) {
+  if (!el?.closest?.("#ocr-workspace")) return null;
+  return (ocrWorkspaceCurrent?.url || ocrWorkspaceCurrent?._src || "").split("?")[0] || null;
+}
+
 function selectionMenuItems() {
   const text = selectionPopupText;
   const source = selectionPopupSource;
   //: Read now, while the selection stands (a press on the menu clears it): the note it was made in, so what
   //: is made from it can say where it came from. null elsewhere (a document, a chat answer).
   const node = selectionPopupField?.el || window.getSelection()?.anchorNode;
-  const noteId = noteIdOf(node && (node.nodeType === 1 ? node : node.parentElement));
+  const at = node && (node.nodeType === 1 ? node : node.parentElement);
+  const noteId = noteIdOf(at) ?? pictureOf(at);
   const items = [];
 
   // **Where highlighting is discovered** ("I still dont know how to highlight
@@ -274,7 +281,8 @@ async function saveSelectionAsNote(text, { draft = false, source = null, from = 
   const sourceFields = source
     ? { source_url: source.url, source_title: source.title || "" }
     : {};
-  sourceFields.from_note_id = from; //: words selected in a private note make a private one
+  //: Words from a private note, or a private picture (an address), make a private one.
+  sourceFields[typeof from === "string" ? "from_file" : "from_note_id"] = from;
   //: **Said the moment it is pressed** (INBOX 446): the save waits on the
   //: server, which files the note first, and seconds of nothing read as a dead
   //: menu item. A progress toast now, then where it went, with Open.
@@ -320,8 +328,10 @@ async function saveSelectionAsNote(text, { draft = false, source = null, from = 
 //: A private note's words into a readable note is the person's call, asked, never done quietly. A source
 //: that cannot be read is taken as private.
 async function mayTakeWordsFrom(from, target) {
-  if (!from || target.is_private) return true;
-  if (!(await apiJson(`/entries/${from}`).then((n) => n.is_private, () => true))) return true;
+  const sources = [from].flat().filter(Boolean); // note ids, or a picture's address
+  if (!sources.length || target.is_private) return true;
+  const ask = (one) => apiJson(typeof one === "string" ? `/kept-words/private-source?url=${encodeURIComponent(one)}` : `/entries/${one}`).then((said) => said.is_private, () => true);
+  if (!(await Promise.all(sources.map(ask))).some(Boolean)) return true;
   return confirmDialog("These words come from a private note, and that note is readable. Add them to it anyway?");
 }
 

@@ -386,7 +386,7 @@ onSurface("notes", () => {
     // The toast says it landed and offers the trip to it; the status line is
     // not written here because this returns before the picker has been
     // answered, and a line saying it was added is a lie until it was.
-    appendSelectionToNote(text, { jump: false, from: draftFromNote });
+    appendSelectionToNote(text, { jump: false, from: [draftFromNote, draftNoteId, ...draftSources.map((s) => s.id)] });
   });
   $("draft-add-source").addEventListener("click", async () => {
     if (draftSources.length >= DRAFT_MAX_SOURCES) {

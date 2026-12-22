@@ -166,14 +166,14 @@ def test_extract_commit_refuses_a_private_source(client, session):
     "sends",
     [
         "from_note_id: entry.id",  # duplicate
-        "sourceFields.from_note_id = from",  # a saved selection
+        'sourceFields[typeof from === "string" ? "from_file" : "from_note_id"] = from;',  # a saved selection
         "from_note_id: draftFromNote",  # the desk's translation
         "sourceEntryIds: [draftFromNote, ...draftSources.map((s) => s.id)].filter(Boolean)",
         "source_entry_ids: extractProposal.source_entry_ids",
         "createDocumentNamed(entry.is_private ? \"\" : entry.content.trim().slice(0, 60), entry.id)",
         "from_note_id: fromNoteId",
         "appendSelectionToNote(text, { from: noteId })",
-        "appendSelectionToNote(text, { jump: false, from: draftFromNote })",
+        "appendSelectionToNote(text, { jump: false, from: [draftFromNote, draftNoteId,",
         "from: block.classList.contains(\"is-full\") ? fromNote : noteIdOf(actions)",
         "draftFromNote = fromNote || null;",  # the one place the desk is replaced
         "fields[\"@desk-from\"]",  # kept with the desk's saved contents
@@ -192,7 +192,7 @@ def test_each_caller_says_which_note_the_words_came_from(sends):
         "li.dataset.noteId = row.id",
         "panel.dataset.noteId = source.noteId",
         "openedFrom: lb.opener",
-        "noteIdOf(node && (node.nodeType === 1 ? node : node.parentElement));",
+        "const noteId = noteIdOf(at) ?? pictureOf(at);",
     ],
 )
 def test_every_surface_showing_a_note_says_which(marks):

@@ -511,7 +511,8 @@
     toastAction("Saved as a document.", "Open", open, { go: { open: "doc", id: doc.id } });
   }));
 
-  const ocrAppendToNote = () => keep(({ content }) => appendSelectionToNote(content, {
+  const ocrAppendToNote = () => keep(({ content, from_file }) => appendSelectionToNote(content, {
+    from: from_file,
     jump: false, what: "the text", message: `Add the text of ${nameOf(ocrWorkspaceCurrent)} to which note?`,
   }));
 

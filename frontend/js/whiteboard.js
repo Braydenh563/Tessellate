@@ -1784,6 +1784,7 @@ async function addBoardToNote(board) {
   }
   const isMap = board.type !== "board";
   await appendSelectionToNote(boardEmbedMarkdown(board), {
+    from: board.id, // a private board's name is its own words
     jump: false,
     what: isMap ? "that map" : "that board",
     message: `Add \u201c${board.title || (isMap ? "this map" : "this board")}\u201d to which note?`,

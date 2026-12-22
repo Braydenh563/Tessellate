@@ -36,7 +36,7 @@ from tessellate.core import crypto, spacelock, vault
 from tessellate.core.config import ConfigManager
 from tessellate.core.database import impersonate_workspace
 from tessellate.core.deps import get_config, get_session
-from tessellate.entry import private_space, private_words
+from tessellate.entry import private_files, private_space, private_words
 from tessellate.repo import content
 
 router = APIRouter(prefix="/kept-words", tags=["kept-words"])
@@ -175,6 +175,12 @@ def read(config: ConfigManager = Depends(get_config), x_auth_token: str | None =
     data = _load(config, dek)
     shut = not spacelock.opened(x_auth_token)
     return {**data, "held": {key: one["text"] for key, one in data["held"].items() if not (shut and one["space"])}}
+
+
+@router.get("/private-source")
+def private_source(url: str, session: Session = Depends(get_session)) -> dict:
+    """Whether the picture or file at `url` is private, asked before its words are added to a note."""
+    return {"is_private": private_files.is_private_source(session, url)}
 
 
 @router.delete("", status_code=204)

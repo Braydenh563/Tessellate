@@ -5,6 +5,7 @@ keeps the words, and the writing desk keeps no private words in the browser."""
 from __future__ import annotations
 
 import io
+from pathlib import Path
 
 import pytest
 
@@ -13,6 +14,8 @@ from tessellate.core import deps, vault
 from tessellate.core.database import Entry, Reminder
 
 NOTE = "Call the vet Friday about Quillfeather"
+
+JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
 
 @pytest.fixture(autouse=True)
@@ -128,3 +131,33 @@ def test_the_browser_keeps_no_private_desk_words_and_says_the_source(shape):
 def test_the_desk_says_when_it_is_not_kept_and_stores_nothing_first(shape):
     """Source text: the page's half of the held desk; the run is the browser drive, the server's half is test_desk_private_words.py."""
     assert shape in all_js_text()
+
+
+@pytest.mark.parametrize("private", [True, False])
+def test_the_page_can_ask_whether_a_pictures_words_are_private(client, session, private):
+    vault.create(session, "test-passphrase")
+    session.commit()
+    try:
+        note = client.post("/entries", json={"content": "A scan", "private": private}).json()["id"]
+        sent = client.post(f"/entries/{note}/files", files={"file": ("scan.txt", b"x", "text/plain")})
+        url = f"/files/{sent.json()['attachments'][0]['id']}"
+        said = client.get("/kept-words/private-source", params={"url": url})
+        assert said.status_code == 200, said.text
+        assert said.json() == {"is_private": private}
+    finally:
+        vault.close()
+
+
+@pytest.mark.parametrize(
+    ("file", "shape"),
+    [
+        ("library-ocr-actions.js", "appendSelectionToNote(content, {\n    from: from_file,"),
+        ("selection-popup.js", "const noteId = noteIdOf(at) ?? pictureOf(at);"),
+        ("selection-popup.js", 'sourceFields[typeof from === "string" ? "from_file" : "from_note_id"] = from;'),
+        ("selection-popup.js", "/kept-words/private-source?url="),
+        ("notes-lazy.js", "from: [draftFromNote, draftNoteId, ...draftSources.map((s) => s.id)]"),
+        ("whiteboard.js", "from: board.id"),
+    ],
+)
+def test_every_way_of_adding_words_to_a_note_names_where_they_came_from(file, shape):
+    assert shape in (JS / file).read_text(encoding="utf-8")
