@@ -361,9 +361,8 @@ class Job:
         about = run_about.of_job(self.kind, self.args)  # named when it is drawn, never here
         title = f"{label}: {self.name}" if self.name and not about else label
         run = jobruns.Run(LEDGER_KINDS.get(self.kind, self.kind), None, title=title)
-        run.about = about
-        #: Its row on the running list is the pool's own; the run adds lines.
-        run.listed = True
+        #: Listed: its row on the running list is the pool's own; the run adds lines.
+        run.about, run.listed = about, True
         run.start()
         self.run = run
         return run
