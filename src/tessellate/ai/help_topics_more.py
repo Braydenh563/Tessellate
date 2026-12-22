@@ -1015,9 +1015,8 @@ MORE_TOPICS: list[dict] = [
 
 MORE_TOPICS.extend(MID_TOPICS)
 
-#: How each entry is laid out as a system answer. `title` heads it, `path`
-#: says where it lives, `steps` are there when there is something to do in
-#: order. An entry with no meta is laid out from its id and body alone.
+#: How each entry is laid out as a system answer. `title` heads it, `path` says where it lives, `steps` are there
+#: when there is something to do in order. An entry with no meta is laid out from its id and body alone.
 TOPIC_META: dict[str, dict] = {
     "open-questions": {"title": "Open questions", "path": "Notes tab, Questions"},
     "goals-lists": {"title": "Goals and lists", "path": "Notes tab, Goals"},

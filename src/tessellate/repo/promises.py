@@ -13,8 +13,8 @@ from tessellate.core.database import Contact, Entity, Entry, PromiseMark
 
 def notes(session: Session, space: str | None = None) -> list:
     """`(id, content, created_at, archived_at)` of every note a promise can be read from, oldest first: not binned,
-    private, a board or a draft. An archived note is here because it can still settle a promise. `space` is
-    one space's notes, whatever space is on screen."""
+    private, a board or a draft. An archived note is here because it can still settle a promise. `space` keeps
+    to one space's notes, for a reminder's brief in the all view."""
     return list(
         session.execute(
             select(Entry.id, Entry.content, Entry.created_at, Entry.archived_at)

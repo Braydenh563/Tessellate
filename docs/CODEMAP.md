@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10357, frontend ids 3114, CSS sections 559, backend routes 878, backend modules 16199, test files 4967, tests 32653, plan headings 683, app scripts 44, boot scripts 59, script files 669.
+Counts: frontend functions 10356, frontend ids 3114, CSS sections 559, backend routes 878, backend modules 16201, test files 4967, tests 32653, plan headings 683, app scripts 44, boot scripts 59, script files 669.
 
-## Frontend functions (10357)
+## Frontend functions (10356)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -780,19 +780,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `activeNotesSection` | frontend/js/navigation-tabs.js:437 |
-| `askReloadAnswer` | frontend/js/navigation-tabs.js:445 |
+| `activeNotesSection` | frontend/js/navigation-tabs.js:436 |
+| `askReloadAnswer` | frontend/js/navigation-tabs.js:444 |
 | `focusArrivingPage` | frontend/js/navigation-tabs.js:7 |
-| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:398 |
-| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:417 |
-| `showLazyNotesSection` | frontend/js/navigation-tabs.js:477 |
-| `showNotesSection` | frontend/js/navigation-tabs.js:495 |
-| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:345 |
+| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:397 |
+| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:416 |
+| `showLazyNotesSection` | frontend/js/navigation-tabs.js:476 |
+| `showNotesSection` | frontend/js/navigation-tabs.js:494 |
+| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:344 |
 | `switchTab` | frontend/js/navigation-tabs.js:14 |
-| `tabPlaceholder` | frontend/js/navigation-tabs.js:281 |
-| `tabSkeletonBar` | frontend/js/navigation-tabs.js:262 |
-| `tabSkeletonDock` | frontend/js/navigation-tabs.js:272 |
-| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:251 |
+| `tabPlaceholder` | frontend/js/navigation-tabs.js:280 |
+| `tabSkeletonBar` | frontend/js/navigation-tabs.js:260 |
+| `tabSkeletonDock` | frontend/js/navigation-tabs.js:271 |
+| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:247 |
 
 ### frontend/js/navigation-scroll.js (12)
 
@@ -9147,16 +9147,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `reminderEditForm` | frontend/js/reminder-edit.js:22 |
 | `snoozeReminderTo` | frontend/js/reminder-edit.js:264 |
 
-### frontend/js/reminder-notify.js (7)
+### frontend/js/reminder-notify.js (6)
 
 | Name | File:line |
 |---|---|
 | `announceReminders` | frontend/js/reminder-notify.js:88 |
-| `briefPromises` | frontend/js/reminder-notify.js:115 |
 | `launcherNotifies` | frontend/js/reminder-notify.js:17 |
 | `listenToReminderWorker` | frontend/js/reminder-notify.js:27 |
 | `reminderBrief` | frontend/js/reminder-notify.js:106 |
-| `reminderBriefSheet` | frontend/js/reminder-notify.js:138 |
+| `reminderBriefSheet` | frontend/js/reminder-notify.js:119 |
 | `showReminderNotification` | frontend/js/reminder-notify.js:37 |
 
 ### frontend/js/reminder-triage.js (9)
@@ -18303,7 +18302,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16199)
+## Backend modules (16201)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24997,8 +24996,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1353 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1347 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1352 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1346 |
 
 ### src/tessellate/ai/help_words.py (7)
 
@@ -26442,11 +26441,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_taken_back` | src/tessellate/ai/promises.py:184 |
 | `alike` | src/tessellate/ai/promises.py:158 |
 | `key_of` | src/tessellate/ai/promises.py:110 |
-| `listing` | src/tessellate/ai/promises.py:365 |
-| `set_state` | src/tessellate/ai/promises.py:375 |
+| `listing` | src/tessellate/ai/promises.py:366 |
+| `set_state` | src/tessellate/ai/promises.py:376 |
 | `verb_of` | src/tessellate/ai/promises.py:165 |
 
-### src/tessellate/ai/promises_ask.py (14)
+### src/tessellate/ai/promises_ask.py (15)
 
 | Name | File:line |
 |---|---|
@@ -26455,15 +26454,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_did` | src/tessellate/ai/promises_ask.py:157 |
 | `_everyone` | src/tessellate/ai/promises_ask.py:121 |
 | `_handed` | src/tessellate/ai/promises_ask.py:112 |
-| `_happened` | src/tessellate/ai/promises_ask.py:176 |
+| `_happened` | src/tessellate/ai/promises_ask.py:184 |
 | `_link` | src/tessellate/ai/promises_ask.py:69 |
+| `_meant` | src/tessellate/ai/promises_ask.py:170 |
 | `_one` | src/tessellate/ai/promises_ask.py:140 |
 | `_people` | src/tessellate/ai/promises_ask.py:136 |
 | `_row` | src/tessellate/ai/promises_ask.py:88 |
 | `_rows` | src/tessellate/ai/promises_ask.py:94 |
 | `_thing` | src/tessellate/ai/promises_ask.py:73 |
 | `_when` | src/tessellate/ai/promises_ask.py:79 |
-| `answer` | src/tessellate/ai/promises_ask.py:186 |
+| `answer` | src/tessellate/ai/promises_ask.py:194 |
 
 ### src/tessellate/ai/promises_read.py (14)
 
@@ -32849,10 +32849,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `list_types` | src/tessellate/api/routes_relations.py:44 |
 | `patch_type` | src/tessellate/api/routes_relations.py:71 |
 
-### src/tessellate/api/routes_reminder_brief.py (1)
+### src/tessellate/api/routes_reminder_brief.py (2)
 
 | Name | File:line |
 |---|---|
+| `_named_in` | src/tessellate/api/routes_reminder_brief.py:53 |
 | `reminder_brief` | src/tessellate/api/routes_reminder_brief.py:21 |
 
 ### src/tessellate/api/routes_reminders.py (43)

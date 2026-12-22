@@ -1,4 +1,7 @@
-"""Notes, Promises: the sub-tab's wiring, its lazy module and the rows it draws."""
+"""Source text: the tab, its lazy module and its help are wiring that a browser run only sees when shown.
+
+Notes, Promises: what `tests/test_promises.py` and `tests/test_promises_ask.py` cannot reach, being drawn.
+"""
 
 from __future__ import annotations
 
@@ -44,8 +47,8 @@ def test_the_sub_tab_a_link_opens_scrolls_into_the_strip():
 
 def test_the_brief_puts_what_is_open_before_the_notes():
     js = frontend_text("reminder-notify.js")
-    assert js.index("card.appendChild(briefPromises(") < js.index("card.appendChild(notes);")
-    assert "brief?.promises?.length ? brief : null" in js
+    assert js.index('listOf("Promises", brief.promises') < js.index('listOf("Last notes", brief.notes')
+    assert "brief?.promises.length ? brief : null" in js
 
 
 def test_the_guide_knows_the_promises_tab():

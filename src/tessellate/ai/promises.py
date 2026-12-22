@@ -211,6 +211,7 @@ class Ledger:
         self.today = now.date()
         self._zone = now.tzinfo
         self._marks = rows.marks(session)
+        self._hand = {entry_id for entry_id, _ in self._marks}
         self._notes = {}
         self.promises: list[Promise] = []
         self.people = _People(rows.people(session))
@@ -278,7 +279,7 @@ class Ledger:
 
     def _marked(self, promise: Promise) -> tuple[str | None, datetime | None]:
         """The newest mark on any sentence of it."""
-        found = [self._marks[s.entry_id, s.key] for s in promise.said if (s.entry_id, s.key) in self._marks]
+        found = [self._marks[s.entry_id, s.key] for s in promise.said if s.entry_id in self._hand and (s.entry_id, s.key) in self._marks]
         return max(found, key=lambda mark: mark[1]) if found else (None, None)
 
     def _mark(self, promise: Promise, before: datetime | None) -> None:

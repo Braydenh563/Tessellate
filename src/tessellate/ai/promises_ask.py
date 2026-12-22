@@ -159,18 +159,26 @@ def _did(ledger: Ledger, m: re.Match) -> str | None:
     side = MINE if m.group("mine") else THEIRS
     rest = m.group("rest")
     asker = None if side == MINE else ledger.people.key(m.group("who"))
-    verb = base_verb(rest.split(" ", 1)[0].casefold())
     for promise in reversed(ledger.promises):
         if promise.side != side or promise.dropped or (asker and promise.person != asker):
             continue
-        words = words_of(rest.split(" ", 1)[-1], besides=ledger.people.name(promise.person))
-        named = asker or who_key(ledger.people.name(promise.person)).split()[0] in rest.casefold()
-        about = any(promises.alike(said.line.words, words) for said in promise.said) if words else promises.verb_of(promise.what) == verb
-        #: "Have I written the launch email yet" names nobody, so it has to name the whole thing.
-        whole = any(len(said.line.words) > 1 and said.line.words <= words for said in promise.said)
-        if (named and about) or whole:
+        if _meant(promise, ledger.people.name(promise.person), rest, bool(asker)):
             return _happened(ledger, promise)
     return None
+
+
+def _meant(promise: Promise, name: str, rest: str, named: bool) -> bool:
+    """Whether the words after "did I" are this promise: its person and enough of the thing, or, naming nobody
+    ("have I written the launch email yet"), the whole of the thing."""
+    verb, _, thing = rest.partition(" ")
+    words = words_of(thing or verb, besides=name)
+    if any(len(said.line.words) > 1 and said.line.words <= words for said in promise.said):
+        return True
+    if not named and who_key(name).split()[0] not in rest.casefold():
+        return False
+    if not words:
+        return promises.verb_of(promise.what) == base_verb(verb.casefold())
+    return any(promises.alike(said.line.words, words) for said in promise.said)
 
 
 def _happened(ledger: Ledger, promise: Promise) -> str:

@@ -244,10 +244,6 @@ const TAB_SKELETONS = {
   } },
 };
 
-//: The `.skeleton` bar's own ink (02-chat-graph.css), for marks drawn inside
-//: a piece whose own bars are off.
-const TAB_SKELETON_INK = "color-mix(in srgb, var(--ink) 10%, transparent)";
-
 function tabSkeletonPiece(style, bars = true) {
   const el = document.createElement("div");
   el.className = "skeleton";
@@ -259,10 +255,13 @@ function tabSkeletonPiece(style, bars = true) {
   return el;
 }
 
+//: The `.skeleton` bar's own ink (02-chat-graph.css), for marks drawn inside
+//: a piece whose own bars are off.
 function tabSkeletonBar(style) {
+  const ink = "color-mix(in srgb, var(--ink) 10%, transparent)";
   const el = document.createElement("div");
   el.setAttribute("aria-hidden", "true");
-  Object.assign(el.style, { background: TAB_SKELETON_INK, borderRadius: "var(--radius-sm)" }, style);
+  Object.assign(el.style, { background: ink, borderRadius: "var(--radius-sm)" }, style);
   return el;
 }
 

@@ -28,20 +28,9 @@ def reminder_brief(reminder_id: int, session: Session = Depends(get_session)) ->
     reminder = _existing(session, reminder_id)
     if _notice(session, reminder) is not None:
         return {"names": [], "notes": [], "promises": []}
-    from tessellate.entry.mentions import names_label
     from tessellate.repo import entities as entities_repo
 
-    #: A cheap substring test first: the whole-word regex runs only on labels
-    #: the words already hold, so thousands of entities cost one scan each.
-    words = reminder.text.casefold()
-    named = [
-        entity
-        for entity in entities_repo.unmerged(session)
-        if any(
-            label and label.casefold() in words and names_label(reminder.text, label)
-            for label in [entity.name, *(entity.aliases or [])]
-        )
-    ]
+    named = _named_in(reminder.text, entities_repo.unmerged(session))
     found = entities_repo.newest_notes_naming(
         session, [e.id for e in named], reminder.workspace_id, reminder.entry_id, BRIEF_NOTES
     )
@@ -52,6 +41,23 @@ def reminder_brief(reminder_id: int, session: Session = Depends(get_session)) ->
     #: Only names a listed note names: one whose notes are all hidden is not said.
     shown = {entity_id for _, ids in found for entity_id in ids}
     ledger = promises.Ledger(session, reminder.workspace_id)
-    between = [ledger.as_json(p) for p in ledger.named_in(reminder.text)[:BRIEF_NOTES]]
-    names = [entity.name for entity in named if entity.id in shown] or list(dict.fromkeys(p["person"]["name"] for p in between))
-    return {"names": names, "notes": out, "promises": between}
+    between = ledger.named_in(reminder.text)[:BRIEF_NOTES]
+    names = [entity.name for entity in named if entity.id in shown]
+    return {
+        "names": names or list(dict.fromkeys(ledger.people.name(p.person) for p in between)),
+        "notes": out,
+        "promises": [ledger.as_json(p) for p in between],
+    }
+
+
+def _named_in(text: str, entities: list) -> list:
+    """The entities a reminder's words name. A cheap substring test first: the whole-word regex runs only on
+    labels the words already hold, so thousands of entities cost one scan each."""
+    from tessellate.entry.mentions import names_label
+
+    words = text.casefold()
+    return [
+        entity
+        for entity in entities
+        if any(label and label.casefold() in words and names_label(text, label) for label in [entity.name, *(entity.aliases or [])])
+    ]
