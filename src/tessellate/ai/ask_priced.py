@@ -59,14 +59,25 @@ def _is_price(item: Item) -> bool:
     return bool(figure.sign or figure.per or (not figure.unit and ask_compare._COSTS.search(sentence)))  # noqa: SLF001
 
 
+def _blocks(sentences: list[str]) -> list[list[str]]:
+    """A note's lists, apart: "Paid so far:" opens another, so a deposit is never the cheapest of the quotes above it."""
+    out: list[list[str]] = [[]]
+    for sentence in sentences:
+        if sentence.rstrip().endswith(":"):
+            out.append([])
+        out[-1].append(sentence)
+    return out
+
+
 def _lists(session: Session, about: list[str], now: datetime, words: ask_claim.Words) -> list[tuple[list[Item], int, str]]:
     """The notes about the thing that price more than one of it, the longest list first."""
     out = []
     for note_id, content, title, sentences in ask_claim.notes(session, words):
         named = set(title) | {w for s in sentences[:1] for w in words(s.partition(":")[0])}
-        items = [i for s in sentences if ask_compare._holds(about, named | set(words(s.partition(":")[0]))) for i in _items(s, now) if _is_price(i)]  # noqa: SLF001
-        if len(items) > 1 and all(ask_compare._like(items[0][1], i[1]) for i in items):  # noqa: SLF001
-            out.append((items, note_id, content))
+        for block in _blocks(sentences):
+            items = [i for s in block if ask_compare._holds(about, named | set(words(s.partition(":")[0]))) for i in _items(s, now) if _is_price(i)]  # noqa: SLF001
+            if len(items) > 1 and all(ask_compare._like(items[0][1], i[1]) for i in items):  # noqa: SLF001
+                out.append((items, note_id, content))
     return sorted(out, key=lambda row: -len(row[0]))
 
 
