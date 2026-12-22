@@ -27,6 +27,7 @@ from tessellate.ai import composer_plan_tense as tense
 from tessellate.ai import note_rank, reminder_parser
 from tessellate.ai.composer_ask import rephrase
 from tessellate.ai.composer_study import Ctx, Reply, pick
+from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 
 _SENTENCE = lazy_compile(r"(?<=[.!?])\s+(?=[A-Z0-9*\"“(\[])")
@@ -361,8 +362,7 @@ def _dated_lines(content: str):  # noqa: ANN202
 #: again by every plan, due and countdown turn. Keyed by the note's id, a hash
 #: of its text and the day it was written, so an edit is a new key. Holds the
 #: days of every dated sentence, whatever window is asked about later.
-_DAYS_CACHE: dict[tuple, tuple[tuple[date, str], ...]] = {}
-_CACHE_MAX = 1200
+_DAYS_CACHE = text_memo.Rows(1200)
 
 
 def _not_due(sentence: str, title: str) -> bool:
@@ -405,10 +405,7 @@ def _note_days(note: dict, now: datetime) -> tuple[tuple[date, str], ...]:
         text = due_lines.with_subject(text, title)
         if day is not None and 3 <= len(text) <= 160:
             found.append((day, _sentence_case(text)))
-    if len(_DAYS_CACHE) >= _CACHE_MAX:
-        _DAYS_CACHE.clear()
-    _DAYS_CACHE[key] = tuple(found)
-    return _DAYS_CACHE[key]
+    return _DAYS_CACHE.put(key, tuple(found))
 
 
 def _note_events_of(note: dict, now: datetime, start: date, end: date) -> list[Event]:

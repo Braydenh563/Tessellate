@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import adapt, adapt_capture, adapt_writing, chat_directives, learning
 from tessellate.core import deps
 from tessellate.core.config import user_now
-from tessellate.core.database import Category, UserPreference
+from tessellate.core.database import UserPreference
 from tessellate.core.database_models_more import AuditLog
 
 _SEARCH_KINDS = ("open_after_ask", "wrong_answer")
@@ -236,16 +236,15 @@ def _where():  # noqa: ANN202
     return config.data_dir, user_now(config)
 
 
-def capture_guess(session: Session) -> list[dict]:
-    """A new note's chips: its likely category (one that still exists) and tags, each with why (L-general-2322)."""
+def capture_guess() -> list[dict]:
+    """A new note's chips: its likely category and tags, each with why (L-general-2322). The route drops the ones
+    that no longer hold (`entry/capture.known_guesses`, the rule the save applies too)."""
     if adapt.ignoring():
         return []
-    names = set(session.scalars(select(Category.name)))
     out = []
     for row in adapt_capture.list_items(*_where()):
         kind, _, value = row["id"].partition(":")
-        if kind != "category" or value in names:
-            out.append({"id": row["id"], "label": f"{kind.title()}: {value}", "why": f"{row['why']} Press to take it off."})
+        out.append({"id": row["id"], "label": f"{kind.title()}: {value}", "why": f"{row['why']} Press to take it off."})
     return out
 
 
@@ -265,9 +264,7 @@ def _capture_list(session: Session) -> list[dict]:
 def _capture_change(change) -> object:  # noqa: ANN001
     """Run `change(data_dir, now)` and hand back the undo."""
     data_dir, now = _where()
-    before = adapt_capture.snapshot(data_dir)
-    change(data_dir, now)
-    return lambda session: adapt_capture.restore(data_dir, before)
+    return adapt_capture.undoable(data_dir, lambda: change(data_dir, now))
 
 
 def _capture_has(session: Session, item_id: str) -> None:

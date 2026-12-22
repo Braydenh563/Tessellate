@@ -33,6 +33,7 @@ brings it back. A source that changes behaviour should ask `adapt.ignoring()` at
 from __future__ import annotations
 
 import logging
+import secrets
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -164,6 +165,15 @@ def overview(session: Session) -> dict[str, Any]:
 
 
 #: token -> undo callable, newest last: Undo is for this run of the app (the page's own undo stack is too).
+def quiet(call: Callable, *args: Any, otherwise: Any = None) -> Any:
+    """Run one learning call; whatever goes wrong in it never fails the action that fed it (`otherwise` stands in)."""
+    try:
+        return call(*args)
+    except Exception:  # noqa: BLE001  # a full disk or a broken store file must not cost a save
+        log.debug("adapt: %s failed", getattr(call, "__name__", call), exc_info=True)
+        return otherwise
+
+
 _UNDO: OrderedDict[str, Callable[[Session], None]] = OrderedDict()
 _UNDO_KEEP = 50
 
@@ -171,7 +181,8 @@ _UNDO_KEEP = 50
 def keep_undo(undo: Any) -> str | None:
     if not callable(undo):
         return None
-    token = f"u{len(_UNDO)}-{id(undo)}"
+    #: Random, never built from the undo itself: a token whose undo was dropped must not come round again for another.
+    token = secrets.token_urlsafe(16)
     _UNDO[token] = undo
     while len(_UNDO) > _UNDO_KEEP:
         _UNDO.popitem(last=False)

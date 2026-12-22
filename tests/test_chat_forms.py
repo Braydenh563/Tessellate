@@ -120,7 +120,8 @@ def test_submit_runs_the_act_once(client):
     done = client.post("/chat/form/submit", json=sent)
     assert done.status_code == 200, done.text
     assert done.json()["ok"] and done.json()["undo"] and done.json()["reply"] == ""
-    assert [r["text"] for r in client.get("/reminders").json()] == ["Call Sam"]
+    reminders = client.get("/reminders").json()
+    assert [r["text"] for r in reminders] == ["Call Sam"]
     again = client.post("/chat/form/submit", json=sent)
     assert again.status_code == 409
 
@@ -138,7 +139,8 @@ def test_a_typed_yes_leaves_the_form_open(client):
     key = _park({"form": forms.check(_spec(label="Name"))})
     events = chat_agent.consent_events(None, {"id": key, "label": "T", "verdict": "yes"})
     assert [e["type"] for e in events] == ["answer"] and "press Send" in events[0]["delta"]
-    assert client.post("/chat/form/submit", json={"consent_id": key, "values": {"a": "Sam"}}).status_code == 200
+    sent = client.post("/chat/form/submit", json={"consent_id": key, "values": {"a": "Sam"}})
+    assert sent.status_code == 200
 
 
 def test_submit_needs_a_parked_form(client):

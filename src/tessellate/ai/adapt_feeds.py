@@ -7,17 +7,13 @@ The stores only get kinds, category and tag names and clock readings, never note
 
 from __future__ import annotations
 
-import logging
 from datetime import datetime
 from pathlib import Path
-from typing import Any
 
 from tessellate.ai import adapt, adapt_pacing
 from tessellate.ai import adapt_store as store
 from tessellate.core import deps
 from tessellate.core.config import user_now
-
-log = logging.getLogger("tessellate.adapt")
 
 #: Correction kind -> the suggestion kind it is a decision about.
 _DECISIONS = {"accept_": "accept", "dismiss_": "dismiss"}
@@ -31,46 +27,32 @@ def _now() -> datetime:
     return user_now(deps.get_config())
 
 
-def _safe(call, *args: Any) -> Any:  # noqa: ANN001
-    try:
-        return call(*args)
-    except Exception:  # noqa: BLE001  # learning never fails the action that fed it
-        log.debug("adapt feed %s failed", getattr(call, "__name__", call), exc_info=True)
-        return None
-
-
 def decision(correction_kind: str) -> None:
     """An accept_* or dismiss_* correction paces that kind of suggestion."""
     for prefix, action in _DECISIONS.items():
         if correction_kind.startswith(prefix):
-            _safe(lambda: adapt_pacing.record(_dir(), correction_kind[len(prefix):], action, _now()))
+            adapt.quiet(lambda: adapt_pacing.record(_dir(), correction_kind[len(prefix):], action, _now()))
 
 
-def pace(kind: str, action: str) -> bool:
-    """The person pressed "More of this" or "Less of this" on a suggestion."""
-    return bool(_safe(lambda: adapt_pacing.record(_dir(), kind, action, _now())))
+def pace(kind: str, action: str) -> str | None:
+    """The person pressed "More of this" or "Less of this" on a suggestion: the token that takes this press back,
+    or None when it taught nothing (Adapt to me is off)."""
+    kept: list[bool] = []
+
+    def press() -> None:
+        kept.append(adapt_pacing.record(_dir(), kind, action, _now()))
+
+    undo = adapt.quiet(lambda: store.undoable_file(_dir(), adapt_pacing.NAME, adapt_pacing.EMPTY, press))
+    return adapt.keep_undo(undo) if undo and kept[0] else None
 
 
 def limit(kind: str, most: int) -> int:
     """How many of `kind` to show at once, at the learned pace (never under one)."""
-    rate = _safe(lambda: adapt_pacing.rate(_dir(), kind, _now()))
+    rate = adapt.quiet(lambda: adapt_pacing.rate(_dir(), kind, _now()))
     return most if rate is None or rate >= 1 else max(1, round(most * rate))
 
 
 # --- the registry ---------------------------------------------------------------------
-
-
-def _undo_of(name: str):  # noqa: ANN202
-    """A callable that puts one store's file back as it is now."""
-    before = store.read(_dir(), name, None)
-
-    def undo(_session) -> None:  # noqa: ANN001
-        if before is None:
-            store.wipe(_dir(), name)
-        else:
-            store.write(_dir(), name, before)
-
-    return undo
 
 
 def _rows(items: list[dict]) -> list[dict]:
@@ -78,20 +60,17 @@ def _rows(items: list[dict]) -> list[dict]:
 
 
 def _store_source(module, listed, remove, edit=None):  # noqa: ANN001, ANN202
+    def changed(change):  # noqa: ANN001, ANN202
+        return store.undoable_file(_dir(), module.NAME, module.EMPTY, change)
+
     def removed(_session, item_id: str):  # noqa: ANN001, ANN202
-        undo = _undo_of(module.NAME)
-        remove(item_id)
-        return undo
+        return changed(lambda: remove(item_id))
 
     def reset(_session):  # noqa: ANN001, ANN202
-        count, undo = len(listed()), _undo_of(module.NAME)
-        module.reset(_dir())
-        return count, undo
+        return len(listed()), changed(lambda: module.reset(_dir()))
 
     def edited(_session, item_id: str, text: str):  # noqa: ANN001, ANN202
-        undo = _undo_of(module.NAME)
-        edit(item_id, text.strip())
-        return undo
+        return changed(lambda: edit(item_id, text.strip()))
 
     return {"list": lambda _session: _rows(listed()), "remove": removed, "reset": reset, "edit": edited if edit else None}
 

@@ -88,9 +88,9 @@ def apply_done(session, reminder, done: bool | None, tz_offset_minutes: int, sno
     """`done` from a PUT. Done on a repeating reminder rolls it to its next time, as `/complete` does (L-general-664).
     A snooze or a tick also teaches the suggested reminder times (L-chat-2238)."""
     if snoozed:
-        adapt_answers_use.acted("snooze", tz_offset_minutes)
+        adapt_answers_use.acted(session, reminder.entry_id, "snooze", tz_offset_minutes)
     elif done and not reminder.done:
-        adapt_answers_use.acted("done", tz_offset_minutes)
+        adapt_answers_use.acted(session, reminder.entry_id, "done", tz_offset_minutes)
     if done and not reminder.done and reminder.recurring not in (None, "none"):
         reminder_repo.complete(session, reminder, tz_offset_minutes)
     elif done is not None and done != reminder.done:

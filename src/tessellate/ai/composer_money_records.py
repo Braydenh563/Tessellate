@@ -21,7 +21,6 @@ Nothing here writes; the model and the composer read the same rows
 
 from __future__ import annotations
 
-import functools
 import re
 from collections import Counter
 from datetime import date, datetime
@@ -29,6 +28,7 @@ from typing import NamedTuple
 
 from tessellate.ai import recognise
 from tessellate.ai.composer_records import Column, Fetch, Query, Source
+from tessellate.core import text_memo
 
 #: A note about money even with no currency sign: its title, category or tags say so.
 _MONEY_NOTE = re.compile(r"\b(?:budgets?|money|spending|spend|expenses?|bills?|costs?|finances?|outgoings)\b", re.I)
@@ -204,7 +204,7 @@ def of_note(note: dict) -> list[Amount]:
     return list(_read_note(note.get("id"), str(note.get("title") or ""), str(note.get("content") or ""), str(note.get("category") or ""), tags, _written(note)))
 
 
-@functools.lru_cache(maxsize=2048)
+@text_memo.lru(2048)
 def _read_note(note_id, name: str, content: str, category: str, tags: tuple, written: date) -> tuple[Amount, ...]:  # noqa: ANN001
     note = {"id": note_id, "title": name, "content": content, "category": category, "tags": tags}
     title = title_of(note)

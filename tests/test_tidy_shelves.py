@@ -189,7 +189,8 @@ def test_filed_notes_do_not_make_the_list_slow(client, monkeypatch):
     real = lexical_filing.decide
     monkeypatch.setattr(lexical_filing, "decide", lambda *a, **k: calls.append(1) or real(*a, **k))
 
-    assert client.get("/tidy/shelves").status_code == 200
+    shelves_read = client.get("/tidy/shelves")
+    assert shelves_read.status_code == 200
     assert not calls
 
 

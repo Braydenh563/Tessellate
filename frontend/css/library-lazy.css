@@ -9989,6 +9989,16 @@ Every other embed in this editor draws an *object* through the renderer
   z-index: var(--layer-stuck);
   padding-block: var(--space-2);
 }
+/* The guesses under Save (capture-guess.js). None while the note is private: it takes no guess, and they
+   are back when it is not. Save sends only the ones that show (capture-save.js). */
+#capture-defaults::before {
+  content: "Guessed:";
+  color: var(--muted);
+}
+#capture-defaults:empty,
+.capture-commit-row:has(> #entry-private[aria-pressed="true"]) + #capture-defaults {
+  display: none;
+}
 /* **The foot never hides what has the focus** (the wrapzoom sweep, 1280 by
    720: the form is 685px in a 608px page, so at rest the stuck foot lay over
    the filing row's space picker and document button). A control above it,

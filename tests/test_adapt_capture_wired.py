@@ -38,6 +38,8 @@ def test_a_kept_guess_is_not_counted_again(client, app_state):
 
 
 def test_a_chip_left_at_save_is_taken_and_a_chosen_category_wins(client):
+    #: A chip names what the notebook has: a name nothing has is dropped now, not made (test_adapt_learns_right).
+    _save(client, content="The one they were guessed from", category="Work", tags=["standup"])
     taken = _save(client, guessed=["category:Work", "tag:standup"]).json()
     assert taken["category"] == "Work" and "standup" in taken["tags"]
     own = _save(client, content="Another one", category="Home", guessed=["category:Work"]).json()

@@ -14,7 +14,9 @@
   const home = {
     async load() {
       const layout = dashLayout();
-      const query = new URLSearchParams({ widgets: layout.order.join(), tabs: tabNames().join(), locked: layout.locked.join() });
+      //: The widgets on the page, not the hidden ones: a hidden one ranked first slid a moved one off its place.
+      const shown = layout.order.filter((n) => !layout.hidden.includes(n));
+      const query = new URLSearchParams({ widgets: shown.join(), tabs: tabNames().join(), locked: layout.locked.join() });
       asked ||= apiJson(`/adapt/home/view?${query}`).catch((error) => console.debug("home adapts:", error));
       const view = await asked;
       if (!view) return;

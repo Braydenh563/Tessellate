@@ -1,10 +1,17 @@
 // capture-guess.js: the Guessed chips on the New note form (L-general-2322): the category and tags this note is likely to
-// get, from how the person has filed before (routes_adapt.py, `/adapt/capture/guess`). Asked once per new note, on the
-// form's first focus (settings-wiring.js brings this file; the note surface takes the focus, not the textarea). Save takes
-// the ones left (capture-save.js); pressing one takes it off, with Undo.
+// get, from how the person has filed before (routes_adapt.py, `/adapt/capture/guess`). Asked once per new note: when the
+// form is first used (settings-wiring.js brings this file on its first focus) and at every reset after a save, as the
+// focus stays in the editor then. Save takes the ones that show (capture-save.js); pressing one takes it off, with Undo.
 
 (() => {
-  function guessChip(row, { id, label, why }) {
+  const form = $("capture");
+  const row = $("capture-defaults");
+  //: The note the row belongs to. An answer or an Undo that comes after Save is for the note before: it adds no chip.
+  let note = 0;
+  let asked = false;
+
+  function guessChip({ id, label, why }) {
+    const mine = note;
     const say = () => apiJson("/adapt/capture/removed", { method: "POST", body: JSON.stringify({ id }) });
     const item = chip(`ph:x ${label}`, "tag", async () => {
       let { undo } = await say();
@@ -13,11 +20,13 @@
         "Guess",
         async () => {
           await api(`/adapt/undo/${undo}`, { method: "POST" });
-          row.append(item);
+          if (mine === note) row.append(item);
+          else next();
         },
         async () => {
           ({ undo } = await say());
-          item.remove();
+          if (mine === note) item.remove();
+          else next();
         },
       );
     });
@@ -27,15 +36,27 @@
   }
 
   async function ask() {
-    const row = $("capture-defaults");
-    if (row.dataset.q) return;
-    row.dataset.q = 1;
+    if (asked) return;
+    asked = true;
+    const mine = note;
     //: A guess is optional: a failed read shows none, and the next focus asks again.
     const got = await apiJson("/adapt/capture/guess", { silent: true }).catch(() => null);
-    if (got) row.replaceChildren(...got.map((guess) => guessChip(row, guess)));
-    else delete row.dataset.q;
+    if (mine !== note) return;
+    if (got) row.replaceChildren(...got.map(guessChip));
+    else asked = false;
   }
 
-  $("capture").addEventListener("focusin", ask);
+  function next() {
+    note += 1;
+    asked = false;
+    row.replaceChildren();
+    ask();
+  }
+
+  //: The rows above Save (the offers, the tag suggestions) come and go by the clock too: the press holds its
+  //: button, so one that moves under the pointer still saves.
+  $("save-btn").addEventListener("pointerdown", (event) => event.currentTarget.setPointerCapture(event.pointerId));
+  form.addEventListener("focusin", ask);
+  form.addEventListener("reset", next);
   ask();
 })();
