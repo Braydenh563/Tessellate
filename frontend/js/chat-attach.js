@@ -413,6 +413,7 @@ function attachedNotes() {
 }
 
 function noteLabel(entry, length = 40) {
+  if (entry.is_private) return "Private note"; //: every caller is outside its own row and editor (L-general-464)
   const text = notePreviewText(entry.content).replace(/\s+/g, " ").trim();
   return text.length > length ? `${text.slice(0, length - 1)}…` : text || "(empty note)";
 }
@@ -664,7 +665,7 @@ function notePickerShape(source) {
       const when = relativeTime(entry.updated_at || entry.created_at);
       return when ? [cat, ` · ${when}`] : [cat];
     },
-    search: (entry) => `${entry.content} ${(entry.tags || []).join(" ")} ${entry.category}`,
+    search: (entry) => (entry.is_private ? "Private note" : `${entry.content} ${(entry.tags || []).join(" ")} ${entry.category}`),
     isOn: (entry) => attachedNoteIds.includes(entry.id),
     add: (entry) => {
       if (!attachedNoteIds.includes(entry.id)) attachedNoteIds.push(entry.id);

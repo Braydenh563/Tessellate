@@ -25,7 +25,8 @@
       add(word, 3);
     }
     const entries = typeof allEntries !== "undefined" ? allEntries : [];
-    for (const entry of entries.slice(0, 400)) {
+    //: Never a private note's words: a completion is shown in, and saved to, a document that is not.
+    for (const entry of entries.filter((e) => !e.is_private).slice(0, 400)) {
       for (const word of String(entry.content || "").slice(0, 400).match(/[A-Za-z][A-Za-z'-]{2,}/g) || []) {
         add(word, 1);
       }
