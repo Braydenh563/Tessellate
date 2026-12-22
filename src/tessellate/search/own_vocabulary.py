@@ -6,7 +6,7 @@ The anything eval measured 3 of 10 of a notebook's own words rewritten
 "receipt": the corrector read only the notes' words. Two sets come from here:
 
 * `indexed`: every word of a title or tag of every kind `search_index`
-  holds, and a file's readings (its caption and the text read from it).
+  holds outside the bin, and a file's readings (its caption and the text read from it).
   The index never holds a private row, so a correction offered from these
   shows nothing private.
 * `protected`: those, the category names outside private spaces and the
@@ -36,6 +36,7 @@ _FINGERPRINT = text(
     "SELECT (SELECT count(*) FROM search_docs), (SELECT coalesce(max(rowid), 0) FROM search_docs),"
     " (SELECT coalesce(sum(length(title)), 0) + coalesce(sum(length(tags)), 0) FROM search_docs),"
     " (SELECT coalesce(sum(length(extra)), 0) FROM search_docs WHERE kind IN ('file', 'image')),"
+    " (SELECT count(*) FROM search_docs WHERE instr(' ' || flags || ' ', ' deleted ') > 0),"
     " (SELECT count(*) FROM categories), (SELECT count(*) FROM entities)"
 )
 _lock = threading.Lock()
@@ -50,7 +51,7 @@ def _read(session: Session) -> tuple[frozenset[str], frozenset[str], frozenset[s
     from tessellate.core.database import _private_space_ids
 
     indexed: set[str] = set()
-    for title, tags, kind, body in session.execute(text("SELECT title, tags, kind, extra FROM search_docs")):
+    for title, tags, kind, body in session.execute(text("SELECT title, tags, kind, extra FROM search_docs WHERE instr(' ' || flags || ' ', ' deleted ') = 0")):
         indexed |= _words(title, tags, body if kind in _READ_KINDS else None)
     protected = set(indexed)
     private = set(_private_space_ids(session))

@@ -36,7 +36,7 @@ from tessellate.ai import recognise
 from tessellate.ai import recognise_questions
 from tessellate.core import clock
 from tessellate.core.lazyre import lazy_compile
-from tessellate.search.query_habits import IS_DERIVED, private_notice, read_shouted
+from tessellate.search.query_habits import IS_DERIVED, names_a_number, private_notice, read_shouted
 
 #: **How much of a question anything reads** (audit 1031 AI9, HR7): the one
 #: number the search, the warm, the finder routes, the next-question route and the
@@ -774,9 +774,8 @@ def search_terms(text: str) -> list[str]:
     """The words worth matching on, in the order they were typed.
 
     Single characters and stopwords are dropped. If that leaves nothing, the
-    caller gets an empty list rather than a match against everything: an
-    all-stopword query ("how do I") has no keywords in it, and inventing some
-    from the raw words is how a search box answers with the whole notebook.
+    caller gets an empty list, never a match against everything: words made up
+    for "how do I" is how a search box answers with the whole notebook.
     """
     #: "pull up my uni notes": the command is not a word to find ("up" is in a
     #: dozen notes); only at the start, so "look up" inside a subject stays.
@@ -787,11 +786,12 @@ def search_terms(text: str) -> list[str]:
     #: A piece before a hyphen is a prefix, not half a contraction: "re-measured"
     #: keeps its "re", which the composer's sentence lengths count (test_select_score_paths).
     words = [(m.group(), plain[m.end():m.end() + 1] == "-") for m in re.finditer(r"\w+", plain)]
-    #: "Note 7" names a note by its title: the digit after "note" is a term though it is one character (L-general-469).
+    #: "Note 7" and "week 2" name a thing by its number, so that digit is a term though it is one character (L-general-469).
+    said = [word for word, _prefix in words]
     terms = [
         w
         for at, (w, prefix) in enumerate(words)
-        if (len(w) > 1 or (w.isdigit() and at and words[at - 1][0] in ("note", "notes")))
+        if (len(w) > 1 or names_a_number(said, at, STOPWORDS))
         and (w not in STOPWORDS or (prefix and w in CONTRACTION_PIECES))
     ]
     #: "what do I know about Lisbon": "about" introduces the subject and is not

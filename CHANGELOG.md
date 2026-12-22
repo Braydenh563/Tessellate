@@ -4,6 +4,12 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Search: a one-digit number counts, so "week 2" finds week 2 and "1:5:5" finds the note that says it; when no note holds the number, the other words still find theirs.
+- Search: a hyphenated or half-typed word that a note holds ("last-writer-wins", "categor") is no longer shown as corrected.
+- Search: "Maybe you mean" and spelling fixes leave out notes in the bin, and stay in the space you are in.
+- Search: a Japanese or Chinese search says where it matched (the title, the text), not "matched your filters".
+- Tidy: "File these into categories" opens in about 1 second instead of 11 on 3,000 unfiled notes, and at once when nothing has changed since.
+- Backups: a backup name too long for the disk is answered "could not be found" instead of an error.
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
 - Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.
