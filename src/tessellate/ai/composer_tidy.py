@@ -36,12 +36,19 @@ _PHRASES = {
     "at this point in time": "now", "at the present time": "now", "due to the fact that": "because",
     "owing to the fact that": "because", "in spite of the fact that": "although", "with regard to": "about",
     "with respect to": "about", "in relation to": "about", "in regard to": "about", "a large number of": "many",
-    "a great deal of": "much", "the majority of": "most", "in addition to": "as well as", "in addition": "also",
-    "with the exception of": "except", "for the purpose of": "for", "on a daily basis": "daily",
+    "a small number of": "a few", "a great deal of": "much", "the majority of": "most", "in addition to": "as well as", "in addition": "also",
+    "with the exception of": "except for", "for the purpose of": "for", "on a daily basis": "daily",
+    "on a weekly basis": "weekly", "on a monthly basis": "monthly", "on a yearly basis": "yearly",
+    "despite the fact that": "although", "for the reason that": "because", "until such time as": "until",
+    "at this moment in time": "now", "at that point in time": "then", "during the course of": "during",
+    "in close proximity to": "near", "in the vicinity of": "near", "each and every": "every",
+    "first and foremost": "first", "all of the": "all the", "the reason why": "the reason",
     "on a regular basis": "regularly", "in the near future": "soon", "is able to": "can", "are able to": "can",
     "was able to": "could", "has the ability to": "can", "make a decision": "decide", "take into account": "consider",
 }
-_PHRASE_RE = re.compile(r"\b(" + "|".join(re.escape(p) for p in sorted(_PHRASES, key=len, reverse=True)) + r")\b", re.I)
+#: "such a large number of" is not "such many".
+_NOT_AFTER = r"(?<!\bsuch )(?<!\bwhat )(?<!\bquite )(?<!\bnot )(?<!\btoo )"
+_PHRASE_RE = re.compile(_NOT_AFTER + r"\b(" + "|".join(re.escape(p) for p in sorted(_PHRASES, key=len, reverse=True)) + r")\b", re.I)
 
 
 _WIKI = re.compile(r"\[\[([^\]|\n]{1,120})(?:\|([^\]\n]{1,120}))?\]\]")
@@ -63,8 +70,21 @@ def _matched_case(word: str, plain: str) -> str:
     return _cap(plain) if word[:1].isupper() else plain
 
 
+#: "the majority of the plants" is "most of the plants", never "most the plants".
+_QUANTITY = re.compile(
+    _NOT_AFTER + r"\b(the majority|a (?:large|small) number|a great deal)(?= of (?:the|this|that|these|those|my|our|your|his|her|its|their|it|us|them|you|which|whom)\b)",
+    re.I,
+)
+
+
+def quantified(text: str) -> str:
+    """The quantity phrases that keep their "of" because a "the" follows."""
+    return _QUANTITY.sub(lambda m: _matched_case(m.group(0), _PHRASES[f"{m.group(0).lower()} of"]), text)
+
+
 def concise(text: str) -> str:
     """`text` with its wordy phrases shortened ("in order to" to "to")."""
+    text = quantified(text)
     return _PHRASE_RE.sub(lambda m: _matched_case(m.group(0), _PHRASES[m.group(0).lower()]), text)
 
 
