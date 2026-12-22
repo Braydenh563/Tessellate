@@ -1018,9 +1018,7 @@
     let all = {};
     try {
       all = prefs.json(DOC_EDIT_KEPT, {}) || {};
-    } catch {
-      all = {};
-    }
+    } catch {} // storage blocked: nothing kept
     const cutoff = Date.now() - DOC_KEPT_DAYS * 864e5;
     const stale = Object.keys(all).filter((id) => !(all[id]?.at > cutoff));
     for (const id of stale) delete all[id];
@@ -1069,6 +1067,8 @@
   }
 
   window.addEventListener("pagehide", keepDocEditLocally);
+  //: Lock loads the page afresh, so the open document can be back before its sealed copy is (`typed-words-back`).
+  document.addEventListener("typed-words-back", () => currentDoc && !docDirty && offerKeptDocEdit(currentDoc));
 
   //: Called by openDocument once the document is on screen. A kept copy whose
   //: text is already the document's is dropped without a word. One typed over

@@ -184,7 +184,7 @@ const keepDocEditLocally = () => kept.push(editorText), forgetDocEditLocally = (
 const ensureDocumentExists = async () => { sent.push("create"); };
 const toast = (text) => toasts.push(text), voiceLine = (_k, _w, why) => why, isEditConflict = () => false;
 const renderDocComments = { threads: () => [] }, docRunAfterSave = () => {}, docNextName = () => "Untitled", docsMadeThisSession = new Set();
-const docMaxChars = () => 1e9, docStampSaved = () => {}, docFillBlankTitle = () => false, docRetrySave = () => {}, privateSpaces = () => {}; // globals documents-save.js reads since L-documents-164, 185, 272, 291
+const docMaxChars = () => 1e9, docStampSaved = () => {}, docFillBlankTitle = () => false, docRetrySave = () => {}, privateSpaces = () => {}, docEolApply = (text) => text, docEolName = () => ""; // globals documents-save.js reads since L-documents-164, 185, 272, 291, 2125
 let serverUnreachable = false, docSaveFailedSaid = false;
 async function apiJson(url, opts) { sent.push(JSON.parse(opts.body).content); throw new Error("Locked"); }
 """

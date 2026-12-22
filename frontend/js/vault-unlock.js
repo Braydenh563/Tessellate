@@ -88,6 +88,9 @@
   //: Seal what is typed, then empty it. A refusal (sign-in off: nothing is private) or a failed
   //: request leaves the words where they are: losing a draft is worse than a cover that is not.
   async function keepTypedWords() {
+    //: A board card being typed in saves on blur, and a move waits on a timer: both go up while the session can take them.
+    if (document.activeElement?.closest?.("#library-view-whiteboard")) document.activeElement.blur();
+    if (typeof wbFlushNudge === "function") await wbFlushNudge().catch(() => {});
     //: Stored undo histories hold document text: they go at every lock, also when no editor loaded
     //: this session (the editor's own purge runs only with it open; L-documents-125). With the
     //: bundle in, the open document's unsaved words first join its kept copy: the purge empties the editor.

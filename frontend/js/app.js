@@ -523,11 +523,14 @@ async function apiJson(path, options = {}) {
 //:
 //: `autoSessionOffered`: `/auth/status` said this caller may have one.
 //: `lockedByHand`: the person pressed Lock, so a 401 afterwards must not
-//: quietly start a new session; the next load does (the decision taken).
+//: quietly start a new session; the next load does (the decision taken), but
+//: not the load `lockNow` makes itself (`HAND_LOCK`, read once).
 //: `vaultOpen`: null until an unlock, the auto-session or the account
 //: answer says; false only when it is known to be locked (store.js).
 let autoSessionOffered = false;
-let lockedByHand = false;
+const HAND_LOCK = "locked-by-hand";
+let lockedByHand = sessionStorage.getItem(HAND_LOCK) === "1";
+sessionStorage.removeItem(HAND_LOCK);
 let autoSessionPending = null;
 //: The open prompt: `{ submit, resolve }`, or null.
 let lockPrompt = null;
@@ -718,17 +721,22 @@ function purgeLockedContent() {
 
 async function lockNow() {
   //: The typed words are sealed and emptied before the key goes (INBOX 1747, row 22).
-  await typedWords("keep").catch(() => false);
-  try {
-    await api("/auth/lock", { method: "POST" });
-  } catch {
-    /* locking locally regardless */
-  }
+  const kept = await typedWords("keep").catch(() => false);
+  //: Locking locally regardless of the answer.
+  const told = await api("/auth/lock", { method: "POST" }).then(() => true, () => false);
   localStorage.removeItem("token");
   lockedByHand = true;
   vaultOpen = false;
   purgeLockedContent();
   showLockScreen(false);
+  //: **Then the page itself goes.** Emptied lists left the words in the panels no list named (a3: seven, and an open
+  //: board) and in memory (c1: 207 notes in `allEntries`; two dozen caches more). A new page holds nothing, and the
+  //: address brings the same place back after the password. Not when that would lose something: words that could
+  //: not be sealed, a recording in hand, or a server that is not there to answer the reload.
+  if (!kept || !told || recordingLive()) return;
+  $("lock-password").readOnly = true; // typed here, it would go with the page
+  sessionStorage.setItem(HAND_LOCK, "1");
+  location.reload();
 }
 
 // Fades out and removes #boot-splash (index.html): called once, from
@@ -779,7 +787,7 @@ async function initAuth() {
   // Sign-in off, on this computer: straight in, no lock screen. A token
   // still live is kept by the server; a stale one is replaced.
   autoSessionOffered = !!status.auto_session;
-  if (autoSessionOffered) {
+  if (autoSessionOffered && !lockedByHand) {
     const started = await startWithoutPassword();
     if (started) {
       enterWithoutPassword(started);

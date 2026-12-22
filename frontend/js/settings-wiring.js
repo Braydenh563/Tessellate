@@ -238,7 +238,13 @@ const lockSeen = { shown: !$("lock-overlay").classList.contains("hidden") };
 //: an open app) is up: the toast box hides under it (01-forms-settings.css). A class,
 //: not a `body:has()` rule, which restyles the page on every change (test_css_body_has).
 //: The window title is bare while that class is on, so it repaints with it (L-ui-modernisation-433).
-lockSeen.quiet = () => (document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt"), paintTitle());
+//: The shell behind it is inert as well: a screen reader read out the page under the lock (a3), and Tab reached it.
+lockSeen.quiet = () => {
+  document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt");
+  const behind = document.body.matches(".notebook-locked") && !$("lock-overlay").matches(".lock-leaving");
+  for (const el of document.querySelectorAll("body > :is(.skip-links, header, main, footer, #captions-dock, #phone-tab-dock, #obj-tray)")) el.inert = behind;
+  paintTitle();
+};
 lockSeen.quiet();
 new MutationObserver(() => {
   lockSeen.quiet();
