@@ -56,6 +56,10 @@ def notes(session: Session, space: str | None = None) -> list:
     )
 
 
+def note(session: Session, entry_id: int) -> Entry | None:
+    return session.get(Entry, entry_id)
+
+
 def people(session: Session) -> list[str]:
     """Every person this notebook has a name for: its contacts (a private one is sealed, and left out) and the people
     its notes name, with their other names."""

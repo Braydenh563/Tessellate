@@ -3,7 +3,8 @@ back, the JSON file, and a backup and its restore. (The app reads no JSON export
 
 from __future__ import annotations
 
-import json
+import io
+import zipfile
 from datetime import datetime, timezone
 
 import pytest
@@ -24,10 +25,11 @@ def _clock(monkeypatch):
 def _marked(client, space: str) -> dict:
     """Two promises in one space, one marked done and one set aside; the headers that open it."""
     at = {"X-Workspace-ID": space}
-    assert client.post("/entries", json={"content": f"{DONE}\n{ASIDE}"}, headers=at).status_code == 201
+    made = client.post("/entries", json={"content": f"{DONE}\n{ASIDE}"}, headers=at)
     listed = client.get("/promises", headers=at).json()
-    assert client.post(f"/promises/{listed['mine'][0]['id']}", json={"state": "done"}, headers=at).status_code == 200
-    assert client.post(f"/promises/{listed['theirs'][0]['id']}", json={"state": "dropped"}, headers=at).status_code == 200
+    done = client.post(f"/promises/{listed['mine'][0]['id']}", json={"state": "done"}, headers=at)
+    aside = client.post(f"/promises/{listed['theirs'][0]['id']}", json={"state": "dropped"}, headers=at)
+    assert [made.status_code, done.status_code, aside.status_code] == [201, 200, 200]
     return at
 
 
@@ -95,9 +97,14 @@ def test_a_sealed_notes_marks_stay_out_of_every_file(client, session):
     try:
         _marked(client, "default")
         note = client.get("/entries").json()[0]["id"]
-        assert client.post(f"/entries/{note}/privacy", json={"private": True}).status_code == 200
+        sealed = client.post(f"/entries/{note}/privacy", json={"private": True})
+        assert sealed.status_code == 200, sealed.text
         vault.close()
-        assert "promise_marks\": [{" not in json.dumps(client.get("/export/json").json())
+        said = [client.get("/export/json").text]
+        with zipfile.ZipFile(io.BytesIO(client.get("/export/folder").content)) as folder:
+            said += [folder.read(name).decode("utf-8", "replace") for name in folder.namelist()]
+        keys = [row.key for row in session.query(PromiseMark)]
+        assert len(keys) == 2 and not [key for key in keys if key in "".join(said)]
     finally:
         vault.close()
 

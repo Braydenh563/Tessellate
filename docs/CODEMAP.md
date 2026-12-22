@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10359, frontend ids 3117, CSS sections 559, backend routes 879, backend modules 16226, test files 4970, tests 32694, plan headings 683, app scripts 44, boot scripts 59, script files 670.
+Counts: frontend functions 10359, frontend ids 3117, CSS sections 559, backend routes 879, backend modules 16227, test files 4970, tests 32694, plan headings 683, app scripts 44, boot scripts 59, script files 670.
 
 ## Frontend functions (10359)
 
@@ -18309,7 +18309,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16226)
+## Backend modules (16227)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -39254,19 +39254,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `delete` | src/tessellate/repo/preferences.py:38 |
 | `page` | src/tessellate/repo/preferences.py:14 |
 
-### src/tessellate/repo/promises.py (9)
+### src/tessellate/repo/promises.py (10)
 
 | Name | File:line |
 |---|---|
 | `_readable` | src/tessellate/repo/promises.py:14 |
-| `carried` | src/tessellate/repo/promises.py:93 |
-| `mark` | src/tessellate/repo/promises.py:77 |
-| `marks` | src/tessellate/repo/promises.py:71 |
+| `carried` | src/tessellate/repo/promises.py:97 |
+| `mark` | src/tessellate/repo/promises.py:81 |
+| `marks` | src/tessellate/repo/promises.py:75 |
+| `note` | src/tessellate/repo/promises.py:59 |
 | `notes` | src/tessellate/repo/promises.py:46 |
-| `people` | src/tessellate/repo/promises.py:59 |
+| `people` | src/tessellate/repo/promises.py:63 |
 | `seen` | src/tessellate/repo/promises.py:25 |
-| `take_in` | src/tessellate/repo/promises.py:101 |
-| `unmark` | src/tessellate/repo/promises.py:86 |
+| `take_in` | src/tessellate/repo/promises.py:105 |
+| `unmark` | src/tessellate/repo/promises.py:90 |
 
 ### src/tessellate/repo/properties.py (16)
 

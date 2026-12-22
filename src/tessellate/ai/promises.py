@@ -241,7 +241,7 @@ class _Live:
             for word in said.line.words:
                 self._words.get(word, {}).pop(promise.n, None)
 
-    def like(self, line: Line, side: str, person: str) -> Promise | None:
+    def again(self, line: Line, side: str, person: str) -> Promise | None:
         """The newest promise of one person this sentence raises again. "Still waiting on Tom" is about whatever he
         already owes."""
         held = self._with.get((side, person), {})
@@ -308,7 +308,7 @@ class Ledger:
                 self._mark(promise, one.at)
                 if promise.closed:
                     live.drop(promise)
-            promise = live.like(line, *key)
+            promise = live.again(line, *key)
             if promise is not None:
                 promise.said.append(one)
             elif line.kind == "makes":

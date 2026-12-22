@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import promises
 from tessellate.api import routes_note_tasks
-from tessellate.core.database import Entry
+from tessellate.repo import promises as promise_rows
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_text, task_lines
 
@@ -59,7 +59,7 @@ def set_state(promise_id: str, body: Word, session: Session = Depends(get_sessio
 
 def _tick(session: Session, said: promises.Said, done: bool) -> None:
     """Tick the promise's own box in its note, as Tasks does. A line that has moved on since is left as it is."""
-    entry = session.get(Entry, said.entry_id)
+    entry = promise_rows.note(session, said.entry_id)
     if entry is None:
         return
     boxes = task_lines.flat(task_lines.parse(manager_text.readable_content(entry)))

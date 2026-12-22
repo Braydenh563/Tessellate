@@ -108,7 +108,7 @@
     const late = new Promise((done) => setTimeout(() => done(null), BRIEF_WAIT_MS));
     const inTime = (path) => Promise.race([apiJson(path, { silent: true }).catch(() => null), late]);
     const [about, open] = await Promise.all([inTime(`/reminders/${id}/brief`), inTime(`/reminders/${id}/brief/promises`)]);
-    const brief = { names: about?.names.length ? about.names : open?.names || [], notes: about?.notes || [], promises: open?.promises || [] };
+    const brief = { names: about?.names?.length ? about.names : open?.names || [], notes: about?.notes || [], promises: open?.promises || [] };
     return brief.notes.length || brief.promises.length ? brief : null;
   }
 
