@@ -1,4 +1,7 @@
-"""Update rates (the owner, 2026-12-22; supersedes CHAT_PLAN decision 43's "never fetched"): the European
+"""Source text: the button, the palette row and the one place the page asks the bank are read from the markup and
+the script; the press itself was driven in a browser at 1440, 1024 and 390. The rest is behaviour.
+
+Update rates (the owner, 2026-12-22; supersedes CHAT_PLAN decision 43's "never fetched"): the European
 Central Bank's daily file is asked for only when a person presses, read with a size limit, a time limit and a
 reader that refuses entities, and laid under the rates a person typed. A file that is not the one expected
 changes nothing. The transport is a fake throughout; no test here reaches the bank."""

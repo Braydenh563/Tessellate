@@ -75,7 +75,8 @@ def test_undo_puts_each_day_back(client):
     before = _put(client, "2026-11-01", {"EUR": 0.9, "GBP": 0.75})
     _put(client, "2026-12-22", {"EUR": 0.95})
     #: Undo sends the whole table back (it holds the bank's rates too), not the lines with their days.
-    assert client.put("/utilities/rates/table", json={"table": before["table"]}).json()["own"] == before["own"]
+    undone = client.put("/utilities/rates/table", json={"table": before["table"]}).json()
+    assert undone["own"] == before["own"]
 
 
 def test_a_rate_put_back_to_the_built_in_number_is_built_in_again(client):

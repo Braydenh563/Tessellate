@@ -323,35 +323,49 @@
   //: `/utilities/rates`, which keeps whose each rate is (the person's, the European
   //: Central Bank's, the built-in one) and its day. Undo puts the whole table back.
   //: The bank is asked only by a press: the button here or the palette's row.
-  //: One IIFE hung on `showSettingsSection`, so the shared scope does not grow.
-  (() => {
-    function currencyRatesText(rates) {
-      return Object.entries(rates).filter(([code]) => code !== "USD").map(([code, rate]) => `${code} ${rate}`).join("\n");
-    }
+  function currencyRatesText(rates) {
+    return Object.entries(rates).filter(([code]) => code !== "USD").map(([code, rate]) => `${code} ${rate}`).join("\n");
+  }
 
+  const saidDay = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+  //: "Yours: EUR, GBP from 22 December 2026. The other 17 are the European Central Bank's rates from 21 December 2026."
+  function currencyRatesSaid(body) {
+    const byDay = {};
+    for (const [code, day] of Object.entries(body.own)) (byDay[day] ||= []).push(code);
+    const yours = Object.entries(byDay).sort(([a], [b]) => (a < b ? 1 : -1)).map(([day, codes]) => `${codes.join(", ")} from ${saidDay(day)}`);
+    const every = Object.keys(body.rates).length - 1;
+    const banks = (body.bank?.codes || []).filter((code) => !(code in body.own)).length;
+    const left = every - Object.keys(body.own).length - banks;
+    const said = (n, last, whose, day) => n ? `${n === every ? `All ${n}` : last ? `The other ${n}` : n} ${n === 1 ? "is" : "are"} ${whose} from ${saidDay(day)}.` : "";
+    return [
+      yours.length ? `Yours: ${yours.join("; ")}.` : "",
+      said(banks, !left, "the European Central Bank's", body.bank?.date),
+      said(left, true, "built-in", body.built_in_date),
+    ].filter(Boolean).join(" ");
+  }
+
+  //: The person's own rates the bank has one for too: what "Use the bank's" would drop.
+  const currencyRatesOver = (body) => (body.bank?.codes || []).filter((code) => code in body.own);
+
+  //: "EUR 0.88" or "EUR: 0.88" per line; answers `{ rates }` or `{ error }`.
+  function currencyRatesParse(text) {
+    const rates = {};
+    for (const raw of text.split("\n")) {
+      const line = raw.trim();
+      if (!line) continue;
+      const match = line.match(/^([A-Za-z]{3})\s*[:=]?\s*([0-9]+(?:\.[0-9]+)?)$/);
+      if (!match || Number(match[2]) <= 0) return { error: `Write each line as a code and a rate above 0, like EUR 0.88: "${line}".` };
+      rates[match[1].toUpperCase()] = Number(match[2]);
+    }
+    return { rates };
+  }
+
+  //: The form: one IIFE hung on `showSettingsSection`, so the shared scope does not grow.
+  (() => {
     //: The table on show, so Save can tell a changed line from one that was there.
     let shown = null;
-    const saidDay = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-
-    //: "Yours: EUR, GBP from 22 December 2026. The other 17 are the European Central Bank's rates from 21 December 2026."
-    function currencyRatesSaid(body) {
-      const byDay = {};
-      for (const [code, day] of Object.entries(body.own)) (byDay[day] ||= []).push(code);
-      const yours = Object.entries(byDay).sort(([a], [b]) => (a < b ? 1 : -1)).map(([day, codes]) => `${codes.join(", ")} from ${saidDay(day)}`);
-      const every = Object.keys(body.rates).length - 1;
-      const banks = (body.bank?.codes || []).filter((code) => !(code in body.own)).length;
-      const left = every - Object.keys(body.own).length - banks;
-      const said = (n, last, whose, day) => n ? `${n === every ? `All ${n}` : last ? `The other ${n}` : n} ${n === 1 ? "is" : "are"} ${whose} from ${saidDay(day)}.` : "";
-      return [
-        yours.length ? `Yours: ${yours.join("; ")}.` : "",
-        said(banks, !left, "the European Central Bank's", body.bank?.date),
-        said(left, true, "built-in", body.built_in_date),
-      ].filter(Boolean).join(" ");
-    }
-
-    //: The person's own rates the bank has one for too: what "Use the bank's" would drop.
-    const currencyRatesOver = (body) => (body.bank?.codes || []).filter((code) => code in body.own);
 
     function currencyRatesPaint(body) {
       shown = { ...body, day: today() };
@@ -369,19 +383,6 @@
       if (codes.some((code) => code in rates ? rates[code] !== shown.rates[code] : code in shown.own)) return true;
       if (Object.keys(rates).some((code) => !(code in shown.rates))) return true;
       return day !== shown.day && !shown.built_in;
-    }
-
-    //: "EUR 0.88" or "EUR: 0.88" per line; answers `{ rates }` or `{ error }`.
-    function currencyRatesParse(text) {
-      const rates = {};
-      for (const raw of text.split("\n")) {
-        const line = raw.trim();
-        if (!line) continue;
-        const match = line.match(/^([A-Za-z]{3})\s*[:=]?\s*([0-9]+(?:\.[0-9]+)?)$/);
-        if (!match || Number(match[2]) <= 0) return { error: `Write each line as a code and a rate above 0, like EUR 0.88: "${line}".` };
-        rates[match[1].toUpperCase()] = Number(match[2]);
-      }
-      return { rates };
     }
 
     async function loadCurrencyRates() {

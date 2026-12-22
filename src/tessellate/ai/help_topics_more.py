@@ -593,9 +593,8 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Currency conversions ('50 usd in eur', Units, /calc) read one table and "
             "say whose rate it is and its date: built-in (approximate, typed in by hand), the "
-            "European Central Bank's, or yours. Update rates, in Settings, Search and index, "
-            "Currency rates, in the command palette, or asked in Chat ('update the exchange rates'), gets the bank's daily "
-            "rates. Nothing is fetched until you press it, and never under the Offline lock. To set your own, change a line there "
+            "European Central Bank's, or yours. Update rates gets the bank's daily rates: press it in Settings, Search and index, "
+            "Currency rates. The command palette has it too, or ask Chat to update the exchange rates. Nothing is fetched until you press it, and never under the Offline lock. To set your own, change a line there "
             "(EUR 0.92 is how many make one US dollar), give the date and press Save rates. Yours are kept when "
             "you update; Use the bank's swaps them. Back to built-in rates resets, and each has Undo."
         ),

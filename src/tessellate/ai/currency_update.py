@@ -63,9 +63,8 @@ def _rounded(rate: float) -> float:
     return round(rate, 5 - math.floor(math.log10(rate)))
 
 
-def read_file(raw: bytes) -> currency_rates.Own:
-    """The rates in the bank's file, turned from "per euro" to "per dollar", each with the file's day.
-    `Unavailable("changed")` when it is not that file."""
+def _dated_table(raw: bytes) -> tuple[date, dict[str, float]]:
+    """The file's one day, and its sane numbers, each per euro."""
     from fastapi import HTTPException
 
     from tessellate.api.wb_import import _parse_xml_document
@@ -73,19 +72,28 @@ def read_file(raw: bytes) -> currency_rates.Own:
     try:
         root = _parse_xml_document(raw.decode("utf-8"), "Exchange rates")
         days = [cube for cube in root.iter() if str(cube.tag).endswith("}Cube") and cube.get("time") is not None]
-        day = date.fromisoformat(days[0].get("time")) if len(days) == 1 else None
+        if len(days) != 1:
+            raise Unavailable("changed")
+        day = date.fromisoformat(days[0].get("time"))
     except (HTTPException, ValueError) as exc:
         raise Unavailable("changed") from exc
     #: A day ahead is another time zone's today; older than the built-in table would be a step back.
-    if day is None or not currency_rates.RATES_DATE <= day <= clock.today() + timedelta(days=1):
+    if not currency_rates.RATES_DATE <= day <= clock.today() + timedelta(days=1):
         raise Unavailable("changed")
-    per_euro = {cube.get("currency"): _number(cube.get("rate")) for cube in days[0]}
+    given = {cube.get("currency", ""): _number(cube.get("rate")) for cube in days[0]}
+    return day, {code: rate for code, rate in given.items() if rate}
+
+
+def read_file(raw: bytes) -> currency_rates.Own:
+    """The rates in the bank's file, turned from "per euro" to "per dollar", each with the file's day.
+    `Unavailable("changed")` when it is not that file."""
+    day, per_euro = _dated_table(raw)
     dollar = per_euro.get("USD")
     if not dollar or not _near("EUR", 1 / dollar):
         raise Unavailable("changed")
     known = {**per_euro, "EUR": 1.0}
     wanted = [code for code in currency_rates.RATES if code != "USD"]
-    found = {code: _rounded(known[code] / dollar) for code in wanted if known.get(code)}
+    found = {code: _rounded(known[code] / dollar) for code in wanted if code in known}
     taken = {code: (rate, day) for code, rate in found.items() if _near(code, rate)}
     if len(taken) * 2 < len(wanted):
         raise Unavailable("changed")

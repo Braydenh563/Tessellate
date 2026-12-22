@@ -456,9 +456,8 @@ function paletteCommands() {
     // only by knowing its chord; this "what can I do here" list is where it belongs.
     { label: "ph:strategy Ask the agent anything", reveal: "agent-palette", chord: "askAgent" },
     { label: "ph:palette New sketch", reveal: "sketch", chord: "quickSketch", keywords: "quick sketch draw drawing keep note save picture", about: "Draw something and keep it as a note." },
-    //: A command, not a search (INBOX 666: the palette is commands and
-    //: places; finding a meeting is Find anything's). INBOX 644: there was
-    //: no way to start a meeting note by name anywhere in the app.
+    //: A command, not a search (INBOX 666: finding a meeting is Find anything's).
+    //: INBOX 644: there was no way to start a meeting note by name in the app.
     { label: "ph:users-three New meeting", reveal: "meeting-new", about: "Agenda, notes, decisions and action items." },
     {
       // Reachable from anywhere, which is the point. Asked for directly: "I
