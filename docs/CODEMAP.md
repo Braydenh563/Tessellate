@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16509, test files 5022, tests 33108, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10417, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16509, test files 5022, tests 33109, plan headings 683, app scripts 44, boot scripts 59, script files 676.
 
-## Frontend functions (10415)
+## Frontend functions (10417)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -5282,18 +5282,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderDocBookmarks` | frontend/js/documents-links-panels.js:83 |
 | `renderDocNotes` | frontend/js/documents-links-panels.js:47 |
 
-### frontend/js/documents-live-table.js (8)
+### frontend/js/documents-live-table.js (10)
 
 | Name | File:line |
 |---|---|
 | `docCmPartIs` | frontend/js/documents-live-table.js:74 |
-| `docLiveDiff` | frontend/js/documents-live-table.js:129 |
-| `docLiveExtensions` | frontend/js/documents-live-table.js:124 |
+| `docLiveDiff` | frontend/js/documents-live-table.js:149 |
+| `docLiveExtensions` | frontend/js/documents-live-table.js:144 |
 | `docLiveRevealSame` | frontend/js/documents-live-table.js:105 |
 | `docLiveSpanTouched` | frontend/js/documents-live-table.js:94 |
 | `docSetLiveDecorations` | frontend/js/documents-live-table.js:79 |
+| `docTablePipeInput` | frontend/js/documents-live-table.js:130 |
 | `docTableRemoveEdits` | frontend/js/documents-live-table.js:7 |
 | `docTableSelect` | frontend/js/documents-live-table.js:17 |
+| `docTableTypedPipe` | frontend/js/documents-live-table.js:123 |
 
 ### frontend/js/documents-math.js (27)
 
@@ -40720,7 +40722,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33108)
+## Tests (33109)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42475,7 +42477,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_table_calc.py | 1 |
 | tests/test_doc_table_chart.py | 4 |
 | tests/test_doc_table_manage.py | 4 |
-| tests/test_doc_tables.py | 5 |
+| tests/test_doc_tables.py | 6 |
 | tests/test_doc_tabs_d52.py | 12 |
 | tests/test_doc_text_tools.py | 13 |
 | tests/test_doc_text_zoom_1111.py | 4 |
