@@ -126,3 +126,10 @@ def test_a_whole_day_rings_in_the_morning(session):
 
     day = SimpleNamespace(id=1, due_at=datetime(2026, 12, 30), end_at=datetime(2026, 12, 30, 23, 59), alert_minutes=None)
     assert reminder_notifier._times(day)[0][1] == datetime(2026, 12, 30, 9)
+
+
+def test_one_reminder_is_read_by_its_id(client):
+    made = _event(client, location="Town hall")
+    got = client.get(f"/reminders/{made['id']}")
+    assert got.status_code == 200 and got.json()["location"] == "Town hall"
+    assert client.get("/reminders/999999").status_code == 404

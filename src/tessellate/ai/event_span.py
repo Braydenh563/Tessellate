@@ -27,7 +27,6 @@ _WEEKDAYS = lazy_compile(r"(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\s*(?:-|\u2013|t
 _NAMED = {"noon": (12, 0), "midday": (12, 0), "midnight": (0, 0)}
 
 
-
 def _clock(said: str) -> tuple[int, int, str]:
     """(hour, minute, "a" | "p" | "") of a clock's words; a 24-hour or named one is settled."""
     low = said.strip().lower()
@@ -53,20 +52,30 @@ def _ends(start: time, hour: int, minute: int, half: str) -> time | None:
     return next((t for t in either if t > start), either[0])
 
 
+def _are_clocks(text: str, found: re.Match, a: tuple, b: tuple) -> bool:
+    """Whether two figures with a joint are hours: "3 and 4" and a bare "3 to 4" are not."""
+    lead = (found["lead"] or "").lower()
+    if text[found.end("a"):found.start("b")].strip().lower() == "and" and lead != "between":
+        return False
+    return max(a[0], b[0]) <= 23 and bool(lead or a[2] or b[2] or re.search(r"[:.]\d", found["a"] + found["b"]))
+
+
+def _opening(found: re.Match, a: tuple, b: tuple) -> str:
+    """The start as the reminder reader takes it: "9am", or a bare hour with the half of the day its end gives it."""
+    if a[2]:
+        return found["a"].strip()
+    half = window_opens(str(a[0]), str(b[0]), b[2] + "m") if b[2] in ("a", "p") else ""
+    return f"{a[0]}:{a[1]:02d}{half[:1] + 'm' if half else ''}"
+
+
 def _window(text: str, taken: list) -> tuple[re.Match, str, tuple[int, int, str]] | None:
     """The clock window in the words, its start as the reader takes it ("9am") and its end; None when the figures are not clocks."""
     for found in _WINDOW.finditer(text):
         if any(s.start < found.end("b") and found.start("a") < s.end for s in taken):
             continue  # "3 to 7 march" is days
-        lead = (found["lead"] or "").lower()
         a, b = _clock(found["a"]), _clock(found["b"])
-        joined = text[found.end("a"):found.start("b")].strip().lower()
-        said_as_clock = a[2] or b[2] or re.search(r"[:.]\d", found["a"] + found["b"])
-        if joined == "and" and lead != "between" or not (lead or said_as_clock) or max(a[0], b[0]) > 23:
-            continue
-        half = a[2] or (window_opens(str(a[0]), str(b[0]), b[2] + "m") if b[2] in ("a", "p") else "") or ""
-        start = found["a"].strip() if a[2] else f"{a[0]}:{a[1]:02d}{half[:1] + 'm' if half else ''}"
-        return found, start, b
+        if _are_clocks(text, found, a, b):
+            return found, _opening(found, a, b), b
     return None
 
 
@@ -89,10 +98,6 @@ def _led(text: str, start: int) -> int:
     """Where the joining word before `start` begins ("from", "for"): its words leave the name with the time."""
     found = _LEAD.search(text[:start]) or _FOR.search(text[:start])
     return found.start() if found else start
-
-
-def _cut(text: str, spans: list, start: int, end: int, instead: str = "") -> str:
-    return f"{text[:start]} {instead} {text[end:]}"
 
 
 class _Event:

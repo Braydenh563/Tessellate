@@ -418,6 +418,12 @@ def export_ics(include_done: bool = False, session: Session = Depends(get_sessio
     return _ics_response(session, rows, "tessellate-reminders.ics")
 
 
+@router.get("/{reminder_id}")
+def one_reminder(reminder_id: int, session: Session = Depends(get_session)) -> dict:
+    """One reminder or event whole: the calendar's card reads the one that was pressed, done ones included."""
+    return _to_out(session, _existing(session, reminder_id))
+
+
 @router.get("/{reminder_id}/export.ics")
 def export_one_ics(reminder_id: int, session: Session = Depends(get_session)) -> Response:
     """One reminder as a calendar file."""

@@ -298,8 +298,9 @@ def move(reminder: Reminder, to: datetime, zone=None) -> None:  # noqa: ANN001
     to = clock.naive_utc(to)
     if reminder.end_at is not None:
         zone = zone or config.loaded_user_now().tzinfo or timezone.utc
-        reminder.end_at = event_times.moved_end(clock.naive_utc(reminder.due_at), clock.naive_utc(reminder.end_at), to, zone)
-    reminder.due_at = to
+        reminder.end_at = clock.aware_utc(event_times.moved_end(clock.naive_utc(reminder.due_at), clock.naive_utc(reminder.end_at), to, zone))
+    #: With its zone, as every read of the row gives it: the answer to a move is read by the page as it is.
+    reminder.due_at = clock.aware_utc(to)
 
 
 def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> None:

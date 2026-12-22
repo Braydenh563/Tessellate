@@ -24,10 +24,9 @@ from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import composer_day_part as day_part
 from tessellate.ai import composer_due_lines as due_lines
-from tessellate.ai import composer_event_lines as event_lines
 from tessellate.ai import composer_event_fit as event_fit
 from tessellate.ai import composer_plan_tense as tense
-from tessellate.ai import note_rank, reminder_parser
+from tessellate.ai import due_summary, note_rank, reminder_parser
 from tessellate.ai.composer_ask import rephrase
 from tessellate.ai.composer_study import Ctx, Reply, pick
 from tessellate.core import request_words, text_memo
@@ -282,6 +281,16 @@ def on_a_day_ahead(question: str, today: date) -> bool:
 
 # --- events -----------------------------------------------------------------------------
 
+def _times_of(r: dict, src: dict | None, start: date, end: date, now: datetime) -> list[Event]:
+    """One reminder's lines: a repeat has one for each day it falls on, and only its stored time takes Done and Snooze."""
+    title, shown = (study.title_of(str(src.get("content") or "")), composer_frame.name_of(src)) if src else ("", "")
+    words, priority = str(r.get("text") or "").strip(), str(r.get("priority") or "")
+    return [
+        Event(at.date(), words, "reminder", r.get("entry_id"), title, said, priority, shown=shown, rid=r.get("id") if own else None, when=r["due_at"], minute=at.hour * 60 + at.minute, noun=due_summary.noun(r))
+        for at, said, own in due_summary.times(r, start, end, now)
+    ]
+
+
 def _reminder_events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], list[Event]]:
     coming: list[Event] = []
     overdue: list[Event] = []
@@ -296,9 +305,8 @@ def _reminder_events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], lis
             continue
         seen.add(key)
         src = next((n for n in ctx.notes if n.get("id") == r.get("entry_id")), None)  #: its note is its link and citation (owner 2026-12-21)
-        for at, said, own in event_lines.times(r, start, end, ctx.now):
-            ev = Event(at.date(), str(r.get("text") or "").strip(), "reminder", r.get("entry_id"), study.title_of(str(src.get("content") or "")) if src else "", said, str(r.get("priority") or ""), shown=composer_frame.name_of(src) if src else "", rid=r.get("id") if own else None, when=due, minute=at.hour * 60 + at.minute, noun=event_lines.noun(r))
-            (overdue if at.date() < ctx.now.date() else coming if start <= at.date() <= end else []).append(ev)
+        for ev in _times_of(r, src, start, end, ctx.now):
+            (overdue if ev.day < ctx.now.date() else coming if start <= ev.day <= end else []).append(ev)
     return sorted(coming, key=lambda e: (e.day, e.minute)), overdue
 
 
@@ -941,8 +949,8 @@ def _when_is(ctx: Ctx, subject: str) -> Reply | None:
     today = ctx.now.date()
     mine.sort(key=lambda r: event_fit.fit(str(r.get("text") or ""), wanted))
     due = mine[0]["due_at"]
-    when = event_lines.when(mine[0], _name(due.date(), today))
-    lines = [event_lines.when_line(mine[0], _name(due.date(), today)) if event_lines.is_event(mine[0]) else pick(ctx.seed, "whenhead", PHRASES["when_head"]).format(what=str(mine[0].get("text") or "").strip(), when=when)]
+    when = due_summary.when(mine[0], _name(due.date(), today))
+    lines = [due_summary.when_line(mine[0], _name(due.date(), today)) if due_summary.is_event(mine[0]) else pick(ctx.seed, "whenhead", PHRASES["when_head"]).format(what=str(mine[0].get("text") or "").strip(), when=when)]
     far = today + timedelta(days=900)
     #: The note's own sentence, not the merged list: `_merge` folds a note
     #: line that matches its reminder into one, which would hide the note

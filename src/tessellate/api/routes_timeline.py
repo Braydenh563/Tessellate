@@ -370,6 +370,11 @@ def _reminder_rows(session: Session, scale: str, reminders_found: list) -> list[
     return placed
 
 
+def _coming(session: Session, scale: str, kinds: tuple, also: bool, window: tuple) -> list[dict]:
+    """The coming days of what repeats, as rows (`timeline_repeats`); the calendar's alone (`also`), and none when reminders are not asked for."""
+    return timeline_repeats.rows(session, partial(_reminder_rows, session, scale), *window) if also and "reminder" in kinds else []
+
+
 def _place_goals(goals_found: list, placed: list[dict], scale: str) -> None:
     """One feed row per open goal that has a target day, placed on that day (L-timeline-15). All day,
     like a meeting with no time: the row says `due`, as a reminder does, because it is here for the
@@ -544,7 +549,9 @@ def timeline(
     photos_found = timeline_photos.page(session, kinds, marks, limit, (since, until, on, today_here))
     found = (*found, photos_found)
     entries_found, documents_found, reminders_found = found[:3]
+    coming: list = []
     if not cursor:
+        coming = _coming(session, scale, kinds, also, (since, until, tz))
         _add_source_density(session, kinds, in_range, density)
         if "goal" in kinds:
             _add_goal_density(session, (since, until, on, today_here), density)
@@ -580,7 +587,7 @@ def timeline(
         #: only the first page has the strip, and a later page leaves it out.
         "total": None if cursor else sum(density.values()),
         #: The calendar's own rows, with the first page (`timeline_repeats`).
-        "coming": [] if cursor or not also or "reminder" not in kinds else timeline_repeats.rows(session, partial(_reminder_rows, session, scale), since, until, tz),
+        "coming": coming,
         "next_cursor": next_cursor,
         "has_more": has_more,
     }

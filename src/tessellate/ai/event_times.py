@@ -4,9 +4,10 @@ attached, unless a name says otherwise; nothing here reads a clock or the store.
 
 from __future__ import annotations
 
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta
 
 from tessellate.ai import recognise_reminders
+from tessellate.core import clock
 
 #: How a whole day ends in the store: the last minute of the event's last day.
 DAY_ENDS = time(23, 59)
@@ -18,12 +19,12 @@ MOST = 400
 
 def wall(at: datetime | None, zone) -> datetime | None:  # noqa: ANN001
     """A stored moment (UTC, no zone) as the clock on the wall in `zone`."""
-    return at.replace(tzinfo=at.tzinfo or timezone.utc).astimezone(zone).replace(tzinfo=None) if at else None
+    return clock.aware_utc(at).astimezone(zone).replace(tzinfo=None) if at else None
 
 
 def stored(at: datetime | None, zone) -> datetime | None:  # noqa: ANN001
     """A wall clock in `zone` as the store keeps it."""
-    return at.replace(tzinfo=zone).astimezone(timezone.utc).replace(tzinfo=None) if at else None
+    return clock.naive_utc(at.replace(tzinfo=zone)) if at else None
 
 
 def moved_end(start: datetime, end: datetime | None, to: datetime, zone) -> datetime | None:  # noqa: ANN001
