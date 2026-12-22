@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10618, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16921, test files 5133, tests 33797, plan headings 683, app scripts 44, boot scripts 59, script files 684.
+Counts: frontend functions 10618, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16921, test files 5133, tests 33798, plan headings 683, app scripts 44, boot scripts 59, script files 684.
 
 ## Frontend functions (10618)
 
@@ -11367,19 +11367,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAboutPage` | frontend/js/web-panel.js:325 |
-| `citeWebPage` | frontend/js/web-panel.js:364 |
-| `clearWebSearchHistory` | frontend/js/web-panel.js:315 |
+| `askAboutPage` | frontend/js/web-panel.js:328 |
+| `citeWebPage` | frontend/js/web-panel.js:367 |
+| `clearWebSearchHistory` | frontend/js/web-panel.js:318 |
 | `closeWebReader` | frontend/js/web-panel.js:57 |
-| `loadWebSearchHistory` | frontend/js/web-panel.js:304 |
-| `openWebReader` | frontend/js/web-panel.js:345 |
-| `refreshWebSearxngStrip` | frontend/js/web-panel.js:223 |
-| `renderWebPageAttachment` | frontend/js/web-panel.js:391 |
-| `renderWebPanelMenu` | frontend/js/web-panel.js:164 |
-| `setWebEngineDot` | frontend/js/web-panel.js:151 |
+| `loadWebSearchHistory` | frontend/js/web-panel.js:307 |
+| `openWebReader` | frontend/js/web-panel.js:348 |
+| `refreshWebSearxngStrip` | frontend/js/web-panel.js:226 |
+| `renderWebPageAttachment` | frontend/js/web-panel.js:394 |
+| `renderWebPanelMenu` | frontend/js/web-panel.js:167 |
+| `setWebEngineDot` | frontend/js/web-panel.js:154 |
 | `stopWebRequest` | frontend/js/web-panel.js:45 |
 | `toggleWebPanel` | frontend/js/web-panel.js:70 |
-| `webEngineWords` | frontend/js/web-panel.js:134 |
+| `webEngineWords` | frontend/js/web-panel.js:137 |
 | `webRequestEnd` | frontend/js/web-panel.js:35 |
 | `webRequestStart` | frontend/js/web-panel.js:26 |
 
@@ -41528,7 +41528,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33797)
+## Tests (33798)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42217,7 +42217,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_parts_l632.py | 8 |
 | tests/test_chat_perf_534.py | 7 |
 | tests/test_chat_persona_marks.py | 5 |
-| tests/test_chat_phone_1222.py | 11 |
+| tests/test_chat_phone_1222.py | 12 |
 | tests/test_chat_phone_list_1222.py | 2 |
 | tests/test_chat_pick_history.py | 4 |
 | tests/test_chat_picture_lightbox_l1108.py | 2 |
