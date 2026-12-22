@@ -123,3 +123,22 @@ def test_what_a_model_is_reads_as_words_not_code():
 def test_the_microphones_switches_share_the_rows_edge():
     rule = LAZY_CSS.split("#mic-settings-controls > :is(.setting-row, .setting-check) ~ .setting-check:has(> input[", 1)[1].split("}", 1)[0]
     assert "background-size: 100% 1px" in rule and "border-inline-width: 0" in rule
+
+
+def test_a_long_list_of_sessions_waits_behind_one_press():
+    """Forty-six rows of "Chrome on Linux" pushed Other devices off the page."""
+    body = _js("settings-controls-lan.js").split("async function renderSessions()", 1)[1].split("\n  }\n", 1)[0]
+    assert "keepRowsShort(list, 6)" in body
+    assert "`Show ${rest.length} more`" in _js("settings-pane-tools.js").split("function keepRowsShort(", 1)[1]
+
+
+def test_the_settings_file_row_has_one_question_mark():
+    """A hint over 90 characters becomes a second '?' beside the row's own."""
+    row = _pane("data").split('id="settings-file-export"', 1)[0].rsplit('<small class="muted">', 1)[1].split("</small>", 1)[0]
+    assert len(row) <= 90
+
+
+def test_a_press_rows_hint_runs_the_full_width_on_a_phone():
+    """Beside a long button the hint was a 144px column of three-word lines."""
+    rule = LAZY_CSS.split(".setting-row.is-act > .setting-label > :not(:first-child) {", 1)[1].split("}", 1)[0]
+    assert "grid-column: 1 / -1" in rule

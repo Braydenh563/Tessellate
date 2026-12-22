@@ -1253,18 +1253,28 @@
   margin-top: var(--space-6);
 }
 /* On a phone a row stacks its field under its name. A row whose one control is a press keeps it at the row's end: stacked,
-   seven exports took 115px each for one short word (measured at 390). */
+   seven exports took 115px each for one short word (measured at 390). Its hint runs the row's full width below the two:
+   beside a long button it was a 144px column of three-word lines. */
 @media (max-width: 599.98px) {
   #settings-modal .settings-group .setting-row.is-act {
-    flex-flow: row nowrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+    gap: 0 var(--space-3);
   }
   #settings-modal .settings-group .setting-row.is-act > .setting-label {
-    flex: 1 1 0;
+    display: contents;
+  }
+  #settings-modal .settings-group .setting-row.is-act > .setting-label > :not(:first-child) {
+    grid-column: 1 / -1;
   }
   #settings-modal .settings-group .setting-row.is-act > .setting-control {
-    flex: 0 1 auto;
+    grid-area: 1 / 2;
     width: auto;
+  }
+  /* The '?' keeps its 44px reach without opening the lines of a name that wraps. */
+  #settings-modal .setting-label > span > .graph-help-toggle {
+    margin-block: calc(-1 * var(--space-4));
   }
 }
 /* A closing or lead line inside a list or a sub-group is the size every other line under a heading is. */

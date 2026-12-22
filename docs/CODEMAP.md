@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10324, frontend ids 3110, CSS sections 558, backend routes 876, backend modules 16148, test files 4964, tests 32616, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10325, frontend ids 3110, CSS sections 558, backend routes 876, backend modules 16148, test files 4964, tests 32619, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
-## Frontend functions (10324)
+## Frontend functions (10325)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -9583,32 +9583,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `confirmedHost` | frontend/js/settings-controls-lan.js:710 |
-| `confirmedPages` | frontend/js/settings-controls-lan.js:729 |
-| `drawConfirmed` | frontend/js/settings-controls-lan.js:740 |
-| `lanAllowHere` | frontend/js/settings-controls-lan.js:394 |
-| `lanCall` | frontend/js/settings-controls-lan.js:239 |
-| `lanEmptyRow` | frontend/js/settings-controls-lan.js:232 |
+| `confirmedHost` | frontend/js/settings-controls-lan.js:711 |
+| `confirmedPages` | frontend/js/settings-controls-lan.js:730 |
+| `drawConfirmed` | frontend/js/settings-controls-lan.js:741 |
+| `lanAllowHere` | frontend/js/settings-controls-lan.js:395 |
+| `lanCall` | frontend/js/settings-controls-lan.js:240 |
+| `lanEmptyRow` | frontend/js/settings-controls-lan.js:233 |
 | `lanListRow` | frontend/js/settings-controls-lan.js:183 |
-| `lanNetworkRows` | frontend/js/settings-controls-lan.js:303 |
-| `lanTrustNetwork` | frontend/js/settings-controls-lan.js:341 |
-| `memoryBudgetLine` | frontend/js/settings-controls-lan.js:561 |
-| `memoryOrigin` | frontend/js/settings-controls-lan.js:555 |
-| `memoryTierMenu` | frontend/js/settings-controls-lan.js:545 |
-| `pickJsonFile` | frontend/js/settings-controls-lan.js:480 |
-| `renderAddressNames` | frontend/js/settings-controls-lan.js:418 |
-| `renderLanAccess` | frontend/js/settings-controls-lan.js:470 |
+| `lanNetworkRows` | frontend/js/settings-controls-lan.js:304 |
+| `lanTrustNetwork` | frontend/js/settings-controls-lan.js:342 |
+| `memoryBudgetLine` | frontend/js/settings-controls-lan.js:562 |
+| `memoryOrigin` | frontend/js/settings-controls-lan.js:556 |
+| `memoryTierMenu` | frontend/js/settings-controls-lan.js:546 |
+| `pickJsonFile` | frontend/js/settings-controls-lan.js:481 |
+| `renderAddressNames` | frontend/js/settings-controls-lan.js:419 |
+| `renderLanAccess` | frontend/js/settings-controls-lan.js:471 |
 | `renderLanAddresses` | frontend/js/settings-controls-lan.js:103 |
 | `renderLanFirewall` | frontend/js/settings-controls-lan.js:165 |
 | `renderLanState` | frontend/js/settings-controls-lan.js:9 |
-| `renderLanTrust` | frontend/js/settings-controls-lan.js:248 |
-| `renderMemorySettings` | frontend/js/settings-controls-lan.js:571 |
+| `renderLanTrust` | frontend/js/settings-controls-lan.js:249 |
+| `renderMemorySettings` | frontend/js/settings-controls-lan.js:572 |
 | `renderSessions` | frontend/js/settings-controls-lan.js:204 |
-| `saveAddressNames` | frontend/js/settings-controls-lan.js:437 |
-| `setLanOption` | frontend/js/settings-controls-lan.js:364 |
+| `saveAddressNames` | frontend/js/settings-controls-lan.js:438 |
+| `setLanOption` | frontend/js/settings-controls-lan.js:365 |
 | `showLanQr` | frontend/js/settings-controls-lan.js:67 |
-| `textToInputs` | frontend/js/settings-controls-lan.js:511 |
-| `textToSteps` | frontend/js/settings-controls-lan.js:504 |
+| `textToInputs` | frontend/js/settings-controls-lan.js:512 |
+| `textToSteps` | frontend/js/settings-controls-lan.js:505 |
 
 ### frontend/js/settings-controls-learned.js (24)
 
@@ -9940,18 +9940,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `voiceModelsPaint` | frontend/js/settings-packages.js:103 |
 | `voiceModelsWire` | frontend/js/settings-packages.js:127 |
 
-### frontend/js/settings-pane-tools.js (12)
+### frontend/js/settings-pane-tools.js (13)
 
 | Name | File:line |
 |---|---|
-| `collapseLongSettingHints` | frontend/js/settings-pane-tools.js:337 |
+| `collapseLongSettingHints` | frontend/js/settings-pane-tools.js:356 |
 | `filterSettings` | frontend/js/settings-pane-tools.js:188 |
 | `focusSettingsHeading` | frontend/js/settings-pane-tools.js:279 |
 | `focusSettingsPane` | frontend/js/settings-pane-tools.js:271 |
-| `helpGroupFold` | frontend/js/settings-pane-tools.js:438 |
-| `hfTokenPaint` | frontend/js/settings-pane-tools.js:450 |
-| `hfTokenSend` | frontend/js/settings-pane-tools.js:460 |
-| `hfTokenSwap` | frontend/js/settings-pane-tools.js:459 |
+| `helpGroupFold` | frontend/js/settings-pane-tools.js:457 |
+| `hfTokenPaint` | frontend/js/settings-pane-tools.js:469 |
+| `hfTokenSend` | frontend/js/settings-pane-tools.js:479 |
+| `hfTokenSwap` | frontend/js/settings-pane-tools.js:478 |
+| `keepRowsShort` | frontend/js/settings-pane-tools.js:338 |
 | `loadChangelog` | frontend/js/settings-pane-tools.js:28 |
 | `loadSamplingSettings` | frontend/js/settings-pane-tools.js:306 |
 | `paintIntegrity` | frontend/js/settings-pane-tools.js:80 |
@@ -17290,7 +17291,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/10-responsive.css | 641 |
 | frontend/css/agent-runs-lazy.css | 258 |
 | frontend/css/answer-foot-lazy.css | 302 |
-| frontend/css/appearance-panel-lazy.css | 515 |
+| frontend/css/appearance-panel-lazy.css | 523 |
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 411 |
 | frontend/css/atlas-lazy.css | 1534 |
@@ -17356,7 +17357,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/screensaver-lazy.css | 87 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
-| frontend/css/settings-controls-lazy.css | 1284 |
+| frontend/css/settings-controls-lazy.css | 1294 |
 | frontend/css/settings-data-lazy.css | 70 |
 | frontend/css/sidebar-folds-lazy.css | 96 |
 | frontend/css/sketch-pad.css | 793 |
@@ -40079,7 +40080,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32616)
+## Tests (32619)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44109,7 +44110,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_close_no_redraw_1111.py | 5 |
 | tests/test_settings_ctrl_z_l694.py | 3 |
 | tests/test_settings_delegation_206.py | 4 |
-| tests/test_settings_design_1222.py | 16 |
+| tests/test_settings_design_1222.py | 19 |
 | tests/test_settings_field_edge.py | 2 |
 | tests/test_settings_fills_its_own_controls_l523.py | 2 |
 | tests/test_settings_fold_all_stand_in.py | 1 |

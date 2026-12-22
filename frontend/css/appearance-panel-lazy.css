@@ -496,15 +496,23 @@
 }
 @media (max-width: 599.98px) {
   #appearance-panel .settings-group .setting-row.is-act {
-    flex-flow: row nowrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+    gap: 0 var(--space-3);
   }
   #appearance-panel .settings-group .setting-row.is-act > .setting-label {
-    flex: 1 1 0;
+    display: contents;
+  }
+  #appearance-panel .settings-group .setting-row.is-act > .setting-label > :not(:first-child) {
+    grid-column: 1 / -1;
   }
   #appearance-panel .settings-group .setting-row.is-act > .setting-control {
-    flex: 0 1 auto;
+    grid-area: 1 / 2;
     width: auto;
+  }
+  #appearance-panel .setting-label > span > .graph-help-toggle {
+    margin-block: calc(-1 * var(--space-4));
   }
 }
 #appearance-panel .settings-group :is(#task-history-box > p, .job-runs-never) {
