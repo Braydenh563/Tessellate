@@ -656,6 +656,7 @@ FRONT_TOPICS: list[dict] = [
             "maintenance", "check this computer", "doctor", "doctor.sh", "doctor.bat", "start --doctor",
             "reinstall", "rebuild", "venv", "reinstall.sh", "tools.sh",
             "launcher logs", "desktop shortcut", "make a desktop shortcut",
+            "start with this computer", "start with windows", "start at login", "open at startup", "startup", "launch at boot", "run in the background",
             "uninstall", "remove the app", "how do i uninstall",
         ),
         "body": (
@@ -668,6 +669,8 @@ FRONT_TOPICS: list[dict] = [
             "- Notes, settings and models are not touched, and Cancel takes it back.\n"
             "- A copy from the installer has no environment to rebuild: its Repair shortcut is the way.\n"
             "- Open the launcher logs opens the folder the launcher writes to, and Make a desktop shortcut makes the one start --shortcut makes.\n"
+            "- Start with this computer is a switch, off until you turn it on. It starts Tessellate in the background when you sign in, with no window, so reminders ring.\n"
+            "- It writes your system's own start-up entry (the Startup folder, a launch agent or autostart), which your system's settings list too. Open Tessellate as usual to see it.\n"
             "- Uninstall… never removes anything itself: it shows the steps and the command for this computer with Copy, and Export my notes first.\n"
             "- These work only on the computer the app runs on; on a phone they are off.\n"
             "## Copies left running\n- Closing the window can leave a copy running, and a second start takes the next port.\n"

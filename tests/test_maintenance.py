@@ -228,7 +228,7 @@ def test_uninstall_is_steps_and_a_command_never_a_button(platform, frozen, comma
     ("method", "path", "body"),
     [("get", "/system/maintenance", None), ("get", "/system/doctor", None),
      ("post", "/system/reinstall-on-start", {"enabled": True}), ("post", "/system/open-logs-folder", None),
-     ("post", "/system/desktop-shortcut", None)],
+     ("post", "/system/desktop-shortcut", None), ("post", "/system/start-with-computer", {"on": True})],
 )
 def test_another_device_is_refused_every_maintenance_route(client, app_state, method, path, body):
     #: Signed in, so the refusal under test is the route's own (a device with

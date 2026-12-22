@@ -1596,6 +1596,7 @@ function reminderMadeUndo(reminder) {
     loadReminders();
   };
   pushUndo(ids.length > 1 ? "Added two reminders" : "Added a reminder", call("", "DELETE"), call("/restore", "POST"));
+  lazyScript("/js/reminder-notify.js").then((ok) => ok && offerStartWith());
 }
 
 // Magic Add (`magicAddReminder`) is quickadd.js's, with the chips.

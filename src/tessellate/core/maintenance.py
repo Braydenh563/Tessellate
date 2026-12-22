@@ -38,6 +38,7 @@ WINDOWS_LINK = "Tessellate.lnk"
 SHORTCUT_REFUSALS = {
     "not-made": "Could not create the shortcut on your Desktop. Check that PowerShell is allowed to run.",
     "no-desktop": "There is no Desktop folder to put the shortcut in.",
+    "not-started": "Windows did not add Tessellate to its Startup folder. Check that PowerShell is allowed to run.",
 }
 
 

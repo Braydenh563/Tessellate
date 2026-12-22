@@ -46,6 +46,9 @@ REM --- Flags -----------------------------------------------------------
 set "DRY_RUN=0"
 set "DELETE_DATA=0"
 set "SHORTCUTS=0"
+REM  Start with this computer (Settings, About, Maintenance): always taken
+REM  out, since what is left would run a removed program at every sign-in.
+set "MM_STARTUP=%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\Tessellate.lnk"
 set "ASSUME_YES=0"
 set "EXPORT_TO="
 set "EXPORT_GIVEN="
@@ -169,6 +172,7 @@ if exist ".venv" (
 if exist ".pytest_cache" call :line ".pytest_cache" "cache"
 if exist ".ruff_cache" call :line ".ruff_cache" "cache"
 if not "!PYCACHE_COUNT!"=="0" call :line "__pycache__ folders" "!PYCACHE_COUNT! under this folder"
+if exist "!MM_STARTUP!" call :line "start-up entry" "!MM_STARTUP!"
 if "!SHORTCUTS!"=="1" call :list_shortcut
 if "!DELETE_DATA!"=="1" goto :list_data
 echo.
@@ -254,7 +258,11 @@ if exist ".ruff_cache" rmdir /s /q ".ruff_cache" >nul 2>nul
 for /d /r %%D in (__pycache__) do if exist "%%D" rmdir /s /q "%%D" >nul 2>nul
 echo  !ESC![1;38;5;73m[done]!ESC![0m Removed the build caches.
 
-REM --- 2. The shortcut --------------------------------------------------
+REM --- 2. The start-up entry and the shortcut ---------------------------
+if exist "!MM_STARTUP!" (
+  del /q "!MM_STARTUP!" >nul 2>nul
+  echo  !ESC![1;38;5;73m[done]!ESC![0m Removed !MM_STARTUP!
+)
 if not "!SHORTCUTS!"=="1" goto :notes
 call :desktop_dir
 REM  The shortcut from before the rename to Tessellate too. brand: keep-next

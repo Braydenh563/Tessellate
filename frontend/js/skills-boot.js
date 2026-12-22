@@ -16,9 +16,10 @@ function allSkills() {
 }
 
 let isDesktopShell = null; // null = not yet asked
-//: One `/health` read for both questions below (kept on the function: one global fewer).
+//: One `/health` read for both questions below (kept on the function: one global fewer). One that failed, as at the
+//: lock screen, is not kept: every later question would be told no for as long as the page is open.
 function healthFacts() {
-  healthFacts.once ||= apiJson("/health", { silent: true }).catch(() => null);
+  healthFacts.once ||= apiJson("/health", { silent: true }).catch(() => (healthFacts.once = null));
   return healthFacts.once;
 }
 

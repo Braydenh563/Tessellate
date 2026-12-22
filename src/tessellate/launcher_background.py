@@ -1,0 +1,46 @@
+"""A start with no window (`--in-background`, L-general-4744): what the computer's own start-up list runs.
+
+On Windows it is the desktop app with its window hidden and its tray icon showing. Elsewhere there is no tray to come
+back from, so only the app itself runs; opening Tessellate later finds it and opens a window on it (`_hand_off_to_running`).
+Reminders are announced either way. Imports nothing from `__main__`, as launcher_relaunch.py says.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import webbrowser
+from pathlib import Path
+from typing import Callable
+
+logger = logging.getLogger("tessellate.launcher")
+
+
+def use_notebook(folder: str | None) -> None:
+    """`--data-dir`: the notebook this start is for, set before anything reads it."""
+    if folder:
+        os.environ["TESSELLATE_DATA_DIR"] = str(Path(folder))
+
+
+def window_shown(window) -> bool:  # noqa: ANN001
+    """Whether the start page may come forward when the app is ready: not a window made hidden and still so."""
+    return not getattr(window, "hidden", False)
+
+
+def serve_and_announce(serve: Callable[[], None], url: str, icon: Path) -> None:
+    """The app with no window, posting due reminders itself: no page is open to do it."""
+    from tessellate.core import reminder_notifier
+    from tessellate.core.config import resolved_data_dir
+
+    try:
+        notifier = reminder_notifier.start(
+            resolved_data_dir(), on_open=lambda: webbrowser.open(url), icon=str(icon) if icon.is_file() else None
+        )
+    except Exception as exc:  # noqa: BLE001  # notifications never stop the app
+        logger.warning("reminder notifications are off: %s", exc)
+        notifier = None
+    try:
+        serve()
+    finally:
+        if notifier is not None:
+            notifier.stop()

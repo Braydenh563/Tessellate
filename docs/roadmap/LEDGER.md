@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 324 | 1 | 7 | 17 | 325 |
-| all | 0 | 510 | 8 | 10 | 66 | 518 |
+| general | 0 | 323 | 1 | 7 | 17 | 324 |
+| all | 0 | 509 | 8 | 10 | 66 | 517 |
 
 ## Dispatch
 
@@ -442,7 +442,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4741** `general` open, S: The page called Import & export does not name the calendar import, which is only in the Reminders menu (low). Fix: a row that opens the same import. Evidence: no row. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4742** `general` open, S: The offer to download search by meaning stays over the bottom right corner until answered and is back at the next start (low). Fix: show it once, then keep it in Settings, Search and index. Evidence: covers about 480 by 120 px, over the last week of the month view. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4743** `general` open, S: Home shows a star picture first and Reminders last (medium). Fix: on a phone put what is due first. Evidence: "Notebook constellation" at y 412, Reminders at y 1649, two screens down. From audit2 a-gap2 2026-12-22.
-- [ ] **L-general-4744** `general` open, M: The app cannot start with the computer, so reminders are silent until somebody opens it; Maintenance offers a desktop shortcut and nothing else (high). Fix: "Start with this computer, in the background" beside Desktop shortcut, off at first, offered once after the first reminder is made; reuses the shortcut maker. Evidence: no such row, and no start-up entry is written anywhere in src or scripts; not in the ledger or backlog (WORLD_CLASS_PLAN has only "delivery when the window is closed", which is smaller). From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4745** `general` open, L: One note cannot be taken back from a backup: Restore replaces the whole notebook, so mending one spoiled note loses the week since (medium). Fix: "Look inside": open the backup to read, search it, "Bring this note back" as a copy. Evidence: src/tessellate/api/routes_backups.py has only whole restores; one button per backup, Restore; "Replaces this notebook with the one in a full backup file". From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4746** `general` open, M: A Todoist list cannot be brought in, though notes from seven other places can (low). Fix: read a CSV with a name, a date and a project into Tasks. Evidence: Markdown, Notion, Obsidian, Evernote, Apple Notes, Readwise, Kindle; none for tasks. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4747** `general` open, M: Two contacts with the same name are kept side by side with no word, and nothing joins them into one (medium). Fix: "Ann Lee is already here: open, or keep both" in the form, and "Join with another contact" in the row's menu. Evidence: no name check in src/tessellate/api/routes_contacts.py; no merge anywhere in frontend/js/contacts.js; GET /contacts returns three named Ann Lee, no notice in the form or after. From audit2 a-gap2 2026-12-22.

@@ -26,6 +26,7 @@ from tessellate.launcher_loading import (
     _LOADING_HTML,
     _colour_loading_page,
 )
+from tessellate import launcher_background
 from tessellate.launcher_relaunch import (  # noqa: F401  (re-exported: callers and tests read them here)
     _app_icon_path,
     _maybe_relaunch_hidden,
@@ -703,7 +704,8 @@ def _boot_and_swap(window) -> None:
         # (`_close_bootloader_splash`), never this page.
         _mark_start_step_done(window)
         window.load_url(_handoff_url(_window_url(PORT)))
-        _focus_window(window)
+        if launcher_background.window_shown(window):
+            _focus_window(window)
     else:
         try:
             window.evaluate_js(
@@ -877,7 +879,7 @@ def _open_window_onto(port: int) -> None:
         webview.start(_focus_window, window)
 
 
-def _desktop_preflight(hidden_relaunch: bool) -> tuple | None:
+def _desktop_preflight(hidden_relaunch: bool, background: bool = False) -> tuple | None:
     """Single instance, the hidden relaunch and the pywebview import: `(webview, show_on_startup)`, or None when
     this process has nothing more to do (it handed off, or fell back to the plain server)."""
     # Read the preference, and try a relaunch if it calls for one, before
@@ -900,7 +902,8 @@ def _desktop_preflight(hidden_relaunch: bool) -> tuple | None:
     if action != "start":
         _hand_off_to_running(running, action)
         return None
-    _start_frozen_splash()
+    if not background:
+        _start_frozen_splash()
 
     show_on_startup = ConfigManager().get_preference("show_console_on_startup", True)
     relaunched = _maybe_relaunch_hidden(show_on_startup, hidden_relaunch)
@@ -955,7 +958,7 @@ def _desktop_console(show_on_startup: bool) -> tuple[int | None, bool, dict[int,
     return console_hwnd, console_hidden, console_targets
 
 
-def _desktop_window(webview):  # noqa: ANN001, ANN202
+def _desktop_window(webview, hidden: bool = False):  # noqa: ANN001, ANN202
     """Open the loading window and wire the quit, fullscreen and splash handoffs; None when the web view cannot render."""
     # The window opens on the loading page immediately, before the server
     # thread has even started, let alone finished create_app()'s
@@ -999,6 +1002,7 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
         text_select=True,
         shadow=window_fit.SHADOW,  # the frameless-only DWM margin (L-general-547)
         background_color=opening.window_ground(folder),  # not a white frame first
+        **({"hidden": True} if hidden else {}),  # started with the computer: the tray icon opens it
     )
     _track_window_state(window)
     # Snap needs a smallest size that fits half the screen (L-general-433,
@@ -1073,7 +1077,7 @@ def _desktop_close_to_tray(window, tray_icon) -> None:  # noqa: ANN001
         window.events.closing += _on_closing
 
 
-def _run_desktop(hidden_relaunch: bool = False) -> None:
+def _run_desktop(hidden_relaunch: bool = False, background: bool = False) -> None:
     """A real app window: uvicorn in a background thread,
     pywebview in front. Closing the window exits the process.
 
@@ -1084,12 +1088,12 @@ def _run_desktop(hidden_relaunch: bool = False) -> None:
     """
     from tessellate.core import instance_lock
 
-    ready = _desktop_preflight(hidden_relaunch)
+    ready = _desktop_preflight(hidden_relaunch, background)
     if ready is None:
         return
     webview, show_on_startup = ready
     console_hwnd, console_hidden, console_targets = _desktop_console(show_on_startup)
-    window = _desktop_window(webview)
+    window = _desktop_window(webview, hidden=background)
     if window is None:
         return
 
@@ -1763,12 +1767,16 @@ def main() -> None:
     # relaunch itself again. Not something a person should ever type, hence
     # SUPPRESS rather than a documented flag.
     parser.add_argument("--hidden-relaunch", action="store_true", help=argparse.SUPPRESS)
+    # Internal: what the computer's start-up list runs (core/start_with.py).
+    parser.add_argument("--in-background", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--data-dir", metavar="PATH", help=argparse.SUPPRESS)
     # Internal: the Windows installer's optional-packages page (installer.iss)
     # runs this after copying the app, with the ids the person ticked.
     parser.add_argument("--install-extras", metavar="IDS", help=argparse.SUPPRESS)
     # Internal: a restart's new copy, told the pid it replaces (`restart_app`).
     parser.add_argument("--restart-after", type=int, metavar="PID", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    launcher_background.use_notebook(args.data_dir)
     if args.restart_after:
         _wait_for_exit(args.restart_after)
     #: Settings' Restart can only restart a copy this launcher started (not a
@@ -1812,7 +1820,9 @@ def main() -> None:
             )
         else:
             _repair_install()
-    if args.desktop:
+    if args.in_background:
+        _run_in_background()
+    elif args.desktop:
         _run_desktop(hidden_relaunch=args.hidden_relaunch)
     else:
         _close_bootloader_splash()
@@ -1824,6 +1834,22 @@ def main() -> None:
             print(f"Tessellate is already running on this notebook: http://{window_host(running.port)}:{running.port}")
             return
         _run_server_holding_lock()
+
+
+def _run_in_background() -> None:
+    """Started with the computer: no window comes forward, and one already running is left alone."""
+    from tessellate.core import instance_lock, start_with
+
+    _close_bootloader_splash()
+    if _existing_instance()[0] == "live":
+        return
+    if start_with.has_tray():
+        return _run_desktop(hidden_relaunch=True, background=True)
+    _claim_notebook()
+    try:
+        launcher_background.serve_and_announce(_run_server, _window_url(PORT), _app_icon_path())
+    finally:
+        instance_lock.release()
 
 
 def _run_server_holding_lock() -> None:
