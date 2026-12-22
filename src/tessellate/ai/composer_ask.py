@@ -136,7 +136,7 @@ _WRAPPERS = (
         r"ty|thanks|thank you|thx|yo|lol|haha|ok|okay|oh|ah|so)\b[,.!:]?\s+",
         re.I,
     ),
-    lazy_compile(r"^(?:any idea|no idea|not sure)\s+", re.I),
+    lazy_compile(r"^(?:(?:have|do) you (?:have )?)?(?:any idea|no idea|not sure|any chance you (?:know|remember))\s+", re.I),
     lazy_compile(
         r"^i(?:'m| am)? (?:forgot|forget|can't remember|cannot remember|don't remember|do not remember|wonder|was wondering|"
         r"need to know|want to know|'d like to know|would like to know|need|want|have to check|can't recall)\s+",

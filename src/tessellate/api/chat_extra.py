@@ -547,6 +547,19 @@ def _hello_or_aside(typed: str, voice: str, recent: list[str], seed: str, histor
     return [{"type": "answer", "delta": own}] if own else None
 
 
+def _with_sources(session: Session, history: list[dict]) -> list[dict]:
+    """`history` with the notes each answer's frame names, by title, so "where did you get that" can say the note an
+    answer quoted without naming it. The ids are client input: only notes that can still be read are named."""
+    from tessellate.repo import visible_notes
+
+    out = list(history)
+    for i, turn in list(enumerate(history))[-3:]:
+        ids = ((turn or {}).get("frame") or {}).get("note_ids") or []
+        titles = {row.id: _turn_label(row.content) for row in visible_notes.by_ids(session, ids)} if ids else {}
+        out[i] = {**turn, "sources": [titles[n] for n in ids if titles.get(n)]} if titles else turn
+    return out
+
+
 def talk_events(session: Session, typed: str, history: list[dict], seed: str, question: str, voice: str = "natural", persona: tuple[str, ...] = ()) -> list[dict] | None:
     """The turn when it is about the talk itself (`ai/composer_chat`: a feeling,
     "shorter", "which is higher") or about Atlas ("do you have feelings"), read
@@ -559,7 +572,7 @@ def talk_events(session: Session, typed: str, history: list[dict], seed: str, qu
     recent = [str(t.get("answer") or "") for t in history][-phrasing.RECENT :]
     if (hello := _hello_or_aside(typed, voice, recent, seed, history, persona)) is not None:
         return hello
-    said = composer_chat.reply(typed, history, seed)
+    said = composer_chat.reply(typed, _with_sources(session, history), seed)
     if said is None and (remark := composer_remark.reply(typed, history, seed, voice)) is not None:
         #: A remark gets a human line and, when a note clearly bears on it, one link (INBOX 1749).
         said = composer_remark.with_link(remark[0], remark[1], lambda word: note_bearing(session, word), seed, voice)

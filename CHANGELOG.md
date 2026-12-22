@@ -4,6 +4,18 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: a short follow-up is asked of the note the last answer showed: "when do we leave", "how much will it cost", "who owns it", "and the to-do list", "and the oven temperature", "so how much is left", "where does she work" (audit 1222).
+- Chat: "how long is it" after an answer means the thing the note gives a length of, not the note's word count.
+- Chat: "the second one" is the second note the last answer used; when it used one, that is said instead of a search for "second".
+- Chat: "where did you get that" names the note even when the answer quoted it without naming it.
+- Chat: "delete it", "delete that note" and "pin it" after an answer read from several notes mean the note it led with; the Confirm card names it.
+- Chat: "remind me to call him next week" keeps the person's name in the reminder; with nobody known, your words stay.
+- Chat: "he" and "she" follow the person asked about last, also when that question found nothing.
+- Chat: the second half of a two-part question ("and what's the budget?") keeps the first half's subject.
+- Chat: "any chance you know when ..." and "have you any idea ..." are read as the question inside them.
+- Chat: a tell me more after "how far did I run" no longer finds "so far" in a budget; "how long?" after an answer that found nothing no longer quotes another note.
+- Chat: the chips after "summarise my notes about Japan" ask about Japan, and a note with an empty heading makes no "What is the latest on #?" starter.
+- Chat: a question about somebody's thing ("Priya's birthday") no longer stops the digest with an error it hid.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

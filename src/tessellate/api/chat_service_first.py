@@ -303,15 +303,17 @@ def _this_note_said(req: _StreamRequest) -> str | None:
         #: question is a follow-on about what that answer was of (L-chat-1895), so the follow-on reader has it.
         return None if req.history else composer_this.NOTHING_ATTACHED
     found = _attached_notes(req.session, ids)
-    return _this_note_answer(req, found[0]) if found else None
+    return _this_note_answer(req, found[0], attached) if found else None
 
 
-def _this_note_answer(req: _StreamRequest, entry) -> str | None:  # noqa: ANN001
+def _this_note_answer(req: _StreamRequest, entry, attached: bool = True) -> str | None:  # noqa: ANN001
     """The attached note's own record said, unless it names a day and "when is it" asks for that day."""
     from tessellate.ai import composer_this
     from tessellate.ai import when as when_words
 
     now = user_now(deps.get_config())
+    if not attached and composer_this.kind(req.question or "") == "length" and composer_this.names_a_length(entry.content or ""):
+        return None  # "how long is it" after the trip asks for its days, not the note's words (audit 1222)
     if composer_this.asks_when_it_is(req.question or "") and any(re.search(r"\d", p) for _s, _e, p in when_words.find(entry.content or "")):
         return None  # a note that names a day answers "when is it" with that day (open_note_answer), not with when it was written
     return composer_this.answer(req.question, entry.content or "", *composer_this.local(now, entry.created_at, entry.edited_at), now.date())
@@ -333,7 +335,7 @@ def _extra_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: AN
 
 
 def _this_note_events(req: _StreamRequest) -> list[dict] | None:
-    said = _this_note_said(req) or _soon_said(req)
+    said = _this_note_said(req) or _soon_said(req) or chat_service_scope.no_such_note(req)
     if not said:
         return None
     #: Said of the note the last answer led with: the frame stays, so the next "it" is that note too.
@@ -603,6 +605,7 @@ def _follow_up(req: _StreamRequest):
     `composer.follow_on`'s; None otherwise."""
     if acts_on_listed_task(req.question, req.history, user_now(deps.get_config())):
         return None  # "tick the first one" is the act on the task the list showed (R9-9), not a follow-on to rewrite
+    req.question = chat_service_scope.named_act(req)
     composed = _reads_follow_ons(req)
     more = composer.follow_on(req.question, req.history) if composed else None
     if _cuts_last_reply(req, more):
@@ -623,7 +626,7 @@ def _follow_up(req: _StreamRequest):
     if spoken is not None:
         req.question = spoken
         return None
-    return composer.follow_on(req.question, req.history) if composed else None
+    return chat_service_scope.carried(req, composer.follow_on(req.question, req.history)) if composed else None
 
 
 def _tools_provider(req: _StreamRequest, prepared: dict, ollama_running: bool):  # noqa: ANN202

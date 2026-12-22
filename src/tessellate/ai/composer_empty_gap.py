@@ -9,6 +9,7 @@ composer's empty path and by the digest, which answers before the composer does.
 from __future__ import annotations
 
 import re
+from datetime import date
 
 from tessellate.ai.composer_answer import _Answer
 from tessellate.ai.composer_ask import _holds, _stem
@@ -75,7 +76,9 @@ def held(kind: str, question: str, views: list[NoteView], members: list) -> list
     """The digest's `members`, or none when its defining note lacks a word asked of its possessive subject."""
     if kind not in _DIGEST_KINDS or not members or not _POSSESSIVE.search(question):
         return members
-    return [] if note_gap(_Answer(question=question), question, [], views, members[0], set(), "") else members
+    out = _Answer({}, date.min)
+    out.question = question
+    return [] if note_gap(out, question, [], views, members[0], set(), "") else members
 
 
 def _asked(question: str, terms: list[str]) -> list[tuple[str, str]]:
