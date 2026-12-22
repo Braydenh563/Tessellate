@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 34 | 2 | 6 | 231 | 36 |
+| general | 0 | 14 | 1 | 5 | 59 | 15 |
+| all | 0 | 37 | 2 | 6 | 231 | 39 |
 
 ## Dispatch
 
@@ -110,6 +110,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2322** `general` open, M: Adaptive 3: capture defaults, a new note's category and tags pre-guessed from recent work, time of day and past corrections, shown as removable chips with a why, model off. From owner-2026-12-21-adaptive. Evidence: learning.signal_weights, excluded_categories, filing_evidence
 - [ ] **L-general-2323** `general` open, M: Adaptive 4: home adapts, dashboard widget order and the default tab follow use (decayed), a pinned or moved widget locks its place, reset on the How it adapts page. From owner-2026-12-21-adaptive. Evidence: entry_opens table; dashboard widgets; tab buttons
 - [ ] **L-general-2324** `general` open, S: Preload the overlay's frames at app start so the first minimise is not a cold start. From owner 2026-12-21 (hub 12), bug 9. Evidence: host.py _ready runs frames load on the window thread; cold start 10.7 s; a preload at app start (SpriteSet for the saved look) would take the cold cost off the first minimise
+- [ ] **L-general-3050** `general` open, S: With only a reminder on a subject (no note), "tell me about the boiler" and "what do I know about the boiler" say nothing was found; name the reminder and its day. From worker w-composer-dates-1222. Evidence: src/tessellate/ai/composer_reminder_rank.py:1
+- [ ] **L-general-3051** `general` open, S: The week digest's opening line does not name the note each clause came from (tests/test_composer_audit_1212_summarise.py pins the exact sentence). From audit 1222 a2, worker w-composer-dates-1222. Evidence: src/tessellate/ai/composer_happened.py:120
+- [ ] **L-general-3052** `general` open, S: A day named in a note edited after it was made ("Decided with Priya on 9 December", made 21 November) is read as last year's: read it from the day the note was last edited. From audit 1222 a1, worker w-composer-dates-1222. Evidence: src/tessellate/ai/composer_slots.py:709
 
 ## Owner calls
 
