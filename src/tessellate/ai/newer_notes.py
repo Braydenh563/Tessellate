@@ -283,6 +283,17 @@ def shares_a_name(text: str, title: str, content: str) -> bool:
     return not names_of(title, content).isdisjoint(_terms(text[:NOTE_CHARS]))
 
 
+def _evidence(note: int, text: str, title: str, sections: list, lines: list, meaning: Meaning | None, named_word: bool) -> tuple[float, str, int, str] | None:
+    """(how sure, heading, which of that name, the page's name as said) for why a note is offered; None for no reason."""
+    named = _named(text, title, sections)
+    if named:
+        return 1.0, *named
+    if meaning is None or not named_word:
+        return None
+    score, section, nth = meaning.nearest(note, lines)
+    return (score, section, nth, "") if score >= AGREES else None
+
+
 def find(title: str, content: str, notes: Sequence[Note], meaning: Meaning | None = None, limit: int = 8) -> list[Offer]:
     """The notes among `notes` that bear on the page, the surest first."""
     if not notes:
@@ -303,17 +314,10 @@ def find(title: str, content: str, notes: Sequence[Note], meaning: Meaning | Non
         if len(note.text) > NOTE_CHARS:
             blocks = blocks[:-1]  # the one the cut runs through
         words = _own_words(text, mentioned)
-        named = _named(text, title, sections)
-        if named:
-            section, nth, phrase = named
-            score = 1.0
-        else:
-            if meaning is None or anchors.isdisjoint(words):
-                continue
-            score, section, nth = meaning.nearest(note.id, lines)
-            phrase = ""
-            if score < AGREES:
-                continue
+        found = _evidence(note.id, text, title, sections, lines, meaning, not anchors.isdisjoint(words))
+        if found is None:
+            continue
+        score, section, nth, phrase = found
         shared = sorted((s for s in words if s in mentioned), key=lambda s: (s not in anchors, s))
         link = _link_name(note.text)
         quote = _quote(blocks, set(shared), phrase)
