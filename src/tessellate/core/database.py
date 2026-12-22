@@ -48,7 +48,7 @@ from sqlalchemy.orm.attributes import flag_modified
 from tessellate.core.packed_vector import PackedVector
 from tessellate.core.photo_marks import PhotoMarks
 
-from tessellate.core.write_counts import UNCOUNTED, writes, writes_total  # noqa: F401  (re-exported)
+from tessellate.core.write_counts import UNCOUNTED, WRITTEN_MODELS, writes, writes_total  # noqa: F401  (re-exported)
 from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers and tests read them here)
     Base,
     DateTime,
