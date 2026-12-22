@@ -793,6 +793,9 @@
     if (!head || !Number.isFinite(head[0])) return false;
     return Math.hypot(event.clientX - head[0], event.clientY - head[1]) > 220 * head[2];
   };
+  //: **A key wakes it only when it is its own** (the owner's lag log, 2026-12-22: a list opened by key 536 ms): each arrow or
+  //: Escape played its hundred loops for two seconds (900 ms at 4x CPU, 10 without it). Enter in a field may send what it answers.
+  atlasTailCalm.rest.mine = ({ key, target }) => !!(target?.closest?.("#nm-buddy") || (key === "Enter" && target?.closest?.("input, textarea, select, [contenteditable]")));
   //: **The desk window rests too** (L744: no `#nm-buddy` there, so nothing ever rested: 43% of a core). Its pet button stands in; only "always" keeps it drawing.
 
   //: Entering a rest pauses the loops that never end (the sway, the breath, the glow: on SVG parts they are drawn on the main
@@ -833,24 +836,21 @@
     }
     return resting;
   };
-  //: **The emblem holds its breath while a pointer passes the figure** (L-ui-modernisation-367): each frame of a pass
-  //: restyled its two loops beside the figure's (companionlag.js at 4x: pass 40 to 24 ms). Held as the Timeline's scroll
-  //: holds it (`.is-held`), by one attribute on the root, until the pointer has been still a second: let go after the
-  //: figure's wait (`ATLAS_REST_MOVE_MS`) it played mid-pass at 4x, where moves come further apart (pass still 40 ms).
+  //: **The emblem holds its breath while a pointer passes the figure** (L-ui-modernisation-367): each frame of a pass restyled its
+  //: two loops too (companionlag.js at 4x: pass 40 to 24 ms). Held as the Timeline's scroll holds it (`.is-held`) until the pointer
+  //: has been still a second: after the figure's own wait (`ATLAS_REST_MOVE_MS`) it played mid-pass at 4x (pass still 40 ms).
   atlasTailCalm.pass = () => {
     const root = document.documentElement;
     clearTimeout(atlasTailCalm.pass.timer);
     atlasTailCalm.pass.timer = setTimeout(() => root.removeAttribute("data-atlas-pass"), 1000);
     if (!root.hasAttribute("data-atlas-pass")) root.setAttribute("data-atlas-pass", "");
   };
-  //: Typing in a field is not the companion's business (B54: typing with it on made 3.4 times the layouts, the keydown
-  //: 712 ms in the pacer): a key in an input, a textarea or an editor does not wake it, any other input does.
+  //: Typing in a field is not the companion's business (B54: 3.4 times the layouts), nor is a key elsewhere (`rest.mine`).
   for (const type of typeof document.addEventListener === "function" ? ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"] : []) {
     document.addEventListener(type, (event) => {
-      if (type === "keydown" && event.key !== "Enter" && event.target?.closest?.("input, textarea, select, [contenteditable]")) return;
+      if (type === "keydown" && !atlasTailCalm.rest.mine(event)) return;
       const r = atlasTailCalm.rest;
-      //: A board's own pan or zoom is not input to the companion either (`resting`): counted, it ended every gesture by
-      //: playing the 103 loops, and the next gesture's first step paused them again (mapperf zoom step 0, 39 to 145ms).
+      //: Nor is a board's own pan or zoom (`resting`): counted, it played the 103 loops after every gesture (mapperf zoom step 0, 39 to 145ms).
       if (globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) return;
       if ((type === "pointermove" || type === "pointerdown") && atlasTailCalm.rest.far(event)) return;
       //: Only near a figure: with no companion shown every move would hold it.

@@ -135,12 +135,12 @@ fire("pointermove"); advance(5); fire("pointerdown"); advance(1);
 const down = calls.slice();
 advance(1000);
 calls.length = 0; atlasTailCalm.rest.at = -1e6;
-fire("keydown"); advance(1);
-process.stdout.write(JSON.stringify({ down, all: calls, key: calls.slice() }));
+fire("touchstart"); advance(1);
+process.stdout.write(JSON.stringify({ down, all: calls, touch: calls.slice() }));
 """
     )
     assert got["down"] == ["stir"]
-    assert got["key"] == ["stir"]
+    assert got["touch"] == ["stir"]  # A key was the second input here; a key wakes it no more (test_companion_key_rest_1222.py).
 
 
 FLAT = _block(LIFE, "//: End of the scroll hold.", "//: Every waker, now")
