@@ -31,6 +31,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Review sheet: a failed category read shows Try again instead of an empty picker.
 - Help: the review cards answer's badge read "Study" and opened Tools it can use; it now opens the Dashboard.
 - Help: the blind comparison's body said "a tie", which made "how do I tie a tie?" answer with the capture steps; reworded.
+- Dashboard: the While you were away card asks for its three reads together, so it settles one round trip after first paint, not three (it grew 40px past `dashstay`'s first reading).
+- Dashboard: Edit layout's Done, the status bar's notes count and the skip-to-list link are wired at boot; their listeners waited for the Notes page to be built, so an earlier press did nothing (`dashstay`).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.
