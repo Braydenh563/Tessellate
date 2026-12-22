@@ -1675,7 +1675,8 @@ there moves out on the next start (`core/secrets_store.py`).
   `tests/test_skills_evals.py::test_the_evals_seam_is_the_only_thing_that_reaches_the_runner`
   asserts rather than trusting.
 - **CI** (`.github/workflows/ci.yml`): lint with ruff, then run the full test
-  suite on Python 3.11 / 3.12 / 3.13, the tests that need the PDF rasteriser in
+  suite (on Python 3.13 for a pull request; on 3.11, 3.12 and 3.13 for every
+  merge into main and nightly), the tests that need the PDF rasteriser in
   their own job, and the Playwright smoke suite in `tests-e2e/`. No GPU, no
   Ollama, no models required. `package-check.yml` builds and smoke-tests the
   frozen Windows app and the installer before release day, and `release.yml`
