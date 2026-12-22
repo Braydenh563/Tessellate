@@ -20091,6 +20091,11 @@ input[type="color"].wb-mixed {
     padding-bottom: calc(var(--target-min) + 2 * var(--space-5));
     scroll-padding-bottom: calc(var(--target-min) + var(--space-5) + var(--space-3));
   }
+  /* An open board shares the section with its list, so the list's New would
+     float over the canvas, on top of the rail's "All tools". */
+  #wb-canvas-view:not(.hidden) ~ .dock-fab {
+    display: none;
+  }
   .split-button.dock-fab {
     padding-inline: 0;
   }
