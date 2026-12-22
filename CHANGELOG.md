@@ -38,6 +38,46 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: Export is a list of formats grouped as Picture, Document and For other apps, a word beside each, with the chosen one's options in rows at the right: Size says the pixels it makes, Print dpi the paper size, Save to replaces the library tick box and the library "format", Copy image moved to the foot. The PNG dialog is 615px tall (was 926px in a 900px window), the head and foot hold still, a GIF that is off says it needs pen strokes, and Enter on Cancel no longer exports. A picture saved to the library alone now takes the border, dpi and editable copy too.
 - Boards: New board gives the template list the wide column, so its hints are read whole, with the picture and the name beside it; Bring in a diagram says what to do in one line and lists the file kinds under the box.
 - Boards: the Format panel is on one grid (every control starts at one line, fields one height), with only the tabs and rows the selection takes, one help button for the panel, named board styles, opacity presets in a menu beside the slider, switches for every on/off setting, X, Y and Blur on one line, and the settings used least under a More in each group; a shape's Style tab went from 1,114 to 585px.
+- Dashboard: on a phone the clock wraps instead of running off the screen and its position leads Clock and text look; the dial in Focused is large enough to read; Tab past the panel's end goes back to the greeting.
+- Dashboard: the constellation's line says what a press does, and on a touch screen what a tap and a second tap do.
+- Timeline, calendar: both arrows stand together before the date, so they no longer move as it changes, and a five-week month fits at 1024 by 768.
+- Timeline, phone: the three views are named in Options (the names had stopped showing), and an opened row's buttons share a left edge.
+- Dashboard: a ... beside the greeting writes it again, changes the greeting's voice (the same setting as Settings, Personas) and opens Clock and text look; the command palette has all three.
+- Dashboard: Clock and text look sets the clock's style (digits, tiles or a dial), typeface, size, weight, colour, position, date and seconds, with the app's 12 or 24 hour setting and a Reset; the default is today's look, and it is kept with the other preferences.
+- Dashboard: the clock is in ink in every view (it was in the accent outside Full), and the greeting's due time follows the 12 or 24 hour setting like the rest of the app.
+- Dashboard: a greeting from a model that arrived late for another voice is dropped instead of shown.
+- Dashboard: the Notebook constellation is a night sky of your notes. Every star is a note, sized by its length, with each category named under its own figure. Point at a star for its note, press it to open it, press a category to look closer; the arrow keys and Enter do the same.
+- Dashboard: the constellation drifts whenever motion is on, not only with an animated background, and no longer downloads a megabyte of drawing library first. If it can't be drawn it says so, with Retry.
+- Dashboard: a list in a note keeps its items apart in Recently added and the other note rows.
+- Timeline: the calendar's all-day band has no blank row above its notes, and Add and the Month, Week and Day choice sit at the end of their row.
+- Dashboard: a widget whose code couldn't be fetched says so and offers Retry; it was an empty card.
+- Dashboard: the Notebook constellation is still there when you come back to the tab; it was left on its loading shimmer for good.
+- Timeline: a row's category and tags start in a column near its title, where they stood 877px from it at the far edge.
+- Timeline: Tab lands on the first row in view; it went to the newest one and threw the list back to its top.
+- Timeline: the week strip is named Day pages, since its days open pages and do not move the list; its help says so.
+- Timeline, calendar: a month's weeks share the pane, so the last one is whole; the count no longer repeats the month, and a reminder wears the same alarm clock as in the feed.
+- Timeline, table: Words and Links stay away up to 1100px so titles are whole at 1024, and a note with no links shows a blank, not a 0.
+- Timeline, phone: the last row scrolls clear of the Today button, and Options names the three views (Feed, Table, Calendar) under View.
+- Timeline: an opened reminder says it is not done and when it is due; it said "Open."
+- Dashboard, Compact: below 820px Quick access keeps its title on its own line, so no button's words are cut at 200% zoom; its row uses the widgets' gap.
+- Timeline: a row's time or date stands beside its mark, before the title, where it stood 1,200px away at the far edge; today is named, and a week prints each day once.
+- Timeline: the count in the bar is the count alone; the kinds it is made of are its hover and the Kinds menu, whose button reads Kinds until it is filtering.
+- Timeline: the strip beside the list is filled bars, one per stretch with something in it, on a scale that leaves one busy day from flattening the rest.
+- Timeline, table: the Space column stays away when everything is in one space, and titles get the room; an open row no longer narrows them where columns are hidden.
+- Timeline, phone: search takes a full row with Kinds, Options and help under it, and a row's date sits under its title.
+- Timeline: an opened note no longer says its title twice, shows its date, and its button starts under its words.
+- Timeline: a search with no match hides the date strip, which jumped to the left edge.
+- Timeline: the help behind the ? is five short lists under headings instead of three long paragraphs.
+- Timeline: an empty notebook's bar starts at its edge instead of a gap where the count goes.
+- Previews of a checklist say the task and not its "[ ]" box, in the Timeline, Notes, Chat's note cards and history.
+- Dashboard: the greeting and the search row are one panel instead of two stacked bands, and the search field stands at the large control's height.
+- Dashboard, phone: Search is a field with its word instead of a lone glyph, and Quick access is one grid with every action on screen (it was a strip that hid two of five).
+- Dashboard: a two-column widget counts as two when the default columns are shared out, so the widgets fill the row instead of leaving a hole beside the constellation.
+- Dashboard: the greeting says what is due once, and the pattern line sits on its own with its menu beside it.
+- Dashboard, Focused: the four glance tiles are always two by two (they broke three and one at 1024).
+- Dashboard: widget bodies start on their title's edge, quiet buttons included; a quoted title in the Digest ends in an ellipsis; the constellation's legend comes before its note and buttons.
+- Dashboard, first steps: the second First steps menu beside Customise is gone (the card, Customise, the palette, Settings and the bell each hold them), the name tile has the other tiles' shape, a new notebook has its Quick capture card again, and "Write your first note" is offered once.
+- Dashboard, Edit layout: Widgets and Done keep their size on a phone, and the bar no longer names a width control the cards do not draw.
 - Review cards: a queue or category list that cannot be read says "Couldn't load your review cards" with Try again, instead of "Nothing is due".
 - Help: the Review cards topic opens the Dashboard, where the Cards due widget is; its button said Study and opened the assistant's tools.
 - Desktop companion: back from time out it walks home from the side it came in by; it could blink home instead.

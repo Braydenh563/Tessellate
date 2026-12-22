@@ -895,7 +895,7 @@ function stripFrontmatter(text) {
 }
 
 //: What a one-line preview cannot draw (audit 1031 N38): a fence's own line,
-//: a block formula, a table's divider row and its pipes. One pass for both
+//: a block formula, a table's divider row and its pipes, a task's box. One pass for both
 //: preview helpers (`notePreviewText` here, `stripMarkdownPreview` in
 //: navigation.js), so a table reads "a · b" in the timeline, the rail, the
 //: dashboard and chat alike, and never as "| a | b | |---|---|".
@@ -903,6 +903,7 @@ function previewBlocks(text) {
   return String(text || "")
     .replace(/^(```|~~~)[^\n]*\n([\s\S]*?)(?:\n\1[^\n]*|(?![\s\S]))/gm, "$2")
     .replace(/\$\$[\s\S]*?\$\$/g, "formula")
+    .replace(/^([ \t]*[-*+][ \t]+)\[[ xX]\][ \t]+/gm, "$1")
     .replace(/^[ \t]*\|?[ \t]*:?-{2,}:?[ \t]*(?:\|[ \t]*:?-{2,}:?[ \t]*)*\|?[ \t]*$/gm, "")
     .replace(/^[ \t]*\|(.*)\|[ \t]*$/gm, (_row, cells) => cells.split("|").map((cell) => cell.trim()).filter(Boolean).join(" · "));
 }

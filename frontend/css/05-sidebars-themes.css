@@ -3661,11 +3661,11 @@ body.resizing-sidebar {
 /* The three flat looks draw no wash on the dashboard hero: its accent glow
    is the Classic look's light on glass, and on a solid panel it read as the
    lavender stain the new default exists to remove. */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .dash-hero {
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .dash-head {
   background: var(--card);
 }
 :root[data-palette="paper"] .card,
-:root[data-palette="paper"] .dash-hero {
+:root[data-palette="paper"] .dash-head {
   box-shadow: none;
 }
 /* The mono look's one rule beyond colour: numbers and small print in the
@@ -3807,7 +3807,7 @@ button.is-on {
      touch rule floors a button at the target size and outranks a tile's own
      min-height): the name field's tile is the tallest, so a step that ticks
      moves nothing (INBOX 1301 D2). */
-  grid-auto-rows: minmax(3.75rem, auto);
+  grid-auto-rows: minmax(4.5rem, auto);
   gap: var(--space-2);
   margin-top: var(--space-3);
   text-align: left;

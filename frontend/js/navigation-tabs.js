@@ -15,7 +15,7 @@ async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
   surfaceBuild(name);
   SURFACES.idleArm();
-  infoOff();
+  infoOff(); refreshAiGreeting.closeLook(name); //: the hero's look panel previews the dashboard
   usageCount(`tab:${name}`);
   // Profiled directly: leaving the Graph tab left `graphSimulation` running (only `.stop()`-ed before a rebuild), so its
   // tick handler cost main-thread time on every other tab until alpha decayed. Under 6x CPU throttling on a 120-note
@@ -64,8 +64,7 @@ async function switchTab(name) {
     // get back with.
     if ($("graph-card")?.classList.contains("graph-fullscreen")) toggleGraphFullscreen();
   }
-  // The generative-art animation only needs to run while it's on screen.
-  if (name !== "dashboard") stopArt();
+  //: The constellation stays up: it stops drawing out of view by itself (dash-art.js `sight`), and a return redraws nothing.
   // The Library's Images/Files sub-tab polls `/media` every six seconds
   // (library.js), and only another Library *sub-tab* stopped it: leaving the
   // Library itself left it fetching on every other tab until the person came

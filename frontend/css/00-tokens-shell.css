@@ -2897,11 +2897,7 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
 /* The content column. `width: 100%` alongside the cap so a child that would
    otherwise size to its content still fills the column, and `margin-inline:
    auto` centres it once the window is wider than the cap. */
-/* `.dash-head` is `display: contents`, so its hero and dock are the column's
-   items and take the cap too (L-ui-modernisation-479: 8 to 2552 at 2560 while
-   the dashboard's body sat at 380 to 2180). */
-.tab-page > *,
-.tab-page > .dash-head > * {
+.tab-page > * {
   max-width: var(--content-max);
   width: 100%;
   /* `align-self`, not `margin-inline: auto`. `.tab-page` is a **column** flex

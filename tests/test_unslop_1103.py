@@ -197,9 +197,10 @@ def test_boot_win_the_inline_action_form_lives_with_its_one_caller():
 
 
 def test_16_first_steps_names_what_it_opens_not_a_generic_get_started():
-    """The dock button said "Get started" and its card said "Get started, 0 of 3 done"."""
+    """The dock button said "Get started" and its card said "Get started, 0 of 3 done".
+    The dock button went 2026-12-22 (a second list of the card under it); the menu names the steps."""
     first = _js("first-run.js")
-    assert 'word.textContent = "First steps"' in first
+    assert "Hide first steps" in first and 'title.textContent = `First steps, ' in first
     assert 'title.textContent = "Three steps to a working notebook"' in first
     assert '"Get started"' not in first, "no visible word left over from the old name"
     assert "Show first steps" in frontend_text("dashboard.js") and "Show first steps" in _js("app-features.js")

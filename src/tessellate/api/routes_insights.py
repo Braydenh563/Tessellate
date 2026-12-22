@@ -175,7 +175,7 @@ def _composed_greeting(session, config, block: str, rotate: int = 0) -> tuple[st
         facts = greeting_compose.gather(session, now)
         phrase, mark = greeting_voice.compose(now, facts, voice, rotate)
         found = greeting_fact.pick(session, now, facts)
-        return phrase, mark, "composed", voice.names_you, "atlas" not in voice.names, ({"kind": found.kind, "text": found.text} if found else None)
+        return phrase, mark, "composed", voice.names_you, "atlas" not in voice.names, ({"kind": found.kind, "text": found.text, "said": found.said, "at": found.at} if found else None)
     except Exception:  # noqa: BLE001  # the banner never fails over a count
         return random.choice(GREETING_FALLBACKS.get(block) or GREETING_FALLBACKS["morning"]), ".", "fallback", False, False, None
 
@@ -233,7 +233,12 @@ def _greeting_within(config, ollama, block: str, fallback: dict) -> dict:  # noq
     composed one now. A call that runs late is not cancelled: the next
     request takes its result, and while one is still running no second is
     started, so a hung model costs one thread and no wait."""
+    #: A late line asked in another voice is not this one's: drop it.
+    speaks = (config.get_preference("dashboard_persona", ""), config.get_preference("active_persona", "Atlas"))
     flight = _GREETING_FLIGHT.get(block)
+    if flight is not None and getattr(flight, "speaks", speaks) != speaks:
+        del _GREETING_FLIGHT[block]
+        flight = None
     if flight is not None:
         if not flight.done():
             return fallback
@@ -243,6 +248,7 @@ def _greeting_within(config, ollama, block: str, fallback: dict) -> dict:  # noq
         except Exception:  # noqa: BLE001  # a failed late call is the composed greeting
             return fallback
     flight = jobs.future("greeting", _ai_greeting, config, ollama, block, fallback)
+    flight.speaks = speaks
     _GREETING_FLIGHT[block] = flight
     try:
         result = flight.result(timeout=GREETING_WAIT)

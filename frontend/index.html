@@ -1386,14 +1386,9 @@
   <main id="app-main">
   <!-- ======================= DASHBOARD TAB ======================= -->
   <div class="tab-page hidden" id="tab-dashboard" role="tabpanel" aria-labelledby="tab-btn-dashboard" tabindex="-1">
-    <!-- The page's head: the banner and the way in. A wrapper with
-         `display: contents` at Full and Compact, so those two lay out exactly
-         as they did when these were siblings, and a flex row at Focused, where
-         the two share one line (INBOX 296). It exists in the markup at every
-         density rather than being built by JS for one of them, for the same
-         reason the densities are keyed off `data-density` and not classes: a
-         render that replaces the hero must not be able to lose the structure
-         around it. -->
+    <!-- The page's head: one panel with the greeting and, under it, the way
+         in (search, Customise, help, more). In the markup at every density, so
+         a render that replaces the hero cannot lose the structure around it. -->
     <div class="dash-head">
     <!-- Full-width welcome banner: greeting + a line about your notebook,
          with a live clock on the right. -->
@@ -1456,9 +1451,6 @@
       <div class="dock-actions">
         <!-- The menu (`kebabMenu`, built by `renderDashMore`): grouped, an
              action sheet on a phone, keyboard from the recipe. -->
-        <!-- Get started (`renderGetStarted`, dashboard.js; INBOX 904 B01): the
-             first steps as a ticked menu, reachable after the card is hidden. -->
-        <span id="dash-start" class="dash-customise dash-start"></span>
         <span id="dash-customise" class="dash-customise"></span>
         <!-- The dashboard's '?' (the `data-help-for` recipe): the dock has no
              visible name for it to follow, so it stays in the action run
@@ -1467,7 +1459,7 @@
           data-help-for="dash-help" aria-controls="dash-help" aria-expanded="false"
           title="About the dashboard" aria-label="About the dashboard"><i class="ph ph-question" aria-hidden="true"></i></button>
         <div class="help-body hidden" id="dash-help" role="dialog" aria-label="About the dashboard">
-          <p>Today at a glance: your recent notes, reminders and widgets. Under the greeting, one true line appears only when there is one: an overdue reminder, what is due today, a checklist left open, or a milestone. Search finds notes, documents, files and app actions, and Ctrl+K opens the command palette for commands and places. First steps lists the three steps, ticked as you finish them; its menu can mark them all done or hide it, and Customise, Show first steps (or the palette's Show first steps) brings it back. Customise, then Edit layout, lets you add, move, resize and remove widgets; drag a card into any column, or use its menu's Move left and Move right. In the Focused view the greeting card shows what is due today, your meetings, the notes to file and the note you were last in.</p>
+          <p>Today at a glance: your recent notes, reminders and widgets. Under the greeting, one true line appears only when there is one: an overdue reminder, what is due today, a checklist left open, or a milestone. The ... beside the greeting writes it again, changes its voice, or opens Clock and text look for the clock's style, typeface, size, colour, place, date and seconds, with Reset. Search finds notes, documents, files and app actions, and Ctrl+K opens the command palette for commands and places. A new notebook shows a card of three first steps, ticked as you finish them; its menu can mark them all done or hide it, and Customise, Show first steps (or the palette's Show first steps) brings it back. Customise, then Edit layout, lets you add, move, resize and remove widgets; drag a card into any column, or use its menu's Move left and Move right. In the Focused view the greeting card shows what is due today, your meetings, the notes to file and the note you were last in.</p>
         </div>
         <span id="dash-more" class="dock-more dash-more"></span>
       </div>
@@ -1478,14 +1470,14 @@
     <div class="dash-quicklinks" id="dash-quicklinks" role="group" aria-label="Quick access"></div>
     <!-- Edit mode's line (INBOX 425, the owner: the sentence that was here
          "is unprofessional and could be displayed better"). A state badge and
-         three short gestures, each with the icon the card's own control
-         carries, then the two things the mode needs: adding a widget and the
+         two short gestures, each with the icon the card's own control
+         carries (a card's width is in its menu), then the two things the mode
+         needs: adding a widget and the
          way out. Shown only while editing; the menu's Edit layout opens it. -->
     <div class="dash-editbar hidden" id="dash-editbar">
       <span class="dash-hint" id="dash-hint">
         <span class="dash-hint-badge">Editing layout</span>
         <span class="dash-hint-item dash-hint-drag">Drag a card to move it</span>
-        <span class="dash-hint-item dash-hint-wide">Wide or narrow</span>
         <span class="dash-hint-item dash-hint-remove">Remove</span>
       </span>
       <button type="button" id="dash-widgets-open" class="ghost small"><i class="ph ph-squares-four ph-lead" aria-hidden="true"></i> Widgets</button>

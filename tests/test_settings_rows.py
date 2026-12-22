@@ -123,6 +123,7 @@ NO_ROW = {
     "dashboard_layout": "the dashboard's Customise",
     "dashboard_quick_access": "the dashboard's Quick access manager",
     "dashboard_quick_tints": "the dashboard's Quick access manager",
+    "dashboard_hero": "the dashboard greeting's Clock and text look panel",
     "saved_searches": "rows in the sidebar",
     "saved_finds": "rows in Find anything",
     "ui_state": "the appearance keys, each a row of its own (LOOK_ROWS)",

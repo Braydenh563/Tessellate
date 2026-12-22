@@ -24,6 +24,8 @@
   //: second /help/sample-notebook, blind test 2026-10-31). It is dropped as
   //: soon as it settles, so a later press reads fresh.
   let firstStepsPending = null;
+  //: Asked for by name since the page opened: a finished card then stays up too.
+  let askedFor = false;
 
   function firstStepsState() {
     if (!firstStepsPending) {
@@ -173,16 +175,17 @@
   //: callers outside this file load it first (lazyScript), as it is lazy.
   function getStartedShow() {
     ["getStartedHidden", "getStartedDone", "firstStepsHidden"].forEach((key) => prefs.remove(key));
+    askedFor = true;
     revealTab("dashboard");
     renderFirstStepsLazy();
     renderDashMore();
   }
 
   function getStartedHide() {
+    askedFor = false;
     prefs.set("getStartedHidden", "1");
     prefs.set("firstStepsHidden", "1");
     $("dash-first-steps")?.replaceChildren();
-    $("dash-start")?.replaceChildren();
     renderDashMore();
     toastAction("First steps are hidden. Settings, Help, Customise or the palette brings them back.", "Show again", getStartedShow);
   }
@@ -191,7 +194,6 @@
     prefs.set("getStartedDone", "1");
     prefs.set("firstStepsHidden", "1");
     $("dash-first-steps")?.replaceChildren();
-    renderGetStarted();
     renderDashMore();
     toast("All the first steps are marked done.");
   }
@@ -212,7 +214,7 @@
       { label: "ph:compass Take the tour", title: "Two minutes through what is here", group: "help", run: () => openTour("basics") },
       { label: "ph:book-open-text Read the manual", title: "Every help topic on one page", group: "help", run: () => lazyScript("/js/manual.js").then((ok) => ok && openManual()) },
       { label: "ph:checks Mark all as done", title: "Tick every step and put this card away", group: "away", run: getStartedMarkDone },
-      { label: "ph:eye-slash Hide first steps", title: "Hide the card and First steps button", description: "Hide this card and the First steps button; Settings, Help or Customise shows them again", group: "away", run: getStartedHide }
+      { label: "ph:eye-slash Hide first steps", title: "Hide the first steps card", description: "Hide this card; Settings, Help or Customise shows them again", group: "away", run: getStartedHide }
     );
     return items;
   }
@@ -280,15 +282,11 @@
     return card;
   }
 
-  async function renderFirstSteps(host, cardOff = false) {
-    //: Held for the opening curtain (`dashShown`): the menu joins the dock a
-    //: moment after the page, and moved its buttons in view (L-world-class-879).
-    dashLine.menu = renderGetStarted();
-    if (cardOff) return void host.replaceChildren();
+  async function renderFirstSteps(host) {
     lazyScript("/css/first-run-lazy.css");
     const state = await firstStepsState();
     //: All three done and no sample notes left: the steps have done their job.
-    if (state.named && state.noted && state.asked && !state.samples) {
+    if (state.named && state.noted && state.asked && !state.samples && !askedFor) {
       prefs.set("firstStepsHidden", "1");
       host.replaceChildren();
       return;
@@ -309,12 +307,10 @@
   }
 
   //: **The steps stay reachable** (INBOX 904 B01: a setup popup was closed by
-  //: accident and there was no way back). The card above hides itself once
-  //: there are notes or Hide is pressed; these two doors never do: the
-  //: dashboard's First steps menu (`renderGetStarted`, below) and the
-  //: same checklist as the first row of the notifications panel
-  //: (`firstStepsBellRow`, called from `openNotifications`). Both are built
-  //: from the steps below, so a step is worded once.
+  //: accident and there was no way back). Hidden, the card comes back from
+  //: Customise, the palette or Settings, Help (`getStartedShow`), and while a
+  //: step is left the same checklist is the first row of the notifications
+  //: panel (`firstStepsBellRow`, called from `openNotifications`).
   function getStartedSteps(state) {
     return [
       {
@@ -335,31 +331,8 @@
     ];
   }
 
-  function getStartedItems(state) {
-    const items = getStartedSteps(state).map((step) => ({
-      label: `${step.done ? "ph:check-circle" : "ph:circle"} ${step.label}${step.done ? " · done" : ""}`,
-      title: step.done ? step.doneNote : step.note,
-      group: "steps",
-      run: step.run,
-    }));
-    items.push(
-      { label: "ph:compass Take the tour", title: "Two minutes through what is here", group: "more", run: () => openTour("basics") },
-      { label: "ph:hand-waving Replay the welcome", title: "The first screen a new notebook shows", group: "more", run: () => openOnboarding() },
-      { label: "ph:book-open-text Read the manual", title: "Every help topic on one page", group: "more", run: () => lazyScript("/js/manual.js").then((ok) => ok && openManual()) }
-    );
-    if (state.samples) {
-      const host = $("dash-first-steps");
-      items.push({ label: "ph:trash Remove the sample notes", title: "Move the sample notes to the bin", group: "more", run: () => firstStepsSample(host, false) });
-    }
-    if (!(state.named && state.noted && state.asked)) {
-      items.push({ label: "ph:checks Mark all as done", title: "Tick every step and put the card away", group: "away", run: getStartedMarkDone });
-    }
-    items.push({ label: "ph:eye-slash Hide first steps", title: "Hide the button and the card", description: "Hide this button and the card; Customise shows them again", group: "away", run: getStartedHide });
-    return items;
-  }
-
   //: A row for the notifications panel while a step is left; none once all three
-  //: are done (the dashboard's menu still lists them, ticked).
+  //: are done.
   async function firstStepsBellRow() {
     if (prefs.get("getStartedHidden", "") === "1") return null;
     lazyScript("/css/first-run-lazy.css");
@@ -397,29 +370,6 @@
     body.append(title, list);
     row.append(icon, body);
     return row;
-  }
-
-  //: **Get started, the menu** (INBOX 904 B01): the same steps ticked, in the
-  //: dock beside Customise, whatever the card did. Built once first-run.js and
-  //: the three ticks have arrived, so the dock gains it a moment after the page.
-  async function renderGetStarted() {
-    const slot = $("dash-start");
-    if (!slot) return;
-    if (prefs.get("getStartedHidden", "") === "1") return void slot.replaceChildren();
-    const state = await firstStepsState().catch(() => null);
-    if (!state) return;
-    const menu = kebabMenu(getStartedItems(state), "First steps");
-    const opener = menu.querySelector("button");
-    setLabel(opener, "ph:list-checks");
-    opener.querySelector("i")?.classList.add("ph-lead");
-    const word = document.createElement("span");
-    word.className = "dock-word";
-    word.textContent = "First steps";
-    opener.append(word);
-    opener.classList.remove("icon-only");
-    opener.classList.add("ghost");
-    opener.id = "dash-start-menu";
-    slot.replaceChildren(menu);
   }
   Object.assign(window, { firstStepsBellRow, getStartedShow, renderFirstSteps });
 })();

@@ -460,8 +460,6 @@
     //: X15). A second `startBgArt` here mounted it twice per switch.
     applyAppearance();
     if (!on) stopBgArt();
-    //: The constellation moves only with it on (INBOX 1530 d).
-    refreshArtForTheme();
   }
 
 
