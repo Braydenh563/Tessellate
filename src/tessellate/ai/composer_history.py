@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import activity
 from tessellate.ai.toolwords import asks
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: "... and what did I add": the sentences its edits brought in and took out, said after the count.
 _WHAT_CHANGED = re.compile(r"\bwhat (?:did|have) i (?:add|remov|delet|chang|writ|wrote)\w*|\bwhat (?:was|were|got|has been) (?:added|removed|changed)", re.I)
@@ -145,7 +146,7 @@ def _days(days: list[date], today: date) -> str:
     return said[0] if len(said) == 1 else ", ".join(said[:-1]) + " and " + said[-1]
 
 
-_SENTENCE = re.compile(r"(?<=[.!?])\s+|\n+")
+_SENTENCE = re.compile(SENTENCE_END + r"\s+|\n+")
 
 
 def _sentences(text: str) -> list[str]:

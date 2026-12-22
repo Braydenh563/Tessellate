@@ -26,6 +26,7 @@ from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import activity_goals, composer_plan
 from tessellate.ai import when as when_words
 from tessellate.ai.toolwords import _VERB, _VERBS
+from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.ai.activity_recap import as_recap, length_wish  # noqa: F401  # as_recap is read as activity.as_recap (chat_extra)
 
 #: The person is asking about their own doings.
@@ -552,7 +553,7 @@ def _first_sentence(text: str) -> str:
     lines = [" ".join(_MARKS.sub("", line).split()) for line in text.splitlines() if line.strip() and not _HEADING.match(line)] or [text.lstrip("# ")]
     if len(lines) > 1:
         return realise.cut_title(". ".join(line.rstrip(".") if i + 1 == len(lines) else line.rstrip(".!?") for i, line in enumerate(lines)), 140)
-    return realise.cut_title(re.split(r"(?<=[.!?])\s", " ".join(text.split()), maxsplit=1)[0], 140)
+    return realise.cut_title(re.split(SENTENCE_END + r"\s", " ".join(text.split()), maxsplit=1)[0], 140)
 
 
 _CHECK_ITEM = re.compile(r"^\s*[-*+]\s+\[(?P<box>[ xX])\]\s+(?P<item>.+?)\s*$")
@@ -620,7 +621,7 @@ def _named_on(session: Session, day: date) -> list[str]:
     for entry in entries[:8]:
         title = _note_name(entry.content)
         _, start = composer_read._title(entry.content or "")  # noqa: SLF001
-        for sentence in re.split(r"(?<=[.!?])\s+|\n+", (entry.content or "")[start or 0:]):
+        for sentence in re.split(SENTENCE_END + r"\s+|\n+", (entry.content or "")[start or 0:]):
             said = " ".join(sentence.split()).lstrip("#*>-[] ")
             if said and composer_ahead.date_in(said, date(day.year, 1, 1)) == day:
                 out.append(f"- {said} {_link('note', entry.id, title)}")

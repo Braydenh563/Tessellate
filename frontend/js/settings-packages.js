@@ -681,12 +681,13 @@
     //: does. Both say where it comes from.
     const ok = await confirmDialog(
       extra.kind === "download"
-        ? `Install ${extra.label}?\n\n${extra.size}, downloaded once from ` +
+        ? `Install “${extra.label}”?\n\n${extra.size}, downloaded once from ` +
             `${extra.source} and checked against its pinned checksum. ` +
             "After that it works offline, with no restart."
-        : `Install ${extra.label}?\n\n${extra.size}. It is downloaded from ` +
+        : `Install “${extra.label}”?\n\n${extra.size}. It is downloaded from ` +
             "PyPI to this machine, and Tessellate needs a restart afterwards " +
-            "before the feature works."
+            "before the feature works.",
+      { confirmLabel: "Install", danger: false }
     );
     if (!ok) return;
     packagesPost(`/extras/${extra.id}/install`);
@@ -790,9 +791,8 @@
   });
 
   // Moved from status.js (boot gzip): Settings, Packages is its only caller.
-  // Embedding models are in Settings, Search and index (embed-choices.js). This
-  // screen keeps a pointer to them, so "what has this app put on my disk" still
-  // leads there.
+  // Embedding models are in Settings, Search and index (embed-choices.js). This screen keeps
+  // a pointer to them, so "what has this app put on my disk" still leads there.
   $("packages-embed-link")?.addEventListener("click", () => openSettingsModal("searchindex"));
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

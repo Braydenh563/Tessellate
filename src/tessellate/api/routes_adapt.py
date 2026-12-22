@@ -93,7 +93,7 @@ class RemovedBody(BaseModel):
 
 @router.get("/capture/guess")
 def capture_guess(session: Session = Depends(get_session)) -> list[dict]:
-    """A new note's likely category and tags, each with why (L-general-2322); model off."""
+    """A new note's likely category and tags to offer it, each with why (L-general-2322); model off."""
     rows = adapt_sources.capture_guess()
     kept = capture.known_guesses(session, [row["id"] for row in rows])
     return [row for row in rows if row["id"] in kept]

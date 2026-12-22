@@ -73,8 +73,8 @@ def _search_notes(session: Session, args: dict) -> dict:
         "how_to_read_more": _READ_MORE,
         "label": f"ph:magnifying-glass Searched notes for “{_clip(str(args['query']), 40)}”",
     }
-    if fell_back:
-        result["not_matches"] = "Nothing matched. These are the newest notes, not matches: do not report them as found."
+    if missed := note_rank.not_matches(entries, notes, str(args["query"]), fell_back):
+        result["not_matches"] = missed
     if found.when_phrase:
         # The question carried a date range and it was applied. Said out loud
         # so the model does not answer "you have no notes about that" when the

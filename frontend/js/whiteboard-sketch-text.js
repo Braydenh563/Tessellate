@@ -21,6 +21,16 @@
     return /[Zz]\s*$/.test(trimmed) ? "rect" : null;
   }
 
+  //: A closed shape takes what is typed while its save is out as its label.
+  //: Answers what to call with the saved row, or with nothing if the save failed.
+  function wbHoldLabel(sketch) {
+    const release = wbShapeLabelKind(wbSketchData(sketch)) ? wbHoldTyping() : null;
+    return (saved) => {
+      const typed = release?.();
+      if (typed && saved) wbEditShapeLabel(saved, typed);
+    };
+  }
+
   //: The part of a shape's box a label is written in: the whole width of a
   //: rectangle, the inscribed band of an ellipse (cos 45), the middle half of
   //: a diamond, and the lower half of a triangle, centred on its centroid
@@ -443,7 +453,8 @@
   //: Types into a shape (decision 12): an editor over the shape's label area,
   //: in the card layer so it takes the caret above the drawing, through the
   //: board's one in-place text recipe (`wbBeginTextEdit` / `wbEditedText`).
-  function wbEditShapeLabel(sketch) {
+  //: `typed`: the key that opened it, which starts the words over.
+  function wbEditShapeLabel(sketch, typed = "") {
     const parsed = wbSketchParsedData(sketch);
     const kind = wbShapeLabelKind(parsed);
     const bbox = kind ? wbPathBBox(parsed.d) : null;
@@ -457,6 +468,7 @@
       max: WB_SHAPE_LABEL_MAX,
       name: "Text in this shape",
       said: ["Text added to the shape.", "Text taken off the shape."],
+      typed,
     });
   }
 
@@ -464,7 +476,7 @@
   //: connector's label (decision 13): placed over `box` in board units, one
   //: undo step and only for a real change, Enter or Escape to finish (Shift+Enter
   //: breaks the line where `multiline`), the board's keys kept off it.
-  function wbOpenSketchLabelEditor(sketch, parsed, { box, ink, multiline, max, name, said, extraClass = "" }) {
+  function wbOpenSketchLabelEditor(sketch, parsed, { box, ink, multiline, max, name, said, extraClass = "", typed = "" }) {
     const layer = wbInstances.layer("wb-html-layer");
     if (!sketch || !parsed || !layer || document.querySelector(".wb-shape-label-editor")) return;
     const group = wbInstances.query(`.sketch-group[data-id="${sketch.id}"]`);
@@ -478,12 +490,13 @@
     editor.style.height = `${box.h}px`;
     editor.style.transform = `translate(${box.x}px, ${box.y}px)`;
     if (ink) editor.style.color = ink;
-    editor.textContent = parsed.label || "";
+    editor.textContent = typed || parsed.label || "";
     layer.appendChild(editor);
     group?.classList.add("wb-shape-label-editing");
     wbBeginTextEdit(editor);
     const range = document.createRange();
     range.selectNodeContents(editor);
+    if (typed) range.collapse(false);
     const selection = window.getSelection();
     selection?.removeAllRanges();
     selection?.addRange(range);
@@ -783,5 +796,5 @@
   }
 
   //: The file's surface: what other files call (L286).
-  Object.assign(window, { wbShapeLabelKind, wbShapeLabelPlace, wbLayoutShapeLabel, wbNudgeShapeLabel, WB_FILL_STYLES, wbHexColour, wbGradientVector, wbSyncFillDefs, WB_ITEM_FONTS, wbExpandPlaceholders, wbPlaceholderBuiltins, wbSyncSketchTip, wbPaintTextDir, wbPaintShapeLabel, wbEditShapeLabel, wbLinkTakesLabel, wbLinkMidpoint, wbLayoutLinkLabel, wbPaintLinkLabel, wbEditLinkLabel, wbSketchParsedData, wbSaveSketchProps, wbSaveSketchD });
+  Object.assign(window, { wbShapeLabelKind, wbShapeLabelPlace, wbLayoutShapeLabel, wbNudgeShapeLabel, WB_FILL_STYLES, wbHexColour, wbGradientVector, wbSyncFillDefs, WB_ITEM_FONTS, wbExpandPlaceholders, wbPlaceholderBuiltins, wbSyncSketchTip, wbPaintTextDir, wbPaintShapeLabel, wbEditShapeLabel, wbHoldLabel, wbLinkTakesLabel, wbLinkMidpoint, wbLayoutLinkLabel, wbPaintLinkLabel, wbEditLinkLabel, wbSketchParsedData, wbSaveSketchProps, wbSaveSketchD });
 })();

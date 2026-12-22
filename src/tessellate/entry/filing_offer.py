@@ -29,6 +29,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import LINK_TYPES, Entry
+from tessellate.core.sentence_end import SENTENCE_END
 
 logger = logging.getLogger("tessellate.entry.filing_offer")
 
@@ -71,7 +72,7 @@ def read(entry) -> dict:  # noqa: ANN001
 
 #: Words a title does not end on ("Bought new golf balls at the").
 _TRAILING = frozenset("a an and at by for from in into of on or the to with my our your his her their".split())
-_SENTENCE = re.compile(r"(?<=[.!?])\s+")
+_SENTENCE = re.compile(SENTENCE_END + r"\s+")
 _CLAUSE = re.compile(r"\s*(?:[,;:(]|\s[-\u2013]\s)")
 
 

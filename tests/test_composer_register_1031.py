@@ -3,7 +3,7 @@
 how they are referred based on context or percieved user speech patterns or
 emotion etc.").
 
-One rule table (`composer_digest_sentences._SAY_WHEN`), each row by several phrasings:
+One rule table (`composer_day_said._SAY_WHEN`), each row by several phrasings:
 the base form leads with how far back (INBOX 1483: "three weeks ago, on 8
 October", never "on 8 October (three weeks ago)"); "when did I" and "what
 date" get the date first ("on 8 October, about three weeks ago"); "how long
@@ -21,14 +21,14 @@ from datetime import date
 
 import pytest
 
-from tessellate.ai import composer_digest_sentences
+from tessellate.ai import composer_day_said, composer_digest_sentences
 
 TODAY = date(2026, 10, 30)
 
 
 @pytest.fixture(autouse=True)
 def _monday_first(monkeypatch):
-    monkeypatch.setattr(composer_digest_sentences, "_week_first", lambda: 0)
+    monkeypatch.setattr(composer_day_said, "_week_first", lambda: 0)
 
 
 def _said(question: str, text: str, written: date) -> str:

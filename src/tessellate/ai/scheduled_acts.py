@@ -8,6 +8,8 @@ import hashlib
 import re
 from datetime import date, datetime, time
 
+from tessellate.core.sentence_end import NOT_ABBREVIATED
+
 _VERB = re.compile(r"^(?:list|show|tell|find|check|review|send)\s+(?:me\s+)?(?=what|which|how|when|who)", re.I)
 ACT = re.compile(r"^(?:list|show|summari[sz]e|tell me|find|check|review|send me)\b", re.I)
 #: A bubble, not a report: the answer's first sentence, cut at a word.
@@ -21,7 +23,7 @@ def is_act(reminder: dict) -> bool:
 
 def _first_sentence(text: str) -> str:
     plain = " ".join(re.sub(r"[*#]|\[([^\]]*)\]\([^)]*\)", lambda m: m.group(1) or "", text).split())
-    first = re.split(r"(?<=[.!?:])\s", plain, maxsplit=1)[0]
+    first = re.split(r"(?<=[.!?:])" + NOT_ABBREVIATED + r"\s", plain, maxsplit=1)[0]
     if len(first) > MAX_CHARS:
         first = first[:MAX_CHARS].rsplit(" ", 1)[0].rstrip(" ,;:.") + "…"
     return first

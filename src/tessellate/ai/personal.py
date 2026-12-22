@@ -28,6 +28,7 @@ from datetime import date, datetime
 from tessellate.ai import realise
 from tessellate.core import clock, text_memo
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END
 
 _REL = (
     r"sister|brother|mum|mom|mother|dad|father|partner|wife|husband|boyfriend|girlfriend|son|daughter|"
@@ -119,7 +120,7 @@ def facts(notes: Iterable[dict]) -> list[Fact]:
     out: list[Fact] = []
     seen: set[tuple[str, str]] = set()
     for note in notes:
-        for sentence in re.split(r"(?<=[.!?])\s+|\n+", str(note.get("content") or "")):
+        for sentence in re.split(SENTENCE_END + r"\s+|\n+", str(note.get("content") or "")):
             out.extend(_read(sentence.strip(), note, seen))
     return out
 

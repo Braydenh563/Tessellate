@@ -55,7 +55,8 @@
     //: A line said as prose has no bold label: found by the words it opens with.
     const starts = (more.starts || []).filter(Boolean);
     if (!wanted.size && !starts.length) return;
-    const folded = [...answerEl.querySelectorAll(":scope > p")].filter((p) => {
+    //: The items of a list the overview tells its notes in fold too, one by one.
+    const folded = [...answerEl.querySelectorAll(":scope > p, :scope > ul > li")].filter((p) => {
       const lead = p.firstElementChild;
       if (lead && lead.tagName === "STRONG" && p.firstChild === lead && wanted.has(lead.textContent.trim())) return true;
       const said = p.textContent.replace(/\s+/g, " ").trim();
@@ -68,7 +69,9 @@
     setLabel(button, `ph:caret-down ${more.label}`);
     button.setAttribute("aria-expanded", "false");
     for (const p of folded) p.hidden = true;
-    folded[0].before(button);
+    const list = folded[0].closest("ul");
+    if (list && list.parentElement === answerEl) list.after(button);
+    else folded[0].before(button);
     //: The button stays and toggles (INBOX 1767 a): it kept focus, so no folded
     //: line (the "More loosely related" label, say) takes a ring it never had.
     button.addEventListener("click", () => {

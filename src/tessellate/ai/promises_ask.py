@@ -232,6 +232,8 @@ def _happened(ledger: Ledger, promise: Promise) -> str:
         return f"Yes, on {_day(ledger, there.at)}: “{there.line.quote}” ({_link(ledger, there)})"
     if promise.settled_by:
         return f"Yes, it was ticked off. It began on {_day(ledger, promise.said[0].at)}: “{promise.said[0].line.quote}” ({_link(ledger, promise.said[0])})"
+    if said.line.box is False:
+        return f"Not yet: “{said.line.quote}” is still open in {_link(ledger, said)}."
     return f"Not yet, from what your notes say. The last word on it is from {_day(ledger, said.at)}: “{said.line.quote}” ({_link(ledger, said)})"
 
 

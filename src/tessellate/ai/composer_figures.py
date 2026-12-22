@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import composer_frame, realise, recognise
 from tessellate.core.database import Entry
+from tessellate.core.sentence_end import SENTENCE_END
 
 FRAME_TURNS = 4
 _MONTHS = "january february march april may june july august september october november december".split()
@@ -281,7 +282,7 @@ def _runs_answer(question: str, entries: list[Entry]) -> str | None:
 def _stays_answer(question: str, entries: list[Entry]) -> str | None:
     stays: list[tuple[str, int]] = []
     for entry in entries:
-        for sentence in re.split(r"(?<=[.!?])\s+", entry.content or ""):
+        for sentence in re.split(SENTENCE_END + r"\s+", entry.content or ""):
             if "night" in sentence:
                 stays += [(m.group("place"), int(m.group("n"))) for m in _STAY.finditer(sentence)]
     if len(stays) < 2:

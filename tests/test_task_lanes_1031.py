@@ -21,7 +21,7 @@ def _js(name: str) -> str:
 
 
 def test_the_lane_table():
-    for kind in ("generation", "ai-call", "model-info", "transcription", "ocr", "run"):
+    for kind in ("generation", "ai-call", "model-info", "transcription", "ocr", "run", "code-run"):
         assert jobruns.lane_of(kind) == "user", kind
     for kind in ("backup", "reindex", "import", "maintenance", "job-ocr", "autonomous", ""):
         assert jobruns.lane_of(kind) == "background", kind
