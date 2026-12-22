@@ -21,7 +21,6 @@ from tessellate.ai import (
 )
 from tessellate.core import deps
 from tessellate.core.config import user_now
-from tessellate.core.database import Document
 from tessellate.entry import manager, private_space
 from tessellate.search import search_manager
 from tessellate.repo import memberships
@@ -357,7 +356,7 @@ def _context_notes(session: Session, found: _Found, attached: list, attached_doc
 
 def _texts(rows: list) -> list[str]:
     """The words of what is attached: a note, a document, or a file's or a map's row."""
-    return [row["content"] if isinstance(row, dict) else f"{row.title} {row.content}" if isinstance(row, Document) else manager.readable_content(row) for row in rows]
+    return [row["content"] if isinstance(row, dict) else manager.readable_content(row) if hasattr(row, "is_board") else f"{row.title} {row.content}" for row in rows]
 
 
 def _retrieve_ranked(session: Session, question: str, found: "_Found", attached: list, attached_notes_only: bool, as_of: "date | None", locale: str | None, composed: bool = False, held: list | None = None, widen: int = 0) -> None:

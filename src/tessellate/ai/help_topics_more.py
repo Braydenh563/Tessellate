@@ -1,5 +1,4 @@
-"""The Guide's reference, part two: every Settings section, the companion, the
-faces, and the app's layout, plus how each entry is laid out as an answer.
+"""The Guide's reference, part two: every Settings section, the companion, the faces, the app's layout, each as an answer.
 
 INBOX 430 (the owner): "expand the help content massively, covering every
 tab, setting and feature", after the Guide told him the corner companion was

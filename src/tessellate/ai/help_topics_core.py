@@ -1407,9 +1407,7 @@ for _topic in HELP_TOPICS:
         k for k in _KEYWORDS_ADD.get(_topic["id"], ()) if k not in _topic["keywords"]
     )
 
-HELP_TOPICS.extend(MID_TOPICS)
-
-HELP_TOPICS.extend(TAIL_TOPICS)
+HELP_TOPICS.extend([*MID_TOPICS, *TAIL_TOPICS])
 
 
 #: **Every Settings section, the companion, the faces and the app's layout**

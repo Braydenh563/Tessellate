@@ -116,7 +116,7 @@ function noteRowFile(entry) {
   return attached ? { name: attached.filename || "", url: `/files/${attached.id}` } : null;
 }
 
-function miniEntryList(body, entries, emptyText, emptyAction = null) {
+function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = null) {
   if (!entries.length) {
     if (emptyText) dashEmpty(body, emptyText, emptyAction);
     return;
@@ -132,8 +132,9 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
     //: A private note is "Private note" outside its own row and editor (Library, Connections, the graph; L-general-464).
     //: `previewBlocks`: a table's cells read "a · b", never its pipes.
     //: A list's items stay apart on the one line, as a table's cells do ("Book the crane Send the plan" ran together).
+    //: A picture's own markup is not words: the thumbnail shows it, and its alt read "Fern|360|left" (2026-12-22).
     const raw = entry.is_private ? "Private note" : previewBlocks(stripFrontmatter(entry.content || "").replace(/\[\[([^[\]]{1,120})\]\]/g, "$1"))
-      .replace(/([^\s.:;,!?])[ \t]*\n(?=[ \t]*(?:[-*+]|\d+\.)[ \t])/g, "$1 ·\n");
+      .replace(/!\[[^\]\n]{0,300}\]\([^)\n]{1,500}\)/g, "").replace(/([^\s.:;,!?])[ \t]*\n(?=[ \t]*(?:[-*+]|\d+\.)[ \t])/g, "$1 ·\n");
     const image = !entry.is_private && noteRowImage(entry);
     if (image) {
       li.classList.add("dash-has-thumb");
@@ -147,6 +148,12 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
     const file = !image && !entry.is_private && noteRowFile(entry);
     const textEl = document.createElement("span");
     textEl.className = "dash-list-text";
+    if (whenOf) {
+      const when = document.createElement("span");
+      when.className = "dash-list-when";
+      when.textContent = whenOf(entry);
+      textEl.appendChild(when);
+    }
     // Block syntax first. renderInlineMarkdown is exactly that, INLINE, so a
     // note beginning "# Groceries" rendered the hash as literal text, which is
     // the reported "markdown still isn't rendering" on these widgets: the bold
@@ -160,7 +167,8 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
     //: A task's box goes with its bullet (L-world-class-178: "- [ ] email Sam" read "[ ] email Sam").
     const flat = raw.replace(/^\s*(?:#{1,6}\s+|>\s?|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+\.\s+)/gm, "").trim();
     const split = flat.indexOf("\n");
-    const heading = (split === -1 ? flat : flat.slice(0, split)).trim().replace(/ ·$/, "");
+    const heading = (split === -1 ? flat : flat.slice(0, split)).trim().replace(/ ·$/, "")
+      || ((FIRST_MD_IMAGE.exec(entry.content || "") || [])[1] || "").split("|")[0]; // only a picture: its own name
     const rest = split === -1 ? "" : flat.slice(split + 1).replace(/\s+/g, " ").trim();
 
     if (heading) {

@@ -108,7 +108,7 @@
     if (!RUFF.ready) {
       if (Date.now() - RUFF.asked < 30000) return false;
       RUFF.asked = Date.now();
-      const body = await apiJson("/extras", { silent: true }).catch(() => null);
+      const body = await apiJson("/extras?sizes=false", { silent: true }).catch(() => null);
       RUFF.ready = Boolean(body?.extras?.find((e) => e.id === "ruff")?.installed);
       if (!RUFF.ready) return false;
     }

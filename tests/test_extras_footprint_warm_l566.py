@@ -45,3 +45,46 @@ def test_launch_starts_the_warm_up_on_a_thread(monkeypatch) -> None:
     monkeypatch.setattr(app_module.jobs, "thread", lambda name, target, stop=None: started.append(name))
     app_module._warm_extras_footprints()
     assert started == ["extras-footprints"]
+
+
+def test_a_notice_never_waits_for_the_walk(monkeypatch) -> None:
+    """The owner's log, 2026-12-22: `GET /extras` 3.1 s of server time ten seconds after launch, for a notice that
+    only asks whether a package is here."""
+    monkeypatch.setattr(extras, "_footprints", {})
+    monkeypatch.setattr(extras, "is_installed", lambda extra: True)
+    monkeypatch.setattr(extras, "_read_footprint", lambda extra: (_ for _ in ()).throw(AssertionError("walked")))
+    rows = extras.status(sizes=False)
+    assert all(row["installed"] and row["version"] == "" for row in rows)
+    assert extras._footprints == {}, "nothing half-read is kept"
+
+
+def test_the_screens_that_only_ask_what_is_here_leave_the_sizes_out() -> None:
+    from tests._app_js import JS_DIR
+
+    whole = [path.name for path in JS_DIR.glob("*.js") if 'apiJson("/extras"' in path.read_text(encoding="utf-8")]
+    assert whole == ["settings-packages.js"], "only the Packages screen shows a version and a size"
+
+
+def test_two_askers_walk_a_package_once(monkeypatch) -> None:
+    import threading
+
+    reads: list[str] = []
+    inside, go = threading.Event(), threading.Event()
+
+    def read(extra):
+        reads.append(extra.id)
+        inside.set()
+        go.wait(5)
+        return ("1.0", 1)
+
+    monkeypatch.setattr(extras, "_footprints", {})
+    monkeypatch.setattr(extras, "_read_footprint", read)
+    first = threading.Thread(target=extras.footprint, args=(extras.EXTRAS[0],))
+    second = threading.Thread(target=extras.footprint, args=(extras.EXTRAS[0],))
+    first.start()
+    inside.wait(5)
+    second.start()
+    go.set()
+    first.join(5)
+    second.join(5)
+    assert reads == [extras.EXTRAS[0].id]

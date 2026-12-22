@@ -614,7 +614,7 @@ function isRenderableUrl(url) {
 //: five shapes for the same idea (an inline thumbnail with a round x, a file
 //: card with a save button, a bare thumbnail, two chips stretched to its
 //: height), and the edit form's picture card was the one in the report: a
-//: name cut to "Gary The Moss Mons...", three unlabelled glyphs under it, no
+//: name cut to "The long moss na...", three unlabelled glyphs under it, no
 //: kind, no size, no open, no download, no rename.
 //:
 //: Now: a tile (the picture, or the kind's glyph on a tint), the whole name

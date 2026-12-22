@@ -531,9 +531,11 @@ async function renderDashSubmessage() {
   else if (composed) bits.push(["notes", composed]);
   else if (stats && !space) bits.push(["notes", `You have ${nounCount(n, "note")}`]);
   //: One count for every surface that says it (ai/due_summary.py, audit 2 G3).
-  const counted = dashGlanceFacts({ reminders, goals }).find((f) => f.id === "due");
-  if (counted.today + counted.overdue) bits.push(["reminders", counted.say]);
-  else if (counted.later) bits.push(["reminders", `${nounCount(counted.later, "reminder")} coming up`]);
+  const dueBit = (counted) => {
+    if (counted.today + counted.overdue) bits.push(["reminders", counted.say]);
+    else if (counted.later) bits.push(["reminders", `${nounCount(counted.later, "reminder")} coming up`]);
+  };
+  dueBit(dashGlanceFacts({ reminders, goals }).find((f) => f.id === "due"));
   if (stats && stats.per_day) {
     const streak = dashStreak(stats.per_day);
     if (streak > 1) bits.push(["streak", `${streak}-day capture streak`]);

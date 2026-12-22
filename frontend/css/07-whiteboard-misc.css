@@ -2095,6 +2095,12 @@ dialog[data-panel-moved]::backdrop {
 /* A non-image attachment's file chip, appended after the title/preview text
    - `.chip` alone would stretch to the column's full width inside
    `.dash-list-text`'s flex column, which reads wrong for a pill. */
+/* When a resurfaced note was written ("3 months ago"), over its title: a quiet word, not a box on a line of its own. */
+.dash-list-when {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
 .dash-list-file-chip {
   align-self: flex-start;
   margin-top: var(--space-1);
@@ -11672,8 +11678,7 @@ h3.wb-sidebar-title {
 .wb-outline-tree {
   flex: 1 1 auto;
   min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow-y: auto; /* the section round it contains the wheel; `contain` here too stopped a short list's */
   margin: 0;
   padding: 0;
 }

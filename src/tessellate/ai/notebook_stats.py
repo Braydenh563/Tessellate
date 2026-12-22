@@ -1244,14 +1244,9 @@ def _left_out(session: Session) -> dict:
     return {"private": private, "archived": archived}
 
 
-#: **One pass over the live notes, kept until a note moves** (perf3 1031). The
-#: words, the distinct tags and the month each note was made in cost 100 to
-#: 150 ms per 2,000 notes (every note read and counted), and the Statistics
-#: page asked again on every open. Held per (database, space, zone) against a
-#: fingerprint of the live notes read by one aggregate query: how many, the
-#: sum of their ids, the newest `updated_at` (which any write to a note moves)
-#: and the total length of the text and tags. A note made, edited, binned,
-#: archived or made private changes at least one of them.
+#: **One pass over the live notes, kept until a note moves** (perf3 1031): the words, distinct tags and months cost 100
+#: to 150 ms per 2,000 notes, asked again on every open. Held per (database, space, zone) against a fingerprint read by
+#: one aggregate query: how many, the sum of their ids, the newest `updated_at` and the total length of text and tags.
 _PASS_CACHE: dict[tuple, tuple[tuple, int, int, Counter]] = {}
 _PASS_CACHE_MAX = 8
 
@@ -1504,10 +1499,8 @@ _COUNT_RULES = (
     (lambda t: _asks(t, _COUNT, _TAG_WORDS), _tag_count),
     (lambda t: _asks(t, _COUNT, _CATEGORY_WORDS), _category_count),
 )
-#: "When is the history essay due and how many words" is about one essay,
-#: not the notebook (audit 1028 E15): the notebook's word count answered it.
-#: A "the" or "my" before anything but the notebook or a span of time names a
-#: thing, and the question goes on to the notes.
+#: "When is the history essay due and how many words" is about one essay, not the notebook (audit 1028 E15):
+#: a "the" or "my" before anything but the notebook or a span of time names a thing, and the question goes on to the notes.
 _A_THING = re.compile(r"\b(?:the|my|this|that) (?!notes?\b|notebook\b|words?\b|whole\b|entire\b|(?:past |last |previous )?(?:day|week|month|year)s?\b)[a-z]")
 
 
@@ -1515,9 +1508,7 @@ def _names_a_thing(text: str) -> bool:
     return bool(_A_THING.search(text))
 
 
-#: Added with the spelling pass, because "improve" was the other half of the
-#: same request: each is a question about the collection, not about any note
-#: in it, which retrieval answers badly.
+#: Questions about the collection, not any note in it, which retrieval answers badly.
 _MOST_ABOUT = (r"\b(?:write|wrote|written|writing)\b", r"\bmost\b", r"\babout\b")
 _LATER_RULES = (
     (lambda t: _asks(t, _COUNT, r"\bdocuments?\b"), _document_count),
@@ -1525,8 +1516,7 @@ _LATER_RULES = (
     (lambda t: _asks(t, r"orphan|unlinked|not linked|no links"), _orphans),
     (lambda t: _asks(t, r"when do i|busiest|most active|what time|which day") and not re.search(r"\breminders?\b", t), _busiest),  # "what time is my rent reminder" is that reminder's
     (lambda t: _asks(t, *_MOST_ABOUT), _top_subjects),
-    #: "what are the main themes in my notes" asks the same, not for the word "themes" (L-chat-485).
-    #: Only when the notes are named: a bare "what are my main themes" is the notebook's overview (z17).
+    #: The same question when the notes are named (L-chat-485); a bare "what are my main themes" is the overview (z17).
     (lambda t: _asks(t, r"\b(?:main|common|recurring|biggest|key) (?:themes|topics|subjects)\b", r"\bnotes\b"), _top_subjects),
     #: "most common topics" with no notes named is the same question (L-chat-716); "main themes" alone stays the overview (z17).
     (lambda t: _asks(t, r"\b(?:most|top|commonest) (?:common |frequent |popular )?(?:topics|subjects|themes)\b|\bmost (?:common|frequent|popular) (?:topics|subjects|themes)\b"), _top_subjects),

@@ -18,16 +18,17 @@ router = APIRouter(tags=["settings"])
 
 
 @router.get("/extras")
-def list_extras() -> dict:
+def list_extras(sizes: bool = True) -> dict:
     """What can be installed, and what already is.
 
     The install itself reports through /tasks like every other background job,
-    so this is only the catalogue and the current state.
+    so this is only the catalogue and the current state. `sizes=false` leaves
+    out what each weighs, for a notice that only asks whether one is here.
     """
     state = extras.current()
     bulk = extras.bulk_status()
     return {
-        "extras": extras.status(),
+        "extras": extras.status(sizes),
         "bundles": extras.bundles(),
         #: A bulk action is running between two of its packages too, when
         #: `state` is idle for a moment: the screen keeps polling through it.

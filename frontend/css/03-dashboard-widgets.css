@@ -2113,8 +2113,7 @@ header#top-bar select,
 /* An opened long note stops at a token height and scrolls (L-general-467); short notes never scroll. */
 #entry-list .entry-content.entry-long:not(.entry-clamped) {
   max-height: 70dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow-y: auto; /* no `contain`: a note opened to less than the cap has nothing to scroll, and held the wheel */
 }
 
 #entry-list:not(.is-rows) .entry-more {
@@ -3280,6 +3279,12 @@ button.answer-figure-open {
   padding-inline: 0;
 }
 
+/* The column is the page's, the words keep a line a person reads: 930px of it held 115 characters (the owner,
+   2026-12-22: "at full width??"). Tables, code, cards and the foot still take the column. */
+#chat-messages > .msg.assistant .bubble-answer > :is(p, ul, ol, blockquote, h3, h4, h5, h6) {
+  max-width: 46rem;
+}
+
 #chat-messages > .msg.is-generating::before {
   left: calc(var(--space-2) * -1);
   top: 0;
@@ -4350,15 +4355,6 @@ button.answer-figure-open {
    card from 101px to 211px, twice a full one. */
 .dash-body > .empty-state {
   padding: var(--space-3) 0;
-}
-
-/* --- On this day -------------------------------------------------------------
-   The stamp is the point of the row: "two years ago" is what makes the note
-   worth reading, so it leads rather than trailing off the end. */
-.dash-onthisday-when {
-  flex: none;
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
 }
 
 /* --- Writing pace ------------------------------------------------------------

@@ -68,7 +68,7 @@
  "chat-list.js::loadConversationList#0": 30,
  "chat-list.js::replaySavedAssistantMessage#0": 40,
  "chat-turn-after.js::paint#0": 43,
- "chat-turn.js::chatTurnPayload#0": 47,
+ "chat-turn.js::chatTurnPayload#0": 45,
  "citation-peek.js::kindPeekSource#0": 34,
  "citation-peek.js::openCitationPeek#0": 32,
  "code-colour.js::codeColourParser#0": 26,

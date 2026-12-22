@@ -485,7 +485,7 @@ function docRunnable(type) {
 //: reload.
 async function docRunPythonReady() {
   if (typeof apiJson !== "function") return false;
-  const body = await apiJson("/extras", { silent: true }).catch(() => null);
+  const body = await apiJson("/extras?sizes=false", { silent: true }).catch(() => null);
   return Boolean(body?.extras?.find((e) => e.id === "pyodide")?.installed);
 }
 

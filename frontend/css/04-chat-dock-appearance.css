@@ -482,15 +482,28 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   overflow: hidden;
 }
 
-/* New chat, a row of the list's width whose words start where the chats'
-   titles do. */
+/* New chat stands on the search field's own box: one width, one left edge, one icon column, and a face that says it is
+   pressed. As a bare accent line it read as a link floating over the field (the owner, 2026-12-22). */
 #chat-sidebar .chat-new-row {
   flex: none;
   width: 100%;
   min-height: max(var(--control-h), var(--target-min));
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
   justify-content: flex-start;
-  padding-inline: var(--space-4);
+  padding-inline: var(--space-2);
+  border-color: var(--border);
+  background: var(--ghost-btn-bg);
+  color: var(--ink);
+}
+
+#chat-sidebar .chat-new-row > .ph {
+  margin: 0;
+  font-size: 1.15em;
+  color: var(--accent);
+}
+
+#chat-sidebar .chat-new-row:hover {
+  background: var(--accent-soft);
 }
 
 /* **The sort is a head control, not a field under the head** (INBOX 578,

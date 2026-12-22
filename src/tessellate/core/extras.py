@@ -570,6 +570,7 @@ _bulk = BulkState()
 #: anything runs, so it is read once and forgotten whenever an install or a
 #: removal ends (`_forget_footprints`).
 _footprints: dict[str, tuple[str, int | None]] = {}
+_footprint_lock = threading.RLock()
 
 
 def is_installed(extra: Extra) -> bool:
@@ -602,15 +603,16 @@ def is_installed(extra: Extra) -> bool:
     return found
 
 
-def status() -> list[dict]:
+def status(sizes: bool = True) -> list[dict]:
     """Every extra, with whether it is installed and whether it is installing,
-    and once installed its version and the size of its own files."""
+    and once installed its version and the size of its own files. A screen that
+    only asks "is it here" passes `sizes=False`: just after launch the walk
+    behind them is still running, and the answer waited 3.1 s for it."""
     rows = []
     for extra in EXTRAS:
         row = _status_row(extra)
-        version, disk = footprint(extra) if row["installed"] else ("", None)
-        row["version"] = version
-        row["disk_bytes"] = disk
+        found = (footprint(extra) if sizes else _footprints.get(extra.id)) if row["installed"] else None
+        row["version"], row["disk_bytes"] = found or ("", None)
         row["bundles"] = [bundle.id for bundle in BUNDLES if extra.id in bundle.extras]
         #: Waiting its turn in a bulk action, so the row can say so rather
         #: than offering an Install that would be refused.
@@ -622,6 +624,7 @@ def status() -> list[dict]:
 
 
 def _status_row(extra: Extra) -> dict:
+    installed, locked = is_installed(extra), removal_locked(extra)
     return {
         "id": extra.id,
         "label": extra.label,
@@ -629,22 +632,22 @@ def _status_row(extra: Extra) -> dict:
         "size": extra.size,
         #: The OCR caveat explains how the program gets installed; once it
         #: can read, it is noise under a green "Installed".
-        "caveat": "" if extra.id == "ocr" and is_installed(extra) else extra.caveat,
+        "caveat": "" if extra.id == "ocr" and installed else extra.caveat,
         "unavailable": unavailable_reason(extra),
         #: No build for this computer, which waiting will not change (the
         #: chip says "Not for this computer", not "Not ready yet").
         "no_build": _no_build(extra),
         #: Whether Settings may offer Remove: a packaged build is its own
         #: desktop window, so that one is kept (INBOX 904 B27).
-        "removable": not removal_locked(extra),
-        "locked": removal_locked(extra),
+        "removable": not locked,
+        "locked": locked,
         "packages": list(extra.packages),
         "kind": extra.kind,
         "licence": extra.licence,
         #: Where a download comes from, for the confirm dialog ("pypi.org"
         #: for pip, which is what pip reaches by default).
         "source": extra_downloads.source(extra) if extra.kind == "download" else "pypi.org",
-        "installed": is_installed(extra),
+        "installed": installed,
         "installing": _state.running and _state.extra_id == extra.id,
         "step": _state.step if _state.running and _state.extra_id == extra.id else "",
         "fraction": _state.fraction if _state.running and _state.extra_id == extra.id else None,
@@ -664,23 +667,23 @@ def footprint(extra: Extra) -> tuple[str, int | None]:
     """(version, bytes on disk) of an installed extra, or ("", None).
 
     A pip extra is read from its packages' own metadata: the version of the
-    first package it names (the one the label is about), and the size its
-    RECORD files list for every package it names, never their dependencies,
-    the same line `_run_uninstall` draws: fastembed is a few hundred
-    kilobytes, and the ONNX Runtime it pulled in belongs to whoever else uses it.
+    first package it names (the one the label is about), and the size its RECORD files list for every package it
+    names, never their dependencies, the same line `_run_uninstall` draws: fastembed is a few hundred kilobytes, and
+    the ONNX Runtime it pulled in belongs to whoever else uses it.
     A packaged build reads its own folder (`frozen_extras_dir`). A download
     extra is its pinned version and its folder.
     """
-    cached = _footprints.get(extra.id)
-    if cached is not None:
-        return cached
-    try:
-        found = _read_footprint(extra)
-    except Exception:  # noqa: BLE001  # a status row must never fail on odd metadata
-        _logger.debug("couldn't read the footprint of %s", extra.id, exc_info=True)
-        found = ("", None)
-    _footprints[extra.id] = found
-    return found
+    if extra.id in _footprints:
+        return _footprints[extra.id]
+    #: One walk, whoever asks: the first request after launch used to walk the same files as the warm-up beside it.
+    with _footprint_lock:
+        if extra.id not in _footprints:
+            try:
+                _footprints[extra.id] = _read_footprint(extra)
+            except Exception:  # noqa: BLE001  # a status row must never fail on odd metadata
+                _logger.debug("couldn't read the footprint of %s", extra.id, exc_info=True)
+                _footprints[extra.id] = ("", None)
+        return _footprints[extra.id]
 
 
 def _found_distributions(wanted: list[str], target) -> dict:  # noqa: ANN001
@@ -723,10 +726,8 @@ def _read_footprint(extra: Extra) -> tuple[str, int | None]:
 
 
 def installed_bytes() -> int:
-    """What the installed extras weigh together, from their own files only
-    (the same line `footprint` draws), for the storage breakdown. Reads the
-    cache the Packages screen fills, so it costs one metadata walk the first
-    time and nothing after."""
+    """What the installed extras weigh together, from their own files only (the same line `footprint` draws), for the
+    storage breakdown. Reads the cache the Packages screen fills: one metadata walk the first time, nothing after."""
     total = 0
     for extra in EXTRAS:
         try:

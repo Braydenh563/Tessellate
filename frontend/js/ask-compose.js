@@ -270,11 +270,7 @@
       }
       line(`ph:check-circle ${summary}`, row);
     };
-    //: A typed yes ran the step on the server; the page applies the theme it named, once (a restored card already did).
-    if (event.done && !restored) applyThemeSteps(event.steps, event);
-    if (event.done && !restored) chatOpenActTarget(event.open); // a typed yes made it; a reopened chat does not
-    if (event.done || event.state === "done") done(event.summary || event.label, event.undo, event.steps, Boolean(event.done), restored && !event.fresh);
-    else {
+    const ask = () => {
       const notice = document.createElement("p");
       notice.className = "muted";
       notice.textContent = event.notice;
@@ -302,11 +298,16 @@
         card.replaceChildren(notice, ...(itemList ? [itemList] : []), row);
       } else line(`ph:warning ${event.label}`, notice, ...(itemList ? [itemList] : []), row);
       //: Its notice says to ask again; two dead buttons said it could still be pressed.
-      if (event.state === "expired") return void (row.remove(), holder.appendChild(card));
+      if (event.state === "expired") return void row.remove();
       //: Open until Confirm settles it (`done` clears this) or Cancel replaces the card; the page tells the server (`chatHistoryToSend`).
       card.dataset.pendingAct = card.dataset.askedAct = event.label || "";
       card.consentId = event.consent_id || ""; // the server holds what a typed yes runs (`chatHistoryToSend`)
-    }
+    };
+    //: A typed yes ran the step on the server; the page applies the theme it named, once (a restored card already did).
+    if (event.done && !restored) applyThemeSteps(event.steps, event);
+    if (event.done && !restored) chatOpenActTarget(event.open); // a typed yes made it; a reopened chat does not
+    if (event.done || event.state === "done") done(event.summary || event.label, event.undo, event.steps, Boolean(event.done), restored && !event.fresh);
+    else ask();
     if (card.childElementCount) holder.appendChild(card);
     chatScrollToEnd();
   }

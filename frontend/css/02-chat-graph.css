@@ -3948,7 +3948,8 @@ details[open] > .fold-summary::after {
   /* A long list of web pages scrolls inside the bubble instead of stretching it (L730, decision 37). */
   max-height: min(24rem, 55vh);
   overflow-y: auto;
-  overscroll-behavior: contain;
+  /* Never `contain` in a transcript: the browser applies it to a box with nothing to scroll too, so a wheel over three
+     cards moved nothing at all (the owner, 2026-12-22). */
 }
 /* **A link the AI wrote on a line of its own** (CHAT_PLAN.md decision 12).
    The source card's recipe, deliberately: this is the same object (something

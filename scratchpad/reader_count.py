@@ -33,6 +33,12 @@ ALLOWED = {"src/tessellate/ai/recognise.py", "src/tessellate/ai/recognise_window
 # Hand verdicts, 2026-10-10 (Brief 64), for the files the scan finds. A new file
 # in the scan with no verdict prints "unjudged": judge it, then add it here.
 VERDICT = {
+    "src/tessellate/ai/act_synonyms.py": 'not a reader: `_AT_A_TIME` and `_WITH_SOMEONE` are masks that tell an event ("schedule lunch with Priya on Thursday") from a filing word; no word becomes a value, recognise reads the day and the time',
+    "src/tessellate/ai/composer_carry.py": 'not a reader: `_MONEY`, `_ANY_DATE` and `_CALENDAR` are masks that tell a line naming a date or an amount and keep "her tomorrow" a person; no word becomes a value, recognise reads the window',
+    "src/tessellate/ai/composer_tidy.py": 'not a reader: `_CALENDAR` and `_DAY_MONTH` are a mask that finds a day or month name to write with its capital; no word becomes a value',
+    "src/tessellate/ai/guide_lead.py": 'not a reader: its "what is on Friday" pattern is a mask that hands a question about the notebook to the notes; no word becomes a value, recognise reads the window',
+    "src/tessellate/ai/set_acts.py": 'not a reader: `_WINDOW_LEAD` and `_REMINDER_SET` are masks that cut the window off "cancel all reminders for tomorrow"; the cut words are read by recognise',
+    "src/tessellate/ai/surface_acts.py": 'not a reader: `_REMEMBER_ME` is a mask that tells what is so of the person from something they did; no word becomes a value',
     "src/tessellate/ai/kept_numbers.py": "not a reader: `_FILLER`, `_ADVICE` and `_COUNTER` are stop lists of words that never name a kept number; times, units and dates are read by recognise_units, recognise and recognise_windows",
     "src/tessellate/ai/ask_shape.py": "not a reader: `_RATE` is a mask that finds the sentence of a note that says how often ('every 12 hours'), which is quoted as written; it turns no word into a date, window or quantity",
     "src/tessellate/ai/composer_day_said.py": "not a reader: split from composer_digest_sentences.py; weekday names and time words for writing a date and saying the person's own words back; its patterns mask words already said and no word becomes a date, relative days are read by recognise",

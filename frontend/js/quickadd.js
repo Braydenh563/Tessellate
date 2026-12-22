@@ -340,8 +340,7 @@
     if (allOn && typeof own.recurring === "string" && qaRecurring(own.recurring)) slots.recurring = qaRecurring(own.recurring);
     quickAddAttach.edit?.apply(state, slots);
     if (slots.date && !slots.range && state.surface === "timeline") slots.range = { start: slots.date, end: slots.date };
-    //: The words with the read spans taken out, end first so the offsets stay true; the reading's own title when it gives one.
-    //: A joining word left hanging where a span was cut ("pay rent on the") goes with it.
+    //: The words less the read spans (end first, offsets stay true) and any joining word left hanging ("pay rent on the"), or the reading's own title.
     //: Overlapping spans ("every friday" and "friday at 4pm") are cut as one.
     const runs = [];
     for (const span of cut.filter((x) => x.start >= 0).sort((x, y) => x.start - y.start)) {
