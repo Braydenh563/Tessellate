@@ -140,9 +140,10 @@ PATHS_ONLY = {
     "entry/manager_purge.py::empty_recycle_bin": "deletes",
     "entry/manager_purge.py::purge_entries": "deletes",
     "entry/manager_purge.py::purge_expired_deleted": "deletes",
-    "entry/sync_extras_apply.py::board": "withdraws (deletes)",
+    "entry/sync_extras_apply.py::_shut_board": "withdraws (deletes)",
     "entry/sync_extras_apply.py::remove_file": "deletes",
     "entry/sync_segments.py::withdraw": "deletes",
+    "entry/sync_segments.py::_purge_copy": "deletes",
 }
 
 #: Writes plain bytes from a thread or an import that has no key; the next
