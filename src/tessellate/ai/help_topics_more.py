@@ -41,7 +41,7 @@ MORE_TOPICS: list[dict] = [
             "transcribing (on) stops Whisper writing words into the quiet around "
             "a clip; Dictation language skips the guess; Words to expect lists "
             "names and terms it should spell your way. Embedding models lists "
-            "the built-in models on this machine, each downloaded once and kept; "
+            "the built-in models: one comes with the app, the rest are downloaded once and kept; "
             "which one search uses is chosen in Settings, Search and index. "
             "LanguageTool, a second grammar checker (252 MB), needs Java already installed and runs only while you write."
         ),
@@ -682,34 +682,21 @@ MORE_TOPICS: list[dict] = [
             "lock screen timers", "show reminders on the lock screen",
         ),
         "body": (
-            "The Clock is one window for timers, a stopwatch and alarms. Chat opens "
-            "it for \"set a timer for 25 minutes\". Open it from the command palette (Ctrl+K): Start a timer, Start a "
-            "stopwatch or Set an alarm, or from the \"/\" menu in Chat, or by "
-            "pressing the timer chip in the status bar, which opens the panel "
-            "and never stops the clock. Type a length in the palette, such as "
-            "timer 10 minutes, 90s timer or countdown 2h, and Enter starts it. "
-            "Drag its title bar to move it or its corner to resize it. "
-            "Timer: press 5, 10, 15, 25 or 45 minutes, or type a length (10, "
-            "90s, 1h30m or 1:30) and press Start. Several timers can run at "
-            "once, each with Pause, Resume, Reset and Stop in the Running list "
-            "(a stopped one comes back with Undo), and they survive a reload. "
-            "When one runs out it says so, notifies and chimes (Sound at the "
-            "end turns the chime off). Stopwatch: Start counts up, Lap writes "
-            "down the time so far and the lap, Pause holds it and Reset puts it "
-            "back to its start. Alarm: pick a time and a label and press Set "
-            "alarm; it makes an ordinary reminder, today or tomorrow. The "
-            "Dashboard's Clock widget (Customise, Widgets) draws the same tabs "
-            "on the page, over the same running clocks; the Stopwatch widget "
-            "is the stopwatch alone (Start, Pause, Lap, Reset, with the laps "
-            "listed) and the Alarm widget is the alarm alone (a time and a label, kept as a reminder). The "
-            "Dashboard's Focus timer is a separate ring timer: 5, 15, 25, 50 or "
-            "60 minutes, or type any length from 1 to 180 (minus and plus step "
-            "one minute below 10 and five above), a chime at the end, Breaks, "
-            "and the minutes focused today. While the app is locked nothing is "
-            "announced; a timer that ran out speaks after you unlock. Settings, "
-            "Account & security, Show timers and reminders on the lock screen "
-            "(off by default) lists timers and the next few reminders by "
-            "title and time, except private notes', never a note's text."
+            "The Clock is one window for timers, a stopwatch and alarms. Open it from the command palette (Ctrl+K): Start a timer, "
+            "Start a stopwatch or Set an alarm; or ask Chat to \"set a timer for 25 minutes\", or press the timer chip in the "
+            "status bar, which never stops the clock. The palette also takes a length, such as timer 10 minutes or 90s timer. "
+            "Timer: press 5 to 45 minutes, or type a length (10, 90s, 1h30m, 1:30) and a name, then Start. Each card has Pause or "
+            "Resume, +1 min, Reset and a cross that stops it; several run at once and survive a reload. A finished one notifies and "
+            "chimes (Sound at the end turns that off) and offers Restart, +1 min and Dismiss. Stopwatch: Start, Lap (split and "
+            "total, fastest and slowest named), Pause and Reset. Space starts and pauses, L laps, R resets. Alarm: a time, a label "
+            "and repeat days (none rings once), then Set alarm. Each row has an on/off switch, when it next rings, Edit, Delete, "
+            "and while ringing Snooze 10 min and Dismiss. An alarm is an ordinary reminder, and its changes undo. The Dashboard's "
+            "Clock widget (Customise, Widgets) draws the same tabs; the Stopwatch and Alarm widgets are one tab each. The "
+            "Dashboard's Focus timer is a separate ring: 5, 15, 25, 50 or 60 minutes, or any length from 1 to 180 (minus and plus "
+            "step one minute below 10 and five above), a chime, Breaks, and today's focused minutes. While the app is locked "
+            "nothing is announced; a timer that ran out speaks after you unlock. Settings, Account & security, Show timers and "
+            "reminders on the lock screen (off by default) lists timers and the next few reminders by title and time, except "
+            "private notes', never a note's text."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
     },
@@ -1244,7 +1231,7 @@ TOPIC_META: dict[str, dict] = {
     "note-outbox": {"title": "Saving while the server is away", "path": "Notes tab, above Capture"},
     "attachments": {"title": "Pictures and files in a note", "path": "Capture, or a note being edited"},
     "chat-attach-cards": {"title": "Notes and files attached to a chat message", "path": "Chat, above the box and above a sent message"}, "pinned-chat-context": {"title": "Keeping a note in every chat", "path": "Notes tab, a note's three-dot menu, Atlas"},
-    "chat-model-picker": {"title": "Choosing the model for a box", "path": "Chat, Ask and Writing, beside the mode buttons"},
+    "chat-model-picker": {"title": "Choosing the model for a box", "path": "Chat, the gear under the box; Ask and Writing, beside the box"},
     "chat-list": {"title": "Finding and sorting your saved chats", "path": "Chat tab, the Chats list"},
     "queued-messages": {"title": "Messages that wait their turn", "path": "Chat, the popup agent or the Guide, the box while a reply is written"},
     "filing": {"title": "How a note is filed", "path": "A note's card, beside its category"},
@@ -1326,7 +1313,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Models and the AI", (
         "models", "what-is-atlas", "model-downloads", "model-bench", "tools-setting", "mcp-links", "mcp-outside", "review-queue", "model-blind", "llama-engine", "autonomous", "websearch", "assistant-browser", "searxng",
-        "search-index", "search-wording-rerank", "search-engine-moved", "packages", "package-models", "spelling-packs",
+        "search-index", "search-wording-rerank", "search-engine-moved", "packages", "app-packages", "package-models", "spelling-packs",
     )),
     ("Privacy and your data", (
         "privacy", "security", "private-note", "encryption", "lock", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",

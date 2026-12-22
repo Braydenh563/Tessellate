@@ -381,7 +381,9 @@
     name.type = "button";
     name.title = "Sort the view by this column";
     name.setAttribute("aria-description", "Sort the view by this column: A to Z, Z to A, then the file's own order");
-    name.append(el("span", "csv-grid-sort-name", colLabel(c)));
+    //: The letter, as a spreadsheet's: the header row right under it has the names, and they were on screen twice.
+    name.append(el("span", "csv-grid-sort-name", colName(c)));
+    name.setAttribute("aria-label", `${colName(c)}, ${colLabel(c)}`);
     if (sort?.c === c) {
       const arrow = el("i", `ph ${sort.dir === 1 ? "ph-arrow-up" : "ph-arrow-down"} ph-lead`);
       arrow.setAttribute("aria-hidden", "true");
@@ -623,8 +625,14 @@
     actions.append(
       barButton("ph-rows-plus-bottom", "Add row", "Add a blank row below this one", () => structural(ops.addRow(state.model, here().r, true), { r: here().r + 1, c: here().c, added: true })),
       barButton("ph-columns-plus-right", "Add column", "Add an empty column to the right of this one", () => structural(ops.addColumn(state.model, here().c + 1), { r: here().r, c: here().c + 1 })),
-      barButton("ph-trash", "Delete row", "Delete this row (Undo brings it back)", () => structural(ops.deleteRow(state.model, here().r), { r: Math.min(here().r, state.model.rows.length - 2), c: here().c }, "Row deleted.")),
-      barButton("ph-trash", "Delete column", "Delete this column (Undo brings it back)", () => structural(ops.deleteColumn(state.model, here().c), { r: here().r, c: Math.min(here().c, columns(state.model) - 2) }, "Column deleted.")),
+      //: The deletes are rows of a menu: six buttons in a line gave them the weight of Add, and a phone drew two identical bins.
+      kebabMenu(
+        [
+          { label: "Delete row", title: "Delete this row (Undo brings it back)", danger: true, run: () => structural(ops.deleteRow(state.model, here().r), { r: Math.min(here().r, state.model.rows.length - 2), c: here().c }, "Row deleted.") },
+          { label: "Delete column", title: "Delete this column (Undo brings it back)", danger: true, run: () => structural(ops.deleteColumn(state.model, here().c), { r: here().r, c: Math.min(here().c, columns(state.model) - 2) }, "Column deleted.") },
+        ],
+        "More for this cell",
+      ),
     );
     //: Two toggles of the view: whether row 1 is the header (kept for this document) and the row of filter boxes.
     state.bar.header = barButton("ph-text-h", "Header row", "Treat row 1 as the header: it stays on top when the view is sorted or filtered", () => {

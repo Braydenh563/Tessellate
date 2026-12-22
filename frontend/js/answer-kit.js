@@ -390,6 +390,12 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     };
     return msg.saving ? void msg.saving.push(send) : send();
   };
+  //: The turn is saved: what waited goes out, and a card pressed from here on is saved at once.
+  chatHistoryToSend.saved = (msg) => {
+    const waiting = msg.saving || [];
+    msg.saving = null;
+    for (const send of waiting) send();
+  };
 
   // The persona name to label assistant bubbles with (falls back to "Assistant").
   function assistantLabel() {
@@ -496,7 +502,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     const row = document.createElement("div");
     row.className = "msg-meta muted";
     //: 0. Stopped, first (W1).
-    if (stopped) row.appendChild(metaItem("Stopped"));
+    if (stopped) row.appendChild(metaItem("Stopped", { kind: "stopped" }));
 
     // 1. What it cost. First, because it is the only field anyone looks for
     //    while actually using the app.

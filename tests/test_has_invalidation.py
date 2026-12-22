@@ -27,7 +27,7 @@ CSS = sorted((ROOT / "frontend" / "css").glob("*.css"))
 
 #: Selectors with a `:has()` before a rightmost compound that names no class
 #: or id. Only ever lowered.
-CEILING = 9
+CEILING = 8
 
 
 def _split_top(text: str, sep: str) -> list[str]:

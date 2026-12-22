@@ -236,7 +236,7 @@ I_LISTS = [
     ("/categories", r"Uni.*Hobbies|Hobbies.*Uni"),
     ("list my categories", r"Uni.*Hobbies.*Personal"),
     ("what categories do I have", r"Uni.*Hobbies.*Personal"),
-    ("how many notes per category", r"Uni.*Hobbies.*Personal"),
+    ("how many notes per category", r"Uni \(\d+\).*Hobbies \(\d+\).*Personal \(\d+\)"),
     ("what's still to do", r"^(?!.*newest notes).*tram pass.*notebook"),
     ("what's due", r"essay"),
     ("list my reminders", r"Hand in the essay"),

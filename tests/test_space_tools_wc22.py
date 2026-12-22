@@ -91,9 +91,10 @@ def test_the_move_offers_to_bring_the_linked_notes():
 def test_the_space_menu_exports_every_space():
     """Source text: the menu is built in the page from live spaces; this pins that its export item covers them all."""
     menu = app_js_text().split("function spaceMenuOption(", 1)[1].split("\n}\n", 1)[0]
-    assert "Export ${name}" in menu
+    # Design pass 1222: the row is a verb in the space's own kebab, whose name carries the space.
+    assert "Export as a zip" in menu and "`Actions for ${name}`" in menu
     #: Not only the deletable ones: the default space is a space too.
-    assert menu.index("Export ${name}") < menu.index("if (deletable)")
+    assert menu.index("Export as a zip") < menu.index("if (deletable)")
     #: One way to export a space (L-world-class-923): the menu row runs the zip export Edit space uses.
     assert 'privateSpaces("export", id)' in menu
     private = (JS / "private-spaces.js").read_text(encoding="utf-8")

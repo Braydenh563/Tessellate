@@ -22,7 +22,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import realise, recognise, study
+from tessellate.ai import realise, recognise, recognise_units, study
 
 #: The word a slot question asks with: what is asked for, never the thing asked about. "What room?" after
 #: the mid sem is the mid sem's room, not a search for a note holding "room".
@@ -223,11 +223,7 @@ def _cost(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) -
 
 
 def _long(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) -> str | None:
-    def length(sentence: str) -> str:
-        found = re.search(r"\bfor (?P<length>\d+ (?:nights?|days?|weeks?|months?|hours?|minutes?))\b", sentence, re.I)
-        return found["length"] if found else ""
-
-    return _first_sentence(notes, subject, length)
+    return _first_sentence(notes, subject, recognise_units.stay_length)
 
 
 # --- what a verb says -------------------------------------------------------------------------------

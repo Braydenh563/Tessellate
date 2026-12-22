@@ -236,8 +236,8 @@
   docPrintExtraControls.formats = DOC_PRINT_FORMATS;
 
   //: The three controls the print dialog adds under "Page numbers and the title": a different first page,
-  //: mirrored odd and even pages and the number format. `change` repaints the dialog's sheet. They are dead
-  //: while the numbers are off or the browser cannot draw them, which `refresh` re-reads.
+  //: mirrored odd and even pages and the number format. `change` repaints the dialog's sheet. They are gone
+  //: while the numbers are off or the browser cannot draw them, which `refresh` re-reads: three dead rows said nothing.
   function docPrintExtraControls(setup, change) {
     const live = () => setup.numbers && docPrintMarginBoxes();
     const check = (key, words, hint) => {
@@ -269,11 +269,16 @@
     select.value = setup.numberFormat;
     select.addEventListener("change", () => { setup.numberFormat = select.value; change(); });
     row.append(name, select);
+    const node = document.createElement("div");
+    node.className = "doc-print-extras";
+    //: With the numbers, so a format with no pages (HTML, Markdown) does not ask how to number them.
+    node.dataset.key = "numbers";
+    node.append(row, first.label, mirror.label);
     const refresh = () => {
-      for (const control of [first.box, mirror.box, select]) control.disabled = !live();
+      node.hidden = !live();
     };
     refresh();
-    return { nodes: [first.label, mirror.label, row], refresh };
+    return { node, refresh };
   }
 
   function docApplyPrintSetup(setup = docPrintSetupRead(), title = currentDoc?.title || "") {

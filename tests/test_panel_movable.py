@@ -488,10 +488,12 @@ def test_the_free_area_asks_what_the_panel_draws_above() -> None:
 
 def test_the_switch_for_remembering_panels_is_findable_from_the_panel_and_the_palette() -> None:
     """INBOX 1505, the owner asked for a switch that already existed: the
-    "Put back" row of a head's position menu names it, the row carries the words people use for
+    "Remember places and sizes" row of a head's position menu is it and names it, the row carries the words people use for
     it (`data-synonyms`, so "remember panel" and "panel position" find it in
     Find anything), and the Guide topic names it."""
-    assert "Settings, Appearance stops remembering" in EDGES.read_text(encoding="utf-8")
+    edges = EDGES.read_text(encoding="utf-8")
+    assert "Remember places and sizes" in edges and "Also in Settings, Appearance" in edges
+    assert 'prefs.set("panel-pos"' in edges
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     row = html[html.index('id="panel-restore-row"') : html.index('id="panel-restore-row"') + 400]
     synonyms = re.search(r'data-synonyms="([^"]*)"', row)

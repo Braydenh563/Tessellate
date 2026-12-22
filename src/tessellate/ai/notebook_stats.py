@@ -521,7 +521,7 @@ def _notes_per_category(session: Session) -> StatAnswer:
     if not rows:
         return StatAnswer("categories", "None of your notes are filed in a category yet.")
     total = stats_ranked.total_notes(session)
-    return StatAnswer("categories", f"Notes per category: {_plural(len(rows), 'category')} hold {total} notes, {rows[0][0]} the most with {rows[0][1]}.",
+    return StatAnswer("categories", f"Notes per category: {stats_ranked.each(list(rows))}.",
                       stats_ranked.ranked(session, "category", list(rows), total))
 
 

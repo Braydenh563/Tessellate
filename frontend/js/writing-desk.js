@@ -383,6 +383,7 @@
       opener.classList.add("split-button-caret");
       setLabel(opener, "ph:caret-down");
       opener.title = "More ways to save";
+      opener.disabled = !$("draft-text").value.trim(); // `updateDraftCount` keeps it after this
       opener.setAttribute("aria-label", "More ways to save: as a draft");
     }
     slot.replaceChildren(wrap);

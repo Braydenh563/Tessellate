@@ -3336,7 +3336,6 @@ def test_a_segmented_track_is_rounded_by_the_table() -> None:
 #: is the selector as it is written, the value is why it earns the shape.
 PILL_CONTROLS = {
     # Dots on a square box (a `::before`, not a control): the pill radius draws the circle.
-    ".agent-steps:has(>:nth-child(2))>.tool-chip::before": "the step dot on a tool chip, a square box",
     ".entry-meta.note-meta>.chip.category::before": "the category dot on a note's chip, a square box",
     ".timeline-row-meta>.chip.category::before": "the category dot on a timeline row, a square box",
     ".icon-btn": "a round icon button is a circle, not a pill",
@@ -3348,7 +3347,7 @@ PILL_CONTROLS = {
     ".dock-fab": "the floating action button",
     ".chat-dock-controls select": "the chat composer's row is pills (the radius table)",
     ".chat-dock-controls>.chat-tool-group>button": "the chat composer's row is pills",
-    ".chat-dock-controls .note-picker>button": "the note picker moved into that row at 390 (phone-shell.js), beside #attach-image (L441)",
+    ".chat-dock-bar>.note-picker>button": "Attach, the first control of the chat composer's row (L441)",
     ".chat-dock-controls .chat-dock-more>button": "the chat composer's row is pills",
     ".chat-dock-controls .chat-voice-pill": "the chat composer's row is pills (L-ui-modernisation-537)",
     ".chat-dock-controls .seg": "the chat composer's row is pills",
@@ -4912,7 +4911,7 @@ def test_the_chat_sidebar_head_is_one_quiet_row():
     (a filled 81px "+ New" in the head and a 144px "Recent" sort field alone
     on a row under it). The Notes sidebar's shape: the title, then quiet icon
     controls in the one head row. The sort and grouping are one `kebabMenu`
-    (`#chat-sidebar-view`, chat-order.js), New chat a ghost icon button, so the tab's one
+    (`#chat-sidebar-view`, chat-order.js), New chat a quiet labelled row under them, so the tab's one
     filled action stays Send; and the row under the head is the list.
     `scratchpad/ui-sweeps/gl1005.js PART=chathead` measures it."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -4926,7 +4925,10 @@ def test_the_chat_sidebar_head_is_one_quiet_row():
     #: The sort became a `kebabMenu` that also groups (chat-order.js, L-world-class-180): its slot, not a native select.
     assert 'id="chat-sidebar-view"' in head and "<select" not in head
     new = re.search(r'<button id="chat-new"[^>]*>', head).group(0)
-    assert 'class="ghost small icon-only"' in new and 'aria-label="New chat"' in new
+    # In words on a row of the list's width (2026-12-22: the third of four 15px glyphs was found by hovering
+    # each), and still quiet, so Send stays the tab's one filled action.
+    assert 'class="ghost chat-new-row"' in new and "New chat</button>" in head
+    assert "chat-new" not in head[: head.index('id="chat-sidebar-view"')] and head.index("</span>") < head.index('id="chat-new"')
     assert head.rstrip().endswith("</div>")
     text = "\n".join(p.read_text(encoding="utf-8") for p in CSS)
     # The old field-under-the-head rule (a 9rem floor) is gone, not overridden.
@@ -6404,7 +6406,8 @@ def test_a_long_list_is_typed_to_through_the_one_recipe() -> None:
     assert 'field.className = "search-field list-filter hidden"' in body
     assert 'event.key === "Escape"' in body and "list-filter-empty" in body
     wiring = frontend_text("reveal-targets.js")
-    assert "listFilter(list, { label: \"Filter shortcuts\" })" in wiring.split("function buildShortcutList", 1)[1][:4000]
+    # `rows` since 2026-12-22: the sets' headings are not rows to filter.
+    assert "listFilter(list, { label: \"Filter shortcuts\", rows: " in wiring.split("function buildShortcutList", 1)[1][:4000]
     spaces = (ROOT / "frontend" / "js" / "spaces-find.js").read_text(encoding="utf-8")
     assert "listFilter(menu," in spaces.split("function renderSpaceMenu", 1)[1][:3000]
     found = set()
@@ -7364,7 +7367,7 @@ def test_a_text_field_beside_a_button_is_one_row_at_one_control_height():
     assert ".row.field-row > input" in names and ".row.field-row > button" in names and ".select-opener" in names
     padding = next(body for sel, body in _rules(css) if sel.strip() == ".row.field-row > input")
     assert "padding-block: 0" in padding
-    tools = frontend_text("utility-tools.js")
+    tools = frontend_text("clock-panel.js")
     assert 'clockEl("form", "row field-row clock-length")' in tools
 
 
@@ -7667,6 +7670,7 @@ BORDERLESS_ICON_LED = {
     r"\.disclosure-row": "a disclosure: its caret leads",
     r"\.tour-row|\.doc-template-choice": "a whole row or tile is the target, its icon leads",
     r"\.graph-link-peek-notes": "a list row in the peek, its note's icon leads",
+    r"\.chat-dock-more-panel": "a row of the composer's options panel, an icon each",
 }
 
 
@@ -7977,13 +7981,13 @@ def test_a_panel_fold_is_a_full_width_row_closed_as_open():
     for name, sel, body in every:
         for one in sel.split(","):
             one = one.strip()
-            if one.endswith((".fold-summary", ".agent-step-group-summary", ".chat-sources-summary")) and "[open]" not in one:
+            if one.endswith((".fold-summary", ".chat-sources-summary")) and "[open]" not in one:
                 m = re.search(r"(?<![-\w])(?:max-)?width\s*:\s*([^;]+)", body)
                 assert not m or m.group(1).strip() in {"100%", "auto"}, (name, one, m.group(0))
     chat = (ROOT / "frontend/css/02-chat-graph.css").read_text(encoding="utf-8")
     assert re.search(r"\.chat-sources-summary::before\s*\{\s*order:\s*1;\s*margin-inline-start:\s*auto", chat)
     disclosure = (ROOT / "frontend/css/02-chat-graph.css").read_text(encoding="utf-8")
-    assert ":is(.fold-summary, .agent-step-group-summary)::after" in disclosure
+    assert ".fold-summary::after" in disclosure
     for name, sel, body in every:
         if "[open] > .fold-summary" in sel and ".thinking-fold" in sel + ".thinking-fold":
             assert "width: auto" not in body, (name, sel, "an open-only width means closed differs")
@@ -9829,9 +9833,47 @@ def test_a_checklist_is_one_component_on_goals_and_tasks_l2782():
     assert "list-add" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
 
 
+def test_a_clock_card_is_worded_equal_buttons_with_stop_apart():
+    """DESIGN.md, "A clock, a timer or an alarm" (the owner, 2026-12-22): the buttons were four bare
+    icons, each alone at the left of a wide column. A press on a clock says its word, the buttons of a
+    card share one row in equal columns at a finger's height, and the cross that stops the clock is in
+    the card's head, not in that row."""
+    js = frontend_text("clock-panel.js")
+    css = (ROOT / "frontend" / "css" / "utilities-lazy.css").read_text(encoding="utf-8")
+    bare = re.findall(r'smallButton\("(ph:[\w-]+)"', js)
+    assert bare == ["ph:x"], f"an icon-only press in the Clock: {bare}"
+    head = js.split("function clockHead(", 1)[1].split("\n  }\n", 1)[0]
+    assert 'smallButton("ph:x", "Stop", onRemove)' in head
+    assert not re.search(r"clockActions\([^)]*\bremove\b", js)
+    row = next(body for sel, body in _rules(css) if sel.strip() == ".clock-actions")
+    assert "grid-auto-columns: minmax(0, 1fr)" in row
+    button = next(body for sel, body in _rules(css) if sel.strip() == ".clock-actions > button")
+    assert "min-height: max(2.75rem, 44px)" in button
+    assert 'clockEl("table", "clock-laps")' in js and '"Fastest" ? "ph-lightning" : "ph-hourglass"' in js
+    #: Two or more timers are short cards, their buttons quiet and in columns that hold still when a word changes.
+    assert "const compact = items.size > 1;" in js and 'main.classList.toggle("ghost", compact)' in js
+    short = next(body for sel, body in _rules(css) if sel.strip() == ".is-timer.is-compact > .clock-actions")
+    assert "grid-auto-columns: 4.5rem" in short
+
+
 def test_a_form_in_an_answer_is_the_form_card():
     """L-chat-2239: a chat form is drawn from a spec with `.field`, as text, and only ever by ask-form.js."""
     js = (ROOT / "frontend" / "js" / "ask-form.js").read_text(encoding="utf-8")
     assert 'className = "field"' in js and "tool-confirm chat-form" in js
     assert "innerHTML" not in js and "insertAdjacentHTML" not in js
     assert 'lazyScript("/js/ask-form.js")' in (ROOT / "frontend" / "js" / "ask-compose.js").read_text(encoding="utf-8")
+
+
+def test_a_filing_field_wears_its_label_above_its_row() -> None:
+    """Capture's labels sat in a loose left column with their controls wrapped raggedly under them (design pass,
+    2026-12-22). Each `.capture-field` is a label, then one row, and the label names what is under it."""
+    page = (ROOT / "frontend" / "surfaces" / "notes.html").read_text(encoding="utf-8")
+    fields = re.findall(r'<div class="capture-field(?: [^"]*)?"([^>]*)>\s*<(label|span)([^>]*)>[^<]+</\2>\s*<div class="capture-field-row', page)
+    assert len(fields) == len(re.findall(r'class="capture-field[ "]', page)) == 3
+    for field, tag, label in fields:
+        assert "capture-field-label" in label
+        if tag == "label":
+            assert 'for="' in label
+        else:
+            named = re.search(r'id="([^"]+)"', label).group(1)
+            assert 'role="group"' in field and f'aria-labelledby="{named}"' in field

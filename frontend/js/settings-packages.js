@@ -185,7 +185,7 @@
   function packagesRowKey(extra, body) {
     const { step, fraction, ...rest } = extra;
     const item = packagesUi.bulkSeen && !body.bulk?.running ? (body.bulk?.items || []).find((row) => row.id === extra.id) : null;
-    return JSON.stringify([rest, Boolean(body.running), item]);
+    return JSON.stringify([rest, Boolean(body.running), Boolean(body.offline_lock), item]);
   }
 
   //: A download knows its bytes, so its bar is a real fraction (0 to 1, from
@@ -277,6 +277,9 @@
   //: What a package can have done to it now, for the bar and the bundles.
   function packagesCan(extra, action) {
     if (extra.installing || extra.queued) return false;
+    //: What came with the app is not installed or fetched in bulk: only a copy
+    //: the person fetched themselves can go (LEDGER 2900).
+    if (extra.bundled && action !== "uninstall") return false;
     if (action === "install") return !extra.installed && !extra.unavailable;
     if (action === "reinstall") return extra.installed && !extra.unavailable;
     //: The packaged app keeps its own desktop window (INBOX 904 B27).
@@ -336,7 +339,7 @@
                 //: navigate scroll me to them"): the bundle's first package
                 //: row, centred, its tick focused, and a line saying how many.
                 run: async () => {
-                  const picked = members.filter((extra) => !extra.unavailable || extra.installed);
+                  const picked = members.filter((extra) => (!extra.unavailable || extra.installed) && (!extra.bundled || extra.own_copy));
                   for (const extra of picked) packagesUi.selected.add(extra.id);
                   await renderExtras();
                   const row = picked.length ? document.getElementById(`extra-row-${picked[0].id}`) : null;
@@ -427,6 +430,7 @@
   //: the row, and there are none.
   function packagesPick(extra) {
     if (extra.unavailable && !extra.installed) return null;
+    if (extra.bundled && !extra.own_copy) return null;
     const pick = document.createElement("input");
     pick.type = "checkbox";
     pick.className = "extras-pick select-check";
@@ -451,6 +455,17 @@
     summary.textContent = "Details";
     more.append(summary);
     return more;
+  }
+
+  //: On this computer: installed, or part of the app (even turned off).
+  const packagesHere = (extra) => Boolean(extra.installed || extra.bundled);
+
+  // A chip beside the name says the state; "Installed" means it works (the
+  // OCR row counts the Tesseract program too, core/extras.py).
+  function packagesHereChip(extra) {
+    if (extra.off) return chip("ph:minus-circle Turned off", "item-label");
+    if (extra.bundled) return chip("ph:check-circle Comes with the app", "item-label is-ok");
+    return chip("ph:check-circle Installed", "item-label is-ok");
   }
 
   function packagesRow(extra, body) {
@@ -498,10 +513,8 @@
       //: Waiting its turn in a bulk action: said beside the name, with no
       //: button, since one would only be refused.
       title.appendChild(chip("ph:hourglass-medium Waiting", "item-label"));
-    } else if (extra.installed) {
-      // A chip beside the name says the state; "Installed" means it works (the
-      // OCR row counts the Tesseract program too, core/extras.py).
-      title.appendChild(chip("ph:check-circle Installed", "item-label is-ok"));
+    } else if (packagesHere(extra)) {
+      title.appendChild(packagesHereChip(extra));
       actions.appendChild(packagesRowMenu(extra, body));
     } else if (extra.unavailable) {
       //: No Install at all on a row that cannot be installed (L-ui-modernisation-411, the owner: a chip and an
@@ -530,7 +543,7 @@
     //: what it will cost to fetch.
     const meta = document.createElement("p");
     meta.className = "muted extras-meta";
-    const facts = extra.installed
+    const facts = packagesHere(extra)
       ? [extra.packages.join(", "), extra.version ? `version ${extra.version}` : "", extra.disk_bytes ? `${formatFileSize(extra.disk_bytes)} on disk` : ""]
       : [extra.packages.join(", "), extra.size];
     meta.textContent = [...facts, extra.licence].filter(Boolean).join(" · ");
@@ -575,6 +588,11 @@
   //: rather than a button. A library nothing calls has nothing to fix, so its
   //: Reinstall says why rather than running.
   function packagesRowMenu(extra, body) {
+    const items = extra.bundled ? packagesBundledItems(extra, body) : packagesInstalledItems(extra, body);
+    return kebabMenu(items, `More for ${extra.label}`, { vertical: true });
+  }
+
+  function packagesInstalledItems(extra, body) {
     const busy = "Wait for the install in hand to finish.";
     const items = [
       {
@@ -596,7 +614,59 @@
         run: () => (body.running ? toast(busy, "info") : packagesRemoveOne(extra)),
       });
     }
-    return kebabMenu(items, `More for ${extra.label}`, { vertical: true });
+    return items;
+  }
+
+  //: The ⋮ of a row that came with the app (LEDGER 2900): on or off, a newer
+  //: version when asked, another one instead, and a copy of the person's own.
+  function packagesBundledItems(extra, body) {
+    const item = (label, reason, run, more = {}) => ({
+      label,
+      disabled: Boolean(reason),
+      title: reason,
+      run: () => (reason ? toast(reason, "info") : run()),
+      ...more,
+    });
+    const busy = body.running ? "Wait for the install in hand to finish." : "";
+    const locked = body.offline_lock ? "The Offline lock is on. Turn it off in Settings, Privacy." : "";
+    const items = [
+      extra.off
+        ? item("ph:power Turn on", "", () => packagesSwitchBundled(extra, true))
+        : item("ph:power Turn off", "", () => packagesSwitchBundled(extra, false)),
+      item("ph:cloud-check Check for a newer version", locked || busy, () => packagesCheckNewer(extra)),
+    ];
+    if (extra.id === "semantic") items.push(item("ph:swap Choose another model", "", () => openSettingsModal("searchindex")));
+    if (extra.kind === "download") items.push(item("ph:arrow-clockwise Download again", locked || busy, () => packagesReinstallOne(extra)));
+    if (extra.own_copy) items.push(item("ph:trash Remove your own copy", busy, () => packagesRemoveOne(extra), { danger: true }));
+    return items;
+  }
+
+  async function packagesSwitchBundled(extra, on) {
+    const set = async (value) => {
+      const result = await apiJson(`/extras/${extra.id}/bundled`, { method: "POST", body: JSON.stringify({ on: value }) });
+      renderExtras();
+      return result;
+    };
+    const done = await set(on).catch((e) => void toast(e.message, true));
+    if (done) offerUndo(`${on ? "Turn on" : "Turn off"} ${extra.short_label || extra.label}`, done.message, () => set(!on), () => set(on));
+  }
+
+  //: The one place this screen asks whether there is a newer version, and only
+  //: from its menu row. The answer is a sentence; taking it is a second press.
+  async function packagesCheckNewer(extra) {
+    const path = `/extras/${extra.id}/newer`;
+    const found = await apiJson(path).catch((e) => void toast(e.message, true));
+    if (!found) return;
+    if (found.newer !== "model") {
+      if (found.newer === "app") toastAction(found.message, "Open updates", () => openSettingsModal("about"), { record: false });
+      else toast(found.message, "info");
+      return;
+    }
+    const ok = await confirmDialog(
+      `${found.message}\n\nIt is checked before it is used, and the one that came with the app stays. Your notes don't need indexing again.`,
+      { confirmLabel: "Download" }
+    );
+    if (ok) await packagesPost(`/extras/${extra.id}/newer`);
   }
 
   async function packagesInstallOne(extra) {

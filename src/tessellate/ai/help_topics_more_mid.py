@@ -148,8 +148,8 @@ MID_TOPICS.extend(
                 "search models", "model for the chat tab", "switch the model", "which model",
             ),
             "body": (
-                "The model picker beside the Chat, Ask and Writing boxes opens with a "
-                "search, then Pinned and Recent models, then one row per source "
+                "The model picker (in Chat, the gear under the box, or the model's name in the "
+                "header; in Ask and Writing, beside the box) opens with a search, then Pinned and Recent models, then one row per source "
                 "with its count (On this computer, 4 models): press a row to fold "
                 "or open it. Every model has a pin that lifts it to the top. The "
                 "arrows move, Enter chooses (in the search, the first match) and "
@@ -165,7 +165,7 @@ MID_TOPICS.extend(
                 "group chats", "group my chats", "tidy my chats", "fork tree", "forks of a chat", "branch icon",
             ),
             "body": (
-                "The Chats list beside the chat shows your latest saved chats. "
+                "The Chats list beside the chat shows your latest saved chats, under New chat. "
                 "The search box above it finds a chat by its title or by anything "
                 "said in it and lists up to 32 matches. The sort and group button beside it sorts by Recent, "
                 "Oldest, Name or Most messages, groups by day or week or shows One list, and "
@@ -1060,8 +1060,8 @@ MID_TOPICS.extend(
                 "on this computer; Settings, Appearance, Panels open where you left "
                 "them, is the switch (off, every panel opens in the middle), and "
                 "the window button in a head (Panel position) opens a menu: dock "
-                "left, right or bottom, fill the window, or put back in the "
-                "middle, as a double-click on the head does. A "
+                "left, right or bottom, fill the window, put back in the "
+                "middle, as a double-click on the head does, or turn remembering off. A "
                 "double-click on the corner mark puts only the size back. "
                 "Drag the head to a screen edge to dock it: a faint outline shows "
                 "the zone, and letting go fills it (the left or right half, the "
@@ -1282,7 +1282,7 @@ MID_TOPICS.extend(
                 "greyed and the line beside it goes there), and input() (prompt() in JS) reads its "
                 "lines from the panel's Input box. HTML, CSS (over a sample page), "
                 "SVG and a p5.js sketch (New from a template, p5.js sketch) show as "
-                "a page, and a CSV or TSV as a read-only table (Run, the first 500 rows); Grid edits a CSV or TSV as cells (see the CSV grid topic; Add and Delete row and column; Ctrl+Z undoes); Live in the panel refreshes it as you type (the panel's buttons are icons: point at one for its name). A file of "
+                "a page, and a CSV or TSV as a read-only table (Preview, the first 500 rows); Grid edits a CSV or TSV as cells (see the CSV grid topic; Add and Delete row and column; Ctrl+Z undoes); Live in the panel refreshes it as you type (the panel's buttons are icons: point at one for its name). A file of "
                 "tests (describe, it and expect in JavaScript or TypeScript; "
                 "unittest or test_ functions in Python) runs its tests, each "
                 "listed with its time and a failure underlined on its line; Run "
@@ -1307,7 +1307,8 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Grid edits a CSV or TSV as cells: Tab and the arrows move, Enter goes down, "
-                "Add and Delete row and column act on the cell you are in, and Ctrl+Z undoes. "
+                "Add and Delete row and column act on the cell you are in (Delete is in the "
+                "bar's ⋯ menu), and Ctrl+Z undoes. "
                 "A column's name sorts the view (A to Z, Z to A, then the file's own order) "
                 "and never changes the file; the column's ⋯ menu has Sort the file, which "
                 "rewrites the rows and can be undone. Filters adds a box under each name that "
@@ -1382,8 +1383,8 @@ MID_TOPICS.extend(
                 "links to Settings. Explain, Write tests, Refactor and the selection "
                 "bar's Ask row (Ctrl+J) stay on screen, disabled, and a press says why. "
                 "The Snippets tab lists the "
-                "built-in library and your own snippets, this file's language "
-                "first (Show every language for the rest); the search matches "
+                "built-in library and your own snippets: Yours first, then this file's "
+                "language (Show every language for the rest); the search matches "
                 "names, tags and languages, and #io matches the tag io. A row "
                 "inserts at the caret, or drag a row into the text and it lands where a "
                 "bar shows; one Ctrl+Z takes it out; built-in rows "

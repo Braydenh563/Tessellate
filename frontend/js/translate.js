@@ -87,7 +87,7 @@
 
   async function translateCaught(caught) {
     await ensureModule("utilities");
-    const { text, whole } = utilitySelectedText(caught);
+    const { text, whole } = utilityOps.selectedText(caught);
     if (!text.trim()) {
       toast("Select a passage in a note, a document or a reading, then choose Translate this.", "info");
       return;

@@ -44,6 +44,15 @@
   border-color: var(--ghost-btn-border-hover);
 }
 
+/* In the composer the offer is a line of quiet text: Send is the card's one
+   framed action. */
+.chat-dock .ai-offline-split > .split-button-main,
+.chat-dock .ai-offline-split .menu-wrap > .split-button-caret {
+  border-color: transparent;
+  background: none;
+  font-size: var(--text-sm);
+}
+
 /* In a dashboard card the action sits under the words. */
 #dash-grid .ai-offline-note > .ai-offline-split {
   grid-area: 2 / 2 / 3 / 3;
@@ -58,7 +67,9 @@
 }
 
 @media (max-width: 599.98px) {
-  .ai-offline-note > .ai-offline-split {
+  /* `.notice` too: without it the rule above won and the button sat centred
+     under words that start at the left. */
+  .ai-offline-note.notice > .ai-offline-split {
     grid-area: 2 / 2 / 3 / 3;
     justify-self: start;
     margin-inline-start: 0;
