@@ -6,7 +6,7 @@ from tests._app_js import app_js_text
 def test_the_welcome_says_what_works_without_a_model():
     js = app_js_text()
     # The first note has nothing to be filed by, so the promise starts at a few (blind test 2026-12-22).
-    assert "Once there are a few, it files new ones by their words." in js
+    assert "After a few, it files them by their words." in js
     assert "an AI on your computer files your thoughts" not in js
 
 

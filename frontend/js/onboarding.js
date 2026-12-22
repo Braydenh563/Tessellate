@@ -17,7 +17,7 @@
     //: The setup screen before this one already said Welcome to Tessellate (2026-12-22), and that the notes stay
     //: here: the card says neither twice. What goes online is under its question, for whoever asks it.
     title: "Your notebook is ready",
-    text: "Write notes and ask about them. Once there are a few, it files new ones by their words.",
+    text: "Write notes and ask about them. After a few, it files them by their words.",
     kept: "Your notes stay on this computer. Only model downloads, web search and the update check use the internet. Web search and the update check stay off until you turn them on.",
   };
   const onboardingRun = { name: null, keyless: false };

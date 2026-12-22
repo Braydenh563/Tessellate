@@ -35,6 +35,13 @@
   margin-bottom: var(--space-3);
 }
 
+/* Both paths in view at 320: the second was cut 19 px short. */
+@media (max-width: 599.98px) {
+  .lock-forgot-kinds button {
+    padding-inline: var(--space-2);
+  }
+}
+
 .lock-forgot-pane input {
   width: 100%;
 }

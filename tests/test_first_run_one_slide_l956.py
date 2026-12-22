@@ -12,7 +12,7 @@ def test_the_welcome_is_one_card_with_no_model_text():
     js = frontend_text("onboarding.js")
     for gone in ("ONBOARDING_SLIDES", "loadOnboardingDiagnostics", "renderOnboardingActions", "onboardingBack", "Pull a model"):
         assert gone not in js
-    assert "files your notes by their words" in js and "Your notes live at" in js and "/storage" in js
+    assert "files them by their words" in js and "Your notes live at" in js and "/storage" in js
     html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
     assert "onboarding-dots" not in html and "onboarding-back" not in html
 

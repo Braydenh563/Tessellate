@@ -46,7 +46,7 @@ def test_the_forgot_card_is_a_dialog_so_tab_stays_in_it():
     tag = _html().split('id="lock-forgot-card"', 1)[1].split(">", 1)[0]
     assert 'role="dialog"' in tag and 'aria-modal="true"' in tag
     #: A popup chooses a kind with the tab strip (its chosen pill also read 4.32:1 in dark).
-    assert 'class="tabs-line popup-kinds lock-forgot-kinds" role="tablist"' in _html()
+    assert 'class="tabs-line popup-kinds lock-forgot-kinds" id="lock-forgot-kinds" role="tablist"' in _html()
 
 
 def test_the_key_shown_once_has_no_window_controls():
