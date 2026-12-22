@@ -157,7 +157,7 @@ _OPENINGS = (
     (re.compile(r"\b(?:change|switch|pick|choose|set)\b.{0,15}\bpersona\b", re.I), "personas", r"Pick one"),
     (re.compile(r"\bthinking words\b", re.I), "personas", r"Each persona also has thinking words"),
     (re.compile(r"\b(?:leaves?|leaving|leave|sent|sends?)\b.{0,12}\b(?:my|this|the) (?:computer|machine|device)\b", re.I), "privacy", r"The app binds"),
-    (re.compile(r"\bwhat happens\b.{0,15}\b(?:no|without a|without any) (?:model|ai)\b", re.I), "troubleshooting", r"Everything except"),
+    (re.compile(r"\bwhat happens\b.{0,15}\b(?:no|without a|without any) (?:model|ai)\b", re.I), "troubleshooting", r"With no model"),
     (re.compile(r"\b(?:can|does|do|will)\b.{0,12}\b(?:read|see|access|know)\b.{0,12}\b(?:my|the|all my) (?:notes|notebook)\b", re.I), "ask-chat", r'"Ask your notebook"'),
 )
 _OFF = re.compile(r"\b(?:turn|switch|shut|get rid of|disable|hide|stop)\b.{0,10}\boff\b|\b(?:turn off|switch off|disable|hide|get rid of)\b", re.I)
@@ -215,8 +215,10 @@ def _subject_lead(subject: str, topics: list[dict], by_id: dict[str, dict], titl
 def lead_for(question: str, tab: str | None, topics: list[dict], by_id: dict[str, dict], title_of) -> Led | None:  # noqa: ANN001
     """The lead the rules above choose for `question` over the matched
     `topics`, or None to leave the ranked pick alone."""
-    from tessellate.ai import guide_intent
+    from tessellate.ai import guide_intent, guide_table
 
+    if row := guide_table.lead(question, topics, help_sentences):
+        return Led(topics, row[0], steps=False, extra=row[1])
     if guide_intent.read(question) == guide_intent.PAGE:
         first = _sentences(topics[0])
         return Led(topics, _first_clause(first[0])) if first else None
@@ -236,6 +238,9 @@ _MINE = (
     re.compile(r"^\W*what(?:'s| is| are) (?:on )?my (?:notes?|reminders?|tasks?|to[- ]?do list|list|agenda|schedule|day|week|calendar)\b", re.I),
     re.compile(r"^\W*(?:show|list|give|see|open)\b.{0,8}\bmy (?:notes?|reminders?|tasks?|to[- ]?do list|agenda|schedule)\b", re.I),
     re.compile(r"^\W*what (?:tasks|reminders|notes|meetings|appointments) do (?:i|we) have\b", re.I),
+    #: A day's plans are the notebook's ("what is on Friday?", audit 1222).
+    re.compile(r"^\W*(?:what(?:'s| is| have i got)|what do i have)(?: happening)? on (?:(?:next|this) )?"
+               r"(?:today|tomorrow|tonight|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b\W*$", re.I),
     re.compile(r"^\W*do (?:i|we) have (?:any |a |an )?(?:reminders?|notes?|tasks?|appointments?|meetings?|deadlines?|exams?)\b", re.I),
 )
 
@@ -272,7 +277,10 @@ def yes_no(question: str) -> tuple[str, list[str]] | None:
     comes from; the words are the help text's own."""
     text = " ".join((question or "").split())
     if _NEEDS_MODEL.search(text):
-        return "No. Everything except Chat, drafting and skills works without one, and Notes, Ask answers from your notes.", ["models", "troubleshooting"]
+        return (
+            "No. With no model, Ask and Chat still answer from your notes; drafting, the skills marked needs a model "
+            "and Agent mode without the Needle extra wait for one."
+        ), ["models", "troubleshooting"]
     #: "how much space does it use" asks about the disk, not the price (L-chat-38).
     if _COST.search(text) and not _SIZE.search(text):
         return (

@@ -306,7 +306,8 @@ HELP_TOPICS: list[dict] = [
             "shows lines, characters and the language instead; past 200 lines the "
             "caret's place adds a percent through. The type button lists file types; Markdown is rich text, "
             "a .mmd diagram opens beside its picture (Library, Diagrams). Search "
-            'documents reads a time window: "harbor last week".'
+            "documents reads a time window: \"harbor last week\". A note has no PDF export of its own: "
+            "press Select, then More, Write a document, and download that as PDF."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -538,12 +539,12 @@ HELP_TOPICS: list[dict] = [
         #: said "g then a letter" until INBOX 410: the chord had been "m" for
         #: months, and the guide was the one place still teaching the old key.
         "body": (
-            "The first Tab offers Skip to the list. The category list is one Tab stop: "
+            "The category list is one Tab stop: "
             "arrows, Home and End walk it, the right arrow reaches a row's menu. "
             "Press ? for the full list; Settings, Keyboard shortcuts rebinds any of "
             "them (press its keys, marked with a pencil, then the new ones; the field "
             "above the list finds one), and on a Mac "
-            "Cmd works in place of Ctrl. Everywhere: Ctrl+K "
+            "Cmd works in place of Ctrl. The first Tab offers Skip to the list. Everywhere: Ctrl+K "
             "the command palette, Ctrl+P find anything, Ctrl+F find on this "
             "page (in a note you are editing, that note), / jump to search (the chat box on Chat), Ctrl+Z undo, "
             "Ctrl+Shift+Z redo (on a phone, More then Commands opens the "
@@ -616,7 +617,10 @@ HELP_TOPICS: list[dict] = [
             "model answer short simple questions in Chat and Ask while the chat "
             "model keeps the long or involved ones; it needs two or more chat "
             "models installed, and a model you pick for a feature or with "
-            "Regenerate with always wins."
+            "Regenerate with always wins. There is no single switch that turns Atlas off: a model is "
+            "used only while one is connected and running, so stop your model server and answers come "
+            "from your notes instead. To keep a model connected but leave plain Ask off it, set Who "
+            "answers plain Ask here to Quoted from your notes."
         ),
         "badge": {"label": "Models", "section": "models"},
     },
@@ -748,16 +752,18 @@ HELP_TOPICS: list[dict] = [
             "internet, and with no model connected it still answers from your notes. "
             "Private notes and their attached files are encrypted at rest with a key derived from your "
             "unlock password. The app binds to localhost, has no account or "
-            "telemetry, and nothing leaves your machine unless you explicitly "
-            "turn on web search. Settings, Privacy, Where your data went lists "
+            "telemetry, and nothing leaves your machine unless you ask: web search, a download or a "
+            "hosted model. Nobody else can open the notebook over your network until you turn on Other "
+            "devices (Settings, Account & security); notes that are not private sit readable in the data "
+            "folder. Settings, Privacy, Where your data went lists "
             "every connection the app made, recorded as it happened, Since "
             "launch or All time, one row per place with what it was for (the "
             "file downloaded, the search words); its addresses are under "
             'Addresses. "Nothing left this computer." means none. The '
             "Local chip in the top bar says the same for this launch (Local, "
             "Local network or Online) and opens that record; on a phone it "
-            "is a row in the top bar's More menu. The Offline lock in the same "
-            "pane refuses every connection past this computer and your network, "
+            "is a row in the top bar's More menu. Settings, Privacy, Offline lock refuses every "
+            "connection past this computer and your network, "
             "whatever else is switched on."
         ),
         "badge": {"label": "Privacy", "section": "privacy"},

@@ -413,7 +413,7 @@ def app_verb_line(verb: str) -> str:
     where = {
         "restore": "open the Bin, or the Archive, and use Restore on the note",
         "split": "open the note and use Split in its menu",
-        "merge": "select the notes in the Notes tab and use Merge",
+        "merge": "use Tidy in Notes, Near-duplicate notes, which merges notes that say much the same",
     }.get(verb, "open the note and use its menu")
     return f"I do not {verb} notes from here: that is done in the app. To do it, {where}."
 

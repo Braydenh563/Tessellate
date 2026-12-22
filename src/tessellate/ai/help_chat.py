@@ -52,7 +52,7 @@ from collections.abc import Iterator
 from tessellate.core import clock
 from tessellate import SUPPORT_EMAIL
 from tessellate.ai.provider import ProviderError
-from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_lead, guide_outside, guide_titles, guide_ways, help_title_keywords, help_words, presets, variants
+from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_lead, guide_outside, guide_table, guide_titles, guide_ways, help_title_keywords, help_words, presets, variants
 from tessellate.ai.guide_lead import help_sentences  # the sentence cutter, a leaf with the lead rules (G5)
 from tessellate.ai.help_topics_core import HELP_TOPICS  # the table, moved out whole (AI23)
 from tessellate.ai.help_images import image_for  # the manual's few pictures (L-world-class-785)
@@ -698,7 +698,7 @@ def topics_for(question: str, tab: str | None = None) -> list[dict]:
     of its own ("the person asking has the notes tab open"), which is the part
     of the context that was worth having.
     """
-    about_guide = _about_the_guide(question) or guide_titles.topic(question, HELP_TOPICS)
+    about_guide = _about_the_guide(question) or guide_titles.topic(question, HELP_TOPICS) or guide_table.topics(question, HELP_TOPICS)
     if about_guide:
         return about_guide
     if social_reply(question):
@@ -1042,11 +1042,11 @@ def composed_answer(question: str, topics: list[dict], led: guide_lead.Led | Non
     led = led or guide_lead.Led(_lead_topic_first(question, topics))
     topics, first = led.topics, led.topics[0]
     meta = TOPIC_META.get(first["id"], {})
-    path = str(meta.get("path") or "").rstrip(".")
+    path = str(led.extra.get("where") or meta.get("path") or "").rstrip(".")
     steps = tuple(meta.get("steps") or ()) if led.steps else ()
     lead = led.lead or _stated_lead(question, topics)
     lines, where, walk = _guide_opening(question, path, steps, lead)
-    more = "" if steps else _second_sentence(question, guide_lead.own_topic(topics, lead, help_sentences)["body"], lead)
+    more = "" if steps or led.extra.get("alone") else _second_sentence(question, guide_lead.own_topic(topics, lead, help_sentences)["body"], lead)
     lines += ["\n".join(f"{n}. {step}" for n, step in enumerate(steps, 1))] if steps else [more] if more else []
     #: The click path comes right under the lead sentence (the owner, 2026-11-12,
     #: L725): a question naming an act is still led by the sentence naming it.
