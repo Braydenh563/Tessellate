@@ -166,17 +166,14 @@ def test_the_row_draws_from_the_command_catalogue_not_a_list_of_its_own():
     assert "quickCatalogue()" in EDIT
 
 
-def test_customise_and_reset_are_rows_of_the_dashboard_customise_menu():
-    """INBOX 488: the row's own ⋯ sat under the dock's ⋯, whose menu opened
-    over it. Editing and resetting the row are rows of the dock's Customise
-    menu now, beside the view, the widgets and the layout."""
+def test_edit_and_reset_are_rows_of_the_quick_access_menu():
+    """The owner, 2026-10-10: a ⋯ on the title's line. It held Customise's rows a
+    second time until 2026-12-22 ("feels overloaded"); they are here alone now."""
     draw = _block(DASH, "function renderQuickLinks()", "\n}\n")
-    #: Since 2026-10-10 the heading's line carries the same rows as a ⋯ (the
-    #: owner's ask); it is the Customise items, never a menu of its own.
-    assert draw.count("kebabMenu(") == 1 and "kebabMenu(dashCustomiseItems().filter(" in draw
-    custom = _block(DASH, "function dashCustomiseItems()", "\n}\n")
+    assert draw.count("kebabMenu(") == 1 and "kebabMenu(dashQuickItems()" in draw
+    custom = _block(DASH, "function dashQuickItems()", "\n}\n")
     assert "Edit quick access" in custom and "Reset quick access" in custom
-    assert "saveQuickAccess([])" in custom and "quickEditing = true" in custom
+    assert "saveQuickAccess([])" in custom and '$("dash-edit").click()' in custom and "quickEditing" not in DASH
 
 
 def test_the_row_view_has_a_keyboard_route_and_no_hand_built_menu():

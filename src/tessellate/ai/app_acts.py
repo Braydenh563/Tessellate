@@ -50,7 +50,7 @@ _SEED = lazy_compile(rf"{ACT_LEAD}(?:add|load|insert|try|use|give me|put in|show
 #: "Update rates" is the button's own words; anything longer has to say which rates.
 #: "rares" is a slip that is a word of its own, so the typo repair leaves it; after "exchange" it is nothing else.
 _RATES = lazy_compile(
-    rf"{_LEAD}(?:update(?: the)? rates|(?:update|refresh|get|fetch|download|renew)\s+(?:me\s+)?(?:the |my )?(?:(?:latest|newest|current|new|today['’]?s)\s+)?(?:exchange|currency|conversion)\s+(?:rates?|rares))"
+    rf"{ACT_LEAD}(?:update(?: the)? rates|(?:update|refresh|get|fetch|download|renew)\s+(?:me\s+)?(?:the |my )?(?:(?:latest|newest|current|new|today['’]?s)\s+)?(?:exchange|currency|conversion)\s+(?:rates?|rares))"
     r"(?:\s+from the (?:european central bank|ecb|bank))?(?:\s+(?:please|pls|now|today|for me))*$", re.I)
 
 _ON_OFF = r"(?P<on>on|off|of)"

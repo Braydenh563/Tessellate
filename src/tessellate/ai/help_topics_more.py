@@ -114,7 +114,7 @@ MORE_TOPICS: list[dict] = [
             "documents the backup holds against now, and snapshots first, so even a "
             "restore can be undone. A line above the list gives the schedule, when "
             "it last ran and whether that worked, and when the next is due (the "
-            "Dashboard's Backups card, added from Edit layout, shows the last backup and the next due, with a Backup settings button); in the "
+            "Dashboard's Backups card, added from Customise, Widgets, shows the last backup and the next due, with a Backup settings button); in the "
             "desktop app, Also copy each backup to sends a second copy to a folder "
             "you choose, such as an external drive (the desktop app asks once on first run). Each backup row says when in words, marks "
             "the newest Latest, and says what made it (the daily backup, Back "
@@ -1211,6 +1211,7 @@ TOPIC_META: dict[str, dict] = {
     "timeline-controls": {"title": "Timeline controls", "path": "Timeline tab"},
     "reminders-controls": {"title": "Reminders controls", "path": "Reminders tab"},
     "dashboard-controls": {"title": "Dashboard controls", "path": "Dashboard tab"},
+    "quick-access": {"title": "Quick access tiles", "path": "Dashboard tab"},
     "hidden-features": {"title": "Hidden features and power keys", "path": "Everywhere"},
     "quick-note": {"title": "Quick note", "path": "{keys:quickNote}, from any tab"},
     "package-models": {"title": "Models in Packages", "path": "Settings, Packages"},
@@ -1292,7 +1293,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
         "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "reminders",
-        "reminders-controls", "dashboard", "dashboard-controls", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
+        "reminders-controls", "dashboard", "dashboard-controls", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
     )),
     ("Small tools", (
         "timer", "calculator", "currency-rates", "count-words", "insert-template",
@@ -1495,11 +1496,11 @@ MORE_TOPICS.append({
         "still open, a decision you went back on, or a busy week. They change as you write, "
         "since each is counted again whenever the dashboard draws. Press the "
         "pattern on the dashboard's line to see the notes behind it; Notes, Tidy "
-        "lists every pattern whole. The ... beside the greeting has Confirm, which says it as a "
-        "fact from then on, and Not right, which never shows it or anything like "
-        "it again. In Tidy, a pattern you answered keeps an Undo on its row. A plan still open also has Done: it removes your Confirm and "
+        "lists every pattern whole. Is this right? beside the line has Confirm, which says it as a "
+        "fact from then on, Not right, which never shows it or anything like "
+        "it again, and More of this or Less of this. In Tidy, a pattern you answered keeps an Undo on its row. A plan still open also has Done: it removes your Confirm and "
         "never shows that plan again, and a later note that shares the plan's "
-        "words does the same on its own. Once confirmed, that menu has Edit "
+        "words does the same on its own. Once confirmed, that button reads Change and has Edit "
         "(your own words, or what it is about; its tag still reaches it), Not right "
         "and Remove, each with an Undo, and a plan's Done. When two confirmed cards rest on the same notes, Merge puts the other into this one and its tag still reaches it; Settings, What it knows about you lists every confirmed pattern with "
         "the day you confirmed it and its notes, to manage them in one place."

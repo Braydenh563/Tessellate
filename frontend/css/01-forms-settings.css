@@ -3916,14 +3916,37 @@ html.modal-open body {
      min-content floor and the text hangs past the padding. */
   flex: 0 0 auto;
 }
+/* **The mark, the words and the clock keep one set of lines** (the owner, 2026-12-22, with a picture of the banner at
+   2000px: "something about the spacing or sizing ... still feels a little off"). Measured then: 29, 24 and 20px
+   between the lines, the mark ending a line short of them, the clock 4 to 54px off the title's baseline. Now every
+   line under the title takes one step (`--space-8`), the clock stands on the title's baseline and its date on the
+   next line's, and the mark runs from the title's capitals to the last line, held between two sizes. The rows over
+   and under the words keep a short greeting in the mark's middle. `--dash-block` is the words' height
+   (dash-hero.js `sizeMark`); two lines until it is known. */
 .dash-hero {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-6);
+  --dash-block: 3rem;
+  display: grid;
+  grid-template:
+    "mark . ." 1fr
+    "mark text clock" auto
+    "mark . ." 1fr / auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--space-6);
 }
 .dash-hero-emblem {
-  flex: 0 0 auto;
+  grid-area: mark;
+  align-self: start;
+  width: clamp(3 * var(--space-8), var(--dash-block) - 2 * var(--space-3), 6rem);
+  aspect-ratio: 1;
+  /* The first line's capitals, not its line box, where the words are the taller. */
+  margin-top: clamp(0px, calc((var(--dash-block) - 3 * var(--space-8)) / 2), var(--space-3));
+}
+/* Drawn at the most the view shows and fitted to the holder. */
+.dash-hero-emblem > *,
+.dash-hero-emblem > .nm-live > .name-mark {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
 }
 /* **A face in the mark stays inside its disc.** Reported with a screenshot:
    "on the dashboard widget, the atlas animations when clicking on it can go
@@ -3970,15 +3993,16 @@ html.modal-open body {
    `rotate` properties, which compose with the looping `transform` rather
    than replacing it. */
 .name-mark { cursor: pointer; }
-/* The emblem and the greeting are one unit, so the clock still pushes to the
-   far end. */
 .dash-hero-text {
+  grid-area: text;
   min-width: 0;
-  flex: 1 1 12rem;
 }
 /* The eyebrow: the brand, small, spaced and in the accent, with "AI" set
    apart the way the top bar does it. */
 .dash-wordmark {
+  /* Out of the line boxes, so the title is still the first baseline. */
+  float: inline-start;
+  width: 100%;
   margin: 0 0 var(--space-1);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -3993,34 +4017,26 @@ html.modal-open body {
   margin: 0;
   font-size: var(--text-h1);
   font-weight: 600;
+  line-height: 1.3;
   letter-spacing: -0.01em;
 }
-/* The one true thing the greeting names (L-chat-954): a line of its own, hidden when there is none. */
-.dash-fact {
-  margin: var(--space-1) 0 0;
+/* Under the title, one style: the notebook's one true fact (L-chat-954, hidden when there is none), the notebook's
+   line, and the date across from them. */
+.dash-fact,
+.dash-submessage,
+.dash-clock-date {
+  margin: 0;
   font-size: var(--text-md);
-}
-.dash-submessage {
-  margin: var(--space-1) 0 0;
+  line-height: var(--space-8);
   color: var(--muted);
-  font-size: var(--text-md);
 }
 /* The reminder the line above names is not counted again under it. */
 .dash-fact[data-about="due"]:not([hidden]) + .dash-submessage > [data-bit="reminders"] {
   display: none;
 }
-/* The pattern is a sentence of its own with a menu, so it takes a line of its
-   own: run on after the counts, its ⋯ wrapped alone to the next line. */
+/* The pattern is a sentence of its own with a question after it, so it takes a line of its own; a long one wraps. */
 .dash-sub-bit[data-bit="patterns"] {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.dash-sub-bit > .dash-pattern-open {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: block;
 }
 /* **Each line holds its height before its words arrive** (INBOX 577). The
    greeting, the clock and this line are written by the dashboard's render,
@@ -4036,29 +4052,22 @@ html.modal-open body {
 .dash-clock-date:empty::before {
   content: "\a0";
 }
-/* The clock: the time large, in ink at every view, the date under it, both
-   right-aligned so the block reads as one object at the banner's far end. */
+/* The clock: the time in the title's own style on its baseline, the date on the next line's, both right-aligned so
+   the block reads as one object at the banner's far end. */
 .dash-clock {
+  grid-area: clock;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  line-height: 1.15;
-  flex: 0 0 auto;
   text-align: right;
 }
 .dash-clock-time {
   font-size: var(--text-h1);
   font-weight: 600;
+  line-height: 1.3;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
-}
-.dash-clock-date {
-  margin-top: var(--space-1);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--muted);
 }
 @media (max-width: 599.98px) {
   .dash-head {
@@ -4071,16 +4080,24 @@ html.modal-open body {
   .dash-hero .dash-clock {
     display: none;
   }
+  .dash-hero {
+    grid-template: "text" auto / minmax(0, 1fr);
+  }
 }
 /* Edit mode's line (INBOX 436): only while the layout is being edited, where
    the "Your dashboard" bar used to stand at all times. The hint takes the
    slack, Widgets and Done sit at the end; no card of its own, because the
-   grid under it is what is being edited. */
+   grid under it is what is being edited. It sticks, so Done is in reach from
+   the last widget (its ground: the stuck-head recipe, 07-whiteboard-misc.css). */
 .dash-editbar {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--layer-stuck) + 1);
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-2);
+  padding-block: var(--space-2);
 }
 .dash-editbar.hidden {
   display: none;
@@ -4143,7 +4160,16 @@ html.modal-open body {
 
 .dash-hint-drag::before { content: "\eae2"; }
 
-.dash-hint-remove::before { content: "\e4f6"; }
+/* A finger holds a widget for its menu; it has nothing to drag with. */
+@media (hover: none) {
+  .dash-hint-drag,
+  .dash-edit-actions .drag-handle {
+    display: none;
+  }
+  .dash-hint-badge {
+    border-right: 0;
+  }
+}
 /* Masonry-style packing: a fine row unit plus a JS-measured row span per card
    means each widget takes only the height it needs, and short ones stack
    within a column instead of leaving dead space beside a tall neighbour.
@@ -4186,9 +4212,6 @@ html.modal-open body {
 .dash-widget {
   margin-bottom: 0;
 }
-.dash-widget.dash-hidden {
-  opacity: 0.45;
-}
 .dash-widget.dragging {
   opacity: 0.5;
   outline: 2px dashed var(--accent);
@@ -4215,7 +4238,7 @@ html.modal-open body {
    and resolution). The card head row wraps by design (above), so five edit
    controls at 293px dropped under the title on 34 of 35 widgets from 1280
    to 2560 and at every zoom (head 32 -> 66px at 1366, 78 at 768). Now the
-   Remove glyph, the head's ⋯ (Wide, Move earlier, Move later) and the grip
+   Remove glyph, the head's ⋯ (Move up, down, left and right, Wide) and the grip
    (84px at 1366); the actions never shrink and a long title gives way with
    an ellipsis, whole in its title (1 of 35 at 1366). */
 .dash-widget > .row.space-between:has(> .dash-edit-actions) {
@@ -4249,6 +4272,7 @@ html.modal-open body {
 /* A quiet button's icon starts on the words' edge, not a padding in from it:
    the face it shows under the pointer takes the card's own margin. */
 .dash-body > button.ghost,
+.dash-body > :is(.empty-state, .stats-more, .dash-loose-actions) > button.ghost,
 .dash-widget[data-widget="digest"] .dash-body > div > button.ghost {
   margin-inline-start: calc(-1 * var(--space-5));
 }
@@ -4269,6 +4293,7 @@ html.modal-open body {
 .dash-widget[data-widget="art"] .dash-body,
 .dash-widget[data-widget="capture"] .dash-body,
 .dash-widget[data-widget="stats"] .dash-body,
+.dash-widget[data-widget="tag-cloud"] .dash-body,
 .dash-widget[data-widget="night"] .dash-body {
   max-height: none;
   overflow: visible;
@@ -4305,6 +4330,11 @@ html.modal-open body {
   display: inline-block;
   padding-block: max(0px, calc((var(--target-min) - 1lh) / 2));
   margin-block: min(0px, calc((1lh - var(--target-min)) / 2));
+}
+/* The dashboard's own pattern wraps with its sentence, and inline padding adds nothing to a line. */
+#dash-submessage .dash-pattern-open {
+  display: inline;
+  color: inherit;
 }
 /* One line each: a quoted title too long for the card ends in an ellipsis, not at the card's edge. */
 .digest-day-line > [role="link"] {

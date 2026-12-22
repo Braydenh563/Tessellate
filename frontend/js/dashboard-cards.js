@@ -545,35 +545,24 @@ async function renderRemindersWidget(body) {
   const ul = document.createElement("ul");
   ul.className = "dash-list";
   for (const reminder of reminders) {
-    const li = document.createElement("li");
-    const due = new Date(reminder.due_at);
-    //: The day and the time a person would say, never a machine timestamp
-    //: with seconds ("9/24/2026, 1:22:17 PM", measured); the relative phrase
-    //: ("in 23 hours") is the tooltip.
-    const when = due.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", ...clockOptions() });
-    //: The thing to do, then when, on a line of its own in the muted rank:
-    //: "Submit IT assignment: Thu, Sep 24, 1:22 PM" as one run-on line made
-    //: the time read as part of the sentence.
-    const what = document.createElement("span");
-    what.className = "dash-reminder-text";
-    //: Its words as inline Markdown, as the note rows above draw theirs (L-world-class-178:
-    //: a reminder made from a note showed "**Sam**" and "[the venue](https://...)" raw).
-    renderInlineMarkdown(what, reminder.text, [], true);
-    const at = document.createElement("span");
-    at.className = "dash-reminder-when muted";
-    at.textContent = when;
-    //: A button to the reminder itself, the goals' row below: the row opened the tab, by pointer only.
-    const open = document.createElement("button");
-    open.type = "button";
-    open.className = "ghost dash-goal";
-    open.append(what, at);
-    open.addEventListener("click", () => flashReminder(reminder.id));
-    li.append(open);
-    li.title = relativeWhen(reminder.due_at);
-    if (due < new Date()) li.classList.add("overdue");
-    ul.appendChild(li);
+    //: The widgets' own row: the thing to do, then when, as a person would say it.
+    dashActionRow(ul, { title: reminder.text, meta: dashDueWords(reminder.due_at), hint: "Open this reminder", onOpen: () => flashReminder(reminder.id) });
+    //: Its words as inline Markdown (L-world-class-178: a reminder made from a note showed "**Sam**" raw).
+    renderInlineMarkdown(ul.lastElementChild.querySelector(".dash-list-title"), reminder.text, [], true);
+    ul.lastElementChild.classList.toggle("overdue", parseServerTime(reminder.due_at) < new Date());
   }
   body.appendChild(ul);
+}
+
+//: "Today, 4:00 PM", "Tomorrow, 9:00 AM", "Friday, 9:00 AM" inside a week, then the day by its date.
+function dashDueWords(iso, now = new Date()) {
+  const due = parseServerTime(iso);
+  if (!due) return "";
+  const days = Math.round((new Date(due).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 86400000);
+  const time = due.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
+  const named = { "-1": "Yesterday", 0: "Today", 1: "Tomorrow" }[days];
+  const day = named || (days > 1 && days < 7 ? due.toLocaleDateString(undefined, { weekday: "long" }) : "");
+  return day ? `${day}, ${time}` : reminderDueText(due);
 }
 
 //: Open goals (kind "goal", not lists), newest first: a button each, with "X of Y done" and the Goals tab's bar.
@@ -588,25 +577,10 @@ DASH_WIDGETS.goals.render = async function renderGoalsWidget(body) {
   ul.className = "dash-list dash-goals";
   for (const goal of goals) {
     const { total, done, percent } = goal.progress;
-    const li = document.createElement("li");
-    const open = document.createElement("button");
-    open.type = "button";
-    open.className = "ghost dash-goal";
-    const what = document.createElement("span");
-    what.className = "dash-reminder-text";
-    what.textContent = goal.title;
-    const facts = document.createElement("span");
-    facts.className = "dash-reminder-when muted";
-    facts.textContent = total ? `${done} of ${total} done` : "No steps yet";
-    const bar = document.createElement("progress");
-    bar.className = "dash-goal-bar";
-    bar.max = 100;
-    bar.value = percent;
-    bar.setAttribute("aria-hidden", "true");
-    open.append(what, facts, bar);
-    open.addEventListener("click", () => ensureModule("captureAskMore").then(() => flashReminder.one("goal", goal.id)));
-    li.append(open);
-    ul.append(li);
+    const onOpen = () => ensureModule("captureAskMore").then(() => flashReminder.one("goal", goal.id));
+    dashActionRow(ul, { title: goal.title, meta: total ? `${done} of ${total} done` : "No steps yet", hint: "Open this goal", onOpen });
+    const bar = Object.assign(document.createElement("progress"), { className: "dash-goal-bar", max: 100, value: percent, ariaHidden: "true" });
+    ul.lastElementChild.querySelector(".dash-list-text").append(bar);
   }
   body.append(ul);
 };

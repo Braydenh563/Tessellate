@@ -1728,11 +1728,6 @@ header#top-bar select,
    button's own size (`--target-min`, 44px under touch) plus its inset and a
    gap: a fixed `--space-9` (32px) left 17px of "Ask your notes" under the
    44px button at 768 (2026-11-11 zoom sweep). */
-.quick-edit-tile > .quick-link {
-  flex: 1 1 auto;
-  pointer-events: none;
-}
-
 .quick-edit-tile > .menu-wrap {
   position: absolute;
   top: var(--space-2);
@@ -4318,11 +4313,18 @@ button.answer-figure-open {
   border-radius: var(--radius-sm);
 }
 
+/* No widget on the page: the line stands across the whole grid. */
+#dash-grid > .empty-state {
+  grid-column: 1 / -1;
+}
+
 /* A widget's empty state (`dashEmpty`, INBOX 464 (12)) inside a card that
    has its own padding: the page-level 2rem of air took an empty Favourites
    card from 101px to 211px, twice a full one. */
 .dash-body > .empty-state {
-  padding: var(--space-3) 0;
+  /* From the title's edge, as a full widget's words are: centred, it was the one body on the page that was not. */
+  padding: 0;
+  text-align: start;
 }
 
 /* --- Writing pace ------------------------------------------------------------
@@ -4790,6 +4792,17 @@ button.answer-figure-open {
   padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
+}
+
+/* The Category mix widget is its own card with its own title: no second frame, no second heading. */
+.dash-mix {
+  margin-block: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dash-mix .ask-chart-title {
+  display: none;
 }
 
 /* Every chart answers the pointer and the keyboard (INBOX 1319, and in Chat

@@ -53,7 +53,7 @@ def test_the_dock_is_the_search_customise_and_one_menu():
     beside the ⋯, which keeps the things you do; the Quick access row has no
     ⋯ of its own any more, so no menu opens over another menu's button."""
     page = _dashboard_markup()
-    dock = page[page.index('data-dock-name="dashboard"') : page.index('id="dash-quicklinks"')]
+    dock = page[page.index('data-dock-name="dashboard"') : page.index('id="dash-editbar"')]
     assert 'id="dash-find"' in dock
     assert re.search(r'<span[^>]*id="dash-more"[^>]*class="[^"]*dock-more', dock)
     assert dock.index('id="dash-customise"') < dock.index('id="dash-more"')
@@ -61,10 +61,10 @@ def test_the_dock_is_the_search_customise_and_one_menu():
     #: every tab's dock ends with one).
     assert 'id="dash-help-toggle"' in dock
     assert len(re.findall(r"<button\b", dock)) == 2, "the dock is the search, two menus and the '?', nothing else"
-    #: The owner (2026-10-10): a meatball on the heading's line, the same
-    #: Customise rows; nothing of its own below the heading.
+    #: The owner (2026-10-10): a meatball on the heading's line, holding the
+    #: tiles' rows and nothing else since 2026-12-22 (no longer Customise's too).
     quick = _function("renderQuickLinks")
-    assert quick.count("kebabMenu(") == 1 and "head.append(heading, kebabMenu(dashCustomiseItems()" in quick
+    assert quick.count("kebabMenu(") == 1 and "head.append(heading, kebabMenu(dashQuickItems()" in quick
 
 
 def test_the_start_row_is_kept_whole_with_one_primary():
@@ -91,19 +91,22 @@ def test_everything_else_that_left_the_first_screen_is_one_menu_away():
         assert row in DASH, f"{row} is reachable from nowhere on the dashboard"
     assert "recentSkillLinks()" in items and "dashContinueNote(" in items and "QUICK_GO" in items
     assert "Widgets" in custom and "Edit layout" in custom and "applyDashDensity(" in custom
-    assert "Edit quick access" in custom and "Reset quick access" in custom
+    tiles = _function("dashQuickItems")
+    assert "Edit quick access" in tiles and "Reset quick access" in tiles
+    assert "uick access tiles\"" not in custom, "the tiles' rows are in two menus again"
     assert "Widgets" not in items and "applyDashDensity(" not in items, "the ⋯ mixes doing and arranging again"
     assert "QUICK_START" not in items, "the menu repeats the tiles under it"
     for widget in ("stats:", "streak:", "pace:"):
         assert re.search(rf"^\s+{widget} \{{ title:", DASH, re.M), f"the {widget} widget is gone"
 
 
-def test_a_long_menu_is_grouped():
+def test_a_menu_is_short_or_grouped():
+    """Eight rows or two groups at most without a reason (owner, 2026-12-22: a menu "feels overloaded")."""
     items = _function("dashMoreItems")
     groups = set(re.findall(r'(?:group: |row\(link, )"([a-z]+)"', items))
-    assert len(groups) >= 3, groups
-    custom = set(re.findall(r'group: "([a-z]+)"', _function("dashCustomiseItems")))
-    assert len(custom) >= 2, custom
+    assert groups == {"resume", "find"}, groups
+    custom = _function("dashCustomiseItems")
+    assert "group:" not in custom and custom.count("items.push(") <= 4, custom.count("items.push(")
 
 
 def test_the_streak_still_reaches_atlas_and_the_companion():

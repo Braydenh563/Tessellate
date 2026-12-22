@@ -7,6 +7,10 @@
   const still = window.dashArtStill;
   //: As many of each category's notes as `GET /insights/sky` will answer with (routes_insights_sky.py `SKY_EACH_MOST`).
   const EACH = 96;
+  //: Up to as many categories as it will answer for (`SKY_CATEGORIES_MOST`), each with this much of the window in px
+  //: squared: a phone's sky holds fewer than a desk's.
+  const CATEGORIES = 24;
+  const CATEGORY_ROOM = 22_000;
   const DAY = 86_400_000;
   //: How long the sky takes to fill when it is asked to grow, however many months that is.
   const GROW_MS = 9000;
@@ -288,7 +292,7 @@
     let held = null;
     const state = (up = { kit, holder, sky: null, days: null, time: null, held: () => held });
     state.view = {
-      groups: kit.groups,
+      groups: [...kit.groups, ...kit.rest].slice(0, Math.max(kit.groups.length, Math.min(CATEGORIES, Math.floor((innerWidth * innerHeight) / CATEGORY_ROOM)))),
       leave: () => state.close(),
       born: (star) => state.days.born(star),
       //: A category is named from its first star.
@@ -321,7 +325,7 @@
         card.classList.add("art-view");
         artHelp(card);
         state.time = artTime(state);
-        state.list = artList(kit.groups, (id) => {
+        state.list = artList(state.view.groups, (id) => {
           close();
           flashEntry(id);
         });
@@ -342,8 +346,9 @@
   //: The card draws the newest of each category; here there is room for more, asked for only where there are more.
   async function artMore(state) {
     const { groups } = state.view;
-    if (!groups.some((group) => group.notes.length && group.notes.length < group.count)) return;
-    const notes = await apiJson(`/insights/sky?each=${EACH}`).catch(() => null);
+    //: No name came for the card's own: this ask would fail the same way.
+    if (!state.kit.groups.some((group) => group.notes.length) || groups.every((group) => group.notes.length >= group.count)) return;
+    const notes = await apiJson(`/insights/sky?each=${EACH}&categories=${groups.length}`).catch(() => null);
     if (!notes || up !== state) return;
     state.view.groups = groups.map((group) => ({ ...group, notes: notes.filter((note) => note.category === group.name) }));
     const list = artList(state.view.groups, (id) => {

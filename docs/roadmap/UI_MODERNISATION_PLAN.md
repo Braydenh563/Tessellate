@@ -1234,3 +1234,12 @@ Built or already met: moved to HISTORY.md ("Lag 1415 closed, 2026-12-05"); the W
 
 - One lead paragraph (what the app is, "Tessellate for short, formerly MemoryMap AI." folded in), then a `.about-facts` grid of tiles, one fact each: Version, Address, Build, Running since, Data folder (writable or read-only), Companion motion, Licence (with the GitHub link, full row). Two columns from 600px, one on a phone; measured 350px tiles at 1440 and 264px at 390.
 - One action, "Copy details": the same facts, one per line, for a bug report, with a `voiceLine` toast. Values are read on every open by `refreshAboutPane`; `aboutFacts` feeds both the tiles and the copy.
+
+### Decided, 2026-12-22: arranging the Dashboard is one mode (do not remake)
+
+- Before: three modes for one job. Customise had up to seven rows in two groups (View, Widgets, Edit layout, Show first steps, and the three Quick access rows that Quick access's own ⋯ already had); Edit layout, the Widgets dialog and Edit quick access each had a Done. Edit layout also drew every hidden widget as a pale empty card (35 of 39), which is the Widgets dialog's list again. Taking one widget away was four presses.
+- After: Customise is View, Widgets, Edit layout and, when hidden, Show first steps. Quick access's tiles are arranged from its own ⋯ only.
+- Edit layout is the one mode: tiles and widgets together, one bar above both that stays in view, one Done, and Escape. Only what is on the page is drawn; the bar's Widgets adds the rest.
+- A right-click or a hold on a widget has its moves, Wide, Remove (with Undo) and Edit layout, so taking one away is two presses. Moves are by column: up, down, left, right, each offered only where it goes somewhere.
+- The Widgets dialog says its count once, puts every widget on a named shelf, and holds the one Reset layout.
+- The dashboard's ⋯ is two groups: carry on (Continue, Drafts, recent skills) and look (All skills, Tools & features, Commands).

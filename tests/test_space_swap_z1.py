@@ -96,7 +96,6 @@ EXEMPT = {
     "attachedWebPage": "a page the person fetched, not a space's row",
     "webEngineInfo": "the web search engine, per notebook",
     "featureAiTools": "feature list, per notebook",
-    "quickEditing": "a flag",
     "docPyStdlibLoad": "a download state",
     "docVariantFor": "a document's variant key, cleared with the document",
     "docFocusSavedWatch": "a flag",
