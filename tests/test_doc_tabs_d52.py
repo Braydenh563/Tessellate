@@ -198,3 +198,49 @@ def test_the_arrows_keep_the_focus_in_the_strip_and_a_plain_open_does_not_take_i
     """An arrow opens the tab it lands on, which redrew the strip under the focus: the second arrow, and Delete, went nowhere."""
     assert _render_with_focus(True) == "2"
     assert _render_with_focus(False) == "none"
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_rename_or_a_delete_of_another_document_reaches_its_tab() -> None:
+    """Renamed from its row's menu a document kept its old name on the tab, and a deleted one kept a tab that opened
+    nothing, until some document was next opened. The whole file runs here; an unchanged list redraws no tab."""
+    script = (
+        """
+const heard = {};
+const node = () => {
+  const n = { children: [], dataset: {}, textContent: "", classList: { toggle() {}, remove() {}, add() {} }, setAttribute() {}, removeAttribute() {}, addEventListener() {}, focus() {},
+    append(...k) { n.children.push(...k); }, appendChild(k) { n.children.push(k); }, replaceChildren() { n.children.length = 0; }, contains: () => false,
+    querySelector: (s) => n.children.find((k) => k.className === s.slice(1)) || node() };
+  return n;
+};
+globalThis.document = { activeElement: null, createElement: node, addEventListener: (name, run) => (heard[name] = run) };
+globalThis.window = globalThis;
+const boxes = {};
+globalThis.$ = (id) => (boxes[id] ||= Object.assign(node(), { value: "Open one" }));
+const store = { "doc-tabs": "[1,2,3]" };
+globalThis.prefs = { json: (k) => JSON.parse(store[k]), set: (k, v) => (store[k] = v) };
+globalThis.docs = [{ id: 1, title: "One" }, { id: 2, title: "Two" }, { id: 3, title: "Open one" }];
+globalThis.currentDoc = docs[2];
+"""
+        + TABS
+        + """
+const names = () => boxes["doc-tabs"].children.map((t) => t.children[0].textContent);
+heard["doc-shown"]({ detail: currentDoc });
+const out = [names()];
+const first = boxes["doc-tabs"].children[0];
+heard["docs-listed"]();
+out.push(boxes["doc-tabs"].children[0] === first);
+docs = docs.map((d) => (d.id === 1 ? { ...d, title: "Uno" } : d));
+heard["docs-listed"]();
+out.push(names());
+docs = docs.filter((d) => d.id !== 2);
+heard["docs-listed"]();
+out.push(names());
+console.log(JSON.stringify(out));
+"""
+    )
+    result = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr[-900:]
+    assert json.loads(result.stdout) == [["One", "Two", "Open one"], True, ["Uno", "Two", "Open one"], ["Uno", "Open one"]]
+    listed = DOCS[DOCS.index("function renderDocList() {") :]
+    assert 'new Event("docs-listed")' in listed[: listed.index("\n}\n")]

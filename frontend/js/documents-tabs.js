@@ -182,6 +182,16 @@
   //: documents.js announces `doc-shown` (the document now on screen, or null
   //: on the blank page); nothing here is a global, so the shared scope does not grow.
   document.addEventListener("doc-shown", (event) => docTabsNote(event.detail));
+  //: The list was drawn again: a document renamed or binned elsewhere (its row's menu, the Library, Undo) kept its old
+  //: tab until the next open. Drawn only when a tab is wrong, so a save never swaps a tab out from under a press.
+  document.addEventListener("docs-listed", () => {
+    if (!docs.length) return;
+    const stale = (tab) => {
+      const id = Number(tab.dataset.docId);
+      return tab.querySelector(".doc-tab-name").textContent !== labelOf(id) || (id > 0 && id !== currentDoc?.id && !docs.some((d) => d.id === id));
+    };
+    if ([...$("doc-tabs").children].some(stale)) docTabsRender();
+  });
   //: The record a blank page becomes on its first keystroke.
   document.addEventListener("doc-made", (event) => docTabsNote(event.detail));
 })();

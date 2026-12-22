@@ -684,14 +684,14 @@
     if (!docs.length) showNoDocument();
   }
 
-  //: How many documents the switcher shows. Searching and sorting all of them
-  //: is the Library's job (§36G); this list is here so the document you were in
+  //: How many documents the switcher shows. Searching and sorting all of them is the Library's job (§36G); this list is here so the document you were in
   //: ten minutes ago is one click away without leaving the page you are writing
   //: on. The one you have *open* is always in it, however old, or the sidebar
   //: would stop showing you where you are.
   const RECENT_DOCS_SHOWN = 8;
 
   function renderDocList() {
+    document.dispatchEvent(new Event("docs-listed")); //: the tab strip follows the list (documents-tabs.js)
     const list = $("doc-list");
     list.replaceChildren();
     //: Last edited first, whatever order the list was fetched in: a save
