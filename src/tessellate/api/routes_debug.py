@@ -30,7 +30,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import clock
 from tessellate import __version__
 from tessellate.api import routes_activity, routes_tasks
-from tessellate.core import deps, jobs, logbuffer, selfcheck, taskhistory
+from tessellate.core import deps, filecheck, jobs, logbuffer, selfcheck, taskhistory
 from tessellate.repo import diagnostics as diagnostics_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import reminders as reminder_repo
@@ -267,7 +267,7 @@ def integrity_check(session: Session = Depends(get_session)) -> dict:
 
     from tessellate.search import engine
 
-    rows = diagnostics_repo.integrity_rows(session)
+    damage, _index = filecheck.split(diagnostics_repo.integrity_rows(session))
     try:
         index = engine.stats(session).get("index", {})
     except Exception:  # noqa: BLE001  # an unreadable index is a finding, not a 500
@@ -275,8 +275,8 @@ def integrity_check(session: Session = Depends(get_session)) -> dict:
     notes = diagnostics_repo.note_count(session)
     result = {
         "at": clock.utc().isoformat(),
-        "ok": rows == ["ok"],
-        "result": "ok" if rows == ["ok"] else "; ".join(rows[:5]),
+        "ok": not damage,
+        "result": "; ".join(damage[:5]) or "ok",
         "index": {"notes": notes, **{str(k): v for k, v in (index.items() if isinstance(index, dict) else [])}},
     }
     _last_integrity.update(result)

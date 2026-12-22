@@ -1384,9 +1384,18 @@ function integrityWords() {
   return "Your notebook file failed its check at start. Restore the newest backup in Settings, Import & export.";
 }
 
+//: At boot and, once the start's own backup has had time to run, every six hours while the page is open.
+function watchBackups(wait = 120000) {
+  apiJson("/backups/integrity", { silent: true }).then(noteDamagedNotebook).catch(() => {});
+  setTimeout(watchBackups, wait, 6 * 3600 * 1000);
+}
+
 function noteDamagedNotebook(check) {
-  if (!check || check.ok !== false) return;
-  toastAction(integrityWords(), "Open backups", () => openSettingsModal("data", "backup-now"), {
+  //: `stale_backup`: the daily backup keeps failing and the last good one is old (core/daily_backup.py).
+  const words = check?.ok === false ? integrityWords() : check?.stale_backup;
+  if (!words || words === watchBackups.said) return; // said once a page, then only when the days move on
+  watchBackups.said = words;
+  toastAction(words, "Open backups", () => openSettingsModal("data", "backup-now"), {
     go: { settings: "data", focus: "backup-now" },
     sticky: true,
   });

@@ -45,17 +45,20 @@ from tessellate.core import (
     afterunlock,
     backup,
     concurrency,
+    daily_backup,
     deadline,
     deps,
     diagring,
     egress,
     events,
+    filecheck,
     jobruns,
     jobs,
     logbuffer,
     netbind,
     paths,
     passes,
+    restore_files,
     security,
     startup_status,
     stream_steps,
@@ -689,12 +692,14 @@ def _startup_maintenance() -> None:
             ("_check_data_folder", "Check the data folder"),
             ("_sweep_sealed_leftovers", "Clear temporary copies of private files"),
             ("_mend_category_names", "Mend category names saved with a broken bar"),
+            #: Before the bin is purged: a clock that jumped ahead makes the whole
+            #: bin look expired, and this copy is then the way back to it.
+            ("_backup_if_due", "Back up if today's is due"),
             ("_purge_expired_bin_entries", "Clear expired notes from the bin"),
             ("_compact_event_log", "Tidy the edit history"),
             ("_clear_dangling_filing_pointers", "Clear stale duplicate warnings"),
             ("_clear_dangling_similar", "Clear near-duplicate marks to deleted notes"),
             ("_rewrite_old_pages", "Clear old copies of text from the database file"),
-            ("_backup_if_due", "Back up if today's is due"),
             ("_choose_chat_model_if_missing", "Choose a chat model you have"),
             ("_install_pending_extras", "Install the packages picked in Setup"),
             ("_read_note_dates", "Queue reading the dates written in your notes"),
@@ -773,7 +778,9 @@ def _check_notebook_file() -> None:
     (WORLD_CLASS 25e). The page shows the notice from `/backups/integrity`;
     a damaged file is never copied over a good backup, because the daily
     backup checks its own copy (`backup.verify_copy`) and refuses it."""
-    backup.check_at_boot(deps.get_config().db_path)
+    db_path = Path(deps.get_config().db_path)
+    if not backup.check_at_boot(db_path)["index_ok"]:
+        filecheck.mend_file(db_path)
 
 
 def _sweep_sealed_leftovers() -> None:
@@ -800,29 +807,8 @@ def _check_data_folder() -> None:
 
 
 def _backup_if_due() -> None:
-    """Scheduled local backups: one consistent snapshot per day,
-    taken at startup. Failure must never stop the app."""
-    try:
-        config = deps.get_config()
-        keep = int(config.get_preference("backup_retention_count", backup.KEEP_BACKUPS))
-        if backup.backup_is_due(config.db_path, config.data_dir):
-            why = "Today's backup was due when the app started."
-            with jobruns.job_run("backup", origin="schedule", why=why) as run:
-                path = backup.backup_now(config.db_path, config.data_dir, keep, run, origin="daily")
-                run.result = f"saved {path.name} (the daily backup at start)"
-        #: Every start holds the folder to the retention number, not only a
-        #: day with a backup due: the safety copy before a migration
-        #: (`database.py`) is taken with no notebook preference to read, and
-        #: it left four backups under a limit of three (the owner, 2026-10-11).
-        backup.prune(config.data_dir, keep)
-    except Exception:  # noqa: BLE001  # a failed backup must never block startup
-        # This one matters more than it looks: the user believes they have
-        # daily local backups, and without this line a backup that has been
-        # failing for months looks exactly like one that has been working.
-        logging.getLogger("tessellate.startup").warning(
-            "today's local backup didn't run: check Settings, Logs",
-            exc_info=True,
-        )
+    """Today's local backup, at the start (`core/daily_backup.py`)."""
+    daily_backup.run_if_due("Today's backup was due when the app started.", "at start")
 
 
 def _start_searxng_if_asked() -> None:
@@ -950,6 +936,8 @@ def _start_services() -> Path:
     # without `--desktop`), since nothing else ever calls get_phase().
     startup_status.set_phase("Setting up your notebook…")
     init_app_state()
+    #: A restore the last run was killed in the middle of is finished, or dropped.
+    restore_files.resume(deps.get_config().data_dir, Path(deps.get_config().db_path))
     # A job record still saying "running" belongs to the process that just
     # ended; say so before anything new can be mistaken for it.
     jobruns.mark_interrupted()
@@ -1567,6 +1555,7 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
             routes_websearch.prewarm_status()
             routes_files_ocr.READERS_ANSWER.prewarm()
         afterunlock.defer("maintenance", lambda: jobs.enqueue("maintenance", _startup_maintenance, name="startup maintenance"))
+        afterunlock.defer("daily-backup", daily_backup.start)
         yield
         # Never raises: `stop_all` swallows per-job failures itself, and a
         # shutdown that fails to shut down is worse than one that leaves a

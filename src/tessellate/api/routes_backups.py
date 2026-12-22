@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_auth, routes_debug
-from tessellate.core import backup, backup_bundle, backup_tidy, deps, diskspace, extras, jobruns, jobs, selfcheck, stream_steps, sync_state
+from tessellate.core import backup, backup_bundle, backup_tidy, daily_backup, deps, diskspace, extras, jobruns, jobs, selfcheck, stream_steps, sync_state
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.api.this_computer import this_computer_only
@@ -107,12 +107,14 @@ def storage_location() -> dict:
 @router.get("/backups/integrity")
 def integrity_at_start() -> dict:
     """The notebook file's check at start (WORLD_CLASS 25e): `ok`, the
-    check's words and its time. The page asks once at boot and shows a
-    notice only when `ok` is false; the newest backup is the way back."""
+    check's words and its time. The page asks at boot and shows a notice when
+    `ok` is false; the newest backup is the way back. It asks again now and
+    then for `stale_backup`: the last good backup is old and the daily one fails."""
     config = deps.get_config()
     result = backup.check_at_boot(Path(config.db_path))
     newest = (backup.list_backups(config.data_dir) or [None])[0]
     result["newest_backup"] = newest["name"] if newest else ""
+    result["stale_backup"] = daily_backup.stale() if result["ok"] else ""
     return result
 
 

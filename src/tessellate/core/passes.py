@@ -62,7 +62,7 @@ def schedule(kind: str) -> str:
     return {
         "night-shift": "With each autonomous pass, when the night shift is on.",
         "learned-audit": "With each autonomous pass, after the night shift: what it learned is re-read against its notes.",
-        "backup": "Once a day, at the first start of the day.",
+        "backup": "Once a day, at the start or while the app is open.",
         "resurface": "Once a day, the first time fading notes are shown.",
         "embeddings-backfill": "At each start, once search by meaning is ready.",
         "maintenance": "At each start: the bin's auto-clear, the edit history's tidy and clearing near-duplicate marks to deleted notes.",

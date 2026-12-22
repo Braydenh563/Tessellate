@@ -293,7 +293,7 @@
     const at = newest ? parseServerTime(newest.created_at) : null;
     if (at) {
       const due = new Date(at.getTime() + 24 * 3600 * 1000);
-      parts.push(due.getTime() <= Date.now() ? "Due at the next start." : `Next due ${day(due.toISOString())}.`);
+      parts.push(due.getTime() <= Date.now() ? "Due now." : `Next due ${day(due.toISOString())}.`);
     }
     return parts.join(" ");
   }

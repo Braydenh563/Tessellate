@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import shutil
 import sqlite3
 import tempfile
 import zipfile
@@ -33,7 +34,7 @@ from pathlib import Path
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from tessellate.core import backup, crypto, diskspace
+from tessellate.core import backup, crypto, diskspace, restore_files
 
 logger = logging.getLogger(__name__)
 
@@ -239,10 +240,9 @@ def _restore_db_member(archive: zipfile.ZipFile, member: str, db_path: Path, dat
     staged = db_path.with_name(f"{db_path.name}.import-tmp")
     try:
         with archive.open(member) as source, open(staged, "wb") as sink:
-            while chunk := source.read(CHUNK_BYTES):
-                sink.write(chunk)
+            shutil.copyfileobj(source, sink, CHUNK_BYTES)
         try:
-            backup.restore_file(staged, db_path, data_dir, keep)
+            backup.restore_file(staged, db_path, data_dir, keep, before_swap=lambda copy: restore_files.mark(data_dir, copy))
         except sqlite3.DatabaseError as exc:
             raise BundleError(backup.DAMAGED_BACKUP) from exc
     finally:
@@ -265,24 +265,6 @@ def _read_preferences(archive: zipfile.ZipFile, names: list[str]) -> dict:
     return preferences
 
 
-def _extract_files(archive: zipfile.ZipFile, data_dir: Path) -> tuple[int, int]:
-    """Merge the zip's files over the data folders: (restored, skipped)."""
-    restored = skipped = 0
-    for info in archive.infolist():
-        if info.is_dir() or info.filename in (*DB_MEMBERS, PREFERENCES_MEMBER):
-            continue
-        target = _safe_target(data_dir, info.filename)
-        if target is None:
-            skipped += 1
-            continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with archive.open(info) as source, open(target, "wb") as sink:
-            while chunk := source.read(CHUNK_BYTES):
-                sink.write(chunk)
-        restored += 1
-    return restored, skipped
-
-
 def restore_zip(archive_path: Path, db_path: Path, data_dir: Path, keep: int) -> dict:
     """Replace the notebook with the one in the zip.
 
@@ -290,7 +272,8 @@ def restore_zip(archive_path: Path, db_path: Path, data_dir: Path, keep: int) ->
     snapshot and checks the copy before swapping it in, so a refusal leaves
     the live notebook untouched. Files are merged over the folders (a file
     the zip lacks is kept, not deleted: a restore must never be the thing
-    that removes an attachment). The caller disposes the engine first and
+    that removes an attachment), each unpacked and checked before the notebook
+    is swapped and renamed in after it (`restore_files`). The caller disposes the engine first and
     reloads after, as for `restore_backup`. The settings in the zip come back
     in the result under "preferences" for the caller to merge over the live
     ones (this module has no config object)."""
@@ -304,7 +287,17 @@ def restore_zip(archive_path: Path, db_path: Path, data_dir: Path, keep: int) ->
         if member is None:
             raise BundleError("That zip has no notebook in it, so nothing was changed.")
         _check_unpackable(archive.infolist(), data_dir)
-        _restore_db_member(archive, member, db_path, data_dir, keep)
-        preferences = _read_preferences(archive, names)
-        restored, skipped = _extract_files(archive, data_dir)
+        try:
+            preferences = _read_preferences(archive, names)
+            restored, skipped = restore_files.unpack(
+                archive, data_dir, lambda name: _safe_target(data_dir, name), (*DB_MEMBERS, PREFERENCES_MEMBER), CHUNK_BYTES
+            )
+            _restore_db_member(archive, member, db_path, data_dir, keep)
+        except restore_files.DAMAGED as exc:
+            restore_files.discard(data_dir)
+            raise BundleError(backup.DAMAGED_BACKUP) from exc
+        except Exception:
+            restore_files.discard(data_dir)
+            raise
+        restore_files.put(data_dir)
     return {"files": restored, "skipped": skipped, "preferences": preferences}

@@ -505,10 +505,10 @@ class ConfigManager:
     def _set_aside_preferences(self) -> None:
         """The unreadable file renamed beside itself before the next setting
         writes over it, so whatever it held can still be read by hand."""
-        from tessellate.core import selfcheck
+        from tessellate.core import aside, selfcheck
 
         try:
-            kept = selfcheck.set_aside(self.preferences_path, "unreadable")
+            kept = aside.set_aside(self.preferences_path, "unreadable")
         except OSError:
             return
         selfcheck.note(f"preferences.json could not be read, so it was kept as {kept.name} and the defaults used.")
