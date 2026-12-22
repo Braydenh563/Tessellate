@@ -268,7 +268,8 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     // to take inline: the media view is two sub-tabs now, so which one to
     // click depends on whether the file is an image, and that decision
     // belongs in one place.
-    return row(`ph:image ${name}`, `Find “${name}” in the Library`, () =>
+    const called = pictureName({ ...file, original_name: name });
+    return row(`ph:image ${called}`, `Find “${called}” in the Library`, () =>
       focusLibraryFile(name, file.url || file.name), "File"
     );
   }

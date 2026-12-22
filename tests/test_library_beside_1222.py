@@ -41,6 +41,10 @@ def _link(client, url, **extra):
     return client.post("/bookmarks", json={"url": url, **extra}).json()
 
 
+def _named_in(client, mark):
+    return client.get(f"/bookmarks/{mark}/named-in").json()["items"]
+
+
 def _person(session, name, notes):
     row = Entity(name=name, kind="person")
     session.add(row)
@@ -87,7 +91,7 @@ def test_it_lists_the_notes_documents_and_chats_that_name_it(client):
     client.post(f"/entries/{held}/bookmarks", json={"bookmark_id": made["id"]})
     doc = client.post("/documents", json={"title": "Plan", "content": "Read [this](https://example.org/guide)."}).json()["id"]
     chat = client.post("/conversations", json={"question": "is https://example.org/guide any good", "answer": "Yes."}).json()
-    named = client.get(f"/bookmarks/{made['id']}/named-in").json()["items"]
+    named = _named_in(client, made["id"])
     assert {(row["kind"], row["id"]) for row in named} == {("note", said), ("note", held), ("document", doc), ("chat", chat["id"])}
     assert next(row for row in named if row["id"] == said and row["kind"] == "note")["title"] == "Setting up"
 
@@ -96,7 +100,7 @@ def test_a_site_alone_is_not_every_page_on_it(client):
     made = _link(client, "https://example.org")
     _note(client, "One page of it: https://example.org/some/page")
     whole = _note(client, "The site is https://example.org.")
-    named = client.get(f"/bookmarks/{made['id']}/named-in").json()["items"]
+    named = _named_in(client, made["id"])
     assert [row["id"] for row in named] == [whole]
 
 
@@ -109,7 +113,7 @@ def test_a_private_or_binned_note_never_names_it(client, session):
     session.get(Entry, shut).is_private = True
     session.commit()
     client.delete(f"/entries/{gone}")
-    named = client.get(f"/bookmarks/{made['id']}/named-in").json()["items"]
+    named = _named_in(client, made["id"])
     assert named == []
 
 
@@ -117,7 +121,7 @@ def test_a_private_or_binned_note_never_names_it(client, session):
 
 
 def _offered(client, page="bookmarks"):
-    return client.get(f"/{page}/offers").json()["offers"]
+    return client.get({"bookmarks": "/bookmarks/offers", "contacts": "/contacts/offers"}[page]).json()["offers"]
 
 
 def test_it_offers_the_addresses_in_notes_that_are_not_bookmarks(client):

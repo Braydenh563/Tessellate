@@ -318,10 +318,11 @@
    `.action-menu` sibling, and the row no longer fades at all.) The 0.6 is
    set in the row's main rule above. */
 
-/* The stars and flag a card carries, beside its menu button (L-general-727). */
+/* The stars and flag a file's row carries, before its menu button (L-general-727); a picture's are on its corner. */
 .library-image-marks {
-  align-self: center;
-  padding: 0 var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   font-size: var(--text-sm);
   color: var(--ink);
   white-space: nowrap;
@@ -398,23 +399,6 @@
    57.6px of text, and the same 8px sits under two. The gap below is
    the More button's own margin when there is one, and there always is one
    when this class is present. */
-/* **Two lines, reserved, not just capped.** The clamp stops a long
-   description at two lines; a one-line description still left the card an
-   21.8px line shorter inside than the card beside it, and the grid pays that
-   out as a taller photograph on one of the two, which is the unevenness the
-   owner has now reported twice. Measured at 1440 on the seeded gallery: the
-   six feet ran 10.6, 54.1, 54.1, 73.9, 95.7 and 95.7px before this line and
-   the pictures 144 to 229.1px; with the second line held open, every card
-   carrying a description and a facts line is the same height inside and its
-   picture is the same size.
-   `lh` is the line box of this element, so it tracks the clamped line-height
-   above rather than restating it: two lines of whatever the description is set
-   in. Where the unit is not supported the declaration is dropped and the card
-   behaves as it did, capped but not reserved.
-   Picture cards only (`:has(> .library-image-frame)`, the same test the tile's
-   own layout uses): a Files row is full width, stands on its own, and has no
-   neighbour whose height it has to agree with, so reserving a line there would
-   buy nothing and cost every row 21.8px. */
 .library-image-caption.library-image-caption-clamped {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -427,10 +411,6 @@
 .library-image-ocr.library-image-ocr-clamped,
 .library-image-vision-ocr.library-image-vision-ocr-clamped {
   padding-bottom: 0;
-}
-
-.library-image-caption-empty {
-  font-style: italic;
 }
 
 .library-image-ocr-empty {
@@ -689,7 +669,6 @@ body.scroll-top-visible #library-view-skills {
    either has real content, the label comes back and the field reads as
    normal. `:has()` is already used in this codebase, and the empty state is
    already announced by a class, so nothing new has to be tracked in JS. */
-.library-image-field:has(.library-image-caption-empty) .library-image-field-label,
 .library-image-field:has(.library-image-ocr-empty) .library-image-field-label {
   display: none;
 }
@@ -1962,13 +1941,10 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 }
 
 /* **Two type sizes on a picture card, not three.** Measured at 1440 on the
-   seeded gallery: the filename on the photograph was 13.6px, the description
-   12px (from a `text-sm` utility on the element) and the count and the fold
-   11.2px, which is three of the scale's adjacent steps inside 2.4px. DESIGN.md
-   names that exact failure ("two things that are almost the same size, next to
-   each other, is what reads as unconsidered"). The name of a picture and the
-   sentence about it are the card's prose and share one size; the facts line
-   under them is `--text-sm` and is the only other size on the card. */
+   seeded gallery: the filename was 13.6px, the description 12px and the count
+   11.2px, three of the scale's adjacent steps inside 2.4px, and DESIGN.md names
+   that failure. A picture's name leads at `--text-md`; everything said about it
+   is `--text-sm` (the tile's own rule, "A picture in a gallery" below). */
 .library-image-caption {
   cursor: text;
   /* A pasted URL or a long slash-run ("make/manage/delete/access") has no
@@ -9354,12 +9330,10 @@ body.printing-doc #doc-preview p,
   flex: 0 0 auto;
 }
 
-.library-image-field:has(.library-image-caption-empty),
 .library-image-field:has(.library-image-ocr-empty) {
   gap: 0;
 }
 
-.library-image-caption-empty,
 .library-image-ocr-empty {
   font-size: var(--text-sm);
   opacity: 0.55;
@@ -18412,19 +18386,16 @@ input[type="color"].wb-mixed {
   }
 }
 
-/* A picture in a gallery (DESIGN.md): the picture, then its name with the ⋯ beside it, one line of facts, what it shows.
+/* A picture in a gallery (DESIGN.md): the picture with its marks on it, then its name, one line of facts, what it shows.
    Nothing is drawn round the tile, so a short one leaves the page under it and not an empty strip. */
 .library-image-tile:has(> .library-image-frame) {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto auto 1fr;
-  align-items: center;
-  column-gap: var(--space-2);
 }
 
 .library-image-frame {
   position: relative;
-  grid-column: 1 / -1;
   aspect-ratio: 4 / 3;
 }
 
@@ -18459,7 +18430,9 @@ input[type="color"].wb-mixed {
 }
 
 .library-image-frame ~ figcaption {
-  font-weight: 500;
+  grid-area: 2 / 1;
+  padding-block-end: 0;
+  font-weight: 600;
 }
 
 .library-image-actions {
@@ -18468,43 +18441,113 @@ input[type="color"].wb-mixed {
   gap: var(--space-1);
 }
 
+/* The ⋯ ends the name's line, and on a finger's screen the line under it too, so its height never opens a gap. It shows with the pointer, the keyboard or a finger, as on every Library card, and the name
+   gives way to it then, so it has the whole line the rest of the time. */
+.library-image-frame ~ .library-image-actions {
+  grid-area: 2 / 1 / span 2;
+  place-self: start end;
+  opacity: 0;
+  transition: opacity var(--ui-fast) var(--ease-out);
+}
+
+.library-image-tile:is(:hover, :focus-within, :has([aria-expanded="true"])) > .library-image-frame ~ .library-image-actions {
+  opacity: 1;
+}
+
+.library-image-tile:is(:hover, :focus-within, :has([aria-expanded="true"])) > .library-image-frame ~ figcaption {
+  padding-inline-end: calc(var(--target-min) + var(--space-2));
+}
+
+@media (hover: none) {
+  .library-image-frame ~ .library-image-actions {
+    opacity: 1;
+  }
+  .library-image-frame ~ :is(figcaption, .library-image-meta) {
+    padding-inline-end: calc(var(--target-min) + var(--space-2));
+  }
+}
+
 .library-image-meta {
-  grid-column: 1 / -1;
+  grid-area: 3 / 1;
   flex-wrap: nowrap;
-  min-height: 1.5rem;
   white-space: nowrap;
 }
 
-/* The last fact gives way before it runs under Text. */
+/* The date is whole; where it is used gives way. */
 .library-image-meta > span:last-of-type {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.library-image-text-chip {
-  position: relative;
-  flex: none;
-  height: auto;
-  min-height: 1.5rem;
-  margin-inline-start: auto;
-  padding: 0 var(--space-3);
-  font-size: var(--text-sm);
+/* What the picture holds, and the owner's own marks across from it: small, solid, and in one place on every card. */
+.library-image-corner {
+  position: absolute;
+  inset: auto var(--space-2) var(--space-2);
+  z-index: 1;
+  display: flex;
+  gap: var(--space-1);
+  pointer-events: none;
 }
 
-/* The chip is drawn small so every tile keeps one height; the finger's target is the full size. */
-.library-image-text-chip::after {
+.library-image-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--modal-bg-opaque);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  pointer-events: auto;
+}
+
+.library-image-corner > .library-image-marks {
+  margin-inline-start: auto;
+}
+
+button.library-image-text {
+  position: relative;
+  min-height: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+button.library-image-text:is(:hover, :focus-visible) {
+  background: var(--modal-bg-opaque);
+  color: var(--accent-text);
+}
+
+/* Drawn small so it covers little of the picture; the finger's target is the full size. */
+.library-image-text::after {
   content: "";
   position: absolute;
-  inset: 50% 0 auto;
+  inset: 50% auto auto 50%;
+  inline-size: var(--target-min);
   block-size: var(--target-min);
-  translate: 0 -50%;
+  translate: -50% -50%;
 }
 
 .library-image-fields {
-  grid-column: 1 / -1;
+  grid-area: 4 / 1;
   align-self: start;
   min-width: 0;
+}
+
+.library-image-frame ~ .library-image-fields .library-image-caption {
+  padding-block: var(--space-1) 0;
+  font-size: var(--text-sm);
+}
+
+/* Two columns on a phone: the name and its line, and the description in the viewer. */
+@media (max-width: 599.98px) {
+  .library-image-frame ~ .library-image-fields > .library-image-describe:not(:has(textarea)) {
+    display: none;
+  }
 }
 
 .library-tile-tick {

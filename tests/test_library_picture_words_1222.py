@@ -36,14 +36,15 @@ def test_the_search_reads_every_text_a_picture_has():
     block = source[start : source.index("    : ofKind;", start) + 13]
     got = _node(
         """
-const rows = [{ original_name: "Zebra.png" }, { caption: "a zebra" }, { ocr_text: "ZEBRA" }, { vision_ocr_text: "Zebra crossing" }, { caption: "a horse" }];
+const pictureName = (row) => row.shown || "";
+const rows = [{ original_name: "Zebra.png" }, { caption: "a zebra" }, { ocr_text: "ZEBRA" }, { vision_ocr_text: "Zebra crossing" }, { caption: "a horse" }, { shown: "Zebra plan" }];
 const find = (query, ofKind) => {"""
         + block
         + """ return matched.map((row) => rows.indexOf(row)); };
 console.log(JSON.stringify([find("zebra", rows), find("", rows).length]));
 """
     )
-    assert got == [[0, 1, 2, 3], 5]
+    assert got == [[0, 1, 2, 3, 5], 6]
 
 
 @pytest.mark.parametrize(
@@ -83,6 +84,7 @@ def test_a_refused_edit_goes_back_to_the_saved_words(step, field, state, opens, 
     method = source[start : source.index("\n    };\n", start) + 8]
     got = _node(
         f"""
+const pictureName = (row) => row.original_name;
 const box = {{ on: {{}}, addEventListener(type, fn) {{ this.on[type] = fn; }}, focus() {{}}, select() {{}}, setAttribute() {{}} }};
 const document = {{ createElement: () => box }}, autoGrow = () => {{}}, toasts = [], toast = (m) => toasts.push(m), t = {{}};
 let refuse = true;

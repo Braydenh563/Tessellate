@@ -154,7 +154,7 @@
     const selector = SEARCH_SUGGEST_LISTS[scope];
     const drawn = selector ? [...document.querySelectorAll(selector)].map((el) => el.textContent) : [];
     //: Images and files keep their names in the page's cache, not in a title row.
-    if (scope === "images" && typeof libraryImagesCache !== "undefined") drawn.push(...libraryImagesCache.map((i) => i.original_name || ""));
+    if (scope === "images" && typeof libraryImagesCache !== "undefined") drawn.push(...libraryImagesCache.map((i) => pictureName(i)));
     for (const text of drawn) {
       const title = String(text || "").trim();
       if (title && title !== "Untitled") seen.add(title);

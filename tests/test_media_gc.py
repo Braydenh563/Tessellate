@@ -444,3 +444,56 @@ def test_an_open_vault_sees_a_private_boards_picture_as_used(ai_client, session)
     listed = ai_client.get("/media/orphans").json()
     assert listed["skipped_private"] is False
     assert not any(o["url"] == uploaded["url"] for o in listed["orphans"])
+
+
+# What a use is called and how many pictures it holds: a picture's own card is named after the one place that holds it
+# (`pictureName`, att-chip.js), so a board has to say its title and a note that holds three pictures has to say so.
+
+
+def _uses(ai_client, uploaded):
+    return next(m for m in ai_client.get("/media").json() if m["url"] == uploaded["url"])["used_by"]
+
+
+def test_a_board_that_uses_a_file_is_named_by_its_title(ai_client):
+    on_it, behind_it = _upload(ai_client), _upload(ai_client, "wall.png")
+    board = ai_client.post("/whiteboard/boards", json={"name": "Trip ideas", "type": "map"}).json()
+    for content in ("One", "Two"):
+        made = ai_client.post(
+            "/whiteboard/objects",
+            json={"kind": "topic", "board_id": board["id"], "data": {"content": content, "image": on_it["url"]}},
+        )
+        assert made.status_code == 201, made.text
+    ai_client.put(f"/whiteboard/boards/{board['id']}", json={"background": {"image": behind_it["url"]}})
+
+    use = {"kind": "board", "id": board["id"], "label": "Trip ideas", "pictures": 2}
+    assert _uses(ai_client, on_it) == [use], "two topics on one board are one place"
+    assert _uses(ai_client, behind_it) == [use]
+
+
+def test_a_private_boards_title_is_withheld(ai_client):
+    from tessellate.core import crypto
+
+    vault.close()
+    vault.set_key(crypto.new_dek())
+    uploaded = _upload(ai_client)
+    board = ai_client.post("/whiteboard/boards", json={"name": "Hidden plan", "type": "map"}).json()
+    ai_client.put(f"/whiteboard/boards/{board['id']}", json={"background": {"image": uploaded["url"]}})
+    made = ai_client.post(f"/entries/{board['id']}/privacy", json={"private": True})
+    assert made.status_code == 200, made.text
+    assert [use["label"] for use in _uses(ai_client, uploaded)] == ["Private board"]
+
+
+def test_a_use_says_how_many_pictures_it_holds(ai_client):
+    alone, first, second = (_upload(ai_client, f"{n}.png") for n in ("a", "b", "c"))
+    ai_client.post("/entries", json={"content": f"# One\n![a]({alone['url']}) ![a]({alone['url']})"})
+    both = ai_client.post("/entries", json={"content": f"# Two\n![b]({first['url']}) ![c]({second['url']})"}).json()
+    kept = ai_client.post(
+        f"/entries/{both['id']}/files", files={"file": ("d.png", b"\x89PNG\r\n\x1a\n", "image/png")}
+    )
+    assert kept.status_code in (200, 201), kept.text
+    ai_client.post(f"/entries/{both['id']}/files", files={"file": ("e.txt", b"words", "text/plain")})
+
+    assert [use["pictures"] for use in _uses(ai_client, alone)] == [1]
+    assert [use["pictures"] for use in _uses(ai_client, first)] == [3], "the text file is no picture"
+    listed = ai_client.get("/files/gallery").json()
+    assert {row["original_name"]: row["used_by"][0]["pictures"] for row in listed} == {"d.png": 3, "e.txt": 3}

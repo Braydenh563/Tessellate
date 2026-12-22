@@ -1316,9 +1316,9 @@ def test_the_facts_line_is_one_rule_rather_than_three() -> None:
                 )
 
 
-def test_a_facts_line_chip_opens_a_surface_rather_than_the_card() -> None:
-    """DESIGN.md's recipe index: a fact that is also the way in is a
-    `.library-chip` button, and what it opens is never the card it sits on.
+def test_a_pictures_words_open_a_surface_rather_than_the_card() -> None:
+    """DESIGN.md's recipe index: what a picture holds is a mark on its corner,
+    and what the mark opens is never the card it sits on.
 
     The report (INBOX 279): "I als want you to better design the bottom text
     for captions and ocr in the image cards in the library images subtab",
@@ -1328,32 +1328,29 @@ def test_a_facts_line_chip_opens_a_surface_rather_than_the_card() -> None:
     grid gives every card in a row the tallest one's height, so one card's
     transcription resized its five neighbours.
 
-    The chip opens the lightbox instead, at the reading, which is the same
-    door the tile's own click and the Files row's "Open reading" use. This
-    lint holds the two halves that made it right: the control is the app's own
-    pressable chip rather than a hand-built one, and the picture card's facts
-    line holds no disclosure.
+    The way in opens the lightbox instead, at the reading, which is the same
+    door the tile's own click and the Files row's "Open reading" use. Since
+    2026-12-22 it is a mark on the picture's corner and not a chip on the
+    facts line (the owner: the chip made its row taller than its neighbour's),
+    so this lint holds that place, that door, and a facts line with no control.
     """
     library = frontend_text("library.js")
-    assert 'textChip.className = "library-chip library-image-text-chip"' in library, (
-        "the picture card's reading chip is `.library-chip`, the app's own "
-        "pressable chip (DESIGN.md, the recipe index)"
+    corner = library[library.index("  corner({ image, images }) {") :]
+    corner = corner[: corner.index("\n  },\n")]
+    assert 'text.className = "library-image-mark library-image-text"' in corner, (
+        "the words read in a picture are opened from the mark on its corner "
+        "(DESIGN.md, the recipe index)"
+    )
+    assert "{ focusReading: true }" in corner, "the mark opens the picture at its text"
+    frame = library[library.index("  frame(t) {") :]
+    frame = frame[: frame.index("\n  },\n")]
+    assert "facts.append" not in frame and "createElement(\"button\")" not in frame, (
+        "the facts line is read, never pressed: a control in it makes its row taller than its neighbour's"
     )
     assert "metaRow.append(visionField)" not in library, (
         "the picture card's facts line must not hold a disclosure again: what "
         "it opens has to be a surface with room for a transcription"
     )
-    #: The chip's own size, not the facts line's: a rule led by
-    #: `.library-image-meta` carrying a font-size is the regression
-    #: `test_the_facts_line_is_one_rule_rather_than_three` above describes, and
-    #: this is the rule that was written that way first.
-    css = "\n".join(path.read_text(encoding="utf-8") for path in CSS)
-    for selector, body in _rules(css):
-        if "library-image-text-chip" in selector and "font-size" in body:
-            assert _leading_name(selector) == ".library-image-text-chip", (
-                f"{selector.strip()} sizes the chip from the facts line's handle; "
-                "put it on the chip's own class"
-            )
 
 
 def _function_body(text: str, name: str) -> str:

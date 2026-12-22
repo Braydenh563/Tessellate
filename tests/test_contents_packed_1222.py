@@ -1,4 +1,6 @@
-"""The Library's Contents packs into a wide window and says something on every row (the owner, 2026-12-22: "feels a little
+"""Source text: the packing is the page's own script, run here in node; no layout engine runs in pytest.
+
+The Library's Contents packs into a wide window and says something on every row (the owner, 2026-12-22: "feels a little
 barren in some categories", with pictures of holes beside tall sections and one note tile on every row).
 
 At 2000x1050 with 22 sections: 49% of the panel bare, 15 sections in sight, a 2,658px page. The packing arithmetic and what

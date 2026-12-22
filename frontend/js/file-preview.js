@@ -14,7 +14,7 @@
     const head = document.createElement("div");
     head.className = "file-pane-head";
     const name = document.createElement("h3");
-    name.textContent = image.original_name || "Untitled file";
+    name.textContent = pictureName(image);
     const acts = document.createElement("div");
     acts.className = "file-pane-acts";
     acts.append(act("ph:arrow-square-out Open", "Open this file in the reader", open));
@@ -33,7 +33,7 @@
     const page = act("", "Open this file in the reader", open);
     page.classList.add("file-pane-page");
     const picture = document.createElement("img");
-    picture.alt = `First page of ${image.original_name || "this file"}`;
+    picture.alt = `First page of ${pictureName(image)}`;
     picture.addEventListener("error", () => page.remove(), { once: true });
     const stored = encodeURIComponent((image.url || "").split("/").pop());
     picture.src = mediaSrc(image._isAttachment ? `/files/${image.id}/pdf-page/0` : `/media/pdf-page/${stored}/0`);

@@ -248,7 +248,7 @@ const ocrTileSteps = {
       ocrText.textContent = text || "No text found: click to add";
       ocrText.classList.toggle("library-image-ocr-empty", !text);
       ocrText.title = text ? "Click to edit this text" : "Click to add text";
-      ocrBtn.title = `Re-read the text in “${image.original_name}” without AI`;
+      ocrBtn.title = `Re-read the text in “${pictureName(image)}” without AI`;
       ocrBtn.setAttribute("aria-label", ocrBtn.title);
       syncOcrClamp();
       // The section around this paragraph decides whether to show itself from
@@ -271,7 +271,7 @@ const ocrTileSteps = {
       const box = document.createElement("textarea");
       box.className = "library-image-ocr-input";
       box.value = image.ocr_text || "";
-      box.setAttribute("aria-label", `Extracted text for "${image.original_name}"`);
+      box.setAttribute("aria-label", `Extracted text for "${pictureName(image)}"`);
       box.maxLength = 10000;
       ocrText.replaceChildren(box);
       box.focus();
@@ -364,8 +364,8 @@ const ocrTileSteps = {
     ocrOpenBtn.className = "ghost small library-image-menu-item library-image-ocr-open";
     setLabel(ocrOpenBtn, "ph:selection-all See text on the page");
     ocrOpenBtn.title = ocrIsPdf(image)
-      ? `Read “${image.original_name}” by page`
-      : `See where each line sits on “${image.original_name}”`;
+      ? `Read “${pictureName(image)}” by page`
+      : `See where each line sits on “${pictureName(image)}”`;
     ocrOpenBtn.addEventListener("click", (event) => {
       event.stopPropagation();
       openOcrWorkspace(image, images);
@@ -449,8 +449,8 @@ const ocrTileSteps = {
       visionOcrText.classList.toggle("library-image-ocr-empty", !text);
       visionOcrText.title = text ? "Click to edit or clear this reading" : "Click to add text";
       visionOcrBtn.title = hasRun
-        ? `Read the text in “${image.original_name}” again`
-        : `Read any text in “${image.original_name}” with AI`;
+        ? `Read the text in “${pictureName(image)}” again`
+        : `Read any text in “${pictureName(image)}” with AI`;
       visionOcrBtn.setAttribute("aria-label", visionOcrBtn.title);
       syncVisionOcrClamp();
       //: "Read by X" used to be a pill of its own here; it is half of the
@@ -478,7 +478,7 @@ const ocrTileSteps = {
       const box = document.createElement("textarea");
       box.className = "library-image-ocr-input";
       box.value = image.vision_ocr_text || "";
-      box.setAttribute("aria-label", `Text read from “${image.original_name}”`);
+      box.setAttribute("aria-label", `Text read from “${pictureName(image)}”`);
       box.maxLength = 10000;
       visionOcrText.replaceChildren(box);
       box.focus();

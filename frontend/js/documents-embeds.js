@@ -195,7 +195,7 @@
     if (target.kind === "file") {
       const file = target.file;
       const url = file.url || `/files/${file.id}`;
-      const label = file.original_name || file.filename || name;
+      const label = file._isImage ? pictureName(file) : file.original_name || file.filename || name;
       if (file._isImage) {
         //: An image embed is the image. `fileCard` would be a tile with the
         //: picture's *name* on it, which is what `![[photo.png]]` is asking not

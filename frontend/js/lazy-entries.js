@@ -90,6 +90,7 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-present.js", //: After whiteboard.js: presenting frames in order; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-present-notes.js", //: After whiteboard-present.js: a frame's speaker notes and the presenter panel; wrapped, run time only.
     "/js/whiteboard-frames.js", //: After whiteboard.js: frame creation, painting and turning; wrapped, names whiteboard.js at run time only.
+    "/js/notes-list-late.js", //: `renderNoteInline`, which draws a comment's note links.
     "/js/whiteboard-comments.js", //: After whiteboard.js: item comments and links; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-marks.js", //: After whiteboard-comments.js: where each mark sits on its item; wrapped, hangs `shape` and `pass` on wbPaintCommentMarks at load.
     "/js/whiteboard-locks.js", //: After whiteboard.js: locks, hidden items and keep-ratio; wrapped, names whiteboard.js at run time only.

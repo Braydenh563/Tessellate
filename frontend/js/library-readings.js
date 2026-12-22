@@ -26,6 +26,8 @@ function libraryLightboxItems(images) {
     // the lightbox…can the captions and ocr accompany it somehow??"
     // The tile is the one place these are too small to read.
     caption: i.caption || "",
+    usedBy: i.used_by,
+    usageIncomplete: Boolean(i.usage_incomplete),
     //: Both readings, from app.js's one reader of a media row: a picture that
     //: has been read twice shows the second reading under the first, the way
     //: this file's own card fold already does. See `lightboxReadingsFor`.
@@ -159,7 +161,7 @@ function buildFileReadingSummary(image, summary, images) {
   fullText.className = "library-file-reading-text";
   fullText.tabIndex = 0;
   fullText.setAttribute("role", "region");
-  fullText.setAttribute("aria-label", `Text read from ${image.original_name || "this file"}`);
+  fullText.setAttribute("aria-label", `Text read from ${pictureName(image)}`);
   //: Untrimmed: a page nobody has read is an empty part, so the marks after it keep their numbers.
   const pages = (image.vision_ocr_text || image.ocr_text || "").split("\f").map((part) => part.trim());
   pages.forEach((pageText, index) => {
@@ -274,7 +276,7 @@ async function bulkDeleteLibraryMedia() {
     const idx = libraryImagesCache.indexOf(filterLibraryImagesGallery.live(image));
     if (idx !== -1) libraryImagesCache.splice(idx, 1);
   }
-  pushTokenUndo(rows.length === 1 ? `Deleted “${rows[0].original_name}”` : `Deleted ${nounCount(kept.length, "file")}`, kept, libraryMediaRepaint(answer.checked));
+  pushTokenUndo(rows.length === 1 ? `Deleted “${pictureName(rows[0])}”` : `Deleted ${nounCount(kept.length, "file")}`, kept, libraryMediaRepaint(answer.checked));
   syncLibraryMediaSelectbar();
   filterLibraryImagesGallery();
   if (answer.checked) loadEntries().catch(() => {});

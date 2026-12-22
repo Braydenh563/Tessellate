@@ -144,7 +144,7 @@
   //: A picture that would not decode says so, and while the vault is shut a sealed one
   //: says that instead of "deleted" (L-general-790, locked-picture.js).
   function lightboxPictureBroken(lb, item) {
-    lb.broken.textContent = `Couldn't load "${item.filename || "this image"}", the file may have been deleted.`;
+    lb.broken.textContent = `Couldn't load "${lb.nameOf(item)}", the file may have been deleted.`;
     if (vaultOpen === true) return;
     lazyScript("/js/locked-picture.js").then((loaded) => loaded && lockedPictureLightbox(lb, lb.img.getAttribute("src")));
   }
@@ -157,7 +157,7 @@
     lb.player.className = "lightbox-player";
     lb.player.controls = true;
     lb.player.preload = "metadata";
-    lb.player.setAttribute("aria-label", item.filename || "Recording");
+    lb.player.setAttribute("aria-label", lb.nameOf(item));
     lb.player.addEventListener("click", (e) => e.stopPropagation());
     lb.player.addEventListener("error", () => {
       if (!lb.player) return;
@@ -481,7 +481,7 @@
     async function showPicture(item, rawUrl) {
       const { showing } = lb;
       lb.showZoomControls(true);
-      lb.img.alt = item.filename || "";
+      lb.img.alt = lb.nameOf(item);
       lb.img.src = rawUrl;
       const ok = await lb.img.decode().then(
         () => true,
@@ -502,7 +502,7 @@
     //: Per file: the title and count, the filmstrip's current tile, what the
     //: top bar can offer for this kind of file.
     function syncChrome(item) {
-      lb.overlay.setAttribute("aria-label", item.filename || (item.kind ? "Document preview" : "Image preview"));
+      lb.overlay.setAttribute("aria-label", lb.nameOf(item));
       lb.syncTitle(item);
       lb.syncFilmstrip();
       lb.stageWrap.classList.toggle("lightbox-paged", lb.items.length > 1);

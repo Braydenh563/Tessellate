@@ -162,9 +162,9 @@ function ocrRenderRail(current) {
     }
     const name = document.createElement("span");
     name.className = "ocr-rail-name";
-    name.textContent = row.original_name;
+    name.textContent = pictureName(row);
     item.appendChild(name);
-    item.title = row.original_name;
+    item.title = pictureName(row);
     item.addEventListener("click", () => ocrOpenSibling(row));
     rail.appendChild(item);
   }
@@ -648,7 +648,7 @@ function ocrBuildScrollPages(image) {
       stage.dataset.page = String(index);
       const img = document.createElement("img");
       img.src = ocrPageImageUrl(image, index);
-      img.alt = `Page ${index + 1} of ${image.original_name}`;
+      img.alt = `Page ${index + 1} of ${pictureName(image)}`;
       img.loading = index < 2 ? "eager" : "lazy";
       //: Each page sizes itself as it arrives: pages in one PDF are not
       //: required to be the same shape, and a fit computed from page 1 would

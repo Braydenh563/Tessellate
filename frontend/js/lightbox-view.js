@@ -88,14 +88,14 @@
     const position = document.createElement("span");
     position.className = "dock-chip lightbox-position";
     topIdentity.append(title, position, (lb.busyHost = MediaBusy.host({ name: "", id: "" })));
-    lb.topActions = document.createElement("div");
-    lb.topActions.className = "dock-actions lightbox-top-actions";
+    lb.topActions = Object.assign(document.createElement("div"), { className: "dock-actions lightbox-top-actions" });
     topbar.append(topIdentity, lb.topActions);
     topbar.addEventListener("click", (e) => e.stopPropagation());
+    //: What the Library calls it; a document's own title is its name.
+    lb.nameOf = (item) => item.kind ? item.filename || "Untitled file" : pictureName({ original_name: item.filename, caption: item.caption, used_by: item.usedBy, date_taken: item.takenAt, created_at: item.addedAt });
     lb.nameCut = () => title.scrollWidth > title.clientWidth + 1;
     lb.syncTitle = (item) => {
-      title.textContent = item?.filename || "Untitled file";
-      title.title = item?.filename || ""; MediaBusy.sync(lb.busyHost, item?.busy);
+      title.textContent = title.title = item ? lb.nameOf(item) : "Untitled file"; MediaBusy.sync(lb.busyHost, item?.busy);
       position.textContent = lb.items.length > 1 ? `${lb.index + 1} of ${lb.items.length}` : "";
     };
 
