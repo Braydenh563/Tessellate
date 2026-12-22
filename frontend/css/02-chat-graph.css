@@ -5115,7 +5115,6 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
 .graph-overlay .dock[data-dock-name="graph"],
 .graph-overlay .graph-options,
 .graph-overlay .graph-trace,
-.graph-overlay .graph-trace-result,
 .graph-overlay .graph-topic {
   margin: 0;
   border: 1px solid var(--border);
@@ -5128,14 +5127,6 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
 .graph-overlay .dock[data-dock-name="graph"] {
   /* The one dock inset every tab's bar takes (L-ui-modernisation-381: 6.4px 8px made this bar 43px against 46). */
   padding: var(--space-3) var(--space-4);
-}
-/* The trace's result got the shell above (border, ground)
-   without its padding: a one-line "no route within 6 steps" drew as a strip
-   the height of its text with the words on the border, and a found route's
-   "6 steps" line sat clipped against the panel's top (the owner, 2026-09-14,
-   two screenshots). The same inset as the dock. */
-.graph-overlay .graph-trace-result {
-  padding: var(--space-2) var(--space-3);
 }
 /* GRAPH_PLAN KG8: the graph's Filter fold, two rows of toggle chips. */
 .graph-filter-head {
@@ -5453,7 +5444,6 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
 :root:not([data-glass="off"]) .graph-overlay .dock[data-dock-name="graph"],
 :root:not([data-glass="off"]) .graph-overlay .graph-options,
 :root:not([data-glass="off"]) .graph-overlay .graph-trace,
-:root:not([data-glass="off"]) .graph-overlay .graph-trace-result,
 :root:not([data-glass="off"]) .graph-overlay .graph-topic {
   border-color: var(--glass-border);
   box-shadow: var(--glass-shadow), var(--glass-rim);

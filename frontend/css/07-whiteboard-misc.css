@@ -1523,13 +1523,6 @@ html.is-farewell {
   outline: 2px solid var(--accent-soft);
   outline-offset: -2px;
 }
-.graph-trace-ends {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
 /* A skill's description wraps onto its own line under the chips. It used to
    share `.persona-preview`, which is a single nowrap line with an ellipsis, 
    correct for a persona, and for a skill it meant the one field that says what

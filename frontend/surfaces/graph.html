@@ -760,26 +760,19 @@
           </div>
         </div>
         <!-- Trace: the one question a graph answers better than any list, 
- "how are these two related?" (§9). Its own strip rather than a
- tenth control in the toolbar above: it is a question you ask, not a
- setting you leave. One --control-h for everything in it, and outside
- margins zeroed, per DESIGN.md. -->
+ "how are these two related?" (§9). A bar of its own rather than a tenth
+ control in the toolbar: it is a question you ask, not a setting you leave.
+ One bar for all of it: the ends picked so far, then one line, which is the
+ next click to make until there is an answer and the answer after that. The
+ X leaves the mode, as every popup's does (INBOX 421 d). -->
         <div class="graph-trace hidden" id="graph-trace" role="group"
           aria-label="Trace the connection between two notes">
-          <span class="graph-trace-label"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i> Trace</span>
-          <!-- Two chips and, once both ends are picked, Swap and Undo. These
- replaced two <select>s that listed every note in the notebook by
- its opening words: the reason Trace was reported as unusable. The
- ends are chosen by clicking the map now; this reads back what you
- chose and what the next click will do. -->
+          <span class="graph-trace-label"><i class="ph ph-path ph-lead" aria-hidden="true"></i> Trace</span>
           <div class="graph-trace-ends" id="graph-trace-ends"></div>
-          <!-- The strip's close, the X every other popup ends with (INBOX 421 d:
- "there's no 'x' close button on the trace popup row"). It was
- a "Done" that only cleared the two ends and left trace mode on. -->
+          <div id="graph-trace-result" class="graph-trace-result hidden" role="status"></div>
           <button id="graph-trace-clear" class="ghost small icon-only graph-trace-close" type="button"
             title="Leave trace mode (Esc)" aria-label="Leave trace mode"><i class="ph ph-x" aria-hidden="true"></i></button>
         </div>
-        <div id="graph-trace-result" class="graph-trace-result hidden" role="status"></div>
         <!-- GRAPH_PLAN KG6: a topic's card, from its legend entry: its name,
  what its notes share, and a summary on demand. -->
         <div id="graph-topic" class="graph-topic hidden" role="region" aria-label="Topic"></div>

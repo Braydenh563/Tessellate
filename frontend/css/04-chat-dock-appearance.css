@@ -1,80 +1,3 @@
-/* --- the trace strip --------------------------------------------------------
-   Its own row rather than a tenth control in the toolbar: everything up there
-   is a *setting you leave*, and this is a *question you ask*. Built to the
-   control-strip rule in DESIGN.md, one height for every control in it, and
-   the outside margins each control arrives with zeroed, because a margin on a
-   flex item is centred with the item and lifts it above its neighbours. */
-.graph-trace {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex-wrap: nowrap;
-  margin: 0;
-  padding: var(--space-3);
-  /* --modal-bg, not --glass-bg (aliased to the page-card tier): this floats
-     over the graph canvas, same reasoning as every other popup in
-     DESIGN.md's glass tier. --glass-blur (14px by default, a user preference), not a hand-picked 12px. */
-  background: var(--modal-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  /* The app's control height (INBOX 437 (4)): this said 1.875rem (30px)
-     beside a graph dock whose controls are all 32. */
-  --control-h: var(--control-h-lg);
-}
-
-:root[data-glass="off"] .graph-trace {
-  background: var(--card);
-  border: 1px solid var(--border);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-.graph-trace select,
-.graph-trace button {
-  height: var(--control-h);
-  margin: 0;
-  padding-block: 0;
-  font-size: var(--text-md);
-  width: auto;
-  flex: 1;
-  max-width: 15rem;
-  flex: 0 1 auto;
-}
-
-/* The close sits at the strip's far end, where every popup's X is, and is
-   the icon button's square rather than a stretched strip control. */
-.graph-trace .graph-trace-close {
-  flex: 0 0 auto;
-  width: var(--control-h);
-  margin-left: auto;
-  padding: 0;
-}
-
-.graph-trace-label {
-  font-size: var(--text-md);
-  font-weight: 600;
-}
-
-/* The strip's own caption: redesigned twice this session (ROADMAP.md
-   item 5). Round one put one row per note plus one row per connector,
-   stacked vertically, and was reported back immediately as "crushes the
-   graph, takes up most of the page": a path of four or five hops was
-   eight-plus rows tall, in a box that sits in normal document flow
-   directly above the canvas, so it pushed the whole map down out of
-   view: never actually looked at running before that. Round two goes
-   back to the original's horizontal, wrapping shape (chips and
-   connectors flow and wrap together like a sentence, same footprint the
-   pre-redesign version had) with `max-height` + scroll as a hard floor
-   underneath: whatever the wrapping does, this box cannot grow past a
-   few lines regardless of how long a traced path gets. */
-.graph-trace-result {
-  margin: 0 0 var(--space-3);
-  font-size: var(--text-md);
-}
-
 .graph-trace-path {
   display: flex;
   flex-wrap: wrap;
@@ -84,9 +7,6 @@
      it scrolls internally instead of pushing the canvas below it down. */
   max-height: 5.5rem;
   overflow-y: auto;
-  /* Inset like the panel around it: the chips sat on this box's own edges
-     (the owner, 2026-09-14: "there's just no padding around the text"). */
-  padding: var(--space-2) var(--space-3);
 }
 
 /* A real chip: the earlier plain text-link read as a wall of underlined
@@ -151,7 +71,6 @@
 
 /* Generate from path: the filled button recipe; after `.graph-trace-note` to win. */
 .story-mode-btn {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -168,20 +87,9 @@
   white-space: nowrap;
 }
 
-/* The story menu is a `<details>`, so `margin-left: auto` belongs on *it*: 
-   the summary inside is not a flex child of the header and pushing the button
-   would have left the menu's own box at the start of the row with the button
-   floating away from it. */
-.graph-trace-story {
-  margin-left: auto;
-}
-
-/* …and then the summary must not push itself again, or it slides off the end
-   of its own `<details>`. */
+/* A `<summary>` shows a disclosure triangle by default, and this one already
+   carries an explicit caret icon, two markers on one control. */
 .graph-trace-story > .story-mode-btn {
-  margin-left: 0;
-  /* A `<summary>` shows a disclosure triangle by default, and this one already
-     carries an explicit caret icon, two markers on one control. */
   list-style: none;
   cursor: pointer;
 }
@@ -193,10 +101,6 @@
 .story-mode-btn:is(:hover, :focus-visible, :has(:focus-visible)) {
   --button-ground: var(--accent-surface-hover);
   text-decoration: none;
-}
-
-.graph-trace-result.is-empty {
-  color: var(--muted);
 }
 
 /* :not(.hidden) so these never override the hide rule, an ID selector would

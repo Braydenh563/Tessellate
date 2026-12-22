@@ -314,12 +314,74 @@
 /* The switcher above the path. `role="tablist"` in the markup, so these are
    tabs and read as a choice between views of one thing, which is what they
    are: rather than as six unrelated buttons. */
+/* **The Trace bar**: as wide as what it says, one row until a route needs more. Its ground is the overlay's one shell
+   (02-chat-graph.css). It was two stacked cards, the ends and the result, and both said which note to click. */
+.graph-trace {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2) var(--space-3);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  font-size: var(--text-md);
+}
+.graph-trace.is-found {
+  align-items: flex-start;
+}
+.graph-trace-label {
+  flex: none;
+  font-weight: 600;
+  line-height: var(--control-h-lg);
+}
+.graph-trace-ends:empty,
+.graph-trace.is-found .graph-trace-ends {
+  display: none;
+}
+.graph-trace-ends,
+.graph-trace-result,
+.graph-trace-tools,
 .graph-trace-routes {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-2);
+  min-width: 0;
+}
+.graph-trace-ends {
+  flex: none;
+}
+.graph-trace-result,
+.graph-trace-tools,
+.graph-trace-routes {
+  flex-wrap: wrap;
+}
+.graph-trace-result {
+  gap: var(--space-2) var(--space-4);
+}
+.graph-trace-tools > button {
+  margin: 0;
+  padding-inline: var(--space-2);
+}
+.graph-trace > .graph-trace-close {
+  flex: none;
+  margin-inline-start: auto;
+}
+.graph-trace.is-found > .graph-trace-close {
+  align-self: flex-start;
+}
+/* A phone's bar is the map's width, its words on the row under the picked notes. */
+@media (max-width: 599.98px) {
+  .graph-trace {
+    align-self: stretch;
+    flex-wrap: wrap;
+  }
+  .graph-trace:has(> .graph-trace-ends:not(:empty)) > .graph-trace-result {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .graph-trace-ends {
+    flex: 1 1 0;
+    flex-wrap: wrap;
+  }
 }
 .legend-line {
   display: inline-block;
@@ -329,12 +391,6 @@
 }
 .graph-trace-arrow {
   color: var(--muted);
-}
-.graph-trace-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
 }
 /* Arrow + reason, one unit between two note chips, quiet relative to the
    chips, because the chips are what you clicked for. `white-space: nowrap`
@@ -380,37 +436,25 @@
   stroke-dasharray: 3 3;
   opacity: 0.45;
 }
-/* The two ends, read back as chips. An unset end says what the next click
-   does rather than sitting empty, the mode's whole job is to be legible
-   halfway through. */
-.trace-chip {
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 14rem;
-}
+/* The ends picked so far, read back as chips; the line beside them says what
+   the next press does. */
 .trace-chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  max-width: min(100%, 14rem);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
 }
 .trace-chip-label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.trace-chip.is-set {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--ink);
-}
-.trace-chip.is-empty {
-  border-style: dashed;
-  color: var(--muted);
 }
 
 /* **A note's hover card** (INBOX 1300 C11, "hover over ... graph nodes and

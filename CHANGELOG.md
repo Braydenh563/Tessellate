@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Graph: Trace is one bar instead of two cards saying the same thing: the notes picked, then one line, which is the next click to make until there is an answer and the route after that; Swap and Clear sit with the answer (390px, one end picked: 131px tall to 86px; a found route 243px, no wrapped jumble).
 - Graph: a note's card on the map reads title, one line of facts, the words, then its files, topic, tags and properties. The note's own title line is no longer drawn a second time under the head, the text has no box and one scroller, and a note with no properties shows only Add property beside its tags (on a phone the peek now opens on the note's words; it showed none of them).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).

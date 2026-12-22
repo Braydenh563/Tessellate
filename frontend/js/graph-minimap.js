@@ -729,7 +729,7 @@ function graphRailOffset(strips, dockBottom) {
 function initGraphRailToken() {
   const card = document.getElementById("graph-card");
   const dock = card?.querySelector('.dock[data-dock-name="graph"]');
-  const strips = card ? [...card.querySelectorAll(".graph-overlay > .graph-trace, .graph-overlay > .graph-trace-result")] : [];
+  const strips = card ? [...card.querySelectorAll(".graph-overlay > .graph-trace")] : [];
   //: Rides the dock's job in the one resize phase (`initGraphDockHeightToken`, run first), no second
   //: observer: the boxes are read in its read half, where the layout is clean.
   if (!dock || !strips.length || !card._chromeJob || card._railWired) return;

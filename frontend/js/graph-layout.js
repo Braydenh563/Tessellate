@@ -720,22 +720,11 @@ function setTracePanelOpen(open) {
   prefs.set("graph-trace-open", open ? "1" : "0");
   if (open) {
     renderTraceState();
-    // Re-opening the panel: most commonly by coming back to the Graph tab
-    // after clicking a note in the trace path's own readout, which jumps to
-    // the Notes tab (flashEntry) and left the panel "open" in localStorage: 
-    // used to unconditionally overwrite #graph-trace-result with the opening
-    // prompt, discarding a trace someone had already run (reported: "trace
-    // resets when a note hyperlink in the trace path is clicked on"). Show
-    // whatever's actually true instead of always restarting the script.
-    if (!traceFromNode) {
-      showTraceMessage(traceHint());
-    } else if (!traceToNode) {
-      showTraceMessage(traceHint());
-    } else if (graphTrace) {
-      renderTraceReadout({ ...graphTrace, hops: graphTrace.steps.length });
-    }
-    // else: both ends picked but no result yet, a trace is mid-flight,
-    // leave whatever runTrace() last wrote (e.g. "Tracing…") alone.
+    //: Coming back to the tab with a trace already run (a note in the path was
+    //: opened) shows that trace, not the opening prompt over it. Both ends
+    //: picked and no answer yet: one is on its way, so its line stays.
+    if (graphTrace) renderTraceReadout({ ...graphTrace, hops: graphTrace.steps.length });
+    else if (!traceFromNode || !traceToNode) showTraceMessage(traceHint());
   }
 }
 
@@ -774,10 +763,9 @@ function pickTraceEnd(node) {
   else showTraceMessage(traceHint());
 }
 
-//: What the next click does, said in the result line.
+//: What the next click or tap does, the bar's one line until there is an answer.
 function traceHint() {
-  if (traceFromNode) return "Click where to end, or click the start again or press Escape to unpick it.";
-  return traceToNode ? "Click a note to start from." : "Click a note to start.";
+  return traceFromNode ? "Now pick the note to end at" : "Pick the note to start from";
 }
 
 //: Takes one end back and the path with it: a path needs both. The other end
