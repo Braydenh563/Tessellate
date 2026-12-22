@@ -404,7 +404,7 @@ textarea.drag-over {
   position: fixed;
   bottom: var(--space-8);
   left: var(--space-8);
-  width: min(24rem, calc(100vw - var(--space-8) * 2));
+  width: min(30rem, calc(100vw - var(--space-8) * 2));
   z-index: var(--layer-sheet);
   padding: var(--space-4);
   box-shadow: var(--shadow-md);

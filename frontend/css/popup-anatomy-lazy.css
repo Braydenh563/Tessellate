@@ -46,6 +46,15 @@
 .popup-kinds > button[hidden] {
   display: none;
 }
+/* On a phone Activity's three tabs do not fit with their glyphs (444px in 358). */
+@media (max-width: 30rem) {
+  .activity-tabs .pop-tab-glyph {
+    display: none;
+  }
+  .activity-tabs > button {
+    padding-inline: var(--space-3);
+  }
+}
 .pop-count {
   margin-inline-start: var(--space-2);
   padding: 0 var(--space-2);

@@ -177,3 +177,12 @@ def test_switching_ask_or_agent_raises_no_settings_toast():
         body = body[body.index(mark) :]
         body = body[: body.index(".catch(")]
         assert "noHistory: true" in body, name
+
+
+def test_the_activity_panel_is_wide_enough_for_its_three_tabs():
+    """444px of tabs stood in a 356px strip, History cut off (audit c1)."""
+    css = (ROOT / "frontend/css/07-whiteboard-misc.css").read_text()
+    rule = css[css.index("\n.agent-monitor {") :]
+    assert "width: min(30rem, calc(100vw - var(--space-8) * 2));" in rule[: rule.index("}")]
+    lazy = (ROOT / "frontend/css/popup-anatomy-lazy.css").read_text()
+    assert ".activity-tabs .pop-tab-glyph" in lazy
