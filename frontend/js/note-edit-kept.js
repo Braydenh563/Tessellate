@@ -61,7 +61,9 @@
       keptEdit.awaitsUnlock = false;
       offerKeptNoteEdit();
     }
+    sendKeptDocuments();
   });
+  document.addEventListener("server-back", () => sendKeptDocuments());
 
   async function offerKeptNoteEdit() {
     let kept = prefs.json(NOTE_EDIT_KEPT, {});
@@ -103,6 +105,48 @@
     });
   }
   offerKeptNoteEdit();
+
+  //: **A document's kept words go in by themselves too** (documents-kept.js holds them). Typed while the server was
+  //: away, they came back only when that document was next opened, nothing said so, and after two weeks they were
+  //: dropped. Sent over the text they were typed on (`base`): one changed since is refused, and then offered.
+  async function sendKeptDocuments() {
+    if (sendKeptDocuments.busy) return;
+    sendKeptDocuments.busy = true;
+    try {
+      for (const kept of Object.values(prefs.json("doc-edit-drafts", {}) || {})) {
+        if (!Number.isInteger(kept?.id) || kept.sealed || kept.private || !kept.base) continue;
+        if (typeof currentDoc !== "undefined" && currentDoc?.id === kept.id) continue; // on screen: its own autosave has it
+        if (!(await sendKeptDocument(kept))) break;
+      }
+    } finally {
+      sendKeptDocuments.busy = false;
+    }
+  }
+
+  //: Whether the next one is worth trying: not when the server is gone or locked.
+  async function sendKeptDocument(kept) {
+    const name = clipText(kept.title || "Untitled", 40);
+    const content = kept.content.replace(/\n/g, kept.eol || "\n");
+    const body = JSON.stringify({ title: kept.title || undefined, content, base_hash: kept.base });
+    try {
+      await apiJson(`/documents/${kept.id}`, { method: "PUT", body, silent: true, headers: { "X-Workspace-ID": SPACE_ALL } });
+    } catch (error) {
+      if (!error.status || error.isLockout || error.status >= 500) return false;
+      if (error.status !== 404) toastAction(`Your unsaved changes to “${name}” were kept.`, "Open them", async () => {
+        await switchTab("documents");
+        openDocument(kept.id);
+      });
+      return true;
+    }
+    const all = prefs.json("doc-edit-drafts", {}) || {};
+    //: Typed on in another window meanwhile: that newer copy stays.
+    if (all[kept.id]?.at === kept.at) delete all[kept.id];
+    if (Object.keys(all).length) prefs.setJSON("doc-edit-drafts", all);
+    else prefs.remove("doc-edit-drafts");
+    toast(`Your unsaved changes to “${name}” are in your notebook now.`);
+    return true;
+  }
+  sendKeptDocuments();
 
   //: A kept edit comes back when its note's form opens (L-general-461); only Save, Cancel or Discard drop it.
   function restoreKeptNoteEdit(entry, discard) {

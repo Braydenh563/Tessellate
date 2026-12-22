@@ -1592,4 +1592,4 @@ function installStandIns(table) {
 }
 installStandIns(LAZY_ENTRY_POINTS);
 //: Fetched soon after boot, not on first use: the outbox is for the moment the server is gone, when no script can be fetched (quick-note.js). The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here. The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409). After the parse: `ensureModule` needs lazy-entries.js, which a slow boot had not run at 3 s (L-world-class-949, 955).
-whenScriptsLoaded().then(() => setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications", "reminders"].forEach(ensureModule), 3000));
+whenScriptsLoaded().then(() => setTimeout(() => ["quickNote", "captureSave", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications", "reminders"].forEach(ensureModule), 3000));

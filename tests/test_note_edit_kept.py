@@ -132,3 +132,52 @@ def test_opening_the_note_restores_its_kept_edit_instead_of_wiping_it():
     assert "kept.id !== entry.id" in form
     assert "noteFormDraft = { id: kept.id" in form
     assert "Discard them" in form
+
+
+def _send(kept: dict, answer: str = "", on_screen: int | None = None) -> dict:
+    source = frontend_text("note-edit-panels.js")
+    parts = [_function(source, head) for head in ("async function sendKeptDocuments() {", "async function sendKeptDocument(kept) {")]
+    script = (
+        f"const store = {json.dumps({str(one['id']): one for one in [kept]})}, ANSWER = {json.dumps(answer)};\n"
+        f"const currentDoc = {json.dumps({'id': on_screen} if on_screen else None)}, SPACE_ALL = 'all', said = [], sent = [];\n"
+        """
+const prefs = { json: () => store, setJSON: () => {}, remove: () => {} };
+const toast = (text) => said.push(text), toastAction = (text, label) => said.push(text + " " + label), clipText = (t) => t;
+const apiJson = async (route, init) => {
+  sent.push([route, JSON.parse(init.body)]);
+  if (ANSWER) throw Object.assign(new Error("x"), JSON.parse(ANSWER));
+};
+"""
+        + "\n".join(parts)
+        + "\nsendKeptDocuments().then(() => console.log(JSON.stringify({ said, sent, kept: Object.keys(store) })));"
+    )
+    result = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    return json.loads(result.stdout.strip().splitlines()[-1])
+
+
+KEPT = {"id": 7, "title": "Plan", "content": "one\ntwo", "base": "abc", "at": 5, "private": False, "eol": "\r\n"}
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_documents_kept_words_go_in_when_the_server_is_back():
+    """Typed while the server was away, they waited unsaid until that document was opened, then were dropped after two weeks."""
+    out = _send(KEPT)
+    assert out["sent"] == [["/documents/7", {"title": "Plan", "content": "one\r\ntwo", "base_hash": "abc"}]]
+    assert out["said"] == ["Your unsaved changes to “Plan” are in your notebook now."] and out["kept"] == []
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+@pytest.mark.parametrize("answer, said", [
+    ('{"status": 409}', ["Your unsaved changes to “Plan” were kept. Open them"]),
+    ('{"status": 401, "isLockout": true}', []),
+    ("{}", []),
+])
+def test_a_documents_kept_words_stay_when_they_cannot_go_in(answer, said):
+    out = _send(KEPT, answer)
+    assert out["said"] == said and out["kept"] == ["7"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_document_on_screen_saves_itself():
+    assert _send(KEPT, on_screen=7)["sent"] == []

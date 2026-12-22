@@ -7,6 +7,8 @@ project follows a "waves and phases" development history (see the milestones
 - Starting: a full disk, a folder that cannot be written or a notebook file held by another program is said in one sentence with what to do (the app stopped with a traceback, on Windows with no window at all); a file held for a moment is waited for.
 - Saving: when the notebook's drive drops out or turns read-only, the refusal says so and that earlier work is safe.
 - Starting: a notebook a newer version has already changed is said and left alone (it stopped with a traceback).
+- Documents: words typed while the server was away go into the notebook when it is back, without opening the document again; one changed elsewhere meanwhile is offered. Moving to another tab then no longer asks "Leave without saving?".
+- Notes: Capture's Save holds the note on this device when the server goes before the first save of the day too.
 - Search: a full disk or a stop part way through an index write no longer leaves other notes out of search.
 - Files: an upload the notebook could not record leaves nothing behind on the disk.
 - Backups: a file another program holds open during a restore is put in place at the next start, and the restore says so (it left old and new files mixed).
