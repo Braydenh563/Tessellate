@@ -782,9 +782,9 @@
 
   async function saveFollowups(bubble, picks) {
     if (chatConv.id === null) return; // an unsaved chat has no turn to attach to
-    // Which turn this bubble is: its index among the assistant bubbles, which is
+    // Which turn this bubble is: its index among the saved assistant bubbles, which is
     // exactly how every other per-turn endpoint in this file addresses one.
-    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant")];
+    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant:not([data-unsaved])")];
     const index = bubbles.indexOf(bubble);
     if (index === -1) return;
     const conversationId = chatConv.id;
@@ -1473,13 +1473,15 @@
   // above it, from the screen, memory, and the saved conversation.
   async function deleteChatTurn(assistantBubble) {
     if (chatController) return; // don't edit a chat mid-stream
-    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant")];
+    //: A failed exchange is on screen and in no saved turn: it is not counted, and only the screen drops it.
+    const unsaved = Boolean(assistantBubble.dataset.unsaved);
+    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant:not([data-unsaved])")];
     const index = bubbles.indexOf(assistantBubble);
-    if (index === -1) return;
+    if (index === -1 && !unsaved) return;
     if (!(await confirmDialog("Delete this message?"))) return;
 
     let result = null;
-    if (chatConv.id !== null) {
+    if (chatConv.id !== null && !unsaved) {
       try {
         const id = chatConv.id;
         result = await apiJson(`/conversations/${id}/turns/${index}`, {
@@ -1499,16 +1501,19 @@
     // The user bubble is the one immediately before this assistant bubble.
     const userBubble = assistantBubble.previousElementSibling;
     //: Later questions move up one saved turn (E49).
-    for (let node = assistantBubble; (node = node.nextElementSibling); ) if (node.dataset.turn) node.dataset.turn -= 1;
+    for (let node = assistantBubble; !unsaved && (node = node.nextElementSibling); ) {
+      if (node.dataset.turn) node.dataset.turn -= 1;
+      if (node.turnIndex) node.turnIndex -= 1;
+    }
     if (userBubble?.classList.contains("user")) dropChatBubble(userBubble);
     assistantBubble.remove();
-    chatConv.turns.splice(index, 1);
+    if (!unsaved) chatConv.turns.splice(index, 1);
     //: The chat counts the turns that are left, said at once (L-chat-19, the owner: "the token
     //: usage I was at for that chat has lowered??"); the undo toast says the change.
     if (result && Number.isFinite(result.tokens)) renderChatUsage(result.tokens);
     else renderChatTurnCount();
     //: The meter read the last turn's prompt: with that turn gone it describes nothing left.
-    if (index === bubbles.length - 1) renderChatContextMeter(null);
+    if (!unsaved && index === bubbles.length - 1) renderChatContextMeter(null);
     // The turn below is the end of the thread now, so its saved chips come back.
     refreshFollowupVisibility();
     if (!$("chat-messages").querySelector(".msg")) renderChatEmptyState();
@@ -1586,9 +1591,9 @@
     //: turn index on the server (0-based, inclusive), and a turn is one question
     //: and its answer: the first answer is turn 0 (audit 2026-12-06: `index + 1` forked
     //: one turn too many and 422d on the last answer).
-    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant")];
+    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant:not([data-unsaved])")];
     const index = bubbles.indexOf(bubble);
-    if (index === -1) return;
+    if (index === -1) return toast("This answer is not saved, so there is nothing to fork.");
     try {
       const fork = await apiJson(`/conversations/${chatConv.id}/fork`, {
         method: "POST",

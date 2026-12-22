@@ -196,7 +196,9 @@ async function regenerateFrom(bubble, opts = {}) {
   const kept = [...host.children];
   const from = kept.indexOf(asked.bubble);
   //: Which turn this answer is, counted before anything is removed.
-  const turnIndex = [...host.querySelectorAll(".msg.assistant")].indexOf(bubble);
+  const answers = [...host.querySelectorAll(".msg.assistant")];
+  const turnIndex = answers.filter((n) => n === bubble || !n.dataset.unsaved).indexOf(bubble);
+  const unsaved = Boolean(bubble.dataset.unsaved);
   const later = kept.slice(from + 1).some((n) => n !== bubble && n.classList.contains("assistant"));
   //: The saved chat is cut the same way the screen is (edit-and-resend does
   //: this too): `replaceLast` overwrites the last saved turn, so without the
@@ -205,9 +207,9 @@ async function regenerateFrom(bubble, opts = {}) {
     try {
       await apiJson(`/conversations/${chatConv.id}/truncate`, {
         method: "POST",
-        body: JSON.stringify({ from_turn: turnIndex + 1 }),
+        body: JSON.stringify({ from_turn: turnIndex + (unsaved ? 0 : 1) }),
       });
-      chatConv.turns = chatConv.turns.slice(0, turnIndex + 1);
+      chatConv.turns = chatConv.turns.slice(0, turnIndex + (unsaved ? 0 : 1));
     } catch (error) {
       return toast(voiceLine("failed", "regenerate that", error.message), true);
     }
@@ -220,7 +222,7 @@ async function regenerateFrom(bubble, opts = {}) {
   //: notes (audit 1028 E62; `attempt`, as `regenerateLast` sends it).
   const attempt = (Number(asked.bubble.dataset.attempt) || 0) + 1;
   asked.bubble.dataset.attempt = String(attempt);
-  sendChatMessage(asked.text, { skipUserBubble: true, replaceLast: true, attempt, priorVersions: versions, ...(opts.persona ? { persona: opts.persona } : {}), ...(opts.oneModel ? { oneModel: opts.oneModel } : {}) });
+  sendChatMessage(asked.text, { skipUserBubble: true, replaceLast: !unsaved, again: true, attempt, priorVersions: versions, ...(opts.persona ? { persona: opts.persona } : {}), ...(opts.oneModel ? { oneModel: opts.oneModel } : {}) });
 }
 
 //: **An answer that changed the notebook is not re-run silently.** A composer

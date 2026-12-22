@@ -425,6 +425,11 @@
         for (const send of bubble.saving.splice(0)) send();
         loadConversationList();
       } catch {
+        //: Not on the server, so no saved turn is this one's: counted as one, a delete or an edit would land on another.
+        if (!opts.replaceLast && !t.checkpointed) {
+          convRef.turns.splice(convRef.turns.indexOf(turnRecord), 1);
+          bubble.dataset.unsaved = "1";
+        }
         toast(voiceLine("failed", "save this chat turn"), true, { action: ["Copy the answer", () => copyToClipboard(answerRaw)] });
       }
     },
