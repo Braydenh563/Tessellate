@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Shortcuts: leaving a row while changing its key cancels the change; after closing Settings mid-change the next letter typed anywhere became the shortcut.
 - Search palette: one Escape closes the palette only; it also closed Settings or the notifications panel behind it.
 - Settings, Search and index: the engine line no longer turns a ring while the model download waits to be allowed; nothing was loading.
 - Desktop companion: a cancelled drag lets go of the window; it followed the bare pointer afterwards.

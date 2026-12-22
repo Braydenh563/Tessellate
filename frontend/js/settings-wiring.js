@@ -1190,6 +1190,14 @@ const SHORTCUT_LIST_IDS = ["shortcut-list", "shortcut-list-settings"];
 // palette you're trying to move.
 function captureShortcutKey(event) {
   if (!capturingShortcut) return false;
+  //: Only while the row being changed holds the focus: Settings closed mid-change took the next letter typed anywhere.
+  const row = event.target?.closest?.(".shortcut-key")?.closest("[data-shortcut]");
+  if (row?.dataset.shortcut !== capturingShortcut) {
+    capturingShortcut = null;
+    setShortcutStatus("");
+    renderShortcutList();
+    return false;
+  }
   if (event.key === "Escape") {
     capturingShortcut = null;
     setShortcutStatus("");

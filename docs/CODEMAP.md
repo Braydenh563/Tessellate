@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4967, tests 32614, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4968, tests 32616, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10335)
 
@@ -1144,16 +1144,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `activeOverlay` | frontend/js/settings-wiring.js:865 |
-| `captureCountText` | frontend/js/settings-wiring.js:1472 |
+| `captureCountText` | frontend/js/settings-wiring.js:1480 |
 | `captureShortcutKey` | frontend/js/settings-wiring.js:1191 |
-| `clearStagedImages` | frontend/js/settings-wiring.js:1819 |
+| `clearStagedImages` | frontend/js/settings-wiring.js:1827 |
 | `closeOverlaysForChord` | frontend/js/settings-wiring.js:1117 |
-| `closeShortcuts` | frontend/js/settings-wiring.js:1221 |
+| `closeShortcuts` | frontend/js/settings-wiring.js:1229 |
 | `comboFromEvent` | frontend/js/settings-wiring.js:1153 |
-| `fileDropBox` | frontend/js/settings-wiring.js:1723 |
+| `fileDropBox` | frontend/js/settings-wiring.js:1731 |
 | `hideChordGuide` | frontend/js/settings-wiring.js:1135 |
 | `inEditable` | frontend/js/settings-wiring.js:863 |
-| `loadForgottenOrder` | frontend/js/settings-wiring.js:1323 |
+| `loadForgottenOrder` | frontend/js/settings-wiring.js:1331 |
 | `loadShortcuts` | frontend/js/settings-wiring.js:987 |
 | `localizeStaticChords` | frontend/js/settings-wiring.js:1030 |
 | `lockFail` | frontend/js/settings-wiring.js:288 |
@@ -1164,21 +1164,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `matchesShortcut` | frontend/js/settings-wiring.js:1171 |
 | `notebookLocked` | frontend/js/settings-wiring.js:544 |
 | `persistSavedSearches` | frontend/js/settings-wiring.js:54 |
-| `renderCaptureFiles` | frontend/js/settings-wiring.js:1437 |
-| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1404 |
-| `renderInstallRow` | frontend/js/settings-wiring.js:1645 |
+| `renderCaptureFiles` | frontend/js/settings-wiring.js:1445 |
+| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1412 |
+| `renderInstallRow` | frontend/js/settings-wiring.js:1653 |
 | `renderSavedSearches` | frontend/js/settings-wiring.js:17 |
 | `restampShortcutHints` | frontend/js/settings-wiring.js:1040 |
-| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1811 |
+| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1819 |
 | `saveCurrentSearch` | frontend/js/settings-wiring.js:62 |
 | `saveShortcutOverrides` | frontend/js/settings-wiring.js:1141 |
 | `savedSearches` | frontend/js/settings-wiring.js:13 |
-| `singleKeysOn` | frontend/js/settings-wiring.js:1852 |
-| `stagedImageUrl` | frontend/js/settings-wiring.js:1804 |
+| `singleKeysOn` | frontend/js/settings-wiring.js:1860 |
+| `stagedImageUrl` | frontend/js/settings-wiring.js:1812 |
 | `stampShortcutTitles` | frontend/js/settings-wiring.js:1016 |
 | `submitLockForm` | frontend/js/settings-wiring.js:328 |
-| `textCounts` | frontend/js/settings-wiring.js:1462 |
-| `wordCount` | frontend/js/settings-wiring.js:1457 |
+| `textCounts` | frontend/js/settings-wiring.js:1470 |
+| `wordCount` | frontend/js/settings-wiring.js:1465 |
 
 ### frontend/js/spaces-find.js (24)
 
@@ -40088,7 +40088,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32614)
+## Tests (32616)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44189,6 +44189,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_short_note_filing_evals.py | 1 |
 | tests/test_short_note_filing_l_ui_71.py | 1 |
 | tests/test_short_tab_caption_1859.py | 3 |
+| tests/test_shortcut_capture_leaves.py | 2 |
 | tests/test_shortcut_chip_pencil.py | 3 |
 | tests/test_shortcut_hints.py | 9 |
 | tests/test_shortcut_sheet_chord_rows.py | 2 |
