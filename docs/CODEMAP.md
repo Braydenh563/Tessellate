@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10662, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17164, test files 5197, tests 34205, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10662, frontend ids 3135, CSS sections 550, backend routes 908, backend modules 17164, test files 5198, tests 34208, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
 ## Frontend functions (10662)
 
@@ -3496,33 +3496,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askBeforeLeaving` | frontend/js/contacts.js:426 |
-| `contactCall` | frontend/js/contacts.js:219 |
-| `contactDetailList` | frontend/js/contacts.js:509 |
-| `contactDetailRow` | frontend/js/contacts.js:164 |
-| `contactEventRow` | frontend/js/contacts.js:275 |
-| `contactFieldList` | frontend/js/contacts.js:538 |
-| `contactFieldRow` | frontend/js/contacts.js:185 |
-| `contactFormActions` | frontend/js/contacts.js:457 |
+| `askBeforeLeaving` | frontend/js/contacts.js:427 |
+| `contactCall` | frontend/js/contacts.js:220 |
+| `contactDetailList` | frontend/js/contacts.js:510 |
+| `contactDetailRow` | frontend/js/contacts.js:165 |
+| `contactEventRow` | frontend/js/contacts.js:276 |
+| `contactFieldList` | frontend/js/contacts.js:539 |
+| `contactFieldRow` | frontend/js/contacts.js:186 |
+| `contactFormActions` | frontend/js/contacts.js:458 |
 | `contactIcon` | frontend/js/contacts.js:21 |
-| `contactInput` | frontend/js/contacts.js:484 |
+| `contactInput` | frontend/js/contacts.js:485 |
 | `contactListRow` | frontend/js/contacts.js:76 |
-| `contactLogRow` | frontend/js/contacts.js:230 |
-| `contactMenuItems` | frontend/js/contacts.js:299 |
-| `contactNamedRow` | frontend/js/contacts.js:288 |
-| `contactNoteLink` | frontend/js/contacts.js:198 |
+| `contactLogRow` | frontend/js/contacts.js:231 |
+| `contactMenuItems` | frontend/js/contacts.js:300 |
+| `contactNamedRow` | frontend/js/contacts.js:289 |
+| `contactNoteLink` | frontend/js/contacts.js:199 |
 | `contactPages` | frontend/js/contacts.js:107 |
-| `contactRemoveButton` | frontend/js/contacts.js:494 |
-| `contactSection` | frontend/js/contacts.js:143 |
+| `contactRemoveButton` | frontend/js/contacts.js:495 |
+| `contactSection` | frontend/js/contacts.js:144 |
 | `contactWhen` | frontend/js/contacts.js:28 |
 | `contactsEmpty` | frontend/js/contacts.js:34 |
 | `contactsNoMatch` | frontend/js/contacts.js:70 |
-| `dayValue` | frontend/js/contacts.js:657 |
-| `deleteContact` | frontend/js/contacts.js:321 |
+| `dayValue` | frontend/js/contacts.js:658 |
+| `deleteContact` | frontend/js/contacts.js:322 |
 | `initials` | frontend/js/contacts.js:65 |
-| `openContact` | frontend/js/contacts.js:357 |
-| `openContactEditor` | frontend/js/contacts.js:558 |
-| `openInteractionEditor` | frontend/js/contacts.js:664 |
+| `openContact` | frontend/js/contacts.js:358 |
+| `openContactEditor` | frontend/js/contacts.js:559 |
+| `openInteractionEditor` | frontend/js/contacts.js:665 |
 | `renderContacts` | frontend/js/contacts.js:122 |
 
 ### frontend/js/dash-art-sky.js (16)
@@ -8373,27 +8373,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addRecordingMark` | frontend/js/meetings-recordings.js:569 |
-| `editRecordingMark` | frontend/js/meetings-recordings.js:585 |
-| `importAudioFiles` | frontend/js/meetings-recordings.js:93 |
-| `openRecordingMarks` | frontend/js/meetings-recordings.js:496 |
+| `addRecordingMark` | frontend/js/meetings-recordings.js:571 |
+| `editRecordingMark` | frontend/js/meetings-recordings.js:587 |
+| `importAudioFiles` | frontend/js/meetings-recordings.js:95 |
+| `openRecordingMarks` | frontend/js/meetings-recordings.js:498 |
 | `openRecordings` | frontend/js/meetings-recordings.js:21 |
-| `playRecordingFrom` | frontend/js/meetings-recordings.js:533 |
-| `recordingFacts` | frontend/js/meetings-recordings.js:186 |
-| `recordingMarksFill` | frontend/js/meetings-recordings.js:504 |
-| `recordingMeasure` | frontend/js/meetings-recordings.js:435 |
-| `recordingMeasurePeaks` | frontend/js/meetings-recordings.js:444 |
-| `recordingPaint` | frontend/js/meetings-recordings.js:458 |
-| `recordingReady` | frontend/js/meetings-recordings.js:302 |
-| `recordingRow` | frontend/js/meetings-recordings.js:211 |
-| `recordingShowLine` | frontend/js/meetings-recordings.js:543 |
-| `recordingSpeed` | frontend/js/meetings-recordings.js:335 |
-| `recordingTranscriptState` | frontend/js/meetings-recordings.js:197 |
-| `recordingWave` | frontend/js/meetings-recordings.js:354 |
-| `recordingsEmpty` | frontend/js/meetings-recordings.js:143 |
-| `removeRecordingMark` | frontend/js/meetings-recordings.js:595 |
+| `playRecordingFrom` | frontend/js/meetings-recordings.js:535 |
+| `recordingFacts` | frontend/js/meetings-recordings.js:188 |
+| `recordingMarksFill` | frontend/js/meetings-recordings.js:506 |
+| `recordingMeasure` | frontend/js/meetings-recordings.js:437 |
+| `recordingMeasurePeaks` | frontend/js/meetings-recordings.js:446 |
+| `recordingPaint` | frontend/js/meetings-recordings.js:460 |
+| `recordingReady` | frontend/js/meetings-recordings.js:304 |
+| `recordingRow` | frontend/js/meetings-recordings.js:213 |
+| `recordingShowLine` | frontend/js/meetings-recordings.js:545 |
+| `recordingSpeed` | frontend/js/meetings-recordings.js:337 |
+| `recordingTranscriptState` | frontend/js/meetings-recordings.js:199 |
+| `recordingWave` | frontend/js/meetings-recordings.js:356 |
+| `recordingsEmpty` | frontend/js/meetings-recordings.js:145 |
+| `removeRecordingMark` | frontend/js/meetings-recordings.js:597 |
 | `renderRecordings` | frontend/js/meetings-recordings.js:38 |
-| `saveRecordingMarks` | frontend/js/meetings-recordings.js:556 |
+| `saveRecordingMarks` | frontend/js/meetings-recordings.js:558 |
 
 ### frontend/js/meetings.js (70)
 
@@ -14025,7 +14025,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `storable` | frontend/sw.js:65 |
 | `takeShare` | frontend/sw.js:130 |
 
-## Frontend ids (3133)
+## Frontend ids (3135)
 
 Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted by id.
 
@@ -14504,23 +14504,24 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `connections-status` | frontend/index.html:2363 |
 | `connections-subject` | frontend/index.html:2362 |
 | `connections-title` | frontend/index.html:2354 |
-| `contacts-help` | frontend/surfaces/library.html:2785 |
-| `contacts-list` | frontend/surfaces/library.html:2792 |
-| `contacts-new` | frontend/surfaces/library.html:2788 |
+| `contacts-help` | frontend/surfaces/library.html:2792 |
+| `contacts-list` | frontend/surfaces/library.html:2799 |
+| `contacts-new` | frontend/surfaces/library.html:2795 |
 | `contacts-search` | frontend/surfaces/library.html:2780 |
-| `contents-collapse` | frontend/surfaces/library.html:2886 |
-| `contents-empty` | frontend/surfaces/library.html:2899 |
-| `contents-expand` | frontend/surfaces/library.html:2884 |
-| `contents-filter` | frontend/surfaces/library.html:2857 |
-| `contents-group` | frontend/surfaces/library.html:2865 |
-| `contents-help` | frontend/surfaces/library.html:2849 |
-| `contents-hint` | frontend/surfaces/library.html:2896 |
-| `contents-intro` | frontend/surfaces/library.html:2892 |
-| `contents-more` | frontend/surfaces/library.html:2881 |
-| `contents-no-match` | frontend/surfaces/library.html:2898 |
-| `contents-outline` | frontend/surfaces/library.html:2897 |
-| `contents-refresh` | frontend/surfaces/library.html:2875 |
-| `contents-summary` | frontend/surfaces/library.html:2895 |
+| `contacts-sort` | frontend/surfaces/library.html:2785 |
+| `contents-collapse` | frontend/surfaces/library.html:2901 |
+| `contents-empty` | frontend/surfaces/library.html:2914 |
+| `contents-expand` | frontend/surfaces/library.html:2899 |
+| `contents-filter` | frontend/surfaces/library.html:2872 |
+| `contents-group` | frontend/surfaces/library.html:2880 |
+| `contents-help` | frontend/surfaces/library.html:2864 |
+| `contents-hint` | frontend/surfaces/library.html:2911 |
+| `contents-intro` | frontend/surfaces/library.html:2907 |
+| `contents-more` | frontend/surfaces/library.html:2896 |
+| `contents-no-match` | frontend/surfaces/library.html:2913 |
+| `contents-outline` | frontend/surfaces/library.html:2912 |
+| `contents-refresh` | frontend/surfaces/library.html:2890 |
+| `contents-summary` | frontend/surfaces/library.html:2910 |
 | `contrast-toggle` | frontend/surfaces/settings.html:2524 |
 | `conv-browse-all` | frontend/surfaces/chat.html:51 |
 | `conv-empty` | frontend/surfaces/chat.html:49 |
@@ -15462,12 +15463,12 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `library-truncated` | frontend/surfaces/library.html:136 |
 | `library-view` | frontend/surfaces/library.html:75 |
 | `library-view-contacts` | frontend/surfaces/library.html:2768 |
-| `library-view-contents` | frontend/surfaces/library.html:2836 |
+| `library-view-contents` | frontend/surfaces/library.html:2851 |
 | `library-view-docs` | frontend/surfaces/library.html:166 |
 | `library-view-documents` | frontend/surfaces/library.html:36 |
 | `library-view-links` | frontend/surfaces/library.html:2655 |
 | `library-view-media` | frontend/surfaces/library.html:2522 |
-| `library-view-recordings` | frontend/surfaces/library.html:2796 |
+| `library-view-recordings` | frontend/surfaces/library.html:2803 |
 | `library-view-skills` | frontend/surfaces/library.html:308 |
 | `library-view-whiteboard` | frontend/surfaces/library.html:389 |
 | `link-suggest-btn` | frontend/surfaces/graph.html:701 |
@@ -16051,14 +16052,15 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `recording-dock-stop` | frontend/index.html:1628 |
 | `recording-dock-time` | frontend/index.html:1620 |
 | `recording-dock-title` | frontend/index.html:1616 |
-| `recordings-captions` | frontend/surfaces/library.html:2814 |
-| `recordings-help` | frontend/surfaces/library.html:2817 |
-| `recordings-import` | frontend/surfaces/library.html:2824 |
-| `recordings-import-file` | frontend/surfaces/library.html:2816 |
-| `recordings-list` | frontend/surfaces/library.html:2832 |
-| `recordings-more-menu` | frontend/surfaces/library.html:2821 |
-| `recordings-record` | frontend/surfaces/library.html:2827 |
-| `recordings-search` | frontend/surfaces/library.html:2808 |
+| `recordings-captions` | frontend/surfaces/library.html:2829 |
+| `recordings-help` | frontend/surfaces/library.html:2832 |
+| `recordings-import` | frontend/surfaces/library.html:2839 |
+| `recordings-import-file` | frontend/surfaces/library.html:2831 |
+| `recordings-list` | frontend/surfaces/library.html:2847 |
+| `recordings-more-menu` | frontend/surfaces/library.html:2836 |
+| `recordings-record` | frontend/surfaces/library.html:2842 |
+| `recordings-search` | frontend/surfaces/library.html:2815 |
+| `recordings-sort` | frontend/surfaces/library.html:2820 |
 | `recovery-key-copy` | frontend/index.html:536 |
 | `recovery-key-dialog` | frontend/index.html:493 |
 | `recovery-key-dialog-help` | frontend/index.html:508 |
@@ -17157,7 +17159,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `xn-needle` | frontend/surfaces/settings.html:116 |
 | `xn-searxng` | frontend/surfaces/settings.html:3911 |
 | `xn-semantic` | frontend/surfaces/settings.html:586 |
-| `xn-speakers` | frontend/surfaces/library.html:2831 |
+| `xn-speakers` | frontend/surfaces/library.html:2846 |
 | `xn-voice` | frontend/surfaces/notes.html:302 |
 | `zoom-in` | frontend/surfaces/settings.html:2351 |
 | `zoom-out` | frontend/surfaces/settings.html:2347 |
@@ -17842,7 +17844,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `list_ask_history` | src/tessellate/api/routes_ask_history.py:49 |
 |  | GET | `list_bookmarks` | src/tessellate/api/routes_bookmarks.py:91 |
 |  | GET | `list_categories` | src/tessellate/api/routes_categories.py:168 |
-|  | GET | `list_contacts` | src/tessellate/api/routes_contacts.py:68 |
+|  | GET | `list_contacts` | src/tessellate/api/routes_contacts.py:70 |
 |  | GET | `list_conversations` | src/tessellate/api/routes_conversations.py:563 |
 |  | GET | `list_documents` | src/tessellate/api/routes_documents.py:456 |
 |  | GET | `list_duplicates` | src/tessellate/api/routes_duplicates.py:94 |
@@ -17874,7 +17876,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | POST | `count` | src/tessellate/api/routes_usage.py:39 |
 |  | POST | `create_bookmark` | src/tessellate/api/routes_bookmarks.py:197 |
 |  | POST | `create_category` | src/tessellate/api/routes_categories.py:180 |
-|  | POST | `create_contact` | src/tessellate/api/routes_contacts.py:86 |
+|  | POST | `create_contact` | src/tessellate/api/routes_contacts.py:89 |
 |  | POST | `create_conversation` | src/tessellate/api/routes_conversations.py:697 |
 |  | POST | `create_document` | src/tessellate/api/routes_documents.py:564 |
 |  | POST | `create_entry` | src/tessellate/api/routes_entries.py:151 |
@@ -18250,7 +18252,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/media/pdf-info/{filename}` | GET | `media_pdf_info` | src/tessellate/api/routes_files.py:1676 |
 | `/media/pdf-page/{filename}/{index}` | GET | `media_pdf_page` | src/tessellate/api/routes_files.py:1707 |
 | `/media/pdf-unlock/{filename}` | POST | `media_pdf_unlock` | src/tessellate/api/routes_files.py:1697 |
-| `/media/recordings/{recording_id}` | GET | `recording_audio` | src/tessellate/api/routes_recordings.py:748 |
+| `/media/recordings/{recording_id}` | GET | `recording_audio` | src/tessellate/api/routes_recordings.py:749 |
 | `/media/restore` | POST | `restore_media` | src/tessellate/api/routes_files.py:1830 |
 | `/media/text/{filename}` | GET | `media_text` | src/tessellate/api/routes_files.py:1607 |
 | `/media/upload` | POST | `upload_media` | src/tessellate/api/routes_files.py:1230 |
@@ -18366,25 +18368,25 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/recent` | GET | `recent_questions` | src/tessellate/api/routes_chat_meta.py:48 |
 | `/recent/restore` | POST | `remember_recent_question` | src/tessellate/api/routes_chat_meta.py:62 |
 | `/recordings` | GET | `list_recordings` | src/tessellate/api/routes_recordings.py:110 |
-| `/recordings` | POST | `create_recording` | src/tessellate/api/routes_recordings.py:147 |
-| `/recordings/recover` | POST | `recover_recordings` | src/tessellate/api/routes_recordings.py:139 |
-| `/recordings/{recording_id}` | DELETE | `bin_recording` | src/tessellate/api/routes_recordings.py:333 |
-| `/recordings/{recording_id}` | GET | `read_recording` | src/tessellate/api/routes_recordings.py:313 |
-| `/recordings/{recording_id}` | PATCH | `update_recording` | src/tessellate/api/routes_recordings.py:318 |
-| `/recordings/{recording_id}/chunk` | POST | `append_chunk` | src/tessellate/api/routes_recordings.py:181 |
-| `/recordings/{recording_id}/finish` | POST | `finish_recording` | src/tessellate/api/routes_recordings.py:216 |
-| `/recordings/{recording_id}/purge` | DELETE | `purge_recording` | src/tessellate/api/routes_recordings.py:350 |
-| `/recordings/{recording_id}/restore` | POST | `restore_recording` | src/tessellate/api/routes_recordings.py:343 |
-| `/recordings/{recording_id}/speakers` | POST | `name_speakers` | src/tessellate/api/routes_recordings.py:608 |
-| `/recordings/{recording_id}/speakers` | PUT | `rename_speaker` | src/tessellate/api/routes_recordings.py:698 |
-| `/recordings/{recording_id}/speakers/voice` | POST | `label_speakers_by_voice` | src/tessellate/api/routes_recordings.py:622 |
-| `/recordings/{recording_id}/transcribe` | POST | `transcribe_recording` | src/tessellate/api/routes_recordings.py:361 |
-| `/recordings/{recording_id}/transcribe/start` | POST | `start_transcription` | src/tessellate/api/routes_recordings.py:419 |
-| `/recordings/{recording_id}/transcribe/stop` | POST | `stop_transcription` | src/tessellate/api/routes_recordings.py:445 |
-| `/recordings/{recording_id}/transcript` | GET | `read_transcript` | src/tessellate/api/routes_recordings.py:600 |
-| `/recordings/{recording_id}/transcript.srt` | GET | `transcript_srt` | src/tessellate/api/routes_recordings.py:727 |
-| `/recordings/{recording_id}/transcript.vtt` | GET | `transcript_vtt` | src/tessellate/api/routes_recordings.py:732 |
-| `/recordings/{recording_id}/trim` | POST | `trim_recording` | src/tessellate/api/routes_recordings.py:264 |
+| `/recordings` | POST | `create_recording` | src/tessellate/api/routes_recordings.py:148 |
+| `/recordings/recover` | POST | `recover_recordings` | src/tessellate/api/routes_recordings.py:140 |
+| `/recordings/{recording_id}` | DELETE | `bin_recording` | src/tessellate/api/routes_recordings.py:334 |
+| `/recordings/{recording_id}` | GET | `read_recording` | src/tessellate/api/routes_recordings.py:314 |
+| `/recordings/{recording_id}` | PATCH | `update_recording` | src/tessellate/api/routes_recordings.py:319 |
+| `/recordings/{recording_id}/chunk` | POST | `append_chunk` | src/tessellate/api/routes_recordings.py:182 |
+| `/recordings/{recording_id}/finish` | POST | `finish_recording` | src/tessellate/api/routes_recordings.py:217 |
+| `/recordings/{recording_id}/purge` | DELETE | `purge_recording` | src/tessellate/api/routes_recordings.py:351 |
+| `/recordings/{recording_id}/restore` | POST | `restore_recording` | src/tessellate/api/routes_recordings.py:344 |
+| `/recordings/{recording_id}/speakers` | POST | `name_speakers` | src/tessellate/api/routes_recordings.py:609 |
+| `/recordings/{recording_id}/speakers` | PUT | `rename_speaker` | src/tessellate/api/routes_recordings.py:699 |
+| `/recordings/{recording_id}/speakers/voice` | POST | `label_speakers_by_voice` | src/tessellate/api/routes_recordings.py:623 |
+| `/recordings/{recording_id}/transcribe` | POST | `transcribe_recording` | src/tessellate/api/routes_recordings.py:362 |
+| `/recordings/{recording_id}/transcribe/start` | POST | `start_transcription` | src/tessellate/api/routes_recordings.py:420 |
+| `/recordings/{recording_id}/transcribe/stop` | POST | `stop_transcription` | src/tessellate/api/routes_recordings.py:446 |
+| `/recordings/{recording_id}/transcript` | GET | `read_transcript` | src/tessellate/api/routes_recordings.py:601 |
+| `/recordings/{recording_id}/transcript.srt` | GET | `transcript_srt` | src/tessellate/api/routes_recordings.py:728 |
+| `/recordings/{recording_id}/transcript.vtt` | GET | `transcript_vtt` | src/tessellate/api/routes_recordings.py:733 |
+| `/recordings/{recording_id}/trim` | POST | `trim_recording` | src/tessellate/api/routes_recordings.py:265 |
 | `/recover` | POST | `recover` | src/tessellate/api/routes_auth_recovery.py:348 |
 | `/recovery-key` | POST | `make_recovery_key` | src/tessellate/api/routes_auth_recovery.py:271 |
 | `/recovery-key/save` | POST | `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:318 |
@@ -18580,15 +18582,15 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{category_id}/merge` | POST | `merge_category` | src/tessellate/api/routes_categories.py:212 |
 | `/{category_id}/split` | POST | `split_category` | src/tessellate/api/routes_categories.py:226 |
 | `/{category_id}/split/propose` | POST | `propose_split` | src/tessellate/api/routes_categories.py:339 |
-| `/{contact_id}` | DELETE | `delete_contact` | src/tessellate/api/routes_contacts.py:125 |
-| `/{contact_id}` | GET | `get_contact` | src/tessellate/api/routes_contacts.py:101 |
-| `/{contact_id}` | PATCH | `update_contact` | src/tessellate/api/routes_contacts.py:107 |
-| `/{contact_id}/interactions` | POST | `add_interaction` | src/tessellate/api/routes_contacts.py:133 |
-| `/{contact_id}/interactions/{interaction_id}` | DELETE | `remove_interaction` | src/tessellate/api/routes_contacts.py:154 |
-| `/{contact_id}/interactions/{interaction_id}` | PATCH | `update_interaction` | src/tessellate/api/routes_contacts.py:141 |
-| `/{contact_id}/interactions/{interaction_id}/notes/{entry_id}` | DELETE | `unlink_note` | src/tessellate/api/routes_contacts.py:170 |
-| `/{contact_id}/interactions/{interaction_id}/notes/{entry_id}` | POST | `link_note` | src/tessellate/api/routes_contacts.py:162 |
-| `/{contact_id}/privacy` | POST | `set_privacy` | src/tessellate/api/routes_contacts.py:118 |
+| `/{contact_id}` | DELETE | `delete_contact` | src/tessellate/api/routes_contacts.py:128 |
+| `/{contact_id}` | GET | `get_contact` | src/tessellate/api/routes_contacts.py:104 |
+| `/{contact_id}` | PATCH | `update_contact` | src/tessellate/api/routes_contacts.py:110 |
+| `/{contact_id}/interactions` | POST | `add_interaction` | src/tessellate/api/routes_contacts.py:136 |
+| `/{contact_id}/interactions/{interaction_id}` | DELETE | `remove_interaction` | src/tessellate/api/routes_contacts.py:157 |
+| `/{contact_id}/interactions/{interaction_id}` | PATCH | `update_interaction` | src/tessellate/api/routes_contacts.py:144 |
+| `/{contact_id}/interactions/{interaction_id}/notes/{entry_id}` | DELETE | `unlink_note` | src/tessellate/api/routes_contacts.py:173 |
+| `/{contact_id}/interactions/{interaction_id}/notes/{entry_id}` | POST | `link_note` | src/tessellate/api/routes_contacts.py:165 |
+| `/{contact_id}/privacy` | POST | `set_privacy` | src/tessellate/api/routes_contacts.py:121 |
 | `/{conversation_id}` | DELETE | `delete_conversation` | src/tessellate/api/routes_conversations.py:1266 |
 | `/{conversation_id}` | GET | `get_conversation` | src/tessellate/api/routes_conversations.py:805 |
 | `/{conversation_id}` | PUT | `rename_conversation` | src/tessellate/api/routes_conversations.py:1235 |
@@ -32561,24 +32563,24 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `ContactCreate` | src/tessellate/api/routes_contacts.py:35 |
-| `ContactUpdate` | src/tessellate/api/routes_contacts.py:44 |
-| `DetailIn` | src/tessellate/api/routes_contacts.py:24 |
-| `FieldIn` | src/tessellate/api/routes_contacts.py:30 |
-| `InteractionIn` | src/tessellate/api/routes_contacts.py:56 |
-| `InteractionUpdate` | src/tessellate/api/routes_contacts.py:62 |
-| `PrivacyIn` | src/tessellate/api/routes_contacts.py:52 |
-| `add_interaction` | src/tessellate/api/routes_contacts.py:134 |
-| `create_contact` | src/tessellate/api/routes_contacts.py:87 |
-| `delete_contact` | src/tessellate/api/routes_contacts.py:126 |
-| `get_contact` | src/tessellate/api/routes_contacts.py:102 |
-| `link_note` | src/tessellate/api/routes_contacts.py:163 |
-| `list_contacts` | src/tessellate/api/routes_contacts.py:69 |
-| `remove_interaction` | src/tessellate/api/routes_contacts.py:155 |
-| `set_privacy` | src/tessellate/api/routes_contacts.py:119 |
-| `unlink_note` | src/tessellate/api/routes_contacts.py:171 |
-| `update_contact` | src/tessellate/api/routes_contacts.py:108 |
-| `update_interaction` | src/tessellate/api/routes_contacts.py:142 |
+| `ContactCreate` | src/tessellate/api/routes_contacts.py:37 |
+| `ContactUpdate` | src/tessellate/api/routes_contacts.py:46 |
+| `DetailIn` | src/tessellate/api/routes_contacts.py:26 |
+| `FieldIn` | src/tessellate/api/routes_contacts.py:32 |
+| `InteractionIn` | src/tessellate/api/routes_contacts.py:58 |
+| `InteractionUpdate` | src/tessellate/api/routes_contacts.py:64 |
+| `PrivacyIn` | src/tessellate/api/routes_contacts.py:54 |
+| `add_interaction` | src/tessellate/api/routes_contacts.py:137 |
+| `create_contact` | src/tessellate/api/routes_contacts.py:90 |
+| `delete_contact` | src/tessellate/api/routes_contacts.py:129 |
+| `get_contact` | src/tessellate/api/routes_contacts.py:105 |
+| `link_note` | src/tessellate/api/routes_contacts.py:166 |
+| `list_contacts` | src/tessellate/api/routes_contacts.py:71 |
+| `remove_interaction` | src/tessellate/api/routes_contacts.py:158 |
+| `set_privacy` | src/tessellate/api/routes_contacts.py:122 |
+| `unlink_note` | src/tessellate/api/routes_contacts.py:174 |
+| `update_contact` | src/tessellate/api/routes_contacts.py:111 |
+| `update_interaction` | src/tessellate/api/routes_contacts.py:145 |
 
 ### src/tessellate/api/routes_conversation_forks.py (3)
 
@@ -34107,50 +34109,50 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `RecordingFinish` | src/tessellate/api/routes_recordings.py:63 |
 | `RecordingPatch` | src/tessellate/api/routes_recordings.py:80 |
 | `RecordingTrim` | src/tessellate/api/routes_recordings.py:69 |
-| `RenameSpeakerBody` | src/tessellate/api/routes_recordings.py:693 |
-| `RunFailed` | src/tessellate/api/routes_recordings.py:494 |
-| `_acting_for` | src/tessellate/api/routes_recordings.py:402 |
-| `_append` | src/tessellate/api/routes_recordings.py:170 |
+| `RenameSpeakerBody` | src/tessellate/api/routes_recordings.py:694 |
+| `RunFailed` | src/tessellate/api/routes_recordings.py:495 |
+| `_acting_for` | src/tessellate/api/routes_recordings.py:403 |
+| `_append` | src/tessellate/api/routes_recordings.py:171 |
 | `_get` | src/tessellate/api/routes_recordings.py:87 |
-| `_keep_segments` | src/tessellate/api/routes_recordings.py:539 |
-| `_keep_voice_labels` | src/tessellate/api/routes_recordings.py:668 |
-| `_label_in_background` | src/tessellate/api/routes_recordings.py:646 |
-| `_locked_away` | src/tessellate/api/routes_recordings.py:737 |
-| `_named` | src/tessellate/api/routes_recordings.py:580 |
-| `_named_if_unlabelled` | src/tessellate/api/routes_recordings.py:565 |
-| `_open_door` | src/tessellate/api/routes_recordings.py:535 |
-| `_people_at` | src/tessellate/api/routes_recordings.py:573 |
-| `_record_failure` | src/tessellate/api/routes_recordings.py:516 |
-| `_segments_of` | src/tessellate/api/routes_recordings.py:592 |
-| `_sentence` | src/tessellate/api/routes_recordings.py:502 |
-| `_subtitles` | src/tessellate/api/routes_recordings.py:715 |
-| `_transcribe_in_background` | src/tessellate/api/routes_recordings.py:455 |
-| `_trim_into` | src/tessellate/api/routes_recordings.py:234 |
-| `_trim_plain` | src/tessellate/api/routes_recordings.py:258 |
-| `_trim_sealed` | src/tessellate/api/routes_recordings.py:251 |
-| `_voice_labelled` | src/tessellate/api/routes_recordings.py:525 |
+| `_keep_segments` | src/tessellate/api/routes_recordings.py:540 |
+| `_keep_voice_labels` | src/tessellate/api/routes_recordings.py:669 |
+| `_label_in_background` | src/tessellate/api/routes_recordings.py:647 |
+| `_locked_away` | src/tessellate/api/routes_recordings.py:738 |
+| `_named` | src/tessellate/api/routes_recordings.py:581 |
+| `_named_if_unlabelled` | src/tessellate/api/routes_recordings.py:566 |
+| `_open_door` | src/tessellate/api/routes_recordings.py:536 |
+| `_people_at` | src/tessellate/api/routes_recordings.py:574 |
+| `_record_failure` | src/tessellate/api/routes_recordings.py:517 |
+| `_segments_of` | src/tessellate/api/routes_recordings.py:593 |
+| `_sentence` | src/tessellate/api/routes_recordings.py:503 |
+| `_subtitles` | src/tessellate/api/routes_recordings.py:716 |
+| `_transcribe_in_background` | src/tessellate/api/routes_recordings.py:456 |
+| `_trim_into` | src/tessellate/api/routes_recordings.py:235 |
+| `_trim_plain` | src/tessellate/api/routes_recordings.py:259 |
+| `_trim_sealed` | src/tessellate/api/routes_recordings.py:252 |
+| `_voice_labelled` | src/tessellate/api/routes_recordings.py:526 |
 | `_writable` | src/tessellate/api/routes_recordings.py:100 |
-| `append_chunk` | src/tessellate/api/routes_recordings.py:182 |
-| `bin_recording` | src/tessellate/api/routes_recordings.py:334 |
-| `create_recording` | src/tessellate/api/routes_recordings.py:148 |
-| `finish_recording` | src/tessellate/api/routes_recordings.py:217 |
-| `label_speakers_by_voice` | src/tessellate/api/routes_recordings.py:623 |
+| `append_chunk` | src/tessellate/api/routes_recordings.py:183 |
+| `bin_recording` | src/tessellate/api/routes_recordings.py:335 |
+| `create_recording` | src/tessellate/api/routes_recordings.py:149 |
+| `finish_recording` | src/tessellate/api/routes_recordings.py:218 |
+| `label_speakers_by_voice` | src/tessellate/api/routes_recordings.py:624 |
 | `list_recordings` | src/tessellate/api/routes_recordings.py:111 |
-| `name_speakers` | src/tessellate/api/routes_recordings.py:609 |
-| `purge_recording` | src/tessellate/api/routes_recordings.py:351 |
-| `read_recording` | src/tessellate/api/routes_recordings.py:314 |
-| `read_transcript` | src/tessellate/api/routes_recordings.py:601 |
-| `recording_audio` | src/tessellate/api/routes_recordings.py:749 |
-| `recover_recordings` | src/tessellate/api/routes_recordings.py:140 |
-| `rename_speaker` | src/tessellate/api/routes_recordings.py:699 |
-| `restore_recording` | src/tessellate/api/routes_recordings.py:344 |
-| `start_transcription` | src/tessellate/api/routes_recordings.py:420 |
-| `stop_transcription` | src/tessellate/api/routes_recordings.py:446 |
-| `transcribe_recording` | src/tessellate/api/routes_recordings.py:362 |
-| `transcript_srt` | src/tessellate/api/routes_recordings.py:728 |
-| `transcript_vtt` | src/tessellate/api/routes_recordings.py:733 |
-| `trim_recording` | src/tessellate/api/routes_recordings.py:265 |
-| `update_recording` | src/tessellate/api/routes_recordings.py:319 |
+| `name_speakers` | src/tessellate/api/routes_recordings.py:610 |
+| `purge_recording` | src/tessellate/api/routes_recordings.py:352 |
+| `read_recording` | src/tessellate/api/routes_recordings.py:315 |
+| `read_transcript` | src/tessellate/api/routes_recordings.py:602 |
+| `recording_audio` | src/tessellate/api/routes_recordings.py:750 |
+| `recover_recordings` | src/tessellate/api/routes_recordings.py:141 |
+| `rename_speaker` | src/tessellate/api/routes_recordings.py:700 |
+| `restore_recording` | src/tessellate/api/routes_recordings.py:345 |
+| `start_transcription` | src/tessellate/api/routes_recordings.py:421 |
+| `stop_transcription` | src/tessellate/api/routes_recordings.py:447 |
+| `transcribe_recording` | src/tessellate/api/routes_recordings.py:363 |
+| `transcript_srt` | src/tessellate/api/routes_recordings.py:729 |
+| `transcript_vtt` | src/tessellate/api/routes_recordings.py:734 |
+| `trim_recording` | src/tessellate/api/routes_recordings.py:266 |
+| `update_recording` | src/tessellate/api/routes_recordings.py:320 |
 
 ### src/tessellate/api/routes_relations.py (6)
 
@@ -40523,49 +40525,49 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_clean_name` | src/tessellate/repo/contacts.py:112 |
-| `_clean_note_ids` | src/tessellate/repo/contacts.py:477 |
-| `_event` | src/tessellate/repo/contacts.py:331 |
-| `_events` | src/tessellate/repo/contacts.py:343 |
-| `_interaction` | src/tessellate/repo/contacts.py:491 |
-| `_interactions` | src/tessellate/repo/contacts.py:283 |
+| `_clean_note_ids` | src/tessellate/repo/contacts.py:479 |
+| `_event` | src/tessellate/repo/contacts.py:333 |
+| `_events` | src/tessellate/repo/contacts.py:345 |
+| `_interaction` | src/tessellate/repo/contacts.py:493 |
+| `_interactions` | src/tessellate/repo/contacts.py:285 |
 | `_json_list` | src/tessellate/repo/contacts.py:59 |
 | `_line` | src/tessellate/repo/contacts.py:67 |
 | `_link_entity` | src/tessellate/repo/contacts.py:153 |
-| `_log` | src/tessellate/repo/contacts.py:569 |
+| `_log` | src/tessellate/repo/contacts.py:571 |
 | `_log_counts` | src/tessellate/repo/contacts.py:241 |
 | `_merged_into` | src/tessellate/repo/contacts.py:178 |
-| `_named_in` | src/tessellate/repo/contacts.py:312 |
-| `_names` | src/tessellate/repo/contacts.py:322 |
+| `_named_in` | src/tessellate/repo/contacts.py:314 |
+| `_names` | src/tessellate/repo/contacts.py:324 |
 | `_now` | src/tessellate/repo/contacts.py:54 |
 | `_person_named` | src/tessellate/repo/contacts.py:142 |
-| `_refuse_locked` | src/tessellate/repo/contacts.py:382 |
+| `_refuse_locked` | src/tessellate/repo/contacts.py:384 |
 | `_sealed_unreadable` | src/tessellate/repo/contacts.py:218 |
-| `_set_notes` | src/tessellate/repo/contacts.py:498 |
+| `_set_notes` | src/tessellate/repo/contacts.py:500 |
 | `_space_private` | src/tessellate/repo/contacts.py:119 |
-| `_space_private_cached` | src/tessellate/repo/contacts.py:387 |
+| `_space_private_cached` | src/tessellate/repo/contacts.py:389 |
 | `_survivor` | src/tessellate/repo/contacts.py:134 |
-| `_text` | src/tessellate/repo/contacts.py:504 |
-| `_title` | src/tessellate/repo/contacts.py:277 |
+| `_text` | src/tessellate/repo/contacts.py:506 |
+| `_title` | src/tessellate/repo/contacts.py:279 |
 | `_vault_open` | src/tessellate/repo/contacts.py:125 |
-| `_visible_notes` | src/tessellate/repo/contacts.py:269 |
-| `add_interaction` | src/tessellate/repo/contacts.py:511 |
+| `_visible_notes` | src/tessellate/repo/contacts.py:271 |
+| `add_interaction` | src/tessellate/repo/contacts.py:513 |
 | `clean_details` | src/tessellate/repo/contacts.py:71 |
 | `clean_fields` | src/tessellate/repo/contacts.py:92 |
-| `count` | src/tessellate/repo/contacts.py:576 |
-| `create` | src/tessellate/repo/contacts.py:394 |
-| `delete` | src/tessellate/repo/contacts.py:467 |
+| `count` | src/tessellate/repo/contacts.py:578 |
+| `create` | src/tessellate/repo/contacts.py:396 |
+| `delete` | src/tessellate/repo/contacts.py:469 |
 | `find` | src/tessellate/repo/contacts.py:207 |
 | `for_entity_ids` | src/tessellate/repo/contacts.py:194 |
 | `get` | src/tessellate/repo/contacts.py:211 |
-| `link_note` | src/tessellate/repo/contacts.py:545 |
+| `link_note` | src/tessellate/repo/contacts.py:547 |
 | `listing` | src/tessellate/repo/contacts.py:252 |
-| `page` | src/tessellate/repo/contacts.py:356 |
-| `remove_interaction` | src/tessellate/repo/contacts.py:537 |
+| `page` | src/tessellate/repo/contacts.py:358 |
+| `remove_interaction` | src/tessellate/repo/contacts.py:539 |
 | `row` | src/tessellate/repo/contacts.py:223 |
-| `set_private` | src/tessellate/repo/contacts.py:443 |
-| `unlink_note` | src/tessellate/repo/contacts.py:560 |
-| `update` | src/tessellate/repo/contacts.py:421 |
-| `update_interaction` | src/tessellate/repo/contacts.py:523 |
+| `set_private` | src/tessellate/repo/contacts.py:445 |
+| `unlink_note` | src/tessellate/repo/contacts.py:562 |
+| `update` | src/tessellate/repo/contacts.py:423 |
+| `update_interaction` | src/tessellate/repo/contacts.py:525 |
 
 ### src/tessellate/repo/content.py (12)
 
@@ -40952,11 +40954,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `add` | src/tessellate/repo/recordings.py:50 |
+| `add` | src/tessellate/repo/recordings.py:59 |
 | `find` | src/tessellate/repo/recordings.py:18 |
 | `find_by_query` | src/tessellate/repo/recordings.py:24 |
-| `page` | src/tessellate/repo/recordings.py:30 |
-| `space_of` | src/tessellate/repo/recordings.py:57 |
+| `page` | src/tessellate/repo/recordings.py:37 |
+| `space_of` | src/tessellate/repo/recordings.py:66 |
 
 ### src/tessellate/repo/references.py (10)
 
@@ -41945,7 +41947,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34205)
+## Tests (34208)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44826,6 +44828,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_library_previews.py | 14 |
 | tests/test_library_render_race.py | 1 |
 | tests/test_library_selection_shown_1222.py | 2 |
+| tests/test_library_sorts_2903.py | 3 |
 | tests/test_library_sticky_dock_1213.py | 4 |
 | tests/test_library_subtab_flick.py | 3 |
 | tests/test_library_subtabs_hide_on_board.py | 2 |
@@ -47555,12 +47558,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:152 |
+| Needs hardware | docs/roadmap/LEDGER.md:151 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:144 |
+| Owner calls | docs/roadmap/LEDGER.md:143 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -47743,7 +47746,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:372 |
+| Plan session briefs | docs/roadmap/LEDGER.md:371 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -47801,27 +47804,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:388 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:472 |
+| chat | docs/roadmap/LEDGER.md:387 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:471 |
 | documents | docs/roadmap/LEDGER.md:70 |
-| documents | docs/roadmap/LEDGER.md:93 |
-| documents | docs/roadmap/LEDGER.md:412 |
-| general | docs/roadmap/LEDGER.md:109 |
+| documents | docs/roadmap/LEDGER.md:92 |
+| documents | docs/roadmap/LEDGER.md:411 |
+| general | docs/roadmap/LEDGER.md:108 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:376 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:484 |
+| graph | docs/roadmap/LEDGER.md:375 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:483 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:83 |
-| mindmap | docs/roadmap/LEDGER.md:95 |
-| mindmap | docs/roadmap/LEDGER.md:424 |
-| timeline | docs/roadmap/LEDGER.md:103 |
-| timeline | docs/roadmap/LEDGER.md:448 |
-| ui-modernisation | docs/roadmap/LEDGER.md:97 |
-| ui-modernisation | docs/roadmap/LEDGER.md:436 |
+| mindmap | docs/roadmap/LEDGER.md:94 |
+| mindmap | docs/roadmap/LEDGER.md:423 |
+| timeline | docs/roadmap/LEDGER.md:102 |
+| timeline | docs/roadmap/LEDGER.md:447 |
+| ui-modernisation | docs/roadmap/LEDGER.md:96 |
+| ui-modernisation | docs/roadmap/LEDGER.md:435 |
 | whiteboard | docs/roadmap/LEDGER.md:67 |
-| whiteboard | docs/roadmap/LEDGER.md:400 |
-| world-class | docs/roadmap/LEDGER.md:105 |
-| world-class | docs/roadmap/LEDGER.md:460 |
+| whiteboard | docs/roadmap/LEDGER.md:399 |
+| world-class | docs/roadmap/LEDGER.md:104 |
+| world-class | docs/roadmap/LEDGER.md:459 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

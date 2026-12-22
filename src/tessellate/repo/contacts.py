@@ -249,8 +249,8 @@ def _log_counts(session: Session, ids: list[int]) -> dict[int, tuple[int, dateti
     return {contact_id: (count, last) for contact_id, count, last in rows}
 
 
-def listing(session: Session, query: str = "") -> list[dict]:
-    """Every contact in the space, by name; `query` keeps those whose name, description, details or fields
+def listing(session: Session, query: str = "", sort: str = "az") -> list[dict]:
+    """Every contact in the space, by name ("za" reversed, "recent": last logged first, never logged last); `query` keeps those whose name, description, details or fields
     hold it (read after decryption, so a private contact is found while the app is unlocked)."""
     contacts = list(session.scalars(select(Contact)))
     counts = _log_counts(session, [c.id for c in contacts])
@@ -262,7 +262,9 @@ def listing(session: Session, query: str = "") -> list[dict]:
             if needle not in hay:
                 continue
         rows.append(row(contact, counts))
-    rows.sort(key=lambda r: (r["name"] or "").casefold())
+    rows.sort(key=lambda r: (r["name"] or "").casefold(), reverse=sort == "za")
+    if sort == "recent":
+        rows.sort(key=lambda r: r["last_at"] or "", reverse=True)
     return rows
 
 

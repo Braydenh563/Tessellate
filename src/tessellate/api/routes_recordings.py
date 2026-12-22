@@ -114,9 +114,10 @@ def list_recordings(
     offset: int = Query(default=0, ge=0),
     cursor: str | None = paging.cursor_param(),
     q: str = Query(default="", max_length=200),
+    sort: Literal["newest", "oldest", "az", "longest"] = "newest",
     session: Session = Depends(get_session),
 ) -> dict:
-    """Newest first, a page at a time (`X-Total-Count` is the whole library),
+    """Newest first unless `sort` says, a page at a time (`X-Total-Count` is the whole library),
     after finishing any a closed tab had running (row 5): `recovered` lists
     those, once. `q` keeps the recordings whose name or transcript has the
     words, each with `match`: the first transcript line that has them and
@@ -125,7 +126,7 @@ def list_recordings(
     offset = paging.start(cursor, offset)
     recovered = recordings.recover_stale(session)
     needle = " ".join(q.split())
-    rows, total = recordings_repo.page(session, needle, offset, limit)
+    rows, total = recordings_repo.page(session, needle, offset, limit, sort)
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
     announced = [recordings.as_dict(row) for row in recovered]

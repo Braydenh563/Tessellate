@@ -46,7 +46,9 @@
       //: the words); asked again for each answer, so a late reply to an older
       //: query cannot overwrite the list for the newer one.
       const ask = ++recordingsAsk;
-      body = await apiJson(`/recordings?limit=500${q ? `&q=${encodeURIComponent(q)}` : ""}`);
+      const sort = prefs.get("recordings-sort", "newest");
+      if ($("recordings-sort")) $("recordings-sort").value = sort;
+      body = await apiJson(`/recordings?limit=500&sort=${sort}${q ? `&q=${encodeURIComponent(q)}` : ""}`);
       if (ask !== recordingsAsk) return;
     } catch {
       clearSkeletons(list);
@@ -604,6 +606,11 @@
     pushUndo("Removed a mark", () => saveRecordingMarks(li, before), () => saveRecordingMarks(li, after));
     toastAction(`Removed the mark at ${meetingClockText(mark.at)}.`, "Undo", () => saveRecordingMarks(li, before));
   }
+  SURFACES.wire("recordings-sort", "change", (event) => {
+    prefs.set("recordings-sort", event.target.value);
+    renderRecordings();
+  });
+
   Object.assign(kit, { openRecordings, recordingFacts, recordingReady, renderRecordings });
   Object.assign(window, { openRecordings, renderRecordings });
 })();
