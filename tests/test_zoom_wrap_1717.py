@@ -82,10 +82,11 @@ def test_top_bar_keeps_one_row_at_200_percent():
 
 
 def test_ask_mode_row_shares_the_line_when_it_fits():
-    """A basis, not 100 %: Skills, Web and Plan leave 316px at 200 %, enough for the segment, the gear and a model picker."""
-    blocks = re.findall(r"@container chat-dock \(width < 47rem\)\s*\{(.*?)\n\}\n", CSS, flags=re.S)
-    rules = [m.group(0) for b in blocks for m in re.finditer(r"> \.chat-tool-group-mode\s*\{[^}]*\}", re.sub(r"/\*.*?\*/", "", b, flags=re.S))]
-    assert rules and all("flex: 1 1 16rem" in r and "100%" not in r for r in rules)
+    """The row is one line at every width: the mode group never takes a line of its own (100 %), nor any basis,
+    since the model picker that needed one left the row (2026-12-22)."""
+    text = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
+    rules = [m.group(1) for m in re.finditer(r"> \.chat-tool-group-mode\s*\{([^}]*)\}", text)]
+    assert not [r for r in rules if "100%" in r or "16rem" in r], rules
 
 
 def test_timeline_count_chip_may_be_cut_and_says_all_of_it():

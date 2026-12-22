@@ -1334,7 +1334,7 @@ PX_ALLOWED = {
     # and its rule, which the card's margin has to equal.
     ("07-whiteboard-misc.css", "margin-bottom: calc(44px + 2 * var(--space-1) + 1px)"),
     # Scroll room under a list, a share of the window capped in px.
-    ("library-lazy.css", "padding-bottom: min(24dvh, 220px)"),
+    ("library-lazy.css", "padding-bottom: min(34dvh, 290px)"),
     ("library-lazy.css", "padding-bottom: min(52dvh, 460px)"),
 }
 PX = re.compile(r"(?<![\w.-])(-?[0-9]*\.?[0-9]+)px\b")

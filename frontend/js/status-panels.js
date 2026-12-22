@@ -43,22 +43,23 @@ async function emailSupportReport(about) {
 //: is what a history list means everywhere else.
 function openUndoHistoryMenu(anchorEl) {
   const menu = $("undo-history-menu");
-  if (!menu) return;
-  menu.replaceChildren();
-  if (!undoStack.length) return;
-  const list = document.createElement("ul");
-  list.className = "action-menu-list";
+  if (!menu || !undoStack.length) return;
+  const close = () => {
+    const held = menu.contains(document.activeElement);
+    menu.classList.add("hidden");
+    if (held) anchorEl.focus({ preventScroll: true });
+  };
   //: Newest first, because the newest is the one you are almost always
   //: reaching for and a list you have to read upwards is a list you misread.
-  [...undoStack].reverse().forEach((action, offset) => {
-    const li = document.createElement("li");
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "action-menu-item";
-    setLabel(button, `ph:arrow-u-up-left ${action.label}`);
-    button.title = offset === 0 ? "Undo this" : `Undo this and the ${offset} after it`;
-    button.addEventListener("click", async () => {
-      menu.classList.add("hidden");
+  const rows = [...undoStack].reverse().map((action, offset) => {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "nav-history-item";
+    row.setAttribute("role", "menuitem");
+    setLabel(row, `ph:arrow-u-up-left ${action.label}`);
+    row.title = offset === 0 ? "Undo this" : `Undo this and the ${offset} after it`;
+    row.addEventListener("click", async () => {
+      close();
       //: One at a time through `performUndo`, so a step that fails stops the
       //: run with the stack intact rather than leaving the notebook half
       //: rolled back: the same contract a single press already has.
@@ -68,16 +69,40 @@ function openUndoHistoryMenu(anchorEl) {
         if (undoStack.length === before) break;
       }
     });
-    li.appendChild(button);
-    list.appendChild(li);
+    return row;
   });
-  menu.appendChild(list);
+  menu.replaceChildren(...rows);
+  menu.onkeydown = (event) => historyMenuKey(event, menu, rows, close);
   menu.classList.remove("hidden");
+  placeHistoryMenu(menu, anchorEl.getBoundingClientRect());
+  rows[0].focus({ preventScroll: true });
+}
+
+//: The focus is in the list from the moment it opens, so its keys are its own.
+function historyMenuKey(event, menu, rows, close) {
+  if (event.key === "Escape" || event.key === "Tab") {
+    if (event.key === "Escape") event.preventDefault();
+    event.stopPropagation();
+    close();
+    return;
+  }
+  const at = rows.indexOf(document.activeElement);
+  const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: -1 }[event.key];
+  if (to === undefined) return;
+  event.preventDefault();
+  event.stopPropagation();
+  focusMenuItem(rows.at(to % rows.length), menu);
+}
+
+//: Four pixels from its button like every menu: above it in the status bar,
+//: below it in the phone's header.
+function placeHistoryMenu(menu, anchor) {
   const margin = 8;
-  const anchor = anchorEl.getBoundingClientRect();
+  const below = anchor.top < window.innerHeight / 2;
+  menu.style.top = below ? `${Math.round(anchor.bottom + 4)}px` : "auto";
+  menu.style.bottom = below ? "auto" : `${Math.round(window.innerHeight - anchor.top + 4)}px`;
   menu.style.left = "0px";
-  const box = menu.getBoundingClientRect();
-  const left = Math.min(anchor.left, window.innerWidth - margin - box.width);
+  const left = Math.min(anchor.left, window.innerWidth - margin - menu.getBoundingClientRect().width);
   menu.style.left = `${Math.round(Math.max(margin, left))}px`;
 }
 
@@ -106,6 +131,8 @@ function renderSearchEngineHealth(status) {
     state = "… warming up";
   } else if (status.embedding_backend !== "ollama" && status.builtin_embedding_installing) {
     state = "installing, search uses keywords until it is done";
+  } else if (status.semantic_turned_off) {
+    state = "turned off, search uses keywords (turn it on under Packages)";
   } else if (status.semantic_off) {
     state = "off, search uses keywords until you switch the download on";
     //: Nothing is coming, so no ring: the amber spinner read as a wait (2026-12-22).

@@ -73,7 +73,10 @@ INVENTORY = {
         "the pinned release URL of the llama-server engine (sha256 checked); its own engine over 127.0.0.1 for a health probe (no proxy, no redirect)",
         "a Download click for the engine in Settings (never under the Offline lock); loopback otherwise",
     ),
-    "core/extra_downloads.py": ("the pinned URL of an allowlisted extra, sha256 checked", "an Install click in Settings, Extras"),
+    "core/extra_downloads.py": (
+        "the pinned URL of an allowlisted extra, sha256 checked; the project's list of bundled models on raw.githubusercontent.com (core/bundled_updates.py)",
+        "an Install click, or a Check for a newer version click, in Settings, Packages",
+    ),
     "core/privacy_http.py": ("whatever its caller names; records each destination on the privacy receipt", "its callers' triggers"),
     "core/webclip.py": ("the page the person clipped, or the agent's read_url", "web_search_enabled (off by default)"),
     "search/websearch.py": ("the search engine the person chose", "web_search_enabled (off by default)"),

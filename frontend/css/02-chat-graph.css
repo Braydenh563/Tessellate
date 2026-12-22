@@ -231,12 +231,33 @@
 }
 /* Flush with the right edge of a bubble that is itself flush right. */
 .msg.user .msg-actions {
-  right: 0;
+  right: calc(18px + var(--space-2));
+  align-items: center;
+  min-height: var(--target-min);
+  padding-block: 0;
+  background: none;
+  box-shadow: none;
 }
 .msg:hover .msg-actions,
 .msg:focus-within .msg-actions {
   opacity: 1;
   pointer-events: auto;
+}
+/* A question's foot is one line under its bubble: the actions (on hover), its
+   time and its writer's mark. The time was a second line inside the bubble. */
+.msg.user > .msg-actions:has(> .msg-meta-solo) {
+  opacity: 1;
+}
+.msg.user > .msg-actions > .msg-action {
+  opacity: 0;
+  transition: opacity var(--ui-fast) var(--ease-out), background var(--ui-fast) var(--ease-out);
+}
+.msg.user:is(:hover, :focus-within) > .msg-actions > .msg-action {
+  opacity: 1;
+}
+.msg-actions > .msg-meta-solo {
+  margin: 0;
+  padding-inline: var(--space-1);
 }
 /* **The 2px the pointer could not cross.**
    Reported: *"the popup buttons below chat bubbles disappear when I try to use
@@ -271,9 +292,9 @@
 .msg-action {
   /* The band's floor (Brief 88): 30 by 20 was a hover target under 24. */
   min-height: var(--target-min);
-  border: 1px solid var(--glass-border);
-  background: var(--card);
-  color: var(--ink);
+  border: 1px solid transparent;
+  background: none;
+  color: var(--muted);
   border-radius: var(--radius-md);
   padding: 0.1rem var(--space-2);
   font-size: var(--text-base);
@@ -284,9 +305,9 @@
 /* One style for both roles. The user's used to be translucent white because
    the row sat *on* an accent-filled bubble; below it, both rows sit on the
    page and a white-on-page button is invisible in a light theme. */
-.msg-action:is(:hover, :focus-visible),
-.msg-action:is(:focus-visible, :has(:focus-visible)) {
+.msg-action:is(:hover, :focus-visible) {
   background: var(--accent-soft);
+  color: var(--ink);
 }
 /* Touch and pen can't hover first (a tap on the hidden row hit the head under
    it, L-chat-367): keep the actions visible for any coarse pointer. */
@@ -294,6 +315,9 @@
   .msg-actions {
     opacity: 1;
     pointer-events: auto;
+  }
+  .msg.user > .msg-actions > .msg-action {
+    opacity: 1;
   }
   /* **And give the row the room it hangs in.** Shown for good, a row
      positioned below its bubble sits on whatever comes next: measured at 390
@@ -332,32 +356,44 @@
 .chat-empty > p {
   margin: 0;
 }
-/* The welcome's '?' went to the chat dock (INBOX 479; INBOX 236 had moved it
-   to this corner). Static stays: nothing inside the welcome is positioned. */
-.chat-empty {
-  position: static;
+/* The page's one heading while it is empty, so it is a heading's size; it was
+   the body's, bold, between two grey lines. */
+.chat-empty:not(.chat-empty-private) > .empty-title {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-h1);
+  line-height: 1.25;
+  text-wrap: balance;
 }
-/* Inside the welcome the chips are the *call to action*, so they get room and
-   a centre line; in the dock (where they go back the moment a message arrives)
-   they stay the quiet single row they were. */
+.chat-empty-fact {
+  min-height: var(--target-min);
+}
+/* The starters are the invitation: four cards of one size in the page's
+   middle, two by two (a list on a phone). They were chips of four widths that
+   wrapped into a ragged pyramid. */
 .chat-empty #chat-suggest {
-  margin-top: var(--space-4);
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  width: min(100%, 38rem);
+  margin-block: var(--space-3) 0;
 }
-/* "Try asking:" is a heading for the chips, not the first item in the row, 
-   in the row it took half a line and pushed one chip onto its own. */
-.chat-empty #chat-suggest > .muted {
-  flex: 1 0 100%;
-  text-align: center;
+.chat-empty #chat-suggest > .chip {
+  justify-content: flex-start;
+  height: auto;
+  padding: var(--space-3) var(--space-4);
+  border-color: var(--border);
+  font-size: var(--text-md);
+  text-align: start;
+  white-space: normal;
 }
-
+@media (max-width: 599.98px) {
+  .chat-empty #chat-suggest {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+}
 .chat-empty.is-short #chat-suggest {
   margin-top: var(--space-2);
-}
-.chat-empty .empty-title {
-  margin: var(--space-2) 0 var(--space-1);
 }
 
 /* The other search fields are an inset with no edge at rest and an edge on
@@ -663,12 +699,21 @@ details.tool-chip[open] > .tool-chip-body {
   max-height: 12rem;
   overflow-y: auto;
 }
+/* A card that waits for an answer: the page's own ground, and the one coloured
+   thing on it is its button. The amber slab read as an error on every
+   ordinary "remind me". Its icon keeps the "look here". */
 .tool-confirm {
   margin: var(--space-1) 0;
-  padding: var(--space-4);
-  border: 1px solid var(--warn);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--warn-soft);
+  background: var(--card);
+}
+.tool-confirm > p:first-child {
+  font-weight: 600;
+}
+.tool-confirm > p:first-child > .ph-lead {
+  color: var(--warn);
 }
 .tool-confirm p {
   margin: 0 0 var(--space-3);
@@ -707,50 +752,38 @@ details.tool-chip[open] > .tool-chip-body {
   --rail-x: 0.4rem;
   --rail-node: 0.66rem;
 }
-/* The rail. Drawn only when there's more than one step, so an ordinary
-   single-answer reply stays as plain as it was before. */
-.agent-steps:has(> :nth-child(2))::before {
-  content: "";
-  position: absolute;
-  left: calc(var(--rail-x) - 1px);
-  top: 0.5rem;
-  bottom: 0.5rem;
-  width: 2px;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(to bottom,
-      var(--accent-soft),
-      var(--accent-soft) 70%,
-      transparent);
-  pointer-events: none;
-}
-.agent-steps:has(> :nth-child(2)) {
-  /* Give the rail a gutter of its own instead of padding each step's box.
-     Padding the children put the <details> disclosure marker and the tool
-     chips' own background directly over the circles and the line
-     (user-reported); a padded container keeps that column empty. */
-  padding-left: var(--space-7);
-}
-.agent-steps:has(> :nth-child(2))>.agent-step,
-.agent-steps:has(> :nth-child(2))>.tool-chip,
-.agent-steps:has(> :nth-child(2))>.tool-confirm {
+/* The rail ties two or more pieces of work into one sequence. The answer is
+   not one of them: it starts at the column's own edge, and a lone Thinking
+   fold is a row, not a sequence. */
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) {
   position: relative;
+  /* A gutter of its own, so a fold's marker never lies on the rail. */
+  margin-left: var(--space-7);
+  max-width: calc(100% - var(--space-7));
 }
-/* The node on the rail. */
-.agent-steps:has(> :nth-child(2))>.agent-step::before,
-.agent-steps:has(> :nth-child(2))>.tool-chip::before,
-.agent-steps:has(> :nth-child(2))>.tool-confirm::before {
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)::before {
   content: "";
   position: absolute;
-  /* Measured from the step's own left edge, which sits the gutter's
-     1.25rem in from the rail's frame. */
-  left: calc(var(--rail-x) - 1.25rem - var(--rail-node) / 2);
-  top: 0.75rem;
+  left: calc(var(--rail-x) - var(--space-7) - var(--rail-node) / 2);
+  /* Centred on a step's first row: a fold's summary is 28px, or the touch floor on a finger. */
+  top: calc((max(1.75rem, var(--target-min)) - var(--rail-node)) / 2);
   width: var(--rail-node);
   height: var(--rail-node);
-  border-radius: var(--radius-pill);
+  border-radius: var(--rail-node);
   background: var(--card);
   border: 2px solid var(--accent);
   box-sizing: border-box;
+}
+/* The line from a node to the next one: none after the last. */
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer):has(~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer))::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--rail-x) - var(--space-7) - 1px);
+  top: calc((max(1.75rem, var(--target-min)) + var(--rail-node)) / 2);
+  bottom: calc((var(--rail-node) - max(1.75rem, var(--target-min))) / 2 - var(--space-2));
+  width: 2px;
+  background: var(--accent-soft);
+  pointer-events: none;
 }
 /* Reasoning is secondary to the answer, so it reads quieter and folds away
    once it has produced something. */
@@ -936,7 +969,11 @@ details.tool-chip[open] > .tool-chip-body {
   flex-wrap: wrap;
   margin-top: var(--space-3);
 }
+.run-continue > button {
+  border-color: var(--border);
+}
 .run-continue .muted {
+  flex: 1 1 8rem;
   font-size: var(--text-md);
 }
 /* Manual (step-through) mode's pause card. The text input needs its own
@@ -1387,10 +1424,11 @@ body.graph-fullscreen-on .sidebar-panel {
   gap: var(--space-2);
   margin-bottom: var(--space-3);
 }
-#palette-input {
+.palette-head > .search-field {
   flex: 1;
   min-width: 0;
-  margin: 0;
+}
+#palette-input {
   font-size: var(--text-body);
 }
 /* A rich picker (rich-picker.js, DESIGN.md's recipe index): the list and,
@@ -1424,15 +1462,7 @@ body.graph-fullscreen-on .sidebar-panel {
 }
 .palette-hint {
   font-size: var(--text-sm);
-  margin: 0;
-}
-/* The key hints and, right after them, the '?' (DESIGN.md "A help '?'"); on a
-   phone the hints go and the '?' stays. */
-.palette-foot {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
+  margin: var(--space-2) 0 0;
 }
 /* --- Wave F: mobile / PWA responsive pass --------------------------------------- */
 @media (max-width: 599.98px) {
@@ -1752,9 +1782,7 @@ kbd {
   padding: 0;
 }
 .shortcut-list li {
-  margin-bottom: var(--space-2);
-  color: var(--muted);
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
 }
 /* --- Wave J: generative art + note tools + undo toast --------------------------- */
 .art-holder {
@@ -1968,6 +1996,7 @@ kbd {
    padding, so the side padding the pull-back above assumes is set here. */
 .toast > .toast-actions > button {
   padding-inline: var(--space-2);
+  font-size: var(--text-base);
 }
 .toast.toast button {
   height: var(--target-min);
@@ -2097,36 +2126,6 @@ kbd {
   animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards !important;
 }
 
-.chat-empty-waiting #chat-suggest > .skeleton:nth-child(3) {
-  width: 11rem;
-}
-
-.chat-empty-waiting #chat-suggest > .skeleton::before,
-.chat-empty-waiting #chat-suggest > .skeleton::after {
-  display: none;
-}
-
-.chat-empty-waiting #chat-suggest > .skeleton:first-child {
-  flex: 1 0 100%;
-  height: 1.38rem;
-  border: 0;
-  background: none;
-  animation: none;
-}
-
-.chat-empty-waiting #chat-suggest > .skeleton:first-child::before {
-  display: block;
-  inset-inline-start: calc(50% - 3.5rem);
-  top: 0.35rem;
-  width: 7rem;
-  height: 0.7rem;
-}
-
-@media (max-width: 599.98px) {
-  .chat-empty-waiting #chat-suggest > .skeleton:first-child {
-    display: none;
-  }
-}
 :root[data-progress-motion="always"] button.recording {
   animation: pulse-rec 1.2s ease-in-out infinite !important;
 }
@@ -2710,16 +2709,11 @@ kbd {
 .menu-item.menu-item-unavailable:focus-visible {
   background: none;
 }
-/* Grouped submenus: a side flyout for related actions. */
-.menu-item.has-submenu {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  width: 100%;
-}
+/* A submenu's arrow stands at the row's trailing edge, so the arrows of a
+   menu line up whatever the words' lengths are. */
 .menu-submenu-arrow {
-  opacity: 0.6;
+  margin-inline-start: auto;
+  color: var(--muted);
 }
 /* Opens upward when the menu would spill past its scrolling ancestor. */
 .action-menu.action-menu-flip {
@@ -3593,9 +3587,6 @@ mark.lightbox-hit {
 .select-check {
   accent-color: var(--accent);
 }
-.entry-list li.selectable {
-  border-left: 3px solid var(--accent-soft);
-}
 /* An .action-menu that has to open somewhere other than down-and-right.
    The default (`right: 0; top: calc(100% + 4px)`) suits a kebab sitting in a
    card near the top of a page; the text-selection kebab can appear anywhere,
@@ -4353,7 +4344,6 @@ mark.lightbox-hit {
    chat-agent.js): the same disclosure as the steps fold and the Sources
    fold, an icon and a word, muted, a ground under the pointer (INBOX 457:
    "make sure all the thinking boxes are the same style and consistent"). */
-.agent-step-group-summary,
 .chat-sources-summary,
 .fold-summary {
   display: flex;
@@ -4369,21 +4359,17 @@ mark.lightbox-hit {
      native triangle would be a second, differently-styled one. */
   list-style: none;
 }
-.agent-step-group-summary::-webkit-details-marker,
 .chat-sources-summary::-webkit-details-marker,
 .fold-summary::-webkit-details-marker {
   display: none;
 }
-.agent-step-group-summary:hover,
 .chat-sources-summary:hover,
 .fold-summary:hover,
-.agent-step-group-summary:is(:focus-visible, :has(:focus-visible)),
 .chat-sources-summary:is(:focus-visible, :has(:focus-visible)),
 .fold-summary:is(:focus-visible, :has(:focus-visible)) {
   background: var(--chip-bg);
   color: var(--ink);
 }
-details[open] > .agent-step-group-summary,
 details[open] > .fold-summary {
   color: var(--ink);
 }
@@ -4397,7 +4383,6 @@ details[open] > .fold-summary {
    sits at its end (drawn by the one disclosure rule, 02-chat-graph.css). The steps group and Sources are the same row (the owner: the
    other chat places too), their caret at the end as well. */
 .fold-summary::after,
-.agent-step-group-summary::after,
 .chat-sources-summary::before {
   order: 1;
   margin-inline-start: auto;
@@ -4422,8 +4407,7 @@ details[open] > .fold-summary {
 .advanced-css > summary:not(.icon-only):not(.icon-button)::before,
 .task-log > summary:not(.icon-only):not(.icon-button)::before,
 .chat-sources > .chat-sources-summary::before,
-.fold-summary::after,
-.agent-step-group-summary::after {
+.fold-summary::after {
   content: "\e136"; /* ph-caret-down, as `.contents-caret` */
   display: inline-block;
   flex: none;
@@ -4453,7 +4437,7 @@ details[open] > .about-whats-new::before,
 .advanced-css[open] > summary:not(.icon-only):not(.icon-button)::before,
 .task-log[open] > summary:not(.icon-only):not(.icon-button)::before,
 .chat-sources[open] > .chat-sources-summary::before,
-details[open] > :is(.fold-summary, .agent-step-group-summary)::after {
+details[open] > .fold-summary::after {
   transform: none;
 }
 /* While the group is still collecting steps its summary carries the `.spinner`
@@ -5015,26 +4999,11 @@ button.ghost.danger:hover,
 button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   background: color-mix(in srgb, var(--error) 26%, transparent);
 }
-/* --- the chat sidebar on a phone ---------------------------------------------
-   Measured at 390px: the Chats card took 238px of an 844px screen before
-   the conversation began: a heading, a sort select, an empty-state
-   sentence and a "Browse all" button, for a list that on a phone is one
-   or two rows. Below 600px the card keeps its head row (the title and
-   New) and the list itself; sorting and browsing are the Library's job
-   and are one tap away there. Same shape as the Notes category strip
-   above, which already drops its head row at this width. */
+/* The chat list on a phone is a full-height sheet, so it keeps its head, its sort menu and "All in Library" and
+   scrolls as one. It was cut to three rows (96px of an 844px sheet) from when it was a strip over the thread. */
 @media (max-width: 599.98px) {
   #chat-sidebar {
     --card-pad-y: var(--space-3);
-  }
-  /* The sort and group menu mounts in `.chat-sidebar-view` (chat-order.js). */
-  #chat-sidebar .chat-sidebar-view,
-  #chat-sidebar .conv-browse-all {
-    display: none;
-  }
-  #chat-sidebar #conversation-list {
-    max-height: calc(3 * var(--control-h-lg));
-    overflow-y: auto;
   }
 }
 /* --- the map is the tab, and its controls float over it -----------------------

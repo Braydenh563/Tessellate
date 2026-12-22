@@ -28,7 +28,7 @@ from tessellate.ai.model_manager import (
 )
 from tessellate.ai import ollama_client
 from tessellate.ai.ollama_client import OllamaError
-from tessellate.core import deps, hardware, ocr, security
+from tessellate.core import bundled, deps, hardware, ocr, security
 from tessellate.core import jobs as bgpool
 from tessellate.core.deps import get_session
 from tessellate.core.logbuffer import safe_value
@@ -697,7 +697,10 @@ def _status_search_fields(session, manager, embeddings, running, semantic_offer,
         #: Not downloaded because no one has said yes (the question is open,
         #: or was answered no): off by choice, never shown as an error
         #: (audit 1030 Y2).
-        "semantic_off": bool(getattr(embeddings, "awaiting_consent", False)),
+        "semantic_off": bool(getattr(embeddings, "awaiting_consent", False)) or (manager.embedding_backend() != "ollama" and bundled.switched_off("semantic")),
+        #: It came with the app and was turned off in Settings, Packages: nothing
+        #: to install or allow, only to turn on again.
+        "semantic_turned_off": bundled.switched_off("semantic"),
         #: Set when the old engine's copy of the model is on this computer:
         #: the one-time question then says the engine moved (semantic-notice.js).
         #: Read only while the question is open: it is a folder listing.

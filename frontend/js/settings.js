@@ -124,7 +124,8 @@ nearestScrollParent.revealAdded = function revealAdded(row, field = null) {
 //: The notes sidebar: a pick (a press, or Enter, which presses) redraws the list inside the row's own click
 //: (`renderSidebar`), so on the way back up the redrawn current row is brought in.
 onSurface("notes", () => {
-  $("category-list")?.addEventListener("click", (event) => nearestScrollParent.reveal(event.currentTarget.querySelector('li[aria-current="true"]')));
+  //: In the next frame, as the Settings nav's is: straight after the redraw it laid the window out inside the press (96ms at 4x CPU).
+  $("category-list")?.addEventListener("click", (event) => { const list = event.currentTarget; afterFrames(() => nearestScrollParent.reveal(list.querySelector('li[aria-current="true"]')), 1); });
 });
 
 //: `settle`: the first match of a settings search (`showFirstSettingsMatch`) paints the pane first; what is not on its face (the back/forward

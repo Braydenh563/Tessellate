@@ -40,6 +40,7 @@ _ON_REQUEST = (
     ("Install a search model, an OCR or voice model, or a Hugging Face model", "huggingface.co or the model's own pinned download address."),
     ("Install SearXNG", "github.com and pypi.org, to fetch and install it."),
     ("Check for updates or Install now (the buttons)", "GitHub's releases page."),
+    ("Check for a newer version (Settings, Packages)", "This project's list of bundled models on GitHub, then the model's own pinned address if you take it."),
     ("Pair another computer", "The address you typed, on your own network."),
     ("Pull a model", "Your model server, which may fetch it from the internet."),
 )

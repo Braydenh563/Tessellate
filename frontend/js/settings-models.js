@@ -904,9 +904,11 @@
     //: alternative that needs neither.
     //: On disk, the switch downloads nothing (INBOX 1533, the owner: "it's already been downloaded so why
     //: is it a toggle?"): it says what it still does, the repair `_fetch_again` runs.
-    const ready = status.embedding_ready && status.embedding_backend !== "ollama";
+    const ready = (status.embedding_ready && status.embedding_backend !== "ollama") || status.semantic_turned_off;
     $("semantic-auto-install-label").textContent = ready ? "Repair search by meaning by itself" : "Download search by meaning";
-    $("semantic-auto-install-hint").textContent = ready
+    $("semantic-auto-install-hint").textContent = status.semantic_turned_off
+      ? "Turned off in Settings, Packages, so search uses keywords."
+      : ready
       ? "The model is on this computer, so search matches by meaning. On, missing files are fetched again."
       : "Off, search uses keywords. About 130 MB, once, from huggingface.co and pypi.org.";
     const note = $("builtin-embed-note");
@@ -915,6 +917,8 @@
       if (status.builtin_embedding_installing) {
         text =
           "Installing what the built-in engine needs. Once, about a minute; search uses keywords until then.";
+      } else if (status.semantic_turned_off) {
+        text = "Search by meaning is turned off. Turn it on from its menu in Settings, Packages.";
       } else if (status.builtin_embedding_installed === false) {
         text =
           "The built-in engine needs one download first: switch on Download search by meaning, below.";

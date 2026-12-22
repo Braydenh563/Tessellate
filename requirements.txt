@@ -54,7 +54,8 @@ numpy>=2.4.6,<3.0; python_version < "3.12"   # 2.5 needs Python 3.12; CI still r
 # the CPU instead of PyTorch. Measured 2026-10-27: 57 MB of wheels with
 # onnxruntime where torch and sentence-transformers were about 1.4 GB
 # installed, and one embed in 14 ms instead of 257. No per-OS torch build,
-# no extra package index.
+# no extra package index. The installers carry it at the versions
+# requirements/extras/semantic.txt pins (core/bundled.py).
 # 0.10 brings huggingface-hub 2 and httpx2, which Starlette's TestClient takes
 # over httpx; the suite was moved to both 2026-12-21 (L-general-1568).
 fastembed>=0.10.0,<0.11

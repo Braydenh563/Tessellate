@@ -72,11 +72,20 @@ class EmbeddingNeedsConsent(EmbeddingCacheBroken):
 ENGINE_MODULE = "fastembed"
 
 
+def _switched_off() -> bool:
+    """Whether the person turned off the search by meaning that came with the app."""
+    from tessellate.core import bundled
+
+    return bundled.switched_off("semantic")
+
+
 def _package_present() -> bool:
-    """Whether `fastembed` can be imported, without importing it."""
+    """Whether `fastembed` can be imported (and is not turned off), without importing it."""
     import importlib.util
     import sys
 
+    if _switched_off():
+        return False
     if sys.modules.get(ENGINE_MODULE) is not None:
         return True
     try:
@@ -742,13 +751,25 @@ def _quiet_engine_log() -> None:
         logger.debug("couldn't quieten fastembed's log", exc_info=True)
 
 
-def _open_snapshot(engine, repo: str):  # noqa: ANN001, ANN202
+def _open_bundled(engine, repo: str, cause: Exception):  # noqa: ANN001, ANN202
+    """The copy that came with the app, when a downloaded one would not open;
+    None when there is none or it was the one that failed."""
+    from tessellate.core import embedmodels
+
+    shipped = embedmodels.bundled_copy(repo)
+    if shipped is None or embedmodels.snapshot_path(repo) == shipped:
+        return None
+    logger.warning("the downloaded %s would not load (%s); using the copy that came with the app", repo, safe_value(str(cause), 200))
+    return _open_snapshot(engine, repo, shipped)
+
+
+def _open_snapshot(engine, repo: str, snapshot=None):  # noqa: ANN001, ANN202
     """`repo` from its whole snapshot on this disk, never the network:
     fastembed is handed the folder itself (`specific_model_path`), with its
     session at `embed_threads()`."""
     from tessellate.core import embedmodels
 
-    snapshot = embedmodels.snapshot_path(repo)
+    snapshot = snapshot or embedmodels.snapshot_path(repo)
     if snapshot is None:
         raise FileNotFoundError(f"{repo} is not on this computer")
     _quiet_engine_log()
@@ -953,6 +974,12 @@ class EmbeddingService:
         logger.info("embedding model unloaded after %.0f minutes idle", minutes)
         return True
 
+    def drop_model(self) -> None:
+        """Search by meaning was turned off: free the model and what it said."""
+        self._st_model, self._was_loaded = None, False
+        self.clear_embed_cache()
+        self.reset_failure_state()
+
     def _watch_idle(self) -> None:
         """One registered thread per loaded model: checks every five minutes and
         ends when it has unloaded (the next load starts a new one)."""
@@ -1026,6 +1053,9 @@ class EmbeddingService:
         Never downloaded, it downloads once, through `embedmodels.fetch`."""
         os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
         repo = self.st_repo()
+        if _switched_off():
+            self.awaiting_consent = False  # nothing to ask: turning it on is a switch, not a download
+            raise EmbeddingNeedsConsent("Search by meaning is turned off in Settings, Packages; search uses keywords.")
         #: **No download without a yes** (the owner, 2026-10-27). Nothing is
         #: fetched, neither the package nor the model, until the one-time
         #: question has been answered yes; what is already on this computer
@@ -1043,7 +1073,8 @@ class EmbeddingService:
             logger.info("embedding model loaded from local cache")
             return model
         except Exception as exc:  # noqa: BLE001  # not cached, stale or corrupt
-            return self._load_after_a_miss(TextEmbedding, repo, exc)
+            shipped = _open_bundled(TextEmbedding, repo, exc)
+            return shipped if shipped is not None else self._load_after_a_miss(TextEmbedding, repo, exc)
 
     def _load_after_a_miss(self, engine, repo: str, exc: Exception):  # noqa: ANN001, ANN202
         """The model did not load from disk: download it once, mend it, or
