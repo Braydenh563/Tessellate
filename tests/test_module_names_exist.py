@@ -1,4 +1,6 @@
-"""A name read off one of our own modules is there.
+"""Source text: which names a module reads is only in its text; running every path that reads one is what missed it.
+
+A name read off one of our own modules is there.
 
 2026-12-22: one branch removed names nothing read while another began to read
 two of them. Both were green; merged, the Library's All tab and one start-up
