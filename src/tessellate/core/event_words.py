@@ -37,16 +37,27 @@ def names_words(action: str, detail: str | None) -> bool:
 
 def kept(session: Session, action: str, entity_type: str, entity_id: int | None, detail, payload):  # noqa: ANN001, ANN202
     """`detail` and `payload` as the log may keep them for this row."""
-    if entity_id is not None and entity_type in PRIVATE_LABELS and _owner_private(session, entity_type, entity_id):
+    if entity_id is not None and entity_type in PRIVATE_LABELS and owner_private(session, entity_type, entity_id):
         return PRIVATE_LABELS[entity_type], None
-    if entity_id is not None and entity_type == "entry" and names_words(action, detail) and _owner_private(session, entity_type, entity_id):
+    if entity_id is not None and entity_type == "entry" and names_words(action, detail) and owner_private(session, entity_type, entity_id):
         detail = PRIVATE_NOTE_LABEL
     #: A map node's log line carries the note's title; imported here, as `private_map` sits above this layer.
     payload = importlib.import_module("tessellate.entry.private_map").kept_payload(session, entity_type, payload)
     return question_seal.of(session, action, detail[:500] if detail else detail), sealed_tags.sealed_in(session, entity_type, entity_id, payload)  # L-general-779; a label, not a copy of the input (L-general-483)
 
 
-def _owner_private(session: Session, entity_type: str, entity_id: int) -> bool:
+def run_name(session: Session, entity_type: str, entity_id: int, name: str) -> str:
+    """A thing as a run's title names it: the run history is an ordinary table too (L-general-3094)."""
+    return PRIVATE_LABELS[entity_type] if owner_private(session, entity_type, entity_id) else f"“{name}”"
+
+
+def in_private_space(session: Session) -> bool:
+    from tessellate.core import database
+
+    return (session.info.get("workspace_id") or "default") in database._private_space_ids(session)  # noqa: SLF001
+
+
+def owner_private(session: Session, entity_type: str, entity_id: int) -> bool:
     from tessellate.core.database import Bookmark, Conversation, Category, Document, Entry, NoteGroup, Recording, Reminder, Space
 
     model = {"board": Entry, "entry": Entry, "reminder": Reminder, "conversation": Conversation, "bookmark": Bookmark, "recording": Recording, "category": Category, "group": NoteGroup}.get(entity_type, Document)

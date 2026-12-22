@@ -1310,12 +1310,12 @@ class AskTurn(Base, WorkspaceMixin):
     answer: Mapped[str] = mapped_column(SealedText())
     raw_result_ids: Mapped[str] = mapped_column(Text, default="[]")
     search_mode: Mapped[str] = mapped_column(String(40), default="")
-    when_phrase: Mapped[str] = mapped_column(String(120), default="")
+    when_phrase: Mapped[str] = mapped_column(SealedTitle(120), default="")
     # Same provenance the live Ask box shows as a badge on each result
     # (similarity score, matched keyword(s), or "linked to a match"), kept
     # so browsing back through history shows the same explanation the
     # answer originally had, not results with no reason attached.
-    match_info: Mapped[str] = mapped_column(Text, default="{}")
+    match_info: Mapped[str] = mapped_column(SealedText(locked="{}"), default="{}")
     connected_ids: Mapped[str] = mapped_column(Text, default="[]")
     # The sentence-level citations the answer was drawn with: the rows
     # `ground_answer_sentences` produced, each a sentence, a note id, the
@@ -1329,7 +1329,7 @@ class AskTurn(Base, WorkspaceMixin):
     # week later would silently get different numbers against the same
     # sentences. The sources list needs nothing here, it is built from
     # `raw_result_ids`, which this table has always kept.
-    grounding: Mapped[str] = mapped_column(Text, default="[]")
+    grounding: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
     #: No model wrote the answer (the composer did), so a reopened turn counts
     #: its support as the live one did (`grounding.composed_support`), never
     #: with the model counter and its draft warning (chatfoot L6, W1 A5).
@@ -1845,7 +1845,7 @@ _SEALED_COLUMNS.update(
         Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags", "source_url", "source_title", "filing_proposal", "filing_offer"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
         WhiteboardNode: ("comments",),  # L-whiteboard-204
         Conversation: ("title", "messages", "folder"), Category: ("name", "description"), NoteGroup: ("name",),
-        AskTurn: ("question", "answer"),
+        AskTurn: ("question", "answer", "when_phrase", "match_info", "grounding"),
         Reminder: ("text", "description", "location", "people"),
         Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text"),
         PageRead: ("text", "caption", "regions"),

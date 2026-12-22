@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 from datetime import timedelta
 
-from sqlalchemy import Text, delete, select, type_coerce
+from sqlalchemy import Text, delete, select, type_coerce, update
 
 from tessellate.core import vault
 
@@ -41,6 +41,10 @@ def run(session) -> None:  # noqa: ANN001
         for entry in session.scalars(private).all():
             reindex(session, entry.id, True)
         _seal_left_readable(session)
+        #: An older run title names its recording, overview or document, and cannot say whether that one is private.
+        runs = database.JobRunLog
+        plain = {runs.title: "A finished run", runs.label: "A finished run", runs.lines: []}
+        session.execute(update(runs).where(runs.kind.in_(("transcription", "studio", "code-run"))).values(plain))
         for contact in session.scalars(select(database.Contact).where(database.Contact.entity_id.is_not(None))).all():
             if not (contact.is_private or contact.workspace_id in database._private_space_ids(session)):  # noqa: SLF001
                 continue
@@ -60,7 +64,7 @@ def _seal_left_readable(session) -> None:  # noqa: ANN001
     from tessellate.core import database
     from tessellate.entry.bin import including_binned
 
-    models = (database.Entry, database.Document, database.Bookmark, database.MediaUpload, database.Attachment, database.PageRead, database.BinnedReading, database.Recording, database.DocumentRevision, database.Category, database.NoteGroup)
+    models = (database.Entry, database.Document, database.Bookmark, database.MediaUpload, database.Attachment, database.PageRead, database.BinnedReading, database.Recording, database.DocumentRevision, database.Category, database.NoteGroup, database.AskTurn)
     with including_binned(session):
         for model in models:
             for row in session.scalars(select(model)):

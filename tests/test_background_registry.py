@@ -79,6 +79,12 @@ core/deadline.py::guard::task::1
     """
 ai/captions_helper.py::main::thread::1
 """.strip().splitlines()
+) | frozenset(
+    #: Registered 2026-12-22 (L-general-3823): the timer of one fetch's own time limit, owned by the
+    #: `with` block that starts it and told to end in that block's `finally`, as `core/deadline.py` is.
+    """
+core/fetch_deadline.py::within::thread::1
+""".strip().splitlines()
 )
 
 

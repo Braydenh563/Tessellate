@@ -153,8 +153,8 @@ say([held, atRest().includes("osprey")])""", *OUTBOX) == [False, False]
 @pytest.mark.parametrize(
     ("name", "line"),
     [
-        ("settings-wiring.js", 'keepCaptureWords("entry-content");'),
-        ("attach-accept.js", 'keepCaptureWords("entry-content");'),
+        ("settings-wiring.js", 'noteBoxPrivate.keep("entry-content");'),
+        ("attach-accept.js", 'noteBoxPrivate.keep("entry-content");'),
         ("quick-note.js", "prefs.words(QUICK_NOTE_DRAFT_KEY, quickNoteBox().value, noteBoxPrivate("),
         ("capture-card.js", "prefs.words(CAPTURE_DRAFT_KEY, "),
     ],

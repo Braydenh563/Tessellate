@@ -55,9 +55,9 @@ def test_escape_closes_and_ctrl_enter_saves():
 def test_the_draft_is_kept_on_every_edit_and_dropped_on_save():
     assert 'const CAPTURE_DRAFT_KEY = "captureCardDraft"' in CARD
     keep = _function_body(CARD, "keepCaptureDraft")
-    assert "prefs.set(CAPTURE_DRAFT_KEY" in keep and "prefs.remove(CAPTURE_DRAFT_KEY)" in keep
+    assert "prefs.words(CAPTURE_DRAFT_KEY, words || draft.files ? JSON.stringify(draft)" in keep  # sealed when private
     assert "keepCaptureDraft()" in _function_body(CARD, "wireCaptureCard")
-    assert "prefs.remove(CAPTURE_DRAFT_KEY)" in _function_body(CARD, "resetCaptureCard")
+    assert 'prefs.words(CAPTURE_DRAFT_KEY, "", false)' in _function_body(CARD, "resetCaptureCard")
 
 
 def test_save_goes_through_the_one_note_path_and_keeps_the_words_on_failure():

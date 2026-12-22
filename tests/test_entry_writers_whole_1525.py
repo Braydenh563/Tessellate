@@ -72,10 +72,12 @@ ALLOWED = {
     "whiteboard-convert.js:cvKeepEmf": "a new note made to hold an imported EMF file, its text only the file's name",
     "meetings.js:saveVoiceNoteText": _NEW,
     "meetings-recordings-more.js:transcribeRecording": _NEW,
+    "media-acts.js:mediaRename": "a file's name, not a note's text",
     "note-properties.js:openNoteTypesSheet": _NEW,
-    "quick-note.js:saveChatAnswerAsNote": _NEW,
+    "chat-keep.js:saveChatAnswerAsNote": _NEW,
     "selection-popup.js:saveSelectionAsNote": _NEW,
     "web-clip.js:saveWebPageAsNote": _NEW,
+    "whiteboard-commands.js:wbNoteFromStickies": _NEW,
 }
 
 SINKS = [

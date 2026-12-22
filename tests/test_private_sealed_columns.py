@@ -130,7 +130,10 @@ _APP = "the app's own words: a kind, state, key, id, model or colour, never a pe
 _SHARED = "no private owner: it is a list the whole notebook shares"
 _OWN = "sealed by its own path (note text, its history, link reasons), not the flush hook"
 _REMOVED = "rows are deleted or scrubbed when the note is made private"
-_OPEN = "a person's words may be here for a private owner: LEDGER L-general-3094"
+_RUNS = "a run's words: sealed as the row is written when they quote a person"
+_JOBS = "counts, the app's own reasons, stored file names and ids, or a chosen folder's path"
+_WORDED = "written without a private item's words"
+_SHELF = "kept for every space, in none of them"
 _NUMBERS = "numbers or one of the app's own words, never typed ones"
 PLAIN = {
     #: `clean_peaks` keeps numbers only (test_private_sealed_edges); `derived` is one of the app's own words.
@@ -165,10 +168,14 @@ PLAIN = {
     _OWN: "entries.content entry_revisions.content entry_links.reason entries.source_path",
     _REMOVED: """entry_properties.key entry_properties.value entry_dates.phrase derived_facts.text
         derived_facts.original_text derived_facts.payload tensions.reason entities.name""",
-    _OPEN: """activity_runs.name activity_runs.detail ask_turns.when_phrase ask_turns.match_info ask_turns.grounding
-        audit_log.detail board_library_items.name job_run_log.title
-        job_run_log.label job_run_log.why job_run_log.detail job_runs.result job_runs.error jobs.name jobs.payload
-        jobs.dedupe_key jobs.result jobs.error""",
+    #: `quotes` or an agent run seals them (test_private_run_history_3094); any other run's words are the app's own.
+    _RUNS: """job_run_log.title job_run_log.label job_run_log.detail job_run_log.lines activity_runs.name
+        activity_runs.detail activity_runs.steps""",
+    _JOBS: """job_run_log.why job_runs.result job_runs.error jobs.name jobs.payload jobs.dedupe_key jobs.result jobs.error""",
+    #: A private item's line says "a private note" (`core/event_words.py`), and a typed question goes in sealed.
+    _WORDED: "audit_log.detail",
+    #: A drawing's own library outside any space, as `board_libraries.name`.
+    _SHELF: "board_library_items.name",
 }
 
 

@@ -360,17 +360,18 @@
   captureCard.keepDraft = keepCaptureDraft; // capture-stage.js: a picture alone is a draft too
 
   //: A private one is sealed at rest and read from memory (kept-words.js).
-  const heldCaptureDraft = () => globalThis.keepWords?.read?.(CAPTURE_DRAFT_KEY) || prefs.get(CAPTURE_DRAFT_KEY, "");
+  const heldCaptureDraft = () => globalThis.keepWords?.read?.(CAPTURE_DRAFT_KEY);
   document.addEventListener("words-open", () => captureDraftCue());
 
   //: A held draft is said where it will reopen: the bar's own line (L-general-487).
   function captureDraftCue() {
-    const held = Boolean(heldCaptureDraft());
+    const held = Boolean(heldCaptureDraft() || prefs.get(CAPTURE_DRAFT_KEY, ""));
     for (const input of document.querySelectorAll(".capture-bar-input")) input.placeholder = held ? "Draft kept: open to carry on" : "Add a note";
   }
 
   function restoreCaptureDraft() {
-    const draft = JSON.parse(heldCaptureDraft() || "{}") || {};
+    const shut = heldCaptureDraft();
+    const draft = (shut ? JSON.parse(shut) : prefs.json(CAPTURE_DRAFT_KEY, {})) || {};
     captureCardField("title").value = typeof draft.title === "string" ? draft.title : "";
     captureCardField("body").value = typeof draft.body === "string" ? draft.body : "";
     captureCardField("tags").value = typeof draft.tags === "string" ? draft.tags : "";

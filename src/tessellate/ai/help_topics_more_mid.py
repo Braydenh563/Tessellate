@@ -99,8 +99,7 @@ MID_TOPICS.extend(
                 "save while offline", "saved offline", "connection lost", "try now", "board offline",
             ),
             "body": (
-                "A note saved while the Tessellate server is not answering is kept on this device, and sent when it is back.\n"
-                "## Notes waiting\n- This covers Capture, Save as draft, Quick note and the dashboard's Quick capture.\n"
+                "A note saved while the Tessellate server is not answering is kept on this device, and sent when it is back.\n## Notes waiting\n- This covers Capture, Save as draft, Quick note and the dashboard's Quick capture.\n"
                 "- It waits at the top of the list as Waiting to save. A notice above Capture counts them, with Try now.\n"
                 "- A note sent twice is still saved once.\n"
                 "- A private note waits encrypted, and so does what is typed for one before it is saved. While private notes are locked, it shows as Private note.\n"

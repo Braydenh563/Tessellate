@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import natural_voice, studio
-from tessellate.core import activity, jobs, recording_make, vault
+from tessellate.core import activity, event_words, jobs, recording_make, vault
 from tessellate.core.deps import get_session
 from tessellate.repo import visible_notes
 
@@ -100,7 +100,7 @@ def make_overview(body: OverviewIn, session: Session = Depends(get_session)) -> 
     if not lines:
         raise HTTPException(status_code=422, detail="There is nothing in those notes to read aloud.")
     title = _title(body)
-    job = activity.start("studio", f"Making “{title}”", stoppable=True)
+    job = activity.start("studio", "Making an overview" if event_words.in_private_space(session) else f"Making “{title}”", stoppable=True)
     _set(job.id, state="running", progress=0.0, error="", recording_id=None, title=title, script=lines)
     work = (job, lines, title, "brief" if body.brief else "overview", session.info.get("workspace_id"), vault.requester())
     jobs.thread(f"studio-{job.id}", lambda: _make(*work))

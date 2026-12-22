@@ -37,18 +37,21 @@ def persist(entry: dict, replaced: str, db, clip, keep_rows: int = KEEP_ROWS, ke
 
         now = logged_now()
         with db.session() as session:
-            words = {part: clip(entry[part]) for part in ("title", "label")}
+            words = {part: clip(entry[part]) for part in ("title", "label", "detail")}
+            lines = entry["lines"]
             if quotes:
-                words = {part: question_seal.seal(session, said, question_seal.TURN_HIDDEN) for part, said in words.items()}
+                hidden = {"title": question_seal.TURN_HIDDEN, "label": question_seal.TURN_HIDDEN, "detail": ""}
+                words = {part: question_seal.seal(session, said, hidden[part]) for part, said in words.items()}
+                lines = question_seal.seal_rows(session, lines)
             if replaced:
                 session.execute(delete(JobRunLog).where(JobRunLog.run_id == replaced))
             session.merge(
                 JobRunLog(
                     run_id=entry["run_id"], kind=entry["kind"], title=words["title"],
                     label=words["label"], origin=entry["origin"], why=clip(entry["why"]),
-                    outcome=entry["outcome"], detail=clip(entry["detail"]), started=entry["started"],
+                    outcome=entry["outcome"], detail=words["detail"], started=entry["started"],
                     ended=entry["ended"], duration_ms=entry["duration_ms"], count=entry["count"],
-                    lines=entry["lines"], about=entry["about"], logged_at=now,
+                    lines=lines, about=entry["about"], logged_at=now,
                 )
             )
             session.flush()
@@ -115,9 +118,9 @@ def stored(limit: int, db, seen: set) -> list[dict]:  # noqa: ANN001
                             "run_id": row.run_id, "kind": row.kind, "name": "",
                             "label": question_seal.TURN_HIDDEN if hide else row.label,
                             "title": question_seal.TURN_HIDDEN if hide else row.title, "origin": row.origin, "why": row.why,
-                            "outcome": row.outcome, "detail": row.detail, "started": row.started,
+                            "outcome": row.outcome, "detail": "" if hide else row.detail, "started": row.started,
                             "ended": row.ended, "duration_ms": row.duration_ms,
-                            "lines": list(row.lines or []), "count": row.count, "about": list(row.about or []),
+                            "lines": [] if hide else list(row.lines or []), "count": row.count, "about": list(row.about or []),
                         }
                     )
         except Exception:  # noqa: BLE001

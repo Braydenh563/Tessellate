@@ -851,14 +851,16 @@ function agentRenderChips() {
 }
 
 //: What the last page held, back as chips: they are there when the palette next opens.
-function agentFilesBack() {
-  heldFilesKeep.back?.("agent", (rows) => {
-    for (const { key, file } of rows) agentStaged.push({ key, file, objectUrl: isImageFile(file) ? URL.createObjectURL(file) : "", state: "ready", progress: 0, error: "" });
-    agentRenderChips();
-  });
+{
+  const agentFilesBack = () => {
+    heldFilesKeep.back?.("agent", (rows) => {
+      for (const { key, file } of rows) agentStaged.push({ key, file, objectUrl: isImageFile(file) ? URL.createObjectURL(file) : "", state: "ready", progress: 0, error: "" });
+      agentRenderChips();
+    });
+  };
+  document.addEventListener("held-files-back", agentFilesBack); // after an unlock, too
+  if (prefs.has("heldFilesWaiting")) ensureModule("heldFiles").then(agentFilesBack);
 }
-document.addEventListener("held-files-back", agentFilesBack); // after an unlock, too
-if (prefs.has("heldFilesWaiting")) ensureModule("heldFiles").then(agentFilesBack);
 
 function agentUnstage(item) {
   if (item.objectUrl) URL.revokeObjectURL(item.objectUrl);

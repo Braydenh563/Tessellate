@@ -17,13 +17,13 @@ function wikiPrivateTarget(name) {
 }
 
 //: True while there are private notes nobody can look through for a name.
-const wikiPrivateUnread = () => vaultOpen === false && typeof allEntries !== "undefined" && allEntries.some((e) => e.is_private);
+offerToCreateWikiTarget.unread = () => vaultOpen === false && typeof allEntries !== "undefined" && allEntries.some((e) => e.is_private);
 
 //: The chip beside a link that found nothing. While private notes are locked every such link says the same, whatever
 //: its name, so the screen never says whether a private note has it (audit 1222 b1).
 function appendMissingLinkChip(element, name) {
   if (!String(wikiLinkTarget(name)).trim() || wikiPrivateTarget(name)) return;
-  const locked = wikiPrivateUnread();
+  const locked = offerToCreateWikiTarget.unread();
   element.appendChild(chip(locked ? "Unlock to check" : "Create", "", (event) => { event.stopPropagation(); offerToCreateWikiTarget(name); }));
 }
 
@@ -102,7 +102,7 @@ async function offerToCreateWikiTarget(name) {
 //: Makes the note or document a link names; the caller says whether to go there (the `[[` list stays where it is).
 //: Without the dialog's question (the `[[` list, the finder) it says that private notes were not looked through (L-general-3712).
 offerToCreateWikiTarget.make = async function makeWikiTarget(kind, wanted, asked = false) {
-  const said = `Created “${wanted}”` + (!asked && wikiPrivateUnread() ? ". Private notes are locked, so they were not looked through." : "");
+  const said = `Created “${wanted}”` + (!asked && offerToCreateWikiTarget.unread() ? ". Private notes are locked, so they were not looked through." : "");
   try {
     if (kind === "note") {
       // The note's content opens with the link text, because that is what

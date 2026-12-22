@@ -312,7 +312,7 @@ function docRunJobArm(id, prepared) {
   const live = () => docRun === run && run.id === id && run.running && run.jobSeq === seq;
   run.jobWait = setTimeout(async () => {
     if (!live()) return;
-    const label = `Running ${currentDoc?.title || "a code document"}`.slice(0, 120);
+    const label = `Running ${currentDoc?.is_private ? "a private document" : currentDoc?.title || "a code document"}`.slice(0, 120);
     const body = await docRunJobCall("/documents/run-jobs", { method: "POST", body: JSON.stringify({ label, ran_ms: DOC_RUN_JOB_AFTER_MS }) });
     if (!body?.id) return;
     if (!live()) {

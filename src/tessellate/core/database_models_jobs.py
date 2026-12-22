@@ -7,7 +7,7 @@ from datetime import datetime
 from sqlalchemy import Float, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from tessellate.core.database_base import Base, DateTime, SealedTitle, stamp
+from tessellate.core.database_base import Base, DateTime, SealedJSON, SealedTitle, stamp
 
 
 class JobRun(Base):
@@ -57,12 +57,13 @@ class JobRunLog(Base):
     origin: Mapped[str] = mapped_column(String(20), default="")
     why: Mapped[str] = mapped_column(String(400), default="")
     outcome: Mapped[str] = mapped_column(String(12), default="completed")
-    detail: Mapped[str] = mapped_column(String(400), default="")
+    detail: Mapped[str] = mapped_column(SealedTitle(400), default="")
     started: Mapped[float] = mapped_column(Float, default=0.0)
     ended: Mapped[float] = mapped_column(Float, default=0.0, index=True)
     duration_ms: Mapped[float | None] = mapped_column(Float, default=None)
     count: Mapped[int] = mapped_column(Integer, default=1)
-    lines: Mapped[list] = mapped_column(JSON, default=list)
+    #: A chat run's lines quote what was looked for: sealed with its title (L-general-3094).
+    lines: Mapped[list] = mapped_column(SealedJSON, default=list)
     #: What it worked on, `[kind, id]` pairs (`core/run_about.py`): never a name.
     about: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
     #: The person's own clock when it ended: what the 30-day prune reads.
@@ -86,11 +87,11 @@ class ActivityRun(Base):
     name: Mapped[str] = mapped_column(SealedTitle(400, locked="A private question"), default="")
     icon: Mapped[str] = mapped_column(String(40), default="")
     state: Mapped[str] = mapped_column(String(12), default="done")
-    detail: Mapped[str] = mapped_column(String(400), default="")
+    detail: Mapped[str] = mapped_column(SealedTitle(400), default="")
     started: Mapped[float] = mapped_column(Float, default=0.0)
     ended: Mapped[float] = mapped_column(Float, default=0.0, index=True)
     #: `[{"text", "state", "tools": [label, ...]}]`, the steps as the row drew them.
-    steps: Mapped[list] = mapped_column(JSON, default=list)
+    steps: Mapped[list] = mapped_column(SealedJSON, default=list)
 
 
 class DurableJob(Base):

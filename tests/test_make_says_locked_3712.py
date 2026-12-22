@@ -23,7 +23,7 @@ def test_the_toast_says_private_notes_were_not_searched(open_: str, private: str
     source = (JS_DIR / "editor-inline-ai.js").read_text(encoding="utf-8")
     make = source[source.index("offerToCreateWikiTarget.make = ") :]
     make = make[: make.index("\n};\n") + 4]
-    unread = next(line for line in source.splitlines() if line.startswith("const wikiPrivateUnread"))
+    unread = next(line for line in source.splitlines() if line.startswith("offerToCreateWikiTarget.unread = "))
     script = f"""
       const said = [], vaultOpen = {open_}, allEntries = [{{ is_private: {private} }}], offerToCreateWikiTarget = {{}};
       const apiJson = async () => ({{ id: 1 }}), refreshEntries = async () => {{}}, pushEntryCreateUndo = () => {{}};

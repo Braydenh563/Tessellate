@@ -38,7 +38,8 @@ def _node(script: str):
 CARD_STUBS = """
 const say = (value) => console.log(JSON.stringify(value));
 const noop = () => {}, stored = {};
-const prefs = { set: (k, v) => { stored[k] = v; }, remove: (k) => { delete stored[k]; }, get: (k) => stored[k] };
+const prefs = { set: (k, v) => { stored[k] = v; }, remove: (k) => { delete stored[k]; }, get: (k) => stored[k],
+  words: (k, v) => (v ? prefs.set(k, v) : prefs.remove(k)) };
 const fields = { title: { value: "" }, body: { value: "" }, tags: { value: "" }, save: {}, status: {} };
 let items = [""], focused = [], answer = null;
 const captureCardField = (name) => fields[name] || null;
@@ -122,7 +123,7 @@ let answer = null, closed = 0, stored = null;
 const box = { value: "first words", dispatchEvent: () => keepQuickNoteDraft(), setSelectionRange: noop };
 const parts = { "quick-note-text": box, "quick-note": { close: () => { closed += 1; } }, "quick-note-save": {}, "quick-note-private": {} };
 const $ = (id) => parts[id];
-const prefs = { set: (k, v) => { stored = v; }, remove: () => { stored = null; } }, QUICK_NOTE_DRAFT_KEY = "k";
+const prefs = { set: (k, v) => { stored = v; }, remove: () => { stored = null; }, words: (k, v) => { stored = v.trim() ? v : null; } }, noteBoxPrivate = () => false, QUICK_NOTE_DRAFT_KEY = "k";
 const quickAddClear = noop, quickAddSlots = async () => null, quickNoteStatus = noop, toast = noop, announceSavedNote = noop;
 const createNoteSafely = () => new Promise((ok) => { answer = ok; });
 createNoteSafely.lock = { ask: () => ({}) };
