@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from tessellate.core import (
+    mcp_clients,
     crypto,
     desktop_dialog,
     hellostore,
@@ -213,6 +214,7 @@ def rotate_vault_key(
     _media_tickets.clear()
     vault.revoke_all()
     sync_state.revoke_passes(get_config().data_dir)  # L-world-class-929: a pass is a session too
+    mcp_clients.revoke_all()
     token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)
@@ -262,6 +264,7 @@ def _end_sessions_and_issue(request: Request, response: Response) -> str:
     _media_tickets.clear()
     vault.revoke_all()
     sync_state.revoke_passes(get_config().data_dir)
+    mcp_clients.revoke_all()
     token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)

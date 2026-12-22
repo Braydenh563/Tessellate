@@ -37,11 +37,13 @@ def test_b2_ten_kinds_each_have_a_gold_answer():
 
 
 def test_b4_each_fact_carries_a_count_or_an_age():
-    """B4: "three notes", "the newest written a few days ago", "just the one note"."""
+    """B4: "three notes", "the newest written a few days ago", "your only note on it".
+    The one-note line is said only when one note was read (d61f0b8c23: under an answer
+    picked from several notes it read as a doubt of it, audit 1222)."""
     many = composer_digest.answer("how is the gym going?", GYM, today=TODAY)["text"]
     assert "three notes" in many and "a few days ago" in many
-    one = composer_digest.answer("what do I know about the dentist?", GYM, today=TODAY)["text"]
-    assert "just the one note" in one
+    one = composer_digest.answer("what do I know about the dentist?", GYM[3:], today=TODAY)["text"]
+    assert "your only note on it" in one
 
 
 def test_b5_hovering_a_citation_previews_its_sentence():

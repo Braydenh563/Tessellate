@@ -43,7 +43,7 @@ def test_a_skill_snapshot_expires_after_its_window_but_other_backups_stay(tmp_pa
     os.utime(snap, (old, old))
     os.utime(kept, (old, old))
     backup.prune(tmp_path, 10)
-    assert not snap.exists() and not backup._record_path(snap).exists()
+    assert not snap.exists() and not backup.record_path(snap).exists()
     assert kept.exists()
 
 

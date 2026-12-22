@@ -537,6 +537,7 @@
             filename: `${full.title || "Untitled"}, ${whenText(full.created_at)}`,
             kind: currentDoc.file_type === "md" ? "markdown" : "code",
             text: full.content || "",
+            note: "An earlier version, read-only. To change it, restore it.",
             addedAt: full.created_at || "",
           },
         ],

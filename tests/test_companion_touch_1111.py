@@ -1,5 +1,6 @@
 """The in-app companion's touch on its feet (E6, the same ask as the desk's `tests/test_overlay_touch_1111.py`): soft, a
-stumble or a roll by how hard it came down. Seeded node runs of the pure flight over the real JS, a fixed 16 ms clock."""
+stumble by how hard it came down. (A hard landing rolled once, a full extra turn on the ground: gone with L-general-3301, a
+landing turns the short way.) Seeded node runs of the pure flight over the real JS, a fixed 16 ms clock."""
 
 from __future__ import annotations
 
@@ -16,21 +17,12 @@ function touchOne(seed) {
   const k = nameMarkBuddyThrowFeel([rand(), rand(), rand()], Math.hypot(vx, vy));
   k.ms = 2000;
   let s = { x, y, vx, vy, rot: 0, t: 0, on: null, rest: false, tried: {} };
-  let turned = 0, maxStep = 0, steps = 0, x0 = null, rolling = 0, last = 0;
+  let steps = 0;
   while (!s.rest && steps < 400) {
-    const was = s;
     s = companionThrowStep(s, 16, W, k, nameMarkBuddyFlightStep, rand);
     steps += 1;
-    if (s.roll) {
-      const d = wrap(s.rot - was.rot);
-      if (was.roll) { turned += d; maxStep = Math.max(maxStep, Math.abs(d)); }
-      rolling += 16;
-    }
-    if (s.touch && x0 === null) x0 = s.x;
-    last = s.x;
   }
-  return { touch: s.touch || "", lie: s.lie || 0, turned: Math.round(turned), maxStep: +maxStep.toFixed(1), rolledMs: rolling,
-           rest: s.rest, rot: Math.round(s.rot * 10) / 10, dx: x0 === null ? 0 : Math.round(last - x0), dir: s.dir || 0 };
+  return { touch: s.touch || "", lie: s.lie || 0, rest: s.rest, rot: s.rot };
 }
 """
 
@@ -42,46 +34,32 @@ def sweep(n: int = 800):
 @needs_node
 def test_the_touch_is_set_by_how_hard_it_came_down() -> None:
     out = _run("[0.5, 1.09, 1.11, 1.69, 1.71, 2.3].map((v) => companionThrowLand.touchOf(v))")
-    assert out == ["soft", "soft", "stumble", "stumble", "roll", "roll"]
+    assert out == ["soft", "soft", "stumble", "stumble", "stumble", "stumble"]
 
 
 @needs_node
-def test_a_seeded_sweep_shows_all_three_and_a_roll_is_one_turn_the_eye_can_follow() -> None:
+def test_a_seeded_sweep_shows_both_and_every_one_comes_to_rest_upright() -> None:
     rows = sweep()
     on_feet = [r for r in rows if not r["lie"] and r["touch"]]
-    kinds = {k: sum(1 for r in on_feet if r["touch"] == k) for k in ("soft", "stumble", "roll")}
+    kinds = {k: sum(1 for r in on_feet if r["touch"] == k) for k in ("soft", "stumble")}
     assert min(kinds.values()) >= 8, kinds
-    assert all(r["rest"] for r in rows)
-    rolls = [r for r in on_feet if r["touch"] == "roll"]
-    for r in rolls:
-        # one full turn the way it was going (the start lean is under 40 degrees either side), then upright
-        assert 320 <= abs(r["turned"]) <= 400, r
-        assert r["turned"] * r["dir"] > 0, r
-        assert r["maxStep"] <= 0.85 * 16, r  # under the slew limit: the drawn lean follows it frame for frame
-        assert abs(r["rot"]) < 1.5, r
-    assert max(r["maxStep"] for r in rolls) > 5, "a roll that barely turns is not one"
+    assert all(r["rest"] and abs(r["rot"]) < 1.5 for r in rows)
 
 
 @needs_node
 def test_a_stumble_shuffles_on_and_a_soft_touch_does_not() -> None:
-    rows = [r for r in sweep() if not r["lie"] and r["touch"] in ("soft", "stumble") and abs(r["dir"]) == 1]
-    soft = [abs(r["dx"]) for r in rows if r["touch"] == "soft"]
-    stumble = [abs(r["dx"]) for r in rows if r["touch"] == "stumble"]
-    assert sum(stumble) / len(stumble) > sum(soft) / len(soft)
-
-
-@needs_node
-def test_a_roll_starts_from_the_lean_it_landed_with_and_carries_on_forward() -> None:
+    # The same landing either side of the line (`came`): a sweep's rows also differ in how fast they slid in, and a body
+    # that rocks on to its feet goes with that turn.
     out = _run(
-        "(() => { const k = nameMarkBuddyThrowFeel([0.5, 0.5, 0.9], 1.0); k.ms = 3000;"
-        " let s = { x: 600, y: 700, vx: 0.3, vy: 1.9, rot: 20, t: 0, on: null, rest: false, tried: {}, came: 0 }; const rots = []; let x0 = null;"
-        " for (let i = 0; i < 300 && !s.rest; i += 1) { s = nameMarkBuddyFlightStep(s, 16, W, k); if (s.roll) { rots.push(s.rot); x0 ??= s.x; } }"
-        " return { rots, dx: s.x - x0, rest: s.rest, touch: s.touch, lie: s.lie || 0 }; })()"
+        "[1.0, 1.2].map((came) => { const k = nameMarkBuddyThrowFeel([0.5, 0.5, 0.9], 1.0); k.ms = 3000;"
+        " let s = { x: 600, y: 780, vx: 0.4, vy: 0, rot: 0, t: 0, on: 'floor', rest: false, tried: {}, came }; let lean = 0;"
+        " for (let i = 0; i < 300 && !s.rest; i += 1) { s = nameMarkBuddyFlightStep(s, 16, W, k); lean = Math.max(lean, s.rot); }"
+        " return { dx: s.x - 600, lean, touch: s.touch, rest: s.rest, rot: s.rot }; })"
     )
-    assert out["touch"] == "roll" or out["lie"], out
-    if out["touch"] == "roll":
-        assert out["dx"] > 5 and out["rest"]
-        assert len(out["rots"]) >= 40
+    soft, stumble = out
+    assert (soft["touch"], stumble["touch"]) == ("soft", "stumble")
+    assert stumble["dx"] > soft["dx"] + 5 and soft["lean"] < 0.5 and 4 < stumble["lean"] < 6
+    assert all(r["rest"] and abs(r["rot"]) < 1 for r in out)
 
 
 @needs_node
@@ -96,9 +74,10 @@ def test_a_soft_bounce_off_a_side_is_pressed_flat_about_that_side() -> None:
     )
     left, right, middle = out["seen"]
     assert len(left) == 1 and left[0] < 0 and len(right) == 1 and right[0] > 0 and middle == []
-    # about the wall's own edge, narrower and a little taller, back to whole; a faster hit presses harder
-    assert [f["transformOrigin"] for f in out["left"]["frames"]] == ["0% 50%"] * 3
-    assert [f["transformOrigin"] for f in out["right"]["frames"]] == ["100% 50%"] * 3
+    # kept against the wall by a shift of half what it is narrowed by (an origin at the wall swung a turned body about it,
+    # L-general-3301), narrower and a little taller, back to whole; a faster hit presses harder
+    assert [f["translate"] for f in out["left"]["frames"]] == ["0px 0px", "-5.1px 0px", "0px 0px"]
+    assert [f["translate"] for f in out["right"]["frames"]] == ["0px 0px", "5.1px 0px", "0px 0px"]
     assert out["left"]["frames"][0]["scale"] == out["left"]["frames"][2]["scale"] == "1 1"
     w, h = (float(v) for v in out["left"]["frames"][1]["scale"].split())
     assert w == pytest.approx(0.84) and h == pytest.approx(1.08) and out["left"]["ms"] == 180

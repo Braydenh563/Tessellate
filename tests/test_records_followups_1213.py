@@ -90,7 +90,7 @@ def test_an_empty_map_named_in_a_list_of_others_is_named_as_empty(glacier, clien
     ("file", "attachments", "#/library/file/1"),
     ("image", "attachment_images", "#/library/file/1"),
     ("image", "media_images", "#/library/image/1"),
-    ("file", "media", ""),
+    ("file", "media", "#/library/image/1"),
     ("recording", "recordings", "#/library/recording/1"),
 ])
 def test_an_attachment_and_an_upload_with_one_id_have_two_addresses(kind, source, address):
@@ -264,5 +264,5 @@ def test_a_found_picture_or_file_drags_as_the_table_its_id_is_in():
     """L-general-552: an attachment and an upload can share id 1, so the drag handle follows the index source."""
     js = frontend_text("search-kinds.js")
     body = js[js.index("const DRAG_SOURCE = ") :][:600]
-    assert 'attachments: "file", attachment_images: "file", media_images: "image", media: null' in body
+    assert 'attachments: "file", attachment_images: "file", media_images: "image", media: "upload"' in body
     assert "Object.hasOwn(DRAG_SOURCE, hit.source)" in body

@@ -12,7 +12,7 @@
 // a token that reaches the DOM as the literal text "ph:note Note box" passes
 // every lint and is visibly broken, which is the failure mode a string swap
 // invites and the one thing a probe has to check.
-const { boot } = require("./lib.js");
+const { boot, clickNoteBox } = require("./lib.js");
 
 let failures = 0;
 function ok(label, pass, detail) {
@@ -121,7 +121,7 @@ function ok(label, pass, detail) {
   //: are the same surface to `editorSurfaceFor`; only the click target differs.
   const editable = await page.$(".cm-editor .cm-content");
   if (editable) await editable.click();
-  else await page.click("#entry-content");
+  else await clickNoteBox(page);
   await page.keyboard.down("Control");
   await page.keyboard.press("/");
   await page.keyboard.up("Control");

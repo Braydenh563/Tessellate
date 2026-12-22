@@ -11,7 +11,7 @@ from tests._app_js import app_js_text
 
 def _links_block():
     app = app_js_text()
-    start = app.index("if (entry.links.length > 0) {")
+    start = app.index("const drawLinks = () => {")
     return app[start : app.index("return li;", start)]
 
 

@@ -37,6 +37,8 @@ function docUndoBreak() {}
 function finishMarkdownEdit() { wrote.push(box.value); }
 function authHeaders() { return {}; }
 function toast() {}
+async function ensureModule() { return true; }
+const heldFilesKeep = Object.assign((slot, file, send) => send(), { hold() {}, letGo() {} });
 async function apiJson() { return { url: "/media/x.png" }; }
 globalThis.FormData = class { append() {} };
 """

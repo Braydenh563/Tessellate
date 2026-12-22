@@ -12,7 +12,7 @@
 // leaves its panel by more than 2px (the point it touches it), jumps more than 45px in a frame beyond
 // what its panel moved, or is ever drawn at less than full opacity.
 const fs = require('fs');
-const { boot, fillLock } = require('./lib.js');
+const { boot, fillLock, watchMoves } = require('./lib.js');
 const OUT = process.env.OUT || `${process.env.SCRATCH || require('os').tmpdir()}/companion-scroll-trace.json`;
 const SHOT = process.env.SHOT || '';
 (async () => {
@@ -49,8 +49,13 @@ const SHOT = process.env.SHOT || '';
     const buddy = document.getElementById('nm-buddy');
     // Where a drop just above the card's top edge lands, as if dragged there.
     nameMarkBuddyIndexReset();
-    const landed = nameMarkBuddyDrop(Math.round(r.left + 360), Math.round(r.top - 74));
-    nameMarkBuddyMoveTo(buddy, landed, true);
+    // Along the edge until it is a card's: over a chip of the card above it goes to the bar, and a run on the bar
+    // measured nothing and passed.
+    const list = card.parentElement;
+    for (const along of [360, 520, 600, 680, 240]) {
+      nameMarkBuddyMoveTo(buddy, nameMarkBuddyDrop(Math.round(r.left + along), Math.round(r.top - 74)), true);
+      if (nmb.glue && list.contains(nmb.glue.el)) break;
+    }
     // The transform case moves the panel it is glued to, not the probe: a
     // drop can seat it on a neighbour (the sweep once moved the sidebar's
     // Uncategorised row, which `#tab-notes li` matched first).
@@ -59,19 +64,14 @@ const SHOT = process.env.SHOT || '';
     const y = nmb.y;
     let s = card.parentElement;
     while (s && !(s.scrollHeight > s.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
-    return { x, y, cardTop: r.top, scroller: s ? (s.id || s.className) : 'window', glued: !!nmb.glue, gluedTo: nmb.glue ? nmb.glue.el.className : '', sh: s ? s.scrollHeight : 0, ch: s ? s.clientHeight : 0 };
+    return { error: nmb.glue && list.contains(nmb.glue.el) ? '' : 'not on a card', x, y, cardTop: r.top, scroller: s ? (s.id || s.className) : 'window', glued: !!nmb.glue, gluedTo: nmb.glue ? nmb.glue.el.className : '', sh: s ? s.scrollHeight : 0, ch: s ? s.clientHeight : 0 };
   }, process.env.CARD || '#entry-list > li');
   console.log('setup', JSON.stringify(setup));
-  if (setup.error) { await browser.close(); return; }
+  if (setup.error) { console.log('FAIL'); process.exitCode = 1; await browser.close(); return; }
   if (SHOT) await page.screenshot({ path: `${SHOT}-0.png`, clip: { x: setup.x - 200, y: Math.max(0, setup.y - 80), width: 460, height: 300 } });
   if (process.env.DEBUG_ANIM) await page.evaluate(() => { window.__debugAnimOn = true; });
+  await watchMoves(page);
   await page.evaluate(() => {
-    window.__moves = [];
-    const orig = window.nameMarkBuddyMoveTo;
-    window.nameMarkBuddyMoveTo = function (b, spot, instant) {
-      window.__moves.push({ t: Math.round(performance.now()), kind: spot.kind, x: spot.x, y: spot.y, pose: spot.pose, instant: !!instant, stack: new Error().stack.split('\n').slice(2, 5).map((l) => l.trim().split(' ')[1]).join('<') });
-      return orig.call(this, b, spot, instant);
-    };
     window.__trace = [];
     // DEBUG_ANIM=1: every animation started on it, and what placing it costs.
     if (window.__debugAnimOn) {
@@ -151,9 +151,27 @@ const SHOT = process.env.SHOT || '';
     const top = Math.max(0, b.top); const bottom = Math.min(innerHeight, b.bottom);
     return { outOfSight: !!nmb.outOfSight, riding: !!nmb.ride, shouldBeOut: !!nmb.ride && (f.bottom <= top || f.top >= bottom) };
   });
+  // The list drawn again while it is away, its row back with a state class on it (CI, aa33d0ed86: taken for gone, the
+  // companion dissolved to another perch): still its card.
+  await page.evaluate(() => {
+    const was = nmb.glue?.el;
+    const id = was?.dataset.id;
+    const list = document.getElementById('entry-list');
+    if (!id || !list?.contains(was)) return;
+    const seen = new MutationObserver(() => {
+      const row = list.querySelector(`:scope > li[data-id="${id}"]`);
+      if (!row || row === was) return;
+      row.classList.add('sweep-state');
+      window.__redrawn = true;
+      seen.disconnect();
+    });
+    seen.observe(list, { childList: true });
+    renderEntries();
+  });
+  await page.waitForTimeout(600);
   for (let i = 0; i < 6; i += 1) { await page.mouse.wheel(0, -120); await page.waitForTimeout(30); }
   await page.waitForTimeout(2500);
-  const awayBack = await page.evaluate((n) => ({ moves: window.__moves.length - n, outOfSight: !!nmb.outOfSight, riding: !!(nmb.ride && nmb.glue) }), awayFrom);
+  const awayBack = await page.evaluate((n) => ({ moves: window.__moves.length - n, outOfSight: !!nmb.outOfSight, riding: !!(nmb.ride && nmb.glue), redrawn: !!window.__redrawn }), awayFrom);
   // A long scroll that takes the card out of sight and leaves it there: it
   // stays with its panel and is not re-placed while nobody sees it (INBOX 1673,
   // `nameMarkBuddyBeat`: "owed, and looked at when it is seen"; a move to a perch
@@ -211,7 +229,7 @@ const SHOT = process.env.SHOT || '';
   await browser.close();
   // Riding (a ScrollTimeline): out of sight with its panel, still there
   // when it comes back, and left alone (no move) while it stays out of sight.
-  const rideBad = away.riding && (away.outOfSight !== away.shouldBeOut || awayBack.moves !== 0 || awayBack.outOfSight || (away.shouldBeOut && awayBack.riding && (!gone.outOfSight || gone.moves !== 0)));
+  const rideBad = !awayBack.redrawn || !awayBack.riding || away.riding && (away.outOfSight !== away.shouldBeOut || awayBack.moves !== 0 || awayBack.outOfSight || (away.shouldBeOut && awayBack.riding && (!gone.outOfSight || gone.moves !== 0)));
   const bad = summary.poofMs > 420 || summary.glueErrorPx > 2 || summary.maxJumpPx > 45 || summary.minOpacity < 1 || rideBad;
   console.log(bad ? 'FAIL' : 'PASS');
   process.exitCode = bad ? 1 : 0;

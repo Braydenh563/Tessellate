@@ -48,10 +48,10 @@ def test_nothing_is_built_from_html():
 
 
 def test_the_board_calls_it_at_the_three_places_words_are_drawn():
-    wb = frontend_text("whiteboard.js")
+    wb = frontend_text("whiteboard.js") + frontend_text("whiteboard-export.js")
     assert "wbFmtState.textMore?.paintScripts(contentEl)" in wb
     assert "wbFmtState.textMore?.scriptSpans(span, fontSize)" in wb
-    assert "wbFmtState.textMore?.markScripts(" in wb
+    assert "wbFmtState.textMore?.markScripts ??" in wb  # whiteboard-export.js, the third place
     assert "/js/whiteboard-text-more.js" in frontend_text("lazy-entries.js")
 
 

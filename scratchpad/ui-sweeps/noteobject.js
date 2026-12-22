@@ -7,7 +7,7 @@
 // preview card and opens the board, a board that is gone leaves a tombstone
 // rather than vanishing, the "/" menu can insert one, and a note that caused
 // reminders says so on the card.
-const { boot } = require('./lib.js');
+const { boot, clickNoteBox } = require('./lib.js');
 
 // `W=390 H=780 PHONE=1` runs it as a phone (default 1440x900): the card has to
 // fit its note's row, in a chat answer too, and the inline `[[board:ID|label]]`
@@ -169,7 +169,7 @@ const PHONE = process.env.PHONE === '1';
   // types into it from the list types into nothing.
   await page.click('#notes-subtabs button[data-section="capture"]');
   await page.waitForTimeout(700);
-  await page.click('#entry-content');
+  await clickNoteBox(page);
   await page.waitForTimeout(900);
   // **Type where the person types.** Focusing the capture box mounts the
   // engine over it (`NOTE_SURFACES` in documents.js), so the textarea is the

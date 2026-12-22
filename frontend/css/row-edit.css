@@ -41,7 +41,7 @@
 .draft-row {
   margin-bottom: var(--space-3);
 }
-#settings-modal :is(#persona-prompt, #template-body) {
+#settings-modal #persona-prompt, #settings-modal #template-body {
   field-sizing: content;
   min-height: calc(var(--control-h) * 2);
   max-height: min(22rem, 45vh);

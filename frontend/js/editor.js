@@ -705,7 +705,7 @@ function editorCommands(context) {
         group: "AI",
         icon: "ph:sparkle", label: "Ask Atlas to write here",
         about: "Writes at the cursor, for you to keep or undo",
-        keys: "Ctrl+J",
+        get keys() { return shortcutHint("inlineAi"); },
         gate: "doc-ai",
         keywords: ["ai", "write", "inline", "here", "cursor", "ask", "generate", "continue"],
         run: (textarea) => inlineAiOpen(textarea),

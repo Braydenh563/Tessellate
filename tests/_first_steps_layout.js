@@ -8,10 +8,8 @@ const { boot } = require(process.env.SWEEPS + '/lib.js');
     const read = () => page.evaluate(() => {
       const box = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { top: r.top, height: r.height }; };
       const i = document.querySelector('#first-steps-name');
-      const c = document.createElement('canvas').getContext('2d');
-      const cs = getComputedStyle(i);
-      c.font = cs.fontSize + ' ' + cs.fontFamily;
-      return { steps: box('.dash-first-steps'), cap: box('#dash-grid > .dash-widget'), field: i ? i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : 0, text: i ? c.measureText(i.placeholder).width : 0 };
+      const cs = i && getComputedStyle(i);
+      return { steps: box('.dash-first-steps'), cap: box('#dash-grid > .dash-widget'), field: i ? i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : 0 };
     });
     const open = await read();
     await page.click('.first-steps-fold');

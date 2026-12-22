@@ -57,7 +57,7 @@ def test_key_hints_are_not_shown_on_touch():
 
 def test_a_diagram_row_says_diagram_not_a_word_count():
     assert 'doc.file_type === "mmd") return "Diagram"' in frontend_text("library.js")
-    assert 'row.file_type === "mmd" ? "diagram"' in _js("chat-attach.js")
+    assert 'row.file_type === "mmd" ? "diagram"' in _js("chat-picker.js")
 
 
 def test_the_builders_open_list_includes_diagrams_embedded_in_documents():

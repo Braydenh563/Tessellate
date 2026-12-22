@@ -228,20 +228,20 @@
 
   async function notePickerRows(source) {
     if (source === "notes") return allEntries; // already in memory
-    if (notePickerCache[source]) return notePickerCache[source];
+    if (openNotePicker.cache[source]) return openNotePicker.cache[source];
     //: **Maps come from `/whiteboard/boards?type=map`**: a map is an Entry, but
     //: its node count, the fact its row adds over its title, lives only on
     //: `BoardOut`. Read to the end: the filter is server-side, the list a page.
     if (source === "maps") {
       const boards = await apiPagedList("/whiteboard/boards?type=map", 200, { silent: true }).catch(() => null);
       if (!Array.isArray(boards)) return null;
-      notePickerCache.maps = boards.filter((b) => b.id != null);
-      return notePickerCache.maps;
+      openNotePicker.cache.maps = boards.filter((b) => b.id != null);
+      return openNotePicker.cache.maps;
     }
     //: Files are both tables, the one list every picker shares (library-pick.js).
     if (source === "files") {
       await lazyScript("/js/library-pick.js");
-      return (notePickerCache.files = await pickLibraryItemDialog.fileRows());
+      return (openNotePicker.cache.files = await pickLibraryItemDialog.fileRows());
     }
     const path = source === "documents" ? "/documents" : "/media";
     //: All three are paged, and `apiPagedList` reads each to the end: a picker
@@ -266,7 +266,7 @@
           .map((row) => ({ ...row, store: "file" })),
       ];
     }
-    notePickerCache[source] = list;
+    openNotePicker.cache[source] = list;
     return list;
   }
 
@@ -287,10 +287,10 @@
     const query = search.value.trim().toLowerCase();
     const list = $("note-picker-list");
     const source = notePickerSource;
-    const shape = notePickerShape(source);
+    const shape = openNotePicker.shape(source);
     list.classList.toggle("is-grid", Boolean(shape.grid));
     list.setAttribute("aria-label", `Your ${shape.nouns}`);
-    if (source !== "notes" && !notePickerCache[source]) {
+    if (source !== "notes" && !openNotePicker.cache[source]) {
       const wait = document.createElement("li");
       wait.className = "note-picker-state";
       setLabel(wait, `ph:spin Loading your ${shape.nouns}…`);
@@ -350,7 +350,7 @@
       line.textContent = `${nounCount(kept, "private " + shape.nouns.replace(/s$/, ""))} ${kept === 1 ? "is" : "are"} not listed. Private ${shape.nouns} stay out of chat.`;
       list.appendChild(line);
     }
-    notePickerRoving(list, 0);
+    openNotePicker.roving(list, 0);
     updateNotePickerCount();
   }
 

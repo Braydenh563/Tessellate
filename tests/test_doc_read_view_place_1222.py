@@ -30,7 +30,7 @@ block(0, 0); block(4, 200); block(8, 400); block(10, 0, false); block(12, 600);
 const $ = () => preview;
 const docCmView = { state: { doc: { lines: 14, line: (n) => ({ from: n }) } }, dispatch: ({ effects }) => moves.push(effects) };
 const window = { CM6: { view: { EditorView: { scrollIntoView: (at) => at } } } };
-const renderDocCrumbs = {};
+const renderDocCrumbs = {}, renderMarkdown = {};
 """
 
 

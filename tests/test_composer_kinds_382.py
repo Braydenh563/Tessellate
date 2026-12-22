@@ -285,7 +285,7 @@ def test_a_shortcut_question_is_answered_from_the_guide(notebook):
     from tessellate.ai import composer_guide
 
     said = composer_guide.answer(notebook, "what keyboard shortcut opens the command palette")
-    assert said.startswith("Ctrl+K (Cmd+K on a Mac) opens the command palette")
+    assert said.startswith("Ctrl+K opens the command palette")  # a Mac sends that it is one, and reads ⌘K (test_shortcut_keys_guide.py)
     assert said.endswith("The Guide's The command palette topic has the rest.")
 
 

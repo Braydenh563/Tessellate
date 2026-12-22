@@ -7586,7 +7586,8 @@ def test_a_settings_action_is_text_not_a_boxed_ghost() -> None:
     sel = next(sel for sel, body in rules.items() if "border-color: transparent" in body)
     assert ':not([data-contrast="on"])' in sel and all(f".{keep}" in sel for keep in ("edged", "danger", "icon-only", "quiet"))
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert re.findall(r'class="[^"]*\bedged\b[^"]*"', html) == ['class="ghost small edged"'], "`.edged` is for a lone secondary beside a filled one"
+    edged = [found for found in re.findall(r'class="[^"]*\bedged\b[^"]*"', html) if "setting-keys" not in found]  # a key chip is a kbd, edged by its own rule
+    assert edged == ['class="ghost small edged"'], "`.edged` is for a lone secondary beside a filled one"
 
 
 def test_a_dialog_foot_has_one_bordered_secondary_and_its_third_action_is_quiet() -> None:
@@ -9830,7 +9831,7 @@ def test_a_contact_is_the_entity_pages_sheet_from_the_recipes_l747():
                    'setAttribute("data-holds-notebook"', "ensureVaultOpen()"):
         assert needed in js, needed
     assert ".style." not in js and "innerHTML" not in js
-    assert 'action === "new-contact"' in frontend_text("navigation.js")
+    assert '"new-contact": () => openContactEditor()' in frontend_text("navigation.js")
     entity = frontend_text("entity-page.js")
     assert "openContact(page.contact)" in entity and "openContactEditor({ name: page.name, entity_id: page.id })" in entity
     css = (ROOT / "frontend" / "css" / "inbox-lazy.css").read_text(encoding="utf-8")

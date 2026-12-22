@@ -162,6 +162,9 @@ ROOT_CUSTOM_PROPERTIES = {
     # settings.js, `measureLabelOptics`: at boot, when the fonts are ready and
     # when Appearance changes the font (INBOX 592), never per frame.
     "--ph-cap-dy",
+    # settings.js and theme-boot.js: the splash's and lock screen's hue, at boot
+    # and when an accent is picked, never per frame.
+    "--opening-hue",
     # app.js: a ResizeObserver on the top bar, and the on-screen keyboard.
     "--header-h", "--keyboard-inset",
     # panel-movable.js (INBOX 1474): the app's side margins while a panel is

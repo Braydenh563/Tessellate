@@ -195,7 +195,7 @@
   --sb-peek-events: none;
   pointer-events: none;
 }
-.layout-sidebar-collapsed > .sidebar-collapsed.sidebar-peek-held > :is(.sidebar-collapse-toggle, .sidebar-rail-name) {
+.layout-sidebar-collapsed > .sidebar-collapsed.sidebar-peek-held > .sidebar-collapse-toggle, .layout-sidebar-collapsed > .sidebar-collapsed.sidebar-peek-held > .sidebar-rail-name {
   pointer-events: none;
 }
 /* The toggle moves back to the right edge on hover-peek (above): the same

@@ -102,9 +102,9 @@ def test_every_grounding_call_site_passes_the_answer_element(app_js):
     against this rule instead of quietly inheriting it.
     """
     calls = _grounding_call_args(app_js)
-    assert len(calls) == 4, f"expected 4 call sites, found {len(calls)}"
+    assert len(calls) == 5, f"expected 5 call sites, found {len(calls)}"
     fourth = sorted(args[3] for args in calls if len(args) > 3)
-    assert len(fourth) == 4, f"a call site passes no answer element: {calls}"
+    assert len(fourth) == 5, f"a call site passes no answer element: {calls}"
     assert fourth == sorted(
         [
             #: `askQuestion`'s live answer, and `viewAskHistoryTurn`'s
@@ -112,6 +112,8 @@ def test_every_grounding_call_site_passes_the_answer_element(app_js):
             "answerBox",
             "answerBox",
             'bubble.querySelectorAll(".bubble-answer")',
+            #: The composed draft kept as the answer when Stop comes while the model wakes.
+            't.bubble.querySelectorAll(".bubble-answer")',
             'handles.bubble?.querySelectorAll(".bubble-answer") || null',
         ]
     ), fourth
@@ -134,7 +136,8 @@ def test_a_chat_turn_hands_over_all_of_its_prose_blocks(app_js):
     #: redraws the final answer block, the last of all of them).
     #: Nine since 8ceb4047: the follow-up strip makes the questions quoted in
     #: every prose block buttons (`askableQuotes`), so it walks all of them too.
-    assert app_js.count('querySelectorAll(".bubble-answer")') == 9
+    #: Ten since 8f5b4bd391: a stop while the model wakes keeps the composed draft as the answer, with its citations.
+    assert app_js.count('querySelectorAll(".bubble-answer")') == 10
 
 
 def test_the_live_renderer_is_stopped_before_the_markers_go_in(app_js):

@@ -109,7 +109,9 @@ def test_every_scoped_raw_fetch_still_carries_the_workspace_header():
     ]
     app = (FRONTEND / "js" / "app.js").read_text(encoding="utf-8")
     door = app[app.index("async function api(path") :]
-    assert '"X-Workspace-ID": activeSpaceId()' in door[: door.index("\n}\n")]
+    assert "...authHeaders()," in door[: door.index("\n}\n")]
+    helper = (FRONTEND / "js" / "prefs.js").read_text(encoding="utf-8").split("function authHeaders() {", 1)[1]
+    assert '"X-Workspace-ID": activeSpaceId()' in helper[: helper.index("\n}\n")]
     assert not offenders, (
         "these hand-rolled fetch() calls touch workspace-scoped data but "
         f"never send X-Workspace-ID: {offenders}"

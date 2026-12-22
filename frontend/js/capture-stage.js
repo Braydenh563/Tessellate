@@ -48,6 +48,7 @@
         event.preventDefault();
         addCaptureFiles(files);
       });
+      if (!captureCard.discardOnClose) ensureModule("heldFiles").then((ok) => ok && heldFilesKeep.back("card", (rows) => addCaptureFiles(rows.map((row) => row.file))));
     }
   }
 
@@ -82,6 +83,11 @@
     thumbs.hidden = !captureCard.pictures.length;
     chips.replaceChildren(...captureCard.files.map(captureFileChip));
     chips.classList.toggle("hidden", !captureCard.files.length);
+    //: Through a reload too (held-files.js), but not on the desk, whose Close discards them.
+    if (!captureCard.discardOnClose) {
+      heldFilesKeep("card", [...captureCard.pictures, ...captureCard.files.map((file) => ({ file }))]);
+      captureCard.keepDraft();
+    }
     captureCard.settle();
   }
 
@@ -120,22 +126,12 @@
     if (captureCard.root?.dataset.stage) renderCaptureStage();
   }
 
-  //: The editor's own path: each picture goes to /media/upload and the note
-  //: refers to it as markdown. One already sent (a retry after a failure) is not
-  //: sent twice. Returns the markdown lines, one picture a paragraph.
+  //: The editor's own path (capture-upload.js), sealed as it lands when the note is to be private, and named by the
+  //: note as markdown. Returns the lines, one picture a paragraph.
   async function uploadCapturePictures() {
-    const lines = [];
-    for (const picture of captureCard.pictures) {
-      if (!picture.uploaded) {
-        const form = new FormData();
-        form.append("file", picture.file, picture.file.name);
-        const sent = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form });
-        if (!sent?.url) throw new Error("Couldn't upload a picture. Nothing was saved.");
-        picture.uploaded = sent.url;
-      }
-      lines.push(`![${picture.alt}](${picture.uploaded})`);
-    }
-    return lines.join("\n\n");
+    await ensureModule("captureUpload");
+    await commitCaptureImages.send(captureCard.pictures, captureCard.lockAsk().private ?? Boolean(prefsCache?.new_notes_private));
+    return captureCard.pictures.map((picture) => `![${picture.alt}](${picture.uploaded})`).join("\n\n");
   }
 
   //: The note's own attachment path (`POST /entries/{id}/files`). A file that went is no longer

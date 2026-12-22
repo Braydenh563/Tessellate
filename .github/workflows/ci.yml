@@ -7,6 +7,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "23 15 * * *" # nightly, every Python version
   workflow_dispatch: # lets you run it by hand from the Actions tab
 
 # A run that has started is left to finish; of the pushes that arrive meanwhile only the newest waits, so runs do not pile
@@ -88,6 +90,8 @@ jobs:
           python -m pytest -q -n auto -p no:warnings "${lints[@]}"
 
   test:
+    # A pull request runs 3.13, the version the packaged app ships; a merge into main, the nightly run and a run by hand
+    # run all three (the owner, 2026-12-22: 701 of 739 failures compared were the same on every version, L-general-3703).
     # Two legs per Python version, split by test file (tests/_shard.py: heaviest file to the lightest leg, the ratchets
     # together in leg 1). Four legs were tried (2026-12-06) and put back: the free plan's 20 concurrent jobs are shared
     # by every repo on the account, so twelve test jobs starved the other project's CI for the same runner-minutes.
@@ -100,7 +104,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13"]
+        python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.13"]' || '["3.11", "3.12", "3.13"]') }}
         shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -142,9 +146,9 @@ jobs:
         run: python scripts/ci_durations.py junit.xml 40 >> "$GITHUB_STEP_SUMMARY"
 
   test-result:
-    # The "Protect Main Branch" ruleset requires "Tests (Python 3.11)", "3.12" and "3.13", the names from before the
-    # suite split into two legs (W24). One small job per version carries the old name and passes only when every leg
-    # passed (a matrix `needs` waits on all six; a cancelled run skips it rather than failing), so the ruleset needs no edit (the owner, 2026-11-11).
+    # The "Protect Main Branch" ruleset requires "Tests (Python 3.13)", the name from before the suite split into two legs
+    # (W24). One small job per version run carries that name and passes only when every leg passed (a matrix `needs` waits
+    # on all of them; a cancelled run skips it rather than failing).
     name: Tests (Python ${{ matrix.python-version }})
     needs: test
     if: ${{ !cancelled() }}
@@ -152,7 +156,7 @@ jobs:
     timeout-minutes: 2
     strategy:
       matrix:
-        python-version: ["3.11", "3.12", "3.13"]
+        python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.13"]' || '["3.11", "3.12", "3.13"]') }}
     steps:
       - name: Every leg passed
         run: test "${{ needs.test.result }}" = "success"

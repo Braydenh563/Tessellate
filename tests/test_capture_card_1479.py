@@ -183,11 +183,15 @@ def test_the_bar_has_a_picture_button_after_the_input_that_opens_the_picker():
     notes = frontend_text("notes-list.js")
     assert "openCaptureCard(event.target, event.type)" in notes
     # a class, not an id: the dashboard's Quick capture carries a copy of the bar (INBOX 1592)
-    assert 'event.target.closest?.(".capture-bar-picture")) captureBarPick(bar)' in notes
+    assert 'event.target.closest?.(".capture-bar-picture")) return captureBarPick(bar)' in notes
+    # a mouse press focuses the button before its click: the focus must not open the card over it, which took the
+    # button away and lost the click (the owner, 2026-12-22: "it just expands the quick note editor")
+    bar = notes[notes.index("function captureBar(bar)") :]
+    assert bar.index('type === "focusin" && event.target.closest?.("button")) return') < bar.index("captureBarPick(bar)")
 
 
 def test_pictures_are_uploaded_on_save_and_written_as_the_markdown_the_editor_writes():
-    assert "/media/upload" in _function_body(STAGE, "uploadCapturePictures")
+    assert "commitCaptureImages.send(captureCard.pictures" in _function_body(STAGE, "uploadCapturePictures")
     assert "![" in _function_body(STAGE, "uploadCapturePictures")
     save = _function_body(CARD, "saveCaptureCard")
     assert "uploadCapturePictures()" in save and "captureCard.pictures.length" in save
@@ -197,7 +201,9 @@ def test_pictures_are_uploaded_on_save_and_written_as_the_markdown_the_editor_wr
 
 
 def test_an_uploaded_picture_is_not_uploaded_twice_when_a_retry_follows_a_failure():
-    assert "picture.uploaded" in _function_body(STAGE, "uploadCapturePictures")
+    #: The one sender (capture-upload.js) skips a picture already sent; test_capture_upload_retry_1222.py runs it.
+    sender = (JS / "capture-upload.js").read_text(encoding="utf-8")
+    assert "if (image.uploaded && (image.sealed || !isPrivate)) continue;" in sender
 
 
 def test_thumbnails_have_a_remove_button_and_pictures_stop_at_the_limit():

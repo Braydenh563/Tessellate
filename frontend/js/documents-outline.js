@@ -183,6 +183,8 @@
     },
     go(line) {
       const preview = $("doc-preview");
+      const all = [...preview.children].filter((each) => each.dataset.srcLine !== undefined && this.lineOf(each) <= line);
+      if (all.length) renderMarkdown.acts?.show(all.pop());
       const block = line > 0 ? this.blocks().filter((each) => this.lineOf(each) <= line).pop() : null;
       const shift = block ? block.getBoundingClientRect().top - preview.getBoundingClientRect().top - 12 : -preview.scrollTop;
       preview.scrollTop += shift;

@@ -17,7 +17,7 @@
    "title": "Gym plan",
    "note": "Go to the gym on Monday, Wednesday and Friday mornings.",
    "question": "when do I go to the gym?",
-   "composed": "Go to the gym on Monday, Wednesday and Friday mornings."
+   "composed": "Monday, Wednesday and Friday, from your Gym plan note"
   },
   {
    "title": "Car service",
@@ -149,7 +149,7 @@
    "title": "Harbor launch plan",
    "note": "Ship Harbor to the public on the 14th of next month.",
    "question": "What is the Harbor launch plan?",
-   "composed": "Ship Harbor to the public on the 14th of next month."
+   "composed": "Ship Harbor to the public on 14 November, from your Harbor launch plan note"
   }
  ]
 }

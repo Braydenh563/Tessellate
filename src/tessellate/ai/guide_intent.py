@@ -31,6 +31,8 @@ from __future__ import annotations
 import hashlib
 import re
 
+from tessellate.core import shortcut_keys
+
 IDEAS = "ideas"
 HELP = "help"
 ATLAS = "atlas"
@@ -207,7 +209,8 @@ def _app_overview(by_id: dict[str, dict]) -> str:
     counted = _COUNTS[len(tabs)] if len(tabs) < len(_COUNTS) else str(len(tabs))
     lines = [f"Tessellate has {counted} tabs along the top:", "\n".join(f"- **{name}**: {what}." for name, what in tabs)]
     lines.append(
-        "Settings (the gear, or Ctrl+,) holds the rest. A new notebook's Dashboard shows a First steps checklist "
+        shortcut_keys.fill("Settings (the gear, or {keys:settings}) holds the rest.")
+        + " A new notebook's Dashboard shows a First steps checklist "
         "(your name, a first note, a first question), and Settings, Help starts the guided tour."
     )
     return "\n\n".join(lines)

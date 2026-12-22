@@ -180,7 +180,11 @@ def ride(look: str, gait: str, seed: int, ticks: int = 2000) -> dict[str, float]
         back = e.state == "fly" and e.launch[1] == eng.AWAY_FALL * e._scale()
         if o.clip or o.alpha == 0 or e.away_until is not None or back or (e.state == "fly" and e._leaves()):
             continue
-        left, top, right, bottom = boxes[(o.frame, o.flip)]
+        if o.angle is None:
+            left, top, right, bottom = boxes[(o.frame, o.flip)]
+        else:  # a tumble is drawn at its true angle: the picture itself, not the nearest of the 48 named ones (up to 3 px off)
+            f = s.spun_at(o.angle, 96, o.flip)
+            left, top, right, bottom = f.box[0] - f.pad_x, f.box[1] - f.pad_y, f.box[2] - f.pad_x, f.box[3] - f.pad_y
         worst["left"] = max(worst["left"], AREA[0] - (o.x + left))
         worst["top"] = max(worst["top"], AREA[1] - (o.y + top))
         worst["right"] = max(worst["right"], o.x + right - AREA[2])

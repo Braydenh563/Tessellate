@@ -48,6 +48,8 @@ def test_the_list_scrolls_inside_the_card() -> None:
 
 def test_every_command_row_names_a_command_with_a_key() -> None:
     table = dict(re.findall(r'\{ id: "([\w-]+)",[^\n]*?keys: "([^"]*)"', COMMANDS))
+    #: Undo and Redo read the app's own binding, which can be changed.
+    table |= dict(re.findall(r'\{ id: "([\w-]+)",[^\n]*?get keys\(\) \{ return shortcuts\.(\w+)\.keys; \}', COMMANDS))
     block = COMMANDS[COMMANDS.index("const WB_HELP_SECTIONS = [") :]
     block = block[: block.index("\n];\n")]
     named = re.findall(r'cmd: "([\w-]+)"', block)
