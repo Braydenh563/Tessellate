@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Reminders: a half-typed reminder is still in the form after a reload, and is sealed with your other typed words at a lock.
 - Page width and chat box resizing: a drag the browser takes back (a touch scroll, a system gesture) now ends; it kept following the pointer. A press on a document's page edge alone no longer pins the width.
 - Reminders: editing and snoozing work again; the file that draws them stopped as it loaded, on two names it no longer holds.
 - Contacts: Escape, the X and Cancel ask before typed words are thrown away, in a contact and in a log line.

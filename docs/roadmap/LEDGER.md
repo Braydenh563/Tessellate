@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 10 | 1 | 6 | 60 | 11 |
-| all | 0 | 30 | 7 | 12 | 232 | 37 |
+| general | 0 | 8 | 1 | 6 | 60 | 9 |
+| all | 0 | 28 | 7 | 12 | 232 | 35 |
 
 ## Dispatch
 
@@ -115,8 +115,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2906** `general` open, S: "last october" and "last march" are not read as a month of writing, in search and in Ask. From hub 13, 2026-12-22. Evidence: query.understand('bread last october') gives no window (since None); 'last march' the same
 - [ ] **L-general-2907** `general` open, M: The Tasks add line drops a repeat written in the words. From w-l2791-1222. Evidence: tasks-view.js readTask takes slots.title; typed 'Water the fern every friday 9am', task and reminder read 'Water the fern', recurring 'none'
 - [ ] **L-general-2908** `general` open, M: Tasks: focus falls to the page after Undo on the tick or delete notice. From w-l2791-1222. Evidence: tasks-view.js send() toastAction; after ticking a task and pressing Undo document.activeElement is BODY
-- [ ] **L-general-3250** `general` open, S: count_month_figures says nothing was spent in October though two notes record it: the composer's sum cites no note. From hunt-daily 2026-12-22. Evidence: tests/test_looking_back_1114.py:63 fails on a46ac167cc; src/tessellate/ai/tools/looking_back.py:62; two October notes, 'Spent $45 on groceries.' and 'Spent $60 on fuel.', give spent {'text': '', 'source_notes': []}
-- [ ] **L-general-3251** `general` open, S: A reminder half typed in the add form is lost on a reload (notes and documents keep theirs). From hunt-daily 2026-12-22. Evidence: #reminder-magic and #reminder-text; vault-unlock.js KEPT_TEXT_KEYS holds only the note and document drafts, so a kept reminder line must join the lock's seal
 - [ ] **L-general-3253** `general` open, S: Undo of a deleted goal puts it at the top of the list and drops its note links. From hunt-daily 2026-12-22. Evidence: frontend/js/goals-view.js delete Undo; src/tessellate/api/routes_goals.py create
 
 ## Owner calls
