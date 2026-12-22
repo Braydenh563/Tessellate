@@ -221,8 +221,8 @@ def update(session: Session, bookmark_id: int, **fields) -> Bookmark:
     bookmark, edited = get(session, bookmark_id), False
     for name, value in clean_fields(fields).items():
         if name in EDITABLE and value is not None:
-            #: Said in the log, so a sync knows which of two edits is the later; opening a link (`is_read`) is no edit.
-            edited = edited or (name != "is_read" and value != getattr(bookmark, name))
+            #: Said in the log, so a sync knows which of two edits is the later. Opening a link is no edit; marking it unread is.
+            edited = edited or ((name != "is_read" or not value) and value != getattr(bookmark, name))
             if name == "url" and value != bookmark.url:
                 # What was fetched belongs to the old address: a kept icon here was the "saved a website but the
                 # icon didn't change" bug. The next fetch (at save, or Refresh) fills it from the new page.

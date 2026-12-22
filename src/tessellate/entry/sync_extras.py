@@ -298,12 +298,22 @@ def names_for(session: Session, data_dir: Path, device: str) -> Names:
         return Names(session, device, sync_state.arrived(data_dir))
 
 
-def lines(session: Session, data_dir: Path, device: str) -> list[dict[str, str]]:
-    """One line per document, board and file: kind, sid and the hash of its state."""
-    names = names_for(session, data_dir, device)
+def version(line: dict) -> str:
+    """An item as it was at one time: by its hash alone, a change taken back looks like no change at all."""
+    return f"{line['hash']}@{line.get('at')}"
+
+
+def lines(session: Session, data_dir: Path, device: str) -> list[dict[str, Any]]:
+    """One line per document, board and file: kind, sid and the hash of its state; and its time, with the versions of it
+    this computer took from another (`had`), by which that one knows a change made from its own."""
+    names, had = names_for(session, data_dir, device), sync_state.taken_from_peers(data_dir)
     with including_binned(session), impersonate_workspace(session, ""):
-        return [{"kind": kind, "sid": sid, "hash": item_hash(state) if state else ""}
+        return [_line_of(state, kind, sid, had.get(f"{kind}|{sid}", [])) if state else {"kind": kind, "sid": sid, "hash": ""}
                 for state, kind, sid in _rows(session, names, data_dir / "uploads")]
+
+
+def _line_of(state: dict, kind: str, sid: str, had: list[str]) -> dict[str, Any]:
+    return {"kind": kind, "sid": sid, "hash": item_hash(state), "at": state.get("updated_at") or "", "had": had}
 
 
 def manifest(session: Session, data_dir: Path, device: str, folder: bool = False) -> dict[str, Any]:

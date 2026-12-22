@@ -1,6 +1,5 @@
 """Rows that are neither notes nor documents across a sync (L-general-3191): one engine, and a `Kind` for each
-(`sync_reminders`,
-`sync_bookmarks`).
+(`sync_reminders`, `sync_bookmarks`).
 
 They go beside the manifest as the links do, each row whole, read after the notes and documents they hang on. What
 each side held after the last sync is kept (`sync_state.peer(...)["rows"]`), so a change made on one computer only is
@@ -9,7 +8,11 @@ never removed here: a backup put back must not empty the other computer.
 
 What is private stays home, by either way: these rows are stored in plain words on a private note, and a pass holds
 no key to seal them with. So a row in a private space, or on a private note or document, is not sent, and one that is
-private here is not written to. `sync_left` says how many stayed.
+private here is not written to. One whose private note was deleted for good stays too (`entry/stay_home.py`).
+`sync_left` says how many stayed.
+
+A row's version is its hash and the time of its last change (`_version`): by the hash alone, a change taken back looks
+like no change at all, and the two computers would stay different.
 """
 
 from __future__ import annotations
@@ -24,7 +27,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import sync_state
 from tessellate.core.database import Space, impersonate_workspace
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import import_spaces, manager
+from tessellate.entry import import_spaces, manager, stay_home
 from tessellate.entry.bin import including_binned
 from tessellate.entry.sync_facts import iso, utc, when
 from tessellate.entry.sync_segments import DAMAGED, SegmentError, digest
@@ -104,10 +107,11 @@ class _Here:
         self.sid = {i: sid for sid, i in self.known.items()}
         self.ids = set(rows)
         owners, at = kind.owners(session, names), _changed_at(session, kind.name)
+        home = stay_home.of(session, kind.name)
         self.held: dict[int, _Held] = {}
         for i, row in rows.items():
             owner = owners.get(i, {})
-            if owner is not None and row.workspace_id not in private:
+            if owner is not None and i not in home and row.workspace_id not in private:
                 record = {**kind.record(row), **owner, "space": row.workspace_id or import_spaces.HOME}
                 self.held[i] = _Held(row, record, at.get(i) or utc(row.created_at))
 
@@ -143,6 +147,14 @@ def _gone(session: Session, data_dir: Path, kind: Kind, here: _Here) -> list[str
     ids = session.scalars(select(AuditLog.entity_id).where(
         AuditLog.entity_type == kind.name, AuditLog.action == "deleted", AuditLog.entity_id.is_not(None)).distinct())
     return sorted(came.get(i) or here.named(i) for i in ids if i not in here.ids)
+
+
+def forget_lost(session: Session, data_dir: Path, names: Any, kind: Kind) -> None:
+    """After a backup was put back: a row that is not in it was not deleted here, so its landing is forgotten."""
+    with including_binned(session):
+        landed = _landed(data_dir, kind)
+        known = _Here(session, names, kind, landed).known
+    sync_state.save_arrived_many(data_dir, [(kind.name, sid, None, "") for sid in landed if sid not in known])
 
 
 class _Unnamed:
@@ -186,31 +198,35 @@ def _hash(record: dict) -> str:
     return digest({k: v for k, v in record.items() if k not in _BESIDE})
 
 
+def _version(record: dict, at: datetime | None) -> str:
+    return f"{_hash(record)}@{iso(at)}"
+
+
 class _Apply:
     def __init__(self, session: Session, names: Any, peer: str, kind: Kind, landed: dict, base: dict) -> None:  # noqa: PLR0913
         self.session, self.names, self.peer, self.kind, self.base = session, names, peer, kind, base
-        self.here = _Here(session, names, kind, landed)
+        self.here, self.landed = _Here(session, names, kind, landed), landed
         self.marks: list[tuple[str, str, int | None, str]] = []
 
     def line(self, line: dict, twins: dict[str, int]) -> str:
-        """One of their rows, by what each side held after the last sync (`base`: their hash then, and ours)."""
-        sid, theirs = line["sid"], _hash(line)
+        """One of their rows, by what each side held after the last sync (`base`: their version then, and ours)."""
+        sid, theirs = line["sid"], _version(line, when(line["at"]))
         local, was = self.here.local(sid), self.base.get(sid)
         if local is None:
-            if was is not None or sid.startswith(f"{self.names.device}:"):
-                return "same"  # removed here since: it does not come back
-            twin = twins.pop(theirs, None)
+            if was is not None or sid in self.landed or sid.startswith(f"{self.names.device}:"):
+                return "same"  # removed here since: it does not come back, from this computer or another
+            twin = twins.pop(_hash(line), None)
             return self._adopt(line, theirs, twin) if twin is not None else self._write(line, theirs, None)
         held = self.here.held.get(local)
         if held is None:
             return "same"  # private here
-        mine = _hash(held.record)
-        if mine == theirs:
+        mine = _version(held.record, held.at)
+        if _hash(held.record) == _hash(line):
             self.base[sid] = [theirs, mine]
             return "same"
         if was is not None and was[0] == theirs:
             return "same"  # changed only here
-        if (was is not None and was[1] == mine) or mine in line["had"]:  # changed only there
+        if self._only_there(was, mine, line):
             return self._write(line, theirs, held)
         if (when(line["at"]), self.peer) > (held.at, self.names.device):
             done = self._write(line, theirs, held, clash=True)
@@ -218,22 +234,28 @@ class _Apply:
         self.base[sid] = [theirs, mine, "ours"]
         return "conflicts"
 
+    @staticmethod
+    def _only_there(was: list | None, mine: str, line: dict) -> bool:
+        """Unchanged here since the last sync, or theirs is made from this very one. A base with a third part is one
+        they never took, so what they have now was not made from it."""
+        return (was is not None and was[1:] == [mine]) or mine in line["had"]
+
     def take_away(self, line: dict) -> str:
         """One they deleted: gone here too, unless it was changed here since they had it."""
         local, was = self.here.local(line["sid"]), self.base.get(line["sid"])
         held = self.here.held.get(local) if local is not None else None
         if held is None:
             return "same"
-        mine = _hash(held.record)
-        if not (was and was[1:] == [mine]) and mine not in line["had"]:
+        if not self._only_there(was, _version(held.record, held.at), line):
             return "same"
         self.kind.remove(self.session, held.row)
         return "applied"
 
     def _adopt(self, line: dict, theirs: str, local: int) -> str:
         """The same row made on both computers before they met: one row, under the other computer's name."""
-        self.marks.append((self.kind.name, line["sid"], local, iso(self.here.held[local].row.created_at)))
-        self.base[line["sid"]] = [theirs, theirs]
+        held = self.here.held[local]
+        self.marks.append((self.kind.name, line["sid"], local, iso(held.row.created_at)))
+        self.base[line["sid"]] = [theirs, _version(held.record, held.at)]
         return "same"
 
     def _write(self, line: dict, theirs: str, held: _Held | None, clash: bool = False) -> str:
@@ -260,7 +282,8 @@ class _Apply:
         manager.log_action(self.session, "edited" if held else "created", self.kind.name, row.id, detail[:300],
                            payload={"at": line["at"]})
         owned = {k: v for k, v in line.items() if k in ("note", "document")}
-        self.base[line["sid"]] = [theirs, _hash({**self.kind.record(row), **owned, "space": values["workspace_id"]})]
+        now = {**self.kind.record(row), **owned, "space": values["workspace_id"]}
+        self.base[line["sid"]] = [theirs, _version(now, when(line["at"]))]
         return "applied"
 
 

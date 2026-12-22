@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 33 | 1 | 5 | 60 | 34 |
-| all | 0 | 60 | 7 | 7 | 232 | 67 |
+| general | 0 | 36 | 1 | 5 | 60 | 37 |
+| all | 0 | 63 | 7 | 7 | 232 | 70 |
 
 ## Dispatch
 
@@ -140,6 +140,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3380** `general` open, M: A note, document, board, reminder or saved link moved into a private space after it was shared stays readable on the other computer; one made private in place is withdrawn. From w-synctwo-1222. Evidence: tests/test_sync_spaces_1222.py pair, folder: B still reads it after two syncs; entry/sync_segments.py _shipped
 - [ ] **L-general-3381** `general` open, M: A document or board made private here is made readable here again by a later edit on the computer where it was not private. From w-synctwo-1222. Evidence: entry/sync_extras_apply.py _write_document and _write_board take the later copy whole; notes compare the switch's time (sync_facts.privacy)
 - [ ] **L-general-3382** `general` open, S: A saved link attached to a note or document arrives on the other computer unattached. From w-synctwo-1222. Evidence: entry/sync_bookmarks.py record names no note; EntryBookmark and DocumentBookmark are in no manifest
+- [ ] **L-general-3383** `general` open, S: A reminder binned and then deleted for good before the other computer syncs stays live there: a reminder's delete is told by its bin alone. From w-synctwo-1222 review. Evidence: src/tessellate/entry/sync_rows.py _gone returns nothing for a kind with a bin
+- [ ] **L-general-3384** `general` open, S: A move to another space goes by the two clocks: moved back on a computer whose clock is behind, the next pull moves it away again. From w-synctwo-1222 review. Evidence: src/tessellate/entry/sync_spaces.py pull compares `at` only; `sync_rows._version` has the rule to copy
+- [ ] **L-general-3385** `general` open, M: After a backup is put back, notes and edits newer than it do not come again from the paired computer: the cursor into its log is kept (documents, reminders and saved links do). By reading, not run. Evidence: src/tessellate/core/sync_state.py restored() leaves `cursor`
 
 ## Owner calls
 

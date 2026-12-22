@@ -72,7 +72,7 @@ def checked(answer: object, peer: str) -> list[dict]:
     if not isinstance(lines, list) or answer.get("digest") != sync_extras.digest(lines):
         raise SegmentError(DAMAGED)
     if not all(isinstance(x, dict) and x.get("kind") in sync_extras.KINDS and isinstance(x.get("sid"), str)
-               and _SID.fullmatch(x["sid"]) and isinstance(x.get("hash"), str) for x in lines):
+               and _SID.fullmatch(x["sid"]) and isinstance(x.get("hash"), str) and isinstance(x.get("had", []), list) for x in lines):
         raise SegmentError(DAMAGED)
     return lines
 
@@ -419,28 +419,47 @@ def _wanted(session: Session, data_dir: Path, me: str, peer: str, lines: list[di
     Three-way, against the hash both had at the last sync: a removed row (a
     drawing rubbed out) changes no time, so the times alone would let the
     other side's older copy bring it back."""
-    here = {_key(x["kind"], x["sid"]): x["hash"] for x in sync_extras.lines(session, data_dir, me)}
-    base = sync_state.peer(data_dir, peer).get("synced")
-    base = base if isinstance(base, dict) else {}
+    here = {_key(x["kind"], x["sid"]): x for x in sync_extras.lines(session, data_dir, me)}
+    base = sync_state.agreed(data_dir, peer)
     out: dict[str, list[str]] = {kind: [] for kind in sync_extras.KINDS}
     force, agreed = set(), {}
     for line in lines:
-        key, theirs = _key(line["kind"], line["sid"]), line["hash"]
+        key = _key(line["kind"], line["sid"])
         mine, was = here.get(key), base.get(key)
-        if theirs and mine == theirs:
-            agreed[key] = theirs
+        if line["hash"] and mine and mine["hash"] == line["hash"]:
+            agreed[key] = _agreed(line, mine.get("at"))
+        elif not line["hash"] or (line["kind"] == "file" and mine is not None):
             continue
-        if not theirs or (line["kind"] == "file" and mine is not None):
-            continue
-        if was == theirs:  # changed or removed only here: kept as agreed, or the next sync would bring theirs back
-            agreed[key] = was
-            continue
-        if mine is None and line["sid"].startswith(f"{me}:"):
-            continue  # one of this notebook's own is never fetched back
-        out[line["kind"]].append(line["sid"])
-        if mine is None or was == mine:
-            force.add(line["sid"])
+        elif _only_here(line, mine, was):
+            agreed[key] = was  # kept, or the next sync would bring theirs back
+        elif mine is not None or not line["sid"].startswith(f"{me}:"):  # one of this notebook's own is never fetched back
+            out[line["kind"]].append(line["sid"])
+            if _only_there(line, mine, was):
+                force.add(line["sid"])
     return out, force, agreed
+
+
+def _agreed(line: dict, mine: str | None = None, taken: bool = True) -> dict:
+    return {"hash": line["hash"], "at": line.get("at"), "had": line.get("had", []), "mine": mine, "taken": taken}
+
+
+def _only_here(line: dict, mine: dict | None, was: dict | None) -> bool:
+    """Changed or removed here, and unchanged there since the last sync. One that reads as it did then may have been
+    changed and put back: its time moved, or it took this very one in between (the bin moves no time)."""
+    if was is None or was["hash"] != line["hash"]:
+        return False
+    if mine is None:
+        return True
+    ours = sync_extras.version(mine)
+    return line.get("at") == was.get("at") and (ours not in line.get("had", []) or ours in was.get("had", []))
+
+
+def _only_there(line: dict, mine: dict | None, was: dict | None) -> bool:
+    """Not here, or unchanged here since the last sync, or theirs is made from this very one."""
+    if mine is None:
+        return True
+    unchanged = was is not None and was["hash"] == mine["hash"] and was.get("mine") in (None, mine.get("at"))
+    return unchanged or sync_extras.version(mine) in line.get("had", [])
 
 
 def _gone_files(data_dir: Path, me: str, peer: str, lines: list[dict]) -> list[str]:
@@ -452,7 +471,7 @@ def _gone_files(data_dir: Path, me: str, peer: str, lines: list[dict]) -> list[s
 
 
 def _apply_kind(session: Session, link: Any, apply: Apply, kind: str, sids: list[str],  # noqa: PLR0913
-                report: dict, agreed: dict, hashes: dict) -> None:
+                report: dict, agreed: dict, listed: dict) -> None:
     for start in range(0, len(sids), sync_extras.MAX_ITEMS):
         for item in link.items(kind, sids[start:start + sync_extras.MAX_ITEMS], apply.me):
             if not (isinstance(item, dict) and item.get("kind") == kind and item.get("sid") in sids):
@@ -461,7 +480,7 @@ def _apply_kind(session: Session, link: Any, apply: Apply, kind: str, sids: list
             report[outcome] += 1
             session.commit()
             if outcome == "applied" or (outcome == "same" and not item.get("withheld")):
-                agreed[_key(kind, item["sid"])] = hashes[_key(kind, item["sid"])]
+                agreed[_key(kind, item["sid"])] = _agreed(listed[_key(kind, item["sid"])], taken=outcome == "applied")
         apply.flush()
 
 
@@ -481,13 +500,17 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
     answer = link.manifest(me)
     lines = checked(answer, peer)
     apply = Apply(session, data_dir, me, peer, both)
+    if sync_state.take_restored(data_dir):
+        with impersonate_workspace(session, ""):
+            for kind in sync_kinds.KINDS:
+                sync_rows.forget_lost(session, data_dir, apply.names, kind)
     report = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0}
     wanted, apply.force, agreed = _wanted(session, data_dir, me, peer, lines)
-    hashes = {_key(x["kind"], x["sid"]): x["hash"] for x in lines}
+    listed = {_key(x["kind"], x["sid"]): x for x in lines}
     try:
         with events.acting_as(f"sync:{peer}"), including_binned(session), impersonate_workspace(session, ""):
             for kind in ("document", "board"):
-                _apply_kind(session, link, apply, kind, wanted[kind], report, agreed, hashes)
+                _apply_kind(session, link, apply, kind, wanted[kind], report, agreed, listed)
                 if kind == "document":
                     apply.link_parents()
             _apply_files(session, link, apply, wanted["file"][:MAX_FILES], report)

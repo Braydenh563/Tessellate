@@ -9,13 +9,16 @@ import pytest
 from sqlalchemy import select, text
 
 from tessellate.core import crypto, vault
-from tessellate.core.database import Bookmark, Space
+from tessellate.api import routes_spaces
+from tessellate.core.database import Bookmark, Document, DocumentBookmark, Entry, EntryBookmark, Space
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import sync_extras, sync_left
+from tessellate.entry import manager_purge, sync_extras, sync_left
+from tessellate.entry.bin import purge_document
+from tessellate.entry.manager_private import set_private
 from tessellate.repo import bookmarks as repo
 from tests.test_folder_sync_q34 import settle, two  # noqa: F401
 from tests.test_sync_carries_1222 import keyed  # noqa: F401
-from tests.test_sync_segments import Notebook, _at, pair  # noqa: F401
+from tests.test_sync_segments import Link, Notebook, _at, pair  # noqa: F401
 
 SITE = "https://example.org/"
 
@@ -177,3 +180,74 @@ def test_only_an_edit_is_said_in_the_log_not_that_a_link_was_opened(session):
     session.flush()
     actions = session.scalars(select(AuditLog.action).where(AuditLog.entity_type == "bookmark")).all()
     assert sorted(actions) == ["created", "edited"]
+
+
+def test_read_there_and_marked_unread_here_ends_the_same_on_both(pair):  # noqa: F811
+    a, b, pull, _ = pair
+    save(a, "seeds")
+    pull(b), pull(a)
+    for minute, read in ((10, True), (20, False), (30, True), (40, False)):
+        book, other = (b, a) if read else (a, b)
+        edit(book, "Seeds", minute, is_read=read)
+        pull(other)
+        assert [r.is_read for r in rows(a) + rows(b)] == [read, read], minute
+
+
+@pytest.mark.parametrize("on", ["note", "document"])
+@pytest.mark.parametrize("purged", [False, True])
+def test_a_link_on_a_private_item_never_leaves_nor_when_that_item_is_deleted_for_good(pair, on, purged):  # noqa: F811
+    a, b, pull, _ = pair
+    vault.set_key(crypto.new_dek())
+    row = save(a, "clinic")
+    if on == "note":
+        owner = a.write("The results", 1)
+        repo.attach_to_entry(a.session, owner.id, row.id)
+        set_private(a.session, owner, True)
+    else:
+        owner = Document(title="Will", content="words", is_private=True)
+        a.session.add(owner)
+        a.session.flush()
+        a.session.add(DocumentBookmark(document_id=owner.id, bookmark_id=row.id))
+    a.session.commit()
+    if purged and on == "note":
+        manager_purge.purge_entries(a.session, [owner], a.dir / "uploads")
+    elif purged:
+        purge_document(a.session, owner)
+    a.session.commit()
+    for folder in (False, True):
+        assert "linic" not in json.dumps(sync_extras.manifest(a.session, a.dir, a.device, folder=folder))
+    assert sync_left.said(a.session, "network") == "Stayed on this computer: 1 private saved link."
+    pull(b)
+    assert rows(b) == []
+
+
+def test_one_deleted_here_does_not_come_back_by_way_of_a_third_computer(pair, tmp_path):  # noqa: F811
+    a, b, pull, links = pair
+    c = Notebook(tmp_path, "c")
+    save(a, "seeds")
+    pull(b)
+    links[c.dir] = Link(a)
+    pull(c)
+    drop(b, "Seeds")
+    links[b.dir] = Link(c)
+    pull(b)
+    assert rows(b) == []
+    links[a.dir] = links[c.dir] = Link(b)
+    pull(a), pull(c)
+    assert rows(a) == rows(c) == []
+    c.session.close()
+
+
+def test_a_link_on_a_note_of_a_private_space_stays_home_when_the_space_is_deleted(session):
+    session.add(Space(id="hidden", name="Clinic", icon="ph-lock", is_private=True))
+    row, _ = repo.create(session, url=SITE + "clinic", title="Clinic")
+    note = Entry(content="The results", workspace_id="hidden", is_private=True)
+    session.add(note)
+    session.flush()
+    session.add(EntryBookmark(entry_id=note.id, bookmark_id=row.id))
+    session.commit()
+    vault.set_key(crypto.new_dek())
+    routes_spaces.purge_space_contents(session, "hidden")
+    session.commit()
+    vault.close()
+    assert sync_left.said(session, "network") == "Stayed on this computer: 1 private saved link."

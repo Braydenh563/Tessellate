@@ -12,14 +12,14 @@ from sqlalchemy import select, text
 from tessellate.core import crypto, deps, sync_state, vault
 from tessellate.core.database import Document, Reminder, Space
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import manager, sync_extras, sync_left
-from tessellate.entry.bin import including_binned
+from tessellate.entry import manager, manager_purge, sync_extras, sync_left
+from tessellate.entry.bin import including_binned, purge_document
 from tessellate.entry.manager_private import set_private
 from tessellate.repo import reminders as repo
 from tests._clock import SUITE_NOW
 from tests.test_folder_sync_q34 import settle, two  # noqa: F401
 from tests.test_sync_carries_1222 import keyed  # noqa: F401
-from tests.test_sync_segments import Notebook, _at, pair  # noqa: F401
+from tests.test_sync_segments import Link, Notebook, _at, pair  # noqa: F401
 
 DUE = SUITE_NOW.replace(tzinfo=None, microsecond=0) + timedelta(days=3)
 
@@ -271,3 +271,100 @@ def test_an_edit_in_the_app_says_when_it_was_made(client):
     with deps.get_db().session() as session:
         lines = session.scalars(select(AuditLog.detail).where(AuditLog.entity_type == "reminder", AuditLog.action == "edited")).all()
     assert lines == ["changed"]
+
+
+def tick(book: Notebook, words: str, minute: int, done: bool = True) -> None:
+    row = next(r for r in rows(book) if r.text == words)
+    row.done = done
+    manager.log_action(book.session, "edited", "reminder", row.id, "done" if done else "reopened")
+    at(book, minute)
+
+
+@pytest.mark.parametrize("back", [30, 2])  # and with that computer's clock behind
+def test_a_change_taken_back_on_the_other_computer_comes_back_too(pair, back):  # noqa: F811
+    a, b, pull, _ = pair
+    remind(a, "Dentist")
+    pull(b), pull(a)
+    edit(b, "Dentist", "Doctor", 20)
+    pull(a)
+    edit(a, "Doctor", "Dentist", back)
+    for _ in range(3):
+        pull(b), pull(a)
+    assert said(a) == said(b) == ["Dentist"]
+
+
+def test_ticked_there_reopened_here_and_ticked_again_ends_the_same_on_both(pair):  # noqa: F811
+    a, b, pull, _ = pair
+    remind(a, "Dentist")
+    pull(b), pull(a)
+    tick(b, "Dentist", 10), pull(a)
+    tick(a, "Dentist", 20, done=False), pull(b)
+    assert [r.done for r in rows(b)] == [False]
+    tick(b, "Dentist", 30)
+    pull(b)
+    assert [r.done for r in rows(b)] == [True], "the second tick is not undone by a list read before"
+    pull(a), pull(b)
+    assert [r.done for r in rows(a) + rows(b)] == [True, True]
+
+
+def test_the_later_words_here_are_never_replaced_in_silence_after_an_earlier_win(pair):  # noqa: F811
+    a, b, pull, _ = pair
+    remind(a, "Dentist")
+    pull(b), pull(a)
+    edit(a, "Dentist", "Dentist, Tuesday", 10), edit(b, "Dentist", "Dentist, Friday", 20)
+    pull(b)  # B's stands
+    edit(a, "Dentist, Tuesday", "Dentist, Monday", 12)
+    pull(b)
+    assert said(b) == ["Dentist, Friday"]
+    pull(a)
+    assert said(a) == ["Dentist, Friday"]
+
+
+@pytest.mark.parametrize("on", ["note", "document"])
+def test_one_on_a_private_item_stays_home_when_that_item_is_deleted_for_good(pair, on):  # noqa: F811
+    a, b, pull, _ = pair
+    vault.set_key(crypto.new_dek())
+    if on == "note":
+        owner = a.write("The results", 1)
+        remind(a, "Ring the clinic", entry_id=owner.id)
+        set_private(a.session, owner, True)
+        a.session.commit()
+        manager_purge.purge_entries(a.session, [owner], a.dir / "uploads")
+    else:
+        owner = Document(title="Will", content="words", is_private=True)
+        a.session.add(owner)
+        a.session.commit()
+        remind(a, "Ring the clinic", document_id=owner.id)
+        purge_document(a.session, owner)
+    a.session.commit()
+    assert said(a) == ["Ring the clinic"]
+    assert "clinic" not in json.dumps(sync_extras.manifest(a.session, a.dir, a.device))
+    assert sync_left.said(a.session, "network") == "Stayed on this computer: 1 private reminder."
+    pull(b)
+    assert rows(b) == []
+
+
+def test_one_deleted_here_does_not_come_back_by_way_of_a_third_computer(pair, tmp_path):  # noqa: F811
+    a, b, pull, links = pair
+    c = Notebook(tmp_path, "c")
+    remind(a, "Dentist")
+    pull(b)
+    links[c.dir] = Link(a)
+    pull(c)
+    b.session.delete(rows(b)[0])
+    b.session.commit()
+    links[b.dir] = Link(c)
+    pull(b)
+    assert rows(b) == []
+    c.session.close()
+
+
+def test_one_lost_to_a_restored_backup_comes_again(pair):  # noqa: F811
+    a, b, pull, _ = pair
+    remind(a, "Dentist")
+    pull(b), pull(b)
+    b.session.execute(text("DELETE FROM reminders"))
+    b.session.commit()
+    sync_state.restored(b.dir)
+    pull(b)
+    assert said(b) == ["Dentist"]

@@ -5,9 +5,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Bookmark
+from tessellate.core.database import Bookmark, Document, DocumentBookmark, Entry, EntryBookmark
 from tessellate.entry.sync_rows import Kind
 from tessellate.repo import Invalid, bookmarks
 
@@ -29,6 +30,13 @@ class Bookmarks(Kind):
     said = "saved link"
     model = Bookmark
     binned = False
+
+    def owners(self, session: Session, names: Any) -> dict[int, dict[str, str] | None]:
+        """One on a private note or document says what that is about."""
+        on = (select(EntryBookmark.bookmark_id).join(Entry, Entry.id == EntryBookmark.entry_id).where(Entry.is_private.is_(True)),
+              select(DocumentBookmark.bookmark_id).join(Document, Document.id == DocumentBookmark.document_id)
+              .where(Document.is_private.is_(True)))
+        return {i: None for found in on for i in session.scalars(found)}
 
     def record(self, row: Bookmark) -> dict[str, Any]:
         return {"url": row.url, **{k: getattr(row, k) or "" for k in _WORDS}, "tags": bookmarks.tag_list(row.tags),

@@ -308,10 +308,13 @@ def purge_space_contents(session: Session, space_id: str) -> list:
     """Every row a space holds, bin included, gone and forgotten by the search index;
     the files they named come back, to unlink after the commit. The space row stays
     (`delete everything` empties the default space and keeps it)."""
-    from tessellate.entry import bin as other_bin
+    from tessellate.core.database import Document
+    from tessellate.entry import bin as other_bin, stay_home
 
     with impersonate_workspace(session, "all"), other_bin.including_binned(session):
         ids, to_unlink = _purge_collect(session, space_id)
+        for model, key in ((Entry, "entry"), (Document, "document")):
+            stay_home.keep(session, model, ids[key])
         _purge_forget_index(session, ids)
         space_repo.purge_side_tables(session, ids)
         space_repo.purge_rows(session, space_id, ids["category"])

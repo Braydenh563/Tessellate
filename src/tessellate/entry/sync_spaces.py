@@ -81,7 +81,8 @@ def _checked(answer: object) -> dict | None:
         raise SegmentError(DAMAGED)
     body = {k: answer.get(k) for k in ("items", "names")}
     whole = isinstance(body["items"], list) and isinstance(body["names"], dict) and all(
-        isinstance(x, dict) and x.get("kind") in _MODELS and all(isinstance(x.get(k), str) for k in ("sid", "space"))
+        isinstance(x, dict) and all(isinstance(x.get(k), str) for k in ("kind", "sid", "space")) and x["kind"] in _MODELS
+        and isinstance(x.get("at"), str | None)
         for x in body["items"])
     if not whole or answer.get("digest") != digest([body]):
         raise SegmentError(DAMAGED)
