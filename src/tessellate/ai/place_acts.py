@@ -53,7 +53,7 @@ _PARTS: tuple[tuple[str, str, str], ...] = (
 _PANES: tuple[tuple[str, str, str], ...] = (
     (r"appearance", "appearance", "Appearance"), (r"(?:ai )?models?|ai", "models", "Models"), (r"privacy", "privacy", "Privacy"),
     (r"account|security|password", "account", "Account & security"), (r"profile", "preferences", "Profile"), (r"general", "general", "General"),
-    (r"memory", "memory", "What it remembers"), (r"skills?", "skills", "Skills"), (r"templates?", "templates", "Templates"),
+    (r"memory", "memory", "What it knows about you"), (r"skills?", "skills", "Skills"), (r"templates?", "templates", "Templates"),
     (r"personas?", "personas", "Personas"), (r"logs?", "logs", "Logs"), (r"web search|web", "websearch", "Web search"), (r"packages", "extras", "Packages"),
     (r"about", "about", "About"), (r"data|import|export", "data", "Import & export"), (r"search|index", "searchindex", "Search and index"),
 )
