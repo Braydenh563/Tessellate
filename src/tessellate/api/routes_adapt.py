@@ -13,7 +13,7 @@ from tessellate.ai import adapt, adapt_answers_use, adapt_feeds
 from tessellate.core.deps import get_session
 
 # The route owns loading the built-in sources: `adapt` imports none, so the registry closes no import cycle.
-importlib.import_module("tessellate.ai.adapt_sources")
+adapt_sources = importlib.import_module("tessellate.ai.adapt_sources")
 
 router = APIRouter(prefix="/adapt", tags=["adapt"])
 
@@ -65,6 +65,23 @@ def switch(body: SwitchBody) -> dict:
 @router.post("/signal")
 def signal(body: SignalBody) -> dict:
     return {"kept": adapt_feeds.pace(body.kind, body.action)}
+
+
+class RemovedBody(BaseModel):
+    #: "category:<name>" or "tag:<name>", as the guess gave it.
+    id: str = Field(pattern="^(category|tag):.", max_length=110)
+
+
+@router.get("/capture/guess")
+def capture_guess(session: Session = Depends(get_session)) -> list[dict]:
+    """A new note's likely category and tags, each with why (L-general-2322); model off."""
+    return adapt_sources.capture_guess(session)
+
+
+@router.post("/capture/removed")
+def capture_removed(body: RemovedBody) -> dict:
+    """A guessed chip taken off: it is guessed less. `undo` puts it back."""
+    return {"undo": adapt.keep_undo(adapt_sources.capture_removed(body.id))}
 
 
 @router.patch("/{source}/{item}")

@@ -168,7 +168,7 @@ _UNDO: OrderedDict[str, Callable[[Session], None]] = OrderedDict()
 _UNDO_KEEP = 50
 
 
-def _keep(undo: Any) -> str | None:
+def keep_undo(undo: Any) -> str | None:
     if not callable(undo):
         return None
     token = f"u{len(_UNDO)}-{id(undo)}"
@@ -190,21 +190,21 @@ def edit(session: Session, source_id: str, item_id: str, text: str) -> str | Non
     src = _source(source_id)
     if src.edit is None:
         raise Unsupported("That can't be edited, only removed.")
-    return _keep(src.edit(session, item_id, text))
+    return keep_undo(src.edit(session, item_id, text))
 
 
 def remove(session: Session, source_id: str, item_id: str) -> str | None:
     src = _source(source_id)
     if src.remove is None:
         raise Unsupported("That can't be removed one at a time.")
-    return _keep(src.remove(session, item_id))
+    return keep_undo(src.remove(session, item_id))
 
 
 def add(session: Session, source_id: str, text: str) -> str | None:
     src = _source(source_id)
     if src.add is None:
         raise Unsupported("Nothing can be added here.")
-    return _keep(src.add(session, text))
+    return keep_undo(src.add(session, text))
 
 
 def adjust(session: Session, source_id: str, item_id: str, step: int) -> str | None:
@@ -212,7 +212,7 @@ def adjust(session: Session, source_id: str, item_id: str, step: int) -> str | N
     src = _source(source_id)
     if src.adjust is None:
         raise Unsupported("That can't be turned up or down.")
-    return _keep(src.adjust(session, item_id, step))
+    return keep_undo(src.adjust(session, item_id, step))
 
 
 def reset_group(session: Session, group: str) -> tuple[int, str | None]:
@@ -232,7 +232,7 @@ def reset_group(session: Session, group: str) -> tuple[int, str | None]:
         for back in undos:
             back(s)
 
-    return changed, _keep(undo_all)
+    return changed, keep_undo(undo_all)
 
 
 def reset(session: Session, source_id: str) -> tuple[int, str | None]:
@@ -242,5 +242,5 @@ def reset(session: Session, source_id: str) -> tuple[int, str | None]:
         raise Unsupported("That can't be reset.")
     got = src.reset(session)
     if isinstance(got, tuple):
-        return int(got[0] or 0), _keep(got[1])
+        return int(got[0] or 0), keep_undo(got[1])
     return int(got or 0), None

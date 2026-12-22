@@ -9,8 +9,10 @@ from __future__ import annotations
 from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import adapt, adapt_writing, chat_directives, learning
-from tessellate.core.database import UserPreference
+from tessellate.ai import adapt, adapt_capture, adapt_writing, chat_directives, learning
+from tessellate.core import deps
+from tessellate.core.config import user_now
+from tessellate.core.database import Category, UserPreference
 from tessellate.core.database_models_more import AuditLog
 
 _SEARCH_KINDS = ("open_after_ask", "wrong_answer")
@@ -226,6 +228,73 @@ def _pref_reset(styled: bool):  # noqa: ANN202
     return reset
 
 
+# --- capture defaults -----------------------------------------------------------------
+
+
+def _where():  # noqa: ANN202
+    config = deps.get_config()
+    return config.data_dir, user_now(config)
+
+
+def capture_guess(session: Session) -> list[dict]:
+    """A new note's chips: its likely category (one that still exists) and tags, each with why (L-general-2322)."""
+    if adapt.ignoring():
+        return []
+    names = set(session.scalars(select(Category.name)))
+    out = []
+    for row in adapt_capture.list_items(*_where()):
+        kind, _, value = row["id"].partition(":")
+        if kind != "category" or value in names:
+            out.append({"id": row["id"], "label": f"{kind.title()}: {value}", "why": f"{row['why']} Press to take it off."})
+    return out
+
+
+def capture_removed(item_id: str):  # noqa: ANN201
+    """Count a chip taken off; hands back the undo (None while off)."""
+    if adapt.ignoring():
+        return None
+    kind, _, value = item_id.partition(":")
+    return _capture_change(lambda d, now: adapt_capture.record_removed(d, kind, value, now))
+
+
+def _capture_list(session: Session) -> list[dict]:
+    data_dir, now = _where()
+    return [{"id": r["id"], "text": f"{r['label']}: {r['value']}", "why": r["why"]} for r in adapt_capture.list_items(data_dir, now)]
+
+
+def _capture_change(change) -> object:  # noqa: ANN001
+    """Run `change(data_dir, now)` and hand back the undo."""
+    data_dir, now = _where()
+    before = adapt_capture.snapshot(data_dir)
+    change(data_dir, now)
+    return lambda session: adapt_capture.restore(data_dir, before)
+
+
+def _capture_has(session: Session, item_id: str) -> None:
+    if item_id not in {r["id"] for r in _capture_list(session)}:
+        raise adapt.Unknown("That isn't something it learned.")
+
+
+def _capture_edit(session: Session, item_id: str, text: str):  # noqa: ANN202
+    text = " ".join((text or "").split())[:80]
+    if not text:
+        raise adapt.Unsupported("A default needs a name.")
+    _capture_has(session, item_id)
+    return _capture_change(lambda d, now: adapt_capture.edit(d, item_id, text, now))
+
+
+def _capture_remove(session: Session, item_id: str):  # noqa: ANN202
+    _capture_has(session, item_id)
+    return _capture_change(lambda d, now: adapt_capture.remove(d, item_id, now))
+
+
+def _capture_reset(session: Session):  # noqa: ANN202
+    count = len(_capture_list(session))
+    return count, _capture_change(lambda d, now: adapt_capture.reset(d))
+
+
+adapt.register("capture", "New note defaults", why="Learned from the notes you filed.", list=_capture_list, edit=_capture_edit,
+               remove=_capture_remove, reset=_capture_reset, order=15)
 adapt.register("filing", "Filing corrections", why="Moves you made.", list=_filing_list, edit=_filing_edit,
                remove=lambda s, i: _drop(s, i, ("refile",), moved=True), reset=lambda s: _reset_rows(s, ("refile",), moved=True), order=10)
 adapt.register("dismissals", "Dismissed suggestions", why="Suggestions you said no to.", list=_dismissals_list,

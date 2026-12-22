@@ -2897,8 +2897,16 @@ li.link-source {
    which other pages reuse (the reevaluate tag row, the dashboard's "recent"
    box, the graph legend) in layouts already spaced by their own next
    sibling's margin. */
-#entry-tag-suggestions {
+#entry-tag-suggestions,
+#capture-defaults {
   margin-bottom: var(--space-3);
+}
+#capture-defaults:empty {
+  display: none;
+}
+#capture-defaults::before {
+  content: "Guessed:";
+  color: var(--muted);
 }
 /* --- Ask history: the personal-notes-browser panel (§ROADMAP item 6) ------
    Every notes-only question the Ask box has answered, searchable and
