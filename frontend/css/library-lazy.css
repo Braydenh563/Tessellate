@@ -589,6 +589,36 @@ body.scroll-top-visible .library-view-section {
   padding-bottom: var(--scroll-top-clearance);
 }
 
+/* A tab's panel reaches the foot of the window however little is in it, and an
+   empty state sits in the middle of that room (owner 2026-12-22: "half screened
+   when empty"; the panels were 276 to 311px of 476). */
+.library-view-section > section.card,
+#wb-boards-landing > section.card {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100%;
+}
+
+.library-view-section > section.card > *,
+#wb-boards-landing > section.card > * {
+  flex: none;
+}
+
+.library-view-section > section.card > .empty-state,
+#wb-boards-landing > section.card > .empty-state,
+.recordings-empty,
+.contacts-empty {
+  margin-block: auto;
+}
+
+/* These two draw theirs as the list's one row. */
+.library-view-section > section.card > :is(.recordings-list, .contacts-list) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
 /* The ring room (08-consistency.css) is padding with the same negative
    margin, which only cancels when the box grows into the margin. A page's
    children are `width: 100%` and centred (`.tab-page > *`), so the margin

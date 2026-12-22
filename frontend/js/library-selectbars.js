@@ -91,7 +91,8 @@ onDomReady(() => onSurface("library", () => {
             //: arrives: until then the sub-tab was blank (qa-1005). Drawn
             //: every time, not behind a probe for the bundle: the gallery
             //: replaces them with its own on its first paint either way.
-            showSkeletons($("library-boards-grid"), 4);
+            //: Not over the empty state: a space known to have no boards has nothing on its way.
+            if ($("library-boards-empty")?.classList.contains("hidden") !== false) showSkeletons($("library-boards-grid"), 4);
             //: The list and the miniature drawer are asked for now, beside the
             //: bundle, not after it: the gallery's own fetch used to leave only
             //: once every board file had run, and the drawer once the list was

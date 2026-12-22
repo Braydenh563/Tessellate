@@ -316,5 +316,7 @@
     $("note-picker-search").focus();
   }
 
-  Object.assign(window, { notePickerCache, notePickerShape, notePickerRoving, notePickerKeydown, setNotePickerSource, openNotePicker });
+  //: The picker's parts hang on its opener, so the page's shared names stay few.
+  Object.assign(openNotePicker, { cache: notePickerCache, shape: notePickerShape, roving: notePickerRoving });
+  Object.assign(window, { notePickerKeydown, setNotePickerSource, openNotePicker });
 })();

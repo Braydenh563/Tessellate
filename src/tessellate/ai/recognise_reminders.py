@@ -227,12 +227,26 @@ def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     rest = text
     #: A holiday span is the bare name, so "on" before it would be left stranded ("Call mum on please").
     for start, end in sorted(cuts, reverse=True):
-        rest = rest[:start] + " " + rest[end:]
+        rest = _without_lead(rest[:start], rest[end:]) + " " + rest[end:]
     rest = strip_lead(re.sub(r"\s+", " ", rest).strip(" ,.;:-"))
     rest = _trim_dangling(rest)
     if not any(s.kind == "recurrence" for s in spans):
         rest = _keep_due_day(rest, [s.text for s in sorted(spans, key=lambda s: s.start) if _is_time_words(s, text, spans)])
     return (rest or text.strip() or "Reminder"), priority
+
+
+#: "at", "by" or "on" said before a day that is cut, with another place word after it: "golf at tomorrow 11am at the park".
+_LEFT_LEAD = lazy_compile(r"(?:\s+(?:at|by|on))+\s*\Z", re.I)
+_NEXT_PLACE = lazy_compile(r"\s*,?\s*(?:at|by|in|on|with|for|near|from)\b", re.I)
+#: The verbs whose own "on" is not the day's: "log on tomorrow at the library".
+_KEEPS_ON = lazy_compile(r"\b(?:log|sign|turn|switch|put|try|carry|hold|move|get|go|keep|check|work|pass|clock)(?:s|ged|ed|ging|ing)?\s+on\s*\Z", re.I)
+
+
+def _without_lead(before: str, after: str) -> str:
+    """The words before a cut time, without the "at" that stood before its day ("golf at at the park", owner 2026-12-22)."""
+    if not _NEXT_PLACE.match(after) or _KEEPS_ON.search(before):
+        return before
+    return _LEFT_LEAD.sub("", before)
 
 
 def _clock_start(text: str, span) -> int:  # noqa: ANN001

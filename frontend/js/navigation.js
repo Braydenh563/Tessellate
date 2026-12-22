@@ -1762,6 +1762,8 @@ document.addEventListener("click", async (event) => {
     openSuggestionsInbox("links");
   } else if (action === "capture") {
     startNewNote();
+  } else if (action === "samples") {
+    if (await lazyScript("/js/first-run.js")) renderFirstSteps.addSamples(button);
   } else if (action === "goals") {
     showNotesSection("goals", { focus: true });
   } else if (action === "reminder") {

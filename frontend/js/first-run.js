@@ -137,10 +137,9 @@
     return form;
   }
 
-  async function firstStepsSample(host, add, event) {
+  async function firstStepsSample(host, add, button) {
     //: Eight saves, each indexed for search: seconds on a first launch, so the
     //: press says it is working and cannot be pressed twice.
-    const button = event?.currentTarget;
     if (button) {
       setBusy(button, true, add ? "Adding the sample notes" : "Removing the sample notes");
     }
@@ -149,7 +148,8 @@
       if (add) {
         const made = await apiJson("/help/sample-notebook", { method: "POST" });
         ids = made.ids || [];
-        toast(`Added ${made.created} sample notes. Try asking "where is the spare key?"`);
+        const line = `Added ${made.created} sample notes. Try asking "where is the spare key?"`;
+        offerUndo("Added the sample notes", line, () => firstStepsSample(host, false), () => firstStepsSample(host, true));
       } else {
         const gone = await apiJson("/help/sample-notebook", { method: "DELETE" });
         ids = gone.ids || [];
@@ -158,12 +158,16 @@
       }
     } catch (err) {
       toast(`The sample notes could not be ${add ? "added" : "removed"}: ${err.message}`, true);
+      if (button) setBusy(button, false);
       renderFirstSteps(host);
       return;
     }
     //: The eight notes it touched, and the categories it made or emptied.
     await Promise.all([refreshEntries(ids), loadCategories()]);
+    if (button) setBusy(button, false);
     renderFirstSteps(host);
+    //: The empty map offers them too (owner, 2026-12-22): draw what they make.
+    if ($("tab-graph")?.classList.contains("hidden") === false) renderGraph();
   }
 
   //: **Hide and Mark all as done** (INBOX 1301 D3, the owner: "the user should
@@ -373,5 +377,6 @@
     row.append(icon, body);
     return row;
   }
+  renderFirstSteps.addSamples = (button) => firstStepsSample($("dash-first-steps"), true, button);
   Object.assign(window, { firstStepsBellRow, getStartedShow, renderFirstSteps });
 })();

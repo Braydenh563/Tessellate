@@ -3,6 +3,9 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Library: a space with nothing in it no longer keeps grey placeholders on Boards & maps, and every Library panel reaches the foot of the window with its empty message in the middle.
+- Graph: an empty graph offers Try a sample notebook beside New note; the sample notes now link to each other, and Undo takes them away.
+- Reminders: "golf at tomorrow 11am at the park" is kept as "Golf at the park", not "golf at at the park".
 - Files: the preview pane's Open and Copy text start in line with the file's name; their hover fill ran to the pane's edge.
 - Boards: an open menu in the top bar is drawn over the side strip and panels; the View menu's first column was covered by it.
 - Notes: the paper clip and list buttons on the closed quick note row do what they say on a real press; the row opened and moved the button away before the press landed.
