@@ -195,11 +195,9 @@ function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = nu
     li.appendChild(textEl);
     li.title = "Open this note";
     li.addEventListener("click", () => flashEntry(entry.id));
-    //: A row that opens on a click opens on Enter and Space too, as the
-    //: boards widget's rows below do (INBOX 446 (5), axe's
-    //: "scrollable region must have keyboard access" on Recently added):
-    //: nothing in the list could take focus, so a keyboard could neither
-    //: open a note from the widget nor scroll it.
+    //: Opens on Enter and Space too, as the boards widget's rows do (INBOX
+    //: 446 (5), axe's "scrollable region must have keyboard access"): with no
+    //: focus in the list a keyboard could neither open a note nor scroll it.
     li.tabIndex = 0;
     li.setAttribute("role", "button");
     li.addEventListener("keydown", (e) => {
