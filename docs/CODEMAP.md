@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10667, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17172, test files 5198, tests 34214, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10666, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17172, test files 5198, tests 34216, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10667)
+## Frontend functions (10666)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -358,13 +358,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleExpandAllRows` | frontend/js/notes-list-view.js:74 |
 | `updateExpandAllButton` | frontend/js/notes-list-view.js:54 |
 
-### frontend/js/notes-list-load.js (31)
+### frontend/js/notes-list-load.js (30)
 
 | Name | File:line |
 |---|---|
 | `_loadEntries` | frontend/js/notes-list-load.js:179 |
 | `clearSkeletons` | frontend/js/notes-list-load.js:25 |
-| `dockConnectionsInRail` | frontend/js/notes-list-load.js:777 |
+| `dockConnectionsInRail` | frontend/js/notes-list-load.js:770 |
 | `ensureCardCounts` | frontend/js/notes-list-load.js:556 |
 | `ensureMapChipsFor` | frontend/js/notes-list-load.js:610 |
 | `ensureOneCardCount` | frontend/js/notes-list-load.js:567 |
@@ -374,23 +374,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `noteFold` | frontend/js/notes-list-load.js:77 |
 | `noteTopicChip` | frontend/js/notes-list-load.js:479 |
 | `notesListIdle` | frontend/js/notes-list-load.js:71 |
-| `notesRailFocusSubject` | frontend/js/notes-list-load.js:770 |
+| `notesRailFocusSubject` | frontend/js/notes-list-load.js:763 |
 | `notesRailHiddenByChoice` | frontend/js/notes-list-load.js:664 |
-| `notesRailNow` | frontend/js/notes-list-load.js:707 |
 | `notesRailSync` | frontend/js/notes-list-load.js:675 |
-| `notesRailWanted` | frontend/js/notes-list-load.js:712 |
+| `notesRailWanted` | frontend/js/notes-list-load.js:705 |
 | `paintEntriesProgress` | frontend/js/notes-list-load.js:100 |
 | `referenceCountChip` | frontend/js/notes-list-load.js:408 |
 | `referenceCountText` | frontend/js/notes-list-load.js:396 |
 | `refreshEntries` | frontend/js/notes-list-load.js:308 |
 | `reminderCountChip` | frontend/js/notes-list-load.js:451 |
 | `renderEntriesWhenShown` | frontend/js/notes-list-load.js:133 |
-| `renderNotesRail` | frontend/js/notes-list-load.js:730 |
+| `renderNotesRail` | frontend/js/notes-list-load.js:723 |
 | `scheduleEntriesProgress` | frontend/js/notes-list-load.js:148 |
 | `scheduleNotesRail` | frontend/js/notes-list-load.js:690 |
-| `setNotesRailHidden` | frontend/js/notes-list-load.js:783 |
+| `setNotesRailHidden` | frontend/js/notes-list-load.js:776 |
 | `skeletonRemember` | frontend/js/notes-list-load.js:4 |
-| `syncNotesRailToggle` | frontend/js/notes-list-load.js:719 |
+| `syncNotesRailToggle` | frontend/js/notes-list-load.js:712 |
 | `topicRepeatsTag` | frontend/js/notes-list-load.js:473 |
 | `warmNoteFilterIndex` | frontend/js/notes-list-load.js:89 |
 
@@ -2835,31 +2834,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `clearAskAnswerFoot` | frontend/js/capture-ask-more.js:501 |
+| `clearAskAnswerFoot` | frontend/js/capture-ask-more.js:502 |
 | `clearCaptureTagSuggestions` | frontend/js/capture-ask-more.js:187 |
-| `copyAnswer` | frontend/js/capture-ask-more.js:549 |
+| `copyAnswer` | frontend/js/capture-ask-more.js:550 |
 | `createDocumentNamed` | frontend/js/capture-ask-more.js:19 |
-| `evidenceSwitchReset` | frontend/js/capture-ask-more.js:485 |
-| `flashCategory` | frontend/js/capture-ask-more.js:473 |
+| `evidenceSwitchReset` | frontend/js/capture-ask-more.js:486 |
+| `flashCategory` | frontend/js/capture-ask-more.js:474 |
 | `flashEntry` | frontend/js/capture-ask-more.js:312 |
-| `flashReminder` | frontend/js/capture-ask-more.js:411 |
+| `flashReminder` | frontend/js/capture-ask-more.js:412 |
 | `focusCaptureBox` | frontend/js/capture-ask-more.js:153 |
-| `loadAskHistoryBadge` | frontend/js/capture-ask-more.js:571 |
+| `loadAskHistoryBadge` | frontend/js/capture-ask-more.js:572 |
 | `loadCaptureDocuments` | frontend/js/capture-ask-more.js:7 |
-| `loadSuggestions` | frontend/js/capture-ask-more.js:553 |
-| `newChat` | frontend/js/capture-ask-more.js:525 |
+| `loadSuggestions` | frontend/js/capture-ask-more.js:554 |
+| `newChat` | frontend/js/capture-ask-more.js:526 |
 | `noteTemplateForUse` | frontend/js/capture-ask-more.js:115 |
 | `openDocumentFromNote` | frontend/js/capture-ask-more.js:138 |
-| `openNoteAtPassage` | frontend/js/capture-ask-more.js:406 |
+| `openNoteAtPassage` | frontend/js/capture-ask-more.js:407 |
 | `renderCaptureDocumentAdder` | frontend/js/capture-ask-more.js:78 |
 | `renderCaptureDocuments` | frontend/js/capture-ask-more.js:39 |
 | `renderCaptureTagSuggestions` | frontend/js/capture-ask-more.js:198 |
 | `resetCaptureForm` | frontend/js/capture-ask-more.js:161 |
 | `resolveNotePage` | frontend/js/capture-ask-more.js:292 |
-| `retryAnswer` | frontend/js/capture-ask-more.js:545 |
+| `retryAnswer` | frontend/js/capture-ask-more.js:546 |
 | `scheduleCaptureTagSuggestions` | frontend/js/capture-ask-more.js:224 |
 | `scrollEditingEntryIntoView` | frontend/js/capture-ask-more.js:251 |
-| `stopAnswer` | frontend/js/capture-ask-more.js:521 |
+| `stopAnswer` | frontend/js/capture-ask-more.js:522 |
 | `whenRowStill` | frontend/js/capture-ask-more.js:302 |
 
 ### frontend/js/capture-card-more.js (13)
@@ -18721,7 +18720,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{name}/refresh` | POST | `refresh_server` | src/tessellate/api/routes_mcp_servers.py:52 |
 | `/{name}/tools` | PUT | `switch_tools` | src/tessellate/api/routes_mcp_servers.py:57 |
 | `/{promise_id}` | POST | `set_state` | src/tessellate/api/routes_promises.py:47 |
-| `/{reminder_id}` | DELETE | `delete_reminder` | src/tessellate/api/routes_reminders.py:830 |
+| `/{reminder_id}` | DELETE | `delete_reminder` | src/tessellate/api/routes_reminders.py:832 |
 | `/{reminder_id}` | PUT | `update_reminder` | src/tessellate/api/routes_reminders.py:722 |
 | `/{reminder_id}/brief` | GET | `reminder_brief` | src/tessellate/api/routes_reminder_brief.py:22 |
 | `/{reminder_id}/brief/promises` | GET | `reminder_promises` | src/tessellate/api/routes_reminder_brief.py:48 |
@@ -18730,8 +18729,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{reminder_id}/export.ics` | GET | `export_one_ics` | src/tessellate/api/routes_reminders.py:400 |
 | `/{reminder_id}/notification-act` | POST | `act_from_notification` | src/tessellate/api/routes_reminders.py:806 |
 | `/{reminder_id}/notification-token` | POST | `notification_token` | src/tessellate/api/routes_reminders.py:789 |
-| `/{reminder_id}/purge` | DELETE | `purge_reminder` | src/tessellate/api/routes_reminders.py:846 |
-| `/{reminder_id}/restore` | POST | `restore_reminder` | src/tessellate/api/routes_reminders.py:839 |
+| `/{reminder_id}/purge` | DELETE | `purge_reminder` | src/tessellate/api/routes_reminders.py:848 |
+| `/{reminder_id}/restore` | POST | `restore_reminder` | src/tessellate/api/routes_reminders.py:841 |
 | `/{run_id}` | DELETE | `remove_run` | src/tessellate/api/routes_activity_runs.py:71 |
 | `/{run_id}` | PUT | `keep_run` | src/tessellate/api/routes_activity_runs.py:58 |
 | `/{session_id}/audio` | POST | `audio` | src/tessellate/api/routes_captions.py:127 |
@@ -34211,18 +34210,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `calendar_links` | src/tessellate/api/routes_reminders.py:408 |
 | `complete_reminder` | src/tessellate/api/routes_reminders.py:759 |
 | `create_reminder` | src/tessellate/api/routes_reminders.py:532 |
-| `delete_reminder` | src/tessellate/api/routes_reminders.py:831 |
+| `delete_reminder` | src/tessellate/api/routes_reminders.py:833 |
 | `export_ics` | src/tessellate/api/routes_reminders.py:393 |
 | `export_one_ics` | src/tessellate/api/routes_reminders.py:401 |
 | `import_ics` | src/tessellate/api/routes_reminders.py:464 |
 | `list_reminders` | src/tessellate/api/routes_reminders.py:494 |
 | `magic_add_reminder` | src/tessellate/api/routes_reminders.py:622 |
 | `notification_token` | src/tessellate/api/routes_reminders.py:790 |
-| `purge_reminder` | src/tessellate/api/routes_reminders.py:847 |
+| `purge_reminder` | src/tessellate/api/routes_reminders.py:849 |
 | `read_when` | src/tessellate/api/routes_reminders.py:570 |
 | `reminder_counts` | src/tessellate/api/routes_reminders.py:250 |
 | `reminders_due` | src/tessellate/api/routes_reminders.py:292 |
-| `restore_reminder` | src/tessellate/api/routes_reminders.py:840 |
+| `restore_reminder` | src/tessellate/api/routes_reminders.py:842 |
 | `suggest_reminder` | src/tessellate/api/routes_reminders.py:594 |
 | `update_reminder` | src/tessellate/api/routes_reminders.py:723 |
 
@@ -41958,7 +41957,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34214)
+## Tests (34216)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -46514,7 +46513,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_tasks_promises_2903.py | 6 |
 | tests/test_tasks_tools_l1007.py | 8 |
 | tests/test_tasks_view.py | 10 |
-| tests/test_tasksthree_1222.py | 9 |
+| tests/test_tasksthree_1222.py | 11 |
 | tests/test_taxonomy_context.py | 4 |
 | tests/test_taxonomy_pack.py | 64 |
 | tests/test_template_dialog_from_map.py | 2 |

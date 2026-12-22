@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 28 | 1 | 5 | 60 | 29 |
-| all | 0 | 55 | 7 | 7 | 232 | 62 |
+| general | 0 | 29 | 1 | 5 | 60 | 30 |
+| all | 0 | 56 | 7 | 7 | 232 | 63 |
 
 ## Dispatch
 
@@ -107,7 +107,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-world-class-1024** `world-class` blocked-hardware, M: Evaluate Kokoro-82M via kokoro-onnx as a second natural read-aloud voice. From BACKLOG audit 2026-12-19, BL-world-class-plan-68, area chat-ai, impact 2. Evidence: docs/ARCHITECTURE.md:1842 says no code yet; grep of src for kokoro finds nothing; not in LEDGER Blocked (worker g2bleft 2026-12-20): needs the kokoro-onnx model download and a listening comparison with Piper on real hardware; not available to a worker. Checked 2026-12-21 (w-hw-world): No Kokoro code yet and quality is judged by ear; not runnable here.
 
 ## general
-- [ ] **L-general-3252** `general` open, S: Done pressed on a system notification does not tick the reminder's task in its note. From hunt-daily 2026-12-22. Evidence: src/tessellate/api/routes_reminders.py act_from_notification: ungated scoped-token route that answers without reading the note Owner, 2026-12-22: go with the recommendation (yes, tick the task too, without the route answering with the note's words).
 - [ ] **L-general-3131** `general` open, S: Timeline feed at the shared page width on wide screens. From audit 1222 b3. Evidence: 2560x1440: feed rows run x40 to x2510; 00-tokens-shell.css gives the non-table Timeline no --content-max on purpose (L-ui-modernisation-479 capped only the table) Owner, 2026-12-22: go with the recommendation (yes, the shared page width).
 - [ ] **L-general-3210** `general` open, L: Keep the notes list on the device between starts: every start reads every note's first 300 characters again, because audit 1028 K12 bars note text from a browser cache; a copy encrypted with a key the server gives only after unlock would keep that rule. From hub 13 speed worker, 2026-12-22. Evidence: frontend/js/notes-list-load.js:225, src/tessellate/core/security.py:637; 345 KB of 390 KB at a start on 2,000 notes, every start Owner, 2026-12-22: go with the recommendation (yes, a copy encrypted with a key the server gives only after unlock; security review before merge).
 - [ ] **L-general-3170** `general` open, S: A board card shows a private note's words while the vault is open, live and in the board's picture export: mask it as Private note, or keep the board as one of the note's own places. From w-private-1222. Evidence: frontend/js/whiteboard.js:906 fills a card from allEntries, whiteboard-export.js:522 the exported one; 1 of 1 private card readable on an open board Owner, 2026-12-22: go with the recommendation (mask it as Private note on the board and in the export, unlocked or not).
@@ -136,6 +135,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3193** `general` open, M: Importing a large .zip shows no progress and no Stop: one request for the whole file, unlike the import from another app. From w-sync-1222. Evidence: src/tessellate/api/routes_settings_transfer.py:680, 1,000 notes 15.5 s
 - [ ] **L-general-3130** `general` open, M: Forgotten notes as one daily dashboard card (Keep, Link, Not again), and drop the rail group. From audit 1222 b2. Evidence: connections.js already filters linked ids; dashboard has Rediscover; dashboard was under redesign
 - [ ] **L-general-3132** `general` open, S: Zoomed layouts: Notes sidebar width in rem and a taller chat message area. From audit 1222 b3. Evidence: 720x450 and 200% text: Notes sidebar stays 260px so category names cut; chat message area 96px high. Quick access labels already wrap
+- [ ] **L-general-3400** `general` open, S: An open page keeps a note's task unticked after a reminder ticks it (in-app Done, chat or notification). From w-tasksthree 2026-12-22. Evidence: Chromium 1440x900: /reminders/{id}/complete or notification-act, then the Notes tab: the card's box stays unticked until reload; reminders-changed from sw.js only reloads reminders
+- [ ] **L-general-3401** `general` open, S: Chat's complete_reminder ends a repeating reminder instead of moving it to its next time. From w-tasksthree 2026-12-22. Evidence: src/tessellate/ai/tools/tool_write.py _complete_reminder sets reminder.done with no look at reminder.recurring; the app's Done calls reminder_repo.complete, which rolls it on
 
 ## Owner calls
 

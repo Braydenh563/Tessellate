@@ -531,7 +531,6 @@ def _complete_reminder(session: Session, args: dict) -> dict:
         )
         session.commit()
         from tessellate.api.routes_note_tasks import task_of_reminder
-
         task_of_reminder(session, reminder)  # the task on its note follows, as in the app
     return {
         "id": reminder.id,

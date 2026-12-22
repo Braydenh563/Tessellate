@@ -702,13 +702,6 @@ function scheduleNotesRail(browse) {
   notesRailTimer = setTimeout(renderNotesRail, 120);
 }
 
-//: **A jump opens the column before it scrolls** (L-general-2951): opened by the timer, the list narrowed under a
-//: card already scrolled to, and the gallery's two columns for four left it above the window.
-function notesRailNow() {
-  clearTimeout(notesRailTimer);
-  renderNotesRail();
-}
-
 function notesRailWanted() {
   if (!notesRailWide.matches || notesRailHiddenByChoice()) return null;
   if ((prefs.get("activeTab", null) || "dashboard") !== "notes") return null;

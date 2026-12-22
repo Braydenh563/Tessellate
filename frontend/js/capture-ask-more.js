@@ -352,7 +352,8 @@ async function flashEntry(id, { terms = [] } = {}) {
   } finally {
     noteEngine.jumpId = null;
   }
-  notesRailNow();
+  //: The column first: opened by its timer it narrowed the list under a card already scrolled to (L-general-2951).
+  renderNotesRail();
   whenRowStill(id, (card) => {
     if (!card) {
       //: Not a note after all (audit 1031 N48): the address goes back to the list rather than naming a dead id, and the last "Showing note" line leaves the live region.
