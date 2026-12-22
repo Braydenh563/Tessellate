@@ -36,7 +36,7 @@ from tessellate.ai import recognise
 from tessellate.ai import recognise_questions
 from tessellate.core import clock
 from tessellate.core.lazyre import lazy_compile
-from tessellate.search.query_habits import IS_DERIVED, private_notice, read_shouted
+from tessellate.search.query_habits import IS_DERIVED, names_a_number, private_notice, read_shouted
 
 #: **How much of a question anything reads** (audit 1031 AI9, HR7): the one
 #: number the search, the warm, the finder routes, the next-question route and the
@@ -380,8 +380,8 @@ def _take_groups(text: str) -> tuple[str, list[str]]:
     wanted: list[str] = []
 
     def take(match: re.Match) -> str:
-        raw = match.group(1) if match.group(1) is not None else match.group(2)
-        wanted.extend(name for name in _split_values(raw) if name not in wanted)
+        named = _split_values(match.group(2)) if match.group(2) else [match.group(1).strip()]  # a quoted comma is the name's
+        wanted.extend(name for name in named if name and name not in wanted)
         return " "
 
     return _GROUP.sub(take, text), wanted
@@ -770,13 +770,12 @@ _OWN_THOUGHT = lazy_compile(
 )
 
 
-def search_terms(text: str) -> list[str]:
+def search_terms(text: str, *, numbers: bool = False) -> list[str]:
     """The words worth matching on, in the order they were typed.
 
-    Single characters and stopwords are dropped. If that leaves nothing, the
-    caller gets an empty list rather than a match against everything: an
-    all-stopword query ("how do I") has no keywords in it, and inventing some
-    from the raw words is how a search box answers with the whole notebook.
+    Single characters and stopwords are dropped, and an empty list is never a
+    match against everything. `numbers` keeps the digit of "week 2": only the
+    search asks, since the composer scores and picks sentences by these words.
     """
     #: "pull up my uni notes": the command is not a word to find ("up" is in a
     #: dozen notes); only at the start, so "look up" inside a subject stays.
@@ -788,10 +787,11 @@ def search_terms(text: str) -> list[str]:
     #: keeps its "re", which the composer's sentence lengths count (test_select_score_paths).
     words = [(m.group(), plain[m.end():m.end() + 1] == "-") for m in re.finditer(r"\w+", plain)]
     #: "Note 7" names a note by its title: the digit after "note" is a term though it is one character (L-general-469).
+    said = [word for word, _prefix in words]
     terms = [
         w
         for at, (w, prefix) in enumerate(words)
-        if (len(w) > 1 or (w.isdigit() and at and words[at - 1][0] in ("note", "notes")))
+        if (len(w) > 1 or names_a_number(said, at, STOPWORDS, numbers))
         and (w not in STOPWORDS or (prefix and w in CONTRACTION_PIECES))
     ]
     #: "what do I know about Lisbon": "about" introduces the subject and is not

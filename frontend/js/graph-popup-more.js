@@ -406,8 +406,8 @@ async function graphSuggestLinks(entry) {
   const strip = document.createElement("div");
   strip.className = "entry-links graph-popup-suggest";
   strip.setAttribute("aria-label", "Suggested links");
-  const again = () => loadEntries().catch(() => {}).then(() => renderGraph());
-  for (const other of fresh.slice(0, 5)) strip.appendChild(similarNoteRow(entry, other, again));
+  const again = (id) => refreshEntries([entry.id, id]).catch(() => {}).then(() => renderGraph());
+  for (const other of fresh.slice(0, 5)) strip.appendChild(similarNoteRow(entry, other, () => again(other.id)));
   body.append(strip);
   strip.scrollIntoView({ block: "nearest" });
 }
@@ -539,7 +539,7 @@ function graphPopupActionList(entry) {
       title: "Remind me about this note",
       run: async () => {
         if (!(await closeGraphPopup())) return;
-        switchTab("reminders"); revealReminderMore();
+        await switchTab("reminders"); revealReminderMore();
         $("reminder-text").value = entry.is_private ? "Follow up on a private note" : `Follow up: ${stripFrontmatter(entry.content).trim().slice(0, 60)}`;
         setDue(defaultDueValue()); // keeps the visible date/time fields in step
         $("reminder-text").focus();
@@ -643,15 +643,15 @@ try {
 //: The keyboard stays on the map: Esc, or Close from inside the popup, used to leave focus on <body> (audit 1029 G19).
 async function closeGraphPopup(returnFocus = false) {
   if (!(await graphPopupMayLeave())) return false;
-  const held = returnFocus || $("graph-popup").contains(document.activeElement);
+  const held = returnFocus || $("graph-popup").contains(document.activeElement), shown = graphPopupId;
   graphPopupId = null;
   graphLate.popupDragged = false;
   graphLate.sheetFull = false;
   if (typeof gcTab !== "undefined" && gcTab.canvas) gcRequestDraw(gcTab);
   $("graph-popup").classList.add("hidden");
   $("graph-popup").classList.remove("graph-popup-away");
-  //: A popup opened from the keyboard hands the keyboard back to its note (L-graph-40):
-  //: cleared first, the map's focus handler fell back to the first note in the payload.
+  //: The keyboard goes back to the popup's note (L-graph-40): cleared first, the map's focus handler took the first note in the payload.
+  graphKeyboardId ??= shown; //: opened with the pointer: the note it was showing
   const resume = graphKeyboardId;
   clearGraphKeyboardFocus();
   if (held && resume !== null) graphKeyboardId = resume;
@@ -763,7 +763,7 @@ async function saveGraphPopup() {
       graphPopupClean = { content, tags: tagsText, hash: saved.content_hash };
       syncGraphPopupSave();
     }
-    await loadEntries().catch(() => {});
+    await refreshEntries([id]).catch(() => {});
     renderGraph(); // content/tags may change what the map shows
     setTimeout(() => {
       if (graphPopupId === id) closeGraphPopup();

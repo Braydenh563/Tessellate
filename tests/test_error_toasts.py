@@ -289,6 +289,9 @@ FAULTS = {
     'whiteboard-format.js': {
         'err?.message || "The picture could not be saved to the Library."': 'the Save to Library request failed (the server gave no message)',
     },
+    'kept-numbers.js': {
+        'voiceLine("failed", "read the numbers in your notes")': 'the numbers request failed',
+    },
     'entity-page.js': {
         'voiceLine("failed", "load the people and things in your notes")': 'the entities request failed',
     },
@@ -313,7 +316,7 @@ FAULTS = {
     'chat-turn-after.js': {
         'voiceLine("failed", "save this chat turn")': 'saving a chat turn failed after the model answered: lost data',
     },
-    'chat-attach.js': {
+    'chat-undo.js': {
         'voiceLine("failed", "delete this chat")': 'delete request failed',
     },
     'whiteboard-pdf.js': {
@@ -329,14 +332,12 @@ FAULTS = {
         'voiceLine("failed", "open that version")': 'fetching a saved version failed',
     },
     'documents-export-ops.js': {
+        'voiceLine("failed", "open that document", "the one on screen is unchanged")': 'fetching a document failed (audit 1028 D35); the editor keeps the one it had',
         '"Replace in every document could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         '"The export could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'documents-export.js': {
         '"The Word writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
-    },
-    'documents-surface.js': {
-        'voiceLine("failed", "open that document", "the one on screen is unchanged")': 'fetching a document failed (audit 1028 D35); the editor keeps the one it had',
     },
     'documents-md-actions.js': {
         'voiceLine("failed", "upload that picture", "add its address by hand")': 'the picture upload to the media store failed (audit 1028 U10)',

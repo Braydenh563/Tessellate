@@ -45,7 +45,10 @@
     return lines;
   }
 
-  function wbSvgText(lines, x, y, { fontSize = 13, fill = "#1f2430", lineHeight, fontFamily = "sans-serif", fontWeight, fontStyle } = {}) {
+  //: The face the board is written in, so a picture of it is in the same one.
+  const wbSvgFace = () => (typeof document === "undefined" ? "" : getComputedStyle(document.body).fontFamily) || "sans-serif";
+
+  function wbSvgText(lines, x, y, { fontSize = 13, fill = "#1f2430", lineHeight, fontFamily = wbSvgFace(), fontWeight, fontStyle } = {}) {
     const dy = lineHeight || fontSize + 3;
     const tspans = lines
       .map((l, i) => `<tspan x="${x}" dy="${i === 0 ? 0 : dy}">${wbSvgEscape(l)}</tspan>`)
@@ -114,7 +117,27 @@
         }
       });
     });
-    return `${rects.join("")}<text font-family="sans-serif" font-size="${fontSize}" fill="${fill}">${spans.join("")}</text>`;
+    return `${rects.join("")}<text font-family="${wbSvgEscape(wbSvgFace())}" font-size="${fontSize}" fill="${fill}">${spans.join("")}</text>`;
+  }
+
+  //: A text box's or sticky's words: where the screen put each line, else the rough wrap.
+  function wbSvgBoxWords(el, obj, fill) {
+    const { content = "", md, pad = 10 } = obj.data;
+    const fontSize = obj.data.font_size || 16;
+    if (new RegExp(MD_RUN.source).test(content) || (md && wbFmtState.textMore?.hasScripts(content))) {
+      return wbSvgRunLines(content, {
+        x: pad, y: fontSize + pad - 2, maxWidth: obj.width - 2 * pad, maxLines: 20,
+        fontSize, fill, lineHeight: fontSize * 1.25, charWidth: fontSize * 0.55,
+      });
+    }
+    const lines = wbFmtState.textMore?.screenLines(el);
+    if (!lines) {
+      const rough = wbSvgWrapLines(content, obj.width - 2 * pad, 20, fontSize * 0.55);
+      return wbSvgText(rough, pad, fontSize + pad - 2, { fontSize, fill, lineHeight: fontSize * 1.25 });
+    }
+    return lines
+      .map((l) => wbSvgText([l.text], l.left, l.top + l.height * 0.79, { fontSize: l.size, fill, fontWeight: l.weight, fontStyle: l.slant }))
+      .join("");
   }
 
   //: **An export is painted in the colours on screen** (the owner, 2026-09-24:
@@ -452,7 +475,7 @@
         return {
           ink: textEl ? wbExportColour(getComputedStyle(textEl).color) : null,
           backdrop: wbSvgBoxBackdrop(el, obj.data, obj.width, obj.height),
-          fold: wbSvgStickyFold(el, obj.width, obj.height),
+          fold: wbSvgStickyFold(el, obj.width, obj.height), words: (fill) => wbSvgBoxWords(el, obj, fill),
         };
       },
       //: A table's cells, as markup.
@@ -748,23 +771,10 @@
             `dominant-baseline="central">${wbSvgEscape(obj.data.content || "")}</text>`
         );
       } else if (obj.kind === "text") {
-        const fontSize = obj.data.font_size || 16;
-        const pad = obj.data.pad ?? 10;
-        const lines = wbSvgWrapLines(obj.data.content || "", obj.width - 2 * pad, 20, fontSize * 0.55);
         //: A text box with no colour of its own writes in the theme's ink, which
         //: is near-white on a dark board: read it off the box, as above.
         const paper = look.text(obj);
-        parts.push(paper.backdrop);
-        parts.push(paper.fold);
-        const inkFill = obj.data.color || paper.ink || "#1f2430";
-        parts.push(
-          new RegExp(MD_RUN.source).test(obj.data.content || "") || (obj.data.md && wbFmtState.textMore?.hasScripts(obj.data.content))
-            ? wbSvgRunLines(obj.data.content, {
-                x: pad, y: fontSize + pad - 2, maxWidth: obj.width - 2 * pad, maxLines: 20,
-                fontSize, fill: inkFill, lineHeight: fontSize * 1.25, charWidth: fontSize * 0.55,
-              })
-            : wbSvgText(lines, pad, fontSize + pad - 2, { fontSize, fill: inkFill, lineHeight: fontSize * 1.25 })
-        );
+        parts.push(paper.backdrop, paper.fold, paper.words(obj.data.color || paper.ink || "#1f2430"));
       } else if (obj.kind === "table") {
         parts.push(look.table(obj));
       }

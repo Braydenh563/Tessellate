@@ -33,6 +33,7 @@ from tessellate.ai import recognise_questions
 from tessellate.ai import when as when_words
 from tessellate.core import clock, text_memo
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import NOT_ABBREVIATED
 
 _WEEKDAY_WORDS = frozenset("monday tuesday wednesday thursday friday saturday sunday mon tue tues wed thu thur thurs fri sat sun".split())
 
@@ -173,7 +174,7 @@ _NOT_NAMES = frozenset(
 )
 _HEADING = lazy_compile(r"^\s{0,3}#{1,6}\s+")
 _ITEM = lazy_compile(r"^(\s*(?:[-*+]|\d{1,3}[.)])\s+)(\[([ xX])\]\s+)?")
-_SPLIT = lazy_compile(r"([.!?][\"”’)]?)\s+(?=[\"“‘(]?[A-Z0-9])")
+_SPLIT = lazy_compile(r"([.!?]" + NOT_ABBREVIATED + r"[\"”’)]?)\s+(?=[\"“‘(]?[A-Z0-9])")
 _PICTURES_HEAD = "[Pictures in this note"
 _JOKE = lazy_compile(r"\bjoke\b|\bpunchline\b", re.I)
 

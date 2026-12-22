@@ -15,13 +15,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
-from urllib.parse import urlsplit
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import tools, toolwords
+from tessellate.ai import agent_outbound, tools
 from tessellate.ai.agent_policy import (
-    _OUTBOUND_TOOLS,
     _RECOVERY_HINTS,
     _WRITE_TOOLS,
     MAX_PARKED_CONFIRMS,
@@ -32,7 +30,6 @@ from tessellate.ai.agent_policy import (
 )
 from tessellate.ai.agent_turn import (
     AWAITING_CONFIRMATION,
-    _cleared_page,
     _copies_what_was_read,
     _TurnPlan,
     _TurnState,
@@ -146,8 +143,8 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
     at destructive calls is where this app should be least willing to keep up."""
     if c.spec is None:
         return None
-    outside = c.state.tainted and parks_when_tainted(c.name) and not _cleared_page(c.state, c.name, c.arguments)
-    if not (tools.needs_confirm(c.name, c.arguments, c.state.approved) or outside or _unasked_web(c)):
+    outside = c.state.tainted and parks_when_tainted(c.name) and not agent_outbound.cleared_page(c.state, c.name, c.arguments)
+    if not (tools.needs_confirm(c.name, c.arguments, c.state.approved) or outside or agent_outbound.unasked_send(c.state, c.name, c.arguments)):
         return None
     if (whole := all_it_names(c.session, c.state, c.name, c.arguments, plan_now) or exact_act_instead(c.session, c.state, c.name, plan_now)) is not None:
         return whole
@@ -184,28 +181,7 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
     #: "why" is the person's own typed words (L-world-class-181), never the assembled prompt: that holds
     #: note text and outside text, and a clipped page could write the line that approves its own request.
     #: `tainted` and `outbound` keep the page from offering or pressing "Allow always" (L-chat-352).
-    return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": arguments, "label": label, "removes": bool(c.spec and c.spec.destructive), "why": c.state.why, "unasked": _unasked(c.state.why), "tainted": bool(outside), "outbound": c.name in _OUTBOUND_TOOLS}]
-
-
-def _unasked(why: str) -> bool:
-    """The person's typed words ask for no change, so a write card is the model's own idea (L-chat-818)."""
-    return bool(why) and not toolwords.asks_change(why)
-
-
-def _unasked_web(c: _Call) -> bool:
-    """L-chat-527: no question words leave the machine unless the person's own message this turn asks for the web.
-    A follow-up such as "what about Zotero" after a web turn parks its search for a card; a skill step or a
-    run the person started (no typed `why`, or `approved`) already chose its tools."""
-    if c.name in ("read_url", "browser_open"):
-        return _unasked_query(c)
-    return c.name == "web_search" and bool(c.state.why) and not c.state.approved and not toolwords.asks_web(c.state.asked)
-
-
-def _unasked_query(c: _Call) -> bool:
-    """L-general-2204: an address with a query string the person did not type carries the model's own words out
-    like a search does, so it waits for a card; one they typed, or one a page this turn already showed, does not."""
-    query = urlsplit(str(c.arguments.get("url") or "")).query
-    return bool(query and c.state.why) and not c.state.approved and query not in (c.state.asked or "") and not _cleared_page(c.state, c.name, c.arguments)
+    return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": arguments, "label": label, "removes": bool(c.spec and c.spec.destructive), "why": c.state.why, "tainted": bool(outside), **agent_outbound.said_on_card(c.state, c.name, arguments)}]
 
 
 def _audit_parked(c: _Call) -> None:

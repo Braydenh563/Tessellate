@@ -4,7 +4,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_ADD_ALPHA, gcAdditionHolds, gcAutoFitDone, gcCachedPositions, gcDupTitles, gcEnsureCanvas, gcHubSpokeMin, gcIsNote, gcLegendEdgeKey, gcLegendSizeKey, gcLinkKindHidden, gcMarkLeaving, gcPruneSimilarity, gcRadius, gcReadTokens, gcRenderFilterChips, gcRequestDraw, gcResize, gcRuleKey, gcRuleScale, gcSelectionChanged, gcSetAutoFitDone, gcShape, gcSimilarityCutoff, gcSpawnWorker, gcStartWorker, gcStop, gcTab, gcTreeFrameNodes, gcTweenFromPrior, gcWorkerParams, gcWorldFor, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphSyncTimeSlider } = GC;
+  const { GC_ADD_ALPHA, gcAdditionHolds, gcAutoFitDone, gcCachedPositions, gcDupTitles, gcEnsureCanvas, gcForceReturn, gcHubSpokeMin, gcIsNote, gcLegendEdgeKey, gcLegendSizeKey, gcLinkKindHidden, gcMarkLeaving, gcPruneSimilarity, gcRadius, gcReadTokens, gcRenderFilterChips, gcRequestDraw, gcResize, gcRuleKey, gcRuleScale, gcSelectionChanged, gcSetAutoFitDone, gcShape, gcSimilarityCutoff, gcSpawnWorker, gcStartWorker, gcStop, gcTab, gcTreeFrameNodes, gcTweenFromPrior, gcWorkerParams, gcWorldFor, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphSyncTimeSlider } = GC;
 
   // --- the render ------------------------------------------------------------------
 
@@ -200,6 +200,57 @@ function gcKeepStraight(s, nodes) {
     }
   };
 
+  //: What each note is drawn as: its links, size, colour, cluster and whether it is a hub.
+  function gcDressNodes(s, nodes, visibleEdges, adj) {
+    //: **A dot's size counts the notebook's links, not the lines drawn**
+    //: (INBOX 1300 C37, the owner on the treemap: "the nodes are all the same
+    //: size, should they be different??"). A treemap draws no lines, so every
+    //: note counted 0 and drew at 5px. The other layouts draw their links (a
+    //: tree also draws its filing), so they keep the drawn count.
+    const linkDegree = new Map();
+    if (s.tree && s.tree.treemap) {
+      for (const edge of visibleEdges) {
+        for (const end of [edge.source, edge.target]) {
+          const id = end && end.id != null ? end.id : end;
+          linkDegree.set(id, (linkDegree.get(id) || 0) + 1);
+        }
+      }
+    }
+    const degreeOf = (node) => (linkDegree.size ? linkDegree.get(node.id) || 0 : (adj.get(node.id) || { size: 0 }).size);
+    let maxDegree = 0;
+    for (const node of nodes) if (!node.isGroup) maxDegree = Math.max(maxDegree, degreeOf(node));
+    //: Which category's cluster a note stands in, in the Clusters shape; null
+    //: otherwise. Read by `gcBowPoint` and the line pass: a line between
+    //: clusters is straight and quiet. `_straight`: every line is drawn
+    //: straight, in every shape but Organic (INBOX 693, the owner: curved lines
+    //: crossing "through the middle of the hub"; the worker's `clearCurve`).
+    const [shape, mapTopic] = [s.tree ? null : gcShape(s), gcMapTopics(s.tree)];
+    for (const node of nodes) {
+      node._links = degreeOf(node);
+      node.r = gcRadius(node, node._links, maxDegree);
+      //: A treemap cell is only so big: the dot stays inside it.
+      if (node.cell) node.r = Math.min(node.r, Math.max(2.5, Math.min(node.cell.w, node.cell.h) * 0.36));
+      node.colour = s.colourOf(node);
+      node._cluster = shape === "clusters" ? node.category || "" : null;
+      //: Which category a note stands in for the quiet bridge (`gcEdgeLook`), in every Force shape, not
+      //: only Clusters (INBOX 1300 C41); on the Map of meaning its group (L-graph-86, `gcLineGrid`).
+      node._bridgeCat = gcBridgeCat(s, node, mapTopic);
+      node._straight = Boolean(shape) && shape !== "organic";
+    }
+    const hubMin = gcHubSpokeMin(nodes.filter((node) => !node.isGroup).map((node) => node._links));
+    for (const node of nodes) node._hub = !s.tree && !node.isGroup && node._links >= hubMin;
+  }
+
+  //: Glided back to where the map was, framed on where it is going.
+  function gcGlideBack(s, nodes, prior, frame) {
+    if (frame) {
+      s.fittedOnce = true;
+      gcSetAutoFitDone(s, true);
+      fitGraphToView(s.svg, s.zoom, nodes, s.dims.w, s.dims.h);
+    }
+    gcTweenFromPrior(s, nodes, prior);
+  }
+
   async function renderGraphCanvas(s = gcTab) {
     const visit = renderGraphCanvas.visit; // asked by the tab show alone (`renderGraph`), consumed by this render
     renderGraphCanvas.visit = false;
@@ -282,7 +333,7 @@ function gcKeepStraight(s, nodes) {
     graphMinimapShown(data.nodes.length > 0);
 
     const colour = categoryDotColour;
-    const clusterColour = d3.scaleOrdinal(graphCalmScheme());
+    const clusterColour = d3.scaleOrdinal(graphFarApartScheme());
     const colourMode = graphColourMode();
     graphStructure = colourMode === "cluster" || colourMode === "topic"
       ? await apiJson(`/graph/structure${colourMode === "topic" ? "?topics=1" : ""}`).catch(() => null)
@@ -388,7 +439,10 @@ function gcKeepStraight(s, nodes) {
     if (focusing && !s.focusAt && prior.size) {
       s.focusAt = Object.fromEntries([...prior].filter(([, at]) => Number.isFinite(at.x) && Number.isFinite(at.y)));
     }
-    const back = !focusing && s.focusAt && prior.size ? s.focusAt : null;
+    //: And coming back to Force from another layout or shape, the same way (`gcForceReturn`).
+    const returning = gcForceReturn(s, prior);
+    const drawn = { kind: s.layoutKind, shape: s.tree ? null : gcShape(s) };
+    const back = !focusing && s.focusAt && prior.size ? s.focusAt : returning?.at || null;
     if (!focusing) s.focusAt = null;
     const viewPositions =
       graphPendingViewPositions || back || (s.layoutKind === "force" && !prior.size ? gcCachedPositions(s) : null);
@@ -410,7 +464,7 @@ function gcKeepStraight(s, nodes) {
     const nodes = s.tree
       ? s.tree.nodes
       : visibleNodes.map((n) => {
-          const was = prior.get(n.id);
+          const was = returning ? null : prior.get(n.id);
           const built = was && Number.isFinite(was.x) ? { ...n, ...was } : { ...n };
           const saved = viewPositions && viewPositions[n.id];
           if (saved) {
@@ -430,43 +484,7 @@ function gcKeepStraight(s, nodes) {
     if (sequence !== s.renderSeq) return;
     //: Built aside and handed to `s` with the nodes below, so a hover between the tasks reads one map.
     const { byId, adj } = gcIndex(nodes, edges, s.tree?.tess?.near);
-    //: **A dot's size counts the notebook's links, not the lines drawn**
-    //: (INBOX 1300 C37, the owner on the treemap: "the nodes are all the same
-    //: size, should they be different??"). A treemap draws no lines, so every
-    //: note counted 0 and drew at 5px. The other layouts draw their links (a
-    //: tree also draws its filing), so they keep the drawn count.
-    const linkDegree = new Map();
-    if (s.tree && s.tree.treemap) {
-      for (const edge of visibleEdges) {
-        for (const end of [edge.source, edge.target]) {
-          const id = end && end.id != null ? end.id : end;
-          linkDegree.set(id, (linkDegree.get(id) || 0) + 1);
-        }
-      }
-    }
-    const degreeOf = (node) => (linkDegree.size ? linkDegree.get(node.id) || 0 : (adj.get(node.id) || { size: 0 }).size);
-    let maxDegree = 0;
-    for (const node of nodes) if (!node.isGroup) maxDegree = Math.max(maxDegree, degreeOf(node));
-    //: Which category's cluster a note stands in, in the Clusters shape; null
-    //: otherwise. Read by `gcBowPoint` and the line pass: a line between
-    //: clusters is straight and quiet. `_straight`: every line is drawn
-    //: straight, in every shape but Organic (INBOX 693, the owner: curved lines
-    //: crossing "through the middle of the hub"; the worker's `clearCurve`).
-    const [shape, mapTopic] = [s.tree ? null : gcShape(s), gcMapTopics(s.tree)];
-    for (const node of nodes) {
-      node._links = degreeOf(node);
-      node.r = gcRadius(node, node._links, maxDegree);
-      //: A treemap cell is only so big: the dot stays inside it.
-      if (node.cell) node.r = Math.min(node.r, Math.max(2.5, Math.min(node.cell.w, node.cell.h) * 0.36));
-      node.colour = s.colourOf(node);
-      node._cluster = shape === "clusters" ? node.category || "" : null;
-      //: Which category a note stands in for the quiet bridge (`gcEdgeLook`), in every Force shape, not
-      //: only Clusters (INBOX 1300 C41); on the Map of meaning its group (L-graph-86, `gcLineGrid`).
-      node._bridgeCat = gcBridgeCat(s, node, mapTopic);
-      node._straight = Boolean(shape) && shape !== "organic";
-    }
-    const hubMin = gcHubSpokeMin(nodes.filter((node) => !node.isGroup).map((node) => node._links));
-    for (const node of nodes) node._hub = !s.tree && !node.isGroup && node._links >= hubMin;
+    gcDressNodes(s, nodes, visibleEdges, adj);
     //: Seeded on the indexes built aside (`gcSeedBesideNeighbours` reads only `adj` and `byId`).
     if (!s.tree) gcSeedSpiral({ adj, byId }, nodes, width, height);
     await gcYield();
@@ -485,6 +503,7 @@ function gcKeepStraight(s, nodes) {
     gcMarkLeaving(s, graphNodesRef, nodes);
     s.epoch += 1;
     s.nodes = nodes;
+    s.drawn = drawn;
     gcKeepStraight(s, nodes);
     s.edges = edges;
     graphNodesRef = nodes;
@@ -523,9 +542,10 @@ function gcKeepStraight(s, nodes) {
         addition: Boolean(heldForAdd),
         //: Every note is where the last layout left it: see the hold in
         //: `gcStartWorker`. A saved view's own seeding is its own decision.
-        holdIfSettled: !viewPositions && visibleNodes.every((n) => Number.isFinite(prior.get(n.id)?.x)),
+        holdIfSettled: !viewPositions && !returning && visibleNodes.every((n) => Number.isFinite(prior.get(n.id)?.x)),
       });
       if (fromCache && !unplacedByView && reframe) gcFrameSaved(s, nodes);
+      if (returning?.at) gcGlideBack(s, nodes, prior, reframe && !unplacedByView);
     }
     await gcYield();
     if (sequence !== s.renderSeq) return;

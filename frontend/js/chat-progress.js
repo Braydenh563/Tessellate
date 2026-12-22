@@ -208,7 +208,6 @@
       { passive: false }
     );
   }
-  window.wheelScrollsHorizontally = wheelScrollsHorizontally;
 
   // Trackpads send small deltaX values along with deltaY when scrolling vertically.
   // If a dropdown lacks horizontal scroll, browsers often ignore `overscroll-behavior` 

@@ -237,6 +237,7 @@
 
     async function showDocument(item, name, attachmentId) {
       resetDocumentView();
+      const { showing } = lb;
       let noPages = false; // a PDF whose pages can't be drawn: the package is missing
 
       // A native Tessellate document (the Documents list) or a real Attachment
@@ -268,7 +269,7 @@
         if (!hasPages) lb.setZoom(1);
         setLabel(lb.docBody, "ph:spin Reading…");
         const payload = await documentText(item, textUrl);
-        if (lb.items[lb.index] !== item) return;
+        if (showing !== lb.showing) return;
         if (!payload) {
           lb.docBody.textContent = "";
           emptyStage("This file can't be previewed here. Download it to open it in another app.");
@@ -371,10 +372,11 @@
         } catch {
           info = null;
         }
+        if (showing !== lb.showing) return;
         //: A locked PDF asks for its password once a visit (L-world-class-133);
         //: once it opens, the server keeps it in memory and never asks again.
         if (info?.locked) info = await askPdfPassword(infoUrl.replace("/pdf-info", "/pdf-unlock"));
-        if (lb.items[lb.index] !== item) return;
+        if (showing !== lb.showing) return;
         if (info && info.available && info.pages > 0) {
           lb.docBody.classList.add("hidden");
           //: The identity the OCR workspace needs, built here because this is
@@ -436,14 +438,18 @@
       }
       await loadExtractedText();
       //: Its text shows without the package, so the pages are offered above it; with no text the empty stage already asks.
-      if (noPages && lb.lightboxExtractedText && lb.items[lb.index] === item) extraNoticeMount(lb.doc, "pdfpages");
+      if (noPages && lb.lightboxExtractedText && showing === lb.showing) extraNoticeMount(lb.doc, "pdfpages");
     }
 
     async function show(i) {
       lb.index = (i + lb.items.length) % lb.items.length;
       const item = lb.items[lb.index];
+      //: Each showing is its own: one overtaken draws nothing more, also when the arrows came back to the same file,
+      //: whose pages were then drawn twice.
+      const showing = (lb.showing = {});
       // `getUrl` may answer with a string or a promise: wrapped first, so `.catch` is there either way.
       const rawUrl = await Promise.resolve(item.getUrl()).catch(() => "");
+      if (showing !== lb.showing) return;
       const name = (/\/media\/([^/?#]+)/.exec(rawUrl || "") || [])[1] || "";
       const looksLikeImage =
         lb.IMAGE_SUFFIXES.test(item.filename || "") || lb.IMAGE_SUFFIXES.test(name);
@@ -456,8 +462,6 @@
       const played = !item.kind && PLAYED.test(item.filename || name);
       const isDocument = !played && Boolean(item.kind || attachmentId || (name && !looksLikeImage));
       resetFile(!played && !isDocument);
-      const label = item.filename || (item.kind ? "Document preview" : "Image preview");
-      lb.overlay.setAttribute("aria-label", label);
       if (played) {
         lightboxPlayer(lb, item, rawUrl);
       } else if (isDocument) {
@@ -467,7 +471,7 @@
       } else if (!(await showPicture(item, rawUrl))) {
         return;
       }
-      if (lb.items[lb.index] !== item) return;
+      if (showing !== lb.showing) return;
       lb.renderInfo(item, true);
       syncDock();
       lb.hydrate(item, true);
@@ -475,6 +479,7 @@
 
     //: False when another file was asked for while this one was decoding: the answer is no longer about the screen.
     async function showPicture(item, rawUrl) {
+      const { showing } = lb;
       lb.showZoomControls(true);
       lb.img.alt = item.filename || "";
       lb.img.src = rawUrl;
@@ -482,7 +487,7 @@
         () => true,
         () => false
       );
-      if (lb.items[lb.index] !== item) return false;
+      if (showing !== lb.showing) return false;
       lb.img.classList.toggle("hidden", !ok);
       lb.broken.classList.toggle("hidden", ok);
       if (!ok) {
@@ -497,6 +502,7 @@
     //: Per file: the title and count, the filmstrip's current tile, what the
     //: top bar can offer for this kind of file.
     function syncChrome(item) {
+      lb.overlay.setAttribute("aria-label", item.filename || (item.kind ? "Document preview" : "Image preview"));
       lb.syncTitle(item);
       lb.syncFilmstrip();
       lb.stageWrap.classList.toggle("lightbox-paged", lb.items.length > 1);

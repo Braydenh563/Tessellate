@@ -96,26 +96,22 @@
     const verdict = $("privacy-verdict");
     verdict.classList.toggle("notice-warn", warn);
     setLabel(verdict, `${icon} ${words}`);
-    //: `.linklike` (DESIGN.md's recipe for a word made clickable in prose):
-    //: the status named a record with no way to it (INBOX 431). Jumps to the
-    //: list rather than repeating its facts; `privacy-range-note` states
-    //: those once already.
+    //: `.linklike` (DESIGN.md's recipe for a word made clickable in prose): the status named a record with no way to it
+    //: (INBOX 431). Jumps to the list rather than repeating its facts; `privacy-range-note` states those once already.
     const all = (ledger ? receipt.ledger?.destinations : receipt.destinations) || [];
     const jump = document.createElement("button");
     jump.type = "button";
     jump.className = "linklike";
     jump.textContent = "See the full list";
-    //: `openSettingsModal`'s own deep-link path (this section is already
-    //: open, so it only scrolls and rings `flashRevealed`, the same cue
-    //: every catalogue row lands with, INBOX 430).
+    //: `openSettingsModal`'s own deep-link path (this section is already open, so it only scrolls and rings
+    //: `flashRevealed`, the same cue every catalogue row lands with, INBOX 430).
     jump.addEventListener("click", () => openSettingsModal("privacy", "privacy-destinations"));
     if (all.length) verdict.append(" ", jump); // an empty list has nothing to jump to
     for (const button of document.querySelectorAll("#privacy-range [data-range]")) {
       const on = button.dataset.range === privacyRange;
       button.setAttribute("aria-pressed", String(on));
-      //: `.active` too: the `.seg` recipe draws its chosen segment from the
-      //: class (03-dashboard-widgets.css), so with aria-pressed alone neither
-      //: looked chosen (the owner, INBOX 430).
+      //: `.active` too: the `.seg` recipe draws its chosen segment from the class (03-dashboard-widgets.css), so with
+      //: aria-pressed alone neither looked chosen (the owner, INBOX 430).
       button.classList.toggle("active", on);
     }
     const since = ledger ? receipt.ledger?.since : receipt.watching_since;
@@ -514,6 +510,8 @@
 
   async function backupNow() {
     const status = $("backup-status");
+    const button = $("backup-now");
+    button.disabled = true;
     try {
       const made = await apiJson("/backups", { method: "POST" });
       status.textContent = `Saved ${made.name}.`;
@@ -521,6 +519,7 @@
     } catch (error) {
       status.textContent = error.message;
     }
+    button.disabled = false;
   }
 
   async function importDirectory() {
@@ -543,11 +542,10 @@
     }
   }
 
-  //: The way back from a one-step import (INBOX 464 (18)): choosing the files
-  //: starts it, so the toast offers Undo, which moves exactly the notes it made
-  //: (the ids both endpoints return) to the recycle bin, restorable from there.
-  //: What an import did, in one line: made, skipped as already here, failed
-  //: (the files or notes it could not read). Said even when nothing was made.
+  //: The way back from a one-step import (INBOX 464 (18)): choosing the files starts it, so the toast offers Undo, which
+  //: moves exactly the notes it made (the ids both endpoints return) to the recycle bin, restorable from there. What an
+  //: import did, in one line: made, skipped as already here, failed (the files or notes it could not read). Said even when
+  //: nothing was made.
   function importSummary(result) {
     const made = result.imported ?? (result.ids || []).length;
     //: An empty file is left out, not a failure: the status line beside this names it.
@@ -576,9 +574,8 @@
       loadEntries().catch(() => {});
       return done;
     };
-    //: Rule 1.8: the import is one entry on the undo stack (the bar, Ctrl+Z,
-    //: the history menu) and the toast's Undo is that entry. Undo bins exactly
-    //: the notes it made; redo takes them back out of the bin.
+    //: Rule 1.8: the import is one entry on the undo stack (the bar, Ctrl+Z, the history menu) and the toast's Undo is that
+    //: entry. Undo bins exactly the notes it made; redo takes them back out of the bin.
     const binThem = async () => {
       const binned = await each((id) => apiJson(`/entries/${id}`, { method: "DELETE", silent: true }));
       if (status) status.textContent = `Undone: ${binned} imported note${binned === 1 ? "" : "s"} moved to the bin.`;
@@ -590,11 +587,11 @@
     offerUndo(`Imported ${nounCount(n, "note")}`, importSummary(result), binThem, restoreThem);
   }
 
-  //: The files to send, or null when the person closed the preview. The rows
-  //: are read here (the first 400 characters of each), since a markdown file
-  //: has nothing the server knows that the browser does not.
-  async function markdownPreview(files, status) {
-    if (!(await ensureModule("appImport"))) return files;
+  //: What to send, `{files, exclude}`, or null when the preview was closed. A loose file's row is read here, from its
+  //: first 400 characters; a zip's come from the server (`inside`), and those unticked go along as `exclude`.
+  async function markdownPreview(files, status, zips, inside, skipped) {
+    if (!(await ensureModule("appImport"))) return { files, exclude: [] };
+    files = files.filter((file) => !zips.includes(file));
     const shown = files.slice(0, 1000);
     const rows = await Promise.all(shown.map(async (file, at) => {
       const name = (file.webkitRelativePath || file.name).replace(/\.(md|markdown|txt)$/i, "");
@@ -604,69 +601,74 @@
       const body = heading ? text.slice(heading[0].length) : text;
       return { key: String(at), title: heading ? heading[1].trim() : name.split("/").pop(), snippet: body.replace(/\s+/g, " ").trim().slice(0, 140), already: false };
     }));
-    const left = await importPreview({ label: "your files", rows, more: files.length - shown.length });
-    if (left === null) {
-      status.textContent = "Nothing was imported.";
+    if (!rows.length && !inside.notes.length) {
+      status.textContent = `No notes to import. ${[skipped, ...inside.skipped.slice(0, 5)].filter(Boolean).join("; ")}`;
       return null;
     }
+    const left = await importPreview({ label: "your files", rows: [...rows, ...inside.notes], more: files.length - shown.length + inside.more, skipped });
+    status.textContent = left ? "" : "Nothing was imported.";
+    if (!left) return null;
     const skip = new Set(left);
-    return files.filter((file, at) => !skip.has(String(at)));
+    return { files: [...files.filter((file, at) => !skip.has(String(at))), ...zips], exclude: left.filter((key) => key.includes("//")) };
+  }
+
+  async function zippedNotes(zips, status, read) {
+    if (!zips.length) return { notes: [], more: 0, skipped: [] };
+    setLabel(status, `ph:spin Reading ${nounCount(zips.length, "zip")}…`);
+    const form = new FormData();
+    for (const zip of zips) form.append("files", zip, zip.webkitRelativePath || zip.name);
+    return (await read(form)).json();
   }
 
   async function importMarkdown(inputId = "import-md-files") {
     const input = $(inputId);
     const status = $("import-md-status");
     if (!input.files.length) {
-      status.textContent =
-        inputId === "import-md-folder"
-          ? "Choose a folder first."
-          : "Choose one or more .md files first.";
+      status.textContent = inputId === "import-md-folder" ? "Choose a folder first." : "Choose .md files, or a .zip of them, first.";
       return;
     }
-    //: The third argument is the filename the server sees; `webkitRelativePath` is the
-    //: only place a folder picker puts the path (`file.name` is the bare name), and
-    //: sending it lets an imported vault keep its tree (`Entry.source_path`) and its
-    //: `[[wiki links]]`. A vault holds far more than markdown (`.obsidian/`, images,
-    //: PDFs); filtering here keeps the request from being mostly "skipped" files.
-    const chosen = [...input.files].filter((file) =>
-      /\.(md|markdown|txt)$/i.test(file.webkitRelativePath || file.name),
-    );
-    if (!chosen.length) {
-      status.textContent = "No markdown files in that folder.";
-      return;
-    }
+    //: The filename sent is `webkitRelativePath`, the only place a folder picker puts the path, so an imported vault keeps
+    //: its tree (`Entry.source_path`) and its `[[wiki links]]`. What cannot come in (`.obsidian/`, images, PDFs) is left out
+    //: here, by app-import.js's test and words; without it (a failed load) the names alone are checked.
+    const { chosen, skipped } = (await ensureModule("appImport"))
+      ? await pickedMarkdown([...input.files])
+      : { chosen: [...input.files].filter((file) => /\.(md|markdown|txt|zip)$/i.test(file.name)), skipped: "" };
     input.value = "";
-    //: The preview step (INBOX 1520, S36): each file's name and first words, a
-    //: tick on each; the files left unticked are never sent.
-    const keep = await markdownPreview(chosen, status);
-    if (!keep) return;
-    //: One request takes at most this many files (`MAX_IMPORT_FILES`; the multipart
-    //: reader refuses a thousand), so a folder of thousands goes in batches and
-    //: the counts are added up (L979: 5,000 files came back "did not work").
-    const IMPORT_MARKDOWN_BATCH = 500;
-    const total = { imported: 0, already: 0, skipped: [], ids: [] };
+    if (!chosen.length) {
+      status.textContent = `No notes to import. ${skipped}`;
+      return;
+    }
+    //: The preview step (INBOX 1520, S36): a tick on each file; those left unticked are never sent.
+    const zips = chosen.filter((file) => /\.zip$/i.test(file.name));
+    const total = { imported: 0, already: 0, binned: 0, skipped: [], ids: [] };
     try {
+      const inside = await zippedNotes(zips, status, (form) => api.upload("/import/markdown/preview", form));
+      const ticked = await markdownPreview(chosen, status, zips, inside, skipped);
+      if (!ticked) return;
+      const { files: keep, exclude } = ticked;
+      //: One request takes at most this many files (`MAX_IMPORT_FILES`), so thousands go in batches (L979).
+      const IMPORT_MARKDOWN_BATCH = 500;
       for (let at = 0; at < keep.length; at += IMPORT_MARKDOWN_BATCH) {
         const form = new FormData();
         for (const file of keep.slice(at, at + IMPORT_MARKDOWN_BATCH)) {
           form.append("files", file, file.webkitRelativePath || file.name);
         }
+        if (exclude.length) form.append("exclude", JSON.stringify(exclude));
         setLabel(status, `ph:spin Importing ${nounCount(keep.length, "file")}…` + (at ? ` ${at} done` : ""));
-        // `api.upload` (F5): the multipart type from the browser, and
-        // X-Workspace-ID, without which the notes land in the default space.
-        const response = await api.upload("/import/markdown", form).catch(() => {
-          throw new Error("The import did not work. Check the file and try again.");
-        });
-        const part = await response.json();
+        // `api.upload` (F5) sends X-Workspace-ID, without which the notes land in the default space.
+        const part = await (await api.upload("/import/markdown", form)).json();
         total.imported += part.imported;
         total.already += part.already || 0;
+        total.binned += part.binned || 0;
         total.skipped.push(...part.skipped);
         total.ids.push(...part.ids);
       }
       status.textContent =
         `Imported ${nounCount(total.imported, "note")}.` +
+        (total.binned ? ` ${total.binned} went to the bin, where ${total.binned === 1 ? "it was" : "they were"} when exported.` : "") +
         //: Passed over because the same file and text are already a note.
         (total.already ? ` ${total.already} already in your notebook, left as they are.` : "") +
+        (skipped ? ` ${skipped}` : "") +
         (total.skipped.length ? ` Skipped: ${total.skipped.slice(0, 20).join("; ")}${total.skipped.length > 20 ? ` and ${total.skipped.length - 20} more` : ""}` : "");
       undoImport(total, status);
       loadEntries().catch(() => {});
@@ -677,10 +679,9 @@
     }
   }
 
-  // §37G: a document (PDF/Word/slide deck) becomes one or more notes, via the
-  // markitdown extra: the same "Import" pattern as importMarkdown above, one
-  // file at a time rather than several, since a document commonly becomes
-  // several notes on its own (one per chapter or slide).
+  // §37G: a document (PDF/Word/slide deck) becomes one or more notes, via the markitdown extra: the same "Import" pattern
+  // as importMarkdown above, one file at a time rather than several, since a document commonly becomes several notes on its
+  // own (one per chapter or slide).
   async function importDocument() {
     const input = $("import-document-file");
     const status = $("import-document-status");
@@ -810,10 +811,9 @@
     if ($("dismissed-toggle")?.getAttribute("aria-expanded") === "true") $("dismissed-toggle").dispatchEvent(new Event("dismissed-refresh"));
   }
 
-  //: **The dismissed suggestions, one row each** (wc3-1110): what was said no to, and
-  //: Restore (the row-actions recipe), which offers just that one again. Its Undo is
-  //: the Clear all route's, so toast, status bar and Recent changes agree. A long
-  //: list filters by typing. Wrapped whole: nothing here joins the shared scope.
+  //: **The dismissed suggestions, one row each** (wc3-1110): what was said no to, and Restore (the row-actions recipe),
+  //: which offers just that one again. Its Undo is the Clear all route's, so toast, status bar and Recent changes agree. A
+  //: long list filters by typing. Wrapped whole: nothing here joins the shared scope.
   (() => {
     async function renderDismissedList() {
       const list = $("dismissed-list");
@@ -875,28 +875,20 @@
     SURFACES.wire("dismissed-toggle", "dismissed-refresh", renderDismissedList);
   })();
 
-  const DISMISSED_KIND_WORDS = {
-    dismiss_merge: ["name merge", "name merges"],
-    dismiss_link_type: ["link type", "link types"],
-    dismiss_link: ["link", "links"],
-    dismiss_tension: ["contradiction", "contradictions"],
-    dismiss_resurface: ["old note", "old notes"],
-    dismiss_insight: ["insight", "insights"],
-  };
+  dismissedWords.kinds = { dismiss_merge: "name merge", dismiss_link_type: "link type", dismiss_link: "link", dismiss_tension: "contradiction", dismiss_resurface: "old note", dismiss_insight: "insight" };
 
   function dismissedWords(dismissed) {
     const parts = Object.entries(dismissed.by_kind || {}).map(([kind, n]) => {
-      const [one, many] = DISMISSED_KIND_WORDS[kind] || [kind, kind];
-      return settingsClearCount(n, one, many);
+      const one = dismissedWords.kinds[kind];
+      return settingsClearCount(n, one || kind, one ? `${one}s` : kind);
     });
     if (dismissed.tension_pairs) parts.push(settingsClearCount(dismissed.tension_pairs, "contradiction pair", "contradiction pairs"));
     if (dismissed.note_tags) parts.push(settingsClearCount(dismissed.note_tags, "tag turned down on a note", "tags turned down on notes"));
     return parts.join(", ");
   }
 
-  //: **A clear is a change that can be taken back** (decision c): it is kept in
-  //: Recent changes with what it removed (`settingsHistoryAdd`), and its toast's
-  //: Undo is that same entry's, so the toast, the list and the status bar's Undo
+  //: **A clear is a change that can be taken back** (decision c): it is kept in Recent changes with what it removed
+  //: (`settingsHistoryAdd`), and its toast's Undo is that same entry's, so the toast, the list and the status bar's Undo
   //: agree. `data` is what the way back needs, small enough to keep.
   function settingsClearDone(change, message) {
     change.at = Date.now();
@@ -970,14 +962,12 @@
 
 
   // --- Settings, Data: "Recent changes" (Brief 86, decision c) -------------------
-  // Every Settings change and clear is kept with its way back (owner, 2026-10-11).
-  // The last twenty (`SETTINGS_HISTORY_MAX`), newest first, on this device, each
-  // `{id, at, kind, label, changes, data, undone}`. The eager half is status.js
-  // (`noteSettingChange`, called from every `/preferences` answer and every look
-  // key in ai-tools.js); this half keeps the list, paints it, applies Undo or Redo.
-  // Kinds: "prefs" (PUT /preferences), "look" (browser-side appearance key),
-  // "recents", "dismissed", "guide". A change that cannot be reversed is listed
-  // without a button and says so.
+  // Every Settings change and clear is kept with its way back (owner, 2026-10-11). The last twenty
+  // (`SETTINGS_HISTORY_MAX`), newest first, on this device, each `{id, at, kind, label, changes, data, undone}`. The eager
+  // half is status.js (`noteSettingChange`, called from every `/preferences` answer and every look key in ai-tools.js);
+  // this half keeps the list, paints it, applies Undo or Redo. Kinds: "prefs" (PUT /preferences), "look" (browser-side
+  // appearance key), "recents", "dismissed", "guide". A change that cannot be reversed is listed without a button and says
+  // so.
 
   //: Not a change the person made (a mirrored copy, a counter), or not one to keep.
   const SETTINGS_HISTORY_SKIP = new Set(["ui_state", "settings_history", "word_tune"]); //: word_tune: learned while typing, not a choice
@@ -1000,6 +990,26 @@
     return words.charAt(0).toUpperCase() + words.slice(1);
   }
 
+  const settingItemKey = (item) => (item && typeof item === "object" ? String(item.name ?? JSON.stringify(item)) : String(item));
+  //: The value to write so that `change` stands on `side` again; undefined unsets the key. A list gets back only what the
+  //: change itself added, took out or edited: whole, undoing one skill's delete dropped every skill made since.
+  function settingSide(change, side) {
+    const whole = side === "old" && change.unset ? undefined : change[side];
+    const [from, back, now] = [change[side === "old" ? "new" : "old"] ?? [], whole ?? [], prefsCache?.[change.key]];
+    if (![from, back, now].every(Array.isArray)) return whole;
+    const was = new Map(from.map((item) => [settingItemKey(item), JSON.stringify(item)]));
+    const stays = new Set(back.map(settingItemKey));
+    const returned = back.filter((item) => was.get(settingItemKey(item)) !== JSON.stringify(item));
+    const next = now.filter((item) => stays.has(settingItemKey(item)) || !was.has(settingItemKey(item)));
+    if (JSON.stringify(now) === JSON.stringify(from) || (!returned.length && from.every((item) => stays.has(settingItemKey(item))))) return whole;
+    for (const item of returned) {
+      const at = next.findIndex((other) => settingItemKey(other) === settingItemKey(item));
+      next.splice(at < 0 ? back.indexOf(item) : at, at < 0 ? 0 : 1, item);
+    }
+    return next;
+  }
+  settingSide.shown = (changes) => (changes.some((c) => c.key === "skills") ? saveSkillList.shown?.() : null);
+
   //: A list setting says what was added or taken out, not how long it was
   //: ("Personas: 0 items to 1 item", HR17). "" when it is not one clear act.
   function settingListWords(change) {
@@ -1007,11 +1017,10 @@
     const next = Array.isArray(change.new) ? change.new : change.new == null ? [] : null;
     if (!old || !next) return "";
     const nameOf = (item) => String(item?.name ?? item?.title ?? item).replace(/[_-]+/g, " ");
-    const keyOf = (item) => (item && typeof item === "object" ? String(item.name ?? JSON.stringify(item)) : String(item));
-    const had = new Set(old.map(keyOf));
-    const has = new Set(next.map(keyOf));
-    const added = next.filter((item) => !had.has(keyOf(item)));
-    const removed = old.filter((item) => !has.has(keyOf(item)));
+    const had = new Set(old.map(settingItemKey));
+    const has = new Set(next.map(settingItemKey));
+    const added = next.filter((item) => !had.has(settingItemKey(item)));
+    const removed = old.filter((item) => !has.has(settingItemKey(item)));
     if (added.length + removed.length !== 1) return "";
     const [item] = added.length ? added : removed;
     const where = settingName(change.key).toLowerCase();
@@ -1157,9 +1166,8 @@
     prefs.setJSON(SETTINGS_HISTORY_KEY, list.slice(0, SETTINGS_HISTORY_MAX));
   }
 
-  //: The entry as it is kept: a way back that was never known or is too big is
-  //: dropped, and the row says "Can't be undone" rather than offering a button
-  //: that would fail.
+  //: The entry as it is kept: a way back that was never known or is too big is dropped, and the row says "Can't be undone"
+  //: rather than offering a button that would fail.
   function settingsHistoryEntry(change) {
     const entry = { ...change, id: change.id || `${change.at}-${Math.random().toString(36).slice(2, 6)}` };
     //: A setting that was never set has no old value to send back: Undo asks the
@@ -1203,10 +1211,9 @@
     return settingsHistoryLoad().find((entry) => entry.id === change.id) || null;
   }
 
-  //: Reapply one side of a change: "old" is Undo, "new" is Redo.
-  //: The dock's own switches (chat mode, Web, mute) are drawn from what they last
-  //: wrote, so an Undo or Redo of one repaints them; every other control is drawn
-  //: from the saved value when its pane opens.
+  //: Reapply one side of a change: "old" is Undo, "new" is Redo. The dock's own switches (chat mode, Web, mute) are drawn
+  //: from what they last wrote, so an Undo or Redo of one repaints them; every other control is drawn from the saved value
+  //: when its pane opens.
   async function settingsHistoryApply(change, side) {
     //: Nested, not shared: only an Undo here repaints the dock (the global-scope ratchet).
     function settingsRepaintDock(body) {
@@ -1230,8 +1237,9 @@
         const body = {};
         const unset = [];
         for (const c of kept.changes) {
-          if (side === "old" && c.unset) unset.push(c.key);
-          else body[c.key] = c[side];
+          const value = settingSide(c, side);
+          if (value === undefined) unset.push(c.key);
+          else body[c.key] = value;
         }
         if (unset.length) body.unset = unset;
         prefsCache = await apiJson("/preferences", { method: "PUT", noHistory: true, body: JSON.stringify(body) });
@@ -1255,9 +1263,8 @@
         if (bgArtOn()) startBgArt();
         else stopBgArt();
         renderAppearance();
-        //: The Undo's own copy to the notebook, sent now and marked, so the
-        //: debounced mirror has nothing left to send. A 2.5 s busy window used to
-        //: cover it and swallowed the next real change too (L-world-class-49).
+        //: The Undo's own copy to the notebook, sent now and marked, so the debounced mirror has nothing left to send. A
+        //: 2.5 s busy window used to cover it and swallowed the next real change too (L-world-class-49).
         clearTimeout(uiStateSaveTimer);
         if (uiStateSeeded) {
           const state = uiStatePayload();
@@ -1288,6 +1295,7 @@
     } finally {
       settingsHistoryBusy = false;
     }
+    await settingSide.shown(kept.changes);
     kept.undone = side === "old";
     if (held) {
       settingsHistoryBigKept.set(kept.id, { changes: kept.changes, data: kept.data });
@@ -1381,10 +1389,9 @@
     list.replaceChildren(...entries.map(settingsHistoryRow));
   }
 
-  //: **The exports folder, as a list in Settings** (INBOX 159). Fed by `GET
-  //: /files/exports`, newest first; each row downloads through `GET
-  //: /files/exports/{name}` with the app's own auth header, since a bare link
-  //: cannot carry the token.
+  //: **The exports folder, as a list in Settings** (INBOX 159). Fed by `GET /files/exports`, newest first; each row
+  //: downloads through `GET /files/exports/{name}` with the app's own auth header, since a bare link cannot carry the
+  //: token.
   async function renderExportsList() {
     const list = $("exports-list");
     const empty = $("exports-empty");

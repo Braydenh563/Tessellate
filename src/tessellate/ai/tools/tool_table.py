@@ -200,6 +200,7 @@ def _save_skill(session: Session, args: dict) -> dict:
 
 #: No description: under `note_id` it only restated the key, 13 times over the schema budget.
 _NOTE_ID = {"type": "integer"}
+_START = {"type": "integer", "description": "Optional: the character to read on from"}
 
 
 TOOLS: dict[str, ToolSpec] = {
@@ -332,10 +333,10 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "get_note",
-            "Read one note in full, by id. search_notes and list_notes give previews only: read it before quoting.",
+            "Read one note by id, before quoting it: search_notes and list_notes give previews. A long one comes in parts.",
             {
                 "type": "object",
-                "properties": {"note_id": _NOTE_ID},
+                "properties": {"note_id": _NOTE_ID, "start": _START},
                 "required": ["note_id"],
             },
             _get_note_tool,
@@ -446,7 +447,7 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "read_file",
-            "One file's caption and the text read from it. Takes `kind` and `id` as search_files gave them. Long text is capped: pass query.",
+            "One file's caption and the text read from it. Takes `kind` and `id` as search_files gave them. Long text comes in parts: pass query or start.",
             {
                 "type": "object",
                 "properties": {
@@ -460,6 +461,7 @@ TOOLS: dict[str, ToolSpec] = {
                         "description": "Optional: a word or phrase to find; returns "
                         "the text around it, not only the start.",
                     },
+                    "start": _START,
                 },
                 "required": ["kind", "file_id"],
             },
@@ -498,7 +500,7 @@ TOOLS: dict[str, ToolSpec] = {
         EDIT_DOCUMENT_SPEC,
         ToolSpec(
             "get_document",
-            "Read one document in full, by id, after list_documents (previews only).",
+            "Read one document by id, after list_documents (previews only). A long one comes in parts.",
             {
                 "type": "object",
                 "properties": {
@@ -508,6 +510,7 @@ TOOLS: dict[str, ToolSpec] = {
                         "description": "Optional: what to look for; returns the "
                         "most relevant paragraphs.",
                     },
+                    "start": _START,
                 },
                 "required": ["document_id"],
             },
@@ -1236,7 +1239,7 @@ TOOLS: dict[str, ToolSpec] = {
                     "due_at": {"type": "string", "description": "An exact ISO date-time"},
                     "note_id": {"type": "integer"},
                     "priority": {"type": "string", "enum": ["low", "normal", "high"]},
-                    "recurring": {"type": "string", "enum": ["none", "daily", "weekly", "monthly"]},
+                    "recurring": {"type": "string", "description": "none, daily, weekly, monthly, or a rule: FREQ=WEEKLY;BYDAY=MO,WE"},
                     "description": {"type": "string", "description": "More detail than the reminder's words, only if the user said it"},
                     "location": {"type": "string", "description": "Where, only if the user said it"},
                     "people": {"type": "array", "items": {"type": "string"}, "description": "Who it involves, only if the user named them"},

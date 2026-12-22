@@ -682,3 +682,7 @@ def act_topic(intent: str) -> dict:
         "badge": {"label": "Chat", "tab": "chat"},
         "body": f"Say it in Chat: “{act.example}”. {act.help}",
     }
+
+
+#: Said when a reminder is asked for with no words and no time; the reply that follows is read as both.
+ASK_WHAT_AND_WHEN = "What should I remind you about, and when? To set a reminder, say “remind me to call Sam on Friday at 9”."

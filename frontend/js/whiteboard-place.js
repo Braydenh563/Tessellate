@@ -430,6 +430,18 @@
       await wbMapDuplicateTopic(topic);
       return;
     }
+    //: Several topics too, each after itself: as loose roots their copies lay over the map with no parent.
+    const topics = wbMapMultiTopics();
+    if (topics) {
+      await wbRecordGesture(async () => {
+        const made = [];
+        for (const one of topics) made.push(await wbMapDuplicateTopic(one));
+        clearWbSelection();
+        for (const copy of made) if (copy) wbMultiSelection.add(wbMultiKey("object", copy.id));
+      });
+      renderWhiteboardNow();
+      return;
+    }
     const copied = wbCopyableSelection();
     if (copied) await wbPlaceCopies(copied, null, 1);
   }

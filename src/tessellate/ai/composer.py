@@ -84,7 +84,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
-from tessellate.ai import act_registry, cite_marks, composer_ack, composer_frame, composer_long, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_topic_switch, composer_open, composer_tables, help_surface, composer_versus, composer_fact_change, grounding, phrasing, realise, question_noise, typo_context, utilities, composer_judge
+from tessellate.ai import act_registry, cite_marks, composer_ack, composer_frame, composer_long, composer_reminder_rank, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_topic_switch, composer_open, composer_tables, help_surface, composer_versus, composer_fact_change, grounding, phrasing, realise, question_noise, typo_context, utilities, composer_judge
 from tessellate.ai import note_recency, recognise as rec
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_ask import _KNOWN, _guessing_recent, _holds, _stem, _newest_answers, _still_recent, _words, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
@@ -203,7 +203,7 @@ def compose(
     `style`: the `communication_style` preference; "briefly" or "in detail" in the question wins.
     """
     composer_overview.read_pool(notes)
-    notes = composer_frame.with_titles(notes)
+    notes = composer_reminder_rank.notes_first(question, composer_frame.with_titles(notes))
     if voice == "help":
         helped = _help_result(question, salt=salt, turn=turn, dialogue=dialogue, previous=previous)
         if helped:

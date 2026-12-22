@@ -16,8 +16,14 @@ not `previewable`), and the one Close file button closed the open tab only.
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
+
 from tests._app_js import index_html_text
 
 from tests._app_js import documents_text
@@ -160,3 +166,106 @@ def test_two_tabs_with_the_same_name_are_numbered_to_the_eye_and_the_reader():
     assert '` (${labels.slice(0, shown.indexOf(id) + 1)' in text.replace("\n", "") or "of ${same.length}" in text
     assert 'tab.setAttribute("aria-label", numbered)' in text
     assert 'tab.removeAttribute("aria-label")' in text
+
+
+def _render_with_focus(held: bool) -> str:
+    """Run the app's `docTabsRender` in node over a small DOM; answers which tab holds the focus after it."""
+    start = TABS.index("  function docTabsRender() {")
+    end = TABS.index("\n  }\n", TABS.index("  function nameTab(", start)) + 5
+    script = (
+        """
+const document = { activeElement: null, createElement: () => node() };
+function node() {
+  const kids = [], n = { dataset: {}, classList: { toggle() {} }, setAttribute() {}, removeAttribute() {}, append: (...k) => kids.push(...k), appendChild: (k) => kids.push(k),
+    replaceChildren() { if (kids.includes(document.activeElement)) document.activeElement = null; kids.length = 0; }, contains: (k) => k !== null && kids.includes(k),
+    querySelector: () => ({ getBoundingClientRect: () => ({ left: 0, right: 0 }) }), getBoundingClientRect: () => ({ left: 0, right: 100 }), scrollLeft: 0, focus() { document.activeElement = n; }, kids };
+  return n;
+}
+const row = node(), strip = node();
+const $ = (id) => (id === "doc-tabs-row" ? row : strip);
+let docs = [{ id: 1 }, { id: 2 }], currentDoc = { id: 1 }, blankOpen = false;
+const read = () => [1, 2], write = () => {}, labelOf = (id) => "d" + id;
+"""
+        + TABS[start:end]
+        + f"\ndocTabsRender();\nif ({json.dumps(held)}) strip.kids[0].focus();\n"
+        + "currentDoc = { id: 2 };\ndocTabsRender();\nconsole.log(document.activeElement ? document.activeElement.dataset.docId : 'none');\n"
+    )
+    result = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    return result.stdout.strip()
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_arrows_keep_the_focus_in_the_strip_and_a_plain_open_does_not_take_it() -> None:
+    """An arrow opens the tab it lands on, which redrew the strip under the focus: the second arrow, and Delete, went nowhere."""
+    assert _render_with_focus(True) == "2"
+    assert _render_with_focus(False) == "none"
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_rename_or_a_delete_of_another_document_reaches_its_tab() -> None:
+    """Renamed from its row's menu a document kept its old name on the tab, and a deleted one kept a tab that opened
+    nothing, until some document was next opened. The whole file runs here; an unchanged list redraws no tab."""
+    script = (
+        """
+const heard = {};
+const observeSize = () => {};
+const node = () => {
+  const n = { getBoundingClientRect: () => ({ left: 0, right: 0 }), children: [], dataset: {}, textContent: "", classList: { toggle() {}, remove() {}, add() {} }, setAttribute() {}, removeAttribute() {}, addEventListener() {}, focus() {},
+    append(...k) { n.children.push(...k); }, appendChild(k) { n.children.push(k); }, replaceChildren() { n.children.length = 0; }, contains: () => false,
+    querySelector: (s) => n.children.find((k) => k.className === s.slice(1)) || node() };
+  return n;
+};
+globalThis.document = { activeElement: null, createElement: node, addEventListener: (name, run) => (heard[name] = run) };
+globalThis.window = globalThis;
+const boxes = {};
+globalThis.$ = (id) => (boxes[id] ||= Object.assign(node(), { value: "Open one" }));
+const store = { "doc-tabs": "[1,2,3]" };
+globalThis.prefs = { json: (k) => JSON.parse(store[k]), set: (k, v) => (store[k] = v) };
+globalThis.docs = [{ id: 1, title: "One" }, { id: 2, title: "Two" }, { id: 3, title: "Open one" }];
+globalThis.currentDoc = docs[2];
+"""
+        + TABS
+        + """
+const names = () => boxes["doc-tabs"].children.map((t) => t.children[0].textContent);
+heard["doc-shown"]({ detail: currentDoc });
+const out = [names()];
+const first = boxes["doc-tabs"].children[0];
+heard["docs-listed"]();
+out.push(boxes["doc-tabs"].children[0] === first);
+docs = docs.map((d) => (d.id === 1 ? { ...d, title: "Uno" } : d));
+heard["docs-listed"]();
+out.push(names());
+docs = docs.filter((d) => d.id !== 2);
+heard["docs-listed"]();
+out.push(names());
+console.log(JSON.stringify(out));
+"""
+    )
+    result = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr[-900:]
+    assert json.loads(result.stdout) == [["One", "Two", "Open one"], True, ["Uno", "Two", "Open one"], ["Uno", "Open one"]]
+    listed = DOCS[DOCS.index("function renderDocList() {") :]
+    assert 'new Event("docs-listed")' in listed[: listed.index("\n}\n")]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_open_documents_tab_is_scrolled_into_the_strip():
+    """Bug hunt 2026-12-22: at 1024 and 390 the open document's tab stood past the strip's edge, so the strip named every
+    file but the one being written; opened from the list it was hidden the same way."""
+    start = TABS.index("  const openTabInView = {")
+    job = TABS[start : TABS.index("\n  };\n", start) + 5]
+    script = (
+        "const tab = { x: 0, getBoundingClientRect: () => ({ left: tab.x - strip.scrollLeft, right: tab.x + 60 - strip.scrollLeft }) };"
+        "const strip = { scrollLeft: 0, getBoundingClientRect: () => ({ left: 0, right: 100 }), querySelector: () => tab };"
+        "const $ = () => strip;"
+        + job
+        + "const at = (x, from) => { tab.x = x; strip.scrollLeft = from; openTabInView.write(openTabInView.read()); return strip.scrollLeft; };"
+        "console.log(JSON.stringify([at(200, 0), at(0, 160), at(20, 0)]));"
+    )
+    ran = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert ran.returncode == 0, ran.stderr
+    assert json.loads(ran.stdout) == [160, 0, 0], "past the right edge, past the left, and already in view"
+    assert "observeSize(strip, openTabInView);" in TABS, "a narrower window looks again"
+    render = TABS[TABS.index("function docTabsRender() {") :]
+    assert "openTabInView.write(openTabInView.read());" in render[: render.index("\n  }\n")]

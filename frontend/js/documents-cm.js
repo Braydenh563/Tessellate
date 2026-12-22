@@ -884,7 +884,7 @@
             if (formula !== null) {
               ranges.push(Decoration.replace({ widget: new DocTableResultWidget(cls, formula, row.cells[c].trim()) }).range(span.from, span.to));
             } else if (span.to > span.from) {
-              record.cells.push(Decoration.mark({ class: cls }).range(span.from, span.to));
+              const pad = row.cells[c].search(/^ +[^ ]/) + 1; hide(span.from, span.from + pad); record.cells.push(Decoration.mark({ class: cls }).range(span.from + pad, span.to)); // the padding space, drawn, indents only the first line
             } else {
               ranges.push(Decoration.widget({ widget: new DocTableCellWidget(cls) }).range(span.from));
             }

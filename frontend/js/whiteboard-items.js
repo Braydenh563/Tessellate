@@ -813,7 +813,7 @@
         //: the root moved the board 0px). The middle button is the pan from
         //: anywhere, which is what `wbZoomFilter` promises.
         if (event.button || wbIsSecondTouch(event)) return false;
-        if (WB_BRUSH_TOOLS.has(window.currentTool) || window.currentTool === "lasso") return false;
+        if (wbToolTakesDrag()) return false;
         if (event.target.closest(
           ".wb-resize-handle, .wb-rotate-handle, .wb-object-grip"
           + ", .wb-map-resize-grip"
@@ -853,7 +853,7 @@
     return d3.drag()
       // The grip sits inside the box it moves, see `wbStableDragContainer`.
       .container(wbStableDragContainer(".wb-object"))
-      .filter((event) => !wbIsSecondTouch(event) && !event.button && !WB_BRUSH_TOOLS.has(window.currentTool) && window.currentTool !== "lasso")
+      .filter((event) => !wbIsSecondTouch(event) && !event.button && !wbToolTakesDrag())
       .on("start", function (event, d) {
         event.sourceEvent.stopPropagation();
         objDragStart.call(this, event, d);
@@ -873,7 +873,7 @@
         //: From where the gesture began rather than frame on frame, like the
         //: card's resize: a proportion held with Shift is a proportion of the
         //: box you took hold of, and a per-frame delta has no memory of it.
-        d._resizeStart = { x: d.x, y: d.y, w: d.width, h: d.height, dx: 0, dy: 0 };
+        d._resizeStart = { x: d.x, y: d.y, w: d.width, h: d.height, turn: d.rotation || 0, dx: 0, dy: 0 };
         d._linkedSketches = wbLinkedSketchesFor(d.id, "object");
         d._gesture = wbBeginGesture(() => wbRestoreBox("object", d, d._resizeUndoBefore));
       })
@@ -886,13 +886,13 @@
         const box = wbResizeBox(start, handle, start.dx, start.dy,
           event.sourceEvent.shiftKey || wbKeepsRatio("object", d), event.sourceEvent.altKey, WB_OBJECT_MIN_SIZE);
         let newWidth = box.w, newHeight = box.h, newX = box.x, newY = box.y;
-        if (!event.sourceEvent.shiftKey && !event.sourceEvent.altKey) {
+        if (!start.turn && !event.sourceEvent.shiftKey && !event.sourceEvent.altKey) {
           ({ width: newWidth, height: newHeight } = wbGuidedResize("object", d, handle, start, newWidth, newHeight, { off: false }));
           newX = handle.includes("w") ? start.x + start.w - newWidth : start.x;
           newY = handle.includes("n") ? start.y + start.h - newHeight : start.y;
         } else {
-          //: Shift (keep the ratio) and Alt (no guides) skip the guided
-          //: resize, which is what draws the size readout; it shows anyway.
+          //: Shift (keep the ratio), Alt (no guides) and a turned box (no side along a guide)
+          //: skip the guided resize, which is what draws the size readout; it shows anyway.
           wbShowAlignmentGuides([]);
           wbShowSizeReadout({ x: newX, y: newY, w: newWidth, h: newHeight });
         }

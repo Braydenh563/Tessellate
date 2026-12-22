@@ -179,7 +179,10 @@ def _name(members: list[int], bags: list[set[str]], df: dict[str, int]) -> str:
             inside[w] = inside.get(w, 0) + 1
     scored = []
     for w, count in inside.items():
-        if count < 2 or w.isdigit():
+        #: A word over half the notebook says, spread about, is its filler and names no group
+        #: (audit c3: three groups all "attention"); one a group holds most of still names it.
+        filler = df[w] * 2 > len(bags) and count * 4 < df[w] * 3
+        if count < 2 or w.isdigit() or filler:
             continue
         # How much of the group says it, and how much of what says it is the group.
         scored.append((-(count / len(members)) * (count / df[w]) ** 0.5 * math.log(1 + count), w))

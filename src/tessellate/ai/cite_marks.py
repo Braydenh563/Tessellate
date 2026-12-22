@@ -16,6 +16,7 @@ import re
 
 from tessellate.ai.grounding import split_sentences
 from tessellate.ai.composer_read import NoteView, Sentence
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: A mark as the model writes it, with the one space before it. A 1.5B model
 #: also writes `(S1)`, taken only for an id the brief gave, and echoes the
@@ -82,7 +83,7 @@ def rows(answer: str, scrubber: MarkScrubber | None) -> list[dict]:
     for tail, mark in scrubber.cites:
         #: The words since the last sentence end, so a short cited sentence is
         #: not looked for with the end of the one before it.
-        key = re.split(r"(?<=[.!?])\s+", tail)[-1][-24:].strip()
+        key = re.split(SENTENCE_END + r"\s+", tail)[-1][-24:].strip()
         sentence = next((s for s in sentences if key and key in s), None)
         if sentence is None:
             continue

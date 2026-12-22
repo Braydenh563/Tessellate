@@ -52,6 +52,7 @@ def _matching() -> str:
         _const(GRAPH, "graphPhrase")
         + _const(GRAPH, "graphSearch")
         + _function(GRAPH, "graphPreviewLower")
+        + _function(GRAPH, "graphNodeHolds")
         + _function(GRAPH, "graphNodeMatches")
         + _function(GRAPH, "graphSearchFor")
     )

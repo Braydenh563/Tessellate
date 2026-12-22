@@ -55,7 +55,7 @@ def test_a_suggested_link_is_two_chips_a_bar_and_a_reason_on_request():
     assert "link-suggestion-note" in row and "ph-arrows-left-right" in row
     assert "Add a reason" in row and 'reason.classList.add("hidden")' in row
     assert "inboxScoreBar(" in row
-    assert "Link all above 70%" in inbox
+    assert "above 70%`" in inbox
 
 
 def test_the_vault_rekey_has_a_button():

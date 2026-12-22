@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 
 from tessellate.api import paging, reminder_events
 from tessellate.api.downloads import attachment_headers
-from tessellate.api.reminder_calendar import complete_or_refuse, reject_if_off_the_calendar
+from tessellate.api.reminder_calendar import complete_or_refuse, ics_fold, reject_if_off_the_calendar
 from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
 from tessellate.api.schemas import not_blank
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -22,7 +22,8 @@ from urllib.parse import quote, urlencode
 
 from tessellate.ai import adapt_answers_use, recognise as rec
 from tessellate.ai import recognise_reminders, reminder_detail
-from tessellate.core import activity, deps, ics_import, reminder_token
+from tessellate.ai.recognise_repeats import rule_words
+from tessellate.core import activity, deps, ics_import, reminder_token, textdecode
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space
@@ -104,6 +105,9 @@ class ReminderUpdate(DetailEdit):
     #: back to is the old one, which is usually already past (an overdue
     #: reminder is what gets snoozed), so the past-date rule must not refuse it.
     restore: bool = False
+    #: The note it is about: a task moved to another note takes its reminder
+    #: with it (`/note-tasks/{id}/to-note`), and Undo and Redo put it back.
+    entry_id: int | None = None
     #: A snooze, so the hour it was put off teaches the suggested times (L-chat-2238).
     snoozed: bool = False
 
@@ -215,28 +219,7 @@ def _repeat_words(recurring: str) -> str | None:
     """"every 2 weeks", "every last Friday of the month": a stored repeat said back."""
     if not recurring or recurring == "none":
         return None
-    return recurring if recurring in ("daily", "weekly", "monthly") else _rule_words(recurring)
-
-
-_DAY_NAMES = {"MO": "Monday", "TU": "Tuesday", "WE": "Wednesday", "TH": "Thursday", "FR": "Friday", "SA": "Saturday", "SU": "Sunday"}
-_NTH_WORDS = {"-1": "last", "1": "first", "2": "second", "3": "third", "4": "fourth"}
-
-
-def _rule_words(rule: str) -> str:
-    parts = dict(item.split("=", 1) for item in rule.split(";") if "=" in item)
-    unit = {"DAILY": "day", "WEEKLY": "week", "MONTHLY": "month", "YEARLY": "year"}.get(parts.get("FREQ", ""), "time")
-    n = int(parts.get("INTERVAL", 1))
-    byday = parts.get("BYDAY", "")
-    if byday == "MO,TU,WE,TH,FR":
-        return "every weekday"
-    if byday == "SA,SU":
-        return "every weekend"
-    if byday[:1] in "-1234" and byday[-2:] in _DAY_NAMES and len(byday) > 2:
-        return f"every {_NTH_WORDS.get(byday[:-2], byday[:-2])} {_DAY_NAMES[byday[-2:]]} of the month"
-    every = "every other" if n == 2 else f"every {n}" if n > 1 else "every"
-    if byday in _DAY_NAMES:
-        return f"{every} {_DAY_NAMES[byday]}"
-    return f"{every} {unit}{'s' if n > 2 else ''}"
+    return recurring if recurring in ("daily", "weekly", "monthly") else rule_words(recurring)
 
 
 def _existing(session: Session, reminder_id: int):  # noqa: ANN202
@@ -343,24 +326,6 @@ def _ics_text(value: str) -> str:
     )
 
 
-def _ics_fold(line: str) -> str:
-    """One content line, folded at 75 octets with CRLF + space."""
-    out: list[str] = []
-    current = ""
-    size = 0
-    for char in line:
-        width = len(char.encode("utf-8"))
-        # 75 on the first line; continuation lines start with a space, which
-        # counts, so their text gets 74.
-        if size + width > (75 if not out else 74):
-            out.append(current)
-            current, size = "", 0
-        current += char
-        size += width
-    out.append(current)
-    return "\r\n ".join(out) + "\r\n"
-
-
 def _ics_time(value: datetime) -> str:
     moment = value if value.tzinfo else value.replace(tzinfo=timezone.utc)
     return moment.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -419,7 +384,7 @@ def _ics_response(session: Session, reminders: list, filename: str) -> Response:
     for reminder in reminders:
         lines += _ics_event(session, reminder, stamp)
     lines.append("END:VCALENDAR")
-    body = "".join(_ics_fold(line) for line in lines)
+    body = "".join(ics_fold(line) for line in lines)
     return Response(
         content=body.encode("utf-8"),
         media_type="text/calendar; charset=utf-8",
@@ -508,7 +473,7 @@ def import_ics(
     raw = file.file.read(ics_import.MAX_BYTES + 1)
     if len(raw) > ics_import.MAX_BYTES:
         raise HTTPException(status_code=413, detail="That calendar file is over 2 MB. Export only the reminders and try again.")
-    text = raw.decode("utf-8", errors="replace")
+    text = textdecode.decode(raw)[0]
     if "BEGIN:VCALENDAR" not in text.upper():
         raise HTTPException(status_code=422, detail="That is not a calendar (.ics) file.")
     reading = ics_import.read(text, tz_offset_minutes)
@@ -714,6 +679,9 @@ def magic_add_reminder(body: MagicAddBody, session: Session = Depends(get_sessio
         parsed = reminder_parser.parse_reminder(
             body.text, ollama, deps.get_model_manager(), local_now
         )
+    if parsed.get("ask"):
+        #: Two days, two times or a repeat that cannot be kept: asked, nothing saved.
+        raise HTTPException(status_code=422, detail=parsed["ask"])
     parsed["text"] = reminder_parser.worded(parsed["text"])
 
     due_at = parsed["due_at"]
@@ -735,6 +703,13 @@ def magic_add_reminder(body: MagicAddBody, session: Session = Depends(get_sessio
     )
     session.commit()
     return _to_out(session, reminder)
+
+
+def _tick_its_task(session: Session, reminder) -> None:
+    """A reminder that names a task on its note ticks or unticks it (L-general-992)."""
+    from tessellate.api.routes_note_tasks import task_of_reminder
+
+    task_of_reminder(session, reminder)
 
 
 def _move_start(reminder, body: ReminderUpdate) -> None:
@@ -760,6 +735,9 @@ def update_reminder(
     before = (reminder.text, reminder.description)
     if body.text is not None:
         reminder.text = body.text
+    if body.entry_id is not None:
+        deps.get_or_404(session, Entry, body.entry_id, "That note could not be found.")
+        reminder.entry_id, reminder.document_id = body.entry_id, None
     reject_if_off_the_calendar(body.due_at)
     _move_start(reminder, body)
     sent = {name: getattr(body, name) for name in ("kind", "end_at") if name in body.model_fields_set}
@@ -775,10 +753,13 @@ def update_reminder(
         reminder.alert_minutes = body.alert_minutes or None
     for field, value in reminder_detail.stored_edit(body.model_dump(exclude_unset=True)).items():
         setattr(reminder, field, value)
+    was_done = reminder.done
     changed = [n for n, old in zip(("text", "description"), before) if getattr(reminder, n) != old]
     reminders_private.guard(session, reminder, fields=changed)
     reminder_events.apply_done(session, reminder, body.done, tz_offset_minutes, body.snoozed)
     session.commit()
+    if reminder.done != was_done:
+        _tick_its_task(session, reminder)
     return _to_out(session, reminder)
 
 
@@ -808,10 +789,8 @@ def complete_reminder(
     complete_or_refuse(session, reminder, tz_offset_minutes)
     session.commit()
     adapt_answers_use.acted(session, reminder.entry_id, "done", tz_offset_minutes)
-    #: A reminder that names a task on its note ticks it (L-general-992).
-    from tessellate.api.routes_note_tasks import task_of_reminder
-
-    task_of_reminder(session, reminder)
+    if reminder.done:
+        _tick_its_task(session, reminder)
     return {**_to_out(session, reminder), "was_due_at": was}
 
 

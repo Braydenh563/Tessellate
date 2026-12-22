@@ -3,9 +3,11 @@ from them (review of 2026-12-22: a typed word read "Suggested more often: you to
 
 from __future__ import annotations
 
-from tessellate.ai import adapt, adapt_answers, adapt_answers_use, adapt_capture, adapt_pacing, adapt_sources, learning  # noqa: F401
+from tessellate.ai import adapt, adapt_answers, adapt_capture, adapt_pacing, learning
+from tessellate.api import routes_adapt  # noqa: F401  (registers the sources, as the app does)
 from tessellate.core import deps
 from tessellate.core.database import UserPreference, utcnow
+from tests._clock import SUITE_NOW, pin_clock
 
 
 def _whys(session, source_id):
@@ -97,7 +99,8 @@ def test_an_answer_length_the_person_typed_is_one_they_chose(session):
     assert _whys(session, "answers")["style"] == "You chose this."
 
 
-def test_a_pace_the_person_typed_says_so_until_their_answers_move_it(session):
+def test_a_pace_the_person_typed_says_so_until_their_answers_move_it(session, monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
     data_dir = deps.get_config().data_dir
     adapt_pacing.record(data_dir, "tag", "accept", utcnow())
     adapt.edit(session, "pacing", "tag", "0.5")
@@ -106,7 +109,10 @@ def test_a_pace_the_person_typed_says_so_until_their_answers_move_it(session):
     assert _whys(session, "pacing")["tag"] == "From your accepts, dismisses and Less / More presses."
 
 
-def test_a_renamed_default_says_the_person_renamed_it(session):
+def test_a_renamed_default_says_the_person_renamed_it(client, session):
+    #: A default is listed only while a note carries it.
+    for category, tag in (("Work", "standup"), ("Office", "daily")):
+        client.post("/entries", json={"content": f"{category} note", "category": category, "tags": [tag]})
     data_dir = deps.get_config().data_dir
     for _ in range(3):
         adapt_capture.record_filed(data_dir, "Work", ["standup"], utcnow())

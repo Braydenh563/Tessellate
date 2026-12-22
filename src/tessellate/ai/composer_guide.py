@@ -16,6 +16,8 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core.sentence_end import SENTENCE_END
+
 _FRAMED = re.compile(
     r"^(?:how (?:do|does|can|should|would) (?:i|you|we|one|the|a|an|my|\w+s)\b|how to\b|where (?:are|is|do|can|does) |"
     r"what(?:'s| is| are)? (?:the )?(?:keyboard )?(?:shortcut|hotkey)s?\b|what (?:keyboard )?keys? (?:do|does|opens?|for|to|is|are)\b|"
@@ -35,7 +37,7 @@ _FRAME = frozenset(
 _NOTES_COMPARE = re.compile(r"\b(?:my|our)\b.*\b(?:differ|differs|different|difference|compare|versus|vs)\b", re.I)
 _PLACE = re.compile(r"\b(?:Library|menu|filter|tab|Settings|sidebar|panel|bar|button|section|list)\b")
 _KEYS = re.compile(r"\b(?:Ctrl|Cmd|Alt|Shift)\b")
-_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z“\"])")
+_SENTENCE = re.compile(SENTENCE_END + r"\s+(?=[A-Z“\"])")
 _SHOWN = 2
 _LONG = 320
 _SHORT = 90

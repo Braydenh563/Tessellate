@@ -29,7 +29,7 @@ from collections.abc import Callable, Iterator
 from contextvars import ContextVar
 from types import SimpleNamespace
 
-from tessellate.ai import acts, chat_directives
+from tessellate.ai import acts, chat_directives, composer_dialogue
 from tessellate.ai.composer import MAX_PARTS, asked_parts, composer_long
 from tessellate.api import bounds, chat_items
 from tessellate.api.chat_request import ChatTurn, _in_full
@@ -201,13 +201,15 @@ def stream(asked: list[tuple[str, str]], turn: Callable[[str, list[dict]], Itera
     reply = _Reply(len(asked))
     earlier: list[dict] = []
     for i, (said, part) in enumerate(asked[:MAX_PARTS]):
-        carried = earlier[-1:] if _POINTS_BACK.search(part) else []
-        start = len(reply.text)
+        carried = earlier[-1:] if _POINTS_BACK.search(part) or composer_dialogue.composer_carry.names_no_subject(part) else []
+        start, held = len(reply.text), len(reply.held)
         yield from reply.part(i, said, _events(turn(part, carried)))
         #: The first part's sources go out at once, so the page shows them while the rest are answered.
         if i == 0 and (metas := [e for e in reply.held if e.get("type") == "meta"]):
             yield metas[0]
-        earlier.append({"question": said, "answer": reply.text[start:].strip().split("\n", 1)[-1].strip()[:_CARRIED]})
+        #: The part's frame goes with it: "what's the budget" is asked of what the part before was about (audit a1).
+        frame = next((e.get("frame") for e in reversed(reply.held[held:]) if e.get("type") == "frame"), None)
+        earlier.append({**({"frame": frame} if frame else {}), "question": said, "answer": reply.text[start:].strip().split("\n", 1)[-1].strip()[:_CARRIED]})
     yield from reply.close(min(len(asked), MAX_PARTS))
 
 

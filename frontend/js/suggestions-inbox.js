@@ -20,7 +20,7 @@
 
   const INBOX_HELP = [
     "The list at the top picks the kind of suggestion; each row says how many are waiting, as in Links (3).",
-    "Links: pairs worth connecting, with every reason: similar wording, people or things both name, a note both link with, a rare tag both carry. Add a reason before Link, or leave it to Atlas; Link all above 70% links every pair at least that sure, and the More menu beside it has Suggest reasons and Explain your existing links.",
+    "Links: pairs worth connecting, with every reason: similar wording, people or things both name, a note both link with, a rare tag both carry. Add a reason before Link, or leave it to Atlas; Link N above 70% shows when pairs are that sure, and links them all, and the More menu beside it has Suggest reasons and Explain your existing links.",
     "Tensions: Start the review reads likely pairs with your local model and shows the two sides with their dates. Nothing runs until you start it.",
     "Names: \"Sam\" and \"Sam Lee\", or one name spelled two ways. Merge keeps the fuller name and moves every mention; the other name is kept as an alias, so it is never found twice.",
     "Link types: a link whose sentence says \"for example\", \"continues\", \"evidence\", \"contradicts\" or \"background\". Accepting gives the link that type; the graph draws it.",
@@ -32,7 +32,7 @@
 
   let inboxState = null;
 
-  //: "Link all above 70%": the confidence over every reason (`confidence`, or the
+  //: "Link N above 70%": the confidence over every reason (`confidence`, or the
   //: similarity where a pair has no other signal) at which one click links the lot.
   const LINK_ALL_AT = 0.7;
 
@@ -628,8 +628,9 @@
     //: **Every sure one at once** (WORLD_CLASS_PLAN, Placed 2026-09-09 item
     //: 92): the rows at 70% or more, linked through each row's own Link, so a
     //: typed reason and the learning go with each as they would one by one.
+    const sureCount = suggestions.filter((s) => (s.confidence ?? s.similarity ?? 0) >= LINK_ALL_AT).length;
     const linkSure = smallButton(
-      "ph:link Link all above 70%",
+      `ph:link Link ${sureCount} above 70%`,
       "Link every suggestion below that is at least 70% sure, each with its reason; a link can be removed from either note.",
       async () => {
         const sure = rowReasons.filter((r) => r.input.isConnected && (r.s.confidence ?? r.s.similarity ?? 0) >= LINK_ALL_AT);
@@ -648,6 +649,7 @@
     const more = kebabMenu([suggestReasons, backfill], "More ways to fill in reasons");
     const tools = inboxEl("div", "row inbox-tools");
     //: When "Explain your existing links" last ran (INBOX 438); settings.js.
+    linkSure.hidden = !sureCount;
     tools.append(linkSure, more, status);
     list.appendChild(tools);
     for (const s of suggestions) list.appendChild(inboxLinkRow(s, rowReasons));

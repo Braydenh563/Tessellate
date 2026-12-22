@@ -31,12 +31,14 @@ def _run(steps: str) -> dict:
         """
 let currentDoc = { id: 7, title: "Weekly plan" };
 let docs = [currentDoc], text = "", titleValue = "Weekly plan", creatingDocument = null;
+const tabHistory = { stack: [] };
 const docsMadeThisSession = new Set([7]);
 const deleted = [], posted = [];
 function $() { return { value: titleValue, focus() {}, select() {} }; }
 function docText() { return text; }
 const docNextName = () => "Untitled document";
 function renderDocList() {}
+function shutDocListSheet() {}
 function clockOptions() { return {}; }
 function startBlankDocument() { throw new Error("not a blank start"); }
 function loadCaptureDocuments() {}

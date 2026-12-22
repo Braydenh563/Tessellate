@@ -28,7 +28,7 @@ def test_a_click_opens_an_attachment_and_a_document_before_the_notes_only_line()
     assert body.index("gcOpenNodeTarget(node)") < body.index("if (!gcIsNote(node)) return;")
     target = _function("gcOpenNodeTarget")
     assert 'node.type === "attachment"' in target and 'node.type === "document"' in target
-    assert "openLightbox(" in target and "openDocument(" in target
+    assert "openLightbox(" in target and "openDocumentFromNote(" in target
 
 
 def test_the_node_menu_offers_open_for_them_too() -> None:

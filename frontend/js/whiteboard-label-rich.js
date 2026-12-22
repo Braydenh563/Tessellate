@@ -2,7 +2,7 @@
   // whiteboard-label-rich.js: rich words in a drawn shape's label (L-whiteboard-46; WHITEBOARD_PLAN section 2, formatted
   // text). A shape's label stays plain text unless its data says `label_md: true` (the Format panel's Rich text tick);
   // old labels are never read as markdown, so no board migrates. The words are stored as markdown and drawn by the
-  // text box's own renderer (`renderMarkdown`: lists, nested lists by indent, links, bold, italic, code), as a
+  // text box's own renderer (`renderMarkdown`: lists, nested lists, links, bold, italic, code), as a
   // foreignObject over the shape beside the hidden SVG <text>, the way maths is (whiteboard-text-more.js, `mathLabel`).
   // Nothing here builds HTML from the words: `renderMarkdown` makes elements, and `inert` then takes out everything a
   // label has no use for (scripts, frames, pictures, handlers) and lets a link keep only an http, https, mailto or tel
@@ -19,53 +19,6 @@
     const value = String(url ?? "").trim();
     const probe = value.replace(/[\0- \x7f]/g, "");
     return SAFE_LINK.test(probe) ? value : "";
-  }
-
-  //: Pure (node-tested): each list item in the markdown, in order, outside code fences, as `{ line, depth }`. `renderMarkdown`
-  //: draws an indented item flat inside its list, so the label carries the depth itself: a deeper indent than the item
-  //: above opens a level, a shallower one closes back to the level it matches (a tab counts as four spaces).
-  function listEntries(text) {
-    const out = [];
-    const stack = [];
-    let fenced = false;
-    String(text ?? "").split("\n").forEach((line, at) => {
-      if (/^\s*(```|~~~)/.test(line)) {
-        fenced = !fenced;
-        return;
-      }
-      const hit = !fenced && /^([ \t]*)([-*+]|\d{1,9}[.)])\s+\S/.exec(line);
-      if (!hit) {
-        if (!fenced && line.trim() && !/^\s/.test(line)) stack.length = 0;
-        return;
-      }
-      const width = hit[1].replace(/\t/g, "    ").length;
-      while (stack.length && stack[stack.length - 1] > width) stack.pop();
-      if (!stack.length || stack[stack.length - 1] < width) stack.push(width);
-      out.push({ line: at, depth: stack.length - 1 });
-    });
-    return out;
-  }
-
-  const listDepths = (text) => listEntries(text).map((entry) => entry.depth);
-
-  //: Puts each item's depth on the rendered list as a left margin (set through the style object: the CSP refuses a style
-  //: attribute). Each list is matched to the items from its own source line (`data-src-line`), so a list the renderer
-  //: draws differently (inside a quote, say) never shifts the depths of the lists around it.
-  function indentItems(box, text) {
-    const entries = listEntries(text);
-    if (!entries.some((entry) => entry.depth)) return;
-    for (const list of box.querySelectorAll("ul, ol")) {
-      const from = entries.findIndex((entry) => entry.line === Number(list.dataset.srcLine));
-      const items = [...list.children].filter((child) => child.localName === "li");
-      if (from < 0 || from + items.length > entries.length) continue;
-      items.forEach((li, i) => {
-        const depth = entries[from + i].depth;
-        if (depth) {
-          li.dataset.depth = String(depth);
-          li.style.marginLeft = `${depth * 1.2}em`;
-        }
-      });
-    }
   }
 
   const isRich = (parsed) => parsed?.[KEY] === true;
@@ -140,7 +93,6 @@
       renderMarkdown(box, text);
       wbFmtState.textMore?.paintScripts(box);
       inert(box);
-      indentItems(box, text);
       box.__wbSource = text;
     }
     label.style.opacity = "0";
@@ -173,13 +125,19 @@
       }
       if (line.runs.some((run) => run.t.trim()) || line.mark) lines.push(line);
     };
+    const isList = (node) => /^(ul|ol)$/.test(node.localName);
+    const list = (block, depth) => {
+      let n = Number(block.getAttribute("start")) || 1;
+      for (const li of block.children) {
+        const own = li.cloneNode(true);
+        for (const inner of [...own.children].filter(isList)) inner.remove();
+        push(own, { depth, mark: block.localName === "ol" ? `${n++}. ` : "• " });
+        for (const inner of [...li.children].filter(isList)) list(inner, depth + 1);
+      }
+    };
     for (const block of box.children) {
-      if (/^(ul|ol)$/.test(block.localName)) {
-        let n = Number(block.getAttribute("start")) || 1;
-        for (const li of block.children) {
-          if (li.localName === "li") push(li, { depth: Number(li.dataset.depth) || 0, mark: block.localName === "ol" ? `${n++}. ` : "• " });
-        }
-      } else push(block, { depth: 0, mark: "" });
+      if (isList(block)) list(block, 0);
+      else push(block, { depth: 0, mark: "" });
     }
     return lines;
   }
@@ -249,5 +207,5 @@
   WB_SKETCH_RESET_KEYS.push(KEY);
   onSurface("board", bind);
 
-  wbFmtState.richLabel = { cleanHref, isRich, listDepths, indentItems, inert, mark, paint, sync: richSync, linesOf, exportInto, KEY };
+  wbFmtState.richLabel = { cleanHref, isRich, inert, mark, paint, sync: richSync, linesOf, exportInto, KEY };
 })();

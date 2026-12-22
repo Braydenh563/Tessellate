@@ -12,6 +12,7 @@ name and is passed in, so it is defined where it is read.
 from __future__ import annotations
 
 import logging
+from collections import Counter
 from collections.abc import Callable
 from datetime import datetime
 
@@ -31,6 +32,7 @@ from tessellate.core.database import (
     utcnow,
 )
 from tessellate.repo import Invalid, NotFound
+from tessellate.repo.references import like_part
 
 logger = logging.getLogger(__name__)
 
@@ -341,40 +343,102 @@ def created_days(session: Session, in_range: Callable) -> list[datetime]:
 # --- history ---------------------------------------------------------------------
 
 
-def record_revision(
-    session: Session, document: Document, source: str, *, quiet_seconds: int, keep: int
-) -> None:
-    """Snapshot the document as it is *now*, before the caller changes it.
+def titled(session: Session, name: str, *, deleted: bool = False) -> list[Document]:
+    """Non-private documents called `name` (casefolded), live or in the bin."""
+    from tessellate.entry.bin import including_binned
 
-    Coalesced: an edit within `quiet_seconds` of the last unnamed snapshot
-    replaces it, so the history reads as sittings rather than keystrokes; the
-    oldest entries past `keep` are dropped. Never raises: a history that
-    fails to record must not fail the save it was recording.
+    where = Document.deleted_at.is_not(None) if deleted else Document.deleted_at.is_(None)
+    query = (
+        select(Document)
+        .where(where, Document.is_private.is_(False), Document.title.ilike(f"%{like_part(name)}%", escape=LIKE_ESCAPE))
+        .order_by(Document.id)
+    )
+    with including_binned(session):
+        rows = list(session.scalars(query))
+    return [row for row in rows if (row.title or "").strip().lower() == name]
+
+
+def writing(session: Session, like: str) -> list[Document]:
+    """Every document that is neither binned nor private (shelved ones too) whose text matches."""
+    return list(session.scalars(
+        select(Document).where(
+            Document.deleted_at.is_(None), Document.is_private.is_(False),
+            Document.content.ilike(like, escape=LIKE_ESCAPE),
+        ).order_by(Document.id)
+    ))
+
+
+def sealed(session: Session) -> list[Document]:
+    """Private documents that are not in the bin."""
+    return list(session.scalars(select(Document).where(Document.deleted_at.is_(None), Document.is_private.is_(True))))
+
+
+def has_private(session: Session) -> bool:
+    return session.scalar(select(Document.id).where(Document.is_private.is_(True)).limit(1)) is not None
+
+
+#: A save that removes this much of the text is never folded away: at least
+#: `CUT_CHARS`, and either half of the document or `CUT_ALWAYS`.
+CUT_CHARS = 200
+CUT_ALWAYS = 1000
+
+
+def _cuts(old: str, new: str) -> bool:
+    """Whether saving `new` over `old` throws away much of it.
+
+    The smaller of two measures: the stretch between what both ends share
+    (typing in one long paragraph is a tiny stretch) and the lines that are
+    gone (two small edits far apart lose only their own lines).
+    """
+    low, high = 0, min(len(old), len(new))
+    while low < high:
+        mid = (low + high + 1) // 2
+        low, high = (mid, high) if old[low:mid] == new[low:mid] else (low, mid - 1)
+    head, low, high = low, 0, min(len(old), len(new)) - low
+    while low < high:
+        mid = (low + high + 1) // 2
+        same = old[len(old) - mid:] == new[len(new) - mid:]
+        low, high = (mid, high) if same else (low, mid - 1)
+    gone = len(old) - head - low
+    if gone < CUT_CHARS:
+        return False
+    lines = Counter(old.splitlines()) - Counter(new.splitlines())
+    gone = min(gone, sum(len(line) * count for line, count in lines.items()))
+    return gone >= CUT_CHARS and (gone * 2 >= len(old) or gone >= CUT_ALWAYS)
+
+
+def record_revision(
+    session: Session, document: Document, source: str, new_content: str, *, quiet_seconds: int, keep: int
+) -> None:
+    """Snapshot the document as it is *now*, before the caller writes `new_content`.
+
+    **The history rule.** One row per sitting, holding the text from *before*
+    it: saves within `quiet_seconds` of each other are one sitting and leave
+    that row alone, however many there are. A sitting gets a further row only
+    when the text now standing would otherwise be lost: a save that cuts much
+    of it (`_cuts`), a change of hand (`source`), or an AI edit or a restore,
+    each one act with a row of its own. At most `keep` unnamed rows stay, oldest dropped first; named versions are never dropped.
+
+    Never raises: a history that fails to record must not fail the save.
     """
     try:
         latest = session.scalars(
             select(DocumentRevision).where(DocumentRevision.document_id == document.id)
             .order_by(DocumentRevision.id.desc()).limit(1)
         ).first()
-        now = utcnow()
-        if latest is not None:
-            #: Both sides made naive-UTC before comparing: a value read back
-            #: from SQLite is naive, but a future backend could hand back an
-            #: aware one and a mixed comparison raises rather than being wrong.
-            previous = latest.created_at
-            if previous.tzinfo is not None:
-                previous = previous.replace(tzinfo=None)
-            reference = now.replace(tzinfo=None) if now.tzinfo is not None else now
-            if not latest.name and (reference - previous).total_seconds() < quiet_seconds:
-                latest.title = document.title
-                latest.content = document.content
-                latest.source = source
-                latest.created_at = now
+        if latest is not None and not latest.name and source == latest.source == "edit":
+            now = utcnow()
+            #: Both made naive before comparing: SQLite reads back naive values,
+            #: and a mixed comparison raises.
+            idle = now.replace(tzinfo=None) - latest.created_at.replace(tzinfo=None)
+            if idle.total_seconds() < quiet_seconds and not _cuts(document.content, new_content):
+                latest.created_at = now  # the sitting goes on from this save
                 return
         session.add(DocumentRevision(document_id=document.id, title=document.title, content=document.content, source=source))
         session.flush()
         stale = session.scalars(
-            select(DocumentRevision).where(DocumentRevision.document_id == document.id)
+            select(DocumentRevision)
+            .where(DocumentRevision.document_id == document.id, or_(DocumentRevision.name.is_(None), DocumentRevision.name == ""))
             .order_by(DocumentRevision.id.desc()).offset(keep)
         ).all()
         for row in stale:

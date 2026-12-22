@@ -723,6 +723,11 @@ def _note_with_hint(note: dict) -> str:
     return f"{note.get('content') or ''}{librarian._dates_hint(note)}"
 
 
+def _read_by_the_model(prepared, tools_only) -> list[dict]:
+    """The notes the prompt was built from, each marked with how much of it went."""
+    return [] if tools_only else prepared.get("model_notes") or prepared.get("notes") or []
+
+
 def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_running, shape, marks, text="", web_failed="") -> list[dict]:
     """B30's lines for this turn (`ai/why.py`). A note the answer links is a
     note it used, whether or not retrieval or a grounding row counted it
@@ -744,6 +749,7 @@ def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_ru
         told_none=bool(prepared.get("raw_results")) and not prepared.get("notes"),
         marks=marks,
         web_failed=web_failed,
+        sent=why.sent_say(_read_by_the_model(prepared, tools_only)),
     )
 
 

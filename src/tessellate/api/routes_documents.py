@@ -648,7 +648,7 @@ def write_contents(body: ContentBatch, session: Session = Depends(get_session)) 
         document = documents[item.id]
         if item.content == document.content:
             continue
-        _record_document_revision(session, document, source="edit")
+        _record_document_revision(session, document, item.content)
         document.content = item.content
         document.updated_at = utcnow()
         updated.append(document.id)
@@ -739,7 +739,7 @@ def import_document(
     if suffix in docview.HTML_SUFFIXES and viewed.text.strip():
         #: The page is source to the viewer (the code limit) but prose once converted: kept to the prose view.
         converted, cut = docview._clip(docview.html_to_markdown(viewed.text))  # noqa: SLF001
-        viewed = docview.ViewedFile(text=converted, kind="markdown", source="converted", truncated=viewed.truncated or cut)
+        viewed = docview.ViewedFile(text=converted, kind="markdown", source="converted", truncated=viewed.truncated or cut, encoding=viewed.encoding)
 
     if not viewed.text.strip():
         # The extractor's own message says *why*, a scan with no text layer
@@ -774,6 +774,8 @@ def import_document(
     return {
         **_full(document, session),
         "truncated": viewed.truncated,
+        "encoding_note": "Read as Windows-1252, as older Windows apps save text. Check the accents."
+        if viewed.encoding == "windows-1252" else "",
         "kept_chars": docview.MAX_VIEW_CHARS if viewed.source == "converted" else docview.view_limit(suffix),
     }
 
@@ -822,7 +824,7 @@ def _save_document(document_id: int, body: DocumentPatch, session: Session) -> d
     #: Only on a real content change: a title-only edit or an autosave that
     #: sends the identical text must not add an entry saying nothing happened.
     if content_changed:
-        _record_document_revision(session, document, source=body.revision_source)
+        _record_document_revision(session, document, body.content, source=body.revision_source)
     if body.content is not None:
         document.content = body.content
     if body.file_type is not None:
@@ -847,16 +849,15 @@ def _save_document(document_id: int, body: DocumentPatch, session: Session) -> d
 #: coming back after lunch is a new one.
 REVISION_QUIET_SECONDS = 300
 
-#: Enough to answer "what did it say before?" several edits back without the
-#: table growing without bound. Matches the spirit of `MAX_REVISIONS` for notes.
+#: How many unnamed versions a document keeps, newest first; named ones are kept whatever the number.
 MAX_DOCUMENT_REVISIONS = 40
 
 
-def _record_document_revision(session: Session, document: Document, source: str = "edit") -> None:
-    """Snapshot the document as it is *now*, before the caller changes it
+def _record_document_revision(session: Session, document: Document, new_content: str, source: str = "edit") -> None:
+    """Snapshot the document as it is *now*, before the caller writes `new_content`
     (`repo/documents.record_revision`, which never raises). See `DocumentRevision`."""
     document_repo.record_revision(
-        session, document, source, quiet_seconds=REVISION_QUIET_SECONDS, keep=MAX_DOCUMENT_REVISIONS
+        session, document, source, new_content, quiet_seconds=REVISION_QUIET_SECONDS, keep=MAX_DOCUMENT_REVISIONS
     )
 
 
@@ -1477,17 +1478,11 @@ def restore_document_revision(
     """
     document = DOCUMENTS.writable(session, document_id)
     row = document_repo.revision(session, document_id, revision_id)
-    #: **Read before writing, and this is not a style preference.** The
-    #: snapshot below coalesces into the most recent revision when one is
-    #: recent enough: and on the common path ("I rewrote this, undo that")
-    #: the most recent revision *is* the one being restored. Recording first
-    #: and reading `row.content` afterwards therefore restored the document to
-    #: the text it had just overwritten that row with: the restore silently
-    #: did nothing, and the version being rescued was destroyed on the way.
-    #: Caught by `test_restoring_puts_the_text_back_and_keeps_the_one_it_replaced`.
+    #: Read before writing: the snapshot below adds a row and drops the oldest
+    #: past the cap, which may be the one being restored.
     wanted_content = row.content or ""
     wanted_title = row.title
-    _record_document_revision(session, document, source="restore")
+    _record_document_revision(session, document, wanted_content, source="restore")
     document.content = wanted_content
     if wanted_title:
         document.title = wanted_title

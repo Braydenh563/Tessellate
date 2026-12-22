@@ -39,7 +39,7 @@ from tessellate.ai import composer, composer_casing, composer_doings, composer_d
 from tessellate.ai import composer_ages, composer_answer, composer_firstline, composer_nth, composer_most_named, composer_oneword, composer_property, composer_small
 from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, composer_when_lead, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_tabular, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
-from tessellate.ai import composer_credit, composer_each, composer_label, composer_stale, composer_money_kind, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
+from tessellate.ai import composer_credit, composer_each, composer_label, composer_reminder_rank, composer_stale, composer_money_kind, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
 from tessellate.ai import composer_digest_chips, composer_digest_cues, composer_empty_gap, recognise as recogniser, recognise_questions
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
@@ -185,7 +185,7 @@ def _from_name(lead: Fact, body: str, today: date, question: str = "") -> str:
     fact twice; audit 1031 C31) or the fact has no heading."""
     if not lead.label or lead.label in {name for name, _ in _CUES} or _TIME_LABEL.match(lead.label + " x"):
         return ""
-    name = f"your {_fragment(lead.label, _NAMES.get())} note" if _label_names(lead.label, lead.view) else _your_note(lead.view)
+    name = composer_naming.your_note(_fragment(lead.label, _NAMES.get())) if _label_names(lead.label, lead.view) else _your_note(lead.view)
     spoken = name.lower().strip("“”… .")
     if body.lower().lstrip("“”\" ").startswith((spoken, f"{lead.label.lower()} ")):
         return ""
@@ -612,7 +612,8 @@ _PRICE_WORDS = lazy_compile(r"\b(?:costs?|price[sd]?|pay|paid|charge[sd]?)\b", r
 def _no_price(out: _Out, cue, question: str, members) -> bool:  # noqa: ANN001
     """"what does espresso cost" when no note on it holds an amount: that is
     said, not the machine's model name (R3-28)."""
-    if not (isinstance(cue, _MoneyCue) and _PRICE_WORDS.search(question)) or any(cue.search(x.text) for m in members for x in m.sentences):
+    #: "Apple Pay" is a name, not a price asked for (audit 1222).
+    if not (isinstance(cue, _MoneyCue) and _PRICE_WORDS.search(re.sub(r"(?<=[a-z] )(?:[A-Z]\w+ )+[A-Z]\w+", " ", question))) or any(cue.search(x.text) for m in members for x in m.sentences):
         return False
     named = [w for w in composer.subject_terms(clean(question)) if not _PRICE_WORDS.fullmatch(w) and w.lower() not in {"much", "does", "did", "do"}]
     out.lines.append(f"None of your {' '.join(named[:2])} notes give a price." if named else "None of your notes give a price.")
@@ -724,7 +725,7 @@ def _who_found(name: str, views) -> list:  # noqa: ANN001
     found = [(v, s) for v in views for s in v.sentences if seen.search(s.text)]
     named = {v.id for v, _ in found}
     words = name.split()
-    found += [(v, v.sentences[0]) for v in views if v.id not in named and v.sentences and _defines(v, words) == 2]
+    found += [(v, v.sentences[0]) for v in views if v.id not in named and v.sentences and (_defines(v, words) == 2 or composer_digest_cues.fuller_name(v, name))]
     return found or _named_in_fragment(name, views)
 
 
@@ -769,7 +770,7 @@ def _who(out: _Out, name: str, views, names: set[str], today: date) -> bool:
     if not found:
         return False
     #: The note about the person leads, whatever order the search gave (audit 1030 Z11: "who is Sara" led with a gift list's "Sara: a jazz record").
-    found.sort(key=lambda vs: -_defines(vs[0], name.split()))
+    found.sort(key=lambda vs: -(1.9 if composer_digest_cues.fuller_name(vs[0], name) else _defines(vs[0], name.split())))
     view, s = found[0]
     fact = _titled_body(view, name, s) or _who_fact(view, s)
     if len({v.id for v, _ in found}) == 1:
@@ -1520,6 +1521,7 @@ def answer(question: str, notes: list[dict], **kwargs) -> dict | None:  # noqa: 
     the notes' words set, as `compose` does: "tom and sara" is two subjects
     only when the notes hold both words."""
     composer_overview.read_pool(notes)
+    notes = composer_reminder_rank.notes_first(question, notes)
     owned = composer_ask.NOTE_WORDS.set(composer._note_words(notes))  # noqa: SLF001
     texts = composer_ask.NOTE_TEXTS.set(tuple(f"{n.get('title') or ''} {n.get('content') or ''}" for n in notes or ()))
     as_asked = _ASKED_AS.set(question)

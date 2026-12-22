@@ -15,7 +15,7 @@ from contextvars import ContextVar
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
-from tessellate.ai.recognise_around import AROUND_RX, unit_around
+from tessellate.ai.recognise_around import AROUND_RX, same_day_months_on, unit_around  # noqa: F401  # read by recognise_questions
 from tessellate.ai.recognise_years import nearest_year
 from tessellate.ai.recognise_holidays import CALENDAR_TOPICS, HOLIDAY_NAMES, HOLIDAYS, POINTED_HOLIDAY, country_of, holiday_day, holiday_said, region_subdiv
 from tessellate.core.lazyre import lazy_compile
@@ -181,7 +181,7 @@ _TO_DATE = (
 )
 _PART_OF_DAY = (
     r"last night",
-    r"yesterday (?:morning|afternoon|evening|night)",
+    r"(?:yesterday|tomorrow) (?:morning|afternoon|evening|night)",
     r"this (?:morning|afternoon|evening)",
     r"the other day",
     r"(?:this time|the same day|same day) last (?:week|month|year)",
@@ -245,10 +245,13 @@ _DAY_FORMS = (
     r"(?:on (?=the ))?(?:the )?\d{1,2}(?:st|nd|rd|th)? (?:of )?" + _MONTH_RE + _YEAR_NAMED,
     _MONTH_RE + r" (?:the )?\d{1,2}(?:st|nd|rd|th)?" + _YEAR_COMMA,
 )
+#: "last october", "next march": the one gone and the one to come, never the month today is in. "this march" and "this
+#: may" are as often a walk and a verb, and "the last may be" is not a month.
+_MONTH_POINTED = r"(?<!the )(?:(?:last|next) |this (?!mar|may\b))" + _MONTH_RE + r"(?! (?:be|not|have)\b)"
 #: What "since", "before", "until", "till" and "after" take: any dated phrase
 #: above, so each of them reads like the phrase alone ("since last spring",
 #: "before 20 March last year", "until June this year").
-_EDGE_INNER = (*_SEASON_FIND[1:], r"(?:the )?" + _SEASON_RE, _PART_OF_MONTH, _PART_WORD, *_DAY_FORMS, _MONTH_YEAR, _MONTH_RE,
+_EDGE_INNER = (*_SEASON_FIND[1:], r"(?:the )?" + _SEASON_RE, _PART_OF_MONTH, _PART_WORD, *_DAY_FORMS, _MONTH_YEAR, _MONTH_POINTED, _MONTH_RE,
                r"(?:last|this|next) (?:week|month|year)", r"\d{1,2}(?:st|nd|rd|th) of (?:next|this|last) month")
 #: "from March 20th": the month is the day's, not a window of its own.
 _NOT_A_DAY = r"(?! (?:the )?\d{1,2}(?:st|nd|rd|th)?\b)"
@@ -322,6 +325,7 @@ _DATE_PHRASE_SOURCE = (
             _PART_WORD,
             r"(?:the )?end of (?:the )?(?:day|week|month|year)|eod",
             r"(?:in|during|from|by) " + _MONTH_RE + _NOT_A_DAY + r"(?: (?:\d{4}|" + _YEAR_WORD + r"))?",
+            r"(?:(?:in|during|from|by) )?" + _MONTH_POINTED + _NOT_A_DAY,
             r"(?:in|during) (?:19|20)\d{2}(?![\d:.-])",
             #: Every holiday `holiday_day` dates, not only Christmas and New Year (L-timeline-17): Easter and
             #: Thanksgiving were dated since L-chat-64 but never found in a sentence.
@@ -539,8 +543,8 @@ _FIXED_DAYS = {
     "today": 0, "tonight": 0, "later today": 0, "yesterday": -1, "tomorrow": 1, "the day after tomorrow": 2,
     "day after tomorrow": 2, "the day before yesterday": -2, "day before yesterday": -2, "end of day": 0,
     "the end of the day": 0, "end of the day": 0, "eod": 0,
-    "last night": -1, "yesterday morning": -1, "yesterday afternoon": -1, "yesterday evening": -1, "yesterday night": -1,
-    "this morning": 0, "this afternoon": 0, "this evening": 0, "earlier today": 0,
+    **{f"{day} {part}": n for day, n in (("yesterday", -1), ("tomorrow", 1)) for part in ("morning", "afternoon", "evening", "night")},
+    "last night": -1, "this morning": 0, "this afternoon": 0, "this evening": 0, "earlier today": 0,
 }
 
 def _one_day(day: date) -> tuple[date, date, str]:
@@ -906,6 +910,10 @@ def _span_end_of(text: str, a: date, tense: str | None) -> Any:
 
 
 def _span_month(text: str, a: date, tense: str | None) -> Any:
+    if pointed := re.fullmatch(r"(?:in |during |from |by )?(last|next|this) " + _MONTH_RE, text):
+        way, month = pointed[1], _MONTHS[pointed[2]]
+        year = a.year + {"last": -(month >= a.month), "next": month <= a.month, "this": 0}[way]
+        return _month_span(month, a, tense, year)
     found = re.fullmatch(r"(?:in |during )?" + _MONTH_RE + _YEAR_AFTER_MONTH, text)
     # Three-letter month words that are also weekdays or "may" need a cue.
     if not found or not (found.group(1) not in ("may", "mar", "sat", "sun", "wed") or text.startswith(("in ", "during ")) or found.group(2)):

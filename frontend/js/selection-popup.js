@@ -107,8 +107,8 @@ function selectionMenuItems() {
     makeMenuItem("ph:scissors Extract notes…", "Split this into one or more linked notes, with a preview first", () =>
       openExtractPreview(text, { sourceEntryIds: noteId ? [noteId] : [] })
     ),
-    makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about the selection", () => {
-      switchTab("chat");
+    makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about the selection", async () => {
+      await switchTab("chat");
       const input = $("chat-input");
       input.value = `Tell me about this: "${text}"`;
       input.focus();
@@ -203,7 +203,7 @@ async function remindFromSelection(text, entryId = null) {
       body: JSON.stringify({ text, tz_offset_minutes: -new Date().getTimezoneOffset(), entry_id: entryId, from_note: Boolean(entryId) }),
     });
     reminderMadeUndo(reminder);
-    toast(`Reminder set: ${relativeWhen(reminder.due_at)}.`);
+    toast(`Reminder set: ${relativeWhen(reminder.due_at)}${reminder.repeat_words ? `, repeats ${reminder.repeat_words}` : ""}.`);
     askNotificationPermission();
     // Same fix as saveChatAnswerAsNote()/saveSelectionAsNote(): unconditional,
     // so a reminder created from wherever this popup was invoked doesn't sit
@@ -290,7 +290,7 @@ async function saveSelectionAsNote(text, { draft = false, source = null, from = 
   //: menu item. A progress toast now, then where it went, with Open.
   const progress = toastProgress(draft ? "Saving as a draft…" : "Saving as a note…");
   try {
-    const created = await apiJson("/entries", {
+    let created = await apiJson("/entries", {
       method: "POST",
       //: Filed in the background, as Capture's are: filing first held the
       //: answer for as long as the model took (INBOX 446).
@@ -304,11 +304,11 @@ async function saveSelectionAsNote(text, { draft = false, source = null, from = 
         await refreshEntries([created.id]);
       },
       async () => {
-        await apiJson("/entries", {
+        created = await apiJson("/entries", {
           method: "POST",
           body: JSON.stringify({ content, is_draft: draft, defer_filing: true, ...sourceFields }),
         });
-        await loadEntries();
+        await refreshEntries([created.id]);
       }
     );
     // Unconditional, as in saveChatAnswerAsNote(): the popup may not be on the

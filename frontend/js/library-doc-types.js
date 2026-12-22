@@ -732,14 +732,16 @@ async function refreshLibrarySemantic() {
     return;
   }
   if (query === librarySemanticQuery) return; // already have this one
+  //: An answer to words the box no longer holds is dropped, as the server search does.
+  const stale = () => ($("library-search")?.value || "").trim() !== query;
   try {
     const found = await apiJson(`/search?q=${encodeURIComponent(clipFor("search", query))}&kind=note&limit=50`);
+    if (stale()) return;
     librarySemanticIds = new Set((found.hits || []).map((hit) => hit.id));
     librarySemanticQuery = query;
   } catch {
-    // No embedding backend, or the search failed. Falling back to keyword-only
-    // is the same graceful degradation the rest of the app uses when the AI is
-    // unavailable: never a failed search, just a less clever one.
+    // No embedding backend, or the search failed: keyword-only, as the rest of the app falls back without the AI.
+    if (stale()) return;
     librarySemanticIds = null;
     librarySemanticQuery = "";
   }

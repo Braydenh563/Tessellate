@@ -75,3 +75,19 @@ def matching(session: Session, like: str, *, limit: int) -> list[Entry]:
     the floor is here so that stays true by decision rather than by side effect."""
     query = select(Entry).where(*_visible(), Entry.content.ilike(like, escape=LIKE_ESCAPE))
     return list(session.scalars(query.order_by(Entry.id.desc()).limit(limit)))
+
+
+def with_figures(session: Session, *, limit: int) -> list:
+    """(id, content, created_at) of the newest notes holding a digit: what the kept numbers are read from
+    (`ai/kept_numbers_store.py`). No draft and no board: neither is a thing the person has written down yet."""
+    return session.execute(
+        select(Entry.id, Entry.content, Entry.created_at)
+        .where(*_visible(), Entry.is_board == False, Entry.is_draft == False, Entry.content.op("GLOB")("*[0-9]*"))  # noqa: E712
+        .order_by(Entry.created_at.desc()).limit(limit)
+    ).all()
+
+
+def ids_anywhere(session: Session) -> set[int]:
+    """The ids of the visible notes in every space, the locked and the hidden ones too: whether a note still is, for a
+    memory of it to be dropped. Read on the connection, so no space narrows it; ids only."""
+    return set(session.connection().execute(select(Entry.id).where(*_visible())).scalars())

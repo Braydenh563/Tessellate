@@ -25,7 +25,8 @@
       add(word, 3);
     }
     const entries = typeof allEntries !== "undefined" ? allEntries : [];
-    for (const entry of entries.slice(0, 400)) {
+    //: Never a private note's words: a completion is shown in, and saved to, a document that is not.
+    for (const entry of entries.filter((e) => !e.is_private).slice(0, 400)) {
       for (const word of String(entry.content || "").slice(0, 400).match(/[A-Za-z][A-Za-z'-]{2,}/g) || []) {
         add(word, 1);
       }
@@ -215,7 +216,8 @@
     if (typeof apiJson !== "function" || typeof prefsCache !== "object" || !prefsCache) return;
     //: Nothing held (Adapt to me went off, then on, while this save waited): saving {} would wipe the weights on disk.
     if (!prefsCache.word_tune) return;
-    apiJson("/preferences", { method: "PUT", body: JSON.stringify({ word_tune: prefsCache.word_tune }) })
+    //: `noHistory`: what the menu learned is no setting anyone changed, so no "Word tune: 3 items to 4 items" toast over the writing.
+    apiJson("/preferences", { method: "PUT", noHistory: true, body: JSON.stringify({ word_tune: prefsCache.word_tune }) })
       //: Not a person's action: a failed save keeps the weights in memory and the next learned word saves them again.
       .catch(() => { clearTimeout(docTuneState.timer); docTuneState.timer = setTimeout(docTuneSave, 60000); });
   }
@@ -254,7 +256,10 @@
   //: `{word, typed}` (the rest of a word) or `{fill, start}` (an expansion that replaces from
   //: `start` to the caret).
   function docCompleteRowsAt(box, fill) {
-    const at = docCompleteEnabled() ? docWordFragment(box) : null;
+    //: Prose only: in a code file the language's own list answers, and Tab took a word from a note instead.
+    const type = docFileType();
+    const prose = type.previewable || type.ext === "txt" || type.ext === "csv";
+    const at = prose && docCompleteEnabled() ? docWordFragment(box) : null;
     let words = [];
     if (at) {
       if (!docCompleteWords) docBuildVocabulary();

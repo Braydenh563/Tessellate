@@ -362,16 +362,18 @@
     }
   }
 
-  function clearQuickNote() {
-    quickNoteBox().value = "";
-    quickAddClear(quickNoteBox());
+  //: `left` is what was typed while a save was away: it stays, as the next note.
+  function clearQuickNote(left = "") {
+    const box = quickNoteBox();
+    box.value = left;
+    quickAddClear(box);
     keepQuickNoteDraft();
+    if (left) box.dispatchEvent(new Event("input", { bubbles: true })); // its own chips
   }
 
-  //: What follows a note that reached the server, for every "saved to your
-  //: notebook" path (the quick note, the Notes tab's capture card, a sketch, a
-  //: web page, a picture's text): the toast with its way to the note (Open), the
-  //: list refreshed, filing watched, the undo entry, and focus back where the
+  //: What follows a note that reached the server, for every "saved to your notebook" path (the quick note,
+  //: the capture card, a sketch, a web page, a picture's text): the toast with its way to the note (Open),
+  //: the list refreshed, filing watched, the undo entry, and focus back where the
   //: person was. `opts`: `message` (the sentence, when the filing line does not
   //: fit), `undoLabel`, `opener` (the element to hand focus back to).
   function announceSavedNote(saved, reminded = "", opts = {}) {
@@ -402,10 +404,8 @@
     setTimeout(() => card.classList.remove("flash"), 2700);
   }
 
-  //: A pad or dialog that closed on a save hands focus back to what opened it;
-  //: when that is gone or hidden (a menu row, the palette) focus goes to the
-  //: current tab's button rather than `body`, where the next Tab starts from
-  //: the top of the page.
+  //: A pad or dialog that closed on a save hands focus back to what opened it; when that is gone or hidden
+  //: (a menu row, the palette), to the current tab's button rather than `body`, the top of the page.
   function focusOpener(opener) {
     if (document.activeElement && document.activeElement !== document.body) return;
     const shown = (el) => el?.isConnected && el !== document.body && el.getClientRects().length > 0;
@@ -417,7 +417,8 @@
 
   async function saveQuickNote() {
     if (quickNoteSaving) return;
-    const content = quickNoteBox().value.trim();
+    const sent = quickNoteBox().value;
+    const content = sent.trim();
     if (!content) {
       quickNoteStatus("Write something first, then save.", true);
       return;
@@ -430,8 +431,11 @@
       const slots = await quickAddSlots(quickNoteBox());
       const heldReminder = slots?.due ? { title: slots.title, due: slots.due.toISOString(), recurring: slots.recurring || "none" } : null;
       const result = await createNoteSafely({ content, tags: slots?.tags || [], ...createNoteSafely.lock.ask($("quick-note-private")) }, { heldReminder });
-      clearQuickNote();
-      $("quick-note").close();
+      const now = quickNoteBox().value;
+      const left = now.startsWith(sent) ? now.slice(sent.length).trimStart() : now;
+      clearQuickNote(left);
+      if (left.trim()) quickNoteStatus("Saved. What you typed since is still here.");
+      else $("quick-note").close();
       if (result.queued) {
         //: The reminder chip needs the saved note's id, which a held note does
         //: not have yet: it is held with the note and set when the note goes in.
@@ -439,10 +443,9 @@
         return;
       }
       const saved = result.saved;
-      announceSavedNote(saved, slots?.due ? await quickNoteReminder(saved.id, slots) : "");
+      announceSavedNote(saved, slots?.due ? await quickNoteReminder(saved.id, slots) : slots?.ask ? ` No reminder was set. ${slots.ask}` : "");
     } catch (error) {
-      //: Refused or failed and not held: the words stay in the box (and in
-      //: storage, from the last keystroke), with the reason under them.
+      //: Refused or failed and not held: the words stay in the box and in storage, the reason under them.
       quickNoteStatus(error.message, true);
     } finally {
       quickNoteSaving = false;
@@ -450,8 +453,7 @@
     }
   }
 
-  //: The reminder the note's chips said, on the note itself: answers the words
-  //: the toast adds, empty when the server refused it (the note is kept).
+  //: The reminder the note's chips said, on the note itself: answers the words the toast adds.
   async function quickNoteReminder(entryId, slots) {
     try {
       const text = (slots.title.split("\n")[0] || "Quick note").slice(0, 100);
@@ -467,8 +469,7 @@
     }
   }
 
-  //: The full composer, for a note that has outgrown the popup: the words move
-  //: (after anything Capture already holds) and the popup's copy is cleared.
+  //: The full composer: the words move (after anything Capture already holds) and the popup's copy is cleared.
   function quickNoteToCapture() {
     const text = quickNoteBox().value;
     $("quick-note").close();
@@ -741,7 +742,7 @@
       // reload it either. The stale list only caught up whenever something
       // else happened to call loadEntries() next. refreshAfterToolChanges()
       // already calls this with no such guard, for the same reason.
-      loadEntries();
+      refreshEntries([made.id]);
     } catch (error) {
       toast(error.message || voiceLine("failed", "save that note"), true);
     }

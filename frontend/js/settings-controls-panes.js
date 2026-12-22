@@ -184,7 +184,8 @@
           watched = dock;
           observeSize(dock, stick);
         }
-        const dockH = dock ? dock.offsetHeight : 0;
+        //: A dock that scrolls away (a phone's actions line) takes no room above the stuck row.
+        const dockH = dock && getComputedStyle(dock).position === "sticky" ? dock.offsetHeight : 0;
         //: A target with no box (its group is not drawn, e.g. Models with no backend) cannot be scrolled to, so its tab hides.
         return [dockH, dockH + nav.offsetHeight, tabs().map((tab) => !!aim(tab)?.getClientRects().length)];
       },

@@ -2,23 +2,6 @@
 // Classic script, loaded right after timeline.js, so top-level order is unchanged. Wrapped whole: only the functions other files call go on window.
 (() => {
 
-  function timelineDensitySpanOf(density, head = -Infinity) {
-    const days = Object.keys(density);
-    if (!days.length) return null;
-    let newest = head;
-    let oldest = Infinity;
-    for (const day of days) {
-      const at = new Date(`${day}T00:00:00`).getTime();
-      if (Number.isNaN(at)) continue;
-      if (at > newest) newest = at;
-      if (at < oldest) oldest = at;
-    }
-    if (!Number.isFinite(newest) || !Number.isFinite(oldest)) return null;
-    // A range of one day would divide by zero; a day is a day wide.
-    const width = Math.max(newest - oldest, 86400000);
-    return { newest, oldest: newest - width, width };
-  }
-
   //: The strip itself is drawn by the lazy labels file (`drawTimelineStrip`,
   //: timeline-ticks.js), which the strip always needed anyway.
   function drawTimelineScrubber() {
@@ -122,8 +105,6 @@
     focusTimelineRow(row.key);
     drawTimelineWindow();
   }
-
-
 
   //: **The table** (TIMELINE_PLAN Phase 2, decision 6). The same rows the feed
   //: draws, in the shape you want when the question is "which of these" rather
@@ -429,8 +410,17 @@
     $("timeline-select-btn").setAttribute("aria-pressed", String(selectMode));
   }
 
-
-
+  //: Notes written while the Timeline is on screen (a bulk delete, its Undo) left the old rows up: it asks again and stays
+  //: where the reader is. Not under an open row, which may hold words being typed.
+  appState.subscribe("notes", (notes) => {
+    if (timelineRenders.shown || $("tab-timeline").classList.contains("hidden")) return;
+    if (timelineOpenKey && notes.some((note) => note.id === timelineById.get(timelineOpenKey)?.id)) return;
+    const box = $("timeline-scroll");
+    const top = box.scrollTop;
+    timelineRenders.shown = { key: timelineRenders.key(), at: Date.now() };
+    timelineRenders.quiet = true;
+    renderTimeline().then(() => (box.scrollTop = top));
+  });
 
   //: **The calendar is a lazy file** (TIMELINE_PLAN section 9): the boot
   //: scripts are at their budget, so its code arrives the first time it is
@@ -438,7 +428,6 @@
   function timelineCalendarCall(name, ...args) {
     return lazyScript("/js/timeline-calendar.js").then((ok) => ok && window[name](...args));
   }
-
 
   function syncTimelineViewSeg() {
     const mode = timelineViewMode();
@@ -448,7 +437,6 @@
       button.setAttribute("aria-pressed", String(on));
     }
   }
-
 
   //: Grouping decides what the band filter offers, so it rebuilds the options
   //: and repaints. It does not refetch either: every row already carries its
@@ -460,13 +448,6 @@
   //: filter is not remembered: it hides rows, and a remembered filter shows a
   //: timeline with most of the notebook missing and no obvious reason why.
   const TIMELINE_GROUP_KEY = "timeline-group";
-
-
-
-
-
-
-
 
   function onTimelineViewPress(event) {
     const button = event.target.closest("[data-timeline-view]");
@@ -481,12 +462,14 @@
     // views render from it. A feed painted from the table or the calendar has
     // scrollTop 0, which is the days ahead, not Today (INBOX 1733).
     paintTimeline();
-    if (mode === "feed") timelineScrollToToday();
+    if (mode === "feed" || mode === "table") timelineScrollToToday();
   }
 
   //: Today's section at the top of the feed's window, the days ahead above it
   //: (INBOX 904 B72); a fresh read and the dock's Today both land here.
   function timelineScrollToToday() {
+    //: A table sorted by another column has no place for Today.
+    if (timelineViewMode() === "table") return timelineSort.key === "when" ? timelineRowElement.tableToToday(timelineSortedRows(timelineVisibleRows()), timelineSort.dir) : null;
     const feed = $("timeline-feed");
     const today = timelineBucketKey(new Date(), feed.dataset.scale || "day");
     const section = feed.querySelector(`.timeline-bucket[data-bucket="${today}"]`) || feed.firstElementChild;
@@ -672,7 +655,7 @@
     });
     $("timeline-select-btn").addEventListener("click", () => {
       if (selectMode) exitSelectMode();
-      else enterSelectMode();
+      else Promise.resolve(enterSelectMode()).then(() => $("timeline-batch-select-all").focus()); //: its menu closes
     });
     $("timeline-batch-tag").addEventListener("click", batchTag);
     $("timeline-batch-delete").addEventListener("click", batchDelete);
@@ -764,6 +747,11 @@
         timelineStripEnd = null;
         renderTimelineDayStrip();
       }
+      //: A date question: a table sorted by another column goes back to the date.
+      if (timelineViewMode() === "table" && timelineSort.key !== "when") {
+        timelineSort = { key: "when", dir: "desc" };
+        paintTimeline();
+      }
       timelineFocusFirstIn(timelineScrollToToday());
     });
     $("timeline-search").addEventListener("input", debounced(paintTimeline));
@@ -796,5 +784,5 @@
     }
   });
 
-  Object.assign(window, { drawTimelineScrubber, drawTimelineWindow, openTimelineTableDetail, paintTimelineTable, syncTimelineSelectUi, syncTimelineViewSeg, timelineCalendarCall, timelineDensitySpanOf, timelineForgetRows, timelineScrollToToday, timelineTableRow, timelineViewMode, timelineWatchRow });
+  Object.assign(window, { drawTimelineScrubber, drawTimelineWindow, openTimelineTableDetail, paintTimelineTable, syncTimelineSelectUi, syncTimelineViewSeg, timelineCalendarCall, timelineForgetRows, timelineScrollToToday, timelineTableRow, timelineViewMode, timelineWatchRow });
 })();

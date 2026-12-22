@@ -10,6 +10,7 @@
     //: Behind a lock the editor is emptied (`docWatchLock`): nothing it holds is a change to save.
     if (docSaveQueue.purged) return;
     docEditSeq += 1;
+    docSaveQueue.typed = true;
     // Read off the surface, so they are right even before the save lands: the
     // point of them is live feedback while writing. Scheduled rather than run
     // here, because each is a pass over the whole document, see
@@ -21,7 +22,7 @@
       //: and one retry runs after a pause (audit 1028 D3).
       if (docSaveQueue.newRetry) return keepDocEditLocally();
       const retryMs = 8000;
-      ensureDocumentExists().then(() => {
+      docSaveQueue.making = ensureDocumentExists().then(() => {
         forgetDocEditLocally("new");
         markDocDirty();
       }, (error) => {
@@ -50,7 +51,10 @@
   //: `newRetry`: the pause timer after a failed first save (`markDocDirty`); `newOffered`: the kept new document was offered.
   //: `purged`: from a lock's purge until unlock (L-documents-146): the save pending at a lock sent
   //: the emptied editor, and after unlock leaving the document wrote "" over the server copy.
-  const docSaveQueue = { inFlight: null, again: null, newRetry: null, newOffered: false, purged: false };
+  //: `making`: the first key's create and the save it arms, which an open waits for (another document opened
+  //: meanwhile was taken for the new one: its text was saved as a second document and the typed words were lost).
+  //: `typed`: set by every edit, cleared by an open once it has saved, so words typed while the page is on its way are seen.
+  const docSaveQueue = { making: null, typed: false, inFlight: null, again: null, newRetry: null, newOffered: false, purged: false };
   async function saveDocument({ silent = false } = {}) {
     if (docConflictPending && docConflictPending.id !== currentDoc?.id) docConflictPending = null;
     if (!currentDoc || docConflictOpen || docSaveQueue.purged) return;
@@ -252,17 +256,18 @@
   //: A second window's save reaches this one when it is looked at again, not on
   //: the next edit's 409 (L-documents-164): a clean document whose server copy
   //: moved is reloaded, and said once. An unsaved edit is never replaced.
-  async function docRefreshIfMoved() {
+  async function docRefreshIfMoved(quiet) {
     const open = currentDoc;
     if (!open || docDirty || docSaveQueue.inFlight || docConflictOpen || docConflictPending || docSaveQueue.purged || document.hidden) return;
     const fresh = await apiJson(`/documents/${open.id}`).catch(() => null);
     if (!fresh || currentDoc?.id !== open.id || docDirty || docSaveQueue.inFlight) return;
     if (!fresh.content_hash || fresh.content_hash === currentDoc.content_hash) return;
     docTakeTheirs(fresh);
-    toast(voiceLine("done", "Updated from another window"));
+    if (quiet !== true) toast(voiceLine("done", "Updated from another window")); // the events pass an event
   }
   document.addEventListener("visibilitychange", docRefreshIfMoved);
   window.addEventListener("focus", docRefreshIfMoved);
+  document.addEventListener("links-rewritten", () => docRefreshIfMoved(true));
 
   //: **Private spaces closed** (private-spaces.js `closed`, L-documents-185, 186): an open
   //: private document leaves the screen, and every private document's kept copy, remembered
@@ -299,4 +304,16 @@
   $("doc-title").addEventListener("input", () => { markDocDirty(); scheduleDocPreview(); });
 
   $("doc-title").addEventListener("blur", () => { if (docFillBlankTitle()) markDocDirty(); });
+
+  //: A title changed by hand: once it is saved, offer to rewrite the [[links]] that name the old one (audit 1222 b2).
+  //: From focus to `change`, so an autosave mid-word never offers a half-typed name.
+  let titleAtFocus = "";
+  $("doc-title").addEventListener("focus", () => { titleAtFocus = currentDoc?.title || ""; });
+  $("doc-title").addEventListener("change", async () => {
+    const [id, old] = [currentDoc?.id, titleAtFocus.trim()];
+    titleAtFocus = $("doc-title").value;
+    if (!id || !old) return;
+    await saveDocument({ silent: true });
+    offerWikiRename(null, { renamed_from: old }, `/documents/${id}`);
+  });
 })();

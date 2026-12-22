@@ -336,11 +336,22 @@ function docRunReads() {
   return { py: "input()", js: "prompt()", ts: "prompt()" }[docFileType().ext] || "";
 }
 
+//: A step pressed on its button disables it until the next stop, which dropped the focus to the page: the button has
+//: it back at that stop, and Start debugging has it once the session is over, unless the person went elsewhere.
+docDebugRender.hold = (parts) => {
+  const at = document.activeElement;
+  if (at !== document.body) parts.held = parts.bar.contains(at) ? at : null;
+};
+docDebugRender.back = ({ held, bar }) => {
+  if (DOC_DEBUG.stop || !docRun.debug) (held?.disabled ? bar.querySelector(".cm-debug-act") : held)?.focus();
+};
+
 function docDebugRender() {
   const parts = docRun?.debugView?.mmParts;
   if (!parts) return;
   const stop = DOC_DEBUG.stop;
   const on = Boolean(docRun.debug);
+  docDebugRender.hold(parts);
   for (const b of parts.bar.querySelectorAll(".cm-debug-act")) {
     const cmd = b.dataset.cmd;
     b.disabled = cmd === "continue" ? on && !stop : cmd === "stop" ? !on : !stop;
@@ -351,6 +362,7 @@ function docDebugRender() {
       b.title = `${label} (F5)`;
     }
   }
+  docDebugRender.back(parts);
   const line = Number(stop?.line) || 0;
   parts.where.textContent = stop
     ? `Paused at line ${line}, ${DOC_DEBUG_REASONS[stop.reason] || "stopped"}.`

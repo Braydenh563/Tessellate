@@ -28,7 +28,7 @@ from tessellate.core.database import Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import memberships, promises
 from tessellate.entry import importer, manager
-from tessellate.entry import frontmatter_keys, manager_text, manager_wiki
+from tessellate.entry import frontmatter_keys, manager_text, manager_wiki, note_file
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import relation_types, relations
 from tessellate.api.routes_settings_audit import _csv_safe
@@ -36,6 +36,7 @@ from tessellate.repo.content import walk as content_walk
 from tessellate.entry.cleantext import import_path
 from tessellate.entry.dir_import_parts import (  # noqa: F401  # the folder import's parts, by their old names
     _import_root_for, _inside, _PRIVATE, _text_hash, _already_imported, _directory_import_detail, _until_stopped,
+    _already_in, _bin_again,
 )
 from tessellate.api.this_computer import this_computer_only
 
@@ -184,40 +185,9 @@ def write_markdown_notes(session: Session, ids: list[int] | None, archive: zipfi
     if ids is not None:
         wanted = set(ids)
         entries = [entry for entry in entries if entry.id in wanted]
-    category_names = manager.bulk_category_names(session, entries)
-    also_in, in_groups = memberships.also_in_bulk(session, entries), memberships.groups_bulk(session, [e.id for e in entries])
-    for entry in entries:
-        cat_name = category_names.get(entry.category_id, manager.UNCATEGORISED)
-        folder = (
-            "_recycle-bin"
-            if entry.is_deleted
-            else paths.slug(cat_name)
-        )
-        tags = manager.entry_tags(entry)
-        front = [
-            "---",
-            f"category: {cat_name}",
-            f"created: {entry.created_at.isoformat()}",
-        ]
-        if tags:
-            front.append(f"tags: [{', '.join(tags)}]")
-        if also_in.get(entry.id):
-            front.append(f"also-in: [{', '.join(also_in[entry.id])}]")
-        if in_groups.get(entry.id):
-            front.append(f"note-groups: [{', '.join(in_groups[entry.id])}]")
-        if entry.pinned:
-            front.append("pinned: true")
-        readable = manager_text.readable_content(entry)
-        #: KG4: the note's own properties join the app's in one block.
-        from tessellate.entry import properties as note_properties
-
-        end = note_properties.block_end(readable)
-        if end:
-            front.extend(line for line in readable[:end].rstrip("\n").split("\n")[1:-1] if line.strip())
-            readable = readable[end:].lstrip("\n")
-        front.append("---")
-        body = "\n".join(front) + f"\n\n{readable}\n"
-        archive.writestr(f"{prefix}{folder}/{entry.id}-{paths.slug(readable, 30)}.md", body)
+    for entry, category, words, text in note_file.markdown_files(session, entries):
+        folder = "_recycle-bin" if entry.is_deleted else paths.slug(category)
+        archive.writestr(f"{prefix}{folder}/{entry.id}-{paths.slug(words, 30)}.md", text)
     detail = "markdown" if ids is None else f"markdown, {len(entries)} selected"
     manager.log_action(session, "exported", "data", detail=detail)
     session.commit()
@@ -406,12 +376,6 @@ def _exported_created(values: list[str] | None):
     return parsed if parsed <= clock.utc().replace(tzinfo=None) else None
 
 
-def _keep_exported_state(session: Session, entry, meta: dict) -> None:
-    """Put back the date, pin, extra categories and groups an exported note carried."""
-    if frontmatter_keys.keep_exported_state(session, entry, meta):
-        session.commit()
-
-
 def _parse_frontmatter(text: str) -> tuple[dict, str]:
     """(metadata, content). `category` and `tags` become the note's own
     fields; `created` and `updated` are the export's and are dropped; every
@@ -531,17 +495,19 @@ def _note_from_vault_file(session: Session, meta: dict, body: str, relative: str
         category_name=meta.get("category") or manager.UNCATEGORISED,
         tags=meta.get("tags") or [],
         ai_confidence=100 if meta.get("category") else 0,
+        commit=False,
     )
     #: Relative to the vault root, never absolute, see `Entry.source_path`. `as_posix` so a vault imported on
     #: Windows and one imported on Linux group identically.
     entry.source_path = relative
     if meta.get("category"):
-        entry.user_filed = True
-    _keep_exported_state(session, entry, meta)
-    deps.store_quietly(session, entry)
-    #: Committed per note: a later bad file rolls the session back, and a pending `source_path` went with it
-    #: (L-world-class-922). `create_entry` committed the note before the path was set.
+        entry.user_filed = True  # the file said where it belongs
+    frontmatter_keys.keep_exported_state(session, entry, meta)
+    #: One commit for the note and what it is known by: a note saved without its path came in twice when the run was
+    #: cut off there and done again (L-world-class-922 closed most of that gap, audit 1222 the rest).
+    _bin_again(session, entry)
     session.commit()
+    deps.store_quietly(session, entry)
     return entry
 
 
@@ -594,8 +560,7 @@ def _import_directory_files(directory_path: str, run: "jobruns.Run"):
                 #: cut off instead of doubling what got in. A note made private since is matched on its path
                 #: alone: its text is encrypted, and a second, readable copy is the one thing an import must
                 #: never make of it.
-                seen = known.get(relative)
-                if seen is not None and (seen is _PRIVATE or _text_hash(body.strip()) in seen):
+                if _already_in(session, known, meta, body, relative):
                     n["already"] += 1
                     continue
                 made.append(_note_from_vault_file(session, meta, body, relative))
@@ -640,18 +605,31 @@ def import_directory(req: ImportDirectoryRequest):
 @router.post("/import/markdown", status_code=201)
 
 def import_markdown(
-    files: list[UploadFile], session: Session = Depends(get_session)
+    files: list[UploadFile], exclude: str = Form(""), session: Session = Depends(get_session)
 ) -> dict:
-    """Turn uploaded .md files into notes (Obsidian-friendly: the same
-    frontmatter the export writes is understood on the way back in)."""
+    """Turn uploaded .md files, or a .zip of them, into notes (Obsidian-friendly: the same
+    frontmatter the export writes is understood on the way back in). `exclude`: the zip's
+    files unticked in the preview."""
+    try:
+        left_out = importer.unticked(exclude)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="The list of notes to leave out did not read.") from exc
     if len(files) > MAX_IMPORT_FILES:
         raise HTTPException(
             status_code=422,
             detail=f"{len(files)} files at once is more than one import handles "
             f"({MAX_IMPORT_FILES} max): split it into smaller batches.",
         )
+    made: list = []
     with jobruns.job_run("import", origin="you") as run:
-        result = _import_markdown_files(files, session)
+        try:
+            result = _import_markdown_files(files, session, made, left_out)
+        except importer.TooManyNotes as exc:
+            raise HTTPException(status_code=422, detail=importer.too_many(exc.count)) from None
+        except Exception:
+            session.rollback()  # what came in stays, joined up; the same files again bring the rest
+            _link_imported(session, made)
+            raise
         run.result = f"imported {result['imported']} note{'' if result['imported'] == 1 else 's'}" + (
             f", skipped {len(result['skipped'])}" if result["skipped"] else ""
         )
@@ -672,20 +650,18 @@ def _link_imported(session: Session, entries: list) -> None:
     session.commit()
 
 
-def _import_markdown_files(files: list[UploadFile], session: Session) -> dict:
-    imported = 0
+def _import_markdown_files(files: list[UploadFile], session: Session, made: list, left_out: set[str] = frozenset()) -> dict:
+    imported = binned = 0
     skipped: list[str] = []
     #: The notes this import made, so the client's Undo can bin exactly
     #: these (INBOX 464 (18): choosing the files starts the import now).
     ids: list[int] = []
-    made = []
     #: **Choosing the same files again adds nothing** (the folder importer's
     #: rule, SEC-10, and the README's promise): a file whose name or path and
     #: whose text are already a note is passed over; an edited one comes in.
     known = _already_imported(session)
     already = 0
-    for file in files:
-        name, text, refusal = importer.read_markdown_upload(file, MAX_IMPORT_BYTES)
+    for name, text, refusal, _ in importer.markdown_files(files, MAX_IMPORT_BYTES, left_out):
         if refusal:
             skipped.append(f"{name}: {refusal}")
             continue
@@ -699,24 +675,12 @@ def _import_markdown_files(files: list[UploadFile], session: Session) -> dict:
         #: picker, and the bare name otherwise; both are relative, which is
         #: the only kind stored.
         relative = import_path(name, "imported.md")
-        seen = known.get(relative)
-        if (seen is not None and (seen is _PRIVATE or _text_hash(body.strip()) in seen)) or frontmatter_keys.is_own_note(session, meta.get("created"), body.strip()):  # or your own export again (L-general-660)
+        if _already_in(session, known, meta, body, relative):
             already += 1
             continue
-        entry = manager.create_entry(
-            session,
-            body.strip(),
-            category_name=meta.get("category") or manager.UNCATEGORISED,
-            tags=meta.get("tags") or [],
-            ai_confidence=100 if meta.get("category") else 0,
-        )
-        entry.source_path = relative
-        if meta.get("category"):
-            entry.user_filed = True  # the file said where it belongs
-            session.commit()
-        _keep_exported_state(session, entry, meta)
-        deps.store_quietly(session, entry)
+        entry = _note_from_vault_file(session, meta, body, relative)
         imported += 1
+        binned += bool(entry.is_deleted)
         ids.append(entry.id)
         made.append(entry)
         known.setdefault(relative, set()).add(_text_hash(body.strip()))
@@ -725,7 +689,7 @@ def _import_markdown_files(files: list[UploadFile], session: Session) -> dict:
     manager.log_action(session, "imported", "data", detail=detail)
     session.commit()
     deps.mark_index_stale(imported)
-    return {"imported": imported, "skipped": skipped, "ids": ids, "already": already}
+    return {"imported": imported, "skipped": skipped, "ids": ids, "already": already, "binned": binned}
 
 
 #: A PDF or slide deck, not a video, well past what a document-conversion

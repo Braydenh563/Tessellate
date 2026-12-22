@@ -72,7 +72,7 @@
  "note-edit-panels.js::renderEditForm": 396,
  "note-history.js::openEntryHistory": 251,
  "notes-list.js::appendInlineRun": 229,
- "notes-list.js::renderNoteText": 158,
+ "notes-list-late.js::renderNoteText": 158,
  "notifications.js::openNotifications": 225,
  "palette.js::cmdPaletteAsk": 533,
  "personas-pane.js::renderPersonas": 211,

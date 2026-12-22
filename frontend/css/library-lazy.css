@@ -997,7 +997,9 @@ body.scroll-top-visible #library-view-skills {
   font-size: var(--text-sm);
 }
 
-.library-image-reading:not([open]) > .library-image-reading-body:where(:not(.card.collapsed> :not(:first-child))) {
+/* Only a picture's reading is a `<details>`. A file row's is a plain block its Text button shows and hides, and
+   without the element name this matched it for good: pressing Text opened an empty strip. */
+details.library-image-reading:not([open]) > .library-image-reading-body:where(:not(.card.collapsed> :not(:first-child))) {
   display: none;
 }
 
@@ -9224,7 +9226,7 @@ body.printing-doc #doc-preview p,
   box-shadow: none;
   padding: var(--space-3) var(--space-4);
 }
-.wb-object-text:is(:hover, :focus-visible, .wb-selected, .wb-text-editing, :has(> .wb-text-content:empty)) {
+.wb-object-text:is(:hover, :focus-visible, .wb-selected, .wb-text-editing, :has(> .wb-text-content:empty)):not(.wb-presenting *) {
   border-color: color-mix(in srgb, var(--muted) 45%, transparent);
 }
 
@@ -13167,6 +13169,50 @@ i.wb-library-item-thumb {
   }
 }
 
+/* **A phone's gutter is the number column** (audit a3: four lanes took 108 of 390px). The breakpoint and problem lanes
+   lie over the numbers, so a tap on a number sets a breakpoint, its dot beside the figure, and a problem tints it. The
+   fold lane goes. */
+@media (pointer: coarse) and (max-width: 819.98px) {
+  /* Not `display: none`: the library's own `.cm-gutter` is `display: flex !important`. */
+  .doc-editor .cm-editor .cm-gutters .cm-foldGutter {
+    width: 0;
+    visibility: hidden;
+    overflow: hidden;
+  }
+  .doc-editor .cm-editor .cm-gutters .cm-lineNumbers .cm-gutterElement {
+    min-width: var(--target-min);
+  }
+  .doc-editor .cm-editor .cm-gutters .cm-gutter:is(.cm-debug-gutter, .cm-gutter-lint) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: var(--target-min);
+  }
+  .doc-editor .cm-editor .cm-gutters .cm-debug-gutter {
+    z-index: 2;
+  }
+  .doc-editor .cm-editor .cm-gutters .cm-debug-gutter .cm-gutterElement {
+    justify-content: flex-start;
+    padding-inline-start: var(--space-1);
+  }
+  .doc-editor .cm-editor .cm-gutters .cm-gutter-lint {
+    pointer-events: none;
+  }
+  .doc-editor .cm-editor .cm-gutters .cm-gutter-lint .cm-gutterElement {
+    padding: 0;
+  }
+  .doc-editor .cm-editor .cm-gutters .cm-gutter-lint .cm-lint-marker {
+    display: block;
+    width: 100%;
+    height: 100%;
+    content: none;
+    background: var(--error-soft);
+  }
+  .doc-editor .cm-editor .cm-gutters .cm-gutter-lint .cm-lint-marker-warning {
+    background: var(--warn-soft);
+  }
+}
+
 /* On a phone the lane keeps its 44px from the first paint (L-documents-286):
    it used to collapse until a breakpoint or the run panel appeared, so the
    first Run moved the code from x=85 to x=129 and cut its width by 44px. */
@@ -13436,6 +13482,10 @@ sheet-host.doc-history-dialog {
 .cm-run-panel .cm-run-stdin-wrap {
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--border);
+}
+/* The lines a program reads belong to Output, not to the other tabs. */
+.cm-run-panel:has(.cm-panel-tab[data-tab="output"][aria-selected="false"]) .cm-run-stdin-wrap {
+  display: none;
 }
 
 /* The status bar spans the editor's width for every kind of file: a code
@@ -16414,14 +16464,24 @@ input[type="color"].wb-mixed {
   inset-inline-start: auto;
   inset-inline-end: var(--space-6);
   inline-size: min(640px, calc(100% - var(--space-9)));
-  z-index: var(--layer-raised);
+  /* Over the pinned scope lines (3), which covered its field (audit b3). */
+  z-index: calc(var(--layer-raised) + 2);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
 }
 
+/* The library's own layers (gutters 200, panels 300) stay inside the editor: the run panel painted over every dialog in the
+   app (audit b3). Not while one of its popups is open: those (500) stay above the app's own lists at the caret, and close
+   when focus leaves the text. */
+.doc-editor .cm-editor:not(:has(> .cm-tooltip)) {
+  isolation: isolate;
+}
+
 :is(.doc-editor, .note-surface) .cm-panels.cm-panels-bottom {
   border-top: 1px solid var(--border);
+  /* The library's own 300 put the run panel over every floating window, menu and dialog of the app. */
+  z-index: var(--layer-raised);
 }
 
 /* Two rows on one grid so the Replace field is the Find field's width: chevron, field, the tools; the second row sits under the
@@ -17248,13 +17308,19 @@ input[type="color"].wb-mixed {
 
 /* A list starts where the editor draws it (--space-8 in from the text's edge, a box on the edge
    itself), so Edit and Read do not move the words sideways: they were 40px in. */
-#doc-preview > ul,
-#doc-preview > ol {
+#doc-preview > :is(ul, ol),
+#doc-preview li > :is(ul, ol) {
   padding-inline-start: var(--space-8);
 }
 
-#doc-preview > ul > .md-task {
+#doc-preview :is(ul, ol) > .md-task {
   margin-inline-start: calc(-1 * var(--space-8));
+}
+#doc-preview .md-task > :is(ul, ol) > li {
+  margin-inline-start: var(--space-8);
+}
+#doc-preview .md-task > :is(ul, ol) > .md-task {
+  margin-inline-start: 0;
 }
 /* The same fold for a narrow dock in a wide window (INBOX 1717, 200 % zoom): the
    dock's own width decides, not the window's. A code document's tools were 476px of
@@ -20090,6 +20156,11 @@ input[type="color"].wb-mixed {
   .library-view-section:has(> .dock-fab) {
     padding-bottom: calc(var(--target-min) + 2 * var(--space-5));
     scroll-padding-bottom: calc(var(--target-min) + var(--space-5) + var(--space-3));
+  }
+  /* An open board shares the section with its list, so the list's New would
+     float over the canvas, on top of the rail's "All tools". */
+  #wb-canvas-view:not(.hidden) ~ .dock-fab {
+    display: none;
   }
   .split-button.dock-fab {
     padding-inline: 0;

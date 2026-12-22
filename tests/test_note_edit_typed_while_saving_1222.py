@@ -1,0 +1,96 @@
+"""Saving an open note: what is typed meanwhile, and a second press (hunt 2026-12-22).
+
+Measured with a 2 s PUT: " typed during save", typed after Ctrl+Enter, went
+with the form as it closed; a second Ctrl+Enter sent the note again; and a
+form opened on another note before the answer came was closed by it, with its
+words. "Take theirs" left the kept copy of mine, which the next redraw put
+back in the form over theirs, and the form's old tags, which the next save
+sent over theirs.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+
+import pytest
+
+from tests._app_js import JS_DIR
+
+pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+
+STUBS = """
+const box = (value) => ({ value, dataset: {} });
+const titleInput = box(""), textarea = box("Body"), tagsInput = box("a"), categorySelect = box("Home");
+const entry = { id: 1, content: "Body", tags: ["a"], category: "Home", content_hash: "h1" }, parts = { block: "" };
+let editing = 1, noteFormDirty = true, noteFormDraft = { mine: 1 }, kept = 1, answer = [], conflict = null;
+const puts = [], undo = [], drawn = [], focused = [];
+const appState = { get: () => editing }, setEditingNote = (id) => { editing = id; };
+const commitTag = () => {}, resolveCategoryChoice = async () => categorySelect.value, stripFrontmatter = (t) => t, withTitle = (t) => t;
+const toast = () => {}, offerWikiRename = () => {}, refreshEntries = async () => {}, focusNoteRow = (id) => focused.push(id), voiceLine = (a, b) => b;
+const pushEntryPutUndo = (...args) => undo.push(args), forgetNoteEditLocally = () => { kept = 0; }, drawTagChips = () => drawn.push(tagsInput.value);
+const isEditConflict = (error) => Boolean(error.detail), editConflictPrompt = async () => "theirs", holdNoteEdit = async () => false;
+const noteFormParts = (content) => ({ block: "", title: "", body: content });
+const api = (path, { body }) => { puts.push(JSON.parse(body)); return new Promise((ok, no) => answer.push({ ok, no })); };
+const settle = async () => { for (let i = 0; i < 30; i++) await null; };
+function renderEditForm() {}
+"""
+
+
+def _node(script: str):
+    source = (JS_DIR / "note-edit-panels.js").read_text(encoding="utf-8")
+    start = source.index('        "Save your corrections",\n') + len('        "Save your corrections",\n')
+    handler = source[start : source.index("        false\n", start)].strip().rstrip(",")
+    fields = source.index("    const fields = () =>") if "    const fields = () =>" in source else None
+    helpers = source[fields : source.index("\n", fields)] if fields else ""
+    for name in ("once",):
+        head = source.find(f"  renderEditForm.{name} = ")
+        if head >= 0:
+            helpers += "\n" + source[head : source.index("\n  };\n", head) + 6]
+    code = STUBS + helpers + f"\nconst save = {handler};\n(async () => {{{script}}})();"
+    out = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30, check=False)
+    assert out.returncode == 0, out.stderr
+    return json.loads(out.stdout)
+
+
+SAVED = '{ ok: true, json: async () => ({ content: textarea.sent, content_hash: "h2", tags: ["a"], category: "Home" }) }'
+
+
+def test_words_typed_while_saving_keep_the_form_open_on_the_saved_text():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
+    got = _node(
+        f"""
+  textarea.value = textarea.sent = "Body one"; const saving = save(); await settle();
+  textarea.value += " two"; answer[0].ok({SAVED}); await saving;
+  const first = [editing, noteFormDirty, kept, entry.content_hash, focused.length];
+  const again = save(); await settle(); textarea.sent = textarea.value; answer[1].ok({SAVED}); await again;
+  console.log(JSON.stringify([first, puts.map((p) => [p.content, p.base_hash]), editing, noteFormDirty, kept, undo.map((u) => u[2].content)]));
+"""
+    )
+    assert got == [[1, True, 1, "h2", 0], [["Body one", "h1"], ["Body one two", "h2"]], None, False, 0, ["Body", "Body one"]]
+
+
+def test_a_second_press_sends_nothing_and_another_notes_form_stays():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
+    got = _node(
+        f"""
+  textarea.value = textarea.sent = "Body one"; const saving = save(); save(); await settle();
+  editing = 2; noteFormDraft = {{ id: 2 }};
+  for (const a of answer) a.ok({SAVED}); await saving; await settle();
+  console.log(JSON.stringify([puts.length, editing, noteFormDraft, kept, undo.length]));
+"""
+    )
+    assert got == [1, 2, {"id": 2}, 1, 1]
+
+
+def test_take_theirs_leaves_nothing_of_mine_behind():
+    """Runs the page's own code in node with stubs: no browser runs in this suite."""
+    got = _node(
+        """
+  textarea.value = "Mine"; const saving = save(); await settle();
+  answer[0].no({ detail: { current: { content: "Theirs", content_hash: "h9", tags: ["a", "b"], category: "Home" } } }); await saving;
+  console.log(JSON.stringify([textarea.value, noteFormDraft, kept, tagsInput.value, drawn, editing]));
+"""
+    )
+    assert got == ["Theirs", None, 0, "a, b", ["a, b"], 1]

@@ -42,6 +42,7 @@ from sqlalchemy.orm import Session
 from tessellate.core.database import Entry
 from tessellate.repo import categories as categories_repo
 from tessellate.core.deps import get_session
+from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import notes as notes_repo
 from tessellate.repo import whiteboard as whiteboard_repo
@@ -396,7 +397,7 @@ def _paragraph_topics(paragraphs: list[str], title: str) -> list[dict]:
     """A note with no headings or list items: one topic per paragraph, from its first sentence."""
     topics = []
     for para in paragraphs[:MAX_NOTE_MAP_NODES]:
-        first = _topic_text(re.split(r"(?<=[.!?])\s", para, maxsplit=1)[0])
+        first = _topic_text(re.split(SENTENCE_END + r"\s", para, maxsplit=1)[0])
         if first and first != title:
             topics.append({"text": first, "children": []})
     return topics

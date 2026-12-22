@@ -10,9 +10,11 @@ selection, then Focus mode, then the map itself."""
 import re
 from pathlib import Path
 
+from tests._js_scope import unwrapped
+
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 POPUP = (JS / "graph-popup-more.js").read_text(encoding="utf-8")
-RENDER = (JS / "graph-render.js").read_text(encoding="utf-8")
+RENDER = unwrapped((JS / "graph-render.js").read_text(encoding="utf-8"))
 HTML = (JS.parent / "index.html").read_text(encoding="utf-8")
 
 

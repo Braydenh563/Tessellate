@@ -65,8 +65,6 @@ function closeExtractPreview() {
 // per keystroke, and it works the moment it's opened.
 
 let attachedNoteIds = [];
-// The set sent with the most recent message, so regenerate can reuse it.
-let lastChatAttachments = [];
 
 // --- attaching images to a chat message (vision-capable models) ----------------
 // Same shape as note attachments just above, uploaded through the existing
@@ -75,7 +73,6 @@ let lastChatAttachments = [];
 // {id, url}: the id is what the server needs, the url is what renders the
 // thumbnail without a second round trip.
 let attachedImages = [];
-let lastChatImageAttachments = [];
 
 
 function renderImageAttachments() {
@@ -180,7 +177,6 @@ async function attachChatFiles(files) {
 //: sent (`commitStagedDocuments`, chat-docs.js); one attached from the
 //: Documents tab already exists, and removing its chip never deletes it.
 let attachedDocuments = [];
-let lastChatDocumentAttachments = [];
 
 //: Four, matching the ceiling the import path already enforced inline. A
 //: local model's context is the scarce thing here, and four whole documents
@@ -198,7 +194,6 @@ const MAX_CHAT_DOCUMENTS = 4;
 //: deletes the file -- it was in the Library before this message and stays
 //: there after it, the same promise `attachedDocuments` makes.
 let attachedFiles = [];
-let lastChatFileAttachments = [];
 
 //: Four, matching `MAX_CHAT_DOCUMENTS` and the server's own `max_length=4`.
 //: A file's text is capped at 12k characters server-side, so four of them is
@@ -244,7 +239,6 @@ function renderFileAttachments() {
 //: request carries `board_ids` separately (routes_chat.py) so the server can
 //: send the map's *outline* instead.
 let attachedBoards = [];
-let lastChatBoardAttachments = [];
 
 //: At most four boards, matching `MAX_CHAT_DOCUMENTS`/`MAX_CHAT_FILES` and the server's own
 //: `max_length=4`. An outline is capped at 3,000 characters server-side, so
@@ -384,6 +378,7 @@ function attachedNotes() {
 }
 
 function noteLabel(entry, length = 40) {
+  if (entry.is_private) return "Private note"; //: every caller is outside its own row and editor (L-general-464)
   const text = notePreviewText(entry.content).replace(/\s+/g, " ").trim();
   return text.length > length ? `${text.slice(0, length - 1)}…` : text || "(empty note)";
 }
@@ -633,7 +628,7 @@ function notePickerShape(source) {
       const when = relativeTime(entry.updated_at || entry.created_at);
       return when ? [cat, ` · ${when}`] : [cat];
     },
-    search: (entry) => `${entry.content} ${(entry.tags || []).join(" ")} ${entry.category}`,
+    search: (entry) => (entry.is_private ? "Private note" : `${entry.content} ${(entry.tags || []).join(" ")} ${entry.category}`),
     isOn: (entry) => attachedNoteIds.includes(entry.id),
     add: (entry) => {
       if (!attachedNoteIds.includes(entry.id)) attachedNoteIds.push(entry.id);
@@ -927,9 +922,10 @@ async function sendChatMessage(preset, opts = {}) {
     if (resume) return;
     //: The turn itself is lazy (chat-turn.js, warmed when the box takes focus).
     if (!(await ensureModule("chatTurn"))) return lazyLoadFailed();
+    opts.finishing = {};
     return await chatSendTurn(preset, opts);
   } finally {
-    chatQueue.finishing.delete(opts.finishing);
+    chatQueue.finishing.delete(opts.finishing?.conv);
     chatQueue.next();
   }
 }
@@ -956,6 +952,8 @@ let chatTimerBox = null;
 function releaseChatComposer({ announce = true } = {}) {
   //: Called by every way out of a chat: the page it read is that chat's.
   chatWeb.lastUrl = null;
+  releaseChatComposer.opening = null; // a new chat too is newer than one still being fetched
+  chatQueue.leave?.();
   //: A file staged on the unsent message is that message's, not the next chat's (the hub, 2026-11-22:
   //: switching chats with one staged must discard it and leave no document). It was carried to the
   //: new chat and became a document on that chat's first send. It never reached the server, so
@@ -964,15 +962,17 @@ function releaseChatComposer({ announce = true } = {}) {
     attachedDocuments = attachedDocuments.filter((d) => !d.file);
     renderDocumentAttachments();
   }
+  //: So is what a typed "yes" would answer, and what the status line says (a failure stood red under the next chat).
+  if (window.chatHistoryToSend) Object.assign(chatHistoryToSend, { heldOffer: "", ran: null });
+  const status = $("chat-status");
+  status.textContent = "";
+  status.classList.remove("error");
   if (!chatController || !chatStreaming) return;
   $("chat-messages").removeAttribute("aria-busy"); // this transcript is no longer the one streaming
   const input = $("chat-input");
   input.disabled = false;
   show("chat-send");
   hide("chat-stop");
-  const status = $("chat-status");
-  status.textContent = "";
-  status.classList.remove("error");
   // The timer belongs to the composer, which has just been handed back to a
   // different conversation: leaving it ticking would time this chat's turn
   // against the next chat's empty box.
@@ -989,6 +989,10 @@ function releaseChatComposer({ announce = true } = {}) {
       `Still answering in “${chatStreaming.title}”: the reply will appear there.`
     );
   }
+  //: What is on screen now is not being answered (`chatQueue.live` keeps the turn): its messages can be edited, deleted
+  //: and asked again, the pill does not say "Still writing", and only coming back takes hold of that turn again.
+  chatStreaming = null;
+  chatController = null;
 }
 
 //: A private chat with messages asks before it is left; New chat on an empty one only crossfades (chat-private.js).
@@ -1052,55 +1056,14 @@ function newChatConversation() {
   syncChatPrivate();
 }
 
-// Delete the conversation open in the main pane, saved or not.
-//
-// Saved chats already had a delete (sidebar kebab menu) and deleting a
-// conversation's last turn deletes the conversation with it (deleteChatTurn
-// above). What was missing was the chat you're actually looking at: a
-// brand-new, never-sent pane had no affordance but "+ New", which resets it
-// without saying so. So: nothing saved yet (no id, no turns) just resets
-// silently, there is nothing to lose and nothing to confirm, and anything
-// that made it to the server asks first, the same confirm the sidebar uses.
-async function deleteCurrentChat() {
-  if (chatConv.private || (chatConv.id === null && !chatConv.turns.length)) {
-    newChatConversation();
-    return;
-  }
-  if (!(await confirmDialog("Delete this chat?"))) return;
-  let gone = null;
-  if (chatConv.id !== null) {
-    try {
-      gone = await apiJson(`/conversations/${chatConv.id}`, { method: "DELETE" });
-    } catch {
-      toast(voiceLine("failed", "delete this chat"), true, { action: ["Try again", deleteCurrentChat] });
-      return;
-    }
-  }
-  newChatConversation();
-  loadConversationList();
-  // Document delete already confirms this way; chat delete silently reset
-  // the pane instead, the same success-feedback gap in miniature.
-  if (gone) chatDeleteUndo(gone);
-}
-
 //: A deleted chat comes back with Undo (undo-1005), from all three of its
 //: Deletes: the DELETE answers with the whole row (a chat is one row), and
 //: `POST /conversations/restore` makes it again under its own id, pinned,
 //: archived and dated as it was. `after` repaints the list it was deleted from.
 function chatDeleteUndo(gone, after = () => {}) {
   if (!gone?.restore) return;
-  const row = gone.restore;
-  const remake = async () => {
-    await apiJson("/conversations/restore", { method: "POST", body: JSON.stringify(row) });
-    loadConversationList();
-    after();
-  };
-  offerUndo(`Deleted the chat “${row.title}”`, "Chat deleted.", remake, async () => {
-    await apiJson(`/conversations/${row.id}`, { method: "DELETE" });
-    if (chatConv.id === row.id) newChatConversation();
-    loadConversationList();
-    after();
-  });
+  chatQueue.end?.(gone.restore.id);
+  chatWriteRecord("chatDeletedUndo", gone.restore, chatConv.id === gone.restore.id, after);
 }
 
 //: **Every chat write is on the undo bar** (CHAT_PLAN 8 row 5): the helpers

@@ -43,6 +43,7 @@
     //: are told not to stop, which leaves d3-drag's own bookkeeping to run its
     //: course (it ends its gesture on the finger's lift, and its handlers read
     //: the cancelled gesture and save nothing).
+    wbTwoFingers(window);
     let wbPinching = false;
     window.addEventListener("touchstart", (event) => {
       if (event.touches.length < 2 || !event.target?.closest?.("#library-view-whiteboard")) return;
@@ -235,6 +236,7 @@
         const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title: got.title }) });
         await refreshBoardList(board);
         wbBoardPutStep(`Renamed the board to \u201c${board.title}\u201d`, boardId, { title: current }, { title: board.title });
+        offerWikiRename(boardId, { renamed_from: current });
       } catch (err) {
         toast(err.message || voiceLine("failed", "rename that board"), true);
       }

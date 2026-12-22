@@ -353,13 +353,8 @@ class DocumentRevision(Base):
     exact prior state, not replay a patch against text that may have been
     edited by hand since.
 
-    **Not one row per keystroke.** Autosave fires while you type, and a history
-    with two hundred entries five seconds apart is not a history, it is a log
-    nobody can read. `routes_documents` coalesces: an edit within
-    `REVISION_QUIET_SECONDS` of the last revision replaces it rather than
-    adding one, so a sitting at the keyboard becomes a single entry and
-    coming back an hour later becomes another. That is what makes the list
-    read like a git log rather than like a keylogger.
+    **Not one row per keystroke.** One row per sitting at the keyboard, holding
+    the text from before it; the rule is `repo/documents.record_revision`.
     """
 
     __tablename__ = "document_revisions"

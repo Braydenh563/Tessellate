@@ -21,7 +21,15 @@
   //: One line of the note written, with its Undo: the note's text before and after are the two bodies.
   async function send(project, path, body, label, undoable = false) {
     const saved = await apiJson(`/note-tasks/${project.entry_id}${path}`, { method: "POST", body: JSON.stringify(body) });
-    const action = pushEntriesPutUndo(label, [{ id: project.entry_id, before: { content: saved.before }, after: { content: saved.content } }], loadTasks);
+    //: The reminders the write took with it (a tick completes one, a rename renames it, a move moves it) go back with the
+    //: note, and after it, so the server finds the task already as it was.
+    const settle = async (key) => {
+      for (const r of saved.reminders || []) await apiJson(`/reminders/${r.id}`, { method: "PUT", body: JSON.stringify({ ...r[key], restore: true }) });
+      await loadTasks();
+    };
+    const notes = [{ entry_id: project.entry_id, before: saved.before, content: saved.content }, ...(saved.to ? [saved.to] : [])];
+    //: Awaited: until undo-kit.js has loaded the name answers a promise, and the first tick's toast Undo threw on it.
+    const action = await pushEntriesPutUndo(label, notes.map((n) => ({ id: n.entry_id, before: { content: n.before }, after: { content: n.content } })), settle);
     //: A tick and a delete are one press with no dialog, so each says what happened and offers its Undo; the stack's own Undo is the same act.
     if (undoable) {
       toastAction(`${label}.`, "Undo", async () => {
@@ -73,24 +81,38 @@
   const MARK = /(?:^|\s)!(high|low)\b/i;
 
   async function remind(project, task) {
-    const said = await promptDialog("When is it due?", "", { confirmLabel: "Set", type: "datetime-local", required: true });
+    //: A day already in its words is offered, at nine.
+    const said = await promptDialog("When is it due?", task.due_day ? `${task.due_day}T09:00` : "", { confirmLabel: "Set", type: "datetime-local", required: true });
     const due = said ? new Date(said) : null;
     if (!due || Number.isNaN(due.getTime())) return;
     await setDue(project, task, due);
   }
 
   //: A reminder whose words are the task's is its due time; one press makes it and Undo bins it.
-  async function createDue(project, text, due) {
-    const made = await apiJson("/reminders", { method: "POST", body: JSON.stringify({ text, due_at: due.toISOString(), entry_id: project.entry_id, priority: "normal", recurring: "none" }) });
+  async function createDue(project, text, due, recurring = "none") {
+    const made = await apiJson("/reminders", { method: "POST", body: JSON.stringify({ text, due_at: due.toISOString(), entry_id: project.entry_id, priority: "normal", recurring }) });
     pushBinPairUndo("Set a reminder", `/reminders/${made.id}`, `/reminders/${made.id}/restore`, false, loadTasks);
     return made;
   }
 
   async function setDue(project, task, due) {
     await change(async () => {
-      await createDue(project, task.text, due);
+      const made = await createDue(project, task.text, due);
+      //: The open details sheet changes this same reminder next (its day, then its time), never a second one.
+      Object.assign(task, { reminder_id: made.id, due_at: made.due_at });
       toast(`The reminder is set for ${reminderDueText(due)}.`);
     }, "set that reminder");
+  }
+
+  //: Clear in the Due field: the reminder goes to the bin, and Undo brings it back.
+  async function clearDue(task) {
+    const id = task.reminder_id;
+    await change(async () => {
+      await api(`/reminders/${id}`, { method: "DELETE" });
+      Object.assign(task, { reminder_id: null, due_at: null });
+      await pushBinPairUndo("Cleared a due time", `/reminders/${id}`, `/reminders/${id}/restore`, false, loadTasks);
+      toast("The due time is cleared.");
+    }, "clear that due time");
   }
 
   //: A due time moved, with its Undo (the reminder's old time is the way back).
@@ -99,6 +121,7 @@
     const before = parseServerTime(task.due_at);
     await change(async () => {
       await put(when);
+      task.due_at = when.toISOString();
       pushUndo("Moved a due time", () => put(before).then(loadTasks), () => put(when).then(loadTasks));
     }, "set that reminder");
   }
@@ -160,6 +183,7 @@
     if (at) due.value = new Date(at.getTime() - at.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     due.addEventListener("change", async () => {
       const when = due.value ? new Date(due.value) : null;
+      if (!when && cur.reminder_id) return clearDue(cur);
       if (!when || Number.isNaN(when.getTime())) return;
       if (cur.reminder_id) await moveDue(cur, when);
       else await setDue(project, cur, when);
@@ -209,6 +233,8 @@
     openSheet({
       label: `Task: ${task.text}`,
       name: "task-details",
+      //: The row it opened from was rebuilt by every change made here, so its title is found again.
+      onClose: () => rowTitle($("tasks-list"), project.entry_id, cur.line)?.focus(),
       build: (card, close) => {
         card.classList.add("task-details");
         const field = (label, control) => {
@@ -224,8 +250,14 @@
         title.addEventListener("change", async () => {
           const next = title.value.trim();
           if (!next || next === cur.text) { title.value = cur.text; return; }
-          await change(() => send(project, "/rename", { ...named(cur), new_text: next }, "Renamed a task"), "rename that");
-          cur.text = next;
+          //: What the server made of the words is the task's name from here on; a rename that failed keeps the old one.
+          await change(async () => {
+            const saved = await send(project, "/rename", { ...named(cur), new_text: next }, "Renamed a task");
+            const now = [...flatTasks(saved.tasks)].find((one) => one.line === cur.line);
+            if (now) Object.assign(cur, { text: now.text, priority: now.priority });
+          }, "rename that");
+          title.value = cur.text;
+          level.value = cur.priority || "normal";
         });
         const due = dueField(project, cur);
         const level = prioritySelect();
@@ -238,10 +270,8 @@
           const target = projects.find((other) => String(other.entry_id) === where.value);
           if (!target || target.entry_id === project.entry_id) return;
           close();
-          await change(async () => {
-            await send(target, "/add", { text: cur.text + (cur.priority === "normal" ? "" : ` !${cur.priority}`) }, "Moved a task");
-            await send(project, "/delete", named(cur), "Moved a task");
-          }, "move that");
+          //: One write on the server: the sub-tasks, the marks and the due time go with the task.
+          await change(() => send(project, "/to-note", { ...named(cur), to_entry: target.entry_id }, "Moved a task", true), "move that");
         });
         const notes = document.createElement("textarea");
         notes.rows = 4;
@@ -276,6 +306,19 @@
     glyph.className = "ph ph-bell ph-lead";
     glyph.setAttribute("aria-hidden", "true");
     chip.append(glyph, document.createTextNode(reminderDueText(task.due_at)));
+    return chip;
+  }
+
+  //: A day the task's own words name, with no reminder on it yet (Remind me makes one).
+  function dayChip(task) {
+    const [y, m, d] = task.due_day.split("-").map(Number);
+    const day = new Date(y, m - 1, d);
+    const late = !task.done && day.getTime() < new Date().setHours(0, 0, 0, 0);
+    const chip = part("span", `task-chip task-due${late ? " is-late" : ""}`);
+    const glyph = document.createElement("i");
+    glyph.className = "ph ph-calendar-blank ph-lead";
+    glyph.setAttribute("aria-hidden", "true");
+    chip.append(glyph, document.createTextNode(day.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })));
     return chip;
   }
 
@@ -362,6 +405,7 @@
     const meta = part("span", "task-meta");
     if (task.priority && task.priority !== "normal") meta.append(part("span", `task-chip task-priority is-${task.priority}`, task.priority === "high" ? "High" : "Low"));
     if (task.due_at) meta.append(dueChip(task));
+    else if (task.due_day) meta.append(dayChip(task));
     if (task.children.length) meta.append(part("span", "task-chip", `${task.children.filter((kid) => kid.done).length}/${task.children.length}`));
     if (task.notes) meta.append(part("span", "task-chip", "Notes"));
     if (meta.children.length) line.append(meta);
@@ -389,29 +433,34 @@
     const slots = await quickAddSlots(field).catch(() => null);
     if (slots?.date) {
       const when = new Date(`${slots.date}T${slots.time || "09:00"}`);
+      //: "today" with no hour, typed after nine: an hour from now, not a time gone by (the server refused it and the task had no due time).
+      if (!slots.time && when < Date.now() && when.toDateString() === new Date().toDateString()) when.setTime(Math.min(Date.now() + 3600000, new Date(when).setHours(23, 59)));
       if (!Number.isNaN(when.getTime())) due = when;
       if (slots.title) text = slots.title.trim() || text;
     }
     const level = MARK.exec(text)?.[1]?.toLowerCase() || field.form.querySelector(".list-add-priority")?.value || "normal";
     text = text.replace(MARK, " ").replace(/\s+/g, " ").trim();
-    return { text, due, level };
+    return { text, due, level, recurring: slots?.recurring || "none", ask: slots?.ask };
   }
 
   async function submitTask(project, field) {
     if (!field.value.trim()) return;
-    const { text, due, level } = await readTask(field);
-    if (!text) return;
+    const { text, due, level, recurring, ask } = await readTask(field);
+    if (!text || (ask && quickAddAsk(field))) return;
+    const typed = field.value;
     field.value = "";
     field.dispatchEvent(new Event("input"));
     const words = level === "normal" ? text : `${text} !${level}`;
     tasksView.added = { project: project.entry_id, text };
     await change(async () => {
-      if (await ensureNote(project, words)) {
-        //: The note was made with the task in it; only the due time is left to write.
-      } else {
-        await send(project, "/add", { text: words }, "Added a task");
+      try {
+        //: A note made here has the task in it; only the due time is left to write.
+        if (!(await ensureNote(project, words))) await send(project, "/add", { text: words }, "Added a task");
+      } catch (error) {
+        field.keepDraft(typed);
+        throw error;
       }
-      if (due) await createDue(project, text, due);
+      if (due) await createDue(project, text, due, recurring);
     }, "add that");
   }
 
@@ -420,7 +469,7 @@
     return listAddLine({
       label: "Add a task",
       ariaLabel: `Add a task to ${project.title}`,
-      key: String(project.entry_id),
+      key: `task-${project.entry_id}`,
       onSubmit: (field) => submitTask(project, field),
       decorate: (form, field) => {
         const level = prioritySelect();
@@ -434,7 +483,8 @@
           typed = !!mark;
         });
         form.append(level);
-        quickAddAttach(field, "reminder", { after: form });
+        //: Date and time are all a task keeps from the words: the priority has its own picker here, and a task has no repeat.
+        quickAddAttach(field, "reminder", { after: form, adds: ["date", "time"] });
       },
     });
   }
@@ -500,7 +550,7 @@
   function focusSpot(list) {
     const held = document.activeElement;
     if (!held || !list.contains(held)) return null;
-    return { project: held.closest("[data-project]")?.dataset.project, line: held.closest("[data-line]")?.dataset.line, add: !!held.closest(".list-add-form"), title: held.classList.contains("task-title"), grip: held.classList.contains("task-grip") };
+    return { project: held.closest("[data-project]")?.dataset.project, line: held.closest("[data-line]")?.dataset.line, add: !!held.closest(".list-add-form"), fold: held.classList.contains("task-fold"), title: held.classList.contains("task-title"), grip: held.classList.contains("task-grip") };
   }
 
   //: The cards to draw: those with a task in this view. The Inbox leads the open list, a real note when one is headed so, else a card that becomes the note with its first task.
@@ -512,12 +562,19 @@
     return projects;
   }
 
+  const rowTitle = (list, project, line) => list.querySelector(`[data-project="${project}"] [data-line="${line}"] .task-title`);
+
   function refocus(list, spot) {
     if (spot) {
       //: The Inbox card had no note until its first task, so it is found again as the first card.
       const card = list.querySelector(`[data-project="${spot.project}"]`) || (spot.project === "null" ? list.querySelector(".task-project") : null);
       if (spot.add) listAddOpen(card?.querySelector(".list-add"));
-      else card?.querySelector(`[data-line="${spot.line}"] ${spot.title ? ".task-title" : spot.grip ? ".task-grip" : ".task-check input"}`)?.focus();
+      else if (spot.fold) card?.querySelector(".task-fold")?.focus();
+      else {
+        const same = card?.querySelector(`[data-line="${spot.line}"] ${spot.title ? ".task-title" : spot.grip ? ".task-grip" : ".task-check input"}`);
+        //: The row has gone (deleted, or its box unticked out of the view): the last one of its card, else the first of the list.
+        (same || [...(card?.querySelectorAll(".task-title") || [])].at(-1) || list.querySelector(".task-title"))?.focus();
+      }
     }
     if (tasksView.compose) {
       tasksView.compose = false;
@@ -568,12 +625,16 @@
     if (!name || !name.trim()) return;
     const first = await promptDialog("Its first task", "", { confirmLabel: "Add", required: true });
     if (!first || !first.trim()) return;
+    let id = null;
+    if (tasksView.show !== "open") tasksView.show = $("tasks-show").value = "open";
     await change(async () => {
       const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: `# ${name.trim()}\n\n- [ ] ${first.trim().replace(/\s+/g, " ")}`, defer_filing: true }) });
+      id = made.id;
       pushEntryCreateUndo(made, "Added a project");
       toast(`The project “${name.trim()}” is a new note.`);
     }, "add that project");
-    listAddOpen($("tasks-list").querySelector(".task-project .list-add"));
+    //: The new project's own add line: the first card is the Inbox, so the next task went there.
+    listAddOpen($("tasks-list").querySelector(`[data-project="${id}"] .list-add`));
   }
 
   function rowTask(row) {
@@ -635,9 +696,9 @@
       loadTasks();
     });
     $("tasks-list").addEventListener("keydown", taskKeys);
-    //: n anywhere on the tab, when no field has the keys, is a new task.
+    //: n anywhere on the tab (shown: `offsetParent`, since another tab hides the page, not this section), when no field has the keys, is a new task.
     document.addEventListener("keydown", (event) => {
-      if (event.key !== "n" || event.ctrlKey || event.metaKey || event.altKey || $("tasks").classList.contains("hidden")) return;
+      if (event.key !== "n" || event.ctrlKey || event.metaKey || event.altKey || !$("tasks").offsetParent) return;
       if (event.target.closest?.("input, textarea, select, [contenteditable], .modal-overlay")) return;
       event.preventDefault();
       $("tasks-new-task").click();

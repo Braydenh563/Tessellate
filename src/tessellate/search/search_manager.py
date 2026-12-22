@@ -32,7 +32,7 @@ from tessellate.ai.embeddings import (
 )
 from tessellate.core import cjk
 from tessellate.core.database import LIKE_ESCAPE, EmbeddingRecord, Entry, EntryDate, like_escape, link_strength
-from tessellate.search import long_question, matrix_hooks, own_vocabulary, quantifier, related_match, title_rank
+from tessellate.search import long_question, matrix_hooks, own_vocabulary, quantifier, query_habits, related_match, title_rank
 from tessellate.search import query as query_understanding
 from tessellate.entry.manager import tags_from_json
 from tessellate.repo import memberships
@@ -149,7 +149,7 @@ def keyword_search(session: Session, query: str, limit: int = 10, related: bool 
     This matters most with no AI running: keyword search is then the whole of
     search, not a fallback. `related` (Chat's find) ORs in related words.
     """
-    terms = _meaningful_terms(query)
+    terms = query_understanding.search_terms(query, numbers=True)
     if not terms:
         # Nothing to match on, a question made entirely of common words
         # ("what have I saved so far?") isn't a keyword search at all, and
@@ -192,16 +192,15 @@ def keyword_search(session: Session, query: str, limit: int = 10, related: bool 
     # → any of the words. Asked for as "search tolerant of spelling
     # mistakes": a student typing fast should not get an empty page for one
     # transposed letter, and the FTS index already knows every word it has.
+    scores = _every_word(terms, matching)
+    bare = query_habits.without_lone_digits(terms)
+    if not scores and bare and bare != terms:  # "week 2" with no week 2: every other word, before any one of them
+        terms, scores = bare, _every_word(bare, matching)
     phrase_terms = terms
-    scores = matching(require_all=True)
-    if not scores:
-        prefixed = [f"{t}*" if len(t) >= PREFIX_MIN_LEN and not is_exact_term(t) else t for t in terms]
-        if prefixed != terms:
-            scores = matching(require_all=True, words=prefixed)
     if not scores:
         corrected = _corrected_terms(session, terms)
         if corrected != terms:
-            scores = matching(require_all=True, words=corrected)
+            scores = _every_word(corrected, matching)
             if scores:
                 phrase_terms = corrected
     scores = scores or _missed_every_word(terms, matching, related)
@@ -223,6 +222,12 @@ def keyword_search(session: Session, query: str, limit: int = 10, related: bool 
 
     entries.sort(key=sort_key)
     return entries[:limit]
+
+
+def _every_word(terms: list[str], matching) -> dict:  # noqa: ANN001
+    """The notes that hold every word as typed, else every word as a prefix."""
+    prefixed = [f"{t}*" if len(t) >= PREFIX_MIN_LEN and not is_exact_term(t) else t for t in terms]
+    return matching(require_all=True, words=terms) or (matching(require_all=True, words=prefixed) if prefixed != terms else {})
 
 
 def _missed_every_word(terms: list[str], matching, related: bool) -> dict:  # noqa: ANN001
@@ -313,14 +318,14 @@ def _corrected_terms(session: Session, terms: list[str]) -> list[str]:
         except Exception:  # noqa: BLE001 - an older database without the vocab table
             return terms
         vocabulary = [row.term for row in rows]
-        if term in vocabulary:
+        if any(word.startswith(term) for word in vocabulary):  # held, or the start of a held word: "categor" finds "categories"
             corrected.append(term)
             continue
         close = _near_words(term, vocabulary)
         # The vocabulary holds porter stems ("lectur"), which no one wrote; the
         # correction offered, and searched, is a word a note really uses.
         real = _word_for_stem(session, close[0], term) if close else None
-        real = real or (_one_edit_words(term, vocabulary) or [None])[0]
+        real = real or next((w for w in _one_edit_words(term, vocabulary) if _word_for_stem(session, w[:-1], term)), None)
         corrected.append(own_vocabulary.nearer(session, term, real) or term)
     return corrected
 
@@ -405,9 +410,9 @@ def _word_for_stem(session: Session, stem: str, typed: str) -> str | None:
     nearest the typed word; None when no note holds one."""
     #: Porter writes a last "y" as "i" ("holidai"), which no note spells that way.
     stem = stem[:-1] if stem.endswith("i") and len(stem) > CORRECT_MIN_LEN else stem
+    #: The ORM, not raw SQL: its filters keep out other spaces, and a word only a binned note says is no correction.
     rows = session.execute(
-        text("SELECT content FROM entries WHERE content LIKE :p LIMIT 40"),
-        {"p": f"%{stem}%"},
+        select(Entry.content).where(Entry.content.contains(stem, autoescape=True), Entry.is_deleted.is_(False), Entry.is_private.is_(False)).limit(40)
     ).all()
     found = re.compile(rf"\b{re.escape(stem)}\w*", re.IGNORECASE)
     words = {m.lower() for row in rows for m in found.findall(row.content or "")}

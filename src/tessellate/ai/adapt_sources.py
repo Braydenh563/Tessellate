@@ -6,6 +6,7 @@ Nothing here commits: the route does. Rows about a private note are left out of 
 
 from __future__ import annotations
 
+import importlib
 from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
@@ -244,14 +245,15 @@ def _where():  # noqa: ANN202
 
 
 def capture_guess() -> list[dict]:
-    """A new note's chips: its likely category and tags, each with why (L-general-2322). The route drops the ones
-    that no longer hold (`entry/capture.known_guesses`, the rule the save applies too)."""
+    """A new note's chips: its likely category, and tags it may be given, each with why (L-general-2322). The route
+    drops the ones that no longer hold (`entry/capture.known_guesses`, the rule the save applies too)."""
     if adapt.ignoring():
         return []
     out = []
     for row in adapt_capture.list_items(*_where()):
         kind, _, value = row["id"].partition(":")
-        out.append({"id": row["id"], "label": f"{kind.title()}: {value}", "why": f"{row['why']} Press to take it off."})
+        label, press = (value, "add it") if kind == "tag" else (f"Category: {value}", "take it off")
+        out.append({"id": row["id"], "label": label, "why": f"{row['why']} Press to {press}."})
     return out
 
 
@@ -265,7 +267,10 @@ def capture_removed(item_id: str):  # noqa: ANN201
 
 def _capture_list(session: Session) -> list[dict]:
     data_dir, now = _where()
-    return [{"id": r["id"], "text": f"{r['label']}: {r['value']}", "why": r["why"]} for r in adapt_capture.list_items(data_dir, now)]
+    rows = adapt_capture.list_items(data_dir, now)
+    #: By name: the entry layer imports back into `ai` (cycle lint). The same filter the chips pass.
+    known = set(importlib.import_module("tessellate.entry.capture").known_guesses(session, [r["id"] for r in rows]))
+    return [{"id": r["id"], "text": f"{r['label']}: {r['value']}", "why": r["why"]} for r in rows if r["id"] in known]
 
 
 def _capture_change(change) -> object:  # noqa: ANN001

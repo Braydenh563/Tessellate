@@ -1065,7 +1065,7 @@
               </div>
               <div class="setting-row">
                 <div class="setting-label">
-                  <span><label for="pref-voice">How Atlas sounds with no model</label>
+                  <span class="setting-hint-row"><label for="pref-voice">How Atlas sounds with no model</label>
                     <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="composer-voice-help" aria-controls="composer-voice-help" aria-expanded="false"
                   title="About this setting" aria-label="About how Atlas sounds with no model">
@@ -1532,7 +1532,7 @@
             <p class="status hidden" id="adapt-status" role="status"></p>
             <div id="adapt-sources"></div>
             <div class="help-body hidden" id="adapt-help" role="dialog" aria-label="About adapting to you">
-              <p>This lists what the notebook learned from you: notes you moved, suggestions you dismissed, answers you opened, what you told it to remember, how you asked it to answer, which suggested words you take, the category and tags it guesses for a new note, and the home widgets and tab you use most. Those move up and open first; a widget you move stays where you put it.</p>
+              <p>This lists what the notebook learned from you: notes you moved, suggestions you dismissed, answers you opened, what you told it to remember, how you asked it to answer, which suggested words you take, the category it guesses and the tags it offers for a new note, and the home widgets and tab you use most. Those move up and open first; a widget you move stays where you put it.</p>
               <p>Each row says why it exists. Edit changes it, Remove forgets that one, Reset forgets the whole group. Word suggestions and answer style sit together under your writing: add one, turn one up or down, or Reset all. The switch stops all learning and makes the app ignore what it learned. Private notes never feed it.</p>
               <p>Suggestions have More of this and Less of this in their menu. In a quiet hour nothing is offered unasked: learned from the hours you turn suggestions down, or set with Edit, such as 22, 23 or none.</p>
             </div>
@@ -3857,6 +3857,8 @@
               <ul>
                 <li>The request looks like an ordinary browser's and never
                   names Tessellate.</li>
+                <li>A search using words from a note, or a page you did not
+                  name, asks first and shows all it would send.</li>
                 <li>No cookies are kept between searches, so one search
                   cannot be joined to the next.</li>
                 <li>Your words are sent in the body of the request, not in
@@ -4495,8 +4497,9 @@
                   Export notebook folder is the notebook as files you can read
                   anywhere: one markdown file per note with its attachments
                   beside it, a .json file beside each with every field (dates,
-                  pins, links, reminders), documents and boards. From a
-                  Tessellate folder, under Import from another app, reads it back.
+                  pins, links, reminders), documents, boards, chats and loose
+                  reminders. From a Tessellate folder, under Import from another
+                  app, reads it back. Bookmarks are only in the full backup.
                 </p>
               </div>
               <div class="setting-row is-act">
@@ -4521,10 +4524,10 @@
               <div class="setting-row is-act">
                 <div class="setting-label">
                   <span>Notebook folder</span>
-                  <small class="muted">Every note as markdown with its files, plus documents and boards. Import reads it back whole.</small>
+                  <small class="muted">Every note as markdown with its files, plus documents, boards, chats and reminders. Import reads it back.</small>
                 </div>
                 <div class="row setting-control">
-                  <button id="export-folder" class="ghost small" title="Notes, files, documents, boards" aria-description="Every note as markdown with its attachments, plus documents and boards, which Import reads back whole">Export notebook folder</button>
+                  <button id="export-folder" class="ghost small" title="Notes, files, documents, boards, chats" aria-description="Every note as markdown with its attachments, plus documents, boards, chats and reminders, which Import reads back">Export notebook folder</button>
                 </div>
               </div>
               <div class="setting-row is-act">
@@ -4777,10 +4780,10 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span>Markdown or text files</span>
-                  <small class="muted">Each file becomes a note. Category and tags at the top of a file are understood.</small>
+                  <small class="muted">Each file becomes a note, with the category and tags at its top. A .zip of them works too, this app's own Markdown export included.</small>
                 </div>
                 <div class="row setting-control">
-                  <input id="import-md-files" aria-label="Choose markdown files to import" title="Choose markdown files to import" type="file" accept=".md,.markdown,.txt" multiple class="hidden">
+                  <input id="import-md-files" aria-label="Choose markdown files to import" title="Choose markdown files to import" type="file" accept=".md,.markdown,.txt,.zip" multiple class="hidden">
                   <button id="import-md" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> Import files</button>
                   <input id="import-md-folder" aria-label="Choose a vault folder to import"
                   title="Choose a whole vault folder" aria-description="Choose a whole folder, every .md inside it, with its folders kept"
@@ -5005,7 +5008,9 @@
                   Two ways, one result. Over the home network when both
                   computers are on the same network; through a folder (a USB
                   stick or a folder a sync tool keeps level) when they are not.
-                  Press Sync on each computer to bring both level.
+                  Press Sync on each computer to bring both level. Reminders,
+                  saved links, recordings, chats, contacts and goals do not
+                  travel yet; the last-synced line counts what stayed.
                 </p>
                 <p>
                   A note, document or board changed on both keeps the later

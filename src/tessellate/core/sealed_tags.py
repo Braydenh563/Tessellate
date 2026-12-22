@@ -2,7 +2,7 @@
 
 The audit log keeps a note's whole state as before/after payloads. A private
 note's text is already ciphertext there; its `tags` list is sealed the same way
-(`sealed_in`, called by `events._private_words`), so no tag of a private note
+(`sealed_in`, called by `event_words.kept`), so no tag of a private note
 sits in the clear in `audit_log.payload`. `tags_in` reads either form: a plain
 list (an ordinary note, or a row older than this) or a sealed one. With the
 vault locked a sealed list reads as None, so a restore leaves the note's tags

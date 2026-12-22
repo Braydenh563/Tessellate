@@ -94,21 +94,17 @@ function editorWebLink(t) {
 // slice of the inserted text ends up selected, so a placeholder can be typed
 // straight over: the behaviour wrapDocSelection() already establishes for the
 // formatting toolbar, kept identical here so the two feel like one editor.
+//: `writing` holds the trigger check: CodeMirror raises `input` before the caret moves, and Enter wrote a link twice.
 function editorSplice(textarea, start, end, text, select) {
-  //: CodeMirror gets a transaction rather than a whole-document rewrite: one
-  //: keeps the editor's own undo history granular, the other collapses every
-  //: insertion into "the document became this string".
-  if (textarea.kind === "codemirror") {
-    textarea.replaceRange(start, end, text);
-  } else {
-    const value = textarea.value;
-    textarea.value = value.slice(0, start) + text + value.slice(end);
-  }
-  if (select) {
-    textarea.setSelectionRange(start + select.from, start + select.to);
-  } else {
-    const caret = start + text.length;
-    textarea.setSelectionRange(caret, caret);
+  //: CodeMirror gets a transaction, not a whole-document rewrite, so its own undo history stays granular.
+  editorSplice.writing = true;
+  try {
+    if (textarea.kind === "codemirror") textarea.replaceRange(start, end, text);
+    else textarea.value = textarea.value.slice(0, start) + text + textarea.value.slice(end);
+    const caret = start + (select ? select.from : text.length);
+    textarea.setSelectionRange(caret, select ? start + select.to : caret);
+  } finally {
+    editorSplice.writing = false;
   }
   textarea.focus();
   editorNotifyHost(textarea);
@@ -982,7 +978,11 @@ function editorLinkMatches(needle) {
   //: is stable, so the list's own order holds within a rank.
   //: **Exact first** (L-general-127, the same three steps as search/title_rank.py): the note whose opening line IS the
   //: words comes before the ones that only start with them, so `[[Titled note 1` offers that note, not "Titled note 10".
-  const opening = (e) => (e.content || "").split("\n")[0].replace(/^#+\s*/, "").toLowerCase();
+  //: A note's first words, past its properties block.
+  const firstLine = (e) => stripFrontmatter(e.content).trimStart().split("\n")[0];
+  const opening = (e) => firstLine(e).replace(/^#+\s*/, "").toLowerCase();
+  //: The note being edited is not a link for itself (the edit form is the one `[[` surface that is a note).
+  const self = editorMenuState.textarea?.id === "entry-edit-content" ? appState.get("note") : null;
   const rank = (e) => {
     const line = opening(e);
     return line.trim() === query ? 0 : line.startsWith(query) ? 1 : line.includes(query) ? 2 : 3;
@@ -990,7 +990,7 @@ function editorLinkMatches(needle) {
   //: A row holds a note's first 300 characters; the server's literal match reads the whole text (INBOX 1525 review).
   const served = query && typeof noteEngine !== "undefined" ? noteEngine.literal(noteEngine.pick, query, () => editorMenuState.open && editorRefreshMenu()) : null;
   const notes = (typeof allEntries !== "undefined" ? allEntries : [])
-    .filter((e) => !e.is_private && (!query || (e.content || "").toLowerCase().includes(query) || served?.has(e.id)))
+    .filter((e) => !e.is_private && e.id !== self && (!query || (e.content || "").toLowerCase().includes(query) || served?.has(e.id)))
     .map((e, order) => ({ e, order, rank: query ? rank(e) : 0 }))
     .sort((a, b) => a.rank - b.rank || a.order - b.order)
     .map((row) => row.e)
@@ -1010,8 +1010,7 @@ function editorLinkMatches(needle) {
       // on. Brackets are stripped first: a note that itself contains a
       // [[link]] would otherwise be inserted verbatim, and the parser would
       // then find the INNER brackets and resolve to the wrong note.
-      value: (entry.content || "")
-        .split("\n")[0]
+      value: firstLine(entry)
         //: Without the heading marker (audit 1031 N34): `[[# Very long title]]`
         //: put a hash in the text and resolved only by prefix luck; the resolver
         //: strips the marker from the note, so the title alone finds it.
@@ -1524,6 +1523,7 @@ function editorHandleInput(textarea, typed = false) {
     editorRefreshMenu();
     return;
   }
+  if (editorSplice.writing) return;
   // Not open yet: does what was just typed start a token?
   //
   //: "[[" is this menu's in every surface, the note box included (INBOX 430,

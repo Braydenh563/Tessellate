@@ -62,7 +62,9 @@
   //: Every kept copy of typed text this browser holds: each goes into the seal and off the
   //: device at a lock (L-documents-125: `doc-edit-drafts` stayed readable after Lock). A new
   //: kept-text key joins this list (tests/test_lock_seals_doc_drafts.py reads every prefs key).
-  const KEPT_TEXT_KEYS = [EDIT_DRAFT, "doc-edit-drafts"];
+  const KEPT_TEXT_KEYS = [EDIT_DRAFT, "doc-edit-drafts", "quickNoteDraft", "captureCardDraft", "diagram-drafts", "reminder-draft"];
+  //: The two that can outgrow the seal (MAX_CHARS) on their own.
+  const LARGE_KEYS = ["doc-edit-drafts", "diagram-drafts"];
   const fieldsOf = (ids) => ids.map((id) => document.getElementById(id)).filter((el) => el && el.value);
   const typedFields = () => fieldsOf(TYPED_IDS);
 
@@ -77,7 +79,7 @@
     } catch {
       all = {};
     }
-    const open = Object.fromEntries(Object.entries(all).filter(([, kept]) => kept?.private === false));
+    const open = Object.fromEntries(Object.entries(all).filter(([, kept]) => kept?.private === false || kept?.sealed));
     const left = Object.keys(open).length;
     if (left && left === Object.keys(all).length) return;
     if (left) prefs.set("doc-edit-drafts", JSON.stringify(open));
@@ -85,18 +87,28 @@
     prefs.set(DROPPED_NOTE, "1");
   }
 
-  //: Seal what is typed, then empty it. A refusal (sign-in off: nothing is private) or a failed
-  //: request leaves the words where they are: losing a draft is worse than a cover that is not.
-  async function keepTypedWords() {
+  //: What is typed in an open editor joins its own kept copy or is saved, before the lock takes the session.
+  async function settleOpenEdits() {
+    document.dispatchEvent(new CustomEvent("typed-words-keep")); // a diagram's last keystrokes join its draft (diagram-embed.js)
+    //: A board card being typed in saves on blur, and a move waits on a timer: both go up while the session can take them.
+    if (document.activeElement?.closest?.("#library-view-whiteboard")) document.activeElement.blur();
+    await window.wbFlushNudge?.()?.catch(() => {});
     //: Stored undo histories hold document text: they go at every lock, also when no editor loaded
     //: this session (the editor's own purge runs only with it open; L-documents-125). With the
     //: bundle in, the open document's unsaved words first join its kept copy: the purge empties the editor.
     if (typeof undoStoreClear === "function") {
-      window.keepDocEditLocally?.();
+      if ((await window.keepDocEditLocally?.()) === false) prefs.set(DROPPED_NOTE, "1");
       undoStoreClear();
     } else if ("indexedDB" in window) indexedDB.deleteDatabase("memorymap-undo");
     //: Kept diagram pictures hold their words as well (mermaid-draw.js, L-documents-130).
     if ("indexedDB" in window) indexedDB.deleteDatabase("memorymap-mermaid");
+    await window.sealOpenNoteEdit?.();
+  }
+
+  //: Seal what is typed, then empty it. A refusal (sign-in off: nothing is private) or a failed
+  //: request leaves the words where they are: losing a draft is worse than a cover that is not.
+  async function keepTypedWords() {
+    await settleOpenEdits();
     const found = typedFields();
     const fields = Object.fromEntries(found.map((el) => [el.id, el.value]));
     //: A private note being edited keeps its text in this browser too (`note-edit-draft`, the
@@ -114,12 +126,12 @@
       await seal();
     } catch (error) {
       //: Over the seal's size cap (MAX_CHARS, a total, so parts would not fit either) with the
-      //: document copies: the boxes are still sealed without them; a private document's copy is
-      //: discarded (L-documents-179), the others stay where they were.
-      if (error?.status !== 413 || !fields["@doc-edit-drafts"]) return false;
-      dropPrivateDocDrafts();
-      delete fields["@doc-edit-drafts"];
-      kept = kept.filter((key) => key !== "doc-edit-drafts");
+      //: document or diagram copies: the boxes are still sealed without them; a private document's
+      //: copy is discarded (L-documents-179), the others stay where they were.
+      if (error?.status !== 413 || !kept.some((key) => LARGE_KEYS.includes(key))) return false;
+      if (fields["@doc-edit-drafts"]) dropPrivateDocDrafts();
+      for (const key of LARGE_KEYS) delete fields[`@${key}`];
+      kept = kept.filter((key) => !LARGE_KEYS.includes(key));
       if (!found.length && !kept.length) return false;
       try {
         await seal();
@@ -157,7 +169,7 @@
       }
       if (id.startsWith("@") && KEPT_TEXT_KEYS.includes(id.slice(1))) {
         //: A document's kept copy: back in the store, offered when that document opens
-        //: (documents-surface.js `offerKeptDocEdit`); one kept since the lock is never overwritten.
+        //: (documents-kept.js `offerKeptDocEdit`); one kept since the lock is never overwritten.
         if (!prefs.has(id.slice(1))) prefs.set(id.slice(1), value);
         continue;
       }
@@ -202,8 +214,17 @@
     el.focus();
   }
 
+  //: **Then the page itself goes.** Emptied lists left the words in the panels no list named (a3: seven, and an open
+  //: board) and in memory (c1: 207 notes in `allEntries`; two dozen caches more). A new page holds nothing, and the
+  //: address brings the same place back after the password. `locked-by-hand` tells that load to ask.
+  function loadAfresh() {
+    $("lock-password").readOnly = true; // typed here, it would go with the page
+    sessionStorage.setItem("locked-by-hand", "1");
+    location.reload();
+  }
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: `typedWords` is the one door to the typed-words trio (one name in the shared scope, ranked row 37a).
-  const typedWords = (action) => ({ keep: keepTypedWords, restore: restoreTypedWords, open: openLeftOff })[action]();
+  const typedWords = (action) => ({ keep: keepTypedWords, restore: restoreTypedWords, open: openLeftOff, afresh: loadAfresh })[action]();
   Object.assign(window, { unlockPrivateNotes, ensureVaultOpen, typedWords });
 })();

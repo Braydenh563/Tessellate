@@ -217,6 +217,7 @@ def test_a_private_note_keeps_its_attachments_out_of_the_library(client, session
     """The Library is a browsing surface over everything you made, which makes
     it exactly the place a private note's contents would otherwise turn up in
     plain sight: as a filename and a preview of the note's own text."""
+    vault.set_key(crypto.new_dek())  # a private note's file name is sealed: it is stored with the key held
     entry = Entry(content="the private one")
     entry.is_private = True
     session.add(entry)

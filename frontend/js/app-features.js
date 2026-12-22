@@ -175,7 +175,7 @@ function featureCatalog() {
       { name: "Physics controls", desc: "Gravity, Spread and Link force sliders reshape the layout; Reshuffle layout deals a new one.", reveal: "graph-physics" },
       { name: "Suggestions", desc: "Links to add, disagreements, names to merge and link types, decided one by one.", reveal: "suggestions" },
       { name: "Suggested links", desc: "Atlas proposes connections between related notes.", reveal: "graph-suggest" },
-      { name: "People and things", desc: "Everyone and everything your notes name, each with its own page.", reveal: "entities" },
+      { name: "People and things", desc: "Everyone and everything your notes name, each with its own page.", reveal: "entities" }, { name: "Numbers you keep", desc: "A number you write down again and again, like a weight or a 5k time, as a line over time.", reveal: "kept-numbers" },
       { name: "Kinds of link", desc: "Say what a link is (Part of, Cites, your own), with its name from the other end.", reveal: "relation-types" },
       { name: "Note types", desc: "Meeting, Book, your own: a kind of note with its fields, kept at the top of each note.", reveal: "note-types" },
       { name: "Timeline", desc: "Everything you have made, in order, as a grid or a branching line.", tab: "timeline" },
@@ -248,7 +248,7 @@ function featureCatalog() {
       { name: "Welcome tour", desc: "Replay the introduction to Tessellate.", reveal: "onboarding" },
     ]},
     //: Each row declares where it goes (`tab`, `reveal` or `act`) and
-    //: `catalogueRun` (settings-panes.js) makes the `run` the dialog calls, so every row
+    //: `catalogueRun` (below) makes the `run` the dialog calls, so every row
     //: lands on what it names (tests/test_catalogue_reveal.py).
   ];
   //: The popup tools (settings-panes.js `POPUP_TOOLS`) join their groups from
@@ -257,6 +257,16 @@ function featureCatalog() {
     groups.find((group) => group.group === tool.group)?.items.push({ name: tool.name, desc: `${tool.about} Keys: ${tool.keys}.`, act: tool.open });
   }
   return groups.map((group) => ({ ...group, items: group.items.map(catalogueRun) }));
+}
+
+//: A row's declaration, turned into the `run` the three lists call.
+function catalogueRun(row) {
+  if (typeof row.run === "function") return row;
+  let run = () => {};
+  if (row.reveal) run = () => revealFeature(row.reveal, row.arg);
+  else if (row.tab) run = () => switchTab(row.tab);
+  else if (typeof row.act === "function") run = row.act;
+  return { ...row, run };
 }
 
 //: **Every palette row is in the catalogue** (audit 1031 Z3): "Count words",
@@ -411,7 +421,7 @@ function paletteCommands() {
     // The inbox is a sheet; the board's overview and find bar live on a
     // board you have to be on already.
     { label: "ph:tray Suggestions: links, disagreements, names and link types", reveal: "suggestions" },
-    { label: "ph:users People and things in my notes", reveal: "entities" },
+    { label: "ph:users People and things in my notes", reveal: "entities" }, { label: "ph:hash Numbers I keep in my notes", reveal: "kept-numbers" },
     { label: "ph:tag Kinds of link: Part of, Cites and your own", reveal: "relation-types" },
     { label: "ph:list-bullets Note types: Meeting, Book and their fields", reveal: "note-types" },
     { label: "ph:scales Tensions: find where I disagreed with myself", reveal: "tensions" },

@@ -28,11 +28,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ALLOWED = {"src/tessellate/ai/recognise.py", "src/tessellate/ai/recognise_windows.py", "src/tessellate/ai/recognise_holidays.py", "src/tessellate/ai/recognise_units.py", "src/tessellate/ai/recognise_reminders.py", "src/tessellate/ai/recognise_questions.py", "src/tessellate/entry/timewords.py"}
+ALLOWED = {"src/tessellate/ai/recognise.py", "src/tessellate/ai/recognise_windows.py", "src/tessellate/ai/recognise_holidays.py", "src/tessellate/ai/recognise_units.py", "src/tessellate/ai/recognise_reminders.py", "src/tessellate/ai/recognise_repeats.py", "src/tessellate/ai/recognise_days.py", "src/tessellate/ai/recognise_questions.py", "src/tessellate/entry/timewords.py"}
 
 # Hand verdicts, 2026-10-10 (Brief 64), for the files the scan finds. A new file
 # in the scan with no verdict prints "unjudged": judge it, then add it here.
 VERDICT = {
+    "src/tessellate/ai/kept_numbers.py": "not a reader: `_FILLER`, `_ADVICE` and `_COUNTER` are stop lists of words that never name a kept number; times, units and dates are read by recognise_units, recognise and recognise_windows",
+    "src/tessellate/ai/ask_shape.py": "not a reader: `_RATE` is a mask that finds the sentence of a note that says how often ('every 12 hours'), which is quoted as written; it turns no word into a date, window or quantity",
+    "src/tessellate/ai/composer_day_said.py": "not a reader: split from composer_digest_sentences.py; weekday names and time words for writing a date and saying the person's own words back; its patterns mask words already said and no word becomes a date, relative days are read by recognise",
     "src/tessellate/ai/note_recency.py": "not a reader: `_TIME_AFTER` is a mask so 'last week' is not taken as 'the last N notes'; it turns no word into a value, recognise reads the window",
     "src/tessellate/ai/act_registry.py": "not a reader: `_WHEN` is a lookahead mask telling 'due' as a time from 'due diligence'; it turns no word into a value, recognise reads the window",
     "src/tessellate/ai/when.py": "reader: words to a date or window (resolve, parse_reminder_text, _AGO)",
@@ -77,6 +80,7 @@ VERDICT = {
     "src/tessellate/ai/commands.py": "not a reader: _TIME_FIRST, the words that open a reminder's time part (weekday words included), to split it from the task; the date is read by when, which delegates to recognise; `_BARE_CALL` is a mask that tells call mum from call mum tomorrow so a bare call is asked when, and the time words after it go to when unread",
     # 2026-11-11 (composer batch 2): patterns from other sessions' work, judged.
     "src/tessellate/ai/composer_remark.py": "not a reader: `_TIMED` is a mask that tells a remark which names a time (an appointment to ask about) from small talk, and `_WORK_NOUN`, `_WISH_NAMED` and the weather words are stop lists for a social reply; no word becomes a date, window or quantity",
+    "src/tessellate/ai/composer_reminder_rank.py": "not a reader: `_REMINDERS_TOO` is a mask that tells a question about a day or a to-do, which reminders answer, from a question of fact, which the notes do; it turns no word into a value, recognise reads the window",
     "src/tessellate/ai/composer_story.py": "not a reader: `_LEAD` is a mask that strips the time lead a per-note line starts with because the paragraph says its own, and `_QUOTED_RELATIVE` a mask that spots a quote saying today or tonight so the plain lines pin the day; recognise reads every window",
     "src/tessellate/ai/parity_acts.py": "not a reader: `_REMINDERS` and `_REMINDERS_FROM` are a mask that cuts the time part off 'make reminders from the Harbor note for tomorrow'; the cut words go to when unread",
     "src/tessellate/ai/study.py": "not a reader: `_WHEN` is a mask-like cue that ranks a sentence with a day, month or clock time above a bare number; it turns no word into a value, recognise reads the window",

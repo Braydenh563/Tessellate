@@ -191,6 +191,13 @@ onSurface("notes", () => {
   $("copy-btn").addEventListener("click", copyAnswer);
   $("new-chat-btn").addEventListener("click", newChat);
   $("ask-history-toggle").addEventListener("click", toggleAskHistoryPanel);
+  //: **Escape stops Ask's answer**, as Chat's: on the page, since the box is off while it is written.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented || !$("stop-btn").offsetParent) return;
+    if (document.querySelector(".modal-overlay:not(.hidden), .sheet-overlay:not(.hidden)")) return;
+    event.preventDefault();
+    stopAnswer();
+  });
 });
 //: Esc shuts the open history panel from the button or from inside it, and the keyboard goes back to the button (AI14).
 onSurface("notes", () => {
@@ -238,7 +245,12 @@ const lockSeen = { shown: !$("lock-overlay").classList.contains("hidden") };
 //: an open app) is up: the toast box hides under it (01-forms-settings.css). A class,
 //: not a `body:has()` rule, which restyles the page on every change (test_css_body_has).
 //: The window title is bare while that class is on, so it repaints with it (L-ui-modernisation-433).
-lockSeen.quiet = () => (document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt"), paintTitle());
+//: The shell behind it is inert as well: a screen reader read out the page under the lock (a3), and Tab reached it.
+lockSeen.quiet = () => {
+  const behind = document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt") && !$("lock-overlay").classList.contains("lock-leaving");
+  for (const el of document.querySelectorAll("body > :is(.skip-links, header, main, footer, #captions-dock, #phone-tab-dock, #obj-tray)")) el.inert = behind;
+  paintTitle();
+};
 lockSeen.quiet();
 new MutationObserver(() => {
   lockSeen.quiet();
@@ -636,6 +648,12 @@ document.addEventListener("keydown", (e) => {
       }
     }
   }
+  if (e.key === "Escape" && !$("palette-overlay").classList.contains("hidden")) {
+    //: Asked first: it opens over every layer below. A '?' open on its foot
+    //: takes this press for itself (`menus.js` marks it spent).
+    if (!e.helpPopoverSpent) closePalette();
+    return;
+  }
   if (e.key === "Escape" && !$("notif-panel").classList.contains("hidden")) {
     closeNotifications();
     $("notif-btn").setAttribute("aria-expanded", "false");
@@ -655,12 +673,6 @@ document.addEventListener("keydown", (e) => {
   }
   if (e.key === "Escape" && document.getElementById("graph-popup")?.classList.contains("hidden") === false) {
     closeGraphPopup(true);
-    return;
-  }
-  if (e.key === "Escape" && !$("palette-overlay").classList.contains("hidden")) {
-    //: A '?' open on the palette (its foot) takes this Escape for itself; the
-    //: next one closes the palette (`menus.js` marks the press as spent).
-    if (!e.helpPopoverSpent) closePalette();
     return;
   }
   if (e.key === "Escape" && !$("sketch-overlay").classList.contains("hidden")) {
@@ -889,7 +901,7 @@ function activeOverlay() {
 
 const DEFAULT_SHORTCUTS = {
   palette: { keys: "Ctrl+K", label: "Open the command palette" },
-  search: { keys: "/", label: "Jump to search (or the chat box on Chat)" },
+  search: { keys: "/", label: "Jump to search (on Graph and Chat, their own box)" },
   // Asked for directly: "add a ctrl+f or equivalent text search... make
   // the find feature available on all tabs." Rebindable like every other
   // chorded shortcut here, which also means it is discoverable in the
@@ -1197,11 +1209,13 @@ const SHORTCUT_LIST_IDS = ["shortcut-list", "shortcut-list-settings"];
 // palette you're trying to move.
 function captureShortcutKey(event) {
   if (!capturingShortcut) return false;
-  if (event.key === "Escape") {
+  //: Only while the row being changed holds the focus: Settings closed mid-change took the next letter typed anywhere.
+  const left = event.target?.closest?.(".shortcut-key")?.closest("[data-shortcut]")?.dataset.shortcut !== capturingShortcut;
+  if (left || event.key === "Escape") {
     capturingShortcut = null;
     setShortcutStatus("");
     renderShortcutList();
-    return true;
+    return !left;
   }
   const combo = comboFromEvent(event);
   if (!combo) return true; // still holding modifiers

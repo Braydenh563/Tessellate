@@ -222,7 +222,7 @@ function positionScrollTopForNested(button, tab) {
 //: the collections below are kept up to date by the engine and cost nothing
 //: to walk (15 elements).
 const FORM_PRIMARY_SCOPE_IDS = ["capture", "writing-room", "ask"];
-const FORM_PRIMARY_SCOPE_CLASSES = ["doc-ai-card", "extract-card", "modal-card"].map((name) =>
+const FORM_PRIMARY_SCOPE_CLASSES = ["doc-ai-card", "extract-card", "modal-card", "note-edit-foot"].map((name) =>
   document.getElementsByClassName(name)
 );
 const FORM_PRIMARY_BUTTON = "button:not(.ghost):not(.icon-only):not(.linklike)";
@@ -377,7 +377,9 @@ function initScrollTopButton() {
   //: capture listener hears every scroller in the page, and a list, a rail or
   //: the timeline scrolling inside the tab has no bearing on the button.
   const sizeJob = { write: scheduleUpdate };
-  document.addEventListener("scroll", (e) => e.target === scrollTopTargetEl() && (scrolled.add(e.target), scheduleUpdate()), { passive: true, capture: true });
+  //: The one it followed counts too: a short document opened after a long one leaves the editor with nothing to scroll, so
+  //: it is no longer the target and its own return to the top was not heard (the arrow stayed over 14 lines).
+  document.addEventListener("scroll", (e) => (e.target === followed || e.target === scrollTopTargetEl()) && (scrolled.add(e.target), scheduleUpdate()), { passive: true, capture: true });
   onViewportResize({ write: scheduleUpdate });
   update();
   //: Callers get the scheduled run (INBOX 1530 c): `revealTab` called this

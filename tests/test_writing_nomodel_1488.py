@@ -37,7 +37,7 @@ REFINES = ["make it shorter", "add a summary", "as bullets", "as a list", "as pr
 
 
 def _run(text: str, **kw) -> cw.Pass:
-    return cw.compose(thoughts=text, draft="", today=TODAY, **{"kind": "note", **kw})
+    return cw.compose(thoughts=text, today=TODAY, **{"draft": "", "kind": "note", **kw})
 
 
 @pytest.mark.parametrize("text", INPUTS)
@@ -201,3 +201,31 @@ def test_a_pass_with_nothing_to_do_keeps_the_draft_and_says_why(ai_client, fake_
 def test_the_drafter_says_the_same_through_composed():
     done = drafter.composed("", "teh end", kind="tidy")
     assert done["draft"] == "The end." and done["by"] == "composer"
+
+
+def test_a_mode_takes_the_new_thoughts_into_the_draft_it_has():
+    """Audit b3: with a draft, Formal and Tidy read only the old draft and said "nothing to change"."""
+    draft = "The tiler cannot start before 14 January."
+    for kind in ("formal", "tidy", "plain", "bullets"):
+        done = _run("can't ring u later", draft=draft, kind=kind)
+        said = done.text.lower()
+        assert "tiler" in said and "ring" in said, (kind, done)
+    assert _run("can't ring u later", draft=draft, kind="formal").message.endswith("Your new thoughts were added at the end.")
+
+
+def test_thoughts_already_in_the_draft_are_not_added_twice():
+    done = _run("ring the tiler", draft="Ring the tiler.\nbuy grout", kind="tidy")
+    assert done.text.lower().count("ring the tiler") == 1, done
+
+
+def test_loose_lines_are_opened_out_without_filler_joins():
+    """Audit b3: "Also, ...", "On top of that, grout colour??" joined lines that do not belong together."""
+    done = _run("- tiler cannot start before 14 jan\n- grout colour??\n- maya wants grey\n- oven dead", kind="expand")
+    assert done.text.startswith("Tiler cannot start before 14 jan. Grout"), done
+    assert not any(join in done.text for join in ("Also,", "On top of that", "Finally,"))
+
+
+def test_known_names_days_and_months_get_their_capitals():
+    done = _run("maya will ring dave on friday 14 jan?? we may go", kind="formal", names=("Maya Chen", "Dave", "Will"))
+    assert done.text.startswith("Maya will ring Dave on Friday 14 Jan?"), done.text
+    assert "??" not in done.text and "we may go" in done.text.lower()

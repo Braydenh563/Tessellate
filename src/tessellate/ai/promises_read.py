@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 
 from tessellate.ai import common_words, promises_deeds, promises_doubt, recognise, tag_stem
+from tessellate.core.sentence_end import NOT_ABBREVIATED
 
 MINE = "mine"
 THEIRS = "theirs"
@@ -209,12 +210,26 @@ _NOT_A_DEED = frozenset(
 _NOT_SAID = re.compile(r"^\s*(?:>|#|\||```|~~~)")
 _MARK = re.compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[(?P<box>[ xX])\]\s+)?")
 _FENCE = re.compile(r"^\s*(?:```|~~~)")
-_SPLIT = re.compile(r"(?<=[.!?;])\s+(?=[\"'“‘(]?[A-Z0-9])")
+_SPLIT = re.compile(r"(?<=[.!?;])" + NOT_ABBREVIATED + r"\s+(?=[\"'“‘(]?[A-Z0-9])")
 _EMPHASIS = re.compile(r"\*\*|__|`|\[\[|\]\]|(?<!\w)[*_](?=\w)|(?<=\w)[*_](?!\w)")
 #: Where the thing promised stops: a reason or a second thought is not part of it.
 _CLAUSE = re.compile(r"\s*(?:[;:()]|,? (?:because|since|so that|so we|so I|but|although|though|unless|(?:even )?if|when|once|which|and (?:then|also|I|he|she|they|we))\b|,(?= )).*$", re.IGNORECASE)
 _HANGING = re.compile(r"(?:^|[\s,])(?:by|before|on|at|until|till|for|in|from|about|the|this|next|and|to|of|with)$", re.IGNORECASE)
 _TIMEY = re.compile(r"\b(?:by|before|on|at|until|till|for|in|this|next)\s*$", re.IGNORECASE)
+
+
+def timed(rest: str, written: datetime) -> tuple[str, date | None]:
+    """The words without their time, and the day it names on the note's own clock."""
+    phrases = recognise.find(rest)
+    for start, end, phrase in reversed(phrases):
+        when = recognise.resolve(phrase, written)
+        if when is None or when.date() < written.date() or rest[end:].startswith(("'s", "’s")):
+            continue
+        if rest[:start].rstrip().endswith("about"):
+            continue  # "text Daniel about the 25th" is what it is about
+        head = _TIMEY.sub("", rest[:start]).rstrip(" ,")
+        return f"{head} {rest[end:].lstrip(' ,')}".strip(), when.date()
+    return rest, None
 
 #: Words that carry no meaning when two sentences are held against each other.
 _EMPTY = frozenset(
@@ -413,7 +428,7 @@ class _Reader:
         who = self._whom(sentence, m, how, verb, rest)
         if who is None or _YOU.match(rest):
             return None
-        rest, due = self._timed(rest)
+        rest, due = timed(rest, self.written)
         what = _thing(how, verb, rest, who)
         if not what:
             return None
@@ -475,19 +490,6 @@ class _Reader:
             if who and words:
                 return Line("chases", MINE, who, "", sentence, words, None, None, at, tuple(self.people))
         return None
-
-    def _timed(self, rest: str) -> tuple[str, date | None]:
-        """The words without their time, and the day it names on the note's own clock."""
-        phrases = recognise.find(rest)
-        for start, end, phrase in reversed(phrases):
-            when = recognise.resolve(phrase, self.written)
-            if when is None or when.date() < self.written.date() or rest[end:].startswith(("'s", "’s")):
-                continue
-            if rest[:start].rstrip().endswith("about"):
-                continue  # "text Daniel about the 25th" is what it is about
-            head = _TIMEY.sub("", rest[:start]).rstrip(" ,")
-            return f"{head} {rest[end:].lstrip(' ,')}".strip(), when.date()
-        return rest, None
 
     def _kept(self, sentence: str, at: int) -> Line | None:
         until = promises_doubt.kept_until(sentence)

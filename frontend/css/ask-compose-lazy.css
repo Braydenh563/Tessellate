@@ -304,10 +304,11 @@
   list-style: none;
   font-size: var(--text-sm);
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
 .why-lines > li {
   display: grid;
-  grid-template-columns: 4.5em 1fr;
+  grid-template-columns: 4.5em minmax(0, 1fr);
   gap: var(--space-2);
   padding: var(--space-1) 0;
 }

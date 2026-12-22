@@ -194,7 +194,7 @@
     wireHelpPopover($("chat-context"), $("chat-context-pop"));
     $("chat-context-compact").addEventListener("click", () => {
       closeHelpPopovers();
-      compressChatContext();
+      lazyScript("/js/chat-late.js").then((ok) => (ok ? compressChatContext() : lazyLoadFailed()));
     });
     $("chat-context-window").addEventListener("click", () => {
       closeHelpPopovers();

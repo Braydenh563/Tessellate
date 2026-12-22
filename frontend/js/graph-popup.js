@@ -774,7 +774,7 @@ const graphPopupRuns = {
     if (flipped) pushEntryPutUndo(entry.id, was ? "Removed from Favourites" : "Added to Favourites", { pinned: was }, { pinned: !was });
     toast(entry.pinned ? "Removed from Favourites." : "Added to Favourites.");
     if (!(await closeGraphPopup())) return;
-    await loadEntries().catch(() => {});
+    await refreshEntries([entry.id]).catch(() => {});
     renderGraph();
   },
   async bin(entry) {

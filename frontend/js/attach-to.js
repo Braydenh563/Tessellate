@@ -312,7 +312,12 @@
     // ticking one never makes it vanish from under the pointer.
     //: A note row holds its first 300 characters; the server's literal match reads the whole text (INBOX 1525 review).
     const served = source === "notes" && query ? noteEngine.literal(noteEngine.pick, query, renderNotePickerList) : null;
-    const matches = rows.filter(
+    //: A private note or document is never read for an answer, so it is counted here rather than offered
+    //: (audit 1222), but in a chat inside its own private space, which reads it.
+    const inside = spacesCache.find((s) => s.id === activeSpaceId())?.is_private;
+    const open = rows.filter((row) => inside || !row.is_private || shape.isOn(row));
+    const kept = rows.length - open.length;
+    const matches = open.filter(
       (row) => shape.isOn(row) || !query || shape.search(row).toLowerCase().includes(query) || served?.has(row.id)
     );
     matches.sort((a, b) => (shape.isOn(a) ? 0 : 1) - (shape.isOn(b) ? 0 : 1));
@@ -338,6 +343,12 @@
       more.className = "note-picker-state note-picker-more";
       more.textContent = `Showing ${NOTE_PICKER_LIMIT} of ${matches.length}. Search to find the rest.`;
       list.appendChild(more);
+    }
+    if (kept) {
+      const line = document.createElement("li");
+      line.className = "note-picker-state note-picker-more";
+      line.textContent = `${nounCount(kept, "private " + shape.nouns.replace(/s$/, ""))} ${kept === 1 ? "is" : "are"} not listed. Private ${shape.nouns} stay out of chat.`;
+      list.appendChild(line);
     }
     notePickerRoving(list, 0);
     updateNotePickerCount();

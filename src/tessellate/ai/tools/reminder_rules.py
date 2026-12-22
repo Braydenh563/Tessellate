@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import ToolError
+from tessellate.ai.task_times import own_wall
 from tessellate.core.database import Reminder
 
 
@@ -28,10 +29,11 @@ def held_reminder(session: Session, text: str, due_at: datetime) -> dict | None:
     `existing`, else None."""
     for held in _open_reminders(session, text):
         if _minute(held.due_at) == _minute(due_at):
+            own = own_wall(held.due_at)
             return {
                 "id": held.id, "text": held.text, "due_at": held.due_at.isoformat(), "existing": True,
-                "due": held.due_at.strftime("%A %d %B %Y, %H:%M"),
-                "label": f"⏰ Already set for {held.due_at.strftime('%a %d %b %Y %H:%M')}",
+                "due": own.strftime("%A %d %B %Y, %H:%M"),
+                "label": f"⏰ Already set for {own.strftime('%a %d %b %Y %H:%M')}",
             }
     return None
 

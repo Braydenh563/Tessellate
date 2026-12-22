@@ -242,7 +242,9 @@ GAPS_TOPICS.append({
     "body": (
         "Ask Chat about your reminders in any wording and it answers from the reminders list, with or without a model: "
         "the ones you finished, in a period (this month, in November), how many, the next one or the next few, the first or last you made, "
-        "oldest or latest first, or as a table with the columns you name (reminder, due, made, done, status)."
+        "oldest or latest first, or as a table with the columns you name (reminder, due, made, done, status). "
+        "\"What's on tomorrow morning?\" lists that part of the day. After an answer that gives a day, \"remind me a month before\" "
+        "(or two weeks, or the day before) counts back from it."
     ),
     "badge": {"label": "Chat", "tab": "chat"},
 })
@@ -416,8 +418,8 @@ GAPS_TOPICS.append(
             "formal), or Reset all; writing guides and What it remembers are linked there. Then one group each: Suggestion "
             "pacing (from accepts, dismisses and More of this or Less of this on a suggestion), Filing "
             "corrections (notes you moved), Dismissed suggestions, Search lessons (notes you opened after a question), "
-            "What it remembers, New note defaults (the category and tags the New note form guesses as chips, which Save "
-            "takes unless you press one off), Home (the widgets and tab you use most, which move up and open first; a widget you "
+            "What it remembers, New note defaults (under Save, the New note form shows a guessed category, which Save "
+            "takes unless you press it off, and tags on offer with a plus, added only when you press one), Home (the widgets and tab you use most, which move up and open first; a widget you "
             "move stays where you put it), and Answer defaults and reminder times (ask for shorter, longer or plainer answers three "
             "times running and that becomes the default, said once with Undo that default). Every row says why it is there. The menu on a row "
             "edits it (where the group allows) or removes it; Reset on a group forgets the lot, and each change has an "

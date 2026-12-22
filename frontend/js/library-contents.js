@@ -414,6 +414,10 @@ function contentsMonthKey(value) {
     : `${when.getFullYear()}-${String(when.getMonth() + 1).padStart(2, "0")}`;
 }
 
+//: A private note's tags and file name are its words too: it sits with the untagged and the folderless.
+const contentsNoteTags = (entry) => (entry.is_private ? [] : entry.tags || []);
+const contentsNotePath = (entry) => (entry.is_private ? "" : entry.source_path || "");
+
 function contentsGroups(entries) {
   const groups = new Map();
   const addTo = (key, entry) => {
@@ -422,7 +426,8 @@ function contentsGroups(entries) {
   };
   if (contentsMode === "tag") {
     for (const entry of entries) {
-      if (entry.tags && entry.tags.length) for (const tag of entry.tags) addTo(tag, entry);
+      const tags = contentsNoteTags(entry);
+      if (tags.length) for (const tag of tags) addTo(tag, entry);
       else addTo("(untagged)", entry);
     }
   } else if (contentsMode === "folder") {
@@ -433,7 +438,7 @@ function contentsGroups(entries) {
     //: those group under one heading rather than being hidden, a mode that
     //: silently drops most of the notebook reads as broken.
     for (const entry of entries) {
-      const path = entry.source_path || "";
+      const path = contentsNotePath(entry);
       const folder = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
       //: **"(written here)" said nothing to the person reading it.** Reported:
       //: *"idk what (written here) is. are there even folders?? how do I make
@@ -516,6 +521,7 @@ function contentsOrderedKeys(groups) {
 }
 
 function contentsNoteName(entry) {
+  if (entry.is_private) return noteLabel(entry);
   const first = String(entry.content || "").split("\n").find((line) => line.trim()) || "";
   const heading = /^\s*#{1,6}\s+(.+)$/.exec(first);
   if (!heading) return noteLabel(entry, 80);
@@ -586,6 +592,7 @@ function contentsGlyph(name) {
 }
 
 function contentsNoteMark(entry) {
+  if (entry.is_private) return contentsGlyph("ph-lock");
   const shot = noteAnyImage(entry);
   if (!shot) return contentsGlyph("ph-note-blank");
   const thumb = document.createElement("img");
@@ -607,8 +614,9 @@ const CONTENTS_DAY = new Intl.DateTimeFormat(undefined, { day: "numeric", month:
 //: category the row does not repeat it, under a month it gives the day.
 function contentsNoteFacts(entry) {
   const when = entry.updated_at || entry.created_at;
-  const tags = (entry.tags || []).slice(0, 3).map((tag) => `#${tag}`).join(" ");
-  const more = (entry.tags || []).length > 3 ? ` +${entry.tags.length - 3}` : "";
+  const named = contentsNoteTags(entry);
+  const tags = named.slice(0, 3).map((tag) => `#${tag}`).join(" ");
+  const more = named.length > 3 ? ` +${named.length - 3}` : "";
   if (contentsMode === "category") return [when ? relativeTime(when) : "", tags + more];
   if (contentsMode === "date") {
     const day = new Date(entry.created_at || entry.updated_at);
@@ -628,8 +636,7 @@ function contentsNoteRow(entry) {
   //: In folder mode a row is a *file*, named the way the vault names it
   //: (the name its `[[wiki links]]` use). Otherwise a note with a heading is
   //: named by it, one without by its opening words.
-  const fileName =
-    contentsMode === "folder" && entry.source_path ? entry.source_path.split("/").pop() : "";
+  const fileName = contentsMode === "folder" ? contentsNotePath(entry).split("/").pop() : "";
   contentsRowBody(link, contentsNoteMark(entry), fileName || contentsNoteName(entry), contentsNoteFacts(entry));
   link.addEventListener("click", (e) => {
     e.preventDefault();

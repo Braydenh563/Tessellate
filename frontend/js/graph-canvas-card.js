@@ -553,7 +553,7 @@
       return true;
     }
     if (node.type === "document" && /^\d+$/.test(id)) {
-      openDocument(Number(id));
+      openDocumentFromNote(Number(id));
       return true;
     }
     return false;

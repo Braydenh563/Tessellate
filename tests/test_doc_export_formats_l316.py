@@ -30,3 +30,34 @@ def test_the_route_downloads_text_with_the_title_on_top(client):
 def test_a_code_file_downloads_as_itself(client):
     made = client.post("/documents", json={"title": "a.py", "content": "x = **2**\n", "file_type": "py"}).json()
     assert client.get(f"/documents/{made['id']}/export.txt").text == "x = **2**\n"
+
+
+def test_plain_text_keeps_characters_that_are_not_marks():
+    """Words typed with >, #, * and == lost them: none of these lines holds any markdown."""
+    for line in (
+        "if a<b then x > y",
+        "Price went from 3 -> 5",
+        "See issue # 12",
+        "5 * 3 * 2 = 30",
+        "x == 1 and y == 2",
+        "if a==b and c==d",
+        "2 ** 8 and 2 ** 9",
+        "call my__private__name",
+        "======",
+    ):
+        assert docexport.to_plain_text(line) == line
+
+
+def test_plain_text_leaves_the_inside_of_inline_code_as_typed():
+    line = "Run `ls *.py *.js` then ``a ` **b**`` and `[[x]] == y`, **bold** `x`"
+    assert docexport.to_plain_text(line) == "Run ls *.py *.js then a ` **b** and [[x]] == y, bold x"
+
+
+def test_plain_text_still_drops_real_marks():
+    out = docexport.to_plain_text("  ## Head\n> > deep\n==pink|marked== un**bold**ed ***both*** \\*not\\* a \\_b")
+    assert out == "Head\ndeep\nmarked unbolded both *not* a _b"
+
+
+def test_a_fence_closes_only_on_its_own_marks():
+    """A ``` line inside a ~~~ block is code, and ```x``` in a sentence opens nothing."""
+    assert docexport.to_plain_text("~~~\n```\n**x**\n~~~\n```y``` stays") == "```\n**x**\ny stays"

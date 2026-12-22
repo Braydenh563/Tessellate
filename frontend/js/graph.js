@@ -1136,12 +1136,6 @@ function graphCaptureSettings() {
   return out;
 }
 
-function graphSettingsEqual(a, b) {
-  return Object.keys(GRAPH_DEFAULTS).every(
-    (key) => JSON.stringify(a[key]) === JSON.stringify(b[key])
-  );
-}
-
 //: Every control is set the way a person would set it: its value, then the
 //: event its own handler listens for, so each one persists through the path it
 //: already has. **Silently** (L-graph-58): `graphLate.applying` makes
@@ -1197,7 +1191,8 @@ function graphApplySettings(settings) {
 async function graphResetToDefaults() {
   const before = graphCaptureSettings();
   const pins = graphPinnedRows();
-  if (graphSettingsEqual(before, GRAPH_DEFAULTS) && !pins.length) {
+  const same = Object.keys(GRAPH_DEFAULTS).every((key) => JSON.stringify(before[key]) === JSON.stringify(GRAPH_DEFAULTS[key]));
+  if (same && !pins.length) {
     toast("The map is already on its default settings.");
     return;
   }
@@ -1430,7 +1425,9 @@ onSurface("graph", () => {
     saveGraphNewNote();
   });
   $("graph-popup").addEventListener("keydown", (e) => {
-    if (!graphLate.saveChord(e)) return;
+    //: A one-line box takes Enter as save; the note's text keeps it (audit a3).
+    const tagsEnter = e.target.id === "graph-popup-tags" && e.key === "Enter" && !e.isComposing;
+    if (!tagsEnter && !graphLate.saveChord(e)) return;
     e.preventDefault();
     saveGraphPopup();
   });

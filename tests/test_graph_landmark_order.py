@@ -10,7 +10,12 @@ from pathlib import Path
 
 import pytest
 
-SRC = (Path(__file__).resolve().parent.parent / "frontend/js/graph-canvas-frame-more.js").read_text()
+_JS = Path(__file__).resolve().parent.parent / "frontend/js"
+_FRAME = (_JS / "graph-canvas-frame.js").read_text()
+_MORE = (_JS / "graph-canvas-frame-more.js").read_text()
+#: The cached degree order (frame.js) and the landmark pass that reads it (frame-more.js).
+SRC = (_FRAME[_FRAME.index("function gcDegreeOrder") : _FRAME.index("Object.assign(GC, { gcDegreeOrder")]
+       + _MORE[_MORE.index("  function gcLandmarkCount") : _MORE.index("function gcPaintNodes")])
 
 SCRIPT = r"""
 const names = ["gcDotR","GC_KIND_DASH","GC_LABEL_ALL_MAX","GC_LABEL_ALL_SMALL","GC_LABEL_FORCE_MAX","GC_LABEL_HUB_DEGREE","GC_LABEL_LANDMARKS","GC_LABEL_LANDMARK_HUBS","GC_LABEL_LANDMARK_SHARE","GC_LABEL_SPARE_FACTOR","GC_LOD_PX","GC_MIN_DOT_PX"];
@@ -38,7 +43,7 @@ def test_landmarks_match_the_filter_and_sort():
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    body = SRC[SRC.index("function gcDegreeOrder") : SRC.index("function gcPaintNodes")]
+    body = SRC
     run = subprocess.run([node, "-e", SCRIPT, body], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stderr
     out = json.loads(run.stdout)
@@ -58,7 +63,7 @@ def test_the_shape_is_not_asked_of_every_note_each_frame():
         "const s = {dims: {w: 1400, h: 800}, nodes, adj, edges: [], tree: null, straightFor: nodes, straightAll: false};"
         " nodes.some = () => { throw new Error('scanned'); };",
     )
-    body = SRC[SRC.index("function gcDegreeOrder") : SRC.index("function gcPaintNodes")]
+    body = SRC
     out = subprocess.run([node, "-e", script, body], capture_output=True, text=True, timeout=60)
     assert out.returncode == 0, out.stderr[-400:]
     got = json.loads(out.stdout)
@@ -77,7 +82,7 @@ def test_a_hover_frame_orders_only_its_lit_notes():
         "const f = {s, k: 0.2, labelsOn: true, labelZoom: 1, over: true};"
         " s._degreeOrder = {nodes, adj, n: nodes.length, e: 0, get order() { throw new Error('walked'); }};",
     )
-    body = SRC[SRC.index("function gcDrawnOrder") : SRC.index("function gcPaintNodes")]
+    body = SRC
     run = subprocess.run([node, "-e", script, body], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stderr
     out = json.loads(run.stdout)

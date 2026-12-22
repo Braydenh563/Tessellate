@@ -320,13 +320,16 @@
   //: Rename and delete are the Library's to offer (`item.id`): taken from a note's picture, a delete would leave a hole
   //: in the note being read.
   function manageRows(lb, item) {
+    //: The gallery behind the viewer, drawn again after a rename or a delete in it, and after their undo.
+    const repaint = () => (typeof renderLibraryImagesGallery === "function" ? renderLibraryImagesGallery() : null);
     const rename = async () => {
       const was = item.filename || "";
       const next = await promptDialog("Rename this file", was, { confirmLabel: "Rename", required: true });
       if (!next || next === was) return;
       try {
         const updated = await apiJson(`/media/${item.id}`, { method: "PUT", body: JSON.stringify({ original_name: next }) });
-        pushRequestUndo("Renamed an image", `/media/${item.id}`, "PUT", { original_name: was }, { original_name: updated.original_name });
+        pushRequestUndo("Renamed an image", `/media/${item.id}`, "PUT", { original_name: was }, { original_name: updated.original_name }, repaint);
+        repaint();
         item.filename = updated.original_name;
         if (lb.overlay.isConnected) lb.renderInfo(lb.items[lb.index], true);
       } catch (err) {
@@ -337,7 +340,8 @@
       if (!(await confirmDialog(`Delete "${item.filename || "this image"}"?`))) return;
       try {
         const gone = await apiJson(`/media/${item.id}`, { method: "DELETE" });
-        pushTokenUndo(`Deleted “${item.filename || "an image"}”`, [{ del: [`/media/${item.id}`, "DELETE"], restore: "/media/restore", token: gone.undo_token }], () => (typeof renderLibraryImagesGallery === "function" ? renderLibraryImagesGallery() : null));
+        pushTokenUndo(`Deleted “${item.filename || "an image"}”`, [{ del: [`/media/${item.id}`, "DELETE"], restore: "/media/restore", token: gone.undo_token }], repaint);
+        repaint();
         const at = lb.items.indexOf(item);
         if (at >= 0) lb.items.splice(at, 1);
         if (!lb.items.length) lb.close();

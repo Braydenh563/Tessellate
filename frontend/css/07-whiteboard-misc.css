@@ -8665,8 +8665,7 @@ header#top-bar {
   padding-inline: var(--space-1);
 }
 .dock-menu-list .timeline-view-seg > button::after {
-  content: attr(data-timeline-view);
-  text-transform: capitalize;
+  content: attr(data-word);
 }
 .dock-arrange-label {
   display: block;
@@ -10473,8 +10472,9 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   /* The Notes + opens Capture, so while Capture is the section showing it
      would float over the box it opens and offer what is already there. In the
      Writing room it lay on Draft and Refine; in an empty notebook the page
-     has its own, and while picking notes nothing is being written. */
-  .tab-page:where(#tab-notes):has(:is(#capture, #writing-room, #empty-message):not(.hidden), #browse.selecting) > #notes-new-note.dock-fab {
+     has its own, and while picking notes nothing is being written. Goals and
+     Tasks add their own thing from their head (audit 1222 a3). */
+  .tab-page:where(#tab-notes):has(:is(#capture, #writing-room, #empty-message, #goals, #tasks):not(.hidden), #browse.selecting) > #notes-new-note.dock-fab {
     display: none;
   }
 }
@@ -12692,6 +12692,10 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   .tab-page:where(#tab-notes):has(.note-edit-surface) > .dock-fab {
     display: none;
   }
+  /* And the Appearance panel's theme tiles (audit 1222 a3). */
+  body.appearance-open .tab-page > .dock-fab {
+    display: none;
+  }
   /* The same for the graph's node panel and its new-note panel: the fab sits
      at z-index 44, above the panel's 40, and floated over the sheet's own
      bottom-right control (the ⋯ in the action row, INBOX 883). */
@@ -14357,6 +14361,10 @@ input[type="file"]:active::file-selector-button {
     position: absolute;
     top: var(--space-1);
     right: var(--space-1);
+  }
+  /* Its touch target lies over the field's end: the words stop before it. */
+  .ask-composer > #question:not(:placeholder-shown) {
+    padding-right: calc(var(--control-h-touch) + var(--space-2));
   }
 }
 

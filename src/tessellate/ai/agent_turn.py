@@ -12,7 +12,6 @@ import logging
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from urllib.parse import urlsplit
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -24,15 +23,12 @@ from tessellate.ai.agent_policy import (
     WRAP_UP_NUDGE,
     _check_sources,
     _TurnCard,
-    _OUTBOUND_TOOLS,
     _WRITE_TOOLS,
     AGENT_GROUNDING,
     FOCUS_NOTE,
     SMALL_WINDOW_TOKENS,
     SizeTier,
     claims_a_write,
-    _bare_host,
-    _page_key,
     size_tier,
     unsupported_claims,
     waiting_claims,
@@ -108,7 +104,11 @@ def _notes_section(notes: list[dict], budget: "context.ContextBudget | None", na
     `named` holds the ids the last answer already named on a follow-up that needs no new retrieval; those go in short (L-chat-825)."""
     named = named or set()
 
+    most = context.attached_limit(notes, budget.notes_chars if budget else 0, librarian.MAX_NOTE_CHARS)
+
     def render(note: dict) -> str:
+        if note.get("attached"):
+            return librarian.note_for_prompt(note, most)
         return librarian.note_for_prompt(note, followup_context.NAMED_NOTE_CHARS) if note.get("id") in named else librarian.note_for_prompt(note)
 
     dropped_notes = 0
@@ -805,12 +805,14 @@ class _TurnState:
     #: This turn's round, from 1, for the tool rows (`_labelled`).
     round: int = 0
     #: SEC-02: the sites the person named, and the exact addresses this
-    #: turn's searches returned (`_cleared_page`).
+    #: turn's searches returned (`agent_outbound.cleared_page`).
     named_hosts: set[str] = field(default_factory=set)
     result_pages: set[str] = field(default_factory=set)
     #: E66: the question, and the registry's card for every note an "all"
     #: delete names (worked out at the first delete; {} when there is none).
     asked: str = ""
+    #: What the person typed in the chat's earlier turns: their own words too (`agent_outbound.carried`).
+    earlier: tuple[str, ...] = ()
     #: The person's own typed message, trimmed: the confirm card's "Because you asked" quotes this and
     #: nothing built for the model. Empty for a skill step or a background pass, whose card says nothing.
     why: str = ""
@@ -885,26 +887,6 @@ def _fit_result(result: dict, name: str, room: int) -> str | None:
             if len(payload) <= room:
                 return payload
     return None
-
-
-def _prefetch_outbound(calls: list[dict]) -> None:
-    """Fetch a round's web reads side by side, before they run one by one.
-
-    **Parallel independent tool calls** (INBOX 527). A model that asks for
-    three pages in one reply waited for them in series: three network
-    round trips, each seconds, where the tool calls themselves are
-    milliseconds. The calls still run in order through `_dispatch_call`,
-    every guard and the session untouched; this only warms the in-process
-    caches `websearch` already keeps, from threads that touch no database.
-    Only for a round chosen before anything outside was read (the caller
-    checks), so no page can start a fetch, and only when web access is on.
-    """
-    wanted = [
-        c for c in calls if c.get("name") in _OUTBOUND_TOOLS and not c.get("invalid_arguments")
-    ]
-    if len(wanted) < 2:
-        return
-    tools.prefetch_web([(c["name"], c.get("arguments") or {}) for c in wanted])
 
 
 #: An instruction to change the notebook, said as one: "Make a note: ...",
@@ -1167,19 +1149,6 @@ def all_it_names(session: Session, state: _TurnState, name: str, arguments: dict
     state.parked[name] = state.parked.get(name, 0) + 1
     state.waiting_labels.append(str(whole["card"].get("title") or whole["card"].get("label") or "the change on the card below"))
     return AWAITING_CONFIRMATION, [whole["card"]]
-
-
-def _cleared_page(state: _TurnState, name: str, arguments: dict) -> bool:
-    """Whether a `read_url` or `browser_open` in a tainted turn opens without a card."""
-    if name not in ("read_url", "browser_open"):
-        return False
-    page = _page_key(str(arguments.get("url") or ""))
-    if page is None:
-        return False
-    if page in state.result_pages:
-        return True
-    host = _bare_host(urlsplit("https://" + page).hostname or "")
-    return host in state.named_hosts
 
 
 # --- the end of a turn's rounds (moved from agent.py, which is at its line cap) ---

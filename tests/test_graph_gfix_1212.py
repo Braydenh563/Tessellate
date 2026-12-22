@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tests._app_js import index_html_text, raw_with_pieces
+from tests._app_js import index_html_text, raw_with_pieces, with_pieces
 
 GRAPH = raw_with_pieces("graph.js")
 MINIMAP = raw_with_pieces("graph-minimap.js")
@@ -111,7 +111,7 @@ def test_search_says_which_match_you_are_on_and_that_a_filter_hid_some():
     go = _fn(raw_with_pieces("graph-popup.js"), "graphSearchGo")
     assert "graphSearchRefresh(" in go[go.index("found.at = at") :]
     # the unfiltered node list is kept for the hidden count
-    assert "fullNodes" in _fn(raw_with_pieces("graph-render.js"), "graphFill")
+    assert "fullNodes" in _fn(with_pieces("graph-render.js"), "graphFill")
 
 
 # --- L-graph-71 ---------------------------------------------------------------

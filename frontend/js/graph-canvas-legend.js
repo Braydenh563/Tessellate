@@ -137,6 +137,19 @@
     return node.category;
   }
 
+  //: The legend's words for a stored key (audit b3: "default", "note").
+  function gcKeyName(rule, key) {
+    if (rule === "space") return spacesCache.find((space) => space.id === key)?.name || "Default space";
+    const text = String(key);
+    return rule === "kind" ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+  }
+
+  //: A topic is outlined only where the outline is mostly its own dots (audit b3: half the map under one tag).
+  function gcSitsTogether(hull, members, nodes) {
+    const inside = nodes.filter((n) => !n.isGroup && Number.isFinite(n.x) && d3.polygonContains(hull, [n.x, n.y])).length;
+    return inside <= members * 2;
+  }
+
   function gcRuleDomain(rule, data) {
     if (rule === "age") return GC_AGE_BUCKETS;
     if (rule === "file") return ["Has a file", "No file"];
@@ -224,17 +237,17 @@
     });
     if (ruleColour && !["category", "cluster", "topic"].includes(colourMode)) {
       for (const key of gcRuleDomain(colourMode, data)) {
-        const token = `${colourMode}:${key}`;
+        const token = `${colourMode}:${key}`, word = gcKeyName(colourMode, key);
         const off = graphHiddenKeys.has(token);
         const item = document.createElement("button");
         item.className = "legend-item legend-toggle";
-        item.title = off ? `Show ${key} again` : `Hide ${key} from the map`;
+        item.title = off ? `Show ${word} again` : `Hide ${word} from the map`;
         item.classList.toggle("legend-off", off);
         item.setAttribute("aria-pressed", String(!off));
         const dot = document.createElement("span");
         dot.className = "legend-dot";
         dot.style.background = ruleColour(key);
-        item.append(dot, document.createTextNode(String(key)));
+        item.append(dot, document.createTextNode(word));
         item.addEventListener("click", () => {
           if (graphHiddenKeys.has(token)) graphHiddenKeys.delete(token);
           else graphHiddenKeys.add(token);
@@ -287,7 +300,7 @@
     if (colourMode === "cluster" && graphStructure) {
       graphStructure.clusters.forEach((cluster, position) => {
         entry(
-          `${nounCount(cluster.size, "note")}, around "${cluster.core.preview}"` +
+          `${nounCount(cluster.size, "note")} linked or sharing a tag, around "${cluster.core.preview}"` +
             (cluster.categories.length ? ` · ${cluster.categories.join(", ")}` : ""),
           clusterColour(String(position)),
           `${cluster.core.preview} (${cluster.size})`,
@@ -301,7 +314,7 @@
         entry(
           "Notes with no link, no reply and no shared tag",
           GC.s.gcTokens.muted,
-          `unconnected (${graphStructure.orphan_count})`,
+          `Unconnected (${graphStructure.orphan_count})`,
           () => {
             graphHighlightIds = new Set(graphStructure.orphans.map((n) => n.id));
             applyGraphHighlight();
@@ -477,7 +490,7 @@
     if (counts.link) parts.push(nounCount(counts.link, "link"));
     if (counts.thread) parts.push(nounCount(counts.thread, "thread"));
     if (counts.similar)
-      parts.push(`${counts.similar} similarity line${counts.similar === 1 ? "" : "s"}`);
+      parts.push(nounCount(counts.similar, "similarity line"));
     if (counts.map) parts.push(`${counts.map} on a mind map`);
     const shape =
       colourMode === "cluster" && graphStructure
@@ -650,5 +663,5 @@
     });
   })();
 
-  Object.assign(GC, { gcLegendEdgeKey, gcLegendRingKey, gcLegendSizeKey, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
+  Object.assign(GC, { gcSitsTogether, gcLegendEdgeKey, gcLegendRingKey, gcLegendSizeKey, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
 })();

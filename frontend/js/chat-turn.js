@@ -45,6 +45,7 @@
       chatSendTurn.stage.empty(t);
       //: A turn stopped before its first word is still saved, so the question survives a reload (L-chat-535).
       if (t.stopped && !opts.replaceLast) await chatSendTurn.stage.persist(t);
+      else if (!opts.replaceLast) await chatSendTurn.stage.unanswered(t);
       return;
     }
     await chatSendTurn.stage.persist(t);
@@ -162,9 +163,13 @@
       // sentence back to them would read as the app putting words in their mouth,
       // and hiding the request entirely would leave the plan looking as though it
       // came from nowhere; the button they pressed is the explanation.
+      //: What the person asks is shown, however far up they were reading; a message that waited its turn moves nothing.
+      if (!opts.skipUserBubble && !opts.waited) $("chat-messages").dataset.stuck = "1";
       const userBubble = opts.skipUserBubble
         ? null
         : addBubble("user", opts.displayText || question, sentAttachmentCards);
+      //: What asking it again carries (`questionForBubble.carried`); a reopened question has only its cards.
+      if (userBubble) userBubble.sent = { noteIds: sentAttachments, imageMediaIds: sentImages, documentIds: sentDocuments, fileIds: sentFiles, mediaFileIds: sentMediaFiles, boardIds: sentBoards, attachmentCards: sentAttachmentCards };
       //: A chip's question names the one it was offered under (INBOX 490); a
       //: regenerate keeps what the question it re-asks already had.
       const followupOf = opts.followupOf || (opts.skipUserBubble ? [...$("chat-messages").querySelectorAll(".msg.user")].at(-1)?.dataset.followupOf : "") || null;
@@ -316,15 +321,8 @@
       const convRef = chatConv;
       const viewing = () => chatConv === convRef;
 
-      // The live nodes, kept: `openConversation` rebuilds the transcript, so coming
-      // back re-attaches these same still-streaming elements. Set once here, never
-      // by a switch, or the notice names the wrong conversation.
-      chatStreaming = {
-        conv: convRef,
-        title: $("chat-title").textContent || "that chat",
-        nodes: [userBubble, bubble].filter(Boolean),
-        announced: false,
-      };
+      chatSendTurn.stage.goLive({ opts, question, userBubble, bubble, controller, convRef });
+      t.status = chatSendTurn.stage.ownStatus(status, viewing);
 
       // --- checkpointing a long turn --------------------------------------------
       // A row for this turn already exists, so the save at the end has to update
@@ -339,6 +337,7 @@
       t.checkpointRun = null;
 
       Object.assign(t, { keepCard(card, mark = card) { mark.act_slot = (t.actCards ||= []).length; t.actCards.push(card); }, userBubble, followupOf, sentPersona, bubble, stepsHolder, recordsHolder, groundingHolder, timeline, paintHooks, pending, pendingLine, startedAt, toolEvents, touchedItems, controller, convRef, viewing, clearPending, placeLiveCitations });
+      chatStreaming.turn = t; // for `keepLiveAnswers`
       //: **A new chat gets its row at send time, not at the first agent round.**
       //: A plain answer has no round boundary, so a chat started with one had no
       //: row, and so no entry in the list, until the reply finished: start a new
@@ -357,6 +356,29 @@
       t.effectiveUseTools = effectiveUseTools;
       return t;
     },
+    // The live nodes, kept: `openConversation` rebuilds the transcript, so coming
+    // back re-attaches these same still-streaming elements. Set once here, never
+    // by a switch, or the notice names the wrong conversation.
+    goLive({ opts, question, userBubble, bubble, controller, convRef }) {
+      chatStreaming = {
+        conv: convRef,
+        question,
+        title: $("chat-title").textContent || "that chat",
+        //: The question with it, asked again or new: coming back draws the pair from here.
+        nodes: [userBubble || [...$("chat-messages").querySelectorAll(".msg.user")].at(-1), bubble].filter(Boolean),
+        replaces: Boolean(opts.replaceLast),
+        controller,
+        announced: false,
+      };
+      chatQueue.live.set(convRef, chatStreaming);
+    },
+    //: The status line belongs to the chat on screen: a turn answering another one writes nothing there ("The model is
+    //: writing…" stood under a new, empty chat for good).
+    ownStatus: (status, viewing) => ({
+      classList: status.classList,
+      get textContent() { return status.textContent; },
+      set textContent(words) { if (viewing()) status.textContent = words; },
+    }),
     // What was typed, joined with the selection and cited page, for the model only.
     async ask(preset, opts, input) {
       const typed = chatTidyTyped((preset ?? input.value).trim());
@@ -372,6 +394,8 @@
         input.value = "";
         return { done: true, value: chatWriteRecord("chatHistoryTyped", /^undo/i.test(typed)) };
       }
+
+      opts = chatSendTurn.stage.keepDraft(preset, opts, input, typed);
 
       // Plan mode is applied here, on the way out, rather than by whatever control
       // was pressed: so Send, Enter and a suggestion chip all get planned when the
@@ -414,7 +438,7 @@
       // Over the server's limit: say so, keep the draft (audit 1028 E8).
       if (question.length > 2e4) return { done: true, value: lazyScript("/js/chat-edit.js").then(() => chatTooLong(typed, !preset)) };
       lastChatQuestion = question;
-      if (!opts.replaceLast) regenerateLastAnswer.retries = 0; // a new question is a first ask
+      if (!opts.replaceLast && !opts.again) regenerateLastAnswer.retries = 0; // a new question is a first ask
 
       // Consumed once: this send, button click or free-typed reply alike, is
       // the answer to whatever question was pending, and the next one after it
@@ -437,17 +461,10 @@
       // staged image has none until this runs. A failure stops the send and says
       // so: a message arriving without the picture it was written about is worse
       // than one that refuses and explains.
-      if (!opts.imageMediaIds) {
-        try {
-          await commitStagedImages();
-        } catch (error) {
-          toast(error.message || voiceLine("failed", "upload the attached image"), true);
-          return { done: true };
-        }
-      }
-      //: Staged files become documents only now, on send (the owner, 2026-11-22). The guard keeps the
-      //: lazy chat-docs bundle unfetched for a message with none.
-      if (!opts.documentIds && attachedDocuments.some((d) => d.file)) await commitStagedDocuments();
+      const importFiles = async () => {
+        if (attachedDocuments.some((d) => d.file)) await commitStagedDocuments();
+      };
+      if (!(await chatSendTurn.stage.upload(opts, input, status, importFiles))) return { done: true };
 
       // Snapshot the attachments for this message. A regenerate re-uses the same
       // ones; a fresh send clears them, so they don't silently ride along on
@@ -492,14 +509,7 @@
           name: noteLabel(entry, 60),
         })),
       ];
-      if (!opts.replaceLast) {
-        // Remembered so a regenerate re-runs with the same references, by then
-        // the picker has been cleared.
-        lastChatAttachments = sentAttachments;
-        lastChatImageAttachments = attachedImages.slice();
-        lastChatDocumentAttachments = attachedDocuments.slice();
-        lastChatFileAttachments = attachedFiles.slice();
-        lastChatBoardAttachments = attachedBoards.slice();
+      if (!opts.replaceLast && !opts.again) {
         // The staged bytes are on the server now, so the local Blob references
         // are dead weight: an object URL lives as long as the document unless it
         // is revoked, and a chat session sending several images would hold every
@@ -533,15 +543,6 @@
       //: element inside `#chat-messages`, and a caller that cleared the pane first
       //: would find it gone.
       $("chat-suggest")?.classList.add("hidden");
-      //: A queued send (`keepBox`) leaves the box to what is being typed now.
-      if (!opts.keepBox) {
-        input.value = "";
-        autoGrow(input); // a cleared box must not keep the height of what was in it
-        // The draft is gone, so the suggestions about it are too, including the
-        // ones that were dismissed, which belonged to that draft and not to the
-        // next one.
-        resetChatNudge();
-      }
       //: The box stays open while the answer streams, so the next message can
       //: be written and queued (INBOX 1321); Escape still stops the answer.
       hide("chat-send");
@@ -781,9 +782,9 @@
 
   async function saveFollowups(bubble, picks) {
     if (chatConv.id === null) return; // an unsaved chat has no turn to attach to
-    // Which turn this bubble is: its index among the assistant bubbles, which is
+    // Which turn this bubble is: its index among the saved assistant bubbles, which is
     // exactly how every other per-turn endpoint in this file addresses one.
-    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant")];
+    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant:not([data-unsaved])")];
     const index = bubbles.indexOf(bubble);
     if (index === -1) return;
     const conversationId = chatConv.id;
@@ -1125,6 +1126,7 @@
     //: question for editing without reading them back out of the rendered DOM.
     if (role === "user" && typeof text === "string") bubble.dataset.sent = text;
     //: The saved turn this question will be (E49): chat-edit.js cuts from it.
+    bubble.attachments = attachments; // read by `questionForBubble.carried`
     if (role === "user") bubble.dataset.turn = String(chatConv.turns.length);
 
     const label = document.createElement("div");
@@ -1335,7 +1337,9 @@
 
   function assistantMessageActions({ bubble, text, question, onEdit, message }) {
     const off = aiIsOff();
+    //: What the row's buttons act on is read at the press: an edit or another version changes the words after it is built.
     bubble.answerText = text;
+    const fullText = () => bubble.answerText;
     const row = chatMessageActions([
       {
         label: "ph:copy",
@@ -1343,7 +1347,7 @@
         onClick: async (e) => {
           const button = e.currentTarget;
           await ensureModule("gestureKit"); // chatTurnTranscript lives there, off the boot scripts
-          copyToClipboard(chatTurnTranscript(bubble, text), button);
+          copyToClipboard(chatTurnTranscript(bubble, fullText()), button);
         },
       },
       {
@@ -1357,7 +1361,8 @@
         onClick: () =>
           rewriteAnswerWith(
             "Rewrite your last answer to be shorter, keep every fact, cut the padding.",
-            "Make that shorter."
+            "Make that shorter.",
+            bubble
           ),
       },
       off ? null : {
@@ -1366,7 +1371,8 @@
         onClick: () =>
           rewriteAnswerWith(
             "Explain your last answer again in plain language, short sentences, no jargon.",
-            "Explain that more simply."
+            "Explain that more simply.",
+            bubble
           ),
       },
       {
@@ -1384,7 +1390,7 @@
         //: Turns to Stop reading for as long as it speaks, the icon button and the same
         //: item in the ⋯ menu alike (both carry `data-speak`, chatMessageActions).
         onClick: () => {
-          const said = speakText(text);
+          const said = speakText(fullText());
           const paint = (on) => {
             for (const row of document.querySelectorAll("[data-speak]")) {
               row.title = on ? "Stop reading" : "Read aloud";
@@ -1399,12 +1405,12 @@
       {
         label: "ph:note-pencil",
         title: "Save this answer as a draft note",
-        onClick: () => saveChatAnswerAsNote(question, text),
+        onClick: () => saveChatAnswerAsNote(question, fullText()),
       },
-      { label: "ph:file-doc", title: "Download this answer as Word", onClick: () => ensureModule("skills").then(() => downloadBlob.asWord(question ? noteNamePlain(question, 60) : "Answer", text)) },
+      { label: "ph:file-doc", title: "Download this answer as Word", onClick: () => ensureModule("skills").then(() => downloadBlob.asWord(question ? noteNamePlain(question, 60) : "Answer", fullText())) },
       //: Under a sentence there is no outline to draw (the server says 422).
-      String(text || "").trim().split(/\s+/).length < 4 ? null : { label: "ph:tree-structure", title: "Mind map this", onClick: () => chatKeep("map", text) },
-      { label: "ph:alarm", title: "Set a reminder from this answer", onClick: () => reminderFromChatAnswer(text) },
+      String(text || "").trim().split(/\s+/).length < 4 ? null : { label: "ph:tree-structure", title: "Mind map this", onClick: () => chatKeep("map", fullText()) },
+      { label: "ph:alarm", title: "Set a reminder from this answer", onClick: () => reminderFromChatAnswer(fullText()) },
       //: **This answer is wrong, on the whole answer** (audit 1028 E59; not worded "Not right", that pair is status.js's): only where it cites a note, and never in a private chat (nothing is learned there).
       !chatConv?.private && question && bubble.querySelector(".chat-source-card[data-note-id]")
         ? { label: "ph:thumbs-down", title: "This answer is wrong", onClick: () => markAnswerNotRight(bubble, question) }
@@ -1471,14 +1477,16 @@
   // Delete one Q&A exchange: its assistant bubble AND the user bubble just
   // above it, from the screen, memory, and the saved conversation.
   async function deleteChatTurn(assistantBubble) {
-    if (chatController) return; // don't edit a chat mid-stream
-    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant")];
+    if (chatQueue.busy()) return toast("Wait for the current answer to finish."); // don't edit a chat mid-stream
+    //: A failed exchange is on screen and in no saved turn: it is not counted, and only the screen drops it.
+    const unsaved = Boolean(assistantBubble.dataset.unsaved);
+    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant:not([data-unsaved])")];
     const index = bubbles.indexOf(assistantBubble);
-    if (index === -1) return;
+    if (index === -1 && !unsaved) return;
     if (!(await confirmDialog("Delete this message?"))) return;
 
     let result = null;
-    if (chatConv.id !== null) {
+    if (chatConv.id !== null && !unsaved) {
       try {
         const id = chatConv.id;
         result = await apiJson(`/conversations/${id}/turns/${index}`, {
@@ -1498,16 +1506,19 @@
     // The user bubble is the one immediately before this assistant bubble.
     const userBubble = assistantBubble.previousElementSibling;
     //: Later questions move up one saved turn (E49).
-    for (let node = assistantBubble; (node = node.nextElementSibling); ) if (node.dataset.turn) node.dataset.turn -= 1;
+    for (let node = assistantBubble; !unsaved && (node = node.nextElementSibling); ) {
+      if (node.dataset.turn) node.dataset.turn -= 1;
+      if (node.turnIndex) node.turnIndex -= 1;
+    }
     if (userBubble?.classList.contains("user")) dropChatBubble(userBubble);
     assistantBubble.remove();
-    chatConv.turns.splice(index, 1);
+    if (!unsaved) chatConv.turns.splice(index, 1);
     //: The chat counts the turns that are left, said at once (L-chat-19, the owner: "the token
     //: usage I was at for that chat has lowered??"); the undo toast says the change.
     if (result && Number.isFinite(result.tokens)) renderChatUsage(result.tokens);
     else renderChatTurnCount();
     //: The meter read the last turn's prompt: with that turn gone it describes nothing left.
-    if (index === bubbles.length - 1) renderChatContextMeter(null);
+    if (!unsaved && index === bubbles.length - 1) renderChatContextMeter(null);
     // The turn below is the end of the thread now, so its saved chips come back.
     refreshFollowupVisibility();
     if (!$("chat-messages").querySelector(".msg")) renderChatEmptyState();
@@ -1585,9 +1596,9 @@
     //: turn index on the server (0-based, inclusive), and a turn is one question
     //: and its answer: the first answer is turn 0 (audit 2026-12-06: `index + 1` forked
     //: one turn too many and 422d on the last answer).
-    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant")];
+    const bubbles = [...$("chat-messages").querySelectorAll(".msg.assistant:not([data-unsaved])")];
     const index = bubbles.indexOf(bubble);
-    if (index === -1) return;
+    if (index === -1) return toast("This answer is not saved, so there is nothing to fork.");
     try {
       const fork = await apiJson(`/conversations/${chatConv.id}/fork`, {
         method: "POST",
@@ -1666,6 +1677,6 @@
     return deleteChatTurn(assistant);
   }
 
-  Object.assign(Kit, { appendRunResumeControls, assistantMessageActions, chatSendTurn, chatTurnPayload, offerFollowups, offerReminder, removeChatBubble, stopChatTimer });
+  Object.assign(Kit, { commitStagedImages, appendRunResumeControls, assistantMessageActions, chatSendTurn, chatTurnPayload, mountChatTimer, offerFollowups, offerReminder, removeChatBubble, stopChatTimer });
   Object.assign(window, { addBubble, appendRunResumeControls, assistantMessageActions, chatSendTurn, markFollowup, renderRecordsDetails });
 })();

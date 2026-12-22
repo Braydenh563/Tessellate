@@ -48,3 +48,12 @@ def test_a_field_boxed_by_its_wrapper_rings_the_wrapper():
     """Source text: the chat composer and the chat search draw their box on a wrapper
     (`.chat-composer`, `.search-field`) and turn the field's own outline off."""
     assert ":is(.search-field, .chat-composer):focus-within {\n    outline: 2px solid Highlight;" in SHEET
+
+
+def test_today_and_a_picked_item_are_outlined():
+    """Audit b3 2026-12-22: the calendar's today was a fill alone, so this mode
+    showed no today at all (measured: outline none, border 0px)."""
+    body = re.sub(r"/\*.*?\*/", "", SHEET, flags=re.S)
+    rule = re.search(r"((?:(?<=[{}])|\A)[^{}]*)\{\s*outline: 2px solid Highlight;\s*outline-offset: -2px;", body).group(1)
+    for chosen in (".is-today", ".is-selected"):
+        assert chosen in rule, chosen

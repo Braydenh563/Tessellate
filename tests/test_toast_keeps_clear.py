@@ -54,3 +54,35 @@ def test_something_beside_the_toast_is_not_in_its_way():
 
 def test_the_page_toast_box_asks_for_it():
     assert 'lazyScript?.("/js/toast-place.js")' in script_file_text("status.js")
+
+
+def test_a_toast_moves_off_an_open_note_editors_save_row():
+    """Audit 1222 (b3, a3): "Meeting started" sat on Save changes at 1440x900, 390x844 and 720x450."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    script = f"""
+const el = (l, t, r, b) => ({{ getClientRects: () => [1], getBoundingClientRect: () => ({{ left: l, top: t, right: r, bottom: b, width: r - l, height: b - t }}) }});
+const card = el(944, 755, 1424, 855);
+const box = Object.assign(el(944, 755, 1424, 855), {{ dataset: {{}}, children: [card], childElementCount: 1, style: {{ removeProperty() {{}} }} }});
+const foot = el(300, 810, 1100, 842);
+const window = {{}};
+const document = {{
+  addEventListener() {{}},
+  activeElement: null,
+  body: {{ dataset: {{ tab: "notes" }} }},
+  documentElement: {{ classList: {{ contains: () => false }} }},
+  getElementById: (id) => (id === "toast-box" ? box : null),
+  querySelector: () => null,
+  querySelectorAll: (sel) => (sel.includes(".note-edit-foot") ? [foot] : []),
+}};
+const addEventListener = () => {{}};
+const afterFrames = (fn) => fn();
+const innerHeight = 900;
+{script_file_text("toast-place.js")}
+window.toastPlace();
+console.log(JSON.stringify(box.style.top ?? null));
+"""
+    out = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout
+    #: Above the row, with the gap: 810 - 8 - 100.
+    assert json.loads(out) == "702px"

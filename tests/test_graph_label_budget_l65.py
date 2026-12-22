@@ -53,7 +53,7 @@ KIT = (
         for n in (
             "gcDotScale", "gcDotR", "gcLineGrid", "gcClipEdge", "gcBoxLineCount",
             "gcPlaceLabels", "gcClampBox", "gcLabelRing", "gcLabelAlts",
-            "gcLabelFar", "gcLabelLeads", "gcLeadSpot", "gcLeadHits", "gcLabelCallouts", "gcDiscMiddle",
+            "gcLabelFar", "gcLabelLeads", "gcLeadSpot", "gcLeadHits",
         )
     )
 )

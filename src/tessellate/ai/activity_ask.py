@@ -12,12 +12,14 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, activity_new, activity_recent, review_digest
+from tessellate.ai import activity, activity_new, activity_recent, capability, review_digest
 from tessellate.ai.stat_answer import StatAnswer
 
 
 def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
     """The first own-activity answer to `question`, or None when it is not one."""
+    if capability.asks_changes(question):
+        return None  # "what can you change?" asks about Atlas, not what changed
     return (
         review_digest.answer(question, session, now)
         or activity_recent.answer(question, session, now)

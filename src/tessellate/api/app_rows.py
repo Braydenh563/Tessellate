@@ -48,11 +48,13 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_entries_reevaluate", "router", LOCKED, "/entries"),
     Row("routes_entries_offer", "router", LOCKED, "/entries"),
     Row("routes_entries", "router", LOCKED, "/entries"),
+    Row("routes_wiki", "router", LOCKED, "/entries /documents"),  # [[name]] links, both kinds
     Row("routes_mentions", "router", LOCKED, "/entries"),
     Row("routes_meetings", "router", LOCKED, "/entries /meetings"),
     Row("routes_inbox", "router", LOCKED, "/suggestions"),
     Row("routes_entities", "router", LOCKED, "/entities"),
     Row("routes_relations", "router", LOCKED, "/relation-types"),
+    Row("routes_kept_numbers", "router", LOCKED, "/kept-numbers"),
     Row("routes_kept_words", "router", LOCKED, "/kept-words"),
     Row("routes_properties", "router", LOCKED, "/entries /note-types"),
     Row("routes_property_table", "router", LOCKED, "/property-table"),

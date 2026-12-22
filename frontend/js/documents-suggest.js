@@ -68,7 +68,7 @@
     docLastTranslateLanguage = language;
     const box = $("chat-input");
     if (!box) return toast("The chat isn't available right now.", "info");
-    switchTab("chat");
+    await switchTab("chat");
     box.value = `Translate this into ${language}, and keep the formatting:\n\n${text}`;
     box.focus();
     box.dispatchEvent(new Event("input", { bubbles: true }));

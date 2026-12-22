@@ -374,10 +374,10 @@ function renderEntries(appendOnly = false) {
       && (held.matches(".note-edit-box") || held.closest(".note-surface"))) {
     focusBodyAfterRender = editing;
   }
-  //: Any other control of a row (the tag field, a button) is put back by the draw itself, not by its
-  //: callers: a page of a full read painted while the person was typing a tag, and the read had looked
-  //: for the focus before they clicked Edit (L-general-746, 1 of 16 notes.spec.js runs).
-  const carried = !grown && focusBodyAfterRender !== editing ? heldNoteControl() : null;
+  //: Any other control of a row (the tag field, a button) is put back by the draw itself, not by its callers: a page of a
+  //: full read painted while the person was typing a tag, after the read had looked for the focus (L-general-746).
+  //: `Number`: with no form open both were null, and nothing was ever put back (Ctrl+A in Select left the page focused).
+  const carried = !grown && focusBodyAfterRender !== Number(editing) ? heldNoteControl() : null;
   const keep = grown ? null : resetNoteList(list);
   // Re-applied on every render, not just on a click: `replaceChildren`
   // above leaves the class alone, but a later render that rebuilt the <ul>
@@ -627,16 +627,6 @@ async function loadCategories() {
   }
 }
 
-//: The Drafts filter, opened from outside the sidebar (the dashboard menu's "Drafts" row): a draft
-//: saved to clear the box is one press from where it waits (INBOX 1748, row 22).
-function openDrafts() {
-  draftsOnly = true;
-  favouritesOnly = false;
-  activeCategory = null;
-  showNotesSection("browse");
-  renderSidebar();
-  renderEntries();
-}
 
 function renderSidebar() {
   //: **Not for a tab nobody is on** (INBOX 1741, the owner's log: `notes-list.js Response.json.then 65ms`

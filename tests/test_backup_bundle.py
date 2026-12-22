@@ -198,6 +198,7 @@ def test_a_restored_zip_cannot_move_this_computer_only_settings(client, tmp_path
         "show_console_on_startup": True,
         "close_to_tray": True,
         "tools_enabled": ["x"],
+        "mcp_writes_enabled": True,
         "theme": "dark",
     }
     evil = io.BytesIO()

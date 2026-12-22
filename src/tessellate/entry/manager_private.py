@@ -30,7 +30,7 @@ from tessellate.core.database import (
 from tessellate.core import events, vault
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
-from tessellate.entry import private_board, private_files, private_tags
+from tessellate.entry import private_board, private_files, private_log, private_tags
 from tessellate.entry import private_once  # noqa: F401  # registers its after-grant pass
 
 
@@ -437,8 +437,9 @@ def _scrub_pair_payloads(session: Session, entry_id: int) -> None:
 
 
 @events.writes("entry", "edited")
-def set_private(session: Session, entry: Entry, private: bool) -> bool:
-    """Encrypt or decrypt one note in place. False if the vault is locked.
+def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> bool:
+    """Encrypt or decrypt one note in place. False if the vault is locked. `at` is when it was
+    done on another computer, for a switch that came by sync (`sync_facts.privacy` compares the two).
 
     Making a note private also drops its embedding: a vector derived from the
     text would leak what the note is about, which defeats the point.
@@ -475,6 +476,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
             #: A reminder prints its words when due, locked or not (`importlib`: repo imports the manager).
             importlib.import_module("tessellate.repo.reminders_private").seal_for(session, entry, plain)
         entry.is_private = True
+        private_log.hide_notes(session, entry.id)
         private_tags.seal(session, entry, key)  # L-general-779
         session.execute(delete(EmbeddingRecord).where(EmbeddingRecord.entry_id == entry.id))
         # Its paragraph vectors too: inert once the note vector is gone
@@ -538,7 +540,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         "edited",
         "entry",
         entry.id,
-        f"private={private}",
+        f"private={private}" + (f" at {at}" if at else ""),
         payload={"after": {"content": entry.content, "is_private": bool(private)}},
     )
     return True
@@ -555,7 +557,8 @@ def make_all_private(session: Session) -> list[int] | None:
     rows = session.scalars(
         select(Entry).where(Entry.is_private.is_(False), Entry.is_deleted.is_(False))
     ).all()
-    sealed = [entry for entry in rows if set_private(session, entry, True)]
+    with private_tags.forgetting_once(session):
+        sealed = [entry for entry in rows if set_private(session, entry, True)]
     for entry in sealed:
         reindex_properties(session, entry)
     return [entry.id for entry in sealed]
@@ -604,7 +607,7 @@ def _seal_board_settings(token: str) -> None:
 
     try:
         with vault.acting_for(token), deps.get_db().session() as session:
-            if private_board.seal_plain_settings(session):
+            if private_board.seal_plain_settings(session) + private_log.hide_notes(session):
                 session.commit()
     except Exception:  # noqa: BLE001  # the vault locked part way: the next unlock tries again
         logging.getLogger(__name__).warning("sealing private board settings stopped part way", exc_info=True)

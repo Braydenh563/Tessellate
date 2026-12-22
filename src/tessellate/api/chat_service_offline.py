@@ -13,20 +13,21 @@ from datetime import timezone
 from sqlalchemy.orm import Session
 
 from tessellate.ai import address, ask_sentence, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal, run_query
-from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk, question_noise
+from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk, private_asks, question_noise
 from tessellate.ai import (
     intent,
     librarian,
 )
 from tessellate.ai.answer_trim import trim_assistant_padding
-from tessellate.api import chat_extra, chat_pinned, chat_ranking, chat_recent, chat_unsure, chat_service_walk
+from tessellate.api import chat_extra, chat_nearest, chat_pinned, chat_ranking, chat_recent, chat_unsure, chat_service_walk
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.repo import notes as notes_repo
 from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamRequest, _Turn, _composed, _in_full, _nothing_open
 from tessellate.api.chat_pool import _or_empty_notebook
 from tessellate.api.chat_web import _web_chip, _web_pref_on
-from tessellate.api.chat_said import _capability_answer, _miss_events, _app_answers, _asks_capability, _asks_only_a_time, _awareness, _engine_counts, _engine_stands, _held_reply, _help_events, _listed_below, _model_said, _newest_titles, _newest_word, _ping_offer, _related_elsewhere, _related_sentence, _reply_seed, _saved_joke_reply, _sees, _stats_chart, _stats_listed, _suggest_events, reply_panel
+from tessellate.api.chat_elsewhere import _related_elsewhere
+from tessellate.api.chat_said import _capability_answer, _miss_events, _app_answers, _asks_capability, _asks_only_a_time, _awareness, _engine_counts, _engine_stands, _held_reply, _help_events, _listed_below, _model_said, _newest_titles, _newest_word, _ping_offer, _related_sentence, _reply_seed, _saved_joke_reply, _sees, _stats_chart, _stats_listed, _suggest_events, reply_panel
 
 from tessellate.api.chat_service_assist import _composer_embed, _composer_voice, _persona_voice, _tool_read_events
 
@@ -48,6 +49,9 @@ def _cs():  # noqa: ANN202
 
 
 def _capability_response(body: ChatRequest, session: Session, prepared: dict, ollama_running: bool, seen: tuple) -> ChatResponse | None:
+    question = body.question or ""
+    if kept := private_asks.reply(session, question, body, composer_digest_sentences.about_this(question)):
+        return ChatResponse(ai_response=kept, raw_results=[], search_mode="none", ollama_running=ollama_running)
     if prepared["intent"] != intent.ABOUT_APP:  # the only intent `_asks_capability` accepts: no request to build for the rest
         return None
     answer = _capability_answer(req, ollama_running, _composer_voice(), _speaker(req)) if _asks_capability(req := _cs()._stream_request(body, session, seen), prepared) else None
@@ -496,6 +500,8 @@ def _no_notes_events(req: _StreamRequest, ollama_running: bool, prepared: dict) 
     own = _personal_unsearched(req, ollama_running)
     if own:
         return [{"type": "answer", "delta": own}]
+    if not (ollama_running and not _composed(req, ollama_running)) and (nearest := chat_nearest.outside_the_window(req, composer.plan(req.question or ""), composer._words)) is not None:
+        return nearest
     if not ollama_running and not req.images_raw and composer_unplaced.unplaced(req.question or ""):
         return _unplaced_events(req)
     return _no_notes_answer(req, ollama_running, prepared) + _web_chip(req)
@@ -517,7 +523,7 @@ def _no_notes_answer(req: _StreamRequest, ollama_running: bool, prepared: dict) 
     #: Not for a question that is only a day ("what did I write today"): the
     #: items it would name matched the words "write" and "today", and "it" had
     #: no referent (audit 1029 C12).
-    related = [] if _asks_only_a_time(req.question) else _related_elsewhere(req.session, req.question)
+    related = [] if _asks_only_a_time(req.question) else _related_elsewhere(req.session, req.question, req.body.chat_id)
     if related:
         events.append({"type": "answer", "delta": _related_sentence(related)})
         events.append({"type": "related", "items": related})

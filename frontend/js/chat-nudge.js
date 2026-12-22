@@ -112,7 +112,7 @@ function drawChatNudge() {
         text: `You have a skill for this: “${skill.name}”.`,
         action: "Run it",
         title: skillSummary(skill),
-        run: () => runSkill(skill),
+        run: () => ((renderChatNudge.taken = text.trim()), runSkill(skill)),
       });
     }
   }

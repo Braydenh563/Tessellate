@@ -63,6 +63,8 @@
 // from *any* tool; a plain left-drag pans only with Pan, so the Select drag
 // on bare canvas stays the marquee and drawing and the lasso are untouched.
 let wbSpaceHeld = false;
+//: A tool that owns the drag, so no item takes it: a brush draws, the lasso loops, the hand moves the view (audit b2).
+const wbToolTakesDrag = () => WB_BRUSH_TOOLS.has(window.currentTool) || window.currentTool === "lasso" || window.currentTool === "pan";
 //: **Tab on a map adds a topic only after the person has engaged the map**
 //: (MINDMAP_PLAN, decisions: "Tab adds only when armed"). Set by a pointer
 //: press on the canvas, a selection or any map key, cleared when focus lands
@@ -626,12 +628,12 @@ renderWhiteboard.parts.nodeResizeDrag = function nodeResizeDrag(handle) {
       const startH = d._resizeStartH ?? (d._resizeStartH = d.height || WB_CARD_DEFAULT_SIZE.h);
       const startX = d._resizeStartX ?? (d._resizeStartX = d.x);
       const startY = d._resizeStartY ?? (d._resizeStartY = d.y);
-      const box = wbResizeBox({ x: startX, y: startY, w: startW, h: startH }, handle, rawDX, rawDY,
+      const box = wbResizeBox({ x: startX, y: startY, w: startW, h: startH, turn: d.rotation || 0 }, handle, rawDX, rawDY,
         event.sourceEvent.shiftKey, event.sourceEvent.altKey, WB_OBJECT_MIN_SIZE);
       let width = box.w, height = box.h, x = box.x, y = box.y;
       //: Guided, never preset (INBOX 825 item 2): a neighbour's edge, width
-      //: or height, the grid, or the text's own height; Alt and Shift hold them off.
-      if (!event.sourceEvent.shiftKey && !event.sourceEvent.altKey) {
+      //: or height, the grid, or the text's own height; Alt, Shift and a turned card hold them off.
+      if (!d.rotation && !event.sourceEvent.shiftKey && !event.sourceEvent.altKey) {
         ({ width, height } = wbGuidedResize("node", d, handle, { x: startX, y: startY, w: startW, h: startH }, width, height, { fit: d._fitH }));
         if (handle.includes("w")) x = startX + (startW - width);
         if (handle.includes("n")) y = startY + (startH - height);
@@ -754,7 +756,7 @@ renderWhiteboard.parts.wbNodeDrag = function wbNodeDrag() {
     // exclusion its pointerdown started a card drag the same way a resize
     // handle's did before it was excluded (see that comment above), so the
     // click never registered and the toggle silently did nothing.
-    .filter((event) => !wbIsSecondTouch(event) && !WB_BRUSH_TOOLS.has(window.currentTool) && window.currentTool !== "lasso" && !event.ctrlKey && !event.button && !event.target.closest(".wb-resize-handle, .wb-rotate-handle, .wb-card-more, .wb-card-open, .att-chip"))
+    .filter((event) => !wbIsSecondTouch(event) && !wbToolTakesDrag() && !event.ctrlKey && !event.button && !event.target.closest(".wb-resize-handle, .wb-rotate-handle, .wb-card-more, .wb-card-open, .att-chip"))
     .on("start", dragStart)
     .on("drag", dragging)
     .on("end", dragEndNode);

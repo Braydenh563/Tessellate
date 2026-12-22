@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import contextlib
 import logging
-import re
 from types import SimpleNamespace
 
 from sqlalchemy import delete as sa_delete
@@ -20,7 +19,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import events
 from tessellate.core.database import EmbeddingRecord
 from tessellate.core.events import ACTOR_USER_AND_AI
-from tessellate.entry import capture, filing_background, manager, manager_text, manager_wiki, private_files, private_space, revision_sitting
+from tessellate.entry import capture, filing_background, manager, manager_text, manager_wiki, private_files, private_space, revision_sitting, wiki_names
 
 logger = logging.getLogger("tessellate.api.entries")
 
@@ -113,14 +112,7 @@ def _wiki_rename(session: Session, entry, old_name: str) -> dict | None:  # noqa
     """Set when the opening line changed and other notes link to the old name."""
     if not old_name or manager_wiki.wiki_opening(entry.content) == old_name:
         return None
-    # Spelt as the holders wrote it, the opening line as the note does.
-    first = (entry.content or "").strip().split("\n", 1)[0]
-    new_name = re.sub(r"^\s{0,3}#{1,6}\s+", "", first).strip()
-    holders = manager_wiki.wiki_holders(session, entry, old_name)
-    if not holders or not new_name:
-        return None
-    spelt = re.search(r"\[\[\s*(" + re.escape(old_name) + r")", holders[0].content, re.IGNORECASE)
-    return {"old": spelt.group(1) if spelt else old_name, "new": new_name, "notes": len(holders)}
+    return wiki_names.offer(session, old_name, manager_wiki.opening_name(entry.content), entry)
 
 
 #: What a words filing is worth once an edit took its words away: under the review
