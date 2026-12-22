@@ -11,7 +11,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -19,7 +19,7 @@ from tessellate.core import clock
 from tessellate.ai import captioning
 from tessellate.api import bounds, paging
 from tessellate.api.downloads import unsealed
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import this_computer_only, without_folders
 from tessellate.core import (
     deps,
     diskspace,
@@ -126,6 +126,7 @@ EXPORTS_LIST_LIMIT = 50
 
 @router.get("/files/exports")
 def list_exports(
+    request: Request,
     response: Response,
     limit: int = Query(EXPORTS_LIST_LIMIT, ge=1, le=500),
     offset: int = Query(0, ge=0),
@@ -139,7 +140,7 @@ def list_exports(
     exports = _exports_dir()
     if not exports.is_dir():
         response.headers["X-Total-Count"] = "0"
-        return {"path": str(exports), "files": []}
+        return {"path": without_folders(request, str(exports)), "files": []}
     rows = []
     for entry in exports.iterdir():
         if not entry.is_file() or entry.name.startswith("."):
@@ -159,7 +160,7 @@ def list_exports(
     rows.sort(key=lambda row: (row[0], row[1]), reverse=True)
     response.headers["X-Total-Count"] = str(len(rows))
     paging.finish(response, offset, limit, len(rows))
-    return {"path": str(exports), "files": [row[2] for row in rows[offset : offset + limit]]}
+    return {"path": without_folders(request, str(exports)), "files": [row[2] for row in rows[offset : offset + limit]]}
 
 
 @router.get("/files/exports/{filename}")

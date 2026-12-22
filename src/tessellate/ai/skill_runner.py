@@ -52,7 +52,7 @@ from typing import NamedTuple
 from sqlalchemy.orm import Session
 
 from tessellate.ai import presets, tool_says
-from tessellate.ai import agent_policy, agent_turn
+from tessellate.ai import agent_turn, consent_store
 from tessellate.ai.lazy import LazyModule
 from tessellate.ai import budget as run_budget, plan_writes, skills, tools
 from tessellate.ai import skill_scan as scan_steps
@@ -798,6 +798,8 @@ class _RunState:
     refused: dict[int, str] = dc_field(default_factory=dict)
     #: Did any step run out of pages before its read ran out of notes?
     truncated: bool = False
+    #: What its steps read from outside, shared with each step's turn.
+    seen: agent_turn.OutsideSeen = dc_field(default_factory=agent_turn.OutsideSeen)
     #: The sentence explaining the stop, set the first time a step hits the
     #: run's budget. Read after the loop, several steps later, which is why it
     #: is a run-level string rather than a per-step flag.
@@ -1300,6 +1302,7 @@ def _run_skill(
     manual: bool = False,
     manual_note: str | None = None,
     small_model: bool | None = None,
+    clean_sig: str | None = None,
     budget: run_budget.RunBudget | None = None,
 ) -> Iterator[dict]:
     """Yields the agent's own event types, plus three of its own:
@@ -1377,9 +1380,11 @@ def _run_skill(
     # What the run knows so far, as ids rather than as prose, carried into
     # every later step's instruction and returned with the result.
     state: dict = {}
+    from_step = only_step if only_step is not None else start_at
+    seen = _seen_before(skill, from_step if steps and history else 0, clean_sig)
     turn = _turn_for(
         session, notes, model_manager, ollama, style, profile, persona_prompt, allowed, bool(steps),
-        bool(skill.get("origin")), resumed=bool(steps and history and (start_at > 0 or only_step)),
+        bool(skill.get("origin")), seen,
     )
 
     if not steps:
@@ -1412,6 +1417,7 @@ def _run_skill(
         step_history=list(history or []),
         changes=changes,
         known=state,
+        seen=seen,
     )
     yield from _walk_steps(setup, run)
     yield from _close_run(session, skill, run, plan, before_reading, budget)
@@ -1496,6 +1502,18 @@ def _plan_event(
     }
 
 
+def _clean_tag(skill: dict, step: int) -> dict:
+    return {"name": "skill_run", "arguments": {"skill": skill["name"], "step": step}}
+
+
+def _seen_before(skill: dict, from_step: int, clean_sig: str | None) -> agent_turn.OutsideSeen:
+    """What this run's earlier steps read from outside. One picked up at a later step has their answers but
+    not what they read, so it counts as having read outside text unless the run that stopped there said it had
+    not (`result.clean_sig`, this server's own tag; a restart voids it, and the writes ask) (L-general-3839)."""
+    vouched = from_step <= 0 or consent_store.tag_matches(steps=None, sig=clean_sig, **_clean_tag(skill, from_step))
+    return agent_turn.OutsideSeen(outside=bool(skill.get("origin")) or not vouched)
+
+
 def _turn_for(
     session: Session,
     notes: list[dict],
@@ -1507,16 +1525,15 @@ def _turn_for(
     allowed: list[str] | None,
     has_steps: bool,
     outside: bool = False,
-    resumed: bool = False,
+    seen: agent_turn.OutsideSeen | None = None,
 ) -> Callable[..., Iterator[dict]]:
     """One agent turn, bound to this run's notes, style, persona and allowlist.
 
     `outside`: the skill was saved by a program outside the app (L-chat-510).
     Starting it is not the person approving its writes, so each one asks,
-    and the turn is tainted as a clipped page's would be. A `resumed` run has its
-    earlier steps' answers but not what they read, so one that can read outside
-    counts as having done so."""
-    seen = agent_turn.OutsideSeen(outside=outside or (resumed and any(map(agent_policy.reads_outside, allowed or tools.TOOLS))))
+    and the turn is tainted as a clipped page's would be. `seen` carries what
+    each step read on to the next."""
+    seen = seen or agent_turn.OutsideSeen(outside=outside)
 
     def turn(
         question: str,
@@ -1685,6 +1702,9 @@ def _close_run(
         "stopped_at": run.stopped_at,
         "steps": len(run.steps),
         "paused": run.paused,
+        "clean_sig": None
+        if run.stopped_at is None or run.seen.outside
+        else consent_store.sign_call(**_clean_tag(skill, run.stopped_at)),
         # A step somewhere in this run stopped paging with more to read, so
         # the run saw part of the notebook rather than all of it.
         "truncated": run.truncated,

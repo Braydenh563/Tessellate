@@ -325,6 +325,7 @@
         skillInputs: opts.skillInputs || {},
         stopped: t.stopped,
         stoppedAtStep: t.stoppedAtStep,
+        cleanSig: t.cleanSig,
         pausedForManual: t.pausedForManual,
         ranOutOfRounds: t.ranOutOfRounds,
         hasTools: toolEvents.length,

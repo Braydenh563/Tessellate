@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from fastapi import HTTPException
 from starlette.concurrency import run_in_threadpool
 
-from tessellate.ai import acts, budget as run_budget, commands, composer_compose, consent_store, skill_runner, starter_acts, tools
+from tessellate.ai import act_steps, acts, budget as run_budget, commands, composer_compose, consent_store, edit_lock, skill_runner, starter_acts, tools
 from tessellate.ai.lazy import LazyModule
 from tessellate.ai.tools import tool_off
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _in_full, _small_model_mode
@@ -74,6 +74,7 @@ def _agent_events(req: _StreamRequest, prepared: dict, tools_provider) -> Iterat
             start_at=req.body.skill_from_step,
             only_step=req.body.skill_only_step,
             step_text=req.body.skill_step_text,
+            clean_sig=req.body.skill_clean_sig,
             manual=req.body.skill_manual,
             manual_note=req.body.skill_manual_note,
             small_model=_small_model_mode(),
@@ -282,6 +283,7 @@ def _typed_tool_events(session, tool: dict | None, consent_id: str, label: str) 
     if "error" in result:
         logging.getLogger("tessellate.chat").warning("typed-confirmed tool %r failed: %s", safe_value(str(tool["name"]), 40), safe_value(result["error"], 300))
         return None
+    result = {**result, "undo": act_steps.lock_undo(session, str(tool["name"]), tool.get("arguments") or {}, result.get("undo"))}
     summary = acts.done_line(str(result.get("label") or label), label)
     steps = [{"name": tool["name"], "arguments": tool.get("arguments") or {}}] if tool["name"] in commands.RUNNABLE else []
     return [
@@ -309,13 +311,16 @@ def _runnable_steps(proposal: dict | None) -> bool:
     return bool(steps) and all(str(step.get("name") or "") in commands.RUNNABLE for step in steps)
 
 
-def _still_open(found: dict) -> str:
+def _still_open(session, found: dict) -> str:  # noqa: ANN001
     """Why a yes to this card runs nothing and leaves it open, unspent: "" when it runs."""
     held = consent_store.peek(found["id"]) if found["verdict"] == "yes" else None
     if held and held.get("form"):  # a yes fills nothing in
         return f"The form is still open: fill it in, then press {held['form']['submit']}."
     if held and found.get("only") is not None and not acts.picked(held.get("steps") or [], found["only"]):
         return "Nothing is ticked on that card, so nothing was changed."
+    tool = (held or {}).get("tool") or {}
+    if edit_lock.stale(session, str(tool.get("name") or ""), tool.get("arguments") or {}):
+        return f"{edit_lock.SAID[tool['name']]} The card is still open: press Allow on it to see both versions."
     return ""
 
 
@@ -327,7 +332,7 @@ def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
     Confirm uses (`commands.RUNNABLE` for an act's steps, the registry for a
     parked tool call), with the same Undo and refresh, and settles the card so
     it is not pressed twice. What the page sends is never what runs."""
-    if waits := _still_open(found):
+    if waits := _still_open(session, found):
         return [{"type": "answer", "delta": waits}]
     proposal = (consent_store.decline if found["verdict"] == "no" else consent_store.take)(found["id"])
     label = str((proposal or {}).get("label") or found["label"])
