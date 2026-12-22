@@ -287,7 +287,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4507** `general` open, M: Opening the app, signing in and changing page show pieces one at a time: smoother transitions, placeholders and first paint on every page (w-pageload-1222). From owner 2026-12-22.
 - [ ] **L-general-4508** `general` open, M: Statistics: a fuller page and a better ask box in it (w-stats-1222). From owner 2026-12-22.
 - [ ] **L-general-4509** `general` open, M: A category can have an icon, chosen for it or picked by hand (w-caticons-1222). From owner 2026-12-22.
-- [ ] **L-general-4512** `general` open, M: Library: Bookmarks, Contacts and Contents look bare, and the foot of the picture cards (w-libpages-1222). From owner 2026-12-22.
 - [ ] **L-general-4513** `general` open, S: A sign in the app for what is done elsewhere: seen states, the quick note sweep's two old expectations (w-seen-1222). From hub 13, 2026-12-22.
 - [ ] **L-general-4514** `general` open, M: Since you were away: what changed (w-sinceyou-1222). From hub 13, 2026-12-22.
 - [ ] **L-general-4515** `general` open, S: Exchange rates from the European Central Bank, only when Update rates is pressed (w-rates-1222). From owner 2026-12-22.
@@ -370,6 +369,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4665** `general` open, S: The full-screen picture viewer cannot rename or delete the picture. From audit2-b-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:294 (steps, numbers, cause, fix).
 - [ ] **L-general-4666** `general` open, S: "When does Jo's passport expire" with no such note offers Jo's swimming lessons as "the nearest": the nearest note must share the thing asked about, not only the name. From hub 13, seen while checking chat answers.
 - [ ] **L-general-4667** `general` open, S: The launcher splash (scripts/splash.ps1) draws at the screen's own resolution and wears Windows 11 corners: run it on Windows at 100, 150 and 200 percent, with Details, minimise, close and the failure card. From hub 13, 2026-12-22.
+- [ ] **L-library-4300** `general` open, M: A bookmark's page draws the site from its icon, name and colour; keep the picture the page itself offers (og:image) when it is fetched, on this computer like the icon, and show it there. From w-libpages-1222, 2026-12-22. Evidence: frontend/js/library-bookmark-page.js coverOf; no og:image is read under src/tessellate
 
 ## Owner calls
 
