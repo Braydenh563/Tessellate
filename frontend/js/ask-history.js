@@ -12,6 +12,8 @@
 
   let askHistoryTotal = 0;
 
+  let askHistoryLoad = 0;
+
   function askHistoryRow(turn) {
     const li = document.createElement("li");
     li.className = "ask-history-item";
@@ -80,22 +82,33 @@
     return li;
   }
 
+  //: `reset`: true for the first page, "again" after a row changed, which keeps the list as long as it was.
   async function loadAskHistoryPage(reset) {
-    if (reset) askHistoryOffset = 0;
+    const load = ++askHistoryLoad;
+    const from = reset ? 0 : askHistoryOffset;
     const list = $("ask-history-list");
     const params = new URLSearchParams({
-      limit: String(ASK_HISTORY_PAGE),
-      offset: String(askHistoryOffset),
+      limit: String(reset === "again" ? Math.min(100, Math.max(ASK_HISTORY_PAGE, askHistoryOffset)) : ASK_HISTORY_PAGE),
+      offset: String(from),
     });
     const q = $("ask-history-search")?.value.trim();
     if (q) params.set("q", q);
     if ($("ask-history-pinned-only")?.checked) params.set("pinned_only", "true");
     const body = await apiJson(`/ask-history?${params}`).catch(() => null);
-    if (!body) return;
+    if (!body || load !== askHistoryLoad) return; // a newer page or search was asked for
     askHistoryTotal = body.total;
+    const held = reset === "again" ? document.activeElement : null;
+    const row = held?.closest?.(".ask-history-item");
+    const at = row ? [...list.children].indexOf(row) : -1;
     if (reset) list.replaceChildren();
     for (const turn of body.turns) list.appendChild(askHistoryRow(turn));
-    askHistoryOffset += body.turns.length;
+    askHistoryOffset = from + body.turns.length;
+    if (at >= 0) {
+      //: The row that was changed, or the one now in its place, keeps the keyboard.
+      const same = [...list.children].find((li) => li.dataset.id === row.dataset.id);
+      const button = held.className.match(/ask-history-(?:pin|delete)/);
+      (same && button ? same.querySelector(`.${button[0]}`) : same || list.children[Math.min(at, list.children.length - 1)])?.focus();
+    }
     //: A search or the pinned filter that matches nothing is not the first-use
     //: state; it says so and names the way out (audit 1030 A29).
     const empty = $("ask-history-empty");
@@ -261,11 +274,11 @@
     if (done !== undefined) {
       const setPin = (to) => async () => {
         await apiJson(`/ask-history/${id}/pin?pinned=${to}`, { method: "PUT" });
-        loadAskHistoryPage(true);
+        loadAskHistoryPage("again");
       };
       pushUndo(pinned ? "Pinned a question" : "Unpinned a question", setPin(!pinned), setPin(pinned));
     }
-    loadAskHistoryPage(true);
+    loadAskHistoryPage("again");
   }
 
   async function deleteAskHistoryTurn(id) {
@@ -282,7 +295,7 @@
 
   //: What shows the history, repainted after a delete, a clear or either one's Undo.
   function askHistoryRepaint() {
-    loadAskHistoryPage(true);
+    loadAskHistoryPage("again");
     loadAskHistoryBadge();
     loadRecentQuestions();
   }
