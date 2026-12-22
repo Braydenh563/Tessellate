@@ -279,15 +279,15 @@ def test_the_format_panels_hook_calls_nothing_a_later_file_hangs_on_the_shared_s
 def test_a_board_being_opened_says_its_name_and_that_it_is_opening():
     """1,501 items at 4x CPU: "Default board" over an empty canvas for four seconds."""
     boards = _js("whiteboard-boards.js")
-    opening = boards[boards.index("fetchWhiteboardState.opening = (boardId, board = null)") :]
+    opening = boards[boards.index("fetchWhiteboardState.opening = async (boardId, board, run)") :]
     opening = opening[: opening.index("\n  };\n")]
     assert "board || mapBoardById(boardId)" in opening
     assert 'loadingLine(known?.type === "map" ? "Opening the map…" : "Opening the board…")' in opening
     wb = _js("whiteboard.js")
     start = wb.index("async function openWhiteboardBoard(boardId, opts = null) {")
     body = wb[start : wb.index("\n}\n", start)]
-    assert body.index("fetchWhiteboardState.opening(") < body.index("openWhiteboardBoard.load(boardId, opts)")
-    assert re.search(r"finally \{\s*opened\(\);", body), "a failed open must end its line too"
+    assert body.index("await fetchWhiteboardState.opening(") < body.index("await fetchWhiteboardState({")
+    assert opening.index("await run();") < opening.index("} finally {") < opening.index("line.remove();"), "a failed open must end its line too"
     assert "openWhiteboardBoard(board.id, { board })" in _js("boards-gallery.js")
 
 
@@ -296,7 +296,11 @@ def test_a_scheduled_draw_waits_for_the_opening_and_runs_if_it_never_draws():
     items = _js("whiteboard-items.js")
     frame = items[items.index("function wbScheduleRender() {") :]
     frame = frame[: frame.index("\n  }\n")]
-    assert frame.index("phases.coming) return;") < frame.index("renderWhiteboard();")
+    assert frame.index("phases.coming) return;") < frame.index("requestAnimationFrame(")
+    #: A frame queued before the open began is called off by it.
+    wb = _js("whiteboard.js")
+    opening = wb[wb.index("await fetchWhiteboardState.opening(") :]
+    assert opening.index("cancelAnimationFrame(wbRenderFrame)") < opening.index("await fetchWhiteboardState({")
     end = _js("whiteboard-boards.js")
     end = end[end.index("if (phases.coming === line) {") :][:120]
     assert "phases.coming = null;" in end and "wbScheduleRender();" in end
@@ -304,13 +308,13 @@ def test_a_scheduled_draw_waits_for_the_opening_and_runs_if_it_never_draws():
 
 def test_escape_closes_the_board_sidebar_and_hands_the_focus_back():
     """Escape twice in the Library search left the sidebar open with the focus in it."""
-    lib = _js("whiteboard-library.js")
-    keys = lib[lib.index('getElementById("wb-sidebar")?.addEventListener("keydown"') :][:420]
-    assert "e.defaultPrevented" in keys and "wbCloseSidebar.back();" in keys
     state = _js("whiteboard-library-state.js")
+    assert 'getElementById("wb-sidebar")?.addEventListener("keydown", wbCloseSidebar.onKey)' in state
+    keys = state[state.index("wbCloseSidebar.onKey = (e) => {") :][:420]
+    assert "e.defaultPrevented" in keys and "wbCloseSidebar.back();" in keys
     assert 'getElementById("wb-sidebar-close")?.addEventListener("click", () => wbCloseSidebar.back())' in state
     back = state[state.index("wbCloseSidebar.back = () => {") :][:420]
-    assert "tab?.checkVisibility() ? tab" in back and "whiteboard-container" in back
+    assert "tab?.checkVisibility() ? tab" in back and "wbInstances.container()" in back
 
 
 def test_a_library_group_head_is_a_touch_target():

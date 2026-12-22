@@ -330,7 +330,7 @@ HELP_TOPICS: list[dict] = [
             "copy the board as a picture",
         ),
         "body": (
-            "The whiteboard (Library, Boards & maps) is a canvas for "
+            "The whiteboard (Library, Boards & maps) is a pannable canvas for "
             "sketches and note cards together. Hover (or focus) a Library tile for a larger preview beside the sidebar; Escape or a drag hides it. Freehand sketches also "
             "appear in the Library's Images sub-tab. A board's background colour "
             "and image are kept with the board. Board, Share and save, Export saves a PNG (1x, 2x "

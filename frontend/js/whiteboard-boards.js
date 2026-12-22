@@ -189,12 +189,12 @@
 
   //: **A board on its way says which one it is** (1,501 items at 4x CPU: "Default board" over an empty canvas for 4 s).
   //: The picker takes its name before the fetch, and the canvas waits under the loading line, so the last board's items
-  //: are not shown under this one's name. Returns what ends the wait; a second open's line is not the first one's to take.
+  //: are not shown under this one's name until `run` ends, however it ends; a second open's line is not the first one's to take.
   //: `board`: the row a list opened it from; from anywhere else the board index knows it, or is asked.
-  fetchWhiteboardState.opening = (boardId, board = null) => {
+  fetchWhiteboardState.opening = async (boardId, board, run) => {
     const view = $("wb-canvas-view");
     const select = $("wb-board-select");
-    if (!view || !select || boardId === (window.currentBoardId ?? null)) return () => {};
+    if (!view || !select || boardId === (window.currentBoardId ?? null)) return run();
     const known = boardId == null ? { title: "Default board" } : board || mapBoardById(boardId);
     if (![...select.options].some((o) => o.value === String(boardId ?? ""))) {
       const opt = new Option(known?.title || "Opening…", boardId ?? "");
@@ -210,16 +210,17 @@
     view.classList.add("wb-opening");
     const phases = renderWhiteboard.parts.phases;
     phases.coming = line;
-    return () => {
+    try {
+      await run();
+    } finally {
       //: The open ended before its draw (the fetch failed, or another board took over): what was held is drawn now.
       if (phases.coming === line) {
         phases.coming = null;
         wbScheduleRender();
       }
-      if (!line.isConnected) return;
+      if (line.isConnected) view.classList.remove("wb-opening");
       line.remove();
-      view.classList.remove("wb-opening");
-    };
+    }
   };
 
   //: A save found an item already deleted or undone (a 404 from save-many): the board is read again and the person is told (L-whiteboard-136).

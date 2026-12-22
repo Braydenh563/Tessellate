@@ -3,12 +3,11 @@
   // Wrapped: only what other files call goes on `window`; nothing here runs at load.
 
   function wbScheduleRender() {
-    if (wbRenderQueued) return;
+    if (wbRenderQueued || renderWhiteboard.parts.phases.coming) return; // a board on its way draws itself, in steps
     wbRenderQueued = true;
     wbRenderFrame = requestAnimationFrame(() => {
       wbRenderFrame = 0;
       wbRenderQueued = false;
-      if (renderWhiteboard.parts.phases.coming) return; // the opening draws this itself, in steps
       renderWhiteboard();
       wbUpdateSelectionBar();
       wbSyncBoardCount();

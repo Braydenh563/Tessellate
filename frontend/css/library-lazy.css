@@ -11125,7 +11125,7 @@ body.printing-doc #doc-preview p,
 /* **On a phone the title track gives way** (L-ui-modernisation-438): a phone's
    row wraps instead of running off the card (L-whiteboard-110).
    The 20rem title track plus the counts and the menu were 584px wide inside a
-   337px card at 390px (measured), so the menu sat off the right edge. Under
+   337px card at 390px, so the menu sat off the right edge. Under
    600px the title takes what is left of the first line, the counts drop to a
    line of their own, and the menu stays at the right. */
 @media (max-width: 599.98px) {
@@ -11133,22 +11133,20 @@ body.printing-doc #doc-preview p,
     flex-wrap: wrap;
     row-gap: 0;
   }
+
+  /* A 4rem basis, not 8rem: with the tick and menu 8rem was 338px in a 310px row
+     at 390, so the menu wrapped to a line of its own. 4rem keeps the line whole
+     down to 360 and still wraps a title on anything narrower. */
+  .library-list .library-board-card .library-card-title {
+    flex: 1 1 4rem;
+    align-content: center;
+  }
+
   /* The tick is 44px under a thumb, so the 3.5rem track above ended on the icon and the
      title touched it; the counts line up under the title they belong to. */
   .library-list .library-board-card .library-card-top {
     flex-basis: calc(var(--target-min) + 1.5rem);
     align-items: center;
-  }
-  .library-list .library-board-card .library-card-title {
-    align-content: center;
-  }
-
-  /* A 4rem basis, not 8rem: the picture, tick, 8rem and menu were 338px in a
-     310px row at 390, so the menu wrapped to a line of its own (spacing.js
-     orphan). 4rem keeps the line whole down to 360 and still wraps a title
-     rather than squeezing it to nothing on anything narrower. */
-  .library-list .library-board-card .library-card-title {
-    flex: 1 1 4rem;
   }
 
   .library-list .library-board-card .library-card-meta {

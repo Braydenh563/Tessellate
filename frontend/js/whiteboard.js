@@ -1419,79 +1419,70 @@ async function openWhiteboardBoard(boardId, opts = null) {
     if (!sub?.classList.contains("active")) sub?.click();
   }
   wbShowCanvasView();
-  const opened = fetchWhiteboardState.opening(boardId ?? null, opts?.board);
-  try {
-    await openWhiteboardBoard.load(boardId, opts);
-  } finally {
-    opened();
-  }
+  await fetchWhiteboardState.opening(boardId ?? null, opts?.board, async () => {
+    const nudgeSaved = wbCancelBoardTimers();
+    wbLinkParseCache.clear(); // the next board's sketches are other ids
+    //: **What the last board's renders left behind is dropped here** (audit 1028 B39).
+    //: A frame queued for the old board is called off, and the element, size, colour and
+    //: overview caches are emptied, so nothing measured on one board answers for the next.
+    if (wbRenderFrame) cancelAnimationFrame(wbRenderFrame);
+    wbRenderFrame = 0;
+    wbRenderQueued = false;
+    wbItemElCache.clear();
+    wbItemElIndex.count = -1;
+    wbClearMapNodeSizeCache();
+    Object.assign(wbBoardBgCache, { sig: "", pass: false });
+    wbNavState.stale = true;
+    //: Asked now, before the settle, and answered during it (`fetchWhiteboardState`).
+    //: Not for the board already open: its unsaved nudge is written first.
+    const id = boardId ?? null;
+    const state = id === (window.currentBoardId ?? null) ? null : apiJson(id ? `/whiteboard/?board_id=${id}` : "/whiteboard/");
+    state?.catch(() => {});
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    await nudgeSaved;
+    window.currentBoardId = boardId ?? null;
+    wbUpdateUndoRedoButtons();
+    // Anything a previous board's selection drag left behind goes now. The
+    // rectangle lives in `#wb-zoom-group`, which the render joins by data and
+    // never empties, so without this a stray one followed you from board to
+    // board and read as "a permanent selection box on my mindmap".
+    wbClearSelectionOverlays();
+    const listed = {};
+    await fetchWhiteboardState({ state, stateFor: id, list: listed });
+    //: The board is gone (L-whiteboard-111): the fetch went back to the list, so this open records nothing.
+    if (id && window.currentBoardId == null) return;
+    await wbMigrateBackground();
+    wbApplyBackground();
+    //: Linked library copies whose source changed since the board was last open are brought up to date (library-more.js).
+    wbLibCopiesWarm();
+    //: Bound frames (L-whiteboard-12): a card whose note changed elsewhere moves to its column.
+    if (boardId != null && (wbState.objects || []).some((o) => o.kind === "frame" && o.data?.binds)) {
+      apiJson(`/whiteboard/boards/${boardId}/binds/sync`, { method: "POST" }).then((got) => got?.moved?.length && fetchWhiteboardState().then(wbScheduleRender))
+        .catch(() => toast("The bound frames could not check their cards; they are checked again when the board opens.", "info"));
+    }
+    renderWbGestureHints();
+    //: Rendered now rather than on the next frame, because the framing below
+    //: measures the nodes it is about to fit (a map node is `height: auto`, so
+    //: its real size only exists once it is in the document).
+    await renderWhiteboard.parts.phases.open();
+    if (wbIsMap()) await wbMapTidyFresh({ onlyStacked: true });
+    wbRestoreOrFrameBoard(boardId ?? null, Boolean(opts?.restore));
+    await listed.wait;
+    //: **A board is a place, so opening one is a navigation.** Asked as part of
+    //: "is everythign wired to the nav history and universal undo/redo": it was
+    //: not. `switchTab("library")` above records "library", and then opening
+    //: board after board recorded nothing at all, so Back from the fourth board
+    //: you looked at left the Library entirely rather than returning to the
+    //: third. Documents, graph focus and chat conversations all already record
+    //: their own identity this way (`doc:{id}`, `focus:{id}`, `conv:{id}`); this
+    //: is the same key for the same reason.
+    if (typeof recordTabVisit === "function" && !opts?.stay) {
+      //: `mapBoardById` (note-cards.js) is the one board index every surface shares.
+      const boardTitle = boardId ? mapBoardById(boardId)?.title : "";
+      recordTabVisit("library", boardId ? `board:${boardId}` : "library-view-whiteboard", boardTitle || "");
+    }
+  });
 }
-
-//: The open itself, under its loading line. A property, so the shared scope does not grow.
-openWhiteboardBoard.load = async function wbLoadBoard(boardId, opts) {
-  const nudgeSaved = wbCancelBoardTimers();
-  wbLinkParseCache.clear(); // the next board's sketches are other ids
-  //: **What the last board's renders left behind is dropped here** (audit 1028 B39:
-  //: render state lived at module level with no reset). A frame queued for the old
-  //: board is called off, and the element, size, colour and overview caches are
-  //: emptied, so nothing measured on one board answers for the next.
-  if (wbRenderFrame) cancelAnimationFrame(wbRenderFrame);
-  wbRenderFrame = 0;
-  wbRenderQueued = false;
-  wbItemElCache.clear();
-  wbItemElIndex.count = -1;
-  wbClearMapNodeSizeCache();
-  Object.assign(wbBoardBgCache, { sig: "", pass: false });
-  wbNavState.stale = true;
-  //: Asked now, before the settle, and answered during it (`fetchWhiteboardState`).
-  //: Not for the board already open: its unsaved nudge is written first.
-  const id = boardId ?? null;
-  const state = id === (window.currentBoardId ?? null) ? null : apiJson(id ? `/whiteboard/?board_id=${id}` : "/whiteboard/");
-  state?.catch(() => {});
-  await new Promise((resolve) => setTimeout(resolve, 60));
-  await nudgeSaved;
-  window.currentBoardId = boardId ?? null;
-  wbUpdateUndoRedoButtons();
-  // Anything a previous board's selection drag left behind goes now. The
-  // rectangle lives in `#wb-zoom-group`, which the render joins by data and
-  // never empties, so without this a stray one followed you from board to
-  // board and read as "a permanent selection box on my mindmap".
-  wbClearSelectionOverlays();
-  const listed = {};
-  await fetchWhiteboardState({ state, stateFor: id, list: listed });
-  //: The board is gone (L-whiteboard-111): the fetch went back to the list, so this open records nothing.
-  if (id && window.currentBoardId == null) return;
-  await wbMigrateBackground();
-  wbApplyBackground();
-  //: Linked library copies whose source changed since the board was last open are brought up to date (library-more.js).
-  wbLibCopiesWarm();
-  //: Bound frames (L-whiteboard-12): a card whose note changed elsewhere moves to its column.
-  if (boardId != null && (wbState.objects || []).some((o) => o.kind === "frame" && o.data?.binds)) {
-    apiJson(`/whiteboard/boards/${boardId}/binds/sync`, { method: "POST" }).then((got) => got?.moved?.length && fetchWhiteboardState().then(wbScheduleRender))
-      .catch(() => toast("The bound frames could not check their cards; they are checked again when the board opens.", "info"));
-  }
-  renderWbGestureHints();
-  //: Rendered now rather than on the next frame, because the framing below
-  //: measures the nodes it is about to fit (a map node is `height: auto`, so
-  //: its real size only exists once it is in the document).
-  await renderWhiteboard.parts.phases.open();
-  if (wbIsMap()) await wbMapTidyFresh({ onlyStacked: true });
-  wbRestoreOrFrameBoard(boardId ?? null, Boolean(opts?.restore));
-  await listed.wait;
-  //: **A board is a place, so opening one is a navigation.** Asked as part of
-  //: "is everythign wired to the nav history and universal undo/redo": it was
-  //: not. `switchTab("library")` above records "library", and then opening
-  //: board after board recorded nothing at all, so Back from the fourth board
-  //: you looked at left the Library entirely rather than returning to the
-  //: third. Documents, graph focus and chat conversations all already record
-  //: their own identity this way (`doc:{id}`, `focus:{id}`, `conv:{id}`); this
-  //: is the same key for the same reason.
-  if (typeof recordTabVisit === "function" && !opts?.stay) {
-    //: `mapBoardById` (note-cards.js) is the one board index every surface shares.
-    const boardTitle = boardId ? mapBoardById(boardId)?.title : "";
-    recordTabVisit("library", boardId ? `board:${boardId}` : "library-view-whiteboard", boardTitle || "");
-  }
-};
 
 //: Where "concept maps are unlearnable" is actually answered.
 //:
