@@ -4,6 +4,11 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Reminders: from 1100 the add form is a rail beside the list (a sheet below), one box for plain words and, under More options, a labelled field for each part; a row is its words over one line of facts (date, repeat, alert, place, note), late dates in amber, and its menu now snoozes and edits for a finger too. Editing a row uses the same fields. The clock in the form is drawn at once, not on the next minute.
+- Reminders: Triage's rows are a line each with Reschedule as the one drawn button, and its date says Move to.
+- Tasks and Goals: cards stand two to a line where there is room, each with its name, one line of facts and a bar under it; an empty Inbox is one line; a goal past its day says Was due. A task's sheet ticks its sub-tasks.
+- Contacts: a row is a mark with two letters of the name, the person over a line about them, the first way to reach them and the last contact, in columns.
+- Dashboard: Remind me opens the New reminder sheet in a narrow window; it focused a box that was not on the page.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

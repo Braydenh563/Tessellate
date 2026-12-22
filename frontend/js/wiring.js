@@ -1347,7 +1347,7 @@ let reminderComposeSheetClose = null;
 
 //: The sheet itself is in reminder-edit.js (lazy), fetched on the first press (the gzip ratchet).
 function openReminderCompose() {
-  return lazyScript("/js/reminder-edit.js").then(() => reminderComposeOpen());
+  return Promise.all([lazyScript("/js/reminder-edit.js"), ensureModule("reminders")]).then(() => reminderComposeOpen());
 }
 
 // Nudges: adjusting an existing time is far quicker than retyping one.
@@ -1378,6 +1378,7 @@ function nudgeDueShown(minutes) {
   readout.classList.add("stepper-fresh");
 }
 onSurface("reminders", () => {
+  tickClocks(); // its clock mounts between two minute ticks and stood empty until the next
   $("reminder-text")?.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing) {
       const box = event.currentTarget;

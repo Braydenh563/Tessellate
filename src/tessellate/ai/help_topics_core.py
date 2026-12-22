@@ -180,11 +180,11 @@ HELP_TOPICS: list[dict] = [
         "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert", "meeting prep", "brief"),
         "body": (
             "The Reminders tab groups items into Overdue / Today / Upcoming / "
-            "Done. To add one, at the top of Reminders, type it in plain words on the "
-            "Magic add line and press the sparkle (hedges like “probably "
+            "Done. To add one, type it in plain words in the box under "
+            "Add a reminder (New reminder opens it in a narrow window) and press Add (hedges like “probably "
             "around 7pm” are read as the time, and a place like “when I get "
-            "home” is left out of the title; a chip's pencil edits it, a dashed one adds a field), or fill in Remind me to, the "
-            "date and the time, then Add. Overdue has Triage: keep, drop or reschedule each or all "
+            "home” is left out of the title; a chip's pencil edits it, a dashed one adds a field), or open More options for "
+            "each field, then Add. Overdue has Triage: keep, drop or reschedule each or all "
             "(Undo restores). Ticking off a reminder from a note asks how it went and adds that line "
             "(Skip adds nothing). One naming a person or topic your notes know offers Brief "
             "on its toast when it fires: the last notes about them. Set a priority, snooze, edit inline, or make one recurring: "
