@@ -179,7 +179,7 @@
     await renderDashSubmessage().catch(() => {});
     setBusy(opener, false);
     line.removeAttribute("aria-busy");
-    if (!written) toast("Couldn't write a new greeting. The old one stays.", true, { action: ["Try again", writeAgain] });
+    if (!written) toast(voiceLine("failed", "write a new greeting", "the old one stays"), true, { action: ["Try again", writeAgain] });
   }
 
   function voiceRows() {

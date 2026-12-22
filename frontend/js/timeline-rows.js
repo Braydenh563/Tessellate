@@ -44,5 +44,7 @@
     timelineRowElement.stopKey = pane.scrollTop ? row?.dataset.key : null;
     applyTimelineRowTabOrder();
   };
-  $("timeline-scroll").addEventListener("scrollend", timelineRowElement.stopInView, { passive: true });
+  onSurface("timeline", () => {
+    $("timeline-scroll").addEventListener("scrollend", timelineRowElement.stopInView, { passive: true });
+  });
 })();

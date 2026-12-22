@@ -320,12 +320,6 @@ const noteClampFit = new ResizeObserver((seen) => {
 });
 
 
-//: Measure a card again after its text or its fold changed: a ResizeObserver only speaks on a change of size.
-function noteClampRefit(content) {
-  noteClampFit.unobserve(content);
-  noteClampFit.observe(content);
-}
-
 
 
 

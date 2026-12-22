@@ -64,8 +64,7 @@ async function switchTab(name) {
     // get back with.
     if ($("graph-card")?.classList.contains("graph-fullscreen")) toggleGraphFullscreen();
   }
-  //: The constellation is not taken down here: it stops drawing by itself out of view (dash-art.js `sight`). Its
-  //: canvas was removed, and a return within the minute redraws nothing, so its waiting shimmer ran for good.
+  //: The constellation stays up: it stops drawing out of view by itself (dash-art.js `sight`), and a return redraws nothing.
   // The Library's Images/Files sub-tab polls `/media` every six seconds
   // (library.js), and only another Library *sub-tab* stopped it: leaving the
   // Library itself left it fetching on every other tab until the person came

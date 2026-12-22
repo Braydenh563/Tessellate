@@ -274,7 +274,7 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: `.message` has to appear here.
 FAULTS = {
     'dash-hero.js': {
-        '"Couldn\'t write a new greeting. The old one stays."': 'the greeting request failed',
+        'voiceLine("failed", "write a new greeting", "the old one stays")': 'the greeting request failed',
         '"The clock\'s look was not saved. Try again."': 'the preferences write failed',
         '"The dashboard greeting was not saved. Try again."': 'the preferences write failed',
     },

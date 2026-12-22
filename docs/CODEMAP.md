@@ -141,28 +141,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ownFileLinks` | frontend/js/att-chip.js:186 |
 | `plainImageAlt` | frontend/js/att-chip.js:185 |
 
-### frontend/js/note-cards.js (18)
+### frontend/js/note-cards.js (17)
 
 | Name | File:line |
 |---|---|
-| `askAtlasAboutThing` | frontend/js/note-cards.js:590 |
-| `entryCardControlWrites` | frontend/js/note-cards.js:608 |
-| `entryCardControls` | frontend/js/note-cards.js:602 |
-| `entryListSetStop` | frontend/js/note-cards.js:629 |
-| `fitNoteMetas` | frontend/js/note-cards.js:466 |
-| `fitNoteMetasDue` | frontend/js/note-cards.js:458 |
+| `askAtlasAboutThing` | frontend/js/note-cards.js:584 |
+| `entryCardControlWrites` | frontend/js/note-cards.js:602 |
+| `entryCardControls` | frontend/js/note-cards.js:596 |
+| `entryListSetStop` | frontend/js/note-cards.js:623 |
+| `fitNoteMetas` | frontend/js/note-cards.js:460 |
+| `fitNoteMetasDue` | frontend/js/note-cards.js:452 |
 | `libraryListsBoard` | frontend/js/note-cards.js:244 |
 | `loadMapBoardIndex` | frontend/js/note-cards.js:179 |
-| `makeUnlinkAccessible` | frontend/js/note-cards.js:642 |
+| `makeUnlinkAccessible` | frontend/js/note-cards.js:636 |
 | `mapBoardById` | frontend/js/note-cards.js:207 |
 | `mapBoardRows` | frontend/js/note-cards.js:233 |
 | `mapBoardTitled` | frontend/js/note-cards.js:219 |
 | `mapChip` | frontend/js/note-cards.js:118 |
 | `mapCountLabel` | frontend/js/note-cards.js:69 |
 | `mapPreview` | frontend/js/note-cards.js:32 |
-| `noteClampRefit` | frontend/js/note-cards.js:324 |
-| `noteRowGlance` | frontend/js/note-cards.js:664 |
-| `showNoteInGraph` | frontend/js/note-cards.js:583 |
+| `noteRowGlance` | frontend/js/note-cards.js:658 |
+| `showNoteInGraph` | frontend/js/note-cards.js:577 |
 
 ### frontend/js/menus.js (37)
 
@@ -779,19 +778,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `activeNotesSection` | frontend/js/navigation-tabs.js:438 |
-| `askReloadAnswer` | frontend/js/navigation-tabs.js:446 |
+| `activeNotesSection` | frontend/js/navigation-tabs.js:437 |
+| `askReloadAnswer` | frontend/js/navigation-tabs.js:445 |
 | `focusArrivingPage` | frontend/js/navigation-tabs.js:7 |
-| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:399 |
-| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:418 |
-| `showLazyNotesSection` | frontend/js/navigation-tabs.js:478 |
-| `showNotesSection` | frontend/js/navigation-tabs.js:489 |
-| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:346 |
+| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:398 |
+| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:417 |
+| `showLazyNotesSection` | frontend/js/navigation-tabs.js:477 |
+| `showNotesSection` | frontend/js/navigation-tabs.js:488 |
+| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:345 |
 | `switchTab` | frontend/js/navigation-tabs.js:14 |
-| `tabPlaceholder` | frontend/js/navigation-tabs.js:280 |
-| `tabSkeletonBar` | frontend/js/navigation-tabs.js:260 |
-| `tabSkeletonDock` | frontend/js/navigation-tabs.js:271 |
-| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:247 |
+| `tabPlaceholder` | frontend/js/navigation-tabs.js:279 |
+| `tabSkeletonBar` | frontend/js/navigation-tabs.js:259 |
+| `tabSkeletonDock` | frontend/js/navigation-tabs.js:270 |
+| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:246 |
 
 ### frontend/js/navigation-scroll.js (12)
 
@@ -6317,32 +6316,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openEntityPage` | frontend/js/entity-page.js:72 |
 | `toastEntityMerge` | frontend/js/entity-page.js:44 |
 
-### frontend/js/entry-card.js (22)
+### frontend/js/entry-card.js (23)
 
 | Name | File:line |
 |---|---|
-| `chip` | frontend/js/entry-card.js:30 |
-| `entryItem` | frontend/js/entry-card.js:320 |
-| `entryMentionedDatesChip` | frontend/js/entry-card.js:260 |
-| `entryOverflowMenu` | frontend/js/entry-card.js:1499 |
-| `favouriteButton` | frontend/js/entry-card.js:1381 |
-| `heldCategoryMark` | frontend/js/entry-card.js:312 |
-| `linkKebab` | frontend/js/entry-card.js:1334 |
-| `meetingGlance` | frontend/js/entry-card.js:74 |
-| `noteMetaMore` | frontend/js/entry-card.js:1454 |
-| `noteReviewActions` | frontend/js/entry-card.js:1347 |
-| `notesSpanSpaces` | frontend/js/entry-card.js:1472 |
-| `publishDraft` | frontend/js/entry-card.js:1540 |
-| `renderAttachmentCards` | frontend/js/entry-card.js:1429 |
-| `renderInlineAction` | frontend/js/entry-card.js:139 |
-| `rowHost` | frontend/js/entry-card.js:23 |
-| `rowOn` | frontend/js/entry-card.js:16 |
-| `rowRun` | frontend/js/entry-card.js:17 |
-| `searchHighlightTerms` | frontend/js/entry-card.js:1492 |
-| `searchLines` | frontend/js/entry-card.js:1483 |
-| `smallButton` | frontend/js/entry-card.js:32 |
-| `sourceProvenanceChip` | frontend/js/entry-card.js:301 |
-| `tagAddChipKind` | frontend/js/entry-card.js:40 |
+| `chip` | frontend/js/entry-card.js:32 |
+| `entryItem` | frontend/js/entry-card.js:322 |
+| `entryMentionedDatesChip` | frontend/js/entry-card.js:262 |
+| `entryOverflowMenu` | frontend/js/entry-card.js:1501 |
+| `favouriteButton` | frontend/js/entry-card.js:1383 |
+| `heldCategoryMark` | frontend/js/entry-card.js:314 |
+| `linkKebab` | frontend/js/entry-card.js:1336 |
+| `meetingGlance` | frontend/js/entry-card.js:76 |
+| `noteClampRefit` | frontend/js/entry-card.js:11 |
+| `noteMetaMore` | frontend/js/entry-card.js:1456 |
+| `noteReviewActions` | frontend/js/entry-card.js:1349 |
+| `notesSpanSpaces` | frontend/js/entry-card.js:1474 |
+| `publishDraft` | frontend/js/entry-card.js:1542 |
+| `renderAttachmentCards` | frontend/js/entry-card.js:1431 |
+| `renderInlineAction` | frontend/js/entry-card.js:141 |
+| `rowHost` | frontend/js/entry-card.js:25 |
+| `rowOn` | frontend/js/entry-card.js:18 |
+| `rowRun` | frontend/js/entry-card.js:19 |
+| `searchHighlightTerms` | frontend/js/entry-card.js:1494 |
+| `searchLines` | frontend/js/entry-card.js:1485 |
+| `smallButton` | frontend/js/entry-card.js:34 |
+| `sourceProvenanceChip` | frontend/js/entry-card.js:303 |
+| `tagAddChipKind` | frontend/js/entry-card.js:42 |
 
 ### frontend/js/entry-menu.js (11)
 
