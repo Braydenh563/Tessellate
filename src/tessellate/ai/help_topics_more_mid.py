@@ -353,6 +353,7 @@ MID_TOPICS.extend(
                 "tags used once", "look alike tags", "near duplicate", "duplicate notes",
                 "find duplicates", "uncategorised", "short notes", "empty notes",
                 "old reminders", "stale reminders", "without the ai", "without ai",
+                "sort into categories", "sort my notes", "organise my notes", "organize my notes", "no category",
                 "bulk", "housekeeping", "apply automatically",
                 "categories that overlap", "category names", "similar categories",
                 "patterns", "confirm a pattern", "not right", "wrong pattern", "insight",
@@ -369,7 +370,8 @@ MID_TOPICS.extend(
                     "links (Remove links), Tags Atlas added (tags written by Atlas or a background pass, "
                     "never changed by you, that fit their note poorly; Remove tags), Tags used once (Remove "
                     "tags), Tags that look alike (Merge tags), Notes without a category (Move notes, to the "
-                    "category their words point to), Near-duplicate notes (Merge notes), Categories that "
+                    "category their words point to; Sort into categories, also in the command palette, "
+                    "groups them into named categories you can rename or untick), Near-duplicate notes (Merge notes), Categories that "
                     "overlap (Merge categories), Category names (Rename), Empty or very short notes (Move to "
                     "bin) and Reminders long past (Mark done). Each review's description says what its button"
                     " will change. A row's cross dismisses it for good (Undo restores it). Tick the rows "
@@ -377,9 +379,7 @@ MID_TOPICS.extend(
                     "Undo puts the batch back, from the toast, Ctrl+Z or Recent runs. Apply automatically "
                     "runs a review after each note is filed; merging, renaming, binning and removing tags "
                     "used once never run on their own. Links to explain also has Add reasons to all in the "
-                    "background, a job you can stop in Settings, Background tasks. The command palette and "
-                    "Tools and features open Tidy too, and new links already say what their notes share when "
-                    "they can. Under the overview, Patterns says what the notes measure (golf 4 times since 5"
+                    "background, a job you can stop in Settings, Background tasks. Under the overview, Patterns says what the notes measure (golf 4 times since 5"
                     " September), each with Confirm, which keeps it as your own word from then on, and Not "
                     "right, which never shows it or anything like it again;"
                 )

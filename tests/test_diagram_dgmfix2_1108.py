@@ -5,6 +5,7 @@ The numbers are in agent-remaining/dgmfix2-1108.md; these read the source for wh
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from tests._app_js import documents_text
@@ -107,7 +108,11 @@ DRAW = (JS / "mermaid-draw.js").read_text(encoding="utf-8")
 def test_opening_a_document_closes_the_block_hover_toolbar():
     """Reopening from the embed's link left the pencil/copy/trash bar (1091,161 to 1193,199) over Suggest."""
     start = DOCS_JS.index("const seq = ++docOpenSeq;", DOCS_JS.index("async function openDocument("))
-    assert "docBlockBarClose();" in DOCS_JS[start : start + 400]
+    #: Before anything is awaited, so the bar never hangs over the next page. Anchored on the first await rather than a
+    #: count of characters: 428bdb9973 (L-documents-2121) only lengthened a comment above it.
+    opening = DOCS_JS[start : DOCS_JS.index("if (docDirty) await saveDocument(", start)]
+    assert "docBlockBarClose();" in opening
+    assert not re.search(r"^\s*(?!//).*\bawait\b", opening, re.M)
 
 
 def test_a_decisions_second_branch_is_labelled_no_when_the_first_is_yes():

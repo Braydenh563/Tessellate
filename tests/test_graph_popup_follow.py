@@ -39,7 +39,8 @@ def test_an_undragged_popup_stands_clear_of_its_node_and_hides_off_view():
 def test_the_head_drags_and_a_dragged_popup_stays_until_closed():
     assert 'closest("button, input, textarea, a")' in _fn("graphPopupDragStart")
     assert "graphLate.popupDragged = true;" in _fn("graphPopupDragMove")
-    assert "graphLate.popupDragged = false;" in _fn("closeGraphPopup")
+    # Chained with the sheet's own reset since L-graph-1807; both still end false.
+    assert "graphLate.popupDragged = graphLate.sheetFull = false;" in _fn("closeGraphPopup")
     assert "graphLate.popupDragged = false;" in _fn("openGraphPopup")
 
 

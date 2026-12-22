@@ -159,7 +159,7 @@
  "graph-minimap.js::graphMinimapPaint#0": 33,
  "graph-render.js::<arrow>#15": 46,
  "graph-render.js::fitGraphToView#0": 35,
- "graph-render.js::graphFill#0": 28,
+ "graph-render.js::graphFill#0": 27,
  "graph-tessellate.js::gcPaintTessNodes#0": 45,
  "graph-tessellate.js::tessTitle#0": 27,
  "graph-untangle-more-worker.js::settleUntangled#0": 27,
@@ -202,7 +202,7 @@
  "math-field.js::hollowRange#0": 38,
  "math-field.js::mathFieldSlots#0": 43,
  "mermaid-draw.js::links#0": 32,
- "navigation-tabs.js::showNotesSection#0": 30,
+ "navigation-tabs.js::showNotesSection#0": 28,
  "navigation-tabs.js::switchTab#0": 50,
  "navigation.js::<arrow>#44": 45,
  "navigation.js::<arrow>#45": 28,
@@ -240,7 +240,7 @@
  "settings-packages.js::renderExtras#0": 34,
  "settings-pane-tools.js::filterSettings#0": 26,
  "settings-sections.js::fillSettingsSection#0": 38,
- "settings-wiring.js::<arrow>#60": 113,
+ "settings-wiring.js::<arrow>#60": 111,
  "settings.js::openSettingsModal#0": 27,
  "status-bar.js::refreshModelStatus#0": 27,
  "status-settings.js::renderSettings#0": 27,
@@ -284,7 +284,7 @@
  "whiteboard-items-drag.js::objDragMove#0": 46,
  "whiteboard-items.js::wbPaintObject#0": 69,
  "whiteboard-library-layers.js::<arrow>#41": 30,
- "whiteboard-library.js::<arrow>#62": 35,
+ "whiteboard-library.js::<arrow>#62": 28,
  "whiteboard-library.js::<arrow>#72": 29,
  "whiteboard-library.js::wbLibPlace#0": 43,
  "whiteboard-library.js::wbLibSelectionPayload#0": 33,
@@ -329,5 +329,5 @@
  "whiteboard-templates.js::wbBoardThumbSpec#0": 52,
  "whiteboard-textedit.js::wbApplyHistoryEntry#0": 70,
  "whiteboard.js::dragging#0": 37,
- "whiteboard.js::openWhiteboardBoard#0": 31
+ "whiteboard.js::openWhiteboardBoard#0": 30
 }

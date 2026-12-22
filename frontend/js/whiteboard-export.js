@@ -190,6 +190,20 @@
     };
   }
 
+  //: **A culled item's style is worked out when first read** (content-visibility), so the first
+  //: export forced all of them in one task (477ms at 4x on 250 topics, 92 once read). The
+  //: thumbnail reads them first, twenty to an idle slice (L-whiteboard-2131).
+  wbExportPaint.warm = async function warm(container) {
+    const items = container.querySelectorAll(".wb-object, .wb-card");
+    for (let i = 0; i < items.length; i += 20) {
+      await new Promise((resolve) => (window.requestIdleCallback || setTimeout)(resolve, { timeout: 500 }));
+      for (let k = i; k < Math.min(i + 20, items.length); k++) {
+        const words = items[k].querySelector(".wb-map-text");
+        void (getComputedStyle(items[k]).color + (words ? getComputedStyle(words).color : ""));
+      }
+    }
+  };
+
   //: A map topic's effect in the exported picture: a filter attribute for its
   //: box, with the filter defined once in `parts`. The glow's ring is a rect
   //: drawn under the box. Nothing for a topic drawn without a box.

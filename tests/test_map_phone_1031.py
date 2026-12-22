@@ -115,8 +115,9 @@ def test_a_new_map_takes_keyboard_focus_on_its_canvas():
     boards = frontend_text("whiteboard-boards.js")
     start = boards.index("// Selected, so Tab works on the very first")
     body = boards[start : start + 2200]
-    # The active instance's canvas since 4895e91c, so an embedded board is not focused by mistake.
-    assert "wbInstances.container()?.focus({ preventScroll: true })" in body
+    # Through the active board's own instance since 4895e91b69; after the root is selected, so Tab grows from it.
+    assert "wbInstances.container()?.focus({ preventScroll: true });" in body
+    assert body.index('selectWbItem("object", root.id)') < body.index("wbInstances.container()?.focus(")
 
 
 def test_the_board_selection_bar_goes_below_when_above_would_lie_on_another_topic():

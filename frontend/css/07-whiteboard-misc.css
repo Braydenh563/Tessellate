@@ -302,20 +302,13 @@ aside[data-resizable].sidebar-collapsed {
    promoted together) and to stop promoting cards individually. A blanket
    `will-change` on every card is the documented anti-pattern anyway: it is a
    hint for an imminent change, and dozens of permanent layers cost memory
-   for nothing. Promoted on hover instead, which is when a card's own
-   transform actually animates. */
+   for nothing.
+   No transition on the transform either: a card turned past upright goes from
+   -1 to 359 degrees, and an eased transform took it the long way round (the
+   owner, 2026-12-22: "they do this like 360 flip"). */
 .wb-card,
 .library-chip {
-  transition: transform var(--motion-slow) var(--ease-out),
-    border-color var(--motion-fast) var(--ease-out);
-}
-@media (hover: hover) {
-  .wb-card:hover,
-  .library-chip:hover,
-  .wb-card:is(:focus-visible, :has(:focus-visible)),
-  .library-chip:is(:focus-visible, :has(:focus-visible)) {
-    will-change: transform, box-shadow;
-  }
+  transition: border-color var(--motion-fast) var(--ease-out);
 }
 /* The three layers a pan transforms. Promoted together so they are composited
    the same way and land in the same frame, see the desync note above.
@@ -10837,12 +10830,15 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
    opened. Until it and their first draw are in (`tabPlaceholder`,
    navigation.js), the page's own markup waits hidden under one skeleton
    the size of the page; then the skeleton fades as the page fades in, over
-   `--motion-base`, so loading is never shown raw. Opacity only. */
+   `--motion-base`, so loading is never shown raw. Opacity only. The page's
+   direct children are named (`.tab-part`, set by `tabPlaceholder`): `> :not()`
+   or `> *` here makes each change of the page's class restyle its whole
+   subtree (582 elements, 21ms at 4x CPU on Library: L-general-780). */
 .tab-page.tab-loading {
   position: relative;
 }
 
-.tab-page.tab-revealing > :not(.tab-placeholder) {
+.tab-page.tab-revealing > .tab-part {
   transition: opacity var(--ui-base) var(--ease-out);
 }
 /* --- Find anything -----------------------------------------------------------
@@ -15171,7 +15167,7 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-.tab-page.tab-loading > :not(.tab-placeholder) {
+.tab-page.tab-loading > .tab-part {
   opacity: 0;
 }
 

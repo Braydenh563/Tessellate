@@ -752,18 +752,35 @@
     node.data = { ...node.data, ...patch };
     const el = wbInstances.query(`.wb-object[data-id="${node.id}"]`);
     if (el) {
+      const was = rows ? null : { w: el.offsetWidth, h: el.offsetHeight };
       wbPaintMapNodeStyle(el, node);
       //: Painted outside the render, so the render's paint key (`_wbPaintKey`)
       //: no longer describes what the element shows. Left as it was, an Undo
       //: that put the data back to the key's old value was skipped as "nothing
       //: changed" and the glow stayed on screen (INBOX 1625).
       el._wbPaintKey = null;
+      //: A look can change the box (a circle is as tall as it is wide), and the lines aim at the box's middle: they
+      //: stayed on the old one until the next render (the owner, 2026-12-22: "on some mind map node shapes, the links
+      //: dont match up"). A selection's caller renders once for all of it.
+      if (was && (el.offsetHeight !== was.h || el.offsetWidth !== was.w)) {
+        wbClearMapNodeSizeCache();
+        renderWhiteboardNow();
+      }
     }
     //: A selection passes `rows` and saves them once (BD2: one request, not one per topic).
     if (rows) rows.push({ kind: "object", item: node });
     else await wbSaveObject(node);
     wbUpdateSelectionBar();
   }
+
+  //: A look that can grow the box: the field, and the tidy that makes room for it, as one Undo step (`wbMapSetExtra`'s rule).
+  wbMapSetNodeStyle.look = async (node, patch) => {
+    await wbRecordGesture(async () => {
+      const before = wbMapNodeSize(node).h;
+      await wbMapSetNodeStyle(node, patch);
+      if (wbMapNodeSize(node).h !== before) await wbMapTidyBranch(node.parent_id ?? null);
+    });
+  };
 
   //: **Where a topic points** (§12.1 item 2's "link", moved out of the strip by
   //: §12.5). It is not a look, so it is not the strip's; it is one of the things

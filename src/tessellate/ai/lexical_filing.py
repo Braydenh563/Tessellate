@@ -51,6 +51,7 @@ from tessellate.ai.filing_decision import Candidate, Decision, Proposal
 from tessellate.ai.lexical_hold import _auto_file_sensitive, is_unsure, sensitive_subject
 from tessellate.ai import sensitive_rules
 from tessellate.ai.sensitive_rules import holds_sensitive  # noqa: F401  # re-exported: callers and tests read it here
+from tessellate.core import text_memo
 from tessellate.core.database import Category, Entry
 from tessellate.entry.manager import UNCATEGORISED
 
@@ -130,7 +131,7 @@ _BLOCKQUOTE = re.compile(r"^\s*>.*$", re.MULTILINE)
 _FENCED = re.compile(r"^[ \t>]*(```|~~~)[^\n]*\n.*?(?:^[ \t>]*\1[^\n]*$|\Z)", re.MULTILINE | re.DOTALL)
 
 
-@lru_cache(maxsize=16)
+@text_memo.lru(16)
 def clean(content: str) -> str:
     """The note's own words: no image address, no link target, no OCR
     footer, no fenced code, and nothing in quotation marks or a blockquote
@@ -459,7 +460,7 @@ def _cosine(a: dict[str, float], b: dict[str, float]) -> float:
     return dot / (math.sqrt(sum(v * v for v in a.values())) * math.sqrt(sum(v * v for v in b.values())))
 
 
-@lru_cache(maxsize=8)
+@text_memo.lru(8)
 def note_words(content: str) -> tuple[str, ...]:
     """A note's cleaned words, kept: a save reads them for the offer's links and the own-word tags (L-general-604)."""
     return tuple(tokens(clean(content)))

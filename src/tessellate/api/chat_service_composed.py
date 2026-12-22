@@ -77,9 +77,9 @@ def _earlier_rows(question: str, current: list, today) -> list:  # noqa: ANN001
     """The grounding rows an earlier question's answer would have: the ones
     that answer wrote when it is remembered, else the question answered again."""
     key = _rows_key(question, current, today)
-    if key in _ROWS_KEPT:
-        _ROWS_KEPT.move_to_end(key)
-        return _ROWS_KEPT[key]
+    held = _ROWS_KEPT.get(key)
+    if held is not None:
+        return held
     try:
         result = composer_digest.answer(question, current, today=today, voice=_cs()._answer_voice()) or composer.compose(
             question, current, today=today, voice=_composer_voice(), style=_composer_style(), now=user_now(deps.get_config()).replace(tzinfo=None)
@@ -342,6 +342,7 @@ def _app_howto_events(req: _StreamRequest, result: dict, follow) -> list | None:
     """A request for one of the app's tools or processes ("run the skill", "walk me through
     backing up") is the Guide's steps and a button that opens or runs it, not the notes that
     share its words (`app_howto`, the owner 2026-12-07). A help answer is already the app's."""
+    follow = follow and not app_howto.standalone(req.question or "")
     howto = None if follow or result.get("shape") == "help" else app_howto.answer(req.question or "")
     #: A note that says every word asked answers it, not the Guide (L-chat-480).
     if howto is None or app_howto.notes_say(req.question or "", [*_cited_titles(req.session, result), *(str(r.get("sentence") or "") for r in result.get("grounding") or ())]):

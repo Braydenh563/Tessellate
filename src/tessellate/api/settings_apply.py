@@ -271,6 +271,13 @@ def _apply_runtime_preference(key: str, value) -> None:
             mcp_tools.sync()
 
 
+def _heard(config, values: dict) -> dict:  # noqa: ANN001
+    """The writes to make: word weights learned while Adapt to me is off are dropped."""
+    if config.get_preference("adapt_to_me", True):
+        return values
+    return {k: v for k, v in values.items() if k != "word_tune"}
+
+
 def _apply_preference(config, session: Session, key: str, value) -> None:
     """One validated preference written, with the side effects its key carries."""
     value = _validated_preference(key, value)

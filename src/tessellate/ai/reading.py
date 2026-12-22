@@ -29,6 +29,7 @@ from datetime import date, datetime
 from tessellate.ai import act_registry
 from tessellate.ai import recognise as rec
 from tessellate.ai import recognise_reminders
+from tessellate.core import text_memo
 
 #: The bands of decision 48, highest first: a reading is in the first band
 #: whose floor its confidence reaches. Set 2026-10-10 by the eval
@@ -388,7 +389,7 @@ _read = read.__wrapped__
 _TURN_SCAN = 600
 
 
-@functools.lru_cache(maxsize=64)
+@text_memo.lru(64)
 def _turn_read(text: str, now: datetime) -> Reading:
     """An earlier turn's reading, read once per question: `follow` and
     `cited_follow` both lean on the same turns."""

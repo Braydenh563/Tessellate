@@ -39,7 +39,7 @@
   font-weight: 400;
 }
 /* The field draws the one ring: the button around it would draw a second (owner report 2026-12-21). */
-#conversation-list .conv-folder-toggle:has(.conv-folder-input) {
+#conversation-list .conv-folder-toggle:has(.conv-folder-input:focus) {
   outline: none;
 }
 #conversation-list .conv-folder-input {

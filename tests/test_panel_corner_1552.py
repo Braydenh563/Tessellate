@@ -27,4 +27,6 @@ def test_a_backdrop_press_inside_the_box_resizes_and_eats_its_click() -> None:
     assert '!e.target.closest(".panel-movable-on")' in down
     assert "panelAdopt.rimEdge(r, e.clientX, e.clientY)" in down
     assert "panelGripDown(e, p);" in down
-    assert 'document.addEventListener("click", eat, { capture: true, once: true });' in down
+    #: The eater has a name since 2026-12-22: the edge that reaches over the dimmed layer needs it too.
+    assert "panelAdopt.eatClick();" in down
+    assert 'document.addEventListener("click", eat, { capture: true, once: true });' in _block("panelAdopt.eatClick = () => {").split("  };", 1)[0]

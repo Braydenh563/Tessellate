@@ -16,6 +16,7 @@ from tessellate.ai import composer_frame, composer_tables, recognise as rec
 from tessellate.ai.composer_answer import _Answer
 from tessellate.ai.composer_ask import _alternatives, _holds, _stem, _stem_plain
 from tessellate.ai.composer_read import NoteView
+from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -115,6 +116,8 @@ def _said_by_shape(term: str, quoted_text: str) -> bool:
 #: no note would hold (audit 1030 Z16: "turn", "seen", "total", "him").
 _FRAME_SHAPES = lazy_compile(
     r"\bhow (?!to\b)(\w+)"
+    #: "key points of Harbor": no note is missing a "key" (L-chat-2232).
+    r"|\b(key|main|big|core) (?:points?|ideas?|takeaways?) (?:of|from|about|on|in)\b"
     r"|\b(?:do|does|did|can|could|should|would|will|have|has|had|am|is|are|was|were) (?:i|we|you) (?:\w+ly )?(?!a\b|an\b|the\b)(\w+)"
     r"|\b(?:i|we)(?:'ve|'d|'ll| have| had| will)? (?!have\b|had\b|am\b|was\b)(\w+)"
     r"|\bwhat (\w+s) (?:in|into|inside|with|on)\b"
@@ -157,7 +160,7 @@ _ORDER_SHAPE = lazy_compile(
 )
 
 
-@functools.lru_cache(maxsize=256)
+@text_memo.lru(256)
 def _frame_stems(question: str) -> frozenset[str]:
     said = {w for m in _FRAME_SHAPES.finditer(question or "") for w in m.groups() if w}
     said |= {w for m in _SHAPE_ASKED.finditer(question or "") for w in m.groups() if w}

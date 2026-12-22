@@ -25,14 +25,13 @@ from __future__ import annotations
 import calendar
 import hashlib
 import re
-from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
 
 from tessellate.ai import recognise
 from tessellate.ai import recognise_questions
 from tessellate.ai import when as when_words
-from tessellate.core import clock
+from tessellate.core import clock, text_memo
 from tessellate.core.lazyre import lazy_compile
 
 _WEEKDAY_WORDS = frozenset("monday tuesday wednesday thursday friday saturday sunday mon tue tues wed thu thur thurs fri sat sun".split())
@@ -630,7 +629,7 @@ def _topics(sentence: str) -> list[str]:
 #: Notes read, by revision; a notebook is a few thousand notes and a fact list
 #: a few hundred bytes, so the bound is about memory nobody notices.
 CACHE_SIZE = 4096
-_CACHE: OrderedDict[tuple, list[Fact]] = OrderedDict()
+_CACHE = text_memo.Rows(CACHE_SIZE)
 
 
 def _revision(note: dict) -> tuple:
@@ -644,14 +643,7 @@ def facts(note: dict) -> list[Fact]:
     """The note's facts, in text order, built once per revision."""
     key = _revision(note)
     cached = _CACHE.get(key)
-    if cached is not None:
-        _CACHE.move_to_end(key)
-        return cached
-    built = _note_facts(note)
-    _CACHE[key] = built
-    if len(_CACHE) > CACHE_SIZE:
-        _CACHE.popitem(last=False)
-    return built
+    return cached if cached is not None else _CACHE.put(key, _note_facts(note))
 
 
 def of_kind(note: dict, kind: str) -> list[Fact]:
