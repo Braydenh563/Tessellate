@@ -53,7 +53,7 @@ def test_add_to_page_ignores_a_heading_inside_a_fence_and_falls_back_to_the_end(
 
 def test_the_page_is_wired_to_the_list():
     """Source text: the wiring is DOM calls between lazy files, which only a running page runs."""
-    assert "renderDocNewer();" in (JS / "documents-surface.js").read_text(encoding="utf-8")
+    assert "docNewer.render();" in (JS / "documents-surface.js").read_text(encoding="utf-8")
     panels = (JS / "documents-links-panels.js").read_text(encoding="utf-8")
     assert "/newer" in panels and 'lazyScript("/js/documents-newer.js")' in panels
     assert 'id="doc-newer"' in (ROOT / "frontend" / "surfaces" / "documents.html").read_text(encoding="utf-8")
@@ -71,7 +71,7 @@ def test_rows_never_outlive_their_page_or_the_lock():
     newer = (JS / "documents-newer.js").read_text(encoding="utf-8")
     panels = (JS / "documents-links-panels.js").read_text(encoding="utf-8")
     surface = (JS / "documents-surface.js").read_text(encoding="utf-8")
-    assert "docNewerForget" in newer and "window.docNewerForget?.()" in panels
+    assert "docNewerForget" in newer and "docNewer.forget?.()" in panels
     assert newer.count("if (shownFor !== currentDoc?.id) return") >= 3
     assert 'list.setAttribute("data-holds-notebook", "")' in newer
-    assert "renderDocNewer();" in surface.split("function showNoDocument")[1].split("\n  }\n")[0]
+    assert "docNewer.render();" in surface.split("function showNoDocument")[1].split("\n  }\n")[0]

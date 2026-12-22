@@ -117,7 +117,7 @@
 
   //: Undo and redo read the list again, so the chip says what the server offers now.
   const markAgain = (id, body) =>
-    apiJson(`/documents/${id}/newer`, { method: "POST", body: JSON.stringify(body) }).then(() => window.renderDocNewer());
+    apiJson(`/documents/${id}/newer`, { method: "POST", body: JSON.stringify(body) }).then(() => docNewer.render());
 
   async function newerSeen() {
     if (shownFor !== currentDoc?.id) return;
@@ -217,5 +217,5 @@
     if (shown.length && shownFor !== currentDoc?.id) docNewerPaint([]);
   }
 
-  Object.assign(window, { docNewerForget, docNewerPaint, docNewerShow });
+  Object.assign(docNewer, { forget: docNewerForget, paint: docNewerPaint, show: docNewerShow });
 })();

@@ -49,8 +49,8 @@
     if (!chip) return;
     const token = ++docNewerToken;
     chip.hidden = true; //: The last document's count never sits under this one's words.
-    chip.onclick = () => window.docNewerShow?.();
-    window.docNewerForget?.();
+    chip.onclick = () => docNewer.show?.();
+    docNewer.forget?.();
     let body = null;
     if (currentDoc?.id != null) {
       body = await apiJson(`/documents/${currentDoc.id}/newer`, { silent: true }).catch(() => null);
@@ -58,9 +58,9 @@
     if (token !== docNewerToken) return;
     const notes = body?.notes || [];
     //: Nothing now and nothing drawn before: the file is not fetched.
-    if (!notes.length && !window.docNewerPaint) return;
+    if (!notes.length && !docNewer.paint) return;
     if (!(await lazyScript("/js/documents-newer.js"))) return;
-    if (token === docNewerToken) docNewerPaint(notes);
+    if (token === docNewerToken) docNewer.paint(notes);
   }
   // The notes this document draws on. Shown beside the outline because both
   // answer the same question, what is this document made of.
@@ -235,5 +235,5 @@
   }
 
   //: The file's surface: what other files call (L335).
-  Object.assign(window, { renderDocBacklinks, renderDocNewer, renderDocNotes, renderDocBookmarks, attachBookmarkToDocument });
+  Object.assign(window, { renderDocBacklinks, docNewer: { render: renderDocNewer }, renderDocNotes, renderDocBookmarks, attachBookmarkToDocument });
 })();
