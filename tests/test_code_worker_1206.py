@@ -47,7 +47,8 @@ def test_a_preview_type_says_preview_and_a_prefix_is_what_completes():
     # L-documents-166: the button said "Run" for a stylesheet and a drawing; `tot` offered TimeoutError.
     tools = frontend_text("documents-code-tools.js")
     shown = tools.split("docRunSyncAvailability.shown = {", 1)[1].split("};", 1)[0]
-    assert 'word: "Preview"' in shown and 'word: "Table"' in shown
+    # Intent kept (the design pass, 2026-12-22): a csv says Preview too, as "Table" beside "Grid" named one thing twice.
+    assert shown.count('word: "Preview"') == 3 and "Run" not in shown
     assert "docRunSyncAvailability.shown[type.ext]" in tools
     for name in ("documents-code.js", "documents-ide.js"):
         assert "maxRenderedOptions: 60, filterStrict: true" in frontend_text(name)

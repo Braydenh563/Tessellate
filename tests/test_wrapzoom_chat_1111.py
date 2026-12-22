@@ -105,7 +105,7 @@ def test_every_chip_in_the_subline_names_itself_when_it_is_cut():
     """A chip that can end in an ellipsis carries its full words in `title`."""
     row = HTML[HTML.index('class="chat-subline"') :]
     row = row[: row.index("chat-compressed")]
-    for ident in ("chat-active-model", "chat-private-mark", "chat-turns", "chat-context", "chat-usage"):
+    for ident in ("chat-active-model", "chat-private-mark", "chat-turns", "chat-context"):
         tag = re.search(r'<(?:button|span)[^>]*id="%s"[^>]*>' % ident, row, re.S).group(0)
         assert 'title="' in tag, ident
 

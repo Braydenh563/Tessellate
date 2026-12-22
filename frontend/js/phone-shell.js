@@ -1072,101 +1072,26 @@ function phoneSheetDialogs(phone = window.matchMedia(PHONE_TABS).matches) {
 phoneSheetDialogs(window.matchMedia(PHONE_TABS).matches);
 window.matchMedia(PHONE_TABS).addEventListener("change", (event) => phoneSheetDialogs(event.matches));
 
-// --- the chat composer on a phone: attachments and mode in one row -----------
-// UI_MODERNISATION_PLAN Phase 11 item 3, "the composer above the keyboard
-// with the attachments and mode in one row". Measured at 390: the composer
-// row held the note picker, the image button, the box, the microphone and
-// Send, and with the row forced onto one line the box got 78px and grew to
-// 152px tall (autogrow wrapping its own placeholder), the trap the 820 band
-// in 04-chat-dock-appearance.css records. Two of the five are attachments,
-// which is what the strip under the box is for: below 600 they move there,
-// beside the mode segment, and the box keeps the row with the two buttons
-// that act on the message. Same elements, same handlers; back above 600.
-function dockChatAttachments(toStrip) {
-  const strip = document.querySelector(".chat-dock-controls");
-  const composer = document.querySelector(".chat-composer");
-  const mode = strip?.querySelector(":scope > .chat-tool-group-mode");
-  if (!strip || !composer || !mode) return;
-  const movers = [composer.querySelector(":scope > .note-picker"), composer.querySelector(":scope > #attach-image")]
-    .filter(Boolean);
-  const parked = [...strip.querySelectorAll(":scope > [data-composer-home]")];
-  //: The placeholder gives too: "Ask your notes anything..." wraps to two
-  //: lines in the 182px the box has beside its two buttons, and autogrow
-  //: sizes the box to its placeholder (measured: 59px tall, empty). Five
-  //: words become two on the phone and come back with the width.
-  const box = composer.querySelector(":scope > #chat-input");
-  if (box) {
-    if (toStrip && !box.dataset.placeholderHome) {
-      box.dataset.placeholderHome = box.placeholder;
-      box.placeholder = "Ask anything";
-    } else if (!toStrip && box.dataset.placeholderHome) {
-      box.placeholder = box.dataset.placeholderHome;
-      delete box.dataset.placeholderHome;
-    }
-    autoGrow(box);
-  }
-  if (toStrip) {
-    if (!movers.length) return;
-    let group = strip.querySelector(":scope > .chat-tool-group-attach");
-    if (!group) {
-      group = document.createElement("span");
-      group.className = "chat-tool-group chat-tool-group-attach";
-      mode.after(group);
-    }
-    for (const el of movers) {
-      el.dataset.composerHome = "1";
-      group.appendChild(el);
-    }
-  } else {
-    const group = strip.querySelector(":scope > .chat-tool-group-attach");
-    const home = composer.querySelector(":scope > #chat-input");
-    for (const el of group ? [...group.children] : parked) {
-      delete el.dataset.composerHome;
-      home ? home.before(el) : composer.prepend(el);
-    }
-    group?.remove();
-  }
-}
-
-// **The strip under the box is one row that fits** (INBOX 392). Measured at
-// 390 after the attachments joined it: 767px of controls in a 312px strip
-// that scrolled sideways, the model picker cut at the strip's edge
-// ("Inherited: llam"), and the skills, web search and plan toggles off
-// screen to the right with nothing saying they were there. What a phone
-// sends a message with is the mode and an attachment; which model answers,
-// and what Atlas may use, are settings of the conversation, and the gear
-// beside them already opens "How it answers". So below 600 those three
-// groups move into that panel (a sheet at that width, `openChatDockMore`)
-// and the strip is the mode, the two attachments and the gear, 298px in
-// 312. Moved with a marker each, back above 600, the same elements and
-// handlers; the header's subline still names the model at a glance.
+// **The row under the box is one row that fits** (INBOX 392). Measured at 390
+// with every tool in it: 767px of controls in a 312px strip that scrolled
+// sideways, with nothing saying what was off screen. What a phone sends a
+// message with is an attachment and the mode; what Atlas may use and who
+// answers are settings of the conversation, and the gear beside them already
+// opens "How it answers". So below 600 those groups move into that panel (a
+// sheet at that width, `openChatDockMore`), beside the model that lives there
+// at every width. Moved with a marker each, back above 600, the same elements
+// and handlers.
 function dockChatTools(phone) {
   const panel = $("chat-dock-more-panel");
   if (!panel) return;
-  // The picker's shell when `enhanceSelect` has built it, the bare select
-  // when it has not yet (it runs from a MutationObserver, and wraps the
-  // select wherever it then is). Either way, what goes back is the shell.
-  const model = $("chat-feature-model");
-  const movers = [
-    model?.closest(".select-shell") || model,
-    $("chat-skills"),
-    $("web-search-toggle")?.closest(".chat-tool-group"),
-    //: The persona and length pill: at 390 the strip had 20px to spare and the pill wants 44 at least.
-    $("chat-voice-slot"),
-  ];
+  const movers = [$("chat-voice-slot"), $("chat-skills"), $("web-search-toggle")?.closest(".chat-tool-group")];
   let group = panel.querySelector(":scope > .chat-dock-more-tools");
   if (phone) {
-    // A labelled row for the persona and length pill and one for the model,
-    // and one wrapping row for the toggles.
+    // A labelled row for the persona and length pill, and one wrapping row
+    // for the toggles.
     if (!group) {
       group = document.createElement("div");
       group.className = "chat-dock-more-tools";
-      const modelRow = document.createElement("div");
-      modelRow.className = "chat-dock-more-row chat-dock-more-model";
-      const word = document.createElement("span");
-      word.className = "muted";
-      word.textContent = "Model";
-      modelRow.appendChild(word);
       const toggles = document.createElement("div");
       toggles.className = "chat-dock-more-toggles";
       const voiceRow = document.createElement("div");
@@ -1175,15 +1100,10 @@ function dockChatTools(phone) {
       voiceWord.className = "muted";
       voiceWord.textContent = "Answers";
       voiceRow.appendChild(voiceWord);
-      group.append(voiceRow, modelRow, toggles);
+      group.append(toggles, voiceRow);
       panel.prepend(group);
     }
-    const homes = [
-      group.querySelector(".chat-dock-more-model"),
-      group.querySelector(".chat-dock-more-toggles"),
-      group.querySelector(".chat-dock-more-toggles"),
-      group.querySelector(".chat-dock-more-voice"),
-    ];
+    const [toggles, voice] = group.children;
     movers.forEach((el, index) => {
       if (!el || panel.contains(el)) return;
       const slot = document.createElement("span");
@@ -1191,27 +1111,24 @@ function dockChatTools(phone) {
       slot.hidden = true;
       el.replaceWith(slot);
       el._chatToolHome = slot;
-      homes[index].appendChild(el);
+      (index ? toggles : voice).appendChild(el);
     });
   } else {
-    for (const el of [model, ...movers]) {
+    for (const el of movers) {
       if (!el?._chatToolHome) continue;
-      const slot = el._chatToolHome;
+      el._chatToolHome.replaceWith(el);
       delete el._chatToolHome;
-      slot.replaceWith(el.parentElement?.classList.contains("select-shell") ? el.parentElement : el);
     }
     group?.remove();
   }
 }
 
+//: A window 520px high or less (a laptop at 200% zoom, a phone on its side) takes the phone's short bar too, beside the
+//: box instead of under it: the thread had 134 of 450px.
 function initPhoneChatRow() {
-  const query = window.matchMedia(PHONE_TABS);
-  dockChatAttachments(query.matches);
+  const query = window.matchMedia(`${PHONE_TABS}, (max-height: 520px)`);
   dockChatTools(query.matches);
-  query.addEventListener("change", (event) => {
-    dockChatAttachments(event.matches);
-    dockChatTools(event.matches);
-  });
+  query.addEventListener("change", (event) => dockChatTools(event.matches));
 }
 
 onSurface("chat", initPhoneChatRow);

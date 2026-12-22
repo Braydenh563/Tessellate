@@ -658,7 +658,9 @@
               <p class="muted small" id="semantic-auto-install-hint">Off, search uses keywords. About 130 MB, once, from huggingface.co and pypi.org.</p>
               <div class="help-body hidden" id="semantic-auto-install-help" role="dialog" aria-label="About downloading search by meaning">
                 <p>
-                  Search by meaning needs one Python package, fastembed, which
+                  The installed app and the Docker image come with search by
+                  meaning: nothing to download, and it works offline. A copy run
+                  from source needs one Python package, fastembed, which
                   brings ONNX Runtime with it (no PyTorch), and a small model from
                   huggingface.co: about 130 MB in all, downloaded once, and it needs
                   the internet. Tessellate asks before it downloads anything. Turn
@@ -2987,7 +2989,7 @@
                 <h3 class="inline-h3">Packages</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <p class="muted">Things Tessellate can do with one more package installed.</p>
+              <p class="muted">What came with the app, and what one more package adds.</p>
               <div class="help-body hidden" id="packages-help" role="dialog" aria-label="About packages">
                 <p>
                   Things Tessellate can do with one more package installed.
@@ -3012,6 +3014,17 @@
                   that package's row. How an install went, and pip's log,
                   are shown under the package they are about; a package
                   with no build for your computer says so and has no tick.
+                </p>
+                <p>
+                  Comes with the app means the installer carried it, so it
+                  works offline from the first launch: search by meaning (its
+                  model, BGE Small, and ONNX Runtime) and speech detection.
+                  Its ... menu has Turn off, which removes nothing and
+                  downloads nothing; Check for a newer version, which asks
+                  this project's page on GitHub only when you press it and
+                  not while the Offline lock is on; and Choose another model
+                  for search. A newer model is checked before it is used, and
+                  the one that came with the app stays.
                 </p>
                 <p>
                   The built-in model runner is not built yet. Running a model

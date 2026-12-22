@@ -261,6 +261,16 @@ def _open_url(url: str):
     return urllib.request.urlopen(request, timeout=60)  # noqa: S310  # scheme checked by url_allowed
 
 
+def read_small(url: str, limit: int, what: str) -> bytes:
+    """A small file's bytes, for the one check a person presses for
+    (`core/bundled_updates.py`). Longer than `limit` is not that file."""
+    with egress.purpose(what), _open_url(url) as response:
+        raw = response.read(limit + 1)
+    if len(raw) > limit:
+        raise ValueError("longer than expected")
+    return raw
+
+
 class DownloadFailed(Exception):
     """A download that did not land, named by one of `REASONS`' keys.
 

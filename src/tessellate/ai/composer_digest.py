@@ -379,7 +379,7 @@ def _say_fact_ahead(out: _Out, lead: Fact, today: date, question: str) -> None:
 
 def _single_when(out: _Out, lead: Fact, rest: list[Fact], question: str, today: date) -> list[Fact]:
     """A "when" ask: the day of one thing that happened, or a habit's days; the facts still to say."""
-    lead = composer_when_lead.better(lead, rest, question)
+    lead, rest = composer_when_lead.when(lead, rest, question)
     started = _streak_start(out, lead, rest, question, today)
     if started is not None or composer_digest_members.say_routine(out, lead, today, _second_person, _from_source, _row):
         return [] if started is None else started
@@ -648,7 +648,7 @@ def _single(out: _Out, kind: str, question: str, members, facts, today: date) ->
     elif kind == "opinion":
         rest = _single_opinion(out, lead, facts, rest, question, today)
     elif kind == "count":
-        rest = _single_count(out, composer_when_lead.better(lead, facts, question), facts, members, question, today)
+        rest = _single_count(out, composer_when_lead.count(lead, facts, question), facts, members, question, today)
     elif _heard_heading(lead):
         rest = _single_heading(out, lead, rest, today)
     elif composer_digest_members.said_whole(out, lead, rest, _your_note, _row):

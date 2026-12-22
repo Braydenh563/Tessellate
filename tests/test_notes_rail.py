@@ -116,3 +116,11 @@ def test_opening_a_cards_menu_does_not_open_the_rail_under_it():
     focus = wire[wire.index('list.addEventListener("focusin"') :]
     focus = focus[: focus.index("\n  });\n")]
     assert ".menu-wrap" in focus and ".action-menu" in focus, "a card's menu opening still selects the note for the rail"
+
+
+def test_a_forgotten_note_already_linked_is_not_listed_twice():
+    """The design review of 2026-12-22: all three "Forgotten, and close to this" rows of a note were in the
+    groups above them."""
+    draw = CONNECTIONS_JS.split("async function drawNotesRail(")[1]
+    assert "answer.links.outgoing" in draw and "answer.links.incoming" in draw
+    assert "!joined.has(item.id)" in draw

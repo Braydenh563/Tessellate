@@ -69,10 +69,16 @@ def test_a_field_hover_is_never_weaker_than_its_resting_edge() -> None:
 
 
 def test_a_selected_segment_and_a_chosen_option_carry_an_edge_not_only_a_tint() -> None:
+    # Design pass 2026-12-22: the chosen state is the accent's tint, label and
+    # ring (measured 3.28:1 light, 3.67:1 dark on the fill), one token pair for
+    # the button form, the radio form and the glide; it was an ink tint with the
+    # control edge, a grey box beside the sidebars' accent selection.
     text = "\n".join(_css(n) for n in FORMER_08)
-    flat = re.findall(r"background: color-mix\(in srgb, var\(--ink\) 11%, transparent\);[^}]*\}", text)
-    assert len(flat) == 2
-    assert all("inset 0 0 0 1px var(--control-edge)" in rule for rule in flat)
+    chosen = r"background: var\(--accent-soft\);\s*color: var\(--accent-text\);\s*box-shadow: var\(--pick-ring\);"
+    assert len(re.findall(chosen, text)) == 2
+    assert "--glide-fill: var(--accent-soft);" in text and "--glide-ring: var(--pick-ring);" in text
+    tokens = _css("00-tokens-shell.css")
+    assert "--pick-ring: inset 0 0 0 1px color-mix(in srgb, var(--accent-text) 70%, transparent);" in tokens
     assert re.search(
         r"\.check-row:has\(input\[type=\"radio\"\]:checked\)[^{]*\{[^}]*inset 0 0 0 1px var\(--accent-text\)",
         text,

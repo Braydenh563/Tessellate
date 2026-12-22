@@ -783,11 +783,8 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
 }
 /* The keys are the rebind button (INBOX 810): the chip draws itself, the
    button is only its hit area (`--target-min`, past WCAG 2.2's 24px), the
-   ghost tint under the pointer or the keyboard and the focus ring. A fixed
-   column, so the descriptions start on one edge. */
+   ghost tint under the pointer or the keyboard and the focus ring. */
 .shortcut-list button.shortcut-key {
-  justify-content: space-between;
-  min-width: 11rem;
   min-height: var(--target-min);
   padding: 0 var(--space-1);
 }
@@ -814,7 +811,9 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
   color: var(--accent-text);
 }
 .shortcut-list li>span.shortcut-keys {
+  order: 1;
   flex: 0 1 auto;
+  justify-content: flex-end;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1711,15 +1710,12 @@ math .math-xcancel {
   margin-bottom: 0;
 }
 
-.notes-tidy > .tab-badge {
-  position: absolute;
-  /* Above the glyph, not on it: at -space-1 the 12px badge reached 3px into the broom's 15.6px box
-     (45 of 293 px2 at 1440, audit H-2); lifted so its bottom edge is at or above the glyph's top. */
-  top: calc(-1 * var(--space-3));
-  right: calc(-1 * var(--space-1));
+#notes-tidy > .tab-badge {
+  /* Beside the word, in the row: hung off the glyph's corner it crossed the
+     dock's edge, and a broom with a floating "41" said nothing. */
   margin-left: 0;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
   pointer-events: none;
 }
 
@@ -2690,6 +2686,12 @@ body.resizing-sidebar {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* The 192px sidebar of a half-size window has room for the time alone; the count is in the row's title. */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  .conv-count {
+    display: none;
+  }
 }
 #conversation-list .entry-actions {
   flex: 0 0 auto;
@@ -3948,9 +3950,6 @@ button.is-on {
   #chat-sidebar {
     overflow: visible;
   }
-  #conversation-list {
-    max-height: 40vh;
-  }
   .start-steps {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -4367,9 +4366,6 @@ html[data-chrome="native"] #top-bar #brand-logo {
    escaping the bubble on the right. */
 .msg.assistant {
   padding-left: var(--space-5);
-}
-.msg.assistant .agent-steps {
-  margin-left: 0;
 }
 /* A URL has no spaces, so without this it sets the bubble's minimum width and
    pushes itself past the right edge (user-reported). */
@@ -6016,10 +6012,6 @@ button.ghost.doc-template-choice[aria-checked="true"] {
 
 .wb-place-ghost[data-kind="sticky"] {
   border: 1px solid #e8d56a;
-}
-
-.wb-map-node {
-  --wb-map-lift: 0 1px 3px rgb(0 0 0 / 0.14), 0 8px 18px -6px rgb(0 0 0 / 0.3);
 }
 
 .library-image-tile:has(> .library-image-frame) {

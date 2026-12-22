@@ -56,22 +56,22 @@
   margin-inline: auto;
 }
 
-/* **A hairline accent edge on the focused page** (L-world-class-897, the owner):
-   the theme draws no ring on a focused editor (`&.cm-focused` is outline none,
-   documents-cm-theme.js), so a page read as a blank sheet whether or not it was
-   taking keys. The search field's recipe, one pixel of `--accent`, drawn inside
-   the box so no pane's overflow clips it. A code file keeps its caret and gutter. */
-.doc-editor .cm-editor.cm-focused:not(.doc-content-code) {
-  outline: 1px solid var(--accent);
-  outline-offset: -1px;
+/* **A hairline accent edge on the focused page** (L-world-class-897, the owner, and
+   L-documents-2045 for a code file): the theme draws no ring on a focused editor
+   (`&.cm-focused` is outline none, documents-cm-theme.js), so a page read as a blank
+   sheet whether or not it was taking keys. The edge is the page's top one, the line
+   it already has under the dock, in `--accent`: drawn as a box round the text column
+   it was a blue frame in the middle of the pane the whole time you wrote, and in a
+   code file it started after the gutter. */
+.doc-dock:has(~ .doc-panes .doc-editor:focus-within) {
+  border-bottom-color: var(--accent);
 }
-
-/* **A code file shows its focus too** (L-documents-2045, ux-auditor: outline and
-   box-shadow none at 1440 and 390, the caret the only sign). The page's hairline
-   recipe, one pixel of `--accent` inside the box; the gutter and caret stay. */
-.doc-editor .cm-editor.doc-content-code.cm-focused {
-  outline: 1px solid var(--accent);
-  outline-offset: -1px;
+/* High contrast draws every border in one colour, so the box stays there. */
+@media (forced-colors: active) {
+  .doc-editor .cm-editor.cm-focused {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
 }
 
 /* **The gutter is opaque** (L-documents-2051): it is sticky over a scrolling line, and
@@ -1022,18 +1022,23 @@ sheet-host[hidden] {
   .chat-toolbar .chat-subline {
     flex: 0 1 auto;
     max-width: 100%;
+    /* The title's own inset, so the two lines start on one edge. */
+    padding-inline-start: var(--space-1);
     font-size: var(--text-xs);
     overflow: hidden;
   }
-  /* The model and the turn count leave the head: both are the model's
-     business, and the model is named and chosen in the "How it answers"
-     sheet a phone opens from the gear (`dockChatTools`). Measured with them
-     stacked under the title, the head was 86px for a 24px title, since the
-     model's name is a button at the band's 44px floor. The "reading a
-     summary" pill stays, since it is about this conversation and shows only
-     when it is true. */
+  /* The model and the exchanges leave the head: the model is named and chosen in the "How it
+     answers" sheet a phone opens from the gear (`dockChatTools`). Stacked under
+     the title its button made the head 86px for a 24px title. */
   .chat-toolbar #chat-active-model,
   .chat-toolbar #chat-turns {
+    display: none;
+  }
+  .chat-toolbar #chat-context::before {
+    content: none;
+  }
+  /* The page's own help is for an empty chat: with one open, the name of the chat has its 48px (142 of 364 before). */
+  #tab-chat:has(#chat-messages > .msg) #chat-help-toggle {
     display: none;
   }
   /* The lane the toolbar kept for the sidebar's own toggle: below 600 that
@@ -1044,9 +1049,15 @@ sheet-host[hidden] {
   }
 }
 
+/* One row for both of a phone's menus: the More sheet's (`.sheet-row`), and taller than other sheets before it scrolls. */
+.action-menu-card {
+  max-height: 80dvh;
+}
 .action-menu-card .action-menu .menu-item {
   width: 100%;
   min-height: var(--target-min);
+  gap: var(--space-4);
+  font-size: var(--text-body);
 }
 
 /* A sheet has the height a popover does not: a long row wraps instead of ending in an ellipsis (the board's "More
@@ -1158,7 +1169,7 @@ sheet-host[hidden] {
      248), which the head row already shows. On a phone the head row is the
      name and the pane pads as the card does: the line is at 199. */
   #doc-panes.reading > #doc-preview {
-    padding: var(--space-6);
+    padding: var(--space-3);
   }
 }
 
@@ -1226,40 +1237,29 @@ sheet-host[hidden] {
   display: none;
 }
 
-.chat-dock-more-toggles,
-.chat-dock-more-toggles > .chat-tool-group {
-  display: flex;
-  flex-wrap: wrap;
+/* Three switches of one width over two rows of one shape (label, then its menu): they were 84, 79 and 78px wide, and
+   the two menus 164 and 224. */
+.chat-dock-more-toggles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
-  border: 0;
-  padding: 0;
-  margin: 0;
 }
-
-/* --- Phase 11 item 3: the chat composer on a phone ---------------------------
-   04-chat-dock-appearance.css's 820 band wraps the composer, with a reason
-   from when the row held four icon buttons and Send: squeezed beside them the
-   autogrow box went 26px wide and 295px tall. The row holds the box, the
-   microphone and Send now, and measured at 390 the wrap put the box on one
-   44px line and the two buttons on another, 100px of composer for one line
-   of text. One row: the box gives, the two buttons are fixed. The mode
-   segment comes first in the scrolling controls strip, because it is the
-   control that decides what the next message does and it was the one
-   parked off the right edge (x 309 to 457 in a 390 window). */
-@media (max-width: 599.98px) {
-  .chat-composer {
-    flex-wrap: nowrap;
-    align-items: flex-end;
-  }
-  /* The attachments follow the mode (`dockChatAttachments`, app.js). */
-  .chat-dock-controls > .chat-tool-group-attach {
-    order: -1;
-    /* Attachments at the right edge, under Send. */
-    margin-inline-start: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
+.chat-dock-more-toggles > .chat-tool-group,
+.chat-dock-more-toggles > .chat-tool-group > .menu-wrap {
+  display: contents;
+}
+.chat-dock-more-toggles button {
+  justify-content: center;
+}
+.chat-dock-more-voice > .chat-voice-slot,
+.chat-dock-more-tools ~ .chat-dock-more-model > .select-shell {
+  flex: 0 1 14rem;
+}
+.chat-dock-more-voice :is(.menu-wrap, .chat-voice-pill) {
+  width: 100%;
+}
+.chat-dock-more-voice .chat-voice-pill {
+  background: var(--input-bg);
 }
 
 @media (max-width: 599.98px) {
@@ -1616,29 +1616,6 @@ sheet-host[hidden] {
   .library-subtabs {
     position: static;
   }
-  /* **And Chat stops being a fixed-height pane** (INBOX 433, zoom.js at 200%,
-     640 by 400). The card is the page's height and the dock alone is taller
-     than what is left, so the message list was squeezed to its 6rem floor
-     with its welcome scrolled under the sticky head and the dock: the "Try
-     asking" chips and Ask Atlas took the keyboard's focus out of sight.
-     Below 420px tall the card flows like any page, the list at its own
-     height and the head scrolling away with it, and the tab scrolls. */
-  #tab-chat,
-  #tab-chat > .layout {
-    display: block;
-  }
-  #chat-main {
-    height: auto;
-  }
-  #tab-chat #chat-messages {
-    flex: none;
-    min-height: 0;
-    max-height: none;
-    overflow-y: visible;
-  }
-  #tab-chat .chat-toolbar {
-    position: static;
-  }
   /* The Timeline's feed keeps its own scroll (it loads more from it), but
      not at the dock's leftovers: at 400% (320 by 256) the dock took 158px of
      a 144px page and the feed got 0px, every row unreachable but by Tab. With
@@ -1658,6 +1635,33 @@ sheet-host[hidden] {
   }
   #graph-minimap {
     display: none;
+  }
+}
+@media (max-width: 819.98px) and (max-height: 420px) {
+  /* **And Chat stops being a fixed-height pane** (INBOX 433, zoom.js at 200%,
+     640 by 400). The card is the page's height and the dock alone is taller
+     than what is left, so the message list was squeezed to its 6rem floor
+     with its welcome scrolled under the sticky head and the dock: the "Try
+     asking" chips and Ask Atlas took the keyboard's focus out of sight.
+     Below 420px tall the card flows like any page, the list at its own
+     height and the head scrolling away with it, and the tab scrolls. From
+     820px wide it stays a pane: the dock is one row there (58px) and the list
+     has its own column, which as a block filled a sideways phone's screen. */
+  #tab-chat,
+  #tab-chat > .layout {
+    display: block;
+  }
+  #chat-main {
+    height: auto;
+  }
+  #tab-chat #chat-messages {
+    flex: none;
+    min-height: 0;
+    max-height: none;
+    overflow-y: visible;
+  }
+  #tab-chat .chat-toolbar {
+    position: static;
   }
 }
 
@@ -1700,7 +1704,7 @@ sheet-host[hidden] {
 }
 
 @media (max-width: 819.98px), (pointer: coarse) {
-  .entry-meta.note-meta:not(.is-measuring) > .chip.is-icon {
+  .entry-meta.note-meta:not(.is-measuring) > .chip-interactive.is-icon {
     aspect-ratio: auto;
     min-width: var(--target-min);
   }
@@ -1742,6 +1746,4 @@ sheet-host[hidden] {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--divider);
 }
