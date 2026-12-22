@@ -15922,7 +15922,8 @@ sheet-host.doc-history-dialog {
   }
 
   /* Suggestions, docked right, stays the far column. */
-  #doc-panes.split:has(> .has-code-side) > :is(.doc-prose-resize, #doc-prose-panel) {
+  #doc-panes.split:has(> .has-code-side) > .doc-prose-resize,
+  #doc-panes.split:has(> .has-code-side) > #doc-prose-panel {
     order: 4;
   }
 }

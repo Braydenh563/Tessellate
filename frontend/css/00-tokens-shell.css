@@ -2511,7 +2511,8 @@ p.status {
    runs. Attention (reminders due, offline, battery saver): the dot and what
    needs you. Outside rest the counts give way, so the zone says one thing at
    a time; a count of none is not drawn (renderStatusBar). */
-#status-bar:has(#status-task:not(.hidden), #status-timer:not(.hidden), #status-reminders.status-due, #offline-indicator:not(.hidden), #power-saver-indicator:not(.hidden)) :is(#status-notes, #status-reminders:not(.status-due)) {
+#status-bar:has(#status-task:not(.hidden), #status-timer:not(.hidden), #status-reminders.status-due, #offline-indicator:not(.hidden), #power-saver-indicator:not(.hidden)) #status-notes,
+#status-bar:has(#status-task:not(.hidden), #status-timer:not(.hidden), #status-reminders.status-due, #offline-indicator:not(.hidden), #power-saver-indicator:not(.hidden)) #status-reminders:not(.status-due) {
   display: none;
 }
 
