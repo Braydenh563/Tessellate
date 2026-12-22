@@ -8899,6 +8899,16 @@ body.printing-doc #doc-preview p,
   inset: min(0px, calc((100% - var(--target-min)) / 2));
 }
 
+/* Its whole item is under another: the mark goes out of sight with it, and
+   comes back while it has the focus. */
+.wb-comment-marks > .is-covered:not(:focus-within) {
+  opacity: 0;
+}
+
+.wb-comment-marks > .is-covered:not(:focus-within) > * {
+  pointer-events: none;
+}
+
 /* Every comment resolved: a quiet tick, still a button. */
 .wb-comment-mark.is-resolved {
   background: var(--card);
@@ -8906,32 +8916,25 @@ body.printing-doc #doc-preview p,
   box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--divider);
 }
 
-/* Small on screen: each mark folds to a dot of its own colour. A border and not
-   a shadow, so it is still drawn in forced colours. */
-.wb-comment-mark.is-dot,
-.wb-link-mark.is-dot,
-.wb-lock-mark.is-dot {
+/* Small on screen the count folds to a dot, and the lock and link marks are
+   not drawn: dots told apart by colour alone say nothing. A border and not a
+   shadow, so it is still drawn in forced colours. */
+.wb-comment-mark.is-dot {
   box-sizing: border-box;
   padding: 0; /* width, height and press area (font size) set per item by the painter */
   border: 1px solid var(--card);
   border-radius: var(--radius-pill);
 }
 
-.wb-comment-mark.is-dot.is-resolved,
-.wb-lock-mark.is-dot {
+.wb-comment-mark.is-dot.is-resolved {
   background: var(--muted);
 }
 
-.wb-link-mark.is-dot {
-  background: var(--accent-text);
-}
-
-.is-dot:is(.wb-comment-mark, .wb-link-mark, .wb-lock-mark) > * {
+.wb-comment-mark.is-dot > * {
   display: none;
 }
 
-.wb-comment-mark.is-dot::after,
-.wb-link-mark.is-dot::after {
+.wb-comment-mark.is-dot::after {
   inset: calc((100% - 1em) / 2);
 }
 

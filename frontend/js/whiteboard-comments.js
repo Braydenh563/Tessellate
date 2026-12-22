@@ -206,7 +206,7 @@
       const words = pageWords || (toFile ? "Your file" : inApp ? appAddressLabel(link) : link);
       mark.dataset.link = link;
       mark.firstElementChild.className = `ph ${pageWords ? "ph-presentation" : toFile ? "ph-paperclip" : link.startsWith("#/docs/") ? "ph-file-text" : inApp ? "ph-note" : "ph-arrow-square-out"}`;
-      mark.setAttribute("aria-label", `Open the link: ${words}`);
+      mark.setAttribute("aria-label", `Open the link on ${wbPaintCommentMarks.called(kind, item)}: ${words}`);
       mark.title = words;
       pass.mark(pin, mark, kind, item, [22, 22], { sx: -1, sy: -1 });
     }
@@ -234,8 +234,9 @@
     const [kind, id] = shown.split(":");
     const item = wbFindItem(kind, Number(id));
     const shape = item && wbPaintCommentMarks.shape(kind, item);
-    const host = layer?.querySelector(':scope > [data-wb-marks="comment"]');
-    if (!shape || !host) return;
+    if (!shape || !layer) return;
+    //: Made here for a first comment: nothing is counted yet, and the outline is.
+    const host = wbMarkHost(layer, "comment", true);
     const ring = document.createElement("div");
     ring.className = "wb-comment-ring";
     ring.dataset.ringKey = shown;
@@ -296,6 +297,7 @@
     const says = mark.lastElementChild.textContent;
     if (mark.dataset.says !== says) {
       mark.classList.remove("is-dot");
+      mark.style.width = mark.style.height = mark.style.fontSize = "";
       if (mark.offsetWidth) Object.assign(mark.dataset, { says, w: mark.offsetWidth, h: mark.offsetHeight });
     }
     return [Number(mark.dataset.w) || 36, Number(mark.dataset.h) || 22];
@@ -323,22 +325,26 @@
       }
     }
     for (const open of layer.querySelectorAll(":scope > .node-card > .wb-card-open")) open.style.marginTop = "";
-    const host = wbMarkHost(layer, "comment", wanted.length);
+    const host = wbMarkHost(layer, "comment", wanted.length || wbCommentState);
     if (!host) return;
     const old = new Map([...host.querySelectorAll(":scope > .wb-comment-pin")].map((pin) => [pin.dataset.commentKey, pin]));
-    for (const [kind, item, count] of wanted) {
+    const written = wanted.map(([kind, item, count]) => {
       const key = wbMultiKey(kind, item.id);
       let pin = old.get(key);
       old.delete(key);
       if (!pin) pin = host.appendChild(wbNewCommentPin(kind, item.id));
-      const mark = pin.firstElementChild;
-      wbWriteCommentMark(mark, kind, item, count);
-      const size = wbCommentMarkSize(mark);
-      //: A locked item's corner holds the lock; the count stands beside it.
-      const lock = !wbIsMap() && wbIsLocked(kind, item) ? document.querySelector(`.wb-lock-pin[data-lock-key="${key}"] .wb-lock-mark`) : null;
-      const at = pass.mark(pin, mark, kind, item, size, { used: lock ? lock.offsetWidth + 2 : 0 });
+      wbWriteCommentMark(pin.firstElementChild, kind, item, count);
+      return { kind, item, pin, size: wbCommentMarkSize(pin.firstElementChild) };
+    });
+    //: A locked item's corner holds the lock; the count stands beside it.
+    for (const lock of layer.querySelectorAll(':scope > [data-wb-marks="lock"] > .wb-lock-pin')) pass.take(lock.wbBox);
+    //: Placed from the top of the stack down, so of two at one place the one seen keeps
+    //: the corner; the pins stay in the order they are tabbed through.
+    written.sort((a, b) => pass.rank(b.kind, b.item) - pass.rank(a.kind, a.item));
+    for (const { kind, item, pin, size } of written) {
+      const at = pass.mark(pin, pin.firstElementChild, kind, item, size, { dots: true });
       //: A card's own open button is at that corner: it sits under the count.
-      const open = at && !at.dot && kind === "node" ? wbItemElement(kind, item.id)?.querySelector(":scope > .wb-card-open") : null;
+      const open = at && !at.dot && at.home && kind === "node" ? wbItemElement(kind, item.id)?.querySelector(":scope > .wb-card-open") : null;
       if (open) open.style.marginTop = `${(size[1] + pass.grip + 2) / pass.k}px`;
     }
     for (const pin of old.values()) pin.remove();

@@ -127,6 +127,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Tags: renaming, merging or removing a tag changes documents, files and saved links too, and Undo puts them back.
 - Boards: a note that names a board with [[board:...]] is linked to it, in Connections and on the Graph.
 - **Boards:** a comment count sits inside its own item's top right corner at every zoom (a dot when the item is small on screen) instead of floating near the one above; hovering or focusing it outlines the item, selecting the item marks it, and its name says what it is on. The lock badge sits beside it and the link mark moved to the bottom left.
+- **Boards:** a comment count sits inside its own item's top right corner at every zoom instead of floating near the one above, and moves aside when another item, a filled shape or another badge is there. It never takes the press from the middle of its item; on a small item it is a dot, and on a tiny one the item's menu opens the thread. The lock badge and link mark (now bottom left) are not drawn on small items. Hovering or focusing a count outlines the item, from the first comment on, and its name and the link mark's say what they are on.
 - **Suggest a name** skips a new map's "Untitled map" topic, and says so when the name would stay the same.
 - **Boards:** a plain text box left with no words is removed; an empty sticky note stays.
 - **Boards on a phone:** a tool's tip goes away when the tools sheet opens, and an empty board no longer says to press a key there.
