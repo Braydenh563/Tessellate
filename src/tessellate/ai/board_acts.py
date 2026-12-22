@@ -16,50 +16,49 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-INTENTS = frozenset({
-    "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore", "map_node", "map_link",
-    "make_diagram", "make_document", "make_skill", "check_learned",
-})
+from tessellate.ai import act_registry
+from tessellate.ai.act_registry import BOARD_INTENTS
+from tessellate.core import first_line
+from tessellate.core.request_words import ACT_LEAD
+
+
 def words() -> frozenset[str]:
     """The words of these acts' own phrases ("card", "node", "mind", "learned"): a real word one slip from one is read as it
     ("the Trips mid map", "connect the cad to"), as `parity_acts.words` does for its acts."""
-    from tessellate.ai import act_registry
-
-    return frozenset(w for a in act_registry.ACTS.values() if a.intent in INTENTS for w in re.findall(r"[a-z]{4,}", f"{a.verb} {a.label} {a.example}".lower()))
+    return frozenset(w for a in act_registry.ACTS.values() if a.intent in BOARD_INTENTS for w in re.findall(r"[a-z]{4,}", f"{a.verb} {a.label} {a.example}".lower()))
 
 
 #: The steps `run_step` runs itself: the Undo of a link, a map node and a check of what it learned.
 OWN_STEPS = frozenset({"drop_board_link", "drop_map_node", "undo_learned_check"})
 
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _ON = r"(?:on|onto|in|into|to)\s+(?:the |my )?(?:white)?board"
 _OFF = r"(?:off|from|out of)\s+(?:the |my )?(?:white)?board"
 _KINDS = r"(?P<k>shape|sticky(?: note)?|text ?box|frame|card)"
 _SHAPE_WORDS = {"rectangle": "rect", "box": "rect", "rect": "rect", "ellipse": "ellipse", "circle": "ellipse", "diamond": "diamond", "frame": "frame"}
 _SHAPE = re.compile(
-    rf"{_LEAD}(?:draw|add|put|make)\s+(?:me\s+)?(?:a |an |the )?(?P<s>rectangle|box|ellipse|circle|diamond|frame)"
+    rf"{ACT_LEAD}(?:draw|add|put|make)\s+(?:me\s+)?(?:a |an |the )?(?P<s>rectangle|box|ellipse|circle|diamond|frame)"
     rf"(?:\s+(?:that says|saying|with|called|labelled|labeled|titled|named|reading)\s+(?P<t>.+?))?\s+{_ON}$", re.I)
-_LIBRARY = re.compile(rf"{_LEAD}(?:put|place|add|drop)\s+(?:a |an |the )?(?P<q>.+?)\s+(?:shape |symbol |item |frame )?from the (?:shape )?library\s+{_ON}$", re.I)
-_LINK = re.compile(rf"{_LEAD}(?:connect|link|join)\s+(?:the )?(?P<a>.+?)\s+card\s+(?:to|with|and)\s+(?:the )?(?P<b>.+?)\s+card(?:\s+on\s+(?:the |my )?(?:white)?board)?$", re.I)
-_REMOVE = re.compile(rf"{_LEAD}(?:take|remove|delete|clear|get)\s+(?:the )?(?P<n>.+?)\s+{_KINDS}\s+{_OFF}$", re.I)
-_RESTORE = re.compile(rf"{_LEAD}(?:put|bring|get)\s+(?:the )?(?P<n>.+?)\s+{_KINDS}\s+back\s+(?:on|onto|to)\s+(?:the |my )?(?:white)?board$", re.I)
-_MOVE = re.compile(rf"{_LEAD}move\s+(?:the )?(?P<n>.+?)\s+{_KINDS}\s+(?:on|in)\s+(?:the |my )?(?:white)?board\s+(?:to the |a bit |further |towards the )?(?P<d>left|right|up|down)$", re.I)
-_WORDS = re.compile(rf"{_LEAD}(?:change|set|reword|rename)\s+(?:the )?(?P<n>.+?)\s+{_KINDS}\s+(?:on|in)\s+(?:the |my )?(?:white)?board\s+to\s+(?:say\s+)?(?P<t>.+)$", re.I)
+_LIBRARY = re.compile(rf"{ACT_LEAD}(?:put|place|add|drop)\s+(?:a |an |the )?(?P<q>.+?)\s+(?:shape |symbol |item |frame )?from the (?:shape )?library\s+{_ON}$", re.I)
+_LINK = re.compile(rf"{ACT_LEAD}(?:connect|link|join)\s+(?:the )?(?P<a>.+?)\s+card\s+(?:to|with|and)\s+(?:the )?(?P<b>.+?)\s+card(?:\s+on\s+(?:the |my )?(?:white)?board)?$", re.I)
+_REMOVE = re.compile(rf"{ACT_LEAD}(?:take|remove|delete|clear|get)\s+(?:the )?(?P<n>.+?)\s+{_KINDS}\s+{_OFF}$", re.I)
+_RESTORE = re.compile(rf"{ACT_LEAD}(?:put|bring|get)\s+(?:the )?(?P<n>.+?)\s+{_KINDS}\s+back\s+(?:on|onto|to)\s+(?:the |my )?(?:white)?board$", re.I)
+_MOVE = re.compile(rf"{ACT_LEAD}move\s+(?:the )?(?P<n>.+?)\s+{_KINDS}\s+(?:on|in)\s+(?:the |my )?(?:white)?board\s+(?:to the |a bit |further |towards the )?(?P<d>left|right|up|down)$", re.I)
+_WORDS = re.compile(rf"{ACT_LEAD}(?:change|set|reword|rename)\s+(?:the )?(?P<n>.+?)\s+{_KINDS}\s+(?:on|in)\s+(?:the |my )?(?:white)?board\s+to\s+(?:say\s+)?(?P<t>.+)$", re.I)
 _MAP = r"(?:the |my )?(?P<m>.+?)\s+mind ?map"
-_NODE_UNDER = re.compile(rf"{_LEAD}add\s+(?:a |the )?(?:node|topic|branch)\s+(?:called |named )?(?P<t>.+?)\s+(?:under|below|beneath|to)\s+(?:the )?(?P<p>.+?)\s+(?:on|in)\s+{_MAP}$", re.I)
-_NODE_ROOT = re.compile(rf"{_LEAD}add\s+(?:a |the )?(?:node|topic|branch)\s+(?:called |named )?(?P<t>.+?)\s+(?:on|in|to)\s+{_MAP}$", re.I)
-_CROSS = re.compile(rf"{_LEAD}(?:cross-?link|link|connect)\s+(?:the )?(?P<a>.+?)\s+(?:to|with|and)\s+(?:the )?(?P<b>.+?)\s+(?:on|in)\s+{_MAP}$", re.I)
-_DIAGRAM = re.compile(rf"{_LEAD}draw\s+(?:me\s+)?(?:a |the )?(?:diagram|tree)\s+of\s+(?P<r>.+?)\s+(?:with|showing|from|made of)\s+(?P<k>.+?)(?:\s+{_ON})?$", re.I)
+_NODE_UNDER = re.compile(rf"{ACT_LEAD}add\s+(?:a |the )?(?:node|topic|branch)\s+(?:called |named )?(?P<t>.+?)\s+(?:under|below|beneath|to)\s+(?:the )?(?P<p>.+?)\s+(?:on|in)\s+{_MAP}$", re.I)
+_NODE_ROOT = re.compile(rf"{ACT_LEAD}add\s+(?:a |the )?(?:node|topic|branch)\s+(?:called |named )?(?P<t>.+?)\s+(?:on|in|to)\s+{_MAP}$", re.I)
+_CROSS = re.compile(rf"{ACT_LEAD}(?:cross-?link|link|connect)\s+(?:the )?(?P<a>.+?)\s+(?:to|with|and)\s+(?:the )?(?P<b>.+?)\s+(?:on|in)\s+{_MAP}$", re.I)
+_DIAGRAM = re.compile(rf"{ACT_LEAD}draw\s+(?:me\s+)?(?:a |the )?(?:diagram|tree)\s+of\s+(?P<r>.+?)\s+(?:with|showing|from|made of)\s+(?P<k>.+?)(?:\s+{_ON})?$", re.I)
 _DOCUMENT = re.compile(
-    rf"{_LEAD}(?:write|create|make|start|draft)\s+(?:me\s+)?(?:a |the )?(?:new )?(?:document|doc|report|essay|write-?up)\s+(?:called|named|titled|about|on)\s+(?P<t>[^:]+?)\s*:\s*(?P<b>.+)$", re.I)
+    rf"{ACT_LEAD}(?:write|create|make|start|draft)\s+(?:me\s+)?(?:a |the )?(?:new )?(?:document|doc|report|essay|write-?up)\s+(?:called|named|titled|about|on)\s+(?P<t>[^:]+?)\s*:\s*(?P<b>.+)$", re.I)
 _BLANK_DOCUMENT = re.compile(
-    rf"{_LEAD}(?:create|make|start|new)\s+(?:me\s+)?(?:a |an |the )?(?:new |blank |empty )*(?:document|doc)\s+(?:called|named|titled)\s+[\"“]?(?P<t>[^:\"”]+?)[\"”]?\W*$", re.I)
+    rf"{ACT_LEAD}(?:create|make|start|new)\s+(?:me\s+)?(?:a |an |the )?(?:new |blank |empty )*(?:document|doc)\s+(?:called|named|titled)\s+[\"“]?(?P<t>[^:\"”]+?)[\"”]?\W*$", re.I)
 #: A sheet (L-chat-1898, hub decision): a new document holding one blank three-column table.
 SHEET_TABLE = "| A | B | C |\n| --- | --- | --- |\n|  |  |  |\n"
 _SHEET = re.compile(
-    rf"{_LEAD}(?:create|make|start|new)\s+(?:me\s+)?(?:a |an |the )?(?:new |blank |empty )*(?:sheet|spreadsheet)(?:\s+(?:called|named|titled)\s+[\"“]?(?P<t>[^:\"”]+?)[\"”]?)?\W*$", re.I)
-_SKILL = re.compile(rf"{_LEAD}(?:save|make|create|add)\s+(?:me\s+)?(?:a |the )?(?:new )?skill\s+(?:called|named)\s+(?P<n>.+?)\s+(?:that|which|to)\s+(?P<p>.+)$", re.I)
-_CHECK = re.compile(rf"{_LEAD}(?:check|audit|re-?read)\s+what\s+(?:you|it|atlas)(?:['’]ve| have| has| had)?\s+learned$", re.I)
+    rf"{ACT_LEAD}(?:create|make|start|new)\s+(?:me\s+)?(?:a |an |the )?(?:new |blank |empty )*(?:sheet|spreadsheet)(?:\s+(?:called|named|titled)\s+[\"“]?(?P<t>[^:\"”]+?)[\"”]?)?\W*$", re.I)
+_SKILL = re.compile(rf"{ACT_LEAD}(?:save|make|create|add)\s+(?:me\s+)?(?:a |the )?(?:new )?skill\s+(?:called|named)\s+(?P<n>.+?)\s+(?:that|which|to)\s+(?P<p>.+)$", re.I)
+_CHECK = re.compile(rf"{ACT_LEAD}(?:check|audit|re-?read)\s+what\s+(?:you|it|atlas)(?:['’]ve| have| has| had)?\s+learned$", re.I)
 _STEP = 200
 _SPLIT = re.compile(r"\s*(?:,|;|\band\b)\s*", re.I)
 
@@ -172,7 +171,7 @@ def _data(row) -> dict:  # noqa: ANN001
 
 
 def _first_line(text: str) -> str:
-    line = next((ln.strip() for ln in (text or "").splitlines() if ln.strip()), "")
+    line = first_line.of(text)
     return line.lstrip("#").strip()[:80]
 
 
@@ -285,7 +284,7 @@ def _plan_restore(session: Session, parsed: dict, c: dict) -> dict:
 
 
 def plan(session: Session, parsed: dict, c: dict) -> dict:
-    """The line and card for one of `INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
+    """The line and card for one of `BOARD_INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
     intent = parsed["intent"]
     if intent == "board_restore":
         return _plan_restore(session, parsed, c)

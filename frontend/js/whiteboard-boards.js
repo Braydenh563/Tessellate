@@ -673,5 +673,31 @@
     return files.length;
   };
 
-  Object.assign(window, { wbPlaceNote, renderWbLibrary, fetchWhiteboardState, refreshBoardList, wbSyncBoardCount, renameCurrentBoard, wbNewUntitledBoard, createNewBoard });
+  //: A new board with `items` (the paste route's `{key, sketch}` and `{key, object}`) on it, opened and framed: what Quick
+  //: sketch hands over. The items are one step of the board's own Undo and Redo. False, and no board left, when they
+  //: did not all arrive (each failure has said so).
+  async function wbBoardWith(name, items) {
+    const before = window.wbLastCreatedBoard;
+    await wbCreateBlankBoard(name, "board");
+    const board = window.wbLastCreatedBoard;
+    if (!board || board === before) return false;
+    await openWhiteboardBoard(board.id);
+    const made = [];
+    for (let at = 0; at < items.length; at += 500) {
+      const some = items.slice(at, at + 500).map(({ key, sketch, object }) => ({ key, kind: sketch ? "sketch" : "object", payload: sketch || object }));
+      made.push(...(await wbCreateCopies(some, 0, 0)));
+    }
+    if (made.length < items.length) {
+      window.currentBoardId = null;
+      wbShowBoardsLanding();
+      await wbBinBoard(board.id, true);
+      return false;
+    }
+    wbPushDragUndo(made);
+    wbFrameBoardOnOpen();
+    wbScheduleRender();
+    return true;
+  }
+
+  Object.assign(window, { wbBoardWith, wbPlaceNote, renderWbLibrary, fetchWhiteboardState, refreshBoardList, wbSyncBoardCount, renameCurrentBoard, wbNewUntitledBoard, createNewBoard });
 })();

@@ -10,7 +10,7 @@
 // place is from where it settled.
 // Env: BASE, SIZES ("1280x720,1440x900,390x844"), KINDS ("atlas,me"),
 // TABS ("dashboard,notes"), HOLD (ms after settling, 15000), RELOAD (1).
-const { boot } = require('./lib.js');
+const { boot, watchMoves } = require('./lib.js');
 const SIZES = (process.env.SIZES || '1280x720,1440x900,390x844').split(',').map((s) => s.split('x').map(Number));
 const KINDS = (process.env.KINDS || 'atlas,me').split(',');
 const TABS = (process.env.TABS || 'dashboard,notes').split(',');
@@ -68,7 +68,7 @@ async function one(page, flick, from) {
     while ((nmb.flight || (nmb.thrown && !nmb.thrown.to)) && performance.now() - t0 < 10000) await new Promise((d) => setTimeout(d, 50));
     while (nmb.anim && nmb.anim.playState === 'running' && performance.now() - t0 < 14000) await new Promise((d) => setTimeout(d, 50));
     await new Promise((d) => setTimeout(d, 300));
-    const rest = nmb.thrown?.to || window.__moves[0]?.from;
+    const rest = nmb.thrown?.to || window.__moves[0]?.was;
     window.__settleT = performance.now();
     return { thrown: !!nmb.thrown, fate: nmb.thrown?.fate || (nmb.thrown ? '' : 'drop'), v: nmb.thrown?.v, rest, at: [Math.round(nmb.x), Math.round(nmb.y)], pose: nmb.pose, kind: nmb.spot?.kind || '' };
   });
@@ -102,16 +102,7 @@ async function job([w, h], kind, tab) {
     await page.evaluate((t) => revealTab(t), tab);
     await page.waitForTimeout(2500);
     // Every move after the flight, and who asked for it.
-    await page.evaluate(() => {
-      window.__moves = [];
-      const orig = nameMarkBuddyMoveTo;
-      // eslint-disable-next-line no-global-assign
-      nameMarkBuddyMoveTo = function (buddy, spot, instant) {
-        const stack = (new Error().stack || '').split('\n').slice(2, 6).map((l) => l.trim().replace(/^at /, '').replace(/\(?https?:\/\/[^/]+\/[^ )]*\/([^/ )]+?)(\?[^:]*)?:(\d+):\d+\)?/, '$1:$3')).join(' < ');
-        window.__moves.push({ t: performance.now(), kind: spot?.kind || '', x: Math.round(spot?.x ?? -1), y: Math.round(spot?.y ?? -1), from: [Math.round(nmb.x), Math.round(nmb.y)], stack });
-        return orig.call(this, buddy, spot, instant);
-      };
-    });
+    await watchMoves(page);
     const rows = [];
     if (DIRECT) {
       await page.evaluate(() => ensureModule('companionThrow'));

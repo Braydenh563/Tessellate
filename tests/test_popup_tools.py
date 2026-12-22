@@ -27,6 +27,10 @@ def _registry() -> list[dict]:
     tools = []
     for block in re.split(r"\n  \},?\n", body):
         fields = dict(re.findall(r'\b(id|name|keys|where|guide|group|about|keywords): "([^"]+)"', block))
+        #: A tool found through the palette says the palette's own key, whatever it is set to.
+        bound = re.search(r'get keys\(\) \{ return keysOr\("(\w+)"', block)
+        if bound:
+            fields["keys"] = bound.group(1)
         if fields:
             tools.append(fields)
     return tools

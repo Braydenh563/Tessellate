@@ -812,8 +812,12 @@ def test_a_field_is_deeper_than_a_track_in_both_themes():
     `rgba(31, 36, 48, 0.07)`. Light's field is now the deeper of the two, by
     alpha over the same ink, and deeper than every light palette's chip."""
     css = _stylesheet()
-    #: Light's tints are a share of the look's own ink, `color-mix(in srgb, var(--ink) 7%, transparent)`.
-    alpha = lambda v: float(re.search(r"var\(--ink\) ([0-9.]+)%, transparent\)$", v).group(1)) / 100  # noqa: E731
+
+    def alpha(value: str) -> float:
+        """A share of the look's own ink, or Classic's pinned `rgba()` (tests/test_theme_pins.py)."""
+        share = re.search(r"var\(--ink\) ([0-9.]+)%, transparent\)$", value)
+        return float(share.group(1)) / 100 if share else float(re.search(r",\s*([0-9.]+)\)$", value).group(1))
+
     # The first declaration of each is the light `:root` one (00-tokens-shell.css).
     light_field = re.search(r"--field-inset:\s*([^;]+);", css).group(1).strip()
     light_chip = re.search(r"--chip-bg:\s*([^;]+);", css).group(1).strip()
@@ -895,7 +899,7 @@ LITERAL_HEIGHTS = {
     "04-chat-dock-appearance.css": 18, "05-sidebars-themes.css": 27, "06-timeline-dialogs.css": 19,
     "07-whiteboard-misc.css": 28, "09-editor.css": 3, "board-lazy.css": 1,
     # 2026-12-22: the OCR workspace has its own sheet (library 29 to 24, ocr 0 to 2).
-    "library-lazy.css": 24, "ocr-lazy.css": 2, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
+    "library-lazy.css": 23, "image-edit-lazy.css": 1, "ocr-lazy.css": 2, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
     "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 19,
 }
 LITERAL_HEIGHT = re.compile(r"(?<![-\w])(?:min-|max-)?height:\s*[0-9.]+(?:rem|px)\s*[;}]")
@@ -1485,6 +1489,23 @@ def test_a_neutral_tint_is_a_share_of_the_looks_own_ink() -> None:
     from tests._css_paths import CSS_DIR
 
     text = _no_comments((CSS_DIR / "00-tokens-shell.css").read_text(encoding="utf-8"))
-    for name in ("border", "chip-bg", "row-hover-bg", "control-edge", "surface-2", "surface-3", "divider"):
+    # `--border` and `--chip-bg` are not here: every look sets its own, and Classic's are pinned (test_theme_pins.py).
+    for name in ("row-hover-bg", "surface-2", "surface-3", "divider", "field-inset", "ghost-btn-border"):
         first = re.search(rf"--{name}:\s*([^;]+);", text).group(1)
         assert first.startswith("color-mix(in srgb, var(--ink) "), (name, first)
+
+
+def test_every_native_control_takes_the_accent_from_the_page():
+    """Hub list 2026-12-22: 10 radios, sliders and ticks drew in the browser's blue; `accent-color` is inherited,
+    so it is set once on `html`."""
+    sheet = (FRONTEND_DIR / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
+    page = sheet[sheet.index("\nhtml {") :]
+    assert "accent-color: var(--accent);" in page[: page.index("}")]
+
+
+def test_goals_and_tasks_empty_states_leave_the_filled_button_to_the_dock():
+    """Hub list 2026-12-22: both blank pages showed New goal or New task filled twice, in the dock and under the words."""
+    goals = (FRONTEND_DIR / "js" / "goals-view.js").read_text(encoding="utf-8")
+    tasks = (FRONTEND_DIR / "js" / "tasks-view.js").read_text(encoding="utf-8")
+    assert 'add.className = "ghost small";' in goals
+    assert 'first.classList.add("accent")' not in tasks

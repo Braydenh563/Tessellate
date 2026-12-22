@@ -26,6 +26,7 @@ import threading
 import time
 from pathlib import Path
 
+from tessellate.core.picture_kinds import READABLE
 from tessellate.ai import presets
 from tessellate.ai.unreachable import server_unreachable
 from tessellate.ai.vision_ocr import cut_reading_loops
@@ -154,7 +155,7 @@ def describe_document(text: str, model_manager, ollama) -> str:
 #: Same raster-only restriction OCR uses (`ocr.OCR_SUFFIXES`), a vision
 #: model is handed the same file either would open, and a PDF needs the
 #: same page-rasterisation step neither of them has.
-CAPTION_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"})
+CAPTION_SUFFIXES = READABLE
 
 #: **A page of a document is not a photograph, and the prompt above assumes it
 #: is.** Reported directly: *"image captioning, how it is done and displayed

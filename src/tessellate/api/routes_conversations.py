@@ -17,7 +17,7 @@ from tessellate.api import bounds, conversation_drawn, paging
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.core import chat_view, deps, run_chat
+from tessellate.core import chat_view, deps, first_line, run_chat
 from tessellate.core.conversation_text import conversation_matches
 from tessellate.core.database import Conversation, like_escape, utcnow
 from tessellate.repo import conversations as conversations_repo
@@ -848,7 +848,7 @@ def _question_title(question: str) -> str:
 
 
 def _clean_title(raw: str) -> str | None:
-    text = (raw or "").strip().splitlines()[0] if (raw or "").strip() else ""
+    text = first_line.of(raw)
     text = text.strip().strip("\"'`*#").rstrip(".!,;:\\").strip()
     if not text or len(text) > 60 or len(text.split()) > 8:
         return None

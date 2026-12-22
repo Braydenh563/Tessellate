@@ -17,13 +17,15 @@ from pathlib import Path
 
 import pytest
 
-SRC = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "whiteboard-export.js").read_text(encoding="utf-8")
+JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
+SRC = (JS / "whiteboard-export.js").read_text(encoding="utf-8")
+LINKS = re.search(r"^const wikiLinks = \{.*?^\};\n", (JS / "shell-reminders.js").read_text(encoding="utf-8"), re.S | re.M).group(0)
 
 
 def _wrap_source():
     m = re.search(r"\n  function wbSvgWrapLines\(.*?\n  \}\n", SRC, re.S)
     assert m, "wbSvgWrapLines moved"
-    return m.group(0)
+    return LINKS + m.group(0)
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -42,7 +44,7 @@ def test_a_link_is_exported_as_its_words():
     script = _wrap_source() + "console.log(JSON.stringify(wbSvgWrapLines('Ask [[@Sam Lee#3|@Sam Lee]] and [[Budget]]', 400)));"
     lines = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
     assert lines == ["Ask @Sam Lee and Budget"]
-    assert "wbRunChars(String(text).replace(" in SRC
+    assert "wbRunChars(wikiLinks.words(String(text)))" in SRC
 
 
 def test_the_topic_label_wraps_at_its_own_size():

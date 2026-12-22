@@ -11,6 +11,7 @@ from typing import Annotated
 
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, StringConstraints, field_validator
+from starlette.formparsers import MultiPartParser
 
 class NulFree(BaseModel):
     """A body whose `title` and `content` hold no NUL: one stored there truncates exports and search at that
@@ -40,8 +41,6 @@ def name_of(max_length: int):
 HISTORY_MAX_TURNS = 40
 #: One side of one turn. An answer can be long; 600 MB of them cannot be a chat.
 TURN_TEXT_MAX = 50_000
-#: A meeting transcript handed to the summariser: ten hours of speech.
-TRANSCRIPT_MAX = 600_000
 
 #: Steps in one batch undo (a change to several notes or board items).
 BATCH_STEPS_MAX = 200
@@ -50,6 +49,10 @@ BATCH_STEPS_MAX = 200
 FILE_TEXT_MAX = 50 * 1024 * 1024
 #: The same file as base64 (4 characters for every 3 bytes) for the save route.
 FILE_BASE64_MAX = FILE_TEXT_MAX * 4 // 3 + 4
+#: The form parser spills an upload over 1 MB to the system's temp folder, plain, before any route sees it: a
+#: private note's picture was on disk unsealed for the length of the request (L-general-3340). It stays in
+#: memory up to the upload cap; a larger one (a restored backup) still spills.
+MultiPartParser.spool_max_size = FILE_TEXT_MAX + 1
 #: A persona, response mode, tool or skill-input name or value.
 LABEL_MAX = 80
 

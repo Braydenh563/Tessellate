@@ -14,6 +14,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock
 from tessellate.core.database import EmbeddingRecord, Entry, EntryLink
 
 #: Notes this old only: a note from this week is not forgotten.
@@ -28,9 +29,8 @@ POOL = 400
 TOP = 5
 
 
-def _naive(entry: Entry) -> datetime:
-    """The note's creation time without a zone, so stored and pinned clocks compare."""
-    return entry.created_at.replace(tzinfo=None)
+def _made(entry: Entry) -> datetime:
+    return clock.naive_utc(entry.created_at)
 
 
 def _candidates(session: Session, today: date) -> tuple[list[Entry], dict[int, bytes]]:
@@ -71,7 +71,7 @@ def _pairs(session: Session, entries: list[Entry], blobs: dict[int, bytes], skip
     for i in range(len(entries)):
         for j in range(i + 1, len(entries)):
             key = tuple(sorted((entries[i].id, entries[j].id)))
-            apart = abs((_naive(entries[i]) - _naive(entries[j])).days) >= MIN_GAP_DAYS
+            apart = abs((_made(entries[i]) - _made(entries[j])).days) >= MIN_GAP_DAYS
             if sims[i, j] >= MIN_SIMILARITY and apart and key not in linked and key not in skip:
                 found.append((float(sims[i, j]), i, j))
     return found
@@ -89,5 +89,5 @@ def pick(session: Session, today: date, skip: frozenset[tuple[int, int]] = froze
     best = found[:TOP]
     seed = int(hashlib.sha256(today.isoformat().encode()).hexdigest(), 16)
     sim, i, j = best[seed % len(best)]
-    older, newer = sorted((entries[i], entries[j]), key=_naive)
+    older, newer = sorted((entries[i], entries[j]), key=_made)
     return older, newer, sim

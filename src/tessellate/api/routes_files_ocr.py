@@ -18,16 +18,18 @@ import time
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, computed_field
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.ai import captioning, vision_ocr
 from tessellate.ai.ollama_client import OllamaError
+from tessellate.api import reading_sureness
 from tessellate.api.downloads import unsealed
 from tessellate.core import activity, deps, ocr, pdfpages, reading_bin
 from tessellate.core.deps import get_session
 from tessellate.core.last_answer import LastAnswer
+from tessellate.entry import private_files
 from tessellate.repo import page_reads as page_reads_repo
 
 logger = logging.getLogger(__name__)
@@ -142,19 +144,11 @@ class OcrRegionsOut(BaseModel):
     #: been read at all. The reader is told which, because a block list without
     #: boxes and a page of measured rectangles answer different questions and
     #: the UI draws them differently.
-    #:
-    #: "stored-text" is the retired third value: it meant "one region covering
-    #: the whole page", which was a fallback that told you nothing about
-    #: structure and existed only because splitting the reading had not been
-    #: tried. Nothing emits it now.
     source: str
     message: str = ""
     #: The reader's words, when the page's text was corrected as a whole; "" when it was not.
     original: str = ""
-    #: How many pages this file has, when it is a document the workspace can
-    #: page through (a PDF). 1 for an image, one page, no rail. The page rail
-    #: is built from this rather than from a second request, because the
-    #: workspace needs the count before it can draw anything at all.
+    #: How many pages this file has: 1 for an image. The page rail is built from it.
     pages: int = 1
     #: Which page (0-based) these regions were read from. Echoed rather than
     #: assumed: `page` is clamped into range server-side, so a workspace that
@@ -169,6 +163,12 @@ class OcrRegionsOut(BaseModel):
     #: workspace lists the other beside them, so the two views agree. Empty
     #: for a PDF, whose readings are per page (`PageRead`).
     readings: list[OcrStoredReadingOut] = []
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def sure(self) -> float | None:
+        """How sure the optical reader was of this page (reading_sureness.py)."""
+        return reading_sureness.of(self.source, [r.model_dump() for r in self.regions])
 
 
 #: **Reading a PDF page is rasterise-then-read, not a second OCR engine.**
@@ -330,9 +330,9 @@ def _remember_regions(key: tuple[str, int] | None, page: int, out: OcrRegionsOut
     try:
         body = out.model_dump(exclude={"pages", "page"})
         with deps.get_db().session() as session:
-            #: A page looked at but never read is a real state: the row carries
-            #: the regions and an empty `text`, which is what keeps "N pages
-            #: read" honest. See `PageRead.regions`.
+            #: Every word of a private file, in a column that is not sealed: only a person's own correction is kept.
+            if out.source == "tesseract" and private_files.is_sealed(session, kind, source_id):
+                return
             row = page_reads_repo.find_or_add(session, kind, source_id, page)
             row.regions = json.dumps(body)
             session.commit()
@@ -802,7 +802,7 @@ def _vision_read_page(path: Path, index: int, reader: str = "vision") -> OcrPage
 #: stored readings and every older caller say it; `"rapidocr"` reads with
 #: RapidOCR even when Tesseract is ready, and is refused when it is missing.
 READERS = ("vision", "ocr", "tesseract", "rapidocr")
-LOCAL_READERS = ("tesseract", "rapidocr")
+LOCAL_READERS = ocr.LOCAL_ENGINES
 
 
 def _checked_reader(reader: str) -> str:

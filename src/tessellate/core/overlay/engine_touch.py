@@ -1,64 +1,99 @@
-"""How the figure meets a surface (E6): a landing on the feet comes down soft, in a stumble or in a roll, and a wall it
-touches presses it flat for a moment (audit-1028 K24 layering: its own mixin, so `engine_flight.py` does not grow).
+"""How the figure meets a surface (E6): a landing on the feet comes down soft or in a stumble, and a wall it touches
+presses it flat for a moment (audit-1028 K24 layering: its own mixin, so `engine_flight.py` does not grow).
 
-`TouchMixin` holds the touch of a landing (`_touch_down`, the roll, the squash `_touch_pose` draws), the turn upright a
-landing on the feet makes (`_feet_begin`, `_feet_step`, moved whole from `engine_flight.py`) and the wall squash
-(`_edge_touch`, `_edge_squash`). It reads only `engine_consts` and `landing`."""
+`TouchMixin` holds the drawn body's box while it is thrown (`_body_box`, `_pose_floor`: where it meets the floor), the one
+eased turn a body makes on the floor (`_turn_to`, `_turn_step`), the touch of a landing (`_touch_down`, the squash
+`_touch_pose` draws) and the wall squash (`_edge_touch`, `_edge_squash`)."""
 
 from __future__ import annotations
 
 import math
 
 from . import landing as ld
-from .engine_consts import LAND_FOR
+from .engine_consts import CARRY_STAGES, LAND_FOR, SPIN_STEPS, Monitor
+
+#: As good as there (rad): under it the snap to the held pose is under a degree (review of 1683).
+UPRIGHT = 0.012
 
 
 class TouchMixin:
-    #: How the last landing on the feet came down: `(touch, at, hold seconds, direction)` or None; the roll under way
-    #: `(start angle, start rate, direction, seconds in)` or None; the last wall touch `(at, side, strength 0..1)`.
-    #: Class defaults: the engine's `__init__` is not the place.
+    #: How the last landing on the feet came down: `(touch, at, hold seconds, direction)` or None; the turn under way on
+    #: the floor or in the hand `(goal, offset from it, rate, how long, seconds in)` or None; the last wall touch
+    #: `(at, side, strength 0..1)`. Class defaults: the engine's `__init__` is not the place.
     touched: tuple[str, float, float, int] | None = None
-    roll: tuple[float, float, int, float] | None = None
+    turning: tuple[float, float, float, float, float] | None = None
     edge: tuple[float, int, float] | None = None
 
-    def _feet_begin(self) -> None:
-        """The first floor contact of a body that comes down on its feet: from here its turn is one eased move (a cubic
-        Hermite from the angle and rate now to upright and still, `landing.FEET_FOR` s). A spring stiff enough to be upright
-        in that time changed the rate by up to 3 rad/s a tick; the move changes it by 0.14 (INBOX 1683 v)."""
-        if self.feet_from is None:
-            self.feet_from, self.feet_s = (ld.wrap(self.angle), self.omega + self.kick), 0.0
-            self.kick = 0.0
+    def _body_box(self) -> tuple[float, ...]:
+        """The drawn box of a thrown figure as it is turned now, from the engine's x and y: between the two nearest of the
+        turned pictures' boxes. The floor and the walls are met by this, not by the tallest picture of the tumble."""
+        if self.laid:
+            return self._ride_box("held")
+        at = (self.angle + self.wob) / (ld.TAU / SPIN_STEPS)
+        k = math.floor(at)
+        near, after = (self._ride_box(f"spin{(k + i) % SPIN_STEPS}") for i in (0, 1))
+        return tuple(a + (b - a) * (at - k) for a, b in zip(near, after, strict=True))
 
-    def _feet_step(self, dt: float) -> None:
-        a0, w0 = self.feet_from or (0.0, 0.0)
-        self.feet_s += dt
-        self.angle, self.omega = ld.hermite(a0, w0, self.feet_s)
-        if self.feet_s >= ld.FEET_FOR:
-            self.angle = self.omega = 0.0
+    def _pose_floor(self, m: Monitor) -> float:
+        """The engine's y with the lowest drawn point of the body on the line it rests on."""
+        return self.ground_y(m) + self.size[1] - self._body_box()[3]
+
+    def _turn_to(self, goal: float, secs: float) -> None:
+        """One eased move from the angle and rate now to `goal` and still, the short way round (`landing.hermite`). It only
+        ever closes on the goal: the part of the turn the other way ends at the touch (`landing.toward`)."""
+        off = ld.wrap(self.angle - goal)
+        rate, self.omega, self.kick = self.omega + self.kick, 0.0, 0.0
+        if abs(off) < UPRIGHT:  # there already: down at once, no wait for a turn
+            return
+        secs *= min(1.0, abs(off) / ld.SMALL_TURN)
+        self.turning = (self.angle - off, off, ld.toward(off, rate, secs), secs, 0.0)
+
+    def _turn_step(self, dt: float) -> None:
+        """A tick of that move. On the floor the body turns about the point it stands on, not about its middle: the middle
+        goes the way it turns by its height over that point."""
+        goal, off, rate, secs, s = self.turning
+        s, was = s + dt, self.angle
+        left, self.omega = ld.hermite(off, rate, s, secs)
+        self.angle = goal + left
+        self.turning = (goal, off, rate, secs, s) if s < secs else None
+        if self.grounded:
+            self.x += (self.angle - was) * (self._body_box()[3] - self._dy("held") - self.size[1] / 2)
+
+    def _tilted(self) -> bool:
+        """Turned over in the hand: caught mid-tumble and not upright yet, or carried by its feet."""
+        return self.state in ("held", "pressed") and abs(ld.wrap(self.angle)) >= UPRIGHT
+
+    def _catch(self) -> None:
+        """Taken hold of: a body caught mid-tumble keeps the angle it is drawn at and turns upright in the hand
+        (`_carry_tick`), where it used to jump upright in one draw. Every other press starts upright."""
+        flying = self.state == "fly" and not self.laid
+        self.angle, self.wob, self.turning = (ld.wrap(self.angle + self.wob) if flying else 0.0), 0.0, None
+        if not flying:
+            self.omega = self.kick = 0.0
+            return
+        self.grounded, self.wall, self.edge = False, 0, None
+        if self.wrapping is not None:  # half out of a side: whole again in the hand
+            self.wrapping, self.peek_edge, self.sink = None, None, 0.0
+        self._turn_to(0.0, ld.CATCH_FOR)
+        self._keep_on_screen()
+
+    def _carry_tick(self, now: float, dt: float) -> None:
+        """In the hand: a caught tumble turns upright, inside the screen. A carry that goes on: after `CARRY_STAGES[0]` s
+        it kicks its legs, then crosses its arms, then sighs (INBOX 1696 kk). Everything resets with the drop."""
+        if self.turning is not None and self.state in ("held", "pressed"):
+            self._turn_step(dt)
+            self._keep_on_screen()
+        if self.state != "held" or self.carry_since is None:
+            self.carry_since, self.carry_stage = None, ""
+            return
+        held = now - self.carry_since
+        self.carry_stage = next((n for at, n in reversed(CARRY_STAGES) if held >= at), "")
 
     def _touch_down(self, now: float) -> None:
-        """A landing on the feet comes down soft, in a stumble or in a roll by the speed it meets the floor at
-        (`landing.touch`). A roll is one eased forward turn that takes the impact (it keeps the way it was going, at
-        least `ROLL_SPEED_MIN`); the others turn upright as before."""
+        """A landing on the feet comes down soft or in a stumble by the speed it meets the floor at (`landing.touch`)."""
         kind = ld.touch(abs(self.vy), self._scale())
         direction = (1 if self.vx >= 0 else -1) if abs(self.vx) > 1.0 else (1 if self.facing >= 0 else -1)
         self.touched = (kind, now, LAND_FOR * ld.TOUCHES[kind][1], direction)
-        if kind == "roll":
-            self.roll = (ld.wrap(self.angle), self.omega + self.kick, direction, 0.0)
-            self.kick = 0.0
-            self.vx = direction * max(abs(self.vx), ld.ROLL_SPEED_MIN * self._scale())
-        else:
-            self._feet_begin()  # a wall bounce's unpaid kick is dropped there: the floor turns it upright, not further
-
-    def _roll_step(self, dt: float) -> None:
-        a0, w0, direction, s = self.roll or (0.0, 0.0, 1, 0.0)
-        s += dt
-        self.angle, self.omega = ld.roll_turn(a0, w0, direction, s)
-        if s >= ld.ROLL_FOR:
-            self.angle = self.omega = 0.0
-            self.roll = None
-        else:
-            self.roll = (a0, w0, direction, s)
 
     def _floor_friction(self) -> float:
         """The floor's grip on a body sliding in: a lying one skids, a standing one by its touch."""
@@ -66,16 +101,22 @@ class TouchMixin:
             return ld.SKID_K
         return ld.TOUCHES[self.touched[0]][3] if self.touched else ld.STUMBLE_K
 
+    def _settle(self, now: float) -> None:
+        """On its feet on the floor: a floater's settle is a small squash (`_ground_pose`), then the stand; a walker lands."""
+        self.settled_now = True
+        if self.gait == "float":
+            self.squash_at = now
+        self._enter("stand" if self.gait == "float" else "land", now)
+
     def _touch_hold(self, now: float) -> None:
         """The hold of the landing's touch, from the moment it settles."""
-        if self.touched:
+        if self.touched and self.state == "land":
             self.state_until = now + self.touched[2]
             self.touched = (self.touched[0], now, self.touched[2], self.touched[3])
 
     def _fall_touch(self, now: float, speed: float) -> None:
-        """A step off a ledge touches down too, but never rolls: it has no spin to roll out of."""
+        """A step off a ledge touches down too."""
         kind = ld.touch(speed, self._scale())
-        kind = "stumble" if kind == "roll" else kind
         hold = LAND_FOR * ld.TOUCHES[kind][1]
         self.state_until, self.touched = now + hold, (kind, now, hold, self.facing)
 

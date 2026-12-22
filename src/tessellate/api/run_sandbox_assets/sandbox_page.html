@@ -103,7 +103,7 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
     // "the top level ended" from "nothing is left to run" (INBOX 736).
     var timers = "(function(){var n=0,done=false,live=new Set(),sT=setTimeout,cT=clearTimeout,sI=setInterval,cI=clearInterval;" +
       "function end(h){if(live.delete(h)&&--n===0&&done){self.__mmFlush();postMessage({t:'idle'})}}" +
-      "self.setTimeout=function(f,ms){var a=[].slice.call(arguments,2),h=sT(function(){end(h);typeof f==='function'?f.apply(null,a):0},ms);live.add(h);n++;return h};" +
+      "self.setTimeout=function(f,ms){var a=[].slice.call(arguments,2),h=sT(function(){try{typeof f==='function'?f.apply(null,a):0}finally{end(h)}},ms);live.add(h);n++;return h};" +
       "self.clearTimeout=function(h){cT(h);end(h)};" +
       "self.setInterval=function(){var h=sI.apply(null,arguments);live.add(h);n++;return h};" +
       "self.clearInterval=function(h){cI(h);end(h)};" +

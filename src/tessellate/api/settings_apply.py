@@ -17,7 +17,7 @@ from pathlib import Path
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from tessellate.api.routes_categories import CATEGORY_PALETTE_KEYS
+from tessellate.api.schemas import NOTE_COLOURS
 from tessellate.core import backup, deps
 from tessellate.core.validation_copy import preference_label, preference_value
 from tessellate.entry import manager
@@ -58,7 +58,7 @@ def _validated_quick_access(value: object) -> list[str]:
 #: The keys a tile's highlight may be: the category swatches (one palette for
 #: every colour a person picks), the theme's accent, and an explicit "none"
 #: (which is how the first tile turns its default accent off).
-QUICK_TINT_KEYS = frozenset(("accent", "none")) | frozenset(CATEGORY_PALETTE_KEYS)
+QUICK_TINT_KEYS = frozenset(("accent", "none")) | frozenset(NOTE_COLOURS)
 
 
 def _validated_quick_tints(value: object) -> dict[str, str]:

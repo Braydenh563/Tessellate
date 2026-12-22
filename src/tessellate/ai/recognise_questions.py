@@ -17,16 +17,15 @@ from tessellate.ai.recognise_windows import (
     NUMBER_WORD_PATTERN,
     number_word_value,
     _DAY_MONTH,
-    _ISO_DATE,
     _LATELY,
     _MONTH_DAY,
     _MONTHS,
     _NUMBERS,
-    _WEEKDAYS,
     _amount,
 )
 from tessellate.core.text_memo import lru
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import ISO_DATE, WEEKDAYS_LOWER, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS
 
 # --- a window in the past (AGENT_SKILLS_REFORM, the audit of computed arguments) ---
 #
@@ -91,9 +90,9 @@ def days_since(phrase: str, now: datetime) -> int | None:
     if found:
         amount = _count(found.group(1))
         return None if amount is None else _span_days(amount, found.group(2), today)
-    found = re.fullmatch(r"(?:last\s+)?(" + "|".join(_WEEKDAYS) + r")", text)
+    found = re.fullmatch(r"(?:last\s+)?(" + "|".join(WEEKDAY_NUMBERS) + r")", text)
     if found:
-        back = (today.weekday() - _WEEKDAYS[found.group(1)]) % 7
+        back = (today.weekday() - WEEKDAY_NUMBERS[found.group(1)]) % 7
         return back or 7
     return _days_since_date(text, today)
 
@@ -116,7 +115,7 @@ def _fixed_windows(today: date) -> dict[str, int]:
 
 def _days_since_date(text: str, today: date) -> int | None:
     """Days back for an ISO date or a day and month ("1 September", "september 1")."""
-    found = _ISO_DATE.fullmatch(text)
+    found = ISO_DATE.fullmatch(text)
     if found:
         try:
             day = date(*(int(g) for g in found.groups()))
@@ -300,7 +299,7 @@ def says_past(text: str) -> bool:
 #: Day and month names that are always names. "march" and "may" are left out:
 #: they are as often a verb as a date.
 _CAPITAL_NAMES = lazy_compile(
-    r"(?<![\w'])(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|april|june|july|august|"
+    r"(?<![\w'])(?:" + WEEKDAY_ALT_LOWER + r"|january|february|april|june|july|august|"
     r"september|october|november|december)(?![\w'])"
 )
 
@@ -528,8 +527,8 @@ def day_offset(text: str, today: date) -> dict | None:
 
 # --- round 9 readers (c11): the event window at the end of a question, and a distance --------------------------------
 
-_WINDOW_DAYS = frozenset({"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"})
-_WEEKDAY_WINDOW = r"(?:(?:on|this) )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
+_WINDOW_DAYS = frozenset(WEEKDAYS_LOWER)
+_WEEKDAY_WINDOW = r"(?:(?:on|this) )?(?:" + WEEKDAY_ALT_LOWER + r")"
 _EVENT_WINDOW_WORDS = rf"this week|next week|this weekend|next weekend|this month|next month|today|tomorrow|tonight|{_WEEKDAY_WINDOW}"
 #: Both read text whose whitespace is already one space each (the callers join `split()`), so every gap is a single
 #: literal space: no quantified whitespace for a long run to backtrack through (CodeQL polynomial regex).
@@ -670,9 +669,6 @@ def stats_is_subject(text: str) -> bool:
 
 # --- a part of the day asked about ("am I free tomorrow evening") ---
 _DAY_PART = lazy_compile(r"\b(morning|afternoon|evening|night|tonight)\b", re.I)
-_CLOCK_TIME = lazy_compile(r"\b(\d{1,2})(?::(\d\d))?\s?(am|pm)\b", re.I)
-#: Hours (24-hour, night runs past midnight) each part of the day covers.
-_PART_HOURS = {"morning": (5, 12), "afternoon": (12, 17), "evening": (17, 22), "night": (18, 29), "tonight": (18, 29)}
 
 
 def day_part(text: str) -> str:
@@ -689,13 +685,3 @@ def part_of_a_day(text: str) -> str:
     """The part of a named day a question asks about ("tomorrow morning"), "" for none."""
     found = _PART_AFTER_DAY.search(text or "")
     return "" if not found else (found.group(1) or "night").lower()
-
-
-def in_day_part(text: str, part: str) -> bool:
-    """Whether a line's clock time falls in `part`; a line with no clock time could be any, so it counts."""
-    clock = _CLOCK_TIME.search(text)
-    if clock is None:
-        return True
-    hour = int(clock.group(1)) % 12 + (12 if clock.group(3).lower() == "pm" else 0)
-    low, high = _PART_HOURS[part]
-    return low <= hour < high or low <= hour + 24 < high

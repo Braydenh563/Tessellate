@@ -68,7 +68,7 @@ onSurface("library", () => {
       `Delete ${nounCount(chosen.length, "item")}?\n\n` +
         (permanent
           ? `${permanent} of them ${permanent === 1 ? "is" : "are"} already in the bin and will be destroyed permanently.`
-          : "Notes and documents go to the bin; chats are deleted for good.")
+          : "Notes and documents go to the bin; files, pictures and chats leave the Library, and Undo brings them back.")
     );
     if (!ok) return;
     // Same fix as library-bulk-restore just above: a per-item failure used to
@@ -88,8 +88,8 @@ onSurface("library", () => {
               ? [`/documents/${item.id}`, "DELETE"]
               : item.kind === "chat"
                 ? [`/conversations/${item.id}`, "DELETE"]
-                : item.kind === "file"
-                  ? [`/files/${item.id}`, "DELETE"]
+                : item.kind === "file" || item.kind === "image"
+                  ? [libraryActions.door(item).del, "DELETE"]
                   : null;
       if (!route) continue;
       try {
@@ -99,6 +99,7 @@ onSurface("library", () => {
         if (item.kind === "note") comeBack.push({ route, back: [`/entries/${item.id}/restore`, "POST"] });
         else if (libraryIsDoc(item.kind)) comeBack.push({ route, back: [`/documents/${item.id}/restore`, "POST"] });
         else if (item.kind === "chat" && answer?.restore) comeBack.push({ route, chat: answer.restore });
+        else if (answer?.undo_token) comeBack.push({ route, token: answer.undo_token, door: libraryActions.door(item) });
       } catch {
         // counted below
       }
@@ -110,6 +111,7 @@ onSurface("library", () => {
         async () => {
           for (const c of live) {
             if (c.chat) await apiJson("/conversations/restore", { method: "POST", body: JSON.stringify(c.chat) });
+            else if (c.token) await apiJson(c.door.restore, { method: "POST", body: JSON.stringify({ token: c.token }) });
             else await apiJson(c.back[0], { method: c.back[1] });
           }
           await Promise.all([loadLibrary(), loadEntries()]);
@@ -118,6 +120,7 @@ onSurface("library", () => {
           for (const c of live) {
             const answer = await apiJson(c.route[0], { method: c.route[1] });
             if (c.chat && answer?.restore) c.chat = answer.restore;
+            if (c.token) c.token = answer?.undo_token;
           }
           await Promise.all([loadLibrary(), loadEntries()]);
         }
@@ -276,12 +279,8 @@ const LIBRARY_CREATE_BY_KIND = {
   // `accept` (see `setLibraryMediaKind`).
   file: {
     label: "ph:upload-simple Upload a file",
-    run: () => {
-      document
-        .querySelector('#library-subtabs button[data-media-kind="files"]')
-        ?.click();
-      $("library-images-upload-input")?.click();
-    },
+    //: Picked first, then the tab that holds it opens: Files took no picture, and a picture is never under it.
+    run: () => addLibraryFiles.pick(),
   },
 };
 
@@ -351,26 +350,18 @@ function openLibraryCreatePicker() {
   list.className = "rich-picker-list library-create-list";
   list.setAttribute("role", "list");
 
-  const returnFocus = document.activeElement;
-  const close = () => {
-    document.removeEventListener("keydown", onKey, true);
-    overlay.remove();
-    returnFocus?.focus?.();
-  };
-  const onKey = (event) => {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      close();
-      return;
-    }
+  const { close, open } = dialogLife(overlay, undefined, {
     //: Up and Down walk the kinds (R6.6); Enter then makes the one in focus, not the first.
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (!step) return;
-    const rows = [field, ...list.querySelectorAll("button")];
-    event.preventDefault();
-    event.stopPropagation();
-    rows[(Math.max(0, rows.indexOf(document.activeElement)) + step + rows.length) % rows.length]?.focus();
-  };
+    keys: (event) => {
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (!step) return false;
+      const rows = [field, ...list.querySelectorAll("button")];
+      event.preventDefault();
+      event.stopPropagation();
+      rows[(Math.max(0, rows.indexOf(document.activeElement)) + step + rows.length) % rows.length]?.focus();
+      return true;
+    },
+  });
 
   for (const kind of LIBRARY_CREATE_ORDER) {
     const entry = LIBRARY_CREATE_BY_KIND[kind];
@@ -411,9 +402,7 @@ function openLibraryCreatePicker() {
 
   card.append(head, text, quick, list);
   overlay.appendChild(card);
-  wireBackdropClose(overlay, () => close());
-  document.addEventListener("keydown", onKey, true);
-  document.body.appendChild(overlay);
+  open();
   list.querySelector("button")?.focus();
 }
 

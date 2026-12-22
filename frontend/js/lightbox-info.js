@@ -28,6 +28,11 @@
     el.classList.toggle("hidden", !words);
   }
 
+  //: The reader's own confidence, as the page reader says it (library-ocr-text.js), and under `OCR_SURE` there, what to
+  //: do about it (L-general-3346: text it was 40% sure of was shown with no word).
+  const UNSURE = 60;
+  const sureWords = (sure) => (sure == null ? "" : ` · ${Math.round(sure)}% sure`);
+
   const infoDate = (iso) => {
     const when = new Date(iso || "");
     return Number.isNaN(when.valueOf()) ? "" : when.toLocaleDateString(undefined, { dateStyle: "medium" });
@@ -100,6 +105,8 @@
     const reading = infoPart("Text");
     lb.infoText = infoLine("lightbox-text");
     const infoByline = infoLine("lightbox-byline");
+    const unsure = infoLine("notice notice-warn lightbox-unsure hidden");
+    unsure.setAttribute("role", "note");
     //: The second reader's answer to the same question, under the first one's: see `lightboxReadingsFor`.
     const infoAltText = infoLine("lightbox-text lightbox-alt-text");
     const infoAltByline = infoLine("lightbox-byline");
@@ -134,43 +141,57 @@
     //: The install offer belongs to the text it would read, so it lives in this block (extra-notice.js mounts in it).
     const offer = infoLine("lightbox-offer", "div");
     lb.readWithAiBtn = lb.actionBtn("ph:sparkle Read text with AI", "Read this text with a vision model", () => (lb.docPageCount ? lb.readWithAi() : lb.jobs(lb.items[lb.index]).vision()), reading.part);
-    lb.readWithAiBtn.before(lb.infoText, bylineRow(infoByline, infoTextDelete), infoAltText, bylineRow(infoAltByline, infoAltDelete), unread, offer);
+    lb.readWithAiBtn.before(unsure, lb.infoText, bylineRow(infoByline, infoTextDelete), infoAltText, bylineRow(infoAltByline, infoAltDelete), unread, offer);
     lb.info.append(lb.infoFacts, pages.part, caption.part, reading.part);
-    return { pages, caption, reading, infoCaption, infoCaptionByline, describeBtn, infoByline, infoAltText, infoAltByline, infoTextDelete, infoAltDelete, besideBtn, copyTextBtn, unread, offer };
+    return { pages, caption, reading, infoCaption, infoCaptionByline, describeBtn, infoByline, infoAltText, infoAltByline, infoTextDelete, infoAltDelete, besideBtn, copyTextBtn, unread, unsure, offer };
+  }
+
+  //: **For a document, the panel is about the page on screen** (Phase 7.3): the file's values are one caption and one
+  //: joined reading for the whole PDF. A page with neither falls back to the file's own.
+  function shownReading(lb, item) {
+    const row = lb.docPageCount ? lb.docPageRows.get(lb.docPage) : null;
+    const page = `Page ${lb.docPage + 1}`;
+    if (row && (row.text || row.caption)) {
+      return {
+        perPage: true,
+        caption: row.caption,
+        captionByline: row.caption_model ? `Figures on ${page.toLowerCase()}, described by ${shortModelName(row.caption_model)}` : "",
+        text: row.text,
+        sure: row.sure,
+        byline: row.model ? `${page}, read by ${shortModelName(row.model)}` : row.text ? page : "",
+        alt: "",
+      };
+    }
+    //: A document that is its own text (a Word file, a note's Markdown) is read in the stage, not a second time here.
+    const own = !lb.docPageCount && !lb.doc.classList.contains("hidden");
+    return {
+      perPage: false,
+      caption: (item.caption || "").trim(),
+      captionByline: item.captionByline || "",
+      text: own ? "" : (item.text || "").trim(),
+      byline: item.byline || "",
+      sure: item.textSource === "tesseract" ? item.sure : null,
+      alt: own ? "" : (item.altText || "").trim(),
+    };
+  }
+
+  //: The text is stored as a picture arrives, how sure the reader was only once its regions are read (the page
+  //: reader's own ask, kept from then on). So a picture looked at for a moment with the panel open asks for them.
+  async function askSure(lb, item, source, id) {
+    const here = () => lb.overlay.isConnected && lb.lightboxInfoItem === item;
+    const reads = [item.textSource, item.altSource].includes("tesseract") && item.sure == null;
+    if (!reads || !lb.infoWanted || lb.docPageCount || modelStatus?.tesseract_available === false) return;
+    await new Promise((done) => setTimeout(done, 1200));
+    if (!here()) return;
+    item.sure = (await apiJson(`/${source === "upload" ? "media" : "files"}/${id}/ocr-regions`, { silent: true }).catch(() => null))?.sure ?? null;
+    if (here() && item.sure != null) lb.renderInfo(item, true);
   }
 
   function lightboxInfo(lb) {
-    const { pages, caption, reading, infoCaption, infoCaptionByline, describeBtn, infoByline, infoAltText, infoAltByline, infoTextDelete, infoAltDelete, besideBtn, copyTextBtn, unread, offer } = infoPanel(lb);
+    const { pages, caption, reading, infoCaption, infoCaptionByline, describeBtn, infoByline, infoAltText, infoAltByline, infoTextDelete, infoAltDelete, besideBtn, copyTextBtn, unread, unsure, offer } = infoPanel(lb);
 
     //: Which item the panel was last drawn for, so a page change can redraw it.
     lb.lightboxInfoItem = null;
-
-    //: **For a document, the panel is about the page on screen** (Phase 7.3): the file's values are one caption and one
-    //: joined reading for the whole PDF. A page with neither falls back to the file's own.
-    function shownReading(item) {
-      const row = lb.docPageCount ? lb.docPageRows.get(lb.docPage) : null;
-      const page = `Page ${lb.docPage + 1}`;
-      if (row && (row.text || row.caption)) {
-        return {
-          perPage: true,
-          caption: row.caption,
-          captionByline: row.caption_model ? `Figures on ${page.toLowerCase()}, described by ${shortModelName(row.caption_model)}` : "",
-          text: row.text,
-          byline: row.model ? `${page}, read by ${shortModelName(row.model)}` : row.text ? page : "",
-          alt: "",
-        };
-      }
-      //: A document that is its own text (a Word file, a note's Markdown) is read in the stage, not a second time here.
-      const own = !lb.docPageCount && !lb.doc.classList.contains("hidden");
-      return {
-        perPage: false,
-        caption: (item.caption || "").trim(),
-        captionByline: item.captionByline || "",
-        text: own ? "" : (item.text || "").trim(),
-        byline: item.byline || "",
-        alt: own ? "" : (item.altText || "").trim(),
-      };
-    }
 
     function renderCaption(item, shown, canAsk) {
       say(infoCaption, shown.caption);
@@ -180,12 +201,20 @@
       caption.part.classList.toggle("hidden", !shown.caption && !offered);
     }
 
+    //: Both bylines, with how sure the reader was, and the warning when it was not.
+    function renderSure(item, shown) {
+      say(infoByline, shown.text && shown.byline && shown.byline + sureWords(shown.sure));
+      say(infoAltByline, shown.alt && item.altByline && item.altByline + sureWords(item.altSource === "tesseract" ? item.sure : null));
+      const low = Boolean(shown.text) && shown.sure != null && shown.sure < UNSURE;
+      if (low) setLabel(unsure, `ph:warning The reader was only ${Math.round(shown.sure)}% sure of this text. Check it against the picture.`);
+      unsure.classList.toggle("hidden", !low);
+    }
+
     function renderText(item, shown, canAsk) {
       lb.lightboxShownText = shown.text;
       say(lb.infoText, shown.text);
-      say(infoByline, shown.text && shown.byline);
+      renderSure(item, shown);
       say(infoAltText, shown.alt);
-      say(infoAltByline, shown.alt && item.altByline);
       copyTextBtn.classList.toggle("hidden", !shown.text);
       besideBtn.classList.toggle("hidden", !shown.text || !(lb.docPageCount ? lb.lightboxOcrTarget : lb.canOpenBeside(item)));
       //: Not on a document's page: that text is the page's own `PageRead`, deleted from the workspace.
@@ -224,7 +253,7 @@
       );
       lb.infoFacts.classList.toggle("hidden", !rows.length);
       pages.part.classList.toggle("hidden", !lb.docPageCount);
-      const shown = shownReading(item);
+      const shown = shownReading(lb, item);
       //: The AI jobs need a media row (`lightboxMoreMenu`), and a picture that is on screen.
       const canAsk = Boolean(ok && lb.mediaId(item) && !item.private && !lb.img.classList.contains("hidden"));
       renderCaption(item, shown, canAsk);
@@ -265,6 +294,7 @@
       if (showing !== lb.showing) return;
       const of = (kind) => (Array.isArray(stored) ? stored : []).find((r) => r.kind === kind && !r.page);
       const readings = lightboxReadingsFor(stored ? { vision_ocr_text: of("vision")?.text, vision_ocr_model: of("vision")?.model, ocr_text: of("ocr")?.text } : row);
+      item.sure = of("ocr")?.sure ?? null;
       const fill = (key, value) => {
         if (!item[key] && value) item[key] = value;
       };
@@ -284,6 +314,7 @@
       //: The gallery passes `original_name`; a bare url caller passes the stored name or nothing.
       if (row.original_name && (!item.filename || item.filename === name)) item.filename = row.original_name;
       lb.renderInfo(item, ok);
+      askSure(lb, item, source, row.id);
     };
   }
   LightboxParts.info = lightboxInfo;

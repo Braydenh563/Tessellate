@@ -13,7 +13,7 @@ def test_a_wrapping_throw_never_draws_above_the_top(look: str) -> None:
     e, _s = make(look, "walk", 1)
     e.state, e.y, e.vx, e.vy = "fly", 60.0, -900.0, -1600.0
     e.wrapping = {"side": -1, "far": 1800.0, "phase": "out"}
-    top = e._ride_limits("fly")[2]
     for _ in range(40):
         e._wrap_step(0.016)
+        top = e._ride_limits("body")[2]  # the body as it is turned now: it was the tallest picture of the tumble, up to 12 px off what is drawn
         assert e.y >= top - 0.01, (e.y, top)

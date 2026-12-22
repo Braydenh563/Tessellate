@@ -104,16 +104,19 @@ def test_a_landing_on_the_back_or_belly_rests_on_the_floor_and_gets_up() -> None
     )
     assert out["lie"] == 90 and out["rest"]
     rots = [r for r, _sink, _lying in out["seen"]]
-    assert max(_sink for _r, _sink, _l in out["seen"]) == pytest.approx(14, abs=0.6)  # the body lies on the floor, not above it
+    # The drawn outline's own number at a quarter turn (L-general-3301; it was half the box's height less half its width,
+    # 14, which put the drawn side 7 px into the floor).
+    lying_at = [round(sink, 1) for r, sink, lying in out["seen"] if lying and r == 90]
+    assert len(lying_at) > 20 and set(lying_at) == {7.0}
     assert any(lying for _r, _s, lying in out["seen"])
     assert abs(rots[-1]) < 1.5  # and got up
     assert max(abs(b - a) for a, b in zip(rots, rots[1:])) < 30
 
 
-def test_the_sink_is_half_the_height_less_half_the_width() -> None:
-    w = int(re.search(r"^const NMB_W = (\d+);", AV, re.M).group(1))
+def test_a_turned_body_is_drawn_about_the_middle_of_its_box() -> None:
+    # `reach` is measured from there (tests/test_companion_ground_contact_1222.py), and `tall` is half the box.
     h = int(re.search(r"^const NMB_H = (\d+);", AV, re.M).group(1))
-    assert (h - w) / 2 == float(re.search(r"^  sink: ([\d.]+),", THROW, re.M).group(1))
+    assert h / 2 == float(re.search(r"^  tall: ([\d.]+),", THROW, re.M).group(1))
 
 
 if __name__ == "__main__":

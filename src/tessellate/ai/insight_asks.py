@@ -11,6 +11,7 @@ import re
 from collections import Counter
 from datetime import date
 
+from tessellate.core.calendar_words import day_said
 from tessellate.ai import insights, insights_more
 
 _SUBJECT = re.compile(r"\b(?:about|with|on|alongside|around|of|in)\s+(?:my |the |our )?([a-z][\w' -]{1,40}?)(?:\s+notes?)?\s*[?.!]*$", re.I)
@@ -102,7 +103,7 @@ def _silence(q: str, notes: list[dict], today: date) -> str:
         return missing
     found = insights_more.silence(subject, notes, today)
     held = [d for n in notes if insights._holds(n, subject) and (d := insights._written(n))]  # noqa: SLF001
-    return found.text if found else f"You last wrote about {subject} on {insights._day(max(held), today)}."  # noqa: SLF001
+    return found.text if found else f"You last wrote about {subject} on {day_said(max(held), today)}."
 
 
 #: In the order the questions are tried: the narrower phrasings first.

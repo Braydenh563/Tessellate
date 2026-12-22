@@ -13,6 +13,7 @@ ALLOWED = set()
 
 
 def test_no_new_body_has_rules():
+    #: The page's `body`, not a class that ends in it (`.file-pane-body:has(...)` looks inside its own box).
     found = set()
     for path in sorted(CSS.glob("*.css")):
         text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)

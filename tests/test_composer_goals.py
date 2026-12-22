@@ -101,7 +101,7 @@ def test_the_dashboard_has_an_opt_in_goals_widget():
     assert re.search(r'DASH_OPT_IN = \[[^\]]*"goals"', js)
     body = js[js.index("DASH_WIDGETS.goals.render = async function renderGoalsWidget"):][:1800]
     assert "/goals?kind=goal&state=open" in body and "of ${total} done" in body and 'run: "goals"' in body
-    assert 'action === "goals"' in js
+    assert 'goals: () => showNotesSection("goals"' in js
 
 
 def test_the_guide_says_what_the_composer_and_widget_read():

@@ -315,12 +315,15 @@ def _sealed_questions_matching(session: Session, q: str) -> list[int]:
     return [row_id for row_id, detail in rows if question_seal.matches(detail, q)]
 
 
-def found_media(session: Session, ids: list[int] | None, limit: int) -> list[MediaUpload]:
-    """Library uploads that are not board-only, newest first; `ids` narrows to what a search found."""
+def found_media(session: Session, ids: list[int] | None, limit: int, suffixes: frozenset[str], *, having: bool) -> list[MediaUpload]:
+    """Library uploads that are not board-only, newest first; `ids` narrows to what a search found. Only those whose
+    name ends in one of `suffixes`, or with `having` off only the others: each half has its own `limit`, so two
+    hundred pictures leave the PDFs their places."""
     stmt = select(MediaUpload).where(MediaUpload.board_only == False).order_by(MediaUpload.created_at.desc())  # noqa: E712
     if ids is not None:
         stmt = stmt.where(MediaUpload.id.in_(ids or [0]))
-    return list(session.scalars(stmt.limit(limit)))
+    named = or_(*(MediaUpload.filename.iendswith(suffix, autoescape=True) for suffix in sorted(suffixes)))
+    return list(session.scalars(stmt.where(named if having else ~named).limit(limit)))
 
 
 def recordings_by_ids(session: Session, ids: list[int]) -> list[Recording]:

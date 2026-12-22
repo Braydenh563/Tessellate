@@ -9,19 +9,23 @@ import re
 import tempfile
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import captions, diarize, natural_voice, voice
 from tessellate.core import activity, deps
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import is_another_device, this_computer_only
 from tessellate.core.deps import get_session
 from tessellate.entry.manager import log_action
 
 router = APIRouter(prefix="/voice", tags=["voice"])
 
 MAX_AUDIO_BYTES = 25 * 1024 * 1024  # a spoken note, not a podcast
+
+MODEL_NOT_HERE = (
+    "The dictation model isn't on the computer Tessellate runs on yet. Dictate or transcribe there once to download it."
+)
 
 
 @router.get("/status")
@@ -76,12 +80,22 @@ def remove_model(size: str) -> dict:
     return {"removed": True, "message": message}
 
 
+def model_for(request: Request) -> str:
+    """The dictation size to use. The first use of a size downloads it, and a
+    download to this computer is started from this computer."""
+    size = deps.get_config().get_preference("voice_model", "base")
+    if is_another_device(request) and not voice.model_states().get(size, {}).get("installed"):
+        raise HTTPException(status_code=403, detail=MODEL_NOT_HERE)
+    return size
+
+
 def _transcribe_upload(
-    file: UploadFile, session: Session, max_bytes: int, over_limit_detail: str
+    file: UploadFile, session: Session, max_bytes: int, over_limit_detail: str, request: Request
 ) -> dict:
     if not voice.whisper_available():
         raise HTTPException(status_code=503, detail=voice.INSTALL_HINT)
 
+    model_size = model_for(request)
     data = file.file.read(max_bytes + 1)
     if len(data) > max_bytes:
         raise HTTPException(status_code=413, detail=over_limit_detail)
@@ -108,7 +122,7 @@ def _transcribe_upload(
             with activity.track("transcription", "Transcribing a recording", stoppable=False):
                 text = voice.transcribe(
                     Path(clip.name),
-                    model_size=deps.get_config().get_preference("voice_model", "base"),
+                    model_size=model_size,
                 )
         except voice.CutOffRecording as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -129,7 +143,7 @@ def _transcribe_upload(
 
 
 @router.post("/transcribe")
-def transcribe(file: UploadFile, session: Session = Depends(get_session)) -> dict:
+def transcribe(request: Request, file: UploadFile, session: Session = Depends(get_session)) -> dict:
     return _transcribe_upload(
-        file, session, MAX_AUDIO_BYTES, "That recording is larger than 25 MB."
+        file, session, MAX_AUDIO_BYTES, "That recording is larger than 25 MB.", request
     )

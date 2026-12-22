@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from types import SimpleNamespace
 
+from tessellate.core.calendar_words import day_said, month_said
 from tessellate.ai import recognise, run_records
 from tessellate.ai.run_records import Run, all_runs, pace_words, time_words
 
@@ -123,23 +124,15 @@ def asks_runs(question: str) -> bool:
     return bool(_BEST.search(text)) and (any(p.search(text) for p, _m, _l in _RACES) or any(m[0] == "length" for m in recognise.measures(text)))
 
 
-def _month_words(start: date, today: date) -> str:
-    return f"{start:%B}" if start.year == today.year else f"{start:%B} {start.year}"
-
-
-def _day_words(day: date, today: date) -> str:
-    return f"{day.day} {day:%B}" if day.year == today.year else f"{day.day} {day:%B} {day.year}"
-
-
 def _window_words(since: date, until: date, today: date) -> str:
     whole_start = since.day == 1
     next_day = date.fromordinal(until.toordinal() + 1)
     whole_end = next_day.day == 1 or until == today
     if whole_start and whole_end and (since.year, since.month) == (until.year, until.month):
-        return f"in {_month_words(since, today)}"
+        return f"in {month_said(since, today)}"
     if whole_start and whole_end:
-        return f"from {_month_words(since, today)} to {_month_words(until, today)}"
-    return f"from {_day_words(since, today)} to {_day_words(until, today)}"
+        return f"from {month_said(since, today)} to {month_said(until, today)}"
+    return f"from {day_said(since, today)} to {day_said(until, today)}"
 
 
 def _windows(question: str, now: datetime) -> list[tuple[date, date]]:
@@ -232,7 +225,7 @@ _SORTS = {
 
 def _cell(run: Run, column: str, today: date) -> str:
     if column == "date":
-        return _day_words(run.day, today)
+        return day_said(run.day, today)
     if column == "distance":
         return run.distance
     if column == "time":
@@ -278,7 +271,7 @@ def _months(runs: list[Run], query: Query, today: date) -> str:
     counts: dict[tuple[int, int], int] = {}
     for run in sorted(runs, key=lambda r: r.day):
         counts[(run.day.year, run.day.month)] = counts.get((run.day.year, run.day.month), 0) + 1
-    names = [(_month_words(date(y, m, 1), today), n) for (y, m), n in counts.items()]
+    names = [(month_said(date(y, m, 1), today), n) for (y, m), n in counts.items()]
     if query.table:
         return "\n".join(["Runs by month:", "", "| Month | Runs |", "| --- | --- |"] + [f"| {name} | {n} |" for name, n in names])
     return "\n".join(["Runs by month:"] + [f"- {name}: {n}" for name, n in names])
@@ -288,8 +281,8 @@ def _one(run: Run, kind: str, query: Query, today: date) -> str:
     """The one run a superlative or first or last picks, in the house line
     "1 November: 10 km in 58 minutes (5:48 a km)" (`composer_tally`), and why it was picked."""
     if query.how_long and run.time and kind not in ("fastest", "slowest"):
-        return f"You ran {run.distance} on {_day_words(run.day, today)} in {run.time}, your {kind} run."
-    line = f"{_day_words(run.day, today)}: {run.distance}" + (f" in {run.time}" if run.time else "")
+        return f"You ran {run.distance} on {day_said(run.day, today)} in {run.time}, your {kind} run."
+    line = f"{day_said(run.day, today)}: {run.distance}" + (f" in {run.time}" if run.time else "")
     within = f" {query.window}" if query.window else ""
     if kind in ("fastest", "slowest") and query.label:
         return f"{line}, your {kind} {query.label}{within}."

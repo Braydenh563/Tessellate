@@ -200,13 +200,6 @@
       if (!node) wbCloseMapLinkRadial();
       return node || null;
     };
-    const linkSlot = (id, run) => {
-      $(id)?.addEventListener("click", async () => {
-        const node = linkNode();
-        wbCloseMapLinkRadial();
-        if (node) await run(node);
-      });
-    };
     //: Each slot is two actions, one per kind of line, chosen from the subject
     //: the ring was opened on rather than from what the slot last said: the
     //: words are re-written by `wbSyncMapLinkRadial` on open, and a handler that

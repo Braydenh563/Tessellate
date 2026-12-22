@@ -20,12 +20,12 @@ from __future__ import annotations
 import logging
 import re
 import zlib
-from datetime import datetime, timezone
+from datetime import datetime
 
 from sqlalchemy.orm import Session
 
 from tessellate.api.schemas import EntryOut
-from tessellate.core import docmeta
+from tessellate.core import clock, docmeta
 from tessellate.core.database_base import utcnow
 from tessellate.repo import reminders as reminders_repo
 from tessellate.search import engine
@@ -104,7 +104,7 @@ def timed(session: Session, rows: list[EntryOut]) -> list[EntryOut]:
     own = reminders_repo.by_ids(session, ids)
     for row in rows:
         if row.kind == "reminder" and (rem := own.get(row.id)) is not None:
-            row.created_at = rem.due_at if rem.due_at.tzinfo else rem.due_at.replace(tzinfo=timezone.utc)
+            row.created_at = clock.aware_utc(rem.due_at)
             row.state = "done" if rem.done else "open"
     return rows
 

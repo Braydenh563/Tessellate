@@ -837,7 +837,6 @@ header#top-bar select,
   width: 1rem;
   height: 1rem;
   margin: 0;
-  accent-color: var(--accent);
 }
 
 .check-row span {
@@ -3040,12 +3039,13 @@ button.answer-figure-open {
 .emblem-lock {
   display: flex;
   justify-content: center;
-  margin-bottom: var(--space-4);
-  /* The mark is drawn by script once the lock screen shows (76px,
-     phone-shell.js); the room is kept before it, or the card grew by it
-     under the reader's eyes (INBOX 577: the lock card's 0.003 layout shift,
-     `scratchpad/ui-sweeps/smooth1005-boot.js`). */
-  min-block-size: 76px;
+  /* The mark is drawn by script once the lock screen shows (64px, as the
+     whole opening draws it; phone-shell.js); the room is kept before it, and
+     the still mark stands in it, so it never blinks out under the splash. */
+  block-size: 70px;
+}
+.emblem-lock:empty {
+  background: url("/favicon.svg") top / 64px no-repeat;
 }
 
 #about-emblem {
@@ -3336,7 +3336,7 @@ button.answer-figure-open {
   margin: 0 0 var(--space-4);
   padding-left: var(--space-7);
 }
-.msg.assistant .bubble-answer li > :is(ul, ol) {
+.msg.assistant .bubble-answer li > ul, .msg.assistant .bubble-answer li > ol {
   margin-block-end: 0;
 }
 

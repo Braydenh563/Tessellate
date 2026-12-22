@@ -223,6 +223,7 @@ chatOpenActTarget.setting = function applyPageSetting(key, value) {
     nameMarkBuddySetSize(Number(value));
     return [before, String(value)];
   }
+  if (key === "screensaver") return screensaverDo("asked", value);
   const was = appearancePref(key, key === "fontsize" ? "normal" : "off");
   if (key === "theme") {
     applyThemeChoice(value, true);

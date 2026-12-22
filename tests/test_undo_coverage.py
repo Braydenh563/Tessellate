@@ -56,7 +56,8 @@ SEEDS = {
 #: Whole acts that do their write and put the step on the stack themselves, so
 #: a caller that hands them the work is covered.
 #: `announceSavedNote` pushes the made note's Undo itself (quick-note.js).
-WRAPPERS = {"announceSavedNote", "toastEntityMerge", "graphRemoveLink", "graphPinStep", "wbBoardPutStep", "wbLibPairStep"}
+#: `imageSaveNote` writes a changed picture into its note and pushes that step (image-layout.js).
+WRAPPERS = {"announceSavedNote", "imageSaveNote", "toastEntityMerge", "graphRemoveLink", "graphPinStep", "wbBoardPutStep", "wbLibPairStep"}
 #: Closures that are the inverse of an act, named for it. They take the
 #: coverage of the function that owns them.
 INVERSE_NAMES = {
@@ -498,7 +499,7 @@ EXEMPT: dict[str, str] = {
     "origin-bridge.js:(anonymous path)": "send: the one-time carry of saved settings from 127.0.0.1 to localhost (routes_origin_handoff); it writes nothing the person made and runs once before the app opens",
     "settings-health.js:renderRunningCopies": "send: asks another running copy to quit (Shut down); a quit cannot be undone, and the row names the copy and port",
     "capture-card-more.js:askCaptureSuggestions": "read: asks for tag suggestions for the capture card's words (/entries/suggest-tags); writes nothing",
-    "capture-stage.js:uploadCapturePictures": "send: part of saving the capture card; stores the pictures the new note links; the note's own Undo (announceSavedNote) takes the note back",
+    "capture-upload.js:send": "send: part of saving a new note (Capture, its card, a quick note); stores the pictures the note links; the note's own Undo (announceSavedNote) takes the note back",
     "capture-stage.js:attachCaptureFiles": "send: part of saving the capture card; attaches the staged files to the note just made; the note's own Undo (announceSavedNote) takes the note and its files back",
     "quick-note.js:createNoteSafely": "inverse: the one door for saving a new note; each caller offers the saved note's Undo (announceSavedNote, pushEntryCreateUndo, the paste toast's Bin); a held note is not on the server yet",
     "chat-turn.js:offerReminder": "read: reads a reminder out of the message (/reminders/suggest); the chip that makes one pushes Undo",
@@ -602,7 +603,7 @@ EXEMPT: dict[str, str] = {
     "account-recovery.js:openResetLogs": "auth: sign-in, recovery or lock; no user data",
     "account-recovery.js:requestResetCode": "auth: sign-in, recovery or lock; no user data",
     "account-recovery.js:onMake": "auth: sign-in, recovery or lock; no user data",
-    "onboarding.js:recoveryButton": "auth: a recovery key is shown once and replaces the last; there is no previous key to restore",
+    "onboarding.js:recoveryKey": "auth: a recovery key is shown once and replaces the last; there is no previous key to restore",
     "onboarding.js:saveOnboardingName": "settings: the first-run name; Settings, Preferences changes it back",
     "account-recovery.js:saveRecoveryKeyFile": "auth: sign-in, recovery or lock; no user data",
     "account-recovery.js:submit": "auth: sign-in, recovery or lock; no user data",
@@ -658,7 +659,6 @@ EXEMPT: dict[str, str] = {
     "embed-choices.js:embedPullTyped": "job: starts or stops work or a model; deletes no user data",
     "first-run.js:firstStepName": "settings: a setting with its own Reset or the settings history",
     "settings-panes.js:reportTimezone": "settings: the browser's own zone and locale, reported once at boot; the user chose nothing to undo (L-ui-modernisation-288)",
-    "first-run.js:firstStepsSample": "job: starts or stops work or a model; deletes no user data",
     "graph-canvas-regions.js:gcShowTopic": "read: reads a topic summary",
     "graph-popup.js:openGraphLinkPanel": "read: reads or asks the model; shows a result, writes nothing",
     "help-chat-stream.js:helpChatStreamTurn": "read: reads or asks the model; shows a result, writes nothing",
@@ -770,7 +770,7 @@ def test_exempt_only_shrinks():
 #: the owner 2026-12-06: "everything should be undo or redoable"). The counts
 #: as measured when the row was worked; each may only go down. A write whose
 #: undo is meaningless takes the place of one that gained an Undo.
-EXEMPT_CAPS = {"job": 72, "settings": 20, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 66, "auth": 34, "telemetry": 16}
+EXEMPT_CAPS = {"job": 71, "settings": 20, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 66, "auth": 34, "telemetry": 16}
 
 
 def test_exempt_does_not_grow():

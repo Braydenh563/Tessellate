@@ -164,7 +164,7 @@ def test_a_notes_own_pictures_get_the_caption_line_in_the_popup_and_the_timeline
     graph = _js("graph.js")
     assert "Show picture captions" in graph and "Hide picture captions" in graph
     assert 'prefs.set("wb-show-captions"' in graph
-    css = (_ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    css = (_ROOT / "frontend" / "css" / "image-edit-lazy.css").read_text(encoding="utf-8")
     block = css[css.index(".md-picture-caption {") :][:500]
     assert "color: var(--muted)" in block and "var(--text-sm)" in block
     #: The Format panel's Library and Captions buttons each take a row: two in one row wrapped.

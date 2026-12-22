@@ -17,6 +17,7 @@ import re
 
 from tessellate.ai import factgraph
 from tessellate.ai.composer_digest_words import FUNCTION_WORDS, _dictionary
+from tessellate.core.calendar_words import MONTH_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
 #: Past forms the event lexicon lacks or shares with an order ("Hit the gym", "Rung mum", "Learnt to knit").
@@ -36,8 +37,8 @@ WEATHER_VERBS = frozenset("rained snowed poured drizzled hailed stormed thundere
 #: What the word after a past says it is. "Baked bread" has its object, so the writer did it; "Built by hand",
 #: "Closed on Mondays" and "Serviced 4 October by Dave" do not: something was built, closed or serviced, and only
 #: a verb that needs no object is the writer's there ("Walked by the river", "Worked on the talk"). Unsure, the
-#: note keeps its own words (audit 1222).
-_BY_NEXT = re.compile(r"[A-Za-z]+(?: (?:again|twice|already|finally|entirely|mostly|partly|just|also|only|[a-z]+ly))*(?: (?P<by>by)\b|(?P<none>\s*(?:[,;.!?(]|$))|\s+(?P<next>[\w'’]+)(?:\s+(?P<then>[\w'’]+))?)", re.I)
+#: note keeps its own words (audit 1222). A currency sign is stepped over: "Spent $84" has its amount as its object.
+_BY_NEXT = re.compile(r"[A-Za-z]+(?: (?:again|twice|already|finally|entirely|mostly|partly|just|also|only|[a-z]+ly))*(?: (?P<by>by)\b|(?P<none>\s*(?:[,;.!?(]|$))|\s+(?:[$£€¥]\s?)?(?P<next>[\w'’]+)(?:\s+(?P<then>[\w'’]+))?)", re.I)
 _LINKS = frozenset("""
 about above across after against along among around as at because before behind below beneath beside between beyond but
 during except for from in inside into like near of off on onto opposite outside over past per since than through throughout
@@ -97,8 +98,8 @@ def did(word: str) -> bool:
 
 
 _DAY_WORD = re.compile(
-    r"(?:mon|tues|wednes|thurs|fri|satur|sun)days?$|(?:january|february|march|april|may|june|july|august|september|october|november|december"
-    r"|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)$", re.I)
+    r"(?:mon|tues|wednes|thurs|fri|satur|sun)days?$|(?:" + MONTH_ALT_LOWER
+    + r"|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)$", re.I)
 
 
 @functools.cache

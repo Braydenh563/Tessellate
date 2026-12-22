@@ -10,7 +10,8 @@ import re
 from datetime import date
 from typing import NamedTuple
 
-from tessellate.ai import composer_lists, composer_money
+from tessellate.core import first_line
+from tessellate.ai import composer_lists, composer_money, realise
 from tessellate.core.lazyre import lazy_compile
 
 _SPEND_ON = lazy_compile(r"^how much (?:money )?(?:did|have|do) (?:i|we) (?:spend|spent|pay|paid) (?:on|for) (?P<x>[\w' -]+)$", re.I)
@@ -112,9 +113,9 @@ def _spent_line(items: list[_Line], said: str, cost: bool) -> str:
     total, names = _money(items), list(dict.fromkeys(i.view.title for i in items))
     lead = f"The {said} cost {total}" if cost else f"You spent {total} on {said}"
     if len(names) > 1:
-        return f"{lead}, going by {composer_money._listed(names)}."  # noqa: SLF001
+        return f"{lead}, going by {realise.listed(names)}."
     parts = [f"{i.label} {composer_money._money(i.symbol, i.value)}" for i in items if i.label]  # noqa: SLF001
-    tail = f": {composer_money._listed(parts)}" if len(items) > 1 and len(parts) == len(items) else ""  # noqa: SLF001
+    tail = f": {realise.listed(parts)}" if len(items) > 1 and len(parts) == len(items) else ""
     return f"{lead}, going by {names[0]}{tail}."
 
 
@@ -169,7 +170,7 @@ def _left(out, said: str, views: list) -> bool:  # noqa: ANN001
     left = income[0].value - sum(p.value for p in less)
     sign = income[0].symbol
     month = " a month" if _A_MONTH.search(income[0].sentence.text) else ""
-    named = composer_money._listed([f"{p.label.lower()} {composer_money._money(sign, p.value)}" for p in less])  # noqa: SLF001
+    named = realise.listed([f"{p.label.lower()} {composer_money._money(sign, p.value)}" for p in less])  # noqa: SLF001
     line = f"Going by your {income[0].view.title}, income of {composer_money._money(sign, income[0].value)}{month} less {named} leaves {composer_money._money(sign, left)}. These are budgeted figures, not spending."  # noqa: SLF001
     _say(out, line, [income[0], *less])
     return True
@@ -192,7 +193,7 @@ def holds(question: str, text: str) -> bool:
     line of it says "spent"."""
     q = " ".join(composer_lists._q(question).split())  # noqa: SLF001
     m = _SPEND_ON.match(q) or _COST.match(q)
-    title = text.strip().split("\n", 1)[0].lstrip("# ")
+    title = first_line.unmarked(text)
     return bool(m and _AMOUNT.search(text) and _stems(m.group("x")) <= _stems(title))
 
 

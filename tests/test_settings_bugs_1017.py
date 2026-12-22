@@ -133,12 +133,13 @@ def test_b57_default_accent_sets_no_inline_colour():
         + "\nconst calls = [];"
         + "\nfunction applyCustomAccent(hex) { calls.push(hex); }"
         + "\nfunction hexToRgbParts() { return null; }"
-        + "\nconst document = { documentElement: { dataset: {} } };\n"
+        + "\nconst inline = {};"
+        + "\nconst document = { documentElement: { dataset: {}, style: { setProperty: (k, v) => { inline[k] = v; } } } };\n"
         + _js_function("settings.js", "applyEffectiveAccent")
         + "\napplyEffectiveAccent();"
-        + "\nconsole.log(JSON.stringify({ calls, data: document.documentElement.dataset.accent || null }));\n"
+        + "\nconsole.log(JSON.stringify({ calls, data: document.documentElement.dataset.accent || null, inline }));\n"
     )
-    assert json.loads(_run_node(script)) == {"calls": [None], "data": None}
+    assert json.loads(_run_node(script)) == {"calls": [None], "data": None, "inline": {"--opening-hue": ""}}
 
 
 # B14: "Each settings page should have an expand and collapse all sections

@@ -347,7 +347,9 @@
     const hang = top ? roof - NMB_GRIP : null;
     const obstacles = hang === null ? [] : nameMarkBuddyYoursObstacles(all, { pose: "hang" });
     const room = (x) => hang !== null && !nameMarkBuddyHits(x, hang, "hang", obstacles);
-    return { left: 0, right: innerWidth - NMB_W, top: roof, floor: base - NMB_FEET + 1, ledges, wedge: { l: room(0), r: room(innerWidth - NMB_W) } };
+    //: `of`: whose outline a turned body's lowest point is read from (`companionThrowLand.reach`).
+    const of = nameMarkBuddyHasAtlas(document.getElementById("nm-buddy")) ? "atlas" : "me";
+    return { of, left: 0, right: innerWidth - NMB_W, top: roof, floor: base - NMB_FEET + 1, ledges, wedge: { l: room(0), r: room(innerWidth - NMB_W) } };
   }
 
   //: **It settles where it lands** (INBOX 1402, the owner: "ill trow the

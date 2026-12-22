@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 
 from sqlalchemy import delete, select
 
+from tessellate.ai import cloud_models
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 from tessellate.core.config import ConfigManager
 from tessellate.core import diskspace, jobruns, taskhistory
@@ -697,7 +698,7 @@ class ModelManager:
             return None
         for entry in installed:
             name = entry.get("name") if isinstance(entry, dict) else None
-            if name and supports(name, "vision"):
+            if name and not cloud_models.is_cloud(entry) and supports(name, "vision"):
                 return name
         return None
 
@@ -775,7 +776,7 @@ class ModelManager:
         names = [
             entry.get("name")
             for entry in (installed or [])
-            if isinstance(entry, dict) and entry.get("name")
+            if isinstance(entry, dict) and entry.get("name") and not cloud_models.is_cloud(entry)
         ]
         for name in names:
             if is_ocr_model(name):
@@ -1256,7 +1257,7 @@ def choose_installed_chat_model(installed: list[dict]) -> str | None:
     2026-10-07: "the app should detect and smart choose the available models
     if the user has one or more on first launch"): the largest general chat
     model up to 10 GB on disk, else None."""
-    fits = [m for m in installed if m.get("name") and is_chat_capable(m["name"]) and int(m.get("size") or 0) <= _CHOOSE_MAX_BYTES]
+    fits = [m for m in installed if m.get("name") and not cloud_models.is_cloud(m) and is_chat_capable(m["name"]) and int(m.get("size") or 0) <= _CHOOSE_MAX_BYTES]
     if not fits:
         return None
     return max(fits, key=lambda m: int(m.get("size") or 0))["name"]

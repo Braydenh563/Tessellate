@@ -984,6 +984,7 @@
   function docRememberPositionNow() {
     clearTimeout(docPositionTimer);
     docPositionTimer = 0;
+    renderMarkdown.acts?.remember(); //: Read keeps its own place beside the editor's
     if (typeof currentDoc === "undefined" || !currentDoc?.id) return;
     const box = docSurface();
     //: Not while the editor is hidden (Read view): it measures 0x0 and would
@@ -993,8 +994,9 @@
     const top = docTopOffset(box.view);
     if (top === null) return;
     const map = docPositionsRead();
-    if (!head && !top) delete map[currentDoc.id];
-    else map[currentDoc.id] = { head, top, at: Date.now() };
+    const { read, hushed } = map[currentDoc.id] || {};
+    if (!head && !top && !read) delete map[currentDoc.id];
+    else map[currentDoc.id] = { head, top, read, hushed, at: Date.now() };
     docPositionsWrite(map);
   }
 
@@ -1008,11 +1010,16 @@
   //: A reload or a closed tab inside the 600ms is one more write, not a lost one.
   window.addEventListener("pagehide", docRememberPositionNow);
 
+  //: Read's half and the editor's stored map, for read-acts.js.
+  docRememberPosition.store = { read: docPositionsRead, write: docPositionsWrite };
+
   function docRestorePosition(id) {
+    const saved = docPositionsRead()[id];
+    //: Said once the page is drawn: "Continue at" in Read, "Back where you were" in the editor (read-acts.js).
+    if (saved || currentDoc?.archived_at || renderMarkdown.acts) lazyScript("/js/read-acts.js").then((ok) => ok && afterFrames(() => (renderMarkdown.acts.shelfLine(), renderMarkdown.acts.offerPlace(id)), 3));
     const box = docSurface();
     const CM = window.CM6;
     if (!box || box.kind !== "codemirror" || !CM) return;
-    const saved = docPositionsRead()[id];
     if (!saved) return;
     const view = box.view;
     const max = view.state.doc.length;

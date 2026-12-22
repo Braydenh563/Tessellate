@@ -58,6 +58,7 @@ function runShortcut(id) {
     toggleCompanion: () => {
       if (typeof nameMarkBuddyToggle === "function") nameMarkBuddyToggle();
     },
+    screensaver: () => screensaverDo("start"),
     recordMeeting: openMeetingRecorder,
     forceReload: forceReloadApp,
     toggleTheme,
@@ -159,3 +160,6 @@ function setShortcutStatusError(isError) {
     $(id)?.classList.toggle("error", isError);
   }
 }
+
+//: Something was chosen for the screensaver, so it may have to start in the open app: this file is fetched soon after boot.
+if (prefs.has("screensaver")) screensaverDo("arm");

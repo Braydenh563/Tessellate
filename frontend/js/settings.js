@@ -670,6 +670,8 @@ function applyEffectiveAccent() {
   const preset = chosen && chosen !== "indigo" ? ACCENTS.find((a) => a.name === chosen) : null;
   if (preset) root.dataset.accent = preset.name;
   else delete root.dataset.accent;
+  //: The opening wears the notebook's own pick, as picked: it takes only the hue (`--opening-hue`).
+  root.style.setProperty("--opening-hue", prefs.get("accent-custom", null) || preset?.swatch || "");
   if (custom) return applyCustomAccent(custom); // a picked hex wins outright
   applyCustomAccent(preset ? preset.swatch : null);
 }
@@ -1381,10 +1383,9 @@ function renderThemeToggle() {
   if (!button) return;
   const dark = resolvedTheme() === "dark";
   setLabel(button, dark ? "ph:sun" : "ph:moon");
-  const next = dark ? "light" : "dark";
-  const swap = shortcutTitle(`Switch to ${next} mode`, "toggleTheme");
-  button.title = `${swap}. Right-click for Appearance`;
-  button.setAttribute("aria-label", `Switch to ${next} mode`);
+  const swap = `Switch to ${dark ? "light" : "dark"} mode`;
+  button.title = shortcutTitle(`${swap}. Right-click for Appearance`, "toggleTheme");
+  button.setAttribute("aria-label", swap);
 }
 
 function applyResolvedMode() {

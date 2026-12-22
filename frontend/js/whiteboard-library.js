@@ -923,7 +923,7 @@
       for (const lib of others) {
         items.push({ label: `ph:folder-simple Move to ${lib.name}`, title: "Move it to another library", run: () => wbLibMove(entry, lib.id), group: "move" });
       }
-      items.push({ label: "ph:trash Delete", title: "Delete (Ctrl+Z brings it back)", description: "Delete (Ctrl+Z or the toast's Undo brings it back)", run: () => wbLibDelete(entry), group: "delete" });
+      items.push({ label: "ph:trash Delete", title: `Delete (${keysOr("undo", "Undo")} brings it back)`, description: "Delete (Undo brings it back)", run: () => wbLibDelete(entry), group: "delete" });
     }
     return items;
   }

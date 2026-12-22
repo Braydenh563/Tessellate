@@ -21,7 +21,7 @@
   //: every mood has ten or more to draw from, and a poke is not the same two for ever.
   const NAME_MARK_COMMON = [
     "Anything to jot down?", "Your notes are all here.", "Ask me where something went.", "A quick note keeps a thought.",
-    "Try searching for it.", "Tags find things later.", "Ctrl+K finds anything.", "Nothing is lost while it is written down.",
+    "Try searching for it.", "Tags find things later.", `${keysOr("findAnything", "Find")} finds anything.`, "Nothing is lost while it is written down.",
   ];
   let lastNameMarkLine = "";
 
@@ -304,6 +304,7 @@
   //: chat's persona, or nobody. Draggable anywhere (its place is remembered),
   //: hidden by its own close button, and it says something when poked.
   function nameMarkBuddySeed() {
+    if (AvatarKit.nmb?.guest) return AvatarKit.nmb.guest; // the screensaver's own choice, while it is up
     const choice = typeof appearancePref === "function" ? appearancePref("avatar-buddy", "off") : "off";
     if (choice === "me") return typeof userMarkSeed === "function" ? userMarkSeed() : "You";
     //: The chat's persona, and Atlas when the chat speaks as the default

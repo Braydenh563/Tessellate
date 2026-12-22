@@ -333,7 +333,7 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "get_note",
-            "Read one note by id, before quoting it: search_notes and list_notes give previews. A long one comes in parts.",
+            "Read one note by id before quoting it. search_notes and list_notes give previews. A long one comes in parts.",
             {
                 "type": "object",
                 "properties": {"note_id": _NOTE_ID, "start": _START},

@@ -32,7 +32,7 @@ GAPS_TOPICS.extend([
             "reader was unsure of: F8 goes to the next one, Shift+F8 to the one "
             "before. A correction saves itself and the line under the text says "
             "so; with no connection it waits and saves when the app is back. "
-            "Ctrl+Z takes it back, Put back beside a changed section returns it "
+            "{keys:undo} takes it back, Put back beside a changed section returns it "
             "to what the reader read, and Undo my corrections in the tool row's "
             "⋯ does the whole page. When it is "
             "right, Save keeps it as a new note; the arrow beside Save keeps it as "
@@ -76,7 +76,7 @@ GAPS_TOPICS.extend([
                 "Trust Settings to trust it; its ? has the steps. The phone's first sign-in waits until "
                 "you choose Allow on this computer (a notice with Allow and Deny); allowed devices are "
                 "listed with Remove. On a network you have not trusted (a cafe, an airport) nothing can "
-                "reach the notebook until you trust it: the wifi icon in the status bar (Alt+L) says "
+                "reach the notebook until you trust it: the wifi icon in the status bar ({keys:lanPanel}) says "
                 "open, closed or off, and its panel has the switch, the address and the trusted and "
                 "untrusted networks. A phone's hotspot works too, with no restart. If the phone cannot "
                 "connect, both must be on the same Wi-Fi (not a guest one), this computer's firewall must"
@@ -98,8 +98,8 @@ GAPS_TOPICS.extend([
         "keywords": ("two computers", "another computer", "second computer", "sync", "syncing", "laptop and desktop",
                      "move to a new computer", "new computer", "other computer", "use it on two"),
         "body": (
-            "One notebook lives on one computer, in its data folder (Settings, Import "
-            "& export shows where). To move to a new computer, save a full backup and "
+            "One notebook lives on one computer, in its data folder (Settings, "
+            "About shows where). To move to a new computer, save a full backup and "
             "restore it there, or copy the data folder while the app is closed. To use "
             "one notebook from a second computer, open it over your network: Settings, "
             "Account & security, Other devices. To keep two notebooks level, Sync "
@@ -143,7 +143,7 @@ GAPS_TOPICS.extend([
             "A deleted note, document or reminder goes to the bin first: Undo or the "
             "bin's Restore brings it back, and the bin clears itself after the time "
             "set in Settings, General, Bin and chat history (or Empty the bin at once). Everything "
-            "else is in the data folder (Settings, Import & export shows where). To "
+            "else is in the data folder (Settings, About shows where). To "
             "empty the notebook, press Delete everything in Settings, Import & export: it asks "
             "for your password and the word DELETE, saves a copy first (Undo restores it, notes only) and keeps your password "
             "and settings. There is no account to delete: it all lives on this computer. Uninstalling "
@@ -178,7 +178,7 @@ GAPS_TOPICS.append({
         "The wifi icon in the status bar, on this computer only, says whether other "
         "devices on your network can open the app: green open, amber closed on this "
         "network (one you have not trusted, or no network at all), plain off. Press "
-        "it, or Alt+L, for its panel (a sheet on a phone-sized window): the switch, "
+        "it, or {keys:lanPanel}, for its panel (a sheet on a phone-sized window): the switch, "
         "the address to type, Trust this network, and two lists, one row per "
         "network, named by its Wi-Fi name where this computer can read it, its "
         "address range under it. Trusted networks have Stop trusting and Forget; "
@@ -580,7 +580,7 @@ GAPS_TOPICS.append(
             "lock all my notes", "list my private notes",
         ),
         "body": (
-            "To have every new note sealed from its first save, turn on New notes start private in Settings, Account & "
+            "Turn on New notes start private to have every new note sealed from its first save, in Settings, Account & "
             "security (off by default). Such a note is not filed and not indexed. Make all notes private, beside it, "
             "locks every ordinary note after a confirm. The Private row in the Notes sidebar lists them."
         ),
@@ -589,3 +589,73 @@ GAPS_TOPICS.append(
 )
 GAPS_META["private-by-default"] = {"title": "New notes start private", "path": "Settings, Account & security"}
 GAPS_META["ocr-correct"] = {"title": "Correct and keep what was read", "path": "The OCR workspace, the text beside the picture"}
+
+#: L-documents-3256: what a person can do in Read without editing the words.
+GAPS_TOPICS.append(
+    {
+        "id": "document-reading",
+        "keywords": (
+            "read mode",
+            "read view",
+            "tick a checkbox in a document",
+            "tick a box while reading",
+            "checklist in read",
+            "fold a heading in read",
+            "continue where i left off",
+            "where i left off",
+            "reading place",
+            "back to top",
+            "run a code block",
+            "press a date in a document",
+            "double click to edit",
+            "archived document read-only",
+        ),
+        "body": (
+            "In Read, a document's boxes can be ticked: press one, or focus it and press Space. That line changes in the document, is saved, "
+            "and Ctrl+Z or Undo takes it back. Boxes in nested items, quotes, callouts and table cells work too, and so do a note's, in its "
+            "Read view, on its card once it is opened out, and in the Timeline. "
+            "The arrow beside a heading folds its section; a print still has all of it. Double-click a word to edit exactly there. "
+            "Run on a JavaScript, TypeScript, SQL or Python code block runs it in a sandbox and prints under the block, for ten seconds at most "
+            "(Python needs the Python runner from Settings, Packages). Press a date written like 2026-12-30 to open that day's page or set a "
+            "reminder for it. "
+            "A document you had read past the first screen offers Continue at its heading when you open it again; in Edit it opens where you "
+            "were and offers Go to top. The line goes by itself once you scroll or after a few seconds. The arrow at the bottom right goes back to the top. "
+            "An archived document, or one in the bin, is read-only and says so above the page, with Unarchive or Restore."
+        ),
+        "badge": {"label": "Documents", "tab": "documents"},
+    }
+)
+GAPS_META["document-reading"] = {"title": "What you can do in Read", "path": "A document, Read"}
+GAPS_TOPICS.append(
+    {
+        "id": "screensaver",
+        "keywords": (
+            "screensaver", "screen saver", "lock screen picture", "lock screen scene", "companion home on the lock screen",
+            "start the screensaver", "turn off the screensaver", "idle scene", "screensaver settings", "screensaver minutes",
+        ),
+        "body": (
+            "A quiet scene over the whole window after the lock screen has stood for a while (three minutes unless you "
+            "change it). Any key, press, touch or move of the mouse ends it; the first one does nothing else, and you "
+            "are back where you were. Start it now with {keys:screensaver}, Start screensaver in the command palette or Find "
+            "anything, a right-click on Lock in the top bar, the App menu on a phone, the lock screen's own button, or "
+            "by asking in Chat (start the screensaver, turn the screensaver off, make the screensaver wait ten "
+            "minutes, reset the screensaver). Settings, Account & security, Screensaver has the scene (Companion home, Companion at rest, "
+            "Notebook constellation, Clock) with a live preview, how long it waits (1 to 60 minutes), whether it may "
+            "also start while the app is open and idle, whether it locks the app as it starts, when it dims, the time, "
+            "and for each scene the room's hour, who is in it, its colours and how much moves; Reset to default can be "
+            "undone. In the open app it never starts by itself over words you have not saved, a recording, sound, a "
+            "running timer, a presentation or an open dialog. It shows no note, name or reminder. With reduced motion "
+            "every scene is still, and once it dims nothing moves."
+        ),
+        "badge": {"label": "Screensaver", "section": "account", "target": "screensaver-preview"},
+    }
+)
+GAPS_META["screensaver"] = {
+    "title": "The screensaver",
+    "path": "Settings, Account & security, Screensaver",
+    "steps": (
+        "Open Settings, Account & security, Screensaver.",
+        "Pick a scene and how long it waits; the preview shows it.",
+        "Press Start now, or {keys:screensaver} from anywhere, the lock screen too.",
+    ),
+}

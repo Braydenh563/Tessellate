@@ -102,13 +102,6 @@ def stop_requested(kind: str) -> bool:
         return kind in _stop
 
 
-def clear_stop(kind: str) -> None:
-    """A pass that has stopped takes its Stop request with it, so a run that
-    started on its own (no `_run` to clear it) is not ended by a stale one."""
-    with _lock:
-        _stop.discard(kind)
-
-
 # -- the runners --------------------------------------------------------------
 
 

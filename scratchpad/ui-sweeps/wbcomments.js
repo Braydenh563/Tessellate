@@ -3,7 +3,7 @@
 // A sticky, a note card and a rectangle on a board. The sticky's right-click
 // menu offers "Comment…", which opens the thread beside it with the focus in
 // the box; Enter posts, the Comment button posts, and the sticky wears a count
-// mark up and right of its corner (clear of the resize handle), the number
+// mark inside its top right corner (clear of the resize handle), the number
 // right. Escape closes; Ctrl+Z takes the last comment back; the mark opens the
 // thread again and a trash button deletes one. The card's thread survives a
 // fresh read; the mark follows the card through a drag and stays its screen
@@ -98,7 +98,7 @@ const OY = VW < 600 ? 150 : 0;
       const pr = panel?.getBoundingClientRect();
       return {
         count: wbItemComments(kind, item).length,
-        mark: r ? { x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, bottom: r.bottom, w: r.width, h: r.height, text: pin.textContent.trim() } : null,
+        mark: r ? { x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: r.width, h: r.height, text: pin.textContent.trim() } : null,
         item: er ? { right: er.right, top: er.top } : null,
         panel: pr ? { left: pr.left, right: pr.right, top: pr.top, bottom: pr.bottom, rows: panel.querySelectorAll(".wb-comment").length, focus: panel.contains(document.activeElement) } : null,
       };
@@ -156,8 +156,9 @@ const OY = VW < 600 ? 150 : 0;
   s = await look("object", ids.sticky);
   ok("Enter and the Post button each post", s.count === 2 && s.panel?.rows === 2, JSON.stringify({ count: s.count, rows: s.panel?.rows }));
   ok("the sticky wears a mark that says 2", s.mark?.text === "2", JSON.stringify(s.mark));
-  const corner = s.mark && s.item ? { dx: s.mark.left - s.item.right, dy: s.item.top - s.mark.bottom } : null;
-  ok("the mark sits up and right of the corner, clear of it", corner && corner.dx >= 0 && corner.dx <= 10 && corner.dy >= 0 && corner.dy <= 10, JSON.stringify(corner));
+  // Inside its own item's top right corner (owner, 2026-12-22): clear of it, it read as another item's.
+  const corner = s.mark && s.item ? { dx: s.item.right - s.mark.right, dy: s.mark.top - s.item.top } : null;
+  ok("the mark sits inside its item's top right corner", corner && corner.dx >= 0 && corner.dx <= 14 && corner.dy >= 0 && corner.dy <= 14, JSON.stringify(corner));
   ok("the thread is inside the window", s.panel && s.panel.left >= 0 && s.panel.right <= VW && s.panel.top >= 0 && s.panel.bottom <= VH, JSON.stringify(s.panel));
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SCRATCH}/wbcomments-${VW}-${process.env.THEME || "light"}.png` });
   const typedKeysStayed =await page.evaluate((id) => wbState.objects.some((o) => o.id === id), ids.sticky);
@@ -291,8 +292,8 @@ const OY = VW < 600 ? 150 : 0;
   const mid = await look("node", ids.card);
   await page.mouse.up();
   await page.waitForTimeout(700);
-  const midGap = mid.mark && mid.item ? Math.abs(mid.mark.left - mid.item.right) + Math.abs(mid.item.top - mid.mark.bottom) : null;
-  ok("the mark follows the card during a drag", midGap !== null && midGap <= 20, String(midGap));
+  const midGap = mid.mark && mid.item ? Math.abs(mid.item.right - mid.mark.right) + Math.abs(mid.mark.top - mid.item.top) : null;
+  ok("the mark follows the card during a drag", midGap !== null && midGap <= 28, String(midGap));
   c = await look("node", ids.card);
   const before = c.mark ? { w: c.mark.w, h: c.mark.h } : null;
   await page.evaluate(() => {

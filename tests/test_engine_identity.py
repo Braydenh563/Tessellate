@@ -4,6 +4,8 @@ error)."""
 
 from __future__ import annotations
 
+from datetime import datetime
+
 import pytest
 
 from tessellate.ai import composer
@@ -12,6 +14,7 @@ from tessellate.ai.ollama_client import OllamaError
 from tessellate.api import chat_said
 from tessellate.entry import manager
 from tests import _composer_eval
+from tests._clock import pin_clock
 from tests.test_composer_route_688 import _ask
 
 
@@ -56,7 +59,14 @@ def test_a_how_to_about_the_app_is_answered_from_help_on_the_route(client, sessi
     assert out["text"].startswith("Settings, Appearance controls theme")
 
 
-def _seed(session):
+#: What the no-model answer says of `_seed`'s note: "the 14th of next month" of a note written on 5 October is
+#: said as its date (32d0d6cecb made the answer kept when a model fails this one, not the composer's bare quote).
+SHIPS = "Ship Harbor to the public on 14 November, from your Harbor launch plan note"
+
+
+def _seed(session, monkeypatch=None):
+    if monkeypatch is not None:
+        pin_clock(monkeypatch, datetime(2026, 10, 5, 9))
     manager.create_entry(session, "# Harbor launch plan\n\nShip Harbor to the public on the 14th of next month.")
     session.commit()
 
@@ -76,12 +86,12 @@ class _Dies:
 
 
 def test_a_model_that_dies_before_its_first_word_leaves_the_composed_answer(ai_client, fake_ollama, session, monkeypatch):
-    _seed(session)
+    _seed(session, monkeypatch)
     from tessellate.core import deps
 
     monkeypatch.setattr(deps, "get_ollama", lambda: _Dies(fake_ollama))
     out = _ask(ai_client, "What is the Harbor launch plan?", notes_only=True, use_tools=False, answer_from="ai")
-    assert "Ship Harbor to the public on the 14th of next month." in out["text"]
+    assert SHIPS in out["text"]
     assert out["text"].endswith(chat_said.MODEL_STOPPED_NOTE)
 
 

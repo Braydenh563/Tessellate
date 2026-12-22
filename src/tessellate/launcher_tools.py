@@ -104,6 +104,10 @@ def _start_frozen_splash() -> None:
     icon = base / "frontend" / "icon.ico"
     if icon.is_file():
         argv += ["-IconPath", str(icon)]
+    #: The splash reads its colours (core/opening.py) and names the folder from here, as start.bat's does.
+    from tessellate.core.config import resolved_data_dir
+
+    argv += ["-DataDir", str(resolved_data_dir())]
     try:
         path.write_text("1|1|Start|Opening Tessellate|active\n", encoding="utf-8")
         subprocess.Popen(argv, creationflags=NO_WINDOW, stdin=subprocess.DEVNULL,

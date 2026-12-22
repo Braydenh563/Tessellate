@@ -143,7 +143,7 @@
       //: One look that its perch is still there, once the page has settled.
       if (was) {
         clearTimeout(nmbFollow.recheck);
-        nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 900);
+        nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 300);
       }
       return;
     }
@@ -157,7 +157,7 @@
       if (nameMarkBuddySpots()[tab]) nameMarkBuddyQueuePlace();
       else nameMarkBuddyFollow();
       clearTimeout(nmbFollow.recheck);
-      nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 900);
+      nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 300);
       return;
     }
     if (!nmb.mind) ensureModule("companionMenu");
@@ -622,7 +622,7 @@
         { translate: "0px 0px" },
       ], { duration });
       nmb.hopAnim = char?.animate([
-        { rotate: `${-way * 360}deg`, easing: NMB_CURVE.swing }, { rotate: `${-way * 20}deg`, offset: 0.5 },
+        { rotate: `${-way * 360}deg`, transformOrigin: "center", easing: NMB_CURVE.swing }, { rotate: `${-way * 20}deg`, transformOrigin: "center", offset: 0.5 }, // the figure (not the scaled face, L89) about its middle: about its feet it went under its line
         { rotate: `${way * 6}deg`, offset: 0.85 }, { rotate: "0deg" },
       ], { duration, easing: NMB_CURVE.out }) || null;
       nameMarkBuddyLimbs(buddy, "leap", duration, 0, way);

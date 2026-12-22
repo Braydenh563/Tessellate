@@ -13,6 +13,7 @@ import json
 
 from sqlalchemy.orm import Session
 
+from tessellate.core.listing import listed
 from tessellate.entry.manager_text import extract_title
 from tessellate.repo import whiteboard as whiteboard_repo
 
@@ -88,7 +89,7 @@ def diff(db: Session, older: dict[str, dict], newer: dict[str, dict]) -> dict:
 def _list(names: list[str]) -> str:
     if len(names) == 1:
         return names[0]
-    return ", ".join(names[:-1]) + " and " + names[-1]
+    return listed(names)
 
 
 def _phrase(verb: str, items: list[tuple[str, str]]) -> list[str]:

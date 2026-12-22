@@ -21,6 +21,7 @@ from sqlalchemy import text
 from tessellate.core import backup as backup_module, backup_tidy
 from tessellate.core import deps, vault
 from tessellate.entry import manager_private
+from tessellate.search import index_store
 
 SECRET = "# Zebrasecret plan\n\nMy bank PIN is 4417, the spare key is at Quokkatown station."
 TOKENS = (b"quokkatown", b"zebrasecret")
@@ -209,6 +210,7 @@ def test_a_rewrite_that_failed_is_not_tried_again_at_the_next_start(app_state):
     assert len(tries) == 1
 
 
+@pytest.mark.skipif(sqlite3.sqlite_version_info < index_store.SECURE_DELETE_FROM, reason="this SQLite's secure-delete damages the index")
 def test_deleting_from_the_index_is_itself_enough(client, monkeypatch):
     """FTS5 `secure-delete` takes a row's words out as it is deleted, so nothing
     rests on the merge afterwards finding every segment (review 2026-12-22)."""
@@ -230,10 +232,46 @@ def test_an_older_notebooks_index_is_emptied_and_filled_once(client, session):
     assert backup_tidy.rewrite_old_pages(engine) is True
     for table in ("search_index", "entries_fts"):
         found = session.execute(text(f"SELECT v FROM {table}_config WHERE k = 'secure-delete'")).scalar()
-        assert found == 1, table
+        assert found == int(sqlite3.sqlite_version_info >= index_store.SECURE_DELETE_FROM), table
     assert session.execute(text("SELECT count(*) FROM search_index WHERE search_index MATCH 'bread'")).scalar() == before == 12
     assert session.execute(text("SELECT count(*) FROM entries_fts WHERE entries_fts MATCH 'bread'")).scalar() == 12
     assert backup_tidy.rewrite_old_pages(engine) is False
+
+
+def _sound(session):
+    for table in ("search_index", "entries_fts"):
+        session.execute(text(f"INSERT INTO {table}({table}) VALUES('integrity-check')"))
+    said = [row[0] for row in session.execute(text("PRAGMA quick_check"))]
+    session.rollback()  # the check is a write to SQLite, and holds the file
+    return said
+
+
+def test_rows_leave_the_index_without_damaging_it(client, session):
+    """SQLite 3.43.2 to 3.46.0 damages an FTS5 index with `secure-delete` on: every later backup was refused."""
+    for number in range(8):
+        entry_id = client.post("/entries", json={"content": f"loaf {number} of rye bread"}).json()["id"]
+        client.put(f"/entries/{entry_id}", json={"content": f"loaf {number} of oat cake"})
+        if number % 2:
+            client.delete(f"/entries/{entry_id}")
+    assert _sound(session) == ["ok"]
+    made = client.post("/backups")
+    assert made.status_code == 201, made.text
+
+
+def test_an_index_a_bad_sqlite_kept_is_filled_again_at_the_next_start(client, session, monkeypatch):
+    _with_neighbours(client)
+    monkeypatch.setattr(index_store, "SECURE_DELETE_FROM", (99,))
+    for table in ("search_index", "entries_fts"):
+        session.execute(text(f"INSERT INTO {table}({table}, rank) VALUES('secure-delete', 1)"))
+        session.execute(text(f"DELETE FROM {table}_data WHERE id > 10"))
+    session.commit()
+    with deps.get_db().engine.begin() as connection:
+        for table in ("search_index", "entries_fts"):
+            index_store.secure_delete(connection, table)
+    assert _sound(session) == ["ok"]
+    for table in ("search_index", "entries_fts"):
+        assert session.execute(text(f"SELECT v FROM {table}_config WHERE k = 'secure-delete'")).scalar() == 0
+        assert session.execute(text(f"SELECT count(*) FROM {table} WHERE {table} MATCH 'bread'")).scalar() == 12
 
 
 @pytest.mark.parametrize("trouble, remembered", [("database is locked", False), ("database or disk is full", True), ("disk I/O error", True)])

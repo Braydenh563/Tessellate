@@ -22,7 +22,7 @@ def test_the_dialog_saves_through_the_clipping_note_and_checks_the_address():
     src = _read("gesture-kit.js")
     body = src[src.index("function pasteHighlight") : src.index("//: The file's whole surface")]
     assert "saveSelectionAsNote(text, { source:" in body
-    assert "^https?:\\/\\/" in body and "dialogHead(" in body and "wireBackdropClose(" in body
+    assert "^https?:\\/\\/" in body and "dialogHead(" in body and "dialogLife(overlay" in body
     assert "stacked-label" in body and "role" in body
     assert "pasteHighlight" in src.split("Object.assign(window,")[1]
     assert '"pasteHighlight"' in _read("lazy-entries.js")

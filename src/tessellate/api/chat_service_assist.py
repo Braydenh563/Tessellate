@@ -22,6 +22,7 @@ from tessellate.ai import (
 from tessellate.api import chat_chips
 from tessellate.core import deps, jobs
 from tessellate.core.config import user_now
+from tessellate.api import chat_nearest
 from tessellate.api.chat_request import _StreamRequest
 from tessellate.api.chat_web import WEB_PAGES, _home_place, _unmatched_recents, _web_page_row
 from tessellate.api.chat_said import _filed_or_counted_events, _reminder_window, _said_events
@@ -111,11 +112,11 @@ def _notes_share(req, prepared: dict) -> int | None:  # noqa: ANN001
 
 
 def _draft(req: _StreamRequest, prepared: dict) -> dict | None:
-    """The answer shown while the model wakes and kept when it fails: the one the app gives with no model, from the
-    same function. It was `composer.compose` bare, and led "when is the Harbor launch?" with a note about bread
+    """The answer shown while the model wakes: the one the app gives with no model, from the same function. It was `composer.compose` bare, and led "when is the Harbor launch?" with a note about bread
     where the no-model answer said the date (audit 2026-12-22 a1 harness)."""
     try:
-        return _cs()._composed_result(req, {**prepared, "drafting": True})[0]
+        result, follow, *_ = _cs()._composed_result(req, {**prepared, "drafting": True})
+        return {**result, "follow": follow}
     except Exception:  # noqa: BLE001  # no draft; the model answers
         logging.getLogger("tessellate.chat").exception("chat: the draft could not be composed")
         return None
@@ -132,6 +133,20 @@ def _not_for_the_composer(req: _StreamRequest, prepared: dict) -> bool:
         or req.body.continue_from
         or librarian.PICTURE_ASK.search(req.question or "")
     )
+
+
+def _kept_text(req: _StreamRequest, draft: dict) -> str:
+    """What a failed model leaves: the draft, or where the no-model answer would show the closest note in place of
+    a miss, that ("how is council tax paid?" kept "None of your notes give a price." over the note that says)."""
+    try:
+        follow = draft.get("follow")
+        result = chat_nearest.off_subject(req, draft, follow, composer._words)  # noqa: SLF001
+        missed = not result.get("grounding") and not result.get("answered")
+        nearest = chat_nearest.instead_of_a_miss(req, result, follow, missed, composer._words)  # noqa: SLF001
+    except Exception:  # noqa: BLE001  # the draft as it is
+        logging.getLogger("tessellate.chat").exception("chat: the closest note could not be read")
+        return draft["text"]
+    return nearest[0]["delta"] if nearest else result["text"]
 
 
 def _assist(req: _StreamRequest, prepared: dict) -> None:
@@ -153,6 +168,7 @@ def _assist(req: _StreamRequest, prepared: dict) -> None:
     """
     prepared["model_notes"] = [] if _unmatched_recents(req, prepared) else prepared["notes"]
     prepared["preview"] = None
+    prepared["fallback_text"] = ""
     if _not_for_the_composer(req, prepared):
         return
     recent = str(prepared.get("search_mode") or "").endswith("recent")
@@ -172,6 +188,9 @@ def _assist(req: _StreamRequest, prepared: dict) -> None:
         logging.getLogger("tessellate.chat").exception("chat: the composer's brief failed")
         return
     draft = _draft(req, prepared)
+    #: Kept for a model that fails whether or not it is shown ahead of the model: a draft too weakly
+    #: quoted to flash is still the answer the app gives with no model, never an error-only bubble.
+    prepared["fallback_text"] = _kept_text(req, draft) if draft else ""
     if draft and chat_chips.shows_first(draft):
         prepared["preview"] = {
             "type": "composed_preview",

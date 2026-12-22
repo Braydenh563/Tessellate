@@ -23,6 +23,8 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
 from tessellate.ai import common_words, promises_deeds, promises_doubt, recognise, tag_stem
+from tessellate.core.calendar_words import WEEKDAYS_LOWER
+from tessellate.core.note_marks import FENCE
 from tessellate.core.sentence_end import NOT_ABBREVIATED
 
 MINE = "mine"
@@ -42,8 +44,8 @@ _ROLES = (
     "students|class|committee|office|hairdresser|optician|pharmacy|library|hospital|clinic|printers|mum|mom|dad|coach|vendor|supplier|courier"
 )
 #: Capitalised words that are never somebody's second name: "buy Jayden Christmas crackers".
-#: The weekdays are the recogniser's own list (`tests/test_one_reader.py`).
-_DAYS = "|".join(recognise._WEEKDAY_NAMES)  # noqa: SLF001
+#: The weekdays are the one list (`core/calendar_words.py`).
+_DAYS = "|".join(WEEKDAYS_LOWER)
 _NOT_SECOND = f"I|Christmas|Xmas|Easter|Halloween|New|{_DAYS}"
 _NAME = rf"[A-Z][a-zà-öø-ÿ]+(?:[-'’][A-Z][a-zà-öø-ÿ]+)?(?: (?!(?:{_NOT_SECOND})\b)[A-Z][a-zà-öø-ÿ]+(?:[-'’][A-Z][a-zà-öø-ÿ]+)?)?"
 #: Somebody who is somebody else's: "Jayden's teacher". Only people, so "Jayden's school bag" stays a thing.
@@ -221,7 +223,6 @@ _NOT_A_DEED = frozenset(
 #: Lines that are not the person speaking: a quotation, a heading, code, a table.
 _NOT_SAID = re.compile(r"^\s*(?:>|#|\||```|~~~)")
 _MARK = re.compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[(?P<box>[ xX])\]\s+)?")
-_FENCE = re.compile(r"^\s*(?:```|~~~)")
 _SPLIT = re.compile(r"(?<=[.!?;])" + NOT_ABBREVIATED + r"\s+(?=[\"'“‘(]?[A-Z0-9])")
 _EMPHASIS = re.compile(r"\*\*|__|`|\[\[|\]\]|(?<!\w)[*_](?=\w)|(?<=\w)[*_](?!\w)")
 #: Where the thing promised stops: a reason or a second thought is not part of it.
@@ -375,7 +376,7 @@ class _Reader:
     def read(self) -> list[Line]:
         fenced = False
         for number, raw in enumerate(self.content.split("\n")):
-            if _FENCE.match(raw):
+            if FENCE.match(raw):
                 fenced = not fenced
                 continue
             if fenced or not raw.strip():

@@ -146,8 +146,9 @@ def test_a_name_cut_short_is_not_the_whole_note(ask):
 def test_a_job_to_do_is_not_what_the_month_held():
     notes = [{"content": text, "created_at": f"2026-11-{day}"} for text, day in (
         ("Book the Alfa Pendular from Lisbon to Porto, 60 days ahead", 26), ("Useful phrases for the Portugal trip: Uma bica is an espresso in Lisbon", 25),
-        ("Dana agreed to move the launch to 15 January", 24))]
-    assert composer_happened.happened(notes, [], "in November") == "In November: Dana agreed to move the launch to 15 January."
+        ("Dana agreed to move the launch to 15 January", 24), ("Flights cost $900 return", 23))]
+    #: Two things that happened: one line alone is no account of a period (b16bfe44cf, audit 1222 a2).
+    assert composer_happened.happened(notes, [], "in November") == "In November: Dana agreed to move the launch to 15 January; flights cost $900 return."
 
 
 def test_a_one_line_job_is_quoted_not_named(ask):

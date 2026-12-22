@@ -250,14 +250,14 @@
     const [glyph, heading, sentence] = EMPTY[key] || EMPTY[""];
     const li = listEmpty(glyph, heading, sentence);
     //: The action sits in the empty state itself (L-ui-modernisation-475), the `.empty-state` recipe's one action:
-    //: the same two creators as the dock, so a first goal is one press from the blank page.
+    //: the same two creators as the dock, so a first goal is one press from the blank page. Quiet: the dock's is the filled one.
     const actions = [];
     if (key !== "done" && key !== "list") actions.push(["goal", "ph:target New goal"]);
     if (key !== "done" && key !== "goal") actions.push(["list", "ph:list-checks New list"]);
     for (const [kind, label] of actions) {
       const add = document.createElement("button");
       add.type = "button";
-      add.className = kind === "goal" || actions.length === 1 ? "small" : "ghost small";
+      add.className = "ghost small";
       add.dataset.emptyAction = `new-${kind}`;
       setLabel(add, label);
       add.addEventListener("click", () => makeOne(kind));

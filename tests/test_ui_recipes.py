@@ -6944,7 +6944,7 @@ def test_the_shared_picture_control_is_in_the_index_and_the_guide() -> None:
     design = design_text()
     assert "`imageWireEdit`" in design and "image-layout.js" in design
     assert "`.cm-md-image-grip`" in design and "`.cm-md-image-align`" in design
-    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "image-edit-lazy.css").read_text(encoding="utf-8")
     grip = css[css.index(".cm-md-image-grip {") : css.index("}", css.index(".cm-md-image-grip {"))]
     assert "width: 24px" in grip and "height: 24px" in grip, "a 24px hit area on every pointer"
     layout = unwrapped((ROOT / "frontend" / "js" / "image-layout.js").read_text(encoding="utf-8"))
@@ -7582,7 +7582,8 @@ def test_a_settings_action_is_text_not_a_boxed_ghost() -> None:
     sel = next(sel for sel, body in rules.items() if "border-color: transparent" in body)
     assert ':not([data-contrast="on"])' in sel and all(f".{keep}" in sel for keep in ("edged", "danger", "icon-only", "quiet"))
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert re.findall(r'class="[^"]*\bedged\b[^"]*"', html) == ['class="ghost small edged"'], "`.edged` is for a lone secondary beside a filled one"
+    edged = [found for found in re.findall(r'class="[^"]*\bedged\b[^"]*"', html) if "setting-keys" not in found]  # a key chip is a kbd, edged by its own rule
+    assert edged == ['class="ghost small edged"'], "`.edged` is for a lone secondary beside a filled one"
 
 
 def test_a_dialog_foot_has_one_bordered_secondary_and_its_third_action_is_quiet() -> None:
@@ -8145,7 +8146,7 @@ def test_every_slider_with_a_readout_is_a_value_field():
         p.name for p in JS if re.search(r'type = "range"|type: "range"', p.read_text(encoding="utf-8"))
     )
     # dash-art-view.js reads a date ("5 November 2026"), as graph-time-slider does: no number there to type.
-    assert built == ["dash-art-view.js", "meetings-recordings-more.js", "settings-health.js", "sketch-pad.js", "whiteboard-format-colour.js"], built
+    assert built == ["dash-art-view.js", "meetings-recordings-more.js", "settings-health.js", "sketch-colour.js", "whiteboard-format-colour.js"], built
 
 
 def test_a_picked_sidebar_row_keeps_a_row_of_room():
@@ -9897,7 +9898,7 @@ def test_a_contact_is_the_entity_pages_sheet_from_the_recipes_l747():
                    'setAttribute("data-holds-notebook"', "ensureVaultOpen()"):
         assert needed in js, needed
     assert ".style." not in js and "innerHTML" not in js
-    assert 'action === "new-contact"' in frontend_text("navigation.js")
+    assert '"new-contact": () => openContactEditor()' in frontend_text("navigation.js")
     entity = frontend_text("entity-page.js")
     assert "openContact(page.contact)" in entity and "openContactEditor({ name: page.name, entity_id: page.id })" in entity
     css = (ROOT / "frontend" / "css" / "inbox-lazy.css").read_text(encoding="utf-8")

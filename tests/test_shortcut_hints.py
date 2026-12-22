@@ -38,11 +38,12 @@ NO_BUTTON = {
     "todaysNote": "a palette and Settings row that prints its chord (`chord:` in settings-panes.js)",
     "recordMeeting": "a palette and Settings row that prints its chord (`chord:` in settings-panes.js)",
     "toggleCompanion": "a palette and Settings row that prints its chord (`chord:` in settings-panes.js)",
+    "screensaver": "a palette and Tools and features row that prints its chord, and the account menu's row",
     "whiteboard": "boards are a view inside the Library; no button opens the tab by itself",
     "renameRow": "acts on the list item that has focus (its Rename item); a row's menu already shows Rename",
     "selectionActions": "the selection's own menu opens on the same key; it has no fixed button",
+    "inlineAi": "a row of the editor's / menu and the selection bar's Rewrite, both reading the binding",
     "editorMenu": "typing / opens the same menu; the placeholder on every editor says so",
-    "inlineAi": "a row of the editor's / menu, which prints its own key",
 }
 
 
@@ -167,7 +168,7 @@ def test_chords_read_the_platform_way():
         " shortcutTitle('Nothing bound', 'nope'), shortcutHint('settings')]"
     )
     assert _run_hints("Win32", calls) == [
-        "Ctrl+B", "Ctrl+Shift+N", "Ctrl+Alt+R", "Alt+ArrowLeft", "Ctrl+,", "/",
+        "Ctrl+B", "Ctrl+Shift+N", "Ctrl+Alt+R", "Alt+Left", "Ctrl+,", "/",
         "New note (Ctrl+Shift+N)", "Reload (Ctrl+Alt+R)", "Nothing bound", "Ctrl+,",
     ]
     assert _run_hints("MacIntel", calls) == [

@@ -18,6 +18,7 @@ from tessellate.core import jobruns
 from tessellate.repo import resurface as resurface_repo
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_text
+from tessellate.core.calendar_words import MONTHS
 
 router = APIRouter(prefix="/resurface", tags=["resurface"])
 
@@ -64,7 +65,6 @@ def _name(label: str, words: int = 6) -> str:
     return label if len(parts) <= words else " ".join(parts[:words]).rstrip(",;:") + "…"
 
 
-_MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 _COUNT_WORDS = ("zero", "once", "twice", "three times", "four times", "five times", "six times", "seven times", "eight times", "nine times", "ten times")
 
 
@@ -79,7 +79,7 @@ def _reason(row, entry=None) -> str:  # noqa: ANN001
     if not row.age_days:
         start = "Written today"
     elif made is not None:
-        start = f"From {_MONTH_NAMES[made.month - 1]}" + ("" if row.age_days < 330 else f" {made.year}")
+        start = f"From {MONTHS[made.month - 1]}" + ("" if row.age_days < 330 else f" {made.year}")
     else:
         start = f"{row.age_days} days old"
     if not row.access_count:

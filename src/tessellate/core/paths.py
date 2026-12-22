@@ -13,6 +13,8 @@ import re
 import sys
 from pathlib import Path
 
+from tessellate.core import first_line
+
 
 def bundle_root() -> Path:
     """The folder `frontend/` lives in: the checkout's root, or a packaged
@@ -56,7 +58,7 @@ def slug(text: str, length: int = 40, *, ascii_only: bool = False, fallback: str
     `ascii_only` is the id form (lower case, a-z and 0-9, dashes: a space's id);
     the default keeps letters of any script, for a file name a person reads.
     """
-    first = (text or "").strip().split("\n", 1)[0].lstrip("#").strip()
+    first = first_line.unmarked(text)
     if ascii_only:
         return re.sub(r"[^a-z0-9]+", "-", first.lower()).strip("-")[:length] or fallback
     cleaned = re.sub(r"[^\w\s-]", "", first)[:length].strip()

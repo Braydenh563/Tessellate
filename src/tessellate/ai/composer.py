@@ -84,6 +84,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
+from tessellate.core.calendar_words import day_said
 from tessellate.ai import act_registry, cite_marks, composer_ack, composer_frame, composer_long, composer_reminder_rank, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_topic_switch, composer_open, composer_tables, help_surface, composer_versus, composer_fact_change, grounding, phrasing, realise, question_noise, typo_context, utilities, composer_judge
 from tessellate.ai import note_recency, recognise as rec
 from tessellate.ai.composer_phrases import PHRASES
@@ -477,7 +478,7 @@ def _written_when(out: "_Answer", question: str, p, views_list: list):  # noqa: 
         return None
     when = best.written
     if not composer_small.wrote_ago(out, question, best):
-        out.name(best, cap=True).t("written_on").m(f"{when:%A} {when.day} {when:%B}" + (f" {when.year}" if when.year != out.today.year else "")).t("stop")
+        out.name(best, cap=True).t("written_on").m(f"{when:%A} {day_said(when, out.today)}").t("stop")
     return {**_result(out.parts, "when", []), "answered": True}
 
 

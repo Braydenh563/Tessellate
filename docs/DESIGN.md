@@ -52,6 +52,7 @@ A phone keeps this order. The dock's search takes its own row, and the filled ac
 - One filled button per view, per dialog. It is what the view is for: New note, Save, Send.
 - Moving around is never filled (Today, Back, Next). A repeated row action is never filled and never in the accent.
 - A view with nothing to do has no filled button.
+- An empty state's button is ghost when the dock already holds the filled one.
 - Destructive actions are ghost until the confirm, where the button that destroys is `.danger`.
 
 | Tier | Recipe | For |

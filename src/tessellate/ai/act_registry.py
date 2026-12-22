@@ -446,7 +446,10 @@ def palette_rows() -> list[dict]:
              "help": f"{a.help} For example: {a.example}."} for a in _ACTS]
 
 
-_BOARD_INTENTS = frozenset({
+#: Acts said as a whole sentence about a kind of thing (a category, a tag, a note's text, a list, a skill)
+#: (`parity_acts`): offered by name they would outscore "delete a note" on a bare "delete".
+SENTENCE_INTENTS = frozenset({"delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "run_skill"})
+BOARD_INTENTS = frozenset({
     "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore", "map_node", "map_link",
     "make_diagram", "make_document", "make_skill", "check_learned",
 })
@@ -461,7 +464,7 @@ def guide_topic() -> dict:
     """The Guide's topic on acts, generated from the registry."""
     #: The examples alone: each says what it does, and the labelled list outgrew the Guide's reply budget.
     #: Template, goal and document-edit acts are named in the Guide's templates, goals and documents topics instead (L-chat-289, 290, 296).
-    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent not in _BOARD_INTENTS | _OWN_TOPIC_INTENTS and not a.intent.startswith(("chat_", "contact_"))]
+    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent not in BOARD_INTENTS | _OWN_TOPIC_INTENTS and not a.intent.startswith(("chat_", "contact_"))]
     return {
         "id": "chat-acts",
         "title": "Things Chat does for you",
@@ -469,13 +472,13 @@ def guide_topic() -> dict:
                      "with no model running", "undo an act", "things chat does"),
         "badge": {"label": "Chat", "tab": "chat"},
         "body": "Chat does these from one sentence, with no model: " + "; ".join(lines) + "."
-        + " Each waits for Confirm, or type yes; Cancel or no drops it. Undo on the card or Ctrl+Z takes it back. Say add buy milk to today's note for a bullet, or put it in today's note for a note. Board, map, document and skill sentences are under Boards, maps and documents by sentence.",
+        + " Each waits for Confirm, or type yes; Cancel or no drops it. Undo on the card or {keys:undo} takes it back. Say add buy milk to today's note for a bullet, or put it in today's note for a note. Board, map, document and skill sentences are under Boards, maps and documents by sentence.",
     }
 
 
 def guide_topic_boards() -> dict:
     """The second acts topic: the whiteboard, mind map, document and skill sentences (L-chat-60), split off to stay in the reply budget."""
-    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent in _BOARD_INTENTS | _APP_BOARD_INTENTS]
+    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent in BOARD_INTENTS | _APP_BOARD_INTENTS]
     return {
         "id": "chat-acts-boards",
         "title": "Boards, maps and documents by sentence",
@@ -695,3 +698,10 @@ def act_topic(intent: str) -> dict:
 
 #: Said when a reminder is asked for with no words and no time; the reply that follows is read as both.
 ASK_WHAT_AND_WHEN = "What should I remind you about, and when? To set a reminder, say “remind me to call Sam on Friday at 9”."
+
+
+def names_a_nickname(text: str) -> bool:
+    """"call Genevieve Gen" gives a nickname (`nickname_words`), though it opens on a phone assistant's verb."""
+    from tessellate.ai import nickname_words  # it reads the notebook's tables: not part of the composer's cold import
+
+    return nickname_words.read(text) is not None

@@ -15,15 +15,16 @@ Times are said on the person's clock: "09:14 today", "22:40 yesterday",
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock
+from tessellate.core.calendar_words import MONTHS, day_said
 from tessellate.ai import notebook_stats, realise
-from tessellate.ai.composer_ask import month_name
-from tessellate.ai.composer_answer import _NUMBER_WORDS
+from tessellate.ai.realise import NUMBERS
 from tessellate.ai.recognise import recognise, window
 
 _I = r"(?:i|we)"
@@ -86,8 +87,7 @@ def _local(at: datetime | str | None, zone) -> datetime | None:  # noqa: ANN001
             at = datetime.fromisoformat(at)
         except ValueError:
             return None
-    if at.tzinfo is None:
-        at = at.replace(tzinfo=timezone.utc)
+    at = clock.aware_utc(at)
     return at.astimezone(zone)
 
 
@@ -96,8 +96,7 @@ def _day_words(day: date, today: date) -> str:
         return "today"
     if day == today - timedelta(days=1):
         return "yesterday"
-    month = month_name(day.month)
-    return realise.localised_days(f"on {day.day} {month}" if day.year == today.year else f"on {day.day} {month} {day.year}")
+    return realise.localised_days(f"on {day_said(day, today)}")
 
 
 def _at(when: datetime, today: date) -> str:
@@ -117,7 +116,7 @@ def _ago(when: datetime, now: datetime) -> str:
 
 
 def _count(n: int) -> str:
-    return _NUMBER_WORDS[n] if 0 <= n < len(_NUMBER_WORDS) else str(n)
+    return NUMBERS[n] if 0 <= n < len(NUMBERS) else str(n)
 
 
 def _span_of(question: str, now: datetime) -> tuple[datetime, datetime, str] | None:
@@ -147,7 +146,7 @@ def _span_of(question: str, now: datetime) -> tuple[datetime, datetime, str] | N
         return span[0], span[1], phrase
     #: A weekday or "3 days ago" is said as the day it meant.
     day = span[0].date()
-    return span[0], span[1], realise.localised_days(f"on {day:%A} {day.day} {month_name(day.month)}")
+    return span[0], span[1], realise.localised_days(f"on {day:%A} {day.day} {MONTHS[day.month - 1]}")
 
 
 def _time_phrase(question: str, now: datetime) -> str | None:
