@@ -542,9 +542,9 @@ HELP_TOPICS: list[dict] = [
         #: months, and the guide was the one place still teaching the old key.
         "body": (
             "The category list is one Tab stop: "
-            "arrows, Home and End walk it, the right arrow reaches a row's menu. "
+            "arrows, Home and End walk it, right arrow: a row's menu. "
             "Press ? for the full list; Settings, Keyboard shortcuts rebinds any of "
-            "them (press its keys, marked with a pencil, then the new ones; the field "
+            "them (press its keys, marked with a pencil, then new ones, or Delete for none; the field "
             "above the list finds one), and on a Mac "
             "Cmd works in place of Ctrl. The first Tab offers Skip to the list. Everywhere: Ctrl+K "
             "the command palette, Ctrl+P find anything, Ctrl+F find on this "
@@ -553,7 +553,7 @@ HELP_TOPICS: list[dict] = [
             "palette), Alt+Left and Alt+Right back and forward, F2 rename the item you are on, a double-click "
             "on Notes or Library in the top bar back to its first sub-tab, Ctrl+, "
             "settings, Ctrl+Shift+L light or dark, Ctrl+Shift+Y show or hide the "
-            "companion, Ctrl+R or F5 reload, Ctrl+Alt+R reload clearing "
+            "companion, Alt+Shift+S start the screensaver, Ctrl+R or F5 reload, Ctrl+Alt+R reload clearing "
             "cached files. Make: Ctrl+Shift+N a new note, Alt+N a quick note "
             "in place, Ctrl+Shift+D a new "
             "document (in code, Debug), Ctrl+D today's note, Ctrl+Shift+V paste what you copied as a "
@@ -566,8 +566,7 @@ HELP_TOPICS: list[dict] = [
             "Ctrl+Shift+O a new chat, Ctrl+Shift+G agent mode on or off, Ctrl+. "
             "stop the answer, Ctrl+Shift+P clip a note to your next question. "
             "Press t then a letter to jump to a tab (m works too); the panel lists "
-            "Go to and Do with each letter, marks the tab you are "
-            "on and takes a click."
+            "each letter and takes a click."
         ),
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},
     },

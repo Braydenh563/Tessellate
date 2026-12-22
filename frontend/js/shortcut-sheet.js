@@ -11,13 +11,48 @@
     }
   }
 
+  //: Keys that never reach a page, in a browser or in Windows: bound to one, an action could not be pressed.
+  const TAKEN_KEYS = new Set(["Ctrl+N", "Ctrl+T", "Ctrl+W", "Ctrl+Shift+T", "Ctrl+Shift+W", "Ctrl+Tab", "Ctrl+Shift+Tab", "Alt+F4", "Alt+Tab", "Alt+Space"]);
+
+  //: While rebinding, this runs before everything else and swallows the keypress: otherwise pressing Ctrl+K to rebind
+  //: it would also open the palette you're trying to move. Delete leaves the action with no key.
+  function captureShortcutKey(event) {
+    //: Only while the row being changed holds the focus: Settings closed mid-change took the next letter typed anywhere.
+    const left = event.target?.closest?.(".shortcut-key")?.closest("[data-shortcut]")?.dataset.shortcut !== capturingShortcut;
+    if (left || event.key === "Escape") {
+      capturingShortcut = null;
+      setShortcutStatus("");
+      renderShortcutList();
+      return !left;
+    }
+    const combo = comboFromEvent(event);
+    if (!combo) return true; // still holding modifiers
+    const cleared = combo === "Delete" || combo === "Backspace";
+    const clash = Object.entries(shortcuts).find(([otherId, def]) => otherId !== capturingShortcut && def.keys === combo);
+    if (clash || TAKEN_KEYS.has(combo)) {
+      // Refuse rather than silently stealing it, two actions on one key means
+      // one of them quietly stops working.
+      setShortcutStatusError(true);
+      setShortcutStatus(clash ? `${combo} is already used for "${clash[1].label}".` : `${combo} is kept by the browser or Windows and does not reach the app.`);
+      return true;
+    }
+    const { label } = shortcuts[capturingShortcut];
+    shortcuts[capturingShortcut].keys = cleared ? "" : combo;
+    saveShortcutOverrides();
+    capturingShortcut = null;
+    setShortcutStatusError(false);
+    setShortcutStatus(cleared ? `No key for: ${label}.` : `Set to ${combo}.`);
+    renderShortcutList();
+    return true;
+  }
+
   //: The rebindable keys by what they are for: thirty-five rows in one run had
   //: to be read from the top. A key named in no set is drawn under the last.
   const SHORTCUT_SETS = [
     ["Go and find", ["palette", "findAnything", "search", "find", "navigateBack", "navigateForward", "settings", "whiteboard", "help"]],
     ["Capture and write", ["newNote", "quickNote", "todaysNote", "newDocument", "pasteNote", "quickSketch", "recordMeeting", "save", "editorMenu"]],
     ["Ask", ["newChat", "askAgent", "askAtlas", "inlineAi", "attachNote", "agentMode", "stopAI"]],
-    ["Edit, and the app", ["undo", "redo", "selectionActions", "renameRow", "toggleTheme", "toggleCompanion", "lanPanel", "forceReload"]],
+    ["Edit, and the app", ["undo", "redo", "selectionActions", "renameRow", "toggleTheme", "toggleCompanion", "screensaver", "lanPanel", "forceReload"]],
   ];
 
   function shortcutsInSets() {
@@ -50,7 +85,8 @@
       change.className = "ghost small quiet shortcut-key";
       change.type = "button";
       const combo = document.createElement("kbd");
-      combo.textContent = capturing ? "Press keys…" : def.keys.replace("Arrow", "");
+      combo.textContent = capturing ? "Press keys…" : def.keys.replace("Arrow", "") || "No key";
+      combo.classList.toggle("muted", !capturing && !def.keys);
       if (capturing) combo.classList.add("capturing");
       //: A pencil says the keys are the way to change them (INBOX 1300 C22).
       const pen = document.createElement("i");
@@ -60,12 +96,12 @@
       change.title = capturing ? "Cancel" : "Change";
       change.setAttribute(
         "aria-label",
-        capturing ? `Cancel changing the shortcut for: ${def.label}` : `Change the shortcut for: ${def.label}, now ${def.keys}`
+        capturing ? `Cancel changing the shortcut for: ${def.label}` : `Change the shortcut for: ${def.label}, now ${def.keys || "no key"}`
       );
       change.addEventListener("click", () => {
         capturingShortcut = capturingShortcut === id ? null : id;
         setShortcutStatus(
-          capturingShortcut ? "Press the keys you want, or Escape to cancel." : ""
+          capturingShortcut ? "Press the keys you want, Delete for no key, or Escape to cancel." : ""
         );
         renderShortcutList();
         //: The list was redrawn: the focus goes back to the same row's keys.
@@ -87,6 +123,10 @@
         revert.title = `Back to ${DEFAULT_SHORTCUTS[id].keys}`;
         revert.setAttribute("aria-label", revert.title);
         revert.addEventListener("click", () => {
+          const taken = Object.values(shortcuts).find((other) => other !== def && other.keys === DEFAULT_SHORTCUTS[id].keys);
+          setShortcutStatusError(Boolean(taken));
+          setShortcutStatus(taken ? `${taken.keys} is already used for "${taken.label}".` : "");
+          if (taken) return;
           shortcuts[id].keys = DEFAULT_SHORTCUTS[id].keys;
           saveShortcutOverrides();
           renderShortcutList();
@@ -177,5 +217,5 @@
     const overlay = $("shortcuts-overlay");
     if (overlay.classList.contains("hidden")) for (const list of overlay.querySelectorAll(".shortcut-list")) list.replaceChildren();
   });
-  Object.assign(window, { openShortcuts, renderShortcutList });
+  Object.assign(window, { captureShortcutKey, openShortcuts, renderShortcutList });
 })();

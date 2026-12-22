@@ -3,7 +3,7 @@
 // Prints one JSON object. Env: BASE (the server), SWEEPS (scratchpad/ui-sweeps), PART (which half to run).
 const { boot } = require(process.env.SWEEPS + '/lib.js');
 const wait = (page, ms) => page.waitForTimeout(ms);
-const up = (page) => page.evaluate(() => Boolean(document.querySelector('.screensaver')));
+const up = (page) => page.evaluate(() => Boolean(document.querySelector('body > .screensaver')));
 const start = async (page, patch = {}) => {
   await page.evaluate(async (p) => { await screensaverDo('reset'); await screensaverDo('set', p); await screensaverDo('start'); }, patch);
   await page.waitForSelector('.screensaver');
@@ -96,16 +96,18 @@ async function record(out) {
 async function waits(out) {
   const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', clock: '2026-12-22T13:00:00' });
   const minutes = async (n) => { await page.clock.fastForward(Math.round(n * 60000)); await wait(page, 500); };
-  const idle = async (n = 1.1) => { await minutes(n); const is = await up(page); if (is) { await page.keyboard.press('k'); await page.clock.fastForward(2000); } return is; };
+  //: `due`: it should come, so a busy machine is given time to draw it.
+  const comes = (due) => (due ? page.waitForSelector('body > .screensaver', { timeout: 10000 }).then(() => true, () => false) : up(page));
+  const idle = async (n = 1.1, due = true) => { await minutes(n); const is = await comes(due); if (is) { await page.keyboard.press('k'); await page.clock.fastForward(2000); } return is; };
   await page.evaluate(() => { document.activeElement?.blur?.(); return screensaverDo('arm'); });
-  out.openUnasked = await idle(6);
+  out.openUnasked = await idle(6, false);
   await page.evaluate(() => screensaverDo('set', { where: 'open', wait: 1, dim: 2 }));
   out.openAsked = await idle();
   out.again = await idle();
   out.kept = {};
   const busy = async (name, on, off) => {
     await page.evaluate(on); await page.evaluate(() => screensaverDo('arm'));
-    const covered = await idle(1.2);
+    const covered = await idle(1.2, false);
     await page.evaluate(off);
     out.kept[name] = [covered, await idle(2.2)];
   };
@@ -117,7 +119,7 @@ async function waits(out) {
   await busy('recording', async () => { await ensureModule('gestureKit').catch(() => {}); window.wasOn = window.meetingRecordingLive; window.meetingRecordingLive = () => true; }, () => { window.meetingRecordingLive = window.wasOn; });
   // Off is off, and still starts by hand; dimmed after its minutes, nothing moving.
   await page.evaluate(() => screensaverDo('set', { on: false }));
-  out.off = await idle(3);
+  out.off = await idle(3, false);
   await page.evaluate(() => screensaverDo('start')); await page.clock.fastForward(500); await wait(page, 300);
   out.offByHand = await up(page);
   const state = () => page.evaluate(() => { const l = document.querySelector('.screensaver'); return [l.classList.contains('is-dim'), document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.target && l.contains(a.effect.target) && a.effect.getTiming().iterations === Infinity).length]; });
@@ -130,7 +132,7 @@ async function waits(out) {
   // The lock screen: after its wait, as it is made.
   await page.evaluate(() => { screensaverDo('reset'); showLockScreen(false); }); await page.clock.fastForward(20500); await wait(page, 300);
   await minutes(2); out.lockEarly = await up(page);
-  await minutes(1.5); out.lockLate = await up(page);
+  await minutes(1.5); out.lockLate = await comes(true);
   await browser.close();
 }
 
@@ -190,8 +192,69 @@ async function quiet(out) {
   await browser.close();
 }
 
+//: Every way in: the shortcut (set, cleared, refused), the palette, Find anything, the lock's menu, the lock screen.
+async function doors(out) {
+  const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  page.setDefaultTimeout(8000);
+  const started = async () => {
+    const it = await page.waitForSelector('body > .screensaver', { timeout: 6000 }).then(() => true, () => false);
+    await wait(page, 300);
+    await page.keyboard.press('k');
+    await wait(page, 400);
+    return it && !(await up(page));
+  };
+  await page.keyboard.press('Alt+Shift+S');
+  out.key = await started();
+  out.asked = {};
+  for (const typed of ['screensaver', 'screen saver', 'lock screen picture', 'Screensaver']) {
+    await page.evaluate(() => openPalette());
+    await page.waitForSelector('#palette-input');
+    await page.fill('#palette-input', typed);
+    await wait(page, 500);
+    const palette = await page.$$eval('#palette-list [role="option"]', (rows) => rows.slice(0, 2).map((row) => row.innerText.split('\n')[0].trim()));
+    await page.keyboard.press('Escape'); await wait(page, 200);
+    await page.evaluate(() => openFinder());
+    await page.waitForSelector('#finder-input');
+    await page.fill('#finder-input', typed);
+    await wait(page, 1500);
+    const finder = await page.$$eval('#finder-results button', (rows) => rows.slice(0, 2).map((row) => row.innerText.split('\n')[0].trim()));
+    out.asked[typed] = [palette, finder];
+    if (typed === 'lock screen picture') { await page.locator('#finder-results button').first().click(); out.finder = await started(); }
+    else { await page.keyboard.press('Escape'); await wait(page, 200); }
+  }
+  await page.evaluate(() => openPalette());
+  await page.fill('#palette-input', 'screensaver'); await wait(page, 400);
+  await page.keyboard.press('Enter');
+  out.palette = await started();
+  // The lock's own menu, by the right button and by the keyboard's menu key; the button shows once there is a password.
+  await page.evaluate(() => document.getElementById('lock-btn').classList.remove('hidden'));
+  await page.click('#lock-btn', { button: 'right' });
+  const items = page.locator('body > .action-menu:not(.hidden) .menu-item');
+  await items.nth(1).waitFor(); out.menu = await items.allInnerTexts();
+  await items.nth(1).click();
+  out.menuStarts = await started();
+  out.menuFocus = await page.evaluate(() => document.activeElement?.id);
+  await page.click('#lock-btn', { button: 'right' });
+  await items.nth(2).click();
+  out.menuSettings = await page.waitForSelector("#screensaver-preview .screensaver").then(() => true, () => false);
+  // The lock screen's own button; a setup or a prompt has none.
+  await page.evaluate(() => { closeSettingsModal?.(); showLockScreen(true); }); await wait(page, 300);
+  out.setup = await page.isVisible('#lock-screensaver');
+  await page.evaluate(() => showLockScreen(false)); await wait(page, 300);
+  await page.click('#lock-screensaver');
+  out.lock = await started();
+  out.lockFocus = await page.evaluate(() => document.activeElement?.id);
+  await page.setViewportSize({ width: 390, height: 844 }); await wait(page, 300);
+  out.lockFits = await page.evaluate(() => { const b = document.getElementById('lock-screensaver').getBoundingClientRect(); return [b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, Math.round(b.height)]; });
+  await page.evaluate(() => document.getElementById('lock-overlay').classList.add('hidden')); await wait(page, 300);
+  await page.click('#header-more button');
+  await page.locator('.action-menu:not(.hidden) .menu-item', { hasText: 'Start screensaver' }).click();
+  out.phone = await started();
+  await browser.close();
+}
+
 (async () => {
   const out = {};
-  await { presses, record, waits, quiet, settings }[process.env.PART](out);
+  await { presses, record, waits, quiet, settings, doors }[process.env.PART](out);
   console.log(JSON.stringify(out));
 })().catch((error) => { console.error(error); process.exit(1); });

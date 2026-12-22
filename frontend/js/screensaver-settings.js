@@ -13,6 +13,7 @@
     clock: "The time, large. It shifts a little each minute.",
   };
   let drawn = null;
+  let inView = true;
 
   function paint(rec, canLock) {
     for (const [key, value] of Object.entries(rec)) {
@@ -44,6 +45,7 @@
     box.replaceChildren(layer);
     drawn?.stop();
     drawn = screensaverScene(layer, rec, { preview: true });
+    if (!inView) drawn.wake(false);
     box.setAttribute("aria-label", `Preview: ${control("scene").selectedOptions[0].textContent}`);
   }
 
@@ -66,6 +68,11 @@
     toast("The screensaver is back to its defaults.", false, { action: ["Undo", () => screensaverDo("set", was)] });
   });
   group.addEventListener("toggle", draw);
+  //: Settings closed, or the group scrolled away: its minute timer rests too.
+  new IntersectionObserver(([seen]) => {
+    inView = seen.isIntersecting;
+    drawn?.wake(inView && !document.hidden);
+  }).observe(box);
   document.addEventListener("screensaver-changed", draw);
   draw();
 })();

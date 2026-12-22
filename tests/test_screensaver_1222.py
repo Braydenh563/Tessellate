@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-PARTS = ("presses", "record", "waits", "quiet", "settings")
+PARTS = ("presses", "record", "waits", "quiet", "settings", "doors")
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -139,3 +139,15 @@ def test_the_settings_group_shows_the_scene_and_goes_back_with_undo(live):
     assert json.loads(got["undone"]) == json.loads(got["kept"])
     assert got["elsewhere"] == {"scene": "sky", "kind": "sky", "rows": 2, "waitOff": False}
     assert got["started"] is True
+
+
+def test_every_door_starts_it(live: dict) -> None:
+    """The shortcut, the palette, Find anything (first in both, by the names the owner used), the lock's menu, the lock
+    screen and the phone's App menu."""
+    got = live["doors"]
+    assert all(got[way] for way in ("key", "palette", "finder", "menuStarts", "menuSettings", "lock", "phone")), got
+    first = ["Start screensaver", "Screensaver settings"]
+    assert {typed: rows for typed, rows in got["asked"].items() if rows != [first, first]} == {}
+    assert got["menu"] == ["Lock now", *first]
+    assert (got["menuFocus"], got["lockFocus"]) == ("lock-btn", "lock-screensaver")
+    assert got["setup"] is False and got["lockFits"][0] is True

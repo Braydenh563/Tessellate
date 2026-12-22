@@ -7,6 +7,8 @@ project follows a "waves and phases" development history (see the milestones
 - Screensaver: the key or press that ends it does nothing else (it was typed into the password box), and focus and scroll are where they were.
 - Screensaver: the companion at rest no longer runs 29 animations behind a still picture.
 - Links into Settings open the group the control is in.
+- Screensaver: start it with Alt+Shift+S, from the command palette, Find anything (first for "screensaver", "screen saver" and "lock screen picture"), Tools and features, a right-click on Lock, the phone's App menu or the lock screen.
+- Keyboard shortcuts: Delete leaves an action with no key, and keys a browser or Windows keeps (Ctrl+W, Alt+F4) are refused with the reason.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.

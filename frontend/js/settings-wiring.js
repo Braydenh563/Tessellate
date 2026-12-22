@@ -607,7 +607,7 @@ document.addEventListener("keydown", (e) => {
   // untouched (this returns before dispatch), so the password field still works.
   if (notebookLocked()) return;
   // Rebinding swallows everything while it's listening.
-  if (captureShortcutKey(e)) {
+  if (rebindingTook(e)) {
     e.preventDefault();
     return;
   }
@@ -993,6 +993,7 @@ const DEFAULT_SHORTCUTS = {
   //: for the reason `askAgent` records: collisions are checked here, and the
   //: shortcuts sheet is built from this table.
   toggleCompanion: { keys: "Ctrl+Shift+Y", label: "Show or hide the companion" },
+  screensaver: { keys: "Alt+Shift+S", label: "Start the screensaver" },
   //: INBOX 896, the owner: "add a hotkey" for the status bar's Other devices
   //: panel. Alt+L was free here and in the browsers this runs in; L for LAN.
   lanPanel: { keys: "Alt+L", label: "Other devices on this network: open the switch and the trusted networks" },
@@ -1012,7 +1013,7 @@ function loadShortcuts() {
   }
   const merged = {};
   for (const [id, def] of Object.entries(DEFAULT_SHORTCUTS)) {
-    merged[id] = { ...def, keys: saved[id] || def.keys };
+    merged[id] = { ...def, keys: saved[id] ?? def.keys };
   }
   return merged;
 }
@@ -1035,10 +1036,11 @@ const SHORTCUT_TITLE_CHORD = /\s*\([^()]*(?:Ctrl|Alt|Shift|⌘|⌥|⇧)[^()]*\)\
 function stampShortcutTitles(root = document) {
   for (const button of root.querySelectorAll("[data-shortcut]")) {
     const combo = shortcuts[button.dataset.shortcut]?.keys;
-    if (!combo) continue;
+    if (combo === undefined) continue;
     const base = (button.title || "").replace(SHORTCUT_TITLE_CHORD, "") || button.getAttribute("aria-label") || button.textContent.trim();
     button.title = shortcutTitle(base, button.dataset.shortcut);
-    button.setAttribute("aria-keyshortcuts", combo.replace(/\bCtrl\b/g, SHORTCUT_MAC ? "Meta" : "Control"));
+    if (combo) button.setAttribute("aria-keyshortcuts", combo.replace(/\bCtrl\b/g, SHORTCUT_MAC ? "Meta" : "Control"));
+    else button.removeAttribute("aria-keyshortcuts");
   }
 }
 
@@ -1198,46 +1200,14 @@ function matchesShortcut(event, combo) {
 
 
 let capturingShortcut = null; // the id being rebound, or null
+function rebindingTook(event) { // asked only then: the rest is with the list (shortcut-sheet.js)
+  return Boolean(capturingShortcut) && captureShortcutKey(event);
+}
 
 // The same list is mounted twice, in the ? overlay and in Settings →
 // Keyboard shortcuts. Rendering both from one function is what keeps them
 // from drifting apart; two copies of this logic is how one of them goes stale.
 const SHORTCUT_LIST_IDS = ["shortcut-list", "shortcut-list-settings"];
-
-// While rebinding, this handler runs before everything else and swallows the
-// keypress: otherwise pressing Ctrl+K to rebind it would also open the
-// palette you're trying to move.
-function captureShortcutKey(event) {
-  if (!capturingShortcut) return false;
-  //: Only while the row being changed holds the focus: Settings closed mid-change took the next letter typed anywhere.
-  const left = event.target?.closest?.(".shortcut-key")?.closest("[data-shortcut]")?.dataset.shortcut !== capturingShortcut;
-  if (left || event.key === "Escape") {
-    capturingShortcut = null;
-    setShortcutStatus("");
-    renderShortcutList();
-    return !left;
-  }
-  const combo = comboFromEvent(event);
-  if (!combo) return true; // still holding modifiers
-
-  const clash = Object.entries(shortcuts).find(
-    ([otherId, def]) => otherId !== capturingShortcut && def.keys === combo
-  );
-  if (clash) {
-    // Refuse rather than silently stealing it, two actions on one key means
-    // one of them quietly stops working.
-    setShortcutStatusError(true);
-    setShortcutStatus(`${combo} is already used for "${clash[1].label}".`);
-    return true;
-  }
-  shortcuts[capturingShortcut].keys = combo;
-  saveShortcutOverrides();
-  capturingShortcut = null;
-  setShortcutStatusError(false);
-  setShortcutStatus(`Set to ${combo}.`);
-  renderShortcutList();
-  return true;
-}
 
 function closeShortcuts() {
   // Stop listening for a rebind. Without this, closing the dialog mid-capture
@@ -1909,3 +1879,15 @@ function singleKeysOn() {
 onSurface("graph", () => {
   $("link-suggest-btn").addEventListener("click", () => openSuggestionsInbox("links"));
 });
+
+//: What goes with locking, on the button's own menu (its tooltip names the right-click), and the lock screen's button.
+function openLockMenu(event) {
+  event.preventDefault?.();
+  screensaverDo("menu", $("lock-btn"));
+}
+function startScreensaver() {
+  screensaverDo("start");
+}
+$("lock-btn").addEventListener("contextmenu", openLockMenu);
+wireLongPress($("lock-btn"), openLockMenu);
+$("lock-screensaver").addEventListener("click", startScreensaver);

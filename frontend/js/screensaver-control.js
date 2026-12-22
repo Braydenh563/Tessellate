@@ -281,6 +281,16 @@
       return now ? start(true) : arm(since);
     },
     canLock,
+    //: Lock's own menu, at its button.
+    menu: (at) => {
+      const box = at.getBoundingClientRect();
+      const rows = [
+        { label: "ph:lock Lock now", run: lockNow },
+        { label: "ph:moon-stars Start screensaver", run: () => start(true) },
+        { label: "ph:sliders-horizontal Screensaver settings", run: ACTS.settings },
+      ];
+      openMenuAtPoint(rows, "Lock and screensaver", box.right, box.bottom, at);
+    },
   };
   Object.assign(window, { screensaverDo: (act, value) => ACTS[act](value) });
 })();

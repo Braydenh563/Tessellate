@@ -237,7 +237,7 @@ function featureCatalog() {
       { name: "Account & security", desc: "Change your password, and what happens when the app locks.", reveal: "settings:account" },
       { name: "Where your data went", desc: "Every connection the app made, and whether anything left this computer.", reveal: "settings:privacy" },
       { name: "Logs", desc: "What the app and the models have been doing, in plain text.", reveal: "settings:logs" },
-      { name: "Lock", desc: "Password-protect the app on shared devices.", act: () => lockNow() },
+      ...featureCatalog.restItems(),
       { name: "Command palette", desc: "Ctrl/⌘-K to run a command or go to a place; its last row searches everything.", reveal: "palette" },
       //: Brief 90: the search over everything had no line here, so Ctrl+K
       //: "find anything" found nothing (deepen72b.js).
@@ -258,6 +258,13 @@ function featureCatalog() {
   }
   return groups.map((group) => ({ ...group, items: group.items.map(catalogueRun) }));
 }
+
+//: Lock and the screensaver, apart so the list above stays within its line seed.
+featureCatalog.restItems = () => [
+  { name: "Lock", desc: "Password-protect the app on shared devices.", act: () => lockNow() },
+  { name: "Start screensaver", desc: "A quiet scene over the whole window now; any key or touch ends it.", act: () => screensaverDo("start") },
+  { name: "Screensaver settings", desc: "Which scene, how long it waits, where it may start, and a preview.", reveal: "set-screensaver" },
+];
 
 //: A row's declaration, turned into the `run` the three lists call.
 function catalogueRun(row) {
@@ -648,7 +655,7 @@ function paletteCommands() {
     { label: "ph:arrows-clockwise Reload the app", about: "Clears cached files first, so the newest version loads.", chord: "forceReload", act: () => forceReloadApp() },
     //: The one way in to private notes was a chip on a card (audit 1031 N49).
     { label: "ph:lock-key Unlock private notes", keywords: "unlock private notes vault password open", about: "Enter your password to read your private notes.", act: () => unlockPrivateNotes() },
-    { label: "ph:lock Lock Tessellate", about: "Close the notebook until the password is typed again.", act: lockNow },
+    ...paletteCommands.restRows(),
     { label: "ph:clock-counter-clockwise Where you left off", keywords: "unsaved typed draft recent resume pick up", about: "Every box that holds words you typed and have not saved, one press to jump back to it.", act: () => typedWords("open") },
     //: The top bar's other controls, so each is in the palette too (ledger 1410).
     { label: "ph:gear Open Settings", chord: "settings", act: () => openSettingsModal() },
@@ -683,6 +690,16 @@ paletteCommands.captureRows = function () {
     { label: "ph:quotes Paste a highlight", about: "A passage with its address and title, saved as a quote note.", keywords: "paste highlight quote passage source url clipping cite", act: () => pasteHighlight() },
     { label: "ph:microphone Record a thought", quick: "record-thought", keywords: "record thought voice note speak dictate say microphone quick idea transcribe", about: "Say it, and it is written down and filed as a note, on this computer. Run it again to stop.", act: () => recordThought() },
     { label: "ph:closed-captioning Live captions", quick: "captions", keywords: "live captions subtitles transcribe speech microphone listen real time stop", about: "Write what the microphone hears as you go, on this computer. Run it again to stop and save a note.", act: () => toggleLiveCaptions() },
+  ];
+};
+
+//: Lock, and the screensaver's two rows beside it, first for the words people use for it (`was`; the owner asked for it by name).
+paletteCommands.restRows = function () {
+  const was = ["screensaver", "screen saver", "lock screen picture", "lock screen scene"];
+  return [
+    { label: "ph:lock Lock Tessellate", about: "Close the notebook until the password is typed again.", act: lockNow },
+    { label: "ph:moon-stars Start screensaver", quick: "screensaver", was, keywords: "screen saver lock picture companion home clock idle rest night", about: "A quiet scene over the whole window; any key or touch ends it.", chord: "screensaver", act: () => screensaverDo("start") },
+    { label: "ph:sliders-horizontal Screensaver settings", was, keywords: "screen saver lock picture scene wait idle minutes dim preview", about: "Which scene, how long it waits and where it may start, with a preview.", reveal: "set-screensaver" },
   ];
 };
 

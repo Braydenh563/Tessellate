@@ -58,6 +58,7 @@ function runShortcut(id) {
     toggleCompanion: () => {
       if (typeof nameMarkBuddyToggle === "function") nameMarkBuddyToggle();
     },
+    screensaver: () => screensaverDo("start"),
     recordMeeting: openMeetingRecorder,
     forceReload: forceReloadApp,
     toggleTheme,
