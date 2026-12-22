@@ -170,7 +170,7 @@ MID_TOPICS: list[dict] = [
             "from the list (goals, meetings and files too). Hover or focus a [[link]] to preview its note. The link shows on both notes as a "
             "connection, with a menu to add a reason, open or remove it. Atlas "
             "also suggests links as you write, and a note's menu has Link "
-            "to. A note's popup on the Graph has Link to… and Suggest links. A note's menu also has Copy wiki "
+            "to, as its popup on the Graph does. The menu also has Copy wiki "
             "link (a [[link]] for another note) and Copy app link (an address "
             "that opens the note). Delete the [[name]] and its link "
             "goes with it; rename a note and a toast offers "

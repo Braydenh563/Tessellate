@@ -192,23 +192,13 @@ MID_LATE_TOPICS.extend(
             "keywords": (
                 "contact", "contacts", "contact book", "address book", "phone number", "email address",
                 "interaction log", "log a call", "people i know", "person record", "birthday",
-                "@ mention", "mention someone", "mention a person", "at sign", "tag a person", "mention",
-                "nickname", "nicknames", "also called",
             ),
             "body": (
                 "Library, Contacts keeps the people you know as records on this computer; New contact "
                 "makes one (or Make a contact in a person's page menu, from the names your notes use). "
-                "To mention one, type @ and a name wherever you write (notes, documents, boards, reminders, tasks, comments): "
-                "contacts come first, then people your notes name, and New contact makes one without stopping you, with Undo. "
-                "A mention opens the contact, and hovering it shows who they are; renaming the contact offers to change its mentions. "
-                "In Chat and Ask, a question with @Name in it reads the notes that name them. "
                 "A contact has a name, an About line, Contact details (a phone, an email, an address "
                 "or a link, each with a label, and a phone or an email opens your phone or mail app) "
                 "and Fields you name yourself, a birthday or where you met; Edit changes them. "
-                "Also called keeps the other names they go by: Add a name takes a nickname, its × removes it, and "
-                "notes that say it, search, Tasks, dates and Ask count it as them, notes already written too. A name "
-                "that is an ordinary word, as Rose is, counts only with a capital; one that is somebody else's asks "
-                "first; one your notes give (everyone calls her Gen) is offered there. "
                 "Interactions is the log: Log adds what happened with its day and Link a note joins "
                 "notes to the line; a line's menu edits, links or removes it. Events lists the "
                 "reminders and events that name them, and Named in the notes, documents and boards that do. A contact is "
@@ -217,8 +207,27 @@ MID_LATE_TOPICS.extend(
                 "private note is, and a private or binned note is never listed on a contact. "
                 "Search finds a contact by any of its words; contacts are not in the notebook's "
                 "search. Delete removes the contact and its log (with Undo); the notes stay. In Chat, add a contact called "
-                "Sarah Lee, phone 0412 555 019 log a call with Sarah Lee: asked about the lease, call Genevieve Gen or stop calling Genevieve Gen makes a card that "
+                "Sarah Lee, phone 0412 555 019 or log a call with Sarah Lee: asked about the lease makes a card that "
                 "waits for Confirm, with or without a model, and Undo takes it back; Chat leaves a private contact alone."
+            ),
+            "badge": {"label": "Library", "tab": "library"},
+        },
+        {
+            "id": "contact-names",
+            "keywords": (
+                "@ mention", "mention someone", "mention a person", "at sign", "tag a person", "mention",
+                "nickname", "nicknames", "also called", "another name", "other names",
+            ),
+            "body": (
+                "To mention someone, type @ and a name wherever you write (notes, documents, boards, reminders, tasks, comments): "
+                "contacts come first, then people your notes name, and New contact makes one without stopping you, with Undo. "
+                "A mention opens the contact, and hovering it shows who they are; renaming the contact offers to change its mentions. "
+                "In Chat and Ask, a question with @Name in it reads the notes that name them. "
+                "On a contact, Also called keeps the other names they go by: Add a name takes a nickname, its × removes it, and "
+                "notes that say it, search, Tasks, dates and Ask count it as them, notes already written too. A name "
+                "that is an ordinary word, as Rose is, counts only with a capital; one that is somebody else's asks "
+                "first; one your notes give (everyone calls her Gen) is offered there. "
+                "In Chat, call Genevieve Gen or stop calling Genevieve Gen does the same after you confirm it."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
