@@ -552,7 +552,7 @@ async function clickCanvas(page) {
   // The "..." menu is the board menus' own recipe, so it escapes the canvas's
   // clipping and caps itself to the window rather than being cut off the way
   // the export popover was (the plan's section 2 item 3).
-  await page.click('#wb-context [data-wb-menu-toggle]');
+  await page.click('#wb-context [aria-controls="wb-context-menu"]');
   await page.waitForTimeout(400);
   const menu = await page.evaluate(() => {
     const m = document.getElementById("wb-context-menu");

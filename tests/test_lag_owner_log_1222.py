@@ -31,47 +31,13 @@ def _function(file: str, name: str) -> str:
     return js[start : js.index("\n}", start) + 2]
 
 
-SECTION = r"""
-const timers = [];
-globalThis.setTimeout = (fn) => timers.push(fn);
-globalThis.clearTimeout = (id) => { if (id) timers[id - 1] = null; };
-globalThis.requestAnimationFrame = (fn) => timers.push(fn);
-const run = () => { while (timers.some(Boolean)) { const due = timers.splice(0); for (const fn of due) fn?.(); } };
-let changed = null;
-globalThis.MutationObserver = class { constructor(cb) { changed = cb; } observe() {} disconnect() {} };
-const pane = { querySelectorAll: () => [1, 2, 3], classList: { contains: () => false } };
-const modal = { closed: false, classList: { contains: () => modal.closed } };
-globalThis.document = { getElementById: (id) => (id === "settings-modal" ? modal : null) };
-const $ = (id) => (id === "settings-appearance" ? pane : { value: "" });
-let settingsIndexWatch = null, helpTopicsLoad = null, helpTopicsFull = false, currentSettingsSection = "appearance";
-const lazyScript = () => ({ then: () => {} });
-let built = 0;
-const settingsIndexBuild = () => { built += 1; };
-"""
-
-
 def test_a_change_to_a_closed_settings_pane_measures_nothing():
     """The zoom key writes the slider, its readout and its field in Settings, Appearance; the section index
-    rebuilt itself for that, a style and layout of the window (86 + 42ms over four presses at 4x CPU)."""
-    counts = _node(
-        SECTION
-        + _function("settings-find.js", "settingsIndexWatchSection")
-        + """
-settingsIndexWatchSection("appearance"); run();
-const opened = built;
-changed(); run();
-const whileOpen = built - opened;
-modal.closed = true;
-changed(); run();
-const whileClosed = built - opened - whileOpen;
-modal.closed = false;
-settingsIndexWatchSection("appearance"); run();
-console.log(JSON.stringify([opened, whileOpen, whileClosed, built - opened - whileOpen - whileClosed]));
-"""
-    )
-    assert counts[0] >= 1 and counts[1] == 1, "an open Settings keeps its index current"
-    assert counts[2] == 0, "a closed one is left alone"
-    assert counts[3] >= 1, "and the next open builds it again"
+    rebuilt itself for that, a style and layout of the window (86 + 42ms over four presses at 4x CPU).
+    The index is gone (the pane's own tab row says the same), so nothing watches a pane for its headings."""
+    js = frontend_text("settings-find.js")
+    assert "settingsIndex" not in js
+    assert "attributeFilter" not in js
 
 
 HINT = r"""

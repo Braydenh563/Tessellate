@@ -366,7 +366,8 @@
   //: is still where the last fit put it, and leaves any other view alone.
   function wbRefitIfFitted() {
     const container = wbInstances.container();
-    if (!wbFit.on || !container || !container.offsetParent || !container.clientWidth) return;
+    //: Not under a slide: a refit still waiting from a panel that shut moved the first one off the screen.
+    if (!wbFit.on || document.querySelector("#library-view-whiteboard.wb-presenting") || !container || !container.offsetParent || !container.clientWidth) return;
     wbZoomToFit({ padding: wbFit.padding });
   }
 
@@ -376,9 +377,11 @@
    * Never zooms *in* past 1: `scaleExtent` allows 4x, but magnifying two cards
    * until they fill a 1440px window is not what anyone means by "fit".
    */
-  function wbZoomToFit({ animate = true, padding = 64, bounds = wbContentBounds(), maxScale = 1, refit = true } = {}) {
+  function wbZoomToFit({ animate = true, padding = null, bounds = wbContentBounds(), maxScale = 1, refit = true } = {}) {
     const container = wbInstances.container();
     if (!container) return;
+    //: A phone gives the board its width: 64px a side was a third of it (17% at 390, 24% with 16).
+    padding ??= wbMapFrameScales(container).pad;
     const sel = d3.select(container);
     if (!bounds) {
       // An empty board genuinely has nothing to fit, and the origin at 100% is
@@ -632,8 +635,8 @@
     }
     if (wbIsMap()) return wbFrameMapOnOpen();
     //: With no view of its own the camera on screen is the last board's, so
-    //: it is never kept: the board is framed (INBOX 1428).
-    if (bounds) wbFrameBoardOnOpen();
+    //: it is never kept: the board is framed (INBOX 1428), an empty one at 100%.
+    wbFrameBoardOnOpen();
   }
 
   //: **A board on a narrow canvas never opens illegible** (L-whiteboard-147).
@@ -699,7 +702,8 @@
   //: that its top meets the bar above it. A pan afterwards is the person's own:
   //: the signature of the selection (what and where, in board units) has to
   //: change before the view moves again.
-  const WB_REVEAL_DOCKS = "#wb-tools-panel, .whiteboard-floating-panel[data-panel-id=\"zoom\"]";
+  //: The Format panel is one of them where it stands across the board's foot (a phone), not where it stands at the side.
+  const WB_REVEAL_DOCKS = "#wb-tools-panel, #wb-format, .whiteboard-floating-panel[data-panel-id=\"zoom\"]";
 
   function wbQueueReveal() {
     clearTimeout(wbRevealTimer);
@@ -725,6 +729,7 @@
     let dockTop = Infinity;
     for (const el of document.querySelectorAll(WB_REVEAL_DOCKS)) {
       const d = el.getBoundingClientRect();
+      if (el.id === "wb-format" && d.width < r.width * 0.8) continue;
       if (d.width < 4 || d.right < left - 8 || d.left > right + 8 || d.bottom < top || d.top > bottom + 10) continue;
       dockTop = Math.min(dockTop, d.top);
     }

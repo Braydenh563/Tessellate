@@ -46,14 +46,14 @@ def test_the_picker_count_leaves_out_a_connector_in_either_spacing() -> None:
         _fn(frontend_text("whiteboard-clipboard.js"), "wbIsLinkSketch")
         + _fn(boards, "wbBoardCountWords")
         + _fn(boards, "wbSyncBoardCount")
-        + "const opt = { value: '1', dataset: { title: 'Plan', kind: 'Board' }, textContent: '' };\n"
-        "const document = { getElementById: () => ({ selectedOptions: [opt] }) };\n"
+        + "const count = { textContent: '' };\n"
+        "const document = { getElementById: (id) => (id === 'wb-board-count' ? count : null) };\n"
         "const window = { currentBoardId: 1 }; const wbIsMap = () => false;\n"
         f"const wbState = {{ nodes: [{{}}, {{}}], objects: [{{}}], sketches: [{{ data: {json.dumps(PEN)} }}, "
         f"{{ data: {json.dumps(SERVER)} }}, {{ data: {json.dumps(CLIENT)} }}] }};\n"
-        "wbSyncBoardCount(); console.log(JSON.stringify(opt.textContent));\n"
+        "wbSyncBoardCount(); console.log(JSON.stringify(count.textContent));\n"
     )
-    assert _node(script) == "Board · Plan (4 items)"
+    assert _node(script) == "4 items"
 
 
 def test_the_outbox_calls_a_held_connector_a_link_in_either_spacing() -> None:

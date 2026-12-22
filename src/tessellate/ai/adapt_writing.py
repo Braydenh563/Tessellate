@@ -1,7 +1,8 @@
 """What it learned about your writing (L-documents-2680): the word-suggestion weights, and the ladders answer style steps along.
 
 The weights are the `word_tune` preference (documents-complete.js learns them), so this source reads and writes
-the config, not the session. A style step is another saved preference in `chat_directives`' own words.
+the config, not the session. `word_said` holds what the person said of a word on the page ("added", "up" or "down"),
+so its reason does not claim they took a word they typed in. A style step is another saved preference in `chat_directives`' own words.
 """
 
 from __future__ import annotations
@@ -60,14 +61,24 @@ def _weights() -> dict[str, float]:
     return dict(deps.get_config().get_preference("word_tune", {}) or {})
 
 
-def _put(weights: dict[str, float]) -> None:
-    kept = {word: max(-_MAX, min(_MAX, value)) for word, value in weights.items() if abs(value) >= _FLOOR}
-    deps.get_config().set_preference("word_tune", kept)
+def _said() -> dict[str, str]:
+    return dict(deps.get_config().get_preference("word_said", {}) or {})
 
 
-def _write(weights: dict[str, float]):  # noqa: ANN202
+def _state() -> dict:
+    return {"weights": _weights(), "said": _said()}
+
+
+def _put(state: dict) -> None:
+    kept = {word: max(-_MAX, min(_MAX, value)) for word, value in state["weights"].items() if abs(value) >= _FLOOR}
+    said = {word: how for word, how in state["said"].items() if word in kept}
+    deps.get_config().merge_preferences({"word_tune": kept, "word_said": said})
+
+
+def _write(weights: dict[str, float], said: dict[str, str]):  # noqa: ANN202
     """Save, and hand back the undo (of these words only: the page goes on learning others)."""
-    return adapt_store.undoable(f"{deps.get_config().data_dir}:word_tune", _weights, _put, lambda: _put(weights))
+    place = f"{deps.get_config().data_dir}:word_tune"
+    return adapt_store.undoable(place, _state, _put, lambda: _put({"weights": weights, "said": said}))
 
 
 def _clean(text: str) -> str:
@@ -84,11 +95,20 @@ def _known(word: str) -> dict[str, float]:
     return weights
 
 
+def _why(value: float, said: str | None) -> str:
+    """Why a word is weighted as it is: the person's own say first, else what typing taught."""
+    if value < 0:
+        return "Suggested less often: " + ("you asked for that." if said == "down" else "you typed past it or took it back.")
+    if said == "added":
+        return "You added it."
+    return "Suggested more often: " + ("you asked for that." if said == "up" else "you took it.")
+
+
 def _list(session: Session) -> list[dict]:
     out = []
+    said = _said()
     for word, value in sorted(_weights().items(), key=lambda kv: (-kv[1], kv[0])):
-        why = "Suggested more often: you took it." if value > 0 else "Suggested less often: you typed past it or took it back."
-        item = {"id": word, "text": word, "why": why, "less": "Suggest less often"}
+        item = {"id": word, "text": word, "why": _why(value, said.get(word)), "less": "Suggest less often"}
         if value < _MAX:
             item["more"] = "Suggest more often"
         if value <= -_MAX:
@@ -102,34 +122,42 @@ def _add(session: Session, text: str):  # noqa: ANN202
     word = _clean(text)
     if word not in weights and len(weights) >= _CAP:
         raise adapt.Unsupported("The list is full. Remove a word first.")
-    return _write({**weights, word: max(weights.get(word, 0), _STEP)})
+    return _write({**weights, word: max(weights.get(word, 0), _STEP)}, {**_said(), word: "added"})
 
 
 def _edit(session: Session, word: str, text: str):  # noqa: ANN202
     weights = _known(word)
     value = weights.pop(word)
-    return _write({**weights, _clean(text): value})
+    said = _said()
+    how, new = said.pop(word, None), _clean(text)
+    if value > 0:
+        how = "added"  # the word they typed, not the one that was taken
+    return _write({**weights, new: value}, {**said, new: how} if how else said)
 
 
 def _adjust(session: Session, word: str, step: int):  # noqa: ANN202
     weights = _known(word)
     value = round(max(-_MAX, min(_MAX, weights[word] + step * _STEP)), 3)
-    if abs(value) < _FLOOR:
-        del weights[word]
-    else:
-        weights[word] = value
-    return _write(weights)
+    #: A step that lands on neutral goes one past it: a neutral word is dropped, and its row with it (L-general-2790).
+    weights[word] = value if abs(value) >= _FLOOR else step * _STEP
+    value = weights[word]
+    said = _said()
+    if value > 0 and step > 0 and said.get(word) != "added":
+        said[word] = "up"
+    elif value < 0 and step < 0:
+        said[word] = "down"
+    return _write(weights, said)
 
 
 def _remove(session: Session, word: str):  # noqa: ANN202
     weights = _known(word)
     del weights[word]
-    return _write(weights)
+    return _write(weights, _said())
 
 
 def _reset(session: Session):  # noqa: ANN202
     count = len(_weights())
-    return count, _write({})
+    return count, _write({}, {})
 
 
 adapt.register("words", "Word suggestions", why="Words you took or typed past.", list=_list, add=_add, edit=_edit,

@@ -20,13 +20,18 @@
 // (Reinstall, Remove; DESIGN.md's `kebabMenu`).
 
 //: This screen's state, one object (tests/test_global_scope_ratchet.py).
-//: `selected` survives the poll's redraw, which is the point of keeping it
-//: here rather than reading the ticks back off the rows; `bulkSeen` is set
-//: once a bulk action has been started or seen running from this screen, so
-//: the last one's outcomes are shown to the person who asked for them and
-//: not, stale, to someone opening Settings a day later.
+//: `selected` survives the poll's redraw; `bulkSeen` is set once a bulk action was started or
+//: seen running from this screen, so the last one's outcomes are shown to the person who asked
+//: for them and not, stale, to someone opening Settings a day later.
 (() => {
   const packagesUi = { poll: null, selected: new Set(), bulkSeen: false, body: null, status: null };
+
+  // Poll only while something is running, and only while the panel is open.
+  function packagesPollAgain(body) {
+    clearTimeout(packagesUi.poll);
+    if (!(body.running || body.model_downloading) || !settingsModalOpen() || currentSettingsSection !== "extras") return;
+    packagesUi.poll = setTimeout(renderExtras, 1500);
+  }
 
   async function renderExtras() {
     const list = $("extras-list");
@@ -59,12 +64,7 @@
     if (focusKey) document.querySelector(`[data-packages-focus="${CSS.escape(focusKey)}"]`)?.focus();
 
     packagesShowStatus(list, body);
-
-    // Poll only while something is running, and only while the panel is open.
-    clearTimeout(packagesUi.poll);
-    if (body.running && settingsModalOpen() && currentSettingsSection === "extras") {
-      packagesUi.poll = setTimeout(renderExtras, 1500);
-    }
+    packagesPollAgain(body);
 
     // The model-size choice only means anything once faster-whisper is
     // actually there to load one.
@@ -460,10 +460,10 @@
   //: On this computer: installed, or part of the app (even turned off).
   const packagesHere = (extra) => Boolean(extra.installed || extra.bundled);
 
-  // A chip beside the name says the state; "Installed" means it works (the
-  // OCR row counts the Tesseract program too, core/extras.py).
+  // The state, beside the name. "Installed" means it works (OCR counts Tesseract too, core/extras.py).
   function packagesHereChip(extra) {
     if (extra.off) return chip("ph:minus-circle Turned off", "item-label");
+    if (extra.damaged) return chip("ph:warning Files missing", "item-label");
     if (extra.bundled) return chip("ph:check-circle Comes with the app", "item-label is-ok");
     return chip("ph:check-circle Installed", "item-label is-ok");
   }
@@ -635,10 +635,16 @@
         : item("ph:power Turn off", "", () => packagesSwitchBundled(extra, false)),
       item("ph:cloud-check Check for a newer version", locked || busy, () => packagesCheckNewer(extra)),
     ];
+    if (extra.damaged) items.unshift(item("ph:download-simple Download the missing files", locked || busy, packagesFetchMissing));
     if (extra.id === "semantic") items.push(item("ph:swap Choose another model", "", () => openSettingsModal("searchindex")));
     if (extra.kind === "download") items.push(item("ph:arrow-clockwise Download again", locked || busy, () => packagesReinstallOne(extra)));
     if (extra.own_copy) items.push(item("ph:trash Remove your own copy", busy, () => packagesRemoveOne(extra), { danger: true }));
     return items;
+  }
+
+  async function packagesFetchMissing() {
+    const text = "Download the missing search files?\n\n67 MB, from huggingface.co. It needs the internet.";
+    if (await confirmDialog(text, { confirmLabel: "Download" })) await packagesPost("/embedding-models/bge-small/download");
   }
 
   async function packagesSwitchBundled(extra, on) {

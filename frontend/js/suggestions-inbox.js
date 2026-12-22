@@ -262,27 +262,9 @@
     wrap.classList.add("link-suggestion-actions");
     //: The row's one accept keeps its edge; the rest are quiet (as in Links).
     wrap.querySelector("button")?.classList.remove("quiet");
-    if (kind) wrap.appendChild(inboxPaceMenu(kind, label));
+    if (kind) wrap.appendChild(adaptPace.menu(kind, label));
     row.append(text, facts, wrap);
     return row;
-  }
-
-  //: "More of this", "Less of this" (L-general-2321): a kind's pace. Undo takes the press back, not the opposite press.
-  function inboxPaceMenu(kind, label) {
-    const send = (action) => apiJson("/adapt/signal", { method: "POST", body: JSON.stringify({ kind, action }) });
-    const row = (action, icon, name) => ({
-      label: `ph:${icon} ${name}`,
-      title: `Show ${action} suggestions like this one`,
-      run: async () => {
-        let token = null;
-        const press = async () => (token = (await send(action)).undo);
-        await press().then(
-          () => pushUndo(name, async () => token && (await api(`/adapt/undo/${token}`, { method: "POST" })), press),
-          (error) => toast(error.message, true),
-        );
-      },
-    });
-    return kebabMenu([row("more", "thumbs-up", "More of this"), row("less", "thumbs-down", "Less of this")], `How often: ${label}`);
   }
 
   // --- Names: two names for one thing (KG5's merge, decided here) -------------
@@ -502,7 +484,7 @@
       }
       tensionResolve(card, "Dismissed: this pair won't come back.");
     });
-    actions.append(accept, dismiss, inboxPaceMenu("tension", "this contradiction"));
+    actions.append(accept, dismiss, adaptPace.menu("tension", "this contradiction"));
     card.append(why, gap, pair, actions);
     return card;
   }
@@ -779,7 +761,7 @@
     //: edge (the row's one accept), the dismiss a quiet cross.
     dismiss.classList.add("quiet");
     const actions = inboxEl("span", "link-suggestion-actions");
-    actions.append(addReason, link, dismiss);
+    actions.append(addReason, link, dismiss, adaptPace.menu("link", "this link"));
     row.append(text, facts, actions, reason);
     return row;
   }

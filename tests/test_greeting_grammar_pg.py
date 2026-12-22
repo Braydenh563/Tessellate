@@ -139,7 +139,8 @@ def test_the_line_under_the_greeting(titled, count, back):
 def test_the_page_drops_a_stop_before_the_dot():
     js = with_pieces("dashboard.js")
     assert 'text.replace(/(?<!\\.)\\.$/, "")' in js
-    assert 'bit.textContent = (i ? " · " : "") + (i < bits.length - 1 ? text.replace(' in js
+    #: The pattern has a line of its own (2026-12-22), so no dot stands before it.
+    assert 'bit.textContent = (i && kind !== "patterns" ? " · " : "") + (i < bits.length - 1 ? text.replace(' in js
 
 
 # --- small talk in the persona's voice (the owner 2026-12-13: a Tired Wizard answered "hii" with "Hii.") ---

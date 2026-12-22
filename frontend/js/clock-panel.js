@@ -456,7 +456,7 @@
       try {
         await fn(alarm);
       } catch (error) {
-        toast(error.message || "Couldn't change that alarm.", true);
+        toast(error.message || voiceLine("failed", "change that alarm"), true);
         box.checked = alarm.on;
       }
     };

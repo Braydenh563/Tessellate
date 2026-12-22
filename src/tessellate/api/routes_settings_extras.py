@@ -8,7 +8,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from tessellate.core import bundled_extras, bundled_updates, deps, egress, embedmodels, extras
+from tessellate.core import bundled, bundled_extras, bundled_updates, deps, egress, embedmodels, extras
 from tessellate.api import settings_apply
 from tessellate.api.this_computer import this_computer_only
 
@@ -44,6 +44,8 @@ def list_extras() -> dict:
         "bulk": bulk,
         #: What needs the internet is greyed with the reason while it is on.
         "offline_lock": egress.offline_lock(),
+        #: A search model is on its way: the screen polls, as it does for a package.
+        "model_downloading": embedmodels.current().running,
     }
 
 
@@ -296,7 +298,11 @@ def download_embedding_model(model_id: str, reinstall: bool = False) -> dict:
     if reinstall:
         started, message = embedmodels.reinstall(model_id)
     else:
-        started, message = embedmodels.start(model_id)
+        #: Files the app came with and lost: search starts the moment they are back.
+        lost = model_id == bundled.SEARCH_MODEL and bundled.damaged("semantic") and not bundled.switched_off("semantic")
+        started, message = embedmodels.start(
+            model_id, landed=(lambda: settings_apply.search_by_meaning_switched(True)) if lost else None
+        )
     return {"started": started, "message": message}
 
 

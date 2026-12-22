@@ -267,7 +267,7 @@ async function mapxmind() {
     await page.evaluate(() => wbExportBoard());
     await page.waitForTimeout(500);
     const seg = await page.evaluate(() => {
-      const b = [...document.querySelectorAll(".wb-export-seg button")].find((x) => x.textContent.trim() === "XMind");
+      const b = [...document.querySelectorAll(".wb-export-format")].find((x) => x.dataset.value === "xmind");
       const dlg = b?.closest("dialog, .modal, [role=dialog]");
       const r = b?.getBoundingClientRect(), d = dlg?.getBoundingClientRect();
       return b ? { w: r.width, h: r.height, inside: r.left >= d.left && r.right <= d.right + 0.5, wrapW: b.parentElement.scrollWidth, wrapC: b.parentElement.clientWidth } : null;

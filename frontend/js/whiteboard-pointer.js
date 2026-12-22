@@ -681,11 +681,11 @@
         ));
         items.push(makeMenuItem("ph:clipboard Paste here without comments", "Ctrl+Alt+Shift+V", () => wbPasteClipboard({ at: [x, y], noComments: true })));
       }
-      items.push(makeMenuItem("ph:clipboard-text Paste special", "Choose how the clipboard lands", () => wbPasteSpecialMenu()));
       items.push(
         makeMenuItem("ph:text-t Add a text box here", "Or double-click the canvas", () => wbCreateTextBox(x, y)),
         makeMenuItem("ph:note Add a sticky note here", "N", () => wbCreateSticky(x, y)),
         makeMenuItem("ph:frame-corners Add a frame here", "F", () => wbCreateFrame(x, y)),
+        makeMenuItem("ph:clipboard-text Paste special", "Choose how the clipboard lands", () => wbPasteSpecialMenu()),
         makeMenuItem("ph:selection-all Select all", "Ctrl+A", () => wbSelectAllItems()),
         makeMenuItem("ph:magnifying-glass Zoom to 100%", "Ctrl+1", wbZoomTo100),
         makeMenuItem("ph:frame-corners Fit everything", "Shift+1", () => wbZoomToFit()),

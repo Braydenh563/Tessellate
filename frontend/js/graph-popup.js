@@ -38,6 +38,7 @@ function graphSearchGo(dir) {
   announce(`Match ${at + 1} of ${found.list.length}: ${node.preview}`);
   graphPanToNode(node);
   gcRequestDraw(gcTab, true);
+  pickTraceEnd.searched(found.list);
 }
 
 function graphSearchClear() {
@@ -120,11 +121,8 @@ async function openGraphPopup(event, node) {
   status.textContent = "";
   status.classList.remove("error");
   //: The node's own preview while the note is on its way, not its category:
-  //: the title says what this note is now, and a placeholder reading
-  //: "Uncategorised" for the length of a fetch is a wrong answer to that
-  //: question rather than an absent one. `preview` is the same string the
-  //: canvas paints beside the node (`gcLabelText`), so the panel opens
-  //: saying what the map said.
+  //: "Uncategorised" for the length of a fetch is a wrong answer to what this
+  //: note is. The canvas paints the same string beside the node (`gcLabelText`).
   const mapTitle = $("graph-popup-title");
   mapTitle.textContent = node.preview || node.category || "Note";
   mapTitle.title = mapTitle.textContent;
@@ -155,13 +153,14 @@ async function openGraphPopup(event, node) {
     }
     return;
   }
+  //: Before the words: the editor hides their first heading when it is the title (`graphPopupTitleLine`).
+  renderGraphPopupHeader(entry, node);
   $("graph-popup-content").value = entry.content;
   $("graph-popup-content").placeholder = "";
   $("graph-popup-tags").value = (entry.tags || []).join(", ");
   //: `hash`: the text this popup opened on, sent back as `base_hash` on Save (L-graph-33).
   graphPopupClean = { content: entry.content, tags: (entry.tags || []).join(", "), hash: entry.content_hash };
   syncGraphPopupSave();
-  renderGraphPopupHeader(entry, node);
   renderGraphPopupInfo(entry);
   renderGraphPopupTopic(entry);
   renderGraphPopupProps(entry);
@@ -180,7 +179,8 @@ async function openGraphPopup(event, node) {
   //: popup of a session (app.js, `mountNoteSurfaceNow`). The view is taller
   //: than the textarea it replaces, so the popup is placed once more.
   if (typeof mountNoteSurfaceNow === "function") {
-    mountNoteSurfaceNow($("graph-popup-content")).then(() => {
+    mountNoteSurfaceNow($("graph-popup-content")).then(async () => {
+      if (typeof noteSurfaceViews !== "undefined") await graphPopupTitleLine();
       if (graphPopupId === node.id) placeGraphPopup();
     });
   }

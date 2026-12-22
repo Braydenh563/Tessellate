@@ -505,7 +505,7 @@ function openGlobalFind(opts = {}) {
   // overlay it's not even visible through, the lightbox's find is real
   // extracted text with nothing else underneath it, the same job this bar
   // does for a tab.
-  const lightboxFind = document.querySelector(".lightbox .lightbox-find:not(.hidden)");
+  const lightboxFind = document.querySelector(".lightbox-find:not(.hidden) input");
   if (lightboxFind) {
     lightboxFind.focus();
     return;
@@ -965,6 +965,7 @@ document.addEventListener("keydown", (event) => {
   // press that closes a panel and leaves full screen at the same time is the
   // bug that sentence was written to prevent.
   event.stopImmediatePropagation();
+  if (panel.contains(document.activeElement)) $("graph-options-toggle").focus(); // hidden with the panel, it fell to the page
   setGraphOptionsOpen(false);
 });
 //: The search box's own listener is in graph.js, with the match set it reads.
@@ -1345,15 +1346,14 @@ let reminderComposeSheetClose = null;
 
 //: The sheet itself is in reminder-edit.js (lazy), fetched on the first press (the gzip ratchet).
 function openReminderCompose() {
-  return lazyScript("/js/reminder-edit.js").then(() => reminderComposeOpen());
+  return Promise.all([lazyScript("/js/reminder-edit.js"), ensureModule("reminders")]).then(() => reminderComposeOpen());
 }
 
 // Nudges: adjusting an existing time is far quicker than retyping one.
 //: Each nudge fades the readout in (`.stepper-fresh`), so the change is seen
 //: where it lands. Arrow keys on a focused stepper nudge too (DESIGN.md
 //: "Stepper"): up or right later, down or left earlier, by 15 minutes, and
-//: by a day with Shift.
-//: Nudges keep a running total; Reset (shown once it is non-zero) undoes exactly that. Typing or saving restarts it.
+//: by a day with Shift. Nudges keep a running total; Reset (shown once it is non-zero) undoes exactly that. Typing or saving restarts it.
 let dueNudgeNet = 0;
 const dueNudgeReset = document.createElement("button");
 dueNudgeReset.type = "button";
@@ -1376,6 +1376,7 @@ function nudgeDueShown(minutes) {
   readout.classList.add("stepper-fresh");
 }
 onSurface("reminders", () => {
+  tickClocks(); // its clock mounts between two minute ticks and stood empty until the next
   $("reminder-text")?.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing) {
       const box = event.currentTarget;

@@ -17,4 +17,4 @@ def test_both_first_saves_record_the_conversation_address():
 
 
 def test_the_router_reads_the_conversation_back():
-    assert "section: `conv:${rest}`" in frontend_text("js/router.js")
+    assert 'chat: { tab: "chat", prefix: "conv:", path: "chat" },' in frontend_text("js/router.js")

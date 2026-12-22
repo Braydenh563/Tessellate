@@ -71,15 +71,19 @@ TAIL_LATE_TOPICS.extend(
                 "tools & features",
                 "tools and features",
                 "dashboard menu",
+                "clock look",
                 "continue where i left off",
             ),
             "body": (
+                "The ... beside the greeting has Write it again, the greeting's voice (Settings' own dashboard persona) "
+                "and Clock and text look: digits, tiles or a dial, typeface, size, weight, colour, position, date, seconds, "
+                "12 or 24 hour, and Reset. "
                 "Under the greeting is the search box (Ctrl+P), then Customise and a ... menu. The ... menu is for doing: "
                 "Continue (the note you opened or edited last), Drafts (when notes are saved as drafts, one press opens them), your two most "
                 "recent skills and All skills, Tools & features (a searchable "
                 "list of everything the app can do) and Commands (the command "
-                "palette). Customise arranges the page: View (Full, Compact or Focused), Widgets and Edit layout, which show, hide and "
-                "rearrange widgets (drag a card into any column, or its menu's Move left and Move right). The Focused view folds Quick access away and "
+                "palette). Customise arranges the page: View (Full, Compact or Focused), Widgets and Edit layout (show, hide and "
+                "move widgets). The Focused view folds Quick access away and "
                 "its greeting card holds New note and four tiles for today: what "
                 "is due today, today's meetings, the notes to file and the note "
                 "you were last in; press one to go there. Customise, and the "

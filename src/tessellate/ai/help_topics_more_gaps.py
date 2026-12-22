@@ -37,7 +37,7 @@ GAPS_TOPICS.extend([
     {
         "id": "phone",
         "keywords": ("phone", "on my phone", "mobile", "iphone", "android", "tablet", "ipad", "use it on my phone",
-                     "open it on my phone", "install on my phone", "phone storage", "runs on my phone",
+                     "install on my phone", "phone storage", "runs on my phone",
                      "public wifi", "public network", "allow a device", "new device"),
         "body": (
             (
@@ -115,7 +115,7 @@ GAPS_TOPICS.extend([
         "body": (
             "A deleted note, document or reminder goes to the bin first: Undo or the "
             "bin's Restore brings it back, and the bin clears itself after the time "
-            "set in Settings, General, Bin (or Empty the bin at once). Everything "
+            "set in Settings, General, Bin and chat history (or Empty the bin at once). Everything "
             "else is in the data folder (Settings, Import & export shows where). To "
             "empty the notebook, press Delete everything in Settings, Import & export: it asks "
             "for your password and the word DELETE, saves a copy first (Undo restores it, notes only) and keeps your password "
@@ -168,14 +168,14 @@ GAPS_TOPICS.append({
 })
 GAPS_META.update({
     "searxng": {"title": "SearXNG", "path": "Settings, Web search, SearXNG"},
-    "sign-in": {"title": "Signing in", "path": "Settings, Account & security, Signing in"},
+    "sign-in": {"title": "Signing in", "path": "Settings, Account & security, Signing in and locking"},
     "address-names": {"title": "A name instead of localhost", "path": "Settings, Account & security, Address names"},
     "lan-networks": {"title": "Other devices and networks", "path": "The wifi icon in the status bar, or Settings, Account & security, Other devices"},
     "phone": {"title": "On your phone", "path": "Settings, Account & security, Other devices"},
     "two-computers": {"title": "Two computers", "path": "Settings, Import & export", "target": "sync-group"},
-    "settings-reset": {"title": "Resetting and moving your settings", "path": "Settings, Import & export, Your settings", "target": "settings-file-group"},
+    "settings-reset": {"title": "Resetting and moving your settings", "path": "Settings, Import & export, Export your data", "target": "settings-file-group"},
     "encryption": {"title": "What is encrypted", "path": "Settings, Account & security"},
-    "delete-data": {"title": "Deleting your data", "path": "Settings, General, Bin, dates and chat history"},
+    "delete-data": {"title": "Deleting your data", "path": "Settings, General, Bin and chat history"},
     "share-note": {"title": "Sharing a note", "path": "A note's menu, Download .md"},
 })
 
@@ -420,7 +420,11 @@ GAPS_TOPICS.append(
             "times running and that becomes the default, said once with Undo that default). Every row says why it is there. The menu on a row "
             "edits it (where the group allows) or removes it; Reset on a group forgets the lot, and each change has an "
             "Undo. The Adapt to me switch at the top stops all learning and makes the app ignore what it learned; it "
-            "keeps it, so switching on again brings it back. Private notes never feed any of it."
+            "keeps it, so switching on again brings it back. Private notes never feed any of it. More of this and Less "
+            "of this are in the menu on a Rediscover card, a forgotten connection, a pattern, a note's suggested tags "
+            "and each suggestion row; Less shows fewer of that kind. Quiet hours are the hours you mostly turn "
+            "suggestions down, or the ones you give with Edit (22, 23 or none): then the Dashboard, the Tidy count "
+            "and the nudges offer nothing, and a list you open yourself still shows."
         ),
         "badge": {"label": "Adapt to me", "section": "adapt"},
     }
@@ -432,7 +436,8 @@ GAPS_TOPICS.append(
         "id": "app-packages",
         "keywords": (
             "comes with the app", "came with the app", "turn off search by meaning", "newer version of a package",
-            "newer model", "update the model", "update bge small", "bundled model", "offline from the first launch",
+            "newer model", "update the model", "update bge small", "bundled model", "files missing", "search files are missing",
+            "offline from the first launch",
         ),
         "body": (
             "The installer carries search by meaning (the BGE Small model and ONNX Runtime) and speech detection, so both "
@@ -440,7 +445,9 @@ GAPS_TOPICS.append(
             "the app, with version, size and licence. A row's ⋮ has Turn off (nothing is removed; Turn on brings it back, "
             "and each has an Undo); Check for a newer version, which asks this project's page on GitHub only when you "
             "press it and never while the Offline lock is on; Choose another model, for search; Download again, for the "
-            "speech model; and Remove your own copy, if you fetched one. A newer model is checked before it is used, the "
+            "speech model; and Remove your own copy, if you fetched one. Files missing on the row means the search files "
+            "are gone or damaged: Download the missing files fetches them (67 MB). If you said no to that download before "
+            "the app carried it, search by meaning starts turned off. A newer model is checked before it is used, the "
             "one that came with the app stays, and your notes don't need indexing again. ONNX Runtime itself arrives with "
             "an app update. A copy run from source has none of this: there the same rows have Install."
         ),

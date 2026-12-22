@@ -82,6 +82,27 @@ def _validated_quick_tints(value: object) -> dict[str, str]:
     return cleaned
 
 
+#: The dashboard hero's look (dash-hero.js `LOOK`): each choice and the values
+#: that are not its default. Anything else is dropped: the values become data
+#: attributes on the hero.
+_HERO_LOOK = {
+    "style": ("tiles", "dial"),
+    "face": ("atkinson", "mono"),
+    "size": ("s", "m", "l", "xl"),
+    "weight": ("regular",),
+    "colour": ("accent", "muted"),
+    "place": ("left", "below"),
+    "date": ("long", "short", "numeric", "none"),
+    "seconds": ("on",),
+}
+
+
+def _validated_hero_look(value: object) -> dict[str, str]:
+    if not isinstance(value, dict):
+        return {}
+    return {key: value[key] for key, allowed in _HERO_LOOK.items() if value.get(key) in allowed}
+
+
 #: Preferences the autonomous loop reads at the top of each pass. Changing
 #: any of these should take effect on the loop's next tick, not its next
 #: *scheduled* tick, which could be hours away, so writing one of these
@@ -231,6 +252,7 @@ def _validated_preference(key: str, value):  # noqa: ANN001, ANN202
         "backup_copy_dir": _validated_backup_copy_dir,
         "dashboard_quick_access": _validated_quick_access,
         "dashboard_quick_tints": _validated_quick_tints,
+        "dashboard_hero": _validated_hero_look,
         "model_context_windows": _validated_context_windows,
         "currency_rates": _validated_currency_rates,
         "birthday": _validated_birthday,
@@ -285,10 +307,20 @@ def _heard(config, values: dict) -> dict:  # noqa: ANN001
     return {k: v for k, v in values.items() if k != "word_tune"}
 
 
+def _trim_word_said(config, weights: dict | None) -> None:  # noqa: ANN001
+    """A word that faded out of the weights takes what was said of it (`ai/adapt_writing`). A forget-all keeps
+    it, so that its Undo, which saves the old weights, gets the reasons back too."""
+    said = config.get_preference("word_said", {}) or {}
+    if weights and not said.keys() <= weights.keys():
+        config.set_preference("word_said", {word: how for word, how in said.items() if word in weights})
+
+
 def _apply_preference(config, session: Session, key: str, value) -> None:
     """One validated preference written, with the side effects its key carries."""
     value = _validated_preference(key, value)
     config.set_preference(key, value)
+    if key == "word_tune":
+        _trim_word_said(config, value)
     if key in ("season_hemisphere", "season_locale"):
         from tessellate.ai import recognise
 

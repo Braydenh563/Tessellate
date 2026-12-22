@@ -111,7 +111,7 @@ def _documents(session: Session, q: str = "") -> list[dict]:
     rows = documents_repo.listing(session, _like(q) if q else None, PER_KIND_LIMIT)
     items = []
     for doc in rows:
-        words = cjk.word_count(doc.content)
+        words = cjk.prose_word_count(doc.content)  # the count the Documents tab and the editor print
         studied = study_sets.marked(doc)
         #: A code file is its lines and its type, as its Documents row says (L-documents-165).
         code = not studied and filetypes.is_code(doc.file_type)
@@ -437,7 +437,7 @@ def _shelved(session: Session) -> list[dict]:
             "preview": _clip(doc.content),
             "updated_at": doc.archived_at.isoformat(),
             "detail": "archived",
-            "size": cjk.word_count(doc.content),
+            "size": cjk.prose_word_count(doc.content),
             "entry_id": None,
             "mime": None,
             "pinned": False,

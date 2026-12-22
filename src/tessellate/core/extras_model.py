@@ -28,6 +28,9 @@ NATURAL_VOICE_VERSION = "ljspeech-medium-cf910fb"
 #: From the one pins file: this model also comes with the app (LEDGER 2900).
 VAD_PIN = bundled.pins()[bundled.SPEECH_MODEL]
 VAD_MODEL_VERSION = VAD_PIN.marker
+#: Versions a source checkout or the slim Docker image may already have on disk:
+#: `ai/vad.py` reads them the same way, so an update doesn't ask for the file again.
+VAD_MODEL_OLDER = ("silero-v5.1.2-6478567",)
 
 
 @dataclass(frozen=True)
@@ -76,6 +79,8 @@ class Extra:
     downloads: tuple[extra_downloads.Download, ...] = ()
     #: The pinned release, recorded in the marker so a bump reinstalls.
     version: str = ""
+    #: Earlier releases the feature still reads: a copy of one counts as installed.
+    older: tuple[str, ...] = ()
     #: The licence of what is downloaded, said on the card.
     licence: str = ""
     #: The name in a progress line ("Downloading Pyodide: 3.1 of 6.8 MB").

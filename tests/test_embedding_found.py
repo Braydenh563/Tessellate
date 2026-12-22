@@ -17,7 +17,7 @@ import time
 
 import pytest
 
-from tessellate.core import deps, embedfind, embedmodels, embedswitch
+from tessellate.core import deps, embedfind, embedmodels_table, embedswitch
 from tests.fakes import FakeEmbeddingService
 
 
@@ -140,7 +140,7 @@ def test_a_found_repo_is_a_valid_built_in_choice_only_while_it_is_on_disk(app_st
     deps.get_config().set_preference("embedding_st_model", "thenlper/gte-small")
     assert manager.embedding_st_model() == "thenlper/gte-small"
     deps.get_config().set_preference("embedding_st_model", "jinaai/jina-embeddings-v2-small-en")
-    assert manager.embedding_st_model() == embedmodels.DEFAULT_REPO
+    assert manager.embedding_st_model() == embedmodels_table.DEFAULT_REPO
 
 
 def test_use_on_a_found_model_switches_to_it(ai_client, fake_embeddings, disk, monkeypatch):
@@ -173,7 +173,7 @@ def test_a_pytorch_only_model_chosen_earlier_is_re_embedded_with_the_default(cli
 
     deps.get_config().set_preference("embedding_st_model", "sentence-transformers/all-mpnet-base-v2")
     real = embeddings.EmbeddingService(model_manager=deps.get_model_manager(), ollama_client=None)
-    assert real.backend_id() == f"fastembed:{embedmodels.DEFAULT_REPO}"
+    assert real.backend_id() == f"fastembed:{embedmodels_table.DEFAULT_REPO}"
 
     class Default(FakeEmbeddingService):
         def backend_id(self) -> str:

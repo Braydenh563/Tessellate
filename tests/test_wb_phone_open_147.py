@@ -12,7 +12,8 @@ def test_phone_floor_is_a_readable_scale():
 
 
 def test_open_and_template_start_use_the_frame_helper():
-    assert "if (bounds) wbFrameBoardOnOpen();" in GROUPS
+    # Without its old bounds guard (1222): an empty board is framed too, at 100%.
+    assert "an empty one at 100%.\n  wbFrameBoardOnOpen();" in GROUPS
     assert 'if (board.type !== "map") wbFrameBoardOnOpen();' in BOARDS
 
 

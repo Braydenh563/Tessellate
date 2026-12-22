@@ -272,14 +272,16 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    'dash-hero.js': {
+        'voiceLine("failed", "write a new greeting", "the old one stays")': 'the greeting request failed',
+        '"The clock\'s look was not saved. Try again."': 'the preferences write failed',
+        '"The dashboard greeting was not saved. Try again."': 'the preferences write failed',
+    },
     'graph-popup-more.js': {
         'voiceLine("failed", "load the similar notes")': "the read of a note's nearest notes by meaning failed (a server error, not an empty result)",
     },
     'goals-view.js': {
         'voiceLine("failed", "load that history")': "the read of a repeating list's past periods failed (L-chat-303)",
-    },
-    'reminder-edit.js': {
-        'voiceLine("failed", "add the outcome to its note", e.message)': 'the read or the save of the note failed (a refused write, a locked note)',
     },
     'shared-intake.js': {
         'voiceLine("failed", "take the shared image", "share it again")': 'the share target\'s cached files could not be read back or uploaded',
@@ -313,6 +315,9 @@ FAULTS = {
     },
     'chat-attach.js': {
         'voiceLine("failed", "delete this chat")': 'delete request failed',
+    },
+    'whiteboard-pdf.js': {
+        'voiceLine("failed", "open that file")': 'reading the Library\'s list to open a linked file failed; it offers Try again',
     },
     'documents-code-emmet.js': {
         '"Emmet could not be loaded, so nothing was wrapped."': 'the Emmet module failed to load: a broken asset',
@@ -399,7 +404,6 @@ FAULTS = {
     },
     'settings-controls.js': {
         '"The last review was not cleared. Try again."': 'the clear-review request failed',
-        '"The dashboard greeting was not saved. Try again."': 'the preferences write failed',
         '(status && status.textContent) || voiceLine("failed", "apply the update")': "the update step failed; the text is the step's own error",
         'status.textContent || voiceLine("failed", "install that version")': "the install step failed; the text is the step's own error",
         'wentAway ? "The app hasn\'t come back yet. Start it again by hand." : "The app didn\'t restart. Close and reopen it by hand."': "the restart did not happen or the app did not return; Try again restarts it",

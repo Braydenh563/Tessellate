@@ -147,7 +147,6 @@ EXTRA_TOPICS: list[dict] = [
     {
         "id": "search-wording-rerank",
         "keywords": (
-            "also search a shorter wording",
             "shorter wording of my question",
             "web search variants",
             "re-rank search results",
@@ -156,8 +155,8 @@ EXTRA_TOPICS: list[dict] = [
         ),
         "badge": {"label": "Web search", "section": "websearch"},
         "body": (
-            "Two switches sharpen a search, both off until you turn them on. Settings, Web search, "
-            "Also search a shorter wording of my question sends up to two rewrites to the web engine "
+            "Two switches sharpen a search, both off until you turn them on. In Settings, Web search, "
+            "Also search a shorter wording of my question: it sends up to two rewrites to the web engine "
             "(filler words cut, the main word swapped for a close one) and merges the answers by page. "
             "Settings, Search and index, Re-rank search results with the helper model has the helper model order the "
             "top 20 hits with one short call; the first answer is never held back if it cannot."
@@ -174,6 +173,15 @@ EXTRA_TOPICS: list[dict] = [
         ),
     },
     {
+        "id": "change-password",
+        "keywords": ("change my password", "how do i change my password", "new password"),
+        "badge": {"label": "Account & security", "section": "account"},
+        "body": (
+            "Settings, Account & security, Password and recovery: type your current password, the new one twice, and "
+            "press Change password. It needs at least 8 characters, an easy one gets a warning, and private notes move across to it."
+        ),
+    },
+    {
         "id": "skill-backup",
         "keywords": ("backup before a skill", "skill snapshot", "undo a skill", "skill run backup"),
         "badge": {"label": "Import & export", "section": "data"},
@@ -184,6 +192,7 @@ EXTRA_TOPICS: list[dict] = [
     },
 ]
 EXTRA_META: dict = {
+    "change-password": {"title": "Changing your password", "path": "Settings, Account & security, Password and recovery"},
     "search-wording-rerank": {"title": "Sharper search switches", "path": "Settings, Web search and Settings, Search"},
     "skill-backup": {"title": "Backup before a skill", "path": "Settings, Import & export, Backups"},
     "import-files": {"title": "Files in an import", "path": "Settings, Import & export, Import from another app"},

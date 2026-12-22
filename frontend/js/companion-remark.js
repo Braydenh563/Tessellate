@@ -90,7 +90,7 @@
     if (!nameMarkRemarkMay(day, today, now, nmb.keyAt)) return;
     let body;
     try {
-      body = await apiJson("/insights/remarks", { silent: true });
+      body = await apiJson("/insights/remarks?unprompted=1", { silent: true });
     } catch (e) {
       return;
     }

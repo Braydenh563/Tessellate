@@ -27,7 +27,7 @@ def _hold(monkeypatch):
     """A look that does not finish until the test lets it."""
     real, go = readers._look_at_readers, threading.Event()
     monkeypatch.setattr(readers.READERS_ANSWER, "budget", 0.0)
-    monkeypatch.setattr(readers, "_look_at_readers", lambda: (go.wait(20), real())[1])
+    monkeypatch.setattr(readers.READERS_ANSWER, "look", lambda: (go.wait(20), real())[1])
     return go
 
 
@@ -67,7 +67,7 @@ def test_a_look_that_fails_is_an_error_to_whoever_waited(ai_client, monkeypatch)
     def broken():
         raise RuntimeError("no")
 
-    monkeypatch.setattr(readers, "_look_at_readers", broken)
+    monkeypatch.setattr(readers.READERS_ANSWER, "look", broken)
     with pytest.raises(RuntimeError):
         readers.READERS_ANSWER.ask()
 

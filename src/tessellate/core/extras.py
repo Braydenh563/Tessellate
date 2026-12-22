@@ -711,7 +711,7 @@ def _read_footprint(extra: Extra) -> tuple[str, int | None]:
         if not folder.is_dir():
             return "", None
         total = sum(path.stat().st_size for path in folder.rglob("*") if path.is_file())
-        return extra.version, total
+        return extra_downloads.version_here(extra), total
     target = frozen_extras_dir()
     wanted = [_canonical(_requirement_name(package)) for package in extra.packages]
     found = _found_distributions(wanted, target)

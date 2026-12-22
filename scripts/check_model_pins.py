@@ -62,6 +62,22 @@ Read = Callable[[str], bytes]
 Tags = Callable[[str], dict[str, str]]
 
 
+#: The pull request's standing paragraphs (`Found.body`).
+_TESTED = (
+    "The quality tests passed on these files before this was opened: a question finds the note that answers it, "
+    "the new model reads a sentence the way the old one did (so nobody's notes need indexing again), and speech "
+    "is found where it was found before."
+)
+_MERGING = (
+    "Merging publishes the new pins: installers built from here carry them, and Check for a newer version in "
+    "Settings, Packages offers the model to people who press it."
+)
+_SEEN = (
+    "Nothing here switches to it. Another model means the app has to index every note again on every computer, so "
+    "it needs its own change. Merging this only records that it was seen, so next week's check does not repeat it."
+)
+
+
 class Problem(Exception):
     """Something a person has to look at; said in the run, never proposed."""
 
@@ -98,19 +114,15 @@ class Found:
         if self.moved:
             parts += ["## What moves", "", *(f"- {line}" for line in self.moved), ""]
             parts += [
-                "The quality tests passed on these files before this was opened: a question finds the note that answers it, "
-                "the new model reads a sentence the way the old one did (so nobody's notes need indexing again), and speech "
-                "is found where it was found before.",
+                _TESTED,
                 "",
-                "Merging publishes the new pins: installers built from here carry them, and Check for a newer version in "
-                "Settings, Packages offers the model to people who press it.",
+                _MERGING,
                 "",
             ]
         if self.successors:
             parts += ["## A newer model of the same family, for a person to decide", "", *(f"- {line}" for line in self.successors), ""]
             parts += [
-                "Nothing here switches to it. Another model means the app has to index every note again on every computer, so "
-                "it needs its own change. Merging this only records that it was seen, so next week's check does not repeat it.",
+                _SEEN,
                 "",
             ]
         if self.waiting:

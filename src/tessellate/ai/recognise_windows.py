@@ -1227,6 +1227,20 @@ def names_a_day(phrase: str) -> bool:
     return bool(_NAMES_DAY.search(phrase or ""))
 
 
+_DAY_OR_MONTH = lazy_compile(
+    r"\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?"
+    r"|nov(?:ember)?|dec(?:ember)?|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)\b",
+    re.I,
+)
+#: A stretch or a distance from today: said of the writing, never of what a note says.
+_STRETCH = lazy_compile(r"\b(?:last|this|next|past|previous|ago|since|before|after|until|till|between|from|to|through|recent(?:ly)?)\b", re.I)
+
+
+def names_a_calendar_day(phrase: str) -> bool:
+    """Whether a phrase is a day or month by name alone ("Thursday", "3 january"), not a stretch of time."""
+    return bool(_DAY_OR_MONTH.search(phrase)) and not _STRETCH.search(phrase)
+
+
 #: A day or span named relative to now that has not come ("tomorrow", "next
 #: week", "this coming friday"), as a pattern for a question's own shape
 #: (`composer_plan._KNOW_AHEAD`): the reader stays here, the shape stays there.

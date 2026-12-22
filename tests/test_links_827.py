@@ -65,7 +65,8 @@ def test_the_chips_are_folders_that_drag_and_take_drops():
     for needle in ("LinkShelf.folderChip(", "LinkShelf.wireChip(allChip, null)", "LinkShelf.scopeBar()", "LinkShelf.duplicateSets()"):
         assert needle in LIB, needle
     assert 'id="bookmark-folder-bar"' in HTML and 'id="bookmark-view"' in HTML
-    assert 'option value="cards"' in HTML
+    # The Library's own Rows and Cards switch, not a dropdown (design pass, 2026-12-22).
+    assert 'data-view="list"' in HTML and 'data-view="cards"' in HTML
 
 
 def test_folders_nest_one_level_and_rename_in_place():

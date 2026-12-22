@@ -1,6 +1,6 @@
 """Source text: the row's page is drawn by browser code with no runner here, so it and its CSS are read as text.
 
-L-documents-54: the Library Documents row's page (heading and opening lines), from the list's own summary."""
+L-documents-54: the Library Documents card's page (the opening lines), from the list's own summary."""
 
 from __future__ import annotations
 
@@ -11,11 +11,12 @@ import pytest
 from tests._app_js import frontend_text
 
 
-def test_the_page_is_drawn_from_the_title_and_the_preview_the_list_already_has() -> None:
+def test_the_page_is_drawn_from_the_preview_the_list_already_has() -> None:
     js = frontend_text("library.js")
     block = js[js.index('page.className = "doc-list-page"') :][:1200]
-    assert "leafHead.textContent = doc.title" in block
-    assert "leafLines.textContent = docPreview" in block
+    # The card prints the title above the page, so the page is the words alone (2026-12-22).
+    assert "doc.title" not in block
+    assert 'leafLines.textContent = docPreview || "Nothing written yet"' in block
     # No second request per row: the summary's `preview` is all it uses.
     assert "apiJson" not in block
 

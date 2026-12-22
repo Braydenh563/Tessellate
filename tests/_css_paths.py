@@ -94,6 +94,8 @@ CSS_FILES = [
     CSS_DIR / "utilities-lazy.css",
     #: What the app draws into a reply beside its words (reply-kit.js, INBOX 1300 C06).
     CSS_DIR / "reply-kit-lazy.css",
+    #: The Reminders tab: its add form, rows and edit form (LAZY_MODULES.reminders).
+    CSS_DIR / "reminders-lazy.css",
     #: The cited items' cards under an answer (reply-items.js, the replyKit bundle).
     CSS_DIR / "reply-items-lazy.css",
     #: The keypad recipe (`.key-grid`): the equation editor and the calculator.
@@ -149,6 +151,9 @@ CSS_FILES = [
     #: loaded with its bundle in lazy-entries.js or app.js's LAZY_MODULES.
     CSS_DIR / "improve-lazy.css",
     CSS_DIR / "dash-orphans-lazy.css",
+    #: The dashboard's constellation and its hero's menu and look (`LAZY_MODULES.dashArt`, `LAZY_MODULES.dashHero`).
+    CSS_DIR / "dash-art-lazy.css",
+    CSS_DIR / "dash-hero-lazy.css",
     CSS_DIR / "dash-night-lazy.css",
     CSS_DIR / "inbox-lazy.css",
     CSS_DIR / "lightbox-lazy.css",
