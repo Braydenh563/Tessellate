@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards and maps: the hand tool moves the view from anywhere, also from the middle of a sticky, a shape or a topic; it no longer drags and saves the item under it.
 - Boards and maps: two fingers only ever move and zoom the view. Pinching with the pen, a highlighter, a line, a shape or the frame tool no longer draws, and pinching with the eraser no longer erases.
 - Boards: a board being opened shows its own name and an opening line at once, and one with hundreds of items is built in steps, so the app stays live (1,501 items at 4x CPU: longest step while building 1.36 s to 0.2 s).
 - Boards: Escape closes the board's sidebar and puts you back on the button that opened it (on a phone, the canvas); the Library's group heads are full-size to tap on a phone.

@@ -74,3 +74,21 @@ def test_the_board_wires_it_and_a_cancelled_erase_is_put_back():
     erase = source[source.index("function wbEraseSettle(back)"):]
     erase = erase[: erase.index("function wbEraseAt(")]
     assert 'addEventListener("pointercancel", () => wbEraseSettle(true))' in erase and "wbUndo()" in erase
+
+
+@needs_node
+def test_the_hand_the_lasso_and_the_brushes_own_the_drag():
+    """Audit b2: with the hand tool a drag from the middle of a sticky moved and saved the sticky."""
+    line = next(row for row in _file("whiteboard.js").splitlines() if row.startswith("const wbToolTakesDrag = "))
+    body = 'const WB_BRUSH_TOOLS = new Set(["draw"]);\nconst window = {};\n' + line + """
+console.log(JSON.stringify(["pan", "lasso", "draw", "select", "sticky"].map((t) => { window.currentTool = t; return wbToolTakesDrag(); })));
+"""
+    result = subprocess.run(["node", "-e", body], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == [True, True, True, False, False]
+
+
+def test_every_item_drag_asks_who_owns_it():
+    assert _file("whiteboard.js").count("!wbToolTakesDrag()") == 1, "note cards"
+    items = _file("whiteboard-items.js")
+    assert "if (wbToolTakesDrag()) return false;" in items and "!wbToolTakesDrag())" in items, "objects, topics and grips"

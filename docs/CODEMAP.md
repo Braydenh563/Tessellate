@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10493, frontend ids 3138, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33195, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10494, frontend ids 3138, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33197, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
-## Frontend functions (10493)
+## Frontend functions (10494)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -13751,26 +13751,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `useWorkspace` | frontend/js/whiteboard-workspace.js:127 |
 | `workspaceRows` | frontend/js/whiteboard-workspace.js:160 |
 
-### frontend/js/whiteboard.js (16)
+### frontend/js/whiteboard.js (17)
 
 | Name | File:line |
 |---|---|
-| `addBoardToNote` | frontend/js/whiteboard.js:1739 |
-| `dragging` | frontend/js/whiteboard.js:1134 |
-| `handleWbZoom` | frontend/js/whiteboard.js:276 |
-| `highlighterBlend` | frontend/js/whiteboard.js:1759 |
-| `openWhiteboardBoard` | frontend/js/whiteboard.js:1406 |
-| `pickNotesDialog` | frontend/js/whiteboard.js:1651 |
-| `renderWbGestureHints` | frontend/js/whiteboard.js:1519 |
-| `renderWhiteboard` | frontend/js/whiteboard.js:946 |
-| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1575 |
-| `wbCancelBoardTimers` | frontend/js/whiteboard.js:1385 |
-| `wbCanvasOpenClass` | frontend/js/whiteboard.js:1314 |
-| `wbEndPanShield` | frontend/js/whiteboard.js:257 |
-| `wbLeaveFullscreen` | frontend/js/whiteboard.js:1370 |
-| `wbShowBoardsLanding` | frontend/js/whiteboard.js:1332 |
-| `wbShowCanvasView` | frontend/js/whiteboard.js:1318 |
-| `wbZoomFilter` | frontend/js/whiteboard.js:77 |
+| `addBoardToNote` | frontend/js/whiteboard.js:1741 |
+| `dragging` | frontend/js/whiteboard.js:1136 |
+| `handleWbZoom` | frontend/js/whiteboard.js:278 |
+| `highlighterBlend` | frontend/js/whiteboard.js:1761 |
+| `openWhiteboardBoard` | frontend/js/whiteboard.js:1408 |
+| `pickNotesDialog` | frontend/js/whiteboard.js:1653 |
+| `renderWbGestureHints` | frontend/js/whiteboard.js:1521 |
+| `renderWhiteboard` | frontend/js/whiteboard.js:948 |
+| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1577 |
+| `wbCancelBoardTimers` | frontend/js/whiteboard.js:1387 |
+| `wbCanvasOpenClass` | frontend/js/whiteboard.js:1316 |
+| `wbEndPanShield` | frontend/js/whiteboard.js:259 |
+| `wbLeaveFullscreen` | frontend/js/whiteboard.js:1372 |
+| `wbShowBoardsLanding` | frontend/js/whiteboard.js:1334 |
+| `wbShowCanvasView` | frontend/js/whiteboard.js:1320 |
+| `wbToolTakesDrag` | frontend/js/whiteboard.js:67 |
+| `wbZoomFilter` | frontend/js/whiteboard.js:79 |
 
 ### frontend/js/wiki-peek.js (1)
 
@@ -40868,7 +40869,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33195)
+## Tests (33197)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41250,6 +41251,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_board_format_panel_movable.py | 2 |
 | tests/test_board_format_switch_target.py | 1 |
 | tests/test_board_gallery_scrolls.py | 1 |
+| tests/test_board_hands.py | 5 |
 | tests/test_board_history.py | 15 |
 | tests/test_board_inward_grips.py | 2 |
 | tests/test_board_keyed_placement_cascades.py | 2 |
@@ -41285,7 +41287,6 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_board_templates_715.py | 12 |
 | tests/test_board_thumbnail.py | 11 |
 | tests/test_board_tool_click_drops_selection.py | 1 |
-| tests/test_board_two_fingers.py | 3 |
 | tests/test_board_view_kept.py | 3 |
 | tests/test_boardfill2_1031.py | 15 |
 | tests/test_boardfill_1031.py | 13 |
