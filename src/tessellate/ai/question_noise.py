@@ -34,13 +34,14 @@ import json
 import difflib
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 from tessellate.core.lazyre import lazy_compile
 from tessellate.data import LazyTable
 from tessellate.ai.question_meaning import EMBED_FLOOR, EXAMPLES, MARGIN, TRIGRAM_FLOOR, _EMBED_CACHE, _EXAMPLE_GRAMS, _cosine, _example_grams, _trigrams, _vector_cosine, guess_kind  # noqa: F401
 
-from tessellate.ai import act_registry, composer_aboutme, line_reading, noise_asides, question_need, real_word_slips, repair_turn, spelling, typo_context, variants
+from tessellate.ai import act_registry, composer_aboutme, line_reading, noise_asides, own_words, question_need, real_word_slips, repair_turn, spelling, typo_context, variants
 from tessellate.ai.spelling import distance  # noqa: F401 - re-exported: the speller owns it, so the two modules do not import each other
 
 # --- 1. slang and text-speak ----------------------------------------------------
@@ -675,7 +676,35 @@ def repair(text: str, report: list | None = None, known=frozenset(), fixed: list
     answer say how it read the question."""
     minded = typo_context.CTX.get()
     known = frozenset(known) | (minded.kept if minded else frozenset()) | typo_context.GIVEN.get()
-    known |= (line_reading.names_in(text) - SLANG.keys() - spelling.CONTRACTION_STEMS.keys())
+    put, unsure, slips = _repaired(text, _Same((known, minded, own_words.current(), spelling._topic_source)))
+    if report is not None:
+        report.extend(dict(u) for u in unsure)
+    if fixed is not None:
+        fixed.extend(slips)
+    return put
+
+
+class _Same:
+    """What a repair is made against, as a key: the same things, or the same words."""
+
+    __slots__ = ("parts",)
+
+    def __init__(self, parts: tuple) -> None:
+        self.parts = parts
+
+    def __hash__(self) -> int:
+        return len(self.parts[0])
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, _Same) and all(a is b or (isinstance(a, frozenset) and a == b) for a, b in zip(self.parts, other.parts, strict=True))
+
+
+@lru_cache(maxsize=64)
+def _repaired(text: str, against: _Same) -> tuple[str, list, list]:
+    """`repair`, worked out once: a turn's readers ask it of one line some thirty times over."""
+    known = against.parts[0] | (line_reading.names_in(text) - SLANG.keys() - spelling.CONTRACTION_STEMS.keys())
+    report: list = []
+    fixed: list = []
     #: A small-talk word is a word: "hi test" was glued into "hitest" (INBOX 1485).
     tokens = spelling.rejoin(_COMMA_RUN.sub(", ", strip_symbols(text)).split(" "), known, _small_talk_words(), fixed)
     tokens = _whole_line([spelling.drop_stray(t, known, fixed) for t in tokens], report, known, fixed)
@@ -683,7 +712,7 @@ def repair(text: str, report: list | None = None, known=frozenset(), fixed: list
     i = 0
     while i < len(tokens):
         i += _repair_token(tokens, i, out, text, report, known, fixed)
-    return " ".join(w for w in real_word_slips.read(out, fixed, report) if w)
+    return " ".join(w for w in real_word_slips.read(out, fixed, report) if w), report, fixed
 
 
 def _whole_line(tokens: list[str], report: list | None, known, fixed: list | None) -> list[str]:  # noqa: ANN001

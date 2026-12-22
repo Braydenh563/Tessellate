@@ -122,6 +122,9 @@ class _Notebook(NamedTuple):
         return _OWN_COUNT if self.holds(word) else 0.0
 
 
+_NOBODYS = _Notebook(frozenset(), {}, frozenset())
+
+
 def _notebook(known) -> _Notebook:  # noqa: ANN001
     ctx = typo_context.CTX.get()
     held = own_words.current()
@@ -173,7 +176,18 @@ def _unlisted(word: str) -> float:
 
 
 def _likely(before: str, word: str, book: _Notebook) -> float:
-    """The log chance of `word` straight after `before`."""
+    """The log chance of `word` straight after `before`: worked out once for two words the notebook has nothing to say of."""
+    if book.holds(before) or book.holds(word) or (before, word) in book.pairs:
+        return _chance(before, word, book)
+    return _anybodys(before, word)
+
+
+@lru_cache(maxsize=65536)
+def _anybodys(before: str, word: str) -> float:
+    return _chance(before, word, _NOBODYS)
+
+
+def _chance(before: str, word: str, book: _Notebook) -> float:
     every = _after("")
     count = every.get(before, 0.0) + book.count(before)
     beside = _after(before).get(word, 0.0) + (40.0 if (before, word) in book.pairs else 0.0)
@@ -233,6 +247,18 @@ def _letter_for(word: str, i: int, c: str) -> float:
 def _of_the_app(word: str) -> bool:
     """A word the app's own help uses that is seldom written elsewhere ("ocr", "nodes")."""
     return _after("").get(word, 0.0) < _ANYBODYS and spelling._app_counts().get(word, 0) > 1
+
+
+@lru_cache(maxsize=8192)
+def _slip_words(word: str) -> frozenset:
+    return frozenset((word, *(made for made, _ in _one_slip(word))))
+
+
+def _anyone(word: str, book: _Notebook) -> bool:
+    """Whether the notebook holds neither `word` nor anything one slip from it: what it may have been is then the same
+    in every notebook."""
+    near = _slip_words(word)
+    return near.isdisjoint(book.words) and book.titles.keys().isdisjoint(near)
 
 
 def _slips(word: str, book: _Notebook) -> list[tuple[tuple[str, ...], float]]:
@@ -367,6 +393,15 @@ def _fits(word: str, stands: float, book: _Notebook, before: str, after: str, fe
 
 def _real_slips(word: str, stands: float, book: _Notebook) -> list[tuple[tuple[str, ...], float]]:
     """The words a word that is one may be a slip of."""
+    return list(_anyones_slips(word, stands)) if _anyone(word, book) else _slips_of_a_word(word, stands, book)
+
+
+@lru_cache(maxsize=8192)
+def _anyones_slips(word: str, stands: float) -> tuple:
+    return tuple(_slips_of_a_word(word, stands, _NOBODYS))
+
+
+def _slips_of_a_word(word: str, stands: float, book: _Notebook) -> list[tuple[tuple[str, ...], float]]:
     #: A word that is a word is not a slip for being rarer than another ("router", "route"): only for standing where
     #: it is never written, so what the other gains by being common is taken off again, or most of it.
     extra = _HELD if book.holds(word) or _of_the_app(word) else 0.0 if stands else _REAL
