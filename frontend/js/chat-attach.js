@@ -1092,19 +1092,8 @@ async function deleteCurrentChat() {
 //: archived and dated as it was. `after` repaints the list it was deleted from.
 function chatDeleteUndo(gone, after = () => {}) {
   if (!gone?.restore) return;
-  const row = gone.restore;
-  chatQueue.end?.(row.id);
-  const remake = async () => {
-    await apiJson("/conversations/restore", { method: "POST", body: JSON.stringify(row) });
-    loadConversationList();
-    after();
-  };
-  offerUndo(`Deleted the chat “${row.title}”`, "Chat deleted.", remake, async () => {
-    await apiJson(`/conversations/${row.id}`, { method: "DELETE" });
-    if (chatConv.id === row.id) newChatConversation();
-    loadConversationList();
-    after();
-  });
+  chatQueue.end?.(gone.restore.id);
+  chatWriteRecord("chatDeletedUndo", gone.restore, chatConv.id === gone.restore.id, after);
 }
 
 //: **Every chat write is on the undo bar** (CHAT_PLAN 8 row 5): the helpers

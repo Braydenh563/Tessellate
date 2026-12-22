@@ -299,4 +299,8 @@
   #chat-messages {
     gap: var(--space-4);
   }
+  /* What came with a question gives back the list's gap (02-chat-graph.css); with this one it slid under the bubble. */
+  #chat-messages > .msg-attachments {
+    margin-block-end: 0;
+  }
 }

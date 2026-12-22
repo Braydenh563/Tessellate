@@ -52,6 +52,27 @@ function chatForkUndo(fork) {
   );
 }
 
+function chatDeletedUndo(row, wasOpen, after) {
+  offerUndo(
+    `Deleted the chat “${row.title}”`,
+    "Chat deleted.",
+    async () => {
+      await apiJson("/conversations/restore", { method: "POST", body: JSON.stringify(row) });
+      loadConversationList();
+      after();
+      //: The chat that was on screen comes back to it, unless another was started or opened since, or the page was left.
+      const blank = chatConv.id === null && !chatConv.turns.length && !chatConv.private;
+      if (wasOpen && blank && document.body.dataset.tab === "chat") await openConversation(row.id);
+    },
+    async () => {
+      await apiJson(`/conversations/${row.id}`, { method: "DELETE" });
+      if (chatConv.id === row.id) newChatConversation();
+      loadConversationList();
+      after();
+    }
+  );
+}
+
 function chatDocumentUndo(doc) {
   pushUndo(
     `Saved “${doc.title}” to your documents`,

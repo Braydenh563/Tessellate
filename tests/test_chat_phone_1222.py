@@ -98,3 +98,32 @@ def test_a_question_is_edited_in_a_box_as_tall_as_its_words():
     edit = _read("chat-edit.js").split("function editAndResend(", 1)[1].split("\nfunction ", 1)[0]
     assert 'box.className = "autogrow";' in edit and 'box.addEventListener("input", () => autoGrow(box));' in edit
     assert "bubble.appendChild(editor);\n  autoGrow(box);" in edit, "measured once it is on the page"
+
+
+def test_undoing_the_delete_of_the_open_chat_opens_it_again():
+    """Undo put the chat back in the list and left an empty one on screen, so on a phone nothing seemed to happen."""
+    undo = re.search(r"^function chatDeleteUndo\(.*?^\}", _read("chat-attach.js"), re.S | re.M).group(0)
+    undo += "\n" + re.search(r"^function chatDeletedUndo\(.*?^\}", _read("chat-undo.js"), re.S | re.M).group(0)
+    got = _node(f"""let back = null, chatConv = {{ id: 5, turns: [1] }};
+const opened = [], chatQueue = {{}}, document = {{ body: {{ dataset: {{ tab: "chat" }} }} }};
+const offerUndo = (name, said, undo) => (back = undo), apiJson = async () => {{}}, loadConversationList = () => {{}};
+const openConversation = async (id) => opened.push(id), chatWriteRecord = (name, ...args) => chatDeletedUndo(...args);
+{undo}
+(async () => {{
+  const gone = async (now, tab = "chat", open = 5) => {{
+    chatConv = {{ id: open, turns: [1] }}; chatDeleteUndo({{ restore: {{ id: 5, title: "t" }} }});
+    chatConv = now; document.body.dataset.tab = tab; await back(); return opened.splice(0);
+  }};
+  const blank = {{ id: null, turns: [] }};
+  console.log(JSON.stringify([await gone(blank), await gone({{ id: 6, turns: [] }}), await gone({{ id: null, turns: [1] }}),
+    await gone(blank, "notes"), await gone(blank, "chat", 7)]));
+}})();""")
+    assert got == [[5], [], [], [], []], "[nothing since; another chat open; one begun; on another page; not the open chat]"
+
+
+def test_a_notes_card_does_not_slide_under_the_question_it_came_with():
+    """Read from source: a margin against a gap. The card gives back the list's wide gap, and a phone's gap is a
+    quarter of it, so the bubble lay over the card's second line."""
+    css = (JS_DIR.parent / "css" / "answer-foot-lazy.css").read_text(encoding="utf-8")
+    phone = css[css.index("  #chat-messages {\n    gap: var(--space-4);") :]
+    assert re.search(r"#chat-messages > \.msg-attachments \{\s*margin-block-end: 0;", phone)

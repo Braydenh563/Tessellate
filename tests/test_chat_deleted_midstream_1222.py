@@ -26,7 +26,7 @@ def test_only_the_deleted_chats_answer_is_stopped_and_it_saves_nothing():
     methods = re.search(r"^  Object\.assign\(chatQueue, \{.*?^  \}\);", _js("chat-turn-after.js"), re.S | re.M).group(0)
     checkpoint = re.search(r"^    (async writeCheckpoint\(t\) \{.*?^    \}),", _js("chat-turn-after.js"), re.S | re.M).group(1)
     undo = re.search(r"^function chatDeleteUndo\(.*?^\}", _js("chat-attach.js"), re.S | re.M).group(0)
-    script = f"""const stopped = [], wrote = [], chatConv = {{ id: 5 }}, offerUndo = () => {{}};
+    script = f"""const stopped = [], wrote = [], chatConv = {{ id: 5 }}, chatWriteRecord = () => {{}};
 const chatQueue = {{ items: ["waiting"], live: new Map() }}, savedPersona = () => null, apiJson = async (path) => wrote.push(path);
 {methods}
 {undo}
