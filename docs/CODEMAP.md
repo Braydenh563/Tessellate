@@ -394,18 +394,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `topicRepeatsTag` | frontend/js/notes-list-load.js:473 |
 | `warmNoteFilterIndex` | frontend/js/notes-list-load.js:89 |
 
-### frontend/js/capture-ask.js (10)
+### frontend/js/capture-ask.js (9)
 
 | Name | File:line |
 |---|---|
 | `announce` | frontend/js/capture-ask.js:181 |
-| `answerLead` | frontend/js/capture-ask.js:256 |
+| `answerLead` | frontend/js/capture-ask.js:215 |
 | `captureNeedsWords` | frontend/js/capture-ask.js:121 |
-| `holdPictureTokens` | frontend/js/capture-ask.js:264 |
-| `liveMarkdownRenderer` | frontend/js/capture-ask.js:321 |
-| `loadTemplates` | frontend/js/capture-ask.js:449 |
+| `holdPictureTokens` | frontend/js/capture-ask.js:223 |
+| `liveMarkdownRenderer` | frontend/js/capture-ask.js:280 |
+| `loadTemplates` | frontend/js/capture-ask.js:408 |
 | `noteSurfaceIfAny` | frontend/js/capture-ask.js:82 |
-| `pictureItems` | frontend/js/capture-ask.js:239 |
 | `stampDate` | frontend/js/capture-ask.js:77 |
 | `withTitle` | frontend/js/capture-ask.js:96 |
 
@@ -2821,11 +2820,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stopRecorderWords` | frontend/js/captions.js:325 |
 | `toggleLiveCaptions` | frontend/js/captions.js:333 |
 
-### frontend/js/capture-ask-late.js (1)
+### frontend/js/capture-ask-late.js (2)
 
 | Name | File:line |
 |---|---|
-| `evidenceSpan` | frontend/js/capture-ask-late.js:16 |
+| `evidenceSpan` | frontend/js/capture-ask-late.js:57 |
+| `pictureItems` | frontend/js/capture-ask-late.js:35 |
 
 ### frontend/js/capture-ask-more.js (26)
 
