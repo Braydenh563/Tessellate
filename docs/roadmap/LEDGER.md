@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 34 | 2 | 6 | 231 | 36 |
+| general | 0 | 13 | 1 | 5 | 59 | 14 |
+| all | 0 | 36 | 2 | 6 | 231 | 38 |
 
 ## Dispatch
 
@@ -110,6 +110,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2322** `general` open, M: Adaptive 3: capture defaults, a new note's category and tags pre-guessed from recent work, time of day and past corrections, shown as removable chips with a why, model off. From owner-2026-12-21-adaptive. Evidence: learning.signal_weights, excluded_categories, filing_evidence
 - [ ] **L-general-2323** `general` open, M: Adaptive 4: home adapts, dashboard widget order and the default tab follow use (decayed), a pinned or moved widget locks its place, reset on the How it adapts page. From owner-2026-12-21-adaptive. Evidence: entry_opens table; dashboard widgets; tab buttons
 - [ ] **L-general-2324** `general` open, S: Preload the overlay's frames at app start so the first minimise is not a cold start. From owner 2026-12-21 (hub 12), bug 9. Evidence: host.py _ready runs frames load on the window thread; cold start 10.7 s; a preload at app start (SpriteSet for the saved look) would take the cold cost off the first minimise
+- [ ] **L-general-3060** `general` open, S: "Remind me a month before" after a dated answer does not read the date the answer named. From w-composer-follow-1222 (audit c1, Follow-ons). Evidence: "when is mum's birthday" then "remind me a month before": "When's good for a reminder about a month?"; the frame holds dates [2027-01-03]; seed tests/_seed_follow_1222.py
+- [ ] **L-general-3061** `general` open, S: A list item asked about by its name is answered with the other items of its list. From w-composer-follow-1222 (audit b1, second one). Evidence: "what is on my reading list" then "the second one" is read as "The Second Sleep" (right) and answered "Piranesi ... Also: Middlemarch"; "tell me about The Second Sleep" alone does the same
 
 ## Owner calls
 
