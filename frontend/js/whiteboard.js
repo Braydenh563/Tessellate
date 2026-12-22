@@ -438,7 +438,7 @@ window.addEventListener("pointermove", (e) => {
   }
 }, true);
 //: A sidebar drag ends the pointer stream with a pointercancel the moment the browser takes the drag over, so that one leaves the target up.
-window.addEventListener("pointercancel", () => { if (wbTrash.el && !wbTrash.drop) wbTrashHide(); }, true);
+window.addEventListener("pointercancel", () => { if (!wbTrash.el) return; if (!wbTrash.drop) wbTrashHide(); }, true);
 //: Any drag whose end returns before its own `wbTrashTake` and
 //: `wbEndGesture` would leave the target up and the move live until the next
 //: drag (INBOX 1405), so after every release, once the drags' own end
