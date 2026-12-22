@@ -574,8 +574,8 @@
     const data = await apiJson("/memory").catch(() => null);
     clearSkeletons(list);
     if (!data) {
-      list.replaceChildren();
-      budget.textContent = "Couldn't load what Atlas has remembered.";
+      budget.textContent = "";
+      SC.listFailed(list, "what Atlas remembers", renderMemorySettings);
       return;
     }
 
@@ -695,6 +695,14 @@
     }
     return { items, total: items.length };
   }
+  //: A list that could not be read says so in its own place, with Try again (DESIGN, States).
+  SC.listFailed = (list, what, retry) => {
+    const failed = document.createElement("li");
+    failed.className = "empty-state";
+    list.replaceChildren(failed);
+    surfaceFailed(failed, what, retry);
+  };
+
   async function drawConfirmed() {
     const host = confirmedHost();
     if (!host) return;
@@ -706,11 +714,12 @@
     const empty = $("memory-confirmed-empty");
     if (empty) {
       empty.dataset.none ??= empty.textContent.trim();
-      empty.textContent = data && ready ? empty.dataset.none : "Couldn't load your confirmed patterns.";
-      empty.classList.toggle("hidden", Boolean(data && ready && data.items.length));
+      empty.textContent = empty.dataset.none;
+      empty.classList.toggle("hidden", !data || !ready || data.items.length > 0);
     }
+    if (!data || !ready) return SC.listFailed(host, "your confirmed patterns", drawConfirmed);
     host.replaceChildren(
-      ...(ready ? data?.items || [] : []).map((item) => {
+      ...data.items.map((item) => {
         const li = document.createElement("li");
         //: No kind chip, so no head column: `learned-row-solo` drops the 10rem the other rows give it (L-ui-modernisation-306).
         li.className = "entry-item learned-row learned-row-solo";

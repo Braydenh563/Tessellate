@@ -465,7 +465,7 @@ HELP_TOPICS: list[dict] = [
             "- They play even with Motion off, except a menu's spring and arriving rows. Turned off, all are instant.\n"
             "- The app's logo stops moving if either one is off.\n"
             "- Reveal replies lets a no-model reply rise a block at a time. Motion off fades it, and off shows it at once.\n"
-            "## Type and density\n- Font and Density (Typography & layout) are lists you pick from.\n"
+            "## Type and density\n- Font and Density (Text & layout) are lists you pick from.\n"
             "- Font's Readable is Atkinson Hyperlegible, which keeps l, I and 1, or O and 0, apart. It works offline.\n"
             "- Density's Auto (the default) is Compact on a window 700px tall or less, else the look's own spacing.\n"
             "- The sliders' numbers (Zoom, Corner rounding, Glass blur) type in too.\n"

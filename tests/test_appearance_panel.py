@@ -86,7 +86,7 @@ def test_the_controls_are_moved_and_put_back_never_cloned():
 def test_the_strip_names_the_six_sections_and_each_target_exists():
     strip = re.search(r"const APPEARANCE_STRIP = \[(.*?)\n\];", PANEL, re.S).group(1)
     labels = re.findall(r'\["(\w+)", "([^"]+)", ', strip)
-    assert [label for _, label in labels] == ["Theme", "Colour", "Text", "Layout", "Background art", "Motion"]
+    assert [label for _, label in labels] == ["Themes", "Colour", "Text", "Layout", "Animated background", "Motion"]
     section = _section_html()
     for target in re.findall(r"""'\[data-fold-key="([^"]+)"\]'|"#([\w-]+)\"""", strip):
         fold, ident = target

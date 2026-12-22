@@ -870,7 +870,7 @@ MID_TOPICS.extend(
                 "- Pop out closes Settings and leaves the panel.\n"
                 "- Drag its head to move it, to a screen edge to dock it, or drag the corner to resize.\n"
                 "- Back to Settings or Bring it back here returns the page.\n- Esc closes the panel.\n"
-                "## Inside it\n- The tabs jump to Theme, Colour, Text, Layout, Background art or Motion, and it reopens on the last.\n"
+                "## Inside it\n- The tabs jump to Themes, Colour, Text, Layout, Animated background or Motion, and it reopens on the last.\n"
                 "- Peek, in the head, fades the panel so you can judge a colour on the app behind it.\n"
                 "- A changed setting shows a small arrow that puts it back to its default."
             ),

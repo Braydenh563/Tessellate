@@ -2,6 +2,7 @@
 
 The 1222 design pass over Settings: one edge for every control, one arrangement, one way back."""
 
+import json
 import re
 from pathlib import Path
 
@@ -222,3 +223,41 @@ def test_a_mark_on_a_one_line_switch_sits_beside_its_name():
 def test_the_search_results_are_made_at_the_first_search_not_at_boot():
     assert 'id="settings-results"' not in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'list.id = "settings-results"' in (ROOT / "frontend" / "js" / "settings-find.js").read_text(encoding="utf-8")
+
+
+def _whole_days(value: str) -> list:
+    """`savePrefs.days` run in node: what it returns, what the field then shows, and whether it said so."""
+    text = (ROOT / "frontend" / "js" / "settings-prefs.js").read_text(encoding="utf-8")
+    body = text[text.index("savePrefs.days = ") :]
+    body = body[: body.index("\n};\n") + 4]
+    setup = "const savePrefs = {}; " + f'const box = {{ value: {json.dumps(value)}, min: "1", max: "365" }}; let said = 0; const $ = () => box; const toast = () => (said += 1);\n'
+    return _node(setup + body + 'console.log(JSON.stringify([savePrefs.days("x", 30), String(box.value), said]));')
+
+
+def test_a_number_of_days_is_never_changed_without_a_word():
+    """2.5 became 3, 99999999 became 365 and an empty box 30, silently (blind test)."""
+    assert _whole_days("10") == [10, "10", 0]
+    for wrong in ("2.5", "", "0", "-5", "99999999", "abc"):
+        assert _whole_days(wrong) == [30, "30", 1], wrong
+
+
+def test_a_change_made_while_the_server_is_away_is_saved_when_it_is_back():
+    text = (ROOT / "frontend" / "js" / "settings-prefs.js").read_text(encoding="utf-8")
+    body = text[text.index("window.keepPreferences = ") :]
+    body = body[: body.index("\n};\n") + 4]
+    run = """
+    const said = [keepPreferences({ status: 422 }, { x: 0 }), keepPreferences({}, { a: 1 }), keepPreferences({}, { a: 2, b: 3 })];
+    heard.forEach((f) => f());
+    console.log(JSON.stringify([said.map(Boolean), heard.length, sent]));
+    """
+    setup = (
+        "const heard = [], sent = []; const window = globalThis; let prefsCache; const document = { addEventListener: (n, f) => heard.push(f) };\n"
+        "const apiJson = (path, o) => (sent.push(JSON.parse(o.body)), Promise.resolve({}));\n"
+    )
+    assert _node(setup + body + run) == [[False, True, True], 1, [{"a": 2, "b": 3}]]
+
+
+def test_the_search_says_how_many_match_and_stays_in_sight():
+    js = ROOT / "frontend" / "js"
+    assert "`First ${found} of ${renderSettingResults.total} matches`" in (js / "settings-find.js").read_text(encoding="utf-8")
+    assert 'if (!$("settings-search").value) afterFrames(() => nearestScrollParent.reveal(' in (js / "settings.js").read_text(encoding="utf-8")

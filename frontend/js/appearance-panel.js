@@ -27,11 +27,11 @@
 //: the same functions Settings uses (`paintSettingRow`).
 (() => {
   const APPEARANCE_STRIP = [
-    ["theme", "Theme", '[data-fold-key="appearance-themes"]', "palette"],
+    ["theme", "Themes", '[data-fold-key="appearance-themes"]', "palette"],
     ["colour", "Colour", '[data-fold-key="appearance-colour"]', "drop"],
     ["text", "Text", "#fontsize-seg", "text-aa"],
     ["layout", "Layout", "#density-seg", "layout"],
-    ["art", "Background art", '[data-fold-key="appearance-background"]', "image"],
+    ["art", "Animated background", '[data-fold-key="appearance-background"]', "image"],
     ["motion", "Motion", "#progress-motion-row", "wind"],
   ];
   const APPEARANCE_KEY = "appearance-panel-section";
@@ -307,7 +307,8 @@
     APPEARANCE_PANEL.el.hidden = true;
     const back = APPEARANCE_PANEL.opener;
     APPEARANCE_PANEL.opener = null;
-    if (back?.isConnected) back.focus();
+    //: Pop out closes Settings under itself, so its own button is gone: the keys go to the Settings button.
+    (back?.checkVisibility() ? back : $("settings-btn"))?.focus();
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

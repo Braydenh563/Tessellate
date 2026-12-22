@@ -395,8 +395,8 @@
         "Private notes",
         info.vault_exists
           ? info.vault_open
-            ? "Encryption key loaded: private notes are readable"
-            : "Locked: unlock to read private notes"
+            ? "Unlocked in this window. On disk they stay sealed"
+            : "Locked. Unlock to read them"
           : "No encrypted notes yet",
       ],
       ["Open sessions", String(info.active_sessions)],

@@ -187,7 +187,7 @@ function showSettingsSection(name, settle = false) {
   //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e).
   //: A frame on: the section was just switched, and this walk's style reads (`nearestScrollParent`) plus two
   //: rects laid the window out inside the press (54ms style and 14 layout at 4x, INBOX 1111).
-  afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);
+  if (!$("settings-search").value) afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);
   updatePeekAvailability(name);
   arrival?.ready(fillSettingsSection(name));
   //: The "Last run" lines on this section's controls, and the Background jobs

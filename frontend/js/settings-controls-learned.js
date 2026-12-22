@@ -385,8 +385,8 @@
     const data = await apiJson(`/learned?${query}`).catch(() => null);
     clearSkeletons(list);
     if (!data) {
-      list.replaceChildren();
-      if (count) count.textContent = "Couldn't load what it learned.";
+      if (count) count.textContent = "";
+      SC.listFailed(list, "what it learned", renderLearnedList);
       return;
     }
     learnedTotal = Number(data.total) || 0;

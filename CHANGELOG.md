@@ -8,6 +8,11 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Settings: every switch ends its row, on the same edge as the menus, fields and buttons beside it.
+- Settings: a change made while Tessellate can't be reached is kept and saved when it is back; it used to stay on screen and be lost at the next reload.
+- Settings: a number of days outside its range, or not a whole number, is said and the saved one kept, instead of being changed without a word.
+- Settings search says how many settings match, stays in sight while you type, and names what it could not find; "military time" and "stop spying" lead to their rows.
+- Settings, What it knows about you: a list that could not be read offers Try again. The undo notice for a list says the choice in words ("Clock: default to 24 hour").
+- Settings, Appearance and its Pop out panel use the same section names; closing the panel puts the keys back on the Settings button; unchanged zoom and accent are no longer counted as yours.
 - Settings, Packages says when it could not be read and offers Try again; "On this device" sits beside a one-line switch's name; an empty date field under its own label reads "Pick a date".
 - Settings, Learned from your notes: a row is one line at every width (190px a row on a phone before, about 60 to 130 now), its box is the size of a box, what it is leads the small line, and 20 are shown at a time.
 - Settings: skills, writing guides, templates and personas mark the ones that are yours, instead of "Built-in" on every other row; on a phone "On this device" stands under a setting's name and Profile's parts are two to a row.

@@ -362,3 +362,28 @@ function numberFieldFine(input, status, name) {
   if (!fine) status.textContent = `${name} a whole number from ${low} to ${high}.`;
   return fine;
 }
+
+//: A number of days as typed, or, when it is not a whole number the field allows, the one already saved, said:
+//: 2.5 used to become 3 and an empty box 30, without a word (blind test, w-dsgn-settings-1222).
+savePrefs.days = (id, saved) => {
+  const input = $(id);
+  const value = Number(input.value);
+  if (input.value.trim() !== "" && Number.isInteger(value) && value >= Number(input.min) && value <= Number(input.max)) return value;
+  toast(`Days are a whole number from ${input.min} to ${input.max}. Kept ${saved}.`, "info");
+  input.value = saved;
+  return saved;
+};
+
+//: **A change made while the server is away is kept and saved when it is back** (blind test: it stayed on screen
+//: and was gone after a reload). Only a request that got no answer; a refusal is said as it is.
+window.keepPreferences = (error, fields) => {
+  if (error.status || error.isLockout) return "";
+  const first = !keepPreferences.held;
+  keepPreferences.held = { ...keepPreferences.held, ...fields };
+  if (first) document.addEventListener("server-back", () => {
+    const { held } = keepPreferences;
+    keepPreferences.held = null;
+    apiJson("/preferences", { method: "PUT", body: JSON.stringify(held) }).then((saved) => (prefsCache = saved), (error) => toast(error.message, true));
+  }, { once: true });
+  return "Not saved yet. It is saved when Tessellate is back.";
+};

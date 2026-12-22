@@ -279,6 +279,7 @@
     //: **Settings first, then help topics** (INBOX 448): "password" is a question
     //: about the password settings before the help entry on passwords, so a topic
     //: never outranks a setting. Two places are kept for topics when both match.
+    findSettings.total = settings.length + topics.length;
     const room = topics.length ? Math.max(limit - 2, limit - topics.length) : limit;
     const out = settings.slice(0, room);
     return out.concat(topics.slice(0, limit - out.length));
@@ -356,11 +357,16 @@
     const found = query.trim().length >= 2 ? findSettings(query) : [];
     //: filterSettings opens the first one's pane from this list rather than searching again.
     renderSettingResults.found = found;
+    renderSettingResults.total = found.length && findSettings.total;
     for (const row of found) list.appendChild(settingResultItem(row));
     list.classList.toggle("hidden", !found.length);
     settingNearAdd(query, found);
     return found.length;
   }
+
+  //: How many match, not how many are listed: the list stops at eight, and its count read as the total.
+  renderSettingResults.words = (found) =>
+    renderSettingResults.total > found ? `First ${found} of ${renderSettingResults.total} matches` : nounCount(found, "match", "matches");
 
   //: **Close in meaning** (Brief 94): with an embedding model on, up to three settings
   //: nearest the words by meaning that the words did not reach, under their own head,
