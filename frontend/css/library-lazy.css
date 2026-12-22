@@ -10787,9 +10787,10 @@ Every other embed in this editor draws an *object* through the renderer
   line-height: 1;
 }
 
-/* A drag grip shows for a hovered, focused or selected item, and always where there is no hover (touch): L-whiteboard-125. */
+/* A drag grip shows for a hovered, focused or selected item, and always where there is no hover (touch): L-whiteboard-125.
+   In a selection of many the group's own box does it: Ctrl+A on 300 items faded in 300 grips (L-general-3290). */
 @media (hover: hover) and (pointer: fine) {
-  .wb-object:not(:hover, :focus-within, .wb-selected) > .wb-object-grip {
+  .wb-object:not(:hover, :focus-within, .wb-selected:not(.wb-in-group)) > .wb-object-grip {
     opacity: 0;
   }
   .wb-object > .wb-object-grip {
