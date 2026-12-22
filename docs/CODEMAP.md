@@ -17321,7 +17321,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/06-timeline-dialogs.css | 3889 |
 | frontend/css/07-whiteboard-misc.css | 16867 |
 | frontend/css/09-editor.css | 1756 |
-| frontend/css/10-responsive.css | 641 |
+| frontend/css/10-responsive.css | 645 |
 | frontend/css/agent-runs-lazy.css | 258 |
 | frontend/css/answer-foot-lazy.css | 302 |
 | frontend/css/appearance-panel-lazy.css | 393 |
