@@ -12,6 +12,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: what the word suggestions learn while you type no longer raises a "Word tune" settings toast, history row and undo step (L-documents-2122).
 - Documents: re-measured the layout shift on opening a .py without the Python package: none (editor top 137 px before and after; L-documents-2580).
 - Editor: a note's slash menu finds every popup tool by the command its hint names (`/calc` lists Convert units beside the calculator).
+- Notes: the first draw builds one screenful of cards, not twelve (L-general-780; first layout at 4x on 300 notes: 26 to 20 ms at 1440, 25 to 18 ms at 390, rendered elements restyled 1,236 to 871 and 1,228 to 519).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.
