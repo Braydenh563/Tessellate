@@ -1,0 +1,203 @@
+"""Source text: the draft code runs in node with its page stubbed; the round trip was measured in a browser.
+An unsaved edit of a private note or document never rests in the browser in plain text (audit 1222, a2).
+
+Measured before the fix: two seconds into editing a private note, localStorage's `note-edit-draft` held its whole
+text, and so did `doc-edit-drafts` for a private document; the note itself is sealed on disk. The browser keeps a
+marker with the id now and the server seals the words (`held`, /kept-words) until the edit is saved or dropped.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+from tests._app_js import frontend_text
+
+JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
+needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+WORDS = "zqxdraft the lock code is 2210"
+
+
+@pytest.fixture
+def key():
+    from tessellate.core import crypto, vault
+
+    vault.set_key(crypto.new_dek())
+    yield vault
+    vault.close()
+
+
+def _held(client, **headers) -> dict:
+    return client.get("/kept-words", headers=headers).json()["held"]
+
+
+def _note_four(client) -> None:
+    for text in "abcd":
+        client.post("/entries", json={"content": f"note {text}"})
+    assert client.get("/entries/4").status_code == 200
+
+
+def test_a_held_draft_is_sealed_on_disk_and_outlives_a_lock_and_its_unlock(client, key):
+    from tessellate.core import deps
+
+    path = deps.get_config().data_dir / "kept-words.enc"
+    _note_four(client)
+    held = client.put("/kept-words", json={"held": {"note:4": WORDS}})
+    assert held.status_code == 200
+    assert b"zqxdraft" not in path.read_bytes()
+    #: A lock's own set of fields replaces the last one and leaves the draft; so does the unlock that hands it back.
+    client.put("/kept-words", json={"fields": {"question": "who is?"}})
+    assert client.get("/kept-words").json()["fields"] == {"question": "who is?"}
+    client.delete("/kept-words")
+    left = client.get("/kept-words").json()
+    assert (left["fields"], left["held"]) == ({}, {"note:4": WORDS})
+    #: Saved or dropped, it goes, and the file with it.
+    client.put("/kept-words", json={"held": {"note:4": ""}})
+    assert _held(client) == {} and not path.exists()
+
+
+def test_without_the_key_a_draft_is_neither_taken_nor_told(client, key):
+    _note_four(client)
+    client.put("/kept-words", json={"held": {"note:4": WORDS}})
+    dek = key.key()
+    key.close()
+    refused = client.put("/kept-words", json={"held": {"note:5": WORDS}})
+    assert refused.status_code == 409 and _held(client) == {}
+    key.set_key(dek)
+    assert _held(client) == {"note:4": WORDS}
+
+
+def test_a_draft_from_a_private_space_waits_for_the_spaces_own_lock(client, key, monkeypatch):
+    from tessellate.core import spacelock
+
+    monkeypatch.setattr(spacelock, "opened", lambda token: token == "open")
+    space = client.post("/spaces", json={"name": "Den"}).json()["id"]
+    made = client.put(f"/spaces/{space}/private", json={"private": True}, headers={"X-Auth-Token": "open"})
+    assert made.status_code == 200, made.text
+    here = {"X-Auth-Token": "open", "X-Workspace-ID": space}
+    client.put("/kept-words", json={"held": {"document:new": WORDS}}, headers=here)
+    assert _held(client) == {}
+    assert _held(client, **{"X-Auth-Token": "open"}) == {"document:new": WORDS}
+    #: A row the lock hides (or one that is gone) is taken for one inside.
+    client.put("/kept-words", json={"held": {"document:99": WORDS}}, headers={"X-Workspace-ID": "all"})
+    assert _held(client) == {} and "document:99" in _held(client, **{"X-Auth-Token": "open"})
+
+
+PAGE = """
+const store = {}, sent = [], toasts = [], held = HELD;
+const clone = (v) => JSON.parse(JSON.stringify(v));
+const prefs = {
+  setJSON: (k, v) => { store[k] = JSON.stringify(v); }, remove: (k) => { delete store[k]; }, has: (k) => k in store,
+  json: (k, fallback) => { try { const v = JSON.parse(store[k]); return v && typeof v === "object" ? v : fallback; } catch { return fallback; } },
+};
+async function holdDraft(key, text) { sent.push([key, text]); if (text) held[key] = text; else delete held[key]; return true; }
+async function heldDraft(key) { return held[key] ? JSON.parse(held[key]) : null; }
+const toastAction = (message, label) => toasts.push([message, label]);
+"""
+
+
+def _node(script: str) -> dict:
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, out.stderr
+    return json.loads(out.stdout.strip().splitlines()[-1])
+
+
+def _function(source: str, head: str) -> str:
+    start = source.index(head)
+    return source[start : source.index("\n}\n", start) + 3]
+
+
+def _notes(steps: str, held: dict | None = None, note: dict | None = None) -> dict:
+    source = frontend_text("note-edit-kept.js")
+    heads = ("function keepNoteEditLocally(draft, now", "function forgetNoteEditLocally() {", "async function offerKeptNoteEdit() {")
+    return _node(
+        PAGE.replace("HELD", json.dumps(held or {}))
+        + 'const NOTE_EDIT_KEPT = "note-edit-draft", keptEdit = { awaitsUnlock: false, timer: 0 };\n'
+        + f"const NOTE = {json.dumps(note or {'id': 4, 'content': 'old', 'is_private': True})};\n"
+        + "const appState = { get: () => null }, apiJson = async () => NOTE, withTitle = (text) => text;\n"
+        + "\n".join(_function(source, head) for head in heads)
+        + f"\n(async () => {{ {steps}\nconsole.log(JSON.stringify({{ store, sent, toasts }})); }})();"
+    )
+
+
+DRAFT = {"id": 4, "title": "", "content": WORDS, "tags": "", "category": ""}
+
+
+@needs_node
+def test_a_private_notes_draft_leaves_only_its_id_in_the_browser():
+    got = _notes(f"await keepNoteEditLocally({{ ...{json.dumps(DRAFT)}, private: true }}, true);")
+    assert json.loads(got["store"]["note-edit-draft"]) == {"id": 4, "sealed": True}
+    assert got["sent"][0][0] == "note:4" and WORDS in got["sent"][0][1]
+
+
+@needs_node
+def test_an_ordinary_notes_draft_stays_where_it_was():
+    got = _notes(f"keepNoteEditLocally({json.dumps(DRAFT)});")
+    assert WORDS in got["store"]["note-edit-draft"] and got["sent"] == []
+
+
+@needs_node
+def test_a_sealed_draft_is_offered_back_and_let_go_with_its_edit():
+    got = _notes(
+        'store["note-edit-draft"] = JSON.stringify({ id: 4, sealed: true }); await offerKeptNoteEdit();',
+        held={"note:4": json.dumps({**DRAFT, "private": True})},
+    )
+    assert got["toasts"] == [["Your unsaved changes to “a private note” were kept.", "Open them"]]
+    got = _notes('store["note-edit-draft"] = JSON.stringify({ id: 4, sealed: true }); forgetNoteEditLocally();')
+    assert got["store"] == {} and got["sent"] == [["note:4", ""]]
+
+
+@needs_node
+def test_a_plain_copy_from_before_is_sealed_when_the_page_opens():
+    got = _notes(f'store["note-edit-draft"] = JSON.stringify({json.dumps(DRAFT)}); await offerKeptNoteEdit(); await 0;')
+    assert "zqxdraft" not in json.dumps(got["store"])
+    assert WORDS in got["sent"][0][1]
+
+
+def _docs(steps: str, held: dict | None = None, private: bool = True) -> dict:
+    source = frontend_text("documents-kept.js")
+    heads = ("function docKeptDrafts() {", "function docStoreDrafts(", "function keepDocEditLocally() {", "function forgetDocEditLocally(id) {", "function offerKeptDocEdit(doc) {", "async function offerHeldDocEdit(doc) {")
+    doc = {"id": 7, "title": "Plan", "content": "old", "content_hash": "h", "is_private": private}
+    return _node(
+        PAGE.replace("HELD", json.dumps(held or {}))
+        + f"""
+const DOC_EDIT_KEPT = "doc-edit-drafts", DOC_KEPT_MAX = 5, DOC_KEPT_DAYS = 14;
+let currentDoc = {json.dumps(doc)}, docDirty = true;
+const shown = {{ value: "Plan", matches: () => false }}, $ = () => shown, clipText = (t) => t;
+const docText = () => {json.dumps(WORDS)}, docSaveQueue = {{}}, docTypeState = {{}}, put = [];
+const docSurface = () => ({{}}), docReplaceRange = (_b, _f, _t, text) => put.push(text), markDocDirty = () => {{}};
+const spacesCache = [{{ id: "den", is_private: {json.dumps(private)} }}], activeSpaceId = () => "den";
+"""
+        + "\n".join(_function(source, head) for head in heads)
+        + f"\n(async () => {{ {steps}\nconsole.log(JSON.stringify({{ store, sent, toasts, put }})); }})();"
+    )
+
+
+@needs_node
+@pytest.mark.parametrize("fresh", ["", "currentDoc = null;"])
+def test_a_private_documents_copy_leaves_no_words_in_the_browser(fresh):
+    """The open document, and one typed in a private space and not made yet."""
+    got = _docs(f"{fresh} keepDocEditLocally();")
+    kept = json.loads(got["store"]["doc-edit-drafts"])
+    assert "zqxdraft" not in json.dumps(got["store"]) and "Plan" not in json.dumps(got["store"])
+    (ident, mark), = kept.items()
+    assert mark["sealed"] is True and got["sent"][0][0] == f"document:{ident}" and WORDS in got["sent"][0][1]
+
+
+@needs_node
+def test_a_sealed_document_copy_comes_back_into_the_editor_and_goes_with_the_save():
+    kept = json.dumps({"id": 7, "title": "Plan", "content": WORDS, "base": "h", "private": True})
+    mark = 'prefs.setJSON(DOC_EDIT_KEPT, { 7: { id: 7, at: Date.now(), private: true, sealed: true } }); docDirty = false;'
+    got = _docs(f"{mark} await offerKeptDocEdit(currentDoc);", held={"document:7": kept})
+    assert got["put"] == [WORDS]
+    got = _docs(f"{mark} forgetDocEditLocally(7);", held={"document:7": kept})
+    assert got["store"] == {} and got["sent"] == [["document:7", ""]]
+
+
+@needs_node
+def test_an_ordinary_documents_copy_stays_where_it_was():
+    got = _docs("keepDocEditLocally();", private=False)
+    assert WORDS in got["store"]["doc-edit-drafts"] and got["sent"] == []

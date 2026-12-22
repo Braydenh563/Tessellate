@@ -41,12 +41,12 @@ def test_a_week_prints_each_day_once_and_a_span_keeps_its_dates():
         + mark
         + """
 const row = (day, until) => ({ when: new Date(`${day}T12:00:00Z`), until });
-const rows = [row("2026-12-23"), row("2026-12-23"), row("2026-12-23", "2026-12-25"), row("2026-12-22"), row("2026-12-21")];
+const rows = [row("2026-12-23"), row("2026-12-23"), row("2026-12-23", "2026-12-25"), row("2026-12-23"), row("2026-12-23"), row("2026-12-22"), row("2026-12-21")];
 timelineRowElement.markDays(rows);
 process.stdout.write(JSON.stringify(rows.map((r) => r.sameDay)));
 """
     )
-    assert _node(script) == [False, True, False, False, False]
+    assert _node(script) == [False, True, False, False, True, False, False], "a span says a range, so the day is said again under it"
 
 
 def test_the_date_stands_between_the_mark_and_the_title():

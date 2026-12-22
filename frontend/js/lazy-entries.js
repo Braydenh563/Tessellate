@@ -325,7 +325,7 @@ installStandIns({
   palette: ["toggleAgentPalette", "openCommandBar", "agentStageFiles", "cmdPaletteAsk"],
   timeline: ["openTimelineTab", "renderTimeline", "paintTimeline", "syncTimelineViewSeg", "syncTimelineSelectUi", "timelineCalendarCall", "timelineJumpToDay", "openDayPage", "startTodaysNote", "startDayNote"],
   //: Every caller ignores the value or awaits it; the synchronous readers are in skills-boot.js.
-  skills: ["loadSkills", "skillEditor", "runSkill", "startSkill", "loadChatSkills", "renderChatNudge", "resetChatNudge", "saveSkillList", "downloadJson", "blobToBase64", "downloadFromApi", "downloadBlob", "saveFile", "downloadExport", "askPrivateExport", "offerFreshBackup", "updateBatchCount", "enterSelectMode", "exitSelectMode", "batchMove", "batchTag", "batchEach", "batchDelete"],
+  skills: ["loadSkills", "skillEditor", "runSkill", "startSkill", "loadChatSkills", "renderChatNudge", "resetChatNudge", "saveSkillList", "downloadJson", "blobToBase64", "downloadFromApi", "downloadBlob", "saveFile", "downloadExport", "withPrivateCards", "offerFreshBackup", "updateBatchCount", "enterSelectMode", "exitSelectMode", "batchMove", "batchTag", "batchEach", "batchDelete"],
   libraryBulk: ["libraryMeta"],
   //: The web panel's doors: nobody reads a return value (the two synchronous readers stay in chat.js).
   statusTasks: ["noticeTaskTransitions"],
@@ -599,6 +599,8 @@ installStandIns({ chatForks: ["chatForks"] });
 installStandIns({
   askHistory: ["attachSelectionContext"],
 });
+//: Notes, Tasks (tasks-view.js), the card and the nesting in the Goals view's sheet.
+LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/tasks-view.js"];
 //: Notes, Promises (promises-view.js): the drawn check and the chips are the Tasks view's.
 LAZY_MODULES.reminders = ["/css/reminders-lazy.css"];
 LAZY_MODULES.promisesView = ["/css/goals-lazy.css", "/css/promises-lazy.css", "/js/list-kit.js", "/js/promises-view.js"];

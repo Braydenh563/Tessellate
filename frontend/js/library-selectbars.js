@@ -391,13 +391,11 @@ function syncSelectbarCount(idPrefix, n) {
 //: treatment for "items are selected".
 //: **One "Select all" for every Library selection bar** (owner: "no select
 //: all option??"). A bar names the list it governs (`data-select-all-for`),
-//: and the button works through that list's own tick boxes, dispatching the
-//: `change` each tick already listens for, so every list's own selection set
-//: and count stay the single source of truth and no list needs its own
-//: select-all code. It toggles: when everything shown is ticked it reads
-//: "Select none". Only what is rendered is ticked, which on a paged list is
-//: this page, the same thing a person can see and check before a delete.
+//: and the button works through that list's own tick boxes, dispatching the `change` each
+//: tick already listens for, so no list needs its own selection code. It reads "Select none"
+//: when everything shown is ticked, and ticks only what is rendered (on a paged list, this page).
 const SELECT_ALL_TICKS = "input.doc-list-tick, input.library-card-tick, input.library-tile-tick";
+let selectingAll = false; // the bulk loop syncs the labels once, at its end
 
 function shownTicksIn(list) {
   return [...list.querySelectorAll(SELECT_ALL_TICKS)].filter((t) => t.getClientRects().length);
@@ -419,15 +417,17 @@ document.addEventListener("click", (event) => {
   if (!list) return;
   const ticks = shownTicksIn(list);
   const want = ticks.some((t) => !t.checked);
+  selectingAll = true;
   for (const tick of ticks) {
     if (tick.checked === want) continue;
     tick.checked = want;
-    tick.dispatchEvent(new Event("change"));
+    tick.dispatchEvent(new Event("change", { bubbles: true }));
   }
+  selectingAll = false;
   syncSelectAllLabels();
 });
 document.addEventListener("change", (event) => {
-  if (event.target.matches?.(SELECT_ALL_TICKS)) syncSelectAllLabels();
+  if (!selectingAll && event.target.matches?.(SELECT_ALL_TICKS)) syncSelectAllLabels();
 });
 
 function createLibrarySelectbar(idPrefix, ariaLabel, listId = null) {

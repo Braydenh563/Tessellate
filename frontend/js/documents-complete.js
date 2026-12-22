@@ -25,7 +25,8 @@
       add(word, 3);
     }
     const entries = typeof allEntries !== "undefined" ? allEntries : [];
-    for (const entry of entries.slice(0, 400)) {
+    //: Never a private note's words: a completion is shown in, and saved to, a document that is not.
+    for (const entry of entries.filter((e) => !e.is_private).slice(0, 400)) {
       for (const word of String(entry.content || "").slice(0, 400).match(/[A-Za-z][A-Za-z'-]{2,}/g) || []) {
         add(word, 1);
       }
@@ -254,7 +255,10 @@
   //: `{word, typed}` (the rest of a word) or `{fill, start}` (an expansion that replaces from
   //: `start` to the caret).
   function docCompleteRowsAt(box, fill) {
-    const at = docCompleteEnabled() ? docWordFragment(box) : null;
+    //: Prose only: in a code file the language's own list answers, and Tab took a word from a note instead.
+    const type = docFileType();
+    const prose = type.previewable || type.ext === "txt" || type.ext === "csv";
+    const at = prose && docCompleteEnabled() ? docWordFragment(box) : null;
     let words = [];
     if (at) {
       if (!docCompleteWords) docBuildVocabulary();

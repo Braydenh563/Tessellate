@@ -1430,7 +1430,9 @@ onSurface("graph", () => {
     saveGraphNewNote();
   });
   $("graph-popup").addEventListener("keydown", (e) => {
-    if (!graphLate.saveChord(e)) return;
+    //: A one-line box takes Enter as save; the note's text keeps it (audit a3).
+    const tagsEnter = e.target.id === "graph-popup-tags" && e.key === "Enter" && !e.isComposing;
+    if (!tagsEnter && !graphLate.saveChord(e)) return;
     e.preventDefault();
     saveGraphPopup();
   });

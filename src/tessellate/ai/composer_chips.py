@@ -13,6 +13,7 @@ import re
 
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer_chat, composer_figures, composer_frame, realise, recognise_questions
+from tessellate.core.sentence_end import SENTENCE_END
 
 MAX_CHIPS = 4
 #: The generic trio (`composer_talk.acts_for`): only on a first turn or after a stumped one.
@@ -100,7 +101,7 @@ def clean(chip: str, vocab: set[str], titles: set[str]) -> str:
 
 
 def _sentences(text: str) -> list[str]:
-    return [s for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
+    return [s for s in re.split(SENTENCE_END + r"\s+|\n+", text) if s.strip()]
 
 
 def _person_chips(person: str, body: str, said: str) -> list[str]:

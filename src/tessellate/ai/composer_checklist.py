@@ -12,7 +12,7 @@ import re
 from sqlalchemy.orm import Session
 
 from tessellate.ai import composer_frame
-from tessellate.ai.notebook_tasks import _BOX
+from tessellate.ai.study import BOX
 from tessellate.ai.tools._common import _visible
 from tessellate.core.database import Entry
 
@@ -25,7 +25,7 @@ _FINISHED = re.compile(
 
 def _list_of(session: Session, name: str) -> Entry | None:
     rows = session.query(Entry).filter(Entry.content.contains("["), *_visible()).order_by(Entry.updated_at.desc()).limit(80).all()
-    rows = [r for r in rows if _BOX.search(r.content or "")]
+    rows = [r for r in rows if BOX.search(r.content or "")]
     wanted = re.sub(r"\s*(?:check)?list$", "", name or "", flags=re.I).strip().casefold()
     if wanted:
         rows = [r for r in rows if wanted in composer_frame.note_title(r.content or "").casefold()]
@@ -34,7 +34,7 @@ def _list_of(session: Session, name: str) -> Entry | None:
 
 def remark(content: str) -> str | None:
     """"All 3 items on the **Garden jobs** list are ticked." when every box of this note's text is ticked, else None."""
-    marks = _BOX.findall(content or "")
+    marks = BOX.findall(content or "")
     if not marks or " " in marks:
         return None
     return f"All {len(marks)} items on {_named(content)} are ticked."
@@ -51,5 +51,5 @@ def finished(session: Session, typed: str) -> str | None:
     note = _list_of(session, said.group("name") or "") if said else None
     if note is None:
         return None
-    marks = _BOX.findall(note.content or "")
+    marks = BOX.findall(note.content or "")
     return remark(note.content) or f"Not yet: {marks.count(' ')} of the {len(marks)} items on {_named(note.content)} are still open."

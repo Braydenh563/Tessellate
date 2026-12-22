@@ -222,7 +222,7 @@ function positionScrollTopForNested(button, tab) {
 //: the collections below are kept up to date by the engine and cost nothing
 //: to walk (15 elements).
 const FORM_PRIMARY_SCOPE_IDS = ["capture", "writing-room", "ask"];
-const FORM_PRIMARY_SCOPE_CLASSES = ["doc-ai-card", "extract-card", "modal-card"].map((name) =>
+const FORM_PRIMARY_SCOPE_CLASSES = ["doc-ai-card", "extract-card", "modal-card", "note-edit-foot"].map((name) =>
   document.getElementsByClassName(name)
 );
 const FORM_PRIMARY_BUTTON = "button:not(.ghost):not(.icon-only):not(.linklike)";

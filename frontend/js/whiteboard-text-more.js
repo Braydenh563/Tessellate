@@ -168,5 +168,51 @@
     label.style.opacity = "0";
   }
 
-  wbFmtState.textMore = { splitScripts, wrapScript, hasScripts, paintScripts, scriptSpans, markScripts, mathPieces, hasMath, mathLabel };
+  // --- The words a picture of the board draws ---------------------------------------------------------------
+  //: Pure (node-tested): words with their boxes, in reading order, as lines. A word touching the one before it
+  //: (a bold half of a word) joins it with no space.
+  function lineUp(words) {
+    const lines = [];
+    for (const word of words) {
+      const line = lines[lines.length - 1];
+      if (line && Math.abs(line.top - word.top) < word.height / 2) {
+        line.text += (word.left - line.right > 1 ? " " : "") + word.text;
+        line.right = word.right;
+      } else lines.push({ ...word });
+    }
+    return lines;
+  }
+
+  //: A text box's lines as the screen breaks them, in board units from its own corner, each in the size and weight
+  //: it is drawn in. Measured unturned, so zoom and rotation do not count; put back in the same task, so nothing
+  //: is painted. Null when the box is not drawn or shows formatted words (lists and headings keep the rough wrap).
+  function screenLines(el) {
+    const content = el?.offsetWidth ? el.querySelector(".wb-text-content:not(.wb-text-md)") : null;
+    if (!content) return null;
+    const turned = el.style.transform;
+    el.style.transform = "none";
+    const base = el.getBoundingClientRect();
+    const k = base.width / el.offsetWidth || 1;
+    const words = [];
+    const range = document.createRange();
+    const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const style = getComputedStyle(node.parentElement);
+      for (const hit of node.data.matchAll(/\S+/g)) {
+        range.setStart(node, hit.index);
+        range.setEnd(node, hit.index + hit[0].length);
+        const box = range.getBoundingClientRect();
+        const top = (box.top - base.top) / k;
+        if (top >= el.offsetHeight) break;
+        words.push({
+          text: hit[0], top, height: box.height / k, left: (box.left - base.left) / k, right: (box.right - base.left) / k,
+          size: parseFloat(style.fontSize), weight: style.fontWeight, slant: style.fontStyle,
+        });
+      }
+    }
+    el.style.transform = turned;
+    return lineUp(words);
+  }
+
+  wbFmtState.textMore = { splitScripts, wrapScript, hasScripts, paintScripts, scriptSpans, markScripts, mathPieces, hasMath, mathLabel, screenLines };
 })();

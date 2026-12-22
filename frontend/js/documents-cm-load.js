@@ -543,6 +543,8 @@
     //: watched too, so a prompt that turns into a real lock still purges.
     //: Kept (audit 1028 D37), and let go before a second one is made.
     docWatchLock.observer?.disconnect();
+    //: Lock loads the page afresh, so the editor can arrive while the lock screen still fades over a document opened after the password: that lock is spent.
+    docWatchLock.locked = !overlay.classList.contains("hidden") && overlay.dataset.mode !== "prompt";
     docWatchLock.observer = new MutationObserver(() => {
       if (overlay.classList.contains("hidden")) return (docWatchLock.locked = false, docLockPurged(false));
       if (overlay.dataset.mode === "prompt") return;

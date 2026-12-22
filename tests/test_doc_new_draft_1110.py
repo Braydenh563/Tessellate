@@ -26,6 +26,7 @@ def _run(steps: str) -> dict:
     source = documents_text()
     heads = (
         "function docKeptDrafts() {",
+        "function docStoreDrafts(all, kept) {",
         "function keepDocEditLocally() {",
         "function forgetDocEditLocally(id) {",
         "function markDocDirty() {",
@@ -47,6 +48,7 @@ const docSaveQueue = { inFlight: null, again: null, newRetry: null, newOffered: 
 function startBlankDocument() {}
 function docSurface() { return null; }
 const docTypeState = { pending: null };
+const spacesCache = [], activeSpaceId = () => "default"; // whether a page not made yet is in a private space
 const els = { "doc-title": { value: "" }, "doc-saved": { textContent: "" }, "doc-status": { textContent: "", classList: { add() {} } } };
 function $(id) { return els[id]; }
 let text = "";

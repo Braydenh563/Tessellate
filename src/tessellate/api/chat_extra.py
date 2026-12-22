@@ -93,6 +93,12 @@ def _changes_of_mind(session: Session, now: datetime, question: str = "") -> str
 _CHANGES = re.compile(r"^(?:please |pls |can you |could you )*(?:edit|delete|remove|rename|move|update|merge|archive|trash|restore|replace|overwrite|unlink|untag)\b", re.I)
 
 
+def _figures_first(session: Session, question: str, *, now: datetime, bare: str) -> list[dict] | None:
+    """A number the person keeps ("dad's blood pressure", "my 5k times"), whose every word is its name or an asking word;
+    then money's own words: a change over time, a month pivot, a total with its months (L-chat-628)."""
+    return number_events(session, question, now=now) or money_events(session, question, now=now, bare=bare)
+
+
 def record_events(session: Session, question: str, *, now: datetime, bare: str = "", ask: bool = False, for_model: bool = False,
                   model_up: bool = False) -> list[dict] | None:
     """A question read as a query over the notebook's records ("the last 12 notes I wrote", "my decisions in December as
@@ -107,9 +113,8 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
     #: One board picked (lane P), what documents hold (lane NT), a quiz or deck "on my golf notes" (L-chat-758): no list.
     if composer_kinds.not_rows(question):
         return None
-    #: Money's own words first: a change over time, a month pivot, a total with its months (L-chat-628).
-    if (money := money_events(session, question, now=now, bare=bare)) is not None:
-        return money
+    if (figures := _figures_first(session, question, now=now, bare=bare)) is not None:
+        return figures
     if composer_extra.more_asks(question) or composer_mermaid.asks(question):
         return None  # "chart my runs by week", "draw a mind map of my garden notes": drawn (L-chat-414), not listed as rows
     engine = composer_extra.composer_query  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
@@ -464,6 +469,21 @@ def topic_events(session: Session, question: str) -> list[dict] | None:
         log.exception("chat: the topics reader failed")
         return None
     return [{"type": "answer", "delta": reply}] if reply else None
+
+
+def number_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
+    """A number written down again and again, answered from its readings with its chart (`ai/kept_numbers_ask.py`), or None."""
+    from tessellate.ai import kept_numbers_store
+
+    try:
+        got = kept_numbers_store.answer(session, question, now)
+    except Exception:  # noqa: BLE001  # the older readers answer
+        log.exception("chat: the kept numbers reader failed")
+        return None
+    if got is None:
+        return None
+    drawn = [{"type": "chart", "chart": got.chart}] if got.chart else []
+    return [{"type": "answer", "delta": got.text}, *drawn, _cites_event(got.rows)]
 
 
 def money_events(session: Session, question: str, *, now: datetime, bare: str = "") -> list[dict] | None:

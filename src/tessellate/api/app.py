@@ -718,8 +718,6 @@ def _rewrite_old_pages() -> None:
     from tessellate.core import backup_tidy
     from tessellate.entry import private_tags
 
-    with deps.get_db().session() as session:
-        private_tags.hide_sealed_paths(session)  # before the rewrite, so the old names go with it
     if not backup_tidy.rewrite_old_pages(deps.get_db().engine):
         return
     #: Once, with the rewrite: an earlier version kept a private note's tags in the capture defaults.

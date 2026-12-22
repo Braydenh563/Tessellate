@@ -310,7 +310,7 @@ def _edit_document(session: Session, args: dict) -> dict:
     before = document.content
     if content == before:
         return {"id": document.id, "title": document.title, "changed": False, "label": f"ph:file-text “{_clip(document.title, 40)}” already says that"}
-    document_repo.record_revision(session, document, "ai", quiet_seconds=300, keep=40)
+    document_repo.record_revision(session, document, "ai", content, quiet_seconds=300, keep=40)
     document.content = content
     document.updated_at = utcnow()
     manager.log_action(session, "edited", "document", document.id, document.title[:80])

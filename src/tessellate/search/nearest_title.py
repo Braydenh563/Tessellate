@@ -62,7 +62,17 @@ def _enough(met: set, said: int) -> bool:
     return bool(met) and (len(met) / said >= 0.5 or any(len(word) >= LONG_WORD for word in met))
 
 
-def nearest(session: Session, query: str, kinds: list[str] | None = None) -> dict | None:
+def _titles(session: Session, kinds: list[str], space: str | tuple[str, ...] | None) -> list:
+    """The titles a search could have found: the ranked search's own filters, so nothing in the bin and nothing of a
+    space this session is not reading is offered (audit 1222, a2)."""
+    from tessellate.search import engine
+
+    sql, params = ["SELECT kind, ref_id, title FROM search_docs WHERE 1 = 1"], {"n": MAX_TITLES}
+    engine._narrow(sql, params, kinds, space or engine._session_space(session), None, None, (), ())  # noqa: SLF001
+    return session.execute(text(" ".join([*sql, "ORDER BY rowid DESC LIMIT :n"])), params).all()
+
+
+def nearest(session: Session, query: str, kinds: list[str] | None = None, space: str = "") -> dict | None:
     """`{"kind", "ref_id", "title"}` of the title nearest `query`, or None."""
     from tessellate.ai import plain_words
 
@@ -72,11 +82,10 @@ def nearest(session: Session, query: str, kinds: list[str] | None = None) -> dic
         return None
     #: "sour dough" is the title's "sourdough": two typed words that run together are one more word, covering both.
     joined = {a + b: (a, b) for a, b in zip(said, said[1:])}
-    rows = session.execute(text("SELECT kind, ref_id, title FROM search_docs ORDER BY rowid DESC LIMIT :n"), {"n": MAX_TITLES}).all()
     related = {word: _reach(word, related_terms.related(word)) for word in words}
     best, best_key = None, (0.0, 0)
-    for kind, ref_id, title in rows:
-        met = _met(words, joined, related, title or "") if not kinds or kind in kinds else set()
+    for kind, ref_id, title in _titles(session, kinds or [], space):
+        met = _met(words, joined, related, title or "")
         if not _enough(met, len(words)):
             continue
         key = (len(met) / len(words), -len(_WORD.findall(title or "")))

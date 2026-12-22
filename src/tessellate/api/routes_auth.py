@@ -865,6 +865,10 @@ def _restore_offer(request: Request, session: Session, config: ConfigManager) ->
     return selfcheck.restore_offer(Path(config.db_path), Path(config.data_dir), has_user=_get_user(session) is not None)
 
 
+#: One first password at a time (the check and the write together).
+_setup_lock = threading.Lock()
+
+
 @router.post("/setup")
 def setup(body: PasswordBody, request: Request, response: Response, session: Session = Depends(get_session)) -> dict:
     """First run: create the single user. Refuses to run twice, and to any
@@ -877,12 +881,18 @@ def setup(body: PasswordBody, request: Request, response: Response, session: Ses
     if problem:
         raise HTTPException(status_code=400, detail=problem)
     password_hash = _hash_password(body.password)
-    auth_repo.create_owner(session, password_hash)
-    # Create the vault now, while the password is in hand. Deferring it would
-    # mean a second prompt later, and a second chance to lose access.
-    vault.create(session, body.password)
-    log_action(session, "created", "user", detail="password set")
-    session.commit()
+    with _setup_lock:
+        #: Asked again with the writes held: two windows set up at once both
+        #: passed the check above, and the second write was a 500 (audit b2).
+        session.rollback()
+        if _get_user(session) is not None:
+            raise HTTPException(status_code=400, detail="A password is already set.")
+        auth_repo.create_owner(session, password_hash)
+        # Create the vault now, while the password is in hand. Deferring it would
+        # mean a second prompt later, and a second chance to lose access.
+        vault.create(session, body.password)
+        log_action(session, "created", "user", detail="password set")
+        session.commit()
     token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)

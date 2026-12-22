@@ -185,7 +185,7 @@ def _from_name(lead: Fact, body: str, today: date, question: str = "") -> str:
     fact twice; audit 1031 C31) or the fact has no heading."""
     if not lead.label or lead.label in {name for name, _ in _CUES} or _TIME_LABEL.match(lead.label + " x"):
         return ""
-    name = f"your {_fragment(lead.label, _NAMES.get())} note" if _label_names(lead.label, lead.view) else _your_note(lead.view)
+    name = composer_naming.your_note(_fragment(lead.label, _NAMES.get())) if _label_names(lead.label, lead.view) else _your_note(lead.view)
     spoken = name.lower().strip("“”… .")
     if body.lower().lstrip("“”\" ").startswith((spoken, f"{lead.label.lower()} ")):
         return ""
@@ -612,7 +612,8 @@ _PRICE_WORDS = lazy_compile(r"\b(?:costs?|price[sd]?|pay|paid|charge[sd]?)\b", r
 def _no_price(out: _Out, cue, question: str, members) -> bool:  # noqa: ANN001
     """"what does espresso cost" when no note on it holds an amount: that is
     said, not the machine's model name (R3-28)."""
-    if not (isinstance(cue, _MoneyCue) and _PRICE_WORDS.search(question)) or any(cue.search(x.text) for m in members for x in m.sentences):
+    #: "Apple Pay" is a name, not a price asked for (audit 1222).
+    if not (isinstance(cue, _MoneyCue) and _PRICE_WORDS.search(re.sub(r"(?<=[a-z] )(?:[A-Z]\w+ )+[A-Z]\w+", " ", question))) or any(cue.search(x.text) for m in members for x in m.sentences):
         return False
     named = [w for w in composer.subject_terms(clean(question)) if not _PRICE_WORDS.fullmatch(w) and w.lower() not in {"much", "does", "did", "do"}]
     out.lines.append(f"None of your {' '.join(named[:2])} notes give a price." if named else "None of your notes give a price.")
@@ -724,7 +725,7 @@ def _who_found(name: str, views) -> list:  # noqa: ANN001
     found = [(v, s) for v in views for s in v.sentences if seen.search(s.text)]
     named = {v.id for v, _ in found}
     words = name.split()
-    found += [(v, v.sentences[0]) for v in views if v.id not in named and v.sentences and _defines(v, words) == 2]
+    found += [(v, v.sentences[0]) for v in views if v.id not in named and v.sentences and (_defines(v, words) == 2 or composer_digest_cues.fuller_name(v, name))]
     return found or _named_in_fragment(name, views)
 
 
@@ -769,7 +770,7 @@ def _who(out: _Out, name: str, views, names: set[str], today: date) -> bool:
     if not found:
         return False
     #: The note about the person leads, whatever order the search gave (audit 1030 Z11: "who is Sara" led with a gift list's "Sara: a jazz record").
-    found.sort(key=lambda vs: -_defines(vs[0], name.split()))
+    found.sort(key=lambda vs: -(1.9 if composer_digest_cues.fuller_name(vs[0], name) else _defines(vs[0], name.split())))
     view, s = found[0]
     fact = _titled_body(view, name, s) or _who_fact(view, s)
     if len({v.id for v, _ in found}) == 1:

@@ -29,7 +29,7 @@ from collections import Counter, defaultdict
 from sqlalchemy import select
 
 from tessellate.ai import lexical_filing, taxonomy
-from tessellate.core import events
+from tessellate.core import events, text_memo
 from tessellate.core.database import Category, Entry
 from tessellate.entry import manager, manager_categories, manager_text, tidy
 
@@ -96,10 +96,16 @@ _GARDEN_JOB = re.compile(r"\b(?:water|plant|repot|prune|sow|weed|harvest) (?:the
 _OVEN = re.compile(r"\b\d{3}\s?°?[CF]\b|\bgas mark \d", re.I)
 
 
+#: What one note's text comes to, kept by the text (audit 1222, b2 and c2): every open read the whole
+#: pile again from nothing, 10.8 s at 3,000 notes, most of it `clean` run on a note once per phrase it holds.
+_KEPT = 4096
+
+
 def _label(topic: str) -> str:
     return _NAMES.get(topic) or _PARENTS.get(taxonomy.parent_of(topic) or "") or topic
 
 
+@text_memo.lru(_KEPT)
 def _needs_tick(text: str) -> bool:
     """Whether a person should tick this note themselves. A weak health, money
     or law word is enough ("my doctor says"); family needs a strong reading,
@@ -110,19 +116,34 @@ def _needs_tick(text: str) -> bool:
     return bool(strong or (sensitive - {"Relationships"}).intersection(hits))
 
 
-def _words(text: str) -> set[str]:
-    return {w for w in lexical_filing.tokens(lexical_filing.clean(text)) if len(w) >= 3 and w not in _PLAIN and not w.isdigit()}
+_clean = text_memo.lru(_KEPT)(lexical_filing.clean)
 
 
-def _phrases(text: str) -> set[str]:
+@text_memo.lru(32768)
+def _tokens_of(word: str) -> tuple[str, ...]:
+    """`lexical_filing.tokens` for one word: a notebook has a few thousand, said over and over."""
+    return tuple(lexical_filing.tokens(word))
+
+
+@text_memo.lru(_KEPT)
+def _words(text: str) -> frozenset[str]:
+    return frozenset(w for w in lexical_filing.tokens(_clean(text)) if len(w) >= 3 and w not in _PLAIN and not w.isdigit())
+
+
+def _telling(word: str) -> bool:
+    return len(word) >= 3 and word not in _PLAIN and bool(_tokens_of(word))
+
+
+@text_memo.lru(_KEPT)
+def _phrases(text: str) -> frozenset[str]:
     """Two telling words side by side, lower case, within one sentence."""
     found = set()
-    for sentence in re.split(r"[.!?:;,\n()\[\]]+", lexical_filing.clean(text)):
+    for sentence in re.split(r"[.!?:;,\n()\[\]]+", _clean(text)):
         run = [w.lower() for w in _WORD.findall(sentence)]
         for left, right in zip(run, run[1:]):
-            if _NO_NAME.isdisjoint((left, right)) and all(len(w) >= 3 and w not in _PLAIN and lexical_filing.tokens(w) for w in (left, right)):
+            if _NO_NAME.isdisjoint((left, right)) and _telling(left) and _telling(right):
                 found.add(f"{left} {right}")
-    return found
+    return frozenset(found)
 
 
 class _Group:
@@ -173,7 +194,7 @@ _COMMON_NOTES, _COMMON_SHARE = 8, 0.05
 class _Vocabulary:
     """Each category's own words, counted once for the whole pile."""
 
-    def __init__(self, filed: list, pile_words: list[set[str]]) -> None:
+    def __init__(self, filed: list, pile_words: list[frozenset[str]]) -> None:
         self.said: dict[str, dict[str, Counter]] = defaultdict(lambda: defaultdict(Counter))
         self.size: Counter = Counter()
         self.spread: dict[str, Counter] = defaultdict(Counter)  # filed notes saying a word
@@ -190,7 +211,7 @@ class _Vocabulary:
         limit = max(_COMMON_NOTES, total * _COMMON_SHARE)
         self.common = {word for word, count in seen.items() if count > limit}
 
-    def shared(self, space: str, key: str, words: set[str]) -> list[str]:
+    def shared(self, space: str, key: str, words: frozenset[str]) -> list[str]:
         """The note's words that are this category's and mostly only its."""
         own = self.said[space][key]
         need = 2 if self.size[space, key] >= _SETTLED else 1
@@ -199,7 +220,7 @@ class _Vocabulary:
             key=lambda w: (-own[w], w),
         )
 
-    def home(self, space: str, words: set[str], held: dict[str, str]):  # noqa: ANN201
+    def home(self, space: str, words: frozenset[str], held: dict[str, str]):  # noqa: ANN201
         """(category, why) for the one category a note's words belong to."""
         found = []
         for key in self.said.get(space, {}):
@@ -213,6 +234,7 @@ class _Vocabulary:
         return held[key], f"Says {_quoted(shared)}, like your {held[key]} notes"
 
 
+@text_memo.lru(_KEPT)
 def _subject(text: str):  # noqa: ANN202
     """(name, topic, why) from the pack's subjects, a garden job or a family word."""
     topics = [t for t in taxonomy.strong_topics(text) if t not in taxonomy.functional_categories()]
@@ -271,7 +293,7 @@ def _as_written(phrase: str, texts: list[str]) -> str:
     seen: list[Counter] = [Counter() for _ in phrase.split()]
     pattern = re.compile(r"\b" + r"[^A-Za-z.!?:;,\n]+".join(map(re.escape, phrase.split())) + r"\b", re.I)
     for text in texts:
-        text = lexical_filing.clean(text)
+        text = _clean(text)
         for match in pattern.finditer(text):
             before = text[: match.start()].rstrip(" \t\"'“‘(")
             opens = not before or before[-1] in ".!?\n"
@@ -281,41 +303,47 @@ def _as_written(phrase: str, texts: list[str]) -> str:
     return " ".join(c.most_common(1)[0][0] if c else w for w, c in zip(phrase.split(), seen))
 
 
+def _shared_phrases(pile) -> list[tuple[str, list[int]]]:  # noqa: ANN001
+    """The phrases enough notes share, most notes first, each with its notes."""
+    where: dict[str, list[int]] = defaultdict(list)
+    for entry, text in pile:
+        for phrase in _phrases(text):
+            where[phrase].append(entry.id)
+    return sorted(((p, ids) for p, ids in where.items() if len(ids) >= MIN_PHRASE_NOTES), key=lambda kv: (-len(kv[1]), kv[0]))
+
+
 def _by_phrase(pile, groups: dict[str, _Group], placed: dict[int, str]) -> None:
     """Pass 3. A phrase whose notes mostly sit in one group already adds the
     rest to it; a phrase of its own makes a group. A note alone in its subject
     is still free here: a project is more telling than one stray subject
     ("Booking flow usability test" is not Design)."""
     alone = _alone(groups)
-    where: dict[str, list[int]] = defaultdict(list)
-    for entry, text in pile:
-        for phrase in _phrases(text):
-            where[phrase].append(entry.id)
     texts = {entry.id: text for entry, text in pile}
-    for phrase, ids in sorted(where.items(), key=lambda kv: (-len(kv[1]), kv[0])):
-        if len(ids) < MIN_PHRASE_NOTES:
-            continue
+    for phrase, ids in _shared_phrases(pile):
         free = [i for i in ids if i not in placed or i in alone]
-        written = _as_written(phrase, [texts[i] for i in ids])
-        key = _phrase_home(groups, placed, alone, written, ids, free)
-        if key is None:
+        home = _phrase_home(placed, alone, ids)
+        if not free or (home is None and len(free) < MIN_PHRASE_NOTES):
             continue
+        #: Only for a phrase that places a note: reading how thousands of others are written was most of the wait.
+        written = _as_written(phrase, [texts[i] for i in ids])
+        key = home or _phrase_group(groups, written)
         for note_id in free:
             why = f"Says “{written}”, like {len(ids) - 1} other{'s' if len(ids) > 2 else ''}"
             _move(groups, placed, note_id, key, why)
             alone.discard(note_id)
 
 
-def _phrase_home(groups, placed, alone, phrase: str, ids: list[int], free: list[int]) -> str | None:  # noqa: ANN001, PLR0913
-    """The group a phrase's free notes join: the one most of its notes are in,
-    else a new one when enough of them are free."""
+def _phrase_group(groups: dict[str, _Group], written: str) -> str:
+    """The key of a phrase's own group, made under the phrase as its notes write it."""
+    return _group(groups, written[:1].upper() + written[1:] if written.split()[0].islower() else written).name.casefold()
+
+
+def _phrase_home(placed: dict[int, str], alone: set[int], ids: list[int]) -> str | None:
+    """The group most of a phrase's notes are in, which its free notes join."""
     homes = Counter(placed[i] for i in ids if i in placed and i not in alone)
     if homes and homes.most_common(1)[0][1] * 2 >= len(ids):
         return homes.most_common(1)[0][0]
-    if len(free) < MIN_PHRASE_NOTES:
-        return None
-    _group(groups, phrase[:1].upper() + phrase[1:] if phrase.split()[0].islower() else phrase)
-    return phrase.casefold()
+    return None
 
 
 def _alone(groups: dict[str, _Group]) -> set[int]:
@@ -339,8 +367,8 @@ def _move(groups: dict[str, _Group], placed: dict[int, str], note_id: int, key: 
 
 def _opener(text: str) -> str:
     """The note's first telling word: "Ran" in "Ran 4k", "Bread" in "Bread attempt two"."""
-    for word in _WORD.findall(lexical_filing.clean(text)[:60]):
-        found = lexical_filing.tokens(word)
+    for word in _WORD.findall(_clean(text)[:60]):
+        found = _tokens_of(word)
         if found:
             return found[0] if len(found[0]) >= 3 and found[0] not in _PLAIN else ""
     return ""
@@ -357,12 +385,13 @@ def _by_word(pile, groups: dict[str, _Group], placed: dict[int, str]) -> None:
     lower: set[str] = set()
     where: dict[str, list[int]] = defaultdict(list)
     for entry, text in pile:
-        lower.update(t for w in _WORD.findall(text) if w.islower() for t in lexical_filing.tokens(w))
+        lower.update(w for w in _WORD.findall(text) if w.islower())
         for word in _words(text):
             where[word].append(entry.id)
+    said_lower = {token for word in lower for token in _tokens_of(word)}
     for word, ids in sorted(where.items(), key=lambda kv: (len(kv[1]), kv[0])):
         if MIN_WORD_NOTES <= len(ids) <= MAX_WORD_NOTES:
-            _join_word(word, ids, groups, placed, openers, titles, word in lower)
+            _join_word(word, ids, groups, placed, openers, titles, word in said_lower)
 
 
 def _word_home(ids: list[int], groups, placed):  # noqa: ANN001, ANN202

@@ -520,6 +520,22 @@ async function askPrivateExport(ids = [], kind = "markdown") {
   return { leave: Boolean(answer.checked) };
 }
 
+//: A board's pictures and text files carry its cards' words: `draw` runs once the private ones are
+//: asked about, and `wbFmtState.leaveOut` holds the ones to leave out while it does.
+async function withPrivateCards(scope, draw) {
+  const keys = scope === "selection" ? wbSelectedKeys() : null;
+  const hidden = new Set(allEntries.filter((e) => e.is_private).map((e) => e.id));
+  const ids = [...new Set(wbState.nodes.filter((n) => hidden.has(n.entry_id) && (!keys || keys.has(wbMultiKey("node", n.id)))).map((n) => n.entry_id))];
+  const asked = ids.length ? await askPrivateExport(ids) : { leave: false };
+  if (!asked) return;
+  wbFmtState.leaveOut = asked.leave ? hidden : null;
+  try {
+    await draw();
+  } finally {
+    wbFmtState.leaveOut = null;
+  }
+}
+
 //: Downloads need the auth header, so not a plain `<a href>`.
 async function downloadExport(kind, ids = []) {
   const asked = await askPrivateExport(ids, kind);
@@ -739,13 +755,13 @@ async function batchEach(labelFor, ids, forward, backward) {
     }
   }
   exitSelectMode();
-  await loadEntries();
+  await refreshEntries(ids);
   const missed = ids.length - done.length;
   if (!done.length) return toast(`No note changed: ${nounCount(missed, "note")} refused.`, "info");
   const label = labelFor(done);
   const each = async (step) => {
     for (const id of done) await step(id).catch((err) => console.warn("batch: a note refused", id, err));
-    await loadEntries();
+    await refreshEntries(ids);
   };
   const undo = () => each(backward);
   const redo = () => each(forward);
@@ -775,14 +791,14 @@ async function batchDelete() {
   // redundant friction, not extra safety (Tier 3 §30e).
   for (const id of ids) await api(`/entries/${id}`, { method: "DELETE" });
   exitSelectMode();
-  await loadEntries();
+  await refreshEntries(ids);
   const restoreAll = async () => {
     for (const id of ids) await api(`/entries/${id}/restore`, { method: "POST" });
-    await loadEntries();
+    await refreshEntries(ids);
   };
   const binAll = async () => {
     for (const id of ids) await api(`/entries/${id}`, { method: "DELETE" });
-    await loadEntries();
+    await refreshEntries(ids);
   };
   const action = pushUndo(`Moved ${nounCount(ids.length, "note")} to the bin`, restoreAll, binAll);
   toastAction(`Moved ${ids.length} to the bin.`, "Undo", async () => {

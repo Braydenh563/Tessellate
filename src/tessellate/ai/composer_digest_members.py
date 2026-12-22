@@ -281,7 +281,9 @@ def _name_case(topic: str, members: list[composer.NoteView]) -> str:
 def _topic(question: str, members: list[composer.NoteView]) -> str:
     """What the notes are about, in the person's word (a name in the notes'
     capitals): the tag they share, or the subject as typed."""
-    return _as_written(composer_chip_subject.numbered(_topic_said(question, members), members), members)
+    said = _as_written(composer_chip_subject.numbered(_topic_said(question, members), members), members)
+    #: "about owe Sam 20" reads as broken: "owe" is never a noun, so it is said "owing".
+    return re.sub(r"^owes?\b", "owing", said, flags=re.I)
 
 
 #: "how has my sourdough gone over time": the course words are the frame, not the topic (L-chat-993).

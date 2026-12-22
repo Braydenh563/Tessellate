@@ -1,4 +1,4 @@
-"""Capture defaults: a guess at a new note's category and tags (L-general-2322).
+"""Capture defaults: a guess at a new note's category, and tags to offer it (L-general-2322).
 
 Counts which category and tags the person's notes got, by time-of-day part,
 and which chips they removed. Only categories and tags are stored, never
@@ -36,9 +36,12 @@ def part(hour: int) -> str:
 
 def _atoms(filed: list[dict]) -> list[dict]:
     """One row per category and per tag. A note's names were one row (an older file still has them so), and
-    taking one tag off rewrote the row, so its undo could not tell its own change from the next one's."""
+    taking one tag off rewrote the row, so its undo could not tell its own change from the next one's.
+    A row with neither is a note saved (`_habits` counts them); it stays as it is."""
     out = []
     for f in filed:
+        if not (f["category"] or f["tags"]):
+            out.append(f)
         if f["category"]:
             out.append({**f, "tags": []})
         out.extend({**f, "category": "", "tags": [tag]} for tag in f["tags"])
@@ -80,13 +83,15 @@ def undoable(data_dir: Path, change) -> object:  # noqa: ANN001
 
 
 def record_filed(
-    data_dir: Path, category: str | None, tags: list[str], now: datetime, private: bool = False
+    data_dir: Path, category: str | None, tags: list[str], now: datetime, private: bool = False, note: bool = False
 ) -> bool:
-    if not store.allow(data_dir, private) or not (category or tags):
+    """`note` says a new note was saved, whatever it was given; a move only files one."""
+    if not store.allow(data_dir, private) or not (note or category or tags):
         return False
     data = _data(data_dir)
     filed = {"category": category or "", "tags": sorted(set(tags)), "at": now.isoformat(), "part": part(now.hour)}
-    data["filed"] = [*data["filed"], *_atoms([filed])][-KEEP:]
+    saved = [{**filed, "category": "", "tags": []}] if note and (category or tags) else []
+    data["filed"] = [*data["filed"], *_atoms([filed]), *saved][-KEEP:]
     store.write(data_dir, NAME, data)
     return True
 
@@ -101,12 +106,17 @@ def record_removed(data_dir: Path, kind: str, value: str, now: datetime) -> bool
     return True
 
 
+def _weight(row: dict, now: datetime) -> float:
+    """Decayed; this time of day counts half again."""
+    return store.decay(1.0, row["at"], now) * (1.5 if row["part"] == part(now.hour) else 1.0)
+
+
 def _scores(data: dict, now: datetime) -> tuple[dict[str, float], dict[str, float]]:
-    """Decayed (category, tag) scores; this time of day counts half again, a removal counts against."""
+    """Decayed (category, tag) scores (`_weight`); a removal counts against."""
     cats: dict[str, float] = {}
     tags: dict[str, float] = {}
     for f in data["filed"]:
-        w = store.decay(1.0, f["at"], now) * (1.5 if f["part"] == part(now.hour) else 1.0)
+        w = _weight(f, now)
         if f["category"]:
             cats[f["category"]] = cats.get(f["category"], 0.0) + w
         for t in f["tags"]:
@@ -118,22 +128,33 @@ def _scores(data: dict, now: datetime) -> tuple[dict[str, float], dict[str, floa
     return cats, tags
 
 
+def _habits(data: dict, tags: dict[str, float], now: datetime) -> list[str]:
+    """The tags on most recent notes, strongest first. Measured against the notes saved (one `at` each; a row with a
+    category alone is a move, or counted by its note's own row), not the tags' total: a note may carry several."""
+    saved = (f for f in data["filed"] if f["tags"] or not f["category"])
+    notes = sum({f["at"]: _weight(f, now) for f in saved}.values())
+    habits = ((s, t) for t, s in tags.items() if s >= MIN_SCORE and s > notes * 0.6)
+    return [t for _s, t in sorted(habits, reverse=True)[:MAX_TAGS]]
+
+
 def guess(data_dir: Path, now: datetime, excluded: set[str] = frozenset()) -> dict:
-    """`{"category": {value, why} | None, "tags": [{value, why}]}`; empty while the switch is off."""
+    """`{"category": {value, why} | None, "tags": [{value, why}]}`; empty while the switch is off.
+
+    The category is a default that Save takes; a tag is only an offer, added when pressed."""
     if not store.is_on(data_dir):
         return {"category": None, "tags": []}
-    cats, tags = _scores(_data(data_dir), now)
+    data = _data(data_dir)
+    cats, tags = _scores(data, now)
     hit = [(s, c) for c, s in cats.items() if s >= MIN_SCORE and c not in excluded]
     #: Only a clear habit: the winner holds most (over 60%) of the recent weight.
     total = sum(s for s in cats.values() if s > 0)
     best = max(hit) if hit else None
     top = best[1] if best and best[0] > total * 0.6 else None
-    ranked = sorted(((s, t) for t, s in tags.items() if s >= MIN_SCORE), reverse=True)[:MAX_TAGS]
     return {
         "category": {"value": top, "why": f"Your recent notes this {part(now.hour)} went here."}
         if top
         else None,
-        "tags": [{"value": t, "why": "You tagged recent notes like this."} for _s, t in ranked],
+        "tags": [{"value": t, "why": "You tagged recent notes like this."} for t in _habits(data, tags, now)],
     }
 
 
@@ -150,7 +171,7 @@ def list_items(data_dir: Path, now: datetime) -> list[dict]:
             }
         )
     rows += [
-        {"id": "tag:" + t["value"], "label": "Default tag", "value": t["value"], "why": t["why"]}
+        {"id": "tag:" + t["value"], "label": "Offered tag", "value": t["value"], "why": t["why"]}
         for t in g["tags"]
     ]
     for row in rows:
@@ -199,15 +220,10 @@ def edit(data_dir: Path, item_id: str, new_value: str, now: datetime) -> None:
 
 
 def learn(data_dir: Path, category: str | None, tags: list[str], guessed: list[str], now: datetime, private: bool) -> bool:
-    """A save or a move the person made. `guessed` ("category:X", "tag:y") is what they only kept."""
-    skip = set(guessed)
-    return record_filed(
-        data_dir,
-        category if category and f"category:{category}" not in skip else None,
-        [t for t in tags if f"tag:{t}" not in skip],
-        now,
-        private=private,
-    )
+    """A new note the person saved. `guessed` ("category:X") is what they only kept, so not counted again;
+    a tag is always theirs, typed or pressed."""
+    kept = category if f"category:{category}" not in guessed else None
+    return record_filed(data_dir, kept, tags, now, private=private, note=True)
 
 
 def learn_move(category: str) -> None:
@@ -220,7 +236,7 @@ def learn_move(category: str) -> None:
         if importlib.import_module("tessellate.ai.adapt").on():
             config = deps.get_config()
             now = importlib.import_module("tessellate.core.config").user_now(config)
-            learn(config.data_dir, category, [], [], now, False)
+            record_filed(config.data_dir, category, [], now)
     except Exception:  # noqa: BLE001  # learning never costs someone their edit
         log.debug("couldn't learn capture defaults from a move", exc_info=True)
 

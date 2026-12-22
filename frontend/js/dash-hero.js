@@ -123,13 +123,33 @@
     startDashClock();
   }
 
+  //: What the server holds, for a choice drawn before it is stored: a refused write goes back to that and not to
+  //: the choice before it, which may have been refused too or have a later one, stored, on top of it.
+  function writes(now) {
+    let waiting = 0;
+    let stored;
+    return {
+      begin() {
+        if (!waiting) stored = now();
+        waiting += 1;
+      },
+      end(saved, value) {
+        const before = stored;
+        if (saved) stored = value;
+        waiting -= 1;
+        return { before, last: !waiting };
+      },
+    };
+  }
+
   // --- the greeting's menu -------------------------------------------------
 
   //: **The greeting's voice, set from Settings and from the hero's menu**: one
   //: stored preference (`dashboard_persona`, "" is "as Chat"), and the line is
   //: written again in it at once. Answers false when the save failed.
+  const voices = writes(() => prefsCache?.dashboard_persona || "");
   async function setVoice(persona) {
-    const before = prefsCache?.dashboard_persona || "";
+    voices.begin();
     //: Set before the save, not after it: the mark and the dashboard's face
     //: read it, and a second change while the first save was in flight was
     //: drawn from the old value (the owner: "when I changed the persona
@@ -146,7 +166,9 @@
     };
     show(persona);
     const saved = await apiJson("/preferences", { method: "PUT", noHistory: true, body: JSON.stringify({ dashboard_persona: persona }) }).then(Boolean, () => false);
+    const { before, last } = voices.end(saved, persona);
     if (!saved) {
+      if (!last) return false; // a later choice is still being stored
       show(before);
       toast("The dashboard greeting was not saved. Try again.", true, { action: ["Try again", () => setVoice(persona)] });
       return false;
@@ -230,17 +252,19 @@
     menu.classList.add("dash-hero-menu");
     if (old) old.replaceWith(menu);
     else line.after(menu);
+    line.parentElement.classList.add("with-menu");
     if (focused) menu.querySelector(".kebab-opener").focus();
   }
 
   // --- the look panel ------------------------------------------------------
 
   let saving = Promise.resolve();
+  const looks = writes(() => lookNow());
 
   //: Live: drawn first, then stored, one write at a time in press order. Each
   //: change is one step on the undo stack, as a layout save is (L696).
   function save(look) {
-    const before = lookNow();
+    looks.begin();
     const show = (next) => {
       prefsCache = { ...prefsCache, dashboard_hero: next };
       dress();
@@ -249,7 +273,9 @@
     show(look);
     saving = saving.then(async () => {
       const saved = await apiJson("/preferences", { method: "PUT", noHistory: true, body: JSON.stringify({ dashboard_hero: look }) }).then(Boolean, () => false);
+      const { before, last } = looks.end(saved, look);
       if (!saved) {
+        if (!last) return; // a later choice carries this one with it and is still to be stored
         show(before);
         toast("The clock's look was not saved. Try again.", true, { action: ["Try again", () => save(look)] });
         return;
@@ -380,7 +406,8 @@
     foot.append(reset, done);
     panel.append(head, body, foot);
     panel.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !event.defaultPrevented && !event.target.closest("select, .select-shell")) {
+      //: An open list takes the first Escape; a closed select, where the panel opens, does not.
+      if (event.key === "Escape" && !event.defaultPrevented && !event.target.closest(".select-shell")?.querySelector('[aria-expanded="true"]')) {
         event.preventDefault();
         event.stopPropagation();
         closeLook();

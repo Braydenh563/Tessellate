@@ -179,5 +179,5 @@ def _more(out: _Out) -> dict | None:
     labels = [m.group(1) for line in out.more if (m := re.match(r"\*\*(.+?):\*\*", line))]
     #: A line said as prose has no label (the owner, 2026-10-11): the page
     #: finds every folded line by the words it opens with.
-    starts = [" ".join(re.sub(r"\*\*", "", line).split()[:5]) for line in out.more]
+    starts = [" ".join(re.sub(r"\*\*", "", line).removeprefix("- ").split()[:5]) for line in out.more]
     return {"labels": labels, "starts": starts, "label": PHRASES["more_show"].format(count=realise.count_word(len(out.more))), "lines": list(out.more)}

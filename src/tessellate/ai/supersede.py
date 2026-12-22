@@ -36,13 +36,14 @@ from datetime import date
 
 from tessellate.ai import realise, recognise_questions
 from tessellate.core import clock
+from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.search import query as query_understanding
 
 #: Words that say when a value holds, not what it is about.
 _VALIDITY = frozenset(
     "this that current currently now new latest semester term year week month today these days anymore still my our".split()
 )
-_SENTENCE = re.compile(r"(?<=[.!?])\s+|\n+")
+_SENTENCE = re.compile(SENTENCE_END + r"\s+|\n+")
 _COLON = re.compile(r"^([^:]{3,60}):\s*(\S.*)$")
 _COPULA = re.compile(r"^(.{3,60}?)\s+(?:is|are|was|were)\s+(?:now\s+|still\s+)?(\S.*)$", re.I)
 #: "Decided to use MongoDB for the reporting service", then "Changed my mind: we use Postgres,

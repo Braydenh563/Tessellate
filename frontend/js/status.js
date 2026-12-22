@@ -1187,9 +1187,9 @@ function voiceLine(key, what = "", why = "") {
 }
 
 //: What an import cut off, said once for every caller of `POST /documents/import` (the route sets
-//: `truncated` and `kept_chars` when a file is longer than it keeps); "" when nothing was cut.
+//: `truncated` and `kept_chars` when a file is longer than it keeps), else how an old encoding was read.
 toast.importCut = function (document_) {
-  if (!document_ || !document_.truncated) return "";
+  if (!document_ || !document_.truncated) return document_?.encoding_note || "";
   return `${toastName(document_.title)} is longer than ${Number(document_.kept_chars || 0).toLocaleString("en")} characters, so only the first part is kept.`;
 };
 

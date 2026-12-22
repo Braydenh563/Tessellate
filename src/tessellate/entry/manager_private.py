@@ -31,7 +31,7 @@ from tessellate.core.database import (
 from tessellate.core import events, vault
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
-from tessellate.entry import private_board, private_files, private_tags
+from tessellate.entry import private_board, private_files, private_log, private_tags
 
 
 def _encrypt_history(session: Session, entry: Entry, key: bytes) -> None:
@@ -437,8 +437,9 @@ def _scrub_pair_payloads(session: Session, entry_id: int) -> None:
 
 
 @events.writes("entry", "edited")
-def set_private(session: Session, entry: Entry, private: bool) -> bool:
-    """Encrypt or decrypt one note in place. False if the vault is locked.
+def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> bool:
+    """Encrypt or decrypt one note in place. False if the vault is locked. `at` is when it was
+    done on another computer, for a switch that came by sync (`sync_facts.privacy` compares the two).
 
     Making a note private also drops its embedding: a vector derived from the
     text would leak what the note is about, which defeats the point.
@@ -469,6 +470,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         if plain is not None:
             private_files.embed_media(session, plain)
         entry.is_private = True
+        private_log.hide_notes(session, entry.id)
         private_tags.seal(session, entry, key)  # L-general-779
         session.execute(delete(EmbeddingRecord).where(EmbeddingRecord.entry_id == entry.id))
         # Its paragraph vectors too: inert once the note vector is gone
@@ -502,7 +504,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         _encrypt_history(session, entry, key)
         _seal_link_reasons(session, entry, key)
         private_files.seal(session, entry)  # L-general-643: its files' bytes and text with it
-        entry.source_path = provenance.hidden_path(entry.source_path)  # a file name is often its words
+        entry.source_path = provenance.sealed_path(entry.source_path, key)  # a file name is often its words
         if entry.is_board:  # L-whiteboard-163: and a board's objects, sketches and log
             private_board.seal_board_items(session, entry, key)
         private_board.seal_card_threads(session, entry, key, seal=True)  # L-whiteboard-204
@@ -511,6 +513,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
             entry.content = crypto.decrypt(key, entry.content)
         entry.is_private = False
         private_tags.unseal(session, entry)  # L-general-779
+        entry.source_path = provenance.opened_path(entry.source_path, key)
         record_dates(session, entry)  # readable again, so it can be read again
         _unseal_link_reasons(session, entry)
         private_files.unseal(session, entry)
@@ -532,7 +535,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         "edited",
         "entry",
         entry.id,
-        f"private={private}",
+        f"private={private}" + (f" at {at}" if at else ""),
         payload={"after": {"content": entry.content, "is_private": bool(private)}},
     )
     return True
@@ -597,7 +600,7 @@ def _seal_board_settings(token: str) -> None:
 
     try:
         with vault.acting_for(token), deps.get_db().session() as session:
-            if private_board.seal_plain_settings(session):
+            if private_board.seal_plain_settings(session) + private_log.hide_notes(session):
                 session.commit()
     except Exception:  # noqa: BLE001  # the vault locked part way: the next unlock tries again
         logging.getLogger(__name__).warning("sealing private board settings stopped part way", exc_info=True)

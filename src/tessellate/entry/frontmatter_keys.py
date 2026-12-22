@@ -38,22 +38,14 @@ def keep_exported_state(session: Session, entry, meta: dict) -> bool:
 LOCKED_PRIVATE = "a private note. Unlock private notes, then import it again."
 
 
-def create_from_file(session: Session, meta: dict, body: str):  # noqa: ANN202
-    """One imported file as a note; a `private: true` one is sealed before its first commit."""
+def commit_sealed(session: Session, meta: dict, entry) -> None:  # noqa: ANN001
+    """Commit an imported note; a `private: true` one is sealed before that first commit."""
     private = bool(meta.get("private"))
-    entry = manager.create_entry(
-        session,
-        body,
-        category_name=meta.get("category") or manager.UNCATEGORISED,
-        tags=meta.get("tags") or [],
-        ai_confidence=100 if meta.get("category") else 0,
-        commit=not private,
-    )
     if private:
         manager_private.set_private(session, entry, True)
-        session.commit()
+    session.commit()
+    if private:
         manager_private.scrub_private_leftovers(session)
-    return entry
 
 
 def locked_out(meta: dict) -> bool:
@@ -80,9 +72,10 @@ def unexported_lines(block: str) -> list[str]:
     return kept
 
 
-def is_own_note(session: Session, created, text: str) -> bool:
-    """Whether a live note made at `created` (the export's own stamp) with exactly this text is here already."""
+def is_own_note(session: Session, created, text: str, binned: bool = False) -> bool:
+    """Whether a live note made at `created` (the export's own stamp) with exactly this text is here already; for a
+    file from the export's bin folder (`binned`), one in the bin counts too."""
     if created is None:
         return False
-    rows = session.scalars(select(Entry).where(Entry.created_at == created, Entry.is_board == False, Entry.is_deleted == False))  # noqa: E712
-    return any(manager_text.readable_content(row).strip() == text for row in rows)
+    rows = session.scalars(select(Entry).where(Entry.created_at == created, Entry.is_board.is_(False)))
+    return any((binned or not row.is_deleted) and manager_text.readable_content(row).strip() == text for row in rows)

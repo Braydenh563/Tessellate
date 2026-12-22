@@ -463,7 +463,7 @@
           tags: entry.tags || full.tags || [],
         }),
       });
-      await loadEntries();
+      await refreshEntries([copy.id]);
       pushEntryCreateUndo(copy, "Duplicated a note");
       // Open the new note in edit mode straight away.
       if (copy && copy.id) {

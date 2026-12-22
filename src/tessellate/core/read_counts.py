@@ -53,7 +53,7 @@ def _take() -> Counter[int]:
 
 def _drain() -> None:
     from tessellate.core import deps
-    from tessellate.core.database import Entry
+    from tessellate.core.database import UNCOUNTED, Entry
 
     while batch := _take():
         try:
@@ -65,7 +65,7 @@ def _drain() -> None:
                         update(Entry)
                         .where(Entry.id.in_(ids))
                         .values(access_count=Entry.access_count + amount, updated_at=Entry.updated_at)
-                        .execution_options(synchronize_session=False)
+                        .execution_options(synchronize_session=False, **{UNCOUNTED: True})
                     )
                 session.commit()
         except Exception as exc:  # noqa: BLE001  # top of a worker thread; a lost count is not worth a crash

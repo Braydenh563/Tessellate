@@ -1,5 +1,5 @@
 """L-general-990: at a large notebook the opening curtain lifts after the first
-page of notes and the dashboard is drawn again when the last page lands, not
+page of notes and the dashboard catches up when the last page lands, not
 after the whole list (the owner's call on L-general-765)."""
 
 from __future__ import annotations
@@ -21,8 +21,8 @@ def test_the_boot_waits_for_the_first_page_not_the_whole_list():
     assert "entriesFirstPage(entriesReady).then(" in app
 
 
-def test_the_dashboard_is_drawn_again_when_the_last_page_lands():
+def test_the_dashboard_catches_up_when_the_last_page_lands():
     js = frontend_text("notes-list-load.js")
     assert "entriesEarly.lifted" in js
     tail = js[js.index("entriesComplete = true;") :]
-    assert "renderDashboard()" in tail[:600]
+    assert "renderDashboard.grown()" in tail[:600]

@@ -22,7 +22,8 @@ from urllib.parse import quote, urlencode
 
 from tessellate.ai import adapt_answers_use, recognise as rec
 from tessellate.ai import recognise_reminders, reminder_detail
-from tessellate.core import activity, deps, ics_import, reminder_token
+from tessellate.ai.recognise_repeats import rule_words
+from tessellate.core import activity, deps, ics_import, reminder_token, textdecode
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space
@@ -212,28 +213,7 @@ def _repeat_words(recurring: str) -> str | None:
     """"every 2 weeks", "every last Friday of the month": a stored repeat said back."""
     if not recurring or recurring == "none":
         return None
-    return recurring if recurring in ("daily", "weekly", "monthly") else _rule_words(recurring)
-
-
-_DAY_NAMES = {"MO": "Monday", "TU": "Tuesday", "WE": "Wednesday", "TH": "Thursday", "FR": "Friday", "SA": "Saturday", "SU": "Sunday"}
-_NTH_WORDS = {"-1": "last", "1": "first", "2": "second", "3": "third", "4": "fourth"}
-
-
-def _rule_words(rule: str) -> str:
-    parts = dict(item.split("=", 1) for item in rule.split(";") if "=" in item)
-    unit = {"DAILY": "day", "WEEKLY": "week", "MONTHLY": "month", "YEARLY": "year"}.get(parts.get("FREQ", ""), "time")
-    n = int(parts.get("INTERVAL", 1))
-    byday = parts.get("BYDAY", "")
-    if byday == "MO,TU,WE,TH,FR":
-        return "every weekday"
-    if byday == "SA,SU":
-        return "every weekend"
-    if byday[:1] in "-1234" and byday[-2:] in _DAY_NAMES and len(byday) > 2:
-        return f"every {_NTH_WORDS.get(byday[:-2], byday[:-2])} {_DAY_NAMES[byday[-2:]]} of the month"
-    every = "every other" if n == 2 else f"every {n}" if n > 1 else "every"
-    if byday in _DAY_NAMES:
-        return f"{every} {_DAY_NAMES[byday]}"
-    return f"{every} {unit}{'s' if n > 2 else ''}"
+    return recurring if recurring in ("daily", "weekly", "monthly") else rule_words(recurring)
 
 
 def _existing(session: Session, reminder_id: int):  # noqa: ANN202
@@ -505,7 +485,7 @@ def import_ics(
     raw = file.file.read(ics_import.MAX_BYTES + 1)
     if len(raw) > ics_import.MAX_BYTES:
         raise HTTPException(status_code=413, detail="That calendar file is over 2 MB. Export only the reminders and try again.")
-    text = raw.decode("utf-8", errors="replace")
+    text = textdecode.decode(raw)[0]
     if "BEGIN:VCALENDAR" not in text.upper():
         raise HTTPException(status_code=422, detail="That is not a calendar (.ics) file.")
     reading = ics_import.read(text, tz_offset_minutes)
@@ -710,6 +690,9 @@ def magic_add_reminder(body: MagicAddBody, session: Session = Depends(get_sessio
         parsed = reminder_parser.parse_reminder(
             body.text, ollama, deps.get_model_manager(), local_now
         )
+    if parsed.get("ask"):
+        #: Two days, two times or a repeat that cannot be kept: asked, nothing saved.
+        raise HTTPException(status_code=422, detail=parsed["ask"])
     parsed["text"] = reminder_parser.worded(parsed["text"])
 
     due_at = parsed["due_at"]

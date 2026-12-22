@@ -523,11 +523,13 @@ async function apiJson(path, options = {}) {
 //:
 //: `autoSessionOffered`: `/auth/status` said this caller may have one.
 //: `lockedByHand`: the person pressed Lock, so a 401 afterwards must not
-//: quietly start a new session; the next load does (the decision taken).
+//: quietly start a new session; the next load does (the decision taken), but
+//: not the load `lockNow` makes itself (`loadAfresh`, vault-unlock.js; read once).
 //: `vaultOpen`: null until an unlock, the auto-session or the account
 //: answer says; false only when it is known to be locked (store.js).
 let autoSessionOffered = false;
-let lockedByHand = false;
+let lockedByHand = sessionStorage.getItem("locked-by-hand");
+sessionStorage.removeItem("locked-by-hand");
 let autoSessionPending = null;
 //: The open prompt: `{ submit, resolve }`, or null.
 let lockPrompt = null;
@@ -690,10 +692,7 @@ function purgeLockedContent() {
     draftBox.value = "";
   }
   prefs.remove("captureDraft");
-  for (const id of LOCK_PURGE_IDS) {
-    const el = $(id);
-    if (el) el.replaceChildren();
-  }
+  for (const id of LOCK_PURGE_IDS) $(id)?.replaceChildren();
   //: `data-holds-notebook` marks a panel of the notebook's words (1031 DC1).
   for (const el of document.querySelectorAll("[data-holds-notebook]")) {
     el.matches("input, textarea") ? (el.value = "") : el.replaceChildren();
@@ -718,17 +717,17 @@ function purgeLockedContent() {
 
 async function lockNow() {
   //: The typed words are sealed and emptied before the key goes (INBOX 1747, row 22).
-  await typedWords("keep").catch(() => false);
-  try {
-    await api("/auth/lock", { method: "POST" });
-  } catch {
-    /* locking locally regardless */
-  }
+  const kept = await typedWords("keep").catch(() => false);
+  //: Locking locally regardless of the answer.
+  const told = await api("/auth/lock", { method: "POST" }).then(() => true, () => false);
   localStorage.removeItem("token");
   lockedByHand = true;
   vaultOpen = false;
   purgeLockedContent();
   showLockScreen(false);
+  //: Then the page itself goes (`loadAfresh`). Not when that would lose something: words that could
+  //: not be sealed, a recording in hand, or a server that is not there to answer the reload.
+  if (kept && told && !recordingLive()) typedWords("afresh");
 }
 
 // Fades out and removes #boot-splash (index.html): called once, from
@@ -779,7 +778,7 @@ async function initAuth() {
   // Sign-in off, on this computer: straight in, no lock screen. A token
   // still live is kept by the server; a stale one is replaced.
   autoSessionOffered = !!status.auto_session;
-  if (autoSessionOffered) {
+  if (autoSessionOffered && !lockedByHand) {
     const started = await startWithoutPassword();
     if (started) {
       enterWithoutPassword(started);
@@ -1104,17 +1103,6 @@ function spinnerEl() {
   return el;
 }
 
-//: The one wait with no shape to draw (DESIGN.md, "Loading, one family"): the ring and what is coming, centred in
-//: the area it stands in, after a beat so a fast load never flashes it. A list with a known shape uses showSkeletons.
-function loadingLine(label, tag = "p") {
-  const el = document.createElement(tag);
-  el.className = "loading-line";
-  el.setAttribute("role", "status");
-  //: Words a task after insertion: a live region announces a change, not a node born full (1374).
-  setTimeout(() => setLabel(el, `ph:spin ${label}`), 0);
-  return el;
-}
-
 //: A busy button: disabled, `aria-busy`, the ring first. `label` swaps the words meanwhile; off puts back exactly what was there. Idempotent.
 function setBusy(button, busy, label = null) {
   if (!button) return;
@@ -1186,7 +1174,6 @@ const LAZY_MODULES = {
   questionsView: ["/css/questions-lazy.css", "/js/capture-ask-late.js", "/js/questions-view.js"],
   //: Notes, Goals (goals-view.js).
   goalsView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/goals-view.js"],
-  tasksView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/tasks-view.js"],
   settingsData: ["/js/settings-data.js"],
   //: Also in settingsControls: settings-find.js reads `settingsSectionText` without the Settings window.
   settingsUi: ["/js/settings-pane-tools.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
@@ -1216,7 +1203,7 @@ const LAZY_MODULES = {
   //: The dashboard's Boards & maps widget (INBOX 553(d)): see dash-boards.js.
   dashBoards: ["/js/pick-row.js", "/js/dash-boards.js"],
   //: The suggestions inbox (GRAPH_PLAN KG9): see suggestions-inbox.js.
-  inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/entity-page.js", "/js/link-types.js", "/js/note-properties.js"],
+  inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/entity-page.js", "/js/kept-numbers.js", "/js/link-types.js", "/js/note-properties.js"],
   //: 2026-10-05 (gzip budget), the next seven: each file's header says why.
   reveal: ["/js/timeline-late.js", "/js/reveal-targets.js", "/js/shortcut-sheet.js"],
   onboarding: ["/js/onboarding.js"],
@@ -1224,7 +1211,7 @@ const LAZY_MODULES = {
   updates: ["/js/update-dialogs.js"],
   //: With the feature rows it lists (app-features.js).
   appPalette: ["/js/navigation-late.js", "/js/meaning.js", "/js/app-features.js", "/js/palette-notes.js", "/js/palette-utility.js", "/js/palette-objects.js", "/js/app-palette.js"],
-  notePanels: ["/js/notes-list-late.js", "/js/note-cards-late.js", "/js/note-panels.js", "/js/note-edit-panels.js", "/js/note-pick-preview.js"],
+  notePanels: ["/js/notes-list-late.js", "/js/note-cards-late.js", "/js/note-panels.js", "/js/note-edit-kept.js", "/js/note-edit-panels.js", "/js/note-pick-preview.js"],
   attachTo: ["/js/pick-row.js", "/js/attach-to.js"],
   vault: ["/js/vault-unlock.js"],
   //: The one icon and emoji picker, on first use (MINDMAP_PLAN decision 43): see icon-picker.js.
@@ -1343,6 +1330,7 @@ const LAZY_MODULES = {
     "/js/documents-live-table.js",
     "/js/documents-undo.js",
     "/js/documents-surface.js",
+    "/js/documents-kept.js",
     "/js/documents-file-kind.js",
     "/js/documents-export-ops.js",
     "/js/documents-md-actions.js",
@@ -1561,7 +1549,7 @@ const LAZY_ENTRY_POINTS = {
   tour: ["openTour", "renderTourReplay"],
   updates: ["checkForUpdate", "applyUpdateNow", "showSourceUpdatedDialog", "askUpdateChoiceOnce"],
   appPalette: ["openPalette"],
-  notePanels: ["beginOrCompleteLink", "linkCancel", "toggleRelated", "toggleReferences", "toggleFaded", "toggleNoteReminders", "renderEditForm", "richPickerNote"],
+  notePanels: ["beginOrCompleteLink", "linkCancel", "toggleRelated", "toggleReferences", "toggleFaded", "toggleNoteReminders", "renderEditForm", "richPickerNote", "holdDraft", "heldDraft"],
   vault: ["unlockPrivateNotes", "ensureVaultOpen", "typedWords"],
   accountRecovery: ["openForgotPassword", "offerRecoveryKey", "showRecoveryKey", "makeRecoveryKey", "recoveryAccountRow"],
   attachTo: ["renderAttachToBoard", "renderAttachToDocument", "renderNotePickerList"],
@@ -1585,30 +1573,10 @@ const LAZY_ENTRY_POINTS = {
   inbox: ["openSuggestionsInbox", "openEntityPage", "openEntitiesSheet", "openLinkTypeSheet", "openRelationTypesSheet", "openNotePropertiesSheet", "openNoteTypesSheet", "openQueryTable", "showQueryOnGraph"],
   assistantAvatar: ["assistantEmblemInto"],
   quickNote: ["openQuickNote", "clipPastedLink", "pasteClipboardAsNote", "saveChatAnswerAsNote", "chatKeep", "reminderFromChatAnswer", "createNoteSafely", "announceSavedNote", "noteOutboxAdd", "flushNoteOutbox", "noteEditOutboxAdd", "renderPendingNoteRows"],
-  graph: [
-    "clearTrace",
-    "closeGraphNewNote",
-    "openGraphControlsSheet",
-    "closeGraphPopup",
-    "exportGraphPng",
-    "openGraphNewNote",
-    "placeGraphPopup",
-    "renderGraph",
-    "saveGraphNewNote",
-    "saveGraphPopup",
-    //: The layout picker's change handler (navigation.js) calls it: on the
-    //: Graph tab before the bundle has arrived (a cold first visit, the
-    //: picker changed at once) it threw "setGraphPhysicsEnabled is not
-    //: defined" and the change was lost (the companion agent's
-    //: companionreact.js, 2026-09-26). Nobody reads its return value.
-    "setGraphPhysicsEnabled",
-    "setTracePanelOpen",
-    "syncGraphPopupSave",
-  ],
+  //: `setGraphPhysicsEnabled`: the layout picker (navigation.js) calls it, on a cold first visit before the bundle is here; nobody reads its answer.
+  graph: ["clearTrace", "closeGraphNewNote", "openGraphControlsSheet", "closeGraphPopup", "exportGraphPng", "openGraphNewNote", "placeGraphPopup", "renderGraph", "saveGraphNewNote", "saveGraphPopup", "setGraphPhysicsEnabled", "setTracePanelOpen", "syncGraphPopupSave"],
   library: ["applyDocGutter", "applyMarkdown", "closeDocAiPanel", "createDocument", "expandNoteIntoDocument", "initDocSidebarTabs", "loadDocuments", "markDocDirty", "mountDocToolbarControlsFor", "mountGutterFor", "openDocDictionary", "openDocTemplateDialog", "openDocument", "renderDocStorage", "saveDocument", "showDocSidebarSection", "toggleDocFindBar", "wireMarkdownToolbar", "wireMdFormatShortcuts", "offerCreateUndo", "offerCreatedDocsUndo", "jumpToDocLine", "renameDocumentWithUndo", "archiveDocumentWithUndo", "deleteDocumentWithUndo"],
-  //: The Library's own list (audit FE-03(c)): library.js alone. A call from
-  //: it into a document is one of `library`'s stand-ins above and into a board one of `boards`' (lazy-entries.js),
-  //: which fetch the editors on first use.
+  //: The Library's own list (audit FE-03(c)): library.js alone. A call from it into a document is one of `library`'s stand-ins above and into a board one of `boards`' (lazy-entries.js), which fetch the editors on first use.
   libraryList: ["closeBinnedReader", "flashLibraryItem", "focusLibraryFile"],
 };
 
@@ -1621,8 +1589,7 @@ function installStandIns(table) {
       const standIn = (...args) =>
         ensureModule(module).then(() => {
           const real = window[name];
-          //: The module failed to load (offline, or the file is gone). Calling
-          //: the stand-in again here would recurse forever, so this is where it stops.
+          //: The module failed to load (offline, or the file is gone). Calling the stand-in again here would recurse forever, so this is where it stops.
           return typeof real !== "function" || real === standIn ? lazyLoadFailed() : real(...args);
         });
       window[name] = standIn;
@@ -1630,9 +1597,5 @@ function installStandIns(table) {
   }
 }
 installStandIns(LAZY_ENTRY_POINTS);
-//: Fetched soon after boot, not on first use: the outbox is for the moment
-//: the server is gone, when no script can be fetched (quick-note.js).
-//: The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here.
-//: The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409).
-//: After the parse: `ensureModule` needs lazy-entries.js, which a slow boot had not run at 3 s (L-world-class-949, 955).
+//: Fetched soon after boot, not on first use: the outbox is for the moment the server is gone, when no script can be fetched (quick-note.js). The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here. The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409). After the parse: `ensureModule` needs lazy-entries.js, which a slow boot had not run at 3 s (L-world-class-949, 955).
 whenScriptsLoaded().then(() => setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications", "reminders"].forEach(ensureModule), 3000));

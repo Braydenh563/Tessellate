@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 
 from tessellate.ai import common_words, promises_deeds, promises_doubt, recognise, tag_stem
+from tessellate.core.sentence_end import NOT_ABBREVIATED
 
 MINE = "mine"
 THEIRS = "theirs"
@@ -209,7 +210,7 @@ _NOT_A_DEED = frozenset(
 _NOT_SAID = re.compile(r"^\s*(?:>|#|\||```|~~~)")
 _MARK = re.compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[(?P<box>[ xX])\]\s+)?")
 _FENCE = re.compile(r"^\s*(?:```|~~~)")
-_SPLIT = re.compile(r"(?<=[.!?;])\s+(?=[\"'“‘(]?[A-Z0-9])")
+_SPLIT = re.compile(r"(?<=[.!?;])" + NOT_ABBREVIATED + r"\s+(?=[\"'“‘(]?[A-Z0-9])")
 _EMPHASIS = re.compile(r"\*\*|__|`|\[\[|\]\]|(?<!\w)[*_](?=\w)|(?<=\w)[*_](?!\w)")
 #: Where the thing promised stops: a reason or a second thought is not part of it.
 _CLAUSE = re.compile(r"\s*(?:[;:()]|,? (?:because|since|so that|so we|so I|but|although|though|unless|(?:even )?if|when|once|which|and (?:then|also|I|he|she|they|we))\b|,(?= )).*$", re.IGNORECASE)

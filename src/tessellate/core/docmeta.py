@@ -28,6 +28,8 @@ Anything else is skipped rather than guessed at.
 
 from __future__ import annotations
 
+import re
+
 from tessellate.core.lazyre import lazy_compile
 
 #: A fence line: exactly three dashes and nothing but whitespace after them
@@ -80,10 +82,16 @@ MAX_VALUES_PER_KEY = 40
 MAX_FENCE_LINES = 200
 
 
+#: One item of an inline `[a, "b, c"]` list: a quoted one keeps its commas.
+_LIST_ITEM = re.compile(r"""\s*(?:"(?:\\.|[^"\\])*"|'[^']*')\s*(?=,|$)|[^,]+""")
+
+
 def _unquote(value: str) -> str:
     text = value.strip()
     if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
-        return text[1:-1]
+        inner = text[1:-1]
+        #: `\"` and `\\` are the two escapes `entry/properties` writes in double quotes.
+        return re.sub(r'\\(["\\])', r"\1", inner) if text[0] == '"' else inner
     return text
 
 
@@ -138,7 +146,7 @@ def properties(text: str) -> dict[str, list[str]]:
         rest = rest.strip()
         values: list[str] = []
         if rest.startswith("[") and rest.endswith("]"):
-            values = [_unquote(part) for part in rest[1:-1].split(",")]
+            values = [_unquote(part) for part in _LIST_ITEM.findall(rest[1:-1])]
         elif rest:
             values = [_unquote(rest)]
         else:

@@ -77,7 +77,7 @@ async function uploadStagedFiles(entryId) {
   // Only mentioned when it worked; a failure already said so, per file, and
   // "attached 2 files" under two error toasts would be the app arguing with
   // itself.
-  if (failures < staged.length) await loadEntries();
+  if (failures < staged.length) await refreshEntries([entryId]);
 }
 
 async function handleFileUpload(textarea, files) {

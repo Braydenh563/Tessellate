@@ -391,7 +391,7 @@ async function undoSkillRun(span, button, onDone) {
     toast(`Put back ${nounCount(done.undone, "note")}.`);
     button?.remove();
     onDone?.();
-    await loadEntries().catch(() => {});
+    await refreshEntries(ids).catch(() => {});
   } catch (error) {
     toast(error.message || voiceLine("failed", "undo that run"), true);
   }

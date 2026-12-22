@@ -423,6 +423,7 @@ def read_snooze(text: str, resolve) -> dict | None:  # noqa: ANN001
     once). `resolve` reads a time phrase through `ai/recognise.py` (this
     module reads no dates). "move" needs a kind word, so "move the sourdough
     note to Cooking" stays a filing; the others need a kind word or a time."""
+    text, way = task_times.by_form(text)
     found = _SNOOZE.match(text)
     if not found:
         return None
@@ -436,7 +437,7 @@ def read_snooze(text: str, resolve) -> dict | None:  # noqa: ANN001
     #: "reschedule" and "move" name a new time for the reminder, said as a move from the old one (L-chat-47); "snooze" and the rest keep the snooze.
     read = _task_found("reschedule" if verb in ("reschedule", "move") else "snooze", about, said)
     #: "by a week" adds to the reminder's own time and a day with no clock keeps its time of day (L-chat-946); the plan reads both.
-    by = bool(re.search(r"\sby\s+" + re.escape(said_when) + r"$", found.group("rest").strip(" .,"), re.IGNORECASE)) if said_when else False
+    by = way * bool(said_when and re.search(r"\sby\s+" + re.escape(said_when) + r"$", found.group("rest").strip(" .,"), re.IGNORECASE))
     return {**read, "due_at": due, "said": said_when, "by": by, "day_only": recognise_reminders.day_only(said_when)} if read else None
 
 
@@ -468,8 +469,8 @@ def _reminders(session: Session, done: bool) -> list[dict]:
     private = set(session.scalars(select(Entry.id).where(Entry.id.in_(linked), Entry.is_private.is_(True)))) if linked else set()
     return [
         {"kind": "reminder", "id": row.id, "text": row.text, "due": row.due_at,
-         "where": f"reminder due {row.due_at.strftime('%a')} {row.due_at.day} {row.due_at.strftime('%b')}"}
-        for row in rows if row.entry_id not in private
+         "where": f"reminder due {due.strftime('%a')} {due.day} {due.strftime('%b')}"}
+        for row in rows for due in (task_times.own_wall(row.due_at),) if row.entry_id not in private
     ]
 
 
@@ -723,7 +724,7 @@ def plan_snooze(session: Session, parsed: dict, card, title, said_when, now=None
     label = f"Snooze “{item['text']}” " + (f"for {when[3:]}" if when.startswith("in ") else f"to {when.removeprefix('on ')}")
     if parsed["intent"] == "reschedule":
         #: The old time is said, and is the undo's (the step's `was`).
-        label = f"Move “{item['text']}” from {said_when(item['due'].replace(tzinfo=None)).removeprefix('on ')} to {when.removeprefix('on ')}"
+        label = f"Move “{item['text']}” from {said_when(task_times.own_wall(item['due'])).removeprefix('on ')} to {when.removeprefix('on ')}"
     arguments = {"reminder_id": item["id"], "due_at": stored, "was": _utc_iso(item["due"], utc=True)}
     if parsed["intent"] == "reschedule":
         arguments["moved"] = True

@@ -50,19 +50,20 @@
     //: One swipe, one Undo step (L-whiteboard-35): each delete pushes its own
     //: entry as it lands, and the swipe's end folds them into one batch.
     let wbEraseHad = null;
-    function wbEraseSettle() {
-      if (!wbEraseHad) return;
+    //: `back`: the swipe was taken away (it was the start of a pinch), so what it took is put back.
+    function wbEraseSettle(back) {
+      wbErasing = false;
       const had = wbEraseHad;
       wbEraseHad = null;
-      const mine = wbStacks.undo.filter((entry) => !had.has(entry) && entry.action === "delete");
-      if (mine.length < 2) return;
-      for (const entry of mine) wbStacks.undo.splice(wbStacks.undo.indexOf(entry), 1);
-      wbPushUndo({ action: "batch", entries: mine });
+      const mine = had ? wbStacks.undo.filter((entry) => !had.has(entry) && entry.action === "delete") : [];
+      if (mine.length > 1) {
+        for (const entry of mine) wbStacks.undo.splice(wbStacks.undo.indexOf(entry), 1);
+        wbPushUndo({ action: "batch", entries: mine });
+      }
+      if (back && mine.length) wbUndo();
     }
-    window.addEventListener("pointerup", () => {
-      wbErasing = false;
-      wbEraseSettle();
-    });
+    window.addEventListener("pointerup", () => wbEraseSettle(false));
+    window.addEventListener("pointercancel", () => wbEraseSettle(true));
     function wbEraseAt(clientX, clientY) {
       const el = document.elementFromPoint(clientX, clientY);
       const sketchEl = el?.closest(".sketch-group");

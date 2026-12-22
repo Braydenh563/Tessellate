@@ -164,7 +164,7 @@
  "whiteboard-present.js::raf": 1,
  "whiteboard-render.js::raf": 1,
  "whiteboard-shapes.js::mutation-observer": 1,
- "whiteboard-textedit.js::raf": 2,
+ "whiteboard-textedit.js::raf": 1,
  "whiteboard-toolbar.js::mutation-observer": 1,
  "whiteboard-toolbar.js::raf": 1,
  "whiteboard-tree.js::raf": 1,

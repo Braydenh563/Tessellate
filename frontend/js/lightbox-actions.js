@@ -19,7 +19,7 @@
       //: With no model there is nothing to show under the card ("Read: confidence now 0%" would be a made-up reading).
       inlineAction = result.outcome === "no_model" ? null : { id: entry.id, kind: "reevaluate", data: result };
       busyEntryId = null;
-      await loadEntries(); // reflect the refreshed confidence/category, then show suggestions
+      await refreshEntries([entry.id]); // reflect the refreshed confidence/category, then show suggestions
       //: The job's one closing line (L-general-129), from the server's `job_line`: done, nothing to change, or no model.
       if (result.line) toast(result.line, result.outcome === "no_model" ? "info" : false, { exempt: true });
     } catch (error) {
@@ -56,7 +56,7 @@
       if (attached > 0) {
         toast(attached === 1 ? `Attached ${files[0].name}.` : `Attached ${attached} files.`);
       }
-      await loadEntries();
+      await refreshEntries([entry.id]);
     });
     input.click();
   }
@@ -153,7 +153,7 @@
           });
           toast(voiceLine("done", `Attached ${image.original_name}`));
           done();
-          await loadEntries();
+          await refreshEntries([entry.id]);
           pushEntryPutUndo(
             entry.id,
             `Attached ${image.original_name}`,

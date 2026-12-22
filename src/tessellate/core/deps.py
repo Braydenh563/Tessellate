@@ -21,7 +21,7 @@ from fastapi import HTTPException, Request
 from sqlalchemy.exc import DatabaseError
 from sqlalchemy.orm import Session
 
-from tessellate.core import bundled, embedmodels, jobruns, spacelock, stream_steps
+from tessellate.core import bundled, embedmodels, jobruns, spacelock, stream_steps, text_memo
 from tessellate.core.config import ConfigManager
 from tessellate.core import board_thumbs, sealed_files, vault
 from tessellate.core.database import Entry
@@ -204,6 +204,7 @@ def reload_db() -> None:
         stream_steps.drain()
         _db.engine.dispose()
     _db = DatabaseManager(_config.db_path)
+    text_memo.forget()  # read from the notebook just replaced; no write was counted
 
 
 #: Caches that have to be emptied when the singletons are thrown away.

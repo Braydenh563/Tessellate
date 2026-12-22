@@ -132,12 +132,12 @@ libraryDocsScroll.item = function (doc) {
         makeMenuItem("ph:download-simple Download .md", "Save a copy as a markdown file", () => {
           downloadFromApi(`/documents/${doc.id}/export.md`, "document.md");
         }),
-        makeMenuItem("ph:trash Delete", "Delete this document", async () => {
+        makeMenuItem("ph:trash Move to bin", "Move this document to the bin", async () => {
           //: The fourth and last door onto the same delete. All four now go
           //: through `deleteDocumentWithUndo`, a delete that is recoverable
           //: from one menu and permanent from another is worse than one that
           //: is permanent everywhere, because it teaches a rule that is false.
-          if ((await deleteDocumentWithUndo(doc, true).catch((e) => toast(e.message, true))) === false) return;
+          await deleteDocumentWithUndo(doc).catch((e) => toast(e.message, true));
           libraryDocsSelection.delete(doc.id);
           renderLibraryDocuments();
         }),

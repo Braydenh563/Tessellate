@@ -6,9 +6,12 @@ Moved out of `commands.py` whole (L-world-class-914, a pure move); `commands` im
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from datetime import datetime
-from tessellate.ai import reminder_detail, reminder_parser, when
+from tessellate.ai import recognise_reminders, reminder_detail, reminder_parser, when
 from tessellate.ai.commands_when import _ahead
+from tessellate.ai.recognise_repeats import rule_words
+from tessellate.ai.recognise_windows import _MONTHS
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai.commands_text import (ASKING, _THESE, _bare_target, _cap, _drop_article, _one_target, _split_last, _tags, _target)
 
@@ -128,7 +131,7 @@ def _fact_split(rest: str) -> list[str]:
 
 
 def _with_colons(rest: str) -> str:
-    return _BARE_CLOCK.sub(lambda m: f"{m[1]} {int(m[2])}:{m[3]}", rest)
+    return _BARE_CLOCK.sub(lambda m: f"{m[1]} {m[2]}:{m[3]}", rest)
 
 
 def _split_fact(rest: str) -> tuple[str, str]:
@@ -147,8 +150,45 @@ def _read_when_or_fact(rest: str, fact: str, now: datetime, locale: str | None) 
     return rest, parsed, fact
 
 
+def _both(rest: str, now: datetime) -> dict | None:
+    """Two reminders in one sentence, each with its own time: the first, carrying the second as `also`."""
+    acts = [
+        {
+            "intent": "reminder", "text": _cap(words)[:500], "said": words[:500], "due_at": one["due_at"], "time_given": _ahead(one["due_at"], now),
+            "clock_unsaid": bool(one.get("clock_unsaid")), **_repeat_of(one),
+        }
+        for one in recognise_reminders.both_reminders(rest, now)
+        for words in (_as_typed_case(reminder_parser.worded(one["text"]), rest),)
+    ]
+    return {**acts[0], "also": acts[1]} if acts and all(a["time_given"] for a in acts) else None
+
+
+def set_step(parsed: dict, when_said: str, said: str) -> tuple[str, dict]:
+    """The card's line for one reminder, and what `set_reminder` is given, its repeat with both (R9-12)."""
+    again = rule_words(parsed["recurring"]) if parsed.get("recurring") else ""
+    label = f"{'Add a task due' if parsed.get('task') else 'Remind you'} {when_said}{f', then {again}' if again else ''}: {said}{reminder_detail.says_in_brackets(parsed)}"
+    repeat = {"recurring": parsed["recurring"]} if again else {}
+    return label, {"text": parsed["text"], "due_at": parsed["due_at"].isoformat(), **repeat, **reminder_detail.said(parsed)}
+
+
+def both_planned(plans: list[dict], card: Callable[..., dict]) -> dict:
+    """Two reminders' plans as one: a card with both steps, or the lines of the ones already set."""
+    first, second = (plan.get("card") for plan in plans)
+    line = " ".join(plan["line"] for plan in plans)
+    if not (first and second):
+        return {"line": line, **({"card": first or second} if first or second else {})}
+    label = f"{first['label']}, and {second['label'][:1].lower()}{second['label'][1:]}"
+    asked = any(plan.get("duplicate") for plan in plans)
+    both = card(label, first["steps"] + second["steps"], items=first["items"] + second["items"])
+    return {"line": line if asked else f"{label}.", "card": both, **({"duplicate": True} if asked else {})}
+
+
 def _gap_or_unread(rest: str, parsed: dict | None, now: datetime) -> dict | None:
     """A time that is not usable as said: a gap the reminder asks about, or a phrase it cannot read (L-chat-550)."""
+    if parsed is not None and parsed.get("ask"):
+        if both := _both(rest, now):
+            return both
+        return {"intent": "reminder", "text": parsed["text"], "said": parsed["text"], "due_at": None, "time_given": False, "ask": parsed["ask"]}
     gap = _reminder_gap(rest, parsed, now)
     if gap is not None:
         return gap
@@ -201,15 +241,6 @@ def _reminder(text: str, now: datetime, locale: str | None = None) -> dict | Non
     }
 
 
-_MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
-_MONTH_DAYS = (31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
-_DAY_MONTH = lazy_compile(
-    r"\b(?:(?P<d1>\d{1,2})(?:st|nd|rd|th)?(?: of)? (?P<m1>%s)|(?P<m2>%s) (?P<d2>\d{1,2})(?:st|nd|rd|th)?)\b"
-    % ("|".join(_MONTH_NAMES), "|".join(_MONTH_NAMES)),
-    re.I,
-)
-
-
 #: "remind me to": the lead word alone says no task.
 _LEAD_ALONE = frozenset({"to", "about", "that", "for", "2"})
 _BAD_CLOCK = re.compile(r"\bat (\d{1,2}):(\d{2})\b(?!\s*(?:am|pm))", re.I)
@@ -229,24 +260,12 @@ def _unreadable_time(rest: str, parsed: dict | None, now: datetime) -> str:
     return ""
 
 
-def _impossible_day(text: str) -> str:
-    """"31 February" when `text` names a day its month does not have, else ""."""
-    for m in _DAY_MONTH.finditer(text):
-        day, month = int(m["d1"] or m["d2"]), (m["m1"] or m["m2"]).lower()
-        if not 1 <= day <= _MONTH_DAYS[_MONTH_NAMES.index(month)]:
-            return f"{day} {month.capitalize()}"
-    return ""
-
-
 def _reminder_gap(rest: str, parsed: dict | None, now: datetime) -> dict | None:
     """A reminder that cannot be set as said, asked rather than guessed
     (audit 1028 E26): only a time ("set a reminder for 5pm" stored "5pm" as
-    its words), or a day its month does not have ("31 February")."""
+    its words)."""
     if parsed is not None and parsed["text"].strip(" .,").lower() == rest.strip(" .,").lower():
         return {"intent": "reminder", "text": "", "said": "", "due_at": parsed["due_at"], "time_given": True, "no_subject": rest.strip(" .,")}
-    impossible = _impossible_day(rest) if parsed is None else ""
-    if impossible:
-        return {"intent": "reminder", "text": rest[:500], "said": rest[:500], "due_at": None, "time_given": False, "impossible": impossible}
     return None
 
 
@@ -407,7 +426,7 @@ def _move(text: str) -> dict | None:
 #: "change the dentist to 19 December": a day or clock time as the new value is a reschedule (L-chat-500).
 _CHANGE_TO = re.compile(r"^(?:change|switch|shift|set|make) (?:the |my )?(?P<what>.+?)(?: reminder)? (?:to|for) (?P<when>.+)$", re.I)
 _A_DAY = re.compile(
-    rf"\b(?:tomorrow|tonight|today|next \w+|{'|'.join(_MONTH_NAMES)}|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b|\b\d{{1,2}}:\d\d\b", re.I
+    rf"\b(?:tomorrow|tonight|today|next \w+|{'|'.join(_MONTHS)}|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b|\b\d{{1,2}}:\d\d\b", re.I
 )
 
 
@@ -416,7 +435,7 @@ def _change_to_day(text: str, time_of) -> dict | None:  # noqa: ANN001
     if not said or not _A_DAY.search(said["when"]) or re.search(r"\b(?:note|category|folder|tag|theme|name|title)\b", said["what"], re.I):
         return None
     due = time_of(said["when"])
-    return {"intent": "reschedule", "about": said["what"], "due_at": due, "said": said["when"]} if due else None
+    return {"intent": "reschedule", "about": said["what"], "due_at": due, "said": said["when"], "day_only": recognise_reminders.day_only(said["when"])} if due else None
 
 
 def _move_or_reschedule(text: str, time_of) -> dict | None:  # noqa: ANN001
@@ -432,4 +451,4 @@ def _move_or_reschedule(text: str, time_of) -> dict | None:  # noqa: ANN001
         return found
     if found.get("these") or not found.get("about"):
         return None
-    return {"intent": "reschedule", "about": found["about"], "due_at": due, "said": found["category"]}
+    return {"intent": "reschedule", "about": found["about"], "due_at": due, "said": found["category"], "day_only": recognise_reminders.day_only(found["category"])}

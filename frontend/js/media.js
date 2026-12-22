@@ -152,7 +152,7 @@ async function saveSketch(blob, caption) {
   if (!entry?.id) throw new Error("Couldn't save the sketch note.");
   // The pad closes right after this returns (`overlayReturnFocus` is still its opener); `focusOpener` waits for that.
   announceSavedNote(entry, "", { message: "Sketch saved to your notebook.", undoLabel: "Saved a sketch", opener: overlayReturnFocus });
-  loadEntries().catch(() => {});
+  refreshEntries([entry.id]).catch(() => {});
 }
 
 // --- Wave H: voice capture (local Whisper) ------------------------------------------

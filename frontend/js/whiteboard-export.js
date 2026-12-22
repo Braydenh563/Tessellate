@@ -45,7 +45,10 @@
     return lines;
   }
 
-  function wbSvgText(lines, x, y, { fontSize = 13, fill = "#1f2430", lineHeight, fontFamily = "sans-serif", fontWeight, fontStyle } = {}) {
+  //: The face the board is written in, so a picture of it is in the same one.
+  const wbSvgFace = () => (typeof document === "undefined" ? "" : getComputedStyle(document.body).fontFamily) || "sans-serif";
+
+  function wbSvgText(lines, x, y, { fontSize = 13, fill = "#1f2430", lineHeight, fontFamily = wbSvgFace(), fontWeight, fontStyle } = {}) {
     const dy = lineHeight || fontSize + 3;
     const tspans = lines
       .map((l, i) => `<tspan x="${x}" dy="${i === 0 ? 0 : dy}">${wbSvgEscape(l)}</tspan>`)
@@ -114,7 +117,27 @@
         }
       });
     });
-    return `${rects.join("")}<text font-family="sans-serif" font-size="${fontSize}" fill="${fill}">${spans.join("")}</text>`;
+    return `${rects.join("")}<text font-family="${wbSvgEscape(wbSvgFace())}" font-size="${fontSize}" fill="${fill}">${spans.join("")}</text>`;
+  }
+
+  //: A text box's or sticky's words: where the screen put each line, else the rough wrap.
+  function wbSvgBoxWords(el, obj, fill) {
+    const { content = "", md, pad = 10 } = obj.data;
+    const fontSize = obj.data.font_size || 16;
+    if (new RegExp(MD_RUN.source).test(content) || (md && wbFmtState.textMore?.hasScripts(content))) {
+      return wbSvgRunLines(content, {
+        x: pad, y: fontSize + pad - 2, maxWidth: obj.width - 2 * pad, maxLines: 20,
+        fontSize, fill, lineHeight: fontSize * 1.25, charWidth: fontSize * 0.55,
+      });
+    }
+    const lines = wbFmtState.textMore?.screenLines(el);
+    if (!lines) {
+      const rough = wbSvgWrapLines(content, obj.width - 2 * pad, 20, fontSize * 0.55);
+      return wbSvgText(rough, pad, fontSize + pad - 2, { fontSize, fill, lineHeight: fontSize * 1.25 });
+    }
+    return lines
+      .map((l) => wbSvgText([l.text], l.left, l.top + l.height * 0.79, { fontSize: l.size, fill, fontWeight: l.weight, fontStyle: l.slant }))
+      .join("");
   }
 
   //: **An export is painted in the colours on screen** (the owner, 2026-09-24:
@@ -452,7 +475,7 @@
         return {
           ink: textEl ? wbExportColour(getComputedStyle(textEl).color) : null,
           backdrop: wbSvgBoxBackdrop(el, obj.data, obj.width, obj.height),
-          fold: wbSvgStickyFold(el, obj.width, obj.height),
+          fold: wbSvgStickyFold(el, obj.width, obj.height), words: (fill) => wbSvgBoxWords(el, obj, fill),
         };
       },
       //: A table's cells, as markup.
@@ -471,7 +494,7 @@
     return { minX: box.minX - pad, minY: box.minY - pad, width: box.width + pad * 2, height: box.height + pad * 2 };
   }
 
-  function wbBuildExportSvg(scope, { transparent = false, pad = 0, skipSketches = null, skipNotes = null } = {}) {
+  function wbBuildExportSvg(scope, { transparent = false, pad = 0, skipSketches = null, skipNotes = wbFmtState.leaveOut } = {}) {
     const { minX, minY, width, height } = wbExportBox(scope, pad);
     const onlyKeys = scope === "selection" ? wbSelectedKeys() : null;
     //: Everything read off the drawn page comes through this one object, once a drop's held links are drawn.
@@ -748,23 +771,10 @@
             `dominant-baseline="central">${wbSvgEscape(obj.data.content || "")}</text>`
         );
       } else if (obj.kind === "text") {
-        const fontSize = obj.data.font_size || 16;
-        const pad = obj.data.pad ?? 10;
-        const lines = wbSvgWrapLines(obj.data.content || "", obj.width - 2 * pad, 20, fontSize * 0.55);
         //: A text box with no colour of its own writes in the theme's ink, which
         //: is near-white on a dark board: read it off the box, as above.
         const paper = look.text(obj);
-        parts.push(paper.backdrop);
-        parts.push(paper.fold);
-        const inkFill = obj.data.color || paper.ink || "#1f2430";
-        parts.push(
-          new RegExp(MD_RUN.source).test(obj.data.content || "") || (obj.data.md && wbFmtState.textMore?.hasScripts(obj.data.content))
-            ? wbSvgRunLines(obj.data.content, {
-                x: pad, y: fontSize + pad - 2, maxWidth: obj.width - 2 * pad, maxLines: 20,
-                fontSize, fill: inkFill, lineHeight: fontSize * 1.25, charWidth: fontSize * 0.55,
-              })
-            : wbSvgText(lines, pad, fontSize + pad - 2, { fontSize, fill: inkFill, lineHeight: fontSize * 1.25 })
-        );
+        parts.push(paper.backdrop, paper.fold, paper.words(obj.data.color || paper.ink || "#1f2430"));
       } else if (obj.kind === "table") {
         parts.push(look.table(obj));
       }
@@ -1222,7 +1232,7 @@
   async function wbCopyAsImage() {
     const scope = wbMultiSelection.size > 0 || wbSelectedItem ? "selection" : "visible";
     try {
-      await wbExportCopyImage(scope);
+      await withPrivateCards(scope, () => wbExportCopyImage(scope));
     } catch (err) {
       toast(err.message || voiceLine("failed", "copy the picture"), true);
     }
@@ -1235,9 +1245,10 @@
     const scope = wbMultiSelection.size > 0 || wbSelectedItem ? "selection" : "visible";
     try {
       if (!navigator.clipboard?.writeText) throw new Error("This browser cannot copy text. Export an SVG instead.");
-      const { svg } = wbBuildExportSvg(scope, { transparent: wbExportPngPrefs().transparent });
-      await navigator.clipboard.writeText(svg);
-      toast(voiceLine("done", "Copied the SVG. Paste it into an editor"));
+      await withPrivateCards(scope, async () => {
+        await navigator.clipboard.writeText(wbBuildExportSvg(scope, { transparent: wbExportPngPrefs().transparent }).svg);
+        toast(voiceLine("done", "Copied the SVG. Paste it into an editor"));
+      });
     } catch (err) {
       toast(err.message || voiceLine("failed", "copy the SVG"), true);
     }
@@ -1348,19 +1359,13 @@
         const { scale, transparent } = wbExportPngPrefs();
         const keys = scope === "selection" ? wbSelectedKeys() : null;
         const ids = [...new Set(wbState.nodes.filter((n) => n.entry_id && (!keys || keys.has(wbMultiKey("node", n.id)))).map((n) => n.entry_id))];
-        //: Left out of the picture too, or their words go out in it.
-        const asked = ids.length ? await askPrivateExport(ids) : { leave: false };
-        if (!asked) return;
-        const skipNotes = asked.leave ? new Set(allEntries.filter((e) => e.is_private).map((e) => e.id)) : null;
-        const { svg, width, height } = wbBuildExportSvg(scope, { transparent, skipNotes });
+        const { svg, width, height } = wbBuildExportSvg(scope, { transparent });
         const png = await wbRasterizeSvg(svg, width * scale, height * scale, "image/png").catch(() => null);
-        const name = wbBoardTitleForExport() || "Board";
-        //: Uploads, not JSON: a board with its pictures inlined passes the
-        //: 16 MB JSON cap, and an upload keeps the large one.
-        const form = new FormData();
-        form.append("name", name);
+        //: An upload: pictures inlined pass the 16 MB JSON cap.
+        const form = new FormData(); //: below, ids are all cards: the server leaves the private ones out
+        form.append("name", wbBoardTitleForExport() || "Board");
         form.append("ids", ids.join(","));
-        form.append("leave_private", String(asked.leave));
+        form.append("leave_private", String(Boolean(wbFmtState.leaveOut)));
         form.append("svg", new Blob([await wbInlineSvgImages(svg)], { type: "image/svg+xml" }), "board.svg");
         if (png) form.append("png", png, "board.png");
         const response = await api("/export/board-folder", { method: "POST", body: form });
@@ -1584,7 +1589,7 @@
   //: The frame's own rows on its context menu (out of `wbBuildContextMenu`, function-size cap).
   wbExportFrame.rows = (frame, item) => {
     item("ph:frame-corners Fit to contents", "Snug the frame to what is inside it, with a margin all round", () => wbFrameFit(frame, "nesw"));
-    item("ph:tree-structure Copy as Mermaid", "The connectors inside this frame as a Mermaid flowchart on the clipboard", () => wbExportMermaid.frame(frame));
+    item("ph:tree-structure Copy as Mermaid", "The connectors inside this frame as a Mermaid flowchart on the clipboard", () => withPrivateCards("whole", () => wbExportMermaid.frame(frame)));
     item("ph:export Export this frame…", "The frame and what is inside it, as a picture, PDF or SVG", () => wbExportFrame(frame));
   };
 
@@ -1768,7 +1773,8 @@
       const where = scope;
       close();
       try {
-        await chosen.run(where);
+        //: Card titles: ask about private ones first (the rest write none, or the server masks them).
+        await (chosen.map && chosen.drawsCards === false ? chosen.run(where) : withPrivateCards(where, () => chosen.run(where)));
       } catch (err) {
         toast(err.message || voiceLine("failed", "export the board"), true);
       }

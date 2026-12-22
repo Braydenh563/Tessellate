@@ -2,23 +2,6 @@
 // Classic script, loaded right after timeline.js, so top-level order is unchanged. Wrapped whole: only the functions other files call go on window.
 (() => {
 
-  function timelineDensitySpanOf(density, head = -Infinity) {
-    const days = Object.keys(density);
-    if (!days.length) return null;
-    let newest = head;
-    let oldest = Infinity;
-    for (const day of days) {
-      const at = new Date(`${day}T00:00:00`).getTime();
-      if (Number.isNaN(at)) continue;
-      if (at > newest) newest = at;
-      if (at < oldest) oldest = at;
-    }
-    if (!Number.isFinite(newest) || !Number.isFinite(oldest)) return null;
-    // A range of one day would divide by zero; a day is a day wide.
-    const width = Math.max(newest - oldest, 86400000);
-    return { newest, oldest: newest - width, width };
-  }
-
   //: The strip itself is drawn by the lazy labels file (`drawTimelineStrip`,
   //: timeline-ticks.js), which the strip always needed anyway.
   function drawTimelineScrubber() {
@@ -481,12 +464,14 @@
     // views render from it. A feed painted from the table or the calendar has
     // scrollTop 0, which is the days ahead, not Today (INBOX 1733).
     paintTimeline();
-    if (mode === "feed") timelineScrollToToday();
+    if (mode === "feed" || mode === "table") timelineScrollToToday();
   }
 
   //: Today's section at the top of the feed's window, the days ahead above it
   //: (INBOX 904 B72); a fresh read and the dock's Today both land here.
   function timelineScrollToToday() {
+    //: A table sorted by another column has no place for Today.
+    if (timelineViewMode() === "table") return timelineSort.key === "when" ? timelineRowElement.tableToToday(timelineSortedRows(timelineVisibleRows()), timelineSort.dir) : null;
     const feed = $("timeline-feed");
     const today = timelineBucketKey(new Date(), feed.dataset.scale || "day");
     const section = feed.querySelector(`.timeline-bucket[data-bucket="${today}"]`) || feed.firstElementChild;
@@ -764,6 +749,11 @@
         timelineStripEnd = null;
         renderTimelineDayStrip();
       }
+      //: A date question: a table sorted by another column goes back to the date.
+      if (timelineViewMode() === "table" && timelineSort.key !== "when") {
+        timelineSort = { key: "when", dir: "desc" };
+        paintTimeline();
+      }
       timelineFocusFirstIn(timelineScrollToToday());
     });
     $("timeline-search").addEventListener("input", debounced(paintTimeline));
@@ -796,5 +786,5 @@
     }
   });
 
-  Object.assign(window, { drawTimelineScrubber, drawTimelineWindow, openTimelineTableDetail, paintTimelineTable, syncTimelineSelectUi, syncTimelineViewSeg, timelineCalendarCall, timelineDensitySpanOf, timelineForgetRows, timelineScrollToToday, timelineTableRow, timelineViewMode, timelineWatchRow });
+  Object.assign(window, { drawTimelineScrubber, drawTimelineWindow, openTimelineTableDetail, paintTimelineTable, syncTimelineSelectUi, syncTimelineViewSeg, timelineCalendarCall, timelineForgetRows, timelineScrollToToday, timelineTableRow, timelineViewMode, timelineWatchRow });
 })();

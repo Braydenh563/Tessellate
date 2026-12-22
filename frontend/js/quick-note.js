@@ -439,7 +439,7 @@
         return;
       }
       const saved = result.saved;
-      announceSavedNote(saved, slots?.due ? await quickNoteReminder(saved.id, slots) : "");
+      announceSavedNote(saved, slots?.due ? await quickNoteReminder(saved.id, slots) : slots?.ask ? ` No reminder was set. ${slots.ask}` : "");
     } catch (error) {
       //: Refused or failed and not held: the words stay in the box (and in
       //: storage, from the last keystroke), with the reason under them.
@@ -741,7 +741,7 @@
       // reload it either. The stale list only caught up whenever something
       // else happened to call loadEntries() next. refreshAfterToolChanges()
       // already calls this with no such guard, for the same reason.
-      loadEntries();
+      refreshEntries([made.id]);
     } catch (error) {
       toast(error.message || voiceLine("failed", "save that note"), true);
     }

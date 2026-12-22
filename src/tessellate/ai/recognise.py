@@ -12,20 +12,16 @@ another), and nothing read a unit at all. Now there is one:
   read from the sentence ("what did I do on Friday" is the Friday before). An
   ambiguous phrase ("2/11", "5 pounds", a month with no tense) gives both
   readings at the same offsets, the likelier with `rank` 0.
-- The date reading `ai/when.py` used to hold lives here unchanged in shape:
-  `resolve`, `parse_reminder_text`, `days_since`, `span`, `find` and `window`
-  keep their signatures, and `when` re-exports them.
-- The "in 20 minutes" offsets `ai/reminder_parser.py` read (`relative_delta`)
-  and the unit and currency names `ai/utilities.py` converts with live here;
-  both modules import them back.
+- `resolve`, `parse_reminder_text`, `days_since`, `span`, `find` and `window` are re-exported by `ai/when.py`.
+- The "in 20 minutes" offsets (`relative_delta`) and the unit and currency names live here;
+  `ai/reminder_parser.py` and `ai/utilities.py` import them back.
 
 The month and weekday tables and the span-of-days reading (`span`, `find`, `window`) live in
 `ai/recognise_windows.py` (K24), holidays in `ai/recognise_holidays.py`; both are imported back here.
 
-No network and no app imports (decision 56; `tests/test_recognise.py` checks
-the imports): currency rates stay in `utilities` with their date. The rule
-`tests/test_one_reader.py` holds: no other file compiles a date-word or unit
-pattern, except `entry/timewords.py`, which reads a saved note's own words.
+No network and no app imports (decision 56; `tests/test_recognise.py` checks them): currency rates stay in
+`utilities` with their date. The rule `tests/test_one_reader.py` holds: no other file compiles a date-word or
+unit pattern, except `entry/timewords.py`, which reads a saved note's own words.
 """
 
 from __future__ import annotations
@@ -36,9 +32,11 @@ from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
-from tessellate.ai.recognise_units import bare_prices as bare_prices, COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS
+from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, SUM_OF_MONEY, bare_prices, sum_of, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS, WRITTEN_SHAPES
 from tessellate.ai.recognise_around import only_window_leftover
+from tessellate.ai.recognise_days import counted_days, dotted_clocks, in_part, parts_alone, said_half
 from tessellate.ai.recognise_holidays import with_holiday_year
+from tessellate.ai.recognise_repeats import repeat_cands
 from tessellate.ai.recognise_windows import (
     _ANCHORED,
     _CALL_LOCALE,
@@ -53,12 +51,10 @@ from tessellate.ai.recognise_windows import (
     _MONTH_RE,
     _NTH_IN_MONTH,
     _NUMBERS,
-    _ORDINAL_N,
     _PARTS,
     _SEASON_START,
     _WEEKDAY,
     _WEEKDAYS,
-    _WEEKDAY_CODES,
     _YEAR_AFTER_MONTH,
     _amount,
     _in_locale,
@@ -424,7 +420,7 @@ def _day(text: str, now: datetime) -> tuple[date | None, str]:
     """The day the phrase names, if it names one, and the text left over."""
     today = now.date()
     for pattern, offset in (
-        (r"\bthe day after tomorrow\b", 2),
+        (r"\bday after tomorrow\b", 2),
         (r"\btomorrow\b", 1),
         (r"\b(?:today|tonight)\b", 0),
     ):
@@ -468,9 +464,9 @@ def _clock(text: str) -> tuple[int, int, str | None] | None:
     eod = _end_of_day(text)
     if eod:
         return eod
-    spoken = _rx("spoken_clock").search(text)
+    spoken = next(filter(None, map(_spoken_clock, _rx("spoken_clock").finditer(text))), None)
     if spoken:
-        return _spoken_clock(spoken)
+        return spoken
     worded = next((m for m in _rx("word_clock").finditer(text) if _word_clock_ok(text, m)), None)
     if worded:
         return _word_clock(worded)
@@ -488,10 +484,10 @@ def _digit_clock(text: str) -> tuple[int, int, str | None] | None:
     """The first "9", "9:30" or "9pm" in the phrase that is a time."""
     for found in _CLOCK.finditer(text):
         hour, minute = int(found.group(1)), int(found.group(2) or 0)
-        meridiem = (found.group(3) or "").replace(".", "") or None
+        meridiem = said_half(found.group(1), found.group(3))
         # A bare number counts only as a time when something says it is one:
         # "at 9", "9:30", "9pm". "in 3 days" has numbers that are not hours.
-        if meridiem is None and found.group(2) is None:
+        if found.group(3) is None and found.group(2) is None:
             before = text[: found.start()]
             #: The last word before the number, not a `\s*$` search, which
             #: backtracks over a long run of spaces (CodeQL).
@@ -510,15 +506,22 @@ _SPOKEN_HOURS = {
 _SPOKEN_MINUTES = {"half": 30, "quarter": 15, "five": 5, "ten": 10, "twenty": 20, "twenty-five": 25, "twenty five": 25}
 
 
+_HALF_LEAD = lazy_compile(r"(?:at|by|around|about) ")
+_HALF_ENDS = lazy_compile(r"\s*(?:$|[,.;!?]|(?:on|today|tomorrow|tonight|this|next|in the|every|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b)")
+
+
 def _spoken_clock(found: re.Match) -> tuple[int, int, str | None] | None:
     """(hour, minute, "am"/"pm"/None) of "half past 4", "a quarter to five",
     "ten past 6pm": the clock as people say it aloud. "To" counts back from
-    the next hour, so "quarter to 5" is 4:45."""
-    minutes, direction, said, meridiem = found.groups()
+    the next hour, so "quarter to 5" is 4:45. "Half eight" is 8:30, when a
+    word before it or the end of the phrase after it says it is a time."""
+    minutes, direction, half, said, meridiem = found.groups()
+    if half and not (meridiem or _HALF_LEAD.match(found.group(0)) or (said != "one" and _HALF_ENDS.match(found.string, found.end()))):
+        return None
     hour = int(said) if said.isdigit() else _SPOKEN_HOURS[said]
     if not 1 <= hour <= 12:
         return None
-    minute = _SPOKEN_MINUTES.get(minutes) or int(minutes)
+    minute = 30 if half else _SPOKEN_MINUTES.get(minutes) or int(minutes)
     if direction == "to":
         minute, hour = 60 - minute, 12 if hour == 1 else hour - 1
     return hour, minute, (meridiem or "").replace(".", "") or None
@@ -571,7 +574,7 @@ def _hour24(hour: int, meridiem: str | None, evening: bool) -> int:
         return hour
     if evening:
         return hour if hour == 12 else hour + 12
-    return hour + 12 if 1 <= hour <= 6 else hour
+    return hour + 12 if 1 <= hour <= 6 and meridiem != "24" else hour
 
 
 _FROM_DAY = lazy_compile(
@@ -629,6 +632,8 @@ def _first_day(text: str, now: datetime) -> tuple[date | None, str]:
     day = _weeks_on_day(weeks, now.date()) if weeks else None
     if day:
         return day, text[: weeks.start()] + " " + text[weeks.end():]
+    for start, end, counted, _part in counted_days(text, now.date()):
+        return counted, text[:start] + " " + text[end:]
     nth = _rx("nth_in_month").search(text)
     day = _nth_in_month(nth, now.date(), "future") if nth else None
     return (day, text[: nth.start()] + " " + text[nth.end():]) if day else _day(text, now)
@@ -691,13 +696,21 @@ def _first_reading(text: str, now: datetime, locale: str | None) -> datetime | N
     return None
 
 
+def _part_hour(clock: tuple, part: str | None) -> int:
+    """The hour a clock means beside a part of the day: "at 5 this morning" is five, "at 7 tonight" nineteen."""
+    hour, _minute, meridiem = clock
+    if part == "morning" and meridiem is None and hour < 12:
+        return hour
+    return _hour24(hour, meridiem, part in ("evening", "night", "tonight"))
+
+
 def _early_clock(day: date | None, clock: tuple, part: str | None, text: str, now: datetime) -> datetime | None:
     """A clock that answers by itself: midnight, or a bare hour with no day,
     which is the next such o'clock."""
     hour, minute, meridiem = clock
     if hour == 24:
         return _midnight(day or now.date(), text, now)
-    hour = _hour24(hour, meridiem, part in ("evening", "night", "tonight"))
+    hour = _part_hour(clock, part)
     if day is None and meridiem is None and hour < 12:
         # "at 9" with no day: the next 9 o'clock, morning or evening.
         #: "every morning at 7" is seven in the morning, never 19:00.
@@ -711,8 +724,7 @@ def _early_clock(day: date | None, clock: tuple, part: str | None, text: str, no
 def _clock_hm(clock: tuple | None, part: str | None) -> tuple:
     if clock is None:
         return (_PARTS[part] if part else 9), 0
-    hour, minute, meridiem = clock
-    return _hour24(hour, meridiem, part in ("evening", "night", "tonight")), minute
+    return _part_hour(clock, part), clock[1]
 
 
 def _settled(day: date | None, clock: tuple | None, part: str | None, text: str, now: datetime) -> datetime:
@@ -729,7 +741,7 @@ def _settled(day: date | None, clock: tuple | None, part: str | None, text: str,
 def resolve(phrase: str, now: datetime, *, locale: str | None = None) -> datetime | None:
     """The instant `phrase` means, on `now`'s clock, or None. `locale` orders
     a numeric date ("2/11"): day first unless it is a month-first locale."""
-    text = " ".join(str(phrase or "").lower().replace(",", " ").split()).strip(" .")
+    text = dotted_clocks(" ".join(str(phrase or "").lower().replace(",", " ").split()).strip(" ."))
     if not text:
         return None
     shortcut = _resolve_shortcut(text, now)
@@ -937,29 +949,15 @@ _SOURCES: dict[str, object] = {
     "at_person": r"(?<![\w.@])@([a-z][\w-]{0,30})",
     "person": r"\b(?:(?i:with|call|ring|meet|email|text|ask|tell|phone|message|thank)|(?:Dr|Mr|Mrs|Ms|Miss|Mx|Prof|Professor)\.?)\s+(?!(?:Dr|Mr|Mrs|Ms|Miss|Mx|Prof|Professor)\b)([A-Z][a-z]+(?: [A-Z][a-z]+)?)\b",
     "place": r"\b(?i:in|to|at|from|near|visit|visiting)\s+(?:the\s+)?([A-Z][\w'-]+(?: [A-Z][\w'-]+){0,2})",
-    "every": lambda: (
-        r"\b(?:every|each)\s+(other\s+)?(?:(\d{1,2}|two|three|four|five|six)\s+)?"
-        r"(day|week|month|year|fortnight|weekday|weekend|morning|afternoon|evening|night|"
-        + "|".join(n for n in _WEEKDAYS if len(n) > 3) + r")s?\b"
-        r"(?:\s+on\s+the\s+(\d{1,2})(?:st|nd|rd|th))?"
-    ),
-    "adverb": r"\b(daily|weekly|monthly|yearly|annually|fortnightly|nightly)\b",
-    #: "the last friday of the month", "every first monday": a weekday's
-    #: place in its month (TIMELINE_PLAN 11 row 8).
     "nth_in_month": _NTH_IN_MONTH,
-    "nth_weekday": lambda: (
-        r"\b(?:(every|each)\s+)?(?:the\s+)?(first|second|third|fourth|last|1st|2nd|3rd|4th)\s+("
-        + "|".join(n for n in _WEEKDAYS if len(n) > 3) + r")(\s+(?:of|in)\s+(?:the|every|each)\s+month)?\b"
-    ),
     #: An early alert: "1 day before", "an hour before", "the day before".
     "alert": (
         r"\b(?:(?:with\s+an?\s+)?(?:alert|warn|notify|ping|remind)(?:\s+me)?\s+)?"
         r"(\d{1,3}|an?|one|two|three|four|five|six|ten|fifteen|twenty|thirty|forty-five|the)\s+"
         r"(min(?:ute)?s?|hours?|hrs?|days?|weeks?)\s+(?:before(?:hand)?|ahead|early)\b"
     ),
-    "plural_day": lambda: r"\b(" + "|".join(n + "s" for n in _WEEKDAYS if len(n) > 3) + r"|weekdays|weekends)\b",
     "clock_after": r"^,?\s?(?:(at|@|by|around)\s?)?" + _CLOCK_SRC + r"(?![\w:])",
-    "part_after": r"^\s(morning|afternoon|evening|night)\b",
+    "part_after": r"^,?\s(?:in the )?(morning|afternoon|evening|night)\b",
     "clock_before": r"(?:(at|by|around)\s)?" + _CLOCK_SRC + r"\s(?:on\s)?$",
     "quarter": r"\bq([1-4])(?:\s(\d{4}))?\b",
     "year": r"\b(in|during|since)\s((?:19|20)\d{2})\b(?![/.-]\d)",
@@ -973,7 +971,7 @@ _SOURCES: dict[str, object] = {
     #: never follows "from" or "between" ("open from ten to five" is a range).
     "spoken_clock": lambda: (
         r"(?:\b(?:at|by|around|about) )?(?<!from )(?<!between )\b(?:an? )?"
-        r"(half|quarter|five|ten|twenty-five|twenty five|twenty|\d{1,2}(?= past)) (past|to) "
+        r"(?:(half|quarter|five|ten|twenty-five|twenty five|twenty|\d{1,2}(?= past)) (past|to)|(half)) "
         rf"(\d{{1,2}}|{'|'.join(_SPOKEN_HOURS)})(?:\s?(am|pm|a\.m\.|p\.m\.))?(?![\w:])"
     ),
     #: Clocks said or written without a colon: "3 o'clock", "at three", "at ten
@@ -1042,10 +1040,9 @@ def _clock_match(found: re.Match, evening: bool = False, *, bare_ok: bool = Fals
     hour, minute, meridiem = found.group(2), found.group(3), found.group(4)
     if hour is None:
         return None
-    meridiem = (meridiem or "").replace(".", "") or None
     if not (found.group(1) or minute or meridiem or bare_ok):
         return None
-    return _hour_from(int(hour), int(minute or 0), meridiem, evening)
+    return _hour_from(int(hour), int(minute or 0), said_half(hour, meridiem), evening)
 
 
 def _bare_hour(clock: re.Match, low: str, end: int) -> bool:
@@ -1208,9 +1205,6 @@ def _pattern_cands(low: str, now: datetime) -> list[tuple]:
         at = _iso(found.group(0), now)
         if at is not None:
             out.append((found.start(), found.end(), "datetime", at, "", 0))
-    for found in _rx("this_part").finditer(low):
-        at = datetime.combine(today, time(_PARTS[found.group(1)]), now.tzinfo)
-        out.append((found.start(), found.end(), "datetime", at, "", 0))
     return out
 
 
@@ -1242,14 +1236,13 @@ def _base_cand(base: tuple, low: str, now: datetime, bare_hours: bool) -> tuple:
     """A day with the clock and part of day around it, as one candidate."""
     start, end, day, rank, part = base[:5]
     said = base[5] if len(base) > 5 else ""
+    after = None if part else _rx("part_after").match(low[end:end + 20])
+    if after:
+        part, end = after.group(1), end + after.end()
     evening = part in ("evening", "night", "tonight")
-    at: time | None = time(_PARTS[part]) if part else None
-    after = _rx("part_after").match(low[end:end + 12])
-    if at is None and after:
-        part, at, end = after.group(1), time(_PARTS[after.group(1)]), end + after.end()
-        evening = part in ("evening", "night")
-    at, end = _clock_trailing(low, end, at, evening, bare_hours)
+    at, end = _clock_trailing(low, end, None, evening, bare_hours)
     at, start = _clock_leading(low, start, at, evening)
+    at = in_part(at, part, low[start:end]) if at else time(_PARTS[part]) if part else None
     if at is None:
         return (start, end, "date", day, said, rank)
     if at == time(0) and "midnight" in low[start:end]:
@@ -1257,12 +1250,23 @@ def _base_cand(base: tuple, low: str, now: datetime, bare_hours: bool) -> tuple:
     return (start, end, "datetime", datetime.combine(day, at, now.tzinfo), said, rank)
 
 
+def _part_cand(low: str, said: tuple) -> tuple:
+    """"in the morning" alone, or with the clock after it ("in the morning at 7")."""
+    start, end, part, usual = said
+    at, end = _clock_trailing(low, end, None, part in ("evening", "night"), False)
+    return start, end, "time", in_part(at, part, low[start:end]) if at else usual, "", 0
+
+
 def _date_cands(raw: str, low: str, now: datetime, locale: str | None, tense: str | None, bare_hours: bool = False) -> list[tuple]:
     out, bases = _phrase_cands(low, now, tense)
     for start, end, readings in _numeric_dates(low, now.date(), locale, tense):
         for rank, (day, said) in enumerate(readings):
             bases.append((start, end, day, rank, None, said))
+    bases += [(m.start(), m.end(), now.date(), 0, m.group(1)) for m in _rx("this_part").finditer(low)]
+    bases += [(start, end, day, 0, part) for start, end, day, part in counted_days(low, now.date(), tense)]
     out += _pattern_cands(low, now)
+    if bare_hours:
+        out += [_part_cand(low, said) for said in parts_alone(low)]
     return out + [_base_cand(base, low, now, bare_hours) for base in bases]
 
 
@@ -1368,90 +1372,6 @@ def _clock_after(low: str, end: int, evening: bool) -> tuple[time, int] | None:
         if at is not None:
             return at, found.end()
     return None
-
-
-def _named_unit_rule(unit: str, interval: int) -> tuple[list[str], str] | None:
-    """The rule and the unit's words for a weekday name, "weekday", "weekend"
-    or a part of the day; None for a plain day, week, month or year."""
-    if unit in _WEEKDAYS:
-        rule = ["FREQ=WEEKLY"] + ([f"INTERVAL={interval}"] if interval > 1 else []) + [f"BYDAY={_WEEKDAY_CODES[_WEEKDAYS[unit]]}"]
-        return rule, _WEEKDAY_NAMES[_WEEKDAYS[unit]]
-    if unit in ("weekday", "weekend"):
-        return ["FREQ=WEEKLY", "BYDAY=" + ("MO,TU,WE,TH,FR" if unit == "weekday" else "SA,SU")], unit
-    if unit in _PARTS:
-        return ["FREQ=DAILY", f"BYHOUR={_PARTS[unit]}", "BYMINUTE=0"], unit
-    return None
-
-
-def _every_rule(other: str | None, count: str | None, unit: str, monthday: str | None) -> tuple[list[str], str]:
-    """The rule and the words for one "every ..." match."""
-    interval = 2 if other else (int(count) if count and count.isdigit() else _WORD_COUNTS.get(count or "", 1))
-    words = "every " + ("other " if other else f"{count} " if count else "")
-    named = _named_unit_rule(unit, interval)
-    if named is not None:
-        return named[0], words + named[1]
-    freq = {"day": "DAILY", "week": "WEEKLY", "fortnight": "WEEKLY", "month": "MONTHLY", "year": "YEARLY"}[unit]
-    interval *= 2 if unit == "fortnight" else 1
-    rule = [f"FREQ={freq}"] + ([f"INTERVAL={interval}"] if interval > 1 else [])
-    if monthday:
-        rule.append(f"BYMONTHDAY={int(monthday)}")
-    return rule, words + unit + ("s" if interval > 1 and not other else "")
-
-
-def _adverb_rule(adverb: str) -> list[str]:
-    """The rule for "daily", "nightly", "weekly", "fortnightly", "monthly", "yearly", "annually"."""
-    freq = {"daily": "DAILY", "nightly": "DAILY", "weekly": "WEEKLY", "fortnightly": "WEEKLY", "monthly": "MONTHLY",
-            "yearly": "YEARLY", "annually": "YEARLY"}[adverb]
-    rule = [f"FREQ={freq}"] + (["INTERVAL=2"] if adverb == "fortnightly" else [])
-    return rule + (["BYHOUR=20", "BYMINUTE=0"] if adverb == "nightly" else [])
-
-
-def _plural_day_rule(name: str) -> tuple[list[str], str]:
-    """The rule and words for "fridays", "weekdays", "weekends"."""
-    if name in ("weekdays", "weekends"):
-        rule = ["FREQ=WEEKLY", "BYDAY=" + ("MO,TU,WE,TH,FR" if name == "weekdays" else "SA,SU")]
-    else:
-        rule = ["FREQ=WEEKLY", f"BYDAY={_WEEKDAY_CODES[_WEEKDAYS[name[:-1]]]}"]
-    return rule, "every " + name[:-1]
-
-
-def _recurrence_cands(low: str) -> list[tuple]:
-    out = []
-
-    def add(start: int, end: int, rule: list[str], words: str) -> None:
-        evening = "BYHOUR=18" in ";".join(rule) or "BYHOUR=20" in ";".join(rule)
-        found = _clock_after(low, end, evening)
-        if found is not None:
-            at, used = found
-            rule = [r for r in rule if not r.startswith(("BYHOUR", "BYMINUTE"))] + [f"BYHOUR={at.hour}", f"BYMINUTE={at.minute}"]
-            end += used
-            words += f" at {_clock_words(at)}"
-        out.append((start, end, "recurrence", ";".join(rule), words, 0))
-
-    for found in _rx("every").finditer(low):
-        rule, words = _every_rule(*found.groups())
-        add(found.start(), found.end(), rule, words)
-    #: "weekly review every friday": with an "every ..." said, "weekly" is
-    #: the thing's name, not a second repeat (Brief 66's sweep).
-    for found in () if out else _rx("adverb").finditer(low):
-        add(found.start(), found.end(), _adverb_rule(found.group(1)), found.group(1))
-    for found in _rx("plural_day").finditer(low):
-        add(found.start(), found.end(), *_plural_day_rule(found.group(1)))
-    _nth_weekday_cands(low, add)
-    return out
-
-
-def _nth_weekday_cands(low: str, add) -> None:  # noqa: ANN001
-    """"The last friday of the month" as a monthly rule. "Last friday" alone
-    is a day gone (a date's reading), so the month or an "every" must be said."""
-    for found in _rx("nth_weekday").finditer(low):
-        every, nth, name, month = found.groups()
-        if not (every or month):
-            continue
-        weekday = _WEEKDAYS[name]
-        n = _ORDINAL_N[nth]
-        words = f"every {nth} {_WEEKDAY_NAMES[weekday]} of the month"
-        add(found.start(), found.end(), ["FREQ=MONTHLY", f"BYDAY={n}{_WEEKDAY_CODES[weekday]}"], words)
 
 
 def _alert_cands(low: str) -> list[tuple]:
@@ -1820,15 +1740,14 @@ def _settle_overlaps(cands: list[tuple]) -> tuple[list[tuple], list[tuple]]:
     """Candidates longest first: those that clash with none taken are kept (a rank-0 reading), and a ranked reading of a taken phrase's exact span is an alternative."""
     taken: list[tuple] = []
     alts: list[tuple] = []
+    held: dict[int, tuple] = {}  # each kept character's candidate: walking `taken` compared every pair of 16,000 numbers
     for cand in cands:
         start, end = cand[0], cand[1]
-        clash = [t for t in taken if start < t[1] and t[0] < end]
-        if not clash:
-            if cand[5] == 0:
-                taken.append(cand)
-            continue
-        same = clash[0]
-        if len(clash) == 1 and (same[0], same[1]) == (start, end) and cand[5] > 0 and (cand[2], cand[3]) != (same[2], same[3]):
+        clash = list({t[0]: t for at in range(start, end) if (t := held.get(at))}.values())
+        if not clash and cand[5] == 0:
+            taken.append(cand)
+            held.update(dict.fromkeys(range(start, end), cand))
+        elif len(clash) == 1 and clash[0][:2] == (start, end) and cand[5] > 0 and cand[2:4] != clash[0][2:4]:
             alts.append(cand)
     return taken, alts
 
@@ -1849,14 +1768,14 @@ def _recognise(
     raw = str(text or "")
     if not raw.strip():
         return []
-    low = _lower(raw)
+    low = dotted_clocks(_lower(raw))
     tense_given = tense
     tense = tense or tense_of(low)
     cands = _date_cands(raw, low, now, locale, tense, bare_hours)
     cands += _time_cands(low)
     cands += _dated_class_cands(low, now, tense_given == "past")
     cands += _anchored_cands(low, now, cands) + _date_range_cands(low, cands) + _month_range_cands(low, now, tense)
-    cands += _relative_cands(low, now, tense) + _recurrence_cands(low) + _alert_cands(low)
+    cands += _relative_cands(low, now, tense) + repeat_cands(low, _clock_after, bare_hours) + _alert_cands(low)
     cands += _duration_cands(low) + _measure_cands(raw, low, locale) + (_count_cands(raw, low) if counts else [])
     cands += _contact_cands(raw, low) + _number_cands(low)
     for phrase, day in (known or {}).items():
@@ -1890,7 +1809,7 @@ def as_of_then(text: str) -> str:
 
 #: Money and scores, for an answer that sums amounts or finds a word a note
 #: says by its shape ("money" by "$40", "rate" by "8/10"; 2026-10-30 sweep).
-_AMOUNT = lazy_compile(r"([$£€¥])\s?(\d[\d,]*(?:\.\d{1,2})?)(k\b)?")
+
 _MONEY = lazy_compile(r"[$£€¥]\s?\d|\b\d[\d,.]*\s?(?:dollars|pounds|euros|quid|bucks|usd|gbp|eur)\b", re.I)
 _SCORE = lazy_compile(r"\b\d+(?:\.\d+)?\s?(?:/\s?(?:5|10|20|100)\b|out of \d+|stars?\b)", re.I)
 
@@ -1899,10 +1818,10 @@ _DEGREES = lazy_compile(r"\b\d+(?:\.\d+)?\s?(?:°\s?[CF]?|degrees|deg)\b|\b\d+(?
 
 
 def says_shape(shape: str, text: str) -> bool:
-    """Whether `text` holds a "money" amount, a "score" ("8/10", "4 stars"), a "temperature" ("175C") or a "schedule" (a recurring habit)."""
+    """Whether `text` holds a "money" amount, a "score" ("8/10"), a "temperature" ("175C"), a `WRITTEN_SHAPES` shape or a "schedule"."""
     if shape == "schedule":
         return recurring_schedule(text)  # "Gym on Monday, Wednesday and Friday at 7am" is a schedule (bt-compcomp-1109 item 11)
-    pattern = {"money": _MONEY, "score": _SCORE, "temperature": _DEGREES}.get(shape)
+    pattern = {"money": _MONEY, "score": _SCORE, "temperature": _DEGREES, **WRITTEN_SHAPES}.get(shape)
     return bool(pattern and pattern.search(text or ""))
 
 
@@ -1927,9 +1846,9 @@ def measures(text: str) -> list[Measure]:
     dimension's base unit, the unit as written, offset). "5 km" and "800 m"
     add up because both are metres here (CHAT_PLAN, placed 2026-10-30).
     Money is a dimension too ("money"), its base unit the currency, so "$86"
-    is (money, 86.0, "$", offset) and "$1.5k" is 1500."""
+    is (money, 86.0, "$", offset), "$1.5k" is 1500 and "£3m" three million."""
     raw = text or ""
-    found = [Measure("money", float(m.group(2).replace(",", "")) * (1000 if m.group(3) else 1), m.group(1), m.start(), m.end()) for m in _AMOUNT.finditer(raw)]
+    found = [Measure("money", sum_of(*m.groups()), m.group(1), m.start(), m.end()) for m in SUM_OF_MONEY.finditer(raw)]
     for m in _rx("quantity").finditer(raw.lower()):
         name, glued, written = m.group(3), not m.group(2), raw[m.start(3):m.end(3)]
         if name in NOT_IN_TEXT or name in CURRENCY_NAMES or (name in GLUED_ONLY and not glued and written not in SPACED_CAPITALS):
@@ -1938,6 +1857,11 @@ def measures(text: str) -> list[Measure]:
         if dimension != "temperature" and raw[m.start() - 1:m.start()] not in ("$", "£", "€", "¥"):
             found.append(Measure(dimension, _figure(m.group(1)) * size, name, m.start(), m.end()))
     return sorted(found, key=lambda x: x[3])
+
+
+def bare_money(text: str) -> list[Measure]:
+    """Money written with no sign ("84.20", audit 1221 C-07): its currency is left unsaid."""
+    return [Measure("money", value, "", start, end) for value, start, end in bare_prices(text)]
 
 
 # --- readers lent to the act modules (decision 46: one reader of date words and units) ---

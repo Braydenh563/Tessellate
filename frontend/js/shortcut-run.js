@@ -31,13 +31,14 @@ function runShortcut(id) {
       if (overlay?.classList.contains("hidden")) openFinder();
       else closeFinder();
     },
-    search: () => {
-      if (prefs.get("activeTab", null) === "chat") {
-        $("chat-input").focus();
-      } else {
-        switchTab("notes");
-        $("note-search").focus();
-      }
+    //: The page's own box where it has one (the graph's highlight), else Notes'. The focus waits for
+    //: the switch: asked before it, the field was still hidden and the caret went nowhere (audit a3).
+    search: async () => {
+      const tab = prefs.get("activeTab", null);
+      if (tab === "chat") return $("chat-input").focus();
+      if (tab === "graph") return $("graph-search").focus();
+      await switchTab("notes");
+      $("note-search").focus();
     },
     //: On a board, "?" is the board's own sheet (INBOX 566); everywhere else
     //: the app's.

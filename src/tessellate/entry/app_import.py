@@ -534,15 +534,15 @@ def _already_here(session, keys: list[str]) -> set[str]:  # noqa: ANN001
 
     from tessellate.core.database import Entry
 
-    #: A sealed note remembers a digest of its key, not the key (`provenance.hidden_path`).
-    hidden = {provenance.hidden_path(key): key for key in keys}
-    wanted = [*keys, *hidden]
     existing: set[str] = set()
-    for at in range(0, len(wanted), 500):
-        stored = session.scalars(
-            select(Entry.source_path).where(Entry.source_path.in_(wanted[at : at + 500]), Entry.is_deleted.is_(False))
-        ).all()
-        existing.update(hidden.get(path, path) for path in stored)
+    live = select(Entry.source_path).where(Entry.is_deleted.is_(False))
+    for at in range(0, len(keys), 500):
+        existing.update(session.scalars(live.where(Entry.source_path.in_(keys[at : at + 500]))).all())
+    #: A sealed note remembers a digest of its key, not the key (`provenance.sealed_path`).
+    hidden = {provenance.hidden_path(key): key for key in keys}
+    for stored in session.scalars(live.where(Entry.source_path.like(f"%{provenance.SEALED_PATH}%"))):
+        if (key := hidden.get(provenance.path_key(stored))) is not None:
+            existing.add(key)
     return existing
 
 

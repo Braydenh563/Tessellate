@@ -239,6 +239,7 @@ def restore_backup(body: RestoreBody, request: Request) -> dict:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         finally:
             deps.reload_db()
+        jobruns.mark_interrupted(restored=True)
     session = deps.get_db().session()
     try:
         manager.log_action(session, "restored", "data", detail=body.name)
@@ -368,6 +369,7 @@ def restore_bundle(request: Request, file: UploadFile = File(...), password: str
                     result = backup_bundle.restore_zip(archive, config.db_path, config.data_dir, _retention(config))
                 finally:
                     deps.reload_db()
+                jobruns.mark_interrupted(restored=True)
         except (backup_bundle.BundleError, ValueError) as exc:
             # BundleError is ValueError: the sentence is the one the module
             # wrote for the person, and the live notebook was not touched.

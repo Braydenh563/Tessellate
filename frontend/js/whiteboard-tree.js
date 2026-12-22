@@ -250,7 +250,7 @@
           wbPushUndo({ action: "note", entryId: node.entry_id, content: original });
           // The card reads its text out of `allEntries`; without this the next
           // render would use the old content and the edit would look discarded.
-          await loadEntries();
+          await refreshEntries([node.entry_id]);
         } catch (err) {
           toast(err.message || voiceLine("failed", "save that"), true);
         }

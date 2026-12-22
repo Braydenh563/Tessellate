@@ -62,9 +62,11 @@ def test_undoing_a_chip_keeps_what_was_learned_after_it(client):
     for _ in range(3):
         _save(client, tags=["one"])
     token = client.post("/adapt/capture/removed", json={"id": "tag:one"}).json()["undo"]
-    for _ in range(3):
-        _save(client, category="Work", tags=["two"])
+    for _ in range(6):  # "two" on 6 of 9 notes: a habit, so it is listed
+        _save(client, category="Work", tags=["one", "two"])
     client.post(f"/adapt/undo/{token}")
+    #: "one" is on every note, so the list shows it with the removal or without: the removal itself must be gone.
+    assert adapt_capture._data(deps.get_config().data_dir)["removed"] == []
     assert _ids(client, "capture") == {"category:Work", "tag:one", "tag:two"}
 
 

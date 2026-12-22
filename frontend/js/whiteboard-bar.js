@@ -178,6 +178,13 @@
     line: "Line", arrow: "Arrow", draw: "Pen stroke", highlighter: "Highlighter stroke",
   };
 
+  function wbCardSpokenName(item) {
+    const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => String(e.id) === String(item.entry_id));
+    //: Plain words, not the note's markdown: a layer row read "**Current Commit..." (INBOX 820).
+    const title = !entry ? "" : entry.is_private ? "Private note" : noteNamePlain(entry.content, 60);
+    return title ? `Note card: ${title}` : "Note card";
+  }
+
   function wbItemSpokenName(kind, item) {
     if (kind === "sketch" && wbIsLinkSketch(item)) {
       const data = wbLinkData(item);
@@ -193,12 +200,7 @@
       const parsed = wbSketchParsedData(item);
       return WB_SHAPE_NAMES[parsed?.shape] || "Drawing";
     }
-    if (kind === "node") {
-      const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => String(e.id) === String(item.entry_id));
-      //: Plain words, not the note's markdown: a layer row read "**Current Commit..." (INBOX 820).
-      const title = entry ? noteNamePlain(entry.content, 60) : "";
-      return title ? `Note card: ${title}` : "Note card";
-    }
+    if (kind === "node") return wbCardSpokenName(item);
     if (item.kind === "image") return wbPictureWords(item.data);
     if (item.kind === "diagram") return wbDiagramWords(item.data?.mermaid || "");
     if (item.kind === "frame") return `Frame: ${wbFrameTitle(item)}`;
@@ -215,9 +217,7 @@
     // Emptied first, so the same words twice (two stickies saying "Idea") are
     // still read twice.
     el.textContent = "";
-    requestAnimationFrame(() => {
-      el.textContent = text;
-    });
+    requestAnimationFrame(() => { el.textContent = text; });
   }
 
   function wbWalkItems(dir) {

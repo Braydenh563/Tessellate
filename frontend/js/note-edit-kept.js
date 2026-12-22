@@ -1,0 +1,136 @@
+// note-edit-kept.js: an unsaved note edit, kept until Save or Cancel and offered back. Moved out of
+// note-edit-panels.js (its size cap), in the same lazy bundle (`notePanels`), before it.
+(() => {
+  //: **An edit survives a reload** (INBOX 648, the owner: "unsaved edits
+  //: survive tab switch, reload and a server restart"; found by the e2e flow
+  //: pass, tests-e2e/specs/notes.spec.js). The Capture box kept its draft on
+  //: this device and the edit form did not: the browser asked before a reload,
+  //: and a Leave (or the desktop window closed, which asks nothing) lost the
+  //: edit for good. Each change is kept here until Save or Cancel, and the
+  //: next start offers it back, once, beside the note it belongs to.
+  const NOTE_EDIT_KEPT = "note-edit-draft";
+
+  //: **A private note's words never rest here** (audit 1222, a2: two seconds into an edit, localStorage held the
+  //: whole text of a note that is sealed on disk). Only its id stays, and the server seals the words under the vault
+  //: key (`held`, /kept-words), at a pause in the typing, or at once (`now`) when the page goes or the app locks.
+  async function holdDraft(key, text) {
+    const body = JSON.stringify({ held: { [key]: text } });
+    //: `keepalive` outlives the page, for a body under the browser's 64 KB.
+    const init = { method: "PUT", body, silent: true, readOnly: true, ownsAuthErrors: true, keepalive: new Blob([body]).size < 6e4 };
+    //: Asked from outside its space: the page going away shuts the private ones, and a request from inside one was refused (423).
+    if (!key.endsWith(":new")) init.headers = { "X-Workspace-ID": SPACE_ALL };
+    return api("/kept-words", init).then((response) => response.ok, () => false);
+  }
+
+  //: The held draft: null when there is none, undefined when it could not be asked for.
+  async function heldDraft(key) {
+    const kept = await apiJson("/kept-words", { silent: true, ownsAuthErrors: true }).catch(() => null);
+    if (!kept) return undefined;
+    return kept.held?.[key] ? JSON.parse(kept.held[key]) : null;
+  }
+
+  function keepNoteEditLocally(draft, now = false) {
+    clearTimeout(keptEdit.timer);
+    keptEdit.timer = 0;
+    const kept = { ...draft, at: Date.now() };
+    if (!draft.private) return prefs.setJSON(NOTE_EDIT_KEPT, kept);
+    prefs.setJSON(NOTE_EDIT_KEPT, { id: draft.id, sealed: true });
+    const hold = () => ((keptEdit.timer = 0), holdDraft(`note:${draft.id}`, JSON.stringify(kept)));
+    if (now) return hold();
+    keptEdit.timer = setTimeout(hold, 800);
+  }
+  window.addEventListener("pagehide", () => keptEdit.timer && noteFormDraft && keepNoteEditLocally(noteFormDraft, true), true);
+
+  function forgetNoteEditLocally() {
+    clearTimeout(keptEdit.timer);
+    keptEdit.timer = 0;
+    const kept = prefs.json(NOTE_EDIT_KEPT, {});
+    if (kept.sealed) holdDraft(`note:${kept.id}`, "");
+    prefs.remove(NOTE_EDIT_KEPT);
+  }
+
+  //: Run once, when this file arrives (preloaded three seconds after start); a kept edit equal to the note goes quietly.
+  //: **Only a note that is gone, or already equal, lets the copy go.** A server that restarted answers the first
+  //: requests with 401 until sign-in, and this runs three seconds after start: that failed read once counted as
+  //: "no such note" and threw the kept edit away (tests-e2e/specs/draft-recovery.spec.js). A locked or unreachable
+  //: server keeps the copy; a lock waits for the unlock, which runs `startApp` again.
+  const keptEdit = { awaitsUnlock: false, timer: 0 };
+  //: `startApp` (dashboard-activity.js, its one owner) says `app-started` when it ends, so no second override of it is needed here.
+  window.addEventListener("app-started", () => {
+    if (keptEdit.awaitsUnlock) {
+      keptEdit.awaitsUnlock = false;
+      offerKeptNoteEdit();
+    }
+  });
+
+  async function offerKeptNoteEdit() {
+    let kept = prefs.json(NOTE_EDIT_KEPT, {});
+    if (!Number.isInteger(kept.id) || appState.get("note") !== null) return;
+    let note = null;
+    try {
+      note = await apiJson(`/entries/${kept.id}`, { silent: true });
+    } catch (error) {
+      if (error.isLockout) keptEdit.awaitsUnlock = true;
+      if (error.isLockout || error.status !== 404) return;
+    }
+    if (kept.sealed) {
+      const held = await heldDraft(`note:${kept.id}`);
+      if (held === null) forgetNoteEditLocally();
+      if (!held) return;
+      kept = held;
+    } else if (note?.is_private && (await holdDraft(`note:${kept.id}`, JSON.stringify({ ...kept, private: true })))) {
+      //: A plain copy from before the seal.
+      kept.private = true;
+      prefs.setJSON(NOTE_EDIT_KEPT, { id: kept.id, sealed: true });
+    }
+    const keptText = withTitle(String(kept.content || "").trim(), kept.title);
+    //: The form holds a typed note's block aside, so a kept body is the note's
+    //: text after its block.
+    if (!note || keptText === note.content || (note.content.startsWith("---") && note.content.endsWith(`\n${keptText}`))) {
+      forgetNoteEditLocally();
+      return;
+    }
+    const name = kept.private ? "a private note" : kept.title || noteNamePlain(note.content, 40) || "a note";
+    toastAction(`Your unsaved changes to “${name}” were kept.`, "Open them", async () => {
+      await switchTab("notes");
+      showNotesSection("browse");
+      if (!(await openNoteEditor(kept.id))) return;
+      //: After the open, which clears any draft for a different note.
+      noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category, private: kept.private };
+      keepNoteEditLocally(noteFormDraft);
+      entryItem.live = null; // the one redraw that must build the form again, from the draft
+      renderEntries();
+    });
+  }
+  offerKeptNoteEdit();
+
+  //: A kept edit comes back when its note's form opens (L-general-461); only Save, Cancel or Discard drop it.
+  function restoreKeptNoteEdit(entry, discard) {
+    if (noteFormDraft && noteFormDraft.id === entry.id) return noteFormDraft;
+    const kept = prefs.json(NOTE_EDIT_KEPT, {});
+    if (kept.sealed && kept.id === entry.id) return void restoreHeldNoteEdit(entry, discard);
+    const text = withTitle(String(kept.content || "").trim(), kept.title);
+    if (kept.id !== entry.id || text === entry.content || (entry.content.startsWith("---") && entry.content.endsWith(`\n${text}`))) return null;
+    noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category, private: entry.is_private };
+    toastAction("Your unsaved changes to this note were restored.", "Discard them", discard);
+    return noteFormDraft;
+  }
+
+  //: A private note's kept words come from the server: the form is up with the saved text meanwhile, and is drawn
+  //: again from the draft unless something was typed first.
+  async function restoreHeldNoteEdit(entry, discard) {
+    const kept = await heldDraft(`note:${entry.id}`);
+    if (!kept || noteFormDirty || noteFormDraft || appState.get("note") !== entry.id) return;
+    noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category, private: true };
+    entryItem.live = null; // drawn again from the draft
+    renderEntries();
+    toastAction("Your unsaved changes to this note were restored.", "Discard them", discard);
+  }
+
+  //: The lock's: what was typed in a private note's form since the last pause goes to its sealed draft.
+  async function sealOpenNoteEdit() {
+    if (noteFormDraft?.private && noteFormDirty) await keepNoteEditLocally(noteFormDraft, true);
+  }
+
+  Object.assign(window, { sealOpenNoteEdit, holdDraft, heldDraft, keepNoteEditLocally, forgetNoteEditLocally, offerKeptNoteEdit, restoreKeptNoteEdit });
+})();

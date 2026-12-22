@@ -373,7 +373,8 @@
         );
       }
       toast(`Saved ${nounCount(result.notes.length, "note")}.`);
-      await loadEntries();
+      //: A link can end at a note already here ("existing:12"), whose own list of links it joins.
+      await refreshEntries([...madeIds, ...links.map((l) => Number(l.target_ref.split(":")[1]))]);
     } catch (error) {
       status.classList.add("error");
       status.textContent = error.message;
@@ -591,7 +592,7 @@
     }
     const make = () => apiJson("/entries", { method: "POST", body: JSON.stringify({ content, defer_filing: true }) });
     try {
-      const created = await make();
+      let created = await make();
       pushUndo(
         "Recorded a thought",
         async () => {
@@ -599,8 +600,8 @@
           await refreshEntries([created.id]);
         },
         async () => {
-          await make();
-          await loadEntries();
+          created = await make();
+          await refreshEntries([created.id]);
         }
       );
       await refreshEntries([created.id]);

@@ -138,7 +138,9 @@ def test_the_board_and_the_settings_button_go_through_the_dialog():
     """Source text: a board export and the Settings button need the drawn app."""
     board = frontend_text("whiteboard-export.js")
     run = board[board.index("async function wbExportBoardFolder(") :][:2500]
-    assert "askPrivateExport(" in run and 'form.append("leave_private"' in run
+    assert 'form.append("leave_private"' in run
+    for name in ("async function wbCopyAsImage(", "async function wbCopyAsSvg(", "const send = async (chosen)"):
+        assert "withPrivateCards(" in board[board.index(name) :][:900], name
     assert 'downloadExport("folder")' in frontend_text("settings-controls.js")
 
 
@@ -167,3 +169,73 @@ def test_leaving_them_out_needs_no_unlock():
 def test_the_count_is_asked_for_the_kind_being_written():
     said = run_dialog('downloadExport("csv")', count=0)
     assert said["calls"] == ["/export/private?kind=csv"]
+
+
+# --- a board's pictures and text files (item 5 of the second review) -----------
+
+
+def _cards(*, answer, private_on_board=True, scope="whole") -> dict:
+    source = frontend_text("skills.js")
+    cards = [{"id": 1, "entry_id": 7}, {"id": 2, "entry_id": 8 if private_on_board else 9}]
+    script = f"""
+const said = {{ asked: 0, left: "not drawn" }};
+const wbFmtState = {{}};
+const wbState = {{ nodes: {json.dumps(cards)} }};
+const allEntries = [{{ id: 7 }}, {{ id: 8, is_private: true }}, {{ id: 9 }}];
+const wbSelectedKeys = () => new Set();
+const wbMultiKey = (kind, id) => `${{kind}}:${{id}}`;
+async function askPrivateExport() {{ said.asked += 1; return {json.dumps(answer)}; }}
+{_function(source, "withPrivateCards")}
+withPrivateCards({json.dumps(scope)}, () => {{ said.left = [...(wbFmtState.leaveOut ?? [])]; }})
+  .then(() => {{ said.after = wbFmtState.leaveOut ?? null; process.stdout.write(JSON.stringify(said)); }});
+"""
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+    return json.loads(done.stdout)
+
+
+@needs_node
+def test_a_board_with_a_private_card_asks_before_drawing():
+    assert _cards(answer=None) == {"asked": 1, "left": "not drawn", "after": None}
+    assert _cards(answer={"leave": True}) == {"asked": 1, "left": [8], "after": None}
+    assert _cards(answer={"leave": False})["left"] == []
+
+
+@needs_node
+def test_a_board_with_no_private_card_asks_nothing():
+    assert _cards(answer=None, private_on_board=False)["asked"] == 0
+    assert _cards(answer=None, scope="selection")["asked"] == 0
+
+
+def test_the_dialog_asks_for_every_format_that_writes_card_titles():
+    board = frontend_text("whiteboard-export.js")
+    send = board[board.index("const send = async (chosen)") :][:700]
+    assert "chosen.map && chosen.drawsCards === false ? chosen.run(where) : withPrivateCards(" in send
+    #: draw.io, outline and Mermaid draw no picture but write titles: none is exempt by name.
+    assert "drawio" not in send
+
+
+@needs_node
+def test_a_left_out_card_is_not_named_in_a_text_format():
+    source = frontend_text("whiteboard-interchange.js")
+    #: Indented inside its module, which `_function` does not read.
+    card_title = source[source.index("function wbCardTitleForExport(") :]
+    card_title = card_title[: card_title.index("\n}\n") + 3]
+    script = f"""
+const wbFmtState = {{ leaveOut: new Set([8]) }};
+const allEntries = [{{ id: 7, content: "Seven" }}, {{ id: 8, content: "Secret plan" }}];
+const noteNamePlain = (words) => words;
+{card_title}
+process.stdout.write(JSON.stringify([7, 8].map((id) => wbCardTitleForExport({{ entry_id: id }}))));
+"""
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+    assert json.loads(done.stdout) == ["Seven", "Private note"]
+
+
+def test_a_binned_private_card_keeps_no_copied_name(client, session):
+    from tessellate.api import wb_tree
+    from tessellate.core.database import Entry
+
+    entry = Entry(content="x", is_private=True, is_deleted=True)
+    session.add(entry)
+    session.commit()
+    assert wb_tree._note_reference_label(session, entry.id, "Secret plan") == "Private note"

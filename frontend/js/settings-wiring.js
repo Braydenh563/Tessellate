@@ -238,7 +238,12 @@ const lockSeen = { shown: !$("lock-overlay").classList.contains("hidden") };
 //: an open app) is up: the toast box hides under it (01-forms-settings.css). A class,
 //: not a `body:has()` rule, which restyles the page on every change (test_css_body_has).
 //: The window title is bare while that class is on, so it repaints with it (L-ui-modernisation-433).
-lockSeen.quiet = () => (document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt"), paintTitle());
+//: The shell behind it is inert as well: a screen reader read out the page under the lock (a3), and Tab reached it.
+lockSeen.quiet = () => {
+  const behind = document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt") && !$("lock-overlay").classList.contains("lock-leaving");
+  for (const el of document.querySelectorAll("body > :is(.skip-links, header, main, footer, #captions-dock, #phone-tab-dock, #obj-tray)")) el.inert = behind;
+  paintTitle();
+};
 lockSeen.quiet();
 new MutationObserver(() => {
   lockSeen.quiet();
@@ -889,7 +894,7 @@ function activeOverlay() {
 
 const DEFAULT_SHORTCUTS = {
   palette: { keys: "Ctrl+K", label: "Open the command palette" },
-  search: { keys: "/", label: "Jump to search (or the chat box on Chat)" },
+  search: { keys: "/", label: "Jump to search (on Graph and Chat, their own box)" },
   // Asked for directly: "add a ctrl+f or equivalent text search... make
   // the find feature available on all tabs." Rebindable like every other
   // chorded shortcut here, which also means it is discoverable in the

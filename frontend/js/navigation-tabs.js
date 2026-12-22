@@ -1,6 +1,17 @@
 // navigation-tabs.js: tab switching and skeletons, out of navigation.js (L-world-class-914 size cap).
 // Classic script, loaded right after navigation.js, so top-level order is unchanged.
 
+//: The one wait with no shape to draw (DESIGN.md, "Loading, one family"): the ring and what is coming, centred in
+//: the area it stands in, after a beat so a fast load never flashes it. A list with a known shape uses showSkeletons.
+function loadingLine(label, tag = "p") {
+  const el = document.createElement(tag);
+  el.className = "loading-line";
+  el.setAttribute("role", "status");
+  //: Words a task after insertion: a live region announces a change, not a node born full (1374).
+  setTimeout(() => setLabel(el, `ph:spin ${label}`), 0);
+  return el;
+}
+
 //: **The arriving page takes focus after the frame** (L-general-1107, 1111: `focus()` settles style and layout, and inside
 //: `switchTab` that was the whole arriving page, 49 + 22ms at 4x on a Notes jump from Tasks): checked then, since a field
 //: focused meanwhile keeps it and a tab left meanwhile is not pulled back.
@@ -424,23 +435,23 @@ function resetNavigationForNewSession() {
 resetNavigationForNewSession();
 
 function resetNavigationToDefaults() {
-  for (const key of NAVIGATION_KEYS) prefs.remove(key);
-  // The Library's switcher keeps its state in the DOM (which button carries
-  // `.active`), not in storage, so clearing a key cannot reach it. Clicking
-  // its default button reuses the real handler, which also shows the right
-  // section, stops the gallery poll and lands the whiteboard view correctly.
-  // A second copy of that logic here is exactly the shape this codebase keeps
-  // getting bitten by.
+  //: Every tab but the one on screen, which is what was locked (audit b2).
+  const here = document.body.dataset.tab;
+  if (here !== "notes") for (const key of NAVIGATION_KEYS) prefs.remove(key);
+  //: Not a visit: recorded, it rewrote the address the unlock reopens.
+  const walking = tabHistory.navigating;
+  tabHistory.navigating = true;
+  // The Library's switcher keeps its state in the DOM, not in storage, so
+  // click its default button: the real handler shows the right section.
   const allTab = document.querySelector(
     '#library-subtabs button[data-target="library-view-documents"]'
   );
-  if (allTab && !allTab.classList.contains("active")) allTab.click();
-  // If the Notes strip is already built, put it back on its front page now;
-  // on a cold load it has not been built yet and will read the cleared key.
-  //: `getElementById`, not `$`: `$` would build the Notes pane before it exists on every unlock (audit 1030 Y5).
-  if (document.getElementById("notes-subtabs")?.dataset.ready) {
+  if (here !== "library" && allTab && !allTab.classList.contains("active")) allTab.click();
+  //: `getElementById`, not `$`: `$` would build the Notes pane on every unlock (audit 1030 Y5).
+  if (here !== "notes" && document.getElementById("notes-subtabs")?.dataset.ready) {
     showNotesSection("browse");
   }
+  tabHistory.navigating = walking;
 }
 
 function activeNotesSection() {

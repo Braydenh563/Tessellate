@@ -10,9 +10,11 @@ import pytest
 from sqlalchemy import select
 
 from tessellate.core import deps, vault
+from tessellate.entry import manager_wiki, private_tags
 from tessellate.core.database import Entry
 
 WORDS = "zanzibar"
+NAME = f"5-{WORDS}-is-where.md"
 FILE = f"---\nprivate: true\ncreated: 2020-01-01T00:00:00\n---\n\n{WORDS} is where the money is\n"
 
 
@@ -72,14 +74,30 @@ def test_an_app_import_of_a_sealed_note_keeps_no_words(session):
     assert provenance.hidden_path(entry.source_path) == entry.source_path
 
 
-def test_notes_sealed_before_this_lose_their_names_at_start(session):
-    from tessellate.entry import private_tags
+@pytest.mark.parametrize("private_first", [True, False])
+def test_the_path_comes_back_when_a_note_is_readable_again(client, session, private_first):
+    _upload(client, text=FILE if private_first else FILE.replace("private: true\n", ""))
+    entry_id = session.scalars(select(Entry.id)).all()[0]
+    if not private_first:
+        client.post(f"/entries/{entry_id}/privacy", json={"private": True})
+    assert not [p for p in _paths(session) if WORDS in p], _paths(session)
+    client.post(f"/entries/{entry_id}/privacy", json={"private": False})
+    assert _paths(session) == [NAME]
+    session.expire_all()
+    assert manager_wiki.find_by_wiki_name(session, NAME.removesuffix(".md")).id == entry_id
 
-    session.add(Entry(content="x", is_private=True, source_path=f"{WORDS}.md"))
+
+def test_notes_sealed_before_this_keep_their_names_sealed_at_the_first_unlock(client, session):
+    made = client.post("/entries", json={"content": "x"}).json()
+    client.post(f"/entries/{made['id']}/privacy", json={"private": True})
+    session.expire_all()
+    session.get(Entry, made["id"]).source_path = f"Plans/{WORDS}.md"
     session.commit()
-    assert private_tags.hide_sealed_paths(session) == 1
-    assert not [p for p in _paths(session) if WORDS in p]
-    assert private_tags.hide_sealed_paths(session) == 0
+    private_tags.seal_legacy(session)
+    assert not [p for p in _paths(session) if WORDS in p], _paths(session)
+    private_tags.seal_legacy(session)
+    client.post(f"/entries/{made['id']}/privacy", json={"private": False})
+    assert _paths(session) == [f"Plans/{WORDS}.md"]
 
 
 def _wait_for(caplog, words):

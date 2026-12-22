@@ -199,11 +199,15 @@
   #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions) + p {
     padding-inline-end: var(--target-min);
   }
-  /* The jump row follows the collapsed dock on a pane with worded actions (Models: "Expand all", 99px at
-     390, wider in a wide font), and its first line sat under them: the "Suggested downloads" tab was
-     covered by them (touch sweep, CI). Three targets of room is the word, its icon and the ring. */
-  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions) + .pane-tabs-bar {
-    padding-inline-end: calc(var(--target-min) * 3);
+  /* A pane with a jump row keeps the actions on their own line above it. The row is one opaque sticky strip, so
+     anything laid over its end was painted out and could not be pressed ("Expand all" and "Pop out", touch sweep). */
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions):has(+ .pane-tabs-bar) {
+    height: auto;
+  }
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(+ .pane-tabs-bar) > .dock-actions {
+    position: static;
+    margin-inline-start: auto;
+    padding-block: var(--ring-room);
   }
 }
 
@@ -1007,6 +1011,11 @@
 #settings-modal #privacy-your-data .linklike {
   display: inline;
   min-height: 0;
+}
+/* A finger needs the whole target, so on touch the sentence's lines open up to it and the two never overlap. */
+@media (pointer: coarse) {
+  #settings-modal #privacy-your-data { line-height: var(--target-min); }
+  #settings-modal #privacy-your-data .linklike { min-height: var(--target-min); }
 }
 /* What a model is, in words: only a package's own names are code. */
 #settings-modal #settings-searchindex .extras-meta {

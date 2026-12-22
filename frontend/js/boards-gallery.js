@@ -387,7 +387,7 @@ function drawLibraryBoardsGallery(listed) {
             await addBoardToNote(board);
           }),
           appLinkMenuItem(board.type === "map" ? "map" : "board", board.id),
-          makeMenuItem("ph:trash Delete", "Delete this board", () => drawLibraryBoardsGallery.del(board)),
+          makeMenuItem("ph:trash Move to bin", "Move this board to the bin", () => drawLibraryBoardsGallery.del(board)),
         //: Six rows is past the ceiling (DESIGN.md): what you do to it, its
         //: address, and the row that ends it.
         ].map((item) => ({ ...item, group: /Copy app link/.test(item.label) ? "copy" : /Delete/.test(item.label) ? "end" : "act" })),

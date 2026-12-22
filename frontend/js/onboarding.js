@@ -10,12 +10,13 @@
   // real one. `maybeShowOnboarding` stays in onboarding-gate.js, because it decides whether to open the card.
 
   //: **True with no model** (L-general-71 measured the old once-a-model-is-on filing claim false): notes are
-  //: filed by their words, and a model only adds to that. "Out of the box", not "ever" (2026-09-21): web search and
-  //: the update check can reach the internet, and both are off by default (`core/config.py`).
+  //: filed by their words, and a model only adds to that. The lock screen's list of what goes online (audit c3,
+  //: 1222): web search and the update check are off by default (`core/config.py`); a model is downloaded only
+  //: where the install does not already carry it.
   const WELCOME = {
     //: The setup screen before this one already said Welcome to Tessellate (2026-12-22).
     title: "Your notebook is ready",
-    text: "It files your notes by their words and finds them again when you ask. Your notes stay on this computer. Web search and the update check can reach the internet, and both stay off until you turn them on.",
+    text: "It files your notes by their words and finds them again when you ask. Your notes stay on this computer. Only model downloads, web search and the update check use the internet. Web search and the update check stay off until you turn them on.",
   };
   const onboardingRun = { token: 0 };
 

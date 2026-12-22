@@ -21,11 +21,12 @@ MORE: dict[str, tuple[tuple[str, str, str], ...]] = {
         ("Welcome. The notebook holds no entries; the first will begin its record.", "f", ""), ("Welcome. Please add a first note whenever you are ready.", "f", ""),
         ("Welcome. A notebook with no notes yet, and every page ahead of us.", "p", ""), ("Fresh binding, blank pages. Write the first line.", "p", ""),
     ),
+    #: No verb here takes the count as its subject: "There are 1 reminder due today" (audit 1222).
     "w_due": (
-        ("{due} are due today.", "w", ""), ("There are {due} due today.", "w", ""), ("{due} due today, so you know.", "w", ""), ("Heads up, {due} due today.", "w", ""),
+        ("You have {due} due today.", "w", ""), ("You have {due} to see to today.", "w", ""), ("{due} due today, so you know.", "w", ""), ("Heads up, {due} due today.", "w", ""),
         ("{due}, today.", "t", ""), ("Today: {due}.", "t", ""), ("Due: {due}.", "t", ""),
-        ("There are {due} falling due today.", "f", ""), ("Today you have {due} to attend to.", "f", ""), ("{due} require attention today.", "f", ""),
-        ("Today's page lists {due}.", "p", ""), ("{due} have their eye on today.", "p", ""),
+        ("Falling due today: {due}.", "f", ""), ("Today you have {due} to attend to.", "f", ""), ("For your attention today: {due}.", "f", ""),
+        ("Today's page lists {due}.", "p", ""), ("Today has its eye on {due}.", "p", ""),
     ),
     "w_last": (
         ("The last thing you wrote was {last}.", "w", ""), ("You wrote {last} most recently.", "w", ""), ("Latest note on the shelf: {last}.", "w", ""), ("Your newest note is {last}.", "w", ""),

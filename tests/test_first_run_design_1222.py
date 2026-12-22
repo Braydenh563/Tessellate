@@ -19,7 +19,7 @@ def test_setup_names_both_fields_in_labels_that_stay():
     for field, words in (("lock-password", "Choose a password"), ("lock-password-confirm", "Type it again")):
         assert re.search(rf'<label class="stacked-label[^"]*" for="{field}">{words}</label>', CARD), field
     #: The label is the name: an aria-label saying other words would hide it (WCAG 2.5.3).
-    assert '$("lock-password").removeAttribute("aria-label")' in frontend_text("app.js")
+    assert 'if (setupMode) Object.assign($("lock-password"), { ariaLabel: null, placeholder: "" });' in frontend_text("app.js")
     css = (ROOT / "frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
     assert '.lock-overlay:not([data-mode="setup"]) .lock-label {' in css
 

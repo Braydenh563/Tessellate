@@ -18,6 +18,7 @@ from urllib.parse import urlparse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import crypto
 from tessellate.core.database import Document, Recording
 
 #: What the document importer (markitdown) takes beyond plain text and markdown.
@@ -83,6 +84,33 @@ def hidden_path(path: str | None) -> str:
         return path
     digest = hashlib.sha256(path.encode("utf-8")).hexdigest()[:32]
     return f"{app + ':' if sep and app in APP_LABELS else ''}{SEALED_PATH}{digest}"
+
+
+def sealed_path(path: str | None, key: bytes) -> str:
+    """`hidden_path` with the name itself encrypted after the digest, so making the
+    note readable again (`opened_path`) gives `[[wiki links]]` their name back."""
+    path = path or ""
+    hidden = hidden_path(path)
+    return hidden if hidden == path else f"{hidden}:{crypto.encrypt(key, path)}"
+
+
+def path_key(stored: str | None) -> str:
+    """What two paths are compared by: a sealed one without its encrypted name."""
+    stored = stored or ""
+    at = stored.find(SEALED_PATH)
+    return stored if at < 0 else stored[: at + len(SEALED_PATH) + 32]
+
+
+def opened_path(stored: str | None, key: bytes) -> str:
+    """The path as it was before sealing; `stored` when it holds no name to open."""
+    stored = stored or ""
+    token = stored[len(path_key(stored)) + 1 :]
+    if SEALED_PATH not in stored or not token:
+        return stored
+    try:
+        return crypto.decrypt(key, token)
+    except crypto.DecryptionError:
+        return stored
 
 
 def source_kind(

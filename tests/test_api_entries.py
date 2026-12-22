@@ -3,6 +3,9 @@ missing-entry 404, the frontend mount, and validation."""
 
 from __future__ import annotations
 
+import io
+import zipfile
+
 from tests._css_paths import CSS_FILES
 
 
@@ -39,17 +42,17 @@ def test_export_a_note_with_no_title_names_the_file_and_adds_no_heading(client):
     created = client.post("/entries", json={"content": "Buy milk and eggs."}).json()
     response = client.get(f"/entries/{created['id']}/export.md")
     assert response.status_code == 200
-    assert response.text == "Buy milk and eggs."
+    assert response.text.split("---\n\n", 1)[1] == "Buy milk and eggs.\n"
     assert 'filename="Buy-milk-and-eggs.md"' in response.headers["content-disposition"]
     long = client.post("/entries", json={"content": "Played nine holes after work and the weather held up well the whole time\n\nScored 92."}).json()
     text = client.get(f"/entries/{long['id']}/export.md").text
-    assert text.count("Played nine holes") == 1 and not text.startswith("#")
+    assert text.count("Played nine holes") == 1 and "\n#" not in text
 
 
 def test_export_a_note_that_already_has_a_heading_does_not_double_it(client):
     created = client.post("/entries", json={"content": "# Recipe\n\nFlour, water."}).json()
     response = client.get(f"/entries/{created['id']}/export.md")
-    assert response.text == "# Recipe\n\nFlour, water."
+    assert response.text.split("---\n\n", 1)[1] == "# Recipe\n\nFlour, water.\n"
 
 
 def test_export_filename_cannot_be_steered_by_note_content(client):
@@ -225,3 +228,12 @@ def test_the_same_two_limits_hold_on_an_edit(client):
     edited = client.put(f"/entries/{note['id']}", json={"tags": ["y" * 50_000, "ok"]})
     assert edited.status_code == 200, edited.text
     assert [len(tag) for tag in edited.json()["tags"]] == [60, 2]
+
+
+def test_one_notes_download_keeps_its_tags_date_and_category(client):
+    """It was the body alone, while the same note in the whole-notebook export kept all three."""
+    made = client.post("/entries", json={"content": "# Harbor project\n\nTides.", "tags": ["work", "harbor"]}).json()
+    text = client.get(f"/entries/{made['id']}/export.md").text
+    assert text.startswith("---\ncategory: ") and "\ncreated: " in text and "\ntags: [work, harbor]\n" in text
+    archive = zipfile.ZipFile(io.BytesIO(client.get("/export/markdown").content))
+    assert [archive.read(name).decode() for name in archive.namelist()] == [text]

@@ -188,13 +188,13 @@ HELP_TOPICS: list[dict] = [
             "each field, then Add. Quick set adds your usual times. Overdue has Triage: keep, drop or reschedule each or all "
             "(Undo restores). Ticking off a reminder from a note asks how it went and adds that line "
             "(Skip adds nothing). One naming a person or topic your notes know offers Brief "
-            "on its toast when it fires: promises, then their last notes. Set a priority, snooze, edit inline, or make one recurring: "
-            '"every weekday", "every 2 weeks", "the last Friday of the month", '
-            'with an early alert like "1 day before". '
+            "on its toast: promises, then their last notes. Set a priority, snooze, edit inline, or make one recurring: "
+            '"every weekday", "every Monday and Thursday", "the 15th of every month", "the last Friday of the month", '
+            'with an early alert like "1 day before". Unclear times are asked about. '
             'Date and time read "next friday". '
             'Or say "call mum tomorrow evening" in a note and '
-            'let the AI schedule it. The chat reads "remind me two hours before '
-            'midnight" on your own clock. Notifications fire on the minute '
+            'let the AI schedule it. The chat sets two from "call mum tomorrow at 9 and pay rent on Friday at 5pm", answers "when is my dentist reminder?" '
+            'and does "push the dentist reminder back a day". Notifications fire on the minute '
             "while a tab is open, with Done and Snooze "
             "on them; the desktop app notifies with its window closed. If off, "
             "the list and Settings, General have Allow or the steps. "
@@ -202,11 +202,9 @@ HELP_TOPICS: list[dict] = [
             "menu too (and in a document, the / menu's Remind me about this), and its row opens what it is about; "
             "right-click a row, or hold it on a phone, for its ⋯ menu. "
             "Select words in a note and Set a reminder in the selection menu "
-            "reads a reminder out of them, linked to that note. Tell "
-            'the chat you need to do something on a day ("I need to call the '
-            'dentist on Friday") and a Make this a reminder chip appears under '
-            "the reply; nothing is made until you press it, and a question or "
-            "something already done gets none."
+            'reads a reminder out of them. Tell the chat "I need to call the '
+            'dentist on Friday" and a Make this a reminder chip appears under '
+            "the reply; nothing is made until you press it."
         ),
         "badge": {"label": "Reminders", "tab": "reminders"},
     },
@@ -229,7 +227,7 @@ HELP_TOPICS: list[dict] = [
             "and widgets. Widgets include reminders, recent notes, stats, your streak, "
             "Most opened this month, Filings to check and Cards due (off until you add it). The Digest widget is your day "
             "with no AI: what is due, open questions, what changed since "
-            "yesterday and topics gone quiet, each line a count or a quote that "
+            "yesterday, a number you keep at a new low or high, and topics gone quiet. Each line is a count or a quote that "
             "opens its note. With a model running and Save power off, it rewords the counted lines once the page has shown, and only where every number and link stays the same; quotes are never reworded. The Digest's week, on request, is written by Atlas or, with no model, composed from your notes: what you made, edited and binned, what is overdue and coming. Customise, beside the search box, has Edit "
             "layout and Widgets to show, hide and rearrange them; the layout is "
             "remembered per user."
@@ -547,7 +545,7 @@ HELP_TOPICS: list[dict] = [
             "above the list finds one), and on a Mac "
             "Cmd works in place of Ctrl. Everywhere: Ctrl+K "
             "the command palette, Ctrl+P find anything, Ctrl+F find on this "
-            "page (in a note you are editing, that note), / jump to search (the chat box on Chat), Ctrl+Z undo, "
+            "page (in a note you are editing, that note), / jump to search (Chat, Graph: own box), Ctrl+Z undo, "
             "Ctrl+Shift+Z redo (on a phone, More then Commands opens the "
             "palette), Alt+Left and Alt+Right back and forward, F2 rename the item you are on, a double-click "
             "on Notes or Library in the top bar back to its first sub-tab, Ctrl+, "
@@ -555,9 +553,9 @@ HELP_TOPICS: list[dict] = [
             "companion, Ctrl+R or F5 reload, Ctrl+Alt+R reload clearing "
             "cached files. Make: Ctrl+Shift+N a new note, Alt+N a quick note "
             "in place, Ctrl+Shift+D a new "
-            "document, Ctrl+D today's note, Ctrl+Shift+V paste what you copied as a "
-            "new note, Ctrl+Shift+R record a meeting, Alt+L the other devices panel, "
-            "Ctrl+Shift+K the quick sketch pad, Ctrl+Shift+B the whiteboard. "
+            "document (in code, Debug), Ctrl+D today's note, Ctrl+Shift+V paste what you copied as a "
+            "new note, Ctrl+Shift+R record a meeting, Alt+L other devices, "
+            "Ctrl+Shift+K the sketch pad, Ctrl+Shift+B the whiteboard. "
             "Writing: Ctrl+S save, Ctrl+/ the blocks and commands menu (in a "
             "document it comments the line instead), Ctrl+J Atlas writes at the "
             "cursor, Ctrl+Shift+E actions for the selected text (a right-click on the selection brings its popup back). AI: "
@@ -1129,7 +1127,8 @@ HELP_TOPICS: list[dict] = [
             "the version it replaced: Ctrl+Z or the toast's Undo returns the text "
             "you had. Rename, archive, a detached note or link and a dictionary "
             "word undo the same way. A stretch of "
-            "editing counts as one entry rather than one per autosave. The AI "
+            "editing is one entry, holding the text from before it, however many "
+            "autosaves follow; a save that cuts much of the text adds another. The AI "
             'panel has a separate "AI edits" log for reverting one specific '
             "suggestion the model made."
         ),

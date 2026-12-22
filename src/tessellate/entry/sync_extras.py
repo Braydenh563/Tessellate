@@ -40,7 +40,8 @@ from tessellate.core.database import (
     WhiteboardSketch,
     impersonate_workspace,
 )
-from tessellate.entry import export_folder, private_board
+from tessellate.entry import export_folder, private_board, sync_links
+from tessellate.entry.rows import _iso, _row
 from tessellate.entry.sync_segments import note_sid
 
 FORMAT = 1
@@ -66,7 +67,7 @@ def withheld(state: dict) -> dict[str, Any]:
 
 
 def iso(value: Any) -> str | None:
-    return export_folder._iso(value) if value is not None else None  # noqa: SLF001  # one date format for both
+    return _iso(value) if value is not None else None  # one date format for both
 
 
 def digest(value: object) -> str:
@@ -136,7 +137,7 @@ def _canvas(session: Session, board: Entry) -> dict[str, list[dict]]:
     for key, model in CANVAS:
         rows = []
         for row in session.scalars(select(model).where(model.board_id == board.id).order_by(model.id)):
-            record = export_folder._row(row, _ROW_LEFT_OUT)  # noqa: SLF001  # the export's one row shape
+            record = _row(row, _ROW_LEFT_OUT)  # the export's one row shape
             if board.is_private and model in SEALED:
                 record.update(raw(session, model, row.id))
             elif model is WhiteboardNode and note_private(session, row.entry_id):
@@ -281,13 +282,19 @@ def names_for(session: Session, data_dir: Path, device: str) -> Names:
     return Names(session, device, sync_state.arrived(data_dir))
 
 
-def manifest(session: Session, data_dir: Path, device: str) -> dict[str, Any]:
+def lines(session: Session, data_dir: Path, device: str) -> list[dict[str, str]]:
     """One line per document, board and file: kind, sid and the hash of its state."""
     names = names_for(session, data_dir, device)
     with impersonate_workspace(session, ""):
-        lines = [{"kind": kind, "sid": sid, "hash": item_hash(state) if state else ""}
-                 for state, kind, sid in _rows(session, names, data_dir / "uploads")]
-    return {"format": FORMAT, "device": device, "items": lines, "digest": digest(lines)}
+        return [{"kind": kind, "sid": sid, "hash": item_hash(state) if state else ""}
+                for state, kind, sid in _rows(session, names, data_dir / "uploads")]
+
+
+def manifest(session: Session, data_dir: Path, device: str, folder: bool = False) -> dict[str, Any]:
+    """The lines, and the links between notes beside them (`sync_links`; an older version reads past those)."""
+    listed = lines(session, data_dir, device)
+    return {"format": FORMAT, "device": device, "items": listed, "digest": digest(listed),
+            "links": sync_links.export(session, device, folder)}
 
 
 def _find_row(session: Session, names: Names, kind: str, sid: str) -> Any:
