@@ -3948,9 +3948,6 @@ button.is-on {
   #chat-sidebar {
     overflow: visible;
   }
-  #conversation-list {
-    max-height: 40vh;
-  }
   .start-steps {
     grid-template-columns: minmax(0, 1fr);
   }

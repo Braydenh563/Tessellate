@@ -5028,22 +5028,17 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
    Measured at 390px: the Chats card took 238px of an 844px screen before
    the conversation began: a heading, a sort select, an empty-state
    sentence and a "Browse all" button, for a list that on a phone is one
-   or two rows. Below 600px the card keeps its head row (the title and
-   New) and the list itself; sorting and browsing are the Library's job
-   and are one tap away there. Same shape as the Notes category strip
-   above, which already drops its head row at this width. */
+   or two rows. Below 600px sorting is the Library's job. The card is a
+   sheet of its own there now (`.sidebar-sheet-open`), so the list fills it
+   and Browse all is back: the cap from when it stood above the
+   conversation left two chats in sight on an empty sheet. */
 @media (max-width: 599.98px) {
   #chat-sidebar {
     --card-pad-y: var(--space-3);
   }
   /* The sort and group menu mounts in `.chat-sidebar-view` (chat-order.js). */
-  #chat-sidebar .chat-sidebar-view,
-  #chat-sidebar .conv-browse-all {
+  #chat-sidebar .chat-sidebar-view {
     display: none;
-  }
-  #chat-sidebar #conversation-list {
-    max-height: calc(3 * var(--control-h-lg));
-    overflow-y: auto;
   }
 }
 /* --- the map is the tab, and its controls float over it -----------------------
