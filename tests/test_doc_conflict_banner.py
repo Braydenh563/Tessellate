@@ -57,6 +57,7 @@ function docSetStatusText(node, t) { node.textContent = t; }
 function toast() {}
 function docRunAfterSave() {}
 function docMaxChars() { return 1e9; } // the type's own limit (documents-file-kind.js, L-documents-291)
+function docEolApply(t) { return t; } // the file's own line ending (documents-cm-load.js): these texts have plain line feeds
 function docStampSaved() {} // the status bar's saved-at stamp (documents-scroll-status.js)
 function renderDocList() {}
 function keepDocEditLocally() { kept.push(text); }

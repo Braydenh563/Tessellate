@@ -10,6 +10,8 @@ someone's writing on account of its label.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from tessellate.core import filetypes
@@ -105,7 +107,7 @@ def test_patches_dockerfiles_and_visual_basic_are_types_with_a_mode():
     body = body[: body.index("\n}\n")]
     entry = (root / "frontend" / "vendor" / "codemirror" / "entry.js").read_text(encoding="utf-8")
     for ext, mode in (("diff", "diff"), ("dockerfile", "dockerFile"), ("vb", "vb"), ("vbs", "vbScript")):
-        assert f'case "{ext}": return stream(CM.{mode});' in body
+        assert re.search(rf'(?<!\w)"?{ext}"?: "{mode}"', body), ext  # a row of DOC_CM_STREAM, the one table `stream` reads
         assert f"export {{ {mode} }}" in entry
 
 
