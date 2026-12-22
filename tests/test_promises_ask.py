@@ -88,6 +88,30 @@ def test_not_a_question_for_the_promises(session, asked):
     assert promises_ask.answer(session, asked) is None
 
 
+@pytest.mark.parametrize(
+    ("note", "asked"),
+    [
+        ("I'll send Tom the gas invoice.\nSent Tom the gas invoice.", "did I pay the gas invoice"),
+        ("Tom will send the water invoice.\nTom sent the water invoice.", "did Tom cancel the water invoice"),
+        ("I'll write the launch email for Priya.\nSent Priya the launch email.", "did I delete the launch email"),
+        ("I'll send Tom the gas invoice.", "have I paid the gas invoice yet"),
+        ("Still waiting on Tom for the SMS budget.\nTom approved the SMS budget.", "did Tom send the SMS budget"),
+        ("I'll review the brand deck for Priya.", "did I send Priya the brand deck"),
+    ],
+)
+def test_another_deed_is_not_answered(session, note, asked):
+    session.add(Entry(content=note, created_at=SUITE_NOW - timedelta(days=1)))
+    session.commit()
+    assert promises_ask.answer(session, asked) is None
+
+
+@pytest.mark.parametrize("asked", ["did I send Priya the launch email", "did I write the launch email", "did I email Priya the launch email"])
+def test_the_same_deed_is_answered_in_its_other_words(session, asked):
+    session.add(Entry(content="I'll write the launch email for Priya.\nSent Priya the launch email.", created_at=SUITE_NOW - timedelta(days=1)))
+    session.commit()
+    assert promises_ask.answer(session, asked).startswith("Yes, on 31 July: “Sent Priya the launch email.”")
+
+
 def test_nothing_open_is_said(session):
     session.query(Entry).delete()
     session.commit()

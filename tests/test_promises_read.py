@@ -56,6 +56,46 @@ def _read(text: str, known: frozenset[str] = frozenset()) -> list[tuple[str, str
         ("Dan texted, he needs the drill back.", MINE, "Dan", "Give back the drill"),
         ("Asked Tom for the booking numbers.", THEIRS, "Tom", "Send the booking numbers"),
         ("Grace will send the slides.", THEIRS, "Grace", "Send the slides"),
+        #: What was said to somebody is a promise whatever the verb, and "the neighbours" are somebody.
+        ("Told Sam I'd feed the cat on Thursday.", MINE, "Sam", "Feed the cat"),
+        ("Said to Jonah I'd water his plants.", MINE, "Jonah", "Water his plants"),
+        ("Promised the kids I'd take them to the zoo.", MINE, "the kids", "Take them to the zoo"),
+        ("I told the neighbours I'd trim the hedge.", MINE, "the neighbours", "Trim the hedge"),
+        ("I said I'd mind Olga's shop on Saturday.", MINE, "Olga", "Mind Olga's shop"),
+        #: Something of theirs that is still here.
+        ("I've got Ben's ladder, must return it.", MINE, "Ben", "Give back the ladder"),
+        ("Still have Ruth's casserole dish.", MINE, "Ruth", "Give back the casserole dish"),
+        ("I have Omar's charger and need to give it back.", MINE, "Omar", "Give back the charger"),
+        ("Found Nina's umbrella in the hall. Must take it back.", MINE, "Nina", "Give back the umbrella"),
+        ("Let me check with the landlord and tell Ana.", MINE, "Ana", "Check with the landlord"),
+        ("I'll ask Dan and get back to Priya.", MINE, "Priya", "Ask Dan"),
+        ("Let me find out the price and let Sam know.", MINE, "Sam", "Find out the price"),
+        ("I'll send Dad the photos even if they are blurry.", MINE, "Dad", "Send the photos"),
+        ("I'll ask Lena if the room is free.", MINE, "Lena", "Ask if the room is free"),
+        ("Agreed with Yusuf that I'd draft the agenda.", MINE, "Yusuf", "Draft the agenda"),
+        ("Will send Yusuf the draft.", MINE, "Yusuf", "Send the draft"),
+        ("Still need to pay Hannah for lunch.", MINE, "Hannah", "Pay for lunch"),
+        ("Forgot to send Clara the minutes.", MINE, "Clara", "Send the minutes"),
+        ("Haven't replied to Hannah about dinner.", MINE, "Hannah", "Reply about dinner"),
+        ("Hannah paid for lunch, I owe her 12.", MINE, "Hannah", "12"),
+        ("Yusuf is waiting for my comments on the draft.", MINE, "Yusuf", "Send my comments on the draft"),
+        ("Need to let Paul know about the van.", MINE, "Paul", "Let them know about the van"),
+        #: On its way, said in the present.
+        ("The plumber is coming back with a quote.", THEIRS, "The plumber", "Come back with a quote"),
+        ("Tom is sending the contract over tomorrow.", THEIRS, "Tom", "Send the contract over"),
+        ("Yusuf will be sending the draft.", THEIRS, "Yusuf", "Send the draft"),
+        ("Ravi's bringing the projector.", THEIRS, "Ravi", "Bring the projector"),
+        ("The electrician is coming to fix the oven on Monday.", THEIRS, "The electrician", "Fix the oven"),
+        #: Silence.
+        ("Still no word from Elena about the contract.", THEIRS, "Elena", "Reply about the contract"),
+        ("No reply from the council yet about the permit.", THEIRS, "the council", "Reply about the permit"),
+        ("Haven't heard back from Ruth about the venue.", THEIRS, "Ruth", "Reply about the venue"),
+        ("Nothing from Omar on the figures.", THEIRS, "Omar", "Reply about the figures"),
+        #: A verb about their own day counts when it is for me, or is about a thing we both know.
+        ("Lena will book the meeting room.", THEIRS, "Lena", "Book the meeting room"),
+        ("Dad will pick me up at six.", THEIRS, "Dad", "Pick me up at six"),
+        ("Priya will call the venue.", THEIRS, "Priya", "Call the venue"),
+        ("Mum will ring tomorrow.", THEIRS, "Mum", "Ring"),
     ],
 )
 def test_a_plain_sentence_is_read_as_the_promise_it_makes(text: str, side: str, who: str, what: str) -> None:
@@ -90,6 +130,51 @@ def test_a_plain_sentence_is_read_as_the_promise_it_makes(text: str, side: str, 
         "Rain didn't stop the run.",
         "Friday to finish the deck.",
         "Never lend Marcus anything.",
+        #: A doubt, a question asked of somebody, a condition.
+        "I doubt Tom will send the invoice.",
+        "I wonder if Priya will send the figures.",
+        "Not sure Lena will bring the keys.",
+        "Asked Sam whether Omar will pay the deposit.",
+        "No idea if the landlord will fix the boiler.",
+        "I hope Ruth will share the recipe.",
+        "I don't think Dan will return the ladder.",
+        "Maybe Lena will bring the keys.",
+        "Tom will pay me back if he gets the job.",
+        "I will send Tom the slides if he asks.",
+        "I'll call Priya unless she calls first.",
+        "Lena will bring the projector, I think.",
+        "Lena will share the deck, provided the client signs.",
+        #: Between two other people, and in the news.
+        "Kim told me that Ben will send Ana the report.",
+        "Omar will pay Ruth the deposit.",
+        "Hannah told Paul he'd send the photos.",
+        "Hannah reckons Paul will send the forms.",
+        "Lena is sending the contract to Sam.",
+        "Tesla will deliver fewer cars this year, analysts said.",
+        "Boeing will cancel more orders, according to the paper.",
+        #: Their own lives.
+        "Tom is going to move house next month.",
+        "Lena will call it a day.",
+        "Omar will take the train.",
+        "Ruth is going to buy a car.",
+        "Sam will finish at five.",
+        "Priya will get back on Friday.",
+        "Dan will take a break in March.",
+        "Ravi will make it to the final.",
+        "Clara is giving a talk on Friday.",
+        "Paul is fixing his bike.",
+        "Clara will be bringing her sister.",
+        "Paul's sharing was open and honest.",
+        "I'll let Clara know if anything changes.",
+        "The plumber is coming on Tuesday.",
+        "I'm going to move in with Sam.",
+        "I'll take the train with Priya.",
+        #: "I'd" that is "I had", somebody's thing that is not a thing, and a reply nobody wants.
+        "I told Lena I'd lost the keys.",
+        "I told Lena I'd already sent it.",
+        "I told Sam I'd love a coffee.",
+        "I've got Dan's number.",
+        "No reply from Tom needed.",
     ],
 )
 def test_a_sentence_that_only_looks_like_one_says_nothing(text: str) -> None:
@@ -119,13 +204,42 @@ def test_the_day_is_read_on_the_notes_own_clock(text: str, due: date | None) -> 
         ("Tom approved the second invoice.", THEIRS, "Tom"),
         ("Got the dates from Lena.", THEIRS, "Lena"),
         ("Sender name approved", "", ""),
+        ("Heard back from Elena about the contract.", THEIRS, "Elena"),
+        ("Tom sent the invoice to see if the total is right.", THEIRS, "Tom"),
     ],
 )
 def test_the_sentence_that_ends_one_is_read_too(text: str, side: str, who: str) -> None:
     assert [(line.side, line.who) for line in promises_read.read_note(text, WRITTEN) if line.kind == "keeps"] == [(side, who)]
 
 
-@pytest.mark.parametrize("text", ["Need to give it back.", "Have not sent Priya the scope.", "Tom hasn't approved it."])
+def test_a_sentence_can_say_two_things_were_done() -> None:
+    lines = promises_read.read_note("Called Priya and sent the scope.", WRITTEN)
+    assert [(line.who, line.deed, line.kind) for line in lines] == [("Priya", "call", "keeps"), ("Priya", "send", "keeps")]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Need to give it back.",
+        "Have not sent Priya the scope.",
+        "Tom hasn't approved it.",
+        "Ask Lena if Tom sent the invoice.",
+        "I doubt Tom sent the invoice.",
+        "I wonder whether Tom sent the invoice.",
+        "Not sure Tom sent the invoice.",
+        "Not sure if the invoice arrived.",
+        "I think Tom sent the invoice.",
+        "Tom sent the invoice, I think.",
+        "Check Tom sent the invoice.",
+        "Make sure that Priya signed the form.",
+        "Has Tom sent the invoice",
+        "I'll pay once Tom has sent the invoice.",
+        "Hopefully Priya approved the budget.",
+        "Need to have the deck from Tom by Friday.",
+        "Let me check with the landlord and tell Ana.",
+        "Let Priya know about the dates.",
+    ],
+)
 def test_what_has_not_happened_ends_nothing(text: str) -> None:
     assert [line for line in promises_read.read_note(text, WRITTEN) if line.kind == "keeps"] == []
 

@@ -14,9 +14,9 @@ import re
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import promises, realise
+from tessellate.ai import promises, promises_deeds, realise
 from tessellate.ai.promises import Ledger, Promise, Said
-from tessellate.ai.promises_read import MINE, THEIRS, base_verb, who_key, words_of
+from tessellate.ai.promises_read import MINE, THEIRS, who_key, words_of
 
 #: How many an answer lists before it says how many more there are.
 SHOWN = 8
@@ -168,17 +168,29 @@ def _did(ledger: Ledger, m: re.Match) -> str | None:
 
 
 def _meant(promise: Promise, name: str, rest: str, named: bool) -> bool:
-    """Whether the words after "did I" are this promise: its person and enough of the thing, or, naming nobody
-    ("have I written the launch email yet"), the whole of the thing."""
-    verb, _, thing = rest.partition(" ")
-    words = words_of(thing or verb, besides=name)
+    """Whether the words after "did I" are this promise: the same deed, its person and enough of the thing, or,
+    naming nobody ("have I written the launch email yet"), the whole of the thing."""
+    verb, thing = promises_deeds.longest(rest)
+    if not _same_deed(promise, verb):
+        return False
+    words = words_of(thing, besides=name)
     if any(len(said.line.words) > 1 and said.line.words <= words for said in promise.said):
         return True
     if not named and who_key(name).split()[0] not in rest.casefold():
         return False
     if not words:
-        return promises.verb_of(promise.what) == base_verb(verb.casefold())
+        return not promise.said[0].line.words or words_of(verb) == promise.said[0].line.words
     return any(promises.alike(said.line.words, words) for said in promise.said)
+
+
+def _same_deed(promise: Promise, asked: str) -> bool:
+    """Whether what is asked was promised, or is what the notes say was done: "did I pay the invoice" is not
+    answered by the day it was sent."""
+    if any(deed and promises_deeds.same(asked, deed) for deed in promise.deeds):
+        return True
+    if promise.evidence is not None and promise.settled_by == "note":
+        return promises_deeds.same(asked, promise.evidence.line.deed)
+    return "" in promise.deeds and promises_deeds.settles(asked, "")
 
 
 def _happened(ledger: Ledger, promise: Promise) -> str:

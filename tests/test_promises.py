@@ -56,12 +56,45 @@ def test_a_later_sentence_settles_it_and_is_kept_as_the_evidence(session, write)
         ("I promised Priya a written scope.", "Sent Tom the scope."),  # somebody else
         ("I promised Priya a written scope.", "Haven't sent Priya the scope."),
         ("Tom will send the invoice.", "Sent Tom the invoice."),  # the other way round
+        #: The same thing, and something else done to it.
+        ("I promised Priya a written scope.", "Read Priya's scope."),
+        ("I'll send Sam the budget figures.", "Checked the budget figures with Sam."),
+        ("I'll send Ruth the wedding photos.", "Booked the wedding photos with Ruth."),
+        ("Omar will fix the kitchen tap.", "Omar ordered the kitchen tap."),
+        ("Lena will approve the final layout.", "Lena sent the final layout."),
+        ("Tom will send the invoice.", "Ask Lena if Tom sent the invoice."),
+        ("Borrowed Dan's drill.", "Dan fixed the drill."),
     ],
 )
 def test_a_sentence_about_something_else_settles_nothing(session, write, promise, later):
     write(5, promise)
     write(2, later)
     assert len(_read(session)) == 1
+
+
+@pytest.mark.parametrize(
+    ("promise", "later"),
+    [
+        ("I'll write the launch email for Priya.", "Sent Priya the launch email."),  # what is sent is written
+        ("I'll send Lena the photos.", "Emailed Lena the photos."),
+        ("I'll get back to Priya with an estimate.", "Gave Priya the estimate."),
+        ("Omar will fix the kitchen tap.", "Omar repaired the kitchen tap."),
+        ("Omar will fix the kitchen tap.", "The kitchen tap is sorted."),
+        ("Still waiting on Tom for the SMS budget.", "Tom confirmed the SMS budget."),
+        ("Lena will send the dates.", "Got the dates from Lena."),
+        ("Tom will send the signed contract.", "The signed contract arrived."),
+        ("I'll send Priya the scope.", "Called Priya and sent the scope."),
+        ("Lent Marcus the lamp.", "Marcus brought the lamp back."),
+        ("I owe Mum a call.", "Called Mum."),
+        ("Tom owes me 25 for dinner.", "Tom paid me the 25 for dinner."),
+        ("Still no word from Elena about the contract.", "Elena got back to me about the contract."),
+        ("I've got Ben's ladder, must return it.", "Returned Ben's ladder."),
+    ],
+)
+def test_it_is_settled_by_the_deed_in_other_words(session, write, promise, later):
+    write(5, promise)
+    write(2, later)
+    assert _read(session) == []
 
 
 def test_one_sentence_can_settle_it_among_other_things(session, write):

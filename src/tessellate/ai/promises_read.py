@@ -10,7 +10,8 @@ written as a tick box. This module reads the plain sentences people do write, bo
 
 and the sentences that end one: "Sent Priya the scope", "Tom approved the invoice", "Got the dates from Lena".
 
-Two rules keep it quiet. **A promise has a person on the other end**: "I need to write the copy" is a task, and
+Three rules keep it quiet. **A doubt, a condition and a question put to somebody are nobody's word**
+(`ai/promises_doubt.py`): "I doubt Tom sent it", "if he asks", "ask Lena if Tom sent it". **A promise has a person on the other end**: "I need to write the copy" is a task, and
 Tasks has it. **Only verbs that hand something over count** after "will" (`_GIVE`), so "Marcus will be forty" says
 nothing. What a promise means across notes (the same one again, settled, gone quiet) is `ai/promises.py`'s.
 """
@@ -21,7 +22,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-from tessellate.ai import common_words, recognise, tag_stem
+from tessellate.ai import common_words, promises_deeds, promises_doubt, recognise, tag_stem
 
 MINE = "mine"
 THEIRS = "theirs"
@@ -36,7 +37,8 @@ _ROLES = (
     "vet|nurse|school|nursery|teacher|tutor|lecturer|supervisor|professor|bank|accountant|solicitor|lawyer|agent|agency|"
     "letting agent|estate agent|council|insurers?|insurance|boss|manager|client|team|recruiter|editor|publisher|designer|"
     "developer|neighbours?|neighbors?|brother|sister|son|daughter|wife|husband|partner|girlfriend|boyfriend|flatmate|"
-    "housemate|roommate|cousin|aunt|uncle|gran|grandma|grandad|parents|mum|mom|dad|coach|vendor|supplier|courier"
+    "housemate|roommate|cousin|aunt|uncle|gran|nan|grandma|grandad|parents|kids|children|twins|in-laws|family|tenants?|"
+    "students|class|committee|office|hairdresser|optician|pharmacy|library|hospital|clinic|printers|mum|mom|dad|coach|vendor|supplier|courier"
 )
 _NAME = r"[A-Z][a-zà-öø-ÿ]+(?:[-'’][A-Z][a-zà-öø-ÿ]+)?(?: (?!I\b)[A-Z][a-zà-öø-ÿ]+(?:[-'’][A-Z][a-zà-öø-ÿ]+)?)?"
 _WHO = rf"(?:(?:[Tt]he|[Mm]y|[Oo]ur) (?:{_ROLES})|[Mm]um|[Mm]om|[Dd]ad|{_NAME})"
@@ -47,7 +49,7 @@ _OBJECT = rf"(?P<who>{_WHO}|{_THEM})"
 
 #: What a person hands over when they say they will. Anything else after "will" is news about them.
 _GIVE = (
-    "send|share|give|bring|get back|come back|get|confirm|check|reply|respond|answer|call|ring|phone|text|email|message|"
+    "pick me up|pick us up|drop me off|drop us off|send|share|give|bring|get back|come back|get|confirm|check|reply|respond|answer|call|ring|phone|text|email|message|"
     "introduce|book|review|approve|sign off|sign|write|draft|pay|return|let|look into|look at|look over|find out|find|fix|"
     "test|order|pick up|drop off|drop|forward|arrange|organise|organize|sort out|sort|update|show|help|lend|post|print|"
     "prepare|finish|deliver|make|cook|collect|chase|ask|tell|remind|invite|invoice|refund|transfer|buy|read|proofread|"
@@ -59,18 +61,45 @@ _SOON = r"(?:(?:also|probably|definitely|then|now|still|just|finally|try to|try 
 
 _WILL = (
     r"(?:'ll|’ll| will| is going to| are going to| has to| have to| needs to| need to| promised to| agreed to|"
-    r" offered to| is meant to| are meant to| is supposed to| are supposed to| was going to| were going to|"
+    r" offered to|['’]s going to| is about to| (?:is|are) coming(?: over| round| back)? to| is meant to| are meant to| is supposed to| are supposed to| was going to| were going to|"
     r"(?: has| have)? (?:said|says) (?:that )?(?:he|she|they)(?:'d|’d|'ll|’ll| would| will| can| could)|"
     r" (?:he|she|they)(?:'d|’d|'ll|’ll))"
 )
 _I_WILL = (
     r"(?:I(?:'ll|’ll| will|'m going to|’m going to| am going to| need to| have to| must|'ve got to|’ve got to| promised to|"
     r" agreed to| offered to| said (?:that )?I(?:'d|’d|'ll|’ll| would| will))|"
-    r"(?:Need to|Must|Have to|Remember to|Don't forget to|Don’t forget to|Said I'd|Said I’d|Promised to|Agreed to|Offered to))"
+    r"(?:Need to|Must|[Ll]et me|Will|[Ss]till (?:need|have) to|(?:I )?[Ff]orgot to|(?:I )?(?:[Mm]ust|[Nn]eed to|[Hh]ave to) remember to|Have to|Remember to|Don't forget to|Don’t forget to|Said I'd|Said I’d|Promised to|Agreed to|Offered to))"
 )
 _I_TOLD = (
-    rf"(?:I(?:'ve|’ve| have)? )?(?:told|promised|assured|Told|Promised|Assured) {_OBJECT} (?:that )?"
+    rf"(?:I(?:'ve|’ve| have)? )?(?:told|promised|assured|Told|Promised|Assured|[Ss]aid to|[Aa]greed with) {_OBJECT} (?:that )?"
     r"I(?:'d|’d|'ll|’ll| would| will)"
+)
+
+
+#: What was said out loud to somebody: any verb is a promise after it, not only the ones that hand something over.
+_I_SAID = (
+    r"(?:(?:I )?(?:[Pp]romised|[Aa]greed|[Oo]ffered) to|(?:I )?[Ss]aid (?:that )?I(?:'d|’d|'ll|’ll| would| will))"
+)
+#: Finding something out for somebody: "check with the landlord and tell Ana" is owed to Ana.
+_ASKS = r"(?P<verb>ask|check|find out|look into|look at|look up|work out|speak to|speak with|talk to|chase up|chase|call|ring|phone)"
+_AND_TELLS = r"(?:tell|(?:get|come|report) back to|update|let(?= .{2,30} know\b))"
+_ON_ITS_WAY = {
+    "sending": "send", "bringing": "bring", "sharing": "share", "coming back": "come back", "getting back": "get back", "dropping off": "drop off",
+    "dropping": "drop", "delivering": "deliver", "posting": "post", "lending": "lend", "paying": "pay", "booking": "book", "arranging": "arrange",
+    "organising": "organise", "organizing": "organize", "sorting out": "sort out", "sorting": "sort", "fixing": "fix", "forwarding": "forward",
+    "ordering": "order", "returning": "return", "giving": "give", "picking up": "pick up", "writing": "write",
+    "ringing back": "ring back", "calling back": "call back", "phoning back": "phone back",
+}
+_HAVE = r"(?:have got|got|have|Got|Have|Found|found)"
+_MUST = r"(?:must|Must|need to|Need to|have to|Have to|should|Should|to|To|remember to|Remember to|gotta)"
+#: The past of giving, which ends a promise, and the past of things arriving.
+_GAVE = (
+    "sent|shared|gave|given|returned|brought|confirmed|replied|responded|answered|called|rang|phoned|texted|emailed|messaged|"
+    "introduced|booked|reviewed|approved|signed|wrote|written|drafted|paid|fixed|tested|ordered|picked up|dropped off|"
+    "dropped|forwarded|arranged|organised|organized|sorted|updated|showed|finished|delivered|made|collected|told|refunded|"
+    "transferred|bought|posted|printed|spoke to|spoke with|got back|came back|came through|handed over|handed|uploaded|"
+    "submitted|repaired|replaced|provided|circulated|settled|cancelled|scheduled|read|checked|done|decided|agreed|quoted|"
+    "helped|set up|put together"
 )
 
 
@@ -82,16 +111,23 @@ def _rx(pattern: str) -> re.Pattern[str]:
 #: the exact ones come first. `verb` and `rest` make the thing; a rule with `say` says its own verb.
 _MAKES: tuple[tuple[str, re.Pattern[str], str], ...] = (
     (MINE, _rx(rf"^{_I_TOLD} {_SOON}{_DO}(?P<rest>.*)"), ""),
+    (MINE, _rx(rf"^{_I_TOLD} {_SOON}(?P<verb>[a-z]+)\b(?P<rest>.*)"), "spoken"),
     (MINE, _rx(rf"^(?:I(?:'ve|’ve| have)? )?[Pp]romised {_OBJECT} (?P<rest>(?!to\b|that\b|I\b).+)"), "send"),
     (MINE, _rx(rf"^(?:I(?:'ve|’ve| have)? )?[Pp]romised (?P<rest>.+?) to {_OBJECT}\b"), "send"),
-    (MINE, _rx(rf"^(?:I )?(?:still )?(?:[Oo]we|[Ss]till owe) {_OBJECT} (?P<rest>.+)"), "owe"),
+    (MINE, _rx(rf"(?:^(?:I )?|, I |\band I )(?:still )?(?:[Oo]we|[Ss]till owe) {_OBJECT} (?P<rest>.+)"), "owe"),
     (MINE, _rx(rf"^(?:I(?:'ve|’ve| have)? )?[Bb]orrowed (?P<who>{_WHO})['’]s? (?P<rest>.+)"), "give back"),
     (MINE, _rx(rf"^(?:I(?:'ve|’ve| have)? )?[Bb]orrowed (?P<rest>.+?) (?:from|off) {_OBJECT}\b"), "give back"),
+    (MINE, _rx(rf"^(?:I(?:'ve|’ve| have)? )?[Ss]till (?:got|have) (?P<who>{_WHO})['’]s? (?P<rest>[^,.;]+)"), "give back"),
+    (MINE, _rx(rf"^(?:I(?:'ve|’ve)? )?{_HAVE} (?P<who>{_WHO})['’]s? (?P<rest>[^,.;]+?)(?:,|;| and| but)+ (?:I )?{_MUST} (?:return|give|take|bring|get)\b"), "give back"),
     (MINE, _rx(rf"\b{_SUBJECT} (?:needs|need|wants|want|would like) (?:his|her|their|the|my|that) (?P<rest>[^,.;]+?) back\b(?P<tail>.*)"), "give back"),
     (MINE, _rx(rf"\b{_SUBJECT} (?:(?:has|have) )?(?:asked|needs|need|wants|want) me to {_DO}(?P<rest>.*)"), ""),
     (MINE, _rx(rf"\b{_SUBJECT} (?:(?:has|have) )?asked me for (?P<rest>.+)"), "send"),
+    (MINE, _rx(rf"\b{_SUBJECT}(?: is| are|'s|’s) (?:still )?waiting (?:for|on) (?P<rest>my .+|.+? from me\b)"), "send"),
+    (MINE, _rx(rf"^(?:I )?(?:still )?(?:[Hh]ave|[Ss]till have|[Hh]ad)(?:n't|n’t| not) (?:yet |even )?(?P<verb>{_GAVE})\b(?P<rest>.*)"), "mine-not-yet"),
     (THEIRS, _rx(rf"^(?:I )?(?:{_I_WILL} )?[Cc]hase (?:up )?(?P<rest>(?!up\b|with\b|{_WHO}).+?) (?:from|with) {_OBJECT}\b"), "send"),
+    (MINE, _rx(rf"^(?:\w+ )?{_I_WILL} {_SOON}{_ASKS}\b(?P<rest>[^.;]*?),? and (?:then )?{_AND_TELLS} {_OBJECT}(?=$|[\s.,;])"), "and-tell"),
     (MINE, _rx(rf"^(?:\w+ )?{_I_WILL} {_SOON}{_DO}(?P<rest>.*)"), "find-who"),
+    (MINE, _rx(rf"^(?:\w+ )?{_I_SAID} {_SOON}(?P<verb>[a-z]+)\b(?P<rest>.*)"), "whose"),
     (THEIRS, _rx(rf"\b{_SUBJECT} (?:(?:has|have) )?promised (?:me|us) (?P<rest>.+)"), "send"),
     (THEIRS, _rx(rf"\b{_SUBJECT} (?:still )?(?:owes|owe) (?:me|us) (?P<rest>.+)"), "owe"),
     (THEIRS, _rx(rf"^(?:I(?:'ve|’ve| have)? )?[Ll]ent (?P<rest>.+?) to {_OBJECT}\b"), "give back"),
@@ -102,11 +138,21 @@ _MAKES: tuple[tuple[str, re.Pattern[str], str], ...] = (
     (THEIRS, _rx(rf"\b[Ww]aiting (?:on|for) {_OBJECT}(?: (?:for|about|with|on) (?P<rest>.+))?(?=$|[.,;])"), "waiting"),
     (THEIRS, _rx(rf"\b[Ww]aiting (?:on|for) (?P<rest>.+?) (?:from|off) {_OBJECT}\b"), "send"),
     (THEIRS, _rx(rf"\b[Ww]aiting to hear (?:back )?from {_OBJECT}(?: (?:about|on) (?P<rest>.+))?"), "reply"),
+    (
+        THEIRS,
+        _rx(
+            r"^(?:I(?:'ve|’ve| have)? )?(?:[Ss]till )?(?:[Nn]o (?:word|reply|response|answer|news)|(?:[Hh]eard )?[Nn]othing|[Rr]adio silence|"
+            r"(?:[Nn]ot|[Nn]ever|(?:[Hh]ave|[Hh]ad)(?:n't|n’t| not)) heard(?: anything| a thing)?)(?: yet| back| at all)*"
+            rf" from {_OBJECT}(?: yet| still| back| so far| at all)*(?:,? (?:about|on|re|regarding) (?P<rest>.+)|\W*$)"
+        ),
+        "silence",
+    ),
     (THEIRS, _rx(rf"\b{_SUBJECT} (?:still |just )?(?:has|have|had|did)(?:n't|n’t| not) (?:yet |even )?(?P<verb>[a-z]+(?: back| off)?)\b(?P<rest>.*)"), "not-yet"),
     (THEIRS, _rx(rf"^(?:Need to |Must )?[Cc]hase {_OBJECT}(?: (?:for|about|on|re|up) (?P<rest>.+))?"), "reply"),
     (THEIRS, _rx(rf"^(?:I(?:'ve|’ve| have)? )?[Aa]sked {_OBJECT} for (?P<rest>.+)"), "send"),
     (THEIRS, _rx(rf"^(?:I(?:'ve|’ve| have)? )?[Aa]sked {_OBJECT} to {_DO}(?P<rest>.*)"), ""),
-    (THEIRS, _rx(rf"\b{_SUBJECT}{_WILL} {_SOON}{_DO}(?P<rest>.*)"), ""),
+    (THEIRS, _rx(rf"\b{_SUBJECT}{_WILL} {_SOON}{_DO}(?P<rest>.*)"), "will"),
+    (THEIRS, _rx(rf"\b{_SUBJECT}(?: is| are|'s|’s|'re|’re| will be|'ll be|’ll be) (?:just |also |now )?(?P<verb>{'|'.join(_ON_ITS_WAY)})\b(?! (?:was|were|is|are)\b)(?P<rest>.*)"), "will"),
     (THEIRS, _rx(rf"^(?P<who>{_WHO})(?: and {_NAME})? to {_DO}(?P<rest>.*)"), ""),
 )
 #: On a list line any verb is an action: "Tom to rethink the footer".
@@ -116,21 +162,21 @@ _LISTED_MINE = re.compile(rf"^(?P<verb>{_GIVE})\b(?P<rest>.*)", re.IGNORECASE)
 
 #: Who the thing is for, inside the words after the verb: "Priya the scope", "the launch email for Priya".
 _DIRECT = _rx(rf"^\s*(?:back )?(?:to |with |on )?{_OBJECT}(?=$|[\s.,;'’])")
+_FOR_ONESELF = frozenset("read buy get make cook order take find".split())
+_TOLD = re.compile(r"\b(?:told|asked|reminded|assured|promised) $")
+_WHOSE = _rx(rf"(?P<who>{_WHO})['’]s\b")
+_HANDED_TO = _rx(rf"\b(?:to|for) {_OBJECT}(?=$|[\s.,;'’])")
 _INDIRECT = _rx(rf"\b(?:to|for|with|from|about) {_OBJECT}(?=$|[\s.,;])(?!\s+[A-Z])")
 
-#: The past of giving, which ends a promise, and the past of things arriving.
-_GAVE = (
-    "sent|shared|gave|given|returned|brought|confirmed|replied|responded|answered|called|rang|phoned|texted|emailed|messaged|"
-    "introduced|booked|reviewed|approved|signed|wrote|written|drafted|paid|fixed|tested|ordered|picked up|dropped off|"
-    "dropped|forwarded|arranged|organised|organized|sorted|updated|showed|finished|delivered|made|collected|told|refunded|"
-    "transferred|bought|posted|printed|spoke to|spoke with|got back|came back|came through|handed over|handed|uploaded|"
-    "submitted|repaired|replaced|provided|circulated|settled|cancelled|scheduled|read|checked|done|decided|agreed|quoted|"
-    "helped|let|set up|put together"
-)
+#: Any other deed the person opens a sentence on: "Watered Jonah's plants".
+_ANY_DEED = r"(?!Need|Indeed|Speed|Red\b|Bed\b)[A-Z][a-z]+ed|Fed|Took|Built|Kept|Drove|Taught"
 _I_GAVE = _rx(rf"^(?:And |Then |Also |Finally |Just |Now )?(?:(?:I|We)(?:'ve|’ve| have)? )?(?:just |finally |now |also |already )?(?P<verb>{_GAVE}|{_GAVE.title()})\b(?P<rest>.*)")
+_I_DID = _rx(rf"^(?P<verb>{_ANY_DEED})\b(?P<rest>.*)")
+_AND_DID = _rx(rf"(?:\band|, then)(?: I)?(?: then| also)? (?P<verb>{_GAVE})\b(?P<rest>.*?)(?=\band (?:{_GAVE})\b|$)")
+_HEARD = _rx(rf"\b[Hh]eard (?:back )?from {_OBJECT}(?: (?:about|on|re) (?P<rest>.+))?")
 _THEY_GAVE = _rx(rf"\b{_SUBJECT}(?: has| have|'s|’s|'ve|’ve)? (?:just |finally |now |also |already )?(?P<verb>{_GAVE})\b(?P<rest>.*)")
 _GOT = _rx(rf"\b(?:[Gg]ot|[Rr]eceived|[Hh]ave|[Hh]ad)\b (?P<rest>.+?) (?:back )?(?:from|off) {_OBJECT}\b")
-_CAME = _rx(rf"^(?P<rest>.{{2,80}}?) (?:is |are |was |were |has been |have been |all |finally |now )*(?P<verb>{_GAVE}|in|arrived|here|back)\s*[.!]?$")
+_CAME = _rx(rf"^(?P<rest>.{{2,80}}?) (?:is |are |was |were |has been |have been |has |have |all |finally |now )*(?P<verb>{_GAVE}|in|arrived|here|back)\s*[.!]?$")
 #: Somebody chasing: "Lena asked about the case studies", "Asked for the case studies again" (whoever was named last).
 _CHASED = (
     _rx(rf"\b{_SUBJECT} (?:has |have )?(?:just )?(?:asked|chased|nudged|reminded|pinged)(?: me)?(?: again)? (?:for|about|re) (?P<rest>.+)"),
@@ -147,7 +193,17 @@ _TO_SOMEONE = frozenset(
 )
 _IT = re.compile(r"(?:it|that|this|them|those|these)", re.IGNORECASE)
 _PLACED = re.compile(r"\b(?:at|in|near|via|into|around|through|outside)\s+$", re.IGNORECASE)
-_MAYBE = re.compile(r"^(?:if|when|unless|once|maybe|perhaps|what if|should|could|would)\b|\bif (?:he|she|they|I|[A-Z])", re.IGNORECASE)
+#: Somebody's thing that is still here, and a second sentence that says it goes back.
+_HOLDS = _rx(rf"^(?:I(?:'ve|’ve)? )?{_HAVE} (?P<who>{_WHO})['’]s? (?P<rest>[^,.;]+)")
+_GOES_BACK = _rx(rf"^(?:I )?{_MUST} (?:return (?:it|them|that)|(?:give|take|bring|get) (?:it|them|that) back)\b")
+#: Somebody's, and nothing that can be handed back.
+_NO_THING = re.compile(r"\b(?:number|e?mail|address|word|permission|attention|support|trust|vote|cold|blessing|ok|okay|approval|birthday|party|wedding|meeting|name)\b")
+_WHERE = re.compile(r" (?:in|on|at|from|under|behind|here|still)\b.*$")
+#: After "I'd", what makes it "I had" or a wish.
+_NOT_A_DEED = frozenset(
+    "already never always just only be been have had love like rather better prefer hate not lost gone seen left forgotten broken gotten got taken made met "
+    "kept told said thought known eaten done heard spent won bought found sent given written paid come run become begun felt think say know want".split()
+)
 
 #: Lines that are not the person speaking: a quotation, a heading, code, a table.
 _NOT_SAID = re.compile(r"^\s*(?:>|#|\||```|~~~)")
@@ -156,7 +212,7 @@ _FENCE = re.compile(r"^\s*(?:```|~~~)")
 _SPLIT = re.compile(r"(?<=[.!?;])\s+(?=[\"'“‘(]?[A-Z0-9])")
 _EMPHASIS = re.compile(r"\*\*|__|`|\[\[|\]\]|(?<!\w)[*_](?=\w)|(?<=\w)[*_](?!\w)")
 #: Where the thing promised stops: a reason or a second thought is not part of it.
-_CLAUSE = re.compile(r"\s*(?:[;:()]|,? (?:because|since|so that|so we|so I|but|although|though|unless|if|when|once|which|and (?:then|also|I|he|she|they|we))\b|,(?= )).*$", re.IGNORECASE)
+_CLAUSE = re.compile(r"\s*(?:[;:()]|,? (?:because|since|so that|so we|so I|but|although|though|unless|(?:even )?if|when|once|which|and (?:then|also|I|he|she|they|we))\b|,(?= )).*$", re.IGNORECASE)
 _HANGING = re.compile(r"(?:^|[\s,])(?:by|before|on|at|until|till|for|in|from|about|the|this|next|and|to|of|with)$", re.IGNORECASE)
 _TIMEY = re.compile(r"\b(?:by|before|on|at|until|till|for|in|this|next)\s*$", re.IGNORECASE)
 
@@ -198,6 +254,7 @@ class Line:
     at: int = 0  # the line of the note it is on, for the box
     people: tuple[str, ...] = field(default=())  # everyone the note has named by here
     parts: tuple[frozenset[str], ...] = ()  # what was kept, a set for each thing: "the scope", "the wireframes"
+    deed: str = ""  # its plain verb, "" when it names none: what settles it (`ai/promises_deeds.py`)
 
 
 def who_key(name: str) -> str:
@@ -249,6 +306,7 @@ class _Reader:
         self.content, self.written, self.known = content, written, known
         self.people: list[str] = []
         self.found: list[Line] = []
+        self._held: tuple[re.Match, str] | None = None  # the last sentence, when it said whose thing is here
 
     def read(self) -> list[Line]:
         fenced = False
@@ -274,11 +332,22 @@ class _Reader:
     # -- one sentence --------------------------------------------------------
 
     def _sentence(self, sentence: str, *, listed: bool, box: bool | None, at: int) -> None:
-        if not sentence.endswith("?") and not _MAYBE.match(sentence):
-            line = self._made(sentence, listed, box, at) or self._chased(sentence, at) or self._kept(sentence, at)
+        if not sentence.endswith("?"):
+            line = self._made(sentence, listed, box, at) or self._goes_back(sentence, box, at) or self._chased(sentence, at) or self._kept(sentence, at)
             if line is not None:
                 self.found.append(line)
+                if line.kind == "keeps":
+                    self.found.extend(self._and_did(line))
+        held = _HOLDS.match(sentence)
+        self._held = (held, sentence) if held else None
         self._meet(sentence)
+
+    def _goes_back(self, sentence: str, box: bool | None, at: int) -> Line | None:
+        """"Found Nina's umbrella. Must take it back.": the thing is in the sentence before, which is the one quoted."""
+        if self._held is None or not _GOES_BACK.match(sentence):
+            return None
+        held, quote = self._held
+        return self._makes(quote, MINE, held, "give back", box, at)
 
     def _meet(self, sentence: str) -> None:
         """Remember who this sentence names, so the next one's "her" is them: the first named, its subject, last."""
@@ -301,9 +370,12 @@ class _Reader:
         return said if is_person(said, self.known, opens=opens) else None
 
     def _made(self, sentence: str, listed: bool, box: bool | None, at: int) -> Line | None:
+        until = promises_doubt.made_until(sentence)
+        if not until or self._reported(sentence):
+            return None
         for side, pattern, how in _MAKES:
             for m in pattern.finditer(sentence):
-                line = self._makes(sentence, side, m, how, box, at)
+                line = self._makes(sentence, side, m, how, box, at) if _said_at(m) < until else None
                 if line is not None:
                     return line
         if listed:
@@ -315,13 +387,19 @@ class _Reader:
                 return self._makes(sentence, MINE, m, "find-who", box, at)
         return None
 
+    def _reported(self, sentence: str) -> bool:
+        """The news: "Tesla will deliver fewer cars, analysts said". What Tom said himself is his word."""
+        by = promises_doubt.said_by(sentence)
+        return bool(by) and not by[0].isupper() and re.fullmatch(_ROLES, who_key(by)) is None
+
     def _makes(self, sentence: str, side: str, m: re.Match, how: str, box: bool | None, at: int) -> Line | None:
         groups = m.groupdict()
         rest = " ".join(p for p in ((groups.get("rest") or "").strip(), (groups.get("tail") or "").strip()) if p)
         verb = (groups.get("verb") or "").lower()
-        if _denied(sentence, m, how, verb):
+        verb = _ON_ITS_WAY.get(verb, verb)
+        if _denied(sentence, m, how, verb) or self._own_business(side, how, verb, rest):
             return None
-        who = self._made_to(rest) if how == "find-who" else self._who(m.group("who"), opens=m.start("who") == 0, before=sentence[: m.start("who")])
+        who = self._whom(sentence, m, how, verb, rest)
         if who is None or _YOU.match(rest):
             return None
         rest, due = self._timed(rest)
@@ -329,12 +407,50 @@ class _Reader:
         if not what:
             return None
         #: "Chase up the invoice from the plumber, he has not sent it": what "it" is was said before.
-        told = sentence[: m.start("who")] if _IT.fullmatch(rest.strip(" .,!")) else _bare(rest)
-        return Line("makes", side, who, what, sentence, words_of(told, besides=who), due, box, at, tuple(self.people))
+        told = sentence[: m.start("who")] if _IT.fullmatch(rest.strip(" .,!")) else _bare(rest, verb)
+        words = words_of(_WHERE.sub("", told) if how == "give back" else told, besides=who)
+        return Line("makes", side, who, what, sentence, words, due, box, at, tuple(self.people), deed=_deed(how, verb))
 
-    def _made_to(self, rest: str) -> str | None:
+    def _whom(self, sentence: str, m: re.Match, how: str, verb: str, rest: str) -> str | None:
+        if how == "will" and _TOLD.search(sentence[: m.start("who")]):
+            return None  # "Emma told Paul he'd send it" is Emma's word, not his
+        if how in ("find-who", "whose", "mine-not-yet"):
+            who = self._made_to(rest, verb)
+            hit = _WHOSE.search(rest) if who is None and how == "whose" else None
+            return self._who(hit.group("who"), opens=False) if hit else who
+        return self._who(m.group("who"), opens=m.start("who") == 0, before=sentence[: m.start("who")])
+
+    def _own_business(self, side: str, how: str, verb: str, rest: str) -> bool:
+        """What gives nobody anything ("move house"), what is between two other people ("Ben will send Ana the
+        report"), and "I'd" that was "I had"."""
+        if how in ("spoken", "whose") and (verb in _NOT_A_DEED or re.fullmatch(_GAVE, verb) or promises_deeds.base(verb) != verb):
+            return True
+        if verb and promises_doubt.an_idiom(verb, rest):
+            return True
+        if how != "will":
+            return False
+        return not promises_doubt.for_us(verb, rest) or self._for_another(rest)
+
+    def _for_another(self, rest: str) -> bool:
+        """Whether it goes to somebody named who is not the person writing. "The landlord" is anybody's landlord."""
+        if re.search(r"\b(?:me|us|my|our)\b", rest):
+            return False
+        for hit in (_DIRECT.match(rest), _HANDED_TO.search(rest)):
+            if hit is None or rest[hit.end():].startswith(("'s", "’s")):
+                continue
+            said = hit.group("who")
+            if re.fullmatch(_THEM, said):
+                if said != "her" or re.match(r"\s*(?:$|[.,]|(?:the|a|an|some)\b)", rest[hit.end():]):
+                    return True
+            elif said[0].isupper() and not re.match(r"The |My |Our ", said) and is_person(said, self.known, opens=False):
+                return True
+        return False
+
+    def _made_to(self, rest: str, verb: str) -> str | None:
         """"I'll write the launch email for Priya": who it is for is in the words that follow."""
-        hit = _DIRECT.match(rest) or _INDIRECT.search(rest)
+        hit = _recipient(rest)
+        if hit and verb in _FOR_ONESELF and rest[hit.end():].startswith(("'s ", "’s ")):
+            return None  # "I'll read Tolkien's letters" is nobody's business but mine
         return self._who(hit.group("who"), opens=False) if hit else None
 
     def _chased(self, sentence: str, at: int) -> Line | None:
@@ -363,61 +479,107 @@ class _Reader:
         return rest, None
 
     def _kept(self, sentence: str, at: int) -> Line | None:
-        if _NOT.search(sentence):
+        until = promises_doubt.kept_until(sentence)
+        if not until or _NOT.search(sentence[:until]):
             return None
-        for side, pattern in ((MINE, _I_GAVE), (THEIRS, _GOT), (THEIRS, _THEY_GAVE), ("", _CAME)):
+        for side, pattern, deed in _KEEPS:
             m = pattern.search(sentence)
-            if m is None:
+            if m is None or _said_at(m) >= until:
                 continue
             groups = m.groupdict()
-            if pattern is _CAME and _UNDONE.search(groups["rest"]):
+            rest = groups.get("rest") or ""
+            if _UNDONE.search(rest if pattern is _CAME else sentence[: m.start()] if pattern is _GOT else ""):
                 continue
-            who = self._who(groups["who"], opens=m.start("who") == 0, before=sentence[: m.start("who")]) if groups.get("who") else ""
+            who = self._did_it(sentence, m, side, rest)
             if who is None:
                 continue
-            if side == MINE:
-                hit = _DIRECT.match(groups["rest"]) or _INDIRECT.search(groups["rest"])
-                who = (self._who(hit.group("who"), opens=False) or "") if hit else ""
             verb = (groups.get("verb") or "").lower()
-            words = words_of(f"{groups['rest']}", besides=who)
-            parts = tuple(filter(None, (words_of(part, besides=who) for part in _AND.split(groups["rest"]))))
+            words = words_of(rest, besides=who)
+            parts = tuple(filter(None, (words_of(part, besides=who) for part in _AND.split(rest))))
             people = tuple(dict.fromkeys((*self.people, *([who] if who else []))))
-            return Line("keeps", side, who, verb, sentence, words, None, None, at, people, parts)
+            done = _with_back(promises_deeds.base(verb), rest) if verb else deed
+            return Line("keeps", side, who, verb, sentence, words, None, None, at, people, parts, done)
         return None
+
+    def _and_did(self, first: Line) -> list[Line]:
+        """"Called Priya and sent the scope" is two deeds, both hers."""
+        if not first.deed or first.deed == "arrive":
+            return []
+        found = []
+        for m in _AND_DID.finditer(first.quote, 0, promises_doubt.kept_until(first.quote)):
+            hit = _recipient(m.group("rest"))
+            who = (self._who(hit.group("who"), opens=False) if hit else None) or first.who
+            words, deed = words_of(m.group("rest"), besides=who), _with_back(promises_deeds.base(m.group("verb")), m.group("rest"))
+            found.append(Line("keeps", first.side, who, m.group("verb"), first.quote, words, None, None, first.at, first.people, (words,), deed))
+        return found
+
+    def _did_it(self, sentence: str, m: re.Match, side: str, rest: str) -> str | None:
+        """Who a deed is with: whoever did it, or whoever I did it for. "" names nobody, None is no person."""
+        if side == MINE:
+            hit = _recipient(rest) or _WHOSE.search(rest)
+            return (self._who(hit.group("who"), opens=False) or "") if hit else ""
+        said = m.groupdict().get("who")
+        return self._who(said, opens=m.start("who") == 0, before=sentence[: m.start("who")]) if said else ""
+
+
+#: The sentences that say it happened: (side, pattern, the deed when the sentence has no verb of its own).
+_KEEPS = ((MINE, _I_GAVE, ""), (THEIRS, _HEARD, "reply"), (THEIRS, _GOT, "arrive"), (THEIRS, _THEY_GAVE, ""), ("", _CAME, ""), (MINE, _I_DID, ""))
+
+
+def _recipient(rest: str) -> re.Match | None:
+    """Who the words after a verb hand it to: "Clara's notes to Yusuf" is his, "Priya's scope" is about hers."""
+    first = _DIRECT.match(rest)
+    if first and not rest[first.end():].startswith(("'s ", "’s ")):
+        return first
+    return _INDIRECT.search(rest) or first
+
+
+def _said_at(m: re.Match) -> int:
+    """Where a pattern's own words are: its verb, else where it starts."""
+    return m.start("verb") if m.groupdict().get("verb") else m.start()
+
+
+def _with_back(deed: str, rest: str) -> str:
+    """"Gave Dan his drill back" is giving back."""
+    first = deed.partition(" ")[0]
+    return f"{first} back" if first in ("give", "bring", "send", "take", "hand") and re.search(r"\bback\W*$", rest) else deed
+
+
+def _deed(how: str, verb: str) -> str:
+    if how in ("not-yet", "mine-not-yet"):
+        return promises_deeds.base(verb)
+    return verb or _DEEDS.get(how, "")
 
 
 def _denied(sentence: str, m: re.Match, how: str, verb: str) -> bool:
     """A sentence that says no: "I won't send it". "Hasn't sent" is the one way of saying no that is a promise."""
+    if how in ("silence", "mine-not-yet"):
+        return False
     if how == "not-yet":
         return re.fullmatch(_GAVE, verb) is None
     return _NOT.search(sentence[: m.start("rest")] if m.groupdict().get("rest") else sentence) is not None
 
 
-def _bare(rest: str) -> str:
+def _bare(rest: str, verb: str = "") -> str:
+    #: "ask if the room is free": the question is the thing.
+    if verb in ("ask", "check", "find out", "let") and (asked := _QUESTION.match(rest)):
+        return rest[: asked.end()] + _CLAUSE.sub("", rest[asked.end():])
     return _CLAUSE.sub("", rest)
 
 
 #: What a promise with no verb of its own is read as. "owe" keeps the words as they are: "Owe Mum a call".
-_SAYS = {"send": "send", "give back": "give back", "waiting": "", "reply": "reply about", "owe": ""}
-#: "hasn't sent": the thing still to do, in the form a list says it.
-_BASE = {
-    "sent": "send", "shared": "share", "gave": "give", "given": "give", "brought": "bring", "replied": "reply", "wrote": "write",
-    "written": "write", "paid": "pay", "rang": "ring", "made": "make", "told": "tell", "bought": "buy", "got back": "get back",
-    "came back": "come back", "signed": "sign", "done": "do", "let": "let", "read": "read", "approved": "approve",
-    "called": "call", "phoned": "phone", "texted": "text", "emailed": "email", "answered": "answer", "confirmed": "confirm",
-    "responded": "respond", "returned": "return", "booked": "book", "reviewed": "review", "fixed": "fix", "tested": "test",
-    "ordered": "order", "checked": "check", "decided": "decide", "agreed": "agree", "finished": "finish", "posted": "post",
-}
-
-
+_SAYS = {"send": "send", "give back": "give back", "waiting": "", "reply": "reply about", "silence": "reply about", "owe": ""}
+_DEEDS = {"send": "send", "give back": "give back", "reply": "reply", "silence": "reply"}
+_QUESTION = re.compile(r"^(?:[^\s,.;]+ ){0,3}?(?:if|whether)\b")
 def _to_nobody(verb: str, rest: str, who: str) -> str:
     """The words with the person taken out of either end of them, since the row says who."""
     named = _DIRECT.match(rest)
     #: "send her two case studies" is to her; "look over her CV" is about hers.
-    if named and named.group("who") == "her" and verb and verb.split()[0] not in _TO_SOMEONE:
+    if named and named.group("who") in ("her", "them", "him") and verb and verb.split()[0] not in _TO_SOMEONE:
         named = None
     if named and not rest[named.end():].startswith(("'s", "’s")):
         rest = rest[named.end():].strip(" .,")
+        rest = f"them {rest}" if verb == "let" else rest
     trailing = re.search(rf"\s(?:to|for|from) {re.escape(who)}$", rest)
     if trailing:
         rest = rest[: trailing.start()]
@@ -428,20 +590,29 @@ def _to_nobody(verb: str, rest: str, who: str) -> str:
 
 def _thing(how: str, verb: str, rest: str, who: str) -> str:
     """The promise as a list would say it: "Send two case studies"."""
-    rest = _to_nobody(verb, _bare(rest).strip(" .,!"), who)
-    if how in ("", "find-who"):
+    rest = _bare(rest, verb).strip(" .,!")
+    if how == "and-tell":
+        return _short(f"{verb} {rest}")
+    rest = _to_nobody(verb, rest, who)
+    if how in ("", "find-who", "spoken", "whose", "will"):
         say = verb
-    elif how == "not-yet":
-        say = _BASE.get(verb, verb)
+    elif how in ("not-yet", "mine-not-yet"):
+        say = promises_deeds.base(verb)
     else:
-        say = _SAYS[how] if rest else {"reply": "reply", "waiting": "reply"}.get(how, "")
+        say = _SAYS[how] if rest else {"reply": "reply", "silence": "reply", "waiting": "reply"}.get(how, "")
     if how == "give back":
         #: "the drill for the shelves" goes back as the drill.
-        rest = re.sub(r" (?:for|to|so) .*$", "", rest)
+        rest = _WHERE.sub("", re.sub(r" (?:for|to|so) .*$", "", rest))
+        if _NO_THING.search(rest):
+            return ""
         rest = f"the {rest}" if rest and not re.match(r"(?i)(?:the|a|an|some|my|our|his|her|their|\d)\b", rest) else rest
     text = " ".join(f"{say} {rest}".split())
     if not text or (how in ("send", "give back", "owe") and not rest):
         return ""
+    return _short(text)
+
+
+def _short(text: str) -> str:
     if len(text) > _MAX_WHAT:
         text = text[:_MAX_WHAT].rsplit(" ", 1)[0] + "…"
     return text[0].upper() + text[1:]
@@ -449,7 +620,7 @@ def _thing(how: str, verb: str, rest: str, who: str) -> str:
 
 #: One pass over a whole note before any sentence is split: a note with none of these says nothing here.
 _WORTH = re.compile(
-    rf"['’](?:ll|d)\b|\bwill\b|\bsaid\b|\bto\b|\b(?:owes?|promised|told|borrowed|lent|waiting|asked|need|needs|must|wants?|chase|got|received|"
+    rf"['’](?:ll|d|s)\b|\blet me\b|\bno(?:thing)?\b|\bwill\b|\bsaid\b|\bto\b|\b(?:owes?|promised|told|borrowed|lent|waiting|asked|heard|still|found|is|are|need|needs|must|wants?|chase|got|received|"
     rf"arrived|back|{_GAVE})\b|n['’]t\b|\[[ xX]\]",
     re.IGNORECASE,
 )
@@ -461,9 +632,3 @@ def read_note(content: str, written: datetime, known: frozenset[str] = frozenset
     if not content or not _WORTH.search(content):
         return []
     return _Reader(content, written, known).read()
-
-
-def base_verb(past: str) -> str:
-    """"called" is "call": the plain form of a verb a promise was kept with, first word only."""
-    word = _BASE.get(past, past).split(" ", 1)[0]
-    return word

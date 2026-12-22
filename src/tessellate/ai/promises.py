@@ -26,6 +26,7 @@ from datetime import date, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
+from tessellate.ai import promises_deeds
 from tessellate.ai import promises_read as read
 from tessellate.ai.promises_read import MINE, THEIRS, Line, who_key
 from tessellate.ai.study import note_title
@@ -79,6 +80,11 @@ class Promise:
         """The first way it was put that says what it is: "Reply" gives way to "Approve the second invoice"."""
         makes = [s.line for s in self.said if s.line.kind == "makes"]
         return next((line.what for line in makes if line.words), makes[0].what)
+
+    @property
+    def deeds(self) -> set[str]:
+        """The verbs it was promised with, "" for a thing owed that names none."""
+        return {s.line.deed for s in self.said if s.line.kind == "makes"}
 
     @property
     def closed(self) -> bool:
@@ -162,10 +168,6 @@ def alike(a: frozenset[str], b: frozenset[str]) -> bool:
     return small > 0 and len(a & b) * 3 >= small * 2
 
 
-def verb_of(what: str) -> str:
-    return what.split(" ", 1)[0].casefold()
-
-
 def _matches(promise: Promise, line: Line) -> bool:
     if any(alike(s.line.words, line.words) for s in promise.said):
         return True
@@ -181,6 +183,11 @@ def _about(promise: Promise, line: Line) -> bool:
     return any(alike(words, part) for words in makes for part in (line.words, *line.parts))
 
 
+def _done(promise: Promise, line: Line) -> bool:
+    """Whether the deed is the one promised: "Read Priya's scope" is not sending her one."""
+    return any(promises_deeds.settles(line.deed, deed) for deed in promise.deeds)
+
+
 def _taken_back(promise: Promise, line: Line) -> bool:
     """"Dan picked up the drill" is his doing, and what you owed him."""
     return bool(line.who) and promise.side == MINE and line.what in _TOOK and promise.what.startswith("Give back")
@@ -193,14 +200,22 @@ def _kept(promise: Promise, line: Line, person: str, people: _People) -> bool:
     about = _about(promise, line)
     if line.side and line.side != promise.side:
         return about and _taken_back(promise, line)
-    makes = [s.line.words for s in promise.said if s.line.words]
+    if not _done(promise, line):
+        return False
     if person:
-        #: "Called Mum" settles "Call Mum", which has no thing in it to match on.
-        return about or (not makes and read.base_verb(line.what) == verb_of(promise.what))
+        return about or _named_by_the_deed(promise, line)
     if promise.person in {people.key(name) for name in line.people}:
         return about
     #: Nobody is named at all: every word of the promise has to be there, and more than one of them.
-    return any(len(words) > 1 and words <= line.words for words in makes)
+    return any(len(s.line.words) > 1 and s.line.words <= line.words for s in promise.said if s.line.words)
+
+
+def _named_by_the_deed(promise: Promise, line: Line) -> bool:
+    """"Called Mum" settles "Call Mum", which has no thing in it to match on, and "I owe Mum a call"."""
+    if line.words:
+        return False
+    makes = [s.line.words for s in promise.said if s.line.words]
+    return not makes or any(words <= read.words_of(line.deed) for words in makes)
 
 
 class Ledger:
