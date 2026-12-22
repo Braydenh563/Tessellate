@@ -10,7 +10,7 @@
   //: "settings" surface it ran before the pane existed, so About showed no logo (the owner, 2026-12-07).
   window.drawAboutEmblem = function () {
     const holder = document.getElementById("about-emblem");
-    if (holder && !holder.querySelector(".emblem-art")) renderEmblemWhenShown(holder, 96, true);
+    if (holder && !holder.querySelector(".emblem-art")) renderEmblemWhenShown(holder, 64, true);
   };
 
   wire("embedding-apply").addEventListener("click", applyEmbeddingBackend);
@@ -272,11 +272,11 @@
     $("pref-update-bar").checked = prefsCache?.show_update_bar !== false;
     $("pref-update-channel-main").checked = prefsCache?.update_channel === "main";
     $("pref-update-beta").checked = prefsCache?.update_beta === true;
-    $("update-check-status").textContent = "";
+    $("update-check-status").textContent = "Asks GitHub once, now.";
     $("update-apply-now").classList.toggle("hidden", !(checkForUpdate.last?.update_available && checkForUpdate.last.can_auto_apply));
     $("update-version-select").classList.add("hidden");
     $("update-install-version").classList.add("hidden");
-    $("update-version-status").textContent = "";
+    $("update-version-status").textContent = "Install a release by its number, newer or older.";
     refreshAboutDesktop(await desktopShell());
   }
 
@@ -362,7 +362,7 @@
   //: "settings" surface it ran before the pane existed, so About showed no logo (the owner, 2026-12-07).
   function drawAboutEmblem() {
     const holder = document.getElementById("about-emblem");
-    if (holder && !holder.querySelector(".emblem-art")) renderEmblemWhenShown(holder, 96, true);
+    if (holder && !holder.querySelector(".emblem-art")) renderEmblemWhenShown(holder, 64, true);
   }
 
   // ---- writing guides (L-chat-842) ----

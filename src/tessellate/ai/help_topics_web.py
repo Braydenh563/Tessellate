@@ -156,8 +156,8 @@ EXTRA_TOPICS: list[dict] = [
         ),
         "badge": {"label": "Web search", "section": "websearch"},
         "body": (
-            "Two switches sharpen a search, both off until you turn them on. Settings, Web search, "
-            "Also search a shorter wording of my question sends up to two rewrites to the web engine "
+            "Two switches sharpen a search, both off until you turn them on. In Settings, Web search, "
+            "Also search a shorter wording of my question: it sends up to two rewrites to the web engine "
             "(filler words cut, the main word swapped for a close one) and merges the answers by page. "
             "Settings, Search and index, Re-rank search results with the helper model has the helper model order the "
             "top 20 hits with one short call; the first answer is never held back if it cannot."

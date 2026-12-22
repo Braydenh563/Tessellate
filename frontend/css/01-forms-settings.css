@@ -1041,38 +1041,6 @@ kbd {
 .job-line:empty {
   display: none;
 }
-/* **Background jobs is a list of facts, not a stack of cards** (INBOX 437
-   (4)). As `.entry-list` cards each kind was a 68px filled block, sixteen of
-   them 1226px tall, for a name and one line. The row recipe instead: the name
-   and its last-run line side by side, a hairline between rows and no ground,
-   so the whole list reads in one look. One column on a phone. */
-#job-runs-list {
-  display: block;
-}
-#job-runs-list > li {
-  display: grid;
-  grid-template-columns: 13rem minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--space-1) var(--space-4);
-  margin: 0;
-  padding: var(--space-2) 0;
-  border: 0;
-  border-bottom: 1px solid var(--divider);
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-#job-runs-list > li:last-child {
-  border-bottom: 0;
-}
-#job-runs-list .job-line {
-  margin: 0;
-}
-@media (max-width: 599.98px) {
-  #job-runs-list > li {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 /* The live "how long has this been going" counter beside the chat status.
    Tabular figures so the row does not jitter a pixel every second as the
    digits change width: a counter that makes the text next to it move is
@@ -1558,12 +1526,6 @@ input.md-task-inline:disabled,
   border: 1px solid transparent;
   padding: var(--space-4) var(--space-5);
   margin-bottom: var(--space-4);
-}
-/* One tier deeper when the list itself sits inside a tinted group (Settings
-   → Import & export's backups, Account's sessions): tone on tone at the same
-   alpha would vanish. */
-.settings-group .entry-list li {
-  background: var(--surface-3);
 }
 /* The notes list's cards only (the owner: "at least 4 note cards above the
    fold" at 1093x614), not reminders, backups or sessions, and not the rows
@@ -5870,6 +5832,7 @@ select {
    Owner, INBOX 431: "element alignment". */
 #privacy-verdict {
   align-items: center;
+  margin-top: var(--space-4);
 }
 .privacy-host {
   min-width: 0;
@@ -5944,6 +5907,8 @@ select {
   position: sticky;
   top: 0;
   z-index: calc(var(--layer-stuck) + 1);
+  /* The page's heading, not a card over its cards: no edge of its own. */
+  border-color: transparent;
   background: var(--modal-bg-opaque);
 }
 /* The title keeps its width and the strip starts beside it, wrapping under it

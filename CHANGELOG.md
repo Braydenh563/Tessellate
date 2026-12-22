@@ -4,6 +4,15 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings: every value, switch and action is one row (the name and its hint at the start, the control at the end); the boxed cards inside General, Background tasks, Import & export and the microphone group are gone.
+- Settings, General and Background tasks: groups follow what a person comes for; job kinds that never ran are one closing line instead of fifteen rows.
+- Settings, Import & export: fourteen folds became nine; every import sits in Import notes, and Back up now's word is not repeated by the schedule line.
+- Settings, Account & security: Signing in and locking, then Password and recovery, then private notes; the recovery key sits beside the password it stands in for.
+- Settings, Account & security: opened first, it now shows the saved auto-lock time (it read 5 minutes, whatever was saved).
+- Settings, About: facts as a two-column list, Health in three short lists, updates and maintenance as rows, and one Find your way group for the tour, Help and shortcuts.
+- Settings, Privacy: what can reach out is a table with On or Off at each row's end; "nothing left" is said once; Offline lock leads its group.
+- Settings, Help: the search box, the topics and the manual are one group, with the topic groups as hairline rows.
+- Settings: long hints fold behind their ? on the first page opened too (the pass ran before that page was built).
 - Settings: a page names its sections once, in its tab row; the "On this page" list is gone from the sidebar and the section names from the phone picker, which now always shows the page (at 390 it read "Bin, dates and c...").
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).

@@ -1260,7 +1260,7 @@
   onSurface("settings-data", () => {
     apiJson("/capabilities", { silent: true })
       .then((caps) => {
-        if (caps?.features?.office_import?.installed === false) $("import-document").closest(".fold-help-wrap")?.classList.add("hidden");
+        if (caps?.features?.office_import?.installed === false) $("import-document").closest(".setting-row")?.classList.add("hidden");
       })
       .catch(() => {});
   });

@@ -60,7 +60,7 @@ MID_LATE_TOPICS.extend(
             "id": "sign-in",
             "keywords": ("signing in", "sign in", "password when the app opens", "ask for a password", "open without a password", "skip the password", "no password on open"),
             "body": (
-                "Settings, Account & security, Signing in. Ask for a password when the app opens is on by "
+                "Settings, Account & security, Signing in and locking. Ask for a password when the app opens is on by "
                 "default. Turned off, the app opens on this computer without asking; another device on your "
                 "network still needs the password, and so do private notes, which stay encrypted and ask for "
                 "it when you open one. Turning it off asks for your current password. The app is single-user: "
@@ -122,7 +122,7 @@ MID_LATE_TOPICS.extend(
             "id": "briefing",
             "keywords": ("briefing", "morning briefing", "daily briefing", "schedule a briefing", "brief me", "weekday briefing", "what is due today"),
             "body": (
-                "Settings, General, Briefing writes a chat for you on a schedule: never (the "
+                "Settings, General, Notifications and briefing. A briefing is a chat written for you on a schedule: never (the "
                 "default), every day, on weekdays or every Monday, at the time you pick. It "
                 "lists what is due today, what is overdue and which notes changed since the "
                 "last one, and is kept in Chat titled with the day. It is written once when "

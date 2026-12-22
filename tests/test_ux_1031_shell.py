@@ -42,10 +42,11 @@ def test_an_empty_tray_says_what_it_holds():
 
 def test_the_backup_line_reads_the_newest_backup():
     body = _js("settings-data.js").split("async function renderBackups()", 1)[1].split("for (const item of backups)", 1)[0]
-    assert "backups.find((b) => b.latest) || backups[0]" in body
-    assert "`Last backup ${relativeTime(newest.created_at)}." in body
-    # A "Saved ..." the Back up now button wrote is not overwritten.
-    assert 'startsWith("Last backup")' in body
+    schedule = _js("settings-data.js").split("async function renderBackupSchedule(backups)", 1)[1].split("\n  }\n", 1)[0]
+    assert "backups.find((b) => b.latest) || backups[0]" in schedule
+    # The line itself is the schedule's (renderBackupSchedule, handed the list): it is said once, and `#backup-status`
+    # is left to what Back up now wrote, so a "Saved ..." is never overwritten (2026-12-22).
+    assert "renderBackupSchedule(backups)" in body and '$("backup-status")' not in body
 
 
 def test_the_tour_card_carries_no_panel_chrome():

@@ -264,11 +264,6 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   $("settings-modal").dispatchEvent(new Event("panel-open", { bubbles: true })); // minimised: the pill gives it back (panel-movable.js)
   document.body.classList.add("settings-open");
   for (const select of $("settings-modal").querySelectorAll("select")) if (!select.closest(".settings-section")) enhanceSelect(select);
-  // Runs on open rather than once at load: several sections are built
-  // lazily, and a pass that ran before they existed would leave exactly the
-  // rows a user is most likely to be reading uncollapsed. Idempotent, so
-  // reopening costs nothing.
-  collapseLongSettingHints();
   //: Your face in the head (`#settings-profile-btn`) redrawn on every open:
   //: reported still showing an older look (the owner at release) and not
   //: reproduced, so whatever path changed the look without a repaint, the
@@ -1858,9 +1853,8 @@ function jobDurationWords(ms) {
 // the "Last run" lead for the overview, where the row's own name leads.
 function jobRunLine(run, bare) {
   if (!run || !run.ran) {
-    // Beside a control the line has to say which job it is about: the import
-    // line sits under three different importers.
-    const text = bare || !run ? "Not run yet." : `${run.label}: not run yet.`;
+    // Beside a control a job that has never run has nothing to say; only the overview names it.
+    const text = bare ? "Not run yet." : "";
     return { text, title: "", failed: false, running: false };
   }
   if (run.status === "running") {

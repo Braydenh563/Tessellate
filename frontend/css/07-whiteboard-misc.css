@@ -15376,10 +15376,6 @@ input[type="file"]:active::file-selector-button {
 /* Settings, Help search (INBOX 520): the field is the `.search-field` recipe
    with a gap under it; a typed word is marked in the soft accent, the same
    mark the app's find uses. */
-#settings-help > .help-search {
-  margin-bottom: var(--space-3);
-}
-
 #settings-help mark.help-hit {
   background: color-mix(in srgb, var(--accent) 26%, transparent);
   color: inherit;

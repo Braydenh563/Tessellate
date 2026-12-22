@@ -279,7 +279,7 @@
 #appearance-panel .setting-hint-row {
   animation: ui-fade var(--ui-fast) var(--ease-out);
 }
-#appearance-panel .settings-group .mic-controls label.check-row:has(> input[type="checkbox"]) {
+#appearance-panel .settings-group .mic-controls label.setting-check:has(> input[type="checkbox"]) {
   margin-inline: 0;
   padding-inline: 0;
 }
@@ -301,14 +301,14 @@
     flex-basis: calc(16rem - var(--control-h-dense) - var(--space-2));
   }
 }
-#appearance-panel .row.help-head:has(> .check-row) {
+#appearance-panel .row.help-head:has(> .setting-check) {
   flex-wrap: nowrap;
 }
-#appearance-panel .help-head > .check-row {
+#appearance-panel .help-head > .setting-check {
   flex: 0 1 auto;
   min-width: 0;
 }
-#appearance-panel .help-head > .check-row > span {
+#appearance-panel .help-head > .setting-check > span {
   overflow: visible;
   text-overflow: clip;
 }
@@ -345,6 +345,24 @@
   margin-inline: calc(-1rem - 1px);
   padding-inline: calc(1rem + 1px);
 }
+#appearance-panel .setting-row.is-fact > .setting-control {
+  flex: 0 1 60%;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 599.98px) {
+  #appearance-panel .setting-row.is-fact > .setting-control {
+    flex: 0 1 auto;
+    text-align: start;
+  }
+}
+#appearance-panel .settings-section input[type="password"].stacked-field {
+  display: block;
+  width: min(100%, 22rem);
+}
+#appearance-panel .settings-group .row + .setting-subhead {
+  margin-top: var(--space-6);
+}
 #appearance-panel .settings-section .theme-reset-row {
   margin-top: var(--space-4);
 }
@@ -355,11 +373,12 @@
 #appearance-panel .fold-help-wrap > details > summary > .help-head > .fold-help-slot {
   margin-inline-start: auto;
 }
-#appearance-panel .settings-fold .tool-picker > label.check-row:has(> input[type="checkbox"]) {
+#appearance-panel .settings-fold .tool-picker > label.setting-check:has(> input[type="checkbox"]) {
   border-top-color: var(--divider);
 }
-#appearance-panel .settings-fold > .row + label.check-row {
-  margin-top: var(--space-3);
+#appearance-panel .settings-group > .row:first-child > h3.flush {
+  font-size: var(--text-lg);
+  font-weight: 600;
 }
 #appearance-panel .settings-section > .pane-tabs {
   flex-wrap: wrap;
@@ -396,8 +415,14 @@
 #appearance-panel .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
   scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2));
 }
+#appearance-panel .setting-label > span > label {
+  display: inline;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
 #appearance-panel #settings-extras .fold-help-wrap > .settings-fold > summary > .help-head > .inline-h3 {
-  font-size: var(--text-body);
+  font-size: var(--text-h3);
 }
 #appearance-panel .settings-group > .help-head {
   margin: var(--space-6) 0 var(--space-3);
@@ -416,4 +441,57 @@
 }
 #appearance-panel details.settings-group[data-fold-key][open] {
   padding-bottom: var(--space-6);
+}
+#appearance-panel .settings-group .entry-list > li {
+  margin: 0;
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#appearance-panel .settings-group .entry-list > li:last-child {
+  border-bottom: 0;
+}
+#appearance-panel .settings-group :is(.setting-row, .setting-check) ~ .setting-check {
+  border-top-color: transparent;
+  background-image: linear-gradient(var(--divider), var(--divider));
+  background-origin: border-box;
+  background-position: top center;
+  background-repeat: no-repeat;
+  background-size: calc(100% - 2 * var(--space-3) - 2px) 1px;
+}
+#appearance-panel .settings-group > :is(h3, h4, .help-head) + .setting-check {
+  background-image: none;
+}
+#appearance-panel .settings-group > :is(summary, h3, h4, .help-head) + .setting-row,
+#appearance-panel .settings-group > :is(summary, h3, h4, .help-head) + p + .setting-row,
+#appearance-panel .settings-group > summary + p + .help-body + .setting-row,
+#appearance-panel .settings-group > :is(h3, h4, .help-head) + .help-body + .setting-row,
+#appearance-panel .settings-group > summary ~ .notice + .help-body + .setting-row,
+#appearance-panel .settings-group > div > .setting-row:first-child {
+  border-top: 0;
+}
+#appearance-panel .settings-section > .pane-tabs + .fold-help-wrap {
+  margin-top: var(--space-6);
+}
+@media (max-width: 599.98px) {
+  #appearance-panel .settings-group .setting-row.is-act {
+    flex-flow: row nowrap;
+    align-items: center;
+  }
+  #appearance-panel .settings-group .setting-row.is-act > .setting-label {
+    flex: 1 1 0;
+  }
+  #appearance-panel .settings-group .setting-row.is-act > .setting-control {
+    flex: 0 1 auto;
+    width: auto;
+  }
+}
+#appearance-panel .settings-group :is(#task-history-box > p, .job-runs-never) {
+  font-size: var(--text-md);
+}
+#appearance-panel .settings-section input[type="range"] {
+  accent-color: var(--accent);
 }

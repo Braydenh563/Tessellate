@@ -206,7 +206,7 @@ const EMBLEM_SLOTS = [
   ["onboarding-emblem", 64, true],
   ["chat-empty-emblem", 52, true],
   ["graph-empty-emblem", 52, true],
-  ["about-emblem", 96, true],
+  ["about-emblem", 64, true],
 ];
 
 function renderBrandLogo() {

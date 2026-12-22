@@ -101,16 +101,15 @@ MORE_TOPICS: list[dict] = [
             "Settings, Import & export. Export notes only as JSON, CSV, Markdown "
             "or a full backup (the database, media and attached files as one "
             "file, sealed with a password if you type one: a .mmenc, else a "
-            ".zip); Restore a full backup, just below, reads either back and "
+            ".zip); Restore from a file, under Backups, reads either back and "
             "replaces the notebook after a safety snapshot; Open exports "
             "folder and Save exports to set where files land. Tidy up "
             "duplicates finds notes that say much the same thing, no AI "
-            "needed; merging keeps every tag, bins the rest. Import "
+            "needed; merging keeps every tag, bins the rest. Import notes takes "
             "markdown files or a folder (Obsidian frontmatter is understood; a "
             "preview lists the files first, so you can untick any), "
             "or a PDF, Word file or slide deck, one note per chapter or slide (once installed). "
-            "The four import groups (Import markdown, Import a document, Import "
-            "from another app, Web clipper) are folded: press a heading to open it, and the ? at its right end opens it too. "
+            "The same group brings notes in from another app. "
             "To keep a file whole as a document you can edit instead, open "
             "Library, Documents, the more menu, Import a file as a document. "
             "Backups: Back up now, and how many to keep; one is also taken "
@@ -123,7 +122,7 @@ MORE_TOPICS: list[dict] = [
             "you choose, such as an external drive (the desktop app asks once on first run). Each backup row says when in words, marks "
             "the newest Latest, and says what made it (the daily backup, Back "
             "up now, before an update or a restore), its size and whether it "
-            "was checked. App cache, at the bottom: Clear app cache "
+            "was checked. Clear app cache, under Clear and forget, "
             "reloads the app with fresh files and never touches your notes."
         ),
         "badge": {"label": "Import & export", "section": "data"},
@@ -144,7 +143,7 @@ MORE_TOPICS: list[dict] = [
             "kept only on the device you set them on (a phone and a computer "
             "each have their own zoom); the rest, your colours and fonts "
             "included, are kept in your notebook and follow you to every browser you sign in from. Settings, "
-            "Import & export, Your settings: Export settings saves every setting "
+            "Import & export, Export your data. On its Your settings row, Export settings saves every setting "
             "as one .json file (no notes in it); Import settings reads one back, "
             "applies each setting it can, adds its skills, personas and templates "
             "to yours by name, says which it skipped and why, and offers Undo."
@@ -342,7 +341,7 @@ MORE_TOPICS: list[dict] = [
             "recovery key", "make a recovery key", "accounts", "signing in", "single-user",
         ),
         "body": (
-            "Settings, Account & security. Signing in: ask for a password when "
+            "Settings, Account & security. Signing in and locking: ask for a password when "
             "the app opens (private notes and other devices always ask). Other "
             "devices: let a phone or computer on your network open the app, "
             "always with your password, over https on port 8443, and only on "
@@ -458,7 +457,7 @@ MORE_TOPICS: list[dict] = [
             "import report", "what was skipped", "memorymap folder", "stop the import", "from another app",
         ),
         "body": (
-            "Settings, Import & export, Import from another app has seven buttons: "
+            "Settings, Import & export, Import notes. Under Import from another app: "
             "From Notion (the zip from Notion's Export, Markdown & CSV), From Obsidian (the vault folder), From Evernote (the .enex files), "
             "From Apple Notes (the folder an exporter app wrote, one HTML, Markdown or text file per note), "
             "From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight; a re-import adds only new ones and keeps edits, and "
@@ -1043,7 +1042,7 @@ TOPIC_META: dict[str, dict] = {
     "model-bench": {"title": "Test my models", "path": "Settings, Models, Test my models", "target": "bench-box"},
     "margin-reader": {"title": "The margin reader", "path": "A document's menu, While you write, Margin reader"},
     "web-clipper-bookmark": {"title": "Clip a page from your browser", "path": "Settings, Import & export, Web clipper", "target": "web-clip-box"},
-    "import-apps": {"title": "Import from another app", "path": "Settings, Import & export, Import from another app", "target": "import-app-box"},
+    "import-apps": {"title": "Import from another app", "path": "Settings, Import & export, Import notes", "target": "import-app-box"},
     "simple-mode": {"title": "Simple mode", "path": "Settings, General, Simple mode", "target": "simple-mode-box"},
     "usage-ledger": {"title": "What you use", "path": "Settings, General, What you use", "target": "usage-box"},
     "statistics": {"title": "Statistics", "path": "Dashboard, Activity heatmap, Statistics"},

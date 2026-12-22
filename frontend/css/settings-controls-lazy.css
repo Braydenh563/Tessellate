@@ -216,15 +216,15 @@
 /* A switch's head does not wrap: `.row` wraps, and a label as wide as the row
    ("Re-rank search results with the helper model" at 390) left the "?" alone
    on the next line. The words give way and wrap instead. */
-#settings-modal .row.help-head:has(> .check-row) {
+#settings-modal .row.help-head:has(> .setting-check) {
   flex-wrap: nowrap;
 }
-#settings-modal .help-head > .check-row {
+#settings-modal .help-head > .setting-check {
   flex: 0 1 auto;
   min-width: 0;
 }
 
-#settings-modal .help-head > .check-row > span {
+#settings-modal .help-head > .setting-check > span {
   overflow: visible;
   text-overflow: clip;
 }
@@ -476,18 +476,32 @@
   margin-bottom: var(--space-3);
 }
 
-/* About's facts as tiles (L-ui-modernisation-36): one fact per tile, the name over its value, two columns
-   from the tablet width and one on a phone. The lead paragraph above is the only running text. */
+/* About's head: the emblem beside the name and its lead, one line of sight. The facts under it are the hairline
+   rows every other fact in Settings is (`.account-facts`), two columns from the tablet width and one on a phone. */
+.about-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-6);
+}
+.about-hero > :not(.emblem, .about-name) {
+  grid-column: 1 / -1;
+}
+#settings-modal .about-name > h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--text-h3);
+}
 .about-lead {
-  margin: 0 0 var(--space-6);
+  margin: var(--space-2) 0 0;
 }
 
 .about-facts {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-3);
-  margin: 0 0 var(--space-5);
-  text-align: left;
+  column-gap: var(--space-8);
+  margin: var(--space-5) 0 var(--space-3);
 }
 
 @media (min-width: 600px) {
@@ -497,29 +511,46 @@
 }
 
 .about-fact {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-  padding: var(--space-3) var(--space-5);
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-md);
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--divider);
 }
 
 .about-fact dt {
-  font-size: var(--text-base);
   color: var(--muted);
 }
 
 .about-fact dd {
   margin: 0;
-  font-size: var(--text-lg);
   overflow-wrap: anywhere;
 }
 
-/* The licence tile carries a sentence and a link, so it takes the full row. */
+/* The licence carries a sentence and a link, so it takes the full row. */
 .about-fact:last-child {
   grid-column: 1 / -1;
+}
+/* A fact's value can be a sentence (a file name, seven counts): it wraps in the row's right half instead of dropping
+   under the name or squeezing the hint. */
+#settings-modal .setting-row.is-fact > .setting-control {
+  flex: 0 1 60%;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 599.98px) {
+  #settings-modal .setting-row.is-fact > .setting-control {
+    flex: 0 1 auto;
+    text-align: start;
+  }
+}
+/* A password is a short word: its form is a column as wide as it needs, not the page. */
+#settings-modal .settings-section input[type="password"].stacked-field {
+  display: block;
+  width: min(100%, 22rem);
+}
+#settings-modal .settings-group .row + .setting-subhead {
+  margin-top: var(--space-6);
 }
 
 /* Moved from 01-forms-settings.css: only settings-looks.js draws these. */
@@ -752,16 +783,10 @@
    first row included: the sibling rule (07-whiteboard-misc.css) skipped only the
    first cell, so a three-column first row had lines over two of three (owner,
    2026-12-13: "the other top two have lines above them"). */
-#settings-modal .settings-fold .tool-picker > label.check-row:has(> input[type="checkbox"]) {
+#settings-modal .settings-fold .tool-picker > label.setting-check:has(> input[type="checkbox"]) {
   border-top-color: var(--divider);
 }
 
-/* A switch under a row of fields keeps the section's spacing (a skill's check:
-   "Count only the notes with no tags" sat 0px under Read and expect; owner,
-   2026-12-13: "no vertical gap"). */
-#settings-modal .settings-fold > .row + label.check-row {
-  margin-top: var(--space-3);
-}
 /* Settings-only rules moved out of the boot sheet (the boot budget is at its cap). */
 .settings-row-spaced-6 {
   margin-top: var(--space-6);
@@ -802,12 +827,35 @@
   align-items: stretch;
   gap: var(--space-3);
 }
+/* What can reach out: the name, what it reaches, and on or off at the row's end. */
+.privacy-switches > li {
+  grid-template-columns: 14rem minmax(0, 1fr) auto;
+}
+.privacy-switch-on {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+@media (max-width: 599.98px) {
+  .privacy-switches > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-1);
+  }
+  .privacy-switches > li > :nth-child(2) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
 .privacy-range-row {
-  justify-content: space-between;
   flex-wrap: wrap;
 }
 .privacy-range-row > h3 {
   margin: 0;
+  margin-inline-end: auto;
+}
+/* A group whose head shares its row with a control has the size of every other group's head. */
+#settings-modal .settings-group > .row:first-child > h3.flush {
+  font-size: var(--text-lg);
+  font-weight: 600;
 }
 .import-dir-path-input {
   flex: 1;
@@ -871,9 +919,23 @@
   scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2));
 }
 
+/* A value row's name is the field's own label, inside the name's span (the reset sits beside it there): it reads as
+   the name, not as the quiet words of a field label. */
+#settings-modal .setting-label > span > label {
+  display: inline;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+/* The one line under the page's name keeps its text edge, and sits closer to the name than to what follows. */
+#settings-modal .settings-section > .dock + p.muted {
+  margin: calc(var(--space-3) * -1) 0 var(--space-4);
+  padding-inline-start: var(--space-6);
+}
+
 /* Packages has no dock: its one fold's title is the pane's head, at the same size (L-ui-modernisation-488: 14.72 against 16). */
 #settings-modal #settings-extras .fold-help-wrap > .settings-fold > summary > .help-head > .inline-h3 {
-  font-size: var(--text-body);
+  font-size: var(--text-h3);
 }
 
 /* The prose measure for the two Settings notes that are not `p.muted` (00-tokens-shell.css, L-ui-modernisation-606). */
@@ -939,4 +1001,136 @@
 .adapt-edit {
   grid-area: text;
   min-width: 0;
+}
+
+/* **A list inside a group is rows, not a stack of cards** (backups, sessions, devices, tools, background jobs, what it
+   learned): the group is already the card, so a tone and a margin per row was a box inside a box. Hairlines between
+   rows, the row's text on the group's own edge. */
+#settings-modal .settings-group .entry-list > li {
+  margin: 0;
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#settings-modal .settings-group .entry-list > li:last-child {
+  border-bottom: 0;
+}
+/* Background jobs (INBOX 437 (4)): the name, how its last run went and when it runs next, with its one press at the
+   row's end. The press used to follow the words, so every row's Run now stood somewhere else. */
+#job-runs-list {
+  display: block;
+}
+#job-runs-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--space-4);
+}
+#job-runs-list > li > * {
+  grid-column: 1;
+  margin: 0;
+}
+#job-runs-list > li > .job-runs-acts {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: flex;
+  gap: var(--space-2);
+}
+#job-runs-list > .job-runs-never {
+  display: block;
+}
+
+/* Switches that differ only by where they apply are one table, a column each, not the same four names twice (Low power). */
+.switch-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+.switch-table :is(th, td) {
+  padding: var(--space-3) var(--space-2);
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  background: none;
+  text-align: center;
+}
+.switch-table tr > :first-child {
+  padding-inline-start: 0;
+  text-align: start;
+}
+.switch-table label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-min);
+}
+.switch-table thead th {
+  color: var(--muted);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+.switch-table tbody th {
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+.switch-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* Rows of one group share its hairline whatever stands between them (a '?' popover, a line that is hidden until it has
+   words); the first row under a heading has the heading above it and needs none. A switch row hangs past the column for
+   its hover fill, so its line is drawn inset, as 06-timeline-dialogs.css does for two switches in a row. */
+#settings-modal .settings-group :is(.setting-row, .setting-check) ~ .setting-check {
+  border-top-color: transparent;
+  background-image: linear-gradient(var(--divider), var(--divider));
+  background-origin: border-box;
+  background-position: top center;
+  background-repeat: no-repeat;
+  background-size: calc(100% - 2 * var(--space-3) - 2px) 1px;
+}
+#settings-modal .settings-group > :is(h3, h4, .help-head) + .setting-check {
+  background-image: none;
+}
+#settings-modal .settings-group > :is(summary, h3, h4, .help-head) + .setting-row,
+#settings-modal .settings-group > :is(summary, h3, h4, .help-head) + p + .setting-row,
+#settings-modal .settings-group > summary + p + .help-body + .setting-row,
+#settings-modal .settings-group > :is(h3, h4, .help-head) + .help-body + .setting-row,
+#settings-modal .settings-group > summary ~ .notice + .help-body + .setting-row,
+#settings-modal .settings-group > div > .setting-row:first-child {
+  border-top: 0;
+}
+/* The first group stands off the tab row whether or not a '?' wraps it. */
+#settings-modal .settings-section > .pane-tabs + .fold-help-wrap {
+  margin-top: var(--space-6);
+}
+/* On a phone a row stacks its field under its name. A row whose one control is a press keeps it at the row's end: stacked,
+   seven exports took 115px each for one short word (measured at 390). */
+@media (max-width: 599.98px) {
+  #settings-modal .settings-group .setting-row.is-act {
+    flex-flow: row nowrap;
+    align-items: center;
+  }
+  #settings-modal .settings-group .setting-row.is-act > .setting-label {
+    flex: 1 1 0;
+  }
+  #settings-modal .settings-group .setting-row.is-act > .setting-control {
+    flex: 0 1 auto;
+    width: auto;
+  }
+}
+/* A closing or lead line inside a list or a sub-group is the size every other line under a heading is. */
+#settings-modal .settings-group :is(#task-history-box > p, .job-runs-never) {
+  font-size: var(--text-md);
+}
+#settings-modal .settings-section input[type="range"] {
+  accent-color: var(--accent);
+}
+/* Help's topics are one group like every other: its head, the box that filters it, and the topic folds as hairline rows. */
+#settings-modal .help-topics-group .help-search {
+  margin-block: var(--space-3);
+}
+#settings-modal #help-topics > .help-group-fold {
+  margin: 0;
+  border-top: 1px solid var(--divider);
 }

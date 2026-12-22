@@ -5056,8 +5056,8 @@ def test_every_settings_pane_opens_on_its_dock() -> None:
     body = _function_body(settings, "ensureSettingsPaneTitle")
     assert '"dock settings-pane-title"' in body and '"dock-identity"' in body
     title = _css_block("#settings-modal .settings-section > .dock h3")
-    # 600 is `.card h3`'s own weight; the size and the ink are this rule's.
-    assert "var(--text-body)" in title and "var(--ink)" in title
+    # 600 is `.card h3`'s own weight; the size and the ink are this rule's. A step above its groups' heads (2026-12-22).
+    assert "var(--text-h3)" in title and "var(--ink)" in title
 
 
 def test_the_note_edit_form_is_one_composition() -> None:

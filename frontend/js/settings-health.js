@@ -174,9 +174,9 @@
     const asOf = ` as of ${new Date(trust.checked_at || Date.now()).toLocaleTimeString(undefined, clockOptions())}`;
     $("health-checked").textContent = `Checked${asOf}.`;
     const backup = trust.last_backup || {};
-    $("health-last-backup").textContent = backup.at ? `${when(backup.at)} · ${backup.name}` : `No backup yet${asOf}`;
+    $("health-last-backup").textContent = backup.at ? `${when(backup.at)} · ${backup.name}` : "No backup yet";
     //: A first count cut short (the folder is large) says "or more"; the next check has the whole.
-    $("health-data-dir").textContent = `${formatFileSize(trust.data_dir_bytes) || "0 B"}${trust.data_dir_bytes_partial ? " or more" : ""}${asOf}`;
+    $("health-data-dir").textContent = `${formatFileSize(trust.data_dir_bytes) || "0 B"}${trust.data_dir_bytes_partial ? " or more" : ""}`;
     paintIntegrity(trust.integrity);
     //: The data folder's check (INBOX 1573, core/selfcheck.py): what the start
     //: made again or kept aside, and each note whose attached file is gone, a
@@ -270,9 +270,9 @@
       };
     }
     const running = trust.running || health.jobs?.running || [];
-    jobs.textContent = (running.length ? running.map((job) => job.label).join(", ") : "Nothing running") + asOf;
+    jobs.textContent = (running.length ? running.map((job) => job.label).join(", ") : "Nothing running");
     const last = trust.last_error || {};
-    lastError.textContent = last.at ? `${when(last.at)} · ${last.line}` : `None recorded${asOf}`;
+    lastError.textContent = last.at ? `${when(last.at)} · ${last.line}` : "None recorded";
     // PLAN B9's p50/p95, per task kind (BACKLOG §116.1 item 2). Seconds with one
     // decimal, because a caption takes 3.2s and a re-index 40s, and "3210 ms" is a number nobody reads at a glance.
     //: What the search engine has to work with. Its own route says the Settings
