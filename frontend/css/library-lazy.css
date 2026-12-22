@@ -9224,7 +9224,7 @@ body.printing-doc #doc-preview p,
   box-shadow: none;
   padding: var(--space-3) var(--space-4);
 }
-.wb-object-text:is(:hover, :focus-visible, .wb-selected, .wb-text-editing, :has(> .wb-text-content:empty)) {
+.wb-object-text:is(:hover, :focus-visible, .wb-selected, .wb-text-editing, :has(> .wb-text-content:empty)):not(.wb-presenting *) {
   border-color: color-mix(in srgb, var(--muted) 45%, transparent);
 }
 

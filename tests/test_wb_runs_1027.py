@@ -151,7 +151,8 @@ def test_the_export_draws_runs_as_tspans_with_their_own_attributes():
     export = _function(BOARD, "wbSvgRunLines")
     assert "font-size" in export and "font-family" in export and "fill" in export
     text_branch = BOARD[BOARD.index('} else if (obj.kind === "text") {', BOARD.index("function wbSvgText(")):]
-    assert "wbSvgRunLines(" in text_branch[:1800]
+    assert "paper.words(" in text_branch[:1800]
+    assert "wbSvgRunLines(" in _function(BOARD, "wbSvgBoxWords")
 
 
 def test_a_previews_words_have_no_run_marks_on_the_server_side_either():

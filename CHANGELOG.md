@@ -148,6 +148,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: "how should I do eye contact" over a note on it is the note's answer, not the Contacts page (L-chat-2423).
 - Guide: "how do I tie a tie?" is said to be outside the app; a word one Help topic only borrows no longer claims the question.
 - Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
+- Boards: a picture of a board (PNG, SVG, PDF) writes sticky and text box words in the board's typeface, broken into the lines the screen shows.
+- Boards: a presented board draws no outline round an empty or selected text box.
+- Boards: typing on a selected shape writes its label, and what is typed while a new shape, sticky or text box is still saving is kept; the letters no longer switch tools or go missing.
+- Boards and maps: the hand tool moves the view from anywhere, also from the middle of a sticky, a shape or a topic; it no longer drags and saves the item under it.
+- Boards and maps: two fingers only ever move and zoom the view. Pinching with the pen, a highlighter, a line, a shape or the frame tool no longer draws, and pinching with the eraser no longer erases.
 - Boards: a board being opened shows its own name and an opening line at once, and one with hundreds of items is built in steps, so the app stays live (1,501 items at 4x CPU: longest step while building 1.36 s to 0.2 s).
 - Boards: Escape closes the board's sidebar and puts you back on the button that opened it (on a phone, the canvas); the Library's group heads are full-size to tap on a phone.
 - Boards: every shape in the Shapes list has its name under its picture, in one grid of five; Connect and More tools use the same rows as the header's menus.

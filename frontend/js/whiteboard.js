@@ -63,6 +63,8 @@
 // from *any* tool; a plain left-drag pans only with Pan, so the Select drag
 // on bare canvas stays the marquee and drawing and the lasso are untouched.
 let wbSpaceHeld = false;
+//: A tool that owns the drag, so no item takes it: a brush draws, the lasso loops, the hand moves the view (audit b2).
+const wbToolTakesDrag = () => WB_BRUSH_TOOLS.has(window.currentTool) || window.currentTool === "lasso" || window.currentTool === "pan";
 //: **Tab on a map adds a topic only after the person has engaged the map**
 //: (MINDMAP_PLAN, decisions: "Tab adds only when armed"). Set by a pointer
 //: press on the canvas, a selection or any map key, cleared when focus lands
@@ -754,7 +756,7 @@ renderWhiteboard.parts.wbNodeDrag = function wbNodeDrag() {
     // exclusion its pointerdown started a card drag the same way a resize
     // handle's did before it was excluded (see that comment above), so the
     // click never registered and the toggle silently did nothing.
-    .filter((event) => !wbIsSecondTouch(event) && !WB_BRUSH_TOOLS.has(window.currentTool) && window.currentTool !== "lasso" && !event.ctrlKey && !event.button && !event.target.closest(".wb-resize-handle, .wb-rotate-handle, .wb-card-more, .wb-card-open, .att-chip"))
+    .filter((event) => !wbIsSecondTouch(event) && !wbToolTakesDrag() && !event.ctrlKey && !event.button && !event.target.closest(".wb-resize-handle, .wb-rotate-handle, .wb-card-more, .wb-card-open, .att-chip"))
     .on("start", dragStart)
     .on("drag", dragging)
     .on("end", dragEndNode);
