@@ -155,7 +155,8 @@ def _move(
     session: Session, entries: list, name: str, user_filed: bool | None = None, filing_state: str | None = None
 ) -> list[dict]:
     """Move notes into a category by name (made if new); `entry/moving.py`."""
-    return moving.to_category(session, entries, name, user_filed, filing_state)
+    #: An Undo names how the notes were filed before; putting them back is not a choice of place.
+    return moving.to_category(session, entries, name, user_filed, filing_state, by_person=user_filed is None and filing_state is None)
 
 
 #: Same reasoning as the tag list: this feeds the sidebar and every filing
@@ -214,12 +215,12 @@ def merge_category(category_id: int, body: MergeBody, session: Session = Depends
     source = _existing_category(session, category_id)
     target = _existing_category(session, body.into)
     _same_space(source, target)
-    moved_ids = categories_repo.note_ids_in(session, source.id)
+    moved_ids, library = categories_repo.note_ids_in(session, source.id), categories_repo.library_ids_in(session, source.id)
     try:
         result = _merge_categories(session, {"from": source.name, "into": target.name})
     except ToolError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return {"from": result["from"], "into": result["into"], "moved": result["notes_moved"], "moved_ids": moved_ids}
+    return {"from": result["from"], "into": result["into"], "moved": result["notes_moved"], "moved_ids": moved_ids, "moved_library": library}
 
 
 @router.post("/{category_id}/split")
@@ -413,7 +414,7 @@ def delete_category(
     """Remove a category; its notes move to `into`, or survive as Uncategorised."""
     category = _existing_category(session, category_id)
     name = category.name
-    moved_ids = categories_repo.note_ids_in(session, category.id)
+    moved_ids, library = categories_repo.note_ids_in(session, category.id), categories_repo.library_ids_in(session, category.id)
     if into is not None:
         target = _existing_category(session, into)
         if target.id == category.id:
@@ -423,9 +424,9 @@ def delete_category(
             manager_categories.rename_category(session, category.id, target.name)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
-        return {"deleted": True, "name": name, "into": target.name, "moved": len(moved_ids), "moved_ids": moved_ids}
+        return {"deleted": True, "name": name, "into": target.name, "moved": len(moved_ids), "moved_ids": moved_ids, "moved_library": library}
     try:
         result = manager_categories.delete_category(session, category_id)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return {**result, "name": name, "into": None, "moved_ids": moved_ids}
+    return {**result, "name": name, "into": None, "moved_ids": moved_ids, "moved_library": library}

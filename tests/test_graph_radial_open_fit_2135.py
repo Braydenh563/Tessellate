@@ -2,7 +2,9 @@
 
 from pathlib import Path
 
-APP = Path("frontend/js/graph-render.js").read_text()
+from tests._js_scope import unwrapped
+
+APP = unwrapped(Path("frontend/js/graph-render.js").read_text())
 JS = Path("frontend/js/graph-canvas-motion.js").read_text()
 
 

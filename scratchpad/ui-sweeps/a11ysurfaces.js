@@ -182,7 +182,7 @@ const AUDIT = ({ scope, floor }) => {
   await page.waitForTimeout(1200);
   await dialog('add tags popover', async () => { await page.click('#entry-list > li:has(.chip.tag-add) .chip.tag-add'); }, '[role="dialog"][aria-label="Add tags to this note"]', { trap: false });
   await tab('dashboard');
-  await dialog('get started menu', async () => { await page.click('#dash-start-menu'); }, '.action-menu:not(.hidden)', { returnsTo: '#dash-start-menu', trap: false });
+  await dialog('first steps menu', async () => { await page.click('#dash-first-steps .kebab-opener'); }, '.action-menu:not(.hidden)', { returnsTo: '#dash-first-steps .kebab-opener', trap: false });
   await dialog('find anything', async () => { await page.click('#dash-find'); }, '#finder-overlay', { returnsTo: '#dash-find', trap: true });
   await tab('notes');
   await dialog('note card menu', async () => { await page.click('#entry-list > li:first-child button[aria-label="More actions"], #entry-list > li:first-child button[title="More actions"]'); }, '.action-menu:not(.hidden)', { trap: false });

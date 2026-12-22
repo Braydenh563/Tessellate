@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import plain_words, recognise_units
+from tessellate.ai import filing_errands, filing_noise, plain_words, recognise_units
 from tessellate.core.database import Category, Entry
 
 #: A category is chosen by its opening word only when its notes open with it this often.
@@ -78,6 +78,7 @@ HOMES = {
     "quote": ("quotes", "quotations", "sayings"),
     "event": ("calendar", "events", "appointments", "schedule", "diary"),
     "study meeting": ("courses & study", "study", "courses", "education", "uni", "university", "school", "learning"),
+    **filing_errands.HOMES,
 }
 
 
@@ -113,7 +114,7 @@ def kind_of(content: str) -> str | None:
         return "event"
     if _URL.search(text) and len(_URL.sub(" ", text).split()) <= LINK_WORDS:
         return "link"
-    return None
+    return filing_errands.kind_of(text)
 
 
 def _is_study_meeting(text: str) -> bool:
@@ -143,7 +144,8 @@ def _lead_words(content: str) -> list[str]:
     """The "Label:" lead's words, else the first word."""
     found = _LEAD.match(content)
     lead = found.group(1) if found and len(found.group(1).split()) <= LEAD_WORDS else ""
-    return _WORD.findall((lead or content[:40]).lower())[: LEAD_WORDS if lead else 1]
+    #: "Reading is a town" opens with the place, not with the Reading category.
+    return _WORD.findall((lead or filing_noise.without_places(content[:80])[:40]).lower())[: LEAD_WORDS if lead else 1]
 
 
 def _named_by(words: list[str], names: dict[int, str]) -> str | None:

@@ -16,6 +16,7 @@ import re
 
 from tessellate.ai.grounding import split_sentences
 from tessellate.ai.composer_read import NoteView, Sentence
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: A mark as the model writes it, with the one space before it. A 1.5B model
 #: also writes `(S1)`, taken only for an id the brief gave, and echoes the
@@ -26,6 +27,10 @@ _PARTIAL = re.compile(r"[ \t]?[\[(](?:S\d{0,3})?$")
 #: A mark the answer ended inside (a reply cut at its token limit, "Work [S"):
 #: it can never close, so the end of the stream takes it out.
 _UNCLOSED = re.compile(r"[ \t]?[\[(]S\d{0,3}")
+#: A model's own "[1]" or "[1, 2]" after a word: the app puts its own numbers in, and one it made up names
+#: nothing. Not a link's text, an index in code (`rows[1]`) or a line that is the list of sources itself.
+_NUMBERS = re.compile(r"(?<=\S)[ \t]+(?:\[\d{1,2}(?:, ?\d{1,2})*\])+(?![\[(:\w-])|(?<=[.!?,;])(?:\[\d{1,2}(?:, ?\d{1,2})*\])+(?![\[(:\w-])")
+_CODE = re.compile(r"(```.*?(?:```|\Z)|`[^`\n]*`)", re.S)
 #: The answer's words before a mark, kept to find its sentence afterwards.
 TAIL_CHARS = 48
 
@@ -72,6 +77,11 @@ class MarkScrubber:
         return held
 
 
+def without_numbers(answer: str) -> str:
+    """The answer without the model's own bracket numbers, code left alone (audit 2026-12-22 b1 ai)."""
+    return "".join(part if i % 2 else _NUMBERS.sub("", part) for i, part in enumerate(_CODE.split(answer or "")))
+
+
 def rows(answer: str, scrubber: MarkScrubber | None) -> list[dict]:
     """One grounding row per answer sentence that cited a mark: the sentence
     and the note of the brief sentence it named."""
@@ -82,7 +92,7 @@ def rows(answer: str, scrubber: MarkScrubber | None) -> list[dict]:
     for tail, mark in scrubber.cites:
         #: The words since the last sentence end, so a short cited sentence is
         #: not looked for with the end of the one before it.
-        key = re.split(r"(?<=[.!?])\s+", tail)[-1][-24:].strip()
+        key = re.split(SENTENCE_END + r"\s+", tail)[-1][-24:].strip()
         sentence = next((s for s in sentences if key and key in s), None)
         if sentence is None:
             continue

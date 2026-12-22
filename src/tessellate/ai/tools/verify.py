@@ -258,10 +258,21 @@ def _archive_state(session: Session, args: dict, result: dict) -> str | None:
     return None
 
 
+def _names_kept(args: dict, result: dict) -> str | None:
+    """An other name given is among theirs, and one taken off is not."""
+    from tessellate.entry.people_names import folded
+
+    has = folded(args.get("name")) in {folded(n) for n in result["also_called"]}
+    wrong = {"nickname": not has, "unnickname": has}.get(str(args.get("action")), False)
+    return f"“{args.get('name')}” {'is still' if has else 'is not'} one of their names" if wrong else None
+
+
 def _contacts_edited(session: Session, args: dict, result: dict) -> str | None:
     """The contact it names is there (or gone, for a take-back), and a logged line is on it."""
     from tessellate.core.database import Contact, ContactInteraction
 
+    if "also_called" in result:
+        return _names_kept(args, result)
     taken = str(args.get("action")) in ("delete", "unlog")
     contact = _row(session, Contact, result.get("id"))
     if str(args.get("action")) == "delete":
@@ -305,7 +316,7 @@ def _goals_edited(session: Session, args: dict, result: dict) -> str | None:
 
 
 def _tasks_edited(session: Session, args: dict, result: dict) -> str | None:
-    """The note's text now shows the task as the action says: there, ticked or not, parked or not."""
+    """The note's text now shows the task as the action says: there or gone, ticked or not, parked or not."""
     from tessellate.entry import manager_text, task_lines
 
     entry = session.get(Entry, int(args.get("note_id") or 0))
@@ -313,11 +324,16 @@ def _tasks_edited(session: Session, args: dict, result: dict) -> str | None:
         return f"note {args.get('note_id')} is not there"
     tasks = list(task_lines.flat(task_lines.parse(manager_text.readable_content(entry))))
     mine = [t for t in tasks if t["text"] == result.get("task")]
+    if result.get("action") == "delete":
+        return f"the task “{str(result.get('task'))[:40]}” is still in note {entry.id}" if mine else None
     if not mine:
         return f"the task “{str(result.get('task'))[:40]}” is not in note {entry.id}"
     want = {"tick": ("done", True), "untick": ("done", False), "park": ("someday", True), "unpark": ("someday", False)}.get(str(result.get("action")))
     if want and not any(t[want[0]] == want[1] for t in mine):
         return f"the task “{mine[0]['text'][:40]}” is not {result.get('action')}ed"
+    level = str(args.get("priority") or "").lower()
+    if result.get("action") == "priority" and not any(t["priority"] == level for t in mine):
+        return f"the task “{mine[0]['text'][:40]}” is not {level} priority"
     return None
 
 

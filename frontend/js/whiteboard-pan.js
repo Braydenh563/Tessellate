@@ -43,6 +43,7 @@
     //: are told not to stop, which leaves d3-drag's own bookkeeping to run its
     //: course (it ends its gesture on the finger's lift, and its handlers read
     //: the cancelled gesture and save nothing).
+    wbTwoFingers(window);
     let wbPinching = false;
     window.addEventListener("touchstart", (event) => {
       if (event.touches.length < 2 || !event.target?.closest?.("#library-view-whiteboard")) return;
@@ -230,11 +231,13 @@
       if (!boardId) return;
       const current = document.getElementById("wb-board-select")?.selectedOptions?.[0]?.dataset.title || "";
       const got = await apiJson(`/whiteboard/boards/${boardId}/suggest-title`, { method: "POST" }).catch((e) => toast(e.message, true));
-      if (!got?.title || got.title === current || window.currentBoardId !== boardId) return;
+      if (!got?.title || window.currentBoardId !== boardId) return;
+      if (got.title === current) return void toast("No better name found, so it keeps this one.");
       try {
         const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title: got.title }) });
         await refreshBoardList(board);
         wbBoardPutStep(`Renamed the board to \u201c${board.title}\u201d`, boardId, { title: current }, { title: board.title });
+        offerWikiRename(boardId, { renamed_from: current });
       } catch (err) {
         toast(err.message || voiceLine("failed", "rename that board"), true);
       }
@@ -420,6 +423,12 @@
       $("wb-empty-cue")?.classList.add("hidden");
     });
     $("wb-empty-hint-keys")?.addEventListener("click", () => wbOpenHelpSheet());
+    //: The two ways a board starts. The card steps aside so the sticky can land under it.
+    $("wb-empty-hint-sticky")?.addEventListener("click", () => {
+      $("wb-empty-hint")?.classList.add("hidden");
+      wbRunCommand("insert-sticky");
+    });
+    $("wb-empty-hint-template")?.addEventListener("click", () => wbOpenSidebar("library"));
 
     // Board background colour, asked for directly, the ambient generative-art
     // canvas showed straight through the board before this (`--wb-board-bg`,
@@ -615,11 +624,11 @@
           // A hidden panel measures 0, and a 0 here would collapse the offset
           // of whatever is clearing it right on top of the panel above. The
           // CSS fallbacks stay in charge until there is a real size to use.
-          if (box.height > 0) wbPanelMetricsRoot.style.setProperty(`--wb-h-${name}`, `${Math.round(box.height)}px`);
+          if (box.height > 0) observeSize.vars(wbPanelMetricsRoot, { [`--wb-h-${name}`]: `${Math.round(box.height)}px` });
           // The tools panel's width is read back by its own side-dock rule
           // (`width: var(--wb-w-tools)`), so a width taken while it lay along the
           // bottom (758px at 768) became the side column's width.
-          if (box.width > 0 && (name !== "tools" || panel.dataset.dock === "side")) wbPanelMetricsRoot.style.setProperty(`--wb-w-${name}`, `${Math.round(box.width)}px`);
+          if (box.width > 0 && (name !== "tools" || panel.dataset.dock === "side")) observeSize.vars(wbPanelMetricsRoot, { [`--wb-w-${name}`]: `${Math.round(box.width)}px` });
           if (name === "tools") panel.classList.toggle("wb-rail-wrapped", wrapped && panel.dataset.dock !== "side");
         };
         observeSize(panel, { read: panelRead, write: panelWrite });

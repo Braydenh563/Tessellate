@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.ai import adapt_feeds
 from tessellate.ai import inbox, learning
 from tessellate.ai.entities import merge_with_undo
 from tessellate.api.routes_mentions import note_names
@@ -23,6 +24,7 @@ from tessellate.core.database import LINK_TYPES, Entry
 from tessellate.core.deps import get_session
 from tessellate.repo import entities as entities_repo
 from tessellate.repo import inbox as inbox_repo
+from tessellate.repo import other_names
 from tessellate.repo import relations as relations_repo
 from tessellate.repo import tags as tag_repo
 from tessellate.entry import manager_links
@@ -53,7 +55,7 @@ def _merges(session: Session, visible: set[int]) -> list[dict]:
         if entry_id in visible:
             notes.setdefault(entity_id, set()).add(entry_id)
     facts = [
-        inbox.EntityFacts(id=e.id, name=e.name, notes=frozenset(notes[e.id]))
+        inbox.EntityFacts(id=e.id, name=e.name, notes=frozenset(notes[e.id]), others=tuple(e.aliases or ()))
         for e in entities_repo.unmerged(session)
         if e.id in notes
     ]
@@ -120,7 +122,8 @@ def _types(session: Session, visible_ids: set[int]) -> list[dict]:
 def suggestions(session: Session = Depends(get_session)) -> dict:
     """Entity merges and link types to decide, surest first, twenty each."""
     visible = _visible(session)
-    return {"merges": _merges(session, visible), "types": _types(session, visible)}
+    merges, types = _merges(session, visible), _types(session, visible)
+    return {"merges": merges[: adapt_feeds.limit("merge", 20)], "types": types[: adapt_feeds.limit("link_type", 20)]}
 
 
 class MergeAccept(BaseModel):
@@ -137,6 +140,7 @@ def accept_merge(body: MergeAccept, session: Session = Depends(get_session)) -> 
         raise HTTPException(status_code=404, detail="That name could not be found. Refresh the list.")
     if keep.id == gone.id:
         raise HTTPException(status_code=400, detail="That is one name already.")
+    other_names.refuse_sealed_merge(session, gone, keep)
     moved, undo_id = merge_with_undo(session, keep, gone)
     made = learning.record(session, kind="accept_merge", subject={"a": keep.id, "b": gone.id, "signals": body.signals})
     session.commit()

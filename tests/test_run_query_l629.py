@@ -22,7 +22,10 @@ TABLE = (
     "| 15 November | 5km | 27:40 |\n| 29 November | 5k | 26:55 |\n| 6 December | 3.1 miles | 31:00 |"
 )
 FASTEST = "29 November: 5k in 26:55 (5:23 a km), the fastest pace."
-FASTEST_5K = "29 November: 5k in 26:55, your fastest 5k."
+RUN_5K = "29 November: 5k in 26:55, your fastest 5k."
+#: A time written again and again is a number the person keeps (`ai/kept_numbers_ask.py`), which answers before the
+#: runs do, with its note linked and its chart: the same time on the same day, in that reader's words.
+FASTEST_5K = "Your fastest **5k** is 26:55, on [Sunday 29 November](#/notes/{note}), out of 3 readings since 28 October."
 
 
 @pytest.fixture
@@ -76,10 +79,13 @@ def test_the_fastest_run_is_by_pace(ask, question):
 
 @pytest.mark.parametrize("question", [
     "fastest 5k", "my fastest 5km run", "what is my best 5k time", "quickest 5k I ran",
-    "which 5k run was fastest", "fastest 5 km", "my 5k PB", "what's my best time for 5k",
+    "which 5k run was fastest", "fastest 5 km", "fastest 5kms", "my best 5 kilometre time", "my 5k PB", "what's my best time for 5k",
 ])
-def test_the_fastest_at_one_distance_is_by_time(ask, question):
-    assert ask(question) == FASTEST_5K
+def test_the_fastest_at_one_distance_is_by_time(ask, session, question):
+    from tessellate.core.database import Entry
+
+    note = session.query(Entry).filter(Entry.content.like("%5k in 26:55%")).one()
+    assert ask(question) == FASTEST_5K.format(note=note.id)
 
 
 @pytest.mark.parametrize(("question", "said"), [
@@ -114,7 +120,7 @@ def test_other_shapes(ask, question, said):
 
 
 @pytest.mark.parametrize(("question", "facts"), [
-    ("list all my runs with date, distance and time", ALL_DDT), ("fastest 5k", FASTEST_5K), ("number of runs in November", "2 runs in November."),
+    ("list all my runs with date, distance and time", ALL_DDT), ("fastest 5k", RUN_5K), ("number of runs in November", "2 runs in November."),
 ])
 def test_a_model_up_is_handed_the_same_rows(ai_client, fake_ollama, session, monkeypatch, question, facts):
     """Decision 75: with a model up the same reader runs first and its answer is the model's facts

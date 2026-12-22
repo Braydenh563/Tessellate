@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import companion_events, deps
 from tessellate.core.deps import get_session
-from tessellate.search import engine
+from tessellate.search import engine, literal
 from tessellate.search import code_literal
 from tessellate.search import extras as search_extras
 from tessellate.search import index as search_index
@@ -125,7 +125,7 @@ def search(
         #: The Notes list's filter box (INBOX 1525): its rows hold a note's first characters, the
         #: notes table the rest. Literal, so before any reading of the question: `null` says the
         #: box names no term, and the list keeps its own answer.
-        return {"query": q, "ids": engine.match_ids(session, q)}
+        return {"query": q, "ids": literal.match_ids(session, q)}
     #: Its ask and distinctive words, not the whole paste (audit 1031 AI9, INBOX 1528): a 20,000-character query took
     #: 2,233 ms to search, and the finder's box can be pasted into.
     q = search_manager.clip_query(session, q)
@@ -149,7 +149,7 @@ def search(
     )
     hits, corrected = _with_typo_fix(session, q, hits, ctx, want, hybrid, kinds)
     notices = _notices_for(q, hits)
-    near = _first_page_said(session, q, hits, page)
+    near = _first_page_said(session, q, hits, page, kinds, space)
     more = len(hits) > page * limit
     found = {
         "query": q,
@@ -178,13 +178,13 @@ def search(
     return found
 
 
-def _first_page_said(session: Session, q: str, hits: list, page: int) -> str | None:
+def _first_page_said(session: Session, q: str, hits: list, page: int, kinds: list[str], space: str) -> dict | None:
     """A first page's side effects and its "Maybe you mean": the desk companion hears a search happened, and a search
     that found nothing names the nearest title, if one is near (L-general-189)."""
     if page != 1 or not q.strip():
         return None
     companion_events.searched(bool(hits))  # a kind and a time for the desk companion: not the query, not a hit (W31)
-    return nearest_title.nearest(session, q) if not hits and '"' not in q else None
+    return nearest_title.nearest(session, q, kinds, space) if not hits and '"' not in q else None
 
 
 def _page_total(page: int, more: bool, shown: int, extra: int, deep) -> int | None:  # noqa: ANN001
@@ -253,14 +253,16 @@ def _corrected_query(session: Session, q: str) -> str:
     if '"' in q:
         return q
     tokens = q.split()
-    words = [token.lower() for token in tokens if _PLAIN_WORD.fullmatch(token)]
+    #: The words the search itself matches on: "last-writer-wins" is three, and read as one it was "corrected" to "last".
+    words = list(dict.fromkeys(word for token in tokens if _PLAIN_WORD.fullmatch(token) for word in search_query.search_terms(token)))
     if not words:
         return q
     fixed = dict(zip(words, search_manager._corrected_terms(session, words), strict=True))  # noqa: SLF001
     #: Only a word the notes did not hold is swapped, and the others keep their own spelling
     #: ("Harbor" stays "Harbor"): the box said "corrected" for a query nothing had changed.
+    swapped = {word: other for word, other in fixed.items() if other != word}
     return " ".join(
-        fixed[token.lower()] if _PLAIN_WORD.fullmatch(token) and fixed.get(token.lower(), token.lower()) != token.lower() else token
+        re.sub(r"\w+", lambda m: swapped.get(m.group().lower(), m.group()), token) if _PLAIN_WORD.fullmatch(token) else token
         for token in tokens
     )
 

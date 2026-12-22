@@ -15,6 +15,8 @@
   :where(button.active):is(button.active, [aria-current]:not([aria-current="false"])),
   :where(li.active):is(li.active, [aria-current]:not([aria-current="false"])),
   .chip.active,
+  .is-today,
+  .is-selected,
   :is(.seg > .active) {
     outline: 2px solid Highlight;
     outline-offset: -2px;
@@ -23,7 +25,8 @@
   :where(button.small):is(button.small, #chat-send):not(.ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]),
   :where(button.accent):is(button.accent, #chat-send):not(.ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]),
   #chat-send:not(.ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]),
-  #reminder-add:not(.ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]) {
+  #reminder-add:not(.ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]),
+  #reminder-magic-add:not(.ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]) {
     border: 1px solid ButtonText;
   }
   /* Colour is the content in these: kept, and ringed so the edge reads. */

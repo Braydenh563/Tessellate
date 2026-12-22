@@ -70,7 +70,7 @@ def merge(reminders: list, notes: list) -> list:
             continue
         seen.add(key)
         kept.append(e)
-    return sorted(kept, key=lambda e: (e.day, e.kind != "reminder", e.at, e.text.lower()))
+    return sorted(kept, key=lambda e: (e.day, e.kind != "reminder", e.minute, e.text.lower()))
 
 
 def usually_lines(habits: list) -> list[str]:
@@ -87,6 +87,12 @@ def only_usually(span: str, habits: list) -> str:
 DUE_ONLY = lazy_compile(r"^(?:and )?(?:what|which)(?:'s|’s| is| are)? due\W*$", re.I)
 #: What makes a dated line a due one: the word itself, or a day it must be done by.
 _DUE_WORDED = lazy_compile(r"\b(?:due|deadline|submit\w*|hand(?:ed)? in|expires?|renew\w*|overdue|by (?:\d|mon|tue|wed|thu|fri|sat|sun))", re.I)
+
+
+def about_head(found: list) -> str:
+    """"Two dated items about that:", over what a due question's own subject is in."""
+    said = realise.counted(len(found), "dated item")
+    return f"{said[:1].upper()}{said[1:]} about that:"
 
 
 def later_lines(later: list, found: list, short) -> list[str]:  # noqa: ANN001

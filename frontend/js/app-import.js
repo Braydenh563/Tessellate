@@ -19,7 +19,7 @@
 //: already}`; answers the keys the person left unticked, or null when they
 //: closed it. A note already here starts unticked: the run would skip it.
 (() => {
-  function importPreview({ label, rows, more = 0 }) {
+  function importPreview({ label, rows, more = 0, skipped = "" }) {
     return new Promise((resolve) => {
       let answered = false;
       const answer = (value) => {
@@ -101,11 +101,36 @@
           const actions = document.createElement("div");
           actions.className = "row right space-dialog-actions";
           actions.append(smallButton("Cancel", "Import nothing", close), run);
-          card.append(summary, tools, list, actions);
+          const left = document.createElement("p");
+          left.className = "muted small";
+          left.textContent = skipped;
+          left.hidden = !skipped;
+          card.append(summary, left, tools, list, actions);
           refresh();
         },
       });
     });
+  }
+
+  //: Why a picked file will not come in, or "" (the server's own tests, `read_markdown_upload`).
+  async function markdownRefusal(file) {
+    if (/\.zip$/i.test(file.name)) return "";
+    if (!/\.(md|markdown|txt)$/i.test(file.webkitRelativePath || file.name)) return "is not Markdown";
+    if (file.size > 1024 * 1024) return "is larger than 1 MB";
+    const bytes = new Uint8Array(await file.arrayBuffer().catch(() => new ArrayBuffer(0)));
+    const wide = { 65534: "utf-16be", 65279: "utf-16le" }[bytes[1] * 256 + bytes[0]];
+    const binary = wide ? new TextDecoder(wide).decode(bytes).includes("\0") : bytes.includes(0);
+    return binary ? "is not a text file" : "";
+  }
+
+  //: The files that can come in, and a line naming the ones that cannot: none is dropped without a word.
+  async function pickedMarkdown(picked) {
+    const refusals = await Promise.all(picked.map(markdownRefusal));
+    const chosen = picked.filter((file, at) => !refusals[at]);
+    const left = picked.flatMap((file, at) => (refusals[at] ? [`${file.name} ${refusals[at]}`] : []));
+    const more = left.length > 3 ? ` and ${left.length - 3} more` : "";
+    const skipped = left.length ? `${nounCount(left.length, "file")} skipped: ${left.slice(0, 3).join("; ")}${more}.` : "";
+    return { chosen, skipped };
   }
 
   const APP_IMPORTS = [
@@ -117,6 +142,39 @@
     { source: "kindle", button: "import-kindle", input: "import-kindle-file", label: "Kindle" },
     { source: "memorymap", button: "import-memorymap", input: "import-memorymap-file", label: "Tessellate" },
   ];
+
+  //: A running import's status line: its count from Activity's own row, and that row's Stop (L-general-3193: one request
+  //: for a whole file said nothing until it was over). The words change in place, so Stop keeps the focus, and the
+  //: ticking count is not read out. It ends when the line says something else. `stopped`: Stop was pressed.
+  function watchImport(status, label) {
+    const watch = { stopped: false };
+    let count = null;
+    let running = null;
+    const stop = smallButton("ph:stop Stop", "Stop here. The notes already in stay, and the same files again bring the rest", async () => {
+      watch.stopped = true;
+      stop.disabled = true;
+      if (await ensureModule("activity")) await ActivityKit.stopJob(running, "import");
+    });
+    setLabel(status, `ph:spin ${label}…`);
+    const mark = status.firstChild;
+    const look = async () => {
+      const body = mark.isConnected && (await apiJson("/activity", { silent: true }).catch(() => null));
+      if (!mark.isConnected) return;
+      const job = (body?.jobs || []).find((row) => row.kind === "import" && row.stoppable);
+      if (job) {
+        running = job.id;
+        if (!count) {
+          count = document.createElement("span");
+          count.setAttribute("aria-live", "off");
+          status.append(" ", count, " ", stop);
+        }
+        count.textContent = job.detail;
+      }
+      setTimeout(look, 1000);
+    };
+    setTimeout(look, 1000);
+    return watch;
+  }
 
   async function importFromApp(spec) {
     const input = $(spec.input);
@@ -168,7 +226,7 @@
     }
     const form = new FormData();
     if (left.length) form.append("exclude", JSON.stringify(left));
-    setLabel(status, `ph:spin Importing from ${spec.label}…`);
+    watchImport(status, `Importing from ${spec.label}`);
     try {
       //: `api.upload` throws the server's own words on a refusal; the catch
       //: below shows them.
@@ -281,5 +339,5 @@
     importReportSection(card, "Skipped", report.skipped, "Nothing was left out.");
     if (report.notes.length) importReportSection(card, "Worth knowing", report.notes, "");
   }
-  Object.assign(window, { importPreview, openImportReport });
+  Object.assign(window, { importPreview, openImportReport, pickedMarkdown, watchImport });
 })();

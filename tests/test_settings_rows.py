@@ -123,6 +123,7 @@ NO_ROW = {
     "dashboard_layout": "the dashboard's Customise",
     "dashboard_quick_access": "the dashboard's Quick access manager",
     "dashboard_quick_tints": "the dashboard's Quick access manager",
+    "dashboard_hero": "the dashboard greeting's Clock and text look panel",
     "saved_searches": "rows in the sidebar",
     "saved_finds": "rows in Find anything",
     "ui_state": "the appearance keys, each a row of its own (LOOK_ROWS)",
@@ -263,6 +264,9 @@ def test_l422_a_label_outside_a_row_lands_on_the_control_that_follows_it():
 def test_l447_a_deep_link_is_finished_when_its_smooth_scroll_ends():
     """At 390 the pane grew under a smooth scroll and the row stayed off screen
     (measured 8,561px down after a reopen); the end of the scroll re-aims it."""
-    text = frontend_text("settings.js")
-    block = text[text.index("flashRevealed(target);") :][:900]
-    assert '"scrollend"' in block and 'block: "center"' in block
+    assert "flashRevealed(target);" in frontend_text("settings.js")
+    #: The re-aim moved into the reveal itself (L-ui-modernisation-2868), so a palette row and a badge have it too.
+    text = frontend_text("reveal-targets.js")
+    assert 'if (shown.closest("#settings-modal")) holdAim(shown);' in text
+    block = text[text.index("function holdAim(") :][:2000]
+    assert '"scrollend"' in block and "target.scrollIntoView({" in block and '"center"' in block

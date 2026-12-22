@@ -88,7 +88,10 @@ function docJsonErrorAt(text) {
     if (ch === "-" || (ch >= "0" && ch <= "9")) return number();
     return fail(i >= text.length ? "The text ends where a value was expected" : "Expected a value");
   };
+  //: A comma with nothing after it is marked itself, where its fix is offered.
+  const dangling = (comma) => ((i = comma), fail("A comma with nothing after it"));
   const object = () => {
+    let comma = -1;
     i += 1;
     ws();
     if (text[i] === "}") {
@@ -98,7 +101,8 @@ function docJsonErrorAt(text) {
     for (;;) {
       ws();
       if (text[i] !== '"') {
-        fail(text[i] === "}" ? "A comma with nothing after it" : "Expected a property name in double quotes");
+        if (text[i] === "}") dangling(comma);
+        fail("Expected a property name in double quotes");
       }
       string();
       ws();
@@ -107,6 +111,7 @@ function docJsonErrorAt(text) {
       value();
       ws();
       if (text[i] === ",") {
+        comma = i;
         i += 1;
         continue;
       }
@@ -118,6 +123,7 @@ function docJsonErrorAt(text) {
     }
   };
   const array = () => {
+    let comma = -1;
     i += 1;
     ws();
     if (text[i] === "]") {
@@ -126,10 +132,11 @@ function docJsonErrorAt(text) {
     }
     for (;;) {
       ws();
-      if (text[i] === "]") fail("A comma with nothing after it");
+      if (text[i] === "]") dangling(comma);
       value();
       ws();
       if (text[i] === ",") {
+        comma = i;
         i += 1;
         continue;
       }
@@ -202,6 +209,10 @@ function docTreeDiagnostics(CM, state) {
   });
   return found;
 }
+
+//: A misspelt CSS property parses; the lazy small lint asks the browser for its names.
+const docCssUnknown = async (CM, state, ext) =>
+  ext === "css" && (await lazyScript("/js/documents-code-lint.js")) ? DOC_LINT_CONFIG.codeLint.css(CM, state) : [];
 
 //: HTML's check (Brief 71, for the Problems tab): a closing tag that closes
 //: nothing open here, and an unclosed element that HTML does not close by
@@ -352,7 +363,7 @@ function docCodeLintSource(CM) {
     //: task with it after the typing paused (L-documents-213: 223 ms at 4x in a 465,000-character file).
     //: CodeMirror drops the answer if the text changed meanwhile.
     await docCodeLintSource.yieldTask();
-    return found.concat(docCodeActions("indent-mix", docIndentMixFixes(text, unit, state.tabSize, ext)), docRunTestDiagnostics(state));
+    return found.concat(await docCssUnknown(CM, state, ext), docCodeActions("indent-mix", docIndentMixFixes(text, unit, state.tabSize, ext)), docRunTestDiagnostics(state));
   };
 }
 
@@ -597,11 +608,24 @@ function docP5Source() {
     detail: args ? `${args} p5` : "p5",
     boost: 1,
   }));
+  //: **Remembered per rope node** (L-documents-2581): the check runs on every completion
+  //: query, and testing the whole text built a 10,000-line string again on each key.
+  //: CodeMirror shares untouched nodes between edits, so only the edited path is read.
+  //: A leaf ends on a line break, so `function` and `setup` split over one is missed.
+  const seen = new WeakMap();
+  const sketch = (text) => {
+    let found = seen.get(text);
+    if (found === undefined) {
+      found = text.children ? text.children.some(sketch) : DOC_P5_SKETCH.test(text.toString());
+      seen.set(text, found);
+    }
+    return found;
+  };
   return (context) => {
     if (context.matchBefore(/\.\w*$/)) return null;
     const word = context.matchBefore(/[A-Za-z_]\w*/);
     if (!word || (word.from === word.to && !context.explicit)) return null;
-    if (!DOC_P5_SKETCH.test(docStr(context.state.doc))) return null;
+    if (!sketch(context.state.doc)) return null;
     return { from: word.from, options, validFor: /^\w*$/ };
   };
 }
@@ -614,6 +638,8 @@ function docNativeSnippets(CM, ext) {
       const list = CM.autocomplete.ifNotIn(quiet, CM.autocomplete.completeFromList(docCodeSnippetOptions(CM, key)));
       return (context) => (context.matchBefore(/\.\w*$/) ? null : list(context));
     };
+    //: The names a script starts from; their members follow the dot (`docJsMemberSource`).
+    const globals = CM.autocomplete.completeFromList(`${Object.keys(DOC_JS_MEMBERS).join(" ")} document window fetch setTimeout setInterval Promise Map Set Date`.split(" ").map((label) => ({ label, type: "variable", boost: -1 })));
     docNativeSnippetCache = {
       py: [
         CM.python.pythonLanguage.data.of({ autocomplete: source("py") }),
@@ -621,6 +647,7 @@ function docNativeSnippets(CM, ext) {
       ],
       js: [
         CM.javascript.javascriptLanguage.data.of({ autocomplete: source("js") }),
+        CM.javascript.javascriptLanguage.data.of({ autocomplete: CM.autocomplete.ifNotIn(quiet, (context) => (context.matchBefore(/\.\w*$/) ? null : globals(context))) }),
         CM.javascript.javascriptLanguage.data.of({ autocomplete: CM.autocomplete.ifNotIn(quiet, docP5Source()) }),
         CM.javascript.javascriptLanguage.data.of({ autocomplete: CM.autocomplete.ifNotIn(quiet, docJsMemberSource()) }),
       ],
@@ -668,7 +695,15 @@ function docPyStdlibRows(modules, imports, dotted) {
   const base = imports.get(head);
   if (!base) return null;
   const full = [base, ...dotted.split(".").slice(1)].join(".");
-  return modules[full] || null;
+  const rows = modules[full];
+  if (!rows) return null;
+  //: A submodule is a name after the dot too (`os.path`), and the table keeps it as a module of its own.
+  const listed = new Set(rows.map((row) => row[0]));
+  const under = Object.keys(modules)
+    .filter((key) => key.startsWith(`${full}.`))
+    .map((key) => key.slice(full.length + 1))
+    .filter((name) => !name.includes(".") && !listed.has(name));
+  return rows.concat(under.map((name) => [name, "namespace", "", ""]));
 }
 
 function docPyStdlibSource(CM) {

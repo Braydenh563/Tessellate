@@ -26,6 +26,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 
 from tessellate.ai import composer_frame, composer_records, realise
+from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.search import query as query_understanding
 
 #: The words that say a question is about decisions; never part of its subject.
@@ -40,10 +41,14 @@ _HEADERS = {"date": "Date", "subject": "Subject", "choice": "Choice", "replaced"
 _PICK = re.compile(
     r"\b(?:decided to use|decided on|decided to go with|chose|picked|going with|go with|settled on|(?:we|i) (?:now |will )?use|back to|switch(?:ed)? to)\s+"
     r"(?P<v>[\w.+-]+)(?:,?\s+not\s+(?P<x>[\w.+-]+),?)?\s+for\s+(?P<s>[^,;]{3,80})", re.I)
+#: "We chose Stripe because the fees are lower": a choice said with no "for"; its subject is what the note is called.
+_CHOSE = re.compile(r"\b(?:we|i)(?:'ve| have)? (?:finally |all )?(?:chose|chosen|decided on|settled on|went with)\s+(?!to\b|not\b|it\b|that\b)(?P<v>[^,;]{2,60}?)(?P<why>\s+(?:because|since|over|instead of)\b.*)?$", re.I)
+#: "Decision: Postgres over Mongo" is the whole of it, in the note's own name.
+_TITLED = re.compile(r"^\W*(?:decision|decided)\s*[:\-–]\s*(?P<a>\S.*?)\W*$", re.I)
 _ACT = re.compile(r"\b(?:decided|agreed) to (?P<a>[^,;]{3,120})", re.I)
 _MOVE = re.compile(r"^(?P<s>.{2,60}?)\s+(?:moves?|moved|changes?|changed|goes|went|shifts?|shifted|is|are|will be)\s+(?:to\s+)?(?P<v>.{2,80})$", re.I)
 _CHANGED = re.compile(r"^\s*(?:changed (?:my|our) mind|back to|switch(?:ed)? (?:back )?to|on second thought)", re.I)
-_SENTENCE = re.compile(r"(?<=[.!?])\s+|\n+")
+_SENTENCE = re.compile(SENTENCE_END + r"\s+|\n+")
 _STOP = frozenset("the my our a an of for to".split())
 
 
@@ -127,8 +132,22 @@ def of_note(note: dict) -> list[Decision]:
     if items:
         return [_item(i, day, note) for i in items if i.strip()]
     met = _meeting(note)
-    found = [_sentence(s.strip(), day, note) for s in _SENTENCE.split(content) if s.strip()]
-    return [replace(d, meeting=met) for d in found if d]
+    sentences = [s.strip() for s in _SENTENCE.split(content) if s.strip()]
+    found = [d for s in sentences if (d := _sentence(s, day, note))] or _named(sentences, day, note)
+    return [replace(d, meeting=met) for d in found]
+
+
+def _named(sentences: list[str], day: date, note: dict) -> list[Decision]:
+    """The decision a note is named or tagged as, else the first choice it says with no "for"."""
+    title = _TITLED.match(sentences[0]) if sentences else None
+    if title:
+        return [Decision(day, _bare(title.group("a")), title.group("a"), title.group("a"), note)]
+    for sentence in sentences:
+        if chose := _CHOSE.search(sentence.rstrip(".")):
+            choice = chose.group("v").strip()
+            return [Decision(day, composer_frame.link_text(note), choice, choice + (chose.group("why") or ""), note)]
+    tagged = {str(t).lower().strip("#") for t in note.get("tags") or []} & {"decision", "decisions"}
+    return [_item(sentences[0], day, note)] if tagged else []
 
 
 def _terms(text: str) -> frozenset[str]:

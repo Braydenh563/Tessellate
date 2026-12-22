@@ -30,7 +30,7 @@
     if (row.kind === "reminder") {
       const line = document.createElement("p");
       line.className = "timeline-row-body";
-      line.textContent = row.event ? timelineEvent.line(row) : row.done ? "Done." : "Open.";
+      line.textContent = row.event ? timelineEvent.line(row) : row.done ? "Done." : `Not done yet, due ${TIMELINE_ROW_FULL_DATE.format(row.when)}.`;
       detail.appendChild(line);
       if (row.event && row.people.length) detail.appendChild(timelineEvent.people(row.people));
       //: A reminder attached to a note can reach it, which is the one link the
@@ -43,8 +43,8 @@
         );
       }
       actions.appendChild(
-        smallButton("ph:bell Open in reminders", "Show this in the Reminders tab", () => {
-          switchTab("reminders");
+        smallButton("ph:alarm Open in reminders", "Show this in the Reminders tab", () => {
+          flashReminder(row.id);
         })
       );
       detail.appendChild(actions);
@@ -68,8 +68,7 @@
       detail.appendChild(line);
       actions.appendChild(
         smallButton("ph:target Open in goals", "Show this in the Goals list", () => {
-          switchTab("notes");
-          showNotesSection("goals", { focus: true });
+          ensureModule("captureAskMore").then(() => flashReminder.one("goal", row.id));
         })
       );
       detail.appendChild(actions);
@@ -114,6 +113,7 @@
     }
     body.replaceChildren();
     renderMarkdown(body, entry.content || "");
+    dropSaidTitle(detail, body, row);
     //: A picture here takes the same grip and align menu as in the note form
     //: (image-layout.js), and the view draws itself again with the saved text.
     body.dataset.imageEdit = String(row.id);
@@ -127,6 +127,7 @@
       if (el && !timelineRowIsOpen(el)) toggleTimelineRow(el, row);
       else {
         renderMarkdown(body, content);
+        dropSaidTitle(detail, body, row);
         imageWireAll(body);
       }
     };
@@ -140,6 +141,17 @@
   //: transcript and the widgets use, so a file looks the same wherever the app
   //: shows it. Kept through the redesign on purpose: the popup went, the two
   //: fixes it carried did not.
+  //: The note's first line is its row's title, read a moment ago and 40px above. It is left out when the
+  //: row shows it whole and the note has more to say; a title cut short by the row is still said here.
+  function dropSaidTitle(detail, body, row) {
+    const holder = detail.closest(".timeline-row") || detail.closest("tr")?.previousElementSibling;
+    const title = holder?.querySelector(".timeline-row-title, .timeline-col-title");
+    const first = body.firstElementChild;
+    const cut = title && title.scrollWidth > title.clientWidth + 1;
+    const said = first && body.childElementCount > 1 && first.textContent.trim() === row.title.trim();
+    if (said && title && !cut) first.classList.add("hidden");
+  }
+
   function renderTimelineRowMedia(entry, box) {
     box.replaceChildren();
     const all = entry.attachments || [];

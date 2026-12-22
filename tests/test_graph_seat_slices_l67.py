@@ -31,7 +31,7 @@ const items = view.slice(0, 120).map((n, i) => { const r = 5; const y = n.y + r 
   return { id: n.id, rank: 2, force: i === 3, landmark: i < 10, cand: true, left: n.x - width / 2 - padX, right: n.x + width / 2 + padX, top: y - half, bottom: y + half, x: n.x, y, alts: gcLabelAlts(n, r, k, width, padX, half) }; });
 const discs = view.map((n) => ({ id: n.id, x: n.x, y: n.y, r: 5 }));
 const bounds = { left: -w / 2, right: w / 2, top: -h / 2, bottom: h / 2 };
-const place = (slice) => gcPlaceLabels(items, discs, (bx, limit) => gcBoxLineCount(grid, bx, limit), [], bounds, 12, gcLabelFar, slice);
+const place = (slice) => gcPlaceLabels(items, discs, (bx, limit) => gcBoxLineCount(grid, bx, limit), [], bounds, 12, slice);
 const whole = place(null);
 let calls = 0, out = null; const slice = { i: 0, cand: 0, plated: 0, pause: () => (slice.n = (slice.n || 0) + 1) % 3 === 0 };
 while (!out && calls < 1000) { out = place(slice); calls += 1; }
@@ -62,3 +62,9 @@ def test_source_text_a_dear_map_seats_its_names_in_timed_slices_and_draws_the_la
     assert re.search(r"const GC_SEAT_SLICE_MS = (\d+);", MORE) and int(re.search(r"const GC_SEAT_SLICE_MS = (\d+);", MORE).group(1)) <= 20
     kept = _body("gcSeatSliced")
     assert "kept.sig === sig" in kept, "an unchanged seating is reused, not seated again"
+
+
+def test_a_finished_seating_moves_a_waiting_fit_before_it_asks_for_a_frame():
+    """L-graph-2601: the names frame and the refit frame were two full redraws; the fit goes first, so one draws both."""
+    run = _body("gcSeatStart")
+    assert run.index("s.seatKept = ") < run.index("GC.gcFitWhenSeated(s, job.placed)") < run.index("gcRequestDraw(s)")

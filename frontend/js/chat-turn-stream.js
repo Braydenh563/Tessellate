@@ -15,8 +15,9 @@
       await streamChat({
         progress: pendingLine,
         question,
-        history: chatHistoryToSend(),
+        history: opts.continueFrom ? chatHistoryToSend().slice(0, -1) : chatHistoryToSend(), // the stopped turn is the one being asked
         attempt: opts.attempt,
+        continueFrom: opts.continueFrom,
         persona: sentPersona,
         personaAsked: Boolean(opts.persona),
         oneModel: opts.oneModel,
@@ -181,15 +182,9 @@
         onAnswerFinal: (event) => event.text && timeline.hasAnswer() && timeline.replaceAnswer(event.text), // the server's trimmed or one-line-lead text stands (L-chat-641)
         onTool: (event) => {
           clearPending();
-          //: The fallback strips the failed call's own icon token before
-          //: prefixing the warning one. `setLabel` only resolves a token at the
-          //: start of the string, so `ph:warning ph:books Listed notes` renders
-          //: one warning glyph and then prints "ph:books" as literal text: 
-          //: the same defect reported in the palette's status line, one branch
-          //: over and only reachable when a tool fails.
-          const label = event.ok
-            ? event.label
-            : `ph:warning ${(event.error || event.label || "").replace(/^ph:[\w-]+\s*/, "")}`;
+          //: The server's own words, a failed call's too ("Could not open a private note"): its `error` is
+          //: written for the model.
+          const label = event.label;
           timeline.tool(toolChip(label, event.ok, event));
           pushAgentChangeUndo(event.change, event);
           //: The same call, filed in the panel under the step that made it. A
@@ -243,9 +238,10 @@
           if (Array.isArray(event.next)) t.previewNext = event.next;
           if (t.draft || !event.text) return;
           clearPending();
-          t.draft = document.createElement("p");
+          t.draft = document.createElement("div");
           t.draft.className = "muted answer-draft";
-          t.draft.textContent = event.text;
+          renderMarkdown(t.draft, event.text);
+          t.draftEvent = event;
           timeline.holder.appendChild(t.draft);
           chatScrollToEnd();
         },
@@ -270,7 +266,7 @@
           clearPending();
           showWaiting(recordsHolder, Kit.renderAgentQuestion, event);
           status.textContent = "Waiting for your answer…";
-          chatAwaitingAgentAnswer = true;
+          chatAwaitingAgentAnswer = viewing() || chatAwaitingAgentAnswer; // only the chat on screen is typed into
           t.asked = true;
           t.askedQuestion = event.question;
         },
@@ -305,7 +301,7 @@
           const label = "ph:arrows-in Suggested compressing the earlier messages";
           timeline.tool(toolChip(label, true));
           toolEvents.push({ label, ok: true });
-          showCompressReview(event, event.turns);
+          if (viewing()) showCompressReview(event, event.turns); // it would be applied to the chat on screen
           status.textContent = "Waiting for you to review the summary…";
           chatScrollToEnd();
         },
@@ -334,7 +330,7 @@
           //: the turn: on a long agent run the window fills round by round, and
           //: the number is only useful while there is still a decision to make
           //: about it.
-          renderChatContextMeter(event);
+          if (t.viewing()) renderChatContextMeter(event);
           // An agent turn reports once per round, so these accumulate: output
           // tokens and generation time add up, while the prompt size is the
           // largest context the model was given rather than the sum.
@@ -359,4 +355,24 @@
       };
     },
   });
+
+  //: **A long answer is read from its start** (audit b1, 2026-12-22: it finished four screens down on a
+  //: phone). The chat follows the end only until the question reaches the top, then holds. The question is
+  //: kept past the stream (the foot lands after it); a redrawn thread has another one, so it opens at its end.
+  keepAtBottom.holdTop = function (pane) {
+    if (pane.id !== "chat-messages") return Infinity;
+    let asked = pane.lastElementChild;
+    while (asked && !asked.classList.contains("user")) asked = asked.previousElementSibling;
+    if (chatStreaming) pane.heldQuestion = asked;
+    if (!asked || asked !== pane.heldQuestion || asked === pane.liftedQuestion) return Infinity;
+    const at = (node) => node.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
+    //: A question taller than the view shows its end, with the answer under it.
+    const reply = asked.nextElementSibling;
+    return Math.max(at(asked) - 8, reply ? at(reply) - pane.clientHeight * 0.4 : 0);
+  };
+
+  //: The reader asked for the end (the pill, or scrolled there): follow it for the rest of this answer.
+  keepAtBottom.lift = function (pane, at) {
+    if (!(at <= keepAtBottom.holdTop(pane) + SCROLL_STICK_SLACK)) pane.liftedQuestion = pane.heldQuestion; // no `at`: the pill
+  };
 })();

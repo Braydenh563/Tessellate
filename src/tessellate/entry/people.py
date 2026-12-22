@@ -1,0 +1,398 @@
+"""An `@` mention: which person a text means, written `[[@Ada Lovelace]]`.
+
+A `[[link]]` whose name starts with `@`, so every reader of links already shows, previews, exports and imports it, and
+it reads as "@Ada Lovelace". Two contacts with one name write `[[@Sam Lee#12|@Sam Lee]]`: the number only breaks the
+tie, and where it does not bear the name (another notebook's export) the name decides. A plain "@Ada Lovelace"
+written by hand counts too, where exactly one person has the name.
+
+`frontend/js/mention.js` holds the same reader for the screen; `tests/people_cases.json` runs through both. The private
+rule is the private note's: a private contact is never offered, listed, or found by the words of a text."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, replace
+from types import SimpleNamespace
+
+from sqlalchemy.orm import Session
+
+from tessellate.core import vault
+from tessellate.core.database import Contact, Entry
+from tessellate.entry import private_space, wiki_names
+from tessellate.entry.manager_text import plain_label, strip_inline_markdown, wiki_plain
+from tessellate.repo import contacts as contacts_repo
+from tessellate.repo import documents as documents_repo
+from tessellate.repo import entities as entities_repo
+from tessellate.repo import references as references_repo
+
+#: The longest name a mention writes, so the whole link stays under a `[[name]]`'s 120.
+NAME_MAX = 90
+#: How many documents, boards and reminders a person's page lists, each.
+PAGE_ELSEWHERE = 30
+
+_UNSAFE = re.compile(r"[\[\]|#\s]+")
+_TARGET = re.compile(r"^\s*@\s*(?P<name>.*?)\s*(?:#(?P<id>\d{1,12}))?\s*$")
+#: Code and addresses, a link, a bracket holding an @ (a citation, a link's words), then a bare @.
+_SCAN = re.compile(
+    wiki_names._CODE + r"|\[\[(?P<inner>[^\[\]\n]{1,120})\]\]|\[[^\[\]\n]*@[^\[\]\n]*\]|(?<![\w.@/+%\\-])(?P<at>@)(?=\w)",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def mention_key(name: str) -> str:
+    """A name as a mention writes it: the marks a link is made of become spaces."""
+    return _UNSAFE.sub(" ", name or "").strip()[:NAME_MAX].strip()
+
+
+def _fold(name: str) -> str:
+    return mention_key(name).lower()
+
+
+@dataclass(frozen=True)
+class Person:
+    contact: int | None
+    entity: int | None
+    name: str
+    #: Every name, `name` first.
+    names: tuple[str, ...]
+    detail: str = ""
+
+
+def _ends_word(text: str, at: int) -> bool:
+    """Whether a name can end before `text[at]`: "@Ada's" yes, "@Adalbert" and "@Ada-Marie" no."""
+    after = text[at : at + 2]
+    if not after:
+        return True
+    return not (re.match(r"\w", after) or re.match(r"-\w", after))
+
+
+class Directory:
+    """The people a text can mean, read by name."""
+
+    def __init__(self, people: Iterable[Person]) -> None:
+        self.people = list(people)
+        #: Names are read in this order: a contact's name, a person's in the notes, any other name, then a
+        #: contact's first word ("@Sam" for the one Sam in the book, as a meeting's task lines write it).
+        self._tiers: list[dict[str, list[Person]]] = [{}, {}, {}, {}]
+        for person in self.people:
+            self._add(0 if person.contact else 1, person.name, person)
+            for other in person.names[1:]:
+                self._add(2, other, person)
+            if person.contact and " " in mention_key(person.name):
+                self._add(3, mention_key(person.name).split(" ", 1)[0], person)
+        self._longest = max((len(name) for tier in self._tiers for name in tier), default=0)
+
+    def _add(self, tier: int, name: str, person: Person) -> None:
+        held = self._tiers[tier].setdefault(_fold(name), [])
+        if person not in held:
+            held.append(person)
+
+    def _called(self, name: str) -> tuple[list[Person], int]:
+        folded = _fold(name)
+        for number, tier in enumerate(self._tiers):
+            if folded and folded in tier:
+                return tier[folded], number
+        return [], -1
+
+    def resolve(self, target: str) -> Person | None:
+        """Who a link's target (`@Sam Lee#12`) means: the number where it bears the name, else the oldest."""
+        found = _TARGET.match(target.split("|", 1)[0])
+        if found is None:
+            return None
+        if found["id"]:
+            for person in self.people:
+                if person.contact == int(found["id"]) and _fold(found["name"]) in map(_fold, person.names):
+                    return person
+        called, tier = self._called(found["name"])
+        if tier == 3 and len(called) > 1:
+            return None
+        return min(called, key=lambda p: (p.contact is None, p.contact or p.entity or 0), default=None)
+
+    def written(self, person: Person) -> str:
+        """The link that means exactly this person."""
+        name = mention_key(person.name)
+        if person.contact and len(self._called(name)[0]) > 1:
+            return f"[[@{name}#{person.contact}|@{name}]]"
+        return f"[[@{name}]]"
+
+    def _plain(self, text: str, start: int) -> tuple[int, Person] | None:
+        """The longest known name written after the `@` at `start`; none when two people have it."""
+        line = text[start + 1 : start + 2 + self._longest].split("\n", 1)[0]
+        for size in range(min(len(line), self._longest), 0, -1):
+            if line[size - 1].isspace() or not _ends_word(text, start + 1 + size):
+                continue
+            called, tier = self._called(line[:size])
+            #: "@Sam Smith" is not the contact Sam Lee.
+            if tier == 3 and re.match(r" [^\W\d_a-z]", line[size : size + 2]):
+                continue
+            if called:
+                return (start + 1 + size, called[0]) if len(called) == 1 else None
+        return None
+
+    def spans(self, text: str) -> Iterator[tuple[int, int, Person]]:
+        """(start, end, person) of each mention, in order; never inside code, an address or a citation."""
+        if "@" not in (text or "") or not self.people:
+            return
+        for match in _SCAN.finditer(text):
+            if match["at"]:
+                found = self._plain(text, match.start())
+                if found:
+                    yield match.start(), found[0], found[1]
+            elif match["inner"]:
+                person = self.resolve(match["inner"])
+                if person:
+                    yield match.start(), match.end(), person
+
+
+# ---- who there is ----------------------------------------------------------------------------------------------
+
+
+def _hidden(session: Session, contact: Contact) -> bool:
+    return bool(contact.is_private) or private_space.is_private_space(session, contact.workspace_id)
+
+
+def _detail(contact: Contact) -> str:
+    """One thing that tells two people of a name apart: the first detail, else the first line about them."""
+    first = contacts_repo.row(contact)["first_detail"] or {}
+    return str(first.get("value") or (contact.description or "").strip().split("\n", 1)[0])[:80]
+
+
+def _unique(names: Iterable[str]) -> tuple[str, ...]:
+    seen: dict[str, str] = {}
+    for name in names:
+        if _fold(name):
+            seen.setdefault(_fold(name), name)
+    return tuple(seen.values())
+
+
+def known(session: Session) -> Directory:
+    """Contacts by name, then the people the notes name who have no contact, most named first."""
+    everyone = contacts_repo.everyone(session)
+    people = [
+        Person(c.id, c.entity_id, c.name, _unique([c.name, *([e.name, *(e.aliases or [])] if e else [])]), _detail(c))
+        for c, e in everyone if not _hidden(session, c)
+    ]
+    people.sort(key=lambda p: (p.name.casefold(), p.contact))
+    #: A private contact's person too: "named in 2 notes" would offer the very name it keeps back.
+    taken = contacts_repo.for_entity_ids(session, [c.entity_id for c, _ in everyone if c.entity_id])
+    named = [(e, n) for e, n in entities_repo.named_with_counts(session) if e.kind == "person" and e.id not in taken]
+    named.sort(key=lambda row: (-row[1], row[0].name.casefold()))
+    people += [
+        Person(None, e.id, e.name, _unique([e.name, *(e.aliases or [])]), "1 note" if n == 1 else f"{n} notes")
+        for e, n in named
+    ]
+    return Directory(people)
+
+
+def listing(session: Session, limit: int) -> dict:
+    """What the `@` menu and the chips read: contacts first, then the people the notes name most. `sealed` names the private contacts while they are open to the asker, so a
+    chip opens one and the menu says why it is not offered; locked, `unchecked` says only that some were not looked at."""
+    hidden = [c for c, _ in contacts_repo.everyone(session) if _hidden(session, c)]
+    is_open = vault.key() is not None
+    return {
+        "people": [
+            {"contact": p.contact, "entity": p.entity, "name": p.name, "names": list(p.names), "detail": p.detail}
+            for p in known(session).people[:limit]
+        ],
+        "sealed": [{"contact": c.id, "name": c.name} for c in hidden] if is_open else [],
+        "unchecked": bool(hidden) and not is_open,
+    }
+
+
+# ---- the notes that name them ----------------------------------------------------------------------------------
+
+
+def _entities_in(directory: Directory, text: str | None) -> dict[int, Person]:
+    return {p.entity: p for _, _, p in directory.spans(text or "") if p.entity}
+
+
+def sync(session: Session, entry: Entry, before: str = "") -> None:
+    """Make this note's mentions the entity's: a name that came is added, and one the last text held and this one says
+    nowhere goes. What a model found in the note's other words is never touched."""
+    after = entry.content or ""
+    if "@" not in after + before or entry.is_private or entry.is_deleted:
+        return
+    directory = known(session)
+    now, was = _entities_in(directory, after), _entities_in(directory, before)
+    held = entities_repo.entity_ids_in_note(session, entry.id)
+    for entity_id in now.keys() - held:
+        entities_repo.add_mention(session, entity_id, entry.id)
+    low = after.lower()
+    for entity_id in (was.keys() - now.keys()) & held:
+        if not any(name.lower() in low for name in was[entity_id].names):
+            entities_repo.drop_mention(session, entity_id, entry.id)
+
+
+def _patterns(person: Person) -> set[str]:
+    """LIKE patterns no text mentioning the person escapes: `@` and each name's first word."""
+    return {f"%@{references_repo.like_part(mention_key(name).split(' ', 1)[0])}%" for name in person.names if mention_key(name)}
+
+
+def _holding(person: Person, read) -> list:  # noqa: ANN001  # read(like) -> rows with an id
+    return list({row.id: row for like in _patterns(person) for row in read(like)}.values())
+
+
+def _means(directory: Directory, person: Person, text: str | None) -> bool:
+    return any(p == person for _, _, p in directory.spans(text or ""))
+
+
+def _notes(session: Session, directory: Directory, person: Person) -> list[Entry]:
+    rows = _holding(person, lambda like: references_repo.entries_holding(session, like))
+    return [row for row in rows if not row.is_board and _means(directory, person, row.content)]
+
+
+def _find(directory: Directory, *, contact: int | None = None, entity: int | None = None) -> Person | None:
+    return next((p for p in directory.people if (p.contact == contact if contact else p.entity == entity)), None)
+
+
+def _boards(session: Session, directory: Directory, person: Person) -> list[dict]:
+    found: dict[int, dict] = {}
+    for board, words in references_repo.boards_writing_at(session):
+        if board.id not in found and any(_means(directory, person, text) for text in wiki_names._strings(words)):
+            found[board.id] = {"kind": "board", "id": board.id, "title": plain_label(board.content or "", 80) or "Untitled board"}
+    return list(found.values())[:PAGE_ELSEWHERE]
+
+
+def elsewhere(session: Session, person: Person | None, directory: Directory) -> list[dict]:
+    """The documents, boards and reminders that mention a person, newest first of each: `{kind, id, title}`."""
+    if person is None:
+        return []
+    documents = _holding(person, lambda like: documents_repo.writing(session, like))
+    rows = [
+        {"kind": "document", "id": d.id, "title": d.title or "Untitled document"}
+        for d in sorted(documents, key=lambda d: -d.id) if _means(directory, person, d.content)
+    ][:PAGE_ELSEWHERE]
+    rows += _boards(session, directory, person)
+    reminders = _holding(person, lambda like: references_repo.reminders_holding(session, like))
+    rows += [
+        {"kind": "reminder", "id": r.id, "title": strip_inline_markdown(wiki_plain(r.text)), "at": r.due_at.isoformat(), "done": bool(r.done)}
+        for r in sorted(reminders, key=lambda r: r.due_at, reverse=True)
+        if _means(directory, person, r.text) or _means(directory, person, r.description)
+    ][:PAGE_ELSEWHERE]
+    return rows
+
+
+def entity_elsewhere(session: Session, entity_id: int) -> list[dict]:
+    directory = known(session)
+    return elsewhere(session, _find(directory, entity=entity_id), directory)
+
+
+def page(session: Session, contact: Contact) -> dict:
+    """The contact's record with everything that mentions it. A private one's holders are not looked for."""
+    directory = known(session)
+    person = _find(directory, contact=contact.id)
+    notes = _notes(session, directory, person) if person else []
+    return {**contacts_repo.page(session, contact, [n.id for n in notes]), "mentioned_in": elsewhere(session, person, directory)}
+
+
+def adopt(session: Session, contact: Contact) -> None:
+    """The notes that wrote the name before the contact had it now name its person."""
+    directory = known(session)
+    person = _find(directory, contact=contact.id)
+    if person is None or not person.entity:
+        return
+    for note in _notes(session, directory, person):
+        if person.entity not in entities_repo.entity_ids_in_note(session, note.id):
+            entities_repo.add_mention(session, person.entity, note.id)
+    session.flush()
+
+
+# ---- a renamed contact -----------------------------------------------------------------------------------------
+
+
+def _swapper(session: Session, contact: Contact, old: str):  # noqa: ANN202
+    """A text with the links that meant this contact by its `old` name saying the name it has now. A person's own
+    words after the bar stay, and so does a plain @name: the old name still finds the contact."""
+    directory = known(session)
+    now = _find(directory, contact=contact.id) or Person(contact.id, None, contact.name, (contact.name,))
+    then = Directory([replace(p, name=old, names=_unique([old, *p.names])) if p.contact == contact.id else p for p in directory.people])
+    fresh = directory.written(now)[2:-2]
+    new = "@" + mention_key(contact.name)
+
+    def swap(match: re.Match) -> str:
+        inner = match["inner"] or ""
+        target, _, shown = inner.partition("|")
+        meant = then.resolve(target) if target.lstrip().startswith("@") else None
+        if meant is None or meant.contact != contact.id or _fold(_TARGET.match(target)["name"]) != _fold(old):
+            return match.group(0)
+        if "#" in target and "#" not in fresh:
+            written = f"{new}#{contact.id}"
+        else:
+            written = fresh.partition("|")[0]
+        own = shown.strip() and _fold(shown.strip().lstrip("@")) != _fold(old)
+        shown = shown.strip() if own else (new if "#" in written else "")
+        return f"[[{written}|{shown}]]" if shown else f"[[{written}]]"
+
+    return lambda text: _SCAN.sub(swap, text or "")
+
+
+def _holders(session: Session, contact: Contact, old: str) -> dict:
+    swap = _swapper(session, contact, old)
+
+    def links(text: str) -> bool:
+        return swap(text) != (text or "")
+
+    like = f"%[[%@{references_repo.like_part(mention_key(old).split(' ', 1)[0])}%"
+    private = wiki_names._private_holders(session, links, SimpleNamespace(id=None))
+    return {
+        "swap": swap,
+        "notes": [row for row in references_repo.entries_holding(session, like) if links(row.content)],
+        "documents": [row for row in documents_repo.writing(session, like) if links(row.content)],
+        "boxes": wiki_names._boxes(session, links),
+        "private": private,
+        "locked": private is None,
+        "blocked": "private" if _hidden(session, contact) else None,
+    }
+
+
+def offer(session: Session, contact: Contact, old: str) -> dict | None:
+    """What renaming a contact leaves behind, in the shape a renamed note's offer has; None when nothing is."""
+    old = mention_key(old.strip().removeprefix("@"))
+    if not old or _fold(old) == _fold(contact.name) or _hidden(session, contact):
+        return None
+    plan = _holders(session, contact, old)
+    if not (plan["notes"] or plan["documents"] or plan["private"] or plan["boxes"]):
+        return None
+    return {"old": f"@{old}", "new": f"@{mention_key(contact.name)}", "notes": len(plan["notes"]), "documents": len(plan["documents"]), **wiki_names._left(plan)}
+
+
+def rewrite(session: Session, contact: Contact, old: str) -> dict | None:
+    """Rewrite those links, one commit and one Undo for all of them (`wiki_names.undo`); None for a private contact."""
+    plan = _holders(session, contact, mention_key(old.strip().removeprefix("@")))
+    if plan["blocked"]:
+        return None
+    return wiki_names.apply(session, plan, "contact", contact.id, "renamed the mentions of a contact")
+
+
+def renamed(session: Session, contact: Contact, old: str) -> dict | None:
+    """After a contact's name changed: both names find it, and what still writes the old one is offered."""
+    if _fold(old) == _fold(contact.name) or _hidden(session, contact):
+        return None
+    contacts_repo.keep_names(session, contact, old)
+    adopt(session, contact)
+    return offer(session, contact, old)
+
+
+# ---- a question about them -------------------------------------------------------------------------------------
+
+
+def asked_about(session: Session, question: str) -> tuple[str, list[int]] | None:
+    """A question that mentions people: its words with their names plain, and the notes that name every one of them
+    (any one, when none names all), newest first. None when it mentions nobody."""
+    directory = known(session) if "@" in (question or "") else Directory([])
+    words, at, people = "", 0, []
+    for start, end, person in directory.spans(question):
+        words += question[at:start] + person.name
+        at = end
+        people += [person] if person not in people else []
+    if not people:
+        return None
+    each = [_note_ids(session, directory, person) for person in people]
+    shared = set.intersection(*each) or set.union(*each)
+    return words + question[at:], entities_repo.newest_of(session, shared)
+
+
+def _note_ids(session: Session, directory: Directory, person: Person) -> set[int]:
+    named = set(contacts_repo.note_ids_naming(session, person.entity)) if person.entity else set()
+    return named | {n.id for n in _notes(session, directory, person)}

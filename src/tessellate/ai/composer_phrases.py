@@ -157,6 +157,11 @@ PHRASES: dict[str, str] = {
     "comes_up_in": " comes up in ",
     "compare_lead": "Side by side, ",
     "side_in": " in ",
+    "gap": " ",
+    "overlap_one_two": " mentions both",
+    "overlap_many_two": " mention both",
+    "overlap_one_more": " mentions more than one of them",
+    "overlap_many_more": " mention more than one of them",
     "both": "Both together",
     "side_none": "Nothing found is about this one on its own.",
     # The close.

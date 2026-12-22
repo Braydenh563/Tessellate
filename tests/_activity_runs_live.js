@@ -6,7 +6,7 @@ const { boot } = require(process.env.SWEEPS + '/lib.js');
   const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
   const res = await page.evaluate(async () => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    const rows = () => [...document.querySelectorAll('#agent-monitor-runs .agent-run-row')];
+    const rows = () => [...document.querySelectorAll('#agent-monitor-runs .agent-run-row')]; // newest first
     const shown = () => rows().map((x) => !x.classList.contains('hidden'));
     const filter = async (value) => { const pick = document.getElementById('agent-runs-filter'); pick.value = value; pick.dispatchEvent(new Event('change', { bubbles: true })); await wait(80); return shown(); };
     const menuOf = async (row) => {
@@ -24,13 +24,13 @@ const { boot } = require(process.env.SWEEPS + '/lib.js');
     out.rows = list.length;
     out.kebabs = list.map((x) => Boolean(x.querySelector('.agent-run-kebab .kebab-opener')));
     out.facts = list.map((x) => x.querySelector('.agent-run-facts')?.textContent || '');
-    list[0].querySelector('summary').click();
-    out.opensWithoutSteps = list[0].open;
-    const running = await menuOf(list[2]);
+    list[2].querySelector('summary').click();
+    out.opensWithoutSteps = list[2].open;
+    const running = await menuOf(list[0]);
     out.runningMenu = running.map((x) => x.textContent.trim());
     out.removeDisabledWhileRunning = running.find((x) => /Remove/.test(x.textContent)).getAttribute('aria-disabled');
-    const kebab = list[2].querySelector('.kebab-opener').getBoundingClientRect();
-    out.kebabClearsState = kebab.left >= list[2].querySelector('.agent-run-state').getBoundingClientRect().right;
+    const kebab = list[0].querySelector('.kebab-opener').getBoundingClientRect();
+    out.kebabClearsState = kebab.left >= list[0].querySelector('.agent-run-state').getBoundingClientRect().right;
     running.find((x) => /Stop/.test(x.textContent)).click(); await wait(150);
     out.stopCalled = window.__stopped === true;
     out.filterFailed = await filter('failed');

@@ -124,14 +124,14 @@ function wbBuildMapNode(el, d) {
         if (!(live._fresh && (madeIt(top) || (top?.action === "batch" && top.entries.some(madeIt))))) {
           wbPushUndo({ action: "move", kind: "object", id: live.id, before: WB_KIND_INFO.object.payload(live) });
         }
-        live.data = { ...live.data, content: edited };
-        wbSaveObject(live);
+        wbBuildMapNode.rename(this, live, edited);
       }
       delete live._fresh;
       // Back to the formatted view: `wbBeginTextEdit` put the raw source in
       // for editing, and without this the markers stay on screen as literal
       // asterisks until something else triggers a render.
       wbMapInlineText(this, live.data.content);
+      wbTextLinks(this);
       //: **The keys stay on the map after a name is committed** (audit
       //: FEAT-16): the blur left focus on `<body>`, so a screen reader lost
       //: its place and announced nothing. Back to the canvas, which is where
@@ -218,6 +218,26 @@ function wbBuildMapNode(el, d) {
       .append("i").attr("class", icon).attr("aria-hidden", "true");
   }
 }
+
+//: A new name written and saved. One that makes the topic taller or shorter has
+//: it measured again and the map make room for it: after the press that ended
+//: the edit, never during it, or the topic being pressed would slide out from
+//: under the pointer.
+wbBuildMapNode.rename = function (text, live, edited) {
+  wbMapInlineText(text, live.data.content);
+  wbTextLinks(text);
+  const tall = text.offsetHeight;
+  live.data = { ...live.data, content: edited };
+  wbSaveObject(live);
+  wbMapInlineText(text, edited);
+  wbTextLinks(text);
+  if (text.offsetHeight === tall) return;
+  wbMapNodeSizeCache?.delete(live.id);
+  const step = wbStacks.undo[wbStacks.undo.length - 1];
+  const run = () => wbMapCache.defer(() => wbMapTidy.makeRoom(live, step), 1);
+  if (document.querySelector(":active")) window.addEventListener("pointerup", run, { once: true });
+  else run();
+};
 
 //: A topic's branch keys while typing (Escape, Tab, Enter gestures), split from `wbBuildMapNode`; run with the text as `this`.
 wbBuildMapNode.keys = function (event, id) {
@@ -358,6 +378,7 @@ function wbPaintMapNode(el, d, index, colors, fills) {
   // word: the exact bug `objectUpdate` already avoids for a text box.
   if (text && document.activeElement !== text) {
     wbMapInlineText(text, wbMapLabel(d));
+    wbTextLinks(text);
   }
 
   // A custom property rather than a colour on each part: the fill, the edge

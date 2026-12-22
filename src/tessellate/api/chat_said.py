@@ -13,10 +13,8 @@ from __future__ import annotations
 import json
 import logging
 import re
-from collections import OrderedDict
 from collections.abc import Iterator
 from datetime import datetime
-from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from tessellate.ai import capability, composer, composer_aware, composer_lists, composer_open, composer_plan, composer_social, fact_check, filed_name, intent, phrasing, realise
@@ -27,15 +25,14 @@ from tessellate.ai import composer_jokebook, composer_smalltalk, composer_talk
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.entry import manager
 from tessellate.api import chat_extra, chat_items, chat_pool_linked, chat_recent
-from tessellate.api.chat_cited import _RELATED_LIMIT, _closing_name
+from tessellate.api.chat_cited import _closing_name
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _composed, _meta_event
 from tessellate.api.chat_meta import meta_event
-from tessellate.core import clock, deps, private_turn, question_seal
+from tessellate.core import clock, deps, private_turn, question_seal, run_chat, text_memo
 from tessellate.core.config import user_now
-from tessellate.core.database import AskTurn, Conversation, like_escape, LIKE_ESCAPE
+from tessellate.core.database import AskTurn
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import documents as documents_repo
-from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import visible_notes
 from tessellate.core.logbuffer import safe_value
 
@@ -95,83 +92,6 @@ def _save_ask_turn(
         ),
     )
     session.commit()
-
-
-def _related_elsewhere(session: Session, question: str) -> list[dict]:
-    """Documents, saved chats and reminders matching a question no note answered."""
-    words = re.findall(r"[\w']{3,}", (question or "").lower())[:6]
-    if not words:
-        return []
-    found: list[dict] = []
-
-    def _add(rows, kind: str, label_of, id_of, text_of=None) -> None:
-        for row in rows:
-            if len(found) >= _RELATED_LIMIT:
-                return
-            said = f"{label_of(row)} {text_of(row) if text_of else ''}".lower()
-            word = next((w for w in words if w in said), words[0])
-            #: Why it is here (L-chat-494): the word of the question it holds.
-            found.append({"kind": kind, "id": id_of(row), "label": label_of(row), "reason": f"Mentions “{word}”"})
-
-    # One query per kind, not one per (kind, word).
-    #
-    # This used to loop the six words and run three queries inside the loop,
-    # so a question with six usable words cost eighteen round trips, each of
-    # them an `ILIKE '%word%'` whose leading wildcard no index can serve: a
-    # full scan of `documents.content` and `conversations.messages`, the two
-    # widest text columns in the schema. Measured on a notebook of 2,000
-    # documents, 2,000 saved chats and 2,000 reminders, 400 words of body
-    # each: 139.8 ms median, on the path every chat answer takes when no note
-    # answered the question. Folding the words into one OR per kind does the
-    # same three scans once instead of six times.
-    #
-    # What changes: a document matching only the sixth word can now outrank
-    # one matching the first, because the order is `updated_at` across the
-    # whole match set rather than word by word. That is the better order for
-    # this panel anyway (it says "related elsewhere", not "related to your
-    # first noun"), and the kinds still fill in the same order, documents,
-    # then chats, then reminders, so a question whose matches are all
-    # documents still gets four documents.
-    def _any_word(*columns):
-        return or_(
-            *(
-                col.ilike(f"%{like_escape(word)}%", escape=LIKE_ESCAPE)
-                for col in columns
-                for word in words
-            )
-        )
-
-    _add(
-        documents_repo.mentioning_any(session, words, _RELATED_LIMIT),
-        "document",
-        lambda d: d.title or "Untitled",
-        lambda d: d.id,
-        lambda d: d.content or "",
-    )
-    _add(
-        chat_pool_repo.chats_matching(session, _any_word(Conversation.title, Conversation.messages), _RELATED_LIMIT),
-        "chat",
-        lambda c: c.title or "Untitled chat",
-        lambda c: c.id,
-        lambda c: c.messages if isinstance(c.messages, str) else "",
-    )
-    _add(
-        reminder_repo.matching(session, _any_word, _RELATED_LIMIT),
-        "reminder",
-        lambda r: r.text,
-        lambda r: r.id,
-    )
-    # De-duplicated on (kind, id): one word matching a document's title and
-    # another matching its body would otherwise list it twice.
-    seen: set[tuple[str, int]] = set()
-    unique: list[dict] = []
-    for item in found:
-        key = (item["kind"], item["id"])
-        if key in seen:
-            continue
-        seen.add(key)
-        unique.append(item)
-    return unique[:_RELATED_LIMIT]
 
 
 #: Under an answer composed from the notes because the model stopped mid-turn.
@@ -702,10 +622,7 @@ def _chart_line(req: _StreamRequest) -> str:
 #: "tell me more" reads the rows the answer before it wrote instead of
 #: answering up to three earlier questions again over the same notes (second
 #: eye F8: four reads of every note on a "more" turn).
-_ROWS_KEPT: OrderedDict[tuple, list] = OrderedDict()
-
-
-_ROWS_LIMIT = 24
+_ROWS_KEPT = text_memo.Rows(24)
 
 
 def _rows_key(question: str, current: list, today) -> tuple:  # noqa: ANN001
@@ -715,9 +632,7 @@ def _rows_key(question: str, current: list, today) -> tuple:  # noqa: ANN001
 def _remember_rows(question: str, current: list, today, result: dict) -> None:  # noqa: ANN001
     if private_turn.active():
         return  # a private question is not kept, not even in memory
-    _ROWS_KEPT[_rows_key(question, current, today)] = list(result.get("grounding") or [])
-    while len(_ROWS_KEPT) > _ROWS_LIMIT:
-        _ROWS_KEPT.popitem(last=False)
+    _ROWS_KEPT.put(_rows_key(question, current, today), list(result.get("grounding") or []))
 
 
 def _asked_before(req: _StreamRequest) -> list[str]:
@@ -883,9 +798,7 @@ def _run_title(req) -> str:  # noqa: ANN001
     paste left on the question is not part of it."""
     if private_turn.active():
         return "Private chat"
-    asked = " ".join(str(getattr(req.body, "question", "") or "").split()).strip("\\'\" ")
-    if len(asked) > 60:
-        asked = asked[:59] + "…"
+    asked = run_chat.quoted(getattr(req.body, "question", ""))
     if req.skill:
         name = str(req.skill.get("name") or req.skill.get("title") or "a skill")
         return f"Running {name}" + (f": '{asked}'" if asked else "")
@@ -913,7 +826,7 @@ def _composed_lines(req: _StreamRequest, events: list[dict]) -> list[str]:
     """A turn the app answers itself, whole: the status, a meta line marking it
     composed (the Ask box labels it "Composed from your notes, no AI"), the
     events, done."""
-    events = list(events)
+    events = chat_pool_linked.named_events(req.session, events)
     meta = meta_event(search_mode="command", ollama_running=bool(req.ollama.is_running()), composed=True, raw_results=chat_pool_linked.listed_by(req.session, events))
     events = events if req.skill else composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), history=req.history, own=lambda: chat_recent.own_asks(req.session)).apply(events)
     return [json.dumps(e) + "\n" for e in ({"type": "status", "stage": "searching"}, meta, *events, {"type": "done"})]

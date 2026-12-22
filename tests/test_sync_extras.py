@@ -24,7 +24,7 @@ from tessellate.core.database import (
     WhiteboardObject,
     WhiteboardSketch,
 )
-from tessellate.entry import sync_extras, sync_keys, sync_pull
+from tessellate.entry import private_files, sync_extras, sync_keys, sync_pull
 from tests.test_sync_segments import Link, Notebook
 
 
@@ -228,6 +228,27 @@ def test_an_attached_file_comes_over_byte_for_byte_and_a_removal_follows_both_wa
     pull(a)
     a.session.expire_all()
     assert a.session.scalars(select(Attachment)).all() == []
+
+
+def test_a_private_notes_file_arrives_while_locked_and_its_name_is_sealed_at_the_next_unlock(pair, monkeypatch):
+    """The sealed name (w-private-1222) must not refuse the row a locked notebook receives (L-general-786)."""
+    a, b, pull = pair
+    note = a.write("Results", 1)
+    assert pull(b)["applied"] == 1  # the note is here before it is private: a private one waits for the keys itself
+    key = crypto.new_dek()
+    vault.set_key(key)
+    for book in (a, b):
+        book.session.scalars(select(Entry)).one().is_private = True
+        book.session.commit()
+    _attach(a, note, "biopsy.png", b"\x89PNG fake bytes")
+    monkeypatch.setattr(sync_extras, "file_state", lambda *args, _real=sync_extras.file_state: {**_real(*args), "filename": "biopsy.png"})
+    vault.close()
+    monkeypatch.setattr(sync_keys, "keys", lambda data_dir: None)
+    assert pull(b)["error"] == ""
+    [copy] = b.session.scalars(select(Attachment)).all()
+    assert copy.filename == "biopsy.png"
+    assert private_files._plain_rows(b.session) == [copy.id]  # the unlock's sweep has it to seal
+    assert pull(b)["applied"] == 0
 
 
 def test_a_file_changed_on_the_way_is_refused(pair, monkeypatch):

@@ -10,7 +10,7 @@
 async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
   const grid = $("library-images-grid");
   const empty = $("library-images-empty");
-  if (!grid) return;
+  if (renderLibraryImagesGallery.waits(grid, ifUnchanged)) return;
   const gen = ++libraryImagesGen;
   //: The grid is rebuilt from scratch on every render, so the view class has
   //: to be re-applied with it, the toggle is a property of the list, not of
@@ -30,7 +30,7 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
   //: (`scratchpad/ui-sweeps/smooth1005-tabs.js`). The filter below puts it
   //: back when the gallery really is empty.
   if (grid.querySelector(":scope > .skeleton")) empty?.classList.add("hidden");
-  const images = await apiPagedList("/media", MEDIA_PAGE_SIZE, { silent: true }).catch(() => null);
+  const images = await apiPagedList("/media", MEDIA_PAGE_SIZE, { silent: true }).catch(renderLibraryImagesGallery.kept(false));
   if (gen !== libraryImagesGen) return;
   // A note's own attached file (`Attachment`, not `MediaUpload`) never came
   // from `/media` at all: reported directly, twice: "a pdf I uplaoded to a
@@ -46,8 +46,9 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
   // extension-sniffing `isImageUrl()` below: which is exactly right for a
   // `/media/{name}.ext` row: would silently call every attachment a "file"
   // regardless of its real mime.
-  const attachments = await apiPagedList("/files/gallery", 200, { silent: true }).catch(() => []);
+  const attachments = await apiPagedList("/files/gallery", 200, { silent: true }).catch(renderLibraryImagesGallery.kept(true));
   if (gen !== libraryImagesGen) return;
+  if (renderLibraryImagesGallery.waits(grid, ifUnchanged)) return;
   clearSkeletons(grid);
   // **These two loops are load-bearing and were once silently lost.**
   // Reported: "none of the images and sketches are in the images library
@@ -71,21 +72,46 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
     item.caption = item.caption || "";
     item.vision_ocr_text = item.vision_ocr_text || "";
   }
-  libraryImagesCache = [...(images || []), ...(attachments || [])];
-  libraryImagesLoaded = true;
-  const fingerprint = libraryImagesFingerprint(libraryImagesCache);
+  const rows = [images, attachments].filter(Boolean).flat();
+  libraryImagesLoaded = [images, attachments].every(Boolean);
+  const fingerprint = libraryImagesFingerprint(rows);
   const unchanged = fingerprint === libraryImagesSignature;
   libraryImagesSignature = fingerprint;
+  //: Kept before the cache is replaced: the tiles on screen act on the rows they were built from.
   if (unchanged && ifUnchanged === "skip") return;
+  libraryImagesCache = rows;
   if (!images && !attachments?.length) {
     grid.replaceChildren();
     if (!images && empty) surfaceFailed(empty, "your images", renderLibraryImagesGallery);
     else empty?.classList.remove("hidden");
     return;
   }
+  renderLibraryImagesGallery.partly(ifUnchanged);
   surfaceRecovered(empty);
   filterLibraryImagesGallery();
 }
+
+//: One list that cannot be read keeps the rows it had: a refresh that failed once emptied the page.
+renderLibraryImagesGallery.kept = (attached) => () => (libraryImagesLoaded ? libraryImagesCache.filter((row) => Boolean(row._isAttachment) === attached) : null);
+renderLibraryImagesGallery.partly = (ifUnchanged) => {
+  if (!libraryImagesLoaded && ifUnchanged !== "skip") toast("Some of your files could not be loaded. Trying again shortly.", "info");
+};
+
+//: Every tile is rebuilt by a draw, so one asked for while a name, a description or a reading is being typed on
+//: a card waits for that field to close: an upload finishing took the field away and saved the half-typed name.
+//: Also true when there is no grid to draw.
+renderLibraryImagesGallery.waits = (grid, ifUnchanged) => {
+  if (!grid) return true;
+  const field = grid.querySelector(".library-image-caption-input, .library-image-rename-input, .library-image-ocr-input");
+  if (!field) return false;
+  const look = () => (field.isConnected ? wait() : renderLibraryImagesGallery({ ifUnchanged }));
+  const wait = () => {
+    clearTimeout(renderLibraryImagesGallery.waiting);
+    renderLibraryImagesGallery.waiting = setTimeout(look, 300);
+  };
+  wait();
+  return true;
+};
 
 // Filters `libraryImagesCache` against the search box's own value: the
 // filename *and* any OCR text found on the image (ROADMAP.md item 30d), so
@@ -259,16 +285,10 @@ function filterLibraryImagesGallery() {
   // search box.
   const ofKind = filterLibraryImagesGallery.ofKind();
   renderLibraryImageOrigins();
-  nounCount.dock("library-media", ofKind.length, libraryMediaKind === "files" ? "file" : "image");
   //: The empty state's Upload is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
   $("library-images-upload")?.classList.toggle("hidden", !ofKind.length);
   const matched = query
-    ? ofKind.filter(
-        (i) =>
-          (i.original_name || "").toLowerCase().includes(query) ||
-          (i.ocr_text || "").toLowerCase().includes(query) ||
-          (i.caption || "").toLowerCase().includes(query)
-      )
+    ? ofKind.filter((i) => [i.original_name, i.caption, i.ocr_text, i.vision_ocr_text].some((words) => (words || "").toLowerCase().includes(query)))
     : ofKind;
   //: Sorted last, on a copy. A copy because `ofKind` can *be*
   //: `libraryImagesCache` when nothing is filtered, and sorting in place would
@@ -276,7 +296,12 @@ function filterLibraryImagesGallery() {
   //: lightbox's own "N of M" and its prev/next, which index into the array
   //: this function hands them.
   const images = [...matched].sort(LIBRARY_MEDIA_SORTS[libraryMediaSort()]);
+  if (toggleLibrarySelection.keep(libraryMediaSelection, images, mediaRowKey)) syncLibraryMediaSelectbar();
+  const noun = libraryMediaKind === "files" ? "file" : "image";
+  nounCount.dock("library-media", images.length, noun, undefined, ofKind.length);
   grid.replaceChildren();
+  filterLibraryImagesGallery.listed = images; // the preview pane (file-preview.js) reads it as it loads
+  filterLibraryImagesGallery.drawn?.(images);
   if (!ofKind.length) {
     empty?.classList.remove("hidden");
     noMatch?.classList.add("hidden");
@@ -284,8 +309,27 @@ function filterLibraryImagesGallery() {
   }
   empty?.classList.add("hidden");
   noMatch?.classList.toggle("hidden", images.length > 0);
+  if (noMatch && !images.length) nounCount.noMatch(noMatch, `No ${noun}s match \u201C${query}\u201D`, "library-images-search");
   for (const image of images) filterLibraryImagesGallery.steps.tile(image, images, grid);
 }
+
+//: A place a file is used: its mark, and the way to it (the ⋯ menu's rows and the preview pane's).
+filterLibraryImagesGallery.use = {
+  icon: (use) =>
+    ({ note: "ph:note", document: "ph:file-text", board: "ph:squares-four" })[use.kind] ||
+    "ph:link",
+  open(use) {
+    if (use.kind === "note") {
+      switchTab("notes");
+      flashEntry(use.id);
+    } else if (use.kind === "document") {
+      switchTab("documents");
+      openDocument(use.id);
+    } else if (use.kind === "board") {
+      openWhiteboardBoard(use.id ?? null);
+    }
+  },
+};
 
 filterLibraryImagesGallery.steps = {
   thumbMedia(t) {
@@ -472,7 +516,8 @@ filterLibraryImagesGallery.steps = {
       const gone = await apiJson(endpoint, { method: "DELETE" }).catch((err) =>
         toast(err.message, true)
       );
-      if (gone) pushTokenUndo(`Deleted “${image.original_name}”`, [libraryMediaBinItem(image, endpoint, gone)], libraryMediaRepaint(answer.checked));
+      if (!gone) return; // refused, and said so: the tile stays
+      pushTokenUndo(`Deleted “${image.original_name}”`, [libraryMediaBinItem(image, endpoint, gone)], libraryMediaRepaint(answer.checked));
       //: The notes on screen are now out of date by exactly the edit the
       //: server just made, so they are refetched rather than left showing a
       //: picture that is gone from both the disk and the note.
@@ -682,51 +727,18 @@ filterLibraryImagesGallery.steps = {
 
   captionProvenance(t) {
     const { captionBtn, captionText, fig, image, syncCaptionClamp } = t;
-    //: **Provenance is one muted line at the foot of the card, not chips.**
-    //: Reported (INBOX 56): "chips for provenance that read as actions". Who
-    //: described the picture and who read the text out of it were two pills
-    //: in the middle of the card, at the same weight and with the same
-    //: bordered shape as the "Used in" chips beside them, which *are*
-    //: buttons. They are a byline: the smallest type on the card, plain
-    //: text, last, where a byline goes. (The ask they came from is still
-    //: met: "AI generated image captions should be tagged on the ui and list
-    //: what model generated it and if it has been manually modified.")
-    //:
-    //: Built from `image.*` rather than from arguments, because both setters
-    //: write the row first and then call this, and the tile's two readings
-    //: change independently.
-    const provenance = document.createElement("p");
-    provenance.className = "library-image-provenance muted";
+    //: **Who described it and who read it is the tile's own tooltip** (INBOX 56, 279), on a picture and on a file row: a claim
+    //: about where the words came from, not one of the words. The lightbox prints it under the picture. Built from `image.*`
+    //: because both setters write the row first and then call this.
     const syncProvenance = () => {
       const parts = [];
       if (image.caption_model) {
-        parts.push(
-          `${captionCredit(image.caption_model, shortModelName)}${image.caption_edited ? ", edited by hand" : ""}`
-        );
+        parts.push(`${captionCredit(image.caption_model)}${image.caption_edited ? ", edited by hand" : ""}`);
       } else if (image.caption && image.caption_edited) {
         parts.push("Described by hand");
       }
-      if (image.vision_ocr_model) parts.push(`read by ${shortModelName(image.vision_ocr_model)}`);
-      provenance.textContent = parts.join(" · ");
-      provenance.title = [image.caption_model, image.vision_ocr_model].filter(Boolean).join(" · ");
-      provenance.classList.toggle("hidden", parts.length === 0);
-      //: **And on the card itself, for the Images layout** (INBOX 279: "the
-      //: two model names in the card's `title`, not on its face"). An image
-      //: card has one line of prose and one line of facts and no room for a
-      //: third rank of model names; a Files row does, and keeps the visible
-      //: byline. Written from the same function as the line so the two can
-      //: never disagree, and with the long names rather than the short ones,
-      //: because a tooltip is where the exact thing belongs.
-      if (image._isImage) {
-        const full = [];
-        if (image.caption_model) {
-          full.push(`${captionCredit(image.caption_model)}${image.caption_edited ? ", edited by hand" : ""}`);
-        } else if (image.caption && image.caption_edited) {
-          full.push("Described by hand");
-        }
-        if (image.vision_ocr_model) full.push(`read by ${image.vision_ocr_model}`);
-        fig.title = full.join(" · ");
-      }
+      if (image.vision_ocr_model) parts.push(`read by ${image.vision_ocr_model}`);
+      fig.title = parts.join(" · ");
     };
     //: The section the description lives in, declared here and built further
     //: down with the rest of the card's blocks. `let`, not `const` at the
@@ -768,7 +780,7 @@ filterLibraryImagesGallery.steps = {
       syncProvenance();
     };
     setCaptionState(image.caption);
-    Object.assign(t, { provenance, setCaptionState, syncCaptionVisibility, syncProvenance });
+    Object.assign(t, { setCaptionState, syncCaptionVisibility, syncProvenance });
   },
 
   captionEdit(t) {
@@ -811,7 +823,8 @@ filterLibraryImagesGallery.steps = {
       const cancel = () => finish(image.caption);
       const save = async () => {
         const next = box.value.trim();
-        if (next === (image.caption || "")) return cancel();
+        const saved = image.caption || "";
+        if (next === saved) return cancel();
         finish(next); // optimistic, corrected below if the server refuses it
         try {
           const updated = await analyseMediaRow(image, "caption", { text: next });
@@ -820,7 +833,7 @@ filterLibraryImagesGallery.steps = {
             caption_edited: updated.caption_edited,
           });
         } catch (error) {
-          setCaptionState(image.caption);
+          setCaptionState(saved);
           toast(error.message || voiceLine("failed", "save that caption"), true);
         }
       };
@@ -842,6 +855,7 @@ filterLibraryImagesGallery.steps = {
     const { captionBtn, captionText, image, setCaptionState, startEditingCaption, syncProvenance } = t;
     captionText.addEventListener("click", startEditingCaption);
     captionText.addEventListener("keydown", (event) => {
+      if (event.target !== captionText) return; // a space typed in the open field is the field's
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         startEditingCaption();
@@ -939,20 +953,7 @@ filterLibraryImagesGallery.steps = {
     //: Where a use goes, and what it looks like, said once. The card's menu
     //: rows and the Files row's chips are two shapes for the same navigation
     //: and they were two copies of this switch.
-    const useIcon = (use) =>
-      ({ note: "ph:note", document: "ph:file-text", board: "ph:squares-four" })[use.kind] ||
-      "ph:link";
-    const openUse = (use) => {
-      if (use.kind === "note") {
-        switchTab("notes");
-        flashEntry(use.id);
-      } else if (use.kind === "document") {
-        switchTab("documents");
-        openDocument(use.id);
-      } else if (use.kind === "board") {
-        openWhiteboardBoard(use.id ?? null);
-      }
-    };
+    const { icon: useIcon, open: openUse } = filterLibraryImagesGallery.use;
 
     const openBtn = document.createElement("button");
     openBtn.type = "button";
@@ -996,6 +997,7 @@ filterLibraryImagesGallery.steps = {
     //: needed. A function declaration, so the click handlers registered above
     //: `fields` can call it once the card is built.
     function revealReading() {
+      if (t.showReading) return t.showReading(true);
       if (!t.visionField.isConnected) t.fields.append(t.visionField);
       t.visionField.open = true;
     }
@@ -1174,37 +1176,24 @@ filterLibraryImagesGallery.steps = {
     //: by default, and the app's own <details> recipe (details.tool-chip,
     //: 02-chat-graph.css) so the marker and the caret read the same here as
     //: in the chat transcript.
-    const visionField = document.createElement("details");
+    //: A picture's opens in its tile. A file's has no summary line of its own ("Text extracted from this file" was printed on
+    //: every row): the row's Text button opens it (`fileRow`), so what is shut here takes no room.
+    const visionField = document.createElement(image._isImage ? "details" : "div");
     visionField.className = "library-image-reading";
-    //: Open across a rebuild, for the reason at `openRowReadings`.
-    visionField.open = openRowReadings.has(mediaRowKey(image));
-    visionField.addEventListener("toggle", () => {
-      if (visionField.open) {
-        openRowReadings.add(mediaRowKey(image));
-        filterLibraryImagesGallery.liftOpened(visionField);
-      } else openRowReadings.delete(mediaRowKey(image));
-    });
-    const readingSummary = document.createElement("summary");
-    //: **One control, one question** (INBOX 118: the fold "puts two unrelated
-    //: facts in one control ... one of them is not a disclosure at all"). It
-    //: said "Used in 1 place · text found" for one revision, which is where
-    //: the file is *and* what is in it under a single caret. Where it is used
-    //: is a count, and a count is a line of text; this is the fold, and a
-    //: fold says what is folded.
-    //: **On a card the label is one word, because it has to fit beside the
-    //: count.** The two facts share a line now (`.library-image-meta`), and a
-    //: 180px tile leaves 161px for it: "Used in 2 places" is 85px of that and
-    //: "Text in this image" is a 128.8px chip, so the pair wrapped onto two
-    //: lines and the cards with a reading stood 38px taller inside than the
-    //: cards without, which is the unevenness the report is about. "Text" and
-    //: its caret are 58px, the pair is 149px, and every card in the gallery
-    //: then has the same two ranks whatever is in it. The full phrase is on the
-    //: control's own tooltip and is still the heading inside the fold, where
-    //: the reading it names is.
-    readingSummary.textContent = image._isImage ? "Text" : "Text extracted from this file";
     if (image._isImage) {
       visionField.classList.add("library-image-card-fold");
+      //: Open across a rebuild, for the reason at `openRowReadings`.
+      visionField.open = openRowReadings.has(mediaRowKey(image));
+      visionField.addEventListener("toggle", () => {
+        if (visionField.open) {
+          openRowReadings.add(mediaRowKey(image));
+          filterLibraryImagesGallery.liftOpened(visionField);
+        } else openRowReadings.delete(mediaRowKey(image));
+      });
+      const readingSummary = document.createElement("summary");
+      readingSummary.textContent = "Text";
       readingSummary.title = "Text found in this image";
+      visionField.append(readingSummary);
     }
     const readingBody = document.createElement("div");
     readingBody.className = "library-image-reading-body";
@@ -1215,7 +1204,7 @@ filterLibraryImagesGallery.steps = {
     //: which has always had one. At rest neither label is on the card.
     if (image._isImage) readingBody.append(field("Text in this image", visionOcrText, visionOcrToggle));
     else readingBody.append(buildFileReadingSummary(image, summary, images));
-    visionField.append(readingSummary, readingBody);
+    visionField.append(readingBody);
     // The Tesseract reading is shown only when it actually found something.
     // Tesseract is a system binary this app never installs on its own (by
     // instruction, and `tesseract_available` in /models/status now says so
@@ -1263,261 +1252,75 @@ filterLibraryImagesGallery.steps = {
     Object.assign(t, { fields, visionField });
   },
 
+  //: Where it is used, as one fact; the places themselves are in the ⋯ menu, a row each. A locked private note that could not
+  //: be read may hold it, which is not the same claim as "not used" and says so.
   usage(t) {
-    const { image, grid, fig, img, cap, provenance, actions, fields } = t;
-    const usage = document.createElement("div");
-    usage.className = "library-image-usage";
+    const { image } = t;
     const links = Array.isArray(image.used_by) ? image.used_by : [];
-    //: **The same fact, said once per layout.** A Files row reads left to
-    //: right and says "Used in" before its chips. An image card says the
-    //: count in its fold's own summary line and keeps the chips inside the
-    //: fold, so repeating the lead-in there would be the card saying the same
-    //: thing twice, which is the shape INBOX 115 is about.
-    //:
-    //: The cap goes with it: four chips is what one line of a Files row can
-    //: hold, and an image card's chips are behind a disclosure, where the
-    //: length costs nothing at rest. Reported as the gap: "no way to see
-    //: which notes use it beyond one chip".
-    const usageShown = image._isImage ? links : links.slice(0, 4);
     const usageFact = links.length
       ? (links.length === 1 ? "Used in 1 place" : `Used in ${links.length} places`)
       : image.usage_incomplete
         ? "Usage unknown"
         : "Not used yet";
-    if (links.length) {
-      if (!image._isImage) {
-        const lead = document.createElement("span");
-        lead.className = "muted text-sm library-image-usage-lead";
-        lead.textContent = links.length === 1 ? "Used in" : `Used in ${links.length} places`;
-        usage.appendChild(lead);
-      }
-      for (const use of usageShown) {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "chip chip-interactive library-image-usage-chip";
-        const icon = { note: "ph:note", document: "ph:file-text", board: "ph:squares-four" }[use.kind] || "ph:link";
-        setLabel(chip, `${icon} ${use.label}`);
-        chip.title = `Open the ${use.kind} this file is used in`;
-        chip.addEventListener("click", (event) => {
-          event.stopPropagation();
-          if (use.kind === "note") {
-            switchTab("notes");
-            flashEntry(use.id);
-          } else if (use.kind === "document") {
-            switchTab("documents");
-            openDocument(use.id);
-          } else if (use.kind === "board") {
-            openWhiteboardBoard(use.id ?? null);
-          }
-        });
-        usage.appendChild(chip);
-      }
-      if (links.length > usageShown.length) {
-        const more = document.createElement("span");
-        more.className = "muted text-sm";
-        more.textContent = `+${links.length - usageShown.length} more`;
-        usage.appendChild(more);
-      }
-    } else if (image.usage_incomplete) {
-      // Not the same claim as "unused", and the difference matters: a locked
-      // private note could not be read, so this file may well be in use.
-      // Saying "not used anywhere" here would invite deleting something live.
-      //: The image card says "Usage unknown" in its summary line and spells
-      //: out why here, where there is room for the sentence.
-      const note = document.createElement("span");
-      note.className = "muted text-sm";
-      note.textContent = "Usage unknown: a locked private note could not be checked";
-      usage.appendChild(note);
-    } else if (!image._isImage) {
-      const note = document.createElement("span");
-      note.className = "muted text-sm";
-      //: One line, and the shortest true one: the card says where the file is
-      //: used or that it is not, and "in any note, document or board" spent a
-      //: whole line of a 180px card restating the three places it looked.
-      note.textContent = "Not used yet";
-      usage.appendChild(note);
-    }
-
-    // `fields` (caption/vision-OCR/Tesseract-OCR boxes) is skipped entirely
-    // for an attachment tile, not just emptied, each of those is a
-    // click-to-edit control that saves through `/media/{id}/...` (see the
-    // menuList comment above for why that id doesn't belong to this row),
-    // and a caption box that looks editable but silently 404s on save is
-    // worse than a tile with no caption box at all.
-    //: **The reading strip: the Files sub-tab's whole reason to look
-    //: different from the Images one.** Asked for directly: "because the ocr
-    //: worspace exists, redesign the files library subtab and its
-    //: capabilities." The workspace is where a document gets read; this list
-    //: could not say which ones already had been, so every scan looked the
-    //: same as every other and the only way to find out was to open each one.
-    //:
-    //: Files only. An image "read" or "not read" is a statement about whether
-    //: OCR happened to have run, which is not a thing anybody is looking for
-    //: when they are browsing pictures.
-    if (!image._isImage) {
-      const strip = document.createElement("div");
-      strip.className = "row library-read-strip";
-      strip.appendChild(mediaReadingBadge(image));
-      const read = document.createElement("button");
-      read.type = "button";
-      read.className = "ghost small library-read-open";
-      //: The label follows the state, because "Read" on something already read
-      //: reads as a claim about the file rather than as an invitation.
-      setLabel(
-        read,
-        mediaHasBeenRead(image) ? "ph:book-open-text Open reader" : "ph:scan Read this"
-      );
-      read.title = mediaHasBeenRead(image)
-        ? "Open it in the reader"
-        : "Open the reader and transcribe it";
-      //: A *primary* control on the tile rather than a row in the kebab. The
-      //: workspace only became worth putting a front door on once it could
-      //: find its own siblings, before that, opening it from here was a dead
-      //: end you had to close to get anywhere.
-      read.addEventListener("click", (event) => {
-        event.stopPropagation();
-        openOcrWorkspace(image, libraryImagesCache);
-      });
-      strip.appendChild(read);
-      //: **One line of facts, not three stacked blocks** (INBOX 115: "the
-      //: files rows in files still needs some ui improvement and redesign").
-      //: Measured at 1440 before this: the text column is 1218px wide and
-      //: held five full-width blocks each carrying one short string, so a
-      //: single row stood 257px tall and four files filled the window. The
-      //: three muted ones, what the file is, whether it has been read, and
-      //: where it is used, are all short statements of fact about the same
-      //: file and read as one line; only the name above them and the
-      //: description below are their own rank. Wrapping, so a narrow window
-      //: gets the old stack back rather than a clipped row.
-      const facts = document.createElement("div");
-      facts.className = "library-file-facts";
-      facts.append(fileMetaLine(image), strip, usage);
-      fig.append(img, actions, cap, facts, fields, provenance);
-      grid.appendChild(fig);
-      return true;
-    }
-    //: **The filename sits on the picture, not under it.** An image card is
-    //: a picture and what is known about it; the name is what the picture is
-    //: called, so it belongs to the picture (INBOX 56). A scrim behind it
-    //: keeps it legible over a light photograph without a second surface.
-    //: Files (the rows layout above) keep the name as a sibling: that layout
-    //: puts the thumbnail out of flow and lays the text out beside it.
     Object.assign(t, { links, usageFact });
   },
 
+  //: **A file is a row** (DESIGN.md, "A file in a list"): its first page, its name over one line of facts, what it is about, the
+  //: one thing its text offers, when it came. "Not read", "Read this", "Text extracted from this file" and a chip a use were four
+  //: more lines on every row (2026-12-22); the state is now the button itself, and the uses are a count.
+  fileRow(t) {
+    const { image, grid, fig, img, cap, actions, links, usageFact, visionField } = t;
+    const facts = fileMetaLine(image, usageFact);
+    facts.classList.add("library-file-facts");
+    cap.classList.add("library-file-name");
+    if (links.length || image.usage_incomplete) {
+      facts.lastChild.title = links.length ? "Open the menu to go to any" : "A locked note could not be checked";
+    }
+    const when = document.createElement("span");
+    when.className = "library-file-when";
+    when.textContent = image.created_at ? relativeTime(image.created_at) : "";
+    when.title = image.created_at ? `Added ${whenText(image.created_at)}` : "";
+    const read = document.createElement("button");
+    read.type = "button";
+    read.className = "ghost small library-read-open";
+    t.showReading = (open) => {
+      visionField.classList.toggle("hidden", !open);
+      if (mediaHasBeenRead(image)) read.setAttribute("aria-expanded", String(open));
+      if (!open) return openRowReadings.delete(mediaRowKey(image));
+      openRowReadings.add(mediaRowKey(image));
+      if (fig.isConnected) filterLibraryImagesGallery.liftOpened(visionField);
+    };
+    const words = wordCount(mediaReading(image));
+    setLabel(read, words ? "ph:text-aa Text" : "ph:scan Read this");
+    read.title = words ? `Show the ${nounCount(words, "word")} read from this file` : "Open the reader and transcribe it";
+    read.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (words) t.showReading(visionField.classList.contains("hidden"));
+      else openOcrWorkspace(image, libraryImagesCache);
+    });
+    t.showReading(openRowReadings.has(mediaRowKey(image)));
+    fig.append(img, cap, facts, t.captionField, read, when, actions, visionField);
+    grid.appendChild(fig);
+  },
+
+  //: **A picture, then what it is called** (DESIGN.md, "A picture in a gallery"). No box: the picture is the tile, and its name,
+  //: one line of facts and its description stand under it on the page. The owner reported the foot three times (INBOX 56, 115,
+  //: 279) and the box was the cause each time: every card is as tall as its row's tallest, so the shorter ones closed over an
+  //: empty strip. With nothing drawn round it there is no strip. The ⋯ stands by the name, so it needs no chip of its own to
+  //: be seen on a light picture. Who described it is the tile's tooltip (`syncProvenance`).
   frame(t) {
     const { image, images, grid, fig, img, cap, revealReading, actions, fields, links, usageFact } = t;
     const frame = document.createElement("div");
     frame.className = "library-image-frame";
-    frame.append(img, cap, MediaBusy.host(MediaBusy.keyOf(image)));
-
-    //: **The bottom of an image card is a caption, not a form** (INBOX 115:
-    //: "the bottom of the image cards in the library images subsaection needs
-    //: a desperate redesign and funection").
-    //:
-    //: Measured before this at 1440x900, three cards seeded full, half and
-    //: empty: every card was 371.8px tall whatever it held, the picture was
-    //: 144px of that (38.7%) and 226.8px sat under it in four stacked blocks,
-    //: three of which said nothing at all on the empty card ("Not used yet",
-    //: "Add a description", "Text in this image"). A gallery of twenty cards
-    //: carried around two hundred controls.
-    //:
-    //: What the card says at rest is now what the card is: the picture, its
-    //: name on the picture, and the description of what is in it. Everything
-    //: else, where the file is used, what text is in it, and who wrote both,
-    //: is behind the one disclosure whose summary line is itself the answer
-    //: to "should I care about this one": how many places use it, and whether
-    //: there is any text in it.
-    //: **The count, as a line of text, only where there is a count.** Not a
-    //: control: nothing opens, nothing toggles, so nothing invites a click
-    //: that would do nothing. Where the places themselves are is in the
-    //: card's menu, a row each. A picture nothing uses says nothing, which is
-    //: the difference between a short card and a padded one: "Not used yet"
-    //: was a permanent row on the emptiest card in the gallery.
-    const uses = document.createElement("p");
-    //: `text-xs`, because a fact about a picture is not the picture's words:
-    //: unstyled, this paragraph rendered at 16px with 16px of user-agent
-    //: margin either side of it, over a 12px description. It is the smallest
-    //: type on the card now, which is the rank it holds.
-    uses.className = "library-image-uses muted text-xs";
-    uses.textContent = usageFact;
-    uses.title =
-      links.length
-        ? "Open the menu to go to any"
-        : "Not in any note, document or board";
-
-    //: **The byline is on the card, not in it** (INBOX 279, the owner: "I als
-    //: want you to better design the bottom text for captions and ocr in the
-    //: image cards in the library images subtab"; the recommendation on record
-    //: is "the two model names in the card's `title`, not on its face").
-    //:
-    //: It was already off the resting card (INBOX 56 took it off the face and
-    //: put it inside the fold), but opening the fold to read the text put it
-    //: back: measured at 1440, "Described by qwen3-vl:4b · read by
-    //: GLM-OCR-GGUF:Q8_0" wrapped to two lines and 47px of the 176px the fold
-    //: added. "Described by X, read by Y" is a claim about where the card's
-    //: words came from rather than one of the card's words, so it belongs
-    //: where a provenance claim belongs: on the object's own tooltip, with the
-    //: lightbox still printing it under the picture for anyone reading the
-    //: picture properly.
-    //:
-    //: `syncProvenance` writes the tooltip itself (see its own comment), so a
-    //: caption or a reading written after the card was built moves it. The
-    //: paragraph is simply never appended on this layout, which is why there
-    //: is no line to hide here: hiding it would not hold anyway, since
-    //: `syncProvenance` takes the class back off whenever there is something
-    //: to say. A Files row still appends it, where a byline has a row with
-    //: room for one.
-
-    //: **What the bottom of the card is: the prose, then one line of facts.**
-    //: Reported a third time, 2026-09-13: "redesign the bottom text area of the
-    //: image cards in the library images subtab again", with the block reading
-    //: as "four unrelated rows of different weights". It was four: the filename
-    //: on the picture, the description, the count on its own row, and the fold
-    //: on a third. Measured at 1440 dark on the six seeded cards, the three
-    //: rows under the picture stood 38.4px, 16.8px and 31.6px tall at three
-    //: type sizes two pixels apart (13.6 / 12 / 11.2), and the number of rows
-    //: differed from card to card, so the foot ran 9.6px to 115.5px across one
-    //: gallery row.
-    //:
-    //: Two ranks now, and the decision the plan records ("a fact is a line of
-    //: text, a disclosure is a control, and neither is the other") is kept:
-    //: they are still two objects, one you read and one you press, they simply
-    //: share a line, the way the Files rows' own facts line already puts the
-    //: kind, the reading and the usage on one (`.library-file-meta`). One
-    //: control holding both facts is what INBOX 118 called unprofessional, and
-    //: that is not what this is.
-    //:
-    //: `fields` was built above for the Files rows, which stack the same two
-    //: blocks unconditionally; an image card composes its own.
-    fields.replaceChildren(t.captionField);
-    const metaRow = document.createElement("div");
-    //: The shared class plus a handle of its own, which is how all three of
-    //: the Library's facts lines are built (`metaLine` above does the same for
-    //: the Files rows and the saved links): the rank comes from the one rule,
-    //: the handle carries only what this layout needs.
-    metaRow.className = "library-file-meta library-image-meta";
-    if (links.length || image.usage_incomplete) metaRow.append(uses);
-    //: **The reading is behind one chip, and the chip opens the picture**
-    //: (INBOX 279: "the OCR text behind one 'Text' chip"). It was a
-    //: `<details>` opening in place, and in place is the one thing a 180px
-    //: tile has none of: measured at 1440, opening it took the card from
-    //: 240.7px to 416.3px and drew six rows under the thumbnail, a label, the
-    //: text, a Show more, Tesseract's own labelled box and the two model
-    //: names.
-    //:
-    //: What it opens instead is the lightbox, at the reading, which is the
-    //: same door `Open reading` uses on a Files row and the same one the tile
-    //: itself opens: the picture at a size the text can be checked against,
-    //: with the caption, the whole reading and both bylines under it. So the
-    //: card never grows, and the reading is finally somewhere it can be read.
-    //: Correcting one by hand is still the menu's "Type the text in this
-    //: picture", which mounts the editable panel through `revealReading`.
-    //:
-    //: `.library-chip`, the app's own pressable chip, because this is an
-    //: action: `.chip` is a fact (docs/DESIGN.md), and the fact beside it is
-    //: the usage count.
-    if ((image.vision_ocr_text || "").trim() || (image.ocr_text || "").trim()) {
+    frame.append(img, MediaBusy.host(MediaBusy.keyOf(image)));
+    const known = links.length || image.usage_incomplete;
+    //: A tile's line also holds Text, so its use is a count ("1 use"; 186px, where the row's sentence
+    //: ran 32px under the button) and in full in the tooltip.
+    const facts = metaLine([image.created_at ? relativeTime(image.created_at) : "", known ? (links.length ? nounCount(links.length, "use") : usageFact) : ""], "library-image-meta");
+    if (known) facts.lastChild.title = `${usageFact}. Open the menu to go to any`;
+    //: The reading opens the picture with its text (INBOX 279): a tile has no room for a transcription. Correcting one by hand
+    //: is the menu's "Type the text in this picture", which mounts the editable panel through `revealReading`.
+    if (mediaHasBeenRead(image)) {
       const textChip = document.createElement("button");
       textChip.type = "button";
       textChip.className = "library-chip library-image-text-chip";
@@ -1528,20 +1331,12 @@ filterLibraryImagesGallery.steps = {
         event.stopPropagation();
         openLightbox(libraryLightboxItems(images), images.indexOf(image), { focusReading: true });
       });
-      metaRow.append(textChip);
+      facts.append(textChip);
     }
-    //: Nothing to say, no line: a picture nobody has used and nothing has read
-    //: keeps the short foot it has now rather than an empty row holding the
-    //: rhythm open.
-    if (metaRow.children.length) fields.append(metaRow);
-    //: The editable panel is mounted, never folded: it is on the card only
-    //: while somebody is correcting a reading (`revealReading`, reached from
-    //: the menu's "Type the text in this picture" and from a reader that has
-    //: just run), and `openRowReadings` carries it across the gallery's poll
-    //: so a rebuild mid-edit does not take it away.
+    fields.replaceChildren(t.captionField);
+    //: Mounted only while somebody corrects a reading; `openRowReadings` carries it across the gallery's poll.
     if (openRowReadings.has(mediaRowKey(image))) revealReading();
-
-    fig.append(frame, actions, fields);
+    fig.append(frame, cap, actions, facts, fields);
     grid.appendChild(fig);
   },
 
@@ -1553,8 +1348,9 @@ filterLibraryImagesGallery.steps = {
     this.visionOcr(t);
     this.actions(t);
     this.fields(t);
-    if (this.usage(t)) return; // a file row is complete without the picture frame
-    this.frame(t);
+    this.usage(t);
+    if (image._isImage) this.frame(t);
+    else this.fileRow(t);
   },
 };
 
@@ -1620,4 +1416,15 @@ filterLibraryImagesGallery.marks.badge = (image) => {
   span.setAttribute("aria-label", [image.rating ? `Rated ${image.rating} of 5` : "", image.flagged ? "Flagged" : ""].filter(Boolean).join(", "));
   span.title = [image.rating ? `${image.rating} of 5 stars` : "", image.flagged ? "Flagged" : ""].filter(Boolean).join(", ");
   return [span];
+};
+
+//: A file is taken on either tab of the Library and listed on its own one, so the toast says where it went (audit b3).
+renderLibraryImagesGallery.said = (taken) => {
+  const onFiles = libraryMediaKind === "files";
+  const other = onFiles ? "Images" : "Files";
+  const elsewhere = taken.filter((file) => (file.type.startsWith("image/") || isImageUrl(file.name)) === onFiles).length;
+  const said = taken.length === 1 ? "Uploaded." : `Uploaded ${taken.length} files.`;
+  const where = taken.length === 1 ? "It is" : elsewhere === taken.length ? "They are" : `${elsewhere} ${elsewhere === 1 ? "is" : "are"}`;
+  if (!elsewhere) return toast(said);
+  toast(`${said} ${where} under ${other}.`, false, { action: ["Open", () => $(`library-subtab-${other.toLowerCase()}`).click()] });
 };

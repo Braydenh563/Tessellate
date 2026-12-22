@@ -17,7 +17,7 @@ from datetime import timedelta
 from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session
 
-from tessellate.entry import private_board
+from tessellate.entry import move_lessons, private_board
 
 from pathlib import Path
 
@@ -40,17 +40,18 @@ from tessellate.core.database import (
     NoteGroupMember,
     EntryRevision,
     NoteScore,
+    PromiseMark,
     Reminder,
+    ReviewCard,
     WhiteboardNode,
     WhiteboardObject,
     WhiteboardSketch,
     utcnow,
 )
 from tessellate.core import events, paths, reading_bin
-from tessellate.entry.manager import (
-    log_action,
-)
+from tessellate.entry.manager import log_action, tags_from_json
 from tessellate.entry.manager_text import readable_content
+from tessellate.repo import tags as tag_repo
 
 
 def board_type_of(entry: Entry | None) -> str:
@@ -221,6 +222,9 @@ def _delete_entry_dependents(session: Session, ids: list[int]) -> None:
     session.execute(delete(EntryBookmark).where(EntryBookmark.entry_id.in_(ids)))
     session.execute(delete(EntityMention).where(EntityMention.entry_id.in_(ids)))
     session.execute(delete(NoteScore).where(NoteScore.entry_id.in_(ids)))
+    # A review card and a promise's mark are each a hash of a sentence in the note.
+    session.execute(delete(ReviewCard).where(ReviewCard.entry_id.in_(ids)))
+    session.execute(delete(PromiseMark).where(PromiseMark.entry_id.in_(ids)))
     # KG4: a note's property index is about the note.
     session.execute(delete(EntryProperty).where(EntryProperty.entry_id.in_(ids)))
     # Section 17 row 5: the day-by-day open counts are about the note.
@@ -335,6 +339,7 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
     pictures = set().union(*(private_files.media_names(readable_content(e)) for e in entries if e.is_private))
     pictures |= private_files.board_media(session, [e.id for e in entries if e.is_private and e.is_board])  # L-general-789
     seal_private_events(session, [e.id for e in entries if e.is_private])
+    importlib.import_module("tessellate.entry.stay_home").keep(session, Entry, ids)
     empty_events(session, ("entry", "note", "entries", "board"), ids)
     _delete_attachments_and_vectors(session, ids, uploads_dir)
     _delete_entry_dependents(session, ids)
@@ -362,7 +367,9 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
         .where(Entry.filing_similar_id.in_(ids))
         .values(filing_similar_id=None)
     )
+    tags = {tag for e in entries for tag in tags_from_json(e.tags)}
     session.execute(delete(Entry).where(Entry.id.in_(ids)))
+    move_lessons.untaught(tags - set(tag_repo.counts(session)) if tags else set())
     private_files.release_media(session, pictures)
     return len(ids)
 
@@ -622,14 +629,11 @@ def rename_attachment(session: Session, attachment: Attachment, new_filename: st
     already draws around what's confusable with what.
     """
     cleaned = validate_attachment_filename(new_filename)
-    collision = session.scalar(
-        select(Attachment).where(
-            Attachment.entry_id == attachment.entry_id,
-            Attachment.id != attachment.id,
-            Attachment.filename == cleaned,
-        )
+    #: Compared here, not in SQL: a private note's file names are sealed in the row.
+    names = select(Attachment.filename).where(
+        Attachment.entry_id == attachment.entry_id, Attachment.id != attachment.id
     )
-    if collision is not None:
+    if cleaned in session.scalars(names):
         raise FileExistsError(f"'{cleaned}' is already used on this note.")
     if cleaned != attachment.filename:
         attachment.filename = cleaned

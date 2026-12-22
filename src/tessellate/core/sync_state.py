@@ -106,6 +106,62 @@ def save_peer(data_dir: Path, name: str, **fields: object) -> dict:
     return record
 
 
+def _peers(data_dir: Path) -> list[dict]:
+    peers = _read(data_dir).get("peers")
+    return [row for row in peers.values() if isinstance(row, dict)] if isinstance(peers, dict) else []
+
+
+def agreed(data_dir: Path, name: str) -> dict[str, dict]:
+    """{"kind|sid": the peer's document, board or file when last read}: its `hash`, its time `at`, what it `had`, whether
+    it was `taken` here, and this computer's own time then (`mine`). An older version kept the hash alone."""
+    found = peer(data_dir, name).get("synced")
+    rows = found.items() if isinstance(found, dict) else ()
+    return {key: was if isinstance(was, dict) else {"hash": was} for key, was in rows}
+
+
+def taken_from_peers(data_dir: Path) -> dict[str, list[str]]:
+    """{"kind|sid": each version of it this computer took from a peer}, for the peer to know its own by."""
+    out: dict[str, list[str]] = {}
+    for row in _peers(data_dir):
+        synced = row.get("synced")
+        for key, was in synced.items() if isinstance(synced, dict) else ():
+            if isinstance(was, dict) and was.get("taken"):
+                out.setdefault(key, []).append(f"{was['hash']}@{was.get('at')}")
+    return out
+
+
+@_locked
+def restored(data_dir: Path) -> None:
+    """A backup was put back: what is missing from it was not deleted here, so it may come from the peers again."""
+    state = _read(data_dir)
+    peers = state.get("peers") if isinstance(state.get("peers"), dict) else {}
+    state["peers"] = {name: {k: v for k, v in row.items() if k not in ("synced", "rows")} for name, row in peers.items()}
+    state["restored"] = True
+    _write(data_dir, state)
+
+
+@_locked
+def take_restored(data_dir: Path) -> bool:
+    """Whether a backup was put back since the last pull; asked once."""
+    state = _read(data_dir)
+    if not state.pop("restored", False):
+        return False
+    _write(data_dir, state)
+    return True
+
+
+def held_with_peers(data_dir: Path, kind: str) -> dict[str, list[str]]:
+    """{sid: what each paired computer's copy of the row was when it was last taken from there} (`entry/sync_rows.py`).
+    One that was read and not taken, ours being later, has a third part and is left out."""
+    out: dict[str, list[str]] = {}
+    for row in _peers(data_dir):
+        rows = row.get("rows")
+        for sid, was in ((rows if isinstance(rows, dict) else {}).get(kind) or {}).items():
+            if len(was) == 2:
+                out.setdefault(sid, []).append(was[0])
+    return out
+
+
 def last_peer(data_dir: Path) -> tuple[str, dict] | None:
     """The peer pulled from most recently, for the Settings line."""
     peers = _read(data_dir).get("peers")

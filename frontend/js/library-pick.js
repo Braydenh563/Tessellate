@@ -9,7 +9,8 @@
     if (kind === "board") return row.title || (row.type === "board" ? "Untitled board" : "Untitled map");
     if (kind === "document") return row.title || "Untitled document";
     if (kind === "file") return row.original_name || row.filename || "File";
-    return row.title || row.url || "Link";
+    if (kind === "meeting") return noteNamePlain(row.content, 200);
+    return row.title || row.text || row.url || "Link";
   }
 
   //: The source the person last chose, so the map's picker opens where they
@@ -27,6 +28,8 @@
 
   //: And its second line: what tells two rows with one name apart.
   function libraryPickAbout(kind, row) {
+    const own = LIBRARY_PICK_SOURCES.find((source) => source.kind === kind)?.about;
+    if (own) return own(row);
     const when = relativeTime(row.updated_at || row.created_at);
     if (kind === "note") return pickerNoteAbout(row);
     if (kind === "document") return notePickerFacts(when && `Edited ${when}`, row.words ? nounCount(row.words, "word") : "");
@@ -68,7 +71,7 @@
       let token = 0;
       const notes = () =>
         (typeof allEntries !== "undefined" ? allEntries : []).filter(
-          (entry) => !entry.is_draft && !entry.is_deleted && !entry.is_board && !entry.is_private
+          (entry) => !entry.is_draft && !entry.is_deleted && !entry.is_board && !entry.is_private && !exclude?.has(entry.id)
         );
       const rowsFor = async (kind) => {
         if (kind === "note") return notes();
@@ -78,7 +81,7 @@
         //: Files are both tables (`fileRows`); a map's reference names a note's attachment only, so it asks `noUploads`.
         const read = source.kind === "file"
           ? pickLibraryItemDialog.fileRows({ silent: true }, !noUploads)
-          : apiJson(source.path, { silent: true });
+          : source.read ? source.read() : apiJson(source.path, { silent: true });
         //: A failed read is not remembered as an empty source: the next visit to the tab asks again.
         const rows = await read.catch(() => null);
         if (!rows) return [];
@@ -260,7 +263,7 @@
       shell.search.addEventListener("input", paint);
       say("Loading your library…");
       shell.open(resolve);
-      apiJson("/media", { silent: true })
+      apiPagedList("/media", 200, { silent: true })
         .then((list) => {
           uploads = list || [];
           paint();

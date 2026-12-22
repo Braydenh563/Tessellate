@@ -351,7 +351,7 @@ def test_the_agent_refuses_a_tool_the_skill_did_not_declare(
     )
     refused = [e for e in events if e["type"] == "tool"]
     assert refused and refused[0]["ok"] is False
-    assert "isn't part of this skill" in refused[0]["label"]
+    assert "not part of this skill" in refused[0]["label"]
     assert ai_client.get("/entries").json() == []
 
 

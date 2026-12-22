@@ -42,6 +42,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import realise
+from tessellate.core import text_memo
 from tessellate.core.database import EmbeddingRecord, Entry, EntryRevision
 from tessellate.entry import manager
 
@@ -171,6 +172,9 @@ def forget_past_vectors() -> None:
     """Empty the past-text vector cache (an embedding switch, a test)."""
     with _past_lock:
         _past_vectors.clear()
+
+
+text_memo.register(forget_past_vectors)
 
 
 def _unit(vector) -> np.ndarray | None:  # noqa: ANN001

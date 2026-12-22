@@ -39,7 +39,7 @@
  ticking one refetches. -->
           <details class="doc-dock-menu dock-menu" id="timeline-kinds-menu">
             <summary class="ghost small doc-dock-menu-btn" id="timeline-kinds-btn"
-              title="Which kinds of thing the journal shows"><i class="ph ph-funnel ph-lead" aria-hidden="true"></i> <span id="timeline-kinds-label">Kinds: all</span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+              title="Which kinds of thing the journal shows"><i class="ph ph-funnel ph-lead" aria-hidden="true"></i> <span id="timeline-kinds-label">Kinds</span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
             <div class="doc-dock-menu-list dock-menu-list" id="timeline-kinds" role="group" aria-label="Kinds of thing to show"></div>
           </details>
           <!-- The one filter here that *is* removable, and therefore the one
@@ -55,9 +55,9 @@
  pair went with the grid view; this is the same control with the
  two views that earn a place. -->
           <div class="seg seg-compact timeline-view-seg" id="timeline-view-seg" role="group" aria-label="Feed, table or calendar">
-            <button type="button" class="icon-only active" id="timeline-view-feed" data-timeline-view="feed" title="Feed: newest first, grouped by date" aria-label="Feed view"><i class="ph ph-list-dashes" aria-hidden="true"></i></button>
-            <button type="button" class="icon-only" id="timeline-view-table" data-timeline-view="table" title="Table: every column, sortable" aria-label="Table view"><i class="ph ph-table" aria-hidden="true"></i></button>
-            <button type="button" class="icon-only" id="timeline-view-calendar" data-timeline-view="calendar" title="Calendar: a month, a week or a day" aria-label="Calendar view"><i class="ph ph-calendar-blank" aria-hidden="true"></i></button>
+            <button type="button" class="icon-only active" id="timeline-view-feed" data-timeline-view="feed" data-word="Feed" title="Feed: newest first, grouped by date" aria-label="Feed view"><i class="ph ph-list-dashes" aria-hidden="true"></i></button>
+            <button type="button" class="icon-only" id="timeline-view-table" data-timeline-view="table" data-word="Table" title="Table: every column, sortable" aria-label="Table view"><i class="ph ph-table" aria-hidden="true"></i></button>
+            <button type="button" class="icon-only" id="timeline-view-calendar" data-timeline-view="calendar" data-word="Calendar" title="Calendar: a month, a week or a day" aria-label="Calendar view"><i class="ph ph-calendar-blank" aria-hidden="true"></i></button>
           </div>
           <details class="doc-dock-menu dock-menu" id="timeline-options-menu">
             <summary class="ghost small doc-dock-menu-btn" title="Timeline options"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i> Options <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
@@ -150,34 +150,38 @@
         </div>
       </div>
       <div class="help-body hidden" id="timeline-intro" role="dialog" aria-label="How to read this">
-  <p>A note sits where it is about when it says so, "the deadline
-        is next Friday" plots on that Friday, marked with a clock, and at when it was
-        written otherwise. A range, "away 3 to 7 March", sits on its first day and runs
-        through the last in the calendar. The feed opens on today with the week ahead above it (scroll up),
-        and an empty day ahead has an Add for a reminder or an event.
-        Arrow keys walk the rows, Enter opens one where it sits.
-        The strip below shows the last seven days: a dot marks a day with a page,
-        and pressing a day opens its page or starts it. The arrows beside the
-        month walk a week, and the month opens a calendar to jump to any earlier day.
-        In the feed, Ctrl and the mouse wheel, or a pinch, makes the date
-        groups finer or coarser, as do + and - on a row. The thin strip at the feed's right edge shows how much you wrote
-        over the whole range, labelled by month or year (Options, Dates beside the strip, hides the labels); click or drag it to jump, and Shift and drag reads a span: what you wrote
-        in those days, with the notes beside it (Options, Review some days, asks for the two days instead). The chips under the strip show what you
-        wrote on today's date in earlier years, and the year menu beside the month narrows the list to one year;
-        Options, Time range, On this day does the same.
-        A week or more with nothing written shows a line between the dates; What happened here?
-        starts a page for the first empty day.
-  </p>
-  <p>The calendar shows a month, a week or a day: reminders and meetings at
-        their time, a day's page at the top of its day and a chip with its title for
-        each note (a dot each where a day is too short; a note that names a second date shows an arrow chip there). Press a day to open it as a
-        Day view; a +n opens the day in the feed. Drag a reminder to another day or hour to move it, or press Alt and an
-        arrow on it (Undo puts it back).
-        Arrows walk the days, Page Up and Page Down the months, T is today,
-        Enter or Space opens the day (from a Day view, in the feed). Your country's public holidays, read from your browser's region, are named in each day's head and listed above the agenda. Double-click a day or an hour,
-        or press Add or N, to add a reminder or an event there (an event is a reminder with an end, a place and people).
-  </p>
-  <p>Kinds chooses which kinds of thing the journal shows. Options sets the bucket size, the bands and how far back to show.</p>
+  <h4>Rows</h4>
+  <ul>
+    <li>A note sits where it is about when it says so: "the deadline is next Friday" is on that Friday, marked with a clock. Otherwise it sits when you wrote it. A range, "away 3 to 7 March", sits on its first day and runs through the last in the calendar.</li>
+    <li>Each row's time, or its date in a week or longer, stands before its title; a week prints each day once.</li>
+    <li>The feed opens on today with the week ahead above it (scroll up). An empty day ahead has an Add for a reminder or an event.</li>
+    <li>Arrow keys walk the rows, Enter opens one where it sits. Ctrl and the mouse wheel, a pinch, or + and - on a row makes the date groups finer or coarser.</li>
+    <li>A week or more with nothing written shows a line between the dates; What happened here? starts a page for the first empty day.</li>
+  </ul>
+  <h4>Bar</h4>
+  <ul>
+    <li>Kinds chooses which kinds of thing the journal shows and counts each.</li>
+    <li>Options sets the bucket size, the bands and how far back to show; its Time range has On this day.</li>
+  </ul>
+  <h4>Day pages</h4>
+  <ul>
+    <li>The strip above the list shows the last seven days. A dot marks a day with a page; press a day to open its page or start it.</li>
+    <li>The arrows beside the month walk a week, the month opens a calendar to jump to any earlier day, and the year menu narrows the list to one year.</li>
+    <li>The chips under the days show what you wrote on today's date in earlier years.</li>
+  </ul>
+  <h4>Strip at the right edge</h4>
+  <ul>
+    <li>It shows how much you wrote over the whole range, labelled by month or year (Options, Dates beside the strip, hides the labels).</li>
+    <li>Click or drag it to jump. Shift and drag reads a span: what you wrote in those days, with the notes beside it (Options, Review some days, asks for the two days instead).</li>
+  </ul>
+  <h4>Calendar</h4>
+  <ul>
+    <li>A month, a week or a day: reminders and meetings at their time, a day's page at the top of its day and a chip with its title for each note (a dot each where a day is too short; a note that names a second date shows an arrow chip there).</li>
+    <li>Press a day to open it as a Day view; a +n opens the day in the feed. Double-click a day or an hour, or press Add or N, to add a reminder or an event there (an event is a reminder with an end, a place and people).</li>
+    <li>Drag a reminder to another day or hour to move it, or press Alt and an arrow on it (Undo puts it back).</li>
+    <li>Arrows walk the days, Page Up and Page Down the months, T is today, Enter or Space opens the day (from a Day view, in the feed).</li>
+    <li>Your country's public holidays, read from your browser's region, are named in each day's head and listed above the agenda.</li>
+  </ul>
 </div>
       <!-- The calendar strip (WORLD_CLASS_PLAN D6; INBOX 543 redesign): one
  header row under the dock. The month and its two arrows are one
@@ -185,8 +189,10 @@
  spanning the rest, a dot under a day with a page, today's number
  filled. Built by `renderTimelineDayStrip`; outside the dock on
  purpose, the dock is at its control ceiling. -->
-      <div class="timeline-daystrip" id="timeline-daystrip" role="group" aria-label="Journal days">
+      <div class="timeline-daystrip" id="timeline-daystrip" role="group" aria-label="Day pages">
         <div class="timeline-daystrip-head">
+          <!-- What the strip is: its days open day pages, they do not move the list. -->
+          <span class="timeline-daystrip-name">Day pages</span>
           <button type="button" id="timeline-days-earlier" class="ghost small icon-only" title="Earlier days" aria-label="Earlier days"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
           <!-- The month: a button, because it is the way past the seven days.
  It opens `#timeline-month-pop` (`renderTimelineMonthPop`) on the
@@ -305,7 +311,7 @@
       </div>
       <div id="timeline-empty" class="empty-state hidden">
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-clock" aria-hidden="true"></i></span>
-        <p class="empty-title">Nothing to plot yet</p>
+        <p class="empty-title">Nothing here yet</p>
         <p class="muted">Notes with a date, written or mentioned, will appear here.</p>
         <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
       </div>

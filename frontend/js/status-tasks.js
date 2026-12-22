@@ -54,6 +54,8 @@ function noticeTaskTransitions(running, history) {
   //: merge them into one job that appears to start twice and finish once.
   //: Local, not a global (test_global_scope_ratchet).
   const taskKey = (task) => `${task.kind || "job"}:${task.name || ""}`;
+  //: A bar only for a job that reports a real fraction.
+  const fraction = (task) => (typeof task.progress === "number" ? task.progress : null);
   const now = new Map(running.map((task) => [taskKey(task), task]));
   const firstPoll = !noticeTaskTransitions.polled;
   noticeTaskTransitions.polled = true;
@@ -66,7 +68,7 @@ function noticeTaskTransitions(running, history) {
   for (const [key, task] of now) {
     const run = backgroundRunRows.get(key);
     if (!run) continue;
-    run.progress = typeof task.progress === "number" ? task.progress : null;
+    run.progress = fraction(task);
     run.detail = task.detail || "";
     renderAgentRunSummary(run);
   }
@@ -77,7 +79,8 @@ function noticeTaskTransitions(running, history) {
     if (task.watched && firstPoll) task.orphaned = true;
     //: A chat answer, a transcription: the person is watching it where they
     //: started it. The status bar and Running jobs list it; nothing announces it.
-    if (task.watched) continue;
+    //: Nor is a download or an install agent activity: it was counted twice, "2 running" beside "2 running".
+    if (task.watched || /^(pull|extra|embedding-model)$/.test(task.kind)) continue;
     const run = addAgentRun({
       kind: "job",
       name: task.label,
@@ -86,7 +89,7 @@ function noticeTaskTransitions(running, history) {
       //: Stop is the same cancel the Running tab's Stop sends, for a job that can stop part way.
       stop: task.cancellable ? () => ensureModule("activity").then(() => ActivityKit.stopJob(`task:${task.kind}:${task.name || ""}`, task.kind)) : null,
     });
-    run.progress = typeof task.progress === "number" ? task.progress : null;
+    run.progress = fraction(task);
     renderAgentRunSummary(run);
     backgroundRunRows.set(key, run);
     if (!QUIET_TASK_KINDS.has(task.kind)) openPanelForRun(run);
@@ -131,7 +134,7 @@ function noticeTaskTransitions(running, history) {
       endAgentRun(row, { state: "failed", detail: ended.detail || "" });
       agentActivityNotice(`Failed: ${ended.label || task.label}`, { isError: true });
     } else if (ended?.outcome === "cancelled") {
-      endAgentRun(row, { state: "stalled", detail: "cancelled" });
+      endAgentRun(row, { state: "stalled" });
       // Not an error and not an achievement, the user stopped it and already
       // knows. Recorded in the centre by recordEndings; no toast.
       continue;

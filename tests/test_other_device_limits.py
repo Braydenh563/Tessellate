@@ -183,6 +183,15 @@ def test_the_phone_cannot_write_a_file_into_the_exports_folder(phone, here):
         ("session_idle_ttl_minutes", 60, 10000, 5),  # under the week cap (L-general-122)
         ("autonomous_tasks_enabled", False, True, False),  # L-general-449
         ("tools_enabled", False, True, False),  # L-general-449
+        #: Audit 2026-12-22: an outside MCP client writing notes, a browser fetching
+        #: pages here, a model downloaded here, a hotkey taken over here, and a
+        #: tool switched back on.
+        ("mcp_writes_enabled", False, True, False),
+        ("web_browser_reads", False, True, False),
+        ("voice_model", "base", "medium", None),
+        ("quick_capture_hotkey", "Ctrl+Alt+N", "Ctrl+Alt+M", None),
+        ("quick_capture_hotkey_on", False, True, None),
+        ("disabled_tools", ["web_search"], [], ["web_search", "fetch_page"]),
     ],
 )
 def test_host_preferences_only_tighten_from_another_device(phone, here, key, start, looser, tighter):
@@ -286,3 +295,46 @@ def test_a_phone_cannot_loosen_the_lan_options_or_allow_a_network_even_with_the_
     assert phone.post("/auth/lan-devices/abc/allow").status_code == 403
     safer = phone.post("/auth/lan-options", json={"name": "ask_new_devices", "enabled": True})
     assert safer.status_code == 200
+
+
+# --- the unlock throttle ------------------------------------------------------
+
+
+def test_a_loopback_caller_gets_no_fresh_guesses_by_naming_addresses(app, here, monkeypatch):
+    """Audit 2026-12-22: uvicorn takes X-Forwarded-For from a loopback peer, so
+    each made-up value was a new client with its own five tries."""
+    from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+
+    monkeypatch.delenv("FORWARDED_ALLOW_IPS", raising=False)
+    monkeypatch.delenv("TESSELLATE_ALLOWED_HOSTS", raising=False)
+    from tessellate.core import deps, lantrust
+
+    lantrust.set_flag(deps.get_config().data_dir, "ask_new_devices", False)
+    served = TestClient(ProxyHeadersMiddleware(app, trusted_hosts="127.0.0.1"), client=("127.0.0.1", 50000))
+    answers = [
+        served.post("/auth/unlock", json={"password": "wrong-password"}, headers={"X-Forwarded-For": f"203.0.113.{n}"})
+        for n in range(routes_auth._FAILURE_ALLOWANCE + 3)
+    ]
+    assert 429 in [a.status_code for a in answers], [a.status_code for a in answers]
+    #: Behind a proxy the person set up, the address it forwards is the caller.
+    monkeypatch.setenv("FORWARDED_ALLOW_IPS", "127.0.0.1")
+    other = served.post("/auth/unlock", json={"password": PASSWORD}, headers={"X-Forwarded-For": "198.51.100.7"})
+    assert other.status_code == 200, other.text
+
+
+def test_a_domain_named_in_settings_is_not_a_proxy_setting(app, here, monkeypatch):
+    """Review 2026-12-22: with an extra host name saved, each made-up address got
+    its own allowance again (20 wrong passwords, never 429)."""
+    from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+
+    from tessellate.core import netbind
+
+    monkeypatch.delenv("FORWARDED_ALLOW_IPS", raising=False)
+    monkeypatch.setattr(netbind, "_pref_hosts", frozenset({"notes.example.com"}))
+    monkeypatch.setenv("TESSELLATE_ALLOWED_HOSTS", "notes.example.com")
+    served = TestClient(ProxyHeadersMiddleware(app, trusted_hosts="127.0.0.1"), client=("127.0.0.1", 50000))
+    answers = [
+        served.post("/auth/unlock", json={"password": "wrong-password"}, headers={"X-Forwarded-For": f"203.0.113.{n}"})
+        for n in range(routes_auth._FAILURE_ALLOWANCE + 3)
+    ]
+    assert 429 in [a.status_code for a in answers], [a.status_code for a in answers]

@@ -10,8 +10,9 @@ const chatQueue = {
   input: () => $("chat-input"),
   //: Also the save after the stream (Stop is already hidden): a send then made a second conversation (sm-1111 row 25).
   finishing: new Set(),
+  live: new Map(), // conversation -> its streaming turn (chat-turn.js `chatStreaming`), so each can be come back to
   busy: () => !$("chat-stop").classList.contains("hidden") || chatQueue.finishing.has(chatConv),
-  send: (text) => sendChatMessage(text, { keepBox: true }),
+  send: (text) => sendChatMessage(text, { keepBox: true, waited: true }),
   before: () => $("chat-input").parentElement,
 };
 let lastChatQuestion = ""; // powers Regenerate / Edit & resend
@@ -246,7 +247,7 @@ const regenerateFromBubble = (bubble, opts) => lazyScript("/js/chat-edit.js").th
 //: How many times the last question has been asked again (`retries`, kept on
 //: the function, not a top-level let): sent as `attempt`, so an answer
 //: composed from the notes is worded anew (CHAT_PLAN decision 34).
-const regenerateLastAnswer = () => lazyScript("/js/chat-edit.js").then(() => regenerateLast());
+const regenerateLastAnswer = (bubble) => lazyScript("/js/chat-edit.js").then(() => regenerateLast(bubble));
 
 //: One line offering Atlas a question, for the empty states that are a person
 //: looking at a surface they have not used yet. Built here rather than written
@@ -355,26 +356,29 @@ function renderChatEmptyState() {
     helpText.textContent =
       `${aiName} answers from your saved notes and shows the notes behind each ` +
       "answer; an empty chat greets you with what is due today or your newest note. In Agent mode it can also create, tag, link and organise notes " +
-      "for you, and asks before changing a note. The Librarian mode only reads and answers; Agent mode with no model uses the app's own tools (the time, sums, counts, notes on a topic), and the Needle extra picks a tool for the rest. Attach adds a note, a document, a file or an image. Chat options holds private chat, the persona's instructions and search sensitivity.";
+      "for you, and asks before changing a note. Ask mode reads and answers, with a model or without. Agent mode needs a model; with none, only the Needle extra turns it on, for the app's own tools (the time, sums, counts, notes on a topic). Attach adds a note, a document, a file or an image. Chat options holds private chat, the persona's instructions and search sensitivity.";
   }
   //: The persona's own line and one fact from the notebook (L-chat-773), held a line high so nothing moves
   //: when `/chat/welcome` answers; gone when it has nothing to say (an empty notebook's starters say it).
+  //: The fact opens what it is about: "One reminder is due today" was a dead line of grey text.
   const fact = document.createElement("p");
-  fact.className = "muted";
+  fact.className = "muted chat-empty-fact";
   fact.dataset.welcomeFact = "";
-  fact.textContent = "\u00a0";
   empty.append(emblem, title, blurb, fact);
   apiJson("/chat/welcome").catch(() => null).then((said) => {
-    const text = [said?.line, said?.fact].filter(Boolean).join(" ");
-    if (text) fact.textContent = text;
-    else fact.remove();
+    if (!said?.line && !said?.fact) return fact.remove();
+    if (said.line) fact.append(said.line);
+    if (!said.fact) return;
+    if (!said.opens) return fact.append(" ", said.fact);
+    const due = said.opens.kind === "reminders";
+    fact.append(smallButton(`${due ? "ph:bell" : "ph:note"} ${said.fact}`, due ? "Open Reminders" : "Open this note", () => (due ? switchTab("reminders") : chatOpenActTarget(said.opens))));
   });
   //: One line about the other assistant (INBOX 224). The empty chat is where
   //: somebody asks the app a question it cannot answer from notes, "how do I
   //: turn this off", and Atlas is the one that can.
   //: Said shorter (INBOX 464 (16)): the default label named Atlas twice in
   //: one line and took two lines at 390.
-  empty.appendChild(atlasSuggestion("What can Atlas change in my notebook?", "What can you change?"));
+  const offer = empty.appendChild(atlasSuggestion("What can Atlas change in my notebook?", "What can you change?"));
   //: **The starters belong in the empty state, not in a strip above the
   //: composer.** Measured at 1440px: the welcome was a 326px column of centred
   //: text in a 1062px pane with four suggestion chips jammed against the
@@ -385,7 +389,7 @@ function renderChatEmptyState() {
   //: to know where it lives.
   const suggest = $("chat-suggest");
   if (suggest && !suggest.classList.contains("hidden")) {
-    empty.appendChild(suggest);
+    offer.before(suggest);
   } else if (suggest) {
     //: **The card is drawn at once, the starters are skeletons** (the owner,
     //: 2026-10-12: the page "appears a second or two late and all at once").
@@ -400,7 +404,7 @@ function renderChatEmptyState() {
     suggest.replaceChildren();
     suggest.classList.remove("hidden");
     showSkeletons(suggest, 4, "span");
-    empty.appendChild(suggest);
+    offer.before(suggest);
     setTimeout(() => loadChatSuggestions.pending || chatEmptySettle(empty), 0);
     setTimeout(() => chatEmptySettle(empty), 3000);
   }
@@ -463,13 +467,11 @@ function clearChatEmptyState() {
 //: of its most prominent controls, and the row read as a pile rather than as
 //: a header.
 //:
-//: Fork and Compress rows click their visible buttons, so the disabled state
-//: and handler stay in one place; Export and Delete have no button of their
-//: own (Brief 88: the hidden proxies stacked over Fork) and call theirs.
+//: Every row calls its handler: nothing here has a second button in the head
+//: (Fork and Compress stood there as two unnamed icons beside the same rows).
 function mountChatActionsMenu() {
   const host = $("chat-actions-menu");
   if (!host || host.childElementCount) return;
-  const click = (id) => () => $(id)?.click();
   host.appendChild(
     kebabMenu(
       [
@@ -478,13 +480,14 @@ function mountChatActionsMenu() {
         //: list before (menus.js).
         { label: "ph:pencil-simple Rename this chat", group: "chat", run: () => renameCurrentConversation() },
         { label: "ph:ghost Private chat", group: "chat", run: () => chatPrivateToggle() },
-        { label: "ph:git-branch Fork this chat", group: "chat", title: $("chat-fork")?.title, run: click("chat-fork") },
+        { label: "ph:git-branch Fork this chat", group: "chat", title: "Copy this chat to try another direction", run: () => chatForks("fork") },
         { label: "ph:tree-view Forks of this chat", group: "chat", run: () => chatForks("tree", chatConv?.id) },
         {
           label: "ph:arrows-in Compress the earlier messages",
           group: "chat",
-          title: $("chat-compress")?.title,
-          run: click("chat-compress"),
+          title: "Summarise the earlier messages",
+          data: { needsModel: "Compressing needs a model", modelOffer: "" },
+          run: () => lazyScript("/js/chat-late.js").then((ok) => (ok ? compressChatContext() : lazyLoadFailed())),
         },
         { ...featureModelMenuItem("chat"), group: "chat" },
         //: The way into Activity when nothing runs: its status slot appears only while something does (HR6).
@@ -514,7 +517,7 @@ function mountChatActionsMenu() {
           },
         },
         { ...appLinkMenuItem("chat", () => chatConv.id), group: "keep" },
-        { label: "ph:trash Delete this chat", group: "end", danger: true, run: () => deleteCurrentChat() },
+        { label: "ph:trash Delete this chat", group: "end", danger: true, run: () => chatWriteRecord("deleteCurrentChat") },
       ],
       "More actions for this conversation"
     )
@@ -547,36 +550,6 @@ function chatTranscriptText() {
 // every turn: `chatSummary` only changes what `chatHistoryToSend` hands the
 // model, so Undo is one assignment.
 
-// How many turns to leave alone at the end. Compressing the exchange you are
-// still in the middle of is how a summary loses the thing you are talking
-// about right now.
-const KEEP_RECENT_TURNS = 2;
-
-async function compressChatContext() {
-  const covered = chatConv.turns.length - KEEP_RECENT_TURNS;
-  if (covered < 2) {
-    // A reply to the person's own click, so muted notifications do not hide it (L-chat-706).
-    toast(`Compress needs ${KEEP_RECENT_TURNS + 2} exchanges or more. This chat has ${chatConv.turns.length}.`, false, { exempt: true });
-    return;
-  }
-  const button = $("chat-compress");
-  setBusy(button, true, "Summarising…");
-  try {
-    const result = await apiJson("/chat/compress", {
-      method: "POST",
-      body: JSON.stringify({ history: chatConv.turns.slice(0, covered) }),
-    });
-    showCompressReview(result, covered);
-  } catch (error) {
-    const said = error?.message || voiceLine("failed", "summarise this conversation");
-    // The model being off is not a fault to report: say so and lead to the model picker.
-    if (error?.status === 503) toastAction(said, "Open Settings, Models", () => openSettingsModal("models"));
-    else toast(said);
-  } finally {
-    setBusy(button, false);
-  }
-}
-
 function compressSizeText(n) {
   return n < 1000 ? `${Math.round(n)} characters` : `${Math.round(n / 10) / 100}k characters`;
 }
@@ -593,6 +566,7 @@ function showCompressReview(result, covered) {
     `(was ${compressSizeText(result.chars_before)}). Edit it if it missed something.`;
   panel.classList.remove("hidden");
   panel.dataset.covered = String(covered);
+  panel.conv = chatConv;
   box.focus();
 }
 
@@ -612,6 +586,7 @@ function applyCompression() {
 function renderCompressionState() {
   const badge = $("chat-compressed");
   if (!badge) return;
+  if ($("chat-compress-panel").conv !== chatConv) $("chat-compress-panel").classList.add("hidden"); // that chat was left
   badge.classList.toggle("hidden", !chatSummary);
   if (chatSummary) {
     setLabel(badge.firstElementChild, `ph:arrows-in first ${chatSummary.covered} summarised`);

@@ -205,7 +205,7 @@ onDomReady(() => onSurface("library", () => {
     const files = [...input.files];
     input.value = ""; // so picking the same file twice still fires "change"
     if (!files.length) return;
-    let uploaded = 0;
+    const taken = [];
     for (const file of files) {
       const form = new FormData();
       form.append("file", file);
@@ -224,13 +224,13 @@ onDomReady(() => onSurface("library", () => {
         //: space being worked in. A refusal throws the server's sentence.
         const made = await (await api.upload("/media/upload", form)).json().catch(() => null);
         pushUploadUndo(`Uploaded “${file.name}”`, "/media", made, renderLibraryImagesGallery);
-        uploaded++;
+        taken.push(file);
       } catch (error) {
         toast(`${file.name}: ${error.message}`, true);
       }
     }
-    if (uploaded > 0) {
-      toast(uploaded === 1 ? "Uploaded." : `Uploaded ${uploaded} files.`);
+    if (taken.length) {
+      renderLibraryImagesGallery.said(taken);
       renderLibraryImagesGallery();
     }
   });
@@ -391,13 +391,11 @@ function syncSelectbarCount(idPrefix, n) {
 //: treatment for "items are selected".
 //: **One "Select all" for every Library selection bar** (owner: "no select
 //: all option??"). A bar names the list it governs (`data-select-all-for`),
-//: and the button works through that list's own tick boxes, dispatching the
-//: `change` each tick already listens for, so every list's own selection set
-//: and count stay the single source of truth and no list needs its own
-//: select-all code. It toggles: when everything shown is ticked it reads
-//: "Select none". Only what is rendered is ticked, which on a paged list is
-//: this page, the same thing a person can see and check before a delete.
+//: and the button works through that list's own tick boxes, dispatching the `change` each
+//: tick already listens for, so no list needs its own selection code. It reads "Select none"
+//: when everything shown is ticked, and ticks only what is rendered (on a paged list, this page).
 const SELECT_ALL_TICKS = "input.doc-list-tick, input.library-card-tick, input.library-tile-tick";
+let selectingAll = false; // the bulk loop syncs the labels once, at its end
 
 function shownTicksIn(list) {
   return [...list.querySelectorAll(SELECT_ALL_TICKS)].filter((t) => t.getClientRects().length);
@@ -419,15 +417,17 @@ document.addEventListener("click", (event) => {
   if (!list) return;
   const ticks = shownTicksIn(list);
   const want = ticks.some((t) => !t.checked);
+  selectingAll = true;
   for (const tick of ticks) {
     if (tick.checked === want) continue;
     tick.checked = want;
-    tick.dispatchEvent(new Event("change"));
+    tick.dispatchEvent(new Event("change", { bubbles: true }));
   }
+  selectingAll = false;
   syncSelectAllLabels();
 });
 document.addEventListener("change", (event) => {
-  if (event.target.matches?.(SELECT_ALL_TICKS)) syncSelectAllLabels();
+  if (!selectingAll && event.target.matches?.(SELECT_ALL_TICKS)) syncSelectAllLabels();
 });
 
 function createLibrarySelectbar(idPrefix, ariaLabel, listId = null) {
@@ -548,11 +548,12 @@ async function bulkDeleteLibraryBoards() {
   ) {
     return;
   }
-  let deleted = 0;
+  //: The ones that went, not the first few ticked: a refused one stays out of Undo.
+  const binned = [];
   for (const board of boards) {
     try {
       await apiJson(`/entries/${board.id}`, { method: "DELETE" });
-      deleted++;
+      binned.push(board.id);
     } catch (err) {
       toast(err.message, true);
     }
@@ -560,13 +561,13 @@ async function bulkDeleteLibraryBoards() {
   libraryBoardsSelection.clear();
   //: A board is a note, so this was always the bin; now it says so and has
   //: Undo (INBOX 537).
-  const binned = boards.slice(0, deleted).map((board) => board.id);
+  const deleted = binned.length;
   const move = (bin) => async () => {
     for (const id of binned) await apiJson(bin ? `/entries/${id}` : `/entries/${id}/restore`, { method: bin ? "DELETE" : "POST" });
     if (typeof renderLibraryBoardsGallery === "function") renderLibraryBoardsGallery();
   };
   if (deleted) {
-    const action = pushUndo(`Deleted ${deleted} boards`, move(false), move(true));
+    const action = pushUndo(`Deleted ${nounCount(deleted, "board")}`, move(false), move(true));
     toastAction(`Moved ${nounCount(deleted, "board")} to the bin.`, "Undo", async () => {
       settleUndoFromToast(action);
       await move(false)();
@@ -673,22 +674,12 @@ async function renderBookmarks() {
     clearSkeletons(list);
   }
   surfaceRecovered(empty);
-  // A reload can drop a link that was ticked (deleted from its own ⋯, or by
-  // the bulk action just below), same prune renderLibraryDocuments does for
-  // libraryDocsSelection, and for the same reason: otherwise the bar's count
-  // goes on including a row that no longer exists.
-  const liveLinkIds = new Set(bookmarksCache.map((b) => b.id));
-  for (const id of [...libraryLinksSelection.keys()]) {
-    if (!liveLinkIds.has(id)) libraryLinksSelection.delete(id);
-  }
   empty.classList.toggle("hidden", bookmarksCache.length > 0);
-  nounCount.dock("library-links", bookmarksCache.length, "bookmark");
   //: The empty state's Add a bookmark is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
   $("bookmark-add")?.classList.toggle("hidden", !bookmarksCache.length);
   LinkShelf.applyView();
   renderBookmarkGroupChips();
   filterBookmarks();
-  syncSelectbarCount("library-links", libraryLinksSelection.size);
 }
 
 function clearLibraryLinksSelection() {
@@ -747,37 +738,38 @@ renderBookmarks.file = {
 };
 
 async function deleteBookmarksWithUndo(links) {
-  const kept = links.map((b) => ({
-    url: b.url, title: b.title, note: b.note, group_name: b.group_name, tags: b.tags || [],
-    pinned: Boolean(b.pinned), is_read: Boolean(b.is_read), icon: b.icon || "", color: b.color || "",
-  }));
-  let deleted = 0;
+  const kept = [];
   for (const bookmark of links) {
     try {
       await apiJson(`/bookmarks/${bookmark.id}`, { method: "DELETE" });
-      deleted++;
+      const b = bookmark;
+      kept.push({
+        url: b.url, title: b.title, note: b.note, group_name: b.group_name, tags: b.tags || [],
+        pinned: Boolean(b.pinned), is_read: Boolean(b.is_read), icon: b.icon || "", color: b.color || "",
+      });
     } catch (err) {
       toast(err.message, true);
     }
   }
+  const deleted = kept.length;
   libraryLinksSelection.clear();
   const failed = links.length - deleted;
   if (failed) toast(`${nounCount(failed, "bookmark")} couldn't be deleted.`, true, { action: ["Reload the list", renderBookmarks] });
   await renderBookmarks();
   if (!deleted) return;
+  // Undo makes new rows, so Redo takes those by id: by address it took a second copy that was never deleted.
+  let made = [];
   const restore = async () => {
+    made = [];
     for (const body of kept) {
-      await apiJson("/bookmarks", { method: "POST", body: JSON.stringify(body) }).catch((e) => toast(e.message, true));
+      const back = await apiJson("/bookmarks", { method: "POST", body: JSON.stringify(body) }).catch((e) => toast(e.message, true));
+      if (back) made.push(back.id);
     }
     await renderBookmarks();
   };
   const noun = deleted === 1 ? "bookmark" : "bookmarks";
   const action = pushUndo(`Deleted ${deleted} ${noun}`, restore, async () => {
-    // Redo finds the links again by address: their ids changed on restore.
-    const urls = new Set(kept.map((b) => b.url));
-    for (const live of bookmarksCache.filter((b) => urls.has(b.url))) {
-      await apiJson(`/bookmarks/${live.id}`, { method: "DELETE" }).catch((e) => toast(e.message, true));
-    }
+    for (const id of made) await apiJson(`/bookmarks/${id}`, { method: "DELETE" }).catch((e) => toast(e.message, true));
     await renderBookmarks();
   });
   toastAction(deleted === 1 ? "Bookmark deleted." : `${deleted} bookmarks deleted.`, "Undo", async () => {

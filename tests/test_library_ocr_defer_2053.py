@@ -19,8 +19,8 @@ from tessellate.api.asset_strip import strip_js_comments
 from tests import test_lazy_bundle_calls as bundles
 
 JS = bundles.FRONTEND / "js"
-DEFERRED = ["library-ocr-regions.js", "library-ocr-pages.js", "library-ocr-workspace.js",
-            "library-ocr-readers.js", "library-ocr-tools.js", "library-ocr-edit.js"]
+DEFERRED = [f"library-ocr-{part}.js" for part in (
+    "regions", "text", "link", "correct", "actions", "pages", "workspace", "readers", "tools", "edit", "wire")]
 #: Called from a file that stays, so each is a stand-in (lazy-entries.js).
 ENTRY_POINTS = ["openOcrWorkspace", "openPageReader", "ocrLoadPage", "ocrOfferBinUndo", "ocrBinField",
                 "ocrCleanLoops", "analyseMediaRow"]
@@ -68,7 +68,7 @@ def test_no_staying_file_names_a_deferred_symbol_except_a_stand_in():
 
 def test_the_lists_render_time_pieces_live_in_reads():
     reads = _code("library-ocr-reads.js")
-    for sym in ("libraryMediaSelection", "mediaReading", "mediaHasBeenRead", "mediaReadingBadge",
+    for sym in ("libraryMediaSelection", "mediaReading", "mediaHasBeenRead",
                 "mediaReadingSummary", "ocrRailKey", "ocrSiblingCache", "ocrTileSteps"):
         assert re.search(r"^(?:function|const|let) " + sym + r"\b", reads, re.M), sym
     assert "...ocrTileSteps" in _code("library.js")

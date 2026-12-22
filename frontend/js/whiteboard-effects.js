@@ -179,7 +179,7 @@
   const STATUS_PREF = "wb-view-status";
   function toolName() {
     const pressed = document.querySelector("#wb-tool-group [data-tool].active");
-    const title = pressed?.getAttribute("aria-label") || pressed?.dataset.tool || "";
+    const title = pressed?.getAttribute("aria-label") || pressed?.title || pressed?.dataset.tool || "";
     return title.replace(/\s*\([^)]*\)\s*$/, "");
   }
   function refreshStatus() {

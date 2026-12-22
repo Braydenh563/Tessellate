@@ -191,6 +191,13 @@ onSurface("notes", () => {
   $("copy-btn").addEventListener("click", copyAnswer);
   $("new-chat-btn").addEventListener("click", newChat);
   $("ask-history-toggle").addEventListener("click", toggleAskHistoryPanel);
+  //: **Escape stops Ask's answer**, as Chat's: on the page, since the box is off while it is written.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented || !$("stop-btn").checkVisibility()) return;
+    if (document.querySelector(".modal-overlay:not(.hidden), .sheet-overlay:not(.hidden)")) return;
+    event.preventDefault();
+    stopAnswer();
+  });
 });
 //: Esc shuts the open history panel from the button or from inside it, and the keyboard goes back to the button (AI14).
 onSurface("notes", () => {
@@ -238,7 +245,12 @@ const lockSeen = { shown: !$("lock-overlay").classList.contains("hidden") };
 //: an open app) is up: the toast box hides under it (01-forms-settings.css). A class,
 //: not a `body:has()` rule, which restyles the page on every change (test_css_body_has).
 //: The window title is bare while that class is on, so it repaints with it (L-ui-modernisation-433).
-lockSeen.quiet = () => (document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt"), paintTitle());
+//: The shell behind it is inert as well: a screen reader read out the page under the lock (a3), and Tab reached it.
+lockSeen.quiet = () => {
+  const behind = document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt") && !$("lock-overlay").classList.contains("lock-leaving");
+  for (const el of document.querySelectorAll("body > :is(.skip-links, header, main, footer, #captions-dock, #phone-tab-dock, #obj-tray)")) el.inert = behind;
+  paintTitle();
+};
 lockSeen.quiet();
 new MutationObserver(() => {
   lockSeen.quiet();
@@ -521,6 +533,7 @@ onSurface("notes", () => {
     $(id).addEventListener("keydown", (e) => e.key === "Enter" && (e.ctrlKey || e.metaKey) && (e.preventDefault(), saveEntry()));
   }
   //: The `[[` list is the editor menu's (editor.js), as in every other surface.
+  $("capture").addEventListener("focusin", () => lazyScript("/js/capture-guess.js"), { once: true }); //: the Guessed chips
   $("entry-content").addEventListener("input", () => {
     scheduleCaptureTagSuggestions();
   });
@@ -551,6 +564,16 @@ function notebookLocked() {
 const typingBurst = { at: 0, closedAt: 0 };
 //: A field that closes ends a spell too: no single key is a command for 300 ms after (L-ui-modernisation-349).
 document.addEventListener("focusout", (e) => (typingBurst.closedAt = inEditable(e.target) ? performance.now() : typingBurst.closedAt), true);
+//: The second key of the "t" chord: go to its tab or run its act, true when there is one. Leaving means leaving whatever is
+//: over the page too (`t` then `s` from the palette ends with Settings open, not both stacked). type-focus.js asks it as well.
+typingBurst.jump = (key) => {
+  const tab = TAB_JUMP_KEYS[key];
+  const action = CHORD_ACTIONS[key];
+  if (!tab && !action) return false;
+  closeOverlaysForChord();
+  tab ? switchTab(tab) : action.run();
+  return true;
+};
 //: Which chords a press passes over once an editor already answered; split from the keydown handler.
 typingBurst.skips = (id, e) => {
   //: INBOX 321: on an open board the same chord duplicates the selection.
@@ -567,6 +590,17 @@ typingBurst.skips = (id, e) => {
   if (id === "newChat" && e.defaultPrevented) return true;
   return false;
 };
+
+//: **Ctrl+R and F5 reload in the desktop window** (owner, 2026-12-22: "no ctrl r to refresh??"). pywebview turns the web
+//: view's own keys off, so nothing answered them; a browser still does it itself. On `window`, after every `document`
+//: listener, so a board's Turn 90 degrees, the debugger and a rebound chord keep the key; `beforeunload` guards unsaved work.
+window.addEventListener("keydown", (e) => {
+  if (!window.pywebview || e.defaultPrevented || e.repeat || e.shiftKey || e.altKey) return;
+  const ctrl = e.ctrlKey || e.metaKey;
+  if (ctrl ? e.key.toLowerCase() !== "r" : e.key !== "F5") return;
+  e.preventDefault();
+  location.reload();
+});
 
 document.addEventListener("keydown", (e) => {
   // **Before anything else.** A locked notebook answers no shortcut. Typing is
@@ -614,6 +648,12 @@ document.addEventListener("keydown", (e) => {
       }
     }
   }
+  if (e.key === "Escape" && !$("palette-overlay").classList.contains("hidden")) {
+    //: Asked first: it opens over every layer below. A '?' open on its foot
+    //: takes this press for itself (`menus.js` marks it spent).
+    if (!e.helpPopoverSpent) closePalette();
+    return;
+  }
   if (e.key === "Escape" && !$("notif-panel").classList.contains("hidden")) {
     closeNotifications();
     $("notif-btn").setAttribute("aria-expanded", "false");
@@ -633,12 +673,6 @@ document.addEventListener("keydown", (e) => {
   }
   if (e.key === "Escape" && document.getElementById("graph-popup")?.classList.contains("hidden") === false) {
     closeGraphPopup(true);
-    return;
-  }
-  if (e.key === "Escape" && !$("palette-overlay").classList.contains("hidden")) {
-    //: A '?' open on the palette (its foot) takes this Escape for itself; the
-    //: next one closes the palette (`menus.js` marks the press as spent).
-    if (!e.helpPopoverSpent) closePalette();
     return;
   }
   if (e.key === "Escape" && !$("sketch-overlay").classList.contains("hidden")) {
@@ -772,24 +806,9 @@ document.addEventListener("keydown", (e) => {
     }
     if (tabJumpArmedAt) {
       tabJumpArmedAt = 0;
-      const usable = !e.ctrlKey && !e.metaKey && !e.altKey;
-      const target = usable ? TAB_JUMP_KEYS[e.key] : undefined;
-      const action = usable ? CHORD_ACTIONS[e.key] : undefined;
       hideChordGuide();
-      if (target) {
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && typingBurst.jump(e.key)) {
         e.preventDefault();
-        //: Leaving for another tab means leaving whatever is over it, or the
-        //: jump lands behind a modal that is still taking the keyboard.
-        closeOverlaysForChord();
-        switchTab(target);
-        return;
-      }
-      if (action) {
-        e.preventDefault();
-        //: Same for an action: `m` then `s` from inside the palette should
-        //: end with Settings open, not with both stacked.
-        closeOverlaysForChord();
-        action.run();
         return;
       }
       // Not a recognised second key, fall through and let this keypress do
@@ -882,7 +901,7 @@ function activeOverlay() {
 
 const DEFAULT_SHORTCUTS = {
   palette: { keys: "Ctrl+K", label: "Open the command palette" },
-  search: { keys: "/", label: "Jump to search (or the chat box on Chat)" },
+  search: { keys: "/", label: "Jump to search (on Graph and Chat, their own box)" },
   // Asked for directly: "add a ctrl+f or equivalent text search... make
   // the find feature available on all tabs." Rebindable like every other
   // chorded shortcut here, which also means it is discoverable in the
@@ -1190,11 +1209,13 @@ const SHORTCUT_LIST_IDS = ["shortcut-list", "shortcut-list-settings"];
 // palette you're trying to move.
 function captureShortcutKey(event) {
   if (!capturingShortcut) return false;
-  if (event.key === "Escape") {
+  //: Only while the row being changed holds the focus: Settings closed mid-change took the next letter typed anywhere.
+  const left = event.target?.closest?.(".shortcut-key")?.closest("[data-shortcut]")?.dataset.shortcut !== capturingShortcut;
+  if (left || event.key === "Escape") {
     capturingShortcut = null;
     setShortcutStatus("");
     renderShortcutList();
-    return true;
+    return !left;
   }
   const combo = comboFromEvent(event);
   if (!combo) return true; // still holding modifiers
@@ -1303,9 +1324,7 @@ onSurface("notes", () => {
     clearTimeout(noteSearchDebounceTimeout);
     noteSearchDebounceTimeout = setTimeout(() => {
       if ($("semantic-search-toggle")?.checked) loadEntries(); // trigger semantic backend search
-      renderEntries.typed = true;
-      renderEntries();
-      renderEntries.typed = false;
+      renderEntries.again();
       // After the list is on screen, never before it: the reasons are an
       // annotation on a list that is already correct, and waiting for a
       // round trip to show any notes at all would undo the debounce's point.
@@ -1814,15 +1833,6 @@ function rewriteStagedUrls(content, urlByKey) {
     out = out.split(stagedImageUrl(key)).join(url);
   }
   return out;
-}
-
-function clearStagedImages() {
-  for (const image of captureStagedImages) {
-    //: An object URL is a document-lifetime reference to the bytes; dropping
-    //: the array alone leaks them for as long as the tab is open.
-    if (image.objectUrl) URL.revokeObjectURL(image.objectUrl);
-  }
-  captureStagedImages = [];
 }
 
 // ROADMAP.md Tier 2 §16c: a file-picker button for Capture; paste and drop already worked. Same `handleFileUpload`, so all three paths insert alike.

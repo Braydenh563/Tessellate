@@ -41,7 +41,7 @@ def _sections() -> list[str]:
 
 def test_every_pane_holds_its_own_template_named_after_it():
     sections = _sections()
-    assert len(sections) == 22, sections
+    assert len(sections) == 20, sections  # 22 until three panes became What it knows about you (L-ui-modernisation-2868)
     for name in sections:
         start = INDEX.index(f'id="{name}"')
         head = INDEX[start : INDEX.index("\n", INDEX.index("\n", start) + 1)]
@@ -233,10 +233,10 @@ def test_reading_the_preferences_touches_no_pane_through_dollar():
 
 
 def test_watching_a_section_does_not_build_help_to_find_its_topics():
-    # `settingsIndexWatchSection` ran at every visit and asked `$("help-topics")`: the first open
+    # `settingsSectionOpened` ran at every visit and asked `$("help-topics")`: the first open
     # built Help (6 to 11 ms at 4x CPU, 92 elements) though Models was the pane shown.
     find = (JS / "settings-find.js").read_text(encoding="utf-8")
-    watch = find[find.index("function settingsIndexWatchSection(") :][:900]
+    watch = find[find.index("function settingsSectionOpened(") :][:900]
     assert 'document.getElementById("help-topics")' in watch
     assert '$("help-topics")' not in watch
 

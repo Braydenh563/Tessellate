@@ -26,7 +26,7 @@ def _run(script: str) -> dict:
         "const QUIET_TASK_KINDS = new Set();\n"
         "const taskKey = (t) => `${t.kind}:${t.name}`;\n"
         "const renderAgentRunSummary = () => {}; const endAgentRun = () => {};\n"
-        "const addAgentRun = () => ({}); const openPanelForRun = () => {};\n"
+        "let addAgentRun = () => ({}); const openPanelForRun = () => {};\n"
         "const recordNotification = () => 'n'; const settleNotification = () => {};\n"
         "const taskEndingWords = () => ({});\n"
         "const agentActivityNotice = (m) => notices.push(m);\n"
@@ -54,3 +54,14 @@ def test_a_watched_run_left_over_from_before_a_reload_says_it_finished():
 def test_a_watched_run_started_on_this_page_stays_quiet():
     got = _run(f"noticeTaskTransitions([], []); noticeTaskTransitions([{T}], []); noticeTaskTransitions([], {DONE});")
     assert got["notices"] == []
+
+
+def test_a_download_is_not_listed_as_an_agent_run():
+    """It showed under Running and again as an Agent run, "2 running" twice (audit c1)."""
+    got = _run(
+        "let added = 0; addAgentRun = () => (added++, {});\n"
+        "noticeTaskTransitions([{ kind: 'pull', name: 'a', label: 'Downloading a' }, { kind: 'extra', name: 'b', label: 'Installing b' },"
+        " { kind: 'embedding-model', name: 'c', label: 'Downloading c' }, { kind: 'autonomous', name: 'd', label: 'Tidying' }], []);\n"
+        "notices.push(String(added));"
+    )
+    assert got["notices"] == ["1"]

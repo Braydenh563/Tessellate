@@ -54,7 +54,9 @@ def test_an_unnamed_board_still_says_what_it_is() -> None:
 
 
 def test_the_png_takes_a_scale_and_a_transparent_ground() -> None:
-    png = _function("wbExportPng")
+    # One drawing for the file and the image library (2026-12-22): the library's took no border, dpi or copy.
+    assert "wbPngBlob(scope)" in _function("wbExportPng") and "wbPngBlob(scope)" in _function("wbSaveToLibrary")
+    png = _function("wbPngBlob")
     assert "width * scale" in png and "transparent" in png
     assert "transparent ? \"\"" in _function("wbBuildExportSvg")
     dialog = _function("wbExportBoard")

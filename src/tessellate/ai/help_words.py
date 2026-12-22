@@ -21,9 +21,12 @@ Three limits keep it from moving what the question bank already gets right
 
 from __future__ import annotations
 
+import functools
 import math
 import re
 from collections.abc import Callable, Iterable
+
+from tessellate.core.lazyre import lazy_compile
 
 #: Weight of a held word against the same word as a whole keyword.
 BAND = 0.6
@@ -153,7 +156,28 @@ def forgive(words: Iterable[str], vocabulary: Iterable[str], english: frozenset[
     return fixes
 
 
-def find_words(keywords) -> str:  # noqa: ANN001
-    """The keywords the search reads, less any whole-word part of another keyword ("ask" beside "ask questions"): same matches, fewer bytes."""
+def find_words(keywords, title: str = "") -> str:  # noqa: ANN001
+    """The keywords the search reads, less any whole-word part of another keyword ("ask" beside "ask questions") or of the
+    title, which every search reads beside them: same matches, fewer bytes. A topic keeps one at least: a row with no
+    keywords is read as a setting, not as help."""
     kept = list(dict.fromkeys(keywords))
-    return " ".join(k for k in kept if not any(k != o and f" {k.lower()} " in f" {o.lower()} " for o in kept))
+    new = [k for k in kept if f" {k.lower()} " not in f" {title.lower()} "] or kept[:1]
+    return " ".join(k for k in new if not any(k != o and f" {k.lower()} " in f" {o.lower()} " for o in new))
+
+
+#: A chord as people type it ("ctrl shift f", "Cmd-K", "control k") spelt the
+#: way the entries spell it ("ctrl+shift+f"), so a chord keyword can match.
+#: The lookahead insists on a key after the modifier, so "shift and drag" and
+#: "the control panel" are left alone. The separator is one bounded choice
+#: (CodeQL 426: `\s*(?:\+|-|\s)\s*` let a run of tabs split three ways).
+_MODIFIER = lazy_compile(
+    r"\b(ctrl|control|cmd|shift|alt|option)(?:\s{0,3}[+\-]\s{0,3}|\s{1,3})"
+    r"(?=(?:ctrl|control|cmd|shift|alt|option)\b|f\d{1,2}\b|enter\b|tab\b|up\b|down\b|"
+    r"left\b|right\b|[a-z0-9](?![a-z0-9])|[/.,=\-\[\]])"
+)
+_MODIFIER_NAMES = {"control": "ctrl", "cmd": "ctrl", "option": "alt"}
+
+
+@functools.lru_cache(maxsize=8192)  # 3,100 keywords a question: 1.5 million calls a 600-turn eval (CI time 1102)
+def normalise_keys(lowered: str) -> str:
+    return _MODIFIER.sub(lambda m: _MODIFIER_NAMES.get(m.group(1), m.group(1)) + "+", lowered)

@@ -156,6 +156,112 @@ answerFilingOffer.chips = (entry, meta, rowOn, options) => {
   }
 };
 
+//: The same chips on a card already drawn (`rest`), where a whole draw puts them: after the suggested tags.
+answerFilingOffer.late = (entry, meta, rowOn, options) => {
+  const chips = document.createDocumentFragment();
+  answerFilingOffer.chips(entry, chips, rowOn, options);
+  if (!chips.childElementCount) return;
+  [...meta.querySelectorAll(":scope > :is(.suggested-tag, .note-meta-more)")].pop().after(chips);
+  return meta; // a longer line: `rest.read` fits every one it drew together
+};
+
+//: **A card that waits for a category offers it in one press** (owner, 2026-12-22): up to two categories the
+//: note's words point to, and a new one where they point to none, right after "Needs a category". Nothing is
+//: made until a chip is pressed; a move's own Undo takes a new category away again.
+function filingChoiceChips(entry, categoryChip, rowOn, options) {
+  if (!options.actions || !categoryChip?.classList.contains("held-mark")) return;
+  const draw = () => {
+    const kept = entry.filing_choices;
+    if (!kept || !categoryChip.parentElement) return;
+    const items = kept.categories.map((c) => ({ name: c.name, label: `ph:folder File in ${c.name}`, title: `File it under ${c.name}. ${c.why}` }));
+    if (kept.new) items.push({ name: kept.new.name, label: `ph:folder-plus New: ${kept.new.name}`, title: `Make the category ${kept.new.name} and file it there. ${kept.new.why}` });
+    categoryChip.after(...items.map((item) => {
+      const group = chip("", "tag suggested-tag filing-offer filing-choice");
+      const take = document.createElement("button");
+      take.type = "button";
+      take.className = "suggested-tag-take";
+      setLabel(take, item.label);
+      take.title = item.title;
+      const run = () => moveNotesToCategory([entry.id], item.name);
+      rowOn(take, "click", (event) => {
+        event.stopPropagation();
+        run();
+      });
+      group.replaceChildren(take);
+      group.menuItem = { label: item.label, title: item.title, group: "Suggested", run };
+      return group;
+    }));
+  };
+  if (entry.filing_choices !== undefined) return draw();
+  filingChoiceChips.waiting.set(entry, draw);
+  filingChoiceChips.due ||= setTimeout(filingChoiceChips.read, 0);
+}
+Object.assign(filingChoiceChips, {
+  waiting: new Map(),
+  due: 0,
+  //: The cards of one draw are one read. A read that fails is asked again by the next draw.
+  async read() {
+    filingChoiceChips.due = 0;
+    const rows = [...filingChoiceChips.waiting];
+    filingChoiceChips.waiting = new Map();
+    for (let from = 0; from < rows.length; from += 100) {
+      const batch = rows.slice(from, from + 100);
+      const got = await apiJson(`/entries/filing-offer/choices?ids=${batch.map(([entry]) => entry.id).join(",")}`, { silent: true }).catch(() => null);
+      if (!got) continue;
+      for (const [entry, draw] of batch) {
+        entry.filing_choices = got[entry.id] || null;
+        draw();
+      }
+      fitNoteMetas(batch.map(([entry]) => document.querySelector(`#entry-list li[data-id="${entry.id}"] .entry-meta`)).filter(Boolean));
+    }
+  },
+});
+
+//: **A row of the list's background pages says how many links it has, not which** (`trimmed`: `/entries?light=1`; links
+//: and offers were half of what a start downloaded, for cards nobody scrolled to). The card that draws one asks here:
+//: the cards of one draw are one read, with the list's next rows on both sides so a scroll finds theirs in. The
+//: answer fills the row itself, so a redraw asks nothing; a read that fails is asked again by the next draw.
+answerFilingOffer.rest = (entry, draw) => {
+  const { waiting } = answerFilingOffer.rest;
+  if (waiting.has(entry)) return waiting.get(entry).push(draw);
+  waiting.set(entry, [draw]);
+  if (!answerFilingOffer.rest.due) answerFilingOffer.rest.due = setTimeout(answerFilingOffer.rest.read, 0);
+};
+Object.assign(answerFilingOffer.rest, {
+  waiting: new Map(),
+  asked: new Set(),
+  ahead: 50,
+  async read() {
+    const { waiting, asked, ahead } = answerFilingOffer.rest;
+    answerFilingOffer.rest.due = 0;
+    const rows = [...waiting.keys()].filter((entry) => !asked.has(entry)).slice(0, REFRESH_ENTRIES_MAX - ahead);
+    if (!rows.length) return;
+    const list = (noteWindow.items || []).map(([entry]) => entry);
+    const at = new Set(rows);
+    const first = list.findIndex((entry) => at.has(entry));
+    const bare = (entry) => entry.trimmed && !waiting.has(entry);
+    const near = first < 0 ? [] : [...list.slice(0, first).filter(bare).slice(-ahead / 2), ...list.slice(first).filter(bare).slice(0, ahead / 2)];
+    for (const entry of near) rows.push(entry), waiting.set(entry, []);
+    for (const entry of rows) asked.add(entry);
+    const whole = await apiJson(`/entries?ids=${rows.map((entry) => entry.id).join(",")}&preview=300`, { silent: true }).catch(() => []);
+    const byId = new Map(whole.map((row) => [row.id, row]));
+    const longer = [];
+    for (const entry of rows) {
+      const draws = waiting.get(entry);
+      waiting.delete(entry);
+      asked.delete(entry);
+      const row = byId.get(entry.id);
+      if (!row) continue;
+      Object.assign(entry, { links: row.links, filing_offer: row.filing_offer });
+      delete entry.trimmed;
+      delete entry.links_total;
+      for (const draw of draws) longer.push(draw());
+    }
+    fitNoteMetas(longer.filter(Boolean));
+    if (waiting.size > asked.size) answerFilingOffer.rest.read();
+  },
+});
+
 //: True when a card's gist is just the note's own opening (compared as plain words), so it is drawn once (L-ui-modernisation-495).
 function gistRepeatsOpening(gist, content) {
   const plain = (t) => stripMarkdownPreview(String(t || "")).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();

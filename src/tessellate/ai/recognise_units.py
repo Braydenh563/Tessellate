@@ -293,3 +293,69 @@ def says_bill(text: str) -> bool:
 def kitchen_measures(text: str) -> int:
     """How many kitchen measures ("2 cups", "1 tsp", "pinch of") `text` holds."""
     return len(_KITCHEN.findall(text or ""))
+
+
+#: The near windows a command of the same name lists, as said ("what did I write yesterday"): `slash_chain` builds
+#: its clause shapes around these, so the reader stays here and the shape stays there.
+NEAR_WINDOWS = {"today": "today", "yesterday": "yesterday", "thisweek": "this week"}
+
+_STAY = lazy_compile(r"\bfor (?P<length>\d+ (?:nights?|days?|weeks?|months?|hours?|minutes?))\b", re.I)
+_TIMED_DISTANCE = lazy_compile(r"\b(?P<far>\d+(?:\.\d+)?) ?(?P<unit>km|k|mi|miles?|m|laps?|lengths?) in (?P<t>\d+)(?::(?P<s>\d\d))? ?(?:minutes?|mins?)?\b", re.I)
+#: A figure written without a currency sign: "Paid electricity 84.20", "Netflix 10.99", never one with a unit of its own.
+_BARE_PRICE = lazy_compile(r"(?<![\w$£€¥.,:/-])(\d{1,3}(?:,\d{3})*|\d+)(\.\d{2})(?![\w.,:/%-]*\d)(?!\s?(?:st|nd|rd|th|am|pm|%|km|kg|mins?|hours?|days?|weeks?|months?|years?)\b)", re.I)
+
+
+def stay_length(text: str) -> str:
+    """How long something lasts, as written: "6 nights" of "staying for 6 nights"; "" when no length is said."""
+    found = _STAY.search(text or "")
+    return found["length"] if found else ""
+
+
+def timed_distance(text: str) -> tuple[str, float, int] | None:
+    """(kind, distance in the kind's base, seconds) of "5k in 25" or "20 laps in 18:30": metres for a length, else laps
+    or pool lengths, whose size no note gives, so the two are never set against a distance."""
+    found = _TIMED_DISTANCE.search(text or "")
+    if not found:
+        return None
+    unit, far = found["unit"].lower(), float(found["far"])
+    seconds = int(found["t"]) * 60 + int(found["s"] or 0)
+    if unit.startswith(("lap", "length")):
+        return unit.rstrip("s"), far, seconds
+    return "m", far * UNITS[unit][1], seconds
+
+
+def bare_prices(text: str) -> list[tuple[float, int, int]]:
+    """(value, start, end) of each figure with two decimals and no sign ("84.20"); a whole number may be a count."""
+    return [(float(m.group(1).replace(",", "") + m.group(2)), m.start(), m.end()) for m in _BARE_PRICE.finditer(text or "")]
+
+
+#: A sum of money: the sign, the figure, "k" or "million".
+SUM_OF_MONEY = lazy_compile(
+    #: "€1.200,50" and "1.200.000", then "12,50", then "1,200.50".
+    r"([$£€¥])\s?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?(?!\d|[.,]\d)|\d+,\d{1,2}(?!\d|[.,]\d)|\d[\d,]*(?:\.\d+)?)"
+    r"((?:k|m|mn|bn|b|tn)\b(?!\s?&)|\s?(?:thousand|grand|mil|million|billion|trillion)\b)?", re.I)
+_TIMES = {"k": 1e3, "thousand": 1e3, "grand": 1e3, "m": 1e6, "mn": 1e6, "mil": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9, "billion": 1e9, "tn": 1e12, "trillion": 1e12}
+
+
+def sum_of(symbol: str, figure: str, times: str | None) -> float:
+    """The amount a sum of money says, its thousands marked by commas or, as in much of Europe, by dots: "€1.200" is
+    twelve hundred, "£1.459" the price of a litre."""
+    if re.fullmatch(r"\d+,\d{1,2}", figure) or "," in figure and figure.rfind(",") > figure.find(".") > -1:
+        figure = figure.replace(".", "").replace(",", ".")
+    elif figure.count(".") > 1 or symbol == "€" and re.fullmatch(r"\d{1,3}\.\d{3}", figure):
+        figure = figure.replace(".", "")
+    return float(figure.replace(",", "")) * _TIMES.get((times or "").strip().lower(), 1)
+
+
+#: An address, a number to ring (8 to 15 digits in groups, no date) and a formula ("A = P(1 + r/n)"): each is the
+#: thing asked for whether or not the note names it "email", "phone" or "formula" (audit 1222).
+WRITTEN_SHAPES = {
+    "email": lazy_compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}\.[A-Za-z]"),
+    "phone": lazy_compile(r"(?<![\w.,/-])(?!\d{4}-\d\d-\d\d)\+?\(?\d(?:[ ()-]{0,2}\d){7,14}(?![\w/])"),
+    "formula": lazy_compile(r"[A-Za-z)]\s?=\s?[\w(√π-]"),
+    "distance": lazy_compile(r"\d\s?(?:k|kms?|mi|miles?|kilomet(?:re|er)s?|met(?:re|er)s?|m|cm|mm|ft|feet|foot|inch(?:es)?|yards?)\b", re.I),
+    "angle": lazy_compile(r"\d\s?(?:°(?!\s?[CF])|degrees?\b)", re.I),
+    "weight": lazy_compile(r"\d\s?(?:kgs?|kilos?|g|grams?|lbs?|pounds?|stone|oz|ounces?|tonnes?)\b", re.I),
+    #: A colour by its own word, or a paint's or yarn's name after the label ("Paint for the hall: Skimming Stone").
+    "colour": lazy_compile(r":\s+[A-Z][a-z]+|\b(?:is|in)\s+[A-Z][a-z]+|\b(?:red|orange|yellow|green|blue|purple|pink|brown|black|white|gr[ae]y|navy|teal|cream|beige|sage)\b"),
+}

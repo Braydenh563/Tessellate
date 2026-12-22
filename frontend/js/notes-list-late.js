@@ -30,3 +30,223 @@ function focusNoteRow(id) {
     return row;
   });
 }
+
+// A note card's text: block constructs first, then the inline pass.
+// Not renderMarkdown: this pass keeps search-term highlighting. Block
+// constructs are handled here; the rest is inline, appended to `element`.
+function renderNoteText(element, text, terms, prose = (s) => s) {
+  element.replaceChildren();
+  const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
+  let buffer = [];
+  const flush = () => {
+    if (!buffer.length) return;
+    renderNoteInline(element, prose(buffer.join("\n")), terms);
+    buffer = [];
+  };
+
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+
+    const embedded = line.match(/^\s*!\[\[([^[\]]{1,120})\]\]\s*$/);
+    if (embedded) {
+      flush();
+      element.appendChild(mdEmbedElement(embedded[1].trim(), 0));
+      i++;
+      continue;
+    }
+
+    //: The structural blocks the "/" menu writes (INBOX 421 b: they had to
+    //: work "in documents and notes"), through the same builders the page
+    //: renderer uses. A column is rendered by this function, so it keeps the
+    //: card's search highlighting.
+    const columns = mdColumnsFrom(lines, i);
+    if (columns) {
+      flush();
+      element.appendChild(mdColumnsElement(columns.columns, (host, body) => renderNoteText(host, body, terms, prose)));
+      i = columns.end;
+      continue;
+    }
+    //: **A table or a code fence draws as it does everywhere else** (audit
+    //: 1029 N8: the card showed `| a | b |` and the fence's backticks as
+    //: text). Search terms are not marked inside the block.
+    const blockEnd = mdBlockEnd(lines, i);
+    if (blockEnd) {
+      flush();
+      const box = document.createElement("div");
+      box.className = "entry-md-block";
+      renderMarkdown(box, lines.slice(i, blockEnd).join("\n"));
+      element.appendChild(box);
+      i = blockEnd;
+      continue;
+    }
+    const maths = mdMathBlockFrom(lines, i);
+    if (maths) {
+      flush();
+      element.appendChild(mdMathElement(maths.tex));
+      i = maths.end;
+      continue;
+    }
+    const rule = mdDividerKind(line);
+    if (rule) {
+      flush();
+      element.appendChild(mdRuleElement(rule));
+      i++;
+      continue;
+    }
+    //: The contents block: the note's headings, indented by level.
+    if (MD_TOC_LINE.test(line)) {
+      flush();
+      const toc = mdTocElement();
+      const list = toc.querySelector(".md-toc-list");
+      const entries = mdTocEntries(lines.join("\n"));
+      const top = entries.length ? Math.min(...entries.map((e) => e.level)) : 1;
+      for (const entry of entries) {
+        const item = document.createElement("li");
+        item.className = `md-toc-item md-toc-depth-${Math.min(3, entry.level - top)}`;
+        renderInlineMarkdown(item, entry.text, terms);
+        list.appendChild(item);
+      }
+      if (!entries.length) {
+        const empty = document.createElement("li");
+        empty.className = "md-toc-empty";
+        empty.textContent = "Headings you add appear here.";
+        list.appendChild(empty);
+      }
+      element.appendChild(toc);
+      i++;
+      continue;
+    }
+
+    if (/^\s*>\s?/.test(line)) {
+      const quoted = [];
+      let j = i;
+      while (j < lines.length && /^\s*>\s?/.test(lines[j])) {
+        quoted.push(lines[j].replace(/^\s*>\s?/, ""));
+        j++;
+      }
+      const box = mdCalloutElement(quoted, 0);
+      if (box) {
+        flush();
+        element.appendChild(box);
+        i = j;
+        continue;
+      }
+      //: A plain quote draws as one (audit 1031 N26); its body goes back through this
+      //: function, so nested quotes nest and search words stay marked.
+      flush();
+      element.appendChild(mdQuoteElement(quoted, (host, body) => renderNoteText(host, body.join("\n"), terms, prose)));
+      i = j;
+      continue;
+    }
+
+    //: **A task reads as a task** (qa-1005): "- [x] Beta invite list" was the
+    //: card's own text, dash and brackets included, where the note page and a
+    //: document draw the same line as a box (`.md-task`, navigation.js).
+    //: Inline, so the card stays one paragraph and its clamp and highlighting
+    //: work as before; the line breaks either side stay in the text, and the
+    //: empty buffer entry is the break after it (`flush` joins with "\n").
+    const task = line.match(/^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/);
+    if (task) {
+      flush();
+      if (element.childNodes.length) element.append("\n");
+      const item = document.createElement("span");
+      item.className = "entry-task";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.disabled = true;
+      box.checked = task[1].toLowerCase() === "x";
+      //: axe `label` (critical, 20 boxes): the box sat beside its words with
+      //: no name of its own. The state comes first so a screen reader says it
+      //: before the sentence, and the words are the task with its markdown
+      //: marks taken off, as the card draws them.
+      box.setAttribute("aria-label", `${box.checked ? "Done" : "To do"}: ${task[2].replace(/[*_`~]|\[\[|\]\]/g, "").trim()}`);
+      //: A disabled control says why (vibecheck, "muted disabled"): the card is
+      //: a preview, and a note's tasks are ticked on its own page. The words
+      //: carry it, not the box: a disabled box swallows the tap (no click, an
+      //: 18px dead spot in a card that opens on tap), so the box lets it fall
+      //: through (`pointer-events: none`) and the tooltip cannot live on it.
+      item.title = "Open the note to tick this off";
+      item.appendChild(box);
+      renderNoteInline(item, task[2], terms);
+      element.appendChild(item);
+      buffer.push("");
+      i++;
+      continue;
+    }
+
+    //: A heading line is a span the Headings row of the ⋯ menu can scroll to
+    //: (S74); drawn as the text it always was, hashes off.
+    const heading = /^#{1,6}[ \t]+(\S.*?)(?:\s+#+)?\s*$/.exec(line);
+    if (heading) {
+      flush();
+      if (element.childNodes.length) element.append("\n");
+      renderNoteInline(element.appendChild(Object.assign(document.createElement("span"), { className: "note-heading" })), heading[1], terms);
+      buffer.push("");
+      i++;
+      continue;
+    }
+
+    buffer.push(line);
+    i++;
+  }
+  flush(); noteRowGlance(element); drawMentions(element, text);
+}
+
+//: The index nearly always names the notes the rows already matched: those are on screen, so nothing is drawn. Until this
+//: file is in, `noteEngine.ask` draws the list instead.
+noteEngine.bodyAnswered = () => {
+  const { shown } = noteEngine;
+  const corrected = noteSearchCorrectionShown;
+  const rows = libraryVisibleRows();
+  const same = shown?.length === rows.length && corrected === noteSearchCorrectionShown && rows.every((entry, i) => entry === shown[i]);
+  if (!same || $("entry-list").dataset.stale) renderEntries.again();
+};
+
+//: The board index is in. Every page of a load asks for it, so one index is looked at once: each look was a whole draw.
+//: Only a link on screen that turns out to name a board draws the list again. This file comes with the card's, so
+//: before it is in no card is drawn, and the first draw reads the index itself.
+ensureMapChipsFor.landed = (generation) => {
+  if (generation !== _entriesLoadGeneration || ensureMapChipsFor.seen === mapBoardIndexCache) return;
+  ensureMapChipsFor.seen = mapBoardIndexCache;
+  const named = (link) => resolveWikiTarget(link.dataset.wiki)?.kind === "board";
+  if ([...$("entry-list").querySelectorAll(".wiki-link")].some(named)) renderEntriesWhenShown();
+};
+
+//: **What a Notes row shows in place of a picture, a table and a code block, in one place** (the owner, 2026-12-13: a
+//: sketch and a PDF showed none, and it sat before the text on one row and after the title on another). With `li` and
+//: `entry` (the card, after every fill, which empties the text): the first picture in the text, else the first picture
+//: attachment (a sketch is one), else a glyph tile for the first file, always first in the row's text cell: the title
+//: when there is one, the text otherwise. Without them, called by `renderNoteText` for a card's own text: a block gets a
+//: one-line brief ("Table, 3 columns") before it, drawn only by the row (`.entry-md-brief`, 01-forms-settings.css).
+function noteRowGlance(content, li, entry) {
+  if (li) {
+    li.querySelector(".entry-row-thumb")?.remove();
+    const inline = content.querySelector(".thumb-wrap > img, img.entry-inline-image");
+    const files = entry.attachments || [];
+    const file = files.find((a) => a.is_image) || files[0];
+    let thumb;
+    if (inline || file?.is_image) {
+      thumb = Object.assign(document.createElement("img"), { alt: "", loading: "lazy", className: "entry-row-thumb" });
+      if (inline) thumb.src = inline.currentSrc || inline.src;
+      else attachmentObjectUrl(file).then((src) => (thumb.src = src), () => thumb.remove());
+    } else if (file) {
+      thumb = Object.assign(document.createElement("span"), { className: "entry-row-thumb is-file" });
+      thumb.setAttribute("aria-hidden", "true");
+      thumb.append(Object.assign(document.createElement("i"), { className: `ph ${attachmentIconClass(`/files/${file.id}`, file.filename)}` }));
+    } else return;
+    (li.querySelector(":scope > .entry-title") || content).prepend(thumb);
+    return;
+  }
+  if (!content.classList.contains("entry-content")) return;
+  for (const block of content.querySelectorAll(":scope > .entry-md-block")) {
+    const table = block.querySelector("table");
+    const brief = document.createElement("span");
+    brief.className = "entry-md-brief";
+    const glyph = Object.assign(document.createElement("i"), { className: `ph ph-${table ? "table" : "code"}` });
+    glyph.setAttribute("aria-hidden", "true");
+    const lines = (block.querySelector("pre")?.textContent || "").replace(/\n$/, "").split("\n").length;
+    brief.append(glyph, table ? ` Table, ${nounCount(table.rows[0]?.cells.length || 0, "column")}` : ` Code, ${nounCount(lines, "line")}`);
+    block.before(brief);
+  }
+}

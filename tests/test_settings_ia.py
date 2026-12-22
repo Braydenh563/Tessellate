@@ -92,7 +92,7 @@ PARSED = _parse()
 
 #: The decision. A group is its label and its sections, in order.
 EXPECTED_NAV = [
-    ("AI", ["models", "searchindex", "personas", "skills", "tools", "memory", "learned", "adapt", "websearch"]),
+    ("AI", ["models", "searchindex", "personas", "skills", "tools", "memory", "websearch"]),
     ("Notebook", ["preferences", "general", "templates", "data"]),
     ("Look and feel", ["appearance", "shortcuts"]),
     ("Privacy and security", ["account", "privacy"]),

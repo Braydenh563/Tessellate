@@ -150,6 +150,17 @@ def framed_note(history: list[dict] | None) -> int | None:
     return ids[0] if len(ids) == 1 and type(ids[0]) is int and not frame.get("refs") else None
 
 
+#: The acts "it" may mean the lead note of an answer that used several: the Confirm card names the note first.
+_ON_LEAD = re.compile(rf"{_LEAD}(?:delete|bin|trash|remove|get rid of|pin|unpin|tag|archive)\b", re.I)
+
+
+def _lead_note(question: str, history: list[dict] | None) -> int | None:
+    """The note the last answer led with, for "delete it" after an answer read from several notes that listed none."""
+    frame = (history[-1] or {}).get("frame") if history else None
+    ids = frame.get("note_ids") or [] if isinstance(frame, dict) and not frame.get("refs") and not frame.get("items") else []
+    return ids[0] if ids and type(ids[0]) is int and _ON_LEAD.match((question or "").strip()) else None
+
+
 def note_it(question: str, note_id: int | None, now: datetime) -> str | None:
     """The act with "it" written as "note <id>", when `question` is an act on "it"; None for a question, or
     a sentence that is an act of its own ("remember that the plumber is late")."""
@@ -175,7 +186,7 @@ def note_act(session: Session, question: str, history: list[dict] | None, attach
 
     from tessellate.ai import commands
 
-    note_id = attached[0] if len(attached or []) == 1 else None if attached else framed_note(history)
+    note_id = attached[0] if len(attached or []) == 1 else None if attached else framed_note(history) or _lead_note(question, history)
     sentence = note_it(question, note_id, now.replace(tzinfo=None))
     if sentence and attached and (commands.read(sentence, now.replace(tzinfo=None)) or {}).get("intent") == "summarise":
         #: A summary of the note attached or open is the digest's own reading, after an answer too (L228, L-chat-982):

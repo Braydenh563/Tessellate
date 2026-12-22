@@ -1,5 +1,7 @@
 // Ask answers, part 3: grounding, the evidence strip and verification panels. Shares the AnswerKit object with answer-kit.js.
 (() => {
+  let evidenceViewCount = 0;
+
   const Kit = window.AnswerKit;
 
 
@@ -27,17 +29,14 @@
     Kit.renderAnswerSupport(answerEl, support);
     //: A model's answer sends the threads of the notes it cited too (L-chat-277, decision 75); the chips filter the
     //: same Matching records column, and the row clears when the next question is asked.
-    if (support.threads?.length) ensureModule("askCompose").then(() => digestMore.threads?.(support.threads)).catch(() => {});
+    if (support?.threads?.length) ensureModule("askCompose").then(() => digestMore.threads?.(support.threads)).catch(() => {});
     // The markers go in the answer itself; the chip row below is their key.
     // Both are built from the same `sentences` and the same numbering
     // (`citationNumbers`), so they cannot disagree about which note is number 2,
     // and passing the panel's order in makes the third thing on screen agree too.
     Kit.addInlineCitations(answerEl, sentences, rawResults, orderedSources);
     target.replaceChildren();
-    if (!sentences || !sentences.length) {
-      target.classList.add("hidden");
-      return;
-    }
+    if (!sentences?.length) return noneBacked(target, rawResults, answerEl, support);
     //: Notes only: a document or recording in `rawResults` has its own table's id, and note 1 is not document 1.
     const byId = new Map((rawResults || []).filter((entry) => !Kit.isItemRow(entry)).map((entry) => [entry.id, entry]));
     const byNote = new Map(); // citeKey -> { noteId, kind, said: sentences[] }
@@ -101,6 +100,19 @@
         body.appendChild(chip);
       }
     }
+    evidenceFoot(target, sentences, rawResults, answerEl, support, numberFor);
+  }
+
+  //: Whether an answer has anything for `renderAnswerGrounding`: rows, or a model's count of none.
+  renderAnswerGrounding.due = (rows, support) => Boolean(rows.length || (support?.sentences && support.by_model !== false));
+
+  //: None of it backed is a count too: the evidence view with every sentence marked.
+  function noneBacked(target, rawResults, answerEl, support) {
+    if (support?.sentences) return evidenceFoot(target, [], rawResults, answerEl, support, new Map());
+    target.classList.add("hidden");
+  }
+
+  function evidenceFoot(target, sentences, rawResults, answerEl, support, numberFor) {
     const foot = document.createElement("div");
     foot.className = "ev-foot";
     foot.appendChild(evidenceToggle(target, sentences, rawResults, answerEl, support, numberFor));
@@ -129,7 +141,8 @@
   function evidenceToggle(target, sentences, rawResults, answerEl, support, numberFor) {
     target.parentElement?.querySelector(":scope > .answer-evidence")?.remove();
     const counted = support && Number.isInteger(support.sentences) && support.sentences > 0;
-    const label = counted
+    const none = counted && !support.supported;
+    const label = none ? "ph:list-checks None of this is from your notes" : counted
       ? `ph:list-checks ${support.supported} of ${support.sentences} from your notes`
       : "ph:list-checks Show the evidence";
     const button = smallButton(label, "Show each sentence beside the passage it came from", () => {
@@ -153,6 +166,7 @@
       button.setAttribute("aria-expanded", "true");
     });
     button.classList.add("answer-evidence-toggle");
+    button.classList.toggle("answer-evidence-zero", Boolean(none));
     button.setAttribute("aria-expanded", "false");
     return button;
   }

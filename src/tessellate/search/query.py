@@ -36,7 +36,7 @@ from tessellate.ai import recognise
 from tessellate.ai import recognise_questions
 from tessellate.core import clock
 from tessellate.core.lazyre import lazy_compile
-from tessellate.search.query_habits import IS_DERIVED, private_notice, read_shouted
+from tessellate.search.query_habits import IS_DERIVED, names_a_number, private_notice, read_shouted
 
 #: **How much of a question anything reads** (audit 1031 AI9, HR7): the one
 #: number the search, the warm, the finder routes, the next-question route and the
@@ -294,7 +294,7 @@ _OPERATOR_NAMES = {
 #: the app calls things elsewhere ("Favourites" is the pin; a file is an
 #: attachment), so the name a person reads in the app works as typed.
 IS_VALUES = ("pinned", "archived", "done", "open", "urgent", "draft", "clipped", "deleted")
-HAS_VALUES = ("file", "image", "link", "reminder", "highlight")
+HAS_VALUES = ("file", "image", "link", "reminder", "task", "highlight")
 _VALUE_ALIASES = {
     "is": {
         "favourite": "pinned", "favorite": "pinned", "favourites": "pinned", "starred": "pinned", "drafts": "draft",
@@ -303,7 +303,7 @@ _VALUE_ALIASES = {
     "has": {
         "attachment": "file", "attachments": "file", "files": "file", "images": "image",
         "picture": "image", "photo": "image", "links": "link", "reminders": "reminder",
-        "highlights": "highlight",
+        "highlights": "highlight", "tasks": "task", "todo": "task", "checkbox": "task",
     },
 }
 _KNOWN_VALUES = {"is": (*IS_VALUES, *IS_DERIVED), "has": HAS_VALUES}
@@ -380,8 +380,8 @@ def _take_groups(text: str) -> tuple[str, list[str]]:
     wanted: list[str] = []
 
     def take(match: re.Match) -> str:
-        raw = match.group(1) if match.group(1) is not None else match.group(2)
-        wanted.extend(name for name in _split_values(raw) if name not in wanted)
+        named = _split_values(match.group(2)) if match.group(2) else [match.group(1).strip()]  # a quoted comma is the name's
+        wanted.extend(name for name in named if name and name not in wanted)
         return " "
 
     return _GROUP.sub(take, text), wanted
@@ -566,18 +566,28 @@ def _read_window(remainder: str, today: date, locale: str | None, operator_dates
 _HASHTAG = lazy_compile(r"(?<!\S)#([^\W\d_][\w-]*)(?!\S)")
 
 
-def understand(question: str, now: datetime | date | None = None, locale: str | None = None) -> Understood:
+def _day_of(now: datetime | date | None) -> date:
+    return (now.date() if isinstance(now, datetime) else now) or clock.today()
+
+
+def _is_the_topic(text: str, phrase: str, quoted: list[str]) -> bool:
+    """Whether a time phrase is searched for, not read as a day of writing: "about Christmas", or words in quotes."""
+    return recognise.a_topic_phrase(text, phrase) or any(phrase.lower() in said.lower() for said in quoted)
+
+
+def understand(question: str, now: datetime | date | None = None, locale: str | None = None, dates: bool = True) -> Understood:
     """Read a question for a time range and a subject.
 
     Never raises and never returns nothing: a question it cannot read comes
     back as its own subject with no range, which is exactly what searching did
     before this existed. `locale` (a browser tag such as "en-US") orders a
     numeric date: "3/4" is 3 April, or 4 March where the month is written first.
+    `dates=False` leaves a day or month in the text as the word it is.
     """
     text = (question or "").strip()
     if not text:
         return Understood(subject="")
-    today = (now.date() if isinstance(now, datetime) else now) or clock.today()
+    today = _day_of(now)
 
     # Operators first: they carry their own dates, and a `before:2026-01-01`
     # left in the text would be read a second time by the time pass below.
@@ -590,28 +600,19 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
     remainder, filters, phrases, excluded, since, until = _parse_operators(text, today, locale)
     operator_dates = since is not None or until is not None
     kept = remainder
-    remainder, since, until, phrase, soft = _read_window(remainder, today, locale, operator_dates, since, until)
-    if phrase and recognise.a_topic_phrase(text, phrase):
-        #: "what do I know about Christmas": the holiday is what the notes
-        #: talk about, so it is searched for, not read as a day of writing.
+    remainder, since, until, phrase, soft = _read_window(remainder, today, locale, operator_dates or not dates, since, until)
+    if phrase and _is_the_topic(text, phrase, phrases):
         remainder, since, until, phrase, soft = kept, None, None, "", False
 
     subject = _strip_scaffolding(_OWN_THOUGHT.sub(" ", remainder))
-    #: **A window that has not happened yet filters nothing**: no note was
-    #: written next month, so "my running plan for next month" found no notes
-    #: while a half marathon plan sat in the notebook (1324). The subject
-    #: searches; the date stays in the question for the composer to read.
+    #: **A window that has not happened yet filters nothing** (1324): no note was written next month, so "my running
+    #: plan for next month" searches for its subject; the date stays in the question for the composer to read.
     if since is not None and since > today and not operator_dates and _has_content(subject):
         since = until = None
         phrase = ""
-    # Nothing left but filler once the date came out: the question was *only*
-    # about time. Say so, so the caller lists the range instead of ranking
-    # noise: "what did I save last week" has no subject to be similar to.
-    #
-    # An operator query is never "time only", even when it names nothing but a
-    # range: `kind:document before:2026-01-01` has a constraint to apply, and
-    # answering it with "every note in the window" would drop the one thing
-    # the person actually typed.
+    # Only filler left once the date came out: the question was *only* about time ("what did I save last week"),
+    # so the caller lists the range instead of ranking noise. An operator query is never that, even one that names
+    # nothing but a range: "every note in the window" would drop the constraint the person typed.
     time_only = since is not None and not _has_content(subject) and not _constrained(filters, without, phrases, excluded, categories + without_categories + groups, tag_count)
     return Understood(
         subject=subject if _has_content(subject) else "",
@@ -769,13 +770,12 @@ _OWN_THOUGHT = lazy_compile(
 )
 
 
-def search_terms(text: str) -> list[str]:
+def search_terms(text: str, *, numbers: bool = False) -> list[str]:
     """The words worth matching on, in the order they were typed.
 
-    Single characters and stopwords are dropped. If that leaves nothing, the
-    caller gets an empty list rather than a match against everything: an
-    all-stopword query ("how do I") has no keywords in it, and inventing some
-    from the raw words is how a search box answers with the whole notebook.
+    Single characters and stopwords are dropped, and an empty list is never a
+    match against everything. `numbers` keeps the digit of "week 2": only the
+    search asks, since the composer scores and picks sentences by these words.
     """
     #: "pull up my uni notes": the command is not a word to find ("up" is in a
     #: dozen notes); only at the start, so "look up" inside a subject stays.
@@ -787,10 +787,11 @@ def search_terms(text: str) -> list[str]:
     #: keeps its "re", which the composer's sentence lengths count (test_select_score_paths).
     words = [(m.group(), plain[m.end():m.end() + 1] == "-") for m in re.finditer(r"\w+", plain)]
     #: "Note 7" names a note by its title: the digit after "note" is a term though it is one character (L-general-469).
+    said = [word for word, _prefix in words]
     terms = [
         w
         for at, (w, prefix) in enumerate(words)
-        if (len(w) > 1 or (w.isdigit() and at and words[at - 1][0] in ("note", "notes")))
+        if (len(w) > 1 or names_a_number(said, at, STOPWORDS, numbers))
         and (w not in STOPWORDS or (prefix and w in CONTRACTION_PIECES))
     ]
     #: "what do I know about Lisbon": "about" introduces the subject and is not

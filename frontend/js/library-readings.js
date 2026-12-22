@@ -160,8 +160,10 @@ function buildFileReadingSummary(image, summary, images) {
   fullText.tabIndex = 0;
   fullText.setAttribute("role", "region");
   fullText.setAttribute("aria-label", `Text read from ${image.original_name || "this file"}`);
-  const pages = mediaReading(image).split("\f").map((part) => part.trim()).filter(Boolean);
+  //: Untrimmed: a page nobody has read is an empty part, so the marks after it keep their numbers.
+  const pages = (image.vision_ocr_text || image.ocr_text || "").split("\f").map((part) => part.trim());
   pages.forEach((pageText, index) => {
+    if (!pageText) return;
     if (pages.length > 1) {
       const mark = document.createElement("p");
       mark.className = "library-file-page-mark";
@@ -266,12 +268,13 @@ async function bulkDeleteLibraryMedia() {
     const gone = await apiJson(endpoint, { method: "DELETE" }).catch((err) =>
       toast(err.message, true)
     );
-    if (gone) kept.push(libraryMediaBinItem(image, endpoint, gone));
+    if (!gone) continue; // refused, and said so: the tile and its tick stay
+    kept.push(libraryMediaBinItem(image, endpoint, gone));
+    libraryMediaSelection.delete(mediaRowKey(image));
     const idx = libraryImagesCache.indexOf(image);
     if (idx !== -1) libraryImagesCache.splice(idx, 1);
   }
-  pushTokenUndo(rows.length === 1 ? `Deleted “${rows[0].original_name}”` : `Deleted ${rows.length} files`, kept, libraryMediaRepaint(answer.checked));
-  libraryMediaSelection.clear();
+  pushTokenUndo(rows.length === 1 ? `Deleted “${rows[0].original_name}”` : `Deleted ${nounCount(kept.length, "file")}`, kept, libraryMediaRepaint(answer.checked));
   syncLibraryMediaSelectbar();
   filterLibraryImagesGallery();
   if (answer.checked) loadEntries().catch(() => {});

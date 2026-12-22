@@ -414,4 +414,7 @@ def test_stop_in_the_activity_panel_shows_the_pages_read_so_far_at_once():
     library = frontend_text("library.js")
     assert 'addEventListener("activity-stopped"' in library
     handler = library[library.index('addEventListener("activity-stopped"') :][:900]
-    assert 'kind !== "ocr-range"' in handler and "/page-reads" in handler and "ocrShowReadPages" in handler
+    #: `ocrLoadPage` asks for the stored readings beside the page, so the pages already read are drawn.
+    assert 'kind === "ocr-range"' in handler and "ocrReadInFlight(" in handler and "ocrLoadPage(image, page)" in handler
+    load = library[library.index("async function ocrLoadPage(") :]
+    assert "ocrStoredPageReads(image" in load[: load.index("\n}\n")]

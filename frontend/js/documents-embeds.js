@@ -442,6 +442,7 @@
     if (target.kind === "block") return `${target.doc.title || ""} (a block)`;
     if (target.kind === "document") return target.doc.title || "";
     if (target.kind === "board") return target.entry.title || "";
+    if (target.kind === "person") return wikiLinkLabel(target.name);
     const entry = target.entry || {};
     const text =
       typeof notePreviewText === "function"
@@ -474,6 +475,7 @@
       openDocument(target.doc.id);
     }
     else if (target.kind === "board") openWhiteboardBoard(target.entry.id);
+    else if (target.kind === "person") openMention(target.name);
     else flashEntry(target.entry.id);
   }
 

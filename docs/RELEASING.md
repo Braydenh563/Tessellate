@@ -144,15 +144,18 @@ tag, with its description taken from `CHANGELOG.md`'s matching section.
 **3. `build-windows-installer`** (about 10 to 15 minutes, on `windows-latest`),
 after the release exists:
 
-- Installs a trimmed dependency set, deliberately **without** fastembed and
-  ONNX Runtime (about 60 MB, search by meaning). Settings, Packages treats those
-  as an optional post-install, like voice dictation; `tessellate.spec` excludes
-  them, and torch and sentence-transformers (the engine before), by name.
+- Installs a trimmed dependency set, then fastembed and ONNX Runtime from
+  `requirements/extras/semantic.txt`, and fetches the bundled models
+  (`packaging/fetch_bundled.py`) from the commits in
+  `src/tessellate/data/bundled_pins.json`. A file whose size or sha256 is not the
+  pinned one fails the build. `tessellate.spec` leaves out torch and
+  sentence-transformers (the engine before) by name.
 - Runs PyInstaller against `packaging/windows/tessellate.spec`. It is a onedir
   build: a onefile build would re-extract itself on every launch, a poor fit for
   an app meant to open like a normal desktop app.
 - **Smoke-tests the frozen app.** It starts the built executable on a scratch data
-  folder and fails the release unless the app serves its page within a minute.
+  folder and fails the release unless the app serves its page within a minute
+  and, with the Offline lock on, finds a saved note by meaning.
 - Runs Inno Setup against `packaging/windows/installer.iss` with
   `/DMyAppVersion=` the version in `src/tessellate/__init__.py`; it refuses a
   `TESSELLATE_VERSION` (the tag) that differs.
@@ -193,6 +196,41 @@ not as something you `pip install`; the reason is in the comment at the top of
    real profile, which is the step that is still "should work" rather than
    "verified". It is worth closing on the first release after any packaging
    change.
+
+## The bundled models
+
+`src/tessellate/data/bundled_pins.json` names the search model, the speech model
+and the ONNX Runtime and fastembed versions the installers carry, with each
+file's commit, size, sha256 and licence.
+
+`.github/workflows/model-pins.yml` looks upstream every Tuesday, and when you run
+it from the Actions tab. When something is newer it fetches it, runs the quality
+tests on the new files beside the old, and opens a pull request only if they pass.
+Merging it is your decision and does two things: the next installer carries the new
+files, and Check for a newer version in Settings, Packages offers the model to
+people who press it (the app reads the pins file on `main`).
+
+- **It needs one setting**: Settings, Actions, General, "Allow GitHub Actions to
+  create and approve pull requests".
+- **The other checks don't start by themselves** on a pull request a workflow
+  opened. Close it and reopen it to run them.
+- **ONNX Runtime and fastembed wait 30 days** after a release, like every
+  dependency. Running the workflow by hand with `skip_wait` proposes one sooner. A
+  model is proposed at once.
+- **A newer model of the same family** (a BGE Small v2) is named in the pull
+  request, never switched to: another model means indexing every note again.
+- **A red run** means something only a person can settle, such as a changed licence
+  or a file that moved. The run's summary names it.
+- **If a newer model needs newer code**, raise `format` in the pins file and
+  `PINS_FORMAT` in `core/bundled_updates.py` together. An app that knows only the
+  older format then offers an app update in place of a model it could not run.
+
+- **Old against new.** The files pinned now are measured with the engine pinned now
+  (`tests/_bundled_evals.py` writes the answers to a file), then the new engine is
+  installed and compared with that file.
+
+To try the quality tests by hand, see the top of
+`tests/test_bundled_model_evals_2907.py`.
 
 ## If something goes wrong
 

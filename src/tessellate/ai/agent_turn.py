@@ -12,30 +12,25 @@ import logging
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from urllib.parse import urlsplit
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import context, fence, followup_context, librarian, memory, tools, toolwords
+from tessellate.ai import context, fence, followup_context, librarian, memory, tools, toolwords, turn_claims
+from tessellate.ai.agent_card import _TurnCard
 from tessellate.ai.agent_policy import (
     SETTLE_NUDGE,
     TURN_ROW_WRAP_UP,
     WRAP_UP_NUDGE,
     _check_sources,
-    _TurnCard,
-    _OUTBOUND_TOOLS,
     _WRITE_TOOLS,
     AGENT_GROUNDING,
     FOCUS_NOTE,
     SMALL_WINDOW_TOKENS,
     SizeTier,
     claims_a_write,
-    _bare_host,
-    _page_key,
     size_tier,
     unsupported_claims,
-    waiting_claims,
     tools_guide,
 )
 from tessellate.ai.model_manager import ModelManager
@@ -108,8 +103,11 @@ def _notes_section(notes: list[dict], budget: "context.ContextBudget | None", na
     `named` holds the ids the last answer already named on a follow-up that needs no new retrieval; those go in short (L-chat-825)."""
     named = named or set()
 
+    most = context.attached_limit(notes, budget.notes_chars if budget else 0, librarian.MAX_NOTE_CHARS)
+
     def render(note: dict) -> str:
-        return librarian.note_for_prompt(note, followup_context.NAMED_NOTE_CHARS) if note.get("id") in named else librarian.note_for_prompt(note)
+        short = followup_context.NAMED_NOTE_CHARS if note.get("id") in named else librarian.MAX_NOTE_CHARS
+        return librarian.sent_note(note, most if note.get("attached") else short)
 
     dropped_notes = 0
     if budget is not None:
@@ -783,6 +781,8 @@ class _TurnState:
     parked: dict[str, int] = field(default_factory=dict)
     #: Each parked card's sentence, for "Waiting for you to allow: ..." (L-chat-511).
     waiting_labels: list[str] = field(default_factory=list)
+    #: What the model said before each call or nudge: an answer that is replaced keeps it (`turn_claims`).
+    prose: list[str] = field(default_factory=list)
     #: Signatures of the cards already waiting this turn: the same call again reuses its card (L-chat-360).
     waiting_calls: set = field(default_factory=set)
     #: Has this turn read something from outside the notebook (a page, a
@@ -802,15 +802,17 @@ class _TurnState:
     #: Calls this round that a retry cannot turn into progress: a repeat, or a
     #: tool the turn may not use. Reset with `progressed`.
     dead_ends: int = 0
-    #: This turn's round, from 1, for the tool rows (`_labelled`).
+    #: This turn's round, from 1, for the tool rows (`agent_card.logged`).
     round: int = 0
     #: SEC-02: the sites the person named, and the exact addresses this
-    #: turn's searches returned (`_cleared_page`).
+    #: turn's searches returned (`agent_outbound.cleared_page`).
     named_hosts: set[str] = field(default_factory=set)
     result_pages: set[str] = field(default_factory=set)
     #: E66: the question, and the registry's card for every note an "all"
     #: delete names (worked out at the first delete; {} when there is none).
     asked: str = ""
+    #: What the person typed in the chat's earlier turns: their own words too (`agent_outbound.carried`).
+    earlier: tuple[str, ...] = ()
     #: The person's own typed message, trimmed: the confirm card's "Because you asked" quotes this and
     #: nothing built for the model. Empty for a skill step or a background pass, whose card says nothing.
     why: str = ""
@@ -887,26 +889,6 @@ def _fit_result(result: dict, name: str, room: int) -> str | None:
     return None
 
 
-def _prefetch_outbound(calls: list[dict]) -> None:
-    """Fetch a round's web reads side by side, before they run one by one.
-
-    **Parallel independent tool calls** (INBOX 527). A model that asks for
-    three pages in one reply waited for them in series: three network
-    round trips, each seconds, where the tool calls themselves are
-    milliseconds. The calls still run in order through `_dispatch_call`,
-    every guard and the session untouched; this only warms the in-process
-    caches `websearch` already keeps, from threads that touch no database.
-    Only for a round chosen before anything outside was read (the caller
-    checks), so no page can start a fetch, and only when web access is on.
-    """
-    wanted = [
-        c for c in calls if c.get("name") in _OUTBOUND_TOOLS and not c.get("invalid_arguments")
-    ]
-    if len(wanted) < 2:
-        return
-    tools.prefetch_web([(c["name"], c.get("arguments") or {}) for c in wanted])
-
-
 #: An instruction to change the notebook, said as one: "Make a note: ...",
 #: "Remind me ...", "Pin my ...". A question ("can you pin it?") is not one.
 _IMPERATIVE = re.compile(
@@ -931,8 +913,8 @@ def _requires_a_call(question: str, plan: "_TurnPlan") -> bool:
     text = (question or "").strip()
     if plan.permitted is not None or not text:
         return False
-    #: Asked for the web outright, even as a question: the same 1.5B answered from memory (L-chat-826).
-    if toolwords.asks_web(text) and any(t["function"]["name"] == "web_search" for t in plan.offered):
+    #: A web ask (L-chat-826) or a named move (L-chat-1904), even as a question: both were answered in prose.
+    if toolwords.named_tools(text) & {t["function"]["name"] for t in plan.offered}:
         return True
     if text.endswith("?") or not _IMPERATIVE.match(text):
         return False
@@ -993,8 +975,8 @@ def _names_an_existing_category(session: Session, question: str) -> bool:
 
 def _forced_round_keep(question: str, session: Session | None) -> set[str]:
     """The tool names a forced first round keeps: the writes and the finders, less what the request makes wrong."""
-    if toolwords.asks_web(question):  # a web ask's forced round is the search, nothing else to reach for
-        return {"web_search", "read_url"}
+    if only := toolwords.named_tools(question):  # the search or the named move, nothing else to reach for
+        return only
     keep = _WRITE_TOOLS | _LOCATING_TOOLS
     #: "Put 'buy stamps' in my shopping note" names a note that exists:
     #: forced, the 3B made a new one instead (2 of 2). The edit and the
@@ -1093,11 +1075,6 @@ def _whole_card(session: Session, asked: str, now) -> dict:  # noqa: ANN001
 CLAIMED_ACT_LINE = "That is not done yet. Confirm the card below and it will be."
 
 
-def waiting_line(state: _TurnState) -> str:
-    """What a turn says while its cards wait (L-chat-511), naming each change."""
-    return f"Waiting for you to allow: {'; '.join(state.waiting_labels) or 'the change on the card below'}."
-
-
 def unrun_act_events(session: Session, state: _TurnState, called_any: bool, answer: str, now) -> list[dict]:  # noqa: ANN001
     """**An act sentence the model did not run is the act's own card** (L114, qwen2.5-1.5b: "Make a
     board called Launch" answered "I've created a new board" with no call; "Make a mind map of Trips"
@@ -1122,9 +1099,9 @@ def exact_act_instead(session: Session, state: _TurnState, name: str, now) -> tu
     card** (L-chat-274, 1.5B: "Make a board called Launch" called add_board_shape, a frame, and its own
     card was parked; the registry reads create_mindmap kind board). A call whose tool is a step of that
     card keeps its own card; any other write call waits on the registry's, once. `now` is the plan clock."""
-    from tessellate.ai import act_registry
+    from tessellate.ai import act_registry, two_acts
 
-    if not state.asked or act_registry.proposer is None:
+    if act_registry.proposer is None or not two_acts.one_act(state.asked):
         return None
     if state.act_card is None:
         card = {}
@@ -1169,19 +1146,6 @@ def all_it_names(session: Session, state: _TurnState, name: str, arguments: dict
     return AWAITING_CONFIRMATION, [whole["card"]]
 
 
-def _cleared_page(state: _TurnState, name: str, arguments: dict) -> bool:
-    """Whether a `read_url` or `browser_open` in a tainted turn opens without a card."""
-    if name not in ("read_url", "browser_open"):
-        return False
-    page = _page_key(str(arguments.get("url") or ""))
-    if page is None:
-        return False
-    if page in state.result_pages:
-        return True
-    host = _bare_host(urlsplit("https://" + page).hostname or "")
-    return host in state.named_hosts
-
-
 # --- the end of a turn's rounds (moved from agent.py, which is at its line cap) ---
 
 
@@ -1215,9 +1179,9 @@ def _wrap_up_round(
     if card.drawn:
         yield from card.end_round(TURN_ROW_WRAP_UP)
     yield from _check_sources(wrapped, state.messages, show_plan)
-    if waiting_claims(wrapped, set(state.parked)):
-        yield {"type": "answer_final", "text": waiting_line(state)}
-        return waiting_line(state)
+    if waiting := turn_claims.waiting_answer(state, wrapped):
+        yield {"type": "answer_final", "text": waiting}
+        return waiting
     unsupported = unsupported_claims(wrapped, state.ran_writes | state.implied)
     if unsupported:
         yield {
@@ -1228,17 +1192,18 @@ def _wrap_up_round(
 
 
 def settle_round(state: "_TurnState", loop, calls: list[dict]) -> None:  # noqa: ANN001
-    """**A skill step that has what it came for answers** (owner's eval,
-    2026-11-29). Three get_note steps over two or three notes ran out of
-    rounds (Auto-tag, Link related, Summarise my week): the reads worked, then
-    a 3B kept reaching for the next step's tool (refused, not offered) or
-    repeating a read, none of which buys a round. After a round of only such
-    calls, once a call has worked, the tools are withdrawn so the next round
-    is the answer, and a limit reached that way is `stuck`, not cut off. An
-    argument error is not a dead end: its retry can still work."""
-    if not (loop.settle and state.done_calls) or state.progressed:
+    """**A turn that has what it came for answers** (owner's eval, 2026-11-29: a 3B kept reaching for the next
+    step's tool or repeating a read, and three get_note skill steps ran out of rounds). After a round of only
+    refused or repeated calls, once a call has worked, the tools are withdrawn so the next round is the answer,
+    and a limit reached that way is `stuck`, not cut off. An argument error is not a dead end: its retry can work.
+
+    An ordinary turn too (audit 2026-12-22): the same `list_notes` ran seven rounds to "I stopped after 7
+    rounds". One such round is enough for a question; an act gets a second, its write may still come."""
+    if state.progressed or not calls or not state.done_calls or state.dead_ends < len(calls):
+        loop.dead_rounds = 0
         return
-    if not calls or state.dead_ends < len(calls):
+    loop.dead_rounds += 1
+    if not loop.settle and loop.dead_rounds < 1 + toolwords.asks_change(state.asked):
         return
     loop.stuck = True
     if state.offered:
@@ -1246,7 +1211,7 @@ def settle_round(state: "_TurnState", loop, calls: list[dict]) -> None:  # noqa:
         state.messages.append({"role": "user", "content": SETTLE_NUDGE})
 
 
-def stuck_answer(ollama, agent_model: str, mode, state: "_TurnState", card: _TurnCard, show_plan: bool, limit: dict):  # noqa: ANN001
+def stuck_answer(ollama, agent_model: str, mode, state: "_TurnState", card: _TurnCard, show_plan: bool, limit: dict | None):  # noqa: ANN001
     """**Stopped, not cut off** (`settle_round`): the last round was only
     repeats and refused calls after one that worked, so the step gets its
     answer round, and if it answers the runner judges it by its contract
@@ -1255,6 +1220,6 @@ def stuck_answer(ollama, agent_model: str, mode, state: "_TurnState", card: _Tur
     if state.messages[-1].get("content") == SETTLE_NUDGE:
         state.messages.pop()
     wrapped = yield from _wrap_up_round(ollama, agent_model, mode, state, card, show_plan)
-    if wrapped.strip():
+    if wrapped.strip() and limit:  # an ordinary turn that answered has nothing to continue
         yield {**limit, "stuck": True}
     return bool(wrapped.strip())

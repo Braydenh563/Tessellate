@@ -7,6 +7,7 @@ still loading, the timer firing, then the scripts finishing.
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -49,4 +50,6 @@ def test_the_warm_timer_waits_for_lazy_entries_to_load() -> None:
 
     out = json.loads(run.stdout)
     assert out["before"] == 0 and out["errors"] == []
-    assert out["after"] == 10
+    # Every module the timer names, however many it names: the list grows, the order of loading must not.
+    named = re.search(r"whenScriptsLoaded\(\)\.then\(\(\) => setTimeout\(\(\) => \[([^\]]*)\]", SRC).group(1)
+    assert out["after"] == named.count(",") + 1 >= 10

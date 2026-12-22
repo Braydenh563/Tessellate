@@ -96,7 +96,8 @@ def test_the_hover_strokes_only_the_lines_of_the_notes_it_lights_in_map_order():
         "console.log(JSON.stringify(gcOverEdges({ edges, overCentres: new Map([['d', 1]]), edgeIndex: null }).map((e) => edges.indexOf(e))));"
     )
     assert s2 == [1]
-    assert "over && !s.searchOver ? gcOverEdges(s) : s.edges" in JS
+    assert "if (over && !s.searchOver) return gcOverEdges(s);" in JS  # `gcEdgeList`, which `gcDrawEdges` walks
+    assert "for (const edge of gcEdgeList(f)) {" in JS
 
 
 def test_a_layer_at_its_own_scale_is_placed_by_an_offset_not_a_source_rectangle():

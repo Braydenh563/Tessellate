@@ -475,7 +475,7 @@ map's notes, each caller keeping the pairs inside its own set.
 no longer builds an index at all, and reads its notes and links as column
 rows instead of 15,000 ORM objects (the space is in the fingerprint now too).
 
-**Measured at 5,000 notes** (`scratchpad/kg1005_graph_bench.sh`, in process,
+**Measured at 5,000 notes** (in process,
 10,000 links, two tags a note, the box shared with seven other agents, so the
 numbers are relative; before and after alternated twice on one notebook):
 warm `/graph` p50 3,273 to 4,127 ms before, 720 to 1,017 ms after; cold 6.9 to
@@ -624,6 +624,16 @@ Brief, 2026-12-20 (L-graph-131, built in the same commit; the owner: one dot in 
 ## Decision made, 2026-10-26: a landscape map is laid out landscape, a hub's lines are rays
 
 INBOX 1400 and 1306, measured with `gm.js` (numbers in `graph-1026.md` (git history)). The 430 rule shaped portrait only, so a 1440x900 map came out 0.49 of the canvas wide and 0.80 tall. Now the y pull rises and the x pull falls by one root (`landscapePull`, graph-worker.js, capped at 3), so the cloud keeps its size and takes the canvas's shape. A hub (`gcHubSpokeMin`: three times the mean degree, at least 8) draws its lines straight, and a line from it to another category at 0.55 of the quiet bridge until pointed at. The node panel's foot is worded at every width (Open, Focus, Pin, Link, then the ⋯), replacing Phase 6's nine bare icons.
+
+## Decision made, 2026-12-22: the map at rest is quiet, and a bare dot is not a fault
+
+The owner, on 42 notes: "my graph looks really busy again". The 0.3.31 rule and INBOX 693 (hubs by default, no name over
+a dot or a line) were undone by commit 73885544, which named every dot on a map of 100 notes or fewer after an audit read
+bare dots as a fault. Decided: at rest at most two notes in five are named, each beside its own dot and clear of every line
+and dot; **no leader lines**; no boxes (Label backgrounds stays as a switch, and over a phone's crowd or a tree's lines the
+plate stays); the settled cloud is drawn out to the free canvas's shape; the key is one row. Zoom, hover, focus, search and
+Text fade name the rest. An audit that reports a bare dot is answered here. Held by `tests/test_graph_calm_1222.py` and
+`scratchpad/ui-sweeps/graphcalm.js`.
 
 ## Placed from INBOX, 2026-10-31
 

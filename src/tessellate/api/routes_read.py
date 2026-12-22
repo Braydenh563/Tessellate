@@ -176,7 +176,9 @@ def near_rows(req: NearRequest) -> dict:
     if not ready:
         return {"available": False, "near": []}
     texts = [text[:300] for text in req.texts]
-    return {"available": True, "near": meaning.near(req.q, texts, embeddings.embed_many)}
+    more = meaning.learn_rows(texts, embeddings.embed_many)
+    #: Rows still unread: the box asks again rather than one request holding a worker for seconds.
+    return {"available": True, "near": [] if more else meaning.near(req.q, texts, embeddings.embed_many), "more": more}
 
 
 @router.get("/read/acts")

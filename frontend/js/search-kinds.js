@@ -115,7 +115,7 @@
       snippet,
       own
         .slice(0, 200)
-        .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")
+        .replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1")
         .replace(/(^|\s)#{1,6}\s+/g, "$1")
         .replace(/(^|\s)>\s+/g, "$1"),
       null,
@@ -124,7 +124,59 @@
     return snippet;
   }
 
-  finderState.kinds = { snippetLine, thumb, kindWord, openChat, openSnippet, openView, kindOffer, dragKey, openUpload };
+  //: Nothing matched: the words typed can be the thing itself, as the [[ list offers. Not for a filter (`tag:x`, `>`).
+  function makeOffer(box, query) {
+    const wanted = query.replace(/["\u201c\u201d]/g, "").trim();
+    if (!wanted || wanted.length > 120 || /^[#>]|\b[a-z]+:/i.test(wanted)) return;
+    const make = smallButton("ph:plus Create note", `Start a note called \u201c${wanted}\u201d`, async () => {
+      const made = await offerToCreateWikiTarget.make("note", wanted);
+      if (!made) return;
+      closeFinder();
+      flashEntry(made.id);
+    });
+    make.classList.add("finder-nothing-make");
+    box.append(make);
+  }
+
+  finderState.kinds = { snippetLine, thumb, kindWord, openChat, openSnippet, openView, kindOffer, dragKey, openUpload, makeOffer };
+})();
+
+(() => {
+  //: **A chip counts what this search found, not what the index holds.** `body.counts` is the index's size per kind (the
+  //: route says so), and beside "3 results" a chip reading "Notes 46" was read as 46 matches. Counted from an unfiltered
+  //: page of hits. A kind the index holds none of stays a zero either way.
+  let counted = {};
+  function tally(query, body) {
+    if (!body) return;
+    const hits = body.hits || [];
+    //: Past the first page the route counts every kind the search reaches (`found`), so a kind's chip is not capped at one page (L-chat-1605).
+    const found = hits.length && !body.more ? {} : { ...(body.found || {}) };
+    if (!body.more) for (const hit of hits) found[hit.kind] = (found[hit.kind] || 0) + 1;
+    //: Actions are matched here, so their count is exact: the row ranks and shows it like any other kind's.
+    found.action = finderActions(query).length;
+    for (const [kind, total] of Object.entries(body.counts || {})) {
+      if (!total) found[kind] = 0;
+    }
+    finderCounts = found;
+    counted = { query, found };
+  }
+
+  //: Words typed while a kind is chosen are counted over every kind too: the chips kept the last unfiltered search's
+  //: numbers, so ten notes were listed under "Notes 0" and More greyed kinds that matched.
+  function wholeFor(query, kindParam, url) {
+    return kindParam && !(counted.query === query && counted.found === finderCounts) ? apiJson(url, { silent: true }).catch(() => null) : null;
+  }
+
+  //: A kind another page asked for (the editor's Ctrl+Shift+F, "find ..." in the palette) is that opening's own: the next
+  //: plain one searches everything again. A chip the person pressed stays pressed.
+  let lent = false;
+  function openKind(asked) {
+    const was = lent;
+    lent = Boolean(asked);
+    return asked ?? (was ? "" : finderKind);
+  }
+
+  Object.assign(finderState.kinds, { tally, wholeFor, openKind, picked: () => { lent = false; } });
 })();
 // search-filters.js: Find anything's kind row (L-chat-724), out of search.js (the 800-line bar, LEDGER L624).
 // One row that never wraps and never scrolls: Everything, then the kinds this query found, most first with the count on
@@ -150,6 +202,7 @@
 
   function pick(key) {
     finderKind = finderKind === key ? "" : key;
+    finderState.kinds.picked();
     if (finderKind) noteUse(finderKind);
     finderSearch();
   }
@@ -269,7 +322,7 @@
     if (!bar.dataset.watched) {
       bar.dataset.watched = "1";
       //: The row's own width is what decides how many fit (the dialog's, less Sort), so a resize re-fits it.
-      observeSize(bar, () => render(), true);
+      observeSize(bar, { write: render }, true);
     }
   }
 

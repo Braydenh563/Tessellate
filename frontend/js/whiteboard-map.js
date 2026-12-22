@@ -1094,7 +1094,7 @@ function wbOutlineFocus(node, { caret = null, select = false } = {}) {
 //: inline drawing, the one a rename on the canvas ends with.
 function wbOutlineMirror(node, text) {
   const el = wbInstances.query(`.wb-object[data-id="${node.id}"] .wb-map-text`);
-  if (el && el !== document.activeElement) wbMapInlineText(el, text);
+  if (el && el !== document.activeElement) (wbMapInlineText(el, text), wbTextLinks(el));
 }
 
 //: The rename's save, as the canvas makes it: one Undo step for a real
@@ -1207,6 +1207,9 @@ onSurface("board", () => {
     if (row && row._node.kind === "topic" && wbOutlineEditing(row)) wbOutlineMirror(row._node, event.target.value);
   });
 
+  //: An input always matches `:focus-visible`, so a click wore the keyboard's ring; the stylesheet drops it by this class.
+  document.getElementById("wb-outline-tree")?.addEventListener("pointerdown", (event) => event.currentTarget.classList.add("by-pointer"));
+
   document.getElementById("wb-outline-tree")?.addEventListener("dblclick", (event) => {
     const row = event.target.closest(".wb-outline-row");
     if (row && event.target.matches(".wb-outline-text")) wbOutlineEdit(row);
@@ -1232,6 +1235,7 @@ onSurface("board", () => {
   });
 
   document.getElementById("wb-outline-tree")?.addEventListener("keydown", (event) => {
+    event.currentTarget.classList.remove("by-pointer");
     const field = event.target;
     const row = field.closest?.(".wb-outline-row");
     if (!row || event.ctrlKey || event.metaKey || event.altKey) return;

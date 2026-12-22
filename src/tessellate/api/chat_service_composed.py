@@ -9,12 +9,12 @@ import sys
 import logging
 
 
-from tessellate.ai import composer_money, composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, persona_answer, persona_jobs, persona_vary, realise
+from tessellate.ai import composer_money, composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_extra, composer_suggest, composer_tone, composer_web, personal
+from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, persona_answer, persona_jobs, persona_vary, realise, said_where
 from tessellate.ai import (
     validate,
 )
-from tessellate.api import chat_chips, chat_items, chat_recent, chat_pick, chat_service_walk, chat_web
+from tessellate.api import chat_chips, chat_items, chat_nearest, chat_people, chat_recent, chat_pick, chat_service_walk, chat_web
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.core.config import user_now
@@ -77,9 +77,9 @@ def _earlier_rows(question: str, current: list, today) -> list:  # noqa: ANN001
     """The grounding rows an earlier question's answer would have: the ones
     that answer wrote when it is remembered, else the question answered again."""
     key = _rows_key(question, current, today)
-    if key in _ROWS_KEPT:
-        _ROWS_KEPT.move_to_end(key)
-        return _ROWS_KEPT[key]
+    held = _ROWS_KEPT.get(key)
+    if held is not None:
+        return held
     try:
         result = composer_digest.answer(question, current, today=today, voice=_cs()._answer_voice()) or composer.compose(
             question, current, today=today, voice=_composer_voice(), style=_composer_style(), now=user_now(deps.get_config()).replace(tzinfo=None)
@@ -94,7 +94,8 @@ def _earlier_rows(question: str, current: list, today) -> list:  # noqa: ANN001
 def _compose_for(req: _StreamRequest, prepared: dict, follow, current: list, today) -> dict:  # noqa: ANN001
     """The composed answer; with a model running it picks among numbered readings (decision 45)."""
     one = lambda pool: _compose_over(req, prepared, follow, pool, today)  # noqa: E731
-    return chat_pick.settle(req, one(current), current, one)
+    #: The draft shown while the model wakes asks it nothing.
+    return one(current) if prepared.get("drafting") else chat_pick.settle(req, one(current), current, one)
 
 
 def _compose_over(req: _StreamRequest, prepared: dict, follow, current: list, today) -> dict:  # noqa: ANN001
@@ -140,6 +141,14 @@ def _path_walk(req: _StreamRequest, current: list, today) -> dict | None:  # noq
 
 
 def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
+    """`_answered` with everybody known by every name they go by: "when is Gen's birthday" is Genevieve's note."""
+    from tessellate.ai import composer_extra  # its front door (tests/test_composer_boundary.py)
+
+    with composer_extra.composer_aliases.called(chat_people.groups(req.session, prepared.get("notes") or [])):
+        return _answered(req, prepared)
+
+
+def _answered(req: _StreamRequest, prepared: dict) -> tuple:
     """The composer's result with the follow-on it answered, the notes it read
     and the older ones those replaced."""
     follow = prepared.get("follow_on")
@@ -243,13 +252,17 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     result, follow, current, older = _composed_result(req, prepared)
     if (howto := _app_howto_events(req, result, follow)) is not None:
         return howto
+    result = chat_nearest.off_subject(req, result, follow, composer._words)
     said_none, missed = _said_none_or_missed(result)
+    if (nearest := chat_nearest.instead_of_a_miss(req, result, follow, missed, composer._words)) is not None:
+        return nearest
     if missed:
         redirected = _missed_events(req, follow, ollama_running, result)
         if redirected is not None:
             #: A question back is no answer from the notes searched: no "Sources: 1 note" under it (lane DT).
             return redirected if redirected[0].get("type") == "meta" else [*chat_web.nothing_found_meta(prepared), *redirected]
     text, asks = _composed_text(req, prepared, result, follow, missed=missed, said_none=said_none)
+    text = chat_nearest.with_verdict(req, text, result, follow, composer._words)
     text = _with_older(text, _older_dates(req, current, result, older), result)
     text = _changed_line(req, text, current, result)
     text = _with_words_only(text, prepared, result, req.session)
@@ -342,6 +355,7 @@ def _app_howto_events(req: _StreamRequest, result: dict, follow) -> list | None:
     """A request for one of the app's tools or processes ("run the skill", "walk me through
     backing up") is the Guide's steps and a button that opens or runs it, not the notes that
     share its words (`app_howto`, the owner 2026-12-07). A help answer is already the app's."""
+    follow = follow and not app_howto.standalone(req.question or "")
     howto = None if follow or result.get("shape") == "help" else app_howto.answer(req.question or "")
     #: A note that says every word asked answers it, not the Guide (L-chat-480).
     if howto is None or app_howto.notes_say(req.question or "", [*_cited_titles(req.session, result), *(str(r.get("sentence") or "") for r in result.get("grounding") or ())]):
@@ -425,11 +439,16 @@ def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -
     return f"{out}\n\n{extra}" if extra else out
 
 
+def _about_the_world(question: str) -> bool:
+    """A question for the web, never one that names a day still to come: that is the person's calendar (audit 1222 c1)."""
+    return personal.general(question) and not composer_extra.composer_plan.on_a_day_ahead(question, user_now(deps.get_config()).date())
+
+
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001
     """"what's the capital of France" found nothing: the world, said so, not "nothing about capital". "What is this" is the open note (audit 1031 C11); a help answer is the app's own (L-chat-182)."""
     #: "which came first" under three words after a framed answer leans on it, never the world (L-chat-479).
     framed = len((req.question or "").split()) < 4 and any(isinstance((t or {}).get("frame"), dict) for t in (req.history or [])[-2:])
-    world = missed and not follow and not framed and result.get("shape") != "help" and personal.general(req.question or "") and not composer_digest_sentences.about_this(req.question or "")
+    world = missed and not follow and not framed and result.get("shape") != "help" and _about_the_world(req.question or "") and not composer_digest_sentences.about_this(req.question or "")
     return personal.general_reply(_web_allowed(req), web_pref=_web_pref_on(), by_choice=req.body.answer_from == "notes" and req.ollama.is_running()) if world else ""
 
 
@@ -459,12 +478,17 @@ def _missed_events(req: _StreamRequest, follow, ollama_running: bool, result: di
     message nothing placed), or turn to the web when it is on and was asked
     for or the question is about the world; None leaves the composer's own words."""
     if not follow and not ollama_running and not req.images_raw:
-        asked = _asked_back_events(req, result)
+        asked = _to_do_events(req) or _asked_back_events(req, result)
         if asked is not None:
             return asked
     if ollama_running or not _web_allowed(req):
         return None
     return _web_events_or_down(req, follow.question if follow else req.question) if follow or composer_unplaced.worthy(req.question or "") else None
+
+
+def _to_do_events(req: _StreamRequest) -> list | None:
+    """"I need to call the plumber tomorrow": how to be reminded; the page draws its chip in Chat only."""
+    return said_where.to_do(req.question or "", user_now(deps.get_config()), not req.body.notes_only)
 
 
 def _asked_back_events(req: _StreamRequest, result: dict) -> list | None:

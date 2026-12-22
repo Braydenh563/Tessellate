@@ -12,7 +12,7 @@ import re
 
 from dataclasses import dataclass
 
-from tessellate.ai import composer_calendar
+from tessellate.ai import act_synonyms, composer_calendar
 from tessellate.core.lazyre import lazy_compile
 
 #: The act runner's `propose` (acts.py), set when acts.py is imported: the
@@ -54,6 +54,13 @@ SETTING_NAMES = (
     ("personas", r"(?:using )?(?:the )?personas?(?: voices?)?"),
     ("night", r"(?:night (?:run|shift|pass|job|work)|nightly (?:run|pass)|autonomous (?:optimi[sz]ation|tasks))"),
 )
+#: `app_howto.standalone` ("how do I make a mind map" names its own process), set when app_howto is imported (Chat's
+#: route does), for the composer's lists, which then leave the question to the Guide (L-chat-1907).
+def standalone_howto(question):  # noqa: ANN001, ARG001
+    """Replaced by `app_howto.standalone` when that module is imported."""
+    return False
+
+
 #: Any setting's name, for a reader elsewhere that must not take "turn off spell check" for a phone's verb (`composer_ood`).
 #: Settings `setting_asks` reads (web search is a server pref with its own card), so "turn off web search" is not a phone verb either.
 SETTING_WORDS = "|".join([*(pattern for _key, pattern in SETTING_NAMES), r"web ?search(?:ing)?"])
@@ -249,6 +256,10 @@ _ACTS = (
         "add a contact called Sarah Lee, phone 0412 555 019", ("name",), "edit_contacts"),
     Act("contact_log", "log", "log a call with a contact", "Names a contact and what happened (a call, meeting or message); the line is logged on them after you confirm, and Undo takes it off.",
         "log a call with Sarah Lee: asked about the lease", ("contact", "text"), "edit_contacts"),
+    Act("contact_nickname", "nickname", "give a person a nickname", "Names a person and another name they go by; it counts for them everywhere after you confirm, and Undo takes it off.",
+        "call Genevieve Gen", ("contact", "name"), "edit_contacts"),
+    Act("contact_unnickname", "nickname", "take a nickname off", "Names a person and one of their other names; it is taken off after you confirm, and Undo puts it back.",
+        "stop calling Genevieve Gen", ("contact", "name"), "edit_contacts"),
     Act("make_template", "create", "make a template", "Say its name and its sections; it is saved after you confirm, new notes can start from it, and Undo removes it.",
         "make a template called Lab report with sections Aim, Method and Results", ("name",), "drop_template"),
     Act("template_section", "change", "change a template", "Names a saved template and a section to add or remove; it changes after you confirm, and Undo puts the template back.",
@@ -328,7 +339,7 @@ TOOL_ACTS: dict[str, tuple[str, ...] | str] = {
     "delete_document": ("delete_document",), "delete_note": ("delete",), "delete_skill": ("delete_skill",),
     "delete_tag": ("delete_tag",), "edit_board_item": ("board_words",),
     "edit_chats": ("chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder"),
-    "edit_contacts": ("contact_add", "contact_log"),
+    "edit_contacts": ("contact_add", "contact_log", "contact_nickname", "contact_unnickname"),
     "edit_document": ("doc_append", "doc_replace"), "edit_goals": ("make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "goal_rename", "reminder"),
     #: A checklist line ticked or unticked from words (L-general-1007); adding and parking are the agent's.
     "edit_tasks": ("complete", "uncomplete"), "edit_note": ("edit_text", "fact_edit", "append", "rename", "to_reminders"),
@@ -397,6 +408,11 @@ def app_verb(text: str) -> str | None:
     return "clear" if composer_calendar.bulk(text) else None
 
 
+def schedules(text: str) -> bool:
+    """Whether the sentence puts one thing in the calendar ("schedule lunch with Priya on Thursday at 1pm")."""
+    return act_synonyms.restate(text).startswith("add an event ")
+
+
 def app_verb_line(verb: str) -> str:
     """Where an app verb is done, in one line."""
     if verb == "clear":
@@ -406,7 +422,7 @@ def app_verb_line(verb: str) -> str:
     where = {
         "restore": "open the Bin, or the Archive, and use Restore on the note",
         "split": "open the note and use Split in its menu",
-        "merge": "select the notes in the Notes tab and use Merge",
+        "merge": "use Tidy in Notes, Near-duplicate notes, which merges notes that say much the same",
     }.get(verb, "open the note and use its menu")
     return f"I do not {verb} notes from here: that is done in the app. To do it, {where}."
 
@@ -483,7 +499,7 @@ ACT_TOOLS: dict[str, str] = {
     "delete_document": "delete_document", "delete_skill": "delete_skill", "board_card": "add_whiteboard_card", "make_map": "map_from_note", "remember": "save_user_preference", "counter": "create_note",
     "board_shape": "add_board_shape", "board_library": "place_library_item", "board_link": "add_whiteboard_link", "board_move": "move_board_item", "board_words": "edit_board_item", "board_remove": "delete_board_item", "board_restore": "restore_board_item", "map_node": "add_map_node", "map_link": "link_map_nodes",
     "make_diagram": "generate_diagram", "make_document": "create_document", "make_skill": "save_skill", "check_learned": "check_learned",
-    "chat_sort": "edit_chats", "chat_group": "edit_chats", "chat_rename": "edit_chats", "chat_pin": "edit_chats", "chat_folder": "edit_chats", "contact_add": "edit_contacts", "contact_log": "edit_contacts",
+    "chat_sort": "edit_chats", "chat_group": "edit_chats", "chat_rename": "edit_chats", "chat_pin": "edit_chats", "chat_folder": "edit_chats", "contact_add": "edit_contacts", "contact_log": "edit_contacts", "contact_nickname": "edit_contacts", "contact_unnickname": "edit_contacts",
     "delete": "delete_note", "set_name": "set_display_name", "find": "search_notes", "similar": "find_similar_notes", "open": "get_note", "summarise": "summarize_notes",
 }
 
@@ -558,11 +574,11 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
     #: "what can the reminders tab do": about the part, Help's (L-chat-256), not a list of them.
     #: The checklist lines of the notes (L-general-1007), not the reminders the line below calls tasks.
     ("list_tasks", r"\bchecklist (?:tasks|items|boxes)\b|\btasks\b.*\b(?:in|across) my notes\b"),
-    ("edit_tasks", r"\b(?:tick|check) off the .+ task\b|\bpark the .+ task\b|\badd (?:a )?task\b.+ to the .+ note\b"),
+    ("edit_tasks", r"\b(?:tick|check) off the .+ task\b|\bpark the .+ task\b|\badd (?:a )?task\b.+ to the .+ note\b|\b(?:rename|delete|remove) the .+ task\b|\b(?:set|change) the priority of the .+ task\b"),
     ("add_event", r"^(?:add|log|record) (?:an? )?(?:calendar )?(?:event|meeting)\b"),
     ("list_events", r"^(?:what|which|list|show)\b.*\b(?:calendar )?events\b"),
     #: The Atlas names, not the notes that mention them (L-chat-1652); "who is Sam" is the entity card's, not a list.
-    ("list_entities", r"^(?:(?:list|show)(?: me)?|who are|which|what) (?:(?:all|every|the) )?(?:my )?(?:people|persons|friends|colleagues|contacts)(?: (?:do i know|in my notes|i know|are there))?[?.]?$|^(?:list|show)(?: me)? (?:all |the )?(?:my )?(?:places|projects|organi[sz]ations)(?: in my notes)?[?.]?$|^(?:list|show)(?: me)? (?:the )?(?:people|places|projects) (?:in|from) my notes[?.]?$|^which people do i know[?.]?$"),
+    ("list_entities", r"^(?:(?:list|show)(?: me)?|who are|which|what) (?:(?:all|every|the) )?(?:my )?(?:people|persons|friends|colleagues|contacts)(?: (?:do i know|in my notes|i know|are there))?[?.]?$|^(?:list|show)(?: me)? (?:all |the )?(?:my )?(?:places|projects|organi[sz]ations)(?: in my notes)?[?.]?$|^(?:list|show)(?: me)? (?:the )?(?:people|places|projects) (?:in|from) my notes[?.]?$|^which people do i know[?.]?$|^(?:which|what) (?:people|persons|names) (?:are|come up|appear)(?: mentioned| named)? in my notes[?.]?$|^(?:(?:list|show)(?: me)? |which |what )?(?:everyone|everybody|(?:all |every |the )?(?:people|persons?)) (?:(?:that |who |whom )?(?:i|my notes) (?:mention|name|write about|wrote about|have written about|met|have met|know)|(?:mentioned|named) in my notes)[?.]?$|^who (?:do|does|did) (?:i|my notes) (?:mention|name|write about)(?: in my notes)?[?.]?$"),
     ("list_reminders", r"(?!.*\breminders? (?:tab|page|screen|section|feature)\b)\b(?:what|which|list|show)\b.*\b(?:reminders|alarms)\b|^any reminders\b"
      #: "update on my reminders" asks where they stand, not for notes about the word (L-chat-1576).
      r"|^(?:any |an? )?(?:updates?|news|status|rundown|roundup)(?: on| about| with| for| of)? (?:my |the |all my )?(?:reminders|alarms)\b"
@@ -576,7 +592,7 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
      r"|" + _listing("reminders?|tasks|to-?dos|to do list|todo list")),
     ("complete_reminder", r"\bmark\b.*\breminder\b.*\bdone\b|\btick off\b.*\breminder\b"),
     ("list_goals", r"\bhow (?:far|am i)\b.*\bmy (?:goals?|lists?)\b|\bprogress (?:on|of|with) my (?:goals?|lists?)\b|\bgoals (?:and|&) lists\b"),
-    ("edit_contacts", r"\b(?:add|new|create) (?:a )?(?:new )?contact\b|\blog (?:a )?(?:call|meeting|message) with\b"),
+    ("edit_contacts", r"\b(?:add|new|create) (?:a )?(?:new )?contact\b|\blog (?:a )?(?:call|meeting|message) with\b|\bnickname\b.+\b(?:to|for|is)\b"),
     ("edit_goals", r"\b(?:make|create|start) (?:me )?an? (?:new )?(?:goal|list) (?:called|named)\b|\bto the .+ goal\b|\b(?:finish|delete|reopen) the .+ (?:goal|list)\b"),
     #: Boards, the look-back and study tools (L-chat-381, 395): the acts above run the writes; these name the reads.
     ("duplicate_board", r"^(?:duplicate|clone|copy|make a copy of) (?:the |my )?[\w' -]+ (?:board|map|mind ?map)\s*[.!?]?$"),
@@ -675,3 +691,7 @@ def act_topic(intent: str) -> dict:
         "badge": {"label": "Chat", "tab": "chat"},
         "body": f"Say it in Chat: “{act.example}”. {act.help}",
     }
+
+
+#: Said when a reminder is asked for with no words and no time; the reply that follows is read as both.
+ASK_WHAT_AND_WHEN = "What should I remind you about, and when? To set a reminder, say “remind me to call Sam on Friday at 9”."

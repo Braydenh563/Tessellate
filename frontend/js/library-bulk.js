@@ -16,7 +16,8 @@
       try {
         out = await apiJson("/library/meta/bulk", { method: "POST", body: JSON.stringify({ kind, ids, ...body }) });
       } catch (err) {
-        return toast(err.message || "That did not save.", true);
+        toast(err.message || "That did not save.", true);
+        return false;
       }
       const undo = async () => {
         await apiJson("/library/meta/restore", { method: "POST", body: JSON.stringify({ kind, items: out.before }) });
@@ -33,6 +34,7 @@
         settleUndoFromToast(entry);
         await undo();
       });
+      return true;
     };
     if (action === "tags") return libraryMetaTags(kind, ids, noun, write);
     if (action === "category") return libraryMetaCategory(write);
@@ -120,9 +122,10 @@
           const parts = [];
           if (added.length) parts.push(`Added ${tagNamesWords(added)}`);
           if (removed.length) parts.push(`${added.length ? "removed" : "Removed"} ${tagNamesWords(removed)}`);
-          await write({ add: added, remove: removed }, parts.join("; "));
+          const saved = await write({ add: added, remove: removed }, parts.join("; "));
           setBusy(apply, false);
-          close();
+          //: Refused: the sheet stays with what was typed and ticked in it.
+          if (saved) close();
         });
         card.appendChild(form);
         setTimeout(() => add.focus(), 0);

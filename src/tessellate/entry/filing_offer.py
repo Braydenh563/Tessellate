@@ -23,11 +23,13 @@ from __future__ import annotations
 import json
 import logging
 import re
+from collections import Counter
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import LINK_TYPES, Entry
+from tessellate.core.sentence_end import SENTENCE_END
 
 logger = logging.getLogger("tessellate.entry.filing_offer")
 
@@ -39,10 +41,10 @@ LINK_MAX = 3
 LINK_MIN = 0.3
 #: A title-less note shorter than this many words is its own title.
 TITLE_MIN_WORDS = 9
-#: A first sentence up to this many words is the title; a longer one gives
-#: its first clause, or its first `TITLE_WORDS_CUT` words.
+#: A first sentence up to this many words is the title; a longer one gives the first clause it can stop
+#: at within `TITLE_CLAUSE` words, or none: cut mid-phrase it names nothing ("Ask mum whether her old yen").
 TITLE_WORDS = 8
-TITLE_WORDS_CUT = 6
+TITLE_CLAUSE = 10
 #: A note that is one sentence of up to this many words is offered no title.
 TITLE_ONE_SENTENCE = 12
 #: A title longer than this is cut at a word.
@@ -70,8 +72,25 @@ def read(entry) -> dict:  # noqa: ANN001
 
 #: Words a title does not end on ("Bought new golf balls at the").
 _TRAILING = frozenset("a an and at by for from in into of on or the to with my our your his her their".split())
-_SENTENCE = re.compile(r"(?<=[.!?])\s+")
-_CLAUSE = re.compile(r"\s*(?:[,;:(]|\s[-\u2013]\s)")
+_SENTENCE = re.compile(SENTENCE_END + r"\s+")
+#: Where a clause stops: a mark that is not inside a figure or a time ("80,000", "19:30"), or a joining word.
+_CLAUSE = re.compile(r"\s*(?:[;(]|[,:](?!\d)|\s[-\u2013]\s|\s(?=(?:and|but|because|so|while|which|unless|until)\s))")
+#: A label that says what kind of note it is, not what it is about, and any one-word label: the words after it are kept.
+_KIND_LABEL = re.compile(r"(?:\S+|(?:\S+ ){1,2}(?:idea|note|todo|do|reminder|quote|decision|thought|question|tip|recipe|fact))", re.I)
+
+
+def _opening_sentence(text: str) -> str:
+    """The first line's first sentence, its list mark and markup off."""
+    first = next((line for line in text.splitlines() if line.strip()), "")
+    first = re.sub(r"^\s*(?:[-*+>]|\d+[.)])\s+", "", first)
+    first = re.sub(r"[*_`~\[\]]", "", first).strip()
+    return _SENTENCE.split(first, maxsplit=1)[0].strip().rstrip(".!?")
+
+
+def _to_a_stop(sentence: str) -> list[str]:
+    """The words up to the first clause a long sentence can stop at, or none."""
+    stops = [sentence[: stop.start()] for stop in _CLAUSE.finditer(sentence)]
+    return next((c.split() for c in stops if len(c.split()) <= TITLE_CLAUSE and not _KIND_LABEL.fullmatch(c)), [])
 
 
 def own_title(content: str) -> str:
@@ -83,16 +102,12 @@ def own_title(content: str) -> str:
     text = (content or "").strip()
     if not text or manager_text.extract_title(text) or len(text.split()) < TITLE_MIN_WORDS:
         return ""
-    first = next((line for line in text.splitlines() if line.strip()), "")
-    first = re.sub(r"^\s*(?:[-*+>]|\d+[.)])\s+", "", first)
-    first = re.sub(r"[*_`~\[\]]", "", first).strip()
-    sentence = _SENTENCE.split(first, maxsplit=1)[0].strip().rstrip(".!?")
+    sentence = _opening_sentence(text)
     #: A note of one short sentence is its own title: cut, it names less than it says.
     if len(words := sentence.split()) <= TITLE_ONE_SENTENCE and " ".join(text.split()).rstrip(".!?") == " ".join(words):
         return ""
     if len(words) > TITLE_WORDS:
-        clause = _CLAUSE.split(sentence, maxsplit=1)[0].split()
-        words = clause if 2 <= len(clause) <= TITLE_WORDS else words[:TITLE_WORDS_CUT]
+        words = _to_a_stop(sentence)
     while words and words[-1].casefold().strip(",;:") in _TRAILING:
         words.pop()
     name = " ".join(words).strip(" ,;:")
@@ -126,13 +141,15 @@ def link_type(content: str) -> str:
 
 
 def _shared_words(query: dict[str, float], bag: dict[str, float], idf) -> list[str]:  # noqa: ANN001
-    shared = [word for word in query if word in bag and word.isalpha() and len(word) > 2]
-    return sorted(shared, key=lambda word: -idf(word))[:3]
+    from tessellate.ai import filing_noise
+
+    return sorted(filing_noise.telling_shared(query, bag), key=lambda word: -idf(word))
 
 
 def related(session: Session, entry, content: str) -> list[dict]:  # noqa: ANN001
     """Up to `LINK_MAX` notes `content` reads most like, not linked yet,
     each `{id, name, type, why}`."""
+    from tessellate.ai import filing_noise
     from tessellate.entry import manager_links
 
     linked = {other.id for _link, other in manager_links.links_for_entry(session, entry)} if entry.id else set()
@@ -142,42 +159,55 @@ def related(session: Session, entry, content: str) -> list[dict]:  # noqa: ANN00
         other = session.get(Entry, other_id)
         if other is None or other.is_deleted or getattr(other, "is_private", False) or getattr(other, "is_draft", False):
             continue
-        why = f"Both mention {_and(shared)}" if shared else "Written alike"
-        out.append({"id": other_id, "name": _name(other), "type": kind, "why": why, "score": round(score, 2)})
+        if not re.search(r"\w", name := _name(other)):
+            continue  # a note of no words ("# ") names nothing to link to
+        why = f"Both mention {_and([filing_noise.said_as(word, content) for word in shared[:3]])}"
+        out.append({"id": other_id, "name": name, "type": kind, "why": why, "score": round(score, 2)})
         if len(out) >= LINK_MAX:
             break
+    said = Counter(link["name"] for link in out)
+    for link in out:
+        if said[link["name"]] > 1:
+            link["name"] = _preview(session.get(Entry, link["id"]))
     return out
 
 
 def _nearest(session: Session, entry, content: str, linked: set[int]) -> list[tuple[float, int, list[str]]]:  # noqa: ANN001
     """The notes in scope `content` reads most like, at `LINK_MIN` or more: (score, id, the words they share)."""
-    from tessellate.ai import lexical_filing
+    from tessellate.ai import filing_noise, lexical_filing
 
     words = lexical_filing.note_words(content)
     if not words:
         return []
-    query = {word: float(words.count(word)) for word in dict.fromkeys(words)}
+    query = {word: float(n) for word, n in Counter(words).items()}
     with lexical_filing._corpus_lock:
         corpus = lexical_filing._corpus_for(session)
         scope = lexical_filing._scope(session)
         docs = [(i, doc) for i, doc in corpus.docs.items() if i != entry.id and i not in linked and not doc.board and scope(doc)]
         ids = {id(doc): i for i, doc in docs}
-        return [
+        near = [
             (score, ids[id(doc)], _shared_words(query, doc.tagged, lambda w: corpus._idf("tagged", w)))
             for score, doc in (corpus.nearest(query, "tagged", docs)[: LINK_MAX * 2] if docs else [])
             if score >= LINK_MIN
         ]
+    return [row for row in near if len(row[2]) >= filing_noise.PAIR_WORDS]
 
 
 def _and(words: list[str]) -> str:
     return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
 
 
+def _preview(entry) -> str:  # noqa: ANN001
+    from tessellate.entry import manager_text
+
+    return manager_text.preview(entry.content or "")[:TITLE_MAX]
+
+
 def _name(entry) -> str:  # noqa: ANN001
     from tessellate.entry import manager_text
 
     content = entry.content or ""
-    return manager_text.extract_title(content) or own_title(content) or manager_text.preview(content)[:TITLE_MAX]
+    return manager_text.extract_title(content) or own_title(content) or _preview(entry)
 
 
 def derive(session: Session, entry, filed_by: str | None) -> dict | None:  # noqa: ANN001
@@ -219,9 +249,23 @@ def scrub(session: Session, entry_id: int) -> None:
         row.filing_offer = json.dumps(value)
 
 
-def shown(session: Session, entry, linked_ids: set[int]) -> dict:  # noqa: ANN001
+def waiting(entry) -> bool:  # noqa: ANN001
+    """Whether the record may still offer something, told without a query (`shown` says what)."""
+    if getattr(entry, "is_private", False) or not (getattr(entry, "filing_offer", "") or ""):
+        return False
+    kept = read(entry)
+    return bool(kept["title"] and not kept["title_dropped"]) or any(link["id"] not in kept["dropped"] for link in kept["links"])
+
+
+def live_ids(session: Session, entries: list) -> set[int]:
+    """Of every note `entries` offer a link to, the ones still there and not private: one read for a whole page."""
+    return _still_there(session, {link["id"] for entry in entries if waiting(entry) for link in read(entry)["links"]})
+
+
+def shown(session: Session, entry, linked_ids: set[int], live: set[int] | None = None) -> dict:  # noqa: ANN001
     """The record as the card shows it: no title once the note has one, no
-    link already made, none to a note gone since (binned, made private)."""
+    link already made, none to a note gone since (binned, made private).
+    `live` is `live_ids` of the page the note is on, so a page asks once."""
     from tessellate.entry import manager
 
     out = {"title": "", "links": []}
@@ -233,19 +277,22 @@ def shown(session: Session, entry, linked_ids: set[int]) -> dict:  # noqa: ANN00
     if kept["title"] and not kept["title_dropped"] and not manager_text.extract_title(entry.content or ""):
         out["title"] = kept["title"]
     wanted = [link for link in kept["links"] if link["id"] not in linked_ids and link["id"] not in kept["dropped"]]
-    out["links"] = _live(session, wanted)
+    out["links"] = _live(wanted, _still_there(session, {link["id"] for link in wanted}) if live is None else live)
     return out
 
 
-def _live(session: Session, wanted: list[dict]) -> list[dict]:
-    """The offered links whose notes are still there and not private, as the card shows them."""
-    if not wanted:
-        return []
-    live = {
+def _still_there(session: Session, ids: set[int]) -> set[int]:
+    if not ids:
+        return set()
+    return {
         row.id for row in session.query(Entry.id).filter(
-            Entry.id.in_([link["id"] for link in wanted]), Entry.is_deleted.is_(False), Entry.is_private.is_(False)
+            Entry.id.in_(ids), Entry.is_deleted.is_(False), Entry.is_private.is_(False)
         )
     }
+
+
+def _live(wanted: list[dict], live: set[int]) -> list[dict]:
+    """The offered links whose notes are still there and not private, as the card shows them."""
     return [
         {**{k: link.get(k) for k in ("id", "name", "type", "why")}, "type_label": _label(link.get("type"))}
         for link in wanted if link["id"] in live

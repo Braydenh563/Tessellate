@@ -23,7 +23,7 @@ def wanted(q: str) -> str:
     """The characters to look for, or "": the query, trimmed and unquoted, when no word of it reaches the index
     and one token of it is more than a stop word ("how do I" asks for nothing; "x = 1" asks for itself)."""
     needle = (q or "").strip().strip('"').strip()
-    if not needle or query.search_terms(needle):
+    if not needle or query.search_terms(needle, numbers=True):
         return ""
     tokens = needle.lower().split()
     return needle if any(token not in query.STOPWORDS for token in tokens) else ""

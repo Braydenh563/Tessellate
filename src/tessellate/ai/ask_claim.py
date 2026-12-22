@@ -38,7 +38,11 @@ _DUE_ON = re.compile(r"\bdue(?=\s+(?:by|on)\b)", re.I)
 _SPLIT = re.compile(r"\s+(?P<mark>in|on|at|with|for|from|by|to|a|an)\s+(?=\S)", re.I)
 #: Words a yes or no question carries that the note need not: "do I need a calculator" meets "Bring a calculator".
 _WEAK = frozenset({"need", "have", "got", "get", "go", "going", "money", "really", "actually", "supposed", "meant", "bring", "take", "happen", "happening", "due"})
-_NOT = re.compile(r"\b(?:not|never|no longer|isn't|aren't|wasn't|don't|doesn't|won't|cancelled|canceled)\b|n't\b", re.I)
+_NOT = re.compile(r"\b(?:not|never|no longer|out of|isn't|aren't|wasn't|don't|doesn't|won't|cancelled|canceled)\b|n't\b", re.I)
+#: A question or a wish written down settles nothing: "asked whether we can add Apple Pay".
+_UNSETTLED = re.compile(r"\b(?:ask(?:s|ed|ing)?|wonder(?:s|ed|ing)?|check|see|decide|unsure|know)\s+(?:\w+\s+)?(?:whether|if)\b", re.I)
+#: "Priya says it is out of scope": the sentence is about what the one before it names.
+_LEANS = re.compile(r"\b(?:it|this|that|they|them)\b", re.I)
 #: The composer's stems of a text, handed in by the chat route: this module stays outside the composer's
 #: boundary (`tests/test_composer_boundary.py`), so it never imports it.
 Words = Callable[[str], list[str]]
@@ -46,6 +50,9 @@ Words = Callable[[str], list[str]]
 _TWO_WAY = frozenset({"owe", "pay", "lend", "borrow", "give", "send", "tell", "call", "email", "text"})
 _BOX = re.compile(r"\s*[-*]\s*\[[ xX]\]")
 _ME = re.compile(r"\b(?:me|us)\b", re.I)
+#: "is the pricing page done": the state asked, and a line that gives it ("pricing page: done"), not one that plans it.
+_STATE_ASKED = re.compile(r"\b(?P<state>done|finished|complete|completed|ready|paid|booked|fixed|shipped|sorted)$", re.I)
+_PLANNED = re.compile(r"\b(?:when|once|until|after|if|before|by|to be|needs?|should|must|will|get|almost|nearly|half|\w+ly)\b", re.I)
 _I = re.compile(r"\b(?:i|we)\b", re.I)
 
 
@@ -60,6 +67,7 @@ class Claim:
     agent: str  # "i", or the stem of who does it, for "do I owe Tom" against "Tom owes me"
     verb: str
     past: bool  # "is my passport expired": a state the sentence's date must already have reached
+    state: str = ""  # "done" of "is the pricing page done"
 
 
 def _day(value) -> date | None:  # noqa: ANN001
@@ -118,7 +126,8 @@ def read(question: str, now: datetime, words: Words) -> Claim | None:
         return None
     agent, verb = _doer(aux, rest, words)
     past = aux in ("is", "are") and rest.split()[-1].lower().endswith("ed") and not mark
-    return Claim(about, slot, mark, days, agent, verb, past)
+    state = _STATE_ASKED.search(rest) if aux in ("is", "are") and not mark and not days else None
+    return Claim(about, slot, mark, days, agent, verb, past, state["state"] if state else "")
 
 
 def same(asked: str, said: set[str]) -> bool:
@@ -141,6 +150,20 @@ def other_way(words: Words, claim: Claim, sentence: str) -> bool:
     if claim.agent == "i":
         return bool(_ME.search(after)) and not _I.search(before)
     return claim.agent in words(after) and claim.agent not in words(before)
+
+
+#: A state is held or not, never filled with another thing: "on Harbor" does not deny "on track".
+_STATES = frozenset("track schedul time budget hold cours target fire sale offer top pause stock danger troubl progress charg".split())
+
+
+def _fills(words: Words, claim: Claim, sentence: str, now: datetime) -> bool:
+    """What follows the joining word is another thing of the kind asked: not the claim's own subject ("Lead designer on
+    Harbor"), and not a day where no day was asked ("kickoff on Monday")."""
+    after = re.search(rf"\b{re.escape(claim.mark)}\s+(?P<what>[^,.;:]+)", sentence, re.I)
+    if not after or claim.mark == "be":
+        return True
+    filler = " ".join(after["what"].split()[:4])
+    return not any(same(w, set(words(filler))) for w in claim.about) and not _days(filler, now)
 
 
 def _joined(claim: Claim, sentence: str) -> bool:
@@ -173,12 +196,18 @@ def _judged(claim: Claim, dated: bool) -> bool:
     return bool(marked or claim.days or (claim.past and dated) or (claim.agent and claim.verb in _TWO_WAY))
 
 
-def _filled_another_way(claim: Claim, slot: set[str], sentence: str) -> bool | None:
+def _filled_another_way(words: Words, claim: Claim, slot: set[str], sentence: str, now: datetime) -> bool | None:
     """No, when the slot holds another figure where a figure was asked, else another thing after the same joining word."""
     missing = [w for w in claim.slot if w not in slot]
-    if not (claim.about and missing and _joined(claim, sentence)):
+    if not (claim.about and missing and _joined(claim, sentence)) or _STATES & set(missing) or not _fills(words, claim, sentence, now):
         return None
     return False if not any(w.isdigit() for w in missing) or re.search(r"\d", sentence) else None
+
+
+def _state_given(claim: Claim, sentence: str) -> bool:
+    """The sentence gives the state asked ("pricing page: done", "the deck is not finished"), in a clause that plans nothing."""
+    given = re.search(rf"(?P<lead>[^,;:.]*)(?:[:,]\s*|\b(?:is|are|was|were|now|all|not|isn['’]t|aren['’]t)\s+){re.escape(claim.state)}\b(?!\s+(?:by|when|once|if|after)\b)", sentence, re.I) if claim.state else None
+    return bool(given and not _PLANNED.search(given["lead"]))
 
 
 def _verdict(words: Words, claim: Claim, sentence: str, title: tuple[str, ...], now: datetime) -> bool | None:
@@ -186,11 +215,13 @@ def _verdict(words: Words, claim: Claim, sentence: str, title: tuple[str, ...], 
     if len(about) < len(claim.about) or not (about or slot):
         return None
     said_days = _days(sentence, now)
+    if _state_given(claim, sentence):
+        return not _NOT.search(sentence)
     if not _judged(claim, bool(said_days)):
         return None
     if len(slot) == len(claim.slot) and len(claim.about) + len(claim.slot) + len(claim.days) >= 2:
         return _confirmed(words, claim, sentence, said_days, now)
-    return _filled_another_way(claim, slot, sentence)
+    return _filled_another_way(words, claim, slot, sentence, now)
 
 
 def notes(session: Session, words: Words) -> list[tuple[int, str, tuple[str, ...], list[str]]]:
@@ -202,7 +233,9 @@ def notes(session: Session, words: Words) -> list[tuple[int, str, tuple[str, ...
         content = row.content or ""
         sentences = ask_focus._sentences(content)
         heading = next((line for line in content.splitlines() if line.strip()), "")
-        title = tuple(words(heading)) if heading.lstrip().startswith("#") or len(sentences) > 1 else ()
+        #: A first line that is the whole note is no title: every sentence was credited with every word of it (audit 1222).
+        whole = heading.strip() == content.strip()
+        title = tuple(words(heading)) if heading.lstrip().startswith("#") or (len(sentences) > 1 and not whole) else ()
         out.append((row.id, content, title, sentences))
     return out
 
@@ -215,7 +248,8 @@ def said(session: Session, question: str, now: datetime, words: Words) -> tuple[
     best = None
     for note_id, content, title, sentences in notes(session, words):
         for at, sentence in enumerate(sentences):
-            verdict = _verdict(words, claim, sentence, title, now)
+            before = tuple(words(sentences[at - 1])) if at and _LEANS.search(sentence) else ()
+            verdict = None if _UNSETTLED.search(sentence) else _verdict(words, claim, sentence, (*title, *before), now)
             if verdict is None:
                 continue
             if _BOX.match(sentence):
@@ -228,7 +262,6 @@ def said(session: Session, question: str, now: datetime, words: Words) -> tuple[
     if best is None:
         return None
     _, verdict, sentence, note_id, content = best
-    quote = realise.shift_person(sentence).rstrip(".")
-    quote = quote[:1].upper() + quote[1:]
+    quote = ask_focus.opening(realise.shift_person(sentence).rstrip("."))
     text = f"{'Yes' if verdict else 'No'}. “{quote}”, {ask_focus._cited(note_id, content)}."
     return text, note_id, " ".join(claim.about or claim.slot)

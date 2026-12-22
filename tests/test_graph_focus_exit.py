@@ -25,6 +25,7 @@ def test_the_whole_maps_spots_are_kept_on_the_way_into_focus() -> None:
 
 
 def test_the_way_out_holds_them_like_a_saved_view() -> None:
-    assert "const back = !focusing && s.focusAt && prior.size ? s.focusAt : null;" in CANVAS
+    # Coming back to Force from another layout is held the same way (audit b3).
+    assert "const back = !focusing && s.focusAt && prior.size ? s.focusAt : returning?.at || null;" in CANVAS
     assert "graphPendingViewPositions || back ||" in CANVAS
     assert "alpha: heldForAdd ? GC_ADD_ALPHA : viewPositions && !unplacedByView ? 0 : 1," in CANVAS

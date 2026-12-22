@@ -623,7 +623,7 @@ async function goSettings(env, name) {
   }
 }
 
-//: Simple mode (General) hides What it learned from the nav on purpose, so after a reload with it on that section cannot be pressed.
+//: A section the nav does not show cannot be pressed (a pane hidden or folded away after a reload).
 const sectionShown = (env, name) => env.js((n) => { const b = document.querySelector(`#settings-nav button[data-section="${n}"]`); return Boolean(b && b.offsetParent); }, name);
 
 async function openSettingsByGear(env) {
@@ -637,9 +637,8 @@ async function openSettingsByGear(env) {
 //: What the sweep leaves alone, and why: turning these changes how the app is
 //: reached or what it does to the machine, not how it looks or behaves for the
 //: person at the screen.
-//: Simple mode hides sections of Settings itself and the Graph, Timeline and Reminders tabs, so a run that
-//: turned it on could not go back to read the other switches (the nav buttons are display:none).
-//: The read-back and put-back could not reach What it learned behind it either; tests/test_usage_ledger.py covers it.
+//: Simple mode hides the Graph, Timeline and Reminders tabs, so a run that turned it on could not reach them;
+//: tests/test_usage_ledger.py covers it.
 //: `#mcp-client-*` are the Make a link form's fields, read once when the link is made and cleared after:
 //: not a saved preference, so a reload resets them by design.
 const SETTINGS_SKIP = /pref-simple-mode|mcp-client-|password when the app opens|other devices on this network|newer version|Update automatically|newest changes|SearXNG|autonomous optimization/i;
@@ -754,7 +753,9 @@ async function clickSwitch(env, sw) {
     n.scrollIntoView({ block: 'center' });
     const r = n.getBoundingClientRect();
     const hit = document.elementFromPoint(r.x + Math.min(r.width / 2, 120), r.y + r.height / 2);
-    return Boolean(hit && n.contains(hit));
+    //: A label's own '?' is not the switch: the words before it can end at the label's middle (the
+    //: "No model connected" row at 1440), where a plain click opened the help and nothing changed.
+    return Boolean(hit && n.contains(hit) && !hit.closest('button, a'));
   });
   let reached = false;
   for (let tries = 0; tries < 30 && !reached; tries++) {
@@ -765,7 +766,9 @@ async function clickSwitch(env, sw) {
     const at = await el.evaluate((n) => { const r = n.getBoundingClientRect(); const h = document.elementFromPoint(r.x + Math.min(r.width / 2, 120), r.y + r.height / 2); return h ? `${h.tagName}#${h.id}.${String(h.className).slice(0, 40)}` : 'nothing'; });
     throw new Error(`"${sw.label.slice(0, 40)}" is covered by ${at} for 3 s`);
   }
-  await el.click({ timeout: 4000 });
+  //: Press the very point that was checked, not the box's middle.
+  const box = await el.boundingBox();
+  await el.click({ timeout: 4000, position: { x: Math.min(box.width / 2, 120), y: box.height / 2 } });
 }
 
 //: Press back every switch the run pressed (`toggled`: { section, i, id, label, was }).

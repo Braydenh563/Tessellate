@@ -24,6 +24,8 @@ def test_the_header_starts_past_an_overlay_on_its_band() -> None:
     assert "box.bottom > y && box.top < y + head / k && box.left <= start && box.right > start" in draw
     assert "room > 0 ? gcTess.fit(measure, rect.category, rect.count, room * k, lines * 15) : null" in draw
     assert "ctx.fillText(line, start," in draw
-    # The minimap is among the overlays a drawn name keeps out from under.
-    boxes = CANVAS[CANVAS.index("function gcOverlayBoxes(") :]
-    assert '"#graph-minimap", "#graph-zoom"' in boxes[: boxes.index("\n}\n")]
+    # The minimap is among the overlays a drawn name keeps out from under (one of the fit's own, read by `gcReadOverlays`).
+    boxes = CANVAS[CANVAS.index("function gcReadOverlays(") :]
+    assert '...GC_FIT_OVERLAYS, ...GC_FLOATING, "#graph-zoom"' in boxes[: boxes.index("\n}\n")]
+    fit = CANVAS[CANVAS.index("const GC_FIT_OVERLAYS = [") :]
+    assert '"#graph-minimap"' in fit[: fit.index("];")]

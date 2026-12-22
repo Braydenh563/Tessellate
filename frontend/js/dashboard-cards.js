@@ -15,8 +15,14 @@ refreshAiGreeting.paintFact = function () {
     sub.before(el);
   }
   if (!el) return;
-  el.textContent = prefs.json("greetingCache", null)?.fact || "";
+  const cached = prefs.json("greetingCache", null);
+  //: A time in the fact ("2:11am", the server's words) is written the one way
+  //: every time in the app is (`clockOptions`), as the Reminders widget does.
+  const time = cached?.at && new Date(cached.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
+  el.textContent = (time ? cached.fact?.replace(cached.said, time) : cached?.fact) || "";
   el.hidden = !el.textContent;
+  //: The counts under it then leave out "one due today" (01-forms-settings.css).
+  el.dataset.about = /\b(?:over)?due\b/i.test(el.textContent) ? "due" : "";
 };
 
 //: The empty notebook's line is the action: it opens a new note with the capture field focused (L-chat-957).
@@ -91,7 +97,7 @@ function firstNoteImage(content) {
 //: attached rather than pasted rendered as a row of text with no picture at
 //: all, in every widget, forever.
 function noteRowImage(entry) {
-  const embedded = firstNoteImage((entry.content || "").replace(/\[\[([^[\]]{1,120})\]\]/g, "$1"));
+  const embedded = firstNoteImage((entry.content || "").replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1"));
   //: A picture at another address is never requested (audit 1029 N7), here as in the card.
   if (embedded && !isRemoteImage(embedded.url)) return embedded;
   const attached = (entry.attachments || []).find((file) => file.is_image);
@@ -110,13 +116,14 @@ function noteRowFile(entry) {
   return attached ? { name: attached.filename || "", url: `/files/${attached.id}` } : null;
 }
 
-function miniEntryList(body, entries, emptyText, emptyAction = null) {
+function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = null) {
   if (!entries.length) {
     if (emptyText) dashEmpty(body, emptyText, emptyAction);
     return;
   }
   const ul = document.createElement("ul");
   ul.className = "dash-list";
+  ul.setAttribute("role", "group"); // rows are buttons (dashActionRow says why)
   for (const entry of entries) {
     const li = document.createElement("li");
     li.dataset.obj = `note:${entry.id}`;
@@ -124,7 +131,10 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
     // itself doesn't know `[[...]]`, only the full note-body renderer does.
     //: A `---` properties block is never the note's words (stripFrontmatter).
     //: A private note is "Private note" outside its own row and editor (Library, Connections, the graph; L-general-464).
-    const raw = entry.is_private ? "Private note" : stripFrontmatter(entry.content || "").replace(/\[\[([^[\]]{1,120})\]\]/g, "$1");
+    //: A table's cells (`previewBlocks`) and a list's items stay apart on the one line: "a · b".
+    //: A picture's own markup is not words: the thumbnail shows it, and its alt read "Fern|360|left" (2026-12-22).
+    const raw = entry.is_private ? "Private note" : previewBlocks(stripFrontmatter(entry.content || "").replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1"))
+      .replace(/!\[[^\]\n]{0,300}\]\([^)\n]{1,500}\)/g, "").replace(/([^\s.:;,!?])[ \t]*\n(?=[ \t]*(?:[-*+]|\d+\.)[ \t])/g, "$1 ·\n");
     const image = !entry.is_private && noteRowImage(entry);
     if (image) {
       li.classList.add("dash-has-thumb");
@@ -138,6 +148,12 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
     const file = !image && !entry.is_private && noteRowFile(entry);
     const textEl = document.createElement("span");
     textEl.className = "dash-list-text";
+    if (whenOf) {
+      const when = document.createElement("span");
+      when.className = "dash-list-when";
+      when.textContent = whenOf(entry);
+      textEl.appendChild(when);
+    }
     // Block syntax first. renderInlineMarkdown is exactly that, INLINE, so a
     // note beginning "# Groceries" rendered the hash as literal text, which is
     // the reported "markdown still isn't rendering" on these widgets: the bold
@@ -151,7 +167,8 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
     //: A task's box goes with its bullet (L-world-class-178: "- [ ] email Sam" read "[ ] email Sam").
     const flat = raw.replace(/^\s*(?:#{1,6}\s+|>\s?|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+\.\s+)/gm, "").trim();
     const split = flat.indexOf("\n");
-    const heading = (split === -1 ? flat : flat.slice(0, split)).trim();
+    const heading = (split === -1 ? flat : flat.slice(0, split)).trim().replace(/ ·$/, "")
+      || ((FIRST_MD_IMAGE.exec(entry.content || "") || [])[1] || "").split("|")[0]; // only a picture: its own name
     const rest = split === -1 ? "" : flat.slice(split + 1).replace(/\s+/g, " ").trim();
 
     if (heading) {
@@ -178,12 +195,11 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
     li.appendChild(textEl);
     li.title = "Open this note";
     li.addEventListener("click", () => flashEntry(entry.id));
-    //: A row that opens on a click opens on Enter and Space too, as the
-    //: boards widget's rows below do (INBOX 446 (5), axe's
-    //: "scrollable region must have keyboard access" on Recently added):
-    //: nothing in the list could take focus, so a keyboard could neither
-    //: open a note from the widget nor scroll it.
+    //: Opens on Enter and Space too, as the boards widget's rows do (INBOX
+    //: 446 (5), axe's "scrollable region must have keyboard access"): with no
+    //: focus in the list a keyboard could neither open a note nor scroll it.
     li.tabIndex = 0;
+    li.setAttribute("role", "button");
     li.addEventListener("keydown", (e) => {
       if ((e.key === "Enter" || e.key === " ") && e.target === li) {
         e.preventDefault();
@@ -546,17 +562,21 @@ async function renderRemindersWidget(body) {
     const at = document.createElement("span");
     at.className = "dash-reminder-when muted";
     at.textContent = when;
-    li.append(what, at);
+    //: A button to the reminder itself, the goals' row below: the row opened the tab, by pointer only.
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "ghost dash-goal";
+    open.append(what, at);
+    open.addEventListener("click", () => flashReminder(reminder.id));
+    li.append(open);
     li.title = relativeWhen(reminder.due_at);
     if (due < new Date()) li.classList.add("overdue");
-    li.addEventListener("click", () => switchTab("reminders"));
     ul.appendChild(li);
   }
   body.appendChild(ul);
 }
 
-//: Open goals (kind "goal", not lists), newest first, each a button to the
-//: Goals section with "X of Y done" and the bar the Goals tab draws.
+//: Open goals (kind "goal", not lists), newest first: a button each, with "X of Y done" and the Goals tab's bar.
 DASH_WIDGETS.goals.render = async function renderGoalsWidget(body) {
   const data = await apiJson("/goals?kind=goal&state=open", { cacheMs: 4000 }).catch(() => null);
   const goals = (data?.goals || []).slice(0, 4);
@@ -584,7 +604,7 @@ DASH_WIDGETS.goals.render = async function renderGoalsWidget(body) {
     bar.value = percent;
     bar.setAttribute("aria-hidden", "true");
     open.append(what, facts, bar);
-    open.addEventListener("click", () => switchTab("notes").then(() => showNotesSection("goals")));
+    open.addEventListener("click", () => ensureModule("captureAskMore").then(() => flashReminder.one("goal", goal.id)));
     li.append(open);
     ul.append(li);
   }

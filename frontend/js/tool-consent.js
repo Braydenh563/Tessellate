@@ -17,11 +17,11 @@
   }
 
   //: Whether "always for this chat" may apply to this card: never a removal, never a card the taint
-  //: guard parked (the turn read outside text), never an online tool. An earlier "always" does not press
+  //: guard parked (the turn read outside text), never an online tool, never a change the message did not ask for. An earlier "always" does not press
   //: such a card either: a clipped page could otherwise send the notebook out on one old press.
   // TOOL-ALWAYS-BEGIN
   function toolConsentRemembers(event) {
-    return !event.removes && !event.tainted && !event.outbound;
+    return !event.removes && !event.tainted && !event.outbound && !event.unasked;
   }
 
   //: A pressed card wrote, so Regenerate on its answer asks first (`confirmRerun`, chat-edit.js), as a composer act's card
@@ -147,6 +147,12 @@
       //: A write the question did not ask for says whose idea it was (L-chat-818).
       why.textContent = event.unasked ? "Atlas suggests this; you did not ask for it." : `Because you asked: “${event.why}”`;
       card.appendChild(why);
+    }
+    if (event.carries?.length) {
+      const carries = document.createElement("p");
+      carries.className = "muted tool-consent-why";
+      carries.textContent = `This would send words from your notes: ${event.carries.join(", ")}.`;
+      card.appendChild(carries);
     }
     const contentArea = document.createElement("div");
     const row = document.createElement("div");

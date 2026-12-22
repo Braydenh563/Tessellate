@@ -146,12 +146,14 @@ def test_files_reading_actions_wrap_instead_of_running_off_the_row():
     assert "flex: 0 0 auto" not in body
 
 
-def test_ocr_source_chip_ellipsises_on_a_phone():
-    """Before: the chip's words wrapped to three lines inside a 32px box (scrollHeight
-    43 in 32); the ellipsis has to sit on the text span of an inline flex chip."""
-    css = _read("css/library-lazy.css")
-    assert re.search(r"\.sheet-card-page \.ocr-source \{[^}]*white-space: nowrap", css)
-    assert re.search(r"\.sheet-card-page \.ocr-source > \.ph-text \{[^}]*text-overflow: ellipsis", css)
+def test_ocr_source_line_is_plain_text_on_a_phone():
+    """Before: a chip in the head whose words wrapped to three lines inside a 32px box
+    (scrollHeight 43 in 32), then an ellipsis. Who read it and how sure is a line of its
+    own over the text since the workspace was rebuilt (2026-12-22): it may wrap, and no
+    fixed height cuts it."""
+    css = _read("css/ocr-lazy.css")
+    rule = re.search(r"\n\.ocr-source,\n\.ocr-saved \{([^}]*)\}", css).group(1)
+    assert "min-width: 0" in rule and "height" not in rule and "nowrap" not in rule
 
 
 def test_the_flagged_word_menu_rows_take_the_touch_floor_under_a_finger():

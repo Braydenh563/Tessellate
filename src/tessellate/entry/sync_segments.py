@@ -22,26 +22,28 @@ from __future__ import annotations
 import hashlib
 import json
 import threading
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import Text, func, select, type_coerce, update
 from sqlalchemy.orm import Session
+from sqlalchemy.orm.attributes import set_committed_value
 
-from tessellate.core import events, sync_state
+from tessellate.core import crypto, events, sync_state, vault
 from tessellate.core.database import (
     Attachment,
+    Document,
     DocumentLink,
     Entry,
-    EntryLink,
     EntryRevision,
-    Space,
     WhiteboardNode,
     impersonate_workspace,
 )
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import manager, manager_purge, sync_keys
+from tessellate.entry import private_space  # noqa: F401  # its hook seals what lands in a private space here
+from tessellate.entry import import_spaces, manager, manager_private, manager_purge, sync_facts, sync_keys
+from tessellate.entry.sync_facts import iso as _iso, utc as _utc, when as _when
 
 FORMAT = 1
 #: Notes per segment; a longer log answers `more` and is pulled in turns.
@@ -52,6 +54,8 @@ DAMAGED = "A sync segment arrived damaged or cut off; nothing from it was applie
 SAME_ID = ("This computer and the other one have the same sync id, so one notebook folder was copied from the other; "
            "nothing was synced. On one of them, press Make a new sync id in Settings, Import & export, "
            "Sync between computers, then sync again.")
+#: On the session while a segment sealed a note, so the file is scrubbed once after it.
+_SEALED_ANY = "sync_sealed_a_note"
 WITHHELD_KEPT = ("Made private on the other computer; kept here because it was written or changed on this computer, "
                  "so it is still readable here.")
 _FIELDS = {"sid": str, "content": str, "tags": list, "category": str, "space": str,
@@ -87,29 +91,22 @@ def note_sid(entry: Entry, device: str) -> str:
     return key[len(KEY_PREFIX):] if key.startswith(KEY_PREFIX) else f"{device}:{entry.id}"
 
 
-def _iso(value: datetime | None) -> str | None:
-    return _utc(value).isoformat() if value else None
+def _sealed_tags(session: Session, entry: Entry) -> str:
+    """A private note's tags as stored: a pass holds no key, so the column would answer that there are none."""
+    raw = session.scalar(select(type_coerce(Entry.tags, Text)).where(Entry.id == entry.id)) or ""
+    return raw if crypto.is_encrypted(raw) else ""
 
 
-def _utc(value: datetime) -> datetime:
-    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
-
-
-def _when(text: str | None) -> datetime | None:
-    try:
-        return _utc(datetime.fromisoformat(text)) if text else None
-    except ValueError:
-        return None
-
-
-def note_state(session: Session, entry: Entry, device: str) -> dict[str, Any]:
+def note_state(session: Session, entry: Entry, device: str, mark: sync_facts.Marks | None = None) -> dict[str, Any]:
     """The whole note as a segment carries it: values, never a diff."""
+    sid = note_sid(entry, device)
+    mark = mark or sync_facts.marks(session, [entry.id])[entry.id]
     return {
-        "sid": note_sid(entry, device),
+        "sid": sid,
         "content": entry.content,
         "tags": events.tags_of(entry),
         "category": manager.category_name_for(session, entry),
-        "space": entry.workspace_id or "default",
+        **import_spaces.sent(session, entry.workspace_id),
         "is_private": bool(entry.is_private),
         "is_deleted": bool(entry.is_deleted),
         "deleted_at": _iso(entry.deleted_at),
@@ -117,6 +114,8 @@ def note_state(session: Session, entry: Entry, device: str) -> dict[str, Any]:
         "updated_at": _iso(entry.updated_at) or "",
         "pinned": bool(entry.pinned),
         "colour": entry.colour,
+        **({"tags_sealed": _sealed_tags(session, entry)} if entry.is_private else {}),
+        **sync_facts.state(entry, mark, sid.partition(":")[0] == device),
     }
 
 
@@ -154,9 +153,11 @@ def export_segment(session: Session, device: str, since: int, peer: str) -> dict
         rows = _changed(session, max(since, 0), top, peer)
         more = len(rows) > MAX_NOTES
         rows = rows[:MAX_NOTES]
-        notes = [note_state(session, e, device) for e in (session.get(Entry, i) for i, _ in rows) if _shipped(e)]
+        log = sync_facts.marks(session, [i for i, _ in rows])
+        notes = [note_state(session, e, device, log[e.id])
+                 for e in (session.get(Entry, i) for i, _ in rows) if _shipped(e)]
     upto = rows[-1][1] if more else max(top, since)
-    return {"format": FORMAT, "device": device, "since": since, "upto": upto, "more": more,
+    return {"format": FORMAT, "carries": sync_facts.CARRIES, "device": device, "since": since, "upto": upto, "more": more,
             "notes": notes, "digest": digest(notes)}
 
 
@@ -190,17 +191,12 @@ def _find(session: Session, me: str, sid: str) -> Entry | None:
     return session.scalars(select(Entry).where(Entry.client_key == KEY_PREFIX + sid)).first()
 
 
-def _space(session: Session, item: dict) -> str:
-    """The note's own space if this notebook has one by that id, else the default."""
-    return item["space"] if session.get(Space, item["space"]) is not None else "default"
-
-
 def _set_state(session: Session, entry: Entry, item: dict) -> None:
     """Write the whole state; ciphertext stays ciphertext, sealed with this key when `sync_keys.opened` could."""
+    entry.is_private = item["is_private"]  # first: the category's read flushes, and only a private row's tags are sealed
     entry.content = item["content"]
     entry.tags = json.dumps(item["tags"])
     entry.category_id = manager.get_or_create_category(session, item["category"], workspace_id=entry.workspace_id).id
-    entry.is_private = item["is_private"]
     entry.is_deleted = item["is_deleted"]
     entry.deleted_at = _when(item.get("deleted_at"))
     entry.archived_at = _when(item.get("archived_at"))
@@ -212,28 +208,22 @@ def _set_state(session: Session, entry: Entry, item: dict) -> None:
         manager.reindex_properties(session, entry)
     # Last, after anything above that touched the row: the sender's time, not
     # this computer's, so the next comparison of the two is like with like.
-    entry.updated_at = _when(item["updated_at"])
-    session.flush()
+    _hold_time(session, entry, _when(item["updated_at"]))
 
 
 def _create(session: Session, item: dict) -> None:
-    space = _space(session, item)
-    entry = Entry(content="", client_key=KEY_PREFIX + item["sid"], workspace_id=space)
+    entry = Entry(content="", client_key=KEY_PREFIX + item["sid"], workspace_id=import_spaces.land(session, item))
     session.add(entry)
+    sync_facts.fill(entry, item, theirs=True, untouched=True)
     session.flush()
+    edited = entry.edited_at
     _set_state(session, entry, item)
+    entry.edited_at = edited
+    _hold_time(session, entry, _when(item["updated_at"]))
     manager.log_action(session, "created", "entry", entry.id, "from the other computer",
                        payload={"after": events.entry_state(entry)})
-
-
-def _words(state: dict) -> str | None:
-    """The words to compare: in the clear for a private note opened with both keys (decision 12)."""
-    return state["plain"] if "plain" in state else state["content"]
-
-
-def _comparable(state: dict) -> tuple:
-    return (_words(state), tuple(state["tags"]), state["category"], state["is_private"],
-            state["is_deleted"], bool(state.get("archived_at")), bool(state.get("pinned")), state.get("colour"))
+    if _when(item.get("privacy_at")):  # when it was made private or readable, for the computers this one syncs with
+        manager.log_action(session, "edited", "entry", entry.id, f"private={item['is_private']} at {item['privacy_at']}")
 
 
 def _theirs_win(entry: Entry, item: dict, me: str, peer: str) -> bool:
@@ -242,10 +232,34 @@ def _theirs_win(entry: Entry, item: dict, me: str, peer: str) -> bool:
     return theirs > mine or (theirs == mine and peer > me)
 
 
-def _keep_theirs_as_version(session: Session, entry: Entry, item: dict) -> None:
-    """The other computer's text, kept in this note's History rather than lost."""
-    session.add(EntryRevision(entry_id=entry.id, content=item["content"], tags=json.dumps(item["tags"])))
+def _plain(content: str, key: bytes | None) -> str | None:
+    """The words, or None for a sealed text `key` does not open."""
+    if not crypto.is_encrypted(content):
+        return content
+    try:
+        return crypto.decrypt(key, content) if key is not None else None
+    except crypto.DecryptionError:
+        return None
+
+
+def _kept_already(session: Session, entry: Entry, item: dict, key: bytes | None) -> bool:
+    """The other computer's text is in this note's History (the same segment read twice, or this copy's own past)."""
+    words = item.get("plain") or item["content"]
+    held = session.scalars(select(EntryRevision.content).where(EntryRevision.entry_id == entry.id))
+    return any(content == words or _plain(content, key) == words for content in held)
+
+
+def _keep_theirs_as_version(session: Session, entry: Entry, item: dict, key: bytes | None) -> bool:
+    """The other computer's text, kept in this note's History rather than lost, sealed when the note is private.
+    False when History has it already."""
+    if _kept_already(session, entry, item, key):
+        return False
+    content = item["content"]
+    if entry.is_private and not crypto.is_encrypted(content):
+        content = crypto.encrypt(key, content)  # `_must_wait` let no plain text past without the key
+    session.add(EntryRevision(entry_id=entry.id, content=content, tags=json.dumps(item["tags"])))
     manager.log_action(session, "revised", "entry", entry.id, "the other computer's version")
+    return True
 
 
 def _files_added_here(session: Session, entry_id: int, uploads: Path | None) -> bool:
@@ -257,13 +271,12 @@ def _files_added_here(session: Session, entry_id: int, uploads: Path | None) -> 
 
 
 def _referenced_here(session: Session, entry_id: int, uploads: Path | None) -> bool:
-    """A link from or to the note, a card placing it on a board, a document or a file attached to it here: work
-    done here that a purge would break, though none of it is in the note's own log."""
+    """A link made here from or to the note, a card placing it on a board, a document or a file attached to it here:
+    work done here that a purge would break, though none of it is in the note's own log."""
     return any(session.scalar(query.limit(1)) is not None for query in (
-        select(EntryLink.id).where((EntryLink.source_entry_id == entry_id) | (EntryLink.target_entry_id == entry_id)),
         select(WhiteboardNode.id).where(WhiteboardNode.entry_id == entry_id, WhiteboardNode.board_id != entry_id),
-        select(DocumentLink.document_id).where(DocumentLink.entry_id == entry_id))) or _files_added_here(
-        session, entry_id, uploads)
+        select(DocumentLink.document_id).where(DocumentLink.entry_id == entry_id))) or sync_facts.made_here(
+        session, entry_id) or _files_added_here(session, entry_id, uploads)
 
 
 def _changed_here(session: Session, entity_type: str, entity_id: int,
@@ -305,28 +318,122 @@ def withdraw(session: Session, me: str, item: dict, uploads: Path | None) -> str
     return "applied"
 
 
-def _apply_one(session: Session, me: str, peer: str, item: dict, both: sync_keys.Keys | None = None) -> str:
-    entry = _find(session, me, item["sid"])
-    if entry is None:
-        _create(session, item)
-        return "applied"
-    mine = note_state(session, entry, me)
-    if "plain" in item:
-        mine["plain"] = sync_keys.local_plain(entry.content, both)
-    if _comparable(mine) == _comparable(item):
-        return "same"
-    if _theirs_win(entry, item, me, peer):
-        if _words(mine) != _words(item):
+class _Match:
+    """One note's two copies side by side: what differs, and whose stands (decision 3).
+
+    The words go to the later `updated_at`; private or not goes to the later switch (`sync_facts.privacy`), so a
+    note made private here is never opened by an older plain copy, and that alone is no conflict (audit c3)."""
+
+    def __init__(self, session: Session, entry: Entry, item: dict, who: tuple[str, str, bytes | None]) -> None:
+        me, peer, self.key = who
+        self.entry, self.item = entry, item
+        mark = sync_facts.marks(session, [entry.id])[entry.id]
+        self.mine = note_state(session, entry, me, mark)
+        self.untouched = item["sid"].partition(":")[0] != me and not mark.touched
+        self.private, self.since = sync_facts.privacy(self.mine, item)
+        unread = crypto.is_encrypted(item["content"]) and "plain" not in item
+        self.win = _theirs_win(entry, item, me, peer) and (self.private or not unread)  # never ciphertext as its words
+        self.later = _when(item["updated_at"]) > _utc(entry.updated_at)
+        self.words = self._words_differ()
+
+    def _words_differ(self) -> bool:
+        if self.mine["content"] == self.item["content"]:
+            return False
+        here = _plain(self.mine["content"], self.key)
+        there = self.item["plain"] if "plain" in self.item else _plain(self.item["content"], None)
+        if here is not None and there is not None:
+            return here != there
+        # Sealed under a key this computer lacks: only the times can tell, and an equal time is the same note.
+        return _when(self.item["updated_at"]) != _utc(self.entry.updated_at)
+
+    def _tags(self) -> list[str]:
+        """The other copy's tags; this one's when a private note's could not be read (or an older version left them out)."""
+        item = self.item
+        known = not item["is_private"] or ("plain" in item and ("tags_sealed" in item or item["tags"]))
+        return item["tags"] if known else self.mine["tags"]
+
+    def filing_differs(self) -> bool:
+        def of(state: dict, tags: list[str]) -> tuple:
+            return (tags, state["category"], state["is_deleted"], bool(state.get("archived_at")),
+                    bool(state.get("pinned")), state.get("colour"))
+
+        return of(self.mine, self.mine["tags"]) != of(self.item, self._tags())
+
+    def must_wait(self) -> bool:
+        """Something to seal or open, or two sealed texts to compare, and this notebook is locked."""
+        if self.key is not None or not (self.mine["is_private"] or self.item["is_private"]):
+            return False
+        return self.mine["is_private"] != self.item["is_private"] or self.words
+
+    def fill(self, session: Session) -> None:
+        if sync_facts.fill(self.entry, self.item, self.win and self.later, self.untouched):
+            _hold_time(session, self.entry, _when(self.mine["updated_at"]))
+
+    def switch(self, session: Session) -> bool:
+        """Private or readable as the later switch says, with everything `set_private` does for either."""
+        if self.private == bool(self.entry.is_private):
+            return False
+        manager_private.set_private(session, self.entry, self.private, at=self.since or "")
+        session.info[_SEALED_ANY] = session.info.get(_SEALED_ANY, False) or self.private
+        _hold_time(session, self.entry, _when(self.mine["updated_at"]))
+        return True
+
+    def take(self, session: Session) -> None:
+        """The other computer's whole note, this one's words kept in History first when they differ: sealed there if
+        the note was private or becomes it, so the switch goes before or after."""
+        entry = self.entry
+        if self.private:
+            self.switch(session)
+        if self.words:
             manager.record_revision(session, entry)
-        was = events.entry_state(entry)
-        _set_state(session, entry, item)
+        self.switch(session)
+        was, edited = events.entry_state(entry), entry.edited_at
+        _set_state(session, entry, {**self.item, "content": self._content(), "tags": self._tags(),
+                                    "is_private": self.private})
+        entry.edited_at = edited if "edited_at" in self.item else entry.edited_at
+        _hold_time(session, entry, _when(self.item["updated_at"]))
         manager.log_action(session, "edited", "entry", entry.id, "from the other computer",
                            payload=events.changed(was, events.entry_state(entry)))
+
+    def _content(self) -> str:
+        """The words to store, in the form the note's privacy asks for."""
+        if not self.words:
+            return self.entry.content
+        content = self.item["content"]
+        if self.private and not crypto.is_encrypted(content):
+            return crypto.encrypt(self.key, content)
+        return content if self.private else self.item.get("plain", content)
+
+
+def _hold_time(session: Session, entry: Entry | Document, value: datetime | None) -> None:
+    """The note's time as the sync says, not the moment it was applied. Written by itself after everything else:
+    set together with a change to the row, a time equal to the one held is left out and the column's `onupdate`
+    moves it."""
+    session.flush()
+    table = entry.__table__
+    session.execute(update(table).where(table.c.id == entry.id).values(updated_at=value))
+    set_committed_value(entry, "updated_at", value)
+
+
+def _apply_one(session: Session, me: str, peer: str, item: dict, both: sync_keys.Keys | None = None) -> str:
+    entry = _find(session, me, item["sid"])
+    key = both[1] if both else vault.key()
+    if entry is None:
+        if (item["is_private"] and key is None) or import_spaces.closed(session, item):
+            return "waiting"  # taken now it would stay sealed under the other computer's key, or not be sealed at all
+        _create(session, item)
         return "applied"
-    if _words(mine) != _words(item):
-        _keep_theirs_as_version(session, entry, item)
+    match = _Match(session, entry, item, (me, peer, key))
+    if match.must_wait():
+        return "waiting"
+    match.fill(session)
+    if match.win and (match.words or match.filing_differs()):
+        match.take(session)
+        return "applied"
+    switched = match.switch(session)
+    if match.words and _keep_theirs_as_version(session, entry, item, key):
         return "conflicts"
-    return "same"
+    return "applied" if switched else "same"
 
 
 def apply_segment(session: Session, me: str, segment: dict, both: sync_keys.Keys | None = None,
@@ -339,7 +446,7 @@ def apply_segment(session: Session, me: str, segment: dict, both: sync_keys.Keys
     its own note; a computer that relayed it cannot)."""
     notes = check(segment, me, folder)
     peer = segment["device"]
-    report = {"applied": 0, "same": 0, "conflicts": 0}
+    report = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0}
     with events.acting_as(sync_actor(peer)), impersonate_workspace(session, ""):
         for item in notes:
             if item.get("withheld") is True:
@@ -347,4 +454,6 @@ def apply_segment(session: Session, me: str, segment: dict, both: sync_keys.Keys
             else:
                 report[_apply_one(session, me, peer, sync_keys.opened(item, both), both)] += 1
             session.commit()
+    if session.info.pop(_SEALED_ANY, False):
+        manager_private.scrub_private_leftovers(session)  # SEC-03, as the Private switch does
     return report

@@ -70,7 +70,8 @@
     },
     {
       id: "double-space",
-      test: /(?<=\S) {2,}(?=\S)/g,
+      //: Not beside a table cell's edge: the padding there is layout.
+      test: /(?<=[^\s|]) {2,}(?=[^\s|])/g,
       message: "More than one space between words",
       fix: () => " ",
     },
@@ -496,7 +497,7 @@
     //: A word-count goal is for writing: a code file has no use for one, so it
     //: also skips the word count (a whole-document pass: about 200 ms a pause
     //: on a 7,000-line file at 4x CPU, audit 1031 row 23 CE3).
-    const code = docIsCodeFile();
+    const code = docIsCodeFile() || docFileType().ext === "csv";
     button.classList.toggle("hidden", code);
     if (code) return;
     const { words } = docPlainText.counts(docCommentStrip(docText()));
@@ -625,10 +626,11 @@
   // writing-streak:end
   //: The word-goal dialog's body is a surface (the boot page's element cap): built as this file loads.
   surfaceBuild("docWordGoal");
+  //: Enter sets it, as in every other one-field dialog (kept from the button the focus goes back to, which it would press).
+  $("doc-word-goal-input").addEventListener("keydown", (event) => event.key === "Enter" && (event.preventDefault(), $("doc-word-goal-submit").click()));
   $("doc-word-goal-submit").addEventListener("click", () => {
     if (!currentDoc) return;
-    //: The field's own limits say what is wrong (1031 DC9: a negative goal
-    //: closed the dialog with no goal and no word), the way the form does.
+    //: The field's own limits say what is wrong (1031 DC9: a negative goal closed the dialog with no word), as the form does.
     if (!$("doc-word-goal-input").reportValidity()) return;
     const goal = Math.max(0, Math.round(Number($("doc-word-goal-input").value)) || 0);
     setDocWordGoal(currentDoc.id, goal);

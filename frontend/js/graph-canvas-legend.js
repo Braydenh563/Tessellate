@@ -43,7 +43,7 @@
 
   //: The link kinds on the map, biggest first, as `[key, {label, n}]`. Empty when
   //: no link has a kind: one chip, "No kind 64", filters nothing a person can
-  //: tell apart, so the row says so in words instead (audit 1029 G22). Unless that
+  //: tell apart, so the row is not drawn (audit 1029 G22). Unless that
   //: kind was turned off earlier: its chip is the only way back.
   function gcLinkKindRows(edges, hidden = new Set()) {
     const byKind = new Map();
@@ -79,7 +79,6 @@
         renderGraph();
       }, { offWhenUnpressed: true });
     }));
-    if (!rows.length) kinds.textContent = data.edges.some((e) => e.kind === "link") ? "No link has a kind yet." : "No links on the map.";
     const onMap = new Set(data.nodes.map((n) => n.id));
     const pairs = new Map();
     for (const e of typeof allEntries !== "undefined" ? allEntries : []) {
@@ -100,7 +99,9 @@
       applyGraphHighlight();
       gcRenderFilterChips(data);
     })));
-    if (!top.length) props.textContent = "No note on the map has properties.";
+    //: Nothing to choose is nothing on the panel: a head goes with its empty row.
+    for (const row of [kinds, props])
+      for (const part of [row, row.previousElementSibling]) part.classList.toggle("hidden", !row.childElementCount);
   }
 
   // --- the chrome around the drawing ------------------------------------------------
@@ -136,6 +137,19 @@
     return node.category;
   }
 
+  //: The legend's words for a stored key (audit b3: "default", "note").
+  function gcKeyName(rule, key) {
+    if (rule === "space") return spacesCache.find((space) => space.id === key)?.name || "Default space";
+    const text = String(key);
+    return rule === "kind" ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+  }
+
+  //: A topic is outlined only where the outline is mostly its own dots (audit b3: half the map under one tag).
+  function gcSitsTogether(hull, members, nodes) {
+    const inside = nodes.filter((n) => !n.isGroup && Number.isFinite(n.x) && d3.polygonContains(hull, [n.x, n.y])).length;
+    return inside <= members * 2;
+  }
+
   function gcRuleDomain(rule, data) {
     if (rule === "age") return GC_AGE_BUCKETS;
     if (rule === "file") return ["Has a file", "No file"];
@@ -167,6 +181,56 @@
   function graphLegendWire(legend) {
     graphLegendRove(legend);
     edgeFadeWire(legend);
+    gcLegendFoldWire(legend);
+  }
+
+  //: **One quiet row, the rest behind "N more"** (owner, 2026-12-22: a map of 12 categories stood under two full rows
+  //: of key). What wraps past the first row is folded: out of sight, off the Tab order, counted on the button. The
+  //: open key grows upward over the map and the row's own box keeps its size, so the map is not framed again for it.
+  //: A phone's row does not wrap (it scrolls sideways), so nothing folds there.
+  const gcLegendFold = {
+    read() {
+      const items = [...document.querySelectorAll("#graph-legend > *")];
+      const tops = items.map((item) => item.offsetTop);
+      return items.map((item, i) => [item, tops[i] > tops[0] + 4]);
+    },
+    write(seen) {
+      const more = document.getElementById("graph-legend-more");
+      const row = more?.closest(".graph-legend-row");
+      if (!row) return;
+      const was = more.classList.contains("hidden");
+      const folded = seen.filter(([, past]) => past).length;
+      const open = row.classList.toggle("legend-open", folded > 0 && row.classList.contains("legend-open"));
+      for (const [item, past] of seen) item.classList.toggle("legend-folded", past && !open);
+      row.classList.toggle("legend-folds", folded > 0);
+      more.classList.toggle("hidden", !folded);
+      more.setAttribute("aria-expanded", String(open));
+      setLabel(more, open ? "ph:caret-down Fewer" : `ph:caret-up ${folded} more`);
+      //: The button's own width moves where the chips wrap: read once more after it comes or goes.
+      if (was !== !folded) resizeNextFrame(gcLegendFold);
+      more.title = open ? "Show one row of the key" : "Show the whole key";
+    },
+  };
+
+  function gcLegendFoldWire(legend) {
+    if (!legend) return;
+    resizeNextFrame(gcLegendFold);
+    const more = document.getElementById("graph-legend-more");
+    if (!more || more.dataset.wired) return;
+    more.dataset.wired = "1";
+    const row = more.closest(".graph-legend-row");
+    const flip = (open) => {
+      row.classList.toggle("legend-open", open);
+      gcLegendFold.write(gcLegendFold.read());
+    };
+    more.addEventListener("click", () => flip(!row.classList.contains("legend-open")));
+    row.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !row.classList.contains("legend-open")) return;
+      event.stopPropagation();
+      flip(false);
+      more.focus();
+    });
+    observeSize(document.getElementById("graph-box"), gcLegendFold, true);
   }
 
   function graphLegendRove(legend) {
@@ -175,7 +239,7 @@
     if (!legend || legend.dataset.roved) return;
     legend.dataset.roved = "1";
     legend.addEventListener("keydown", (event) => {
-      const list = [...legend.querySelectorAll(".legend-toggle")];
+      const list = [...legend.querySelectorAll(".legend-toggle:not(.legend-folded)")];
       const at = list.indexOf(document.activeElement);
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
       const to = event.key === "Home" ? 0 : event.key === "End" ? list.length - 1 : at + step;
@@ -223,17 +287,17 @@
     });
     if (ruleColour && !["category", "cluster", "topic"].includes(colourMode)) {
       for (const key of gcRuleDomain(colourMode, data)) {
-        const token = `${colourMode}:${key}`;
+        const token = `${colourMode}:${key}`, word = gcKeyName(colourMode, key);
         const off = graphHiddenKeys.has(token);
         const item = document.createElement("button");
         item.className = "legend-item legend-toggle";
-        item.title = off ? `Show ${key} again` : `Hide ${key} from the map`;
+        item.title = off ? `Show ${word} again` : `Hide ${word} from the map`;
         item.classList.toggle("legend-off", off);
         item.setAttribute("aria-pressed", String(!off));
         const dot = document.createElement("span");
         dot.className = "legend-dot";
         dot.style.background = ruleColour(key);
-        item.append(dot, document.createTextNode(String(key)));
+        item.append(dot, document.createTextNode(word));
         item.addEventListener("click", () => {
           if (graphHiddenKeys.has(token)) graphHiddenKeys.delete(token);
           else graphHiddenKeys.add(token);
@@ -286,7 +350,7 @@
     if (colourMode === "cluster" && graphStructure) {
       graphStructure.clusters.forEach((cluster, position) => {
         entry(
-          `${nounCount(cluster.size, "note")}, around "${cluster.core.preview}"` +
+          `${nounCount(cluster.size, "note")} linked or sharing a tag, around "${cluster.core.preview}"` +
             (cluster.categories.length ? ` · ${cluster.categories.join(", ")}` : ""),
           clusterColour(String(position)),
           `${cluster.core.preview} (${cluster.size})`,
@@ -300,7 +364,7 @@
         entry(
           "Notes with no link, no reply and no shared tag",
           GC.s.gcTokens.muted,
-          `unconnected (${graphStructure.orphan_count})`,
+          `Unconnected (${graphStructure.orphan_count})`,
           () => {
             graphHighlightIds = new Set(graphStructure.orphans.map((n) => n.id));
             applyGraphHighlight();
@@ -388,14 +452,21 @@
       const line = document.createElement("span");
       line.className = `legend-line legend-line-${kind}`;
       line.setAttribute("aria-hidden", "true");
-      key.append(line, document.createTextNode(word));
+      key.append(line, document.createTextNode(`${word} `)); // the space parts them for a screen reader
+      return line;
     };
-    //: A link with a reason is drawn in the accent (`GC_EDGE_REASONED`), a
-    //: plain one in --muted: the swatch is whichever this map mostly has, so
-    //: the key never shows a line the map does not.
+    //: A link with a reason is drawn in the accent (`GC_EDGE_REASONED`), a plain one in --muted: each is
+    //: keyed when the map has it, so a map of both never leaves one colour unexplained.
     const links = (data.edges || []).filter((e) => e.kind === "link");
     const reasoned = links.filter((e) => e.reason).length;
-    swatch(reasoned * 2 > links.length ? "reasoned" : "link", "Link");
+    if (reasoned < links.length || !links.length) {
+      //: A link inside a category wears its colour (`edge._tint`), so the key's line runs through three of the map's
+      //: own: a grey one read as the line between categories, which is the grey one on the map.
+      const inks = [...legend.querySelectorAll(".legend-toggle .legend-dot")].slice(0, 3).map((dot) => dot.style.background).filter(Boolean);
+      const line = swatch("link", "Link");
+      if (inks.length > 1) line.style.borderImage = `linear-gradient(90deg, ${inks.map((ink, i) => `${ink} ${(100 * i) / inks.length}% ${(100 * (i + 1)) / inks.length}%`).join(", ")}) 1`;
+    }
+    if (reasoned) swatch("reasoned", "Link with a reason");
     if (similar) swatch("similar", "Similar");
     if (cross) swatch("cross", "Between categories");
     legend.appendChild(key);
@@ -437,6 +508,21 @@
     legend.appendChild(key);
   }
 
+  //: The ring a favourite wears (`gcDrawRings`, --warn), keyed while the map has one: it was a colour the legend never named.
+  function gcLegendRingKey(data) {
+    const legend = document.getElementById("graph-legend");
+    if (!legend || !data?.nodes?.some((n) => n.pinned && !n.isGroup)) return;
+    const key = document.createElement("span");
+    key.className = "legend-item legend-edge-key";
+    const ring = document.createElement("span");
+    ring.className = "legend-dot";
+    ring.style.background = "none";
+    ring.style.boxShadow = `inset 0 0 0 2px ${GC.s.gcTokens.warn}`;
+    ring.setAttribute("aria-hidden", "true");
+    key.append(ring, document.createTextNode("Favourite"));
+    legend.appendChild(key);
+  }
+
   //: A plain-language readout of what is on screen. The counts are facts about
   //: this notebook and stay on the line; the sentence explaining how a layout
   //: works is the same every time you read it, so it is the line's tooltip.
@@ -461,7 +547,7 @@
     if (counts.link) parts.push(nounCount(counts.link, "link"));
     if (counts.thread) parts.push(nounCount(counts.thread, "thread"));
     if (counts.similar)
-      parts.push(`${counts.similar} similarity line${counts.similar === 1 ? "" : "s"}`);
+      parts.push(nounCount(counts.similar, "similarity line"));
     if (counts.map) parts.push(`${counts.map} on a mind map`);
     const shape =
       colourMode === "cluster" && graphStructure
@@ -475,7 +561,7 @@
             : "") +
           `, ${graphStructure.orphan_count} connected to nothing.`
         : layoutKind === "tree"
-          ? "filed left to right; replies branch off the note they answer."
+          ? "filed left to right on solid lines; a dashed line runs to a reply."
           : layoutKind === "radial"
             ? "categories around the centre; replies branch off the note they answer."
             : layoutKind === "arc"
@@ -491,7 +577,9 @@
     //: why (dog3-1026 row 17): say so, and say how to join two.
     const unlinked = noteCount > 0 && !edges.some((edge) => edge.kind === "link" || edge.kind === "thread");
     if (unlinked) parts.push("no links yet");
-    line.textContent = parts.join(" · ");
+    const lead = document.createElement("strong");
+    lead.textContent = parts[0];
+    line.replaceChildren(lead, ...parts.slice(1).map((part) => ` · ${part}`));
     line.title = unlinked
       ? "No links yet: select two, press Link"
       : shape;
@@ -632,5 +720,5 @@
     });
   })();
 
-  Object.assign(GC, { gcLegendEdgeKey, gcLegendSizeKey, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
+  Object.assign(GC, { gcSitsTogether, gcLegendEdgeKey, gcLegendRingKey, gcLegendSizeKey, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
 })();

@@ -13,7 +13,6 @@ from __future__ import annotations
 import re
 
 from tests._css_paths import CSS_DIR
-from tests._js_scope import unwrapped
 
 
 def _css(name: str) -> str:
@@ -74,24 +73,18 @@ def test_an_icon_pickers_track_is_never_narrower_than_its_button():
     assert "display: flex;" in block and "grid-template-columns" not in block
 
 
-def test_a_settings_nav_group_link_keeps_one_line():
-    """Wrap: "Use these tools from another app" ran to two lines in its 212px
-    link. One line, an ellipsis, and the whole name in the title."""
-    block = _block("01-forms-settings.css", "#settings-nav .settings-nav-group")
-    for line in ("white-space: nowrap;", "text-overflow: ellipsis;", "overflow: hidden;"):
-        assert line in block
-    js = unwrapped((CSS_DIR.parent / "js" / "settings-find.js").read_text(encoding="utf-8"))
-    assert "link.title = label;" in js
-
-
 def test_a_background_style_cards_facts_keep_one_line():
     """Wrap: one card's chip and cost split onto two lines (42.6px against
     20px) because the facts were a Settings `.row`, which wraps by id."""
     block = _block("02-chat-graph.css", ".bg-style-facts")
     assert "flex-wrap: nowrap;" in block
-    assert "text-overflow: ellipsis;" in _block("02-chat-graph.css", ".bg-style-facts > .theme-note")
+    # Intent moved (design pass 2026-12-22): the milliseconds were cut to "…" on every card at 390, so the row holds the
+    # chip alone and the card's title says the cost.
     js = (CSS_DIR.parent / "js" / "settings-appearance.js").read_text(encoding="utf-8")
     assert 'facts.className = "bg-style-facts";' in js
+    facts = js.split('facts.className = "bg-style-facts";', 1)[1].split("card.append(", 1)[0]
+    assert "a frame" not in facts
+    assert "ms a frame.`" in js.split("card.title =", 2)[2].split("\n", 1)[0]
 
 
 def test_a_stacked_settings_select_lists_at_its_options_width():

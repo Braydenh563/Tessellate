@@ -136,6 +136,7 @@
     pageAt: 0,
     //: The same stamp for a write that can move a control: not an editor's own text, nor a count rewritten (`nmbContentWrite`).
     contentAt: 0,
+    grewAt: 0, // content added to or removed from the shown page
     //: True while `nameMarkBuddyGo` ends the act it wrote over: the hand-over then makes its change without reading (L-chat-1642).
     goWrote: false,
     //: When the layout hook last ran (`nmb.afterLayout`): the frame had laid out every write before it.
@@ -171,8 +172,19 @@
         (nmb.afterLayout || setTimeout)(function nameMarkBuddyAfterCleanTask() {
           const dirty = nmb.pageAt > frame || performance.now() < (window.uiSettlingUntil || 0);
           const moving = calm > 0 && Date.now() - nmb.lastInput < calm;
-          if ((dirty || moving) && tries > 1) nmb.afterClean(fn, tries - 1, snap, calm);
-          else (dirty ? snap : fn)();
+          if ((dirty || moving) && tries > 1) return void nmb.afterClean(fn, tries - 1, snap, calm);
+          //: **After the paint, on the layout this hook just saw clean** (the owner's log, 2026-12-22: `ResizeObserverCallback` 498ms, a
+          //: key and a press waiting on it). A whole look in the observer's report held the frame back: 1,453ms over eight Library
+          //: presses at 6x CPU, 198 in one. Ahead of the app's own timers, so it is still the first to read that layout; a write
+          //: that got in first (`pageAt`) asks for the next frame.
+          const laid = performance.now();
+          const look = function nameMarkBuddyLook() {
+            const written = dirty || nmb.pageAt > laid;
+            if (written && tries > 1) nmb.afterClean(fn, tries - 1, snap, calm);
+            else (written ? snap : fn)();
+          };
+          if (globalThis.scheduler?.postTask) scheduler.postTask(look, { priority: "user-blocking" });
+          else setTimeout(look);
         });
       }, 1);
     },

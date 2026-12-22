@@ -61,13 +61,17 @@ class Source:
 
 
 SOURCES: tuple[Source, ...] = (
+    Source("core/bundled_updates.py", consts=("UNREADABLE",)),
+    Source("ai/recognise_reminders.py", returns=("_what_to_ask", "second_question"), consts=("_TWO_DAYS", "_TWO_TIMES")),
     Source("entry/private_space.py", consts=("MOVE_OUT_TO_SHARE",)),
+    Source("api/routes_reminders.py", consts=("UNREAD_TIME",)),
     Source("api/routes_recordings.py", consts=("SEALED_OUTSIDE_PRIVATE",)),
     Source("core/sealed_files.py", consts=("LOCKED_DETAIL", "DAMAGED_DETAIL", "LOOKS_SEALED_DETAIL", "CHANGED_DETAIL", "BACKGROUND_LOCKED_DETAIL")),
     Source("core/backup.py", raises=("FileNotFoundError", "ValueError"), functions=("restore_backup",)),
     Source("core/syntaxcheck.py", raises=("ValueError",), functions=("check",)),
     Source("ai/insights.py", raises=("ValueError",), functions=("confirm", "dismiss")),
     Source("core/webclip.py", raises=("ClipRefused",)),
+    Source("ai/forms.py", raises=("Refused",)),
     Source(
         "core/security.py",
         raises=("UnsafeUrl",),
@@ -92,7 +96,7 @@ SOURCES: tuple[Source, ...] = (
     Source("entry/sync_pull.py", consts=("BUSY",)),
     Source("entry/sync_segments.py", consts=("SAME_ID",)),
     Source("ai/captions.py", raises=("CaptionsError",), consts=("NO_HELPER_HINT", "NOT_LOCAL_HINT")),
-    Source("entry/importer.py", raises=("RuntimeError",), consts=("INSTALL_HINT",)),
+    Source("entry/importer.py", raises=("RuntimeError",), consts=("INSTALL_HINT",), returns=("too_many",)),
     #: The category functions moved out of manager.py whole (K24/BK11): same messages, new file.
     Source("entry/manager_categories.py", raises=("ValueError",), functions=("rename_category", "delete_category")),
     #: The attachment functions moved out of manager.py whole (K24): same messages, new file.
@@ -310,6 +314,10 @@ def test_the_collector_finds_what_it_is_pointed_at():
 #: Each computed `detail=` in the API, and where its text is written. A row
 #: here is a promise that the source is in `SOURCES` above (or is fixed text).
 REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
+    ("routes_reminders.py", "UNREAD_TIME"): "a constant in routes_reminders.py, one fixed sentence (in SOURCES)",
+    ("routes_reminders.py", "parsed['ask']"): "the question a sentence's times leave open, ai/recognise_reminders.py (in SOURCES)",
+    ("routes_meetings.py", "parsed['ask']"): "the question a sentence's times leave open, ai/recognise_reminders.py (in SOURCES)",
+    ("routes_settings_extras.py", "bundled_updates.UNREADABLE"): "a fixed sentence, core/bundled_updates.py (in SOURCES)",
     ("app_guards.py", "detail"): "the handler (moved from app.py) re-serialises an HTTPException's own detail: every raise site is checked",
     ("routes_auth.py", "problem"): "_new_password_problem in routes_auth.py, one fixed sentence",
     ("routes_bench.py", "short"): "bench.too_few in ai/bench.py, two fixed sentences with counts (L-general-151)",
@@ -329,6 +337,8 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_hello.py", "REFUSAL"): "api/this_computer.py REFUSAL, one fixed sentence",
     ("routes_origin_handoff.py", "REFUSAL"): "api/this_computer.py REFUSAL, one fixed sentence",
     ("routes_board_library.py", "detail"): "_fail's callers pass literals and f-strings of counts and names, which collect() checks",
+    ("routes_import.py", "importer.too_many(exc.count)"): "entry/importer.py too_many, one sentence with two numbers",
+    ("routes_settings_transfer.py", "importer.too_many(exc.count)"): "entry/importer.py too_many, one sentence with two numbers",
     ("routes_import.py", "str(exc)"): "TooBig from entry/app_import.py, one fixed sentence",
     ("routes_webclip.py", "NOT_A_PAGE"): "a constant in routes_webclip.py, checked below",
     ("wb_config.py", "_refusal(exc)"): "api/wb_config.py: its validators' own ValueError sentences or WRONG_KIND, checked in SOURCES",
@@ -371,7 +381,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_files_readings.py", "reason"): "core/ocr.py unavailable_reason",  # moved with its route; same source
     ("routes_files_ocr.py", "reason"): "core/ocr.py unavailable_reason",  # moved with its route; same source
     ("routes_files_ocr.py", "ocr.unavailable_reason('rapidocr')"): "core/ocr.py unavailable_reason",
-    ("routes_files_ocr.py", "str(exc)"): "ValueError from core/ocr.py set_language",
+    ("routes_ocr_corrections.py", "str(exc)"): "ValueError from core/ocr.py set_language",
     ("routes_auth.py", "REFUSAL"): "a fixed sentence, the constant in api/this_computer.py",
     ("routes_map_from_notes.py", "str(exc)"): "ValueError from map_from_note_entry in this module: a fixed sentence with the note id",
     ("routes_files.py", "edit_message"): "core/docview.py editability",
@@ -390,6 +400,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_voice.py", "message"): "the sentences ai/voice.py remove_model returns, checked in SOURCES",
     ("routes_voice.py", "str(exc)"): "RuntimeError from ai/voice.py transcribe",
     ("routes_webclip.py", "WEB_OFF"): "a constant in routes_webclip.py, checked below",
+    ("chat_form.py", "str(exc)"): "forms.Refused from ai/forms.py, checked in SOURCES",
     ("routes_bookmarks.py", "WEB_OFF"): "a constant in routes_bookmarks.py, checked below",
     ("routes_bookmarks.py", "MOVED"): "a constant in routes_bookmarks.py, checked below",
     ("routes_bookmarks.py", "str(exc)"): "ClipRefused from core/webclip.py, checked in SOURCES",

@@ -73,6 +73,8 @@ const emblemState = {
   lazyObserver: null,
   pearlIds: 0,
   busy: false,
+  //: One object per named slot, so `emblemArrived` outlives a rebuilt holder.
+  places: {},
 };
 const emblemArrived = new WeakSet();
 
@@ -120,7 +122,7 @@ function emblemArt(size, { arrive = false, still = false, head = false } = {}) {
 //: Called where either changes.
 
 function syncEmblemBusy() {
-  const busy = Boolean(chatController) || (typeof agentRuns !== "undefined" && agentRuns.some((run) => run.state === "running"));
+  const busy = Boolean(chatController) || chatQueue.live.size > 0 || (typeof agentRuns !== "undefined" && agentRuns.some((run) => run.state === "running"));
   if (busy === emblemState.busy) return;
   emblemState.busy = busy;
   for (const art of document.querySelectorAll(".emblem-art:not(.is-head)")) emblemSetBusy(art, busy);
@@ -175,13 +177,15 @@ function renderEmblem(holder, size = 34, { animate = false } = {}) {
   if (!holder) return;
   releaseDetachedEmblems();
   releaseEmblem(holder);
-  //: **It settles in once per holder, when first shown**: a colour change
-  //: redraws every emblem and must not replay it.
-  const arrive = animate && !emblemArrived.has(holder);
+  //: **It settles in once per place, when first shown**: a colour change
+  //: redraws every emblem and must not replay it, and a new chat builds its
+  //: welcome again, so the place is the holder's id where it has one.
+  const place = holder.id ? (emblemState.places[holder.id] ??= {}) : holder;
+  const arrive = animate && !emblemArrived.has(place);
   const art = emblemArt(size, { arrive, still: !animate });
   holder.appendChild(art);
   if (arrive) {
-    emblemArrived.add(holder);
+    emblemArrived.add(place);
     //: Off once landed: a CSS animation restarts on every reshow.
     art.addEventListener("animationend", (event) => {
       if (event.animationName === "emblem-arrive") art.classList.remove("is-arriving");
@@ -203,10 +207,9 @@ const EMBLEM_SLOTS = [
   // where the AI is doing something, asked for as "kinda like an ai symbol".
   ["ai-mark", 24, true],
   ["lock-emblem", 76, true],
-  ["onboarding-emblem", 64, true],
   ["chat-empty-emblem", 52, true],
   ["graph-empty-emblem", 52, true],
-  ["about-emblem", 96, true],
+  ["about-emblem", 64, true],
 ];
 
 function renderBrandLogo() {
@@ -508,15 +511,13 @@ $("skip-link").addEventListener("click", (e) => {
 });
 //: Past the sidebar, the dock and the composer to the first row of the page's
 //: list (UX1: 51 Tabs from the composer to the first note).
-onSurface("notes", () => {
-  $("skip-to-list").addEventListener("click", (e) => {
-    e.preventDefault();
-    const page = $(`tab-${prefs.get("activeTab", null) || "notes"}`);
-    const rows = page?.querySelectorAll("#entry-list > li, .library-card .card-open, li[tabindex], tbody tr[tabindex]") || [];
-    const first = [...rows].find((el) => el.tabIndex >= 0 && el.checkVisibility?.() !== false);
-    //: The tab panel is the fallback: a heading is not focusable, so on chat, graph, timeline and reminders the link did nothing (audit 2026-12-21).
-    (first || page || $(`tab-btn-${prefs.get("activeTab", null) || "notes"}`))?.focus?.();
-  });
+$("skip-to-list").addEventListener("click", (e) => {
+  e.preventDefault();
+  const page = $(`tab-${prefs.get("activeTab", null) || "notes"}`);
+  const rows = page?.querySelectorAll("#entry-list > li, .library-card .card-open, li[tabindex], tbody tr[tabindex]") || [];
+  const first = [...rows].find((el) => el.tabIndex >= 0 && !el.closest("#sidebar") && el.checkVisibility?.() !== false);
+  //: The tab panel is the fallback: a heading is not focusable, so on chat, graph, timeline and reminders the link did nothing (audit 2026-12-21).
+  (first || page || $(`tab-btn-${prefs.get("activeTab", null) || "notes"}`))?.focus?.();
 });
 initSelectionPopup();
 onSurface("notes", initEntryListKeyboardNav);
@@ -985,57 +986,41 @@ function closeNotePageIfGone() {
 // it is already the app's `.modal-overlay` + `.card.modal-card` dialog; this
 // changes its size and where its actions sit, nothing else.
 //
-// Measured at 390x844 before: a 342x776 card inset 24px from each edge with a
-// 14px rounded top, so a page you were reading had a window's worth of scrim
-// around it; the Regions checkbox label 36px tall, a zoom segment button 35px
-// wide, the two rail tabs 13x25 and the find box 343x20. And the panes are a
-// grid of two columns below 1100 with three children in it, so the reading
-// pane fell into an implicit second row at 0px wide: on a phone the
-// transcription had no width at all, and at 1024 the hidden rail's column
-// still took 593px while the page was squeezed into the 320px column beside
-// it. The column half is fixed in 07-whiteboard-misc.css's 1100 band, where
-// it was wrong at every width, not only this one.
+// Measured at 390x844 before: a 342x776 card inset 24px from each edge, with
+// controls down to 13x25. The panes (the picture over the text) are laid out
+// by ocr-lazy.css's phone block.
 //
 // The actions move rather than being redrawn, the way `openNotePage` moves a
 // row's own actions: same buttons, same ids, same handlers, and the code that
-// shows and hides them (`ocrSyncDeleteButton`, the describe button's own
-// rules) finds them exactly where it did.
+// shows, orders and fills them (`ocrStageRead`) finds them where they stand.
 const OCR_PHONE_BAR_ID = "ocr-phone-bar";
 
 function ocrPhonePage(phone) {
   const overlay = $("ocr-workspace");
   const card = overlay?.querySelector(".ocr-card");
-  const foot = overlay?.querySelector(".ocr-regions-foot");
   const close = $("ocr-close");
-  if (!overlay || !card || !foot || !close) return;
+  if (!card || !close) return;
   overlay.classList.toggle("sheet-overlay", phone);
   card.classList.toggle("sheet-card", phone);
   card.classList.toggle("sheet-card-page", phone);
-  let bar = $(OCR_PHONE_BAR_ID);
-  if (phone) {
-    if (!bar) {
-      bar = document.createElement("div");
-      bar.id = OCR_PHONE_BAR_ID;
-      bar.className = "thumb-bar ocr-phone-bar";
-      bar.setAttribute("role", "toolbar");
-      bar.setAttribute("aria-label", "What was read");
-      card.appendChild(bar);
-    }
-    while (foot.firstChild) bar.appendChild(foot.firstChild);
-    // The way out of a page is Back, not an X: an X says "this was over what
-    // you were doing", and on a phone the reader is the screen.
-    setLabel(close, "ph:arrow-left");
-    close.setAttribute("aria-label", "Back");
-    close.title = "Back (Escape)";
-  } else {
-    if (bar) {
-      while (bar.firstChild) foot.appendChild(bar.firstChild);
-      bar.remove();
-    }
-    setLabel(close, "ph:x");
-    close.setAttribute("aria-label", "Close");
-    close.title = "Close";
+  const bar = $(OCR_PHONE_BAR_ID);
+  if (phone && !bar) {
+    const made = document.createElement("div");
+    made.id = OCR_PHONE_BAR_ID;
+    made.className = "thumb-bar ocr-phone-bar";
+    made.setAttribute("role", "toolbar");
+    made.setAttribute("aria-label", "This page");
+    card.appendChild(made);
   }
+  //: Back in the tool row before the bar goes, or they would go with it.
+  if (!phone && bar) $("ocr-dock").querySelector(".dock-actions").append(...bar.childNodes);
+  if (!phone) bar?.remove();
+  ocrArrangeActions();
+  // The way out of a page is Back, not an X: an X says "this was over what
+  // you were doing", and on a phone the reader is the screen.
+  setLabel(close, phone ? "ph:arrow-left" : "ph:x");
+  close.setAttribute("aria-label", phone ? "Back" : "Close");
+  close.title = phone ? "Back (Escape)" : "Close (Esc)";
 }
 
 function initOcrPhonePage() {
@@ -1070,101 +1055,26 @@ function phoneSheetDialogs(phone = window.matchMedia(PHONE_TABS).matches) {
 phoneSheetDialogs(window.matchMedia(PHONE_TABS).matches);
 window.matchMedia(PHONE_TABS).addEventListener("change", (event) => phoneSheetDialogs(event.matches));
 
-// --- the chat composer on a phone: attachments and mode in one row -----------
-// UI_MODERNISATION_PLAN Phase 11 item 3, "the composer above the keyboard
-// with the attachments and mode in one row". Measured at 390: the composer
-// row held the note picker, the image button, the box, the microphone and
-// Send, and with the row forced onto one line the box got 78px and grew to
-// 152px tall (autogrow wrapping its own placeholder), the trap the 820 band
-// in 04-chat-dock-appearance.css records. Two of the five are attachments,
-// which is what the strip under the box is for: below 600 they move there,
-// beside the mode segment, and the box keeps the row with the two buttons
-// that act on the message. Same elements, same handlers; back above 600.
-function dockChatAttachments(toStrip) {
-  const strip = document.querySelector(".chat-dock-controls");
-  const composer = document.querySelector(".chat-composer");
-  const mode = strip?.querySelector(":scope > .chat-tool-group-mode");
-  if (!strip || !composer || !mode) return;
-  const movers = [composer.querySelector(":scope > .note-picker"), composer.querySelector(":scope > #attach-image")]
-    .filter(Boolean);
-  const parked = [...strip.querySelectorAll(":scope > [data-composer-home]")];
-  //: The placeholder gives too: "Ask your notes anything..." wraps to two
-  //: lines in the 182px the box has beside its two buttons, and autogrow
-  //: sizes the box to its placeholder (measured: 59px tall, empty). Five
-  //: words become two on the phone and come back with the width.
-  const box = composer.querySelector(":scope > #chat-input");
-  if (box) {
-    if (toStrip && !box.dataset.placeholderHome) {
-      box.dataset.placeholderHome = box.placeholder;
-      box.placeholder = "Ask anything";
-    } else if (!toStrip && box.dataset.placeholderHome) {
-      box.placeholder = box.dataset.placeholderHome;
-      delete box.dataset.placeholderHome;
-    }
-    autoGrow(box);
-  }
-  if (toStrip) {
-    if (!movers.length) return;
-    let group = strip.querySelector(":scope > .chat-tool-group-attach");
-    if (!group) {
-      group = document.createElement("span");
-      group.className = "chat-tool-group chat-tool-group-attach";
-      mode.after(group);
-    }
-    for (const el of movers) {
-      el.dataset.composerHome = "1";
-      group.appendChild(el);
-    }
-  } else {
-    const group = strip.querySelector(":scope > .chat-tool-group-attach");
-    const home = composer.querySelector(":scope > #chat-input");
-    for (const el of group ? [...group.children] : parked) {
-      delete el.dataset.composerHome;
-      home ? home.before(el) : composer.prepend(el);
-    }
-    group?.remove();
-  }
-}
-
-// **The strip under the box is one row that fits** (INBOX 392). Measured at
-// 390 after the attachments joined it: 767px of controls in a 312px strip
-// that scrolled sideways, the model picker cut at the strip's edge
-// ("Inherited: llam"), and the skills, web search and plan toggles off
-// screen to the right with nothing saying they were there. What a phone
-// sends a message with is the mode and an attachment; which model answers,
-// and what Atlas may use, are settings of the conversation, and the gear
-// beside them already opens "How it answers". So below 600 those three
-// groups move into that panel (a sheet at that width, `openChatDockMore`)
-// and the strip is the mode, the two attachments and the gear, 298px in
-// 312. Moved with a marker each, back above 600, the same elements and
-// handlers; the header's subline still names the model at a glance.
+// **The row under the box is one row that fits** (INBOX 392). Measured at 390
+// with every tool in it: 767px of controls in a 312px strip that scrolled
+// sideways, with nothing saying what was off screen. What a phone sends a
+// message with is an attachment and the mode; what Atlas may use and who
+// answers are settings of the conversation, and the gear beside them already
+// opens "How it answers". So below 600 those groups move into that panel (a
+// sheet at that width, `openChatDockMore`), beside the model that lives there
+// at every width. Moved with a marker each, back above 600, the same elements
+// and handlers.
 function dockChatTools(phone) {
   const panel = $("chat-dock-more-panel");
   if (!panel) return;
-  // The picker's shell when `enhanceSelect` has built it, the bare select
-  // when it has not yet (it runs from a MutationObserver, and wraps the
-  // select wherever it then is). Either way, what goes back is the shell.
-  const model = $("chat-feature-model");
-  const movers = [
-    model?.closest(".select-shell") || model,
-    $("chat-skills"),
-    $("web-search-toggle")?.closest(".chat-tool-group"),
-    //: The persona and length pill: at 390 the strip had 20px to spare and the pill wants 44 at least.
-    $("chat-voice-slot"),
-  ];
+  const movers = [$("chat-voice-slot"), $("chat-skills"), $("web-search-toggle")?.closest(".chat-tool-group")];
   let group = panel.querySelector(":scope > .chat-dock-more-tools");
   if (phone) {
-    // A labelled row for the persona and length pill and one for the model,
-    // and one wrapping row for the toggles.
+    // A labelled row for the persona and length pill, and one wrapping row
+    // for the toggles.
     if (!group) {
       group = document.createElement("div");
       group.className = "chat-dock-more-tools";
-      const modelRow = document.createElement("div");
-      modelRow.className = "chat-dock-more-row chat-dock-more-model";
-      const word = document.createElement("span");
-      word.className = "muted";
-      word.textContent = "Model";
-      modelRow.appendChild(word);
       const toggles = document.createElement("div");
       toggles.className = "chat-dock-more-toggles";
       const voiceRow = document.createElement("div");
@@ -1173,15 +1083,10 @@ function dockChatTools(phone) {
       voiceWord.className = "muted";
       voiceWord.textContent = "Answers";
       voiceRow.appendChild(voiceWord);
-      group.append(voiceRow, modelRow, toggles);
+      group.append(toggles, voiceRow);
       panel.prepend(group);
     }
-    const homes = [
-      group.querySelector(".chat-dock-more-model"),
-      group.querySelector(".chat-dock-more-toggles"),
-      group.querySelector(".chat-dock-more-toggles"),
-      group.querySelector(".chat-dock-more-voice"),
-    ];
+    const [toggles, voice] = group.children;
     movers.forEach((el, index) => {
       if (!el || panel.contains(el)) return;
       const slot = document.createElement("span");
@@ -1189,27 +1094,24 @@ function dockChatTools(phone) {
       slot.hidden = true;
       el.replaceWith(slot);
       el._chatToolHome = slot;
-      homes[index].appendChild(el);
+      (index ? toggles : voice).appendChild(el);
     });
   } else {
-    for (const el of [model, ...movers]) {
+    for (const el of movers) {
       if (!el?._chatToolHome) continue;
-      const slot = el._chatToolHome;
+      el._chatToolHome.replaceWith(el);
       delete el._chatToolHome;
-      slot.replaceWith(el.parentElement?.classList.contains("select-shell") ? el.parentElement : el);
     }
     group?.remove();
   }
 }
 
+//: A window 520px high or less (a laptop at 200% zoom, a phone on its side) takes the phone's short bar too, beside the
+//: box instead of under it: the thread had 134 of 450px.
 function initPhoneChatRow() {
-  const query = window.matchMedia(PHONE_TABS);
-  dockChatAttachments(query.matches);
+  const query = window.matchMedia(`${PHONE_TABS}, (max-height: 520px)`);
   dockChatTools(query.matches);
-  query.addEventListener("change", (event) => {
-    dockChatAttachments(event.matches);
-    dockChatTools(event.matches);
-  });
+  query.addEventListener("change", (event) => dockChatTools(event.matches));
 }
 
 onSurface("chat", initPhoneChatRow);
@@ -1610,7 +1512,8 @@ function initKeyboardInset() {
     // Clamped at zero: `offsetTop` is negative while a page is rubber-banding
     // on iOS, which would otherwise write a negative padding.
     const inset = Math.max(0, Math.round(covered));
-    root.style.setProperty("--keyboard-inset", `${inset}px`);
+    //: The same value restyles the whole document too, and a window resize lands here with 0 each time.
+    if (root.style.getPropertyValue("--keyboard-inset") !== `${inset}px`) root.style.setProperty("--keyboard-inset", `${inset}px`);
     // The class is what a bulky strip keys off to step aside (the no-model
     // notice above the composer, 10-responsive.css): a threshold, because a
     // few pixels of covered strip is a toolbar settling, not a keyboard.
@@ -1674,9 +1577,17 @@ initKeyboardInset();
 // it on the body would have needed a second mechanism to answer that.
 //: Not below 421px tall (WCAG 2.4.11): at 400% zoom it covered focused rows.
 const PHONE_FAB = "(max-width: 599.98px) and (min-height: 421px)";
+//: The Library's sub-tabs each float their own, into their own section (`.library-view-section`), so it hides with it.
 const FAB_IDS = [
   "graph-add-node",
   "library-new-doc",
+  "library-docs-new",
+  "wb-boards-new",
+  "library-images-upload",
+  "recordings-record",
+  "skills-add-new",
+  "bookmark-add",
+  "contacts-new",
   "timeline-jump-today",
   "notes-new-note",
   "reminders-new",
@@ -1684,9 +1595,10 @@ const FAB_IDS = [
 
 function floatPrimaryActions(floating) {
   for (const id of FAB_IDS) {
-    const button = document.getElementById(id);
+    const named = document.getElementById(id);
+    const button = named?.closest(".split-button") || named; // a split button floats whole, caret and all
     if (!button) continue;
-    const page = button.closest(".tab-page");
+    const page = button.closest(".library-view-section, .tab-page");
     if (!page) continue;
     if (floating) {
       if (button.parentElement === page) continue;
@@ -1712,7 +1624,7 @@ function initPrimaryFab() {
   const query = window.matchMedia(PHONE_FAB);
   floatPrimaryActions(query.matches);
   query.addEventListener("change", (event) => floatPrimaryActions(event.matches));
-  for (const name of ["notes", "notesTasks", "library", "reminders", "timeline", "graph"]) onSurface(name, () => floatPrimaryActions(query.matches));
+  for (const name of ["notes", "notesTasks", "notesPromises", "library", "reminders", "timeline", "graph"]) onSurface(name, () => floatPrimaryActions(query.matches));
 }
 
 initPrimaryFab();

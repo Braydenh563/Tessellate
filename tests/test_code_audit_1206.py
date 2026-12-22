@@ -119,6 +119,7 @@ const t = fs.readFileSync(process.argv[1], 'utf8');
 const src = t.slice(t.indexOf('function consoleShim'), t.indexOf('function stop()'));
 const ctx = vm.createContext({ performance, out: [] });
 ctx.self = ctx; ctx.addEventListener = () => {};
+Object.assign(ctx, { setTimeout, clearTimeout, LIMIT: fs.readFileSync(process.argv[1].replace('sandbox_page.html', 'log_limit.js'), 'utf8') });
 vm.runInContext(src + ';this.code = prelude("function(m){out.push(m)}");', ctx);
 vm.runInContext(ctx.code, ctx);
 vm.runInContext(process.argv[2], ctx);
@@ -193,7 +194,6 @@ def test_the_prose_only_commands_are_marked_so_a_code_file_does_not_list_them():
         "quote",
         "link",
         "export-md",
-        "export-docx",
         "paste-code",
     ):
         row = next(line for line in text.splitlines() if f'{{ id: "{command}"' in line)

@@ -241,3 +241,140 @@ def test_park_and_rename_keep_the_priority_mark():
     assert task_lines.rename(note, 0, "Pay rent", "Pay the rent") == "- [ ] Pay the rent !high"
     assert task_lines.prioritise(note, 0, "Pay rent", "low") == "- [ ] Pay rent !low"
     assert task_lines.prioritise(note, 0, "Pay rent", "normal") == "- [ ] Pay rent"
+
+
+def _soon(client, words, entry_id):
+    due = (utcnow() + timedelta(days=2)).isoformat()
+    return client.post("/reminders", json={"text": words, "due_at": due, "entry_id": entry_id}).json()
+
+
+def _reminder(client, reminder_id):
+    return next(r for r in client.get("/reminders?include_done=true").json() if r["id"] == reminder_id)
+
+
+def test_a_tick_says_which_reminder_it_completed_and_its_undo_opens_it_again(client):
+    """hunt-daily 1222: Undo put the note back and left the reminder done, so the task lost its due time."""
+    shed = _note(client, NOTE)
+    eid = shed["id"]  # a plain hole, so tests/test_routes_named.py reads the path
+    made = _soon(client, "Ring the yard", eid)
+    done = client.post(f"/note-tasks/{eid}/tick", json={"line": 6, "text": "Ring the yard", "done": True}).json()
+    assert done["reminders"] == [{"id": made["id"], "before": {"done": False}, "after": {"done": True}}]
+    client.put(f"/entries/{eid}", json={"content": done["before"]})
+    client.put(f"/reminders/{made['id']}", json={**done["reminders"][0]["before"], "restore": True})
+    assert _reminder(client, made["id"])["done"] is False
+    now = client.get(f"/entries/{eid}").json()
+    assert now["content"] == NOTE
+
+
+def test_the_reminders_tick_box_ticks_the_task_and_reopening_unticks_it(client):
+    """The Reminders tab completes a one-off with a PUT; only /complete reached the note (hunt-daily 1222)."""
+    shed = _note(client, NOTE)
+    eid = shed["id"]
+    made = _soon(client, "Ring the yard", eid)
+    client.put(f"/reminders/{made['id']}", json={"done": True})
+    now = client.get(f"/entries/{eid}").json()
+    assert "  - [x] Ring the yard" in now["content"]
+    client.put(f"/reminders/{made['id']}", json={"done": False, "restore": True})
+    now = client.get(f"/entries/{eid}").json()
+    assert "  - [ ] Ring the yard" in now["content"]
+
+
+def test_a_renamed_task_keeps_its_due_time(client):
+    shed = _note(client, NOTE)
+    eid = shed["id"]
+    made = _soon(client, "Ring the yard", eid)
+    out = client.post(f"/note-tasks/{eid}/rename", json={"line": 6, "text": "Ring the yard", "new_text": "Phone the yard !high"}).json()
+    phoned = next(t for t in task_lines.flat(out["tasks"]) if t["text"] == "Phone the yard")
+    assert phoned["reminder_id"] == made["id"]
+    assert out["reminders"] == [{"id": made["id"], "before": {"text": "Ring the yard"}, "after": {"text": "Phone the yard"}}]
+
+
+def test_a_moved_task_takes_its_sub_tasks_its_marks_and_its_reminders(client):
+    """Changing a task's project added its words to the other note and deleted the line with
+    everything under it: the sub-tasks were lost (hunt-daily 1222)."""
+    trip = _note(client, "# Trip\n\n- [ ] Pack !high #someday\n  - [ ] Tape\n    - [x] Scissors\n- [ ] Fly")
+    away = _note(client, "# Away\n\n- [ ] Book\n\nLast words.")
+    eid, to = trip["id"], away["id"]
+    made = _soon(client, "Tape", eid)
+    out = client.post(f"/note-tasks/{eid}/to-note", json={"line": 2, "text": "Pack", "to_entry": to})
+    assert out.status_code == 200, out.text
+    now = client.get(f"/entries/{eid}").json()
+    assert now["content"] == "# Trip\n\n- [ ] Fly"
+    landed = client.get(f"/entries/{to}").json()["content"]
+    assert landed == "# Away\n\n- [ ] Book\n- [ ] Pack !high #someday\n  - [ ] Tape\n    - [x] Scissors\n\nLast words."
+    assert out.json()["to"] == {"entry_id": to, "before": "# Away\n\n- [ ] Book\n\nLast words.", "content": landed}
+    assert out.json()["reminders"] == [{"id": made["id"], "before": {"entry_id": eid}, "after": {"entry_id": to}}]
+    assert _reminder(client, made["id"])["entry_id"] == to
+    client.put(f"/reminders/{made['id']}", json={"entry_id": eid, "restore": True})
+    assert _reminder(client, made["id"])["entry_id"] == eid
+    refused = client.post(f"/note-tasks/{eid}/to-note", json={"line": 2, "text": "Fly", "to_entry": 99999})
+    assert refused.status_code == 404
+    now = client.get(f"/entries/{eid}").json()
+    assert "Fly" in now["content"]
+    refused = client.post(f"/note-tasks/{eid}/to-note", json={"line": 2, "text": "Fly", "to_entry": eid})
+    assert refused.status_code == 422
+
+
+def test_a_sub_task_moved_out_becomes_a_task_of_its_own():
+    text = "- [ ] Pack\n  - [ ] Tape\n    - [ ] Roll\n- [ ] Fly"
+    block = task_lines.block(text, 1, "Tape")
+    assert block == ["- [ ] Tape", "  - [ ] Roll"]
+    assert task_lines.add_block("# Empty\n", block) == "# Empty\n\n- [ ] Tape\n  - [ ] Roll"
+
+
+def test_a_task_carries_the_indented_words_under_it_as_its_notes():
+    note = "- [ ] Paint\n  Two coats.\n  Matt.\n  - [ ] Sand\n- [ ] Sweep"
+    paint, sweep = task_lines.parse(note)
+    assert paint["notes"] == "Two coats.\nMatt."
+    assert paint["children"][0]["notes"] == "" and sweep["notes"] == ""
+
+
+def test_notes_are_written_under_the_task_and_cleared_with_nothing():
+    note = "- [ ] Paint\n  old\n  - [ ] Sand\n- [ ] Sweep"
+    said = task_lines.annotate(note, 0, "Paint", "Two coats.\n\n  Matt.")
+    assert said == "- [ ] Paint\n  Two coats.\n    Matt.\n  - [ ] Sand\n- [ ] Sweep"
+    assert task_lines.annotate(said, 0, "Paint", "") == "- [ ] Paint\n  - [ ] Sand\n- [ ] Sweep"
+    for bad in ("- [ ] a box", "```"):
+        with pytest.raises(ValueError):
+            task_lines.annotate(note, 0, "Paint", bad)
+
+
+def test_a_task_moves_with_its_notes_and_sub_tasks_among_its_siblings():
+    note = "# P\n\n- [ ] a\n  words\n  - [ ] a1\n    more\n- [ ] b\n- [ ] c"
+    assert task_lines.move(note, 6, "b", 2, "a") == "# P\n\n- [ ] b\n- [ ] a\n  words\n  - [ ] a1\n    more\n- [ ] c"
+    assert task_lines.move(note, 2, "a", 7, "c", after=True) == "# P\n\n- [ ] b\n- [ ] c\n- [ ] a\n  words\n  - [ ] a1\n    more"
+    with pytest.raises(ValueError):
+        task_lines.move(note, 4, "a1", 6, "b")
+    with pytest.raises(ValueError):
+        task_lines.move(note, 2, "a", 4, "a1")
+
+
+def test_a_new_task_and_a_delete_keep_notes_with_their_task():
+    note = "- [ ] a\n  - [ ] a1\n    words\n\nAfter."
+    assert task_lines.add(note, "b").startswith("- [ ] a\n  - [ ] a1\n    words\n- [ ] b\n")
+    assert task_lines.add(note, "a2", (0, "a")) == "- [ ] a\n  - [ ] a1\n    words\n  - [ ] a2\n\nAfter."
+    left = task_lines.remove(note, 1, "a1")
+    assert left == "- [ ] a\n\nAfter."
+
+
+def test_move_and_notes_through_the_routes(client):
+    eid = _note(client, "- [ ] a\n- [ ] b")["id"]
+    noted = client.post(f"/note-tasks/{eid}/notes", json={"line": 1, "text": "b", "notes": "why"})
+    assert noted.json()["content"] == "- [ ] a\n- [ ] b\n  why"
+    moved = client.post(f"/note-tasks/{eid}/move", json={"line": 1, "text": "b", "target_line": 0, "target_text": "a"})
+    assert moved.json()["content"] == "- [ ] b\n  why\n- [ ] a"
+    assert moved.json()["before"] == "- [ ] a\n- [ ] b\n  why"
+
+
+def test_an_empty_box_is_not_a_task():
+    """Audit a3: the meeting template's `- [ ] ` showed as "Untitled task"."""
+    tasks = task_lines.parse("# Sync\n\n- [ ] \n- [ ] Ring Dave\n- [ ] #someday\n")
+    assert [task["text"] for task in tasks] == ["Ring Dave"]
+
+
+def test_a_day_in_a_tasks_words_is_its_due_day(client):
+    """Audit b3: Promises read "by Friday" as due; Tasks showed no date."""
+    _note(client, "# Sink\n\n- [ ] ring Dave about the sink by Friday\n- [ ] buy tiles\n- [x] call by Friday")
+    tasks = client.get("/note-tasks").json()["projects"][0]["tasks"]
+    #: The suite's now is Saturday 1 August 2026, so Friday is the 7th.
+    assert [task.get("due_day") for task in tasks] == ["2026-08-07", None, None]

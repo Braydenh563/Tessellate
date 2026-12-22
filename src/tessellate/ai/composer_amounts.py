@@ -12,6 +12,7 @@ import re
 
 from tessellate.ai import composer_frame, composer_study, study
 from tessellate.ai.composer_study import Ctx, Reply
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: "Rent 650", "- Groceries: $140.50", "Eating out 90".
 _LINE = re.compile(r"^\s*(?:[-*]\s*)?(?P<label>[A-Za-z][A-Za-z '&/-]{0,40}?)\s*[:=]?\s*[$£€]?\s*(?P<n>\d[\d,]*(?:\.\d+)?)\s*$")
@@ -245,7 +246,7 @@ _FILLER = frozenset({"plan", "plans", "subscription", "price", "cost", "cost", "
 def _monthly_price(ctx: Ctx, subject: list[str]) -> tuple[dict, re.Match] | None:
     """The first note sentence naming the subject with a price per month, and that price."""
     for note in ctx.notes:
-        for sentence in re.split(r"(?<=[.!?])\s+|\n+", str(note.get("content") or "")):
+        for sentence in re.split(SENTENCE_END + r"\s+|\n+", str(note.get("content") or "")):
             monthly = _MONTHLY.search(sentence)
             if monthly and set(subject) <= set(study.content_stems(sentence)):
                 return note, monthly

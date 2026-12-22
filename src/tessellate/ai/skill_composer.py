@@ -71,9 +71,9 @@ def plan(skill: dict, inputs: dict | None) -> tuple[str, str] | None:
 def needs_a_model(skill: dict) -> str:
     """The honest answer for a skill the composer does not run."""
     name = str(skill.get("name") or "This skill")
-    why = "writes in its own words" if skill.get("builtin") else "has steps for a model to carry out"
+    #: No "because": most of these are a query and a list of ticks, not writing (audit b1, 2026-12-22).
     return (
-        f"“{name}” {why}, so it needs a model, and none is running. Connect one in Settings, Models, and it will run. "
+        f"“{name}” needs a model, and none is running. Connect one in Settings, Models, and it will run. "
         f"These skills run without one: {', '.join(RUNS)}."
     )
 
@@ -164,13 +164,13 @@ def health(session: Session) -> str:
 
 
 def combine(session: Session) -> str:
-    from tessellate.ai import commands, starter_acts
+    from tessellate.ai import starter_acts
 
     entries = session.scalars(starter_acts._listed().order_by(starter_acts.Entry.id.desc()).limit(starter_acts.LINK_SCAN)).all()
     pairs = [p for p in starter_acts._best_pairs(entries, starter_acts._vectors(entries), starter_acts._linked(session)) if p[0] >= COMBINE_FLOOR]
     if not pairs:
         return "No two notes share enough words to be worth combining. I changed nothing."
-    lines = "\n".join(f"- {commands._item(a)} and {commands._item(b)}" for _, a, b in pairs)
+    lines = "\n".join(f"- {starter_acts.pair_line(*pair)}" for pair in pairs)
     return f"These pairs share the most words, so they may be one note:\n\n{lines}\n\nI combined nothing and deleted nothing."
 
 

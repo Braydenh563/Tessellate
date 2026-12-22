@@ -49,3 +49,52 @@ def test_the_reply_check_wants_the_fact_named_no_question_and_few_words():
     assert not gr.acceptable("Was the bank call due yesterday", "?", fact)
     assert not gr.acceptable("Good morning and the bank call was due yesterday so please do ring them", ".", fact)
     assert gr.acceptable("Good morning", ".")
+
+
+def _evening():
+    """8.30 on the evening of the 21st in New York: already the 22nd in UTC."""
+    from datetime import timedelta, timezone
+
+    return datetime(2026, 12, 21, 20, 30, tzinfo=timezone(timedelta(hours=-5)))
+
+
+def test_the_day_and_the_hour_are_the_person_s_not_utc():
+    """Seen 2026-12-22: in the evening a reminder due that afternoon "was due yesterday", one for 9pm was "due at 2am", and
+    the dashboard's digest and hero gave different counts."""
+    from tessellate.ai import due_summary
+
+    afternoon = _row("Pay rent", datetime(2026, 12, 21, 20, 0))
+    tonight = _row("Take pills", datetime(2026, 12, 22, 2, 0))
+    before = _row("Old", datetime(2026, 12, 21, 3, 0))
+    assert gf._reminder_fact([afternoon, tonight], _evening()).text == "\u201cTake pills\u201d is due at 9pm."
+    counted = due_summary.of([afternoon, tonight, before], _evening())
+    assert (counted.today, counted.overdue, counted.later) == (2, 1, 0)
+
+
+def test_a_note_s_day_is_the_person_s(session, monkeypatch):
+    from zoneinfo import ZoneInfo
+
+    from tessellate.core.database import Entry
+    from tessellate.repo import voice
+
+    monkeypatch.setattr(voice, "loaded_users_clock", lambda at: at.replace(tzinfo=ZoneInfo("UTC")).astimezone(ZoneInfo("America/New_York")))
+    note = Entry(content="Evening note", created_at=datetime(2026, 12, 22, 1, 30))
+    session.add(note)
+    session.commit()
+    day = datetime(2026, 12, 21).date()
+    assert voice.as_notes(session, [note])[0]["created_at"] == "2026-12-21"
+    assert voice.written_on(session, day, ["2026-12-21", "2026-12-20"]) == {day: 1}
+    assert voice.week_counts(session, day, 7)[0] == 1
+    assert [e.id for e in voice.this_day_before(session, datetime(2027, 12, 21).date())] == [note.id]
+
+
+def test_chat_reads_a_reminder_s_time_on_the_person_s_clock(session, monkeypatch):
+    from zoneinfo import ZoneInfo
+
+    from tessellate.api import chat_loaders
+    from tessellate.core.database import Reminder
+
+    monkeypatch.setattr(chat_loaders, "loaded_users_clock", lambda at: at.replace(tzinfo=ZoneInfo("UTC")).astimezone(ZoneInfo("America/New_York")))
+    session.add(Reminder(text="Take pills", due_at=datetime(2026, 12, 22, 2, 0)))
+    session.commit()
+    assert chat_loaders._reminders(session)[0]["due_at"] == datetime(2026, 12, 21, 21, 0)

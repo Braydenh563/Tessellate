@@ -19,9 +19,8 @@
 // so there's now an explicit close button too, both still work.
 //: `opts.focusReading` opens the dialog *at the reading* rather than at the
 //: top of the file, Phase 7.5's "an 'Open reading' action that opens the
-//: lightbox at the reading". On a tall document the info panel is below the
-//: fold, so a plain open lands the reader on a page and leaves them to find
-//: the text they asked for.
+//: lightbox at the reading": the details panel is shown whatever its toggle
+//: says, scrolled to the text, with the focus on it.
 //: The viewer's '?' popover: the gestures and keys no button shows.
 (() => {
   //: The parts the sibling files add (lightbox-film.js and the rest) hang off
@@ -29,6 +28,7 @@
   const LightboxParts = {};
 
   const LIGHTBOX_HELP = [
+    "Details shows what is known about the file, and More has what else can be done with it.",
     "Scroll to zoom where the pointer is, drag to move a zoomed picture, and double-click to switch between fit and actual size.",
     "Keys: Left and Right move between files, plus and minus zoom, 0 fits, 1 shows actual size, R rotates, I shows or hides the details, Ctrl+C copies the picture, Escape closes.",
     "On a touch screen, swipe sideways to move between files and pinch to zoom.",
@@ -37,11 +37,11 @@
 
   //: How far one wheel event zooms. In proportion to the travel, so a wheel's
   //: one notch of 100 is one even step (x1.22); a line or a page of travel
-  //: (`deltaMode` 1, 2) counts as 40px. A trackpad pinch (a Ctrl wheel of small
-  //: pixel deltas) moves at the diagram view's rate, 0.01 a pixel: at the
-  //: notch's 0.002 it was "very slow or minimal" (the owner, INBOX 1694).
+  //: (`deltaMode` 1, 2) counts as 40px. A trackpad pinch (a Ctrl wheel) goes by
+  //: the graph's and the boards' one rule: the lightbox's own was slower, and at
+  //: the notch's 0.002 "very slow or minimal" (the owner, INBOX 1694).
   function lightboxZoomFactor(e) {
-    if (e.ctrlKey && e.deltaMode === 0 && Math.abs(e.deltaY) < 50) return Math.exp(-e.deltaY * 0.01);
+    if (e.ctrlKey) return 2 ** zoomWheelDelta(e);
     const travel = Math.max(-200, Math.min(200, e.deltaY * (e.deltaMode ? 40 : 1)));
     return Math.exp(-travel * 0.002);
   }
@@ -56,9 +56,7 @@
 
   function openLightbox(items, startIndex = 0, opts = {}) {
   const lb = LightboxParts.claim({});
-  lb.items = items;
-  lb.syncReadingDeletes = syncReadingDeletes;
-  lb.renderAltReading = renderAltReading;
+    lb.items = items;
     lb.index = startIndex;
     //: Where the focus was, so closing hands it back instead of dropping it on the page (L593).
     lb.opener = document.activeElement;
@@ -69,22 +67,16 @@
     // the thing as a dialog rather than as a stray region.
     lb.overlay.setAttribute("role", "dialog");
     lb.overlay.setAttribute("aria-modal", "true");
-    lb.overlay.setAttribute("aria-label", "Image viewer");
-    lb.overlay.setAttribute("role", "dialog");
     lb.overlay.setAttribute("aria-label", "Image preview");
+    //: The dialog itself takes the focus at open (`closeBtn` did, and wore a ring nobody asked for), so it is a target.
+    lb.overlay.tabIndex = -1;
+    //: Below this the details are a sheet under the picture instead of a panel beside it (lightbox-lazy.css).
+    lb.narrow = window.matchMedia("(max-width: 599.98px)");
 
-    //: **The viewer's chrome** (INBOX 1300 C30, the owner: "Can the lightbox
-    //: controls and elements have a new redesign and upgrade in ui and ux
-    //: usability??"). Measured before (scratchpad/ui-sweeps/lightbox1300.js):
-    //: every control in one wrapping row under the picture, the name and
-    //: "N of M" in a line of grey text, a lone round X in the corner, no
-    //: keys but the arrows and Escape, no swipe or pinch, and a picture 7% of
-    //: a phone's screen. Now two `.dock`s on the panel ground, floating over
-    //: the scrim: the top bar says what this is and acts on the file (copy,
-    //: download, open, details, help, the ⋯, close), the foot holds the view
-    //: (zoom, fit, actual size, rotate, the page stepper) with a filmstrip
-    //: above it when there is more than one file. Both fade on an idle mouse
-    //: and come back on any movement, never for keys or reduced motion.
+    //: **The viewer is one framed surface** (DESIGN.md, "A full-screen viewer of a file"): a bar across the top (what
+    //: this is, and acting on the file), the picture or document in a stage that never moves, its details beside it (a
+    //: sheet under it on a phone), and one foot: the filmstrip and the view's controls. An opaque ground, so nothing of
+    //: the page behind competes with the picture, in the theme's own ink.
     const topbar = document.createElement("div");
     topbar.className = "dock lightbox-topbar";
     topbar.setAttribute("role", "toolbar");
@@ -100,6 +92,7 @@
     lb.topActions.className = "dock-actions lightbox-top-actions";
     topbar.append(topIdentity, lb.topActions);
     topbar.addEventListener("click", (e) => e.stopPropagation());
+    lb.nameCut = () => title.scrollWidth > title.clientWidth + 1;
     lb.syncTitle = (item) => {
       title.textContent = item?.filename || "Untitled file";
       title.title = item?.filename || ""; MediaBusy.sync(lb.busyHost, item?.busy);
@@ -111,29 +104,14 @@
     lb.closeBtn.className = "ghost small icon-only lightbox-close";
     lb.closeBtn.setAttribute("aria-label", "Close");
     lb.closeBtn.title = "Close (Esc)";
-    // A raw "×" character, not an icon-font glyph, reported live as still
-    // off-centre even inside the `display:grid;place-items:center` box that
-    // fixed every *padding*-driven case of this: `place-items` centres the
-    // line box, not necessarily where a font renders that specific character's
-    // ink within it, and that varies by system font. Every other close button
-    // in the app already uses the ph:x icon glyph for exactly this reason, 
-    // matching it here fixes the centring and the inconsistency together.
     setLabel(lb.closeBtn, "ph:x");
 
     lb.img = document.createElement("img");
     lb.broken = document.createElement("p");
     lb.broken.className = "lightbox-broken hidden";
 
-    // What the app knows *about* the picture, shown with the picture. Asked for
-    // directly: "if clicking on an image to view expand it in the lightbox…can
-    // the captions and ocr accompany it somehow??", before this, the caption a
-    // vision model wrote and the text it read off the page existed only on the
-    // Library tile, which is the one view too small to read them in. Optional
-    // per item (`caption`, `text`, and their bylines): every other caller
-    // passes only `{filename, getUrl}` and gets exactly what it got before.
-    // Mirrors `syncCaptionBadge` on the Library tile (library.js) exactly, so
-    // the same picture says the same thing in both places: which model wrote
-    // the description, and whether a person has since changed it.
+    //: The caption's credit, as the Library's tile words it (`syncCaptionBadge`, library.js): which model wrote it, and
+    //: whether a person has since changed it.
     lb.captionBylineFor = (row) => {
       if (!row || !row.caption) return "";
       const parts = [];
@@ -142,125 +120,16 @@
       return parts.join(" · ");
     };
 
-    lb.info = document.createElement("div");
-    lb.info.className = "lightbox-info hidden";
-    lb.infoCaption = document.createElement("p");
-    lb.infoCaption.className = "lightbox-caption";
-    // Who wrote the caption. Reported directly: "there is also no 'text read
-    // by' line in the lightbox for the image captions, only the ocr", the
-    // Library tile has carried a caption byline (`captionBadge`, library.js)
-    // since captions could be edited by hand, and only the lightbox was
-    // missing its half, so the same picture named its transcriber but not its
-    // describer.
-    lb.infoCaptionByline = document.createElement("p");
-    lb.infoCaptionByline.className = "lightbox-byline";
-    lb.infoText = document.createElement("p");
-    lb.infoText.className = "lightbox-text";
-    lb.infoByline = document.createElement("p");
-    lb.infoByline.className = "lightbox-byline";
-    //: The second reader's answer to the same question, under the first one's,
-    //: in the same two elements the first one uses: see `lightboxReadingsFor`
-    //: for why it is here at all and why it is not a toggle. Both are hidden
-    //: together, so a picture with one reading looks exactly as it did.
-    const infoAltText = document.createElement("p");
-    infoAltText.className = "lightbox-text lightbox-alt-text";
-    const infoAltByline = document.createElement("p");
-    infoAltByline.className = "lightbox-byline";
-    //: **Each reading can be deleted where it is shown** (INBOX 421 e, the
-    //: owner: "I cant delete the ocr entry in ... the lightbox"). The OCR
-    //: workspace had a Delete reading and this panel, the other place a reading
-    //: is read, had none, so a wrong one (a model's "Test, Test, Test" loop)
-    //: could only be removed by opening the workspace. One trash button at the
-    //: end of each reading's byline, clearing that reading's own field
-    //: (`textSource`/`altSource` from `lightboxReadingsFor`), confirmed first,
-    //: the workspace's own wording. Only for a picture with a media row: a url
-    //: with nothing behind it has nothing to delete.
-    const readingDelete = (which) => {
-      return openLightbox.readingDelete(which, {
-        current: () => lb.lightboxInfoItem || lb.items[lb.index],
-        mediaId: lightboxMediaId,
-        redraw: (item) => {
-          if (lb.overlay.isConnected) lb.renderInfo(item, true);
-        },
-      });
-    };
-    const infoTextDelete = readingDelete("text");
-    const infoAltDelete = readingDelete("alt");
-    const bylineRow = (byline, remove) => {
-      const row = document.createElement("div");
-      row.className = "lightbox-byline-row";
-      row.append(byline, remove);
-      return row;
-    };
-    // Dimensions, when it was added, the filename, the "other info about it"
-    // half of the request. First, because it is the line that says *which*
-    // picture this is; the readings below it are about what is in it.
-    lb.infoFacts = document.createElement("p");
-    lb.infoFacts.className = "lightbox-facts";
-    //: **What only a document has** (UI_MODERNISATION_PLAN Phase 7.1). Reported:
-    //: "the lightbox needs improving for file and pdf previews, no sections or
-    //: info are below it really compared to the images." An image already got
-    //: facts, caption, reading and bylines under it; a PDF got the pages and
-    //: nothing else: and the three things a *document* can say that a
-    //: photograph cannot (how many pages it has, which of them have been read,
-    //: and which one you are looking at) had nowhere to be said.
-    //:
-    //: One row of `.chip`s, one per page, in the panel that already exists, 
-    //: not a second info block. A chip is a page: it says whether that page has
-    //: a stored reading, and clicking it scrolls the pages column to it, which
-    //: is also what makes "open the reader at *this* page" a meaningful offer.
-    lb.infoPages = document.createElement("div");
-    lb.infoPages.className = "row lightbox-pages hidden";
-    lb.info.append(
-      lb.infoFacts,
-      lb.infoPages,
-      lb.infoCaption,
-      lb.infoCaptionByline,
-      lb.infoText,
-      bylineRow(lb.infoByline, infoTextDelete),
-      infoAltText,
-      bylineRow(infoAltByline, infoAltDelete)
-    );
-    //: The media row a reading can be deleted from: the Library's own items
-    //: carry it as `id` (and a document as `kind`, which has no such row); a
-    //: picture opened from a note or a chat learns it from `/media/meta`.
-    function lightboxMediaId(item) {
-      if (!item || item.kind) return null;
-      return item.id || item.metaId || null;
-    }
-    //: Shown only beside a reading that is on screen and deletable. Not on a
-    //: document's page: that text is the page's own `PageRead`, deleted from
-    //: the workspace, not a field of the file.
-    function syncReadingDeletes(item, { text = "", alt = "", perPage = false } = {}) {
-      const id = lightboxMediaId(item);
-      infoTextDelete.classList.toggle("hidden", perPage || !id || !text || !item?.textSource);
-      infoAltDelete.classList.toggle("hidden", perPage || !id || !alt || !item?.altSource);
-    }
-
-    //: Drawn from one place, because both `show()` and `renderInfo` paint this
-    //: panel and a second reading left behind by the previous picture is worse
-    //: than never showing one at all.
-    function renderAltReading(text, byline) {
-      const alt = (text || "").trim();
-      infoAltText.textContent = alt;
-      infoAltText.classList.toggle("hidden", !alt);
-      infoAltByline.textContent = alt ? byline || "" : "";
-      infoAltByline.classList.toggle("hidden", !alt || !byline);
-    }
-    // Clicking the panel must not dismiss the dialog, someone selecting a line
-    // of transcribed text to copy is the whole reason it is here.
-    lb.info.addEventListener("click", (e) => e.stopPropagation());
-
     lb.prevBtn = document.createElement("button");
     lb.prevBtn.type = "button";
     lb.prevBtn.className = "lightbox-nav lightbox-prev";
-    lb.prevBtn.setAttribute("aria-label", "Previous image");
+    lb.prevBtn.setAttribute("aria-label", "Previous file");
     setLabel(lb.prevBtn, "ph:caret-left");
 
     lb.nextBtn = document.createElement("button");
     lb.nextBtn.type = "button";
     lb.nextBtn.className = "lightbox-nav lightbox-next";
-    lb.nextBtn.setAttribute("aria-label", "Next image");
+    lb.nextBtn.setAttribute("aria-label", "Next file");
     setLabel(lb.nextBtn, "ph:caret-right");
     lb.prevBtn.title = "Previous (Left arrow)";
     lb.nextBtn.title = "Next (Right arrow)";
@@ -283,47 +152,25 @@
     const dockZoomZone = dockZone("zoom");
     const dockViewZone = dockZone("view");
     lb.dockPageZone = dockZone("page");
+    const dockHelpZone = dockZone("help");
     const dockNextZone = dockZone("next");
-    const bottom = document.createElement("div");
-    bottom.className = "lightbox-bottom";
+    lb.bottom = document.createElement("div");
+    lb.bottom.className = "lightbox-bottom";
   LightboxParts.film(lb);
 
-    // **The arrows are centred by the layout now, not by a measurement.**
-    //
-    // They used to be `position: fixed` at `top: 50%`, which is the viewport's
-    // centre and not the image's; a previous fix measured the image's rendered
-    // box on every `show()` and wrote a `top` back. That worked while the
-    // lightbox was one centred stack, and stopped working the moment it grew a
-    // scrollable info panel: reported with a screenshot of both arrows sitting
-    // level with the top edge of the picture.
-    //
-    // The fix is structural: the image and the two arrows share a positioned
-    // wrapper, so `top: 50%; translateY(-50%)` is the middle of the *image*, at
-    // every size, at every scroll offset, with no JS and nothing to keep in
-    // sync. `positionNav`, its `resize` listener and its two callers are gone.
+    //: The arrows and the scrolling stage share `lb.stageWrap`, so their middle is the stage's by construction, with
+    //: nothing measured (`lightbox-nav`).
     lb.stage = document.createElement("div");
     lb.stage.className = "lightbox-stage";
 
-    // **The actions bar.** Asked for directly: "improve on and expand the
-    // capabilities and features at the bottom of the lightbox". Until now the
-    // lightbox was purely an *information* surface, filename, dimensions,
-    // caption, OCR text: with no action on it at all, which meant the one
-    // place you are actually looking at a picture was the one place you could
-    // not do anything to it.
-    //
-    // Everything here works from what `openLightbox` already receives, so it
-    // lights up for **every** caller (notes, chat, graph, dashboard, library)
-    // rather than only the Library's richer items. Actions that need a media
-    // id, describe with AI, re-run OCR, rename, delete, are deliberately
-    // not here: no caller passes one today, and inventing a half-working row
-    // that only the Library populates is the "two buttons guaranteed to fail"
-    // shape this project has already rejected once on the whiteboard menu.
+    //: The document's own tools (find, edit, preview), a strip on top of its sheet. A picture has none.
     lb.actions = document.createElement("div");
     lb.actions.className = "lightbox-actions";
     lb.actions.addEventListener("click", (e) => e.stopPropagation());
   LightboxParts.zoom(lb);
+  LightboxParts.info(lb);
 
-    lb.dockPrevBtn = lb.actionBtn("ph:caret-left", "Previous (Left arrow)", () => lb.show(lb.index - 1), dockPrevZone);
+    lb.dockPrevBtn = lb.actionBtn("ph:caret-left", "Previous (Left arrow)", () => lb.go(lb.index - 1), dockPrevZone);
     const zoomOutBtn = lb.actionBtn("ph:magnifying-glass-minus", "Zoom out (-)", () => lb.zoomBy(1 / 1.5), dockZoomZone);
     dockZoomZone.appendChild(lb.zoomLabel);
     const zoomInBtn = lb.actionBtn("ph:magnifying-glass-plus", "Zoom in (+)", () => lb.zoomBy(1.5), dockZoomZone);
@@ -332,7 +179,26 @@
     lb.actualBtn = lb.actionBtn("1:1", "Actual size (1)", lb.actualSize, dockViewZone);
     lb.actualBtn.setAttribute("aria-label", "Actual size");
     const rotateBtn = lb.actionBtn("ph:arrow-clockwise", "Rotate (R)", lb.turn, dockViewZone);
-    lb.dockNextBtn = lb.actionBtn("ph:caret-right", "Next (Right arrow)", () => lb.show(lb.index + 1), dockNextZone);
+    //: The '?' (the `data-help-for` recipe): what the pointer, the keys and a
+    //: finger do here, none of which a button can show. Last, after what it explains.
+    const helpBtn = lb.actionBtn("ph:question", "About the viewer", () => {}, dockHelpZone);
+    helpBtn.setAttribute("data-help-for", "lightbox-help");
+    helpBtn.setAttribute("aria-controls", "lightbox-help");
+    helpBtn.setAttribute("aria-expanded", "false");
+    helpBtn.classList.add("lightbox-help-btn");
+    const helpBody = document.createElement("div");
+    helpBody.className = "help-body hidden";
+    helpBody.id = "lightbox-help";
+    helpBody.setAttribute("role", "dialog");
+    helpBody.setAttribute("aria-label", "About the viewer");
+    for (const line of LIGHTBOX_HELP) {
+      const p = document.createElement("p");
+      p.textContent = line;
+      helpBody.appendChild(p);
+    }
+    dockHelpZone.append(helpBody);
+    wireHelpPopover(helpBtn, helpBody);
+    lb.dockNextBtn = lb.actionBtn("ph:caret-right", "Next (Right arrow)", () => lb.go(lb.index + 1), dockNextZone);
     for (const b of [lb.dockPrevBtn, lb.dockNextBtn]) b.classList.add("lightbox-dock-nav");
   LightboxParts.pages(lb);
     //: **"Open this in the editor", from the preview.** Asked for directly: "add
@@ -360,7 +226,7 @@
     // reasoning the whiteboard context menu already settled.
     //: Actual size and Rotate are a picture's: a page column has no single
     //: pixel size, and turning a document is not reading it.
-    const zoomControls = [zoomOutBtn, lb.zoomLabel, zoomInBtn, resetBtn];
+    const zoomControls = [zoomOutBtn, lb.zoomLabel, zoomInBtn, resetBtn, helpBtn];
     lb.showZoomControls = (on) => {
       zoomControls.forEach((el) => el.classList.toggle("hidden", !on));
       const picture = on && lb.pdfPages.classList.contains("hidden");
@@ -412,38 +278,16 @@
     });
   LightboxParts.pan(lb);
 
-    // Copy the text the app read out of the picture. Hidden unless this item
-    // actually has some: an enabled button that copies "" is a lie.
-    // Goes through the app's own `copyToClipboard` helper rather than the raw
-    // browser clipboard call: caught by
-    // test_every_copy_path_goes_through_the_fallback (whose naive string scan
-    // would otherwise flag even *this comment* if it spelled the call out
-    // literally, which is why it doesn't). The helper already covers what a
-    // hand-rolled version here did not: a non-secure context, permission
-    // refused, and a last-resort "here's the text, already selected" UI when
-    // both fail, instead of this button just going silent.
-    //: What the info panel is currently showing, which for a document is *one
-    //: page's* reading rather than the file's joined one (see `renderInfo`).
-    //: Copy has to hand over what is on screen: copying every page while the
-    //: panel shows page 4 is the app disagreeing with itself about "this text".
-    lb.lightboxShownText = "";
-    lb.copyBtn = lb.actionBtn("ph:text-aa", "Copy the text read from this image", async (b) => {
-      const value = (lb.lightboxShownText || lb.items[lb.index].text || "").trim();
-      if (!value) return;
-      await copyToClipboard(value, b);
-    }, lb.topActions);
-
     //: The picture itself (INBOX 1775); Ctrl+C does the same while a picture is shown.
     lb.copyPictureNow = () => {
       const item = lb.items[lb.index];
       if (lb.img.classList.contains("hidden") || item.kind) return;
       attachmentAction("copy-image", { src: lb.img.currentSrc || lb.img.src, name: item.filename });
     };
-    lb.copyPictureBtn = lb.actionBtn("ph:copy", "Copy image (Ctrl+C)", lb.copyPictureNow, lb.topActions);
 
     // Save the original file. `download` needs a same-origin href to name the
     // file, which `mediaSrc()` gives us: it is this app's own /media route.
-    const saveFileNow = async () => {
+    const saveFileNow = (lb.saveFile = async () => {
       try {
         const current = lb.items[lb.index];
         const href = await current.getUrl();
@@ -466,11 +310,12 @@
       } catch {
         toast(voiceLine("failed", "save that file"), true, { action: ["Try again", saveFileNow] });
       }
-    };
-    lb.actionBtn("ph:download-simple", "Download this file", saveFileNow, lb.topActions);
+    });
+    //: The bar has the two actions a person came for, with their words where there is room; the rest is in the ⋯.
+    lb.actionBtn("ph:download-simple Download", "Download this file", saveFileNow, lb.topActions).setAttribute("aria-label", "Download");
     //: "Open in": the browser's own viewer, in a tab of its own, for a file
     //: with a url (a native document has none: its url is a download).
-    lb.openTabBtn = lb.actionBtn("ph:arrow-square-out", "Open in a new tab", async () => {
+    const openTab = async () => {
       const item = lb.items[lb.index];
       let href = item.openUrl || (await Promise.resolve(item.getUrl()).catch(() => ""));
       if (!href) return;
@@ -480,47 +325,32 @@
       const path = new URL(href, location.href);
       if (path.origin === location.origin && /^\/(media|files)\//.test(path.pathname) && (await desktopShell())) {
         const link = await apiJson("/auth/media-link", { method: "POST", body: JSON.stringify({ path: path.pathname }) }).catch((error) => {
-          toast(error.message, true, { action: ["Try again", () => lb.openTabBtn.click()] });
+          toast(error.message, true, { action: ["Try again", openTab] });
           return null;
         });
         if (!link) return;
         href = link.url + path.search.replace(/^\?/, "&");
       }
       window.open(href, "_blank", "noopener");
-    }, lb.topActions);
-    lb.openTabBtn.classList.add("lightbox-open-tab");
-    //: The details under the picture (facts, caption, reading) can be put
-    //: away for a clear view, and stay put away for the next picture.
-    let infoWanted = prefs.get("lightboxInfo", "on") !== "off";
-    lb.infoBtn = lb.actionBtn("ph:info", "Details (I)", () => {
-      infoWanted = !infoWanted;
-      prefs.set("lightboxInfo", infoWanted ? "on" : "off");
+    };
+    lb.openTabRow = { label: "ph:arrow-square-out Open in a new tab", title: "Open this file on its own in the browser", group: "file", run: openTab };
+    //: The details can be put away for a clear view, and stay put away for the next file. Until a person has said, they
+    //: start open where they sit beside the picture and closed on a phone, where they take half of it.
+    lb.infoWanted = prefs.get("lightboxInfo", lb.narrow.matches ? "off" : "on") !== "off";
+    lb.infoBtn = lb.actionBtn("ph:info Details", "Show or hide the details (I)", () => {
+      lb.infoWanted = !lb.infoWanted;
+      prefs.set("lightboxInfo", lb.infoWanted ? "on" : "off");
       lb.syncInfoWanted();
+      //: Where it is used is asked for only while the panel shows.
+      if (lb.infoWanted && lb.lightboxInfoItem) lb.hydrate(lb.lightboxInfoItem, true);
     }, lb.topActions);
+    lb.infoBtn.setAttribute("aria-label", "Details");
     lb.syncInfoWanted = () => {
-      lb.info.classList.toggle("lightbox-info-off", !infoWanted);
-      lb.infoBtn.setAttribute("aria-pressed", String(infoWanted));
+      lb.info.classList.toggle("lightbox-info-off", !lb.infoWanted);
+      lb.infoBtn.setAttribute("aria-pressed", String(lb.infoWanted));
       lb.infoBtn.classList.toggle("hidden", lb.info.classList.contains("hidden"));
     };
-    //: The '?' (the `data-help-for` recipe): what the pointer, the keys and a
-    //: finger do here, none of which a button can show.
-    const helpBtn = lb.actionBtn("ph:question", "About the viewer", () => {}, lb.topActions);
-    helpBtn.setAttribute("data-help-for", "lightbox-help");
-    helpBtn.setAttribute("aria-controls", "lightbox-help");
-    helpBtn.setAttribute("aria-expanded", "false");
-    helpBtn.classList.add("lightbox-help-btn");
-    const helpBody = document.createElement("div");
-    helpBody.className = "help-body hidden";
-    helpBody.id = "lightbox-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About the viewer");
-    for (const line of LIGHTBOX_HELP) {
-      const p = document.createElement("p");
-      p.textContent = line;
-      helpBody.appendChild(p);
-    }
-    lb.topActions.append(helpBody, lb.closeBtn);
-    wireHelpPopover(helpBtn, helpBody);
+    lb.topActions.append(lb.closeBtn);
   LightboxParts.read(lb);
   LightboxParts.menu(lb);
   LightboxParts.docs(lb);
@@ -529,66 +359,40 @@
     // reaches the lightbox is offered to the document reader instead.
     lb.IMAGE_SUFFIXES = /\.(png|jpe?g|gif|webp|avif|bmp|ico|svg)$/i;
 
-    // Reassigned on every `showDocument` call: see `readWithAiBtn` above,
-    // which is the only caller. A closure rather than a stored url string so
-    // the "Read with AI" button always re-derives from whichever item and
-    // text-endpoint are current, the same way `show(i)` already recomputes
-    // everything else per item rather than caching it.
+    // Reassigned on every `showDocument` call, for `lb.readWithAi`: it always re-derives from the file on screen.
     lb.lightboxLoadExtractedText = null;
   LightboxParts.show(lb);
   LightboxParts.keys(lb);
 
     lb.stage.append(lb.img, lb.broken);
-    // **The arrows must not live inside the stage.** The stage scrolls now
-    // (zoom needs it to, so a magnified picture can be panned to its edges),
-    // and an absolutely-positioned child of a scrolling box scrolls with its
-    // content: so the arrows drifted off-centre and away from the edges the
-    // moment anything overflowed. Reported live: "completely off, different
-    // distances from the edge of the screen, at different heights, and not
-    // even aligned."
-    //
-    // A non-scrolling wrapper holds both: the stage scrolls inside it, the
-    // arrows are positioned against it, and because the wrapper is exactly
-    // the stage's box, `top: 50%` is still the middle of the picture, which
-    // is the property the note on `.lightbox-nav` says two earlier attempts
-    // lost.
+    //: The arrows are not in the stage: it scrolls (a zoomed page column), and they would scroll with it. The wrap does not.
     lb.stageWrap = document.createElement("div");
     lb.stageWrap.className = "lightbox-stage-wrap";
-    lb.stageWrap.appendChild(lb.stage);
-    //: `lightbox-paged` narrows the stage by the arrows' room, so the picture
-    //: never goes under one (02-chat-graph.css).
-    if (lb.items.length > 1) {
-      lb.stageWrap.append(lb.prevBtn, lb.nextBtn);
-      lb.stageWrap.classList.add("lightbox-paged");
-    }
-    const column = document.createElement("div");
-    column.className = "lightbox-column";
-    column.append(lb.stageWrap, lb.actions, lb.info);
-    bottom.append(lb.film, lb.dock);
-    lb.overlay.classList.add("lightbox-framed");
-    lb.overlay.append(topbar, column, bottom);
+    lb.stageWrap.append(lb.actions, lb.stage, lb.prevBtn, lb.nextBtn);
+    lb.bottom.append(lb.film, lb.dock);
+    lb.overlay.append(topbar, lb.stageWrap, lb.info, lb.bottom);
     document.body.appendChild(lb.overlay);
     setFullscreenSurface("lightbox", true);
-    lb.closeBtn.focus();
+    lb.overlay.focus({ preventScroll: true });
     //: `.then`, not `await`: `openLightbox` is not async and its nine callers
     //: do not expect it to be. The dialog is already on screen and interactive
     //: by the time this resolves; all that is left is where to point the reader.
     Promise.resolve(lb.show(startIndex)).then(() => {
       if (!opts.focusReading) return;
+      lb.infoWanted = true;
+      lb.syncInfoWanted();
       //: Start on the first page that actually has a reading. Page 1 of a scan
       //: is often a cover, and "open the reading" landing on a page with none is
       //: the same disappointment as not opening it at all.
       if (lb.docPageCount && lb.docPagesRead.size) {
         lb.setDocPage(Math.min(...lb.docPagesRead));
       }
-      //: `block: "end"` because the panel sits *under* the file: bringing its
-      //: bottom into view is what puts the reading on screen, where "nearest"
-      //: would decide it is already close enough and do nothing.
-      lb.info.scrollIntoView({ block: "end" });
-      //: Focus follows the eye. `-1` so it is a destination rather than another
-      //: stop on the way through the dialog's own controls.
-      lb.infoText.tabIndex = -1;
-      lb.infoText.focus();
+      //: Focus follows the eye: the text beside the file, or the file itself where it is its own text (a Word file).
+      //: `-1` so it is a destination rather than another stop on the way through the dialog's own controls.
+      const reading = lb.infoText.classList.contains("hidden") ? lb.doc : lb.infoText;
+      reading.closest(".lightbox-part")?.scrollIntoView({ block: "start" });
+      reading.tabIndex = -1;
+      reading.focus();
     });
   }
   //: One reading's delete button, split from `openLightbox`; `here` gives it the open picture, its media id and a repaint.

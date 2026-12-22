@@ -1,8 +1,10 @@
 """Source text: the menu is caret-and-DOM code; the app run is scratchpad-driven.
 
-At-mention for people (L-general-748): "@" at a word start opens the editor's
-menu with the people the notebook knows (entities of kind person, by name or
-alias), in the note box, documents and chat. Choosing one writes "@Name ".
+At-mention for people (L-general-748): "@" at a word start opens the editor's menu.
+2026-12-22, the owner: "I cant write @ and then have a dropdown appear for auto filling
+contacts or an option to create a new one". The rows were the people of the notes alone
+and wrote plain text; they are the contacts first now, and a pick writes a link. What the
+menu holds and when it opens are run in test_mention_menu_1222.py; the wiring is here.
 """
 
 from __future__ import annotations
@@ -18,20 +20,18 @@ def _read(name: str) -> str:
     return (JS / name).read_text(encoding="utf-8")
 
 
-def test_the_at_sign_is_a_trigger_only_at_a_word_start():
+def test_the_at_sign_opens_the_one_menu_beside_slash_and_brackets():
     src = _read("editor.js")
-    assert 'for (const trigger of ["/", "[[", "@"])' in src
-    rule = src[src.index("editorTokenAt.closed = "):]
-    rule = rule[: rule.index("\n};")]
-    assert '"@"' in rule and r"\s" in rule, "an address like a@b.com must not open it"
+    assert 'kind ? ["/", "[[", "@"] : ["@"]' in src, "a box with no blocks of its own still takes a mention"
+    assert "editorPeopleRows(token.fragment, textarea)" in src
 
 
-def test_the_rows_are_people_by_name_or_alias_and_write_the_name():
-    src = _read("editor-selection-bar.js")
-    body = src[src.index("function editorPeopleMatches") :]
-    body = body[: body.index("\n}\n")]
-    assert '"/entities"' in src and 'kind === "person"' in body and "aliases" in body
-    assert "markdown: `@${" in body
+def test_the_rows_are_read_again_at_every_opening():
+    src = _read("editor.js")
+    load = src[src.index("editorPeopleRows.load = ") :]
+    load = load[: load.index("\n  });")]
+    assert "mentionRefresh()" in load and "editorRefreshMenu()" in load, "a contact made a second ago is there"
+    assert '"/contacts/people"' in _read("mention.js")
 
 
 def test_the_guide_names_it():

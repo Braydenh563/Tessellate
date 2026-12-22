@@ -188,6 +188,8 @@
     "chat_folder": "move the chat about Paris to the folder Trips",
     "contact_add": "add a contact called Sarah Lee, phone 0412 555 019",
     "contact_log": "log a call with Sarah Lee: asked about the lease",
+    "contact_nickname": "call Genevieve Gen from now on",
+    "contact_unnickname": "stop calling Genevieve Gen",
     "make_template": "make a template from Weekly review",
     "board_restore": "put the Launch shape back on the whiteboard",
     "doc_append": "add Check the tide tables to the Harbor report document",

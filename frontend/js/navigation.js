@@ -414,9 +414,7 @@ function renderMarkdown(container, text, depth = 0) {
   //: was written, not with `\alpha` already turned into a letter.
   const rawLines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
   let i = 0;
-  let list = null; // the <ul>/<ol> currently being filled, or null
-  let listKey = ""; // its marker style (mdList.item's key) and first indent
-  let listIndent = "";
+  const lists = renderMarkdown.lists();
   const headingIds = new Set(); // so two "Notes" headings get distinct anchors
 
   //: **Which source line each rendered block came from**, written as `data-src-line` so the split document
@@ -437,12 +435,12 @@ function renderMarkdown(container, text, depth = 0) {
   };
 
   const closeList = () => {
-    if (list) {
-      list.dataset.srcLine = String(listLine);
-      container.appendChild(list);
-      stamped = container.childElementCount;
-    }
-    list = null;
+    const list = lists.open[0]?.el;
+    if (!list) return;
+    list.dataset.srcLine = String(listLine);
+    container.appendChild(list);
+    stamped = container.childElementCount;
+    lists.open.length = 0;
   };
 
   while (i < lines.length) {
@@ -704,22 +702,11 @@ function renderMarkdown(container, text, depth = 0) {
       continue;
     }
 
-    //: Whether an item continues the open list. A change of marker is a new list (CommonMark, and the
-    //: editor's rule), except an item indented under the list, which stays in it (nesting is drawn flat).
-    const joins = (e) => list && e && e.key[0] === listKey[0] && !e.fresh && (e.key === listKey || e.indent.length > listIndent.length);
-    const at = (l) => mdList.item(l, list ? { key: listKey, count: list.childElementCount, indent: listIndent } : null);
-    const entry = at(line);
+    const entry = lists.item(line);
     if (entry) {
-      if (!joins(entry)) {
+      if (!lists.joins(entry)) {
         closeList();
-        list = document.createElement(entry.key[0] === "u" ? "ul" : "ol");
-        list.className = `md-${entry.key}`;
         listLine = i;
-        listKey = entry.key;
-        listIndent = entry.indent;
-        // Start where the author started: "3. 4. 5." is not 1, 2, 3, and a list that resumes after a
-        // paragraph does not restart from 1.
-        if (entry.number > 1) list.start = entry.number;
       }
       const li = document.createElement("li");
       let itemText = entry.text;
@@ -735,7 +722,7 @@ function renderMarkdown(container, text, depth = 0) {
         itemText = task[2];
       }
       appendInline(li, itemText);
-      list.appendChild(li);
+      lists.listFor(entry).appendChild(li);
       i++;
       continue;
     }
@@ -747,7 +734,12 @@ function renderMarkdown(container, text, depth = 0) {
       // numbering at 1 every single time (user-reported).
       let next = i + 1;
       while (next < lines.length && lines[next].trim() === "") next++;
-      if (!(next < lines.length && joins(at(lines[next])))) closeList();
+      if (!(next < lines.length && lists.joins(lists.item(lines[next])))) closeList();
+      i++;
+      continue;
+    }
+
+    if (lists.more(line)) {
       i++;
       continue;
     }
@@ -782,8 +774,55 @@ function renderMarkdown(container, text, depth = 0) {
   stampNewBlocks();
   closeList();
   if (footnotes) mdFootnotesFinish(container, footnotes.notes);
-  if (depth === 0) mdFillTocs(container);
+  if (depth === 0) mdFillTocs(container), drawMentions(container, text);
 }
+
+//: The lists open at a line, outermost first. An item two columns past the innermost goes in its own list under the item
+//: above, one further left closes back to its own; a change of marker is a new list (CommonMark, the editor's rule).
+renderMarkdown.lists = () => {
+  const open = [];
+  const wide = (s) => /^\s*/.exec(s)[0].replace(/\t/g, "    ").length;
+  const under = (n) => open.findLast((l) => l.wide < n + 2) || open[0];
+  const same = (l, e) => l.key === e.key && !e.fresh;
+  return {
+    open,
+    item(line) {
+      const at = under(wide(line));
+      return mdList.item(line, at ? { key: at.key, count: at.el.childElementCount, indent: at.indent } : null);
+    },
+    joins: (e) => e && open[0] && (wide(e.indent) > open[0].wide + 1 || same(open[0], e)),
+    listFor(entry) {
+      const n = wide(entry.indent);
+      const last = under(n);
+      const [deeper] = open.splice(open.indexOf(last) + 1);
+      // Less indented than the list under this item, and still under it: that list goes on.
+      if (deeper && n > last.wide + 1 && same(deeper, entry)) {
+        deeper.wide = n;
+        open.push(deeper);
+        return deeper.el;
+      }
+      if (last && n < last.wide + 2) {
+        if (same(last, entry)) return last.el;
+        open.pop();
+      }
+      const list = document.createElement(entry.key[0] === "u" ? "ul" : "ol");
+      list.className = `md-${entry.key}`;
+      // Start where the author started: "3. 4. 5." is not 1, 2, 3, and a list that resumes after a paragraph goes on.
+      if (entry.number > 1) list.start = entry.number;
+      open.at(-1)?.el.lastElementChild.append(list);
+      open.push({ el: list, key: entry.key, indent: entry.indent, wide: n });
+      return list;
+    },
+    //: An indented line right under an item is more of that item.
+    more(line) {
+      const li = open.findLast((l) => l.wide + 1 < wide(line))?.el.lastElementChild;
+      if (!li) return false;
+      if (!/^[UO]L$/.test(li.lastElementChild?.tagName)) li.append(document.createElement("br"));
+      appendInline(li, line.trim());
+      return true;
+    },
+  };
+};
 
 // --- tabs (Wave A) ----------------------------------------------------------------
 
@@ -796,15 +835,6 @@ const TABS = ["dashboard", "notes", "chat", "graph", "library", "timeline", "rem
 // is active. No network calls here, so this is safe to run before a token
 // exists: see revealTab("dashboard")'s module-level call below, and why
 // it's this instead of a full switchTab().
-//: Tab pages scrolled since `revealTab` last put them at the top; a scroll
-//: event says so without reading any layout (a capture listener, since a
-//: page's own scroll does not bubble). Kept on the function, not in the
-//: shared scope (tests/test_global_scope_ratchet.py).
-revealTab.scrolled = new WeakSet();
-document.addEventListener("scroll", (event) => {
-  if (event.target instanceof Element && event.target.classList.contains("tab-page")) revealTab.scrolled.add(event.target);
-}, { capture: true, passive: true });
-
 //: A tab's own reads run at its first show (at once when it was shown), after the press (L-general-516); on the function, not in the shared scope.
 revealTab.firsts = new Map();
 revealTab.onFirst = (name, run) => {
@@ -813,6 +843,7 @@ revealTab.onFirst = (name, run) => {
 };
 
 function revealTab(name) {
+  revealTab.toTop?.(); //: navigation-scroll.js
   //: **The tab buttons first, before the pages flip** (the lag log: `BUTTON#tab-btn-reminders.onclick`
   //: 95ms, 83 of it forced layout). A button's `tabIndex` write while it holds focus (it was just
   //: clicked) makes the page settle style to ask whether it is still focusable; after the pages'
@@ -872,8 +903,9 @@ function revealTab(name) {
   //: page's style and layout inside the click (15 to 25 ms of `openDoc`), a
   //: second layout in a frame `openDocument` dirties again. A page that never
   //: moved is already at its top, so it costs nothing.
-  const page = scrollingPage();
-  if (page && revealTab.scrolled.delete(page)) page.scrollTo({ top: 0, behavior: "auto" });
+  //: The page being left was put at its top on the way in here, while it was still laid out; this
+  //: catches one whose last scroll event came after it had gone.
+  revealTab.toTop?.();
   scrollTopUpdate?.();
   // Any autogrow box that was measured while hidden gets its real height now
   // that its page is on screen. See autoGrow() for why a hidden measurement is
@@ -952,33 +984,7 @@ async function openNavHistoryMenu(anchorEl) {
   const menu = $("status-nav-history-menu");
   if (!menu || !(await ensureModule("navHistory"))) return;
   renderNavHistoryMenu();
-  menu.classList.remove("hidden");
-  $("status-nav-history")?.setAttribute("aria-expanded", "true");
-  // `bottom` is fixed in CSS (nav-history-menu's own rule, anchored off the
-  // status bar): only `left` needs computing, and only after the menu is
-  // visible and populated, so its real width is known.
-  const margin = 8;
-  //: **On a phone the opener can be a row in a sheet** (L410): Recent places
-  //: in the bar's sheet clicks a button with no box at 390, which put the menu
-  //: flush on the left edge. It anchors to Back, as the header's long press
-  //: does, so nav-history-lazy.css's phone shift lands it under the header.
-  if (!anchorEl?.getClientRects().length) anchorEl = $("status-back") || anchorEl;
-  const anchor = anchorEl.getBoundingClientRect();
-  menu.style.left = "0px";
-  const box = menu.getBoundingClientRect();
-  let left = Math.max(margin, anchor.left);
-  if (left + box.width > window.innerWidth - margin) {
-    left = Math.max(margin, window.innerWidth - margin - box.width);
-  }
-  menu.style.left = `${Math.round(left)}px`;
-  //: **4px above the button that opened it, like every other menu.** The
-  //: stylesheet's `bottom` is measured from the bar's top edge, and the button
-  //: sits inside the bar, so the menu floated 13px clear of it (menus.js, the
-  //: only menu in the app past 8px from its opener). The bar is at the bottom
-  //: of the window, so this is still "always upward"; it is just from the
-  //: button rather than from the bar.
-  menu.style.bottom = `${Math.round(window.innerHeight - anchor.top + 4)}px`;
-  openNavHistoryMenu.focusFirst(anchorEl, menu);
+  renderNavHistoryMenu.place(menu, anchorEl);
 }
 
 function paintTabHistory() {
@@ -1830,7 +1836,7 @@ function hasUnsavedWork() {
 //: so only a departure from the page itself loses it. `typeof`: the chat
 //: file loads lazily.
 function chatMidStream() {
-  return typeof chatStreaming !== "undefined" && !!chatStreaming;
+  return typeof chatStreaming !== "undefined" && (!!chatStreaming || chatQueue.live.size > 0); // in any chat
 }
 
 //: A recording in hand, live or paused, is lost by a reload or a close (its
@@ -1841,9 +1847,10 @@ function recordingLive() {
 }
 
 window.addEventListener("beforeunload", (event) => {
-  //: A private chat is gone with its tab (chat-private.js).
+  //: A private chat is gone with its tab (chat-private.js), and words in a Settings row's editor (row-edit.js) with a reload.
   const privateChat = chatConv.private && chatConv.turns.length;
-  if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !privateChat) return;
+  if (lockedByHand && !recordingLive()) return; //: Lock sealed the words, then loads the page afresh (`lockNow`)
+  if (!hasUnsavedWork() && !chatMidStream() && !recordingLive() && !privateChat && !document.querySelector(".row-editor.is-dirty")) return;
   event.preventDefault();
   event.returnValue = "";
 });

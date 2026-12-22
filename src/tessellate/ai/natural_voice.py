@@ -28,6 +28,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from tessellate.core import extras
+from tessellate.core.sentence_end import SENTENCE_END
 
 logger = logging.getLogger("tessellate.natural_voice")
 
@@ -49,7 +50,7 @@ INSTALL_HINT = (
 
 # Bounded runs and brackets excluded from their own insides, so each match is linear (CodeQL polynomial
 # regex: a pasted note can be a long run of "[" or tabs). `plain` folds spaces first, so one space is a break.
-_SENTENCE_END = re.compile(r"(?<=[.!?])[\"')\]]{0,3} (?=[\"'(\[]{0,3}[A-Z0-9])")
+_SENTENCE_END = re.compile(SENTENCE_END + r"[\"')\]]{0,3} (?=[\"'(\[]{0,3}[A-Z0-9])")
 _CLAUSE = re.compile(r"(?<=[,;:]) ")
 _MARKUP = re.compile(r"[`*_#>|~]+|\[\[|\]\]|!?\[([^\[\]\n]{0,500})\]\([^()\s]{0,2000}\)")
 

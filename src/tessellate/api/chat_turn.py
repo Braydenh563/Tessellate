@@ -18,13 +18,13 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, memory, question_noise, verdicts, why
-from tessellate.ai import cite_marks, composer_digest_sentences, drafting
+from tessellate.ai import cite_marks, composer_digest_sentences, drafting, fact_check
 from tessellate.ai import composer_dialogue, persona_vary, realise, task_routing
 from tessellate.ai.answer_trim import fix_weekdays, to_last_sentence, trim_assistant_padding
-from tessellate.ai.grounding import SentenceGrounder, composed_support
+from tessellate.ai.grounding import SentenceGrounder, composed_support, support as grounding_support
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.ai.tools._common import ONLINE_TOOLS
-from tessellate.api import chat_degrade, chat_pool_linked, chat_ranking, chat_recent
+from tessellate.api import chat_carry, chat_degrade, chat_named_links, chat_pool_linked, chat_ranking, chat_recent
 from tessellate.api.chat_agent import _starter_read
 from tessellate.api.chat_meta import lean_row
 from tessellate.api.chat_pool import _Found
@@ -247,12 +247,12 @@ def _notes_messages(req: _StreamRequest, prepared: dict) -> list:
     return memory.with_recalled(_notes_prompt(req, prepared), prepared.get("recalled", ""))
 
 
-def _cap_cut(stats: dict | None, said: list[str]) -> tuple[list[str], list[dict]]:
-    """A reply the token cap cut ends at its last full sentence, not mid-word (L-chat-953): the pieces as they
-    now stand and the `answer_final` that replaces what streamed, or none."""
-    text = "".join(said)
+def _cap_cut(stats: dict | None, said: list[str], cut: str | None = None) -> tuple[list[str], list[dict]]:
+    """A reply the token cap cut ends at its last full sentence, not mid-word (L-chat-953), and a continued answer
+    (`cut`) is heard once: the pieces as they now stand and the `answer_final` that replaces what streamed, or none."""
+    text = chat_carry.heard_once(cut, said)
     whole = to_last_sentence(text) if stats and stats.get("cut_at_cap") else text
-    return ([whole], [{"type": "answer_final", "text": whole}]) if whole != text else (said, [])
+    return ([whole], [{"type": "answer_final", "text": whole}]) if whole != "".join(said) else (said, [])
 
 
 def _notes_prompt(req: _StreamRequest, prepared: dict) -> list:
@@ -308,7 +308,7 @@ def _model_stream_events(req: _StreamRequest, prepared: dict, messages: list) ->
     said: list[str] = []
     stats = None
     try:
-        for piece in req.ollama.chat_stream(req.model_manager.chat_model(), messages, req.mode):
+        for piece in chat_carry.pieces(req, messages):
             if "thinking_delta" in piece:
                 yield {"type": "thinking", "delta": piece["thinking_delta"]}
             elif "stats" in piece:
@@ -318,7 +318,7 @@ def _model_stream_events(req: _StreamRequest, prepared: dict, messages: list) ->
                 streamed_any = True
                 said.append(piece["content_delta"])
                 yield {"type": "answer", "delta": piece["content_delta"]}
-        said, cut = _cap_cut(stats, said)
+        said, cut = _cap_cut(stats, said, req.body.continue_from)
         yield from cut
         if chat_degrade.falls_back("".join(said), prepared, req.question or "", messages):
             yield from chat_degrade.fallback_events(prepared, stats, composition_tokens, streamed_any, "".join(said))
@@ -502,6 +502,20 @@ def model_chips(session: Session, t: "_Turn", grounding: list[dict]) -> list[dic
     return [{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks[:4]}}] if asks else []
 
 
+def unbacked(req: _StreamRequest, prepared: dict, t: "_Turn") -> dict | None:
+    """The `grounding` event of a model's answer no sentence of which a note backs: the count of none, sent like
+    any other (audit 2026-12-22 b1 ai: an invented garden stood over "Sources: 6 notes" with nothing said).
+    Not for an answer that says it found nothing, one the app worked out, an act, or one read from a tool that
+    read no note (a reminders list is the app's own record)."""
+    #: `stats` is the model's own count of tokens: without it the app wrote the words.
+    if t.written_by_app or "stats" not in t.sent_kinds or t.sent_kinds & {"confirm", "act", "offer"} or ("tool" in t.sent_kinds and not t.touched_note_ids):
+        return None
+    if prepared["stats"] is not None or prepared.get("tool_read") or fact_check.says_nothing_found(t.answer_text, req.question or ""):
+        return None
+    support = grounding_support(t.answer_text, [])
+    return {"type": "grounding", "sentences": [], "support": support} if support["sentences"] else None
+
+
 def _uncut(title: str) -> str:
     return title.rstrip("…. ").lower()
 
@@ -635,11 +649,15 @@ def _linked_records(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[s
     #: empty column (L-chat-1100, 16 of 152 battery asks).
     if prepared.get("quiz_turn"):
         return  # a quiz names its own sources (L-chat-690)
+    #: A reminder, a goal or a document the words name becomes a link to it, and so a record below.
+    if (named := chat_named_links.link_names(req.session, t.answer_text)) != t.answer_text:
+        t.answer_text = named
+        yield _event({"type": "answer_final", "text": named})
     #: A tool read lists no search hits (`_meta_event`): only the notes its words link are its records.
     shown = [] if prepared.get("tool_read") else prepared["raw_results"]
     have = {row.id for row in shown if getattr(row, "kind", None) is None}
-    more = chat_pool_linked.linked_rows(req.session, t.answer_text, have)
-    more += chat_ranking.ranked_rows(req.session, prepared["stats"], have | {row.id for row in more})
+    more = chat_pool_linked.linked_rows(req.session, t.answer_text, have, shown)
+    more += chat_ranking.ranked_rows(req.session, prepared["stats"], have | {row.id for row in more if getattr(row, "kind", None) is None})
     if more:
         rows = [*shown, *more]
         #: A counted answer stays "stats" with its ranked rows beside it: the rows illustrate the count,
@@ -695,7 +713,7 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
         yield _event({"type": "answer", "delta": "\n\nThat did not work. Nothing was changed."})
 
 
-def _trim_answer(t: _Turn) -> Iterator[str]:
+def _trim_answer(t: _Turn, prepared: dict) -> Iterator[str]:
     """**The greeting and the sign-off come off before anything else reads it**
     (the owner, 2026-09-21). Here, not in the browser: grounding marks
     sentences by their offsets in this string, the saved turn stores it, and an
@@ -704,6 +722,9 @@ def _trim_answer(t: _Turn) -> Iterator[str]:
     answer: its opening line is a fixed phrase, and its quotes are the
     person's words, which no trim may touch."""
     trimmed = t.answer_text if t.composing else fix_weekdays(trim_assistant_padding(t.answer_text))
+    if not t.composing and not t.written_by_app:
+        prepared["numbered_cites"] = why.numbered_cites(trimmed, prepared.get("notes") or [])
+        trimmed = cite_marks.without_numbers(trimmed)
     if trimmed != t.answer_text:
         t.answer_text = trimmed
         #: The browser has already drawn the untrimmed text, so it is sent the
@@ -719,11 +740,16 @@ def _note_with_hint(note: dict) -> str:
     return f"{note.get('content') or ''}{librarian._dates_hint(note)}"
 
 
+def _read_by_the_model(prepared, tools_only) -> list[dict]:
+    """The notes the prompt was built from, each marked with how much of it went."""
+    return [] if tools_only else prepared.get("model_notes") or prepared.get("notes") or []
+
+
 def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_running, shape, marks, text="", web_failed="") -> list[dict]:
     """B30's lines for this turn (`ai/why.py`). A note the answer links is a
     note it used, whether or not retrieval or a grounding row counted it
     (audit 1028 E72: a summary read its note and said "nothing matched")."""
-    linked = set(re.findall(r"\(#/notes/(\d+)\)", text or "")) | why.numbered_cites(text, prepared.get("notes") or [])
+    linked = set(re.findall(r"\(#/notes/(\d+)\)", text or "")) | set(prepared.get("numbered_cites") or ())
     return why.lines(
         intent=prepared["intent"],
         mode=prepared.get("search_mode"),
@@ -740,6 +766,7 @@ def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_ru
         told_none=bool(prepared.get("raw_results")) and not prepared.get("notes"),
         marks=marks,
         web_failed=web_failed,
+        sent=why.sent_say(_read_by_the_model(prepared, tools_only)),
     )
 
 

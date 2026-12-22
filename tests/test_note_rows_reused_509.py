@@ -20,9 +20,10 @@ def test_only_the_search_box_redraw_reuses() -> None:
     begin = _between(VIEW, "noteWindow.reuseBegin = () => {", "\n};\n")
     assert "renderEntries.typed && noteWindow.state === state" in begin
     assert "renderEntries.typed = false;" in begin, "a flag left set would let the next redraw of any kind reuse"
-    typed = _between(WIRING, "noteSearchDebounceTimeout = setTimeout(() => {", "}, 150);")
-    # Review 2026-12-13: a typed draw that returns early or only grows never reaches `reuseBegin`, so the box clears
-    # the flag itself straight after its draw.
+    assert "renderEntries.again();" in _between(WIRING, "noteSearchDebounceTimeout = setTimeout(() => {", "}, 150);")
+    typed = _between(VIEW, "renderEntries.again = () => {", "\n};\n")
+    # Review 2026-12-13: a typed draw that returns early or only grows never reaches `reuseBegin`, so the flag is
+    # cleared straight after the draw.
     assert typed.index("renderEntries.typed = true;") < typed.index("renderEntries();") < typed.index("renderEntries.typed = false;")
     # The map is read for one draw only: rows built later on scroll or unfold are built afresh.
     after = VIEW.split("renderWindowed(\n    list,", 1)[1].split("afterChunk: () => {", 1)[1]

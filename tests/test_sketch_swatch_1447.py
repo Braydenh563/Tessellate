@@ -73,4 +73,4 @@ def test_the_remove_mark_is_a_quiet_glyph_not_a_badge() -> None:
     on. The glyph is the smallest text step, muted, and inks only under the pointer."""
     assert re.search(r"\.sp-unpick > :is\(i, svg\) \{\s*font-size: var\(--text-xs\);", CSS)
     assert "color: var(--muted)" in _rule(".sp-root .sp-unpick")
-    assert re.search(r"\.sp-root \.sp-unpick:hover \{\s*color: var\(--ink\);", CSS)
+    assert re.search(r"\.sp-root \.sp-unpick:is\(:hover, :focus-visible\) \{\s*color: var\(--ink\);", CSS)

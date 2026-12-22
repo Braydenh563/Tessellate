@@ -1,5 +1,5 @@
 """The kinds Find anything shows that the index does not hold (L-general-183): spaces, saved searches and filters,
-templates, flashcard and quiz sets, and meetings as a kind of their own.
+templates, flashcard and quiz sets, meetings as a kind of their own, and contacts.
 
 They are small lists (a few spaces, at most thirty saved searches, a handful of templates) or already a row
 elsewhere (a study set is a document, a meeting a note typed Meeting), and the first three live in preferences or
@@ -9,13 +9,16 @@ are never shown, as the index never holds them."""
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-EXTRA_KINDS = ("space", "view", "template", "study", "meeting")
+from tessellate.entry import people_names
+
+EXTRA_KINDS = ("space", "view", "template", "study", "meeting", "contact")
 
 _WORD = re.compile(r"[^\W_]+", re.UNICODE)
 
@@ -62,6 +65,10 @@ def _present(session: Session, want: set[str]) -> dict[str, list[tuple[str, str]
     if "meeting" in want:
         typed = (EntryProperty.key == "type", func.lower(EntryProperty.value) == "meeting")
         parts.append(select(literal("meeting"), cast(EntryProperty.entry_id, String), literal("")).where(*typed).limit(1))
+    if "contact" in want:
+        from tessellate.core.database_contacts import Contact
+
+        parts.append(select(literal("contact"), cast(Contact.id, String), literal("")).where(Contact.is_private.is_(False)).limit(1))
     found: dict[str, list[tuple[str, str]]] = {}
     if parts:
         for kind, ref, name in session.execute(union_all(*(part.subquery().select() for part in parts))):
@@ -122,7 +129,9 @@ def _study(session: Session, terms: list[str], space: str) -> list[dict]:
 
 
 def _first_other(body: str | None, title: str | None) -> str:
-    for line in (body or "").splitlines():
+    from tessellate.entry.properties import strip as strip_properties
+
+    for line in strip_properties(body or "").splitlines():
         flat = line.strip().lstrip("# ").strip()
         if flat and flat != (title or "").strip():
             return flat
@@ -147,6 +156,46 @@ def meetings(session: Session, terms: list[str], space: str) -> list[dict]:
     return out
 
 
+def _detail_words(stored: str | None) -> list[str]:
+    """The values of a contact's details or fields (a JSON list of `{label, value}`), one line each."""
+    try:
+        rows = json.loads(stored or "[]")
+    except ValueError:
+        return []
+    return [f"{row.get('label') or row.get('kind') or ''} {row.get('value') or ''}".strip() for row in rows if isinstance(row, dict)]
+
+
+def contacts(session: Session, ids: list[int] | None = None) -> list[tuple[Any, str]]:
+    """Every contact a list may name (or those of `ids`) with its words, newest change first:
+    never a private one, one of a private space, or any for an outside client held to some notes."""
+    from tessellate.core import mcp_scope
+    from tessellate.core.database_contacts import Contact
+    from tessellate.search.index_core import _in_private_space
+
+    if mcp_scope.current.get() is not None:
+        return []
+    query = select(Contact).where(Contact.is_private.is_(False), *([] if ids is None else [Contact.id.in_(ids)]))
+    out = []
+    for contact in session.scalars(query.order_by(Contact.updated_at.desc(), Contact.id.desc())):
+        if _in_private_space(contact):
+            continue
+        lines = [contact.description or "", *_detail_words(contact.details), *_detail_words(contact.fields)]
+        out.append((contact, "\n".join(line for line in lines if line.strip())))
+    return out
+
+
+def _contacts(session: Session, terms: list[str], space: str) -> list[dict]:
+    out = []
+    others = {e.id: people_names.names_of(e) for e in people_names.with_other_names(session)}
+    for contact, words in contacts(session):
+        called = [name for name in others.get(contact.entity_id, []) if name.casefold() != (contact.name or "").casefold()]
+        words = "\n".join(line for line in (f"Also called {', '.join(called)}" if called else "", words) if line)
+        score = _score(terms, contact.name or "", words)
+        if score and (not space or (contact.workspace_id or "default") == space):
+            out.append(_hit("contact", "contacts", contact.id, contact.name, words.replace("\n", " · "), score, why="matched its details", space=contact.workspace_id or "default", where="In Contacts", type_word="Contact"))
+    return out
+
+
 def find(session: Session, config, q: str, kinds: list[str], space: str = "") -> list[dict]:  # noqa: ANN001
     """The extra kinds' hits for `q`, best first; `kinds` limits them (none asks for all)."""
     terms = _terms(q)
@@ -163,4 +212,6 @@ def find(session: Session, config, q: str, kinds: list[str], space: str = "") ->
         out += _study(session, terms, space)
     if present.get("meeting"):
         out += meetings(session, terms, space)
+    if present.get("contact"):
+        out += _contacts(session, terms, space)
     return sorted(out, key=lambda hit: -hit["score"])

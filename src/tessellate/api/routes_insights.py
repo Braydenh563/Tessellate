@@ -15,7 +15,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, backend_hint, composer_compose, greeting_compose, greeting_fact, greeting_reply, greeting_voice, librarian, presets
+from tessellate.ai import adapt_feeds, address, backend_hint, composer_compose, greeting_compose, greeting_fact, greeting_reply, greeting_voice, librarian, presets
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.greeting_names import (  # noqa: F401  (re-exported: tests import the guards from here)
     _greets_a_stranger,
@@ -173,9 +173,9 @@ def _composed_greeting(session, config, block: str, rotate: int = 0) -> tuple[st
         now = user_now(config)
         voice = _greeting_voice(config)
         facts = greeting_compose.gather(session, now)
-        phrase, mark = greeting_voice.compose(now, facts, voice, rotate)
         found = greeting_fact.pick(session, now, facts)
-        return phrase, mark, "composed", voice.names_you, "atlas" not in voice.names, ({"kind": found.kind, "text": found.text} if found else None)
+        phrase, mark = greeting_voice.compose(now, facts, voice, rotate, due=found is not None and found.kind in ("overdue", "due_today"))
+        return phrase, mark, "composed", voice.names_you, "atlas" not in voice.names, ({"kind": found.kind, "text": found.text, "said": found.said, "at": found.at} if found else None)
     except Exception:  # noqa: BLE001  # the banner never fails over a count
         return random.choice(GREETING_FALLBACKS.get(block) or GREETING_FALLBACKS["morning"]), ".", "fallback", False, False, None
 
@@ -233,7 +233,12 @@ def _greeting_within(config, ollama, block: str, fallback: dict) -> dict:  # noq
     composed one now. A call that runs late is not cancelled: the next
     request takes its result, and while one is still running no second is
     started, so a hung model costs one thread and no wait."""
+    #: A late line asked in another voice is not this one's: drop it.
+    speaks = (config.get_preference("dashboard_persona", ""), config.get_preference("active_persona", "Atlas"))
     flight = _GREETING_FLIGHT.get(block)
+    if flight is not None and getattr(flight, "speaks", speaks) != speaks:
+        del _GREETING_FLIGHT[block]
+        flight = None
     if flight is not None:
         if not flight.done():
             return fallback
@@ -243,6 +248,7 @@ def _greeting_within(config, ollama, block: str, fallback: dict) -> dict:  # noq
         except Exception:  # noqa: BLE001  # a failed late call is the composed greeting
             return fallback
     flight = jobs.future("greeting", _ai_greeting, config, ollama, block, fallback)
+    flight.speaks = speaks
     _GREETING_FLIGHT[block] = flight
     try:
         result = flight.result(timeout=GREETING_WAIT)
@@ -460,19 +466,22 @@ def _refine_within(lines: list[dict], say) -> list[dict]:  # noqa: ANN001
 
 
 @router.get("/patterns")
-def patterns(session: Session = Depends(get_session)) -> dict:
+def patterns(unprompted: bool = False, session: Session = Depends(get_session)) -> dict:
     """The Patterns line (CHAT_PLAN decision 32): what the notes measure,
     each a count or a date with one fixed hedge, never a claim; Tidy and the
     dashboard show it. No model, nothing filed as a fact."""
     from tessellate.ai import insights
 
+    if unprompted and adapt_feeds.quiet():
+        return {"patterns": []}
     found = insights.from_session(session, user_now(deps.get_config()).date())
+    found = found[: adapt_feeds.limit("insight", len(found))] if found else found
     known = insights.memory(session)
     return {"patterns": [insights.as_row(i, known) for i in found]}
 
 
 @router.get("/remarks")
-def remarks(session: Session = Depends(get_session)) -> dict:
+def remarks(unprompted: bool = False, session: Session = Depends(get_session)) -> dict:
     """What the companion could say about the notebook, best first
     (`composer_voice.remarks`, INBOX 743): a reminder due, a note from this
     day in an earlier year, an open item, a quiet day. Each carries a `key`
@@ -486,6 +495,9 @@ def remarks(session: Session = Depends(get_session)) -> dict:
     # changes or five minutes pass (a due time moves with the clock). After a write it is rebuilt in the
     # background once the notebook is quiet (L-general-675), so this call is normally a memo read.
     found = remarks_warm.found_for(session, user_now(deps.get_config()))
+    #: In a quiet hour only what the person set themselves (a reminder due) is said unasked.
+    if unprompted and adapt_feeds.quiet():
+        found = [r for r in found if r["kind"] == "due"]
     if found:
         companion_events.record("remark")  # something to say: a kind and a time, never the line (W31)
     return {"remarks": [{"text": r["text"].replace("**", ""), "key": r["key"], "kind": r["kind"], "sources": r["sources"], "fact": r["fact"], "ttl_days": r["ttl_days"], "act": r.get("act")} for r in found]}

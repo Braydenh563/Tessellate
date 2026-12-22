@@ -40,7 +40,7 @@ def test_bookmarks_ask_for_every_page():
 
 
 def test_deletes_offer_undo():
-    assert "deleteBookmarksWithUndo" in LIBRARY and "deleteSkillWithUndo" in LIBRARY
+    assert "deleteBookmarksWithUndo" in LIBRARY and "deleteSavedSkill" in LIBRARY
     assert LIBRARY.count("settleUndoFromToast") >= 2
 
 

@@ -333,7 +333,7 @@ FRONT_TOPICS: list[dict] = [
             "and Reaches the web; turn one off and it is never "
             "offered, or a whole group with its Turn all off. Every change "
             "asks in the chat: what and why, with Allow, Allow always for this chat "
-            "(never for a removal, a web request, or after Atlas has read outside text) and Decline, which asks what instead. An edit "
+            "(never for a removal, a web request, a change you did not ask for, or after Atlas has read outside text) and Decline, which asks what instead. An edit "
             "marks each change to keep or skip. Once Atlas has read a web page, "
             "a file, or a note clipped or imported from outside, every web request asks too. How many are offered at once: Only "
             "what the message needs or Always send all of them, "
@@ -375,35 +375,29 @@ FRONT_TOPICS: list[dict] = [
             "while you were away", "disagree", "contradict", "answered later",
         ),
         "body": (
-            "Settings, What it learned is what Atlas worked out by itself while "
-            "reading your notes (a claim a note makes, a question it leaves "
-            "open, two claims in different notes that disagree, a question a "
-            "later note answers), where What it remembers is what you told it. "
-            "The Dashboard's While you were away card counts each kind from the "
-            "last read; a pair shows the other sentence and a button to open "
-            "its note; other buttons link a disagreement, remind you on a date, or merge a repeated note. Every row "
-            "says which note it came from, which model decided it and how sure "
-            "it was. Edit a row and no later run overwrites it; delete one and "
-            "it is never worked out again. What may run switches each kind off and says if it needs a model; "
+            "Settings, What it knows about you, Learned from your notes lists what Atlas worked out while "
+            "reading them (a claim a note makes, a question it leaves open, two notes that disagree, a question a later "
+            "note answers). What it remembers, at the top of that page, is what you told it. "
+            "The Dashboard's While you were away card counts each kind from the last read; other buttons there open the "
+            "other note, link a disagreement, remind you on a date, or merge a repeated note. Every row "
+            "says which note it came from, which model decided it and how sure it was. Edit a row and no later run "
+            "overwrites it; forget one and it is never worked out again. Stop learning switches each kind off; "
             "Read my notes now runs it. Learned: manage, on Atlas's own cards, opens "
-            "this pane. Check what it learned, on the bar, re-reads "
-            "every claim and question against its note as the note says it now: it "
+            "this list. Check what it learned re-reads "
+            "every row against its note as it is now: it "
             "retires what no longer holds, each with its reason and an Undo (a note "
-            "edited or deleted; a note tagged joke, quote, fiction, test or draft, "
-            "or a sentence inside a quote or a list of questions and answers; a "
+            "edited or deleted; a joke, quote, fiction, test or draft; a "
             "sentence you marked wrong; a repeat), and flags what needs your eye "
-            "(two notes that disagree, a date that has passed), marked on the row "
-            "with Check this line and Keep it. It also runs after each background pass unless its own schedule, at the top of the pane, is off, as a "
-            "job in Settings, Background tasks with its lines, and as the skill "
-            "Check what it learned. Export what it learned and Forget "
-            "everything learned act on all of it and never touch your notes. "
-            "The Learned from you line under the title counts your corrections "
+            "(two notes that disagree, a date that has passed) with Check this line and Keep it. It also runs after each "
+            "background pass unless Check what it learned each night is off, as a job in Settings, Background tasks, and as the skill of that name. "
+            "Export what it learned and Forget "
+            "what it learned act on all of it and never touch your notes; Forget everything takes what it remembers too. "
+            "Learned from you counts your corrections "
             "and gives filing accuracy, the share of the notes Atlas filed that "
             "you left where it put them, older half of the last 200 against newer. "
-            "Under it, Clear answers marked not right forgets those marks "
-            "from Chat; they are kept only on this device."
+            "Clear answers marked not right forgets those marks from Chat; they are kept only on this device."
         ),
-        "badge": {"label": "What it learned", "section": "learned"},
+        "badge": {"label": "Learned from your notes", "section": "memory", "target": "settings-learned"},
     },
     {
         "id": "make-a-diagram",
@@ -498,13 +492,12 @@ FRONT_TOPICS: list[dict] = [
             "Dates like 3/4 mean (day first or month first; automatic follows your region; answers say a day the same way round), "
             "Clock (a 12 or 24 hour clock everywhere), and My birthday, which \"on my birthday\" in a reminder uses. "
             "Search: Count the day itself in before: searches (off, before:2026-03-10 stops at the 9th). "
-            "The welcome's preferences card offers the same choices once, and Skip passes them by. "
             "Bin: auto-clear binned notes, documents, reminders and OCR readings after a "
             "number of days. Chat history: delete saved chats after a number "
             "of days (0 keeps every chat; pinned chats are never deleted). "
             "Notifications: mute everything except reminders. Writing: New starts with (short notes, the default, or long "
             "documents: New then opens a blank document, which reads in a serif until you choose otherwise; the Notes "
-            "tab's own New note button still makes a note; the welcome asks it too), smart "
+            "tab's own New note button still makes a note), smart "
             "quotes and dashes in documents, Check link text (spelling and grammar skip the words "
             "of a link unless it is on), Kinds of suggestion in a document's writing sheet (switch off style, "
             "punctuation, capital letters or word choice), and offers to turn a named note or document into a link "
@@ -532,8 +525,8 @@ FRONT_TOPICS: list[dict] = [
             (
                 "Settings, Search and index. Search engine: the built-in one (recommended, about 300 MB "
                 "of memory while open) or an Ollama model such as nomic-embed-text. "
-                "The built-in one needs the fastembed package (ONNX Runtime, no PyTorch) and a small model "
-                "from huggingface.co, about 130 MB in all. Nothing is downloaded without a yes: the first time a "
+                "It comes with the installed app; a copy run from source fetches the fastembed package "
+                "and a small model, about 130 MB, never without a yes: the first time a "
                 "save needs it Tessellate asks once, with Download and No thanks, and search uses "
                 "keywords until you say yes. The switch Download search by meaning turns it on later, "
                 "or off (downloaded, it reads Repair search by meaning by itself); Settings, Packages keeps a manual Install. Changing the engine re-reads every note in the background "
@@ -541,7 +534,7 @@ FRONT_TOPICS: list[dict] = [
                 "the new one has read every note. Embedding models lists the choices, from MiniLM "
                 "(smallest, fastest) and BGE Small (the default) to multilingual ones (Multilingual E5, "
                 "BGE M3, Qwen3), with each one's size, languages, context and licence, and its state "
-                "(Downloaded with its size on disk, Not downloaded, or Files missing, with Reinstall; "
+                "(Comes with the app, Downloaded with its size on disk, Not downloaded, or Files missing, with Reinstall; "
                 "Settings, Packages points here): Use switches in one press, and a model under other "
                 "terms (EmbeddingGemma) links to them instead; each row's ⋮ has Use, Install or "
                 "Reinstall, and Uninstall (refused on the model in use). Found on this computer lists "
@@ -600,7 +593,8 @@ FRONT_TOPICS: list[dict] = [
             "ones, and your notes' own sentences are never changed. How long "
             "answers are is Short (one or two sentences), Normal (the default) "
             "or Detailed (a supporting sentence for each source), the same "
-            "choice as the persona and length pill in the chat's composer bar; Personas off makes every "
+            "choice as the persona and length pill in the chat's composer bar. After \"keep answers short\" in chat, "
+            "an answer from your notes says how much it left out and offers Show the whole answer. Personas off makes every "
             "answer drop persona voice, and keeps your personas for later. What "
             "Atlas adds of its own sets whether an answer about a topic ends "
             "with a pattern from your notes: Nothing, One line (the default) "
@@ -715,9 +709,9 @@ FRONT_TOPICS: list[dict] = [
         "id": "maintenance",
         "keywords": (
             "maintenance", "check this computer", "doctor", "doctor.sh", "doctor.bat", "start --doctor",
-            "reinstall", "reinstall on next start", "rebuild", "venv", "reinstall.sh", "tools.sh",
-            "launcher logs", "open the launcher logs", "desktop shortcut", "make a desktop shortcut",
-            "uninstall", "uninstall steps", "remove the app", "how do i uninstall",
+            "reinstall", "rebuild", "venv", "reinstall.sh", "tools.sh",
+            "launcher logs", "desktop shortcut", "make a desktop shortcut",
+            "uninstall", "remove the app", "how do i uninstall",
         ),
         "body": (
             "Settings, About, Maintenance runs the launcher's own actions from "
@@ -746,19 +740,19 @@ FRONT_TOPICS: list[dict] = [
             "stop generating", "stop the answer", "agent runs", "running jobs",
         ),
         "body": (
-            "Activity lists every job running now: indexing, a model loading or "
-            "answering, imports, reading text, transcribing, backups and the "
-            "agent's passes, each with a bar, its lines and Stop where it can stop "
-            "part way; every model call is listed, on its own or inside the job "
-            "that made it. Under it, what finished in the last half hour says how "
-            "it ended, how long it took and when, with its lines. While anything runs, the status bar's job slot says how "
+            "Activity has three tabs in one panel that keeps its size; only the list scrolls. Running lists every job "
+            "running now: indexing, a model loading or answering, imports, reading text, transcribing, backups and the "
+            "agent's passes, each with how far it is and Stop where it can stop part way; every model call is listed, on "
+            "its own or inside the job that made it. Under it is what finished in the last half hour. A row says what "
+            "it was, when, how long it took and how it ended; open it for why it ran and its lines. The arrow beside it "
+            "opens the note, document, board, file or chat it worked on (a private note is not named while locked), and a failed run "
+            "says what went wrong, with Try again where it can run again. While anything runs, the status bar's job slot says how "
             "many and names the newest. Open Activity from it, its agent runs count, the chat's ⋯ menu (Activity and past runs), or the "
-            "palette (Activity). Its three tabs carry a glyph and a count, and each part is a card "
-            "headed by a glyph and a title. Drag its head to move the panel; it stays on screen, remembers where you left it, "
-            "and a double-click on the head puts it back. Each run in its Agent runs tab opens to its facts; its own menu "
-            "stops, copies, opens the log or removes it; a filter and Clear failed (beside Clear finished) trim the list, and the runs that ended stay listed after a reload. Its History tab lists every run "
-            "since the app started, with what started it (you, a schedule, start-up or an event), "
-            "when, how long it took, how it ended and why. Stop the model, in the "
+            "palette (Activity). Drag its head to move the panel; it stays on screen, remembers where you left it, "
+            "and a double-click on the head puts it back. Each run on the Agent tab opens to its facts; its own menu "
+            "stops, copies, opens the log or removes it; a filter and Clear failed (beside Clear finished) trim the list, and the runs that ended stay listed after a reload. History lists every run by day, "
+            "newest first, with the same upkeep on one line (Kept search up to date, 6 times); its filter keeps what you asked "
+            "for, the app's own work or failed runs. Stop the model, in the "
             "menu and in Settings, Models, stops any answer "
             "and unloads the model from memory (Ollama drops it at once; the chat's Stop reaches the model too); a server "
             "this app did not start keeps its own model, and the message says so."
@@ -773,18 +767,14 @@ FRONT_TOPICS: list[dict] = [
             "bundle", "bundles", "reinstall", "uninstall", "install several",
         ),
         "body": (
-            "Settings, Packages lists what Tessellate can do with one more "
-            "package installed: nothing there is needed to write, search, tag "
+            "Settings, Packages lists what Tessellate can do with one more package installed (and what comes with the app): nothing there is needed to write, search, tag "
             "or organise notes, each one switches on a feature that is "
             "otherwise off, downloaded from PyPI to this machine. Bundles "
-            "group the packages one kind of work needs (Documents, Vision, AI, "
-            "Voice, Desktop, Code, Languages): a bundle's Install fetches what is "
-            "missing, and its ⋮ reinstalls or removes them all. Tick packages "
-            "to install, reinstall or remove several at once from the bar "
-            "above the list; they run one after another and one that fails "
-            "does not stop the rest; a bundle's row shows each of its packages "
+            "group the packages one kind of work needs (Documents, Vision, AI, Voice, Desktop, Code, Languages): a bundle's Install fetches what is "
+            "missing, and its ⋮ reinstalls or removes them all. Tick packages to install, reinstall or remove several at once from the bar "
+            "above the list; they run one after another and one that fails does not stop the rest; a bundle's row shows each of its packages "
             "as it goes, waiting, installing or done. A download of a known size shows a bar with a percentage; "
-            "pip installs show a moving bar, as pip does not say how far it is. Closing the notice does "
+            "pip installs show a moving bar, as pip does not say how far it is. Install pressed while another is running waits its turn and says Waiting. Closing the notice does "
             "not stop the install: Activity keeps showing it. A feature that needs a missing "
             "package shows a notice with Install; once pressed the button turns to Undo, which stops the download or removes the package again; its x hides it until that package changes. A notice that names Settings, Packages "
             "(a feature that is not installed) has an Open packages button that scrolls to "

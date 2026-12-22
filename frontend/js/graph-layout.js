@@ -447,7 +447,7 @@ function layoutHierarchy(nodes, kind, width, height, info, physics) {
       }
     });
   } else {
-    gcLayouts.treeWrap.layout(laid, width, height, TREE_ROW * spreadBy, TREE_COL * nearBy); //: graph-tree-wrap.js: d3.tree, long lists wrapped to the canvas.
+    gcLayouts.treeWrap.layout(laid, width, height, TREE_ROW * spreadBy, TREE_COL * nearBy); //: graph-tree-wrap.js: a bracket per category, long lists in columns.
   }
 
   const placed = [];
@@ -485,16 +485,16 @@ function layoutHierarchy(nodes, kind, width, height, info, physics) {
         // By what it hangs from, not by `parent_id`: a reply whose thread
         // loops, or whose parent is filtered off the map, is filed.
         kind: point.parent.data.isGroup ? "filing" : "thread",
+        route: point.route, // a tree's bracket (graph-tree-wrap.js)
       });
     }
   });
   return { nodes: placed, links, radial, arc, vertical };
 }
 
-// A tree drawn with straight diagonals reads as a fan of loose string. Elbows
-// (horizontal out, vertical across, horizontal in) are what makes it look
-// like a tree diagram, and on the radial one, arcs that follow the rings.
+// Straight diagonals read as loose string: a tree's lines are graph-tree-wrap.js's, a radial's follow the rings.
 function hierarchyPath(link, radial) {
+  if (link.route) return gcLayouts.treeWrap.path(link);
   const { source: a, target: b } = link;
   if (radial) {
     return d3
@@ -651,11 +651,12 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: "Nearly" was 0.8; at 0.55 a 34-note tree ran a column off the top and
   //: bottom of the map (the owner, round 2, and INBOX 792: fit "should be
   //: based on ... the screen resolution/size"), so it is 0.4 now.
-  const fit = radial || whole || both >= 0.4 ? both : (width - 20 - over) / spanX;
+  const fit = radial || whole ? both : gcLayouts.treeWrap.fit(both, (width - 20 - over) / spanX, own);
   //: A radial the same (measured before: 1,051px across a 362px phone map
   //: and a 997px tablet one at the 0.35 floor).
   const floor = radial || whole ? 0 : 0.35;
   const scale = Math.max(floor, Math.min(1, fit));
+  graphZoomFloor(svg, zoomBehavior, scale);
   //: Where it does not fit, **the root is centred** (INBOX 430, the owner:
   //: "the Tree view sits at the top instead of centred"). A tree's root is
   //: the middle of its column, not its top, so anchoring the top edge put
@@ -720,22 +721,11 @@ function setTracePanelOpen(open) {
   prefs.set("graph-trace-open", open ? "1" : "0");
   if (open) {
     renderTraceState();
-    // Re-opening the panel: most commonly by coming back to the Graph tab
-    // after clicking a note in the trace path's own readout, which jumps to
-    // the Notes tab (flashEntry) and left the panel "open" in localStorage: 
-    // used to unconditionally overwrite #graph-trace-result with the opening
-    // prompt, discarding a trace someone had already run (reported: "trace
-    // resets when a note hyperlink in the trace path is clicked on"). Show
-    // whatever's actually true instead of always restarting the script.
-    if (!traceFromNode) {
-      showTraceMessage(traceHint());
-    } else if (!traceToNode) {
-      showTraceMessage(traceHint());
-    } else if (graphTrace) {
-      renderTraceReadout({ ...graphTrace, hops: graphTrace.steps.length });
-    }
-    // else: both ends picked but no result yet, a trace is mid-flight,
-    // leave whatever runTrace() last wrote (e.g. "Tracing…") alone.
+    //: Coming back to the tab with a trace already run (a note in the path was
+    //: opened) shows that trace, not the opening prompt over it. Both ends
+    //: picked and no answer yet: one is on its way, so its line stays.
+    if (graphTrace) renderTraceReadout({ ...graphTrace, hops: graphTrace.steps.length });
+    else if (!traceFromNode || !traceToNode) showTraceMessage(traceHint());
   }
 }
 
@@ -774,10 +764,18 @@ function pickTraceEnd(node) {
   else showTraceMessage(traceHint());
 }
 
-//: What the next click does, said in the result line.
+//: In Trace the search box picks an end too: the one note a search has come down to (a picked row always is one).
+pickTraceEnd.searched = (list) => {
+  const [node] = list;
+  if (!traceModeActive || list.length !== 1) return;
+  if ([traceFromNode, traceToNode].some((end) => end && String(end.id) === String(node.id))) return;
+  pickTraceEnd(node);
+  graphSearchClear();
+};
+
+//: What the next click or tap does, the bar's one line until there is an answer.
 function traceHint() {
-  if (traceFromNode) return "Click where to end, or click the start again or press Escape to unpick it.";
-  return traceToNode ? "Click a note to start from." : "Click a note to start.";
+  return traceFromNode ? "Now pick the note to end at, on the map or by searching" : "Pick the note to start from, on the map or by searching";
 }
 
 //: Takes one end back and the path with it: a path needs both. The other end

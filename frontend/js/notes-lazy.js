@@ -149,7 +149,7 @@ async function nudgeReviewQueue() {
   //: (blind test 2026-10-31).
   if (!reviewNudgeWanted()) return;
   const queue = await apiJson("/review-queue?limit=1", { silent: true, cacheMs: 60000 }).catch(() => null);
-  if (!queue || queue.count < UNTAGGED_NUDGE_MIN) return;
+  if (!queue || queue.count < UNTAGGED_NUDGE_MIN || (await adaptPace.quiet())) return;
   const now = new Date();
   const week = Math.floor((now - new Date(now.getFullYear(), 0, 1)) / (7 * 86400000));
   recordNotification({
@@ -168,9 +168,9 @@ async function nudgeReviewQueue() {
 //: handful: three untagged notes is a Tuesday, not a backlog.
 const UNTAGGED_NUDGE_MIN = 5;
 
-function nudgeUntaggedNotes() {
+async function nudgeUntaggedNotes() {
   const untagged = allEntries.filter((e) => !e.is_board && !e.is_draft && !e.map_topic && !(e.tags || []).length);
-  if (untagged.length < UNTAGGED_NUDGE_MIN) return;
+  if (untagged.length < UNTAGGED_NUDGE_MIN || (await adaptPace.quiet())) return;
   const now = new Date();
   const week = Math.floor((now - new Date(now.getFullYear(), 0, 1)) / (7 * 86400000));
   recordNotification({
@@ -228,7 +228,7 @@ async function refreshNoteSearchWhy() {
   //: ("showing results for") lists other notes when nothing matched, or stops
   //: doing so; only then does the list redraw.
   const noRows = !$("entry-list").querySelector(":scope > li[data-id]");
-  if (noteSearchCorrectionShown || (noteSearchCorrection && noRows)) renderEntries();
+  if (noteSearchCorrectionShown || (noteSearchCorrection && noRows)) renderEntries.again();
   else paintSearchWhy();
 }
 
@@ -254,6 +254,7 @@ function noMatchHint(box) {
   const hidden = parsed && (parsed.words.length || parsed.phrases.length) ? allEntries.filter((e) => e.is_private).length : 0;
   line.textContent = bad
     ? `No filter named is:${bad}. Try is:favourite, is:private, is:linked, is:draft, is:untagged, is:untitled or is:review.`
+    : parsed?.engine.length && noteEngine.notice ? noteEngine.notice
     : hidden ? `${line.dataset.was} Private notes are not searched (${hidden}). Try is:private.` : line.dataset.was;
 }
 

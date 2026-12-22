@@ -51,7 +51,10 @@
       //: text (L-general-671): CodeMirror redraws its lines and cursor on every key, so a 190k-character document typed
       //: in took a full look (a box per control) every 300 ms at 4x; an editor that grows is the size observer's. A count
       //: or status rewritten as text is a typed character too, and a hidden tab's build is under nothing.
-      if (records.some(nmbContentMoved)) nameMarkBuddyContentLook();
+      if (records.some(nmbContentMoved)) {
+        nmb.grewAt = nmb.pageAt;
+        nameMarkBuddyContentLook();
+      }
       for (const r of records) {
         const el = r.target;
         //: A typed character (INBOX 1766) dirties the page like a node does; it is not a view changing.

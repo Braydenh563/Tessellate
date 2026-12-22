@@ -33,6 +33,7 @@ before.
 from __future__ import annotations
 
 import contextvars
+import copy
 import difflib
 import re
 import sys
@@ -46,6 +47,7 @@ from tessellate.ai import composer_frame, note_recency, plain_words, spelling, s
 from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer, _plural, _tags_of, _visible  # noqa: F401
 from tessellate.core.database import Category, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
+from tessellate.core.read_scope import scope
 from tessellate.entry import manager
 from tessellate.entry import private_board
 from tessellate.repo import study as study_repo
@@ -291,7 +293,7 @@ def _total_or_window_count(text: str, session: Session) -> StatAnswer | None:
     #: the day's, so the window is taken out before looking (L-world-class-937).
     bare = re.sub(re.escape(window[2].lower()) + r"\W*$", "", text) if window else text
     if window is not None and not _SUBJECT_AFTER.search(bare):
-        return _recent_count(session, window)
+        return _recent_words(session, window) if _WORDS_ASKED.search(text) else _recent_count(session, window)
     if _asks(text, _COUNT, r"\bnotes?\b") and not _SUBJECT_AFTER.search(text):
         return _note_count(session)
     return None
@@ -519,7 +521,7 @@ def _notes_per_category(session: Session) -> StatAnswer:
     if not rows:
         return StatAnswer("categories", "None of your notes are filed in a category yet.")
     total = stats_ranked.total_notes(session)
-    return StatAnswer("categories", f"Notes per category: {_plural(len(rows), 'category')} hold {total} notes, {rows[0][0]} the most with {rows[0][1]}.",
+    return StatAnswer("categories", f"Notes per category: {stats_ranked.each(list(rows))}.",
                       stats_ranked.ranked(session, "category", list(rows), total))
 
 
@@ -528,11 +530,17 @@ def _at(window: tuple | None) -> str:
     return f"@{window[0].isoformat()}..{window[1].isoformat()}" if window else ""
 
 
+#: "How many notes mention Harbor" counts the word, wherever it is written; the tag of that name is on fewer (audit 1222).
+_MENTIONS = re.compile(r"\b(?:mention\w*|contain\w*|refer(?:s|ring)? to|talk(?:s|ing)? about|say|says|saying)\b")
+
+
 def _named_count(text: str, session: Session) -> StatAnswer | None:
     """"How many travel notes" / "how many notes are in Work": the count for
     one category or tag the question names, or None when it names neither.
     A window in the question ("gym notes this month") counts only the notes
     written in it."""
+    if _MENTIONS.search(text):
+        return None
     window = _window(text)
     in_window = (lambda q: q.where(Entry.created_at >= window[0], Entry.created_at <= window[1])) if window else (lambda q: q)
     said = f" {window[2]}" if window else ""
@@ -575,8 +583,10 @@ def _mention_count(text: str, session: Session) -> StatAnswer | None:
 
 #: "notes have the word Lisbon", "notes contain Lisbon", "notes with the phrase X".
 _HOLDING = re.compile(
-    r"\bnotes?\b(?: (?:do |did )?(?:i|we|you)(?: (?:write|make|take|add|save))?)? (?:have|has|contains?|holds?|with|including|containing)(?:(?: (?:the|a))? (?:words?|terms?|phrases?)| (?!(?:the|a|an|any|no|tags?|categor\w+|links?|images?|checklists?|tasks?|titles?)\b)) ?([a-z0-9][\w'-]{1,29})$"
+    r"\bnotes?\b(?: (?:do |did )?(?:i|we|you)(?: (?:write|make|take|add|save))?)? (?:have|has|contains?|holds?|with|including|containing|mention(?:s|ed|ing)?|refers? to|talks? about)(?:(?: (?:the|a))? (?:words?|terms?|phrases?)| (?!(?:the|a|an|any|no|tags?|categor\w+|links?|images?|checklists?|tasks?|titles?)\b)) ?([a-z0-9][\w'-]{1,29})$"
 )
+#: "How many notes mention oat milk": a name of a few words, never two joined by "and" nor a place or time after it.
+_MENTIONING = re.compile(r"\bnotes?\b (?:mention(?:s|ed|ing)?|contains?) (?:(?:the|a|an|my) )?([a-z0-9][\w'-]*(?: (?!(?:and|or|in|on|from|since|before|after|about|but|with|this|last)\b)[\w'-]+){1,3})$")
 #: "Sara comes up in how many notes", "in how many notes does Sara appear": the same count as "how many notes mention Sara" (R3-35).
 _COMES_UP = re.compile(r"^(?:([a-z0-9][\w'-]{1,29}) (?:comes|come|shows|appears|turns) up in how many notes|in how many notes (?:does|do) ([a-z0-9][\w'-]{1,29}) (?:come up|appear|show up|get mentioned))$")
 
@@ -611,7 +621,7 @@ def _held_word(text: str, message: str) -> str:
     if quoted:
         return quoted
     flat = " ".join(text.split()).rstrip(" ?.!")
-    found = _HOLDING.search(flat) or _COMES_UP.match(flat)
+    found = _HOLDING.search(flat) or _MENTIONING.search(flat) or _COMES_UP.match(flat)
     word = (found.group(1) or found.group(2) if found and found.re is _COMES_UP else found.group(1)) if found else ""
     if not word or _counted_word(word):
         return ""
@@ -621,9 +631,11 @@ def _held_word(text: str, message: str) -> str:
 
 
 def _mention_of(word: str, session: Session) -> StatAnswer:
-    """How many notes hold `word`, said as that and never as the total."""
+    """How many notes hold `word`, said as that and never as the total; a name every note writes with a capital is said with it ("Tokyo")."""
     said = re.compile(rf"(?<!\w){re.escape(word)}(?:s|es)?(?!\w)", re.I)
-    n = sum(1 for body in session.scalars(_visible(select(Entry.content))) if said.search(body or ""))
+    held = [m for body in session.scalars(_visible(select(Entry.content))) if (m := said.search(body or ""))]
+    written = {m.group(0)[: len(word)] for m in held}
+    n, word = len(held), min(written) if written and not any(w.islower() for w in written) else word
     said_n = f"{_plural(n, 'note')} mention{'s' if n == 1 else ''} {word}." if n else f"None of your notes mention {word}."
     return StatAnswer("mention-count", said_n, [{"label": word, "count": n}])
 
@@ -790,6 +802,25 @@ def _recent_count(session: Session, window: tuple[datetime, datetime, str]) -> S
         "recent-count",
         f"You {'wrote' if over else 'have written'} {_plural(total, 'note')} {words}.",
         [{"label": words, "count": total, "source": f"created{_at(window)}"}],
+    )
+
+
+#: "how many words did I write this week" asks for words; "notes with the word" does not.
+_WORDS_ASKED = re.compile(r"\bhow many words\b|\bword ?count\b|\bwords (?:did|have) (?:i|we)\b")
+
+
+def _recent_words(session: Session, window: tuple[datetime, datetime, str]) -> StatAnswer:
+    """Words in the notes made in the window: the figure the Statistics table's row shows."""
+    start, end, words = window
+    texts = session.scalars(
+        _visible(select(Entry.content).where(Entry.created_at >= start, Entry.created_at <= end))
+    ).all()
+    total = sum(_words(text) for text in texts)
+    over = end.date() < _now().date()
+    return StatAnswer(
+        "recent-words",
+        f"You {'wrote' if over else 'have written'} {total:,} word{'' if total == 1 else 's'} in {_plural(len(texts), 'note')} {words}.",
+        [{"label": words, "count": total}, {"label": "notes", "count": len(texts), "source": f"created{_at(window)}"}],
     )
 
 
@@ -1213,14 +1244,9 @@ def _left_out(session: Session) -> dict:
     return {"private": private, "archived": archived}
 
 
-#: **One pass over the live notes, kept until a note moves** (perf3 1031). The
-#: words, the distinct tags and the month each note was made in cost 100 to
-#: 150 ms per 2,000 notes (every note read and counted), and the Statistics
-#: page asked again on every open. Held per (database, space, zone) against a
-#: fingerprint of the live notes read by one aggregate query: how many, the
-#: sum of their ids, the newest `updated_at` (which any write to a note moves)
-#: and the total length of the text and tags. A note made, edited, binned,
-#: archived or made private changes at least one of them.
+#: **One pass over the live notes, kept until a note moves** (perf3 1031): the words, distinct tags and months cost 100
+#: to 150 ms per 2,000 notes, asked again on every open. Held per (database, space, zone) against a fingerprint read by
+#: one aggregate query: how many, the sum of their ids, the newest `updated_at` and the total length of text and tags.
 _PASS_CACHE: dict[tuple, tuple[tuple, int, int, Counter]] = {}
 _PASS_CACHE_MAX = 8
 
@@ -1243,7 +1269,7 @@ def _notes_fingerprint(session: Session) -> tuple:
 
 def _note_pass(session: Session, zone) -> tuple[int, int, Counter]:  # noqa: ANN001
     """(words, distinct tags, notes made per "YYYY-MM") over the live notes."""
-    key = (str(session.get_bind().url), session.info.get("workspace_id"), str(zone))
+    key = (scope(session), str(zone))
     seen = _notes_fingerprint(session)
     held = _PASS_CACHE.get(key)
     if held and held[0] == seen:
@@ -1408,7 +1434,21 @@ def week_review(session: Session, now: datetime, first_day: int = 0) -> dict:
     """This week so far against the whole of last week (Screen Time's shape):
     notes made, words written in them, reminders ticked off. "Done" is when
     the tick was made (`Reminder.done_at`); one ticked before that column
-    existed has no week, so it is in neither."""
+    existed has no week, so it is in neither. Kept until a note, an edit or a reminder is written, or the day
+    turns (L-general-2440: under load each Statistics call counted three weeks' texts again)."""
+    written = (writes(Entry), writes(EntryRevision), writes(Reminder))
+    key = (scope(session), written, now.date(), str(now.utcoffset()), first_day)
+    found = _WEEK_MEMO.get("found")
+    if _WEEK_MEMO.get("key") != key or found is None:
+        found = _week_review(session, now, first_day)
+        _WEEK_MEMO.update(key=key, found=found)
+    return copy.deepcopy(found)
+
+
+_WEEK_MEMO: dict = {}
+
+
+def _week_review(session: Session, now: datetime, first_day: int) -> dict:
     this = week_start(now, first_day)
     last = this - timedelta(days=7)
     return {
@@ -1459,10 +1499,8 @@ _COUNT_RULES = (
     (lambda t: _asks(t, _COUNT, _TAG_WORDS), _tag_count),
     (lambda t: _asks(t, _COUNT, _CATEGORY_WORDS), _category_count),
 )
-#: "When is the history essay due and how many words" is about one essay,
-#: not the notebook (audit 1028 E15): the notebook's word count answered it.
-#: A "the" or "my" before anything but the notebook or a span of time names a
-#: thing, and the question goes on to the notes.
+#: "When is the history essay due and how many words" is about one essay, not the notebook (audit 1028 E15):
+#: a "the" or "my" before anything but the notebook or a span of time names a thing, and the question goes on to the notes.
 _A_THING = re.compile(r"\b(?:the|my|this|that) (?!notes?\b|notebook\b|words?\b|whole\b|entire\b|(?:past |last |previous )?(?:day|week|month|year)s?\b)[a-z]")
 
 
@@ -1470,18 +1508,15 @@ def _names_a_thing(text: str) -> bool:
     return bool(_A_THING.search(text))
 
 
-#: Added with the spelling pass, because "improve" was the other half of the
-#: same request: each is a question about the collection, not about any note
-#: in it, which retrieval answers badly.
+#: Questions about the collection, not any note in it, which retrieval answers badly.
 _MOST_ABOUT = (r"\b(?:write|wrote|written|writing)\b", r"\bmost\b", r"\babout\b")
 _LATER_RULES = (
     (lambda t: _asks(t, _COUNT, r"\bdocuments?\b"), _document_count),
     (lambda t: _asks(t, r"\bmost linked|linked (?:to )?the most|best connected|most connect"), _most_linked),
     (lambda t: _asks(t, r"orphan|unlinked|not linked|no links"), _orphans),
-    (lambda t: _asks(t, r"when do i|busiest|most active|what time|which day"), _busiest),
+    (lambda t: _asks(t, r"when do i|busiest|most active|what time|which day") and not re.search(r"\breminders?\b", t), _busiest),  # "what time is my rent reminder" is that reminder's
     (lambda t: _asks(t, *_MOST_ABOUT), _top_subjects),
-    #: "what are the main themes in my notes" asks the same, not for the word "themes" (L-chat-485).
-    #: Only when the notes are named: a bare "what are my main themes" is the notebook's overview (z17).
+    #: The same question when the notes are named (L-chat-485); a bare "what are my main themes" is the overview (z17).
     (lambda t: _asks(t, r"\b(?:main|common|recurring|biggest|key) (?:themes|topics|subjects)\b", r"\bnotes\b"), _top_subjects),
     #: "most common topics" with no notes named is the same question (L-chat-716); "main themes" alone stays the overview (z17).
     (lambda t: _asks(t, r"\b(?:most|top|commonest) (?:common |frequent |popular )?(?:topics|subjects|themes)\b|\bmost (?:common|frequent|popular) (?:topics|subjects|themes)\b"), _top_subjects),

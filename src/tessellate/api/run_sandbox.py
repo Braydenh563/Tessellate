@@ -36,7 +36,7 @@ import json
 import re
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
@@ -110,7 +110,9 @@ _SQL_WORKER = f"var ROW_CAP = {SQL_ROW_CAP};\n" + _asset("sql_worker.js")
 #: stop has the frame and the variables it was raised with. Watches and
 #: conditions are evaluated natively over the frame's values (read-only by
 #: intent); timers run as the interpreter's own tasks.
-_JS_DEBUG_WORKER = _asset("js_debug_worker.js")
+#: One line: it goes into the first line of a script, so the document's numbering holds.
+LOG_LIMIT = " ".join(line.strip() for line in _asset("log_limit.js").splitlines() if not line.startswith("//"))
+_JS_DEBUG_WORKER = LOG_LIMIT + "\nself.postMessage = mmLimit(postMessage.bind(self));\n" + _asset("js_debug_worker.js")
 
 #: The runner. **One protocol for every language** (DOCUMENTS_PLAN 23, D1):
 #: the app sends `{type: "run", mmRun, kind, source, path, stdin, tests,
@@ -140,7 +142,7 @@ _JS_DEBUG_WORKER = _asset("js_debug_worker.js")
 #:   was not a script). Everything it sends up carries the line's `mmEval`
 #:   until its `eval-done`, which holds the value as text.
 RUN_SANDBOX_HTML = _fill(
-    _asset("sandbox_page.html"), SQL_WORKER=_SQL_WORKER, CSS_SAMPLE=CSS_SAMPLE_HTML, JS_DEBUG=_JS_DEBUG_WORKER
+    _asset("sandbox_page.html"), SQL_WORKER=_SQL_WORKER, CSS_SAMPLE=CSS_SAMPLE_HTML, JS_DEBUG=_JS_DEBUG_WORKER, LOG_LIMIT=LOG_LIMIT
 )
 
 
@@ -227,7 +229,8 @@ PY_RUNNER = _asset("py_runner.py.txt")
 #: script, not the runtime's start-up.
 _PY_WORKER = (
     "const RUNNER = " + json.dumps(PY_RUNNER) + ";\n"
-    + f"const MAX_LINES = {MAX_LINES};\n"
+    + LOG_LIMIT
+    + "\n"
     + _asset("py_worker.js")
 )
 
@@ -344,6 +347,8 @@ jobs_router = APIRouter(tags=["documents"])
 
 class RunJobBody(BaseModel):
     label: str = Field(default="Running a code document", max_length=120)
+    #: How long it had already run when the tab listed it.
+    ran_ms: int = Field(default=0, ge=0, le=120_000)
 
 
 def _run_job(job_id: str):
@@ -364,6 +369,9 @@ def start_run_job(body: RunJobBody) -> dict:
         raise HTTPException(status_code=429, detail="Too many runs are listed already.")
     label = " ".join(body.label.split())[:120] or "Running a code document"
     job = activity.start(RUN_JOB_KIND, label, stoppable=True, lease=RUN_JOB_LEASE_S)
+    if body.ran_ms:
+        job.started -= body.ran_ms / 1000
+        job.run.backdate(body.ran_ms)
     return {"id": job.id, "lease": RUN_JOB_LEASE_S}
 
 
@@ -376,18 +384,18 @@ def beat_run_job(job_id: str) -> dict:
 
 
 @jobs_router.delete("/documents/run-jobs/{job_id}")
-def end_run_job(job_id: str, outcome: str = "") -> dict:
+def end_run_job(job_id: str, outcome: str = "", limit: float = Query(10, ge=1, le=120)) -> dict:
     """The run ended in the tab: its row goes.
 
     `outcome` says how it ended when it did not simply finish: `timeout` is the
-    tab's 10 second limit, `stopped` the Stop button, so Activity's record says
-    so instead of "completed" (L-documents-293).
+    tab's time limit (`limit` seconds), `stopped` the Stop button, so Activity's
+    record says so instead of "completed" (L-documents-293).
     """
     from tessellate.core import activity
 
     job = _run_job(job_id)
     if job.run is not None and outcome == "timeout":
-        job.run.cancel("Stopped after 10 seconds: the run was still going.")
+        job.run.cancel(f"Stopped after {limit:g} seconds: the run was still going.")
     elif job.run is not None and outcome == "stopped":
         job.run.cancel("Stopped.")
     activity.finish(job)

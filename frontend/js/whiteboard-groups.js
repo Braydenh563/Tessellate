@@ -366,7 +366,8 @@
   //: is still where the last fit put it, and leaves any other view alone.
   function wbRefitIfFitted() {
     const container = wbInstances.container();
-    if (!wbFit.on || !container || !container.offsetParent || !container.clientWidth) return;
+    //: Not under a slide: a refit still waiting from a panel that shut moved the first one off the screen.
+    if (!wbFit.on || document.querySelector("#library-view-whiteboard.wb-presenting") || !container || !container.offsetParent || !container.clientWidth) return;
     wbZoomToFit({ padding: wbFit.padding });
   }
 
@@ -376,9 +377,11 @@
    * Never zooms *in* past 1: `scaleExtent` allows 4x, but magnifying two cards
    * until they fill a 1440px window is not what anyone means by "fit".
    */
-  function wbZoomToFit({ animate = true, padding = 64, bounds = wbContentBounds(), maxScale = 1, refit = true } = {}) {
+  function wbZoomToFit({ animate = true, padding = null, bounds = wbContentBounds(), maxScale = 1, refit = true } = {}) {
     const container = wbInstances.container();
     if (!container) return;
+    //: A phone gives the board its width: 64px a side was a third of it (17% at 390, 24% with 16).
+    padding ??= wbMapFrameScales(container).pad;
     const sel = d3.select(container);
     if (!bounds) {
       // An empty board genuinely has nothing to fit, and the origin at 100% is
@@ -508,16 +511,16 @@
     wbZoomToFit({ bounds, padding: 32, maxScale: 2, refit: false });
   }
 
-  //: A map opens at 1:1 on its root, on every width (owner, 2026-12-21: "opens
-  //: at 1:1 on the root, not fitted"; L-ui-modernisation-480). A fit made a big
-  //: map a picture, and the phone's 65% floor cut topics at the edges.
+  //: A map opens at 1:1 on its root, never fitted (owner, 2026-12-21;
+  //: L-ui-modernisation-480). A phone takes 0.55 instead (owner, 2026-12-22,
+  //: L-mindmap-2191): at 1:1 it showed the root and none of its branches.
   function wbMapFrameScales(container) {
     const phone = container.clientWidth <= WB_MAP_PHONE_MAX_WIDTH;
-    return { open: 1, pad: phone ? 16 : 64, centre: phone };
+    return { open: phone ? 0.55 : 1, pad: phone ? 16 : 64, phone };
   }
 
   //: Does this map read fitted on a phone (L-mindmap-52)? Only one whose fit
-  //: scale is 0.5 or more: a wide template keeps the 1:1 frame on its root.
+  //: scale is 0.5 or more: a wide template takes the phone frame on its root.
   function wbMapFitsPhone(bounds, free, pad) {
     const k = Math.min((free.right - free.left - pad * 2) / Math.max(bounds.width, 1), (free.bottom - free.top - pad * 2) / Math.max(bounds.height, 1));
     return k >= 0.5;
@@ -528,7 +531,7 @@
   //:
   //: Reported (mindmap.md H item 2): a map whose root sits at the board origin
   //: opened with that root under `#wb-topbar`, and a double-click on its text hit
-  //: the top bar instead of the node. The view now starts at 1:1 with the root
+  //: the top bar instead of the node. The view now starts at that scale with the root
   //: in the free area (`wbMapOpenTarget`); an empty map has nothing to frame and
   //: takes the plain fit. Only maps: an ordinary board is a place you arrange by
   //: hand, and re-framing one on every open would throw away its view.
@@ -545,16 +548,16 @@
     }
     //: Not a fit: a panel opening or a resize must not refit this view
     //: (`wbRefitIfFitted` skips it), so a view the person panned stays put.
-    if (scales.centre && wbMapFitsPhone(bounds, wbFreeArea(container), scales.pad)) {
+    if (scales.phone && wbMapFitsPhone(bounds, wbFreeArea(container), scales.pad)) {
       wbZoomToFit({ animate: false, padding: scales.pad, refit: false });
       return;
     }
     wbFit.on = false;
-    const target = wbMapOpenTarget(bounds, wbItemBBox("object", root), wbFreeArea(container), scales.open, 48, scales.centre);
+    const target = wbMapOpenTarget(bounds, wbItemBBox("object", root), wbFreeArea(container), scales.open, scales.phone ? scales.pad : 48, scales.phone);
     d3.select(container).call(wbZoom.transform, d3.zoomIdentity.translate(target.x, target.y).scale(target.k));
   }
 
-  //: **Where a map opens at 1:1.** Owner, 2026-10-19: "when I go
+  //: **Where a map that is not fitted opens.** Owner, 2026-10-19: "when I go
   //: onto the mindmap it doesnt focus me on the content and puts me down and to
   //: the right where nothing is." The old fallback centred the root in the free
   //: area, which for a map that grows right and down from its root (every
@@ -562,18 +565,21 @@
   //: topics off the bottom-right. Per axis: start the view at the content's own
   //: edge, so the empty space is on the far side; if that would push the root
   //: out of view (a root in the middle of a radial map), centre on the root
-  //: instead.
-  function wbMapOpenTarget(bounds, rootBox, free, k, pad = 48, centre = false) {
-    const axis = (lo, rLo, rHi, a0, a1) => {
+  //: instead. A phone shows too little for that: the root goes to the edge its
+  //: branches grow from, or the middle when they grow from both.
+  function wbMapOpenTarget(bounds, rootBox, free, k, pad = 48, phone = false) {
+    const axis = (lo, hi, rLo, rHi, a0, a1) => {
       const span = (a1 - a0) / k;
+      const middle = (rLo + rHi) / 2 - span / 2;
       let start = lo - pad / k;
-      if (centre || rLo < start || rHi > start + span) start = (rLo + rHi) / 2 - span / 2;
+      if (phone) start = lo >= rLo ? rLo - pad / k : hi <= rHi ? rHi + pad / k - span : middle;
+      else if (rLo < start || rHi > start + span) start = middle;
       return a0 - start * k;
     };
     return {
       k,
-      x: axis(bounds.minX, rootBox.minX, rootBox.maxX, free.left, free.right),
-      y: axis(bounds.minY, rootBox.minY, rootBox.maxY, free.top, free.bottom),
+      x: axis(bounds.minX, bounds.maxX, rootBox.minX, rootBox.maxX, free.left, free.right),
+      y: axis(bounds.minY, bounds.maxY, rootBox.minY, rootBox.maxY, free.top, free.bottom),
     };
   }
 
@@ -632,8 +638,8 @@
     }
     if (wbIsMap()) return wbFrameMapOnOpen();
     //: With no view of its own the camera on screen is the last board's, so
-    //: it is never kept: the board is framed (INBOX 1428).
-    if (bounds) wbFrameBoardOnOpen();
+    //: it is never kept: the board is framed (INBOX 1428), an empty one at 100%.
+    wbFrameBoardOnOpen();
   }
 
   //: **A board on a narrow canvas never opens illegible** (L-whiteboard-147).
@@ -699,7 +705,8 @@
   //: that its top meets the bar above it. A pan afterwards is the person's own:
   //: the signature of the selection (what and where, in board units) has to
   //: change before the view moves again.
-  const WB_REVEAL_DOCKS = "#wb-tools-panel, .whiteboard-floating-panel[data-panel-id=\"zoom\"]";
+  //: The Format panel is one of them where it stands across the board's foot (a phone), not where it stands at the side.
+  const WB_REVEAL_DOCKS = "#wb-tools-panel, #wb-format, .whiteboard-floating-panel[data-panel-id=\"zoom\"]";
 
   function wbQueueReveal() {
     clearTimeout(wbRevealTimer);
@@ -725,6 +732,7 @@
     let dockTop = Infinity;
     for (const el of document.querySelectorAll(WB_REVEAL_DOCKS)) {
       const d = el.getBoundingClientRect();
+      if (el.id === "wb-format" && d.width < r.width * 0.8) continue;
       if (d.width < 4 || d.right < left - 8 || d.left > right + 8 || d.bottom < top || d.top > bottom + 10) continue;
       dockTop = Math.min(dockTop, d.top);
     }

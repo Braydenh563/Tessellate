@@ -17,7 +17,18 @@
   //: the other way, so the box grows about its middle. A box's new frame from
   //: where the gesture began (`start` is `{x, y, w, h}`), for the card and the
   //: object handles; Shift on a corner still keeps the proportions.
+  //: `start.turn` (degrees) is a turned item: the pull is read along its own
+  //: sides, and the box is placed so the side opposite the grip stays where it
+  //: is on the board. Read along the board's axes, a turned sticky grew away
+  //: from the pointer and slid while it did.
   function wbResizeBox(start, handle, dx, dy, shiftKey, altKey, min) {
+    if (start.turn) {
+      const cos = Math.cos((start.turn * Math.PI) / 180), sin = Math.sin((start.turn * Math.PI) / 180);
+      const { w, h, ...at } = wbResizeBox({ ...start, turn: 0 }, handle, dx * cos + dy * sin, dy * cos - dx * sin, shiftKey, altKey, min);
+      const midX = start.x + start.w / 2, midY = start.y + start.h / 2;
+      const offX = at.x + w / 2 - midX, offY = at.y + h / 2 - midY;
+      return { x: midX + offX * cos - offY * sin - w / 2, y: midY + offX * sin + offY * cos - h / 2, w, h };
+    }
     const grow = altKey ? 2 : 1;
     let w = start.w, h = start.h;
     if (handle.includes("e")) w = Math.max(min, start.w + grow * dx);

@@ -119,24 +119,15 @@ function bookmarkRow(bookmark) {
   const actions = document.createElement("div");
   actions.className = "row bookmark-actions";
 
-  const pin = document.createElement("button");
-  pin.type = "button";
-  pin.className = "ghost small icon-only";
-  pin.title = bookmark.pinned ? "Unpin" : "Pin to the top";
-  pin.setAttribute("aria-label", pin.title);
-  // No "-fill" pin glyph in this app's bundled Phosphor set (checked: the
-  // font only has push-pin/-slash/-simple/-simple-slash), reported live as
-  // a blank icon before this went out. `-slash` for "already pinned, click
-  // to undo" is the same pairing the pinned-chat button already uses.
-  setLabel(pin, `ph:${bookmark.pinned ? "push-pin-slash" : "push-pin"}`);
-  pin.classList.toggle("bookmark-pinned", Boolean(bookmark.pinned));
-  pin.addEventListener("click", async () => {
-    await apiJson(`/bookmarks/${bookmark.id}`, {
-      method: "PUT",
-      body: JSON.stringify({ pinned: !bookmark.pinned }),
-    });
-    renderBookmarks();
-  });
+  const togglePin = async () => {
+    const setPin = async (pinned) => {
+      await apiJson(`/bookmarks/${bookmark.id}`, { method: "PUT", body: JSON.stringify({ pinned }) });
+      await renderBookmarks();
+    };
+    const next = !bookmark.pinned;
+    await setPin(next);
+    pushUndo(next ? "Pinned a bookmark" : "Unpinned a bookmark", () => setPin(!next), () => setPin(next));
+  };
 
   // **An inline form, not a chain of prompts.** This was two sequential
   // `promptDialog` calls (title, then URL) and was reported as "I still
@@ -305,18 +296,12 @@ function bookmarkRow(bookmark) {
     toggleDetails();
   });
 
-  //: **Two controls on a row at rest, not four** (the owner, 2026-09-13:
-  //: "redesign the links cards/rows ... to make them look nicer and more
-  //: modern??"). Four icon buttons at the far end of every row is 32 buttons
-  //: in a list of eight, and it is the shape UI_MODERNISATION_PLAN settled for
-  //: the Files rows a pass ago ("the last three live in the kebab, which is
-  //: where every other list in this app puts them"). Pin stays out, because it
-  //: is a state you can see rather than a verb you go looking for: the row's
-  //: mark shows it too. Copy link is new and was the gap: nothing in the
-  //: Library could get a URL back out of the notebook.
+  //: **One control on a row, the ⋯** (the owner, 2026-09-13: "redesign the links cards/rows ... to make them look nicer
+  //: and more modern??"). Four icon buttons a row was 32 in a list of eight; the pin was the last left out, and on a phone
+  //: it took the title's width. The mark still shows which are pinned; the verb is in the menu, as in every other list.
   const menu = kebabMenu(
     [
-      //: Seven rows is past the menu ceiling (DESIGN.md), so they are grouped:
+      //: Eight rows is past the menu ceiling (DESIGN.md), so they are grouped:
       //: look at it, change it, remove it.
       {
         ...makeMenuItem("ph:arrow-square-out Open", "Open this link in a new tab", () => {
@@ -332,6 +317,10 @@ function bookmarkRow(bookmark) {
           bookmark.is_read ? "Put this back on the reading list (Unread)" : "Take this off the reading list",
           toggleRead
         ),
+        group: "look",
+      },
+      {
+        ...makeMenuItem(bookmark.pinned ? "ph:push-pin-slash Unpin" : "ph:push-pin Pin", bookmark.pinned ? "Stop keeping this at the top" : "Keep this at the top of the list", togglePin),
         group: "look",
       },
       { ...makeMenuItem("ph:pencil-simple Edit this bookmark", "Change the title, address, folder, tags or note", startEditing), group: "change" },
@@ -351,7 +340,7 @@ function bookmarkRow(bookmark) {
     `Actions for ${bookmark.title || bookmark.url}`,
   );
 
-  actions.append(pin, menu);
+  actions.append(menu);
   row.append(main, actions);
   return row;
 }
@@ -425,6 +414,10 @@ function contentsMonthKey(value) {
     : `${when.getFullYear()}-${String(when.getMonth() + 1).padStart(2, "0")}`;
 }
 
+//: A private note's tags and file name are its words too: it sits with the untagged and the folderless.
+const contentsNoteTags = (entry) => (entry.is_private ? [] : entry.tags || []);
+const contentsNotePath = (entry) => (entry.is_private ? "" : entry.source_path || "");
+
 function contentsGroups(entries) {
   const groups = new Map();
   const addTo = (key, entry) => {
@@ -433,7 +426,8 @@ function contentsGroups(entries) {
   };
   if (contentsMode === "tag") {
     for (const entry of entries) {
-      if (entry.tags && entry.tags.length) for (const tag of entry.tags) addTo(tag, entry);
+      const tags = contentsNoteTags(entry);
+      if (tags.length) for (const tag of tags) addTo(tag, entry);
       else addTo("(untagged)", entry);
     }
   } else if (contentsMode === "folder") {
@@ -444,7 +438,7 @@ function contentsGroups(entries) {
     //: those group under one heading rather than being hidden, a mode that
     //: silently drops most of the notebook reads as broken.
     for (const entry of entries) {
-      const path = entry.source_path || "";
+      const path = contentsNotePath(entry);
       const folder = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
       //: **"(written here)" said nothing to the person reading it.** Reported:
       //: *"idk what (written here) is. are there even folders?? how do I make
@@ -527,6 +521,7 @@ function contentsOrderedKeys(groups) {
 }
 
 function contentsNoteName(entry) {
+  if (entry.is_private) return noteLabel(entry);
   const first = String(entry.content || "").split("\n").find((line) => line.trim()) || "";
   const heading = /^\s*#{1,6}\s+(.+)$/.exec(first);
   if (!heading) return noteLabel(entry, 80);
@@ -597,6 +592,7 @@ function contentsGlyph(name) {
 }
 
 function contentsNoteMark(entry) {
+  if (entry.is_private) return contentsGlyph("ph-lock");
   const shot = noteAnyImage(entry);
   if (!shot) return contentsGlyph("ph-note-blank");
   const thumb = document.createElement("img");
@@ -618,8 +614,9 @@ const CONTENTS_DAY = new Intl.DateTimeFormat(undefined, { day: "numeric", month:
 //: category the row does not repeat it, under a month it gives the day.
 function contentsNoteFacts(entry) {
   const when = entry.updated_at || entry.created_at;
-  const tags = (entry.tags || []).slice(0, 3).map((tag) => `#${tag}`).join(" ");
-  const more = (entry.tags || []).length > 3 ? ` +${entry.tags.length - 3}` : "";
+  const named = contentsNoteTags(entry);
+  const tags = named.slice(0, 3).map((tag) => `#${tag}`).join(" ");
+  const more = named.length > 3 ? ` +${named.length - 3}` : "";
   if (contentsMode === "category") return [when ? relativeTime(when) : "", tags + more];
   if (contentsMode === "date") {
     const day = new Date(entry.created_at || entry.updated_at);
@@ -639,8 +636,7 @@ function contentsNoteRow(entry) {
   //: In folder mode a row is a *file*, named the way the vault names it
   //: (the name its `[[wiki links]]` use). Otherwise a note with a heading is
   //: named by it, one without by its opening words.
-  const fileName =
-    contentsMode === "folder" && entry.source_path ? entry.source_path.split("/").pop() : "";
+  const fileName = contentsMode === "folder" ? contentsNotePath(entry).split("/").pop() : "";
   contentsRowBody(link, contentsNoteMark(entry), fileName || contentsNoteName(entry), contentsNoteFacts(entry));
   link.addEventListener("click", (e) => {
     e.preventDefault();

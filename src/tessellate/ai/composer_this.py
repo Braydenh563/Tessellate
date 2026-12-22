@@ -59,6 +59,15 @@ def asks_when_it_is(question: str) -> bool:
     return bool(_WHEN_IT.match(" ".join(re.sub(r"[?.!]+", " ", question or "").split())))
 
 
+#: "Ten days in May", "4 nights Lisbon", "40 minutes": a length the note gives of its own subject.
+_LENGTH_SAID = re.compile(rf"\b(?:\d+|{'|'.join(realise.count_word(n) for n in range(1, 13))})[ -](?:minutes?|mins?|hours?|hrs?|days?|nights?|weeks?|months?|years?|km|miles?)\b", re.I)
+
+
+def names_a_length(content: str) -> bool:
+    """Whether a note says how long its own thing is, so "how long is it" after an answer means that."""
+    return bool(_LENGTH_SAID.search(content or ""))
+
+
 def _day(moment: datetime | None, today: date) -> str:
     if moment is None:
         return ""

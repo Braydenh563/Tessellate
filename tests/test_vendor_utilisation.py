@@ -67,7 +67,9 @@ CALLED_FLOOR = {
     #: 10 since INBOX 1530 d: with background art off the sky is a still picture
     #: drawn without p5, so a category's hue is read from its hex (`artHexHue`)
     #: and not through `p.color` and `p.hue`.
-    "p5": 10,
+    #: 55 since 2026-12-22, and a different count: the constellation is plain canvas now, so p5 is only for a person's
+    #: own sketch, and what is counted is the names the code editor offers in one.
+    "p5": 55,
     "flashtext": 2,
     #: L-chat-394: `polarity_scores` read through ai/sentiment.py (compound, and both lexicons).
     "vader": 3,

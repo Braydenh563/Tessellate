@@ -36,9 +36,12 @@ def test_fill_and_line_opacity_have_a_slider_that_reaches_zero():
 
 
 def test_fill_and_line_opacity_have_the_five_presets():
+    """The five are a menu at the end of the slider's row (2026-12-22, one line instead of two), built once for every opacity."""
+    assert "const WB_FMT_PRESETS = [0, 25, 50, 75, 100];" in FORMAT_JS
+    menu = FORMAT_JS.split("function wbFmtPresetMenu(")[1].split("\n  }\n")[0]
+    assert "WB_FMT_PRESETS" in menu and "kebabMenu(" in menu
     for name in ("fillalpha", "strokealpha"):
-        got = re.findall(rf'data-alpha-for="{name}" data-alpha-preset="(\d+)"', INDEX)
-        assert got == ["0", "25", "50", "75", "100"], (name, got)
+        assert INDEX.count(f'data-alpha-for="{name}"') == 1, name
 
 
 def test_a_zero_percent_slider_is_not_read_as_a_hundred():
@@ -129,4 +132,5 @@ def test_a_drawn_shape_hands_the_cursor_back_to_the_tool():
 
 
 def test_the_opacity_presets_are_styled_by_the_lazy_sheet_not_boot_css():
-    assert ".wb-fmt-presets button" in LAZY_CSS and ".wb-fmt-presets" not in WB_CSS
+    #: The five buttons became a menu in the slider's own row (2026-12-22).
+    assert ".wb-fmt-slider > .menu-wrap > button" in LAZY_CSS and ".wb-fmt-slider" not in WB_CSS

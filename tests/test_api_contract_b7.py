@@ -206,5 +206,5 @@ def test_the_document_importer_is_hidden_when_capabilities_says_markitdown_is_mi
     block = js.split('apiJson("/capabilities", { silent: true })', 1)[1].split("});", 1)[0]
     #: Only an explicit false hides it: a failed read must leave the importer where it was.
     assert "office_import?.installed === false" in block
-    assert '$("import-document").closest(".fold-help-wrap")' in block and 'classList.add("hidden")' in block
+    assert '$("import-document").closest(".setting-row")' in block and 'classList.add("hidden")' in block
     assert ".catch(() => {})" in js.split('apiJson("/capabilities", { silent: true })', 1)[1][:500]

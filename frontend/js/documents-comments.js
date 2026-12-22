@@ -163,11 +163,11 @@
     const keep = comment.target || "";
     let from = keep ? comment.targetFrom : comment.from;
     let to = comment.to;
-    //: The space the remark was written after it belongs to the remark. Left
-    //: behind it reads as a typo in the sentence the comment was about, which is
-    //: the one thing a resolve must not do to a finished passage.
-    if (!keep && body[from - 1] === " ") from -= 1;
-    else if (!keep && body[to] === " ") to += 1;
+    //: Of the spaces either side of a remark one goes with it, never the one that parts two words or makes `- ` a list and
+    //: `# ` a heading: the space before goes only where a space, the end or closing punctuation comes after.
+    if (!keep && body[from - 1] === " " && /^(?:$|[\s.,;:?)\]}\u2026\u201d\u2019]|!(?!\[))/.test(body.slice(to, to + 2))) from -= 1;
+    //: The one after goes only where the remark opens its line.
+    else if (!keep && body[to] === " " && (!from || body[from - 1] === "\n")) to += 1;
     const lineStart = body.lastIndexOf("\n", Math.max(0, from - 1)) + 1;
     const lineBreak = body.indexOf("\n", to);
     const lineEnd = lineBreak === -1 ? body.length : lineBreak;
@@ -395,6 +395,7 @@
     const input = document.createElement("input");
     input.type = "text";
     input.className = "doc-comment-reply-input";
+    input.dataset.mention = "";
     input.maxLength = 2000;
     input.placeholder = "Write a reply";
     input.setAttribute("aria-label", editing ? "Edit this reply" : "Reply to this comment");
@@ -629,6 +630,10 @@
   function docShowComment(offset) {
     const comment = docComments().find((c) => c.from === offset) || null;
     showDocSidebarSection("outline");
+    //: A sheet that is shut, or a sidebar folded to its rail, is opened by its own button: a press on the pin did nothing on a phone.
+    const aside = $("doc-sidebar");
+    const shut = aside?.dataset.deskCollapsed === undefined ? aside?.classList.contains("sidebar-collapsed") : !aside.classList.contains("sidebar-sheet-open");
+    if (shut) aside.querySelector(".sidebar-collapse-toggle")?.click();
     if (!comment) {
       renderDocComments();
       return;

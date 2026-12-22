@@ -31,12 +31,14 @@ SKIP = re.compile(
 REVIEWED = {
     "#conversation-list li.active-conv:hover": "the li's own `border-radius: var(--radius-md)` (02-chat-graph.css)",
     ".entry-list li.clickable-result:hover": "`.entry-list li` sets the radius (04-chat-dock-appearance.css)",
+    "#chat-sidebar .chat-new-row:hover": "a button: `button` sets `border-radius: var(--radius-md)` (01-forms-settings.css)",
     ".conv-divider:hover": "a 1px splitter, not a surface",
     ".md-grip:hover": "a drag handle, drawn in the accent",
+    ".web-panel-resize:is(:hover": "a 2px line in a gradient on a clear 24px handle, not a surface",
+    ".notes-rail-resize:is(:hover": "a 2px line in a gradient on a clear 24px handle, not a surface",
     ".library-activity:hover": "a spine rule with no ground of its own",
     ".ocr-region-text-empty:hover": "ground is `none`",
     "#conversation-list li.conv-group:hover": "ground is `none`: a folder heading in the chat list is not a row",
-    ".library-file-rows .library-image-tile .library-read-open:hover": "ground is `none`",
     ".doc-prop-btn:hover": "ground is `none`",
     ".timeline-table tbody tr:hover td": "a collapsed-border table row: radius does not apply to cells there",
 }

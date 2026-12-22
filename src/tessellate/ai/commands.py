@@ -36,15 +36,15 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, surface_acts, task_acts, template_acts, topic_acts, when
+from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, set_acts, surface_acts, task_acts, task_times, template_acts, topic_acts, when
 from tessellate.ai import act_registry, act_steps, act_synonyms, commands_targets, every_bare, place_acts, recognise
-from tessellate.ai import composer_calendar, reminder_detail
+from tessellate.ai import capture_said, composer_calendar, reminder_detail
 from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai.commands_text import (_put_back, _respellings, casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _without_chatter, _names_a_tag, _append_or_tag, _split_last, _tags, _target)
-from tessellate.ai.commands_reminders import (_move_or_reschedule, _note_then_tags, _reminder, _tag)
+from tessellate.ai.commands_text import (_put_back, _untagged, _respellings, casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _without_chatter, _names_a_tag, _append_or_tag, _split_last, _tags, _target)
+from tessellate.ai.commands_reminders import (_move_or_reschedule, _note_then_tags, _reminder, _tag, both_planned, set_step)
 from tessellate.ai.commands_notes import (_clock_ask, _delete, _existing_category, _find, _meeting, _navigate, _new_note, _note_arguments, _pin,
                                           _plan_navigate)
 
@@ -116,9 +116,7 @@ def _untag(text: str) -> dict | None:
     tail = _TAG_TAIL.search(tags)
     if verb.lower() not in ("untag", "unlabel") and not _names_a_tag(lead, tail, tags):
         return None
-    tags = _tags(_drop_article(tags[: tail.start()] if tail else tags))
-    found = _target(target)
-    return {"intent": "untag", **found, "tags": tags} if found and tags else None
+    return _untagged(_tags(_drop_article(tags[: tail.start()] if tail else tags)), target)
 
 
 #: (verb, intent, the words that split the two notes).
@@ -367,7 +365,7 @@ def read_typed(text: str, now: datetime, locale: str | None = None) -> dict | No
     if narrower is not None:
         return narrower
     if found is not None or not text:
-        return found
+        return capture_said.lines_kept(found, text)
     return _slipped(question_noise.tidy(text), now, locale)
 
 
@@ -507,7 +505,7 @@ def _bare_event(text: str, now: datetime, locale: str | None) -> dict | None:
 
 
 def _read_folded(command: str, question: bool, polite: bool, urgent: bool, now: datetime, locale: str | None) -> dict | None:
-    for reader in (address.read_set, place_acts.read, object_acts.read_make, lambda t: parity_acts.read(t, _one_target, lambda w: _time_of(w, now, locale)), lambda t: library_acts.read(t, _one_target), board_acts.read, lambda t: app_acts.read(t, lambda r: _reminder(r, now, locale)), chat_acts.read, contact_acts.read, template_acts.read, rename_acts.read, goal_acts.read, topic_acts.read, doc_acts.read, lambda t: surface_acts.read(t, _one_target), anchor_acts.read, task_acts.read_checklist_note, _meeting, _clock_ask, lambda t: _event_ask(t, now, locale), lambda t: _reminder(t, now, locale), lambda t: task_acts.read_add(t, lambda r: _reminder(r, now, locale)),
+    for reader in (address.read_set, set_acts.read, place_acts.read, object_acts.read_make, lambda t: parity_acts.read(t, _one_target, lambda w: _time_of(w, now, locale)), lambda t: library_acts.read(t, _one_target), board_acts.read, lambda t: app_acts.read(t, lambda r: _reminder(r, now, locale)), chat_acts.read, contact_acts.read, template_acts.read, rename_acts.read, goal_acts.read, topic_acts.read, doc_acts.read, lambda t: surface_acts.read(t, _one_target), anchor_acts.read, task_acts.read_checklist_note, _meeting, _clock_ask, lambda t: _event_ask(t, now, locale), lambda t: _reminder(t, now, locale), lambda t: task_acts.read_add(t, lambda r: _reminder(r, now, locale)),
                    task_acts.read_uncomplete, task_acts.read_complete, task_acts.read_cancel, lambda t: task_acts.read_snooze(t, lambda w: _time_of(w, now, locale)), lambda t: _bare_call(t, now, locale), lambda t: _bare_event(t, now, locale), _new_note, _untag, _tag, lambda t: _move_or_reschedule(t, lambda w: _time_of(w, now, locale)), _delete, _pin, _link, object_acts.read_rename, lambda t: object_acts.read_restore(t, _one_target), _rename,
                    _append, _similar, _summarise, open_acts.read, _navigate, fact_acts.read, _find):
         found = reader(command)
@@ -654,10 +652,11 @@ _SKIP_REASONS = {
 }
 
 
-def _card(label: str, steps: list[dict], skipped: list[dict] | None = None, items: list[str] | None = None) -> dict:
-    """The act's card (decision 38): the exact change, the notes it names,
-    the steps Confirm runs."""
+def _card(label: str, steps: list[dict], skipped: list[dict] | None = None, items: list[str] | None = None, *, pick: bool = False) -> dict:
+    """The act's card (decision 38): the exact change, the notes it names, the steps Confirm
+    runs. `pick`: separate suggestions, one item for each step, so each can be unticked."""
     return {
+        **({"pick": True} if pick and len(steps) > 1 else {}),
         "type": "act",
         "name": "command",
         "label": label,
@@ -755,11 +754,14 @@ def _plan_task(session: Session, parsed: dict) -> dict:
     return goal_acts.or_step(session, parsed, plan(session, parsed, _card, title), _parity_helpers())  # words no task carries may be a goal's step (L-chat-732)
 
 
-#: How a stored repeat is said after the first time (R9-12).
-_REPEAT_WORDS = {"daily": "every day", "weekly": "every week", "monthly": "every month"}
-
-
 def _plan_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -> dict:
+    """The card for a reminder; for two in one sentence, one card with a step for each, so neither is lost."""
+    if "also" not in parsed:
+        return _plan_one_reminder(session, parsed, note_ids)
+    return both_planned([_plan_one_reminder(session, one, note_ids) for one in (parsed, parsed["also"])], _card)
+
+
+def _plan_one_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -> dict:
     """The card for a reminder, or a task with a day."""
     #: "Remind you on Friday at 9: call the dentist" (INBOX 734): the
     #: person's own words after the colon, the time said against today,
@@ -770,25 +772,21 @@ def _plan_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -
     if parsed.get("anchor"):
         parsed = anchor_acts.settle(session, parsed, user_now(deps.get_config()).replace(tzinfo=None))
     due = parsed["due_at"]
-    if due is None:
+    if due is None or parsed.get("ask"):
         return {"line": parsed.get("ask", _ASK_WHAT_AND_WHEN)}
     when_said = reminder_when(due, user_now(deps.get_config()).replace(tzinfo=None), bool(parsed.get("clock_unsaid")))
     if parsed.get("no_subject"):
         #: Only a time was said: the words are asked, not stored as "5pm".
         return {"line": f"What should I remind you about {when_said}?"}
-    when_said += (
-        "" if parsed.get("time_given") else " (no time was said)"
-    )
+    when_said += "" if parsed.get("time_given") else " (no time was said)"
     said = parsed.get("said") or parsed["text"]
-    again = _REPEAT_WORDS.get(parsed.get("recurring") or "")
-    label = f"{'Add a task due' if parsed.get('task') else 'Remind you'} {when_said}{f', then {again}' if again else ''}: {said}{reminder_detail.says_in_brackets(parsed)}"
-    arguments = {"text": parsed["text"], "due_at": due.isoformat(), **({"recurring": parsed["recurring"]} if again else {}), **reminder_detail.said(parsed)}
+    label, arguments = set_step(parsed, when_said, said)
     note = _reminder_note(session, said, note_ids)
     if note is not None:
         arguments["note_id"] = note.id
     steps = [{"name": "set_reminder", "arguments": arguments}]
     #: A goal's step said with a day is that step's reminder (L-chat-292), so ticking it ticks the step.
-    label, steps = (label, steps) if again else goal_acts.reminder_step(session, parsed["text"], due.isoformat(), label, steps)
+    label, steps = (label, steps) if arguments.get("recurring") else goal_acts.reminder_step(session, parsed["text"], due.isoformat(), label, steps)
     card = _card(label, steps, items=[_item(note)] if note is not None else None)
     if _open_reminder_at(session, parsed["text"], due):
         #: The same words at the same time exist: said, with nothing to confirm (audit 1028 E29).
@@ -833,7 +831,7 @@ def _open_reminder_at(session: Session, text: str, due) -> bool:  # noqa: ANN001
     wanted = " ".join(text.split()).casefold()
     rows = session.execute(select(Reminder.text, Reminder.due_at).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None)).limit(500)).all()
     minute = due.replace(second=0, microsecond=0, tzinfo=None)
-    return any(" ".join((t or "").split()).casefold() == wanted and d is not None and d.replace(second=0, microsecond=0, tzinfo=None) == minute for t, d in rows)
+    return any(" ".join((t or "").split()).casefold() == wanted and d is not None and task_times.own_wall(d).replace(second=0, microsecond=0) == minute for t, d in rows)
 
 
 def _duplicate_of(session: Session, parsed: dict) -> str:
@@ -866,6 +864,9 @@ def _plan_tag_or_move(session: Session, parsed: dict, note_ids: list[int] | None
     entries, which = _which(parsed, session, note_ids)
     if not entries:
         return {"line": _no_notes_to_tag_or_move(parsed, which, intent)}
+    entries, question = commands_targets.asked_which(parsed, entries, lambda about: _resolve_one(session, about, None, False, None))
+    if question:
+        return {"line": question}
     ok, skipped = _split_allowed(entries)
     items = [_item(e) for e in ok]
     count = f"{len(ok)} note{'' if len(ok) == 1 else 's'}"
@@ -951,7 +952,7 @@ def plan(session: Session, parsed: dict, note_ids: list[int] | None = None) -> d
     said = _already_there(session, parsed, note_ids) if parsed["intent"] == "append" else ""
     if said:
         return {"line": said}
-    planned = _plan_intent(session, parsed, note_ids)
+    planned = set_acts.plan(session, parsed, _parity_helpers(), _now_for_plan()) if parsed.get("set") else _plan_intent(session, parsed, note_ids)
     card = planned.get("card")
     if card and planned.get("line") in (card["label"], f"{card['label']}."):
         #: The owner's order (2026-11-10): no act runs at once. A plan that says only
@@ -1028,7 +1029,7 @@ def _now_for_plan() -> datetime:
 def _parity_helpers() -> dict:
     """What `parity_acts` borrows: the card, the Confirm line, the note helpers and the time words."""
     return {"card": _card, "confirm": _confirm, "item": _item, "note_title": note_title, "summarise_done": summarise_done, "clip": _clip, "today": lambda: _now_for_plan().date(),
-            "resolve_one": _resolve_one, "split_allowed": _split_allowed, "attached": _attached, "words": _content_words, "when_words": lambda due, now: reminder_when(due, now, False)}
+            "plan": plan, "resolve_one": _resolve_one, "notes_about": _notes_about, "split_allowed": _split_allowed, "attached": _attached, "words": _content_words, "when_words": lambda due, now: reminder_when(due, now, False)}
 
 
 def _voice() -> str:
@@ -1051,14 +1052,14 @@ def _confirm(label: str) -> str:
 
 
 #: Names the act it starts ("set a reminder"): an Ask turn runs it in place now (L-chat-392), so this line is all that says which act it is (INBOX 1668).
-_ASK_WHAT_AND_WHEN = "What should I remind you about, and when? To set a reminder, say “remind me to call Sam on Friday at 9”."
+_ASK_WHAT_AND_WHEN = act_registry.ASK_WHAT_AND_WHEN
 
 
 def ask_when_for(parsed: dict) -> str:
     """The one question a reminder with no time asks: when, or which day
     for a day that does not exist (audit 1028 E26)."""
-    if parsed.get("impossible"):
-        return f"There is no {parsed['impossible']}. Which day should I remind you on?"
+    if parsed.get("ask"):
+        return parsed["ask"]
     if parsed.get("unreadable"):
         return f"{parsed['unreadable']}. When should I remind you?"
     if not (parsed.get("said") or parsed.get("text")):

@@ -417,6 +417,7 @@ Tessellate/
 │   │   ├── extractor.py     # free text -> AI-drafted, linked notes
 │   │   ├── links.py         # the reason two notes are linked
 │   │   ├── relations.py     # pairs worth linking, every reason with its confidence (KG2)
+│   │   ├── kept_numbers.py  # numbers written down again and again, read as series (no model)
 │   │   ├── entities.py      # people, places, things (opt-in)
 │   │   ├── reminder_parser.py # "call mum tomorrow evening" -> a due_at
 │   │   ├── captioning.py · vision_ocr.py · docreader.py # an image read
@@ -524,8 +525,8 @@ Tessellate/
 │   ├── library.js           # Library: files, images, the OCR workspace
 │   ├── undo-store.js · margin-reader.js # lazy with the Library: the stored undo
 │   │                        #   histories both editors read; the margin reader
-│   ├── suggestions-inbox.js · entity-page.js · link-types.js · note-properties.js
-│   │                        #   lazy: the suggestions inbox, an entity's page,
+│   ├── suggestions-inbox.js · entity-page.js · other-names.js · link-types.js · note-properties.js
+│   │                        #   lazy: the suggestions inbox, an entity's page, "Also called" (contacts too),
 │   │                        #   kinds of link, a note's properties
 │   ├── model-bench.js · web-clip.js · app-import.js · usage-ledger.js
 │   │                        #   lazy Settings groups: the model bench, the web
@@ -588,6 +589,7 @@ gate** (`routes_auth.require_unlock`). Routers are grouped by feature area:
 | `routes_auth` | `/auth` | first-run password setup, unlock, lock, change password, account state |
 | `routes_hello` | `/auth/hello` | Unlock with Windows Hello on this computer: enrol, forget, begin and unlock (a WebAuthn PRF wrap of the vault key, `core/webauthn.py` and `core/hellostore.py`) |
 | `routes_origin_handoff` | `/origin-handoff` | a one-shot carry of the page's saved browser settings from `127.0.0.1` to `localhost`, since the desktop window opens `localhost` for Windows Hello |
+| `routes_kept_numbers` | `/kept-numbers`, `/kept-numbers/one`, `/line`, `/away` | the numbers written down again and again (`ai/kept_numbers.py`, no model): the list, one with its readings and chart, a new reading worded as the person words it, and which are put away |
 | `routes_kept_words` | `/kept-words` | the fields typed but not saved when the notebook locks, sealed with the vault key and handed back after the next unlock |
 | `routes_entries` | `/entries` | create/read/edit/soft-delete notes, links, related, restore. `POST /entries` takes an optional `client_key`: the offline outbox's resend of a save whose answer was lost returns the first note instead of making a second (`_already_delivered`, in memory, 512 keys). `POST /entries/{id}/suggested-tags` takes or discards the tags filing suggested |
 | `routes_entries_links` · `routes_entries_history` · `routes_entries_relations` · `routes_entries_reevaluate` | `/entries` | split out of `routes_entries` (K24), same paths: a note's Connections and link routes; references, then-and-now and history; link suggestions and tensions; re-evaluate. `routes_entries_refs` holds the referenced-by scan they share |
@@ -619,6 +621,7 @@ gate** (`routes_auth.require_unlock`). Routers are grouped by feature area:
 | `routes_help` | `/help` | the Guide's chat (`POST /help/ask`), app guidance only, no persisted history |
 | `routes_timeline` | `/timeline` | the notebook on a time axis, in bands |
 | `routes_tasks` | `/tasks` | what is running in the background right now (`GET /tasks`), and `GET /jobs/last-runs`: when each kind of job last ran and how it went, one entry per kind in `jobruns.KINDS`, from the database so it survives a restart; `GET /jobs` and the server-sent `GET /jobs/stream`, the durable job rows (`core/jobstore.py`), and `POST /jobs/{id}/cancel` for a queued one |
+| `routes_activity` | `/activity` | the Activity panel: `GET /activity` (what runs now, what ended in the last half hour, the model's state), `GET /activity/history` (every run kept), `POST /activity/{id}/stop`. `activity_names.dressed` names what each run worked on at the request, so a private note's name is never stored with a run or shown while locked |
 | `routes_library` | `/library` | **everything you have made, in one list**: notes, documents, chats, files, tags, bin, activity, assembled server-side |
 | `routes_whiteboard` | `/whiteboard` | note cards and freehand sketches on a pannable canvas (§39C). A *board* is itself an entry, so it is searchable and filable like anything else; `board_id IS NULL` is the unnamed scratch board |
 | `routes_debug` | `/debug` | `GET /debug/health`: one cheap, under-20ms read across data that already exists elsewhere (running jobs, task history, the log), for "is this notebook okay" in one glance |
@@ -1061,7 +1064,7 @@ SQLite via SQLAlchemy 2.0 (`core/database.py`). Main tables:
 - **user_preferences**: the memory stream (§39B): standing instructions the
   model wrote for itself with `save_user_preference`, replayed into its system
   prompt on every later turn. `active` exists so one can be switched off, and
-  Settings → What it remembers lists the rows, says how much of them reaches the
+  Settings → What it knows about you lists the rows (its first group, What it remembers), says how much of them reaches the
   model, and lets each be edited, switched off or forgotten (`/memory`).
 - **embeddings**: per-entry vectors, stored as raw `float32` bytes.
 - **attachments**: uploaded files, kept in `data/uploads/`.
@@ -1387,7 +1390,8 @@ its JSON API, and `websearch.probe_searxng` returns True against it.
   (default `llama3.2`). Talked to over the local REST API via
   `ai/ollama_client.py`. Used by the janitor, librarian, and agent.
 - **Embeddings:** default `BAAI/bge-small-en-v1.5` via `fastembed` (its ONNX
-  build, `Qdrant/bge-small-en-v1.5-onnx-Q`, downloaded after a yes). **Nothing user-facing may hard-code that
+  build, `Qdrant/bge-small-en-v1.5-onnx-Q`, carried by the installers and the
+  Docker image (`core/bundled.py`), downloaded after a yes from source). **Nothing user-facing may hard-code that
   name**: it was `all-MiniLM-L6-v2` once, and the Models screen went on
   saying so long after it changed, so the only way to find out what was
   really running was to watch it download in the log. Ask

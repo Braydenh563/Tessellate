@@ -361,7 +361,8 @@
   //: the selection moves the caret there first, as a native menu would. A word
   //: the app flagged keeps its suggestion popover, which is asked first.
   function docEditorMenuAtPoint(event, point) {
-    if (event.shiftKey || !(event.target instanceof Element)) return false;
+    //: A picture has the picture's own menu (attachment-actions.js: its text, copy, save), as it has everywhere else.
+    if (event.shiftKey || !(event.target instanceof Element) || event.target.matches("img")) return false;
     const surface = docToolsBoxFor(event.target);
     const view = surface && surface.view;
     if (!view || typeof docEditorMenuItems !== "function") return false;
@@ -656,7 +657,8 @@
     if ($("doc-code-side-resize").tabIndex === 0) return side;
     const min = 240;
     const apply = (width) => {
-      const room = $("doc-source-wrap")?.getBoundingClientRect().width || window.innerWidth;
+      //: The panes' width, not the wrapper's: in Split the wrapper has no box.
+      const room = $("doc-panes")?.getBoundingClientRect().width || window.innerWidth;
       const px = Math.min(Math.max(Math.round(width), min), Math.max(min, Math.round(room * 0.5)));
       side.style.flexBasis = `${px}px`;
       prefs.set("docCodeSideWidth", String(px));

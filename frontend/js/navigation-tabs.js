@@ -1,6 +1,17 @@
 // navigation-tabs.js: tab switching and skeletons, out of navigation.js (L-world-class-914 size cap).
 // Classic script, loaded right after navigation.js, so top-level order is unchanged.
 
+//: The one wait with no shape to draw (DESIGN.md, "Loading, one family"): the ring and what is coming, centred in
+//: the area it stands in, after a beat so a fast load never flashes it. A list with a known shape uses showSkeletons.
+function loadingLine(label, tag = "p") {
+  const el = document.createElement(tag);
+  el.className = "loading-line";
+  el.setAttribute("role", "status");
+  //: Words a task after insertion: a live region announces a change, not a node born full (1374).
+  setTimeout(() => setLabel(el, `ph:spin ${label}`), 0);
+  return el;
+}
+
 //: **The arriving page takes focus after the frame** (L-general-1107, 1111: `focus()` settles style and layout, and inside
 //: `switchTab` that was the whole arriving page, 49 + 22ms at 4x on a Notes jump from Tasks): checked then, since a field
 //: focused meanwhile keeps it and a tab left meanwhile is not pulled back.
@@ -15,7 +26,7 @@ async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
   surfaceBuild(name);
   SURFACES.idleArm();
-  infoOff();
+  infoOff(); refreshAiGreeting.closeLook(name); //: the hero's look panel previews the dashboard
   usageCount(`tab:${name}`);
   // Profiled directly: leaving the Graph tab left `graphSimulation` running (only `.stop()`-ed before a rebuild), so its
   // tick handler cost main-thread time on every other tab until alpha decayed. Under 6x CPU throttling on a 120-note
@@ -64,8 +75,7 @@ async function switchTab(name) {
     // get back with.
     if ($("graph-card")?.classList.contains("graph-fullscreen")) toggleGraphFullscreen();
   }
-  // The generative-art animation only needs to run while it's on screen.
-  if (name !== "dashboard") stopArt();
+  //: The constellation stays up: it stops drawing out of view by itself (dash-art.js `sight`), and a return redraws nothing.
   // The Library's Images/Files sub-tab polls `/media` every six seconds
   // (library.js), and only another Library *sub-tab* stopped it: leaving the
   // Library itself left it fetching on every other tab until the person came
@@ -242,11 +252,16 @@ const TAB_SKELETONS = {
     area.appendChild(list);
     if (!phone) area.appendChild(tabSkeletonPiece({}));
   } },
+  reminders: { name: "reminders", rows: "auto 1fr", build: (add) => {
+    //: The add form's rail and the rows beside it; below 1100 the rows alone.
+    const rail = matchMedia("(min-width: 1100px)").matches;
+    const area = add({ display: "grid", gridTemplateColumns: rail ? "22rem 1fr" : "1fr", gap: "var(--space-4)", background: "none", border: "0", animation: "none" }, false);
+    if (rail) area.appendChild(tabSkeletonPiece({ height: "14rem" }));
+    const list = document.createElement("div");
+    for (let i = 0; i < 6; i++) list.appendChild(tabSkeletonPiece({ height: "3.4rem", marginBottom: "var(--space-2)" }));
+    area.appendChild(list);
+  } },
 };
-
-//: The `.skeleton` bar's own ink (02-chat-graph.css), for marks drawn inside
-//: a piece whose own bars are off.
-const TAB_SKELETON_INK = "color-mix(in srgb, var(--ink) 10%, transparent)";
 
 function tabSkeletonPiece(style, bars = true) {
   const el = document.createElement("div");
@@ -259,10 +274,13 @@ function tabSkeletonPiece(style, bars = true) {
   return el;
 }
 
+//: The `.skeleton` bar's own ink (02-chat-graph.css), for marks drawn inside
+//: a piece whose own bars are off.
 function tabSkeletonBar(style) {
+  const ink = "color-mix(in srgb, var(--ink) 10%, transparent)";
   const el = document.createElement("div");
   el.setAttribute("aria-hidden", "true");
-  Object.assign(el.style, { background: TAB_SKELETON_INK, borderRadius: "var(--radius-sm)" }, style);
+  Object.assign(el.style, { background: ink, borderRadius: "var(--radius-sm)" }, style);
   return el;
 }
 
@@ -311,6 +329,8 @@ function tabPlaceholder(page, on) {
       Object.assign(status.style, { position: "absolute", inset: "0", gridColumn: "1 / -1", gridRow: "-2 / -1", justifySelf: "center", alignSelf: "center", minBlockSize: "0", padding: "var(--space-3) var(--space-5)", background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--radius-pill)", pointerEvents: "none", animationDelay: `${TAB_SKELETON_NAME_MS}ms` });
       ph.appendChild(status);
     }
+    //: Named, so the page's class changes restyle these and not the whole pane (07-whiteboard-misc.css, `.tab-part`).
+    for (const part of page.children) part.classList.add("tab-part");
     page.prepend(ph);
     page.classList.add("tab-loading");
     page.setAttribute("aria-busy", "true");
@@ -366,7 +386,7 @@ function stripMarkdownPreview(text) {
 // Notes sections not collapsing at all a few sessions ago, one implementation
 // quietly undoing the other.
 
-const NOTES_SECTIONS = ["browse", "capture", "writing-room", "ask", "questions", "goals", "tasks"];
+const NOTES_SECTIONS = ["browse", "capture", "writing-room", "ask", "questions", "goals", "tasks", "promises"];
 const NOTES_SECTION_STORE = "notesSection";
 
 // --- a new session starts at the front of every tab ----------------------------
@@ -415,23 +435,23 @@ function resetNavigationForNewSession() {
 resetNavigationForNewSession();
 
 function resetNavigationToDefaults() {
-  for (const key of NAVIGATION_KEYS) prefs.remove(key);
-  // The Library's switcher keeps its state in the DOM (which button carries
-  // `.active`), not in storage, so clearing a key cannot reach it. Clicking
-  // its default button reuses the real handler, which also shows the right
-  // section, stops the gallery poll and lands the whiteboard view correctly.
-  // A second copy of that logic here is exactly the shape this codebase keeps
-  // getting bitten by.
+  //: Every tab but the one on screen, which is what was locked (audit b2).
+  const here = document.body.dataset.tab;
+  if (here !== "notes") for (const key of NAVIGATION_KEYS) prefs.remove(key);
+  //: Not a visit: recorded, it rewrote the address the unlock reopens.
+  const walking = tabHistory.navigating;
+  tabHistory.navigating = true;
+  // The Library's switcher keeps its state in the DOM, not in storage, so
+  // click its default button: the real handler shows the right section.
   const allTab = document.querySelector(
     '#library-subtabs button[data-target="library-view-documents"]'
   );
-  if (allTab && !allTab.classList.contains("active")) allTab.click();
-  // If the Notes strip is already built, put it back on its front page now;
-  // on a cold load it has not been built yet and will read the cleared key.
-  //: `getElementById`, not `$`: `$` would build the Notes pane before it exists on every unlock (audit 1030 Y5).
-  if (document.getElementById("notes-subtabs")?.dataset.ready) {
+  if (here !== "library" && allTab && !allTab.classList.contains("active")) allTab.click();
+  //: `getElementById`, not `$`: `$` would build the Notes pane on every unlock (audit 1030 Y5).
+  if (here !== "notes" && document.getElementById("notes-subtabs")?.dataset.ready) {
     showNotesSection("browse");
   }
+  tabHistory.navigating = walking;
 }
 
 function activeNotesSection() {
@@ -451,14 +471,16 @@ async function askReloadAnswer(asked) {
   let kept = null;
   try { kept = JSON.parse(sessionStorage.getItem("ask-open-question") || "null"); } catch {}
   const question = kept?.q;
-  if (!question || $("ai-answer")?.textContent.trim()) return;
+  //: Nor over a question typed or failed since (the box says it).
+  const busy = () => $("ai-answer")?.textContent.trim() || $("question")?.value?.trim();
+  if (!question || busy()) return;
   const body = await apiJson(`/ask-history?${new URLSearchParams({ q: question, limit: "5" })}`, { silent: true }).catch(() => null);
   //: Only a turn written for this ask: an answer that was never saved (a quiz reply, a private turn) must not
   //: bring back an older turn that asked the same words, which read "asked 13h ago" under a fresh answer
   //: (L-chat-694). A minute of slack for the clocks of the page and the server.
   const since = (kept.at || 0) - 60000;
   const turn = body?.turns?.find((row) => row.question === question && (parseServerTime(row.created_at)?.getTime() || 0) >= since);
-  if (turn && !$("ai-answer")?.textContent.trim() && (await ensureModule("askHistory"))) viewAskHistoryTurn(turn.id);
+  if (turn && !busy() && (await ensureModule("askHistory"))) viewAskHistoryTurn(turn.id);
 }
 
 //: **The pressed tab button's stop** (L-general-541; `revealTab`): its write while it held focus settled the
@@ -472,6 +494,18 @@ revealTab.tabStop = (button) => {
     else write();
   });
 };
+
+//: The sub-tabs whose code loads when they are first shown: each hears its own event, every time.
+function showLazyNotesSection(name) {
+  //: Each re-reads every time: the agent may have ticked a goal in Chat, a box ticked in a note shows in
+  //: Tasks (L-general-992), and a note written since may have settled a promise.
+  if (["goals", "tasks", "promises"].includes(name)) {
+    ensureModule(`${name}View`).then((ok) => ok && document.dispatchEvent(new Event(`${name}:show`)));
+  }
+  //: A phone's strip holds four of the eight: one opened by a link or the palette comes into sight.
+  const tab = document.querySelector(`#notes-subtabs [data-section="${name}"]`);
+  if (tab) afterFrames(() => { tab.parentNode.scrollLeft = tab.offsetLeft - 40; });
+}
 
 function showNotesSection(name, { focus = false } = {}) {
   const wanted = NOTES_SECTIONS.includes(name) ? name : "browse";
@@ -499,20 +533,17 @@ function showNotesSection(name, { focus = false } = {}) {
     //: (L-ui-modernisation-305). Fetched on showing Capture, they are there at rest.
     ensureModule("library");
   }
-  if (name === "writing-room") draftSaveMenuInit(); else if (name === "ask") askReloadAnswer();
+  if (name === "writing-room") {
+    draftSaveMenuInit();
+    //: The split button's sheet is the Library's: without it Save and its caret stood apart until a box was clicked.
+    ensureModule("library");
+  } else if (name === "ask") askReloadAnswer();
   //: Questions (row 7) re-reads its list each time it is shown.
   if (name === "questions") {
     initQuestionsView();
     loadQuestions();
   }
-  //: Goals (Brief 98) re-reads too: the agent may have ticked an item in Chat.
-  if (name === "goals") {
-    ensureModule("goalsView").then((ok) => ok && document.dispatchEvent(new Event("goals:show")));
-  }
-  //: Tasks (L-general-992) re-reads too: a box ticked in a note shows here.
-  if (name === "tasks") {
-    ensureModule("tasksView").then((ok) => ok && document.dispatchEvent(new Event("tasks:show")));
-  }
+  showLazyNotesSection(name);
   //: A sub-tab move is a history step, **only when Notes is the tab on screen** (INBOX 311): boot sets a
   //: hidden tab's default section twice (`initNotesSubtabs`, the first `loadEntries`), and recording those
   //: left `["notes:browse", "dashboard", "notes:browse"]` while the Dashboard was drawn, so Back went nowhere real.
@@ -536,7 +567,7 @@ function showNotesSection(name, { focus = false } = {}) {
   //: it again for the class). A panel loses the class as it is hidden, and an animation starts
   //: when a `display: none` element is shown wearing it, so the class goes on with the write.
   for (const id of NOTES_SECTIONS) {
-    //: A section not wanted and not built yet stays unbuilt (`$` would build it): Questions, Goals and Tasks are templates.
+    //: A section not wanted and not built yet stays unbuilt (`$` would build it): Questions, Goals, Tasks and Promises are templates.
     const card = id === wanted ? $(id) : document.getElementById(id);
     if (!card) continue;
     card.classList.toggle("hidden", id !== wanted);

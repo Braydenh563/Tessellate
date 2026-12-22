@@ -140,14 +140,13 @@ def test_the_export_strips_what_only_works_inside_the_app() -> None:
 
 
 def test_the_menu_offers_it_where_the_other_exports_are() -> None:
+    #: One row: "Download as .html" downloaded nothing and opened this dialog (audit c2). HTML is a format in it.
     markup = INDEX_HTML.read_text(encoding="utf-8")
-    assert 'id="doc-export-html"' in markup
-    where = markup.index('id="doc-export-html"')
-    near = markup[where - 2000 : where + 2000]
-    assert 'id="doc-export-md"' in near and 'id="doc-export-pdf"' in near, (
-        "the HTML export is not beside the other two, so the ⋯ menu has an "
-        "export in one place and two in another"
-    )
+    assert 'id="doc-export-html"' not in markup
+    where = markup.index('id="doc-export-pdf"')
+    assert 'id="doc-export-md"' in markup[where - 3000 : where]
+    export = (INDEX_HTML.parent / "js" / "documents-export.js").read_text(encoding="utf-8")
+    assert '["html", "HTML"]' in export and 'setup.format === "html") return docExportHtmlRun(false, setup)' in export
 
 
 def test_a_graph_and_a_table_of_notes_export_as_figures_not_as_screen_controls() -> None:

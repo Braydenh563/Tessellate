@@ -50,7 +50,8 @@ def test_answer_folds_are_flat_not_boxed_buttons():
 
 def test_chat_suggestions_wrap_under_600_instead_of_fading():
     text = "\n".join(_css(n) for n in ("02-chat-graph.css", "03-dashboard-widgets.css", "07-whiteboard-misc.css"))
-    block = text.split("  .chat-empty #chat-suggest > .chip {", 1)[1].split("}", 1)[0]
+    # One rule at every width now: the starters are a grid of cards, a list on a phone.
+    block = text.split("\n.chat-empty #chat-suggest > .chip {", 1)[1].split("}", 1)[0]
     assert "white-space: normal" in block
     assert "overflow-x: auto;\n    scrollbar-width: none;\n    mask-image" not in text.split("choice controls, the owner", 1)[0]
 

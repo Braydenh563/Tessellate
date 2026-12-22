@@ -1,0 +1,452 @@
+/* The Reminders tab (`LAZY_MODULES.reminders`, awaited by the tab press): the add form, the list's rows
+   and a row's edit form. Loaded after the boot sheets, so it wins a tie with them. */
+
+/* --- the page: the add form is a rail beside the list ----------------------
+   A one-line field 1,350px wide over a list whose dates stood 900px from
+   their words was two things nobody's eye could cross. From 1100 the form is
+   a rail at the list's left (the rail the Notes and Library tabs have) and
+   the list takes the rest, to a width a row is still one glance across. */
+@media (min-width: 1100px) {
+  #tab-reminders:not(.hidden) {
+    display: grid;
+    grid-template-columns: 22rem minmax(0, 72rem);
+    align-content: start;
+    justify-content: center;
+    gap: var(--space-4);
+  }
+  #tab-reminders .reminders-card {
+    align-self: start;
+    margin: 0;
+  }
+  /* The add form, and the month under it. */
+  .reminders-rail {
+    position: sticky;
+    top: 0;
+    display: grid;
+    align-content: start;
+    align-self: start;
+    gap: var(--space-4);
+    /* The tab's height less the bars round it; past that the rail scrolls
+       and the list stays where it was. */
+    max-height: calc(100dvh - 7rem);
+    overflow-y: auto;
+  }
+  #reminders-new,
+  .reminders-new-word {
+    display: none;
+  }
+}
+
+/* Below 1100 the list is the page and the form is the sheet "New reminder"
+   opens (`openReminderCompose`, wiring.js). */
+@media (max-width: 1099.98px) {
+  #tab-reminders > .reminders-rail {
+    display: none;
+  }
+  .reminder-form-word {
+    display: none;
+  }
+}
+
+/* The last reminder scrolls clear of the floating New reminder: the button's height and its offset. */
+@media (max-width: 599.98px) {
+  #tab-reminders:has(> .dock-fab) {
+    padding-bottom: calc(var(--target-min) + var(--space-5) + var(--space-3));
+  }
+}
+
+/* In the sheet the form sheds its card, since the sheet is the card. It
+   scrolls, so its fields' rings need the ring-room padding, pulled back out
+   by the same negative margin. */
+.reminder-compose-card > #reminder-compose {
+  margin: calc(-1 * var(--ring-room));
+  padding: var(--ring-room);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow-y: auto;
+}
+/* The sheet's title says it, and the phone has its own clock. */
+.reminder-compose-card > #reminder-compose > .reminders-head {
+  display: none;
+}
+
+/* --- the add form ---------------------------------------------------------- */
+.reminders-head {
+  align-items: baseline;
+}
+.reminders-head > h2 {
+  margin: 0;
+}
+.reminders-head .clock-time {
+  font-size: var(--text-md);
+}
+.reminders-head .clock-date {
+  font-size: var(--text-sm);
+}
+
+#reminder-magic-row {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+#reminder-magic {
+  margin: 0;
+  min-height: calc(var(--control-h-touch) * 1.5);
+}
+#reminder-magic-status:empty {
+  display: none;
+}
+.reminder-more {
+  margin-top: var(--space-2);
+}
+/* One entry at a time: open, the fold's own Reminder field holds the words
+   (quickadd.js carries them over), so the sentence box and its Add step out. */
+#reminder-compose:has(> #reminder-more[open]) #reminder-magic-row,
+#reminder-compose:has(> #reminder-more[open]) #reminder-magic-status {
+  display: none;
+}
+
+.reminder-more[open] .is-closed-word,
+.reminder-more:not([open]) .is-open-word {
+  display: none;
+}
+
+/* A labelled field for each part, two short ones to a line. */
+.reminder-form,
+.reminder-edit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
+  align-items: end;
+}
+.reminder-form {
+  margin-top: var(--space-3);
+}
+:is(.reminder-form, .reminder-edit) > :not(.is-half) {
+  grid-column: 1 / -1;
+}
+:is(.reminder-form, .reminder-edit) .field {
+  min-width: 0;
+  margin: 0;
+}
+.reminder-about {
+  justify-self: start;
+  max-width: 100%;
+}
+
+:is(.reminder-form, .reminder-edit) .field > span,
+#reminder-when-label {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+}
+:is(.reminder-form, .reminder-edit) :where(input:not([type="checkbox"])):is(input:not([type="checkbox"]), select, textarea, .select-shell, .select-opener),
+:is(.reminder-form, .reminder-edit) :where(select):is(input:not([type="checkbox"]), select, textarea, .select-shell, .select-opener),
+:is(.reminder-form, .reminder-edit) :where(textarea):is(input:not([type="checkbox"]), select, textarea, .select-shell, .select-opener),
+:is(.reminder-form, .reminder-edit) :where(.select-shell):is(input:not([type="checkbox"]), select, textarea, .select-shell, .select-opener),
+:is(.reminder-form, .reminder-edit) :where(.select-opener):is(input:not([type="checkbox"]), select, textarea, .select-shell, .select-opener) {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-md);
+}
+:is(.reminder-form, .reminder-edit) :where(input:not([type="checkbox"])):is(input:not([type="checkbox"]), .select-opener),
+:is(.reminder-form, .reminder-edit) :where(.select-opener):is(input:not([type="checkbox"]), .select-opener) {
+  height: max(var(--control-h-body), var(--target-min));
+  padding-block: 0;
+}
+/* The date's face starts after its icon, where every other field's value starts. */
+:is(.reminder-form, .reminder-edit) .date-field > .select-opener {
+  justify-content: flex-start;
+  gap: var(--space-2);
+}
+
+/* When: the presets on the label's line, the two fields, the steppers that
+   settle them and what they add up to. */
+.reminder-when {
+  --button-min-h: var(--control-h-body);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+#reminder-when-label {
+  margin: 0;
+}
+#reminder-presets-menu {
+  justify-self: end;
+}
+#reminder-presets {
+  margin: 0;
+  gap: 0;
+}
+.reminder-when > .stepper-pair {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: inherit;
+  gap: var(--space-3);
+}
+.reminder-when .stepper {
+  justify-content: space-between;
+  border-radius: var(--radius-md);
+}
+.reminder-when .stepper-btn {
+  border-radius: var(--radius-in-md);
+}
+.reminder-when > :where(.stepper-reset):is(.stepper-reset, #reminder-due-readout),
+.reminder-when > :where(#reminder-due-readout):is(.stepper-reset, #reminder-due-readout) {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+#reminder-due-readout {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+#reminder-due-readout.error {
+  color: var(--warn);
+}
+.reminder-event-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.reminder-event-fields.hidden {
+  display: none;
+}
+
+/* --- the month under the add form -------------------------------------------
+   date-field.js draws the grid; a day with an open reminder has its dot, in
+   the warning colour when one is late, and the day pressed is listed under it. */
+#reminder-month:not(.hidden) {
+  display: grid;
+  gap: var(--space-3);
+}
+.timeline-monthday.is-late::after {
+  background: var(--warn);
+}
+.reminder-day {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--divider);
+}
+.reminder-day > h3,
+.reminder-day > p {
+  margin: 0;
+}
+.reminder-day > h3 {
+  font-size: var(--text-md);
+}
+.reminder-day-row.ghost.small {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  justify-self: stretch;
+  gap: var(--space-2);
+  align-items: baseline;
+  /* The words stay on the heading's left edge; the hover fill hangs outside them. */
+  padding-inline: var(--space-2);
+  margin-inline: calc(-1 * var(--space-2));
+  color: var(--ink);
+  text-align: start;
+}
+.reminder-day-add.ghost.small {
+  margin-inline-start: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+}
+.reminder-day-row > .reminder-day-time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.reminder-day-row.is-late > .reminder-day-time {
+  color: var(--warn);
+}
+.reminder-day-row > .reminder-day-words {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* --- the list: rows on one ground, a hairline between them -----------------
+   The title, then one line of facts under it in the same column: when it is
+   due first, then the repeat, the alert and the note. A row was a grey card
+   with a coloured edge whose colour meant two things (red for a high
+   priority, amber for overdue); now lateness colours the date, which is what
+   is late, and a high priority is the flag before its words. */
+#reminder-groups .entry-list li {
+  margin: 0;
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+  background: none;
+}
+#reminder-groups .entry-list li:last-child {
+  border-bottom: 0;
+}
+#reminder-groups .entry-meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 var(--space-3);
+}
+.reminder-main {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.reminder-text {
+  font-size: var(--text-md);
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+li.priority-low .reminder-text {
+  color: var(--muted);
+}
+#reminder-groups li:has(> .entry-meta > input:checked) .reminder-text {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.reminder-flag {
+  color: var(--error);
+}
+.reminder-facts {
+  align-items: center;
+  margin: 0;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--text-sm);
+}
+#reminder-groups li.overdue .entry-date {
+  color: var(--warn);
+  font-weight: 600;
+}
+/* Facts are words on the line, not a pill each; the note keeps its press. */
+#reminder-groups .reminder-facts > .chip {
+  min-height: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: inherit;
+  font-weight: 400;
+}
+#reminder-groups .reminder-facts > .chip-interactive:is(:hover, :focus-visible) {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* The tick keeps its whole target and draws a 1.25rem box in it, for a mouse
+   as for a finger: at 28px, framed and shadowed, it outweighed the words. */
+#reminder-groups .entry-list .entry-meta > input[type="checkbox"]:is(:not(:checked), :checked) {
+  /* The box sits on the title's line whatever the target's size. */
+  margin-block: calc((1.4 * var(--text-md) - var(--target-min)) / 2);
+  /* ...and its left edge under the group's heading. */
+  margin-inline: calc((1.25rem - var(--target-min)) / 2) calc((1.25rem - var(--target-min)) / 2 + var(--space-1));
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+#reminder-groups .entry-meta > input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  inset: calc((100% - 1.25rem) / 2);
+  box-sizing: border-box;
+  border: 1px solid var(--muted);
+  border-radius: calc(var(--radius) * 0.4);
+  background: var(--modal-bg-opaque);
+  transition:
+    background var(--ui-fast) var(--ease-out),
+    border-color var(--ui-fast) var(--ease-out);
+}
+#reminder-groups .entry-meta > input[type="checkbox"]:is(:hover, :focus-visible)::before {
+  border-color: var(--accent);
+}
+#reminder-groups .entry-meta > input[type="checkbox"]:checked::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* The ⋯ is always drawn; the snoozes and Edit come in beside it with the
+   pointer or the focus. Nothing lies over the date any more. */
+#reminder-groups .entry-actions {
+  opacity: 1;
+  align-items: center;
+  margin-block: calc((1.4 * var(--text-md) - max(var(--button-min-h), var(--target-min))) / 2);
+}
+#tab-reminders .entry-actions > button:not(:last-of-type) {
+  opacity: 0;
+  transition: opacity var(--ui-fast) var(--ease-out);
+}
+/* Named, not `*` (test_hover_invalidation_l367). */
+#tab-reminders li:hover .entry-actions > button,
+#tab-reminders li:focus-within .entry-actions > button {
+  opacity: 1;
+}
+/* A finger has no hover and a phone no room: the ⋯ alone, which lists all of them. */
+@media (hover: none), (max-width: 599.98px) {
+  #reminder-groups .entry-actions > button {
+    display: none;
+  }
+}
+
+/* Not `hidden`: that makes the row a scroller its form's foot would stick to instead of the page, and it cut the
+   focus ring off the tick and off every field of the row's form (2026-12-22). */
+#reminder-groups .entry-list > li {
+  overflow: visible;
+}
+/* A row being edited is the add form's own fields in the row's place. */
+.reminder-edit {
+  padding: var(--space-3) 0;
+}
+@media (min-width: 820px) {
+  .reminder-edit {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .reminder-edit > .is-pair {
+    grid-column: span 2;
+  }
+}
+/* The floating New reminder sat over the form's own fields. */
+#tab-reminders:has(.reminder-edit) > .dock-fab {
+  display: none;
+}
+.reminder-form > .reminder-event-toggle {
+  margin: 0;
+  padding: 0;
+}
+.reminder-edit > .row {
+  gap: var(--space-3);
+}
+/* The act that ends a form is on screen from its first field, on a sheet and on a phone. */
+@media (max-width: 1099.98px) {
+  .reminder-form > #reminder-add,
+  .reminder-edit > .row {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--layer-stuck);
+  }
+  /* Its own ground, so a field scrolling under it is not read through the gaps. */
+  .reminder-form > #reminder-add {
+    box-shadow: 0 0 0 var(--space-4) var(--modal-bg-opaque);
+  }
+  .reminder-edit > .row {
+    padding-block: var(--space-2);
+    background: var(--modal-bg-opaque);
+  }
+  /* Tab stops a field above the foot, not under it (WCAG 2.4.11). */
+  /* On the scroller, twice the foot: a text area is scrolled to by its caret, not its own margin. */
+  #tab-reminders:has(.reminder-edit),
+  #reminder-compose {
+    scroll-padding-bottom: calc(2 * var(--target-min) + var(--space-6));
+  }
+}
+/* A phone's page ends in the floating button's room, which editing hides: the foot stands on the page's edge instead. */
+@media (max-width: 599.98px) {
+  .reminder-edit > .row {
+    bottom: calc(-1 * (var(--target-min) + var(--space-5) + var(--space-3)));
+  }
+}

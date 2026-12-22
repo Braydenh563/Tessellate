@@ -282,18 +282,45 @@
   };
   const PROSE_TYPES = ["", "md", "markdown", "txt", "csv", "html"];
 
+  //: "minutes.pdf, page 3": the words of a link to one page of a file.
+  const UPLOAD_PAGE = /, page (\d+)$/;
+
   //: The library item an address names: the Library's own search on the link's words, matched on kind and
   //: id (an attachment's picture is a file address, `#/library/file/N`, as the composer links it).
   async function kindLibraryItem(kind, id, title) {
     const fits = (item) => item.id === id && (kind === "board" ? ["board", "map"].includes(item.kind)
       : kind === "image" ? item.kind === "image" && item.source === "media"
         : kind === "file" ? item.kind === "file" || (item.kind === "image" && item.source === "attachment") : item.kind === kind);
-    for (const q of [title, ""]) {
+    for (const q of [(title || "").replace(UPLOAD_PAGE, ""), ""]) {
       const found = (await apiJson(`/library?q=${encodeURIComponent(q)}`).catch(() => null))?.items?.find(fits);
       if (found) return found;
     }
     if (kind === "recording") return apiJson(`/recordings/${id}`).then((r) => ({ ...r, kind, updated_at: r.created_at }), () => null);
     return null;
+  }
+
+  //: An upload opens in the app, never as a bare file in another tab: beside its text when it is a document or has been
+  //: read (the link a saved reading carries leads back to where it was read, at the page its words name), else in the viewer.
+  async function openUpload(id, label) {
+    await ensureModule("library");
+    const row = (await apiPagedList("/media", MEDIA_PAGE_SIZE, { silent: true }).catch(() => [])).find((one) => one.id === id);
+    if (!row) {
+      openHistoryEntry(routeEntry("#/library/images"));
+      return toast("That file is no longer in the Library.", "info");
+    }
+    row._isImage = isImageUrl(row.url);
+    if (row._isImage && !mediaHasBeenRead(row)) return openLightbox([{ filename: row.original_name, getUrl: () => mediaSrc(row.url), id }], 0);
+    const page = UPLOAD_PAGE.exec(label || "");
+    return openOcrWorkspace(row, [], page ? page[1] - 1 : undefined);
+  }
+
+  //: The topics of a mind map, joined: its opening words.
+  async function mapWords(id) {
+    const tree = await apiJson(`/whiteboard/boards/${id}/tree`).catch(() => null);
+    const topics = [];
+    const walk = (nodes) => nodes.forEach((n) => (n.text && topics.push(n.text), walk(n.children || [])));
+    walk(tree?.roots || []);
+    return topics.join(" · ");
   }
 
   //: What the card says for one address: its kind, title, opening words, date, picture and door.
@@ -310,15 +337,9 @@
     const item = await kindLibraryItem(word, id, label);
     const kind = item?.kind === "map" ? "map" : word;
     let content = item?.preview || "";
-    if (kind === "map") {
-      const tree = await apiJson(`/whiteboard/boards/${id}/tree`).catch(() => null);
-      const topics = [];
-      const walk = (nodes) => nodes.forEach((n) => (n.text && topics.push(n.text), walk(n.children || [])));
-      walk(tree?.roots || []);
-      content = topics.join(" · ") || content;
-    }
+    if (kind === "map") content = (await mapWords(id)) || content;
     const thumb = item?.kind === "image" ? (item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url) : "";
-    const open = item ? () => ensureModule("libraryList").then(() => openLibraryItem(item)) : () => openHistoryEntry(routeEntry(`#/library/${word}s`));
+    const open = word === "image" ? () => openUpload(id, label) : item ? () => ensureModule("libraryList").then(() => openLibraryItem(item)) : () => openHistoryEntry(routeEntry(`#/library/${word}s`));
     return { kind, title: item?.title || label, content: content || item?.detail || "", when: item?.updated_at, thumb, open };
   }
 
@@ -377,7 +398,15 @@
     });
   }
   //: The router's door for an address typed or pressed (`#/library/image/4`): the item opens as its card does.
-  const linkPeekOpen = async (href) => (await kindPeekSource(href, ""))?.open();
+  //: A reminder, a goal, a saved link or a contact has no peek: its own list opens at it (`flashReminder.one`).
+  //: A link just pressed still has the focus, and its words may name a page (`openUpload`).
+  const linkPeekOpen = async (href) => {
+    const own = /(reminder|goal|bookmark|contact)\/(\d+)$/.exec(href);
+    const from = document.activeElement;
+    if (!own) return (await kindPeekSource(href, from?.getAttribute("href") === href ? from.textContent.trim() : ""))?.open();
+    await ensureModule("captureAskMore");
+    return flashReminder.one(own[1], own[2]);
+  };
   //: On the peek's own name, not two more of the shared scope's (test_global_scope_ratchet).
   Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, kinds: KIND_PEEK });
   Object.assign(window, { citationPeekState, citationPeekText, closeCitationPeek, evidenceBlock, openCitationPeek, scheduleCitationPeekClose });

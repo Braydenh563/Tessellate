@@ -20,9 +20,11 @@ SRC = frontend_text("ask-compose.js")
 def test_a_done_acts_card_does_not_repeat_the_answer():
     body = SRC[SRC.index("function renderActCard(") :]
     body = body[: body.index("\n}\n")]
-    assert re.search(r"const done = \(summary, undo, steps, said = false, again = false\)", body)
+    assert re.search(r"const done = \(summary, undo, steps, said = false, again = false, made = null\)", body)
     assert 'card.setAttribute("aria-label", summary)' in body
-    assert 'if (event.done || event.state === "done") done(event.summary || event.label, event.undo, event.steps, Boolean(event.done), restored);' in body
+    assert 'if (event.done || event.state === "done") done(event.summary || event.label, event.undo, event.steps, Boolean(event.done), restored && !event.fresh);' in body
     # The Confirm path is the only place its sentence is drawn, so it still is.
-    assert "done(result.summary, result.undo, event.steps)" in body
+    # 543f7352d2 (L-chat-1112) also hands it what was made, for its Open button; `said` stays false here.
+    # A card of ticked suggestions hands on the steps that ran (`card.picks`), so Redo repeats those alone.
+    assert "done(result.summary, result.undo, card.picks?.()?.map((at) => event.steps[at]) || event.steps, false, false, result.open ? null : result.made);" in body
     assert "if (card.childElementCount) holder.appendChild(card);" in body

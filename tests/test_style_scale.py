@@ -880,9 +880,10 @@ def test_the_nested_surfaces_are_concentric():
 #: them: 07 38 to 37, board-lazy 0 to 1 (the total is unchanged).
 LITERAL_HEIGHTS = {
     "01-forms-settings.css": 21, "02-chat-graph.css": 31, "03-dashboard-widgets.css": 18,
-    "04-chat-dock-appearance.css": 21, "05-sidebars-themes.css": 27, "06-timeline-dialogs.css": 19,
-    "07-whiteboard-misc.css": 37, "09-editor.css": 3, "board-lazy.css": 1,
-    "library-lazy.css": 28, "image-edit-lazy.css": 1, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
+    "04-chat-dock-appearance.css": 18, "05-sidebars-themes.css": 27, "06-timeline-dialogs.css": 19,
+    "07-whiteboard-misc.css": 28, "09-editor.css": 3, "board-lazy.css": 1,
+    # 2026-12-22: the OCR workspace has its own sheet (library 29 to 24, ocr 0 to 2).
+    "library-lazy.css": 23, "image-edit-lazy.css": 1, "ocr-lazy.css": 2, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
     "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 19,
 }
 LITERAL_HEIGHT = re.compile(r"(?<![-\w])(?:min-|max-)?height:\s*[0-9.]+(?:rem|px)\s*[;}]")
@@ -1334,7 +1335,7 @@ PX_ALLOWED = {
     # and its rule, which the card's margin has to equal.
     ("07-whiteboard-misc.css", "margin-bottom: calc(44px + 2 * var(--space-1) + 1px)"),
     # Scroll room under a list, a share of the window capped in px.
-    ("library-lazy.css", "padding-bottom: min(24dvh, 220px)"),
+    ("library-lazy.css", "padding-bottom: min(34dvh, 290px)"),
     ("library-lazy.css", "padding-bottom: min(52dvh, 460px)"),
 }
 PX = re.compile(r"(?<![\w.-])(-?[0-9]*\.?[0-9]+)px\b")
@@ -1410,11 +1411,13 @@ def test_an_on_scale_gap_is_a_token_not_a_literal():
 
 def test_every_tab_column_takes_the_one_page_width():
     """L-ui-modernisation-479: at 2560 the dashboard's hero ran 8 to 2552 (its
-    `.dash-head` is `display: contents`, so `.tab-page > *` missed it) and the
+    `.dash-head` was `display: contents`, so `.tab-page > *` missed it; since
+    2026-12-22 the head is a panel and that rule holds it) and the
     Timeline's table gave Title about 2,000px. The page's one cap holds
-    both; the Graph and the Timeline's feed stay canvases."""
+    both, and since L-general-3131 (the owner, 2026-12-22) the Timeline's
+    feed too (rows ran 40 to 2510 at 2560); only the Graph stays a canvas."""
     text = _stylesheet()
-    assert re.search(r"\.tab-page > \*,\s*\.tab-page > \.dash-head > \* \{\s*max-width: var\(--content-max\);", text)
-    assert re.search(r"#tab-graph,\s*#tab-timeline:not\(\.is-table\) \{\s*--content-max: none;", text)
-    timeline = (FRONTEND_DIR / "js" / "timeline.js").read_text(encoding="utf-8")
-    assert '$("tab-timeline").classList.toggle("is-table", table);' in timeline
+    assert re.search(r"\.tab-page > \* \{\s*max-width: var\(--content-max\);", text)
+    assert not re.search(r"\.dash-head \{[^}]*display: contents", text)
+    assert re.search(r"(?m)^#tab-graph \{\s*--content-max: none;", text)
+    assert not re.search(r"#tab-timeline[^{}]*\{[^}]*--content-max", text)

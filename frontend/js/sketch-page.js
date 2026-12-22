@@ -25,6 +25,9 @@
     return SIZES.reduce((best, s) => (shape(s) < shape(best) ? s : best));
   }
 
+  //: A new page stands the way the room for it does; near square keeps the wide one.
+  const pageFor = (width, height) => (height > width * 1.15 ? [600, 960] : [960, 600]);
+
   //: The same drawing on another size of page: about the same centre, and made smaller only when it would not fit.
   function resized(doc, w, h) {
     const { boxOf, fit } = parts.ink;
@@ -37,7 +40,7 @@
     return { w, h, ops: doc.ops.map((op) => fit(op, from, to)) };
   }
 
-  Object.assign(parts, { pages: { SIZES, PATTERNS, PAPERS, sizeOf, sizeFor, resized } });
+  Object.assign(parts, { pages: { SIZES, PATTERNS, PAPERS, sizeOf, sizeFor, pageFor, resized } });
 
   //: The pad this file is part of, and what it builds with: one pad stands at a time (sketch-pad.js), so its parts are
   //: this file's own functions.
@@ -159,9 +162,9 @@
 
   //: The page a sketch starts on: the size, pattern and paper last chosen. Until one is chosen, it stands up where the
   //: window does (a phone, a tablet held upright).
-  function fresh(tall) {
+  function fresh(width, height) {
     const p = S.host.prefs;
-    const size = SIZES.find((s) => s.id === p.get("page", null)) || SIZES[tall ? 1 : 0];
+    const size = SIZES.find((s) => s.id === p.get("page", null)) || SIZES.find((s) => s.w === pageFor(width, height)[0]);
     const paper = p.get("paper", "#ffffff");
     const pattern = PATTERNS.some(([id]) => id === p.get("pattern", "plain")) ? p.get("pattern", "plain") : "plain";
     return { w: size.w, h: size.h, paper: paper === "none" ? paper : parts.tint.read(paper) || "#ffffff", pattern, under: null, ops: [] };

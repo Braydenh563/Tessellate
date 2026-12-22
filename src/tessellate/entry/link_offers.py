@@ -33,6 +33,7 @@ would write a word that does nothing.
 
 from __future__ import annotations
 
+from bisect import bisect_left
 import re
 from dataclasses import dataclass
 
@@ -164,7 +165,9 @@ def _blocked_spans(text: str) -> list[tuple[int, int]]:
 
 
 def _inside(spans: list[tuple[int, int]], start: int, end: int) -> bool:
-    return any(a < end and start < b for a, b in spans)
+    """One of `spans` (in text order, none overlapping) touches these characters: only the last to begin before `end` can."""
+    at = bisect_left(spans, end, key=lambda span: span[0]) - 1
+    return at >= 0 and start < spans[at][1]
 
 
 def _already_linked(text: str) -> set[str]:

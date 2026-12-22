@@ -45,6 +45,8 @@ CSS_FILES = [
     CSS_DIR / "library-lazy.css",
     #: A note's picture and its controls, on a card before the Library is open (`LAZY_MODULES.notePicture`).
     CSS_DIR / "image-edit-lazy.css",
+    #: The OCR workspace (`LAZY_MODULES.libraryOcr`), after the Library's.
+    CSS_DIR / "ocr-lazy.css",
     #: The Activity panel's run list and the Connections sheet, moved out of 07 (L-world-class-350); each loads with its bundle.
     CSS_DIR / "agent-runs-lazy.css",
     CSS_DIR / "slash-args-lazy.css",
@@ -85,6 +87,7 @@ CSS_FILES = [
     CSS_DIR / "help-chat-lazy.css",
     #: The chips under a quick-add field (quickadd.js, CHAT_PLAN decision 50).
     CSS_DIR / "quickadd-lazy.css",
+    CSS_DIR / "date-field-lazy.css",
     #: The search box's kind chip, Show more and saved-search rows (search.js).
     CSS_DIR / "search-lazy.css",
     #: The faces, the companion and Atlas (`LAZY_MODULES.characters`, UI plan
@@ -96,6 +99,9 @@ CSS_FILES = [
     CSS_DIR / "utilities-lazy.css",
     #: What the app draws into a reply beside its words (reply-kit.js, INBOX 1300 C06).
     CSS_DIR / "reply-kit-lazy.css",
+    #: The Reminders tab: its add form, rows and edit form (LAZY_MODULES.reminders).
+    CSS_DIR / "reminders-lazy.css",
+    CSS_DIR / "file-preview-lazy.css",
     #: The cited items' cards under an answer (reply-items.js, the replyKit bundle).
     CSS_DIR / "reply-items-lazy.css",
     #: The keypad recipe (`.key-grid`): the equation editor and the calculator.
@@ -120,6 +126,8 @@ CSS_FILES = [
     CSS_DIR / "questions-lazy.css",
     #: The Notes tab's Goals view (goals-view.js loads it, Brief 98).
     CSS_DIR / "goals-lazy.css",
+    #: The Notes tab's Promises view (promises-view.js loads it).
+    CSS_DIR / "promises-lazy.css",
     CSS_DIR / "screen-driver-lazy.css",
     #: The Notes tab's Tasks view (tasks-view.js loads it, L-general-992).
     #: The voice-note recorder and Library, Recordings (meetings.js, Brief 80).
@@ -129,10 +137,13 @@ CSS_FILES = [
     #: The ```graph and ```base blocks of a document (`LAZY_MODULES.docGraph`, `LAZY_MODULES.docBase`).
     CSS_DIR / "doc-graph-lazy.css",
     CSS_DIR / "doc-base-lazy.css",
+    #: Editing one item in its own row (row-edit.js, the settingsControls bundle).
+    CSS_DIR / "row-edit.css",
     #: The csv and tsv grid (`LAZY_MODULES.docCsvGrid`, L328).
     CSS_DIR / "doc-csv-grid-lazy.css",
     #: The highlight tints: a source's quoted span and the Library reader's find (`LAZY_MODULES.highlightTints`, Brief 88).
     CSS_DIR / "reveal-lazy.css",
+    CSS_DIR / "features-lazy.css",
     #: The manual (manual.js loads it, WORLD_CLASS_PLAN 25c).
     CSS_DIR / "manual-lazy.css",
     #: The dashboard's first steps (first-run.js loads it, WORLD_CLASS_PLAN 25c).
@@ -148,6 +159,9 @@ CSS_FILES = [
     #: loaded with its bundle in lazy-entries.js or app.js's LAZY_MODULES.
     CSS_DIR / "improve-lazy.css",
     CSS_DIR / "dash-orphans-lazy.css",
+    #: The dashboard's constellation and its hero's menu and look (`LAZY_MODULES.dashArt`, `LAZY_MODULES.dashHero`).
+    CSS_DIR / "dash-art-lazy.css",
+    CSS_DIR / "dash-hero-lazy.css",
     CSS_DIR / "dash-night-lazy.css",
     CSS_DIR / "inbox-lazy.css",
     CSS_DIR / "lightbox-lazy.css",

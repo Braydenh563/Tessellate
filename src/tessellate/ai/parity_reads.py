@@ -10,6 +10,7 @@ so both paths say the same thing.
 - the bin ("what's in my bin", `manager.list_deleted_entries`);
 - earlier chats ("what did we talk about last time", the `search_chat_history` tool);
 - how two notes are related ("how are japan trip and kyoto ideas related", `path_between`);
+- what is owed and promised, both ways ("what do I owe people", `promises_ask`);
 - where the notebook is exported (no tool: a hand-off to Settings).
 
 Two more are said only when no model runs (`answer(..., model=False)`), because
@@ -65,7 +66,7 @@ _EXPORT = re.compile(
 )
 
 
-def _bin(session: Session) -> str:
+def bin_line(session: Session) -> str:
     from tessellate.ai.composer_frame import note_title
     from tessellate.entry import manager
 
@@ -73,7 +74,7 @@ def _bin(session: Session) -> str:
     if not total:
         return "The bin is empty."
     names = [f"- {note_title(row.content, size=48)}" for row in manager.list_deleted_entries(session, limit=6) if not row.is_private]
-    head = "One note is in the bin." if total == 1 else f"{total} notes are in the bin."
+    head = f"You have {total} note{'' if total == 1 else 's'} in the bin."
     tail = "\n\nSay “restore the last deleted note” to bring the newest back, or “restore the” and a name for another." if names else ""
     return head + ("\n\n" + "\n".join(names) if names else "") + tail
 
@@ -160,7 +161,7 @@ def _related_of(session: Session, found: re.Match) -> str | None:
 _READERS = (
     (_CONTRADICTION, lambda session, _found: _contradictions(session), True),
     (_DOCUMENT, lambda _session, found: None if place_acts.read(found.string) else _DOCUMENT_LINE, True),  # a blank one opens (L-chat-1112)
-    (_BIN, lambda session, _found: _bin(session), False),
+    (_BIN, lambda session, _found: bin_line(session), False),
     (_HISTORY, _history_of, False),
     (_RELATED, _related_of, False),
     (_EXPORT, lambda _session, _found: _EXPORT_LINE, False),
@@ -176,4 +177,6 @@ def answer(session: Session, question: str, *, model: bool = False) -> str | Non
     for pattern, reader, bare in _READERS:
         if (found := pattern.match(text)) and not (bare and model):
             return reader(session, found)
-    return None
+    from tessellate.ai import promises_ask
+
+    return promises_ask.answer(session, text)

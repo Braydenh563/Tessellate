@@ -159,6 +159,11 @@
     const { input } = form.words[form.kind];
     form.status.classList.remove("error");
     const slots = await quickAddSlots(input);
+    if (slots?.ask) {
+      form.status.textContent = slots.ask;
+      input.focus();
+      return;
+    }
     const title = (slots ? slots.title : input.value.trim()) || input.value.trim();
     if (!title) {
       form.status.textContent = form.kind === "event" ? "Name the event, like “lunch with Sam”." : "Say what to remind you of, like “call the dentist”.";

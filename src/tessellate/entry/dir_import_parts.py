@@ -9,7 +9,11 @@ import hashlib
 import os
 from pathlib import Path
 
+from tessellate.entry import provenance
 from tessellate.core import deps, jobs
+from tessellate.core.database import utcnow
+from tessellate.entry import frontmatter_keys, manager
+from tessellate.entry.export_folder import BIN_FOLDER
 from tessellate.repo import notes as notes_repo
 
 
@@ -61,7 +65,8 @@ def _already_imported(session) -> dict:  # noqa: ANN001
     """Every live note that came from a vault file: its path in the vault ->
     the hashes of its text, or `_PRIVATE` when its text is encrypted."""
     known: dict = {}
-    for path, content, private in notes_repo.source_texts(session):
+    for stored, content, private in notes_repo.source_texts(session):
+        path = provenance.path_key(stored)
         if private:
             known[path] = _PRIVATE
         elif known.get(path) is not _PRIVATE:
@@ -89,3 +94,27 @@ def _until_stopped(files):  # noqa: ANN001, ANN202
         if jobs.stop_requested():
             return
         yield f
+
+
+def _was_binned(relative: str) -> bool:
+    """The export puts what was in the bin in a folder of its own."""
+    return BIN_FOLDER in relative.split("/")[:-1]
+
+
+def _already_in(session, known: dict, meta: dict, body: str, relative: str) -> bool:  # noqa: ANN001
+    """This file is a note already: by its path and text (`known`), by its path alone when that note is private, or
+    as your own export come back (L-general-660)."""
+    seen, text = known.get(relative) or known.get(provenance.hidden_path(relative)), body.strip()
+    if seen is not None and (seen is _PRIVATE or _text_hash(text) in seen):
+        return True
+    return frontmatter_keys.is_own_note(session, meta.get("created"), text, _was_binned(relative))
+
+
+def _bin_again(session, entry) -> None:  # noqa: ANN001
+    """A note the export had in its bin folder goes back to the bin, not among the notes. Does not commit."""
+    if not _was_binned(entry.source_path or ""):
+        return
+    entry.is_deleted, entry.deleted_at = True, utcnow()
+    after = {"is_deleted": True, "deleted_at": entry.deleted_at.isoformat()}
+    payload = {"before": {"is_deleted": False, "deleted_at": None}, "after": after}
+    manager.log_action(session, "deleted", "entry", entry.id, payload=payload)

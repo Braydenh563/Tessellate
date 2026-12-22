@@ -88,7 +88,7 @@
         setNoteLabel(button, icons[item.kind] || "ph:link", item.label || item.kind, 120);
         button.title = `Open this ${item.kind}${item.reason ? `: ${item.reason}` : ""}`;
         button.addEventListener("click", () => {
-          const go = { document: () => (switchTab("documents"), openDocument(item.id)), chat: () => (switchTab("chat"), openConversation?.(item.id)), reminder: () => switchTab("reminders"), note: () => flashEntry(item.id) };
+          const go = { document: () => (switchTab("documents"), openDocument(item.id)), chat: () => (switchTab("chat"), openConversation?.(item.id)), reminder: () => flashReminder(item.id), note: () => flashEntry(item.id) };
           go[item.kind]?.();
         });
         chips.appendChild(button);
@@ -734,16 +734,16 @@
     return out;
   }
 
-  //: "12*(3+4) is about 84." to "84". String steps, not a regex: CodeQL
-  //: read `^.*? is ` on an answer as polynomial backtracking.
+  //: The tail a currency answer ends with (currency_rates.py `source_said`; "the rates" is one kept from before 2026-12-22), and it as its own line.
+  const CALC_SOURCE = / at (?:your|the built-in|the rates) /;
+  const calcSource = (answer) => (CALC_SOURCE.test(answer) ? `At${answer.slice(answer.search(CALC_SOURCE) + 3).replace(/\.$/, "")}` : "");
+
+  //: "12*(3+4) is about 84." to "84". String steps: CodeQL read `^.*? is ` on an answer as polynomial backtracking.
   function calcFigure(answer, dropRates) {
-    let a = String(answer || "");
-    const i = a.indexOf(" is ");
-    if (i >= 0) a = a.slice(i + 4);
-    if (a.startsWith("about ")) a = a.slice(6);
-    if (!a.endsWith(".")) return a;
-    const j = dropRates ? a.indexOf(" at the rates from ") : -1;
-    return j >= 0 ? a.slice(0, j) : a.slice(0, -1);
+    const whole = String(answer || "");
+    const a = whole.slice(whole.includes(" is ") ? whole.indexOf(" is ") + 4 : 0).replace(/^about /, "");
+    const j = dropRates ? a.search(CALC_SOURCE) : -1;
+    return j < 0 ? a.replace(/\.$/, "") : a.slice(0, j);
   }
 
   function replyCalcShow(out, got, { final = false, now = false } = {}) {
@@ -766,7 +766,7 @@
     //: box, and how the app read it is the line under.
     figure.textContent = got.error ? "" : calcFigure(got.answer, true);
     //: A note ("A length is never below zero ...", L-general-436) follows how it was read, on the same line.
-    read.textContent = got.error ? got.error : [got.read_as ? `Read as ${got.read_as}.` : "", got.note || ""].filter(Boolean).join(" ").replace(/\.$/, "");
+    read.textContent = got.error ? got.error : [got.read_as ? `Read as ${got.read_as}.` : "", calcSource(got.answer) && `${calcSource(got.answer)}.`, got.note || ""].filter(Boolean).join(" ").replace(/\.$/, "");
     out.querySelector(".calc-tag").hidden = final || Boolean(got.error);
     out.querySelector(".calc-copy").hidden = !figure.textContent;
     announce([figure.textContent, read.textContent].filter(Boolean).join(". ") + (final || got.error ? "" : ". Preview"));
@@ -828,23 +828,22 @@
   //: nested: the shared scope is capped (test_global_scope_ratchet).
   function replyRecordCards(list, entries, info, scored) {
     const byId = new Map((entries || []).map((entry) => [String(entry.id), entry]));
-    //: Three lines, then Show more (the note card's own toggle when it drew one).
     const excerpt = (li) => {
       const body = li.querySelector(":scope > .entry-content");
-      if (!body || li.querySelector(":scope > .entry-more")) return;
+      if (!body) return;
+      //: Three lines, then Show more. The picture goes under the words before the clamp is read (its copy is CSS-hidden).
+      if (body.querySelector(".thumb-wrap, img.entry-inline-image")) body.after(...li.querySelectorAll(":scope > .entry-title > img.entry-row-thumb"));
+      body.after(...body.querySelectorAll(":scope > img.entry-row-thumb"));
+      if (li.querySelector(":scope > .entry-more") || !body.textContent.trim()) return; // long already, or a picture only
       body.classList.add("entry-clamped");
-      const more = document.createElement("button");
-      more.type = "button";
-      more.className = "entry-more";
-      more.textContent = "Show more";
+      const more = Object.assign(document.createElement("button"), { type: "button", className: "entry-more", textContent: "Show more" });
       more.addEventListener("click", (event) => {
         event.stopPropagation();
         const clamped = body.classList.toggle("entry-clamped");
         more.textContent = clamped ? "Show more" : "Show less";
       });
-      body.after(more, ...body.querySelectorAll(":scope > img.entry-row-thumb"));
-      //: Measured, not guessed, by the note card's own observer: a card drawn in
-      //: a hidden tab reads 0 and waits, and a text that fits loses its button.
+      body.after(more);
+      //: The note card's own observer measures: a hidden tab reads 0 and waits, a text that fits loses its button.
       body.unclip = () => {
         noteClampFit.unobserve(body);
         body.classList.remove("entry-clamped");

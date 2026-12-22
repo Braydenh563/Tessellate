@@ -65,8 +65,6 @@ function closeExtractPreview() {
 // per keystroke, and it works the moment it's opened.
 
 let attachedNoteIds = [];
-// The set sent with the most recent message, so regenerate can reuse it.
-let lastChatAttachments = [];
 
 // --- attaching images to a chat message (vision-capable models) ----------------
 // Same shape as note attachments just above, uploaded through the existing
@@ -75,7 +73,6 @@ let lastChatAttachments = [];
 // {id, url}: the id is what the server needs, the url is what renders the
 // thumbnail without a second round trip.
 let attachedImages = [];
-let lastChatImageAttachments = [];
 
 
 function renderImageAttachments() {
@@ -83,7 +80,6 @@ function renderImageAttachments() {
   if (!box) return;
   box.replaceChildren();
   box.classList.toggle("hidden", attachedImages.length === 0);
-  $("attach-image")?.classList.toggle("has-attachments", attachedImages.length > 0);
   for (const image of attachedImages) {
     // A staged image has no server url yet, its bytes are local, so the
     // object URL is what draws it. `mediaSrc` is still right for one already
@@ -181,7 +177,6 @@ async function attachChatFiles(files) {
 //: sent (`commitStagedDocuments`, chat-docs.js); one attached from the
 //: Documents tab already exists, and removing its chip never deletes it.
 let attachedDocuments = [];
-let lastChatDocumentAttachments = [];
 
 //: Four, matching the ceiling the import path already enforced inline. A
 //: local model's context is the scarce thing here, and four whole documents
@@ -199,7 +194,6 @@ const MAX_CHAT_DOCUMENTS = 4;
 //: deletes the file -- it was in the Library before this message and stays
 //: there after it, the same promise `attachedDocuments` makes.
 let attachedFiles = [];
-let lastChatFileAttachments = [];
 
 //: Four, matching `MAX_CHAT_DOCUMENTS` and the server's own `max_length=4`.
 //: A file's text is capped at 12k characters server-side, so four of them is
@@ -245,7 +239,6 @@ function renderFileAttachments() {
 //: request carries `board_ids` separately (routes_chat.py) so the server can
 //: send the map's *outline* instead.
 let attachedBoards = [];
-let lastChatBoardAttachments = [];
 
 //: At most four boards, matching `MAX_CHAT_DOCUMENTS`/`MAX_CHAT_FILES` and the server's own
 //: `max_length=4`. An outline is capped at 3,000 characters server-side, so
@@ -349,34 +342,6 @@ const chatGuides = { attached: [] };
 //: model four regions of four documents to reconcile.
 let attachedSelection = null;
 
-//: What `askAboutSelection` (editor.js) calls. Attaching switches to the chat
-//: and puts the caret in the box, because the whole gesture is "select, ask", 
-//: leaving the user on the note with a chip they cannot see would be the same
-//: number of clicks as before with an extra step of confusion.
-function attachSelectionContext(context) {
-  attachedSelection = context;
-  renderSelectionAttachment();
-  switchTab("chat");
-  //: **Asking about a passage turns Agent on when it can run** (the owner,
-  //: 2026-10-10: "it put it in the chat but I was on "ask" mode, shouldnt it
-  //: have been auto put on "agent"??"). A passage is usually something to act
-  //: on (rewrite it, file it, link it), which only Agent can do. With no model
-  //: and no Needle, Ask answers about the attached passage from the notes, so
-  //: the mode is left alone rather than set to one that cannot run.
-  const switched = agentModeAvailable() && !$("tools-toggle").checked;
-  if (switched) setChatMode("agent");
-  const input = $("chat-input");
-  if (input) {
-    input.focus();
-    autoGrow(input);
-  }
-  announce(`${context.kind === "reading" ? "Text read from" : "Selection from"} ${context.title} attached to your next message.`);
-  //: One toast, not two: a caller that says its own sentence (the OCR
-  //: workspace) gets `switched` back and adds the mode to it.
-  if (switched && !context.quiet) toast("Agent mode is on, so Atlas can act on what you attached.");
-  return switched;
-}
-
 function clearSelectionAttachment() {
   attachedSelection = null;
   renderSelectionAttachment();
@@ -413,6 +378,7 @@ function attachedNotes() {
 }
 
 function noteLabel(entry, length = 40) {
+  if (entry.is_private) return "Private note"; //: every caller is outside its own row and editor (L-general-464)
   const text = notePreviewText(entry.content).replace(/\s+/g, " ").trim();
   return text.length > length ? `${text.slice(0, length - 1)}…` : text || "(empty note)";
 }
@@ -440,11 +406,11 @@ function flattenNoteMarkdown(md) {
   //: its cells, each row's joined by " · ", and never its rule row: read before
   //: the lines are joined, "Item · Cost · --- · ---" was a card's preview (the owner, 2026-12-13).
   const words = previewBlocks(stripFrontmatter(md)).replace(/^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)/gm, "");
-  //: A picture says its alt only when the note has no words: a titled note read "Gary Gary" and "Girl x.jpg" (2026-12-21).
+  //: A picture says its alt only when the note has no words: a titled note read "Fern Fern" and "Fern x.jpg" (2026-12-21).
   const unpictured = words.replace(/!\[[^\]]{0,300}\]\([^)]{0,500}\)?/g, "");
   return (/\S/.test(unpictured) ? unpictured : words)
     .replace(/!?\[([^\]|]{0,300})[^\]]{0,300}\]\([^)]{0,500}\)?/g, "$1")
-    .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")
+    .replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -459,9 +425,7 @@ function plainText(md) {
 }
 
 //: A toggle that is on says so to a screen reader as well as to the eye: the
-//: `.active` fill and `aria-pressed` move together (uisweep-1011: the
-//: reminders' List and Calendar, Open, All and Done, and Select had the fill
-//: only).
+//: `.active` fill and `aria-pressed` move together (uisweep-1011).
 function setActiveChoice(button, on) {
   button.classList.toggle("active", on);
   button.setAttribute("aria-pressed", on);
@@ -487,7 +451,6 @@ function renderAttachments() {
   box.replaceChildren();
   const notes = attachedNotes();
   box.classList.toggle("hidden", notes.length === 0);
-  $("attach-note").classList.toggle("has-attachments", notes.length > 0);
   for (const entry of notes) {
     box.appendChild(
       notebookCard({ kind: "note", id: entry.id, name: entry.content }, {
@@ -505,8 +468,8 @@ function renderAttachments() {
 
 //: **Which store the picker is showing.** Asked for directly: "I want to be
 //: able to attach not just existing notes to a chat for context, but also
-//: already uploaded files, documents, and images." The paperclip beside this
-//: button uploads something new; this picker is for what the notebook holds.
+//: already uploaded files, documents, and images." Its first row uploads
+//: something new; the rest is what the notebook holds.
 let notePickerSource = "notes";
 
 //: Fetched once per opening (`openNotePicker` empties it) and per source, not
@@ -651,7 +614,8 @@ function notePickerShape(source) {
   }
   return {
     nouns: "notes",
-    label: (entry) => noteLabel(entry, 70),
+    //: Its name alone: the first 70 characters ran the title into the body ("Portugal trip, overview Ten days in May").
+    label: (entry) => noteNamePlain(entry.content, 70) || "(empty note)",
     icon: () => "ph:note",
     //: The category is a dot in its own colour and quiet text (the Library
     //: card's shape, INBOX 467), never a filled badge; `paintCategoryDot` is
@@ -664,7 +628,7 @@ function notePickerShape(source) {
       const when = relativeTime(entry.updated_at || entry.created_at);
       return when ? [cat, ` · ${when}`] : [cat];
     },
-    search: (entry) => `${entry.content} ${(entry.tags || []).join(" ")} ${entry.category}`,
+    search: (entry) => (entry.is_private ? "Private note" : `${entry.content} ${(entry.tags || []).join(" ")} ${entry.category}`),
     isOn: (entry) => attachedNoteIds.includes(entry.id),
     add: (entry) => {
       if (!attachedNoteIds.includes(entry.id)) attachedNoteIds.push(entry.id);
@@ -881,8 +845,8 @@ function chatDockMoreOpen() {
 // the keyboard under it and the transcript over it; the sheet recipe is the
 // phone's dialog. The panel itself moves into the sheet and back on close,
 // never a copy, so its selects, its persona peek and every handler on them
-// are the ones the desktop uses. `dockChatTools` has already moved the model
-// picker and the tool toggles into it at that width.
+// are the ones the desktop uses. `dockChatTools` has already moved the persona
+// pill and the tool toggles into it at that width.
 let chatDockMoreSheetClose = null;
 
 function openChatDockMore() {
@@ -958,9 +922,10 @@ async function sendChatMessage(preset, opts = {}) {
     if (resume) return;
     //: The turn itself is lazy (chat-turn.js, warmed when the box takes focus).
     if (!(await ensureModule("chatTurn"))) return lazyLoadFailed();
+    opts.finishing = {};
     return await chatSendTurn(preset, opts);
   } finally {
-    chatQueue.finishing.delete(opts.finishing);
+    chatQueue.finishing.delete(opts.finishing?.conv);
     chatQueue.next();
   }
 }
@@ -987,6 +952,8 @@ let chatTimerBox = null;
 function releaseChatComposer({ announce = true } = {}) {
   //: Called by every way out of a chat: the page it read is that chat's.
   chatWeb.lastUrl = null;
+  releaseChatComposer.opening = null; // a new chat too is newer than one still being fetched
+  chatQueue.leave?.();
   //: A file staged on the unsent message is that message's, not the next chat's (the hub, 2026-11-22:
   //: switching chats with one staged must discard it and leave no document). It was carried to the
   //: new chat and became a document on that chat's first send. It never reached the server, so
@@ -995,15 +962,17 @@ function releaseChatComposer({ announce = true } = {}) {
     attachedDocuments = attachedDocuments.filter((d) => !d.file);
     renderDocumentAttachments();
   }
+  //: So is what a typed "yes" would answer, and what the status line says (a failure stood red under the next chat).
+  if (window.chatHistoryToSend) Object.assign(chatHistoryToSend, { heldOffer: "", ran: null });
+  const status = $("chat-status");
+  status.textContent = "";
+  status.classList.remove("error");
   if (!chatController || !chatStreaming) return;
   $("chat-messages").removeAttribute("aria-busy"); // this transcript is no longer the one streaming
   const input = $("chat-input");
   input.disabled = false;
   show("chat-send");
   hide("chat-stop");
-  const status = $("chat-status");
-  status.textContent = "";
-  status.classList.remove("error");
   // The timer belongs to the composer, which has just been handed back to a
   // different conversation: leaving it ticking would time this chat's turn
   // against the next chat's empty box.
@@ -1020,12 +989,17 @@ function releaseChatComposer({ announce = true } = {}) {
       `Still answering in “${chatStreaming.title}”: the reply will appear there.`
     );
   }
+  //: What is on screen now is not being answered (`chatQueue.live` keeps the turn): its messages can be edited, deleted
+  //: and asked again, the pill does not say "Still writing", and only coming back takes hold of that turn again.
+  chatStreaming = null;
+  chatController = null;
 }
 
-//: A private chat with messages asks before it is left (chat-private.js).
+//: A private chat with messages asks before it is left; New chat on an empty one only crossfades (chat-private.js).
 function chatLeaveHeld(retry) {
-  if (!chatConv.private || !(chatConv.turns.length || chatStreaming?.conv === chatConv)) return false;
-  chatPrivateLeave(retry);
+  const full = chatConv.turns.length || chatStreaming?.conv === chatConv;
+  if (!chatConv.private || !(full || retry === newChatConversation)) return false;
+  chatPrivateLeave(retry, full);
   return true;
 }
 
@@ -1082,55 +1056,14 @@ function newChatConversation() {
   syncChatPrivate();
 }
 
-// Delete the conversation open in the main pane, saved or not.
-//
-// Saved chats already had a delete (sidebar kebab menu) and deleting a
-// conversation's last turn deletes the conversation with it (deleteChatTurn
-// above). What was missing was the chat you're actually looking at: a
-// brand-new, never-sent pane had no affordance but "+ New", which resets it
-// without saying so. So: nothing saved yet (no id, no turns) just resets
-// silently, there is nothing to lose and nothing to confirm, and anything
-// that made it to the server asks first, the same confirm the sidebar uses.
-async function deleteCurrentChat() {
-  if (chatConv.private || (chatConv.id === null && !chatConv.turns.length)) {
-    newChatConversation();
-    return;
-  }
-  if (!(await confirmDialog("Delete this chat?"))) return;
-  let gone = null;
-  if (chatConv.id !== null) {
-    try {
-      gone = await apiJson(`/conversations/${chatConv.id}`, { method: "DELETE" });
-    } catch {
-      toast(voiceLine("failed", "delete this chat"), true, { action: ["Try again", deleteCurrentChat] });
-      return;
-    }
-  }
-  newChatConversation();
-  loadConversationList();
-  // Document delete already confirms this way; chat delete silently reset
-  // the pane instead, the same success-feedback gap in miniature.
-  if (gone) chatDeleteUndo(gone);
-}
-
 //: A deleted chat comes back with Undo (undo-1005), from all three of its
 //: Deletes: the DELETE answers with the whole row (a chat is one row), and
 //: `POST /conversations/restore` makes it again under its own id, pinned,
 //: archived and dated as it was. `after` repaints the list it was deleted from.
 function chatDeleteUndo(gone, after = () => {}) {
   if (!gone?.restore) return;
-  const row = gone.restore;
-  const remake = async () => {
-    await apiJson("/conversations/restore", { method: "POST", body: JSON.stringify(row) });
-    loadConversationList();
-    after();
-  };
-  offerUndo(`Deleted the chat “${row.title}”`, "Chat deleted.", remake, async () => {
-    await apiJson(`/conversations/${row.id}`, { method: "DELETE" });
-    if (chatConv.id === row.id) newChatConversation();
-    loadConversationList();
-    after();
-  });
+  chatQueue.end?.(gone.restore.id);
+  chatWriteRecord("chatDeletedUndo", gone.restore, chatConv.id === gone.restore.id, after);
 }
 
 //: **Every chat write is on the undo bar** (CHAT_PLAN 8 row 5): the helpers

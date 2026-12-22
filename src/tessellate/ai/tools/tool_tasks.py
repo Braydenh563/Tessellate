@@ -11,11 +11,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import ToolError, ToolSpec, _require_note
+from tessellate.ai.tools.tool_read import _named
 from tessellate.core.database import Entry
 from tessellate.entry import manager, manager_text, task_lines
 from tessellate.repo import reminders as reminder_repo
 
-ACTIONS = ("add", "tick", "untick", "park", "unpark")
+ACTIONS = ("add", "tick", "untick", "park", "unpark", "rename", "delete", "priority")
 #: Notes one list answers, and tasks one note shows; a notebook can hold hundreds of boxes.
 LIST_NOTES = 15
 LIST_TASKS = 40
@@ -79,6 +80,39 @@ def _complete_reminder(session: Session, entry: Entry, words: str) -> None:
     session.commit()
 
 
+def _added(before: str, args: dict) -> tuple[str, str, str]:
+    """The note with the new task, its words and the card's glyph and verb."""
+    under = None
+    if args.get("under"):
+        parent = _match(before, args["under"])
+        under = (parent["line"], parent["text"])
+    words = " ".join(str(args.get("text") or "").split())
+    return task_lines.add(before, words, under), words, "ph:list-plus Added the task"
+
+
+def _rename(before: str, task: dict, args: dict) -> tuple[str, str, str]:
+    after = task_lines.rename(before, task["line"], task["text"], task_lines.shown(str(args.get("text") or "")))
+    said = next(t["text"] for t in task_lines.flat(task_lines.parse(after)) if t["line"] == task["line"])
+    return after, said, "ph:pencil-simple Renamed to"
+
+
+def _changed(action: str, before: str, task: dict, args: dict) -> tuple[str, str, str]:
+    """The note with one task changed, the words it now says and the card's glyph and verb."""
+    line, words = task["line"], task["text"]
+    if action == "rename":
+        return _rename(before, task, args)
+    if action == "delete":
+        return task_lines.remove(before, line, words), words, "ph:trash Deleted"
+    if action == "priority":
+        level = str(args.get("priority") or "").lower()
+        return task_lines.prioritise(before, line, words, level), words, f"ph:flag Set {level} priority on"
+    if action in ("tick", "untick"):
+        icon = "ph:check-square Ticked" if action == "tick" else "ph:square Unticked"
+        return task_lines.tick(before, line, words, action == "tick"), words, icon
+    icon = "ph:moon Parked" if action == "park" else "ph:sun Took out of someday"
+    return task_lines.park(before, line, words, action == "park"), words, icon
+
+
 def _edit_tasks(session: Session, args: dict) -> dict:
     from tessellate.ai.tools.tool_write import _edit_note
 
@@ -91,19 +125,10 @@ def _edit_tasks(session: Session, args: dict) -> dict:
     before = manager_text.readable_content(entry)
     try:
         if action == "add":
-            under = None
-            if args.get("under"):
-                parent = _match(before, args["under"])
-                under = (parent["line"], parent["text"])
-            words = " ".join(str(args.get("text") or "").split())
-            after, said, icon = task_lines.add(before, words, under), words, "ph:list-plus Added the task"
+            after, said, icon = _added(before, args)
         else:
             task = _match(before, args.get("task"))
-            said = task["text"]
-            if action in ("tick", "untick"):
-                after, icon = task_lines.tick(before, task["line"], said, action == "tick"), "ph:check-square Ticked" if action == "tick" else "ph:square Unticked"
-            else:
-                after, icon = task_lines.park(before, task["line"], said, action == "park"), "ph:moon Parked" if action == "park" else "ph:sun Took out of someday"
+            after, said, icon = _changed(action, before, task, args)
     except ValueError as exc:
         raise ToolError(str(exc)) from exc
     except LookupError as exc:
@@ -113,7 +138,7 @@ def _edit_tasks(session: Session, args: dict) -> dict:
     result = _edit_note(session, {"note_id": entry.id, "content": after})
     if action == "tick":
         _complete_reminder(session, entry, said)
-    result.update({"action": action, "task": said, "label": f"{icon} “{said[:60]}” in note #{entry.id}"})
+    result.update({"action": action, "task": said, "label": f"{icon} “{said[:60]}” in {_named(entry)}"})
     return result
 
 
@@ -130,14 +155,15 @@ LIST_TASKS_SPEC = ToolSpec(
 
 EDIT_TASKS_SPEC = ToolSpec(
     "edit_tasks",
-    "Add, tick, untick or park a checklist task in a note. A task is named by its words.",
+    "Add, tick, park, rename, delete or prioritise a checklist task. A task is named by its words.",
     {
         "type": "object",
         "properties": {
             "action": {"type": "string", "enum": list(ACTIONS)},
             "note_id": {"type": "integer"},
-            "task": {"type": "string", "description": "The words of the task (tick, untick, park, unpark)"},
-            "text": {"type": "string", "description": "The new task's words (add)"},
+            "task": {"type": "string", "description": "The words of the task (all but add)"},
+            "text": {"type": "string", "description": "The new words (add, rename)"},
+            "priority": {"type": "string", "enum": ["high", "low", "normal"]},
             "under": {"type": "string", "description": "Words of a task to add under (add)"},
         },
         "required": ["action", "note_id"],

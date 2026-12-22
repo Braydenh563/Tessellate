@@ -4,6 +4,7 @@
         --src "INBOX 1790" --evidence "graph-canvas.js:120 draws every label" "Gate labels by zoom"
     python scripts/ledger.py done L12 "built in abc1234, tests/test_x.py"
     python scripts/ledger.py counts
+    python scripts/ledger.py merge BASE OURS THEIRS   # the git merge driver (.gitattributes, scripts/orient.sh)
 
 New rows get `L-<plan>-<n>` ids so parallel plan sessions never pick the same
 number (INBOX 1784). `done` moves the row to HISTORY.md, "Moved from the
@@ -15,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -100,6 +102,64 @@ def done(rid: str, evidence: str) -> None:
     HISTORY.write_text(hist[:i] + moved + hist[i:], encoding="utf-8")
 
 
+def _split(text: str) -> tuple[list[str], dict[str, str], dict[str, str]]:
+    """The text without its rows (counts zeroed), the rows by id, and the heading each row is under."""
+    frame, found, under, head = [], {}, {}, ""
+    for line in text.split("\n"):
+        m = ROW.match(line)
+        if m:
+            if m.group(1) in found:
+                raise ValueError(f"{m.group(1)} is there twice")
+            found[m.group(1)], under[m.group(1)] = line, head
+            continue
+        head = line if line.startswith("## ") else head
+        c = COUNT.match(line)
+        frame.append(f"| {c.group(1)} |" if c else line)
+    return frame, found, under
+
+
+def merged(base: str, ours: str, theirs: str) -> str:
+    """The three-way merge by row id. Raises ValueError where a person has to choose: the same row changed in two ways,
+    one new id used for two rows, or the text around the rows changed on both sides."""
+    (bf, b, b_under), (of, o, _), (tf, t, t_under) = _split(base), _split(ours), _split(theirs)
+    if tf not in (bf, of):
+        if of != bf:
+            raise ValueError("the text around the rows changed on both sides")
+        return merged(base, theirs, ours)
+    clash = [r for r in {*o, *t} if len({b.get(r), o.get(r), t.get(r)}) == 3 or (r not in b and r in o and r in t and o[r] != t[r])]
+    if clash:
+        raise ValueError(f"changed on both sides: {', '.join(sorted(clash))}")
+    # A row theirs changed, moved or closed leaves; what is left of it goes back in where theirs has it.
+    moved = {r for r in b if r in o and (t.get(r) != b[r] or t_under[r] != b_under[r])}
+    out = [ln for ln in ours.split("\n") if not (m := ROW.match(ln)) or m.group(1) not in moved]
+    here = {r for r in o if r not in moved}
+    before = ""
+    for line in theirs.split("\n"):
+        m = ROW.match(line)
+        if m and m.group(1) not in here and (m.group(1) not in b or m.group(1) in moved):
+            at = next((i for i, ln in enumerate(out) if before and ln.startswith(before)), None)
+            if at is None:
+                raise ValueError(f"no place for {m.group(1)}")
+            out.insert(at + 1, line)
+            here.add(m.group(1))
+        if m and m.group(1) in here:
+            before = line[: m.end()]
+        elif line.startswith("## "):
+            before = line
+    return recount("\n".join(out))
+
+
+def merge(base: str, ours: str, theirs: str) -> int:
+    """git's merge driver: the result goes into `ours`; 1 leaves the usual conflict markers for a person."""
+    try:
+        text = merged(*(Path(f).read_text(encoding="utf-8") for f in (base, ours, theirs)))
+    except ValueError as why:
+        print(f"LEDGER.md: {why}", file=sys.stderr)
+        return 1 if subprocess.run(["git", "merge-file", "-L", "ours", "-L", "base", "-L", "theirs", ours, base, theirs], check=False).returncode else 0
+    Path(ours).write_text(text, encoding="utf-8")
+    return 0
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -114,11 +174,16 @@ def main() -> None:
     d.add_argument("id")
     d.add_argument("evidence")
     sub.add_parser("counts")
+    g = sub.add_parser("merge")
+    for side in ("base", "ours", "theirs"):
+        g.add_argument(side)
     args = ap.parse_args()
     if args.cmd == "add":
         print(add(args))
     elif args.cmd == "done":
         done(args.id, args.evidence)
+    elif args.cmd == "merge":
+        sys.exit(merge(args.base, args.ours, args.theirs))
     else:
         LEDGER.write_text(recount(LEDGER.read_text(encoding="utf-8")), encoding="utf-8")
         for p, v in table(LEDGER.read_text(encoding="utf-8")).items():

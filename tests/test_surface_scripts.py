@@ -275,3 +275,22 @@ def test_a_tab_page_goes_into_the_page_in_slices_and_a_press_finishes_it_with_it
     assert r["moved"] is False and r["holds"] is True, "a zero budget moves nothing; the ids still count as the surface's"
     assert r["built"] is True and r["placed"] == [None], "a press moves what is left in one append (the rest fragment)"
     assert r["log"] == ["stamp notes", "help notes", "hook 1", "hook 2"], "the hooks run at the build, none left late"
+
+
+def test_a_tab_pages_hook_wires_no_control_that_is_already_in_the_page():
+    """L-general-1894, dashstay: #dash-edit is on the Dashboard, in the page from boot, and its listener sat in
+    onSurface("notes"), so a press before Notes was built did nothing. Source text, as the fault is where the
+    listener is added: a tab page's hooks wire that page's own controls only."""
+    page = re.sub(r'<(script|template)[^>]*data-surface="[^"]+"[^>]*>.*?</\1>', "", RAW, flags=re.S)
+    static = set(re.findall(r'\sid="([^"]+)"', page))
+    wired = re.compile(r'\$\("([\w-]+)"\)\??\.addEventListener')
+    found = []
+    for path in sorted((FRONTEND / "js").glob("*.js")):
+        text = path.read_text(encoding="utf-8")
+        for hook in re.finditer(r'^( *)onSurface\("(?:notes|chat|reminders|timeline|graph|documents)", (.*)$', text, re.M):
+            body = hook[2]
+            if body.endswith("{"):
+                end = re.compile(rf"^{hook[1]}\}}.*\);", re.M).search(text, hook.end())
+                body = text[hook.end() : end.start()]
+            found += [f"{path.name}: #{name}" for name in wired.findall(body) if name in static]
+    assert not found, found

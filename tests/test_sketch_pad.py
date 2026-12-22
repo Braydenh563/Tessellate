@@ -46,6 +46,7 @@ def _geometry(expr: str):
         "global.onViewportResize = () => {};"  # prefs.js's resize phase, L-ui-modernisation-401
         "global.document = { addEventListener() {} };"
         f"require({json.dumps(str(INK))});"  # the arithmetic is its own file since 2026-12-22
+        f"require({json.dumps(str(PAGE))});"
         f"require({json.dumps(str(PAD))});"
         "const g = window.SketchPad._geometry;"
         f"process.stdout.write(JSON.stringify({expr}));"
@@ -229,3 +230,12 @@ def test_the_paper_picker_is_a_field_that_is_seen():
     css = PAD_CSS.read_text(encoding="utf-8")
     field = re.search(r'(?m)^\.sp-any input\[type="color"\] \{([^}]*)\}', css).group(1)
     assert "display: none" not in field and "opacity" not in field and "width: 1.75rem" in field
+
+
+@needs_node
+def test_the_page_stands_the_way_the_room_does():
+    """Audit b3: a phone got a 960 by 600 page, a strip across the middle of its screen."""
+    assert _geometry("window.SketchParts.pages.pageFor(374, 560)") == [600, 960]
+    assert _geometry("window.SketchParts.pages.pageFor(1100, 700)") == [960, 600]
+    #: Near square keeps the wide page.
+    assert _geometry("window.SketchParts.pages.pageFor(600, 640)") == [960, 600]

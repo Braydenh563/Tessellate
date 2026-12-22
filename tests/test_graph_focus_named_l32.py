@@ -9,10 +9,10 @@ from __future__ import annotations
 from pathlib import Path
 
 from tests._app_js import index_html_text
-from tests._js_scope import canvas_text
+from tests._js_scope import canvas_text, unwrapped
 
 _JS_DIR = Path(__file__).resolve().parents[1] / "frontend" / "js"
-JS = "\n".join((_JS_DIR / name).read_text(encoding="utf-8") for name in ("graph.js", "graph-render.js", "graph-popup-more.js", "navigation.js"))
+JS = "\n".join(unwrapped((_JS_DIR / name).read_text(encoding="utf-8")) for name in ("graph.js", "graph-render.js", "graph-popup-more.js", "navigation.js"))
 CANVAS = canvas_text()
 HTML = index_html_text()
 

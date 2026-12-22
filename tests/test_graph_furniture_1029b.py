@@ -46,10 +46,11 @@ def _run(script: str):
     return json.loads(run.stdout)
 
 
-def test_the_legend_wraps_to_two_rows_and_scrolls_past_them() -> None:
+def test_the_legend_is_one_row_that_folds_the_rest() -> None:
+    """Two rows that scrolled until 2026-12-22 (the owner: "my graph looks really busy again", 12 categories and
+    5 keys in two full rows): one row now, the rest behind "N more" (`gcLegendFold`)."""
     rule = re.search(r"\.graph-legend-row #graph-legend \{(.*?)\}", LAZY, re.S).group(1)
-    assert "flex-wrap: wrap" in rule and "overflow-y: auto" in rule and "max-height: calc(2 * max(var(--control-h-lg), var(--target-min)) + 0.4rem)" in rule
-    assert "overflow-x: hidden" in rule
+    assert "flex-wrap: wrap" in rule and "overflow: hidden" in rule and "max-height: max(var(--control-h-lg), var(--target-min))" in rule
     assert not re.search(r"^#graph-legend \{[^}]*nowrap", BOOT_CSS, re.M | re.S), "the one-row rule is gone from boot CSS"
 
 
@@ -75,7 +76,10 @@ def test_a_link_kind_row_is_drawn_only_when_there_is_a_kind_to_filter() -> None:
     assert out["typed"] == ["cites", "untyped"], "the biggest kind first, and No kind stays once there is a kind to tell it from"
     body = _function(CANVAS, "gcRenderFilterChips")
     assert "gcLinkKindRows(data.edges, graphHiddenLinkKinds)" in body
-    assert "No link has a kind yet." in body
+    # With nothing to filter the row and its heading are not drawn at all (it was
+    # a heading over the sentence "No link has a kind yet.").
+    assert 'for (const part of [row, row.previousElementSibling]) part.classList.toggle("hidden", !row.childElementCount);' in body
+    assert "No link has a kind yet." not in body
 
 
 def test_the_help_panel_is_short_lines_that_fit_without_scrolling() -> None:

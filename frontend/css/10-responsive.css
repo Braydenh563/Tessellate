@@ -574,6 +574,10 @@
   #top-bar .header-cluster > .menu-wrap > button {
     min-height: var(--target-min);
   }
+  /* The Timeline table's rows were 41.6px under a finger. */
+  .timeline-row > td {
+    height: var(--target-min);
+  }
 }
 
 /* Ask below 600px (INBOX 1843, L228); its answer head and records row are in ask-compose-lazy.css. */
@@ -633,7 +637,6 @@
 #learned-run-note:not(:empty),
 #learned-list:not(:empty),
 #prefs-unsaved:not(.hidden),
-#template-cancel,
 .task-log-lines,
 .log-error-badge,
 .dash-wordmark {

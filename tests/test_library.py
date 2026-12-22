@@ -88,6 +88,16 @@ def test_the_overview_agrees_with_the_grid_beneath_it(client, session):
     assert overview["words"] == 5  # 3 + 2, the two documents' own word counts
 
 
+def test_a_document_has_one_word_count_in_both_lists(client, session):
+    """A checklist read "7 words" on All and "2 words" on Documents (2026-12-22): one counted the marks."""
+    session.add(Document(title="Packing", content="# Packing\n\n- [ ] Passport\n- [x] Charger"))
+    session.commit()
+
+    card = _of_kind(client.get("/library").json(), "document")[0]
+    row = next(d for d in client.get("/documents").json() if d["title"] == "Packing")
+    assert card["size"] == row["words"]
+
+
 def test_a_private_note_is_counted_but_never_quoted(client, session):
     """Hiding it entirely would make the Library disagree with the notebook's
     own total; showing its text would defeat the encryption it is behind. So
@@ -207,6 +217,7 @@ def test_a_private_note_keeps_its_attachments_out_of_the_library(client, session
     """The Library is a browsing surface over everything you made, which makes
     it exactly the place a private note's contents would otherwise turn up in
     plain sight: as a filename and a preview of the note's own text."""
+    vault.set_key(crypto.new_dek())  # a private note's file name is sealed: it is stored with the key held
     entry = Entry(content="the private one")
     entry.is_private = True
     session.add(entry)

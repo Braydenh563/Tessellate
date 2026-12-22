@@ -237,6 +237,19 @@ _RULES: list[tuple[str, object]] = [
 ]
 
 _COMPILED = [(re.compile(pattern, re.IGNORECASE), resolve) for pattern, resolve in _RULES]
+#: The same patterns as written (all lower case), to scan lower-cased text with: ignoring case cost more than twice
+#: as long on a long note (L-general-2320, 0.44 s of 450,000 characters).
+_SCAN = {pattern: re.compile(pattern) for pattern, _ in _RULES}
+
+
+def _matches(pattern: re.Pattern, text: str, lowered: str | None):
+    """`pattern.finditer(text)`, found in `lowered` and read from `text` where it can be (same length, so same places)."""
+    if lowered is None:
+        yield from pattern.finditer(text)
+        return
+    for found in _SCAN[pattern.pattern].finditer(lowered):
+        if match := pattern.match(text, found.start()):
+            yield match
 
 
 def _offset(match: re.Match, today: date, forward: bool):
@@ -310,13 +323,14 @@ _CLOCK_BEFORE = lazy_compile(
 )
 
 
-def _hour24(hour: int, meridiem: str, evening: bool) -> int:
-    """The 24-hour hour a clock hour means with its am or pm, or without one."""
+def _hour24(hour: int, meridiem: str, evening: bool, written: bool = False) -> int:
+    """The 24-hour hour a clock hour means with its am or pm, or without one; `written` for one that is 24-hour as
+    it stands, with its zero ("05:30")."""
     if meridiem == "am":
         return 0 if hour == 12 else hour
     if meridiem == "pm":
         return hour if hour == 12 else hour + 12
-    if 1 <= hour <= 11 and (evening or hour <= 6):
+    if 1 <= hour <= 11 and (evening or (hour <= 6 and not written)):
         # The rule `ai/when` writes down: a bare 1 to 6 is afternoon, 7 to 11
         # morning, unless the phrase says evening or tonight.
         return hour + 12
@@ -337,7 +351,7 @@ def _clock(found: re.Match, evening: bool) -> time | None:
         return None  # a bare number with nothing saying it is a time
     if hour > 23 or minute > 59 or (meridiem and not 1 <= hour <= 12):
         return None
-    return time(_hour24(hour, meridiem, evening), minute)
+    return time(_hour24(hour, meridiem, evening, found.group("h").startswith("0")), minute)
 
 def _with_clock(text: str, span: tuple[int, int], mention: Mention) -> tuple[tuple[int, int], Mention]:
     """The mention widened to a clock said right after or right before it."""
@@ -367,12 +381,16 @@ def find(text: str, now: datetime | date) -> list[Mention]:
     so "the day after tomorrow" is never also counted as "tomorrow".
     """
     today = now.date() if isinstance(now, datetime) else now
-    claimed: list[tuple[int, int]] = []
+    claimed = bytearray(len(text or ""))  # one mark a character: a list of spans was walked for every phrase, quadratic on a long log
     found: list[tuple[int, Mention]] = []
+    text = text or ""
+    lowered = text.lower()
+    if len(lowered) != len(text):  # "İ" lowers to two characters: the places would not match
+        lowered = None
     for pattern, resolve in _COMPILED:
-        for match in pattern.finditer(text or ""):
+        for match in _matches(pattern, text, lowered):
             span = match.span()
-            if any(span[0] < end and start < span[1] for start, end in claimed):
+            if claimed.find(1, *span) >= 0:
                 continue
             try:
                 answer = resolve(match, today)
@@ -381,8 +399,8 @@ def find(text: str, now: datetime | date) -> list[Mention]:
             if answer is None:
                 continue
             at, precision, *last = answer
-            span, mention = _with_clock(text or "", span, Mention(match.group(0), at, precision, until=last[0] if last else None))
-            claimed.append(span)
+            span, mention = _with_clock(text, span, Mention(match.group(0), at, precision, until=last[0] if last else None))
+            claimed[slice(*span)] = b"\1" * (span[1] - span[0])
             found.append((span[0], mention))
     found.sort(key=lambda pair: pair[0])
     return [mention for _, mention in found[:MAX_MENTIONS]]

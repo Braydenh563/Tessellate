@@ -198,7 +198,7 @@
         title: reminder.text,
         detail: `Due ${relativeTime(reminder.due_at)}`,
         key: reminderNoticeKey(reminder),
-        action: { tab: "reminders" },
+        action: { open: "reminder", id: reminder.id },
         reminderId: reminder.id,
         reminderDue: reminder.due_at,
       });
@@ -305,10 +305,10 @@
       const readToggle = document.createElement("button");
       readToggle.type = "button";
       readToggle.className = "ghost small icon-only notif-read-toggle";
-      readToggle.setAttribute("aria-pressed", String(unread));
       readToggle.title = unread ? "Mark as read" : "Mark as unread";
       readToggle.setAttribute("aria-label", readToggle.title);
-      setLabel(readToggle, unread ? "ph:circle" : "ph:check-circle");
+      //: What the press does: the dot and the weight already say what the row is.
+      setLabel(readToggle, unread ? "ph:check" : "ph:envelope-simple");
       readToggle.addEventListener("click", (event) => {
         event.stopPropagation();
         // Reported: "the individual mark as complete buttons don't work". A

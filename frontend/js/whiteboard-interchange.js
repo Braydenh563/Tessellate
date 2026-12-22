@@ -751,7 +751,7 @@
   }
 
   function wbCardTitleForExport(node) {
-    const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === node.entry_id);
+    const entry = wbBoardNote((typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === node.entry_id));
     return entry ? noteNamePlain(entry.content).slice(0, 80) : `Note ${node.entry_id}`;
   }
 
@@ -1088,6 +1088,7 @@
       if (settled) {
         state = await apiJson(`/whiteboard/boards/${id}/thumbnail/state`);
         if (state.stored === state.fp) return void (wbThumbState.drawn = rows);
+        await wbExportPaint.warm(container);
         if (container.offsetParent === null || String(wbThumbBoardId()) !== String(id)) return;
       }
       built = wbBuildExportSvg("board");

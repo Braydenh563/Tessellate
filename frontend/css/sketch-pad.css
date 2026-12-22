@@ -104,7 +104,7 @@
   cursor: pointer;
   transition: background-color var(--ui-fast) var(--ease-out);
 }
-.sp-root .sp-btn:hover {
+.sp-root .sp-btn:is(:hover, :focus-visible) {
   background: var(--ghost-btn-bg);
   color: var(--ink);
 }
@@ -214,7 +214,7 @@
   font-weight: 500;
   cursor: pointer;
 }
-.sp-root .sp-well:hover {
+.sp-root .sp-well:is(:hover, :focus-visible) {
   background: var(--ghost-btn-bg);
   color: var(--ink);
 }
@@ -276,18 +276,21 @@
   cursor: pointer;
 }
 /* The one that is on: ringed, and ticked, so it is not told by hue alone. */
-.sp-swatch > .sp-dot > :is(i, svg) {
+.sp-swatch > .sp-dot > i,
+.sp-swatch > .sp-dot > svg {
   color: white;
   font-size: var(--text-sm);
   visibility: hidden;
 }
-.sp-swatch > .sp-dot-light > :is(i, svg) {
+.sp-swatch > .sp-dot-light > i,
+.sp-swatch > .sp-dot-light > svg {
   color: black;
 }
-.sp-swatch.active > .sp-dot > :is(i, svg) {
+.sp-swatch.active > .sp-dot > i,
+.sp-swatch.active > .sp-dot > svg {
   visibility: visible;
 }
-.sp-swatch:hover > .sp-dot {
+.sp-swatch:is(:hover, :focus-visible) > .sp-dot {
   outline: 2px solid var(--control-edge);
   outline-offset: 2px;
 }
@@ -338,7 +341,7 @@
 .sp-root .sp-place:is(:hover, :focus-within) .sp-unpick {
   visibility: visible;
 }
-.sp-root .sp-unpick:hover {
+.sp-root .sp-unpick:is(:hover, :focus-visible) {
   color: var(--ink);
 }
 @media (pointer: coarse) {
@@ -484,7 +487,7 @@
   font-weight: 500;
   cursor: pointer;
 }
-.sp-root .sp-choice:hover {
+.sp-root .sp-choice:is(:hover, :focus-visible) {
   background: var(--ghost-btn-bg);
 }
 .sp-root .sp-choice.active {
@@ -796,7 +799,7 @@
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
-.sp-root .sp-zoom-value:hover {
+.sp-root .sp-zoom-value:is(:hover, :focus-visible) {
   background: var(--ghost-btn-bg);
 }
 
@@ -901,7 +904,9 @@
   display: grid;
   grid-template-columns: 1fr auto;
 }
-.sp-fold .sp-style > :not(.sp-modes, .sp-swap) {
+.sp-fold .sp-style > .sp-palette,
+.sp-fold .sp-style > .sp-yours,
+.sp-fold .sp-style > .sp-size {
   grid-column: 1 / -1;
 }
 .sp-fold .sp-size {
@@ -961,7 +966,8 @@
   .sp-root .sp-caption {
     flex: 1 1 0;
   }
-  .sp-root :is(.sp-download, .sp-page-btn) {
+  .sp-root .sp-download,
+  .sp-root .sp-page-btn {
     width: var(--control-h);
     padding: 0;
   }

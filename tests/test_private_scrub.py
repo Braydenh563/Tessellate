@@ -16,8 +16,9 @@ import sqlite3
 import zipfile
 
 import pytest
+from sqlalchemy import text
 
-from tessellate.core import backup as backup_module
+from tessellate.core import backup as backup_module, backup_tidy
 from tessellate.core import deps, vault
 from tessellate.entry import manager_private
 
@@ -103,3 +104,147 @@ def test_a_backup_strips_what_an_older_version_left_behind(client, session):
     with backup_module.readable(backup) as plain, sqlite3.connect(plain) as db:
         assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert db.execute("SELECT count(*) FROM entries_fts WHERE entries_fts MATCH 'bread'").fetchone()[0] == 12
+
+
+def _numbered_leaks(raw: bytes, private: range) -> list[int]:
+    return [n for n in private if f"secretword{n}zq".encode() in raw]
+
+
+def _sixty_notes(client) -> list[int]:
+    return [
+        client.post(
+            "/entries",
+            json={"content": f"Note {n} about secretword{n}zq and the allotment shed, beans and compost heap {n}."},
+        ).json()["id"]
+        for n in range(60)
+    ]
+
+
+def test_every_connection_zeroes_what_it_frees():
+    with deps.get_db().engine.connect() as connection:
+        assert connection.exec_driver_sql("PRAGMA secure_delete").scalar() == 1
+
+
+def test_sealing_many_notes_leaves_no_page_of_their_text(client):
+    """Leaf pages freed long before the seal (a split, a filing update) kept
+    the text: only the sealing connection zeroed what it freed."""
+    ids = _sixty_notes(client)
+    for entry_id in ids[::3]:
+        sealed = client.post(f"/entries/{entry_id}/privacy", json={"private": True})
+        assert sealed.status_code == 200
+    assert _numbered_leaks(_database_bytes(), range(0, 60, 3)) == []
+
+
+def _old_leftovers() -> None:
+    """What an earlier version left: text on pages it freed without zeroing."""
+    with sqlite3.connect(deps.get_config().data_dir / "tessellate.db") as db:
+        db.execute("PRAGMA secure_delete=OFF")
+        db.execute("PRAGMA application_id=0")
+        db.execute("CREATE TABLE scratch (words TEXT)")
+        db.executemany("INSERT INTO scratch VALUES (?)", [(f"quokkatown {n} " * 200,) for n in range(40)])
+        db.commit()
+        db.execute("DROP TABLE scratch")
+        db.commit()
+        db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+
+
+def test_an_older_notebook_is_rewritten_once(app_state):
+    from tessellate.api import app as app_module
+
+    deps.get_db()
+    _old_leftovers()
+    assert b"quokkatown" in _database_bytes()
+    app_module._startup_maintenance()
+    assert b"quokkatown" not in _database_bytes()
+    #: Once: the file is marked, and the next start leaves it alone.
+    assert backup_tidy.rewrite_old_pages(deps.get_db().engine) is False
+
+
+# --- the one rewrite, on a big notebook or a full disk (review 2026-12-22) ----
+
+
+def _watch(engine, at_vacuum):
+    from sqlalchemy import event
+
+    def before(conn, cursor, statement, parameters, context, executemany):
+        if statement == "VACUUM":
+            at_vacuum(cursor)
+
+    event.listen(engine, "before_cursor_execute", before)
+
+
+def test_the_rewrite_spills_to_disk_and_puts_the_setting_back(app_state):
+    engine = deps.get_db().engine
+    seen = []
+    _watch(engine, lambda cursor: seen.append(cursor.connection.execute("PRAGMA temp_store").fetchone()[0]))
+    assert backup_tidy.rewrite_old_pages(engine) is True
+    assert seen == [1], "VACUUM held the whole database in memory"
+    with engine.connect() as connection:
+        assert connection.exec_driver_sql("PRAGMA temp_store").scalar() == 2
+
+
+def test_a_full_disk_skips_the_rewrite_and_says_so(app_state, monkeypatch, caplog):
+    import shutil
+
+    engine = deps.get_db().engine
+    monkeypatch.setattr(shutil, "disk_usage", lambda path: shutil._ntuple_diskusage(10, 10, 0))
+    assert backup_tidy.rewrite_old_pages(engine) is False
+    assert "free" in caplog.text
+    monkeypatch.undo()
+    assert backup_tidy.rewrite_old_pages(engine) is True
+
+
+def test_a_rewrite_that_failed_is_not_tried_again_at_the_next_start(app_state):
+    engine = deps.get_db().engine
+    tries = []
+
+    def fail(cursor):
+        tries.append(1)
+        raise sqlite3.OperationalError("database or disk is full")
+
+    _watch(engine, fail)
+    with pytest.raises(Exception, match="disk is full"):
+        backup_tidy.rewrite_old_pages(engine)
+    assert backup_tidy.rewrite_old_pages(engine) is False
+    assert len(tries) == 1
+
+
+def test_deleting_from_the_index_is_itself_enough(client, monkeypatch):
+    """FTS5 `secure-delete` takes a row's words out as it is deleted, so nothing
+    rests on the merge afterwards finding every segment (review 2026-12-22)."""
+    monkeypatch.setattr(backup_module, "optimize_fts", lambda connection: None)
+    entry_id = _with_neighbours(client)
+    client.post(f"/entries/{entry_id}/privacy", json={"private": True})
+    assert _leaks(_database_bytes()) == []
+
+
+def test_an_older_notebooks_index_is_emptied_and_filled_once(client, session):
+    _with_neighbours(client)
+    for table in ("search_index", "entries_fts"):
+        session.execute(text(f"INSERT INTO {table}({table}, rank) VALUES('secure-delete', 0)"))
+    session.execute(text("PRAGMA application_id = 0x54455331"))  # rewritten, but before this
+    session.commit()
+    before = session.execute(text("SELECT count(*) FROM search_index WHERE search_index MATCH 'bread'")).scalar()
+    session.commit()
+    engine = deps.get_db().engine
+    assert backup_tidy.rewrite_old_pages(engine) is True
+    for table in ("search_index", "entries_fts"):
+        found = session.execute(text(f"SELECT v FROM {table}_config WHERE k = 'secure-delete'")).scalar()
+        assert found == 1, table
+    assert session.execute(text("SELECT count(*) FROM search_index WHERE search_index MATCH 'bread'")).scalar() == before == 12
+    assert session.execute(text("SELECT count(*) FROM entries_fts WHERE entries_fts MATCH 'bread'")).scalar() == 12
+    assert backup_tidy.rewrite_old_pages(engine) is False
+
+
+@pytest.mark.parametrize("trouble, remembered", [("database is locked", False), ("database or disk is full", True), ("disk I/O error", True)])
+def test_only_a_disk_problem_puts_the_rewrite_off_a_week(client, session, monkeypatch, trouble, remembered):
+    session.execute(text("PRAGMA application_id = 0"))
+    session.commit()
+
+    def fail(connection):
+        raise sqlite3.OperationalError(trouble)
+
+    monkeypatch.setattr(backup_module, "optimize_fts", fail)
+    with pytest.raises(sqlite3.OperationalError):
+        backup_tidy.rewrite_old_pages(deps.get_db().engine)
+    assert (deps.get_config().data_dir / "rewrite-failed").exists() is remembered

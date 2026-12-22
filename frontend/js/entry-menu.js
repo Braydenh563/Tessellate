@@ -463,7 +463,7 @@
           tags: entry.tags || full.tags || [],
         }),
       });
-      await loadEntries();
+      await refreshEntries([copy.id]);
       pushEntryCreateUndo(copy, "Duplicated a note");
       // Open the new note in edit mode straight away.
       if (copy && copy.id) {
@@ -573,6 +573,7 @@
       pushUndo(makingPrivate ? "Made a note private" : "Made a note readable", setPrivacy(!makingPrivate), setPrivacy(makingPrivate));
       toast(makingPrivate ? "Note encrypted." : "Note is readable again.");
       await refreshEntries([entry.id]);
+      if (makingPrivate) await offerFreshBackup(entry.created_at);
     } catch (error) {
       toast(error.message, true);
     }

@@ -7,7 +7,7 @@ from tests._app_js import frontend_text
 
 def test_the_lightbox_offers_add_to_the_image_library_for_a_private_picture() -> None:
     text = frontend_text("lightbox-read.js")
-    assert "item.private ? lightboxPrivateMenu(item, lb)" in text
+    assert "item.private ? lightboxPrivateMenu(item)" in text
     assert "Add to the image library" in text
     assert "/library`, { method: on ? \"POST\" : \"DELETE\" }" in text
 

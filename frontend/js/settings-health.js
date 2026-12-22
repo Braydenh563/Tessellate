@@ -13,7 +13,8 @@
     const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
     const row = make("div", { className: "setting-row setting-row-stack" });
     const label = make("div", { className: "setting-label" });
-    label.append(make("span", { textContent: "Speed" }), make("small", { className: "muted", textContent: "This notebook against the times the app is held to." }));
+    const name = make("span", { textContent: "Speed" });
+    label.append(name, make("small", { className: "muted", textContent: "This notebook against the times the app is held to." }));
     const control = make("span", { className: "setting-control row" });
     const run = make("button", { type: "button", id: "health-speed-run", className: "ghost small", textContent: "Check now" });
     const line = make("span", { id: "health-speed", className: "muted", textContent: "Not checked yet" });
@@ -37,7 +38,8 @@
       make("p", { textContent: "Six moments the app is held to: first paint, first click, the notes list, a search, opening a board and opening a document. Each limit is half again the time measured on a test notebook of 500 notes." }),
       make("p", { textContent: "Check now times the server's part of each against this notebook, and this page's own first paint. Nothing leaves this computer." }),
     );
-    control.append(run, line, help);
+    name.append(" ", help);
+    control.append(line, run);
     row.append(label, control, list, body);
     after.after(row);
     initHelpToggles(row);
@@ -159,24 +161,25 @@
     //: Each kind counted as the rest of the app counts it: notes are the
     //: dashboard's notes (no boards, no drafts), and boards and drafts are
     //: named rather than folded in (it read "96 notes" beside a dashboard's 44).
-    //: A kind with none is left out, and "1 draft" is singular.
-    const parts = [nounCount(c.notes ?? c.entries ?? 0, "note", "notes")];
-    if (c.drafts) parts.push(nounCount(c.drafts, "draft", "drafts"));
-    if (c.boards) parts.push(nounCount(c.boards, "board or map", "boards and maps"));
-    parts.push(nounCount(c.documents ?? 0, "document", "documents"));
-    if (c.media) parts.push(nounCount(c.media, "file", "files"));
-    if (c.attachments) parts.push(nounCount(c.attachments, "attachment", "attachments"));
-    parts.push(nounCount(c.reminders ?? 0, "reminder", "reminders"));
-    counts.textContent = parts.join(" · ");
+    //: A kind with none is left out, and "1 draft" is singular. One tile each
+    //: (the owner: "could this be shown better in cards??").
+    const tiles = [[c.notes ?? c.entries ?? 0, "note", "notes"]];
+    if (c.drafts) tiles.push([c.drafts, "draft", "drafts"]);
+    if (c.boards) tiles.push([c.boards, "board or map", "boards and maps"]);
+    tiles.push([c.documents ?? 0, "document", "documents"]);
+    if (c.media) tiles.push([c.media, "file", "files"]);
+    if (c.attachments) tiles.push([c.attachments, "attachment", "attachments"]);
+    tiles.push([c.reminders ?? 0, "reminder", "reminders"]);
+    ensureModule("statistics").then(() => counts.replaceChildren(statsCard.tiles(tiles)));
     //: Rule 14 (WORLD_CLASS_PLAN 28.1): each field present and dated.
     const trust = health.trust || {};
     const when = (iso) => (iso ? `${relativeTime(iso)} (${whenText(iso)})` : "");
     const asOf = ` as of ${new Date(trust.checked_at || Date.now()).toLocaleTimeString(undefined, clockOptions())}`;
     $("health-checked").textContent = `Checked${asOf}.`;
     const backup = trust.last_backup || {};
-    $("health-last-backup").textContent = backup.at ? `${when(backup.at)} · ${backup.name}` : `No backup yet${asOf}`;
+    $("health-last-backup").textContent = backup.at ? `${when(backup.at)} · ${backup.name}` : "No backup yet";
     //: A first count cut short (the folder is large) says "or more"; the next check has the whole.
-    $("health-data-dir").textContent = `${formatFileSize(trust.data_dir_bytes) || "0 B"}${trust.data_dir_bytes_partial ? " or more" : ""}${asOf}`;
+    $("health-data-dir").textContent = `${formatFileSize(trust.data_dir_bytes) || "0 B"}${trust.data_dir_bytes_partial ? " or more" : ""}`;
     paintIntegrity(trust.integrity);
     //: The data folder's check (INBOX 1573, core/selfcheck.py): what the start
     //: made again or kept aside, and each note whose attached file is gone, a
@@ -210,8 +213,8 @@
       );
       const control = make("span", { className: "setting-control row" });
       control.append(
-        make("button", { type: "button", id: "health-selfcheck-run", className: "ghost small", textContent: "Check and repair" }),
         make("span", { id: "health-selfcheck", className: "muted", textContent: "Not checked yet" }),
+        make("button", { type: "button", id: "health-selfcheck-run", className: "ghost small", textContent: "Check and repair" }),
       );
       row.append(label, body, control, make("ul", { id: "health-missing", className: "muted health-missing hidden" }));
       after.after(row);
@@ -270,9 +273,9 @@
       };
     }
     const running = trust.running || health.jobs?.running || [];
-    jobs.textContent = (running.length ? running.map((job) => job.label).join(", ") : "Nothing running") + asOf;
+    jobs.textContent = (running.length ? running.map((job) => job.label).join(", ") : "Nothing running");
     const last = trust.last_error || {};
-    lastError.textContent = last.at ? `${when(last.at)} · ${last.line}` : `None recorded${asOf}`;
+    lastError.textContent = last.at ? `${when(last.at)} · ${last.line}` : "None recorded";
     // PLAN B9's p50/p95, per task kind (BACKLOG §116.1 item 2). Seconds with one
     // decimal, because a caption takes 3.2s and a re-index 40s, and "3210 ms" is a number nobody reads at a glance.
     //: What the search engine has to work with. Its own route says the Settings
@@ -286,16 +289,32 @@
       const stats = await apiJson("/search/stats", { silent: true }).catch(() => null);
       if (!stats) search.textContent = ", ";
       else {
-        const kinds = Object.entries(stats.index || {})
-          .filter(([, n]) => n > 0)
-          .map(([kind, n]) => `${n} ${kind}${n === 1 ? "" : "s"}`);
-        const vectors = stats.vectors
-          ? `${stats.vectors} vectors${stats.vectors_warm ? "" : " (not loaded yet)"}`
-          : "no vectors yet, keyword search only";
-        search.textContent = `${kinds.length ? kinds.join(" \u00b7 ") : "nothing indexed yet"} \u00b7 ${vectors}`;
+        await ensureModule("statistics");
+        search.replaceChildren(statsCard.tiles(healthSearchTiles(stats)));
+        $("health-search-state").textContent = healthMeaningLine(stats);
       }
     }
     renderLatencyAndBudgets(latency, health);
+  }
+
+  // What the search can see, a tile a kind, the most first. The meaning half is
+  // the line under the name: as a last tile it held three lines and stood alone.
+  const HEALTH_KIND_MANY = { study: "study cards", code: "code files", chat: "chats", bookmark: "bookmarks" };
+  function healthSearchTiles(stats) {
+    const tiles = Object.entries(stats.index || {})
+      .filter(([, n]) => n > 0)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([kind, n]) => {
+        const many = HEALTH_KIND_MANY[kind] || `${kind}s`;
+        return [n, many.slice(0, -1), many];
+      });
+    return tiles.length ? tiles : [[0, "item indexed", "items indexed"]];
+  }
+
+  function healthMeaningLine(stats) {
+    if (!stats.vectors) return "By words only: nothing is ready for search by meaning yet.";
+    const ready = `${nounCount(stats.vectors, "item")} ready for search by meaning`;
+    return stats.vectors_warm ? `${ready}.` : `${ready}, loaded on the first search.`;
   }
 
   // The jobs' typical and slow times, and the speed budgets' Time it button
@@ -303,10 +322,15 @@
   function renderLatencyAndBudgets(latency, health) {
     if (latency) {
       const secs = (ms) => `${(ms / 1000).toFixed(ms >= 10000 ? 0 : 1)}s`;
-      const rows = Object.entries(health.latency_ms_by_kind || {})
+      //: One tile a kind: the typical time large, the slow end and how many were timed under it.
+      const tiles = Object.entries(health.latency_ms_by_kind || {})
         .sort(([a], [b]) => a.localeCompare(b))
-        .map(([kind, stat]) => `${kind}: ${secs(stat.p50_ms)} typical, ${secs(stat.p95_ms)} slow (${stat.count})`);
-      latency.textContent = rows.length ? rows.join(" · ") : "No timed jobs yet";
+        .map(([kind, stat]) => [secs(stat.p50_ms), `${kind}, typical\n${secs(stat.p95_ms)} slow, ${nounCount(stat.count, "run")}`]);
+      if (tiles.length) ensureModule("statistics").then(() => latency.replaceChildren(statsCard.tiles(tiles)));
+      else {
+        const none = Object.assign(document.createElement("p"), { className: "muted empty-line", textContent: "No timed jobs yet" });
+        latency.replaceChildren(none);
+      }
     }
   }
 

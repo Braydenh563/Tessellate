@@ -31,6 +31,20 @@ def unlink(session: Session, goal_id: int, entry_id: int, item_id: int | None = 
     return bool(gone)
 
 
+def links_of(session: Session, goal_id: int) -> list[dict]:
+    """Every link as `{item_id, entry_id}`, ids only, private and binned notes too: what a deleted goal's Undo puts back."""
+    rows = session.execute(select(GoalNote.item_id, GoalNote.entry_id).where(GoalNote.goal_id == goal_id).order_by(GoalNote.id))
+    return [{"item_id": item_id, "entry_id": entry_id} for item_id, entry_id in rows]
+
+
+def relink(session: Session, goal_id: int, links: list[dict], item_ids: dict) -> None:
+    """`links_of`'s answer onto a restored goal; `item_ids` maps a step's old id to its new one. A purged note or unknown step is skipped."""
+    for row in links:
+        old = row.get("item_id")
+        if (old is None or old in item_ids) and session.get(Entry, row.get("entry_id") or 0) is not None:
+            link(session, goal_id, row["entry_id"], item_ids.get(old))
+
+
 def drop_goal(session: Session, goal_id: int) -> None:
     session.execute(sa_delete(GoalNote).where(GoalNote.goal_id == goal_id))
 

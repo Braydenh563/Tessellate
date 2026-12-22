@@ -63,7 +63,7 @@ def test_the_named_paths_patch_rather_than_re_read():
 #: 2026-10-05: 126 before, 82 after the first
 #: pass. Only ever lowered: a new path that knows its notes calls
 #: `refreshEntries([...])`.
-LOAD_ENTRIES_SITES = 82
+LOAD_ENTRIES_SITES = 41
 
 
 def test_full_re_reads_only_go_down():

@@ -94,8 +94,6 @@
     const ctx = out.getContext("2d");
     const liveCtx = s.ctx;
     const liveDpr = s.dpr;
-    ctx.fillStyle = GC.s.gcTokens.page || (document.documentElement.dataset.mode === "dark" ? "#12141c" : "#eef1f5");
-    ctx.fillRect(0, 0, out.width, out.height);
     try {
       s.ctx = ctx;
       s.dpr = liveDpr * scale;
@@ -104,13 +102,20 @@
       s.ctx = liveCtx;
       s.dpr = liveDpr;
     }
+    //: The page colour goes in behind what was drawn: `gcDraw` clears the whole
+    //: canvas first, so a fill laid before it left a transparent file (audit b3).
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "destination-over";
+    ctx.fillStyle = GC.s.gcTokens.page || (document.documentElement.dataset.mode === "dark" ? "#12141c" : "#eef1f5");
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.globalCompositeOperation = "source-over";
     ctx.setTransform(s.dpr * scale, 0, 0, s.dpr * scale, 0, 0);
     const rows = [...document.querySelectorAll("#graph-legend .legend-toggle:not(.legend-off)")]
       .map((item) => ({ text: item.textContent.trim(), colour: item.querySelector(".legend-dot")?.style.background || GC.s.gcTokens.muted }))
       .filter((row) => row.text)
       .slice(0, 14);
     const noteCount = s.nodes.filter((n) => !n.isGroup).length;
-    const caption = `${nounCount(noteCount, "note")} · ${new Date().toLocaleDateString()}`;
+    const caption = `${nounCount(noteCount, "note")} · ${new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`;
     ctx.font = "12px system-ui, sans-serif";
     const lineH = 18;
     const pad = 10;
@@ -262,7 +267,7 @@
   //: **A warm part-way through the rest layer is left to its bands** (L-graph-1505): finishing them all on the
   //: first frame after a settle was a 146 ms task on 2,000 notes. Only while no hover, search or dimming asks.
   function gcWarmLeftToBands(s) {
-    if (s.hoveredId != null || s.dimA > 0 || s.warmDim || gcSearchOver(s)) return false;
+    if (s.lasso || s.hoveredId != null || s.dimA > 0 || s.warmDim || gcSearchOver(s)) return false;
     return s.sceneWarm?.mode === "rest" && gcWarmCurrent(s, s.sceneWarm);
   }
 
@@ -272,7 +277,7 @@
     if (w.mode === "rest") {
       w.rest = { canvas: w.b.canvas, pad: w.b.pad };
       w.mode = "dim";
-      w.b = { i: 0, canvas: null, pad: null };
+      w.b = { i: 0, n: w.b.n, canvas: null, pad: null };
       return false;
     }
     const dim = { canvas: w.b.canvas, pad: w.b.pad };
@@ -281,6 +286,15 @@
     else s.scene = { t: w.t, w: w.w, h: w.h, dpr: w.dpr, tokens: w.tokens, rest: w.rest, dim, spare: null };
     return true;
   }
+
+  //: **A band that ran long is halved for the ones after it**: equal pixels are not equal work, and the middle of
+  //: 2,000 notes took 95 to 215 ms a band at 4x CPU, its edges 60. Doubling both keeps the edge already painted to.
+  function gcWarmFiner(s, b, ms) {
+    if (ms <= GC_WARM_LONG_MS || !b.n || b.n >= gcBands(s) * 4) return;
+    b.i *= 2;
+    b.n *= 2;
+  }
+  const GC_WARM_LONG_MS = 50;
 
   function gcSceneWarm(s) {
     if (s.size !== "full" || s.nodes.length < GC_SLICE_NODES || s.layoutRunning || s.dragNode || s.sceneStale) return;
@@ -297,7 +311,10 @@
       mode: scene ? "dim" : "rest", b: { i: 0, canvas: scene && scene.spare ? scene.spare.canvas : null, pad: null },
     });
     const next = () => {
-      if (gcWarmCurrent(s, w) && !gcWarmStep(s, w)) setTimeout(next, 32);
+      const began = performance.now();
+      if (!gcWarmCurrent(s, w) || gcWarmStep(s, w)) return;
+      gcWarmFiner(s, w.b, performance.now() - began);
+      setTimeout(next, 32);
     };
     setTimeout(next, 200);
   }
@@ -623,6 +640,7 @@
       [s.labelLit, s.labelGhosts] = labels;
       s.paintMode = null;
     }
+    GC.gcDrawLassoOver(s, t);
     s.composed = true;
     s.shownCamera = { k: t.k, x: t.x, y: t.y };
     //: A composed frame that is still moving asks for itself like any other:

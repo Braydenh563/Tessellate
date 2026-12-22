@@ -34,7 +34,9 @@ def test_the_files_are_sent_in_batches_and_the_counts_added_up():
     assert "IMPORT_MARKDOWN_BATCH" in body
     # one FormData per batch, made inside the loop and not once for the folder
     assert body.index("for (let at = 0") < body.index("new FormData()") < body.index('form.append("files"')
-    assert "total.imported +=" in body and "total.ids.push(" in body
+    # every count added up and every list joined, each in one line (L-general-3193 added the count and Stop beside them)
+    assert '["imported", "already", "binned"]) total[key] += part[key]' in body
+    assert '["skipped", "ids"]) total[key].push(...part[key])' in body
 
 
 def test_the_server_takes_a_full_batch(client):

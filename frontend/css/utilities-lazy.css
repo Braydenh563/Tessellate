@@ -62,12 +62,29 @@
 }
 
 .stats-tile-value {
+  color: var(--text);
   font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
 }
 
 .stats-tile-label {
   font-size: var(--text-sm);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* The same tiles and chips in Settings: a reading made of tiles takes the
+   row's whole width under its name. */
+.setting-row > .stats-wide {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+.stats-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .stats-week-span {
@@ -171,6 +188,7 @@ button.stats-tile {
   font: inherit;
   color: inherit;
   text-align: start;
+  align-items: flex-start;
   cursor: default;
 }
 
@@ -284,55 +302,309 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   font-size: var(--text-sm);
 }
 
-/* **The Clock panel** (`openClockPanel`, utility-tools.js; INBOX 1551): the
-   corner sheet's card (a movable, modeless panel), a tab strip over Timer,
-   Stopwatch and Alarm, then the Running list of every clock in the status
-   bar's store. The list is the card's scroll box, so the strip and the tab's
-   controls stay put when many clocks run. */
+/* **The Clock** (`openClockPanel`, clock-panel.js; INBOX 1551, redesigned
+   2026-12-22; DESIGN.md "A clock, a timer or an alarm"): the corner sheet's
+   card (a movable, modeless panel) with a tab strip over Timer, Stopwatch and
+   Alarm, and the same drawn into a dashboard widget. The popup's height is
+   fixed and the tab's pane scrolls, so a button never moves when a list grows
+   (the card is anchored to the window's foot; INBOX 1651). Each clock is a card:
+   the figure large, then buttons of one size in equal columns, the filled one
+   last; the cross that removes it sits in the corner, away from Pause. */
 .sheet-card.clock-card {
-  max-height: min(34rem, 80dvh);
+  height: min(40rem, 82dvh);
+  max-height: 82dvh;
   overflow: hidden;
 }
 
+/* The pane scrolls to the window's edge and carries the foot padding itself:
+   the card's own padding cut the content off above it (measured 36px at 1440
+   with the resize grip's row, 13px at 390). */
+.sheet-card.sheet-card-corner.clock-card {
+  padding-bottom: 0;
+}
+
+.clock-card .clock-pane {
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+}
+
+/* The grip lies over the pane's corner instead of taking a row, and the pane
+   keeps its right edge clear of it. */
+.sheet-card.clock-card > button.panel-grip {
+  margin-top: calc(-1 * (var(--target-min) + var(--space-2)));
+}
+
+@media (min-width: 600px) and (pointer: fine) {
+  .clock-card.panel-movable-on .clock-pane {
+    padding-inline-end: var(--space-4);
+  }
+}
+
+/* The padding holds the focus rings, which the scroll box would clip. */
 .clock-pane {
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-1);
+}
+
+.clock-card .clock-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.clock-pane > * {
+  flex-shrink: 0;
+}
+
+.clock-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.clock-list:empty {
+  display: none;
+}
+
+.clock-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5) var(--space-5);
+  border: 2px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+
+.clock-item.is-done,
+.clock-alarm-row.is-ringing {
+  border-color: var(--accent);
+}
+
+.clock-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
 }
 
-.clock-presets,
-.clock-length {
-  flex-wrap: wrap;
+.clock-name,
+.clock-heading {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* The dashboard widget's `.dash-body .row` clips across (`overflow-x: clip`), and `overflow-clip-margin` does not apply while the other axis is visible: the length box flush at the row's left edge lost its whole focus ring and the border beside it (L-general-1890; ring pixels 17.8 to 19.8 white with the row clipping, accent without). The row holds a wrapping, min-width 0 field, so nothing needs clipping. */
-.dash-body .clock-length {
-  overflow: visible;
+/* The zero stopwatch has nothing to remove; its cross keeps the head's height. */
+.clock-remove.is-unused {
+  visibility: hidden;
 }
 
-.clock-length > input[type="text"] {
-  flex: 1 1 10rem;
+.clock-face {
+  display: grid;
+  place-items: center;
+}
+
+.clock-face > * {
+  grid-area: 1 / 1;
+}
+
+.clock-ring {
+  display: none;
+  width: 12rem;
+  aspect-ratio: 1;
+  transform: rotate(-90deg);
+}
+
+.clock-face.has-ring > .clock-ring {
+  display: block;
+}
+
+.clock-ring circle {
+  fill: none;
+  stroke-width: 6;
+}
+
+.clock-ring-track {
+  stroke: var(--border);
+}
+
+.clock-ring-fill {
+  stroke: var(--accent);
+  stroke-dasharray: 100;
+}
+
+.clock-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
   min-width: 0;
 }
 
-/* The alarm's time opener and label field stand at the button's height too
-   (INBOX 1557; the timer row gets it from `.row.field-row`): measured 36.9
-   and 41.6px stacked above a 32px Set alarm. */
-.clock-alarm input[type="text"],
-.clock-alarm .select-opener {
-  min-height: max(var(--target-min), var(--button-min-h));
-  padding-block: 0;
-  margin-bottom: 0;
+.clock-time {
+  font-size: calc(var(--text-display) * 1.4);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  white-space: nowrap;
 }
 
-.clock-field {
+.clock-face.has-ring .clock-time {
+  font-size: var(--text-display);
+}
+
+/* **A single clock tab as a widget** (the Stopwatch and the Alarm, INBOX 1617): no strip, and the stopwatch's time is the largest thing on it. */
+.clock-only .clock-time {
+  font-size: calc(var(--text-display) * 1.4);
+}
+
+.clock-item.is-paused .clock-time {
+  color: var(--muted);
+}
+
+.clock-sub {
+  font-size: var(--text-sm);
+}
+
+.clock-bar {
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+
+.clock-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+}
+
+/* One row of equal buttons, each 44px tall: none is a bare glyph or thinner than its neighbour. */
+.clock-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.clock-actions > button {
+  justify-content: center;
+  min-height: max(2.75rem, 44px);
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.clock-actions > button.ghost {
+  border: 1px solid var(--border);
+}
+
+/* **Two or more timers: a short card each** (name, time and end time on the
+   left, quiet buttons beside), so three fit above New timer. The ring is the
+   single timer's. */
+.clock-list:has(> .is-compact) {
+  gap: var(--space-2);
+}
+
+.clock-item.is-timer.is-compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "name actions remove"
+    "time actions remove"
+    "sub actions remove"
+    "bar bar bar";
+  align-items: center;
+  gap: 0 var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+}
+
+.is-timer.is-compact > .clock-item-head,
+.is-timer.is-compact > .clock-face,
+.is-timer.is-compact .clock-figure {
+  display: contents;
+}
+
+.is-timer.is-compact .clock-name {
+  grid-area: name;
+}
+
+.is-timer.is-compact .clock-time {
+  grid-area: time;
+  font-size: var(--text-h1);
+}
+
+.is-timer.is-compact .clock-sub {
+  grid-area: sub;
+}
+
+.is-timer.is-compact > .clock-bar {
+  grid-area: bar;
+  height: var(--space-1);
+  margin-block-start: var(--space-2);
+}
+
+/* One column width whatever the words, so Pause turning into Resume moves nothing;
+   words only, so the time keeps its room on a 360px phone (icons ran it 27px under them). */
+.is-timer.is-compact > .clock-actions {
+  grid-area: actions;
+  grid-auto-columns: 4.5rem;
+  gap: var(--space-2);
+}
+
+.is-timer.is-compact .clock-remove {
+  grid-area: remove;
+}
+
+.clock-item.is-compact > .clock-actions > button {
+  padding-inline: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.clock-item.is-done.is-compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3) var(--space-4);
+}
+
+.is-done.is-compact > .clock-done {
+  padding: 0;
+  font-size: var(--text-md);
+}
+
+.is-done.is-compact > .clock-actions {
+  grid-column: 1 / -1;
+}
+
+.clock-done {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding-block: var(--space-4);
+  font-size: var(--text-h1);
+  font-weight: 700;
+}
+
+.clock-empty,
+.clock-note {
+  margin: 0;
 }
 
 .clock-note {
-  margin: 0;
   font-size: var(--text-sm);
 }
 
@@ -340,35 +612,228 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   display: none;
 }
 
-.clock-running {
+.clock-new {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  min-height: 0;
-  flex: 1 1 auto;
-  padding-top: var(--space-2);
+  gap: var(--space-3);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--divider);
 }
 
-.clock-heading {
+.clock-presets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.clock-presets > button,
+.clock-days > button {
+  justify-content: center;
+  min-height: max(var(--control-h-body), var(--target-min));
   margin: 0;
+  padding-inline: 0;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+/* The name on its own line, then the length and Start. */
+.clock-length {
+  flex-wrap: wrap;
+}
+
+.clock-length > input[type="text"] {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.clock-length > input.clock-name-input {
+  flex-basis: 100%;
+}
+
+/* The dashboard widget's `.dash-body .row` clips across (`overflow-x: clip`), and `overflow-clip-margin` does not apply while the other axis is visible: the length box flush at the row's left edge lost its whole focus ring and the border beside it (L-general-1890; ring pixels 17.8 to 19.8 white with the row clipping, accent without). The row holds a wrapping, min-width 0 field, so nothing needs clipping. */
+.dash-body .clock-length,
+.dash-body .clock-alarm-fields {
+  overflow: visible;
+}
+
+.clock-alarm-fields {
+  flex-wrap: wrap;
+}
+
+.clock-alarm-fields > input[type="text"] {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+/* The forms' fields and Start at one height with the presets and days above
+   and below them (INBOX 1557: a field beside a button is one height); measured
+   32px beside 36px presets without this. A `.field-row` states its height in
+   one token, which its field, its opener and its button all read. */
+.clock-new .field-row {
+  --button-min-h: max(var(--control-h-body), var(--target-min));
+}
+.clock-new .field-row > .select-shell > .select-opener {
+  padding-block: 0;
+  justify-content: flex-start;
+  gap: var(--space-2);
+}
+/* The time sits beside its clock, not at the far end of the field. */
+.clock-new .field-row .select-value {
+  text-align: start;
+}
+.clock-new input[type="text"] {
+  min-height: max(var(--control-h-body), var(--target-min));
+  padding-block: 0;
+  margin-bottom: 0;
+}
+
+.clock-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.clock-days > button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.clock-alarm-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-5);
+  border: 2px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+
+.clock-alarm-row > .clock-actions {
+  grid-column: 1 / -1;
+}
+
+.clock-alarm-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.clock-alarm-time {
+  font-size: var(--text-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.clock-alarm-what,
+.clock-alarm-next {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.clock-alarm-row.is-off .clock-alarm-time,
+.clock-alarm-row.is-off .clock-alarm-what {
+  color: var(--muted);
+}
+
+/* The label is the switch's target. No edge: switch rows in a list get a divider
+   (07-whiteboard-misc.css), which drew a rule over the second alarm's switch.
+   No fill either: a check row's hover and chosen fills drew a grey square
+   behind it, and the switch has its own hover and focus ring. */
+li.clock-alarm-row > label.clock-switch.check-row,
+li.clock-alarm-row > label.clock-switch.check-row:is(:hover, :has(:focus-visible), :has(input:checked):hover) {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.clock-switch {
+  justify-content: center;
+  min-width: max(var(--control-h-body), var(--target-min));
+  min-height: max(var(--control-h-body), var(--target-min));
+  margin: 0;
+}
+
+.clock-laps {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-laps th,
+.clock-laps td {
+  padding: var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--divider);
+  text-align: right;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.clock-laps thead th {
   font-size: var(--text-sm);
   font-weight: 600;
 }
 
-.clock-empty {
-  margin: 0;
+.clock-laps th:first-child {
+  text-align: left;
 }
 
-.clock-list {
-  list-style: none;
-  margin: 0;
-  padding: var(--space-1);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  overflow-y: auto;
-  min-height: 0;
+/* A word and a glyph mark the fastest and slowest; the weight and colour only help. */
+.clock-lap-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.clock-laps tr.is-fastest td:nth-child(2),
+.clock-laps tr.is-slowest td:nth-child(2) {
+  font-weight: 700;
+}
+
+.clock-laps tr.is-fastest .clock-lap-mark {
+  color: var(--ok);
+}
+
+.clock-laps tr.is-slowest .clock-lap-mark {
+  color: var(--error);
+}
+
+.clock-more {
+  align-self: center;
+}
+
+/* A finger: 44px at every width (WCAG 2.5.5), and no key hint. */
+@media (pointer: coarse) {
+  .clock-keys {
+    display: none;
+  }
+
+  .clock-card .clock-tabs button,
+  .clock-inline .clock-tabs button,
+  .clock-item-head > button,
+  .clock-more,
+  .clock-alarm-row .menu-wrap > button,
+  .clock-new input[type="text"],
+  .clock-new .select-opener,
+  .clock-length > button,
+  .clock-presets > button,
+  .clock-days > button,
+  .clock-switch,
+  .clock-sound {
+    min-height: max(2.75rem, 44px);
+  }
+
+  .clock-item-head > button,
+  .clock-alarm-row .menu-wrap > button,
+  .clock-switch {
+    min-width: max(2.75rem, 44px);
+  }
 }
 
 /* INBOX 1553: the lock card's list of timers and reminders (utility-tools.js, `paintLock`),
@@ -384,51 +849,6 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   overflow-wrap: anywhere;
 }
 
-.clock-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
-}
-
-.clock-row-top {
-  flex-wrap: nowrap;
-}
-
-.clock-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.clock-time {
-  font-size: var(--text-h3);
-  font-variant-numeric: tabular-nums;
-}
-
-.clock-row.is-paused .clock-time {
-  opacity: 0.6;
-}
-
-.clock-laps {
-  margin: 0;
-  padding-inline-start: 0;
-  list-style: none;
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-  max-height: min(6rem, 20dvh);
-  overflow-y: auto;
-}
-
-/* INBOX 1651: the card is anchored to the foot, so laps that grew the row lifted the Lap button each press. A stopwatch's list holds its full height from the first lap. */
-.clock-laps-held {
-  min-height: min(6rem, 20dvh);
-}
-
 /* Above the status bar, not over it: the corner sheet's card sits flush with
    the window's foot, and the Clock is a panel that stays up while the app is
    used, so it must not cover the bar's chips (the timer chip is one). */
@@ -438,48 +858,34 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   }
 }
 
-/* **The Clock as a dashboard widget** (`openClockPanel.inline(tab, host)`; INBOX 1558): the popup's own tab strip, panes and Running list drawn into the widget body; the list scrolls rather than growing the card. */
+/* **The Clock as a dashboard widget** (`openClockPanel.inline(tab, host)`; INBOX 1558): the popup's own tab strip and panes drawn into the widget body; the list and the laps scroll rather than growing the card without end. The cards stack in one column, so nothing can leave the widget at any width (the owner, 2026-12-13). */
 .clock-inline {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  min-width: 0;
 }
 
 .clock-inline .clock-list {
-  max-height: min(16rem, 40dvh);
+  max-height: min(32rem, 60dvh);
+  overflow-y: auto;
 }
 
-/* **A running clock's row fits its card** (the owner, 2026-12-13: the Stopwatch's controls ran over its text). Name, an hours-long figure and four 44px icons need about 450px on one line; a widget card is 320 to 440px, where the Stop button ran 22px past it and `.dash-body .row`'s clip hid it. Under 600px of widget the name and figure take the first line and the icons the second, four equal columns, so nothing leaves the card and no label is cut to nothing. */
-.clock-inline {
-  container: clock-inline / inline-size;
+.clock-inline .clock-laps-wrap {
+  max-height: min(14rem, 40dvh);
+  overflow-y: auto;
 }
 
-@container clock-inline (max-width: 599.98px) {
-  .clock-inline .clock-row-top {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: center;
-    gap: var(--space-1) var(--space-2);
-  }
-
-  .clock-inline .clock-row-top > .clock-name {
-    grid-column: 1 / 3;
-  }
-
-  .clock-inline .clock-row-top > .clock-time {
-    grid-column: 3 / -1;
-    justify-self: end;
-  }
-
-  .clock-inline .clock-row-top > button {
-    justify-self: start;
-  }
+/* A widget's body stops at its height, too short for the alarms and the form at once (L-ui-modernisation-2870): with
+   alarms listed the form is behind New alarm, and open it takes the list's place, so Set alarm is in view. */
+.clock-alarm-new,
+.dash-body .has-alarms > .clock-alarm:not(.is-open),
+.dash-body .has-alarms:has(> .is-open) > :is(.clock-list, .clock-alarm-new) {
+  display: none;
 }
-
-/* **A single clock tab as a widget** (the Stopwatch and the Alarm, INBOX 1617): no strip, and the stopwatch's time is the largest thing on it, as the Focus timer's is. */
-.clock-only .clock-time {
-  font-size: var(--text-h1);
-  font-weight: 700;
+.dash-body .has-alarms > .clock-alarm-new {
+  display: inline-flex;
+  align-self: start;
 }
 
 /* The chart maker's values box (L171): full width, monospace so columns line up. */

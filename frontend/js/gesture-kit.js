@@ -180,8 +180,14 @@
   // Editing questions has worked for a while; answers were fixed forever, so a
   // model that got one detail wrong left you regenerating the whole thing and
   // hoping. Editing in place keeps the rest of the thread intact.
-  function editChatAnswer(handles, turnIndex, current) {
+  function editChatAnswer(handles) {
     if (handles.bubble.querySelector(".answer-editor")) return; // already open
+    //: An edit is of the answer as saved, its latest version, so the pager goes there first.
+    const versions = handles.bubble.versions;
+    if (versions?.length > 1) assistantMessageActions.pager(handles.bubble, versions);
+    //: Read when they are used: an answer deleted above moves this one up, and an earlier edit changed its words.
+    const current = handles.bubble.answerText;
+    const turnNow = () => [...$("chat-messages").querySelectorAll(".msg.assistant:not([data-unsaved])")].indexOf(handles.bubble);
     const editor = document.createElement("div");
     editor.className = "answer-editor";
     const box = document.createElement("textarea");
@@ -206,6 +212,7 @@
         toast("An empty answer isn't a correction: delete the message instead.", "info");
         return;
       }
+      const turnIndex = turnNow();
       if (chatConv.id) {
         const priorAnswer = chatConv.turns[turnIndex]?.answer;
         const chatId = chatConv.id;
@@ -230,6 +237,8 @@
         }
       }
       if (chatConv.turns[turnIndex]) chatConv.turns[turnIndex].answer = next;
+      handles.bubble.answerText = next;
+      if (versions?.length) versions[versions.length - 1].text = next;
       finish(next);
       if (!handles.bubble.querySelector(".edited-marker")) {
         handles.bubble.insertBefore(
@@ -259,19 +268,31 @@
   //: first notes: "the AI reads answers aloud; explains what you entered"). The
   //: note's words, then each note it links to with the reason the link carries,
   //: read with the browser's own voices (`speakText`, which a second press stops)
-  //: and shown in a sheet as it is read. From the links' reasons, so it works
-  //: with the model off; a link nobody gave a reason says so.
+  //: and shown in a sheet as it is read. From the note's own facts and the links'
+  //: reasons, so it works with the model off; links nobody gave a reason share one line.
+  function noteAccount(full) {
+    const all = (list) => (list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}` : list.join(""));
+    const facts = [`Written ${shortDate(full.created_at)}`];
+    if (full.category && full.category !== "Uncategorised") facts.push(`in ${full.category}`);
+    if (full.tags?.length) facts.push(`tagged ${all(full.tags)}`);
+    const boxes = (full.content || "").match(/^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[[ xX]\]/gm) || [];
+    const open = boxes.filter((box) => box.endsWith("[ ]")).length;
+    const tasks = open ? ` ${open} of ${nounCount(boxes.length, "task")} ${open === 1 ? "is" : "are"} still open.` : "";
+    const links = full.links || [];
+    const name = (link) => `“${noteNamePlain(link.preview).slice(0, 80) || "a note"}”`;
+    const lines = links.filter((link) => link.reason).map((link) => `${name(link)}: ${link.reason}.`);
+    const bare = links.filter((link) => !link.reason).map(name);
+    if (bare.length) lines.push(`${all(bare)}, with no reason given.`);
+    return { lead: `${facts.join(", ")}.${tasks}`, head: links.length ? `It links to ${nounCount(links.length, "note")}:` : "It links to no other notes yet.", lines };
+  }
+
   async function explainNote(entry) {
     const full = await apiJson(`/entries/${entry.id}`).catch(() => null);
     if (!full) return toast(voiceLine("failed", "read this note"), true, { action: ["Try again", () => explainNote(entry)] });
     const words = stripFrontmatter(full.content || "").replace(/^#+\s*/gm, "").trim();
-    const links = full.links || [];
-    const name = (link) => noteNamePlain(link.preview).slice(0, 80) || "a note";
-    const lines = links.map((link) => `“${name(link)}”: ${link.reason ? link.reason : "no reason was given for this link"}.`);
-    const about = links.length
-      ? `It links to ${nounCount(links.length, "note")}. ${lines.join(" ")}`
-      : "It links to no other notes yet.";
-    speakText(`${words}\n\n${about}`);
+    const { lead, head: linksTo, lines } = noteAccount(full);
+    const aloud = `${lead}\n\n${words}\n\n${linksTo.replace(/:$/, ".")} ${lines.join(" ")}`;
+    speakText(aloud);
     openSheet({
       label: "Explain this note",
       name: "explain-note",
@@ -281,24 +302,27 @@
       build: (card) => {
         const body = document.createElement("div");
         body.className = "explain-note-body";
+        const about = document.createElement("p");
+        about.className = "explain-note-lead";
+        about.textContent = lead;
         const text = document.createElement("p");
         text.className = "explain-note-text";
         text.textContent = words || "This note has no words of its own.";
         const head = document.createElement("p");
         head.className = "muted text-sm";
-        head.textContent = links.length ? `It links to ${nounCount(links.length, "note")}:` : "It links to no other notes yet.";
-        body.append(text, head);
-        if (links.length) {
+        head.textContent = linksTo;
+        body.append(about, text, head);
+        if (lines.length) {
           const list = document.createElement("ul");
           list.className = "explain-note-links";
-          for (const [i, link] of links.entries()) {
+          for (const line of lines) {
             const li = document.createElement("li");
-            li.textContent = lines[i];
+            li.textContent = line;
             list.appendChild(li);
           }
           body.appendChild(list);
         }
-        const again = smallButton("ph:speaker-high Read again", "Read it aloud again, or stop", () => speakText(`${words}\n\n${about}`));
+        const again = smallButton("ph:speaker-high Read again", "Read it aloud again, or stop", () => speakText(aloud));
         body.appendChild(again);
         card.appendChild(body);
       },
@@ -373,7 +397,8 @@
         );
       }
       toast(`Saved ${nounCount(result.notes.length, "note")}.`);
-      await loadEntries();
+      //: A link can end at a note already here ("existing:12"), whose own list of links it joins.
+      await refreshEntries([...madeIds, ...links.map((l) => Number(l.target_ref.split(":")[1]))]);
     } catch (error) {
       status.classList.add("error");
       status.textContent = error.message;
@@ -591,7 +616,7 @@
     }
     const make = () => apiJson("/entries", { method: "POST", body: JSON.stringify({ content, defer_filing: true }) });
     try {
-      const created = await make();
+      let created = await make();
       pushUndo(
         "Recorded a thought",
         async () => {
@@ -599,8 +624,8 @@
           await refreshEntries([created.id]);
         },
         async () => {
-          await make();
-          await loadEntries();
+          created = await make();
+          await refreshEntries([created.id]);
         }
       );
       await refreshEntries([created.id]);

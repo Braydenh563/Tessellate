@@ -65,6 +65,14 @@ def _text(value: str) -> str:
     return text
 
 
+def _when(stamp) -> datetime | None:  # noqa: ANN001
+    """A stamp `delete` wrote, read back; anything else is no stamp."""
+    try:
+        return datetime.fromisoformat(stamp) if stamp else None
+    except (TypeError, ValueError):
+        return None
+
+
 def find(session: Session, goal_id: int) -> Goal | None:
     return session.get(Goal, goal_id)
 
@@ -160,17 +168,28 @@ def page(session: Session, kind: str | None = None, state: str = "open", limit: 
 
 
 def create(session: Session, title: str, kind: str = "goal", target_date: str = "", items: list[dict] | None = None, term: str = "", repeat: str = "",
-           period_start: str = "", history: list | None = None) -> Goal:
-    """A goal or list with its items. `items` is `[{text, done}]`; with the period and history, an Undo of a delete puts it back as it was."""
+           period_start: str = "", history: list | None = None, restore: dict | None = None) -> Goal:
+    """A goal or list with its items. `items` is `[{text, done}]`. An Undo of a delete passes `delete`'s answer back (the period and
+    history, the items' own ids, and `restore`: `{id, done_at, created_at, links}`), so it returns as it was, in its old place."""
     if (session.scalar(select(func.count(Goal.id))) or 0) >= MAX_GOALS:
         raise Invalid("There are too many goals and lists; delete some first.")
-    goal = Goal(title=_title(title), kind=_kind(kind), target_date=_target(target_date), term=goal_repeat.check_term(term))
+    back = restore or {}
+    #: Goal ids are never handed out twice (`PermanentIds`), so the old one is free unless this Undo already ran.
+    old = back.get("id") if back.get("id") and find(session, back["id"]) is None else None
+    goal = Goal(id=old, title=_title(title), kind=_kind(kind), target_date=_target(target_date), term=goal_repeat.check_term(term),
+                done_at=_when(back.get("done_at")), created_at=_when(back.get("created_at")))
     session.add(goal)
     session.flush()
     goal_repeat.set_repeat(goal, goal_repeat.check_repeat(repeat))
     goal_repeat.restore(goal, period_start, history)
+    item_ids = {}
     for row in (items or [])[:MAX_ITEMS]:
-        add_item(session, goal, row.get("text", ""), bool(row.get("done")))
+        item = add_item(session, goal, row.get("text", ""), bool(row.get("done")), row.get("id"))
+        item.done_at = _when(row.get("done_at")) or item.done_at
+        item.reminder_id = row.get("reminder_id")
+        item_ids[row.get("id")] = item.id
+    goal_notes.relink(session, goal.id, back.get("links") or [], item_ids)
+    session.flush()
     return goal
 
 
@@ -199,7 +218,8 @@ def delete(session: Session, goal_id: int) -> dict:
     """Delete it and its items; the answer is the whole thing as it was, so Undo can create it again."""
     goal = get(session, goal_id)
     items = items_of(session, goal_id)
-    before = {**shape(goal, items), "history": goal_repeat.history_of(goal)}
+    before = {**shape(goal, items), "history": goal_repeat.history_of(goal), "links": goal_notes.links_of(session, goal_id)}
+    before["items"] = [{"id": i.id, "text": i.text, "done": i.done_at is not None, "done_at": i.done_at.isoformat() if i.done_at else None, "reminder_id": i.reminder_id} for i in items]
     session.execute(sa_delete(GoalItem).where(GoalItem.goal_id == goal_id))
     goal_notes.drop_goal(session, goal_id)
     session.delete(goal)
@@ -207,10 +227,13 @@ def delete(session: Session, goal_id: int) -> dict:
     return before
 
 
-def add_item(session: Session, goal: Goal, text: str, done: bool = False) -> GoalItem:
+def add_item(session: Session, goal: Goal, text: str, done: bool = False, item_id: int | None = None) -> GoalItem:
+    """`item_id` is a deleted step's own id, given back by Undo; one in use since is not taken."""
     if (session.scalar(select(func.count(GoalItem.id)).where(GoalItem.goal_id == goal.id)) or 0) >= MAX_ITEMS:
         raise Invalid(f"A goal or list holds at most {MAX_ITEMS} items.")
-    item = GoalItem(goal_id=goal.id, text=_text(text), done_at=utcnow() if done else None)
+    if item_id is not None and session.get(GoalItem, item_id) is not None:
+        item_id = None
+    item = GoalItem(id=item_id, goal_id=goal.id, text=_text(text), done_at=utcnow() if done else None)
     session.add(item)
     session.flush()
     return item

@@ -397,7 +397,7 @@ def _plain_rows(session: Session) -> list[int]:
     table itself (the column type would hand back the decrypted text)."""
     found = session.connection().execute(
         text(
-            "SELECT a.id, a.stored_name, a.ocr_text, a.caption, a.vision_ocr_text "
+            "SELECT a.id, a.stored_name, a.filename, a.ocr_text, a.caption, a.vision_ocr_text "
             "FROM attachments a JOIN entries e ON e.id = a.entry_id WHERE e.is_private = 1"
         )
     )

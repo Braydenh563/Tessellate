@@ -59,7 +59,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
-from tessellate.core import filetypes, parse_guard, pdfpages
+from tessellate.core import filetypes, parse_guard, pdfpages, textdecode
 
 #: Files that are already text. Read straight off disk and decoded, no
 #: converter, no optional package, so these work on a bare install.
@@ -169,6 +169,8 @@ class ViewedFile:
     #: The optional package (`core/extras.py` id) that would read it, when its
     #: absence is the reason: the viewer offers Install beside the message.
     extra: str = ""
+    #: What a text file was decoded as (`textdecode.decode`); "" for a converted one.
+    encoding: str = ""
 
 
 #: --- two readers that need nothing installed -------------------------------
@@ -718,15 +720,13 @@ def _clip(text: str, limit: int = MAX_VIEW_CHARS) -> tuple[str, bool]:
     return text[:limit], True
 
 
-def _read_text_file(path: Path) -> str:
-    """A text file's contents, decoded forgivingly.
+def _read_text_file(path: Path) -> tuple[str, str]:
+    """A text file's contents and the encoding read (`textdecode`), decoded forgivingly.
 
-    `errors="replace"` rather than strict: a viewer whose job is to show you
-    what is in a file must not refuse the whole file over one bad byte, which
-    is what a log written by two different tools routinely contains. The
-    replacement character is visible, so nothing is silently altered.
+    Never strict: a viewer whose job is to show you what is in a file must not
+    refuse the whole file over one bad byte.
     """
-    return path.read_bytes().decode("utf-8", errors="replace")
+    return textdecode.decode(path.read_bytes())
 
 
 #: **The files this app may write back**, and the reason the set is smaller
@@ -757,10 +757,8 @@ def editability(path: Path, viewed: ViewedFile) -> tuple[bool, str]:
     if suffix not in EDITABLE_SUFFIXES:
         if suffix in CONVERTED_SUFFIXES:
             return False, (
-                f"A {suffix} file isn't the text pulled out of it. Saving this back "
-                "would replace the document with a plain-text copy, because its "
-                "formatting, images and layout are not in what you can see here. "
-                "Import it to a document if you want a version you can edit."
+                f"A {suffix} file holds formatting and images this text does not, "
+                "and saving would lose them. Import it to a document to edit it."
             )
         return False, f"There's no editor for {suffix or 'this kind of'} files yet."
     if not path.is_file():
@@ -817,8 +815,9 @@ def extract(path: Path, vision_reader=None) -> ViewedFile:
     if suffix in CONVERTED_SUFFIXES:
         return _extract_converted(path, suffix, vision_reader)
 
-    text, truncated = _clip(_read_text_file(path), view_limit(suffix))
-    return ViewedFile(text=text, kind=kind_for(suffix), source="file", truncated=truncated)
+    read, encoding = _read_text_file(path)
+    text, truncated = _clip(read, view_limit(suffix))
+    return ViewedFile(text=text, kind=kind_for(suffix), source="file", truncated=truncated, encoding=encoding)
 
 
 def _first_conversion(path: Path, suffix: str) -> str:

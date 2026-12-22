@@ -17,8 +17,9 @@ from datetime import date, datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_frame, realise, recognise
+from tessellate.ai import composer_aliases, composer_frame, realise, recognise
 from tessellate.core.database import Entry
+from tessellate.core.sentence_end import SENTENCE_END
 
 FRAME_TURNS = 4
 _MONTHS = "january february march april may june july august september october november december".split()
@@ -281,7 +282,7 @@ def _runs_answer(question: str, entries: list[Entry]) -> str | None:
 def _stays_answer(question: str, entries: list[Entry]) -> str | None:
     stays: list[tuple[str, int]] = []
     for entry in entries:
-        for sentence in re.split(r"(?<=[.!?])\s+", entry.content or ""):
+        for sentence in re.split(SENTENCE_END + r"\s+", entry.content or ""):
             if "night" in sentence:
                 stays += [(m.group("place"), int(m.group("n"))) for m in _STAY.finditer(sentence)]
     if len(stays) < 2:
@@ -328,6 +329,12 @@ def _dates_answer(question: str, events: list[tuple[str, date]], today: date) ->
     return f"{first[0]} comes first, on {_day(first[1], today)}, {_ahead(first[1], today)}. Then {tail}."
 
 
+def _whose(entry: Entry) -> str:
+    """Whose birthday the note gives, under their own name: "Gen's birthday" is Genevieve's (w-nicknames-1222)."""
+    name = re.sub(r"(?:['’]s)?\s+birthday\b.*$", "", _name_of(entry), flags=re.I) or _name_of(entry)
+    return composer_aliases.known_as(name)[0]
+
+
 def _birthday_of(entry: Entry, today: date) -> tuple[str, date] | None:
     """The next time the note's birthday comes round, or None when it names no real day."""
     m = _BIRTH.search(entry.content or "")
@@ -337,7 +344,7 @@ def _birthday_of(entry: Entry, today: date) -> tuple[str, date] | None:
     month_no, day = _MONTHS.index(month) + 1, int(m.group("d") or m.group("d2"))
     try:
         nxt = date(today.year, month_no, day)
-        return _name_of(entry), nxt if nxt >= today else date(today.year + 1, month_no, day)
+        return _whose(entry), nxt if nxt >= today else date(today.year + 1, month_no, day)
     except ValueError:
         return None
 
@@ -346,7 +353,8 @@ def _birthdays(session: Session, today: date) -> str | None:
     found = sorted(filter(None, (_birthday_of(entry, today) for entry in _all_notes(session))), key=lambda f: f[1])
     if not found:
         return None
-    (n1, d1), rest = found[0], found[1:]
+    (n1, d1) = found[0]
+    rest = [(name, day) for name, day in found[1:] if name.casefold() != n1.casefold()]
     if not rest:
         return f"{n1}'s is next, on {_day(d1, today)}, {_ahead(d1, today)}."
     (n2, d2) = rest[0]

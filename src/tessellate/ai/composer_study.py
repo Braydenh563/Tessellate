@@ -19,8 +19,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
+from datetime import date
 
-from tessellate.ai import composer_cards, composer_frame, composer_rank, filed_name, realise, recognise, study
+from tessellate.ai import composer_cards, composer_day_said, composer_frame, composer_rank, factgraph, filed_name, realise, recognise, study
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import composer_quiz_set as quiz_set
 from tessellate.ai.composer_decks import (
@@ -53,6 +54,7 @@ from tessellate.ai.composer_study_base import (
     topic_notes,
 )
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END
 
 __all__ = ["deck_text_titled"]  # re-exported: routes_read reads it here
 
@@ -143,6 +145,19 @@ def _list_said(note: dict) -> str:
     return f"{_link(note)} is a {kind} of {count}{state}: {shown}."
 
 
+def _dated(parts: list, note: dict, today: date | None) -> list:
+    """A summary's sentences with the note's own relative days said as dates: "the 14th of next month" in a note of
+    November is 14 December (audit b1, 2026-12-22)."""
+    written = factgraph._anchor(note)  # noqa: SLF001
+    if written is None:
+        return parts
+    token = composer_day_said._TODAY.set(today or written)  # noqa: SLF001
+    try:
+        return [(title, [composer_day_said._pin(said, written) for said in sents]) for title, sents in parts]  # noqa: SLF001
+    finally:
+        composer_day_said._TODAY.reset(token)  # noqa: SLF001
+
+
 def _summary_text(ctx: Ctx, notes: list[dict], parts: list, level: int) -> str:
     note = notes[0]
     head = compose.head("study_summary", ctx.mood, link=_link(note)) if level <= 0 else f"{_link(note)} in more detail:"
@@ -183,7 +198,7 @@ def _summary(ctx: Ctx, topic: str, level: int) -> Reply | None:
         return reply
     if (many := _plural(ctx, topic, notes)) is not None:
         return many
-    parts = study.summary(str(notes[0].get("content") or ""), level)
+    parts = _dated(study.summary(str(notes[0].get("content") or ""), level), notes[0], ctx.now.date())
     if not parts:
         return Reply(_list_said(notes[0]) or _too_little(notes[0]))
     return Reply(_summary_text(ctx, notes, parts, level))
@@ -212,6 +227,7 @@ def _kin(ctx: Ctx, note: dict, subject: str) -> list[dict]:
 def _subject(topic: str) -> str:
     """The subject a summary was asked of, without "my", "the" or "notes"."""
     said = _FILLER.sub(" ", topic or "").strip(" ,")
+    said = re.sub(r"^(?:(?:my|the|all)\s+)*notes\s+(?:about|on|for|from)\s+", "", said, flags=re.I)
     return re.sub(r"^(?:my|the|all)\s+|\s+notes?$", "", said, flags=re.I).strip()
 
 
@@ -222,7 +238,8 @@ def _too_little(note: dict) -> str:
     title = composer_frame.note_title(note)
     rest = body[len(title):].strip(" :-") if body.startswith(title) else body
     #: A title-less line longer than its name is said whole, never ": ."; a line that is all name is only a title (L-chat-485).
-    if not re.search(r"\w", rest) and body != title and not str(note.get("content") or "").lstrip().startswith("#"):
+    #: A name cut short ("“Onboarding: Cut sign-up from nine fields…”") has not said it either.
+    if not re.search(r"\w", rest) and (body != title or "…" in _link(note)) and not str(note.get("content") or "").lstrip().startswith("#"):
         rest = body
     if not rest:
         return f"{_link(note)} is only a title, so there is nothing more to summarise."
@@ -232,7 +249,7 @@ def _too_little(note: dict) -> str:
 _SUMMARY_CAP = 6
 
 
-def _summary_line(note: dict) -> str:
+def _summary_line(note: dict, today: date | None = None) -> str:
     """One note's bullet in a several-notes summary."""
     #: One sentence a section drops a short note's second fact (the date
     #: beside the topic), so a note with a single section gets its first
@@ -240,8 +257,8 @@ def _summary_line(note: dict) -> str:
     parts = study.summary(str(note.get("content") or ""), -1)
     if len(parts) < 2:
         parts = study.summary(str(note.get("content") or ""), 1)
-    body = " ".join(_stopped(sents) for _t, sents in parts[:3] if sents)
-    body = " ".join(re.split(r"(?<=[.!?])\s+", body)[:4]) if len(parts) < 2 else body
+    body = " ".join(_stopped(sents) for _t, sents in _dated(parts[:3], note, today) if sents)
+    body = " ".join(re.split(SENTENCE_END + r"\s+", body)[:4]) if len(parts) < 2 else body
     body = composer_frame.name_rest(note, body) or _items_line(str(note.get("content") or ""))
     #: A one-line note's name is all of it: the line is the name, never "Only a title" (L-chat-485).
     return f"- {_link(note)}: {body}" if body else f"- {_link(note)}"
@@ -310,7 +327,7 @@ def _summaries(ctx: Ctx, notes: list[dict], subject: str = "") -> Reply:
         lines = [f"{len(notes)} notes match. The short version of the first {realise.count_word(len(shown))}:", ""]
     else:
         lines = [pick(ctx.seed, "multihead", (f"{len(notes)} notes match. The short version of each:", f"Here are your {len(notes)} matching notes, one short paragraph each:")), ""]
-    lines += [_summary_line(note) for note in shown]
+    lines += [_summary_line(note, ctx.now.date()) for note in shown]
     if len(notes) > len(shown):
         lines += ["", f"And {len(notes) - len(shown)} more matching."]
     #: The subject as the notes write it ("Harbor"), not as it was typed.
@@ -345,7 +362,7 @@ def _terms(ctx: Ctx, topic: str, *, more: bool = False) -> Reply | None:
 _OPEN = lazy_compile(r"^(?:ok(?:ay)?[, ]+|please[, ]+|can you |could you )*(?P<verb>open|show me|show|go to|take me to|pull up|bring up|jump to|find and open)\s+(?:my |the |all my |all the )?(?P<t>.+?)\W*$", re.I)
 #: "the Sara note", "my Dentist note": a note said by its title and nothing more.
 _BARE_NOTE = lazy_compile(r"^(?:the|my)\s+(?P<t>[\w'’ -]{1,60}?)\s+note\W*$", re.I)
-_OPEN_NOT = lazy_compile(r"^(?:a new|new|a|an|settings?|chat|the chat|help|guide|the guide|tab|statistics|calendar|timeline|graph|reminders?|tasks?|whiteboard|board|map|the app|search|library|inbox|today)\b", re.I)
+_OPEN_NOT = lazy_compile(r"^(?:a new|new|a|an|settings?|chat|the chat|help|guide|the guide|tab|statistics|calendar|timeline|graph|reminders?|tasks?|whiteboard|board|map|the app|search|library|inbox|today)\b|(?:recycle |rubbish )?(?:bin|trash)$|(?:the )?archive$|appearance$|(?:keyboard )?shortcuts$|[\w ]+ settings$", re.I)
 
 
 #: "Show notes from October": the notes of a time, not a note called that

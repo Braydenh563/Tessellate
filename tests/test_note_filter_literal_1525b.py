@@ -106,7 +106,7 @@ def test_a_clipped_row_says_whether_the_whole_text_holds_a_wiki_link(client):
 
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
-_PIECES = ["parseNoteQuery", "noteQueryIsEmpty", "noteFold", "matchesSearch"]
+_PIECES = ["foldText", "parseNoteQuery", "noteQueryIsEmpty", "noteFold", "matchesSearch"]
 _CONSTS = ["LIVE_QUERY_RE", "ENGINE_QUERY_RE", "TAG_COUNT_RE", "_noteFolds", "_noteQueryParsed"]
 
 
@@ -121,6 +121,7 @@ def _list_source() -> str:
         m = re.search(rf"^function {name}\(.*?^\}}\n", text, re.M | re.S)
         assert m, name
         out.append(m.group(0))
+    out.append(re.search(r"^noteFold\.links = .*?;", text, re.M).group(0))
     return "\n".join(out)
 
 
@@ -191,5 +192,6 @@ def test_is_linked_trusts_the_servers_word_on_a_clipped_row():
         {"id": 2, "content": "A clipped start", "tags": [], "content_truncated": True, "wiki_linked": True},
         {"id": 3, "content": "A clipped start", "tags": [], "content_truncated": True, "wiki_linked": False},
         {"id": 4, "content": "No link here", "tags": []},
+        {"id": 5, "content": "A light row", "tags": [], "links": [], "links_total": 2, "trimmed": True},
     ]
-    assert _matches(rows, "is:linked", None, ["linked"]) == [1, 2]
+    assert _matches(rows, "is:linked", None, ["linked"]) == [1, 2, 5]

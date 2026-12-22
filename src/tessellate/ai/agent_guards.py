@@ -15,13 +15,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
-from urllib.parse import urlsplit
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import tools, toolwords
+from tessellate.ai import agent_outbound, tool_says, tools
 from tessellate.ai.agent_policy import (
-    _OUTBOUND_TOOLS,
     _RECOVERY_HINTS,
     _WRITE_TOOLS,
     MAX_PARKED_CONFIRMS,
@@ -32,7 +30,6 @@ from tessellate.ai.agent_policy import (
 )
 from tessellate.ai.agent_turn import (
     AWAITING_CONFIRMATION,
-    _cleared_page,
     _copies_what_was_read,
     _TurnPlan,
     _TurnState,
@@ -74,8 +71,9 @@ class _Call:
     ) -> tuple[dict, list[dict]]:
         """What a guard says: the result the model is handed in place of running
         the tool, and the one failed step the person sees (`shown` when it is
-        worded differently from the model's own error)."""
-        label = f"ph:{label}".replace("{}", self.name.replace("_", " "))
+        worded differently from the model's own error). `label` is an icon and why it did not run."""
+        icon, _, why = label.partition(" ")
+        label = tool_says.failed(self.name, why=why, icon=icon)
         event = {"type": "tool", "label": label, "ok": False, "error": shown or error, **extra}
         return {"error": error, "what_to_do": what_to_do}, [event]
 
@@ -99,7 +97,7 @@ def _barred(c: _Call) -> _Verdict | None:
         return None
     c.state.dead_ends += 1
     c.failed()
-    return c.refuse(f"{c.name} cannot be used inside a run", _RECOVERY_HINTS["already_running"], "warning {} isn't available here")
+    return c.refuse(f"{c.name} cannot be used inside a run", _RECOVERY_HINTS["already_running"], "warning a skill is already running")
 
 
 def _not_permitted(c: _Call) -> _Verdict | None:
@@ -111,7 +109,7 @@ def _not_permitted(c: _Call) -> _Verdict | None:
     c.state.dead_ends += 1
     hint = REPEATED_CALL_NOTE if c.signature in c.state.failed_calls else _RECOVERY_HINTS["not_in_skill"]
     c.failed()
-    return c.refuse(f"{c.name} is not part of this skill's tools", hint, f"warning {c.name} isn't part of this skill")
+    return c.refuse(f"{c.name} is not part of this skill's tools", hint, "warning not part of this skill")
 
 
 def _unreadable_arguments(c: _Call) -> _Verdict | None:
@@ -124,7 +122,7 @@ def _unreadable_arguments(c: _Call) -> _Verdict | None:
     return c.refuse(
         f"{c.name}: the arguments were not valid JSON, so nothing ran",
         f"Call {c.name} again with its arguments as one JSON object, for example {tools.example_arguments(c.name)}.",
-        "warning {}, arguments unreadable",
+        "warning the model asked in a way that could not be read",
         tool=c.name,
         arguments={"unreadable": c.call["invalid_arguments"]},
     )
@@ -146,8 +144,8 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
     at destructive calls is where this app should be least willing to keep up."""
     if c.spec is None:
         return None
-    outside = c.state.tainted and parks_when_tainted(c.name) and not _cleared_page(c.state, c.name, c.arguments)
-    if not (tools.needs_confirm(c.name, c.arguments, c.state.approved) or outside or _unasked_web(c)):
+    outside = c.state.tainted and parks_when_tainted(c.name) and not agent_outbound.cleared_page(c.state, c.name, c.arguments)
+    if not (tools.needs_confirm(c.name, c.arguments, c.state.approved) or outside or agent_outbound.unasked_send(c.state, c.name, c.arguments)):
         return None
     if (whole := all_it_names(c.session, c.state, c.name, c.arguments, plan_now) or exact_act_instead(c.session, c.state, c.name, plan_now)) is not None:
         return whole
@@ -161,7 +159,7 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
             "Nothing more can be queued for them.",
             "Stop. The user has to approve what is already waiting before anything else destructive "
             "can be prepared. Tell them what is queued and why, and do not call this tool again.",
-            "prohibit {}, too many waiting for approval",
+            "prohibit too many changes already wait for you",
         )
     #: The card names what the press will act on (L-chat-808): the arguments are read in the schema's own names, as the
     #: executor reads them, once, for the sentence and for the card; a call that names nothing to act on (or that
@@ -172,7 +170,7 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
         return c.refuse(
             problem or f"{c.name}: the call names no id to act on, so nothing was parked for approval",
             f"Call {c.name} again naming what it acts on, for example {tools.example_arguments(c.name)}.",
-            "warning {}, no target named",
+            "warning the model did not say which one",
         )
     #: Parked, not run (L-chat-511): `ran_writes` holds executed calls only, so "I deleted it" above the card is caught.
     c.state.did_write = True
@@ -184,28 +182,7 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
     #: "why" is the person's own typed words (L-world-class-181), never the assembled prompt: that holds
     #: note text and outside text, and a clipped page could write the line that approves its own request.
     #: `tainted` and `outbound` keep the page from offering or pressing "Allow always" (L-chat-352).
-    return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": arguments, "label": label, "removes": bool(c.spec and c.spec.destructive), "why": c.state.why, "unasked": _unasked(c.state.why), "tainted": bool(outside), "outbound": c.name in _OUTBOUND_TOOLS}]
-
-
-def _unasked(why: str) -> bool:
-    """The person's typed words ask for no change, so a write card is the model's own idea (L-chat-818)."""
-    return bool(why) and not toolwords.asks_change(why)
-
-
-def _unasked_web(c: _Call) -> bool:
-    """L-chat-527: no question words leave the machine unless the person's own message this turn asks for the web.
-    A follow-up such as "what about Zotero" after a web turn parks its search for a card; a skill step or a
-    run the person started (no typed `why`, or `approved`) already chose its tools."""
-    if c.name in ("read_url", "browser_open"):
-        return _unasked_query(c)
-    return c.name == "web_search" and bool(c.state.why) and not c.state.approved and not toolwords.asks_web(c.state.asked)
-
-
-def _unasked_query(c: _Call) -> bool:
-    """L-general-2204: an address with a query string the person did not type carries the model's own words out
-    like a search does, so it waits for a card; one they typed, or one a page this turn already showed, does not."""
-    query = urlsplit(str(c.arguments.get("url") or "")).query
-    return bool(query and c.state.why) and not c.state.approved and query not in (c.state.asked or "") and not _cleared_page(c.state, c.name, c.arguments)
+    return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": arguments, "label": label, "removes": bool(c.spec and c.spec.destructive), "why": c.state.why, "tainted": bool(outside), **agent_outbound.said_on_card(c.state, c.name, arguments)}]
 
 
 def _audit_parked(c: _Call) -> None:
@@ -233,7 +210,7 @@ def _tool_spent(c: _Call) -> _Verdict | None:
     return c.refuse(
         f"{c.name} has failed {failures} times in this turn and is no longer available for it",
         TOOL_EXHAUSTED_NOTE,
-        "prohibit {}, stopped after repeated failures",
+        "prohibit it failed too often in this turn",
     )
 
 
@@ -251,7 +228,7 @@ def _repeated_failure(c: _Call) -> _Verdict | None:
         f"You already called {c.name} with these exact arguments and it failed. You must try a "
         "different approach, change your arguments, or stop and ask the user.",
         REPEATED_CALL_NOTE,
-        "warning {}, repeated failure",
+        "warning it failed the same way before",
         "Repeated failure intercepted",
     )
 
@@ -262,7 +239,7 @@ def _note_copy(c: _Call) -> _Verdict | None:
     return c.refuse(
         "That note already exists: this is a copy of a note you read or changed this turn.",
         "Do not make a new note. Tell the user what you did to the existing note.",
-        "warning create note, a copy of an existing note",
+        "warning it copies a note you have",
         "Copy of an existing note intercepted",
     )
 
@@ -276,7 +253,7 @@ def _repeated_write(c: _Call) -> _Verdict | None:
         f"You already called {c.name} with these exact arguments earlier in this turn and it succeeded. "
         "Do not run the same write tool twice with the same arguments.",
         "Move on to the next step of your plan.",
-        "warning {}, already done",
+        "warning it is already done",
         "Duplicate write intercepted",
     )
 
@@ -300,7 +277,7 @@ def _repeated_read(c: _Call) -> _Verdict | None:
         "running the tool again, and move on."
     )
     return {"already_done": True, "note": note}, [
-        {"type": "tool", "label": f"↩︎ {c.name.replace('_', ' ')}, already read", "ok": True}
+        {"type": "tool", "label": tool_says.again(c.name), "ok": True}
     ]
 
 

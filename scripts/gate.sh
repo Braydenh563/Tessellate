@@ -83,6 +83,17 @@ step() {  # name, command...
   else failed+=("$name"); fi
 }
 LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_braces.py
+  # The cheap files that went red in CI three times or more on 2026-12-19 to 12-22 (scripts/ci_red.py says why that
+  # matters), and three ratchets that were a hand list in CLAUDE.md 5a. All of them together are under a minute of CPU.
+  tests/test_import_module_cycles.py tests/test_vendor_provenance.py tests/test_appearance_panel.py
+  tests/test_no_silent_except.py tests/test_no_import_cycles.py tests/test_surface_template_budget.py
+  tests/test_core_message_wording.py tests/test_static_warm_333.py tests/test_address_g7_1110.py
+  tests/test_hover_focus_pairs.py tests/test_map_node_controls.py tests/test_wb_instances.py
+  tests/test_settings_surface_760.py tests/test_settings_no_sideways.py tests/test_help_settings_paths.py
+  tests/test_undo_store.py tests/test_list_limits.py tests/test_doc_conflict_banner.py
+  tests/test_chat_measures_l219.py tests/test_routes_named.py tests/test_code_editing.py tests/test_icon_picker.py
+  tests/test_hover_grounds_have_a_radius.py tests/test_companion_motion.py tests/test_repo_files_helper.py
+  tests/test_composer_boundary.py tests/test_atlas_access.py tests/test_connected_results.py
   # Repo-wide ratchets no one file's name selects for --changed: each went red
   # only on CI on PR 225 (2026-11-12) after targeted tests and lints passed.
   tests/test_silent_mutations.py tests/test_undo_coverage.py tests/test_add_column_sites_1031.py
@@ -178,37 +189,11 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   # heuristic matches on a test naming a changed *source* file, so it never
   # selects this one for a `.md` edit. One second.
   tests/test_docs_site.py)
-# **The code map regenerates itself here**, never by hand: `docs/CODEMAP.md`
-# is what every agent greps instead of reading files (the orient skill), and
-# `tests/test_codemap_fresh.py` fails when a function has moved since the last
-# build. A gate that left the map stale would turn that lint into a chore, so
-# the gate rebuilds it (about 2.5 s). Under --staged it is built from a
-# checkout of the index and written into the index only, so the commit carries
-# the map of the code it holds: built from the folder, a commit made beside
-# other unstaged edits carried a map of code it did not hold, and the staged
-# lints failed on it (2026-11-02, tests/test_gate_staged_once.py).
+# The code map (docs/CODEMAP.md) is a build product, not a tracked file: every branch regenerated the whole map, so it
+# conflicted in 546 of the 617 merges of 2026-12-19 to 12-22. The gate rebuilds the local copy (about 1.5 s).
 # `--list-lints` prints the lint set and stops: CI's "Gate (lint set)" job runs the same files, so the list lives here once.
 if [ "$LIST" = 1 ]; then printf '%s\n' "${LINTS[@]}" | sort -u; exit 0; fi
-if [ -f "$ROOT/scripts/codemap.py" ]; then
-  if [ "$STAGED" = 1 ]; then
-    map_tmp="$(mktemp -d -t mmgate.XXXXXX)"
-    if git -C "$ROOT" checkout-index -a --prefix="$map_tmp/" \
-      && "$PY" "$map_tmp/scripts/codemap.py" > /dev/null 2>&1 \
-      && [ -f "$map_tmp/docs/CODEMAP.md" ]; then
-      map_blob="$(git -C "$ROOT" hash-object -w "$map_tmp/docs/CODEMAP.md")"
-      if [ "$map_blob" != "$(git -C "$ROOT" rev-parse -q --verify :docs/CODEMAP.md)" ]; then
-        git -C "$ROOT" update-index --cacheinfo "100644,$map_blob,docs/CODEMAP.md"
-      fi
-      # With no other unstaged edit the folder's code is the index's, so its map is too.
-      if git -C "$ROOT" diff --quiet -- . ':(exclude)docs/CODEMAP.md'; then
-        cp "$map_tmp/docs/CODEMAP.md" "$ROOT/docs/CODEMAP.md"
-      fi
-    fi
-    rm -rf "$map_tmp"
-  else
-    "$PY" "$ROOT/scripts/codemap.py" > /dev/null 2>&1 || true
-  fi
-fi
+if [ -f "$ROOT/scripts/codemap.py" ]; then "$PY" "$ROOT/scripts/codemap.py" > /dev/null 2>&1 || true; fi
 
 # **The lint set runs once.** Under `--staged` it runs against the index (the
 # scratch tree below) and not also against the working tree: the two used to

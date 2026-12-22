@@ -28,7 +28,38 @@
   background: var(--accent);
 }
 
-.chat-context-pop > .row {
+.chat-context-pop-rows {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+
+.chat-context-pop-rows > dd {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-context-pop-acts {
+  display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: var(--space-2);
+}
+
+.chat-context-pop-acts > button {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+/* Settings, General, What you use: each list is its name over its tiles or chips. */
+.usage-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.usage-list > p {
+  margin: 0;
 }

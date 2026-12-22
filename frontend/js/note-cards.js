@@ -319,7 +319,6 @@ const noteClampFit = new ResizeObserver((seen) => {
   for (const [target, whole] of fits) whole === null ? target.unclip() : whole ? target.fillWhole() : noteClampFit.unobserve(target);
 });
 
-
 //: Measure a card again after its text or its fold changed: a ResizeObserver only speaks on a change of size.
 function noteClampRefit(content) {
   noteClampFit.unobserve(content);
@@ -401,6 +400,7 @@ noteMetaFit.measure = (line, right, before) => {
   const { meta, more, folds } = line;
   const fitAt = meta.clientWidth;
   const scroll = meta.scrollWidth;
+  const end = right([...meta.querySelectorAll(":scope > .chip")].at(-1) || more) - meta.getBoundingClientRect().left;
   const edited = meta.querySelector(":scope > .entry-date > .entry-edited");
   const first = meta.querySelector(":scope > .hashtag");
   const gap = (el) => el.getBoundingClientRect().left - before(el);
@@ -422,7 +422,7 @@ noteMetaFit.measure = (line, right, before) => {
   words.splice(lastAt < 0 ? words.length : lastAt, 0, ...[...meta.querySelectorAll(":scope > .chip.category > .ph-text")].reverse());
   return {
     fitAt,
-    natural: scroll > fitAt ? scroll : null,
+    natural: scroll > fitAt ? scroll : end > fitAt - 12 ? end : null,
     edited,
     editedWidth: edited?.getBoundingClientRect().width ?? 0,
     spans: folds.map((el) => right(el) - before(el)),
@@ -433,7 +433,9 @@ noteMetaFit.measure = (line, right, before) => {
 };
 //: What folds at `width`: the line's `fold`, `icons` and `edited`.
 noteMetaFit.decide = (line, kept, width) => {
-  let over = (kept.natural ?? width) - width;
+  //: 12px spare: the end padding is not in the overflow, and folding moves the gaps left by a few px. Without
+  //: it a gallery line, which may wrap, dropped a lone "+" onto a second row.
+  let over = kept.natural + 12 - width;
   line.fold = [];
   line.icons = [];
   //: The time's " · edited" goes first, on any width (the phone's rule, UX-13):
@@ -448,8 +450,14 @@ noteMetaFit.decide = (line, kept, width) => {
   //: With every tag gone the "+N" stands alone, a group's gap from the
   //: score rather than a tag's from the tag before it.
   if (kept.first && line.fold.includes(kept.first)) over += kept.gap;
+  //: On a phone the line wraps, so a fact keeps its words: as bare icons (a dot, a glyph, three circles) they
+  //: named nothing (audit 1222 c2). Tags still fold into the "+N". Under a finger "+ Tag" keeps its word too: it
+  //: is no wider than the 44px its icon alone takes.
+  if (matchMedia("(max-width: 599.98px)").matches) return line;
+  const keep = matchMedia("(max-width: 819.98px), (pointer: coarse)").matches ? ".tag-add" : "";
   for (const [text, w] of kept.words) {
     if (over <= 0) break;
+    if (keep && text.parentElement.matches(keep)) continue;
     over -= w;
     line.icons.push(text.parentElement);
   }
@@ -587,9 +595,9 @@ async function showNoteInGraph(id, options = {}) {
 
 //: One door into the chat for any object: a note, a document, a board, a
 //: file. Named, so the agent's own tools find it.
-function askAtlasAboutThing(kind, name) {
+async function askAtlasAboutThing(kind, name) {
   const label = String(name || "").trim().slice(0, 80) || `this ${kind}`;
-  switchTab("chat");
+  await switchTab("chat");
   const input = $("chat-input");
   if (!input) return;
   input.value = `Tell me about my ${kind} "${label}" and what it connects to.`;
@@ -650,45 +658,4 @@ function makeUnlinkAccessible(span) {
       span.click();
     }
   });
-}
-
-//: **The row's small picture, in one place** (the owner, 2026-12-13: a sketch and a PDF showed none, and it sat before
-//: the text on one row and after the title on another). With `li` and `entry` (the card, after every fill, which
-//: empties the text): the first picture in the text, else the first picture attachment (a sketch is one), else a glyph
-//: tile for the first file, always first in the row's text cell: the title when there is one, the text otherwise.
-//: **What a collapsed Notes row shows in place of a table, a code block and a picture** (the owner,
-//: 2026-12-13: "I cant even see the images in this collapsed view", and a live table ran a row tall).
-//: Called by `renderNoteText` for a card's own text. A block gets a one-line brief ("Table, 3 columns")
-//: before it and the first picture a small copy leading the text; both are drawn only by the row
-//: (`.entry-md-brief`, `.entry-row-thumb`, 01-forms-settings.css), so a card is unchanged.
-function noteRowGlance(content, li, entry) {
-  if (li) {
-    li.querySelector(".entry-row-thumb")?.remove();
-    const inline = content.querySelector(".thumb-wrap > img, img.entry-inline-image");
-    const files = entry.attachments || [];
-    const file = files.find((a) => a.is_image) || files[0];
-    let thumb;
-    if (inline || file?.is_image) {
-      thumb = Object.assign(document.createElement("img"), { alt: "", loading: "lazy", className: "entry-row-thumb" });
-      if (inline) thumb.src = inline.currentSrc || inline.src;
-      else attachmentObjectUrl(file).then((src) => (thumb.src = src), () => thumb.remove());
-    } else if (file) {
-      thumb = Object.assign(document.createElement("span"), { className: "entry-row-thumb is-file" });
-      thumb.setAttribute("aria-hidden", "true");
-      thumb.append(Object.assign(document.createElement("i"), { className: `ph ${attachmentIconClass(`/files/${file.id}`, file.filename)}` }));
-    } else return;
-    (li.querySelector(":scope > .entry-title") || content).prepend(thumb);
-    return;
-  }
-  if (!content.classList.contains("entry-content")) return;
-  for (const block of content.querySelectorAll(":scope > .entry-md-block")) {
-    const table = block.querySelector("table");
-    const brief = document.createElement("span");
-    brief.className = "entry-md-brief";
-    const glyph = Object.assign(document.createElement("i"), { className: `ph ph-${table ? "table" : "code"}` });
-    glyph.setAttribute("aria-hidden", "true");
-    const lines = (block.querySelector("pre")?.textContent || "").replace(/\n$/, "").split("\n").length;
-    brief.append(glyph, table ? ` Table, ${nounCount(table.rows[0]?.cells.length || 0, "column")}` : ` Code, ${nounCount(lines, "line")}`);
-    block.before(brief);
-  }
 }

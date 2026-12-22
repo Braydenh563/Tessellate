@@ -85,13 +85,48 @@ def test_an_already_installed_extra_is_not_reinstalled(client, monkeypatch):
 
 
 def test_only_one_install_runs_at_a_time(client, monkeypatch):
-    """Two pips against one environment is a way to corrupt it."""
+    """Two pips against one environment is a way to corrupt it. A second one
+    asked for by the person waits its turn: it was answered "Another install is
+    already running." and forgotten."""
     monkeypatch.setattr(extras, "is_installed", lambda extra: False)
-    monkeypatch.setattr(extras, "_dispatch", _no_dispatch)
+    jobs = []
+    monkeypatch.setattr(extras, "_dispatch", lambda *args, **kwargs: jobs.append(args))
+    ran = []
+    for worker in ("_run_install", "_run_download_install"):
+        monkeypatch.setattr(extras, worker, lambda extra, reinstall=False: (ran.append(extra.id), setattr(extras.current(), "running", False)))
     assert extras.start("voice")[0] is True
     started, message = extras.start("desktop")
-    assert started is False
-    assert "already running" in message
+    assert started is True and message.startswith("Queued")
+    assert extras.current().extra_id == "voice" and len(jobs) == 1
+    rows = {row["id"]: row for row in client.get("/extras").json()["extras"]}
+    assert rows["desktop"]["queued"] and not rows["desktop"]["installing"]
+    assert extras.start("desktop") == (False, f"{extras.EXTRAS_BY_ID['desktop'].label} is already waiting its turn.")
+    assert extras.start("voice") == (False, f"{extras.EXTRAS_BY_ID['voice'].label} is already installing.")
+    #: The app's own automatic installs do not queue: their caller retries.
+    assert extras.start("semantic", auto=True) == (False, "Another install is already running.")
+    jobs[0][0](*jobs[0][1:])
+    assert extras.current().extra_id == "desktop" and extras.current().running and len(jobs) == 2
+    jobs[1][0](*jobs[1][1:])
+    assert ran == ["voice", "desktop"] and not extras.current().running
+
+
+def test_quit_drops_what_was_waiting_and_the_offline_lock_is_asked_again(client, monkeypatch):
+    """Quit means stop installing; and a queued pip is a child process the lock's connect hook cannot see."""
+    monkeypatch.setattr(extras, "is_installed", lambda extra: False)
+    jobs = []
+    monkeypatch.setattr(extras, "_dispatch", lambda *args, **kwargs: jobs.append(args))
+    monkeypatch.setattr(extras, "_run_install", lambda extra, reinstall=False: setattr(extras.current(), "running", False))
+    extras.start("voice")
+    extras.start("desktop")
+    assert extras.cancel()[0] is True
+    jobs[0][0](*jobs[0][1:])
+    assert len(jobs) == 1
+    extras.current().running = True
+    extras.current().extra_id = "voice"
+    assert extras.start("desktop")[0] is True
+    monkeypatch.setattr(extras, "_locked_refusal", lambda what: "Offline lock is on.")
+    jobs[0][0](*jobs[0][1:])
+    assert len(jobs) == 1 and extras.current().outcome == "failed" and extras.current().step == "Offline lock is on."
 
 
 def test_a_running_install_appears_in_background_tasks(client, monkeypatch):
@@ -748,7 +783,10 @@ def test_the_installer_page_runs_the_apps_own_installer():
         for extra_id in group.split(",")
         if extra_id
     ]
-    assert {"semantic", "voice", "documents", "pdfpages"} <= set(sent)
+    assert {"voice", "documents", "pdfpages"} <= set(sent)
+    #: Search by meaning is in the installer itself (LEDGER 2900): a box for it
+    #: would offer to download what is already there.
+    assert "semantic" not in sent
     for extra_id in sent:
         assert extra_id in extras.EXTRAS_BY_ID
 

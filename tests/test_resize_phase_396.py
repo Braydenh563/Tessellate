@@ -329,7 +329,7 @@ def test_the_listeners_moved_in_401_are_jobs_in_the_phase() -> None:
         assert job in frontend_text(name), name
     for name, job in (
         ("bg-art.js", "onViewportResize({"),
-        ("library-ocr-edit.js", "onViewportResize({ write: () =>"),
+        ("library-ocr-wire.js", "onViewportResize({ write: () =>"),
         ("panel-movable.js", "onViewportResize({ write: panelWindowResized });"),
         # The pad also runs with none of the app's scripts (tools/sketch-standalone/), so its host hands the phase over.
         ("sketch-host.js", "onResize: (job) => onViewportResize(job),"),

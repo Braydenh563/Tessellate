@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from tessellate.ai import composer
+from tessellate.api import chat_service
 from tessellate.entry import manager
 from tests.test_composer_brief import LONG
 
@@ -31,15 +31,16 @@ def test_p1_a_well_backed_draft_is_still_shown_before_the_model(ai_client, fake_
 
 
 def _as_pictures(monkeypatch, said: str):
-    """Compose's real output with every grounding row read as `said` ("picture": the app's reading of an image)."""
-    real = composer.compose
+    """The no-model answer's real output with every grounding row read as `said` ("picture": the app's reading of an
+    image). It is patched where the draft is made: the draft is the whole no-model answer, not `compose` alone."""
+    real = chat_service._composed_result
 
     def changed(*args, **kwargs):
-        got = real(*args, **kwargs)
+        got, *rest = real(*args, **kwargs)
         got["grounding"] = [{**row, "said": said} for row in got.get("grounding") or []]
-        return got
+        return (got, *rest)
 
-    monkeypatch.setattr(composer, "compose", changed)
+    monkeypatch.setattr(chat_service, "_composed_result", changed)
 
 
 def test_p1_a_draft_the_notes_do_not_back_is_not_shown_ahead_of_the_model(ai_client, fake_ollama, session, monkeypatch):

@@ -55,28 +55,6 @@ def test_the_settings_scroller_is_found_once_per_pane_and_width():
     assert re.search(r"_scroller\??\.contains\(host\)", body)
 
 
-def test_the_sidebar_scroller_the_marker_follows_is_found_once():
-    body = _body("settings-find.js", "function settingsNavFollow(link) {")
-    assert "settingsNavFollow.box?.contains(link)" in body
-    assert body.index("settingsNavFollow.box?.contains(link)") < body.index("nearestScrollParent(link)")
-
-
-def test_the_marker_finds_the_jump_list_by_id_each_frame():
-    body = _body("settings-find.js", "function settingsIndexMark(name) {")
-    assert 'document.getElementById("settings-jump")' in body
-    assert 'querySelector(".settings-jump")' not in body
-
-
-def test_the_marker_follows_the_sidebar_before_it_moves_the_mark():
-    """Measure, then write: `settingsNavFollow` reads two rects, and after
-    the `aria-current` write those reads were a forced second style and
-    layout pass in the frame."""
-    body = _body("settings-find.js", "function settingsIndexMark(name) {")
-    assert body.index("settingsNavFollow(link)") < body.index('link.setAttribute("aria-current", "location")')
-    # The heads are in page order: the look stops at the first one below.
-    assert "break;" in body
-
-
 def test_open_toolbar_menus_are_kept_by_their_toggle_not_looked_for():
     """`replaceOpenToolbarMenus` walked a live collection of every toolbar
     menu on each scroll event of any element; on Notes the list changes
@@ -120,12 +98,16 @@ def test_the_constellation_rests_when_unattended_and_resumes_where_it_stopped():
     unwatched and wake where it stopped, is the same with a shorter wait."""
     src = (JS / "dash-art.js").read_text(encoding="utf-8")  # moved, INBOX 1530 d
     draw = src[src.index("p.draw = () => {"):]
-    draw = draw[: draw.index("scene(reduceMotion")]
+    draw = draw[: draw.index("paint()")]
     # L-general-1764 moved the clock check into `artShouldRest` (complexity ratchet); same rule.
-    assert "artShouldRest(" in draw and "attendUntil)" in draw
+    assert "artShouldRest(" in draw and "attendUntil, holder)" in draw
     assert "performance.now() > attendUntil" in src[src.index("function artShouldRest("):][:300]
-    assert "!reduceMotion" in draw, "a still sketch must not be woken into motion"
+    # Read live since the review of 2026-12-22 (a switch turned on while it drifted did nothing), so the build-time
+    # constant is gone; tests/test_constellation_live_1222.py runs the same rule.
+    assert "artHoldsStill()" in src[src.index("function artShouldRest("):][:300]
+    assert "if (!held && !artHoldsStill()) wake();" in src, "a still sketch must not be woken into motion"
     sketch = src[src.index("const rest = () => {"):src.index("p.draw = () => {")]
     assert "p.noLoop()" in sketch and "p.loop()" in sketch
-    assert "artClock.epoch += performance.now() - p.rested" in sketch
-    assert "const artClock = { epoch" in src
+    assert "clock.skip(p.rested)" in sketch
+    assert re.search(r"const artClock = \{\s*epoch: performance\.now\(\),", src)
+    assert "if (since) this.epoch += performance.now() - since" in src

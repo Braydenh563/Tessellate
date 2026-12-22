@@ -92,11 +92,16 @@ def _parse_page_spec(spec: str, count: int) -> list[int]:
 MAX_TESSERACT_RANGE_PAGES = 200
 
 
+def _pages(count: int) -> str:
+    return "1 page" if count == 1 else f"{count} pages"
+
+
 def _read_range(
     path: Path,
     spec: str,
     reader: str = "vision",
     key: tuple[str, int] | None = None,
+    name: str = "",
 ) -> OcrRangeReadOut:
     """Read every page the spec names, reusing the single-page reader.
 
@@ -119,7 +124,7 @@ def _read_range(
     if not indices:
         return OcrRangeReadOut(
             page_count=count,
-            message=f"No pages matched that range. This document has {count} page(s).",
+            message=f"No pages matched that range. This document has {_pages(count)}.",
         )
     requested = len(indices)
     limit = MAX_TESSERACT_RANGE_PAGES if reader in rf.LOCAL_READERS else MAX_RANGE_PAGES
@@ -127,7 +132,7 @@ def _read_range(
     pages: list[OcrPageReadOut] = []
     #: An Activity-panel job (decision 70): it lists, counts pages done, and Stop
     #: ends it between two pages, keeping what was read.
-    with activity.track("ocr-range", f"Reading {len(capped)} page(s) of {path.name[:60]}") as job:
+    with activity.track("ocr-range", f"Reading {_pages(len(capped))} of {(name or path.name)[:60]}") as job:
         for done, index in enumerate(capped):
             if job.stopped:
                 break
@@ -136,7 +141,7 @@ def _read_range(
     read = sum(1 for page in pages if page.text)
     note = ""
     if len(pages) < len(capped):
-        note = f" Stopped after {len(pages)} page(s)."
+        note = f" Stopped after {_pages(len(pages))}."
     elif requested > len(capped):
         last = capped[-1] + 1
         note = (
@@ -148,7 +153,7 @@ def _read_range(
         requested=requested,
         read=read,
         page_count=count,
-        message=(f"Read {read} of {len(capped)} page(s)." + note).strip(),
+        message=(f"Read {read} of {_pages(len(capped))}." + note).strip(),
     )
 
 
@@ -172,7 +177,7 @@ def _stored_range(key: tuple[str, int] | None) -> OcrRangeReadOut:
         pages=pages,
         requested=len(pages),
         read=read,
-        message=(f"{read} page(s) already read." if read != 1 else "1 page already read."),
+        message=f"{_pages(read)} already read.",
     )
 
 
@@ -192,7 +197,7 @@ def attachment_ocr_range_read(
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That file is no longer on disk.")
     with unsealed(path) as plain:
-        return _read_range(plain, pages, reader, rf._page_read_key(attachment_id, None))
+        return _read_range(plain, pages, reader, rf._page_read_key(attachment_id, None), attachment.filename)
 
 
 @router.post("/media/{upload_id}/ocr-range-read", response_model=OcrRangeReadOut)
@@ -211,7 +216,7 @@ def media_ocr_range_read(
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That file is no longer on disk.")
     with unsealed(path) as plain:
-        return _read_range(plain, pages, reader, rf._page_read_key(None, upload_id))
+        return _read_range(plain, pages, reader, rf._page_read_key(None, upload_id), upload.original_name)
 
 
 @router.post("/files/{attachment_id}/ocr-page-read", response_model=OcrPageReadOut)
@@ -505,6 +510,12 @@ def file_readings(
         raise HTTPException(status_code=422, detail="The source must be attachment or upload.")
     rows = uploads_repo.readings(session, source, id)
     return [FileReadingOut(kind=r[0], page=r[1] or 0, text=r[2], model=r[3] or "", ts=str(r[4]) if r[4] else None) for r in rows]
+
+
+@router.get("/files/{attachment_id}/meta", response_model=AttachmentGalleryOut)
+def attachment_meta(attachment_id: int, session: Session = Depends(get_session)) -> AttachmentGalleryOut:
+    """One attached file's facts, `/media/meta`'s sibling: what the viewer's details panel says of it."""
+    return rf._attachment_out(session, rf._existing_attachment(session, attachment_id))
 
 
 @router.get("/files/{attachment_id}/page-reads", response_model=OcrRangeReadOut)

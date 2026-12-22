@@ -18,6 +18,7 @@ import base64
 import hashlib
 import ipaddress
 import logging
+import os
 import re
 import secrets
 import threading
@@ -436,15 +437,22 @@ register_cache_reset(_clear_unlock_failures)
 
 
 def _client_key(request: Request | None) -> str:
-    """Who is guessing: the address uvicorn resolved for this connection.
+    """Who is guessing: the socket's peer, or the address a configured proxy forwards.
 
-    `request.client.host` already honours `--forwarded-allow-ips`, so a
-    proxy the operator trusts is seen through and one they do not is not;
-    nothing here reads a forwarding header itself, which is what would let a
-    guesser name a fresh address per request.
+    uvicorn trusts `X-Forwarded-For` from a loopback peer by default, so any
+    program here could name a fresh address per guess. An address it took from
+    the header has port 0: without `FORWARDED_ALLOW_IPS`, the one setting that
+    names a proxy, that caller is counted as this computer. An allowed host
+    name is not one.
     """
     if request is None or request.client is None:
         return "unknown"
+    if (
+        request.client.port == 0
+        and request.headers.get("x-forwarded-for")
+        and not os.environ.get("FORWARDED_ALLOW_IPS")
+    ):
+        return "127.0.0.1"
     return request.client.host or "unknown"
 
 
@@ -857,6 +865,10 @@ def _restore_offer(request: Request, session: Session, config: ConfigManager) ->
     return selfcheck.restore_offer(Path(config.db_path), Path(config.data_dir), has_user=_get_user(session) is not None)
 
 
+#: One first password at a time (the check and the write together).
+_setup_lock = threading.Lock()
+
+
 @router.post("/setup")
 def setup(body: PasswordBody, request: Request, response: Response, session: Session = Depends(get_session)) -> dict:
     """First run: create the single user. Refuses to run twice, and to any
@@ -869,12 +881,18 @@ def setup(body: PasswordBody, request: Request, response: Response, session: Ses
     if problem:
         raise HTTPException(status_code=400, detail=problem)
     password_hash = _hash_password(body.password)
-    auth_repo.create_owner(session, password_hash)
-    # Create the vault now, while the password is in hand. Deferring it would
-    # mean a second prompt later, and a second chance to lose access.
-    vault.create(session, body.password)
-    log_action(session, "created", "user", detail="password set")
-    session.commit()
+    with _setup_lock:
+        #: Asked again with the writes held: two windows set up at once both
+        #: passed the check above, and the second write was a 500 (audit b2).
+        session.rollback()
+        if _get_user(session) is not None:
+            raise HTTPException(status_code=400, detail="A password is already set.")
+        auth_repo.create_owner(session, password_hash)
+        # Create the vault now, while the password is in hand. Deferring it would
+        # mean a second prompt later, and a second chance to lose access.
+        vault.create(session, body.password)
+        log_action(session, "created", "user", detail="password set")
+        session.commit()
     token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)

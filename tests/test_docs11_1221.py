@@ -38,7 +38,7 @@ def test_pictures_snap_select_and_wrap_1355_1543():
     assert "[0.25, 0.5, 0.75, 1]" in il
     em = _t("js/documents-embeds.js")
     assert "frame.tabIndex = 0" in em and '"ArrowDown"' in em
-    assert ".cm-md-image-frame:focus" in _t("css/library-lazy.css")
+    assert ".cm-md-image-frame:focus" in _t("css/image-edit-lazy.css")
 
 
 def test_find_in_selection_and_format_painter_1544():
@@ -72,6 +72,9 @@ def test_phone_graph_zoom_shares_the_new_note_line_1807():
 
 def test_phone_node_sheet_opens_at_a_peek_1810():
     more = _t("js/graph-popup-more.js")
-    assert "(full ? 0.75 : 0.45)" in more and "graphLate.popupDragged = graphLate.sheetFull = false" in more
+    assert "(full ? 0.75 : 0.45)" in more
+    # Closing puts both back; one statement each, since test_graph_popup_follow reads the drag's own.
+    close = more.split("async function closeGraphPopup(", 1)[1].split("\n}\n", 1)[0]
+    assert "graphLate.popupDragged = false;" in close and "graphLate.sheetFull = false;" in close
     assert 'id="graph-popup-grow"' in _t("index.html")
     assert "graphLate.sheetFull = !graphLate.sheetFull" in _t("js/graph.js")

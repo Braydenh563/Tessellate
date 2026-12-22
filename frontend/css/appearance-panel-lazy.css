@@ -101,8 +101,8 @@
   display: inline;
   height: auto;
   min-height: 0;
-  padding: 0 0.1em;
-  margin: 0;
+  padding: var(--space-1) 0.1em;
+  margin: calc(var(--space-1) * -1) 0;
   border: 0;
   border-radius: 0;
   background: none;
@@ -279,9 +279,12 @@
 #appearance-panel .setting-hint-row {
   animation: ui-fade var(--ui-fast) var(--ease-out);
 }
-#appearance-panel .settings-group .mic-controls label.check-row:has(> input[type="checkbox"]) {
+#appearance-panel .settings-group .mic-controls label.setting-check:has(> input[type="checkbox"]) {
   margin-inline: 0;
   padding-inline: 0;
+}
+#appearance-panel .settings-section #suggested-hardware p {
+  margin: 0 0 var(--space-2);
 }
 #appearance-panel :is(.select-shell > .setting-reset, .select-shell + .setting-reset) {
   margin-inline-start: var(--space-2);
@@ -301,14 +304,14 @@
     flex-basis: calc(16rem - var(--control-h-dense) - var(--space-2));
   }
 }
-#appearance-panel .row.help-head:has(> .check-row) {
+#appearance-panel .row.help-head:has(> .setting-check) {
   flex-wrap: nowrap;
 }
-#appearance-panel .help-head > .check-row {
+#appearance-panel .help-head > .setting-check {
   flex: 0 1 auto;
   min-width: 0;
 }
-#appearance-panel .help-head > .check-row > span {
+#appearance-panel .help-head > .setting-check > span {
   overflow: visible;
   text-overflow: clip;
 }
@@ -324,6 +327,9 @@
   background: var(--ghost-btn-bg);
 }
 :root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section > .row, p) > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+  margin-inline-start: 0;
+}
+:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group) .setting-row > .setting-control > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
   margin-inline-start: 0;
 }
 :root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) :not(.hidden, [hidden], script, template) ~ button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
@@ -345,6 +351,24 @@
   margin-inline: calc(-1rem - 1px);
   padding-inline: calc(1rem + 1px);
 }
+#appearance-panel .setting-row.is-fact > .setting-control {
+  flex: 0 1 60%;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 599.98px) {
+  #appearance-panel .setting-row.is-fact > .setting-control {
+    flex: 0 1 auto;
+    text-align: start;
+  }
+}
+#appearance-panel .settings-section input[type="password"].stacked-field {
+  display: block;
+  width: min(100%, 22rem);
+}
+#appearance-panel .settings-group .row + .setting-subhead {
+  margin-top: var(--space-6);
+}
 #appearance-panel .settings-section .theme-reset-row {
   margin-top: var(--space-4);
 }
@@ -355,49 +379,39 @@
 #appearance-panel .fold-help-wrap > details > summary > .help-head > .fold-help-slot {
   margin-inline-start: auto;
 }
-#appearance-panel .settings-fold .tool-picker > label.check-row:has(> input[type="checkbox"]) {
+#appearance-panel .settings-fold .tool-picker > label.setting-check:has(> input[type="checkbox"]) {
   border-top-color: var(--divider);
 }
-#appearance-panel .settings-fold > .row + label.check-row {
-  margin-top: var(--space-3);
+#appearance-panel .settings-group > .row:first-child > h3.flush {
+  font-size: var(--text-lg);
+  font-weight: 600;
 }
-#appearance-panel .settings-section > .pane-tabs {
-  flex-wrap: wrap;
+#appearance-panel .settings-section > .pane-tabs-bar {
+  margin-bottom: var(--space-6);
   position: sticky;
   top: var(--pane-dock-h, 0px);
   z-index: var(--layer-stuck);
   background: var(--modal-bg-opaque);
 }
-#appearance-panel .settings-section > .pane-tabs > button {
-  flex: none;
-}
-#appearance-panel .settings-section > .pane-tabs[data-tall] {
-  position: static;
-}
-@media (max-width: 599.98px) {
-  #appearance-panel .settings-section > .pane-tabs {
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    position: static;
-  }
-  #appearance-panel .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
-    scroll-margin-top: calc(var(--pane-dock-h, 0px) + var(--space-2));
-  }
-  #appearance-panel .settings-section > .pane-tabs > button {
-    flex: none;
-    min-width: var(--target-min);
-    padding-inline: var(--space-3);
-    white-space: nowrap;
-  }
-  #appearance-panel .settings-section > .pane-tabs > button > .pop-tab-glyph {
-    margin-inline-end: var(--space-1);
-  }
-}
 #appearance-panel .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
   scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2));
 }
-#appearance-panel #settings-extras .fold-help-wrap > .settings-fold > summary > .help-head > .inline-h3 {
-  font-size: var(--text-body);
+#appearance-panel .setting-label > span > label {
+  display: inline;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+#appearance-panel .settings-section > p:is(.status, #ollama-help),
+#appearance-panel .settings-section > div:not(.settings-group) > p.empty-line {
+  padding-inline-start: var(--space-6);
+}
+#appearance-panel .extras-more > summary {
+  margin-block: 0;
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
 }
 #appearance-panel .settings-group > .help-head {
   margin: var(--space-6) 0 var(--space-3);
@@ -416,4 +430,105 @@
 }
 #appearance-panel details.settings-group[data-fold-key][open] {
   padding-bottom: var(--space-6);
+}
+#appearance-panel .settings-group :is(.entry-list > li, .memory-row, .exports-row) {
+  margin: 0;
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#appearance-panel .settings-group :is(.entry-list > li, .memory-row, .exports-row):last-child {
+  border-bottom: 0;
+}
+#appearance-panel .settings-group .memory-row.is-proposed {
+  padding-inline: var(--space-3);
+  background: var(--accent-soft);
+}
+#appearance-panel .settings-group :is(.setting-row, .setting-check) ~ .setting-check {
+  border-top-color: transparent;
+  background-image: linear-gradient(var(--divider), var(--divider));
+  background-origin: border-box;
+  background-position: top center;
+  background-repeat: no-repeat;
+  background-size: calc(100% - 2 * var(--space-3) - 2px) 1px;
+}
+#appearance-panel .settings-group .mic-controls#mic-settings-controls > :is(.setting-row, .setting-check) ~ .setting-check:has(> input[type="checkbox"]) {
+  border-inline-width: 0;
+  background-size: 100% 1px;
+}
+#appearance-panel .settings-group > :is(h3, h4, .help-head) + .setting-check {
+  background-image: none;
+}
+#appearance-panel .settings-group > .setting-check ~ .setting-row,
+#appearance-panel .settings-group > .setting-row ~ .row.help-head {
+  border-top: 1px solid var(--divider);
+}
+#appearance-panel .settings-group > :is(summary, h3, h4, .help-head) + .setting-row,
+#appearance-panel .settings-group > :is(summary, h3, h4, .help-head) + p + .setting-row,
+#appearance-panel .settings-group > summary + p + .help-body + .setting-row,
+#appearance-panel .settings-group > :is(h3, h4, .help-head) + .help-body + .setting-row,
+#appearance-panel .settings-group > summary ~ .notice + .help-body + .setting-row,
+#appearance-panel .settings-group > div > .setting-row:first-child {
+  border-top: 0;
+}
+@media (max-width: 599.98px) {
+  #appearance-panel .settings-group .setting-row.is-act {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 var(--space-3);
+  }
+  #appearance-panel .settings-group .setting-row.is-act > .setting-label {
+    display: contents;
+  }
+  #appearance-panel .settings-group .setting-row.is-act > .setting-label > small {
+    grid-column: 1 / -1;
+  }
+  #appearance-panel .settings-group .setting-row.is-act > .setting-control {
+    grid-area: 1 / 2;
+    width: auto;
+  }
+  #appearance-panel .setting-label > span > .graph-help-toggle {
+    margin-block: calc(-1 * var(--space-4));
+  }
+}
+#appearance-panel .settings-group :where(p):is(#task-history-box > p, .job-runs-never),
+#appearance-panel .settings-group :where(.job-runs-never):is(#task-history-box > p, .job-runs-never) {
+  font-size: var(--text-md);
+}
+#appearance-panel .settings-section input[type="range"] {
+  accent-color: var(--accent);
+}
+#appearance-panel #help-topics > .help-group-fold > summary > h3 {
+  margin: 0;
+}
+#appearance-panel .settings-section .settings-group > :not(.setting-check, .setting-row, .help-head, h3, h4, summary) + .setting-check,
+#appearance-panel .settings-section .settings-group > .setting-check + :not(.setting-check, .setting-row, .help-body) {
+  margin-top: var(--space-4);
+}
+#appearance-panel :is(#mcp-skill-toggle, .setting-check:has(> #skill-verify-untagged)) {
+  margin-top: var(--space-2);
+}
+#appearance-panel .modal-content #sync-pair-row .setting-control {
+  flex-wrap: nowrap;
+}
+#appearance-panel .settings-section #sync-pair-row .setting-control > input {
+  min-width: 0;
+}
+@media (max-width: 599.98px) {
+  #appearance-panel .mic-controls .setting-row:has(> .select-shell) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #appearance-panel .mic-controls .setting-row > .select-shell {
+    justify-self: stretch;
+  }
+}
+#appearance-panel .settings-section .row.address-name-field {
+  flex-wrap: nowrap;
+}
+#appearance-panel .settings-section .row.address-name-field > input[type="text"] {
+  min-width: 0;
 }

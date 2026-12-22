@@ -496,7 +496,8 @@ def test_the_head_dot_is_drawn_between_shown_chips_only():
     # Spaces around combinators are dropped: the boot CSS budget keeps some
     # selectors compact, and the rule is the same either way.
     css = re.sub(r"\s*([>~+])\s*", r"\1", Path("frontend/css/04-chat-dock-appearance.css").read_text(encoding="utf-8"))
-    assert ".chat-subline>:not([hidden])~:not([hidden])::before" in css
+    # The window's popover lies in the row too and takes no dot.
+    assert '.chat-subline>:not([hidden],[role="dialog"])~:not([hidden],[role="dialog"])::before' in css.replace(", [", ",[")
     assert ".chat-subline>*+*::before" not in css
 
 

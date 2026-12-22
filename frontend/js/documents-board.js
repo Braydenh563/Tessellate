@@ -154,14 +154,19 @@
     diamond: (x, y, w, h) => svgEl("polygon", { points: `${x + w / 2},${y} ${x + w},${y + h / 2} ${x + w / 2},${y + h} ${x},${y + h / 2}` }),
     hexagon: (x, y, w, h) => svgEl("polygon", { points: `${x + w / 4},${y} ${x + (3 * w) / 4},${y} ${x + w},${y + h / 2} ${x + (3 * w) / 4},${y + h} ${x + w / 4},${y + h} ${x},${y + h / 2}` }),
   };
+  //: A board drawn into a document never carries a private note's words.
+  const noteTitles = () => new Map((typeof allEntries !== "undefined" ? allEntries : []).map((e) => [e.id, e.is_private ? "Private note" : e.title]));
+  const objectWords = (o, titles) =>
+    o.kind === "note" && titles.get(o.data?.ref_id) === "Private note" ? "Private note" : o.data?.content || o.data?.name || o.data?.caption || "";
+
   //: The board as one SVG, from `GET /whiteboard/?board_id=`: frames under everything, then connectors, then items by their z.
   function picture(board) {
     const layersOff = new Set((board.layers || []).filter((l) => l.hidden || l.visible === false).map((l) => l.id ?? l.name));
     const shown = (d) => !d?.hidden && !(d?.layer != null && layersOff.has(d.layer));
-    const titles = new Map((typeof allEntries !== "undefined" ? allEntries : []).map((e) => [e.id, e.title]));
+    const titles = noteTitles();
     const items = [];
     for (const n of board.nodes || []) if (!n.hidden) items.push({ kind: "node", key: [`node:${n.entry_id}`, `node:${n.id}`], x: n.x, y: n.y, w: n.width || 250, h: n.height || 150, z: n.z || 0, rot: n.rotation, text: titles.get(n.entry_id) || "Note" });
-    for (const o of board.objects || []) if (shown(o.data)) items.push({ kind: o.kind, key: [`${o.kind}:${o.id}`, `object:${o.id}`], x: o.x, y: o.y, w: o.width || 160, h: o.height || 80, z: o.z || 0, rot: o.rotation, d: o.data || {}, text: o.data?.content || o.data?.name || o.data?.caption || "" });
+    for (const o of board.objects || []) if (shown(o.data)) items.push({ kind: o.kind, key: [`${o.kind}:${o.id}`, `object:${o.id}`], x: o.x, y: o.y, w: o.width || 160, h: o.height || 80, z: o.z || 0, rot: o.rotation, d: o.data || {}, text: objectWords(o, titles) });
     const at = new Map();
     for (const it of items) for (const k of it.key) at.set(k, [it.x + it.w / 2, it.y + it.h / 2]);
     const strokes = [];

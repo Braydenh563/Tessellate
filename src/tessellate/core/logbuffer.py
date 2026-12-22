@@ -62,11 +62,20 @@ _NOISE_MARKERS = (
 _POLLING_PATHS = frozenset({"/activity", "/tasks", "/models/spec"})
 
 
-def _is_polling(record: logging.LogRecord) -> bool:
+#: The app's own page files: a load asks for hundreds, and 457 of the 500 records
+#: kept were their request lines, so warnings lasted three loads (audit b1, 2026-12-22).
+_PAGE_FILE = re.compile(r"/(?:(?:js|css|surfaces|vendor|img|board-library)/.*|[^/]*\.(?:js|json|html|png|svg|ico|webmanifest))?")
+
+
+def _says_nothing(record: logging.LogRecord) -> bool:
+    """An access line that answered fine and was a poll or a page file."""
     args = record.args
-    if not (isinstance(args, tuple) and len(args) >= 5):
+    if not (isinstance(args, tuple) and len(args) >= 5 and isinstance(args[4], int)):
         return False
-    return str(args[2]).split("?", 1)[0] in _POLLING_PATHS and args[4] == 200
+    path = str(args[2]).split("?", 1)[0]
+    if path in _POLLING_PATHS:
+        return args[4] == 200
+    return args[1] == "GET" and args[4] < 400 and _PAGE_FILE.fullmatch(path) is not None
 
 
 class NoiseFilter(logging.Filter):
@@ -77,7 +86,7 @@ class NoiseFilter(logging.Filter):
             text = record.getMessage()
         except (TypeError, ValueError, KeyError, IndexError):  # a bad format string isn't noise
             return True
-        if record.name == "uvicorn.access" and _is_polling(record):
+        if record.name == "uvicorn.access" and _says_nothing(record):
             return False
         return not any(marker in text for marker in _NOISE_MARKERS)
 

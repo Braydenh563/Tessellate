@@ -100,7 +100,7 @@
   function docBlankPlaceholder() {
     return docTypeState.pending
       ? `Start typing and a new .${docTypeState.pending} file is created for you.`
-      : "Start typing and a new document is created for you.\n\nMarkdown works here, headings, **bold**, lists, tables, links.";
+      : "Start typing and a new document is created for you.\n\nType / for headings, lists and tables. Markdown works too.";
   }
 
   //: Both pickers are built once the table has arrived (`loadDocFileTypes`).
@@ -149,6 +149,7 @@
   function docTypeSync(type) {
     const opener = docTypeState.opener;
     if (!opener || opener.dataset.ext === type.ext) return;
+    if (opener.dataset.ext) document.dispatchEvent(new Event("doc-typed")); //: a split editor carries its language (documents-ide.js)
     opener.dataset.ext = type.ext;
     setLabel(opener, `ph:${type.icon || "file-code"} ${type.label}`);
     opener.title = `File type: ${type.label} (.${type.ext}). Press to change it`;
@@ -175,7 +176,7 @@
   //: read `#` lines. Print stays: a code file prints its own listing (`docCodePrintFill`). A slide deck is made from headings,
   //: so plain text and CSV have none; the image bundle is markdown's alone, the server answers 400 to any other type (L-documents-2128).
   function docSyncExportRows(type) {
-    for (const id of ["doc-export-zip", "doc-export-docx", "doc-map-headings"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
+    for (const id of ["doc-export-zip", "doc-map-headings"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
     $("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ["txt", "csv"].includes(type.ext));
     $("doc-export-zip")?.classList.toggle("hidden", type.ext !== "md");
   }
@@ -210,6 +211,7 @@
     //: A diagram's seg is Picture, List and Source (R7; Canvas and Blocks until INBOX 1661 i): the Edit and Read well gives way to it.
     if ($("doc-diagram-seg")) ($("doc-diagram-seg").hidden = type.ext !== "mmd", $("doc-view-seg").hidden = type.ext === "mmd" || !docViewState.allows(type, "rendered"));
     //: A file with no rendered form has one view, so Edit and Read are not drawn (a phone gave its name 10 px, L-documents-210).
+    docViewState.syncCluster(type.ext);
     //: A diagram opens in Blocks the first time its type is synced after another type.
     const toDiagram = type.ext === "mmd" && docViewState.type !== "mmd";
     docViewState.type = type.ext;
@@ -361,9 +363,12 @@
     }
     //: A phone's row for a button the dock drops there (`data-click-proxy`, index.html) presses it,
     //: a task later: pressed inside this click, the page's outside-click close shut the help it opened.
+    docMenuProxy(event);
+  });
+  const docMenuProxy = (event) => {
     const proxy = event.target.closest("[data-click-proxy]")?.dataset.clickProxy;
     if (proxy) setTimeout(() => (document.getElementById(proxy) || document.querySelector(proxy))?.click());
-  });
+  };
   //: The card's `.card:has(details.dock-menu[open])`, as a class (07-whiteboard-misc.css says why).
   //: Both of the dock's menus (View, More): one opening as the other closes leaves the class on.
   for (const dockMenu of [document.getElementById("doc-view-menu"), document.getElementById("doc-dock-menu")]) {
@@ -393,6 +398,7 @@
       if (event.target.closest(".doc-dock-menu-check")) return;
       if (!event.target.closest(".menu-item") || event.target.closest(".has-submenu")) return;
       menu.open = false;
+      docMenuProxy(event);
       //: The flyout is on `<body>`, so closing the details left it drawn over the dialog the row opened (L-documents-1353).
       closeActionMenus();
       return;
@@ -450,10 +456,13 @@
   //:
   //: Built once, at load, rather than per open: these rows are static markup
   //: and the groups are not rebuilt by anything.
+  //: A row by its own id, or by the button it presses.
+  const docMenuRow = (key) => (key instanceof HTMLElement ? key : document.getElementById(key) || document.querySelector(`#doc-dock-menu [data-click-proxy="${key}"]`));
+
   function foldDocMenuGroup(label, ids) {
     const list = document.querySelector("#doc-dock-menu .doc-dock-menu-list");
     if (!list) return;
-    const rows = ids.map((id) => document.getElementById(id)).filter(Boolean);
+    const rows = ids.map(docMenuRow).filter(Boolean);
     if (rows.length < 2 || typeof buildMenuGroupButton !== "function") return;
     //: Already folded: this is called once at load, but a second call would
     //: otherwise wrap a group inside a group.
@@ -561,6 +570,7 @@
   ];
   //: After Assistant, before Find: Snippets, Format and Assistant are the menu's first code rows (L-documents-2081), these follow them.
   const anchor = document.querySelector('[data-click-proxy="doc-find-toggle"]');
+  const docCodeRows = [];
   for (const [icon, label, act] of DOC_CODE_PHONE_ROWS) {
     const row = document.createElement("button");
     //: Debug and Tests have no other visible control on any screen (L-documents-222), so they are not phone-only.
@@ -569,6 +579,7 @@
     setLabel(row, `${icon} ${label}`);
     row.addEventListener("click", () => setTimeout(act));
     anchor?.before(row);
+    docCodeRows.push(row);
   }
 
   //: **Three groups, because fourteen rows do not fit on a laptop.** Reported
@@ -592,7 +603,7 @@
   //: ninth row, behind the layout switches. The rows keep their markup order;
   //: the group is moved, so ids and handlers are untouched.
   const docDownloadGroup = foldDocMenuGroup("ph:download-simple Download or print", [
-    "doc-export-md", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-html", "doc-export-slides", "doc-export-zip", "doc-export-docx", "doc-export-pdf",
+    "doc-export-md", "doc-export-svg", "doc-export-picture", "doc-copy-picture", "doc-export-slides", "doc-export-zip", "doc-export-pdf",
   ]);
   docDownloadGroup?.parentElement?.prepend(docDownloadGroup);
   syncDocFileType.groups = [foldDocMenuGroup("ph:layout Editor and layout", [
@@ -601,6 +612,39 @@
   ]), foldDocMenuGroup("ph:pencil-simple While you write", [
     "doc-paste-special", "doc-dim-others", "doc-typewriter", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-complete-row",
   ])];
+  //: How to edit, where the dock has no chevron for it: a phone, and a file with one view.
+  const docViewsGroup = foldDocMenuGroup("ph:eye Editing view", ["live", "source", "split", "plain"].map((view) => `#doc-view-menu [data-doc-view=${view}]`));
+  docViewsGroup?.classList.add("doc-edit-views");
+
+  //: **Four groups with a hairline between, not one list of twenty** (the design pass,
+  //: 2026-12-22): the file, the tools a phone's dock leaves out, what is done to the
+  //: text, how it is edited; Delete is on its own. The rows are moved, never rebuilt.
+  (() => {
+    const list = docDownloadGroup?.parentElement;
+    if (!list) return;
+    const [goLine, goSymbol, debug, tests] = docCodeRows;
+    const [layout, writing] = syncDocFileType.groups;
+    const groups = [
+      [docDownloadGroup, "doc-copy-link", "doc-history", "doc-connections"],
+      ["doc-ai", "doc-code-snippets-open", "doc-code-format", "doc-code-assist-open", "doc-csv-grid", goLine, goSymbol, "doc-find-toggle", "doc-focus-toggle"],
+      [debug, tests, "doc-extract", "doc-map-headings", "doc-replace-everywhere", "doc-read-aloud"],
+      [docViewsGroup, layout, writing, "doc-suggest-row", "doc-suggest-next", "doc-suggest-accept-all", "doc-suggest-reject-all", "doc-vim-row", "doc-ai-model", "#tab-documents .doc-actions > [data-help-for=doc-dock-help]"],
+      ["doc-delete"],
+    ];
+    groups.forEach((keys, index) => {
+      if (index) {
+        const rule = document.createElement("div");
+        rule.className = `menu-sep${index === 1 ? " doc-phone-only" : ""}`;
+        rule.setAttribute("role", "separator");
+        list.append(rule);
+      }
+      //: `doc-ai` and its like name the dock's button; here the row that presses it is meant.
+      for (const key of keys) {
+        const row = typeof key === "string" ? list.querySelector(`[data-click-proxy="${key}"]`) || document.getElementById(key) : key;
+        if (row) list.append(row);
+      }
+    });
+  })();
 
   //: The file's surface: what other files call (L-documents-117).
   //: **The file's own indent** (L-documents-281): a tab when more lines open with one than with spaces, else the step

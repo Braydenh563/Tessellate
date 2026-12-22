@@ -234,14 +234,12 @@
     const ghosts = [...days.entries()].reduce((n, [key, day]) => n + (key >= first && key <= last ? day.rows.filter((r) => r.also).length : 0), 0);
     const head = timelineCalHead(span, first);
     const feed = $("timeline-feed");
-    const period = span === "day" ? TIMELINE_CAL_LONG.format(timelineCalDate(first))
-      : span === "week" ? `${TIMELINE_CAL_SHORT.format(timelineCalDate(first))} to ${TIMELINE_CAL_SHORT.format(timelineCalDate(last))}`
-        : TIMELINE_CAL_MONTH.format(timelineCalDate(first));
     const shown = rows.length + ghosts;
     //: Writes, then reads, then the trim (INBOX 1446): cells have fixed
     //: heights, so the trim moves nothing the reads below measure.
     feed.classList.toggle("hidden", span !== "agenda");
-    $("timeline-count").textContent = `${shown}${timelineCal.more ? "+" : ""} ${shown === 1 ? "item" : "items"} · ${period}`;
+    $("timeline-count").textContent = `${shown}${timelineCal.more ? "+" : ""} ${shown === 1 ? "item" : "items"}`;
+    $("timeline-count").dataset.kinds = timelineKindsText(rows);
     let trim = null;
     if (span === "agenda") {
       timelineCalMount(box, head, window.timelineHolidays?.list());
@@ -344,7 +342,8 @@
     //: Today is the dock's own button (and T), not a second one here.
     back.dataset.calAct = "earlier";
     on.dataset.calAct = "later";
-    head.prepend(back, title, on);
+    //: Both steps before the title: after it, the later one moved with the date's length.
+    head.prepend(back, on, title);
     //: The way in without a double click (a touch screen, the agenda).
     const add = smallButton("ph:plus Add", "Add a reminder or an event on the chosen day (or double-click a day, or press N)", () => timelineCalAdd(timelineCal.focus));
     add.classList.add("timeline-cal-add");
@@ -426,6 +425,7 @@
     for (let key = first; key <= last; key = timelineDayShift(key, 1)) {
       grid.appendChild(timelineCalCell(key, days.get(key), key === focus, "month"));
     }
+    grid.dataset.weeks = Math.ceil((grid.childElementCount - 7) / 7); // they share the pane's height (the CSS)
     return grid;
   }
 
@@ -595,7 +595,7 @@
   function timelineCalGlyph(row) {
     if (row.span) return "ph:arrows-horizontal";
     if (row.also) return "ph:arrow-bend-down-right";
-    if (row.kind === "reminder") return row.event ? "ph:calendar-check" : "ph:bell-simple";
+    if (row.kind === "reminder") return row.event ? "ph:calendar-check" : "ph:alarm";
     if (row.kind === "goal") return "ph:target";
     if (row.kind === "photo") return "ph:camera";
     if (row.placedBy === "meeting") return "ph:users-three";
@@ -680,10 +680,7 @@
   //: A row opens where it lives, as the feed's row actions do.
   function timelineCalOpenRow(row) {
     if (row.kind === "reminder") return flashReminder(row.id);
-    if (row.kind === "goal") {
-      switchTab("notes");
-      return showNotesSection("goals", { focus: true });
-    }
+    if (row.kind === "goal") return ensureModule("captureAskMore").then(() => flashReminder.one("goal", row.id));
     if (row.kind === "photo") return openLightbox([{ filename: row.title, url: row.url, getUrl: () => row.url, takenAt: row.whenIso, addedAt: row.writtenAt || "" }], 0);
     if (row.kind === "document") {
       switchTab("documents");

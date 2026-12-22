@@ -34,12 +34,13 @@ def test_1435_notes_column_does_not_overflow_its_grid() -> None:
 
 
 def test_1278_quicklinks_strip_does_not_overflow_its_group_on_phones() -> None:
+    #: The tiles wrap at every width since 2026-12-22, so one rule holds, with no breakpoint.
     css = _consistency()
     m = re.search(
-        r"@media \(max-width: 599\.98px\) \{\s*#dash-quicklinks \.launch-group > \.launch-row \{([^{}]*)\}",
+        r"(?m)^#dash-quicklinks \.launch-group > \.launch-row \{([^{}]*)\}",
         css,
     )
-    assert m and re.search(r"margin-right:\s*0\b", m.group(1))
+    assert m and re.search(r"margin:\s*0;", m.group(1)) and re.search(r"padding:\s*0;", m.group(1))
 
 
 def test_408_header_buttons_ring_fits_inside_the_window_top() -> None:

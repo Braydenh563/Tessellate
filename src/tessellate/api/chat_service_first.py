@@ -12,8 +12,8 @@ from collections.abc import Iterator
 
 
 from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
-from tessellate.ai import composer_chat, composer_dialogue, composer_study, composer_talk, setting_asks
-from tessellate.ai import briefing
+from tessellate.ai import composer_chat, composer_dialogue, composer_study, composer_talk, said_where, setting_asks
+from tessellate.ai import briefing, private_asks
 from tessellate.ai import (
     acts,
     intent,
@@ -32,7 +32,7 @@ from tessellate.api.chat_turn import _find_act_facts, _asks_change, _engine_answ
 
 from tessellate.api.chat_service_assist import _composer_voice, _tool_read_events
 from tessellate.api.chat_service_offline import _persona, _app_said, _conversational_messages, _exact_events, _no_notes_events, _small_talk_events, _unplaced_events
-from tessellate.api.chat_service_composed import _composed_events, _composed_grounding_event, _web_events_or_down
+from tessellate.api.chat_service_composed import _to_do_events, _composed_events, _composed_grounding_event, _web_events_or_down
 
 
 def _cs():  # noqa: ANN202
@@ -74,7 +74,7 @@ def _no_model_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     if (early := _early_events(req, prepared, ollama_running)) is not None:
         return early
     if not prepared["notes"] and not req.images_raw:
-        return _no_notes_events(req, ollama_running, prepared)
+        return (None if ollama_running else _to_do_events(req)) or _no_notes_events(req, ollama_running, prepared)
     if _composed(req, ollama_running) or not ollama_running:
         return _composed_events(req, prepared, ollama_running)
     return None
@@ -175,7 +175,7 @@ def _act_events(req: _StreamRequest, prepared: dict) -> Iterator[dict]:
         #: reply's time fills it (`reading._follow_slot`).
         from tessellate.ai import commands, personal, reminder_dates
 
-        found = None if parsed.get("impossible") or parsed.get("unreadable") else reminder_dates.ask_line(personal.notes_of(req.session), req.question, str(parsed.get("said") or parsed.get("text") or ""), user_now(deps.get_config()))
+        found = None if parsed.keys() & {"ask", "impossible", "unreadable"} else reminder_dates.ask_line(personal.notes_of(req.session), req.question, str(parsed.get("said") or parsed.get("text") or ""), user_now(deps.get_config()))
         yield {"type": "answer", "delta": found or commands.ask_when_for(parsed)}
         return
     yield from _act_planned_events(req, parsed)
@@ -185,7 +185,9 @@ def _act_planned_events(req: _StreamRequest, parsed: dict) -> Iterator[dict]:
     """The preview of a parsed act: the line and the card that waits for Confirm
     or a typed yes (`ai/consent.py`); no act runs before one."""
     if parsed.get("chat") == "this chat" and req.body.chat_id:
-        parsed = {**parsed, "chat": str(req.body.chat_id)}  # the page names the open chat (L-chat-346)
+        parsed = {**parsed, "chat": str(req.body.chat_id), "open_chat": True}  # the page names the open chat (L-chat-346)
+    if req.body.notes_only and parsed["intent"] in ("chat_rename", "chat_pin"):
+        parsed = {**parsed, "in_ask": True}  # Ask has no chat of its own (L-chat-3242)
     if parsed["intent"] == "study_open" and parsed.get("kind") == "deck" and (said := _deck_review_events(req, parsed)):
         yield from said
         return
@@ -303,15 +305,17 @@ def _this_note_said(req: _StreamRequest) -> str | None:
         #: question is a follow-on about what that answer was of (L-chat-1895), so the follow-on reader has it.
         return None if req.history else composer_this.NOTHING_ATTACHED
     found = _attached_notes(req.session, ids)
-    return _this_note_answer(req, found[0]) if found else None
+    return _this_note_answer(req, found[0], attached) if found else None
 
 
-def _this_note_answer(req: _StreamRequest, entry) -> str | None:  # noqa: ANN001
+def _this_note_answer(req: _StreamRequest, entry, attached: bool = True) -> str | None:  # noqa: ANN001
     """The attached note's own record said, unless it names a day and "when is it" asks for that day."""
     from tessellate.ai import composer_this
     from tessellate.ai import when as when_words
 
     now = user_now(deps.get_config())
+    if not attached and composer_this.kind(req.question or "") == "length" and composer_this.names_a_length(entry.content or ""):
+        return None  # "how long is it" after the trip asks for its days, not the note's words (audit 1222)
     if composer_this.asks_when_it_is(req.question or "") and any(re.search(r"\d", p) for _s, _e, p in when_words.find(entry.content or "")):
         return None  # a note that names a day answers "when is it" with that day (open_note_answer), not with when it was written
     return composer_this.answer(req.question, entry.content or "", *composer_this.local(now, entry.created_at, entry.edited_at), now.date())
@@ -333,7 +337,7 @@ def _extra_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: AN
 
 
 def _this_note_events(req: _StreamRequest) -> list[dict] | None:
-    said = _this_note_said(req) or _soon_said(req)
+    said = _this_note_said(req) or _soon_said(req) or chat_service_scope.no_such_note(req)
     if not said:
         return None
     #: Said of the note the last answer led with: the frame stays, so the next "it" is that note too.
@@ -411,7 +415,7 @@ def _focus_events(req: _StreamRequest) -> list[dict] | None:
     #: A note the user attached is what the turn is about; one a follow-on reading bound is the framed note itself.
     attached = [i for i in req.body.note_ids or [] if i not in (chat_service_scope.last_frame(req).get("note_ids") or [])]
     now = user_now(deps.get_config()).replace(tzinfo=None)
-    found = None if attached else ask_events.events(req.session, typed, req.history, now, composer._words)  # noqa: SLF001
+    found = None if attached else ask_events.events(req.session, typed, req.history, now, composer._words, composer_dialogue.judged_frame)  # noqa: SLF001
     #: A day the answer named is the frame's, as a composed answer's is: "is it soon" counts from it.
     days = composer_dialogue._frame_days(found[0]["delta"], now.date()) if found else []
     return [{**e, "frame": {**e["frame"], "dates": days}} if days and e["type"] == "frame" else e for e in found] if found else None
@@ -428,6 +432,12 @@ def _quiz_or_topic_events(req: _StreamRequest, follow, ollama_running: bool) -> 
     return chat_extra.topic_events(req.session, req.question or "")
 
 
+def _kept_or_walked(req: _StreamRequest) -> list[dict] | None:
+    """What is said of private notes, else the next step of a walk."""
+    question = req.question or ""
+    return private_asks.events(req.session, question, req.body, composer_digest_sentences.about_this(question)) or chat_service_walk.events(req)
+
+
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
     """What the app's own engine says before an act or a note search, when it
     answers this turn (no model, or From your notes): a study, plan or sum
@@ -435,7 +445,7 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if req.images_raw:
         return None
     question = req.question or ""
-    if (walked := chat_service_walk.events(req)) is not None:
+    if (walked := _kept_or_walked(req)) is not None:
         return walked
     if (exact := _quiz_or_topic_events(req, follow, ollama_running)) is not None:
         return exact
@@ -469,11 +479,13 @@ def _first_events(req: _StreamRequest, prepared: dict, ollama_running: bool, too
         )}])
     if (asked := setting_asks.events(req.question, deps.get_config(), ollama_running)) is not None:
         return iter(asked)  # a settings or capability question is the app's own (L-chat-797 to 799), never a note search
+    if (place := said_where.events(req.session, req.question or "")) is not None:
+        return iter(place)
     own = prepared.get("early_events")
     if own is not None:
         #: The app's own reader wrote it (a plan, a countdown, a quiz): its
         #: times and counts are worked here, so no note is expected to hold them.
-        prepared["app_first"] = True
+        prepared.update(app_first=True, read_by=next(iter(own), {}).pop("read_by", ""))
         return iter(own)
     if prepared["intent"] == intent.ACT:
         #: Kept the engine's with a model up, deliberately (decision 75's one
@@ -603,6 +615,7 @@ def _follow_up(req: _StreamRequest):
     `composer.follow_on`'s; None otherwise."""
     if acts_on_listed_task(req.question, req.history, user_now(deps.get_config())):
         return None  # "tick the first one" is the act on the task the list showed (R9-9), not a follow-on to rewrite
+    req.question = chat_service_scope.named_act(req)
     composed = _reads_follow_ons(req)
     more = composer.follow_on(req.question, req.history) if composed else None
     if _cuts_last_reply(req, more):
@@ -623,7 +636,7 @@ def _follow_up(req: _StreamRequest):
     if spoken is not None:
         req.question = spoken
         return None
-    return composer.follow_on(req.question, req.history) if composed else None
+    return chat_service_scope.carried(req, composer.follow_on(req.question, req.history)) if composed else None
 
 
 def _tools_provider(req: _StreamRequest, prepared: dict, ollama_running: bool):  # noqa: ANN202

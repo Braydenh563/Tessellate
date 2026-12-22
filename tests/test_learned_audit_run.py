@@ -193,7 +193,7 @@ def test_the_agent_tool_checks_says_it_and_is_verified(client, session):
     assert (result["checked"], result["retired"], result["flagged"]) == (2, 1, 0)
     said = tool_say.say("check_learned", result, {})
     assert said["text"].startswith("Checked what Atlas learned: retired 1.")
-    assert "Undo for the retired ones is in Settings, What it learned." in said["text"]
+    assert "Undo for the retired ones is in Settings, What it knows about you." in said["text"]
     assert "Retired" in said["body"] and "tagged joke" in said["body"]
     assert verify.check(session, "check_learned", {}, result) is None
     assert verify.check(session, "check_learned", {}, {**result, "retired": 4}) is not None

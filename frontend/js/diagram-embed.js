@@ -349,13 +349,14 @@
     //: Kept a moment after each change and when the page goes (a reload, a closed tab); nothing is kept for a dialog that has not changed.
     let keepTimer = 0;
     const keep = () => {
-      if (closing || !draftId) return;
+      if (closing || !draftId || lockedByHand) return; // sealed at the lock: the page going away must not write it back
       const typed = titleField ? titleField.value : "";
       if (history[at] === first && !typed.trim()) return draftForget(draftId);
       draftKeep(draftId, { source: history[at], title: typed });
     };
     const keepSoon = () => (clearTimeout(keepTimer), (keepTimer = setTimeout(keep, 500)));
     window.addEventListener("pagehide", keep);
+    document.addEventListener("typed-words-keep", keep);
     const io = {
       get name() { return titleField?.value.trim() || title; },
       dialog: true,
@@ -530,6 +531,7 @@
       clearTimeout(timer);
       clearTimeout(keepTimer);
       window.removeEventListener("pagehide", keep);
+      document.removeEventListener("typed-words-keep", keep);
       document.removeEventListener("keydown", onKey, true);
       overlay.remove();
       if (returnFocus?.isConnected) returnFocus.focus?.();

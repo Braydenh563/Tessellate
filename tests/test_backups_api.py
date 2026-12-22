@@ -95,6 +95,10 @@ def test_backup_restore_rolls_the_database_back(client):
     entries = client.get("/entries").json()
     assert [e["content"] for e in entries] == ["note before the backup"]
     assert keep["id"] in [e["id"] for e in entries]
+    # What the backup lacks may come from a paired computer again (L-general-3191).
+    from tessellate.core import deps, sync_state
+
+    assert sync_state.take_restored(deps.get_config().data_dir)
     # The named backup + a pre-restore safety snapshot both exist.
     assert len(client.get("/backups").json()) == before_count + 2
 
@@ -362,3 +366,13 @@ def test_the_restore_route_says_a_plain_non_database_file_is_damaged(client):
     response = client.post("/backups/restore", json={"name": bogus.name})
     assert response.status_code == 422
     assert response.json()["detail"] == backup.DAMAGED_BACKUP
+
+
+@pytest.mark.parametrize("name", ["x" * 300, "x" * 5000, "y/" * 2500 + "z"])
+def test_a_backup_name_too_long_for_the_disk_is_not_found(client, name):
+    """Audit 1222 (b2): the disk refuses to look such a name up, which was a 500."""
+    response = client.delete(f"/backups/{name}")
+    assert response.status_code == 404
+    assert response.json()["detail"] == "That backup could not be found."
+    page, script = client.get(f"/{name}"), client.get(f"/js/{name}.js")
+    assert (page.status_code, script.status_code) == (404, 404)

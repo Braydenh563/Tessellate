@@ -18,7 +18,7 @@
   //: One sentence per package in the registry (`core/extras.py`), plus SearXNG,
   //: which has its own installer. Sentence case, under 90 characters.
   const EXTRA_NOTICE_WHAT = {
-    pdfpages: "Opening scanned PDF pages needs the PDF pages package.",
+    pdfpages: "Showing this PDF's pages needs the PDF pages package.",
     browserreads: "Reading walled sites needs the Browser-like reads package.",
     voice: "Voice notes need the voice package.",
     vad: "Skipping silence in recordings needs the speech detection package.",
@@ -70,7 +70,7 @@
   //: `cacheMs` makes the second share the first's request.
   async function extraRows(fresh = false) {
     if (!fresh && cache.rows && Date.now() - cache.at < 3000) return cache.rows;
-    const body = await apiJson("/extras", { silent: true, ...(fresh ? {} : { cacheMs: 3000 }) }).catch(() => null);
+    const body = await apiJson("/extras?sizes=false", { silent: true, ...(fresh ? {} : { cacheMs: 3000 }) }).catch(() => null);
     cache = { at: Date.now(), rows: body ? body.extras : null };
     return cache.rows;
   }
@@ -107,7 +107,7 @@
   async function extraNoticeWaitIdle(onTick = null) {
     for (let waited = 0; waited < 600; waited += 1) {
       await sleep(1500);
-      const body = await apiJson("/extras", { silent: true }).catch(() => null);
+      const body = await apiJson("/extras?sizes=false", { silent: true }).catch(() => null);
       if (body && !body.running) return;
       if (body && onTick) onTick(body);
     }

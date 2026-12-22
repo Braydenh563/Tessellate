@@ -114,21 +114,20 @@
   const GC_FIT_OVERLAYS = [
     "#graph-card > .graph-overlay > .dock",
     "#graph-card .graph-legend-row",
-    "#graph-options",
-    "#graph-help-panel",
     "#graph-selection-dock",
     "#graph-trace",
-    "#graph-trace-result",
     "#graph-topic",
     "#graph-minimap",
   ];
 
-  //: **A menu is not a panel** (the owner, 2026-10-11: "opening and closing
-  //: the graph settings button dropdown and the menu button move the graph a
-  //: bit"). The gear's options and the dock (whose ⋯ menu opens inside it)
-  //: still keep a Fit clear of themselves, but opening or closing one does not
-  //: refit the map: a menu over the map moves nothing on it (graphmenustill.js).
-  const GC_FIT_MENUS = "#graph-options, #graph-help-panel, #graph-card > .graph-overlay > .dock";
+  //: **A menu is not a panel** (the owner, 2026-10-11, and 2026-12-22: "idk if the layout should even
+  //: adjust based on if the options panel is open or not"). Options and Help float over the map: no fit
+  //: counts them (a layout picked from the open panel kept its 351 px inset after it closed), so every
+  //: layout frames the same with them open or shut. Names still keep out from under them. The dock is
+  //: counted, but its menu opening inside it does not refit.
+  //: While a fit still waits to be balanced on the names (`fitCheck`) they are not kept clear either, or the balance would measure fewer.
+  const GC_FLOATING = ["#graph-options", "#graph-help-panel"];
+  const GC_FIT_MENUS = "#graph-card > .graph-overlay > .dock";
 
   const GC_FIT_GAP = 4;
 
@@ -140,25 +139,23 @@
   //: then mapped through this frame's transform.
   function gcOverlayBoxes(s, t) {
     if (s.size !== "full" || !s.canvas) return [];
-    const now = performance.now();
-    if (!s._overlayRects || now - s._overlayAt > 300) {
-      s._overlayAt = now;
-      const c = s.canvas.getBoundingClientRect();
-      s._overlayRects = [];
-      for (const selector of [...GC_FIT_OVERLAYS, "#graph-minimap", "#graph-zoom"]) {
-        const el = document.querySelector(selector);
-        if (!el || el.hidden || !el.getClientRects().length) continue;
-        const b = el.getBoundingClientRect();
-        if (!b.width || !b.height || b.right <= c.left || b.left >= c.right || b.bottom <= c.top || b.top >= c.bottom) continue;
-        s._overlayRects.push({ left: b.left - c.left, right: b.right - c.left, top: b.top - c.top, bottom: b.bottom - c.top });
-      }
-    }
-    return s._overlayRects.map((r) => ({
+    if (!s._overlayRects || performance.now() - s._overlayAt > 300) gcReadOverlays(s, s.canvas.getBoundingClientRect());
+    return s._overlayRects.filter((r) => !(r.floats && s.fitCheck > 0)).map((r) => ({
       left: (r.left - t.x) / t.k,
       right: (r.right - t.x) / t.k,
       top: (r.top - t.y) / t.k,
       bottom: (r.bottom - t.y) / t.k,
     }));
+  }
+
+  function gcReadOverlays(s, c) {
+    s._overlayAt = performance.now();
+    s._overlayRects = [];
+    for (const selector of [...GC_FIT_OVERLAYS, ...GC_FLOATING, "#graph-zoom"]) {
+      const b = gcShownRect(selector);
+      if (!b || !b.width || !b.height || b.right <= c.left || b.left >= c.right || b.bottom <= c.top || b.top >= c.bottom) continue;
+      s._overlayRects.push({ left: b.left - c.left, right: b.right - c.left, top: b.top - c.top, bottom: b.bottom - c.top, floats: GC_FLOATING.includes(selector) });
+    }
   }
 
   //: **The minimap is a corner, not a column** (the owner, 2026-12-07: the fit sat right, 350 px
@@ -214,14 +211,8 @@
     const width = Math.round(r.width);
     const height = Math.round(r.height);
     const c = { left, top, width, height, right: left + width, bottom: top + height };
-    const boxes = GC_FIT_OVERLAYS.map(gcShownRect);
-    s._overlayAt = performance.now();
-    s._overlayRects = [];
-    for (const b of [...boxes, gcShownRect("#graph-zoom")]) {
-      if (!b || !b.width || !b.height || b.right <= c.left || b.left >= c.right || b.bottom <= c.top || b.top >= c.bottom) continue;
-      s._overlayRects.push({ left: b.left - c.left, right: b.right - c.left, top: b.top - c.top, bottom: b.bottom - c.top });
-    }
-    return { c, boxes };
+    gcReadOverlays(s, c);
+    return { c, boxes: GC_FIT_OVERLAYS.map(gcShownRect) };
   }
 
   //: **A panel opening or closing refits a map that was fitted** (INBOX 792).
@@ -499,7 +490,9 @@
     const last = s.fadeLast || 0;
     s.fadeLast = now;
     const ms = GC.s.gcTokens.fadeMs ?? GC_FADE_MS;
-    if (still || !ms || s.fadeSnap) {
+    //: **A dear map lands on its first frame** (L-graph-2601): past 20 ms of script a full frame, plus its
+    //: raster, a 180 ms fade was two long tasks that showed one step between (2,000 notes, 4x CPU).
+    if (still || !ms || s.fadeSnap || (s.drawCost > 20 && s.nodes?.length >= 1000)) {
       s.fadeSnap = false;
       s.hoverEase = 1;
       return 1;
@@ -652,20 +645,22 @@
   //: render replaced, carry no target and are left alone.
   function gcGlideStep(s) {
     if (!s.gliding) return false;
-    //: A change of layout is one long eased glide (`gcTweenFromPrior`); a
-    //: tick's is short and linear.
+    //: A layout change is one long eased glide (`gcTweenFromPrior`); a tick's is short and linear.
     const raw = Math.min(1, (performance.now() - s.glideFrom) / (s.glideMs || s.tickGap || GC_GLIDE_MIN_MS));
     const share = s.glideMs ? gcSmooth(raw) : raw;
-    // Linear, not eased: glides follow one another tick after tick, and an
-    // eased one would speed up and slow down inside every tick interval, which
-    // is a pulse of its own.
+    // Linear, not eased: glides follow one another tick after tick, and an eased
+    // one would speed up and slow down inside every interval, a pulse of its own.
     for (const node of s.nodes) {
       if (node._toX === undefined || node === s.dragNode) continue;
       node.x = node._fromX + (node._toX - node._fromX) * share;
       node.y = node._fromY + (node._toY - node._fromY) * share;
     }
     s.quadtreeDirty = true;
-    if (raw >= 1) gcGlideFinish(s);
+    if (raw >= 1) {
+      //: The corner map was painted before the notes set off (audit b3, c3).
+      if (s.glideMs && s.size === "full") graphMinimapQueuePaint();
+      gcGlideFinish(s);
+    }
     return raw < 1;
   }
 

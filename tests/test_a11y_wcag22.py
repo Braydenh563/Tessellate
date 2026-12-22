@@ -33,10 +33,10 @@ def _read(name: str) -> str:
 
 
 def _function(source: str, name: str) -> str:
-    start = re.search(rf"^(?:async )?function {name}\(", source, re.M)
+    start = re.search(rf"^( *)(?:async )?function {name}\(", source, re.M)
     assert start, f"{name} not found"
     rest = source[start.end():]
-    return rest[: re.search(r"^}", rest, re.M).start()]
+    return rest[: re.search(rf"^{start[1]}}}", rest, re.M).start()]
 
 
 def test_one_main_landmark_wraps_the_tab_pages():
@@ -88,7 +88,9 @@ def test_dimmed_labels_are_dimmed_by_colour_not_opacity():
 def test_a_list_of_button_rows_is_a_group():
     dash = frontend_text("dashboard.js")
     assert 'if (!ul.hasAttribute("role")) ul.setAttribute("role", "group");' in _function(dash, "dashActionRow")
-    assert 'list.setAttribute("role", "group");' in dash
+    #: The note rows (Pinned, Most opened, On this day) are drawn by miniEntryList: the same two roles.
+    notes = _function(_read("dashboard-cards.js"), "miniEntryList")
+    assert 'ul.setAttribute("role", "group");' in notes and 'li.setAttribute("role", "button");' in notes
     assert 'id="ask-history-list" class="ask-history-list" role="group"' in _read("index.html")
 
 
@@ -104,7 +106,8 @@ def test_the_editors_have_names():
     assert 'id="entry-content" dir="auto" data-autocorrect rows="3" class="autogrow" aria-label="New note"' in html
     for field in ("persona-prompt", "template-name", "template-description", "template-body"):
         tag = html[html.index(f'id="{field}"'):]
-        assert "aria-label=" in tag[: tag.index(">")], field
+        #: A visible label names a field as well as an aria-label does (the design pass, 2026-12-22).
+        assert "aria-label=" in tag[: tag.index(">")] or f'for="{field}"' in html, field
     assert 'textarea.setAttribute("aria-label", "Note text")' in _read("note-edit-panels.js")
 
 
@@ -191,6 +194,8 @@ EMPTY_MARKUP_BUTTONS = {
     #: The utility clock chip (Brief 89): hidden until a timer or stopwatch
     #: runs, and `paintUtilityChip` (utility-tools.js) names it before it shows.
     "status-timer",
+    #: The OCR page's two counts, hidden until there is one; each is written in the pass that shows it.
+    "ocr-check", "ocr-kept",
 }
 
 
@@ -248,7 +253,7 @@ def test_buttons_js_builds_hidden_are_named_when_they_show():
     for marker in (
         'box.setAttribute("aria-label", task === "done" ? "Done" : "Not done");',
         'noteMark.setAttribute("aria-label", "Open the note behind this topic");',
-        'link.setAttribute("aria-label", `Open the page this topic links to`);',
+        'link.setAttribute("aria-label", app ? "Open what this topic links to" : "Open the page this topic links to");',
         'chevron.setAttribute("aria-label", chevron.title);',
         'badge.setAttribute("aria-label", label);',
     ):
@@ -259,7 +264,7 @@ def test_buttons_js_builds_hidden_are_named_when_they_show():
 def test_a_task_checkbox_in_a_note_card_is_named_by_its_task():
     """axe `label` (critical, 20 boxes, 2026-10-10): the disabled checkbox a
     "- [ ] task" line draws had no name. Done or To do, then the words."""
-    cards = frontend_text("notes-list.js")
+    cards = _read("notes-list-late.js")
     start = cards.index('box.type = "checkbox";')
     block = cards[start: start + 900]
     assert 'box.setAttribute("aria-label", `${box.checked ? "Done" : "To do"}: ' in block
@@ -394,7 +399,8 @@ def test_a_toggle_says_it_is_on_to_a_screen_reader_as_well_as_to_the_eye():
     html = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
     for fragment in ('id="select-btn" class="ghost small" aria-pressed="false"', 'data-filter="open"'):
         assert fragment in html, fragment
-    assert re.search(r'data-view="list" class="active icon-only"[^>]*aria-pressed="true"', html)
+    #: Reminders' List and Calendar pair is gone: Calendar leaves for the Timeline, so it is a button, never a pressed state.
+    assert re.search(r'id="reminder-view-calendar" class="ghost small"(?![^>]*aria-pressed)', html)
     assert re.search(r'aria-pressed="true" data-filter="open"', html)
 
 

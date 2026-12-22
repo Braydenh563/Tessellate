@@ -64,12 +64,12 @@ function pushRequestUndo(label, path, method, before, after, refresh) {
 
 //: **Several notes written at once** (a bulk tag, a bulk move, a bulk flag):
 //: one step on the stack that puts each note's own fields back. `changes` is
-//: `[{ id, before, after }]` with the PUT bodies.
+//: `[{ id, before, after }]` with the PUT bodies; `after(key)` is told which way it went.
 function pushEntriesPutUndo(label, changes, after) {
   const putEach = async (key) => {
     for (const change of changes) await api(`/entries/${change.id}`, { method: "PUT", body: JSON.stringify(change[key]) });
     await refreshEntries(changes.map((change) => change.id)).catch(() => {});
-    await after?.();
+    await after?.(key);
   };
   return pushUndo(label, () => putEach("before"), () => putEach("after"));
 }
@@ -92,13 +92,13 @@ function pushBinPairUndo(label, binPath, restorePath, restored, refresh) {
 //: **Two routes that undo each other** (archive and unarchive, pin and unpin,
 //: hide and show): `back` and `again` are `[path, method]` pairs, or lists of
 //: them for a bulk act; a third item is the request body.
-function pushRoutePairUndo(label, back, again, refresh) {
+function pushRoutePairUndo(label, back, again, refresh, message) {
   const run = (routes) => async () => {
     const list = Array.isArray(routes[0]) ? routes : [routes];
     for (const [path, method, body] of list) await api(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
     await refresh?.();
   };
-  return pushUndo(label, run(back), run(again));
+  return message ? offerUndo(label, message, run(back), run(again)) : pushUndo(label, run(back), run(again));
 }
 
 //: **Deciding a contradiction** (accept, or "not a contradiction"): Undo asks
@@ -213,22 +213,29 @@ function pushTextUndo(label, box, before, after) {
   return pushUndo(label, put(before), put(after));
 }
 
-//: **`[[old]]` rewritten as the new name in other notes** (a renamed note's
-//: offer): the answer names each note changed and the version it held before.
+//: **`[[old]]` rewritten as the new name elsewhere** (a rename's offer): the
+//: answer names each note and document changed and the version it held before.
 //: Undo puts those versions back; Redo rewrites again, and keeps the new list.
-function pushWikiRenameUndo(entryId, old, done) {
+function pushWikiRenameUndo(base, old, done, who) {
   const notes = done?.notes || [];
-  if (!notes.length) return null;
-  const settle = () => refreshEntries(notes.map((note) => note.id)).catch(() => {});
+  const documents = done?.documents || [];
+  if (!notes.length && !documents.length) return null;
+  const settle = () => {
+    document.dispatchEvent(new CustomEvent("links-rewritten"));
+    return refreshEntries(notes.map((note) => note.id)).catch(() => {});
+  };
   return pushUndo(
-    `Renamed [[${old}]] in ${nounCount(notes.length, "note")}`,
+    `Renamed [[${old}]] in ${who}`,
     async () => {
-      for (const note of notes) await api(`/entries/${note.id}/history/${note.revision_id}/restore`, { method: "POST" });
+      if (notes.length + documents.length > 200) toast("Putting the links back.");
+      const back = await apiJson("/entries/wiki/undo", { method: "POST", body: JSON.stringify({ notes, documents }) });
+      if (back.restored < notes.length + documents.length) toast("Some were left as they are: changed, binned or made private since.");
       await settle();
     },
     async () => {
-      const again = await apiJson(`/entries/${entryId}/wiki-rename`, { method: "POST", body: JSON.stringify({ old }) });
+      const again = await apiJson(`${base}/wiki-rename`, { method: "POST", body: JSON.stringify({ old }) });
       notes.splice(0, notes.length, ...(again.notes || []));
+      documents.splice(0, documents.length, ...(again.documents || []));
       await settle();
     }
   );

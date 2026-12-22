@@ -46,5 +46,7 @@ def test_next_weekend_is_the_saturday_after_this_one(now):
 @pytest.mark.parametrize("now", DAYS, ids=[d.strftime("%a") for d in DAYS])
 def test_last_weekend_is_never_set_in_the_future(now):
     got = _due("last weekend", now)
-    assert got["due_at"] == datetime(2026, 10, 17, 9, 0)
-    assert got["time_given"] is False  # gone by: Chat asks when instead of setting it
+    #: Gone by, so Chat asks when instead of setting it. Since 2026-12-22 the past day is not
+    #: carried as a due time either, the same as "yesterday" (`test_acts_audit_1212`).
+    assert got["due_at"] is None and got["time_given"] is False
+    assert commands.ask_when_for(got) == "Last weekend has passed. When should it remind you?"

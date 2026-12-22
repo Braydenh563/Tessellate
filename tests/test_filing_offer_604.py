@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from tessellate.core.database import Entry
 from tessellate.entry import filing_offer
 
@@ -181,9 +183,48 @@ def test_a_long_first_sentence_gives_its_clause_and_never_ends_on_a_small_word()
     assert filing_offer.own_title(
         "Bought new golf balls at the shop today, and some tees for the weekend round with Sam."
     ) == "Bought new golf balls at the shop today"
+    #: Audit 2026-12-22 (c1): a sentence with no clause to stop at was cut at its sixth word ("Thinking about how the
+    #: quarterly planning"), which names nothing. It is offered no title now.
     assert filing_offer.own_title(
         "Thinking about how the quarterly planning cycle at the office keeps slipping every single time we try"
-    ) == "Thinking about how the quarterly planning"
+    ) == ""
+
+
+@pytest.mark.parametrize(
+    ("content", "title"),
+    [
+        ("Ask mum whether her old yen from the 2019 trip can still be spent in shops over there", ""),
+        ("A 14 day JR pass costs 80,000 yen now, single tickets are cheaper unless we go to Hiroshima.", "A 14 day JR pass costs 80,000 yen now"),
+        ("Tax: self assessment is due 31 January, download the P60 and the interest certificates.", "Tax: self assessment is due 31 January"),
+        ("App idea: birdsong recorder that names the bird and keeps a year list of all of them.", "App idea: birdsong recorder that names the bird"),
+        ("App idea: a kettle timer, it learns how long yours takes and tells you on the watch.", "App idea: a kettle timer"),
+        ("Harbor standup: Maya finished the booking flow, Tom is stuck on the ferry API rate limits.", "Harbor standup"),
+        ("Planted garlic in bed 2 and broad beans in bed 3. Netting over both.", "Planted garlic in bed 2"),
+        ("Dinner at 19:30 with the whole team, bring the slides and the signed contract.", "Dinner at 19:30 with the whole team"),
+    ],
+)
+def test_a_title_stops_where_a_clause_does_and_says_more_than_its_label(content, title):
+    assert filing_offer.own_title(content) == title
+
+
+def test_two_links_never_carry_one_name(session):
+    """The audit's card offered "Link: App idea" twice, and "Link: #" for a note of no words (c1)."""
+    from tessellate.ai import lexical_filing
+    from tessellate.entry import manager
+
+    lexical_filing.forget_corpus()
+    for text in (
+        "Harbor standup: ferry schedule import fails on the second page of the ferry times",
+        "Harbor standup: ferry schedule import now runs, ferry prices are still to do by Friday",
+        "#",
+    ):
+        manager.create_entry(session, text, tags=["ferry", "schedule"])
+    session.commit()
+    content = "Ferry schedule import: retry the ferry pages that fail, then check the schedule"
+    entry = manager.create_entry(session, content, tags=["ferry", "schedule"])
+    session.commit()
+    names = [link["name"] for link in filing_offer.related(session, entry, content)]
+    assert len(names) == len(set(names)) == 2 and all(name.startswith("Harbor standup: ferry") for name in names), names
 
 
 def test_a_note_of_one_sentence_is_its_own_title():

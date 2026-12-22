@@ -60,7 +60,7 @@ def test_small_keyboard_and_state_gaps() -> None:
     assert 'setAttribute("aria-pressed", String(open))' in _read("graph-layout.js")
     pointer = _read("graph-canvas-pointer.js")
     assert (
-        'setAttribute("aria-disabled"' in pointer and "gcZoomLimits(event.transform.k)" in pointer
+        'setAttribute("aria-disabled"' in pointer and "gcZoomLimits(event.transform.k, " in pointer
     )
     assert 'announce(node.fx != null ? "Pinned.' in pointer
     assert 'document.getElementById("graph-box")?.focus();' in _read("graph.js")

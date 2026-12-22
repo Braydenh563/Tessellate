@@ -29,6 +29,7 @@ from datetime import date, datetime
 from tessellate.ai import act_registry
 from tessellate.ai import recognise as rec
 from tessellate.ai import recognise_reminders
+from tessellate.core import text_memo
 
 #: The bands of decision 48, highest first: a reading is in the first band
 #: whose floor its confidence reaches. Set 2026-10-10 by the eval
@@ -179,6 +180,11 @@ def _reminder_slots(text: str, spans: list, now: datetime, locale: str | None, k
     if parsed is None:
         return {"text": rec.strip_lead(text.strip()) or text.strip(), "due_at": None}, used
     slots = {"text": parsed["text"], "due_at": parsed["due_at"], "priority": parsed["priority"]}
+    slots.update({k: parsed[k] for k in ("ask", "confirm") if k in parsed})
+    if tense == "future" and "ask" in parsed and (both := recognise_reminders.both_reminders(text, now, locale)):
+        #: Two questions, one answer: a field that can save both says so, any other asks for them one at a time.
+        slots["both"] = f"{recognise_reminders.two_said(both)} Add again to save both."
+        slots["ask"] = f"{recognise_reminders.two_said(both)} Add them one at a time."
     return slots, used
 
 
@@ -286,13 +292,16 @@ def _read_dated(raw: str, surface: str, spans: list, now: datetime, locale: str,
     """A line on a surface that dates what it holds (quick add, the timeline): one reminder-shaped reading."""
     slots, used = _reminder_slots(raw, spans, now, locale, known, tense)
     _repeat_slots(slots, spans)
+    ask, confirm = slots.pop("ask", ""), slots.pop("confirm", "")
     if slots["due_at"] is None:
-        return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder", question=DATED_SURFACES[surface])
-    if surface != "timeline" and not any(s.rank == 0 and s.kind in _CLOCKED for s in spans):
+        return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder", question=ask or DATED_SURFACES[surface])
+    if surface != "timeline" and not any(s.rank == 0 and (s.kind in _CLOCKED or s.kind == "range" and s.value[2] == "time") for s in spans):
         #: A day with no time is asked, never filled with 9:00 (decision 50).
         day = slots["due_at"]
         return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder",
                        question=f"What time on {rec._WEEKDAY_NAMES[day.weekday()]} {day.day} {rec._MONTH_NAMES[day.month - 1]}?")
+    if confirm:
+        return Reading(surface, slots, spans, SCORES["ambiguous"], "reminder", question=confirm)
     return _weigh(Reading(surface, slots, spans, SCORES["act"], "reminder"), used, context)
 
 
@@ -303,7 +312,7 @@ def _read_act(act: dict, spans: list, context: dict) -> Reading:
         _repeat_slots(slots, spans)
         if not act.get("time_given"):
             slots["due_at"] = None
-            return Reading("reminder", slots, spans, SCORES["missing_slot"], "commands", question="Remind you when?")
+            return Reading("reminder", slots, spans, SCORES["missing_slot"], "commands", question=act.get("ask") or "Remind you when?")
     used = [s for s in spans if s.rank == 0 and s.kind in _TIME_KINDS]
     return _weigh(Reading(act["intent"], slots, spans, SCORES["act"], "commands"), used, context)
 
@@ -388,7 +397,7 @@ _read = read.__wrapped__
 _TURN_SCAN = 600
 
 
-@functools.lru_cache(maxsize=64)
+@text_memo.lru(64)
 def _turn_read(text: str, now: datetime) -> Reading:
     """An earlier turn's reading, read once per question: `follow` and
     `cited_follow` both lean on the same turns."""
@@ -682,11 +691,15 @@ def _follow_slot(raw: str, turn: dict, now: datetime) -> str | None:
     """"Friday at 3" after "remind me to call the dentist", which was asked
     for its time (decision 50): the reminder with the time said, when the
     reply is a time and nothing else."""
-    from tessellate.ai import commands
+    from tessellate.ai import capability, commands
 
     before = str(turn["text"])
-    #: A bare "new note" asked "What should the note say?": the reply is its text (L-chat-733).
-    if _BARE_NEW.match(before) and not raw.rstrip().endswith("?") and not _ASKING.match(raw):
+    #: A bare ask ("add a task") after a question is a new ask, never the words or the time of it.
+    if capability.open_ended(raw):
+        return None
+    #: A bare "new note" asked "What should the note say?": the reply is its text (L-chat-733). One already
+    #: filled by `composer_suggest.fill_slot` is left, or the note opened "Note: ".
+    if _BARE_NEW.match(before) and not raw.rstrip().endswith("?") and not _ASKING.match(raw) and not raw.lower().startswith("note:"):
         return f"note: {raw.strip()}"
     waiting = commands.read(before, now)
     if not waiting or waiting["intent"] != "reminder" or waiting.get("time_given"):

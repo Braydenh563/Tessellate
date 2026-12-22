@@ -6,8 +6,11 @@ function initNotesSubtabs() {
   if (!strip || strip.dataset.ready) return;
   strip.dataset.ready = "1";
   strip.addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-section]");
-    if (button) showNotesSection(button.dataset.section);
+    const section = event.target.closest("button[data-section]")?.dataset.section;
+    if (section) showNotesSection(section);
+    //: With a keyboard, Capture opens ready to type: left on the tab, the first words ran single-key shortcuts.
+    //: Not on touch, where it would raise the on-screen keyboard over the form.
+    if (section === "capture" && matchMedia("(pointer: fine)").matches) focusCaptureBox();
   });
   strip.addEventListener("keydown", (event) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
@@ -222,7 +225,7 @@ function positionScrollTopForNested(button, tab) {
 //: the collections below are kept up to date by the engine and cost nothing
 //: to walk (15 elements).
 const FORM_PRIMARY_SCOPE_IDS = ["capture", "writing-room", "ask"];
-const FORM_PRIMARY_SCOPE_CLASSES = ["doc-ai-card", "extract-card", "modal-card"].map((name) =>
+const FORM_PRIMARY_SCOPE_CLASSES = ["doc-ai-card", "extract-card", "modal-card", "note-edit-foot"].map((name) =>
   document.getElementsByClassName(name)
 );
 const FORM_PRIMARY_BUTTON = "button:not(.ghost):not(.icon-only):not(.linklike)";
@@ -377,7 +380,9 @@ function initScrollTopButton() {
   //: capture listener hears every scroller in the page, and a list, a rail or
   //: the timeline scrolling inside the tab has no bearing on the button.
   const sizeJob = { write: scheduleUpdate };
-  document.addEventListener("scroll", (e) => e.target === scrollTopTargetEl() && (scrolled.add(e.target), scheduleUpdate()), { passive: true, capture: true });
+  //: The one it followed counts too: a short document opened after a long one leaves the editor with nothing to scroll, so
+  //: it is no longer the target and its own return to the top was not heard (the arrow stayed over 14 lines).
+  document.addEventListener("scroll", (e) => (e.target === followed || e.target === scrollTopTargetEl()) && (scrolled.add(e.target), scheduleUpdate()), { passive: true, capture: true });
   onViewportResize({ write: scheduleUpdate });
   update();
   //: Callers get the scheduled run (INBOX 1530 c): `revealTab` called this
@@ -481,19 +486,30 @@ onSurface("graph", () => {
     if (prefs.get("graph-autofit", null) !== "0") graphAutoFitDone = false;
     //: **The switch says it is working** (L-graph-2134): a big map's new shape is a second of main-thread work,
     //: and the picker gave no sign. The thin line under the count (`#graph-stats[aria-busy]`) is set now, ahead
-    //: of the work, and held past the fetch's own clearing until the drawing has landed.
-    const stats = $("graph-stats");
-    if (stats) {
-      stats.dataset.layoutBusy = "1";
-      stats.setAttribute("aria-busy", "true");
-    }
-    try {
-      await renderGraph();
-    } finally {
-      if (stats) {
-        delete stats.dataset.layoutBusy;
-        stats.removeAttribute("aria-busy");
-      }
-    }
+    //: of the work, by the map's own code (`renderGraphCanvas.held`); without the bundle, the stand-in.
+    await (window.renderGraphCanvas?.held || renderGraph)();
   });
 });
+
+//: Tab pages scrolled since `revealTab` last put them at the top; a scroll
+//: event says so without reading any layout (a capture listener, since a
+//: page's own scroll does not bubble). Kept on the function, not in the
+//: shared scope (tests/test_global_scope_ratchet.py).
+revealTab.scrolled = new WeakSet();
+//: The page `revealTab` has just reset as it left: that reset's own scroll event is not a scroll.
+revealTab.reset = null;
+document.addEventListener("scroll", (event) => {
+  if (!(event.target instanceof Element && event.target.classList.contains("tab-page"))) return;
+  if (event.target === revealTab.reset) revealTab.reset = null;
+  else revealTab.scrolled.add(event.target);
+}, { capture: true, passive: true });
+
+//: **A page goes to its top as it is left** (the owner's log: a tab button's onclick 63 to 116 ms forced): on arrival
+//: the same `scrollTo` laid the whole arriving page out inside the press (60 ms a scrolled tab at 4x).
+revealTab.toTop = () => {
+  const page = scrollingPage();
+  if (revealTab.reset === page) revealTab.reset = null;
+  if (!page || !revealTab.scrolled.delete(page) || !page.scrollTop) return;
+  revealTab.reset = page;
+  page.scrollTo({ top: 0, behavior: "auto" });
+};

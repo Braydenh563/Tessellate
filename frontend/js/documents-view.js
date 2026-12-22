@@ -57,6 +57,30 @@ const DOC_VIEWS_UNRENDERED = ["source", "plain"];
 //: button's mode) and Split, where the block pane is the preview. `type` is the last file type
 //: synced, so a diagram opens in Blocks.
 const docViewState = {
+  //: The Edit and Read well's chevron goes with it: on its own it was an arrow with nothing to say what it opened, and the
+  //: More menu's Editing view has its rows.
+  //: A CSV file's page is its own too (`doc-is-data`).
+  syncCluster(ext) {
+    $("tab-documents")?.classList.toggle("doc-is-data", ext === "csv");
+    const seg = $("doc-view-seg");
+    seg?.parentElement.classList.toggle("hidden", seg.hidden && $("doc-diagram-seg")?.hidden !== false);
+  },
+  //: That menu marks the view in use too.
+  markRows(mode) {
+    for (const row of document.querySelectorAll('[data-click-proxy^="#doc-view-menu [data-doc-view="]')) {
+      row.classList.toggle("active", row.dataset.clickProxy.includes(`=${mode}]`));
+    }
+  },
+  //: The slash menu and the selection bar belong to the page being left: opened from the palette or a list row by key,
+  //: neither saw a press outside it, and the menu stayed over the next document, code files included.
+  //: So does the history sheet, once the page is another one: it stayed open over the next document with the last one's
+  //: versions in it, each with a Restore.
+  closeOverlays(id) {
+    if (currentDoc && currentDoc.id !== id && $("doc-history-dialog")?.open) $("doc-history-dialog").close();
+    if ($("doc-dock-menu")?.open) $("doc-dock-menu").open = false;
+    if (editorMenuState.open) editorCloseMenu();
+    if (selectionBarState.textarea) selectionBarHide();
+  },
   held: false,
   //: A diagram's rendered view has two layouts, Canvas (the default) and Blocks (R7, 1621 D6).
   layout: "canvas",
@@ -107,6 +131,12 @@ docViewState.tableFilter = {
 //: kept, because the key is written in the same breath.
 
 function docRedoChord(CM) {
+  //: Ctrl+Z in the editor walks the one timeline the status bar's pair does: a version restored or a rename newer than the
+  //: last typing goes first. The chord used to reach the editor's own history only, so "Ctrl+Z takes it back" did nothing.
+  const step = (dir) => {
+    if (appStackIsNewer(dir)) return dir === "undo" ? performUndo() : performRedo();
+    return dir === "undo" ? docUndo() : docRedo();
+  };
   const listKinds = { Digit7: "ol", Digit8: "ul", Digit9: "task" };
   return CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({
     keydown: (event, view) => {
@@ -124,14 +154,13 @@ function docRedoChord(CM) {
       const mine = typeof docCmView !== "undefined" && view === docCmView;
       if (key === "z" && event.shiftKey) {
         event.preventDefault();
-        if (mine) docRedo();
+        if (mine) step("redo");
         else CM.commands.redo(view);
         return true;
       }
       if (mine && !event.shiftKey && (key === "z" || key === "y")) {
         event.preventDefault();
-        if (key === "z") docUndo();
-        else docRedo();
+        step(key === "z" ? "undo" : "redo");
         return true;
       }
       return false;
@@ -163,8 +192,49 @@ docCmKeymap.insert = (apply) => [["Mod-;", "emoji"], ["Mod-Shift-;", "icon"], ["
 //: hands the key on to the command palette.
 docCmKeymap.link = (box) => !!box && docFileType().previewable && box.selectionStart !== box.selectionEnd && (applyMarkdown("link"), true);
 
-function docCmKeymap(CM) {
-  const surface = () => docSurface();
+//: Ctrl+Home in Live goes to the first line shown, not onto the hidden properties; again from there, to the file's own start.
+docCmKeymap.home = {
+  key: "Mod-Home",
+  mac: "Cmd-ArrowUp",
+  run: (view) => {
+    const at = docView === "live" ? docFrontmatterParse.bodyStart(view.state.doc.sliceString(0)) : 0;
+    if (!at || view.state.selection.main.head <= at) return false;
+    view.dispatch({ selection: { anchor: at }, scrollIntoView: true, userEvent: "select" });
+    return true;
+  },
+};
+
+//: How the hands work in the editor, the same in both halves of a split code file: several cursors,
+//: a line that dedents as its bracket closes, and Escape then Tab as the way out.
+function docCmHands(CM) {
+  return [
+    CM.state.EditorState.allowMultipleSelections.of(true),
+    CM.language.indentOnInput(),
+    //: Alt+click adds a cursor, as VS Code's does (L-documents-2043); a column of them is Shift+Alt and a drag, so the crosshair
+    //: shows while both are held. Ctrl or Cmd+click adds one too, the library's own.
+    CM.view.EditorView.clickAddsSelectionRange.of((event) => event.altKey || event.ctrlKey || event.metaKey),
+    CM.view.rectangularSelection({ eventFilter: (event) => event.altKey && event.shiftKey && event.button === 0 }),
+    CM.view.crosshairCursor({ key: "Shift" }),
+    //: The disarming half of Escape-then-Tab: any other key, or a press, means the writer went back to
+    //: writing, and a flag still armed would send the next Tab to the toolbar. Highest precedence, because
+    //: a key the keymap handles ends the event before a default-precedence handler is asked, which left
+    //: the flag armed after "Escape, arrow, Tab" (DX4, audit 1102). Never handles the event.
+    CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({
+      keydown: (event) => {
+        if (!["Tab", "Shift", "Escape"].includes(event.key)) docTabEscapes = false;
+        //: Ctrl+Shift+V: the paste that follows is plain text (FEAT-04).
+        docPastePlain = (event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "v";
+        return false;
+      },
+      mousedown: () => (docTabEscapes = false),
+    })),
+    //: Described (W26): Tab indents here, so the way out is said where a screen reader finds it.
+    CM.view.EditorView.contentAttributes.of({ "aria-description": "Tab indents. To leave the editor, press Escape, then Tab." }),
+  ];
+}
+
+//: `surface` is where the keys write: a split code file's second half passes its own (documents-ide.js).
+function docCmKeymap(CM, surface = docSurface) {
   return [
     //: A Live table's own Enter and arrows, first so they are asked before
     //: anything that would treat a row as a line of text; each declines
@@ -173,8 +243,7 @@ function docCmKeymap(CM) {
     //: And a fresh remark's Enter steps past its closing marker (DX24).
     { key: "Enter", run: (view) => docAnnotateSelection.end(view) },
     { key: "Mod-Enter", run: (view) => docTableCtrlEnter(view) },
-    { key: "ArrowDown", run: (view) => docTableKeyMove(view, "ArrowDown") },
-    { key: "ArrowUp", run: (view) => docTableKeyMove(view, "ArrowUp") },
+    ...docTableKeyMove.cell.keys,
     //: A markdown document moves a block, not a line (`docBlockMoveEdit`); a
     //: code file declines and the default line move answers.
     { key: "Alt-ArrowUp", run: (view) => docBlockMoveRun(view, -1) },
@@ -220,7 +289,8 @@ function docCmKeymap(CM) {
     //: (`docProseChord`), so Ctrl+B does not wrap a Python line in `**` and
     //: the engine's own binding for the key answers instead.
     { key: "Mod-Shift-s", run: () => docProseChord(() => { wrapDocSelection("~~", "struck through"); }) },
-    { key: "Mod-s", run: () => { saveDocument(); return true; } },
+    //: Stops here: the box's own key listener answered the press too, two PUTs and two toasts (audit b3).
+    { key: "Mod-s", stopPropagation: true, run: () => { saveDocument(); return true; } },
     { key: "Mod-b", run: () => docProseChord(() => { wrapDocSelection("**", "bold text"); }) },
     { key: "Mod-i", run: () => docProseChord(() => { wrapDocSelection("*", "italic text"); }) },
     //: Underline, the one chord every word processor shares. CodeMirror binds
@@ -266,43 +336,6 @@ function docCmKeymap(CM) {
 
 //: Everything the view is built from. Split out so the mount and a later
 //: rebuild (`docResetDocument`) cannot drift.
-//: **A click in a live-view table cell lands where it was pressed** (owner:
-//: "I can't edit specific boxes in tables in the document editor live
-//: view"). The cells are laid out as a CSS grid over one line of source, and
-//: CodeMirror's own coordinate mapping reads that line as if it were flowing
-//: text: measured, a click at the end of "r2b" put the caret at the cell's
-//: start and a click inside "r1a" put it in the next cell. The browser's own
-//: caret resolver does know the grid, so the press is resolved with it and
-//: handed to the view as a position. Focus is taken explicitly because a
-//: handled mousedown skips CodeMirror's own focus step: the first version of
-//: this returned `true` without it, and every keystroke after the click went
-//: nowhere. A drag, a Shift or Alt click, and anything but the main button
-//: stay CodeMirror's.
-function docTableCellClick(event, view) {
-  if (event.button !== 0 || event.shiftKey || event.altKey || event.detail > 1) return false;
-  if (!event.target.closest?.(".cm-md-td, .cm-md-th")) return false;
-  let node = null;
-  let offset = 0;
-  if (document.caretPositionFromPoint) {
-    const hit = document.caretPositionFromPoint(event.clientX, event.clientY);
-    if (hit) ({ offsetNode: node, offset } = hit);
-  } else if (document.caretRangeFromPoint) {
-    const hit = document.caretRangeFromPoint(event.clientX, event.clientY);
-    if (hit) ({ startContainer: node, startOffset: offset } = hit);
-  }
-  if (!node || !view.contentDOM.contains(node)) return false;
-  let pos;
-  try {
-    pos = view.posAtDOM(node, offset);
-  } catch {
-    return false;
-  }
-  event.preventDefault();
-  view.focus();
-  view.dispatch({ selection: { anchor: pos }, scrollIntoView: false, userEvent: "select.pointer" });
-  return true;
-}
-
 // -----------------------------------------------------------------------------
 // The code side (diagnostics, completions, Emmet, hover, symbols, sticky
 // scroll, go to definition, Run, format, quick fixes) is in documents-code.js,
@@ -333,6 +366,37 @@ ensureModule.when("library").then(() => lazyScript("/js/documents-ide.js")).then
   }
 });
 
+//: **A caret in view stays in view when the editor gets shorter** (a phone's keyboard, a smaller window, a docked panel):
+//: the engine keeps the top of the page, so the line being typed slid under the edge. One scrolled away from is left.
+docCmExtensions.keepCaret = (CM) => CM.view.ViewPlugin.define((view) => {
+  const box = view.scrollDOM;
+  let height = 0;
+  let seen = false;
+  const note = {
+    key: "docKeepCaret",
+    read: () => {
+      const line = view.lineBlockAt(view.state.selection.main.head);
+      seen = line.bottom > box.scrollTop && line.top < box.scrollTop + height;
+    },
+  };
+  const job = {
+    read: () => box.clientHeight,
+    write: (now) => {
+      const hold = height && seen && view.hasFocus;
+      height = now;
+      if (hold) view.dispatch({ effects: CM.view.EditorView.scrollIntoView(view.state.selection.main.head, { y: "nearest", yMargin: 6 }) });
+      else view.requestMeasure(note);
+    },
+  };
+  const scrolled = () => view.requestMeasure(note);
+  box.addEventListener("scroll", scrolled, { passive: true });
+  observeSize(box, job);
+  return {
+    update: (update) => { if (update.selectionSet || update.docChanged) scrolled(); },
+    destroy: () => { box.removeEventListener("scroll", scrolled); observeSize.stop(box, job); },
+  };
+});
+
 function docCmExtensions(CM) {
   const type = docFileType();
   docCmParts.language = new CM.state.Compartment();
@@ -351,6 +415,8 @@ function docCmExtensions(CM) {
     //: line numbers, where every code editor the owner compares this with
     //: puts it.
     docCmParts.code.of(docCodeTools(CM)),
+    docCmExtensions.keepCaret(CM),
+    CM.view.keymap.of([docCmKeymap.home]),
     //: Live's decorations, off until `setDocView` turns them on. Findings are
     //: a separate plugin because they are drawn in *every* view: an underline
     //: under a misspelling is not a rendering of the markdown, it is the
@@ -361,6 +427,7 @@ function docCmExtensions(CM) {
     //: Whole-line copy and cut with an empty selection (INBOX 652).
     CM.state.Prec.high(docLineClipboardExtension(CM)),
     //: Suggestion mode and read aloud (PROSE-TOOLS), inert until asked for.
+    docTableKeyMove.cell.typed(CM),
     docProseToolExtensions(CM),
     //: The dimming is a compartment because it is a preference that changes
     //: while the view is live; the typewriter listener is not, because it is
@@ -379,8 +446,6 @@ function docCmExtensions(CM) {
     CM.commands.history(),
     ...docCmParts.drawSelectionWhenNeeded(CM, docCmParts.select),
     CM.view.dropCursor(),
-    CM.state.EditorState.allowMultipleSelections.of(true),
-    CM.language.indentOnInput(),
     CM.language.syntaxHighlighting(CM.language.defaultHighlightStyle, { fallback: true }),
     CM.language.bracketMatching(),
     CM.search.highlightSelectionMatches(),
@@ -389,11 +454,7 @@ function docCmExtensions(CM) {
     //: fallback. Its chrome is restyled in 09-editor.css onto this app's
     //: field and button recipe.
     docCmSearch(CM, { scopes: true }),
-    //: Alt+click adds a cursor, as VS Code's does (L-documents-2043); a column of them is Shift+Alt and a drag, so the crosshair
-    //: shows while both are held. Ctrl or Cmd+click adds one too, the library's own.
-    CM.view.EditorView.clickAddsSelectionRange.of((event) => event.altKey || event.ctrlKey || event.metaKey),
-    CM.view.rectangularSelection({ eventFilter: (event) => event.altKey && event.shiftKey && event.button === 0 }),
-    CM.view.crosshairCursor({ key: "Shift" }),
+    ...docCmHands(CM),
     docCmParts.wrap.of(docCmDrawFor(CM, type)),
     docCmParts.language.of(docCmViewLanguage(CM)),
     docCmParts.theme.of(docCmThemeKept(CM)),
@@ -408,29 +469,6 @@ function docCmExtensions(CM) {
       ...CM.commands.historyKeymap,
       ...CM.commands.defaultKeymap,
     ]),
-    //: The disarming half of the Escape-then-Tab hatch. Anything that is not
-    //: part of that chord means the writer went back to writing, and a flag
-    //: still armed then would send the next Tab to the toolbar instead of
-    //: into the line. A plain DOM handler, because a keymap can only match keys
-    //: it names, and at the highest precedence, because a key the keymap
-    //: handles (an arrow, a letter's own binding) ends the event before a
-    //: default-precedence handler is asked, which left the flag armed after
-    //: "Escape, arrow, Tab" (DX4, audit 1102). A pointer press disarms it too,
-    //: whatever else answers the press. Never handles the event (always false).
-    CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({
-      keydown: (event) => {
-        if (event.key !== "Tab" && event.key !== "Shift" && event.key !== "Escape") {
-          docTabEscapes = false;
-        }
-        //: Ctrl+Shift+V: the paste that follows is plain text (FEAT-04).
-        docPastePlain = (event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "v";
-        return false;
-      },
-      mousedown: () => {
-        docTabEscapes = false;
-        return false;
-      },
-    })),
     CM.view.EditorView.domEventHandlers({
       mousedown: (event, view) => docTableCellClick(event, view),
     }),
@@ -457,8 +495,6 @@ function docCmExtensions(CM) {
     docCmParts.spell.of(docCmSpellcheck(CM)),
     //: Named (WCAG 4.1.2, INBOX 433: axe, aria-input-field-name): the
     //: editable had a role of textbox and no name at all.
-    //: And described (W26): Tab indents here, so the way out is said where a screen reader finds it.
-    CM.view.EditorView.contentAttributes.of({ "aria-description": "Tab indents. To leave the editor, press Escape, then Tab." }),
   ];
 }
 

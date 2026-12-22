@@ -92,3 +92,32 @@ def test_an_idea_a_musing_or_a_pros_list_is_not_what_happened():
         "This month: you changed your mind: you use Postgres, not MongoDB, for the reporting service; "
         "Sara raised a risk about the timeline."
     ), said
+
+
+def test_a_fragment_with_no_verb_is_not_what_happened():
+    """Audit a2 (22 December): a bill, a book title, a rating and a to-do were joined into a line that said nothing."""
+    texts = [
+        "rent 1,450 due on the 1st", "Electricity bill 86.20 in November", "Anarres vs Urras, two worlds in Le Guin",
+        "rated 5 of 5 by Marcus Aurelius fans", "talk to Marcus about the Berlin prototype", "Slugs ate the lettuce near Berlin.",
+    ]
+    notes = [{"created_at": f"2026-12-0{i + 1}T10:00", "content": text} for i, text in enumerate(texts)]
+    assert review_happened.happened(notes, [], "this week") == "This week: Slugs ate the lettuce near Berlin."
+
+
+def test_a_tie_for_second_place_names_only_the_first_category():
+    """Seven categories on six each are no "then"."""
+    from tessellate.ai import composer_voice
+
+    def said(*counts: int) -> str:
+        views = [type("W", (), {"note": {"category": f"C{i}"}, "id": i})() for i, n in enumerate(counts) for _ in range(n)]
+        out: list[str] = []
+        voice = type("V", (), {})()
+        voice.t = lambda key, *a: (out.append(key), voice)[1]
+        voice.m = voice.t
+        voice.filed = lambda name, _id: (out.append(name), voice)[1]
+        composer_voice._review_filed(voice, views)  # noqa: SLF001
+        return " ".join(out)
+
+    assert "v_review_then" not in said(7, 6, 6, 6) and "C1" not in said(7, 6, 6, 6)
+    assert said(6, 6, 6) == ""
+    assert "v_review_then" in said(7, 6, 5)

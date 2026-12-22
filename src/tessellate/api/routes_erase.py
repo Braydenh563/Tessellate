@@ -20,7 +20,7 @@ from tessellate.api.routes_auth_lan import _check_password_for_lan
 from tessellate.api.routes_backups import _jobs_held, _retention
 from tessellate.api.routes_spaces import RESERVED_SPACE_IDS, purge_space_contents
 from tessellate.api.this_computer import this_computer_only
-from tessellate.core import backup, deps, jobruns
+from tessellate.core import backup, deps, jobruns, text_memo
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.repo import spaces as spaces_repo
@@ -84,6 +84,7 @@ def erase_notebook(body: EraseBody, request: Request, session: Session = Depends
         spaces_repo.delete_all_but(session, RESERVED_SPACE_IDS)
         manager.log_action(session, "erased", "data", detail=f"everything deleted; copy {kept.name}")
         session.commit()
+    text_memo.forget()  # what was remembered of the notes goes with them
     for path in to_unlink:
         try:
             path.unlink(missing_ok=True)

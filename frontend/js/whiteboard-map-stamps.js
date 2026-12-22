@@ -345,7 +345,7 @@
     const byId = new Map(stickies.map((s) => [s.id, s]));
     const box = stickies.reduce((b, s) => ({ x: Math.max(b.x, s.x + s.width), y: Math.min(b.y, s.y) }), { x: -Infinity, y: Infinity });
     let left = box.x + 80;
-    let made = 0;
+    const frames = [];
     await wbRecordGesture(async () => {
       for (const group of chosen) {
         const members = group.items.map((i) => byId.get(i.id)).filter(Boolean);
@@ -362,11 +362,19 @@
         });
         await wbSaveMany(members.map((item) => ({ kind: "object", item })));
         left += width + 40;
-        made += 1;
+        frames.push(frame);
       }
     });
     wbScheduleRender();
-    wbAnnounce(`${nounCount(made, "frame")} made. Ctrl+Z takes them back.`);
+    //: They start right of the last sticky, which on a full screen is out of sight.
+    if (frames.length) wbZoomToFit({ bounds: wbAffinityBounds(frames), refit: false });
+    wbAnnounce(`${nounCount(frames.length, "frame")} made. Ctrl+Z takes them back.`);
+  }
+
+  function wbAffinityBounds(frames) {
+    const minX = Math.min(...frames.map((f) => f.x)), minY = Math.min(...frames.map((f) => f.y));
+    const maxX = Math.max(...frames.map((f) => f.x + f.width)), maxY = Math.max(...frames.map((f) => f.y + f.height));
+    return { minX, minY, maxX, maxY, width: maxX - minX, height: maxY - minY };
   }
 
 
@@ -382,7 +390,7 @@
 
   function wbAiItemText(kind, item) {
     if (kind === "object") return String(item.data?.content || "").trim();
-    if (kind === "node") return (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === item.entry_id)?.content?.trim().slice(0, 300) || "";
+    if (kind === "node") return (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === item.entry_id && !e.is_private)?.content?.trim().slice(0, 300) || "";
     const parsed = wbSketchParsedData(item);
     return typeof parsed?.label === "string" ? parsed.label.trim() : "";
   }

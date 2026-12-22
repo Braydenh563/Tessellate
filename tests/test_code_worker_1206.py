@@ -47,7 +47,8 @@ def test_a_preview_type_says_preview_and_a_prefix_is_what_completes():
     # L-documents-166: the button said "Run" for a stylesheet and a drawing; `tot` offered TimeoutError.
     tools = frontend_text("documents-code-tools.js")
     shown = tools.split("docRunSyncAvailability.shown = {", 1)[1].split("};", 1)[0]
-    assert 'word: "Preview"' in shown and 'word: "Table"' in shown
+    # Intent kept (the design pass, 2026-12-22): a csv says Preview too, as "Table" beside "Grid" named one thing twice.
+    assert shown.count('word: "Preview"') == 3 and "Run" not in shown
     assert "docRunSyncAvailability.shown[type.ext]" in tools
     for name in ("documents-code.js", "documents-ide.js"):
         assert "maxRenderedOptions: 60, filterStrict: true" in frontend_text(name)
@@ -66,7 +67,7 @@ def test_the_phone_lane_is_reserved_from_the_first_paint_286():
 def test_a_clean_document_reloads_when_another_window_saved_164():
     """A clean document reloads when another window saved 164: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     js = (ROOT / "frontend" / "js" / "documents-save.js").read_text(encoding="utf-8")
-    body = js.split("async function docRefreshIfMoved()", 1)[1].split("\n  }\n", 1)[0]
+    body = js.split("async function docRefreshIfMoved(", 1)[1].split("\n  }\n", 1)[0]
     assert "docDirty" in body and "fresh.content_hash === currentDoc.content_hash" in body
     assert 'document.addEventListener("visibilitychange", docRefreshIfMoved)' in js
     assert "docTakeTheirs(fresh)" in body

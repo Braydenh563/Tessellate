@@ -501,6 +501,7 @@
       if (Math.min(...s.tree.links.map((l) => (l.riseBy ?? 1) * cut)) >= ARC_CLEAR_RISE) {
         for (const l of s.tree.links) l.riseBy = (l.riseBy ?? 1) * cut;
         cMinY += over;
+        graphMinimapQueuePaint();
         gcRequestDraw(s);
       }
     }
@@ -559,8 +560,7 @@
     const xs0 = nodes.map((n) => n.x);
     const vertical = tree?.arc ? Boolean(tree.vertical) : Math.max(...xs0) - Math.min(...xs0) < 0.5 && nodes.length > 1;
     let a = arcFrame(nodes, tree?.links, width, height, vertical);
-    const at = (box) => ({ left: box.left + offX, right: box.right + offX, top: box.top + offY, bottom: box.bottom + offY });
-    const meets = (box) => corner && at(box).right > corner.left && at(box).left < corner.right && at(box).bottom > corner.top && at(box).top < corner.bottom;
+    const meets = (box, x = offX, y = offY) => corner && box.right + x > corner.left && box.left + x < corner.right && box.bottom + y > corner.top && box.top + y < corner.bottom;
     if (own) [gcTab.arcBand, gcTab.arcClear] = [false, null];
     let cleared = false;
     if (meets(a.box)) {
@@ -569,8 +569,7 @@
       const f = inside(fullSize.width, fullSize.height, room);
       const b = arcFrame(nodes, tree?.links, f.w, f.h, vertical);
       const [bx, by] = [side("left"), side("top")];
-      const hit = b.box.right + bx > corner.left && b.box.left + bx < corner.right && b.box.bottom + by > corner.top && b.box.top + by < corner.bottom;
-      cleared = !hit && b.riseBy >= ARC_CLEAR_RISE && b.scale >= a.scale * 0.98;
+      cleared = !meets(b.box, bx, by) && b.riseBy >= ARC_CLEAR_RISE && b.scale >= a.scale * 0.98;
       if (cleared) [a, offX, offY] = [b, bx, by];
       if (cleared && own) gcTab.arcClear = room;
     }
@@ -583,8 +582,10 @@
       a = arcFrame(nodes, tree?.links, f.w, f.h, vertical);
     }
     for (const l of tree?.links || []) l.riseBy = a.riseBy;
+    if (own) graphMinimapQueuePaint(); //: its arcs are flattened with these
     if (!graphMinimapFinite(a.tx, a.ty, a.scale)) return;
     const framed = d3.zoomIdentity.translate(a.tx + offX, a.ty + offY).scale(a.scale);
+    graphZoomFloor(svg, zoomBehavior, a.scale);
     //: The names are seated after this frame: centre the drawing on them too (`gcBalanceFit`, L-graph-91),
     //: once the camera has arrived.
     const balance = () => {

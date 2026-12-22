@@ -20,7 +20,7 @@
 //: `showSettingsSection` un-hides by iterating it, so a section left out is
 //: rendered, in the DOM, and never shown. Found by driving it: the Extras
 //: panel had five rows in it and a nav button that appeared to do nothing.
-const SETTINGS_SECTIONS = ["models", "searchindex", "preferences", "personas", "skills", "tools", "memory", "learned", "adapt", "websearch", "general", "appearance", "templates", "shortcuts", "account", "privacy", "extras", "tasks", "data", "logs", "help", "about"];
+const SETTINGS_SECTIONS = ["models", "searchindex", "preferences", "personas", "skills", "tools", "memory", "websearch", "general", "appearance", "templates", "shortcuts", "account", "privacy", "extras", "tasks", "data", "logs", "help", "about"];
 
 // Which settings section is on screen. The Background tasks list polls while
 // it is open, and needs to know that it is.
@@ -116,10 +116,16 @@ nearestScrollParent.reveal = function revealRow(row, box = row && nearestScrollP
   if (Math.abs(delta) >= 1) box.scrollTo({ top: box.scrollTop + (delta > 0 ? Math.ceil(delta) : Math.floor(delta)), behavior: smooth ? "smooth" : "auto" });
   return delta;
 };
+//: A row just added takes the focus (when a field is given) and is brought into view; every add-row list calls this one.
+nearestScrollParent.revealAdded = function revealAdded(row, field = null) {
+  field?.focus();
+  nearestScrollParent.reveal(row);
+};
 //: The notes sidebar: a pick (a press, or Enter, which presses) redraws the list inside the row's own click
 //: (`renderSidebar`), so on the way back up the redrawn current row is brought in.
 onSurface("notes", () => {
-  $("category-list")?.addEventListener("click", (event) => nearestScrollParent.reveal(event.currentTarget.querySelector('li[aria-current="true"]')));
+  //: In the next frame, as the Settings nav's is: straight after the redraw it laid the window out inside the press (96ms at 4x CPU).
+  $("category-list")?.addEventListener("click", (event) => { const list = event.currentTarget; afterFrames(() => nearestScrollParent.reveal(list.querySelector('li[aria-current="true"]')), 1); });
 });
 
 //: `settle`: the first match of a settings search (`showFirstSettingsMatch`) paints the pane first; what is not on its face (the back/forward
@@ -147,6 +153,7 @@ function showSettingsSection(name, settle = false) {
     scroller.scrollTop = 0;
     scroller._top = 0;
   }
+  document.dispatchEvent(new Event("settings-section-shown")); // the jump row marks the top again (`paneTabsFollow`)
   currentSettingsSection = name;
   if (name === "about") window.loadChangelog?.(); // the 1 MB changelog is fetched with About, not every open (L-general-161)
   //: After the jump list has followed the nav (phone-shell.js), say the pane's name once.
@@ -174,10 +181,9 @@ function showSettingsSection(name, settle = false) {
       else button.removeAttribute("aria-current");
     }
   }
-  //: A long section gets its own index (settings-find.js, loaded on the first
-  //: open of Settings).
-  if (typeof settingsIndexWatchSection === "function") settingsIndexWatchSection(name);
-  //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e), after its "On this page" list is drawn.
+  //: Loaded on the first open of Settings (settings-find.js).
+  if (typeof settingsSectionOpened === "function") settingsSectionOpened(name);
+  //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e).
   //: A frame on: the section was just switched, and this walk's style reads (`nearestScrollParent`) plus two
   //: rects laid the window out inside the press (54ms style and 14 layout at 4x, INBOX 1111).
   afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);
@@ -219,6 +225,12 @@ function updatePeekAvailability(section) {
   if (!appearance) setSettingsPeek(false);
 }
 
+//: `learned` and `adapt` were panes: saved chats and bookmarks still say so, and the name is now a group's id (L-ui-modernisation-2868).
+function settingsLanding(section, scrollToId) {
+  const named = $(`settings-${section}`);
+  return scrollToId || (named?.matches("details") ? named.id : null);
+}
+
 // `scrollToId`: a quick-access link into one setting buried in a long
 // section (e.g. "Search relevance" in Search and index, from the Dashboard, the Ask
 // sub-tab, or Chat) needs to land on that control, not just the top of
@@ -239,6 +251,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   //: when the control is not in the markup at all.
   overlayReturnFocus = document.activeElement;
   window.uiSettlingUntil = performance.now() + 400;
+  scrollToId = settingsLanding(section, scrollToId);
   if (scrollToId) {
     const holder = $(scrollToId)?.closest(".settings-section");
     if (holder?.id.startsWith("settings-")) section = holder.id.slice("settings-".length);
@@ -265,11 +278,6 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   $("settings-modal").dispatchEvent(new Event("panel-open", { bubbles: true })); // minimised: the pill gives it back (panel-movable.js)
   document.body.classList.add("settings-open");
   for (const select of $("settings-modal").querySelectorAll("select")) if (!select.closest(".settings-section")) enhanceSelect(select);
-  // Runs on open rather than once at load: several sections are built
-  // lazily, and a pass that ran before they existed would leave exactly the
-  // rows a user is most likely to be reading uncollapsed. Idempotent, so
-  // reopening costs nothing.
-  collapseLongSettingHints();
   //: Your face in the head (`#settings-profile-btn`) redrawn on every open:
   //: reported still showing an older look (the owner at release) and not
   //: reproduced, so whatever path changed the look without a repaint, the
@@ -325,15 +333,6 @@ async function openSettingsModal(section = "general", scrollToId = null) {
       //: link to anything else scrolled and drew nothing. Measured while
       //: making the Tools and features rows land on their settings.
       flashRevealed(target);
-      //: **Re-aimed once the scroll ends** (L447: at 390 the row sat at y 1527 of 900, and
-      //: a reopen left a 9,000px row off screen). A smooth scroll aims at where the row was
-      //: when it began, and the pane grows under it; the end is checked and finished instantly.
-      const settle = () => {
-        const at = target.getBoundingClientRect();
-        if (at.top < 0 || at.bottom > innerHeight) target.scrollIntoView({ block: "center" });
-      };
-      document.addEventListener("scrollend", settle, { once: true, capture: true });
-      setTimeout(settle, 2500);
       // The helper takes the ring off again (a static outline under reduced motion would stay).
     });
   }
@@ -341,7 +340,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
 
 //: **"Learned: manage"** (WORLD_CLASS_PLAN I9): the small link every invention's
 //: own surface carries (the morning card, a margin card, the question list,
-//: Rediscover) into Settings, What it learned, kept to `kind` when the surface
+//: Rediscover) into Settings, Learned from your notes, kept to `kind` when the surface
 //: has one, so a wrong fact is fixed where it is met. The list is already
 //: filtered by `#learned-kind`; setting it and firing `change` is all it takes.
 openSettingsModal.learnedLink = function learnedLink(kind = "") {
@@ -1193,8 +1192,13 @@ function effectiveDensity() {
 //: A window that crosses 700px tall changes Auto's answer.
 //: Its reads run after the frame that drew the resize (`resizeNextFrame`), not as the first reader of its restyle
 //: (L-general-555: 111 to 116ms forced style on the graph at 4x CPU).
+//: The density alone: the whole of `applyAppearance` applied the palette again, which built the dashboard's art
+//: and the graph's colours anew for a window made shorter (47 to 116ms of forced style each time at 4x CPU).
 DENSITY_SHORT.addEventListener("change", () => resizeNextFrame({ write() {
-  if (!prefs.get("density", null)) applyAppearance();
+  if (!prefs.get("density", null)) {
+    document.documentElement.dataset.density = effectiveDensity();
+    applyDashDensity(dashDensity(), { persist: false });
+  }
   settingsReadouts.auto?.();
 } }));
 
@@ -1264,7 +1268,8 @@ afterFrames(() => setTimeout(function labelOpticsFirst() {
   labelOptics.booted = true;
   measureLabelOptics();
 }, 0), 1);
-document.fonts?.ready?.then(measureLabelOptics);
+//: The event, not `document.fonts.ready`: reading that forces the page's style and layout (L-world-class-2442).
+document.fonts?.addEventListener?.("loadingdone", measureLabelOptics);
 
 //: Zoom alone, so a keypress writes one property (INBOX 1415).
 function applyZoomVar() {
@@ -1372,7 +1377,8 @@ function renderThemeToggle() {
   const dark = resolvedTheme() === "dark";
   setLabel(button, dark ? "ph:sun" : "ph:moon");
   const next = dark ? "light" : "dark";
-  button.title = `${shortcutTitle(`Switch to ${next} mode`, "toggleTheme")}. Right-click for more`;
+  const swap = shortcutTitle(`Switch to ${next} mode`, "toggleTheme");
+  button.title = `${swap}. Right-click for Appearance`;
   button.setAttribute("aria-label", `Switch to ${next} mode`);
 }
 
@@ -1859,9 +1865,8 @@ function jobDurationWords(ms) {
 // the "Last run" lead for the overview, where the row's own name leads.
 function jobRunLine(run, bare) {
   if (!run || !run.ran) {
-    // Beside a control the line has to say which job it is about: the import
-    // line sits under three different importers.
-    const text = bare || !run ? "Not run yet." : `${run.label}: not run yet.`;
+    // Beside a control a job that has never run has nothing to say; only the overview names it.
+    const text = bare ? "Not run yet." : "";
     return { text, title: "", failed: false, running: false };
   }
   if (run.status === "running") {

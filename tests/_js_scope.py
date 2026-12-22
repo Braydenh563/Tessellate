@@ -209,7 +209,7 @@ def _without_kit(body: list[str]) -> list[str]:
 #: The Settings listeners are one kit too (`settings-controls*.js`, L-world-class-914): a sibling reaches
 #: another's function as `SC.name` or destructures it from `SettingsControlsKit` at its top.
 _SC_LINE = "const SC = window.SettingsControlsKit;"
-_SC_DECL = re.compile(r"^\s*(?:window\.SettingsControlsKit = \{\};|const SC = window\.SettingsControlsKit;|const \{ [\w$, ]+ \} = SC;|Object\.assign\(SC, \{ [\w$, ]+ \}\);)$")
+_SC_DECL = re.compile(r"^\s*(?:window\.SettingsControlsKit \|\|= \{\};|const SC = window\.SettingsControlsKit;|const \{ [\w$, ]+ \} = SC;|Object\.assign\(SC, \{ [\w$, ]+ \}\);)$")
 
 
 def _without_sc_kit(body: list[str]) -> list[str]:
@@ -221,7 +221,7 @@ def _without_sc_kit(body: list[str]) -> list[str]:
 
 #: A script carved into sibling files that load right after it and attach to its names (LEDGER L624, the 800-line bar):
 #: a test that means "the file's code" reads the parent and its siblings joined, as it read the one file before the carve.
-SPLIT_SIBLINGS = {"atlas-life.js": ("atlas-flat.js", "atlas-morph.js", "atlas-props.js"), "atlas-motion.js": ("atlas-toss.js",), "menus.js": ("menus-help.js",), "app-palette.js": ("palette-utility.js", "palette-objects.js"), "atlas.js": ("atlas-classic.js",), "whiteboard-view.js": ("whiteboard-cull.js",), "whiteboard-map-more.js": ("whiteboard-map-grammar.js",), "whiteboard-map-radial.js": ("whiteboard-map-chrome.js",), "whiteboard-map-edges.js": ("whiteboard-map-ribbons.js",), "whiteboard-handles.js": ("whiteboard-path-move.js",), "whiteboard-map-strip.js": ("whiteboard-map-multi.js",), "whiteboard-map-record.js": ("whiteboard-map-crosslink.js",), "whiteboard-ctxmenu.js": ("whiteboard-ctxmenu-wire.js",), "documents-commands.js": ("documents-block-move.js",), "documents-wiring.js": ("documents-format-bar.js",), "reveal-targets.js": ("shortcut-sheet.js",), "help-chat.js": ("help-chat-stream.js",), "whiteboard-commands.js": ("whiteboard-help-sheet.js",), "whiteboard-export.js": ("whiteboard-map-propose.js",), "library.js": ("library-media-select.js",), "library-ocr-readers.js": ("library-ocr-dock.js",), "panel-movable.js": ("panel-stacking.js",)}
+SPLIT_SIBLINGS = {"atlas-life.js": ("atlas-flat.js", "atlas-morph.js", "atlas-props.js"), "atlas-motion.js": ("atlas-toss.js",), "menus.js": ("menus-help.js",), "app-palette.js": ("palette-utility.js", "palette-objects.js"), "atlas.js": ("atlas-classic.js",), "whiteboard-view.js": ("whiteboard-cull.js",), "whiteboard-map-more.js": ("whiteboard-map-grammar.js",), "whiteboard-map-radial.js": ("whiteboard-map-chrome.js",), "whiteboard-map-edges.js": ("whiteboard-map-ribbons.js",), "whiteboard-handles.js": ("whiteboard-path-move.js",), "whiteboard-map-strip.js": ("whiteboard-map-multi.js",), "whiteboard-map-record.js": ("whiteboard-map-crosslink.js",), "whiteboard-ctxmenu.js": ("whiteboard-ctxmenu-wire.js",), "documents-commands.js": ("documents-block-move.js",), "documents-wiring.js": ("documents-format-bar.js",), "reveal-targets.js": ("shortcut-sheet.js",), "help-chat.js": ("help-chat-stream.js",), "whiteboard-commands.js": ("whiteboard-help-sheet.js",), "whiteboard-export.js": ("whiteboard-map-propose.js",), "library.js": ("library-media-select.js",), "panel-movable.js": ("panel-stacking.js",)}
 
 
 
@@ -234,7 +234,7 @@ FOLDED = {"whiteboard-map-chrome.js": "whiteboard-map-waypoints.js", "whiteboard
           "whiteboard-map-grammar.js": "whiteboard-map-stamps.js", "whiteboard-cull.js": "whiteboard-render.js",
           "whiteboard-path-move.js": "whiteboard-items-drag.js", "whiteboard-map-propose.js": "whiteboard-present.js",
           "whiteboard-ctxmenu-wire.js": "whiteboard-place.js", "whiteboard-help-sheet.js": "whiteboard-keys.js",
-          "library-ocr-dock.js": "library-ocr-tools.js", "library-media-select.js": "library-readings.js",
+          "library-media-select.js": "library-readings.js",
           "documents-block-move.js": "documents-tablemenu.js", "documents-format-bar.js": "documents-callouts.js",
           "whiteboard-shapes-js.js": "whiteboard-shape-more.js", "documents-code-indent.js": "documents-code-css.js",
           "media-busy.js": "value-field.js"}

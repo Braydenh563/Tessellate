@@ -9,7 +9,7 @@ import re
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from tessellate.ai import find_topic, note_recency, place_acts
+from tessellate.ai import capture_said, find_topic, note_recency, place_acts, spelling
 from tessellate.ai.filed_name import filed_listing
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai.commands_text import (ASKING, _bare_target, _cap, _drop_article, _one_target, _pinned_form, _split_last, _target)
@@ -112,12 +112,12 @@ def _note_lead(rest: str) -> tuple[str, bool]:
 
 
 def _is_not_a_note(head: str, rest: str, needs_colon: bool) -> bool:
-    """A head that is not the start of a note: a preference of the person's (act_registry save_user_preference), a
-    colon-less head with no name, or "note to self is a good film" (a verb after the head)."""
-    if head == "remember that" and rest.lower().startswith(("i ", "i'm ", "i’m ", "i've ", "i’ve ")):
-        return True
+    """A head that is not the start of a note: a colon-less head with no name, or "note to self is a good film"
+    (a verb after the head). "remember that I prefer ..." is read before, by `surface_acts`."""
     if needs_colon and not rest.startswith(":") and not rest.lower().startswith((*_NAMED, "about ")):
         return True
+    if head == "remember that" and (verb := re.match(r"i ([a-z]{3,})", rest, re.I)) and spelling.distance(verb.group(1).lower(), "prefer") <= 2:
+        return True  # "I preer short answers" is a preference with a slip in it, put right next
     return head == "note to self" and bool(_NOT_AN_ACT_AFTER_HEAD.match(rest))
 
 
@@ -142,7 +142,7 @@ def _with_suffixes(found: dict | None) -> dict | None:
 
 
 def _new_note(text: str) -> dict | None:
-    return _with_suffixes(_new_note_said(text))
+    return _with_suffixes(_new_note_said(capture_said.plain(text)))
 
 
 def _new_note_said(text: str) -> dict | None:
@@ -155,7 +155,7 @@ def _new_note_said(text: str) -> dict | None:
         rest = text[len(head):].lstrip()
         if _is_not_a_note(head, rest, needs_colon):
             return None
-        rest = rest.lstrip(" :-")
+        rest = capture_said.own_words(rest.lstrip(" :-"))
         if (wordless := _wordless_note(head, rest)) is not False:
             return wordless
         rest, named = _note_lead(rest)
@@ -375,7 +375,7 @@ _SURFACES = {
     "graph": "graph", "the graph": "graph", "dashboard": "dashboard", "the dashboard": "dashboard", "home": "dashboard",
     "chat": "chat", "the chat": "chat", "library": "library", "the library": "library", "documents": "library",
     "timeline": "timeline", "the timeline": "timeline", "calendar": "timeline", "the calendar": "timeline", "reminders": "reminders",
-    "my reminders": "reminders", "the reminders": "reminders", "notes": "notes", "my notes": "notes",
+    "my reminders": "reminders", "the reminders": "reminders", "notes": "notes", "my notes": "notes", "the notes": "notes",
     "goals": "goals",
 }
 

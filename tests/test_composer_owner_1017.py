@@ -248,8 +248,8 @@ def test_a_hello_ends_on_an_ask_about_the_newest_note(client, session):
 #: answers each (O1, BACKLOG "Composer quality outside Ask"): measured
 #: 2026-10-17, five of these led with a sentence about something else.
 HOW_TOS = (
-    ("How do I add a reminder?", "Magic add"),
-    ("how do i make a reminder", "Magic add"),
+    ("How do I add a reminder?", "Add a reminder"),  # the form's name since fa867881
+    ("how do i make a reminder", "Add a reminder"),
     ("how do I export my notes", "Export notes only"),  # the button's name since L-ui-modernisation-418
     ("how do I back up my notes", "Back up now"),
     ("how do I connect a model", "Connect a model"),
@@ -273,7 +273,7 @@ def test_a_how_to_in_chat_leads_with_the_sentence_that_answers_it(client, sessio
     _seed(session)
     for body in ({"use_tools": False}, {"use_tools": True}, {"notes_only": True, "use_tools": False}):
         text = _ask(client, "How do I add a reminder?", **body)["text"]
-        assert "Magic add" in text, (body, text)
+        assert "Add a reminder" in text, (body, text)
         #: Read as a notes question (no app word the router knows), found in
         #: no note, and plainly about the app: the help says it.
         text = _ask(client, "how do I connect a model", **body)["text"]

@@ -31,7 +31,7 @@ FRONTEND = ROOT / "frontend"
 def _read(name: str) -> str:
     text = (FRONTEND / ("js/" + name if name.endswith(".js") else name)).read_text(encoding="utf-8")
     #: Only the files wrapped for L-world-class-921 are read as they were before the wrap.
-    return _js_scope.unwrapped(text) if name in {"entry-card.js", "tag-manager.js", "notes-rail-spy.js", "note-edit-panels.js"} else text
+    return _js_scope.unwrapped(text) if name in {"entry-card.js", "tag-manager.js", "notes-rail-spy.js", "note-edit-panels.js", "note-edit-kept.js"} else text
 
 
 def _function(source: str, name: str) -> str:
@@ -135,8 +135,8 @@ def test_the_batch_move_lists_empty_categories():
 def test_an_open_edit_keeps_its_text_through_a_redraw():
     form = _function(_read("note-edit-panels.js"), "renderEditForm")
     #: The kept-draft read moved into its own helper with the stored edit (L-general-461, b52b4bed6); the same-note check rides along.
-    assert "restoreKeptNoteEdit(entry)" in form
-    assert "noteFormDraft.id === entry.id" in _function(_read("note-edit-panels.js"), "restoreKeptNoteEdit")
+    assert "restoreKeptNoteEdit(entry, closeNoteForm)" in form
+    assert "noteFormDraft.id === entry.id" in _function(_read("note-edit-kept.js"), "restoreKeptNoteEdit")
     assert "draft ? draft.content :" in form and "draft ? draft.title :" in form
     # The title is its own field and goes back on as the leading heading.
     #: Under the note's property block, held aside while editing (meetings-644).
@@ -349,6 +349,7 @@ def test_a_filter_still_being_typed_narrows_nothing():
         line = notes[notes.index(name):]
         regex += line[: line.index("\n") + 1]
     parse = "function parseNoteQuery(" + _function(notes, "parseNoteQuery") + "}\n"
+    parse += "function foldText(" + _function(notes, "foldText") + "}\n"
     script = regex + parse + (
         "const out = {};"
         "for (const q of ['tag:', 'tag:#', '#', 'in:', 'title:', 'is:', 'tag:trip in:home'])"
@@ -438,13 +439,17 @@ process.stdout.write(JSON.stringify([t({ user_filed: true, ai_confidence: 80 }),
 
 
 def test_a_held_note_card_says_it_needs_a_category() -> None:
-    """L-general-615 remainder: a held note's card showed only "Uncategorised"; a review mark now says it waits on a pick."""
+    """L-general-615 remainder: a held note's card showed only "Uncategorised". The category chip itself says it waits on a
+    pick (design pass, 2026-12-22: "Uncategorised" and "Needs a category" side by side was one fact twice)."""
     from tests._app_js import app_js_text
 
     src = app_js_text()
-    assert 'chip("ph:tray Needs a category", "review held-mark"' in src
-    i = src.index('chip("ph:tray Needs a category"')
-    guard = src[src.rindex("if (", 0, i) : i]
+    start = src.index("function heldCategoryMark(entry, categoryChip)")
+    body = src[start : src.index("\n  }\n", start)]
+    guard = body[: body.index("return;")]
     for need in ('entry.category === "Uncategorised"', 'entry.filing_state !== "pending"', "!entry.user_filed", "categoryChip"):
         assert need in guard, need
-    assert "openCategoryChipMenu(categoryChip, entry)" in src[i - 300 : i]
+    assert 'categoryChip.classList.add("review", "held-mark")' in body
+    assert '.textContent = "Needs a category"' in body
+    assert "chip(" not in body, "the category chip says it; no second chip beside it"
+    assert "heldCategoryMark(entry, categoryChip);" in src

@@ -33,6 +33,7 @@
   }
 
   let recordingsAsk = 0;
+  let recordingsTotal = 0;
 
   async function renderRecordings() {
     const list = $("recordings-list");
@@ -45,7 +46,9 @@
       //: the words); asked again for each answer, so a late reply to an older
       //: query cannot overwrite the list for the newer one.
       const ask = ++recordingsAsk;
-      body = await apiJson(`/recordings?limit=500${q ? `&q=${encodeURIComponent(q)}` : ""}`);
+      const sort = prefs.get("recordings-sort", "newest");
+      if ($("recordings-sort")) $("recordings-sort").value = sort;
+      body = await apiJson(`/recordings?limit=500&sort=${sort}${q ? `&q=${encodeURIComponent(q)}` : ""}`);
       if (ask !== recordingsAsk) return;
     } catch {
       clearSkeletons(list);
@@ -59,13 +62,16 @@
     const rows = body.recordings;
     //: Speaker labels are an optional package: the notice shows where transcripts are, until it is installed or hidden.
     if (rows.some((row) => row.transcribed)) extraNoticeMount($("xn-speakers"), "speakers");
-    if (!q) nounCount.dock?.("library-recordings", rows.length, "recording");
+    if (!q) recordingsTotal = rows.length;
+    nounCount.dock?.("library-recordings", rows.length, "recording", undefined, Math.max(recordingsTotal, rows.length));
+    //: With none, the empty state's Open recorder is the one button (as on Documents and Images).
+    if (!q) $("recordings-record")?.classList.toggle("hidden", !rows.length);
     const was = document.activeElement;
     const refocus = recordingsFocus && (was === document.body || list.contains(was) || was?.closest(".toast")); // a toast's Undo goes with its toast
     clearSkeletons(list);
     list.replaceChildren(...rows.map(recordingRow));
     resizeNextFrame(recordingsPaintJob);
-    if (!rows.length) list.appendChild(recordingsEmpty(q ? "match" : "none"));
+    if (!rows.length) list.appendChild(recordingsEmpty(q));
     if (refocus) {
       const drawn = [...list.querySelectorAll(".recording-row")];
       const row = drawn.find((each) => each.dataset.recordingId === recordingsFocus.id) || drawn[Math.min(recordingsFocus.index, drawn.length - 1)];
@@ -135,64 +141,68 @@
   //: **The empty state recipe** (DESIGN.md: icon, title, one sentence, one
   //: action), not a grey line: the owner, 2026-10-11, of the bare sentence that
   //: was here, "can you add like an icon or smth to this page so it doesnt look
-  //: so empty??". `kind` is "none", "match" (the search found nothing) or
-  //: "failed" (the list did not load, the recipe's warn mood).
-  function recordingsEmpty(kind) {
-    const copy = {
-      none: ["ph-microphone", "Nothing recorded yet", "Record a voice note, or import audio you already have."],
-      match: ["ph-magnifying-glass", "No recordings match", "No recording has that in its name or its transcript."],
-    }[kind];
+  //: so empty??". With a search (`q`), the shared "nothing matched" block.
+  function recordingsEmpty(q) {
     const li = document.createElement("li");
     li.className = "empty-state recordings-empty";
+    if (q) return nounCount.noMatch(li, `No recordings match “${q}”`, "recordings-search");
     const icon = document.createElement("span");
     icon.className = "empty-icon";
     icon.setAttribute("aria-hidden", "true");
     const glyph = document.createElement("i");
-    glyph.className = `ph ${copy[0]} ph-lead`;
+    glyph.className = "ph ph-microphone ph-lead";
     icon.appendChild(glyph);
     const title = document.createElement("p");
     title.className = "empty-title";
-    title.textContent = copy[1];
+    title.textContent = "Nothing recorded yet";
     const line = document.createElement("p");
-    line.textContent = copy[2];
+    line.textContent = "Record a voice note, or import audio you already have.";
     li.append(icon, title, line);
     //: Two actions (L2): Open recorder, as the header's button says, labelled by outcome; Import audio keeps a file already on this computer.
-    if (kind === "none") {
-      const actions = document.createElement("div");
-      actions.className = "row empty-actions";
-      const record = document.createElement("button");
-      record.type = "button";
-      record.className = "small";
-      const mic = document.createElement("i");
-      mic.className = "ph ph-microphone ph-lead";
-      mic.setAttribute("aria-hidden", "true");
-      record.append(mic, " Open recorder");
-      record.addEventListener("click", () => openVoiceNote());
-      const pick = document.createElement("button");
-      pick.type = "button";
-      pick.className = "ghost small";
-      const up = document.createElement("i");
-      up.className = "ph ph-upload-simple ph-lead";
-      up.setAttribute("aria-hidden", "true");
-      pick.append(up, " Import audio");
-      pick.addEventListener("click", () => $("recordings-import-file")?.click());
-      actions.append(record, pick);
-      const more = document.createElement("p");
-      more.className = "muted text-sm";
-      more.textContent = "A meeting's recording and its transcript land here too.";
-      li.append(actions, more);
-    }
+    const actions = document.createElement("div");
+    actions.className = "row empty-actions";
+    const record = document.createElement("button");
+    record.type = "button";
+    record.className = "ghost small";
+    const mic = document.createElement("i");
+    mic.className = "ph ph-microphone ph-lead";
+    mic.setAttribute("aria-hidden", "true");
+    record.append(mic, " Open recorder");
+    record.addEventListener("click", () => openVoiceNote());
+    const pick = document.createElement("button");
+    pick.type = "button";
+    pick.className = "ghost small";
+    const up = document.createElement("i");
+    up.className = "ph ph-upload-simple ph-lead";
+    up.setAttribute("aria-hidden", "true");
+    pick.append(up, " Import audio");
+    pick.addEventListener("click", () => $("recordings-import-file")?.click());
+    actions.append(record, pick);
+    const more = document.createElement("p");
+    more.className = "muted text-sm";
+    more.textContent = "A meeting's recording and its transcript land here too.";
+    li.append(actions, more);
     return li;
   }
 
-  function recordingFacts(rec) {
+  //: Written `into` the row: the facts, then the note that holds it as a way there. A private note is said, never named.
+  function recordingFacts(rec, into) {
     const when = parseServerTime(rec.created_at) || new Date(rec.created_at);
     const facts = [when.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }), meetingClockText(rec.duration_ms), recordingTranscriptState(rec)];
     if (rec.derived === "enhanced") facts.push("enhanced");
     else if (rec.derived === "overview" || rec.derived === "brief") facts.push(rec.derived);
     else if (rec.source_id) facts.push("trimmed");
     if (rec.recovered) facts.push("recovered");
-    return facts.join(" · ");
+    if (rec.note?.private) facts.push("in a private note");
+    into.textContent = facts.join(" · ");
+    if (!rec.note?.id || rec.note.private) return;
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "linklike recording-note";
+    open.textContent = noteNamePlain(rec.note.title) || "Untitled note";
+    open.title = "Open the note this recording is in";
+    open.addEventListener("click", () => flashEntry(rec.note.id));
+    into.append(" · in ", open);
   }
 
   //: The transcript's state in words, on the card's one line of facts.
@@ -205,11 +215,11 @@
     return "not transcribed";
   }
 
-  //: **One recording, one card** (Brief 96, INBOX 859: "its hard to see the
-  //: audio progress ... no vertical line ... or a time stamp"). The head is
-  //: the name and its facts on one line with the actions at its end; under it
-  //: the player: play, the waveform with a playhead and the marks as ticks,
-  //: and "1:12 / 4:30"; then the marks as a list, each a time and a comment.
+  //: **One recording, one row** (Brief 96, INBOX 859: "its hard to see the
+  //: audio progress ... no vertical line ... or a time stamp"): play, the name
+  //: over its facts, the waveform with a playhead and the marks as ticks,
+  //: "1:12 / 4:30", the speed and the pin, the ⋯. Under the waveform, what
+  //: belongs to a moment in it: the marks, the line a search found, the words.
   function recordingRow(rec) {
     const li = document.createElement("li");
     li.className = "recording-row";
@@ -221,38 +231,40 @@
     const play = smallButton("ph:play", `Play ${label}`, async () => {
       if (!audio.paused) return audio.pause();
       await recordingReady(audio);
-      audio.play();
+      recordingReady.play(audio);
     });
-    play.classList.add("recording-play");
+    play.className = "recording-play";
     audio.addEventListener("play", () => setLabel(play, "ph:pause"));
     audio.addEventListener("pause", () => setLabel(play, "ph:play"));
-    const head = document.createElement("div");
-    head.className = "recording-head";
     const name = document.createElement("span");
     name.className = "recording-title";
     name.textContent = rec.title || "Recording";
     name.title = `${rec.title || "Recording"} (${meetingContainerName(rec.mime)})`;
     const facts = document.createElement("span");
     facts.className = "muted recording-facts";
-    facts.textContent = recordingFacts(rec);
+    recordingFacts(rec, facts);
+    const speed = recordingSpeed(audio);
     const act = document.createElement("div");
     act.className = "recording-act";
-    const speed = recordingSpeed(audio);
-    act.append(speed, kebabMenu(kit.recordingMenu(rec), `More actions for ${label}`));
-    head.append(name, facts, act);
-    const player = document.createElement("div");
-    player.className = "recording-player";
     const time = document.createElement("span");
     time.className = "muted recording-time";
     const wave = recordingWave(rec, audio, time);
     const mark = smallButton("ph:push-pin", `Mark this moment in ${label} (M)`, () => addRecordingMark(li));
     mark.classList.add("recording-mark-add");
-    player.append(play, wave, time, mark);
+    act.append(time, speed, mark);
+    const more = kebabMenu(kit.recordingMenu(rec), `More actions for ${label}`);
+    more.classList.add("recording-more");
     const marks = document.createElement("ol");
     marks.className = "recording-marks";
     marks.setAttribute("aria-label", "Marks");
-    li.recording = { rec, audio, wave, marks, facts };
-    li.append(head, player, marks);
+    //: The marks are behind their count: a recording is one row, not one row and a list.
+    const folds = document.createElement("div");
+    folds.className = "recording-folds";
+    const showMarks = smallButton("ph:caret-down Marks", "Show the marks; one plays from its moment", () => openRecordingMarks(li, marks.classList.contains("hidden")));
+    showMarks.classList.add("recording-fold");
+    folds.append(showMarks);
+    li.recording = { rec, audio, wave, marks, facts, showMarks };
+    li.append(play, name, facts, wave, act, more, folds, marks);
     //: A search that found its words in the talk shows the line and when it was
     //: said; pressing it plays from there.
     if (rec.match) {
@@ -265,10 +277,15 @@
       at.textContent = meetingClockText(rec.match.start);
       found.append(at, ` ${rec.match.text}`);
       found.addEventListener("click", () => playRecordingFrom(li, rec.match.start));
-      li.insertBefore(found, marks);
+      li.insertBefore(found, folds);
     }
-    if (rec.transcribed) li.append(...kit.recordingTranscript(rec, audio));
+    if (rec.transcribed) {
+      const [toggle, transcript] = kit.recordingTranscript(rec, audio);
+      folds.append(toggle);
+      li.append(transcript);
+    }
     li.append(audio);
+    openRecordingMarks(li, false);
     recordingMarksFill(li);
     kit.recordingRunLine(li);
     if (rec.transcription?.state === "running" && !kit.recordingWatches.has(rec.id)) kit.watchRecordingTranscription(rec, {});
@@ -315,6 +332,17 @@
     });
     return audio.recordingReady;
   }
+  //: A file that cannot be decoded, or is gone, refuses to play: said, and loaded afresh on the next press. A pause that
+  //: lands while it loads refuses too (`AbortError`), and that is the person's own.
+  recordingReady.play = async (audio) => {
+    try {
+      await audio.play();
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      audio.recordingReady = null;
+      toast("That recording can't be played. Its file may be damaged or missing.", "info");
+    }
+  };
 
   function recordingSpeed(audio) {
     const select = document.createElement("select");
@@ -477,10 +505,20 @@
     paint.fillRect(x - ratio, 0, 2 * ratio, canvas.height);
   }
 
+  function openRecordingMarks(li, open) {
+    const { marks, showMarks } = li.recording;
+    marks.classList.toggle("hidden", !open);
+    showMarks.setAttribute("aria-expanded", String(open));
+  }
+
   //: The marks under the player: each its time and its comment, pressing it
   //: plays from there and lights the transcript line said at that moment.
   function recordingMarksFill(li) {
-    const { rec, audio, marks } = li.recording;
+    const { rec, audio, marks, showMarks } = li.recording;
+    const count = (rec.marks || []).length;
+    setLabel(showMarks, `ph:caret-down ${nounCount(count, "mark")}`);
+    showMarks.classList.toggle("hidden", !count);
+    if (!count) openRecordingMarks(li, false);
     marks.replaceChildren(...(rec.marks || []).map((mark, i) => {
       const item = document.createElement("li");
       item.className = "recording-mark";
@@ -508,7 +546,7 @@
     const { audio } = li.recording;
     await recordingReady(audio);
     audio.currentTime = ms / 1000;
-    audio.play();
+    recordingReady.play(audio);
     recordingShowLine(li, ms);
   }
 
@@ -536,7 +574,7 @@
     Object.assign(rec, { markers: body.markers, marks: body.marks });
     recordingMarksFill(li);
     li.recording.wave.recordingDraw();
-    li.recording.facts.textContent = recordingFacts(rec);
+    recordingFacts(rec, li.recording.facts);
   }
 
   //: M or the pin: a mark at the playhead, with a comment if one is typed.
@@ -549,6 +587,7 @@
     const after = [...before.filter((m) => m.at !== at), { at, note: note.trim() }];
     try {
       await saveRecordingMarks(li, after);
+      openRecordingMarks(li, true);
     } catch (error) {
       return toast(error.message || voiceLine("failed", "add that mark"), true);
     }
@@ -577,6 +616,11 @@
     pushUndo("Removed a mark", () => saveRecordingMarks(li, before), () => saveRecordingMarks(li, after));
     toastAction(`Removed the mark at ${meetingClockText(mark.at)}.`, "Undo", () => saveRecordingMarks(li, before));
   }
+  SURFACES.wire("recordings-sort", "change", (event) => {
+    prefs.set("recordings-sort", event.target.value);
+    renderRecordings();
+  });
+
   Object.assign(kit, { openRecordings, recordingFacts, recordingReady, renderRecordings });
   Object.assign(window, { openRecordings, renderRecordings });
 })();

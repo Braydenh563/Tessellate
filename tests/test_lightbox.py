@@ -39,9 +39,9 @@ def test_the_arrows_share_a_positioned_box_with_the_image():
     wrong the moment anything else in the dialog had height."""
     assert "lightbox-stage" in LIGHTBOX
     assert "lb.stage.append(lb.img, lb.broken);" in LIGHTBOX
-    stage = CSS.split(".lightbox-stage {")[1].split("}")[0]
+    stage = CSS.split("\n.lightbox-stage {")[1].split("}")[0]
     assert "position: relative" in stage
-    nav = CSS.split(".lightbox-nav {")[1].split("}")[0]
+    nav = CSS.split("\n.lightbox-nav {")[1].split("}")[0]
     assert "position: absolute" in nav
     assert "top: 50%" in nav and "translateY(-50%)" in nav
 
@@ -50,21 +50,26 @@ def test_the_picture_never_goes_under_an_arrow():
     """The owner, 2026-09-24: "the image clashes with the side left and right
     arrow buttons". `scratchpad/ui-sweeps/lightboxfit.js` measured 976px2 of
     a wide picture under each arrow at Fit at 1440, and a zoomed one under
-    them at every width. The stage (the scrollport) is narrowed by the
-    arrows' room whenever there are arrows, and the picture is capped by it."""
-    assert 'stageWrap.classList.add("lightbox-paged")' in LIGHTBOX
-    rule = re.search(r"\.lightbox-stage-wrap\.lightbox-paged > \.lightbox-stage \{([^}]*)\}", CSS)
-    assert rule and "var(--lightbox-nav-room)" in rule.group(1)
-    capped = re.search(r"\.lightbox-stage > img,\s*\.lightbox-stage > \.lightbox-doc \{([^}]*)\}", CSS)
-    assert capped and "100%" in capped.group(1)
+    them at every width. The box the stage fills gives the arrows a lane each
+    side whenever there are arrows, and the picture is capped by the stage."""
+    assert 'stageWrap.classList.toggle("lightbox-paged", lb.items.length > 1)' in LIGHTBOX
+    rule = re.search(r"\n\.lightbox-stage-wrap\.lightbox-paged \{([^}]*)\}", CSS)
+    assert rule and "padding-inline: var(--lightbox-nav-room)" in rule.group(1)
+    capped = re.search(r"\n\.lightbox-stage > img,\s*\.lightbox-stage > \.lightbox-doc,\s*\.lightbox-stage > \.lightbox-player \{([^}]*)\}", CSS)
+    assert capped and "max-width: 100%" in capped.group(1) and "max-height: 100%" in capped.group(1)
 
 
-def test_the_info_card_is_one_width_under_the_toolbar():
-    """It shrank to its words: 383, 768 and 314px on three pictures at 1440
-    under a 350px toolbar. Both now take the one shared width."""
-    for selector in (r"\.lightbox-info", r"\.lightbox-actions"):
-        rule = re.search(selector + r" \{([^}]*)\}", CSS)
-        assert rule and "width: var(--lightbox-panel-w)" in rule.group(1), selector
+def test_the_details_are_a_panel_beside_the_stage():
+    """The card under the picture is gone: it was a dark box in both themes,
+    383, 768 or 314px wide by its words, and it moved the picture up by its
+    own height. The panel is a grid area of one width, so the stage (and the
+    picture fitted to it) is what is left, and nothing covers the file."""
+    grid = CSS.split("\n.lightbox {")[1].split("}")[0]
+    for row in ('"bar bar" auto', '"stage info" minmax(0, 1fr)', '"foot foot" auto'):
+        assert row in grid, row
+    info = CSS.split("\n.lightbox-info {")[1].split("}")[0]
+    assert "grid-area: info" in info and "width: clamp(" in info
+    assert re.search(r'@media \(max-width: 599\.98px\) \{\s*\.lightbox \{\s*grid-template:\s*"bar" auto\s*"stage" minmax\(0, 1fr\)\s+"info" auto', CSS), "a sheet under the stage on a phone"
 
 
 def test_nothing_measures_the_image_to_place_the_arrows():
@@ -78,39 +83,25 @@ def test_nothing_measures_the_image_to_place_the_arrows():
     assert 'addEventListener("resize"' not in code
 
 
-def test_the_overlay_scrolls():
-    """"is the lightbox scrollable??", it was not, and a column taller than
-    the viewport simply lost its ends."""
-    block = CSS.split(".lightbox {")[1].split("}")[0]
-    assert "overflow-y: auto" in block
-    assert "place-content: center" not in block, (
-        "place-content centres and then clips; that is the bug"
-    )
+def test_nothing_the_viewer_shows_is_out_of_reach():
+    """"is the lightbox scrollable??": a column taller than the viewport
+    simply lost its ends. The viewer is a frame of the window's own height
+    now; what can be longer than its part (the details, a document, a zoomed
+    page) scrolls inside it."""
+    for selector in ("\n.lightbox-info {", "\n.lightbox-stage {", "\n.lightbox-doc {"):
+        block = CSS.split(selector)[1].split("}")[0]
+        assert re.search(r"overflow(-y)?: auto", block), selector
+    assert "minmax(0, 1fr)" in CSS.split("\n.lightbox {")[1].split("}")[0], "the stage row takes what is left, never more"
 
 
-def test_the_info_panel_has_no_scrollbar_of_its_own():
-    """A box that is itself cut off, with its own inner scrollbar, is the
-    thing in the screenshot. The dialog scrolls; the panel just gets taller."""
-    block = CSS.split(".lightbox-info {")[1].split("}")[0]
-    assert "overflow-y: auto" not in block
-    assert "max-height" not in block
-
-
-def test_the_image_leaves_room_for_what_is_under_it():
-    block = CSS.split(".lightbox img {")[1].split("}")[0]
-    assert "max-height: 68vh" in block, "80vh left no room for the caption panel"
-
-
-def test_a_short_window_shrinks_the_picture_so_the_filmstrip_clears_the_caption():
+def test_a_short_window_shrinks_the_picture_and_the_filmstrip_covers_nothing():
     """WORLD_CLASS 423 (e): at 125 and 150% zoom (960x600, 1280x720) the
-    picture was 68vh and the filmstrip, fixed to the bottom, drew over the
-    caption line at rest (measured: film top 594, caption 615 to 633 at
-    1280x720). The picture's cap now also leaves the framed overlay's own
-    top and bottom padding and the facts and caption lead."""
-    for sel in (".lightbox.lightbox-framed .lightbox-stage > img {",
-                ".lightbox.lightbox-framed.lightbox-has-film .lightbox-stage > img {"):
-        block = CSS.split(sel)[1].split("}")[0]
-        assert "min(68vh, calc(100dvh -" in block, sel
+    filmstrip, fixed to the bottom, drew over the caption line. No part of
+    the viewer is placed over another now: the foot is a grid row, and the
+    picture's cap is the stage's own height, not a guess in `vh`."""
+    foot = CSS.split("\n.lightbox-bottom {")[1].split("}")[0]
+    assert "grid-area: foot" in foot and "position" not in foot
+    assert not re.search(r"max-height: [^;]*vh", CSS.split("/* --- the stage")[1].split("/* --- the details")[0])
 
 
 def test_the_panel_says_which_picture_this_is():
@@ -131,14 +122,14 @@ def test_the_upload_list_carries_the_date_the_panel_shows():
     assert "addedAt: i.created_at" in library
 
 
-def test_the_panel_is_readable_over_whatever_is_behind_it():
+def test_the_viewer_is_readable_over_whatever_is_behind_it():
     """At 0.45 the Library grid showed straight through a paragraph of
-    transcribed text."""
-    block = CSS.split(".lightbox-info {")[1].split("}")[0]
-    assert "backdrop-filter" in block
-    # Its colours live in the themes file with the lightbox's other fixed inks (L-ui-modernisation-256).
-    themes = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
-    assert "rgba(10, 12, 20, 0.86)" in themes.split("\n.lightbox-info {")[1].split("}")[0]
+    transcribed text, and through the scrim its captions still read beside
+    the picture. The whole viewer stands on the app's opaque ground."""
+    block = CSS.split("\n.lightbox {")[1].split("}")[0]
+    assert "background: var(--lightbox-ground)" in block and "transparent" not in block
+    for selector in ("\n.lightbox-info {", "\n.lightbox-doc {", "\n.lightbox .lightbox-topbar,\n.lightbox .lightbox-bottom {"):
+        assert "background: var(--modal-bg-opaque)" in CSS.split(selector)[1].split("}")[0], selector
 
 
 def test_every_other_caller_still_passes_only_what_it_always_did():
@@ -184,11 +175,10 @@ def test_the_document_block_reuses_the_image_panel():
         "means one place that fills it"
     )
     arguments = appends[0]
-    assert "infoFacts" in arguments and "infoPages" in arguments, (
-        "the page chips belong inside the existing info panel"
-    )
-    assert arguments.index("infoFacts") < arguments.index("infoPages"), (
-        "the facts line comes before the page chips"
+    #: The chips are a titled section (`pages.part`) of that panel, not loose in it.
+    assert 'infoPart("Pages")' in LIGHTBOX and "pages.part.append(lb.infoPages)" in LIGHTBOX
+    assert arguments.index("infoFacts") < arguments.index("pages.part") < arguments.index("reading.part"), (
+        "the facts come before the page chips, and the text last"
     )
     # One renderer for the facts line, called from the document path too.
     assert "renderInfo(item, true);" in LIGHTBOX
@@ -214,7 +204,9 @@ def test_the_workspace_opens_at_the_page_on_screen():
     assert "const atPage = lb.docPageCount ? lb.docPage : 0;" in LIGHTBOX
     assert "window.openOcrWorkspace(target, [], atPage);" in LIGHTBOX
     library = frontend_text("library.js")
-    assert "function openOcrWorkspace(image, images, page = 0)" in library
+    # No page given opens a PDF where it was left (2026-12-22); the viewer always gives one.
+    assert "function openOcrWorkspace(image, images, page)" in library
+    assert "page ?? ocrPageLeft(image)" in library
     assert "ocrLoadPage(image, startPage)" in library
 
 
@@ -233,7 +225,7 @@ def test_the_lightbox_leaves_before_the_workspace_arrives():
     local first, since `close()` empties the lightbox's state. Ordering is what
     this guards, because both lines on their own look correct.
     """
-    body = LIGHTBOX[LIGHTBOX.index("lb.readWithAiBtn = lb.actionBtn(") :]
+    body = LIGHTBOX[LIGHTBOX.index("lb.readWithAi = () => {") :]
     body = body[: body.index("window.openOcrWorkspace(target, [], atPage);")]
     assert "const target = lb.lightboxOcrTarget;" in body, (
         "the target is read after the dismiss, which has already cleared it"
@@ -258,11 +250,11 @@ def test_the_lightbox_row_is_one_height():
     """"These elements in the lightbox aren't the same height" (Copy text,
     Save, Find in document). Measured at 1440 on a PDF: Save 32, Find 28, the
     ⋯ 28; after, all 32 (44 under touch, as before)."""
-    css = (ROOT / "frontend" / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "lightbox-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index(".lightbox .lightbox-find {") :]
-    assert "min-height: max(2rem, var(--target-min));" in rule[: rule.index("\n}")]
-    view = frontend_text("lightbox-view.js")
-    assert 'opener.style.minHeight = opener.style.minWidth = "max(2rem, var(--target-min))";' in view
+    assert "height: max(2rem, var(--target-min));" in rule[: rule.index("\n}")]
+    top = css.split(".lightbox .lightbox-topbar,\n.lightbox .lightbox-dock {")[1].split("}")[0]
+    assert "--control-h: max(2rem, var(--control-h-dense))" in top
 
 
 def test_a_picture_after_a_pdf_zooms_the_picture():

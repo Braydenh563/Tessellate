@@ -9,7 +9,7 @@
     if (!box || box.querySelector(":scope > .settings-pane-title, :scope > .dock")) return;
     const label = document.querySelector(`#settings-nav [data-section="${name}"]`)?.textContent.trim();
     if (!label) return;
-    //: A pane whose first group is already named the same (Packages) would
+    //: A pane whose first group is already named the same (Logs) would
     //: say it twice, one heading straight over the other.
     const firstHeading = box.querySelector("h3")?.textContent.trim().toLowerCase();
     if (firstHeading === label.toLowerCase()) return;
@@ -28,8 +28,7 @@
 
   //: The section's own scrolling ancestor. Shared with the back/forward
   //: history (navigation.js), which remembers where in a section you were.
-  //: Asked on every scroll event of a section (navigation.js) and every frame
-  //: of one ("On this page", settings-find.js), so the walk, a computed style
+  //: Asked on every scroll event of a section (navigation.js), so the walk, a computed style
   //: per ancestor and a forced style recalculation straight after a scroll,
   //: is done once per pane and window width (the phone band moves it).
   //: Kept on the panes' shared parent, not on each pane: the walk starts above the pane, so sibling panes
@@ -38,17 +37,15 @@
 
   //: What each section draws when it is shown: split out of showSettingsSection (L-world-class-914), with the
   //: Settings window's other lazy code, so a section opened from a boot file is drawn after settingsControls is in.
-  //: Adapt to me (L-world-class-2074) draws from the lazy bundle; a function of its own keeps fillSettingsSection's branch count.
-  function fillAdaptPane(name) {
-    if (name === "adapt") ensureModule("settingsControls").then(() => renderAdapt()).catch(() => {});
-  }
   function fillSettingsSection(name) {
-    fillAdaptPane(name);
+    //: Per pane, once it is built: on the window's open the pane shown first did not exist yet, so its long hints
+    //: stood open until the next visit. Idempotent, so coming back costs nothing.
+    collapseLongSettingHints($(`settings-${name}`));
     // The log stream is the only section that holds a connection open, so it is
     // the only one that has to be told it is no longer being looked at.
     if (name !== "logs") closeLogs();
     if (name === "logs") renderLogs();
-    const read = ["preferences", "general", "searchindex", "personas"].includes(name) && renderPrefs().catch(() => {});
+    const read = ["preferences", "general", "searchindex", "personas", "account"].includes(name) && renderPrefs().catch(() => {});
     if (name === "websearch") renderWebSearch().catch(() => {});
     //: Personas draws from the read above, not a second GET of the same document (INBOX 1696 f).
     if (name === "personas") renderPersonas(read).catch(() => {});
@@ -67,12 +64,11 @@
         })
         .catch(() => {});
     }
-    if (name === "memory") renderMemorySettings().catch(() => {});
-    //: The Learned section lives in settings-controls.js (lazy, 2026-11-02, eager gzip headroom).
-    if (name === "learned") {
-      //: The scheduled-check switch (L584) is filled by `renderAutonomousSettings` too, for Learned opened first.
+    //: What it knows about you (L-ui-modernisation-2868): the three lists draw from the lazy bundle.
+    if (name === "memory") {
+      //: The scheduled-check switch (L584) is filled by `renderAutonomousSettings` too, for this page opened first.
       if (prefsCache) $("pref-learned-audit").checked = prefsCache.learned_audit_enabled ?? true;
-      ensureModule("settingsControls").then(() => renderLearned()).catch(() => {});
+      ensureModule("settingsControls").then(() => Promise.all([renderMemorySettings(), renderAdapt(), renderLearned()])).catch(() => {});
     }
     if (name === "tasks") {
       renderAutonomousReview().catch(() => {});
@@ -264,11 +260,15 @@
     //: Background tasks is built on its first visit (L675), and showing it fetches these again.
     const list = document.getElementById("job-runs-list");
     if (!list || !jobRunsList) return;
-    const reports = jobRunsList.map((run) => run.report || "").join();
-    if (list.children.length === jobRunsList.length && list.dataset.reports === reports) return;
-    list.dataset.reports = reports;
+    //: A kind that has never run and has nothing to press is a name in one closing line, not a row of its own: fifteen
+    //: rows of "Not run yet." buried the four that had run.
+    const rows = jobRunsList.filter((run) => run.ran || run.can_run || run.report);
+    const never = jobRunsList.filter((run) => !rows.includes(run)).map((run) => run.label);
+    const drawn = rows.map((run) => `${run.kind}:${run.report || ""}`).join();
+    if (list.children.length && list.dataset.drawn === drawn) return;
+    list.dataset.drawn = drawn;
     list.replaceChildren();
-    for (const run of jobRunsList) {
+    for (const run of rows) {
       const li = document.createElement("li");
       const name = document.createElement("strong");
       name.textContent = run.label;
@@ -278,13 +278,16 @@
       line.dataset.jobLine = run.kind;
       line.dataset.jobBare = "1";
       li.append(name, line);
+      //: One place for a row's presses, at its end.
+      const acts = document.createElement("div");
+      acts.className = "job-runs-acts";
       //: The last import's page of counts and skipped items (ledger 1406).
       if (run.report) {
         const page = smallButton("ph:file-text Report", `Open the report of the last ${run.label.toLowerCase()}`, async () => {
           if (await ensureModule("appImport")) openImportReport(run.report);
         });
         page.classList.add("quiet");
-        li.append(page);
+        acts.append(page);
       }
       //: A scheduled pass says when it runs and has Run now (INBOX 713, the
       //: owner: "is it possible to manually run them").
@@ -301,25 +304,58 @@
           refreshBackgroundTasks();
         });
         go.classList.add("job-run-now", "quiet");
-        li.append(when, go);
+        li.append(when);
+        acts.append(go);
       }
+      if (acts.childElementCount) li.append(acts);
+      list.appendChild(li);
+    }
+    if (never.length) {
+      const li = document.createElement("li");
+      li.className = "job-runs-never muted";
+      li.textContent = `Not run yet: ${never.join(", ")}.`;
       list.appendChild(li);
     }
   }
 
   // --- currency rates (decision 43, L519) ----------------------------------------
-  //: The dated table currency answers use, as "EUR 0.88" lines: read from and
-  //: saved to `/utilities/rates`. Undo puts the table that was there back.
+  //: The table currency answers use, as "EUR 0.88" lines: read from and saved to
+  //: `/utilities/rates`, which keeps a day only for the lines a person changed.
+  //: Undo puts those lines back with the days they had.
   //: One IIFE hung on `showSettingsSection`, so the shared scope does not grow.
   (() => {
     function currencyRatesText(rates) {
       return Object.entries(rates).filter(([code]) => code !== "USD").map(([code, rate]) => `${code} ${rate}`).join("\n");
     }
 
+    //: The table on show, so Save can tell a changed line from one that was there.
+    let shown = null;
+    const saidDay = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+    //: "Yours: EUR, GBP from 22 December 2026. The other 17 are the built-in rates from 1 June 2025."
+    function currencyRatesSaid(body) {
+      const byDay = {};
+      for (const [code, day] of Object.entries(body.own)) (byDay[day] ||= []).push(code);
+      const yours = Object.entries(byDay).sort(([a], [b]) => (a < b ? 1 : -1)).map(([day, codes]) => `${codes.join(", ")} from ${saidDay(day)}`);
+      const left = Object.keys(body.rates).length - 1 - Object.keys(body.own).length;
+      const rest = left ? `${yours.length ? `The other ${left}` : `All ${left}`} are the built-in rates from ${saidDay(body.built_in_date)}.` : "";
+      return [yours.length ? `Yours: ${yours.join("; ")}.` : "", rest].filter(Boolean).join(" ");
+    }
+
     function currencyRatesPaint(body) {
-      $("currency-rates-date").value = body.date;
+      shown = { ...body, day: today() };
+      $("currency-rates-date").value = shown.day;
       $("currency-rates-text").value = currencyRatesText(body.rates);
-      $("currency-rates-status").textContent = body.built_in ? `The built-in table, dated ${body.date}.` : `Your table, dated ${body.date}.`;
+      $("currency-rates-status").textContent = currencyRatesSaid(body);
+    }
+
+    //: True when Save has something to keep: a line that differs, or a new day for rates that are already the person's.
+    function currencyRatesChanged(rates, day) {
+      const codes = Object.keys(shown.rates).filter((code) => code !== "USD");
+      if (codes.some((code) => code in rates ? rates[code] !== shown.rates[code] : code in shown.own)) return true;
+      if (Object.keys(rates).some((code) => !(code in shown.rates))) return true;
+      return day !== shown.day && !shown.built_in;
     }
 
     //: "EUR 0.88" or "EUR: 0.88" per line; answers `{ rates }` or `{ error }`.
@@ -357,25 +393,33 @@
       return body;
     }
 
+    //: What is wrong, in the error colour, with the caret in the field it is about; "" clears it.
+    function currencyRatesWrong(sentence, field) {
+      const status = $("currency-rates-status");
+      status.classList.toggle("error", Boolean(sentence));
+      if (sentence) status.textContent = sentence;
+      $("currency-rates-text").setAttribute("aria-invalid", String(field === "currency-rates-text"));
+      if (field) $(field).focus();
+    }
+
     async function saveCurrencyRates({ reset = false } = {}) {
       const status = $("currency-rates-status");
       const parsed = reset ? { rates: null } : currencyRatesParse($("currency-rates-text").value);
-      if (parsed.error) {
-        status.textContent = parsed.error;
-        return;
-      }
-      if (!reset && !$("currency-rates-date").value) {
-        status.textContent = "Say the date these rates are from.";
+      if (parsed.error) return currencyRatesWrong(parsed.error, "currency-rates-text");
+      if (!reset && !$("currency-rates-date").value) return currencyRatesWrong("Say the date your rates are from.", "currency-rates-date");
+      currencyRatesWrong("");
+      if (!reset && shown && !currencyRatesChanged(parsed.rates, $("currency-rates-date").value)) {
+        status.textContent = `No rate changed, so there is nothing to save. ${currencyRatesSaid(shown)}`;
         return;
       }
       try {
         const before = await apiJson("/utilities/rates", { silent: true });
         const after = reset ? null : { date: $("currency-rates-date").value, rates: parsed.rates };
         await writeCurrencyRates(after);
-        const was = before.built_in ? null : { date: before.date, rates: before.rates };
-        offerUndo(reset ? "Use the built-in rates" : "Save currency rates", reset ? "Currency rates are the built-in table." : "Saved the currency rates.", () => writeCurrencyRates(was), () => writeCurrencyRates(after));
+        const was = before.built_in ? null : { date: before.date, rates: Object.fromEntries(Object.keys(before.own).map((code) => [code, before.rates[code]])), dates: before.own };
+        offerUndo(reset ? "Use the built-in rates" : "Save currency rates", reset ? "Currency rates are the built-in ones." : "Saved the currency rates.", () => writeCurrencyRates(was), () => writeCurrencyRates(after));
       } catch (error) {
-        status.textContent = error.message;
+        currencyRatesWrong(error.message);
       }
     }
 

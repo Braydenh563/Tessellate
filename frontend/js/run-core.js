@@ -228,10 +228,13 @@
       //: test stops there (OPEN row 563).
       debug: (request) => ({
         ...RUN_LANGS.py.run(request), debug: true,
-        tests: runLooksLikeTests("py", String(request.source || "")),
+        tests: runOnlyTests("py", String(request.source || "")),
       }),
     },
   };
+
+  //: One line, so the document's line numbers hold; `??=` leaves a script's own function of that name alone.
+  const RUN_TEST_STUBS = `["describe","it","test","beforeEach","afterEach"].forEach((k)=>{self[k]??=Object.assign(()=>{},{skip(){},only(){},todo(){}})});`;
 
   //: The language a document runs as, or null. `ext` is the document's type.
   function runLanguage(ext) {
@@ -246,10 +249,17 @@
     if (!lang) throw new Error("This kind of file does not run here.");
     //: Run on a file of tests runs its tests (D7): `describe` and `it` mean
     //: nothing without the harness, and a TestCase does nothing on its own.
-    if (mode === "run" && lang.test && runLooksLikeTests(request.ext, String(request.source || ""))) mode = "test";
+    //: A program that also holds a test runs as the program (audit b3).
+    let aside = "";
+    if (mode === "run" && lang.test && runLooksLikeTests(request.ext, String(request.source || ""))) {
+      if (runOnlyTests(request.ext, String(request.source || ""))) mode = "test";
+      else aside = "Run tests runs the tests in this file.";
+    }
     const act = mode === "test" ? lang.test : mode === "debug" ? lang.debug : lang.run;
     if (typeof act !== "function") throw new Error(mode === "debug" ? `Debug steps JavaScript, TypeScript and Python; ${lang.label} runs with Run.` : `${lang.label} has no tests to run here.`);
     const { page, shows, preview, notice, ...message } = await act(request);
+    //: A script's own `test(...)` calls must not end the program when no harness is there to take them.
+    if (aside && request.ext !== "py") message.source = RUN_TEST_STUBS + message.source;
     return {
       page: page || lang.page,
       shows: Boolean(shows ?? lang.shows),
@@ -258,9 +268,27 @@
       //: Debug on a Python file of tests lists them too (row 563).
       tests: mode === "test" || Boolean(message.tests),
       debug: mode === "debug",
-      notice: notice || lang.notice || "",
+      notice: [notice || lang.notice, aside].filter(Boolean).join(" "),
       message,
     };
   }
-  Object.assign(window, { runVendorScript, runPrepare });
+  //: **A long run keeps its first and last lines** (audit b3: the 500th line ended the program, so the result after it
+  //: was never shown). Output holds `cap` rows, the first half and the newest half, and says how many are hidden between
+  //: them. A row leaves as one arrives, so a flood costs one removal a line.
+  function runTrimOutput(run, cap, lost = 0) {
+    let gap = run.log.querySelector(":scope > .cm-run-gap");
+    if (!lost && run.log.childElementCount <= cap + (gap ? 1 : 0)) return;
+    if (!gap) {
+      gap = document.createElement("li");
+      gap.className = "cm-run-row is-info cm-run-gap";
+      run.log.insertBefore(gap, run.log.children[cap / 2] || null);
+    }
+    let hidden = (Number(gap.dataset.hidden) || 0) + lost;
+    //: `lost` are lines the sandbox never sent: the gap stands for them, and the run counts them.
+    run.rows = (run.rows || 0) + lost;
+    for (; run.log.childElementCount > cap + 1; hidden += 1) gap.nextElementSibling.remove();
+    gap.dataset.hidden = String(hidden);
+    gap.textContent = `${nounCount(hidden, "line")} hidden`;
+  }
+  Object.assign(window, { runVendorScript, runPrepare, runTrimOutput });
 })();

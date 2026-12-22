@@ -76,7 +76,29 @@
     const date = Object.assign(document.createElement("span"), { className: "entry-date", textContent: relativeTime(entry.created_at) });
     meta.append(kindChip(entry), date);
     li.append(title, ...(text && text !== title.textContent ? [body] : []), meta);
+    if (entry.kind === "reminder" && entry.state) reminderFacts(li, entry, date);
     return li;
+  }
+
+  //: **A reminder's one fact is when it is due, and its acts are the list's own** (owner, 2026-12-22: "there was
+  //: no card or hyperlink to go to the reminder or do anything"): Done and Tomorrow, each undone from its toast.
+  function reminderFacts(li, entry, date) {
+    const due = (iso) => `Due ${reminderDueText(iso)}`;
+    date.textContent = entry.state === "done" ? "Done" : due(entry.created_at);
+    if (entry.state === "done") return;
+    const actions = Object.assign(document.createElement("div"), { className: "row record-acts" });
+    const settle = (words) => { date.textContent = words; actions.remove(); };
+    actions.append(
+      smallButton("ph:check Done", "Mark this reminder done", () =>
+        reminderPutUndoably(entry.id, "Completed a reminder", { done: false }, { done: true }, "Reminder done.").then(() => settle("Done"))),
+      smallButton("ph:arrow-right Tomorrow", "Snooze to tomorrow 9am", () => {
+        const when = presetDate("tomorrow");
+        lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo({ id: entry.id, due_at: entry.created_at, done: false }, when)).then(() => settle(due(when.toISOString())));
+      }),
+    );
+    //: The card opens on a press; a press on an act is the act's own.
+    actions.addEventListener("click", (event) => event.stopPropagation());
+    li.append(actions);
   }
 
   function clickableResult(entry) {
@@ -113,6 +135,23 @@
     });
     return li;
   }
+
+  //: **A reminder among a chat answer's sources is this same record card** (L-chat-2426): its due time, Done and
+  //: Tomorrow come from `clickableResult`, and it wears its source number as Ask's cards do. `row`: the popup
+  //: agent's one-line rows, which stay rows.
+  clickableResult.amongSources = function (grid, sources, numbering, row) {
+    for (const [index, source] of row ? [] : sources.entries()) {
+      const record = source.record;
+      if (!record || !record.state) continue;
+      const list = Object.assign(document.createElement("ul"), { className: "entry-list records-cards" });
+      const li = clickableResult(record);
+      li.classList.add("is-numbered");
+      li.prepend(Object.assign(document.createElement("span"), { className: "chat-source-index record-index", textContent: String(numbering.indexOf(source) + 1) }));
+      list.append(li);
+      ensureModule("replyKit").then(() => replyRecordCards(list, [record], {}, false)).catch(() => {});
+      grid.children[index].replaceWith(list);
+    }
+  };
 
   // Which retrieved note backs which sentence of an answer (ROADMAP item 36,
   // INBOX 81): `ground_answer_sentences` (ai/grounding.py) gives {sentence,
@@ -158,6 +197,35 @@
     return numberFor;
   }
 
+  //: **What a sentence is matched on: its letters and digits, nothing else**
+  //: (INBOX 318). The grounded sentence is the answer's markdown source and the
+  //: page holds what the renderer made of it, and the two differ in exactly the
+  //: characters that carry no words: `**` and `*` vanish, a list's `- ` is
+  //: drawn as a bullet, a link keeps its text and loses its target, and
+  //: emphasis cuts one sentence into three text nodes. Measured with an answer
+  //: shaped the way a model writes (a lead-in, a list with bold labels, a
+  //: closing sentence with one word in italics): the grounding named every note
+  //: and not one marker was placed, because the old search looked for the raw
+  //: sentence inside one text node at a time. Compared on letters and digits
+  //: across the whole block, the formatting cannot make a sentence unfindable,
+  //: and it cannot make one match in the wrong place either: a sentence of a
+  //: dozen words is the same run of letters wherever it is drawn.
+  const CITATION_WORD_CHAR = /[\p{L}\p{N}]/u;
+
+  //: Where the marker goes once the sentence's last letter is found: after the
+  //: punctuation that closes it, and outside any bold or italic the sentence
+  //: ended inside, so the digit is not drawn bold because the last word was.
+  const CITATION_CLOSING = /[.!?:;,)\]"'”’…。！？）」』】〕]/
+  const CITATION_INLINE_TAGS = new Set(["STRONG", "EM", "B", "I", "A", "CODE", "MARK", "S", "DEL", "SPAN"]);
+  //: **One mark per run, at its end** (the owner, 2026-09-24: "the amount of
+  //: intext referencing like with the 1's is a little excessive"; a four-sentence
+  //: paragraph from one guide carried four). Sentences of one paragraph backed by
+  //: the same notes are one claim, so one mark where the run ends; it stays where
+  //: the set of notes or the paragraph changes, and its hover passage moves to
+  //: the run's last mark.
+  const CITATION_BLOCK = "p, li, blockquote, td, th, h1, h2, h3, h4, h5, h6, dd";
+  const GROUNDING_THUMBS = 3;
+
   function citationKey(sentence) {
     //: `plainText` first, for the one difference that *is* letters: a link's
     //: target and a wikilink's brackets are not on the page.
@@ -202,6 +270,8 @@
 
   function citationInsertionPoint(node, offset, targets) {
     let end = offset + 1;
+    //: A number is one word with its decimals and unit: "75[1]%" (audit a1).
+    if (/\d/.test(node.data[offset])) end += /^(?:[.,:]?\d)*(?:%|‰|°[CF]?)?/.exec(node.data.slice(end))[0].length;
     while (end < node.data.length && CITATION_CLOSING.test(node.data[end])) end += 1;
     //: An emoticon ends its sentence with the words (INBOX 1420: "for a bit9 :(").
     end += (/^ ?[:;=]-?[()DPp]+/.exec(node.data.slice(end)) || [""])[0].length;
@@ -559,6 +629,7 @@
       line,
       support.by_model === false
         ? "ph:info Most of this is how the app read your pictures; no model wrote any of it."
+        : !supported ? "ph:warning None of this comes from your notes. It is the model's own writing, treat it as a draft."
         : `ph:warning Only ${supported} of ${sentences} sentences here ` +
             `${supported === 1 ? "comes" : "come"} from your notes. ` +
             "The rest is the model's own writing, treat it as a draft."

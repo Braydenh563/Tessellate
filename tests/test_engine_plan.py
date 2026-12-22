@@ -146,7 +146,7 @@ def test_a_tag_keeps_the_answer_to_its_notes():
         ("how many cups in a litre", "1 litre is 4.23 cups."),
         ("2 feet to inches", "2 feet is 24 inches."),
         ("80 kg in pounds", "80 kilograms is 176.37 pounds."),
-        ("how much is 100 dollars in euros", "100 USD is about 88 EUR at the rates from 1 June 2025."),
+        ("how much is 100 dollars in euros", "100 USD is about 88 EUR at the built-in rates from 1 June 2025."),
         ("how many days until christmas", "Friday 25 December 2026 is 80 days away."),
         ("how many days since 1 March", "Sunday 1 March 2026 was 219 days ago."),
         ("what day is 25 December", "25 December 2026 is a Friday."),

@@ -17,7 +17,7 @@ from datetime import date as date_type
 from typing import TYPE_CHECKING, Any
 
 from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, SHOWN_LIST_NAME
-from tessellate.ai import composer_chip_subject, composer_correction, composer_stands_alone, composer_follow_rank, composer_swap, composer_tables, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
+from tessellate.ai import composer_carry, composer_chip_subject, composer_correction, composer_stands_alone, composer_follow_rank, composer_swap, composer_tables, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
 from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
 from tessellate.ai.composer_phrases import PHRASES
@@ -28,8 +28,8 @@ from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
 if TYPE_CHECKING:
     from tessellate.ai.composer_answer import _Answer
-from tessellate.ai.composer_turn_frame import _frame_days, turn_frame
-__all__ = ["_frame_days", "turn_frame"]  # the chat routes' front door to the turn frame (tests/test_composer_boundary.py)
+from tessellate.ai.composer_turn_frame import _frame_days, _noun_span, asked_person, frame_thing, judged_frame, turn_frame
+__all__ = ["_frame_days", "judged_frame", "turn_frame"]  # the chat routes' front door to the turn frame (tests/test_composer_boundary.py)
 
 
 # --- what to ask next -----------------------------------------------------------
@@ -127,7 +127,7 @@ def _next_questions(question: str, shape: str, terms: list[str], views: list[Not
 # --- a spoken reference, read against the turn before ----------------------------------
 
 _MORE = lazy_compile(
-    r"^\s*(?:(?:and |so )?(?:tell me more|more|go on|continue|keep going|say more|what else(?: (?:is there|do i have))?|anything else|is there (?:any)?more)|and|more please|"
+    r"^\s*(?:(?:and |so )?(?:tell me more|more|go on|continue|keep going|say more|what else(?: (?:is there|do i have))?|anything (?:else|more)|what more|is there (?:any)?more)|and|more please|"
     r"more about (?:that|it|this|those)|(?:and |what about |what are )?the (?:others|rest|other ones))[\s?.]*$",
     re.I,
 )
@@ -198,7 +198,7 @@ _SWAP = lazy_compile(
 _MEANT = lazy_compile(r"^\s*did you mean\s+[“\"']?(\S.*)$", re.I)
 
 
-_BARE = lazy_compile(r"^\s*(?:(?:and|but|so|ok|okay)[, ]+)?(why|when|where|who|how come|how many|how much|how heavy|how far|how|since when)[\s?.!]*$", re.I)
+_BARE = lazy_compile(r"^\s*(?:(?:and|but|so|ok|okay)[, ]+)?(why|when|where|who|how come|how many|how much|how heavy|how far|how long|how|since when)[\s?.!]*$", re.I)
 
 
 _BOLD = lazy_compile(r"\*\*(.+?)\*\*")
@@ -245,6 +245,8 @@ class FollowOn:
     #: Asked instead when the reading gives the answer before again ("and kyoto?" after the
     #: budget is not the budget twice): the new subject asked plainly (fable-composer-1110 F1).
     fallback: str = ""
+    #: The server read the framed note and found what is asked in it (`composer_carry`): bound, never let go.
+    settled: bool = False
 
 
 def _named_notes(answer: str) -> list[str]:
@@ -354,6 +356,18 @@ def _follow_one_repaired(question: str, standing: list[dict]) -> FollowOn | None
 _RESTATES = frozenset({"window", "subject", "entity", "pronoun", "did_you_mean", "ordinal", "part", "bound", "how heavy", "how far"})
 
 
+def _stood_frame(turn: dict, follow: FollowOn | None, text: str, out: list[dict]) -> tuple[str, dict]:
+    """(the question a turn answered, the frame it keeps from the turn before). What it answered is what stands
+    ("when do we leave" was "when is the Japan trip"), and a terse turn that found nothing leaves the thing before
+    it in view, with the person it asked about (audit b1)."""
+    frame = _frame_of(turn)
+    if out and frame.get("ask") and (follow is None or follow.kind in _RESTATES):
+        return (follow.stands if follow else "") or str(frame["ask"]), {}
+    before = _frame_of(out[-1]) if out and follow and not frame else {}
+    who = asked_person(text) if before else ""
+    return text, {"frame": before | ({"person": who} if who else {})} if before else {}
+
+
 def _standing(turns: list[dict]) -> list[dict]:
     """The turns with each terse one replaced by the question it stood for,
     read forwards, so a follow-on never leans on another follow-on's words."""
@@ -367,7 +381,8 @@ def _standing(turns: list[dict]) -> list[dict]:
             #: A correction's note stays chosen for the turns that lean on it:
             #: "no, the data structures one", then "shorter", is still that note (B8).
             prefer = follow.prefer or (out[-1].get("prefer", "") if follow.kind != "subject" else "")
-        out.append({**turn, "question": text, "prefer": prefer})
+        text, kept = _stood_frame(turn, follow, text, out)
+        out.append({**turn, **kept, "question": text, "prefer": prefer})
     return out
 
 
@@ -385,7 +400,7 @@ def _follow_more(text: str, previous: str, last: dict, turns: list[dict]) -> Any
             previous = str(turn.get("question") or "").strip()
             break
     said = "\n".join(str(t.get("answer") or "") for t in turns[-3:])
-    return FollowOn(previous, previous, said, "more")
+    return FollowOn(composer_carry.more_of(previous, _frame_of(last)), previous, said, "more")
 
 
 #: "- Goals for this year, 2 January": a note listed by its plain title and day.
@@ -407,8 +422,9 @@ def _follow_ordinal(text: str, previous: str, last: dict, turns: list[dict]) -> 
     if len(names) == 1 and index > 0:
         word = ordinal.group(1).lower()
         return FollowOn(f"what is the {word} item in {names[0]}", previous, "", "ordinal")
-    #: No list to count in: "when was the last one" may still lean on the subject.
-    return _NOT_THIS
+    #: No list to count in: "when was the last one" may still lean on the subject; "the second one" whole is the
+    #: second note the answer used, which the server reads (`chat_service_scope._nth_note`).
+    return None if composer_carry.nth_asked(text) is not None and _frame_of(last).get("note_ids") else _NOT_THIS
 
 
 def _follow_item(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
@@ -481,9 +497,10 @@ def _follow_meant(text: str, previous: str, last: dict, turns: list[dict]) -> An
 
 def _follow_bare(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
     bare = _BARE.match(text) or _BARE.match(rephrase(text))
-    if not bare:
+    #: "how long?" after an answer is a slot of its note; after one that found nothing it is still that question's (audit c1).
+    if not bare or (bare.group(1).lower() == "how long" and _frame_of(last)):
         return _NOT_THIS
-    subject = _asked_span(previous, subject_terms(previous))
+    subject = _noun_span(_asked_span(previous, subject_terms(previous)))
     if not subject:
         return None
     start = previous.lower().find(subject.lower())
@@ -691,16 +708,6 @@ def _frame_of(turn: dict) -> dict:
     return frame if isinstance(frame, dict) else {}
 
 
-def _frame_thing(frame: dict, *, article: bool) -> tuple[str, tuple]:
-    """The thing a frame was about, as a question names it, and its lead note."""
-    subject = " ".join(str(frame.get("subject") or "").split())
-    ids = tuple(i for i in frame.get("note_ids") or [] if isinstance(i, int))[:1]
-    if not subject or not ids:
-        return "", ()
-    plain = not article or not subject[:1].islower() or re.match(r"(?:the|my|our|a|an)\s", subject, re.I)
-    return (subject if plain else f"the {subject}"), ids
-
-
 def _bound_pronoun(text: str, kind: str, previous: str, last: dict, turns: list[dict]) -> FollowOn | None:
     """"what does she like": the person the last answers were about, not the last question's words;
     "who is it with": the thing the last answer showed, read on its note."""
@@ -708,7 +715,7 @@ def _bound_pronoun(text: str, kind: str, previous: str, last: dict, turns: list[
         person = next((str(f.get("person")) for f in _frames(turns) if f.get("person")), "")
         return _pronoun_read(text, kind, person, previous, "") if person else None
     frame = _frame_of(last)
-    named, ids = _frame_thing(frame, article=kind != "bare")
+    named, ids = frame_thing(frame, article=kind != "bare")
     if not named:
         return None
     return _pronoun_read(text, kind, named, previous, str(frame.get("ask") or "") if kind == "property" else "", ids)
@@ -735,7 +742,10 @@ def _follow_slot(text: str, previous: str, last: dict, turns: list[dict]) -> Any
         return _NOT_THIS
     if re.search(r"\b[A-Z][a-z]|\d", q[1:]) or rec.without_windows(q) != q or _PRONOUN.search(q):
         return _NOT_THIS
-    named, ids = _frame_thing(_frame_of(last), article=True)
+    named, ids = frame_thing(_frame_of(last), article=True)
+    #: "how far did I run" after "how is my running going" names the subject itself: it stands alone (audit c1).
+    if composer_carry.names_it(q, named):
+        return _NOT_THIS
     return FollowOn(f"{q} about {named}?", previous, "", "bound", note_ids=ids) if ids else _NOT_THIS
 
 

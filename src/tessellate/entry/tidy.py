@@ -46,10 +46,11 @@ from sqlalchemy import func, or_, select
 
 from tessellate.core import events, sealed_tags
 from tessellate.core.database import Entry, EntryLink, Reminder, plain_reason, utcnow, writes
+from tessellate.core.read_scope import scope
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import link_facts, link_wording, manager
-from tessellate.entry import manager_categories
-from tessellate.entry import manager_links
+from tessellate.entry import link_facts, link_wording, manager, move_lessons
+from tessellate.entry import manager_categories, manager_links
+from tessellate.repo import library_meta
 from tessellate.repo import tags as tags_repo
 
 logger = logging.getLogger("tessellate.tidy")
@@ -411,9 +412,9 @@ def _rows_lookalike_tags(session, _level: str) -> list[dict]:  # noqa: ANN001
 
 
 def _uncategorised_row(session, entry) -> dict:  # noqa: ANN001
-    """One uncategorised note's row; one nothing files reads the note's own status (`service.by_hand_offer`)."""
+    """One uncategorised note's row; one nothing files reads the note's own status (`filing_choices.by_hand_offer`)."""
     from tessellate.ai import lexical_filing
-    from tessellate.entry import manager_text, service
+    from tessellate.entry import filing_choices, manager_text
 
     decision = lexical_filing.decide(session, manager_text.readable_content(entry) or "", exclude_entry_id=entry.id)
     best = decision.filed or (decision.ranked[0] if decision.held and decision.ranked else None)
@@ -425,7 +426,7 @@ def _uncategorised_row(session, entry) -> dict:  # noqa: ANN001
             row["detail"] = f"Waits for you: it reads as {decision.sensitive}. {best.why}"
             row["sensitive"] = True
         return row
-    detail, change = service.by_hand_offer(session, entry)
+    detail, change = filing_choices.by_hand_offer(session, entry)
     return _row(f"note:{entry.id}", _title(entry), detail, change, [entry.id], selectable=False)
 
 
@@ -735,9 +736,7 @@ _duplicates_seen: dict = {}
 
 
 def _count_duplicates(session) -> int:  # noqa: ANN001
-    #: The database's own address leads the signature: two notebooks (a test's
-    #: throwaway one, a space switch) must never share an answer.
-    signature = (str(session.get_bind().url), writes(Entry), *session.execute(
+    signature = (scope(session), writes(Entry), *session.execute(
         select(func.count(Entry.id), func.max(Entry.updated_at), func.max(Entry.id)).where(
             Entry.is_deleted == False,  # noqa: E712
             Entry.is_private == False,  # noqa: E712
@@ -844,16 +843,16 @@ def _apply_merge_tags(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa:
     counts, _holders = _tag_counts(session)
     groups = {f"tags:{lookalike_key(g[0])}": g for g in lookalike_groups(counts)}
     before: dict[int, list[str]] = {}
+    library: dict[str, dict[int, list[str]]] = {}
     merged = 0
-    for row in chosen:
-        group = groups.get(row["id"])
-        if not group:
-            continue
+    for group in filter(None, (groups.get(row["id"]) for row in chosen)):
+        for kind, rows in library_meta.retag_everywhere(session, group[1:], group[0]).items():
+            library[kind] = {**rows, **library.get(kind, {})}
         for entry_id, tags in tags_repo.rename(session, group[1:], group[0]).items():
             before.setdefault(entry_id, tags)
         session.commit()
         merged += 1
-    return merged, {"tags": {str(k): v for k, v in before.items()}}
+    return merged, {"tags": {str(k): v for k, v in before.items()}, "library_tags": library}
 
 
 def _apply_move(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa: ANN001
@@ -864,6 +863,7 @@ def _apply_move(session, chosen: list[dict]) -> tuple[int, dict]:  # noqa: ANN00
             continue
         undo.append({"id": entry.id, "category": manager.category_name_for(session, entry), "user_filed": bool(entry.user_filed)})
         manager.update_entry(session, entry, category_name=row["change"][len("Move to "):])
+        undo[-1]["to"] = entry.category_id
     return len(undo), {"moved": undo}
 
 
@@ -935,7 +935,7 @@ def _apply_merge_categories(session, chosen: list[dict]) -> tuple[int, dict]:  #
             if fold is None:
                 continue
             held = session.scalars(select(Entry).where(Entry.category_id == fold.id, Entry.is_deleted == False))  # noqa: E712
-            moved.extend({"id": entry.id, "category": fold.name, "user_filed": bool(entry.user_filed)} for entry in held)
+            moved.extend({"id": entry.id, "category": fold.name, "user_filed": bool(entry.user_filed), "to": keep.id} for entry in held)
             for topic in taxonomy.name_topics(fold.name):
                 correction = learning.record(session, kind="alias", subject={"topic": topic}, from_value=fold.name, to_value=keep.name)
                 aliases.append(correction.id)
@@ -1032,7 +1032,7 @@ def _touched_entry_ids(session, undo: dict) -> list[int]:  # noqa: ANN001
     for item in undo.get("unlinked", []):
         found.update((int(item["source"]), int(item["target"])))
     found.update(int(key) for key in (undo.get("tags") or {}))
-    found.update(int(item["id"]) for item in undo.get("moved", []))
+    found.update(int(item["id"]) for item in undo.get("moved", []) + undo.get("shelved", []))
     for item in undo.get("merged", []):
         found.add(int(item["keeper"]))
         found.update(int(entry_id) for entry_id in item["binned"])
@@ -1042,9 +1042,10 @@ def _touched_entry_ids(session, undo: dict) -> list[int]:  # noqa: ANN001
     return sorted(found)
 
 
-def apply(session, key: str, ids: list[str], level: str | None = None) -> dict:  # noqa: ANN001
+def apply(session, key: str, ids: list[str], level: str | None = None, by_person: bool = False) -> dict:  # noqa: ANN001
     """Act on the ticked rows `review` still finds. One transaction, one log
-    row, one undo id. Raises KeyError for an unknown review."""
+    row, one undo id. Raises KeyError for an unknown review. `by_person`: they
+    pressed Apply, so an accepted filing teaches the capture defaults."""
     wanted = set(ids)
     chosen = [r for r in rows(session, key, level) if r["id"] in wanted and r["selectable"]]
     if not chosen:
@@ -1060,6 +1061,8 @@ def apply(session, key: str, ids: list[str], level: str | None = None) -> dict: 
         return {"applied": 0, "undo_id": None, "message": "Nothing to change."}
     row = _log(session, key, applied, undo)
     session.commit()
+    if by_person and key == "uncategorised":
+        move_lessons.taught_by(session, undo["moved"], manager.category_name_for)
     link_facts.forget()
     return {
         "applied": applied,
@@ -1094,9 +1097,8 @@ def _undo_unlinked(session, undo: dict) -> int:  # noqa: ANN001
 
 
 def _undo_tags(session, undo: dict) -> int:  # noqa: ANN001
-    if not undo.get("tags"):
-        return 0
-    restored = len(tags_repo.restore(session, {int(k): v for k, v in undo["tags"].items()}))
+    library_meta.restore_tags(session, {kind: {int(k): v for k, v in rows.items()} for kind, rows in (undo.get("library_tags") or {}).items()})
+    restored = len(tags_repo.restore(session, {int(k): v for k, v in (undo.get("tags") or {}).items()}))
     session.commit()
     return restored
 
@@ -1105,7 +1107,7 @@ def _undo_moved(session, undo: dict) -> int:  # noqa: ANN001
     restored = 0
     for item in undo.get("moved", []):
         entry = session.get(Entry, item["id"])
-        if entry is None:
+        if entry is None or item.get("to", entry.category_id) != entry.category_id:  # moved since: that stands
             continue
         manager.update_entry(session, entry, category_name=item["category"])
         entry.user_filed = item["user_filed"]
@@ -1162,9 +1164,9 @@ def _undo_aliases(session, undo: dict) -> int:  # noqa: ANN001
 def _undo_done(session, undo: dict) -> int:  # noqa: ANN001
     restored = 0
     for reminder_id in undo.get("done", []):
-        reminder = session.get(Reminder, reminder_id)
-        if reminder is not None and reminder.done:
+        if (reminder := session.get(Reminder, reminder_id)) is not None and reminder.done:
             reminder.done = False
+            manager.log_action(session, "edited", "reminder", reminder.id, "reopened")
             restored += 1
     return restored
 

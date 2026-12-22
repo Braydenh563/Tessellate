@@ -187,30 +187,31 @@
   //: a rename, a move or a tag waits for them) or, once it ran (a reminder, a
   //: new note, a pin), what was done and Undo. Confirm and Undo both post the
   //: steps to `/chat/command/run`, which runs only the tools an act may use.
-  function renderActCard(holder, event) {
-    //: The card a typed yes or no answered: found by its id, which stays on it after a send marks it not pending.
+  function settledBySentence(event) {
+    //: A typed "cancel" or yes (`ai/consent.py`) answers the card that waits, found by its id; true when nothing else is drawn.
     const waitingCard = (reply) => [...document.querySelectorAll(".tool-confirm")].filter((card) => (reply.consent_id ? card.consentId === reply.consent_id : !reply.label || card.dataset.askedAct === reply.label)).at(-1);
-    //: "cancel" said in the chat (CHAT_PLAN X17): the server's reply closes the
-    //: card it names (the last open one with that label, the one the page sent as
-    //: `pending_act` in `chatHistoryToSend`), nothing else is drawn.
+    //: "cancel" said in the chat (X17): closes the last open card with that label (`pending_act`).
     if (event.cancel) {
-      const open = waitingCard(event);
-      if (open) open.replaceWith(toolChip("ph:x Cancelled: nothing was changed."));
-      return;
+      waitingCard(event)?.replaceWith(toolChip("ph:x Cancelled: nothing was changed."));
+      return true;
     }
-    //: A typed yes ran the card that waited (`ai/consent.py`): it is settled, not pressed twice.
-    if (event.settle) {
-      const waiting = waitingCard(event);
-      if (waiting) waiting.remove();
+    if (event.settle) { // a typed yes ran the card that waited: settled, not pressed twice
+      waitingCard(event)?.remove();
       refreshAfterToolChanges(); // what the typed yes wrote, as Confirm does
-      if (!event.done) return;
+      return !event.done;
     }
+    return false;
+  }
+  function renderActCard(holder, event) {
+    if (settledBySentence(event)) return;
     const restored = typeof event.state === "string";
+    if (restored && event.state !== "expired" && event.state !== "open") chatHistoryToSend.asked(holder.closest(".msg.assistant"));
     if (event.state === "cancelled" || event.state === "undone") return void holder.appendChild(toolChip(`ph:${event.state === "undone" ? "check" : "x"} ${event.notice}`));
+    if (event.form) return void lazyScript("/js/ask-form.js").then(() => renderActCard.form(holder, event, (values) => apiJson("/chat/form/submit", { method: "POST", silent: true, body: JSON.stringify({ consent_id: event.consent_id, values }) }))).catch((e) => toast(e.message, true)); // a form to fill in (L-chat-2239)
     const card = document.createElement("div");
     card.className = "tool-confirm";
     const lock = (row, on) => row?.querySelectorAll("button").forEach((button) => (button.disabled = on)); // a second press posted again: 409 (L-chat-2225)
-    const run = (steps, then, row) => (lock(row, true), apiJson("/chat/command/run", { method: "POST", body: JSON.stringify({ steps, skipped: event.skipped || [], consent_id: steps === event.steps ? event.consent_id || null : null }) })
+    const run = (steps, then, row) => (lock(row, true), apiJson("/chat/command/run", { method: "POST", body: JSON.stringify({ steps, skipped: event.skipped || [], consent_id: steps === event.steps ? event.consent_id || null : null, only: (steps === event.steps && card.picks?.()) || null }) })
         .then((result) => (refreshAfterToolChanges(), then(applyThemeSteps(steps, result)), (card.querySelector("button") || document.getElementById("chat-input"))?.focus())) // a settled card never drops focus to BODY (L-chat-2222)
         .catch((error) => (error.status === 409 ? card.replaceWith(toolChip("ph:check That was already done.")) : (lock(row, false), toast(error.message, true)))));
     const line = (label, ...more) => {
@@ -240,23 +241,22 @@
       row.className = "row";
       if (undo?.length) {
         let inverse = undo;
+        let taken = null; // the "Undone." chip in the card's place, so Redo puts the card back
+        const gone = (saved = chatHistoryToSend.settle(card, event, "undone")) => (card.replaceWith((taken = toolChip("ph:arrow-counter-clockwise Undone."))), saved);
         const action = again
           ? null
           : pushUndo(
-              summary.replace(/^Done:\s*/, "").replace(/\.$/, ""),
-              () => post(inverse),
+              (event.label || summary.replace(/^Done:\s*/, "")).replace(/\.$/, ""), // the act, never its reply ("Undone: All set, I will remind you")
+              () => post(inverse).then(() => gone()),
               async () => {
-                const redone = await post(steps);
-                inverse = redone.undo || [];
+                inverse = (await post(steps)).undo || [];
+                taken?.replaceWith(card);
+                await chatHistoryToSend.settle(card, event, "done");
               }
             );
         row.appendChild(
           smallButton("Undo", "Take this back", () =>
-            run(inverse, () => {
-              if (action) settleUndoFromToast(action);
-              chatHistoryToSend.settle(card, event, "undone");
-              card.replaceWith(toolChip("ph:arrow-counter-clockwise Undone."));
-            }, row)
+            run(inverse, () => { if (action) settleUndoFromToast(action); gone(); }, row)
           )
         );
       }
@@ -270,22 +270,19 @@
       }
       line(`ph:check-circle ${summary}`, row);
     };
-    //: A typed yes ran the step on the server; the page applies the theme it named, once (a restored card already did).
-    if (event.done && !restored) applyThemeSteps(event.steps, event);
-    if (event.done && !restored) chatOpenActTarget(event.open); // a typed yes made it; a reopened chat does not
-    if (event.done || event.state === "done") done(event.summary || event.label, event.undo, event.steps, Boolean(event.done), restored);
-    else {
+    const ask = () => {
       const notice = document.createElement("p");
       notice.className = "muted";
       notice.textContent = event.notice;
       const row = document.createElement("div");
       row.className = "row";
-      const itemList = actItemList(event.items);
+      const itemList = event.pick && event.state !== "expired" ? window.AnswerKit.actPickList(event.items, row) : actItemList(event.items);
+      card.picks = itemList?.picks;
       row.append(
         smallButton("Confirm", "Do this", () =>
           run(event.steps, (result) => {
             chatHistoryToSend.settle(card, event, "done", { made: result.made });
-            done(result.summary, result.undo, event.steps, false, false, result.open ? null : result.made);
+            done(result.summary, result.undo, card.picks?.()?.map((at) => event.steps[at]) || event.steps, false, false, result.open ? null : result.made);
             chatOpenActTarget(result.open);
           }, row),
         false),
@@ -300,14 +297,17 @@
         card.setAttribute("aria-label", event.label);
         card.replaceChildren(notice, ...(itemList ? [itemList] : []), row);
       } else line(`ph:warning ${event.label}`, notice, ...(itemList ? [itemList] : []), row);
-      if (event.state === "expired") {
-        for (const button of row.querySelectorAll("button")) button.disabled = true;
-        return void holder.appendChild(card);
-      }
+      //: Its notice says to ask again; two dead buttons said it could still be pressed.
+      if (event.state === "expired") return void row.remove();
       //: Open until Confirm settles it (`done` clears this) or Cancel replaces the card; the page tells the server (`chatHistoryToSend`).
       card.dataset.pendingAct = card.dataset.askedAct = event.label || "";
       card.consentId = event.consent_id || ""; // the server holds what a typed yes runs (`chatHistoryToSend`)
-    }
+    };
+    //: A typed yes ran the step on the server; the page applies the theme it named, once (a restored card already did).
+    if (event.done && !restored) applyThemeSteps(event.steps, event);
+    if (event.done && !restored) chatOpenActTarget(event.open); // a typed yes made it; a reopened chat does not
+    if (event.done || event.state === "done") done(event.summary || event.label, event.undo, event.steps, Boolean(event.done), restored && !event.fresh);
+    else ask();
     if (card.childElementCount) holder.appendChild(card);
     chatScrollToEnd();
   }
@@ -540,16 +540,13 @@
           return;
         }
         if (offer.kind === "reminder") {
-          const made = await apiJson("/reminders/parse", {
-            method: "POST",
-            body: JSON.stringify({ text: offer.text, tz_offset_minutes: -new Date().getTimezoneOffset() }),
-          });
-          const repeats = { daily: ", then every day", weekly: ", then every week", monthly: ", then every month" }[made.recurring] || "";
-          said = `Reminder set: ${made.text}, ${relativeWhen(made.due_at)}${repeats}.`;
+          const made = await reminderMadeUndo.make(offer.text, null, true);
+          said = `${made.also ? "Two reminders" : "Reminder"} set. ${reminderMadeUndo.says(made)}.`;
+          const each = async (path, method) => { for (const one of [made, made.also].filter(Boolean)) await apiJson(`/reminders/${one.id}${path}`, { method }); };
           label = "Set a reminder from an answer";
           const repaint = () => loadReminders();
-          undo = () => apiJson(`/reminders/${made.id}`, { method: "DELETE" }).then(repaint);
-          redo = () => apiJson(`/reminders/${made.id}/restore`, { method: "POST" }).then(repaint);
+          undo = () => each("", "DELETE").then(repaint);
+          redo = () => each("/restore", "POST").then(repaint);
           repaint();
         } else if (offer.kind === "checklist" || offer.kind === "note") {
           const items = (offer.items || []).map((item) => `- [ ] ${item}`).join("\n");
@@ -864,13 +861,14 @@
     const strip = $("ask-followups");
     if (!strip) return;
     //: A composed answer's own next questions and its "ask" offer are one list: `[]` once hid the offer (2026-12-13).
-    given = given?.length ? [...new Set([...given, ...(askOfferAsks || [])])].slice(0, 4) : askOfferAsks || given;
+    given = given?.length ? AnswerKit.nextPicks(askOfferAsks, given) : askOfferAsks || given;
     askOfferAsks = null;
     strip.replaceChildren();
     strip.classList.add("hidden");
     if (!question || !answer) return;
     //: `given`: a composed answer's own next questions, already in hand.
     let picks = given || [];
+    const turn = conversation.at(-1);
     if (!given) {
       try {
         picks = await apiJson("/chat/followups", {
@@ -882,6 +880,8 @@
         return;
       }
     }
+    //: Late ones are for an answer that is no longer the one on screen.
+    if (askController || lastQuestion !== question || conversation.at(-1) !== turn) return;
     if (!Array.isArray(picks) || !picks.length) return;
     const label = document.createElement("span");
     label.className = "muted";
@@ -990,7 +990,7 @@
   //: The wait on screen: the results grid opens at once with its records column saying it is searching (`askQuestion`).
   function askShowSearching() {
     const searching = document.createElement("li");
-    searching.className = "muted";
+    searching.className = "muted ask-searching";
     setLabel(searching, "ph:spin Searching your notes…");
     $("raw-results").replaceChildren(searching);
     digestMore.threads?.(null);
@@ -1028,8 +1028,7 @@
     //: a "You asked:" line above the answer said it twice (INBOX 1301).
     if (preset != null) questionBox.value = question;
 
-    // A new answer is coming, hide the suggestion/recent chips and the
-    // per-answer action buttons until it lands.
+    // A new answer is coming: hide the chips and the per-answer buttons until it lands.
     $("suggested-questions").classList.add("hidden");
     hide("copy-btn", "speak-btn", "ask-answer-more");
     //: Regenerate stays and shows the ring while it runs (INBOX 1423).
@@ -1115,6 +1114,7 @@
     };
     const renderLive = liveMarkdownRenderer(answerBox, placeLiveCitations);
     askController = new AbortController();
+    const talk = conversation; // New chat replaces it (`askQuestion.ended`)
     try {
       // Stream: raw results arrive first, then thinking/answer tokens live.
       await streamChat({
@@ -1230,6 +1230,7 @@
         //: The chart a no-model answer made (a window's counts, a graph ask):
         //: the box above the answer, the same recipe Chat draws (L-chat-60).
         onChart: (event) => ensureModule("askHistory").then(() => {
+          const chartHost = $("ask-chart");
           if (!chartHost || !event.chart) return;
           chartHost.dataset.streamed = "1";
           chartHost.classList.remove("hidden");
@@ -1302,7 +1303,7 @@
           related: relatedItems,
           stats: answerStats,
         });
-        if (groundedSentences.length) {
+        if (renderAnswerGrounding.due(groundedSentences, groundedSupport)) {
           renderAnswerGrounding(
             $("ai-answer-grounding"),
             groundedSentences,
@@ -1343,18 +1344,7 @@
         }
       });
     } catch (error) {
-      if (error.name === "AbortError") {
-        stopped = true;
-        //: Same reason as the success path above: Stop is an exit too, and an
-        //: armed paint outlives the turn it belongs to.
-        renderLive.stop();
-        renderMarkdown(answerBox, answerRaw); // keep what streamed so far
-        askStatusText("Stopped.");
-        show("retry-btn", "copy-btn", "speak-btn");
-      } else {
-        askStatusText(error.message);
-        status.classList.add("error");
-      }
+      stopped = askQuestion.ended(error, { talk, answerBox, answerRaw, renderLive });
     } finally {
       // Every exit path, including Stop and an error: a caret still blinking on
       // an answer that stopped arriving is worse than never showing one.
@@ -1657,4 +1647,5 @@
     host.append(trail, peek);
   }
   Object.assign(window, { markSaidSentences, renderActCard, renderWebSources, digestOffer, citationVerdictRow, drawWhyTrail, askQuestion, renderAskTrail });
+  askQuestion.menu = askAnswerMenu; // for an answer opened from history
 })();

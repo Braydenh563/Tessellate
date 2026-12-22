@@ -41,3 +41,12 @@ def test_a_running_state_or_strange_id_is_refused(client):
     strange = client.put("/activity/runs/run%20z", json=_run())
     assert (running.status_code, strange.status_code) == (422, 422)
 
+
+def test_only_the_kept_runs_that_fit_are_put_back():
+    """Fifty runs are kept and twelve are listed: putting all fifty back pushed the first row out from under
+    `insertBefore`, which threw and left the rest out (seen in a page's console, 2026-12-22)."""
+    from tests._app_js import frontend_text
+
+    source = frontend_text("agent-activity.js")
+    body = source[source.index("async function restoreAgentRuns(") :][:1200]
+    assert "unseen.length - Math.max(0, AGENT_RUN_LIMIT - agentRuns.length)" in body

@@ -26,8 +26,9 @@ from dataclasses import dataclass
 from datetime import date, datetime
 
 from tessellate.ai import realise
-from tessellate.core import clock
+from tessellate.core import clock, text_memo
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END
 
 _REL = (
     r"sister|brother|mum|mom|mother|dad|father|partner|wife|husband|boyfriend|girlfriend|son|daughter|"
@@ -82,18 +83,21 @@ def notes_of(session) -> list[dict]:  # noqa: ANN001  # a SQLAlchemy session
     """The newest notes, as the composer reads them, for what they say of
     the person ("I live in Perth"): a fact is in whichever note it is in."""
     from tessellate.core.database import Entry, writes
+    from tessellate.core.read_scope import scope
     from tessellate.entry import manager
 
     #: Kept until a note changes (L-general-2206): every composed turn read the newest 400 notes whole, and
     #: four concurrent chats at 1,200 notes made other requests wait seconds. Tuples, so no caller edits the memo.
-    key = (str(session.get_bind().url), writes(Entry))
-    if _NOTES_MEMO.get("key") != key:
+    key = (scope(session), writes(Entry))
+    rows = _NOTES_MEMO.get("rows")
+    if _NOTES_MEMO.get("key") != key or rows is None:
         rows = tuple((e.id, e.content or "", e.created_at) for e in manager.list_entries(session, limit=400))
         _NOTES_MEMO.update(key=key, rows=rows)
-    return [{"id": i, "content": c, "created_at": made, "category": "", "tags": []} for i, c, made in _NOTES_MEMO["rows"]]
+    return [{"id": i, "content": c, "created_at": made, "category": "", "tags": []} for i, c, made in rows]
 
 
 _NOTES_MEMO: dict = {}
+text_memo.register(_NOTES_MEMO.clear)
 
 
 def birthday(notes: Iterable[dict], now: datetime) -> str | None:
@@ -116,7 +120,7 @@ def facts(notes: Iterable[dict]) -> list[Fact]:
     out: list[Fact] = []
     seen: set[tuple[str, str]] = set()
     for note in notes:
-        for sentence in re.split(r"(?<=[.!?])\s+|\n+", str(note.get("content") or "")):
+        for sentence in re.split(SENTENCE_END + r"\s+|\n+", str(note.get("content") or "")):
             out.extend(_read(sentence.strip(), note, seen))
     return out
 

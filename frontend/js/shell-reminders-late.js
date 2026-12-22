@@ -39,5 +39,20 @@ async function addReminder(text, dueValue, entryId = null, opts = {}) {
   //: eventually is not.
   if (entryId != null) reminderCountsCache.delete(Number(entryId));
   loadReminders();
-  return true;
+  return made; // the alarm keeps its id (utility-tools.js)
 }
+
+//: A sentence made into its reminder, or its two, by the server's reader: this person's clock and order of a date
+//: ("tomorrow evening", "3/4"), one call for a selection, an answer's offer and Quick add.
+//: It is on the undo bar at once, both of two in one step; `own` is a caller that offers its own Undo.
+reminderMadeUndo.make = async (text, entryId = null, own = false) => {
+  const made = await apiJson("/reminders/parse", {
+    method: "POST",
+    body: JSON.stringify({ text, tz_offset_minutes: -new Date().getTimezoneOffset(), locale: (navigator.language || "").slice(0, 16), entry_id: entryId }),
+  });
+  if (!own) reminderMadeUndo(made);
+  return made;
+};
+//: "“Call Sam”: tomorrow at 9:00, and “Email Jo”: Friday": what was made, for the line that says so.
+reminderMadeUndo.says = (made) => [made, made.also].filter(Boolean)
+  .map((one) => `“${one.text}”: ${relativeWhen(one.due_at)}${one.repeat_words ? `, repeats ${one.repeat_words}` : ""}`).join(", and ");

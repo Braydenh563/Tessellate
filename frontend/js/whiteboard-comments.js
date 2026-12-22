@@ -88,40 +88,52 @@
   function wbOpenItemLink(link) {
     const page = wbFmtState.drawMore?.frameOf(link);
     if (page) wbPageGo(page.id);
+    else if (wbFmtState.pdf?.openLink(link)) return;
     else if (link.startsWith("#/")) location.hash = link;
     else window.open(link, "_blank", "noopener,noreferrer");
   }
 
+  wbItemLink.open = wbOpenItemLink;
+
   //: Link…: a note from the notebook's own picker, or an address typed or
-  //: pasted; with a link already set, open it or take it off.
-  function wbEditItemLink() {
-    const kind = wbSelectedItem?.kind, item = kind ? wbFindItem(kind, wbSelectedItem.id) : null;
-    if (!wbTakesLink(kind, item)) return;
-    const now = wbItemLink(kind, item);
+  //: pasted; with a link already set, open it or take it off. A map's topic (`wbMapEditLink`) gets the same choices.
+  function wbEditItemLink(topic = null) {
+    const kind = topic ? "object" : wbSelectedItem?.kind, item = topic || (kind ? wbFindItem(kind, wbSelectedItem.id) : null);
+    if (!topic && !wbTakesLink(kind, item)) return;
+    const now = topic ? topic.data?.link || "" : wbItemLink(kind, item);
+    const set = (link) => (topic ? wbMapSetNodeStyle(topic, { link: link || null }) : wbSetItemLink(kind, item, link));
     const items = [
       makeMenuItem("ph:note A note…", "Link this to one of your notes", async () => {
         const entry = await pickEntryDialog("Link to a note");
-        if (entry) await wbSetItemLink(kind, item, routeHashFor("note", entry.id));
+        if (entry) await set(routeHashFor("note", entry.id));
+      }),
+      makeMenuItem("ph:file-text A document or file…", "Link this to a document, or to a file in your library", async () => {
+        const chosen = await pickLibraryItemDialog("Link to a document or file", { sources: ["document", "file"] });
+        if (chosen) await set(wbFmtState.pdf.linkFor(chosen));
+      }),
+      makeMenuItem("ph:image A picture…", "Link this to a picture in your library", async () => {
+        const chosen = await pickMediaDialog();
+        if (chosen) await set(routeHashFor("image", chosen.id));
       }),
       makeMenuItem("ph:globe A web page or app link…", "Type or paste a web address, or an app link from Copy app link", async () => {
         const typed = await promptDialog("Link to a web page or app link", now.startsWith("#/") ? "" : now);
-        if (typed === null || typed === undefined) return;
-        const link = wbLinkFromText(typed);
+        if (!typed?.trim()) return; // `promptDialog` answers "" for Escape and Cancel too
+        const link = wbLinkFromText(typed) || (topic && /^mailto:\S+$/i.test(typed.trim()) ? typed.trim() : "");
         if (!link) {
           toast("That is not a web address or an app link.");
           return;
         }
-        await wbSetItemLink(kind, item, link);
+        await set(link);
       }),
     ];
-    const at = wbContextMoreWrap()?.getBoundingClientRect();
-    const pages = wbFmtState.drawMore?.pageLinkItem((link) => wbSetItemLink(kind, item, link), at ? at.left : 80, at ? at.bottom + 4 : 80);
+    const at = (topic ? wbInstances.query(`.wb-object[data-id="${topic.id}"]`) : wbContextMoreWrap())?.getBoundingClientRect();
+    const pages = !topic && wbFmtState.drawMore?.pageLinkItem(set, at ? at.left : 80, at ? at.bottom + 4 : 80);
     if (pages) items.push(pages);
     if (now) {
-      items.push(makeMenuItem("ph:arrow-square-out Open the link", wbFmtState.drawMore?.linkWords(now) || now, () => wbOpenItemLink(now)));
-      items.push(makeMenuItem("ph:link-break Remove the link", "Take the link off; the shape stays", () => wbSetItemLink(kind, item, "")));
+      items.push(makeMenuItem("ph:arrow-square-out Open the link", wbFmtState.drawMore?.linkWords(now) || (now.startsWith("#/") ? appAddressLabel(now) : now), () => (topic ? wbMapOpenLink(topic) : wbOpenItemLink(now))));
+      items.push(makeMenuItem("ph:link-break Remove the link", "Take the link off; the shape stays", () => set("")));
     }
-    openMenuAtPoint(items, "Link", at ? at.left : 80, at ? at.bottom + 4 : 80);
+    openMenuAtPoint(items, "Link", at ? (topic ? at.right : at.left) : 80, at ? at.bottom + 4 : 80);
   }
 
   //: The link marks, in their own host beside the comment marks and painted
@@ -180,9 +192,10 @@
       const mark = pin.firstElementChild;
       const inApp = link.startsWith("#/");
       const pageWords = wbFmtState.drawMore?.linkWords(link);
-      const words = pageWords || (inApp ? appAddressLabel(link) : link);
+      const toFile = /^#\/library\/(file|image)\/\d+$/.test(link);
+      const words = pageWords || (toFile ? "Your file" : inApp ? appAddressLabel(link) : link);
       mark.dataset.link = link;
-      mark.firstElementChild.className = `ph ${pageWords ? "ph-presentation" : inApp ? "ph-note" : "ph-arrow-square-out"}`;
+      mark.firstElementChild.className = `ph ${pageWords ? "ph-presentation" : toFile ? "ph-paperclip" : link.startsWith("#/docs/") ? "ph-file-text" : inApp ? "ph-note" : "ph-arrow-square-out"}`;
       mark.setAttribute("aria-label", `Open the link: ${words}`);
       mark.title = words;
       pin.style.left = `${box.minX}px`;
@@ -643,6 +656,28 @@
     }
   }
 
+  //: **A topic, and a text box with its markdown off, show a [[link]] and an "@Name" as the words that open them**, not
+  //: as brackets. As with a topic's web link the first press picks the item (the stylesheet lets it through) and the
+  //: next opens; the second half of a double-click is the edit's.
+  function wbTextLinks(el) {
+    if (!/\[\[|@/.test(el.textContent)) return;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const runs = [];
+    while (walker.nextNode()) if (walker.currentNode.data.includes("[[") && !walker.currentNode.parentElement.closest("a, code, .katex")) runs.push(walker.currentNode);
+    for (const run of runs) {
+      run.replaceWith(...run.data.split(/((?<!!)\[\[[^[\]\n]{1,120}\]\])/).filter(Boolean).map((piece) => {
+        if (!piece.startsWith("[[") || !piece.endsWith("]]")) return piece;
+        const drawn = document.createElement("span");
+        renderNoteInline(drawn, piece, []);
+        return drawn.querySelector(".wiki-link") || piece;
+      }));
+    }
+    drawMentions(el);
+    if (el._wbLinked) return;
+    el._wbLinked = true;
+    el.addEventListener("click", (event) => event.detail > 1 && event.target.closest(".wiki-link") && event.stopImmediatePropagation(), true);
+  }
+
   //: The two comment boxes are editing surfaces of their own context.
   function wbRegisterCommentSurfaces() {
     if (typeof EDITOR_SURFACES !== "object") return;
@@ -665,5 +700,5 @@
   }
 
   //: The file's surface: what other files call (L286).
-  Object.assign(window, { wbTakesComments, wbItemComments, wbFindItem, wbTakesLink, wbItemLink, wbEditItemLink, wbPaintCommentMarks, wbOpenComments, wbCloseComments });
+  Object.assign(window, { wbTakesComments, wbItemComments, wbFindItem, wbTakesLink, wbItemLink, wbEditItemLink, wbPaintCommentMarks, wbOpenComments, wbCloseComments, wbTextLinks });
 })();

@@ -1,4 +1,4 @@
-// ask-digest.js: the answer's shape and its "show more" button, out of ask-compose.js whole (L624 size cap).
+// ask-digest.js: the answer's shape, its "show more" button and a card's ticked suggestions (`actPickList`), out of ask-compose.js whole (L624 size cap).
 // Classic script like its host; answer-kit.js calls both at run time and ask-browser.js hangs `digestMore.around` on one at load, so this loads before it.
 
 //: **The answer's shape follows its kind** (CHAT_PLAN decision 71): a count
@@ -55,7 +55,8 @@
     //: A line said as prose has no bold label: found by the words it opens with.
     const starts = (more.starts || []).filter(Boolean);
     if (!wanted.size && !starts.length) return;
-    const folded = [...answerEl.querySelectorAll(":scope > p")].filter((p) => {
+    //: The items of a list the overview tells its notes in fold too, one by one.
+    const folded = [...answerEl.querySelectorAll(":scope > p, :scope > ul > li")].filter((p) => {
       const lead = p.firstElementChild;
       if (lead && lead.tagName === "STRONG" && p.firstChild === lead && wanted.has(lead.textContent.trim())) return true;
       const said = p.textContent.replace(/\s+/g, " ").trim();
@@ -68,7 +69,9 @@
     setLabel(button, `ph:caret-down ${more.label}`);
     button.setAttribute("aria-expanded", "false");
     for (const p of folded) p.hidden = true;
-    folded[0].before(button);
+    const list = folded[0].closest("ul");
+    if (list && list.parentElement === answerEl) list.after(button);
+    else folded[0].before(button);
     //: The button stays and toggles (INBOX 1767 a): it kept focus, so no folded
     //: line (the "More loosely related" label, say) takes a ring it never had.
     button.addEventListener("click", () => {
@@ -78,5 +81,37 @@
       setLabel(button, open ? "ph:caret-up Show fewer" : `ph:caret-down ${more.label}`);
     });
   }
+  //: A card of separate suggestions (`event.pick`, one item for each step): every row is ticked and can be left out, the
+  //: Attach picker's row. Confirm posts the places ticked, never steps. `list.picks()` is null while all are.
+  function actPickList(items, buttons) {
+    const list = document.createElement("ul");
+    list.className = "act-picks";
+    const boxes = items.map((title) => {
+      const row = document.createElement("li");
+      const label = document.createElement("label");
+      label.className = "note-picker-row";
+      const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: true, className: "visually-hidden note-picker-box" });
+      //: A press in part says how many it will do; none ticked is nothing to confirm.
+      box.addEventListener("change", () => {
+        const on = boxes.filter((one) => one.checked).length;
+        setLabel(buttons.firstChild, on < boxes.length ? `Confirm ${on} of ${boxes.length}` : "Confirm");
+        buttons.firstChild.disabled = !on;
+      });
+      const text = document.createElement("span");
+      text.className = "note-picker-text";
+      text.textContent = title;
+      const check = document.createElement("span");
+      check.className = "note-picker-check";
+      check.setAttribute("aria-hidden", "true");
+      setLabel(check, "ph:check");
+      label.append(box, text, check);
+      row.appendChild(label);
+      list.appendChild(row);
+      return box;
+    });
+    list.picks = () => (boxes.every((box) => box.checked) ? null : boxes.flatMap((box, at) => (box.checked ? [at] : [])));
+    return list;
+  }
+  window.AnswerKit.actPickList = actPickList;
   Object.assign(window, { digestShape, digestMore });
 })();

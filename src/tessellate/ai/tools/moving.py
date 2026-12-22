@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.database import Entry, Space
 from tessellate.entry import manager, moving
+from tessellate.repo import library_meta
 
 from ._common import ToolError
 
@@ -67,6 +68,11 @@ def _plural(count: int) -> str:
 
 def _put_back(session: Session, args: dict) -> dict | None:
     """An undo's own call: the arguments the move returned, applied in reverse."""
+    if isinstance(library := args.get("restore_library"), dict):
+        kinds = {kind: [int(i) for i in library.get(kind) or []] for kind in library_meta.MODELS}
+        count = library_meta.file_back(session, str(args.get("category") or ""), kinds)
+        session.commit()
+        return {"restored": count, "label": f"ph:arrow-u-up-left Filed {count} from the Library back"}
     categories = args.get("restore_categories")
     spaces = args.get("restore_spaces")
     if not categories and not spaces:

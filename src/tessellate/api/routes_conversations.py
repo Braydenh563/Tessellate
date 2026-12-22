@@ -7,6 +7,7 @@ turn here: keeping the streaming path simple and the history durable.
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timedelta
 from typing import Annotated
 
@@ -16,13 +17,13 @@ from tessellate.api import bounds, conversation_drawn, paging
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.core import chat_view, deps
+from tessellate.core import chat_view, deps, run_chat
 from tessellate.core.conversation_text import conversation_matches
 from tessellate.core.database import Conversation, like_escape, utcnow
 from tessellate.repo import conversations as conversations_repo
 from tessellate.repo import uploads as uploads_repo
 from tessellate.core.deps import get_session
-from tessellate.ai import consent_store
+from tessellate.ai import consent_store, forms
 from tessellate.api.schemas import TurnFrame
 from tessellate.ai.grounding import composed_support, support as grounding_support
 from tessellate.entry.manager import log_action
@@ -314,6 +315,11 @@ def _saved_act_extras(kind: str, act: dict, card: dict) -> None:
             card[key] = [step for step in act[key] if isinstance(step, dict)]
     if act.get("done") is True:
         card["done"] = True
+    if act.get("form") is not None:
+        try:
+            card["form"] = forms.check(act["form"])
+        except forms.Refused:
+            card.pop("consent_id", None)  # reads as expired, nothing to press
 
 
 def _saved_acts(acts: list[dict]) -> list[dict]:
@@ -361,6 +367,8 @@ def _acts_field(turn: TurnBody) -> dict:
 
 def _hydrate_act(message: dict, slot: int, act: dict) -> None:
     act["state"] = _act_state(act)
+    if act["state"] in ("done", "cancelled", "undone"):
+        act.pop("form", None)  # answered: drawn as any act card
     act["act_slot"] = slot
     act["notice"] = {"expired": EXPIRED, "undone": "Undone.", "cancelled": "Cancelled: nothing was changed."}.get(act["state"], act.get("notice", ""))
     if act.get("type") == "offer" and isinstance(message.get("support"), dict):
@@ -372,11 +380,23 @@ def _hydrate_act(message: dict, slot: int, act: dict) -> None:
         act["undo"] = [step for step in (result.get("undo") or []) if isinstance(step, dict)]
 
 
+def _uninvite(message: dict) -> None:
+    """An expired card cannot be pressed, so the answer's first line, when it asks for the press
+    ("Confirm when you are ready"), goes: the card under it names the change and says it expired."""
+    first, _, rest = str(message.get("content") or "").partition("\n")
+    if re.search(r"\bconfirm\b", first, re.I):
+        message["content"] = rest.lstrip("\n")
+
+
 def _hydrate_acts(messages: list[dict]) -> None:
     """Each saved card gets its state, and a pressed one the summary and Undo the server kept; a note offer goes back into the turn's support."""
     for message in messages:
-        for slot, act in enumerate(message.get("acts") or []):
+        acts = message.get("acts") or []
+        for slot, act in enumerate(acts):
             _hydrate_act(message, slot, act)
+        #: Only when every card under it expired: one still waiting keeps its invitation.
+        if acts and all(act["state"] == "expired" for act in acts):
+            _uninvite(message)
 
 
 def _frame_fields(turn: TurnBody) -> dict:
@@ -459,7 +479,7 @@ def _turn_messages(turn: TurnBody) -> list[dict]:
         assistant["elapsed_ms"] = turn.elapsed_ms
     assistant.update(_search_fields(turn))
     assistant.update(_picture_fields(turn))
-    if turn.sentence_grounding:
+    if turn.sentence_grounding is not None:  # [] is a model's answer no note backs
         assistant["sentence_grounding"] = turn.sentence_grounding
         #: How much of the answer the notebook backs, from the one counter
         #: (`grounding.support`) the live stream used, so a reopened chat keeps
@@ -685,6 +705,7 @@ def create_conversation(body: TurnBody, session: Session = Depends(get_session))
     log_action(session, "created", "conversation", conversation.id)
     session.commit()
     _process_committed_media(session, body)
+    run_chat.saved(body.question, conversation.id)
     return _summary(conversation)
 
 
@@ -809,6 +830,7 @@ def append_turn(
     conversation.updated_at = utcnow()
     session.commit()
     _process_committed_media(session, body)
+    run_chat.saved(body.question, conversation.id)
     return _summary(conversation)
 
 
@@ -895,6 +917,7 @@ def replace_last_turn(
     conversation.updated_at = utcnow()
     session.commit()
     _process_committed_media(session, body)
+    run_chat.saved(body.question, conversation.id)
     return _summary(conversation)
 
 
@@ -1083,13 +1106,15 @@ class ActOutcomeBody(BaseModel):
 
 def _may_become(card: dict, outcome: str) -> bool:
     """The only moves a card makes: done once (a card the server saw pressed; an offer from the page),
-    cancelled once while it waits, undone only from done; an offer may be pressed again after its Undo."""
+    cancelled once while it waits, undone only from done, and done again from undone (Redo)."""
     state = _act_state(card)
     key = card.get("consent_id") or ""
     if outcome == "undone":
         return state == "done"
+    if outcome == "done" and state == "undone":
+        return True
     if card.get("type") == "offer":
-        return outcome == "done" and state in ("pending", "undone")
+        return outcome == "done" and state == "pending"
     if outcome == "cancelled":
         return state == "cancelled" or (state in ("pending", "expired") and not consent_store.was_spent(key))
     return state == "done" and not card.get("outcome") and not card.get("done")
@@ -1101,6 +1126,10 @@ def _apply_outcome(card: dict, body: ActOutcomeBody, session: Session) -> None:
     if body.outcome == "done" and card.get("type") == "offer":
         consent_store.take(key)
         card["summary"] = body.summary
+    elif card.get("outcome") == "undone":
+        #: Redo ran the act afresh, so the steps kept from the first run would take back the wrong thing:
+        #: the page's own Undo has the new ones, and a reopened chat offers none.
+        card["undo"] = []
     elif body.outcome == "done":
         result = consent_store.result_of(key) or {}
         card["summary"] = str(result.get("summary") or result.get("label") or card.get("label") or "")[:600]
@@ -1200,6 +1229,9 @@ def edit_answer(
         raise HTTPException(status_code=404, detail="That turn could not be found.")
     messages[position]["content"] = body.content
     messages[position]["edited"] = True
+    if messages[position].get("versions"):
+        # The pager opens on the last version, which is this answer.
+        messages[position]["versions"][-1]["text"] = body.content
     steps = _rewrite_answer_steps(messages[position].get("steps"), body.content)
     if steps:
         messages[position]["steps"] = steps

@@ -1,6 +1,6 @@
 // contacts.js: the contact book (L-general-747).
 //
-// Lazy, its own bundle (app.js, `LAZY_MODULES.contacts`): `renderContacts()`
+// Lazy, its own bundle (lazy-entries.js, `LAZY_MODULES.contacts`): `renderContacts()`
 // draws the Library's Contacts tab, `openContact(id)` a contact as a sheet
 // (from that list, the entity page's Contact and, later, an @ mention), and
 // `openContactEditor(page)` the form that makes or changes one. A contact is
@@ -34,7 +34,6 @@
   function contactsEmpty(kind) {
     const copy = {
       none: ["ph-address-book", "No contacts yet", "Keep a person's details and a log of what happened."],
-      match: ["ph-magnifying-glass", "No contacts match", "No contact has that in its name, details or fields."],
       failed: ["ph-warning", "Contacts did not load", "Try again in a moment."],
     }[kind];
     const li = document.createElement("li");
@@ -54,13 +53,24 @@
       actions.className = "row empty-actions";
       const make = document.createElement("button");
       make.type = "button";
-      make.className = "small";
+      make.className = "ghost small";
       make.append(contactIcon("ph-plus"), " New contact");
       make.dataset.emptyAction = "new-contact";
       actions.appendChild(make);
       li.appendChild(actions);
     }
     return li;
+  }
+
+  function initials(name) {
+    const words = name.trim().split(/\s+/).filter((word) => /^[\p{L}\p{N}]/u.test(word));
+    return [words[0], words.length > 1 ? words.at(-1) : ""].map((word) => [...(word || "")][0] || "").join("").toUpperCase() || "?";
+  }
+
+  function contactsNoMatch(q) {
+    const li = document.createElement("li");
+    li.className = "contacts-empty";
+    return nounCount.noMatch(li, `No contacts match “${q}”`, "contacts-search");
   }
 
   function contactListRow(c) {
@@ -71,17 +81,24 @@
     open.type = "button";
     open.className = "contacts-row-open";
     open.title = c.locked ? "A private contact: unlock to read it" : `Open ${c.name}`;
-    const name = document.createElement("span");
-    name.className = "contacts-row-name";
-    name.append(contactIcon(c.is_private ? "ph-lock-simple" : "ph-user"), c.name);
-    const sub = document.createElement("span");
-    sub.className = "muted contacts-row-sub";
+    const cell = (className, ...content) => {
+      const span = document.createElement("span");
+      span.className = className;
+      span.append(...content);
+      return span;
+    };
+    //: A mark of its own for each person (two letters of the name), the lock for one not readable yet.
+    const mark = cell("contacts-avatar", c.is_private ? contactIcon("ph-lock-simple") : initials(c.name));
+    mark.setAttribute("aria-hidden", "true");
+    const who = cell("contacts-row-who", cell("contacts-row-name", c.name));
+    const also = c.also_called?.length ? `Also called ${c.also_called.join(", ")}` : "";
+    const about = [also, c.description || (c.locked ? "Unlock to read it" : "")].filter(Boolean).join(" · ");
+    if (about) who.append(cell("muted contacts-row-sub", about));
+    open.append(mark, who);
     const first = c.first_detail;
-    sub.textContent = c.description || (first ? first.value : "") || (c.locked ? "Unlock to read it" : "");
-    const meta = document.createElement("span");
-    meta.className = "muted contacts-row-meta";
-    meta.textContent = c.interactions ? `${nounCount(c.interactions, "interaction")}, last ${contactWhen(c.last_at)}` : "";
-    open.append(name, sub, meta);
+    if (first) open.title += `, ${first.value}`; // the column cuts a long one
+    if (first) open.append(cell("contacts-row-detail", contactIcon((CONTACT_DETAIL_KINDS[first.kind] || CONTACT_DETAIL_KINDS.link).icon), first.value));
+    if (c.interactions) open.append(cell("muted contacts-row-meta", `Last contact ${contactWhen(c.last_at)}`));
     open.addEventListener("click", () => openContact(c.id));
     li.appendChild(open);
     return li;
@@ -93,7 +110,7 @@
     let body = null;
     let want = Infinity;
     while (rows.length < want) {
-      const res = await api(`/contacts?limit=500&offset=${rows.length}${q ? `&q=${encodeURIComponent(q)}` : ""}`, { silent: true });
+      const res = await api(`/contacts?limit=500&sort=${prefs.get("contacts-sort", "az")}&offset=${rows.length}${q ? `&q=${encodeURIComponent(q)}` : ""}`, { silent: true });
       body = await res.json();
       const page = body.contacts || [];
       want = Number(res.headers.get("X-Total-Count")) || page.length;
@@ -107,13 +124,20 @@
     const list = $("contacts-list");
     if (!list) return;
     const q = ($("contacts-search")?.value || "").trim();
+    if ($("contacts-sort")) $("contacts-sort").value = prefs.get("contacts-sort", "az");
+    const turn = (renderContacts.turn = (renderContacts.turn || 0) + 1);
     const body = await contactPages(q).catch(() => null);
+    //: A slower answer to an earlier search never replaces the later one's.
+    if (turn !== renderContacts.turn) return;
     if (!body) {
       list.replaceChildren(contactsEmpty("failed"));
       return;
     }
     const rows = body.contacts || [];
-    list.replaceChildren(...(rows.length ? rows.map(contactListRow) : [contactsEmpty(q && body.total ? "match" : "none")]));
+    nounCount.dock?.("library-contacts", rows.length, "contact", undefined, body.total || rows.length);
+    //: With none, the empty state's New contact is the one button (as on Documents and Images).
+    if (!q) $("contacts-new")?.classList.toggle("hidden", !(body.total || rows.length));
+    list.replaceChildren(...(rows.length ? rows.map(contactListRow) : [q && body.total ? contactsNoMatch(q) : contactsEmpty("none")]));
   }
 
   // ---- a contact's sheet --------------------------------------------------------------------------------
@@ -201,6 +225,7 @@
     });
     if (!page) return null;
     if (done) toast(done);
+    window.mentionStale?.();
     renderContacts();
     return page;
   }
@@ -216,6 +241,7 @@
     const text = document.createElement("p");
     text.className = "contact-log-text";
     text.textContent = item.text;
+    drawMentions(text);
     const base = `/contacts/${page.id}/interactions/${item.id}`;
     const notes = document.createElement("div");
     notes.className = "row contact-log-notes";
@@ -253,9 +279,16 @@
   function contactEventRow(e) {
     const row = document.createElement("div");
     row.className = "inbox-row";
-    const what = document.createElement("span");
-    what.className = "inbox-row-title";
+    //: Pressable, as the notes naming them are: the event or reminder in Reminders.
+    const what = document.createElement("button");
+    what.type = "button";
+    what.className = "linklike inbox-row-title";
+    what.title = e.kind === "event" ? "Open this event" : "Open this reminder";
     what.append(contactIcon(e.kind === "event" ? "ph-calendar-blank" : "ph-alarm"), e.text);
+    what.addEventListener("click", () => {
+      contactClose?.();
+      flashReminder(e.id);
+    });
     const when = document.createElement("span");
     when.className = "muted entity-row-sub";
     when.textContent = [contactWhen(e.due_at), e.location].filter(Boolean).join(", ");
@@ -297,15 +330,18 @@
   }
 
   async function deleteContact(page) {
-    if (!(await confirmDialog(`Delete “${page.name}” and its log? The notes stay.`, { confirmLabel: "Delete" }))) return;
+    //: Locked, its words are not here to make it again from: an Undo would bring back only the placeholder, so none is offered.
+    const words = page.locked ? "Delete this locked contact and its log? It can’t be brought back. The notes stay." : `Delete “${page.name}” and its log? The notes stay.`;
+    if (!(await confirmDialog(words, { confirmLabel: "Delete" }))) return;
     if (!(await contactCall(`/contacts/${page.id}`, "DELETE", null, null))) return;
     contactClose?.();
+    if (page.locked) return toast("Contact deleted.");
     //: Undo makes it again with its log: the same words, days and visible notes, on the same person.
     let id = page.id;
     const remake = async () => {
       const made = await apiJson("/contacts", {
         method: "POST",
-        body: JSON.stringify({ name: page.name, description: page.description, details: page.details, fields: page.fields, entity_id: page.entity_id, is_private: page.is_private }),
+        body: JSON.stringify({ name: page.name, description: page.description, details: page.details, fields: page.fields, also_called: page.also_called, entity_id: page.entity_id, is_private: page.is_private }),
       });
       for (const item of [...page.log].reverse()) {
         await apiJson(`/contacts/${made.id}/interactions`, { method: "POST", body: JSON.stringify({ at: item.at, text: item.text, note_ids: item.notes.map((n) => n.id) }) });
@@ -378,19 +414,61 @@
           about.push(p);
         }
         body.append(contactSection("About", about, "No description yet."));
+        //: The names they also go by, matched wherever their name is (other-names.js).
+        body.append(contactSection("Also called", [alsoCalled(page, `/contacts/${page.id}`)], ""));
         body.append(contactSection("Contact details", page.details.map(contactDetailRow), "No phone, email, address or link yet."));
-        body.append(contactSection("Fields", page.fields.map(contactFieldRow), "No fields yet: Edit adds one, a birthday or where you met."));
+        let field = null;
+        if (!page.fields.length) {
+          field = smallButton("ph:plus Add a field", "A name and value of your own", () => openContactEditor(page, true));
+          field.id = "contact-field-add";
+        }
+        body.append(contactSection("Fields", page.fields.map(contactFieldRow), "No fields yet: a birthday, or where you met.", field));
         const log = smallButton("ph:plus Log", "Log what happened, with the day and its notes", () => openInteractionEditor(page, null));
         log.id = "contact-log-add";
         body.append(contactSection("Interactions", page.log.map((item) => contactLogRow(page, item)), "Nothing logged yet.", log));
-        body.append(contactSection("Events", page.events.map(contactEventRow), "No event or reminder names them."));
-        body.append(contactSection("Named in", page.named_in.map(contactNamedRow), "No visible note names them."));
+        const mention = (row) => mentionedInRow(row, () => contactClose?.());
+        const [reminders, places] = [true, false].map((asked) => page.mentioned_in.filter((row) => (row.kind === "reminder") === asked));
+        const listed = new Set(page.events.map((event) => event.id));
+        body.append(contactSection("Events", [...page.events.map(contactEventRow), ...reminders.filter((row) => !listed.has(row.id)).map(mention)], "No event or reminder names them."));
+        body.append(contactSection("Named in", [...page.named_in.map(contactNamedRow), ...places.map(mention)], "No visible note, document or board names them."));
         card.appendChild(body);
       },
     });
   }
 
   // ---- the forms ----------------------------------------------------------------------------------------
+
+  /** Escape, the X and Cancel ask before typed words go, as the note editor does; gives the guarded close. */
+  function askBeforeLeaving(card, close, dirty, what) {
+    let asking = false;
+    const leave = async () => {
+      if (asking) return;
+      if (dirty()) {
+        asking = true;
+        const yes = await confirmDialog(`Discard your changes to ${what}?`, { confirmLabel: "Discard", cancelLabel: "Keep editing" });
+        asking = false;
+        if (!yes) return;
+      }
+      close();
+    };
+    //: On the window: the sheet's own Escape is on the document and was added after `build`.
+    const onKey = (event) => {
+      const sheet = card.closest(".sheet-overlay:not(.sheet-leaving)");
+      if (!sheet) return window.removeEventListener("keydown", onKey, true);
+      if (event.key !== "Escape" || !dirty() || document.querySelector(".confirm-overlay, .action-menu:not(.hidden)")) return;
+      if ([...document.querySelectorAll(".sheet-overlay:not(.sheet-leaving)")].pop() !== sheet) return;
+      event.preventDefault();
+      event.stopPropagation();
+      leave();
+    };
+    window.addEventListener("keydown", onKey, true);
+    card.addEventListener("click", (event) => {
+      if (!event.target.closest(".sheet-close") || !dirty()) return;
+      event.stopPropagation();
+      leave();
+    }, true);
+    return leave;
+  }
 
   function contactFormActions(close, save, saveLabel) {
     const actions = document.createElement("div");
@@ -410,6 +488,12 @@
       ok.disabled = false;
     });
     actions.append(cancel, ok);
+    //: Enter in a one-line field keeps the form, as in every other dialog.
+    setTimeout(() => actions.closest("[role=dialog]")?.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.isComposing || event.defaultPrevented || !event.target.matches("input[type=text].prop-value, input[type=text].prop-key")) return;
+      event.preventDefault();
+      ok.click();
+    }));
     return actions;
   }
 
@@ -425,8 +509,13 @@
 
   function contactRemoveButton(row, rows, entry, title) {
     const remove = smallButton("ph:x", title, () => {
+      const list = row.parentNode;
+      const next = row.nextElementSibling || row.previousElementSibling;
       row.remove();
       rows.splice(rows.indexOf(entry), 1);
+      //: A row taken out is work like a row typed in (a stray press outside keeps the form), and the focus goes to the next one.
+      list.dispatchEvent(new Event("input", { bubbles: true }));
+      (next?.querySelector("button.icon-only") || list.nextElementSibling?.querySelector("button"))?.focus();
     });
     remove.classList.add("icon-only");
     return remove;
@@ -480,14 +569,9 @@
     return { list, add, read: () => rows.map((r) => r.read()) };
   }
 
-  /** A row just added is focused and kept a row of room inside its scroller (nearestScrollParent.reveal, the row-room recipe). */
-  function focusAddedRow(input) {
-    input.focus();
-    nearestScrollParent.reveal(input.closest(".prop-row"));
-  }
-
-  /** A new contact (`seed` may carry `name` and the entity it records) or a change to one (`page`). */
-  function openContactEditor(page = null) {
+  /** A new contact (`seed` may carry `name` and the entity it records) or a change to one (`page`);
+      `newField` opens it with an empty field already added and focused. */
+  function openContactEditor(page = null, newField = false) {
     const editing = Boolean(page && page.id);
     const seed = page || {};
     let dirty = false;
@@ -499,6 +583,7 @@
       build: (card, close) => {
         card.classList.add("inbox-card", "contact-card");
         card.addEventListener("input", () => (dirty = true));
+        const leave = askBeforeLeaving(card, close, () => dirty, "this contact");
         const body = document.createElement("div");
         body.className = "inbox-body contact-form";
         const nameRow = document.createElement("div");
@@ -528,7 +613,10 @@
         const addButton = (label, title, list) => {
           const row = document.createElement("div");
           row.className = "row contact-form-add";
-          row.appendChild(smallButton(label, title, () => focusAddedRow(list.add())));
+          row.appendChild(smallButton(label, title, () => {
+            const input = list.add();
+            nearestScrollParent.revealAdded(input.closest(".prop-row"), input);
+          }));
           return row;
         };
         const addDetail = addButton("ph:plus Add a detail", "A phone, an email, an address or a link", details);
@@ -566,6 +654,7 @@
           dirty = false;
           close();
           openContact(done.id);
+          offerWikiRename(null, done, `/contacts/${done.id}`);
         };
         body.append(
           nameRow,
@@ -573,10 +662,11 @@
           contactSection("Contact details", [details.list, addDetail], ""),
           contactSection("Fields", [fields.list, addField], ""),
           ...extra,
-          contactFormActions(close, save, editing ? "Save" : "Keep contact"),
         );
-        card.appendChild(body);
-        setTimeout(() => name.focus(), 0);
+        //: The buttons stand under the scroller, never in it (the owner, 2026-12-22: Keep contact opened cut in half).
+        card.append(body, contactFormActions(leave, save, editing ? "Save" : "Keep contact"));
+        const first = newField ? fields.add() : name;
+        setTimeout(() => first.focus(), 0);
       },
     });
   }
@@ -599,6 +689,7 @@
       build: (card, close) => {
         card.classList.add("inbox-card", "contact-card");
         card.addEventListener("input", () => (dirty = true));
+        const leave = askBeforeLeaving(card, close, () => dirty, "this log line");
         const body = document.createElement("div");
         body.className = "inbox-body contact-form";
         const dayRow = document.createElement("div");
@@ -653,13 +744,18 @@
           close();
           openContact(page.id);
         };
-        body.append(dayRow, text, contactSection("Linked notes", [linked], "", link), contactFormActions(close, save, item ? "Save" : "Log it"));
-        card.appendChild(body);
+        body.append(dayRow, text, contactSection("Linked notes", [linked], "", link));
+        card.append(body, contactFormActions(leave, save, item ? "Save" : "Log it"));
         setTimeout(() => text.focus(), 0);
       },
     });
   }
 
   //: The file's whole surface: what other files and the stand-ins call.
+  SURFACES.wire("contacts-sort", "change", (event) => {
+    prefs.set("contacts-sort", event.target.value);
+    renderContacts();
+  });
+
   Object.assign(window, { openContact, openContactEditor, renderContacts });
 })();

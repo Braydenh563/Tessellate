@@ -22,16 +22,23 @@ from __future__ import annotations
 
 import json
 import logging
+from contextlib import contextmanager
+
 
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from tessellate.entry import provenance
+from tessellate.ai import adapt_capture
 from tessellate.core import crypto, jobs, vault
 from tessellate.core.database import Entry, EntryRevision, seal_row, unseal_row
 from tessellate.core.database_models_more import AuditLog
+from tessellate.entry.manager import tags_from_json
 
 _log = logging.getLogger(__name__)
 
+#: `session.info`: the tags a bulk seal has collected.
+_PENDING = "tags_to_forget"
 _PAYLOAD_SIDES = ("before", "after")
 
 
@@ -45,15 +52,63 @@ def _sealed_payload(payload: dict, key: bytes) -> dict | None:
     return {**payload, **fresh} if fresh else None
 
 
+def ordinary(session: Session, wanted: set[str]) -> set[str]:
+    """Which of `wanted` (lower case) a note that is neither private nor deleted carries."""
+    held: set[str] = set()
+    if not wanted:
+        return held
+    query = select(Entry.tags).where(Entry.is_private == False, Entry.is_deleted == False)  # noqa: E712
+    for raw in session.scalars(query):
+        held |= wanted & {tag.lower() for tag in tags_from_json(raw)}
+        if held == wanted:
+            break
+    return held
+
+
+def forget_unshared(session: Session, tags: list[str]) -> None:
+    """A tag only private notes carry leaves the capture defaults' file (`adapt/capture.json`)."""
+    from tessellate.core import deps
+
+    wanted = {tag.lower() for tag in tags}
+    if not wanted:
+        return
+    try:
+        adapt_capture.forget_tags(deps.get_config().data_dir, wanted - ordinary(session, wanted))
+    except Exception:  # noqa: BLE001 - a learned default never stops a note being sealed
+        _log.warning("The learned tags could not be cleared", exc_info=True)
+
+
 def seal(session: Session, entry: Entry, key: bytes) -> None:
     """A note just made private: its tag columns, its revisions' and its audit payloads."""
+    revisions = session.scalars(select(EntryRevision).where(EntryRevision.entry_id == entry.id)).all()
+    tags = [tag for row in (entry, *revisions) for tag in tags_from_json(row.tags)]
     seal_row(entry, every_column=True)
-    for revision in session.scalars(select(EntryRevision).where(EntryRevision.entry_id == entry.id)):
+    for revision in revisions:
         seal_row(revision, every_column=True)
     for row in session.scalars(select(AuditLog).where(AuditLog.entity_type == "entry", AuditLog.entity_id == entry.id)):
         sealed = _sealed_payload(row.payload, key) if isinstance(row.payload, dict) else None
         if sealed is not None:
             row.payload = sealed  # a new dict: the JSON column only notices a new value
+    pending = session.info.get(_PENDING)
+    if pending is None:
+        forget_unshared(session, tags)
+    else:
+        pending.extend(tags)
+
+
+@contextmanager
+def forgetting_once(session: Session):  # noqa: ANN201
+    """Around a bulk seal: `forget_unshared` reads every ordinary note's tags,
+    so it runs once for all of them rather than once a note."""
+    if session.info.get(_PENDING) is not None:
+        yield  # already inside one
+        return
+    session.info[_PENDING] = []
+    try:
+        yield
+        forget_unshared(session, session.info[_PENDING])
+    finally:
+        del session.info[_PENDING]
 
 
 def unseal(session: Session, entry: Entry) -> None:
@@ -64,8 +119,23 @@ def unseal(session: Session, entry: Entry) -> None:
         unseal_row(revision)
 
 
+def _seal_paths(session: Session, key: bytes) -> int:
+    """Private notes sealed by an earlier version still name their file in plain text."""
+    rows = session.scalars(
+        select(Entry).where(
+            Entry.is_private.is_(True), Entry.source_path != "", Entry.source_path.not_like("%#sealed-%")
+        )
+    ).all()
+    changed = 0
+    for entry in rows:
+        sealed = provenance.sealed_path(entry.source_path, key)
+        changed += sealed != entry.source_path
+        entry.source_path = sealed
+    return changed
+
+
 def seal_legacy(session: Session | None = None) -> int:
-    """Seal every private note's tags an older version left plain. Needs the key;
+    """Seal every private note's tags and file name an older version left plain. Needs the key;
     returns how many values it sealed. Raw SQL, as the typed column reads plaintext."""
     from tessellate.core import deps
 
@@ -75,7 +145,7 @@ def seal_legacy(session: Session | None = None) -> int:
     own = session is None
     session = session or deps.get_db().session()
     try:
-        sealed = _seal_columns(session, key) + _seal_payloads(session, key)
+        sealed = _seal_columns(session, key) + _seal_payloads(session, key) + _seal_paths(session, key)
         if sealed:
             session.commit()
         return sealed
@@ -89,6 +159,7 @@ def _seal_columns(session: Session, key: bytes) -> int:
     queries = (
         ("entries", ("tags", "suggested_tags", "discarded_tags"), "is_private = 1"),
         ("entry_revisions", ("tags",), "entry_id IN (SELECT id FROM entries WHERE is_private = 1)"),
+        ("reminders", ("text", "description", "location", "people"), "entry_id IN (SELECT id FROM entries WHERE is_private = 1)"),
     )
     conn = session.connection()
     for table, columns, where in queries:

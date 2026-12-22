@@ -37,6 +37,8 @@ MID_LATE_TOPICS.extend(
                 "Python lint (Ruff) in Settings, Packages (a 3.7 MB download, 10 MB on "
                 "disk): an unused import or variable or a name that is not defined is "
                 "underlined, with Ruff's own fix in the hover card where it has one. "
+                "Format then lays a .py file out with Ruff's formatter; without it "
+                "Format only trims line ends and offers the package. "
                 "It runs on this computer and works offline. Not checked yet: CSS and SQL "
                 "show no underlines, and TypeScript types are removed when it runs, "
                 "not checked, so a wrong type is not flagged."
@@ -60,7 +62,7 @@ MID_LATE_TOPICS.extend(
             "id": "sign-in",
             "keywords": ("signing in", "sign in", "password when the app opens", "ask for a password", "open without a password", "skip the password", "no password on open"),
             "body": (
-                "Settings, Account & security, Signing in. Ask for a password when the app opens is on by "
+                "Settings, Account & security, Signing in and locking. Ask for a password when the app opens is on by "
                 "default. Turned off, the app opens on this computer without asking; another device on your "
                 "network still needs the password, and so do private notes, which stay encrypted and ask for "
                 "it when you open one. Turning it off asks for your current password. The app is single-user: "
@@ -77,13 +79,17 @@ MID_LATE_TOPICS.extend(
             ),
             "body": (
                 "Notes, Tasks shows every checklist line in your notes as one list. "
+                "Drag a task by its grip (or Alt+Up and Alt+Down, or Move up in its menu) to reorder it; "
+                "its details hold a priority and free-text notes; Atlas can add, tick, "
+                "park, rename, prioritise and delete tasks. "
                 "A task is a line written as - [ ] something; a box indented under it "
                 "is its sub-task; the note that holds them is the project, named by its "
                 "first line. New task adds to your Inbox (a note headed Inbox, made with "
                 "the first task); New project makes a note with its first task; the add "
-                "row on a card adds a task to that note, and Enter keeps the field for the "
-                "next one. Words like fri 3pm set the due time, shown as chips before you "
-                "press Enter, and !high or !low sets the priority. Ticking a box edits the "
+                "row on a card adds a task to that note (the Inbox's field is always there), and Enter or Add "
+                "keeps the field for the next one. Words like fri 3pm set the due time and every friday a repeat, "
+                "shown as chips before you press Enter; the Day, Time and Priority chips (or !high or !low typed) "
+                "set what the words left out. Ticking a box edits the "
                 "note, kept in its History, and its toast has Undo. Click a task for its "
                 "details: words, due, priority, sub-tasks and the project to move it to. "
                 "Keys: n a new task, x ticks, the arrows move, Delete removes. "
@@ -91,9 +97,40 @@ MID_LATE_TOPICS.extend(
                 "(shown as the task's due time; ticking either ticks the other) or parks "
                 "it for Someday, which writes #someday on the line; a note tagged someday "
                 "parks all of its tasks. The bar shows Open, Someday or Done. Private "
-                "notes stay out of the list. Ask Atlas to list, add, tick or park a "
-                "task by its words, such as tick off the book flights task; it edits "
-                "the note as the tab does and asks first."
+                "notes stay out of the list. Ask Atlas to list, add, tick, park, rename, "
+                "delete or prioritise a task by its words, such as tick off the book "
+                "flights task; it edits the note as the tab does and asks first."
+            ),
+            "badge": {"label": "Notes", "tab": "notes"},
+        },
+        #: ai/promises.py, promises-view.js.
+        {
+            "id": "promises",
+            "keywords": (
+                "promises", "promise", "what do i owe", "who owes me", "owed", "waiting on", "borrowed", "lent",
+                "commitments", "follow up with someone", "i said i would", "between me and",
+            ),
+            "body": (
+                "Notes, Promises lists what you owe people and what they owe you, read out "
+                "of the sentences you already write: I told Lena I'd send her two case "
+                "studies, still waiting on Tom for the budget, borrowed Dan's drill, Priya "
+                "to test the wording. No model is used and nothing is copied: a row is the "
+                "sentence, and pressing it opens the note there. "
+                "When a later note says it happened (Sent Priya the scope) the promise "
+                "moves to Settled with that sentence beside it. One raised in more than "
+                "one note is marked Came up again, one with a day shows when it is due, "
+                "and one nobody has mentioned for two months moves to Gone quiet. "
+                "Tick one when it is done; a tick box in its note is ticked too. Press a "
+                "name for everything between you and that person. One row can be with several "
+                "people (buy Gene and Jayden a present): it counts for each, one tick covers "
+                "all, and a note saying one person's is done leaves the rest. Likely by means "
+                "the day was guessed from what it is, as in a christmas present. The row's menu has Remind "
+                "me and Set aside, for a row that is not a promise. Every change has Undo. "
+                "Private and archived notes ask for nothing. "
+                "Ask or Chat answer from the same list, with or without a model: what do I "
+                "owe people, what am I waiting on, what's outstanding with Priya, what have "
+                "I borrowed, did I ever send Lena the case studies. A reminder that names a "
+                "person brings what is open between you in its Brief."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -120,9 +157,9 @@ MID_LATE_TOPICS.extend(
         #: L-general-749: ai/briefing.py, Settings, General, Briefing.
         {
             "id": "briefing",
-            "keywords": ("briefing", "morning briefing", "daily briefing", "schedule a briefing", "brief me", "weekday briefing", "what is due today"),
+            "keywords": ("briefing", "morning briefing", "daily briefing", "daily brief", "schedule a briefing", "brief me", "weekday briefing", "what is due today"),
             "body": (
-                "Settings, General, Briefing writes a chat for you on a schedule: never (the "
+                "Settings, General, Notifications and briefing. A briefing is a chat written for you on a schedule: never (the "
                 "default), every day, on weekdays or every Monday, at the time you pick. It "
                 "lists what is due today, what is overdue and which notes changed since the "
                 "last one, and is kept in Chat titled with the day. It is written once when "
@@ -164,7 +201,7 @@ MID_LATE_TOPICS.extend(
                 "and Fields you name yourself, a birthday or where you met; Edit changes them. "
                 "Interactions is the log: Log adds what happened with its day and Link a note joins "
                 "notes to the line; a line's menu edits, links or removes it. Events lists the "
-                "reminders and events that name them, and Named in the notes that do. A contact is "
+                "reminders and events that name them, and Named in the notes, documents and boards that do. A contact is "
                 "the stored form of the person your notes name, so Contact on their page opens it "
                 "and Open their page goes back. Make private seals it with your password, as a "
                 "private note is, and a private or binned note is never listed on a contact. "
@@ -172,6 +209,25 @@ MID_LATE_TOPICS.extend(
                 "search. Delete removes the contact and its log (with Undo); the notes stay. In Chat, add a contact called "
                 "Sarah Lee, phone 0412 555 019 or log a call with Sarah Lee: asked about the lease makes a card that "
                 "waits for Confirm, with or without a model, and Undo takes it back; Chat leaves a private contact alone."
+            ),
+            "badge": {"label": "Library", "tab": "library"},
+        },
+        {
+            "id": "contact-names",
+            "keywords": (
+                "@ mention", "mention someone", "mention a person", "at sign", "tag a person", "mention",
+                "nickname", "nicknames", "also called", "another name", "other names",
+            ),
+            "body": (
+                "To mention someone, type @ and a name wherever you write (notes, documents, boards, reminders, tasks, comments): "
+                "contacts come first, then people your notes name, and New contact makes one without stopping you, with Undo. "
+                "A mention opens the contact, and hovering it shows who they are; renaming the contact offers to change its mentions. "
+                "In Chat and Ask, a question with @Name in it reads the notes that name them. "
+                "On a contact, Also called keeps the other names they go by: Add a name takes a nickname, its × removes it, and "
+                "notes that say it, search, Tasks, dates and Ask count it as them, notes already written too. A name "
+                "that is an ordinary word, as Rose is, counts only with a capital; one that is somebody else's asks "
+                "first; one your notes give (everyone calls her Gen) is offered there. "
+                "In Chat, call Genevieve Gen or stop calling Genevieve Gen does the same after you confirm it."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

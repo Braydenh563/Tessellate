@@ -10,12 +10,12 @@
   //: "settings" surface it ran before the pane existed, so About showed no logo (the owner, 2026-12-07).
   window.drawAboutEmblem = function () {
     const holder = document.getElementById("about-emblem");
-    if (holder && !holder.querySelector(".emblem-art")) renderEmblemWhenShown(holder, 96, true);
+    if (holder && !holder.querySelector(".emblem-art")) renderEmblemWhenShown(holder, 64, true);
   };
 
   wire("embedding-apply").addEventListener("click", applyEmbeddingBackend);
 
-  onSurface("settings-learned", wireLearnedSection);
+  onSurface("settings-memory", wireLearnedSection);
 
   wirePrefsDirtyMarks();
 
@@ -128,7 +128,7 @@
   //: cap): only the pane and a save after a gesture draw it, and `saveSkillList`'s call
   //: reaches it through its stand-in (`LAZY_ENTRY_POINTS`, app.js).
   function skillRow(skill) {
-    const li = document.createElement("li");
+    const li = rowEdit.row(document.createElement("li"), skill.name);
     const row = document.createElement("div");
     row.className = "entry-meta skill-row";
     //: A title, a label and facts, not six pills of one weight (owner: "there
@@ -168,7 +168,7 @@
       const actions = document.createElement("span");
       actions.className = "entry-actions";
       actions.appendChild(
-        smallButton("Edit", "Edit this skill", () => skillEditor("start", skill))
+        rowEdit.button(skill.name, () => skillEditor("edit", skill))
       );
       actions.appendChild(
         smallButton("Delete", "Remove this skill", async () => {
@@ -185,18 +185,17 @@
 
   async function renderSkillSettings() {
     const list = $("skill-list");
+    if (!list) return loadSkills();
     showSkeletons(list, 3, "li");
     try {
       await loadSkills();
     } finally {
       clearSkeletons(list);
     }
-    list.replaceChildren();
-    for (const skill of allSkills()) list.appendChild(skillRow(skill));
+    rowEdit.fill(list, allSkills().map(skillRow));
     $("skills-count").textContent = String(allSkills().length);
     renderSkillFolderLine();
-    if (!$("skill-tool-list").children.length) skillEditor("tools", []);
-    if (!$("skill-verify-tool").children.length) skillEditor("verify", null);
+    if (!$("skill-tool-list").children.length) skillEditor("blank", true);
     renderGuideSettings();
   }
 
@@ -272,11 +271,11 @@
     $("pref-update-bar").checked = prefsCache?.show_update_bar !== false;
     $("pref-update-channel-main").checked = prefsCache?.update_channel === "main";
     $("pref-update-beta").checked = prefsCache?.update_beta === true;
-    $("update-check-status").textContent = "";
+    $("update-check-status").textContent = "Asks GitHub once, now.";
     $("update-apply-now").classList.toggle("hidden", !(checkForUpdate.last?.update_available && checkForUpdate.last.can_auto_apply));
     $("update-version-select").classList.add("hidden");
     $("update-install-version").classList.add("hidden");
-    $("update-version-status").textContent = "";
+    $("update-version-status").textContent = "Install a release by its number, newer or older.";
     refreshAboutDesktop(await desktopShell());
   }
 
@@ -362,23 +361,17 @@
   //: "settings" surface it ran before the pane existed, so About showed no logo (the owner, 2026-12-07).
   function drawAboutEmblem() {
     const holder = document.getElementById("about-emblem");
-    if (holder && !holder.querySelector(".emblem-art")) renderEmblemWhenShown(holder, 96, true);
+    if (holder && !holder.querySelector(".emblem-art")) renderEmblemWhenShown(holder, 64, true);
   }
 
   // ---- writing guides (L-chat-842) ----
   //
   // The person's own guides are the `writing_guides` preference, so a save or a delete goes through
-  // PUT /preferences and Settings' history undoes it. A built-in is edited by saving one of its name,
-  // which replaces it; Reset deletes that copy and the built-in is back.
-  async function saveGuides(list, said) {
-    const status = $("guide-status");
-    try {
-      prefsCache = await apiJson("/preferences", { method: "PUT", body: JSON.stringify({ writing_guides: list }) });
-      if (status) status.textContent = said;
-      renderGuideSettings();
-    } catch (error) {
-      if (status) status.textContent = error.message;
-    }
+  // PUT /preferences and Settings' history undoes it. A built-in's edit is saved as one of its name,
+  // which replaces it; Reset deletes that copy and the built-in is back. Editing is in the row (row-edit.js).
+  async function saveGuides(list) {
+    prefsCache = await apiJson("/preferences", { method: "PUT", body: JSON.stringify({ writing_guides: list }) });
+    await renderGuideSettings();
   }
 
   //: Read from GET /guides at each draw, not from `prefsCache`, so a save never writes back a stale list.
@@ -388,22 +381,41 @@
     return guidesNow.guides.filter((g) => !g.builtin).map(({ builtin, ...g }) => g);
   }
 
+  const sameName = (one, other) => one.toLowerCase() === other.toLowerCase();
+
   function editGuide(guide) {
-    $("guide-name").value = guide.name;
-    $("guide-when").value = guide.when || "";
-    $("guide-body").value = guide.body || "";
-    $("guide-examples").value = guide.examples || "";
-    $("guide-use-examples").checked = Boolean(guide.use_examples);
-    $("guide-name").focus();
+    //: A built-in keeps its name: the name is what makes the saved copy an edit of it.
+    const shipped = guidesNow.shipped.has(guide.name.toLowerCase());
+    const others = guidesNow.guides.filter((g) => g !== guide).map((g) => g.name);
+    rowEdit.open({
+      list: $("guide-list"),
+      key: guide.name,
+      label: `the “${guide.name}” guide`,
+      title: `Edit ${guide.name}`,
+      fields: [
+        ...(shipped ? [] : [{ name: "name", label: "Name", value: guide.name, max: 40, required: "A guide needs a name." }]),
+        { name: "when", label: "Words that suggest it, with commas", value: guide.when, max: 200 },
+        { name: "body", label: "How the answer should be laid out", value: guide.body, rows: 4, max: 2000, required: "Say what the guide asks for." },
+        { name: "examples", label: "Examples of the form (optional)", value: guide.examples, rows: 2, max: 2000 },
+        { name: "use_examples", label: "Send the examples too: better on small models, and they take more room", value: guide.use_examples, check: true },
+      ],
+      check: ({ name }) => name && rowEdit.taken("guide", name, others) && [rowEdit.taken("guide", name, others), "name"],
+      save: (now) => {
+        const next = { ...guide, name: guide.name, ...now };
+        delete next.builtin;
+        const before = ownGuides();
+        const at = before.findIndex((g) => sameName(g.name, guide.name));
+        return saveGuides(at < 0 ? [...before, next] : before.with(at, next)).then(() => ({ key: next.name }));
+      },
+    });
   }
 
   function guideRow(guide) {
-    const li = document.createElement("li");
-    const row = document.createElement("span");
-    row.className = "item-label-row";
-    const name = document.createElement("strong");
-    name.textContent = guide.name;
-    row.appendChild(name);
+    const li = rowEdit.row(document.createElement("li"), guide.name);
+    const row = document.createElement("div");
+    row.className = "entry-meta skill-row"; // the skills list's anatomy
+    row.appendChild(chip(guide.name, "item-title"));
+    if (guide.builtin) row.appendChild(chip("Built-in", "item-label"));
     if (guide.use_examples && guide.examples) row.appendChild(chip("With examples", "item-fact"));
     const when = document.createElement("span");
     when.className = "muted skill-blurb";
@@ -411,11 +423,13 @@
     row.appendChild(when);
     const actions = document.createElement("span");
     actions.className = "entry-actions";
-    actions.appendChild(smallButton("Edit", `Edit the ${guide.name} guide`, () => editGuide(guide)));
+    actions.appendChild(rowEdit.button(guide.name, () => editGuide(guide)));
     if (!guide.builtin) {
       const word = guidesNow.shipped.has(guide.name.toLowerCase()) ? "Reset" : "Delete";
       actions.appendChild(smallButton(word, `${word} the ${guide.name} guide`, () =>
-        saveGuides(ownGuides().filter((g) => g.name.toLowerCase() !== guide.name.toLowerCase()), `${guide.name}: ${word === "Reset" ? "back to the built-in" : "deleted"}.`)));
+        saveGuides(ownGuides().filter((g) => !sameName(g.name, guide.name)))
+          .then(() => ($("guide-status").textContent = `${guide.name}: ${word === "Reset" ? "back to the built-in" : "deleted"}.`))
+          .catch((error) => toast(error.message, true))));
     }
     li.append(row, actions);
     return li;
@@ -426,7 +440,7 @@
     if (!list) return;
     const { guides = [], builtin_names: shipped = [] } = await apiJson("/guides").catch(() => ({}));
     guidesNow = { guides, shipped: new Set(shipped.map((n) => n.toLowerCase())) };
-    list.replaceChildren(...guides.map(guideRow));
+    rowEdit.fill(list, guides.map(guideRow));
   }
 
   wire("guide-save").addEventListener("click", () => {
@@ -437,12 +451,18 @@
       examples: $("guide-examples").value.trim(),
       use_examples: $("guide-use-examples").checked,
     };
-    if (!guide.name || !guide.body) {
-      $("guide-status").textContent = "A guide needs a name and what it asks for.";
-      return;
-    }
-    const rest = ownGuides().filter((g) => g.name.toLowerCase() !== guide.name.toLowerCase());
-    saveGuides([...rest, guide], `${guide.name}: saved.`);
+    const status = $("guide-status");
+    const wrong = !guide.name || !guide.body ? "A guide needs a name and what it asks for." : rowEdit.taken("guide", guide.name, guidesNow.guides.map((g) => g.name));
+    status.classList.toggle("error", Boolean(wrong));
+    if (wrong) return (status.textContent = wrong);
+    saveGuides([...ownGuides(), guide]).then(
+      () => {
+        for (const id of ["guide-name", "guide-when", "guide-body", "guide-examples"]) $(id).value = "";
+        $("guide-use-examples").checked = false;
+        status.textContent = `Added “${guide.name}”.`;
+      },
+      (error) => (status.classList.add("error"), (status.textContent = error.message))
+    );
   });
 
   Object.assign(window, { renderSkillSettings });

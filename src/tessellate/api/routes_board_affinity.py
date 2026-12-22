@@ -22,11 +22,13 @@ from __future__ import annotations
 import json
 import logging
 import re
+from collections import Counter
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.ai import note_rank
 from tessellate.api.routes_map_suggest import _candidates
 from tessellate.core import deps, egress, jobs
 from tessellate.core.deps import get_session
@@ -54,28 +56,33 @@ def _words(text: str) -> set[str]:
     return {w for w in re.findall(r"[a-z0-9']{3,}", text.casefold()) if w not in _STOP}
 
 
+def _stemmed(rows: list[tuple[int, str]]) -> tuple[dict[int, set[str]], dict[str, str]]:
+    """Each sticky's words as stems ("deploys" is "deploy"), and each stem's shortest written form."""
+    written = {i: _words(text) for i, text in rows}
+    every = sorted(set().union(*written.values()), key=lambda w: (len(w), w))
+    stem_of = dict(zip(every, note_rank.word_keys(every), strict=True))
+    names: dict[str, str] = {}
+    for w in every:
+        names.setdefault(stem_of[w], w)
+    return {i: {stem_of[w] for w in words} for i, words in written.items()}, names
+
+
 def _by_words(rows: list[tuple[int, str]]) -> list[tuple[str, list[int]]]:
     """Greedy: the word the most unplaced stickies share (two at least) names a
     group of them; what shares nothing is left to the caller."""
-    left = {i: _words(text) for i, text in rows}
+    left, names = _stemmed(rows)
     #: A word on most of the stickies ("item", the board's own subject) splits nothing.
-    onboard: dict[str, int] = {}
-    for words in left.values():
-        for w in words:
-            onboard[w] = onboard.get(w, 0) + 1
+    onboard = Counter(w for words in left.values() for w in words)
     ceiling = max(2, int(len(rows) * 0.6)) if len(rows) >= 4 else len(rows)
     out: list[tuple[str, list[int]]] = []
     while True:
-        count: dict[str, int] = {}
-        for words in left.values():
-            for w in words:
-                count[w] = count.get(w, 0) + 1
+        count = Counter(w for words in left.values() for w in words)
         shared = [(n, w) for w, n in count.items() if n >= 2 and onboard[w] <= ceiling]
         if not shared:
             return out
         n, word = min(shared, key=lambda p: (-p[0], p[1]))
         members = [i for i in left if word in left[i]]
-        out.append((word.capitalize(), members))
+        out.append((names[word].capitalize(), members))
         for i in members:
             del left[i]
 

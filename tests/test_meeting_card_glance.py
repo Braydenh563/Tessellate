@@ -5,6 +5,7 @@ libr-1011 row 1238). `meetingGlance` is run in node on the writer's own shape
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -114,3 +115,8 @@ def test_when_and_who_come_first_from_the_properties():
     assert rows[0]["text"].endswith("· with Sam, Ana, Priya and 1 more")
     empty = _glance("# Standup\n\n## Agenda\n\n## Notes\n", attendees=["Sam"])
     assert empty == [{"label": "With", "text": "Sam"}, {"label": "", "text": "Nothing written yet."}]
+
+
+def test_a_meeting_card_says_when_and_who_once():
+    """Audit a3: the properties table repeated the When line and the meeting chip."""
+    assert re.search(r"filter\(\(\[key\]\) => !\(glance && /\^\(type\|date\|attendees\)\$/\.test\(key\)\)\)", CARDS)

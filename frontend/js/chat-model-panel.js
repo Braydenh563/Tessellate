@@ -232,9 +232,11 @@ personaOptions.pill = function chatVoicePill() {
   //: At a phone's width the pill sits in the options panel, so the gear says who is answering (L-chat-787).
   const gear = $("chat-dock-more-btn");
   if (gear) gear.title = `Chat options: answering as ${persona.value}`;
+  //: The menu is held here: open, it is moved out of the wrap, and a second press wrote its rows into the pill (the owner, 2026-12-22).
+  const menu = wrap.lastChild;
   wrap.addEventListener("click", () => {
-    wrap.querySelector(".menu-heading") || kebabMenu.rows(wrap.lastChild, items);
-    wrap.querySelector(".menu-heading").textContent = personaHeading();
+    if (!menu.firstChild) kebabMenu.rows(menu, items);
+    menu.querySelector(".menu-heading").textContent = personaHeading();
   }, true);
   slot.replaceChildren(wrap);
   if (hadFocus) opener.focus();
@@ -255,7 +257,7 @@ function renderChatUsage(tokens) {
   if (!el) return;
   const total = Number(tokens) || 0;
   el.hidden = total === 0;
-  el.textContent = total ? `${formatTokens(total)} tokens` : "";
+  el.textContent = total ? `This whole chat: ${formatTokens(total)} tokens` : "";
   renderChatTurnCount();
 }
 
@@ -282,7 +284,8 @@ function renderChatContextMeter(stats) {
   // percentage answered "how full", which the colour already says at a
   // glance; the two counts answer the question a percentage cannot, how
   // much room is actually left to work with.
-  pill.textContent = `${compactTokens(used)} / ${compactTokens(window)}`;
+  // The word names what the counts are of: "1.8k / 8.2k" alone was a riddle.
+  pill.textContent = `Context ${compactTokens(used)} / ${compactTokens(window)}`;
   pill.classList.toggle("is-warn", pct >= 70 && pct < 85);
   pill.classList.toggle("is-danger", pct >= 85);
   const approx = stats.usage_source === "estimated" ? "about " : "";
@@ -293,7 +296,7 @@ function renderChatContextMeter(stats) {
 }
 
 
-//: How long the thread is, beside what it has cost: Compress and Fork both answer "this has got long", which a token count does not say in a unit anyone thinks in.
+//: How long the thread is: Compress and Fork both answer "this has got long", which a token count does not say in a unit anyone thinks in.
 function renderChatTurnCount() {
   const el = $("chat-turns");
   if (!el) return;

@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import events
 from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape, writes
+from tessellate.core.read_scope import scope
 from tessellate.entry.manager import entry_tags, log_action, mark_edited, note_is_sealed, record_revision, tags_from_json
 from tessellate.entry.tagnames import normalise_tags
 from tessellate.repo import NotFound
@@ -48,11 +49,9 @@ def _tag_fingerprint(session: Session) -> tuple:
     tag edit bumps it, and the live-entry count catches soft-delete/restore
     even on the rare row an edit doesn't touch. `writes(Entry)` tells two
     writes in one clock tick apart."""
-    deps = importlib.import_module("tessellate.core.deps")
-
     live = Entry.is_deleted == False  # noqa: E712
     count, newest = session.execute(select(func.count(Entry.id), func.max(Entry.updated_at)).where(live)).one()
-    return (str(deps.get_config().data_dir), count or 0, newest, writes(Entry))
+    return (scope(session), count or 0, newest, writes(Entry))
 
 
 def reset_tag_cache() -> None:
@@ -175,7 +174,7 @@ def _retag(session: Session, entries, change) -> dict[int, list[str]]:
     return before
 
 
-def rename(session: Session, olds: list[str], new: str) -> dict[int, list[str]]:
+def rename(session: Session, olds: list[str], new: str, only: list[int] | None = None) -> dict[int, list[str]]:
     """Rename (or merge, if `new` already exists, or if several `olds` are
     given) tags everywhere, in one transaction.
 
@@ -184,7 +183,7 @@ def rename(session: Session, olds: list[str], new: str) -> dict[int, list[str]]:
     intact and put an empty-string tag on every note that had `old`
     (measured: four notes). The result on each note is normalised too, so
     renaming onto a tag the note already has in another case ("Food" onto a
-    note with "food") folds into that one instead of leaving both.
+    note with "food") folds into that one instead of leaving both. `only` keeps to the notes it names.
     """
     cleaned = normalise_tags([new])
     if not cleaned:
@@ -201,7 +200,8 @@ def rename(session: Session, olds: list[str], new: str) -> dict[int, list[str]]:
             return tags
         return [t for t in tags if t not in wanted] + [new]
 
-    holders = [e for e in session.scalars(select(Entry)) if wanted.intersection(entry_tags(e))]
+    among = select(Entry) if only is None else select(Entry).where(Entry.id.in_(only))
+    holders = [e for e in session.scalars(among) if wanted.intersection(entry_tags(e))]
     return _retag(session, holders, change)
 
 

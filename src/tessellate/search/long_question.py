@@ -23,6 +23,7 @@ from collections import Counter
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.search import query as query_understanding
 
 #: The ask is kept to this many words: a request that runs on is a paste.
@@ -34,13 +35,16 @@ PRICED_TERMS = 100
 #: bm25's term-frequency saturation, FTS5's default.
 _K1 = 1.2
 
-_SENTENCES = re.compile(r"(?<=[.!?])\s+|\n+")
+_SENTENCES = re.compile(SENTENCE_END + r"\s+|\n+")
 #: A sentence with no question mark reads as a request by its first word.
 _REQUEST_LEAD = re.compile(
     r"^(?:and |so |then |now |also |but )?(?:please|tell me|explain|summari[sz]e|find|list|give|show|write|compare|describe|help|draft|"
     r"suggest|recommend|check|(?:can|could|would|will) you)\b",
     re.IGNORECASE,
 )
+
+#: A lettered part's own mark ("B. Why is it so?"), which a sentence end leaves on it as it would an initial.
+_LETTER = re.compile(r"^[A-Za-z][.)]\s+")
 
 
 def _sentences(text_value: str) -> list[str]:
@@ -54,8 +58,9 @@ def ask_of(text_value: str) -> str:
     if not sentences:
         return ""
     for sentence in reversed(sentences):
-        if sentence.endswith("?") or _REQUEST_LEAD.match(sentence):
-            return sentence
+        asked = _LETTER.sub("", sentence)
+        if asked.endswith("?") or _REQUEST_LEAD.match(asked):
+            return asked
     return sentences[-1]
 
 

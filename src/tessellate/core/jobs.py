@@ -61,7 +61,7 @@ import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
 
-from tessellate.core import jobcarry, jobruns, jobstore, model_gate, origin
+from tessellate.core import jobcarry, jobruns, jobstore, model_gate, origin, run_about
 
 logger = logging.getLogger("tessellate.jobs")
 
@@ -135,9 +135,9 @@ KIND_LANES: dict[str, str] = {
     #: Tidy's whole-notebook link reason pass (INBOX 691): no model, but a
     #: notebook-wide walk, so it waits behind nothing a person is waiting on.
     "tidy-link-reasons": "batch",
-    #: Reading the dates in notes saved before `timewords` read written-out
-    #: ones (`entry/redate.py`): a notebook-wide walk, once.
+    #: The dates in notes saved before `timewords` read written-out ones (`entry/redate.py`).
     "redate": "batch",
+    "names": "batch",  # notes already written, matched to an other name just given (`entry/name_matching.py`)
     #: The reminder notifier's loop (`core/reminder_notifier.py`).
     "reminder-notifier": "notify",
     #: Brief 9: a model download, and an autonomous pass (see the lanes).
@@ -216,6 +216,7 @@ LABELS: dict[str, str] = {
     "pass": "Running a scheduled pass",
     "tidy-link-reasons": "Naming link reasons",
     "redate": "Reading dates in notes",
+    "names": "Finding a person's other names",
     "pull": "Downloading a model",
     "autonomous": "Autonomous pass",
     "import": "Importing a folder of notes",
@@ -357,11 +358,11 @@ class Job:
         if self.kind in OWN_RUN_KINDS:
             return None
         label = LABELS.get(self.kind, self.kind.replace("-", " ").capitalize())
-        run = jobruns.Run(
-            LEDGER_KINDS.get(self.kind, self.kind), None, title=f"{label}: {self.name}" if self.name else label
-        )
-        #: Its row on the running list is the pool's own; the run adds lines.
-        run.listed = True
+        about = run_about.of_job(self.kind, self.args)  # named when it is drawn, never here
+        title = f"{label}: {self.name}" if self.name and not about else label
+        run = jobruns.Run(LEDGER_KINDS.get(self.kind, self.kind), None, title=title)
+        #: Listed: its row on the running list is the pool's own; the run adds lines.
+        run.about, run.listed = about, True
         run.start()
         self.run = run
         return run
@@ -709,6 +710,7 @@ class Pool:
                     "lane": job.lane,
                     "owner": job.owner,
                     "name": job.name,
+                    "about": run_about.of_job(job.kind, job.args),
                     "label": label,
                     "detail": f"{job.name} (queued)" if waiting and job.name else (job.name or ("queued" if waiting else "")),
                     #: A single model call reports no progress, and a queued

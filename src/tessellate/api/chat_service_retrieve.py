@@ -11,7 +11,7 @@ from datetime import date, timezone
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer, composer_digest_sentences, glossary, list_pool, note_rank, note_recency
+from tessellate.ai import attached_ask, composer, composer_ask, composer_digest_sentences, glossary, list_pool, note_rank, note_recency
 from tessellate.ai import composer_intent, composer_links
 from tessellate.ai import (
     intent,
@@ -330,7 +330,7 @@ def _context_notes(session: Session, found: _Found, attached: list, attached_doc
     attached_ids = {entry.id for entry in attached}
     found.entries = attached + [e for e in found.entries if e.id not in attached_ids]
     pinned_ids = chat_pinned.lead(session, found, attached, as_of)
-    if attached:
+    if [*attached, *attached_docs, *attached_files, *attached_boards]:
         found.mode = "attached" if found.mode == "none" else f"attached + {found.mode}"
     now = user_now(deps.get_config())
     ids = [entry.id for entry in found.entries]
@@ -354,8 +354,15 @@ def _context_notes(session: Session, found: _Found, attached: list, attached_doc
     return notes
 
 
-def _retrieve_ranked(session: Session, question: str, found: "_Found", attached: list, attached_notes_only: bool, as_of: "date | None", locale: str | None, composed: bool = False, held: bool = False, widen: int = 0) -> None:
-    _cs()._retrieve_for(session, question, found, attached, attached_notes_only, as_of, locale, composed, held, widen)
+def _texts(rows: list) -> list[str]:
+    """The words of what is attached: a note, a document, or a file's or a map's row."""
+    return [row["content"] if isinstance(row, dict) else manager.readable_content(row) if hasattr(row, "is_board") else f"{row.title} {row.content}" for row in rows]
+
+
+def _retrieve_ranked(session: Session, question: str, found: "_Found", attached: list, attached_notes_only: bool, as_of: "date | None", locale: str | None, composed: bool = False, held: list | None = None, widen: int = 0) -> None:
+    #: What is attached by hand (`held`: a document, a file or a map) is read first, and alone where it is what the question is about (audit 1222 A1).
+    alone = attached_notes_only or bool(attached or held) and attached_ask.only(question, composer_ask.subject_terms(question), _texts([*attached, *(held or [])]))
+    _cs()._retrieve_for(session, question, found, attached, alone, as_of, locale, composed, bool(held), widen)
     _rewind_as_of(session, question, found, as_of, locale)
     #: One ranker for every shape (audit 1029 C19): the note the subject
     #: names, then the one that defines it, then the rest as retrieved.

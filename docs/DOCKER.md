@@ -2,7 +2,7 @@
 
 For a server or a NAS. Tessellate is designed to pair with a local AI model (Ollama, LM Studio or llama.cpp recommended) but works without one: capture, search by keyword, documents and boards need no model.
 
-The files are `docker/Dockerfile` and `compose.yaml` at the repository root, so one command starts it. The image was built and run on 2026-11-14 (L924): the default image is 560 MB, runs as `mm`, answers `/` and `/health` on port 8000 and writes the notebook to `/data`.
+The files are `docker/Dockerfile` and `compose.yaml` at the repository root, so one command starts it. The image was built and run on 2026-12-22 with no network: the default image is 928 MB on disk (252 MB to pull), runs as `mm`, answers `/` and `/health` on port 8000, writes the notebook to `/data` and finds a note by meaning. Without search by meaning (`WITH_EMBEDDER=0`) it is 597 MB.
 
 ## Quick start
 
@@ -68,7 +68,7 @@ Those the image or compose file sets, and the ones the code reads that make sens
 | `TESSELLATE_EMBED_THREADS` | `1` | Threads for the built-in search model |
 | `TESSELLATE_LAN_PORT` | `8443` | HTTPS port for LAN mode; not used in a container |
 
-The default image has no built-in search engine (search by keyword, plus an Ollama embedder). `--build-arg WITH_EMBEDDER=1` (or `WITH_EMBEDDER: "1"` in compose) adds fastembed and ONNX Runtime, about 120 MB more; the model (67 MB) downloads after a yes in the app.
+Search by meaning comes with the image (ONNX Runtime, fastembed and the models, about 200 MB) and works with no network. `--build-arg WITH_EMBEDDER=0` (or `WITH_EMBEDDER: "0"` in compose) leaves it out: search by keyword, plus an Ollama embedder.
 
 ## Connect a model server on the host
 

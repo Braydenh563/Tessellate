@@ -145,7 +145,7 @@ def budgets(request: Request, live: bool = False, x_auth_token: str | None = Hea
         session.close()
     return {"budgets": budget_rows(loopback(base, headers), ids), "ids": ids}
 
-OFF = "The model bench is switched off. Turn it on in Settings, What it learned."
+OFF = "The model bench is switched off. Turn it on in Settings, What it knows about you."
 BUSY = "A bench is already running. Stop it or wait for it to finish."
 NO_MODELS = "Pick at least one installed model to test."
 NOT_RUNNING = "The model server isn't running. Start it and try again."

@@ -98,13 +98,11 @@ WATCH_ONLY_KINDS: dict[str, str] = {
     "filing-late": "Late filing answer",
 }
 
-#: **The lane a kind of work is in** (audit 1031 HR4, SH3, AR6). "user" is work a
-#: person asked for and watches where they started it: an answer or a draft
-#: streaming, a transcription, and the model calls the app makes for those
-#: (`ai-call`, `model-info`). Everything else is "background". The server says
-#: it on every running and finished row so the panel, the Tasks history fold and
-#: the bell read one field and keep no list of their own.
-USER_KINDS = frozenset({"generation", "ai-call", "model-info", "transcription", "ocr", "run"})
+#: **The lane a kind of work is in** (audit 1031 HR4, SH3, AR6). "user" is work a person
+#: asked for and watches where they started it (a streaming answer, a transcription, the
+#: model calls made for those); everything else is "background". The server says it on
+#: every row, so the panel, the Tasks history fold and the bell keep no list of their own.
+USER_KINDS = frozenset({"generation", "ai-call", "model-info", "transcription", "ocr", "run", "code-run"})
 
 
 def lane_of(kind: str) -> str:
@@ -125,10 +123,8 @@ def _clip(text: object) -> str:
 def failure_reason(exc: BaseException) -> str:
     """The short worded reason an exception leaves on the last-run line.
 
-    An `OSError`'s `str()` is "[Errno 28] No space left on device: '/home/x/
-    backups/memorymap-...db'": the person's own path and an errno, on a line
-    meant for a sentence. Its `strerror` is the sentence ("No space left on
-    device"), so that is what is kept; the full text stays in the log.
+    An `OSError`'s `str()` carries an errno and the person's own path; its
+    `strerror` is the sentence, so that is kept. The full text stays in the log.
     """
     if isinstance(exc, OSError) and exc.strerror:
         return str(exc.strerror)
@@ -199,7 +195,7 @@ ORIGIN_WHY: dict[str, str] = {
 }
 
 #: What the History tab keeps across restarts lives in `jobrun_log.py` (the file size cap).
-from tessellate.core import jobrun_log  # noqa: E402
+from tessellate.core import jobrun_log, run_about  # noqa: E402
 from tessellate.core.jobrun_log import KEEP_DAYS, KEEP_ROWS  # noqa: E402, F401
 
 _finished: deque[dict] = deque(maxlen=FINISHED_KEEP)
@@ -363,6 +359,7 @@ class Run:
         #: run (a pool job's): `/tasks` then adds its lines, not a second row.
         self.listed = False
         self.result = ""
+        self.about: list[list] = []  # what it works on (`run_about`)
         self.started_at = clock.utc()
         self._t0 = time.monotonic()
         self._db = db
@@ -446,8 +443,14 @@ class Run:
             "log": [text for _, text in list(self._log)],
             "lines": self.lines(),
             "listed": self.listed,
+            "about": self.about,
             "steps": steps,
         }
+
+    def backdate(self, ms: float) -> None:
+        """This run began `ms` before the object did: it was only seen late."""
+        back = ms / 1000
+        self.started_at, self._t0, self._started_epoch = clock.utc() - timedelta(seconds=back), time.monotonic() - back, time.time() - back
 
     def skip(self) -> None:
         """This was not a run after all (the switch is off, nothing was due):
@@ -585,12 +588,11 @@ class Run:
             "why": self.why,
             "outcome": outcome,
             "detail": self._error if outcome == "failed" else _clip(self.result),
-            "started": self._started_epoch,
-            "ended": ended,
+            "started": self._started_epoch, "ended": ended,
             "at": datetime.fromtimestamp(ended, timezone.utc).isoformat(),
             "duration_ms": round((time.monotonic() - self._t0) * 1000, 1),
             "lines": self.lines(),
-            "count": 1,
+            "count": 1, "about": self.about,
         }
         replaced = ""
         with _live_lock:
@@ -603,8 +605,7 @@ class Run:
                 and entry["ended"] - run["ended"] <= MERGE_WITHIN_S
             ), None)
             if last is not None:
-                entry["count"] = last["count"] + 1
-                replaced = last["run_id"]
+                replaced = run_about.fold(entry, last)
                 _finished.remove(last)
             _finished.append(entry)
         _persist(entry, replaced, self._db, quotes=bool(self.log_title))  # a chat run's title quotes the question
@@ -690,8 +691,7 @@ def note_finished(
     """
     run = Run(kind, _database(db), ledger=False)
     if isinstance(duration_ms, (int, float)) and duration_ms >= 0:
-        run.started_at = clock.utc() - timedelta(milliseconds=duration_ms)
-        run._t0 = time.monotonic() - duration_ms / 1000
+        run.backdate(duration_ms)
     if outcome == "failed":
         run.fail(detail or "Failed.")
     elif outcome == "cancelled":
@@ -701,12 +701,10 @@ def note_finished(
     run.finish()
 
 
-def mark_interrupted(db=None) -> int:  # noqa: ANN001
-    """At startup: a row still "running" belongs to a process that is gone.
-
-    Without this a job killed with the app would say "Running…" for ever,
-    the one state the screen could never correct on its own.
-    """
+def mark_interrupted(db=None, *, restored: bool = False) -> int:  # noqa: ANN001
+    """At startup and after a restore (`restored`): a row still "running" has no
+    process, and the screen could never correct it. A restored backup row says
+    running inside its own snapshot, so the file is the proof it finished."""
     db = _database(db)
     if db is None:
         return 0
@@ -718,8 +716,11 @@ def mark_interrupted(db=None) -> int:  # noqa: ANN001
         with db.session() as session:
             rows = list(session.scalars(select(JobRun).where(JobRun.status == "running")))
             for row in rows:
+                if restored and row.kind == "backup":
+                    row.status = "ok"
+                    continue
                 row.status = "failed"
-                row.error = "The app closed before this finished."
+                row.error = "It was still running when this backup was taken." if restored else "The app closed before this finished."
                 # No `finished_at`: nobody knows when it ended, and stamping the
                 # start-up time made "Last run 26 min ago" of a run from days
                 # before (B66). The line then reads the run's own start.

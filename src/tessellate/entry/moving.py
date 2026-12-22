@@ -16,18 +16,19 @@ from tessellate.entry import manager
 
 
 def to_category(
-    session: Session, entries: list, name: str, user_filed: bool | None = None, filing_state: str | None = None
+    session: Session, entries: list, name: str, user_filed: bool | None = None, filing_state: str | None = None,
+    by_person: bool = False,
 ) -> list[dict]:
     """Move notes into a category by name (made if new). Returns each moved
     note's old category, whether a person had filed it and who filed it
     (`filing_state`: a move out of a filed category marks it `done`), which is
-    what an Undo sends back."""
+    what an Undo sends back. `by_person`: they moved them themselves (`manager.update_entry`)."""
     previous = []
     for entry in entries:
         before = manager.category_name_for(session, entry)
         if before != name:
             previous.append({"id": entry.id, "category": before, "user_filed": bool(entry.user_filed), "filing_state": entry.filing_state})
-            manager.update_entry(session, entry, category_name=name)
+            manager.update_entry(session, entry, category_name=name, by_person=by_person)
         if user_filed is not None:
             entry.user_filed = user_filed
         if filing_state is not None:
@@ -86,6 +87,14 @@ def _left_linked(session: Session, moved_ids: list[int], space_id: str) -> list[
     ))
 
 
+def log_placed(session: Session, detail: str, at: str | None = "", **ids: list[int]) -> None:
+    """One line for a move to another space, naming what moved (`entry`, `document`): what a sync reads to know when
+    each was put where it is (`sync_spaces`). `at`: the time of a move that came by sync, None when it had none."""
+    payload = {"placed": {kind: rows for kind, rows in ids.items() if rows}, **({} if at == "" else {"at": at})}
+    if payload["placed"]:
+        manager.log_action(session, "moved", "entry", None, detail, payload=payload)
+
+
 def to_space(session: Session, space_id: str, ids: list[int]) -> dict:
     """Move these notes into one space and return `{"moved": n, "from": {id: old
     space}}`. Only notes the session can see move (the ambient space filter
@@ -111,6 +120,6 @@ def to_space(session: Session, space_id: str, ids: list[int]) -> dict:
     linked = _left_linked(session, moved_ids, space_id)
     _move_entries(session, entries, space_id)
     _move_dependents(session, moved_ids, space_id)
-    manager.log_action(session, "moved", "entry", None, f"{len(entries)} note(s) to the space {space_id}")
+    log_placed(session, f"{len(entries)} note(s) to the space {space_id}", entry=moved_ids)
     session.commit()
     return {"moved": len(entries), "from": before, "linked": linked}

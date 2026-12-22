@@ -84,7 +84,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
-from tessellate.ai import act_registry, cite_marks, composer_ack, composer_frame, composer_long, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_topic_switch, composer_open, composer_tables, help_surface, composer_versus, composer_fact_change, grounding, phrasing, realise, question_noise, typo_context, utilities, composer_judge
+from tessellate.ai import act_registry, cite_marks, composer_ack, composer_frame, composer_long, composer_reminder_rank, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_topic_switch, composer_open, composer_tables, help_surface, composer_versus, composer_fact_change, grounding, phrasing, realise, question_noise, typo_context, utilities, composer_judge
 from tessellate.ai import note_recency, recognise as rec
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_ask import _KNOWN, _guessing_recent, _holds, _stem, _newest_answers, _still_recent, _words, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
@@ -203,7 +203,7 @@ def compose(
     `style`: the `communication_style` preference; "briefly" or "in detail" in the question wins.
     """
     composer_overview.read_pool(notes)
-    notes = composer_frame.with_titles(notes)
+    notes = composer_reminder_rank.notes_first(question, composer_frame.with_titles(notes))
     if voice == "help":
         helped = _help_result(question, salt=salt, turn=turn, dialogue=dialogue, previous=previous)
         if helped:
@@ -338,6 +338,11 @@ def _acknowledged(result: dict, asked: str, *, voice: str, seed: str, history: l
     return {**result, "parts": parts, "text": realise.parts_text(parts, rec._reads_month_first(None))}
 
 
+def _day_of(now: datetime | None) -> date:
+    """The day of the moment asked about, else the reader's own."""
+    return now.date() if now else user_today()
+
+
 def _answer_turn(question: str, notes: list[dict], **kwargs) -> dict:
     """A topic asked about as a whole is an overview (INBOX 787); anything
     else, or a topic with one note about it, is `_compose`'s. A question
@@ -346,7 +351,7 @@ def _answer_turn(question: str, notes: list[dict], **kwargs) -> dict:
     if linked:
         return {**_result(linked, "none"), "answered": True}
     return _overview_answer(
-        question, notes, today=kwargs["today"] or user_today(), voice=kwargs["voice"], said=kwargs["said"],
+        question, notes, today=kwargs["today"] or _day_of(kwargs["now"]), voice=kwargs["voice"], said=kwargs["said"],
         prefer=kwargs["prefer"], dialogue=kwargs["dialogue"],
     ) or _compose(question, notes, **kwargs)
 
@@ -642,7 +647,7 @@ def _compose(
 ) -> dict:
     """`compose`'s body, inside the conversation's salt."""
     voice = composer_tables.voice_of(voice)
-    today = today or user_today()
+    today = today or _day_of(now)
     #: The newest notes answer a question with a time and no subject. When
     #: retrieval fell back to them for a question with a subject ("summarise
     #: my gym notes" with no gym note), the subject is answered, or said to

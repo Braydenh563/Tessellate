@@ -1548,7 +1548,7 @@
     S.font = getComputedStyle(S.root).fontFamily || "sans-serif";
     dropText();
     pop.closeAll();
-    startOn(page.fresh(S.el.viewport.clientHeight > S.el.viewport.clientWidth));
+    startOn(page.fresh(S.el.viewport.clientWidth, S.el.viewport.clientHeight));
     clearPreview();
     setTool("pencil");
     S.well = "ink";

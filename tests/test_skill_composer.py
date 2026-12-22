@@ -131,7 +131,7 @@ def test_find_loose_ends_runs_the_starter(client, notebook):
 
 def test_a_skill_that_writes_says_it_needs_a_model(client, notebook):
     said = _stream(client, skill="Draft an email", skill_inputs={"to": "Sam", "about": "golf"})["text"]
-    assert said.startswith("“Draft an email” writes in its own words, so it needs a model, and none is running.")
+    assert said.startswith("“Draft an email” needs a model, and none is running.")
     assert "Summarise my week" in said and "Settings, Models" in said
 
 

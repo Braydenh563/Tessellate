@@ -454,6 +454,12 @@
       rigidEdges.push({ edge, el, at: null, hitAt: null, points: null });
       return true;
     };
+    //: The connectors on one member, a shape's like a card's: `linked` all of them, `movedLinks` those a move redraws.
+    const linksOf = (kind, id) => {
+      const linked = wbLinkedSketchesFor(id, kind, linkIndex);
+      const movedLinks = linked.filter((pair) => !claimedLinks.has(pair.sketch.id) && claimedLinks.add(pair.sketch.id) && !rigidLink(pair));
+      return { linked, movedLinks };
+    };
     for (const key of keys) {
       if (key === excludeKey) continue; // the dragged item's own handler already moves it
       const sep = key.indexOf(":");
@@ -462,7 +468,7 @@
       if (!item) continue;
       if (kind === "sketch") {
         const parsed = wbSketchParsedData(item);
-        if (parsed) origin.set(key, { kind, id, item, d: parsed.d });
+        if (parsed) origin.set(key, { kind, id, item, d: parsed.d, ...linksOf(kind, id) });
       } else {
         // **Precomputed here, for the same reason `dragStart` precomputes it
         // for the one card you actually grabbed** (`wbLinkedSketchesFor`'s own
@@ -485,17 +491,9 @@
             if (!rigidEdge(edge)) mapEdges.push(edge);
           }
         }
-        const linked = wbLinkedSketchesFor(id, kind, linkIndex);
-        const movedLinks = [];
-        for (const pair of linked) {
-          if (claimedLinks.has(pair.sketch.id)) continue;
-          claimedLinks.add(pair.sketch.id);
-          if (!rigidLink(pair)) movedLinks.push(pair);
-        }
         origin.set(key, {
           kind, id, item, x: item.x, y: item.y,
-          linked,
-          movedLinks,
+          ...linksOf(kind, id),
           mapEdges,
           //: Resolved here when the board is a map (one pass for the whole
           //: capture, above) and on the first frame that needs it otherwise;
@@ -632,7 +630,6 @@
     //: (MINDMAP_PLAN 13a-view): 77 of 81 frames had a line up to 12px from
     //: where its two topics were, and none after this.
     for (const entry of origin.values()) {
-      if (entry.kind === "sketch") continue;
       // See this entry's own comment in `wbCaptureBulkMoveOrigin`: without
       // this, only the card the pointer is actually on kept its edges live
       // during a multi-select drag.

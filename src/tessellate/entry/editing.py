@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import contextlib
 import logging
-import re
 from types import SimpleNamespace
 
 from sqlalchemy import delete as sa_delete
@@ -20,7 +19,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import events
 from tessellate.core.database import EmbeddingRecord
 from tessellate.core.events import ACTOR_USER_AND_AI
-from tessellate.entry import capture, filing_background, manager, manager_text, manager_wiki, private_files, private_space, revision_sitting
+from tessellate.entry import capture, filing_background, manager, manager_text, manager_wiki, people, private_files, private_space, revision_sitting, wiki_names
 
 logger = logging.getLogger("tessellate.api.entries")
 
@@ -62,7 +61,7 @@ def _content_change(entry, body) -> tuple[bool, str | None]:  # noqa: ANN001
     return content_changed, new_content
 
 
-def _after_content_edit(session: Session, entry, text: str | None) -> None:  # noqa: ANN001
+def _after_content_edit(session: Session, entry, text: str | None, before: str = "") -> None:  # noqa: ANN001
     """What an edited text sets going: the stale vector goes, links resolve, media settles."""
     # The old vector describes the old text, refresh it, best effort.
     try:
@@ -84,6 +83,7 @@ def _after_content_edit(session: Session, entry, text: str | None) -> None:  # n
     try:
         manager_wiki.sync_wiki_links(session, entry)
         manager_wiki.resolve_links_to(session, entry)
+        people.sync(session, entry, before)
         session.commit()
     except Exception:
         session.rollback()
@@ -113,14 +113,7 @@ def _wiki_rename(session: Session, entry, old_name: str) -> dict | None:  # noqa
     """Set when the opening line changed and other notes link to the old name."""
     if not old_name or manager_wiki.wiki_opening(entry.content) == old_name:
         return None
-    # Spelt as the holders wrote it, the opening line as the note does.
-    first = (entry.content or "").strip().split("\n", 1)[0]
-    new_name = re.sub(r"^\s{0,3}#{1,6}\s+", "", first).strip()
-    holders = manager_wiki.wiki_holders(session, entry, old_name)
-    if not holders or not new_name:
-        return None
-    spelt = re.search(r"\[\[\s*(" + re.escape(old_name) + r")", holders[0].content, re.IGNORECASE)
-    return {"old": spelt.group(1) if spelt else old_name, "new": new_name, "notes": len(holders)}
+    return wiki_names.offer(session, old_name, manager_wiki.opening_name(entry.content), entry)
 
 
 #: What a words filing is worth once an edit took its words away: under the review
@@ -185,14 +178,14 @@ def update(session: Session, entry, body) -> dict | None:  # noqa: ANN001
         # version being replaced rather than the one replacing it.
         if content_changed or tags_changed:
             revision_sitting.record(session, entry)
-        manager.update_entry(session, entry, content=new_content, category_name=body.category, tags=body.tags)
+        manager.update_entry(session, entry, content=new_content, category_name=body.category, tags=body.tags, by_person=True)
     if body.pinned is not None and body.pinned != entry.pinned:
         entry.pinned = body.pinned
         manager.log_action(session, "edited", "entry", entry.id, "pinned" if body.pinned else "unpinned")
         session.commit()
     _apply_flags(session, entry, body)
     if content_changed:
-        _after_content_edit(session, entry, body.content)
+        _after_content_edit(session, entry, body.content, before)
         if body.category is None:
             _reread_filing(session, entry, body.content or "", before)
     return _wiki_rename(session, entry, old_name)

@@ -18,14 +18,16 @@ import time
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.ai import captioning, vision_ocr
+from tessellate.ai.ollama_client import OllamaError
 from tessellate.api.downloads import unsealed
-from tessellate.core import activity, deps, ocr, pdfpages
+from tessellate.core import activity, deps, ocr, pdfpages, reading_bin
 from tessellate.core.deps import get_session
+from tessellate.core.last_answer import LastAnswer
 from tessellate.repo import page_reads as page_reads_repo
 
 logger = logging.getLogger(__name__)
@@ -61,6 +63,8 @@ class OcrWordOut(BaseModel):
     y: float
     w: float
     h: float
+    #: How sure the reader was, 0 to 100. None is unknown (an older cache), not unsure.
+    confidence: float | None = None
 
 
 class OcrRegionOut(BaseModel):
@@ -84,6 +88,7 @@ class OcrRegionOut(BaseModel):
     #: WORLD_CLASS_PLAN 28.4 row 7). Empty for a reading, which has no pixels,
     #: and for a cache stored before words were kept.
     words: list[OcrWordOut] = []
+    original: str | None = None  #: the reader's own words, once corrected
 
 
 class OcrStoredReadingOut(BaseModel):
@@ -144,6 +149,8 @@ class OcrRegionsOut(BaseModel):
     #: tried. Nothing emits it now.
     source: str
     message: str = ""
+    #: The reader's words, when the page's text was corrected as a whole; "" when it was not.
+    original: str = ""
     #: How many pages this file has, when it is a document the workspace can
     #: page through (a PDF). 1 for an image, one page, no rail. The page rail
     #: is built from this rather than from a second request, because the
@@ -673,6 +680,8 @@ class OcrPageReadOut(BaseModel):
     #: those pages, so the panel can list them without any of them claiming to
     #: be a transcription somebody asked for. See `PageRead.regions`.
     regions_text: str = ""
+    #: The reading this read replaced, in the bin, so Undo can put it back.
+    binned_id: int | None = None
 
 
 #: **A vision read scoped to the page you are looking at.**
@@ -687,12 +696,15 @@ class OcrPageReadOut(BaseModel):
 #: reader decides what to keep (Copy, Save to a note, or Save the reading onto
 #: the file through the existing analyse endpoint). Reading is cheap to repeat
 #: and a wrong transcription written onto the row is not.
-def _reader_model(reader: str) -> str:
+def _reader_model(reader: str, installed: list[dict] | None = None) -> str:
     """The model the named reader will actually use, or "" if there is none.
 
     One function so the picker (`ocr_readers`) and the read (`_vision_read_page`)
     cannot answer this differently, which is exactly what they did before, and
     is why "my ocr model shows as a vision model" survived a first fix.
+
+    `installed` is the runner's list when the caller already has it: each
+    resolver asks for it otherwise, five seconds a time from a hung runner.
     """
     manager = deps.get_model_manager()
     ollama = deps.get_ollama()
@@ -700,8 +712,8 @@ def _reader_model(reader: str) -> str:
         # The general "can anything here see an image" resolver. Named `ocr`
         # only because it is the *other* one from the workspace's default;
         # what it returns is whatever vision model the app would otherwise use.
-        return manager.resolve_vision_model(ollama) or ""
-    return manager.resolve_ocr_model(ollama) or ""
+        return manager.resolve_vision_model(ollama, installed) or ""
+    return manager.resolve_ocr_model(ollama, installed) or ""
 
 
 def _vision_read_page(path: Path, index: int, reader: str = "vision") -> OcrPageReadOut:
@@ -889,7 +901,7 @@ def _page_read_key(attachment_id: int | None, upload_id: int | None) -> tuple[st
     return None
 
 
-def _remember_page_read(key: tuple[str, int] | None, result: OcrPageReadOut, reader: str) -> None:
+def _remember_page_read(key: tuple[str, int] | None, result: OcrPageReadOut, reader: str) -> int | None:
     """Store one page's reading, replacing any earlier one for the same page.
 
     Silent on failure and never raises: a reading that reached the caller is a
@@ -897,14 +909,23 @@ def _remember_page_read(key: tuple[str, int] | None, result: OcrPageReadOut, rea
     reader sees. Empty readings are not stored, "the model found nothing on
     page 4" is not a transcription, and storing it would stop a later, better
     reader from being asked.
+
+    Returns the bin row of the reading it replaced, when that said something
+    else: reading a page again used to lose every correction made to it.
     """
     if not key or not (result.text or "").strip():
-        return
+        return None
     rf._forget_region_misses(key, int(result.page))
     kind, source_id = key
     try:
         with deps.get_db().session() as session:
             row = page_reads_repo.find_or_add(session, kind, source_id, result.page)
+            replaced = (row.text or "").strip()
+            binned_id = (
+                reading_bin.bin_page(session, kind, source_id, result.page, keep=True)
+                if replaced and replaced != result.text.strip()
+                else None
+            )
             row.reader = reader
             row.model = result.model or ""
             row.text = result.text
@@ -923,8 +944,10 @@ def _remember_page_read(key: tuple[str, int] | None, result: OcrPageReadOut, rea
             #: and `with` on one closes it without committing, the whole point
             #: of this table is that the reading outlives the request.
             session.commit()
+            return binned_id
     except Exception:  # noqa: BLE001 - a cache write must never fail a read
         logger.debug("could not store the page reading", exc_info=True)
+        return None
 
 
 def _reindex_file(session, kind: str, source_id: int) -> None:  # noqa: ANN001
@@ -1005,10 +1028,10 @@ def _page_read_text_map(kind: str, ids: list[int]) -> dict[int, str]:
         return {}
     out: dict[int, list[str]] = {}
     for row in rows:
-        text = (row.text or "").strip()
-        if text:
-            out.setdefault(row.source_id, []).append(text)
-    #: A form feed between pages: the Files row draws a "Page N" mark at each (the one reader of this map).
+        if text := (row.text or "").strip():
+            parts = out.setdefault(row.source_id, [])
+            parts.extend([""] * (row.page - len(parts)) + [text])
+    #: A form feed between pages, an unread one keeping its place: the Files row draws a "Page N" mark at each.
     return {source_id: "\n\n\f\n\n".join(parts) for source_id, parts in out.items()}
 
 
@@ -1133,7 +1156,7 @@ def _read_page(
         #: should keep the half it managed. See `PageRead`. A local reading is
         #: stored under the local reader's id, "tesseract", whichever engine
         #: ran; `model` says which one did (INBOX 717).
-        rf._remember_page_read(key, result, "tesseract" if local else reader)
+        result.binned_id = rf._remember_page_read(key, result, "tesseract" if local else reader)
         return result
     finally:
         vision_ocr.finish_page_read(token)
@@ -1280,10 +1303,20 @@ class OcrReadersOut(BaseModel):
     #: workspace's status line and Settings' Packages row read the same
     #: object, so they cannot disagree about what is installed.
     engine: dict = {}
+    #: This is the last answer and a fresh look is still running: the picker
+    #: paints it and asks once more with `settled`.
+    checking: bool = False
 
 
 @router.get("/ocr-readers", response_model=OcrReadersOut)
-def ocr_readers() -> OcrReadersOut:
+def ocr_readers(settled: bool = False) -> OcrReadersOut:
+    """What can read a page here: at once, with `checking` set when it is the
+    last answer; `settled` waits for the look however long it takes."""
+    seen, checking = READERS_ANSWER.ask(settled)
+    return seen.model_copy(update={"checking": True}) if checking else seen
+
+
+def _look_at_readers() -> OcrReadersOut:
     """What can read a page here, asked by the workspace's reader picker.
 
     Reported directly: "I can only select the vision models not OCR
@@ -1298,8 +1331,12 @@ def ocr_readers() -> OcrReadersOut:
     a read would actually use."""
     ollama = deps.get_ollama()
     running = ollama.is_running()
-    model = rf._reader_model("vision") if running else ""
-    other = rf._reader_model("ocr") if running else ""
+    installed: list[dict] = []
+    if running and callable(getattr(ollama, "list_models", None)):
+        with contextlib.suppress(OllamaError):
+            installed = ollama.list_models()
+    model = rf._reader_model("vision", installed) if running else ""
+    other = rf._reader_model("ocr", installed) if running else ""
     if not running:
         reason = "The AI model isn't running."
     elif not model:
@@ -1325,19 +1362,9 @@ def ocr_readers() -> OcrReadersOut:
     )
 
 
-class OcrLanguageBody(BaseModel):
-    #: A Tesseract language code (`eng`, `deu`, `eng+deu`), or "" for the
-    #: engine's default.
-    language: str = Field(default="", max_length=80)
+def _whose_readers() -> object:
+    return deps.get_model_manager()
 
 
-@router.post("/ocr/language")
-def set_ocr_language(body: OcrLanguageBody) -> dict:
-    """Remember which language Tesseract reads in. One setting for every read
-    (see `ocr.LANGUAGE_PREFERENCE`); the answer is the engine status, so the
-    caller repaints from the truth rather than from what it sent."""
-    try:
-        ocr.set_language(body.language)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    return ocr.engine_status()
+#: A look is `tesseract --version`, `--list-langs` and the runner's model list: `core/last_answer.py`.
+READERS_ANSWER = LastAnswer("ocr-readers", _look_at_readers, _whose_readers)

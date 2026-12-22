@@ -10,6 +10,7 @@ Measured numbers are in the commit messages (sweeps dgm130.js and type131.js, 4x
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 
@@ -50,8 +51,10 @@ def test_a_request_asks_the_disk_before_the_frame_and_keeps_what_was_drawn():
 
 def test_the_lock_empties_the_kept_pictures():
     vault = frontend_text("vault-unlock.js")
+    settle = vault[vault.index("async function settleOpenEdits") : vault.index("async function keepTypedWords")]
+    assert 'indexedDB.deleteDatabase("memorymap-mermaid")' in settle
     keep = vault[vault.index("async function keepTypedWords") :]
-    assert 'indexedDB.deleteDatabase("memorymap-mermaid")' in keep[: keep.index("const found = typedFields()")]
+    assert "await settleOpenEdits();" in keep[: keep.index("const found = typedFields()")]
     assert '"memorymap-mermaid"' in DRAW
     assert "onversionchange" in DRAW
 
@@ -85,13 +88,16 @@ def test_a_very_long_paragraph_is_parsed_inline_only_at_its_start():
     """A 90,000-character paragraph was re-parsed inline whole on every key (33 long tasks in
     31 keys at 4x); past 10,000 characters its text is plain, and short paragraphs are untouched."""
     load = frontend_text("documents-cm-load.js")
-    start = load.index("extensions: [{ parseInline:")
+    start = load.index("extensions: [{ remove:")
+    #: The list names the shortcode parser (audit b2), so it comes with it.
+    shortcode = re.search(r"const shortcode = \{.*?\n *\};\n", load, re.S)[0]
     ext = load[start + len("extensions: ") : load.index("\n", start)].rstrip().rstrip(",")
     vendor = json.dumps(str(FRONTEND_DIR / "vendor/codemirror/codemirror.min.js"))
     body = f"""
 const src = require("fs").readFileSync({vendor}, "utf8");
 global.window = global; global.self = global;
 const CM = new Function(src + ";return CM6;")();
+{shortcode}
 const lang = CM.markdown.markdown({{ base: CM.markdown.markdownLanguage, extensions: {ext} }}).language;
 const strong = (t) => {{ let n = 0; lang.parser.parse(t).iterate({{ enter: (x) => {{ if (x.name === "StrongEmphasis") n++; }} }}); return n; }};
 console.log(JSON.stringify([strong("a **bold** word\\n\\nand **two** here"), strong("**early** " + "word ".repeat(4000) + "**late** end")]));

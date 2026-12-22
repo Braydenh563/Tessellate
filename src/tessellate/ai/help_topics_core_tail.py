@@ -177,7 +177,7 @@ TAIL_TOPICS.extend(
                 "While presenting, the arrows, Space and Page Up or Down step, Home and End jump, H folds the bar "
                 "to a small handle (kept in this browser), and the cursor hides over the slide until you move it. "
                 "The slide is a view: nothing on the slide can be moved, picked or edited, and no handles or connection dots show. "
-                "A soft outline marks what the pointer or Tab is on; O turns the outline off or on, as does the bar's outline button, "
+                "A soft outline marks what the pointer or Tab is on; O turns the outline off or on, as does the bar's menu, "
                 "and the choice is kept in this browser. Speaker notes: N, or the note button in the bar, opens the presenter view in the corner: a box for this page's notes (kept on the frame, saved when you click away), the title of the next page and a timer you click to restart. A page's menu, Speaker notes, starts presenting there with the box open. Maps have no pages, so no notes."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -372,8 +372,8 @@ TAIL_TOPICS.extend(
                 "beside the built-in ones. The library's ⋮ makes a new library, imports a library file and "
                 "exports one. A placed item is a copy until you choose Update from the library or Place linked. Drag a tile you made, or a Layers row, onto the bin that shows to delete it (Undo brings it back). In Agent mode the assistant can search the library and place from it, draw "
                 "shapes and frames, and move, edit or delete what is on a board, asking first. "
-                "A PNG export joins the image library only when Also add to the image library is ticked in the "
-                "export dialog, which opens on Whole board when nothing is selected (On screen is one press away); Board, Show hints brings the first-steps card back (an empty board keeps a one-line cue meanwhile). "
+                "A PNG export joins the image library only when the export dialog's Save to says Image library or Both; "
+                "it opens on Whole board when nothing is selected (On screen is one press away); Board, Show hints brings the first-steps card back (an empty board keeps a one-line cue meanwhile). "
                 "For diagrams, the UML set has class, interface, enumeration and package boxes with the six "
                 "relations; Entity relationship has entities, attributes and crow's foot lines; Wireframe has "
                 "a window, button, input, checkbox, dropdown, image, navigation bar and card. "
@@ -465,17 +465,16 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "The top bar's Format button, Ctrl+Shift+P or View > Format panel opens "
-                "the Format panel on the right, with three tabs. Style: line colour, width and pattern, "
+                "the Format panel on the right, with the tabs and rows the selection has; More, at a group's foot, holds the rest. Style: line colour, width and pattern, "
                 "your own dashes, a line style (sharp, rounded or curved), flow (dashes that move), "
-                "fill (gradient, hatch, dots or zigzag), fill and line opacity, opacity, shadow, box corner radii and padding, a picture's crop and trim, and for a connector its line shape (curved, straight or elbow), "
+                "fill (gradient, hatch, dots or zigzag), opacity of the fill, line and whole, shadow, corner radii, padding, a picture's crop and trim, and for a connector its line shape (curved, straight or elbow), "
                 "its line jumps (an arc, a gap or a "
-                "peak over a line under it), a gap to stop short of the shape at each end, its two ends (twenty-one marks, three sizes) "
-                "and where its label sits. Text: font (default, serif, monospace, wide sans, handwritten), size, colour, bold, italic, underline, strikethrough, "
-                "line and letter spacing, direction (right to left or vertical), text opacity, alignment and vertical place of a box's or shape's words, and for a shape's words a background, outline, outside place, own width, wrap and per-side spacing; Clear text formatting and larger or smaller text are in the command palette. Arrange: Position (X, Y), Size (W, H, with a ratio lock), an Aspect menu (1:1, 4:3, 16:9, A4), "
-                "angle, flip, and the order, align, spacing, group and lock buttons. Each group's ? says what its controls do. With "
+                "peak over a line under it), a gap to stop short of the shape at each end, and its two ends (twenty-one marks, three sizes). Text: font, size, colour, bold, italic, underline, strikethrough, "
+                "line and letter spacing, direction (right to left or vertical), text opacity, alignment and vertical place of a box's or shape's words, and for a shape's words a background, outline, outside place, own width, wrap and per-side spacing, and for a connector where its label sits; Clear text formatting and larger or smaller text are in the command palette. Arrange: Position (X, Y), Size (W, H, with a ratio lock), an Aspect menu, "
+                "angle, flip, and the order, align, spacing, group and lock buttons. The ? says what each control on show does. With "
                 "several items selected, a value they differ on reads Mixed. Every "
                 "change is one undo step. Drag its head to move or dock it, an edge to resize. Reset style (right-click menu or Ctrl+K) restores the defaults. "
-                "Colours are in Fill, border and recent colours. Bends, connection points and imports are in Connector bends and importing."
+                "Colours are in Fill, border and recent colours; bends and imports in Connector bends and importing."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -668,9 +667,9 @@ TAIL_TOPICS.extend(
                 "Layout, Rack stacks the two or more selected things in one column, each in a slot of whole 24-unit steps "
                 "with a gap between, like a server rack; it needs no connectors, and one Undo takes it back. "
                 "Import reads GraphML (yEd too), Miro API items JSON and PlantUML (class, sequence, activity or named boxes) "
-                "into shapes and connectors; the Mermaid export has a PlantUML twin in the Diagram menu. A Mermaid mindmap comes in as a tree of boxes (a map imports it whole), and a frame's right-click, Copy as Mermaid, copies the connectors inside it. An EMF cannot be drawn "
+                "into shapes and connectors; the Mermaid export has a PlantUML twin in the Board menu, Share and save. A Mermaid mindmap comes in as a tree of boxes (a map imports it whole), and a frame's right-click, Copy as Mermaid, copies the connectors inside it. An EMF cannot be drawn "
                 "here, so it lands as a note with its size and a link to the original, kept as a note's file; open it in Inkscape or LibreOffice and save a PNG or SVG. "
-                "Files over the size cap or with XML entities are refused. Export board configuration saves the default styles, "
+                "Files over the size cap or with XML entities are refused. In the same place, Export board configuration saves the default styles, "
                 "grid, paper, palettes and which shape libraries are off as JSON, and Import board configuration applies one "
                 "after a check. It is data only; no plugin code runs. A connector hung on another connector travels with it in a board export and comes back joined; a .drawio file gets its end as a free point."
             ),
@@ -1385,7 +1384,7 @@ TAIL_TOPICS.extend(
                 'image with no description, link text like "click here"), Suggest '
                 "changes (tracked changes, accepted or rejected one at a time or "
                 "all at once), Read aloud (Esc stops), autocorrect, and word "
-                "suggestions (Tab accepts). Word: Download as .docx keeps headings, emphasis, "
+                "suggestions (Tab accepts). Word export keeps headings, emphasis, "
                 "links, nested lists, tables, code (with its language), pictures, "
                 "task boxes, footnotes (as Word footnotes), formulas (as Word "
                 "equations), diagrams (as pictures), [TOC], callouts and columns (as Word's own) and suggested changes as "
@@ -1477,13 +1476,12 @@ TAIL_TOPICS.extend(
                 "with Open on the notice that follows. Options (the gear) opens with View: Layout"
                 " (Force, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway), "
                 "Shape (Organic, Clusters or Galaxy; Force only, dimmed elsewhere), Skin (Night sky or Sea chart), Colour, Size, Match "
-                "strength (with Similarity on: higher is closer), Trace (click a start, then an end), "
-                "and Legend (hides the key). Then Physics (Unpin all, "
-                "Reshuffle layout, Gravity, Spread, Tidy spacing; More graph controls has the rest),"
-                " the Show switches (Similarity, Entities, Documents, Boards, Tags, Attachments, "
-                "Unwritten links, Hide unlinked), Display (Labels, Label backgrounds, Curved links, "
-                "Cluster glow, Arrows, Fit on view change), a Time filter you can play, Groups that paint notes matching some words one "
-                "colour, the minimap's position, size and fold, and Reset, which restores the layout, colours, "
+                "strength (with Similarity on: higher is closer) "
+                "and Legend (hides the key; N more on it opens the rest). Then the Show switches (Similarity, Entities, Documents, Boards, Tags, Attachments, "
+                "Unwritten links, Hide unlinked), a Filter with a time slider you can play, Groups that paint notes matching some "
+                "words one colour, Display (Labels, Label backgrounds, Curved links, Cluster glow, Arrows, Fit on view change, "
+                "the minimap's position, size and fold), Physics (Reshuffle layout, Gravity, Spread, Tidy spacing; More graph controls "
+                "has the rest), and Reset, which restores the layout, colours, "
                 "physics, switches, time filter and minimap, keeping groups and saved views. Saved "
                 "views keep the layout, filters and position under a name."
             ),
@@ -1530,13 +1528,13 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "Show adds Tags (a node per tag), Attachments (a node per file or picture) and Unwritten links: each "
-                "[[name]] no note answers to is a faint node, and clicking it writes "
+                "[[name]] no note answers to is a faint node; a click writes "
                 "that note, named in its heading, linked from every note that named "
-                "it. Display holds Labels, Show details on hover (Esc hides it), Label backgrounds (off draws names on a "
-                "thin outline), Curved links, Cluster glow, Arrows (off at first: a "
+                "it. Display holds Labels (at rest the best linked with room), Show details on hover (Esc hides it), Label backgrounds "
+                "(off at first), Curved links, Cluster glow, Arrows (off at first: a "
                 "spark on each link; pointing at a note sends a spark along "
-                "its links unless motion is reduced), Fit on view change, Text fade (how far out names show on a big "
-                "map) and Link thickness. Physics adds Link force, Length by "
+                "its links unless motion is reduced), Fit on view change, Text fade (to "
+                "the end names every note with room) and Link thickness. Physics adds Link force, Length by "
                 "similarity and Group by category. In focus mode a Focus section sets "
                 "Depth (1 to 5 links) and Incoming, Outgoing and Neighbour links; "
                 "the Local map beside a note has the same four under Options. "
@@ -1551,16 +1549,14 @@ TAIL_TOPICS.extend(
                 "(they stay put until Unpin all), double-click to rename, "
                 "click it for its card. A note's card and its panel show its topic; "
                 "pressing it opens the graph on that topic. Filter holds a chip per "
-                "kind of link on the map (press one to take those links off, again "
+                "kind of link on the map (press to take those links off, again "
                 "to bring them back) and per property value (press to light those "
                 "notes). Colour: Note type paints each note its type's colour (Person, Project, Meeting, Book and Place come built in). "
-                "In Trace, arrows show the way, a click on a dashed route reads it, and a step marked +2 has two more reasons (point at it)."
+                "On a traced path arrows show the way, a click on a dashed route reads it, and +2 on a step means two more reasons."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
-        #: INBOX 1400, the owner: the graph's controls "aren't really easy to
-        #: understand". Its own entry, since graph-controls and graph-display
-        #: both sit at the reply budget.
+        #: INBOX 1400 (the controls "aren't really easy to understand"): its own entry, for the reply budget.
         {
             "id": "graph-options-help",
             "keywords": (
@@ -1580,11 +1576,13 @@ TAIL_TOPICS.extend(
                 "dots overlap lines",
             ),
             "body": (
-                "Every section of the graph's Options (View, Physics, Show, Display, Filter, Time, "
-                "Groups and Minimap) has a ? beside its name that says in a line what each of its "
+                "Every section of the graph's Options (View, Show, Filter, Groups, "
+                "Display and Physics) has a ? beside its name that says in a line what each of its "
                 "controls does to the map. Physics shapes the Force layout; Gravity and Spread shape Tree and Radial, and Spread the Arc. Its Tidy spacing "
-                "(off by default) keeps dots off the lines but a large notebook settles slower. Show, "
-                "Display, Filter, Time, Groups and Minimap fold away; open one to change it, and Reset to defaults puts them all back."
+                "(off by default) keeps dots off the lines but a large notebook settles slower. All but View "
+                "fold away; open one to change it (time is under Filter, the Minimap under Display; Unpin all is in the ⋯ menu), and Reset to defaults puts them all back. "
+                "The panel floats: opening or closing it never moves the map. In Tree a solid line files a note "
+                "and a dashed one runs to a reply."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
@@ -1671,7 +1669,7 @@ TAIL_TOPICS.extend(
                 "export carries them. They show as a small table under the "
                 "note's title, where pressing a value finds every note with it; "
                 "a note's panel on the graph shows them too, a value lighting "
-                "those notes on the map, with Add or Edit beside its Properties heading. A note's ⋯ has Properties: add, change or remove "
+                "those notes on the map, with Edit beside its Properties heading, or Add property by its tags. A note's ⋯ has Properties: add, change or remove "
                 "one, or pick a Type, and Save rewrites only those lines. Note "
                 "types in the command palette makes a kind of note (Meeting: "
                 "attendees, date) with fields that are text, a number, a date, a "
@@ -1707,6 +1705,8 @@ TAIL_TOPICS.extend(
                 "organisation",
                 "who is",
                 "other names",
+                "also called",
+                "nickname",
                 "alias",
                 "aliases",
                 "merge names",
@@ -1724,7 +1724,7 @@ TAIL_TOPICS.extend(
                 "draws them; two named together in two notes or more are joined. "
                 "Click one, open People and things from the command palette, or "
                 "a name under a note's Connections, People and projects it names, "
-                "for its page: Open items (a project's unticked tasks and "
+                "for its page: Also called (the other names it goes by: Add a name, or its × to remove one), Open items (a project's unticked tasks and "
                 "reminders, or the tasks that name a person), Claims (each sentence "
                 "in its notes that names it, with its note and who found it; click "
                 "one to open the note at that sentence), What changed (the claims "
@@ -1732,10 +1732,10 @@ TAIL_TOPICS.extend(
                 "notes by month, every note that names it with the sentence, "
                 "Linked notes (joined to its notes without naming it), what it is "
                 "named with, and the dates its notes mention. The line under its name says which model found it, and when. Its ⋯ sets the Kind, "
-                "Renames it, edits Other names (the names it also goes by) and "
+                "Renames it and "
                 "Merges it into another, moving every mention; Undo in the toast, "
                 "or Ctrl+Z, splits the two back as they were. Suggestions, Names "
-                'offers the merges that look right ("Sam" and "Sam Lee"). Type @ before a name in a note, a document or the chat box to pick a person Atlas has found, by name or other name.'
+                'offers the merges that look right ("Sam" and "Sam Lee"). Type @ before a name anywhere you write to pick a contact, or a person your notes name; the last row makes them a contact.'
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
@@ -1778,13 +1778,13 @@ TAIL_TOPICS.extend(
                 "to your next question, and Ctrl+Shift+A opens the same agent over "
                 "any tab (Ctrl+/ away from any writing opens it with the command list, and its menu's Open in chat brings the conversation here). Typing / in the box opens the chat menu: attach a note, a "
                 "document, a file or an image, upload one, Web search, Plan first, Skills, Commands, "
-                "and Agent or Ask mode. The note button beside the box opens Attach: "
+                "and Agent or Ask mode. Attach under the box opens Upload a file and "
                 "a tab per kind (mind maps too), with a search; the arrows move, Space "
                 "or Enter ticks, Enter in the search box is Done. Each message's menu can copy it, edit your "
                 "question, regenerate from here, save it as a note or read it "
-                "aloud. Over 20,000 characters stays in the box. The header can fork the conversation, compress the earlier "
-                "messages, show how full the model's context is, "
-                "switch the model, and export the chat as Markdown. A numbered "
+                "aloud. Over 20,000 characters stays in the box. The header names the model (press it to switch) and "
+                "shows how full its context is; its ⋯ menu can fork the chat, compress the earlier "
+                "messages and export it as Markdown. A numbered "
                 "source mark in an answer shows a preview of its note on hover or "
                 "focus (the passage it came from, whether it supports the sentence "
                 "or only partly, and three bars for why: Words it shares, Meaning, Links), a press "
@@ -1792,8 +1792,8 @@ TAIL_TOPICS.extend(
                 'Grounded in says how many sentences came from your notes ("9 of '
                 '11 from your notes"); it opens the evidence, each sentence beside '
                 "the passage it came from, and No note says this beside the ones none backs. When an agent "
-                "answer takes more than one step, a checklist above it ticks off "
-                "each round, what it searched or read, then the answer. A number "
+                "answer takes more than one step, one line above it counts the steps as "
+                "they run; press it for what each searched or read. A number "
                 "or name in an answer that nothing it read contains gets a heads-up under it, so check it first."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
@@ -1809,8 +1809,8 @@ TAIL_TOPICS.extend(
                 "window is; press it for what fills it. When a long chat outgrows "
                 "the window, the oldest exchanges are left out of what the model "
                 "reads, and a line under the reply says how many; a message too long "
-                "for the window loses its middle, and the line says so. Compress in the "
-                "header summarises the earlier messages so the gist stays in view; "
+                "for the window loses its middle, and the line says so. Compress in the header's "
+                "⋯ menu summarises the earlier messages so the gist stays in view; "
                 "a new chat (Ctrl+Shift+O) starts empty. Ask about your other things "
                 "the same way as notes: documents about the harbor, boards from "
                 "June, files named invoice, which documents mention the quay."
@@ -1846,17 +1846,17 @@ TAIL_TOPICS.extend(
             "body": (
                 "In Capture a thought, Ctrl+Enter saves, "
                 "the strip's Live, Source and Read buttons change how the box shows (Live by default, Read is the finished note), "
-                "/ (or Ctrl+/) opens the blocks and commands menu, Ctrl+J asks "
+                "/ (or Ctrl+/) opens the blocks and commands menu (your goals, meetings and files too), Ctrl+J asks "
                 "Atlas to write at the cursor, and selecting text shows an actions "
-                "menu (Ctrl+Shift+E from the keyboard). From anywhere, Ctrl+Shift+N "
+                "menu (Ctrl+Shift+E). From anywhere, Ctrl+Shift+N "
                 "starts a note, Ctrl+D opens today's note and Ctrl+Shift+R records a "
                 "meeting. In the list, Up and Down move note to note and Tab walks "
                 "that note's buttons. The filter box understands, with no AI: two words (both, "
-                'in any order), "a quoted phrase", tag:work, cat:recipes, '
+                'in any order, with or without accents), "a quoted phrase", tag:work, cat:recipes, '
                 "#tag, title:, in:, before: and after: (a date such as 2026-09, or a day word such as "
                 "today, tuesday, march or 2w; before: leaves its own day out unless Settings, General, Search counts it), "
                 "is:favourite, is:pinned, is:private, is:linked, is:untagged, "
-                "is:draft, tags:<2 (also <=, > and >=), has:link (also file, image or "
+                "is:draft, tags:<2 (also <=, > and >=), has:link (also file, image, task or "
                 "reminder), space:work and kind:note (asked of the search engine), and -word or NOT word to leave a word "
                 "out, and OR or | between words for any of them. is:review lists the filings to check (Atlas's estimate is under 50%, "
                 "or it left the note in Uncategorised), each with Accept, Refile and "
@@ -1902,7 +1902,7 @@ TAIL_TOPICS.extend(
                 "add an event",
             ),
             "body": (
-                "Feed shows the newest first, grouped by date; Table shows every "
+                "Feed shows the newest first, grouped by date, the date before each title; Table shows every "
                 "column, sortable; Calendar shows a month, a week (hour rows) or a day: reminders and "
                 "meetings at their time, a day's page at the top of its day and a chip with its title for"
                 " each note (a dot each where a day is too short). Press a day to open it as a Day view; "
@@ -1914,14 +1914,14 @@ TAIL_TOPICS.extend(
                 "rows as a list. Pick the time bucket (Auto, Day, Week, Month or Year; Auto takes the "
                 "finest one that keeps the headers few and filled: days for a few weeks of notes, weeks "
                 "for a year, months for several years), what rows are grouped by (Category, Tag, Thread, "
-                "None or Everything) and show only one group, how far back (the last 3 months, the last "
+                "None or Everything) and show only one group, how far back (3 months, a "
                 "year, everything or a custom range), and which kinds of thing it shows; Jump to today "
                 'returns. A note that names a date ("the deadline is next Friday", "2026-10-25") sits on '
                 "that day, marked with a clock; a second date shows an arrow chip; public holidays are named. The "
                 "arrow keys walk the rows, Home and End jump to the ends, Enter opens a row where it sits"
                 " and Esc closes it; in Select mode Space ticks a row, and the bar moves, tags or deletes"
                 " them. The density strip beside the feed shows how much was written when: click or drag "
-                "it to go there. Above the feed, the calendar strip shows the last seven days with a dot "
+                "it. Above the feed, the calendar strip shows the last seven days with a dot "
                 "under each day that has a page: press a day to open its page or start it (the arrows "
                 "beside the month move a week, the month opens a calendar to jump to any earlier day)."
             ),
@@ -1942,17 +1942,17 @@ TAIL_TOPICS.extend(
                 "google calendar", "search reminders",
             ),
             "body": (
-                'Magic add takes a sentence ("Call mum '
-                'tomorrow evening, high priority"), then Enter or the sparkle button '
+                'The box on Reminders takes a sentence ("Call mum '
+                'tomorrow evening, high priority"), then Enter or Add '
                 "works out the time and the "
                 'priority. Times like "tomorrow at 5pm", "next Friday", '
                 '"tonight", "in 20 minutes" or "every Tuesday" (saved as a weekly repeat) are read with no AI and shown as chips '
                 "under the box before Enter (press one to leave it as words); with no "
-                "day or time it asks for one rather than guessing. Or type it, pick a priority "
+                "day or time it asks for one rather than guessing. Or open More options, pick a priority "
                 "and a repeat (once, daily, weekly or monthly), and use Quick "
                 "set: in 30 min, in 1 hour, in 3 hours, tonight 7pm, tomorrow 9am, "
                 "tomorrow 2pm, this weekend or next week. Search narrows the list by words, details, place or people. A due reminder can be "
-                "snoozed one hour or to tomorrow 9am (ten minutes and Duplicate are on its menu), "
+                "snoozed one hour or to tomorrow 9am (its menu adds ten minutes and Duplicate), "
                 "edited in place (its early alert too), or ticked "
                 "done (one linked to a note asks for a one-line outcome to add to it); Triage, on Overdue, sorts the late ones: Still matters, Drop or Reschedule; the Overdue heading's menu also moves them all to tomorrow or next Monday, marks them done or deletes them. Completed ones page at the foot. One that names a person or topic shows its last notes when it fires. Add to calendar (.ics), on "
                 "a reminder's menu, saves it as a calendar file, and Add all to "
@@ -1961,7 +1961,7 @@ TAIL_TOPICS.extend(
                 "Calendar and Add to Outlook open that service's add-event "
                 "page, only when you press them; Import a "
                 "calendar (.ics) there reads a calendar file as reminders (events if they end) and names "
-                "any event it skipped. Calendar beside List opens the Timeline's "
+                "any event it skipped. Calendar opens the Timeline's "
                 "calendar with only reminders, where one drags to another day. More options adds details, place, people and importance; Make it an event adds an end, and may be past; the chat adds one too. Press t then r to jump here from anywhere."
             ),
             "badge": {"label": "Reminders", "tab": "reminders"},

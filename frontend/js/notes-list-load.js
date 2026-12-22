@@ -75,16 +75,17 @@ const notesListIdle = () => new Promise((done) => (window.requestIdleCallback ? 
 //: from changes; `warmNoteFilterIndex` folds the list at idle after a load, before the first key.
 const _noteFolds = new WeakMap();
 function noteFold(entry) {
-  const key = `${entry.is_private ? 1 : 0}\u0001${entry.content || ""}\u0001${(entry.tags || []).join("\u0001")}\u0002${entry.category || ""}\u0001${(entry.also_in || []).join("\u0001")}`;
+  const key = `${entry.is_private ? 1 : 0}\u0001${(entry.tags || []).join("\u0001")}\u0002${entry.category || ""}\u0001${(entry.also_in || []).join("\u0001")}`;
   const kept = _noteFolds.get(entry);
-  if (kept && kept.key === key) return kept;
-  const content = entry.is_private ? "" : (entry.content || "").toLowerCase();
-  const tags = (entry.tags || []).map((t) => t.toLowerCase());
-  const category = [entry.category, ...(entry.also_in || [])].join("\n").toLowerCase();
-  const fold = { key, content, tags, category, haystack: `${content} ${tags.join(" ")}` };
+  if (kept && kept.of === entry.content && kept.key === key) return kept; // the text is compared, never joined: 2,000 notes a draw
+  const content = entry.is_private ? "" : foldText(entry.content || "");
+  const tags = (entry.tags || []).map(foldText);
+  const category = foldText([entry.category, ...(entry.also_in || [])].join("\n"));
+  const fold = { key, of: entry.content, content, tags, category, haystack: `${content} ${tags.join(" ")}` };
   _noteFolds.set(entry, fold);
   return fold;
 }
+noteFold.links = (entry) => entry.links_total || entry.links?.length || 0; // a light row says how many, not which
 function warmNoteFilterIndex(rows) {
   for (const entry of rows || []) noteFold(entry);
 }
@@ -210,6 +211,7 @@ async function _loadEntries() {
   //: offset: a note saved while page one is on screen would push a row of
   //: page one onto page two as well, and the list would show it twice.
   let cursor = "";
+  let light = "";
   while (offset < total) {
     const after = cursor ? `&cursor=${encodeURIComponent(cursor)}` : "";
     //: **The rest in one request, not page by page** (perf audit 1108 P10: 500 notes were three `/entries` fetches
@@ -219,7 +221,8 @@ async function _loadEntries() {
     const want = first ? ENTRIES_FIRST_PAGE : Math.min(1000, Math.max(ENTRIES_PAGE_SIZE, total - offset));
     if (!first) await notesListIdle();
     if (generation !== _entriesLoadGeneration) return; // superseded while it waited
-    const response = await api(`/entries?limit=${want}${after}&preview=300`);
+    //: The rows behind the first page leave their links and offers out (`light`, half the answer): a card reads its own (`answerFilingOffer.rest`).
+    const response = await api(`/entries?limit=${want}${after}&preview=300${light}`);
     const page = await response.json();
     if (generation !== _entriesLoadGeneration) return; // superseded mid-load
 
@@ -263,13 +266,14 @@ async function _loadEntries() {
       fillCategoryOptions(document.getElementById("entry-category"), null);
     }
     first = false;
+    light = "&light=1";
     if (page.length === 0) break; // safety: never loop forever on a stale total
   }
   if (generation === _entriesLoadGeneration) entriesComplete = true;
-  //: The page that lifted early filled in under the curtain's lift: the dashboard, drawn from the first page, is drawn again from the whole.
+  //: The page that lifted early filled in under the curtain's lift: the dashboard, drawn from the first page, catches up with the whole.
   if (entriesEarly.lifted && generation === _entriesLoadGeneration) {
     entriesEarly.lifted = false;
-    if (document.body.dataset.tab === "dashboard") renderDashboard();
+    if (document.body.dataset.tab === "dashboard") renderDashboard.grown();
   }
   notesListIdle().then(() => warmNoteFilterIndex(allEntries));
   nudgeUntaggedNotes();
@@ -314,16 +318,22 @@ async function refreshEntries(ids) {
   const generation = _entriesLoadGeneration;
   let rows;
   let total;
+  const touched = new Set(wanted);
+  //: A note being edited is read whole, the rest as a preview (a row with `content_truncated` holds a part: `fullEntry`).
+  const read = (some) => api(`/entries?ids=${some.join(",")}${some.includes(appState.get("note")) ? "" : "&preview=300"}`);
   try {
-    //: A note being edited is read whole, the rest as a preview (a row with `content_truncated` holds a part: `fullEntry`).
-    const response = await api(`/entries?ids=${wanted.join(",")}${wanted.includes(appState.get("note")) ? "" : "&preview=300"}`);
+    const response = await read(wanted);
     rows = await response.json();
     total = Number(response.headers.get("X-Total-Count"));
+    const also = linkNeighbours(wanted, rows).slice(0, REFRESH_ENTRIES_MAX);
+    if (also.length) {
+      rows.push(...(await (await read(also)).json()));
+      for (const id of also) touched.add(id);
+    }
   } catch {
     return loadEntries(); // which says what went wrong, where the list is
   }
   if (generation !== _entriesLoadGeneration || !entriesComplete) return; // a full read took over
-  const touched = new Set(wanted);
   const next = allEntries.filter((entry) => !touched.has(entry.id));
   next.push(...rows);
   next.sort(entryListOrder);
@@ -331,7 +341,7 @@ async function refreshEntries(ids) {
   allEntries = next;
   publishNotes(allEntries);
   noteEngine.body.q = noteEngine.body.pending = "";
-  for (const id of wanted) {
+  for (const id of touched) {
     referenceCountsCache.delete(id);
     reminderCountsCache.delete(id);
   }
@@ -610,9 +620,7 @@ function ensureMapChipsFor(page, generation) {
   //: The chips are on note rows, so the index waits for the Notes tab's first show (L-general-516).
   revealTab.onFirst("notes", () =>
     loadMapBoardIndex()
-      .then(() => {
-        if (generation === _entriesLoadGeneration) renderEntriesWhenShown();
-      })
+      .then(() => ensureMapChipsFor.landed?.(generation))
       .catch(() => {}));
 }
 

@@ -32,7 +32,7 @@ def _web_search(session: Session, args: dict) -> dict:
     return {
         "results": results,
         "provider": provider,
-        "label": f"ph:globe Searched the web for “{_clip(str(args['query']), 40)}”",
+        "label": f"ph:globe Searched the web for “{_clip(str(args['query']), 200)}”",
     }
 
 
@@ -48,7 +48,7 @@ PREFETCH_WORKERS = 4
 def prefetch_web(calls: list[tuple[str, dict]]) -> None:
     """Run these `web_search` / `read_url` calls' network halves in parallel,
     filling `websearch`'s caches so the calls themselves, run afterwards in
-    order, are answered from memory (INBOX 527; see `agent._prefetch_outbound`).
+    order, are answered from memory (INBOX 527; see `agent_outbound.prefetch`).
     Nothing here raises: a failed fetch is simply not cached, and the real
     call meets the same failure and reports it the ordinary way.
     """

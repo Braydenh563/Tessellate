@@ -53,6 +53,11 @@ from tessellate.launcher_tools import (  # noqa: F401  (re-exported: callers and
     _start_frozen_splash,
     _window_class_name,
 )
+from tessellate.core.window_fit import (
+    WINDOW_MEMORY as _WINDOW_MEMORY,  # noqa: F401  (tests read it here)
+    reassert_window_state as _reassert_window_state,
+    track_window_state as _track_window_state,
+)
 
 logger = logging.getLogger("tessellate.launcher")
 
@@ -709,53 +714,6 @@ def _boot_and_swap(window) -> None:
             logger.warning("server never came up, and couldn't show that in the window: %s", exc, exc_info=True)
 
 
-_WINDOW_MEMORY: dict[int, dict[str, bool]] = {}
-
-
-def _track_window_state(window) -> None:
-    """Remember whether the window is maximised and whether it is minimised, from
-    pywebview's own events. `restore()` sets the Normal state, so calling it on a
-    maximised window shrank it (INBOX 1688); a hide to the tray keeps the state, a
-    minimise keeps the maximised flag."""
-    mem = {"maximised": False, "minimised": False}  # fresh: an id can be reused
-    _WINDOW_MEMORY[id(window)] = mem
-
-    def on(maximised: bool | None, minimised: bool):
-        def handler() -> None:
-            if maximised is not None:
-                mem["maximised"] = maximised
-            mem["minimised"] = minimised
-
-        return handler
-
-    try:
-        events = window.events
-        events.maximized += on(True, False)
-        events.restored += on(False, False)
-        events.minimized += on(None, True)
-    except Exception as exc:  # noqa: BLE001 - an older pywebview without the events
-        logger.debug("window state events are not available: %s", exc)
-
-
-def _reassert_window_state(window) -> None:
-    """Before the window is shown again: restore only a minimised one, then put a
-    maximised one back to maximised (a restore from minimised on some backends
-    lands on Normal). A window that was never minimised is not touched."""
-    mem = _WINDOW_MEMORY.get(id(window))
-    if not mem or not mem["minimised"]:
-        return
-    was_maximised = mem["maximised"]  # the restore event below clears it
-    try:
-        window.restore()
-    except Exception as exc:  # noqa: BLE001 - optional on older pywebview
-        logger.debug("window.restore() did not work: %s", exc)
-    if was_maximised:
-        try:
-            window.maximize()
-        except Exception as exc:  # noqa: BLE001
-            logger.debug("window.maximize() did not work: %s", exc)
-
-
 def _focus_window(window) -> None:
     """Best-effort: bring the window to the front and give it real input
     focus the moment it swaps from the loading page to the real app. Asked
@@ -1053,6 +1011,7 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
 
     toggle_fullscreen = getattr(window, "toggle_fullscreen", None)
     if callable(toggle_fullscreen):
+        toggle_fullscreen = window_fit.fullscreen_toggle(window)  # leaving keeps maximised
         window_hook.set_fullscreen_handler(toggle_fullscreen)
     # The handoff from start.bat's splash to this window. create_window has
     # returned, so this window is the one the user is about to be looking at;
@@ -1759,9 +1718,9 @@ def main() -> None:
     parser.add_argument(
         "--export",
         metavar="PATH",
-        help="write your notes to PATH as a Markdown zip and exit "
-        "(the same archive Settings downloads)",
+        help="write your notes to PATH as a Markdown zip (as Settings downloads) and exit",
     )
+    parser.add_argument("--leave-private", action="store_true", help="with --export: leave private notes out")
     parser.add_argument(
         "--mcp",
         action="store_true",
@@ -1823,7 +1782,7 @@ def main() -> None:
         raise SystemExit(_run_mcp(print_config=args.print_config))
     if args.export:
         _close_bootloader_splash()
-        raise SystemExit(_export_markdown(args.export))
+        raise SystemExit(_export_markdown(args.export, args.leave_private))
     if args.reset_password:
         _close_bootloader_splash()
         raise SystemExit(_reset_password())

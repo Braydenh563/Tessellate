@@ -148,7 +148,7 @@ def plain_label(content: str, limit: int = 80) -> str:
         first = stripped
         break
     first = re.sub(r"^#{1,6}\s*", "", first)          # heading markers
-    first = re.sub(r"^[-*+]\s+|^>\s*", "", first)     # list bullet / quote
+    first = re.sub(r"^[-*+]\s+(?:\[[ xX]\](?:\s+|$))?|^>\s*", "", first)  # list bullet (and its box) / quote
     first = _md_links(first, image=True)               # images, alt and all
     #: **Before the markdown link rule, because that one cannot see this.**
     #: `[text](url)` needs the `(url)` to match, so `[[a wiki link]]` fell

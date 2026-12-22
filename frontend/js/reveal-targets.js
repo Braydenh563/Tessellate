@@ -5,9 +5,9 @@
   // or Quick access reaches `revealFeature` only by a person's click, so none
   // of this is needed to draw the first screen. Loaded on first use by
   // `LAZY_MODULES.reveal` (app.js), whose stand-in for `revealFeature` fetches
-  // this file and then calls the real one. `catalogueRun` stays in
-  // settings-panes.js: dashboard.js reads its return value at render time, and
-  // its `run` closure only names `revealFeature` when a row is clicked.
+  // this file and then calls the real one. `catalogueRun` is in
+  // app-features.js: its `run` closure only names `revealFeature` when a row is
+  // clicked.
 
   // --- landing on the feature a catalogue row names ----------------------------
   //
@@ -202,6 +202,7 @@
     "notes-questions": { tab: "notes", open: () => showNotesSection("questions"), el: "questions", flash: false },
     "notes-goals": { tab: "notes", open: () => showNotesSection("goals"), el: "goals", flash: false },
     "notes-tasks": { tab: "notes", open: () => showNotesSection("tasks"), el: "tasks", flash: false },
+    "notes-promises": { tab: "notes", open: () => showNotesSection("promises"), el: "promises", flash: false },
     "library-bin": {
       tab: "library",
       //: The bin itself, not the Library home with a box ticked (audit 1031
@@ -240,7 +241,16 @@
       built: "kebabMenu",
       fallback: "entry-list",
     },
-    "notes-private": { open: revealEntryMenu, sel: '[role="menuitem"]', text: "Make private", built: "kebabMenu", fallback: "entry-list" },
+    "notes-private": {
+      open: async () => {
+        await revealEntryMenu();
+        revealSubmenuFor("Make private");
+      },
+      sel: '[role="menuitem"]',
+      text: "Make private",
+      built: "kebabMenu",
+      fallback: "entry-list",
+    },
     "notes-related": {
       open: async () => {
         await revealEntryMenu();
@@ -487,6 +497,8 @@
     "relation-types": { open: () => openRelationTypesSheet(), sel: '[data-sheet="relation-types"] .sheet-card', built: "openRelationTypesSheet", flash: false },
     //: KG5: every person, place and thing named in the notes.
     entities: { open: () => openEntitiesSheet(), sel: '[data-sheet="entities"] .sheet-card', built: "openEntitiesSheet", flash: false },
+    //: Every number written down again and again (kept-numbers.js).
+    "kept-numbers": { open: () => ensureModule("inbox").then(() => openKeptNumbers()), sel: '[data-sheet="kept-numbers"] .sheet-card', built: "openKeptNumbers", flash: false },
     //: The suggestions inbox (KG9): one sheet, opened at the kind asked for.
     suggestions: { open: () => openSuggestionsInbox("links"), sel: '[data-sheet="suggestions"] .sheet-card', built: "openSuggestionsInbox", flash: false },
     "graph-suggest": { open: () => openSuggestionsInbox("links"), sel: "#inbox-kind", built: "openSuggestionsInbox", flash: false, fallback: "link-suggest-btn" },
@@ -530,6 +542,8 @@
     "reminder-magic": { tab: "reminders", open: () => openReminderCompose(), el: "reminder-magic", focus: true },
 
     // Make it yours: Settings rows, each ringed in its pane
+    "learned-from-notes": { settings: "memory", el: "settings-learned" },
+    "learned-from-you": { settings: "memory", el: "settings-adapt" },
     "set-theme": { settings: "appearance", el: "theme-seg" },
     "set-accent": { settings: "appearance", el: "accent-swatches" },
     "set-typography": { settings: "appearance", el: "fontsize-seg" },
@@ -753,6 +767,48 @@
   //: Moved from settings-panes.js; the boot keeps a stand-in that loads this file.
   const revealTimers = new WeakMap();
 
+  //: **Re-aimed once the scroll ends** (L447: at 390 the row sat at y 1527 of 900, and
+  //: a reopen left a 9,000px row off screen). A smooth scroll aims at where the row was
+  //: when it began, and the pane grows under it; the end is checked and finished instantly.
+  //: One aim at a time, let go of at the first touch, key or wheel: an older one pulled the page back
+  //: from the link opened after it (L-ui-modernisation-2868).
+  const AIM_LET_GO = ["pointerdown", "wheel", "keydown", "touchstart"];
+  let dropAim = null;
+  function holdAim(target) {
+    dropAim?.();
+    const settle = () => {
+      if (!target.getClientRects().length) return;
+      const at = target.getBoundingClientRect();
+      //: A group is on screen when its heading is, clear of the bars that stick above it.
+      const group = target.matches("details");
+      const top = group ? nearestScrollParent(target).getBoundingClientRect().top + parseFloat(getComputedStyle(target).scrollMarginTop) - 2 : 0;
+      if (at.top < top || (group ? at.top : at.bottom) > innerHeight) target.scrollIntoView({ block: group ? "start" : "center" });
+    };
+    //: The jump row scrolls to its own tab as well: only the end of the pane's scroll counts.
+    let arrived = false;
+    const ended = (event) => {
+      if (!event.target.contains(target)) return;
+      arrived = true;
+      settle();
+    };
+    //: A list filled after the scroll moves the row again, and says so to nobody: looked at while the lists fill.
+    const looks = [120, 250, 450, 800, 1400].map((ms) => setTimeout(() => arrived && settle(), ms));
+    looks.push(
+      setTimeout(() => {
+        settle();
+        dropAim?.();
+      }, 2500),
+    );
+    dropAim = () => {
+      looks.forEach(clearTimeout);
+      document.removeEventListener("scrollend", ended, true);
+      for (const kind of AIM_LET_GO) document.removeEventListener(kind, dropAim, true);
+      dropAim = null;
+    };
+    document.addEventListener("scrollend", ended, true);
+    for (const kind of AIM_LET_GO) document.addEventListener(kind, dropAim, { capture: true, passive: true });
+  }
+
   //: The ring, on what the person can see. An enhanced `<select>` is a 1x1
   //: clipped box behind its opener (`enhanceSelect`, and openSettingsModal's
   //: own comment on the deep link that ringed nothing because of it), and a
@@ -792,8 +848,11 @@
       }
     } else if (!inView) {
       const reduced = reducedMotionWanted();
-      shown.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center", inline: "nearest" });
+      //: A whole group lands on its heading: centred, one taller than the pane showed its middle.
+      const block = shown.matches("details") ? "start" : "center";
+      shown.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block, inline: "nearest" });
     }
+    if (shown.closest("#settings-modal")) holdAim(shown);
     shown.classList.remove("feature-reveal");
     void shown.offsetWidth;
     shown.classList.add("feature-reveal");

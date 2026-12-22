@@ -106,7 +106,7 @@
           <!-- The tab's own '?': its sections come and go with the document, so
   the one place that is always there carries what they all do. -->
           <div class="row space-between sidebar-head">
-            <h2>This document</h2>
+            <h2>Outline <span class="doc-outline-count" id="doc-outline-count"></span></h2>
             <button type="button" class="icon-only ghost small graph-help-toggle"
               data-help-for="doc-outline-help" aria-controls="doc-outline-help" aria-expanded="false"
               title="About this tab" aria-label="About this tab"><i class="ph ph-question" aria-hidden="true"></i></button>
@@ -127,7 +127,6 @@
           <!-- Built from the document's own headings: past two screens of text
   the scrollbar stops being a way to navigate. -->
           <div id="doc-outline-wrap" class="doc-outline-wrap hidden">
-            <h3>Outline <span class="doc-outline-count" id="doc-outline-count"></span></h3>
             <!-- The tab is called Outline, so it may not be the one thing on
   screen with no outline in it. This section used to hide
   itself below two headings, which left "References" as the
@@ -206,7 +205,7 @@
   Used to be an open-by-default <details> here; its body was tall
   enough to push the document list down, so the same content now
   lives in #doc-storage-dialog and this is just the door to it. -->
-          <button type="button" id="doc-storage-toggle" class="linklike doc-storage-toggle"><i class="ph ph-question ph-lead" aria-hidden="true"></i>Where are my documents kept?</button>
+          <button type="button" id="doc-storage-toggle" class="linklike doc-storage-toggle"><i class="ph ph-question ph-lead" aria-hidden="true"></i> Where are my documents kept?</button>
         </div>
 
       </aside>
@@ -238,6 +237,10 @@
   server, because Ctrl+/ and Tab act on keystrokes and cannot
   wait for a round trip, and a second copy here would be a
   second thing to update. -->
+            <span class="doc-dock-status">
+              <span id="doc-saved" class="muted doc-saved" role="status"></span>
+              <span id="doc-vim-mode" class="dock-chip hidden" role="status" title="The Vim mode"></span>
+            </span>
           </span>
           <span class="row dock-actions doc-actions">
             <!-- **The counts moved out of here.** Reported: "redesign,
@@ -253,13 +256,45 @@
   where this editor now has a real status bar, so the word
   count and the goal live there, with the character count, the
   caret position and the writing checks that were already there.
-  Save state stays: it is a fact about the *file*, and it
-  belongs next to the file's name. -->
-            <span class="doc-dock-status">
-              <span id="doc-saved" class="muted doc-saved" role="status"></span>
-              <span id="doc-vim-mode" class="dock-chip hidden" role="status" title="The Vim mode"></span>
-            </span>
-
+  Save state sits in the identity, beside the name: it is a
+  fact about the *file*. -->
+            <!-- PLAN.md D1: the formatting strip is hidden until asked for,
+  and this is what asks. It used to collapse to a 36px strip of
+  its own ("Formatting ▾" and three icons) under this row, 
+  measured, 139px of chrome above the first line at 1440. One
+  button here, one strip that appears below only while on. -->
+            <!-- **The way back to a hidden formatting strip, where it was**
+  (INBOX 574, the owner: "an easier way to open the formatting
+  toolbar ... in case the user accidentally closes it"). Shown
+  only while the strip is hidden (`applyDocToolbarCollapsed`). -->
+            <button id="doc-format-show" class="ghost small doc-format-show hidden" type="button"
+              title="Formatting toolbar (Ctrl+Shift+X)" aria-label="Show the formatting toolbar (Ctrl+Shift+X)"><i class="ph ph-text-aa ph-lead" aria-hidden="true"></i> <span>Formatting</span></button>
+            <button id="doc-ai-model-pill" class="chat-usage chat-model-button" data-feature-pill="documents" type="button" hidden
+              title="Documents model" aria-description="The model Atlas runs on in documents, click to change it"></button>
+            <button id="doc-ai" data-needs-model="AI editing needs the local AI" data-model-offer="The writing check, find, outline, export and history work without one." class="ghost small" type="button"
+              title="Ask Atlas to rewrite" aria-description="Ask Atlas to rewrite this document, or the text you've selected" aria-label="AI edit"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span class="doc-ai-label">AI edit</span></button>
+            <!-- A code document's Format (the owner, 2026-09-23: "a button
+  to automatically format the whole document, ot just a
+  selection"). One button for both, as Shift+Alt+F is: the
+  selection when there is one, else the file. Shown only for a
+  code type, where the markdown strip above is hidden
+  (syncDocFileType swaps the two). -->
+            <button id="doc-code-format" class="ghost small hidden" type="button"
+              title="Format code (Shift+Alt+F)" aria-description="Format the selected lines, or the whole file when nothing is selected (Shift+Alt+F)" aria-label="Format"><i class="ph ph-brackets-curly ph-lead" aria-hidden="true"></i><span class="toolbar-word"> Format</span></button>
+            <!-- Grid (L328, D42): a .csv or .tsv document as an editable table (documents-csvgrid.js, a lazy module).
+  Shown for that type only (syncDocFileType); every edit is a change to the editor's own text. -->
+            <button id="doc-csv-grid" class="ghost small hidden" type="button" aria-pressed="false"
+              title="Edit this file as a table of cells" aria-label="Grid"><i class="ph ph-table ph-lead" aria-hidden="true"></i><span class="toolbar-word"> Grid</span></button>
+            <!-- The code panel's ways in (INBOX 788): the Assistant is a code
+  file's (`.doc-code-only`, hidden for prose by library-lazy.css);
+  Snippets is for every document, and reads Sections beside
+  prose (INBOX 904 B18, `.doc-prose-only`). -->
+            <button id="doc-code-assist-open" class="ghost small doc-code-only" type="button" aria-controls="doc-code-side" data-side="assist" aria-expanded="false"
+              title="Code assistant" aria-description="Assistant: explain, fix, write tests or refactor the selection or the file" aria-label="Assistant"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span class="doc-ai-label">Assistant</span></button>
+            <button id="doc-code-snippets-open" class="ghost small" type="button" aria-controls="doc-code-side" data-side="snippets" aria-expanded="false"
+              title="Snippets" aria-description="Snippets: insert one at the caret, or save the selection as one" aria-label="Snippets"><i class="ph ph-puzzle-piece ph-lead" aria-hidden="true"></i> <span class="doc-ai-label doc-code-only">Snippets</span><span class="doc-ai-label doc-prose-only">Sections</span></button>
+            <!-- The tools come before the views: Read hides Formatting and Sections, and Edit and
+  Read must not move under the pointer that pressed one of them. -->
             <!-- Four ways to look at the same document, as four named options rather than one Preview tickbox, which could not say which mode you were in.
   · Live renders as you write; the phrase the caret is in shows its raw markdown. · Source is the plain textarea, and the only mode for a code file.
   · Split is source and a rendered pane side by side, scrolling together. · Read is the rendered document alone, full width, no editor. -->
@@ -310,41 +345,6 @@
               </div>
             </details>
           </span>
-            <!-- PLAN.md D1: the formatting strip is hidden until asked for,
-  and this is what asks. It used to collapse to a 36px strip of
-  its own ("Formatting ▾" and three icons) under this row, 
-  measured, 139px of chrome above the first line at 1440. One
-  button here, one strip that appears below only while on. -->
-            <!-- **The way back to a hidden formatting strip, where it was**
-  (INBOX 574, the owner: "an easier way to open the formatting
-  toolbar ... in case the user accidentally closes it"). Shown
-  only while the strip is hidden (`applyDocToolbarCollapsed`). -->
-            <button id="doc-format-show" class="ghost small doc-format-show hidden" type="button"
-              title="Formatting toolbar (Ctrl+Shift+X)" aria-label="Show the formatting toolbar (Ctrl+Shift+X)"><i class="ph ph-text-aa ph-lead" aria-hidden="true"></i> <span>Formatting</span></button>
-            <button id="doc-ai-model-pill" class="chat-usage chat-model-button" data-feature-pill="documents" type="button" hidden
-              title="Documents model" aria-description="The model Atlas runs on in documents, click to change it"></button>
-            <button id="doc-ai" data-needs-model="AI editing needs the local AI" data-model-offer="The writing check, find, outline, export and history work without one." class="ghost small" type="button"
-              title="Ask Atlas to rewrite" aria-description="Ask Atlas to rewrite this document, or the text you've selected" aria-label="AI edit"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span class="doc-ai-label">AI edit</span></button>
-            <!-- A code document's Format (the owner, 2026-09-23: "a button
-  to automatically format the whole document, ot just a
-  selection"). One button for both, as Shift+Alt+F is: the
-  selection when there is one, else the file. Shown only for a
-  code type, where the markdown strip above is hidden
-  (syncDocFileType swaps the two). -->
-            <button id="doc-code-format" class="ghost small hidden" type="button"
-              title="Format code (Shift+Alt+F)" aria-description="Format the selected lines, or the whole file when nothing is selected (Shift+Alt+F)" aria-label="Format"><i class="ph ph-brackets-curly ph-lead" aria-hidden="true"></i><span class="toolbar-word"> Format</span></button>
-            <!-- Grid (L328, D42): a .csv or .tsv document as an editable table (documents-csvgrid.js, a lazy module).
-  Shown for that type only (syncDocFileType); every edit is a change to the editor's own text. -->
-            <button id="doc-csv-grid" class="ghost small hidden" type="button" aria-pressed="false"
-              title="Edit this file as a table of cells" aria-label="Grid"><i class="ph ph-table ph-lead" aria-hidden="true"></i><span class="toolbar-word"> Grid</span></button>
-            <!-- The code panel's ways in (INBOX 788): the Assistant is a code
-  file's (`.doc-code-only`, hidden for prose by library-lazy.css);
-  Snippets is for every document, and reads Sections beside
-  prose (INBOX 904 B18, `.doc-prose-only`). -->
-            <button id="doc-code-assist-open" class="ghost small doc-code-only" type="button" aria-controls="doc-code-side" data-side="assist" aria-expanded="false"
-              title="Code assistant" aria-description="Assistant: explain, fix, write tests or refactor the selection or the file" aria-label="Assistant"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span class="doc-ai-label">Assistant</span></button>
-            <button id="doc-code-snippets-open" class="ghost small" type="button" aria-controls="doc-code-side" data-side="snippets" aria-expanded="false"
-              title="Snippets" aria-description="Snippets: insert one at the caret, or save the selection as one" aria-label="Snippets"><i class="ph ph-puzzle-piece ph-lead" aria-hidden="true"></i> <span class="doc-ai-label doc-code-only">Snippets</span><span class="doc-ai-label doc-prose-only">Sections</span></button>
             <!-- Export and delete, folded away. Same `<details>` disclosure
   the Library's image tiles use, for the same reason: the
   browser gives the open/close, the keyboard handling and the
@@ -390,7 +390,7 @@
               <div class="doc-help-sec doc-help-code"><p>A code file adds Format (Shift+Alt+F), Run (Ctrl+Shift+Enter), Go to line (Ctrl+G), Assistant and Snippets. F1 opens the command list, each with its key.</p><details class="doc-help-more"><summary>More on this</summary><p>On a phone the bar at the foot holds Tab, Undo and the brackets instead of the writing buttons, and Snippets, Format and Assistant are the first rows of the ⋯ menu, one Tab apart. Beside prose, Snippets reads Sections. Focus hides everything but the page (F11).</p></details></div>
               <details class="doc-help-more"><summary>Data files, diagrams and Vim keys</summary>
               <p class="doc-help-csv">A .csv or .tsv file adds Grid: the file as a table of cells you type in.</p>
-              <details class="doc-help-more doc-help-nested"><summary>More on this</summary><p>Tab and the arrow keys move between cells, Enter moves down, and Alt+Enter breaks a line inside a cell. Add row, Add column, Delete row and Delete column act on the cell you are in. Click a column's name to sort the view (A to Z, Z to A, then the file's own order); the view never changes the file, but a column's ⋯ menu has Sort the file, which rewrites the rows and can be undone. Filters adds a box under each name that hides the rows without that text, and Header row says whether row 1 is the header (kept for this document). Drag the edge of a column to resize it, or focus the edge and press Left or Right (Home resets it). Pasting text with tabs and line breaks fills cells from the one you are in, adding rows and columns as needed. Every edit is a change to the text, so Ctrl+Z undoes it, and Escape goes back to the text.</p></details>
+              <details class="doc-help-more doc-help-nested"><summary>More on this</summary><p>Tab and the arrow keys move between cells, Enter moves down, and Alt+Enter breaks a line inside a cell. Add row and Add column act on the cell you are in, and so do Delete row and Delete column in the ⋯ at the end of the bar. Click a column's name to sort the view (A to Z, Z to A, then the file's own order); the view never changes the file, but a column's ⋯ menu has Sort the file, which rewrites the rows and can be undone. Filters adds a box under each name that hides the rows without that text, and Header row says whether row 1 is the header (kept for this document). Drag the edge of a column to resize it, or focus the edge and press Left or Right (Home resets it). Pasting text with tabs and line breaks fills cells from the one you are in, adding rows and columns as needed. Every edit is a change to the text, so Ctrl+Z undoes it, and Escape goes back to the text.</p></details>
               <p class="doc-help-diagram">A diagram (.mmd) opens the builder: blocks on one side, the picture on the other.</p>
               <details class="doc-help-more doc-help-nested"><summary>More on this</summary><p>Picture gives the drawing the room, List gives the blocks list the room, and Source is the text. Add puts a block in, Connect to… draws an arrow, and a drag on the picture reorders the blocks because the picture lays itself out. Shift, Ctrl or Cmd and click picks several blocks; Shift and drag on empty space picks the ones it touches; a press on empty space or Escape lets go of them. Expand, at the end of the diagram's toolbar, opens the diagram full screen with the same saving; Collapse or Escape returns to the document where you left it. Save as SVG or PNG, Copy as picture and Copy as Mermaid are under More for this diagram. In another document, type /diagram, or write a diagram's title in double square brackets after an exclamation mark to show one you already have.</p></details>
               <p class="doc-help-vim">Vim keys, in the ⋯ menu (not on a touch screen), gives the editor Vim's modes and keys in code and in documents.</p>
@@ -420,10 +420,10 @@
                 <button class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="doc-focus-toggle"><i class="ph ph-corners-out ph-lead" aria-hidden="true"></i> Focus mode</button>
                 <button class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="#tab-documents .doc-actions > [data-help-for=doc-dock-help]"><i class="ph ph-question ph-lead" aria-hidden="true"></i> About these controls</button>
                 <button class="menu-item doc-dock-menu-item doc-phone-only hidden" type="button" data-click-proxy="doc-csv-grid"><i class="ph ph-table ph-lead" aria-hidden="true"></i> Edit as a grid</button>
-                <button class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="#doc-view-menu [data-doc-view=live]"><i class="ph ph-article ph-lead" aria-hidden="true"></i> Edit as Live</button>
-                <button class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="#doc-view-menu [data-doc-view=source]"><i class="ph ph-code ph-lead" aria-hidden="true"></i> Edit as Source</button>
-                <button class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="#doc-view-menu [data-doc-view=split]"><i class="ph ph-columns ph-lead" aria-hidden="true"></i> Edit as Split</button>
-                <button class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="#doc-view-menu [data-doc-view=plain]"><i class="ph ph-text-align-left ph-lead" aria-hidden="true"></i> Edit as Plain text</button>
+                <button class="menu-item doc-dock-menu-item" type="button" data-click-proxy="#doc-view-menu [data-doc-view=live]"><i class="ph ph-article ph-lead" aria-hidden="true"></i> Live</button>
+                <button class="menu-item doc-dock-menu-item" type="button" data-click-proxy="#doc-view-menu [data-doc-view=source]"><i class="ph ph-code ph-lead" aria-hidden="true"></i> Source</button>
+                <button class="menu-item doc-dock-menu-item" type="button" data-click-proxy="#doc-view-menu [data-doc-view=split]"><i class="ph ph-columns ph-lead" aria-hidden="true"></i> Split</button>
+                <button class="menu-item doc-dock-menu-item" type="button" data-click-proxy="#doc-view-menu [data-doc-view=plain]"><i class="ph ph-text-align-left ph-lead" aria-hidden="true"></i> Plain text</button>
                 <button id="doc-format-toggle" class="menu-item doc-dock-menu-item" type="button" aria-pressed="false"
                   title="Formatting toolbar (Ctrl+Shift+X)" aria-description="Show the formatting toolbar above the editor (Ctrl+Shift+X)"><i class="ph ph-text-aa ph-lead" aria-hidden="true"></i> <span id="doc-format-toggle-label">Show formatting toolbar</span></button>
 
@@ -465,15 +465,6 @@
                   title="Download the diagram as a PNG picture"><i class="ph ph-file-png ph-lead" aria-hidden="true"></i> Download as .png</button>
                 <button id="doc-copy-picture" class="menu-item doc-dock-menu-item hidden" type="button"
                   title="Copy as picture" aria-description="Copy the diagram as a picture to paste into a note, a document or a chat"><i class="ph ph-image ph-lead" aria-hidden="true"></i> Copy as picture</button>
-                <!-- **One HTML file that needs nothing else**
-  (DOCUMENTS_PLAN Phase 7). Rendered in the browser from the
-  pane that is already rendered, with its images as data
-  URIs and a stylesheet of its own, because there is no
-  server-side markdown renderer here and the plan forbids
-  adding one. The glyph is the download arrow the app's
-  other four export actions use. -->
-                <button id="doc-export-html" class="menu-item doc-dock-menu-item" type="button"
-                  title="Download as HTML" aria-description="Download as one self-contained .html file, images and all"><i class="ph ph-file-html ph-lead" aria-hidden="true"></i> Download as .html</button>
                 <button id="doc-export-slides" class="menu-item doc-dock-menu-item" type="button"
                   title="Download as slides" aria-description="Download as a slide deck: each heading starts a slide, arrow keys move between them"><i class="ph ph-presentation-chart ph-lead" aria-hidden="true"></i> Download as slides</button>
                 <!-- **The markdown with its pictures beside it**
@@ -485,12 +476,8 @@
   on the server because the files are on the server. -->
                 <button id="doc-export-zip" class="menu-item doc-dock-menu-item" type="button"
                   title="Download as zip" aria-description="Download the markdown and its images as one zip"><i class="ph ph-file-zip ph-lead" aria-hidden="true"></i> Download with images (.zip)</button>
-                <!-- Word, written in the browser by the vendored docx library
-  (the documents Word module), loaded on the first press. -->
-                <button id="doc-export-docx" class="menu-item doc-dock-menu-item" type="button"
-                  title="Download as a Word .docx file"><i class="ph ph-file-doc ph-lead" aria-hidden="true"></i> Download as .docx</button>
                 <button id="doc-export-pdf" class="menu-item doc-dock-menu-item" type="button"
-                  title="Print or export as PDF" aria-description="Choose the format, page size, margins and style, then print or export"><i class="ph ph-file-pdf ph-lead" aria-hidden="true"></i> Print or export</button>
+                  title="Print or export as PDF" aria-description="PDF, Word, HTML, Markdown or plain text, with page size, margins and style"><i class="ph ph-file-pdf ph-lead" aria-hidden="true"></i> Print or export</button>
                 <!-- Asked for directly: "there should be the option to have
   the tool bar as a horizontal scroll or expanded." Expanded
   (wrapping) is the default because it is also what stops the
@@ -624,6 +611,26 @@
             <button id="doc-code-run" class="small hidden" type="button"
               title="Run in a sandbox (Ctrl+Shift+Enter)" aria-description="Run this file in a sandbox and show its output (Ctrl+Shift+Enter)" aria-label="Run"><i class="ph ph-play ph-lead" aria-hidden="true"></i><span class="toolbar-word"> Run</span></button>
           </span>
+        </div>
+        <!-- Where the caret is, in the document's own structure. Filled by
+  `renderDocCrumbs` (documents.js) from the outline's heading list and
+  hidden whole while a document has no headings. Markup here rather
+  than built in script: a fixed row in a fixed place, and
+  `tests/test_frontend_ids.py` is the rule that an id a handler looks
+  up is an id a reader can find in this file. -->
+        <!-- The documents open at once, of every kind (the tab strip script): a
+  `.tabs-line`, words only; each tab carries its own x, and Delete or a
+  middle-click closes one too. Shown while another one is open; empty
+  and hidden otherwise. -->
+        <!-- One row for both (L-documents-1545): the tabs take the room, the heading trail sits at the row's end, and the row is gone while both are hidden.
+  Above the formatting strip: the tabs say which document, the strip acts on it. -->
+        <div class="doc-trail-row">
+          <div id="doc-tabs-row" class="doc-tabs-row hidden">
+            <div id="doc-tabs" class="tabs-line edge-fade" role="tablist" aria-label="Open documents"></div>
+          </div>
+          <nav id="doc-crumbs" class="doc-crumbs edge-fade hidden" aria-label="Breadcrumb">
+            <ol class="doc-crumbs-list" data-holds-notebook></ol>
+          </nav>
         </div>
         <!-- Formatting without remembering the syntax. Everything here is
   plain markdown, so the file stays portable. -->
@@ -762,25 +769,6 @@
           <button type="button" class="doc-code-key ghost" data-code-key="#" title="Hash" aria-label="Hash">#</button>
           <button type="button" class="doc-code-key ghost" data-code-key="_" title="Underscore" aria-label="Underscore">_</button>
         </div>
-        <!-- Where the caret is, in the document's own structure. Filled by
-  `renderDocCrumbs` (documents.js) from the outline's heading list and
-  hidden whole while a document has no headings. Markup here rather
-  than built in script: a fixed row in a fixed place, and
-  `tests/test_frontend_ids.py` is the rule that an id a handler looks
-  up is an id a reader can find in this file. -->
-        <!-- The documents open at once, of every kind (the tab strip script): a
-  `.tabs-line`, words only; each tab carries its own x, and Delete or a
-  middle-click closes one too. Shown while another one is open; empty
-  and hidden otherwise. -->
-        <!-- One row for both (L-documents-1545): the tabs take the room, the heading trail sits at the row's end, and the row is gone while both are hidden. -->
-        <div class="doc-trail-row">
-          <div id="doc-tabs-row" class="doc-tabs-row hidden">
-            <div id="doc-tabs" class="tabs-line edge-fade" role="tablist" aria-label="Open documents"></div>
-          </div>
-          <nav id="doc-crumbs" class="doc-crumbs edge-fade hidden" aria-label="Breadcrumb">
-            <ol class="doc-crumbs-list" data-holds-notebook></ol>
-          </nav>
-        </div>
         <div class="doc-panes" id="doc-panes">
           <!-- One editor, in every mode but Read. Live and Source are the
   same CodeMirror view with the markdown decorations on or off
@@ -794,7 +782,7 @@
   textarea beside it. -->
             <div id="doc-gutter" class="doc-gutter hidden" aria-hidden="true"></div>
             <textarea id="doc-content" spellcheck="true"
-              placeholder="# Start writing&#10;&#10;Markdown works here, headings, **bold**, lists, tables, links."
+              placeholder="Start writing.&#10;&#10;Type / for headings, lists and tables. Markdown works too."
               aria-label="Document content"></textarea>
             <!-- Where the CodeMirror view mounts, the first time a document is
   opened (DOCUMENTS_PLAN Phase 2). Empty and hidden until then,
@@ -879,20 +867,20 @@
                 <form id="doc-assist-form" class="search-field doc-assist-form">
                   <input id="doc-assist-question" data-autocorrect class="search-field-input" type="text" maxlength="2000" autocomplete="off"
                     placeholder="Ask about this code" aria-label="Ask about this code"
-                    data-offline-placeholder="No model: format, run the tests, find where a name is used">
+                    data-offline-placeholder="Format, run the tests, find a name">
                   <button type="submit" id="doc-assist-send" class="small accent icon-only" title="Ask (Enter)" aria-label="Ask"><i class="ph ph-paper-plane-right" aria-hidden="true"></i></button>
                 </form>
                 <!-- An empty Ask says so here, under the field it is about: the
   answer area is at the foot of the panel, below the fold. -->
                 <p id="doc-assist-hint" class="status error text-sm doc-assist-hint hidden" role="status">Type a question first.</p>
-                <div id="doc-assist-model-line" class="ai-offline-note notice hidden"
-                  data-offline-line="Needs a model for Explain, Write tests, Refactor and free questions. Fix, the tools below and questions they answer work now."></div>
                 <div class="doc-assist-tools" role="group" aria-label="Tools that need no model">
                   <button type="button" class="ghost small" data-assist-tool="quick_fix" title="Quick fixes (Alt+Enter)" aria-description="The quick fixes for the problem at the caret (Alt+Enter)"><i class="ph ph-magic-wand ph-lead" aria-hidden="true"></i> Quick fix</button>
                   <button type="button" class="ghost small" data-assist-tool="format_code" title="Format (Shift+Alt+F)" aria-description="Format the selected lines, or the file (Shift+Alt+F)"><i class="ph ph-brackets-curly ph-lead" aria-hidden="true"></i> Format</button>
                   <button type="button" class="ghost small" data-assist-tool="run_tests" title="Run the tests in this file"><i class="ph ph-flask ph-lead" aria-hidden="true"></i> Run tests</button>
                   <button type="button" class="ghost small" data-assist-tool="find_usages" title="Find uses (Shift+F12)" aria-description="List every use of the name at the caret (Shift+F12)"><i class="ph ph-list-magnifying-glass ph-lead" aria-hidden="true"></i> Find usages</button>
                 </div>
+                <div id="doc-assist-model-line" class="ai-offline-note notice hidden"
+                  data-offline-line="Needs a model: Explain, Write tests, Refactor and open questions. The rest works now."></div>
                 <div id="doc-assist-answer" class="doc-assist-answer" aria-live="polite"></div>
               </section>
               <section id="doc-code-snippets" class="doc-code-side-section" role="tabpanel" aria-label="Snippets">

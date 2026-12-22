@@ -10,20 +10,33 @@ more readable than a private note.
 One file, replaced on each lock: a stale set from an earlier lock never comes
 back over a newer one. Nothing here is a note; it never reaches search or the
 graph.
+
+**`held`** is the other half: the draft of a private note or document while it
+is being edited. The browser keeps such a draft so a reload loses nothing, and
+kept it in its own storage in plain text (audit 1222, a2). It keeps the id
+there now and the words here, one key at a time, until the edit is saved or
+dropped. A lock's set of fields, and the unlock that hands it back, leave
+`held` alone. A draft of something in a private space is handed back only while
+the private spaces are open.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import threading
 import time
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
-from tessellate.core import crypto, vault
+from tessellate.core import crypto, spacelock, vault
 from tessellate.core.config import ConfigManager
-from tessellate.core.deps import get_config
+from tessellate.core.database import impersonate_workspace
+from tessellate.core.deps import get_config, get_session
+from tessellate.entry import private_space
+from tessellate.repo import content
 
 router = APIRouter(prefix="/kept-words", tags=["kept-words"])
 
@@ -31,52 +44,95 @@ FILE = "kept-words.enc"
 #: Field count and total text kept: a lock must never be a way to fill the disk.
 MAX_FIELDS = 80
 MAX_CHARS = 400_000
+#: A draft held while two tabs type: each call reads the file, changes its part and writes it back.
+_LOCK = threading.Lock()
 
 
 class KeptWordsIn(BaseModel):
-    fields: dict[str, str] = Field(default_factory=dict, max_length=MAX_FIELDS)
+    fields: dict[str, str] | None = Field(default=None, max_length=MAX_FIELDS)
+    #: Drafts to hold, by "note:12", "document:7" or "document:new" (an empty value lets one go). Given alone, the typed fields stay as they are.
+    held: dict[str, str] = Field(default_factory=dict, max_length=MAX_FIELDS)
 
 
 def _path(config: ConfigManager):  # noqa: ANN202
     return config.data_dir / FILE
 
 
-@router.put("")
-def keep(body: KeptWordsIn, config: ConfigManager = Depends(get_config)) -> dict:
-    """Seal the typed fields. 409 when there is no key to seal with (sign-in off:
-    nothing is private then, and the page keeps the words where they are)."""
-    dek = vault.key()
-    if dek is None:
-        raise HTTPException(status_code=409, detail="Unlock first.")
-    fields = {k[:80]: v for k, v in body.fields.items() if v}
-    if sum(len(v) for v in fields.values()) > MAX_CHARS:
-        raise HTTPException(status_code=413, detail="Too much typed text to keep.")
+def _load(config: ConfigManager, dek: bytes) -> dict:
+    """The file's contents, or none. An unreadable file (another key) reads as none."""
+    try:
+        data = json.loads(crypto.decrypt(dek, _path(config).read_text(encoding="utf-8")))
+    except (crypto.DecryptionError, ValueError, OSError):
+        data = {}
+    return {"fields": data.get("fields", {}), "held": data.get("held", {}), "at": data.get("at")}
+
+
+def _store(config: ConfigManager, dek: bytes, fields: dict[str, str], held: dict[str, dict]) -> None:
     path = _path(config)
-    if not fields:
+    if not fields and not held:
         path.unlink(missing_ok=True)
-        return {"kept": 0}
-    sealed = crypto.encrypt(dek, json.dumps({"fields": fields, "at": time.time()}))
+        return
+    sealed = crypto.encrypt(dek, json.dumps({"fields": fields, "held": held, "at": time.time()}))
     tmp = path.with_suffix(".tmp")
     tmp.write_text(sealed, encoding="utf-8")
     os.replace(tmp, path)
+
+
+def _refuse_over(texts: list[str]) -> None:
+    if sum(map(len, texts)) > MAX_CHARS or len(texts) > MAX_FIELDS:
+        raise HTTPException(status_code=413, detail="Too much typed text to keep.")
+
+
+def _in_private_space(session: Session, key: str) -> bool:
+    """Whether the thing this draft is of sits behind the private spaces' own lock. One that
+    cannot be read counts as inside: a shut space hides its rows from every query."""
+    kind, _, number = key.partition(":")
+    if kind not in ("note", "document") or not number.isdigit():
+        return private_space.is_private_space(session, session.info.get("workspace_id"))
+    with impersonate_workspace(session, ""):
+        row = content.KINDS[kind].find_any(session, int(number))
+    return row is None or private_space.is_private_space(session, row.workspace_id)
+
+
+@router.put("")
+def keep(body: KeptWordsIn, session: Session = Depends(get_session), config: ConfigManager = Depends(get_config)) -> dict:
+    """Seal the typed fields, or hold a private draft. 409 when there is no key to seal
+    with (sign-in off: nothing is private then, and the page keeps the words where they are)."""
+    dek = vault.key()
+    if dek is None:
+        raise HTTPException(status_code=409, detail="Unlock first.")
+    with _LOCK:
+        now = _load(config, dek)
+        fields = now["fields"] if body.fields is None else {k[:80]: v for k, v in body.fields.items() if v}
+        held = now["held"]
+        for key, text in body.held.items():
+            held.pop(key[:80], None)
+            if text:
+                held[key[:80]] = {"text": text, "space": _in_private_space(session, key)}
+        _refuse_over(list(fields.values()))
+        _refuse_over([one["text"] for one in held.values()])
+        _store(config, dek, fields, held)
     return {"kept": len(fields)}
 
 
 @router.get("")
-def read(config: ConfigManager = Depends(get_config)) -> dict:
-    """The kept fields, or none. An unreadable file (another key) reads as none."""
+def read(config: ConfigManager = Depends(get_config), x_auth_token: str | None = Header(default=None)) -> dict:
+    """The kept fields and the held drafts, or none."""
     dek = vault.key()
-    path = _path(config)
-    if dek is None or not path.exists():
-        return {"fields": {}, "at": None}
-    try:
-        data = json.loads(crypto.decrypt(dek, path.read_text(encoding="utf-8")))
-    except (crypto.DecryptionError, ValueError, OSError):
-        return {"fields": {}, "at": None}
-    return {"fields": data.get("fields", {}), "at": data.get("at")}
+    if dek is None:
+        return {"fields": {}, "held": {}, "at": None}
+    data = _load(config, dek)
+    shut = not spacelock.opened(x_auth_token)
+    return {**data, "held": {key: one["text"] for key, one in data["held"].items() if not (shut and one["space"])}}
 
 
 @router.delete("", status_code=204)
 def forget(config: ConfigManager = Depends(get_config)) -> Response:
-    _path(config).unlink(missing_ok=True)
+    """The typed fields are back in the page. A held draft stays until its edit is saved or dropped."""
+    dek = vault.key()
+    with _LOCK:
+        if dek is None:
+            _path(config).unlink(missing_ok=True)
+        else:
+            _store(config, dek, {}, _load(config, dek)["held"])
     return Response(status_code=204)

@@ -48,12 +48,16 @@
       ocrEngineLatest = readers;
     } else {
       ocrEngineLatest = await apiJson("/ocr-readers", { silent: true }).catch(() => ocrEngineLatest);
+      //: The last answer, with the server still looking: painted now, and again when it has looked.
+      if (ocrEngineLatest?.checking) {
+        apiJson("/ocr-readers?settled=1", { silent: true }).then((now) => ((ocrEngineLatest = now), ocrEnginePaintAll())).catch(() => {});
+      }
     }
     ocrEnginePaintAll();
     //: An install started in Settings, or before this window was opened, is
     //: still running: pick it up rather than offering a second Install button.
     if (!settings && !ocrEngineInstall.running) {
-      const body = await apiJson("/extras", { silent: true }).catch(() => null);
+      const body = await apiJson("/extras?sizes=false", { silent: true }).catch(() => null);
       if (body && body.running && OCR_ENGINE_EXTRAS[body.installing]) {
         ocrEngineInstall.extra = body.installing;
         ocrEngineInstall.running = true;
@@ -321,7 +325,7 @@
   //: answer, never the installer's exit code, decides whether it worked.
   async function ocrEngineFollow() {
     clearTimeout(ocrEngineTimer);
-    const body = await apiJson("/extras", { silent: true }).catch(() => null);
+    const body = await apiJson("/extras?sizes=false", { silent: true }).catch(() => null);
     if (body && body.running && body.installing === ocrEngineInstall.extra) {
       ocrEngineInstall.step = body.step || "Installing…";
       ocrEnginePaintAll();
@@ -329,7 +333,7 @@
       return;
     }
     ocrEngineInstall.running = false;
-    ocrEngineLatest = await apiJson("/ocr-readers", { silent: true }).catch(() => ocrEngineLatest);
+    ocrEngineLatest = await apiJson("/ocr-readers?settled=1", { silent: true }).catch(() => ocrEngineLatest);
     const rapid = ocrEngineInstall.extra === "rapidocr";
     if (rapid ? ocrEngineLatest?.engine?.rapidocr : ocrEngineLatest?.engine?.ready) {
       ocrEngineInstall.failed = "";

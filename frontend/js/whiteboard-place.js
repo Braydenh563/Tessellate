@@ -362,14 +362,14 @@
         ? `New note ${dir.words}, joined (Alt+Shift+Arrow)`
         : `Copy ${dir.words} and join (Alt+Shift+Arrow)`;
       grip.append(title);
-      //: A drag from the arrow to empty space opens the shape picker there (`wbFmtState.libraryMore`); a click copies.
+      //: A drag from the arrow to empty space opens the shape picker there (`wbLibGripPress`); a click copies.
       grip.addEventListener("pointerdown", (e) => {
         e.stopPropagation();
-        if (source.kind !== "node") wbFmtState.libraryMore?.gripPress(e, name);
+        if (source.kind !== "node") wbLibGripPress(e, name);
       });
       grip.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (source.kind !== "node" && wbFmtState.libraryMore?.dragged()) return;
+        if (source.kind !== "node" && wbLibDragged()) return;
         wbCloneConnect(name);
       });
       at.append(grip);
@@ -405,6 +405,8 @@
     const rot = wbItemRotation(source.kind, item);
     const c = wbBoxCenter(box);
     const hw = (box.maxX - box.minX) / 2, hh = (box.maxY - box.minY) / 2;
+    //: On an item too small to hold its grips (`wb-tiny`) they stood over its neighbours; Alt+Shift+Arrow still copies.
+    group.setAttribute("display", hw * 2 * k < 40 || hh * 2 * k < 28 ? "none" : "inline");
     for (const at of group.children) {
       const name = at.dataset.dir;
       const dir = WB_CLONE_DIRS[name];
@@ -426,6 +428,18 @@
     const topic = wbMultiSelection.size <= 1 ? wbSelectedMapNode?.() : null;
     if (topic) {
       await wbMapDuplicateTopic(topic);
+      return;
+    }
+    //: Several topics too, each after itself: as loose roots their copies lay over the map with no parent.
+    const topics = wbMapMultiTopics();
+    if (topics) {
+      await wbRecordGesture(async () => {
+        const made = [];
+        for (const one of topics) made.push(await wbMapDuplicateTopic(one));
+        clearWbSelection();
+        for (const copy of made) if (copy) wbMultiSelection.add(wbMultiKey("object", copy.id));
+      });
+      renderWhiteboardNow();
       return;
     }
     const copied = wbCopyableSelection();

@@ -22,6 +22,7 @@ from tessellate.api.routes_entries import (
     _refuse_while_sealed,
 )
 from tessellate.api.entry_out import to_out
+from tessellate.ai import kept_numbers_store
 from tessellate.api.routes_entities import names_in_note
 from tessellate.api.routes_entries_refs import _reference_rows
 from tessellate.api.schemas import EntryOut
@@ -70,6 +71,8 @@ def entry_connections(
         **found,
         #: B4: the names it says, each opening its person or project page.
         "names": names_in_note(session, entry),
+        #: The numbers the person keeps that this note holds a reading of ("5k" 31:55), each opening its sheet.
+        "numbers": kept_numbers_store.in_note(session, entry_id),
         "total": total,
         "more": more,
     }

@@ -64,7 +64,10 @@
       //: A SQL statement's result (Brief 69, D5): the count on the row's
       //: first line, the table under it at the row's full width, scrolling
       //: sideways inside the row rather than widening the panel.
-      ".cm-run-row.is-table": { flexWrap: "wrap" },
+      //: A line with its button: the button wraps under the words on a phone.
+      ".cm-run-row.is-table, .cm-run-row.is-offer": { flexWrap: "wrap" },
+      ".cm-run-row.is-offer > button": { fontFamily: "var(--ui-font)" },
+      ".cm-run-row.is-offer > .cm-run-text": { minWidth: "20ch" },
       ".cm-run-table-wrap": { flexBasis: "100%", minWidth: "0", overflowX: "auto" },
       ".cm-run-table": { borderCollapse: "collapse", fontSize: "var(--text-xs)" },
       ".cm-run-table th, .cm-run-table td": {
@@ -447,6 +450,9 @@
         paddingLeft: "0.75em",
         backgroundColor: "color-mix(in srgb, var(--callout-accent) 8%, transparent)",
       },
+      //: The box the rendered callout has: room above its title and under its last line, and its corners.
+      ".cm-md-callout-head": { paddingTop: "var(--space-3)", borderStartEndRadius: "var(--radius-md)", borderStartStartRadius: "var(--radius-sm)", fontWeight: "600" },
+      ".cm-md-callout-end": { paddingBottom: "var(--space-3)", borderEndEndRadius: "var(--radius-md)", borderEndStartRadius: "var(--radius-sm)" },
       ".cm-md-callout-toggle": {
         borderLeftColor: "var(--border)",
         backgroundColor: "transparent",
@@ -647,7 +653,6 @@
       ".cm-md-callout-caret": { fontSize: "0.7em", opacity: "0.75" },
       //: No title: the kind's name stands in for one, a step back.
       ".cm-md-callout-label .cm-md-callout-word": { color: "var(--muted)", fontWeight: "500" },
-      ".cm-md-callout-head": { fontWeight: "600" },
       ".cm-md-callout-hint": { color: "var(--muted)", pointerEvents: "none", userSelect: "none" },
       //: A footnote's identifier, raised, where its brackets were. The
       //: reference is a link to the definition; the definition is the place

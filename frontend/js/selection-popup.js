@@ -103,8 +103,8 @@ function selectionMenuItems() {
     makeMenuItem("ph:scissors Extract notes…", "Split this into one or more linked notes, with a preview first", () =>
       openExtractPreview(text)
     ),
-    makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about the selection", () => {
-      switchTab("chat");
+    makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about the selection", async () => {
+      await switchTab("chat");
       const input = $("chat-input");
       input.value = `Tell me about this: "${text}"`;
       input.focus();
@@ -192,14 +192,9 @@ function showSelectionPopupAt(rect, text, source, point) {
 // tab's "magic add" box uses: not a second one.
 async function remindFromSelection(text, entryId = null) {
   try {
-    const reminder = await apiJson("/reminders/parse", {
-      method: "POST",
-      // Our clock, so "tomorrow evening" resolves against the time the user
-      // can see rather than the server's UTC: same as magicAddReminder.
-      body: JSON.stringify({ text, tz_offset_minutes: -new Date().getTimezoneOffset(), entry_id: entryId }),
-    });
-    reminderMadeUndo(reminder);
-    toast(`Reminder set: ${relativeWhen(reminder.due_at)}.`);
+    await lazyScript("/js/shell-reminders-late.js");
+    const reminder = await reminderMadeUndo.make(text, entryId);
+    toast(`${reminder.also ? "Two reminders" : "Reminder"} set. ${reminderMadeUndo.says(reminder)}.`);
     askNotificationPermission();
     // Same fix as saveChatAnswerAsNote()/saveSelectionAsNote(): unconditional,
     // so a reminder created from wherever this popup was invoked doesn't sit
@@ -285,7 +280,7 @@ async function saveSelectionAsNote(text, { draft = false, source = null } = {}) 
   //: menu item. A progress toast now, then where it went, with Open.
   const progress = toastProgress(draft ? "Saving as a draft…" : "Saving as a note…");
   try {
-    const created = await apiJson("/entries", {
+    let created = await apiJson("/entries", {
       method: "POST",
       //: Filed in the background, as Capture's are: filing first held the
       //: answer for as long as the model took (INBOX 446).
@@ -299,11 +294,11 @@ async function saveSelectionAsNote(text, { draft = false, source = null } = {}) 
         await refreshEntries([created.id]);
       },
       async () => {
-        await apiJson("/entries", {
+        created = await apiJson("/entries", {
           method: "POST",
           body: JSON.stringify({ content, is_draft: draft, defer_filing: true, ...sourceFields }),
         });
-        await loadEntries();
+        await refreshEntries([created.id]);
       }
     );
     // Unconditional, as in saveChatAnswerAsNote(): the popup may not be on the

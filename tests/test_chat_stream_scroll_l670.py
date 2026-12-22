@@ -53,7 +53,7 @@ def test_the_chat_pin_marks_the_region_before_it_writes_scrolltop():
     body = (JS / "chat-agent.js").read_text(encoding="utf-8")
     pin = body[body.index("function keepAtBottom") :]
     pin = pin[: pin.index("\n}\n")]
-    assert pin.index("element.dataset.appScrollAt") < pin.index("scrollTop = element.scrollHeight"), pin
+    assert pin.index("element.dataset.appScrollAt") < pin.index("element.scrollTop = "), pin
 
 
 TWO_IN_ONE_FRAME = r"""

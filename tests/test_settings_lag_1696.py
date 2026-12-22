@@ -90,8 +90,8 @@ def _function(path: Path, name: str) -> str:
 
 def test_personas_reads_the_preferences_renderprefs_is_already_fetching():
     show = _function(JS / "settings-sections.js", "fillSettingsSection")
-    assert re.search(r"const (\w+) = \[[^\]]*\"personas\"\]\.includes\(name\) && renderPrefs\(\)", show), "renderPrefs' read is kept"
-    read = re.search(r"const (\w+) = \[[^\]]*\"personas\"\]\.includes\(name\) && renderPrefs\(\)", show).group(1)
+    assert re.search(r"const (\w+) = \[[^\]]*\"personas\"[^\]]*\]\.includes\(name\) && renderPrefs\(\)", show), "renderPrefs' read is kept"
+    read = re.search(r"const (\w+) = \[[^\]]*\"personas\"[^\]]*\]\.includes\(name\) && renderPrefs\(\)", show).group(1)
     assert f"renderPersonas({read})" in show
     body = _function(JS / "personas-pane.js", "renderPersonas")
     # Its own GET only when no read was handed over (a save, an edit, the lazy stand-in).

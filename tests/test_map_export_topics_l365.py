@@ -62,7 +62,7 @@ def test_the_label_takes_its_levels_size_weight_and_slant():
 def test_wbsvgtext_writes_weight_and_slant_only_when_they_are_not_the_default():
     text = re.search(r"^function wbSvgText\(.*?^\}", WB, re.S | re.M).group(0)
     script = (
-        "const wbSvgEscape = (s) => String(s);\n" + text +
+        "const wbSvgEscape = (s) => String(s);\nconst wbSvgFace = () => 'sans-serif';\n" + text +
         "\nprocess.stdout.write(JSON.stringify(["
         "wbSvgText(['a'], 1, 2, {}),"
         "wbSvgText(['a'], 1, 2, {fontWeight: '700', fontStyle: 'italic'}),"

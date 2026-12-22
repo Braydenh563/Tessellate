@@ -91,6 +91,24 @@ def test_the_editor_outline_is_the_servers():
     assert [h["text"] for h in got] == ["Harbor plan", "Costs", "Notes for Sam", "Second part", "Open questions"]
 
 
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+@pytest.mark.parametrize(
+    ("text", "heads"),
+    [
+        ("---\nstatus: draft\ntags: [a, b]\n---\n\n# Plan\n\nSub\n---\n", [("Plan", 5), ("Sub", 7)]),
+        ("---\n# a comment\ndue: 2026-12-30\n---\nTitle\n===\n", [("Title", 4)]),
+        ("---\nstatus: draft\n---", []),
+        ("---\nnever closed\n\n# Plan\n", [("Plan", 3)]),
+    ],
+)
+def test_the_properties_block_is_not_a_heading(text, heads):
+    """Its closing `---` read as the underline of its last line: the outline opened with "tags: [a, b]"."""
+    fn = _function(JS / "documents-outline.js", "docScanHeadings")
+    got = _node(fn + f"\nconsole.log(JSON.stringify(docScanHeadings({json.dumps(text)})));")
+    assert [(h["text"], h["line"]) for h in got] == heads
+    assert got == utilities.outline(text, max_level=4)
+
+
 def test_reading_time_wording():
     assert [utilities.reading_time(n) for n in (0, 100, 440, 220 * 90)] == ["", "under a min", "2 min read", "1.5h read"]
 

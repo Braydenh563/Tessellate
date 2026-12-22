@@ -20,7 +20,7 @@
     const toggle = smallButton("ph:caret-down Transcript", "Show the transcript; a line plays from its moment", () => flip(toggle.getAttribute("aria-expanded") !== "true"));
     //: A mark opens it on its line (`recordingShowLine`).
     toggle.recordingOpen = () => flip(true);
-    toggle.classList.add("recording-transcript-toggle");
+    toggle.classList.add("recording-fold", "recording-transcript-toggle");
     toggle.setAttribute("aria-expanded", "false");
     return [toggle, list];
   }
@@ -111,7 +111,7 @@
         anchor = i;
         await recordingReady(audio);
         audio.currentTime = seg.start / 1000;
-        audio.play();
+        recordingReady.play(audio);
       });
       buttons.push(button);
       const copy = smallButton("ph:copy", "Copy this line", () => copyLines([i], false, copy));
@@ -141,6 +141,7 @@
   function recordingMenu(rec) {
     const items = [
       makeMenuItem("ph:pencil-simple Rename", "Give this recording a name", () => renameRecording(rec)),
+      ...(rec.note?.id ? [makeMenuItem("ph:note-pencil Open its note", "Open the note this recording is in", () => flashEntry(rec.note.id))] : []),
       makeMenuItem("ph:download-simple Download audio", "Save the recording as an audio file", () => downloadFromApi(`/media/recordings/${rec.id}`, `${(rec.title || "recording").replace(/[^A-Za-z0-9._ -]/g, "_")}.${RECORDING_EXTENSIONS[meetingContainerName(rec.mime)] || meetingContainerName(rec.mime)}`)),
       makeMenuItem("ph:scissors Trim", "Keep part of it as a new recording; the original stays until the bin is emptied", () => openRecordingTrim(rec)),
     ];
@@ -354,7 +355,7 @@
     for (const li of document.querySelectorAll(`#recordings-list [data-recording-id="${Number(id)}"]`)) {
       if (!li.recording) continue;
       li.recording.rec.transcription = run;
-      li.recording.facts.textContent = recordingFacts(li.recording.rec);
+      recordingFacts(li.recording.rec, li.recording.facts);
       recordingRunLine(li);
     }
   }
@@ -378,7 +379,7 @@
         stop.classList.add("quiet");
         line.append(stop);
       }
-      li.querySelector(".recording-player").after(line);
+      li.querySelector(".recording-more").after(line);
     }
     const bar = line.querySelector("progress");
     if (rec.transcription.progress == null) bar.removeAttribute("value");

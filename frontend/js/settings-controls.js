@@ -22,7 +22,7 @@
 // and load after this file in the `settingsControls` bundle (lazy-entries.js).
 //: The marker `openSettingsModal` looks for, so it only waits for this file once.
 (() => {
-  window.SettingsControlsKit = {};
+  window.SettingsControlsKit ||= {};
   const SC = window.SettingsControlsKit;
   const SETTINGS_CONTROLS_READY = true;
   //: Built here if nothing asked for a control first (settings-body.js; INBOX 1501), so every `$` finds its element.
@@ -774,6 +774,7 @@
         refreshEntries(result.ids).catch(() => {});
       };
       if (result.ids?.length) offerUndo("Make all notes private", `${nounCount(result.sealed, "note")} made private.`, () => setAll(false), () => setAll(true));
+      if (result.ids?.length) offerFreshBackup();
     } catch (err) {
       status.classList.add("error");
       status.textContent = err.message || "Couldn't make the notes private.";
@@ -934,18 +935,8 @@
 
   wire("dashboard-persona-select").addEventListener("change", async () => {
     const persona = $("dashboard-persona-select").value;
-    //: Set before the save, not after it: the mark and the dashboard's face
-    //: read it, and a second change while the first save was in flight was
-    //: drawn from the old value (the owner: "when I changed the persona
-    //: again, it didnt change again").
-    if (prefsCache) prefsCache.dashboard_persona = persona;
-    paintDashboardPersonaMark();
-    paintDashEmblem();
-    const saved = await apiJson("/preferences", {
-      method: "PUT",
-      body: JSON.stringify({ dashboard_persona: persona }),
-    }).then(() => true, () => false);
-    if (!saved) return toast("The dashboard greeting was not saved. Try again.", true, { action: ["Try again", () => $("dashboard-persona-select").dispatchEvent(new Event("change"))] });
+    await ensureModule("dashHero");
+    if (!(await refreshAiGreeting.setVoice(persona))) return;
     toast(persona ? `Dashboard greeting now speaks as ${persona}.` : "Dashboard greeting back to matching Chat.");
   });
 
@@ -963,12 +954,6 @@
     if (status) status.textContent = ok ? "New greeting set." : `Couldn't reach ${who}, kept the current one.`;
     setTimeout(() => { if (status) status.textContent = ""; }, 3000);
   });
-
-  wire("persona-add").addEventListener("click", addPersona);
-
-  wire("skill-cancel").addEventListener("click", () => skillEditor("stop"));
-
-  wire("skill-verify-expect").addEventListener("change", () => skillEditor("sync"));
 
   wire("settings-manage-categories").addEventListener("click", () => openManageCategories());
 
@@ -1226,7 +1211,7 @@
   wire("export-md").addEventListener("click", () => downloadExport("markdown"));
   //: The whole notebook as a folder (WORLD_CLASS 25b): notes, attachments,
   //: documents and boards, which From a Tessellate folder reads back whole.
-  wire("export-folder").addEventListener("click", async () => saveFile("tessellate-notebook.zip", await (await api("/export/folder")).blob()));
+  wire("export-folder").addEventListener("click", () => downloadExport("folder"));
 
   //: One step (INBOX 464 (18)): the button opens its picker and choosing
   //: starts the import. The folder picker posts through the same function,
@@ -1260,7 +1245,7 @@
   onSurface("settings-data", () => {
     apiJson("/capabilities", { silent: true })
       .then((caps) => {
-        if (caps?.features?.office_import?.installed === false) $("import-document").closest(".fold-help-wrap")?.classList.add("hidden");
+        if (caps?.features?.office_import?.installed === false) $("import-document").closest(".setting-row")?.classList.add("hidden");
       })
       .catch(() => {});
   });
@@ -1284,49 +1269,6 @@
       // Storage blocked: the switch holds for this session only.
     }
   });
-
-  // ---- from spaces-find.js ----
-
-  wire("template-add").addEventListener("click", addTemplate);
-
-  //: **Draft with Atlas** (INBOX 430): the body written from the name and the
-  //: line; pressed again it asks for a different take on what is in the box,
-  //: and the result is only ever put in the box, never saved, so Add is still
-  //: the person's decision.
-  wire("template-draft").addEventListener("click", async () => {
-    const name = $("template-name").value.trim();
-    const status = $("template-status");
-    status.classList.remove("error");
-    if (!name) {
-      status.classList.add("error");
-      status.textContent = "Name it first, then Atlas can draft it.";
-      $("template-name").focus();
-      return;
-    }
-    const button = $("template-draft");
-    button.disabled = true;
-    status.textContent = "Drafting…";
-    try {
-      const result = await apiJson("/templates/draft", {
-        method: "POST",
-        body: JSON.stringify({ name, description: $("template-description").value.trim(), current: $("template-body").value }),
-      });
-      if (result.content) {
-        $("template-body").value = result.content;
-        status.textContent = "Drafted. Edit it, press again for another version, then save.";
-      } else {
-        status.classList.add("error");
-        status.textContent = result.reason || "The model wrote nothing.";
-      }
-    } catch (error) {
-      status.classList.add("error");
-      status.textContent = error.message;
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-  wire("template-cancel").addEventListener("click", stopEditingTemplate);
 
   // ---- from settings-wiring.js (search-boot-1005) ----
   //
@@ -1443,9 +1385,9 @@
       view.status = `Running${port ? ` on port ${port}` : ""}, ${info.backend === "docker" ? "in Docker" : "from its own virtualenv"}.`;
       return view;
     }
-    view.backend = info.backend === "docker"
-      ? "Docker is installed, so it runs as a container."
-      : "Docker isn't installed, so it runs from its own virtualenv instead. The first start takes a few minutes to download and install.";
+    //: The server's own detail already says how it will run; this line only stands in for it (2026-12-22).
+    const docker = "Docker is installed, so it runs as a container.";
+    view.backend = info.detail ? "" : info.backend === "docker" ? docker : `Docker ${info.docker_installed ? "isn't running" : "isn't installed"}, so it runs from its own virtualenv instead. The first start takes a few minutes to download and install.`;
     const port = info.port;
     view.port = port ? port.detail : "";
     view.portError = Boolean(port && !port.free && !port.held_by_searxng);
@@ -1528,32 +1470,6 @@
     } catch (e) {
       toast(e.message || voiceLine("failed", "save that window"), true);
     }
-  }
-
-  // ---- from sheets-selects.js (search-boot-1005): addPersona ----
-  // Moved whole. Every use is in this file, so it is not needed before this file loads.
-
-  async function addPersona() {
-    const name = $("persona-name").value.trim();
-    const promptText = $("persona-prompt").value.trim();
-    const status = $("persona-status");
-    if (!name || !promptText) {
-      status.textContent = "Both a name and a prompt are needed.";
-      return;
-    }
-    const custom = ((prefsCache && prefsCache.personas) || []).filter(
-      (p) => p.name !== name
-    );
-    custom.push({ name, prompt: promptText });
-    await apiJson("/preferences", {
-      method: "PUT",
-      body: JSON.stringify({ personas: custom }),
-    });
-    $("persona-name").value = "";
-    $("persona-prompt").value = "";
-    status.textContent = `Added “${name}”.`;
-    await renderPersonas();
-    personaOptions();
   }
 
   // ---- from ai-tools.js (search-boot-1005): runEmbeddingFallback, resetAllFeatureModels, applyChatModel, applyOcrModel, applyUtilityModel, applyVisionModel ----
@@ -1688,44 +1604,6 @@
 
   async function applyVisionModel() {
     await applyModelPick("vision", (name) => (name ? `Images now go to ${name}.` : "Images now use auto-detect.")).catch((error) => toast(error.message, true));
-  }
-
-  // ---- from spaces-find.js (search-boot-1005): addTemplate ----
-  // Moved whole. Every use is in this file, so it is not needed before this file loads.
-
-  async function addTemplate() {
-    const name = $("template-name").value.trim();
-    const body = $("template-body").value.trim();
-    const status = $("template-status");
-    status.classList.remove("error");
-    if (!name || !body) {
-      status.classList.add("error");
-      status.textContent = "Both a name and a template body are needed.";
-      return;
-    }
-    // Only the entry being edited is dropped before the push, a genuine
-    // rename (or, for a built-in, the previous edit of it). A name that
-    // instead collides with a DIFFERENT saved template is left in place and
-    // the save is rejected server-side (§_validated_templates) rather than
-    // silently replacing someone else's saved text the way a same-named skill
-    // would. A new template given a built-in's name becomes that built-in's
-    // edit, which is what the name means now.
-    const custom = customTemplates().filter((t) => t.name !== editingTemplateName);
-    custom.push({
-      name,
-      description: $("template-description").value.trim(),
-      content: body,
-    });
-    const wasEditing = editingTemplateName;
-    try {
-      await saveTemplateList(custom);
-    } catch (error) {
-      status.classList.add("error");
-      status.textContent = error.message;
-      return;
-    }
-    stopEditingTemplate();
-    status.textContent = wasEditing ? `Updated “${name}”.` : `Saved “${name}”.`;
   }
 
   // ---- from skills.js (search-boot-1005): saveRunBudget ----

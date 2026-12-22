@@ -255,7 +255,9 @@
       row.className = "row setting-control";
       const input = document.createElement("input");
       input.type = "color";
-      input.value = chosen[tab] || "#4664f0";
+      //: A tab with no colour of its own wears the app's accent, so that is what its well shows.
+      const own = () => { const hex = currentAccentHex(); return /^#[0-9a-f]{6}$/i.test(hex) ? hex : "#4664f0"; };
+      input.value = chosen[tab] || own();
       input.setAttribute("aria-label", `${label} accent colour`);
       const name = document.createElement("span");
       name.textContent = label;
@@ -266,7 +268,7 @@
       clear.setAttribute("aria-label", `Clear the ${label} accent`);
       clear.hidden = !chosen[tab];
       input.addEventListener("input", () => { clear.hidden = false; save(tab, input.value); });
-      clear.addEventListener("click", () => { clear.hidden = true; save(tab, null); });
+      clear.addEventListener("click", () => { clear.hidden = true; save(tab, null); input.value = own(); });
       row.append(input, name, clear);
       return row;
     }));
@@ -409,6 +411,7 @@
   wire("logs-copy").addEventListener("click", copyLogs);
   wire("logs-clear").addEventListener("click", clearLogs);
   wire("logs-bundle").addEventListener("click", downloadSupportBundle);
+  wire("log-live-toggle").addEventListener("click", () => renderLogs.toggleLive());
   wire("logs-email-bundle").addEventListener("click", () => emailSupportReport(""));
 
   wire("log-follow").addEventListener("change", (event) => {
@@ -425,6 +428,7 @@
   //: log line, and each draw rebuilt up to 500 rows and laid them out (190ms of forced layout at
   //: 4x across the draws on opening Logs, INBOX 1111). `toBottom` is the browser's own errors.
   renderActiveLogView.soon = (toBottom) => {
+    if ($("log-live").dataset.state === "paused") return;
     renderActiveLogView.bottom ||= toBottom;
     renderActiveLogView.frame ||= setTimeout(() => {
       renderActiveLogView.frame = 0;

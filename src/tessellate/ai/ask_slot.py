@@ -21,7 +21,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import ask_claim, ask_focus, realise, recognise
+from tessellate.ai import arithmetic, ask_claim, ask_focus, realise, recognise
 
 _ASKS = re.compile(
     r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?P<ask>how much|where|who)\s+(?P<aux>is|are|was|were|am|do|does|did|will|would)\s+(?P<rest>.+?)[?.!\s]*$", re.I)
@@ -80,6 +80,12 @@ def _done_to(words: ask_claim.Words, slot: Slot, sentence: str) -> str:
     return ""
 
 
+def _whole(sentence: str, best) -> str:  # noqa: ANN001
+    """"£90 (2 x £45)" for the unit price `best`, "" when the line writes no count before it."""
+    found = arithmetic.times(sentence, best.start, best.value[0] if isinstance(best.value, tuple) else best.value) if best else None
+    return f"{re.sub(r'[0-9.,]+', '', best.text).strip()}{found[1]:,.10g} ({found[0]} x {best.text})" if found else ""
+
+
 def _amount(slot: Slot, sentence: str, spans: list, typed: list) -> str:
     if _DEBT.search(sentence) and "owe" not in slot.about:
         return ""
@@ -87,7 +93,7 @@ def _amount(slot: Slot, sentence: str, spans: list, typed: list) -> str:
     typed = [s for s in typed if s.kind != "number" or _PRICED.search(sentence[: s.start])]
     best = (typed or [None])[0]
     over = next((s for s in spans if best and s.kind == "duration" and 0 <= s.start - best.end <= 1), None)
-    return sentence[best.start: over.end] if over else best.text if best else ""
+    return _whole(sentence, best) or (sentence[best.start: over.end] if over else best.text if best else "")
 
 
 def _named(slot: Slot, sentence: str, fresh: list, typed: list) -> list:
@@ -119,6 +125,10 @@ def _filled(words: ask_claim.Words, slot: Slot, now: datetime, title: tuple[str,
     span = _span(words, slot, sentence, now)
     #: An amount under a title alone ("Flights $1,240" in the trip's note) is one line of a sum, not the trip's cost.
     if not span or not (own or (named and slot.ask != "how much")):
+        return None
+    #: "Who is the kitchen contractor" is never the name in a line that says neither word of it, or only one ("Cabinets
+    #: from Hartwell" under Kitchen): the line and its title say all that was asked, or it is another's name.
+    if slot.ask == "who" and slot.doing is None and len(own) + len(named) < len(slot.about):
         return None
     return (len(own), len(named), -at), span
 
@@ -153,5 +163,5 @@ def said(session: Session, question: str, now: datetime, words: ask_claim.Words)
         return None
     _, span, sentence, note_id, content = best
     quote = realise.shift_person(sentence).rstrip(".")
-    text = f"{span[:1].upper() + span[1:]}: “{quote[:1].upper() + quote[1:]}”, {ask_focus._cited(note_id, content)}."
+    text = f"{ask_focus.opening(span)}: “{ask_focus.opening(quote)}”, {ask_focus._cited(note_id, content)}."
     return text, note_id, " ".join(slot.about)

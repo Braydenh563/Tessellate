@@ -121,8 +121,7 @@
  "screen-driver.js::mutation-observer": 1,
  "settings-appearance.js::raf": 2,
  "settings-controls.js::raf": 1,
- "settings-find.js::mutation-observer": 1,
- "settings-find.js::raf": 3,
+ "settings-find.js::raf": 1,
  "settings-pane-tools.js::mutation-observer": 1,
  "settings-panes.js::raf": 2,
  "settings-panes.js::resize-observer": 1,
@@ -165,12 +164,12 @@
  "whiteboard-present.js::raf": 1,
  "whiteboard-render.js::raf": 1,
  "whiteboard-shapes.js::mutation-observer": 1,
- "whiteboard-textedit.js::raf": 2,
+ "whiteboard-textedit.js::raf": 1,
  "whiteboard-toolbar.js::mutation-observer": 1,
  "whiteboard-toolbar.js::raf": 1,
  "whiteboard-tree.js::raf": 1,
  "whiteboard-view.js::raf": 2,
  "whiteboard.js::raf": 1,
  "wiring.js::mutation-observer": 1,
- "capture-ask-more.js::raf": 3
+ "capture-ask-more.js::raf": 2
 }

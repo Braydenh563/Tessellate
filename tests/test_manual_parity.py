@@ -46,14 +46,14 @@ MANUAL = {
     "unlink_notes": ("graph.js", '/links/${edge.id}`, { method: "DELETE" })', "Graph, click a link, Remove"),
     "audit_link_reasons": ("entry-card.js", "/reason`", "a note's links, Edit reason"),
     "restore_link_reasons": ("entry-card.js", "/reason`", "a note's links, Edit reason"),
-    "check_learned": ("settings-controls.js", 'apiJson("/learned/audit/run"', "Settings, What it learned, Check what it learned"),
+    "check_learned": ("settings-controls.js", 'apiJson("/learned/audit/run"', "Settings, What it knows about you, Check what it learned"),
     "delete_note": ("note-cards.js", "async function binNoteWithUndo(entry)", "a note's menu, Move to bin"),
     "restore_note": ("note-cards.js", '/restore`, { method: "POST"', "the recycle bin, Restore"),
     "set_reminder": ("shell-reminders-late.js", 'async function addReminder(text, dueValue', "Reminders, New reminder"),
     "add_event": ("reminder-edit.js", "fields(startValue) {", "Reminders, More options, Make it an event"),
     "complete_reminder": ("shell-reminders.js", "before, { done: checkbox.checked }, ", "Reminders, the tick box"),
     "rename_tag": ("tag-manager.js", '"/tags/rename",', "Manage tags, Rename"),
-    "delete_tag": ("tag-manager.js", '"/tags/delete", { names }', "Manage tags, Remove from all notes"),
+    "delete_tag": ("tag-manager.js", '"/tags/delete", { names }', "Manage tags, Remove everywhere"),
     "edit_tasks": ("tasks-view.js", 'apiJson(`/note-tasks/${project.entry_id}${path}`, { method: "POST"', "Notes, Tasks, the tick box, Someday and the add line"),
     "edit_goals": ("goals-view.js", 'send(`/${goal.id}/items`, "POST", { text })', "Notes, Goals, the add line on a card"),
     "edit_chats": ("chat-order.js", "async function chatViewChange(change) {", "Chats list, the sort and group button"),
@@ -77,7 +77,7 @@ MANUAL = {
     "rename_board": ("whiteboard-boards.js", 'apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title: typed.slice(0, 100) }) });', "a board's name, click and type"),
     "duplicate_board": ("boards-gallery.js", "apiJson(`/whiteboard/boards/${board.id}/duplicate`, {", "Library, Boards & maps, a board's menu, Duplicate"),
     "export_note": ("entry-menu.js", "downloadFromApi(`/entries/${entry.id}/export.md`", "a note's ⋮ menu, Download as markdown"),
-    "export_notes": ("batch-more.js", "downloadFromApi(`/export/markdown?ids=${ids.join(\",\")}`", "Notes, select several, Export"),
+    "export_notes": ("batch-more.js", 'downloadExport("markdown", ids)', "Notes, select several, Export"),
     "delete_reminder": ("reminder-edit.js", "loadReminders.binOne = async function (reminder)", "Reminders, a reminder's delete"),
     "set_setting": ("companion-menu.js", 'await setPreference("desktop_companion", !onDesktop);', "Settings, and the companion's menu"),
     "add_board_shape": ("whiteboard-library.js", "async function wbLibPlace(entry, at = null", "a board, the Library's shapes and frames"),
@@ -149,7 +149,7 @@ UTILITIES = {
     "stopwatch": ("utility-tools.js", "function startStopwatch()", "the palette's Start a stopwatch", "timer"),
     #: INBOX 1551: the rows and the chip open one Clock panel (Timer, Stopwatch, Alarm).
     "open the clock": ("utility-tools.js", '$("status-timer").addEventListener("click", () => openClockPanel(utilityShown()?.kind', "the status bar's timer chip", "timer"),
-    "clock panel": ("utility-tools.js", 'function openClockPanel(tab = "timer")', "the palette's Start a timer, Start a stopwatch and Set an alarm", "timer"),
+    "clock panel": ("clock-panel.js", 'function openClockPanel(tab = "timer")', "the palette's Start a timer, Start a stopwatch and Set an alarm", "timer"),
     "alarm": ("settings-panes.js", 'id: "alarm", name: "Set an alarm"', "the palette's Set an alarm", "timer"),
     "no-model badge": ("reply-kit.js", "function replyByHelpPanel(kind)", "the Composer, from your notes badge", "ask-chat"),
     "calculator": ("reply-kit.js", 'function openCalculator(input = "", mode = "work", { target = null } = {})', "the palette's Calculator and equations, or /calc", "calculator"),
@@ -271,13 +271,14 @@ def test_the_open_packages_button_and_the_transcript_and_strip_controls_are_in_t
 
 
 def test_every_graph_options_section_has_a_question_mark_and_the_guide_says_so() -> None:
-    """INBOX 1400: Physics, Show, Display, Filter, Time, Groups and Minimap each
+    """INBOX 1400: Show, Filter (the time slider with it), Groups, Display (the
+    minimap with it) and Physics each
     carry a '?' (`data-help-for`) in their head, and the Guide's graph topic
     tells a reader that the sections have one."""
     from tessellate.ai.help_chat import HELP_TOPICS
 
     html = index_html_text()
-    for help_id in ("physics", "show", "display", "filter", "time", "groups", "minimap"):
+    for help_id in ("show", "filter", "groups", "display", "physics"):
         assert f'data-help-for="graph-{help_id}-help"' in html, f"Options has no '?' for {help_id}"
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "graph-options-help"))
     assert "beside its name" in body and "Minimap" in body
@@ -553,7 +554,7 @@ def test_confirmed_patterns_are_managed_where_the_guide_and_the_help_say():
     from tessellate.ai import help_chat
 
     topics = {t["id"]: t["body"] for t in help_chat.HELP_TOPICS}
-    for words in ("Edit", "Not right", "Remove", "Undo", "Settings, What it remembers", "its tag still reaches it"):
+    for words in ("Edit", "Not right", "Remove", "Undo", "Settings, What it knows about you", "its tag still reaches it"):
         assert words in topics["patterns"], words
     assert "patterns you confirmed" in topics["memory"]
     html = index_html_text()
@@ -768,11 +769,11 @@ def test_map_build_up_and_level_stepping_are_in_the_keys_sheet_the_menus_and_the
 
 
 def test_the_format_panels_connection_point_rows_are_in_the_guide_in_the_controls_words() -> None:
-    """L-whiteboard-13: Format, Position and size lists a shape's connection points (pick, On outline, nudge, add, remove); the
+    """L-whiteboard-13: Format, Arrange, Connection points lists a shape's points (a fold of its own there since 2026-12-22; pick, On outline, nudge, add, remove); the
     Guide says so in the words the rows carry, and the rows are in the page."""
     from tessellate.ai.help_chat import HELP_TOPICS
 
-    body = " ".join(str(t["body"]) for t in HELP_TOPICS if "Format, Position and size lists a shape's connection points" in str(t["body"]))
+    body = " ".join(str(t["body"]) for t in HELP_TOPICS if "Format, Arrange, Connection points lists them" in str(t["body"]))
     for words in ("On outline", "nudge it by pixels", "add one or remove the chosen one", "one Undo step", "draw.io file's points"):
         assert words in body, words
     html = index_html_text()
@@ -851,7 +852,7 @@ def test_the_mcp_scope_and_oauth_sign_in_are_in_the_guide_and_the_help():
     for words in ("Categories and Tags", "OAuth", "Waiting to sign in", "Approve", "on this computer"):
         assert words in topic["body"], words
         assert words in help_body, words
-    assert 'for="mcp-client-cats" class="muted">Categories<' in html and 'for="mcp-client-tags" class="muted">Tags<' in html
+    assert 'for="mcp-client-cats">Categories<' in html and 'for="mcp-client-tags">Tags<' in html
     assert 'aria-label="Waiting to sign in"' in html
 
 
@@ -910,7 +911,7 @@ def test_answer_length_personas_off_supersedes_and_tools_are_in_the_guide_and_se
 
 #: way id -> (file, a line proving it exists): every way the Guide lists to link two notes (hub, 2026-12-01).
 LINK_WAYS = {
-    "editor": ("editor.js", 'label: "Link to a note", about: "Pick a note, document or board to link", keys: "[["'),
+    "editor": ("editor.js", 'label: "Link to a note", about: "Or a document, board, goal, reminder, file", keys: "[["'),
     "graph": ("graph-popup-more.js", 'title: "Link: start linking this note to another"'),
     "note-menu": ("entry-menu.js", '{ label: "ph:link Link to another", run: () => beginOrCompleteLink(entry) }'),
     "library": ("library-render.js", 'makeMenuItem("ph:link Link to…", "Connect this note to another one"'),

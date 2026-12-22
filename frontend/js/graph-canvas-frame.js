@@ -272,6 +272,16 @@
 
   //: The pieces of one `gcDraw` frame, in the order it paints them. `f` is the frame's
   //: state (`s`, the context, the camera, the cull box, what is lit, what is still fading).
+  //: The lines a frame draws: a hover's own, a resting tree's in steps (`treeWrap.trunks`), else every one whole.
+  //: No note can leave its row (nothing is dragged in a computed layout, `gcMakeDrag`), so no step leaves a gap.
+  function gcEdgeList({ s, over, hl, moving }) {
+    if (over && !s.searchOver) return gcOverEdges(s);
+    const whole = over || moving || s.gliding || hl.active || hl.hovering || s.timeCutoff != null;
+    if (whole || s.layoutKind !== "tree") return s.edges;
+    if (s.trunks?.of !== s.edges || s.trunks.n !== s.edges.length) s.trunks = { of: s.edges, n: s.edges.length, list: gcLayouts.treeWrap.trunks(s.edges) };
+    return s.trunks.list;
+  }
+
   //: The hover strokes only the lines of the notes it lights, in the map's order: walking every
   //: edge for them was the largest script cost of a hover frame on 2,000 notes (L-graph-37).
   function gcOverEdges(s) {
@@ -332,7 +342,7 @@
     const widthScale = gcLinkWidth();
     const simLo = s.simRange ? s.simRange[0] : GC_SIM_FLOOR;
     const simHi = s.simRange ? s.simRange[1] : 1;
-    for (const edge of over && !s.searchOver ? gcOverEdges(s) : s.edges) {
+    for (const edge of gcEdgeList(f)) {
       const a = edge.source;
       const b = edge.target;
       if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
@@ -449,7 +459,9 @@
     // pinned, held, hub or on a path get their own stroke.
     const haloByColour = new Map();
     const labelZoom = s.size === "full" ? gcLabelZoom() : GC_LABEL_ZOOM;
-    s.dotScale = gcDotScale(k, labelZoom, s.dotCover || 0);
+    //: Text fade moves how far out names show, never how big a dot is: at its right end 42 notes were specks of 1 to 5 px.
+    const dotZoom = Math.max(labelZoom, GC_LABEL_ZOOM);
+    s.dotScale = gcDotScale(k, dotZoom, s.dotCover || 0);
     //: Past the name zoom, not merely crowded, a name may cross a line (`gcLabelItems`).
     s.dotZoomed = k > labelZoom;
     let dotArea = 0;
@@ -566,7 +578,7 @@
     //: a frame whose view changed it much asks for one more at the new size.
     if (!over && s.paintMode !== "still") {
       s.dotCover = (Math.PI * dotArea) / Math.max(1e-9, (screen.right - screen.left) * (screen.bottom - screen.top));
-      if (Math.abs(gcDotScale(k, labelZoom, s.dotCover) - s.dotScale) > 0.02) f.fading = true;
+      if (Math.abs(gcDotScale(k, dotZoom, s.dotCover) - s.dotScale) > 0.02) f.fading = true;
     }
     //: No card-coloured ring and no accent ring on hubs any more: the sprite
     //: carries its own rim, and a hub is told by its size and its wider glow
@@ -660,5 +672,27 @@
     return { x, left: x - padX, align: "left" };
   }
 
-  Object.assign(GC, { gcTreemapWidth, gcWholeShift, gcTreemapSeat, gcArcSky, gcDraw, gcLodInk, gcTreePath });
+  //: How early a note is named: its links, a favourite counted as three more (so one with no link is named too).
+  function gcNameWeight(node, s) {
+    return (s.adj.get(node.id) || { size: 0 }).size + (node.pinned ? 3 : 0);
+  }
+
+  //: Of two notes with as many links, the newer is named first.
+  const gcNewer = (a, b) => String(b.created_at || "").localeCompare(String(a.created_at || ""));
+
+  //: The notes best-connected first, kept until the notes or the links are replaced.
+  function gcDegreeOrder(s, degree) {
+    const c = s._degreeOrder;
+    if (c && c.nodes === s.nodes && c.adj === s.adj && c.n === s.nodes.length && c.e === s.edges.length) return c;
+    const order = s.nodes.slice().sort((a, b) => degree(b) - degree(a) || gcNewer(a, b));
+    s._degreeOrder = { nodes: s.nodes, adj: s.adj, n: s.nodes.length, e: s.edges.length, order, degrees: order.map(degree) };
+    return s._degreeOrder;
+  }
+
+  function gcDrawnOrder(drawn, degree) {
+    const order = drawn.slice().sort((a, b) => degree(b) - degree(a) || gcNewer(a, b));
+    return { order, degrees: order.map(degree) };
+  }
+
+  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcWholeShift, gcTreemapSeat, gcArcSky, gcDraw, gcLodInk, gcTreePath });
 })();

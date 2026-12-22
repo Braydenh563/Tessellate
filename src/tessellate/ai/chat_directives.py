@@ -34,8 +34,8 @@ import re
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 
-from tessellate.ai import directive_scope, meaning, style_asks, variants
-from tessellate.ai.chat_directives_render import clock_pairs, local, whole
+from tessellate.ai import answer_brevity, directive_scope, meaning, style_asks, variants
+from tessellate.ai.chat_directives_render import clock_pairs, local, short, whole
 from tessellate.core.lazyre import lazy_compile
 
 log = logging.getLogger(__name__)
@@ -363,6 +363,8 @@ class Turn:
     tail: str = ""  # said after that answer
     once: list[str] = field(default_factory=list)  # for this answer only ("in 24 hour time")
     asked: str = ""  # the message as typed, for the clock example the model is shown (`_line`)
+    learned: list[str] = field(default_factory=list)  # in force from the learned default, told to the model
+    again: bool = False  # the turn before asked again: its own answer is not history to it
 
 
 @dataclass
@@ -434,8 +436,28 @@ def _again(turn: Turn, r: _Read) -> bool:
     extra = targets(m.group("how")) if m.group("how") else ["brief"]
     if not extra:
         return False
-    turn.reply = whole(r.last_a.replace(ASK_LINE, "").strip(), [*effective(turn.held, r.saved_keys), *extra], r.last_q)
+    last = r.last_a.replace(ASK_LINE, "").strip()
+    if "brief" in extra and short(last)[1] == 0:
+        #: A list keeps every row under the rule, so asked to be shorter it is said in one line.
+        last = answer_brevity.shape_text(last, frozenset({answer_brevity.SHORT}))
+    turn.reply = whole(last, [*effective(turn.held, r.saved_keys), *extra], r.last_q)
     return True
+
+
+#: The one tap under an answer the short-answers rule cut: the question again, the rule off for that answer.
+WHOLE_ASK = "Show the whole answer"
+
+
+def _uncut(turn: Turn, r: _Read) -> bool:
+    if r.low != WHOLE_ASK.lower() or not r.last_q.strip() or plain(r.last_q) == r.low:
+        return False
+    turn.question, turn.once, turn.again = r.last_q, ["-brief"], True
+    return True
+
+
+def cut_line(left: int) -> str:
+    """Said under an answer the rule cut: a short answer never passes for the whole one."""
+    return f"Kept short: {left} more {'paragraph' if left == 1 else 'paragraphs'} left out."
 
 
 def _cancel_all(turn: Turn, r: _Read) -> bool:
@@ -547,7 +569,44 @@ def _without(text: str) -> str:
     return out.strip(" ,;") or text
 
 
-def begin(question: str, history, session=None, *, private: bool = False, acts: bool = False, own_shorter: bool = False) -> Turn:  # noqa: ANN001
+def _asked_key(r: _Read) -> str | None:
+    """The length or plainness this message asks for ("make it shorter", "more detail"), or None."""
+    again = _AGAIN.match(r.low)
+    if again:
+        keys = targets(again.group("how")) if again.group("how") else ["brief"]
+    elif _is_told(r.low) and not _STOP.search(r.low):
+        keys = [k for k in targets(r.text) if _shaped(r.low, k)]
+    else:
+        return None
+    return next((k for k in keys if k in ("brief", "detailed", "plain", "normal")), None)
+
+
+def _learn(turn: Turn, r: _Read) -> None:
+    """One ask counted toward the default (Chat, L-chat-2238): the third alike moves it, said once with its undo."""
+    from tessellate.ai import adapt_answers_use as learned
+
+    key = None if r.private else _asked_key(r)
+    say = learned.asked(key) if key else None
+    if not say:
+        return
+    if turn.reply is not None:
+        turn.reply = f"{turn.reply} {say}"
+    else:
+        turn.tail = f"{turn.tail} {say}".strip()
+    turn.asks = [*turn.asks, learned.UNDO_ASK]
+
+
+def _undo_default(turn: Turn, r: _Read) -> bool:
+    from tessellate.ai import adapt_answers_use as learned
+
+    if r.private or r.low != learned.UNDO_ASK.lower():
+        return False
+    learned.undo_default()
+    turn.reply = "Put back. Answers are a normal length again."
+    return True
+
+
+def begin(question: str, history, session=None, *, private: bool = False, acts: bool = False, own_shorter: bool = False, learns: bool = False) -> Turn:  # noqa: ANN001
     """One message read against its conversation: the held list after it, the
     keys in force, and the app's own reply when it was a directive, a cancel,
     a choice or a reshaping of the last answer. Any other message is answered
@@ -558,10 +617,17 @@ def begin(question: str, history, session=None, *, private: bool = False, acts: 
     last_q, last_a = _last(history)
     r = _Read(plain(question), str(question or ""), last_q, last_a, saved, session, private, acts, own_shorter)
     turn = Turn(held=held_from(history), asked=str(question or ""))
-    for step in (_choice, _again, _cancel_all, _cancel_named, _remember, _hold):
+    for step in (_undo_default, _choice, _uncut, _again, _cancel_all, _cancel_named, _remember, _hold):
         if step(turn, r):
             break
-    turn.keys = effective(turn.held, r.saved_keys) + [k for k in turn.once if k not in effective(turn.held, r.saved_keys)]
+    if learns:
+        _learn(turn, r)
+    from tessellate.ai import adapt_answers_use, adapt
+
+    learned = [] if private or adapt.ignoring() else adapt_answers_use.learned_keys()
+    held = effective(turn.held, [*learned, *r.saved_keys])
+    turn.learned = [k for k in learned if k in held and k not in (turn.held or [])]
+    turn.keys = effective(turn.once, held)
     return turn
 
 
@@ -593,8 +659,9 @@ prompt_line = directive_scope.prompt_line
 @contextmanager
 def scope(turn: Turn | None):
     """The turn's own directives in force for a model call made inside it."""
-    told = tuple(k for k in [*(turn.held or []), *turn.once] if not k.startswith("-")) if turn else ()
-    off = tuple(k[1:] for k in (turn.held or []) if k.startswith("-")) if turn else ()
+    said = [*turn.learned, *(turn.held or []), *turn.once] if turn else []
+    off = tuple(k[1:] for k in said if k.startswith("-"))
+    told = tuple(k for k in said if not k.startswith("-") and k not in off)
     with directive_scope.live(_line(told, off, turn.asked if turn else "")):
         yield
 

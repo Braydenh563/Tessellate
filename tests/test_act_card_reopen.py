@@ -8,7 +8,13 @@ nothing (the page's steps are not trusted once the parked card is gone)."""
 
 from __future__ import annotations
 
+import json
+import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 from tests._app_js import frontend_text
 
@@ -161,7 +167,8 @@ def test_an_answered_card_does_not_flip(client):
     assert _put(client, cid2, outcome="cancelled", consent_id=key2, label="Pin the dentist note").status_code == 409
     assert _put(client, cid2, outcome="undone", consent_id=key2, label="Pin the dentist note").status_code == 200
     assert _acts(client, cid2)[0]["state"] == "undone"
-    assert _put(client, cid2, outcome="done", consent_id=key2, label="Pin the dentist note").status_code == 409
+    #: Redo ran it again, so the saved card follows (2026-12-22): it was refused, and reopened as "Undone." over a done act.
+    assert _put(client, cid2, outcome="done", consent_id=key2, label="Pin the dentist note").status_code == 200
 
 
 def test_more_than_six_cards_are_cut_not_refused(client):
@@ -284,12 +291,33 @@ def test_a_typed_yes_still_reads_done(client):
     assert _acts(client, cid)[0]["state"] == "done"
 
 
-def test_the_page_queues_an_outcome_pressed_before_its_turn_is_saved():
+_SETTLE = """
+const sent = [], chatConv = { id: 7, turns: [{}] };
+const apiJson = (url, o) => { sent.push([url, JSON.parse(o.body).outcome]); return Promise.resolve({}); };
+const toast = () => {}, chatHistoryToSend = {}, askSettled = () => {};
+const msg = { saving: [], turnIndex: undefined }, card = { closest: () => msg };
+%s
+%s
+chatHistoryToSend.settle(card, { act_slot: 0, label: "a" }, "cancelled");
+const before = sent.length;
+msg.turnIndex = 0;
+chatHistoryToSend.saved(msg);
+chatHistoryToSend.settle(card, { act_slot: 0, label: "a" }, "undone");
+console.log(JSON.stringify([before, sent]));
+"""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+def test_a_card_is_saved_whether_it_is_pressed_before_or_after_its_turn_is():
+    """Pressed after the turn was saved, a cancel waited for good and came back live on a reload."""
     kit = frontend_text("answer-kit.js")
+    parts = [re.search(rf"^chatHistoryToSend\.{name} = .*?^}};$", kit, re.S | re.M).group(0) for name in ("settle", "saved")]
+    run = subprocess.run(["node", "-e", _SETTLE % tuple(parts)], capture_output=True, text=True, timeout=30, check=True)
+    before, sent = json.loads(run.stdout)
+    assert before == 0
+    assert sent == [["/conversations/7/turns/0/acts/0", "cancelled"], ["/conversations/7/turns/0/acts/0", "undone"]]
     turn = frontend_text("chat-turn.js")
-    assert "msg.saving" in kit and "msg.turnIndex" in kit
-    assert "bubble.saving = []" in turn or ".saving = []" in turn
-    assert "turnIndex = convRef.turns.length - 1" in turn and "saving.splice" in turn
+    assert "chatHistoryToSend.saved(bubble)" in turn
 
 
 def test_a_pressed_cancel_is_audited_as_declined(client, session):

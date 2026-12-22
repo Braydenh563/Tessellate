@@ -77,8 +77,13 @@
     if (b) return l ? "bl" : r ? "br" : "bottom";
     return l ? "left" : r ? "right" : "";
   }
-  //: `safe` ({left, top, right, bottom}) keeps zones off the app's own bars.
-  function panelZoneRect(zone, vw, vh, inset, safe) {
+  //: Which size a dock's inner edge sets: "w" on a side, "h" at the bottom, "" for a quarter or the whole window.
+  function panelSpanAxis(zone) {
+    return zone === "left" || zone === "right" ? "w" : zone === "bottom" ? "h" : "";
+  }
+  //: `safe` ({left, top, right, bottom}) keeps zones off the app's own bars. `span` is the depth a person dragged a
+  //: dock's inner edge to (a side's width, the bottom's height); without one a dock is half.
+  function panelZoneRect(zone, vw, vh, inset, safe, span = null) {
     if (!PANEL_ZONES.includes(zone)) return null;
     const sx = safe ? safe.left : 0;
     const sy = safe ? safe.top : 0;
@@ -86,8 +91,12 @@
     const sb = safe ? safe.bottom : vh;
     const halfW = Math.round((sr - sx - 3 * inset) / 2);
     const halfH = Math.round((sb - sy - 3 * inset) / 2);
-    const w = zone === "left" || zone === "right" || zone.length === 2 ? halfW : sr - sx - 2 * inset;
-    const h = zone === "bottom" || zone.length === 2 ? halfH : sb - sy - 2 * inset;
+    const axis = panelSpanAxis(zone);
+    const deep = (min, full) => Math.round(Math.min(Math.max(span, Math.min(min, full)), full));
+    let w = axis === "w" || zone.length === 2 ? halfW : sr - sx - 2 * inset;
+    let h = axis === "h" || zone.length === 2 ? halfH : sb - sy - 2 * inset;
+    if (span && axis === "w") w = deep(PANEL_MIN_W, sr - sx - 2 * inset);
+    if (span && axis === "h") h = deep(PANEL_MIN_H, sb - sy - 2 * inset);
     const east = zone === "right" || zone === "tr" || zone === "br";
     const south = zone === "bottom" || zone === "bl" || zone === "br";
     return { left: east ? sr - inset - w : sx + inset, top: south ? sb - inset - h : sy + inset, width: w, height: h };
@@ -159,12 +168,11 @@
     let r = 0;
     for (const el of document.querySelectorAll(".panel-movable-on")) {
       const st = PANEL_STATE.get(el);
-      const side = st && panelShown(el) ? panelPushSide(el, st.dock) : "";
-      if (st && st.push) st.push.hidden = !side;
-      if (st && st.push) panelSetIfChanged(st.push, "aria-pressed", String(panelPushOn()));
-      if (!side || !panelPushOn()) continue;
+      //: The dock first: it is a stored word, and a layout is only owed for a panel docked to a side.
+      if (st?.dock !== "left" && st?.dock !== "right") continue;
+      if (!panelShown(el) || !panelPushSide(el, st.dock) || !panelPushOn()) continue;
       const b = el.getBoundingClientRect();
-      if (side === "left") l = Math.max(l, Math.round(b.right));
+      if (st.dock === "left") l = Math.max(l, Math.round(b.right));
       else r = Math.max(r, Math.round(vw - b.left));
     }
     if (vw - l - r < PANEL_PUSH_MIN) l = r = 0;
@@ -179,9 +187,6 @@
       else root.style.removeProperty(name);
     }
     root.toggleAttribute("data-dock-push", l + r > 0);
-  }
-  function panelSetIfChanged(el, name, value) {
-    if (el.getAttribute(name) !== value) el.setAttribute(name, value);
   }
   //: `data-panel-zones="left right max"` on a panel limits its zones.
   function panelZoneFor(panel, zone) {
@@ -276,7 +281,7 @@
   function panelSt(panel) {
     let st = PANEL_STATE.get(panel);
     if (!st) {
-      st = { x: 0, y: 0, w: null, h: null, dock: "", pre: null, nat: null, id: panelId(panel), grip: null, reset: null, push: null, min: null, skip: false };
+      st = { x: 0, y: 0, w: null, h: null, dock: "", pre: null, nat: null, span: null, id: panelId(panel), grip: null, place: null, min: null, skip: false };
       PANEL_STATE.set(panel, st);
     }
     return st;
@@ -380,7 +385,15 @@
   //: Fill the dock zone: size first, then one rect read to learn where the
   //: centred layout put it, and translate the difference.
   function panelFit(panel, st) {
-    const z = panelZoneRect(st.dock, window.innerWidth, window.innerHeight, panelInset(), panelSafe(window.innerWidth, window.innerHeight, panel, panelPushOn() ? panelPushSide(panel, st.dock) : "", true));
+    const safe = panelSafe(window.innerWidth, window.innerHeight, panel, panelPushOn() ? panelPushSide(panel, st.dock) : "", true);
+    const zone = (span) => panelZoneRect(st.dock, window.innerWidth, window.innerHeight, panelInset(), safe, span);
+    const half = zone(null);
+    let z = st.span ? zone(st.span) : half;
+    //: An inner edge let go near the middle is the half again, so it follows the window from then on.
+    if (z && Math.abs(z.width - half.width) + Math.abs(z.height - half.height) < 12) {
+      st.span = null;
+      z = half;
+    }
     if (!z) {
       st.dock = "";
       return;
@@ -397,6 +410,7 @@
   function panelDock(panel, st, zone) {
     if (!st.dock) st.pre = { w: st.w, h: st.h };
     st.dock = zone;
+    st.span = null;
     panelFit(panel, st);
   }
   function panelUnsnap(st) {
@@ -405,10 +419,13 @@
     st.h = st.pre ? st.pre.h : null;
     st.pre = null;
   }
-  //: The reset button shows only while there is something to put back.
+  function panelMoved(st) {
+    return Boolean(st.x || st.y || st.w !== null || st.h !== null || st.dock);
+  }
+  //: A window always offers its position menu; a popover hung from a button only once it has been moved.
   function panelSync(panel) {
     const st = panelSt(panel);
-    if (st.reset) st.reset.hidden = !(st.x || st.y || st.w !== null || st.h !== null || st.dock);
+    if (st.place) st.place.hidden = !st.min && !panelMoved(st);
   }
   //: Closing a panel with "open where you left them" off puts it back in the
   //: middle (the saved place stays). One observer for all panels; it wakes only
@@ -464,7 +481,10 @@
   function panelSave(panel) {
     const st = panelSt(panel);
     st.rim = null;
-    if (st.id) panelStoreWrite(st.id, st, panelLayout(panel));
+    //: A dock is stored by its zone and the depth a person gave it, never the pixels it filled in this window.
+    const axis = panelSpanAxis(st.dock);
+    const kept = st.dock ? { ...st, w: axis === "w" ? st.span : null, h: axis === "h" ? st.span : null } : st;
+    if (st.id) panelStoreWrite(st.id, kept, panelLayout(panel));
     panelScrimLift(panel, st);
     panelModalSync(panel, st);
     panelSync(panel);
@@ -495,7 +515,7 @@
     if (st.skip) return;
     //: Every read before the first write (L-ui-modernisation-265): read after the head's buttons and the grip went
     //: in, these forced a restyle each (5 to 20ms) and a layout on Settings' first open at 4x.
-    const head0 = !st.reset || !st.reset.isConnected;
+    const head0 = !st.place || !st.place.isConnected;
     const grip0 = !st.grip || !st.grip.isConnected || st.grip.parentElement !== panel;
     const pinned = head0 && panelPinned(panel);
     const cs = grip0 && getComputedStyle(panel);
@@ -507,7 +527,7 @@
       if (!nat.width || !nat.height) return;
       st.nat = { width: nat.width, height: nat.height };
       panel.classList.add("panel-movable-on");
-      panel.addEventListener("pointermove", panelAdopt.rimHover);
+      panelAdopt.rimWatch(panel);
       panelWatchOpen(panel);
       panelAdopt.rebase(panel, st);
       let saved = st.id && panelRestoreOn() ? panelStoreRead(st.id, panelLayout(panel)) : null;
@@ -518,7 +538,7 @@
         saved = null;
       }
       if (saved) {
-        Object.assign(st, saved);
+        Object.assign(st, saved, { span: saved[panelSpanAxis(saved.dock)] || null });
         panelApply(panel, st);
         if (st.dock) panelFit(panel, st);
         else panelClamp(panel, st);
@@ -527,39 +547,13 @@
     panelHeadOf(panel)?.classList.add("panel-drag-head");
     if (head0) {
       const head = panelHeadOf(panel); //: A sheet's card is built again around the same head: the last card's buttons go first (L-chat-721).
-      head?.querySelectorAll(".panel-reset, .panel-push, .panel-min").forEach((old) => old.remove());
+      head?.querySelectorAll(".panel-place, .panel-min").forEach((old) => old.remove());
       const actions = head && head.querySelector(":scope > .dialog-head-actions");
       if (head) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "icon-only ghost small dialog-head-btn panel-reset";
-        btn.setAttribute("aria-label", "Put back in the middle");
-        btn.title = "Put back in the middle";
-        btn.setAttribute("aria-description", "Put back in the middle. Double-clicking the title bar does the same. Settings, Appearance, Panels open where you left them, turns remembering off.");
-        const icon = document.createElement("i");
-        icon.className = "ph ph-arrow-counter-clockwise";
-        icon.setAttribute("aria-hidden", "true");
-        btn.appendChild(icon);
-        //: Beside Close, never after it (INBOX 1491): a head with no actions
-        //: wrapper took these at its end, past the X.
+        //: In the group that holds Close, never after it (INBOX 1491): `panelHeadSettle` finds the place.
         const closeBtn = panelCloseBtn(panel);
-        const tools = actions || closeBtn?.parentElement || head;
-        const slot = actions ? actions.firstChild : closeBtn?.parentElement === tools ? closeBtn : null;
-        tools.insertBefore(btn, slot);
-        st.reset = btn;
-        const push = document.createElement("button");
-        push.type = "button";
-        push.className = "icon-only ghost small dialog-head-btn panel-push";
-        push.setAttribute("aria-label", "Move the app aside while docked");
-        push.title = "Move the app aside";
-        push.setAttribute("aria-description", "Move the app aside while this panel is docked to a side");
-        push.hidden = true;
-        const pushIcon = document.createElement("i");
-        pushIcon.className = "ph ph-columns";
-        pushIcon.setAttribute("aria-hidden", "true");
-        push.appendChild(pushIcon);
-        tools.insertBefore(push, btn);
-        st.push = push;
+        st.place = panelAdopt.placeMenu(panel);
+        (closeBtn?.parentElement || actions || head).append(st.place);
         if (pinned) {
           const min = document.createElement("button");
           min.type = "button";
@@ -588,7 +582,7 @@
       grip.className = "panel-grip";
       grip.setAttribute("aria-label", "Move or resize this panel");
       grip.title = "Drag to resize";
-      grip.setAttribute("aria-description", "Drag to resize. Double-click resets the size. Arrow keys move, Shift and arrow keys resize, Home resets.");
+      grip.setAttribute("aria-description", "Drag to resize. Double-click resets the size. Arrow keys move, Shift and arrow keys resize, Home puts the panel back in the middle.");
       panel.appendChild(grip);
       st.grip = grip;
       panelGripRoom(grip, pad);
@@ -693,74 +687,26 @@
     head.addEventListener("pointercancel", done);
   }
   //: Resize with the left and top edges held where they were.
-  //: **Every edge and corner resizes (INBOX 1536, the owner: "can you make the
-  //: edges and corners of popups resizable??")**: the outer 6 pixels of
-  //: a movable panel. The box is read once as the pointer comes in (`st.rim`,
-  //: dropped on every save), so a hover reads no layout; `data-rim` names the
-  //: edge for the cursor, and a press there resizes from it with the opposite
-  //: edge held still. The right edge of a panel that scrolls is 3px, so its
-  //: scrollbar keeps most of its width. The corner grip stays the keyboard route.
-  //: A property, not a name: the shared scope is at its cap (test_global_scope_ratchet).
-  //: The edge a point names: 6px on a side, 16px each way at a corner (INBOX
-  //: 1552). The card's rounded corner clips hit testing, so the last few pixels
-  //: of a corner belong to the backdrop; a corner reached from 16px in sits
-  //: inside the curve, and a press on the backdrop inside the box still counts.
-  //: A point outside the box names nothing: a select's list escaped into a dialog hangs past
-  //: it as its DOM child, and a row above it read as "n" and resized (INBOX 2026-12-13).
-  panelAdopt.rimEdge = (r, x, y) => {
-    const c = (a, b) => (a < 16 && b < 16);
-    const [t, b, l, rt] = [y - r.top, r.bottom - y, x - r.left, r.right - x];
-    if (Math.min(t, b, l, rt) < 0) return "";
-    const corner = c(t, l) ? "nw" : c(t, rt) ? "ne" : c(b, l) ? "sw" : c(b, rt) ? "se" : "";
-    const v = t < 6 ? "n" : b < 6 ? "s" : "";
-    const h = l < 6 ? "w" : rt < (r.bar ? 3 : 6) ? "e" : "";
-    return corner || v + h;
-  };
-  panelAdopt.rimHover = (e) => {
-    const panel = e.currentTarget;
-    const st = panelSt(panel);
-    if (e.buttons || panel.classList.contains("panel-moving") || !panelMovableOn()) return;
-    if (!st.rim) {
-      const r = panel.getBoundingClientRect();
-      st.rim = { top: r.top, bottom: r.bottom, left: r.left, right: r.right, bar: panel.scrollHeight > panel.clientHeight };
-    }
-    const edge = e.target.closest(".panel-movable-on") === panel ? panelAdopt.rimEdge(st.rim, e.clientX, e.clientY) : "";
-    if ((panel.dataset.rim || "") !== edge) {
-      if (edge) panel.dataset.rim = edge;
-      else delete panel.dataset.rim;
-    }
-  };
-  //: **The edge is named again at the press** (INBOX 1630, "chooses the wrong
-  //: edge resize like a corner for an edge"): the hover reads the box once, so a
-  //: panel that moved or changed size under a still pointer (the graph's panel
-  //: follows its note and grows as its body loads) kept naming the edge of its old
-  //: box. A press is the one moment a layout read is free, so it names the edge
-  //: from the box as it is now, and presses off every edge resize nothing.
-  panelAdopt.rimFresh = (panel, e) => {
-    const r = panel.getBoundingClientRect();
-    const st = panelSt(panel);
-    st.rim = { top: r.top, bottom: r.bottom, left: r.left, right: r.right, bar: panel.scrollHeight > panel.clientHeight };
-    const edge = panelAdopt.rimEdge(st.rim, e.clientX, e.clientY);
-    if (edge) panel.dataset.rim = edge;
-    else delete panel.dataset.rim;
-    return edge;
-  };
   function panelGripDown(e, rimmed) {
     const grip = rimmed || e.target.closest(".panel-grip");
     const panel = rimmed || (grip && grip.parentElement);
     if (!panel || e.button !== 0 || !panelMovableOn()) return;
     const edge = rimmed ? rimmed.dataset.rim : "se";
-    const dx = edge.includes("e") ? 1 : edge.includes("w") ? -1 : 0;
-    const dy = edge.includes("s") ? 1 : edge.includes("n") ? -1 : 0;
+    let dx = edge.includes("e") ? 1 : edge.includes("w") ? -1 : 0;
+    let dy = edge.includes("s") ? 1 : edge.includes("n") ? -1 : 0;
     e.preventDefault();
     const st = panelSt(panel);
     //: A half docked left or right, widened by its inner edge, stays docked and keeps pushing the app aside
     //: (the owner, 2026-11-09: the page went back to full width as soon as the middle edge was dragged).
-    const keep = (st.dock === "left" && edge === "e") || (st.dock === "right" && edge === "w");
+    //: The corners at that edge as well, and the bottom dock's top edge: `span` is what they set.
+    const inner = { left: "e", right: "w", bottom: "n" }[st.dock];
+    const keep = Boolean(inner) && edge.includes(inner);
     if (!keep) {
       st.dock = "";
       st.pre = null;
-    }
+    } else if (st.dock === "bottom") dx = 0;
+    else dy = 0;
+    let turned = false;
     const rect = panel.getBoundingClientRect();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
@@ -774,6 +720,7 @@
     //: Grown left or up, the room is what lies left of the right edge or above the bottom.
     const room = { width: rect.width, height: rect.height, left: dx < 0 ? vw - rect.right : rect.left, top: dy < 0 ? vh - rect.bottom : rect.top };
     const move = (ev) => {
+      turned = true;
       const dw = dx * (ev.clientX - x0);
       const dh = dy * (ev.clientY - y0);
       const c = panelClampSize(room, rect.width + dw, rect.height + dh, vw, vh);
@@ -804,8 +751,11 @@
       grip.removeEventListener("pointerup", done);
       grip.removeEventListener("pointercancel", done);
       panel.classList.remove("panel-moving");
+      if (keep && turned) {
+        st.span = st[panelSpanAxis(st.dock)];
+        panelFit(panel, st);
+      }
       panelSave(panel);
-      if (keep) panelPushSync();
     };
     grip.addEventListener("pointermove", move);
     grip.addEventListener("pointerup", done);
@@ -826,11 +776,20 @@
     if (!d) return;
     e.preventDefault();
     e.stopPropagation();
+    const before = panel.getBoundingClientRect();
+    //: Shift and an arrow along a dock's own axis moves its inner edge and keeps the dock, as the drag does.
+    const axis = panelSpanAxis(st.dock);
+    const by = axis === "w" ? d.dw : axis === "h" ? -d.dh : 0;
+    if (by) {
+      st.span = (axis === "w" ? before.width : before.height) + by;
+      panelFit(panel, st);
+      panelSave(panel);
+      return;
+    }
     st.dock = "";
     st.pre = null;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const before = panel.getBoundingClientRect();
     if (d.dw || d.dh) {
       const c = panelClampSize(before, before.width + d.dw, before.height + d.dh, vw, vh);
       st.w = c.w;
@@ -865,8 +824,8 @@
     return el ? el.dataset.panelName || el.textContent.trim().replace(/\s+/g, " ") || "Panel" : "Panel";
   }
   //: **One order for every popup head** (INBOX 1498, the owner: "this order of
-  //: buttons on the guide doesnt make sense"): the actions this file adds (move
-  //: the app aside, put back in the middle) first, then the head's own help and
+  //: buttons on the guide doesnt make sense"): the position menu this file adds
+  //: first, then the head's own help and
   //: more, then minimise, and Close last. The reset sat after Close in a head
   //: with no actions wrapper (1491), and beside help in the others, so no two
   //: popups agreed. Idempotent, so every adopt can run it; it moves nothing that
@@ -874,18 +833,16 @@
   function panelHeadSettle(panel, st) {
     const head = panelHeadOf(panel);
     const closeBtn = panelCloseBtn(panel);
-    if (!head || !closeBtn || !st.reset || !st.push) return;
+    if (!head || !closeBtn || !st.place) return;
     const tail = closeBtn.parentElement;
     if (st.min && st.min.nextElementSibling !== closeBtn) tail.insertBefore(st.min, closeBtn);
     //: One order on every head (the owner, 2026-12-16, L-chat-725): glyph, title, help, then one group at the
-    //: right: reset, push, the head's own (star, pin, more), minimise, Close. Reset and push open the group
+    //: right: the position menu, the head's own (star, pin, more), minimise, Close. The menu opens the group
     //: that holds Close; a group that also holds the title or its help starts after those.
-    const own = [...tail.children].filter((el) => el !== st.reset && el !== st.push);
+    const own = [...tail.children].filter((el) => el !== st.place);
     const lead = own.findLast((el) => el.matches(".dialog-head-title, .help-head, [data-help-for]") || el.querySelector(".dialog-head-title"));
     const ref = own[own.indexOf(lead) + 1] || st.min || closeBtn;
-    if (ref.previousElementSibling === st.push && st.push.previousElementSibling === st.reset) return;
-    tail.insertBefore(st.reset, ref);
-    tail.insertBefore(st.push, ref);
+    if (ref.previousElementSibling !== st.place) tail.insertBefore(st.place, ref);
   }
   function panelCloseBtn(panel) {
     const head = panelHeadOf(panel);
@@ -1145,22 +1102,21 @@
       if (e.target.closest(".panel-grip")) panelGripDown(e);
       else if (rim && e.button === 0) {
         e.stopPropagation();
+        if (e.target === rim && panelScrimOf(rim) === rim) panelAdopt.eatClick(); // over a dialog's own backdrop
         panelGripDown(e, rim);
       }
       else if (e.target.closest(".dialog-head")) panelHeadDown(e);
       else if (e.button === 0 && !e.target.closest(".panel-movable-on")) {
         //: A press on the backdrop inside a panel's box: a rounded corner's clipped pixels (INBOX 1552).
         const p = e.target.querySelector(".panel-movable-on");
-        const r = p && p.getBoundingClientRect();
-        const edge = r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom ? panelAdopt.rimEdge(r, e.clientX, e.clientY) : "";
+        const b = p && p.getBoundingClientRect();
+        const r = b && panelAdopt.rimOver({ top: b.top, bottom: b.bottom, left: b.left, right: b.right }, p, e.target);
+        const edge = r ? panelAdopt.rimEdge(r, e.clientX, e.clientY) : "";
         if (!edge) return;
         e.stopPropagation();
         p.dataset.rim = edge;
         panelGripDown(e, p);
-        //: The click that ends the drag lands on the backdrop, which may close the dialog.
-        const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
-        document.addEventListener("click", eat, { capture: true, once: true });
-        document.addEventListener("pointerup", () => setTimeout(() => document.removeEventListener("click", eat, true), 80), { capture: true, once: true });
+        panelAdopt.eatClick();
       }
     }, true);
     //: A press on a head must not take the focus from the control that has it
@@ -1168,12 +1124,6 @@
     document.addEventListener("mousedown", (e) => {
       const head = e.target instanceof Element && e.target.closest(".dialog-head.panel-drag-head");
       if (head && e.button === 0 && !e.target.closest(PANEL_SKIP) && panelMovableOn()) e.preventDefault();
-    }, true);
-    document.addEventListener("click", (e) => {
-      const btn = e.target instanceof Element && e.target.closest(".panel-reset");
-      const panel = btn && panelOf(btn);
-      if (panel) panelReset(panel);
-      if (e.target instanceof Element && e.target.closest(".panel-push")) panelPushToggle();
     }, true);
     document.addEventListener("dblclick", (e) => {
       if (!(e.target instanceof Element)) return;
@@ -1193,6 +1143,10 @@
     onViewportResize({ write: panelWindowResized }); // the one resize phase (prefs.js); it debounces its own work
   }
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  //: What the panel system's other files share: panel-edges.js.
+  panelId.kit = {
+    PANEL_SKIP, panelAdopt, panelDock, panelMovableOn, panelMoved, panelPinned, panelPushOn, panelPushToggle, panelReset, panelSave, panelScrimOf, panelSt, panelZoneFor,
+  };
   Object.assign(window, { panelId });
   //: Which panel a head moves, read by `scratchpad/ui-sweeps/panels1030.js`.
   panelId.sweep = { panelOf, panelAdopt };

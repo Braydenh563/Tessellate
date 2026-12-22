@@ -37,7 +37,7 @@ from tessellate.core.database import (
     unseal_row,
 )
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import private_board
+from tessellate.entry import private_board, private_log
 
 #: The note's Private switch, locked on inside a private space.
 MOVE_OUT_TO_SHARE = "Move it out of this space to share it."
@@ -302,14 +302,21 @@ def seal_space_members(session: Session, space_id: str) -> int:
     so a run cut short finishes on the next call. Returns how many it sealed."""
     entries, documents = _members(session, space_id)
     count = 0
-    for entry in entries:
-        if not entry.is_private:
-            count += int(seal_entry(session, entry))
+    private_tags = importlib.import_module("tessellate.entry.private_tags")
+    with private_tags.forgetting_once(session):
+        for entry in entries:
+            if not entry.is_private:
+                count += int(seal_entry(session, entry))
     for document in documents:
         count += int(seal_document(session, document))
     owned = _owned_rows(session, space_id)
+    from tessellate.repo import other_names as names  # it seals before the row does, while they are readable
+
     for row in owned:
+        if isinstance(row, database.Contact):
+            names.seal(session, row)
         seal_row(row, every_column=True)
+    private_log.hide_rows(session, owned)
     _seal_files(owned, True)
     return count
 
@@ -328,7 +335,7 @@ def _not_privately_noted(session: Session, rows: list) -> list:
             return row.contact_id in private_contacts
         if isinstance(row, MediaUpload):
             return bool(row.in_private_note)  # a picture a private note still embeds (L-general-784)
-        if not isinstance(row, Attachment) or row.entry_id is None:
+        if not isinstance(row, (Attachment, Reminder)) or row.entry_id is None:
             return False
         with impersonate_workspace(session, ""):
             note = session.get(Entry, row.entry_id)
@@ -344,8 +351,12 @@ def unseal_space_members(session: Session, space_id: str) -> int:
     entries, documents = _members(session, space_id)
     count = sum(int(unseal_entry(session, entry)) for entry in entries)
     owned = _not_privately_noted(session, _owned_rows(session, space_id))
+    from tessellate.repo import other_names as names
+
     for row in owned:
         unseal_row(row)
+        if isinstance(row, database.Contact):
+            names.unseal(session, row)
     _seal_files(owned, False)
     private_files.read_after_commit(session, owned)
     return count + sum(int(unseal_document(session, document)) for document in documents)
@@ -362,22 +373,35 @@ def unseal_space_files(session: Session, space_id: str) -> int:
     return _seal_files(owned, False)
 
 
-def forget_sealed_by_space(session: Session, space_id: str) -> tuple[list[int], list[int]]:
+def _contacts_stay_private(session: Session, space_id: str) -> list[int]:
+    """The space's contacts, sealed by it alone, are private in their own right from here on: with neither, a contact
+    was still sealed on disk and its next edit, or a name given to it, was written in the clear. Their ids."""
+    kept = [row for row in _owned_rows(session, space_id) if isinstance(row, database.Contact) and not row.is_private]
+    for row in kept:
+        row.is_private = True
+    session.flush()
+    return [row.id for row in kept]
+
+
+def forget_sealed_by_space(session: Session, space_id: str) -> tuple[list[int], list[int], list[int]]:
     """A private space deleted into an ordinary one: its notes and documents
     stay private of their own, no longer sealed by a space that is gone, so a
     later move into another private space and out cannot unseal them
-    (L-world-class-842, 892). The note and document ids, for Undo to mark again."""
+    (L-world-class-842, 892), and its contacts likewise. The note, document and contact ids, for Undo to mark again."""
     entries, documents = _members(session, space_id)
     ids = [entry.id for entry in entries if entry.sealed_by_space]
     doc_ids = [document.id for document in documents if document.sealed_by_space]
     for row in (*entries, *documents):
         row.sealed_by_space = False
     session.flush()
-    return ids, doc_ids
+    return ids, doc_ids, _contacts_stay_private(session, space_id)
 
 
-def mark_sealed_by_space(session: Session, space_id: str, ids: list[int], doc_ids: list[int] | None = None) -> None:
-    """Undo of that delete: the notes and documents the space had sealed are its again."""
+def mark_sealed_by_space(session: Session, space_id: str, ids: list[int], doc_ids: list[int] | None = None, contact_ids: list[int] | None = None) -> None:
+    """Undo of that delete: the notes, documents and contacts the space had sealed are its again."""
+    for row in _owned_rows(session, space_id) if contact_ids else ():
+        if isinstance(row, database.Contact) and row.id in contact_ids:
+            row.is_private = False
     if not ids and not doc_ids:
         return
     entries, documents = _members(session, space_id)
@@ -391,10 +415,11 @@ def mark_sealed_by_space(session: Session, space_id: str, ids: list[int], doc_id
 
 def keep_members_private(session: Session, space_id: str) -> None:
     """A space turned ordinary with "Keep it private": each note becomes an
-    ordinary private note, its own switch again. A document stays sealed."""
+    ordinary private note, its own switch again, and each contact a private one. A document stays sealed."""
     entries, _documents = _members(session, space_id)
     for entry in entries:
         entry.sealed_by_space = False
+    _contacts_stay_private(session, space_id)
 
 
 def seal_if_private_space(session: Session, obj: Entry | Document) -> bool:

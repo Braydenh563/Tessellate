@@ -6,7 +6,9 @@
 //: The arrows of a `.scroll-row` (INBOX 1578): one at each end with more behind
 //: it, siblings of the row placed over its faded ends, out of the tab order.
 (() => {
-  function scrollRowArrows(bar, overflows) {
+  //: `at` is where the row sits, from the read phase (`edgeFadeRead`): read here, after another row's write, it
+  //: laid the arriving page out once a row (47ms a Settings press at 4x). Absent for a row just given its arrows.
+  function scrollRowArrows(bar, overflows, at) {
     let start = bar.nextElementSibling;
     if (!start?.classList.contains("scroll-row-arrow")) {
       if (!overflows) return;
@@ -28,13 +30,15 @@
       };
       start = arrow(-1);
       bar.after(start, arrow(1));
+      at = null;
     }
     const end = start.nextElementSibling;
+    const [top, left, width] = at || [bar.offsetTop + bar.clientHeight / 2, bar.offsetLeft, bar.offsetWidth];
     start.hidden = !bar.classList.contains("fade-start");
     end.hidden = !bar.classList.contains("fade-end");
-    start.style.top = end.style.top = `${bar.offsetTop + bar.clientHeight / 2}px`;
-    start.style.left = `${bar.offsetLeft}px`;
-    end.style.left = `${bar.offsetLeft + bar.offsetWidth}px`;
+    start.style.top = end.style.top = `${top}px`;
+    start.style.left = `${left}px`;
+    end.style.left = `${left + width}px`;
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

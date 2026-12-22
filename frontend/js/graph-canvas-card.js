@@ -553,7 +553,7 @@
       return true;
     }
     if (node.type === "document" && /^\d+$/.test(id)) {
-      openDocument(Number(id));
+      openDocumentFromNote(Number(id));
       return true;
     }
     return false;
@@ -576,5 +576,5 @@
     }
   }
 
-  Object.assign(GC, { GC_ENTITY_CATEGORY, GC_ENTITY_HELP, gcClickNode, gcDropTargetFor, gcHoverCardFrame, gcOpenNodeTarget, gcTooltip });
+  Object.assign(GC, { GC_ENTITY_CATEGORY, GC_ENTITY_HELP, gcClickNode, gcDropTargetFor, gcHoverCardDismiss, gcHoverCardFrame, gcOpenNodeTarget, gcTooltip });
 })();

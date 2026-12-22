@@ -693,6 +693,7 @@ def _startup_maintenance() -> None:
             ("_compact_event_log", "Tidy the edit history"),
             ("_clear_dangling_filing_pointers", "Clear stale duplicate warnings"),
             ("_clear_dangling_similar", "Clear near-duplicate marks to deleted notes"),
+            ("_rewrite_old_pages", "Clear old copies of text from the database file"),
             ("_backup_if_due", "Back up if today's is due"),
             ("_choose_chat_model_if_missing", "Choose a chat model you have"),
             ("_install_pending_extras", "Install the packages picked in Setup"),
@@ -709,6 +710,19 @@ def _startup_maintenance() -> None:
                 run.say(f"That step did not finish: {words.lower()}. The server log has the detail.")
             run.step(index + 1)
         run.result = "at start"
+
+
+def _rewrite_old_pages() -> None:
+    """A notebook from an earlier version, rewritten once (`backup_tidy.rewrite_old_pages`)."""
+    from tessellate.ai import adapt_capture
+    from tessellate.core import backup_tidy
+    from tessellate.entry import private_tags
+
+    if not backup_tidy.rewrite_old_pages(deps.get_db().engine):
+        return
+    #: Once, with the rewrite: an earlier version kept a private note's tags in the capture defaults.
+    with deps.get_db().session() as session:
+        private_tags.forget_unshared(session, adapt_capture.stored_tags(deps.get_config().data_dir))
 
 
 def _mend_category_names() -> None:
@@ -955,7 +969,9 @@ def _start_services() -> Path:
     egress.configure(ledger_path)
     egress.set_offline_lock(bool(deps.get_config().get_preference("offline_lock", False)))
     from tessellate.ai import mcp_tools
+    from tessellate.core import bundled_extras
 
+    bundled_extras.settle_earlier_answer(deps.get_config())
     mcp_tools.sync()  # outside tools the person switched on (L-chat-2033); none under the Offline lock
     # The bin purge, the event-log compaction and the daily backup used to
     # run here, before the port opened: measured 4.45 s from launch to first
@@ -1421,6 +1437,9 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             # The launcher posts the system notification for a due reminder
             # (core/reminder_notifier.py), so the page does not post a second.
             "os_notify": here and reminder_notifier.active(),
+            #: Whether this page can be offered the system's notification
+            #: settings (routes_maintenance.py opens them on this computer).
+            "notification_settings": here and sys.platform in ("win32", "darwin"),
             #: Whether controls that act on this computer apply to this page.
             "this_computer": here,
             #: Which running copy this is (a hash of its private token, never
@@ -1543,9 +1562,10 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
             _warm_extras_footprints()
         _warm_routes(_app)
         if not os.environ.get("PYTEST_CURRENT_TEST"):
-            from tessellate.api import routes_websearch
+            from tessellate.api import routes_files_ocr, routes_websearch
 
             routes_websearch.prewarm_status()
+            routes_files_ocr.READERS_ANSWER.prewarm()
         afterunlock.defer("maintenance", lambda: jobs.enqueue("maintenance", _startup_maintenance, name="startup maintenance"))
         yield
         # Never raises: `stop_all` swallows per-job failures itself, and a

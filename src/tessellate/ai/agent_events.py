@@ -4,9 +4,10 @@ Text unchanged; it imports `agent_policy` and `cards` and nothing above."""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 
-from tessellate.ai import answer_layout, cards
+from tessellate.ai import answer_layout, cards, tool_says, tools
 from tessellate.ai.agent_policy import (
     _WRITE_TOOLS,
     _result_summary,
@@ -14,6 +15,13 @@ from tessellate.ai.agent_policy import (
     _tool_sources,
     _touched_items,
 )
+
+
+def _web_why(name: str, result: dict) -> str:
+    """A web step's own reason, which is written for the person (the site refused, no connection); every other
+    tool's error is a note to the model and stays in the row's detail."""
+    said = re.split(r"(?<=[.!?])\s", str(result.get("error") or ""))[0].rstrip(".") if name in tools.ONLINE_TOOLS else ""
+    return said if len(said) <= 110 else ""
 
 
 def _tool_event(name: str, arguments: dict, result: dict) -> dict:
@@ -29,7 +37,7 @@ def _tool_event(name: str, arguments: dict, result: dict) -> dict:
         #: answer's Sources panel: a feature that could not have
         #: worked once.
         "tool": name,
-        "label": result.get("label") or name,
+        "label": tool_says.failed(name, str(result["error"]), why=_web_why(name, result)) if result.get("error") else result.get("label") or tool_says.done(name),
         "ok": "error" not in result,
         #: A write that went through: the chat asks before Regenerate or
         #: Edit re-runs a turn that made a change (INBOX audit E2).

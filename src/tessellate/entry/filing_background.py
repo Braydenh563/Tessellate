@@ -38,7 +38,7 @@ def near_duplicate(session: Session, entry):  # noqa: ANN001, ANN201
         logger.warning("the near-duplicate check failed; the note is saved", exc_info=True)
         results = None
     for other, score in results or []:
-        if other.id != entry.id and score >= 0.9:
+        if other.id != entry.id and score >= 0.9 and not duplicates.another_reading(entry.content, other.content):
             return other, score
     try:
         return duplicates.closest(session, entry)
@@ -104,7 +104,7 @@ def _settle_filed_entry(session, entry, entry_id: int, late, category, confidenc
     if run is not None:
         how = "by Atlas" if filed_by == "llm" else "by meaning" if filed_by != "none" else "with no model"
         run.say(f"Filed in {category or 'no category'} {how}.")
-        run.result = f"note {entry_id} filed in {category or 'no category'} {how}"
+        run.result = f"Filed in {category or 'no category'}, {how}"
     return run
 
 
@@ -238,6 +238,10 @@ def _file_entry_in_background(entry_id: int, workspace_id: str) -> None:
                 # person's choice stands, this pass writes nothing.
                 session.refresh(entry)
                 if (getattr(entry, "filing_state", "") or "") != "pending":
+                    return
+                if entry.user_filed:  # placed by hand while pending: settle, never refile
+                    entry.filing_state = "done"
+                    session.commit()
                     return
                 run = _settle_filed_entry(session, entry, entry_id, late, category, confidence, filed_by)
                 if filed_by == "semantic-match":

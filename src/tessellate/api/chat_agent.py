@@ -292,6 +292,33 @@ def _typed_tool_events(session, tool: dict | None, consent_id: str, label: str) 
     ]
 
 
+def _declined_events(session, label: str, what: str, consent_id: str) -> list[dict]:  # noqa: ANN001
+    """A typed no: the refusal is logged, the card settles and nothing is written."""
+    if session is not None:
+        manager.log_action(session, "ai_declined", "chat", detail=f"{label[:200]} (card declined)", actor=f"ai:declined@{deps.get_model_manager().chat_model()}"[:60])
+        session.commit()
+    return [
+        {"type": "answer", "delta": f"Cancelled: {what.rstrip('.')}. Nothing was changed."},
+        {"type": "act", "cancel": True, "label": label, "consent_id": consent_id},
+    ]
+
+
+def _runnable_steps(proposal: dict | None) -> bool:
+    """An act's own steps, every one of them a command Confirm may run."""
+    steps = (proposal or {}).get("steps")
+    return bool(steps) and all(str(step.get("name") or "") in commands.RUNNABLE for step in steps)
+
+
+def _still_open(found: dict) -> str:
+    """Why a yes to this card runs nothing and leaves it open, unspent: "" when it runs."""
+    held = consent_store.peek(found["id"]) if found["verdict"] == "yes" else None
+    if held and held.get("form"):  # a yes fills nothing in
+        return f"The form is still open: fill it in, then press {held['form']['submit']}."
+    if held and found.get("only") is not None and not acts.picked(held.get("steps") or [], found["only"]):
+        return "Nothing is ticked on that card, so nothing was changed."
+    return ""
+
+
 def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
     """The events for a typed yes or no to the card that waits (`ai/consent.py`).
 
@@ -300,17 +327,13 @@ def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
     Confirm uses (`commands.RUNNABLE` for an act's steps, the registry for a
     parked tool call), with the same Undo and refresh, and settles the card so
     it is not pressed twice. What the page sends is never what runs."""
+    if waits := _still_open(found):
+        return [{"type": "answer", "delta": waits}]
     proposal = (consent_store.decline if found["verdict"] == "no" else consent_store.take)(found["id"])
     label = str((proposal or {}).get("label") or found["label"])
     what = label[:1].lower() + label[1:]
     if found["verdict"] == "no":
-        if session is not None:
-            manager.log_action(session, "ai_declined", "chat", detail=f"{label[:200]} (card declined)", actor=f"ai:declined@{deps.get_model_manager().chat_model()}"[:60])
-            session.commit()
-        return [
-            {"type": "answer", "delta": f"Cancelled: {what.rstrip('.')}. Nothing was changed."},
-            {"type": "act", "cancel": True, "label": label, "consent_id": found["id"]},
-        ]
+        return _declined_events(session, label, what, found["id"])
     if proposal and proposal.get("handoff"):
         #: The page's own skill or plan card: the hand-over goes again, already agreed, and the card settles.
         return [
@@ -318,8 +341,9 @@ def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
             {"type": "act", "settle": True, "label": label, "consent_id": found["id"]},
             {**proposal["handoff"], "consented": True},
         ]
-    if proposal and proposal.get("steps") and all(str(step.get("name") or "") in commands.RUNNABLE for step in proposal["steps"]):
-        return run_card_events(session, label, proposal["steps"], proposal["skipped"], proposal.get("say"), found["id"])
+    if _runnable_steps(proposal):
+        steps = acts.picked(proposal["steps"], found.get("only"))
+        return run_card_events(session, acts.picked_label(label, len(steps), len(proposal["steps"])), steps, proposal["skipped"], proposal.get("say"), found["id"])
     if (ran := _typed_tool_events(session, (proposal or {}).get("tool"), found["id"], label)) is not None:
         return ran
     return [{"type": "answer", "delta": composer_compose.said_plain("card_gone", what)}]
