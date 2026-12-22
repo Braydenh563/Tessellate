@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Enter in the word-count goal box sets the goal.
 - The open document's tab stays in view in the editor's tab strip when the window narrows or it is opened from the list.
 - Find anything: the kind chips count the words in the box while a kind is chosen (no more "Notes 0" over ten notes), a kind another page asked for does not stay on, and typing "find anything" in Ctrl+K opens it.
 - Ctrl+K: a word found only in an act's example no longer puts "Delete a tag" above the notes with that word, and a sentence reaches Chat whole.

@@ -625,6 +625,8 @@
   // writing-streak:end
   //: The word-goal dialog's body is a surface (the boot page's element cap): built as this file loads.
   surfaceBuild("docWordGoal");
+  //: Enter sets it, as in every other one-field dialog (kept from the button the focus goes back to, which it would press).
+  $("doc-word-goal-input").addEventListener("keydown", (event) => event.key === "Enter" && (event.preventDefault(), $("doc-word-goal-submit").click()));
   $("doc-word-goal-submit").addEventListener("click", () => {
     if (!currentDoc) return;
     //: The field's own limits say what is wrong (1031 DC9: a negative goal
