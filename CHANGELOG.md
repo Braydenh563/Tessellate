@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards: a board being opened shows its own name and an opening line at once, and one with hundreds of items is built in steps, so the app stays live (1,501 items at 4x CPU: longest step while building 1.36 s to 0.2 s).
+- Boards: Escape closes the board's sidebar and puts you back on the button that opened it (on a phone, the canvas); the Library's group heads are full-size to tap on a phone.
 - Boards: every shape in the Shapes list has its name under its picture, in one grid of five; Connect and More tools use the same rows as the header's menus.
 - Boards: black connectors are drawn white on a dark board, as black shapes are, and the colour swatch shows the colour you see.
 - Boards: presenting right after closing a panel no longer starts off the slide, and leaving it returns to a fitted view that still fits.

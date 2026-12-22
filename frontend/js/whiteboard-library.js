@@ -88,6 +88,8 @@
       wbOutlineSync(true);
       if (focus) wbOutlineFocusSelected();
     }
+    //: Nothing took the focus (Notes, or an empty list, on a phone with no rail): the panel has it, so its keys work.
+    if (focus && want !== "library" && !side.contains(document.activeElement)) document.getElementById("wb-sidebar-close")?.focus({ preventScroll: true });
     wbOutlineSwitchShows();
   }
 
@@ -1405,6 +1407,14 @@
     //: stay out of a search and a list.
     document.getElementById("wb-sidebar-panel")?.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") e.stopPropagation();
+    });
+    //: An Escape no field, menu or search has used closes the open sidebar, as
+    //: the Format panel's does, from its rail as from its panel.
+    document.getElementById("wb-sidebar")?.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || e.defaultPrevented || !e.currentTarget.classList.contains("is-open")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      wbCloseSidebar.back();
     });
     list?.addEventListener("click", (e) => {
       const tile = e.target.closest(".wb-lib-tile");

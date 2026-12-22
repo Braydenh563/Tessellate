@@ -187,6 +187,41 @@
     }
   }
 
+  //: **A board on its way says which one it is** (1,501 items at 4x CPU: "Default board" over an empty canvas for 4 s).
+  //: The picker takes its name before the fetch, and the canvas waits under the loading line, so the last board's items
+  //: are not shown under this one's name. Returns what ends the wait; a second open's line is not the first one's to take.
+  //: `board`: the row a list opened it from; from anywhere else the board index knows it, or is asked.
+  fetchWhiteboardState.opening = (boardId, board = null) => {
+    const view = $("wb-canvas-view");
+    const select = $("wb-board-select");
+    if (!view || !select || boardId === (window.currentBoardId ?? null)) return () => {};
+    const known = boardId == null ? { title: "Default board" } : board || mapBoardById(boardId);
+    if (![...select.options].some((o) => o.value === String(boardId ?? ""))) {
+      const opt = new Option(known?.title || "Opening…", boardId ?? "");
+      opt.dataset.icon = known?.type === "map" ? "tree-structure" : "squares-four";
+      select.append(opt);
+      if (!known) loadMapBoardIndex().then((index) => (opt.textContent = index.get(boardId)?.title || opt.textContent));
+    }
+    select.value = boardId ?? "";
+    view.querySelector(":scope > .wb-opening-line")?.remove();
+    const line = loadingLine(known?.type === "map" ? "Opening the map…" : "Opening the board…");
+    line.classList.add("wb-opening-line");
+    view.append(line);
+    view.classList.add("wb-opening");
+    const phases = renderWhiteboard.parts.phases;
+    phases.coming = line;
+    return () => {
+      //: The open ended before its draw (the fetch failed, or another board took over): what was held is drawn now.
+      if (phases.coming === line) {
+        phases.coming = null;
+        wbScheduleRender();
+      }
+      if (!line.isConnected) return;
+      line.remove();
+      view.classList.remove("wb-opening");
+    };
+  };
+
   //: A save found an item already deleted or undone (a 404 from save-many): the board is read again and the person is told (L-whiteboard-136).
   const WB_STALE_SAVE_NOTE = "Something on this board changed before your last move was saved, so the board was read again. Check it and move it again if needed.";
   //: On the exported name, so the shared scope does not grow.

@@ -41,6 +41,12 @@
     wbSaveSideState({ ...state, open: false });
     wbOutlineSwitchShows();
   }
+  //: Closed by hand: the focus goes to the rail button that opened it, or to the canvas on a phone, which has no rail.
+  wbCloseSidebar.back = () => {
+    const tab = document.querySelector('#wb-sidebar [data-side-tab][aria-selected="true"]');
+    wbCloseSidebar();
+    (tab?.checkVisibility() ? tab : document.getElementById("whiteboard-container"))?.focus({ preventScroll: true });
+  };
   //: Which tabs a board of this kind shows: a map's library is its branches
   //: and templates, and only a map has an outline.
   //: **A map's rail is the map's** (INBOX 596, the owner: half of it "is empty
@@ -170,7 +176,7 @@
       tabs[next].tabIndex = 0;
       tabs[next].focus();
     });
-    document.getElementById("wb-sidebar-close")?.addEventListener("click", () => wbCloseSidebar());
+    document.getElementById("wb-sidebar-close")?.addEventListener("click", () => wbCloseSidebar.back());
     const canvas = document.getElementById("whiteboard-container"); // page wiring, at load (L-whiteboard-53)
     //: **An icon or an emoji dragged from the picker** (MINDMAP_PLAN.md
     //: decision 44): onto a map topic it is that topic's icon, anywhere else a

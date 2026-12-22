@@ -8,6 +8,7 @@
     wbRenderFrame = requestAnimationFrame(() => {
       wbRenderFrame = 0;
       wbRenderQueued = false;
+      if (renderWhiteboard.parts.phases.coming) return; // the opening draws this itself, in steps
       renderWhiteboard();
       wbUpdateSelectionBar();
       wbSyncBoardCount();
@@ -1412,7 +1413,7 @@
     // stretching the board's bounds while being invisible on screen.
     const objectData = mapHidden?.size
       ? (wbState.objects || []).filter((o) => !mapHidden.has(o.id))
-      : (wbState.objects || []);
+      : (wbState.objects || []).slice(0, renderWhiteboard.parts.phases.upTo);
     const objectSelection = canvas.selectAll(".wb-object")
       .data(objectData, (d) => d.id);
 
