@@ -24,6 +24,14 @@ below). Versioning is `0.x` while the app stabilises.
 - Library, Files in a wide window: the file you point at is shown beside the list, with its first page, its words and where it is used.
 - Library, Bookmarks and Contents in a wide window: bookmarks run in two or three columns, and a long Contents puts its sections side by side.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
+- Security: a private note's file name is kept sealed and comes back when the note is readable again; its reminders are sealed with it; the search indexes drop deleted words at once; space and board exports ask about private notes; the command line export runs again; replacing backups covers copies only your second folder holds.
+- Security: a private note's file name (often its first words) is kept out of exports, the database and the import log; replacing older backups keeps the second folder's copies unless the fresh one reached it; the board and notebook folders ask about private notes and an export with them unlocks first; a made-up X-Forwarded-For no longer buys more password tries when a domain name is saved; the one-time rewrite works on disk, not in memory, and waits when space is short.
+- Security: the text of a note made private is no longer left on freed pages of the database file (8 of 20 and 6 of 20 in two runs, now 0); a notebook from before is rewritten once, in the background, at the next launch.
+- Security: after Make private (a note, every note, or a space) the app says how many kept backups were made before it and offers a fresh one in their place; copies in your second folder go too.
+- Security: a tag only private notes have is cleared from the capture defaults and is no longer offered or listed.
+- Export: before private notes are written as readable text the app says how many and can leave them out; Markdown keeps `private: true` and the importers seal those notes again (or leave them out, with why, while locked).
+- Security: another device can no longer turn on outside (MCP) writes, browser-like web reads, a different voice model or the capture hotkey, or switch a tool back on.
+- Security: a program on this computer no longer gets fresh password guesses by sending a different X-Forwarded-For address each time.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
 - Settings on a phone: Expand all and Pop out sit on their own line above the jump row, which was painting over them, and Privacy's two links are a full finger high.
 - Boards on a phone: the list's New button no longer floats over an open board, where it covered All tools (the maps tour lost its second card with it).

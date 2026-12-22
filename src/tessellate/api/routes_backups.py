@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_auth, routes_debug
-from tessellate.core import backup, backup_bundle, deps, diskspace, extras, jobruns, jobs, selfcheck, stream_steps
+from tessellate.core import backup, backup_bundle, backup_tidy, deps, diskspace, extras, jobruns, jobs, selfcheck, stream_steps
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.api.this_computer import this_computer_only
@@ -37,6 +37,10 @@ MAX_RETENTION = 100
 
 def _retention(config) -> int:
     return int(config.get_preference("backup_retention_count", backup.KEEP_BACKUPS))
+
+
+class ReplaceBody(BaseModel):
+    names: list[str] = Field(max_length=1000)
 
 
 class RetentionBody(BaseModel):
@@ -124,12 +128,14 @@ def backup_summary(name: str) -> dict:
 
 
 @router.get("/backups")
-def list_backups() -> list[dict]:
+def list_backups(elsewhere: bool = False) -> list[dict]:
     # Unchanged shape (a plain list): `keep`/the retention bounds live on
     # GET /storage instead, which already answers "what does this app keep
     # on disk and where," rather than reshaping an endpoint existing callers
     # (including this app's own tests) already treat as one.
-    return backup.list_backups(deps.get_config().data_dir)
+    #: `elsewhere`: the copies only the second folder holds too, for replacing older backups.
+    data_dir = deps.get_config().data_dir
+    return backup.list_backups(data_dir) + (backup_tidy.only_elsewhere(data_dir) if elsewhere else [])
 
 
 @router.post("/backups", status_code=201)
@@ -248,6 +254,17 @@ def restore_backup(body: RestoreBody, request: Request) -> dict:
     _recheck_data_folder()
     routes_auth.end_every_session()
     return {"restored": body.name, "signed_out": True}
+
+
+@router.post("/backups/replace")
+def replace_backups(body: ReplaceBody, session: Session = Depends(get_session)) -> dict:
+    """Older backups swapped for a fresh one: a copy made before a note was made
+    private holds its text. The new backup is taken and checked first, so a
+    failure deletes nothing."""
+    fresh = backup_now(session)["name"]
+    data_dir = deps.get_config().data_dir
+    deleted, kept_elsewhere = backup_tidy.delete_named(data_dir, body.names, fresh)
+    return {"name": fresh, "deleted": deleted, "kept_elsewhere": kept_elsewhere}
 
 
 #: `:path`, so a name with a slash reaches the handler and is "not found" as on

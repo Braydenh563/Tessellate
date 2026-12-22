@@ -396,7 +396,7 @@ def _run_mcp(print_config: bool = False) -> int:
     return 0
 
 
-def _export_markdown(destination: str) -> int:
+def _export_markdown(destination: str, leave_private: bool = False) -> int:
     """Write the Markdown export zip to `destination`, with no server.
 
     Exists for the uninstallers: `./uninstall.sh --export ~/notes.zip`
@@ -409,6 +409,8 @@ def _export_markdown(destination: str) -> int:
     directory gets the default filename inside it, which is what someone
     typing `--export .` means.
     """
+    from tessellate.ai import wiring
+    from tessellate.api.export_rows import export_rows
     from tessellate.api.routes_settings_transfer import build_markdown_export
     from tessellate.core import deps
 
@@ -423,15 +425,22 @@ def _export_markdown(destination: str) -> int:
         print(f"Could not create {target.parent}: {exc}")
         return 1
 
+    wiring.register()
     db = deps.get_db()
     with db.session() as session:
-        payload = build_markdown_export(session)
+        #: No password is asked for here, so a private note has no text to write: said, not silent.
+        private = 0 if leave_private else sum(1 for e in export_rows(session, ("note",))[1] if e.is_private)
+        payload = build_markdown_export(session, leave_private=leave_private)
     try:
         target.write_bytes(payload)
     except OSError as exc:
         print(f"Could not write {target}: {exc}")
         return 1
     print(f"Exported your notes to {target} ({len(payload) // 1024} KB).")
+    if private:
+        said = "1 private note is" if private == 1 else f"{private} private notes are"
+        print(f"{said} in it without the text. Export from the app after unlocking to take the text out, "
+              "or add --leave-private to leave them out.")
     return 0
 
 

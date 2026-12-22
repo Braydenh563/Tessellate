@@ -182,5 +182,20 @@ ${VIEWER}
 `;
   }
 
+  //: A board's pictures and text files carry its cards' words: `draw` runs once the private ones are asked
+  //: about, with `wbFmtState.leaveOut` holding the ones to leave out. The one thing here that asks.
+  wbFmtState.drawAsked = async function drawAsked(scope, draw) {
+    const keys = scope === "selection" ? wbSelectedKeys() : null;
+    const hidden = new Set(allEntries.filter((e) => e.is_private).map((e) => e.id));
+    const found = [...new Set(wbState.nodes.filter((n) => hidden.has(n.entry_id) && (!keys || keys.has(wbMultiKey("node", n.id)))).map((n) => n.entry_id))];
+    const asked = found.length ? await askPrivateExport(found) : { leave: false };
+    if (!asked) return;
+    wbFmtState.leaveOut = asked.leave ? hidden : null;
+    try {
+      await draw();
+    } finally {
+      wbFmtState.leaveOut = null;
+    }
+  };
   wbFmtState.exporters = { pngWith, dpiOf, rowsOf, htmlPage, dpis: DPIS };
 })();

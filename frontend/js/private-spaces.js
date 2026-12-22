@@ -138,6 +138,7 @@
     if (answer.status === 423 && (await unlock())) answer = await send();
     if (!answer.ok) throw new Error((await answer.json().catch(() => ({})))?.detail?.detail || "Couldn't change that space.");
     toast(on ? `${space.name} is private now.` : `${space.name} is an ordinary space now.`);
+    if (on) offerFreshBackup();
     return true;
   }
 
@@ -245,7 +246,13 @@
   //: another space (L-world-class-22); the one way a space leaves, from the
   //: space menu's row and Edit space alike (L-world-class-923). A locked private space asks to unlock first.
   async function exportSpace(id) {
-    const send = () => api(`/spaces/${encodeURIComponent(id)}/export`, { silent: true });
+    await ensureModule("skills");
+    //: A locked space has nothing to count: unlock before asking about its private notes.
+    const peek = await api(`/export/private?kind=folder&space=${encodeURIComponent(id)}`, { silent: true });
+    if (peek.status === 423 && !(await unlock())) return;
+    const asked = await askPrivateExport([], "folder", id);
+    if (!asked) return;
+    const send = () => api(`/spaces/${encodeURIComponent(id)}/export?leave_private=${asked.leave}`, { silent: true });
     let got = await send();
     if (got.status === 423 && (await unlock())) got = await send();
     if (!got.ok) {

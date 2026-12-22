@@ -774,6 +774,7 @@
         refreshEntries(result.ids).catch(() => {});
       };
       if (result.ids?.length) offerUndo("Make all notes private", `${nounCount(result.sealed, "note")} made private.`, () => setAll(false), () => setAll(true));
+      if (result.ids?.length) offerFreshBackup();
     } catch (err) {
       status.classList.add("error");
       status.textContent = err.message || "Couldn't make the notes private.";
@@ -1216,7 +1217,7 @@
   wire("export-md").addEventListener("click", () => downloadExport("markdown"));
   //: The whole notebook as a folder (WORLD_CLASS 25b): notes, attachments,
   //: documents and boards, which From a Tessellate folder reads back whole.
-  wire("export-folder").addEventListener("click", async () => saveFile("tessellate-notebook.zip", await (await api("/export/folder")).blob()));
+  wire("export-folder").addEventListener("click", () => downloadExport("folder"));
 
   //: One step (INBOX 464 (18)): the button opens its picker and choosing
   //: starts the import. The folder picker posts through the same function,

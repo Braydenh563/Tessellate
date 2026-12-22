@@ -508,10 +508,10 @@
     input.title = `Between ${storage.backup_retention_min} and ${storage.backup_retention_max}`;
   }
 
-  async function backupNow() {
-    const status = $("backup-status");
-    const button = $("backup-now");
-    button.disabled = true;
+  async function backupNow(older) {
+    //: Given names (Make private's offer), those older backups are swapped for the fresh one.
+    if (Array.isArray(older)) return apiJson("/backups/replace", { method: "POST", body: JSON.stringify({ names: older }) }).finally(() => $("backup-list") && renderBackups());
+    const status = $("backup-status"), button = Object.assign($("backup-now"), { disabled: true });
     try {
       const made = await apiJson("/backups", { method: "POST" });
       status.textContent = `Saved ${made.name}.`;

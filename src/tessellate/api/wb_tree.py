@@ -123,10 +123,10 @@ def _note_reference_label(db: Session, ref_id: int, fallback: str) -> str:
     from tessellate.entry import manager_text
 
     entry = whiteboard_repo.entry(db, ref_id)
+    if entry is not None and entry.is_private:
+        return "Private note"
     if entry is None or entry.is_deleted:
         return fallback or "(note missing)"
-    if entry.is_private:
-        return "Private note"
     text = manager_text.readable_content(entry)
     return manager_text.extract_title(text) or text.strip().split("\n")[0][:80] or fallback
 
