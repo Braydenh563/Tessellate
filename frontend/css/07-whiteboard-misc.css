@@ -4681,16 +4681,6 @@ rect.board-minimap-card,
   flex-shrink: 0;
 }
 
-/* The error toast's Report this: the toast's own button rule sized it to a
-   43px control in a 65px toast (measured, scratchpad/ui-sweeps/toasthelp.js);
-   a toast action is a small ghost, the same height as its close button. */
-.toast .toast-help {
-  white-space: nowrap;
-  /* Never squeezed by the message: at 390 the flex row shrank this button to
-     44px and its words ran out of its box (the owner, with a screenshot). */
-  flex: 0 0 auto;
-}
-
 /* **One line, never two** (INBOX 455 (1)). The line is `nowrap`; tags and
    suggestions that do not fit fold into the "+N" (`fitNoteMetas`,
    note-cards.js, which measures with `.is-measuring` on, every fact at its
@@ -9932,8 +9922,8 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    option draw it (INBOX 464, 621). */
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) :where(.seg):is(.seg, #tab-bar),
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #tab-bar {
-  --glide-fill: color-mix(in srgb, var(--ink) 11%, transparent);
-  --glide-ring: inset 0 0 0 1px var(--control-edge);
+  --glide-fill: var(--accent-soft);
+  --glide-ring: var(--pick-ring);
 }
 /* --- the primary action floats, where a dock has one ----------------------
    Three docks in the app have a single filled action, and only three:
@@ -12322,19 +12312,20 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    Measured on Notes at 1440 in Quiet: three accent fills on one screen, the
    active top tab, the active sub-tab and "New note", so the one button that
    acts was the third loudest thing in its own row. In the flat looks the
-   accent is kept for what acts; a selected tab or segment is a raised
-   neutral ground with ink text, which is how Linear, GitHub and the macOS
-   segmented control say "you are here". Classic and the colour looks keep
-   their filled tabs exactly (the owner's "the current look" option). */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #tab-bar button.active,
+   accent *fill* is kept for what acts; a selected tab, segment or chip is the
+   accent's tint with an accent label and ring, the same "you are here" the
+   sidebars and menus draw. It was a grey box with a dark edge, which read as
+   a second kind of button beside them. Classic and the colour looks keep
+   their filled tabs exactly (the owner's "the current look" option).
+   `#top-bar`: on a phone the strip is in the tab dock, where the chosen tab
+   is a colour and never a box. */
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #top-bar #tab-bar button.active,
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .seg button:is(.active, [aria-pressed="true"]),
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-chip.active {
   border-color: transparent;
-  background: color-mix(in srgb, var(--ink) 11%, transparent);
-  color: var(--ink);
-  /* The selected segment's ring is the control edge (3:1), not an 8% ink
-     tint: the 11% fill alone measured 1.25:1 against its well (INBOX 464). */
-  box-shadow: inset 0 0 0 1px var(--control-edge);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: var(--pick-ring);
 }
 
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #dash-name-nudge button:hover,

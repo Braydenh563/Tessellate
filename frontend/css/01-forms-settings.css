@@ -3146,9 +3146,8 @@ body.notebook-locked #toast-box {
   /* Opaque, never the glass card (INBOX 1306): the map read through it. */
   background: var(--modal-bg-opaque);
   border: 1px solid var(--glass-border);
-  border-left: 4px solid var(--accent);
   border-radius: var(--radius-lg);
-  padding: var(--space-4) var(--space-6);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
   /* 24rem, not 340px (INBOX 584): with a real button and a gap after it,
      "Finished reading this file." wrapped to two lines beside its Show it.
      30rem since INBOX 811: a one-sentence notice with Undo and its close
@@ -3186,10 +3185,12 @@ body.notebook-locked #toast-box {
 .toast.is-folded {
   display: none;
 }
+/* A pill at the stack's end, not a card holding a button. */
 .toast.toast-more {
   display: flex;
-  padding: var(--space-1);
-  border-left-width: 1px;
+  align-self: flex-end;
+  padding: 0;
+  border-radius: var(--radius-pill);
 }
 /* One card at rest (`toastLayout`, INBOX 1300 C33): the others wait behind
    the "+N more" card until a pointer or the keyboard is on the stack, which
@@ -3238,8 +3239,14 @@ body.notebook-locked #toast-box {
 }
 
 .toast-more > .toast-more-open {
-  flex: 1;
-  justify-content: flex-start;
+  border-color: transparent;
+  border-radius: inherit;
+  background: none;
+  color: var(--muted);
+}
+.toast-more > .toast-more-open:is(:hover, :focus-visible) {
+  background: var(--hover-veil);
+  color: var(--ink);
 }
 /* The count on a notice that came again ("×3"), after its words. */
 .toast-msg > .toast-count {
@@ -3332,8 +3339,15 @@ mark.global-find-hit.global-find-current {
   margin: var(--space-1) 0 0;
   font-size: var(--text-xs);
 }
+/* A fault: its edge and the glyph before its words (`toast`, status.js). */
 .toast.error {
-  border-left-color: var(--error);
+  border-color: color-mix(in srgb, var(--error) 55%, var(--glass-border));
+}
+.toast.error > .toast-msg {
+  display: flex;
+}
+.toast.error > .toast-msg > .ph-lead {
+  color: var(--error);
 }
 /* Jumping to a note used to fade a thin outline over 1.6s starting the moment
    the scroll began: so it was mostly gone by the time the note arrived on

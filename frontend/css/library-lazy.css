@@ -10525,7 +10525,7 @@ body.printing-doc #doc-preview p,
    nothing to cast either from. Later than the shape rules, so a shape's own
    `box-shadow: none` does not take a chosen effect away. */
 .wb-map-node[data-effect="shadow"]:not([data-shape="none"]) {
-  box-shadow: var(--wb-map-lift);
+  box-shadow: var(--shadow-lg);
 }
 
 .wb-map-node[data-effect="glow"]:not([data-shape="none"]) {

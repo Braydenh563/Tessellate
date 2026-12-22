@@ -1968,6 +1968,7 @@ kbd {
    padding, so the side padding the pull-back above assumes is set here. */
 .toast > .toast-actions > button {
   padding-inline: var(--space-2);
+  font-size: var(--text-base);
 }
 .toast.toast button {
   height: var(--target-min);

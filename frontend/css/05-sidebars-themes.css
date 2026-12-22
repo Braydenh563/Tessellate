@@ -6056,10 +6056,6 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   border: 1px solid #e8d56a;
 }
 
-.wb-map-node {
-  --wb-map-lift: 0 1px 3px rgb(0 0 0 / 0.14), 0 8px 18px -6px rgb(0 0 0 / 0.3);
-}
-
 .library-image-tile:has(> .library-image-frame) {
   --shadow-photo-tick:
     0 0 0 1px rgba(255, 255, 255, 0.5),

@@ -1216,7 +1216,7 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
   if (isError) note.setAttribute("role", "alert");
   const text = document.createElement("span");
   text.className = "toast-msg";
-  text.textContent = message;
+  toast.words(text, message, isError);
   note.appendChild(text);
   //: An error toast carries the way to report it (INBOX 256): one small
   //: button that saves the support bundle and opens a mail to the owner
@@ -1256,6 +1256,8 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
   toastStack(box, () => box.appendChild(note));
 }
 toast.refused = new Set();
+//: A fault leads with its glyph, so it is not told apart by a coloured edge alone.
+toast.words = (el, message, isError) => (isError ? setLabel(el, `ph:warning-circle ${message}`) : (el.textContent = message));
 
 // A toast with one action button, used for Undo (Wave J). The button
 // stays until clicked or the toast times out (a bit longer than usual,
@@ -1291,7 +1293,7 @@ function toastProgress(message) {
     //: Its action is the toast recipe's button and is kept in the bell like
     //: any other (INBOX 584: a bare link here read "this file.Show it").
     done(finalMessage, { isError = false, actionLabel = null, onAction = null, go = null, record = true } = {}) {
-      text.textContent = finalMessage;
+      toast.words(text, finalMessage, isError);
       note.classList.toggle("error", Boolean(isError));
       if (actionLabel && onAction) {
         note.appendChild(toastActions(toastActionButton(note, actionLabel, keepToastAction(finalMessage, actionLabel, onAction, { go, record }))));
