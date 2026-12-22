@@ -370,22 +370,24 @@ def _redact_conversation(conversation, entry_id: int, fragments) -> int:  # noqa
 
 
 def _reindex_reminders(session: Session, entry_id: int, private: bool) -> None:
-    """A note's reminders: their search rows go (or come back) with it, and sealing scrubs the words their audit rows quote.
-
-    The reminder's own text stays, since it fires a notification with the vault locked and every lister already words
-    it as a private one; what is removed is the copy in the search index and the first 80 characters in the log.
+    """A note's reminders follow it: their words are sealed or written back, their search rows go or
+    come back, and sealing takes the words out of the activity log. A locked list or notification
+    says "A private reminder", as in a private space.
     """
-    from tessellate.core.database_models_more import AuditLog
-    from tessellate.core.database import Reminder
+    from tessellate.core.database import Reminder, seal_row, unseal_row
+    from tessellate.entry import private_log
 
     search_index = importlib.import_module("tessellate.search.index")
-    ids = session.scalars(select(Reminder.id).where(Reminder.entry_id == entry_id)).all()
-    for reminder_id in ids:
-        search_index.touch(session, "reminders", reminder_id)
-    if private and ids:
-        for row in session.scalars(select(AuditLog).where(AuditLog.entity_type == "reminder", AuditLog.entity_id.in_(ids))):
-            if row.detail and row.detail not in ("done", "reopened", "rolled on"):
-                row.detail = "(private note)"
+    rows = session.scalars(select(Reminder).where(Reminder.entry_id == entry_id)).all()
+    for row in rows:
+        if private:
+            seal_row(row, every_column=True)
+        else:
+            unseal_row(row)  # a private space seals it again at the flush
+    for row in rows:
+        search_index.touch(session, "reminders", row.id)
+    if private:
+        private_log.hide_rows(session, rows)
 
 
 def _scrub_derived(session: Session, entry_id: int) -> None:

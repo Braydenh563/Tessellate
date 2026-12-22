@@ -286,7 +286,7 @@ def _sealed_owner_private(session: Session, obj: object, private_spaces: set | N
         flag = _OWN_PRIVATE.get(type(obj))  # private in its own right: a picture in a private note (L-general-784), a contact
         if flag:
             return private or bool(getattr(obj, flag))
-        return private or (isinstance(obj, Attachment) and note_private(session, obj.entry_id))  # L-general-643
+        return private or (isinstance(obj, (Attachment, Reminder)) and note_private(session, obj.entry_id))  # L-general-643
     if isinstance(obj, (Document, Entry)):
         return bool(obj.is_private)
     link = _SEALED_BY_OWNER.get(type(obj))  # a document's revision, a contact's interaction (its space found here if not given)

@@ -51,5 +51,9 @@ def _owner_private(session: Session, entity_type: str, entity_id: int) -> bool:
             return False
         if getattr(row, "is_private", False):
             return True
+        if entity_type == "reminder" and row.entry_id is not None:  # a private note's reminder is its words
+            entry = session.get(Entry, row.entry_id)
+            if entry is not None and entry.is_private:
+                return True
         space = session.get(Space, row.workspace_id or session.info.get("workspace_id") or "default")
         return bool(space is not None and space.is_private)

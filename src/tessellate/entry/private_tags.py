@@ -159,6 +159,7 @@ def _seal_columns(session: Session, key: bytes) -> int:
     queries = (
         ("entries", ("tags", "suggested_tags", "discarded_tags"), "is_private = 1"),
         ("entry_revisions", ("tags",), "entry_id IN (SELECT id FROM entries WHERE is_private = 1)"),
+        ("reminders", ("text", "description", "location", "people"), "entry_id IN (SELECT id FROM entries WHERE is_private = 1)"),
     )
     conn = session.connection()
     for table, columns, where in queries:

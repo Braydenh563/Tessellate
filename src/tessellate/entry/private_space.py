@@ -331,7 +331,7 @@ def _not_privately_noted(session: Session, rows: list) -> list:
             return row.contact_id in private_contacts
         if isinstance(row, MediaUpload):
             return bool(row.in_private_note)  # a picture a private note still embeds (L-general-784)
-        if not isinstance(row, Attachment) or row.entry_id is None:
+        if not isinstance(row, (Attachment, Reminder)) or row.entry_id is None:
             return False
         with impersonate_workspace(session, ""):
             note = session.get(Entry, row.entry_id)

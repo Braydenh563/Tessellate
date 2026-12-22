@@ -224,6 +224,8 @@ def note_record(entry, related: _Related, uploads_dir: Path) -> dict:  # noqa: A
     ]
     record["links"] = [_link_record(link) for link in related.links.get(entry.id, [])]
     record["reminders"] = [_reminder_record(r) for r in related.reminders.get(entry.id, [])]
+    if sealed:  # and one an older version left plain, before the first unlock seals it
+        record["reminders"] = [{**r, "text": "A private reminder", "description": "", "location": "", "people": "[]"} for r in record["reminders"]]
     record["promise_marks"] = [] if sealed else related.promise_marks.get(entry.id, [])
     return record
 
