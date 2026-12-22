@@ -17,7 +17,7 @@ const WIDTH = +(process.env.WIDTH || 1440), PHONE = WIDTH < 600, HEIGHT = PHONE 
 const CPU = +(process.env.CPU || 1), [API, API_MOST = API] = (process.env.API || '0').split('-').map(Number), WINDOW = +(process.env.WINDOW || (API_MOST > 1000 ? 7000 : CPU > 1 || API ? 4000 : 2600)), RAW = !!process.env.RAW;
 //: Two where the wait is longer than the hold: the outline, then the page. A slowed server or processor, and three pages on
 //: their first ever visit: two load their own engine and lay out a map (not warmed ahead: hub decision, L-general-154), one reads every note.
-//: A space switch: the page's one fade, then rows past the hold (Notes, 2 to 3% of the page).
+//: A space switch at 2,200 notes is longer than the hold too: the outline, then the page.
 //: And a profile's first two openings on a slow server, before anything is remembered.
 const LIMIT = { pieces: (r) => (API && /^(unlock|reload)$/.test(r.visit) ? 4 : API || r.visit.startsWith('space') || CPU > 1 || (r.visit === 'cold' && /^(graph|board|lib-contents)$/.test(r.name)) ? 2 : 1), shift: 0.02, blank: 0 };
 const KEY = {
