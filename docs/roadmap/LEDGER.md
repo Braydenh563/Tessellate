@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 329 | 1 | 7 | 17 | 330 |
-| all | 0 | 515 | 8 | 10 | 66 | 523 |
+| general | 0 | 330 | 1 | 7 | 17 | 331 |
+| all | 0 | 516 | 8 | 10 | 66 | 524 |
 
 ## Dispatch
 
@@ -459,6 +459,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4758** `general` open, M: Graph: the first map of a big notebook takes 0.6 s longer to show, whole, than it took to show in pieces. From page arrival, 2026-12-22. Evidence: pagearrive.js graph cold, 2,200 notes, 1440: whole map at 2285 ms (base 1651, in 8 pieces); it waits for the layout to settle
 - [ ] **L-general-4759** `general` open, M: Page arrival: six pages still come in three steps on a first visit with a slow computer or server. From page arrival, 2026-12-22. Evidence: pagearrive.js at CPU 4 or API 400: Notes, Chat, Timeline, Documents, Skills and Boards show 3 (previous page, outline, late part)
 - [ ] **L-general-4760** `general` open, S: Notes rail counts All 0 when the notes could not be read. From page arrival, 2026-12-22. Evidence: frontend/js/notes-rail*.js with GET /entries answering 500: the list says Try again, the rail counts All 0
+- [ ] **L-general-4761** `general` open, S: With motion off, a space switch can show 50 ms of empty page before its outline. From page arrival, 2026-12-22. Evidence: scratchpad/ui-sweeps/pagearrive.js REDUCED=1: library space-back 50 ms under 8% detail before the outline in two full runs (reminders in one), none in 9 runs alone, API 0 and 400; frontend/js/space-swap.js spaceHeld
 
 ## Owner calls
 
