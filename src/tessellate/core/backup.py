@@ -715,12 +715,9 @@ def _refuse_unusable(tmp_path: Path, name: str) -> None:
     if damage:
         logger.warning("Backup %s failed its integrity check: %s", safe_value(name, 120), damage)
         raise ValueError(DAMAGED_BACKUP)
-    #: **"ok" is not the same as "has anything in it."** An empty file is
-    #: a valid SQLite database with no tables, and passes the check
-    #: above; restoring one replaces the notebook with nothing and the
-    #: pre-restore safety copy is the only way back. A real backup of
-    #: this app always has tables, so a table count of zero is the one
-    #: unambiguous "this is not a notebook" test available here.
+    #: **"ok" is not the same as "has anything in it."** An empty file is a valid SQLite database with no
+    #: tables and passes the check above; restoring one replaces the notebook with nothing. A real backup
+    #: always has tables, so a count of zero is the one unambiguous "this is not a notebook" test here.
     with contextlib.closing(sqlite3.connect(tmp_path)) as checker:
         names = {row[0] for row in checker.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     #: Any SQLite file with a table passed here once (L-general-459);
