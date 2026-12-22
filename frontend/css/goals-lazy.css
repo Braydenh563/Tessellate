@@ -146,22 +146,21 @@
   opacity: 0.8;
 }
 
-/* The empty Inbox: its name and its add line on one row across the list. */
-.task-project.is-empty {
+/* The Inbox is across the list, so its add field takes the whole line and the first task does not move it. */
+.task-project.is-inbox {
   grid-column: 1 / -1;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  padding-block: var(--space-1);
 }
 
-.task-project.is-empty .task-fold,
-.task-project.is-empty .task-items {
-  display: none;
+.task-inbox-count {
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
-.task-project.is-empty .goal-head {
-  grid-template-columns: auto;
-  padding-inline-start: var(--space-2);
+.task-inbox-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-inline-start: calc(var(--target-min) + var(--space-2));
 }
 
 .task-items,
@@ -356,47 +355,85 @@
   background: transparent;
 }
 
-/* The priority beside a new task is wide enough for its longest word. */
-.list-add-form > :is(.list-add-priority, :has(> .list-add-priority)) {
-  flex: none;
-  width: auto;
-  min-width: 7rem;
-}
-
-/* The field keeps room for a sentence: on a narrow card the priority drops to a line of its own, at its end. */
+/* One drawn field: the plus, the words, then the chips and Add. The words keep a sentence's room; on a narrow card
+   the chips drop to a line of their own, still inside the field. */
 .list-add-form {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  padding: 0 var(--space-2);
+  position: relative;
+  padding: var(--space-1) var(--space-1) var(--space-1) calc(var(--space-3) + var(--space-6) + var(--space-2));
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-md);
+  background: var(--card);
   color: var(--muted);
 }
 
-.list-add-form input {
+/* The plus stands out of the flow: in it, words longer than the line dropped below the plus. */
+.list-add-form > i {
+  position: absolute;
+  inset-inline-start: var(--space-3);
+  top: var(--space-1);
+  line-height: var(--control-h-touch);
+}
+
+.list-add-form > input {
   flex: 1 1 12rem;
   min-width: 0;
   height: var(--control-h-touch);
-  padding-block: 0;
+  margin: 0;
+  padding: 0;
   border: 0;
-  border-bottom: 1px solid transparent;
-  border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
 
-.list-add-form .select-shell {
-  flex: 0 0 auto;
-  margin-inline-start: auto;
+/* In use, the field is as wide as its words, so the chips follow them; Add keeps the end (where unsupported they stand at it too). */
+@supports (field-sizing: content) {
+  .list-add-form:is(.is-active, .has-words) > input[type="text"] {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 6rem;
+    max-width: 100%;
+    field-sizing: content;
+  }
 }
 
-.list-add-form input:focus {
-  border-bottom-color: var(--accent);
+/* One quiet family: an offer is a soft chip with no edge, one holding a value is tinted. */
+.list-add-form .qa-chip-add {
+  border: 1px solid transparent;
+}
+
+.list-add-form .qa-chip-add:not(.is-set) {
+  background: var(--chip-bg);
+}
+
+.list-add-form .qa-chip-add.is-set {
+  background: var(--accent-soft);
+}
+
+.list-add-form > input:focus {
   outline: none;
 }
 
 .list-add-form:focus-within {
-  color: var(--accent-text);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.list-add-form > .qa-chips {
+  margin-top: 0;
+  color: var(--ink);
+}
+
+.list-add-go {
+  margin-inline-start: auto;
+}
+
+/* At rest the field is alone. A picker open or a day chosen keeps the rest in sight. */
+.list-add-form:not(.is-active, .has-words, :has(.qa-chip-host, .qa-chip-add.is-set)) > :is(.qa-chips, .list-add-go) {
+  display: none;
 }
 
 .task-details {

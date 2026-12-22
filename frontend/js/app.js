@@ -1194,7 +1194,7 @@ const LAZY_MODULES = {
   quickNote: ["/js/notes-list-late.js", "/js/quick-note.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js"],
   fieldClear: ["/js/field-clear.js"],
   //: A date or time field's panel (Phase 12): see date-field.js.
-  dateField: ["/js/date-field.js"],
+  dateField: ["/css/date-field-lazy.css", "/js/date-field.js"],
   //: The app emblem as an assistant head (INBOX 463 (2)): assistant-avatar.js.
   assistantAvatar: ["/js/assistant-avatar.js"],
   //: Arranging the dashboard's Quick access row (INBOX 461): quick-access.js.

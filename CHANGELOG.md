@@ -4,6 +4,9 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Tasks: the Inbox add row is one field across the list with Day, Time and Priority chips after the words (a day or time you type fills its chip) and an Add button; it is there before you click, and an empty Inbox says what it is for.
+- Tasks: Enter on words with no day adds the task; it asked "Remind you when?" and added nothing.
+- Dates: the calendar picker has Today, Tomorrow and Next week, the typed day on top, borderless days with past ones quieter, and sits at the bottom edge on a phone; its list of times no longer closes up, and Tab leaves it back to the field.
 - Reminders: Done on a system notification, or said in chat, ticks the task on its note as Done in the app does.
 - Notes: opening an editor on a note far down the list keeps it on screen; folding the rows far above could take the reading place with it (cards and gallery).
 - Notes: a jump to a note lands on it in the gallery and on a phone; the Connections column and late-built rows moved it off screen after the scroll.

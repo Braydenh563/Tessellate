@@ -29,7 +29,8 @@ def _node(script: str) -> str:
 @needs_node
 @pytest.mark.parametrize("recurring", ["weekly", "FREQ=WEEKLY;INTERVAL=2"])
 def test_the_tasks_add_line_keeps_a_repeat_said_without_a_time(recurring):
-    read = _function(frontend_text("tasks-view.js"), "async function readTask(field)")
+    view = frontend_text("tasks-view.js")
+    read = _function(view, "function dueOf(slots)") + "\n" + _function(view, "async function readTask(field)")
     slots = {"title": "Water the fern", "date": None, "time": None, "recurring": recurring, "first": "2099-01-09", "ask": ""}
     out = _node(
         f"const MARK = /(?:^|\\s)!(high|low)\\b/i; const quickAddSlots = async () => ({json.dumps(slots)});\n{read}\n"

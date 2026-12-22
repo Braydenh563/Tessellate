@@ -197,7 +197,7 @@
     qaFields.set(field, state);
     //: The question was about the words before (audit b2): new words, or their next Enter, ask their own.
     field.addEventListener("input", () => { if (state.text !== field.value) { state.answered = false; qaSetAsk(state, ""); } qaSchedule(state); });
-    if (field.value.trim()) qaSchedule(state);
+    if (field.value.trim()) qaSchedule(state); else if (opts.always) qaDraw(Object.assign(state, { reading: { spans: [], slots: {} } })); //: the offers stand by an empty field.
     return state;
   }
 
@@ -217,7 +217,7 @@
   async function qaRead(state) {
     const text = state.field.value;
     const seq = ++state.seq;
-    const reading = text.trim() ? await qaFetch(text, state.surface) : null;
+    const reading = (text.trim() ? await qaFetch(text, state.surface) : null) || (state.opts.always ? { spans: [], slots: {} } : null);
     //: A reply that came back after the next key is dropped: only the newest
     //: words decide the chips.
     if (seq !== state.seq) return state.reading;
@@ -287,7 +287,7 @@
     }
     quickAddAttach.edit?.draw(state, spans, qaDraw, qaSlotsOf);
     if (state.asked && !qaMissing(state)) qaSetAsk(state, "");
-    row.classList.toggle("hidden", !spans.length && ask.classList.contains("hidden"));
+    row.classList.toggle("hidden", !spans.length && !state.opts.always && ask.classList.contains("hidden"));
     state.opts.onSlots?.(qaSlotsOf(state));
   }
 

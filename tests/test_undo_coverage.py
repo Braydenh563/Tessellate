@@ -643,7 +643,7 @@ EXEMPT: dict[str, str] = {
     "web-results.js:startSearxng": "job: starts or stops work or a model; deletes no user data",
     "dash-night.js:renderNightCard": "job: starts or stops work or a model; deletes no user data",
     "dashboard-cards.js:streamDigest": "read: reads or asks the model; shows a result, writes nothing",
-    "date-field.js:foot": "read: reads or asks the model; shows a result, writes nothing",
+    "date-field.js:dateFieldTyped": "read: reads or asks the model; shows a result, writes nothing",
     "documents-code-format.js:docFormatRemoteRefusal": "read: reads or asks the model; shows a result, writes nothing",
     "documents-code-check.js:docRemoteDiagnostics": "read: reads or asks the model; shows a result, writes nothing",
     "documents-codekit.js:docAssistAsk": "read: reads or asks the model; shows a result, writes nothing",

@@ -4,8 +4,10 @@
 // (app.js `LAZY_MODULES.goalsView` and `tasksView`, with goals-lazy.css).
 //
 // The add line rests as one quiet "+ Add a step" button; pressing it (or
-// Enter on it, or `listAddOpen`) opens the field in place. Escape, or leaving
-// the field empty, puts the button back.
+// Enter on it, or `listAddOpen`) opens the field in place: one drawn field,
+// what the caller adds beside the words, and Add. Escape, or leaving the field
+// empty, puts the button back. `always` draws the field at rest (the Inbox),
+// its extras shown while it is in use.
 
 (() => {
   const el = (tag, className, text = "") => {
@@ -75,8 +77,8 @@
   //: the field with it, so a half-typed line was lost. A save that fails puts its words back here (`field.keepDraft`).
   const drafts = new Map();
 
-  //: The add line. `onSubmit(field)` takes the words (and clears the field); `decorate(form, field)` runs once on the first open, for what the caller adds beside the field (chips, a preview).
-  function listAddLine({ label, ariaLabel, onSubmit, decorate, key = "" }) {
+  //: The add line. `onSubmit(field)` takes the words (and clears the field); `decorate(form, field)` runs once on the first use, for what the caller adds beside the field (chips, a preview).
+  function listAddLine({ label, ariaLabel, onSubmit, decorate, key = "", always = false }) {
     const root = el("div", "list-add");
     if (key) root.dataset.addKey = key;
     const open = el("button", "ghost small list-add-open");
@@ -89,27 +91,45 @@
     field.placeholder = label;
     field.setAttribute("aria-label", ariaLabel);
     field.autocomplete = "off";
-    form.append(glyph("plus"), field);
+    const go = el("button", "small list-add-go", "Add");
+    go.type = "submit";
+    form.append(glyph("plus"), field, go);
     root.append(open, form);
     field.keepDraft = (words) => (key && words.trim() ? drafts.set(key, words) : drafts.delete(key));
-    field.addEventListener("input", () => field.keepDraft(field.value));
+    field.addEventListener("input", () => {
+      field.keepDraft(field.value);
+      form.classList.toggle("has-words", !!field.value.trim());
+    });
     let decorated = false;
-    const show = () => {
-      open.classList.add("hidden");
-      form.classList.remove("hidden");
+    const use = () => {
+      form.classList.add("is-active");
       if (!decorated) {
         decorated = true;
         decorate?.(form, field);
       }
+    };
+    form.addEventListener("focusin", use);
+    //: A press on the field's own ground (beside words that no longer fill it) is a press on the field.
+    form.addEventListener("click", (event) => { if (event.target === form) field.focus(); });
+    const show = () => {
+      open.classList.add("hidden");
+      form.classList.remove("hidden");
+      use();
     };
     root.listAddOpen = () => {
       show();
       field.focus();
     };
     const close = () => {
+      form.classList.remove("is-active");
+      if (always) return;
       form.classList.add("hidden");
       open.classList.remove("hidden");
     };
+    if (always) {
+      open.classList.add("hidden");
+      form.classList.remove("hidden");
+    }
     open.addEventListener("click", root.listAddOpen);
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -122,17 +142,17 @@
       field.value = "";
       field.dispatchEvent(new Event("input"));
       close();
-      open.focus();
+      if (!always) open.focus();
     });
-    //: Leaving the field empty, for anywhere but the chips under it, puts the button back.
-    //: Read a microtask later: a select's list moves to the body as it opens and takes the focus with it, which is not leaving.
+    //: Leaving the field empty puts it back at rest. Read a beat later: a chip swaps itself for its picker, and a list
+    //: or a panel moves to the body and takes the focus with it, none of which is leaving.
     root.addEventListener("focusout", (event) => {
       if (field.value.trim() || root.contains(event.relatedTarget)) return;
-      queueMicrotask(() => {
+      setTimeout(() => {
         const held = document.activeElement;
-        if (field.value.trim() || root.contains(held) || held?.closest(".select-menu")) return;
+        if (field.value.trim() || root.contains(held) || held?.closest(".select-menu, .date-pop") || root.querySelector(".qa-chip-host, .qa-chip-add.is-set")) return;
         close();
-      });
+      }, 150);
     });
     if (drafts.has(key)) {
       field.value = drafts.get(key);

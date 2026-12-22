@@ -15,6 +15,15 @@
   //: the month grid, and by one or a row of four over the times. Out of dateFieldWire so it stays inside its size seed.
   function dateFieldKeydown(event, panel, opener, isTime, render) {
     if (event.key === "Escape") { opener.focus(); return; }
+    //: Tab off either end goes back to the field's face; the panel is drawn on the page, so the body came next.
+    if (event.key === "Tab") {
+      const stops = [...panel.querySelectorAll("input, button")].filter((el) => !el.disabled && el.tabIndex >= 0);
+      if (event.target !== stops.at(event.shiftKey ? 0 : -1)) return;
+      event.preventDefault();
+      closeHelpPopovers();
+      opener.focus();
+      return;
+    }
     const current = document.activeElement?.closest?.(".timeline-monthday");
     const times = isTime || current?.classList.contains("dt-time");
     if (!current || !panel.contains(current)) return;
@@ -24,7 +33,9 @@
       const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 };
       if (!(event.key in moves)) return;
       event.preventDefault();
-      all[Math.max(0, Math.min(all.length - 1, all.indexOf(current) + moves[event.key]))].focus();
+      const next = all[Math.max(0, Math.min(all.length - 1, all.indexOf(current) + moves[event.key]))];
+      for (const time of all) time.tabIndex = time === next ? 0 : -1;
+      next.focus();
       return;
     }
     const weekday = (new Date(`${key}T00:00:00`).getDay() + 6) % 7;
@@ -44,6 +55,58 @@
     } else render(`${target.slice(0, 7)}-01`, target);
   }
 
+  function dateFieldButton(text, title, run, cls = "ghost small") {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = cls;
+    setLabel(b, text);
+    if (title) { b.title = title; b.setAttribute("aria-label", title); }
+    b.addEventListener("click", run);
+    return b;
+  }
+
+  //: The days asked for most, one press each; "Next week" is its Monday.
+  function dateFieldPresets(input, pick) {
+    const now = new Date();
+    const today = dateFieldKey(now);
+    const row = document.createElement("div");
+    row.className = "date-presets";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "Quick days");
+    for (const [words, key] of [["Today", today], ["Tomorrow", dateFieldShift(today, 1)], ["Next week", dateFieldShift(today, 7 - ((now.getDay() + 6) % 7))]]) {
+      const b = dateFieldButton(words, "", () => pick(key));
+      b.disabled = !!((input.min && key < input.min.slice(0, 10)) || (input.max && key > input.max.slice(0, 10)));
+      row.append(b);
+    }
+    return row;
+  }
+
+  //: The typed field on top: Enter has `ai/when` read the words and `take` set what it found.
+  function dateFieldTyped(placeholder, take) {
+    const typed = document.createElement("input");
+    typed.type = "text";
+    typed.placeholder = placeholder;
+    typed.setAttribute("aria-label", placeholder);
+    const status = document.createElement("p");
+    status.className = "status";
+    status.setAttribute("role", "status");
+    typed.addEventListener("keydown", async (event) => {
+      if (event.key !== "Enter" || !typed.value.trim()) return;
+      event.preventDefault();
+      try {
+        take(await apiJson("/reminders/when", {
+          method: "POST",
+          body: JSON.stringify({ text: typed.value.trim(), tz_offset_minutes: -new Date().getTimezoneOffset() }),
+        }));
+      } catch (error) {
+        status.textContent = error.message || "I couldn't read a date or time from that.";
+      }
+    });
+    const wrap = document.createElement("div");
+    wrap.append(typed, status);
+    return wrap;
+  }
+
   function dateFieldWire(input, opener, panel, label, isTime) {
     //: A `datetime-local` field (the meeting dialog's When, a reminder's due) is this same panel: the month grid, then the
     //: day's times. A day sets the date and keeps the time; a time sets the time and closes. Value stays `YYYY-MM-DDTHH:MM`.
@@ -57,21 +120,16 @@
       closeHelpPopovers();
       opener.focus();
     };
-    const button = (text, title, run, cls = "ghost small") => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = cls;
-      setLabel(b, text);
-      if (title) { b.title = title; b.setAttribute("aria-label", title); }
-      b.addEventListener("click", run);
-      return b;
-    };
     const pickDay = (key) => {
       input.value = stamp(key);
       input.dispatchEvent(new Event("input", { bubbles: true }));
       input.dispatchEvent(new Event("change", { bubbles: true }));
       render(`${key.slice(0, 7)}-01`, key);
     };
+    const typedRow = () => dateFieldTyped(
+      both ? "Type a day and time, like friday 3pm" : isTime ? "Type a time, like 3pm" : "Type a day, like next friday",
+      (at) => commit(both ? stamp(at.date, at.time) : isTime ? at.time : at.date),
+    );
     const render = (month, focusKey) => {
       const today = dateFieldKey(new Date());
       const first = new Date(`${month}T00:00:00`);
@@ -84,9 +142,9 @@
       const head = document.createElement("div");
       head.className = "timeline-monthpop-head";
       head.append(
-        button("ph:caret-left", "Earlier month", () => render(step(-1), null), "ghost small icon-only"),
+        dateFieldButton("ph:caret-left", "Earlier month", () => render(step(-1), null), "ghost small icon-only"),
         title,
-        button("ph:caret-right", "Later month", () => render(step(1), null), "ghost small icon-only"),
+        dateFieldButton("ph:caret-right", "Later month", () => render(step(1), null), "ghost small icon-only"),
       );
       const grid = document.createElement("div");
       grid.className = "timeline-monthpop-grid";
@@ -105,78 +163,59 @@
       const stop = focusKey?.startsWith(ym) ? focusKey : picked.startsWith(ym) ? picked : today.startsWith(ym) ? today : `${ym}-01`;
       for (let n = 0; n < count; n += 1) {
         const key = dateFieldShift(month, n);
-        const day = button(String(n + 1), "", () => (both ? pickDay(key) : commit(key)), "ghost small timeline-monthday");
+        const day = dateFieldButton(String(n + 1), "", () => (both ? pickDay(key) : commit(key)), "ghost small timeline-monthday");
         day.dataset.key = key;
         day.disabled = (input.min && key < input.min.slice(0, 10)) || (input.max && key > input.max.slice(0, 10));
         day.classList.toggle("is-today", key === today);
+        day.classList.toggle("is-past", key < today);
         day.classList.toggle("is-in-strip", key === picked);
         day.setAttribute("aria-pressed", key === picked ? "true" : "false");
         day.setAttribute("aria-label", new Date(`${key}T00:00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
         day.tabIndex = key === stop ? 0 : -1;
         grid.appendChild(day);
       }
-      panel.replaceChildren(head, grid, ...(both ? [timeGrid()] : []), foot());
+      panel.replaceChildren(typedRow(), dateFieldPresets(input, (key) => commit(both ? stamp(key) : key)), head, grid, ...(both ? [timeGrid()] : []), foot());
       if (focusKey) grid.querySelector(`[data-key="${focusKey}"]`)?.focus({ preventScroll: true });
     };
     const timeGrid = () => {
       const grid = document.createElement("div");
-      grid.className = "timeline-monthpop-grid";
+      grid.className = "timeline-monthpop-grid dt-times";
       grid.setAttribute("role", "group");
       grid.setAttribute("aria-label", both ? `${label} time` : label);
-      grid.style.gridTemplateColumns = "repeat(4, minmax(0, 1fr))";
-      grid.style.overflowY = "auto";
-      grid.style.maxHeight = "15rem";
       const picked = input.value.slice(both ? 11 : 0, both ? 16 : 5);
       for (let minutes = 0; minutes < 1440; minutes += 15) {
         const value = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-        const b = button(dateFieldFace(value, true), "", () => commit(both ? stamp(input.value.slice(0, 10), value) : value), "ghost small timeline-monthday dt-time");
+        const b = dateFieldButton(dateFieldFace(value, true), "", () => commit(both ? stamp(input.value.slice(0, 10), value) : value), "ghost small timeline-monthday dt-time");
         b.dataset.key = value;
         b.classList.toggle("is-in-strip", value === picked);
         b.setAttribute("aria-pressed", value === picked ? "true" : "false");
-        if (both) b.tabIndex = value === picked ? 0 : -1;
+        b.tabIndex = -1;
         grid.appendChild(b);
       }
+      //: One Tab stop among the 96: the chosen time, or nine o'clock.
+      (grid.querySelector('[aria-pressed="true"]') || grid.querySelector('[data-key="09:00"]')).tabIndex = 0;
       return grid;
     };
-    const renderTimes = () => panel.replaceChildren(timeGrid(), foot());
+    const renderTimes = () => panel.replaceChildren(typedRow(), timeGrid(), foot());
     const foot = () => {
-      const typed = document.createElement("input");
-      typed.type = "text";
-      typed.placeholder = both ? "Type a day and time, like friday 3pm" : isTime ? "Type a time, like 3pm" : "Type a day, like next friday";
-      typed.setAttribute("aria-label", typed.placeholder);
-      const status = document.createElement("p");
-      status.className = "status";
-      status.setAttribute("role", "status");
-      typed.addEventListener("keydown", async (event) => {
-        if (event.key !== "Enter" || !typed.value.trim()) return;
-        event.preventDefault();
-        try {
-          const at = await apiJson("/reminders/when", {
-            method: "POST",
-            body: JSON.stringify({ text: typed.value.trim(), tz_offset_minutes: -new Date().getTimezoneOffset() }),
-          });
-          commit(both ? stamp(at.date, at.time) : isTime ? at.time : at.date);
-        } catch (error) {
-          status.textContent = error.message || "I couldn't read a date or time from that.";
-        }
-      });
       const row = document.createElement("div");
-      row.className = "timeline-monthpop-head";
+      row.className = "timeline-monthpop-head date-foot";
       const now = new Date();
-      row.append(
-        button(isTime || both ? "Now" : "Today", "", () => commit(both ? stamp(dateFieldKey(now), hhmm(now)) : isTime ? hhmm(now) : dateFieldKey(now))),
-        button("Clear", "", () => commit("")),
-      );
-      const wrap = document.createElement("div");
-      wrap.append(typed, status, row);
-      return wrap;
+      //: A day field's Today is a preset above; a time's Now is here.
+      if (isTime || both) row.append(dateFieldButton("Now", "", () => commit(both ? stamp(dateFieldKey(now), hhmm(now)) : hhmm(now))));
+      row.append(dateFieldButton("Clear", "", () => commit("")));
+      return row;
     };
+    panel.classList.add("date-pop");
     wireHelpPopover(opener, panel);
     //: Filled as it opens, from wireHelpPopover's `_beforeOpen` (INBOX 1742): a click listener on the opener never ran
     //: once every popover trigger's press was read by one capture listener on the document (perf audit 1108 P4).
     panel._beforeOpen = () => {
       if (isTime) renderTimes();
       else render(`${(input.value || dateFieldKey(new Date())).slice(0, 7)}-01`, null);
+      const times = panel.querySelector(".dt-times");
+      const chosen = times?.querySelector('[tabindex="0"]');
+      if (chosen) times.scrollTop = chosen.offsetTop - times.firstElementChild.offsetTop;
       setTimeout(() => {
         const at = panel.querySelector('.timeline-monthday[tabindex="0"], .timeline-monthday[aria-pressed="true"]');
         if (at) { at.focus({ preventScroll: true }); at.scrollIntoView?.({ block: "nearest" }); }
