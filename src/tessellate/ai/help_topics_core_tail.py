@@ -1478,12 +1478,11 @@ TAIL_TOPICS.extend(
                 " (Force, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway), "
                 "Shape (Organic, Clusters or Galaxy; Force only, dimmed elsewhere), Skin (Night sky or Sea chart), Colour, Size, Match "
                 "strength (with Similarity on: higher is closer), Trace (click a start, then an end), "
-                "and Legend (hides the key). Then Physics (Unpin all, "
-                "Reshuffle layout, Gravity, Spread, Tidy spacing; More graph controls has the rest),"
-                " the Show switches (Similarity, Entities, Documents, Boards, Tags, Attachments, "
-                "Unwritten links, Hide unlinked), Display (Labels, Label backgrounds, Curved links, "
-                "Cluster glow, Arrows, Fit on view change), a Time filter you can play, Groups that paint notes matching some words one "
-                "colour, the minimap's position, size and fold, and Reset, which restores the layout, colours, "
+                "and Legend (hides the key). Then the Show switches (Similarity, Entities, Documents, Boards, Tags, Attachments, "
+                "Unwritten links, Hide unlinked), a Filter with a time slider you can play, Groups that paint notes matching some "
+                "words one colour, Display (Labels, Label backgrounds, Curved links, Cluster glow, Arrows, Fit on view change, "
+                "the minimap's position, size and fold), Physics (Reshuffle layout, Gravity, Spread, Tidy spacing; More graph controls "
+                "has the rest), and Reset, which restores the layout, colours, "
                 "physics, switches, time filter and minimap, keeping groups and saved views. Saved "
                 "views keep the layout, filters and position under a name."
             ),
@@ -1580,11 +1579,11 @@ TAIL_TOPICS.extend(
                 "dots overlap lines",
             ),
             "body": (
-                "Every section of the graph's Options (View, Physics, Show, Display, Filter, Time, "
-                "Groups and Minimap) has a ? beside its name that says in a line what each of its "
+                "Every section of the graph's Options (View, Show, Filter, Groups, "
+                "Display and Physics) has a ? beside its name that says in a line what each of its "
                 "controls does to the map. Physics shapes the Force layout; Gravity and Spread shape Tree and Radial, and Spread the Arc. Its Tidy spacing "
-                "(off by default) keeps dots off the lines but a large notebook settles slower. Show, "
-                "Display, Filter, Time, Groups and Minimap fold away; open one to change it, and Reset to defaults puts them all back."
+                "(off by default) keeps dots off the lines but a large notebook settles slower. All but View "
+                "fold away; open one to change it (time is under Filter, the Minimap under Display; Unpin all is in the ⋯ menu), and Reset to defaults puts them all back."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
@@ -1671,7 +1670,7 @@ TAIL_TOPICS.extend(
                 "export carries them. They show as a small table under the "
                 "note's title, where pressing a value finds every note with it; "
                 "a note's panel on the graph shows them too, a value lighting "
-                "those notes on the map, with Add or Edit beside its Properties heading. A note's ⋯ has Properties: add, change or remove "
+                "those notes on the map, with Edit beside its Properties heading, or Add property by its tags. A note's ⋯ has Properties: add, change or remove "
                 "one, or pick a Type, and Save rewrites only those lines. Note "
                 "types in the command palette makes a kind of note (Meeting: "
                 "attendees, date) with fields that are text, a number, a date, a "

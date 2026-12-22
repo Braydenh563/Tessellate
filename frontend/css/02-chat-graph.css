@@ -1185,40 +1185,6 @@ body.graph-fullscreen-on .sidebar-panel {
 #graph-empty.hidden {
   display: none;
 }
-/* A line's peek (`openGraphLinkPeek`, graph.js): the popover shell at the
-   pointer, parked on a one-pixel anchor where the click was. The kind, then
-   the two notes as quiet rows, then the reason and its facts line, then a
-   link's two actions. A line under the pointer takes the pointer cursor. */
-.graph-link-peek-anchor {
-  position: fixed;
-  width: 1px;
-  height: 1px;
-  pointer-events: none;
-}
-.help-popover.graph-link-peek {
-  width: min(22rem, calc(100vw - var(--space-8)));
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-.graph-link-peek-notes {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-1);
-}
-.graph-link-peek-notes > button.ghost {
-  justify-content: flex-start;
-  max-width: 100%;
-  text-align: left;
-  font-weight: 400;
-  background: transparent;
-  border-color: transparent;
-}
-.graph-link-peek-notes > button.ghost:hover,
-.graph-link-peek-notes > button.ghost:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--hover-veil);
-}
 #graph-canvas.graph-edge-hover {
   cursor: pointer;
 }
@@ -1290,12 +1256,6 @@ body.graph-fullscreen-on .sidebar-panel {
   background: var(--warn);
 }
 
-/* The stats line is a chip in the dock's identity zone now (GRAPH_PLAN.md
-   Phase 2), not a paragraph between the controls and the map, so it carries
-   no margins of its own and takes the dock's own type scale. */
-.graph-stats {
-  margin: 0;
-}
 /* L-graph-32: the focus chip is the note's name and the one way out. The name gives way first, so Show all
    never leaves the dock's row. */
 .graph-focus-chip {
@@ -2887,12 +2847,6 @@ html {
 .legend-toggle.legend-off {
   opacity: 0.4;
   text-decoration: line-through;
-}
-
-/* A highlight box, not a filter: it stays short beside the map's name. The
-   field is the dock's `.search-field` now (INBOX 621), so the cap is on it. */
-.dock[data-dock-name="graph"] .dock-search {
-  max-width: 15rem;
 }
 
 .dock .dock-search:focus-within {
@@ -4649,7 +4603,6 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
 .graph-overlay .dock[data-dock-name="graph"],
 .graph-overlay .graph-options,
 .graph-overlay .graph-trace,
-.graph-overlay .graph-trace-result,
 .graph-overlay .graph-topic {
   margin: 0;
   border: 1px solid var(--border);
@@ -4662,14 +4615,6 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
 .graph-overlay .dock[data-dock-name="graph"] {
   /* The one dock inset every tab's bar takes (L-ui-modernisation-381: 6.4px 8px made this bar 43px against 46). */
   padding: var(--space-3) var(--space-4);
-}
-/* The trace's result got the shell above (border, ground)
-   without its padding: a one-line "no route within 6 steps" drew as a strip
-   the height of its text with the words on the border, and a found route's
-   "6 steps" line sat clipped against the panel's top (the owner, 2026-09-14,
-   two screenshots). The same inset as the dock. */
-.graph-overlay .graph-trace-result {
-  padding: var(--space-2) var(--space-3);
 }
 /* GRAPH_PLAN KG8: the graph's Filter fold, two rows of toggle chips. */
 .graph-filter-head {
@@ -4696,7 +4641,7 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   }
 }
 #graph-filter-section .graph-filter-chip {
-  gap: var(--space-1);
+  gap: var(--space-2);
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -4889,9 +4834,6 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.graph-groups-empty {
-  padding: 0 var(--space-2);
-}
 .legend-group {
   font-weight: 500;
 }
@@ -4987,7 +4929,6 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
 :root:not([data-glass="off"]) .graph-overlay .dock[data-dock-name="graph"],
 :root:not([data-glass="off"]) .graph-overlay .graph-options,
 :root:not([data-glass="off"]) .graph-overlay .graph-trace,
-:root:not([data-glass="off"]) .graph-overlay .graph-trace-result,
 :root:not([data-glass="off"]) .graph-overlay .graph-topic {
   border-color: var(--glass-border);
   box-shadow: var(--glass-shadow), var(--glass-rim);

@@ -271,13 +271,14 @@ def test_the_open_packages_button_and_the_transcript_and_strip_controls_are_in_t
 
 
 def test_every_graph_options_section_has_a_question_mark_and_the_guide_says_so() -> None:
-    """INBOX 1400: Physics, Show, Display, Filter, Time, Groups and Minimap each
+    """INBOX 1400: Show, Filter (the time slider with it), Groups, Display (the
+    minimap with it) and Physics each
     carry a '?' (`data-help-for`) in their head, and the Guide's graph topic
     tells a reader that the sections have one."""
     from tessellate.ai.help_chat import HELP_TOPICS
 
     html = index_html_text()
-    for help_id in ("physics", "show", "display", "filter", "time", "groups", "minimap"):
+    for help_id in ("show", "filter", "groups", "display", "physics"):
         assert f'data-help-for="graph-{help_id}-help"' in html, f"Options has no '?' for {help_id}"
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "graph-options-help"))
     assert "beside its name" in body and "Minimap" in body

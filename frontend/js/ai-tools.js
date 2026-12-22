@@ -509,11 +509,9 @@ const MIRRORED_UI_EXTRAS = [
   // temporal-dead-zone blank app the comment above already describes.
   "graph-fold-graph-physics",
   "graph-fold-graph-groups-section",
-  "graph-fold-graph-minimap-section",
   "graph-fold-graph-display",
   "graph-fold-graph-filter-section",
   "graph-fold-graph-toggle-group",
-  "graph-fold-graph-temporal",
   "wb-bg-color",
   //: The model picker's pins and recent picks (model-menu.js, INBOX 1477).
   "model-pins",

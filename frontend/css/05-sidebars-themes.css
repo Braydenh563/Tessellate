@@ -5878,7 +5878,6 @@ button.ghost.doc-template-choice[aria-checked="true"] {
    ground; an absolute alpha (`rgb(from ...)`), which a color-mix is not where
    a palette's ground is itself translucent (midnight: 0.775 against 0.8). */
 :root:not([data-glass="off"]) .graph-overlay .graph-trace,
-:root:not([data-glass="off"]) .graph-overlay .graph-trace-result,
 :root:not([data-glass="off"]) .graph-overlay .graph-topic {
   background: rgb(from var(--modal-bg-opaque) r g b / 0.8);
 }
