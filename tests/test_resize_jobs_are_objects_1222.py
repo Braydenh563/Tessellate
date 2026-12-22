@@ -10,6 +10,7 @@ CALL = re.compile(r"\b(?:observeSize|onViewportResize|resizeNextFrame)\(([^\n]*)
 
 
 def test_no_resize_job_is_a_bare_function():
+    """A rule over every script: a bare function throws nothing and never runs, so only the source shows it."""
     bad = []
     for path in sorted(JS_DIR.glob("*.js")):
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -22,5 +23,6 @@ def test_no_resize_job_is_a_bare_function():
 
 
 def test_the_finders_kind_row_fits_again_when_its_width_changes():
+    """Node has no layout to resize, so the line that asks for the refit is read."""
     text = (JS_DIR / "search-kinds.js").read_text(encoding="utf-8")
     assert "observeSize(bar, { write: render }, true)" in text

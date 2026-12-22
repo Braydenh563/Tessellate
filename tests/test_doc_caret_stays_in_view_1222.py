@@ -39,21 +39,26 @@ def run(body: str):
 
 
 def test_a_caret_in_view_is_brought_back_when_the_page_gets_shorter():
+    """Runs the shipped code in node, since the suite has no browser; the source is read only to load it."""
     assert run("resize(300); console.log(JSON.stringify(sent.map((t) => t.effects)))") == [[9, "nearest"]]
 
 
 def test_a_caret_scrolled_away_from_is_left_alone():
+    """Runs the shipped code in node, since the suite has no browser; the source is read only to load it."""
     assert run("box.scrollTop = 0; onScroll(); resize(300); console.log(JSON.stringify(sent))") == []
 
 
 def test_an_editor_without_focus_does_not_move():
+    """Runs the shipped code in node, since the suite has no browser; the source is read only to load it."""
     assert run("view.hasFocus = false; resize(300); console.log(JSON.stringify(sent))") == []
 
 
 def test_the_watch_ends_with_the_editor():
+    """Runs the shipped code in node, since the suite has no browser; the source is read only to load it."""
     assert run("plugin.destroy(); console.log(JSON.stringify(stopped))") is True
 
 
 def test_the_editor_is_built_with_it():
+    """Building the editor needs a browser, so the line that adds the watch is read."""
     text = (JS_DIR / "documents-view.js").read_text(encoding="utf-8")
     assert "docCmExtensions.keepCaret(CM)," in text.split("function docCmExtensions(CM) {")[1]

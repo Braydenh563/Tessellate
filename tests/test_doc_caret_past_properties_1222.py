@@ -63,6 +63,7 @@ def test_ctrl_home_stops_at_the_words_then_at_the_top():
 
 
 def test_opening_and_leaving_the_title_both_use_it():
+    """The callers build the whole editor, which node cannot, so the calls are read."""
     assert "selection: { anchor: docFrontmatterParse.bodyStart(text) }" in _js("documents-cm-load.js")
     title = _js("documents-surface.js").split('$("doc-title").addEventListener("keydown"')[1].split("\n  });")[0]
     assert len(re.findall(r"docFrontmatterParse\.bodyStart\(docText\(\)\)", title)) == 2

@@ -1,4 +1,7 @@
-"""Find anything's kind chips count the words in the box, and a borrowed kind goes back (bug hunt 2026-12-22).
+"""Source text: the counting runs in node here, but the two places that call it sit inside the finder's search and the
+quick-add reader, which need the whole page and a server, so those lines are read.
+
+Find anything's kind chips count the words in the box, and a borrowed kind goes back (bug hunt 2026-12-22).
 
 "harbor" searched with the Notes chip on read "Notes 0" over "10 results", and More greyed the Documents and Boards that
 matched: the counts were only taken from an unfiltered search. And the kind another page asked for (the editor's
@@ -45,6 +48,7 @@ KINDS;
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_the_chips_count_these_words_and_a_borrowed_kind_goes_back():
+    """Runs the shipped code in node, since the suite has no browser; the source is read only to load it."""
     source = (
         (JS_DIR / "search-kinds.js").read_text(encoding="utf-8").split("// search-filters.js:")[0]
     )

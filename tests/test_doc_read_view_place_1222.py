@@ -45,16 +45,19 @@ def _run(body: str):
 
 
 def test_a_heading_asked_for_in_read_scrolls_the_page_and_is_marked():
+    """Runs the shipped code in node, since the suite has no browser; the source is read only to load it."""
     assert _run("read.go(4); return [preview.y, read.line(), marks];") == [188, 4, [4]]
 
 
 def test_the_last_section_is_marked_though_it_cannot_reach_the_top():
+    """Runs the shipped code in node, since the suite has no browser; the source is read only to load it."""
     assert _run(
         "read.go(12); const asked = read.line(); preview.scrollTop -= 60; return [preview.y, asked, read.line()];"
     ) == [440, 12, 8]
 
 
 def test_the_trails_top_goes_to_the_top():
+    """Runs the shipped code in node, since the suite has no browser; the source is read only to load it."""
     assert _run("preview.scrollTop = 500; read.go(0); return [preview.y, read.line()];") == [0, 0]
 
 
@@ -64,6 +67,7 @@ def test_a_block_that_is_not_drawn_is_not_the_place():
 
 
 def test_edit_opens_where_the_page_was_read_to():
+    """Runs the shipped code in node, since the suite has no browser; the source is read only to load it."""
     out = _run(
         "read.follow(null); preview.scrollTop = 400; const left = read.moved(); docView = 'live'; read.follow(left); return [left, moves];"
     )
@@ -71,6 +75,7 @@ def test_edit_opens_where_the_page_was_read_to():
 
 
 def test_edit_stays_where_it_was_left_when_the_page_was_not_scrolled():
+    """Runs the shipped code in node, since the suite has no browser; the source is read only to load it."""
     out = _run(
         "read.follow(null); const left = read.moved(); docView = 'live'; read.follow(left); return [left, moves];"
     )
@@ -78,6 +83,7 @@ def test_edit_stays_where_it_was_left_when_the_page_was_not_scrolled():
 
 
 def test_another_document_takes_no_place_from_the_last_one():
+    """Runs the shipped code in node, since the suite has no browser; the source is read only to load it."""
     assert (
         _run(
             "read.follow(null); preview.scrollTop = 400; currentDoc = { id: 2 }; return read.moved();"

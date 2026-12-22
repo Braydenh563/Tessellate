@@ -32,6 +32,7 @@ const requestAnimationFrame = (fn) => fn(), setTimeout = (fn) => fn();
 
 
 def test_the_arrow_goes_when_the_next_document_does_not_scroll():
+    """Runs the shipped code in node, since the suite has no browser; the source is read only to load it."""
     text = (JS_DIR / "navigation-scroll.js").read_text(encoding="utf-8")
     start = text.index("function initScrollTopButton() {")
     code = text[start : text.index("\n}\n", start) + 3]
