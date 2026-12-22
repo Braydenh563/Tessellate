@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Help and search: "Make a note private" opens the note menu's Manage group and rings the row; it opened the menu and stopped there.
 - Shortcuts: `/` from another page, New chat, Ask Atlas about a note or a selection, Translate and Remind me wait for the page before focusing on it; `/` left the search box unfocused, so typing went nowhere.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).

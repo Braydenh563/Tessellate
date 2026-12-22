@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32608, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4965, tests 32609, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10334)
 
@@ -9246,26 +9246,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `flashRevealed` | frontend/js/reveal-targets.js:761 |
-| `foldedText` | frontend/js/reveal-targets.js:682 |
-| `markNotePassage` | frontend/js/reveal-targets.js:711 |
-| `notePassageFor` | frontend/js/reveal-targets.js:668 |
-| `packagesNoticeOpen` | frontend/js/reveal-targets.js:748 |
-| `packagesNoticeTarget` | frontend/js/reveal-targets.js:734 |
-| `passageRange` | frontend/js/reveal-targets.js:697 |
+| `flashRevealed` | frontend/js/reveal-targets.js:770 |
+| `foldedText` | frontend/js/reveal-targets.js:691 |
+| `markNotePassage` | frontend/js/reveal-targets.js:720 |
+| `notePassageFor` | frontend/js/reveal-targets.js:677 |
+| `packagesNoticeOpen` | frontend/js/reveal-targets.js:757 |
+| `packagesNoticeTarget` | frontend/js/reveal-targets.js:743 |
+| `passageRange` | frontend/js/reveal-targets.js:706 |
 | `revealBoard` | frontend/js/reveal-targets.js:156 |
-| `revealBoardsGallery` | frontend/js/reveal-targets.js:567 |
+| `revealBoardsGallery` | frontend/js/reveal-targets.js:576 |
 | `revealDashWidget` | frontend/js/reveal-targets.js:175 |
 | `revealDetails` | frontend/js/reveal-targets.js:66 |
 | `revealDocument` | frontend/js/reveal-targets.js:146 |
 | `revealEntryMenu` | frontend/js/reveal-targets.js:83 |
-| `revealFeature` | frontend/js/reveal-targets.js:594 |
+| `revealFeature` | frontend/js/reveal-targets.js:603 |
 | `revealGraphOptions` | frontend/js/reveal-targets.js:136 |
-| `revealLibrarySub` | frontend/js/reveal-targets.js:576 |
+| `revealLibrarySub` | frontend/js/reveal-targets.js:585 |
 | `revealQuery` | frontend/js/reveal-targets.js:73 |
 | `revealStrip` | frontend/js/reveal-targets.js:128 |
 | `revealSubmenuFor` | frontend/js/reveal-targets.js:110 |
-| `revealUnfold` | frontend/js/reveal-targets.js:585 |
+| `revealUnfold` | frontend/js/reveal-targets.js:594 |
 | `revealWait` | frontend/js/reveal-targets.js:46 |
 
 ### frontend/js/router-overlays.js (5)
@@ -40087,7 +40087,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32608)
+## Tests (32609)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43947,6 +43947,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_restore_roundtrip.py | 2 |
 | tests/test_restored_focus_opens_nothing.py | 2 |
 | tests/test_resurface_spec.py | 16 |
+| tests/test_reveal_grouped_rows.py | 1 |
 | tests/test_review_5850946759.py | 3 |
 | tests/test_review_5883463715.py | 7 |
 | tests/test_review_5883496750.py | 13 |

@@ -240,7 +240,16 @@
       built: "kebabMenu",
       fallback: "entry-list",
     },
-    "notes-private": { open: revealEntryMenu, sel: '[role="menuitem"]', text: "Make private", built: "kebabMenu", fallback: "entry-list" },
+    "notes-private": {
+      open: async () => {
+        await revealEntryMenu();
+        revealSubmenuFor("Make private");
+      },
+      sel: '[role="menuitem"]',
+      text: "Make private",
+      built: "kebabMenu",
+      fallback: "entry-list",
+    },
     "notes-related": {
       open: async () => {
         await revealEntryMenu();
