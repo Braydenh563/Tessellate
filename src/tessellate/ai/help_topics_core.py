@@ -211,6 +211,8 @@ HELP_TOPICS: list[dict] = [
             "digest",
             "my day",
             "what changed today",
+            #: Longer than "what changed" (the release list's): how to see it in your own notes is the Digest.
+            "how do i see what changed",
             "quiet topics",
         ),
         "body": (
