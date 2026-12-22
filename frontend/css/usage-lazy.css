@@ -32,3 +32,15 @@
   flex-wrap: wrap;
   gap: var(--space-1);
 }
+
+/* Settings, General, What you use: each list is its name over its tiles or chips. */
+.usage-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.usage-list > p {
+  margin: 0;
+}

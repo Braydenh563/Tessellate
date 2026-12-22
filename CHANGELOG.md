@@ -93,6 +93,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Logs: the live badge opens a small menu that says what it means and pauses, resumes or retries (owner, 2026-12-22).
 - Chat: going into and out of a private chat is one crossfade of the chat pane (the switch, End, New chat on an empty one, and Discard), a second press mid-way wins, and reduced motion changes at once; a phone's head no longer grows 18px, and Discard no longer toasts "Still answering" about the chat it threw away.
 - Chat: a private chat looks like its own place: an emblem headed Off the record, what is not saved and what still is, End private chat, and a quiet dashed composer and marks in both themes.
+- Settings, About and Models: the note, file and reminder counts, the search index, the model latency and "This computer" are tiles instead of one run-on line each.
+- Settings, General: What you use draws the most used tabs and commands as count cards that open them, and the unused ones as chips with "Show all"; the Statistics page lists "Not used lately" the same way (owner, 2026-12-22: "could this be shown better in cards??").
+- Settings: a "Go to Notes" style palette row is no longer counted as a feature of its own when its tab is already counted, so it stops showing as unused beside a tab used daily.
 - Chat: "weekly brief" (and briefing, update, overview, rundown, report, wrap-up, catch-up, "brief me on my week") is this week's review with a model or none, and "daily brief" the day's briefing; they fell to a note search and an old note led the answer (owner, 2026-12-22).
 - Codemap regenerated.
 - Tests: the folder rename field's ring exception is listed, the new-map focus and the night sky glow branch are pinned as written.

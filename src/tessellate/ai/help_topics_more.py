@@ -507,12 +507,12 @@ MORE_TOPICS: list[dict] = [
             "Settings, General, What you use counts each tab you open and each "
             "command you run from the palette, on this computer only, in a small "
             "file in your data folder: names and dates, never what you typed, "
-            "and never sent anywhere (there is no telemetry). It lists your most "
-            "used tabs and commands and the ones not used in 90 days, and the "
-            "command palette lists the commands you use most first. Once a week, "
-            "after the ledger is 90 days old, the dashboard's day lines add one "
-            "unused feature with Try it and not now. Clear the counts forgets "
-            "every one."
+            "and never sent anywhere (there is no telemetry). Your most used tabs "
+            "and commands are cards that open them, those not used in 90 days are "
+            "chips with Show all, and the command palette lists the commands you "
+            "use most first. Once a week, after the ledger is 90 days old, the "
+            "dashboard's day lines add one unused feature with Try it and not now. "
+            "Clear the counts forgets every one."
         ),
         "badge": {"label": "What you use", "section": "general", "target": "usage-box"},
     },
