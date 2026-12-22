@@ -49,6 +49,11 @@ _BARE = re.compile(
     rf"^{_FILLER}(?P<verb>{'|'.join(_VERB_KIND)})(?: me)?(?: (?:a|an|any|some|one|the|my))?(?: (?P<noun>note|notes|reminder|reminders|thing|file|one))?[?.! ]*$",
     re.I,
 )
+#: "add a task", "new goal": the thing is named and what it is is not, so it is asked for.
+_BARE_PART = re.compile(
+    rf"^{_FILLER}(?:add|create|make|new|set|start)(?: me)?(?: (?:a|an|another|the|my))?(?: new)? (?P<part>task|to[- ]?do|goal)(?: (?:to|on) (?:my |the )?(?:to[- ]?do )?list)?[?.! ]*$",
+    re.I,
+)
 _IMPERATIVE = re.compile(
     rf"^{_FILLER}(?:get|make|give|put|set|play|read|write|send|turn|run|clean|sort|organi[sz]e|tidy|fix|do|show|help me|let me|take|bring|throw|stick|get rid of|use|try|go|build|draw|plan|schedule|book|email|call|print|share|export|import|copy|merge|split|archive|clear|reset)\b",
     re.I,
@@ -186,6 +191,8 @@ def open_ended(question: str) -> str:
         return "" if capability.asks(q) else "vague"
     if (chip := _CHIP_KIND.get(q.lower().rstrip("?.! "))):
         return chip
+    if (part := _BARE_PART.match(q)):
+        return "goal" if part.group("part").lower() == "goal" else "task"
     m = _BARE.match(q)
     return _bare_kind(m) if m else ""
 
@@ -262,19 +269,42 @@ def pending_kind(history: list[dict]) -> str:
     kind = open_ended(str(last.get("question") or ""))
     answer = " ".join(str(last.get("answer") or "").split())
     #: "What should the note say?" (L-chat-733): the next turn is the note's words.
-    if kind in ("new", "reminder") and answer == " ".join(_DETAIL[kind].split()):
+    #: "remind me" and "set a reminder" are asked by the reminder planner's own line, not this module's.
+    from tessellate.ai import commands
+
+    if answer == " ".join(commands._ASK_WHAT_AND_WHEN.split()):
+        return "reminder"
+    if kind in _PART_KINDS and answer == " ".join(_DETAIL[kind].split()):
         return kind
     return kind if kind in _SLOT_KINDS and answer in {" ".join(t.split()) for t in _WHICH[kind]} else ""
 
 
+#: The missing parts a next message fills.
+_PART_KINDS = ("new", "reminder", "task", "goal")
+#: Words that drop the question rather than answer it.
+_NOT_THE_PART = re.compile(r"^(?:never ?mind|cancel|stop|no|nothing|forget (?:it|that)|thanks|thank you|hello|hi)[.! ]*$", re.I)
+#: A request of its own after "What is the task?": one that names a note, task or reminder, or opens something.
+_OWN_COMMAND = (
+    r"^(?:(?:show|open|find|delete|remove|pin|unpin|rename|summari[sz]e|tag|move|link|add)\b.*\b(?:notes?|reminders?|tasks?|goals?|categor(?:y|ies))\b"
+    r"|remind me\b|note:|(?:show|open|find)\b)"
+)
+
+
 def _detail_slot(kind: str, question: str) -> str | None:
-    """The reply to "What should the note say?" as a note or reminder command (L-chat-733); a reply that is its
-    own command or ask is routed as one, anything else is the words."""
+    """The reply to a question for a missing part ("What should the note say?", "What is the task?") as the
+    command that carries it (L-chat-733); a reply that is its own command or ask is routed as one, anything
+    else is the words. A task or a reminder often starts with a verb ("write the report"), so only the app's
+    own commands are turned away for those."""
     said = " ".join(question.split())
-    if not said or _ASKING.match(said) or re.match(rf"^(?:{'|'.join(_VERB_KIND)}|show|open|find|delete|pin)\b", said, re.I):
+    own = rf"^(?:{'|'.join(_VERB_KIND)}|show|open|find|delete|pin)\b" if kind == "new" else _OWN_COMMAND
+    if not said or _ASKING.match(said) or _NOT_THE_PART.match(said) or re.match(own, said, re.I):
         return None
     if kind == "reminder":
         return f"remind me {said if re.match(r'to ', said, re.I) else 'to ' + said}"
+    if kind == "task":
+        return f"add a task: {said}"
+    if kind == "goal":
+        return f"new goal {said}"
     return f"note: {said}"
 
 
@@ -298,7 +328,7 @@ def fill_slot(question: str, history: list[dict], notes: list[tuple[int, str]]) 
     kind = pending_kind(history)
     if not kind or open_ended(question) or "?" in question:
         return None
-    if kind in ("new", "reminder"):
+    if kind in _PART_KINDS:
         return _detail_slot(kind, question)
     name = reference(question)
     if not name or len(name.split()) > 8:
@@ -337,6 +367,8 @@ _DETAIL = {
     "append": "Which note, and what should it say? For example: “add buy chalk to the gym note”.",
     "reminder": "What should I remind you about, and when? For example: “remind me to call mum on Friday at 9”.",
     "new": "What should the note say? Start with “note:” and the words, for example “note: buy milk and eggs”.",
+    "task": "What is the task? Say it, for example “buy stamps” or “call Sam on Friday at 9”.",
+    "goal": "What is the goal? Say it, for example “run a marathon”.",
 }
 #: A bare "new note" offers both readings: making one, or the newest ones (INBOX 1532).
 _DETAIL_ASKS = {"new": ("Show my newest notes",)}

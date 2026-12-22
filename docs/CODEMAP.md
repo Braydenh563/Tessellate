@@ -20586,14 +20586,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `answer` | src/tessellate/ai/composer_counter.py:100 |
-| `find` | src/tessellate/ai/composer_counter.py:71 |
+| `answer` | src/tessellate/ai/composer_counter.py:106 |
+| `find` | src/tessellate/ai/composer_counter.py:77 |
 | `key` | src/tessellate/ai/composer_counter.py:38 |
-| `line_for` | src/tessellate/ai/composer_counter.py:79 |
-| `new_content` | src/tessellate/ai/composer_counter.py:83 |
-| `read` | src/tessellate/ai/composer_counter.py:49 |
-| `title_of` | src/tessellate/ai/composer_counter.py:66 |
-| `total` | src/tessellate/ai/composer_counter.py:87 |
+| `line_for` | src/tessellate/ai/composer_counter.py:85 |
+| `new_content` | src/tessellate/ai/composer_counter.py:89 |
+| `read` | src/tessellate/ai/composer_counter.py:52 |
+| `title_of` | src/tessellate/ai/composer_counter.py:72 |
+| `total` | src/tessellate/ai/composer_counter.py:93 |
 
 ### src/tessellate/ai/composer_credit.py (2)
 
@@ -23596,26 +23596,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Option` | src/tessellate/ai/composer_suggest.py:105 |
-| `_app_tool` | src/tessellate/ai/composer_suggest.py:404 |
-| `_bare_kind` | src/tessellate/ai/composer_suggest.py:193 |
-| `_catalogue` | src/tessellate/ai/composer_suggest.py:131 |
-| `_detail_slot` | src/tessellate/ai/composer_suggest.py:270 |
-| `_meaning` | src/tessellate/ai/composer_suggest.py:164 |
-| `_named_slot` | src/tessellate/ai/composer_suggest.py:281 |
-| `_pick` | src/tessellate/ai/composer_suggest.py:312 |
-| `_stem` | src/tessellate/ai/composer_suggest.py:112 |
-| `_the_note` | src/tessellate/ai/composer_suggest.py:358 |
-| `_tokens` | src/tessellate/ai/composer_suggest.py:119 |
-| `_unfilled` | src/tessellate/ai/composer_suggest.py:226 |
-| `_which_reply` | src/tessellate/ai/composer_suggest.py:364 |
-| `closest` | src/tessellate/ai/composer_suggest.py:141 |
-| `fill_slot` | src/tessellate/ai/composer_suggest.py:294 |
-| `open_ended` | src/tessellate/ai/composer_suggest.py:177 |
-| `pending_kind` | src/tessellate/ai/composer_suggest.py:256 |
-| `reference` | src/tessellate/ai/composer_suggest.py:245 |
-| `reply` | src/tessellate/ai/composer_suggest.py:378 |
-| `unknown_action` | src/tessellate/ai/composer_suggest.py:431 |
+| `Option` | src/tessellate/ai/composer_suggest.py:110 |
+| `_app_tool` | src/tessellate/ai/composer_suggest.py:436 |
+| `_bare_kind` | src/tessellate/ai/composer_suggest.py:200 |
+| `_catalogue` | src/tessellate/ai/composer_suggest.py:136 |
+| `_detail_slot` | src/tessellate/ai/composer_suggest.py:293 |
+| `_meaning` | src/tessellate/ai/composer_suggest.py:169 |
+| `_named_slot` | src/tessellate/ai/composer_suggest.py:311 |
+| `_pick` | src/tessellate/ai/composer_suggest.py:342 |
+| `_stem` | src/tessellate/ai/composer_suggest.py:117 |
+| `_the_note` | src/tessellate/ai/composer_suggest.py:390 |
+| `_tokens` | src/tessellate/ai/composer_suggest.py:124 |
+| `_unfilled` | src/tessellate/ai/composer_suggest.py:233 |
+| `_which_reply` | src/tessellate/ai/composer_suggest.py:396 |
+| `closest` | src/tessellate/ai/composer_suggest.py:146 |
+| `fill_slot` | src/tessellate/ai/composer_suggest.py:324 |
+| `open_ended` | src/tessellate/ai/composer_suggest.py:182 |
+| `pending_kind` | src/tessellate/ai/composer_suggest.py:263 |
+| `reference` | src/tessellate/ai/composer_suggest.py:252 |
+| `reply` | src/tessellate/ai/composer_suggest.py:410 |
+| `unknown_action` | src/tessellate/ai/composer_suggest.py:463 |
 
 ### src/tessellate/ai/composer_sum.py (16)
 
@@ -27070,11 +27070,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_cited_titles` | src/tessellate/ai/reading.py:480 |
 | `_day_phrase` | src/tessellate/ai/reading.py:597 |
 | `_follow_made` | src/tessellate/ai/reading.py:652 |
-| `_follow_other` | src/tessellate/ai/reading.py:704 |
+| `_follow_other` | src/tessellate/ai/reading.py:710 |
 | `_follow_place` | src/tessellate/ai/reading.py:457 |
-| `_follow_pronoun` | src/tessellate/ai/reading.py:721 |
+| `_follow_pronoun` | src/tessellate/ai/reading.py:727 |
 | `_follow_referent` | src/tessellate/ai/reading.py:489 |
-| `_follow_same` | src/tessellate/ai/reading.py:730 |
+| `_follow_same` | src/tessellate/ai/reading.py:736 |
 | `_follow_slot` | src/tessellate/ai/reading.py:682 |
 | `_joined` | src/tessellate/ai/reading.py:450 |
 | `_known` | src/tessellate/ai/reading.py:128 |
@@ -27085,7 +27085,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_read_act` | src/tessellate/ai/reading.py:300 |
 | `_read_dated` | src/tessellate/ai/reading.py:286 |
 | `_read_question` | src/tessellate/ai/reading.py:312 |
-| `_redate` | src/tessellate/ai/reading.py:747 |
+| `_redate` | src/tessellate/ai/reading.py:753 |
 | `_reminder_slots` | src/tessellate/ai/reading.py:175 |
 | `_repeat_slots` | src/tessellate/ai/reading.py:186 |
 | `_resolving` | src/tessellate/ai/reading.py:221 |
