@@ -16153,8 +16153,8 @@ input[type="file"]:active::file-selector-button {
    lose their words, so the whole row is one line, down to 360. */
 @container chat-dock (width < 54rem) {
   /* Stop takes Send's place at Send's width, or the row wraps while an answer is written. */
-  .chat-dock-controls .seg .ph-lead,
-  .chat-dock-bar > #chat-stop > .ph-lead {
+  .chat-dock-bar > #chat-stop > .ph-lead,
+  .chat-dock-controls .seg .ph-lead {
     display: none;
   }
   .chat-dock-bar > #chat-stop {

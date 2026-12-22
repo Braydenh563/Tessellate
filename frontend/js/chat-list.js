@@ -236,9 +236,11 @@ loadConversationList.row = function (conversation) {
   meta.className = "conv-meta muted";
   const bits = [relativeTime(conversation.last_at)];
   if (conversation.turns) {
-    bits.push(`${conversation.turns} ${conversation.turns === 1 ? "turn" : "turns"}`);
+    bits.push(`${conversation.turns} ${conversation.turns === 1 ? "exchange" : "exchanges"}`);
   }
-  meta.textContent = bits.join(" · ");
+  meta.textContent = bits[0];
+  //: Its own span: the narrow sidebar of a half-size window drops the count whole ("8 exchang…" at 1024).
+  if (bits[1]) meta.append(Object.assign(document.createElement("span"), { className: "conv-count", textContent: ` · ${bits[1]}` }));
   //: The hover holds the exact time (OPEN #593); the row reads relative.
   meta.title = [parseServerTime(conversation.last_at)?.toLocaleString(undefined, { dateStyle: "full", timeStyle: "short", ...clockOptions() }), ...bits.slice(1), conversation.tokens && `${formatTokens(conversation.tokens)} tokens`].filter(Boolean).join(" · ");
   title.append(name, meta);
@@ -284,8 +286,8 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     }
     if (message.content) handles.timeline.answer(message.content);
   }
-  //: A turn stopped before its first word reloads with the line it had live (L-chat-535).
-  if (message.stopped && !message.content && !message.steps?.length && !message.tools?.length) {
+  //: A turn that ended before its first word says so (L-chat-535), with only its thinking saved too: the fold alone read as an answer still to come.
+  if (!message.content && !message.tools?.length && !message.acts?.length && (message.stopped || message.thinking || message.steps?.length)) {
     handles.bubble.append(Object.assign(document.createElement("div"), { className: "msg-meta", textContent: "Stopped before an answer." }));
   }
   handles.timeline.finalise();
@@ -357,14 +359,6 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     );
   }
   placeAnswerFigures(handles.bubble?.querySelectorAll(".bubble-answer"), message, lastQuestionText);
-  // And the same shape again for the "what to ask next" chips, reported
-  // separately: "suggested repsponse continuation prompts in chat doesnt
-  // persist and disappears once I switch chat sessions or quit the app".
-  // Rendered through the same function the live path uses, so a restored
-  // chip is not a slightly different chip.
-  if (message.followups) {
-    renderFollowups(handles.bubble, message.followups);
-  }
   renderToolConfirm.saved(handles, message);
   //: The chart the answer drew, again (L-chat-380); the live path's own recipe.
   if (message.panels?.length) drawAnswerPanels(handles.timeline.holder, message.panels);
@@ -378,6 +372,12 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
       timeline: handles.timeline,
     });
   }
+  // And the same shape again for the "what to ask next" chips, reported
+  // separately: "suggested repsponse continuation prompts in chat doesnt
+  // persist and disappears once I switch chat sessions or quit the app".
+  // Rendered through the same function the live path uses, so a restored
+  // chip is not a slightly different chip, and under Resume as it is live.
+  if (message.followups) renderFollowups(handles.bubble, message.followups);
   const turnIndex = chatConv.turns.length; // index this pair will occupy
   if (message.edited) handles.bubble.appendChild(editedMarker());
   //: The same list the live stream builds, see `assistantMessageActions`.

@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 0 | 0 | 9 | 3 |
-| chat | 0 | 11 | 1 | 0 | 51 | 12 |
+| chat | 0 | 12 | 1 | 0 | 51 | 13 |
 | whiteboard | 0 | 2 | 0 | 1 | 6 | 2 |
 | documents | 0 | 5 | 0 | 0 | 2 | 5 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
-| ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
+| ui-modernisation | 0 | 2 | 0 | 0 | 26 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 34 | 2 | 6 | 231 | 36 |
+| all | 0 | 36 | 2 | 6 | 231 | 38 |
 
 ## Dispatch
 
@@ -66,6 +66,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-2422** `chat` open, S: Ask cards: Show more on a short card (clamp measured before the thumb moves). From w-askimages 2026-12-21. Evidence: A short Ask record card can still show Show more: noteClampFit measures before the 128px thumb moves into place; measure after the thumb settles.
 - [ ] **L-chat-2423** `chat` open, S: Two more composer tests red at baseline (eye-contact routing, notes-per-category wording) and one venv gap (holidays). From agent: hub-1219 red-test sweep 2026-12-21. Evidence: tests/test_composer_audit_1212_lane_a6.py::test_how_should_i_do_a_skill_reads_the_note_not_help: 'how should I do eye contact' answers the Contacts Help topic; tests/test_composer_classes_1357.py [I-how many notes per category] answers 'Uni the most with 3' without Hobbies and Personal; test_composer_cfix_1031 fails on ModuleNotFoundError holidays (venv lacks it; check pyproject)
 - [ ] **L-chat-2424** `chat` open, M: Composer tests red on the hub head, not caused by the red-test sweep; find each cause (git log -S on the asserted text). From agent: hub-1219 red-test sweep 2026-12-21. Evidence: 10 tests red at baseline: test_composer_cfix_1031 holiday-range, test_composer_followons_l329 checklist item, test_composer_four_1025 why-after-countdown, test_composer_frame_1110 (2), test_composer_goals dashboard widget, test_composer_r2_1107 e26 foreign word, test_composer_voice_turns (2), test_question_noise clarifying question
+- [ ] **L-chat-2425** `chat` open, M: One Tab stop per answer's actions. From chat design pass 2026-12-22. Evidence: frontend/js/answer-kit.js:403; measured at 1440: a thread of 8 answers has 145 Tab stops before the composer, 72 of them in .msg-actions; one roving toolbar per answer (arrow keys) would make it 8
 
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` owner-call, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first.
@@ -84,6 +85,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## mindmap
 
 ## ui-modernisation
+- [ ] **L-ui-modernisation-2862** `ui-modernisation` open, M: A toast covers a chat's title on a short window and Send on a phone. From chat design pass 2026-12-22. Evidence: 844x390: the model notice is 480x150 of a 325px page, over the title and the welcome; at 390 wide it covers Send. The toast is a shared recipe, so proposed and not changed
 
 ## timeline
 

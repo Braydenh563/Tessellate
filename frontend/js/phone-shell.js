@@ -1121,8 +1121,10 @@ function dockChatTools(phone) {
   }
 }
 
+//: A window 520px high or less (a laptop at 200% zoom, a phone on its side) takes the phone's short bar too, beside the
+//: box instead of under it: the thread had 134 of 450px.
 function initPhoneChatRow() {
-  const query = window.matchMedia(PHONE_TABS);
+  const query = window.matchMedia(`${PHONE_TABS}, (max-height: 520px)`);
   dockChatTools(query.matches);
   query.addEventListener("change", (event) => dockChatTools(event.matches));
 }

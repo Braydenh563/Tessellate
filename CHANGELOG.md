@@ -11,7 +11,15 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: an agent answer's steps are one fold that counts them as they run (Finished 3 steps), where a checklist card and a list of the same steps stood one over the other.
 - Chat: a card that asks before it acts is a neutral card whose icon carries the colour; the whole card was amber.
 - Chat: a new chat opens on one heading, a reminder or newest note you can press, and four equal starter cards, where chips of four widths wrapped unevenly.
-- Chat: New chat is a labelled row over the chats list, a chat's row says when and how many turns, and on a phone each row's menu shows (it was invisible).
+- Chat: New chat is a labelled row over the chats list, a chat's row says when and how many exchanges (the header's word), and on a phone each row's menu shows (it was invisible).
+- Chat: on a phone the chats sheet lists every chat it can, with its sort menu and All in Library; it showed one and a half (96px).
+- Chat: a short window (200% zoom, a phone on its side) puts the composer on one line and keeps 195px for the thread, where it had 134px.
+- Chat: on a phone held sideways the chat list keeps its column and the composer stays in view; the list filled the first screen and the chat began below it.
+- Chat: answers fill the column, so tables, cards and the line under them end where your message and the composer do.
+- Chat: an offer that expired is its card and a line saying so, without two buttons that did nothing; Resume and Run it are quiet, so Send is the one filled button.
+- Chat: a reopened answer that ended while thinking says "Stopped before an answer."; on a phone "Stopped" shows under a stopped answer.
+- Chat: on a phone the options sheet lines up its switches and menus, an open chat's name has 48px more, and the writer badge is painted 24px in its 44px press area.
+- Attach: a note's row is its title over its category and date; the title ran on into the note's words.
 - No-model notice: on a phone its Connect button starts under the words; in Chat it is quiet text, so Send stays the one framed action.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).

@@ -969,7 +969,11 @@ details.tool-chip[open] > .tool-chip-body {
   flex-wrap: wrap;
   margin-top: var(--space-3);
 }
+.run-continue > button {
+  border-color: var(--border);
+}
 .run-continue .muted {
+  flex: 1 1 8rem;
   font-size: var(--text-md);
 }
 /* Manual (step-through) mode's pause card. The text input needs its own
@@ -5019,26 +5023,11 @@ button.ghost.danger:hover,
 button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   background: color-mix(in srgb, var(--error) 26%, transparent);
 }
-/* --- the chat sidebar on a phone ---------------------------------------------
-   Measured at 390px: the Chats card took 238px of an 844px screen before
-   the conversation began: a heading, a sort select, an empty-state
-   sentence and a "Browse all" button, for a list that on a phone is one
-   or two rows. Below 600px the card keeps its head row (the title and
-   New) and the list itself; sorting and browsing are the Library's job
-   and are one tap away there. Same shape as the Notes category strip
-   above, which already drops its head row at this width. */
+/* The chat list on a phone is a full-height sheet, so it keeps its head, its sort menu and "All in Library" and
+   scrolls as one. It was cut to three rows (96px of an 844px sheet) from when it was a strip over the thread. */
 @media (max-width: 599.98px) {
   #chat-sidebar {
     --card-pad-y: var(--space-3);
-  }
-  /* The sort and group menu mounts in `.chat-sidebar-view` (chat-order.js). */
-  #chat-sidebar .chat-sidebar-view,
-  #chat-sidebar .conv-browse-all {
-    display: none;
-  }
-  #chat-sidebar #conversation-list {
-    max-height: calc(3 * var(--control-h-lg));
-    overflow-y: auto;
   }
 }
 /* --- the map is the tab, and its controls float over it -----------------------

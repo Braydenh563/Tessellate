@@ -649,7 +649,8 @@ function notePickerShape(source) {
   }
   return {
     nouns: "notes",
-    label: (entry) => noteLabel(entry, 70),
+    //: Its name alone: the first 70 characters ran the title into the body ("Portugal trip, overview Ten days in May").
+    label: (entry) => noteNamePlain(entry.content, 70) || "(empty note)",
     icon: () => "ph:note",
     //: The category is a dot in its own colour and quiet text (the Library
     //: card's shape, INBOX 467), never a filled badge; `paintCategoryDot` is

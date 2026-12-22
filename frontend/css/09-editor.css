@@ -1037,6 +1037,10 @@ sheet-host[hidden] {
   .chat-toolbar #chat-context::before {
     content: none;
   }
+  /* The page's own help is for an empty chat: with one open, the name of the chat has its 48px (142 of 364 before). */
+  #tab-chat:has(#chat-messages > .msg) #chat-help-toggle {
+    display: none;
+  }
   /* The lane the toolbar kept for the sidebar's own toggle: below 600 that
      toggle is not on the page (the opener in the head stands for it), so the
      lane was 42px of nothing before the opener. */
@@ -1227,14 +1231,29 @@ sheet-host[hidden] {
   display: none;
 }
 
-.chat-dock-more-toggles,
-.chat-dock-more-toggles > .chat-tool-group {
-  display: flex;
-  flex-wrap: wrap;
+/* Three switches of one width over two rows of one shape (label, then its menu): they were 84, 79 and 78px wide, and
+   the two menus 164 and 224. */
+.chat-dock-more-toggles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
-  border: 0;
-  padding: 0;
-  margin: 0;
+}
+.chat-dock-more-toggles > .chat-tool-group,
+.chat-dock-more-toggles > .chat-tool-group > .menu-wrap {
+  display: contents;
+}
+.chat-dock-more-toggles button {
+  justify-content: center;
+}
+.chat-dock-more-voice > .chat-voice-slot,
+.chat-dock-more-tools ~ .chat-dock-more-model > .select-shell {
+  flex: 0 1 14rem;
+}
+.chat-dock-more-voice :is(.menu-wrap, .chat-voice-pill) {
+  width: 100%;
+}
+.chat-dock-more-voice .chat-voice-pill {
+  background: var(--input-bg);
 }
 
 @media (max-width: 599.98px) {
@@ -1600,29 +1619,6 @@ sheet-host[hidden] {
   .library-subtabs {
     position: static;
   }
-  /* **And Chat stops being a fixed-height pane** (INBOX 433, zoom.js at 200%,
-     640 by 400). The card is the page's height and the dock alone is taller
-     than what is left, so the message list was squeezed to its 6rem floor
-     with its welcome scrolled under the sticky head and the dock: the "Try
-     asking" chips and Ask Atlas took the keyboard's focus out of sight.
-     Below 420px tall the card flows like any page, the list at its own
-     height and the head scrolling away with it, and the tab scrolls. */
-  #tab-chat,
-  #tab-chat > .layout {
-    display: block;
-  }
-  #chat-main {
-    height: auto;
-  }
-  #tab-chat #chat-messages {
-    flex: none;
-    min-height: 0;
-    max-height: none;
-    overflow-y: visible;
-  }
-  #tab-chat .chat-toolbar {
-    position: static;
-  }
   /* The Timeline's feed keeps its own scroll (it loads more from it), but
      not at the dock's leftovers: at 400% (320 by 256) the dock took 158px of
      a 144px page and the feed got 0px, every row unreachable but by Tab. With
@@ -1642,6 +1638,33 @@ sheet-host[hidden] {
   }
   #graph-minimap {
     display: none;
+  }
+}
+@media (max-width: 819.98px) and (max-height: 420px) {
+  /* **And Chat stops being a fixed-height pane** (INBOX 433, zoom.js at 200%,
+     640 by 400). The card is the page's height and the dock alone is taller
+     than what is left, so the message list was squeezed to its 6rem floor
+     with its welcome scrolled under the sticky head and the dock: the "Try
+     asking" chips and Ask Atlas took the keyboard's focus out of sight.
+     Below 420px tall the card flows like any page, the list at its own
+     height and the head scrolling away with it, and the tab scrolls. From
+     820px wide it stays a pane: the dock is one row there (58px) and the list
+     has its own column, which as a block filled a sideways phone's screen. */
+  #tab-chat,
+  #tab-chat > .layout {
+    display: block;
+  }
+  #chat-main {
+    height: auto;
+  }
+  #tab-chat #chat-messages {
+    flex: none;
+    min-height: 0;
+    max-height: none;
+    overflow-y: visible;
+  }
+  #tab-chat .chat-toolbar {
+    position: static;
   }
 }
 
@@ -1726,6 +1749,4 @@ sheet-host[hidden] {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--divider);
 }

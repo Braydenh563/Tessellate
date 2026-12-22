@@ -3561,6 +3561,9 @@ button.answer-figure-open {
    a second box, and its text started 30px in from the composer under it. The
    question keeps its bubble, so the two voices still differ at a glance. */
 #chat-messages > .msg.assistant {
+  /* The whole column, so its cards end where the question and the composer do (82% stopped 169px short at 1440). */
+  width: 100%;
+  max-width: 100%;
   padding: 0;
   border: 0;
   border-radius: 0;

@@ -300,10 +300,8 @@
         card.setAttribute("aria-label", event.label);
         card.replaceChildren(notice, ...(itemList ? [itemList] : []), row);
       } else line(`ph:warning ${event.label}`, notice, ...(itemList ? [itemList] : []), row);
-      if (event.state === "expired") {
-        for (const button of row.querySelectorAll("button")) button.disabled = true;
-        return void holder.appendChild(card);
-      }
+      //: Its notice says to ask again; two dead buttons said it could still be pressed.
+      if (event.state === "expired") return void (row.remove(), holder.appendChild(card));
       //: Open until Confirm settles it (`done` clears this) or Cancel replaces the card; the page tells the server (`chatHistoryToSend`).
       card.dataset.pendingAct = card.dataset.askedAct = event.label || "";
       card.consentId = event.consent_id || ""; // the server holds what a typed yes runs (`chatHistoryToSend`)

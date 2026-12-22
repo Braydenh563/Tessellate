@@ -324,10 +324,11 @@ function fitChatEmpty() {
   //: at 534 to 578 past the pane edge 532 and the dock top 540). The first stays. Layout offsets, not rects: the
   //: starters slide in with a transform and a rect read mid-slide hid one too many.
   //: The offer under them ("What can you change?") goes first, whole: on a phone its top edge showed over the dock.
-  const chips = [...empty.querySelectorAll("#chat-suggest > .chip-interactive, :scope > .help-atlas")];
+  //: The fact over them went last of all but whole too: a 134px pane (200% zoom) cut it through its words.
+  const chips = [...empty.querySelectorAll(":scope > .chat-empty-fact, #chat-suggest > .chip-interactive, :scope > .help-atlas")];
   const top = (el) => (el ? el.offsetTop + top(el.offsetParent) : 0);
   for (const chip of chips) chip.classList.remove("hidden");
-  for (let i = chips.length - 1; i > 0 && top(chips[i]) - top(pane) + chips[i].offsetHeight > room; i--) chips[i].classList.add("hidden");
+  for (let i = chips.length - 1; (i > 0 || chips[i]?.matches(".chat-empty-fact")) && top(chips[i]) - top(pane) + chips[i].offsetHeight > room; i--) chips[i].classList.add("hidden");
 }
 
 //: `ring-held` holds `.chat-dock:focus-within`'s accent ring off while the
