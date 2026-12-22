@@ -15,7 +15,7 @@ def test_select_all_fires_a_change_the_grid_hears() -> None:
     """The All view's cards are wired on the grid, so the tick's event must bubble."""
     source = (JS_DIR / "library-selectbars.js").read_text(encoding="utf-8")
     handler = source[source.index('closest?.("button[data-select-all-for]")') :]
-    handler = handler[: handler.index("\n});")]
+    handler = handler[: handler.index("\n  });")]  # the click handler itself
     assert 'new Event("change", { bubbles: true })' in handler
 
 

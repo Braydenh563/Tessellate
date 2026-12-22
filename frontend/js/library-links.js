@@ -712,7 +712,7 @@
     newFolder, readingFind: buildReadingFind, scopeBar, wireChip, wireRow, withLook,
   };
 
-  onDomReady(() => {
+  onDomReady(() => onSurface("library", () => {
     $("bookmark-view")?.addEventListener("click", (event) => {
       const button = event.target.closest("[data-view]");
       if (!button) return;
@@ -720,5 +720,5 @@
       applyView();
     });
     applyView();
-  });
+  }));
 })();

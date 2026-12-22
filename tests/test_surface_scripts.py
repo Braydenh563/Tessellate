@@ -229,6 +229,7 @@ def test_idle_warming_parses_one_surface_per_slot_and_the_build_then_parses_noth
         SURFACES.firstPress.length = 0;  // the first-press bundles take the next slots through ensureModule, not a parse
         run();
         const afterThree = parses;
+        run();  // the parsed Library goes in as Notes did: its scripts built it in one task as they arrived
         run();
         const idle = timers.length;
         surfaceBuild("notes");
@@ -244,7 +245,7 @@ def test_idle_warming_parses_one_surface_per_slot_and_the_build_then_parses_noth
     assert r["idleList"] == ["board", "documents"], "the warmed flag is its own field: the idle-park list stays a list (map-budgets iterates it)"
     assert r["parses"] == 2, "the nested board is already parsed with the library, and the build reuses the warm parse"
     assert r["idle"] == 0, "nothing left to warm: the chain stops"
-    assert r["log"] == ["stamp notes", "help notes"]
+    assert r["log"] == ["stamp notes", "help notes", "stamp library", "help library"], "each page once, the press adds nothing"
 
 
 @needs_node

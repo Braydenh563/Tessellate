@@ -761,7 +761,8 @@ async function bulkDeleteLibraryLinks() {
 }
 
 //: Contacts (L-general-747): the list's shape shows with the press, then `renderContacts` (a stand-in until its bundle is here).
-onDomReady(() => {
+//: On the page being built, never as the bundle arrives: a `$` here built all of it in the warm-up task (94 ms at 4x).
+onDomReady(() => onSurface("library", () => {
   $("library-subtab-contacts")?.addEventListener("click", () => (showSkeletons($("contacts-list"), 3, "li"), renderContacts()));
   $("contacts-search")?.addEventListener("input", debounced(() => renderContacts()));
-});
+}));

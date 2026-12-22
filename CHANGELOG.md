@@ -17,6 +17,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Library: its page is built ahead in small idle pieces, like the other tabs, and no longer in one go as its scripts arrive, which was while you typed in Chat (at 4x CPU: 118 to 47 ms, and a first visit from the Dashboard 216 to 184).
 - Dashboard art: a load lays the sky out once, at the card's own width; the first was drawn at a guessed width nobody saw, and a resize painted it twice (at 4x CPU: 358 to 306 ms a load).
 - Back to top: the arrow comes again after a visit to Settings. The closed window's buttons, still laid out but unseen, kept it away at 390 and 1024 px wide, and all 400 were measured on every scroll (at 4x CPU: 11 to 0 ms a scroll, and 40 to 11 when it rests).
 - Settings: five minutes after it closes its pages are put away one at a time, so the page you are on never waits for them (one 66 ms timer to none over 50, at 4x CPU).

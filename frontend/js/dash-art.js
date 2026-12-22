@@ -638,7 +638,7 @@
         if (fade && !settled) artOver(ctx, fade.snap, 1 - Math.min(1, (now - fade.start) / ART_FADE_MS), width, height);
       };
       const drift = () => artDriftAt(p.rested, clock);
-      const paint = () => scene(drift());
+      const paint = () => width && scene(drift());
 
       //: The still path's change of picture: the old one fades off the new one.
       const crossFade = () => {
@@ -699,20 +699,17 @@
       p.setup = () => {
         width = view ? view.width : artLastWidth;
         p.createCanvas(width || 300, height);
-        //: The first sky waits for the observer's width, a frame on: built at a guess too, it was drawn twice a load
-        //: and the first never seen (119 ms at 4x CPU).
-        if (width) {
-          particles = arrange();
-          camera.look(looked, clusters, [width, height], true);
-        }
         //: **Thirty frames a second, for a drift that takes twenty seconds to
         //: go round.** A star moves about a fiftieth of a pixel between frames at sixty,
         //: which nobody can see and everybody's battery pays for. Halving is safe
         //: because `scene` runs off the clock below, not a frame count.
         p.frameRate(ART_FRAME_RATE);
-        if (width) paint();
-        if (!view && width) artLegend(holder.parentElement, clusters);
         if (artHoldsStill()) rest(); // one still frame: no animation for reduced-motion users
+        if (!width) return; // the observer's width is a frame on: a sky at a guess was drawn and never seen (119 ms at 4x)
+        particles = arrange();
+        camera.look(looked, clusters, [width, height], true);
+        paint();
+        if (!view) artLegend(holder.parentElement, clusters);
       };
       //: Resting stops the loop and the drift clock with it (`artClock.skip`): the stars go on from
       //: where they stood. `p.rested` is the moment it began, 0 while it draws.
@@ -737,7 +734,6 @@
           p.noLoop();
           return;
         }
-        if (!width) return;
         //: Nothing is drawn behind a modal (INBOX 1620 f); attention ends the rest.
         if (artShouldRest(!glide && !fade && !camera.moving && !view?.tick(), attendUntil, holder)) {
           rest();
