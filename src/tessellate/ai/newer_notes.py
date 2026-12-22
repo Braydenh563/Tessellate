@@ -197,6 +197,16 @@ def _blocks(text: str) -> list[tuple[bool, str]]:
     return out
 
 
+def _whole_blocks(text: str) -> list[tuple[bool, str]]:
+    """The paragraphs of what is read of a note, less the one the cut runs through."""
+    blocks = _blocks(text[:NOTE_CHARS])
+    return blocks[:-1] if len(text) > NOTE_CHARS else blocks
+
+
+def _is_aside(text: str, page: str) -> bool:
+    return any(m.casefold() not in page for m in _ASIDE.findall(text))
+
+
 def _quote(blocks: list[tuple[bool, str]], wanted: set[str], phrase: str) -> str:
     """The paragraph that names the page or carries most of what is shared; the body before a heading. Whole or not
     at all: a cut could drop the "not"."""
@@ -308,11 +318,8 @@ def find(title: str, content: str, notes: Sequence[Note], meaning: Meaning | Non
     offers: list[Offer] = []
     for note in notes:
         text = note.text[:NOTE_CHARS]
-        if any(m.casefold() not in page for m in _ASIDE.findall(text)):
+        if _is_aside(text, page):
             continue
-        blocks = _blocks(text)
-        if len(note.text) > NOTE_CHARS:
-            blocks = blocks[:-1]  # the one the cut runs through
         words = _own_words(text, mentioned)
         found = _evidence(note.id, text, title, sections, lines, meaning, not anchors.isdisjoint(words))
         if found is None:
@@ -320,7 +327,7 @@ def find(title: str, content: str, notes: Sequence[Note], meaning: Meaning | Non
         score, section, nth, phrase = found
         shared = sorted((s for s in words if s in mentioned), key=lambda s: (s not in anchors, s))
         link = _link_name(note.text)
-        quote = _quote(blocks, set(shared), phrase)
+        quote = _quote(_whole_blocks(note.text), set(shared), phrase)
         if not quote or (link and link.casefold() in linked) or _flat(quote) in page:
             continue
         offers.append(
