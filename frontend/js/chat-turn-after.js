@@ -35,13 +35,42 @@
   }
   Kit.followupsInHand = followupsInHand;
 
+  //: A row made as the message went out is named once there is an answer to go by, unless it was renamed meanwhile.
+  function newChatNeedsName(t, saved) {
+    const due = Boolean(t.madeTitle && t.answerRaw && saved.title === t.madeTitle);
+    t.madeTitle = null;
+    return due;
+  }
+
+  //: The chat was deleted meanwhile, or the answer saved as the page went.
+  const savedElsewhere = (t) => t.convRef.gone || (chatQueue.leaving && t.left);
+
+  //: **A page left mid-answer** (a reload, a close, a phone putting it away) keeps the words that had come. Asked at
+  //: `beforeunload`, not only `pagehide`: the browser cuts the stream between the two, and the save its error made was
+  //: cut off with the page. Staying, the answer goes on and its finished turn replaces this one.
+  const keepLiveAnswers = () => {
+    for (const { turn } of chatQueue.live.values()) if (turn && !turn.checkpointInFlight) {
+      turn.leaving = true;
+      Kit.chatSendTurn.stage.checkpointTurn(turn);
+      turn.leaving = false;
+    }
+  };
+  addEventListener("beforeunload", () => {
+    chatQueue.leaving = true;
+    keepLiveAnswers();
+    setTimeout(() => (chatQueue.leaving = false), 2000); // timers stand still while the browser asks
+  });
+  addEventListener("pagehide", keepLiveAnswers);
+  document.addEventListener("visibilitychange", () => document.hidden && keepLiveAnswers());
+
   // The stages after the stream: failure, teardown, painting, saving and the checkpoint.
   Object.assign(Kit.chatSendTurn.stage, {
     // The stream threw: a Stop is quiet, anything else is marked on the timeline and the status line.
     fail(t, error) {
       const { status, timeline, viewing } = t;
-      if (error.name === "AbortError") {
+      if (error.name === "AbortError" || chatQueue.leaving) {
         t.stopped = true;
+        if (chatQueue.leaving) chatQueue.held = true; // as Stop: the next waiting message is not sent by a page that is going
         if (viewing()) status.textContent = "Stopped.";
       } else {
         // The timeline is this turn's own, detached or not, so it is always
@@ -440,7 +469,14 @@
       // still on its way is let land first, so this sees its id and replaces its
       // row rather than racing it to create a second conversation.
       if (t.checkpointRun) await t.checkpointRun;
-      if (convRef.gone) return; // the chat was deleted meanwhile
+      if (savedElsewhere(t)) return;
+      const nameChat = (id) =>
+        apiJson(`/conversations/${id}/retitle`, { method: "POST", silent: true })
+          .then((named) => {
+            if (chatConv.id === id) $("chat-title").textContent = named.title;
+            loadConversationList();
+          })
+          .catch(() => {});
       try {
         const payload = Kit.chatTurnPayload(t, turnRecord);
         if (convRef.private) {
@@ -461,12 +497,7 @@
           // Let the AI name the thread once there's something to name. Silent
           // best-effort: the question-derived title stays if the model can't.
           if (!namedByHand) {
-            apiJson(`/conversations/${created.id}/retitle`, { method: "POST", silent: true })
-              .then((named) => {
-                if (chatConv.id === created.id) $("chat-title").textContent = named.title;
-                loadConversationList();
-              })
-              .catch(() => {});
+            nameChat(created.id);
           }
         } else if (opts.replaceLast || t.checkpointed) {
           // `checkpointed` matters as much as `replaceLast` here: a long agent
@@ -478,6 +509,7 @@
             body: JSON.stringify(payload),
           });
           if (viewing()) renderChatUsage(saved.tokens);
+          if (newChatNeedsName(t, saved)) nameChat(convRef.id);
         } else {
           const saved = await apiJson(`/conversations/${convRef.id}/turns`, {
             method: "POST",
@@ -519,6 +551,8 @@
       t.checkpointRun = Kit.chatSendTurn.stage.writeCheckpoint(t);
       return t.checkpointRun;
     },
+    //: `t.leaving`: the page is going. What had arrived is saved as a stopped answer, so it comes back with Continue; if
+    //: the page lives on, the finished turn replaces it.
     async writeCheckpoint(t) {
       const { question, opts, timeline, toolEvents, sentImages, sentDocuments, sentFiles, sentMediaFiles, sentAttachments, sentBoards, followupOf, sentPersona, convRef, viewing } = t;
       try {
@@ -546,28 +580,36 @@
           followup_of: followupOf,
           persona: savedPersona(sentPersona),
         };
+        const send = { silent: true };
+        if (t.leaving) {
+          t.left = true;
+          Object.assign(partial, { stopped: true, used_tools: t.effectiveUseTools });
+          partial.resume = { stopped: true, stoppedAtStep: null, hasTools: toolEvents.length, cutWords: Boolean(partial.answer), useTools: t.effectiveUseTools };
+          //: A request that outlives its page may carry 64 KB at most; a longer one is sent plainly and may still land.
+          send.keepalive = new Blob([JSON.stringify(partial)]).size < 60000;
+        }
         if (convRef.id === null) {
           const created = await apiJson("/conversations", {
             method: "POST",
             body: JSON.stringify(partial),
-            silent: true,
+            ...send,
           });
           convRef.id = created.id;
           if (chatQueue.live.has(convRef)) chatQueue.live.get(convRef).title = created.title; // the notice names it, not "New chat"
           if (viewing()) chatAddressFor(created), ($("chat-title").textContent = created.title);
-          applyPendingChatTitle(created.id, viewing());
+          if (!applyPendingChatTitle(created.id, viewing())) t.madeTitle = created.title; // for `newChatNeedsName`
           loadConversationList();
         } else if (t.checkpointed || opts.replaceLast) {
           await apiJson(`/conversations/${convRef.id}/turns/last`, {
             method: "PUT",
             body: JSON.stringify(partial),
-            silent: true,
+            ...send,
           });
         } else {
           await apiJson(`/conversations/${convRef.id}/turns`, {
             method: "POST",
             body: JSON.stringify(partial),
-            silent: true,
+            ...send,
           });
         }
         t.checkpointed = true;

@@ -518,7 +518,8 @@ onSurface("chat", () => {
   autoGrow(box);
   addEventListener("pagehide", () => {
     try {
-      if (box.value.trim() && !chatConv.private) sessionStorage.setItem(key, box.value);
+      const words = [...(chatQueue.items || []), box.value].filter((said) => said.trim()).join("\n\n"); // the waiting messages first
+      if (words && !chatConv.private) sessionStorage.setItem(key, words);
     } catch {}
   });
 });

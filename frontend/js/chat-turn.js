@@ -335,6 +335,7 @@
       t.checkpointRun = null;
 
       Object.assign(t, { keepCard(card, mark = card) { mark.act_slot = (t.actCards ||= []).length; t.actCards.push(card); }, userBubble, followupOf, sentPersona, bubble, stepsHolder, recordsHolder, groundingHolder, timeline, paintHooks, pending, pendingLine, startedAt, toolEvents, touchedItems, controller, convRef, viewing, clearPending, placeLiveCitations });
+      chatStreaming.turn = t; // for `keepLiveAnswers`
       //: **A new chat gets its row at send time, not at the first agent round.**
       //: A plain answer has no round boundary, so a chat started with one had no
       //: row, and so no entry in the list, until the reply finished: start a new
