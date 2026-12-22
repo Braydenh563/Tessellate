@@ -85,13 +85,17 @@ def test_a_very_long_paragraph_is_parsed_inline_only_at_its_start():
     """A 90,000-character paragraph was re-parsed inline whole on every key (33 long tasks in
     31 keys at 4x); past 10,000 characters its text is plain, and short paragraphs are untouched."""
     load = frontend_text("documents-cm-load.js")
-    start = load.index("extensions: [{ parseInline:")
+    start = load.index("extensions: [{ remove:")
+    #: The list names the shortcode parser (audit b2), so it comes with it.
+    short = load.index("const docCmShortcode = ")
+    shortcode = load[short : load.index("\n  };\n", short) + 5]
     ext = load[start + len("extensions: ") : load.index("\n", start)].rstrip().rstrip(",")
     vendor = json.dumps(str(FRONTEND_DIR / "vendor/codemirror/codemirror.min.js"))
     body = f"""
 const src = require("fs").readFileSync({vendor}, "utf8");
 global.window = global; global.self = global;
 const CM = new Function(src + ";return CM6;")();
+{shortcode}
 const lang = CM.markdown.markdown({{ base: CM.markdown.markdownLanguage, extensions: {ext} }}).language;
 const strong = (t) => {{ let n = 0; lang.parser.parse(t).iterate({{ enter: (x) => {{ if (x.name === "StrongEmphasis") n++; }} }}); return n; }};
 console.log(JSON.stringify([strong("a **bold** word\\n\\nand **two** here"), strong("**early** " + "word ".repeat(4000) + "**late** end")]));

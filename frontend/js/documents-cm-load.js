@@ -158,6 +158,17 @@
       docCmSyncLanguage();
     },
   };
+  //: A shortcode has a letter (or +1, -1) and starts a word: the parser's own rule coloured the ":30:" of
+  //: "10:30:15" and half of a ratio as an emoji (audit b2).
+  const docCmShortcode = {
+    name: "Shortcode",
+    parse(cx, next, pos) {
+      if (next !== 58 || /[\w:]/.test(cx.slice(pos - 1, pos))) return -1;
+      const match = /^:(?:[+-]1|[\w+-]*[a-z][\w+-]*):/i.exec(cx.slice(pos, pos + 64));
+      return match ? cx.addElement(cx.elt("Emoji", pos, pos + match[0].length)) : -1;
+    },
+  };
+
   //: The vendored modes, by the extension `GET /documents/file-types` uses.
   //: Anything not here is plain text, which is the honest answer: several of
   //: the file types this editor opens (csv) have no mode, and a wrong
@@ -214,7 +225,7 @@
       case "md": return CM.markdown.markdown({
         base: CM.markdown.markdownLanguage,
         codeLanguages: (info) => docPairInput.fenceLanguage(CM, info),
-        extensions: [{ parseInline: [{ name: "LongParagraphTail", before: "Escape", parse: (cx, next, pos) => (pos - cx.offset >= 10000 ? cx.end : -1) }] }],
+        extensions: [{ remove: ["Emoji"], parseInline: [docCmShortcode] }, { parseInline: [{ name: "LongParagraphTail", before: "Escape", parse: (cx, next, pos) => (pos - cx.offset >= 10000 ? cx.end : -1) }] }],
       });
       //: `jsx: true` because a React file is a `.js` file as often as not,
       //: and without it every `<div>` in one was an error node, underlined as
