@@ -22,6 +22,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.core.listing import listed
 from tessellate.ai import follow_dates, task_acts
 
 #: The reading of a turn: what to say instead of the question, and/or what to ask.
@@ -90,7 +91,7 @@ _NOT_AN_ITEM = re.compile(r"\b(?:notes?|tags?|categor(?:y|ies)|documents?|boards
 
 def _named(items: list[str]) -> str:
     quoted = [f"“{i}”" for i in items[:6]]
-    return quoted[0] if len(quoted) == 1 else ", ".join(quoted[:-1]) + " or " + quoted[-1]
+    return listed(quoted, "or")
 
 
 def _which(items: list[str], lead: str) -> str:

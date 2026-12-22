@@ -15,10 +15,10 @@ from __future__ import annotations
 
 import logging
 import threading
-from datetime import timedelta, timezone
+from datetime import timedelta
 
 from tessellate.ai import janitor, lexical_filing
-from tessellate.core import database_base, deps, jobs
+from tessellate.core import clock, database_base, deps, jobs
 from tessellate.core.database import Entry, impersonate_workspace
 from tessellate.entry import manager, manager_text
 from tessellate.entry.filing_late import LateFiling
@@ -57,8 +57,7 @@ def _waiting() -> list[tuple[str, int]]:
 
 def _age(entry) -> timedelta:  # noqa: ANN001
     made = entry.created_at
-    if made.tzinfo is None:
-        made = made.replace(tzinfo=timezone.utc)
+    made = clock.aware_utc(made)
     return database_base.utcnow() - made
 
 

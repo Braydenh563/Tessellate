@@ -45,7 +45,6 @@ from tessellate.ai.recognise_windows import (
     _DATE_ORDER,
     _DAY_MONTH,
     _HEMISPHERE,
-    _ISO_DATE,
     _MONTHS,
     _MONTH_DAY,
     _MONTH_RE,
@@ -54,7 +53,6 @@ from tessellate.ai.recognise_windows import (
     _PARTS,
     _SEASON_START,
     _WEEKDAY,
-    _WEEKDAYS,
     _YEAR_AFTER_MONTH,
     _amount,
     _in_locale,
@@ -94,6 +92,7 @@ from tessellate.ai.recognise_windows import (
     without_ahead_words,
     without_windows,
 )
+from tessellate.core.calendar_words import ISO_DATE, MONTHS, MONTH_ALT_LOWER, ORDINALS, WEEKDAYS, WEEKDAY_ALT, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS, day_said
 
 #: Re-exported for callers that read these as `recognise.NAME`.
 __all__ = [
@@ -273,8 +272,8 @@ def asks_computed(question: str) -> bool:
 _ASKS_TIME = lazy_compile(
     r"\b(?:when|what time|dates?|dated|days?|weeks?|weekend|months?|years?|yesterday|today|tonight|tomorrow|"
     r"recent(?:ly)?|latest|newest|oldest|earliest|last|first|since|ago|before|after|until|timeline|history|"
-    r"how long|how often|going|progress\w*|improv\w*|chang\w*|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|"
-    r"april|may|june|july|august|september|october|november|december|\d{1,2}(?:st|nd|rd|th)?)\b", re.I)
+    r"how long|how often|going|progress\w*|improv\w*|chang\w*|" + WEEKDAY_ALT_LOWER + "|" + MONTH_ALT_LOWER +
+    r"|\d{1,2}(?:st|nd|rd|th)?)\b", re.I)
 
 
 def asks_time(question: str) -> bool:
@@ -314,7 +313,7 @@ def leap_year_asked(question: str) -> str | None:
     return found["y"] if found else None
 
 
-_WD_WORD = "|".join(sorted(_WEEKDAYS, key=len, reverse=True))
+_WD_WORD = "|".join(sorted(WEEKDAY_NUMBERS, key=len, reverse=True))
 _MO_WORD = "|".join(sorted(_MONTHS, key=len, reverse=True))
 _WD_PREFIX = rf"(?:\b({_WD_WORD})\.?,?\s+)?"
 _YEAR_SUFFIX = r"(?:,?\s+((?:19|20)\d\d)\b)?"
@@ -346,7 +345,7 @@ def date_mentions(text: str) -> list[DateMention]:
     def add(year: str | None, month: int | None, day: str, weekday: str | None) -> None:
         number = int(day)
         if 1 <= number <= 31:
-            found.append((int(year) if year else None, month, number, _WEEKDAYS[weekday] if weekday else None))
+            found.append((int(year) if year else None, month, number, WEEKDAY_NUMBERS[weekday] if weekday else None))
 
     for m in _MENTION_ISO.finditer(low):
         if 1 <= int(m[3]) <= 12 and 1 <= int(m[4]) <= 31:
@@ -392,7 +391,7 @@ def days_named(text: str, now: datetime) -> set[date]:
             days.add(named)
     days.update(today + timedelta(days=offset) for word, offset in _RELATIVE_DAYS if word in low)
     for word in set(re.findall(rf"\b(?:{_WD_WORD})\b", low)):
-        ahead = (_WEEKDAYS[word] - today.weekday()) % 7
+        ahead = (WEEKDAY_NUMBERS[word] - today.weekday()) % 7
         days.update((today + timedelta(days=ahead), today + timedelta(days=ahead - 7)))
     return days
 
@@ -408,7 +407,7 @@ def iso_figures(text: str) -> list[str]:
 
 
 def _iso(text: str, now: datetime) -> datetime | None:
-    if _ISO_DATE.fullmatch(text):
+    if ISO_DATE.fullmatch(text):
         return None  # a date alone is a day, read by `_day` with its 9:00
     try:
         parsed = datetime.fromisoformat(text.strip().upper().replace("Z", "+00:00"))
@@ -447,7 +446,7 @@ def _day(text: str, now: datetime) -> tuple[date | None, str]:
             return today + timedelta(days=offset), text
     if re.search(r"\bnext week\b", text):
         return today + timedelta(days=7 - today.weekday()), text
-    found = _ISO_DATE.search(text)
+    found = ISO_DATE.search(text)
     if found:
         try:
             return date(*(int(g) for g in found.groups())), text.replace(found.group(0), " ")
@@ -457,7 +456,7 @@ def _day(text: str, now: datetime) -> tuple[date | None, str]:
         return named
     found = _WEEKDAY.search(text)
     if found:
-        target = _WEEKDAYS[found.group(2)]
+        target = WEEKDAY_NUMBERS[found.group(2)]
         if found.group(1) == "next":
             return today + timedelta(days=7 - today.weekday() + target), text
         return today + timedelta(days=(target - today.weekday()) % 7), text
@@ -542,7 +541,7 @@ def _weeks_on_day(found: re.Match, today: date) -> date | None:
     if amount is None:
         return None
     weeks = amount * (2 if found["f"] or found["u"].startswith("f") else 1)
-    return today - timedelta(days=today.weekday()) + timedelta(weeks=weeks, days=_WEEKDAYS[found["d"]])
+    return today - timedelta(days=today.weekday()) + timedelta(weeks=weeks, days=WEEKDAY_NUMBERS[found["d"]])
 
 
 def _weeks_on_cands(low: str, now: datetime) -> list[tuple]:
@@ -760,11 +759,6 @@ def part_of_day(text: str) -> str | None:
 
 # --- the recogniser: every span a text reads as ----------------------------------------
 
-_WEEKDAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-_MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
-                "October", "November", "December")
-_ORDINAL_WORDS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7,
-                  "eighth": 8, "ninth": 9, "tenth": 10}
 #: Locales that write the month first ("2/11" is 11 February in them).
 _MONTH_FIRST = ("en-us", "en_us", "us", "en-ph", "en-ca")
 _FAHRENHEIT = ("en-us", "en_us", "us")
@@ -814,7 +808,7 @@ def _lower(text: str) -> str:
 
 
 def _day_words(day: date) -> str:
-    return f"{_WEEKDAY_NAMES[day.weekday()]} {day.day} {_MONTH_NAMES[day.month - 1]} {day.year}"
+    return f"{WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]} {day.year}"
 
 
 def _clock_words(at: time) -> str:
@@ -851,7 +845,7 @@ _PRIORITY_OF = {"email": 0, "url": 0, "phone": 0, "recurrence": 1, "alert": 1, "
                 "money": 6, "temperature": 7, "quantity": 8, "duration": 9, "count": 13, "tag": 10, "person": 10, "place": 10,
                 "ordinal": 11, "number": 12}
 
-_NUMBER = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
+NUMBER = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
 _COMPILED: dict[str, object] = {}
 
 
@@ -917,7 +911,7 @@ _SOURCES: dict[str, object] = {
     ),
     "weeks_on": lambda: (
         r"\bin (?:(?P<f>a fortnight)|(?P<n>\d{1,2}|an?|one|two|three|four|five|six|seven|eight|nine|ten|twelve) "
-        r"(?P<u>weeks?|fortnights?)),? (?:on )?(?P<d>" + "|".join(sorted(_WEEKDAYS, key=len, reverse=True)) + r")\b"
+        r"(?P<u>weeks?|fortnights?)),? (?:on )?(?P<d>" + "|".join(sorted(WEEKDAY_NUMBERS, key=len, reverse=True)) + r")\b"
     ),
     "time_range": r"\b(?:from\s)?(\d{1,2})(?::(\d{2}))?\s?(am|pm)?\s?(?:-|–|to|until|till)\s?(\d{1,2})(?::(\d{2}))?\s?(am|pm)\b",
     "date_range": r"\b(?:from|between)\s",
@@ -930,25 +924,24 @@ _SOURCES: dict[str, object] = {
         rf"({_COUNT_WORDS}|half an) (seconds?|minutes?|hours?|days?|weeks?|fortnights?|months?|years?))\b(?! ago| before| after)"
     ),
     "hm": r"\b(\d{1,2})h(\d{2})\b",
-    "money_pre": r"(?<![\w])([$€£¥])\s?(" + _NUMBER + r")(\s?(?:k|m|bn)\b)?",
-    "money_code": lambda: r"\b(usd|eur|gbp|jpy|aud|cad|nzd|chf|cny|inr|sek|nok|dkk|sgd|hkd|mxn|brl|zar|krw|pln)\s?(" + _NUMBER + r")\b",
-    "money_post": lambda: r"(?<![\w.,])(" + _NUMBER + r")\s?(" + _money_names() + r")\b",
-    "quantity": lambda: r"(?<![\w.,])(" + _NUMBER + r")(\s?)(" + _unit_names() + r")(?![\w/²³])",
+    "money_pre": r"(?<![\w])([$€£¥])\s?(" + NUMBER + r")(\s?(?:k|m|bn)\b)?",
+    "money_code": lambda: r"\b(usd|eur|gbp|jpy|aud|cad|nzd|chf|cny|inr|sek|nok|dkk|sgd|hkd|mxn|brl|zar|krw|pln)\s?(" + NUMBER + r")\b",
+    "money_post": lambda: r"(?<![\w.,])(" + NUMBER + r")\s?(" + _money_names() + r")\b",
+    "quantity": lambda: r"(?<![\w.,])(" + NUMBER + r")(\s?)(" + _unit_names() + r")(?![\w/²³])",
     #: A counted thing: a number, the plural noun after it, and "of" what ("3 loaves of sourdough").
     "count": lambda: (
         r"\b(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|" + "|".join(sorted(COUNT_NUMBER_WORDS, key=len, reverse=True))
         + r")\s*(%|[a-z]+)\b(?:\s+of\s+([a-z]+(?:\s[a-z]+)?))?"
     ),
-    "degrees": r"(?<![\w.,])(" + _NUMBER + r")\s?(?:degrees|deg|°)(?![\w])(?!\s?(?:c|f|celsius|fahrenheit)\b)",
-    "number": r"(?<![\w.,/:])(" + _NUMBER + r")(?![\w%°]|[.,/:]\d)",
+    "degrees": r"(?<![\w.,])(" + NUMBER + r")\s?(?:degrees|deg|°)(?![\w])(?!\s?(?:c|f|celsius|fahrenheit)\b)",
+    "number": r"(?<![\w.,/:])(" + NUMBER + r")(?![\w%°]|[.,/:]\d)",
     "ordinal": r"\b(\d{1,3})(st|nd|rd|th)\b",
-    "ordinal_word": r"\b(?:the|my|our|their|his|her|its|your)\s(" + "|".join(_ORDINAL_WORDS) + r")\b",
+    "ordinal_word": r"\b(?:the|my|our|their|his|her|its|your)\s(" + "|".join(ORDINALS) + r")\b",
 }
 
 _NAME_STOP = frozenset(
     {"The", "A", "An", "My", "Our", "Your", "I", "Me", "Him", "Her", "Them", "Us", "It", "This", "That", "Today",
-     "Tomorrow", "Tonight", "Noon", "Midnight", "Midday", "Christmas", "Easter", "Monday", "Tuesday", "Wednesday",
-     "Thursday", "Friday", "Saturday", "Sunday", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", *_MONTH_NAMES,
+     "Tomorrow", "Tonight", "Noon", "Midnight", "Midday", "Christmas", "Easter", *WEEKDAYS, "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", *MONTHS,
      "Jan", "Feb", "Mar", "Apr", "Jun", "Jul", "Aug", "Sep", "Sept", "Oct", "Nov", "Dec"}
 )
 
@@ -1058,9 +1051,7 @@ def spell_numeric_days(text: str, today: date, locale: str | None, tense: str | 
         #: Only after a word that puts a day there ("on 3/4", "by 12/11"): "what is 1/2 of 10" is a fraction.
         if not _DAY_PREP.search(low[:start]):
             continue
-        day = readings[0][0]
-        said = f"{day.day} {day:%B}" + (f" {day.year}" if day.year != today.year else "")
-        out += [text[last:start], said]
+        out += [text[last:start], day_said(readings[0][0], today)]
         last = end
     return "".join([*out, text[last:]]) if out else text
 
@@ -1496,7 +1487,7 @@ def _name_cands(raw: str, kind: str) -> list[tuple]:
 def _number_cands(low: str) -> list[tuple]:
     out = [(f.start(), f.end(), "number", _figure(f.group(1)), "", 0) for f in _rx("number").finditer(low)]
     out.extend((f.start(), f.end(), "ordinal", int(f.group(1)), "", 0) for f in _rx("ordinal").finditer(low))
-    out.extend((f.start(1), f.end(1), "ordinal", _ORDINAL_WORDS[f.group(1)], "", 0) for f in _rx("ordinal_word").finditer(low))
+    out.extend((f.start(1), f.end(1), "ordinal", ORDINALS[f.group(1)], "", 0) for f in _rx("ordinal_word").finditer(low))
     return out
 
 
@@ -1745,7 +1736,7 @@ def _recognise(
 #: A day named in a dated note is that week's, not this one's (the owner,
 #: 2026-10-26: "it was due that friday, not this friday").
 _DAY_SHIFT = (
-    (lazy_compile(r"\b(?:on |this )?(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b"), r"that \1"),
+    (lazy_compile(r"\b(?:on |this )?(" + WEEKDAY_ALT + r")\b"), r"that \1"),
     (lazy_compile(r"\btonight\b"), "that night"), (lazy_compile(r"\btoday\b"), "that day"),
     (lazy_compile(r"\btomorrow\b"), "the next day"), (lazy_compile(r"\bnext week\b"), "the week after"),
     (lazy_compile(r"\bis due\b"), "was due"),
@@ -1837,7 +1828,7 @@ def amount_minutes(amount: str, unit: str) -> int:
     return round(n * per)
 
 
-_NAMES_A_TIME = lazy_compile(r"\b(?:week|day|today|tomorrow|weekend|month|morning|afternoon|evening|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", re.I)
+_NAMES_A_TIME = lazy_compile(r"\b(?:week|day|today|tomorrow|weekend|month|morning|afternoon|evening|tonight|" + WEEKDAY_ALT_LOWER + r")\b", re.I)
 
 
 def names_a_time(text: str) -> bool:

@@ -49,7 +49,7 @@
 .web-reader-text blockquote {
   margin: var(--space-5) 0;
   padding: var(--space-1) 0 var(--space-1) var(--space-6);
-  border-left: 3px solid var(--accent);
+  border-left: var(--quote-bar);
   color: var(--muted);
 }
 

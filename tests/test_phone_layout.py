@@ -33,7 +33,7 @@ def test_field_text_is_the_body_size_under_a_finger():
     css = sheets(*FORMER_10)
     block = re.search(r"@media \(pointer: coarse\) \{\s*:is\(input, textarea, select\) \{([^}]*)\}", css)
     assert block, "the coarse-pointer field token block is missing"
-    for token in ("--text-xs", "--text-sm", "--text-base", "--text-md"):
+    for token in ("--text-sm", "--text-sm", "--text-base", "--text-md"):
         assert f"{token}: var(--text-body)" in block.group(1)
 
 

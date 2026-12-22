@@ -64,3 +64,11 @@ def test_the_strip_stays_above_the_dock_and_its_band():
     shell = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
     assert "z-index: calc(var(--layer-stuck) + 2);" in shell
     assert "z-index: calc(var(--layer-stuck) + 1);" in shell
+
+
+def test_the_card_head_lies_over_the_cards_own_edge():
+    """L-ui-modernisation-3060: at rest the dock is its card's head, stuck it is a floating bar. Its clear borders lie
+    on the card's, so sticking changes colour and corners and moves nothing."""
+    rule = SHELL[SHELL.index(".card > .dock:first-child {") :]
+    rule = rule[: rule.index("}")]
+    assert "calc(-1px - var(--card-pad-x))" in rule and "border-color: transparent transparent var(--border);" in rule

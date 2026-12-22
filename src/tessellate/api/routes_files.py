@@ -21,6 +21,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.core.picture_kinds import DRAWN
 from tessellate.ai import captioning, docreader, vision_ocr
 from tessellate.api import bounds, paging, svg_upload
 from tessellate.api.routes_photo_marks import PhotoFactsOut, of as photo_of, stamp as photo_stamp
@@ -108,7 +109,7 @@ MAX_FILE_BYTES = 50 * 1024 * 1024  # a personal notebook, not a fileserver
 ATTACHMENT_SUFFIXES = frozenset(
     {
         # Images
-        ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico", ".svg", ".tiff", ".tif",
+        *DRAWN, ".tiff", ".tif",
         # Documents
         ".pdf", ".docx", ".doc", ".odt", ".rtf",
         ".pptx", ".ppt", ".odp",
@@ -1212,9 +1213,7 @@ def reveal_folder(folder: Path, what: str) -> None:
 #: (L-documents-68). Served inline with its own type, from this origin only:
 #: the page's `media-src 'self' blob:` is what lets a `<video>` play it, and
 #: `FileResponse` answers a Range request with 206 so a seek does not refetch.
-MEDIA_SUFFIXES = frozenset(
-    {".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico", ".pdf", ".mp4", ".webm", ".svg"}
-)
+MEDIA_SUFFIXES = DRAWN | {".pdf", ".mp4", ".webm"}
 
 #: An SVG is served only as a picture a board upload made (L-whiteboard-202): cleaned of script on the way in
 #: (`core/svg_clean.py`) or kept as the owner trusted it, and in both cases under a sandbox policy so that opening

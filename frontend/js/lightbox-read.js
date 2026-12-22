@@ -245,6 +245,8 @@
     if (picture) rows.push({ label: "ph:image Copy image", title: "Copy this picture (Ctrl+C)", group: "file", run: lb.copyPictureNow });
     if (lb.shownText()) rows.push({ label: "ph:text-aa Copy text", title: lb.docPageCount ? `Copy the text read from page ${lb.docPage + 1}` : "Copy the text of this file", group: "file", run: () => lb.copyText() });
     if (lb.lightboxExtractedText) rows.push({ label: "ph:export Export text", title: "Save the extracted text as a file", group: "file", run: lb.exportText });
+    //: A picture in a note a person can write in (image-layout.js `draw`).
+    if (item.draw) rows.push({ label: "ph:pencil-simple Draw on this picture", title: "In Quick sketch, its marks kept", group: "file", run: () => (lb.close(), item.draw()) });
     if (!item.kind) rows.push(lb.openTabRow);
     return rows;
   }

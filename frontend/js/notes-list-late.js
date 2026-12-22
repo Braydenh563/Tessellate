@@ -55,10 +55,10 @@ function renderNoteText(element, text, terms, prose = (s) => s) {
   while (i < lines.length) {
     const line = lines[i];
 
-    const embedded = line.match(/^\s*!\[\[([^[\]]{1,120})\]\]\s*$/);
-    if (embedded) {
+    const embedded = wikiLinks.embed(line);
+    if (embedded !== undefined) {
       flush();
-      element.appendChild(mdEmbedElement(embedded[1].trim(), 0));
+      element.appendChild(mdEmbedElement(embedded, 0));
       i++;
       continue;
     }

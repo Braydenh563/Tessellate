@@ -22,7 +22,8 @@ def test_task_and_note_marks_hold_a_24px_centred_hit_area_inside_the_gap_to_the_
     rule = _rule(".wb-map-task::after,\n.wb-map-note::after")
     assert "content: \"\"" in rule and "position: absolute" in rule
     # 4px past every side: 17px and 16px marks become 25px and 24px targets, reach under the 6px cap.
-    assert "inset: -4px" in rule
+    # The one `inset` is the zoom-aware rule's, whose floor is that 4px.
+    assert "inset: min(-4px," in _reach_rules()[0]
     # The anchor: the button is the containing block, so the area follows the mark.
     assert "position: relative" in _rule(".wb-map-task")
     assert "position: relative" in _rule(".wb-map-note,\n.wb-map-audio")

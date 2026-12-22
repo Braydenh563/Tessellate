@@ -32,7 +32,7 @@ feature has in other tools:
 from __future__ import annotations
 
 import hashlib
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
@@ -106,8 +106,7 @@ def _link_counts(session: Session) -> dict[int, int]:
 
 def _score_values(entry: Entry, now: datetime, link_count: int) -> dict:
     created = entry.created_at
-    if created is not None and created.tzinfo is None:
-        created = created.replace(tzinfo=timezone.utc)
+    created = clock.aware_utc(created)
     age_days = (now - created).days if created is not None else 0
     access_count = int(entry.access_count or 0)
     return {
@@ -206,8 +205,7 @@ def ensure_fresh(session: Session, max_age_hours: float = MAX_AGE_HOURS) -> bool
     """
     newest = session.scalar(select(func.max(NoteScore.computed_at)))
     if newest is not None:
-        if newest.tzinfo is None:
-            newest = newest.replace(tzinfo=timezone.utc)
+        newest = clock.aware_utc(newest)
         age = (clock.utc() - newest).total_seconds() / 3600.0
         if age < max_age_hours:
             return False

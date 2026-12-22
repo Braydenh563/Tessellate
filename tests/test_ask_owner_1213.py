@@ -184,6 +184,7 @@ def test_a_table_preview_drops_its_rule_row():
     source = app_js_text()
     parts = [_grab(source, rf"^function {name}\(.*?^\}}\n") for name in
              ("stripFrontmatter", "previewBlocks", "stripMarkdownPreview", "flattenNoteMarkdown", "plainText")]
+    parts.append(_grab(source, r"^const wikiLinks = \{.*?^\};\n"))
     script = "\n".join(parts) + f"\nprocess.stdout.write(JSON.stringify(plainText({json.dumps(TABLE_NOTE)})));"
     said = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
     assert "---" not in said and "|" not in said, said

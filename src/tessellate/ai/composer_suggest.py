@@ -25,7 +25,8 @@ import math
 import re
 from dataclasses import dataclass
 
-from tessellate.ai import act_registry, composer_replies, meaning
+from tessellate.ai import act_registry, composer_replies, meaning, realise
+from tessellate.ai.act_registry import SENTENCE_INTENTS
 from tessellate.ai.capability import ASK_FILLER as _FILLER, BARE_VERBS, open_ended
 
 log = logging.getLogger(__name__)
@@ -102,15 +103,11 @@ def _tokens(text: str) -> set[str]:
 _STOP = frozenset("the and for with from that this you can could would please about into onto have has not are was were your note notes".split())
 
 
-#: Acts said as a whole sentence about a kind of thing (a category, a tag, a note's text, a list, a skill): offered
-#: by name they would outscore "delete a note" on a bare "delete" (`parity_acts`).
-_SENTENCE_ONLY = frozenset({"delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "run_skill"})
-
 
 def _catalogue() -> list[tuple[Option, set[str], str]]:
     rows = []
     for intent, act in act_registry.ACTS.items():
-        if intent in _SENTENCE_ONLY:
+        if intent in SENTENCE_INTENTS:
             continue
         words = _tokens(f"{act.label} {act.verb} {_SYNONYMS.get(intent, '')}")
         rows.append((Option(intent, act.label, _ASK_FOR.get(intent, act.label.capitalize())), words, f"{act.label}. {act.help}"))
@@ -412,5 +409,5 @@ def unknown_action(question: str, titles: list[str], *, embed=None, seed: str = 
         found = reply("do smth cool", titles, seed=seed)
         return {"text": "I am not sure how to do that one. " + found["text"], "asks": found["asks"]}
     labels = [o.label for o in options]
-    names = labels[0] if len(labels) == 1 else ", ".join(labels[:-1]) + " or " + labels[-1]
+    names = realise.listed(labels, "or")
     return {"text": f"I am not sure I can do that exactly. The closest I can do is to {names}. Want one of those?", "asks": [o.ask for o in options]}

@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai.spelling import KEY_ROWS
 from tessellate.core import clock
 from tessellate.ai import composer_remark, sentiment
 
@@ -333,10 +334,8 @@ def _feeling(message: str, text: str) -> bool:
     return sentiment.remark_band(message) != "neu"
 
 
-#: Keys that sit next to each other on one row, three in a row either way.
-_ROWS = ("qwertyuiop", "asdfghjkl", "zxcvbnm")
 _ROW_RUNS = frozenset(
-    run for row in _ROWS for i in range(len(row) - 2) for run in (row[i : i + 3], row[i : i + 3][::-1])
+    run for row in KEY_ROWS for i in range(len(row) - 2) for run in (row[i : i + 3], row[i : i + 3][::-1])
 )
 _REPEAT = re.compile(r"(.)\1{3,}|(.{1,3})\2{2,}")
 

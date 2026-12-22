@@ -52,4 +52,4 @@ def test_settings_nav_headings_open_their_first_page():
     assert '"#settings-nav button, #settings-nav .nav-group-label"' in settings
     css = (ROOT / "frontend" / "css" / "06-timeline-dialogs.css").read_text(encoding="utf-8")
     label = re.search(r"#settings-nav \.nav-group-label \{(.*?)\}", css, re.S)
-    assert label and "cursor: default" in label.group(1) and "var(--text-xs)" in label.group(1)
+    assert label and "cursor: default" in label.group(1) and "var(--text-sm)" in label.group(1)

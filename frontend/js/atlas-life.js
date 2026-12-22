@@ -710,7 +710,7 @@
   //: `box.atlasRide`: the calm tail's next beat, run by the morph's next live step (`atlasRigLower.morph.run`).
   atlasTailFrame.ride = true;
   function atlasTailCalm(tail, box) {
-    return atlasTailCalm.states.has(tail.state) && !!box.closest("#nm-buddy, #desk-pet") && !box.closest(".nm-viewer-figure");
+    return atlasTailCalm.states.has(tail.state) && !!box.closest("#nm-buddy, #desk-pet") && !box.closest(".nm-viewer-figure:not(.screensaver-figure)");
   }
   //: **Two seconds without input and not walking: the drawn loops stop** (owner decision Q10; the lag log: 21 rig calls a
   //: second, 20 to 27 restyles a second at rest, the dress morph alone 35 path writes a second). The CSS loops (sway,

@@ -107,7 +107,7 @@ def read_markdown_upload(file, limit: int) -> tuple[str, str, str]:  # noqa: ANN
 
 #: Notes one zip of files may hold: `app_import.MAX_NOTES`, what an import from another app takes.
 MAX_ZIP_NOTES = 5000
-_NOTE_SUFFIXES = (".md", ".markdown", ".txt")
+NOTE_SUFFIXES = (".md", ".markdown", ".txt")
 
 
 class TooManyNotes(ValueError):
@@ -149,7 +149,7 @@ def _is_junk(name: str) -> bool:
 def _members(archive: zipfile.ZipFile) -> tuple[list[zipfile.ZipInfo], int]:
     """(the files in it that may be notes, how many others it holds)."""
     real = [info for info in archive.infolist() if not _is_junk(info.filename.replace("\\", "/"))]
-    notes = [info for info in real if info.filename.lower().endswith(_NOTE_SUFFIXES)]
+    notes = [info for info in real if info.filename.lower().endswith(NOTE_SUFFIXES)]
     return notes, len(real) - len(notes)
 
 

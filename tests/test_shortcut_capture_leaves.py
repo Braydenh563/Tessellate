@@ -11,7 +11,7 @@ from tests._app_js import app_js_text
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
 
-def _press(row: str | None, key: str = "z") -> dict:
+def _press(row: str | None, key: str = "z", combo: str = "Z") -> dict:
     """A "z" (or `key`) while Search is being rebound, typed with focus in `row`'s key chip, or in no chip."""
     src = app_js_text()
     start = src.index("function captureShortcutKey(")
@@ -20,7 +20,7 @@ def _press(row: str | None, key: str = "z") -> dict:
     script = (
         "let capturingShortcut = 'search';"
         "const shortcuts = {search: {keys: '/', label: 'Search'}};"
-        "const comboFromEvent = () => 'Z';"
+        f"const comboFromEvent = () => {json.dumps(combo)};"
         "const saveShortcutOverrides = () => {}, setShortcutStatus = () => {}, setShortcutStatusError = () => {}, renderShortcutList = () => {}, chordLabel = (c) => c;"
         f"{body}\nconst chip = {chip};"
         f"const taken = captureShortcutKey({{key: {json.dumps(key)}, target: {{closest: () => chip}}}});"
@@ -45,6 +45,13 @@ def test_a_key_on_the_row_being_changed_is_taken():
 def test_tab_leaves_the_row_and_is_never_a_shortcut():
     #: Shift+Tab was taken as the new keys, so the keyboard had no way back out of the list.
     assert _press("search", "Tab") == {"taken": False, "keys": "/", "capturing": None}
+
+
+@needs_node
+def test_a_key_the_browser_or_windows_keeps_is_refused():
+    #: Bound to one of these the action could never be pressed: it never reaches the page.
+    for combo in ("Ctrl+W", "Alt+F4", "Ctrl+Shift+T"):
+        assert _press("search", combo[-1], combo) == {"taken": True, "keys": "/", "capturing": "search"}, combo
 
 
 @needs_node

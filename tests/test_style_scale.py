@@ -507,7 +507,17 @@ def test_every_token_the_stylesheet_uses_is_declared_somewhere():
     # (settings-appearance.js; all 13 palettes carry card, accent and border in both themes), so the
     # `:root` defaults never rendered.
     SET_BY_JS = {"--zoom", "--density", "--glass-blur", "--radius", "--page", "--bg-art-opacity", "--glide-w", "--glide-h", "--sw-card", "--sw-border", "--sw-accent"}
-    missing = sorted({n for n in VAR_NO_FALLBACK.findall(text) if n not in declared} - SET_BY_JS)
+    #: The late sheets and the scripts read tokens too: `var(--danger)` and `var(--text-color)` hid there.
+    from tests._css_paths import CSS_DIR
+
+    late = "\n".join(_no_comments(p.read_text(encoding="utf-8")) for p in CSS_DIR.glob("*.css"))
+    scripts = "\n".join(
+        line for p in (CSS_DIR.parent / "js").rglob("*.js")
+        for line in p.read_text(encoding="utf-8").splitlines() if not line.lstrip().startswith("//")
+    )
+    declared |= set(re.findall(r"(--[\w-]+)\s*:", late + scripts)) | set(re.findall(r"""["'`](--[\w-]+)["'`]""", scripts))
+    used = set(VAR_NO_FALLBACK.findall(text + late + scripts))
+    missing = sorted({n for n in used if n not in declared} - SET_BY_JS)
     assert not missing, (
         "These tokens are used but declared nowhere, so they render as nothing "
         "and can override a rule that worked:\n  " + "\n  ".join(missing)
@@ -801,7 +811,12 @@ def test_a_field_is_deeper_than_a_track_in_both_themes():
     `rgba(31, 36, 48, 0.07)`. Light's field is now the deeper of the two, by
     alpha over the same ink, and deeper than every light palette's chip."""
     css = _stylesheet()
-    alpha = lambda v: float(re.search(r",\s*([0-9.]+)\)\s*$", v).group(1))  # noqa: E731
+
+    def alpha(value: str) -> float:
+        """A share of the look's own ink, or Classic's pinned `rgba()` (tests/test_theme_pins.py)."""
+        share = re.search(r"var\(--ink\) ([0-9.]+)%, transparent\)$", value)
+        return float(share.group(1)) / 100 if share else float(re.search(r",\s*([0-9.]+)\)$", value).group(1))
+
     # The first declaration of each is the light `:root` one (00-tokens-shell.css).
     light_field = re.search(r"--field-inset:\s*([^;]+);", css).group(1).strip()
     light_chip = re.search(r"--chip-bg:\s*([^;]+);", css).group(1).strip()
@@ -883,7 +898,7 @@ LITERAL_HEIGHTS = {
     "04-chat-dock-appearance.css": 18, "05-sidebars-themes.css": 27, "06-timeline-dialogs.css": 19,
     "07-whiteboard-misc.css": 28, "09-editor.css": 3, "board-lazy.css": 1,
     # 2026-12-22: the OCR workspace has its own sheet (library 29 to 24, ocr 0 to 2).
-    "library-lazy.css": 24, "ocr-lazy.css": 2, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
+    "library-lazy.css": 23, "image-edit-lazy.css": 1, "ocr-lazy.css": 2, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
     "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 19,
 }
 LITERAL_HEIGHT = re.compile(r"(?<![-\w])(?:min-|max-)?height:\s*[0-9.]+(?:rem|px)\s*[;}]")
@@ -1035,7 +1050,8 @@ def test_colour_literals_live_in_the_two_colour_files():
 #: 408 (L-ui-modernisation-266): `--bg` and `--font-sans`, root-only aliases of
 #: `--page` and `--ui-font`, gave their sites to the tokens they named.
 #: 405 (L-general-173): `--layer-stuck` came in, and the three `--sw-*` defaults no preview ever read went.
-TOKEN_BUDGET = 405
+#: 404 (L-ui-modernisation-3060): `--quote-bar` came in; a second chat hairline and the tour's glow went.
+TOKEN_BUDGET = 404
 
 
 def test_the_token_count_only_falls():
@@ -1421,3 +1437,74 @@ def test_every_tab_column_takes_the_one_page_width():
     assert not re.search(r"\.dash-head \{[^}]*display: contents", text)
     assert re.search(r"(?m)^#tab-graph \{\s*--content-max: none;", text)
     assert not re.search(r"#tab-timeline[^{}]*\{[^}]*--content-max", text)
+
+
+def _no_comments(text: str) -> str:
+    return re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+
+
+def test_a_labels_case_is_a_token() -> None:
+    """A group label is sentence case in the default look and capitals in Classic, through `--label-case`. Nineteen
+    selectors once undid the capitals for one look, and every label the list forgot shouted."""
+    from tests._css_paths import CSS_DIR
+
+    for path in sorted(CSS_DIR.glob("*.css")):
+        text = _no_comments(path.read_text(encoding="utf-8"))
+        assert not re.search(r"text-transform:\s*uppercase", text), f"{path.name}: use var(--label-case)"
+    tokens = (CSS_DIR / "00-tokens-shell.css").read_text(encoding="utf-8")
+    assert "--label-case: uppercase;" in tokens and "--text-xs" not in tokens
+    for path in sorted((CSS_DIR.parent / "js").rglob("*.js")):
+        assert "--text-xs" not in path.read_text(encoding="utf-8"), f"{path.name}: --text-sm is the smallest size"
+
+
+def test_the_dark_palette_is_written_once() -> None:
+    """The system's dark, before any script, repeats only what the splash draws, at the same values."""
+    from tests._css_paths import CSS_DIR
+
+    text = _no_comments((CSS_DIR / "00-tokens-shell.css").read_text(encoding="utf-8"))
+    dark = re.search(r':root\[data-mode="dark"\] \{\s*--page(.*?)\n\}', text, re.S).group(0)
+    system = re.search(r"prefers-color-scheme: dark\) \{\s*:root:not\(\[data-mode\]\) \{(.*?)\n  \}", text, re.S).group(1)
+    pairs = re.findall(r"(--[\w-]+): ([^;]+);", system)
+    assert 0 < len(pairs) <= 12
+    for name, value in pairs:
+        assert f"{name}: {value};" in dark, name
+
+
+def test_type_keeps_three_weights_and_four_line_heights() -> None:
+    """400, 500, 600, and line heights 1, 1.3, 1.4, 1.5 (docs/DESIGN.md, Type). What is left off the scale is a
+    document's own type, a diagram's measured label or a clock's digits: these caps only fall."""
+    from tests._css_paths import CSS_DIR
+
+    css = "\n".join(_no_comments(p.read_text(encoding="utf-8")) for p in CSS_DIR.glob("*.css"))
+    leading = [v for v in re.findall(r"line-height:\s*(1\.\d+)\s*;", css) if v not in ("1.3", "1.4", "1.5")]
+    bold = re.findall(r"font-weight:\s*700\s*;", css)
+    assert len(leading) <= 47, f"{len(leading)} line heights off the scale: use 1.3, 1.4 or 1.5"
+    assert len(bold) <= 13, f"{len(bold)} bold rules: a title is 600"
+
+
+def test_a_neutral_tint_is_a_share_of_the_looks_own_ink() -> None:
+    """Hover, chip, divider and edge tints were a fixed blue-grey, cold on every warm look. A look that sets its ink
+    now gets its own greys."""
+    from tests._css_paths import CSS_DIR
+
+    text = _no_comments((CSS_DIR / "00-tokens-shell.css").read_text(encoding="utf-8"))
+    # `--border` and `--chip-bg` are not here: every look sets its own, and Classic's are pinned (test_theme_pins.py).
+    for name in ("row-hover-bg", "surface-2", "surface-3", "divider", "field-inset", "ghost-btn-border"):
+        first = re.search(rf"--{name}:\s*([^;]+);", text).group(1)
+        assert first.startswith("color-mix(in srgb, var(--ink) "), (name, first)
+
+
+def test_every_native_control_takes_the_accent_from_the_page():
+    """Hub list 2026-12-22: 10 radios, sliders and ticks drew in the browser's blue; `accent-color` is inherited,
+    so it is set once on `html`."""
+    sheet = (FRONTEND_DIR / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
+    page = sheet[sheet.index("\nhtml {") :]
+    assert "accent-color: var(--accent);" in page[: page.index("}")]
+
+
+def test_goals_and_tasks_empty_states_leave_the_filled_button_to_the_dock():
+    """Hub list 2026-12-22: both blank pages showed New goal or New task filled twice, in the dock and under the words."""
+    goals = (FRONTEND_DIR / "js" / "goals-view.js").read_text(encoding="utf-8")
+    tasks = (FRONTEND_DIR / "js" / "tasks-view.js").read_text(encoding="utf-8")
+    assert 'add.className = "ghost small";' in goals
+    assert 'first.classList.add("accent")' not in tasks

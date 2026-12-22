@@ -251,7 +251,7 @@ def test_the_offer_uses_the_apps_floating_panel_shell():
 def test_escape_clears_the_rectangle_before_it_closes_the_window():
     """Asked for by name, and the only sane order: having outlined something by
     mistake, Escape must undo the mistake, not the reading session."""
-    keys = LIBRARY.split('if (event.key === "Escape") {')[1].split("closeOcrWorkspace();")[0]
+    keys = LIBRARY.split("const escapes = [")[1].split("closeOcrWorkspace();")[0]
     assert "ocrClearRegionSelection();" in keys
 
 

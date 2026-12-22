@@ -756,24 +756,9 @@
       outline.spellcheck = false;
       outline.setAttribute("aria-label", "The proposed outline, one node per line");
 
-      const returnFocus = document.activeElement;
-      let settled = false;
-      const close = (answer) => {
-        if (settled) return;
-        settled = true;
-        document.removeEventListener("keydown", onKey, true);
-        overlay.remove();
-        returnFocus?.focus?.();
-        resolve(answer);
-      };
+      const { close, open } = dialogLife(overlay, resolve, { leave: null });
       // Escape only. Enter is a newline in a textarea, which is the whole point
       // of this dialog being one.
-      const onKey = (event) => {
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        event.stopPropagation();
-        close(null);
-      };
 
       const row = document.createElement("div");
       row.className = "row confirm-actions";
@@ -790,9 +775,7 @@
       );
       card.append(dialogHead("Review the map before it is made", () => close(null)), said, name, outline, row);
       overlay.appendChild(card);
-      wireBackdropClose(overlay, () => close(null));
-      document.addEventListener("keydown", onKey, true);
-      document.body.appendChild(overlay);
+      open();
       outline.focus();
     });
   }

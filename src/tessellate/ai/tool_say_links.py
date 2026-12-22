@@ -11,6 +11,7 @@ from datetime import datetime
 
 from tessellate.ai import realise
 from tessellate.ai.composer_frame import note_title
+from tessellate.ai.open_work import GOALS  # noqa: F401  # one of the places this module names for its readers
 from tessellate.ai.realise import cut_title
 
 #: An app address for each kind of thing a tool names (router.js
@@ -24,7 +25,6 @@ FILES = "#/library/files"
 DOCUMENTS = "#/docs"
 CHATS = "#/chat"
 CONTACTS = "#/library/contacts"
-GOALS = "#/notes/goals"
 TASKS = "#/notes/tasks"
 
 

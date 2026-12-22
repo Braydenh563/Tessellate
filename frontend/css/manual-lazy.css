@@ -57,7 +57,7 @@
   color: var(--ink);
 }
 .manual-jump[aria-current="location"] {
-  box-shadow: inset 2px 0 0 var(--accent);
+  background: var(--accent-soft);
   color: var(--ink);
   font-weight: 600;
 }
@@ -110,7 +110,7 @@
   color: var(--text);
 }
 .manual-where {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 .manual-go {
   font-size: var(--text-sm);

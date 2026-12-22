@@ -9,27 +9,27 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.request_words import ACT_LEAD
 from tessellate.entry import said_names
 
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _WHO = r"(?P<who>[\w'’-]+(?:\s[\w'’-]+){0,3}?)"
 _NAME = r"[\"'“‘]?(?P<name>[\w'’-]+(?:\s[\w'’-]+){0,2}?)[\"'”’]?"
 _KIND = r"(?:nickname|pet name|short name|other name)"
-_CALL = re.compile(rf"{_LEAD}call\s+{_WHO}\s+(?P<name>[\w'’-]+)$", re.I)
+_CALL = re.compile(rf"{ACT_LEAD}call\s+{_WHO}\s+(?P<name>[\w'’-]+)$", re.I)
 _SET = tuple(re.compile(pattern, re.I) for pattern in (
-    rf"{_LEAD}(?:also\s+call|nickname)\s+(?P<who>[\w'’-]+)\s+(?:as\s+)?{_NAME}$",
-    rf"{_LEAD}call\s+(?P<who>[\w'’-]+)\s+{_NAME}\s+(?:from now on|for short|as well|too)$",
+    rf"{ACT_LEAD}(?:also\s+call|nickname)\s+(?P<who>[\w'’-]+)\s+(?:as\s+)?{_NAME}$",
+    rf"{ACT_LEAD}call\s+(?P<who>[\w'’-]+)\s+{_NAME}\s+(?:from now on|for short|as well|too)$",
     rf"^{_NAME}\s+is\s+(?:a\s+|the\s+)?{_KIND}\s+(?:of|for)\s+{_WHO}$",
     rf"^{_NAME}\s+is\s+short\s+for\s+{_WHO}$",
     rf"^{_NAME}\s+is\s+{_WHO}['’]s\s+{_KIND}$",
     rf"^{_WHO}['’]s\s+{_KIND}\s+(?:is|should be)\s+{_NAME}$",
     rf"^{_WHO}\s+(?:is\s+also\s+(?:called|known\s+as)|goes\s+by)\s+{_NAME}$",
-    rf"{_LEAD}(?:add|give)\s+(?:the\s+|a\s+)?{_KIND}\s+{_NAME}\s+(?:to|for)\s+{_WHO}$",
-    rf"{_LEAD}(?:set|make|change)\s+{_WHO}['’]s\s+{_KIND}\s+(?:to\s+)?{_NAME}$",
+    rf"{ACT_LEAD}(?:add|give)\s+(?:the\s+|a\s+)?{_KIND}\s+{_NAME}\s+(?:to|for)\s+{_WHO}$",
+    rf"{ACT_LEAD}(?:set|make|change)\s+{_WHO}['’]s\s+{_KIND}\s+(?:to\s+)?{_NAME}$",
 ))
 _UNSET = tuple(re.compile(pattern, re.I) for pattern in (
-    rf"{_LEAD}(?:stop\s+calling|don['’]?t\s+call|do\s+not\s+call)\s+(?P<who>[\w'’-]+)\s+{_NAME}(?:\s+(?:any\s?more|now))?$",
-    rf"{_LEAD}(?:remove|delete|drop|take)\s+(?:the\s+)?{_KIND}\s+{_NAME}\s+(?:from|off)\s+{_WHO}$",
+    rf"{ACT_LEAD}(?:stop\s+calling|don['’]?t\s+call|do\s+not\s+call)\s+(?P<who>[\w'’-]+)\s+{_NAME}(?:\s+(?:any\s?more|now))?$",
+    rf"{ACT_LEAD}(?:remove|delete|drop|take)\s+(?:the\s+)?{_KIND}\s+{_NAME}\s+(?:from|off)\s+{_WHO}$",
     rf"^{_WHO}\s+(?:is\s+no\s+longer|is\s?n['’]?t|is\s+not)\s+called\s+{_NAME}(?:\s+any\s?more)?$",
 ))
 #: "my cat", "it", "the city of light", "call me Sam", "call Tom back": not a person or not a name.

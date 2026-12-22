@@ -12,12 +12,13 @@ import re
 from pathlib import Path
 
 from tests._app_js import frontend_text
+from tests._design import design_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "frontend" / "css").glob("*.css")))
 INLINE = frontend_text("editor-inline-ai.js")
 BAR = frontend_text("editor-selection-bar.js")
-DESIGN = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+DESIGN = design_text()
 
 
 def _body(text: str, name: str) -> str:

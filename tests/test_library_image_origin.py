@@ -3,7 +3,7 @@
 Asked for directly (2026-09-23): a way to show only the sketches, or only the
 uploaded images, keeping the sort. A sketch is not a separate table: the
 sketch pad saves its PNG through `/media/upload` under the name
-`sketch-<stamp>.png` (`saveSketch` in app.js) and files it as a note in
+`sketch-<stamp>.png` (`saveSketch` in sketch-host.js) and files it as a note in
 "Sketches", so the name is the one thing the gallery row carries that says
 which it is. `libraryImageOrigin` is where that rule lives, run here in node
 against its own source; the markup half is the Timeline's "Kinds" dock menu

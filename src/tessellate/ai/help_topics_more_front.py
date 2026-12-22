@@ -123,7 +123,7 @@ FRONT_TOPICS: list[dict] = [
             "(a disagreement only once). It stays quiet for 20 seconds after you "
             "type, with Motion off, while you carry it, or while it sleeps. To stop "
             "it, turn off Say something from your notes in Settings, Appearance, "
-            "Atlas and faces, Corner companion, What it does on its own. Poking it asks it: each press says the next thing due, with its button, and a mood line only when nothing is. After you save a note, once it is filed the companion says Filed under and the category, with a Move button that opens the category list (the same switch silences it). After the app has been locked a few minutes the companion is at home on the lock screen; Settings, Account & security, Screensaver after the lock screen: companion home, companion at rest or off."
+            "Atlas and faces, Corner companion, What it does on its own. Poking it asks it: each press says the next thing due, with its button, and a mood line only when nothing is. After you save a note, once it is filed the companion says Filed under and the category, with a Move button that opens the category list (the same switch silences it). The companion at home, while the app is locked, is the screensaver: Settings, Account & security, Screensaver."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
     },

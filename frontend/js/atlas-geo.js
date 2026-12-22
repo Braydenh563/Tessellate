@@ -608,8 +608,8 @@ function atlasHemTip(tipL, tipR, d) {
 //: twisted silk and water; the mane's locks; and, for both, the small
 //: tuft of wisps on the crown.
 //: **Tuning** (the avatar lab, `tools/avatar-lab.html`): a page may set
-//: `window.ATLAS_TUNE` before atlas.js loads, or call `atlasRetune(next)`
-//: afterwards, to try values without editing this file. Every key is
+//: `window.ATLAS_TUNE` before atlas.js loads, or set it and call `atlasBuild()`
+//: and `atlasRepaint()` afterwards, to try values without editing this file. Every key is
 //: optional; the defaults are the drawing as designed:
 //:
 //:   bodyWidth      1     the torso's width about its centre line
@@ -623,8 +623,7 @@ function atlasHemTip(tipL, tipR, d) {
 //:                        hi, lt, md, dp, rim, navy, glow, line, blush
 //:
 //: The geometry that depends on these is built by `atlasBuild`, once at
-//: load and again on every retune; the rest are custom properties set on
-//: each drawing (`atlasDraw`). `atlasRetune` returns the tune in force.
+//: load; the rest are custom properties set on each drawing (`atlasDraw`).
 const ATLAS_TUNE_DEFAULTS = { bodyWidth: 1, headSize: 1, tailLength: 1, tailCurl: 0, strandOpacity: 1, starSize: 1, lockCount: 0, colours: {} };
 
 const ATLAS_TUNE_COLOURS = ["hi", "lt", "md", "dp", "rim", "navy", "glow", "line", "blush"];

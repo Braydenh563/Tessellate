@@ -36,7 +36,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock, text_memo
+from tessellate.core import clock, first_line, text_memo
 from tessellate.ai import facts
 from tessellate.ai import presets
 from tessellate.ai.fence import FENCE_RULE, fence
@@ -180,7 +180,7 @@ def _candidate_card(entry_id_: int, row: dict, paragraph: str) -> dict | None:
     sentence, start, end, words = _best_sentence(content, paragraph, row["span"])
     if not sentence:
         return None
-    title = (entry.title if getattr(entry, "title", None) else content.strip().split("\n", 1)[0])[:80]
+    title = (entry.title if getattr(entry, "title", None) else first_line.of(content))[:80]
     base = {
         "source_entry_id": entry_id_,
         "source_title": title,

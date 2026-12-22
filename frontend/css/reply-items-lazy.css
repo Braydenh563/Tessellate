@@ -51,7 +51,7 @@
 }
 
 .reply-item-more {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 .reply-item-open {
@@ -70,7 +70,7 @@
 
 .reply-item-table {
   border-collapse: collapse;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   min-width: 100%;
 }
 
@@ -121,7 +121,7 @@
   margin: 0;
   max-width: 100%;
   overflow-x: auto;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 

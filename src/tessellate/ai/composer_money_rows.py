@@ -19,6 +19,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
+from tessellate.core.calendar_words import month_said
 from tessellate.ai import composer_money_records as money_records, realise, recognise
 
 _MONEY = re.compile(r"\b(?:expenses?|spen[dt]|spending|amounts?|costs?|cost|budgets?|money|paid|payments?|bills?|figures)\b|\bwent on\b|\bexpensive\b", re.I)
@@ -177,7 +178,7 @@ def _money(value: float, sign: str) -> str:
 
 
 def _month(day: date, today: date, full: bool = False) -> str:
-    return f"{day:%B %Y}" if full or day.year != today.year else f"{day:%B}"
+    return f"{day:%B %Y}" if full else month_said(day, today)
 
 
 def _link(row) -> str:  # noqa: ANN001

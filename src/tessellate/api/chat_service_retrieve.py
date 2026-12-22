@@ -6,7 +6,7 @@ read back through `_cs()` at call time so the patch still takes effect.
 from __future__ import annotations
 
 import sys
-from datetime import date, timezone
+from datetime import date
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
@@ -19,7 +19,7 @@ from tessellate.ai import (
     skills,
     tools,
 )
-from tessellate.core import deps
+from tessellate.core import clock, deps
 from tessellate.core.config import user_now
 from tessellate.entry import manager, private_space
 from tessellate.search import search_manager
@@ -256,7 +256,7 @@ def _local_day(when, zone) -> str:  # noqa: ANN001
     """The person's day of a stored UTC instant, as an ISO date ("" for none)."""
     if when is None:
         return ""
-    return (when if when.tzinfo else when.replace(tzinfo=timezone.utc)).astimezone(zone).date().isoformat()
+    return clock.aware_utc(when).astimezone(zone).date().isoformat()
 
 
 def _context_note(ctx: _NoteCtx, entry) -> dict:  # noqa: ANN001

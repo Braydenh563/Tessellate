@@ -339,5 +339,6 @@
   $("captions-copy").addEventListener("click", () => copyToClipboard(captionsText(), $("captions-copy")));
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  toggleLiveCaptions.on = () => Boolean(captionRun.id); // the screensaver asks (screensaver-control.js)
   Object.assign(window, { holdLiveCaptions, startLiveCaptions, stopRecorderWords, toggleLiveCaptions });
 })();

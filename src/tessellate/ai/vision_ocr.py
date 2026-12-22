@@ -32,6 +32,7 @@ import threading
 import time
 from pathlib import Path
 
+from tessellate.core.picture_kinds import READABLE
 from tessellate.ai.unreachable import server_unreachable
 from tessellate.core import jobs, pdfpages
 
@@ -95,7 +96,7 @@ VISION_OCR_PROMPT = (
 #: captioning.CAPTION_SUFFIXES: a vision model is handed the same file
 #: either would open, and a PDF needs the same page-rasterisation step none
 #: of the three pulls in.
-VISION_OCR_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"})
+VISION_OCR_SUFFIXES = READABLE
 
 #: The model's own way of saying "nothing to transcribe" (see the prompt
 #: above): stored as "" rather than literally, matching the null/"not run

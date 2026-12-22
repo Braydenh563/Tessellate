@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from tessellate.search import index as search_index
+from tessellate.search.index_store import ENTRY_KINDS
 
 #: How the three signals are weighted into one order. Keyword relevance leads
 #: because it is the signal that is always there: a notebook with no embedding
@@ -64,7 +64,7 @@ class Scored:
 
 def score_for(row, best_raw: float, filters_only: bool, cosines: dict, hops: dict) -> Scored | None:  # noqa: ANN001
     """One row with its blended score, or None when it scores too low."""
-    is_entry = row["kind"] in search_index.ENTRY_KINDS
+    is_entry = row["kind"] in ENTRY_KINDS
     hop = hops.get(row["ref_id"]) if is_entry else None
     scores = {
         "bm25": normalised_bm25(row["score"], best_raw),

@@ -10,6 +10,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Companion: a key pressed elsewhere no longer wakes the resting Atlas; each arrow or Escape played its hundred loops for two seconds (style work after an arrow at 4x CPU: 260 to 7 ms).
 - Menus: a ⋯ menu, a list and the dashboard's menu open in about half the time on a slow computer (traced at 4x CPU: 176 to 96 ms, 148 to 88 ms); each was styled three times on its way out of its card.
 - Settings: opening it no longer writes its lists again when nothing in them changed (359 elements restyled a press to 157).
+- The launcher, the loading window and the lock screen are a neutral charcoal or near white again, not navy; the accent is the bar and the button. The launcher is drawn at the screen's own resolution, so its text and corners are no longer blocky on a scaled display.
+- Library, Files: an open file sits beside the list again.
+- Reminders: Tab leaves the month beside the list instead of staying on its last button.
+- Timeline on a phone: its controls take two rows again, not three.
 - Reminders: one marked done, undone, moved or binned anywhere now says so in Ask's cards, chat's cards and the bell too; Done on a card moves a repeating reminder to its next time instead of ending it, and a done reminder no longer counts as unread.
 - Library: a space with nothing in it no longer keeps grey placeholders on Boards & maps, and every Library panel reaches the foot of the window with its empty message in the middle.
 - Graph: an empty graph offers Try a sample notebook beside New note; the sample notes now link to each other, and Undo takes them away.
@@ -71,6 +75,19 @@ below). Versioning is `0.x` while the app stabilises.
 - Welcome: one sentence instead of five, since setup has just said the rest; what goes online is under "Where are my notes kept?".
 - Welcome: an answer is kept at once, so closing the window right after it no longer brings the welcome back.
 - Launcher's splash: a failed step no longer cuts "Stopped at step 4 of 6" short, and the reason may take two lines.
+- Screensaver: its own group in Settings, Account, with a live preview: four scenes (companion home, companion at rest, the notebook constellation, a clock), how long it waits, whether it may also start in the open app, locking, dimming, the room's hour, whose figure, colours, movement and the time; Reset to default, with Undo.
+- Screensaver: the key or press that ends it does nothing else (it was typed into the password box), and focus and scroll are where they were.
+- Screensaver: the companion at rest no longer runs 29 animations behind a still picture.
+- Screensaver: the companion home takes a quarter of the processor it did (12% of a core instead of 48%, drawn in software at 1920 by 1080): it walks to a place, does its act and then rests, and dimmed it is still.
+- Screensaver: dimmed, the time dims too and can still be read in a light look (contrast 5.5 to 1, from 19 in the dark and 1.7 in the light); a screen reader is told what covers the page; Reset to default keeps the focus, a wait that is off looks off, and the group names the shortcut.
+- Screensaver: its shortcut works on the lock screen too, and pressing it while the scene is up only ends it.
+- Chat: "put the screensaver on now" and "screensaver please" start it, "what are my screensaver settings" opens them, "reset the screensaver" puts its defaults back with Undo; Help no longer promises Alt+Shift+S to someone who chose other keys.
+- Screensaver settings: a wait outside 1 to 60 minutes says so (0 silently became 3), and an empty box keeps what was set.
+- Links into Settings open the group the control is in.
+- Chat: "start the screensaver" starts it at once; "turn the screensaver off", "make the screensaver wait ten minutes", "set the screensaver to the clock" (and "wait ten minutes" or "turn it off" right after) are a card with Confirm and Undo, with and without a model; the AI's `set_setting` takes screensaver.
+- Chat with a model in agent mode: a sentence that opens a place ("open settings") opens it when the model made no call; it was dropped.
+- Screensaver: start it with Alt+Shift+S, from the command palette, Find anything (first for "screensaver", "screen saver" and "lock screen picture"), Tools and features, a right-click on Lock, the phone's App menu or the lock screen.
+- Keyboard shortcuts: Delete leaves an action with no key, and keys a browser or Windows keeps (Ctrl+W, Alt+F4) are refused with the reason.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.
@@ -120,6 +137,30 @@ below). Versioning is `0.x` while the app stabilises.
 - Restoring a full backup no longer brings tool servers, tool tokens, network sharing or any setting the app does not know: only the settings on a list come back, and a full backup no longer carries tool keys.
 - Changing something another tab deleted a moment ago says so, where it said something went wrong inside the app.
 - Settings: text cut through the middle of an emoji is refused instead of saved; saved, it made every setting unreadable, over restarts too. A settings file that already holds one reads again.
+- High contrast works in every look: quiet text is full ink and panels, fields and buttons get their edges back. Only the Classic look changed before; the default look barely did.
+- An open document's head sits inside its card again, instead of 4 px outside it.
+- On a phone the tab bar keeps its words when Timeline opens. They fold away only when you scroll.
+- The Timeline's title is its count, in the same type as the Graph's and the Library's.
+- The Settings search box looks like every other search box in a side panel.
+- The note you jumped to, a picked recording line, the current layer and the current Help topic take the selected fill, not a stripe down the side.
+- Tapping a button twice quickly on a phone no longer zooms the page.
+- A side panel's title and buttons are level with the page's own title beside them.
+- For developers: 90 stylesheet lines that a later line always overrode are gone, with 124 selector exclusions that could never apply (32 KB of the Library's sheet); nothing on screen moved.
+- Every look: hover, border and divider greys come from the look's own ink, so the default look's greys are warm like its page (they were blue-grey). Titles are one weight, and rows and hints share the same few line heights.
+- Every page: small group labels are in sentence case in the default look (a few still shouted in capitals); the Classic look keeps its capitals. The two smallest text sizes, half a pixel apart, are one.
+- Every page: the bar at the top of a page is the page's own head (title on the same left edge as the content, one line under it) instead of a box inside a box; while a list scrolls, nothing shows above or beside it.
+- Every page: the coloured stripes down the side of rows, notices and quotes are gone; a chosen row takes the chosen fill, and quoted words one quiet grey bar.
+- For developers: the design guide is a five-minute read again (docs/DESIGN.md), and its 333 recipes are a separate, grouped index (docs/DESIGN_RECIPES.md).
+- Notices are one quiet grey line with the icon carrying the tone, not a blue box with an amber edge.
+- Sidebars show a short grip to drag, not a second line down their whole edge; plain buttons share one height, and icons land on whole pixels.
+- Quick sketch: your own colours are a group of their own, "Yours": eight places the size of the palette's, newest first, kept between sketches. The remove mark sits on the corner on hover and focus (Delete and the context menu do it too), leaves the place empty so nothing moves, and has an Undo. One Add opens the one picker: an area, a hue slider, a hex box and the dropper.
+- Quick sketch: redesigned round the page, which has 76.9% of the dialog at 1940 by 1180 (55.8 before), 63.0 at 1440 (57.6), 60.7 at 1024 (50.9) and 61.6 on a phone (22.7). One strip (Ink and Fill named, colours, size, style), one even tool column, one foot row; on a phone the tools, colours and actions sit under the page. No control under 32px, 44 on touch.
+- Quick sketch: page sizes (landscape, portrait, square, wide), patterns (dots, grid, lines) and papers, see-through included; a picture pasted, dropped or put on the page (M); Select takes hold of a mark or a box of them to move, resize, copy, cut and paste; a stroke held still becomes the line, box or ring it was; two fingers zoom.
+- Quick sketch: a saved sketch opens again with its marks. The page is kept inside the picture (without anything the ink covers: hidden marks and pixels are taken out first); in the note, the picture's button or the viewer's More has Draw on this picture, for any picture, and Save to the note puts the new one in its place as one undo step. Older sketches open as a picture under the ink.
+- Quick sketch: More, Open on a board carries the sketch on as a new board, each mark an item of its own (strokes, shapes, text, pictures, the paper).
+- Quick sketch on its own page (`tools/sketch-standalone/`) opens again: it stopped at one of the app's helpers, which that page does not have.
+- Notes: a picture's size and alignment button is there from the first hover; it had waited for the Library to be opened (`notePicture`, a small bundle of its own).
+- Under the hood, one home each for rules the app had copied: month and day names, picture file types, a list in a sentence, a note's first line, this computer or another, UTC, shared values, how a dialog closes and the shape of a note link; dead code is gone. Also: .ico, .tif, .jfif, .apng and .heif files count as pictures everywhere, Lock everywhere and Only this machine say so when they fail, and a Stop on a scheduled job no longer ends its next run.
 - Reminders read "friday from 1 to 5", "tomorrow from 1", "today for 1", "at 1 o'clock", "at 1 this afternoon", "this arvo" and "today in an hour" as the time, and leave none of those words in the title.
 - Notes: the filter finds "Luís" for "luis" and "$18,500" for "18500", and marks the word in the row.
 - Notes: the sidebar's Most used names a note by its title line (checklist boxes showed), and a private note as "Private note".

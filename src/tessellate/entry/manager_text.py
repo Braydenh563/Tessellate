@@ -6,6 +6,7 @@ Moved whole out of `entry/manager.py` (audit K24, BK11), unchanged. A layer belo
 from __future__ import annotations
 
 import re
+from tessellate.core import first_line
 from tessellate.core.database import Entry
 from tessellate.core.lookahead import Ahead
 
@@ -200,6 +201,11 @@ def _split_block(content: str) -> tuple[str, str]:
 
     end = block_end(content or "")
     return (content or "")[:end], (content or "")[end:]
+
+
+def named(content: str) -> str:
+    """What a card or a board calls some text: its own heading, else its first line; "" for none."""
+    return extract_title(content) or first_line.of(content)
 
 
 def apply_title(content: str, title: str) -> str:
