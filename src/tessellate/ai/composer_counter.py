@@ -46,9 +46,15 @@ def key(name: str) -> str:
     return low[:-1] if len(low) > 3 and low.endswith("s") and not low.endswith("ss") else low
 
 
+_BARE_TODO = re.compile(r"^(?:please )?add (?:(?:a|an|another) )?(?:new )?to[- ]?do[?.! ]*$", re.I)
+
+
 def read(text: str) -> dict | None:
     """The act `text` is ("add 2 to coffee"), or None."""
     said = " ".join((text or "").split())
+    #: "add a to-do" is a task with no words yet, not one more "do" on a counter.
+    if _BARE_TODO.match(said):
+        return None
     for pattern in (_ADD, _COUNT, _PLUS, _PLUS_WORD, _BUMP):
         found = pattern.match(said)
         if not found:

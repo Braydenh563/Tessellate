@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 1 | 0 | 9 | 1 |
-| chat | 0 | 1 | 5 | 0 | 51 | 6 |
+| chat | 0 | 2 | 5 | 0 | 51 | 7 |
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 6 | 1 | 5 | 60 | 7 |
-| all | 0 | 15 | 7 | 7 | 232 | 22 |
+| all | 0 | 16 | 7 | 7 | 232 | 23 |
 
 ## Dispatch
 
@@ -467,3 +467,4 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-ui-modernisation-2870** `ui-modernisation` open, S: Dashboard Alarm widget: keep Set alarm in view when an alarm is already listed. From clock redesign 2026-12-22. Evidence: 1440x900, one alarm: the widget body scrolls at 392px; Set alarm is below the fold (the panel is fine)
 - [ ] **L-general-2950** `general` open, S: Numbers you keep: read figures under a heading that names them. From Numbers you keep, step 1. Evidence: "Weight", then "Mon 82.4" and "Tue 82.1" on their own lines, gives no reading; each line has to hold the name
 - [ ] **L-general-2951** `general` open, S: Opening a note from another tab before Notes was ever drawn scrolls past its card. From Numbers you keep, checked in the browser 2026-12-22. Evidence: flashEntry on a fresh load with 69 notes, 1440x900: the card settles at top -187px; the second open lands at 435px
+- [ ] **L-chat-2426** `chat` open, S: The how-to answer for adding a reminder no longer names Magic add: test or help topic to agree. From agent run 1222 (chat missing part). Evidence: tests/test_composer_owner_1017.py::test_a_how_to_in_chat_leads_with_the_sentence_that_answers_it expects 'Magic add'; fails at 0854925459

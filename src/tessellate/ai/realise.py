@@ -461,12 +461,14 @@ _COMMA_AFTER_STOP = lazy_compile(r"([?!]),(\s+)(\w)")
 
 
 _DAY_FIRST = re.compile(r"\b(\d{1,2}) (" + "|".join(_MONTHS) + "|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec" + r")(?: (\d{4}))?\b")
+_DAY_RANGE = re.compile(r"\b(?P<a>\d{1,2}) (?P<join>to|and) (?P<b>\d{1,2}) (?P<month>" + "|".join(_MONTHS) + "|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec" + r")(?: (?P<year>\d{4}))?\b")  # one range: its first day moves with the month, never "16 to December 22"
 
 
 def month_first_days(text: str) -> str:
     """"3 April 2025" said the way a month-first locale reads it: "April 3, 2025"
     (CHAT_PLAN decision 43). Only a day the app measured goes through here; a
     note's own words are never reordered."""
+    text = _DAY_RANGE.sub(lambda m: f"{m['month']} {m['a']} {m['join']} {m['b']}" + (f", {m['year']}" if m["year"] else ""), text)
     return _DAY_FIRST.sub(lambda m: f"{m.group(2)} {m.group(1)}" + (f", {m.group(3)}" if m.group(3) else ""), text)
 
 

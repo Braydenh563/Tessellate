@@ -686,8 +686,14 @@ def _follow_slot(raw: str, turn: dict, now: datetime) -> str | None:
     from tessellate.ai import commands
 
     before = str(turn["text"])
-    #: A bare "new note" asked "What should the note say?": the reply is its text (L-chat-733).
-    if _BARE_NEW.match(before) and not raw.rstrip().endswith("?") and not _ASKING.match(raw):
+    #: A bare ask ("add a task") after a question is a new ask, never the words or the time of it.
+    from tessellate.ai import composer_suggest
+
+    if composer_suggest.open_ended(raw):
+        return None
+    #: A bare "new note" asked "What should the note say?": the reply is its text (L-chat-733). One already
+    #: filled by `composer_suggest.fill_slot` is left, or the note opened "Note: ".
+    if _BARE_NEW.match(before) and not raw.rstrip().endswith("?") and not _ASKING.match(raw) and not raw.lower().startswith("note:"):
         return f"note: {raw.strip()}"
     waiting = commands.read(before, now)
     if not waiting or waiting["intent"] != "reminder" or waiting.get("time_given"):
