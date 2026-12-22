@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 317 | 1 | 7 | 17 | 318 |
-| all | 0 | 503 | 8 | 10 | 66 | 511 |
+| general | 0 | 316 | 1 | 7 | 17 | 317 |
+| all | 0 | 502 | 8 | 10 | 66 | 510 |
 
 ## Dispatch
 
@@ -306,7 +306,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4607** `general` open, S: Files dropped on the Library are added but the list in front of you does not change. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:37 (steps, numbers, cause, fix)
 - [ ] **L-general-4608** `general` open, M: One document has four different menus, and what you can do depends on where you met it. From audit2-a-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:38 (steps, numbers, cause, fix)
 - [ ] **L-general-4609** `general` open, M: A tag, category or property put on a picture, file or document disappears: nothing shows it and nothing finds it. From audit2-a-gap1-1222. Evidence: high, missing; scratchpad/audit2-1222/a-gap1.md:44 (steps, numbers, cause, fix)
-- [ ] **L-general-4611** `general` open, S: "All" and "Everything 35" leave out recordings, bookmarks and files not attached to a note. From audit2-a-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:46 (steps, numbers, cause, fix)
 - [ ] **L-general-4613** `general` open, S: There is no way to group pictures: no album, no folder, and the category and tags that could stand in for one are not shown or filterable. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:48 (steps, numbers, cause, fix)
 - [ ] **L-general-4614** `general` open, S: A picture's own menu cannot put it anywhere: only "Copy markdown reference". From audit2-a-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:49 (steps, numbers, cause, fix)
 - [ ] **L-general-4615** `general` open, S: Undo after dropping several files takes them away one at a time. From audit2-a-gap1-1222. Evidence: low, unexpected; scratchpad/audit2-1222/a-gap1.md:50 (steps, numbers, cause, fix)

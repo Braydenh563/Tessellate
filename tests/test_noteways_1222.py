@@ -87,3 +87,13 @@ def test_the_filter_menu_holds_real_filters():
     assert "showNotesFilter.menu = " in js
     for word in ('`cat:"${v}"`', "`after:${v}`", "`kind:${v}`", '"has:file"', '"is:favourite"'):
         assert word in js, word
+
+
+def test_all_means_all_recordings_and_bookmarks_with_no_search(client):
+    """L-general-4611."""
+    client.post("/bookmarks", json={"url": "https://example.com/a", "title": "A page"}).raise_for_status()
+    client.post("/recordings", json={"title": "talk", "mime": "audio/wav"}).raise_for_status()
+    got = client.get("/library").json()
+    kinds = {item["kind"] for item in got["items"]}
+    assert {"link", "recording"} <= kinds, kinds
+    assert got["counts"]["link"] == 1 and got["counts"]["recording"] == 1

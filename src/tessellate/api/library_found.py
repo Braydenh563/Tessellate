@@ -110,20 +110,20 @@ def _picture(ref, source, title, own_text, when, size, mime, entry_id, hit, **th
     }
 
 
-def recordings(session: Session, found: dict[str, dict[int, object]]) -> list[dict]:
-    """Recordings the search found by title or transcript."""
+def recordings(session: Session, q: str, found: dict[str, dict[int, object]]) -> list[dict]:
+    """Every recording, or with a query the ones the search found by title or transcript (L-general-4611)."""
     ids = found.get("recordings", {})
-    if not ids:
+    if q and not ids:
         return []
     out = []
-    for rec in library_repo.recordings_by_ids(session, list(ids)):
+    for rec in library_repo.recordings_by_ids(session, list(ids) if q else None, PER_KIND_LIMIT):
         seconds = (rec.duration_ms or 0) // 1000
         out.append(
             {
                 "kind": "recording",
                 "id": rec.id,
                 "title": rec.title or "Recording",
-                "preview": _reason(ids[rec.id])[:240],
+                "preview": _reason(ids.get(rec.id))[:240],
                 "updated_at": rec.created_at.isoformat() if getattr(rec, "created_at", None) else "",
                 "detail": f"Audio · {seconds // 60}:{seconds % 60:02d}",
                 "size": rec.size_bytes or 0,
@@ -135,18 +135,18 @@ def recordings(session: Session, found: dict[str, dict[int, object]]) -> list[di
     return out
 
 
-def links(session: Session, found: dict[str, dict[int, object]]) -> list[dict]:
-    """Saved links the search found by title, address or note."""
+def links(session: Session, q: str, found: dict[str, dict[int, object]]) -> list[dict]:
+    """Every saved link, or with a query the ones the search found by title, address or note."""
     ids = found.get("bookmarks", {})
-    if not ids:
+    if q and not ids:
         return []
-    marks = bookmarks_repo.by_ids(session, list(ids))
+    marks = bookmarks_repo.by_ids(session, list(ids)) if q else bookmarks_repo.page(session, limit=PER_KIND_LIMIT, offset=0)[0]
     return [
         {
             "kind": "link",
             "id": mark.id,
             "title": mark.title or mark.url,
-            "preview": (_reason(ids[mark.id]) or mark.note or "")[:240],
+            "preview": (_reason(ids.get(mark.id)) or mark.note or "")[:240],
             "updated_at": mark.created_at.isoformat() if getattr(mark, "created_at", None) else "",
             "detail": mark.url,
             "size": 0,
