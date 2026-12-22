@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 223 | 1 | 7 | 17 | 224 |
-| all | 0 | 407 | 8 | 10 | 66 | 415 |
+| general | 0 | 222 | 1 | 7 | 17 | 223 |
+| all | 0 | 406 | 8 | 10 | 66 | 414 |
 
 ## Dispatch
 
@@ -337,7 +337,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4800** `general` open, S: A save that fails while offline shows the same notice twice (seen in Capture): one notice, with Try again. From INBOX 2026-12-22.
 - [ ] **L-general-4811** `general` open, S: Connections says "Nothing is joined to this note yet" for a note that shows a document in place and links to its heading: count and list the documents and files its [[links]] and ![[embeds]] name. Evidence: note "![[Trip plan]] see [[Trip plan#Flights]]" with that document there; GET /entries/{id}/connections total 0 (entry/service.py connections). From hub 13 driving the merged app, 2026-12-22.
 - [ ] **L-general-5401** `general` open, M: Desktop companion: at rest it still draws about 7 times a second, and 4 times asleep. From w-calm-1222, 2026-12-22. Evidence: Engine on its fake clock, 8 seeds, ten minutes: 6.8 wakes a second at rest in Calm and Still, 3.7 asleep, nearly all for the drifting streams (engine.py _wake, FLOW_TICK_MS and FLOW_SLEEP_MS); the cost on Windows is not measured (L-chat-896)
-- [ ] **L-general-5402** `general` open, S: UI sweeps: OVERRIDE_JS does nothing for a file that is served in a bundle. From w-calm-1222, 2026-12-22. Evidence: scratchpad/ui-sweeps/lib.js routes the file's own address, but the page asks /bundle.js?f=... and a service worker answers: the override is never served and nothing says so
 - [ ] **L-general-4812** `general` open, S: Timeline list: a row's title and its snippet are 1px apart, and the Today action's bottom edge is cut by 0.6px (gaps sweep, 1440). From hub 13, 2026-12-22.
 - [ ] **L-general-4813** `general` open, S: The Guide answers "how do I tag several notes at once?" from the notes keys topic, with a weak second line: lead with selecting notes and Tag. From hub 13, 2026-12-22.
 
