@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Links: renaming handles notes with a properties block and imported file names, leaves escaped links, addresses and comments as typed, and Undo no longer takes away words typed since.
 - Links: picking a [[ suggestion with Enter closes the menu; the next Enter wrote a second, wrong link.
 - Links: "Referenced by" lists the notes that link to a note, not only the ones that name it.
 - Links: Link to another note no longer lists the note itself.

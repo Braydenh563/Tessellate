@@ -22,20 +22,45 @@
     }
   };
 
+  //: A note's text written from a board goes only over the text it was read as (`wrote`), so
+  //: a step or panel from before a link rename or another window's edit never puts old words
+  //: back. `{ was, now }` as stored, or null when the note was left.
+  async function wbWriteNoteText(entryId, content, wrote) {
+    const put = (base) => apiJson(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify({ content, base_hash: base }) });
+    const current = await apiJson(`/entries/${entryId}`);
+    if (wrote !== undefined && current.content !== wrote) {
+      toastAction("That note has changed since, so it was left as it is.", "Replace it", () => put().then(() => loadEntries()));
+      return null;
+    }
+    const saved = await put(current.content_hash);
+    return { was: current.content, now: saved.content };
+  }
+  wbMapOpenNote.write = wbWriteNoteText;
+
+  //: A board history step that puts a note's words back.
+  wbMapOpenNote.unstep = async (entry, to) => {
+    const done = await wbWriteNoteText(entry.entryId, entry.content, entry.wrote);
+    if (done) to.push({ action: "note", entryId: entry.entryId, content: done.was, wrote: done.now });
+    await loadEntries();
+  };
+
   //: Save a note node's text to the notebook: one Undo step on the notebook's
   //: history, the cards refreshed, and the map's labels re-read so the node
   //: carries the note's new first line.
   wbMapOpenNote.save = async (entryId, before, after) => {
     //: On the board's own history, where Ctrl+Z is read while a board is open.
-    const write = (content) => async () => {
-      await apiJson(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify({ content }) });
+    const write = async (content, wrote) => {
+      const done = await wbWriteNoteText(entryId, content, wrote);
+      if (!done) return null;
       await refreshEntries([entryId]);
       await wbRefreshMapState();
       renderWhiteboardNow();
+      return done;
     };
     try {
-      await write(after)();
-      wbPushCall("Edited a note from the map", write(before), write(after));
+      const done = await write(after, before);
+      if (!done) return;
+      wbPushCall("Edited a note from the map", () => write(done.was, done.now), () => write(done.now, done.was));
       wbAnnounce("Note saved.");
     } catch (err) {
       toast(err.message || "That note could not be saved.", true);

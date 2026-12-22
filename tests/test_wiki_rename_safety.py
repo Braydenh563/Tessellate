@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.core import spacelock, vault
+from tessellate.core import deps, spacelock, vault
 from tessellate.entry import manager
 
 PASSWORD = "testpassword123"
@@ -285,9 +285,117 @@ def test_undo_leaves_what_it_cannot_put_back_and_restores_the_rest(client):
     note = _note(client, "[[Alpha]]")
     _retitle(client, target["id"], "Gamma")
     done = _ok(_ask(client, "documents", target["id"], "Alpha"))
-    gone = [{"id": holder["id"], "revision_id": 999999}]
+    gone = [{"id": holder["id"], "revision_id": 999999, "wrote": "-"}]
 
     back = _ok(client.post("/entries/wiki/undo", json={"notes": done["notes"], "documents": gone}))
     assert back["restored"] == 1
     assert _content(client, "entries", note["id"]) == "[[Alpha]]"
     assert _content(client, "documents", holder["id"]) == "[[Gamma]]"
+
+
+# --- second review of the 1222 links work ---
+
+PROPS = "---\ntype: plan\n---\n"
+
+
+def test_a_note_with_a_properties_block_is_renamed_by_its_name_not_its_fence(client):
+    item = _note(client, PROPS + "# Old\nbody")
+    linker = _note(client, "See [[Old]]")
+    saved = _edit(client, item["id"], PROPS + "# New\nbody")
+    assert saved["wiki_rename"]["new"] == "New"
+    _ok(_ask(client, "entries", item["id"], "Old"))
+    assert _content(client, "entries", linker["id"]) == "See [[New]]"
+
+
+def test_a_documents_undo_survives_the_autosave_that_follows(client):
+    target = _document(client, "Old")
+    holder = _document(client, "Holder", "See [[Old]]")
+    _retitle(client, target["id"], "New")
+    _ok(_ask(client, "documents", target["id"], "Old"))
+    #: An autosave inside the history's quiet window: it must not fold into the row Undo reads.
+    _ok(client.put(f"/documents/{holder['id']}", json={"content": "See [[New]] typed after"}))
+    from tessellate.repo import documents as documents_repo
+
+    with deps.get_db().session() as session:
+        kept = [row.content for row in documents_repo.revisions(session, holder["id"])]
+    assert "See [[Old]]" in kept
+
+
+@pytest.mark.parametrize("kind", ["entries", "documents"])
+def test_undo_never_takes_away_words_typed_since(client, kind):
+    target = _document(client, "Old")
+    make = (lambda t: _note(client, t)) if kind == "entries" else (lambda t: _document(client, "Holder", t))
+    holder = make("See [[Old]]")
+    _retitle(client, target["id"], "New")
+    done = _ok(_ask(client, "documents", target["id"], "Old"))
+    _ok(client.put(f"/{kind}/{holder['id']}", json={"content": "See [[New]] and more words"}))
+    assert _ok(client.post("/entries/wiki/undo", json=done))["restored"] == 0
+    assert _content(client, kind, holder["id"]) == "See [[New]] and more words"
+
+
+def _imported(entry_id, path):
+    from tessellate.core.database import Entry
+
+    with deps.get_db().session() as session:
+        session.get(Entry, entry_id).source_path = path
+        session.commit()
+
+
+def test_a_link_an_imported_files_name_answers_is_not_taken_over(client):
+    vault_note = _note(client, "Heading written by the importer")
+    _imported(vault_note["id"], "Projects/Old.md")
+    board = _board(client, "Old")
+    linker = _note(client, "See [[Old]]")
+    _ok(client.put(f"/whiteboard/boards/{board['id']}", json={"title": "New"}))
+    offer = _ok(_ask(client, "entries", board["id"], "Old", preview=True))
+    assert offer["notes"] == 0
+    _ask(client, "entries", board["id"], "Old")
+    assert _content(client, "entries", linker["id"]) == "See [[Old]]"
+
+
+def test_a_name_a_note_only_starts_with_is_what_a_note_reads_first(client):
+    #: A note's [[Old]] reads "Old ideas" before the document "Old".
+    _note(client, "Old ideas")
+    target = _document(client, "Old")
+    linker = _note(client, "See [[Old]]")
+    _retitle(client, target["id"], "New")
+    assert _ok(_ask(client, "documents", target["id"], "Old", preview=True))["notes"] == 0
+    assert _content(client, "entries", linker["id"]) == "See [[Old]]"
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["\\[[Old]]", "https://x.test/?q=[[Old]]", "<!-- [[Old]] -->"],
+)
+def test_escaped_links_urls_and_comments_stay_as_typed(client, text):
+    target = _document(client, "Old")
+    linker = _note(client, f"{text}\nand [[Old]]")
+    _retitle(client, target["id"], "New")
+    _ok(_ask(client, "documents", target["id"], "Old"))
+    assert _content(client, "entries", linker["id"]) == f"{text}\nand [[New]]"
+
+
+def test_locked_with_only_private_holders_says_they_keep_the_old_name(client):
+    target = _document(client, "Old")
+    holder = _note(client, "See [[Old]]")
+    _private(client, holder["id"])
+    _retitle(client, target["id"], "New")
+    vault.close()
+    offer = _ok(_ask(client, "documents", target["id"], "Old", preview=True))
+    assert offer["locked"] is True and offer["notes"] == 0
+
+
+def test_a_new_name_already_written_somewhere_is_said(client):
+    target = _document(client, "B")
+    _note(client, "[[A]] [[B]]")
+    _retitle(client, target["id"], "A")
+    assert _ok(_ask(client, "documents", target["id"], "B", preview=True))["already"] == 1
+
+
+def test_locked_with_only_a_private_holder_of_a_notes_name_is_said_too(client):
+    target = _note(client, "Old")
+    holder = _note(client, "See [[Old]]")
+    _private(client, holder["id"])
+    _edit(client, target["id"], "New")
+    vault.close()
+    assert _ok(_ask(client, "entries", target["id"], "Old", preview=True))["locked"] is True

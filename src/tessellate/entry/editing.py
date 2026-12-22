@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import contextlib
 import logging
-import re
 from types import SimpleNamespace
 
 from sqlalchemy import delete as sa_delete
@@ -113,9 +112,7 @@ def _wiki_rename(session: Session, entry, old_name: str) -> dict | None:  # noqa
     """Set when the opening line changed and other notes link to the old name."""
     if not old_name or manager_wiki.wiki_opening(entry.content) == old_name:
         return None
-    first = (entry.content or "").strip().split("\n", 1)[0]
-    new_name = re.sub(r"^\s{0,3}#{1,6}\s+", "", first).strip()
-    return wiki_names.offer(session, old_name, new_name, entry)
+    return wiki_names.offer(session, old_name, manager_wiki.opening_name(entry.content), entry)
 
 
 #: What a words filing is worth once an edit took its words away: under the review

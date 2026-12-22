@@ -202,14 +202,22 @@ const WIKI_BLOCKED = {
 function wikiLeftAlone(found) {
   const kept = [found.private && nounCount(found.private, "private item"), found.boxes && nounCount(found.boxes, "board text box", "board text boxes")].filter(Boolean);
   const locked = found.locked ? "Locked private notes were not looked through." : "";
-  return [kept.length ? `Left as written: ${kept.join(" and ")}.` : "", locked].filter(Boolean).join(" ");
+  const already = found.already ? `[[${found.new}]] is already written in ${nounCount(found.already, "other place")}; those will point here too.` : "";
+  return [kept.length ? `Left as written: ${kept.join(" and ")}.` : "", locked, already].filter(Boolean).join(" ");
 }
 
-//: When there is nothing to offer: why, or what is still written elsewhere.
-function sayWikiLeft(offer) {
-  if (offer.blocked) return toast(`Links to [[${offer.old}]] were left: ${WIKI_BLOCKED[offer.blocked]}`);
+//: The offer's words, `{ count, line }`; or, with nothing to offer, why (or what is
+//: still written elsewhere) is said and nothing comes back.
+function wikiRenameWords(offer) {
+  const count = (n, d) => [n && nounCount(n, "note"), d && nounCount(d, "document")].filter(Boolean).join(" and ");
+  const notes = offer.notes || 0;
+  const documents = offer.documents || 0;
   const left = wikiLeftAlone(offer);
-  if (left) toast(`[[${offer.old}]] is still written elsewhere. ${left}`);
+  if (offer.blocked) toast(`Links to [[${offer.old}]] were left: ${WIKI_BLOCKED[offer.blocked]}`);
+  else if (notes + documents) {
+    return { count, many: notes + documents > 200, line: `${count(notes, documents)} still ${notes + documents === 1 ? "links" : "link"} to [[${offer.old}]]. ${left}`.trim() };
+  } else if (offer.locked && !offer.private && !offer.boxes) toast(`Private notes are locked, so any that write [[${offer.old}]] keep the old name.`);
+  else if (left) toast(`[[${offer.old}]] is still written elsewhere. ${left}`);
 }
 
 //: GRAPH_PLAN 518: a rename that leaves notes or documents writing the old
@@ -220,20 +228,22 @@ async function offerWikiRename(entryId, saved, base = `/entries/${entryId}`) {
   const offer = saved?.renamed_from
     ? await apiJson(`${base}/wiki-rename`, { method: "POST", body: JSON.stringify({ old: saved.renamed_from, preview: true }) }).catch((error) => toast(error.message, true))
     : saved?.wiki_rename;
-  const notes = offer?.notes || 0;
-  const documents = offer?.documents || 0;
-  const count = (n, d) => [n && nounCount(n, "note"), d && nounCount(d, "document")].filter(Boolean).join(" and ");
-  if (offer && (offer.blocked || !(notes + documents))) return sayWikiLeft(offer);
-  toastAction(`${count(notes, documents)} still ${notes + documents === 1 ? "links" : "link"} to [[${offer.old}]]. ${wikiLeftAlone(offer)}`.trim(), `Rename to [[${offer.new}]]`, async () => {
-    if (notes + documents > 200) toast(`Updating links in ${count(notes, documents)}.`); // a few seconds
+  const words = offer && wikiRenameWords(offer); // no offer: nothing renamed, or the preview said why
+  if (!words) return;
+  const { count, many, line } = words;
+  toastAction(line, `Rename to [[${offer.new}]]`, async () => {
+    const progress = many ? toastProgress(`Updating links in ${count(offer.notes, offer.documents)}. You can keep working.`) : null; // seconds, at thousands
+    const say = (text) => (progress ? progress.done(text) : toast(text));
     try {
       const done = await apiJson(`${base}/wiki-rename`, { method: "POST", body: JSON.stringify({ old: offer.old }) });
       const who = count(done.notes.length, done.documents.length);
       pushWikiRenameUndo(base, offer.old, done, who);
-      toast(`Updated ${who}. ${wikiLeftAlone(done)}`.trim());
+      say(`Updated ${who}. ${wikiLeftAlone(done)}`.trim());
       await loadEntries().catch(() => {});
+      document.dispatchEvent(new CustomEvent("links-rewritten"));
     } catch (error) {
-      toast(error.message || voiceLine("failed", "update those links"), true);
+      if (progress) progress.done(error.message, { isError: true });
+      else toast(error.message || voiceLine("failed", "update those links"), true);
     }
   });
 }

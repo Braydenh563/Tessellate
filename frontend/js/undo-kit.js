@@ -220,13 +220,16 @@ function pushWikiRenameUndo(base, old, done, who) {
   const notes = done?.notes || [];
   const documents = done?.documents || [];
   if (!notes.length && !documents.length) return null;
-  const settle = () => refreshEntries(notes.map((note) => note.id)).catch(() => {});
+  const settle = () => {
+    document.dispatchEvent(new CustomEvent("links-rewritten"));
+    return refreshEntries(notes.map((note) => note.id)).catch(() => {});
+  };
   return pushUndo(
     `Renamed [[${old}]] in ${who}`,
     async () => {
       if (notes.length + documents.length > 200) toast("Putting the links back.");
       const back = await apiJson("/entries/wiki/undo", { method: "POST", body: JSON.stringify({ notes, documents }) });
-      if (back.restored < notes.length + documents.length) toast("Some were left as they are: binned or made private since.");
+      if (back.restored < notes.length + documents.length) toast("Some were left as they are: changed, binned or made private since.");
       await settle();
     },
     async () => {

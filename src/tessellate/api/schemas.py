@@ -528,6 +528,8 @@ class WikiRenameIn(BaseModel):
 class WikiRestoreIn(BaseModel):
     id: int
     revision_id: int
+    #: A hash of the text the rewrite wrote: a holder changed since is left.
+    wrote: str = Field(max_length=64)
 
 
 class WikiUndoIn(BaseModel):

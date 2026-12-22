@@ -30,17 +30,8 @@ def wiki_link_targets(content: str) -> list[str]:
     return list(seen.values())
 
 
-def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Entry | None:
-    """The note a [[name]] refers to, or None (`deleted`: the one in the bin).
-
-    Matched against the start of the note, because a note has no title, its
-    opening words are what a person would call it. An exact opening beats a
-    partial one, and among equals the oldest wins so a link doesn't silently
-    change meaning when a newer note happens to start the same way.
-    """
-    wanted = wiki_target(name).lower()
-    if not wanted:
-        return None
+def vault_matches(session: Session, wanted: str, deleted: bool = False) -> list[Entry]:
+    """The imported notes whose file is called `wanted` (lower case), oldest first."""
     #: **A vault's links name the file, not the first words.** An imported
     #: note carries the path it came from (`Entry.source_path`), and Obsidian
     #: writes `[[Roadmap]]` for `Projects/Roadmap.md`, so without this an
@@ -60,7 +51,7 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
         stem = like_part(wanted)
         vault_clauses.append(Entry.source_path.ilike(f"{stem}{suffix}", escape=LIKE_ESCAPE))
         vault_clauses.append(Entry.source_path.ilike(f"%/{stem}{suffix}", escape=LIKE_ESCAPE))
-    vault = session.scalars(
+    found = session.scalars(
         select(Entry)
         .where(
             Entry.is_deleted == deleted,
@@ -69,10 +60,25 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
         )
         .order_by(Entry.id)
     ).all()
-    for entry in vault:
-        stem = (entry.source_path or "").rsplit("/", 1)[-1].lower()
-        if stem.removesuffix(".md").removesuffix(".markdown") == wanted:
-            return entry
+    return [
+        entry for entry in found
+        if (entry.source_path or "").rsplit("/", 1)[-1].lower().removesuffix(".md").removesuffix(".markdown") == wanted
+    ]
+
+
+def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Entry | None:
+    """The note a [[name]] refers to, or None (`deleted`: the one in the bin).
+
+    Matched against the start of the note, because a note has no title, its
+    opening words are what a person would call it. An exact opening beats a
+    partial one, and among equals the oldest wins so a link doesn't silently
+    change meaning when a newer note happens to start the same way.
+    """
+    wanted = wiki_target(name).lower()
+    if not wanted:
+        return None
+    for entry in vault_matches(session, wanted, deleted):
+        return entry
     #: **A note that opens with a heading is named by the heading** (INBOX
     #: 517). Most notes start `# Name`, and matching the raw text against
     #: `name%` never saw past the `#`, so `[[Name]]` linked to nothing. The
@@ -106,12 +112,17 @@ _HEADING_MARK = re.compile(r"^\s{0,3}#{1,6}\s+")
 
 
 def wiki_opening(content: str | None) -> str:
-    """A note's name for [[links]]: its first line, heading marker stripped
-    (after its properties block, KG4)."""
+    """`opening_name`, lower-cased: what a [[link]] is compared with."""
+    return opening_name(content).lower()
+
+
+def opening_name(content: str | None) -> str:
+    """A note's name for [[links]] as written: its first line, heading marker
+    stripped (after its properties block, KG4)."""
     from tessellate.entry.properties import strip as strip_properties
 
     first = strip_properties(content or "").strip().split("\n", 1)[0]
-    return _HEADING_MARK.sub("", first).strip().lower()
+    return _HEADING_MARK.sub("", first).strip()
 
 
 def resolve_links_to(session: Session, entry: Entry) -> int:

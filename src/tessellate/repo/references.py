@@ -108,6 +108,17 @@ def sealed_entries(session: Session) -> list[Entry]:
     return list(session.scalars(select(Entry).where(Entry.is_deleted.is_(False), Entry.is_private.is_(True))))
 
 
+def privately_linked(session: Session, entry_id: int) -> bool:
+    """Whether a live private note holds a `[[link]]` connection to this one."""
+    query = (
+        select(EntryLink.id)
+        .join(Entry, Entry.id == EntryLink.source_entry_id)
+        .where(EntryLink.target_entry_id == entry_id, EntryLink.origin == "wiki")
+        .where(Entry.is_private.is_(True), Entry.is_deleted.is_(False))
+    )
+    return session.scalar(query.limit(1)) is not None
+
+
 def board_objects(session: Session) -> list[str]:
     """Every freeform board object's JSON, on any board that is neither binned nor private."""
     query = (

@@ -1288,12 +1288,13 @@ const WIKI_PREFIX_MAX = 300;
 
 function wikiForms(entry, needleLength) {
   const content = entry.content || "";
+  //: The name is after a properties block, as the server reads it (`manager_wiki.opening_name`).
   if (needleLength > WIKI_PREFIX_MAX) {
-    const full = content.toLowerCase();
+    const full = stripFrontmatter(content).trimStart().toLowerCase();
     return { opening: full, title: full.replace(/^#{1,6}[ \t]*/, "") };
   }
   if (entry._wikiSrc !== content) {
-    const head = content.slice(0, WIKI_PREFIX_MAX).toLowerCase();
+    const head = stripFrontmatter(content).trimStart().slice(0, WIKI_PREFIX_MAX).toLowerCase();
     entry._wikiSrc = content;
     entry._wikiOpening = head;
     entry._wikiTitle = head.replace(/^#{1,6}[ \t]*/, "");
@@ -1409,18 +1410,23 @@ function resolveWikiTarget(name) {
   //: two `find`s over it. The plain-opening match still wins over the
   //: marker-stripped one, which is what the two passes were for: it is
   //: remembered rather than searched for twice.
-  let note = null;
-  let titleMatch = null;
-  for (const entry of entries) {
-    if (entry.is_private || entry.is_board) continue;
-    const forms = wikiForms(entry, needle.length);
-    if (forms.opening.startsWith(needle)) {
-      note = entry;
-      break;
+  const noteNamed = () => {
+    let note = null;
+    let titleMatch = null;
+    for (const entry of entries) {
+      if (entry.is_private || entry.is_board) continue;
+      const forms = wikiForms(entry, needle.length);
+      //: The note called exactly this beats one that only starts with it, as on the server.
+      if (forms.title.startsWith(needle) && /^[ \t\r]*(\n|$)/.test(forms.title.slice(needle.length))) {
+        note = entry;
+        break;
+      }
+      if (!note && forms.opening.startsWith(needle)) note = entry;
+      if (!titleMatch && forms.title.startsWith(needle)) titleMatch = entry;
     }
-    if (!titleMatch && forms.title.startsWith(needle)) titleMatch = entry;
-  }
-  note = note || titleMatch;
+    return note || titleMatch;
+  };
+  const note = noteNamed();
   if (note) return { kind: "note", entry: note };
   //: **The document list the documents editor holds, when this one is
   //: empty.** `editorDocumentCache` is filled only once the `[[` picker has

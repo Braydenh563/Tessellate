@@ -243,11 +243,11 @@
       if (save && text && text !== original && node.note && node.entry_id == null) node.note.content = text; // sent with its card
       else if (save && text && text !== original) {
         try {
-          await apiJson(`/entries/${node.entry_id}`, {
+          const saved = await apiJson(`/entries/${node.entry_id}`, {
             method: "PUT",
             body: JSON.stringify({ content: text }),
           });
-          wbPushUndo({ action: "note", entryId: node.entry_id, content: original });
+          wbPushUndo({ action: "note", entryId: node.entry_id, content: original, wrote: saved.content });
           // The card reads its text out of `allEntries`; without this the next
           // render would use the old content and the edit would look discarded.
           await loadEntries();

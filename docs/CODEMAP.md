@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10570, frontend ids 3133, CSS sections 550, backend routes 902, backend modules 16624, test files 5045, tests 33379, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10571, frontend ids 3133, CSS sections 550, backend routes 902, backend modules 16631, test files 5046, tests 33394, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
-## Frontend functions (10570)
+## Frontend functions (10571)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -271,12 +271,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `appendInline` | frontend/js/notes-list.js:1243 |
 | `appendInlineRun` | frontend/js/notes-list.js:1006 |
 | `appendPictureBox` | frontend/js/notes-list.js:935 |
-| `appendPlainText` | frontend/js/notes-list.js:1718 |
+| `appendPlainText` | frontend/js/notes-list.js:1724 |
 | `attachmentCard` | frontend/js/notes-list.js:672 |
 | `attachmentFacts` | frontend/js/notes-list.js:641 |
 | `attachmentKind` | frontend/js/notes-list.js:632 |
-| `boardEmbedRef` | frontend/js/notes-list.js:1323 |
-| `boardEmbedTarget` | frontend/js/notes-list.js:1343 |
+| `boardEmbedRef` | frontend/js/notes-list.js:1324 |
+| `boardEmbedTarget` | frontend/js/notes-list.js:1344 |
 | `bodyWithoutTitleLine` | frontend/js/notes-list.js:1260 |
 | `engineQueryIds` | frontend/js/notes-list.js:278 |
 | `entryNeedsReview` | frontend/js/notes-list.js:301 |
@@ -285,44 +285,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `fillCategoryOptions` | frontend/js/notes-list.js:165 |
 | `foldNoteToolbarForFirstPaint` | frontend/js/notes-list.js:17 |
 | `heldNoteControl` | frontend/js/notes-list.js:88 |
-| `highlightIconsInto` | frontend/js/notes-list.js:1739 |
-| `highlightInto` | frontend/js/notes-list.js:1766 |
+| `highlightIconsInto` | frontend/js/notes-list.js:1745 |
+| `highlightInto` | frontend/js/notes-list.js:1772 |
 | `isRemoteImage` | frontend/js/notes-list.js:941 |
 | `isRenderableUrl` | frontend/js/notes-list.js:592 |
 | `linkAppAddresses` | frontend/js/notes-list.js:895 |
 | `liveQueryIds` | frontend/js/notes-list.js:229 |
-| `loadEmbedDocuments` | frontend/js/notes-list.js:1456 |
+| `loadEmbedDocuments` | frontend/js/notes-list.js:1462 |
 | `matchesSearch` | frontend/js/notes-list.js:470 |
 | `matchesTagCount` | frontend/js/notes-list.js:447 |
 | `meaningEngineMissing` | frontend/js/notes-list.js:325 |
-| `noteEditedTime` | frontend/js/notes-list.js:1802 |
+| `noteEditedTime` | frontend/js/notes-list.js:1808 |
 | `noteFormMayClose` | frontend/js/notes-list.js:61 |
 | `noteQueryIsEmpty` | frontend/js/notes-list.js:429 |
-| `noteRowFor` | frontend/js/notes-list.js:1868 |
+| `noteRowFor` | frontend/js/notes-list.js:1874 |
 | `noteSemanticLoaded` | frontend/js/notes-list.js:464 |
-| `noteSortName` | frontend/js/notes-list.js:1806 |
-| `notesScroller` | frontend/js/notes-list.js:1849 |
+| `noteSortName` | frontend/js/notes-list.js:1812 |
+| `notesScroller` | frontend/js/notes-list.js:1855 |
 | `openNoteEditor` | frontend/js/notes-list.js:110 |
-| `orderedNotesForCurrentView` | frontend/js/notes-list.js:1975 |
-| `paginateNotesForDisplay` | frontend/js/notes-list.js:1941 |
+| `orderedNotesForCurrentView` | frontend/js/notes-list.js:1981 |
+| `paginateNotesForDisplay` | frontend/js/notes-list.js:1947 |
 | `parseNoteQuery` | frontend/js/notes-list.js:335 |
 | `readableUrl` | frontend/js/notes-list.js:911 |
 | `remoteImageNote` | frontend/js/notes-list.js:945 |
 | `renderInlineMarkdown` | frontend/js/notes-list.js:962 |
-| `renderNoteInline` | frontend/js/notes-list.js:1632 |
-| `renderNoteText` | frontend/js/notes-list.js:1471 |
-| `renderWindowed` | frontend/js/notes-list.js:1879 |
+| `renderNoteInline` | frontend/js/notes-list.js:1638 |
+| `renderNoteText` | frontend/js/notes-list.js:1477 |
+| `renderWindowed` | frontend/js/notes-list.js:1885 |
 | `resolveCategoryChoice` | frontend/js/notes-list.js:193 |
-| `resolveWikiTarget` | frontend/js/notes-list.js:1351 |
+| `resolveWikiTarget` | frontend/js/notes-list.js:1352 |
 | `restoreFocusTo` | frontend/js/notes-list.js:72 |
 | `restoreNoteControl` | frontend/js/notes-list.js:96 |
 | `safeHref` | frontend/js/notes-list.js:856 |
 | `showNotesFilter` | frontend/js/notes-list.js:312 |
-| `sortEntries` | frontend/js/notes-list.js:1810 |
+| `sortEntries` | frontend/js/notes-list.js:1816 |
 | `swapNoteRows` | frontend/js/notes-list.js:140 |
 | `unlatex` | frontend/js/notes-list.js:791 |
 | `wikiForms` | frontend/js/notes-list.js:1289 |
-| `wikiStem` | frontend/js/notes-list.js:1307 |
+| `wikiStem` | frontend/js/notes-list.js:1308 |
 
 ### frontend/js/notes-list-view.js (30)
 
@@ -5825,7 +5825,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docFillBlankTitle` | frontend/js/documents-save.js:81 |
-| `docPrivateSpacesClosed` | frontend/js/documents-save.js:270 |
+| `docPrivateSpacesClosed` | frontend/js/documents-save.js:271 |
 | `docRefreshIfMoved` | frontend/js/documents-save.js:255 |
 | `docResolveConflict` | frontend/js/documents-save.js:204 |
 | `docRetryNow` | frontend/js/documents-save.js:191 |
@@ -6286,39 +6286,39 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatSlashRows` | frontend/js/editor.js:270 |
 | `editorApplyAction` | frontend/js/editor.js:144 |
 | `editorApplyNamed` | frontend/js/editor.js:202 |
-| `editorBareSlashRows` | frontend/js/editor.js:1436 |
+| `editorBareSlashRows` | frontend/js/editor.js:1439 |
 | `editorBlock` | frontend/js/editor.js:466 |
 | `editorBlockRows` | frontend/js/editor.js:541 |
 | `editorCaretPoint` | frontend/js/editor.js:819 |
 | `editorCloseMenu` | frontend/js/editor.js:881 |
 | `editorCodeLanguageRows` | frontend/js/editor.js:495 |
 | `editorCommands` | frontend/js/editor.js:693 |
-| `editorGroupStarts` | frontend/js/editor.js:1325 |
-| `editorHandleInput` | frontend/js/editor.js:1511 |
+| `editorGroupStarts` | frontend/js/editor.js:1328 |
+| `editorHandleInput` | frontend/js/editor.js:1514 |
 | `editorHomeMenu` | frontend/js/editor.js:836 |
 | `editorInsertBlock` | frontend/js/editor.js:218 |
 | `editorInsertBoardObject` | frontend/js/editor.js:248 |
 | `editorInsertBookmarkLink` | frontend/js/editor.js:235 |
 | `editorLinkBox` | frontend/js/editor.js:871 |
 | `editorLinkMatches` | frontend/js/editor.js:970 |
-| `editorLoadFiles` | frontend/js/editor.js:1098 |
-| `editorMenuIcon` | frontend/js/editor.js:1137 |
-| `editorMenuList` | frontend/js/editor.js:1142 |
-| `editorNextGroupStart` | frontend/js/editor.js:1335 |
+| `editorLoadFiles` | frontend/js/editor.js:1101 |
+| `editorMenuIcon` | frontend/js/editor.js:1140 |
+| `editorMenuList` | frontend/js/editor.js:1145 |
+| `editorNextGroupStart` | frontend/js/editor.js:1338 |
 | `editorNoModelEdit` | frontend/js/editor.js:511 |
 | `editorNotifyHost` | frontend/js/editor.js:55 |
-| `editorOpenMenu` | frontend/js/editor.js:1395 |
+| `editorOpenMenu` | frontend/js/editor.js:1398 |
 | `editorPickGlyph` | frontend/js/editor.js:121 |
 | `editorPositionMenu` | frontend/js/editor.js:841 |
 | `editorRankCommands` | frontend/js/editor.js:963 |
 | `editorRecentIds` | frontend/js/editor.js:439 |
-| `editorRefreshMenu` | frontend/js/editor.js:1441 |
+| `editorRefreshMenu` | frontend/js/editor.js:1444 |
 | `editorRememberBlock` | frontend/js/editor.js:448 |
-| `editorRenderMenu` | frontend/js/editor.js:1146 |
-| `editorRenderPreview` | frontend/js/editor.js:1239 |
-| `editorRevealRow` | frontend/js/editor.js:1302 |
-| `editorRunItem` | frontend/js/editor.js:1347 |
-| `editorSetActive` | frontend/js/editor.js:1281 |
+| `editorRenderMenu` | frontend/js/editor.js:1149 |
+| `editorRenderPreview` | frontend/js/editor.js:1242 |
+| `editorRevealRow` | frontend/js/editor.js:1305 |
+| `editorRunItem` | frontend/js/editor.js:1350 |
+| `editorSetActive` | frontend/js/editor.js:1284 |
 | `editorSplice` | frontend/js/editor.js:98 |
 | `editorTokenAt` | frontend/js/editor.js:909 |
 | `editorWebLink` | frontend/js/editor.js:80 |
@@ -8721,10 +8721,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `initEntryListKeyboardNav` | frontend/js/notes-wire.js:23 |
-| `offerWikiRename` | frontend/js/notes-wire.js:219 |
-| `sayWikiLeft` | frontend/js/notes-wire.js:209 |
+| `offerWikiRename` | frontend/js/notes-wire.js:227 |
 | `selectNoteRange` | frontend/js/notes-wire.js:7 |
 | `wikiLeftAlone` | frontend/js/notes-wire.js:202 |
+| `wikiRenameWords` | frontend/js/notes-wire.js:211 |
 
 ### frontend/js/notifications.js (10)
 
@@ -12883,24 +12883,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbReadableInk` | frontend/js/whiteboard-map-node.js:341 |
 | `wbRelativeLuminance` | frontend/js/whiteboard-map-node.js:300 |
 
-### frontend/js/whiteboard-map-notes.js (14)
+### frontend/js/whiteboard-map-notes.js (15)
 
 | Name | File:line |
 |---|---|
-| `wbMapCloseNote` | frontend/js/whiteboard-map-notes.js:45 |
-| `wbMapCubicAt` | frontend/js/whiteboard-map-notes.js:440 |
-| `wbMapEdgeHasArrow` | frontend/js/whiteboard-map-notes.js:433 |
-| `wbMapEdgeIsRibbon` | frontend/js/whiteboard-map-notes.js:561 |
-| `wbMapEdgeWeight` | frontend/js/whiteboard-map-notes.js:420 |
-| `wbMapOpenLink` | frontend/js/whiteboard-map-notes.js:261 |
-| `wbMapPaintLinkMark` | frontend/js/whiteboard-map-notes.js:238 |
-| `wbMapRibbonD` | frontend/js/whiteboard-map-notes.js:452 |
-| `wbMapSetTask` | frontend/js/whiteboard-map-notes.js:74 |
-| `wbMapSmoothThrough` | frontend/js/whiteboard-map-notes.js:538 |
-| `wbMapStartResizeDrag` | frontend/js/whiteboard-map-notes.js:302 |
-| `wbMapTenth` | frontend/js/whiteboard-map-notes.js:530 |
-| `wbMapToggleTaskDone` | frontend/js/whiteboard-map-notes.js:83 |
-| `wbPaintMapNodeStyle` | frontend/js/whiteboard-map-notes.js:98 |
+| `wbMapCloseNote` | frontend/js/whiteboard-map-notes.js:70 |
+| `wbMapCubicAt` | frontend/js/whiteboard-map-notes.js:465 |
+| `wbMapEdgeHasArrow` | frontend/js/whiteboard-map-notes.js:458 |
+| `wbMapEdgeIsRibbon` | frontend/js/whiteboard-map-notes.js:586 |
+| `wbMapEdgeWeight` | frontend/js/whiteboard-map-notes.js:445 |
+| `wbMapOpenLink` | frontend/js/whiteboard-map-notes.js:286 |
+| `wbMapPaintLinkMark` | frontend/js/whiteboard-map-notes.js:263 |
+| `wbMapRibbonD` | frontend/js/whiteboard-map-notes.js:477 |
+| `wbMapSetTask` | frontend/js/whiteboard-map-notes.js:99 |
+| `wbMapSmoothThrough` | frontend/js/whiteboard-map-notes.js:563 |
+| `wbMapStartResizeDrag` | frontend/js/whiteboard-map-notes.js:327 |
+| `wbMapTenth` | frontend/js/whiteboard-map-notes.js:555 |
+| `wbMapToggleTaskDone` | frontend/js/whiteboard-map-notes.js:108 |
+| `wbPaintMapNodeStyle` | frontend/js/whiteboard-map-notes.js:123 |
+| `wbWriteNoteText` | frontend/js/whiteboard-map-notes.js:28 |
 
 ### frontend/js/whiteboard-map-radial.js (25)
 
@@ -13714,38 +13715,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbBeginTextEdit` | frontend/js/whiteboard-textedit.js:284 |
 | `wbBoardPutStep` | frontend/js/whiteboard-textedit.js:753 |
 | `wbBulletTextLines` | frontend/js/whiteboard-textedit.js:265 |
-| `wbCommitOpenEdit` | frontend/js/whiteboard-textedit.js:1014 |
-| `wbCreateObject` | frontend/js/whiteboard-textedit.js:1083 |
-| `wbCreateSticky` | frontend/js/whiteboard-textedit.js:1172 |
-| `wbCreateTextBox` | frontend/js/whiteboard-textedit.js:1243 |
+| `wbCommitOpenEdit` | frontend/js/whiteboard-textedit.js:1011 |
+| `wbCreateObject` | frontend/js/whiteboard-textedit.js:1080 |
+| `wbCreateSticky` | frontend/js/whiteboard-textedit.js:1169 |
+| `wbCreateTextBox` | frontend/js/whiteboard-textedit.js:1240 |
 | `wbDetachEditorMenu` | frontend/js/whiteboard-textedit.js:377 |
 | `wbEditableSurface` | frontend/js/whiteboard-textedit.js:383 |
 | `wbEditedText` | frontend/js/whiteboard-textedit.js:605 |
 | `wbEditorSurfaceById` | frontend/js/whiteboard-textedit.js:527 |
 | `wbEndTextEdit` | frontend/js/whiteboard-textedit.js:696 |
-| `wbFillPaperPicker` | frontend/js/whiteboard-textedit.js:1194 |
+| `wbFillPaperPicker` | frontend/js/whiteboard-textedit.js:1191 |
 | `wbGrowBoxToWords` | frontend/js/whiteboard-textedit.js:683 |
 | `wbIndentEditableLines` | frontend/js/whiteboard-textedit.js:616 |
-| `wbIsSticky` | frontend/js/whiteboard-textedit.js:1135 |
+| `wbIsSticky` | frontend/js/whiteboard-textedit.js:1132 |
 | `wbItemTransform` | frontend/js/whiteboard-textedit.js:703 |
-| `wbKeyboardEnter` | frontend/js/whiteboard-textedit.js:1149 |
+| `wbKeyboardEnter` | frontend/js/whiteboard-textedit.js:1146 |
 | `wbOpenRunMenu` | frontend/js/whiteboard-textedit.js:170 |
 | `wbPaintTextContent` | frontend/js/whiteboard-textedit.js:21 |
 | `wbPushCall` | frontend/js/whiteboard-textedit.js:764 |
-| `wbRedo` | frontend/js/whiteboard-textedit.js:1061 |
+| `wbRedo` | frontend/js/whiteboard-textedit.js:1058 |
 | `wbRegisterEditorContexts` | frontend/js/whiteboard-textedit.js:359 |
 | `wbRunApply` | frontend/js/whiteboard-textedit.js:110 |
 | `wbRunChars` | frontend/js/whiteboard-textedit.js:85 |
 | `wbSelectionBarFit` | frontend/js/whiteboard-textedit.js:556 |
-| `wbSetStickyPaper` | frontend/js/whiteboard-textedit.js:1224 |
+| `wbSetStickyPaper` | frontend/js/whiteboard-textedit.js:1221 |
 | `wbSketchAngleFromCenterDeg` | frontend/js/whiteboard-textedit.js:722 |
-| `wbSketchData` | frontend/js/whiteboard-textedit.js:1263 |
+| `wbSketchData` | frontend/js/whiteboard-textedit.js:1260 |
 | `wbSketchLiveEls` | frontend/js/whiteboard-textedit.js:731 |
 | `wbSpliceEditable` | frontend/js/whiteboard-textedit.js:507 |
-| `wbStickyFolds` | frontend/js/whiteboard-textedit.js:1131 |
+| `wbStickyFolds` | frontend/js/whiteboard-textedit.js:1128 |
 | `wbTextFitHeight` | frontend/js/whiteboard-textedit.js:674 |
 | `wbTextFormatKey` | frontend/js/whiteboard-textedit.js:538 |
-| `wbUndo` | frontend/js/whiteboard-textedit.js:1035 |
+| `wbUndo` | frontend/js/whiteboard-textedit.js:1032 |
 | `wbWrapRange` | frontend/js/whiteboard-textedit.js:40 |
 | `wbWrapTextSelection` | frontend/js/whiteboard-textedit.js:58 |
 
@@ -17916,7 +17917,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/documents/run-sandbox` | GET | `run_sandbox` | src/tessellate/api/run_sandbox.py:147 |
 | `/documents/run-sandbox/python` | GET | `run_sandbox_python` | src/tessellate/api/run_sandbox.py:237 |
 | `/documents/{document_id}/code-assist` | POST | `code_assist_route` | src/tessellate/api/routes_code_assist.py:37 |
-| `/documents/{document_id}/wiki-rename` | POST | `document_wiki_rename` | src/tessellate/api/routes_wiki.py:44 |
+| `/documents/{document_id}/wiki-rename` | POST | `document_wiki_rename` | src/tessellate/api/routes_wiki.py:42 |
 | `/done` | POST | `done_insight` | src/tessellate/api/routes_insights.py:586 |
 | `/download` | POST | `download` | src/tessellate/api/routes_llama_server.py:31 |
 | `/drop` | POST | `drop` | src/tessellate/api/routes_review.py:108 |
@@ -17931,8 +17932,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/embedding-models/{model_id}/download` | POST | `download_embedding_model` | src/tessellate/api/routes_settings_extras.py:285 |
 | `/enrol/begin` | POST | `enrol_begin` | src/tessellate/api/routes_hello.py:99 |
 | `/enrol/finish` | POST | `enrol_finish` | src/tessellate/api/routes_hello.py:142 |
-| `/entries/wiki/missing` | GET | `wiki_missing` | src/tessellate/api/routes_wiki.py:62 |
-| `/entries/wiki/undo` | POST | `wiki_undo` | src/tessellate/api/routes_wiki.py:52 |
+| `/entries/wiki/missing` | GET | `wiki_missing` | src/tessellate/api/routes_wiki.py:60 |
+| `/entries/wiki/undo` | POST | `wiki_undo` | src/tessellate/api/routes_wiki.py:50 |
 | `/entries/{entry_id}/also-in` | PUT | `set_also_in` | src/tessellate/api/routes_groups.py:89 |
 | `/entries/{entry_id}/files` | POST | `upload_file` | src/tessellate/api/routes_files.py:159 |
 | `/entries/{entry_id}/meeting` | GET | `read_meeting` | src/tessellate/api/routes_meetings.py:90 |
@@ -17941,7 +17942,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/entries/{entry_id}/meeting/summarise` | POST | `summarise_meeting` | src/tessellate/api/routes_meetings.py:240 |
 | `/entries/{entry_id}/properties` | GET | `entry_properties` | src/tessellate/api/routes_properties.py:46 |
 | `/entries/{entry_id}/properties` | PUT | `put_properties` | src/tessellate/api/routes_properties.py:62 |
-| `/entries/{entry_id}/wiki-rename` | POST | `wiki_rename` | src/tessellate/api/routes_wiki.py:31 |
+| `/entries/{entry_id}/wiki-rename` | POST | `wiki_rename` | src/tessellate/api/routes_wiki.py:30 |
 | `/events` | GET | `event_feed` | src/tessellate/api/routes_settings_audit.py:247 |
 | `/events/redo` | POST | `redo_undo` | src/tessellate/api/routes_settings_audit.py:236 |
 | `/events/undo` | POST | `undo_actor` | src/tessellate/api/routes_settings_audit.py:200 |
@@ -18624,7 +18625,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16624)
+## Backend modules (16631)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -34129,11 +34130,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_answer` | src/tessellate/api/routes_wiki.py:21 |
-| `document_wiki_rename` | src/tessellate/api/routes_wiki.py:45 |
-| `wiki_missing` | src/tessellate/api/routes_wiki.py:63 |
-| `wiki_rename` | src/tessellate/api/routes_wiki.py:32 |
-| `wiki_undo` | src/tessellate/api/routes_wiki.py:53 |
+| `_answer` | src/tessellate/api/routes_wiki.py:20 |
+| `document_wiki_rename` | src/tessellate/api/routes_wiki.py:43 |
+| `wiki_missing` | src/tessellate/api/routes_wiki.py:61 |
+| `wiki_rename` | src/tessellate/api/routes_wiki.py:31 |
+| `wiki_undo` | src/tessellate/api/routes_wiki.py:51 |
 
 ### src/tessellate/api/run_sandbox.py (13)
 
@@ -34179,7 +34180,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `TurnFrame` | src/tessellate/api/schemas.py:491 |
 | `WikiRenameIn` | src/tessellate/api/schemas.py:522 |
 | `WikiRestoreIn` | src/tessellate/api/schemas.py:528 |
-| `WikiUndoIn` | src/tessellate/api/schemas.py:533 |
+| `WikiUndoIn` | src/tessellate/api/schemas.py:535 |
 | `known_note_colour` | src/tessellate/api/schemas.py:83 |
 | `not_blank` | src/tessellate/api/schemas.py:16 |
 
@@ -38208,15 +38209,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_after_content_edit` | src/tessellate/entry/editing.py:65 |
-| `_apply_flags` | src/tessellate/entry/editing.py:98 |
-| `_content_change` | src/tessellate/entry/editing.py:49 |
-| `_kept_share` | src/tessellate/entry/editing.py:130 |
-| `_reread_filing` | src/tessellate/entry/editing.py:136 |
-| `_wiki_rename` | src/tessellate/entry/editing.py:112 |
-| `readable` | src/tessellate/entry/editing.py:41 |
-| `stored_form` | src/tessellate/entry/editing.py:28 |
-| `update` | src/tessellate/entry/editing.py:166 |
+| `_after_content_edit` | src/tessellate/entry/editing.py:64 |
+| `_apply_flags` | src/tessellate/entry/editing.py:97 |
+| `_content_change` | src/tessellate/entry/editing.py:48 |
+| `_kept_share` | src/tessellate/entry/editing.py:127 |
+| `_reread_filing` | src/tessellate/entry/editing.py:133 |
+| `_wiki_rename` | src/tessellate/entry/editing.py:111 |
+| `readable` | src/tessellate/entry/editing.py:40 |
+| `stored_form` | src/tessellate/entry/editing.py:27 |
+| `update` | src/tessellate/entry/editing.py:163 |
 
 ### src/tessellate/entry/export_folder.py (59)
 
@@ -38702,16 +38703,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `wiki_shown` | src/tessellate/entry/manager_text.py:385 |
 | `wiki_target` | src/tessellate/entry/manager_text.py:374 |
 
-### src/tessellate/entry/manager_wiki.py (6)
+### src/tessellate/entry/manager_wiki.py (8)
 
 | Name | File:line |
 |---|---|
-| `find_by_wiki_name` | src/tessellate/entry/manager_wiki.py:33 |
-| `resolve_links_to` | src/tessellate/entry/manager_wiki.py:117 |
-| `seed_example_notes` | src/tessellate/entry/manager_wiki.py:229 |
-| `sync_wiki_links` | src/tessellate/entry/manager_wiki.py:141 |
+| `find_by_wiki_name` | src/tessellate/entry/manager_wiki.py:69 |
+| `opening_name` | src/tessellate/entry/manager_wiki.py:119 |
+| `resolve_links_to` | src/tessellate/entry/manager_wiki.py:128 |
+| `seed_example_notes` | src/tessellate/entry/manager_wiki.py:240 |
+| `sync_wiki_links` | src/tessellate/entry/manager_wiki.py:152 |
+| `vault_matches` | src/tessellate/entry/manager_wiki.py:33 |
 | `wiki_link_targets` | src/tessellate/entry/manager_wiki.py:19 |
-| `wiki_opening` | src/tessellate/entry/manager_wiki.py:108 |
+| `wiki_opening` | src/tessellate/entry/manager_wiki.py:114 |
 
 ### src/tessellate/entry/meetings.py (31)
 
@@ -39396,29 +39399,33 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `topic_of` | src/tessellate/entry/topics.py:327 |
 | `with_categories` | src/tessellate/entry/topics.py:331 |
 
-### src/tessellate/entry/wiki_names.py (19)
+### src/tessellate/entry/wiki_names.py (23)
 
 | Name | File:line |
 |---|---|
-| `_answering` | src/tessellate/entry/wiki_names.py:51 |
-| `_blocked` | src/tessellate/entry/wiki_names.py:126 |
-| `_boxes` | src/tessellate/entry/wiki_names.py:117 |
-| `_holding` | src/tessellate/entry/wiki_names.py:102 |
-| `_kind` | src/tessellate/entry/wiki_names.py:41 |
-| `_left` | src/tessellate/entry/wiki_names.py:153 |
-| `_others` | src/tessellate/entry/wiki_names.py:59 |
-| `_plan` | src/tessellate/entry/wiki_names.py:135 |
-| `_private_holders` | src/tessellate/entry/wiki_names.py:84 |
-| `_sealed` | src/tessellate/entry/wiki_names.py:47 |
-| `_strings` | src/tessellate/entry/wiki_names.py:94 |
-| `_swapper` | src/tessellate/entry/wiki_names.py:65 |
-| `_write_document` | src/tessellate/entry/wiki_names.py:195 |
-| `_write_note` | src/tessellate/entry/wiki_names.py:183 |
-| `missing` | src/tessellate/entry/wiki_names.py:257 |
-| `offer` | src/tessellate/entry/wiki_names.py:161 |
-| `rewrite` | src/tessellate/entry/wiki_names.py:206 |
-| `undo` | src/tessellate/entry/wiki_names.py:231 |
-| `writable_name` | src/tessellate/entry/wiki_names.py:36 |
+| `_already` | src/tessellate/entry/wiki_names.py:209 |
+| `_answering` | src/tessellate/entry/wiki_names.py:57 |
+| `_blocked` | src/tessellate/entry/wiki_names.py:137 |
+| `_boxes` | src/tessellate/entry/wiki_names.py:128 |
+| `_fingerprint` | src/tessellate/entry/wiki_names.py:218 |
+| `_holding` | src/tessellate/entry/wiki_names.py:113 |
+| `_kind` | src/tessellate/entry/wiki_names.py:47 |
+| `_left` | src/tessellate/entry/wiki_names.py:178 |
+| `_others` | src/tessellate/entry/wiki_names.py:70 |
+| `_plan` | src/tessellate/entry/wiki_names.py:150 |
+| `_private_holders` | src/tessellate/entry/wiki_names.py:95 |
+| `_sealed` | src/tessellate/entry/wiki_names.py:53 |
+| `_strings` | src/tessellate/entry/wiki_names.py:105 |
+| `_swapper` | src/tessellate/entry/wiki_names.py:76 |
+| `_undo_documents` | src/tessellate/entry/wiki_names.py:284 |
+| `_undo_notes` | src/tessellate/entry/wiki_names.py:268 |
+| `_write_document` | src/tessellate/entry/wiki_names.py:235 |
+| `_write_note` | src/tessellate/entry/wiki_names.py:223 |
+| `missing` | src/tessellate/entry/wiki_names.py:308 |
+| `offer` | src/tessellate/entry/wiki_names.py:186 |
+| `rewrite` | src/tessellate/entry/wiki_names.py:240 |
+| `undo` | src/tessellate/entry/wiki_names.py:299 |
+| `writable_name` | src/tessellate/entry/wiki_names.py:42 |
 
 ### src/tessellate/launcher_loading.py (3)
 
@@ -40109,17 +40116,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `page` | src/tessellate/repo/recordings.py:30 |
 | `space_of` | src/tessellate/repo/recordings.py:57 |
 
-### src/tessellate/repo/references.py (9)
+### src/tessellate/repo/references.py (10)
 
 | Name | File:line |
 |---|---|
-| `board_objects` | src/tessellate/repo/references.py:111 |
+| `board_objects` | src/tessellate/repo/references.py:122 |
 | `boards_holding_cards` | src/tessellate/repo/references.py:20 |
 | `boards_holding_note_objects` | src/tessellate/repo/references.py:33 |
 | `entries_holding` | src/tessellate/repo/references.py:95 |
-| `has_private` | src/tessellate/repo/references.py:121 |
+| `has_private` | src/tessellate/repo/references.py:132 |
 | `like_part` | src/tessellate/repo/references.py:15 |
 | `notes_linking_to` | src/tessellate/repo/references.py:81 |
+| `privately_linked` | src/tessellate/repo/references.py:111 |
 | `scan_notes` | src/tessellate/repo/references.py:53 |
 | `sealed_entries` | src/tessellate/repo/references.py:106 |
 
@@ -41087,7 +41095,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33379)
+## Tests (33394)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -46084,7 +46092,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wiki_links_alias.py | 10 |
 | tests/test_wiki_links_headings.py | 4 |
 | tests/test_wiki_picker_ranking.py | 4 |
-| tests/test_wiki_rename_safety.py | 16 |
+| tests/test_wiki_rename_js.py | 6 |
+| tests/test_wiki_rename_safety.py | 25 |
 | tests/test_window_cites_l372.py | 4 |
 | tests/test_window_fit.py | 25 |
 | tests/test_window_followup_251.py | 1 |

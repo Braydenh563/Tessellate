@@ -4,14 +4,13 @@ nor the documents' router grows for what both share (entry/wiki_names.py)."""
 
 from __future__ import annotations
 
-import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from tessellate.api.schemas import WikiRenameIn, WikiUndoIn
 from tessellate.core.deps import get_session
-from tessellate.entry import manager_text, wiki_names
+from tessellate.entry import manager_text, manager_wiki, wiki_names
 from tessellate.repo import notes as notes_repo
 from tessellate.repo.content import BOARDS, DOCUMENTS, NOTES
 
@@ -36,8 +35,7 @@ def wiki_rename(entry_id: int, body: WikiRenameIn, session: Session = Depends(ge
     #: The notes' store answers for anything not live (a binned one is a 409, not a 404).
     row = next(iter(notes_repo.live_by_ids(session, [entry_id])), None)
     entry = (BOARDS if row is not None and row.is_board else NOTES).writable(session, entry_id)
-    first = (manager_text.readable_content(entry) or "").strip().split("\n", 1)[0]
-    new = re.sub(r"^\s{0,3}#{1,6}\s+", "", first).strip()
+    new = manager_wiki.opening_name(manager_text.readable_content(entry))
     return _answer(session, body, new, entry)
 
 
@@ -54,8 +52,8 @@ def wiki_undo(body: WikiUndoIn, session: Session = Depends(get_session)) -> dict
     """Put back every note and document one rewrite changed, in one go."""
     return wiki_names.undo(
         session,
-        [(row.id, row.revision_id) for row in body.notes],
-        [(row.id, row.revision_id) for row in body.documents],
+        [(row.id, row.revision_id, row.wrote) for row in body.notes],
+        [(row.id, row.revision_id, row.wrote) for row in body.documents],
     )
 
 

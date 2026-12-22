@@ -7,6 +7,7 @@ out of its private place, never to a name a link cannot mean; and all of it or n
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections.abc import Callable
@@ -24,12 +25,17 @@ from tessellate.repo.references import like_part
 
 #: The order a name is read in, by where it is written: documents-embeds.js
 #: `docResolveWikiTarget` in a document, notes-list.js `resolveWikiTarget` in a note.
-_ORDER = {"note": ("board", "note", "document"), "document": ("document", "board", "note")}
+#: "vault" is an imported file's name; "prefix", a note that only starts with the words.
+_ORDER = {
+    "note": ("vault", "board", "note", "prefix", "document"),
+    "document": ("document", "vault", "board", "note", "prefix"),
+}
 
-#: Fenced blocks and inline code are shown as typed, so they stay as typed.
+#: Code, comments, addresses and `\\[[` are not links, so they stay as typed.
 _CODE = (
     r"^[ \t]{0,3}(?P<fence>`{3,}|~{3,})[\s\S]*?(?:^[ \t]{0,3}(?P=fence)[`~]*[ \t]*$|\Z)"
     r"|(?<!`)(?P<tick>`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])+?(?<!`)(?P=tick)(?!`)"
+    r"|\\\[\[|<!--[\s\S]*?-->|[a-z][a-z0-9+.-]*://[^\s<>()]*"
 )
 
 
@@ -49,10 +55,15 @@ def _sealed(session: Session, item) -> bool:  # noqa: ANN001
 
 
 def _answering(session: Session, name: str) -> set[tuple[str, int]]:
-    """(kind, id) of every readable item called exactly `name`."""
+    """(kind, id) of every readable item a `[[name]]` can be read as."""
     wanted = name.strip().lower()
-    rows = references_repo.entries_holding(session, f"%{like_part(wanted)}%")
-    found = {(_kind(row), row.id) for row in rows if manager_wiki.wiki_opening(row.content) == wanted}
+    found = {("vault", row.id) for row in manager_wiki.vault_matches(session, wanted)}
+    for row in references_repo.entries_holding(session, f"%{like_part(wanted)}%"):
+        opening = manager_wiki.wiki_opening(row.content)
+        if opening == wanted:
+            found.add((_kind(row), row.id))
+        elif opening.startswith(wanted) and not row.is_board:
+            found.add(("prefix", row.id))
     return found | {("document", row.id) for row in documents_repo.titled(session, wanted)}
 
 
@@ -129,23 +140,37 @@ def _blocked(session: Session, new: str, item) -> str | None:  # noqa: ANN001
         return "private"
     if not writable_name(new):
         return "unwritable"
-    return "taken" if _others(_answering(session, new), item) else None
+    others = _others(_answering(session, new), item)
+    #: A note that only starts with the name is read before a document, never before a note or board.
+    if not isinstance(item, Document):
+        others = [kind for kind in others if kind != "prefix"]
+    return "taken" if others else None
 
 
 def _plan(session: Session, old: str, new: str, item) -> dict:  # noqa: ANN001
     """What renaming `item` from `old` to `new` would touch, and what it would not."""
     swap = _swapper(session, old, new)
+    #: An imported note keeps its file's name, so links by it still reach it.
+    stays = not isinstance(item, Document) and ("vault", item.id) in _answering(session, old)
 
     def links(text: str) -> bool:
-        return swap(text) != (text or "")
+        return not stays and swap(text) != (text or "")
 
     notes, documents, in_notes = _holding(session, links, old, item)
+    private = _private_holders(session, links, item)
+    #: Locked, the holders cannot be read: said when a link could be there (a note's
+    #: is known by the connection it made; documents and boards make none).
+    locked = private is None and not stays and bool(
+        notes or documents or isinstance(item, Document) or item.is_board
+        or references_repo.privately_linked(session, item.id)
+    )
     return {
         "swap": swap,
         "notes": notes,
         "documents": documents,
         "boxes": _boxes(session, links) if in_notes else 0,
-        "private": _private_holders(session, links, item),
+        "private": private,
+        "locked": locked,
         "blocked": _blocked(session, new, item),
     }
 
@@ -153,7 +178,7 @@ def _plan(session: Session, old: str, new: str, item) -> dict:  # noqa: ANN001
 def _left(plan: dict) -> dict:
     """The holders a rewrite leaves as they are, said only when there are some."""
     left = {key: plan[key] for key in ("boxes", "private") if plan[key]}
-    if plan["private"] is None and (plan["notes"] or plan["documents"]):
+    if plan["locked"]:
         left["locked"] = True
     return left
 
@@ -165,7 +190,7 @@ def offer(session: Session, old: str, new: str, item) -> dict | None:  # noqa: A
     if not old or len(old) > 120 or not new or old.lower() == new.lower():
         return None
     plan = _plan(session, old, new, item)
-    if not (plan["notes"] or plan["documents"] or plan["private"] or plan["boxes"]):
+    if not (plan["notes"] or plan["documents"] or plan["private"] or plan["boxes"] or plan["locked"]):
         return None
     #: Spelt as a holder wrote it (a note save knows the old name only in lower case).
     for holder in [*plan["notes"], *plan["documents"]][:1]:
@@ -176,7 +201,22 @@ def offer(session: Session, old: str, new: str, item) -> dict | None:  # noqa: A
         found["documents"] = len(plan["documents"])
     if plan["blocked"]:
         found["blocked"] = plan["blocked"]
+    elif already := _already(session, new, item):
+        found["already"] = already
     return found
+
+
+def _already(session: Session, new: str, item) -> int:  # noqa: ANN001
+    """How many other places write `[[new]]` before anything was called that."""
+    swap, like = _swapper(session, new, ""), f"%[[%{like_part(new)}%"
+    mine = isinstance(item, Document)
+    rows = [row for row in references_repo.entries_holding(session, like) if mine or row.id != item.id]
+    rows += [row for row in documents_repo.writing(session, like) if not mine or row.id != item.id]
+    return sum(swap(row.content) != row.content for row in rows)
+
+
+def _fingerprint(text: str | None) -> str:
+    return hashlib.sha256((text or "").encode("utf-8")).hexdigest()[:16]
 
 
 @events.writes("entry", "edited")
@@ -192,15 +232,9 @@ def _write_note(session: Session, entry, content: str, tags: str) -> None:  # no
     )
 
 
-def _write_document(session: Session, document: Document, content: str, source: str) -> int:
-    """Snapshot, then write; returns the snapshot's id."""
-    documents_repo.record_revision(
-        session, document, source, quiet_seconds=0, keep=documents_repo.MAX_DOCUMENT_REVISIONS
-    )
-    kept = documents_repo.revisions(session, document.id)[0].id
+def _write_document(session: Session, document: Document, content: str) -> None:
     document.content = content
     document.updated_at = utcnow()
-    return kept
 
 
 def rewrite(session: Session, old: str, new: str, item) -> dict | None:  # noqa: ANN001
@@ -215,11 +249,14 @@ def rewrite(session: Session, old: str, new: str, item) -> dict | None:  # noqa:
         return None
     notes, documents = [], []
     for holder in plan["notes"]:
-        notes.append({"id": holder.id, "revision_id": manager.record_revision(session, holder).id})
-        _write_note(session, holder, plan["swap"](holder.content), holder.tags)
+        text, kept = plan["swap"](holder.content), manager.record_revision(session, holder).id
+        notes.append({"id": holder.id, "revision_id": kept, "wrote": _fingerprint(text)})
+        _write_note(session, holder, text, holder.tags)
     for holder in plan["documents"]:
-        kept = _write_document(session, holder, plan["swap"](holder.content), "edit")
-        documents.append({"id": holder.id, "revision_id": kept})
+        #: A named version: no autosave folds into it, so Undo and History keep the old text.
+        text, kept = plan["swap"](holder.content), documents_repo.name_version(session, holder, "Before a link rename").id
+        documents.append({"id": holder.id, "revision_id": kept, "wrote": _fingerprint(text)})
+        _write_document(session, holder, text)
     total = len(notes) + len(documents)
     if total:
         entity = "document" if isinstance(item, Document) else "entry"
@@ -228,28 +265,42 @@ def rewrite(session: Session, old: str, new: str, item) -> dict | None:  # noqa:
     return {"rewritten": total, "notes": notes, "documents": documents, **_left(plan)}
 
 
-def undo(session: Session, notes: list[tuple[int, int]], documents: list[tuple[int, int]]) -> dict:
-    """Put a rewrite's holders back, (id, revision id) each, in one commit. One
-    binned or made private since is left, as is one whose version has gone."""
+def _undo_notes(session: Session, rows: list[tuple[int, int, str]]) -> int:
+    live = {row.id: row for row in notes_repo.live_by_ids(session, [item_id for item_id, _, _ in rows])}
     restored = 0
-    live = {row.id: row for row in notes_repo.live_by_ids(session, [item_id for item_id, _ in notes])}
-    for item_id, revision_id in notes:
+    for item_id, revision_id, wrote in rows:
         entry, version = live.get(item_id), notes_repo.revision(session, revision_id)
         if entry is None or entry.is_private or version is None or version.entry_id != item_id:
             continue
-        content, tags = version.content, version.tags
+        if _fingerprint(entry.content) != wrote:
+            continue
+        content = version.content
         manager.record_revision(session, entry)
-        _write_note(session, entry, content, tags)
+        _write_note(session, entry, content, entry.tags)
         restored += 1
+    return restored
+
+
+def _undo_documents(session: Session, rows: list[tuple[int, int, str]]) -> int:
     editable = {row.id: row for row in documents_repo.writing(session, "%")}
-    for item_id, revision_id in documents:
+    restored = 0
+    for item_id, revision_id, wrote in rows:
         document = editable.get(item_id)
         version = next((row for row in documents_repo.revisions(session, item_id) if row.id == revision_id), None)
-        if document is None or version is None:
+        if document is None or version is None or _fingerprint(document.content) != wrote:
             continue
-        #: Read before the snapshot, which may fold into the very row being restored.
-        _write_document(session, document, version.content or "", "restore")
+        content = version.content or ""
+        documents_repo.name_version(session, document, "Before undoing a link rename")
+        _write_document(session, document, content)
         restored += 1
+    return restored
+
+
+def undo(session: Session, notes: list[tuple[int, int, str]], documents: list[tuple[int, int, str]]) -> dict:
+    """Put a rewrite's holders back, (id, revision id, what it wrote) each, in one
+    commit. One changed, binned or made private since is left, as is one whose
+    version has gone."""
+    restored = _undo_notes(session, notes) + _undo_documents(session, documents)
     session.commit()
     return {"restored": restored}
 

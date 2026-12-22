@@ -854,10 +854,7 @@
     //: The note behind a card: its words as they were, or the note a branch
     //: card made, to the recycle bin and back (never purged from here).
     if (entry.action === "note") {
-      const current = await apiJson(`/entries/${entry.entryId}`);
-      await apiJson(`/entries/${entry.entryId}`, { method: "PUT", body: JSON.stringify({ content: entry.content }) });
-      to.push({ action: "note", entryId: entry.entryId, content: current.content });
-      await loadEntries();
+      await wbMapOpenNote.unstep(entry, to);
       return true;
     }
     if (entry.action === "noteMade" || entry.action === "noteBinned") {
