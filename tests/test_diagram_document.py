@@ -99,7 +99,9 @@ def test_an_mmd_document_opens_in_blocks_and_its_view_is_never_stored():
     # held means "not written to the prefs a markdown document reads".
     assert 'docViewState.held = !type.previewable && (docView === "source" || type.ext === "mmd")' in setter
     assert "if (!docViewState.held) prefs.set(DOC_VIEW_KEY, docView)" in setter
-    preview = docs[docs.index("function renderDocPreview() {") :]
+    # Its own function since the preview was split for its complexity; renderDocPreview hands a diagram to it.
+    preview = docs[docs.index("function docPreviewDiagram(") :]
     preview = preview[: preview.index("\n}\n")]
+    assert "docPreviewDiagram(preview)" in docs[docs.index("function renderDocPreview() {") :]
     # The preview is the block pane (it keeps its own DOM), not a fence drawn through the frame.
     assert 'ensureModule("diagramBuilder")' in preview and '"```mermaid\\n" + text' not in preview

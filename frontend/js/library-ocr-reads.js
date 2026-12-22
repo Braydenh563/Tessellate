@@ -14,8 +14,8 @@ function ocrRegionsUrl(image, page = 0) {
   const reader = document.getElementById("ocr-reader")?.value || "";
   const local = reader === "tesseract" || reader === "rapidocr";
   const auto = local && !ocrUi.setAside.has(`${ocrRailKey(image)}:${page}`) ? "1" : "0";
-  //: RapidOCR by name reads the first look too (INBOX 717).
-  return `${base}?page=${page}&auto=${auto}${reader === "rapidocr" ? "&engine=rapidocr" : ""}`;
+  //: The engine picked reads the first look too (INBOX 717).
+  return `${base}?page=${page}&auto=${auto}${local ? `&engine=${reader}` : ""}`;
 }
 
 //: The rendered picture of one page, an image is itself the page, a PDF has
@@ -334,7 +334,7 @@ const ocrTileSteps = {
     if (modelStatus && modelStatus.tesseract_available === false) {
       ocrBtn.disabled = true;
       ocrBtn.title = "Unavailable: no reader installed";
-      ocrBtn.setAttribute("aria-description", "Unavailable: no OCR reader is installed. Install Tesseract or RapidOCR in Settings, Packages.");
+      ocrBtn.setAttribute("aria-description", "Unavailable: no OCR reader is installed. Install RapidOCR in Settings, Packages.");
       ocrBtn.setAttribute("aria-label", ocrBtn.title);
     }
     ocrBtn.addEventListener("click", async (event) => {

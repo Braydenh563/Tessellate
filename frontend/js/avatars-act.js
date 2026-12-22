@@ -639,8 +639,8 @@
     //: on the compositor and nothing runs here. **In its large view, every 2.5
     //: to 6 seconds** (INBOX 443, the owner: "needs more life and not just a
     //: statue"): it is being watched, and that is the place for it to play.
-    //: Its mind (companion-menu.js, `NMB_MIND.nextIn`) places the wait in that range.
-    nmb.timer = setTimeout(K.nameMarkBuddyTick, nmb.visit ? 2500 + Math.random() * 3500 : nmb.mind?.nextIn() || 20000 + Math.random() * 40000);
+    //: Its mind (companion-menu.js, `NMB_MIND.nextIn`) places the wait in that range; Calm waits three times as long.
+    nmb.timer = setTimeout(K.nameMarkBuddyTick, nmb.visit ? 2500 + Math.random() * 3500 : (nameMarkBuddyActions() === "calm" ? 3 : 1) * (nmb.mind?.nextIn() || 20000 + Math.random() * 40000));
   }
 
   //: **One mind, a character each** (INBOX 1463, the owner: "one model for

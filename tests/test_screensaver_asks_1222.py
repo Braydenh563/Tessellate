@@ -13,6 +13,7 @@ from datetime import datetime
 import pytest
 
 from tessellate.ai import app_acts, commands, reading, screensaver_asks
+from tessellate.ai.help_topics_more import TOPIC_META
 from tests._app_js import app_js_text
 from tests.test_setting_asks_l797 import _ask, _step
 
@@ -200,3 +201,4 @@ def test_help_does_not_promise_keys_that_were_changed(client):
     sent = {"X-Shortcuts": quote(json.dumps({"screensaver": "Ctrl+Shift+9"}))}
     body = client.post("/help/ask", json={"question": "how do i start the screensaver?"}, headers=sent).json()["content"]
     assert "Ctrl+Shift+9" in body and "Alt+Shift+S" not in body
+    assert "{keys:" not in body and "from anywhere" in body

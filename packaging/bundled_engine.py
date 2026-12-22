@@ -1,8 +1,9 @@
-"""What both PyInstaller specs add for search by meaning (LEDGER 2900).
+"""What the PyInstaller specs add for search by meaning (LEDGER 2900) and text in pictures.
 
 ONNX Runtime, fastembed and everything they import, as pinned in
 `requirements/extras/semantic.txt`, and the models `packaging/fetch_bundled.py`
-fetched.
+fetched. The Windows build adds RapidOCR and what it imports, from
+`requirements/extras/rapidocr.txt` (L-general-3390).
 
 **Whole packages, not only what the app reaches.** Packages a person adds later
 (dictation, reading documents) go at the end of `sys.path`, so the bundle's
@@ -20,7 +21,12 @@ from importlib import metadata
 from pathlib import Path, PurePosixPath
 from typing import NamedTuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fetch_bundled  # noqa: E402
+
 LOCK = "requirements/extras/semantic.txt"
+#: The packages one build carries besides, by the build.
+ONLY = {"windows": ("requirements/extras/rapidocr.txt",)}
 PINS = "src/tessellate/data/bundled_pins.json"
 MODELS = "bundled-models"
 
@@ -36,7 +42,18 @@ _LEFT_OUT = (
     "PIL.ImageTk",
     "PIL._tkinter_finder",
     "PIL._imagingtk",
+    #: RapidOCR's own copy of its models (31 MB, larger ones than the pinned files), and the engines
+    #: it can use in place of ONNX Runtime, each of which needs a package nothing here installs.
+    "rapidocr.models",
+    "rapidocr.inference_engine.mnn",
+    "rapidocr.inference_engine.openvino",
+    "rapidocr.inference_engine.paddle",
+    "rapidocr.inference_engine.pytorch",
+    "rapidocr.inference_engine.tensorrt",
 )
+#: OpenCV's film decoder (41 MB, LGPL): only `cv2.VideoCapture` loads it, by name, and nothing here
+#: opens a film. PyInstaller's own hook for `cv2` adds it.
+_NO_FILMS = "opencv_videoio_ffmpeg"
 
 
 class Engine(NamedTuple):
@@ -45,17 +62,20 @@ class Engine(NamedTuple):
     hiddenimports: list[str]
 
 
-def distributions(root: Path) -> list[str]:
-    """The lock's package names, without the ones for another system."""
-    names = []
-    for line in (root / LOCK).read_text(encoding="utf-8").splitlines():
-        match = re.match(r"([A-Za-z0-9_.-]+)==\S+(.*)", line)
-        if not match:
-            continue
-        if "win32" in match.group(2) and sys.platform != "win32":
-            continue
-        names.append(match.group(1))
-    return names
+def locks(system: str) -> tuple[str, ...]:
+    return LOCK, *ONLY.get(system, ())
+
+
+def distributions(root: Path, system: str | None = None) -> list[str]:
+    """The locks' package names, without the ones for another system."""
+    names: dict[str, None] = {}
+    for lock in locks(system or fetch_bundled.system()):
+        for line in (root / lock).read_text(encoding="utf-8").splitlines():
+            match = re.match(r"([A-Za-z0-9_.-]+)==\S+(.*)", line)
+            if not match or ("win32" in match.group(2) and sys.platform != "win32"):
+                continue
+            names[match.group(1)] = None
+    return list(names)
 
 
 def _kept(parts: tuple[str, ...]) -> bool:
@@ -87,9 +107,16 @@ def modules_and_data(files: list[str]) -> tuple[list[str], list[str]]:
     return modules, data
 
 
+def without_films(binaries: list) -> list:
+    """PyInstaller's list of libraries, less the film decoder: `(name in the build, file, kind)`."""
+    return [entry for entry in binaries if _NO_FILMS not in str(entry[0])]
+
+
 def require_models(models: Path, pins: Path) -> None:
-    """Every pinned file is there at its pinned size. The hash was checked when it was fetched."""
+    """Every file this build carries is there at its pinned size. The hash was checked when it was fetched."""
     for model in json.loads(pins.read_text(encoding="utf-8"))["models"]:
+        if not fetch_bundled.carried(model, fetch_bundled.system()):
+            continue
         for item in model["files"]:
             path = models / model["folder"] / item["name"]
             if not path.is_file() or path.stat().st_size != item["size"]:
@@ -108,7 +135,8 @@ def collect(root: Path) -> Engine:
         try:
             dist = metadata.distribution(name)
         except metadata.PackageNotFoundError:
-            raise SystemExit(f"{name} is missing. Run: pip install --require-hashes --no-deps -r {LOCK}") from None
+            wanted = " and ".join(locks(fetch_bundled.system()))
+            raise SystemExit(f"{name} is missing. Run: pip install --require-hashes --no-deps -r {wanted}") from None
         modules, data = modules_and_data([str(PurePosixPath(*item.parts)) for item in dist.files or []])
         hidden += modules
         datas += [(str(dist.locate_file(item)), str(PurePosixPath(item).parent)) for item in data]

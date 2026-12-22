@@ -526,20 +526,10 @@
     help.setAttribute("data-help-for", "icon-picker-help");
     help.setAttribute("aria-controls", "icon-picker-help");
     help.setAttribute("aria-expanded", "false");
-    const helpBody = document.createElement("div");
-    helpBody.className = "help-body hidden";
-    helpBody.id = "icon-picker-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About this picker");
-    for (const line of [
-      "Search by name, by a word that goes with it (party finds the popper), or by its shortcode without the colons.",
-      "Skin tone, on the Emoji tab, applies to people and hands and is remembered on this device.",
-      "Recent keeps your last twenty picks. Drag a tile into any text box or onto a board.",
-    ]) {
-      const para = document.createElement("p");
-      para.textContent = line;
-      helpBody.appendChild(para);
-    }
+    const helpBody = helpCard("icon-picker-help", "About this picker", "Pick an emoji or an icon.", [
+      ["Search", "Type a word that goes with it, such as party."],
+      ["Skin tone", "On the Emoji tab. It is remembered."],
+    ], "picker-extras");
     return { help, helpBody };
   }
 

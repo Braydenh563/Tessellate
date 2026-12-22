@@ -36,7 +36,7 @@ async function main() {
       json.engine = {
         ...json.engine, ready: true, binary: true, package: true, version: "5.5.3", reason: "", fix: "",
         languages: [{ code: "eng", name: "English" }, { code: "deu", name: "German" }], language: "eng",
-        engine: "tesseract", engine_name: "Tesseract", rapidocr: Boolean(process.env.RAPID),
+        engine: process.env.RAPID ? "rapidocr" : "tesseract", engine_name: process.env.RAPID ? "RapidOCR" : "Tesseract", rapidocr: Boolean(process.env.RAPID), tesseract: true,
       };
       route.fulfill({ json });
     });
@@ -172,7 +172,7 @@ async function main() {
   });
   check(`${TAG}: the reader popover opens inside the window`, pop.open && pop.inWindow, pop.text);
   if (process.env.READY) check(`${TAG}: the language label stands over its select`, pop.stacked === true, String(pop.stacked));
-  else check(`${TAG}: not installed, the popover offers Install`, pop.install.some((t) => /Install Tesseract/.test(t)), pop.install.join("|"));
+  else check(`${TAG}: not installed, the popover offers Install`, pop.install.some((t) => /Install RapidOCR/.test(t)), pop.install.join("|"));
   await page.screenshot({ path: `${SHOTS}/ocr717-${TAG}-reader.png` });
   // RapidOCR, a choice (RAPID=1 fakes it installed): the option, or the
   // "not installed" line with its Install.

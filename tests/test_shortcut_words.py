@@ -197,10 +197,8 @@ TYPED = re.compile(r"(?<![\w+])(" + "|".join(re.escape(c) for c in CHORDS) + r")
 #: a new hand-written chord anywhere else fails. Each file with the chords it may say, and the code that answers them.
 OWN_KEYS = {
     "js/shortcut-sheet.js": ("Ctrl+J Ctrl+P", "the browser's own keys, named where a shortcut is about to take one (BROWSERS)"),
-    "surfaces/documents.html": ("Ctrl+S Ctrl+J Ctrl+Z Ctrl+F Ctrl+Shift+G", "the documents editor's keymap (documents-ide.js, CodeMirror)"),
-    "surfaces/graph.html": ("Ctrl+S", "the Add note card's own keydown (graph-capture)"),
+    "surfaces/documents.html": ("Ctrl+F", "the documents editor's keymap (documents-ide.js, CodeMirror)"),
     "surfaces/library.html": ("Ctrl+D Ctrl+F Ctrl+Shift+G Ctrl+Shift+L Ctrl+Shift+P", "the board's menus, held to WB_COMMANDS by test_wb_commands.py"),
-    "surfaces/ocr.html": ("Ctrl+F", "the OCR workspace's find"),
     "surfaces/settings.html": ("Ctrl+Shift+B", "the browser's own bookmarks bar"),
     "js/capture-card.js": ("Ctrl+S", "the capture card's own keydown"),
     "js/diagram-bar.js": ("Ctrl+Z", "the diagram builder's own history"),

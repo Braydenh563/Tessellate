@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 from tests import _js_scope
 from tests._app_js import index_html_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = _js_scope.unwrapped((ROOT / "frontend" / "js" / "captions.js").read_text(encoding="utf-8"))
@@ -99,7 +100,7 @@ def test_the_dock_has_the_button_the_paragraph_and_the_help():
     assert re.search(r'<button type="button" id="captions-translate" class="ghost small hidden" aria-pressed="false"', HTML)
     assert 'id="captions-translated"' in HTML and 'lang="es"' in HTML
     help_text = HTML[HTML.index('id="captions-help"') :].split("</div>", 1)[0]
-    assert "Translate" in help_text and "Settings, Packages" in help_text
+    assert "<b>Translate</b>" in help_text and "Settings, Packages" in guide("live-captions")
     #: Shown only when the translator is installed, so a press never dead-ends.
     offer = _block("function captionOfferTranslate()", "\n}\n")
     assert '"/translate/status"' in offer and "status?.installed && status.pairs?.length" in offer

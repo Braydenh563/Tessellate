@@ -39,6 +39,7 @@ FROZEN_STICKY_CARD_GROUND: set[str] = set()
 #: the two feet to the bottom).
 BARE_STICKY = {
     "#sidebar > .sidebar-head",
+    ".dash-editbar",
     ".contents-heading",
     ".timeline-bucket-head",
     ".note-edit-foot",

@@ -1217,6 +1217,7 @@
     button.setAttribute("role", item.radio ? "menuitemradio" : "menuitem");
     button.className = "menu-item" + (item.danger ? " menu-danger" : "") + (item.disabled ? " menu-item-unavailable" : "");
     setLabel(button, item.label);
+    if (typeof item.lead === "function") button.prepend(item.lead()); //: a drawn mark before the words (a voice's face), as `kebabMenu.rows` takes it
     if (item.title) button.title = item.title;
     if (item.description) button.setAttribute("aria-description", item.description); //: the long sentence a title of 40 characters at most may not carry
     //: `current` marks the chosen row of a choice or the "on" row of a setting, as `kebabMenu.rows` does. A row with
@@ -1245,7 +1246,10 @@
   //: else the card now at that place in the list. Nothing moves if focus already sits somewhere real.
   function menuFocusAnchor(button) {
     const menu = button.closest(".action-menu");
-    const opener = menu?._escapedOpener || menu?.parentElement?.querySelector("[aria-haspopup]") || null;
+    const openerOf = (list) => list?._escapedOpener || list?.parentElement?.querySelector("[aria-haspopup]") || null;
+    let opener = openerOf(menu);
+    //: A flyout's opener is a row of a menu that is about to close: the button that opened that menu takes the focus.
+    if (opener?.classList.contains("has-submenu")) opener = openerOf(opener.closest(".action-menu"));
     const card = opener?.closest("li[data-id]") || null;
     const list = card?.parentElement || null;
     return { opener, id: card?.dataset.id || "", list, index: card && list ? [...list.children].indexOf(card) : -1 };

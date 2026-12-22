@@ -15,12 +15,6 @@
   const CLOCK_PRESETS = [5, 10, 15, 25, 45];
   const CLOCK_TABS = [["timer", "Timer"], ["stopwatch", "Stopwatch"], ["alarm", "Alarm"]];
   const CLOCK_DAYS = [[1, "Mon", "Monday"], [2, "Tue", "Tuesday"], [3, "Wed", "Wednesday"], [4, "Thu", "Thursday"], [5, "Fri", "Friday"], [6, "Sat", "Saturday"], [0, "Sun", "Sunday"]];
-  const CLOCK_HELP = [
-    "Timer: press a length or type one (10, 90s, 1h30m or 1:30), and name it if you like. Several can run at once. Each can be paused, given another minute, or stopped with the cross in its corner. A timer that runs out stays here until you dismiss it, and says so in a message, a notification and a chime (Sound at the end turns the chime off).",
-    "Stopwatch: Start counts up, Lap writes down the time so far, Pause holds it and Resume carries on without the time paused. The table marks the fastest and slowest lap. Reset, shown while paused, puts it back to zero and can be undone.",
-    "Alarm: a time, a label and the days it repeats (no day rings once). The switch turns it off and on. When it rings, Snooze puts it off 10 minutes and Dismiss ends it until its next day. It is an ordinary reminder, so it rings as one does and shows in Reminders.",
-    "In the Clock, Space starts or pauses, L records a lap and R resets a paused clock. Whatever is running also shows on the status bar. Press it to come back here. They are kept when the page reloads.",
-  ];
   //: Every drawn Clock: the popup and any dashboard widget, each with its own tabs over the one store.
   const mounts = new Set();
   const panel = { sheet: null, made: 0, minute: null };
@@ -727,11 +721,11 @@
     if (closeButton) group.append(closeButton);
     head.querySelector(".sheet-title")?.after(help);
     head.append(group);
-    const body = clockEl("div", "help-body hidden");
-    body.id = "clock-help";
-    body.setAttribute("role", "dialog");
-    body.setAttribute("aria-label", "About the Clock");
-    for (const line of CLOCK_HELP) body.append(clockEl("p", "", line));
+    const body = helpCard("clock-help", "About the Clock", "A timer, a stopwatch and alarms.", [
+      ["Timer", "Press a length, or type one, such as 1h30m."],
+      ["Alarm", "It rings as a reminder, so you also see it there."],
+      ["Close this", "They keep running. The status bar shows them."],
+    ], "timer#Timer and stopwatch");
     head.after(body);
   }
 

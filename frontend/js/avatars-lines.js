@@ -157,7 +157,7 @@
   //: a large face comes into view or the large view opens. Each act is a
   //: short Web Animation on a part the face already has (its eyes, its
   //: blinks, its arm), so nothing restyles the page. Off with Avatar
-  //: animation off, reduced motion, the companion's Reduce actions set to off,
+  //: animation off, reduced motion, the companion's Behaviour set to Still,
   //: or the matching switch in What it does.
   const NM_IDLE_MIN = 48;
   let nameMarkIdleTimer = 0;

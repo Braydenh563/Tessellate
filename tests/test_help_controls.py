@@ -202,7 +202,7 @@ def test_every_document_command_key_is_in_the_editor_entries():
     #: Read as the string it is: "Ctrl+\\" in the source is the chord Ctrl+\.
     keys = {k.replace("\\\\", "\\") for k in re.findall(r'keys: "([^"]*)"', table) if k and k != "none"}
     assert len(keys) > 15, "DOC_COMMANDS has moved; this test cannot read it"
-    body = _body("documents-controls") + " " + _body("code-files")
+    body = " ".join(map(_body, ("documents-controls", "code-files", "debugger")))
     missing = sorted(k for k in keys if not all(_named(part.strip(), body) for part in k.split(" / ")))
     assert not missing, f"the documents and code entries do not name: {missing}"
 
@@ -214,7 +214,7 @@ def test_every_whiteboard_tool_key_is_in_the_whiteboard_entry():
     actions = re.findall(r'^\s*(\w): "[\w-]+",', _table(board, "WB_ACTION_KEYS = {", "\n  };"), re.MULTILINE)
     assert len(tools) > 15, "WB_TOOL_KEYS has moved; this test cannot read it"
     body = _body("whiteboard-controls")
-    listed = body[body.index("Tools:") : body.index("Moving around")]
+    listed = body[body.index("V or S select") : body.index("Moving around")]
     missing = [k.upper() for k in tools + actions if not re.search(rf"\b{k.upper()}\b", listed)]
     missing += [f"Shift+{k.upper()}" for k in shifted if f"Shift+{k.upper()}" not in listed]
     assert not missing, f"the whiteboard entry's tool list does not name: {missing}"

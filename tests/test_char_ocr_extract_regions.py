@@ -79,9 +79,10 @@ def test_a_picture_with_no_size_is_none(monkeypatch):
 
 def test_the_rapidocr_engine_is_used_when_picked_and_none_when_chosen_but_not_picked(monkeypatch):
     monkeypatch.setattr(ocr, "engine", lambda choice="": "rapidocr")
-    monkeypatch.setattr(ocr, "_rapidocr_regions", lambda path: {"source": "rapidocr"})
+    monkeypatch.setattr(ocr.ocr_rapid, "regions", lambda path: {"source": "rapidocr"})
     assert ocr.extract_regions(Path("x.png"), "rapidocr") == {"source": "rapidocr"}
-    monkeypatch.setattr(ocr, "engine", lambda choice="": "tesseract")
+    # Why changed: a named engine that is missing is "" from `engine`, never the other one's name.
+    monkeypatch.setattr(ocr, "engine", lambda choice="": "" if choice == "rapidocr" else "tesseract")
     assert ocr.extract_regions(Path("x.png"), "rapidocr") is None
 
 

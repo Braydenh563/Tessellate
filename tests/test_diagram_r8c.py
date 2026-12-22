@@ -104,7 +104,7 @@ def test_the_new_gestures_are_in_the_guide_in_the_controls_words():
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-builder"))
     assert len(body) < 1900
-    assert "drag the round handle" in body and "double-click" in body
+    assert "Drag the round handle" in body and "ouble-click" in body
 
 
 def test_a_picked_block_shows_four_handles_one_a_side_that_keep_the_ghost_class_and_an_accent_ink():

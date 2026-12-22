@@ -395,6 +395,7 @@ docPairInput.citePick = () =>
         icon: choice.entry ? "ph:note" : /^https?:\/\//i.test(choice.source) ? "ph:link" : "ph:quotes",
         label: choice.label,
         about: choice.entry ? pickerNoteAbout(choice.entry) : "Cite as typed",
+        category: choice.entry?.category,
         value: choice.source,
       }));
       box.fill(items, term, pickerEmpty("notes", term, "ph:note", "Type an address or a title to cite it."));

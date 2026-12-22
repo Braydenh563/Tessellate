@@ -14,6 +14,7 @@ from tests._app_js import index_html_text
 from tests._app_js import documents_text
 from tests._app_js import frontend_text
 from tests._app_js import app_js_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = documents_text()
@@ -85,7 +86,7 @@ def test_diagram_is_a_button_beside_new_not_only_a_row_behind_the_chevron():
     # The press reaches the door: wired where the button is made (test_the_new_diagram_button_is_wired_by_the_code_that_makes_it).
     assert 'b.addEventListener("click", () => diagramModel.door({ doc: true }));' in DOCS
     # About this list names it.
-    assert "diagram button" in HTML[HTML.index('id="doc-list-help"') : HTML.index('id="doc-list-help"') + 1200]
+    assert "diagram buttons" in guide("documents-sidebar")
 
 
 def test_the_library_document_list_offers_new_diagram_in_its_head_and_on_an_empty_install():

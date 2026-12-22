@@ -62,6 +62,7 @@ class Source:
 
 SOURCES: tuple[Source, ...] = (
     Source("core/bundled_updates.py", consts=("UNREADABLE",)),
+    Source("ai/currency_update.py", consts=("SENTENCES",), returns=("locked",)),
     Source("ai/recognise_reminders.py", returns=("_what_to_ask", "second_question"), consts=("_TWO_DAYS", "_TWO_TIMES")),
     Source("entry/private_space.py", consts=("MOVE_OUT_TO_SHARE",)),
     Source("api/routes_reminders.py", consts=("UNREAD_TIME",)),
@@ -318,6 +319,8 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_reminders.py", "UNREAD_TIME"): "a constant in routes_reminders.py, one fixed sentence (in SOURCES)",
     ("routes_reminders.py", "parsed['ask']"): "the question a sentence's times leave open, ai/recognise_reminders.py (in SOURCES)",
     ("routes_meetings.py", "parsed['ask']"): "the question a sentence's times leave open, ai/recognise_reminders.py (in SOURCES)",
+    ("routes_utilities.py", "currency_update.SENTENCES[exc.code]"): "fixed sentences keyed by reason, ai/currency_update.py (in SOURCES)",
+    ("routes_utilities.py", "currency_update.locked()"): "the Offline lock's sentence, ai/currency_update.py (in SOURCES)",
     ("routes_settings_extras.py", "bundled_updates.UNREADABLE"): "a fixed sentence, core/bundled_updates.py (in SOURCES)",
     ("app_guards.py", "detail"): "the handler (moved from app.py) re-serialises an HTTPException's own detail: every raise site is checked",
     ("routes_auth.py", "problem"): "_new_password_problem in routes_auth.py, one fixed sentence",

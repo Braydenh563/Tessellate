@@ -188,7 +188,7 @@
           //: was chosen: an automatic type has no colour of its own to show.
           if (t.colour) {
             const dot = document.createElement("span");
-            dot.className = "manage-cat-dot";
+            dot.className = "category-mark";
             dot.setAttribute("aria-hidden", "true");
             dot.style.setProperty("--category-dot", noteTypeColourHex(t.colour));
             row.appendChild(dot);
@@ -365,7 +365,7 @@
               toast(error.message, true);
               return;
             }
-            const message = `${t.name} is now ${categoryColourName(key).toLowerCase()}.`;
+            const message = `${t.name} is now ${swatchPicker.colourName(key).toLowerCase()}.`;
             const action = pushUndo(message, () => save(before), () => save(key));
             toastAction(message, "Undo", async () => {
               settleUndoFromToast(action);

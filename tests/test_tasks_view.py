@@ -14,6 +14,7 @@ from pathlib import Path
 
 from tessellate.ai import help_chat
 from tests._app_js import app_js_text, frontend_text, index_html_text
+from tests._guide import guide
 
 
 def test_the_sub_tab_and_its_section_are_a_pair():
@@ -75,7 +76,7 @@ def test_a_task_moves_by_its_grip_and_by_alt_arrows():
     for said in ('"ph ph-dots-six-vertical"', '"/move"', "target_line", "setPointerCapture", "event.altKey"):
         assert said in view, said
     assert "touch-action: none;" in css and ".task-row.is-drop-after" in css
-    assert "Alt+Up" in index_html_text()
+    assert "Alt+Up" in guide("note-tasks")
     #: The same move without a drag (WCAG 2.5.7), and the check keeps the row's left edge.
     assert "ph:arrow-down Move down" in view and "ph:arrow-up Move up" in view
     assert "line.append(label, title, taskGrip(" in view

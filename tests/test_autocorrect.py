@@ -22,6 +22,7 @@ import pytest
 
 from tests import _js_scope
 from tests._app_js import documents_text, index_html_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend/js"
@@ -199,8 +200,9 @@ def test_help_moves_with_it():
     topic = next(t for t in help_chat.HELP_TOPICS if t["id"] == "autocorrect")
     for words in ("Settings", "Backspace", "Ctrl+Z", "Undo", "never"):
         assert words in topic["body"], words
-    dictionary_help = INDEX[INDEX.index('id="doc-dictionary-help"') :][:2000]
-    assert "Settings, General" in dictionary_help
+    #: The dictionary dialog's '?' opens this topic, which says where the notes' own switch is.
+    assert 'data-guide="spelling-check#' in INDEX.split('id="doc-dictionary-help"', 1)[1][:200]
+    assert "autocorrect is one switch in Settings, General, Writing" in guide("spelling-check")
 
 
 def test_a_click_on_the_underline_opens_a_menu_and_does_not_revert():

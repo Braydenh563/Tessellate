@@ -16,6 +16,7 @@ from tests._app_js import frontend_text
 import re
 from pathlib import Path
 from tests._app_js import index_html_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 WHITEBOARD_JS = frontend_text("whiteboard.js")
@@ -65,13 +66,9 @@ def test_canvas_background_picker_has_a_clear_tooltip_naming_export() -> None:
 
 
 def test_the_maps_own_help_mentions_both_wells() -> None:
-    start = INDEX_HTML.index('id="wb-map-places-help"')
-    end = INDEX_HTML.index("</div>", start)
-    #: Markup wraps this prose across lines for readability; a browser
-    #: collapses that to single spaces when it renders the text, so the
-    #: check does the same rather than tripping on where the source happens
-    #: to break a line.
-    help_text = re.sub(r"\s+", " ", INDEX_HTML[start:end])
+    #: The '?' beside the map opens this topic (`data-guide`), which holds what the popover used to list.
+    assert 'data-guide="mind-map-ring"' in INDEX_HTML.split('id="wb-map-places-help"', 1)[1][:200]
+    help_text = guide("mind-map-ring")
     assert "Topic colour" in help_text
     assert "background colour" in help_text
     assert "export" in help_text.lower()

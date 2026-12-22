@@ -186,3 +186,20 @@ def set_ocr_language(body: OcrLanguageBody) -> dict:
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return ocr.engine_status()
+
+
+class OcrEngineBody(BaseModel):
+    #: "" for RapidOCR when it is here, or "tesseract".
+    engine: str = Field(default="", max_length=20)
+
+
+@router.post("/ocr/engine")
+def set_ocr_engine(body: OcrEngineBody) -> dict:
+    """Remember which local engine reads when nothing names one
+    (`ocr.ENGINE_PREFERENCE`); answers with the engine status, as
+    `/ocr/language` does."""
+    try:
+        ocr.set_engine(body.engine)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return ocr.engine_status()

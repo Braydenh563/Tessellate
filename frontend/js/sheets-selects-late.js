@@ -56,6 +56,7 @@ function labelledMenu(label, items, ariaLabel, openerClass = "ghost small") {
     button.className = item.disabled ? "menu-item menu-item-unavailable" : "menu-item";
     button.setAttribute("role", "menuitem");
     setLabel(button, item.label);
+    if (typeof item.lead === "function") button.prepend(item.lead());
     if (item.disabled) button.setAttribute("aria-disabled", "true");
     if (item.current) button.setAttribute("aria-current", "true");
     if (item.title) button.title = item.title;

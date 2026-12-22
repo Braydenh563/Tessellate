@@ -33,8 +33,8 @@
   //: trimmed first, which is what makes the classic LCS table affordable: the
   //: middle of a real edit is a few lines even in a long document. The cap below
   //: is what stops the table being the size of two documents multiplied together
-  //: in the one case trimming does not help (a rewrite that shares no line with
-  //: what it replaced), and past it the honest answer is "this was replaced".
+  //: where trimming does not help (many small changes from end to end); past it
+  //: the two are read a window at a time (`docDiffFar`).
   const DOC_DIFF_MAX_CELLS = 4000000;
 
   //: The table is built from the end backwards so the walk that reads it can run
@@ -84,8 +84,40 @@
     //: An empty text has no lines, not one empty line. `"".split("\n")` says
     //: `[""]`, which would draw the first version of a document as "one line
     //: removed, everything added": the removal is of a line that was never there.
-    const a = docDiffSplit(before);
-    const b = docDiffSplit(after);
+    return docDiffParts(docDiffSplit(before), docDiffSplit(after));
+  }
+
+  //: Two lists of parts (lines, words, sentences), as the ops that turn one into the other.
+  //: Two texts too long for one table: a window of each at a time, kept up to a word they share past its middle, where
+  //: the next window starts. The windows are as unequal as what is left of the two texts, or the shorter one's runs
+  //: ahead and matches the wrong words. One long paragraph still says each change on its own.
+  function docDiffFar(a, b) {
+    const span = 600;
+    const ops = [];
+    let i = 0;
+    let j = 0;
+    while (i < a.length && j < b.length) {
+      const [restA, restB] = [a.length - i, b.length - j];
+      const part = docDiffLcs(
+        a.slice(i, i + Math.ceil(span * Math.min(1, restA / restB))),
+        b.slice(j, j + Math.ceil(span * Math.min(1, restB / restA))),
+      );
+      const last = Math.max(restA, restB) <= span;
+      let end = last ? part.length : part.findIndex((one, n) => one.op === " " && n >= part.length / 2) + 1;
+      if (!end) end = part.findLastIndex((one) => one.op === " ") + 1 || part.length;
+      for (const one of part.slice(0, end)) {
+        ops.push(one);
+        if (one.op !== "+") i++;
+        if (one.op !== "-") j++;
+      }
+    }
+    return ops.concat(
+      a.slice(i).map((text) => ({ op: "-", text })),
+      b.slice(j).map((text) => ({ op: "+", text })),
+    );
+  }
+
+  function docDiffParts(a, b) {
     let start = 0;
     while (start < a.length && start < b.length && a[start] === b[start]) start++;
     let endA = a.length;
@@ -101,9 +133,7 @@
     else if (!midA.length) middle = midB.map((text) => ({ op: "+", text }));
     else if (!midB.length) middle = midA.map((text) => ({ op: "-", text }));
     else if (midA.length * midB.length > DOC_DIFF_MAX_CELLS)
-      middle = midA
-        .map((text) => ({ op: "-", text }))
-        .concat(midB.map((text) => ({ op: "+", text })));
+      middle = docDiffFar(midA, midB);
     else middle = docDiffLcs(midA, midB);
     return a
       .slice(0, start)
@@ -184,7 +214,7 @@
     return hunks;
   }
 
-  function docDiffApply(ops, hunks, skipped) {
+  function docDiffApply(ops, hunks, skipped, glue = "\n") {
     const skip = skipped instanceof Set ? skipped : new Set(skipped || []);
     const rejected = new Set();
     hunks.forEach((hunk, index) => {
@@ -198,7 +228,7 @@
       else if (entry.op === "+" && !isRejected) out.push(entry.text);
       else if (entry.op === "-" && isRejected) out.push(entry.text);
     });
-    return out.join("\n");
+    return out.join(glue);
   }
   // DOC-DIFF-END
 
@@ -735,5 +765,5 @@
   });
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { openDocHistory, docNameCurrentVersion, docRenderDiff, docDiffLines, docDiffHunks, docDiffApply, docDiffStat });
+  Object.assign(window, { openDocHistory, docNameCurrentVersion, docRenderDiff, docDiffLines, docDiffParts, docDiffHunks, docDiffApply, docDiffStat });
 })();

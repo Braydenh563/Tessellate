@@ -19,6 +19,7 @@ import pytest
 from tessellate.api.wb_model import Said, check_sketch_data
 from tests import _js_scope
 from tests._app_js import frontend_text, script_file_text
+from tests._guide import guide
 from tests.test_wb_ports_more import _function, _node
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,7 +139,7 @@ def test_the_format_panel_has_the_connection_point_rows_for_a_shape_and_help_say
     fmt = frontend_text("whiteboard-format.js")
     assert '"ports"' in fmt.split("const WB_FMT_FIELDS")[1].split("shape: [")[1].split("]")[0]
     assert "syncPortsRow" in fmt
-    assert "Connection points" in INDEX.split('id="wb-fmt-help-geometry"')[1].split("</div>")[0]
+    assert "connection points" in guide("board-connectors")
 
 
 def test_draw_more_still_has_no_globals():

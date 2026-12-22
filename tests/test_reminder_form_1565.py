@@ -34,4 +34,4 @@ def test_the_edit_form_saves_them():
 
 def test_the_help_names_them():
     assert "details, place, people and importance" in help_core_text()
-    assert "details, a place, people and importance" in HTML
+    # A card is a sentence and four short rows since 2026-12-22 (docs/DESIGN.md, Words); the Guide says the rest.

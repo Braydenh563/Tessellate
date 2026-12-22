@@ -479,29 +479,33 @@ function finderRender() {
   let lastKind = null;
   //: "In Default space" under every row says nothing when every row says it (L-chat-959).
   const oneSpace = rows.length > 1 && /^In /.test(rows[0].where || "") && rows.every((row) => row.where === rows[0].where);
+  const groupHead = (hit) => {
+    const head = document.createElement("p");
+    head.className = "finder-group muted";
+    const many = rows.filter((row) => groupOf(row) === groupOf(hit)).length;
+    const kind = names[hit.kind];
+    //: A heading, so it starts with a capital: the names are the in-sentence
+    //: nouns ("3 notes"), and printed alone they read as lowercase labels
+    //: once the uppercase transform went (the owner: "all lowercase and
+    //: hard to see"). The group's size beside it, muted.
+    const word = hit.place ? "Go to" : byCategory && hit.kind === "note" ? hit.category || "Uncategorised" : kind ? (many === 1 ? kind.one : kind.many) : hit.kind;
+    const label = document.createElement("span");
+    label.textContent = word.charAt(0).toUpperCase() + word.slice(1);
+    if (groupOf(hit).startsWith("c:")) paintCategoryDot(label, word);
+    const count = document.createElement("span");
+    count.className = "finder-group-count";
+    count.textContent = String(many);
+    head.replaceChildren(label, count);
+    //: Not a `role="option"` inside the listbox: a heading is not
+    //: selectable, and a screen reader walking the options would otherwise
+    //: read the word "notes" as a result.
+    head.setAttribute("aria-hidden", "true");
+    return head;
+  };
   rows.forEach((hit, index) => {
     if (grouped && groupOf(hit) !== lastKind) {
       lastKind = groupOf(hit);
-      const head = document.createElement("p");
-      head.className = "finder-group muted";
-      const many = rows.filter((row) => groupOf(row) === lastKind).length;
-      const kind = names[hit.kind];
-      //: A heading, so it starts with a capital: the names are the in-sentence
-      //: nouns ("3 notes"), and printed alone they read as lowercase labels
-      //: once the uppercase transform went (the owner: "all lowercase and
-      //: hard to see"). The group's size beside it, muted.
-      const word = hit.place ? "Go to" : byCategory && hit.kind === "note" ? hit.category || "Uncategorised" : kind ? (many === 1 ? kind.one : kind.many) : hit.kind;
-      const label = document.createElement("span");
-      label.textContent = word.charAt(0).toUpperCase() + word.slice(1);
-      const count = document.createElement("span");
-      count.className = "finder-group-count";
-      count.textContent = String(many);
-      head.replaceChildren(label, count);
-      //: Not a `role="option"` inside the listbox: a heading is not
-      //: selectable, and a screen reader walking the options would otherwise
-      //: read the word "notes" as a result.
-      head.setAttribute("aria-hidden", "true");
-      results.appendChild(head);
+      results.appendChild(groupHead(hit));
     }
     const open = hit.run || FINDER_OPEN[hit.kind];
     const row = document.createElement(open ? "button" : "div");

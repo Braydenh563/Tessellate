@@ -39,8 +39,8 @@ PINS_FORMAT = 1
 UNREADABLE = "Couldn't read the project's list of models. Check the connection and try again."
 #: Packages row -> the model it updates here, and the packages it can only report.
 _ROW_MODEL = {"semantic": bundled.SEARCH_MODEL, "vad-model": bundled.SPEECH_MODEL}
-_ROW_PACKAGES = {"semantic": ("onnxruntime", "fastembed"), "vad": ("onnxruntime",)}
-_PACKAGE_NAMES = {"onnxruntime": "ONNX Runtime", "fastembed": "fastembed"}
+_ROW_PACKAGES = {"semantic": ("onnxruntime", "fastembed"), "vad": ("onnxruntime",), "rapidocr": ("rapidocr",)}
+_PACKAGE_NAMES = {"onnxruntime": "ONNX Runtime", "fastembed": "fastembed", "rapidocr": "RapidOCR"}
 
 
 class Unavailable(Exception):

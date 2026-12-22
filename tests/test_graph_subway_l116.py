@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import index_html_text
+from tests._guide import guide as page
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -125,8 +126,7 @@ console.log(JSON.stringify({ same: key(one) === key(two), rings: one.subway.inte
 def test_the_picker_the_help_the_bundle_and_the_guide_know_the_subway():
     html = index_html_text()
     assert '<option value="subway">Subway</option>' in html
-    help_block = html[html.index('id="graph-layout-help"') :]
-    assert "Subway draws each category" in help_block[: help_block.index("</div>")]
+    assert "Subway draws" in page("graph-lines")
     assert "/js/graph-subway.js" in (JS / "lazy-entries.js").read_text(encoding="utf-8")
     assert '"subway"' in (JS / "graph-layout.js").read_text(encoding="utf-8")
     guide = (ROOT / "src" / "tessellate" / "ai" / "help_topics_core_tail.py").read_text(encoding="utf-8")

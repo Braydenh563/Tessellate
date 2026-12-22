@@ -1,0 +1,39 @@
+// What a resting companion reads of an untouched page (L-general-3388), on the page's own clock run by hand.
+// Prints one JSON object: for each behaviour, the reads and the looks (the reads of two seconds) in
+// five minutes. Env: BASE, SWEEPS (scratchpad/ui-sweeps).
+const { boot } = require(process.env.SWEEPS + '/lib.js');
+const MINUTES = 5;
+async function rest(browserOpts, behaviour) {
+  const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', buddy: 'atlas', clock: '2026-08-01T12:00:00Z', ...browserOpts });
+  if (behaviour) await page.evaluate((v) => prefs.set('avatar-buddy-actions', v), behaviour);
+  await page.evaluate(() => switchTab('notes'));
+  await page.waitForSelector('#nm-buddy .nm-buddy-face', { state: 'attached', timeout: 15000 });
+  await page.clock.runFor(30000);
+  //: Its easings run on the real clock, which the run of minutes below leaves behind: let them end first.
+  await new Promise((r) => setTimeout(r, 3000));
+  await page.clock.runFor(5000);
+  await page.evaluate(() => {
+    window.__reads = [];
+    const note = () => { const at = new Error().stack || ''; if (/avatars|atlas|companion/i.test(at)) window.__reads.push([performance.now(), at.split('\n').slice(3, 14).map((l) => (l.match(/at (?:Object\.|HTML\w+\.)?([\w.]+)/) || [])[1]).join(' < ')]); };
+    const wrap = (o, n) => { const f = o[n]; o[n] = function (...a) { note(); return f.apply(this, a); }; };
+    for (const n of ['getBoundingClientRect', 'getClientRects', 'getAnimations', 'checkVisibility']) wrap(Element.prototype, n);
+    for (const n of ['elementFromPoint', 'elementsFromPoint']) wrap(Document.prototype, n);
+    wrap(window, 'getComputedStyle');
+    const watch = (proto, names) => { for (const n of names) { const d = Object.getOwnPropertyDescriptor(proto, n); Object.defineProperty(proto, n, { ...d, get() { note(); return d.get.call(this); } }); } };
+    watch(HTMLElement.prototype, ['offsetWidth', 'offsetHeight', 'offsetTop', 'offsetLeft', 'offsetParent']);
+    watch(Element.prototype, ['clientWidth', 'clientHeight', 'scrollTop', 'scrollHeight']);
+  });
+  for (let i = 0; i < MINUTES * 6; i++) await page.clock.runFor(10000);
+  const reads = await page.evaluate(() => window.__reads);
+  //: A look is two seconds from its first read, so reads that never pause count as many.
+  let looks = 0; let from = -Infinity; const first = [];
+  for (const [t, at] of reads) { if (t - from > 2000) { looks++; from = t; first.push(`${Math.round(t / 1000)}s ${at}`); } }
+  const shown = await page.evaluate(() => Boolean(document.querySelector('#nm-buddy .nm-buddy-face')));
+  await browser.close();
+  return { reads: reads.length, looks, shown, first: first.slice(0, 40) };
+}
+(async () => {
+  const kinds = (process.env.KINDS || ',off').split(',');
+  const got = await Promise.all(kinds.map((k) => rest({}, k)));
+  console.log(JSON.stringify(Object.fromEntries(kinds.map((k, i) => [k || 'default', got[i]]))));
+})().catch((e) => { console.error(e.stack || e); process.exit(1); });

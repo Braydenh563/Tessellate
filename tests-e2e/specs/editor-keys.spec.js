@@ -65,9 +65,9 @@ async function openCaptureBox(page) {
   await openTab(page, "notes");
   await page.click('#notes-subtabs [data-section="capture"]');
   const live = page.locator('.cm-content[aria-label="New note"]');
-  await expect(page.locator("#entry-content")).toBeVisible();
-  // A click upgrades the textarea to the live editor, as it does for a person.
-  await page.locator("#entry-content").click();
+  // A click upgrades the textarea to the live editor, as it does for a person; focus may have upgraded it already, and
+  // the textarea is then the hidden mirror under it.
+  await page.locator('#entry-content:not(.note-surface-mirror), .cm-content[aria-label="New note"]').filter({ visible: true }).first().click();
   await expect(live).toBeVisible();
   await live.click();
   return page.locator("#entry-content");

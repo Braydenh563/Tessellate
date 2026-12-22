@@ -6,9 +6,8 @@ function sheetRow(iconClass, label, run) {
   const row = document.createElement("button");
   row.type = "button";
   row.className = "sheet-row";
-  const icon = document.createElement("i");
-  icon.className = iconClass;
-  icon.setAttribute("aria-hidden", "true");
+  //: An icon's classes, or a mark already made (`categoryMark`).
+  const icon = iconClass instanceof Element ? iconClass : Object.assign(document.createElement("i"), { className: iconClass, ariaHidden: "true" });
   const text = document.createElement("span");
   text.textContent = label;
   row.append(icon, text);

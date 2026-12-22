@@ -437,7 +437,7 @@ def name_of(note: dict) -> str:
         return own
     if (order := _order_title(content)):
         return order
-    return f"“{clipped_words(note) or 'An empty note'}”"
+    return f"“{realise.quote_marks.inner_quotes(clipped_words(note)) or 'An empty note'}”"
 
 
 #: A verb that makes a short line a sentence, after its first word (the

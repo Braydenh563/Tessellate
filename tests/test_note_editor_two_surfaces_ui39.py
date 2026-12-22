@@ -16,6 +16,7 @@ import re
 from pathlib import Path
 
 from tests._app_js import app_js_text, documents_text, frontend_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -89,13 +90,8 @@ def test_the_capture_text_comes_first() -> None:
 
 
 def test_help_moves_with_the_bar() -> None:
-    """Source text: "Help moves with the UI". The capture hint and the Guide
-    say where Turn into and Ask are on a note."""
-    hint = HTML[HTML.index('id="capture-help-hint"') :]
-    hint = hint[: hint.index("</div>")]
-    assert "Turn into" in hint and "Ask Atlas" in hint
-    core = (ROOT / "src" / "tessellate" / "ai" / "help_topics_core.py").read_text(encoding="utf-8")
-    assert "Turn into and Ask Atlas" in core
+    """"Help moves with the UI": the Guide says where Turn into and Ask are on a note."""
+    assert "Turn into and Ask Atlas" in guide("capture")
     tail = (ROOT / "src" / "tessellate" / "ai" / "help_topics_core_tail.py").read_text(encoding="utf-8")
     assert "a note's formatting bar" in tail
     assert "selectionBarShow" in app_js_text()

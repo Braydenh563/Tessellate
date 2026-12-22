@@ -14,7 +14,7 @@
    "question": "how do I lock the app with a password",
    "topic": "security",
    "sentence_id": "security#0",
-   "cue": "Settings, Account & security: set a password",
+   "cue": "Settings, Account & security sets",
    "controls": [
     "lock-btn"
    ]
@@ -110,7 +110,7 @@
    "question": "how do I dictate a note",
    "topic": "voice",
    "sentence_id": "voice#0",
-   "cue": "The microphone icon on the note composer",
+   "cue": "The microphone on the note",
    "controls": [
     "mic-note"
    ]
@@ -148,7 +148,7 @@
    "question": "how do I make a mind map",
    "topic": "mind-maps",
    "sentence_id": "mind-maps#0",
-   "cue": "Mind maps live in the Library",
+   "cue": "Make a mind map in",
    "controls": [
     "tab-btn-library"
    ]
@@ -168,7 +168,7 @@
    "question": "how do I use the graph",
    "topic": "graph",
    "sentence_id": "graph#0",
-   "cue": "The Graph tab shows notes",
+   "cue": "The Graph tab shows your",
    "controls": [
     "tab-btn-graph"
    ]
@@ -258,7 +258,7 @@
    "question": "how do I export my notes",
    "topic": "import-export",
    "sentence_id": "import-export#1",
-   "cue": "Export your data as JSON",
+   "cue": "Export notes only as JSON,",
    "controls": []
   },
   {
@@ -286,7 +286,7 @@
    "id": "help-31",
    "question": "how do I add an action item to a meeting",
    "topic": "meetings",
-   "sentence_id": "meetings#1",
+   "sentence_id": "meetings#5",
    "cue": "Write an action item",
    "controls": []
   },
@@ -294,8 +294,8 @@
    "id": "help-32",
    "question": "how do I search by tag",
    "topic": "search",
-   "sentence_id": "search#1",
-   "cue": "Operators: tag:work",
+   "sentence_id": "search#5",
+   "cue": "Operators such as tag:work, -word",
    "controls": [
     "finder-input"
    ]
@@ -314,8 +314,8 @@
    "id": "help-34",
    "question": "how do I write my own persona",
    "topic": "personas",
-   "sentence_id": "personas#1",
-   "cue": "Pick one from the persona and length pill",
+   "sentence_id": "personas#2",
+   "cue": "Edit built-ins or write your",
    "controls": []
   },
   {
@@ -332,16 +332,16 @@
    "id": "help-36",
    "question": "how do I do a sum",
    "topic": "calculator",
-   "sentence_id": "calculator#2",
-   "cue": "Sum takes a sum typed or keyed",
+   "sentence_id": "calculator#0",
+   "cue": "Do a sum, convert units",
    "controls": []
   },
   {
    "id": "help-37",
    "question": "how do I get to the calculator",
    "topic": "calculator",
-   "sentence_id": "calculator#1",
-   "cue": "Open it from the command palette",
+   "sentence_id": "calculator#0",
+   "cue": "Do a sum, convert units",
    "controls": [
     "command-palette-input"
    ]

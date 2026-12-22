@@ -83,6 +83,8 @@ jobs:
           pip install -e . --no-deps
           # Search by meaning, at the versions and hashes the app itself pins.
           pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
+          # Reading text in pictures (RapidOCR), which the Windows build carries.
+          pip install --require-hashes --no-deps -r requirements/extras/rapidocr.txt
 
       - name: Fetch the bundled models (pinned commit, checked sha256)
         shell: bash
@@ -92,6 +94,8 @@ jobs:
         shell: bash
         run: |
           pyinstaller packaging/windows/tessellate.spec --distpath dist --workpath build --noconfirm
+          # The folder alone has what search by meaning and reading a picture need.
+          python packaging/frozen_smoke.py --bundle dist/Tessellate
 
       # packaging/frozen_smoke.py does the checking, so it can be run against
       # any server by hand and its asset list is read from the code: the page,

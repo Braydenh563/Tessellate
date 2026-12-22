@@ -117,7 +117,7 @@ async function openOcr(page, browser) {
   await page.route("**/ocr-readers*", async (route) => {
     const json = await (await route.fetch()).json();
     json.tesseract = true;
-    json.engine = { ...json.engine, ready: true, binary: true, package: true, version: "5.5.3", reason: "", fix: "", languages: [{ code: "eng", name: "English" }], language: "eng", engine: "tesseract", engine_name: "Tesseract", rapidocr: false };
+    json.engine = { ...json.engine, ready: true, binary: true, package: true, version: "5.5.3", reason: "", fix: "", languages: [{ code: "eng", name: "English" }], language: "eng", engine: "tesseract", engine_name: "Tesseract", rapidocr: false, tesseract: true };
     route.fulfill({ json });
   });
   await page.route("**/ocr-page-read*", (route) => route.fulfill({ json: { text: "Page one. Project kickoff.\n\nScope: capture and search.", model: "test-reader" } }));
