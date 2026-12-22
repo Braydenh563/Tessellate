@@ -10,6 +10,7 @@
     //: Behind a lock the editor is emptied (`docWatchLock`): nothing it holds is a change to save.
     if (docSaveQueue.purged) return;
     docEditSeq += 1;
+    docSaveQueue.typed = true;
     // Read off the surface, so they are right even before the save lands: the
     // point of them is live feedback while writing. Scheduled rather than run
     // here, because each is a pass over the whole document, see
@@ -21,7 +22,7 @@
       //: and one retry runs after a pause (audit 1028 D3).
       if (docSaveQueue.newRetry) return keepDocEditLocally();
       const retryMs = 8000;
-      ensureDocumentExists().then(() => {
+      docSaveQueue.making = ensureDocumentExists().then(() => {
         forgetDocEditLocally("new");
         markDocDirty();
       }, (error) => {
@@ -50,7 +51,10 @@
   //: `newRetry`: the pause timer after a failed first save (`markDocDirty`); `newOffered`: the kept new document was offered.
   //: `purged`: from a lock's purge until unlock (L-documents-146): the save pending at a lock sent
   //: the emptied editor, and after unlock leaving the document wrote "" over the server copy.
-  const docSaveQueue = { inFlight: null, again: null, newRetry: null, newOffered: false, purged: false };
+  //: `making`: the first key's create and the save it arms, which an open waits for (another document opened
+  //: meanwhile was taken for the new one: its text was saved as a second document and the typed words were lost).
+  //: `typed`: set by every edit, cleared by an open once it has saved, so words typed while the page is on its way are seen.
+  const docSaveQueue = { making: null, typed: false, inFlight: null, again: null, newRetry: null, newOffered: false, purged: false };
   async function saveDocument({ silent = false } = {}) {
     if (docConflictPending && docConflictPending.id !== currentDoc?.id) docConflictPending = null;
     if (!currentDoc || docConflictOpen || docSaveQueue.purged) return;

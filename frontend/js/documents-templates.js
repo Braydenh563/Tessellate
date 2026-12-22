@@ -377,10 +377,13 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
   async function startBlankDocument(fileType = null) {
     const seq = ++docOpenSeq;
     docRememberPositionNow();
+    await docSaveQueue.making;
     if (docDirty) await saveDocument({ silent: true });
+    docSaveQueue.typed = false;
     await docDropIfUntouched();
     await ensureDocEditor();
     if (seq !== docOpenSeq) return;
+    if (docSaveQueue.typed === true) return startBlankDocument(fileType); //: typed meanwhile: saved before the page goes blank, as `openDocument` does
     showNoDocument();
     //: A file of another type (New's caret): said in the empty page's own words.
     docTypeState.pending = fileType && fileType !== "md" ? fileType : null;

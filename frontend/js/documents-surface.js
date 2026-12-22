@@ -846,8 +846,10 @@
     docBlockBarClose();
     //: The place being left is written down first, while the surface still
     //: holds that document (see `docRememberPositionNow`).
+    await docSaveQueue.making;
     docRememberPositionNow();
     // Never lose unsaved work by switching away from it.
+    docSaveQueue.typed = false;
     //: A document waiting on its conflict asks now (not silently): leaving is
     //: the moment the answer is owed, and the banner is about to go.
     if (docDirty) await saveDocument({ silent: !docConflictPending });
@@ -863,6 +865,8 @@
     //: moment later, which is how the two would disagree on the very first
     //: paint. Failing is not an error path: `ensureDocEditor` resolves to null
     //: and everything below carries on against the textarea.
+    //: Typed while the page was on its way (a slow server): saved first, then read again.
+    if (doc && docSaveQueue.typed === true) return (openDocument.back = Boolean(from)), openDocument(id);
     //: The document is fetched while the bundle loads, not after it (L-documents-47, L-world-class-40).
     await ensureDocEditor();
     const doc = await (early || get());

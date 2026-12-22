@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: words typed while another document is on its way (a slow server) are saved to the document they were typed in; opening another while a new page was still being made saved that other's text as a second document and lost the words.
 - Documents: what the word menu learned while you type no longer raises "Word tune: 3 items to 4 items" with an Undo over the writing.
 - Documents: the arrow keys keep their focus on the open-documents tabs, so a second arrow, and Delete, work (the strip was redrawn under the focus after the first).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
