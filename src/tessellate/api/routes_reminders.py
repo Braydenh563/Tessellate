@@ -724,6 +724,18 @@ def _move_start(reminder, body: ReminderUpdate) -> None:
     reminder.due_at = body.due_at
 
 
+def _apply_nagging(reminder, body: ReminderUpdate) -> None:  # noqa: ANN001
+    """How it asks: its priority, its repeat and its early alert."""
+    if body.priority is not None:
+        reminder.priority = body.priority
+    if body.recurring is not None:
+        if body.recurring != reminder.recurring:
+            reminder.repeat_day = None
+        reminder.recurring = body.recurring
+    if body.alert_minutes is not None:
+        reminder.alert_minutes = body.alert_minutes or None
+
+
 @router.put("/{reminder_id}")
 def update_reminder(
     reminder_id: int,
@@ -743,14 +755,7 @@ def update_reminder(
     sent = {name: getattr(body, name) for name in ("kind", "end_at") if name in body.model_fields_set}
     if sent or (body.due_at is not None and reminder.kind == "event"):
         reminder_events.apply_update(reminder, sent, start=reminder.due_at)
-    if body.priority is not None:
-        reminder.priority = body.priority
-    if body.recurring is not None:
-        if body.recurring != reminder.recurring:
-            reminder.repeat_day = None
-        reminder.recurring = body.recurring
-    if body.alert_minutes is not None:
-        reminder.alert_minutes = body.alert_minutes or None
+    _apply_nagging(reminder, body)
     for field, value in reminder_detail.stored_edit(body.model_dump(exclude_unset=True)).items():
         setattr(reminder, field, value)
     was_done = reminder.done
