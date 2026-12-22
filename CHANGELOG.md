@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Evidence: the trail no longer sends you to "the column beside it", which Chat does not have.
 - Settings, Logs: page-file request lines are no longer kept, so warnings and model failures stay for days instead of three page loads.
 - Skills: one that cannot run without a model says it needs a model, not that it "writes in its own words".
 - Chat on a phone: an answer's foot says "Sources 3" instead of cutting its words to "Source…" and "E…".
