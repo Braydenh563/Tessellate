@@ -331,8 +331,7 @@
     back();
   }
   function docWireReadActs(preview, text) {
-    //: An archived document is read, not ticked (read-acts.js says so above it).
-    if (!currentDoc?.archived_at && !currentDoc?.binned) docWireReadTasks(preview, text);
+    docWireReadTasks(preview, text);
     const acts = renderMarkdown.acts;
     if (acts) acts.wire(preview);
     else lazyScript("/js/read-acts.js").then((ok) => ok && renderMarkdown.acts.wire(preview));
@@ -343,6 +342,7 @@
     renderMarkdown.tasks.wire(preview, {
       text,
       shift: docPreviewLineShift,
+      locked: Boolean(currentDoc?.archived_at || currentDoc?.binned), // read, not ticked (read-acts.js says so above it)
       read: () => docSurface()?.text ?? "",
       write: ({ at, to, text: next }) => {
         docUndoBreak();

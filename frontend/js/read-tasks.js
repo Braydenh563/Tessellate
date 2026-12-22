@@ -113,9 +113,15 @@
     view.write({ at, to, text: `${text.slice(0, at)}${to}${text.slice(at + 1)}`, line: spot.line, box });
   }
 
-  function wire(host, { text, shift = 0, read = () => text, write }) {
+  function wire(host, { text, shift = 0, read = () => text, write, locked = false }) {
     const wired = views.has(host);
     const spots = pair(host, text, shift);
+    //: A text that is read-only: each box says what it is for, and stays shut.
+    if (locked) {
+      views.get(host)?.spots.clear();
+      host.querySelectorAll("input[title]").forEach((box) => box.removeAttribute("title"));
+      return spots.forEach((spot, box) => box.setAttribute("aria-label", spot.name));
+    }
     views.set(host, { spots, read, write });
     for (const [box, spot] of spots) live(box, spot.name);
     if (wired) return;

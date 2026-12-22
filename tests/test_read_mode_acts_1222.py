@@ -17,6 +17,7 @@ import pytest
 from tests._app_js import JS_DIR
 
 CSS_DIR = Path(__file__).resolve().parents[1] / "frontend" / "css"
+RUN_ASSETS = CSS_DIR.parents[1] / "src" / "tessellate" / "api" / "run_sandbox_assets"
 node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
@@ -97,7 +98,7 @@ def test_every_item_carries_its_line_at_every_depth():
     assert "function renderMarkdown(container, text, depth = 0, base = 0) {" in nav
     assert "li.dataset.srcLine = blockLine;" in nav
     assert "mdCalloutElement(quoted, depth, blockLine)" in nav and "depth + 1, line + 1);" in md
-    assert "renderMarkdown(host, body.join(\"\\n\"), depth + 1, blockLine)" in nav
+    assert 'renderMarkdown(host, body.join("\\n"), depth + 1, blockLine)' in nav
     assert "renderMarkdown(spare, text, 0, lineBase)" in _js("documents-preview.js")
 
 
@@ -108,7 +109,7 @@ def test_a_wrapped_item_hangs_under_its_words():
     assert "padding-inline-start: 1.6em;" in rule
     assert (
         "margin-inline-start: -1.6em;"
-        in css.split(".md-task > :is(input, .cm-md-task-hit, ul, ol) {")[1].split("}")[0]
+        in css.split(".md-task > :is(input:first-child, .cm-md-task-hit:first-child, ul, ol) {")[1].split("}")[0]
     )
 
 
@@ -146,7 +147,8 @@ def test_a_tick_from_a_note_or_a_save_never_writes_over_newer_words():
 def test_a_document_put_away_is_read_only_and_says_so():
     """Source text: archived or binned draws no live box, freezes the editor, and the line above it has the way back."""
     acts = _js("read-acts.js")
-    assert "currentDoc?.archived_at && !currentDoc?.binned" in _js("documents-preview.js")
+    preview = _js("documents-preview.js")
+    assert "locked: Boolean(currentDoc?.archived_at || currentDoc?.binned)" in preview
     assert (
         "is archived, so it is read-only." in acts and "is in the bin, so it is read-only." in acts
     )
@@ -165,3 +167,23 @@ def test_the_kept_reading_place_holds_no_words():
     assert "{ head, top, read, hushed, at: Date.now() }" in surface, (
         "a keystroke in the editor drops Read's place"
     )
+
+
+@node
+def test_a_run_is_over_after_its_last_timer_has_run_not_before():
+    """The sandbox said `idle` as the last timer fired, before its words were printed: Read ended the run with "Nothing was
+    printed", and a chain of timers was over at its first."""
+    page = (RUN_ASSETS / "sandbox_page.html").read_text(encoding="utf-8")
+    timers = page[
+        page.index("    var timers = ") : page.index("    //: A script that says `export`")
+    ]
+    out = _node(
+        "const heard = []; globalThis.self = globalThis; self.__mmFlush = () => {};"
+        "globalThis.postMessage = (m) => heard.push(m.t);"
+        + timers
+        + """(0, eval)(timers);
+        setTimeout(() => { heard.push("first"); setTimeout(() => heard.push("second"), 5); }, 5);
+        __mmDone();
+        process.on("exit", () => console.log(JSON.stringify(heard)));"""
+    )
+    assert out == ["done", "first", "second", "idle"]

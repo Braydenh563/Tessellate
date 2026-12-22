@@ -144,7 +144,10 @@
     out.setAttribute("role", "log");
     out.setAttribute("aria-label", "Output");
     out.replaceChildren();
+    let busy = null;
     const row = (level, text) => {
+      busy?.remove();
+      busy = null;
       if (out.childElementCount >= ROWS) return;
       out.append(Object.assign(document.createElement("div"), { className: `read-run-row is-${level}`, textContent: out.childElementCount === ROWS - 1 ? "The rest is not shown." : text }));
     };
@@ -165,6 +168,8 @@
     };
     run.stop = () => {
       clearTimeout(run.timer);
+      busy?.remove();
+      busy = null;
       window.removeEventListener("message", heard);
       run.frame?.remove();
       run.frame = null;
@@ -173,6 +178,8 @@
       run.ended = null;
     };
     run.start = async () => {
+      row("info", "Running…");
+      busy = out.lastElementChild;
       try {
         if (!(await ensureModule("run"))) throw new Error("The runner did not load. Check the connection to the app and run again.");
         const ready = await runPrepare({ ext, source, lineOffset: 0, path: "", stdin: "" });
@@ -264,12 +271,15 @@
     box.setAttribute("role", "status");
     if (words) box.append(Object.assign(document.createElement("span"), { className: "muted", textContent: words }));
     const go = smallButton(label, "", () => (closeLine(), hush(id, place), act()));
-    go.removeAttribute("title");
+    go.title = go.textContent.trim();
     box.append(go, smallButton("ph:x", "Close", () => (closeLine(), hush(id, place))));
     box.addEventListener("keydown", (event) => event.key === "Escape" && (event.stopPropagation(), closeLine(), hush(id, place)));
     line = box;
-    $("doc-panes").append(box);
-    const rest = () => setTimeout(() => line === box && (box.matches(":hover, :focus-within") ? rest() : closeLine()), 8000);
+    //: Before the page, so Tab comes to it before the page's own links and boxes; and it waits for a reader on the keyboard,
+    //: who needs longer than eight seconds to reach it.
+    $("doc-panes").prepend(box);
+    const held = () => box.matches(":hover, :focus-within") || (docView === "rendered" && document.querySelector(":focus-visible"));
+    const rest = () => setTimeout(() => line === box && (held() ? rest() : closeLine()), 8000);
     rest();
     //: The editor settles its restored place over a few frames; that is not the reader scrolling.
     setTimeout(() => {

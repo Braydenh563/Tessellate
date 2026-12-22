@@ -1418,7 +1418,7 @@ progress:indeterminate::-moz-progress-bar {
   margin-left: -1.1rem;
   padding-inline-start: 1.6em;
 }
-.md-task > :is(input, .cm-md-task-hit, ul, ol) {
+.md-task > :is(input:first-child, .cm-md-task-hit:first-child, ul, ol) {
   margin-inline-start: -1.6em;
 }
 /* What is under a task starts at the task's words, not at its box: the task was pulled back to put the box there. */

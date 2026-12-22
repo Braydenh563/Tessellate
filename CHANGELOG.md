@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 - Documents, Read: a checkbox ticks its own line, by mouse, touch or Space, in lists, quotes, callouts and table cells; it is saved, and Ctrl+Z or Undo takes it back. A note's Read view and a note opened in the Timeline tick the same way.
 - Documents: two windows on one document: a tick made in one lands on the words typed in the other instead of asking which to keep.
 - Documents, Read: headings fold, a double-click edits exactly there, a JavaScript, TypeScript, SQL or Python block has Run, and a date like 2026-12-30 opens its day or sets a reminder.
+- Code run: a script that prints from a timer prints before the run says Finished; a chain of timers was called finished at its first.
 - Documents: a long checklist item's second line starts under its words, not under its box, and the box stands level with the words.
 - Documents: Back to top comes after half a screen; in Read a list of under two screens could never reach the old mark. It works in full screen too.
 - Documents: opening one read past its first screen offers "Continue at" its heading; in Edit it says you are back where you were, with Go to top.
