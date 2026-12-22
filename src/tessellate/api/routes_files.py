@@ -191,6 +191,7 @@ def upload_file(
     #: that is 30 MB of orphan, and the person is further from being able to
     #: save anything than before they started.
     size = _write_upload(file, destination, sealed_files.wanted_for_note(session, entry))
+    file_drop.unless_committed(session, destination)
 
     attachment = manager_purge.add_attachment(
         session,
@@ -1094,7 +1095,9 @@ def restore_file(body: RestoreBody, session: Session = Depends(get_session)) -> 
         raise HTTPException(status_code=409, detail="That file is already back.")
     config.uploads_dir.mkdir(parents=True, exist_ok=True)
     if "bytes" in kept and kept["bytes"].is_file():
-        shutil.move(str(kept["bytes"]), str(_within(config.uploads_dir, row["stored_name"])))
+        target = _within(config.uploads_dir, row["stored_name"])
+        shutil.move(str(kept["bytes"]), str(target))
+        file_drop.unless_committed(session, target, back_to=kept["bytes"])
     uploads_repo.restore_attachment(session, row)
     reading_bin.put_page_reads_back(session, "attachment", row["id"], payload.get("reads"))
     _put_notes_back(session, payload.get("notes") or {})
@@ -1262,6 +1265,7 @@ def upload_media(
 
     #: Same guard, same measured reason as the attachment upload above.
     size = _write_upload(file, destination, sealed)
+    file_drop.unless_committed(session, destination)
 
     try:
         if suffix != ".svg":
@@ -1838,6 +1842,7 @@ def restore_media(body: RestoreBody, session: Session = Depends(get_session)) ->
     media_dir.mkdir(parents=True, exist_ok=True)
     if "bytes" in kept and kept["bytes"].is_file():
         shutil.move(str(kept["bytes"]), str(media_dir / row["filename"]))
+        file_drop.unless_committed(session, media_dir / row["filename"], back_to=kept["bytes"])
     upload = uploads_repo.restore_upload(session, row)
     reading_bin.put_page_reads_back(session, "upload", upload.id, payload.get("reads"))
     _put_notes_back(session, payload.get("notes") or {})

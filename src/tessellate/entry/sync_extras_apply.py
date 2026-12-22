@@ -380,6 +380,7 @@ class Apply:
         #: it, plain until the next unlock's sweep (`entry/private_files.after_grant`) seals it.
         private = note_private(self.session, note)
         waits = private and vault.key() is None
+        file_drop.unless_committed(self.session, uploads / stored)
         if private and not waits:
             sealed_files.append(uploads / stored, data, sealed=True)
         else:
