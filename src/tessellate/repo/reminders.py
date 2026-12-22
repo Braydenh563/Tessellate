@@ -256,6 +256,8 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
     for column, value in reminder_detail.stored(said).items():
         setattr(reminder, column, value)
     session.flush()
+    if verb == "updated":
+        log_action(session, "edited", "reminder", reminder.id, "from a calendar file")
     return verb, reminder
 
 

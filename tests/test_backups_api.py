@@ -95,6 +95,10 @@ def test_backup_restore_rolls_the_database_back(client):
     entries = client.get("/entries").json()
     assert [e["content"] for e in entries] == ["note before the backup"]
     assert keep["id"] in [e["id"] for e in entries]
+    # What the backup lacks may come from a paired computer again (L-general-3191).
+    from tessellate.core import deps, sync_state
+
+    assert sync_state.take_restored(deps.get_config().data_dir)
     # The named backup + a pre-restore safety snapshot both exist.
     assert len(client.get("/backups").json()) == before_count + 2
 

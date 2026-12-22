@@ -83,7 +83,7 @@ GAPS_TOPICS.extend([
             "the certificate it names matches Other devices there and press Pair again "
             "(the password is sent only then), Allow this computer there, and press Sync now. Sync through a folder, for "
             "computers not on the same network: see Sync through a folder. Notes, "
-            "documents, boards and attached files come over; a change made on both "
+            "documents, boards, reminders, saved links and attached files come over, each in its space; a change made on both "
             "keeps the later one and the other words go to History. Pairing while both "
             "notebooks are unlocked lets each open the other's private notes, which "
             "stay encrypted on both, and the paired notebook keeps your key: Remove in "

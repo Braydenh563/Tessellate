@@ -11,6 +11,7 @@ from datetime import timedelta
 import pytest
 from sqlalchemy import select
 
+from tessellate.ai import librarian, links as ai_links
 from tessellate.core import crypto, vault
 from tessellate.core.database import EntryLink, RelationType
 from tessellate.core.database_models_more import AuditLog
@@ -104,6 +105,24 @@ def test_a_change_and_a_removal_travel_and_a_link_nobody_removed_does_not_go(tri
     a.session.commit()
     assert pull(b)["links"] == 0 and len(links(b)) == 1
     assert pull(a)["links"] == 1 and len(links(a)) == 1
+
+
+def test_reasons_the_audit_rewrote_and_the_undo_that_put_them_back_both_travel(trio, monkeypatch):
+    a, b, pull, _ = trio
+    join(a, "lime", "plaster", 4, reason=manager_links.AUTO_REASON_TEXT)
+    join(a, "lime", "hall", 4, reason="kept")
+    pull(b)
+    monkeypatch.setattr(librarian, "generate_link_reason", lambda *_: "both dry at the same speed")
+    batch: dict = {}
+    assert ai_links.audit_vague_links(a.session, None, None, batch=batch) == 1
+    said(a, 6)
+    assert pull(b)["links"] == 1 and links(a) == links(b)
+    assert "both dry at the same speed" in [x[2] for x in links(b)]
+    assert pull(a)["links"] == 0 and pull(b)["links"] == 0  # settled
+    ai_links.restore_link_reasons(a.session, batch["log_id"])
+    said(a, 8)
+    assert pull(b)["links"] == 1 and links(a) == links(b)
+    assert manager_links.AUTO_REASON_TEXT in [x[2] for x in links(b)]
 
 
 def test_a_link_made_again_after_it_was_removed_is_kept(trio):

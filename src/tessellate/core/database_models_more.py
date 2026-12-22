@@ -27,12 +27,9 @@ class Document(Base, WorkspaceMixin, PermanentIds):
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(SealedTitle(200, locked="Private document"), default="Untitled")
     content: Mapped[str] = mapped_column(SealedText(), default="")
-    # What kind of file this is, a bare extension, no dot ("md", "py",
-    # "sql"). See core/filetypes.py for the table and why it is shared with
-    # the frontend rather than duplicated there. A scalar default (not a
-    # server_default or a callable) so the additive auto-migrator backfills
-    # every document that existed before file types did as markdown, which is
-    # what all of them are.
+    # What kind of file this is, a bare extension, no dot ("md", "py", "sql"); core/filetypes.py has the table and why the
+    # frontend shares it. A scalar default (not a server_default or a callable) so the additive auto-migrator backfills
+    # every document from before file types as markdown, which all of them are.
     file_type: Mapped[str] = mapped_column(String(20), default="md")
     #: The comment threads behind the inline `%%remark%%`s (author, time,
     #: replies, resolved), a JSON list kept beside the text and never in it
@@ -793,3 +790,11 @@ class AuditLog(Base):
     #: present and correct to mean anything at all.
     payload: Mapped[dict | None] = mapped_column(PackedJSON, default=None)  # long strings compressed (L-general-1571)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
+
+
+class StaysHome(Base):
+    """A reminder or saved link no sync sends, because the private note it was on is gone (`entry/stay_home.py`)."""
+
+    __tablename__ = "stays_home"
+    kind: Mapped[str] = mapped_column(String(20), primary_key=True)
+    row_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)

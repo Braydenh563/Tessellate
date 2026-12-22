@@ -213,15 +213,16 @@ def extras(session: Session, data_dir: Path, device: str, shipped: set[str] | No
                     found[kind][item["sid"]] = item
                 elif _withdrawn(item, shipped):
                     found[kind][item["sid"]] = sync_extras.withheld(item)
-    lines = [{**x, "hash": _listed(x, found[x["kind"]])} for x in whole["items"]]
+    lines = [_listed(x, found[x["kind"]]) for x in whole["items"]]
     return {**whole, "items": lines, "digest": sync_extras.digest(lines)}, found
 
 
-def _listed(line: dict, found: dict[str, dict]) -> str:
+def _listed(line: dict, found: dict[str, dict]) -> dict:
+    """The line as the folder says it: of a private one only that it is there."""
     state = found.get(line["sid"])
-    if state is None:
-        return ""
-    return sync_extras.WITHHELD if state.get("withheld") else line["hash"]
+    if state is not None and not state.get("withheld"):
+        return line
+    return {"kind": line["kind"], "sid": line["sid"], "hash": sync_extras.WITHHELD if state else ""}
 
 
 def _blob_name(sid: str) -> str:

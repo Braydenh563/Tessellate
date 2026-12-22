@@ -1164,9 +1164,9 @@ def _undo_aliases(session, undo: dict) -> int:  # noqa: ANN001
 def _undo_done(session, undo: dict) -> int:  # noqa: ANN001
     restored = 0
     for reminder_id in undo.get("done", []):
-        reminder = session.get(Reminder, reminder_id)
-        if reminder is not None and reminder.done:
+        if (reminder := session.get(Reminder, reminder_id)) is not None and reminder.done:
             reminder.done = False
+            manager.log_action(session, "edited", "reminder", reminder.id, "reopened")
             restored += 1
     return restored
 

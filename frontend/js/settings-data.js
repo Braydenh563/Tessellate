@@ -620,6 +620,15 @@
     return (await read(form)).json();
   }
 
+  //: What a markdown import did. `already`: passed over, the same file and text are a note here.
+  function markdownImported(total, left) {
+    const more = total.skipped.length > 20 ? ` and ${total.skipped.length - 20} more` : "";
+    return [total.stopped && "Stopped part way.", `Imported ${nounCount(total.imported, "note")}.`,
+      total.binned && `${total.binned} went to the bin, where ${total.binned === 1 ? "it was" : "they were"} when exported.`,
+      total.already && `${total.already} already in your notebook, left as they are.`, left,
+      total.skipped.length ? `Skipped: ${total.skipped.slice(0, 20).join("; ")}${more}` : ""].filter(Boolean).join(" ");
+  }
+
   async function importMarkdown(inputId = "import-md-files") {
     const input = $(inputId);
     const status = $("import-md-status");
@@ -650,26 +659,18 @@
       const IMPORT_MARKDOWN_BATCH = 500;
       for (let at = 0; at < keep.length; at += IMPORT_MARKDOWN_BATCH) {
         const form = new FormData();
-        for (const file of keep.slice(at, at + IMPORT_MARKDOWN_BATCH)) {
-          form.append("files", file, file.webkitRelativePath || file.name);
-        }
+        for (const file of keep.slice(at, at + IMPORT_MARKDOWN_BATCH)) form.append("files", file, file.webkitRelativePath || file.name);
         if (exclude.length) form.append("exclude", JSON.stringify(exclude));
-        setLabel(status, `ph:spin Importing ${nounCount(keep.length, "file")}…` + (at ? ` ${at} done` : ""));
+        const label = `Importing ${nounCount(keep.length, "file")}${at ? `, ${at} done` : ""}`;
+        const watch = window.watchImport ? watchImport(status, label) : setLabel(status, `ph:spin ${label}…`);
         // `api.upload` (F5) sends X-Workspace-ID, without which the notes land in the default space.
         const part = await (await api.upload("/import/markdown", form)).json();
-        total.imported += part.imported;
-        total.already += part.already || 0;
-        total.binned += part.binned || 0;
-        total.skipped.push(...part.skipped);
-        total.ids.push(...part.ids);
+        for (const key of ["imported", "already", "binned"]) total[key] += part[key] || 0;
+        for (const key of ["skipped", "ids"]) total[key].push(...part[key]);
+        total.stopped = part.stopped || Boolean(watch?.stopped && at + IMPORT_MARKDOWN_BATCH < keep.length);
+        if (total.stopped) break;
       }
-      status.textContent =
-        `Imported ${nounCount(total.imported, "note")}.` +
-        (total.binned ? ` ${total.binned} went to the bin, where ${total.binned === 1 ? "it was" : "they were"} when exported.` : "") +
-        //: Passed over because the same file and text are already a note.
-        (total.already ? ` ${total.already} already in your notebook, left as they are.` : "") +
-        (skipped ? ` ${skipped}` : "") +
-        (total.skipped.length ? ` Skipped: ${total.skipped.slice(0, 20).join("; ")}${total.skipped.length > 20 ? ` and ${total.skipped.length - 20} more` : ""}` : "");
+      status.textContent = markdownImported(total, skipped);
       undoImport(total, status);
       loadEntries().catch(() => {});
     } catch (error) {

@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_auth, routes_debug
-from tessellate.core import backup, backup_bundle, backup_tidy, deps, diskspace, extras, jobruns, jobs, selfcheck, stream_steps
+from tessellate.core import backup, backup_bundle, backup_tidy, deps, diskspace, extras, jobruns, jobs, selfcheck, stream_steps, sync_state
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.api.this_computer import this_computer_only
@@ -253,6 +253,7 @@ def restore_backup(body: RestoreBody, request: Request) -> dict:
     # app shows the lock screen and the password unwraps the restored key.
     _recheck_data_folder()
     routes_auth.end_every_session()
+    sync_state.restored(deps.get_config().data_dir)  # what the backup lacks was not deleted here
     return {"restored": body.name, "signed_out": True}
 
 
@@ -402,4 +403,5 @@ def restore_bundle(request: Request, file: UploadFile = File(...), password: str
     # SEC-07, as `restore_backup`: the restored file has its own vault row.
     _recheck_data_folder()
     routes_auth.end_every_session()
+    sync_state.restored(deps.get_config().data_dir)  # what the backup lacks was not deleted here
     return {"restored": True, "files": result["files"], "skipped": result["skipped"], "signed_out": True}
