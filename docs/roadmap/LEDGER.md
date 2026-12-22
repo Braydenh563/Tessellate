@@ -80,7 +80,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-2864** `ui-modernisation` open, M: A toast covers a chat's title on a short window and Send on a phone. From chat design pass 2026-12-22. Evidence: 844x390: the model notice is 480x150 of a 325px page, over the title and the welcome; at 390 wide it covers Send. The toast is a shared recipe
+- [ ] **L-ui-modernisation-2866** `ui-modernisation` open, M: A toast covers a chat's title on a short window and Send on a phone. From chat design pass 2026-12-22. Evidence: 844x390: the model notice is 480x150 of a 325px page, over the title and the welcome; at 390 wide it covers Send. The toast is a shared recipe
 
 ## timeline
 
