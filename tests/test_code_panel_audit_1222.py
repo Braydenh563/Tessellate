@@ -46,7 +46,7 @@ def test_the_find_bar_is_above_the_pinned_function_line():
 def test_ctrl_s_saves_once():
     """The editor's Mod-s and the document's key listener both answered one press:
     two PUTs and "Document saved." twice."""
-    assert 'if (!event.defaultPrevented) saveDocument();' in frontend_text("documents.js")
+    assert '{ key: "Mod-s", stopPropagation: true,' in frontend_text("documents-view.js")
 
 
 TRIM = """
@@ -125,14 +125,15 @@ def test_run_runs_the_program_when_the_file_also_holds_a_test():
 def test_a_run_on_screen_does_not_open_activity_and_a_preview_is_not_a_job():
     """A run opened Activity over the file list, and an HTML preview counted as "1 running"."""
     assert jobruns.lane_of("code-run") == "user"
-    assert "if (!prepared.shows || prepared.debug) docRunJobArm(id);" in frontend_text("documents-code.js")
+    assert "docRunJobArm(id, prepared);" in frontend_text("documents-code.js")
+    assert "prepared?.shows && !prepared.debug" in frontend_text("documents-code-run.js")
 
 
 def test_an_open_code_files_chords_come_before_the_apps():
     """Ctrl+Shift+D, pressed after clicking Run, started a new document instead of showing the Debug tab."""
-    wiring = frontend_text("settings-wiring.js")
-    assert wiring.index("window.docPanelAppChord?.(e)") < wiring.index("for (const [id, def] of Object.entries(shortcuts)) {\n      if ((id === \"undo\"")
-    assert "return docPanelChord(event);" in frontend_text("documents-ide.js")
+    ide = frontend_text("documents-ide.js")
+    chords = ide[ide.index('document.addEventListener("keydown", (event) => {') :][:600]
+    assert "docPanelChord(event)" in chords and "stopImmediatePropagation" in chords and "}, true);" in chords
 
 
 BLANK = """

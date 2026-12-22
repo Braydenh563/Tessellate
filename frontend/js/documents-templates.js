@@ -366,7 +366,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
   function docChosenTemplate() {
     if (docTemplateChoice.id !== "code-blank") return docTemplateChoice;
     const ext = $("doc-template-lang").value || "py";
-    localStorage.setItem(DOC_CODE_EXT_KEY, ext);
+    prefs.set(DOC_CODE_EXT_KEY, ext);
     return { ...docTemplateChoice, fileType: ext, docTitle: docCodeTitle(ext, docs.map((d) => d.title)) };
   }
   //: The blank file's language, under the list: made once, shown while that row is chosen.
@@ -386,7 +386,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     }
     const select = $("doc-template-lang");
     select.replaceChildren(...docCodeLanguages().map((t) => new Option(t.label, t.ext)));
-    const last = localStorage.getItem(DOC_CODE_EXT_KEY);
+    const last = prefs.get(DOC_CODE_EXT_KEY);
     select.value = docCodeLanguages().some((t) => t.ext === last) ? last : "py";
   }
   const docNextName = () => docUntitledName(docs.map((d) => d.title));

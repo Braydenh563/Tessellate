@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10477, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33173, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10476, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33173, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
-## Frontend functions (10477)
+## Frontend functions (10476)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1141,41 +1141,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `activeOverlay` | frontend/js/settings-wiring.js:873 |
-| `captureCountText` | frontend/js/settings-wiring.js:1480 |
-| `captureShortcutKey` | frontend/js/settings-wiring.js:1199 |
-| `closeOverlaysForChord` | frontend/js/settings-wiring.js:1125 |
-| `closeShortcuts` | frontend/js/settings-wiring.js:1229 |
-| `comboFromEvent` | frontend/js/settings-wiring.js:1161 |
-| `fileDropBox` | frontend/js/settings-wiring.js:1731 |
-| `hideChordGuide` | frontend/js/settings-wiring.js:1143 |
-| `inEditable` | frontend/js/settings-wiring.js:871 |
-| `loadForgottenOrder` | frontend/js/settings-wiring.js:1331 |
-| `loadShortcuts` | frontend/js/settings-wiring.js:995 |
-| `localizeStaticChords` | frontend/js/settings-wiring.js:1038 |
+| `activeOverlay` | frontend/js/settings-wiring.js:872 |
+| `captureCountText` | frontend/js/settings-wiring.js:1479 |
+| `captureShortcutKey` | frontend/js/settings-wiring.js:1198 |
+| `closeOverlaysForChord` | frontend/js/settings-wiring.js:1124 |
+| `closeShortcuts` | frontend/js/settings-wiring.js:1228 |
+| `comboFromEvent` | frontend/js/settings-wiring.js:1160 |
+| `fileDropBox` | frontend/js/settings-wiring.js:1730 |
+| `hideChordGuide` | frontend/js/settings-wiring.js:1142 |
+| `inEditable` | frontend/js/settings-wiring.js:870 |
+| `loadForgottenOrder` | frontend/js/settings-wiring.js:1330 |
+| `loadShortcuts` | frontend/js/settings-wiring.js:994 |
+| `localizeStaticChords` | frontend/js/settings-wiring.js:1037 |
 | `lockFail` | frontend/js/settings-wiring.js:288 |
 | `lockFailed` | frontend/js/settings-wiring.js:300 |
 | `lockOpened` | frontend/js/settings-wiring.js:379 |
 | `lockRequest` | frontend/js/settings-wiring.js:424 |
-| `mapEditorShown` | frontend/js/settings-wiring.js:868 |
-| `matchesShortcut` | frontend/js/settings-wiring.js:1179 |
+| `mapEditorShown` | frontend/js/settings-wiring.js:867 |
+| `matchesShortcut` | frontend/js/settings-wiring.js:1178 |
 | `notebookLocked` | frontend/js/settings-wiring.js:545 |
 | `persistSavedSearches` | frontend/js/settings-wiring.js:54 |
-| `renderCaptureFiles` | frontend/js/settings-wiring.js:1445 |
-| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1412 |
-| `renderInstallRow` | frontend/js/settings-wiring.js:1653 |
+| `renderCaptureFiles` | frontend/js/settings-wiring.js:1444 |
+| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1411 |
+| `renderInstallRow` | frontend/js/settings-wiring.js:1652 |
 | `renderSavedSearches` | frontend/js/settings-wiring.js:17 |
-| `restampShortcutHints` | frontend/js/settings-wiring.js:1048 |
-| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1819 |
+| `restampShortcutHints` | frontend/js/settings-wiring.js:1047 |
+| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1818 |
 | `saveCurrentSearch` | frontend/js/settings-wiring.js:62 |
-| `saveShortcutOverrides` | frontend/js/settings-wiring.js:1149 |
+| `saveShortcutOverrides` | frontend/js/settings-wiring.js:1148 |
 | `savedSearches` | frontend/js/settings-wiring.js:13 |
-| `singleKeysOn` | frontend/js/settings-wiring.js:1851 |
-| `stagedImageUrl` | frontend/js/settings-wiring.js:1812 |
-| `stampShortcutTitles` | frontend/js/settings-wiring.js:1024 |
+| `singleKeysOn` | frontend/js/settings-wiring.js:1850 |
+| `stagedImageUrl` | frontend/js/settings-wiring.js:1811 |
+| `stampShortcutTitles` | frontend/js/settings-wiring.js:1023 |
 | `submitLockForm` | frontend/js/settings-wiring.js:328 |
-| `textCounts` | frontend/js/settings-wiring.js:1470 |
-| `wordCount` | frontend/js/settings-wiring.js:1465 |
+| `textCounts` | frontend/js/settings-wiring.js:1469 |
+| `wordCount` | frontend/js/settings-wiring.js:1464 |
 
 ### frontend/js/spaces-find.js (24)
 
@@ -4623,49 +4623,49 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docCmSyncCodeTools` | frontend/js/documents-code-run.js:790 |
-| `docCodeCompletionData` | frontend/js/documents-code-run.js:745 |
-| `docCodeCompletionSource` | frontend/js/documents-code-run.js:712 |
-| `docCodeTools` | frontend/js/documents-code-run.js:756 |
+| `docCmSyncCodeTools` | frontend/js/documents-code-run.js:791 |
+| `docCodeCompletionData` | frontend/js/documents-code-run.js:746 |
+| `docCodeCompletionSource` | frontend/js/documents-code-run.js:713 |
+| `docCodeTools` | frontend/js/documents-code-run.js:757 |
 | `docConsoleEval` | frontend/js/documents-code-run.js:95 |
 | `docConsoleKey` | frontend/js/documents-code-run.js:186 |
 | `docConsoleLang` | frontend/js/documents-code-run.js:87 |
 | `docConsoleMessage` | frontend/js/documents-code-run.js:155 |
 | `docConsoleOvertime` | frontend/js/documents-code-run.js:140 |
-| `docCsvTableHtml` | frontend/js/documents-code-run.js:649 |
-| `docNamesIn` | frontend/js/documents-code-run.js:699 |
+| `docCsvTableHtml` | frontend/js/documents-code-run.js:650 |
+| `docNamesIn` | frontend/js/documents-code-run.js:700 |
 | `docPanelChord` | frontend/js/documents-code-run.js:42 |
 | `docPanelToggle` | frontend/js/documents-code-run.js:26 |
 | `docProblemsRender` | frontend/js/documents-code-run.js:63 |
 | `docRunAfterSave` | frontend/js/documents-code-run.js:242 |
-| `docRunArmTimeout` | frontend/js/documents-code-run.js:593 |
-| `docRunAsk` | frontend/js/documents-code-run.js:515 |
-| `docRunClear` | frontend/js/documents-code-run.js:329 |
+| `docRunArmTimeout` | frontend/js/documents-code-run.js:594 |
+| `docRunAsk` | frontend/js/documents-code-run.js:516 |
+| `docRunClear` | frontend/js/documents-code-run.js:330 |
 | `docRunClearTab` | frontend/js/documents-code-run.js:52 |
-| `docRunClose` | frontend/js/documents-code-run.js:576 |
+| `docRunClose` | frontend/js/documents-code-run.js:577 |
 | `docRunExtension` | frontend/js/documents-code-run.js:249 |
 | `docRunJobArm` | frontend/js/documents-code-run.js:291 |
 | `docRunJobCall` | frontend/js/documents-code-run.js:284 |
-| `docRunJobEnd` | frontend/js/documents-code-run.js:319 |
+| `docRunJobEnd` | frontend/js/documents-code-run.js:320 |
 | `docRunLiveOn` | frontend/js/documents-code-run.js:220 |
 | `docRunLiveSchedule` | frontend/js/documents-code-run.js:233 |
-| `docRunPythonMissing` | frontend/js/documents-code-run.js:586 |
-| `docRunRow` | frontend/js/documents-code-run.js:338 |
-| `docRunSend` | frontend/js/documents-code-run.js:556 |
+| `docRunPythonMissing` | frontend/js/documents-code-run.js:587 |
+| `docRunRow` | frontend/js/documents-code-run.js:339 |
+| `docRunSend` | frontend/js/documents-code-run.js:557 |
 | `docRunSetLive` | frontend/js/documents-code-run.js:224 |
 | `docRunSetStatus` | frontend/js/documents-code-run.js:269 |
 | `docRunShowStdin` | frontend/js/documents-code-run.js:210 |
 | `docRunShowTab` | frontend/js/documents-code-run.js:6 |
-| `docRunShowTestMarks` | frontend/js/documents-code-run.js:501 |
-| `docRunStop` | frontend/js/documents-code-run.js:565 |
-| `docRunTable` | frontend/js/documents-code-run.js:398 |
-| `docRunTestDiagnostics` | frontend/js/documents-code-run.js:467 |
-| `docRunTestRow` | frontend/js/documents-code-run.js:436 |
-| `docRunTestsDone` | frontend/js/documents-code-run.js:480 |
-| `docSqlCsvRows` | frontend/js/documents-code-run.js:621 |
-| `docSqlCsvTable` | frontend/js/documents-code-run.js:662 |
-| `docSqlCsvTables` | frontend/js/documents-code-run.js:683 |
-| `docSqlTableName` | frontend/js/documents-code-run.js:613 |
+| `docRunShowTestMarks` | frontend/js/documents-code-run.js:502 |
+| `docRunStop` | frontend/js/documents-code-run.js:566 |
+| `docRunTable` | frontend/js/documents-code-run.js:399 |
+| `docRunTestDiagnostics` | frontend/js/documents-code-run.js:468 |
+| `docRunTestRow` | frontend/js/documents-code-run.js:437 |
+| `docRunTestsDone` | frontend/js/documents-code-run.js:481 |
+| `docSqlCsvRows` | frontend/js/documents-code-run.js:622 |
+| `docSqlCsvTable` | frontend/js/documents-code-run.js:663 |
+| `docSqlCsvTables` | frontend/js/documents-code-run.js:684 |
+| `docSqlTableName` | frontend/js/documents-code-run.js:614 |
 
 ### frontend/js/documents-code-tools.js (31)
 
@@ -5217,7 +5217,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderDocHistoryList` | frontend/js/documents-history.js:429 |
 | `toggleDocHistoryDiff` | frontend/js/documents-history.js:635 |
 
-### frontend/js/documents-ide.js (38)
+### frontend/js/documents-ide.js (37)
 
 | Name | File:line |
 |---|---|
@@ -5257,7 +5257,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docIdeToggleSplit` | frontend/js/documents-ide.js:480 |
 | `docIdeVim` | frontend/js/documents-ide.js:49 |
 | `docIdeVimChip` | frontend/js/documents-ide.js:42 |
-| `docPanelAppChord` | frontend/js/documents-ide.js:780 |
 | `formatDocHistoryWhen` | frontend/js/documents-ide.js:207 |
 
 ### frontend/js/documents-instruments.js (15)
@@ -6112,34 +6111,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docCmApplySpellcheck` | frontend/js/documents-view.js:509 |
-| `docCmChanged` | frontend/js/documents-view.js:919 |
-| `docCmDrawFor` | frontend/js/documents-view.js:827 |
-| `docCmEditorName` | frontend/js/documents-view.js:492 |
-| `docCmExtensions` | frontend/js/documents-view.js:360 |
-| `docCmGutter` | frontend/js/documents-view.js:962 |
+| `docCmApplySpellcheck` | frontend/js/documents-view.js:510 |
+| `docCmChanged` | frontend/js/documents-view.js:920 |
+| `docCmDrawFor` | frontend/js/documents-view.js:828 |
+| `docCmEditorName` | frontend/js/documents-view.js:493 |
+| `docCmExtensions` | frontend/js/documents-view.js:361 |
+| `docCmGutter` | frontend/js/documents-view.js:963 |
 | `docCmKeymap` | frontend/js/documents-view.js:190 |
-| `docCmLanguageEffects` | frontend/js/documents-view.js:933 |
-| `docCmLanguageKey` | frontend/js/documents-view.js:927 |
-| `docCmRepaintFindings` | frontend/js/documents-view.js:698 |
-| `docCmSpellcheck` | frontend/js/documents-view.js:497 |
-| `docCmSyncFileType` | frontend/js/documents-view.js:860 |
-| `docCmSyncGutter` | frontend/js/documents-view.js:948 |
-| `docCmSyncLanguage` | frontend/js/documents-view.js:899 |
-| `docCmUpdate` | frontend/js/documents-view.js:521 |
-| `docCmViewLanguage` | frontend/js/documents-view.js:889 |
-| `docFenceGutterOn` | frontend/js/documents-view.js:944 |
-| `docFindingsPlugin` | frontend/js/documents-view.js:639 |
-| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:793 |
-| `docIdeCall` | frontend/js/documents-view.js:343 |
+| `docCmLanguageEffects` | frontend/js/documents-view.js:934 |
+| `docCmLanguageKey` | frontend/js/documents-view.js:928 |
+| `docCmRepaintFindings` | frontend/js/documents-view.js:699 |
+| `docCmSpellcheck` | frontend/js/documents-view.js:498 |
+| `docCmSyncFileType` | frontend/js/documents-view.js:861 |
+| `docCmSyncGutter` | frontend/js/documents-view.js:949 |
+| `docCmSyncLanguage` | frontend/js/documents-view.js:900 |
+| `docCmUpdate` | frontend/js/documents-view.js:522 |
+| `docCmViewLanguage` | frontend/js/documents-view.js:890 |
+| `docFenceGutterOn` | frontend/js/documents-view.js:945 |
+| `docFindingsPlugin` | frontend/js/documents-view.js:640 |
+| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:794 |
+| `docIdeCall` | frontend/js/documents-view.js:344 |
 | `docProseChord` | frontend/js/documents-view.js:172 |
 | `docRedoChord` | frontend/js/documents-view.js:133 |
-| `docTableCellClick` | frontend/js/documents-view.js:305 |
-| `docToggleCodeDraw` | frontend/js/documents-view.js:836 |
-| `docWatchAppearance` | frontend/js/documents-view.js:811 |
-| `ensureDocEditor` | frontend/js/documents-view.js:752 |
-| `mountDocEditor` | frontend/js/documents-view.js:721 |
-| `noteSurfaceGutter` | frontend/js/documents-view.js:999 |
+| `docTableCellClick` | frontend/js/documents-view.js:306 |
+| `docToggleCodeDraw` | frontend/js/documents-view.js:837 |
+| `docWatchAppearance` | frontend/js/documents-view.js:812 |
+| `ensureDocEditor` | frontend/js/documents-view.js:753 |
+| `mountDocEditor` | frontend/js/documents-view.js:722 |
+| `noteSurfaceGutter` | frontend/js/documents-view.js:1000 |
 
 ### frontend/js/documents-warm.js (2)
 
@@ -6202,7 +6201,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `calloutMenuItems` | frontend/js/documents.js:478 |
+| `calloutMenuItems` | frontend/js/documents.js:476 |
 | `docDefaultView` | frontend/js/documents.js:37 |
 | `docOpenReplace` | frontend/js/documents.js:128 |
 | `docRunControl` | frontend/js/documents.js:202 |
@@ -46268,12 +46267,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:115 |
+| Needs hardware | docs/roadmap/LEDGER.md:125 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:108 |
+| Owner calls | docs/roadmap/LEDGER.md:116 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -46456,7 +46455,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:335 |
+| Plan session briefs | docs/roadmap/LEDGER.md:345 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -46514,27 +46513,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:351 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:435 |
+| chat | docs/roadmap/LEDGER.md:361 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:445 |
 | documents | docs/roadmap/LEDGER.md:70 |
-| documents | docs/roadmap/LEDGER.md:80 |
-| documents | docs/roadmap/LEDGER.md:375 |
-| general | docs/roadmap/LEDGER.md:94 |
+| documents | docs/roadmap/LEDGER.md:88 |
+| documents | docs/roadmap/LEDGER.md:385 |
+| general | docs/roadmap/LEDGER.md:102 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:339 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:447 |
+| graph | docs/roadmap/LEDGER.md:349 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:457 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
-| mindmap | docs/roadmap/LEDGER.md:73 |
-| mindmap | docs/roadmap/LEDGER.md:82 |
-| mindmap | docs/roadmap/LEDGER.md:387 |
-| timeline | docs/roadmap/LEDGER.md:88 |
-| timeline | docs/roadmap/LEDGER.md:411 |
-| ui-modernisation | docs/roadmap/LEDGER.md:84 |
-| ui-modernisation | docs/roadmap/LEDGER.md:399 |
+| mindmap | docs/roadmap/LEDGER.md:81 |
+| mindmap | docs/roadmap/LEDGER.md:90 |
+| mindmap | docs/roadmap/LEDGER.md:397 |
+| timeline | docs/roadmap/LEDGER.md:96 |
+| timeline | docs/roadmap/LEDGER.md:421 |
+| ui-modernisation | docs/roadmap/LEDGER.md:92 |
+| ui-modernisation | docs/roadmap/LEDGER.md:409 |
 | whiteboard | docs/roadmap/LEDGER.md:67 |
-| whiteboard | docs/roadmap/LEDGER.md:363 |
-| world-class | docs/roadmap/LEDGER.md:90 |
-| world-class | docs/roadmap/LEDGER.md:423 |
+| whiteboard | docs/roadmap/LEDGER.md:373 |
+| world-class | docs/roadmap/LEDGER.md:98 |
+| world-class | docs/roadmap/LEDGER.md:433 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

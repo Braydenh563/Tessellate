@@ -288,8 +288,9 @@ function docRunJobCall(path, options) {
   });
 }
 
-function docRunJobArm(id) {
-  if (!docRun) return;
+function docRunJobArm(id, prepared) {
+  //: A preview on screen is not a background job.
+  if (!docRun || (prepared?.shows && !prepared.debug)) return;
   const run = docRun;
   docRunJobEnd(run);
   //: D38: the end of a job bumps `jobSeq`, so an answer that lands after the
@@ -390,7 +391,7 @@ function docRunRow(level, text, line, into = null, follow = true) {
   docRun.rows += 1;
   window.runTrimOutput?.(docRun, DOC_RUN_MAX_ROWS);
   //: Once a frame: scrolling to each of a flood's lines laid the panel out for each.
-  if (follow) docRun.follow ||= requestAnimationFrame(() => { if (docRun) { docRun.follow = 0; docRun.log.lastElementChild?.scrollIntoView({ block: "nearest" }); } });
+  if (follow) docRun.view.requestMeasure({ key: docRun.log, read: () => null, write: () => docRun?.log.lastElementChild?.scrollIntoView({ block: "nearest" }) });
 }
 
 //: A statement's result (SQL, D5): a table row in the log, its cells as

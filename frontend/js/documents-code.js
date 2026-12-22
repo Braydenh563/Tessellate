@@ -342,7 +342,7 @@ async function docRunCode(options = {}) {
   docRunSelectFrame(runner);
   docRunSetStatus(prepared.page === "python" ? "Starting Python" : prepared.debug ? "Debugging" : "Running", true);
   docRunSend({ ...prepared.message, ...(prepared.debug ? { breaks: docDebugBreaks(), watches: DOC_DEBUG.watches.slice() } : {}), type: "run", mmRun: id });
-  if (!prepared.shows || prepared.debug) docRunJobArm(id);
+  docRunJobArm(id, prepared);
   if (prepared.page === "python") {
     docRun.timer = setTimeout(() => {
       if (docRun && docRun.id === id && docRun.running) {
