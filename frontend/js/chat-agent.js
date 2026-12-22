@@ -75,7 +75,7 @@ function followBottom(element) {
       if (distance <= SCROLL_STICK_SLACK) {
         if (!followReleased(element)) element.dataset.stuck = "1";
         //: Past where the app holds a long answer, so the reader went to the end themselves.
-        if (element.id === "chat-messages" && !up && element.scrollTop > answerHoldTop(element) + SCROLL_STICK_SLACK) liftAnswerHold(element);
+        if (element.id === "chat-messages" && !up && element.scrollTop > keepAtBottom.holdTop(element) + SCROLL_STICK_SLACK) keepAtBottom.lift(element);
       } else if (up) element.dataset.stuck = "0";
       //: The chat pane is the one place this flag has a visible consequence
       //:, see `syncChatJumpLatest`. Guarded by id rather than wired at the
@@ -126,7 +126,7 @@ function keepAtBottom(element) {
   if (!element) return;
   followBottom(element);
   if (element.dataset.stuck === "0") return;
-  const top = Math.min(answerHoldTop(element), element.scrollHeight); // the browser clamps it to the end
+  const top = Math.min(keepAtBottom.holdTop(element), element.scrollHeight); // the browser clamps it to the end
   element.dataset.appScrollAt = String(performance.now()); // stamps the pin: onScrollEdge (shell-reminders.js) skips a scroll the app just made on a region seen scrolled (L-general-670)
   element.scrollTop = top;
 }
@@ -134,7 +134,7 @@ function keepAtBottom(element) {
 //: **A long answer is read from its start** (audit b1, 2026-12-22: it finished four screens down on a
 //: phone). The chat follows the end only until the question reaches the top, then holds. The question is
 //: kept past the stream (the foot lands after it); a redrawn thread has another one, so it opens at its end.
-function answerHoldTop(pane) {
+keepAtBottom.holdTop = function (pane) {
   if (pane.id !== "chat-messages") return Infinity;
   let asked = pane.lastElementChild;
   while (asked && !asked.classList.contains("user")) asked = asked.previousElementSibling;
@@ -147,7 +147,7 @@ function answerHoldTop(pane) {
 }
 
 //: The reader asked for the end (the pill, or scrolled there): follow it for the rest of this answer.
-function liftAnswerHold(pane) {
+keepAtBottom.lift = function (pane) {
   pane.liftedQuestion = pane.heldQuestion;
 }
 
@@ -207,8 +207,8 @@ function syncChatJumpLatest() {
   const distance = pane.scrollHeight - pane.scrollTop - pane.clientHeight;
   //: Far from the bottom is "away" only once the reader left (`followBottom`);
   //: growth under a following pane is the pin's to close (INBOX 534).
-  //: A held answer (`answerHoldTop`) is away from the end too.
-  const scrolledAway = distance > SCROLL_STICK_SLACK && (pane.dataset.stuck === "0" || answerHoldTop(pane) < distance + pane.scrollTop);
+  //: A held answer (`keepAtBottom.holdTop`) is away from the end too.
+  const scrolledAway = distance > SCROLL_STICK_SLACK && (pane.dataset.stuck === "0" || keepAtBottom.holdTop(pane) < distance + pane.scrollTop);
   if (distance <= SCROLL_STICK_SLACK && !followReleased(pane)) pane.dataset.stuck = "1";
   const overflowing = pane.scrollHeight - pane.clientHeight > SCROLL_STICK_SLACK;
   //: And never on a transcript with no messages: the owner's screenshot of a

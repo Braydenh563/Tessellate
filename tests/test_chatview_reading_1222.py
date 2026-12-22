@@ -96,7 +96,7 @@ def test_going_to_the_end_lifts_the_hold_for_that_question():
 const p = pane(500), out = {};
 p.add("msg user", 60); const reply = p.add("msg assistant", 1200);
 keepAtBottom(p); out.held = p.scrollTop;
-liftAnswerHold(p); keepAtBottom(p); out.lifted = p.scrollTop;
+keepAtBottom.lift(p); keepAtBottom(p); out.lifted = p.scrollTop;
 reply.height = 1400; keepAtBottom(p); out.still = p.scrollTop;
 p.add("msg user", 60); p.add("msg assistant", 900); keepAtBottom(p); out.next = p.scrollTop;
 console.log(JSON.stringify(out));
