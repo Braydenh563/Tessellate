@@ -35,6 +35,7 @@ def _run(turns: int, regen_index: int, ran_write: bool, confirm: bool = True) ->
         [
             _fn(agent_js, "dropChatBubble", False),
             _fn(edit, "questionForBubble", False),
+            _fn(edit, "askedWith", False),
             _fn(edit, "regenerateFrom"),
             _fn(edit, "confirmRerun"),
         ]
@@ -54,6 +55,8 @@ host.children.forEach((n, i) => Object.defineProperty(n, "previousElementSibling
 host.querySelectorAll = (sel) => host.children.filter((n) => n.role === "assistant");
 const $ = () => host;
 let chatController = null;
+//: The attachments of the last question ride along (`askedWith`); no question here had any.
+const lastChatQuestion = null;
 const chatConv = {{ id: 7, turns: Array.from({{ length: {turns} }}, (_, i) => ({{ question: "q" + (i + 1), answer: "a" + (i + 1) }})) }};
 const toast = () => {{}};
 const apiJson = async (url, opts) => {{ calls.push([url, JSON.parse(opts.body)]); }};
