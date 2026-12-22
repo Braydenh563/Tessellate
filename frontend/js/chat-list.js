@@ -286,10 +286,7 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     }
     if (message.content) handles.timeline.answer(message.content);
   }
-  //: A turn that ended before its first word says so (L-chat-535), with only its thinking saved too: the fold alone read as an answer still to come.
-  if (!message.content && !message.tools?.length && !message.acts?.length && (message.stopped || message.thinking || message.steps?.length)) {
-    handles.bubble.append(Object.assign(document.createElement("div"), { className: "msg-meta", textContent: "Stopped before an answer." }));
-  }
+  replaySavedAssistantMessage.ended(message, handles.bubble);
   handles.timeline.finalise();
   //: …and the step group, so a replayed turn does not reopen with
   //: "Working: 3 steps" over a conversation that finished yesterday.
@@ -377,7 +374,9 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
   // persist and disappears once I switch chat sessions or quit the app".
   // Rendered through the same function the live path uses, so a restored
   // chip is not a slightly different chip, and under Resume as it is live.
-  if (message.followups) renderFollowups(handles.bubble, message.followups);
+  if (message.followups) {
+    renderFollowups(handles.bubble, message.followups);
+  }
   const turnIndex = chatConv.turns.length; // index this pair will occupy
   if (message.edited) handles.bubble.appendChild(editedMarker());
   //: The same list the live stream builds, see `assistantMessageActions`.
@@ -395,6 +394,12 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     chatConv.turns.push({ question: lastQuestionText, answer: message.content, objects: message.objects, frame: message.frame, held: message.held });
   }
 }
+//: A turn that ended before its first word says so (L-chat-535), with only its thinking saved too: the fold alone read as an answer still to come.
+replaySavedAssistantMessage.ended = function (message, bubble) {
+  if (message.content || message.tools?.length || message.acts?.length) return;
+  if (!message.stopped && !message.thinking && !message.steps?.length) return;
+  bubble.append(Object.assign(document.createElement("div"), { className: "msg-meta", textContent: "Stopped before an answer." }));
+};
 
 async function openConversation(id, turn = null) {
   //: A leave held for a reply is resumed on the same turn the call named.

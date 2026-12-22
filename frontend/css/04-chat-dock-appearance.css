@@ -5338,9 +5338,6 @@ span > .chip {
   .chat-toolbar.dock {
     padding-block: 0;
   }
-  #chat-empty-emblem {
-    display: none;
-  }
 }
 
 /* What you have not pressed yet is quiet: no edge, the muted ink. */

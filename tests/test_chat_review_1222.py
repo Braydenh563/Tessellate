@@ -1,4 +1,6 @@
-"""The Chat design review of 2026-12-22: each pin names the fault measured before it."""
+"""Source text: the faults are heights, widths and overlaps in a real browser, which no unit test lays out.
+
+The Chat design review of 2026-12-22: each pin names the fault measured before it."""
 
 from __future__ import annotations
 
@@ -16,8 +18,8 @@ def _css(name: str) -> str:
 def test_the_phone_chat_list_is_not_cut_to_a_strip():
     """Measured at 390x844: the open sheet gave the list 96px (one and a half chats) and hid the way to the rest."""
     assert "max-height: calc(3 * var(--control-h-lg))" not in _css("02-chat-graph.css")
-    hidden = re.findall(r"([^{}]*conv-browse-all[^{}]*)\{[^}]*display: none", _css("02-chat-graph.css"))
-    assert hidden == []
+    after = _css("02-chat-graph.css").split("conv-browse-all")[1:]
+    assert not any("display: none" in part.split("}")[0] for part in after)
     assert not re.search(r"#conversation-list \{\s*max-height: 40vh", _css("05-sidebars-themes.css"))
 
 
@@ -50,8 +52,8 @@ def test_send_is_the_one_filled_button():
 
 def test_a_saved_turn_with_only_thinking_says_it_stopped():
     js = frontend_text("chat-list.js")
-    rule = js[: js.index('textContent: "Stopped before an answer."')].rsplit("if (", 1)[1]
-    assert "!message.content" in rule and "message.thinking" in rule and "message.steps?.length" in rule
+    rule = js.split("replaySavedAssistantMessage.ended = ")[1].split("\n};")[0]
+    assert "message.content ||" in rule and "!message.thinking" in rule and "!message.steps?.length" in rule
 
 
 def test_stopped_stays_in_the_phone_foot():
