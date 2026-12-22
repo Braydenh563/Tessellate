@@ -8,16 +8,16 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 7 | 2 | 0 | 9 | 9 |
+| graph | 0 | 6 | 2 | 0 | 9 | 8 |
 | chat | 0 | 11 | 5 | 0 | 51 | 16 |
 | whiteboard | 0 | 2 | 0 | 1 | 6 | 2 |
-| documents | 0 | 18 | 0 | 0 | 2 | 18 |
+| documents | 0 | 17 | 0 | 0 | 2 | 17 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
-| ui-modernisation | 0 | 20 | 0 | 0 | 26 | 20 |
+| ui-modernisation | 0 | 17 | 0 | 0 | 26 | 17 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 111 | 1 | 8 | 61 | 112 |
-| all | 0 | 170 | 8 | 10 | 233 | 178 |
+| general | 0 | 105 | 1 | 8 | 61 | 106 |
+| all | 0 | 159 | 8 | 10 | 233 | 167 |
 
 ## Dispatch
 
@@ -61,7 +61,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-2753** `graph` open, S: The phone's graph key hides what the lines mean four swipes away. From w-graphcalm-1222. Evidence: 390 px: the key scrolls sideways, about 1,900 px of it in a 336 px window; the line, Favourite and size keys start at x 1,258; the desktop key folds behind N more
 - [ ] **L-graph-2754** `graph` open, S: The hover card covers the neighbours it lights. From w-graphcalm-1222. Evidence: ux-auditor, 42 notes at 1280: the 285x185 card hides or clips three or more of the neighbour names the hover has just drawn; keyboard focus the same
 - [ ] **L-graph-2755** `graph` open, M: At 500 notes a few hubs thrown clear of the cloud keep the map narrow. From w-graphcalm-1222. Evidence: 500 notes, 620 links, 1262x641 canvas: 52 to 54% of the width used (43% before this branch), 90% of the height: three or four hubs stand far above the cloud and set the height, so the fit zooms out to 0.28x; 42 and 120 notes use 87 and 90%
-- [ ] **L-graph-2603** `graph` open, M: A calm graph at rest: labels, legend, leader lines, full canvas (w-graphcalm-1222). From owner 2026-12-22.
 
 ## chat
 - [ ] **L-general-3110** `chat` open, L: Chat and the Guide look alike and each refuses the other's question (what is on Friday, which model): one box that says which it used, the Guide sheet kept as a list of topics. From audit-b1-1222. Owner, 2026-12-22: go with the recommendation (yes, one box that says which it used).
@@ -102,7 +101,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-2690** `documents` open, M: [idea] Code Console sees the file's definitions before a run; Python member completion. From audit a3 code 2026-12-22. Evidence: add(2, 3) before a run: 'add is not defined'; no list for os.pa after import os
 - [ ] **L-documents-3256** `documents` open, M: Read mode: tick boxes, small acts, back to top, continue where you left off (w-readmode-1222). From owner 2026-12-22.
 - [ ] **L-documents-3257** `documents` open, M: Run, test and debug more languages, and say which work without a package (w-runmore-1222). From owner 2026-12-22.
-- [ ] **L-documents-3258** `documents` open, L: OCR workspace redesign; RapidOCR first so nothing is installed by hand; trackpad zoom (w-ocr-1222). From owner 2026-12-22.
 
 ## mindmap
 - [ ] **L-mindmap-36** `mindmap` blocked-hardware, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference. Worker graph9 2026-12-21: not attempted; needs a measured 4x trace loop with repeated failed attempts behind it, and no change was made (boot bytes at 0 headroom unchanged). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change. Worker graph11 2026-12-21: mapperf booked the hover onto the topic with the press and first move (hover 14 to 23 ms at 500 topics, 1x); now its own step, as the pan's is. After: branch pick-up 37 to 49 ms over 5 runs (under 50); the first single pick-up 47 to 111 ms (median 70), the first drag after the open, so first-use costs (cold code, first style of the drag classes, idle warms) land in it. Press plus first move profiled: JS about 25 ms, none over 4 ms (wbMapBranchDragOrigin 9.6 incl. wbCaptureBulkMoveOrigin 8.6, wbMapEdgeContext 3.7); the rest is hit tests (9 ms traced), style, prepaint and paint of the 500-topic DOM. Next: trace the first single pick-up against a second one on the same board to name the first-use cost. Worker visual2 2026-12-21: at 500 topics 1x after the L-mindmap-49 cuts, pick-up drag 118/108 ms, branch 55/63 (2 runs); a trace of the drag's first step has main thread 70 ms: JS 20, Layerize 20, LayoutView::HitTest 13, paint 6, style 5. The JS is no longer the bulk; the layerize and hit test of 500 topics are the renderer's, measured on a software raster here, so the under-50 ms target needs a reading on the owner's hardware. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
@@ -127,11 +125,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2952** `ui-modernisation` open, S: Contents with one long group is still one wide column: its rows need to run down in columns without a scroll back up. From empty-space sweep, 2026-12-22. Evidence: frontend/css/library-lazy.css, .contents-outline:has(...): 30 notes in one category and 30 documents make two columns, a single group makes one 1,770px wide
 - [ ] **L-ui-modernisation-2953** `ui-modernisation` open, M: One opening from launcher splash to lock screen, in the colour of the look in use (w-opening-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-2954** `ui-modernisation` open, L: Design passes: notes, home, library, editor, chat, settings, time, boards, overlays, phone, words (w-dsgn-*-1222). From owner 2026-12-22.
-- [ ] **L-ui-modernisation-2955** `ui-modernisation` open, M: Writing guides and personas edit in place; draft a persona with Atlas (w-settingsforms-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-2956** `ui-modernisation` open, M: Every setting and tooltip shows its shortcut as the owner set it (w-shortcuts-1222). From owner 2026-12-22.
-- [ ] **L-ui-modernisation-2957** `ui-modernisation` open, S: Notebook constellation: real links, old from new, larger (w-sky-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-2958** `ui-modernisation` open, M: Quick sketch: custom colours shown, redesign (w-sketch-1222). From owner 2026-12-22.
-- [ ] **L-ui-modernisation-2959** `ui-modernisation` open, M: Activity panel redesign with a steady height (w-activity-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-2960** `ui-modernisation` open, L: DESIGN.md, tokens, recipes and structure analysed against what renders, and every fault fixed. From owner 2026-12-22, brief w-dsgn-system-1222 in .claude/briefs-1222.json.
 
 ## timeline
@@ -224,15 +219,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3270** `general` open, S: Find anything does not find a number typed without its comma ("18500" misses "$18,500"). From hub 13 audit work, 2026-12-22. Evidence: src/tessellate/search/literal.py:1; GET /search?q=18500 returned [] on 2026-12-22
 - [ ] **L-general-3271** `general` open, S: "tonight at 1" and "at 1 tonight" are read as 13:00 today, not 1am. From hub 13 audit work, 2026-12-22. Evidence: src/tessellate/ai/recognise.py:699; said at 10:00 on 2026-12-22, due 2026-12-22 13:00
 - [ ] **L-general-3301** `general` open, M: The desktop companion turns wrongly and floats when it lands (w-landing-1222). From owner 2026-12-22.
-- [ ] **L-general-3302** `general` open, M: Nicknames for contacts: Also called (w-nicknames-1222). From owner 2026-12-22.
-- [ ] **L-general-3303** `general` open, M: Promise and gift notes: reading and filing (w-gifts-1222). From owner 2026-12-22.
-- [ ] **L-general-3304** `general` open, M: Slow presses: style and layout after the handlers (w-lag-1222). From owner 2026-12-22.
-- [ ] **L-general-3305** `general` open, S: Leaving full screen from maximized keeps the wrong state (w-window-1222). From owner 2026-12-22.
-- [ ] **L-general-3306** `general` open, L: Features joined up: one place offers the next (w-together-1222). From owner 2026-12-22.
 - [ ] **L-general-3307** `general` open, L: Reliability soak: a working week, failures on purpose, backups proven (w-soak-1222). From owner 2026-12-22.
 - [ ] **L-general-3308** `general` open, M: Small decision models such as Laya: a measured trial before any support (w-decide-1222). From owner 2026-12-22.
 - [ ] **L-general-3309** `general` open, L: Code health: one source per fact, repeated rules, dead code (w-codehealth-1222). From owner 2026-12-22.
-- [ ] **L-general-3310** `general` open, M: Critical review of how the app is built, ten changes ranked (w-process-1222). From owner 2026-12-22.
 - [ ] **L-general-3386** `general` open, M: The screensaver can be started, switched off and customised from Settings, a shortcut, Ctrl+K, Tools and features and Find anything. From owner 2026-12-22, brief w-screensaver-1222 in .claude/briefs-1222.json.
 - [ ] **L-general-3387** `general` open, S: Update rates button: fetch the European Central Bank's rates only when pressed, with their date (supersedes CHAT_PLAN decision 43). From owner 2026-12-22, brief w-rates-1222 in .claude/briefs-1222.json.
 - [ ] **L-general-3388** `general` open, M: Companion calm by default, with the livelier behaviour a choice. From owner 2026-12-22, brief w-filingmark-1222 in .claude/briefs-1222.json.
