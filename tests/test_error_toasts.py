@@ -270,6 +270,9 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    'citation-peek.js': {
+        'voiceLine("failed", "load the Library")': "the list of uploads was not read, so a file's absence is unknown",
+    },
     'mention.js': {
         '"Your contacts could not be read. Try again."': 'the contacts request failed',
     },

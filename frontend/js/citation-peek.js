@@ -303,7 +303,9 @@
   //: read (the link a saved reading carries leads back to where it was read, at the page its words name), else in the viewer.
   async function openUpload(id, label) {
     await ensureModule("library");
-    const row = (await apiPagedList("/media", MEDIA_PAGE_SIZE, { silent: true }).catch(() => [])).find((one) => one.id === id);
+    const files = await apiPagedList("/media", MEDIA_PAGE_SIZE, { silent: true }).catch(() => null);
+    if (!files) return toast(voiceLine("failed", "load the Library"), true, { action: ["Try again", () => openUpload(id, label)] }); // not read is not gone
+    const row = files.find((one) => one.id === id);
     if (!row) {
       openHistoryEntry(routeEntry("#/library/images"));
       return toast("That file is no longer in the Library.", "info");

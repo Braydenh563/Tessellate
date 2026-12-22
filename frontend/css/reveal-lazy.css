@@ -17,3 +17,14 @@
   background-color: var(--accent-soft);
   color: var(--ink);
 }
+
+/* The OCR workspace (library-ocr-link.js `paint`). */
+/* Unsure words are underlined, not coloured alone: the line is what says it to
+   someone who cannot tell the two colours apart. */
+::highlight(ocr-unsure) {
+  text-decoration: underline 2px var(--warn);
+}
+
+::highlight(ocr-word) {
+  background-color: color-mix(in srgb, var(--accent) 24%, transparent);
+}

@@ -17,8 +17,10 @@
   //: history and a selection inside an editable section are never disturbed.
   const paint = (name, ranges) => {
     if (typeof Highlight === "undefined" || !CSS.highlights) return;
-    if (ranges.length) CSS.highlights.set(name, new Highlight(...ranges));
-    else CSS.highlights.delete(name);
+    if (ranges.length) {
+      ensureModule("highlightTints"); // its rules restyle the whole page as they land, so not in this file's own sheet
+      CSS.highlights.set(name, new Highlight(...ranges));
+    } else CSS.highlights.delete(name);
   };
 
   const tokensOf = (text) => [...(text || "").matchAll(/\S+/g)].map((m) => ({ text: m[0], start: m.index, end: m.index + m[0].length }));
