@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10505, frontend ids 3117, CSS sections 560, backend routes 895, backend modules 16541, test files 5031, tests 33182, plan headings 683, app scripts 44, boot scripts 59, script files 681.
+Counts: frontend functions 10507, frontend ids 3117, CSS sections 560, backend routes 895, backend modules 16541, test files 5032, tests 33191, plan headings 683, app scripts 44, boot scripts 59, script files 681.
 
-## Frontend functions (10505)
+## Frontend functions (10507)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -3506,7 +3506,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openInteractionEditor` | frontend/js/contacts.js:588 |
 | `renderContacts` | frontend/js/contacts.js:106 |
 
-### frontend/js/dash-art-sky.js (15)
+### frontend/js/dash-art-sky.js (16)
 
 | Name | File:line |
 |---|---|
@@ -3517,12 +3517,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `artDrawLines` | frontend/js/dash-art-sky.js:150 |
 | `artDrawStars` | frontend/js/dash-art-sky.js:202 |
 | `artFigure` | frontend/js/dash-art-sky.js:60 |
-| `artFit` | frontend/js/dash-art-sky.js:290 |
+| `artFit` | frontend/js/dash-art-sky.js:313 |
 | `artGlow` | frontend/js/dash-art-sky.js:187 |
 | `artGrid` | frontend/js/dash-art-sky.js:21 |
 | `artGround` | frontend/js/dash-art-sky.js:226 |
-| `artLabels` | frontend/js/dash-art-sky.js:272 |
-| `artRing` | frontend/js/dash-art-sky.js:298 |
+| `artLabels` | frontend/js/dash-art-sky.js:301 |
+| `artRing` | frontend/js/dash-art-sky.js:321 |
+| `artSign` | frontend/js/dash-art-sky.js:273 |
 | `artStars` | frontend/js/dash-art-sky.js:76 |
 | `layout` | frontend/js/dash-art-sky.js:112 |
 
@@ -3536,28 +3537,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `artApproach` | frontend/js/dash-art.js:373 |
-| `artCamera` | frontend/js/dash-art.js:388 |
-| `artCopy` | frontend/js/dash-art.js:430 |
+| `artApproach` | frontend/js/dash-art.js:383 |
+| `artCamera` | frontend/js/dash-art.js:398 |
+| `artCopy` | frontend/js/dash-art.js:440 |
 | `artDriftMs` | frontend/js/dash-art.js:24 |
-| `artEaseOut` | frontend/js/dash-art.js:158 |
-| `artEaseSoft` | frontend/js/dash-art.js:165 |
-| `artFailed` | frontend/js/dash-art.js:200 |
-| `artHexHue` | frontend/js/dash-art.js:53 |
-| `artHoldsStill` | frontend/js/dash-art.js:354 |
-| `artLineFade` | frontend/js/dash-art.js:173 |
-| `artPlaceStars` | frontend/js/dash-art.js:442 |
-| `artRetarget` | frontend/js/dash-art.js:183 |
-| `artSay` | frontend/js/dash-art.js:321 |
-| `artSeed` | frontend/js/dash-art.js:70 |
-| `artShouldRest` | frontend/js/dash-art.js:347 |
-| `artView` | frontend/js/dash-art.js:366 |
-| `categoryHue` | frontend/js/dash-art.js:47 |
-| `hueFor` | frontend/js/dash-art.js:37 |
-| `refreshArtForTheme` | frontend/js/dash-art.js:98 |
-| `renderArtWidget` | frontend/js/dash-art.js:220 |
-| `startArt` | frontend/js/dash-art.js:458 |
-| `stopArt` | frontend/js/dash-art.js:78 |
+| `artEaseOut` | frontend/js/dash-art.js:160 |
+| `artEaseSoft` | frontend/js/dash-art.js:167 |
+| `artFailed` | frontend/js/dash-art.js:202 |
+| `artHexHue` | frontend/js/dash-art.js:55 |
+| `artHoldsStill` | frontend/js/dash-art.js:364 |
+| `artLineFade` | frontend/js/dash-art.js:175 |
+| `artPlaceStars` | frontend/js/dash-art.js:452 |
+| `artRetarget` | frontend/js/dash-art.js:185 |
+| `artSay` | frontend/js/dash-art.js:324 |
+| `artSeed` | frontend/js/dash-art.js:72 |
+| `artShouldRest` | frontend/js/dash-art.js:357 |
+| `artView` | frontend/js/dash-art.js:376 |
+| `categoryHue` | frontend/js/dash-art.js:49 |
+| `hueFor` | frontend/js/dash-art.js:39 |
+| `refreshArtForTheme` | frontend/js/dash-art.js:100 |
+| `renderArtWidget` | frontend/js/dash-art.js:222 |
+| `startArt` | frontend/js/dash-art.js:468 |
+| `stopArt` | frontend/js/dash-art.js:80 |
 
 ### frontend/js/dash-boards.js (4)
 
@@ -3579,32 +3580,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderBackupsWidget` | frontend/js/dash-day.js:218 |
 | `renderDayDigest` | frontend/js/dash-day.js:9 |
 
-### frontend/js/dash-hero.js (22)
+### frontend/js/dash-hero.js (23)
 
 | Name | File:line |
 |---|---|
-| `buildLook` | frontend/js/dash-hero.js:347 |
-| `choose` | frontend/js/dash-hero.js:266 |
-| `closeLook` | frontend/js/dash-hero.js:339 |
-| `control` | frontend/js/dash-hero.js:273 |
+| `buildLook` | frontend/js/dash-hero.js:372 |
+| `choose` | frontend/js/dash-hero.js:291 |
+| `closeLook` | frontend/js/dash-hero.js:364 |
+| `control` | frontend/js/dash-hero.js:298 |
 | `dateWords` | frontend/js/dash-hero.js:77 |
 | `dress` | frontend/js/dash-hero.js:113 |
-| `field` | frontend/js/dash-hero.js:281 |
-| `hoursSelect` | frontend/js/dash-hero.js:299 |
+| `field` | frontend/js/dash-hero.js:306 |
+| `hoursSelect` | frontend/js/dash-hero.js:324 |
 | `lookNow` | frontend/js/dash-hero.js:26 |
-| `mount` | frontend/js/dash-hero.js:217 |
-| `openLook` | frontend/js/dash-hero.js:401 |
+| `mount` | frontend/js/dash-hero.js:239 |
+| `openLook` | frontend/js/dash-hero.js:427 |
 | `paint` | frontend/js/dash-hero.js:83 |
 | `paintDial` | frontend/js/dash-hero.js:49 |
 | `paintTiles` | frontend/js/dash-hero.js:34 |
-| `save` | frontend/js/dash-hero.js:243 |
+| `save` | frontend/js/dash-hero.js:266 |
 | `secondTicker` | frontend/js/dash-hero.js:96 |
-| `setVoice` | frontend/js/dash-hero.js:131 |
-| `syncPanel` | frontend/js/dash-hero.js:316 |
+| `setVoice` | frontend/js/dash-hero.js:151 |
+| `syncPanel` | frontend/js/dash-hero.js:341 |
 | `timeParts` | frontend/js/dash-hero.js:30 |
-| `voiceNames` | frontend/js/dash-hero.js:166 |
-| `voiceRows` | frontend/js/dash-hero.js:185 |
-| `writeAgain` | frontend/js/dash-hero.js:168 |
+| `voiceNames` | frontend/js/dash-hero.js:188 |
+| `voiceRows` | frontend/js/dash-hero.js:207 |
+| `writeAgain` | frontend/js/dash-hero.js:190 |
+| `writes` | frontend/js/dash-hero.js:128 |
 
 ### frontend/js/dash-home.js (1)
 
@@ -17559,7 +17561,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/companion-travel-lazy.css | 411 |
 | frontend/css/connections-lazy.css | 146 |
 | frontend/css/dash-art-lazy.css | 128 |
-| frontend/css/dash-hero-lazy.css | 285 |
+| frontend/css/dash-hero-lazy.css | 286 |
 | frontend/css/dash-night-lazy.css | 29 |
 | frontend/css/dash-orphans-lazy.css | 68 |
 | frontend/css/desk-companion-lazy.css | 244 |
@@ -39768,8 +39770,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_notes` | src/tessellate/repo/insights.py:17 |
 | `created_since` | src/tessellate/repo/insights.py:27 |
-| `on_this_day` | src/tessellate/repo/insights.py:70 |
-| `shared_since` | src/tessellate/repo/insights.py:87 |
+| `on_this_day` | src/tessellate/repo/insights.py:72 |
+| `shared_since` | src/tessellate/repo/insights.py:89 |
 | `sky` | src/tessellate/repo/insights.py:36 |
 | `total_and_oldest` | src/tessellate/repo/insights.py:22 |
 
@@ -40885,7 +40887,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33182)
+## Tests (33191)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42261,10 +42263,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_console_keeps_declarations_l282.py | 1 |
 | tests/test_console_stop_l293.py | 3 |
 | tests/test_constellation_glide_686.py | 11 |
+| tests/test_constellation_live_1222.py | 6 |
 | tests/test_constellation_modal_rest_1620.py | 2 |
 | tests/test_constellation_once_1110.py | 1 |
 | tests/test_constellation_return_1222.py | 2 |
-| tests/test_constellation_sky_1222.py | 3 |
+| tests/test_constellation_sky_1222.py | 4 |
 | tests/test_constellation_veil_584.py | 1 |
 | tests/test_contact_acts_1908.py | 6 |
 | tests/test_contacts_api_747.py | 22 |
@@ -43383,7 +43386,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_help_targets_l51.py | 5 |
 | tests/test_help_toggles_built_later.py | 2 |
 | tests/test_help_topic_routing.py | 5 |
-| tests/test_hero_controls.py | 9 |
+| tests/test_hero_controls.py | 11 |
 | tests/test_hf_token_735.py | 5 |
 | tests/test_highlight_colours.py | 2 |
 | tests/test_highlight_reimport_994.py | 2 |

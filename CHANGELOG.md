@@ -4,6 +4,13 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
+- Dashboard: changing the theme or accent keeps the constellation on the category you were looking at.
+- Dashboard: when the notes behind the stars don't load, the constellation offers Retry; a notebook of private notes is no longer told they failed to load.
+- Dashboard: the constellation costs less than half as much to draw while the page loads (402 to 177 ms at 4x CPU with 2,000 notes).
+- Dashboard: Escape closes Clock and text look from where it opens, the panel no longer covers the status bar, and a change that could not be saved no longer undoes a later one that was.
+- Dashboard: a very long name cut short in the greeting ends in an ellipsis alone, not an ellipsis and a full stop.
+- Timeline: the first row under a date range says its day again.
 - Dashboard: on a phone the clock wraps instead of running off the screen and its position leads Clock and text look; the dial in Focused is large enough to read; Tab past the panel's end goes back to the greeting.
 - Dashboard: the constellation's line says what a press does, and on a touch screen what a tap and a second tap do.
 - Timeline, calendar: both arrows stand together before the date, so they no longer move as it changes, and a five-week month fits at 1024 by 768.
