@@ -3860,9 +3860,9 @@ html.modal-open body {
    line under the title takes one step (`--space-8`), the clock stands on the title's baseline and its date on the
    next line's, and the mark runs from the title's capitals to the last line, held between two sizes. The rows over
    and under the words keep a short greeting in the mark's middle. `--dash-block` is the words' height
-   (dash-hero.js `sizeMark`); three lines until it is known. */
+   (dash-hero.js `sizeMark`); two lines until it is known. */
 .dash-hero {
-  --dash-block: 5rem;
+  --dash-block: 3rem;
   display: grid;
   grid-template:
     "mark . ." 1fr
