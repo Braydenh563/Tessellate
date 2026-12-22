@@ -32,6 +32,7 @@ from tessellate.core import events, vault
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
 from tessellate.entry import private_board, private_files, private_log, private_tags
+from tessellate.entry.private_files import scrub_private_leftovers  # noqa: F401  (callers read it here)
 
 
 def _encrypt_history(session: Session, entry: Entry, key: bytes) -> None:
@@ -564,32 +565,6 @@ def make_all_private(session: Session) -> list[int] | None:
     for entry in sealed:
         reindex_properties(session, entry)
     return [entry.id for entry in sealed]
-
-
-def scrub_private_leftovers(session: Session) -> None:
-    """After a note is made private and committed: no word of it left in the
-    file (SEC-03, security audit 2026-10-05).
-
-    `set_private` removes the note's search rows, but FTS5 keeps a deleted
-    row's tokens in its segment blobs behind a delete marker, so a PIN or a
-    place name from a private note stayed readable with `strings` in the
-    database, every backup and the export zip. This merges both FTS tables
-    (`optimize`); every connection has `secure_delete` on
-    (`database_manager`), so the freed pages are zeroed. Then it truncates the WAL, whose old frames still hold the plaintext pages.
-    The checkpoint is best effort: a reader holding a snapshot can stop it
-    from finishing, and the next one takes it the rest of the way.
-    """
-    from tessellate.core.backup import optimize_fts
-
-    optimize_fts(session.connection())
-    session.commit()
-    raw = session.get_bind().raw_connection()
-    try:
-        raw.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-    except Exception:  # noqa: BLE001  # best effort, see the docstring
-        logging.getLogger("tessellate.entries").warning("could not checkpoint after making a note private", exc_info=True)
-    finally:
-        raw.close()
 
 
 # --- [[wiki links]] ----------------------------------------------------------

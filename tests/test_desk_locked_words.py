@@ -15,7 +15,7 @@ def _put(client, **desk):
     return client.put("/kept-words", json={"held": {"desk:draft": json.dumps(desk)}})
 
 
-def test_pasted_words_with_no_id_are_not_plain_while_shut(signed_in):
+def test_pasted_words_with_no_id_are_not_plain_while_shut(signed_in):  # noqa: F811
     _make(signed_in, PARA)
     vault.revoke_all()
     for draft in (PARA, "nothing anyone wrote before"):
@@ -24,7 +24,7 @@ def test_pasted_words_with_no_id_are_not_plain_while_shut(signed_in):
         assert said.json()["desk"] == {"held": False, "unchecked": True}
 
 
-def test_a_draft_judged_private_stays_private_while_shut(signed_in):
+def test_a_draft_judged_private_stays_private_while_shut(signed_in):  # noqa: F811
     _make(signed_in, PARA)
     assert _put(signed_in, draft=PARA).status_code == 200
     vault.revoke_all()
@@ -33,7 +33,7 @@ def test_a_draft_judged_private_stays_private_while_shut(signed_in):
     assert saved.status_code >= 400, saved.text
 
 
-def test_a_draft_judged_private_by_its_source_stays_private_without_the_id(signed_in):
+def test_a_draft_judged_private_by_its_source_stays_private_without_the_id(signed_in):  # noqa: F811
     secret = _make(signed_in, PARA)
     words = "Translated words that match nothing written anywhere else"
     assert _put(signed_in, draft=words, fromNote=secret).status_code == 200
@@ -41,7 +41,7 @@ def test_a_draft_judged_private_by_its_source_stays_private_without_the_id(signe
     assert _put(signed_in, draft=words).status_code == 409
 
 
-def test_an_explicit_save_while_shut_goes_through_and_says_it_was_not_checked(signed_in):
+def test_an_explicit_save_while_shut_goes_through_and_says_it_was_not_checked(signed_in):  # noqa: F811
     _make(signed_in, NOTE)
     public = _make(signed_in, "A readable list", private=False)
     vault.revoke_all()
@@ -55,14 +55,14 @@ def test_an_explicit_save_while_shut_goes_through_and_says_it_was_not_checked(si
     assert typed.json().get("private_unchecked", False) is False
 
 
-def test_nothing_is_unchecked_while_open_or_with_nothing_private(signed_in):
+def test_nothing_is_unchecked_while_open_or_with_nothing_private(signed_in):  # noqa: F811
     assert signed_in.post("/entries", json={"content": "a", "from_desk": True}).json().get("private_unchecked", False) is False
     vault.revoke_all()
     assert _put(signed_in, draft="b").json()["desk"]["plain"]
     assert signed_in.post("/entries", json={"content": "c", "from_desk": True}).json().get("private_unchecked", False) is False
 
 
-def test_what_was_judged_is_remembered_as_digests_only(signed_in):
+def test_what_was_judged_is_remembered_as_digests_only(signed_in):  # noqa: F811
     from tessellate.entry import private_words
 
     _make(signed_in, PARA)
