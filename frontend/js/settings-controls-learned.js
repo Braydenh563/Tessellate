@@ -341,7 +341,7 @@
       });
     }
     if (LEARNED_VERDICT_KINDS.includes(fact.kind) && fact.entry_id && !fact.edited_by_user) {
-      for (const item of INSIGHT_VERDICT_ITEMS) {
+      for (const item of insightVerdictItems()) {
         acts.push({
           label: item.label,
           title: item.verdict === "confirm" ? "Right: answers say it as your word" : "Not right: answers leave it out",

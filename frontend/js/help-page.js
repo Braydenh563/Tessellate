@@ -26,7 +26,7 @@
   //: tests/test_credits.py holds the two equal). Drawn the first time the fold opens:
   //: a group head per part, then a row per library with its licence and source link.
   let creditsLoad = null;
-  function renderCredits() {
+  helpPage.credits = function renderCredits() {
     const fold = $("credits-fold");
     const box = $("credits-list");
     if (!fold || !box || fold.dataset.wired) return;
@@ -72,7 +72,7 @@
     };
     fold.addEventListener("toggle", draw);
     draw();
-  }
+  };
 
-  Object.assign(window, { helpPage, renderCredits });
+  Object.assign(window, { helpPage });
 })();

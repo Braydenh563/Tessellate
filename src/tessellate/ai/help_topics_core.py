@@ -182,8 +182,7 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "Reminders groups items into Overdue / Today / Upcoming / Done.\n"
             "## Add one\n- Add a reminder on the Reminders tab: type plain words in the box (New reminder when narrow) and press Add.\n"
-            "- “probably around 7pm” reads as the time; “when I get home” is left off.\n"
-            "- A chip's pencil edits it; a dashed chip adds one. More options has each field.\n"
+            "- “probably around 7pm” reads as the time; “when I get home” is left off.\n- A chip's pencil edits it; a dashed chip adds one. More options has each field.\n"
             "- Quick set adds your usual times.\n- A time unclear or gone, or a repeat that ends, is asked about.\n- A day with no time is set at your usual hour, else 9:00. The row says Time assumed; press it to change.\n"
             "## Several, or no date\n- Date and time read \"next friday\".\n- \"Call mum tomorrow at 9 and pay rent on Friday at 5pm\" sets two.\n"
             "- Pasted lines are listed first, then added together.\n- With no date, Keep without a date puts it in your Tasks Inbox.\n"

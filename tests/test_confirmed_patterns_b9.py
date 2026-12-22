@@ -223,7 +223,7 @@ def test_one_set_of_actions_for_settings_tidy_and_the_dashboard():
     assert "confirmed-patterns.js" not in MOVED_OUT["status.js"]
     status = frontend_text("confirmed-patterns.js")
     items = status[status.index("function confirmedPatternItems(") :][:3600]
-    #: Not right is the pair's own item (one wording, `INSIGHT_VERDICT_ITEMS`).
+    #: Not right is the pair's own item (one wording, `insightVerdictItems`).
     for label in ("ph:pencil-simple Edit", 'item.verdict === "dismiss").label', "ph:trash Remove"):
         assert label in items, label
     #: Remove and Not right each go on the undo stack (the history menu).

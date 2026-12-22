@@ -384,6 +384,7 @@
 
   //: L-whiteboard-12: a frame bound to a note property is a kanban column; a
   //: card dropped inside sets that property on its note to the frame's title.
+  wbCreateFrame.bindRow = wbFrameBindRow;
   function wbFrameBindRow(frame, item) {
     item(frame.data?.binds ? `ph:tag Unbind from ${frame.data.binds.property}` : "ph:tag Bind to a property…", "Cards dropped in this frame set a property on their note to the frame's title", async () => {
       const title = String(frame.data?.content || "").trim();
@@ -403,5 +404,5 @@
   }
 
   //: The file's surface: what other files call (L286).
-  Object.assign(window, { wbFrameTitle, wbCreateFrame, wbFrameContents, wbPresentStartIndex, wbFrameFit, wbFrameDragOrigin, wbFrameTurnOrigin, wbFrameTurnLive, wbFrameTurnRevert, wbFrameTurnEnd, wbRotateGripTitle, wbEditFrameTitle, wbBuildFrame, wbPaintFrame, wbSelectFrameAt, wbFrameBindRow });
+  Object.assign(window, { wbFrameTitle, wbCreateFrame, wbFrameContents, wbPresentStartIndex, wbFrameFit, wbFrameDragOrigin, wbFrameTurnOrigin, wbFrameTurnLive, wbFrameTurnRevert, wbFrameTurnEnd, wbRotateGripTitle, wbEditFrameTitle, wbBuildFrame, wbPaintFrame, wbSelectFrameAt });
 })();

@@ -297,7 +297,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   await ensureModule("settingsUi");
   //: The search rows are read in idle slots from here, so the first key finds them (settings-find.js).
   window.settingRowsScan?.warmSoon?.(1500);
-  if (typeof renderCredits === "function") onSurface("settings-help", renderCredits);
+  if (window.helpPage) onSurface("settings-help", helpPage.credits);
   showSettingsSection(section);
   arrival?.ready();
   await openSettingsModal.models();

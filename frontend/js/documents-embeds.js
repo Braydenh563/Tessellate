@@ -168,7 +168,7 @@
     if (target.kind === "board") {
       const box = document.createElement("span");
       box.className = "doc-embed-map";
-      box.appendChild(mapChip(target.entry, { interactive: false }));
+      lazyScript("/js/notes-list-late.js").then((ok) => ok && box.prepend(mapChip(target.entry, { interactive: false })));
       box.appendChild(mapPreview(target.entry, { size: "card" }));
       box.appendChild(boardEditButton(target.entry.id, () => target.entry.title, () => {
         //: Looked up again: the board index the panel refreshed holds a new row, and the old one still says the old count.

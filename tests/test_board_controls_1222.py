@@ -201,7 +201,7 @@ def test_the_item_menu_takes_the_keys_while_it_is_open():
     menu = _src("whiteboard-ctxmenu.js")
     opened = menu[menu.index("function wbOpenContextMenuFor(") :]
     assert 'menu.querySelector(".menu-item")?.focus(' in opened[: opened.index("\n  }\n")]
-    assert 'addEventListener("keydown", wbCtxMenuKeys)' in menu
+    assert 'addEventListener("keydown", wbInitMenus.keys)' in menu
     keys = _src("whiteboard-menus.js")
     keys = keys[keys.index("function wbCtxMenuKeys(") :]
     keys = keys[: keys.index("\n  }\n")]

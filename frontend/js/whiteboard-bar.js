@@ -185,7 +185,7 @@
   }
 
   function wbItemSpokenName(kind, item) {
-    if (kind === "sketch" && wbIsLinkSketch(item)) return wbLinkSpokenName(wbLinkData(item));
+    if (kind === "sketch" && wbIsLinkSketch(item)) return wbLinkData.spokenName(wbLinkData(item));
     if (kind === "sketch") {
       const parsed = wbSketchParsedData(item);
       return WB_SHAPE_NAMES[parsed?.shape] || WB_MORE_SHAPES[parsed?.shape]?.label || parsed?.shapeName || (parsed?.shape === "custom" ? "Shape" : "Drawing");

@@ -433,3 +433,52 @@ showNotesFilter.menu = () => {
     };
   }
 };
+
+//: **A map as a chip**: its icon, its title and how many nodes it holds, and
+//: pressing it opens the map. The one control every surface uses to refer to a
+//: map in passing: a note body, the timeline, a dashboard row, the chat
+//: transcript.
+//:
+//: A `<button>`, not a link: opening a map is a tab switch plus a board load
+//: (`openWhiteboardBoard` does both), not a navigation this app has a URL for.
+//: `.map-chip` sits on `.chip`, the app's own recipe, so it inherits the chip
+//: height, radius and hover state rather than inventing a fourth pill shape.
+//:
+//: `board` may be as little as `{id, title}`, the chat transcript has an id
+//: and a label and nothing else. The count line is simply omitted then, rather
+//: than the chip refusing to draw or claiming "0 nodes".
+//:
+//: **`interactive: false` draws the same chip as a `<span>` with no handler**,
+//: for the one context where the thing around it is already the control: the
+//: dashboard's board rows are `role="button"` list items, and a `<button>`
+//: inside one is a nested interactive control, two tab stops that do the same
+//: thing, which is worse for a keyboard user than no chip at all. The chip is
+//: identical to look at either way; only the element and the listener differ.
+function mapChip(board, { onOpen = null, count = true, interactive = true } = {}) {
+  const chip = document.createElement(interactive ? "button" : "span");
+  if (interactive) chip.type = "button";
+  chip.className = "chip map-chip";
+  const isMap = board?.type !== "board";
+  const title = board?.title || "Untitled map";
+  setLabel(chip, `${isMap ? "ph:tree-structure" : "ph:squares-four"} ${title}`);
+  const known = board && (board.object_count != null || board.node_count != null);
+  if (count && known) {
+    const meta = document.createElement("span");
+    meta.className = "map-chip-count";
+    meta.textContent = mapCountLabel(board);
+    chip.appendChild(meta);
+  }
+  chip.title = known
+    ? `${title}: ${mapCountLabel(board)}${interactive ? ". Press to open it." : ""}`
+    : interactive
+      ? `Open “${title}”`
+      : title;
+  if (interactive) {
+    chip.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (onOpen) onOpen(board);
+      else openWhiteboardBoard(board?.id ?? null);
+    });
+  }
+  return chip;
+}

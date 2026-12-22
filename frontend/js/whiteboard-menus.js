@@ -800,6 +800,7 @@
 
   //: Up, Down, Home and End walk the rows (a flyout's own rows walk themselves, menus.js); Tab closes; nothing pressed
   //: here reaches the board. Escape is the capture listener's, below.
+  wbInitMenus.keys = wbCtxMenuKeys;
   function wbCtxMenuKeys(event) {
     const rows = [...event.currentTarget.querySelectorAll(':scope > .menu-item, :scope > .menu-group > .menu-item')].filter((row) => row.getClientRects().length);
     const at = rows.indexOf(document.activeElement);
@@ -813,5 +814,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbInitMenus, wbCtxMenuKeys });
+  Object.assign(window, { wbInitMenus });
 })();

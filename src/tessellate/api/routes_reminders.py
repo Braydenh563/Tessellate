@@ -11,8 +11,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
 from tessellate.api import paging, reminder_events, typed_line
-from tessellate.api.downloads import attachment_headers
-from tessellate.api.reminder_calendar import complete_or_refuse, ics_fold, reject_if_off_the_calendar
+from tessellate.api.reminder_calendar import ICS_RRULE, complete_or_refuse, ics_response, ics_time, reject_if_off_the_calendar
 from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
 from tessellate.api.schemas import not_blank
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -20,11 +19,11 @@ from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
 
-from tessellate.ai import adapt_answers_use, event_times, recognise as rec
+from tessellate.ai import adapt_answers_use, recognise as rec
 from tessellate.ai import recognise_reminders, reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.core import activity, clock, deps, ics_import, reminder_token, textdecode
-from tessellate.core.config import loaded_users_clock, on_users_clock
+from tessellate.core.config import on_users_clock
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space
@@ -310,112 +309,12 @@ def reminders_due(session: Session = Depends(get_session)) -> dict:
     return reminder_repo.open_stamp(session, REMINDERS_PAGE_SIZE)
 
 
-# --- .ics export (WORLD_CLASS_PLAN section 17, row 7) --------------------------
-#
-# The one way a reminder reaches a phone's calendar without a server in the
-# middle: a file. Written by hand rather than with a library, because the
-# format is small and the rules a calendar app is strict about are few and
-# all here: CRLF line ends, lines folded at 75 octets (bytes, so a folded
-# line never splits a UTF-8 character), backslash, `;`, `,` and newlines escaped, times
-# in UTC with a `Z`, and a UID that stays the same across exports so a second
-# import updates the event instead of duplicating it.
-
-_ICS_PRIORITY = {"high": 1, "normal": 5, "low": 9}
-_ICS_RRULE = {"daily": "DAILY", "weekly": "WEEKLY", "monthly": "MONTHLY"}
-
-
-def _ics_text(value: str) -> str:
-    return (
-        value.replace("\\", "\\\\")
-        .replace(";", "\\;")
-        .replace(",", "\\,")
-        .replace("\r\n", "\\n")
-        .replace("\n", "\\n")
-        .replace("\r", "\\n")
-    )
-
-
-def _ics_time(value: datetime) -> str:
-    moment = clock.aware_utc(value)
-    return moment.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-
-
-def _event_details(session: Session, reminder) -> str:
-    """The note's opening as an event's description, or "". A private note's
-    words never leave in a file or a link: the calendar gets the reminder's
-    own text and nothing of the note behind it."""
-    if reminder.entry_id is None:
-        return ""
-    entry = reminder_repo.its_note(session, reminder)
-    if entry is None or entry.is_deleted or entry.is_private:
-        return ""
-    return " ".join(readable_content(entry).split())[:280]
-
-
-def _ics_span(reminder) -> list[str]:
-    """When it is. Whole days are written as days, whose end is the day after (RFC 5545 3.6.1), so another calendar draws them so."""
-    end = reminder.end_at if reminder.kind == "event" else None
-    if end:
-        first, till = (loaded_users_clock(at).replace(tzinfo=None) for at in (reminder.due_at, end))
-        if event_times.whole_day(first, till):
-            return [f"DTSTART;VALUE=DATE:{first:%Y%m%d}", f"DTEND;VALUE=DATE:{till + timedelta(days=1):%Y%m%d}"]
-    return [f"DTSTART:{_ics_time(reminder.due_at)}", f"DTEND:{_ics_time(end or reminder.due_at + timedelta(minutes=15))}"]
-
-
-def _ics_event(session: Session, reminder, stamp: str) -> list[str]:
-    lines = [
-        "BEGIN:VEVENT",
-        f"UID:reminder-{reminder.id}@memorymap.local",
-        f"DTSTAMP:{stamp}",
-        *_ics_span(reminder),
-        f"SUMMARY:{_ics_text(reminder.text)}",
-        # The import tells an event's real end from a reminder's 15 minute stand-in by this (L-timeline-1720).
-        f"X-TESSELLATE-KIND:{(reminder.kind or 'reminder').upper()}",
-        f"PRIORITY:{_ICS_PRIORITY.get(reminder.priority, 5)}",
-    ]
-    opening = " ".join(filter(None, (reminder.description, _event_details(session, reminder))))
-    if opening:
-        lines.append(f"DESCRIPTION:{_ics_text(opening)}")
-    if reminder.location:
-        lines.append(f"LOCATION:{_ics_text(reminder.location)}")
-    rule = _ICS_RRULE.get(reminder.recurring)
-    if rule:
-        lines.append(f"RRULE:FREQ={rule}")
-    elif reminder.recurring.startswith("FREQ="):
-        lines.append(f"RRULE:{reminder.recurring}")
-    if reminder.done:
-        lines.append("STATUS:COMPLETED")
-    lines += [
-        "BEGIN:VALARM",
-        "ACTION:DISPLAY",
-        f"DESCRIPTION:{_ics_text(reminder.text)}",
-        f"TRIGGER:-PT{reminder.alert_minutes}M" if reminder.alert_minutes else "TRIGGER:PT0M",
-        "END:VALARM",
-        "END:VEVENT",
-    ]
-    return lines
-
-
-def _ics_response(session: Session, reminders: list, filename: str) -> Response:
-    stamp = _ics_time(utcnow())
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tessellate//Reminders//EN", "CALSCALE:GREGORIAN"]
-    for reminder in reminders:
-        lines += _ics_event(session, reminder, stamp)
-    lines.append("END:VCALENDAR")
-    body = "".join(ics_fold(line) for line in lines)
-    return Response(
-        content=body.encode("utf-8"),
-        media_type="text/calendar; charset=utf-8",
-        headers=attachment_headers(filename),
-    )
-
-
 @router.get("/export.ics")
 def export_ics(include_done: bool = False, session: Session = Depends(get_session)) -> Response:
     """Every reminder in this space as one calendar file; ticked-off ones
     only when asked, since a calendar is for what is coming."""
     rows = reminder_repo.every(session, include_done=include_done)
-    return _ics_response(session, rows, "tessellate-reminders.ics")
+    return ics_response(session, rows, "tessellate-reminders.ics")
 
 
 @router.get("/{reminder_id}")
@@ -428,7 +327,7 @@ def one_reminder(reminder_id: int, session: Session = Depends(get_session)) -> d
 def export_one_ics(reminder_id: int, session: Session = Depends(get_session)) -> Response:
     """One reminder as a calendar file."""
     reminder = _existing(session, reminder_id)
-    return _ics_response(session, [reminder], f"reminder-{reminder.id}.ics")
+    return ics_response(session, [reminder], f"reminder-{reminder.id}.ics")
 
 
 @router.get("/{reminder_id}/calendar-links")
@@ -444,9 +343,9 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
     google = {
         "action": "TEMPLATE",
         "text": reminder.text,
-        "dates": f"{_ics_time(reminder.due_at)}/{_ics_time(end)}",
+        "dates": f"{ics_time(reminder.due_at)}/{ics_time(end)}",
     }
-    rule = _ICS_RRULE.get(reminder.recurring)
+    rule = ICS_RRULE.get(reminder.recurring)
     if rule:
         google["recur"] = f"RRULE:FREQ={rule}"
     elif reminder.recurring.startswith("FREQ="):

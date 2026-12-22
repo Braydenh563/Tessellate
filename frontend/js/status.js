@@ -1002,8 +1002,11 @@ function toastYield(target = document.activeElement) {
   //: Focus on a row of an open menu stands for the whole menu: the first row takes the focus, and a note's Undo toast sat on the menu's last row, Move to bin (E2E notes, 2026-12-20).
   target = target?.closest?.(".action-menu:not(.hidden), .note-picker-panel:not(.hidden)") || target;
   //: The button of an open panel stands for the panel: the gear keeps the focus, and a toast lay on the choices it opened.
-  const own = target?.getAttribute?.("aria-expanded") === "true" && $(target.getAttribute("aria-controls"));
-  if (own && own.matches("[role=dialog]:not(.hidden)")) target = own;
+  const panelOf = (el) => {
+    const panel = el?.getAttribute?.("aria-expanded") === "true" && $(el.getAttribute("aria-controls"));
+    return panel && panel.matches("[role=dialog]:not(.hidden)") ? panel : el;
+  };
+  target = panelOf(target);
   //: Focus in the toast (a press on its button) leaves it where it is: dropping `is-above` moved it from under the finger.
   const inToast = () => box?.contains(target);
   if (inToast()) return box.classList.remove("is-yielding");

@@ -46,10 +46,10 @@
             .catch(fail),
       });
     }
-    //: Not right is worded once, beside Confirm (`INSIGHT_VERDICT_ITEMS`, status-late.js).
+    //: Not right is worded once, beside Confirm (`insightVerdictItems`, status-late.js).
     items.push(
       {
-        label: INSIGHT_VERDICT_ITEMS.find((item) => item.verdict === "dismiss").label,
+        label: insightVerdictItems().find((item) => item.verdict === "dismiss").label,
         title: "Not right: never show this pattern",
         description: "Not right: forget it and never show this pattern again",
         run: () =>

@@ -301,11 +301,9 @@
 
   //: Whether the words have a clock: a chip says it, or a span of two hours does ("from 3pm to 5pm").
   const qaClocked = (state, slots) => !!(slots.time || slots.seconds) || state.reading.spans.some((span) => span.kind === "range" && /\d:\d/.test(JSON.stringify(span.value)));
-  //: The values the chips say, for a save. `null` when there is no reading
-  //: (the caller then does what it did before quick add existed).
   //: Whether the reading's own title is the name: a reminder's, or an event's on the calendar's sheet.
   const qaNamed = (state) => state.surface === "event" || qaIntent(state.reading, "remind");
-
+  //: The values the chips say, for a save; `null` when there is no reading (the caller then does as it did before).
   function qaSlotsOf(state) {
     if (!state.reading) return null;
     const slots = { title: "", date: null, time: null, seconds: null, recurring: null, alert: null, range: null, tags: [], people: [], places: [], reading: state.reading };

@@ -423,6 +423,7 @@
   Object.assign(Kit, { actNavigate, deactivateControls });
   //: After an act card is settled, focus goes to the box it was asked in, never the card's Undo: the next Space took the
   //: change back (blind test 1222). A finger keeps `left`, or the keyboard would open over it. `gone` is what `left` replaces.
+  toolChip.settled = settledFocus;
   function settledFocus(holder, left, gone) {
     gone?.replaceWith(left);
     const box = document.getElementById(holder.closest("#command-palette-overlay") ? "command-palette-input" : holder.closest("#tab-notes") ? "question" : "chat-input");
@@ -430,5 +431,5 @@
     (box?.checkVisibility() && !matchMedia("(pointer: coarse)").matches ? box : left).focus({ preventScroll: true });
   }
 
-  Object.assign(window, { actNavigate, planProposalCard, planStepWrites, pushAgentChangeUndo, refreshAfterToolChanges, renderToolConfirm, settledFocus, toolChip });
+  Object.assign(window, { actNavigate, planProposalCard, planStepWrites, pushAgentChangeUndo, refreshAfterToolChanges, renderToolConfirm, toolChip });
 })();

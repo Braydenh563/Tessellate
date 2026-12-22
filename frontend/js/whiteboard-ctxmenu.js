@@ -86,7 +86,7 @@
       menu.className = "action-menu wb-ctx-menu hidden";
       menu.setAttribute("role", "menu");
       //: The board reads its keys on the document, focus or no focus: an arrow walked the rows and nudged the shape too.
-      menu.addEventListener("keydown", wbCtxMenuKeys);
+      menu.addEventListener("keydown", wbInitMenus.keys);
       document.body.appendChild(menu);
       wbCtxMenuEl = menu;
     }
@@ -466,7 +466,7 @@
     //: A frame is an export scope (WHITEBOARD_PLAN decision 18).
     const frameOn = commentOn?.kind === "object" && commentItem?.kind === "frame" ? commentItem : null;
     if (frameOn) wbExportFrame.rows(frameOn, item);
-    if (frameOn) wbFrameBindRow(frameOn, item);
+    if (frameOn) wbCreateFrame.bindRow(frameOn, item);
     rule();
     //: A selection leaves the board as a picture (K33): the dialog on its
     //: Selection scope, or straight to the clipboard as a PNG or as SVG text.
