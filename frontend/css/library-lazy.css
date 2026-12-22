@@ -13330,7 +13330,7 @@ body.printing-doc #doc-preview p,
   overflow: hidden;
 }
 
-.doc-print-body {
+.doc-print-split {
   display: grid;
   gap: var(--space-5) var(--space-6);
   flex: 1 1 auto;
@@ -13370,11 +13370,11 @@ body.printing-doc #doc-preview p,
 }
 
 @media (min-width: 600px) {
-  .doc-print-body:has(> .doc-print-page:not(.hidden)) {
+  .doc-print-split:has(> .doc-print-page:not(.hidden)) {
     grid-template-columns: 11rem minmax(0, 1fr);
   }
 
-  .doc-print-body > .doc-print-page {
+  .doc-print-split > .doc-print-page {
     align-self: start;
     justify-self: center;
     position: sticky;
@@ -13383,7 +13383,7 @@ body.printing-doc #doc-preview p,
 }
 
 @media (max-width: 599.98px) {
-  .doc-print-body > .doc-print-page {
+  .doc-print-split > .doc-print-page {
     justify-self: center;
   }
 

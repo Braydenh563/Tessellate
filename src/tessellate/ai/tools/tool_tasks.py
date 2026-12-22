@@ -154,7 +154,7 @@ LIST_TASKS_SPEC = ToolSpec(
 
 EDIT_TASKS_SPEC = ToolSpec(
     "edit_tasks",
-    "Add, tick, park, rename, delete or prioritise a checklist task in a note. A task is named by its words.",
+    "Add, tick, park, rename, delete or prioritise a checklist task. A task is named by its words.",
     {
         "type": "object",
         "properties": {
