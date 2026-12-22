@@ -107,7 +107,10 @@
     const list = $("contacts-list");
     if (!list) return;
     const q = ($("contacts-search")?.value || "").trim();
+    const turn = (renderContacts.turn = (renderContacts.turn || 0) + 1);
     const body = await contactPages(q).catch(() => null);
+    //: A slower answer to an earlier search never replaces the later one's.
+    if (turn !== renderContacts.turn) return;
     if (!body) {
       list.replaceChildren(contactsEmpty("failed"));
       return;
@@ -297,9 +300,12 @@
   }
 
   async function deleteContact(page) {
-    if (!(await confirmDialog(`Delete “${page.name}” and its log? The notes stay.`, { confirmLabel: "Delete" }))) return;
+    //: Locked, its words are not here to make it again from: an Undo would bring back only the placeholder, so none is offered.
+    const words = page.locked ? "Delete this locked contact and its log? It can’t be brought back. The notes stay." : `Delete “${page.name}” and its log? The notes stay.`;
+    if (!(await confirmDialog(words, { confirmLabel: "Delete" }))) return;
     if (!(await contactCall(`/contacts/${page.id}`, "DELETE", null, null))) return;
     contactClose?.();
+    if (page.locked) return toast("Contact deleted.");
     //: Undo makes it again with its log: the same words, days and visible notes, on the same person.
     let id = page.id;
     const remake = async () => {
@@ -410,6 +416,12 @@
       ok.disabled = false;
     });
     actions.append(cancel, ok);
+    //: Enter in a one-line field keeps the form, as in every other dialog.
+    setTimeout(() => actions.closest("[role=dialog]")?.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.isComposing || event.defaultPrevented || !event.target.matches("input[type=text].prop-value, input[type=text].prop-key")) return;
+      event.preventDefault();
+      ok.click();
+    }));
     return actions;
   }
 
@@ -425,8 +437,13 @@
 
   function contactRemoveButton(row, rows, entry, title) {
     const remove = smallButton("ph:x", title, () => {
+      const list = row.parentNode;
+      const next = row.nextElementSibling || row.previousElementSibling;
       row.remove();
       rows.splice(rows.indexOf(entry), 1);
+      //: A row taken out is work like a row typed in (a stray press outside keeps the form), and the focus goes to the next one.
+      list.dispatchEvent(new Event("input", { bubbles: true }));
+      (next?.querySelector("button.icon-only") || list.nextElementSibling?.querySelector("button"))?.focus();
     });
     remove.classList.add("icon-only");
     return remove;
