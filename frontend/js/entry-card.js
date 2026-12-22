@@ -7,6 +7,8 @@
   // waits for it and draws once it is in, the phone's note page and a document's
   // embedded note wait the same way, and the bundles that carry answer-kit.js list
   // it first (`clickableResult` draws a card).
+  //: Measure a card again after its text or its fold changed: a ResizeObserver only speaks on a change of size.
+  const noteClampRefit = (content) => (noteClampFit.unobserve(content), noteClampFit.observe(content));
 
   //: **One listener per kind on the host, not one per control per row** (L-general-507, 509: a row carried 15 and
   //: a search repaint added 865). Controls file their handlers here; the host runs them from the target outwards,
@@ -644,11 +646,8 @@
       // paragraph in a wide card is three lines that fit with room to spare,
       // and gets a "Show more" that expands nothing.
       //
-      // So: guess first so the markup is right when it cannot be measured,
-      // then measure once the text has a size (`noteClampFit`, above
-      // `entryItem`: a ResizeObserver, so a card built hidden or in a later
-      // chunk is measured when it is laid out, not never) and take the control
-      // back off when the text was never clipped.
+      // So: guess first, then measure once the text has a size (`noteClampFit`, note-cards.js: a ResizeObserver, so
+      // a card built hidden is measured when it is laid out) and take the control off when nothing was clipped.
       content.unclip = () => {
         noteClampFit.unobserve(content);
         content.classList.remove("entry-clamped", "entry-long");

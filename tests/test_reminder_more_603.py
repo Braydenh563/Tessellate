@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def test_the_manual_pickers_sit_in_a_closed_fold_under_the_sentence_box():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    fold = re.search(r'<details class="reminder-more" id="reminder-more">(.*?)</details>\s*<p class="muted reminder-hint">', html, flags=re.S)
+    fold = re.search(r'<details class="reminder-more" id="reminder-more">(.*?)</details>\s*</section>', html, flags=re.S)
     assert fold, "the manual form is not inside details#reminder-more"
     body = fold.group(1)
     for ident in ("reminder-text", "reminder-date", "reminder-time", "reminder-priority", "reminder-recurring", "reminder-add", "reminder-due-nudge-down", "reminder-due-day-up"):

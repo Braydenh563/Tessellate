@@ -446,13 +446,13 @@ async function run() {
     await ev(() => document.getElementById('timeline-batch-done')?.click());
     // ---- Reminders ----
     for (const v of ['list', 'calendar']) {
-      const open = async () => { await tab('reminders'); await settle(500); await ev((v) => document.querySelector(`#reminder-view-toggle [data-view="${v}"]`)?.click(), v); await settle(600); };
+      const open = async () => { await tab('reminders'); await settle(500); if (v === 'calendar') await ev(() => document.querySelector('#reminder-view-calendar')?.click()); await settle(600); };
       await S(`reminders/${v}`, open, ['#tab-reminders', '#tab-timeline'], v === 'list' ? '#tab-reminders' : null, open);
     }
     // A reminder row's hover strip (+1h, Tomorrow, Edit, ⋯) over its time.
-    await S('reminders/hover', async () => { await tab('reminders'); await ev(() => document.querySelector('#reminder-view-toggle [data-view="list"]')?.click()); await settle(500);
+    await S('reminders/hover', async () => { await tab('reminders'); await settle(500);
       const li = page.locator('#reminder-groups li').first(); if (await li.count()) await li.hover({ timeout: 3000 }).catch(() => {}); }, ['#tab-reminders']);
-    await S('reminders/typed', async () => { await tab('reminders'); await ev(() => document.querySelector('#reminder-view-toggle [data-view="list"]')?.click());
+    await S('reminders/typed', async () => { await tab('reminders');
       await page.fill('#reminder-text', 'Ring the garage about the car service and the tyres').catch(() => {}); }, ['#tab-reminders']);
     await page.fill('#reminder-text', '').catch(() => {});
     // ---- Popups the click-through above can miss (a summary press that an

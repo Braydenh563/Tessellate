@@ -1290,10 +1290,6 @@ class OcrReadersOut(BaseModel):
     checking: bool = False
 
 
-#: A look is `tesseract --version`, `--list-langs` and the runner's model list: `core/last_answer.py`.
-READERS_ANSWER = LastAnswer("ocr-readers", lambda: _look_at_readers(), lambda: deps.get_model_manager())
-
-
 @router.get("/ocr-readers", response_model=OcrReadersOut)
 def ocr_readers(settled: bool = False) -> OcrReadersOut:
     """What can read a page here: at once, with `checking` set when it is the
@@ -1346,6 +1342,14 @@ def _look_at_readers() -> OcrReadersOut:
         ocr_reason="" if second else reason,
         engine=engine,
     )
+
+
+def _whose_readers() -> object:
+    return deps.get_model_manager()
+
+
+#: A look is `tesseract --version`, `--list-langs` and the runner's model list: `core/last_answer.py`.
+READERS_ANSWER = LastAnswer("ocr-readers", _look_at_readers, _whose_readers)
 
 
 class OcrLanguageBody(BaseModel):

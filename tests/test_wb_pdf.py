@@ -63,3 +63,38 @@ def test_the_pdf_module_asks_once_caps_pages_and_is_one_undo_step():
     assert "const MAX_PAGES = 20;" in js
     assert re.search(r"wbRecordGesture\(async \(\) => \{\s*if \(choice\)", js)
     assert "Object.assign(wbFmtState, { pdf:" in js
+
+
+def _links_to(client, link):
+    board = client.post("/whiteboard/boards", json={"name": "Links", "type": "map"}).json()
+    data = {"content": "Lease", "link": link}
+    return [_object(client, board, kind, data).status_code for kind in ("text", "topic")]
+
+
+def test_a_shape_and_a_topic_can_link_to_a_document_a_file_and_a_picture(ai_client):
+    for link in ("#/docs/3", "#/library/file/4", "#/library/image/5", "#/notes/6"):
+        assert _links_to(ai_client, link) == [201, 201], link
+    assert _links_to(ai_client, "javascript:alert(1)") == [422, 422]
+
+
+def test_a_picture_and_a_file_open_over_the_board():
+    js = frontend_text("whiteboard-pdf.js")
+    #: A link to a library file is opened here, not by leaving the board for the Library.
+    assert re.search(r"library\\/\(file\|image\)", js) and "openLightbox(" in js
+    #: A press that ends a crop, a resize or a drill into a group is not "open it".
+    assert ".wb-resize-handle, .wb-rotate-handle, .wb-crop-frame" in js and "wbJustDrilled()" in js
+    comments = frontend_text("whiteboard-comments.js")
+    assert "wbFmtState.pdf?.openLink(link)" in comments
+    #: Cancel in the address box is not a wrong address: no toast.
+    assert "if (!typed?.trim()) return;" in comments
+
+
+def test_one_opener_serves_the_menu_and_the_command():
+    assert "wbFmtState.pdf?.opener()" in frontend_text("whiteboard-ctxmenu.js")
+    commands = frontend_text("whiteboard-commands.js")
+    assert "wbFmtState.pdf.opener().run()" in commands and 'id: "insert-file"' in commands
+
+
+def test_a_topic_gets_the_same_link_choices_as_a_shape():
+    assert "wbEditItemLink(node)" in frontend_text("whiteboard-map-strip.js")
+    assert "if (href && routeEntry(href)) return wbItemLink.open(href);" in frontend_text("whiteboard-map-notes.js")

@@ -60,7 +60,7 @@ const WB_CONNECT_WORDS = {
     "link-curved": ["Cross-link (C)", "Cross-link (C): drag from one topic to another"],
   },
   board: {
-    section: ["Connect", "Join two things together"],
+    section: ["Shapes and links", "Lines, boxes and links between things"],
     "link-straight": ["Straight link (C)", "Straight link (C): drag from one card to another"],
     "link-curved": ["Curved link (Shift+C)", "Curved link (Shift+C): drag from one card to another"],
   },

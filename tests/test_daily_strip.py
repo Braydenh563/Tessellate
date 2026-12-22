@@ -83,7 +83,7 @@ def test_the_strip_has_its_styles_and_stays_flat():
 def test_the_guide_and_the_timeline_help_name_the_strip():
     guide = help_chat_text()
     assert "the calendar strip shows the last seven days" in guide
-    assert "The strip below shows the last seven days" in HTML
+    assert "The strip above the list shows the last seven days" in HTML
 
 
 def test_the_month_popover_is_the_popover_shell_with_a_roving_grid():

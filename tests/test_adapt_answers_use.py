@@ -7,6 +7,7 @@ from datetime import timedelta
 from tessellate.ai import adapt, adapt_answers
 from tessellate.core import deps
 from tessellate.core.database import utcnow
+from tests._clock import SUITE_NOW, pin_clock
 from tests.test_chat_directives import _ask, _asks
 
 UNDO = "Undo that default"
@@ -72,7 +73,8 @@ def test_adapt_page_lists_removes_and_undoes(client):
     assert adapt_answers.default_style(_dir()) is None
 
 
-def test_reminder_times_learned_from_done_and_snooze(client):
+def test_reminder_times_learned_from_done_and_snooze(client, monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
     due = (utcnow() + timedelta(days=1)).isoformat()
     made = [client.post("/reminders", json={"text": f"r{i}", "due_at": due}).json()["id"] for i in range(4)]
     got = client.get("/adapt/reminder-hours").json()

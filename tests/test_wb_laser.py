@@ -46,7 +46,8 @@ def test_the_laser_has_a_menu_for_its_look_and_it_is_remembered():
     """INBOX 1577: a kebabMenu beside the button; trail on or off, four looks, a colour from
     the board's palette, kept in this browser (`prefs`, key `wb-laser`)."""
     laser = WB[WB.index("const wbLaser = {") : WB.index("function wbPresentLaserButton(")]
-    assert 'kebabMenu(items, "Laser pointer options")' in laser and "WB_RUN_SWATCHES" in laser
+    # The bar's one menu (1222): the outline's switch first, then the laser's rows under their own heading.
+    assert 'kebabMenu(items, "Presentation options")' in laser and '{ heading: "Laser pointer"' in laser and "WB_RUN_SWATCHES" in laser
     assert 'looks: { dot: "Dot", trail: "Trail", ring: "Ring", spotlight: "Spotlight" }' in laser
     assert 'prefs.setJSON("wb-laser"' in laser and 'prefs.json("wb-laser"' in laser
     assert "wbLaser.menu()" in _body("wbPresentLaserButton")

@@ -30,7 +30,8 @@ def test_an_adopted_panel_watches_its_rim_without_reading_layout_per_move():
 def test_a_press_on_the_rim_resizes_from_that_edge():
     down = JS[JS.index("function panelGripDown(e, rimmed)"):]
     down = down[:down.index("\nfunction ")]
-    assert 'const dx = edge.includes("e") ? 1 : edge.includes("w") ? -1 : 0;' in down
+    #: `let` since 2026-12-22: a docked panel's inner edge moves on the dock's own axis alone.
+    assert 'let dx = edge.includes("e") ? 1 : edge.includes("w") ? -1 : 0;' in down
     #: Grown left or up, the far edge holds: the translate takes the growth back.
     assert "- (dx < 0 ? sw : 0)" in down and "- (dy < 0 ? sh : 0)" in down
     assert 'e.target.closest(".panel-movable-on[data-rim]")' in JS

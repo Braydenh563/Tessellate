@@ -955,7 +955,9 @@ def _start_services() -> Path:
     egress.configure(ledger_path)
     egress.set_offline_lock(bool(deps.get_config().get_preference("offline_lock", False)))
     from tessellate.ai import mcp_tools
+    from tessellate.core import bundled_extras
 
+    bundled_extras.settle_earlier_answer(deps.get_config())
     mcp_tools.sync()  # outside tools the person switched on (L-chat-2033); none under the Offline lock
     # The bin purge, the event-log compaction and the daily backup used to
     # run here, before the port opened: measured 4.45 s from launch to first
@@ -1421,6 +1423,9 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             # The launcher posts the system notification for a due reminder
             # (core/reminder_notifier.py), so the page does not post a second.
             "os_notify": here and reminder_notifier.active(),
+            #: Whether this page can be offered the system's notification
+            #: settings (routes_maintenance.py opens them on this computer).
+            "notification_settings": here and sys.platform in ("win32", "darwin"),
             #: Whether controls that act on this computer apply to this page.
             "this_computer": here,
             #: Which running copy this is (a hash of its private token, never

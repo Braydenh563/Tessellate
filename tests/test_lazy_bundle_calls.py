@@ -398,9 +398,9 @@ REACHED_AFTER_LOAD = {
     #: before it shows any section, and every call below runs from a section
     #: that is on screen or a search field inside the open dialog. With the
     #: bundle absent (a failed fetch) Settings keeps its nav, the section filter
-    #: and the arrow keys, and these index and result extras are simply not
+    #: and the arrow keys, and these row and result extras are simply not
     #: drawn, which is the intended degradation.
-    "settingsIndexWatchSection": "settingsUi, awaited by openSettingsModal before a section is shown",
+    "settingsSectionOpened": "settingsUi, awaited by openSettingsModal before a section is shown",
     "renderHelpTopics": "settingsUi, called when Help is shown or Settings is first searched, both inside the open dialog that awaited the bundle",
     "renderCredits": "settingsUi, awaited by openSettingsModal two lines before the call",
     "openSettingRow": "settingsUi, awaited on the line of the call in openSettingsModal's popped-out Appearance branch",

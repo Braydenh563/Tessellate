@@ -102,14 +102,14 @@
   //: **A pane's glyph tab row** (INBOX 1478, DESIGN.md "A popup's anatomy"): a
   //: `.pane-tabs` nav in the markup whose buttons name a section by
   //: `data-target`. A press opens the section's fold and goes to it (the pane is
-  //: one scroll, so nothing is hidden and Find, "On this page" and Expand all
-  //: still reach everything); a scroll marks the section it stops in (`paneTabsFollow`).
+  //: one scroll, so nothing is hidden and Find and Expand all still reach
+  //: everything); a scroll marks the section it stops in (`paneTabsFollow`).
   function ensurePaneTabs(box) {
     const nav = box?.querySelector(":scope > .pane-tabs");
     if (!nav || nav.dataset.wired) return;
     nav.dataset.wired = "1";
     ensureModule("popupAnatomy");
-    const centre = SC.paneTabsStrip(nav);
+    const centre = paneTabsStrip(nav);
     //: **The row is built from the folds on the page** (L-general-569, the owner 2026-12-16: "the settings quick nav bars dont
     //: always match or cover all the titles of sections"): one tab per top-level fold, in page order, worded as its
     //: summary. The markup writes the row too (`test_every_folding_settings_pane_has_a_jump_row` keeps the two equal), so
@@ -509,7 +509,11 @@
       const fold = document.createElement("button");
       fold.type = "button";
       fold.className = "linklike tool-group-fold";
-      fold.textContent = `${title}, ${members.length}`;
+      const size = document.createElement("span");
+      size.className = "muted";
+      size.textContent = String(members.length);
+      setLabel(fold, `ph:caret-right ${title}`);
+      fold.append(" ", size);
       fold.setAttribute("aria-expanded", String(!shut));
       fold.addEventListener("click", () => {
         const open = fold.getAttribute("aria-expanded") !== "true";

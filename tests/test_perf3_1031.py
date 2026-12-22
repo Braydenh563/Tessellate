@@ -181,5 +181,5 @@ def test_a_kept_pass_is_per_zone_and_per_space(client):
         assert sum(utc[2].values()) == sum(east[2].values()) == 1
         session.info["workspace_id"] = "other"
         assert notebook_stats._note_pass(session, timezone.utc)[0] == 0  # nothing in that space
-        assert any(key[1] == "other" for key in notebook_stats._PASS_CACHE)
+        assert any(key[0][1] == "other" for key in notebook_stats._PASS_CACHE)
 

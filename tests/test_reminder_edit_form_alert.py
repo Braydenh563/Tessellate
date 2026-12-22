@@ -25,9 +25,10 @@ def test_the_form_has_an_alert_select_with_a_no_alert_choice():
     form = _form()
     assert 'alertSelect.title = "Alert"' in form
     assert '[0, "No alert"]' in form
-    #: The alert select sits with the other fields (one row of equal height), then the buttons.
-    assert "[dueInput, prioritySelect, recurringSelect, alertSelect, importanceSelect]" in form
-    assert "wrap.append(textInput, fields, descriptionInput, placeInput, peopleInput, row)" in form
+    #: Every field stands under its own word (2026-12-22), the buttons last.
+    for field in ('editField("When", dueInput', 'editField("Repeat", recurringSelect)', 'editField("Alert", alertSelect)', 'editField("Priority", prioritySelect)', 'editField("Importance", importanceSelect)'):
+        assert field in form, field
+    assert form.index('editField("Details", descriptionInput') < form.index("      row\n    );")
 
 
 def test_save_sends_the_alert_and_undo_puts_the_old_one_back():
@@ -41,14 +42,13 @@ def test_an_alert_the_menu_has_no_word_for_is_kept():
 
 
 def test_every_field_in_the_edit_row_takes_one_height_and_no_margin():
-    #: Sh1 P4: driven on a live server (1440 wide), the time, priority, repeat
-    #: and alert fields all measured top 585.3 and height 32 with 0px margins,
-    #: so the "time field 0.2 rem high" report does not reproduce. The loop
-    #: that sets the shared height is what keeps it so; a field added outside
-    #: it, or a margin on one, is what would bring the step back.
+    #: Sh1 P4: the fields measured one height with 0px margins. The height lived in a loop of inline
+    #: styles; it is one rule for the add form and the edit form now (reminders-lazy.css, 2026-12-22),
+    #: which grows to the touch target on a phone (L193).
     form = _form()
-    loop = re.search(r"for \(const field of \[dueInput, prioritySelect, recurringSelect, alertSelect, importanceSelect\]\) \{(.*?)\n    \}", form, re.S)
-    assert loop, "the shared-height loop is gone"
-    #: L193: the one shared height grows to the touch target on a phone (44 at 390, still 32 at 1440).
-    assert 'field.style.height = "max(var(--control-h), var(--target-min))"' in loop.group(1)
-    assert "margin" not in form.replace("marginTop = \"var(--space-2)\"", "")
+    assert ".style." not in form
+    css = (JS_DIR.parent / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
+    fields = css[css.index(':is(.reminder-form, .reminder-edit) :where(.select-opener):is(input:not([type="checkbox"]), .select-opener) {') :]
+    assert "height: max(var(--control-h-body), var(--target-min));" in fields[: fields.index("}")]
+    whole = css[css.index(':where(.select-opener):is(input:not([type="checkbox"]), select, textarea, .select-shell, .select-opener) {') :]
+    assert "margin: 0;" in whole[: whole.index("}")]

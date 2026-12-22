@@ -26,7 +26,8 @@ def test_context_bar_folds_into_more_before_it_wraps():
     # Restored on every placement, so a wider window gets the groups back.
     assert fold.index("bar.insertBefore(g") < fold.index("bar.offsetHeight <= 60")
     # Fill and text fold last (INBOX 1354: a phone's text bar was four rows).
-    assert 'order: ["order", "stroke", "arrange", "caps", "route", "fill", "text"]' in WB
+    # Order and the arrange runs left the bar on 2026-12-22 (menus of their own), so neither folds.
+    assert 'order: ["stroke", "caps", "route", "fill", "text"]' in WB
     # By id since INBOX 1403: the class selector lost to the bar's four-class hairline rule.
     assert "#wb-context-overflow > .wb-context-group:not(.hidden)" in LAZY_CSS
 
@@ -98,7 +99,7 @@ def test_tidy_as_a_tree_follows_the_connectors_and_shows_only_when_it_applies():
         assert html.count(f'data-wb-cmd="{cmd}"') == 2  # Arrange menu and the selection's More
     assert 'tree: () => wbTidyEdges(wbSelectionEntries()).length > 0' in cmds
     # The More section hides when no connector joins two selected items.
-    assert 'more: ["more-tidy", "more-notes"]' in WB
+    assert 'more: ["more-order", "more-tidy", "more-notes"]' in WB
     assert '[data-wb-ctx="more-tidy"]\')?.classList.toggle("hidden", !wbTidyEdges(' in WB
     from tessellate.ai import help_chat
 
@@ -116,7 +117,7 @@ def test_change_the_shape_keeps_the_box_and_shows_only_for_a_closed_shape():
     assert "WB_FILLABLE_SHAPES.has(parsed.shape)" in _function(WB, "wbSwapTarget")
     assert 'id: "change-shape"' in cmds and 'needs: "swappable"' in cmds
     assert 'data-wb-ctx="more-shape" data-wb-cmd="change-shape"' in html
-    assert 'shape: { bar: ["ink", "stroke", "fill", "order"], more: ["more-link", "more-shape", "more-style"] }' in WB
+    assert 'shape: { bar: ["ink", "stroke", "fill"], more: ["more-link", "more-order", "more-shape", "more-style"] }' in WB
     from tessellate.ai import help_chat
 
     body = next(t["body"] for t in help_chat.HELP_TOPICS if t["id"] == "board-diagram-tools")

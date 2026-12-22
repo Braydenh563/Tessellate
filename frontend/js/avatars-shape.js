@@ -217,7 +217,7 @@
   //: resizes or scrolls, or the tab page changes size (a ResizeObserver).
   const NAME_MARK_BUDDY_SURFACES = [
     ".card", ".dock", ".dash-hero", ".dash-widget", ".widget", ".panel", ".settings-group", "aside", "header", "nav",
-    "section", "form", "[role='toolbar']", "[role='tablist']", ".toolbar", ".sidebar", ".chip-row", ".chips",
+    "section", "form", "[role='toolbar']:not(.msg-actions)", "[role='tablist']", ".toolbar", ".sidebar", ".chip-row", ".chips",
     ".entry-list", ".msg", ".chat-composer", ".library-card", ".note-card", ".empty-state",
     //: The chat's own (INBOX 443): its dock's top edge, the ledge under
     //: the conversation and over everything you are about to send.

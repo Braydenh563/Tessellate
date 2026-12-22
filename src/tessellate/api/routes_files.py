@@ -1549,7 +1549,7 @@ def clean_orphaned_media(session: Session = Depends(get_session)) -> MediaOrphan
 # above is: "meta" would otherwise be matched as an `{upload_id}` and 422 out
 # before ever reaching this handler.
 @router.get("/media/meta/{filename}", response_model=MediaUploadOut)
-def media_meta(filename: str, session: Session = Depends(get_session)) -> MediaUploadOut:
+def media_meta(filename: str, usage: bool = False, session: Session = Depends(get_session)) -> MediaUploadOut:
     """Everything the app knows *about* one upload, looked up by its stored
     filename: which is the only identifier most of the app actually holds.
 
@@ -1566,8 +1566,8 @@ def media_meta(filename: str, session: Session = Depends(get_session)) -> MediaU
     Handing the lightbox a way to *ask* fixes it in one place instead of
     nine, and keeps working for any caller added later, which is the same
     reason `GET /media` exists rather than each surface keeping its own
-    list. Keyed on filename rather than id precisely because a url is what
-    those callers have.
+    list. Keyed on filename because a url is what those callers have. `usage`
+    adds where it is used: a scan of every note, so only when asked for.
     """
     upload = uploads_repo.by_filename(session, filename)
     if not upload:
@@ -1577,9 +1577,11 @@ def media_meta(filename: str, session: Session = Depends(get_session)) -> MediaU
         raise HTTPException(status_code=404, detail="No upload by that name.")
     if media_gc.sealed_only(session, upload.filename):
         raise HTTPException(status_code=409, detail="Unlock first.")
+    used, usage_incomplete = media_gc.usage_map(session) if usage else ({}, False)
     return MediaUploadOut(
         id=upload.id,
         **photo_of(upload),
+        used_by=used.get(upload.filename, []), usage_incomplete=usage_incomplete,
         url=f"/media/{upload.filename}",
         original_name=upload.original_name,
         ocr_text=upload.ocr_text or "",

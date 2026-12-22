@@ -1,10 +1,9 @@
-"""INBOX 1530 (d), audit 1031 ranked row 21: p5 loads and runs only when
-background art is on. The dashboard's constellation was its one use; it moved
-out of dashboard.js into the lazy dash-art.js with p5's loader, and with the
-art off (the default) it draws one still sky over a plain canvas with p5's own
-random generator, so the arrangement is the moving one's. Measured on the
-dashboard by the 1530 sweep (`dash.js` in the session scratchpad): with the
-art off p5 is not fetched at all."""
+"""INBOX 1530 (d), audit 1031 ranked row 21: the app itself never loads p5.
+It loaded only while background art was on, for the dashboard's constellation;
+the constellation now runs on dash-art-still.js's small canvas driver in every
+case (2026-12-22: a megabyte stood between the card and its first star, and
+the card waited on it), so the vendored p5 is left to the code runner's
+sandbox, where a script asks for it."""
 
 import re
 
@@ -23,25 +22,21 @@ def test_no_boot_script_names_p5():
 
 def test_the_constellation_is_a_lazy_bundle_behind_a_stand_in():
     entries = frontend_text("lazy-entries.js")
-    assert 'dashArt: ["/js/dash-art-still.js", "/js/dash-art.js"],' in entries  # the still canvas split out, L624
+    bundle = re.search(r"dashArt: \[(.*?)\]", entries, re.S).group(1)
+    files = re.findall(r'"(.*?)"', bundle)
+    #: dash-art.js reads the others as it runs, so it comes last, and the driver first (L624).
+    assert files == ["/css/dash-art-lazy.css", "/js/dash-art-still.js", "/js/dash-art-sky.js", "/js/dash-art-touch.js", "/js/dash-art.js"]
     assert 'dashArt: ["renderArtWidget"],' in entries
     art = frontend_text("dash-art.js")
-    assert "Object.assign(window, { renderArtWidget, dashArtStop: stopArt, dashArtRefresh: refreshArtForTheme });" in art
+    assert "Object.assign(window, { renderArtWidget, dashArtRefresh: refreshArtForTheme });" in art
 
 
-def test_p5_is_fetched_only_with_background_art_on():
+def test_the_constellation_never_fetches_p5():
     art = frontend_text("dash-art.js")
-    #: frontend_text unwraps dash-art.js's closure (13d130b11): the function's
-    #: tail is at column 0 again and its body two spaces in.
-    body = art[art.index("async function startArt(holder) {") :]
-    body = body[: body.index("\n}\n")]
-    assert body.index("const live = bgArtOn();") < body.index("ensureP5()")
-    assert body.count("ensureP5()") == 2
-    assert "if (live && typeof p5 === \"undefined\" && !(await ensureP5()))" in body
-    assert "if (live && typeof p5 === \"undefined\") {" in body
-    assert "artInstance = live ? new p5(sketch, holder) : artStill(sketch, holder);" in body
-    # Off, the sky is the reduced-motion still: one frame, no loop.
-    assert "    !live ||\n    reducedMotionWanted()" in body
+    assert "p5.min.js" not in art and "new p5(" not in art and "ensureP5" not in art
+    assert "artInstance = artStill(sketch, holder);" in art
+    asks = [p.name for p in JS_DIR.glob("*.js") if "/vendor/p5.min.js" in p.read_text(encoding="utf-8")]
+    assert all(name.startswith("run") for name in asks), asks
 
 
 def test_the_still_sky_uses_p5s_random_generator():
@@ -54,10 +49,14 @@ def test_the_still_sky_uses_p5s_random_generator():
     assert "new p5(" not in still
 
 
-def test_turning_the_art_on_or_off_redraws_the_constellation():
-    settings = frontend_text("settings.js")
-    body = settings[settings.index("function toggleBgArt(on) {") :]
-    assert "refreshArtForTheme();" in body[: body.index("\n}\n")]
+def test_the_constellation_moves_by_its_own_switches_not_the_background_arts():
+    """It moved only with background art on, as that was what loaded p5. It is a picture of the notes
+    rather than a background, so the switches that stop it are the ones that ask for less motion or power."""
+    art = frontend_text("dash-art.js")
+    assert "bgArtOn" not in art
+    still = art[art.index("function artHoldsStill() {") :][:400]
+    for switch in ("reducedMotionWanted()", 'uiMotion === "off"', "perfModeOn()", "batteryModeOn()", 'Power.allows("art")'):
+        assert switch in still, switch
 
 
 def test_switching_the_art_on_starts_it_once():
@@ -75,13 +74,3 @@ def test_switching_the_art_on_starts_it_once():
     assert "if (bgArtOn()) startBgArt();" in palette[: palette.index("\n}\n")]
     applied = settings[settings.index("function applyAppearance() {") :]
     assert "applyPalette(activePalette(), false);" in applied[: applied.index("\n}\n")]
-
-
-def test_p5_idle_start_has_a_deadline_l583():
-    """L-general-583: a busy dashboard never went idle for 2 to 3 s, so p5's request
-    started that late and the constellation sat as a skeleton; the idle callback now
-    carries a deadline."""
-    src = (JS_DIR / "dash-art.js").read_text(encoding="utf-8")
-    assert "later(() => {" in src and "{ timeout: 300 }" in src
-    # The call is written without `window.` now (guarded by `window.requestIdleCallback ?`); the deadline is the intent.
-    assert "requestIdleCallback(fn, { timeout: 300 })" in src

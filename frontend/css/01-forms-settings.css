@@ -812,14 +812,6 @@ summary.ghost.small:not(.icon-only, .icon-button):not(.dock *) {
   background: var(--ghost-btn-bg-hover);
 }
 
-#reminder-due-row > details > summary,
-#reminder-due-row .stepper {
-  border-radius: var(--radius-md);
-}
-
-#reminder-due-row .stepper-btn {
-  border-radius: var(--radius-in-md);
-}
 .stepper-unit {
   padding-inline: var(--space-1);
   min-width: 3.25rem;
@@ -1048,38 +1040,6 @@ kbd {
 }
 .job-line:empty {
   display: none;
-}
-/* **Background jobs is a list of facts, not a stack of cards** (INBOX 437
-   (4)). As `.entry-list` cards each kind was a 68px filled block, sixteen of
-   them 1226px tall, for a name and one line. The row recipe instead: the name
-   and its last-run line side by side, a hairline between rows and no ground,
-   so the whole list reads in one look. One column on a phone. */
-#job-runs-list {
-  display: block;
-}
-#job-runs-list > li {
-  display: grid;
-  grid-template-columns: 13rem minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--space-1) var(--space-4);
-  margin: 0;
-  padding: var(--space-2) 0;
-  border: 0;
-  border-bottom: 1px solid var(--divider);
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-#job-runs-list > li:last-child {
-  border-bottom: 0;
-}
-#job-runs-list .job-line {
-  margin: 0;
-}
-@media (max-width: 599.98px) {
-  #job-runs-list > li {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 /* The live "how long has this been going" counter beside the chat status.
    Tabular figures so the row does not jitter a pixel every second as the
@@ -1566,12 +1526,6 @@ input.md-task-inline:disabled,
   border: 1px solid transparent;
   padding: var(--space-4) var(--space-5);
   margin-bottom: var(--space-4);
-}
-/* One tier deeper when the list itself sits inside a tinted group (Settings
-   → Import & export's backups, Account's sessions): tone on tone at the same
-   alpha would vanish. */
-.settings-group .entry-list li {
-  background: var(--surface-3);
 }
 /* The notes list's cards only (the owner: "at least 4 note cards above the
    fold" at 1093x614), not reminders, backups or sessions, and not the rows
@@ -2077,10 +2031,8 @@ button.chip::after,
   cursor: pointer;
   position: relative;
 }
-/* The painted chip: a row of 24px pills, and a reminder's facts line the same
-   (unslop 1103, 13: the tag chips were 21.2 beside the note chip's 24). */
-.chip-interactive,
-#reminder-groups .entry-links > .chip {
+/* The painted chip: a row of 24px pills. */
+.chip-interactive {
   min-height: 1.5rem;
 }
 /* The target is `--target-min` tall whatever the paint (audit FE-14: the
@@ -2345,8 +2297,22 @@ button:not(.ghost) > .spinner {
   display: none;
 }
 /* The first-run confirmation (L-general-137): the setup card only. */
-.lock-overlay:not([data-mode="setup"]) .lock-confirm {
+.lock-overlay:not([data-mode="setup"]) .lock-confirm,
+.lock-overlay:not([data-mode="setup"]) .lock-label {
   display: none;
+}
+/* Setup is a form: labels, fields and their note share one left edge (2026-12-22). */
+.lock-overlay[data-mode="setup"] :where(.stacked-label):is(.stacked-label, .lock-setup-note, #lock-error),
+.lock-overlay[data-mode="setup"] :where(.lock-setup-note):is(.stacked-label, .lock-setup-note, #lock-error),
+.lock-overlay[data-mode="setup"] :where(#lock-error):is(.stacked-label, .lock-setup-note, #lock-error) {
+  text-align: start;
+}
+.lock-label {
+  margin-top: var(--space-6);
+}
+.lock-overlay[data-mode="setup"] .lock-card input {
+  padding-inline-start: var(--space-4);
+  text-align: start;
 }
 .lock-password-show {
   position: absolute;
@@ -2538,38 +2504,24 @@ button:not(.ghost) > .spinner {
 .bookmark-list {
   display: flex;
   flex-direction: column;
-  gap: var(--row-gap);
 }
-/* **A row, not a bordered box.** Reported as "the links cards/rows ... look
-   nicer and more modern"; measured at 1440 before this, eight seeded links:
-   every row drew a permanent 1px edge around itself, so a list of eight put
-   eight outlined boxes on screen (DESIGN.md's button ramp records the same
-   finding about buttons: "52 outlined boxes a note list put on screen went to
-   0"), rows came in two heights, 67.2px and 89.2px depending on whether the
-   link had a group, and each carried six controls and five type sizes.
-   The recipe is the one the Timeline's rows already use (06-timeline-dialogs.css,
-   `.timeline-row`): a grid of mark, content and actions on `--row-h`, a
-   transparent border so a row that gains one on hover moves nothing below it,
-   and the ground arriving with the pointer. An earlier pass here fixed the same
-   row being centred by `space-between` with nothing able to grow; the content
-   column is still the one that takes the slack, as `minmax(0, 1fr)`.
-   `align-items: center`, not `flex-start`: the row is two lines now rather than
-   up to four, so the tick and the actions belong on its axis rather than at the
-   top of a stack. */
+/* A bookmark is a row of the Library's list (DESIGN.md "A row in a Library list"): the mark, the title over its facts,
+   the ⋯; a hairline between rows, a ground under the pointer. */
 .bookmark-row {
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--row-h);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3);
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border-bottom-color: var(--divider);
 }
-.bookmark-row:hover,
-.bookmark-row:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--surface-2);
-  border-color: var(--divider);
+@media (hover: hover) {
+  .bookmark-row:hover,
+  .bookmark-row:is(:focus-visible, :has(:focus-visible)) {
+    border-radius: var(--radius-md);
+    background: var(--surface-3);
+  }
 }
 /* The title is the row, and a row is not a paragraph with a hyperlink in it:
    at rest it is body ink at the one control label size, and the underline and
@@ -2581,7 +2533,7 @@ button:not(.ghost) > .spinner {
   display: block;
   overflow: hidden;
   color: var(--ink);
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
@@ -2604,20 +2556,13 @@ button:not(.ghost) > .spinner {
 .bookmark-row:not(.is-read) .bookmark-title {
   font-weight: 600;
 }
-.bookmark-count {
-  margin: 0 0 var(--space-2);
-}
-.bookmark-count:empty {
-  display: none;
-}
 .bookmark-row.is-open {
   background: var(--surface-2);
   border-color: var(--divider);
 }
 .bookmark-group-chips {
-  flex-wrap: wrap;
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
 /* --- Library -> Contents: an outline (INBOX 496) ----------------------------
@@ -3864,10 +3809,6 @@ html.modal-open body {
   display: block;
   font-size: var(--text-base);
 }
-.reminders-head {
-  align-items: flex-start;
-  min-height: var(--control-h-lg);
-}
 /* Full-width welcome banner across the top of the dashboard. */
 /* **A banner, by the user's own choice.** Phase 1 made this a 53px row
    (wordmark gone, clock in ink, no wash) to take mass out of the page; the
@@ -3878,31 +3819,33 @@ html.modal-open body {
    stands. Everything else in Phase 1 (one gutter, two card sizes, one head
    row) is untouched; the values here are the scale's tokens rather than
    the raw rems the original used. */
+/* **One panel holds who, what and the way in.** The banner and the search were
+   two bordered cards with a gap between, so the page opened on three bands
+   before any content; the search row is now the panel's second row. */
+.dash-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+  padding: var(--space-6) var(--space-7);
+  border-radius: var(--radius);
+  border: 1px solid var(--glass-border);
+  /* A corner glow, not a diagonal band; the inset highlight is the top edge
+     every glass surface carries. */
+  background:
+    radial-gradient(120% 160% at 0% 0%, var(--accent-soft) 0%, transparent 60%),
+    var(--card);
+  /* No backdrop-filter: a content panel over the page art (INBOX 49). */
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 6%, transparent), var(--glass-shadow);
+  /* Never a `min-height`: on a flex item of `.tab-page` it replaces the
+     min-content floor and the text hangs past the padding. */
+  flex: 0 0 auto;
+}
 .dash-hero {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-8);
-  flex-wrap: wrap;
-  margin: 0 0 var(--space-6);
-  padding: var(--space-7) var(--space-8);
-  border-radius: var(--radius);
-  border: 1px solid var(--glass-border);
-  /* The wash is a corner glow rather than a diagonal band: a band across a
-     wide panel reads as a stripe, a glow reads as light on glass. The inset
-     highlight is the one-pixel top edge every glass surface in the app
-     carries. */
-  background:
-    radial-gradient(120% 160% at 0% 0%, var(--accent-soft) 0%, transparent 60%),
-    var(--card);
-  /* No backdrop-filter: a content panel over the page art, the same reason
-     `.card` in 00-tokens-shell.css has none. It was a fifth of the viewport
-     blurred at rest on the dashboard (INBOX 49). */
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 6%, transparent), var(--glass-shadow);
-  /* `flex-shrink: 0`, never a `min-height`: see the note this replaced, 
-     an explicit min-height on a flex item of `.tab-page` replaces its
-     min-content floor and the text hangs past the padding. */
-  flex: 0 0 auto;
+  gap: var(--space-6);
 }
 .dash-hero-emblem {
   flex: 0 0 auto;
@@ -3987,11 +3930,22 @@ html.modal-open body {
   color: var(--muted);
   font-size: var(--text-md);
 }
-/* The pattern's ⋯ sits a token gap after the last word, and wraps with it
-   (INBOX 786: it touched the word, 0px). */
-.dash-sub-bit > .menu-wrap {
-  margin-inline-start: var(--space-2);
-  vertical-align: middle;
+/* The reminder the line above names is not counted again under it. */
+.dash-fact[data-about="due"]:not([hidden]) + .dash-submessage > [data-bit="reminders"] {
+  display: none;
+}
+/* The pattern is a sentence of its own with a menu, so it takes a line of its
+   own: run on after the counts, its ⋯ wrapped alone to the next line. */
+.dash-sub-bit[data-bit="patterns"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.dash-sub-bit > .dash-pattern-open {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* **Each line holds its height before its words arrive** (INBOX 577). The
    greeting, the clock and this line are written by the dashboard's render,
@@ -4007,7 +3961,7 @@ html.modal-open body {
 .dash-clock-date:empty::before {
   content: "\a0";
 }
-/* The clock: the time large and in the accent, the date under it, both
+/* The clock: the time large, in ink at every view, the date under it, both
    right-aligned so the block reads as one object at the banner's far end. */
 .dash-clock {
   display: flex;
@@ -4018,11 +3972,11 @@ html.modal-open body {
   text-align: right;
 }
 .dash-clock-time {
-  font-size: var(--text-display);
-  font-weight: 700;
+  font-size: var(--text-h1);
+  font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  color: var(--accent-text);
+  color: var(--ink);
 }
 .dash-clock-date {
   margin-top: var(--space-1);
@@ -4032,17 +3986,14 @@ html.modal-open body {
   color: var(--muted);
 }
 @media (max-width: 599.98px) {
-  .dash-hero {
-    flex-wrap: wrap;
-    padding: var(--space-4) var(--space-5);
+  .dash-head {
+    padding: var(--space-5);
     gap: var(--space-4);
   }
-  .dash-hero-text {
-    flex-basis: 100%;
-  }
-  /* On a phone the emblem is decoration competing with the greeting for a
-     narrow row, and the greeting is the part that says something. */
-  .dash-hero-emblem {
+  /* On a phone the emblem and the clock are decoration competing with the
+     greeting for a narrow row; the phone paints the time itself. */
+  .dash-hero-emblem,
+  .dash-hero .dash-clock {
     display: none;
   }
 }
@@ -4058,6 +4009,10 @@ html.modal-open body {
 }
 .dash-editbar.hidden {
   display: none;
+}
+/* The hint gives way, never the two buttons (Widgets ran out of its own box at 390). */
+.dash-editbar > button {
+  flex: none;
 }
 /* Edit mode's hint: one line, never the reason the bar wraps. The items wrap
    onto a second line that the fixed height hides, so a narrower bar drops
@@ -4112,8 +4067,6 @@ html.modal-open body {
 }
 
 .dash-hint-drag::before { content: "\eae2"; }
-
-.dash-hint-wide::before { content: "\e534"; }
 
 .dash-hint-remove::before { content: "\e4f6"; }
 /* Masonry-style packing: a fine row unit plus a JS-measured row span per card
@@ -4218,11 +4171,16 @@ html.modal-open body {
 .dash-body>button {
   align-self: flex-start;
 }
+/* A quiet button's icon starts on the words' edge, not a padding in from it:
+   the face it shows under the pointer takes the card's own margin. */
+.dash-body > button.ghost,
+.dash-widget[data-widget="digest"] .dash-body > div > button.ghost {
+  margin-inline-start: calc(-1 * var(--space-5));
+}
 /* Keep one very tall widget (e.g. the weekly digest) from ballooning the row
    and leaving big gaps under its neighbours, cap the body and scroll inside.
    Widgets that need their natural height opt out below. */
 .dash-body {
-  max-height: 320px;
   overflow-y: auto;
 }
 /* While you were away opens review lists in place, five findings a page with
@@ -4249,7 +4207,7 @@ html.modal-open body {
 }
 .dash-list {
   list-style: none;
-  margin: 0;
+  margin: 0 calc(-1 * var(--space-2));
   padding: 0;
   font-size: var(--text-lg);
 }
@@ -4272,6 +4230,14 @@ html.modal-open body {
   display: inline-block;
   padding-block: max(0px, calc((var(--target-min) - 1lh) / 2));
   margin-block: min(0px, calc((1lh - var(--target-min)) / 2));
+}
+/* One line each: a quoted title too long for the card ends in an ellipsis, not at the card's edge. */
+.digest-day-line > [role="link"] {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
 }
 @media (hover: hover) {
   .dash-list li:not(.digest-day-said):not(.empty-state):hover,
@@ -4297,31 +4263,6 @@ html.modal-open body {
 }
 .activity-strip span.empty {
   background: var(--chip-bg);
-}
-/* (A second .reminders-card margin rule lived here and was overridden by
-   the one below it, both are replaced by the page shell.) */
-.reminders-card .row input[type="datetime-local"] {
-  flex: 0 1 auto;
-}
-.entry-list li.overdue {
-  border-color: var(--warn);
-}
-/* Priority colour-coding for reminders, a coloured left edge, calm but clear. */
-.entry-list li.priority-high {
-  border-left: 3px solid var(--error);
-}
-.entry-list li.priority-high .reminder-text {
-  font-weight: 600;
-}
-.entry-list li.priority-low .reminder-text {
-  color: var(--muted);
-}
-
-#tab-reminders .reminder-text {
-  font-size: var(--text-lg);
-}
-#reminder-magic {
-  flex: 1;
 }
 /* Focus timer widget (V8): a ring that empties as the time runs, the time
    large inside it, then the lengths, the one filled Start, and today. */
@@ -4817,23 +4758,6 @@ html.modal-open body {
   padding-block: 0;
   white-space: nowrap;
 }
-/* The dashboard-greeting persona picker and its Regenerate button share a
-   row and wrap rather than overflow. `align-items: center` keeps the select,
-   the button and the status text on one baseline while they fit; once they
-   do not, each drops to its own line at full width. */
-.dashboard-persona-row {
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-/* `flex: 1 1 auto` gave the (usually empty) status span a 178px content
-   basis, which measured 256 + 205 + 178 + gaps = 663px against a 656px row
-   and wrapped the button onto its own line for the sake of a span with
-   nothing in it. A zero basis lets it take only what is left over. */
-.dashboard-persona-row .status {
-  flex: 1;
-  min-width: 0;
-}
 
 #settings-modal .status.off::before {
   content: "";
@@ -4876,7 +4800,7 @@ html.modal-open body {
 }
 
 /* The greeting persona's face beside its picker. */
-.dashboard-persona-row > .dashboard-persona-mark {
+.setting-control > .dashboard-persona-mark {
   width: 1.75rem;
   height: 1.75rem;
 }
@@ -5668,8 +5592,8 @@ select {
   display: inline;
   height: auto;
   min-height: 0;
-  padding: 0 0.1em;
-  margin: 0;
+  padding: var(--space-1) 0.1em;
+  margin: calc(var(--space-1) * -1) 0;
   border: 0;
   border-radius: 0;
   background: none;
@@ -5916,6 +5840,7 @@ select {
    Owner, INBOX 431: "element alignment". */
 #privacy-verdict {
   align-items: center;
+  margin-top: var(--space-4);
 }
 .privacy-host {
   min-width: 0;
@@ -5990,6 +5915,8 @@ select {
   position: sticky;
   top: 0;
   z-index: calc(var(--layer-stuck) + 1);
+  /* The page's heading, not a card over its cards: no edge of its own. */
+  border-color: transparent;
   background: var(--modal-bg-opaque);
 }
 /* The title keeps its width and the strip starts beside it, wrapping under it
@@ -5997,68 +5924,6 @@ select {
 #settings-modal .settings-section > .dock > .dock-identity {
   flex: none;
 }
-/* **The active pane's groups, nested under it in the sidebar** (INBOX 622,
-   the owner: "idk if this navigation is the right way to go about it"). They
-   were a strip in the pane's dock that scrolled sideways, with a scrollbar
-   and a clipped last label; now they are the sidebar's second level, as VS
-   Code and Linear draw settings, built by `settingsIndexBuild`
-   (settings-find.js). Indented under their pane, a step smaller and muted:
-   the Quiet tier. The group you are reading is painted from `aria-current`
-   as ink, a weight step and an accent rail at its leading edge, never colour
-   alone, and never a second fill beside the pane's own. Hidden while the
-   sidebar is searching, which lists matches instead. */
-.settings-nav-groups {
-  display: flex;
-  flex-direction: column;
-  margin: 0 0 var(--space-2);
-}
-#settings-nav .settings-nav-group {
-  justify-content: flex-start;
-  height: auto;
-  min-height: 0;
-  margin: 0;
-  padding: var(--space-1) var(--space-3) var(--space-1) calc(var(--space-6) + var(--space-3));
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  box-shadow: none;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  text-align: left;
-  /* One line, as the other links are (wrapzoom 2026-11-11: "Use these tools
-     from another app" ran to two in its 212px, at every viewport). The words
-     end in an ellipsis and the link's title says them whole. */
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#settings-nav .settings-nav-group:hover,
-#settings-nav .settings-nav-group:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--hover-veil);
-  color: var(--ink);
-}
-#settings-nav .settings-nav-group[aria-current="location"] {
-  box-shadow: inset 2px 0 0 var(--accent);
-  color: var(--ink);
-  font-weight: 600;
-}
-#settings-nav:has(.settings-search:not(:placeholder-shown)) .settings-nav-groups {
-  display: none;
-}
-
-.settings-nav-groups {
-  --glide-fill: linear-gradient(var(--accent), var(--accent)) left / 2px 100% no-repeat;
-}
-/* Under a finger a group link keeps the touch floor (touch.js; the mouse
-   size above is the Quiet tier's). */
-@media (pointer: coarse) {
-  #settings-nav .settings-nav-group {
-    min-height: var(--target-min);
-  }
-}
-
 #settings-nav {
   --glide-fill: var(--accent-soft);
   --glide-radius: var(--radius-md);
@@ -6780,27 +6645,6 @@ select {
    every desktop click on the take half: a press at its centre hit the chip and did nothing. */
 .entry-meta > .chip.suggested-tag::after {
   content: none;
-}
-
-/* --- Reminders: the time at the row's end, actions over it on hover --- */
-/* The action strip (two snoozes, edit, the menu) is invisible until hover
-   but kept its 193px in the row, so every reminder's time stood 200px short
-   of the edge with a hole after it, measured at 1280. With a pointer the
-   strip now lies over the time instead (the mail-list convention: the date
-   gives way to what you can do to the row), and the time sits at the end.
-   Touch keeps the strip in the row and always shown, as before. So does a
-   window under 600 (INBOX 433, zoom.js at 400%): in a 271px row the 240px
-   strip lay over the tick box too, so the box Tab had just reached sat under
-   the strip its own focus called up. */
-@media (hover: hover) and (min-width: 600px) {
-  /* The strip is centred on the row's first line, the one the time is on,
-     not on the whole row: a reminder linked to a note has a second line
-     (its note chip), and centred on both the strip sat 11px low and the top
-     half of "in 18 hours" showed above it (qa-1005, 1440: the time's box
-     511 to 535, the strip's 522 to 554). */
-  #reminder-groups li .entry-meta {
-    position: relative;
-  }
 }
 
 /* In the rows view the date keeps its corner and the metadata lane beside

@@ -121,7 +121,8 @@ def test_snap_nudge_and_the_grid_all_read_the_boards_grid_setting():
 def test_the_board_section_of_the_format_panel_has_the_grid_fields_and_help():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'id="wb-board-options"' in html and 'id="wb-bo-grid-size"' in html and 'id="wb-bo-grid-color"' in html
-    assert 'data-help-for="wb-fmt-help-boardopts"' in html
+    #: The panel has one '?' (2026-12-22); each group's help is a part of its popover, no longer a popover of its own.
+    assert 'data-fmt-help="boardopts" id="wb-fmt-help-boardopts"' in html
     assert "/js/whiteboard-options.js" in (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
 
 
@@ -395,6 +396,7 @@ def test_the_grid_size_says_it_is_always_in_pixels():
     pixels; following the Units option would round every value through mm or inches. So it says pixels instead."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     row = html[html.index('id="wb-bo-grid-size"') - 120 : html.index('id="wb-bo-grid-size"') + 400]
-    assert "Grid size (px)" in row and "always in pixels whatever the units" in row
+    #: The unit stands beside the field now (2026-12-22, every row of the panel the same way), not in the name.
+    assert 'data-unit="px"' in row and "Grid size, in pixels" in row and "always in pixels whatever the units" in row
     guide = help_more_text()
     assert "Grid size (4 to 200 pixels whatever the units" in guide

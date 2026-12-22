@@ -101,12 +101,13 @@ async function renderDashboard({ refresh = false } = {}) {
   //: The one widget that needs no notes stays (unslop 1103, 20): the first screen was
   //: 349px of nothing under the steps, and Quick capture is the first thing to do.
   const bare = entriesEverLoaded && !allEntries.length && !dashEditMode;
+  const offPage = renderDashboard.putAway(layout, bare);
 
   //: A task boundary every DASH_SLICE_MS of widgets (L-world-class-363: the loop was one 85 ms task at 4x CPU).
   const DASH_SLICE_MS = 12;
   let sliceStart = performance.now();
   for (const name of layout.order) {
-    const hidden = layout.hidden.includes(name);
+    const hidden = offPage.includes(name);
     if (hidden && !dashEditMode) continue;
     if (bare && name !== "capture") continue;
     if (performance.now() - sliceStart > DASH_SLICE_MS) {
@@ -234,6 +235,9 @@ renderDashboard.draggable = (card, name, grid) => {
     await saveDashLayout(dashLayout.home.lock(name, { ...dashLayout(), order, columns: renderDashboard.columnsNow(grid) }));
   });
 };
+//: What stays off the page. On a bare notebook only what the person hid: Quick
+//: capture is off in the default set, and there it is the one card to draw.
+renderDashboard.putAway = (layout, bare) => (bare ? prefsCache?.dashboard_layout?.hidden || [] : layout.hidden);
 //: One handler on the grid (a property, so a redraw does not add a second): a drop below a short column lands too.
 renderDashboard.dragOverGrid = (e) => {
   e.preventDefault();
@@ -669,12 +673,9 @@ function renderDashWidgetsList(filterText = "") {
 
 // --- Wave J: the notebook constellation ----------------------------------------------
 //: **Its code is dash-art.js, fetched with the widget** (INBOX 1530 d, audit 1031
-//: row 21): the sketch, its draw and p5's loader were boot bytes for one card.
-//: `renderArtWidget` is a stand-in (lazy-entries.js); these two do nothing
-//: until it has drawn, because nothing is on screen to stop or recolour.
-function stopArt() {
-  window.dashArtStop?.();
-}
+//: row 21): the sketch and its draw were boot bytes for one card.
+//: `renderArtWidget` is a stand-in (lazy-entries.js); this does nothing
+//: until it has drawn, because nothing is on screen to recolour.
 function refreshArtForTheme() {
   window.dashArtRefresh?.();
   //: The graph's canvas reads the theme's tokens once, so it is told here too.

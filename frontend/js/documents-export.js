@@ -585,7 +585,7 @@ main { max-width: none; margin: 0; }
       foot.append(cancel, go);
       //: The sheet stands beside its choices, not above them: stacked, the dialog was taller than a laptop's window and
       //: opened scrolled to its foot, with the format and the preview out of sight.
-      const [body, form] = ["doc-print-body", "doc-print-form"].map((name) => Object.assign(document.createElement("div"), { className: name }));
+      const [body, form] = ["doc-print-split", "doc-print-form"].map((name) => Object.assign(document.createElement("div"), { className: name }));
       form.append(
         ...(docIsCodeFile() ? [] : [seg("Format", "format", [["pdf", "PDF"], ["docx", "Word"], ["html", "HTML"], ["md", "Markdown"], ["txt", "Plain text"]])]),
         seg("Page size", "size", [["A4", "A4"], ["Letter", "Letter"]]),

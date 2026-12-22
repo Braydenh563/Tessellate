@@ -80,7 +80,7 @@ def test_the_constellation_is_its_full_height_when_it_first_draws() -> None:
     start = art.index("async function renderArtWidget(body) {")
     body = art[start : art.index("return startArt(holder);", start)]
     assert body.count("fetchDashStats(") == 1, "one request for the counts, before anything is drawn"
-    assert "stats.categories || []).slice(0, 8)" in body[body.index('legend.className = "art-legend"') :]
+    assert "stats.categories || []).slice(0, CATEGORIES)" in body[body.index('legend.className = "art-legend"') :]
 
 
 def test_columns_are_the_same_whatever_loads_first_or_how_tall() -> None:
