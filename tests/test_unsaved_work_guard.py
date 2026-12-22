@@ -45,17 +45,26 @@ def test_has_unsaved_work_reads_the_three_existing_flags() -> None:
     assert 'typeof docDirty !== "undefined"' in body
 
 
-def test_one_beforeunload_listener_covers_every_surface() -> None:
-    """The old documents.js-only listener is gone; there is exactly one
-    `beforeunload` guard left in the app's code, and it is built on
-    `hasUnsavedWork`. A listener that only saves, and never holds the page
-    (chat-turn-after.js keeps a half-written answer), is not a guard."""
-    app = app_js_text()
-    listeners = [app[m.start() : app.index("});", m.start()) + 3] for m in re.finditer(r'addEventListener\("beforeunload"', app)]
-    guards = [block for block in listeners if "preventDefault" in block or "returnValue" in block]
-    assert len(guards) == 1, f"expected one beforeunload guard, found {len(guards)}"
-    assert "hasUnsavedWork()" in guards[0]
-    assert "event.preventDefault()" in guards[0]
+def test_one_beforeunload_guard_and_two_that_load_late() -> None:
+    """One guard for the flags every surface shares, built on `hasUnsavedWork`. Two files that load on first use hold
+    the page for a state only they know: an item in the pointer on a board (L-world-class-97) and a draft the server
+    has not kept (writing-desk.js). Neither reads a shared flag again. A listener that only saves, and never holds
+    the page (chat-turn-after.js keeps a half-written answer), is not a guard."""
+    from tests._app_js import FRONTEND_DIR
+
+    #: One line, or down to the `});` at the listener's own indent.
+    listener = re.compile(r'^( *)(?:window\.)?addEventListener\("beforeunload"(?:[^\n]*\);$|.*?^\1\}\);$)', re.M | re.S)
+    guards: dict[str, str] = {}
+    for path in sorted((FRONTEND_DIR / "js").glob("*.js")):
+        for found in listener.finditer(path.read_text(encoding="utf-8")):
+            if "preventDefault" in found[0] or "returnValue" in found[0]:
+                assert path.name not in guards, f"two beforeunload guards in {path.name}"
+                guards[path.name] = found[0]
+    assert set(guards) == {"navigation.js", "whiteboard.js", "writing-desk.js"}
+    assert "hasUnsavedWork()" in guards["navigation.js"]
+    assert "event.preventDefault()" in guards["navigation.js"]
+    for late in ("whiteboard.js", "writing-desk.js"):
+        assert not re.search(r"docDirty|noteFormDirty|hasUnsavedWork", guards[late])
 
 
 def test_documents_js_no_longer_has_its_own_docdirty_only_guard() -> None:
@@ -113,7 +122,7 @@ def test_note_edit_form_flag_is_reset_on_open_save_and_cancel() -> None:
     # removing a chip (`setTags`), both mark the form.
     # The field is `tagChipsField` since 2026-12-22 (shared with the graph's card): `typed` and `changed` are its two calls.
     assert "typed: () => { noteFormDirty = true; }," in form
-    assert "changed: () => {\n      noteFormDirty = true;" in form
+    assert re.search(r"changed: \(\) => \{\s*noteFormDirty = true;", form)
     assert 'categorySelect.addEventListener("change", () => { noteFormDirty = true; });' in form
     # ...and cleared by both Save and Cancel.
     save_index = form.index('"Save changes"')

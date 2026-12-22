@@ -10,7 +10,7 @@
 // `async` and fill a panel they append themselves), so a stand-in's promise is
 // the shape they already return; the panels appear a moment late on the first
 // Edit of a session and on time after that.
-// The edit form's formatting strip (`noteEditToolbar`, `NOTE_EDIT_TOOLBAR`, last in this
+// The edit form's formatting strip (`noteEditToolbar`, last in this
 // file) moved here from notes-list.js the same day: `renderEditForm` is its only caller.
 
 // **A related-notes panel, live while a note is open for editing**, asked
@@ -679,102 +679,49 @@ ${textarea.value}`));
   //:
   //: The same `data-md` contract the other two toolbars use, wired here rather
   //: than through `initMarkdownToolbars` (documents.js), which runs once at load.
-  //: The document editor's set (minus colours), in the same groups; `null` is a separator.
-  const NOTE_EDIT_TOOLBAR = [
-    { md: "h1", label: "ph:text-h-one", title: "Heading 1 (Ctrl+1)" },
-    { md: "h2", label: "ph:text-h-two", title: "Heading 2 (Ctrl+2)" },
-    { md: "h3", label: "ph:text-h-three", title: "Heading 3 (Ctrl+3)" },
-    null,
-    { md: "bold", label: "ph:text-b", title: "Bold (Ctrl+B)" },
-    { md: "italic", label: "ph:text-italic", title: "Italic (Ctrl+I)" },
-    { md: "strike", label: "ph:text-strikethrough", title: "Strikethrough" },
-    { md: "highlight", label: "ph:highlighter", title: "Highlight" },
-    { md: "code", label: "ph:code", title: "Inline code (Ctrl+E)" },
-    { md: "clearformat", label: "ph:eraser", title: "Clear highlight and colour" },
-    null,
-    { md: "ul", label: "ph:list-bullets", title: "Bulleted list" },
-    { md: "ol", label: "ph:list-numbers", title: "Numbered list" },
-    { md: "task", label: "ph:check-square", title: "Task list" },
-    { md: "quote", label: "ph:quotes", title: "Quote" },
-    null,
-    { md: "link", label: "ph:link", title: "Link" },
-    { md: "table", label: "ph:table", title: "Table (Tab moves between cells)" },
-    { md: "codeblock", label: "ph:brackets-curly", title: "Code block" },
-    { md: "hr", label: "ph:minus", title: "Divider" },
-  ];
-
   function noteEditToolbar(boxId) {
     //: **The same strip as the capture box, cloned**, reported: "the toolbar
     //: isn't the same as the note capture and documents". The capture strip
     //: (`#note-toolbar`) is the source of truth; a clone drops the extras the
     //: mount appended (their listeners do not survive cloning) and is wired
-    //: fresh by `wireMarkdownToolbar`, which mounts them again. The hand-built
-    //: list below is only the fallback for a page without that strip.
+    //: fresh by `wireMarkdownToolbar`, which mounts them again.
     const source = document.getElementById("note-toolbar");
-    if (source && typeof wireMarkdownToolbar === "function") {
-      const clone = source.cloneNode(true);
-      clone.removeAttribute("id");
-      //: `note-toolbar` is kept on the clone: it is what makes this the
-      //: *composer's* strip rather than the full-page editor's, and dropping it
-      //: gave a form inside a note card the document editor's own chrome padding
-      //: (measured 91px against the composer's 88 at the same width, both above
-      //: a small box). Reported with the capture strip beside it.
-      clone.className = "doc-toolbar note-toolbar note-edit-toolbar";
-      clone.setAttribute("aria-label", "Formatting");
-      for (const extra of clone.querySelectorAll("[data-md-extra]")) extra.remove();
-      //: **The Source button stays in the strip**, marked because the id is
-      //: stripped two lines down and renderEditForm wires it (INBOX 430: it was
-      //: Preview, a pane the box already is).
-      //: Only Source of the capture strip's Live, Source, Read segment is the edit box's.
-      const viewSeg = clone.querySelector("#entry-view-seg");
-      viewSeg?.replaceWith(viewSeg.querySelector("#entry-preview-toggle"));
-      clone.querySelector("#entry-preview-toggle")?.setAttribute("data-note-preview", "1");
-      //: **Every id goes.** A clone carries the capture strip's ids, and two
-      //: elements with one id means `document.getElementById` hands back the
-      //: *capture* toolbar's control: so the edit form's dropdowns opened and
-      //: then applied their formatting to the capture box instead of the note
-      //: being edited (reported: "none of the toolbar dropdowns work"). Nothing
-      //: in `wireMarkdownToolbar` needs an id; it walks elements.
-      for (const el of clone.querySelectorAll("[id]")) el.removeAttribute("id");
-      delete clone.dataset.mdExtras;
-      clone.dataset.mdTarget = boxId;
-      //: The wrap/collapse group is appended by `mountDocToolbarControls`, so a
-      //: clone carries a *dead* copy of it -- two arrow buttons whose listeners
-      //: did not survive cloning -- and, because it was cloned in place rather
-      //: than appended, it sat mid-strip where the capture bar's sits last.
-      //: Dropped and re-mounted, which is the same trick `data-md-extra` plays
-      //: for the dropdown menus.
-      clone.querySelector(".doc-toolbar-tools")?.remove();
-      wireMarkdownToolbar(clone);
-      if (typeof mountDocToolbarControlsFor === "function") mountDocToolbarControlsFor(clone);
-      return clone;
-    }
-    const bar = document.createElement("div");
-    bar.className = "doc-toolbar note-toolbar note-edit-toolbar";
-    bar.setAttribute("role", "toolbar");
-    bar.setAttribute("aria-label", "Formatting");
-    for (const action of NOTE_EDIT_TOOLBAR) {
-      if (!action) {
-        const sep = document.createElement("span");
-        sep.className = "doc-toolbar-sep";
-        sep.setAttribute("aria-hidden", "true");
-        bar.appendChild(sep);
-        continue;
-      }
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.md = action.md;
-      button.title = action.title;
-      button.setAttribute("aria-label", action.title);
-      setLabel(button, action.label);
-      //: mousedown-preventDefault keeps the caret in the textarea, the same
-      //: rule `initMarkdownToolbars` and the selection bar both follow, and for
-      //: the same reason: a click moves focus first and the selection is gone.
-      button.addEventListener("mousedown", (event) => event.preventDefault());
-      button.addEventListener("click", () => applyMarkdown(action.md, boxId));
-      bar.appendChild(button);
-    }
-    return bar;
+    const clone = source.cloneNode(true);
+    clone.removeAttribute("id");
+    //: `note-toolbar` is kept on the clone: it is what makes this the
+    //: *composer's* strip rather than the full-page editor's, and dropping it
+    //: gave a form inside a note card the document editor's own chrome padding
+    //: (measured 91px against the composer's 88 at the same width, both above
+    //: a small box). Reported with the capture strip beside it.
+    clone.className = "doc-toolbar note-toolbar note-edit-toolbar";
+    clone.setAttribute("aria-label", "Formatting");
+    for (const extra of clone.querySelectorAll("[data-md-extra]")) extra.remove();
+    //: **The Source button stays in the strip**, marked because the id is
+    //: stripped two lines down and renderEditForm wires it (INBOX 430: it was
+    //: Preview, a pane the box already is).
+    //: Only Source of the capture strip's Live, Source, Read segment is the edit box's.
+    const viewSeg = clone.querySelector("#entry-view-seg");
+    viewSeg?.replaceWith(viewSeg.querySelector("#entry-preview-toggle"));
+    clone.querySelector("#entry-preview-toggle")?.setAttribute("data-note-preview", "1");
+    //: **Every id goes.** A clone carries the capture strip's ids, and two
+    //: elements with one id means `document.getElementById` hands back the
+    //: *capture* toolbar's control: so the edit form's dropdowns opened and
+    //: then applied their formatting to the capture box instead of the note
+    //: being edited (reported: "none of the toolbar dropdowns work"). Nothing
+    //: in `wireMarkdownToolbar` needs an id; it walks elements.
+    for (const el of clone.querySelectorAll("[id]")) el.removeAttribute("id");
+    delete clone.dataset.mdExtras;
+    clone.dataset.mdTarget = boxId;
+    //: The wrap/collapse group is appended by `mountDocToolbarControls`, so a
+    //: clone carries a *dead* copy of it -- two arrow buttons whose listeners
+    //: did not survive cloning -- and, because it was cloned in place rather
+    //: than appended, it sat mid-strip where the capture bar's sits last.
+    //: Dropped and re-mounted, which is the same trick `data-md-extra` plays
+    //: for the dropdown menus.
+    clone.querySelector(".doc-toolbar-tools")?.remove();
+    wireMarkdownToolbar(clone);
+    if (typeof mountDocToolbarControlsFor === "function") mountDocToolbarControlsFor(clone);
+    return clone;
   }
   Object.assign(window, { renderEditForm });
 })();
