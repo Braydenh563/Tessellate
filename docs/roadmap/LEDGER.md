@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 34 | 1 | 5 | 60 | 35 |
-| all | 0 | 61 | 7 | 7 | 232 | 68 |
+| general | 0 | 36 | 1 | 5 | 60 | 37 |
+| all | 0 | 63 | 7 | 7 | 232 | 70 |
 
 ## Dispatch
 
@@ -140,6 +140,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2907** `general` open, M: The Tasks add line drops a repeat written in the words. From w-l2791-1222. Evidence: tasks-view.js readTask takes slots.title; typed 'Water the fern every friday 9am', task and reminder read 'Water the fern', recurring 'none'
 - [ ] **L-general-2908** `general` open, M: Tasks: focus falls to the page after Undo on the tick or delete notice. From w-l2791-1222. Evidence: tasks-view.js send() toastAction; after ticking a task and pressing Undo document.activeElement is BODY
 - [ ] **L-general-3253** `general` open, S: Undo of a deleted goal puts it at the top of the list and drops its note links. From hunt-daily 2026-12-22. Evidence: frontend/js/goals-view.js delete Undo; src/tessellate/api/routes_goals.py create
+- [ ] **L-general-3480** `general` open, S: A weak word vote hides the new category the topic list would offer (decision 2 offers one only when nothing scored). From w-gifts-1222. Evidence: tests/_filing_gifts_table.py few notebook: vitamins, 5k and lentil soup offer Shopping on a weak vote (0.08 to 0.24) where the topic list would name Health, Fitness or Cooking
+- [ ] **L-general-3481** `general` open, S: test_one_reader is red on the hub branch: three files read dates outside recognise. From w-gifts-1222. Evidence: tests/test_one_reader.py fails on aa33d0ed, before this branch: composer_carry.py, composer_tidy.py, insights.py
 
 ## Owner calls
 
