@@ -374,29 +374,24 @@
         "a note, Escape leaves the map."
     );
 
-    box.addEventListener("focus", () => {
+    box.addEventListener("focus", (event) => {
       if (!graphNodesRef?.length) return;
       // **A pan is not a request to select a note.** Reported: "sometimes when
       // I scroll and pan on the graph, a random single separated and unlinked
-      // note will highlight itself and show its label". This box is
-      // `tabIndex = 0`, so a press anywhere on the map focuses it, and this
-      // listener then handed the keyboard to `graphNodesRef[0]`, an arbitrary
-      // note, while `focusGraphNode` (below) deliberately sets the *hover* id
-      // too: the canvas dims every non-neighbour to 20% and draws that one
-      // note's label. Measured after a single pan drag on empty map:
-      // activeElement=graph-box, hovered=1, graphKeyboardId=1, and node 1 is
-      // simply the first in the payload.
+      // note will highlight itself and show its label". Any press focuses this
+      // box, and `focusGraphNode` sets the hover id too, so the canvas dimmed
+      // every other note around the first one in the payload.
       //
       // `:focus-visible` is the browser's own answer to "did this focus come
-      // from the keyboard", which is exactly the question: a Tab into the map
-      // should land on a note, a mouse press should not. It is checked here
-      // rather than by tracking pointerdown ourselves because the browser
-      // already knows about every route in (Tab, shift-Tab, a script focus
-      // after a keyboard action, assistive tech) and a hand-rolled flag would
-      // have to learn them one bug at a time.
+      // from the keyboard": a Tab into the map should land on a note, a mouse
+      // press should not, and a hand-rolled flag would have to learn the routes
+      // in one bug at a time.
       if (!box.matches(":focus-visible")) return;
-      const current = graphNodeById(graphKeyboardId) || graphNodesRef[0];
-      focusGraphNode(current);
+      //: Handed back by a panel, a menu or a dialog, the focus keeps the note it had and lights no other.
+      const from = event.relatedTarget;
+      const kept = graphNodeById(graphKeyboardId);
+      if (!kept && (!from || from.closest(".graph-popup, .action-menu, .pointer-menu-host"))) return;
+      focusGraphNode(kept || graphNodesRef[0]);
     });
     box.addEventListener("blur", () => {
       graphHoveredId = null;
@@ -472,14 +467,13 @@
       }
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        //: While Trace is on the key does what a click does: pick the note, or
-        //: take it back when it is already an end.
+        //: As a click: while Trace is on, pick the note or take it back; else by kind, so a category selects its notes.
         if (traceModeActive && !current.isGroup) {
           pickTraceEnd(current);
           return;
         }
         if (graphPopupShows(current)) closeGraphPopup(true);
-        else openGraphPopup({ ...graphNodeScreenPoint(current), stopPropagation() {} }, current);
+        else GraphCanvasKit.gcClickNode({ ...graphNodeScreenPoint(current), stopPropagation() {} }, current, gcTab);
         return;
       }
       // Step through this note's own connections: the relationship the map is

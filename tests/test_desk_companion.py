@@ -845,3 +845,15 @@ def test_the_overlay_quick_panel_stays_an_ordinary_window(prefs):
     options = webview.made[0].options
     assert options["transparent"] is False and options["shadow"] is True
     assert options["url"].endswith("?card=1&overlay=1")
+
+
+def test_a_cancelled_drag_lets_go_of_the_window() -> None:
+    """Source text: the drag runs in the pywebview window, which no test opens.
+
+    A `pointercancel` or a lost capture sends no `pointerup`, and the pet kept
+    dragging the window on a bare hover (measured in a browser with a stub api:
+    one more `drag_to` after the cancel).
+    """
+    script = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "desk-companion.js").read_text(encoding="utf-8")
+    for event in ("pointercancel", "lostpointercapture"):
+        assert f'pet.addEventListener("{event}", abandon)' in script

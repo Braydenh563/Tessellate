@@ -38,6 +38,7 @@ function runShortcut(id) {
       if (tab === "chat") return $("chat-input").focus();
       if (tab === "graph") return $("graph-search").focus();
       await switchTab("notes");
+      showNotesSection("browse");
       $("note-search").focus();
     },
     //: On a board, "?" is the board's own sheet (INBOX 566); everywhere else
@@ -94,8 +95,8 @@ function runShortcut(id) {
       const surface = editorSurfaceFor(document.activeElement);
       if (surface && isEditorSurface(surface)) inlineAiOpen(surface);
     },
-    newChat: () => {
-      switchTab("chat");
+    newChat: async () => {
+      await switchTab("chat");
       newChatConversation();
       $("chat-input")?.focus();
     },

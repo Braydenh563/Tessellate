@@ -904,8 +904,8 @@
   }
 
   function paletteKeydown(event) {
-    if (event.key === "Escape") closePalette();
-    else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    //: Escape is the document handler's (settings-wiring.js): closed here too, the same press closed the layer behind.
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       paletteArrow(event.key === "ArrowDown" ? 1 : -1);
     } else if (event.key === "Enter") {

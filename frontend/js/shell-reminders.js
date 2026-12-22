@@ -1071,7 +1071,8 @@ loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
     //: Keyed by id (L462): an unchanged row is the node already drawn, so only a changed row is rebuilt.
     //: The signature carries what the row shows that the reminder does not: its group, its "in 5 minutes", the edit form.
     for (const reminder of items) {
-      const sig = `${label}|${editingReminderId === reminder.id}|${relativeWhen(reminder.due_at)}|${JSON.stringify(reminder)}`;
+      //: The row being edited is never rebuilt under the words being typed (every minute, or as it came due).
+      const sig = editingReminderId === reminder.id ? "edit" : `${label}|${relativeWhen(reminder.due_at)}|${JSON.stringify(reminder)}`;
       ul.appendChild(reminderRows.row(reminder.id, sig, () => reminderItem(reminder, label)));
     }
     groupsBox.appendChild(ul);
@@ -1084,13 +1085,14 @@ function reminderFocusHeld(box) {
   const rows = [...box.querySelectorAll("li[data-id]")];
   const row = document.activeElement?.closest?.("li[data-id]");
   if (!row || !box.contains(row)) return null;
-  return { id: row.dataset.id, index: rows.indexOf(row), tick: document.activeElement.matches('input[type="checkbox"]') };
+  return { el: document.activeElement, id: row.dataset.id, index: rows.indexOf(row), tick: document.activeElement.matches('input[type="checkbox"]') };
 }
 
 //: Puts focus back on the same row's control, or the row now in its place when that one has left the list.
 function reminderFocusBack(box, held) {
   const now = document.activeElement;
   if (!held || (now && now !== document.body && box.contains(now))) return;
+  if (held.el.isConnected) return held.el.focus({ preventScroll: true });
   const rows = [...box.querySelectorAll("li[data-id]")];
   const row = rows.find((li) => li.dataset.id === held.id) || rows[Math.min(held.index, rows.length - 1)];
   (row?.querySelector(held.tick ? 'input[type="checkbox"]' : "button, input, select") || row)?.focus({ preventScroll: true });
@@ -1204,7 +1206,7 @@ function reminderItem(reminder, label) {
     const before = { due_at: reminder.due_at, done: reminder.done };
     //: A repeating one rolls on to its next time instead (reminder-edit.js).
     if (checkbox.checked && reminder.recurring && reminder.recurring !== "none") return lazyScript("/js/reminder-edit.js").then(() => loadReminders.roll(reminder, before));
-    await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked }, checkbox.checked ? voiceLine("done", "Reminder done") : "");
+    if (await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked }, checkbox.checked ? voiceLine("done", "Reminder done") : "").catch((e) => ((checkbox.checked = reminder.done), toast(e.message, true), false)) === false) return;
     //: A reminder ticked off: Atlas looks proud (INBOX 742).
     if (checkbox.checked) {
       atlasOn("done");

@@ -5,9 +5,9 @@
   // or Quick access reaches `revealFeature` only by a person's click, so none
   // of this is needed to draw the first screen. Loaded on first use by
   // `LAZY_MODULES.reveal` (app.js), whose stand-in for `revealFeature` fetches
-  // this file and then calls the real one. `catalogueRun` stays in
-  // settings-panes.js: dashboard.js reads its return value at render time, and
-  // its `run` closure only names `revealFeature` when a row is clicked.
+  // this file and then calls the real one. `catalogueRun` is in
+  // app-features.js: its `run` closure only names `revealFeature` when a row is
+  // clicked.
 
   // --- landing on the feature a catalogue row names ----------------------------
   //
@@ -241,7 +241,16 @@
       built: "kebabMenu",
       fallback: "entry-list",
     },
-    "notes-private": { open: revealEntryMenu, sel: '[role="menuitem"]', text: "Make private", built: "kebabMenu", fallback: "entry-list" },
+    "notes-private": {
+      open: async () => {
+        await revealEntryMenu();
+        revealSubmenuFor("Make private");
+      },
+      sel: '[role="menuitem"]',
+      text: "Make private",
+      built: "kebabMenu",
+      fallback: "entry-list",
+    },
     "notes-related": {
       open: async () => {
         await revealEntryMenu();

@@ -103,8 +103,8 @@ function selectionMenuItems() {
     makeMenuItem("ph:scissors Extract notes…", "Split this into one or more linked notes, with a preview first", () =>
       openExtractPreview(text)
     ),
-    makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about the selection", () => {
-      switchTab("chat");
+    makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about the selection", async () => {
+      await switchTab("chat");
       const input = $("chat-input");
       input.value = `Tell me about this: "${text}"`;
       input.focus();

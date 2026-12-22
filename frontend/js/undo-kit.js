@@ -64,12 +64,12 @@ function pushRequestUndo(label, path, method, before, after, refresh) {
 
 //: **Several notes written at once** (a bulk tag, a bulk move, a bulk flag):
 //: one step on the stack that puts each note's own fields back. `changes` is
-//: `[{ id, before, after }]` with the PUT bodies.
+//: `[{ id, before, after }]` with the PUT bodies; `after(key)` is told which way it went.
 function pushEntriesPutUndo(label, changes, after) {
   const putEach = async (key) => {
     for (const change of changes) await api(`/entries/${change.id}`, { method: "PUT", body: JSON.stringify(change[key]) });
     await refreshEntries(changes.map((change) => change.id)).catch(() => {});
-    await after?.();
+    await after?.(key);
   };
   return pushUndo(label, () => putEach("before"), () => putEach("after"));
 }

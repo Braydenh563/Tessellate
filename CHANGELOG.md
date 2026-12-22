@@ -14,6 +14,33 @@ below). Versioning is `0.x` while the app stabilises.
 - Tasks: a day in a task's words ("by Friday") shows on its row and is offered by Remind me; a template's empty box is not a task.
 - Statistics: questions about December (and "last month" in January) are answered; they were a server error.
 - Statistics: "did I miss any reminders" counts the overdue ones, "how many words did I write this week" counts words, and Home's usage names read as words with thousands separated.
+- Page width and chat box resizing: a drag the browser takes back (a touch scroll, a system gesture) now ends; it kept following the pointer. A press on a document's page edge alone no longer pins the width.
+- Reminders: editing and snoozing work again; the file that draws them stopped as it loaded, on two names it no longer holds.
+- Contacts: Escape, the X and Cancel ask before typed words are thrown away, in a contact and in a log line.
+- **Boards:** what you type straight after placing a sticky or text box lands in it; the first letters were lost, and switched tools.
+- **Boards:** a turned sticky, text box or card resizes along its own sides, with the grip under the pointer and the opposite side still; it slid and grew the wrong way.
+- **Mind maps:** a topic whose name wraps to more lines makes room at once and its line meets its middle; it covered the topics below it until the map was opened again.
+- **Mind maps:** a deleted branch that Undo brings back keeps its place among its siblings; it moved to the end the next time the map was arranged or opened.
+- **Mind maps:** Ctrl+D copies a topic with its words (the copy was an empty box), and with several topics selected each copy lands beside its own topic instead of loose on top of the map.
+- **Graph:** from the keyboard, Enter on a category selects its notes and on a file opens it, instead of an empty note panel. Escape from a panel, menu or dialog no longer lights an unrelated note, and a right-click menu gives the arrow keys back to the map.
+- Reminders: narrowing the window while typing a new reminder keeps the words and the caret, in the sheet, and widening puts them back on the page.
+- Timeline: the table's tick boxes are whole, Select puts the focus on its bar and Done gives it back, and notes deleted, moved or brought back there leave or join the rows at once.
+- Dashboard: adding, removing, moving or widening a widget keeps the focus where it was, quick presses in a row all count, and a layout that could not be saved says so.
+- Dashboard, digest and Chat: "due today", "overdue", "yesterday" and a reminder's hour are read on your clock, not UTC (in the evening the hero, the digest and the badge gave three counts).
+- Contacts: removing a detail or field counts as a change and keeps the focus; a slow search answer no longer replaces a newer one; Enter keeps the form; deleting a locked contact says it can't be brought back.
+- Reminders: the words typed in a reminder's edit form stay when the list redraws, comes due, is filtered, or another reminder is edited; a tick, snooze or delete that fails says so and puts the box back.
+- Goals: a goal or list just made is always shown (it was hidden behind Finished); the New goal dialog keeps its name and steps when the save fails; a step taken out has an Undo; a deleted finished goal comes back finished.
+- Tasks: ticking, renaming and moving a task carry its reminder and sub-tasks, and Undo puts all of it back (the first tick's Undo threw); a half-typed task survives a redraw or a failed save; Clear in Due works; "today" typed after nine is an hour from now; the focus stays in the list; "n" works again on the other tabs.
+- Notifications: a new Undo is no longer drawn faint and unpressable when the "+1 more" line sits over a button of the page.
+- **Graph:** a document node, a document card in a note and a document made from an unresolved link bring the document up. It loaded behind the tab you were on, so the click looked dead.
+- Mind maps: Alt-dragging a topic no longer ends in an error toast (it asked the server to paste nothing: 422).
+- Mind maps: a branch let go on the topic it already hangs from goes back where it was picked up (it was saved on top of its parent, and Undo had no step for it).
+- Shortcuts: leaving a row while changing its key cancels the change; after closing Settings mid-change the next letter typed anywhere became the shortcut.
+- Search palette: one Escape closes the palette only; it also closed Settings or the notifications panel behind it.
+- Settings, Search and index: the engine line no longer turns a ring while the model download waits to be allowed; nothing was loading.
+- Desktop companion: a cancelled drag lets go of the window; it followed the bare pointer afterwards.
+- Help and search: "Make a note private" opens the note menu's Manage group and rings the row; it opened the menu and stopped there.
+- Shortcuts: `/` from another page, New chat, Ask Atlas about a note or a selection, Translate and Remind me wait for the page before focusing on it; `/` left the search box unfocused, so typing went nowhere.
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
 - Dashboard: changing the theme or accent keeps the constellation on the category you were looking at.
 - Dashboard: when the notes behind the stars don't load, the constellation offers Retry; a notebook of private notes is no longer told they failed to load.

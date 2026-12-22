@@ -204,15 +204,17 @@ function dashLayout() {
 
 async function saveDashLayout(layout) {
   const before = prefsCache?.dashboard_layout || { order: [], hidden: [], wide: [], sizes: {} };
-  const was = prefsCache;
+  const turn = (saveDashLayout.turn = (saveDashLayout.turn || 0) + 1);
+  //: Held at once and sent in turn: two quick presses each started from the layout before both, so the first was lost.
   dashLayout.home?.saved();
-  prefsCache = await apiJson("/preferences", {
-    method: "PUT",
-    noHistory: true,
-    body: JSON.stringify({ dashboard_layout: layout }),
-  }).catch(() => prefsCache);
+  prefsCache = { ...prefsCache, dashboard_layout: layout };
+  const put = { method: "PUT", noHistory: true, body: JSON.stringify({ dashboard_layout: layout }) };
+  const sent = (saveDashLayout.last || Promise.resolve()).then(() => apiJson("/preferences", put));
+  saveDashLayout.last = sent.catch(() => {});
+  const saved = await sent.catch((error) => void toast(voiceLine("failed", "save the layout", error.message), true));
+  if (turn === saveDashLayout.turn) prefsCache = saved || { ...prefsCache, dashboard_layout: before };
   //: The dashboard's layout is a step on the stack (L696): Ctrl+Z puts it back.
-  if (prefsCache !== was && JSON.stringify(before) !== JSON.stringify(layout)) {
+  if (saved && JSON.stringify(before) !== JSON.stringify(layout)) {
     pushRequestUndo("Dashboard layout", "/preferences", "PUT", { dashboard_layout: before }, { dashboard_layout: layout }, async () => {
       prefsCache = await apiJson("/preferences").catch(() => prefsCache);
       renderDashboard();
@@ -1782,4 +1784,16 @@ function refreshDashWidgets(grid, only = () => true) {
 //: in place rather than starting again.
 function dashGridShape(layout) {
   return JSON.stringify([layout.order, layout.hidden, layout.wide, layout.columns, dashEditMode, entriesEverLoaded && !allEntries.length]);
+}
+
+//: The Drafts filter, opened from outside the sidebar (the dashboard menu's "Drafts" row): a draft
+//: saved to clear the box is one press from where it waits (INBOX 1748, row 22).
+//: Here, beside its one caller (boot gzip budget).
+function openDrafts() {
+  draftsOnly = true;
+  favouritesOnly = false;
+  activeCategory = null;
+  showNotesSection("browse");
+  renderSidebar();
+  renderEntries();
 }

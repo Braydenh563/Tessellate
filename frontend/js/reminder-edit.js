@@ -19,6 +19,10 @@
     return select;
   }
 
+  //: The open forms by reminder, dropped on Save and Cancel: a list drawn again (a filter, a search, a reminder come due)
+  //: or Edit pressed on another row gives the form back with the words typed in it.
+  const forms = new Map();
+
   //: A control under its name, the add form's own field.
   function editField(name, control, width = "is-half") {
     const field = document.createElement("label");
@@ -36,8 +40,10 @@
   }
 
   function reminderEditForm(reminder) {
+    if (forms.has(reminder.id)) return forms.get(reminder.id);
     const wrap = document.createElement("div");
     wrap.className = "reminder-edit";
+    forms.set(reminder.id, wrap);
     const textInput = document.createElement("input");
     textInput.type = "text";
     textInput.maxLength = 500;
@@ -123,6 +129,7 @@
         editingReminderId = null;
         try {
           const action = await reminderPutUndoably(reminder.id, "Edited a reminder", before, after);
+          forms.delete(reminder.id);
           backToEdit(reminder.id);
           //: The same Undo toast delete and snooze give (it was Ctrl+Z only).
           toastAction(`Saved ${toastName(text, "the reminder")}.`, "Undo", async () => {
@@ -142,6 +149,7 @@
     );
     row.appendChild(
       smallButton("Cancel", "", async () => {
+        forms.delete(reminder.id);
         editingReminderId = null;
         await loadReminders();
         backToEdit(reminder.id);
@@ -183,7 +191,11 @@
     const put = (body) =>
       apiJson(`/reminders/${reminder.id}?tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
     //: `snoozed`: only the snooze itself teaches the suggested times, not its undo or redo (L-chat-2238).
-    await put({ due_at: when.toISOString(), done: false, snoozed: true });
+    try {
+      await put({ due_at: when.toISOString(), done: false, snoozed: true });
+    } catch (error) {
+      return toast(error.message, true);
+    }
     loadReminders();
     //: Undo puts the old time and state back (WORLD_CLASS_PLAN row 32, from
     //: the world-class branch's 2d867a1); `restore` lets a time already past
@@ -206,9 +218,14 @@
   //: the rule (every weekday, the last Friday of the month) in this person's own days; its
   //: undo puts the due time back.
   loadReminders.roll = async function (reminder, before) {
-    const rolled = await apiJson(`/reminders/${reminder.id}/complete?tz_offset_minutes=${-new Date().getTimezoneOffset()}&expected_due_at=${encodeURIComponent(reminder.due_at)}`, { method: "POST" }).catch(() => null);
+    const rolled = await apiJson(`/reminders/${reminder.id}/complete?tz_offset_minutes=${-new Date().getTimezoneOffset()}&expected_due_at=${encodeURIComponent(reminder.due_at)}`, { method: "POST" }).catch((error) => void (error.status === 409 || toast(error.message, true)));
     //: A 409 means another tab or press already rolled this occurrence: show the new time, roll nothing.
-    if (!rolled) return loadReminders();
+    if (!rolled) {
+      //: Nothing rolled, so the box is not ticked; an unchanged row is not rebuilt by the reload.
+      const box = document.querySelector(`#reminder-groups li[data-id="${reminder.id}"] input[type="checkbox"]`);
+      if (box) box.checked = false;
+      return loadReminders();
+    }
     const put = (body) => async () => {
       await apiJson(`/reminders/${reminder.id}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
       loadReminders();
@@ -221,7 +238,11 @@
 
   //: A reminder to the bin, and its Undo restores rather than recreating (row 30).
   loadReminders.binOne = async function (reminder) {
-    await apiJson(`/reminders/${reminder.id}`, { method: "DELETE" });
+    try {
+      await apiJson(`/reminders/${reminder.id}`, { method: "DELETE" });
+    } catch (error) {
+      return toast(error.message, true);
+    }
     loadReminders();
     const restore = async () => {
       await apiJson(`/reminders/${reminder.id}/restore`, { method: "POST" });
@@ -354,4 +375,11 @@
   //: triage sheet are `reminder-triage.js`'s.
   Object.assign(snoozeReminderTo, { event: eventFold, usualTimes });
   Object.assign(window, { reminderEditForm, snoozeReminderTo, reminderComposeOpen });
+
+  //: Here, loaded with the Reminders tab (lazy-entries.js), for the boot gzip budget. A window narrowed mid-sentence hid the form with the caret in it: the sheet takes it over, and widening gives it back to the page.
+  matchMedia(REMINDER_SHEET).addEventListener("change", ({ matches }) => {
+    if (matches ? !$("reminder-compose")?.contains(document.activeElement) : !reminderComposeSheetClose) return;
+    if (!matches) reminderComposeSheetClose();
+    openReminderCompose();
+  });
 })();

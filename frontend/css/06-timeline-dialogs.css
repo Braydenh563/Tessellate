@@ -725,6 +725,11 @@
 .timeline-col-select {
   width: var(--control-h);
 }
+/* The 28px tick in the 32px column: the cells' own side padding cut 4px off every box. */
+.timeline-table td.timeline-col-select {
+  padding-inline: 0;
+  text-align: center;
+}
 /* The detail row: one cell across every column, holding what the feed's own
    detail box holds. */
 .timeline-detail-row > td {

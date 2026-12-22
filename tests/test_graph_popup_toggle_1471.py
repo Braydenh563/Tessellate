@@ -40,4 +40,4 @@ def test_enter_and_space_toggle_the_same_way() -> None:
     start = GRAPH.index('if (event.key === "Enter" || event.key === " ") {')
     block = GRAPH[start : start + 400]
     assert "graphPopupShows(current)" in block and "closeGraphPopup(true)" in block
-    assert "openGraphPopup(" in block
+    assert "gcClickNode(" in block, "opening is the click's own (`openGraphPopup` for a note)"

@@ -276,6 +276,16 @@ renderDashboard.dragOverGrid = (e) => {
   const dragged = dragWidget && grid.querySelector(`[data-widget="${dragWidget}"]`);
   if (dragged) renderDashboard.dragOver(e, dragged, grid);
 };
+//: A redraw that gives the focus back to the card's own control: the grid is `visibility: hidden` until its widgets
+//: settle, where nothing takes the focus, so it waits for that and not for a fixed time.
+renderDashboard.andFocus = async (name, control = ".kebab-opener") => {
+  await renderDashboard();
+  await window.dashSettled;
+  afterFrames(() => {
+    const lost = !document.activeElement || document.activeElement === document.body;
+    if (lost) $("dash-grid").querySelector(`[data-widget="${name}"] .dash-edit-actions ${control}`)?.focus({ preventScroll: true });
+  }, 2);
+};
 //: One widget card's head: the title and, while editing, the layout controls (kebab, remove, drag handle); split from `renderDashboard`.
 renderDashboard.head = (card, widget, { name, hidden, layout, isWide }) => {
   const header = document.createElement("div");
@@ -305,7 +315,7 @@ renderDashboard.head = (card, widget, { name, hidden, layout, isWide }) => {
     controls.appendChild(
       smallButton(hidden ? "ph:plus" : "ph:x", hidden ? "Add this widget to the dashboard" : "Remove this widget from the dashboard", async () => {
         await toggleDashWidgetHidden(name);
-        renderDashboard();
+        renderDashboard.andFocus(name, "button");
       })
     );
     //: **Reordering without a mouse.** HTML5 drag-and-drop is unreachable
@@ -320,12 +330,9 @@ renderDashboard.head = (card, widget, { name, hidden, layout, isWide }) => {
         if (to < 0 || to >= order.length) return;
         order.splice(to, 0, ...order.splice(at, 1));
         await saveDashLayout(dashLayout.home.lock(name, { ...dashLayout(), order }));
-        renderDashboard();
         //: Focus follows the widget, so a second press moves the same card
         //: again rather than whatever landed under the pointer.
-        setTimeout(() => {
-          document.querySelector(`[data-widget="${name}"] .dash-edit-actions .kebab-opener`)?.focus();
-        }, 60);
+        renderDashboard.andFocus(name);
       };
       const items = [
         {
@@ -333,7 +340,7 @@ renderDashboard.head = (card, widget, { name, hidden, layout, isWide }) => {
           title: isWide ? "Show in one column" : "Span two columns",
           run: async () => {
             await toggleDashWidgetWide(name);
-            renderDashboard();
+            renderDashboard.andFocus(name);
           },
         },
       ];
@@ -346,10 +353,7 @@ renderDashboard.head = (card, widget, { name, hidden, layout, isWide }) => {
         const to = (columns[name] ?? 0) + delta;
         if (to < 0 || to + (isWide ? 2 : 1) > cols) return void toast("No column that way");
         await saveDashLayout(dashLayout.home.lock(name, { ...dashLayout(), columns: { ...columns, [name]: to } }));
-        renderDashboard();
-        setTimeout(() => {
-          document.querySelector(`[data-widget="${name}"] .dash-edit-actions .kebab-opener`)?.focus();
-        }, 60);
+        renderDashboard.andFocus(name);
       };
       items.push(
         { label: "ph:arrow-left Move left", title: "Move to the left column", description: "Move this widget to the column on its left", run: across(-1) },
@@ -638,8 +642,32 @@ function dashWidgetsSummary(layout) {
   return row;
 }
 
+//: A press rebuilds the list and took its button away, so the focus fell to the page. It goes back to the same control of the
+//: same widget; one added or removed has changed shelf, so the focus stays in place, on the row that follows.
+renderDashboard.keepRow = (container) => {
+  const pressed = document.activeElement;
+  const row = container.contains(pressed) ? pressed.closest(".dash-widget-row") : null;
+  if (!row) return container.contains(pressed) ? () => container.querySelector("button")?.focus() : () => {};
+  const rows = [...container.querySelectorAll(".dash-widget-row")];
+  const at = rows.indexOf(row);
+  const near = [row, ...rows.slice(at + 1), ...rows.slice(0, at).reverse()].map((el) => el.dataset.widget);
+  const verb = [...row.querySelectorAll("button")].indexOf(pressed);
+  const wasOn = row.querySelectorAll("button").length;
+  return () => {
+    const now = new Map([...container.querySelectorAll(".dash-widget-row")].map((el) => [el.dataset.widget, el]));
+    const same = now.get(near[0]);
+    if (same?.querySelectorAll("button").length === wasOn) {
+      const buttons = [...same.querySelectorAll("button")];
+      return void (buttons[verb].disabled ? buttons.find((b, i) => i > 0 && !b.disabled) : buttons[verb]).focus();
+    }
+    const next = near.slice(1).find((name) => now.has(name));
+    (now.get(next)?.querySelector(".dash-widget-row-cluster button:last-child") || $("dash-widgets-search")).focus({ preventScroll: true });
+  };
+};
+
 function renderDashWidgetsList(filterText = "") {
   const container = $("dash-widgets-list");
+  const back = renderDashboard.keepRow(container);
   container.replaceChildren();
   const layout = dashLayout();
   container.appendChild(dashWidgetsSummary(layout));
@@ -700,6 +728,7 @@ function renderDashWidgetsList(filterText = "") {
     empty.textContent = "No widgets match that search.";
     container.appendChild(empty);
   }
+  back();
 }
 
 // --- Wave J: the notebook constellation ----------------------------------------------

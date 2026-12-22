@@ -33,7 +33,7 @@ def test_todays_line_counts_its_two_days_from_the_created_at_index(client, monke
     seen: list[tuple[str, tuple]] = []
 
     def before(_conn, _cursor, statement, parameters, _context, _many):
-        if "date(entries.created_at)" in statement and "count(*)" in statement:
+        if "count(*)" in statement and "entries.created_at >= ?" in statement:
             seen.append((statement, parameters))
 
     engine = deps.get_db().engine
@@ -42,11 +42,13 @@ def test_todays_line_counts_its_two_days_from_the_created_at_index(client, monke
         assert client.get("/insights/today-line").status_code == 200
     finally:
         event.remove(engine, "before_cursor_execute", before)
-    assert len(seen) == 1
+    #: One range a day since the days are the person's (2026-12-22): each is read off the index.
+    assert len(seen) == 2
     raw = engine.raw_connection()
     try:
-        plan = [r[-1] for r in raw.cursor().execute("EXPLAIN QUERY PLAN " + seen[0][0], seen[0][1]).fetchall()]
+        plans = [[r[-1] for r in raw.cursor().execute("EXPLAIN QUERY PLAN " + sql, params).fetchall()] for sql, params in seen]
     finally:
         raw.close()
-    assert not any(step.startswith("SCAN entries") and "INDEX" not in step for step in plan), plan
-    assert any("ix_entries_created_order" in step for step in plan), plan
+    for plan in plans:
+        assert not any(step.startswith("SCAN entries") and "INDEX" not in step for step in plan), plan
+        assert any("ix_entries_created_order" in step for step in plan), plan

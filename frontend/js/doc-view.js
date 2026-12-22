@@ -160,7 +160,7 @@
       event.preventDefault();
       const centre = (r.left + r.right) / 2;
       const host = tabEl.getBoundingClientRect();
-      let width = r.width;
+      let width = 0;
       const move = (e) => {
         width = Math.round(Math.min(host.width - 24, Math.max(360, 2 * Math.abs(e.clientX - centre))));
         applyDocMeasure(width);
@@ -168,10 +168,12 @@
       const up = () => {
         window.removeEventListener("pointermove", move);
         window.removeEventListener("pointerup", up);
-        docViewSave({ measure: width });
+        window.removeEventListener("pointercancel", up);
+        if (width) docViewSave({ measure: width });
       };
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
     });
     document.addEventListener("doc-shown", (event) => docShowView(event.detail?.id));
   }

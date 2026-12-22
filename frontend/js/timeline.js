@@ -548,7 +548,7 @@ const TIMELINE_FIRST = 100;
 //: `streak`: the strip's streak ask, kept per today (review 5907787263): walking the
 //: strip asked for 366 days on every step. Asked again on a new day, a timeline load
 //: (`fresh`), any write (`notebook-written`, from `api`) or a failed ask.
-const timelineRenders = { n: 0, pagingFor: 0, total: null, streak: null };
+const timelineRenders = { n: 0, pagingFor: 0, total: null, streak: null, quiet: false };
 document.addEventListener("notebook-written", () => {
   timelineRenders.streak = null;
   timelineRenders.shown = null;
@@ -612,11 +612,13 @@ function timelineBodyEmpty(on) {
 
 async function renderTimeline() {
   const render = (timelineRenders.n += 1);
-  const url = `${timelineQuery()}&limit=${TIMELINE_FIRST}`;
+  const quiet = timelineRenders.quiet; //: the reader stays where they are (timeline-scrubber.js's `notes` subscriber)
+  timelineRenders.quiet = false;
+  const url = `${timelineQuery()}&limit=${quiet ? Math.min(TIMELINE_PAGE, Math.max(TIMELINE_FIRST, timelineRows.length)) : TIMELINE_FIRST}`;
   //: Which of these entries are maps, awaited alongside the timeline rather
   //: than before it, because neither needs the other's answer.
   const feed = $("timeline-feed");
-  if (!feed.closest(".hidden")) showSkeletons(feed, 5);
+  if (!quiet && !feed.closest(".hidden")) showSkeletons(feed, 5);
   const [body] = await Promise.all([apiJson(url).catch(() => null), loadMapBoardIndex()]);
   //: A newer render started while this one waited (a range chosen after the
   //: tab's own render, L483): its answer is the one painted, this one is not.
@@ -655,7 +657,7 @@ async function renderTimeline() {
   renderTimelineKinds();
   timelineRecall.hold();
   paintTimeline();
-  if (timelineViewMode() !== "calendar") timelineScrollToToday();
+  if (!quiet && timelineViewMode() !== "calendar") timelineScrollToToday();
   //: The rows are the answer to the click (TIMELINE_PLAN 10 row 8): they
   //: paint first, and the scrubber, the day strip and the recall row a
   //: frame later. Drawn in the same task they held the first frame back
@@ -665,7 +667,7 @@ async function renderTimeline() {
       //: The strip, the recall row and the row gap's 0.3s ease all move Today.
       drawTimelineScrubber();
       renderTimelineDayStrip({ fresh: true });
-      setTimeout(timelineScrollToToday, 700);
+      if (!quiet) setTimeout(timelineScrollToToday, 700);
       //: **The two reads nobody is waiting for come after the first screen**
       //: (perf 1031 row 53: seven requests on open, the second page of rows and
       //: the recall row's two among them). A second after the rows, so they are

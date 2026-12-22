@@ -648,7 +648,7 @@ function mdDocumentCard(doc, name = "", plain = false) {
   card.append(tile, text, go);
   card.addEventListener("click", (event) => {
     event.stopPropagation();
-    if (doc && doc.id != null) openDocument(doc.id);
+    if (doc && doc.id != null) openDocumentFromNote(doc.id);
   });
   return card;
 }
