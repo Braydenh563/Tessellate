@@ -3671,14 +3671,15 @@
                 <p>
                   Each tab you open and each command you run from the palette is
                   counted in a small file in your data folder: names and dates,
-                  never what you typed. The command palette lists the commands
-                  you use most first. It also remembers, in this browser only,
+                  never what you typed. A Most used card opens that tab or
+                  command. The command palette lists the commands you use most
+                  first. It also remembers, in this browser only,
                   which command you ran for the words you typed, so it comes
                   first next time. Clear forgets both.
                 </p>
               </div>
-              <p id="usage-most" class="library-file-meta usage-most"></p>
-              <p id="usage-unused" class="muted text-sm"></p>
+              <div id="usage-most" class="usage-list"></div>
+              <div id="usage-unused" class="usage-list"></div>
               <div class="row gap">
                 <button id="usage-clear" class="ghost small" type="button"><i class="ph ph-eraser ph-lead" aria-hidden="true"></i> Clear the counts</button>
               </div>

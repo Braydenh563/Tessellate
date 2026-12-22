@@ -68,6 +68,22 @@
 
 .stats-tile-label {
   font-size: var(--text-sm);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* The same tiles and chips in Settings: a reading made of tiles takes the
+   row's whole width under its name. */
+.setting-row > .stats-wide {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+.stats-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .stats-week-span {
@@ -171,6 +187,7 @@ button.stats-tile {
   font: inherit;
   color: inherit;
   text-align: start;
+  align-items: flex-start;
   cursor: default;
 }
 
