@@ -36,12 +36,15 @@ RECORD_OF = 4
 
 _FILLER = frozenset(
     "s a an the my our his her their your is was are were be been am i we he she it its now again today tonight this that morning evening "
-    "afternoon night yesterday back to at of in on by up down only just about around roughly nearly almost currently still reading readings "
+    "afternoon night yesterday back to at of in on by up down only just about around roughly approx approximately circa nearly almost currently still reading readings "
     "me for from and so also well badly terribly poorly ok okay great got had have has did done do came come took take hit reached new latest "
     "measured recorded checked check all day after before not went".split()
 )
 #: Alone before an amount, these say money moved, not whose number it is ("Paid £90").
 _SPENT = frozenset("paid pay spent spend spending cost costs worth bought bill price total owe owes owed lent sold tip fee deposit".split())
+#: What can be under nought: anything else with a minus before it is a change.
+_HOLDS = frozenset("balance account bank overdraft overdrawn profit loss net worth position total".split())
+_MEASURED_COLD = frozenset("temperature freezer".split())
 #: A bare number after one of these is a name for a thing ("Year 4", "Room 12", "Order 42151").
 _COUNTER = frozenset(
     "year years week weeks day days month months chapter chapters page pages room number no version size sizes plot grade class unit lesson step part "
@@ -71,14 +74,14 @@ _ALONE = frozenset(("steps", "reps", "press ups", "push ups", "pull ups", "sit u
                     "units", "calories", "cigarettes", "coffees", "drinks", "feeds"))
 _EXACT = frozenset("to at by until till from before after of number no".split())
 
-_WORD = lazy_compile(r"(?<!\d)[^\W\d_]\w*(?:['’][^\W\d_]+)?")
+_WORD = lazy_compile(r"(?<![^\W_])[^\W\d_]\w*(?:['’][^\W\d_]+)?")
 _POSSESSIVE = lazy_compile(r"['’]s?$")
 _SENTENCES = lazy_compile(r"(?<=[.!?])\s+")
 _PARTS = lazy_compile(r",(?!\d{3}\b)\s*|;\s*|\s+[-–]\s+|\s*\(")
 _BULLET = lazy_compile(r"^\s*(?:#{1,6}\s+|[-*+•]\s+(?!\[)|[-*+]\s+\[[xX]\]\s+|\d{1,3}[.)]\s+)")
 _SKIPPED = lazy_compile(r"^\s*(?:[-*+]\s+\[ \]|\||>)")
 _PAIR = lazy_compile(r"(?<![\d/.])(\d{1,3})\s?(?:/|\bover\b)\s?(\d{1,3})(?![\d/]|\.\d)")
-_BARE = lazy_compile(r"(?<![\w.,:/£$€#+-])(\d{1,3}(?:,\d{3})+|\d{1,7})(\.\d+)?(\s?(?:°\s?[CF]\b|mmol/[lL]\b)|(?<=\d)[CF]\b)?(?![\w:/%+]|-\d|[.,]\d)")
+_BARE = lazy_compile(r"(?<![\w.,:/£$€#])(?<![^\s(:][+-])(\d{1,3}(?:,\d{3})+|\d{1,7})(\.\d+)?(\s?(?:°\s?[CF]\b|mmol/[lL]\b)|(?<=\d)[CF]\b)?(?![\w:/%+]|-\d|[.,]\d)")
 _FIGURES = lazy_compile(r"\d+(?:[.,]\d+)*")
 _SPACED = lazy_compile(r"\d\s+[^\W\d_]")
 _TYPED = lazy_compile(r"-?[£$€]?\d[\d.,:/ ]*\s?[^\W\d_]{0,8}(?:\s?\d{1,2}\s?[^\W\d_]{0,8})?%?")
@@ -227,6 +230,20 @@ def _tokens(text: str) -> tuple[list[str], str]:
     return meaning, " ".join(_POSSESSIVE.sub("", text[start:end]).replace(":", " ").split())
 
 
+def names(text: str, words: Iterable[str]) -> bool:
+    """Whether a note could hold a reading named by all of `words`, by their letters alone: no reading is missed,
+    and a note of prose costs a search and not a parse."""
+    low = text.lower()
+    return all(any(said in low for said in (w[:-1] if len(w) > 3 and w.endswith("s") else w, *_WRITTEN.get(w, ()))) for w in words)
+
+
+#: How else each word of a name is written: "blood" as "bp", "sleep" as "slept".
+_WRITTEN: dict[str, list[str]] = {}
+for _short, _full in _SYNONYM.items():
+    for _word in _full.split():
+        _WRITTEN.setdefault(_word, []).append(_short)
+
+
 def name_words(text: str) -> list[str]:
     """The words of a name in one spelling, a distance kept whole: "Ran 5k" is run and 5k, "BP" blood and pressure."""
     out: list[str] = []
@@ -252,8 +269,23 @@ def _spans(part: str) -> list[_Span]:
     taken = [(s.start, s.end) for s in out]
     for m in _BARE.finditer(part):
         if not any(m.start() < end and start < m.end() for start, end in taken):
-            out.append(_Span(m.start(), m.end(), "number", (float((m.group(1) + (m.group(2) or "")).replace(",", "")),), (m.group(3) or "").strip()))
-    return sorted(out, key=lambda s: s.start)
+            out.append(_Span(m.start(), m.end(), "number", (float((m.group(1) + (m.group(2) or "")).replace(",", "")),), _degrees(m.group(3) or "")))
+    return [_signed(s, part) for s in sorted(out, key=lambda s: s.start)]
+
+
+def _degrees(unit: str) -> str:
+    """One spelling for "18C", "18 °C" and "18° C"."""
+    return f"°{unit[-1]}" if unit[-1:] in ("C", "F") else unit.strip()
+
+
+def _signed(span: _Span, part: str) -> _Span:
+    """A figure with a sign written against it: a temperature or a balance below nought, and of anything else how far it
+    moved ("Weight -0.4kg"), which `_placed` keeps for nobody. "Weight-82kg" and "Weight - 82kg" are no signs."""
+    sign = part[span.start - 1:span.start]
+    if not sign or sign not in "-+" or part[span.start - 2:span.start - 1].strip(" (:"):
+        return span
+    below = sign == "-" and span.dimension in ("number", "money")
+    return replace(span, start=span.start - 1, values=tuple(-v for v in span.values) if below else span.values, dimension=span.dimension if below else "moved")
 
 
 def _with_measures(out: list[_Span], part: str) -> list[_Span]:
@@ -264,8 +296,7 @@ def _with_measures(out: list[_Span], part: str) -> list[_Span]:
         if beside and (more := _rest_of(before, dimension, value, unit)) is not None:
             before.end, before.values = measure.end, (before.values[0] + more,)
         else:
-            below = dimension == "money" and part[at - 1:at] in ("-", "−") and not part[:at - 1].strip()[-1:].isdigit()
-            out.append(_Span(at - below, measure.end, dimension, (-value if below else value,), unit))
+            out.append(_Span(at, measure.end, dimension, (value,), unit))
     for span in out:
         small, _ = _smaller(span.unit)
         if small and (rest := _REST.match(part, span.end)):
@@ -335,20 +366,35 @@ def _placed_pair(first: float, second: float, meaning: list[str]) -> str | None:
     return f"score/{int(second)}" if second in _OUT_OF and first <= second and _SCORED.intersection(meaning) else None
 
 
+def _is_a_value(span: _Span, meaning: list[str]) -> bool:
+    """Whether a figure is a state of this name: not how far it moved, what was spent, or the days until something."""
+    if span.dimension == "moved" or span.values[0] < 0 and not _goes_below(span, meaning):
+        return False
+    if span.dimension in ("number", "money"):
+        return not (meaning and _SPENT.issuperset(meaning))
+    #: "Dentist in 23 days" counts down, it is not kept.
+    return not (span.dimension == "time" and span.unit in recognise_units.UNITS and recognise_units.UNITS[span.unit][1] >= 86_400)
+
+
+def _goes_below(span: _Span, meaning: list[str]) -> bool:
+    """Whether a minus is part of this number's value: degrees, or what an account holds."""
+    if span.dimension == "money":
+        return bool(_HOLDS.intersection(meaning))
+    return span.unit.startswith("°") or bool(_MEASURED_COLD.intersection(meaning))
+
+
 def _placed(span: _Span, meaning: list[str], distance: str, noun: str) -> str | None:
     """The dimension a figure has beside this name, or None when the two do not go together."""
     if span.dimension == "pair":
         return _placed_pair(*span.values, meaning)
+    if not _is_a_value(span, meaning):
+        return None
     if span.unit == ":":
         return "time" if distance or _TIMED.intersection(meaning) else None
-    if span.dimension in ("number", "money") and meaning and _SPENT.issuperset(meaning):
-        return None
     if span.dimension == "number" and noun:
         return f"count:{noun}"
     if span.dimension in ("number", "money"):
         return f"{span.dimension}:{span.unit}" if span.unit else span.dimension
-    if span.dimension == "time" and span.unit in recognise_units.UNITS and recognise_units.UNITS[span.unit][1] >= 86_400:
-        return None  # "Dentist in 23 days" counts down, it is not kept
     return span.dimension
 
 
@@ -454,8 +500,8 @@ def _worth_reading(sentence: str) -> bool:
 def _in_sentence(sentence: str, shown: str, on: date | None) -> list[_Found]:
     if not _worth_reading(sentence):
         return []
-    phrases = recognise_windows.find(sentence)
-    text = _blank(sentence, phrases)
+    phrases = _days(sentence, on)
+    text = kept_numbers_words.one_value(_blank(sentence, phrases), phrases)
     out: list[_Found] = []
     carried, days = "", 0
     for start, end in _cuts(text, phrases):
@@ -474,6 +520,13 @@ def _in_sentence(sentence: str, shown: str, on: date | None) -> list[_Found]:
         if found is not None and back is not None:
             out.append(replace(found, back=back, words=" ".join(shown.split())[:160]))
     return out
+
+
+def _days(sentence: str, on: date | None) -> list[tuple[int, int, str]]:
+    """Every time a sentence names, in words and in figures, left to right."""
+    said = recognise_windows.find(sentence)
+    figures = recognise.days_in_figures(sentence, on) if on is not None else []
+    return sorted([*said, *(f for f in figures if not any(f[0] < end and start < f[1] for start, end, _ in said))]) if figures else said
 
 
 def _within(phrases: list[tuple[int, int, str]], start: int, end: int) -> list[tuple[int, int, str]]:
@@ -512,9 +565,10 @@ def forget(ids: Iterable[int]) -> None:
 def read(notes: list[dict]) -> list[Series]:
     """Every series in `notes` (`{"id", "content", "created_at"}`), the one written most first."""
     groups: dict[tuple, dict[str, list[tuple[_Found, dict]]]] = {}
+    order = recognise.date_order()
     for note in sorted(notes, key=lambda n: (n["created_at"], n["id"])):
         content, day = str(note.get("content") or ""), note["created_at"].date()
-        mark = hash((content, day))
+        mark = hash((content, day, order))
         before = _READ.get(note["id"])
         found = before[1] if before is not None and before[0] == mark else readings_in(content, day)
         _READ[note["id"]] = (mark, found)
@@ -569,7 +623,8 @@ def _adopt_bare(kinds: dict[str, list[tuple[_Found, dict]]]) -> None:
     size = recognise_units.UNITS[unit][1] if unit in recognise_units.UNITS else 1.0
     middle = median(f.values[0] for f, _ in rows)
     bare = kinds["number"]
-    if unit != ":" and all(middle * 0.4 <= f.values[0] * size <= middle * 2.5 for f, _ in bare):
+    low, high = sorted((middle * 0.4, middle * 2.5))
+    if unit != ":" and all(low <= f.values[0] * size <= high for f, _ in bare):
         rows += [(replace(f, values=(f.values[0] * size,), unit=""), note) for f, note in bare]
         del kinds["number"]
 

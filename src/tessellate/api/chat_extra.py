@@ -473,10 +473,10 @@ def topic_events(session: Session, question: str) -> list[dict] | None:
 
 def number_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
     """A number written down again and again, answered from its readings with its chart (`ai/kept_numbers_ask.py`), or None."""
-    from tessellate.ai import kept_numbers_ask, kept_numbers_store
+    from tessellate.ai import kept_numbers_store
 
     try:
-        got = kept_numbers_ask.answer(kept_numbers_store.series(session), question, now) if kept_numbers_ask.asks(question, now) else None
+        got = kept_numbers_store.answer(session, question, now)
     except Exception:  # noqa: BLE001  # the older readers answer
         log.exception("chat: the kept numbers reader failed")
         return None

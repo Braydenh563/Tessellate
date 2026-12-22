@@ -38,8 +38,9 @@ def _found(session: Session, key: str) -> Series:
 @router.get("")
 def kept_list(session: Session = Depends(get_session)) -> dict:
     """The numbers kept, the one written most first, and the ones put away."""
-    today, away = _today(), set(kept_numbers_store.hidden())
+    today = _today()
     every = kept_numbers_store.everything(session)
+    away = {s.key for s in every if kept_numbers_store.is_away(s.key)}
     return {"numbers": [kept_numbers_store.brief(s, today) for s in every if s.key not in away],
             "hidden": [{"key": s.key, "label": s.label} for s in every if s.key in away]}
 

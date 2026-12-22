@@ -123,6 +123,37 @@ def test_a_time_named_keeps_only_its_readings():
     assert "136/84" in got.text
 
 
+@pytest.mark.parametrize(("question", "start"), [
+    ("what was dad's lowest blood pressure this month", "The lowest **Dad BP** this month is 136/84, on Saturday 19 December, out of 3 readings."),
+    ("what was dad's highest blood pressure in december", "The highest **Dad BP** in December is 142/88, on Tuesday 1 December, out of 3 readings."),
+    ("average weight this month", "**Weight** this month averages 81.5kg over 2 readings: "),
+    ("how has the boiler pressure changed this month", "**Boiler pressure** this month went from 0.9 on Thursday 3 December to 0.7 today. Those are the highest and lowest of 3 readings."),
+    ("what was my weight in november", "**Weight** is written down once in November: 82.4kg, on Thursday 26 November."),
+    ("lowest weight in november", "**Weight** is written down once in November: 82.4kg, on Thursday 26 November."),
+    ("how did I sleep yesterday", "**Sleep** was 5 hours yesterday."),
+])
+def test_the_stretch_asked_about_is_named(question, start):
+    assert text(question).startswith(start), text(question)
+
+
+@pytest.mark.parametrize("question", [
+    # What a thing is, not what it was.
+    "what is blood pressure", "what's blood pressure?", "What is boiler pressure", "what is sleep", "what is a blood pressure", "what's BP",
+    # What the notes say of it.
+    "what did I write about weight", "what have I noted about my sleep", "what have I written about dad's blood pressure", "tell me about my weight", "what did I say about sleep",
+    "what have I logged for weight", "anything about the boiler pressure", "show me notes about the boiler pressure",
+    # A sum, and other people's questions.
+    "how far did I run 5k", "who is Sam", "where is the boiler pressure", "what is the capital of France",
+])
+def test_what_a_thing_is_and_what_was_written_of_it_stay_with_the_notes(question):
+    assert ask(question) is None
+
+
+@pytest.mark.parametrize("question", ["what about dad's blood pressure", "what is dads blood pressure", "what is my weight", "what's the boiler pressure", "how is the boiler pressure", "what is blood pressure now"])
+def test_whose_it_is_or_when_makes_it_the_number_kept(question):
+    assert ask(question) is not None
+
+
 @pytest.mark.parametrize("question", [
     "what is a normal blood pressure",
     "is dad's blood pressure too high",

@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from tessellate.ai import kept_numbers, kept_numbers_store
+from tessellate.core import text_memo
 from tessellate.core.database import Entry
 from tests._clock import pin_clock
 from tests.test_chat_quiz_route_l283 import _chat
@@ -116,6 +117,43 @@ def test_a_number_put_away_is_gone_everywhere_and_comes_back(book):
     assert "**Dad BP** was" not in _chat(book, "what is dad's blood pressure")["text"]
     book.put("/kept-numbers/away", json={"key": key, "away": False})
     assert "Dad BP" in _labels(book)
+
+
+def test_a_number_put_away_leaves_no_name_behind(book, app_state):
+    book.put("/kept-numbers/away", json={"key": _key(book, "Dad BP"), "away": True})
+    kept = kept_numbers_store.hidden()
+    assert len(kept) == 1 and not any(word in kept[0] for word in ("blood", "pressure", "dad", "|"))
+
+
+@pytest.fixture
+def unread(monkeypatch):
+    """Nothing read yet in a notebook too large to read while a page waits; the notes read are counted."""
+    monkeypatch.setattr(kept_numbers_store, "AT_HAND", 3)
+    behind, read = [], []
+    monkeypatch.setattr(kept_numbers_store.jobs, "enqueue", lambda *a, **k: behind.append(k.get("dedupe_key")))
+    whole = kept_numbers.readings_in
+    monkeypatch.setattr(kept_numbers, "readings_in", lambda content, *a: read.append(content) or whole(content, *a))
+    text_memo.forget()
+    return behind, read
+
+
+def test_a_question_about_no_number_reads_no_note(book, unread):
+    behind, read = unread
+    for question in ("who is Sam", "what is the capital of France", "where is my passport", "what is the wifi password"):
+        _chat(book, question)
+    assert (behind, read) == ([], [])
+
+
+def test_a_cold_notebook_answers_from_the_notes_that_name_the_number(book, unread):
+    behind, read = unread
+    assert _chat(book, "what is dad's blood pressure")["text"].startswith("**Dad BP** was 139/86 on ")
+    assert len(read) == 3 and all("BP" in line for line in read) and behind == ["numbers-warm"]
+
+
+def test_a_number_in_too_many_unread_notes_is_left_to_the_older_readers(book, unread):
+    behind, read = unread
+    assert "**Boiler pressure** was" not in _chat(book, "what is the boiler pressure")["text"]
+    assert (read, behind) == ([], ["numbers-warm"])
 
 
 def test_a_notes_connections_name_the_numbers_it_holds(book, session):

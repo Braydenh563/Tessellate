@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, datetime
 
-from tessellate.ai import kept_numbers, realise, recognise_windows
+from tessellate.ai import kept_numbers, kept_numbers_words, realise, recognise_windows
 from tessellate.ai.kept_numbers import Reading, Series
 from tessellate.core.lazyre import lazy_compile
 
@@ -41,6 +41,18 @@ _HOW_TO = lazy_compile(
     r"graph|chart|plot|draw|list|find|add|tell|know|work|run|swim|ride|make|use)\b", 2)
 #: "what did I read", "have you read": the name is what was done, not a number.
 _DONE = lazy_compile(r"\b(?:did|do|does|have|has|had)\s+(?:i|you|we|he|she|they)\s+(?:(?:ever|just|already|even)\s+)?([^\W\d_]+)", 2)
+#: What the notes say of a thing, not its number: "what did I write about weight", "anything about my sleep".
+_NOTED = lazy_compile(
+    r"(?<!^what )(?<!^how )\babout\b"
+    r"|\bwhat(?:['’]?ve|\s+have|\s+did|\s+do|\s+had)?\s+(?:i|we)\s+(?:(?:ever|already|just|last)\s+)?(?:writ|wrote|not[ei]|say|said|log|jot|record|put|ke[ep])", 2)
+#: How far a verb went is a sum over the notes (`composer_sum`), not one reading.
+_SUM = lazy_compile(r"\bhow\s+far\s+(?:did|do|does|have|has|had)\b", 2)
+#: "what is blood pressure" asks what the thing is. "the", "my", "Dad's" or "now" makes it the number kept.
+_WHAT_IS = lazy_compile(r"^\W*what(?:['’]?s|\s+is|\s+are)\s+(?:an?\s+)?(?!an?\b)", 2)
+_KEPT_ONE = frozenset("my mine our the his her their its this these now latest current currently today last recent".split())
+_WHOSE = lazy_compile(r"[^\W\d_]['’]s?\s|\b[^\W\d_]{3,}(?<!s)s\s+\w", 2)
+#: Words that ask for something no reading says.
+_ELSEWHERE = kept_numbers_words.ADVICE | frozenset("who whose where why".split())
 _MINE = lazy_compile(r"\b(?:my|mine|i|me)\b", 2)
 _HOW_MANY = lazy_compile(r"\bhow\s+many\b", 2)
 _POSSESSIVE = lazy_compile(r"['’]s?$")
@@ -72,20 +84,31 @@ class _Asked:
     window: tuple[date, date, str] | None
 
 
+def _elsewhere(text: str, form: str, topic: frozenset[str], window: tuple | None) -> bool:
+    """Whether the words are for another reader: what a thing is, a word no reading answers, or what was done."""
+    if _ELSEWHERE.intersection(topic) or form == "now" and window is None and _what_it_is(text):
+        return True
+    done = None if "how" in text.lower() else _DONE.search(text)
+    return bool(done) and topic == frozenset(kept_numbers.name_words(done.group(1))) and topic != {"weight"}
+
+
 def _asked(question: str, today: date) -> _Asked | None:
     """What a question asks for and the words left for the name, or None when it asks nothing this module answers."""
     text = " ".join((question or "").split())
-    if not text or len(text) > 160 or _HOW_TO.search(text):
+    if not text or len(text) > 160 or any(asked.search(text) for asked in (_HOW_TO, _NOTED, _SUM)):
         return None
     timed = _timed(text, today)
     if timed is None:
         return None
     window, text = timed
     form, topic = _read(text)
-    done = None if "how" in text.lower() else _DONE.search(text)
-    if done and topic == frozenset(kept_numbers.name_words(done.group(1))) and topic != {"weight"}:
-        return None
-    return _Asked(form, topic, window) if form and topic else None
+    return _Asked(form, topic, window) if form and topic and not _elsewhere(text, form, topic, window) else None
+
+
+def _what_it_is(text: str) -> bool:
+    said = _WHAT_IS.match(text)
+    rest = text[said.end():] if said else ""
+    return bool(said) and not _KEPT_ONE.intersection(rest.lower().replace("?", " ").split()) and not _WHOSE.search(rest)
 
 
 def _read(text: str) -> tuple[str, frozenset[str]]:
@@ -159,7 +182,9 @@ def _linked(said: str, reading: Reading) -> str:
     return f"[{said}](#/notes/{reading.note_id})"
 
 
-def _readings(readings: list[Reading], today: date) -> str:
+def _readings(readings: list[Reading], today: date, stretch: str = "") -> str:
+    if stretch:  # its days are named already
+        return f"{len(readings)} readings"
     return f"{len(readings)} readings since {realise.say_day(readings[0].at.date(), today, weekday=False)}"
 
 
@@ -184,16 +209,17 @@ def _now(series: Series, today: date) -> str:
     return f"**{series.label}** was {series.shown(latest)} {day_words(latest, today)}. {summary(series, today)}"
 
 
-def _change(series: Series, today: date) -> str:
+def _change(series: Series, today: date, stretch: str) -> str:
     first, latest = series.readings[0], series.readings[-1]
     if first.values == latest.values:
-        lead = f"**{series.label}** was {series.shown(latest)} {day_words(latest, today)}, the same as {day_words(first, today)}."
+        lead = f"**{series.label}**{stretch} was {series.shown(latest)} {day_words(latest, today)}, the same as {day_words(first, today)}."
     else:
-        lead = f"**{series.label}** went from {series.shown(first)} {day_words(first, today)} to {series.shown(latest)} {day_words(latest, today)}."
+        lead = f"**{series.label}**{stretch} went from {series.shown(first)} {day_words(first, today)} to {series.shown(latest)} {day_words(latest, today)}."
     found, words = kept_numbers.facts(series), kept_numbers.ends(series)
     if {found["low"].values, found["high"].values} == {first.values, latest.values}:
-        return f"{lead} Those are the {words[0]} and {words[1]} of {_readings(series.readings, today)}."
-    return f"{lead} {summary(series, today)}"
+        in_turn = words if found["low"].values == first.values else words[::-1]
+        return f"{lead} Those are the {in_turn[0]} and {in_turn[1]} of {_readings(series.readings, today, stretch)}."
+    return f"{lead} {_readings(series.readings, today, stretch)}: {_ends(series, today)}."
 
 
 def _list(series: Series, today: date, window: tuple | None) -> str:
@@ -203,19 +229,19 @@ def _list(series: Series, today: date, window: tuple | None) -> str:
     return "\n".join([f"**{series.label}**{asked}:", "", *realise.capped(rows, LISTED)])
 
 
-def _end(series: Series, form: str, today: date) -> str:
+def _end(series: Series, form: str, today: date, stretch: str) -> str:
     found, words = kept_numbers.facts(series), kept_numbers.ends(series)
     if form == "best":  # only where the best is the number's own end: a time run against the clock, a weight lifted
         form = "low" if words[0] == "fastest" else "high"
     reading, word = (found["low"], words[0]) if form == "low" else (found["high"], words[1])
     whose = "Your" if series.ordinary[-1][0].isdigit() or words[0] == "fastest" else "The"
     when = day_words(reading, today)
-    return f"{whose} {word} **{series.label}** is {series.shown(reading)}, {when}, out of {_readings(series.readings, today)}."
+    return f"{whose} {word} **{series.label}**{stretch} is {series.shown(reading)}, {when}, out of {_readings(series.readings, today, stretch)}."
 
 
-def _average(series: Series, today: date) -> str:
+def _average(series: Series, today: date, stretch: str) -> str:
     values = tuple(sum(v) / len(v) for v in zip(*(r.values for r in series.readings), strict=True))
-    return f"**{series.label}** averages {series.say(values)} over {_readings(series.readings, today)}: {_ends(series, today)}."
+    return f"**{series.label}**{stretch} averages {series.say(values)} over {_readings(series.readings, today, stretch)}: {_ends(series, today)}."
 
 
 _SLOWER = frozenset(("slowest",))
@@ -252,9 +278,10 @@ def chart(series: Series, *, source: str = "") -> dict | None:
             "tick": "clock" if series.clocked() else "", "series": series.key, "source": source or f"from {len({r.note_id for r in rows})} notes"}
 
 
-def asks(question: str, now: datetime) -> bool:
-    """Whether a question could be about a number at all: read before the notes are."""
-    return _asked(question, now.date()) is not None
+def topic(question: str, now: datetime) -> frozenset[str]:
+    """The words of the name a question asks after, none when it asks after no number: read before the notes are."""
+    asked = _asked(question, now.date())
+    return asked.topic if asked else frozenset()
 
 
 def answer(kept: list[Series], question: str, now: datetime) -> Answer | None:
@@ -306,16 +333,20 @@ def _each_note(readings: list[Reading]) -> list[Reading]:
 
 
 def _say(series: Series, form: str, today: date, window: tuple | None) -> str:
+    #: The stretch asked about, so a lowest or an average of a month never reads as the lowest of all.
+    stretch = f" {_for(window[2])}" if window else ""
     if form == "one":
         only = series.readings[-1]
+        if window and window[0] != window[1]:
+            return f"**{series.label}** is written down once{stretch}: {series.shown(only)}, {day_words(only, today)}."
         return f"**{series.label}** was {series.shown(only)} {day_words(only, today)}."
     if form == "none":
         latest = series.readings[-1]
-        return f"No **{series.label}** is written down {_for(window[2])}. The latest was {series.shown(latest)} {day_words(latest, today)}."
+        return f"No **{series.label}** is written down{stretch}. The latest was {series.shown(latest)} {day_words(latest, today)}."
     if form == "now":
         return _now(series, today)
     if form == "list":
         return _list(series, today, window)
     if form == "average":
-        return _average(series, today)
-    return _change(series, today) if form in ("change", "chart") else _end(series, form, today)
+        return _average(series, today, stretch)
+    return _change(series, today, stretch) if form in ("change", "chart") else _end(series, form, today, stretch)
