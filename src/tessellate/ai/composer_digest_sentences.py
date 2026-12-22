@@ -1226,12 +1226,16 @@ _WHEN_ASK: ContextVar[bool] = ContextVar("composer_when_ask", default=False)
 _PART_ASK = lazy_compile(r"\bthe [a-z'-]+ (?:for|of|on) ", re.I)
 
 
+_ASKED_VERB = lazy_compile(r"\bwhat does (?!i\b)[^?]+? (?:cover|want)\b", re.I)
+
+
 def asked_part(held: list[Fact], about: set[str], subject: set[str], asked: str | None = None) -> list[Fact]:
     """A note named by one subject word and asked for another ("the flights" of the Japan trip note):
     the sentences that hold the other word, never the whole trip (L-chat-637). A word that shares its first four
     letters with one of the note's own ("cellular" of the Cell respiration note) names the note, not a part of it."""
     #: Only a part asked as one: "my dentist appointment" and "Mum birthday" name the note whole (W8B, R3-25).
-    if asked is not None and not _PART_ASK.search(asked):
+    #: "What does the mid sem cover" asks one part too: the sentence that says the verb (L-chat-1906).
+    if asked is not None and not (_PART_ASK.search(asked) or _ASKED_VERB.search(asked)):
         return held
     other = [st for st in subject if not composer._holds(st, about) and not any(len(st) >= 4 and w[:4] == st[:4] for w in about)]
     if not other or len(other) == len(subject):
