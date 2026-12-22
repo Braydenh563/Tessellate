@@ -19605,6 +19605,19 @@ input[type="color"].wb-mixed {
   }
 }
 
+/* A finger's height round a bookmark's name, over the facts under it, which are not controls. */
+@media (pointer: coarse) {
+  .bookmark-main > .bookmark-title {
+    position: relative;
+    margin-block: calc((1.4em - var(--target-min)) / 2);
+    padding-block: calc((var(--target-min) - 1.4em) / 2);
+  }
+
+  .contents-heading {
+    min-block-size: var(--target-min);
+  }
+}
+
 /* A bookmark's facts are one line cut at its end, not five pieces each cut to two letters. */
 .bookmark-main > .bookmark-meta {
   display: block;

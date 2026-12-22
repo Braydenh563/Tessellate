@@ -35,8 +35,8 @@
 .recording-row > button.recording-play {
   grid-column: 1;
   grid-row: 1 / 3;
-  inline-size: var(--control-h-touch);
-  block-size: var(--control-h-touch);
+  inline-size: max(var(--control-h-touch), var(--target-min));
+  block-size: max(var(--control-h-touch), var(--target-min));
   padding: 0;
   border-radius: var(--radius-md);
   --button-ground: var(--accent-soft);
