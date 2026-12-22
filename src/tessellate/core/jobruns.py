@@ -98,12 +98,10 @@ WATCH_ONLY_KINDS: dict[str, str] = {
     "filing-late": "Late filing answer",
 }
 
-#: **The lane a kind of work is in** (audit 1031 HR4, SH3, AR6). "user" is work a
-#: person asked for and watches where they started it: an answer or a draft
-#: streaming, a transcription, and the model calls the app makes for those
-#: (`ai-call`, `model-info`). Everything else is "background". The server says
-#: it on every running and finished row so the panel, the Tasks history fold and
-#: the bell read one field and keep no list of their own.
+#: **The lane a kind of work is in** (audit 1031 HR4, SH3, AR6). "user" is work a person
+#: asked for and watches where they started it (a streaming answer, a transcription, the
+#: model calls made for those); everything else is "background". The server says it on
+#: every row, so the panel, the Tasks history fold and the bell keep no list of their own.
 USER_KINDS = frozenset({"generation", "ai-call", "model-info", "transcription", "ocr", "run", "code-run"})
 
 
@@ -125,10 +123,8 @@ def _clip(text: object) -> str:
 def failure_reason(exc: BaseException) -> str:
     """The short worded reason an exception leaves on the last-run line.
 
-    An `OSError`'s `str()` is "[Errno 28] No space left on device: '/home/x/
-    backups/memorymap-...db'": the person's own path and an errno, on a line
-    meant for a sentence. Its `strerror` is the sentence ("No space left on
-    device"), so that is what is kept; the full text stays in the log.
+    An `OSError`'s `str()` carries an errno and the person's own path; its
+    `strerror` is the sentence, so that is kept. The full text stays in the log.
     """
     if isinstance(exc, OSError) and exc.strerror:
         return str(exc.strerror)
@@ -449,6 +445,11 @@ class Run:
             "steps": steps,
         }
 
+    def backdate(self, ms: float) -> None:
+        """This run began `ms` before the object did: it was only seen late."""
+        back = ms / 1000
+        self.started_at, self._t0, self._started_epoch = clock.utc() - timedelta(seconds=back), time.monotonic() - back, time.time() - back
+
     def skip(self) -> None:
         """This was not a run after all (the switch is off, nothing was due):
         put the row back as it was. The start was written first so a running
@@ -690,8 +691,7 @@ def note_finished(
     """
     run = Run(kind, _database(db), ledger=False)
     if isinstance(duration_ms, (int, float)) and duration_ms >= 0:
-        run.started_at = clock.utc() - timedelta(milliseconds=duration_ms)
-        run._t0 = time.monotonic() - duration_ms / 1000
+        run.backdate(duration_ms)
     if outcome == "failed":
         run.fail(detail or "Failed.")
     elif outcome == "cancelled":

@@ -4,6 +4,9 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Code: with Ruff installed, Format lays out a Python file or selected lines (it only trimmed line ends); without it, the message offers the package.
+- Code on a phone: the "Python runner" notice in the status bar is whole; the line count steps aside for it.
+- Code run: a run stopped by its time limit says the limit you set and how long it ran, and Activity's tab counts are right from every tab ("Running 0" sat beside "1 running").
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
 - Settings on a phone: Expand all and Pop out sit on their own line above the jump row, which was painting over them, and Privacy's two links are a full finger high.

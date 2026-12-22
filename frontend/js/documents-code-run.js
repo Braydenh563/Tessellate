@@ -305,7 +305,7 @@ function docRunJobArm(id, prepared) {
   run.jobWait = setTimeout(async () => {
     if (!live()) return;
     const label = `Running ${currentDoc?.title || "a code document"}`.slice(0, 120);
-    const body = await docRunJobCall("/documents/run-jobs", { method: "POST", body: JSON.stringify({ label }) });
+    const body = await docRunJobCall("/documents/run-jobs", { method: "POST", body: JSON.stringify({ label, ran_ms: DOC_RUN_JOB_AFTER_MS }) });
     if (!body?.id) return;
     if (!live()) {
       docRunJobCall(`/documents/run-jobs/${encodeURIComponent(body.id)}`, { method: "DELETE" });
@@ -328,7 +328,8 @@ function docRunJobEnd(run, outcome = "") {
   clearInterval(run.jobBeat);
   const job = run.job;
   run.job = null;
-  if (job) docRunJobCall(`/documents/run-jobs/${encodeURIComponent(job)}${outcome ? `?outcome=${outcome}` : ""}`, { method: "DELETE" });
+  const limit = outcome === "timeout" ? `&limit=${DOC_RUN_TIMEOUT_MS / 1000}` : "";
+  if (job) docRunJobCall(`/documents/run-jobs/${encodeURIComponent(job)}${outcome ? `?outcome=${outcome}${limit}` : ""}`, { method: "DELETE" });
 }
 
 function docRunClear() {
@@ -586,13 +587,13 @@ function docRunClose() {
   docCmView?.focus();
 }
 
-//: The ten seconds, from now, for run `id`.
+//: The time limit, from now, for run `id`.
 function docRunArmTimeout(id) {
   if (!docRun) return;
   clearTimeout(docRun.timer);
   docRun.timer = setTimeout(() => {
     if (docRun && docRun.id === id && docRun.running) {
-      docRunStop("Stopped after 10 seconds: the script was still running.", "timeout");
+      docRunStop(`Stopped after ${DOC_RUN_TIMEOUT_MS / 1000} seconds: the script was still running.`, "timeout");
     }
   }, DOC_RUN_TIMEOUT_MS);
 }

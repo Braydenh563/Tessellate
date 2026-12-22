@@ -364,3 +364,33 @@ def test_a_run_stopped_by_the_timeout_is_recorded_as_stopped_not_completed(clien
     plain = client.post("/documents/run-jobs", json={"label": "Running ok.js"}).json()["id"]
     client.delete(f"/documents/run-jobs/{plain}")
     assert next(r for r in jobruns.finished() if r["title"] == "Running ok.js")["outcome"] == "completed"
+
+
+def test_a_timeout_says_the_limit_that_ran_and_the_whole_time_it_ran(client):
+    """Activity read "Stopped after 8.0 s" over "Stopped after 10 seconds": the row is
+    listed 2 s into a run and counted from there, and the limit (2 to 120 s) was not sent."""
+    from tessellate.core import activity, jobruns
+
+    activity.clear()
+    jobruns.clear_finished()
+    job = client.post("/documents/run-jobs", json={"label": "Running slow.js", "ran_ms": 2000}).json()["id"]
+    client.delete(f"/documents/run-jobs/{job}?outcome=timeout&limit=30")
+    row = next(r for r in jobruns.finished() if r["title"] == "Running slow.js")
+    assert row["detail"] == "Stopped after 30 seconds: the run was still going."
+    assert row["duration_ms"] >= 2000
+    assert row["ended"] - row["started"] >= 2
+
+
+def test_every_timeout_line_says_the_set_limit():
+    source = _js("documents-code-run.js")
+    assert "after 10 seconds" not in source
+    assert "ran_ms: DOC_RUN_JOB_AFTER_MS" in source and "&limit=${DOC_RUN_TIMEOUT_MS / 1000}" in source
+
+
+def test_activitys_tab_counts_are_read_whatever_tab_is_open():
+    """"Running 0" sat beside "1 running": each count was painted only once its own tab was opened."""
+    source = _js("activity-panel.js")
+    body = source[source.index("function setActivityTab") : source.index("window.setActivityTab")]
+    assert re.search(r"\n *renderActivity\(\);\n *renderActivityHistory\(\);\n", body)
+    shown = source[source.index("function activityPanelShown") : source.index("function activityModelLine")]
+    assert "activity-running" not in shown
