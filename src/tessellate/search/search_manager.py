@@ -212,7 +212,7 @@ def keyword_search(session: Session, query: str, limit: int = 10, related: bool 
     phrase = " ".join(phrase_terms)
 
     def sort_key(entry: Entry) -> tuple[int, int, int, float, int]:
-        has_phrase = phrase in re.sub(r"\W+", " ", (entry.content or "").lower())
+        has_phrase = phrase in title_rank.flat(entry.content or "")
         #: The title that is the words typed, then the ones that start with them, lead (L-general-127).
         opening = title_rank.opening(entry.content)
         #: By the subject too, not only the whole question: "what do I know about mossy" ranks the note titled Mossy first (L-chat-318).

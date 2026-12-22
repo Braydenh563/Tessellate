@@ -185,7 +185,7 @@ function dashLayout() {
   // layout still works.
   const legacyWide = Object.keys(saved.sizes || {}).filter((n) => saved.sizes[n] === "wide");
   return {
-    order: order.filter((n) => DASH_WIDGETS[n]),
+    order: dashLayout.home ? dashLayout.home.order(order.filter((n) => DASH_WIDGETS[n])) : order.filter((n) => DASH_WIDGETS[n]),
     hidden,
     //: `narrow` is what someone set back to one column. Without it, Narrow on
     //: the heatmap (the only default wide widget) saved an empty `wide`, which
@@ -195,6 +195,7 @@ function dashLayout() {
       : (legacyWide.length ? legacyWide : DASH_DEFAULT_WIDE.filter((n) => DASH_WIDGETS[n])))
       .filter((n) => !(saved.narrow || []).includes(n)),
     narrow: [...(saved.narrow || [])],
+    locked: [...(saved.locked || [])],
     columns: { ...saved.columns },
   };
 }
@@ -202,6 +203,7 @@ function dashLayout() {
 async function saveDashLayout(layout) {
   const before = prefsCache?.dashboard_layout || { order: [], hidden: [], wide: [], sizes: {} };
   const was = prefsCache;
+  dashLayout.home?.saved();
   prefsCache = await apiJson("/preferences", {
     method: "PUT",
     noHistory: true,

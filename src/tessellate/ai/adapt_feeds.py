@@ -7,18 +7,14 @@ The stores only get kinds, category and tag names and clock readings, never note
 
 from __future__ import annotations
 
-import logging
 import re
 from datetime import datetime
 from pathlib import Path
-from typing import Any
 
 from tessellate.ai import adapt, adapt_pacing
 from tessellate.ai import adapt_store as store
 from tessellate.core import deps
 from tessellate.core.config import user_now
-
-log = logging.getLogger("tessellate.adapt")
 
 #: A correction kind's prefix -> what it says about that kind of suggestion.
 _DECISIONS = {"accept_": "accept", "confirm_": "accept", "dismiss_": "dismiss"}
@@ -32,14 +28,6 @@ def _now() -> datetime:
     return user_now(deps.get_config())
 
 
-def _safe(call, *args: Any) -> Any:  # noqa: ANN001
-    try:
-        return call(*args)
-    except Exception:  # noqa: BLE001  # learning never fails the action that fed it
-        log.debug("adapt feed %s failed", getattr(call, "__name__", call), exc_info=True)
-        return None
-
-
 def _decided(correction_kind: str, subject: dict) -> tuple[str, str] | None:
     """(kind, action) an accept, confirm or dismiss correction says; None for any other.
     "Done" on a plan is not a no to the suggestion."""
@@ -51,60 +39,56 @@ def _decided(correction_kind: str, subject: dict) -> tuple[str, str] | None:
     return None
 
 
-def decision(correction_kind: str, subject: dict) -> None:
-    """A correction that accepts or dismisses a suggestion paces its kind."""
+def decision(correction_kind: str, subject: dict, ref: int) -> None:
+    """A correction that accepts or dismisses a suggestion paces its kind. `ref` is the correction's id."""
     said = _decided(correction_kind, subject)
     if said:
-        _safe(lambda: adapt_pacing.record(_dir(), *said, _now()))
+        adapt.quiet(lambda: adapt_pacing.record(_dir(), *said, _now(), ref=ref))
 
 
-def undone(correction_kind: str, subject: dict) -> None:
-    """That correction was undone: take its pacing event back."""
+def undone(correction_kind: str, subject: dict, ref: int) -> None:
+    """That correction was undone: take back its own pacing event, and no other (a private one left none)."""
     said = _decided(correction_kind, subject)
     if said:
-        _safe(lambda: adapt_pacing.forget(_dir(), *said))
+        adapt.quiet(lambda: adapt_pacing.forget(_dir(), *said, ref=ref))
 
 
 def tags(taken: int, dismissed: int, restored: int, private: bool = False) -> None:
-    """A note's suggested tags were answered; a restored one takes its dismissal back."""
-    for _ in range(taken):
-        _safe(lambda: adapt_pacing.record(_dir(), "tag", "accept", _now(), private))
-    for _ in range(dismissed):
-        _safe(lambda: adapt_pacing.record(_dir(), "tag", "dismiss", _now(), private))
+    """A note's suggested tags were answered; a restored one takes its dismissal back. A private note's
+    answers taught nothing, so a restore there takes nothing back either."""
+    if private:
+        return
+    for action, times in (("accept", taken), ("dismiss", dismissed)):
+        for _ in range(times):
+            adapt.quiet(lambda: adapt_pacing.record(_dir(), "tag", action, _now()))
     for _ in range(restored):
-        _safe(lambda: adapt_pacing.forget(_dir(), "tag", "dismiss"))
+        adapt.quiet(lambda: adapt_pacing.forget(_dir(), "tag", "dismiss"))
 
 
-def pace(kind: str, action: str) -> bool:
-    """The person pressed "More of this" or "Less of this" on a suggestion."""
-    return bool(_safe(lambda: adapt_pacing.record(_dir(), kind, action, _now())))
+def pace(kind: str, action: str) -> str | None:
+    """The person pressed "More of this" or "Less of this" on a suggestion: the token that takes this press back,
+    or None when it taught nothing (Adapt to me is off)."""
+    kept: list[bool] = []
+
+    def press() -> None:
+        kept.append(adapt_pacing.record(_dir(), kind, action, _now()))
+
+    undo = adapt.quiet(lambda: store.undoable_file(_dir(), adapt_pacing.NAME, adapt_pacing.EMPTY, press))
+    return adapt.keep_undo(undo) if undo and kept[0] else None
 
 
 def limit(kind: str, most: int) -> int:
     """How many of `kind` to show at once: `most` at the learned pace (never under one)."""
-    rate = _safe(lambda: adapt_pacing.rate(_dir(), kind, _now()))
+    rate = adapt.quiet(lambda: adapt_pacing.rate(_dir(), kind, _now()))
     return most if rate is None else max(1, round(most * rate))
 
 
 def quiet() -> bool:
     """Is this a quiet hour? The unprompted surfaces offer nothing then."""
-    return bool(_safe(lambda: adapt_pacing.is_quiet(_dir(), _now())))
+    return bool(adapt.quiet(lambda: adapt_pacing.is_quiet(_dir(), _now())))
 
 
 # --- the registry ---------------------------------------------------------------------
-
-
-def _undo_of(name: str):  # noqa: ANN202
-    """A callable that puts one store's file back as it is now."""
-    before = store.read(_dir(), name, None)
-
-    def undo(_session) -> None:  # noqa: ANN001
-        if before is None:
-            store.wipe(_dir(), name)
-        else:
-            store.write(_dir(), name, before)
-
-    return undo
 
 
 def _rows(items: list[dict]) -> list[dict]:
@@ -112,20 +96,17 @@ def _rows(items: list[dict]) -> list[dict]:
 
 
 def _store_source(module, listed, remove, edit=None):  # noqa: ANN001, ANN202
+    def changed(change):  # noqa: ANN001, ANN202
+        return store.undoable_file(_dir(), module.NAME, module.EMPTY, change)
+
     def removed(_session, item_id: str):  # noqa: ANN001, ANN202
-        undo = _undo_of(module.NAME)
-        remove(item_id)
-        return undo
+        return changed(lambda: remove(item_id))
 
     def reset(_session):  # noqa: ANN001, ANN202
-        count, undo = len(listed()), _undo_of(module.NAME)
-        module.reset(_dir())
-        return count, undo
+        return len(listed()), changed(lambda: module.reset(_dir()))
 
     def edited(_session, item_id: str, text: str):  # noqa: ANN001, ANN202
-        undo = _undo_of(module.NAME)
-        edit(item_id, text.strip())
-        return undo
+        return changed(lambda: edit(item_id, text.strip()))
 
     return {"list": lambda _session: _rows(listed()), "remove": removed, "reset": reset, "edit": edited if edit else None}
 

@@ -22,7 +22,7 @@ from tessellate.core.database import Conversation, like_escape, utcnow
 from tessellate.repo import conversations as conversations_repo
 from tessellate.repo import uploads as uploads_repo
 from tessellate.core.deps import get_session
-from tessellate.ai import consent_store
+from tessellate.ai import consent_store, forms
 from tessellate.api.schemas import TurnFrame
 from tessellate.ai.grounding import composed_support, support as grounding_support
 from tessellate.entry.manager import log_action
@@ -314,6 +314,11 @@ def _saved_act_extras(kind: str, act: dict, card: dict) -> None:
             card[key] = [step for step in act[key] if isinstance(step, dict)]
     if act.get("done") is True:
         card["done"] = True
+    if act.get("form") is not None:
+        try:
+            card["form"] = forms.check(act["form"])
+        except forms.Refused:
+            card.pop("consent_id", None)  # reads as expired, nothing to press
 
 
 def _saved_acts(acts: list[dict]) -> list[dict]:
@@ -361,6 +366,8 @@ def _acts_field(turn: TurnBody) -> dict:
 
 def _hydrate_act(message: dict, slot: int, act: dict) -> None:
     act["state"] = _act_state(act)
+    if act["state"] in ("done", "cancelled", "undone"):
+        act.pop("form", None)  # answered: drawn as any act card
     act["act_slot"] = slot
     act["notice"] = {"expired": EXPIRED, "undone": "Undone.", "cancelled": "Cancelled: nothing was changed."}.get(act["state"], act.get("notice", ""))
     if act.get("type") == "offer" and isinstance(message.get("support"), dict):

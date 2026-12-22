@@ -499,7 +499,9 @@
     const last = s.fadeLast || 0;
     s.fadeLast = now;
     const ms = GC.s.gcTokens.fadeMs ?? GC_FADE_MS;
-    if (still || !ms || s.fadeSnap) {
+    //: **A dear map lands on its first frame** (L-graph-2601): past 20 ms of script a full frame, plus its
+    //: raster, a 180 ms fade was two long tasks that showed one step between (2,000 notes, 4x CPU).
+    if (still || !ms || s.fadeSnap || (s.drawCost > 20 && s.nodes?.length >= 1000)) {
       s.fadeSnap = false;
       s.hoverEase = 1;
       return 1;

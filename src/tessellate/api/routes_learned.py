@@ -511,5 +511,5 @@ def remove_correction(correction_id: int, session: Session = Depends(get_session
     said = dict(row.payload or {})
     audit_repo.delete(session, row)
     session.commit()
-    adapt_feeds.undone(str(said.get("kind") or ""), said.get("subject") or {})
+    adapt_feeds.undone(str(said.get("kind") or ""), said.get("subject") or {}, correction_id)
     return {"removed": correction_id}

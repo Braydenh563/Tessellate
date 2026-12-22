@@ -36,5 +36,13 @@ def test_the_unprompted_surfaces_say_they_are_unprompted():
         ("dashboard-activity.js", "/entries/tensions/known?limit=3&unprompted=1"),
         ("dashboard-focus.js", "/adapt/quiet"),
         ("notes-lazy.js", "adaptPace.quiet()"),
+        ("tidy.js", "body.quiet ? 0 :"),  # the Notes tab's "Sort them" offer
     ):
         assert url in _js(name), name
+
+
+def test_the_pace_menu_undoes_by_the_press_it_made():
+    """Source text: the Undo is wired in a browser file. The opposite press as Undo left both presses counted."""
+    helper = _js("dashboard-focus.js").split("const adaptPace = {")[1].split("Object.assign(window")[0]
+    assert "/adapt/undo/${token}" in helper
+    assert "inboxPaceMenu" not in _js("suggestions-inbox.js")  # one helper, not a second copy

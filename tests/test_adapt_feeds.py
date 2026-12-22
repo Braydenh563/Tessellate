@@ -31,7 +31,7 @@ def test_removing_a_learned_row_can_be_undone(client, session):
 def test_the_switch_stops_the_store(client, session):
     adapt.set_on(False)
     try:
-        assert adapt_feeds.pace("link", "less") is False
+        assert adapt_feeds.pace("link", "less") is None
     finally:
         adapt.set_on(True)
 
@@ -39,7 +39,7 @@ def test_the_switch_stops_the_store(client, session):
 def test_less_of_this_is_kept_and_shrinks_the_page(client, session):
     for _ in range(3):
         sent = client.post("/adapt/signal", json={"kind": "merge", "action": "less"})
-        assert sent.json() == {"kept": True}
+        assert sent.json()["kept"] is True
     assert adapt_feeds.limit("merge", 20) < 20 == adapt_feeds.limit("link_type", 20)
 
 
@@ -258,3 +258,20 @@ def test_undoing_a_dismissal_takes_its_pacing_back(client):
     assert _events("resurface") == ["dismiss"]
     client.delete(f"/learned/corrections/{made['id']}")
     assert _events("resurface") == []
+
+
+def test_undoing_a_private_dismissal_takes_no_other_event_back(client, session):
+    """A private note's dismissal taught nothing, so its Undo must leave the public one's event."""
+    public, private = _note(client, "Open thought about the garden"), _note(client, "Sealed thought about the garden")
+    session.get(Entry, private).is_private = True
+    session.commit()
+
+    def dismiss(entry_id):
+        said = {"kind": "dismiss_resurface", "subject": {"entry_id": entry_id}}
+        return client.post("/learned/corrections", json=said).json()["id"]
+
+    dismiss(public)
+    made = dismiss(private)
+    assert _events("resurface") == ["dismiss"]
+    client.delete(f"/learned/corrections/{made}")
+    assert _events("resurface") == ["dismiss"]

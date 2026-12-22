@@ -45,6 +45,11 @@
     let body = await apiJson("/tidy", { silent: true }).catch(() => null);
     if (!body) return;
     if (TIDY.state) tidyCounts(body);
+    //: The Notes tab's offer to sort the pile (tidy-shelves.js).
+    //: Kept too: this can answer before that file has run.
+    //: A quiet hour offers nothing (L-general-2321), so no count reaches the offer.
+    openTidySheet.unfiled = body.quiet ? 0 : body.reviews.find((r) => r.key === "uncategorised")?.count || 0;
+    openTidySheet.offer?.(openTidySheet.unfiled);
     //: No count in a quiet hour (L-general-2321); the sheet still lists everything.
     if (body.quiet) body = { ...body, total: 0 };
     const count = document.getElementById("notes-tidy-count");
@@ -85,6 +90,8 @@
   };
 
   async function openTidySheet(review = "") {
+    //: "Sort into categories" is its own sheet (tidy-shelves.js).
+    if (review === "shelves") return openTidySheet.shelves();
     if (TIDY.state) {
       if (review) tidyShow(review);
       return;
@@ -469,6 +476,14 @@
       }],
       "weak-links": ["ph:lightbulb Suggestions", "Links to add, decided one by one", () => openSuggestionsInbox("links")],
     };
+    //: Grouped before one by one: with no categories yet, no row here can
+    //: offer a move (tidy-shelves.js).
+    if (review.key === "uncategorised" && review.count > 1) {
+      state.tools.appendChild(smallButton("ph:folders Sort into categories", "See the categories these notes would make, before anything changes", () => {
+        state.close();
+        openTidySheet("shelves");
+      }));
+    }
     const door = doors[review.key];
     if (door) {
       const button = smallButton(door[0], door[1], door[2]);
@@ -744,4 +759,6 @@
   Object.assign(window, { openTidySheet });
   //: Read by scratchpad/ui-sweeps/tidyflows.js PART=691 and tidyflows.js PART=718; a property, not a name in the shared scope.
   openTidySheet.sweep = { TIDY, tidyBadge, tidyShow };
+  //: tidy-shelves.js redraws through this after filing or undoing.
+  openTidySheet.after = tidyAfterChange;
 })();

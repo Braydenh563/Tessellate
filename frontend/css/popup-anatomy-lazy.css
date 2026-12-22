@@ -22,17 +22,20 @@
 .popup-kinds > button > .pop-tab-glyph {
   font-size: 1.1em;
 }
-/* A row wider than a phone scrolls inside itself in a popup (the strip never
-   widens the page); in a Settings pane the jump row wraps instead, since
-   nothing in Settings scrolls sideways (`tests/test_settings_no_sideways.py`). */
+/* A row wider than a phone scrolls inside itself in a popup: the strip never widens the page. */
 .activity-tabs,
 .wb-template-kind,
 .note-picker-sources {
   overflow-x: auto;
   scrollbar-width: none;
 }
+/* A Settings pane's jump row (`paneTabsStrip`, settings-controls-panes.js): one
+   line at every width, so it can always stick, with the scroll row's fades and
+   arrows; a tab strip keeps its bar hidden (DESIGN.md, the scroll row's row). */
 .pane-tabs {
-  flex-wrap: wrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
 .popup-kinds > button {
   display: inline-flex;
@@ -186,4 +189,15 @@
 }
 .agent-monitor.card.glass {
   background-image: linear-gradient(180deg, color-mix(in srgb, var(--ink) 14%, transparent) 0%, color-mix(in srgb, var(--ink) 4%, transparent) 26%, transparent 55%), linear-gradient(var(--card), var(--card)), var(--page);
+}
+
+/* A form in a sheet opens at its own height: two thirds of the window cut a
+   seven-row form 20px short at 720 high and opened it with a scrollbar (the
+   owner, 2026-12-22). What is behind a form matters less than all its fields. */
+.sheet-card.inbox-card:has(> .space-dialog-actions) {
+  max-height: 92dvh;
+}
+.sheet-card.inbox-card > .space-dialog-actions {
+  flex: none;
+  margin-top: 0;
 }

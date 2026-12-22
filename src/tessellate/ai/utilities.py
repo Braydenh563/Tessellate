@@ -30,7 +30,7 @@ import re
 from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported; decision 43: a dated table, never fetched)
     current_rates,
 )
-from tessellate.core import cjk, clock
+from tessellate.core import cjk, clock, text_memo
 from tessellate.core.lazyre import lazy_compile
 import sys
 from datetime import date, datetime, timedelta, timezone
@@ -515,7 +515,7 @@ def kind_of(question: str) -> str | None:
 #: The day is part of the key too (a date question reads it).
 #: The web setting is part of the key: "search the web for ..." reads as a
 #: question about the app only while it is off, and the person can flip it.
-@functools.lru_cache(maxsize=128)
+@text_memo.lru(128)
 def _kind_of_cached(question: str, web: bool, today: date) -> str | None:
     return _kind_of(_heard(question))
 

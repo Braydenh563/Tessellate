@@ -1,0 +1,91 @@
+"""Answer defaults and reminder times in use (L-chat-2238): chat learns them, Adapt to me shows and undoes them."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
+from tessellate.ai import adapt, adapt_answers
+from tessellate.core import deps
+from tessellate.core.database import utcnow
+from tests.test_chat_directives import _ask, _asks
+
+UNDO = "Undo that default"
+
+
+def _dir():
+    return deps.get_config().data_dir
+
+
+def _three(client, words="shorter answers"):
+    return [_ask(client, words) for _ in range(3)][-1]
+
+
+def test_three_alike_asks_move_the_default_and_say_so_once(client):
+    for _ in range(2):
+        out = _ask(client, "shorter answers")
+        assert UNDO not in _asks(out)
+    out = _ask(client, "shorter answers")
+    assert "from now on" in out["text"] and UNDO in _asks(out)
+    assert adapt_answers.default_style(_dir()) == "shorter"
+    assert UNDO not in _asks(_ask(client, "shorter answers"))
+
+
+def test_undo_that_default(client):
+    _three(client, "more detail please")
+    assert adapt_answers.default_style(_dir()) == "longer"
+    out = _ask(client, UNDO)
+    assert adapt_answers.default_style(_dir()) is None and "normal" in out["text"]
+
+
+def test_the_learned_default_applies_to_a_new_chat_and_normal_length_clears_it(client):
+    from tessellate.ai import chat_directives as cd
+
+    _three(client)
+    assert "brief" in cd.begin("what did I plant", []).keys
+    assert "brief" not in cd.begin("what did I plant", [], private=True).keys
+    _ask(client, "normal length answers")
+    assert adapt_answers.default_style(_dir()) is None
+
+
+def test_private_and_switched_off_learn_nothing(client):
+    for _ in range(3):
+        _ask(client, "shorter answers", private=True)
+    assert adapt_answers.default_style(_dir()) is None
+    adapt.set_on(False)
+    _three(client)
+    adapt.set_on(True)
+    assert adapt_answers.default_style(_dir()) is None
+
+
+def test_adapt_page_lists_removes_and_undoes(client):
+    from tessellate.ai import chat_directives as cd
+
+    _three(client, "use plain words")
+    source = next(s for s in client.get("/adapt").json()["sources"] if s["id"] == "answers")
+    assert source["items"][0]["id"] == "style" and "plainer" in source["items"][0]["text"]
+    token = client.delete("/adapt/answers/style").json()["undo"]
+    assert "plain" not in cd.begin("hello there", []).keys
+    client.post(f"/adapt/undo/{token}")
+    assert "plain" in cd.begin("hello there", []).keys
+    got = client.post("/adapt/answers/reset").json()
+    assert got["changed"] == 1
+    assert adapt_answers.default_style(_dir()) is None
+
+
+def test_reminder_times_learned_from_done_and_snooze(client):
+    due = (utcnow() + timedelta(days=1)).isoformat()
+    made = [client.post("/reminders", json={"text": f"r{i}", "due_at": due}).json()["id"] for i in range(4)]
+    got = client.get("/adapt/reminder-hours").json()
+    assert got == {"hours": []}
+    hour = (utcnow() + timedelta(minutes=60)).hour
+    for rid in made[:3]:
+        done = client.post(f"/reminders/{rid}/complete?tz_offset_minutes=60")
+        assert done.status_code == 200
+    got = client.get("/adapt/reminder-hours").json()
+    assert got == {"hours": [hour]}
+    later = (utcnow() + timedelta(days=2)).isoformat()
+    body = {"due_at": later, "restore": True, "snoozed": True}
+    put = client.put(f"/reminders/{made[3]}?tz_offset_minutes=60", json=body)
+    assert put.status_code == 200
+    got = client.get("/adapt/reminder-hours").json()
+    assert got == {"hours": []}

@@ -195,6 +195,23 @@ def sealed_entry_ids(session: Session, ids: Iterable[int | None]) -> set[int]:
     return {i for i, private, space in rows if private or (space and space in spaces)}
 
 
+def about_private(session: Session, ids: Iterable[int | None]) -> bool:
+    """Whether any of these notes is private, or can't be seen from here (a locked private space hides its rows)."""
+    from tessellate.core.database import Entry
+
+    wanted = {int(i) for i in ids if i}
+    if not wanted:
+        return False
+    seen = set(session.scalars(select(Entry.id).where(Entry.id.in_(wanted))))
+    return seen != wanted or bool(sealed_entry_ids(session, wanted))
+
+
+def _notes_named(kind: str, subject: dict[str, Any]) -> list[int]:
+    """The notes a correction is about: `entry_id`, and the `a` and `b` of a link or a tension (a merge's are entities)."""
+    keys = ("entry_id",) if kind.endswith("_merge") else ("entry_id", "a", "b")
+    return [subject[k] for k in keys if isinstance(subject.get(k), int)]
+
+
 def unsealed_rows(session: Session, rows: list[AuditLog]) -> list[AuditLog]:
     """`rows` without the ones about a private note: the reader's rule for anything quoted in a prompt."""
     sealed = sealed_entry_ids(session, [row.entity_id for row in rows])
@@ -266,7 +283,8 @@ def record(
     session.flush()
     from tessellate.ai import adapt_feeds  # noqa: PLC0415  # it reaches config, which reaches this module
 
-    adapt_feeds.decision(kind, payload["subject"])
+    if not adapt.quiet(sealed_entry_ids, session, _notes_named(kind, subject), otherwise=True):
+        adapt_feeds.decision(kind, payload["subject"], row.id)
     return _as_correction(row)
 
 

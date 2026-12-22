@@ -496,6 +496,7 @@
     if (then) {
       state.active = { r: Math.max(0, then.r), c: Math.max(0, then.c) };
       focusCell(state.active.r, state.active.c);
+      if (then.added) nearestScrollParent.revealAdded(cellAt(state.active.r, state.active.c)?.closest("tr"));
     }
     //: toastAction, not toast: a plain toast drops its action, so the old Undo on Row deleted never showed.
     if (message) toastAction(message, "Undo", () => undoRedo(false));
@@ -620,7 +621,7 @@
     const actions = el("div", "dock-actions");
     const here = () => state.active;
     actions.append(
-      barButton("ph-rows-plus-bottom", "Add row", "Add a blank row below this one", () => structural(ops.addRow(state.model, here().r, true), { r: here().r + 1, c: here().c })),
+      barButton("ph-rows-plus-bottom", "Add row", "Add a blank row below this one", () => structural(ops.addRow(state.model, here().r, true), { r: here().r + 1, c: here().c, added: true })),
       barButton("ph-columns-plus-right", "Add column", "Add an empty column to the right of this one", () => structural(ops.addColumn(state.model, here().c + 1), { r: here().r, c: here().c + 1 })),
       barButton("ph-trash", "Delete row", "Delete this row (Undo brings it back)", () => structural(ops.deleteRow(state.model, here().r), { r: Math.min(here().r, state.model.rows.length - 2), c: here().c }, "Row deleted.")),
       barButton("ph-trash", "Delete column", "Delete this column (Undo brings it back)", () => structural(ops.deleteColumn(state.model, here().c), { r: here().r, c: Math.min(here().c, columns(state.model) - 2) }, "Column deleted.")),

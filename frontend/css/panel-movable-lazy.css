@@ -41,6 +41,10 @@
   .panel-movable-on:is([data-rim="nw"], [data-rim="se"]) {
     cursor: nwse-resize;
   }
+  /* Over the head's own strip of the edge the head's grab hand gives way to it. */
+  .panel-movable-on[data-rim]:not([data-rim=""]) .panel-drag-head {
+    cursor: inherit;
+  }
   /* user-select inherits, so setting it on the whole panel restyled every
      descendant at the press (measured 245ms against 90ms for the cursor at
      4x throttle on the 990-element companion viewer); the press already

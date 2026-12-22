@@ -54,9 +54,8 @@ def test_a_side_dock_moves_the_sidebar_beside_it_not_under_it():
 def test_a_map_has_its_own_tab_and_not_the_boards():
     html = (FRONTEND / "index.html").read_text(encoding="utf-8")
     assert 'data-side-tab="map"' in html and 'data-side-panel="map"' in html
-    lib = frontend_text("whiteboard-library.js")
-    assert 'const WB_SIDE_TABS_BY_KIND = { map: ["library", "map", "outline"], board: ["library", "notes", "layers", "pages"] };' in lib
-    assert "WB_SIDE_TABS_BY_KIND[" in _body("whiteboard-library.js", "wbSyncSidebarKind")
+    assert 'const WB_SIDE_TABS_BY_KIND = { map: ["library", "map", "outline"], board: ["library", "notes", "layers", "pages"] };' in frontend_text("whiteboard-library-state.js")
+    assert "WB_SIDE_TABS_BY_KIND[" in _body("whiteboard-library-state.js", "wbSyncSidebarKind")
     assert "wbRenderSideMap()" in _body("whiteboard-library.js", "wbOpenSidebar")
     # The facts are the stats dialog's own list, one builder for both.
     assert "wbMapStatsList(" in _body("whiteboard-library.js", "wbRenderSideMap")

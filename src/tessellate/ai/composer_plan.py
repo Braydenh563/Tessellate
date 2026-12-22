@@ -27,6 +27,7 @@ from tessellate.ai import composer_plan_tense as tense
 from tessellate.ai import note_rank, reminder_parser
 from tessellate.ai.composer_ask import rephrase
 from tessellate.ai.composer_study import Ctx, Reply, pick
+from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 
 _SENTENCE = lazy_compile(r"(?<=[.!?])\s+(?=[A-Z0-9*\"“(\[])")
@@ -135,6 +136,8 @@ class Event:
     #: The note's one name for display (`composer_frame.name_of`): the link's words. `title` stays the
     #: note's first line, which the matching below compares.
     shown: str = ""
+    rid: int | None = None  # a reminder's id and due time, for Done and Snooze (L-chat-2239)
+    when: datetime | None = None
 
     def line(self, overdue: bool = False) -> str:
         tail = ""
@@ -285,7 +288,7 @@ def _reminder_events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], lis
         seen.add(key)
         at = clock_words.clock_time(due)
         src = next((n for n in ctx.notes if n.get("id") == r.get("entry_id")), None)  #: its note is its link and citation (owner 2026-12-21)
-        ev = Event(due.date(), str(r.get("text") or "").strip(), "reminder", r.get("entry_id"), study.title_of(str(src.get("content") or "")) if src else "", at, str(r.get("priority") or ""), shown=composer_frame.name_of(src) if src else "")
+        ev = Event(due.date(), str(r.get("text") or "").strip(), "reminder", r.get("entry_id"), study.title_of(str(src.get("content") or "")) if src else "", at, str(r.get("priority") or ""), shown=composer_frame.name_of(src) if src else "", rid=r.get("id"), when=due)
         if due.date() < ctx.now.date():
             overdue.append(ev)
         elif start <= due.date() <= end:
@@ -359,8 +362,7 @@ def _dated_lines(content: str):  # noqa: ANN202
 #: again by every plan, due and countdown turn. Keyed by the note's id, a hash
 #: of its text and the day it was written, so an edit is a new key. Holds the
 #: days of every dated sentence, whatever window is asked about later.
-_DAYS_CACHE: dict[tuple, tuple[tuple[date, str], ...]] = {}
-_CACHE_MAX = 1200
+_DAYS_CACHE = text_memo.Rows(1200)
 
 
 def _not_due(sentence: str, title: str) -> bool:
@@ -403,10 +405,7 @@ def _note_days(note: dict, now: datetime) -> tuple[tuple[date, str], ...]:
         text = due_lines.with_subject(text, title)
         if day is not None and 3 <= len(text) <= 160:
             found.append((day, _sentence_case(text)))
-    if len(_DAYS_CACHE) >= _CACHE_MAX:
-        _DAYS_CACHE.clear()
-    _DAYS_CACHE[key] = tuple(found)
-    return _DAYS_CACHE[key]
+    return _DAYS_CACHE.put(key, tuple(found))
 
 
 def _note_events_of(note: dict, now: datetime, start: date, end: date) -> list[Event]:
@@ -563,7 +562,7 @@ def _due_listing(ctx: Ctx, win: tuple[date, date, str], span: str, items: tuple[
         lines += ["", "**Overdue**"] + realise.capped([e.line(overdue=True) for e in overdue], 5)
     if (end - start).days >= 3:
         lines += _next_reminder(ctx, end, found)
-    return Reply("\n".join(lines), asks=[*due_lines.item_chips(found, today, MAX_ITEMS), *(["Plan my week"] if (end - start).days >= 3 else [])], cites=due_lines.cites(found))
+    return Reply("\n".join(lines), asks=[*due_lines.item_chips(found, today, MAX_ITEMS), *(["Plan my week"] if (end - start).days >= 3 else [])], cites=due_lines.cites(found), form=("due", found + overdue))
 
 
 #: What goes on from "Nothing is overdue." or an empty reminders count (F5).
@@ -580,7 +579,7 @@ def _overdue(ctx: Ctx) -> Reply:
     lines += [e.line(overdue=True) for e in late[:MAX_ITEMS]]
     if n > MAX_ITEMS:
         lines += ["", f"And {n - MAX_ITEMS} more."]
-    return Reply("\n".join(lines))
+    return Reply("\n".join(lines), form=("due", late))
 
 
 def _nothing_on(start: date, end: date, said: str, span: str) -> str:
@@ -697,7 +696,7 @@ def _plan(ctx: Ctx, win: tuple[date, date, str]) -> Reply:
         lines += _task_lines(tasks, days, load)
     elif not found and not overdue:
         lines += ["", "No open tasks either. A clear stretch."]
-    return Reply("\n".join(lines), asks=["What's due next week"] if said == "this week" else [])
+    return Reply("\n".join(lines), asks=["What's due next week"] if said == "this week" else [], form=("plan_week", tasks, days, load, today, span))
 
 
 def _event_counting_down_to(found: list[Event], wanted: set, today: date) -> Event | None:

@@ -14,6 +14,24 @@ _WHAT_TIME = re.compile(r"^\s*(?:at )?what time\b", re.I)
 _CLOCK = re.compile(r"\b\d{1,2}[:.]\d{2}\b|\b\d{1,2} ?(?:am|pm)\b|\b(?:noon|midday|midnight|o'clock|half past|quarter (?:past|to))\b", re.I)
 
 
+#: A time said as a value ("3pm", "15:00"); `_CLOCK` above only asks whether a line has one at all.
+_TIME_VALUE = re.compile(r"(?i)\b\d{1,2}(?:[.:]\d{2})? ?[ap]m\b|\b\d{1,2}:\d{2}\b|\b(?:noon|midday|midnight)\b")
+_NOT_SUBJECT = frozenset("it the my our a an with of for i we".split())
+
+
+def time_subject(tokens: list[str]) -> list[str]:
+    """The thing a "what time is ..." asks about ("meeting", "sam"), or [] (L-chat-2400)."""
+    t = tokens[1:] if tokens[:1] == ["at"] else tokens
+    if t[:2] != ["what", "time"] or t[2:3] not in (["is"], ["are"]):
+        return []
+    return [w for w in t[3:] if w not in _NOT_SUBJECT]
+
+
+def read_time(text: str, unit: str | None = None) -> str | None:
+    found = _TIME_VALUE.search(text)
+    return found.group(0) if found else None
+
+
 def missing_time(question: str, fact: str) -> bool:
     """Whether `question` asks what time and `fact` has a day but no clock time."""
     if not _WHAT_TIME.match(question or "") or _CLOCK.search(fact or ""):

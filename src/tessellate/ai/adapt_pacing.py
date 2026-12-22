@@ -30,14 +30,16 @@ QUIET_MIN = 3
 RATE_RANGE = (0.2, 1.5)
 #: The registry row for quiet hours; hours the person set are kept under "quiet".
 QUIET = "quiet-hours"
+EMPTY: dict = {"events": []}
 
 
-def record(data_dir: Path, kind: str, action: str, now: datetime, private: bool = False) -> bool:
-    """Write one decision about a suggestion of `kind`; False when refused."""
+def record(data_dir: Path, kind: str, action: str, now: datetime, private: bool = False, ref: int | None = None) -> bool:
+    """Write one decision about a suggestion of `kind`; False when refused. `ref` is the correction it came from."""
     if action not in WEIGHTS or not store.allow(data_dir, private):
         return False
     data = store.read(data_dir, NAME, {"events": []})
-    data["events"].append({"kind": kind, "action": action, "at": now.isoformat(), "hour": now.hour})
+    event = {"kind": kind, "action": action, "at": now.isoformat(), "hour": now.hour}
+    data["events"].append(event if ref is None else {**event, "ref": ref})
     data["events"] = data["events"][-500:]
     store.write(data_dir, NAME, data)
     return True
@@ -57,11 +59,12 @@ def rate(data_dir: Path, kind: str, now: datetime) -> float:
     return round(min(high, max(low, 1.0 + score / 8.0)), 3)
 
 
-def forget(data_dir: Path, kind: str, action: str) -> None:
-    """Take back the newest matching event: its decision was undone."""
+def forget(data_dir: Path, kind: str, action: str, ref: int | None = None) -> None:
+    """Take back the newest matching event: its decision was undone. Only the one `ref` made, when given."""
     data = store.read(data_dir, NAME, {"events": []})
     for i in range(len(data["events"]) - 1, -1, -1):
-        if data["events"][i]["kind"] == kind and data["events"][i]["action"] == action:
+        event = data["events"][i]
+        if (event["kind"], event["action"], event.get("ref")) == (kind, action, ref):
             del data["events"][i]
             store.write(data_dir, NAME, data)
             return
