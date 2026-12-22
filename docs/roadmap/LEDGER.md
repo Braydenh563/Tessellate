@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 20 | 0 | 0 | 26 | 20 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 114 | 1 | 8 | 61 | 115 |
-| all | 0 | 173 | 8 | 10 | 233 | 181 |
+| general | 0 | 116 | 1 | 8 | 61 | 117 |
+| all | 0 | 175 | 8 | 10 | 233 | 183 |
 
 ## Dispatch
 
@@ -251,6 +251,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3000** `general` open, S: A note made private leaves the people and places read from it in entities.name. From private-leak audit 2026-12-22. Evidence: src/tessellate/entry/manager_private.py:500 deletes EntityMention only; the Entity row keeps the name in plain text
 - [ ] **L-general-3001** `general` open, S: Words selected in a private note can still be sent to chat (Ask Atlas about this). From private-leak audit 2026-12-22. Evidence: frontend/js/selection-popup.js selectionMenuItems: Ask Atlas about this
 - [ ] **L-general-3094** `general` open, M: Columns that may hold a private owner's words are neither sealed nor proven clear: probe each and seal or move it to its reason. From review of the private-words branch, 2026-12-22. Evidence: tests/test_private_sealed_columns.py _OPEN list: activity_runs name/detail, ask_turns when_phrase/match_info/grounding, audit_log detail, board_library_items name, conversations folder, document_revisions name, job_run_log, job_runs, jobs payload/result/error, recordings peaks/markers/derived, documents and media_uploads properties (decks are found by a LIKE on properties)
+- [ ] **L-general-3095** `general` open, S: A full backup round trip compares the search tables' internal segments, which a backup now merges: compare what a search finds, or say why the segments must match. From private-words branch review, 2026-12-22. Evidence: tests/test_backup_roundtrip_full.py::test_a_500_note_notebook_comes_back_row_for_row fails on claude/hub-1219-ledger aad67701a6 alone: entries_fts_data and search_index_data differ after a restore (the backup copy's FTS segments are merged by backup.strip_leftovers)
+- [ ] **L-general-3096** `general` open, S: Drive reading-view 'Add to a note' from a private picture in the browser: the question shows and nothing is written on no. From private-words branch review, 2026-12-22. Evidence: library-ocr-actions.js ocrAppendToNote and selection-popup.js pictureOf are covered by shape tests only (tests/test_private_words_round_two.py)
 
 ## Owner calls
 
