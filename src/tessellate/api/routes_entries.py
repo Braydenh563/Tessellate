@@ -43,7 +43,7 @@ from tessellate.core.database import (
 )
 from tessellate.core.deps import get_session
 from tessellate.core.validation_copy import Said
-from tessellate.entry import manager, private_space
+from tessellate.entry import manager, private_space, private_words
 from tessellate.entry import assist, capture, editing, filing_background, listing, manager_wiki
 from tessellate.entry import manager_links, manager_text, note_file
 from tessellate.entry import manager_purge
@@ -700,6 +700,14 @@ def export_entry(entry_id: int, session: Session = Depends(get_session)) -> Resp
     )
 
 
+def _refuse_private_write(session: Session, entry: Entry, body: EntryUpdate) -> None:
+    """Words from a private note are never written into a readable one (the writing desk carrying a note on)."""
+    if not body.from_desk or body.content is None or entry.is_private or private_space.is_private_space(session, entry.workspace_id):
+        return
+    if private_words.made_from_private(session, (body.from_note_id, *body.from_ids), body.content):
+        raise HTTPException(status_code=409, detail="These words are private, and this note is not.")
+
+
 def _save_entry(session: Session, entry_id: int, body: EntryUpdate, response: Response, if_match: str | None) -> EntryOut:
     """The check and the write of one save, run holding the note's save lock (L-general-119)."""
     entry = NOTES.writable(session, entry_id)
@@ -729,6 +737,7 @@ def _save_entry(session: Session, entry_id: int, body: EntryUpdate, response: Re
         noun="note",
     )
     chat_pinned.refuse_if_unpinnable(session, entry, body)
+    _refuse_private_write(session, entry, body)
     try:
         rename = editing.update(session, entry, body)
     except private_space.NeedsKey as exc:
@@ -1027,17 +1036,18 @@ class ExtractPreviewBody(BaseModel):
     # how similar the wording is, the user already said they're connected
     # by selecting them together.
     source_entry_ids: list[int] = Field(default_factory=list)
+    from_desk: bool = False  #: the writing desk's text: its words are looked at too
 
 
-def _refuse_private_split(session: Session, ids: list[int] | None) -> None:
-    if any(note.is_private for note in notes_repo.by_ids(session, ids or [])):
+def _refuse_private_split(session: Session, ids: list[int] | None, desk_words: str | None = None) -> None:
+    if private_words.made_from_private(session, ids or [], desk_words):
         raise HTTPException(status_code=422, detail="A private note's words stay in the note: make it public to split it.")
 
 
 @router.post("/extract/preview")
 def extract_preview(body: ExtractPreviewBody, session: Session = Depends(get_session)) -> dict:
     """Propose notes from `body.text`, with their links and why: nothing saved yet (`extractor.build_extraction`)."""
-    _refuse_private_split(session, body.source_entry_ids)  # before anything reads the text
+    _refuse_private_split(session, body.source_entry_ids, body.text if body.from_desk else None)  # before anything reads it
     try:
         return extractor.build_extraction(
             session,
@@ -1079,6 +1089,7 @@ class ExtractCommitBody(BaseModel):
     # to it: the same connection `POST /documents/{id}/notes` makes by hand.
     source_document_id: int | None = None
     source_entry_ids: list[int] = Field(default_factory=list)  #: what the text came from
+    from_desk: bool = False
 
 
 @router.post("/extract/commit", status_code=201)
@@ -1090,7 +1101,8 @@ def extract_commit(body: ExtractCommitBody, session: Session = Depends(get_sessi
     for ref in refs:
         if refs.count(ref) > 1:
             raise HTTPException(status_code=400, detail=f"Each note needs its own reference, and '{ref}' is used by more than one.")
-    _refuse_private_split(session, body.source_entry_ids)
+    desk_words = "\n".join(note.content for note in body.notes) if body.from_desk else None
+    _refuse_private_split(session, body.source_entry_ids, desk_words)
     created, links_created = entry_service.commit_extraction(
         session,
         [(note.ref, note.content, note.category, note.tags) for note in body.notes],

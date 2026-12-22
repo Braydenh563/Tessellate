@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
 import threading
 import time
 
@@ -105,6 +106,9 @@ def keep(
     with (sign-in off: nothing is private then, and the page keeps the words where they are)."""
     dek = vault.key()
     if dek is None:
+        #: With nothing private in the notebook there is nothing to seal: the page may keep the desk itself.
+        if "desk:draft" in body.held and not private_words.any_private(session):
+            return {"kept": 0, "desk": {"held": False, "plain": True}}
         raise HTTPException(status_code=409, detail="Unlock first.")
     with _LOCK:
         now = _load(config, dek)
@@ -112,29 +116,44 @@ def keep(
         held = now["held"]
         desk = None
         for key, text in body.held.items():
-            if key.startswith("desk:") and text:
-                desk = _hold_desk(session, held, key, text, x_auth_token)
+            if key == "desk:draft":
+                desk = _hold_desk(session, held, text, x_auth_token)
                 continue
             held.pop(key[:80], None)
             if text:
                 held[key[:80]] = {"text": text, "space": _in_private_space(session, key)}
         _refuse_over(list(fields.values()))
-        _refuse_over([one["text"] for one in held.values()])
+        #: The desk's drafts have a cap of their own, so they never crowd out an unsaved edit.
+        for desks in (True, False):
+            _refuse_over([one["text"] for key, one in held.items() if key.startswith("desk:") is desks])
         _store(config, dek, fields, held)
     return {"kept": len(fields), **({"desk": desk} if desk else {})}
 
 
-def _hold_desk(session: Session, held: dict, asked: str, text: str, token: str | None) -> dict:
-    """The writing desk's draft, held as "desk:draft". "desk:check" is held only when private words are found in it.
-    One belonging to a private space that is shut is never written over."""
-    said = private_words.source_of(session, text)
-    private = said is not None or asked == "desk:draft"
-    old = held.get("desk:draft")
-    kept = private and not (old and old["space"] and not spacelock.opened(token))
-    space = bool(said and said["space"]) or bool(old and old["space"] and said is None)
-    if kept:
-        held["desk:draft"] = {"text": text, "space": space}
-    return {"private": private, "held": kept, "id": said and said["id"], "space": bool(said and said["space"])}
+def _hold_desk(session: Session, held: dict, text: str, token: str | None) -> dict:
+    """Keep the writing desk's draft. Nothing is written over: a draft another window changed since this one read
+    it keeps its own slot. The answer says only where this one went, never what it is made from."""
+    try:
+        desk = json.loads(text)
+        if "clear" in desk:
+            for slot, rev in desk["clear"]:
+                old = held.get(f"desk:{slot}")
+                if old and json.loads(old["text"]).get("rev") == rev:
+                    del held[f"desk:{slot}"]
+            return {"held": True}
+        slot = str(desk.get("id") or "")[:40]
+    except (ValueError, TypeError, AttributeError):
+        raise HTTPException(status_code=422, detail="Not a writing desk draft.") from None
+    old = held.get(f"desk:{slot}") if slot else None
+    forked = bool(old) and json.loads(old["text"]).get("rev") != desk.get("base")
+    if forked or not slot:
+        slot = secrets.token_hex(8)
+    rev = secrets.token_hex(8)
+    #: Sticky: a draft that once held a private space's words stays behind that space's lock. A shut space is not
+    #: consulted (nothing on this screen came from it since it was shut).
+    space = bool(old and old["space"]) or (spacelock.opened(token) and private_words.desk_in_private_space(session, desk))
+    held[f"desk:{slot}"] = {"text": json.dumps({**desk, "id": slot, "rev": rev, "at": time.time()}), "space": space}
+    return {"held": True, "id": slot, "rev": rev, "forked": forked}
 
 
 @router.get("")

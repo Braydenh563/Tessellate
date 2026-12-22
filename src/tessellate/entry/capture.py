@@ -30,6 +30,7 @@ from tessellate.entry import (
     manager_wiki,
     private_files,
     private_space,
+    private_words,
     tag_suggestions,
 )
 from tessellate.entry import meetings as meeting_shape
@@ -220,9 +221,9 @@ def _starts_sealed(session: Session, body) -> tuple[bool, bool]:
     note is private too, whatever was asked: its words come from that note."""
     if private_space.is_private_space(session, session.info.get("workspace_id")):
         return True, False
-    sources = (session.get(Entry, i) for i in (body.from_note_id, body.parent_id) if i is not None)
-    derived = any(source is not None and source.is_private for source in sources) or private_files.is_private_source(session, body.from_file)
-    derived = derived or (body.from_note_id or 0) < 0  # private words whose note cannot be named (a shut space's)
+    ids = (body.from_note_id, body.parent_id, *body.from_ids)
+    derived = private_words.made_from_private(session, ids, body.content if body.from_desk else None)
+    derived = derived or private_files.is_private_source(session, body.from_file)
     try:
         ask = private_space.starts_private(True if derived else body.private)
     except private_space.VaultLocked as locked:
