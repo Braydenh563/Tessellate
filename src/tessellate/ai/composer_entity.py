@@ -14,7 +14,6 @@ from tessellate.core import note_marks
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS, day_said
 
 _NOT_NAMES = frozenset((*MONTHS, *WEEKDAYS, "Christmas", "Easter"))
-BESIDE = 2
 
 
 def _beside(notes: dict, own: set[str]) -> list[str]:

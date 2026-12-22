@@ -478,11 +478,6 @@ def note_label(note: dict) -> str:
     return label
 
 
-def lower_name(text: str) -> str:
-    """A name in running text: "Trip planning" as "trip planning", "League of Legends" as written."""
-    return _lower(text)
-
-
 NON_LATIN = lazy_compile(r"[\u0400-\u052f\u0590-\u06ff\u0900-\u097f\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
 
 

@@ -746,17 +746,6 @@ function atlasScalePathX(d, k, cx) {
   });
 }
 
-function atlasRetune(next) {
-  if (typeof window !== "undefined") window.ATLAS_TUNE = { ...(window.ATLAS_TUNE || {}), ...(next || {}), colours: { ...(window.ATLAS_TUNE?.colours || {}), ...(next?.colours || {}) } };
-  const tune = atlasBuild();
-  //: A gradient's colours resolve on the shared defs, not on the drawing.
-  for (const host of document.querySelectorAll("svg.atl-defs")) {
-    for (const key of ATLAS_TUNE_COLOURS) host.style.setProperty(`--atl-${key}`, tune.colours[key] || "");
-  }
-  atlasRepaint();
-  return tune;
-}
-
 for (const [name, spec] of Object.entries(ATLAS_LOOKS)) {
   Object.defineProperty(ATLAS_LOOKS, name, {
     enumerable: true,

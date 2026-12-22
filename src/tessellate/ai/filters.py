@@ -9,8 +9,8 @@ gives the notes they leave. Days and stretches of days are the recogniser's
 verbs ("connected to", "untouched since") and never a date word.
 `tests/fixtures/composer/filters_1010.json` is the 40-phrase set, at 1.0.
 
-Settings are searched by what they do: `SETTING_WORDS` (now `meaning.GROUPS`,
-Brief 94) groups the words a person says for one thing ("dark", "night",
+Settings are searched by what they do: `meaning.GROUPS` (Brief
+94) groups the words a person says for one thing ("dark", "night",
 "theme"), served to every search box (`GET /read/words`), which matches a row
 when any word of a group the query names is in it.
 """
@@ -293,15 +293,3 @@ def _word_thing(word: str, vocab: set[str]) -> list[str]:
     if folded := meaning.fold_typo(word, vocab):
         return [folded]
     return [word, *related_terms.related(word)]
-
-
-#: Words a person says for one thing, each group searched as one: what a
-#: setting does, not only what its label says. One table for every search box
-#: now (Brief 94, `ai/meaning.py`); the names stay for their callers.
-SETTING_WORDS = meaning.GROUPS
-SETTING_FILLER = meaning.FILLER
-
-
-def setting_words() -> list[list[str]]:
-    return [list(group) for group in SETTING_WORDS]
-

@@ -268,7 +268,6 @@ function gcKeepStraight(s, nodes) {
     //: force's k 0.79. Captured here, the old simulation can spend the flag
     //: and this render still frames what it draws.
     const reframe = !gcAutoFitDone(s);
-    const wantSimilarity = document.getElementById("graph-similarity").checked;
     const wantEntities = document.getElementById("graph-entities")
       ? document.getElementById("graph-entities").checked
       : false;

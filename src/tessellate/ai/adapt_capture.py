@@ -58,10 +58,6 @@ def named(data_dir: Path) -> list[str]:
     return _data(data_dir)["named"]
 
 
-def stored_tags(data_dir: Path) -> list[str]:
-    return [tag for f in _data(data_dir)["filed"] for tag in f["tags"]]
-
-
 def forget_tags(data_dir: Path, tags: set[str]) -> None:
     """Tags now only private notes carry (lower case): their rows and removals leave the file."""
     data = _data(data_dir)

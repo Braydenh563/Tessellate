@@ -24,14 +24,6 @@ from tessellate.core.lazyre import lazy_compile
 
 # --- the query plan (CHAT_PLAN Phase 6, decision 31) ------------------------------
 
-#: The answer kinds a plan names (decision 31's discourse schemas): the shape
-#: a question is read in, plus what only the plan sees (a time window, a
-#: utility, a recall by time, an insight, a recommendation).
-PLAN_KINDS = (
-    "fact", "when", "list", "timeline", "comparison", "count", "yesno", "why", "how", "status",
-    "recommendation", "recall", "insight", "utility",
-)
-
 
 _SHAPE_KIND = {
     "what": "fact", "who": "fact", "where": "fact", "when": "when", "count": "count", "yesno": "yesno",

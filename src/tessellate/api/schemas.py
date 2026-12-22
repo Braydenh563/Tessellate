@@ -60,7 +60,7 @@ class SpaceResponse(BaseModel):
 #:
 #: Measured 2026-09-12: a 5 MB note was accepted and took 2.26 s of blocking
 #: handler time, while a 5 MB *document* was refused, because
-#: `routes_documents` has had `MAX_CONTENT` since it was written and capture
+#: a document has had a cap (`filetypes.MAX_PROSE_CHARS`) from the start and capture
 #: never grew one. The same app said yes and no to the same paste depending
 #: on which box it went in. This is that number, not a new opinion about how
 #: long a note may be: 500,000 characters is a hundred times the longest note

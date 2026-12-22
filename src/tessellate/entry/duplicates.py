@@ -56,10 +56,6 @@ def normalise(text: str) -> str:
     return _SPACES.sub(" ", _NON_WORD.sub(" ", _plain(text).lower())).strip()
 
 
-def _word_set(text: str) -> set[str]:
-    return {word for word in normalise(text).split() if len(word) > 1}
-
-
 def _prepare(text: str) -> tuple[str, frozenset[str]]:
     """What a pair comparison needs from one note, computed once per note.
 

@@ -27,8 +27,6 @@ from typing import Any
 logger = logging.getLogger(__name__)
 c = ctypes
 
-# event types and masks (X.h)
-KEY_PRESS_MASK_NONE = 0
 BUTTON_PRESS_MASK = 1 << 2
 BUTTON_RELEASE_MASK = 1 << 3
 POINTER_MOTION_MASK = 1 << 6
@@ -44,10 +42,6 @@ PROP_MODE_REPLACE = 0
 XA_ATOM, XA_CARDINAL, XA_STRING, XA_WINDOW = 4, 6, 31, 33
 #: Alpha under this is clear (the same floor the Windows overlay uses).
 ALPHA_FLOOR = 8
-
-
-class _Visual(c.Structure):
-    pass
 
 
 class XVisualInfo(c.Structure):

@@ -87,7 +87,6 @@ else:
 BUILTIN_DIR = _BUNDLE_ROOT / "frontend" / "board-library"
 
 ITEM_KINDS = ("element", "shape", "style", "palette", "preset", "branch", "template")
-LIBRARY_KINDS = ("yours", "custom", "imported")
 #: The code editor's snippets (INBOX 788, `routes_code_snippets.py`) are rows
 #: of this table too, but not a board's: kept out of `ITEM_KINDS`, out of the
 #: board's listing unless asked by kind, and out of a library's export.

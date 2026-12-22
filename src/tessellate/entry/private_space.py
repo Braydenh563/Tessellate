@@ -292,11 +292,6 @@ def chat_notes(session: Session, question: str, have: set[int] = frozenset()) ->
     return [entry for _score, entry in scored[:CHAT_NOTES]]
 
 
-def member_count(session: Session, space_id: str) -> int:
-    entries, documents = _members(session, space_id)
-    return len(entries) + len(documents)
-
-
 def seal_space_members(session: Session, space_id: str) -> int:
     """Seal everything in a private space that is not sealed yet. Idempotent,
     so a run cut short finishes on the next call. Returns how many it sealed."""

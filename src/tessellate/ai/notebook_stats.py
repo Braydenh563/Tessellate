@@ -1208,7 +1208,6 @@ def _month_keys(now: datetime, months: int = GROWTH_MONTHS) -> list[str]:
 
 #: The growth chart's range: the last 3 months, the last year, or since the
 #: first note (capped, so a decade of notes is still one chart).
-GROWTH_RANGES = ("3", "12", "all")
 GROWTH_ALL_MAX = 240
 
 

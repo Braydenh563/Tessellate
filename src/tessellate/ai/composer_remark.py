@@ -230,10 +230,6 @@ _WHATSUP_LINES = ("Not much, just keeping your notes in order. What is up with y
 _LIKE_LINES = ("I am a program, so I do not have tastes, but I am curious about yours. Do you like {what}?", "Not the way you do, being a program. What about you, do you like {what}?")
 
 
-def _is_question(said: str) -> bool:
-    return _asks(said) if said else True
-
-
 def _wish_back(said: str) -> tuple[str, str] | None:
     found = _WISH_NAMED.match(said)
     if not found:

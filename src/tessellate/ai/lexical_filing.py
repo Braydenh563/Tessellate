@@ -83,17 +83,10 @@ MIN_EXAMPLES = 2
 NEIGHBOURS = 7
 #: The category's own name in the note, as a vote.
 NAME_VOTE = 0.6
-#: To file, the winner needs this much summed similarity, this share of
-#: all the votes, and this many notes (or its name) behind it. Tuned on
-#: `scratchpad/filing_eval.py` for precision first: a wrong category is a
-#: note lost, an Uncategorised one is a note waiting.
+#: The least summed similarity at which the votes say anything about a category.
 MIN_VOTE = 0.35
-MIN_SHARE = 0.7
+#: How many notes the category's own name counts as behind it.
 MIN_SUPPORT = 2
-#: Or a clear lead: the winner has at least this many times the runner-up's
-#: vote. A note with one stray word shared with another category ("oil",
-#: "hot") split the share under MIN_SHARE while its own category won by far.
-MIN_LEAD = 2.0
 #: How many notes it reads, newest first; enough for any real notebook's
 #: vocabulary and bounded so a huge one stays fast.
 MAX_EXAMPLES = 4000

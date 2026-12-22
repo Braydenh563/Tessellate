@@ -388,12 +388,6 @@ def open_doings(content: str) -> list[str]:
     return [d for d in found if len(d.split()) >= 2]
 
 
-def asks_open(question: str) -> bool:
-    """Whether `question` asks a checklist item's state (did, still, left, done)."""
-    q = composer_lists._q(question)  # noqa: SLF001
-    return any(p.match(q) for p in (_DID, _NEED, _LEFT, _STILL_ON, _IS_STILL, _IS_DONE))
-
-
 #: "Did I write about the conference": a note that names the conference is
 #: the writing, whatever verb it uses (audit 1030 Z18).
 _WRITING = frozenset({"write", "written", "wrote", "mention", "mentioned", "note", "noted", "record", "recorded", "log", "logged", "jot", "jotted"})

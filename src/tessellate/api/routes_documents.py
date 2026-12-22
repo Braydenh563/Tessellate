@@ -60,7 +60,6 @@ router = APIRouter(prefix="/documents", tags=["documents"])
 # runaway paste takes the database with it. A code file has its own, larger one
 # (`filetypes.max_chars`, L-documents-291); the fields below take the larger of
 # the two as a ceiling and `_within_limit` applies the one the type names.
-MAX_CONTENT = filetypes.MAX_PROSE_CHARS
 MAX_CODE_CONTENT = filetypes.MAX_CODE_CHARS
 
 

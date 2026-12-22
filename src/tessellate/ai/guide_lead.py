@@ -328,10 +328,6 @@ def help_sentences(body: str) -> list[str]:
     return [line for line in out if len(line.split()) >= 5]
 
 
-def _help_sentences(body: str) -> list[str]:
-    return help_sentences(body)
-
-
 #: A topic that is about a switch, and the switch: its preference, its
 #: default and its name. The Guide says which way it is set now ("how do I
 #: turn on web search" when it is on is answered "Web search is on now").

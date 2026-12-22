@@ -45,7 +45,6 @@ EXCERPT = 400
 #: A claim is supported offline when one note holds this share of its words.
 SUPPORT_SHARE = 0.6
 _LETTERS = "abcdefgh"
-VERDICTS = ("supported", "contradicted", "unrelated")
 
 
 class ClaimBody(BaseModel):

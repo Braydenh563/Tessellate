@@ -227,13 +227,6 @@ def run(session: Session, raw: str) -> list[int]:
     return sorted(ids, reverse=True)
 
 
-#: What a table footer can say about one column (GRAPH_PLAN, rollups):
-#: count always; sum, min and max when a value reads as a number; earliest
-#: and latest when one reads as a date. Nothing more, by decision (formulas
-#: beyond these six are on the plan's "not to build" list).
-ROLLUPS = ("count", "sum", "min", "max", "earliest", "latest")
-
-
 def rollups(session: Session, ids: list[int], keys: list[str]) -> dict[str, dict]:
     """`{key: {count, sum?, min?, max?, earliest?, latest?}}` over every one of
     `ids`, read from the property index rather than the drawn rows, so a

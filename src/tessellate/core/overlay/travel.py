@@ -25,16 +25,12 @@ MODES = ("walk", "run", "glide", "swoop", "portal", "puff", "edge", "jump", "cli
 RIDES = ("cloud", "bubble")
 #: The ways it gets to a new spot between presence spells, and the ones it steps aside from the caret in (never a walk).
 VISIBLE = ("blink", "cloud", "bubble", "portal")
-#: Jumps over the middle: the ones that do not pass through it.
-LEAPS = ("portal", "puff", "edge")
 #: A leg longer than this share of the work area's width is a long one (a run; a little likelier to flourish).
 FAR_SHARE = 1.0 / 3.0
 #: Rest spots lie within this many logical px of a screen edge (or on the taskbar line).
 EDGE_ZONE = 120.0
 #: The caret's rectangle is padded by this many logical px.
 CARET_MARGIN = 28.0
-#: Typing counts as busy for this many seconds after the last key.
-TYPING_FOR = 4.0
 
 
 class Warp(NamedTuple):

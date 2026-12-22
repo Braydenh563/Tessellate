@@ -548,8 +548,6 @@ def variety(results: list[dict]) -> dict:
 # and callout (`> [!note]`, the card), and the Ask box's chart recipe
 # (`drawAskChart`, ask-chart.js) for the bar of counts. No new markup.
 
-FORMS = ("chart", "table", "card", "list")
-
 
 def form_of(data: object) -> str | None:
     """The form `data` asks for, or None for data that is a sentence."""

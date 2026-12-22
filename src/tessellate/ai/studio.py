@@ -104,8 +104,3 @@ def script(notes: list[dict], *, topic: str = "", minutes: int = DEFAULT_MINUTES
     body = [line for index, (name, gist) in enumerate(told) for line in _lines(index, len(told), name, gist)]
     close = [f"That was {len(told)} notes."] if len(told) > 1 and not brief else []
     return [_opening(topic, brief), *body, *close]
-
-
-def as_text(lines: list[str]) -> str:
-    """The script as it is read on the page: one paragraph."""
-    return " ".join(lines)
