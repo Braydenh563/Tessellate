@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Library, Files: a row's Text button shows the text again; it opened an empty strip.
 - Settings on a phone: Expand all and Pop out sit on their own line above the jump row, which was painting over them, and Privacy's two links are a full finger high.
 - Boards on a phone: the list's New button no longer floats over an open board, where it covered All tools (the maps tour lost its second card with it).
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
