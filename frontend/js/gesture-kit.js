@@ -708,5 +708,6 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  toggleDictation.on = () => Boolean(recorder); // the screensaver asks (screensaver-control.js)
   Object.assign(window, { chatTurnTranscript, clearNotifications, commitExtractPreview, editChatAnswer, explainNote, openChatModelPanel, openKebabSheet, pasteHighlight, recordThought, showAskAsOf, toggleDictation });
 })();

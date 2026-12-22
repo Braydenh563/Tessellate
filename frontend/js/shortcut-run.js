@@ -159,3 +159,6 @@ function setShortcutStatusError(isError) {
     $(id)?.classList.toggle("error", isError);
   }
 }
+
+//: Something was chosen for the screensaver, so it may have to start in the open app: this file is fetched soon after boot.
+if (prefs.has("screensaver")) screensaverDo("arm");

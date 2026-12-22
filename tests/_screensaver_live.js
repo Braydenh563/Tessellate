@@ -1,0 +1,197 @@
+// The measure behind tests/test_screensaver_1222.py: the screensaver in the real app. Its one record, its start and its
+// end (the first press does nothing else), what it never covers, each scene, the wait and the dimming on a made-up clock.
+// Prints one JSON object. Env: BASE (the server), SWEEPS (scratchpad/ui-sweeps), PART (which half to run).
+const { boot } = require(process.env.SWEEPS + '/lib.js');
+const wait = (page, ms) => page.waitForTimeout(ms);
+const up = (page) => page.evaluate(() => Boolean(document.querySelector('.screensaver')));
+const start = async (page, patch = {}) => {
+  await page.evaluate(async (p) => { await screensaverDo('reset'); await screensaverDo('set', p); await screensaverDo('start'); }, patch);
+  await page.waitForSelector('.screensaver');
+  await wait(page, 400);
+};
+
+async function presses(out) {
+  const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  // The app open: a box being typed in, its caret and the page's scroll, a button under the pointer.
+  await page.evaluate(() => {
+    window.heard = [];
+    for (const type of ['keydown', 'click', 'pointerdown', 'contextmenu', 'wheel', 'input']) document.addEventListener(type, (e) => heard.push(e.type), true);
+  });
+  await page.evaluate(() => { const el = document.createElement('textarea'); el.id = 'probe-box'; el.value = 'half a thought'; document.body.append(el); el.focus(); el.setSelectionRange(3, 6); });
+  const place = () => page.evaluate(() => { const el = document.activeElement; const sc = [...document.querySelectorAll('*')].filter((n) => n.scrollTop).map((n) => n.scrollTop); return [el.id, el.value, el.selectionStart, el.selectionEnd, scrollY, ...sc]; });
+  out.ends = {};
+  const ending = async (name, act) => {
+    const before = await place();
+    await start(page);
+    await page.evaluate(() => { heard.length = 0; });
+    await act();
+    await wait(page, 700);
+    out.ends[name] = { gone: !(await up(page)), heard: await page.evaluate(() => heard.slice()), same: JSON.stringify(before) === JSON.stringify(await place()) };
+  };
+  await ending('key', () => page.keyboard.press('k'));
+  await ending('held key', async () => { await page.keyboard.down('j'); await page.keyboard.down('j'); await page.keyboard.down('j'); await page.keyboard.up('j'); });
+  await ending('escape', () => page.keyboard.press('Escape'));
+  await ending('press', () => page.mouse.click(700, 60));
+  await ending('right press', () => page.mouse.click(700, 60, { button: 'right' }));
+  await ending('wheel', () => page.mouse.wheel(0, 300));
+  await page.keyboard.press('z');
+  out.nextKeyTypes = (await place())[1];
+  // A small tremor of the mouse does not end it, a real move does.
+  await start(page); await wait(page, 1700);
+  await page.mouse.move(300, 300); await page.mouse.move(304, 300); await wait(page, 100);
+  const tremor = await up(page);
+  await page.mouse.move(420, 380, { steps: 4 }); await wait(page, 100);
+  out.moves = [tremor, await up(page)];
+  // Over an open dialog.
+  await page.evaluate(() => { const d = document.createElement('dialog'); d.id = 'probe-dialog'; d.textContent = 'open'; document.body.append(d); d.showModal(); });
+  await start(page);
+  // A modal dialog leaves the rest of the page out of the hit test, so what is drawn there is asked of the picture.
+  const dot = (await page.screenshot({ clip: { x: 0, y: 880, width: 1440, height: 1 } })).length;
+  out.overDialog = [await page.evaluate(() => document.querySelector('.screensaver').matches(':popover-open')), dot > 0];
+  await page.keyboard.press('Escape'); await wait(page, 300);
+  out.dialogStays = await page.evaluate(() => { const d = document.getElementById('probe-dialog'); const open = d.open; d.remove(); return open; });
+  // The lock screen: the waking key is not typed into the password.
+  await page.evaluate(() => showLockScreen(false)); await wait(page, 500);
+  await start(page);
+  out.lockInert = await page.evaluate(() => document.getElementById('lock-overlay').inert);
+  await page.keyboard.press('k'); await wait(page, 300);
+  out.lock = await page.evaluate(() => [Boolean(document.querySelector('.screensaver')), document.getElementById('lock-password').value, document.activeElement.id, document.getElementById('lock-overlay').inert]);
+  await page.keyboard.press('a');
+  out.lockNext = await page.inputValue('#lock-password');
+  await browser.close();
+}
+
+async function record(out) {
+  const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  const kept = () => page.evaluate(() => prefs.get('screensaver', null));
+  out.usual = await page.evaluate(() => screensaverDo('read'));
+  await page.evaluate(() => screensaverDo('set', { wait: 12, scene: 'clock' }));
+  out.kept = await kept();
+  await page.evaluate(() => screensaverDo('set', { wait: 0, scene: 'nothing', dim: 900, junk: 1 }));
+  out.refused = await kept();
+  await page.evaluate(() => screensaverDo('set', { wait: 3, scene: 'home' }));
+  out.backToUsual = await kept();
+  out.old = await page.evaluate(async () => { const all = []; for (const v of ['off', 'still', 'home']) { prefs.set('screensaver', v); const r = await screensaverDo('read'); all.push([v, r.on, r.scene]); } prefs.remove('screensaver'); return all; });
+  // Each scene: what is drawn, and no word of the notebook in any.
+  await page.evaluate(() => api('/entries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: 'Zebrafish appointment with Marguerite' }) }).catch(() => {}));
+  await page.evaluate(() => screensaverDo('set', { scene: 'sky' })); await wait(page, 1500);
+  out.skyKept = await page.evaluate(() => prefs.get('screensaver-sky', ''));
+  out.scenes = {};
+  for (const scene of ['home', 'still', 'sky', 'clock']) {
+    await start(page, { scene });
+    out.scenes[scene] = await page.evaluate(() => {
+      const layer = document.querySelector('.screensaver');
+      const inside = (sel) => layer.querySelectorAll(sel).length;
+      const canvas = layer.querySelector('canvas');
+      return { kind: layer.dataset.kind, figures: inside('.nm-figure'), canvas: canvas ? [canvas.width, canvas.height] : null, time: inside('.screensaver-hours'), text: layer.innerText, buddies: document.querySelectorAll('#nm-buddy').length };
+    });
+    await page.keyboard.press('k'); await wait(page, 200);
+    out.scenes[scene].buddiesAfter = await page.evaluate(() => document.querySelectorAll('#nm-buddy').length);
+  }
+  await page.evaluate(() => screensaverDo('reset'));
+  out.skyGone = await page.evaluate(() => prefs.get('screensaver-sky', null));
+  await browser.close();
+}
+
+async function waits(out) {
+  const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', clock: '2026-12-22T13:00:00' });
+  const minutes = async (n) => { await page.clock.fastForward(Math.round(n * 60000)); await wait(page, 500); };
+  const idle = async (n = 1.1) => { await minutes(n); const is = await up(page); if (is) { await page.keyboard.press('k'); await page.clock.fastForward(2000); } return is; };
+  await page.evaluate(() => { document.activeElement?.blur?.(); return screensaverDo('arm'); });
+  out.openUnasked = await idle(6);
+  await page.evaluate(() => screensaverDo('set', { where: 'open', wait: 1, dim: 2 }));
+  out.openAsked = await idle();
+  out.again = await idle();
+  out.kept = {};
+  const busy = async (name, on, off) => {
+    await page.evaluate(on); await page.evaluate(() => screensaverDo('arm'));
+    const covered = await idle(1.2);
+    await page.evaluate(off);
+    out.kept[name] = [covered, await idle(2.2)];
+  };
+  await busy('typing', () => { const t = document.getElementById('question') || document.querySelector('textarea'); const el = document.createElement('textarea'); el.id = 'probe-box'; document.body.append(el); el.value = 'words'; el.focus(); }, () => document.getElementById('probe-box').remove());
+  await busy('dialog', () => { const d = document.createElement('dialog'); d.id = 'probe-dialog'; d.textContent = 'x'; document.body.append(d); d.showModal(); }, () => document.getElementById('probe-dialog').remove());
+  await busy('timer', async () => { await ensureModule('utilities'); startUtilityTimer(600); }, () => { for (const c of [...utilityOps.clocks]) utilityOps.pause(c); });
+  await busy('presentation', () => { const d = document.createElement('div'); d.className = 'wb-presenting'; d.id = 'probe-show'; d.textContent = 'slide'; document.body.append(d); }, () => document.getElementById('probe-show').remove());
+  await busy('speech', () => { window.wasSynth = Object.getOwnPropertyDescriptor(window, 'speechSynthesis'); Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speaking: true, cancel() {}, getVoices: () => [] } }); }, () => Object.defineProperty(window, 'speechSynthesis', window.wasSynth));
+  await busy('recording', async () => { await ensureModule('gestureKit').catch(() => {}); window.wasOn = window.meetingRecordingLive; window.meetingRecordingLive = () => true; }, () => { window.meetingRecordingLive = window.wasOn; });
+  // Off is off, and still starts by hand; dimmed after its minutes, nothing moving.
+  await page.evaluate(() => screensaverDo('set', { on: false }));
+  out.off = await idle(3);
+  await page.evaluate(() => screensaverDo('start')); await page.clock.fastForward(500); await wait(page, 300);
+  out.offByHand = await up(page);
+  const state = () => page.evaluate(() => { const l = document.querySelector('.screensaver'); return [l.classList.contains('is-dim'), document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.target && l.contains(a.effect.target) && a.effect.getTiming().iterations === Infinity).length]; });
+  // Left alone the companion comes to rest by itself, so its loops are looked for from the start.
+  let most = 0;
+  for (let i = 0; i < 12 && !most; i += 1) { await page.clock.fastForward(300); await wait(page, 200); most = (await state())[1]; }
+  await minutes(1); out.beforeDim = [(await state())[0], most];
+  await minutes(1.2); out.afterDim = await state();
+  await page.keyboard.press('k'); await page.clock.fastForward(2000);
+  // The lock screen: after its wait, as it is made.
+  await page.evaluate(() => { screensaverDo('reset'); showLockScreen(false); }); await page.clock.fastForward(20500); await wait(page, 300);
+  await minutes(2); out.lockEarly = await up(page);
+  await minutes(1.5); out.lockLate = await up(page);
+  await browser.close();
+}
+
+async function settings(out) {
+  const { browser, page } = await boot({ serviceWorkers: "block" });
+  page.setDefaultTimeout(8000);
+  await page.evaluate(() => screensaverDo("settings"));
+  await page.waitForSelector("#screensaver-preview .screensaver[data-kind='home']");
+  const kept = () => page.evaluate(() => prefs.get("screensaver", null));
+  const pick = (key, value) => page.evaluate(([k, v]) => {
+    const el = document.getElementById(`screensaver-${k}`);
+    if (el.type === "checkbox") el.checked = v;
+    else el.value = v;
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }, [key, value]);
+  const seen = () => page.evaluate(() => ({
+    scene: document.getElementById("screensaver-scene").value,
+    kind: document.querySelector("#screensaver-preview .screensaver")?.dataset.kind,
+    rows: [...document.querySelectorAll("#screensaver-group [data-scenes]")].filter((row) => row.offsetHeight).length,
+    waitOff: document.getElementById("screensaver-wait").disabled,
+  }));
+  out.open = await page.evaluate(() => document.getElementById("screensaver-group").open);
+  await page.waitForTimeout(4500);
+  out.moving = await page.evaluate(() => document.getAnimations().filter((one) => one.playState === "running" && one.effect?.target?.closest?.("#screensaver-preview")).length);
+  await pick("scene", "clock");
+  await pick("wait", "999");
+  await pick("on", false);
+  await page.waitForSelector("#screensaver-preview .screensaver[data-kind='clock']");
+  out.kept = await kept();
+  out.seen = await seen();
+  await page.click("#screensaver-reset");
+  await page.waitForSelector("#screensaver-preview .screensaver[data-kind='home']");
+  out.reset = [await kept(), await seen()];
+  await page.getByRole("button", { name: "Undo" }).last().click();
+  await page.waitForSelector("#screensaver-preview .screensaver[data-kind='clock']");
+  out.undone = await kept();
+  //: A change made elsewhere shows here at once.
+  await page.evaluate(() => screensaverDo("set", { scene: "sky", on: true }));
+  await page.waitForSelector("#screensaver-preview .screensaver[data-kind='sky']");
+  out.elsewhere = await seen();
+  await page.evaluate(() => (document.getElementById("screensaver-group").open = false));
+  await page.waitForFunction(() => !document.querySelector("#screensaver-preview .screensaver"));
+  await page.evaluate(() => (document.getElementById("screensaver-group").open = true));
+  await page.click("#screensaver-start");
+  out.started = await page.waitForFunction(() => document.querySelector("body > .screensaver")?.dataset.kind === "sky").then(() => true, () => false);
+  await browser.close();
+}
+
+async function quiet(out) {
+  const { browser, page } = await boot({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  out.reduced = {};
+  for (const scene of ['home', 'sky', 'clock']) {
+    await start(page, { scene });
+    out.reduced[scene] = await page.evaluate(() => { const l = document.querySelector('.screensaver'); return [l.dataset.kind, document.getAnimations().filter((a) => a.playState === 'running' && l.contains(a.effect?.target)).length, document.documentElement.scrollWidth <= innerWidth && [l, ...l.querySelectorAll('.screensaver-figure, .screensaver-hint, .screensaver-hours')].every((n) => { const b = n.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; })]; });
+    await page.keyboard.press('k'); await wait(page, 200);
+  }
+  await browser.close();
+}
+
+(async () => {
+  const out = {};
+  await { presses, record, waits, quiet, settings }[process.env.PART](out);
+  console.log(JSON.stringify(out));
+})().catch((error) => { console.error(error); process.exit(1); });
