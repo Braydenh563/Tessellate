@@ -57,11 +57,15 @@ async function commitCaptureImages() {
   return urlByKey;
 }
 
-async function uploadStagedFiles(entryId) {
-  if (!captureStagedFiles.length) return;
-  const staged = captureStagedFiles;
-  captureStagedFiles = [];
-  renderCaptureFiles();
+//: The note is saved and the box is on to the next one by now, so a file the
+//: server refused is offered again from its notice (`again`), to this same note.
+async function uploadStagedFiles(entryId, again = null) {
+  if (!again && !captureStagedFiles.length) return;
+  const staged = again || captureStagedFiles;
+  if (!again) {
+    captureStagedFiles = [];
+    renderCaptureFiles();
+  }
   let failures = 0;
   for (const file of staged) {
     const form = new FormData();
@@ -71,7 +75,7 @@ async function uploadStagedFiles(entryId) {
       await api.upload(`/entries/${entryId}/files`, form);
     } catch (error) {
       failures++;
-      toast(`${file.name}: ${error.message}`, true);
+      toastAction(`${file.name}: ${error.message}`, "Try again", () => uploadStagedFiles(entryId, [file]));
     }
   }
   // Only mentioned when it worked; a failure already said so, per file, and

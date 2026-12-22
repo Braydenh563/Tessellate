@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Capture: a file the server refused after the note was saved can be sent again from its notice; it was dropped with only a passing message.
 - Capture: pressing Save again after the server refused a note sends its picture once; each press left another copy in the Library.
 - Capture: words typed (and a picture added) while a note is still being saved stay in the box as the next note; they were emptied with the saved one.
 - Searching Contacts, Documents or the Library by meaning shows the answer to the words in the box; a slow answer to earlier letters no longer replaces it.

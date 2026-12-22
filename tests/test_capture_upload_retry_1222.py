@@ -46,3 +46,19 @@ def test_a_second_press_of_save_sends_the_picture_once():
 """
     )
     assert got == [["pic.png"], {"a": "/media/1"}, {"a": "/media/1"}]
+
+
+def test_a_refused_file_can_be_sent_again_to_the_same_note():
+    got = _node(
+        """
+  captureStagedFiles = [{ name: "a.csv" }, { name: "b.csv" }];
+  refuse.add("b.csv");
+  await uploadStagedFiles(7);
+  const said = notices.map((n) => [n.m, n.label]);
+  refuse.clear(); captureStagedFiles = [{ name: "next.csv" }];
+  await notices[0].run();
+  console.log(JSON.stringify([said, sent, captureStagedFiles.length, loads]));
+"""
+    )
+    #: The next note's own waiting file is not taken along.
+    assert got == [[["b.csv: Disk full", "Try again"]], ["/entries/7/files a.csv", "/entries/7/files b.csv"], 1, 2]
