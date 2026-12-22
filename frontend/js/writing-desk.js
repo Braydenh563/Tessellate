@@ -271,9 +271,10 @@
   //: text that was judged, never a later one. A draft that could not be kept says so, is tried again, and holds the
   //: page open.
   //: `id`/`rev`: the slot this window writes; `merged`: other slots brought onto this desk, let go with it.
-  const slot = { id: "", rev: "", merged: [], waiting: null, timer: 0, wait: 0, lost: false, load: null, loaded: false, queue: null };
+  const slot = { id: "", rev: "", merged: [], waiting: null, timer: 0, wait: 0, lost: false, locked: false, load: null, loaded: false, queue: null };
   const DESK_ROOM = 150000; // characters: earlier versions give way before the seal's cap is near
   const DESK_UNCHECKED = "Private notes are locked, so this draft is not kept on this device until you unlock them.";
+  const DESK_LOCKED = "Private notes are locked, so this draft is only on this screen. Save asks for your password.";
 
   //: A change is sent at most 600 ms after it is made: the wait is not restarted by the next key, so typing that
   //: never pauses is still kept.
@@ -316,10 +317,13 @@
     const blank = blankDesk(desk);
     const body = deskBody(desk);
     await ensureModule("notePanels");
-    const said = (await holdDraft("desk:draft", body))?.desk;
+    const answer = await holdDraft("desk:draft", body);
+    slot.locked = answer === null;
+    const said = answer?.desk;
     //: No answer, or one that cannot vouch for these words: a copy this browser holds is no longer proven.
     if (!said || said.unchecked) {
       prefs.remove(DRAFT_STORE);
+      if (slot.locked) return deskNotKept(DESK_LOCKED);
       return deskNotKept(said ? DESK_UNCHECKED : "Not kept: this draft is only on this screen. Save it to keep it.");
     }
     if (slot.waiting === event) slot.waiting = null;
@@ -392,6 +396,19 @@
   adoptStoredDesk();
   onSurface("notes", () => loadSealedDesk().then(adoptStoredDesk));
 
+  //: A save refused because private notes are locked, as against words that may not go into that note.
+  const refusedShut = async (error) =>
+    error.status === 409 && !(await apiJson("/auth/account", { silent: true }).catch(() => ({ vault_open: true }))).vault_open;
+
+  //: Private words cannot be saved while private notes are locked: the password first, and the draft is kept again.
+  async function openForDesk() {
+    if (!slot.locked) return true;
+    if (!(await unlockPrivateNotes())) return false;
+    slot.locked = false;
+    keepDesk();
+    return true;
+  }
+
   async function saveDraftAsNote(asDraft = false) {
     const content = $("draft-text").value.trim();
     const status = $("draft-status");
@@ -400,6 +417,7 @@
       status.textContent = "There's no draft to save yet.";
       return;
     }
+    if (!(await openForDesk())) return setDraftStatus(DESK_LOCKED, true);
     status.classList.remove("error");
     setLabel(status, "ph:spin Saving…");
     const tags = $("draft-tags")
@@ -435,7 +453,7 @@
           );
         } catch (error) {
           //: Private words and a readable note: that note is left as it is, and they are filed apart.
-          if (error.status !== 409) throw error;
+          if (error.status !== 409 || (await refusedShut(error))) throw error;
           writeTo = null;
           madeApart = true;
         }
@@ -469,6 +487,10 @@
       await refreshEntries([entry.id]);
       flashEntry(entry.id); // show them where it landed
     } catch (error) {
+      if (!slot.locked && (await refusedShut(error))) {
+        slot.locked = true;
+        return saveDraftAsNote(asDraft);
+      }
       status.classList.add("error");
       status.textContent = error.message;
     }

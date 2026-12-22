@@ -86,7 +86,7 @@ SOURCES: tuple[Source, ...] = (
         "core/ocr.py",
         raises=("ValueError",),
         functions=("set_language",),
-        returns=("unavailable_reason",),
+        returns=("unavailable_reason", "failed_read_reason"),
     ),
     Source("core/ocr.py", assigns=("reason", "note"), functions=("engine_status",)),
     Source("core/docview.py", returns=("editability",), keywords=("message",)),
@@ -383,6 +383,10 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_entries.py", "librarian.AI_FAILED_MESSAGE"): "a constant in ai/librarian.py, checked there",
     ("routes_desktop_print.py", "str(error)"): "PrintFailed from core/print_hook.py and core/webview_print.py, checked there",
     ("routes_files.py", "reason"): "core/ocr.py unavailable_reason",
+    ("routes_files.py", "ocr.failed_read_reason(choice)"): "core/ocr.py failed_read_reason",
+    ("routes_files_exports.py", "ocr.failed_read_reason(choice)"): "core/ocr.py failed_read_reason",
+    ("routes_files_ocr.py", "ocr.failed_read_reason(choice)"): "core/ocr.py failed_read_reason",
+    ("routes_files_readings.py", "ocr.failed_read_reason(choice)"): "core/ocr.py failed_read_reason",
     ("routes_files_exports.py", "reason"): "core/ocr.py unavailable_reason",  # moved with its route; same source
     ("routes_files_exports.py", "str(exc)"): "ValueError and FileExistsError from entry/manager.py, ValueError from core/ocr.py set_language",  # moved with its route; same source
     ("routes_files_readings.py", "reason"): "core/ocr.py unavailable_reason",  # moved with its route; same source
