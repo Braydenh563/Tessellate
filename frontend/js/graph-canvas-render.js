@@ -183,6 +183,17 @@ function gcKeepStraight(s, nodes) {
     if (stats && !stats.dataset.layoutBusy) stats.removeAttribute("aria-busy");
   }
 
+  renderGraphCanvas.layoutBusy = (stats, on) => {
+    if (!stats) return;
+    if (on) {
+      stats.dataset.layoutBusy = "1";
+      stats.setAttribute("aria-busy", "true");
+    } else {
+      delete stats.dataset.layoutBusy;
+      stats.removeAttribute("aria-busy");
+    }
+  };
+
   async function renderGraphCanvas(s = gcTab) {
     const visit = renderGraphCanvas.visit; // asked by the tab show alone (`renderGraph`), consumed by this render
     renderGraphCanvas.visit = false;

@@ -204,7 +204,7 @@
     window.settingsFolds?.place();
     //: Drawn after Account's jump row was written: the row names every group on the pane (L-general-569), this one too.
     const box = $("settings-account");
-    const nav = box?.querySelector(":scope > .pane-tabs");
+    const nav = box?.querySelector(".pane-tabs");
     nav?.dispatchEvent(new Event("pane-tabs-sync"));
     input.addEventListener("change", () => (input.checked ? enrol(input) : forget(input)));
   }

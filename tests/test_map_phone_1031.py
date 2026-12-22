@@ -113,7 +113,7 @@ def test_a_new_map_takes_keyboard_focus_on_its_canvas():
     boards = frontend_text("whiteboard-boards.js")
     start = boards.index("// Selected, so Tab works on the very first")
     body = boards[start : start + 2200]
-    assert 'getElementById("whiteboard-container")?.focus({ preventScroll: true })' in body
+    assert 'wbInstances.container()?.focus({ preventScroll: true })' in body
 
 
 def test_the_board_selection_bar_goes_below_when_above_would_lie_on_another_topic():
