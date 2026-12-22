@@ -252,7 +252,7 @@ Every list, panel and dialog has all six before it is finished.
 | --- | --- |
 | Empty, first time | `.empty-state`: a glyph, a title saying what will be here, one sentence, one button |
 | Empty after a filter | the same, naming the filter, and Clear |
-| Loading, shape known | `showSkeletons`, shown after `--motion-slow` so a fast answer never flashes |
+| Loading, shape known | `showSkeletons(list, n, tag, work)`, shown after `--motion-slow` so a fast answer never flashes, as many and as tall as last time, none where the list was empty last time. `work`, the load, ends them on every path; without it, clear in a `finally` (`tests/test_skeletons_end_1222.py`) |
 | Loading, shape unknown | `loadingLine(label)`; for a button, `setBusy(button, true, "Saving…")` |
 | Failed | what happened and what to do, where it happened, with Try again; typed words are kept |
 | Done | the result itself. A toast only if the result is out of sight; Undo wherever it can be undone |

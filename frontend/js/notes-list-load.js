@@ -2,7 +2,7 @@
 // Classic script, loaded right after notes-list.js, so top-level order is unchanged.
 
 function skeletonRemember(container) {
-  const rows = [...container.children].filter((el) => !el.classList.contains("skeleton"));
+  const rows = [...container.children].filter((el) => !el.matches(".skeleton, .empty-state"));
   //: The mean, not the first row: a group's heading would make every one short.
   //: Rows run down the page, so the walk stops at the first one below the
   //: fold; measuring every row of a long list read the whole list's layout
@@ -12,10 +12,15 @@ function skeletonRemember(container) {
     if (el.getBoundingClientRect().top >= innerHeight) break;
     shown.push(el);
   }
-  if (!shown.length) return;
+  const seen = prefs.json("skeleton-seen", {});
+  if (!shown.length) {
+    //: Nothing here, and it says so: the next visit in this space gets no placeholders for rows that are not coming.
+    if (!container.parentElement?.querySelector(".empty-state:not(.hidden, .is-failed)")) return;
+    (seen[container.id] ||= [])[3] = activeSpaceId();
+    return prefs.setJSON("skeleton-seen", seen);
+  }
   const height = Math.round(shown.reduce((sum, el) => sum + el.offsetHeight, 0) / shown.length);
   if (!height) return;
-  const seen = prefs.json("skeleton-seen", {});
   const n = Math.min(shown.length, 30);
   const span = shown[n - 1].getBoundingClientRect().bottom - shown[0].getBoundingClientRect().top;
   seen[container.id] = [n, height, Math.round(span)];
@@ -24,6 +29,7 @@ function skeletonRemember(container) {
 
 function clearSkeletons(container) {
   if (!container) return;
+  const asked = container.ariaBusy;
   container.removeAttribute("aria-busy");
   const held = container.querySelectorAll(":scope > .skeleton");
   for (const el of held) el.remove();
@@ -32,7 +38,7 @@ function clearSkeletons(container) {
   //: rows' layout inside the press: 96ms style and 55 layout at 4x on opening Logs, 677 elements (INBOX 1111).
   //: In an idle moment, not 80 ms on (L-general-652): with Settings opening, the timer's reads forced 227 ms of layout at 4x
   //: on 239 notes; an idle callback waits until the page has been laid out by the frame that was already coming.
-  if (held.length && container.id) {
+  if (asked && container.id) {
     if (window.requestIdleCallback) requestIdleCallback(() => skeletonRemember(container), { timeout: 1500 });
     else setTimeout(skeletonRemember, 80, container);
   }

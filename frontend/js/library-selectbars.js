@@ -113,8 +113,7 @@ onDomReady(() => onSurface("library", () => {
           } else if (targetId === "library-view-recordings") {
             //: The list's shape is on screen with the bar (L-chat-723): the request and the lazy module come after it,
             //: and `renderRecordings` swaps the skeleton for the rows or the empty card.
-            showSkeletons($("recordings-list"), 3, "li");
-            drawing = ensureModule("meetings").then(() => renderRecordings());
+            showSkeletons($("recordings-list"), 3, "li", (drawing = ensureModule("meetings").then(() => renderRecordings())));
           }
         }
         arrival?.ready(drawing, target);
@@ -756,6 +755,6 @@ async function bulkDeleteLibraryLinks() {
 
 //: Contacts (L-general-747): the list's shape shows with the press, then `renderContacts` (a stand-in until its bundle is here).
 onDomReady(() => {
-  $("library-subtab-contacts")?.addEventListener("click", () => (showSkeletons($("contacts-list"), 3, "li"), renderContacts()));
+  $("library-subtab-contacts")?.addEventListener("click", () => showSkeletons($("contacts-list"), 3, "li", renderContacts()));
   $("contacts-search")?.addEventListener("input", debounced(() => renderContacts()));
 });

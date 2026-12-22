@@ -15,7 +15,7 @@ from tests._app_js import frontend_text
 def test_the_tab_press_paints_the_skeleton_before_the_module_and_the_request():
     js = frontend_text("library-selectbars.js")
     press = js.split('targetId === "library-view-recordings"', 1)[1].split("}", 1)[0]
-    assert press.index('showSkeletons($("recordings-list"), 3, "li")') < press.index('ensureModule("meetings")')
+    assert press.index('showSkeletons($("recordings-list"), 3, "li"') < press.index('ensureModule("meetings")')
 
 
 def test_the_render_clears_the_skeleton_on_both_outcomes():

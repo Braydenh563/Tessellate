@@ -700,16 +700,22 @@ function showEntrySkeletons() {
 //: K1: a skeleton stands for what the last render drew in this container,
 //: as many rows as were on screen then at their mean height (kept per
 //: id), so the swap does not jump. `count` is only the first-visit guess.
-function showSkeletons(container, count = 3, tag = "div") {
+//: `work`, the load itself where the caller holds it: its end takes the placeholders out, whatever that end was. A caller
+//: that awaits clears on every path (tests/test_skeletons_end_1222.py), and none outlives `showSkeletons.most`.
+showSkeletons.most = 20_000;
+function showSkeletons(container, count = 3, tag = "div", work = null) {
   if (!container || container.children.length > 0) return;
   if (container.parentElement?.querySelector(":scope > .empty-state:not(.hidden)")) return; //: it says there is nothing: rows over it pushed it down and back
   pageArrives.over(container)?.lists.add(container);
   const seen = container.id && prefs.json("skeleton-seen", {})[container.id];
+  const end = () => container.ariaBusy && clearSkeletons(container);
   container.setAttribute("aria-busy", "true");
+  work?.then(end, end);
+  if (seen?.[3] === activeSpaceId()) return; //: empty last time: its empty state comes with the answer
   for (let i = 0; i < (seen?.[0] || count); i++) {
     const el = document.createElement(tag);
     el.className = "skeleton";
-    if (seen) el.style.height = `${seen[1]}px`;
+    if (seen?.[1]) el.style.height = `${seen[1]}px`;
     el.setAttribute("aria-hidden", "true");
     container.appendChild(el);
   }
@@ -718,6 +724,7 @@ function showSkeletons(container, count = 3, tag = "div") {
   //: frame's read phase, still before they are painted: read here it laid the
   //: page out inside the press, once a list (four in a row on Settings, Account).
   const rows = [...container.children];
+  setTimeout(() => rows[0]?.isConnected && end(), showSkeletons.most);
   if (!seen?.[2] || !rows.length) return;
   resizeNextFrame({
     read: () => (rows[0].isConnected ? rows.at(-1).getBoundingClientRect().bottom - rows[0].getBoundingClientRect().top : 0),

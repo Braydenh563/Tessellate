@@ -60,8 +60,7 @@
     //: 596); never an empty panel that reads as "no notes".
     if (!entriesEverLoaded) {
       list.replaceChildren();
-      showSkeletons(list, 5, "li");
-      loadEntries().catch(() => {}).then(() => entriesEverLoaded && renderWbLibrary());
+      showSkeletons(list, 5, "li", loadEntries().catch(() => {}).then(() => entriesEverLoaded && renderWbLibrary()));
       return;
     }
     clearSkeletons(list);

@@ -8,6 +8,7 @@ project follows a "waves and phases" development history (see the milestones
 - Phone: the round action button stays where it is when you change page (it jumped 116px and back), and the page you leave no longer washes out for a moment.
 - Loading: a page that is slow to open says its name together with its outline, and the chat's outline has the chat's shape. An empty Bookmarks list no longer jumps down and back when you return to it.
 - Library: a board's picture comes with its card instead of just after it, and Contents is no longer rebuilt when you return to it and nothing has changed.
+- Loading: a list that was empty last time shows no placeholders, and placeholders always go when a load ends, fails or is left (Contacts, Skills and a board's note panel could keep them).
 - Dashboard: signing in fades to a finished page, with every widget in its final place from the first frame.
 - Graph, Library and Documents ask for their data with the press, beside their code, so the first visit is sooner.
 below). Versioning is `0.x` while the app stabilises.

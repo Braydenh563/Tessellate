@@ -8,6 +8,8 @@
 (() => {
   function surfaceFailed(el, what, retry) {
     if (!el) return;
+    //: What was on its way is not coming: its placeholders go with the news.
+    for (const list of el.parentElement?.querySelectorAll(":scope > [aria-busy]") || []) clearSkeletons(list);
     //: Saved once. A second failure while already failed must not capture the
     //: failure message as "the original contents", which would make the real
     //: empty state unrecoverable for the rest of the session.
