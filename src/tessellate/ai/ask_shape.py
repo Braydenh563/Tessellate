@@ -90,7 +90,9 @@ def _heading_words(text: str) -> set[str]:
 
 
 def _sections(content: str) -> list[tuple[str, list[str]]]:
-    """(the heading or label, the lines under it) of a note, its title aside."""
+    """(the heading or label, the lines under it) of a note, its title aside; a note of one line has no sections."""
+    if "\n" not in content.strip():
+        return []
     out: list[tuple[str, list[str]]] = []
     for line in content.splitlines():
         label = re.match(r"^\s*(?:[-*]\s+)?\**(?P<head>[A-Z][^:.*]{3,40}?)\**:\**\s*(?P<body>.*)$", line)
