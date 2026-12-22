@@ -1515,15 +1515,10 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 /* Facts of one rank in one muted size: five bordered chips claimed they were five ranks (INBOX 59). */
-.graph-popup-confidence,
 .graph-popup-facts {
   font-size: var(--text-xs);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-}
-
-.graph-popup-confidence:not(.hidden) + .graph-popup-facts::before {
-  content: "\00a0· ";
 }
 
 /* The status line's row. It holds nothing most of the time, so it must not

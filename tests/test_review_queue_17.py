@@ -1,8 +1,8 @@
 """WORLD_CLASS_PLAN row 11, section 17's first row: the review queue.
 
 The original vision: "confidence on every filing, low ones flagged for
-review". The card already flags a filing under `REVIEW_THRESHOLD` ("check
-this"); the queue is those notes and every note the janitor left in
+review". The card already flags a filing under `manager.REVIEW_CONFIDENCE`
+("Check this"); the queue is those notes and every note the janitor left in
 Uncategorised, until a person decides: Accept keeps the filing and takes the
 note out, Refile moves it (a move is a decision already), Split extracts it
 into notes. The dashboard's Categories widget says how many wait."""
@@ -70,7 +70,11 @@ def test_a_card_in_the_queue_offers_accept_refile_and_split():
     block = cards.split("function noteReviewActions", 1)[1].split("\n}\n", 1)[0]
     for label in ("ph:check Accept", "ph:folder-open Refile", "ph:scissors Split"):
         assert label in block
-    assert "/filing" in block and "toastAction(" in block
+    #: Accept, the note menu's item and "Check this" keep a filing through one function, with its Undo.
+    assert "keepFiling(entry)" in block
+    keep = frontend_text("note-cards-late.js").split("async function keepFiling(entry)", 1)[1].split("\n}\n", 1)[0]
+    assert "/filing" in keep and "toastAction(" in keep and "pushUndo(" in keep
+    assert "run: () => keepFiling(entry)" in frontend_text("entry-menu.js")
 
 
 def test_the_dashboard_says_how_many_wait():

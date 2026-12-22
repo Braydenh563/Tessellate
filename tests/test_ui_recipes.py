@@ -7612,6 +7612,21 @@ def test_a_radical_leaves_room_between_the_sign_and_the_radicand() -> None:
     assert re.search(r"padding:\s*0\.\d+em 0\.\d+em 0;", body), body
 
 
+def test_a_doubt_is_one_check_this_chip() -> None:
+    """DESIGN.md, "A doubt the app has about something it did itself": one chip on the server's word, its menu
+    the reason, the runner-up, Keep and the full choice (the owner, 2026-12-22: no percentages on cards)."""
+    late = frontend_text("note-cards-late.js")
+    make = late[late.index("function filingCheckChip(") :]
+    make = make[: make.index("\n}\n")]
+    assert "entry.filing_check" in make and "ai_confidence" not in make
+    assert '"review"' in make and 'setAttribute("aria-haspopup", "menu")' in make
+    menus = frontend_text("chip-menus.js")
+    menu = menus[menus.index("function openFilingCheckMenu(") :]
+    menu = menu[: menu.index("\n}\n")]
+    assert menu.index("File in ") < menu.index("Keep in ") < menu.index("Choose another category")
+    assert "ai_confidence" not in menu
+
+
 def test_an_offer_with_a_dismiss_is_the_split_chip() -> None:
     """DESIGN.md, "An offer on a thing that is taken or dismissed": a
     suggested tag is two halves inside one edge, a 24px dismiss half and not

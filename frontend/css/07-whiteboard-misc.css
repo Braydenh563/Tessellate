@@ -11955,10 +11955,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   color: var(--muted);
 }
 
-.entry-meta > .chip.filing-sure {
-  gap: var(--space-1);
-}
-
 .entry-meta > .chip.item-writes {
   color: var(--warn);
 }

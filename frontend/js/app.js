@@ -88,9 +88,6 @@ window.addEventListener("unhandledrejection", (e) =>
   ])
 );
 
-// Below this confidence an entry gets a "check this" flag (plan Phase 3).
-const REVIEW_THRESHOLD = 50;
-
 let allEntries = []; // latest GET /entries result, newest first
 // Whether that has ever come back. An empty notebook and a notebook that
 // has not loaded yet look identical from `allEntries.length` alone.
@@ -135,7 +132,7 @@ let focusTagsAfterRender = null;
 let focusBodyAfterRender = null;
 let inlineAction = null; // {id, kind: "context"|"continue"} open on a card
 let busyEntryId = null; // entry the AI is currently working on (spinner shown)
-let flashConfidenceId = null; // entry whose confidence badge just changed (flash once)
+let flashConfidenceId = null; // entry whose filing a re-read just changed (flash once)
 let noteSearch = ""; // Notes-tab text filter (Wave J)
 // Why each note is in the filtered list, keyed by id: `{explain, scores}` from
 // `GET /search` (the retrieval engine, Brief 11). The list itself is still
@@ -1160,7 +1157,7 @@ const LAZY_MODULES = {
   //: The tag manager and the bulk tag dialog (INBOX 447): see tag-manager.js.
   tagManager: ["/js/phone-shell-late.js", "/js/tag-manager.js"],
   //: The menus a note card's category and tag chips open: see chip-menus.js.
-  chipMenus: ["/js/chip-menus.js"],
+  chipMenus: ["/js/note-cards-late.js", "/js/chip-menus.js"],
   //: Groups of notes gathered by hand, and a note's further categories: see note-groups.js.
   noteGroups: ["/js/phone-shell-late.js", "/js/note-groups.js"],
   noteHistory: ["/js/note-history.js"],
@@ -1558,7 +1555,7 @@ const LAZY_ENTRY_POINTS = {
   askHistory: ["toggleAskHistoryPanel", "loadAskHistoryPage", "clearAskHistory", "viewAskHistoryTurn"],
   categories: ["openManageCategories", "mergeCategoryFromPanel", "splitCategoryFromPanel", "deleteCategoryFromPanel", "renameCategory", "chooseNoteCategory", "showCategoryNotes", "moveNotesToCategory", "pickCategoryColour", "pickCategoryIcon", "foldSide"],
   tagManager: ["openTagsSheet", "openBulkTags", "openBulkProperty", "renameTagEverywhere", "removeTagFromNote"],
-  chipMenus: ["openCategoryChipMenu", "openTagChipMenu"],
+  chipMenus: ["openCategoryChipMenu", "openFilingCheckMenu", "openTagChipMenu"],
   noteGroups: ["openNoteGroupsSheet"],
   attachments: ["attachmentAction"],
   ocrEngine: ["ocrEngineMount"],

@@ -13,8 +13,17 @@ from tessellate.entry import manager, service
 
 def card_choices(session: Session, entry) -> dict | None:  # noqa: ANN001
     """What a card that waits for a category offers in one press: at most two categories the note's
-    words point to, and a new one where they point to none it has. None for a note that is not waiting."""
+    words point to, and a new one where they point to none it has. A note filed without being sure
+    (`manager.needs_check`) is offered its runner-up, with the reason to look as `check` (L-general-3201).
+    None for any other note."""
     category = manager.category_name_for(session, entry)
+    if category != manager.UNCATEGORISED and manager.needs_check(entry) and not (entry.is_private or entry.is_deleted):
+        names, reasons, _proposal, _held, _why = service._offered_categories(session, entry, category)  # noqa: SLF001
+        runner = service.runner_up(names, reasons)
+        return {
+            "categories": [{"name": runner, "why": reasons[runner]}] if runner else [],
+            "new": None, "check": service.check_why(entry, runner),
+        }
     waiting = category == manager.UNCATEGORISED and not entry.user_filed and entry.filing_state != "pending"
     if not waiting or entry.is_private or entry.is_deleted:
         return None

@@ -490,6 +490,26 @@ def _choices_filled(session: Session, content: str, entry_id: int, category: str
     return explained
 
 
+#: Why an unsure filing is worth a look when no other category stands out.
+LITTLE_WHY = "Little in your other notes says where this goes."
+#: And when an edit took the words it was filed by away (`editing._reread_filing`).
+EDITED_WHY = "You edited it after it was filed, and its words point elsewhere now."
+
+
+def runner_up(names: list[str], reasons: dict[str, str]) -> str | None:
+    """The first offered category the note's own words point to; one only used lately is not a runner-up."""
+    return next((name for name in names if reasons.get(name) and reasons[name] != RECENT_WHY), None)
+
+
+def check_why(entry, runner: str | None) -> str:  # noqa: ANN001
+    """Why the app asks about a filing it is not sure of (L-general-3201), in one line."""
+    from tessellate.entry import editing
+
+    if entry.filing_state == manager.WORDS_FILED and entry.ai_confidence <= editing.EDITED_AWAY_CONFIDENCE:
+        return EDITED_WHY
+    return f"It also reads like your {runner} notes." if runner else LITTLE_WHY
+
+
 def _proposal_chip(entry, category: str, call) -> dict | None:  # noqa: ANN001
     """The "New category" chip: the model's own new name (L-general-600), a chip
     and never a write, ahead of the pack's, which only guesses from topic words."""
@@ -628,7 +648,7 @@ def filing_status(session: Session, entry) -> dict:  # noqa: ANN001
     #: A pick the calibration put under the review line (`filing_certainty`)
     #: is offered the same way: the alternatives beside the one it chose.
     #: So is a words filing an edit took the words from (L-general-616).
-    unsure_pick = decided_by in ("ai", "words") and 0 < shown < manager.REVIEW_CONFIDENCE
+    unsure_pick = decided_by in ("ai", "words") and category != manager.UNCATEGORISED and manager.needs_check(entry)
     suggestions: list[str] = []
     reasons: dict[str, str] = {}
     why = ""
@@ -637,6 +657,7 @@ def filing_status(session: Session, entry) -> dict:  # noqa: ANN001
     waits = ""
     if (decided_by == "none" and category == manager.UNCATEGORISED) or unsure_pick:
         suggestions, reasons, proposal, held, waits = _offered_categories(session, entry, category)
+        why = check_why(entry, runner_up(suggestions, reasons)) if unsure_pick else ""
     elif (decided_by == "words" or state == manager.STAND_IN) and category != manager.UNCATEGORISED:
         #: A stand-in while the model answers shows the words' reason too (L-general-602).
         why = _filing_why(session, entry, category)
@@ -647,6 +668,8 @@ def filing_status(session: Session, entry) -> dict:  # noqa: ANN001
         "filing_state": state,
         "category": category,
         "ai_confidence": shown,
+        #: The one verdict the page reads (`manager.needs_check`): it says so without a number.
+        "filing_check": unsure_pick,
         "similar": similar,
         "filed_by": decided_by,
         "suggestions": suggestions,

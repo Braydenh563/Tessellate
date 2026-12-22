@@ -213,16 +213,23 @@ def read_first(session: Session, content: str, exclude_entry_id: int | None = No
 
 def file_first(decision, first: First, held_for: str | None):  # noqa: ANN001, ANN201
     """The vote's `decision` with `first`'s category filed first, or held when `held_for` names a
-    sensitive topic (decision 6)."""
-    from tessellate.ai import filing_evidence
+    sensitive topic (decision 6). Where the words alone would have filed it in another category the number goes
+    under the review line, so the card asks: in the filing sets 4 of 9 such filings were wrong, and 2 of the 19 the
+    words did not contradict (L-general-3201)."""
+    from tessellate.ai import filing_evidence, lexical_hold
     from tessellate.ai.filing_decision import Candidate
+    from tessellate.entry import manager
 
+    doubted = decision.filed is not None and decision.filed.name != first.name
+    confidence = min(first.confidence, manager.REVIEW_CONFIDENCE - 1) if doubted else first.confidence
     chosen = next((c for c in decision.ranked if c.name == first.name), None) or Candidate(
         name=first.name, score=1.0, words=[], topics={}, notes=0, named=True, evidence=filing_evidence.STRONG
     )
     chosen.said = first.why
     decision.ranked = [chosen, *(c for c in decision.ranked if c is not chosen)]
-    decision.filed, decision.confidence, decision.held, decision.unsure = chosen, first.confidence, False, False
+    decision.filed, decision.confidence, decision.held, decision.unsure = chosen, confidence, False, False
     if held_for:
         decision.filed, decision.held, decision.sensitive = None, True, held_for
+    elif lexical_hold.is_unsure(confidence):  # "Ask when unsure" is on: a doubted one waits like any other
+        decision.filed, decision.unsure = None, True
     return decision

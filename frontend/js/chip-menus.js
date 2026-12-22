@@ -38,7 +38,7 @@
       return;
     }
     const box = chipEl.getBoundingClientRect();
-    openMenuAtPoint(items, ariaLabel, x ?? box.left, y ?? box.bottom + 4);
+    openMenuAtPoint(items, ariaLabel, x ?? box.left, y ?? box.bottom + 4, null, x === undefined ? "start" : null);
     const menu = document.querySelector(".action-menu:not(.hidden)");
     if (menu) {
       //: The chip is the menu's opener as far as the closer is concerned: it is
@@ -78,6 +78,28 @@
     );
   }
 
+  //: "Check this" (L-general-3201): why the app asks, the category it would try next, keep it, or the full choice.
+  //: `after` is told once an answer landed, for a surface that draws the note itself (the graph's panel).
+  async function openFilingCheckMenu(chipEl, entry, after = () => {}) {
+    if (entry.filing_choices === undefined) {
+      const got = await apiJson(`/entries/filing-offer/choices?ids=${entry.id}`, { silent: true }).catch(() => ({}));
+      entry.filing_choices = got[entry.id] || null;
+    }
+    const { check = "It is not sure where this goes.", categories = [] } = entry.filing_choices || {};
+    const answer = (run) => async () => (await run()) && after();
+    const choose = () => chooseNoteCategory([entry.id], entry.category);
+    openChipMenu(
+      chipEl,
+      [
+        { label: `ph:info ${check}`, title: categories[0]?.why || categoryWhyHere(entry), run: choose },
+        ...categories.map((c) => ({ label: `ph:folder File in ${c.name}`, title: `File it under ${c.name}`, description: c.why, run: answer(() => moveNotesToCategory([entry.id], c.name)) })),
+        { label: `ph:check Keep in ${entry.category}`, title: "It is right: do not ask again", run: answer(() => keepFiling(entry)) },
+        { label: "ph:folder-open Choose another category…", title: "Move this note to a different category", run: choose },
+      ],
+      "Check this filing"
+    );
+  }
+
   //: A tag chip (INBOX 447 (4)): right-click, or the menu key. `x` and `y` are
   //: the pointer when there was one.
   function openTagChipMenu(chipEl, entry, tag, x, y) {
@@ -96,5 +118,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { openCategoryChipMenu, openTagChipMenu });
+  Object.assign(window, { openCategoryChipMenu, openFilingCheckMenu, openTagChipMenu });
 })();
