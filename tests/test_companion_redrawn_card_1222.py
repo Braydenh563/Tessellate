@@ -20,8 +20,8 @@ FOLLOW = (Path(__file__).resolve().parents[1] / "frontend/js/avatars-follow.js")
 
 def _again(rows: list[dict], glue: dict) -> str | None:
     """The row the follow loop takes for its panel, given the rows on the page now (each its path, id, class and width)."""
-    at = FOLLOW.index("if (!g.el.isConnected && g.sel) {")
-    block = FOLLOW[at : re.compile(r"^    \}\n", re.M).search(FOLLOW, at).end()]
+    at = FOLLOW.index("function nameMarkBuddyPanelAgain(g) {")
+    block = FOLLOW[at : re.compile(r"^  \}\n", re.M).search(FOLLOW, at).end()] + "nameMarkBuddyPanelAgain(g);"
     js = (
         f"const rows = {json.dumps(rows)}.map((r) => ({{ ...r, isConnected: true, className: r.cls, dataset: r.id ? {{ id: r.id }} : {{}},"
         " getBoundingClientRect: () => ({ width: r.w }) }));"

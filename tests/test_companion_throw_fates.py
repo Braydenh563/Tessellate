@@ -224,8 +224,8 @@ def test_the_moments_are_transforms_on_the_figure_and_block_nothing() -> None:
     for rule in re.findall(r"\{([^{}]*)\}", CSS):
         for prop, value in re.findall(r"([\w-]+):\s*([^;]+);", rule):
             # `transition: none` takes the page's own easing off a turn the script writes every frame, `add` lays the bonk's
-            # wobble over that turn, and `--nmb-wall` is the side a splat is shifted to (L-general-3301).
-            if (prop, value) in {("transition", "none"), ("animation-composition", "add")} or prop == "--nmb-wall":
+            # wobble over that turn (L-general-3301).
+            if (prop, value) in {("transition", "none"), ("animation-composition", "add")}:
                 continue
             assert prop in {"scale", "transform-origin", "animation", "translate", "rotate"}, prop
     # The climb's wait and the splat's class are outside the frame loop's body.
