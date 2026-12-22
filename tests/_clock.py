@@ -97,6 +97,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.core.recordings", "utcnow"),
     ("tessellate.core.vault", "utcnow"),
     ("tessellate.entry.bin", "utcnow"),
+    ("tessellate.entry.dir_import_parts", "utcnow"),
     ("tessellate.entry.folder_sync", "utcnow"),
     ("tessellate.entry.listing", "utcnow"),
     ("tessellate.entry.manager", "utcnow"),

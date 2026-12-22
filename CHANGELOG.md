@@ -56,6 +56,14 @@ below). Versioning is `0.x` while the app stabilises.
 - Timeline as a table (every phone) opens on today, not the furthest future date, and Today works there, bringing back the date order if another column sorts.
 - First set-up from two windows at once tells the second a password is already set, instead of a server error.
 - Unlocking comes back to the page you locked: Library and Notes sub-tabs were reset under you, and a page opened on a link jumped back to that link.
+- Import: the Markdown export comes back in as the .zip it is (Import files takes a .zip, and the preview lists the notes in it); notes that were in the bin go back to the bin, not among your notes.
+- Import: choosing files or a folder again after an import was cut off no longer doubles the last note, and a folder of your own export brings in only what is missing.
+- Sync: the last-synced line and the folder sheet say what stayed on this computer and why (reminders, saved links, recordings, chats, contacts and goals do not travel yet), how many links came in, and what waits for an unlock.
+- Sync: a note you made private stays private when the other computer still has it readable, and none of its words are left in History or the activity log on either one; before, they were written there in the clear and called a conflict.
+- Sync: notes keep the day they were made and edited, where they came from (a web clip stays a clip), and whether they are a draft. Notes synced before this get them back at the next sync.
+- Sync: the links between notes travel, with their reasons, kinds and properties; so do replies. A link removed on one computer goes on the other, and a link on a private note stays sealed on both. Before, every link was left behind.
+- Sync: a private note's tags travel with it, and one that arrives while the notebook is locked waits for the unlock.
+- Notes: opening a note no longer moves its last-changed time, which could make a sync keep an older copy over a newer edit.
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
 - Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.

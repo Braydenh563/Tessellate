@@ -39,7 +39,7 @@ from tessellate.core.database import (
     impersonate_workspace,
 )
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import export_folder, manager, private_board, private_files, sync_extras, sync_keys
+from tessellate.entry import export_folder, manager, private_board, private_files, sync_extras, sync_keys, sync_links
 from tessellate.entry.bin import purge_document
 from tessellate.repo import documents as document_repo
 from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SegmentError, _find, withdraw, withdraw_verdict
@@ -390,7 +390,7 @@ def _wanted(session: Session, data_dir: Path, me: str, peer: str, lines: list[di
     Three-way, against the hash both had at the last sync: a removed row (a
     drawing rubbed out) changes no time, so the times alone would let the
     other side's older copy bring it back."""
-    here = {_key(x["kind"], x["sid"]): x["hash"] for x in sync_extras.manifest(session, data_dir, me)["items"]}
+    here = {_key(x["kind"], x["sid"]): x["hash"] for x in sync_extras.lines(session, data_dir, me)}
     base = sync_state.peer(data_dir, peer).get("synced")
     base = base if isinstance(base, dict) else {}
     out: dict[str, list[str]] = {kind: [] for kind in sync_extras.KINDS}
@@ -444,9 +444,10 @@ def _apply_files(session: Session, link: Any, apply: Apply, sids: list[str], rep
 
 
 def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync_keys.Keys | None) -> dict[str, int]:
-    """Documents, boards and files from the paired computer; counts by outcome."""
+    """Documents, boards, files and the links between notes from the paired computer; counts by outcome."""
     peer = link.name
-    lines = checked(link.manifest(me), peer)
+    answer = link.manifest(me)
+    lines = checked(answer, peer)
     apply = Apply(session, data_dir, me, peer, both)
     report = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0}
     wanted, apply.force, agreed = _wanted(session, data_dir, me, peer, lines)
@@ -461,8 +462,9 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
             for sid in _gone_files(data_dir, me, peer, lines):
                 apply.remove_file(sid)
                 session.commit()
+            links = sync_links.pull(session, me, answer.get("links"), both)
     finally:
         apply.flush()
     own = sorted(x["sid"] for x in lines if x["kind"] == "file" and x["sid"].startswith(f"{me}:"))
     sync_state.save_peer(data_dir, peer, seen_files=own, synced=agreed)
-    return report
+    return {**report, "waiting": report["waiting"] + links["waiting"], "links": links["links"]}

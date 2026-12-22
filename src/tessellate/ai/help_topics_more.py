@@ -95,7 +95,7 @@ MORE_TOPICS: list[dict] = [
             "import markdown", "import a folder", "import a pdf", "import word",
             "import as a document", "slide deck", "merge duplicates",
             "tidy up duplicates", "full backup", "mmenc", "seal a backup",
-            "export csv", "export json", "exports folder", "zip",
+            "export csv", "export json", "exports folder", "zip", "import a zip", "import my export",
         ),
         "body": (
             "Settings, Import & export. Export notes only as JSON, CSV or Markdown. Export full backup saves the "
@@ -105,8 +105,8 @@ MORE_TOPICS: list[dict] = [
             "Open exports folder and Save exports to set where files land. Tidy up "
             "duplicates finds notes that say much the same thing, no AI "
             "needed; merging keeps every tag, bins the rest. Import "
-            "markdown files or a folder under Import notes (Obsidian frontmatter is understood; a "
-            "preview lists the files first, so you can untick any), "
+            "markdown files, a .zip of them (this app's Markdown export is one) or a folder under Import notes (Obsidian "
+            "frontmatter is understood; a preview lists the notes first, so you can untick any), "
             "or a PDF, Word file or slide deck, one note per chapter or slide (once installed). "
             "The same group brings notes in from another app. "
             "To keep a file whole as a document you can edit instead, open "
@@ -809,7 +809,7 @@ MORE_TOPICS: list[dict] = [
         "id": "folder-sync",
         "keywords": (
             "sync", "sync between computers", "sync folder", "two computers", "usb stick", "syncthing", "no server",
-            "merge notes", "another computer", "sync conflict", "edited on both",
+            "merge notes", "another computer", "sync conflict", "edited on both", "what syncs", "reminders did not sync",
         ),
         "body": (
             "Sync between computers (Settings, Import & export; or the command palette, Ctrl+K) has two ways in with "
@@ -817,11 +817,12 @@ MORE_TOPICS: list[dict] = [
             "a folder when they are not: a USB stick, a Syncthing folder or a cloud drive's folder on each computer. "
             "Press Sync through a folder, type the folder and a sync passphrase (at least 8 characters, the same on "
             "every computer; it is never saved) and press Sync now. Each computer writes only its own file there, "
-            "encrypted, and reads the others'; press it on each computer to bring them level. Notes, documents, boards "
-            "and attached files travel; private notes never go into the folder, and a note, document or board made "
+            "encrypted, and reads the others'; press it on each computer to bring them level. Notes with "
+            "their dates, links and replies, documents, boards and attached files travel; reminders, saved links, recordings, "
+            "chats, contacts and goals do not yet, and the last-synced line counts them. Private notes never go into the folder, and a note, document or board made "
             "private after it was shared is withdrawn from the other computer, with its History there (one changed "
             "there is kept and says so). A change made on both computers keeps "
-            "the later one and the other words stay in History, so nothing is lost; a note moved to the bin on one "
+            "the later one and the other words stay in History; a note moved to the bin on one "
             "lands in the other's bin, and a file removed on one is removed on the other. A file that cannot be opened "
             "(a different passphrase) is counted and left alone. A notebook folder copied to another computer has the "
             "same sync id and is refused, and so is a second copy writing the same file in the folder: on one copy, press "
