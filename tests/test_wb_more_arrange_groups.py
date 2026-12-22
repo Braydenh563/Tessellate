@@ -18,7 +18,7 @@ INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
 def _js_groups() -> list[tuple[str, list[str]]]:
     start = COMMANDS.index("const WB_MORE_ARRANGE_GROUPS = [")
-    block = COMMANDS[start : COMMANDS.index("\n  ];\n", start)]
+    block = COMMANDS[start : COMMANDS.index("\n];\n", start)]
     return [
         (m.group(1), re.findall(r'"([\w-]+)"', m.group(2)))
         for m in re.finditer(r'label: "([^"]+)", ids: \[([^\]]*)\]', block)

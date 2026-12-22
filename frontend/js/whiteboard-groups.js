@@ -762,12 +762,12 @@
     return kind === "sketch" && !anchor.f && wbSketchFrame(item) ? { box: wbItemBBox(kind, item), rot: 0 } : wbItemBBox.turned(kind, item);
   }
   //: Shift for a finger: until the empty canvas is tapped, a tap adds an item to the selection or takes it out.
-  function wbPickMore() {
+  wbAddGate.pickMore = () => {
     wbAddGate.picking = true;
     toast("Tap each item to add it or take it out. Tap the empty canvas when you are done.");
-  }
+  };
 
   wbItemBBox.framedPorts = wbItemFramedPorts;
   wbItemBBox.anchorBox = wbAnchorBox;
-  Object.assign(window, { wbGroupChain, wbTopGroup, wbNewGroupId, wbCommonGroupPrefix, wbItemsWithGroupPrefix, wbGroupSelection, wbGroupButtonState, wbSyncGroupButtons, wbUngroupSelection, wbItemElement, wbItemBBox, wbContentBounds, wbFreeArea, wbSameView, wbRefitIfFitted, wbZoomToFit, wbZoomAnchor, wbZoomStep, wbBoardHasFocus, wbZoomKey, wbZoomTo100, wbZoomToSelection, wbFrameMapOnOpen, wbFrameBoardOnOpen, wbRestoreOrFrameBoard, wbFoldNativeScroll, wbCenterOn, wbQueueReveal, wbPickMore });
+  Object.assign(window, { wbGroupChain, wbTopGroup, wbNewGroupId, wbCommonGroupPrefix, wbItemsWithGroupPrefix, wbGroupSelection, wbGroupButtonState, wbSyncGroupButtons, wbUngroupSelection, wbItemElement, wbItemBBox, wbContentBounds, wbFreeArea, wbSameView, wbRefitIfFitted, wbZoomToFit, wbZoomAnchor, wbZoomStep, wbBoardHasFocus, wbZoomKey, wbZoomTo100, wbZoomToSelection, wbFrameMapOnOpen, wbFrameBoardOnOpen, wbRestoreOrFrameBoard, wbFoldNativeScroll, wbCenterOn, wbQueueReveal });
 })();

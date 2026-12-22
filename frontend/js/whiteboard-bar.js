@@ -917,7 +917,7 @@
   // shift-click another" and "shift-click two in a row" end up in the same
   // state.
   function wbHandleItemClick(kind, id, event) {
-    //: `picking` is Shift for a finger ("Select more", `wbPickMore`), until the empty canvas is tapped.
+    //: `picking` is Shift for a finger ("Select more", `wbAddGate.pickMore`), until the empty canvas is tapped.
     if (event.shiftKey || (wbAddGate.picking && event.type === "click")) {
       if (wbSelectedItem) {
         wbMultiSelection.add(wbMultiKey(wbSelectedItem.kind, wbSelectedItem.id));

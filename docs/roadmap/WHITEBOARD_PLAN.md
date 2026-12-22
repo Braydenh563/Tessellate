@@ -1439,6 +1439,7 @@ Call-site grep in `frontend/js`, then a `ux-auditor` and a `blind-tester` pass o
 4. **Insert** adds and never edits. **Edit** holds the clipboard, selecting by kind, labels, icons in use and the copied style. **Arrange** shows Group and Lock at once, then five submenus named for what they do.
 5. **Board** is about the whole board: name, copy, share, history, workshop, chat, kind, help, clear, delete.
 6. **Right-click on empty canvas** pastes, adds here, turns the grid on or off and opens the board's settings.
+   **On an item** Group, Ungroup and Lock are rows of their own; a held item on a phone also has Select more.
 Nothing was removed: a control that moved keeps its id, its stored setting, its key and its Find anything words.
 7. **The phone's More sheet** is the same map: what is done most first, then a group for each menu above. A row that cannot run now is left out until it is searched for.
 

@@ -16,6 +16,7 @@ SRC = frontend_text("whiteboard.js")
 
 def test_the_saved_focus_must_be_on_screen() -> None:
     start = SRC.index("function wbStopPresenting()")
-    block = SRC[start : start + 1400]
+    # The whole function: a fixed length cut the check off when leaving also had to wake the page behind (2026-12-22).
+    block = SRC[start : SRC.index("\n}\n", start)]
     assert "focus.getClientRects().length" in block
     assert "(back ?? container)?.focus" in block or "back.focus" in block

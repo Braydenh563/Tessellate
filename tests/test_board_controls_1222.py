@@ -269,7 +269,7 @@ def _fn(name: str, start: str) -> str:
     """One function of a wrapped script, whole."""
     src = _src(name)
     at = src.index(start)
-    return src[at : src.index("\n  }\n", at) + 5]
+    return src[at : re.compile(r"\n  \};?\n").search(src, at).end()]
 
 
 def test_an_open_outline_gives_way_when_a_board_opens():
@@ -329,8 +329,8 @@ def test_a_finger_can_pick_several():
     got = _run("""
 const wbMultiSelection = new Set(), wbAddGate = { picking: false }, log = []; let wbSelectedItem = { kind: "object", id: 1 };
 const wbMultiKey = (k, i) => `${k}:${i}`, wbApplySelectionHighlight = () => {}, toast = (t) => log.push(t);
-""" + _fn("whiteboard-groups.js", "  function wbPickMore(") + _fn("whiteboard-bar.js", "  function wbHandleItemClick(") + """
-wbPickMore(); const tap = (id) => wbHandleItemClick("object", id, { type: "click", shiftKey: false });
+""" + _fn("whiteboard-groups.js", "  wbAddGate.pickMore = ") + _fn("whiteboard-bar.js", "  function wbHandleItemClick(") + """
+wbAddGate.pickMore(); const tap = (id) => wbHandleItemClick("object", id, { type: "click", shiftKey: false });
 tap(2); tap(3); tap(2); console.log(JSON.stringify([...wbMultiSelection]));""")
     assert got == ["object:1", "object:3"]
     assert "wbAddGate.picking = false" in _fn("whiteboard-bar.js", "  function clearWbSelection(")

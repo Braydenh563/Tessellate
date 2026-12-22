@@ -36,7 +36,7 @@ def _say(items: str) -> list[str]:
         + _fn(frontend_text("whiteboard-clipboard.js"), "wbIsLinkSketch")
         + _fn(inter, "wbMermaidKind")
         + _fn(clip, "wbMermaidTitle")
-        + _fn(clip, "wbLinkEndWords")
+        + _fn(clip, "wbLinkEndWords") + _fn(clip, "wbLinkSpokenName")
         + _fn(clip, "wbLinkData") + _fn(clip, "wbPictureWords") + _fn(clip, "wbDiagramWords") + _fn(clip, "wbCardWord")
         + _fn(bar, "wbCardSpokenName") + _fn(bar, "wbItemSpokenName")
         + "const WB_MAP_KINDS = new Set(['topic', 'note', 'document', 'file', 'link']); const wbMapLabel = (i) => i.data.label; const wbFrameTitle = (i) => i.data.title;\n"
