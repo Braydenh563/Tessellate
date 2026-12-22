@@ -357,51 +357,53 @@ function syncSelectbarCount(idPrefix, n) {
   document.getElementById(`${idPrefix}-grid`)?.classList.toggle("is-choosing", n > 0);
 }
 
-//: Builds one `.library-contextbar`, the same element `#library-docs-selectbar`
-//: and `#library-media-selectbar` already are in index.html, so a sub-tab
-//: that never had one gets the identical bar rather than a fourth visual
-//: treatment for "items are selected".
 //: **One "Select all" for every Library selection bar** (owner: "no select
 //: all option??"). A bar names the list it governs (`data-select-all-for`),
 //: and the button works through that list's own tick boxes, dispatching the `change` each
 //: tick already listens for, so no list needs its own selection code. It reads "Select none"
 //: when everything shown is ticked, and ticks only what is rendered (on a paged list, this page).
-const SELECT_ALL_TICKS = "input.doc-list-tick, input.library-card-tick, input.library-tile-tick";
-let selectingAll = false; // the bulk loop syncs the labels once, at its end
+(() => {
+  const SELECT_ALL_TICKS = "input.doc-list-tick, input.library-card-tick, input.library-tile-tick";
+  let selectingAll = false; // the bulk loop syncs the labels once, at its end
 
-function shownTicksIn(list) {
-  return [...list.querySelectorAll(SELECT_ALL_TICKS)].filter((t) => t.getClientRects().length);
-}
+  function shownTicksIn(list) {
+    return [...list.querySelectorAll(SELECT_ALL_TICKS)].filter((t) => t.getClientRects().length);
+  }
 
-function syncSelectAllLabels() {
-  for (const button of document.querySelectorAll("button[data-select-all-for]")) {
+  function syncSelectAllLabels() {
+    for (const button of document.querySelectorAll("button[data-select-all-for]")) {
+      const list = document.getElementById(button.dataset.selectAllFor);
+      const ticks = list ? shownTicksIn(list) : [];
+      const all = ticks.length > 0 && ticks.every((t) => t.checked);
+      setLabel(button, all ? "ph:x-square Select none" : "ph:checks Select all");
+    }
+  }
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest?.("button[data-select-all-for]");
+    if (!button) return;
     const list = document.getElementById(button.dataset.selectAllFor);
-    const ticks = list ? shownTicksIn(list) : [];
-    const all = ticks.length > 0 && ticks.every((t) => t.checked);
-    setLabel(button, all ? "ph:x-square Select none" : "ph:checks Select all");
-  }
-}
+    if (!list) return;
+    const ticks = shownTicksIn(list);
+    const want = ticks.some((t) => !t.checked);
+    selectingAll = true;
+    for (const tick of ticks) {
+      if (tick.checked === want) continue;
+      tick.checked = want;
+      tick.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    selectingAll = false;
+    syncSelectAllLabels();
+  });
+  document.addEventListener("change", (event) => {
+    if (!selectingAll && event.target.matches?.(SELECT_ALL_TICKS)) syncSelectAllLabels();
+  });
+})();
 
-document.addEventListener("click", (event) => {
-  const button = event.target.closest?.("button[data-select-all-for]");
-  if (!button) return;
-  const list = document.getElementById(button.dataset.selectAllFor);
-  if (!list) return;
-  const ticks = shownTicksIn(list);
-  const want = ticks.some((t) => !t.checked);
-  selectingAll = true;
-  for (const tick of ticks) {
-    if (tick.checked === want) continue;
-    tick.checked = want;
-    tick.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-  selectingAll = false;
-  syncSelectAllLabels();
-});
-document.addEventListener("change", (event) => {
-  if (!selectingAll && event.target.matches?.(SELECT_ALL_TICKS)) syncSelectAllLabels();
-});
-
+//: Builds one `.library-contextbar`, the same element `#library-docs-selectbar`
+//: and `#library-media-selectbar` already are in index.html, so a sub-tab
+//: that never had one gets the identical bar rather than a fourth visual
+//: treatment for "items are selected".
 function createLibrarySelectbar(idPrefix, ariaLabel, listId = null) {
   const bar = document.createElement("div");
   bar.id = `${idPrefix}-selectbar`;
