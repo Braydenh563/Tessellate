@@ -43,12 +43,14 @@ below). Versioning is `0.x` while the app stabilises.
 - Restore: a computer switched off half way through finishes putting the files back at the next start, and a full disk changes nothing.
 - Delete everything: the copy it takes holds the pictures and files, and nothing is deleted if one of them cannot be copied. Daily backups no longer push that copy out of the list.
 - Backups: after a restore the panel no longer says the daily backup has not run yet.
+- Backups: restoring a full backup brings back which reader (RapidOCR or Tesseract) you chose for text in pictures.
 - Writing desk: a private draft on a computer whose private notes are locked says so, and Save asks for the password and then saves it private. It used to say "Save it to keep it", and that save was refused.
 - Sign-in: wrong passwords tried from another device no longer lock out the computer Tessellate runs on.
 - An edit card says when the note or document was changed after Atlas prepared the edit, shows the changes against the newer text, and offers both: Use Atlas's version, or Keep the newer text. It used to write over the newer words.
 - Documents: Undo and redo of an edit accepted in the open document work again; both were refused.
 - Skills: a run picked up again at a later step remembers that an earlier step read an imported note or a web page, so its changes still ask first. One that read only your own notes carries on without asking.
 - Other devices: a phone or another computer is shown a folder's name, not its full path with your account name in it, in Settings, exports, the log and the support bundle; the tool server's snippet and its token are shown only on the computer itself.
+- Other devices: the Health page's recent errors no longer show a phone this computer's folder paths, as the Logs page already did.
 - Outside programs: a token limited to a category no longer lists or reads your skills.
 - Categories: each one gets an icon that fits its name, or its notes, chosen on your computer with no model; it stays the same from then on, two categories do not share one while another fits, and one that nothing fits keeps its colour dot.
 - Categories: Colour and icon is one sheet, on a category's menu, the badge on a note, New category and Manage categories: pick another, choose any icon or emoji, or use the colour dot. What you choose is never replaced.

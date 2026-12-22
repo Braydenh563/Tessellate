@@ -71,7 +71,11 @@ def test_the_backups_group_shows_its_schedule_with_the_last_success():
     assert page.index('id="backup-schedule"') < page.index('id="backup-list"')
     assert "function backupScheduleWords" in script and "/jobs/last-runs" in script
     assert "The last try failed" in script and "Next due" in script
-    assert "the line above the list says when the last one" in page  # the ? popover names it
+    # The '?' card is four rows since 2026-12-22, so the line is named in the Guide topic behind it.
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    bodies = {topic["id"]: topic["body"] for topic in HELP_TOPICS}
+    assert "A line above the List gives the schedule, last run, whether it worked" in bodies["import-export"]
 
 
 def test_the_backup_row_shows_origin_and_verified_as_badges():

@@ -167,6 +167,7 @@ _RESTORED = frozenset(
         "night_shift_budget_tokens",
         "note_types_high_id",
         "note_types_seeded",
+        "ocr_engine",
         "ocr_language",
         "ocr_model",
         "sample_notebook_added",
