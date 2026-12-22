@@ -196,7 +196,7 @@ def groups(notes: list[dict], skip: set[str] | frozenset[str] = frozenset()) -> 
     return out
 
 
-_MARKS = lazy_compile(r"(?m)^\s*(?:#{1,6}\s+|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+)|\*\*|__|`")
+_MARKS = lazy_compile(r"(?m)^[^\S\n]*(?:#{1,6}\s+|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+)|\*\*|__|`")
 
 
 def plain_snippet(content: str | None, limit: int = 60) -> str:

@@ -572,7 +572,7 @@ def keeps(prose: str, facts: str, question: str, counts: dict[str, set[str]], ne
 
 
 _MISS_WORDS = re.compile(r"\b(?:find|found|in your notes|no notes)\b", re.I)
-_FACT_ROW = re.compile(r"^\s*(?:[-*]|\|)", re.M)
+_FACT_ROW = re.compile(r"^[^\S\n]*(?:[-*]|\|)", re.M)
 
 
 def _denies_facts(prose: str, facts: str, question: str) -> bool:
@@ -676,7 +676,7 @@ def _says_asked(said: list[tuple[str, str | None]], facts: str, question: str, e
 _NEGATION = re.compile(r"\b(?:no|none|nothing|nowhere|nobody|not|never|neither|nor|without|empty|zero)\b|n't\b")
 _PIVOT = re.compile(r"\b(?:but|however|although|though|except|apart from|other than|instead|meanwhile)\b")
 _APP_WORDS = {"notes", "note", "chat", "library", "tessellate", "settings", "ask", "documents", "reminders", "boards", "search", "i", "i'm", "i've", "i'd", "you", "you'll", "you've"}
-_LIST_LINE = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s", re.M)
+_LIST_LINE = re.compile(r"^[^\S\n]*(?:[-*•]|\d+[.)])\s", re.M)
 _MAX_SENTENCES = 3
 _MAX_CHARS = 260
 

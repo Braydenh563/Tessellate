@@ -139,7 +139,7 @@ def _actions(out, name: str, views: list) -> bool:  # noqa: ANN001
     """"Lena needs to update the roadmap and email the beta testers." from the
     lines that open on "Lena:", in every note found."""
     said, first = [], None
-    label = re.compile(rf"^\s*(?:[-*]\s+(?:\[[ xX]\]\s+)?)?{re.escape(name)}\s*:\s*(.+?)\.?\s*$", re.I | re.M)
+    label = re.compile(rf"^[^\S\n]*(?:[-*]\s+(?:\[[ xX]\]\s+)?)?{re.escape(name)}\s*:\s*(.+?)\.?\s*$", re.I | re.M)
     for view in views:
         for found in label.finditer(str(view.note.get("content") or "")):
             what = found.group(1)

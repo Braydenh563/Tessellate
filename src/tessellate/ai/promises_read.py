@@ -53,9 +53,11 @@ _KIN = (
     "teacher|tutor|coach|boss|doctor|nurse|mum|mom|dad|gran|nan|grandma|grandad|parents|partner|girlfriend|boyfriend|"
     "wife|husband|sister|brother|son|daughter|flatmate|housemate|neighbour|neighbor|carer|childminder"
 )
-_ONE = rf"(?:{_NAME}['’]s (?:{_KIN})\b|(?:[Tt]he|[Mm]y|[Oo]ur) (?:{_ROLES})|[Mm]um|[Mm]om|[Dd]ad|{_NAME})"
+#: "Mom" is read as family or as a name, never both: with two ways to read each, thirty in a row were a billion (L-general-3834).
+_PLAIN = r"(?!(?:Mum|Mom|Dad)\b(?![-'’ ][A-Z]))"
+_ONE = rf"(?:{_NAME}['’]s (?:{_KIN})\b|(?:[Tt]he|[Mm]y|[Oo]ur) (?:{_ROLES})|[Mm]um|[Mm]om|[Dd]ad|{_PLAIN}{_NAME})"
 #: One person, or several said together: "Gene, Jayden and Sam", "mum & dad". `names_in` takes them apart.
-_WHO = rf"{_ONE}(?:(?:,\s*(?:and\s+|&\s*)?|\s+(?:and|&)\s+){_ONE})*"
+_WHO = rf"{_ONE}(?:(?:,\s*(?:and\s+|&\s*)?|\s+(?:and|&)\s+){_ONE}){{0,30}}"
 _BETWEEN = re.compile(r",\s*(?:and\s+|&\s*)?|\s+(?:and|&)\s+")
 _PRONOUN = r"(?:he|she|they|He|She|They)"
 _THEM = r"(?:him|her|them)"

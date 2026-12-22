@@ -62,7 +62,7 @@ _COMPOUND = re.compile(
 #: Leaked bookkeeping (H3 strips it) and markdown list numbering are not claims.
 #: "the 24 hour clock" is not a figure from the notes either; `without_clock_style` takes it out (L-chat-409).
 _IGNORED = re.compile(
-    r"(?m)^\s*(?:\d+[.)]|[-*+])\s+|\[\d+\]|\bnote (?:id\s*)?#?\d+\b|\bid[:=]?\s*\d+\b",
+    r"(?m)^[^\S\n]*(?:\d+[.)]|[-*+])\s+|\[\d+\]|\bnote (?:id\s*)?#?\d+\b|\bid[:=]?\s*\d+\b",
     re.IGNORECASE,
 )
 _SENTENCE_START = re.compile(r"(?:^|[.!?:;]\s+|\n\s*(?:[-*+]|\d+[.)])?\s*|\(\s*|[\"“]\s*)$")

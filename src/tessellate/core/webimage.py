@@ -10,9 +10,7 @@ app's own origin and an SVG is markup that can run script.
 
 from __future__ import annotations
 
-import time
-
-from tessellate.core import egress, webclip
+from tessellate.core import egress, fetch_deadline, webclip
 
 #: A picture, not a video or a poster scan: past this the link is refused.
 IMAGE_MAX_BYTES = 10_000_000
@@ -61,16 +59,14 @@ def _sniffed(body: bytes) -> str | None:
     return None
 
 
-def _read(response, deadline: float) -> bytes:  # noqa: ANN001
+def _read(response, limit: fetch_deadline.Limit) -> bytes:  # noqa: ANN001
     body = bytearray()
     for chunk in response.iter_content(65536):
         body.extend(chunk)
         if len(body) > IMAGE_MAX_BYTES:
             response.close()
             raise webclip.ClipRefused("That picture is too large to keep.")
-        if time.monotonic() > deadline:
-            response.close()
-            raise webclip.ClipRefused("That picture took too long to arrive.", 502)
+        limit.check()
     return bytes(body)
 
 
@@ -79,19 +75,21 @@ def fetch_image(url: str) -> dict:
     """GET one public picture, checking every hop. Returns
     `{"url", "body", "suffix"}` or raises `ClipRefused`."""
     url = webclip.clean_url(url)
-    deadline = time.monotonic() + webclip.CLIP_DEADLINE_SECONDS
     session = webclip._new_session()
     try:
-        for _ in range(webclip.CLIP_MAX_REDIRECTS + 1):
-            response = webclip._clip_hop(session, url)
-            if response.is_redirect or getattr(response, "is_permanent_redirect", False):
-                url = webclip._redirect_url(response, url, deadline)
-                continue
-            suffix = _check(response, url)
-            body = _read(response, deadline)
-            if _sniffed(body) != suffix:
-                raise webclip.ClipRefused("That link isn't a picture the map can keep (PNG, JPEG, GIF, WebP, AVIF or BMP).")
-            return {"url": url, "body": body, "suffix": suffix}
-        raise webclip.ClipRefused("That link redirected too many times.", 502)
+        with fetch_deadline.within(webclip.CLIP_DEADLINE_SECONDS) as limit:
+            for _ in range(webclip.CLIP_MAX_REDIRECTS + 1):
+                response = webclip._clip_hop(session, url)
+                if response.is_redirect or getattr(response, "is_permanent_redirect", False):
+                    url = webclip._redirect_url(response, url)
+                    continue
+                suffix = _check(response, url)
+                body = _read(response, limit)
+                if _sniffed(body) != suffix:
+                    raise webclip.ClipRefused("That link isn't a picture the map can keep (PNG, JPEG, GIF, WebP, AVIF or BMP).")
+                return {"url": url, "body": body, "suffix": suffix}
+            raise webclip.ClipRefused("That link redirected too many times.", 502)
+    except fetch_deadline.TookTooLong as exc:
+        raise webclip.ClipRefused("That picture took too long to arrive.", 502) from exc
     finally:
         session.close()

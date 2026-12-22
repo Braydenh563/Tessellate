@@ -31,13 +31,13 @@ DRAW_JS = ROOT / "frontend" / "js" / "mermaid-draw.js"
 def test_the_library_is_vendored_with_its_licence_and_version_note() -> None:
     assert (VENDOR / "mermaid.min.js").stat().st_size > 1_000_000
     assert "MIT License" in (VENDOR / "LICENSE").read_text(encoding="utf-8")
-    assert "12.2.0" in (VENDOR / "VERSION.txt").read_text(encoding="utf-8")
+    assert "12.4.1" in (VENDOR / "VERSION.txt").read_text(encoding="utf-8")
     row = [
         line
         for line in (ROOT / "docs" / "THIRD_PARTY.md").read_text(encoding="utf-8").splitlines()
         if line.startswith("| Mermaid |")
     ]
-    assert row and "MIT" in row[0] and "12.2.0" in row[0]
+    assert row and "MIT" in row[0] and "12.4.1" in row[0]
 
 
 def test_nothing_that_loads_at_boot_names_mermaid() -> None:

@@ -91,6 +91,7 @@ def _opening_sentence(text: str) -> str:
 
 def _to_a_stop(sentence: str) -> list[str]:
     """The words up to the first clause a long sentence can stop at, or none."""
+    sentence = re.sub(r"\s{3,}", "  ", sentence)  # `_CLAUSE` walks a run of blanks from each of them
     stops = [sentence[: stop.start()] for stop in _CLAUSE.finditer(sentence)]
     return next((c.split() for c in stops if len(c.split()) <= TITLE_CLAUSE and not _KIND_LABEL.fullmatch(c)), [])
 

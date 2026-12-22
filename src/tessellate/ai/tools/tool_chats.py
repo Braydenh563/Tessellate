@@ -5,12 +5,13 @@ earlier state back."""
 
 from __future__ import annotations
 
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import ToolError, ToolSpec
 from tessellate.core import chat_view, deps
 from tessellate.core.database import Conversation
+from tessellate.repo import conversations as conversations_repo
 
 ACTIONS = ("sort", "group", "rename", "pin", "unpin", "move")
 _SORT_WORDS = {"recent": "most recent first", "oldest": "oldest first", "name": "by name", "messages": "most messages first"}
@@ -46,7 +47,7 @@ def _no_single_chat(text: str, rows: list) -> str:
 
 def _organise(session: Session, chat: Conversation, **values) -> None:  # noqa: ANN003
     """Filing is organising, not using: `updated_at` is passed back as it was, so the chat keeps its place by date."""
-    session.execute(update(Conversation).where(Conversation.id == chat.id).values(updated_at=chat.updated_at, **values))
+    conversations_repo.set_quietly(session, chat, **values)
     session.commit()
     session.refresh(chat)
 

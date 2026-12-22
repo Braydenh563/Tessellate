@@ -11,7 +11,7 @@ from collections.abc import Iterable
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import LIKE_ESCAPE, Attachment, Conversation, Entry
+from tessellate.core.database import LIKE_ESCAPE, Attachment, Conversation, Entry, impersonate_workspace, seal_values
 
 #: Newest first, pinned on top; the id breaks ties so two chats sharing an
 #: `updated_at` cannot swap places between two pages.
@@ -52,7 +52,11 @@ def set_quietly(session: Session, conversation: Conversation, **values) -> None:
     Pinning, archiving and a saved follow-up are organising, not using: an
     explicit value beats `onupdate`, which assigning the same value back
     through the ORM does not (an unchanged column is left out of the SET).
+
+    A Core UPDATE goes past the hook that seals a private space's rows at the
+    flush, so what it writes to one is sealed here (L-general-3833).
     """
+    values = seal_values(session, conversation, values)
     session.execute(
         update(Conversation)
         .where(Conversation.id == conversation.id)
@@ -88,8 +92,17 @@ def entries_by_ids(session: Session, ids: Iterable[int]) -> list[Entry]:
 
 
 def in_folder(session: Session, name: str) -> list[Conversation]:
-    """Every chat filed under a folder name, archived ones too (a folder's delete or rename moves them all)."""
-    return list(session.scalars(select(Conversation).where(Conversation.folder == name).order_by(Conversation.id)))
+    """Every chat filed under a folder name, archived ones too (a folder's delete or rename moves them all).
+    Compared here, not in SQL: a private space's names are sealed on their rows."""
+    ids = [i for i, folder in session.execute(select(Conversation.id, Conversation.folder).where(Conversation.folder != "")) if folder == name]
+    return [chat for i in sorted(ids) if (chat := session.get(Conversation, i)) is not None]
+
+
+def folders_only_in(session: Session, space_id: str) -> set[str]:
+    """The folder names this space's chats wear and no other space's does, whichever space the request is in."""
+    with impersonate_workspace(session, ""):
+        rows = session.execute(select(Conversation.workspace_id, Conversation.folder).where(Conversation.folder != "")).all()
+    return {f for s, f in rows if f and s == space_id} - {f for s, f in rows if s != space_id}
 
 
 def folder_counts(session: Session) -> dict[str, int]:

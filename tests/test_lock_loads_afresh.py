@@ -96,3 +96,48 @@ def test_an_open_document_is_offered_its_sealed_copy_after_the_load():
     assert 'document.addEventListener("typed-words-back", () => currentDoc && !docDirty && offerKeptDocEdit(currentDoc));' in surface
     engine = (ROOT / "frontend/js/documents-cm-load.js").read_text(encoding="utf-8")
     assert 'docWatchLock.locked = !overlay.classList.contains("hidden") && overlay.dataset.mode !== "prompt";' in engine
+
+
+# --- this tab's own storage (L-general-3830) ----------------------------------------
+
+#: Keys that hold words, gone at a lock; anything else a file writes must be in `TAB_KEEPS`, which says it holds none.
+HOLDS_WORDS = {"obj-tray", "note-filter", "ask-open-question", "chat-box"}
+
+
+def test_every_tab_storage_key_is_kept_on_purpose_or_goes():
+    """`sessionStorage` outlives the reload: the tray's note titles and the filter's words were readable behind the lock."""
+    unlock = (ROOT / "frontend/js/vault-unlock.js").read_text(encoding="utf-8")
+    keeps = set(re.findall(r'"([^"]+)"', re.search(r"const TAB_KEEPS = \[(.*?)\];", unlock, re.S).group(1)))
+    written = set()
+    for path in sorted((ROOT / "frontend/js").glob("*.js")):
+        js = path.read_text(encoding="utf-8")
+        for name in re.findall(r"sessionStorage\.setItem\(([^,]+),", js):
+            literal = re.fullmatch(r'"([^"]+)"', name.strip())
+            written.add(literal.group(1) if literal else re.search(rf'\b{re.escape(name.strip())} = "([^"]+)"', js).group(1))
+    assert {"obj-tray", "note-filter"} <= written
+    assert written - keeps == HOLDS_WORDS
+    assert not keeps & HOLDS_WORDS
+
+
+@needs_node
+def test_a_lock_drops_the_words_of_the_tab_and_a_key_nobody_listed():
+    unlock = (ROOT / "frontend/js/vault-unlock.js").read_text(encoding="utf-8")
+    body = unlock[unlock.index("  const TAB_KEEPS") : unlock.index("  const fieldsOf")]
+    script = f"""
+const document = {{ dispatchEvent() {{}} }};
+globalThis.sessionStorage = {{ removeItem(key) {{ delete this[key]; }} }};
+Object.defineProperty(sessionStorage, "removeItem", {{ enumerable: false }});
+for (const key of ["obj-tray", "note-filter", "ask-open-question", "written-next-year", "doc-focus"]) sessionStorage[key] = "x";
+{body}
+dropTabWords();
+console.log(JSON.stringify(Object.keys(sessionStorage)));
+"""
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, out.stderr
+    assert json.loads(out.stdout) == ["doc-focus"]
+
+
+def test_every_lock_drops_them_before_anything_else_can_fail():
+    js = app_js_text()
+    purge = js[js.index("function purgeLockedContent() {") :]
+    assert 'typedWords("drop")' in purge[: purge.index("\n}\n")]

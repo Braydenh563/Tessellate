@@ -820,7 +820,7 @@ def plan_task_line(session: Session, parsed: dict, card, title, confirm) -> dict
 _ORDINAL_NAME = lazy_compile(
     rf"^(?:the |number |no\.? |#)*(?P<nth>{'|'.join(PLACES_IN_LIST)}|\d{{1,2}}(?:st|nd|rd|th)?)(?: (?:one|item|task|thing|line))?$", re.IGNORECASE
 )
-_LIST_LINE = lazy_compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(?P<item>\S.*?)\s*$", re.MULTILINE)
+_LIST_LINE = lazy_compile(r"^[^\S\n]*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(?P<item>\S.*?)\s*$", re.MULTILINE)
 
 
 NO_LIST = "I do not have a list in front of me to count from. Name the task, like: tick buy stamps."

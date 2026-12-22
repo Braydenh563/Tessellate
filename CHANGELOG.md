@@ -63,6 +63,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Backups: the daily backup also runs while the app stays open, and before the bin is cleared.
 - Backups: a notice says when the last good backup is over three days old because the daily one keeps failing.
 - Backups: after a clock that ran ahead is put right, a new backup is kept and the daily one still runs (the new one was deleted as it was made).
+- Diagrams: Mermaid is 12.4.1 (was 12.2.0), which carries a newer sanitiser (DOMPurify 3.4.17). Every kind of diagram draws as before.
+- Fixed: one note that named twenty people in a row ("Waiting on Mom, Mom, ...") held Promises for 11 seconds, and each further name doubled it. It now reads at once.
+- Fixed: a note with tens of thousands of empty lines took 5 seconds to save, and a question with thousands of commas or dashes in a row held Chat for up to 30.
+- Private spaces: a chat folder made in one keeps its name sealed and is not listed while the space is locked, or in another space.
+- Private spaces: renaming a chat through Atlas, its follow-up suggestions, its finished actions and a picture's read text are stored sealed; they were written to the file in clear until the next unlock.
+- Guide: goals and lists belong to no space, so they show while a private space is locked. It now says so.
+- Web pages, pictures, bookmark icons, web searches and update checks: a site that sends its answer a byte at a time is given up on when the time is up (15 seconds for a clip); it could hold the fetch open for as long as it liked.
+- Backups: the copies in your second backup folder can be read by your account only, on macOS and Linux; copies already there are closed at the next backup.
+- Files: an upload that could not be saved leaves no stray file behind, and an undo that failed can be tried again.
+- Lock: the tray and the notes filter are sealed with your other typed words and come back after you unlock; their words stayed in the browser tab behind the lock screen.
 - Categories: each one gets an icon that fits its name, or its notes, chosen on your computer with no model; it stays the same from then on, two categories do not share one while another fits, and one that nothing fits keeps its colour dot.
 - Categories: Colour and icon is one sheet, on a category's menu, the badge on a note, New category and Manage categories: pick another, choose any icon or emoji, or use the colour dot. What you choose is never replaced.
 - Categories: the icon shows in the category's colour wherever the category is named: notes, the sidebar, Manage, menus, pickers, search, the Library, dashboard, Timeline, graph, boards and chat.

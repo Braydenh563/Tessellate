@@ -42,7 +42,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from tessellate.core import clock
-from tessellate.core import paths, sealed_files
+from tessellate.core import file_drop, paths, sealed_files
 from tessellate.entry import folder_rest
 from tessellate.entry.import_spaces import space_for
 from tessellate.entry.rows import _row, _parsed, _restore, _decoded, _json, _keep_updated
@@ -712,6 +712,7 @@ def _write_attachments(session, entry, note, uploads_dir: Path) -> None:  # noqa
             continue
         stored = f"{uuid.uuid4().hex}{posixpath.splitext(record['file'])[1][:12].lower()}"
         #: A private space's or private note's file is sealed as it lands (L-world-class-670, L-general-643); locked, this raises.
+        file_drop.unless_committed(session, uploads_dir / stored)
         sealed_files.append(uploads_dir / stored, data, sealed=sealed_files.wanted_for_note(session, entry))
         attachment = Attachment(entry_id=entry.id, filename=record.get("filename") or record["file"], stored_name=stored, size=len(data))
         _restore(attachment, record, _ROW_LEFT_OUT | {"entry_id", "stored_name", "size", "file", "sha1", "sha256"})

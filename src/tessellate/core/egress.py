@@ -428,11 +428,22 @@ def refuse_if_locked(what: str) -> None:
         raise OfflineLockError(f"Offline lock is on: {what} needs the internet. Turn it off in Settings, Privacy.")
 
 
+#: Told of each socket about to connect (`core/fetch_deadline.py`); one that raises refuses the connection.
+_connect_watchers: list = []
+
+
+def on_connect(watcher) -> None:  # noqa: ANN001
+    _connect_watchers.append(watcher)
+
+
 def _hook(event: str, args: tuple) -> None:
     if event not in _WATCHED:
         return
     if _lock_state["on"]:
         _refuse_if_locked(event, args)
+    if event == "socket.connect":
+        for watcher in _connect_watchers:
+            watcher(args[0])
     try:
         if event == "socket.connect":
             _on_connect(args)

@@ -28,7 +28,7 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.core import security, webclip
+from tessellate.core import fetch_deadline, security, webclip
 from tessellate.entry import properties as note_properties
 
 FIXTURES = Path(__file__).parent / "fixtures" / "clip"
@@ -220,7 +220,7 @@ def test_a_page_slower_than_the_time_cap_is_refused(net, monkeypatch):
     names["slow.example"] = ["93.184.216.34"]
     pages["slow.example"] = FakeResponse(200, b"<p>" + b"y" * 50_000 + b"</p>")
     clock = iter(range(0, 10_000, 7))
-    monkeypatch.setattr(webclip.time, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(fetch_deadline.time, "monotonic", lambda: next(clock))
     with pytest.raises(webclip.ClipRefused) as refused:
         webclip.fetch_page("http://slow.example/")
     assert "too long" in str(refused.value)

@@ -343,6 +343,15 @@ def _readings_of(obj: object) -> list:
         return [row for model in (PageRead, BinnedReading) for row in session.scalars(select(model).where(model.kind == kind, model.source_id == obj.id))]
 
 
+def seal_values(session: Session, obj: object, values: dict) -> dict:
+    """What a Core UPDATE of `obj` writes, its sealed columns marked when `obj` is
+    sealed: such a write never reaches `_seal_private_writes` (L-general-3833)."""
+    columns = _SEALED_COLUMNS.get(type(obj), ())
+    if not any(name in columns for name in values) or not _sealed_owner_private(session, obj):
+        return values
+    return {name: (seal_mark(value) or value) if name in columns else value for name, value in values.items()}
+
+
 def unseal_row(obj: object) -> None:
     """Write `obj`'s sealed columns back as plain text (its owner was made
     ordinary): what is loaded is the plain text, so rewrite it as it is."""
@@ -1275,7 +1284,7 @@ class Conversation(Base, WorkspaceMixin, PermanentIds):
     pinned: Mapped[bool] = mapped_column(Boolean, default=False)
     #: A named group the chat sits in ("Trips"), blank for none (L-world-class-180): the
     #: sidebar's Group by folder, and the agent's `edit_chats`. Added by the auto-migrator.
-    folder: Mapped[str] = mapped_column(String(60), default="")
+    folder: Mapped[str] = mapped_column(SealedTitle(60), default="")
     # Kept, but out of the way, same shape as Entry.archived_at (BACKLOG
     # §30b), extended here to chats as that item's own named remaining
     # scope. Never implies deletion; added by the auto-migrator, defaulting
@@ -1843,7 +1852,7 @@ _SEALED_COLUMNS.update(
         DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"), DocumentAskTurn: ("question", "answer"),
         Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags", "source_url", "source_title", "filing_proposal", "filing_offer"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
         WhiteboardNode: ("comments",),  # L-whiteboard-204
-        Conversation: ("title", "messages"),
+        Conversation: ("title", "messages", "folder"),
         AskTurn: ("question", "answer"),
         Reminder: ("text", "description", "location", "people"),
         Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text"),

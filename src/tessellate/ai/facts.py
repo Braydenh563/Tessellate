@@ -265,8 +265,8 @@ def sentences(content: str) -> list[tuple[str, int, int]]:
 _QUOTES = "\"\u201c\u201d"
 _OPEN_QUOTES = "\"'\u201c\u2018\u00ab"
 _SPEAKER = re.compile(r"^\s*[A-Z][A-Z .'-]{1,30}:\s")
-_SCRIPT = re.compile(r"^\s*(?:ACT|SCENE|Act|Scene)\b", re.M)
-_HEADING = re.compile(r"^\s*#{1,6}\s", re.M)
+_SCRIPT = re.compile(r"^[^\S\n]*(?:ACT|SCENE|Act|Scene)\b", re.M)
+_HEADING = re.compile(r"^[^\S\n]*#{1,6}\s", re.M)
 _LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s")
 
 

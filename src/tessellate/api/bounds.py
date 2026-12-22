@@ -67,11 +67,24 @@ PinCoord = Annotated[float, Field(ge=-PIN_LIMIT, le=PIN_LIMIT, allow_inf_nan=Fal
 #: (or one line break when the run holds one) before any reader sees it.
 BLANK_RUN_MAX = 40
 _BLANK_RUN = re.compile(rf"\s{{{BLANK_RUN_MAX},}}")
+#: The same for marks, at a length no table rule or divider reaches: "so" and 19,000 commas held the chat route for 30 seconds (L-general-3834).
+MARK_RUN_MAX = 200
+_MARK_RUN = re.compile(rf"[\W_]{{{MARK_RUN_MAX},}}")
 
 
 def squeeze_blanks(text: str) -> str:
-    """`text` with every run of `BLANK_RUN_MAX` or more blanks made one."""
-    return _BLANK_RUN.sub(lambda run: "\n" if "\n" in run.group() else " ", text)
+    """`text` with every run of `BLANK_RUN_MAX` or more blanks made one, and every run of `MARK_RUN_MAX`
+    or more marks (blanks among them) cut to its first `MARK_RUN_MAX`."""
+    text = _BLANK_RUN.sub(lambda run: "\n" if "\n" in run.group() else " ", text)
+    return _MARK_RUN.sub(_cut, text)
+
+
+def _cut(run: re.Match[str]) -> str:
+    marks = run.group()
+    kept = marks[:MARK_RUN_MAX]
+    if any(m.isspace() for m in marks) and not kept[-1].isspace():
+        kept += "\n" if "\n" in marks else " "  # the words on each side stay apart
+    return kept
 
 
 def display_name(raw: str | None, fallback: str) -> str:

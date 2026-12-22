@@ -65,6 +65,27 @@
   const KEPT_TEXT_KEYS = [EDIT_DRAFT, "doc-edit-drafts", "quickNoteDraft", "captureCardDraft", "diagram-drafts", "reminder-draft", "writingRoomDraft"];
   //: The two that can outgrow the seal (MAX_CHARS) on their own.
   const LARGE_KEYS = ["doc-edit-drafts", "diagram-drafts"];
+  //: This tab's own storage outlives the lock and the load after it, so whatever holds words goes
+  //: (L-general-3830: the tray's note titles, the notes filter, the last question asked). Named here
+  //: is what may stay, a setting or a mark with no words in it: a new key goes until it is listed.
+  const TAB_KEEPS = [
+    "locked-by-hand", "mm-session-started", "screensaver-now", "aiOfflineDismissed", "embeddingToastShown",
+    "shelvesOfferDismissed", "doc-focus", "doc-focus-tools", "doc-focus-sidebar",
+  ];
+  //: Things gathered by hand, sealed with the typed words and handed back.
+  const TAB_SEALS = ["obj-tray"];
+  function tabStore(work) {
+    try {
+      return work(sessionStorage);
+    } catch {
+      return undefined; // storage blocked: nothing is held there
+    }
+  }
+  const sealedTabKeys = () => TAB_SEALS.filter((key) => (tabStore((store) => store.getItem(key)) || "[]") !== "[]");
+  function dropTabWords() {
+    tabStore((store) => Object.keys(store).filter((key) => !TAB_KEEPS.includes(key)).forEach((key) => store.removeItem(key)));
+    document.dispatchEvent(new CustomEvent("tab-words-changed"));
+  }
   const fieldsOf = (ids) => ids.map((id) => document.getElementById(id)).filter((el) => el && el.value);
   const typedFields = () => fieldsOf(TYPED_IDS);
 
@@ -120,7 +141,9 @@
     if (typeof draftFromNote !== "undefined" && draftFromNote && (fields["draft-thoughts"] || fields["draft-text"])) {
       fields["@desk-from"] = JSON.stringify({ from: draftFromNote, note: draftNoteId, label: draftNoteLabel });
     }
-    if (!found.length && !kept.length) return true;
+    const held = sealedTabKeys();
+    for (const key of held) fields[`@${key}`] = tabStore((store) => store.getItem(key));
+    if (!found.length && !kept.length && !held.length) return true;
     const seal = () => apiJson("/kept-words", { method: "PUT", body: JSON.stringify({ fields }), silent: true, ownsAuthErrors: true });
     try {
       await seal();
@@ -132,7 +155,7 @@
       if (fields["@doc-edit-drafts"]) dropPrivateDocDrafts();
       for (const key of LARGE_KEYS) delete fields[`@${key}`];
       kept = kept.filter((key) => !LARGE_KEYS.includes(key));
-      if (!found.length && !kept.length) return false;
+      if (!found.length && !kept.length && !held.length) return false;
       try {
         await seal();
       } catch {
@@ -178,6 +201,11 @@
         //: A document's kept copy: back in the store, offered when that document opens
         //: (documents-kept.js `offerKeptDocEdit`); one kept since the lock is never overwritten.
         if (!prefs.has(id.slice(1))) prefs.set(id.slice(1), value);
+        continue;
+      }
+      if (id.startsWith("@") && TAB_SEALS.includes(id.slice(1))) {
+        if (!sealedTabKeys().includes(id.slice(1))) tabStore((store) => store.setItem(id.slice(1), value));
+        document.dispatchEvent(new CustomEvent("tab-words-changed"));
         continue;
       }
       const el = TYPED_IDS.includes(id) ? document.getElementById(id) : null;
@@ -232,6 +260,6 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: `typedWords` is the one door to the typed-words trio (one name in the shared scope, ranked row 37a).
-  const typedWords = (action) => ({ keep: keepTypedWords, restore: restoreTypedWords, open: openLeftOff, afresh: loadAfresh, typed: typedFields })[action]();
+  const typedWords = (action) => ({ keep: keepTypedWords, restore: restoreTypedWords, open: openLeftOff, afresh: loadAfresh, typed: typedFields, drop: dropTabWords })[action]();
   Object.assign(window, { unlockPrivateNotes, ensureVaultOpen, typedWords });
 })();

@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -46,6 +48,25 @@ def write_record(path: Path, origin: str, checked: bool, **more: str) -> None:
         record_path(path).write_text(json.dumps({"origin": origin, "checked": checked, **more}), encoding="utf-8")
     except OSError:
         logging.getLogger(__name__).debug("could not write the record beside %s", path.name, exc_info=True)
+
+
+def private_copy(source: Path, destination: Path) -> None:
+    """Copy a file so that only this account can read it, from its first byte: a folder the person
+    chose is not closed to other accounts as the app's own is (L-general-3828). On Windows the
+    folder's own permissions decide, as they do for every file there."""
+    destination.unlink(missing_ok=True)  # a left-over one would keep its own mode, or be a link elsewhere
+    handle = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
+    with os.fdopen(handle, "wb") as out, open(source, "rb") as whole:
+        shutil.copyfileobj(whole, out, 1 << 20)
+
+
+def make_private(path: Path) -> None:
+    """Close a copy made before copies were private. Best effort: a drive without Unix modes keeps its own rules."""
+    try:
+        if os.name == "posix" and path.exists() and path.stat().st_mode & 0o077:
+            path.chmod(0o600)
+    except OSError:
+        logging.getLogger(__name__).debug("could not close %s to other accounts", path.name, exc_info=True)
 
 
 def read_record(path: Path) -> dict:

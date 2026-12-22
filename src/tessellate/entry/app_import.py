@@ -278,7 +278,7 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
 
 # --- attachments (L-general-716) ------------------------------------------------
 
-_REF = re.compile(r"!?\[\[([^\[\]|#]+)[^\[\]]*\]\]|!?\[[^\[\]]*\]\(<?([^()<>\s]+)>?(?:\s+\"[^\"]*\")?\)|\bsrc=\"([^\"]+)\"")
+_REF = re.compile(r"!?\[\[([^\[\]|#]+)(?:[|#][^\[\]]*)?\]\]|!?\[[^\[\]]*\]\(<?([^()<>\s]+)>?(?:\s+\"[^\"]*\")?\)|\bsrc=\"([^\"]+)\"")
 
 
 def _attach(note: Imported, name: str, data: bytes) -> None:
@@ -486,7 +486,7 @@ def _read_expanded(source: str, expanded: list[tuple[str, bytes]], parse_frontma
 
 #: The property lines an export writes the day under: Obsidian's `date:` and
 #: `created:`, Notion's "Created:" and "Created time:", a hand-made "Written:".
-_WRITTEN_KEYS = re.compile(r"^\s*(?:created(?: time| at| on)?|date(?: created)?|written(?: on)?)\s*:\s*(.+?)\s*$", re.I | re.M)
+_WRITTEN_KEYS = re.compile(r"^[^\S\n]*(?:created(?: time| at| on)?|date(?: created)?|written(?: on)?)\s*:\s*(.+?(?<!\s))\s*$", re.I | re.M)
 _YEAR = re.compile(r"\b\d{4}\b")
 
 

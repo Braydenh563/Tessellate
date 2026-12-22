@@ -604,7 +604,7 @@ MORE_TOPICS: list[dict] = [
             "- They lock after the idle minutes in Settings, Account & security, and always when the window closes.\n"
             "- The setting is Lock private spaces when idle, ten minutes by default.\n"
             "## While locked\n- A locked space shows only its name with a lock.\n"
-            "- Its contents are out of search, the Graph, timeline, dashboard, exports and Atlas.\n"
+            "- Its contents are out of search, the Graph, timeline, dashboard, exports and Atlas. Goals and lists still show: they belong to no space.\n"
             "- A reminder from it says A private reminder, as a private note's does.\n"
             "- A link from an ordinary note into it shows as A private note.\n"
             "- A picture shared with one shows Locked picture, unlock to see it.\n"

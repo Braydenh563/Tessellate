@@ -7,9 +7,13 @@ the other folder, open it as a notebook, and restore from it."""
 
 from __future__ import annotations
 
+import os
+import shutil
 import sqlite3
 
-from tessellate.core import backup, deps
+import pytest
+
+from tessellate.core import backup, backup_records, deps
 
 CANARY = b"CANARY-PRIVATE-KEY-0xDEADBEEF"
 
@@ -119,7 +123,8 @@ def test_the_setting_travels_with_no_settings_file(client, tmp_path):
     folder = tmp_path / "drive"
     folder.mkdir()
     client.put("/preferences", json={"backup_copy_dir": str(folder)})
-    assert "backup_copy_dir" not in client.get("/preferences/export").json()["preferences"]
+    exported = client.get("/preferences/export").json()["preferences"]
+    assert "backup_copy_dir" not in exported
 
 
 def test_a_backup_is_one_file_with_no_sqlite_sidecars_here_or_in_the_copy_folder(client, tmp_path):
@@ -139,3 +144,47 @@ def test_a_backup_is_one_file_with_no_sqlite_sidecars_here_or_in_the_copy_folder
     # Reading it back (what a restore does) still leaves nothing behind.
     backup.verify_copy(path)
     assert not [p for p in path.parent.iterdir() if p.name.endswith(("-wal", "-shm"))]
+
+
+@pytest.mark.skipif(os.name != "posix", reason="Unix file modes")
+def test_other_accounts_cannot_read_the_copies(client, tmp_path, monkeypatch):
+    """L-general-3828: 0600 from the first byte, and copies made before this are closed at the next backup."""
+    folder = tmp_path / "drive"
+    folder.mkdir()
+    folder.chmod(0o755)
+    config = deps.get_config()
+    config.db_path.touch()
+    client.put("/preferences", json={"backup_copy_dir": str(folder)})
+    old = folder / "tessellate-20200101-000000.db.gz"
+    old.write_bytes(b"an older copy")
+    beside = folder / "photo.jpg"
+    beside.write_bytes(b"not ours")
+    old.chmod(0o644)
+    beside.chmod(0o644)
+    during = []
+    real = shutil.copyfileobj
+
+    def watched(source, out, *rest):
+        during.extend(p.stat().st_mode & 0o777 for p in folder.glob("*.partial"))
+        return real(source, out, *rest)
+
+    monkeypatch.setattr(shutil, "copyfileobj", watched)
+    was = os.umask(0o022)
+    try:
+        made = backup.backup_now(config.db_path, config.data_dir, keep=5, origin="manual")
+    finally:
+        os.umask(was)
+    modes = {p.name: oct(p.stat().st_mode & 0o777) for p in folder.iterdir()}
+    assert modes == {made.name: "0o600", f"{made.name}.json": "0o600", old.name: "0o600", "photo.jpg": "0o644"}
+    assert during == [0o600]
+
+
+@pytest.mark.skipif(os.name != "posix", reason="Unix file modes")
+def test_a_link_left_in_the_folder_is_not_written_through(tmp_path):
+    folder, elsewhere, source = tmp_path / "drive", tmp_path / "elsewhere", tmp_path / "source"
+    folder.mkdir()
+    elsewhere.write_bytes(b"untouched")
+    source.write_bytes(b"the backup")
+    (folder / "x.partial").symlink_to(elsewhere)
+    backup_records.private_copy(source, folder / "x.partial")
+    assert elsewhere.read_bytes() == b"untouched" and (folder / "x.partial").read_bytes() == b"the backup"

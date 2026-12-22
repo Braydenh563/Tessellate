@@ -43,7 +43,7 @@ SITES: dict[str, str] = {
     "ai/llama_server.py::_healthy": "loopback: http.client to 127.0.0.1 only (no proxy, no redirect), the engine the app started",
     "api/routes_bench.py::loopback": "loopback: this server's own port, timing its own routes",
     "api/routes_update.py::_open": "caller: _download and _fetch_signature are labelled",
-    "api/routes_update.py::_fetch_release_answer": "caller: the labelled release check and version list",
+    "api/routes_update.py::_github": "caller: the labelled release check, version list and update",
     "core/extra_downloads.py::_open_url": "caller: _fetch runs inside egress.purpose in the installer",
     "core/instance_lock.py::_opener": "loopback: asks whoever holds this computer's port, with no proxy",
     "core/languagetool.py::_opener": "loopback: the installed LanguageTool child process, with no proxy",

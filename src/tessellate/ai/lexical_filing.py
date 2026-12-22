@@ -116,7 +116,7 @@ _BOILERPLATE = re.compile(
 _IMAGE = re.compile(r"!\[[^\[\]\n]*\]\([^()\n]*\)")
 _LINK = re.compile(r"\[([^\[\]\n]*)\]\([^()\n]*\)")
 _QUOTED = re.compile(r"\"[^\"\n]*\"|“[^“”\n]*”")
-_BLOCKQUOTE = re.compile(r"^\s*>.*$", re.MULTILINE)
+_BLOCKQUOTE = re.compile(r"^[^\S\n]*>.*$", re.MULTILINE)
 
 
 #: A fenced code block (``` or ~~~): its identifiers and language name say

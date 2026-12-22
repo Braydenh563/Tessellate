@@ -17,9 +17,9 @@ from tessellate.entry.import_types import Imported, ReadResult, _text
 
 #: Kindle's `My Clippings.txt` separates entries with this line.
 _SEPARATOR = re.compile(r"^={5,}\s*$", re.M)
-_KINDLE_HEAD = re.compile(r"^(?P<title>.*?)(?:\s+\((?P<author>[^()]*)\))?\s*$")
+_KINDLE_HEAD = re.compile(r"^(?P<title>|.*?(?<!\s))(?:\s+\((?P<author>[^()]*)\))?\s*$")
 _KINDLE_KIND = re.compile(r"^-\s*(?:Your\s+)?(?P<kind>Highlight|Note|Bookmark)", re.I)
-_KINDLE_ADDED = re.compile(r"Added on\s+(?P<when>.+?)\s*$", re.I)
+_KINDLE_ADDED = re.compile(r"Added on\s+(?P<when>.+?(?<!\s))\s*$", re.I)
 _DATE_FORMATS = (
     "%A, %d %B %Y %I:%M:%S %p", "%A, %B %d, %Y %I:%M:%S %p", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S",
     "%Y-%m-%d %H:%M", "%Y-%m-%d",

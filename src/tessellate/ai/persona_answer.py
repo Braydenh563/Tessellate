@@ -56,7 +56,7 @@ def _pick(order: list[str], turn: int, said: str) -> str:
     return order[turn % len(order)]
 
 
-_LIST_LINE = re.compile(r"^\s*(?:[-*\u2022]|\d+[.)]|\|)\s*\S", re.M)
+_LIST_LINE = re.compile(r"^[^\S\n]*(?:[-*\u2022]|\d+[.)]|\|)\s*\S", re.M)
 
 
 def is_structured(text: str) -> bool:

@@ -154,7 +154,7 @@ def meta(question: str, history: list[dict] | None, seed: str = "") -> str | Non
 
 _HIGH = r"higher|highest|bigger|biggest|larger|largest|greater|greatest|more|most|costlier|dearer|longer|longest"
 _LOW = r"lower|lowest|smaller|smallest|less|least|fewer|fewest|cheaper|cheapest|shorter|shortest"
-_COMPARE = re.compile(rf"^{_POLITE}(?:and )?(?:which|what)(?: one| is| was| one is| one was| are| were| of them)*(?: the)? (?P<dir>{_HIGH}|{_LOW})(?: of the two| of them| one)?{_END}")
+_COMPARE = re.compile(rf"^{_POLITE}(?:and )?(?:which|what)(?: one| is| was| are| were| of them)*(?: the)? (?P<dir>{_HIGH}|{_LOW})(?: of the two| of them| one)?{_END}")
 _NUM = r"[£$€]?\d[\d,]*(?:\.\d+)?%?"
 _STOP = {"this", "that", "and", "but", "so", "then", "in", "on", "at", "for", "to", "of", "the", "a", "an"}
 _AFTER = re.compile(rf"(?P<n>{_NUM})(?P<unit> [a-z]+)? (?:on|for|in|at|to|from) (?:the |a |an |my |your )?(?P<label>[a-z][a-z']*(?: [a-z][a-z']*)?)")

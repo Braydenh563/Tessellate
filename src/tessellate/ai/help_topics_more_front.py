@@ -428,6 +428,7 @@ FRONT_TOPICS: list[dict] = [
             "- The add line on a card adds a step, the box ticks it and the cross removes it.\n"
             "- A card's menu renames, dates, finishes or deletes it.\n"
             "- The bar filters goals and lists.\n"
+            "- Goals and lists belong to no space: every space shows them, also while a private space is locked.\n"
             "- A step with a day, like remind me about Fix the graph friday, becomes a reminder.\n"
             "- Ticking the reminder ticks the step.\n"
             "## In Chat\n- With no model, say make a goal called Learn Spanish with steps vocab and verbs.\n"

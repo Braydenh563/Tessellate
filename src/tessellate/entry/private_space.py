@@ -18,7 +18,7 @@ import importlib
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from tessellate.core import database
+from tessellate.core import chat_folders, database, deps, vault
 from tessellate.core.database import (
     AskTurn,
     Conversation,
@@ -38,6 +38,7 @@ from tessellate.core.database import (
 )
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import private_board, private_log
+from tessellate.repo import conversations as conversations_repo
 
 #: The note's Private switch, locked on inside a private space.
 MOVE_OUT_TO_SHARE = "Move it out of this space to share it."
@@ -311,6 +312,8 @@ def seal_space_members(session: Session, space_id: str) -> int:
         if isinstance(row, database.Contact):
             names.seal(session, row)
         seal_row(row, every_column=True)
+    if vault.key() is not None:
+        chat_folders.claim(deps.get_config(), space_id, conversations_repo.folders_only_in(session, space_id))
     private_log.hide_rows(session, owned)
     _seal_files(owned, True)
     return count
@@ -360,6 +363,7 @@ def unseal_space_members(session: Session, space_id: str) -> int:
             RELINK_CONTACT(session, row)
     _seal_files(owned, False)
     private_files.read_after_commit(session, owned)
+    chat_folders.release(deps.get_config(), space_id)
     return count + sum(int(unseal_document(session, document)) for document in documents)
 
 

@@ -40,7 +40,7 @@ class Shown:
 
 
 _BOLD = re.compile(r"\*\*([^*\n]+)\*\*")
-_BOX_LINE = re.compile(r"^\s*[-*+]\s+\[[ xX]\]\s+\S", re.MULTILINE)
+_BOX_LINE = re.compile(r"^[^\S\n]*[-*+]\s+\[[ xX]\]\s+\S", re.MULTILINE)
 _CREATED = re.compile(r"\bcreated [“\"]([^”\"]+)[”\"]", re.I)
 _SET = re.compile(r"\bremind you (?P<when>[^:\n]+?): (?P<what>[^\n]+?)\.?\s*$", re.I | re.MULTILINE)
 

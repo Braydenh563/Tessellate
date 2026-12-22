@@ -25,7 +25,7 @@ FRAME_TEXT = 80
 _NAME = lazy_compile(r"(?<![.!?]\s)(?<!^)\b[A-Z][a-z]{1,20}\b", re.M)
 _CALENDAR_NAMES = frozenset([*MONTHS, *WEEKDAYS])
 _THIRD_PERSON = lazy_compile(r"\b(?:she|he|her|his|him)\b", re.I)
-_LIST_LINE = lazy_compile(r"^\s*(?:[-*]|\d+[.)])\s+(?P<line>\S.*)$", re.M)
+_LIST_LINE = lazy_compile(r"^[^\S\n]*(?:[-*]|\d+[.)])\s+(?P<line>\S.*)$", re.M)
 _MARKS = lazy_compile(r"\[([^\]]*)\]\([^)]*\)|[*_`]|\[\s*[xX ]?\s*\]")
 
 
