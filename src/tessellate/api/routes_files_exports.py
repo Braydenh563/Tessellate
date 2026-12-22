@@ -76,6 +76,20 @@ class SaveFileBody(BaseModel):
     content_base64: str = Field(max_length=bounds.FILE_BASE64_MAX)
 
 
+def export_target(filename: str) -> Path:
+    """Where an export of this name goes: the exports folder (made if need be), never over a file already there."""
+    exports = _exports_dir()
+    exports.mkdir(parents=True, exist_ok=True)
+    target = _within(exports, safe_filename(filename), typed=True)
+    # Never silently overwrite: two exports of the same chat on the same day
+    # are two files someone may want to compare.
+    if target.exists():
+        stem, suffix = target.stem, target.suffix
+        stamp = clock.wall().strftime("%Y%m%d-%H%M%S")
+        target = _within(exports, f"{stem}-{stamp}{suffix}", typed=True)
+    return target
+
+
 @router.post("/files/save", dependencies=[Depends(this_computer_only)])
 def save_generated_file(body: SaveFileBody) -> dict:
     """Write a generated export next to the notes and say where it went."""
@@ -86,16 +100,7 @@ def save_generated_file(body: SaveFileBody) -> dict:
     if len(data) > MAX_SAVE_BYTES:
         raise HTTPException(status_code=413, detail="That file is too large to save.")
 
-    exports = _exports_dir()
-    exports.mkdir(parents=True, exist_ok=True)
-    name = safe_filename(body.filename)
-    target = _within(exports, name, typed=True)
-    # Never silently overwrite: two exports of the same chat on the same day
-    # are two files someone may want to compare.
-    if target.exists():
-        stem, suffix = target.stem, target.suffix
-        stamp = clock.wall().strftime("%Y%m%d-%H%M%S")
-        target = _within(exports, f"{stem}-{stamp}{suffix}", typed=True)
+    target = export_target(body.filename)
     #: A half-written export is worse than no export: it lands in the folder
     #: Settings lists, under the name the person chose, and opens as a
     #: truncated file rather than as an obvious failure. `write_bytes`
