@@ -29,7 +29,7 @@ from tessellate.core.database import impersonate_workspace, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import memberships, promises
 from tessellate.repo import notes as notes_repo
-from tessellate.entry import app_import, importer, manager
+from tessellate.entry import app_import, folder_files, importer, manager
 from tessellate.entry import frontmatter_keys, manager_text, manager_wiki, note_file, people
 from tessellate.repo import relation_types
 from tessellate.api import picture_kinds
@@ -179,11 +179,11 @@ def build_markdown_export(session: Session, ids: list[int] | None = None, leave_
     """
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        write_markdown_notes(session, ids, archive, leave_private=leave_private)
+        write_markdown_notes(session, ids, archive, leave_private=leave_private, files=True)
     return buffer.getvalue()
 
 
-def write_markdown_notes(session: Session, ids: list[int] | None, archive: zipfile.ZipFile, prefix: str = "", leave_private: bool = False) -> None:
+def write_markdown_notes(session: Session, ids: list[int] | None, archive: zipfile.ZipFile, prefix: str = "", leave_private: bool = False, files: bool = False) -> None:
     """The export's .md files written into `archive` under `prefix`, and its
     audit line. The board folder writes them straight into its spool (review
     of #222): it used to build this zip in memory and copy it note by note."""
@@ -193,9 +193,12 @@ def write_markdown_notes(session: Session, ids: list[int] | None, archive: zipfi
     if ids is not None:
         wanted = set(ids)
         entries = [entry for entry in entries if entry.id in wanted]
+    taken: set[str] = set()
     for entry, category, words, text in note_file.markdown_files(session, entries):
         folder = "_recycle-bin" if entry.is_deleted else paths.slug(category)
         name = "private" if entry.is_private else paths.slug(words, 30)  # a name shows with the vault locked
+        if files:
+            text = folder_files.take_note_files(session, entry, text, archive, taken)
         archive.writestr(f"{prefix}{folder}/{entry.id}-{name}.md", text)
     detail = "markdown" if ids is None else f"markdown, {len(entries)} selected"
     manager.log_action(session, "exported", "data", detail=detail)

@@ -12826,6 +12826,10 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   -webkit-backdrop-filter: none;
   pointer-events: none;
 }
+/* Settings opened after it goes on top of it (L-general-4730). */
+body:has(#settings-modal:not(.hidden)) .sheet-overlay.sheet-modeless {
+  z-index: var(--layer-sheet);
+}
 
 /* --- a sheet (DESIGN.md's recipe index, "A sheet") -----------------------
    UI_MODERNISATION_PLAN.md Phase 11: "every panel a sheet".

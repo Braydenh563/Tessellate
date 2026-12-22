@@ -86,6 +86,8 @@ function noticeTaskTransitions(running, history) {
       name: task.label,
       icon: "ph:gear",
       detail: task.detail || "",
+      //: Upkeep nobody asked for is listed in Activity and not counted on the chip (L-general-4729).
+      quiet: QUIET_TASK_KINDS.has(task.kind),
       //: Stop is the same cancel the Running tab's Stop sends, for a job that can stop part way.
       stop: task.cancellable ? () => ensureModule("activity").then(() => ActivityKit.stopJob(`task:${task.kind}:${task.name || ""}`, task.kind)) : null,
     });
