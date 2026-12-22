@@ -8,6 +8,7 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from tessellate.core.database import Category, Document, EmbeddingRecord, Entry, EntryCategory, MediaUpload
+from tessellate.entry import category_icons
 from tessellate.entry.cleantext import is_blank, name_key
 from tessellate.entry.manager import BROKEN_BAR, UNCATEGORISED, category_label, category_space, get_or_create_category, log_action, note_filter
 from tessellate.repo import memberships
@@ -16,7 +17,7 @@ from tessellate.repo import memberships
 # --- category management (rename / delete) -----------------------------------
 
 
-def all_categories(session: Session) -> list[dict]:
+def all_categories(session: Session, *, settle_icons: bool = False) -> list[dict]:
     """Every category with how many live entries sit in it, biggest first.
 
     The number is the Notes list's own under that category, so it counts
@@ -27,8 +28,14 @@ def all_categories(session: Session) -> list[dict]:
     note, Work 5 and 6 with one draft (measured 2026-10-03). The where-clause
     is `_list_entries_filter`'s, the same one `GET /entries` uses, so the two
     cannot drift apart again by one of them gaining a filter.
+
+    `settle_icons` is the app's own listing: a category nobody gave an icon
+    gets its automatic one first. Never a tool's reading, since it writes.
     """
-    rows = list(session.scalars(select(Category).order_by(Category.name)))
+    by_name = select(Category).order_by(Category.name)
+    rows = list(session.scalars(by_name))
+    if settle_icons and category_icons.settle(session, rows):
+        rows = list(session.scalars(by_name))
     query = note_filter(select(Entry.category_id, func.count(Entry.id)), include_archived=False)
     counts = {
         category_id: total
@@ -41,8 +48,9 @@ def all_categories(session: Session) -> list[dict]:
     ).where(EntryCategory.category_id != Entry.category_id)
     for category_id, total in session.execute(also.group_by(EntryCategory.category_id)):
         counts[category_id] = counts.get(category_id, 0) + total
+    automatic = category_icons.automatic_on()
     out = [
-        {"id": c.id, "name": c.name, "count": counts.get(c.id, 0), "colour": c.colour, "icon": c.icon}
+        {"id": c.id, "name": c.name, "count": counts.get(c.id, 0), "colour": c.colour, **category_icons.worn(c, automatic)}
         for c in rows
     ]
     out.sort(key=lambda c: (-c["count"], c["name"].lower()))
@@ -138,6 +146,8 @@ def rename_category(session: Session, category_id: int, new_name: str) -> dict:
 
     old = category.name
     category.name = new_name
+    #: The words the app's icon came from are gone, so it chooses again.
+    category.auto_icon = None
     log_action(session, "edited", "category", category.id, f"{old} → {new_name}")
     session.commit()
     _restale_category_vectors(session, category.id)

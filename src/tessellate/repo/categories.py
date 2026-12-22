@@ -101,3 +101,16 @@ def notes_in(session: Session, category_id: int, entry_ids: list[int] | None = N
     where = [Entry.category_id == category_id]
     where.append(Entry.id.in_(entry_ids) if entry_ids is not None else Entry.is_deleted == False)  # noqa: E712
     return list(session.scalars(select(Entry).where(*where)))
+
+
+def newest_texts(session: Session, category_id: int, limit: int, chars: int) -> list[str]:
+    """The head of each of a category's newest readable notes; a private one's
+    text is sealed, so it is left out."""
+    return list(
+        session.scalars(
+            select(func.substr(Entry.content, 1, chars))
+            .where(Entry.category_id == category_id, Entry.is_deleted.is_(False), Entry.is_private.is_(False))
+            .order_by(Entry.id.desc())
+            .limit(limit)
+        )
+    )

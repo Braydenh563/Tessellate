@@ -497,8 +497,12 @@ class Category(Base, WorkspaceMixin):
     #: no clean-up pass. `_rebuild_categories_unique_constraint` copies it.
     colour: Mapped[str | None] = mapped_column(String(16), default=None)
     #: Its icon (L-ui-modernisation-1379): one emoji, or `ph-` and a Phosphor
-    #: name, validated in `routes_categories.py`. NULL draws the colour dot.
+    #: name, validated in `routes_categories.py`, or `dot` when the person asked
+    #: for the colour dot. NULL leaves it to `auto_icon`.
     icon: Mapped[str | None] = mapped_column(String(40), default=None)
+    #: The app's own choice, kept so it never moves (`entry/category_icons.py`
+    #: names its states). Drawn only while `icon` is NULL.
+    auto_icon: Mapped[str | None] = mapped_column(String(40), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 

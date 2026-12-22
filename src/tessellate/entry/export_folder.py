@@ -409,7 +409,7 @@ def _categories(session) -> list[dict]:  # noqa: ANN001
 
     from tessellate.core.database import Category
 
-    return [{"name": c.name, "description": c.description, "colour": c.colour, "icon": c.icon}
+    return [{"name": c.name, "description": c.description, "colour": c.colour, "icon": c.icon, "auto_icon": c.auto_icon}
             for c in session.scalars(select(Category).order_by(Category.id))]
 
 
@@ -880,18 +880,14 @@ def _write_documents_in(session, records: list[dict], idmap: dict, said: list[st
 
 
 def _categories_in(session, categories: list[dict]) -> None:  # noqa: ANN001
-    from tessellate.entry import manager
+    from tessellate.entry import category_icons, manager
 
     for row in categories:
         if not isinstance(row, dict) or not row.get("name"):
             continue
         category = manager.get_or_create_category(session, row["name"])
         category.colour = category.colour or row.get("colour")
-        icon = row.get("icon")
-        if not category.icon and isinstance(icon, str):
-            from tessellate.core.emoji import icon_or_none
-
-            category.icon = icon_or_none(icon)
+        category_icons.bring_in(category, row)
         category.description = category.description or row.get("description")
 
 
