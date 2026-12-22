@@ -1,4 +1,4 @@
-"""Audit a3: Enter in the graph card's Tags box did nothing (only Ctrl+Enter or
+"""Source text: the box is browser code with no runner here. Audit a3: Enter in the graph card's Tags box did nothing (only Ctrl+Enter or
 the Save button). A one-line field takes Enter as "save"; the note's own text
 keeps it as a new line."""
 

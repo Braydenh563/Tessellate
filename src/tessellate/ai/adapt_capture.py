@@ -57,6 +57,19 @@ def named(data_dir: Path) -> list[str]:
     return _data(data_dir)["named"]
 
 
+def stored_tags(data_dir: Path) -> list[str]:
+    return [tag for f in _data(data_dir)["filed"] for tag in f["tags"]]
+
+
+def forget_tags(data_dir: Path, tags: set[str]) -> None:
+    """Tags now only private notes carry (lower case): their rows and removals leave the file."""
+    data = _data(data_dir)
+    filed = [f for f in data["filed"] if not any(t.lower() in tags for t in f["tags"])]
+    removed = [r for r in data["removed"] if r["kind"] != "tag" or r["value"].lower() not in tags]
+    if (len(filed), len(removed)) != (len(data["filed"]), len(data["removed"])):
+        store.write(data_dir, NAME, {**data, "filed": filed, "removed": removed})
+
+
 def undoable(data_dir: Path, change) -> object:  # noqa: ANN001
     """Run `change` and hand back the undo of it alone."""
 

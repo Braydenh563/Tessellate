@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 import pytest
 
@@ -15,7 +16,7 @@ _PLURAL_VERB = re.compile(r"\{(?:due|count|words|streak)\} (?:are|were|have|fall
 
 
 def test_no_line_puts_a_plural_verb_on_the_count():
-    texts = open(composer_lines.__file__).read() + open(composer_lines_more.__file__).read()
+    texts = "".join(Path(m.__file__).read_text(encoding="utf-8") for m in (composer_lines, composer_lines_more))
     assert _PLURAL_VERB.findall(texts) == []
 
 

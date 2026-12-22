@@ -84,7 +84,7 @@ _SAYS_REPEAT = lazy_compile(r"\b(?:every|each|once|twice|times|daily|nightly|wee
 _ONE_STRETCH = lazy_compile(r"\b(?:from|between)\s\Z")
 
 #: The clock a repeat names right after its words, lent by `recognise`: (text, where, evening) to (time, characters used).
-ClockAfter = Callable[[str, int, bool], "tuple[time, int] | None"]
+ClockAfter = Callable[[str, int, bool], tuple[time, int] | None]
 
 
 def _rx(name: str) -> re.Pattern[str]:

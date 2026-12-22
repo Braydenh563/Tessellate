@@ -30,7 +30,7 @@ def test_a_restored_backup_leaves_no_job_running(client) -> None:
 
 def test_the_markdown_preview_names_the_files_it_leaves_out() -> None:
     data = (JS_DIR / "settings-data.js").read_text(encoding="utf-8")
-    assert "markdownPreview(chosen, status, skipped)" in data
+    assert "markdownPreview(chosen, status, zips, inside, skipped)" in data
     sheet = (JS_DIR / "app-import.js").read_text(encoding="utf-8")
     assert '"is not Markdown"' in sheet and "left.textContent = skipped;" in sheet
 

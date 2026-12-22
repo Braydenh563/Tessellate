@@ -1,6 +1,12 @@
 """Capture defaults are wired (L-general-2322): learned from the person's saves and moves, offered, removable."""
 
+from datetime import datetime
+
+import pytest
+
 from tessellate.ai import adapt, adapt_capture
+from tessellate.core import deps, vault
+from tessellate.entry import manager_private
 from tests._clock import SUITE_LOCAL
 
 
@@ -137,3 +143,76 @@ def test_the_adapt_page_lists_edits_removes_resets_and_undoes(client):
     changed = client.post("/adapt/capture/reset").json()["changed"]
     assert changed == 2
     assert _guess(client) == NONE
+
+
+def _stored_tags() -> set:
+    data = adapt_capture._data(deps.get_config().data_dir)
+    return {t for row in data["filed"] for t in row["tags"]}
+
+
+def _listed(client) -> str:
+    return client.get("/adapt").text
+
+
+def _unlock(session) -> None:
+    vault.close()
+    vault.create(session, "test-passphrase")
+    session.commit()
+
+
+def test_a_tag_only_a_private_note_has_is_forgotten_when_it_is_sealed(client, session):
+    """Audit 2026-12-22: the tag stayed in capture.json and in GET /adapt."""
+    _unlock(session)
+    _save(client, content="A shared one", tags=["garden"])
+    secret = [_save(client, content=f"The clinic {n}", tags=["clinicvisit", "garden"]).json() for n in range(3)]
+    assert "clinicvisit" in _stored_tags()
+    for note in secret:
+        sealed = client.post(f"/entries/{note['id']}/privacy", json={"private": True})
+        assert sealed.status_code == 200
+    assert _stored_tags() == {"garden"}
+    assert "clinicvisit" not in _listed(client)
+
+
+def test_sealing_a_space_forgets_its_tags(client, session):
+    _unlock(session)
+    space = client.post("/spaces", json={"name": "Health"}).json()["id"]
+    headers = {"X-Workspace-Id": space}
+    for n in range(3):
+        client.post("/entries", json={"content": f"The clinic {n}", "tags": ["clinicvisit"]}, headers=headers)
+    assert "clinicvisit" in _stored_tags()
+    sealed = client.put(f"/spaces/{space}/private", json={"private": True})
+    assert sealed.status_code == 200
+    assert "clinicvisit" not in _stored_tags()
+    vault.close()
+
+
+def test_what_an_older_version_kept_is_not_listed(client):
+    _save(client, content="One", tags=["garden"])
+    adapt_capture.record_filed(deps.get_config().data_dir, None, ["ghost"], datetime.now())
+    adapt_capture.record_filed(deps.get_config().data_dir, None, ["ghost"], datetime.now())
+    adapt_capture.record_filed(deps.get_config().data_dir, None, ["ghost"], datetime.now())
+    assert "ghost" not in _listed(client)
+
+
+@pytest.mark.parametrize("bulk", ["notebook", "space"])
+def test_a_bulk_seal_looks_for_shared_tags_once(client, session, monkeypatch, bulk):
+    """Review 2026-12-22: each of 100 seals read every ordinary note's tags
+    (5.0 s against 3.4 s at 3,000 notes)."""
+    from tessellate.entry import private_tags
+
+    _unlock(session)
+    space = client.post("/spaces", json={"name": "Health"}).json()["id"]
+    headers = {"X-Workspace-Id": space} if bulk == "space" else {}
+    for n in range(3):
+        client.post("/entries", json={"content": f"The clinic {n}", "tags": [f"clinic{n}"]}, headers=headers)
+    looks = []
+    real = private_tags.ordinary
+    monkeypatch.setattr(private_tags, "ordinary", lambda *args: looks.append(1) or real(*args))
+    if bulk == "space":
+        assert client.put(f"/spaces/{space}/private", json={"private": True}).status_code == 200
+    else:
+        assert len(manager_private.make_all_private(session)) == 3
+        session.commit()
+    assert len(looks) == 1
+    assert not {"clinic0", "clinic1", "clinic2"} & _stored_tags()
+    vault.close()
