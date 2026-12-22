@@ -644,7 +644,7 @@ try {
 //: The keyboard stays on the map: Esc, or Close from inside the popup, used to leave focus on <body> (audit 1029 G19).
 async function closeGraphPopup(returnFocus = false) {
   if (!(await graphPopupMayLeave())) return false;
-  const held = returnFocus || $("graph-popup").contains(document.activeElement);
+  const held = returnFocus || $("graph-popup").contains(document.activeElement), shown = graphPopupId;
   graphPopupId = null;
   graphLate.popupDragged = graphLate.sheetFull = false;
   if (typeof gcTab !== "undefined" && gcTab.canvas) gcRequestDraw(gcTab);
@@ -652,7 +652,7 @@ async function closeGraphPopup(returnFocus = false) {
   $("graph-popup").classList.remove("graph-popup-away");
   //: A popup opened from the keyboard hands the keyboard back to its note (L-graph-40):
   //: cleared first, the map's focus handler fell back to the first note in the payload.
-  const resume = graphKeyboardId;
+  const resume = graphKeyboardId ?? shown; //: opened with the pointer: the note it was showing
   clearGraphKeyboardFocus();
   if (held && resume !== null) graphKeyboardId = resume;
   if (held) $("graph-box")?.focus({ preventScroll: true });

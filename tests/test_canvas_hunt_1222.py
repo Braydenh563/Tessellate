@@ -17,7 +17,7 @@ def _function(file: str, name: str) -> str:
     start = text.index(f"function {name}(")
     line = text.rindex("\n", 0, start) + 1
     indent = text[line : line + len(text[line:]) - len(text[line:].lstrip(" "))]
-    return text[line : text.index(f"\n{indent}}}\n", start) + len(indent) + 2]
+    return text[line : text.index(f"\n{indent}}}", start) + len(indent) + 2]
 
 
 def _node(script: str) -> object:
@@ -73,3 +73,52 @@ def test_a_document_opened_from_the_graph_a_card_or_a_new_link_brings_its_page_u
     assert got == [7]
     for file in ("markdown.js", "editor-inline-ai.js"):
         assert "openDocumentFromNote(doc.id)" in (JS / file).read_text(encoding="utf-8")
+
+
+def test_enter_on_the_graph_does_what_a_click_does_there() -> None:
+    """Enter on a category in Tree, Radial and Arc opened an empty note popup over a 422 for `/entries/group:...`."""
+    got = _node(f"""
+    const calls = [], on = {{}};
+    const box = {{ dataset: {{}}, setAttribute() {{}}, addEventListener: (type, run) => {{ on[type] = run; }}, matches: () => false }};
+    const document = {{ getElementById: () => box }};
+    const node = {{ id: "group:Work", isGroup: true, category: "Work" }}, graphNodesRef = [node];
+    const graphKeyboardId = node.id, traceModeActive = false, gcTab = {{ kbCat: null }};
+    const graphNodeById = () => node, graphKeyboardZoomPan = () => false, graphPopupShows = () => false;
+    const graphNodeScreenPoint = () => ({{ clientX: 1, clientY: 2 }});
+    const openGraphPopup = () => calls.push("note popup");
+    const GraphCanvasKit = {{ gcClickNode: (event, hit) => calls.push("click " + hit.id) }};
+    {_function("graph-render.js", "initGraphKeyboard")}
+    initGraphKeyboard();
+    on.keydown({{ key: "Enter", target: null, preventDefault() {{}} }});
+    console.log(JSON.stringify(calls));
+    """)
+    assert got == ["click group:Work"]
+
+
+def _focus_map(kept: str, came_from: str) -> list:
+    return _node(f"""
+    const lit = [], on = {{}};
+    const box = {{ dataset: {{}}, setAttribute() {{}}, addEventListener: (type, run) => {{ on[type] = run; }}, matches: () => true }};
+    const document = {{ getElementById: () => box }};
+    const graphNodesRef = [{{ id: 1 }}, {{ id: 2 }}], graphKeyboardId = {kept};
+    const graphNodeById = (id) => graphNodesRef.find((n) => n.id === id), focusGraphNode = (n) => lit.push(n.id);
+    {_function("graph-render.js", "initGraphKeyboard")}
+    initGraphKeyboard();
+    on.focus({{ relatedTarget: {came_from} }});
+    console.log(JSON.stringify(lit));
+    """)
+
+
+def test_the_map_lights_no_unrelated_note_when_a_panel_hands_the_focus_back() -> None:
+    """Escape on a popup, the new-note form or a dialog lit the first note in the payload and dimmed the rest."""
+    panel, button = "{ closest: () => ({}) }", "{ closest: () => null }"
+    assert _focus_map("null", panel) == [] and _focus_map("null", "null") == []
+    assert _focus_map("2", panel) == [2]
+    assert _focus_map("null", button) == [1], "Tab into the map still lands on a note"
+
+
+def test_the_graph_menus_hand_the_focus_back_to_the_map() -> None:
+    """They left it on the menu's invisible anchor: the next arrow key opened the menu again."""
+    for file, label in (("graph-canvas-select.js", '"Map actions"'), ("graph-canvas-select.js", '"Note actions"'), ("graph-canvas-regions.js", "`Actions for")):
+        call = (JS / file).read_text(encoding="utf-8").split(f"openMenuAtPoint(items, {label}")[1].split("\n")[0]
+        assert 'document.getElementById("graph-box")' in call

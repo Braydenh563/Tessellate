@@ -459,7 +459,7 @@
       },
     ];
     if (!notes.length) items.splice(2, 1);
-    openMenuAtPoint(items, "Map actions", event.clientX, event.clientY);
+    openMenuAtPoint(items, "Map actions", event.clientX, event.clientY, document.getElementById("graph-box"));
     document.querySelector(".action-menu:not(.hidden)")?.classList.add("graph-node-menu");
   }
 
@@ -525,7 +525,7 @@
         renderGraph();
       },
     });
-    openMenuAtPoint(items, "Note actions", clientX, clientY);
+    openMenuAtPoint(items, "Note actions", clientX, clientY, document.getElementById("graph-box"));
     document.querySelector(".action-menu:not(.hidden)")?.classList.add("graph-node-menu");
   }
 
