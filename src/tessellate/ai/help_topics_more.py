@@ -96,8 +96,7 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, Import & export.\n## Export\n- Export notes only as JSON, CSV or Markdown.\n"
-            "- Export full backup saves database, media and files as one file.\n"
-            "- With a password it is a .mmenc, otherwise a .zip.\n"
+            "- Export full backup saves database, media and files as one .zip, or a .mmenc with a password.\n"
             "- Restore from a file, under Backups, replaces the notebook after a safety snapshot.\n"
             "- Open exports folder and Save exports to set where files land.\n"
             "## Import notes\n- Import notes takes markdown files, a .zip or folder, or PDF, Word or slide files (once installed).\n"
