@@ -995,7 +995,7 @@ function toastYield(target = document.activeElement) {
   const wide = focused.width > innerWidth / 2 && focused.height > innerHeight / 2;
   //: Skipped content-visibility buttons are not drawn; measuring one lays it out alone (INBOX 1415).
   //: The dialog before the section inside it: the Guide's own section holds only its topics, so a toast sat on its composer at 390.
-  const area = target.closest("[role=dialog]") || target.closest("form, section");
+  const area = ["[role=dialog]", "form, section"].map((s) => target.closest(s)).find(Boolean);
   //: Nor Settings' panes (bt-compcomp-1109 24): custom-theme-save held the question at 0.12, inert, while Settings was open.
   //: Not the panel's resize grip (INBOX 1548): it is a button in the dialog's bottom-right corner, where every toast lands, so each one was drawn at 0.12 over Settings as if it were hiding a control.
   //: A modal dialog's selects and fields count with its buttons: a toast sat over the map look dialog's Thickness and Arrowhead rows (L-whiteboard-1587); Settings has its own rule above.
@@ -1007,8 +1007,11 @@ function toastYield(target = document.activeElement) {
   //: card's Next, so the control the step points at was not counted, and at
   //: 1440 a toast sat on Chat's mode switch and gear for their whole steps.
   //: A phone's sheet with room above it: the toast is read there, on the page behind, not ghosted over the sheet's rows.
-  const sheet = innerWidth < 600 && area?.matches(".sheet-overlay") ? area.querySelector(".sheet-card") : null;
-  box.classList.toggle("is-above", Boolean(sheet) && sheet.getBoundingClientRect().top >= box.offsetHeight + 24);
+  const roomAbove = () => {
+    const sheet = innerWidth < 600 && area?.querySelector(":scope.sheet-overlay .sheet-card");
+    return Boolean(sheet) && sheet.getBoundingClientRect().top >= box.offsetHeight + 24;
+  };
+  box.classList.toggle("is-above", roomAbove());
   const spot = $("tour-spot");
   const lit = spot && !spot.classList.contains("hidden") ? spot.getBoundingClientRect() : null;
   box.classList.toggle("is-yielding", [...box.children].some((el) => {

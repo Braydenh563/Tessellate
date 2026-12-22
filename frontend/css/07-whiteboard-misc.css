@@ -7326,8 +7326,8 @@ header#top-bar > #tab-bar {
   overflow-x: clip;
   overscroll-behavior: contain;
 }
-/* More rows below the cut: a shade at the foot, covered by the menu's own ground at the end of its scroll. */
-.action-menu:not(.hidden) {
+/* More below the cut: a shade at the foot, covered by the panel's own ground at the end of its scroll. */
+:is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden) {
   background-image: linear-gradient(transparent, var(--modal-bg-opaque) 70%), linear-gradient(transparent, color-mix(in srgb, var(--ink) 16%, transparent));
   background-size: 100% 2rem, 100% 0.75rem;
   background-position: bottom;

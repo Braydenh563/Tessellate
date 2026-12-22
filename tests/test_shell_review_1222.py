@@ -24,7 +24,7 @@ def _rule(selector: str) -> str:
 
 def test_a_toast_measures_the_whole_dialog_and_stands_above_a_phone_sheet() -> None:
     js = app_js_text()
-    assert 'target.closest("[role=dialog]") || target.closest("form, section")' in js
+    assert '["[role=dialog]", "form, section"].map((s) => target.closest(s)).find(Boolean)' in js
     assert 'classList.toggle("is-above"' in js
     rule = _rule("#toast-box.is-above")
     assert "safe-area-inset-top" in rule and "bottom: auto;" in rule
@@ -37,7 +37,7 @@ def test_a_yielding_toast_is_gone_where_nothing_can_hover_it_back() -> None:
 
 
 def test_a_cut_menu_shades_its_foot_until_the_last_row() -> None:
-    rule = _rule(".action-menu:not(.hidden)")
+    rule = _rule(":is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden)")
     assert "background-attachment: local, scroll;" in rule
 
 

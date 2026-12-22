@@ -4,8 +4,9 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- On a short window (a laptop at 200% zoom, a phone on its side) the hidden status bar drops in whole on hover, focus or a tap: it was 1px tall, with its icons lying across the page.
 - On a phone, a message stands above an open sheet instead of ghosting over it; it also steps off the Guide's box, which it covered at 390 wide.
-- A menu too long for its room shades its last visible edge, so the rows under it are not missed. On a phone a menu uses up to 80% of the window (Quit was cut off) and the same rows as the More sheet.
+- A menu or help panel too long for its room shades its last visible edge, so the rows under it are not missed. On a phone a menu uses up to 80% of the window (Quit was cut off) and the same rows as the More sheet.
 - The command palette's '?' sits beside its field, not on a row of its own on a phone, and its prompt fits at 390 wide.
 - The popup agent's ⋯ appears with the first question; before that its empty foot is gone. The panel stops above the status bar.
 - Find on this page keeps one width as you type; the field gives the match count its room.
