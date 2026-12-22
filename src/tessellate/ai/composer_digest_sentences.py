@@ -1223,7 +1223,7 @@ _WHEN_ASK: ContextVar[bool] = ContextVar("composer_when_ask", default=False)
 
 
 #: "the flights for Japan": one word asked as a part of the note another names (the follow-on's shape).
-_PART_ASK = lazy_compile(r"\bthe [a-z'-]+ (?:for|of|on) ", re.I)
+_PART_ASK = lazy_compile(r"\bthe [a-z'-]+ (?:for|of|on) |\bwhat does (?!i\b)[^?]+? (?:cover|want)\b", re.I)  # "what does X cover" asks one part (L-chat-1906)
 
 
 def asked_part(held: list[Fact], about: set[str], subject: set[str], asked: str | None = None) -> list[Fact]:

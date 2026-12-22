@@ -3,6 +3,12 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Composer: "anything more?" after an answer reads as "what else"; six more multi-turn scripts (acts, features, vague asks).
+- Composer: "what does the mid sem cover" answers with the sentence that says what it covers.
+- Agent: a 7B-size model is now offered `calculate` for "15% of 240" and `make_plan` for a request spelt out in steps.
+- Composer: "key points of X" no longer adds that no note mentions "key".
+- Composer: asked about three things, a line naming one of them is listed under its own heading, so the lead's note counts match the lists.
+- Composer: an entry past the second line of a list is answered ("how much is the gym" said Netflix): "Gym 30" was read as a date heading.
 below). Versioning is `0.x` while the app stabilises.
 - Suggestion pacing: accepts, dismisses and More of this or Less of this on suggestion rows are learned, listed and resettable in Settings, Adapt to me, and its switch stops it (L-general-2321, partly).
 - Chat: a sum or conversion, a list of several jobs and "ask me which" now offer a small model that one tool and require it on the first round (L-chat-1904; not yet rerun on a real 7B).
