@@ -43,6 +43,13 @@ window.gcLayouts.treeWrap = (() => {
     return used || 1;
   }
 
+  //: The note one nearer the category on the same trunk (`route.near`), for `trunks` below.
+  function along(flat, deep, rows, mid) {
+    const first = [...flat.slice(0, rows), ...deep];
+    first.forEach((note, i) => { note.route.near = [first[i + 1], first[i - 1]].find((n) => n && (note.x < mid ? n.x > note.x && n.x <= mid : n.x < note.x && n.x >= mid)); });
+    for (let i = rows; i < flat.length; i += 1) if (i % rows) flat[i].route.near = flat[i - 1];
+  }
+
   function layout(laid, width, height, row, col) {
     row = Math.max(24, row);
     const name = width < 600 ? NARROW : PITCH;
@@ -85,6 +92,7 @@ window.gcLayouts.treeWrap = (() => {
         used += seat(note, 2 * col, top + used * row, row, step);
       }
       cat.x = top + (Math.max(1, used) * row) / 2;
+      along(flat, deep, rows, cat.x);
       cat.y = col;
       cat.route = { stub: STUB, up: 0 };
       top += (Math.max(1, used) + 1) * row;
@@ -104,6 +112,10 @@ window.gcLayouts.treeWrap = (() => {
 //: The line itself, square with small rounded corners, hung from its two ends so it follows them in a glide.
 //: A reply's runs level behind its note's name and curves only at the end.
 window.gcLayouts.treeWrap.path = ({ source: a, target: b, route }) => {
+  if (route.on) {
+    const [x, by] = [b.x - route.on, Math.sign(b.y - a.y) * 7];
+    return `M${x},${a.y - by}L${x},${b.y - by}Q${x},${b.y} ${x + 7},${b.y}L${b.x},${b.y}`;
+  }
   if (route.curl) {
     const [from, mid] = [b.x - route.curl, b.x - route.curl / 2];
     return `M${a.x},${a.y}L${from},${a.y}C${mid},${a.y} ${mid},${b.y} ${b.x},${b.y}`;
@@ -125,4 +137,15 @@ window.gcLayouts.treeWrap.path = ({ source: a, target: b, route }) => {
     d += `L${at1(cut(from))}Q${at1(at)} ${at1(cut(to))}`;
   }
   return `${d}L${at1(points.at(-1))}`;
+};
+
+//: **A trunk is drawn once** (L-graph-2702): each note's own line is the whole way from its category, so a category of
+//: 140 laid 140 strokes on one trunk, most of them for notes off screen. For a map at rest each note's line is only
+//: its step along the trunk from the note before it: the same picture, and a note out of view costs nothing.
+window.gcLayouts.treeWrap.trunks = (edges) => {
+  const by = new Map(edges.map((e) => [e.route, e]));
+  return edges.map((e) => {
+    const near = by.get(e.route?.near?.route)?.target;
+    return near ? ({ kind: e.kind, source: near, target: e.target, route: { on: e.route.stub } }) : e;
+  });
 };

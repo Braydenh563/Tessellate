@@ -261,9 +261,11 @@
     }
   }
 
-  function gcAddEveryLabel(labelled, drawn) {
+  //: Not one whose row is in the view's margin (80 px, `gcDraw`'s): its dot may show at the edge, its name cannot.
+  function gcAddEveryLabel({ view, k }, labelled, drawn) {
     const already = new Set(labelled);
-    for (const node of drawn) if (!node._dim && !already.has(node)) labelled.push(node);
+    const [top, bottom, right] = [view.top + 68 / k, view.bottom - 68 / k, view.right - 76 / k];
+    for (const node of drawn) if (!node._dim && node.y > top && node.y < bottom && node.x < right && !already.has(node)) labelled.push(node);
   }
 
   //: In a tree the line to a note's replies runs level behind its name, so there the plate hides it.
@@ -273,6 +275,33 @@
 
   //: A name's plate stands this much over its text, in screen px: a tree at its smallest whole fit has 14 px a row.
   const gcNamePad = (s) => (s.layoutKind === "tree" ? 1 : 2);
+
+  //: Where each name of `list` stands this frame, its leader, and the plates under them all: one fill per strength,
+  //: before any of their words (119 fills on a tree of 2,000 notes were half a millisecond, L-graph-2702). Returns
+  //: the names as drawn; `list` is left alone, since a ghost in it is kept from frame to frame.
+  function gcDrawPlates(ctx, s, list, k, plates) {
+    const batches = new Map();
+    const seated = list.map(({ node, spot, x = node.x + spot.dx, y = node.y + spot.dy, a: lit }) => {
+      const a = gcSmooth(lit) * (s.paintMode === "over" ? gcSmooth(node._lit ?? 1) : 1);
+      const [nx, ny, box] = [x - spot.dx, y - spot.dy, spot.box];
+      if (spot.lead) gcDrawLead(ctx, spot.lead, nx, ny, a, k);
+      const name = { text: spot.text, align: spot.align, x, y, a };
+      if (!plates || !box) return name;
+      //: **0.6, not 0.88** (the owner, 2026-12-21: "labels with heavy pill backgrounds"): at 0.88 a plate was a
+      //: near-black box on the dark map's lit ground, (31, 32, 32) on (49, 51, 59). At 0.6 a line under a name is
+      //: still cut to a faint trace and the plate reads as a quiet gap in the lines, not a block.
+      const alpha = gcPlateAlpha(s, node) * a;
+      if (!batches.has(alpha)) batches.set(alpha, new Path2D());
+      batches.get(alpha).roundRect(nx + box.l, ny + box.t, box.w, box.h, 4 / k);
+      return name;
+    });
+    ctx.fillStyle = GC.s.gcTokens.card;
+    for (const [alpha, path] of batches) {
+      ctx.globalAlpha = alpha;
+      ctx.fill(path);
+    }
+    return seated;
+  }
 
   //: Paints the labels, each at its own lit-ness (see GC_FADE_MS): the ones
   //: placed this frame fade toward full, the ones placed last frame and not now
@@ -350,7 +379,6 @@
         ctx.lineWidth = 3;
         ctx.strokeText(text, 0, 0);
       } else ctx.fillText(text, 0, 0);
-      ctx.setTransform(world);
     };
     //: **A name stands on a plate, not a halo** (INBOX 493: "labels in white
     //: over the lines"). The 3px card-coloured stroke around each glyph left
@@ -363,36 +391,22 @@
     //: doing that job. The ones leaving go down first, under the ones arriving.
     //: Off (Label backgrounds), the name is drawn on the old 3px card-coloured
     //: halo instead; the placement still keeps it clear of lines.
-    const radius = 4 / k;
     const plates = gcLabelPlates(s);
     if (!plates) ctx.lineJoin = "round";
-    for (const draw of leaving.concat(draws)) {
-      const x = draw.x ?? draw.node.x + draw.spot.dx;
-      const y = draw.y ?? draw.node.y + draw.spot.dy;
-      const box = draw.spot.box;
-      const a = gcSmooth(draw.a) * (s.paintMode === "over" ? gcSmooth(draw.node._lit ?? 1) : 1);
-      if (draw.spot.lead) gcDrawLead(ctx, draw.spot.lead, x - draw.spot.dx, y - draw.spot.dy, a, k);
-      if (!plates) {
-        //: Set per name: a leader (`gcDrawLead`) leaves the muted colour behind, so every name
-        //: after one had a grey 3px outline round its glyphs with backgrounds off (the owner, 2026-12-13).
-        ctx.strokeStyle = GC.s.gcTokens.card;
+    for (const list of [leaving, draws]) {
+      for (const { text, align, x, y, a } of gcDrawPlates(ctx, s, list, k, plates)) {
         ctx.globalAlpha = a;
-        ctx.textAlign = draw.spot.align;
-        say(draw.spot.text, x, y, true);
-      } else if (box) {
-        //: **0.6, not 0.88** (the owner, 2026-12-21: "labels with heavy pill backgrounds"): at 0.88 a plate was a
-        //: near-black box on the dark map's lit ground, (31, 32, 32) on (49, 51, 59). At 0.6 a line under a name is
-        //: still cut to a faint trace and the plate reads as a quiet gap in the lines, not a block.
-        ctx.globalAlpha = gcPlateAlpha(s, draw.node) * a;
-        ctx.fillStyle = GC.s.gcTokens.card;
-        ctx.beginPath();
-        ctx.roundRect(x - draw.spot.dx + box.l, y - draw.spot.dy + box.t, box.w, box.h, radius);
-        ctx.fill();
+        ctx.textAlign = align;
+        if (!plates) {
+          //: Set per name: a leader (`gcDrawLead`) leaves the muted colour behind, so every name
+          //: after one had a grey 3px outline round its glyphs with backgrounds off (the owner, 2026-12-13).
+          ctx.strokeStyle = GC.s.gcTokens.card;
+          say(text, x, y, true);
+        }
+        ctx.fillStyle = GC.s.gcTokens.ink;
+        say(text, x, y, false);
       }
-      ctx.globalAlpha = a;
-      ctx.fillStyle = GC.s.gcTokens.ink;
-      ctx.textAlign = draw.spot.align;
-      say(draw.spot.text, x, y, false);
+      ctx.setTransform(world);
     }
     ctx.globalAlpha = 1;
     return fading;

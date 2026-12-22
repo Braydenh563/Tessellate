@@ -235,7 +235,10 @@ function graphMinimapSet(el, name, value) {
 //: in the mini map"). A new layout glides its notes in from the last one, and the picture was painted at
 //: the glide's start from `x`, then never again: measured 15 to 352 px off, every layout but force drew
 //: the one before it. `_toX` is where the note lands; the one in the hand is where the hand has it.
-graphMinimapPaint.at = (n) => (n._toX === undefined || n === gcTab.dragNode ? n : Object.assign(Object.create(n), { x: n._toX, y: n._toY }));
+//: A plain copy of what a line reads, never `Object.create(n)`: a note used as a prototype is slow to read from
+//: then on, and every loop over the map took five to eight times as long (L-graph-2702).
+graphMinimapPaint.at = (n) => (n._toX === undefined || n === gcTab.dragNode ? n
+  : { id: n.id, x: n._toX, y: n._toY, angle: n.angle, radius: n.radius, _straight: n._straight, _hub: n._hub, _cluster: n._cluster });
 
 //: **The lines are the map's own** (`gcTab.edges`, its path functions), so the picture is the map made
 //: small: a tree's brackets, a radial's curves, an arc's arcs, force's bows, and none where the map draws
@@ -252,7 +255,7 @@ graphMinimapPaint.whole = (edge, e, tree) => {
 graphMinimapPaint.links = (group, toMini, scale) => {
   const { tree, edges } = gcTab;
   const at = graphMinimapPaint.at;
-  const ends = (e) => Object.assign(Object.create(e), { source: at(e.source), target: at(e.target) });
+  const ends = (e) => ({ source: at(e.source), target: at(e.target), route: e.route, riseBy: e.riseBy, _side: e._side });
   const seen = (edges || []).filter((e) => Number.isFinite(e.source?.x) && Number.isFinite(e.target?.x));
   const whole = tree && !tree.map && !tree.miniPath;
   const stride = Math.max(1, Math.ceil(seen.length / 600));

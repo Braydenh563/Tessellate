@@ -8,6 +8,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: past a whole fit the Tree pans at the zoom its names are read at (0.5), and a short shared-start name no longer shows two ellipses.
 - Graph: the Options and Help panels float over the map in every layout; no fit counts them, so a layout picked with Options open is framed the same as with it shut (tree sat 174 px left and kept it).
 - Graph: the minimap draws each layout where its notes land, with the map's own lines (it showed the layout before, 15 to 352 px off, and straight chords for a tree).
+- Graph: in a window under 1100 px the open Options panel takes at most two fifths of the map and scrolls (62% at 1024x768 before); the map still never moves for it.
+- Graph: a Tree of 2,000 notes opens in a 7.9 ms frame, 11.5 before, with the same picture: a trunk is drawn once, not once a note, and name plates in one fill.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
 - Settings on a phone: Expand all and Pop out sit on their own line above the jump row, which was painting over them, and Privacy's two links are a full finger high.

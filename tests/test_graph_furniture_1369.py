@@ -35,7 +35,7 @@ def test_a_label_plate_is_a_quiet_gap_not_a_block() -> None:
     text = (JS / "graph-canvas-overlays.js").read_text(encoding="utf-8")
     # A tree's note with replies is the one exception (2026-12-22): its line runs level behind the name.
     assert 's.layoutKind === "tree" && !node.isLeaf ? 1 : 0.6' in text
-    assert "ctx.globalAlpha = gcPlateAlpha(s, draw.node) * a;" in text and "0.88 * a" not in text
+    assert "const alpha = gcPlateAlpha(s, node) * a;" in text and "0.88 * a" not in text
 
 
 def test_two_placed_names_keep_a_gap() -> None:

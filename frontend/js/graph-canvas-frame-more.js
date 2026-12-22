@@ -27,7 +27,7 @@
     if (s.tree?.map) return GC.gcAddMapLabels(s, labelled, drawn);
     //: **A tree's rows and columns are spaced for names** (graph-tree-wrap.js), so every note asks for its place beside
     //: its dot (the owner, 2026-12-22: most dots had none; the third below queued 21 of 63) and takes it where free.
-    if (s.layoutKind === "tree") return GC.gcAddEveryLabel(labelled, drawn);
+    if (s.layoutKind === "tree") return GC.gcAddEveryLabel(f, labelled, drawn);
     if (k <= labelZoom && s.nodes.length > GC_LABEL_ALL_SMALL) {
       const already = new Set(labelled.map((node) => node.id));
       const degree = (node) => (s.adj.get(node.id) || { size: 0 }).size;
@@ -89,6 +89,8 @@
     //: scale; the sizes are rounded to whole pixels, which keeps the cache to
     //: a few dozen entries per colour.
     const pixelScale = k * (s.dpr || 1);
+    //: A big tree opens at 0.5, its dots 4 to 6 px: plain ones, as at the 0.35 it opened at before (L-graph-2702).
+    const plain = s.layoutKind === "tree" && s.nodes.length > GC_LABEL_ALL_MAX ? 1.5 : 1;
     //: **Level of detail** (audit 2026-10-05, FE-04). A node smaller on screen
     //: than `GC_LOD_PX` is a dot whose glow and rim are a pixel or less, and
     //: `drawImage` of its sprite was the largest single cost on a 5,000-note
@@ -107,7 +109,7 @@
         if (over) alpha = gcSmooth(node._lit) * born;
         if (node.type === "unresolved") alpha *= 0.4;
         const rWorld = Math.max(gcDotR(node, s), GC_MIN_DOT_PX / k);
-        if (rWorld * pixelScale < GC_LOD_PX && !node._grow) {
+        if (rWorld * pixelScale < GC_LOD_PX * plain && !node._grow) {
           const key = `${halo.colour}|${Math.round(alpha * 8)}`;
           let batch = lodPaths.get(key);
           if (!batch) {
