@@ -577,12 +577,22 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   overflow: hidden;
 }
 
+/* New chat, a row of the list's width whose words start where the chats'
+   titles do. */
+#chat-sidebar .chat-new-row {
+  flex: none;
+  width: 100%;
+  min-height: max(var(--control-h), var(--target-min));
+  margin-bottom: var(--space-3);
+  justify-content: flex-start;
+  padding-inline: var(--space-4);
+}
+
 /* **The sort is a head control, not a field under the head** (INBOX 578,
    "this section in the chat sidebar looks awkward"). It was a 144px "Recent"
    field alone on a row under the title (Task #47 gave it its gap, the menus
-   sweep its 9rem floor); it is now the icon-and-caret picker in the head
-   row beside New chat (`data-select-icon`, DESIGN.md's recipe index), the
-   same height as the ghost icon buttons round it. The head keeps its gap to
+   sweep its 9rem floor); it is now an icon menu in the head row
+   (`#chat-sidebar-view`, chat-order.js), the same height as the ghost icon buttons round it. The head keeps its gap to
    the list below. */
 #chat-sidebar .sidebar-head-actions {
   gap: var(--space-1);
@@ -695,9 +705,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    Three things produce that reading, and all three are here rather than in the
    markup: the row had no ground of its own (title and buttons floated over the
    same surface as the transcript, so nothing said where the conversation
-   began), no mark to make the thread an object, and no separation between the
-   header and the first message. A hairline and a slightly recessed ground fix
-   the first and third; `.chat-thread-mark` fixes the second. */
+   began) and no separation between the header and the first message. */
 .chat-toolbar {
   display: flex;
   align-items: center;
@@ -708,25 +716,14 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border-bottom: 1px solid var(--border);
 }
 
-/* The thread's mark. A rounded square rather than a circle, a circle is this
-   app's avatar shape (both message avatars are circles) and this is not a
-   participant, it is the conversation itself. Sized to the two-line block
-   beside it so the header has one optical height rather than three. */
-.chat-thread-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--radius-md);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font-size: var(--text-h3);
-  line-height: 1;
+/* The list's own New chat is on screen beside it. */
+@media (min-width: 600px) {
+  .layout:not(.layout-sidebar-collapsed) #chat-new-head {
+    display: none;
+  }
 }
 
-/* The ⋯ sits with the two icon buttons, so it has to be the same size as
+/* The ⋯ sits with the icon buttons, so it has to be the same size as
    them: `kebabMenu`'s own opener is `.ghost.small.icon-only` already, and
    this only stops the wrapper from adding a line box around it. */
 .chat-actions-menu {
@@ -738,10 +735,12 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    separator the sidebar's own "21 min ago · 1 turn" line uses, so the two
    readings of "how big is this thread" are drawn the same way. */
 /* Between shown chips only (INBOX 1495). */
-.chat-subline>:not([hidden])~:not([hidden])::before {
-  content: "·";
-  margin-right: var(--space-3);
-  color: var(--border);
+.chat-subline>:not([hidden], [role="dialog"])~:not([hidden], [role="dialog"])::before {
+  content: "\B7";
+  /* Its own box, so a chip's underline stops at its words. */
+  display: inline-block;
+  margin-inline: var(--space-3);
+  color: var(--muted);
 }
 
 /* Title and its metadata are one block, so the actions align to the pair
@@ -790,7 +789,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-subline {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
   font-size: var(--text-sm);
   color: var(--muted);
   /* Same flex-shrink trap as #chat-main, one level further down the tree:
@@ -822,8 +820,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    Compress/Export/Delete buttons onto their own row (reported live, with
    a screenshot). max-width caps it at roughly #chat-title's own 22rem
    minus room for the token-usage badge beside it on the same line. */
-#chat-active-model,
-#chat-usage {
+#chat-active-model {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -878,10 +875,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-dock-controls select {
   margin: 0;
   width: auto;
-}
-
-.chat-composer {
-  margin-top: var(--space-3);
 }
 
 /* --- the composer dock (asked for directly) ---------------------------------
@@ -959,58 +952,44 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   align-items: center;
   /* Lines one `--space-2` apart, the gap the composer keeps from this strip. */
   gap: var(--space-2) var(--space-3);
-  flex-wrap: wrap;
-  /* One height for the strip, the composer's (`--composer-h`): a control's
-     size, not a spacing token. Its touch floor (44px below 820) keeps the mode
-     segment's buttons whole at 200% zoom (INBOX 433). */
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The tools under the box: attach, what Atlas may use, how it answers, Send.
+   One height for the row, the composer's (`--composer-h`): a control's size,
+   not a spacing token. Its touch floor (44px below 820) keeps the mode
+   segment's buttons whole at 200% zoom (INBOX 433). */
+/* The no-model line is a line of the card, not a second box inside it. */
+.chat-dock > .ai-offline-note.notice {
+  margin: 0 0 var(--space-2);
+  padding: 0 0 var(--space-2) var(--space-2);
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+}
+
+/* One ink for every word in the row: the accent is Send's and the chosen
+   mode's. The toggles and the pill were accent, grey and ink side by side. */
+.chat-dock-bar :is(.note-picker, .chat-tool-group, .chat-voice-slot .menu-wrap) > button.ghost:not([aria-pressed="true"]) {
+  color: var(--ink);
+}
+
+.chat-dock-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
   --control-h: var(--composer-h);
 }
 
-/* **The free space between the left groups and the right pair, and all of
-   it.** This spacer is what `margin-left: auto` on `.chat-tool-group-mode`
-   used to be, for the wrap reason below, and it was briefly capped at
-   `--space-9` to close the "dead air" the unbounded push left on a wide
-   screen (766px between "Plan" and "Ask" at 1920px, 548px at 1440px).
-
-   The cap is gone, because it bought the gap at the cost of the thing that
-   gap was holding up. Owner, on the capped version: "the ask/agent toggle
-   and settings button are not aligned to the right anymore??" Measured on
-   that version: the mode group's right edge stopped 503px short of the
-   strip's right edge at 1440px and 757px short at 1920px, so the pair sat
-   adrift in the middle of the row with no edge to read them against. An
-   ungrounded gap is worse than a wide one: `.dock-actions` pins every other
-   dock's right-hand zone to the right edge with exactly this `auto` push
-   (see the dock grammar in DESIGN.md), and the chat strip reading
-   differently from all of them is the inconsistency, not the distance.
-
-   Still a spacer rather than a margin, which is the part worth keeping from
-   the capped round: a `margin-left: auto` survives the row wrapping and
-   strands the mode group alone on the right of its own second line, which
-   needed a narrow-viewport override to undo. A flex spacer with no declared
-   `min-width` shrinks to 0 first and then contributes nothing once the row
-   wraps, so the wrapped line needs no special case at all. */
+/* The free space between what Atlas may use (left) and how it answers (right):
+   the dock grammar's `auto` push, as a spacer, because a margin survives a wrap
+   and strands the group on its own line. */
 .chat-dock-controls-spacer {
   flex: 1 1 auto;
-}
-
-/* **The model picker in the strip** (`#chat-feature-model`, app.js
-   `syncFeatureModelSelects`). Enhanced like every select, so the thing on
-   screen is `.select-opener`, which carries the form field's `--target-min`
-   floor: measured 39px tall beside the 30px seg and gear it sits with, the
-   one control on the line out of step. It takes the strip's one height, and
-   a cap, because a model id runs past thirty characters and the name
-   ellipsises inside the opener (whole on its title and in the open list). */
-.chat-dock-controls .select-shell:has(> .feature-model-select) {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 12rem;
-}
-
-.chat-dock-controls .select-shell:has(> .feature-model-select) .select-opener {
-  height: var(--control-h);
-  min-height: var(--control-h);
-  padding-block: 0;
-  font-size: var(--text-md);
 }
 
 .chat-dock-controls select,
@@ -1019,7 +998,9 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-dock-controls .chat-voice-pill,
 .chat-dock-controls .seg,
 .chat-dock-controls .seg button,
-.chat-dock-controls .chat-skill-mark {
+.chat-dock-controls .chat-skill-mark,
+.chat-dock-bar>button,
+.chat-dock-bar>.note-picker>button {
   height: var(--control-h);
   padding-block: 0;
   font-size: var(--text-md);
@@ -1040,26 +1021,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 /* The segmented control also brings its own vertical padding around its two
    buttons, which made it taller again. It keeps its inset horizontally and
    gives it up vertically. */
-/* The mode buttons say "Ask the Librarian" and "Agent mode" where there is
-   room, and "Ask" and "Agent" where there is not. Naming them for the stance
-   rather than for the machinery is the point: but two labels of that length
-   are ~350px of a strip that also
-   holds a skill picker, a length preset, a persona and a web toggle, and the
-   whole strip wrapped to two rows below about 1500px. Measured: 30px tall at
-   1900, 69px at 1440. The full phrase stays in the tooltip and in the
-   accessible name at every width, so nothing is lost but the pixels. */
-@media (max-width: 1500px) {
-  .chat-mode-long {
-    display: none;
-  }
-}
-
-@container chat-dock (width < 64rem) {
-  .chat-mode-long {
-    display: none;
-  }
-}
-
 .chat-dock-controls .seg {
   display: inline-flex;
   align-items: center;
@@ -1088,11 +1049,10 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    the operating system's grey. */
 .chat-dock-controls select,
 .chat-dock-controls>.chat-tool-group>button,
-.chat-dock-controls .note-picker>button,
+.chat-dock-bar>.note-picker>button,
 .chat-dock-controls .chat-dock-more>button,
 .chat-dock-controls .seg>button,
-.chat-dock-controls .chat-voice-pill,
-.chat-dock-controls .select-shell:has(> .feature-model-select) .select-opener {
+.chat-dock-controls .chat-voice-pill {
   border-radius: var(--radius-pill);
   /* The `.seg` choice-control recipe (a tinted well, no edge), not the card
      one -- see `.segmented-control` in 03-dashboard-widgets.css. */
@@ -1111,8 +1071,20 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    its per-palette colours are unchanged. Lint: `tests/test_ui_recipes.py`
    (`test_the_chat_strip_is_one_pill_family`). */
 .chat-dock-controls .seg {
-  gap: var(--space-1);
+  gap: 0;
   background: none;
+}
+
+/* One control with two halves: the inner corners are square, so Ask and Agent
+   meet instead of standing apart as two pills nobody read as a pair. */
+.chat-dock-controls .seg>button:first-child {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.chat-dock-controls .seg>button:last-child {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
 }
 
 .chat-dock-controls .seg>button:not(.active, [aria-pressed="true"]) {
@@ -1165,7 +1137,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border-radius: var(--radius-md);
 }
 
-.chat-dock-controls .select-shell:has(> .feature-model-select) .select-opener:is(:hover, :focus-visible),
+.chat-dock-bar>.note-picker>button:is(:hover, :focus-visible),
 .chat-dock-controls select:hover,
 .chat-dock-controls>.chat-tool-group>button:hover,
 .chat-dock-controls .chat-dock-more>button:hover,
@@ -1266,18 +1238,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
      text-overflow still kicks in for anything longer. */
   /* Removed text-overflow from here, applied to .ph-text child instead */
   max-width: 18rem;
-  /* "Make the skills button the width of the two buttons above it so it
-     looks neat and symmetrical." Those two are the note picker and the
-     attach button in `.chat-composer`, directly above this one in the dock,
-     each `--composer-h` square with `--space-2` between them. Bound to those
-     same two custom properties rather than to a measured pixel figure, so a
-     change to either (density, the touch-target minimum) keeps the two rows
-     lined up without this rule being re-measured by hand. `min-width`, not
-     `width`: a long armed skill name still grows the button up to
-     `max-width` above; a short one or none no longer leaves it narrower than
-     the row it sits under. */
-  min-width: calc(var(--composer-h) * 2 + var(--space-2));
-
   /* An inline-flex box with the default `align-items: normal` STRETCHES its
      children, so the icon and the label were sized by the button's height
      rather than centred in it, which is why this one control's text sat a
@@ -1382,6 +1342,29 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   gap: var(--space-3);
 }
 
+/* The options are rows of one list, read down their left edge. */
+.chat-dock-more-panel > button.ghost {
+  justify-content: flex-start;
+  margin: 0;
+  padding-inline: var(--space-3);
+  border-color: transparent;
+  background: none;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.chat-dock-more-panel > button.ghost:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--row-hover-bg);
+}
+
+.chat-dock-more-panel > button.ghost[aria-pressed="true"] {
+  background: var(--accent-soft);
+}
+
+.chat-dock-more-panel .chat-dock-more-row {
+  padding-inline-start: var(--space-3);
+}
+
 .chat-dock-more-row select {
   width: auto;
 }
@@ -1402,48 +1385,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 #persona-peek[aria-expanded="true"] {
   background-color: var(--accent-soft);
   border-color: var(--accent);
-}
-
-/* The composer row, on one height.
-   Measured before this rule: the clip 45.2px, the box 49.0, the mic 45.2, Send 43.2, with
-   three different tops: four controls, four sizes, nothing agreeing with
-   anything. Each had picked up its own padding from a different base rule.
-
-   `--composer-h` is the row's control height, the same idea as `--control-h`
-   in the strip above, and 2.75rem is deliberately at the 44px touch-target
-   minimum: this is the one row of the app used on a phone. Declared on
-   `.chat-dock` itself now, not here (see that rule's own comment), so the
-   controls row below can size against it too.
-
-   `align-items: end` rather than `center` because the box is `autogrow`, when
-   a three-line question makes it taller, the buttons must stay level with its
-   last line, where the caret is. Centring makes them drift upward as you
-   type. */
-.chat-dock .chat-composer {
-  margin-top: var(--space-2);
-  align-items: end;
-  /* One hairline for the block, not two. `.chat-composer` draws its own
-     `border-top` for the surfaces where it stands alone; inside the dock that
-     put a second rule 49px below the dock's own, which is what made one strip
-     of controls read as a stack of bands. */
-  border-top: 0;
-}
-
-.chat-dock .chat-composer button,
-.chat-dock .chat-composer .note-picker>button {
-  height: var(--composer-h);
-  padding-block: 0;
-  margin: 0;
-}
-
-.chat-dock .chat-composer #chat-input {
-  min-height: var(--composer-h);
-}
-
-/* The picker wraps its button and the popup panel; without this it stretches
-   to the row and takes the button with it. */
-.chat-dock .chat-composer .note-picker {
-  align-self: end;
 }
 
 /* **The dock does not shrink, and nothing in it needs to.**
@@ -2590,7 +2531,7 @@ label.setting-check,
    same as the chat"); it was still the solid accent surface. */
 .help-chat-msg.is-user {
   background: color-mix(in srgb, var(--accent) 14%, var(--card));
-  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border: 1px solid transparent;
   color: var(--ink);
 }
 
@@ -2984,10 +2925,13 @@ span > .chip {
   flex: 0 0 auto;
 }
 
-#attach-note.has-attachments,
-#attach-image.has-attachments {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+.note-picker-upload {
+  flex: none;
+  justify-content: center;
+  margin: 0;
+}
+.note-picker-upload.ghost {
+  border-color: var(--border);
 }
 
 /* **The Attach panel** (INBOX 485, the owner: "that whole panel needs to be
@@ -3526,6 +3470,10 @@ span > .chip {
 }
 .att-chip-pill .att-chip-stem {
   max-width: 14ch;
+}
+/* Two staged cards share the dock's width; 14 characters cut "Portugal trip, overview". */
+.chat-dock .att-chip-pill .att-chip-stem {
+  max-width: 28ch;
 }
 
 /* --- the writing room -------------------------------------------------------- */
@@ -5349,8 +5297,25 @@ span > .chip {
    app has already been told off for. */
 .chat-dock .chat-composer {
   margin: 0;
-  align-items: flex-end;
-  gap: var(--space-3);
+  /* The box grows; its corner tools stay on the caret's line. */
+  align-items: end;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+}
+
+.chat-dock .chat-composer > button {
+  /* Said on the item: `.icon-only`'s own `align-self: center` beats the row. */
+  align-self: end;
+  height: var(--composer-h);
+  padding-block: 0;
+  margin: 0;
+}
+
+/* What you have not pressed yet is quiet: no edge, the muted ink. */
+.chat-dock .chat-composer > button.ghost:not(:hover, :focus-visible, .recording) {
+  background: none;
+  border-color: transparent;
+  color: var(--muted);
 }
 
 .chat-dock .chat-composer #chat-input {
@@ -5358,6 +5323,7 @@ span > .chip {
   background: none;
   box-shadow: none;
   padding: var(--space-2);
+  min-height: var(--composer-h);
   /* Room to grow before the card scrolls: a three-line question is normal and
      should not need a scrollbar inside a box that could simply be taller. */
   max-height: 40vh;
@@ -5367,14 +5333,6 @@ span > .chip {
 .chat-dock .chat-composer #chat-input:focus-visible {
   outline: none;
   box-shadow: none;
-}
-
-/* Controls under the text, on their own line, with no rule between them, 
-   the gap is the separation, and a hairline inside a card is a seam. */
-.chat-dock .chat-dock-controls {
-  margin-top: var(--space-2);
-  padding-top: 0;
-  border-top: 0;
 }
 
 /* Send is the one primary action in the block, so it is the one filled
@@ -5397,12 +5355,6 @@ span > .chip {
 .chat-dock #chat-send {
   border-radius: var(--radius-md);
   padding-inline: var(--space-5);
-}
-
-/* L441: at 390 the tool-group pill rule (above) made the attach-image button
-   999px beside the attach-note button at the control radius; one shape. */
-.chat-dock-controls #attach-image {
-  border-radius: var(--radius-md);
 }
 
 /* **Capabilities left, mode right.** Asked for: "in the bottom dock, maybe
@@ -5443,14 +5395,13 @@ span > .chip {
    70%, amber at 70, red at 85, which is where the next turn starts dropping
    the oldest part of its own prompt. */
 .chat-context-pill {
-  border: 1px solid transparent;
-  border-radius: var(--radius-pill);
-  padding: 0 var(--space-2);
+  border: 0;
+  padding: 0;
   background: none;
   color: var(--muted);
   cursor: pointer;
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: inherit;
   height: auto;
 }
 
@@ -5470,61 +5421,17 @@ span > .chip {
     translate: 0 -50%;
   }
 }
-.chat-context-pill:hover,
-.chat-context-pill:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--border);
+.chat-context-pill:is(:hover, :focus-visible) {
   color: var(--ink);
-}
-
-/* **The separator dot belongs between the chips, not inside this one.**
-
-   INBOX 183, the owner, with a screenshot: "the context window badge at the
-   top of the chat isnt centred". Every chip in `.chat-subline` after the first
-   carries the middle dot as its own `::before` (see the rule near the top of
-   this file), which is invisible for the two bare `<span>`s either side of it
-   and wrong for this one: the pill is the only chip in the row that draws a
-   box, so the dot and its 8px of margin sat *inside* that box. Measured at
-   1440 before this rule: the pill's border box was 96.8px wide with its text
-   centre 9.2px right of its box centre, 25.7px of space on the left of the
-   number against 7.3px on the right. At rest the border is transparent and
-   only the lopsided text shows it; past 70% of the window `.is-warn` paints
-   the border and the number is plainly sitting to one side of its own pill,
-   which is the state the screenshot was taken in.
-
-   Lifted out of the flow rather than deleted: the dot is the row's grammar and
-   the other chips keep it. The pill's own left margin holds the space the dot
-   used to occupy in flow, and the dot is centred in that space, so the rhythm
-   of the row is unchanged and only the pill's box moves. `overflow` stays
-   visible here (unlike `#chat-usage`, which clips for its ellipsis), so an
-   absolutely positioned pseudo-element outside the border box is drawn. */
-.chat-subline>:not([hidden])~.chat-context-pill {
-  position: relative;
-  margin-left: var(--space-5);
-}
-
-.chat-subline>:not([hidden])~.chat-context-pill::before {
-  position: absolute;
-  /* A box exactly as wide as the space the row's gap and the margin above
-     leave open, sitting flush against the pill's left edge, with the dot
-     centred inside it. Sizing the box rather than nudging the glyph is what
-     makes this exact at any density: the two tokens are the only numbers in
-     it, and they are the same two that open the space. */
-  right: 100%;
-  width: calc(var(--space-3) + var(--space-5));
-  text-align: center;
-  top: 50%;
-  transform: translateY(-50%);
-  margin-right: 0;
+  text-decoration: underline;
 }
 
 .chat-context-pill.is-warn {
   color: var(--warn);
-  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
 }
 
 .chat-context-pill.is-danger {
   color: var(--error);
-  border-color: color-mix(in srgb, var(--error) 45%, transparent);
   font-weight: 600;
 }
 
@@ -6651,25 +6558,12 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
    Widths are the container's content box (the dock less its 12px padding and
    its border, so a 800px dock queries as 774), in rem at 16px. Rows, by what
    the dock can hold:
-   - 47rem and over: the strip is one line, toggles left, model, mode and
-     gear right, the free space between (the spacer), as it was at 1440.
-   - under 47rem: the spacer goes and the mode group shares the toggles'
-     line on a 16rem basis, the model picker taking whatever the Ask|Agent
-     switch and the gear leave, ellipsised. Where even the squares below
-     leave it less, it is the line under them, never a third line.
-   - under 35rem: the toggles are icon-only squares, so the mode group
-     keeps their line. Their words stay as the accessible names (`font-size:
-     0` keeps the text in the tree, unlike `display: none`) and the titles
-     are untouched.
-   - under 24rem: Ask and Agent give up their icons to the model picker.
-   - the composer: one line (box grows, the icon buttons are fixed, Send
-     last) while the box keeps 12rem or more; under 27rem it is the box on a
-     line of its own and the attach buttons left with the mic and Send right
-     on the line under it. A phone below 600 has already moved the two attach
-     buttons and the model picker out of the strip (`dockChatAttachments`,
-     `dockChatTools`), so its composer is the box, the mic and Send and its
-     strip is the mode, the two attachments and the gear: one line each,
-     which the `:has(> .select-shell)` conditions below leave alone. */
+   - 54rem and over: every tool has its word.
+   - under 54rem: attach and the toggles are icon-only squares.
+   - under 36rem: the persona pill is its mark and caret.
+   - under 24rem: Ask and Agent give up their icons. A phone below 600 has
+     already moved the toggles and the persona pill into the options sheet
+     (`dockChatTools`), so its row is attach, the mode, options and Send. */
 .chat-dock {
   container: chat-dock / inline-size;
 }

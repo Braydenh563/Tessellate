@@ -3335,7 +3335,6 @@ def test_a_segmented_track_is_rounded_by_the_table() -> None:
 #: is the selector as it is written, the value is why it earns the shape.
 PILL_CONTROLS = {
     # Dots on a square box (a `::before`, not a control): the pill radius draws the circle.
-    ".agent-steps:has(>:nth-child(2))>.tool-chip::before": "the step dot on a tool chip, a square box",
     ".entry-meta.note-meta>.chip.category::before": "the category dot on a note's chip, a square box",
     ".timeline-row-meta>.chip.category::before": "the category dot on a timeline row, a square box",
     ".icon-btn": "a round icon button is a circle, not a pill",
@@ -3347,7 +3346,7 @@ PILL_CONTROLS = {
     ".dock-fab": "the floating action button",
     ".chat-dock-controls select": "the chat composer's row is pills (the radius table)",
     ".chat-dock-controls>.chat-tool-group>button": "the chat composer's row is pills",
-    ".chat-dock-controls .note-picker>button": "the note picker moved into that row at 390 (phone-shell.js), beside #attach-image (L441)",
+    ".chat-dock-bar>.note-picker>button": "Attach, the first control of the chat composer's row (L441)",
     ".chat-dock-controls .chat-dock-more>button": "the chat composer's row is pills",
     ".chat-dock-controls .chat-voice-pill": "the chat composer's row is pills (L-ui-modernisation-537)",
     ".chat-dock-controls .seg": "the chat composer's row is pills",
@@ -4911,7 +4910,7 @@ def test_the_chat_sidebar_head_is_one_quiet_row():
     (a filled 81px "+ New" in the head and a 144px "Recent" sort field alone
     on a row under it). The Notes sidebar's shape: the title, then quiet icon
     controls in the one head row. The sort and grouping are one `kebabMenu`
-    (`#chat-sidebar-view`, chat-order.js), New chat a ghost icon button, so the tab's one
+    (`#chat-sidebar-view`, chat-order.js), New chat a quiet labelled row under them, so the tab's one
     filled action stays Send; and the row under the head is the list.
     `scratchpad/ui-sweeps/gl1005.js PART=chathead` measures it."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -4925,7 +4924,10 @@ def test_the_chat_sidebar_head_is_one_quiet_row():
     #: The sort became a `kebabMenu` that also groups (chat-order.js, L-world-class-180): its slot, not a native select.
     assert 'id="chat-sidebar-view"' in head and "<select" not in head
     new = re.search(r'<button id="chat-new"[^>]*>', head).group(0)
-    assert 'class="ghost small icon-only"' in new and 'aria-label="New chat"' in new
+    # In words on a row of the list's width (2026-12-22: the third of four 15px glyphs was found by hovering
+    # each), and still quiet, so Send stays the tab's one filled action.
+    assert 'class="ghost chat-new-row"' in new and "New chat</button>" in head
+    assert "chat-new" not in head[: head.index('id="chat-sidebar-view"')] and head.index("</span>") < head.index('id="chat-new"')
     assert head.rstrip().endswith("</div>")
     text = "\n".join(p.read_text(encoding="utf-8") for p in CSS)
     # The old field-under-the-head rule (a 9rem floor) is gone, not overridden.
@@ -7659,6 +7661,7 @@ BORDERLESS_ICON_LED = {
     r"\.disclosure-row": "a disclosure: its caret leads",
     r"\.tour-row|\.doc-template-choice": "a whole row or tile is the target, its icon leads",
     r"\.graph-link-peek-notes": "a list row in the peek, its note's icon leads",
+    r"\.chat-dock-more-panel": "a row of the composer's options panel, an icon each",
 }
 
 
@@ -7969,13 +7972,13 @@ def test_a_panel_fold_is_a_full_width_row_closed_as_open():
     for name, sel, body in every:
         for one in sel.split(","):
             one = one.strip()
-            if one.endswith((".fold-summary", ".agent-step-group-summary", ".chat-sources-summary")) and "[open]" not in one:
+            if one.endswith((".fold-summary", ".chat-sources-summary")) and "[open]" not in one:
                 m = re.search(r"(?<![-\w])(?:max-)?width\s*:\s*([^;]+)", body)
                 assert not m or m.group(1).strip() in {"100%", "auto"}, (name, one, m.group(0))
     chat = (ROOT / "frontend/css/02-chat-graph.css").read_text(encoding="utf-8")
     assert re.search(r"\.chat-sources-summary::before\s*\{\s*order:\s*1;\s*margin-inline-start:\s*auto", chat)
     disclosure = (ROOT / "frontend/css/02-chat-graph.css").read_text(encoding="utf-8")
-    assert ":is(.fold-summary, .agent-step-group-summary)::after" in disclosure
+    assert ".fold-summary::after" in disclosure
     for name, sel, body in every:
         if "[open] > .fold-summary" in sel and ".thinking-fold" in sel + ".thinking-fold":
             assert "width: auto" not in body, (name, sel, "an open-only width means closed differs")

@@ -1022,19 +1022,20 @@ sheet-host[hidden] {
   .chat-toolbar .chat-subline {
     flex: 0 1 auto;
     max-width: 100%;
+    /* The title's own inset, so the two lines start on one edge. */
+    padding-inline-start: var(--space-1);
     font-size: var(--text-xs);
     overflow: hidden;
   }
-  /* The model and the turn count leave the head: both are the model's
-     business, and the model is named and chosen in the "How it answers"
-     sheet a phone opens from the gear (`dockChatTools`). Measured with them
-     stacked under the title, the head was 86px for a 24px title, since the
-     model's name is a button at the band's 44px floor. The "reading a
-     summary" pill stays, since it is about this conversation and shows only
-     when it is true. */
+  /* The model and the exchanges leave the head: the model is named and chosen in the "How it
+     answers" sheet a phone opens from the gear (`dockChatTools`). Stacked under
+     the title its button made the head 86px for a 24px title. */
   .chat-toolbar #chat-active-model,
   .chat-toolbar #chat-turns {
     display: none;
+  }
+  .chat-toolbar #chat-context::before {
+    content: none;
   }
   /* The lane the toolbar kept for the sidebar's own toggle: below 600 that
      toggle is not on the page (the opener in the head stands for it), so the
@@ -1234,32 +1235,6 @@ sheet-host[hidden] {
   border: 0;
   padding: 0;
   margin: 0;
-}
-
-/* --- Phase 11 item 3: the chat composer on a phone ---------------------------
-   04-chat-dock-appearance.css's 820 band wraps the composer, with a reason
-   from when the row held four icon buttons and Send: squeezed beside them the
-   autogrow box went 26px wide and 295px tall. The row holds the box, the
-   microphone and Send now, and measured at 390 the wrap put the box on one
-   44px line and the two buttons on another, 100px of composer for one line
-   of text. One row: the box gives, the two buttons are fixed. The mode
-   segment comes first in the scrolling controls strip, because it is the
-   control that decides what the next message does and it was the one
-   parked off the right edge (x 309 to 457 in a 390 window). */
-@media (max-width: 599.98px) {
-  .chat-composer {
-    flex-wrap: nowrap;
-    align-items: flex-end;
-  }
-  /* The attachments follow the mode (`dockChatAttachments`, app.js). */
-  .chat-dock-controls > .chat-tool-group-attach {
-    order: -1;
-    /* Attachments at the right edge, under Send. */
-    margin-inline-start: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
 }
 
 @media (max-width: 599.98px) {

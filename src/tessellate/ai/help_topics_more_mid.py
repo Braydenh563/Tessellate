@@ -148,8 +148,8 @@ MID_TOPICS.extend(
                 "search models", "model for the chat tab", "switch the model", "which model",
             ),
             "body": (
-                "The model picker beside the Chat, Ask and Writing boxes opens with a "
-                "search, then Pinned and Recent models, then one row per source "
+                "The model picker (in Chat, the gear under the box, or the model's name in the "
+                "header; in Ask and Writing, beside the box) opens with a search, then Pinned and Recent models, then one row per source "
                 "with its count (On this computer, 4 models): press a row to fold "
                 "or open it. Every model has a pin that lifts it to the top. The "
                 "arrows move, Enter chooses (in the search, the first match) and "
@@ -165,7 +165,7 @@ MID_TOPICS.extend(
                 "group chats", "group my chats", "tidy my chats", "fork tree", "forks of a chat", "branch icon",
             ),
             "body": (
-                "The Chats list beside the chat shows your latest saved chats. "
+                "The Chats list beside the chat shows your latest saved chats, under New chat. "
                 "The search box above it finds a chat by its title or by anything "
                 "said in it and lists up to 32 matches. The sort and group button beside it sorts by Recent, "
                 "Oldest, Name or Most messages, groups by day or week or shows One list, and "

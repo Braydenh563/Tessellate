@@ -238,13 +238,9 @@ loadConversationList.row = function (conversation) {
   if (conversation.turns) {
     bits.push(`${conversation.turns} ${conversation.turns === 1 ? "turn" : "turns"}`);
   }
-  // "tok" rather than "tokens": the row is one line by design, and the
-  // number is the useful part, spelling out the unit is what pushed it
-  // into an ellipsis at the default sidebar width.
-  if (conversation.tokens) bits.push(`${formatTokens(conversation.tokens)} tok`);
   meta.textContent = bits.join(" · ");
   //: The hover holds the exact time (OPEN #593); the row reads relative.
-  meta.title = [parseServerTime(conversation.last_at)?.toLocaleString(undefined, { dateStyle: "full", timeStyle: "short", ...clockOptions() }), ...bits.slice(1)].filter(Boolean).join(" · ");
+  meta.title = [parseServerTime(conversation.last_at)?.toLocaleString(undefined, { dateStyle: "full", timeStyle: "short", ...clockOptions() }), ...bits.slice(1), conversation.tokens && `${formatTokens(conversation.tokens)} tokens`].filter(Boolean).join(" · ");
   title.append(name, meta);
   // The title often isn't the subject: show what was actually asked.
   if (conversation.preview && conversation.preview !== conversation.title) {

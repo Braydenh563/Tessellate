@@ -3427,27 +3427,17 @@ button.answer-figure-open {
 }
 
 /* **The person's own mark** (INBOX 409), generated from the profile name
-   (`nameMark`, app.js). It replaced a glyph avatar in the label row, which
-   a component file (08-consistency.css until UI plan 13b) hides on the user's side on purpose, so the mark is
-   not in the row and not in the flow: it sits on the bubble's top right
-   corner, a third off, the way a badge sits on a card. 18px at -6px ends
-   12px in from the edge, clear of the text's box (12.8px of padding in:
-   at -5px a full first line's box ran under it), and stays inside the
-   list's 6.4px side padding, which clips sideways. -7px on top ends it
-   above the first line's box, whose wrapped trailing space hangs past the
-   padding at a phone's width.
-   The bubble is `position: relative` already (the action row hangs off
-   it). Measured by scratchpad/ui-sweeps/chatmarks.js: the bubble's width,
-   height, padding and text position are the same with it as without. */
+   (`nameMark`, app.js). It ends the question's foot line, after the time
+   (`.msg.user .msg-actions`): on the bubble's corner it was cut by the pane's
+   edge at the top of a chat and lay over the words at a phone's width. */
 .msg-user-mark {
   position: absolute;
-  top: -7px;
-  right: -6px;
+  top: calc(100% + var(--space-1) + (var(--target-min) - 18px) / 2);
+  right: 0;
   width: 18px;
   height: 18px;
   line-height: 0;
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-hair-md);
   pointer-events: none;
 }
 
@@ -3566,6 +3556,43 @@ button.answer-figure-open {
   border-left: 3px solid var(--accent-soft);
 }
 
+/* **In the transcript an answer is the page, not a card on it.** A bordered,
+   tinted box with an accent edge held every table, code card and step fold in
+   a second box, and its text started 30px in from the composer under it. The
+   question keeps its bubble, so the two voices still differ at a glance. */
+#chat-messages > .msg.assistant {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+#chat-messages > .msg.assistant :is(.bubble-answer, .step-answer) {
+  padding-inline: 0;
+}
+
+#chat-messages > .msg.is-generating::before {
+  left: calc(var(--space-2) * -1);
+  top: 0;
+  bottom: 0;
+}
+
+/* The card's bar and its table or code meet its edges: the plain snippet's
+   padding (01-forms-settings.css) reached these too and boxed them twice. */
+#chat-messages .code-block:has(> .code-bar) {
+  padding: 0;
+  background: none;
+}
+
+#chat-messages .md-table-block > .md-table-wrap {
+  border-radius: 0;
+}
+
+#chat-messages .md-table-block .md-table {
+  border: 0;
+}
+
 .msg.assistant .msg-role {
   letter-spacing: 0.01em;
   color: var(--accent-text);
@@ -3631,28 +3658,14 @@ button.answer-figure-open {
   font-size: 0.86em;
 }
 
-/* The composer reads as one control rather than three loose boxes. */
-.chat-composer {
-  gap: var(--space-3);
-  padding-top: var(--space-1);
-  border-top: 1px solid var(--border);
-  align-items: flex-end;
-}
-
 .chat-composer #chat-input {
   margin: 0;
-  padding: var(--space-5) var(--space-6);
-  border-radius: calc(var(--radius) * 0.8);
   /* `.row input, .row select { flex: 1 }` does not match a textarea, and the
      box collapsed to its intrinsic width the moment it stopped being an
      <input>. min-width: 0 for the usual reason, a flex item refuses to
      shrink below its content without it (invariant 2). */
   flex: 1 1 auto;
   min-width: 0;
-}
-
-.chat-composer button {
-  padding: var(--space-4) var(--space-6);
 }
 
 /* Conversation list: a clear active row with an accent spine. */

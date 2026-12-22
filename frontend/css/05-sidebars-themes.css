@@ -4368,9 +4368,6 @@ html[data-chrome="native"] #top-bar #brand-logo {
 .msg.assistant {
   padding-left: var(--space-5);
 }
-.msg.assistant .agent-steps {
-  margin-left: 0;
-}
 /* A URL has no spaces, so without this it sets the bubble's minimum width and
    pushes itself past the right edge (user-reported). */
 .msg .bubble-answer,

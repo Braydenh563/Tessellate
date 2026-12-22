@@ -193,7 +193,11 @@ onSurface("chat", () => {
     $("chat-image-input").click();
   });
   $("chat-image-input").addEventListener("change", async (e) => {
-    if (e.target.files.length) await attachChatFiles(e.target.files);
+    if (e.target.files.length) {
+      //: The chooser opened from the Attach panel, and what was chosen shows as a card above the box.
+      closeNotePicker();
+      await attachChatFiles(e.target.files);
+    }
     e.target.value = ""; // so choosing the same file twice still fires "change"
   });
   let notePickerSearchDebounceTimeout;
@@ -301,7 +305,7 @@ onSurface("chat", () => {
     chatQueue.held = true;
     chatController.abort();
   });
-  $("chat-new").addEventListener("click", newChatConversation);
+  for (const id of ["chat-new", "chat-new-head"]) $(id).addEventListener("click", newChatConversation);
   $("chat-private-toggle").addEventListener("click", chatPrivateToggle);
   //: E47: search the saved chats. A search field clears itself with its X (and Escape, where
   //: the browser does that) and says `input`, so one listener covers both.
@@ -590,11 +594,6 @@ onSurface("chat", () => {
     renderLibraryFilters();
     renderLibrary();
   });
-
-  //: **Fork: keep this thread, try another direction.** Asked for directly.
-  //: The server copies the chat and records its parent (routes_conversation_forks.py),
-  //: so the copies read as a tree. The body is chat-forks.js (lazy, L-chat-1654).
-  $("chat-fork").addEventListener("click", () => chatForks("fork"));
 });
 
 //: Renaming, where the name is. It used to mean leaving the tab and finding
@@ -635,7 +634,6 @@ onSurface("chat", () => {
       renameCurrentConversation();
     }
   });
-  $("chat-compress").addEventListener("click", compressChatContext);
   $("chat-compress-apply").addEventListener("click", applyCompression);
   $("chat-compress-cancel").addEventListener("click", () =>
     $("chat-compress-panel").classList.add("hidden")

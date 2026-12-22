@@ -157,10 +157,10 @@
     $("chat-context-pop-fill").style.width = `${pct}%`;
     //: The window's reason; older turns keep the static sentence (L-chat-179).
     if (stats.context_reason) $("chat-context-pop-why").textContent = stats.context_reason;
-    $("chat-context-pop-rows").textContent = [["notes", "Your notes and the question"], ["history", "Earlier turns"], ["tool_schemas", "Tools"], ["system", "Instructions"]]
+    $("chat-context-pop-rows").replaceChildren(...[["notes", "Your notes and the question"], ["history", "Earlier turns"], ["tool_schemas", "Tools"], ["system", "Instructions"]]
       .filter(([key]) => parts[key])
-      .map(([key, label]) => `${label}: about ${compactTokens(parts[key])}`)
-      .join("\n");
+      .flatMap(([key, label]) => [["dt", label], ["dd", `about ${compactTokens(parts[key])}`]])
+      .map(([tag, text]) => Object.assign(document.createElement(tag), { textContent: text })));
   }
 
   //: The pill opens what fills the window, and the thing that fixes it is the
@@ -174,7 +174,7 @@
     wireHelpPopover($("chat-context"), $("chat-context-pop"));
     $("chat-context-compact").addEventListener("click", () => {
       closeHelpPopovers();
-      $("chat-compress").click();
+      compressChatContext();
     });
     $("chat-context-window").addEventListener("click", () => {
       closeHelpPopovers();

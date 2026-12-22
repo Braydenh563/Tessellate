@@ -1664,8 +1664,8 @@ body.scroll-top-visible #library-view-skills {
   padding-top: 0;
 }
 
-.library-image-reading > summary:hover:where(:not(details[open] > :is(.agent-step-group-summary, .fold-summary))),
-.library-image-reading > summary:is(:focus-visible, :has(:focus-visible)):where(:not(details[open] > :is(.agent-step-group-summary, .fold-summary))) {
+.library-image-reading > summary:hover:where(:not(details[open] > .fold-summary)),
+.library-image-reading > summary:is(:focus-visible, :has(:focus-visible)):where(:not(details[open] > .fold-summary)) {
   color: var(--ink);
 }
 
@@ -4981,8 +4981,8 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   text-decoration: underline;
 }
 
-.library-image-frame figcaption:hover:where(:not(details[open] > :is(.agent-step-group-summary, .fold-summary))),
-.library-image-frame figcaption:is(:focus-visible, :has(:focus-visible)):where(:not(details[open] > :is(.agent-step-group-summary, .fold-summary))) {
+.library-image-frame figcaption:hover:where(:not(details[open] > .fold-summary)),
+.library-image-frame figcaption:is(:focus-visible, :has(:focus-visible)):where(:not(details[open] > .fold-summary)) {
   color: white;
 }
 

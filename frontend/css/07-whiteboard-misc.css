@@ -3035,22 +3035,6 @@ button.setting-hint-toggle {
    normal. `:has()` is already used in this codebase, and the empty state is
    already announced by a class, so nothing new has to be tracked in JS. */
 
-/* **A composer's buttons sit on its bottom edge, however tall it grows.**
-   Reported: "the chat controls go out of alignment when I extend the text
-   bar". Reproduced by setting the textarea to 260px and reading every
-   child's bottom edge: `chat-send` and `note-picker` stayed pinned at 814
-   while `attach-image` and `mic-chat` floated at 706: a 108px spread.
-   The cause was this session's own `.icon-only { align-self: center }`,
-   added so an icon button could not be stretched into an oval by a row that
-   stretches its items. `.chat-composer` does not stretch, it end-aligns, and
-   `align-self` on the item beats `align-items` on the container: so exactly
-   the two flanking buttons that had just gained `.icon-only` stopped
-   honouring the alignment the row asked for. Restated where the container
-   has an opinion: the row wins. */
-.chat-composer>button,
-.chat-composer>label {
-  align-self: flex-end;
-}
 /* --- a disclosure is a control, so it answers the pointer ------------------
    Found by re-running the hover sweep with the Settings modal included:
    every `<summary>` in there rendered a transparent background, no border
@@ -4869,7 +4853,7 @@ rect.board-minimap-card,
   border: 0;
   background: none;
   box-shadow: none;
-  padding: 0 var(--space-2);
+  padding: 0;
   min-height: var(--target-min);
   border-radius: var(--radius-md);
   color: inherit;
@@ -5794,24 +5778,6 @@ body.library-media-selecting
   display: none;
 }
 
-/* On a phone the welcome is a narrow column. The title leaves the corner '?'
-   its room; the questions wrap to the column and each chip's own words wrap,
-   rather than the old one-row scroller whose edge faded a question away
-   (owner, 22-10: "chat suggestions fade off on the right side with no wrap"). */
-@media (max-width: 599.98px) {
-  .chat-empty .empty-title {
-    padding-inline: calc(var(--target-min) + var(--space-1));
-  }
-  .chat-empty #chat-suggest > .muted {
-    display: none;
-  }
-  .chat-empty #chat-suggest > .chip {
-    max-width: 100%;
-    height: auto;
-    text-align: start;
-    white-space: normal;
-  }
-}
 /* The card becomes the window: no edge, no corner, no lift, and no blur,
    because a backdrop filter the size of the screen is the most expensive
    thing a poor laptop can be asked to composite, and there is nothing
@@ -6743,12 +6709,6 @@ body.library-media-selecting
   }
 }
 
-/* The questions take the pane's width, the sentences keep their measure.
-   Inside the 52ch column four questions wrapped two to a line, a row of
-   height the welcome did not need (measured at 1440 wide: two rows, 93px). */
-.chat-empty {
-  max-width: min(100%, 100ch);
-}
 .wb-help-head {
   display: flex;
   align-items: center;
@@ -8465,15 +8425,7 @@ input[type="file"] {
   .dock-identity > #graph-layout-chip:not(.hidden) {
     display: inline-flex;
   }
-  /* The Chat thread mark is decoration: `aria-hidden`, and it says "this is a
-     conversation" on a screen where the conversation is the only thing there.
-     It costs 40px of a 330px row, and that is exactly what one height costs
-     here. Measured at 390: with the mark, the header wraps to two rows (85px)
-     once its controls come up to the dock height; without it, one row (45px).
-     The same trade `.dock-link` above already makes. */
-  .dock .chat-thread-mark {
-    display: none;
-  }
+
   /* Search on its own row; arrange and actions share the next one, the
      actions pushed to its right edge. Measured on the Graph: five rows
      (172px) with the desktop rules, three (108px) with these. */
@@ -8490,11 +8442,6 @@ input[type="file"] {
   }
 }
 
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .chat-thread-mark {
-  background: transparent;
-  color: var(--muted);
-  width: auto;
-}
 /* A switch inside a dock menu: a row you can read and tick, at the menu
    item's own padding, that does not close the menu when ticked, a person
    setting Semantic and Include bin together is making one visit. */
@@ -11155,12 +11102,7 @@ button.finder-row:is(:focus-visible, :has(:focus-visible)) {
   #graph-concept-maps {
     min-width: var(--target-min);
   }
-  /* At the specificity of 04-chat-dock-appearance.css's own rule, which sets
-     both to `--control-h`. */
-  .chat-dock-controls .select-shell:has(> .feature-model-select) .select-opener {
-    height: var(--target-min);
-    min-height: var(--target-min);
-  }
+
 }
 
 .doc-dock .seg button {
@@ -11507,10 +11449,6 @@ body .chip.item-label,
   }
 }
 
-.chat-dock .chat-composer #chat-input {
-  min-width: 12rem;
-}
-
 /* 3. **A tile's label ellipsises instead of leaving its tile.** Quick access
       measured 153px in a 162px head at 200 %: the label would not shrink. */
 #tab-dashboard .launch-head .launch-label {
@@ -11565,16 +11503,17 @@ body .chip.item-label,
 
 /* Chat's empty card is drawn at once, the mark and the heading with it
    (`renderChatEmptyState`, chat.js). The starters' room is held by skeleton
-   pills in `#chat-suggest` itself, so the box has its own padding, gap and
-   height and nothing moves when the real ones replace them (`clearSkeletons`
-   settles them in, staggered). The first piece stands for the "Try asking"
-   line, a full row of its own; a phone hides that line, so it hides too. */
+   cards in `#chat-suggest`'s own grid, so nothing moves when the real ones
+   replace them (`clearSkeletons` settles them in, staggered). */
 .chat-empty-waiting #chat-suggest > .skeleton {
-  flex: 0 0 auto;
-  width: 9rem;
-  height: var(--target-min);
+  height: calc(var(--target-min) + var(--space-3));
   margin: 0;
   border-radius: var(--radius-md);
+}
+
+.chat-empty-waiting #chat-suggest > .skeleton::before,
+.chat-empty-waiting #chat-suggest > .skeleton::after {
+  display: none;
 }
 
 #entry-list .chip-interactive.link:is(:hover, :focus-visible) {
@@ -12803,24 +12742,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   }
 }
 
-@container chat-dock (width < 27rem) {
-  .chat-dock .chat-composer #chat-input {
-    min-width: 0;
-    max-height: 7rem;
-  }
-  .chat-dock .chat-composer:has(> .note-picker) {
-    flex-wrap: wrap;
-  }
-  .chat-dock .chat-composer:has(> .note-picker) > #chat-input {
-    flex: 1 1 100%;
-    order: -1;
-  }
-  .chat-dock .chat-composer:has(> .note-picker) > #chat-emoji {
-    margin-inline-start: auto;
-  }
-}
-/* A phone's own keyboard has emoji, and the box needs the width: the smiley
-   goes below 600, and "/" Emoji and the chords stay (L-ui-modernisation-1382). */
+/* A phone's own keyboard has emoji: the smiley goes below 600, and "/" Emoji and the chords stay (L-ui-modernisation-1382). */
 @media (max-width: 599.98px) {
   .chat-composer > #chat-emoji {
     display: none;
@@ -15693,48 +15615,6 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-@container chat-dock (width < 47rem) {
-  .chat-dock-controls-spacer {
-    display: none;
-  }
-  .chat-dock-controls:has(> .chat-tool-group-mode > .select-shell) > .chat-tool-group-mode {
-    /* The 1717 zoom pass: a basis, not the whole row. At 150 to 200 % zoom the strip
-       is 597 to 800px and Skills, Web and Plan (269px) left 316px, room for
-       the segment, the gear and a model picker at its 5rem floor, but the
-       100% basis sent the mode row under them anyway. 16rem is the room it
-       needs to share the line; any less and it still takes the line below. */
-    flex: 1 1 16rem;
-    flex-wrap: nowrap;
-    order: 2;
-    /* Lane CB (the owner: "Agent" cut off past the composer's edge, the model
-       picker at "Def..."): `.chat-tool-group`'s `min-width: 0` let this one
-       line shrink under its controls once the persona pill joined it (352px
-       for 499 at 900, 155px past the edge at 600). Never narrower than its
-       controls: where they do not fit beside the toggles, the line below. */
-    min-width: max-content;
-    /* The gear ends at the strip's right edge, under Send. */
-    justify-content: flex-end;
-  }
-  /* L-chat-1897: the attachments follow the mode in the strip, so they take its
-     order. They kept the phone rule's -1 (09-editor.css) while the mode group moved
-     to 2, which drew them first on the row but left them the last Tab stops. */
-  .chat-dock-controls:has(> .chat-tool-group-mode > .select-shell) > .chat-tool-group-attach {
-    order: 2;
-  }
-  /* The picker starts at "Default (off)"'s width and grows into what is left,
-     up to the strip's 12rem cap (04's base rule); a definite width, so the
-     group's floor above counts 7.5rem for it, not a fifty-character id. A 5rem
-     floor on a zero basis cut it to "Def...". */
-  .chat-dock-controls > .chat-tool-group-mode > .select-shell:has(> .feature-model-select) {
-    flex-grow: 1;
-    width: 7.5rem;
-  }
-  .chat-dock-controls .seg,
-  .chat-dock-controls .chat-dock-more {
-    flex: 0 0 auto;
-  }
-}
-
 /* --- The compact row: one line, one anchor, one chevron (INBOX 676) ---
    The owner: "the popup hover buttons arent correctly positioned, the
    metadata isnt centred. when expanded the dropdown arrow is different and
@@ -15922,13 +15802,6 @@ input[type="file"]:active::file-selector-button {
 }
 
 @media (max-width: 599.98px) {
-  .chat-composer #chat-input {
-    flex: 1 1 0;
-    order: 0;
-  }
-  .chat-dock-controls > .chat-tool-group-mode {
-    order: -1;
-  }
   /* The mode segment's shell was 30px around 44px buttons; the strip's one
      height is the touch floor. The strip's transparent 1px border (04, "one
      family") left the two buttons 42px inside the 44px shell (touch.js at
@@ -16276,15 +16149,18 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-@container chat-dock (width < 24rem) {
-  /* Ask and Agent keep their words and give up their icons, so the model
-     picker beside them reads more than its first six letters. */
-  .chat-dock-controls > .chat-tool-group-mode > .select-shell ~ .seg .ph-lead {
+/* Ask and Agent keep their words and give up their icons before the tools
+   lose their words, so the whole row is one line, down to 360. */
+@container chat-dock (width < 54rem) {
+  .chat-dock-controls .seg .ph-lead {
     display: none;
   }
   /* A word with no icon beside it is shorter than a finger. */
-  .chat-dock-controls > .chat-tool-group-mode > .select-shell ~ .seg button {
+  .chat-dock-controls .seg button {
     min-width: var(--control-h);
+  }
+  .chat-dock-controls .chat-voice-pill {
+    max-width: 22cqi;
   }
 }
 
@@ -16336,6 +16212,11 @@ input[type="file"]:active::file-selector-button {
 }
 
 @media (hover: none) {
+  /* Drawn, as the note above says: it was `opacity: 0` with the words fading
+     under nothing, so no finger found Rename or Delete. */
+  #conversation-list li .entry-actions {
+    opacity: 1;
+  }
   #conversation-list li .conv-title,
   .doc-item .doc-item-title,
   .doc-item .doc-item-meta {
@@ -16795,15 +16676,13 @@ header#top-bar[data-scrolled="1"],
   }
 }
 
-/* The strip's widths (the owner, 2026-12-13: the dock at thinner widths). Under 54rem Skills,
-   Web and Plan are icon-only squares (`font-size: 0` keeps the words as the
-   accessible names, unlike `display: none`); under 44rem the persona pill sheds
-   its name and length too. Where the strip still cannot hold one line the mode
-   group takes the line under the chips, right-aligned (47rem rule above).
-   54rem, not 56: the 56rem column's dock is 54.9rem inside its padding, and the
-   labelled chips need 134px of its 170px spacer (dockfit sweep, 2026-12-21). */
-@container chat-dock (width < 54rem) {
-  .chat-dock-controls > .chat-tool-group:not(.chat-tool-group-mode, .chat-tool-group-attach) > button,
+/* The row's widths (the owner, 2026-12-13: the dock at thinner widths). Under 47rem
+   Attach, Skills, Web and Plan are icon-only squares (`font-size: 0` keeps the
+   words as the accessible names, unlike `display: none`); under 36rem the persona
+   pill sheds its name and length too, so the row is one line at every width. */
+@container chat-dock (width < 47rem) {
+  .chat-dock-bar > .note-picker > button,
+  .chat-dock-controls > .chat-tool-group:not(.chat-tool-group-mode) > button,
   .chat-dock-controls #chat-skills-btn {
     width: var(--control-h);
     min-width: var(--control-h);
@@ -16812,14 +16691,15 @@ header#top-bar[data-scrolled="1"],
     font-size: 0;
     justify-content: center;
   }
-  .chat-dock-controls > .chat-tool-group:not(.chat-tool-group-mode, .chat-tool-group-attach) > button > .ph,
+  .chat-dock-bar > .note-picker > button > .ph,
+  .chat-dock-controls > .chat-tool-group:not(.chat-tool-group-mode) > button > .ph,
   .chat-dock-controls #chat-skills-btn > .ph {
     margin: 0;
     font-size: var(--text-lg);
   }
 }
 
-@container chat-dock (width < 44rem) {
+@container chat-dock (width < 36rem) {
   .chat-dock-controls .chat-voice-words {
     display: none;
   }

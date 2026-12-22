@@ -1197,19 +1197,18 @@ async function loadChatSuggestions() {
   //: chips go in below in this same task, so no frame shows neither.
   $("chat-messages").querySelector(".chat-empty")?.classList.remove("chat-empty-waiting");
   if (!picks.length) return;
-  const label = document.createElement("span");
-  label.className = "muted";
   //: Asked here, model or none (L-chat-773): Chat answers from the notes with no model too (decision 75), and
   //: a chip that sent you to Notes, Ask sent the person away from the page they chose (UX-07 and INBOX 472 predate it).
-  label.textContent = "Try asking:";
-  box.appendChild(label);
+  //: Four equal cards say "press one" by themselves; the words over them are the group's name.
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", "Try asking");
   for (const question of picks) {
     const chipEl = chip(question, "", () => sendChatMessage(question));
     box.appendChild(chipEl);
   }
   //: They arrive after the welcome was drawn, so the welcome takes them now.
   const empty = $("chat-messages").querySelector(".chat-empty");
-  if (empty && !empty.contains(box)) empty.appendChild(box);
+  if (empty && !empty.contains(box)) empty.insertBefore(box, empty.querySelector(":scope > .help-atlas"));
   // These chips arrive after the tab is drawn and are a row or two of height
   // the composer's fit was measured without.
   refitComposer();

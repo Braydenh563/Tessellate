@@ -323,7 +323,8 @@ function fitChatEmpty() {
   //: **Starters that do not fit are not drawn** (L-ui-modernisation-446: 390x844 with the no-model notice, the 4th
   //: at 534 to 578 past the pane edge 532 and the dock top 540). The first stays. Layout offsets, not rects: the
   //: starters slide in with a transform and a rect read mid-slide hid one too many.
-  const chips = [...empty.querySelectorAll("#chat-suggest > .chip-interactive")];
+  //: The offer under them ("What can you change?") goes first, whole: on a phone its top edge showed over the dock.
+  const chips = [...empty.querySelectorAll("#chat-suggest > .chip-interactive, :scope > .help-atlas")];
   const top = (el) => (el ? el.offsetTop + top(el.offsetParent) : 0);
   for (const chip of chips) chip.classList.remove("hidden");
   for (let i = chips.length - 1; i > 0 && top(chips[i]) - top(pane) + chips[i].offsetHeight > room; i--) chips[i].classList.add("hidden");
