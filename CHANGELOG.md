@@ -7,6 +7,13 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Code: every way to run is behind the arrow beside Run: selected lines, a cell, tests, Debug, input lines and the time limit. The panel's own Run again is gone.
+- Code: the status line counts the problems, and pressing the count opens the list, with the panel open or closed.
+- Code: the panel's head shows only what its tab can do, in words, on one row on a phone; a problem or an error is a line with an icon, and pressing it goes there.
+- Code: Debug opens on one Start debugging button instead of five that do nothing.
+- Code: Notebook data, behind the arrow beside Run, lets the next run read one CSV file or the notes with a tag as `notebook`; private notes are left out and nothing can be changed. A console line that names something from a file not run yet offers to run it first.
+- Code: the Assistant panel no longer repeats Format, Run tests and Quick fix; Rename joins Find usages there.
+- Code: a JavaScript file with `export` or `import` runs, instead of "Unexpected token 'export'"; `url(x)` in CSS is no longer an error.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.

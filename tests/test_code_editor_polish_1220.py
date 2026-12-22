@@ -61,10 +61,12 @@ def test_js_prompt_reads_the_input_box_and_answers_null_when_it_is_empty():
     page = (ROOT / "src" / "tessellate" / "api" / "run_sandbox_assets" / "sandbox_page.html").read_text(encoding="utf-8")
     assert "self.prompt=function(){return q.length?q.shift():null}" in page
     core = (ROOT / "frontend" / "js" / "run-core.js").read_text(encoding="utf-8")
-    assert 'stdin: String(request.stdin || "")' in core[core.index("async function runJsRequest") :][:400]
+    assert 'stdin: String(request.stdin || "")' in core[core.index("async function runJsRequest") :][:800]
     debug = (ROOT / "frontend" / "js" / "documents-code-debug.js").read_text(encoding="utf-8")
     assert 'js: "prompt()"' in debug
-    assert 'classList.toggle("hidden", !docRunReads())' in debug
+    #: The box opens from Run's own menu now (w-dsgn-code-1222), only for a file that reads.
+    kind = (ROOT / "frontend" / "js" / "documents-file-kind.js").read_text(encoding="utf-8")
+    assert "docRunReads() && input" in kind
 
 
 def test_an_array_literal_gets_array_members_only_and_an_unknown_receiver_keeps_the_list():

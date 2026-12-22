@@ -13,18 +13,19 @@ function docRunShowTab(id, focus = false) {
     button.tabIndex = on ? 0 : -1;
     docRun.panes.get(tab).classList.toggle("hidden", !on);
   }
+  docRun.tabs.get(id).scrollIntoView({ block: "nearest", inline: "nearest" });
   if (id === "problems") docProblemsRender();
   //: Drawn as it is shown: a panel built on this tab (Ctrl+Shift+D, a document opened again) had five lit actions and four empty lists.
   if (id === "debug") docDebugRender();
+  docRunHeadSync();
   docRun.dom.dispatchEvent(new CustomEvent("mm-panel-tab", { detail: id }));
   docRun.view.requestMeasure();
   if (focus) (id === "console" ? docRun.consoleInput : docRun.tabs.get(id))?.focus();
   return true;
 }
 
-//: Ctrl+J (no tab): the panel shown or hidden, on the tab it had. A tab's
-//: own chord shows the panel on that tab, or hides it when that tab is
-//: already the one showing: VS Code's toggles.
+//: Ctrl+J (no tab): the panel shown or hidden, on the tab it had. A tab's own chord shows the panel on that tab, or hides
+//: it when that tab is already the one showing: VS Code's toggles.
 function docPanelToggle(tab = null) {
   const CM = window.CM6;
   if (!docCmView || !CM || !docRunToggle) return false;
@@ -65,17 +66,18 @@ function docRunClearTab() {
   else if (docRun.tab === "output") docRunClear();
 }
 
-//: Problems (D8): every diagnostic the editor holds, whichever check made it
-//: (the structure checks, Python's compiler on the server, the scans, the
-//: indentation mix, a failed test), in line order, each row a link to its
-//: line; the count in the tab whether it is showing or not.
+//: Problems (D8): every diagnostic the editor holds, whichever check made it (the structure checks, Python's compiler on
+//: the server, the scans, the indentation mix, a failed test), in line order, each row a link to its line; the count in
+//: the tab whether it is showing or not, and in the status bar with the panel closed.
 function docProblemsRender() {
   const lint = window.CM6?.lint;
-  if (!docRun || !docCmView || !lint) return;
+  if (!docCmView || !lint) return;
   const state = docCmView.state;
   const found = [];
   lint.forEachDiagnostic(state, (d, from) => found.push({ d, from }));
   found.sort((a, b) => a.from - b.from);
+  docProblemsChip(found.length, found.some(({ d }) => d.severity === "error"), state.doc.length > DOC_CHECK_MAX_CHARS);
+  if (!docRun) return;
   const count = docRun.tabs.get("problems")?.querySelector(".cm-panel-count");
   if (count) count.textContent = found.length ? String(found.length) : "";
   if (docRun.tab !== "problems") return;
@@ -97,10 +99,9 @@ function docConsoleLang() {
   return DOC_RUN_KINDS[docFileType().ext] === "python" ? "python" : "js";
 }
 
-//: Evaluate one line (D8) in what the last run left: the worker's global
-//: for JavaScript (a fresh one when nothing has run), the document's
-//: namespace for Python. The sandbox's `eval` message (api/run_sandbox.py);
-//: what comes back carries `mmEval` and is routed here, not to Output.
+//: Evaluate one line (D8) in what the last run left: the worker's global for JavaScript (a fresh one when nothing has
+//: run), the document's namespace for Python. The sandbox's `eval` message (api/run_sandbox.py); what comes back carries
+//: `mmEval` and is routed here, not to Output.
 async function docConsoleEval(source) {
   if (!docRun) return false;
   const text = String(source || "");
@@ -140,11 +141,10 @@ async function docConsoleEval(source) {
   return true;
 }
 
-//: A console line still running at its limit (OPEN row 1065). Python is
-//: interrupted (KeyboardInterrupt in the line, through Pyodide's interrupt
-//: buffer), so the namespace the last run left is kept; the worker goes only
-//: if that does not answer within DOC_CONSOLE_INTERRUPT_MS. A JavaScript
-//: loop cannot be interrupted inside its worker, so that worker goes.
+//: A console line still running at its limit (OPEN row 1065). Python is interrupted (KeyboardInterrupt in the line,
+//: through Pyodide's interrupt buffer), so the namespace the last run left is kept; the worker goes only if that does not
+//: answer within DOC_CONSOLE_INTERRUPT_MS. A JavaScript loop cannot be interrupted inside its worker, so that worker
+//: goes.
 const DOC_CONSOLE_INTERRUPT_MS = 3000;
 
 function docConsoleOvertime(seq, lang) {
@@ -220,7 +220,6 @@ function docConsoleKey(event) {
 function docRunShowStdin(show) {
   if (!docRun) return;
   docRun.stdinWrap.classList.toggle("hidden", !show);
-  docRun.stdinButton.setAttribute("aria-expanded", String(show));
   docRun.view.requestMeasure();
   if (show) docRunShowTab("output"), docRun.stdin.focus();
 }
@@ -253,9 +252,8 @@ function docRunAfterSave() {
   if (docRun && docRun.preview && !docRunLiveOn()) docRunCode(docRun.options);
 }
 
-//: The field that says whether the panel is open, and the effect that
-//: flips it; the panel follows it through `showPanel`. With it, the
-//: listener that feeds Preview live.
+//: The field that says whether the panel is open, and the effect that flips it; the panel follows it through `showPanel`.
+//: With it, the listener that feeds Preview live.
 function docRunExtension(CM) {
   if (!docRunPanelField) {
     docRunToggle = CM.state.StateEffect.define();
@@ -270,7 +268,7 @@ function docRunExtension(CM) {
     docRunPanelField = [docRunPanelField, CM.view.EditorView.updateListener.of((update) => {
       if (update.docChanged) docRunLiveSchedule();
       //: Problems follows the checks: redrawn when their answer changes.
-      if (docRun && update.transactions.some((tr) => tr.effects.some((e) => e.is(CM.lint.setDiagnosticsEffect)))) docProblemsRender();
+      if (update.transactions.some((tr) => tr.effects.some((e) => e.is(CM.lint.setDiagnosticsEffect)))) docProblemsRender();
     })];
   }
   return docRunPanelField;
@@ -280,19 +278,16 @@ function docRunSetStatus(text, running, outcome = "") {
   if (!docRun) return;
   docRun.status.textContent = text;
   docRun.running = running;
-  //: Stop goes dead under the press: the focus moves to Run again beside it, or the next key went to the page.
-  if (!running && document.activeElement === docRun.stopButton) docRun.stopButton.previousElementSibling?.focus();
-  docRun.stopButton.disabled = !running;
+  //: Stop goes under the press: the focus moves to Run, or the next key went to the page.
+  if (!running && document.activeElement === docRun.stopButton) $("doc-code-run")?.focus();
+  docRun.stopButton.classList.toggle("hidden", !running);
   if (!running) docRunJobEnd(docRun, outcome);
 }
 
-//: A long run in Activity (25 row 9): listed once it has gone on for two
-//: seconds, renewed every second, and stopped when Activity's Stop was
-//: pressed (the renewal's answer). Its row goes when the run ends here.
-//: The Activity row is a courtesy: the run goes on whether or not it is
-//: listed, and a beat a second would bury a person in toasts. So a refusal is
-//: written to the Logs (Settings, Logs) instead of shown, and the call answers
-//: null.
+//: A long run in Activity (25 row 9): listed once it has gone on for two seconds, renewed every second, and stopped when
+//: Activity's Stop was pressed (the renewal's answer). Its row goes when the run ends here. The Activity row is a
+//: courtesy: the run goes on whether or not it is listed, and a beat a second would bury a person in toasts. So a refusal
+//: is written to the Logs (Settings, Logs) instead of shown, and the call answers null.
 function docRunJobCall(path, options) {
   return apiJson(path, { ...options, silent: true }).catch((error) => {
     recordBrowserLog("WARN", [`[Run] Activity row ${options.method} ${path}: ${error.message}`]);
@@ -346,13 +341,11 @@ function docRunClear() {
   docRun.rows = 0;
 }
 
-//: One row of output: its text, and the line it came from as a link back to
-//: the editor. Text only, never markup: this is the one place in the app
-//: that shows words a program chose.
+//: One row of output: its text, and the line it came from as a link back to the editor. Text only, never markup: this is
+//: the one place in the app that shows words a program chose.
 function docRunRow(level, text, line, into = null, follow = true) {
   if (!docRun) return;
-  //: `into` is another tab's list (Problems, Tests, Console); only Output's
-  //: rows count toward its cap.
+  //: `into` is another tab's list (Problems, Tests, Console); only Output's rows count toward its cap.
   const list = into || docRun.log;
   //: **The same line again is a count, not another row** (1031 CE6: a loop
   //: printing "tick" made a column of identical rows, each with its own "Line
@@ -370,18 +363,26 @@ function docRunRow(level, text, line, into = null, follow = true) {
     badge.textContent = ` x ${times}`;
     return;
   }
+  if (level === "error" && / is not defined/.test(text)) docRunNameHint(text, list);
   const row = document.createElement("li");
   row.dataset.said = `${level}\u0000${line || 0}\u0000${text}`;
   row.className = `cm-run-row is-${["error", "warn", "info", "debug"].includes(level) ? level : "log"}`;
   //: A console's typed line and the value it gave back.
   if (level === "input" || level === "result") row.classList.add(`is-${level}`);
   if (level === "result") {
-    //: The value's mark is a Phosphor icon, never a glyph in CSS content
-    //: (tests/test_no_ui_emoji.py).
+    //: The value's mark is a Phosphor icon, never a glyph in CSS content (tests/test_no_ui_emoji.py).
     const mark = document.createElement("i");
     mark.className = "ph ph-arrow-elbow-down-right cm-run-mark";
     mark.setAttribute("aria-hidden", "true");
     row.appendChild(mark);
+  }
+  //: The tone is on an icon that says it, the words stay ink: a page of red bands was hard to read.
+  const tone = docRunRow.icons[level];
+  if (tone) {
+    const icon = Object.assign(document.createElement("i"), { className: `ph ${tone[0]} cm-run-tone` });
+    icon.setAttribute("role", "img");
+    icon.setAttribute("aria-label", tone[1]);
+    row.appendChild(icon);
   }
   const words = document.createElement("span");
   words.className = "cm-run-text";
@@ -393,11 +394,14 @@ function docRunRow(level, text, line, into = null, follow = true) {
     link.className = "linklike cm-run-line";
     link.textContent = `Line ${line}`;
     link.title = `Go to line ${line}`;
-    link.addEventListener("click", () => {
+    row.appendChild(link);
+    //: The whole row goes to its line; a drag that selects the words does not.
+    row.classList.add("is-go");
+    row.addEventListener("click", () => {
+      if (row.contains(getSelection().anchorNode) && !getSelection().isCollapsed) return;
       jumpToDocLine(line - 1);
       docCmView?.focus();
     });
-    row.appendChild(link);
   }
   list.appendChild(row);
   if (list !== docRun.log) return void (follow && row.scrollIntoView({ block: "nearest" }));
@@ -406,6 +410,8 @@ function docRunRow(level, text, line, into = null, follow = true) {
   //: Once a frame: scrolling to each of a flood's lines laid the panel out for each.
   if (follow) docRun.view.requestMeasure({ key: docRun.log, read: () => null, write: () => docRun?.log.lastElementChild?.scrollIntoView({ block: "nearest" }) });
 }
+
+docRunRow.icons = { error: ["ph-x-circle", "Error"], warn: ["ph-warning", "Warning"] };
 
 //: A statement's result (SQL, D5): a table row in the log, its cells as
 //: text (never markup), NULL shown as such, and how many rows were left out.
@@ -444,9 +450,8 @@ function docRunTable(columns, rows, more, line) {
   row.appendChild(wrap);
 }
 
-//: One test (D7): its state as an icon and a word for the screen reader,
-//: its name, its time, the line it is on; a failure's message (the diff
-//: unittest or `expect` wrote) under it, as text.
+//: One test (D7): its state as an icon and a word for the screen reader, its name, its time, the line it is on; a
+//: failure's message (the diff unittest or `expect` wrote) under it, as text.
 function docRunTestRow(name, state, ms, text, line) {
   if (!docRun) return;
   const kind = ["pass", "fail", "skip"].includes(state) ? state : "fail";
@@ -460,6 +465,7 @@ function docRunTestRow(name, state, ms, text, line) {
   //: alone would be colour alone.
   icon.setAttribute("role", "img");
   icon.setAttribute("aria-label", { pass: "Passed", fail: "Failed", skip: "Skipped" }[kind]);
+  row.querySelector(".cm-run-tone")?.remove();
   row.prepend(icon);
   const time = document.createElement("span");
   time.className = "cm-run-ms";
@@ -508,10 +514,9 @@ function docRunTestsDone(data) {
   docRunShowTestMarks();
 }
 
-//: The failures on their lines now, without waiting for an edit: the
-//: linter only runs again on a change (`forceLinting` does nothing until
-//: one), so its last answer, less any older test marks, plus these. The
-//: linter's own source adds them too, so the next pass keeps them.
+//: The failures on their lines now, without waiting for an edit: the linter only runs again on a change (`forceLinting`
+//: does nothing until one), so its last answer, less any older test marks, plus these. The linter's own source adds them
+//: too, so the next pass keeps them.
 function docRunShowTestMarks() {
   const lint = window.CM6?.lint;
   if (!docCmView || !lint?.setDiagnostics) return;
@@ -522,10 +527,9 @@ function docRunShowTestMarks() {
   docCmView.dispatch(lint.setDiagnostics(docCmView.state, kept.concat(docRunTestDiagnostics(docCmView.state))));
 }
 
-//: A line for input(), typed in the log where the prompt is (Brief 70):
-//: Enter sends it and the run goes on; Escape sends none (input() raises
-//: EOFError, as at the end of a file). The prompt and the answer then come
-//: back as one row, as a terminal shows them.
+//: A line for input(), typed in the log where the prompt is (Brief 70): Enter sends it and the run goes on; Escape sends
+//: none (input() raises EOFError, as at the end of a file). The prompt and the answer then come back as one row, as a
+//: terminal shows them.
 function docRunAsk(prompt) {
   if (!docRun) return;
   clearTimeout(docRun.timer);
@@ -606,15 +610,13 @@ function docRunArmTimeout(id) {
   }, DOC_RUN_TIMEOUT_MS);
 }
 
-//: **A CSV document is a table to a SQL run** (D5, OPEN 1069). A query that
-//: names a CSV document's table (its title without ".csv", in lower case
-//: with anything but letters, digits and _ as _: "Sales 2026.csv" is
-//: `sales_2026`) gets that document loaded first, its first row the column
-//: names. Nothing to pick: writing the name is the choice, as it is in any
-//: database. Numbers stay numbers, so `WHERE amount > 9` compares as numbers.
+//: **A CSV document is a table to a SQL run** (D5, OPEN 1069). A query that names a CSV document's table (its title
+//: without ".csv", in lower case with anything but letters, digits and _ as _: "Sales 2026.csv" is `sales_2026`) gets
+//: that document loaded first, its first row the column names. Nothing to pick: writing the name is the choice, as it is
+//: in any database. Numbers stay numbers, so `WHERE amount > 9` compares as numbers.
 const DOC_SQL_CSV_TABLES = 8;
 
-const DOC_SQL_CSV_ROWS = 50000;
+const DOC_SQL_CSV_ROWS = 50000, DOC_SQL_CSV_CELLS = 1000000;
 
 function docSqlTableName(title) {
   const base = String(title || "").replace(/\.csv$/i, "").trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
@@ -649,9 +651,8 @@ function docSqlCsvRows(text, cap = DOC_SQL_CSV_ROWS + 2, delimiter = ",") {
   return rows;
 }
 
-//: **A CSV or TSV as a table** (1031 CE7: it opened as raw text with no grid).
-//: Run shows it read-only in the preview frame, the first 500 rows, the first
-//: row as the head; Live keeps it current as the file is edited.
+//: **A CSV or TSV as a table** (1031 CE7: it opened as raw text with no grid). Run shows it read-only in the preview
+//: frame, the first 500 rows, the first row as the head; Live keeps it current as the file is edited.
 function docCsvTableHtml(text, title) {
   const tabs = /\.tsv$/i.test(String(title || "")) || (!/,/.test(String(text).split("\n", 1)[0]) && /\t/.test(String(text).split("\n", 1)[0]));
   const rows = docSqlCsvRows(text, DOC_RUN_MAX_ROWS + 2, tabs ? "\t" : ",");
@@ -668,21 +669,21 @@ function docCsvTableHtml(text, title) {
 function docSqlCsvTable(name, text) {
   const rows = docSqlCsvRows(text);
   if (!rows.length) return null;
-  const seen = new Set();
-  const columns = rows[0].map((head, i) => {
+  const seen = new Set(), columns = rows[0].map((head, i) => {
     let col = String(head).trim() || `column_${i + 1}`;
     while (seen.has(col.toLowerCase())) col = `${col}_${i + 1}`;
     seen.add(col.toLowerCase());
     return col;
   });
   const number = /^-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/;
-  const body = rows.slice(1, DOC_SQL_CSV_ROWS + 1).map((r) =>
+  const most = Math.min(DOC_SQL_CSV_ROWS, Math.ceil(DOC_SQL_CSV_CELLS / columns.length));
+  const body = rows.slice(1, most + 1).map((r) =>
     columns.map((_, i) => {
-      const v = r[i] === undefined ? null : r[i];
+      const v = r[i] ?? null;
       return v !== null && number.test(v.trim()) ? Number(v) : v;
     })
   );
-  return { name, columns, rows: body, cut: rows.length - 1 > DOC_SQL_CSV_ROWS };
+  return { name, columns, rows: body, cut: rows.length - 1 > most };
 }
 
 //: The CSV documents the query names, read in one request.
@@ -756,9 +757,8 @@ function docCodeCompletionData(CM) {
   return docCodeCompletionDataCache;
 }
 
-//: The code tools for the open document, or nothing. Whether a type counts
-//: as code is the file-type table's own answer (`previewable` is prose);
-//: plain text and CSV have no syntax and no vocabulary, so they get neither.
+//: The code tools for the open document, or nothing. Whether a type counts as code is the file-type table's own answer
+//: (`previewable` is prose); plain text and CSV have no syntax and no vocabulary, so they get neither.
 function docCodeTools(CM) {
   const type = docFileType();
   if (type.previewable || docView === "plain" || ["txt", "csv"].includes(type.ext)) {

@@ -607,6 +607,17 @@
     it.polyfills_.push("(" + TESTS + ").call(this);");
   }
 
+  //: What was picked for the run, frozen all the way down as Run's own copy is: the interpreter keeps a property's flags itself.
+  function sealed(it, value) {
+    if (!(value instanceof I.Object)) return value;
+    Object.keys(value.properties).forEach(function (k) {
+      if (k !== "length") it.setProperty(value, k, sealed(it, value.properties[k]), { writable: false, enumerable: true, configurable: false });
+    });
+    value.preventExtensions = true;
+    Object.freeze(value.properties);
+    return value;
+  }
+
   function init(it, g) {
     var con = it.nativeToPseudo({});
     ["log", "info", "warn", "error", "debug"].forEach(function (k) {
@@ -617,6 +628,7 @@
       }));
     });
     it.setProperty(g, "console", con);
+    if (DATA) it.setProperty(g, "notebook", sealed(it, it.nativeToPseudo(DATA)), { writable: false, enumerable: true, configurable: false });
     coroutines(it, g);
     if (TESTS_ON) testsPoly(it, g);
     if (DOM) stubDocument(it, g);
@@ -750,7 +762,7 @@
     }
     setTimeout(go, 0);
   }
-  var DOM = false, TESTS_ON = false, testsStarted = false;
+  var DATA = null, DOM = false, TESTS_ON = false, testsStarted = false;
   self.onmessage = function (e) {
     var d = e.data || {};
     if (d.reply) {
@@ -775,6 +787,7 @@
     code = d.source;
     setBreaks(d.breaks || []);
     watches = (d.watches || []).map(String).slice(0, 50);
+    DATA = d.data || null;
     DOM = Boolean(d.dom);
     TESTS_ON = Boolean(d.tests);
     testsStarted = false;

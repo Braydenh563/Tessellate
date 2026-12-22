@@ -266,11 +266,12 @@ def test_the_app_id_never_changes():
 
 def test_uninstall_never_names_the_notes_folder():
     """Notes live in %APPDATA%\\MemoryMap AI; INSTALL.md promises the
-    uninstaller leaves them. Only {app} paths may be deleted."""
+    uninstaller leaves them. Only {app} paths may be deleted, and the app's
+    own shortcut in the Startup folder (L-general-4744)."""
     text = ISS_PATH.read_text(encoding="utf-8")
     section = text[text.index("[UninstallDelete]") : text.index("[Code]")]
     for line in section.splitlines():
-        if line.startswith("Type:"):
+        if line.startswith("Type:") and line.strip() != 'Type: files; Name: "{userstartup}\\{#MyAppName}.lnk"':
             assert 'Name: "{app}\\' in line, line
     assert "{userappdata}" not in section
     # The old in-folder `data` is emptied by name, never swept whole.

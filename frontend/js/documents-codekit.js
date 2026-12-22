@@ -972,6 +972,7 @@
       run_tests: () => docRunCode({ mode: "test" }),
       run_file: () => docRunCode(),
       find_usages: () => docShowReferences() || docAssistSay("Put the caret on a name first."),
+      rename_symbol: async () => (await docRenameSymbol()) || docAssistSay("Put the caret on a name first."),
       symbols: () => docOpenSymbols(),
     }[tool];
     //: After the press that asked has finished: the quick fixes and the uses

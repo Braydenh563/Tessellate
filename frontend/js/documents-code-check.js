@@ -195,6 +195,8 @@ function docTreeDiagnostics(CM, state) {
   tree.iterate({
     enter: (node) => {
       if (!node.type.isError || found.length >= 50) return;
+      //: The CSS grammar cannot read a one-letter address: `url(x)` is an error node, `url(ab)` is not (L-general-3255).
+      if (node.to - node.from === 1 && node.node.parent?.name === "CallLiteral" && state.doc.sliceString(node.to, node.to + 1) === ")") return;
       const line = state.doc.lineAt(node.from);
       if (lines.has(line.number)) return;
       lines.add(line.number);

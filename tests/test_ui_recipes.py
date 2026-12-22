@@ -6263,7 +6263,7 @@ def test_note_card_show_more_hugs_its_label():
 
 
 def test_assistant_tools_are_an_even_grid():
-    """The owner: the code assistant's four tool buttons wrapped 3+1."""
+    """The owner: the code assistant's tool buttons wrapped 3+1."""
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text()
     assert re.search(r"\.doc-assist-tools \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)", css)
     assert not re.search(r"\.doc-assist-tools,\s*\.doc-assist-apply", css)

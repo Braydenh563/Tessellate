@@ -365,7 +365,7 @@
                 <li><b>Everything else</b> The ... menu: download, print, page width, history.</li>
               </ul>
               <ul class="doc-help-code">
-                <li><b>Run it</b> Press Run. What it prints shows in the panel below.</li>
+                <li><b>Run it</b> Press Run. Its arrow holds tests and Debug.</li>
                 <li><b>Get help</b> Assistant explains or fixes the lines you select.</li>
                 <li><b>Tidy it</b> Format lines the code up.</li>
                 <li><b>Everything else</b> The ... menu: history, downloads and switches.</li>
@@ -587,9 +587,12 @@
   panel under the editor. Shown for the types that run or
   preview (DOC_RUN_KINDS, syncDocFileType). The bar's one
   filled action (INBOX 803): a code file is for running. It
-  closes the row, after the more menu (L-world-class-358). -->
-            <button id="doc-code-run" class="small hidden" type="button"
+  closes the row, after the more menu (L-world-class-358). Its caret
+  holds the other ways to run (docRunMenuRows, documents-file-kind.js). -->
+            <div class="split-button hidden" id="doc-run-split">
+            <button id="doc-code-run" class="split-button-main small" type="button"
               title="Run in a sandbox (Ctrl+Shift+Enter)" aria-description="Run this file in a sandbox and show its output (Ctrl+Shift+Enter)" aria-label="Run"><i class="ph ph-play ph-lead" aria-hidden="true"></i><span class="toolbar-word"> Run</span></button>
+            <span class="split-button-slot" id="doc-run-more-slot"></span></div>
           </span>
         </div>
         <!-- Where the caret is, in the document's own structure. Filled by
@@ -813,15 +816,15 @@
                 <p id="doc-assist-scope" class="muted text-sm doc-assist-scope"></p>
                 <div class="doc-assist-asks" role="group" aria-label="Ask the model">
                   <button type="button" class="ghost small" data-assist="explain"
-                    data-needs-model="Explaining code needs a model" data-model-offer="Quick fix, Format, Run tests and Find usages below work without one."
+                    data-needs-model="Explaining code needs a model" data-model-offer="Fix, Find usages and Rename below work without one."
                     title="Explain the selected lines, or the file">Explain</button>
                   <button type="button" class="ghost small" data-assist="fix"
                     title="Fix the problem here" aria-description="Fix the problem at the caret: the model's fix, or the quick fix with no model">Fix</button>
                   <button type="button" class="ghost small" data-assist="tests"
-                    data-needs-model="Writing tests needs a model" data-model-offer="Run tests below works without one."
+                    data-needs-model="Writing tests needs a model" data-model-offer="Run tests, behind the arrow beside Run, works without one."
                     title="Write tests" aria-description="Write tests for the selected lines, or the file">Write tests</button>
                   <button type="button" class="ghost small" data-assist="refactor"
-                    data-needs-model="Refactoring needs a model" data-model-offer="Format below works without one."
+                    data-needs-model="Refactoring needs a model" data-model-offer="Format, in the document’s bar, works without one."
                     title="Make it clearer" aria-description="Make the selected lines, or the file, clearer">Refactor</button>
                 </div>
                 <!-- One composer row (INBOX 804): the field's well holds the
@@ -836,10 +839,8 @@
   answer area is at the foot of the panel, below the fold. -->
                 <p id="doc-assist-hint" class="status error text-sm doc-assist-hint hidden" role="status">Type a question first.</p>
                 <div class="doc-assist-tools" role="group" aria-label="Tools that need no model">
-                  <button type="button" class="ghost small" data-assist-tool="quick_fix" title="Quick fixes (Alt+Enter)" aria-description="The quick fixes for the problem at the caret (Alt+Enter)"><i class="ph ph-magic-wand ph-lead" aria-hidden="true"></i> Quick fix</button>
-                  <button type="button" class="ghost small" data-assist-tool="format_code" title="Format (Shift+Alt+F)" aria-description="Format the selected lines, or the file (Shift+Alt+F)"><i class="ph ph-brackets-curly ph-lead" aria-hidden="true"></i> Format</button>
-                  <button type="button" class="ghost small" data-assist-tool="run_tests" title="Run the tests in this file"><i class="ph ph-flask ph-lead" aria-hidden="true"></i> Run tests</button>
                   <button type="button" class="ghost small" data-assist-tool="find_usages" title="Find uses (Shift+F12)" aria-description="List every use of the name at the caret (Shift+F12)"><i class="ph ph-list-magnifying-glass ph-lead" aria-hidden="true"></i> Find usages</button>
+                  <button type="button" class="ghost small" data-assist-tool="rename_symbol" title="Rename this name (F2)" aria-description="Rename the name at the caret everywhere in this file (F2)"><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Rename</button>
                 </div>
                 <div id="doc-assist-model-line" class="ai-offline-note notice hidden"
                   data-offline-line="Needs a model: Explain, Write tests, Refactor and open questions. The rest works now."></div>

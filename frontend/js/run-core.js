@@ -91,16 +91,17 @@
   //: document's. `import` and `export` become the CommonJS names the runner
   //: defines, only when the file has them (the pass adds "use strict"). A
   //: parse error throws with its line, which the panel links.
+  const RUN_MODULE_WORDS = /^\s*(?:import|export)\b(?!\s*\()/m;
   async function runStripTypes(source, { jsx = false, types = true } = {}) {
     const sucrase = await runVendorScript("/vendor/sucrase/sucrase.min.js", "SUCRASE");
     const transforms = types ? ["typescript"] : [];
     if (jsx) transforms.push("jsx");
-    if (/^\s*(?:import|export)\b/m.test(source)) transforms.push("imports");
+    if (RUN_MODULE_WORDS.test(source)) transforms.push("imports");
     try {
       return sucrase.transform(source, { transforms, production: true }).code;
     } catch (error) {
       const where = /\((\d+):(\d+)\)/.exec(String(error?.message || ""));
-      const failure = new Error(`Couldn't read this as ${types ? "TypeScript" : "JSX"}: ${String(error?.message || error).replace(/\s*\(\d+:\d+\)$/, "")}`);
+      const failure = new Error(`Couldn't read this as ${types ? "TypeScript" : jsx ? "JSX" : "JavaScript"}: ${String(error?.message || error).replace(/\s*\(\d+:\d+\)$/, "")}`);
       if (where) failure.line = Number(where[1]);
       throw failure;
     }
@@ -142,7 +143,8 @@
   async function runJsRequest(request) {
     //: `prompt()` reads the Input box, so the lines ride with a JavaScript run (L-documents-283).
     const base = { ...runBase(request, "js"), stdin: String(request.stdin || "") };
-    if (!runIsJsx(request)) return base;
+    //: A module's `export` and `import` go the way TypeScript's do: a worker is a script, so `export function` was a SyntaxError.
+    if (!runIsJsx(request)) return RUN_MODULE_WORDS.test(base.source) ? { ...base, source: await runStripTypes(base.source, { types: false }) } : base;
     const source = await runStripTypes(base.source, { jsx: true, types: false });
     //: Nothing here defines React, and the run is a worker with no page to draw into, so markup is
     //: lowered to plain objects (`{ type, props, children }`) you can log. One line, no newline, so

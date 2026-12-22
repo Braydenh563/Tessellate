@@ -200,8 +200,7 @@ def test_a_file_with_no_grammar_does_not_wait_for_a_tree():
 
 
 def test_the_runs_status_is_beside_its_actions():
-    head = _js("documents-code-debug.js").split("identity.append(tabList);", 1)[1][:900]
-    assert head.index("actions.append(status)") < head.index("actions.append(made.live")
+    assert "head.append(identity, status, actions);" in _js("documents-code-debug.js")
 
 
 def test_a_grids_columns_are_letters_and_its_switches_show_they_are_on():

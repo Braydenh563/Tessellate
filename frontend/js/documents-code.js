@@ -271,7 +271,6 @@ async function docRunCode(options = {}) {
   //: lines it reads have somewhere to be typed (the run still goes ahead).
   if (docRunReads() && docRun.stdinWrap.classList.contains("hidden") && new RegExp(`\\b${docRunReads().replace("()", "").replace("prompt", "(?:prompt|confirm)")}\\s*\\(`).test(doc.toString())) {
     docRun.stdinWrap.classList.remove("hidden");
-    docRun.stdinButton.setAttribute("aria-expanded", "true");
   }
   let source = range ? doc.sliceString(range.from, range.to) : doc.toString();
   if (range && options.dedent) {
@@ -291,7 +290,7 @@ async function docRunCode(options = {}) {
     try {
       request.tables = await docSqlCsvTables(source);
       for (const t of request.tables) {
-        if (t.cut) docRunRow("info", `${t.name}: only the first ${DOC_SQL_CSV_ROWS.toLocaleString("en")} rows were loaded.`, null);
+        if (t.cut) docRunRow("info", `${t.name}: only the first ${t.rows.length.toLocaleString("en")} rows were loaded.`, null);
       }
     } catch {
       request.tables = [];
@@ -325,7 +324,7 @@ async function docRunCode(options = {}) {
     if (!prepared.debug) docRunShowTab("tests");
   }
   docRun.options = { mode: options.mode, range: options.range };
-  docRun.live.classList.toggle("hidden", !prepared.preview);
+  docRunHeadSync();
   const note = docDebugBreaks.notice(prepared, type); if (note) docRunRow("info", note, null);
   if (prepared.page === "python") {
     docRunSetStatus("Checking for Python", true);
@@ -335,6 +334,18 @@ async function docRunCode(options = {}) {
       docRunPythonMissing();
       return false;
     }
+  }
+  //: What was picked for this run (Run's Notebook data): read once nothing else can stop the run, and then let go.
+  try {
+    const given = await window.docRunData?.take(prepared.message.kind);
+    if (!docRun || docRun.id !== id) return false;
+    if (given) prepared.message.data = given.data;
+    if (given) docRunRow("info", given.note, null);
+  } catch (error) {
+    if (!docRun || docRun.id !== id) return false;
+    docRunRow("error", String(error?.message || error), null);
+    docRunSetStatus("Not run.", false);
+    return false;
   }
   //: One frame, two pages: Python's for .py, the other for the rest. A
   //: switch reloads the frame, and the run waits for its `ready`.

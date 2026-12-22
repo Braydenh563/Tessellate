@@ -146,6 +146,84 @@
     }
   }
 
+  //: **Every way to run, behind Run's own caret** (the owner, 2026-12-22): tests and Debug were rows two levels down in More,
+  //: and running some lines or one cell had a key and no control. A row's icon, key and act are the command's own.
+  function docRunMenuRow(id, label, group) {
+    const command = DOC_COMMANDS.find((row) => row.id === id);
+    return { label: `${command.icon} ${label}`, keys: command.keys === "none" ? "" : command.keys, group, run: command.run };
+  }
+
+  //: documents-code-data.js, on its first use.
+  async function docRunDataLoad(then) {
+    if (await lazyScript("/js/documents-code-data.js")) return then(window.docRunData);
+    toast("Notebook data did not load. Try again.", "info");
+  }
+
+  //: A name a run or the console did not find: the console's own line goes with it, so it can be asked again.
+  function docRunNameHint(text, log) {
+    const typed = log === docRun.consoleLog ? DOC_PANEL.history[docConsoleLang()].at(-1) || "" : "";
+    setTimeout(() => docRunDataLoad((data) => data.hint(text, log, typed)));
+  }
+
+  function docRunMenuRows() {
+    const { ext } = docFileType();
+    const cells = /^\s*(?:#|\/\/|--)\s*%%/m.test(docCmView ? docStr(docCmView.state.doc) : "");
+    const page = Boolean(docRunSyncAvailability.shown[ext]) || ext === "html";
+    const input = { label: "ph:keyboard Input lines", title: `The lines ${docRunReads()} reads`, group: "with" };
+    input.run = () => {
+      if (!docRun) docPanelToggle("output");
+      docRunShowStdin(docRun?.stdinWrap.classList.contains("hidden"));
+    };
+    return [
+      !page && docRunMenuRow("run-selection", "Run selected lines", "run"),
+      cells && docRunMenuRow("run-cell", "Run this cell", "run"),
+      DOC_RUN_TESTS.has(ext) && docRunMenuRow("run-tests", "Run tests", "run"),
+      DOC_DEBUG_KINDS.has(ext) && docRunMenuRow("debug", "Debug", "run"),
+      docRunReads() && input,
+      DOC_DEBUG_KINDS.has(ext) && docRunMenuRow("run-data", "Notebook data", "with"),
+      !page && docRunMenuRow("run-timeout", `Time limit, ${DOC_RUN_TIMEOUT_MS / 1000} seconds`, "with"),
+      docRunMenuRow("panel", `${docRun ? "Hide" : "Show"} the panel`, "panel"),
+    ].filter(Boolean);
+  }
+
+  function docRunMenuMount() {
+    const slot = $("doc-run-more-slot");
+    if (!slot || slot.firstChild) return;
+    const wrap = kebabMenu([], "More ways to run");
+    const opener = wrap.firstElementChild;
+    const menu = opener.nextElementSibling;
+    opener.id = "doc-run-more";
+    opener.classList.remove("icon-only", "ghost", "kebab-opener");
+    opener.classList.add("split-button-caret");
+    setLabel(opener, "ph:caret-down");
+    //: Read at the press: the file's kind, its cells, the limit and the panel all change under the menu.
+    opener.addEventListener("click", () => {
+      menu.replaceChildren();
+      kebabMenu.rows(menu, docRunMenuRows());
+    }, true);
+    slot.replaceChildren(wrap);
+  }
+
+  //: **How many problems, with the panel closed** (VS Code's own corner): the status bar's count, which opens the list.
+  function docProblemsChip(count, errors, unchecked) {
+    let chip = $("doc-problems-chip");
+    if (!chip) {
+      chip = Object.assign(document.createElement("button"), { id: "doc-problems-chip", type: "button", className: "doc-statusbar-item doc-statusbar-button" });
+      chip.title = `Problems (${DOC_PANEL_TABS.find((tab) => tab.id === "problems").keys})`;
+      chip.hidden = true;
+      chip.addEventListener("click", () => docPanelToggle("problems"));
+      $("doc-py-chip")?.before(chip);
+    }
+    chip.classList.toggle("is-clear", !count);
+    chip.dataset.tone = !count ? "" : errors ? "error" : "warn";
+    setLabel(chip, unchecked ? "ph:minus-circle Not checked" : count ? `ph:${errors ? "x-circle" : "warning"} ${nounCount(count, "problem")}` : "ph:check-circle No problems");
+    return chip;
+  }
+  docProblemsChip.type = (type) => {
+    docProblemsChip(0).hidden = type.previewable || ["txt", "csv", "mmd"].includes(type.ext);
+    docProblemsRender();
+  };
+
   //: The foot's button names the type and its row wears the check. Only when the
   //: type changed: opening one more document of the same type writes nothing.
   function docTypeSync(type) {
@@ -236,7 +314,9 @@
     //: Grid is the csv and tsv document's (documents-csvgrid.js); a grid still showing another file closes.
     for (const grid of document.querySelectorAll("#doc-csv-grid, [data-click-proxy=doc-csv-grid]")) grid.classList.toggle("hidden", type.ext !== "csv");
     if (docViewState.csvGrid?.isOpen() && (type.ext !== "csv" || docViewState.csvGrid.forDoc() !== (currentDoc?.id ?? null))) docViewState.csvGrid.close();
-    $("doc-code-run")?.classList.toggle("hidden", !docRunnable(type));
+    $("doc-run-split")?.classList.toggle("hidden", !docRunnable(type));
+    docRunMenuMount();
+    docProblemsChip.type(type);
     docRunSyncAvailability(type);
     //: Wrapping and whitespace are about a file that does not wrap by itself:
     //: every type but prose, plain text and CSV included (INBOX 402).
@@ -567,16 +647,13 @@
   const DOC_CODE_PHONE_ROWS = [
     ["ph:arrow-line-down", "Go to line", () => window.CM6?.search.gotoLine(docCmView)],
     ["ph:tree-structure", "Go to symbol", () => docOpenSymbols()],
-    ["ph:bug", "Debug", () => docPanelToggle("debug")],
-    ["ph:test-tube", "Tests", () => docPanelToggle("tests")],
   ];
   //: After Assistant, before Find: Snippets, Format and Assistant are the menu's first code rows (L-documents-2081), these follow them.
   const anchor = document.querySelector('[data-click-proxy="doc-find-toggle"]');
   const docCodeRows = [];
   for (const [icon, label, act] of DOC_CODE_PHONE_ROWS) {
     const row = document.createElement("button");
-    //: Debug and Tests have no other visible control on any screen (L-documents-222), so they are not phone-only.
-    row.className = `menu-item doc-dock-menu-item doc-code-only${["Debug", "Tests"].includes(label) ? "" : " doc-phone-only"}`;
+    row.className = "menu-item doc-dock-menu-item doc-code-only doc-phone-only";
     row.type = "button";
     setLabel(row, `${icon} ${label}`);
     row.addEventListener("click", () => setTimeout(act));
@@ -639,12 +716,12 @@
   (() => {
     const list = docDownloadGroup?.parentElement;
     if (!list) return;
-    const [goLine, goSymbol, debug, tests] = docCodeRows;
+    const [goLine, goSymbol] = docCodeRows;
     const [layout, writing] = syncDocFileType.groups;
     const groups = [
       [docDownloadGroup, docObjectGroup, "doc-copy-link", "doc-history", "doc-connections"],
       ["doc-ai", "doc-code-snippets-open", "doc-code-format", "doc-code-assist-open", "doc-csv-grid", goLine, goSymbol, "doc-find-toggle", "doc-focus-toggle"],
-      [debug, tests, "doc-extract", "doc-map-headings", "doc-replace-everywhere", "doc-read-aloud"],
+      ["doc-extract", "doc-map-headings", "doc-replace-everywhere", "doc-read-aloud"],
       [docViewsGroup, layout, writing, "doc-suggest-row", "doc-suggest-next", "doc-suggest-accept-all", "doc-suggest-reject-all", "doc-vim-row", "doc-ai-model", "#tab-documents .doc-actions > [data-help-for=doc-dock-help]"],
       ["doc-delete"],
     ];
@@ -689,5 +766,5 @@
     return best ? " ".repeat(Number(best[0])) : fallback;
   }
 
-  Object.assign(window, { docDetectIndent, docTypeState, loadDocFileTypes, docFileType, docMaxChars, docBlankPlaceholder, syncDocFileType });
+  Object.assign(window, { docProblemsChip, docRunNameHint, docRunDataLoad, docDetectIndent, docTypeState, loadDocFileTypes, docFileType, docMaxChars, docBlankPlaceholder, syncDocFileType });
 })();

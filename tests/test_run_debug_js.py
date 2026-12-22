@@ -37,23 +37,23 @@ globalThis.navigator = globalThis.navigator || { userAgent: "node", platform: ""
 %(lower)s
 const lowerOnly = (src) => { try { const r = runDebugLower(src); return { code: r.code, dom: r.dom }; } catch (e) { return { error: e.message, line: e.line }; } };
 const sessions = [];
-async function session(src, breaks, watches, actions, tests) {
+async function session(src, breaks, watches, actions, tests, data) {
   const lowered = runDebugLower(src);
   const got = [];
   return await new Promise((resolve) => {
     const self = {};
+    const late = setTimeout(() => resolve(got), 4000);
     const postMessage = (m) => {
       got.push(m);
       if (m.t === "stop") setTimeout(() => self.onmessage({ data: { reply: actions.shift() || { cmd: "stop" } } }), 0);
-      if (m.t === "done") resolve(got);
+      if (m.t === "done") { clearTimeout(late); resolve(got); }
     };
     //: A worker's globals, as the browser gives them: the interpreter's
     //: text at the top level (fresh per session), then the driver.
     globalThis.self = self;
     globalThis.postMessage = postMessage;
     vm.runInThisContext(%(interp)s + "\\n;" + %(worker)s);
-    self.onmessage({ data: { source: lowered.code, breaks, watches, dom: lowered.dom, tests: Boolean(tests) } });
-    setTimeout(() => resolve(got), 4000);
+    self.onmessage({ data: { source: lowered.code, breaks, watches, dom: lowered.dom, tests: Boolean(tests), data: data || null } });
   });
 }
 (async () => {

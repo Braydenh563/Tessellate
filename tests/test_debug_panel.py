@@ -161,8 +161,8 @@ def test_a_step_pressed_on_its_button_keeps_the_focus():
     body = render[start : render.index("  const line = Number(stop?.line)")]
     script = """
     const body = {}, document = { activeElement: body, body };
-    const make = (cmd) => ({ dataset: { cmd }, disabled: false, setAttribute() {}, focus() { document.activeElement = this; } });
-    const buttons = ["continue", "over", "stop"].map(make), field = make("field");
+    const make = (cmd) => ({ dataset: { cmd }, disabled: false, setAttribute() {}, classList: { toggle() {} }, focus() { document.activeElement = this; } });
+    const setLabel = () => {}, buttons = ["continue", "over", "stop"].map(make), field = make("field");
     const bar = { querySelectorAll: () => buttons, querySelector: () => buttons[0], contains: (b) => buttons.includes(b) };
     const parts = { bar }, DOC_DEBUG = { stop: { line: 1 } }, docRun = { debug: true }, seen = [];
     const paint = () => { %s; if (document.activeElement.disabled) document.activeElement = body; seen.push(document.activeElement.dataset?.cmd || "page"); };
@@ -179,8 +179,8 @@ def test_a_step_pressed_on_its_button_keeps_the_focus():
     assert out == "over|page|over|page|continue|page|field"
 
 
-def test_stop_hands_the_focus_to_run_again():
+def test_stop_hands_the_focus_to_run():
+    """Stop is hidden once nothing runs, so the focus goes to the dock's Run ("Run again" was the same command twice)."""
     status = _function(CODE, "docRunSetStatus")
-    assert status.index("document.activeElement === docRun.stopButton") < status.index("stopButton.disabled = !running")
-    order = CODE[CODE.index("actions.append(made.live") :][:200]
-    assert "made.again, made.stopButton" in order
+    assert status.index("document.activeElement === docRun.stopButton") < status.index("stopButton.classList.toggle")
+    assert '$("doc-code-run")' in status

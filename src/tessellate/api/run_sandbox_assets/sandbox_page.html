@@ -98,6 +98,15 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
     }
     try { new (Object.getPrototypeOf(async function () {}).constructor)(code); return true; } catch (e) { return false; }
   }
+  //: What the person picked for this one run (L-documents-2685): `notebook`, frozen all the way down, defined on the
+  //: code's own first line. A copy the app sent with the run; nothing goes back. The text is a string inside a script,
+  //: so `<` and the two separators JSON leaves alone are escaped.
+  function notebookLine(d) {
+    if (!d || !d.data || typeof d.data !== "object") return "";
+    var text = JSON.stringify(JSON.stringify(d.data)).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+    return "Object.defineProperty(self,'notebook',{enumerable:true,value:(function F(v){" +
+      "if(v&&typeof v==='object'){Object.keys(v).forEach(function(k){F(v[k])});Object.freeze(v)}return v})(JSON.parse(" + text + "))});";
+  }
   function runJs(id, code, d) {
     // The timers the script leaves behind are counted, so the app can tell
     // "the top level ended" from "nothing is left to run" (INBOX 736).
@@ -146,7 +155,7 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
     var asked = String(d && d.stdin || "").replace(/\n$/, "");
     var lines = asked ? asked.split("\n") : [];
     var promptShim = "(function(){var q=" + JSON.stringify(lines) + ";self.prompt=function(){return q.length?q.shift():null};self.alert=function mmAlert(m){console.log(m===undefined?'':m)};self.confirm=function mmConfirm(m){var y=/^\\s*(y|yes|ok|true)\\s*$/i.test(String(self.prompt()));console.log((m===undefined?'':m)+' '+(y?'yes':'no'));return y}})();";
-    var src = prelude("function(m){postMessage(m)}") + promptShim + timers + modules + repl + tests + opening + pad(d) + code + after;
+    var src = prelude("function(m){postMessage(m)}") + promptShim + timers + modules + repl + notebookLine(d) + tests + opening + pad(d) + code + after;
     worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
     workerKind = "js";
     worker.onmessage = function (e) { if (id === current) up(id, e.data); };
@@ -253,13 +262,13 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
   //: A p5.js sketch (D6, INBOX 735): the sketch's own script first, on the
   //: frame's first line so a line number is the document's, then the
   //: vendored p5.min.js, handed over by the app, which finds `setup` and
-  //: `draw` and starts. A `</script` in the sketch cannot close it early. The two tilt events are
+  //: `draw` and starts. It is given no notebook data: a page can build frames, and a worker cannot. A `</script` in the sketch cannot close it early. The two tilt events are
   //: unset first: this frame is not allowed a sensor, and p5 listened anyway, so each run logged two
   //: "Permissions policy violation" errors (L-documents-228); tilt does not reach a sketch.
   function runP5(id, code, d) {
     var lib = d.lib || {};
     if (typeof lib.p5 !== "string") throw new Error("p5.js did not arrive with the run.");
-    showPage(id, errorHead() + "<style>html,body{margin:0}canvas{display:block}</style><script>window.DeviceOrientationEvent=window.DeviceMotionEvent=undefined<\/script><script>" + pad(d) +
+    showPage(id, errorHead() + "<style>html,body{margin:0}canvas{display:block}</style><script>window.DeviceOrientationEvent=window.DeviceMotionEvent=undefined;<\/script><script>" + pad(d) +
       code.replace(/<\/(script)/gi, "<\\/$1") + "\n<\/script><script>" + lib.p5.replace(/<\/(script)/gi, "<\\/$1") + "<\/script>");
   }
   //: Debug for JavaScript (D3): JS-Interpreter's text, from the app in
@@ -274,7 +283,7 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
       e.preventDefault();
       if (id === current) up(id, { t: "log", level: "error", text: "The debugger stopped: " + e.message, line: null, uncaught: true });
     };
-    worker.postMessage({ source: pad(d) + code, breaks: Array.isArray(d.breaks) ? d.breaks : [], watches: Array.isArray(d.watches) ? d.watches : [], dom: Boolean(d.dom), tests: Boolean(d.tests) });
+    worker.postMessage({ source: pad(d) + code, breaks: Array.isArray(d.breaks) ? d.breaks : [], watches: Array.isArray(d.watches) ? d.watches : [], dom: Boolean(d.dom), tests: Boolean(d.tests), data: d.data && typeof d.data === "object" ? d.data : null });
   }
   var RUNNERS = { js: runJs, html: runHtml, sql: runSql, css: runCss, svg: runSvg, p5: runP5, jsdebug: runJsDebug };
   window.onmessage = function (e) {
