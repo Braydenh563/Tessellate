@@ -3879,7 +3879,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
    note edit form is an `.entry-list` row) is the editor's, drawn once in
    09-editor.css for the note and the document alike (INBOX 710). */
 .doc-list-tick,
-.entry-list:not(#tool-list) input[type="checkbox"]:not(.sr-only):not(:where(.cm-md-task)) {
+.entry-list:not(#tool-list) input[type="checkbox"]:not(.sr-only, .row-editor *):not(:where(.cm-md-task)) {
   appearance: none;
   width: var(--target-min);
   height: var(--target-min);
@@ -3910,19 +3910,19 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 .library-tile-tick:hover,
 .select-check:hover,
 .doc-list-tick:hover,
-.entry-list:not(#tool-list) input[type="checkbox"]:not(.sr-only):not(:where(.cm-md-task)):hover,
+.entry-list:not(#tool-list) input[type="checkbox"]:not(.sr-only, .row-editor *):not(:where(.cm-md-task)):hover,
 .library-card-tick:is(:focus-visible, :has(:focus-visible)),
 .library-tile-tick:is(:focus-visible, :has(:focus-visible)),
 .select-check:is(:focus-visible, :has(:focus-visible)),
 .doc-list-tick:is(:focus-visible, :has(:focus-visible)),
-.entry-list:not(#tool-list) input[type="checkbox"]:not(.sr-only):not(:where(.cm-md-task)):is(:focus-visible, :has(:focus-visible)) {
+.entry-list:not(#tool-list) input[type="checkbox"]:not(.sr-only, .row-editor *):not(:where(.cm-md-task)):is(:focus-visible, :has(:focus-visible)) {
   border-color: var(--accent);
 }
 .library-card-tick:checked,
 .library-tile-tick:checked,
 .select-check:checked,
 .doc-list-tick:checked,
-.entry-list:not(#tool-list) input[type="checkbox"]:not(.sr-only):not(:where(.cm-md-task)):checked {
+.entry-list:not(#tool-list) input[type="checkbox"]:not(.sr-only, .row-editor *):not(:where(.cm-md-task)):checked {
   background: var(--accent);
   border-color: var(--accent);
 }
@@ -3932,7 +3932,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 .library-tile-tick:checked::after,
 .select-check:checked::after,
 .doc-list-tick:checked::after,
-.entry-list:not(#tool-list) input[type="checkbox"]:not(.sr-only):not(:where(.cm-md-task)):checked::after {
+.entry-list:not(#tool-list) input[type="checkbox"]:not(.sr-only, .row-editor *):not(:where(.cm-md-task)):checked::after {
   content: "";
   position: absolute;
   left: 50%;

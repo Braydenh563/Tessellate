@@ -955,12 +955,6 @@
     setTimeout(() => { if (status) status.textContent = ""; }, 3000);
   });
 
-  wire("persona-add").addEventListener("click", addPersona);
-
-  wire("skill-cancel").addEventListener("click", () => skillEditor("stop"));
-
-  wire("skill-verify-expect").addEventListener("change", () => skillEditor("sync"));
-
   wire("settings-manage-categories").addEventListener("click", () => openManageCategories());
 
   wire("settings-manage-tags").addEventListener("click", () => openTagsSheet());
@@ -1276,49 +1270,6 @@
     }
   });
 
-  // ---- from spaces-find.js ----
-
-  wire("template-add").addEventListener("click", addTemplate);
-
-  //: **Draft with Atlas** (INBOX 430): the body written from the name and the
-  //: line; pressed again it asks for a different take on what is in the box,
-  //: and the result is only ever put in the box, never saved, so Add is still
-  //: the person's decision.
-  wire("template-draft").addEventListener("click", async () => {
-    const name = $("template-name").value.trim();
-    const status = $("template-status");
-    status.classList.remove("error");
-    if (!name) {
-      status.classList.add("error");
-      status.textContent = "Name it first, then Atlas can draft it.";
-      $("template-name").focus();
-      return;
-    }
-    const button = $("template-draft");
-    button.disabled = true;
-    status.textContent = "Drafting…";
-    try {
-      const result = await apiJson("/templates/draft", {
-        method: "POST",
-        body: JSON.stringify({ name, description: $("template-description").value.trim(), current: $("template-body").value }),
-      });
-      if (result.content) {
-        $("template-body").value = result.content;
-        status.textContent = "Drafted. Edit it, press again for another version, then save.";
-      } else {
-        status.classList.add("error");
-        status.textContent = result.reason || "The model wrote nothing.";
-      }
-    } catch (error) {
-      status.classList.add("error");
-      status.textContent = error.message;
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-  wire("template-cancel").addEventListener("click", stopEditingTemplate);
-
   // ---- from settings-wiring.js (search-boot-1005) ----
   //
   // `refreshSearxngHost` paints Settings' managed-SearXNG block and polls an
@@ -1521,32 +1472,6 @@
     }
   }
 
-  // ---- from sheets-selects.js (search-boot-1005): addPersona ----
-  // Moved whole. Every use is in this file, so it is not needed before this file loads.
-
-  async function addPersona() {
-    const name = $("persona-name").value.trim();
-    const promptText = $("persona-prompt").value.trim();
-    const status = $("persona-status");
-    if (!name || !promptText) {
-      status.textContent = "Both a name and a prompt are needed.";
-      return;
-    }
-    const custom = ((prefsCache && prefsCache.personas) || []).filter(
-      (p) => p.name !== name
-    );
-    custom.push({ name, prompt: promptText });
-    await apiJson("/preferences", {
-      method: "PUT",
-      body: JSON.stringify({ personas: custom }),
-    });
-    $("persona-name").value = "";
-    $("persona-prompt").value = "";
-    status.textContent = `Added “${name}”.`;
-    await renderPersonas();
-    personaOptions();
-  }
-
   // ---- from ai-tools.js (search-boot-1005): runEmbeddingFallback, resetAllFeatureModels, applyChatModel, applyOcrModel, applyUtilityModel, applyVisionModel ----
   // Moved whole. Every use is in this file, so it is not needed before this file loads.
 
@@ -1679,44 +1604,6 @@
 
   async function applyVisionModel() {
     await applyModelPick("vision", (name) => (name ? `Images now go to ${name}.` : "Images now use auto-detect.")).catch((error) => toast(error.message, true));
-  }
-
-  // ---- from spaces-find.js (search-boot-1005): addTemplate ----
-  // Moved whole. Every use is in this file, so it is not needed before this file loads.
-
-  async function addTemplate() {
-    const name = $("template-name").value.trim();
-    const body = $("template-body").value.trim();
-    const status = $("template-status");
-    status.classList.remove("error");
-    if (!name || !body) {
-      status.classList.add("error");
-      status.textContent = "Both a name and a template body are needed.";
-      return;
-    }
-    // Only the entry being edited is dropped before the push, a genuine
-    // rename (or, for a built-in, the previous edit of it). A name that
-    // instead collides with a DIFFERENT saved template is left in place and
-    // the save is rejected server-side (§_validated_templates) rather than
-    // silently replacing someone else's saved text the way a same-named skill
-    // would. A new template given a built-in's name becomes that built-in's
-    // edit, which is what the name means now.
-    const custom = customTemplates().filter((t) => t.name !== editingTemplateName);
-    custom.push({
-      name,
-      description: $("template-description").value.trim(),
-      content: body,
-    });
-    const wasEditing = editingTemplateName;
-    try {
-      await saveTemplateList(custom);
-    } catch (error) {
-      status.classList.add("error");
-      status.textContent = error.message;
-      return;
-    }
-    stopEditingTemplate();
-    status.textContent = wasEditing ? `Updated “${name}”.` : `Saved “${name}”.`;
   }
 
   // ---- from skills.js (search-boot-1005): saveRunBudget ----

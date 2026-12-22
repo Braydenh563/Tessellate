@@ -575,7 +575,7 @@ MORE_TOPICS: list[dict] = [
             "and Copy is the way out. The keypad is one Tab stop the "
             "arrow keys move around. Units picks a kind (length, "
             "weight, currency and more), an amount and two units, with a swap "
-            "button; currency rates are dated, set in Settings, Search and index. "
+            "button; currency names its source, set in Settings, Search and index. "
             "Time zone takes a time and two places (09:00, London, Tokyo), offline. "
             "The Equation tab is the equation editor (see Equation editor); an "
             "equation of numbers shows its value under it. The arrow keys, Home and End move "
@@ -592,12 +592,12 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Currency conversions ('50 usd in eur', Units, /calc) read one table and "
-            "say its date in the answer, for example 'at the rates from 1 October'. "
-            "Nothing is fetched. To change it, open Settings, Search and index, "
-            "Currency rates: pick the day the rates are from, then write one line per "
-            "currency, a code and how many units of it make one US dollar (EUR 0.92). "
-            "Save rates keeps it; a code you leave out keeps its built-in rate. Reset "
-            "to the built-in table puts back the rates this version shipped with."
+            "say where the rate is from, for example 'at the built-in rates from 1 "
+            "June 2025' or 'at your rate from 1 October 2026'. Nothing is fetched: "
+            "the built-in rates are approximate market rates typed in by hand. To "
+            "use your own, open Settings, Search and index, Currency rates: change a line "
+            "(EUR 0.92 is how many make one US dollar), give the date and press Save "
+            "rates. Only the lines you changed carry that date. Use the built-in table resets."
         ),
         "badge": {"label": "Search and index", "section": "searchindex", "target": "currency-rates-group"},
     },
@@ -1280,8 +1280,13 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "note-groups", "tidy",
     )),
     ("Asking Atlas", (
+<<<<<<< HEAD
         "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "chat-asking", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
         "contradictions", "skills", "writing-guides", "personas", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "screen-driving",
+=======
+        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
+        "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "screen-driving",
+>>>>>>> origin/claude/w-settingsforms-1222
     )),
     ("Documents and code", (
         "documents", "documents-controls", "document-ai-ask", "spelling-check", "word-suggestions-learn", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-pictures", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",

@@ -476,8 +476,9 @@ What follows is the architecture that gets there; each decision is a step.
 42. **No archive verb in acts.** Archiving stays a UI action; the acts grammar
     has pin, delete (confirmed) and file. Fewer verbs, each certain.
 43. **A dated, editable currency table.** Offline rates with their date, said
-    in the answer ("at the rates from 1 October"), editable in Settings,
-    Search and index; never fetched without the web toggle.
+    in the answer ("at the built-in rates from 1 June 2025", "at your rate
+    from 1 October": a date only for a rate the person changed), editable in
+    Settings, Search and index; never fetched without the web toggle.
 44. **The playful voice** follows natural and professional, not before; the
     owner reads samples first (decision 26 stands).
 45. **The model picks among the engine's readings, never writes its own.**

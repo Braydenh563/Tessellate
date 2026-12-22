@@ -94,10 +94,6 @@ function batchSelection() {
   return ids;
 }
 
-// Which custom skill (by name) the editor is currently editing, if any.
-// Tracking it lets Edit rename a skill instead of leaving a duplicate.
-let editingSkillName = null;
-
 //: The skills saved in Settings, which are what `saveSkillList` writes back.
 //: Not the folder's: those are the person's own files, and copying one into
 //: the preferences would leave a second copy behind when the file is deleted.

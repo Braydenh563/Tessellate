@@ -27,7 +27,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from tests import _js_scope
-from tests._app_js import MOVED_OUT, app_js_family, app_js_text, frontend_text, joined_file, lazy_modules_source, with_pieces, documents_text
+from tests._app_js import JS_DIR, MOVED_OUT, app_js_family, app_js_text, frontend_text, joined_file, lazy_modules_source, with_pieces, documents_text
 from tests._js_scope import unwrapped, canvas_text
 from tests._css_paths import FORMER_08, FORMER_10, sheets
 from tests._css_unwrap import unwrap as _unwrap
@@ -9886,6 +9886,18 @@ def test_a_checklist_is_one_component_on_goals_and_tasks_l2782():
     assert ".list-add-open {" in css and ".list-add-form input:focus {" in css
     assert ".goal-add" not in css and ".task-add" not in css
     assert "list-add" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_a_settings_item_is_edited_in_its_own_row() -> None:
+    """The owner, 2026-12-22: "there is no way to cancel edits on writing guides in settings and it just pastes it below in the form".
+    An Edit in Settings is `rowEdit.button`, never a plain one that fills the Add form or asks in a prompt."""
+    loose = []
+    for path in sorted([*JS_DIR.glob("settings-*.js"), JS_DIR / "personas-pane.js", JS_DIR / "skill-editor.js"]):
+        source = path.read_text(encoding="utf-8")
+        loose += [f"{path.name}: {hit}" for hit in re.findall(r'smallButton\(\s*"Edit"[^)]{0,60}', source)]
+        for list_id in ("guide-list", "skill-list", "template-list", "persona-list", "memory-list", "learned-list"):
+            loose += [f"{path.name}: {list_id} drawn without rowEdit.fill"] if re.search(rf'\$\("{list_id}"\)\.replaceChildren\([^)]', source) else []
+    assert not loose, loose
 
 
 def test_a_clock_card_is_worded_equal_buttons_with_stop_apart():

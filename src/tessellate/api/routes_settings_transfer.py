@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import clock
 from tessellate import __version__
 from tessellate.core import activity, backup_bundle, deps, jobruns, jobs, logbuffer, parse_guard, paths
-from tessellate.core.database import Entry, impersonate_workspace, utcnow
+from tessellate.core.database import impersonate_workspace, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import memberships, promises
 from tessellate.entry import importer, manager

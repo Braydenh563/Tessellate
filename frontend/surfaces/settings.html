@@ -912,7 +912,7 @@
             </div>
             <!-- Decision 43 (L519): the currency table the calculator and Chat
                  answer with, dated and set by hand, never fetched. Filled and
-                 saved by `loadCurrencyRates` / `saveCurrencyRates` (settings.js). -->
+                 saved by `loadCurrencyRates` / `saveCurrencyRates` (settings-sections.js). -->
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="currency-rates-help" aria-controls="currency-rates-help" aria-expanded="false"
@@ -926,20 +926,22 @@
               </div></summary>
               <div class="help-body hidden" id="currency-rates-help" role="dialog" aria-label="About currency rates">
                 <p>
-                  Currency answers in Chat and the calculator use this table,
-                  never a rate fetched from the internet, and say its date.
-                  One currency per line: its code and how many of it make one
-                  US dollar. A currency left out keeps the built-in rate.
+                  Currency answers in Chat and the calculator use this table
+                  and say where each rate is from. One currency per line: its
+                  code and how many of it make one US dollar. A line you change
+                  is yours and takes the date you give; a line left as it is, or
+                  left out, stays a built-in rate with the built-in date.
                 </p>
               </div>
+              <p id="currency-rates-from" class="muted">The built-in rates are approximate market rates, typed in by hand on 1 June 2025. Nothing is fetched from the internet.</p>
               <div class="setting-row">
                 <div class="setting-label">
-                  <span><label for="currency-rates-date">Rates as of</label></span>
+                  <span><label for="currency-rates-date">Date for the rates you change</label></span>
                 </div>
                 <input id="currency-rates-date" type="date" class="setting-control">
               </div>
               <label for="currency-rates-text" class="stacked-label">Per US dollar, one per line</label>
-              <textarea id="currency-rates-text" rows="6" spellcheck="false"></textarea>
+              <textarea id="currency-rates-text" rows="6" spellcheck="false" aria-describedby="currency-rates-status"></textarea>
               <div class="row">
                 <button id="currency-rates-save" class="ghost small" type="button">Save rates</button>
                 <button id="currency-rates-reset" class="ghost small" type="button">Use the built-in table</button>
@@ -1146,7 +1148,16 @@
             <p id="dashboard-greeting-status" class="status"></p>
             </details>
             <details class="settings-group settings-fold" data-fold-key="personas-add-your-own">
-            <summary><h3 class="inline-h3">Add your own</h3></summary>
+            <summary><h3 class="inline-h3" data-synonyms="draft generate create make persona character voice few words">Add your own</h3></summary>
+            <!-- The owner, 2026-12-22: "option to generate a persona with atlas?" Fills the two fields under it; Add saves. Works with no model
+                 (persona_draft.py `from_words`), so it carries no `data-needs-model`. -->
+            <label class="stacked-label" for="persona-words">In a few words</label>
+            <div class="row draft-row">
+              <input id="persona-words" type="text" maxlength="200" placeholder="A blunt editor who hates adverbs">
+              <button id="persona-draft" class="ghost small" type="button"
+                title="Draft a name and a voice" aria-description="Atlas writes the name and the prompt into the fields below; nothing is saved until you press Add persona"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Draft with Atlas</button>
+            </div>
+            <p id="persona-draft-status" class="status" role="status"></p>
             <label class="stacked-label" for="persona-name">Name</label>
             <input id="persona-name" type="text" maxlength="40" placeholder="Pirate">
             <label class="stacked-label" for="persona-prompt">How it talks</label>
@@ -1155,7 +1166,7 @@
             <p class="muted text-sm" id="persona-placeholder-hint">Write <code>{ai_name}</code> where the name should go and it is replaced with Atlas. Optional.</p>
             <div class="row">
               <button id="persona-add" class="small">Add persona</button>
-              <span id="persona-status" class="status"></span>
+              <span id="persona-status" class="status" role="status"></span>
             </div>
             </details>
             <details class="settings-group settings-fold" data-fold-key="personas-share">
@@ -1183,7 +1194,7 @@
                 <!-- The pane's main action in its bar (design-rows-1005): opens
                      Add your own, ends an edit, and puts the cursor in Name.
                      A ghost: Add skill in the form is the page's filled one. -->
-                <button type="button" class="ghost small settings-pane-new" data-opens="skill-name" data-cancel="skill-cancel"
+                <button type="button" class="ghost small settings-pane-new" data-opens="skill-name"
                   title="Write a new skill"><i class="ph ph-plus ph-lead" aria-hidden="true"></i><span class="pane-new-word">New skill</span></button>
               </div>
             </div>
@@ -1215,8 +1226,8 @@
               </p>
             </div>
             <!-- Two folds (DESIGN.md, the settings-fold recipe): the list open,
-                 the form to write one folded until wanted; editing a skill
-                 opens the form (`startEditingSkill`). The pane was 2,615px
+                 the form to write one folded until wanted; a skill is edited
+                 in its own row (row-edit.js). The pane was 2,615px
                  with both at full length. -->
             <details class="settings-group settings-fold" data-fold-key="skills-list" open>
             <summary><h3 class="inline-h3">Your skills</h3></summary>
@@ -1327,8 +1338,7 @@
                  own value): this one had been missed. -->
             <div class="row settings-row-spaced-6">
               <button id="skill-add" class="small">Add skill</button>
-              <button id="skill-cancel" class="ghost small hidden">Cancel edit</button>
-              <span id="skill-status" class="status"></span>
+              <span id="skill-status" class="status" role="status"></span>
             </div>
             </details>
             <!-- Writing guides (L-chat-842): a format contract for one answer, attached
@@ -1355,8 +1365,8 @@
               </span>
             </label>
             <div class="row settings-row-spaced-6">
-              <button id="guide-save" class="ghost small">Save guide</button>
-              <span id="guide-status" class="status"></span>
+              <button id="guide-save" class="ghost small">Add guide</button>
+              <span id="guide-status" class="status" role="status"></span>
             </div>
             </details>
             <details class="settings-group settings-fold" id="skill-share" data-fold-key="skills-share">
@@ -1381,7 +1391,7 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button></div>
               <div class="dock-actions">
-                <button type="button" class="ghost small settings-pane-new" data-opens="template-name" data-cancel="template-cancel"
+                <button type="button" class="ghost small settings-pane-new" data-opens="template-name"
                   title="Write a new template"><i class="ph ph-plus ph-lead" aria-hidden="true"></i><span class="pane-new-word">New template</span></button>
               </div>
             </div>
@@ -1432,8 +1442,7 @@
               <button id="template-draft" class="ghost small edged" type="button" data-needs-model="Drafting a template needs the local AI"
                 data-model-offer="Writing the template by hand and saving it works without one."
                 title="Draft the template with Atlas" aria-description="Atlas writes the template from its name and line; press again for another version"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Draft with Atlas</button>
-              <button id="template-cancel" class="ghost small hidden">Cancel edit</button>
-              <span id="template-status" class="status"></span>
+              <span id="template-status" class="status" role="status"></span>
             </div>
             </div>
           </template>

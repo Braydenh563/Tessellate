@@ -520,8 +520,7 @@
       const [one, two] = Kit.REPLY_CALC_PAIRS[kind.value] || [];
       fill(from, names, one);
       fill(to, names, two || names[1]);
-      const dated = new Date(`${Kit.replyCalc.units?.rates_date}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-      note.textContent = kind.value === "currency" ? `Rates from ${dated}, set by hand: not today's rate.` : zone ? "Today's date, read from this computer's clock." : "";
+      note.textContent = kind.value === "currency" ? "Not today's rates: change them in Settings, Search and index." : zone ? "Today's date, read from this computer's clock." : "";
     };
     const pickKind = () => {
       fillKind();

@@ -4,7 +4,7 @@
 (() => {
   const SC = window.SettingsControlsKit;
   const { wire } = SC;
-  wire("skill-add").addEventListener("click", addSkill);
+  wire("skill-add").addEventListener("click", () => skillEditor("add"));
 
   wire("profile-delete").addEventListener("click", deleteProfile);
 
@@ -250,17 +250,14 @@
   // Moved from settings.js (boot gzip): a listener inside the Settings window.
   //: **A pane's "New ..." in its bar** (design-rows-1005): Personas, Skills and
   //: Templates carry it in their dock, `data-opens` naming the form's first
-  //: field and `data-cancel` the form's Cancel edit. One listener for all
-  //: three: it ends an edit in progress (a New that filled the form with the
-  //: skill being edited would be a second Edit), opens the form's fold, brings
-  //: the form into view under the sticky dock, and puts the cursor in Name.
+  //: field. One listener for all three: it opens the form's fold, brings the
+  //: form into view under the sticky dock, and puts the cursor in Name. An
+  //: edit in progress is in its own row (row-edit.js), so it is left alone.
   document.getElementById("settings-modal")?.addEventListener("click", (event) => {
     const opener = event.target.closest("[data-opens]");
     if (!opener) return;
     const field = document.getElementById(opener.dataset.opens);
     if (!field) return;
-    const cancel = opener.dataset.cancel && document.getElementById(opener.dataset.cancel);
-    if (cancel && !cancel.classList.contains("hidden")) cancel.click();
     const fold = field.closest("details");
     if (fold) fold.open = true;
     //: The field, not its group: on a phone the Skills form is taller than
@@ -268,75 +265,6 @@
     field.scrollIntoView({ block: "center" });
     field.focus({ preventScroll: true });
   });
-
-  // Moved from skills.js (boot gzip): Settings, Skills' Add is its only caller.
-  async function addSkill() {
-    const name = $("skill-name").value.trim();
-    const promptText = $("skill-prompt").value.trim();
-    const status = $("skill-status");
-    status.classList.remove("error");
-    if (!name || !promptText) {
-      status.textContent = "Both a name and a request are needed.";
-      return;
-    }
-    // Drop any skill with the new name AND (when editing) the one being edited,
-    // so saving updates in place and even a rename doesn't leave a duplicate.
-    const custom = customSkills().filter(
-      (s) => s.name !== name && s.name !== editingSkillName
-    );
-    const verify = chosenSkillVerify();
-    custom.push({
-      name,
-      prompt: promptText,
-      description: $("skill-description").value.trim(),
-      steps: SC.textToSteps($("skill-steps").value),
-      tools: chosenSkillTools(),
-      inputs: SC.textToInputs($("skill-inputs").value),
-      ...(verify ? { verify } : {}),
-    });
-    const wasEditing = editingSkillName;
-    try {
-      await saveSkillList(custom);
-    } catch (error) {
-      // The server validates both ways in, so this is the same message the AI
-      // would get for the same mistake, an undeclared {{placeholder}}, say.
-      status.classList.add("error");
-      status.textContent = error.message;
-      return;
-    }
-    await skillEditor("stop");
-    status.textContent = wasEditing ? `Updated “${name}”.` : `Saved “${name}”.`;
-  }
-
-  //: The block the editor sends, or null. Built here rather than assembled in
-  //: `addSkill` so the shape has one home: the server validates it again
-  //: (`skills.verify_spec`) and its complaint is what the status line shows.
-  function chosenSkillVerify() {
-    const tool = $("skill-verify-tool").value;
-    if (!tool) return null;
-    const predicate = $("skill-verify-expect").value;
-    const block = {
-      tool,
-      expect: {
-        [predicate]: predicate === "unchanged" ? true : Number($("skill-verify-value").value) || 0,
-      },
-    };
-    if ($("skill-verify-untagged").checked) {
-      block.args = { untagged: true };
-      //: `count_notes` answers a filtered question in `count` and an unfiltered
-      //: one in `total`, and the verifier tries `total` first, so a filtered
-      //: block that did not name its field would read the number it is
-      //: filtering away from.
-      block.field = "count";
-    }
-    return block;
-  }
-
-  function chosenSkillTools() {
-    const box = $("skill-tool-list");
-    if (!box) return [];
-    return [...box.querySelectorAll("input:checked")].map((input) => input.value);
-  }
 
   // ---- from spaces-find.js: the status bar's slots, drawn only in Settings ----
 

@@ -6,7 +6,7 @@
 
   //: One change with its Undo and Redo (the page's undo stack): `send` makes the request and returns the server's undo token.
   //: Undo asks the server to put it back; Redo repeats the request.
-  async function adaptChange(label, method, path, body, redraw, then) {
+  async function adaptChange(label, method, path, body, redraw, then, fail = adaptSay) {
     const send = () => apiJson(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
     //: The home page asks again for what it has learned, after an Undo or a Redo as well.
     const show = async () => {
@@ -17,7 +17,7 @@
     try {
       token = (await send()).undo;
     } catch (error) {
-      return adaptSay(error);
+      return fail(error);
     }
     await show();
     then?.();
@@ -51,7 +51,7 @@
 
   //: Draws one item: its words, its why, and a menu with Edit and Remove where the source allows them.
   function adaptItem(source, item, redraw, at) {
-    const li = document.createElement("li");
+    const li = rowEdit.row(document.createElement("li"), item.id);
     li.className = "entry-item adapt-item";
     li.dataset.item = String(item.id);
     const back = () => adaptRefocus(source.id, li.dataset.item, at);
@@ -72,7 +72,7 @@
       });
     }
     if (source.can_edit) {
-      menuRows.push({ label: "ph:pencil-simple Edit", title: "Change these words", run: () => adaptEditing(li, words, item, path, redraw, back) });
+      menuRows.push({ label: "ph:pencil-simple Edit", title: "Change these words", run: () => adaptEditing(li.parentElement, item, path, redraw) });
     }
     if (source.can_remove) {
       menuRows.push({
@@ -121,13 +121,13 @@
 
   //: **What it remembers, one row per line** (L-ui-modernisation-2868): Adapt to me listed the same lines a second time with
   //: Edit and a step up or down. Those are in the line's own menu, over where it is kept.
-  function toldActions(pref, row, words, redraw) {
+  function toldActions(pref, row, redraw) {
     const path = `/adapt/${pref.styled ? "style" : "memory"}/${pref.id}`;
     let at = 0;
     //: The line's own menu, else the line now in its place, else the box a new one goes in.
     const back = () => {
       const rows = [...$("memory-list").children];
-      const here = rows.find((one) => one.dataset.told === String(pref.id)) || rows[Math.min(at, rows.length - 1)];
+      const here = rows.find((one) => one.dataset.rowKey === String(pref.id)) || rows[Math.min(at, rows.length - 1)];
       (here?.querySelector(".kebab-opener") || $("memory-new")).focus();
     };
     const steps = [["more", 1, "ph:plus"], ["less", -1, "ph:minus"]].filter(([way]) => pref[way]).map(([way, step, icon]) => ({
@@ -135,10 +135,7 @@
       title: pref[way],
       run: () => adaptChange("Adjust what it remembers", "POST", `${path}/adjust`, { step }, redraw, back),
     }));
-    const edit = () => {
-      row.replaceChildren(words);
-      adaptEditing(row, words, { text: pref.content }, path, redraw, back);
-    };
+    const edit = () => adaptEditing($("memory-list"), { id: pref.id, text: pref.content }, path, redraw, "this memory");
     const about = pref.content.slice(0, 80);
     return {
       first: [{ label: "ph:pencil-simple Edit", title: "Change these words", description: about, run: edit }, ...steps],
@@ -228,34 +225,16 @@
     await forgetMany("Forgot everything it knew", steps, redraw);
   }
 
-  //: The words become a field with Save and Cancel; Enter saves, Escape cancels.
-  function adaptEditing(li, words, item, path, redraw, back) {
-    const field = document.createElement("input");
-    field.type = "text";
-    field.className = "adapt-edit";
-    field.value = item.text.replace(/ \(off\)$/, "");
-    field.setAttribute("aria-label", "New words");
-    const save = smallButton("Save", "Keep this change", async () => {
-      const text = field.value.trim();
-      if (!text) {
-        toast("Write something, or use Forget to remove it.", "info");
-        return field.focus();
-      }
-      await adaptChange(path.startsWith("/adapt/memory") ? "Edited a memory" : "Edit what it learned", "PATCH", path, { text }, redraw, back);
-    }, false);
-    const leave = () => redraw().then(back);
-    const cancel = smallButton("Cancel", "Leave it as it was", leave, true);
-    field.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") save.click();
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation(); // Settings stays open: Escape only leaves the field
-      leave();
+  //: The words in their own row (row-edit.js): a refusal stays in the form, beside the words.
+  function adaptEditing(list, item, path, redraw, what = "what it learned") {
+    rowEdit.open({
+      list,
+      key: item.id,
+      label: what,
+      title: `Edit ${what}`,
+      fields: [{ name: "text", label: "New words", value: item.text.replace(/ \(off\)$/, ""), max: 300, required: "Write the new words, or cancel and press Forget." }],
+      save: ({ text }) => adaptChange(`Edited ${what}`, "PATCH", path, { text }, redraw, null, (error) => { throw error; }),
     });
-    words.replaceWith(field);
-    li.querySelector(".menu-wrap")?.remove();
-    li.append(save, cancel);
-    field.focus();
   }
 
   function adaptSection(source, redraw) {
@@ -286,7 +265,8 @@
     }
     const list = document.createElement("ul");
     list.className = "entry-list";
-    for (const [at, item] of source.items.entries()) list.appendChild(adaptItem(source, item, redraw, at));
+    list.dataset.rowList = `adapt-${source.id}`;
+    rowEdit.fill(list, source.items.map((item, at) => adaptItem(source, item, redraw, at)));
     group.appendChild(list);
     return group;
   }

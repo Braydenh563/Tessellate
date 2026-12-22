@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 19 | 0 | 0 | 26 | 19 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 74 | 1 | 6 | 60 | 75 |
-| all | 0 | 125 | 7 | 8 | 232 | 132 |
+| general | 0 | 76 | 1 | 6 | 60 | 77 |
+| all | 0 | 127 | 7 | 8 | 232 | 134 |
 
 ## Dispatch
 
@@ -178,6 +178,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3200** `general` open, S: Leaving a changed note: offer Save and open beside Discard. From audit b1 notes, w-filing-1222. Evidence: frontend/js/notes-list.js noteFormMayClose: two buttons, Cancel and Discard; confirmDialog has no third button, so it needs a recipe first
 - [ ] **L-general-3202** `general` open, M: Suggestions without a model: the last wrong ones. From audit b1 notes, w-filing-1222. Evidence: tests/test_suggestion_precision.py on the varied notebook: filing 21 of 24, tags 83 of 90, link pairs 6 of 7 right
 - [ ] **L-general-3253** `general` open, S: Undo of a deleted goal puts it at the top of the list and drops its note links. From hunt-daily 2026-12-22. Evidence: frontend/js/goals-view.js delete Undo; src/tessellate/api/routes_goals.py create
+- [ ] **L-general-3360** `general` open, S: Undo on a toast can't be pressed while the toast steps aside for the button just used: with Settings, Personas, Draft with Atlas at the foot of the window the toast is at is-yielding and a click on its Undo lands on the dialog (at 390 it works). Done when Undo can be pressed there without hiding the focused button. From Settings forms 2026-12-22. Evidence: frontend/js/status.js toastYield; measured at 1440 by 844
+- [ ] **L-general-3361** `general` open, S: Draft with Atlas for a persona has been read only with no model and with a stand-in: with a real local model, judge ten drafts for whether the voice follows the words, and time Stop. From Settings forms 2026-12-22. Evidence: src/tessellate/ai/persona_draft.py; tests/test_persona_draft_1222.py uses a stand-in model
 - [ ] **L-general-3380** `general` open, M: A note, document, board, reminder or saved link moved into a private space after it was shared stays readable on the other computer; one made private in place is withdrawn. From w-synctwo-1222. Evidence: tests/test_sync_spaces_1222.py pair, folder: B still reads it after two syncs; entry/sync_segments.py _shipped
 - [ ] **L-general-3381** `general` open, M: A document or board made private here is made readable here again by a later edit on the computer where it was not private. From w-synctwo-1222. Evidence: entry/sync_extras_apply.py _write_document and _write_board take the later copy whole; notes compare the switch's time (sync_facts.privacy)
 - [ ] **L-general-3382** `general` open, S: A saved link attached to a note or document arrives on the other computer unattached. From w-synctwo-1222. Evidence: entry/sync_bookmarks.py record names no note; EntryBookmark and DocumentBookmark are in no manifest

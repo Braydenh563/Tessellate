@@ -17,8 +17,8 @@ async function loadSkills() {
 
 
 
-//: Stand-in: the skill form's fill, reset, tool pickers and verify row live in the lazy skill-editor.js.
-//: `step` is start, stop, tools, verify or sync; the form is only drawn once Settings, Skills is open.
+//: Stand-in for the lazy skill-editor.js: `step` is edit (a skill, in its own row), add (the Add form's button) or blank (that form, emptied).
+//: Settings, Skills is open by then.
 function skillEditor(step, arg) {
   return lazyScript("/js/skill-editor.js").then(() => skillEditor[step](arg));
 }
@@ -435,8 +435,8 @@ async function saveSkillList(skills) {
 //: Library's cards and `skillsCache` as they were, for the next save to write back.
 saveSkillList.shown = async () => {
   await loadSkills();
-  renderSkillSettings();
   loadChatSkills();
+  await renderSkillSettings();
   if ($("skills-dashboard-list")?.checkVisibility?.()) window.renderSkillsDashboard?.();
 };
 

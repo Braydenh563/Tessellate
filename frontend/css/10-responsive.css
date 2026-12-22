@@ -637,7 +637,6 @@
 #learned-run-note:not(:empty),
 #learned-list:not(:empty),
 #prefs-unsaved:not(.hidden),
-#template-cancel,
 .task-log-lines,
 .log-error-badge,
 .dash-wordmark {

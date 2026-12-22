@@ -1099,15 +1099,11 @@
 .memory-list > .memory-row {
   flex-wrap: wrap;
 }
-/* Edit's field takes the words' place. */
-.memory-list > .memory-row > :is(.memory-text, .adapt-edit) {
+.memory-list > .memory-row > .memory-text {
   flex: 1 1 14rem;
 }
 #told-reset {
   margin-block-end: var(--space-4);
-}
-.memory-row > .adapt-edit {
-  margin: 0;
 }
 /* Learned from you (L-world-class-2074): one row per learned thing, its words and why at the left, its menu at the right. */
 .adapt-source {
@@ -1149,11 +1145,6 @@
   margin: 0;
   font-size: var(--text-sm);
 }
-.adapt-edit {
-  grid-area: text;
-  min-width: 0;
-}
-
 /* **The Settings row** (DESIGN.md "A row in a Settings list"): a list sits in a group and the group is the card, so a
    box, a tone or a margin per row was a box inside a box. Hairlines between rows, the row's text on the group's own
    edge. Every list takes this one rule: personas, templates, skills, guides, memory, exports, backups, sessions, jobs. */

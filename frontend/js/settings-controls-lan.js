@@ -591,16 +591,13 @@
       ...data.preferences.filter((p) => !p.proposed),
     ];
 
-    list.replaceChildren(
-      ...ordered.map((pref) => {
-        const row = document.createElement("div");
-        row.className =
-          "memory-row" + (pref.proposed ? " is-proposed" : pref.active ? "" : " is-off");
+    rowEdit.fill(
+      list,
+      ordered.map((pref) => {
+        const row = rowEdit.row(document.createElement("div"), pref.id);
+        row.className = "memory-row" + (pref.proposed ? " is-proposed" : pref.active ? "" : " is-off");
 
-        row.dataset.told = pref.id;
-        const text = document.createElement("span");
-        text.className = "memory-text";
-        text.textContent = pref.content;
+        const text = Object.assign(document.createElement("span"), { className: "memory-text", textContent: pref.content });
         text.title = pref.created_at
           ? `Saved ${whenText(new Date(pref.created_at))}`
           : "";
@@ -649,7 +646,7 @@
         };
 
         //: Edit is the button and the rest wait behind it (DESIGN.md's row actions): a red Forget on every row was a wall of them.
-        const told = SC.toldActions(pref, row, text, renderMemorySettings);
+        const told = SC.toldActions(pref, row, renderMemorySettings);
         const acts = [
           ...told.first,
           { label: pref.active ? "ph:pause Turn off" : "ph:play Turn on", title: pref.active ? "Keep it, and stop using it" : "Use it again", run: toggle },

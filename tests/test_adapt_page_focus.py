@@ -63,6 +63,8 @@ const data = () => ({ on: true, sources: [
 ] });
 const win = { SettingsControlsKit: { renderLearnedFromYou: async () => {} } };
 require("vm").runInNewContext(require("fs").readFileSync(process.argv[1], "utf8"), {
+  //: The real one (row-edit.js) also names the row; here it only draws the list.
+  rowEdit: { row: (li) => li, fill: (list, rows) => list.replaceChildren(...rows) },
   window: win, $: (id) => ids[id], dashLayout: {}, pushUndo() {}, offerUndo() {}, encodeURIComponent, CSS: { escape: (s) => s },
   document: { createElement: (tag) => make(tag) },
   Option: function (label, value) { return { label, value }; },

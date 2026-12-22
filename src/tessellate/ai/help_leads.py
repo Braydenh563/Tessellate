@@ -121,6 +121,8 @@ TOPIC_LEADS: dict[str, str] = {
     "studyhelp": "Quiz yourself and make flashcards from your notes, even with no model.",
     "contradictions": "Find notes that disagree with each other, so you can see which one is current.",
     "word-suggestions-learn": "Word suggestions in documents learn which words you pick.",
+    "settings-row-edit": "Edit opens an item in its own row, with Save and Cancel.",
+    "persona-draft": "Draft with Atlas makes a persona from a few words.",
     "writing-guides": "Instructions an answer or document follows, such as an assignment brief.",
     "skills": "One-click requests, such as a weekly summary, that Atlas carries out for you.",
     "personas": "Change how Atlas talks to you without changing what it knows.",
@@ -276,7 +278,7 @@ TOPIC_LEADS: dict[str, str] = {
     # Small tools
     "timer": "Time a task, run a stopwatch or set an alarm without leaving the app.",
     "calculator": "Work out a sum, convert units or write an equation in one dialog.",
-    "currency-rates": "Edit the dated table that currency conversions read, in Settings, Search and index.",
+    "currency-rates": "See where currency rates come from and set your own, in Settings, Search and index.",
     "count-words": "Count the words, characters and reading time of any text you select.",
     "insert-template": "Drop one of your templates where the cursor is, in any editor.",
     # Look and feel
