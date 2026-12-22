@@ -25,7 +25,7 @@ def _run(body: str) -> list:
 Object.defineProperty(globalThis, "sessionStorage", {{ value: {{ getItem: (k) => kept[k] ?? null, setItem: (k, v) => {{ kept[k] = v; }}, removeItem: (k) => delete kept[k] }} }});
 const els = {{}}, $ = (id) => (els[id] ??= {{ textContent: "", value: "", dataset: {{}}, classList: {{ add() {{}}, remove() {{}} }}, focus: () => focused.push(id) }});
 const apiJson = async () => ({{ turns: [{{ id: 3, question: "gym", created_at: "2025-12-17T06:33:20+00:00" }}] }}), ensureModule = async () => true, viewAskHistoryTurn = (id) => opened.push(id), parseServerTime = (iso) => new Date(iso);
-const stopAnswer = () => {{}}, renderAskTrail = stopAnswer, clearAskAnswerFoot = stopAnswer, loadSuggestions = stopAnswer;
+const stopAnswer = () => {{}}, renderAskTrail = stopAnswer, clearAskAnswerFoot = stopAnswer, loadSuggestions = stopAnswer, document = {{}};
 let conversation = [], askTrail = [], askTrailPending = null, lastQuestion = "gym";
 {reload}
 {new_chat}

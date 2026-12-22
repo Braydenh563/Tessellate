@@ -1361,7 +1361,7 @@
       // nothing saying what it answered (user-reported). It stays in the box, 
       // ready to refine and re-ask, and is echoed above the answer so the pair
       // reads together even after you start typing the next one.
-      if (!stopped) questionBox.select();
+      if (!stopped) questionBox.select(); else if (!document.activeElement?.offsetParent) questionBox.focus(); // Stop hid with the focus
     }
   }
 

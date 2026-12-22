@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Notes, Ask: Stop and New chat leave the keyboard in the question box, not at the top of the page.
 - Notes, Ask: coming back to Ask keeps the question that failed, and a talk closed with New chat stays closed after a reload.
 - Notes, Ask: an answer opened from history is the one its menu saves, a follow-up is asked after it, and it keeps its menu after a reload. Opening one no longer writes over an answer being written.
 - Notes, Ask: the next questions under an answer are that answer's own. Late ones of the question before no longer join them.

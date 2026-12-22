@@ -464,6 +464,7 @@ function newChat() {
   clearAskAnswerFoot();
   $("chat-results").classList.add("hidden");
   $("ask-idle")?.classList.remove("hidden");
+  if (document.activeElement === $("new-chat-btn")) $("question").focus(); // it hides under the keyboard
   $("new-chat-btn").classList.add("hidden");
   $("ask-status").textContent = "";
   $("question").value = "";
