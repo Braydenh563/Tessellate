@@ -399,4 +399,5 @@
     if (!matches) reminderComposeSheetClose();
     openReminderCompose();
   });
+  setTimeout(() => ensureModule("reminderMonth"), 0);
 })();

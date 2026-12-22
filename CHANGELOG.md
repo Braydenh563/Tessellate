@@ -19,6 +19,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Notes: the sidebar's Most used names a note by its title line (checklist boxes showed), and a private note as "Private note".
 - Notes: binning, restoring or rewording a note redraws the cards linked to it; the old "Linked from" chip answered "No such note."
 - Notes: Earlier versions shows the current text once, under Now.
+- Reminders in a wide window: a month under the form marks the days that have one, and pressing a day shows them and adds for it.
+- Reminders: with five or fewer open, the last five done are listed under them.
+- Library, Files in a wide window: the file you point at is shown beside the list, with its first page, its words and where it is used.
+- Library, Bookmarks and Contents in a wide window: bookmarks run in two or three columns, and a long Contents puts its sections side by side.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
 - Settings on a phone: Expand all and Pop out sit on their own line above the jump row, which was painting over them, and Privacy's two links are a full finger high.

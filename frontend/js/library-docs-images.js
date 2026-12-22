@@ -489,7 +489,11 @@ function applyLibraryMediaView() {
   //: all of that or grows to a different height than its neighbours. The
   //: grid keeps one class and the CSS does the rest, so both sub-tabs keep
   //: rendering through the one builder.
-  if (grid) grid.classList.toggle("library-file-rows", libraryMediaKind === "files");
+  const files = libraryMediaKind === "files";
+  if (grid) grid.classList.toggle("library-file-rows", files);
+  //: The list leaves the room its preview pane takes from the first paint, so nothing moves when the pane arrives.
+  grid?.parentElement.classList.toggle("has-file-pane", files);
+  if (files) setTimeout(() => ensureModule("filePreview"), 0);
   //: **Hidden on Images, where it would do nothing.** Reported: "the one in
   //: the image subtab doesnt do anything", correct, and it never could. The
   //: toggle chooses between a file's rendered first page and its type glyph,

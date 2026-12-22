@@ -44,6 +44,64 @@
     } else render(`${target.slice(0, 7)}-01`, target);
   }
 
+  const dateFieldButton = (text, title, run, cls = "ghost small") => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = cls;
+    setLabel(b, text);
+    if (title) { b.title = title; b.setAttribute("aria-label", title); }
+    b.addEventListener("click", run);
+    return b;
+  };
+
+  //: **One month**: its head (earlier, the name, later) and its grid of days, for the field's panel and for the month
+  //: beside the Reminders list (reminder-month.js). `mark(button, key)` dresses a day; `onDay` and `onMonth` say what was pressed.
+  function dateFieldMonth(month, { focusKey = null, picked = "", min = "", max = "", onDay, onMonth, mark = null }) {
+    const today = dateFieldKey(new Date());
+    const first = new Date(`${month}T00:00:00`);
+    const count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const title = document.createElement("span");
+    title.className = "timeline-monthpop-title";
+    title.setAttribute("role", "status");
+    title.textContent = first.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    const step = (n) => dateFieldKey(new Date(first.getFullYear(), first.getMonth() + n, 1));
+    const head = document.createElement("div");
+    head.className = "timeline-monthpop-head";
+    head.append(
+      dateFieldButton("ph:caret-left", "Earlier month", () => onMonth(step(-1)), "ghost small icon-only"),
+      title,
+      dateFieldButton("ph:caret-right", "Later month", () => onMonth(step(1)), "ghost small icon-only"),
+    );
+    const grid = document.createElement("div");
+    grid.className = "timeline-monthpop-grid";
+    grid.setAttribute("role", "group");
+    grid.setAttribute("aria-label", title.textContent);
+    for (let i = 0; i < 7; i += 1) {
+      const name = document.createElement("span");
+      name.className = "timeline-monthpop-dow";
+      name.setAttribute("aria-hidden", "true");
+      name.textContent = new Date(2024, 0, 1 + i).toLocaleDateString(undefined, { weekday: "narrow" });
+      grid.appendChild(name);
+    }
+    for (let i = (first.getDay() + 6) % 7; i > 0; i -= 1) grid.appendChild(document.createElement("span"));
+    const ym = month.slice(0, 7);
+    const stop = focusKey?.startsWith(ym) ? focusKey : picked.startsWith(ym) ? picked : today.startsWith(ym) ? today : `${ym}-01`;
+    for (let n = 0; n < count; n += 1) {
+      const key = dateFieldShift(month, n);
+      const day = dateFieldButton(String(n + 1), "", () => onDay(key), "ghost small timeline-monthday");
+      day.dataset.key = key;
+      day.disabled = Boolean((min && key < min) || (max && key > max));
+      day.classList.toggle("is-today", key === today);
+      day.classList.toggle("is-in-strip", key === picked);
+      day.setAttribute("aria-pressed", key === picked ? "true" : "false");
+      day.setAttribute("aria-label", new Date(`${key}T00:00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
+      day.tabIndex = key === stop ? 0 : -1;
+      mark?.(day, key);
+      grid.appendChild(day);
+    }
+    return [head, grid];
+  }
+
   function dateFieldWire(input, opener, panel, label, isTime) {
     //: A `datetime-local` field (the meeting dialog's When, a reminder's due) is this same panel: the month grid, then the
     //: day's times. A day sets the date and keeps the time; a time sets the time and closes. Value stays `YYYY-MM-DDTHH:MM`.
@@ -57,15 +115,6 @@
       closeHelpPopovers();
       opener.focus();
     };
-    const button = (text, title, run, cls = "ghost small") => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = cls;
-      setLabel(b, text);
-      if (title) { b.title = title; b.setAttribute("aria-label", title); }
-      b.addEventListener("click", run);
-      return b;
-    };
     const pickDay = (key) => {
       input.value = stamp(key);
       input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -73,50 +122,16 @@
       render(`${key.slice(0, 7)}-01`, key);
     };
     const render = (month, focusKey) => {
-      const today = dateFieldKey(new Date());
-      const first = new Date(`${month}T00:00:00`);
-      const count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-      const title = document.createElement("span");
-      title.className = "timeline-monthpop-title";
-      title.setAttribute("role", "status");
-      title.textContent = first.toLocaleDateString(undefined, { month: "long", year: "numeric" });
-      const step = (n) => { const d = new Date(first.getFullYear(), first.getMonth() + n, 1); return dateFieldKey(d); };
-      const head = document.createElement("div");
-      head.className = "timeline-monthpop-head";
-      head.append(
-        button("ph:caret-left", "Earlier month", () => render(step(-1), null), "ghost small icon-only"),
-        title,
-        button("ph:caret-right", "Later month", () => render(step(1), null), "ghost small icon-only"),
-      );
-      const grid = document.createElement("div");
-      grid.className = "timeline-monthpop-grid";
-      grid.setAttribute("role", "group");
-      grid.setAttribute("aria-label", title.textContent);
-      for (let i = 0; i < 7; i += 1) {
-        const name = document.createElement("span");
-        name.className = "timeline-monthpop-dow";
-        name.setAttribute("aria-hidden", "true");
-        name.textContent = new Date(2024, 0, 1 + i).toLocaleDateString(undefined, { weekday: "narrow" });
-        grid.appendChild(name);
-      }
-      for (let i = (first.getDay() + 6) % 7; i > 0; i -= 1) grid.appendChild(document.createElement("span"));
-      const ym = month.slice(0, 7);
-      const picked = input.value.slice(0, 10);
-      const stop = focusKey?.startsWith(ym) ? focusKey : picked.startsWith(ym) ? picked : today.startsWith(ym) ? today : `${ym}-01`;
-      for (let n = 0; n < count; n += 1) {
-        const key = dateFieldShift(month, n);
-        const day = button(String(n + 1), "", () => (both ? pickDay(key) : commit(key)), "ghost small timeline-monthday");
-        day.dataset.key = key;
-        day.disabled = (input.min && key < input.min.slice(0, 10)) || (input.max && key > input.max.slice(0, 10));
-        day.classList.toggle("is-today", key === today);
-        day.classList.toggle("is-in-strip", key === picked);
-        day.setAttribute("aria-pressed", key === picked ? "true" : "false");
-        day.setAttribute("aria-label", new Date(`${key}T00:00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
-        day.tabIndex = key === stop ? 0 : -1;
-        grid.appendChild(day);
-      }
-      panel.replaceChildren(head, grid, ...(both ? [timeGrid()] : []), foot());
-      if (focusKey) grid.querySelector(`[data-key="${focusKey}"]`)?.focus({ preventScroll: true });
+      const parts = dateFieldMonth(month, {
+        focusKey,
+        picked: input.value.slice(0, 10),
+        min: input.min.slice(0, 10),
+        max: input.max.slice(0, 10),
+        onDay: (key) => (both ? pickDay(key) : commit(key)),
+        onMonth: (first) => render(first, null),
+      });
+      panel.replaceChildren(...parts, ...(both ? [timeGrid()] : []), foot());
+      if (focusKey) panel.querySelector(`[data-key="${focusKey}"]`)?.focus({ preventScroll: true });
     };
     const timeGrid = () => {
       const grid = document.createElement("div");
@@ -129,7 +144,7 @@
       const picked = input.value.slice(both ? 11 : 0, both ? 16 : 5);
       for (let minutes = 0; minutes < 1440; minutes += 15) {
         const value = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-        const b = button(dateFieldFace(value, true), "", () => commit(both ? stamp(input.value.slice(0, 10), value) : value), "ghost small timeline-monthday dt-time");
+        const b = dateFieldButton(dateFieldFace(value, true), "", () => commit(both ? stamp(input.value.slice(0, 10), value) : value), "ghost small timeline-monthday dt-time");
         b.dataset.key = value;
         b.classList.toggle("is-in-strip", value === picked);
         b.setAttribute("aria-pressed", value === picked ? "true" : "false");
@@ -164,8 +179,8 @@
       row.className = "timeline-monthpop-head";
       const now = new Date();
       row.append(
-        button(isTime || both ? "Now" : "Today", "", () => commit(both ? stamp(dateFieldKey(now), hhmm(now)) : isTime ? hhmm(now) : dateFieldKey(now))),
-        button("Clear", "", () => commit("")),
+        dateFieldButton(isTime || both ? "Now" : "Today", "", () => commit(both ? stamp(dateFieldKey(now), hhmm(now)) : isTime ? hhmm(now) : dateFieldKey(now))),
+        dateFieldButton("Clear", "", () => commit("")),
       );
       const wrap = document.createElement("div");
       wrap.append(typed, status, row);
@@ -188,4 +203,6 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { dateFieldWire });
+  //: The month beside the Reminders list is the same grid with the same keys, and no shared name of its own.
+  Object.assign(dateFieldWire, { month: dateFieldMonth, keydown: dateFieldKeydown, key: dateFieldKey });
 })();

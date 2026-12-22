@@ -505,6 +505,7 @@ def list_reminders(
     only_done: bool = Query(default=False, description="Only the ticked-off ones (the Done section pages on this)"),
     due_within_days: int | None = Query(default=None, ge=0, le=3650, description="Only reminders due within this many days (overdue ones included)"),
     q: str | None = Query(default=None, max_length=200, description="Only reminders whose words, details, place or people hold every word"),
+    newest: bool = Query(default=False, description="The last ticked off first, instead of the soonest due first"),
     session: Session = Depends(get_session),
 ) -> list[dict]:
     """A page of reminders, soonest first; the frontend groups them.
@@ -524,7 +525,7 @@ def list_reminders(
     due_before = utcnow().replace(tzinfo=None) + timedelta(days=due_within_days) if due_within_days is not None else None
     rows, total = reminder_repo.page(
         session, limit=limit, offset=offset, entry_id=entry_id, document_id=document_id,
-        include_done=include_done, only_done=only_done, due_before=due_before, q=q,
+        include_done=include_done, only_done=only_done, due_before=due_before, q=q, newest=newest,
     )
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)

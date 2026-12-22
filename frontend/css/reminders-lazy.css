@@ -14,15 +14,20 @@
     justify-content: center;
     gap: var(--space-4);
   }
-  #tab-reminders > .reminders-card {
+  #tab-reminders .reminders-card {
     align-self: start;
     margin: 0;
   }
-  #reminder-compose {
+  /* The add form, and the month under it. */
+  .reminders-rail {
     position: sticky;
     top: 0;
-    /* The tab's height less the bars round it; past that the form scrolls in
-       its own rail and the list stays where it was. */
+    display: grid;
+    align-content: start;
+    align-self: start;
+    gap: var(--space-4);
+    /* The tab's height less the bars round it; past that the rail scrolls
+       and the list stays where it was. */
     max-height: calc(100dvh - 7rem);
     overflow-y: auto;
   }
@@ -35,7 +40,7 @@
 /* Below 1100 the list is the page and the form is the sheet "New reminder"
    opens (`openReminderCompose`, wiring.js). */
 @media (max-width: 1099.98px) {
-  #tab-reminders > #reminder-compose {
+  #tab-reminders > .reminders-rail {
     display: none;
   }
   .reminder-form-word {
@@ -205,6 +210,55 @@
 }
 .reminder-event-fields.hidden {
   display: none;
+}
+
+/* --- the month under the add form -------------------------------------------
+   date-field.js draws the grid; a day with an open reminder has its dot, in
+   the warning colour when one is late, and the day pressed is listed under it. */
+#reminder-month:not(.hidden) {
+  display: grid;
+  gap: var(--space-3);
+}
+.timeline-monthday.is-late::after {
+  background: var(--warn);
+}
+.reminder-day {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--divider);
+}
+.reminder-day > h3,
+.reminder-day > p {
+  margin: 0;
+}
+.reminder-day > h3 {
+  font-size: var(--text-md);
+}
+.reminder-day-row.ghost.small {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  justify-self: stretch;
+  gap: var(--space-2);
+  align-items: baseline;
+  padding-inline: 0;
+  color: var(--ink);
+  text-align: start;
+}
+.reminder-day-add.ghost.small {
+  padding-inline-start: 0;
+}
+.reminder-day-row > .reminder-day-time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.reminder-day-row.is-late > .reminder-day-time {
+  color: var(--warn);
+}
+.reminder-day-row > .reminder-day-words {
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 /* --- the list: rows on one ground, a hairline between them -----------------

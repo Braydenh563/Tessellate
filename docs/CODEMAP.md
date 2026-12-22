@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10680, frontend ids 3131, CSS sections 549, backend routes 908, backend modules 17341, test files 5243, tests 34481, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10702, frontend ids 3132, CSS sections 550, backend routes 908, backend modules 17341, test files 5246, tests 34490, plan headings 683, app scripts 44, boot scripts 59, script files 688.
 
-## Frontend functions (10680)
+## Frontend functions (10702)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -114,15 +114,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `charactersLost` | frontend/js/lazy-entries.js:439 |
 | `emblemHead` | frontend/js/lazy-entries.js:447 |
 | `installCharacterStandIns` | frontend/js/lazy-entries.js:476 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:637 |
-| `lazyFiles` | frontend/js/lazy-entries.js:656 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:641 |
+| `lazyFiles` | frontend/js/lazy-entries.js:660 |
 | `lazyLoadFailed` | frontend/js/lazy-entries.js:509 |
 | `loadCharactersIdle` | frontend/js/lazy-entries.js:470 |
 | `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:497 |
 | `onDomReady` | frontend/js/lazy-entries.js:521 |
 | `plainHead` | frontend/js/lazy-entries.js:453 |
 | `runCharacterJob` | frontend/js/lazy-entries.js:461 |
-| `screensaverArm` | frontend/js/lazy-entries.js:618 |
+| `screensaverArm` | frontend/js/lazy-entries.js:622 |
 | `warmOnFirst` | frontend/js/lazy-entries.js:536 |
 | `warmOnLabel` | frontend/js/lazy-entries.js:563 |
 
@@ -640,42 +640,42 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `armMinuteTick` | frontend/js/shell-reminders.js:41 |
 | `clipText` | frontend/js/shell-reminders.js:875 |
-| `curtainShell` | frontend/js/shell-reminders.js:1678 |
-| `defaultDueValue` | frontend/js/shell-reminders.js:1587 |
+| `curtainShell` | frontend/js/shell-reminders.js:1681 |
+| `defaultDueValue` | frontend/js/shell-reminders.js:1590 |
 | `edgeFadeRead` | frontend/js/shell-reminders.js:438 |
 | `edgeFadeWire` | frontend/js/shell-reminders.js:475 |
 | `glideStrip` | frontend/js/shell-reminders.js:342 |
-| `liftLockScreen` | frontend/js/shell-reminders.js:1702 |
-| `loadReminders` | frontend/js/shell-reminders.js:971 |
+| `liftLockScreen` | frontend/js/shell-reminders.js:1705 |
+| `loadReminders` | frontend/js/shell-reminders.js:973 |
 | `markScrollEdge` | frontend/js/shell-reminders.js:547 |
 | `markTabBarRecede` | frontend/js/shell-reminders.js:626 |
 | `notePreviewText` | frontend/js/shell-reminders.js:911 |
-| `nudgeDue` | frontend/js/shell-reminders.js:1518 |
+| `nudgeDue` | frontend/js/shell-reminders.js:1521 |
 | `onScrollEdge` | frontend/js/shell-reminders.js:662 |
-| `openCalendarPage` | frontend/js/shell-reminders.js:1344 |
-| `presetDate` | frontend/js/shell-reminders.js:1406 |
+| `openCalendarPage` | frontend/js/shell-reminders.js:1347 |
+| `presetDate` | frontend/js/shell-reminders.js:1409 |
 | `previewBlocks` | frontend/js/shell-reminders.js:902 |
-| `refreshMediaSession` | frontend/js/shell-reminders.js:1642 |
-| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1539 |
-| `relativeWhen` | frontend/js/shell-reminders.js:1386 |
-| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1527 |
-| `reminderDueText` | frontend/js/shell-reminders.js:1381 |
-| `reminderFocusBack` | frontend/js/shell-reminders.js:1092 |
-| `reminderFocusHeld` | frontend/js/shell-reminders.js:1084 |
-| `reminderItem` | frontend/js/shell-reminders.js:1182 |
-| `reminderMadeUndo` | frontend/js/shell-reminders.js:1565 |
-| `reminderPutUndoably` | frontend/js/shell-reminders.js:1551 |
-| `reminderTarget` | frontend/js/shell-reminders.js:1361 |
+| `refreshMediaSession` | frontend/js/shell-reminders.js:1645 |
+| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1542 |
+| `relativeWhen` | frontend/js/shell-reminders.js:1389 |
+| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1530 |
+| `reminderDueText` | frontend/js/shell-reminders.js:1384 |
+| `reminderFocusBack` | frontend/js/shell-reminders.js:1095 |
+| `reminderFocusHeld` | frontend/js/shell-reminders.js:1087 |
+| `reminderItem` | frontend/js/shell-reminders.js:1185 |
+| `reminderMadeUndo` | frontend/js/shell-reminders.js:1568 |
+| `reminderPutUndoably` | frontend/js/shell-reminders.js:1554 |
+| `reminderTarget` | frontend/js/shell-reminders.js:1364 |
 | `revealActiveTab` | frontend/js/shell-reminders.js:303 |
 | `safeMdSlice` | frontend/js/shell-reminders.js:789 |
-| `setDue` | frontend/js/shell-reminders.js:1455 |
+| `setDue` | frontend/js/shell-reminders.js:1458 |
 | `startClockTicker` | frontend/js/shell-reminders.js:77 |
 | `startMinuteTicker` | frontend/js/shell-reminders.js:60 |
 | `stopClockTicker` | frontend/js/shell-reminders.js:81 |
 | `stripFrontmatter` | frontend/js/shell-reminders.js:885 |
-| `syncDueFromParts` | frontend/js/shell-reminders.js:1469 |
+| `syncDueFromParts` | frontend/js/shell-reminders.js:1472 |
 | `syncEdgeFade` | frontend/js/shell-reminders.js:447 |
-| `syncPartsFromDue` | frontend/js/shell-reminders.js:1461 |
+| `syncPartsFromDue` | frontend/js/shell-reminders.js:1464 |
 | `syncScrollEdges` | frontend/js/shell-reminders.js:728 |
 | `syncTabOverflowFade` | frontend/js/shell-reminders.js:281 |
 | `tabBarMode` | frontend/js/shell-reminders.js:244 |
@@ -684,9 +684,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tabContentWidth` | frontend/js/shell-reminders.js:221 |
 | `tabRowSpace` | frontend/js/shell-reminders.js:154 |
 | `tickClocks` | frontend/js/shell-reminders.js:12 |
-| `toLocalInputValue` | frontend/js/shell-reminders.js:1399 |
-| `updateDueReadout` | frontend/js/shell-reminders.js:1481 |
-| `updateReminderBadge` | frontend/js/shell-reminders.js:1146 |
+| `toLocalInputValue` | frontend/js/shell-reminders.js:1402 |
+| `updateDueReadout` | frontend/js/shell-reminders.js:1484 |
+| `updateReminderBadge` | frontend/js/shell-reminders.js:1149 |
 | `wikiLinkLabel` | frontend/js/shell-reminders.js:836 |
 | `wikiLinkShown` | frontend/js/shell-reminders.js:862 |
 | `wikiLinkTarget` | frontend/js/shell-reminders.js:853 |
@@ -2842,19 +2842,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `clearAskAnswerFoot` | frontend/js/capture-ask-more.js:489 |
+| `clearAskAnswerFoot` | frontend/js/capture-ask-more.js:490 |
 | `clearCaptureTagSuggestions` | frontend/js/capture-ask-more.js:187 |
-| `copyAnswer` | frontend/js/capture-ask-more.js:537 |
+| `copyAnswer` | frontend/js/capture-ask-more.js:538 |
 | `createDocumentNamed` | frontend/js/capture-ask-more.js:19 |
-| `evidenceSwitchReset` | frontend/js/capture-ask-more.js:473 |
-| `flashCategory` | frontend/js/capture-ask-more.js:461 |
+| `evidenceSwitchReset` | frontend/js/capture-ask-more.js:474 |
+| `flashCategory` | frontend/js/capture-ask-more.js:462 |
 | `flashEntry` | frontend/js/capture-ask-more.js:298 |
 | `flashReminder` | frontend/js/capture-ask-more.js:399 |
 | `focusCaptureBox` | frontend/js/capture-ask-more.js:153 |
-| `loadAskHistoryBadge` | frontend/js/capture-ask-more.js:559 |
+| `loadAskHistoryBadge` | frontend/js/capture-ask-more.js:560 |
 | `loadCaptureDocuments` | frontend/js/capture-ask-more.js:7 |
-| `loadSuggestions` | frontend/js/capture-ask-more.js:541 |
-| `newChat` | frontend/js/capture-ask-more.js:513 |
+| `loadSuggestions` | frontend/js/capture-ask-more.js:542 |
+| `newChat` | frontend/js/capture-ask-more.js:514 |
 | `noteTemplateForUse` | frontend/js/capture-ask-more.js:115 |
 | `openDocumentFromNote` | frontend/js/capture-ask-more.js:138 |
 | `openNoteAtPassage` | frontend/js/capture-ask-more.js:394 |
@@ -2863,10 +2863,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderCaptureTagSuggestions` | frontend/js/capture-ask-more.js:198 |
 | `resetCaptureForm` | frontend/js/capture-ask-more.js:161 |
 | `resolveNotePage` | frontend/js/capture-ask-more.js:290 |
-| `retryAnswer` | frontend/js/capture-ask-more.js:533 |
+| `retryAnswer` | frontend/js/capture-ask-more.js:534 |
 | `scheduleCaptureTagSuggestions` | frontend/js/capture-ask-more.js:224 |
 | `scrollEditingEntryIntoView` | frontend/js/capture-ask-more.js:251 |
-| `stopAnswer` | frontend/js/capture-ask-more.js:509 |
+| `stopAnswer` | frontend/js/capture-ask-more.js:510 |
 
 ### frontend/js/capture-card-more.js (13)
 
@@ -3663,14 +3663,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `renderOrphanNotesWidget` | frontend/js/dash-orphans.js:4 |
 
-### frontend/js/date-field.js (4)
+### frontend/js/date-field.js (6)
 
 | Name | File:line |
 |---|---|
+| `dateFieldButton` | frontend/js/date-field.js:47 |
 | `dateFieldKey` | frontend/js/date-field.js:11 |
 | `dateFieldKeydown` | frontend/js/date-field.js:16 |
+| `dateFieldMonth` | frontend/js/date-field.js:59 |
 | `dateFieldShift` | frontend/js/date-field.js:12 |
-| `dateFieldWire` | frontend/js/date-field.js:47 |
+| `dateFieldWire` | frontend/js/date-field.js:105 |
 
 ### frontend/js/desk-companion.js (41)
 
@@ -6528,6 +6530,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `fileDropVeil` | frontend/js/file-drop.js:34 |
 | `showLibraryMedia` | frontend/js/file-drop.js:133 |
 
+### frontend/js/file-preview.js (11)
+
+| Name | File:line |
+|---|---|
+| `act` | frontend/js/file-preview.js:22 |
+| `drawn` | frontend/js/file-preview.js:111 |
+| `headOf` | frontend/js/file-preview.js:42 |
+| `line` | frontend/js/file-preview.js:40 |
+| `pageOf` | frontend/js/file-preview.js:60 |
+| `part` | frontend/js/file-preview.js:32 |
+| `point` | frontend/js/file-preview.js:118 |
+| `refOf` | frontend/js/file-preview.js:19 |
+| `rowOf` | frontend/js/file-preview.js:20 |
+| `show` | frontend/js/file-preview.js:94 |
+| `wordsOf` | frontend/js/file-preview.js:73 |
+
 ### frontend/js/first-run.js (14)
 
 | Name | File:line |
@@ -7777,18 +7795,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `applyLibraryMediaView` | frontend/js/library-docs-images.js:480 |
-| `bookmarkAddress` | frontend/js/library-docs-images.js:679 |
-| `fileMetaLine` | frontend/js/library-docs-images.js:663 |
-| `focusLibraryFile` | frontend/js/library-docs-images.js:610 |
+| `bookmarkAddress` | frontend/js/library-docs-images.js:683 |
+| `fileMetaLine` | frontend/js/library-docs-images.js:667 |
+| `focusLibraryFile` | frontend/js/library-docs-images.js:614 |
 | `isImageUrl` | frontend/js/library-docs-images.js:442 |
 | `libraryImagesFingerprint` | frontend/js/library-docs-images.js:385 |
-| `mediaFileIcon` | frontend/js/library-docs-images.js:624 |
-| `mediaFileKind` | frontend/js/library-docs-images.js:703 |
-| `metaLine` | frontend/js/library-docs-images.js:646 |
-| `ocrIsPdf` | frontend/js/library-docs-images.js:771 |
+| `mediaFileIcon` | frontend/js/library-docs-images.js:628 |
+| `mediaFileKind` | frontend/js/library-docs-images.js:707 |
+| `metaLine` | frontend/js/library-docs-images.js:650 |
+| `ocrIsPdf` | frontend/js/library-docs-images.js:775 |
 | `renderLibraryDocuments` | frontend/js/library-docs-images.js:190 |
-| `setLibraryMediaKind` | frontend/js/library-docs-images.js:550 |
-| `setLibraryMediaView` | frontend/js/library-docs-images.js:510 |
+| `setLibraryMediaKind` | frontend/js/library-docs-images.js:554 |
+| `setLibraryMediaView` | frontend/js/library-docs-images.js:514 |
 | `startLibraryImagesPoll` | frontend/js/library-docs-images.js:415 |
 | `stopLibraryImagesPoll` | frontend/js/library-docs-images.js:428 |
 | `syncLibraryDocsSelectbar` | frontend/js/library-docs-images.js:297 |
@@ -9422,6 +9440,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `reminderEditForm` | frontend/js/reminder-edit.js:42 |
 | `snoozeReminderTo` | frontend/js/reminder-edit.js:189 |
 | `usualTimes` | frontend/js/reminder-edit.js:351 |
+
+### frontend/js/reminder-month.js (9)
+
+| Name | File:line |
+|---|---|
+| `addFor` | frontend/js/reminder-month.js:60 |
+| `byDay` | frontend/js/reminder-month.js:17 |
+| `dayName` | frontend/js/reminder-month.js:14 |
+| `dayPanel` | frontend/js/reminder-month.js:67 |
+| `dayRow` | frontend/js/reminder-month.js:35 |
+| `draw` | frontend/js/reminder-month.js:95 |
+| `heldFocus` | frontend/js/reminder-month.js:87 |
+| `openRows` | frontend/js/reminder-month.js:15 |
+| `quietWords` | frontend/js/reminder-month.js:27 |
 
 ### frontend/js/reminder-notify.js (14)
 
@@ -14043,7 +14075,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `storable` | frontend/sw.js:65 |
 | `takeShare` | frontend/sw.js:130 |
 
-## Frontend ids (3131)
+## Frontend ids (3132)
 
 Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted by id.
 
@@ -14341,33 +14373,33 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `binned-overlay` | frontend/index.html:2380 |
 | `binned-purge` | frontend/index.html:2394 |
 | `binned-restore` | frontend/index.html:2393 |
-| `bookmark-add` | frontend/surfaces/library.html:2713 |
-| `bookmark-empty` | frontend/surfaces/library.html:2740 |
-| `bookmark-export` | frontend/surfaces/library.html:2708 |
-| `bookmark-folder-bar` | frontend/surfaces/library.html:2738 |
-| `bookmark-form` | frontend/surfaces/library.html:2722 |
-| `bookmark-form-done` | frontend/surfaces/library.html:2735 |
-| `bookmark-group-chips` | frontend/surfaces/library.html:2737 |
-| `bookmark-group-input` | frontend/surfaces/library.html:2727 |
-| `bookmark-group-manage` | frontend/surfaces/library.html:2704 |
-| `bookmark-group-new` | frontend/surfaces/library.html:2702 |
-| `bookmark-group-options` | frontend/surfaces/library.html:2729 |
-| `bookmark-help` | frontend/surfaces/library.html:2692 |
-| `bookmark-help-toggle` | frontend/surfaces/library.html:2664 |
-| `bookmark-import` | frontend/surfaces/library.html:2706 |
-| `bookmark-import-file` | frontend/surfaces/library.html:2710 |
-| `bookmark-list` | frontend/surfaces/library.html:2739 |
-| `bookmark-more-menu` | frontend/surfaces/library.html:2695 |
-| `bookmark-no-match` | frontend/surfaces/library.html:2746 |
-| `bookmark-no-match-clear` | frontend/surfaces/library.html:2750 |
-| `bookmark-no-match-text` | frontend/surfaces/library.html:2749 |
-| `bookmark-note-input` | frontend/surfaces/library.html:2732 |
-| `bookmark-search` | frontend/surfaces/library.html:2671 |
-| `bookmark-sort` | frontend/surfaces/library.html:2679 |
-| `bookmark-tags-input` | frontend/surfaces/library.html:2730 |
-| `bookmark-title-input` | frontend/surfaces/library.html:2725 |
-| `bookmark-url-input` | frontend/surfaces/library.html:2723 |
-| `bookmark-view` | frontend/surfaces/library.html:2686 |
+| `bookmark-add` | frontend/surfaces/library.html:2714 |
+| `bookmark-empty` | frontend/surfaces/library.html:2741 |
+| `bookmark-export` | frontend/surfaces/library.html:2709 |
+| `bookmark-folder-bar` | frontend/surfaces/library.html:2739 |
+| `bookmark-form` | frontend/surfaces/library.html:2723 |
+| `bookmark-form-done` | frontend/surfaces/library.html:2736 |
+| `bookmark-group-chips` | frontend/surfaces/library.html:2738 |
+| `bookmark-group-input` | frontend/surfaces/library.html:2728 |
+| `bookmark-group-manage` | frontend/surfaces/library.html:2705 |
+| `bookmark-group-new` | frontend/surfaces/library.html:2703 |
+| `bookmark-group-options` | frontend/surfaces/library.html:2730 |
+| `bookmark-help` | frontend/surfaces/library.html:2693 |
+| `bookmark-help-toggle` | frontend/surfaces/library.html:2665 |
+| `bookmark-import` | frontend/surfaces/library.html:2707 |
+| `bookmark-import-file` | frontend/surfaces/library.html:2711 |
+| `bookmark-list` | frontend/surfaces/library.html:2740 |
+| `bookmark-more-menu` | frontend/surfaces/library.html:2696 |
+| `bookmark-no-match` | frontend/surfaces/library.html:2747 |
+| `bookmark-no-match-clear` | frontend/surfaces/library.html:2751 |
+| `bookmark-no-match-text` | frontend/surfaces/library.html:2750 |
+| `bookmark-note-input` | frontend/surfaces/library.html:2733 |
+| `bookmark-search` | frontend/surfaces/library.html:2672 |
+| `bookmark-sort` | frontend/surfaces/library.html:2680 |
+| `bookmark-tags-input` | frontend/surfaces/library.html:2731 |
+| `bookmark-title-input` | frontend/surfaces/library.html:2726 |
+| `bookmark-url-input` | frontend/surfaces/library.html:2724 |
+| `bookmark-view` | frontend/surfaces/library.html:2687 |
 | `boot-splash` | frontend/index.html:78 |
 | `boot-splash-progress-fill` | frontend/index.html:92 |
 | `border-style-seg` | frontend/surfaces/settings.html:2363 |
@@ -14522,23 +14554,23 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `connections-status` | frontend/index.html:2363 |
 | `connections-subject` | frontend/index.html:2362 |
 | `connections-title` | frontend/index.html:2354 |
-| `contacts-help` | frontend/surfaces/library.html:2785 |
-| `contacts-list` | frontend/surfaces/library.html:2792 |
-| `contacts-new` | frontend/surfaces/library.html:2788 |
-| `contacts-search` | frontend/surfaces/library.html:2780 |
-| `contents-collapse` | frontend/surfaces/library.html:2886 |
-| `contents-empty` | frontend/surfaces/library.html:2899 |
-| `contents-expand` | frontend/surfaces/library.html:2884 |
-| `contents-filter` | frontend/surfaces/library.html:2857 |
-| `contents-group` | frontend/surfaces/library.html:2865 |
-| `contents-help` | frontend/surfaces/library.html:2849 |
-| `contents-hint` | frontend/surfaces/library.html:2896 |
-| `contents-intro` | frontend/surfaces/library.html:2892 |
-| `contents-more` | frontend/surfaces/library.html:2881 |
-| `contents-no-match` | frontend/surfaces/library.html:2898 |
-| `contents-outline` | frontend/surfaces/library.html:2897 |
-| `contents-refresh` | frontend/surfaces/library.html:2875 |
-| `contents-summary` | frontend/surfaces/library.html:2895 |
+| `contacts-help` | frontend/surfaces/library.html:2786 |
+| `contacts-list` | frontend/surfaces/library.html:2793 |
+| `contacts-new` | frontend/surfaces/library.html:2789 |
+| `contacts-search` | frontend/surfaces/library.html:2781 |
+| `contents-collapse` | frontend/surfaces/library.html:2887 |
+| `contents-empty` | frontend/surfaces/library.html:2900 |
+| `contents-expand` | frontend/surfaces/library.html:2885 |
+| `contents-filter` | frontend/surfaces/library.html:2858 |
+| `contents-group` | frontend/surfaces/library.html:2866 |
+| `contents-help` | frontend/surfaces/library.html:2850 |
+| `contents-hint` | frontend/surfaces/library.html:2897 |
+| `contents-intro` | frontend/surfaces/library.html:2893 |
+| `contents-more` | frontend/surfaces/library.html:2882 |
+| `contents-no-match` | frontend/surfaces/library.html:2899 |
+| `contents-outline` | frontend/surfaces/library.html:2898 |
+| `contents-refresh` | frontend/surfaces/library.html:2876 |
+| `contents-summary` | frontend/surfaces/library.html:2896 |
 | `contrast-toggle` | frontend/surfaces/settings.html:2524 |
 | `conv-browse-all` | frontend/surfaces/chat.html:51 |
 | `conv-empty` | frontend/surfaces/chat.html:49 |
@@ -15421,20 +15453,20 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `library-grid` | frontend/surfaces/library.html:135 |
 | `library-help` | frontend/surfaces/library.html:84 |
 | `library-help-toggle` | frontend/surfaces/library.html:42 |
-| `library-images-empty` | frontend/surfaces/library.html:2641 |
-| `library-images-grid` | frontend/surfaces/library.html:2640 |
+| `library-images-empty` | frontend/surfaces/library.html:2642 |
+| `library-images-grid` | frontend/surfaces/library.html:2641 |
 | `library-images-help` | frontend/surfaces/library.html:2532 |
 | `library-images-intro` | frontend/surfaces/library.html:2622 |
-| `library-images-no-match` | frontend/surfaces/library.html:2647 |
+| `library-images-no-match` | frontend/surfaces/library.html:2648 |
 | `library-images-refresh` | frontend/surfaces/library.html:2609 |
 | `library-images-search` | frontend/surfaces/library.html:2546 |
 | `library-images-upload` | frontend/surfaces/library.html:2619 |
 | `library-images-upload-input` | frontend/surfaces/library.html:2608 |
-| `library-media-bulk-delete` | frontend/surfaces/library.html:2636 |
-| `library-media-clear-selection` | frontend/surfaces/library.html:2637 |
-| `library-media-empty-body` | frontend/surfaces/library.html:2644 |
-| `library-media-empty-icon` | frontend/surfaces/library.html:2642 |
-| `library-media-empty-title` | frontend/surfaces/library.html:2643 |
+| `library-media-bulk-delete` | frontend/surfaces/library.html:2637 |
+| `library-media-clear-selection` | frontend/surfaces/library.html:2638 |
+| `library-media-empty-body` | frontend/surfaces/library.html:2645 |
+| `library-media-empty-icon` | frontend/surfaces/library.html:2643 |
+| `library-media-empty-title` | frontend/surfaces/library.html:2644 |
 | `library-media-marks` | frontend/surfaces/library.html:2574 |
 | `library-media-more-menu` | frontend/surfaces/library.html:2615 |
 | `library-media-origin-btn` | frontend/surfaces/library.html:2559 |
@@ -15442,8 +15474,8 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `library-media-origin-menu` | frontend/surfaces/library.html:2558 |
 | `library-media-origins` | frontend/surfaces/library.html:2561 |
 | `library-media-read` | frontend/surfaces/library.html:2567 |
-| `library-media-selectbar` | frontend/surfaces/library.html:2631 |
-| `library-media-selected-count` | frontend/surfaces/library.html:2633 |
+| `library-media-selectbar` | frontend/surfaces/library.html:2632 |
+| `library-media-selected-count` | frontend/surfaces/library.html:2634 |
 | `library-media-sort` | frontend/surfaces/library.html:2584 |
 | `library-media-title` | frontend/surfaces/library.html:2531 |
 | `library-media-view-preview` | frontend/surfaces/library.html:2601 |
@@ -15477,13 +15509,13 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `library-subtabs` | frontend/surfaces/library.html:2 |
 | `library-truncated` | frontend/surfaces/library.html:136 |
 | `library-view` | frontend/surfaces/library.html:75 |
-| `library-view-contacts` | frontend/surfaces/library.html:2768 |
-| `library-view-contents` | frontend/surfaces/library.html:2836 |
+| `library-view-contacts` | frontend/surfaces/library.html:2769 |
+| `library-view-contents` | frontend/surfaces/library.html:2837 |
 | `library-view-docs` | frontend/surfaces/library.html:166 |
 | `library-view-documents` | frontend/surfaces/library.html:36 |
-| `library-view-links` | frontend/surfaces/library.html:2655 |
+| `library-view-links` | frontend/surfaces/library.html:2656 |
 | `library-view-media` | frontend/surfaces/library.html:2522 |
-| `library-view-recordings` | frontend/surfaces/library.html:2796 |
+| `library-view-recordings` | frontend/surfaces/library.html:2797 |
 | `library-view-skills` | frontend/surfaces/library.html:308 |
 | `library-view-whiteboard` | frontend/surfaces/library.html:389 |
 | `link-suggest-btn` | frontend/surfaces/graph.html:701 |
@@ -15746,7 +15778,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `notif-mute-toggle` | frontend/index.html:219 |
 | `notif-panel` | frontend/index.html:202 |
 | `notif-unread` | frontend/index.html:216 |
-| `notif-x` | frontend/surfaces/reminders.html:178 |
+| `notif-x` | frontend/surfaces/reminders.html:182 |
 | `notifications-help` | frontend/surfaces/settings.html:3681 |
 | `obj-tray` | frontend/index.html:1822 |
 | `ocr-boxes` | frontend/surfaces/ocr.html:194 |
@@ -16067,14 +16099,14 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `recording-dock-stop` | frontend/index.html:1628 |
 | `recording-dock-time` | frontend/index.html:1620 |
 | `recording-dock-title` | frontend/index.html:1616 |
-| `recordings-captions` | frontend/surfaces/library.html:2814 |
-| `recordings-help` | frontend/surfaces/library.html:2817 |
-| `recordings-import` | frontend/surfaces/library.html:2824 |
-| `recordings-import-file` | frontend/surfaces/library.html:2816 |
-| `recordings-list` | frontend/surfaces/library.html:2832 |
-| `recordings-more-menu` | frontend/surfaces/library.html:2821 |
-| `recordings-record` | frontend/surfaces/library.html:2827 |
-| `recordings-search` | frontend/surfaces/library.html:2808 |
+| `recordings-captions` | frontend/surfaces/library.html:2815 |
+| `recordings-help` | frontend/surfaces/library.html:2818 |
+| `recordings-import` | frontend/surfaces/library.html:2825 |
+| `recordings-import-file` | frontend/surfaces/library.html:2817 |
+| `recordings-list` | frontend/surfaces/library.html:2833 |
+| `recordings-more-menu` | frontend/surfaces/library.html:2822 |
+| `recordings-record` | frontend/surfaces/library.html:2828 |
+| `recordings-search` | frontend/surfaces/library.html:2809 |
 | `recovery-key-copy` | frontend/index.html:536 |
 | `recovery-key-dialog` | frontend/index.html:493 |
 | `recovery-key-dialog-help` | frontend/index.html:508 |
@@ -16097,53 +16129,54 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `reindex-stale` | frontend/surfaces/settings.html:847 |
 | `reindex-start` | frontend/surfaces/settings.html:853 |
 | `rekey-help` | frontend/surfaces/settings.html:5611 |
-| `reminder-add` | frontend/surfaces/reminders.html:103 |
-| `reminder-clear-done` | frontend/surfaces/reminders.html:137 |
-| `reminder-clock` | frontend/surfaces/reminders.html:6 |
-| `reminder-compose` | frontend/surfaces/reminders.html:3 |
-| `reminder-date` | frontend/surfaces/reminders.html:49 |
-| `reminder-description` | frontend/surfaces/reminders.html:95 |
-| `reminder-due` | frontend/surfaces/reminders.html:51 |
-| `reminder-due-day-down` | frontend/surfaces/reminders.html:55 |
-| `reminder-due-day-up` | frontend/surfaces/reminders.html:58 |
-| `reminder-due-nudge-down` | frontend/surfaces/reminders.html:62 |
-| `reminder-due-nudge-up` | frontend/surfaces/reminders.html:65 |
-| `reminder-due-readout` | frontend/surfaces/reminders.html:69 |
-| `reminder-due-row` | frontend/surfaces/reminders.html:29 |
-| `reminder-end-date` | frontend/surfaces/reminders.html:99 |
-| `reminder-end-time` | frontend/surfaces/reminders.html:101 |
-| `reminder-event-fields` | frontend/surfaces/reminders.html:97 |
-| `reminder-filter` | frontend/surfaces/reminders.html:185 |
-| `reminder-form-error` | frontend/surfaces/reminders.html:105 |
-| `reminder-groups` | frontend/surfaces/reminders.html:190 |
-| `reminder-importance` | frontend/surfaces/reminders.html:85 |
-| `reminder-is-event` | frontend/surfaces/reminders.html:96 |
-| `reminder-list-card` | frontend/surfaces/reminders.html:110 |
-| `reminder-location` | frontend/surfaces/reminders.html:91 |
-| `reminder-magic` | frontend/surfaces/reminders.html:14 |
-| `reminder-magic-add` | frontend/surfaces/reminders.html:16 |
-| `reminder-magic-row` | frontend/surfaces/reminders.html:13 |
-| `reminder-magic-status` | frontend/surfaces/reminders.html:18 |
-| `reminder-more` | frontend/surfaces/reminders.html:21 |
-| `reminder-people` | frontend/surfaces/reminders.html:93 |
-| `reminder-presets` | frontend/surfaces/reminders.html:33 |
-| `reminder-presets-menu` | frontend/surfaces/reminders.html:31 |
-| `reminder-priority` | frontend/surfaces/reminders.html:79 |
-| `reminder-recurring` | frontend/surfaces/reminders.html:72 |
-| `reminder-search` | frontend/surfaces/reminders.html:127 |
-| `reminder-text` | frontend/surfaces/reminders.html:25 |
-| `reminder-time` | frontend/surfaces/reminders.html:50 |
-| `reminder-view-calendar` | frontend/surfaces/reminders.html:133 |
-| `reminder-when-label` | frontend/surfaces/reminders.html:30 |
-| `reminders-empty` | frontend/surfaces/reminders.html:191 |
-| `reminders-export-ics` | frontend/surfaces/reminders.html:148 |
-| `reminders-help` | frontend/surfaces/reminders.html:139 |
-| `reminders-help-toggle` | frontend/surfaces/reminders.html:120 |
-| `reminders-import-ics` | frontend/surfaces/reminders.html:153 |
-| `reminders-import-ics-file` | frontend/surfaces/reminders.html:156 |
-| `reminders-more-menu` | frontend/surfaces/reminders.html:142 |
-| `reminders-new` | frontend/surfaces/reminders.html:162 |
-| `reminders-notif-help` | frontend/surfaces/reminders.html:180 |
+| `reminder-add` | frontend/surfaces/reminders.html:104 |
+| `reminder-clear-done` | frontend/surfaces/reminders.html:141 |
+| `reminder-clock` | frontend/surfaces/reminders.html:7 |
+| `reminder-compose` | frontend/surfaces/reminders.html:4 |
+| `reminder-date` | frontend/surfaces/reminders.html:50 |
+| `reminder-description` | frontend/surfaces/reminders.html:96 |
+| `reminder-due` | frontend/surfaces/reminders.html:52 |
+| `reminder-due-day-down` | frontend/surfaces/reminders.html:56 |
+| `reminder-due-day-up` | frontend/surfaces/reminders.html:59 |
+| `reminder-due-nudge-down` | frontend/surfaces/reminders.html:63 |
+| `reminder-due-nudge-up` | frontend/surfaces/reminders.html:66 |
+| `reminder-due-readout` | frontend/surfaces/reminders.html:70 |
+| `reminder-due-row` | frontend/surfaces/reminders.html:30 |
+| `reminder-end-date` | frontend/surfaces/reminders.html:100 |
+| `reminder-end-time` | frontend/surfaces/reminders.html:102 |
+| `reminder-event-fields` | frontend/surfaces/reminders.html:98 |
+| `reminder-filter` | frontend/surfaces/reminders.html:189 |
+| `reminder-form-error` | frontend/surfaces/reminders.html:106 |
+| `reminder-groups` | frontend/surfaces/reminders.html:194 |
+| `reminder-importance` | frontend/surfaces/reminders.html:86 |
+| `reminder-is-event` | frontend/surfaces/reminders.html:97 |
+| `reminder-list-card` | frontend/surfaces/reminders.html:114 |
+| `reminder-location` | frontend/surfaces/reminders.html:92 |
+| `reminder-magic` | frontend/surfaces/reminders.html:15 |
+| `reminder-magic-add` | frontend/surfaces/reminders.html:17 |
+| `reminder-magic-row` | frontend/surfaces/reminders.html:14 |
+| `reminder-magic-status` | frontend/surfaces/reminders.html:19 |
+| `reminder-month` | frontend/surfaces/reminders.html:110 |
+| `reminder-more` | frontend/surfaces/reminders.html:22 |
+| `reminder-people` | frontend/surfaces/reminders.html:94 |
+| `reminder-presets` | frontend/surfaces/reminders.html:34 |
+| `reminder-presets-menu` | frontend/surfaces/reminders.html:32 |
+| `reminder-priority` | frontend/surfaces/reminders.html:80 |
+| `reminder-recurring` | frontend/surfaces/reminders.html:73 |
+| `reminder-search` | frontend/surfaces/reminders.html:131 |
+| `reminder-text` | frontend/surfaces/reminders.html:26 |
+| `reminder-time` | frontend/surfaces/reminders.html:51 |
+| `reminder-view-calendar` | frontend/surfaces/reminders.html:137 |
+| `reminder-when-label` | frontend/surfaces/reminders.html:31 |
+| `reminders-empty` | frontend/surfaces/reminders.html:195 |
+| `reminders-export-ics` | frontend/surfaces/reminders.html:152 |
+| `reminders-help` | frontend/surfaces/reminders.html:143 |
+| `reminders-help-toggle` | frontend/surfaces/reminders.html:124 |
+| `reminders-import-ics` | frontend/surfaces/reminders.html:157 |
+| `reminders-import-ics-file` | frontend/surfaces/reminders.html:160 |
+| `reminders-more-menu` | frontend/surfaces/reminders.html:146 |
+| `reminders-new` | frontend/surfaces/reminders.html:166 |
+| `reminders-notif-help` | frontend/surfaces/reminders.html:184 |
 | `reply-motion-row` | frontend/surfaces/settings.html:2593 |
 | `reply-motion-toggle` | frontend/surfaces/settings.html:2594 |
 | `response-mode-select` | frontend/surfaces/chat.html:537 |
@@ -17173,7 +17206,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `xn-needle` | frontend/surfaces/settings.html:116 |
 | `xn-searxng` | frontend/surfaces/settings.html:3911 |
 | `xn-semantic` | frontend/surfaces/settings.html:586 |
-| `xn-speakers` | frontend/surfaces/library.html:2831 |
+| `xn-speakers` | frontend/surfaces/library.html:2832 |
 | `xn-voice` | frontend/surfaces/notes.html:302 |
 | `zoom-in` | frontend/surfaces/settings.html:2351 |
 | `zoom-out` | frontend/surfaces/settings.html:2347 |
@@ -17181,7 +17214,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `zoom-slider` | frontend/surfaces/settings.html:2349 |
 | `zoom-value` | frontend/surfaces/settings.html:2353 |
 
-## CSS sections (549)
+## CSS sections (550)
 
 Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 
@@ -17590,7 +17623,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the Skills dropdown | frontend/css/04-chat-dock-appearance.css:1051 |
 | the Sources panel | frontend/css/02-chat-graph.css:3850 |
 | the accessible card: the title opens it (INBOX 433) | frontend/css/07-whiteboard-misc.css:13643 |
-| the add form | frontend/css/reminders-lazy.css:71 |
+| the add form | frontend/css/reminders-lazy.css:76 |
 | the agent activity panel: nothing scrolls sideways, nothing folds onto | frontend/css/07-whiteboard-misc.css:10020 |
 | the agent's run, as a timeline | frontend/css/02-chat-graph.css:734 |
 | the app emblem, reused across the UI | frontend/css/03-dashboard-widgets.css:2861 |
@@ -17656,13 +17689,14 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the head: identity, one fact as a dot, an all-icon group | frontend/css/03-dashboard-widgets.css:1015 |
 | the help popover is a popover, not a page (INBOX 206) | frontend/css/07-whiteboard-misc.css:6984 |
 | the in-app confirm dialog (§35F) | frontend/css/06-timeline-dialogs.css:1349 |
-| the list: rows on one ground, a hairline between them | frontend/css/reminders-lazy.css:210 |
+| the list: rows on one ground, a hairline between them | frontend/css/reminders-lazy.css:264 |
 | the live action line | frontend/css/02-chat-graph.css:3633 |
 | the lock screen | frontend/css/07-whiteboard-misc.css:13776 |
 | the log console (§1) | frontend/css/06-timeline-dialogs.css:918 |
 | the look panel: not modal, the hero behind it is the preview | frontend/css/dash-hero-lazy.css:208 |
 | the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:4405 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:11209 |
+| the month under the add form | frontend/css/reminders-lazy.css:215 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:7441 |
 | the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:18698 |
 | the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1645 |
@@ -17784,6 +17818,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/doc-graph-lazy.css | 319 |
 | frontend/css/features-lazy.css | 107 |
 | frontend/css/file-drop-lazy.css | 51 |
+| frontend/css/file-preview-lazy.css | 95 |
 | frontend/css/first-run-lazy.css | 279 |
 | frontend/css/forced-colors-lazy.css | 56 |
 | frontend/css/glass-controls-lazy.css | 23 |
@@ -17795,7 +17830,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/inbox-lazy.css | 569 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 149 |
-| frontend/css/library-lazy.css | 20216 |
+| frontend/css/library-lazy.css | 20256 |
 | frontend/css/lightbox-lazy.css | 729 |
 | frontend/css/locked-picture-lazy.css | 50 |
 | frontend/css/manual-lazy.css | 178 |
@@ -17816,7 +17851,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/quick-access-lazy.css | 105 |
 | frontend/css/quickadd-lazy.css | 65 |
 | frontend/css/recovery-lazy.css | 120 |
-| frontend/css/reminders-lazy.css | 390 |
+| frontend/css/reminders-lazy.css | 444 |
 | frontend/css/reply-items-lazy.css | 141 |
 | frontend/css/reply-kit-lazy.css | 1114 |
 | frontend/css/reveal-lazy.css | 19 |
@@ -17894,7 +17929,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | POST | `create_document` | src/tessellate/api/routes_documents.py:564 |
 |  | POST | `create_entry` | src/tessellate/api/routes_entries.py:151 |
 |  | POST | `create_goal` | src/tessellate/api/routes_goals.py:80 |
-|  | POST | `create_reminder` | src/tessellate/api/routes_reminders.py:534 |
+|  | POST | `create_reminder` | src/tessellate/api/routes_reminders.py:535 |
 |  | POST | `create_type` | src/tessellate/api/routes_relations.py:54 |
 |  | POST | `make_folder` | src/tessellate/api/routes_chat_folders.py:66 |
 |  | POST | `start` | src/tessellate/api/routes_bench.py:214 |
@@ -18330,7 +18365,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/openapi.json` | GET | `openapi_schema` | src/tessellate/api/app.py:1364 |
 | `/outline` | GET | `documents_outline` | src/tessellate/api/routes_documents.py:537 |
 | `/overview` | POST | `make_overview` | src/tessellate/api/routes_studio.py:95 |
-| `/parse` | POST | `magic_add_reminder` | src/tessellate/api/routes_reminders.py:652 |
+| `/parse` | POST | `magic_add_reminder` | src/tessellate/api/routes_reminders.py:653 |
 | `/password-check` | POST | `password_check` | src/tessellate/api/routes_auth_recovery.py:489 |
 | `/password-on-open` | POST | `set_password_on_open` | src/tessellate/api/routes_auth.py:1240 |
 | `/patterns` | GET | `patterns` | src/tessellate/api/routes_insights.py:468 |
@@ -18483,7 +18518,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/stop` | POST | `stop` | src/tessellate/api/routes_llama_server.py:41 |
 | `/storage` | GET | `storage_location` | src/tessellate/api/routes_backups.py:48 |
 | `/stream` | POST | `chat_stream` | src/tessellate/api/routes_chat.py:51 |
-| `/suggest` | POST | `suggest_reminder` | src/tessellate/api/routes_reminders.py:596 |
+| `/suggest` | POST | `suggest_reminder` | src/tessellate/api/routes_reminders.py:597 |
 | `/suggest-tags` | POST | `suggest_tags_for_draft` | src/tessellate/api/routes_entries.py:315 |
 | `/suggested` | GET | `suggested` | src/tessellate/api/routes_models.py:941 |
 | `/suggestion` | GET | `suggestion` | src/tessellate/api/routes_bench.py:269 |
@@ -18578,7 +18613,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/websearch/stored/ages` | POST | `web_stored_ages` | src/tessellate/api/routes_websearch.py:308 |
 | `/websearch/stored/refetch` | POST | `web_stored_refetch` | src/tessellate/api/routes_websearch.py:316 |
 | `/welcome` | GET | `chat_welcome` | src/tessellate/api/routes_chat_meta.py:111 |
-| `/when` | POST | `read_when` | src/tessellate/api/routes_reminders.py:572 |
+| `/when` | POST | `read_when` | src/tessellate/api/routes_reminders.py:573 |
 | `/whiteboard/boards/{board_id}/paste` | POST | `paste_board_items` | src/tessellate/api/routes_board_library.py:1291 |
 | `/whiteboard/boards/{board_id}/place` | POST | `place_library_item` | src/tessellate/api/routes_board_library.py:1176 |
 | `/{bookmark_id}` | DELETE | `delete_bookmark` | src/tessellate/api/routes_bookmarks.py:289 |
@@ -18731,17 +18766,17 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{name}/refresh` | POST | `refresh_server` | src/tessellate/api/routes_mcp_servers.py:52 |
 | `/{name}/tools` | PUT | `switch_tools` | src/tessellate/api/routes_mcp_servers.py:57 |
 | `/{promise_id}` | POST | `set_state` | src/tessellate/api/routes_promises.py:47 |
-| `/{reminder_id}` | DELETE | `delete_reminder` | src/tessellate/api/routes_reminders.py:810 |
-| `/{reminder_id}` | PUT | `update_reminder` | src/tessellate/api/routes_reminders.py:702 |
+| `/{reminder_id}` | DELETE | `delete_reminder` | src/tessellate/api/routes_reminders.py:811 |
+| `/{reminder_id}` | PUT | `update_reminder` | src/tessellate/api/routes_reminders.py:703 |
 | `/{reminder_id}/brief` | GET | `reminder_brief` | src/tessellate/api/routes_reminder_brief.py:22 |
 | `/{reminder_id}/brief/promises` | GET | `reminder_promises` | src/tessellate/api/routes_reminder_brief.py:48 |
 | `/{reminder_id}/calendar-links` | GET | `calendar_links` | src/tessellate/api/routes_reminders.py:410 |
-| `/{reminder_id}/complete` | POST | `complete_reminder` | src/tessellate/api/routes_reminders.py:738 |
+| `/{reminder_id}/complete` | POST | `complete_reminder` | src/tessellate/api/routes_reminders.py:739 |
 | `/{reminder_id}/export.ics` | GET | `export_one_ics` | src/tessellate/api/routes_reminders.py:403 |
-| `/{reminder_id}/notification-act` | POST | `act_from_notification` | src/tessellate/api/routes_reminders.py:786 |
-| `/{reminder_id}/notification-token` | POST | `notification_token` | src/tessellate/api/routes_reminders.py:769 |
-| `/{reminder_id}/purge` | DELETE | `purge_reminder` | src/tessellate/api/routes_reminders.py:826 |
-| `/{reminder_id}/restore` | POST | `restore_reminder` | src/tessellate/api/routes_reminders.py:819 |
+| `/{reminder_id}/notification-act` | POST | `act_from_notification` | src/tessellate/api/routes_reminders.py:787 |
+| `/{reminder_id}/notification-token` | POST | `notification_token` | src/tessellate/api/routes_reminders.py:770 |
+| `/{reminder_id}/purge` | DELETE | `purge_reminder` | src/tessellate/api/routes_reminders.py:827 |
+| `/{reminder_id}/restore` | POST | `restore_reminder` | src/tessellate/api/routes_reminders.py:820 |
 | `/{run_id}` | DELETE | `remove_run` | src/tessellate/api/routes_activity_runs.py:71 |
 | `/{run_id}` | PUT | `keep_run` | src/tessellate/api/routes_activity_runs.py:58 |
 | `/{session_id}/audio` | POST | `audio` | src/tessellate/api/routes_captions.py:127 |
@@ -26003,8 +26038,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1332 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1326 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1333 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1327 |
 
 ### src/tessellate/ai/help_words.py (7)
 
@@ -34418,47 +34453,47 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `MagicAddBody` | src/tessellate/api/routes_reminders.py:83 |
-| `NotificationAct` | src/tessellate/api/routes_reminders.py:779 |
+| `NotificationAct` | src/tessellate/api/routes_reminders.py:780 |
 | `ReminderCreate` | src/tessellate/api/routes_reminders.py:59 |
 | `ReminderUpdate` | src/tessellate/api/routes_reminders.py:96 |
-| `SuggestBody` | src/tessellate/api/routes_reminders.py:591 |
-| `WhenBody` | src/tessellate/api/routes_reminders.py:567 |
+| `SuggestBody` | src/tessellate/api/routes_reminders.py:592 |
+| `WhenBody` | src/tessellate/api/routes_reminders.py:568 |
 | `_event_details` | src/tessellate/api/routes_reminders.py:334 |
 | `_existing` | src/tessellate/api/routes_reminders.py:225 |
 | `_ics_event` | src/tessellate/api/routes_reminders.py:346 |
 | `_ics_response` | src/tessellate/api/routes_reminders.py:381 |
 | `_ics_text` | src/tessellate/api/routes_reminders.py:318 |
 | `_ics_time` | src/tessellate/api/routes_reminders.py:329 |
-| `_move_start` | src/tessellate/api/routes_reminders.py:690 |
+| `_move_start` | src/tessellate/api/routes_reminders.py:691 |
 | `_notice` | src/tessellate/api/routes_reminders.py:165 |
 | `_outlook_time` | src/tessellate/api/routes_reminders.py:443 |
 | `_past_and_open` | src/tessellate/api/routes_reminders.py:457 |
 | `_reject_if_in_the_past` | src/tessellate/api/routes_reminders.py:120 |
 | `_repeat_words` | src/tessellate/api/routes_reminders.py:218 |
-| `_said_reminder` | src/tessellate/api/routes_reminders.py:632 |
+| `_said_reminder` | src/tessellate/api/routes_reminders.py:633 |
 | `_target` | src/tessellate/api/routes_reminders.py:135 |
-| `_their_clock` | src/tessellate/api/routes_reminders.py:624 |
-| `_tick_its_task` | src/tessellate/api/routes_reminders.py:683 |
+| `_their_clock` | src/tessellate/api/routes_reminders.py:625 |
+| `_tick_its_task` | src/tessellate/api/routes_reminders.py:684 |
 | `_to_out` | src/tessellate/api/routes_reminders.py:172 |
 | `_writable` | src/tessellate/api/routes_reminders.py:229 |
-| `act_from_notification` | src/tessellate/api/routes_reminders.py:787 |
+| `act_from_notification` | src/tessellate/api/routes_reminders.py:788 |
 | `calendar_links` | src/tessellate/api/routes_reminders.py:411 |
-| `complete_reminder` | src/tessellate/api/routes_reminders.py:739 |
-| `create_reminder` | src/tessellate/api/routes_reminders.py:535 |
-| `delete_reminder` | src/tessellate/api/routes_reminders.py:811 |
+| `complete_reminder` | src/tessellate/api/routes_reminders.py:740 |
+| `create_reminder` | src/tessellate/api/routes_reminders.py:536 |
+| `delete_reminder` | src/tessellate/api/routes_reminders.py:812 |
 | `export_ics` | src/tessellate/api/routes_reminders.py:396 |
 | `export_one_ics` | src/tessellate/api/routes_reminders.py:404 |
 | `import_ics` | src/tessellate/api/routes_reminders.py:467 |
 | `list_reminders` | src/tessellate/api/routes_reminders.py:497 |
-| `magic_add_reminder` | src/tessellate/api/routes_reminders.py:653 |
-| `notification_token` | src/tessellate/api/routes_reminders.py:770 |
-| `purge_reminder` | src/tessellate/api/routes_reminders.py:827 |
-| `read_when` | src/tessellate/api/routes_reminders.py:573 |
+| `magic_add_reminder` | src/tessellate/api/routes_reminders.py:654 |
+| `notification_token` | src/tessellate/api/routes_reminders.py:771 |
+| `purge_reminder` | src/tessellate/api/routes_reminders.py:828 |
+| `read_when` | src/tessellate/api/routes_reminders.py:574 |
 | `reminder_counts` | src/tessellate/api/routes_reminders.py:253 |
 | `reminders_due` | src/tessellate/api/routes_reminders.py:295 |
-| `restore_reminder` | src/tessellate/api/routes_reminders.py:820 |
-| `suggest_reminder` | src/tessellate/api/routes_reminders.py:597 |
-| `update_reminder` | src/tessellate/api/routes_reminders.py:703 |
+| `restore_reminder` | src/tessellate/api/routes_reminders.py:821 |
+| `suggest_reminder` | src/tessellate/api/routes_reminders.py:598 |
+| `update_reminder` | src/tessellate/api/routes_reminders.py:704 |
 
 ### src/tessellate/api/routes_resurface.py (8)
 
@@ -41269,32 +41304,32 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `by_ids` | src/tessellate/repo/reminders.py:32 |
-| `complete` | src/tessellate/repo/reminders.py:257 |
-| `count` | src/tessellate/repo/reminders.py:136 |
-| `counts_for_notes` | src/tessellate/repo/reminders.py:140 |
-| `create` | src/tessellate/repo/reminders.py:221 |
-| `due_by` | src/tessellate/repo/reminders.py:172 |
-| `due_days` | src/tessellate/repo/reminders.py:167 |
-| `due_in` | src/tessellate/repo/reminders.py:161 |
-| `every` | src/tessellate/repo/reminders.py:104 |
-| `find` | src/tessellate/repo/reminders.py:28 |
-| `get` | src/tessellate/repo/reminders.py:43 |
-| `get_any` | src/tessellate/repo/reminders.py:50 |
-| `import_event` | src/tessellate/repo/reminders.py:229 |
-| `its_note` | src/tessellate/repo/reminders.py:37 |
-| `matches` | src/tessellate/repo/reminders.py:97 |
-| `matching` | src/tessellate/repo/reminders.py:155 |
-| `move_to_bin` | src/tessellate/repo/reminders.py:290 |
-| `on_note` | src/tessellate/repo/reminders.py:151 |
-| `open_on_notes` | src/tessellate/repo/reminders.py:313 |
-| `open_stamp` | src/tessellate/repo/reminders.py:114 |
-| `page` | src/tessellate/repo/reminders.py:61 |
-| `people_links` | src/tessellate/repo/reminders.py:198 |
-| `purge` | src/tessellate/repo/reminders.py:304 |
-| `restore` | src/tessellate/repo/reminders.py:297 |
-| `snooze` | src/tessellate/repo/reminders.py:280 |
-| `twin` | src/tessellate/repo/reminders.py:184 |
+| `by_ids` | src/tessellate/repo/reminders.py:34 |
+| `complete` | src/tessellate/repo/reminders.py:262 |
+| `count` | src/tessellate/repo/reminders.py:141 |
+| `counts_for_notes` | src/tessellate/repo/reminders.py:145 |
+| `create` | src/tessellate/repo/reminders.py:226 |
+| `due_by` | src/tessellate/repo/reminders.py:177 |
+| `due_days` | src/tessellate/repo/reminders.py:172 |
+| `due_in` | src/tessellate/repo/reminders.py:166 |
+| `every` | src/tessellate/repo/reminders.py:109 |
+| `find` | src/tessellate/repo/reminders.py:30 |
+| `get` | src/tessellate/repo/reminders.py:45 |
+| `get_any` | src/tessellate/repo/reminders.py:52 |
+| `import_event` | src/tessellate/repo/reminders.py:234 |
+| `its_note` | src/tessellate/repo/reminders.py:39 |
+| `matches` | src/tessellate/repo/reminders.py:102 |
+| `matching` | src/tessellate/repo/reminders.py:160 |
+| `move_to_bin` | src/tessellate/repo/reminders.py:295 |
+| `on_note` | src/tessellate/repo/reminders.py:156 |
+| `open_on_notes` | src/tessellate/repo/reminders.py:318 |
+| `open_stamp` | src/tessellate/repo/reminders.py:119 |
+| `page` | src/tessellate/repo/reminders.py:63 |
+| `people_links` | src/tessellate/repo/reminders.py:203 |
+| `purge` | src/tessellate/repo/reminders.py:309 |
+| `restore` | src/tessellate/repo/reminders.py:302 |
+| `snooze` | src/tessellate/repo/reminders.py:285 |
+| `twin` | src/tessellate/repo/reminders.py:189 |
 
 ### src/tessellate/repo/resurface.py (1)
 
@@ -42202,7 +42237,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34481)
+## Tests (34490)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44332,6 +44367,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_figures_pause_l1103.py | 7 |
 | tests/test_file_drop.py | 9 |
 | tests/test_file_editing.py | 20 |
+| tests/test_file_preview_pane_1222.py | 3 |
 | tests/test_file_read_tasks.py | 6 |
 | tests/test_file_save.py | 21 |
 | tests/test_file_size_ratchet_l624.py | 2 |
@@ -45109,6 +45145,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_library_tab_keeps_document.py | 2 |
 | tests/test_library_tab_leaves_board.py | 1 |
 | tests/test_library_visit_cost.py | 3 |
+| tests/test_library_wide_columns_1222.py | 3 |
 | tests/test_licence_shipped.py | 4 |
 | tests/test_light_list_rows.py | 9 |
 | tests/test_lightbox.py | 21 |
@@ -46249,6 +46286,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_reminders_once_879.py | 1 |
 | tests/test_reminders_phone_layout.py | 4 |
 | tests/test_reminders_reschedule.py | 5 |
+| tests/test_reminders_room_1222.py | 3 |
 | tests/test_reminders_update_lchat1576.py | 1 |
 | tests/test_reminders_with_model.py | 2 |
 | tests/test_remote_image_note_1029.py | 5 |
@@ -47858,12 +47896,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:186 |
+| Needs hardware | docs/roadmap/LEDGER.md:189 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:169 |
+| Owner calls | docs/roadmap/LEDGER.md:172 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -48046,7 +48084,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:406 |
+| Plan session briefs | docs/roadmap/LEDGER.md:409 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -48104,27 +48142,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:422 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:506 |
+| chat | docs/roadmap/LEDGER.md:425 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:509 |
 | documents | docs/roadmap/LEDGER.md:75 |
 | documents | docs/roadmap/LEDGER.md:101 |
-| documents | docs/roadmap/LEDGER.md:446 |
-| general | docs/roadmap/LEDGER.md:116 |
+| documents | docs/roadmap/LEDGER.md:449 |
+| general | docs/roadmap/LEDGER.md:119 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:410 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:518 |
+| graph | docs/roadmap/LEDGER.md:413 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:521 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:92 |
 | mindmap | docs/roadmap/LEDGER.md:103 |
-| mindmap | docs/roadmap/LEDGER.md:458 |
-| timeline | docs/roadmap/LEDGER.md:110 |
-| timeline | docs/roadmap/LEDGER.md:482 |
+| mindmap | docs/roadmap/LEDGER.md:461 |
+| timeline | docs/roadmap/LEDGER.md:113 |
+| timeline | docs/roadmap/LEDGER.md:485 |
 | ui-modernisation | docs/roadmap/LEDGER.md:105 |
-| ui-modernisation | docs/roadmap/LEDGER.md:470 |
+| ui-modernisation | docs/roadmap/LEDGER.md:473 |
 | whiteboard | docs/roadmap/LEDGER.md:72 |
-| whiteboard | docs/roadmap/LEDGER.md:434 |
-| world-class | docs/roadmap/LEDGER.md:112 |
-| world-class | docs/roadmap/LEDGER.md:494 |
+| whiteboard | docs/roadmap/LEDGER.md:437 |
+| world-class | docs/roadmap/LEDGER.md:115 |
+| world-class | docs/roadmap/LEDGER.md:497 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

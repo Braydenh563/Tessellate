@@ -9838,7 +9838,7 @@ def test_the_reminders_page_is_a_form_rail_and_a_list_of_facts():
     its words; every act a row shows on hover is in its menu too, for a finger and a keyboard."""
     css = (ROOT / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
     assert "grid-template-columns: 22rem minmax(0, 72rem);" in css
-    assert "@media (max-width: 1099.98px) {\n  #tab-reminders > #reminder-compose {\n    display: none;" in css
+    assert "@media (max-width: 1099.98px) {\n  #tab-reminders > .reminders-rail {\n    display: none;" in css
     # Registered in lazy-entries.js since 2026-12-22: app.js is at its own cap.
     assert 'LAZY_MODULES.reminders = ["/css/reminders-lazy.css", ' in lazy_modules_source()
     form = frontend_text("reminder-edit.js")

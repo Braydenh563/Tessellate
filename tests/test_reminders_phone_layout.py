@@ -26,7 +26,7 @@ INDEX = index_html_text()
 
 def test_the_phone_add_row_is_the_floating_plus_and_its_sheet():
     assert '"reminders-new"' in frontend_text("phone-shell.js")
-    assert re.search(r"@media \(max-width: 1099\.98px\)\s*\{\s*#tab-reminders > #reminder-compose\s*\{\s*display: none;", CSS)
+    assert re.search(r"@media \(max-width: 1099\.98px\)\s*\{\s*#tab-reminders > \.reminders-rail\s*\{\s*display: none;", CSS)
     wiring = (JS / "wiring.js").read_text(encoding="utf-8")
     assert 'const REMINDER_SHEET = "(max-width: 1099.98px)";' in wiring
     assert "function openReminderCompose()" in wiring

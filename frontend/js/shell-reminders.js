@@ -967,6 +967,8 @@ appState.subscribe("reminders", (rows) => {
 });
 
 const reminderRows = windowRows.keyed();
+//: Up to this many open, the last few done are drawn under them, so one late reminder is not the whole page.
+const REMINDERS_SHORT = 5;
 
 async function loadReminders() {
   //: A sentinel, not `[]`: "you have no reminders" and "the reminders could
@@ -978,8 +980,8 @@ async function loadReminders() {
   //: on screen until the answer replaces it.
   if (!loadReminders.loaded) showSkeletons($("reminder-groups"), 3);
   //: Open whole always (badge, status bar and timer read it, and it is
-  //: small); done one page (a single row when the Open filter hides them,
-  //: for the total that keeps "Clear completed" and the empty state honest).
+  //: small); done one page (the last few under the Open filter, whose total
+  //: keeps "Clear completed" and the empty state honest).
   const token = ++remindersDone.token;
   const wantDone = reminderFilter !== "open";
   //: Search (L-timeline-1723): the open list is already here, so it narrows in the page; the
@@ -988,7 +990,7 @@ async function loadReminders() {
   remindersDone.q = q ? `&q=${encodeURIComponent(q)}` : "";
   const [openRows, donePage] = await Promise.all([
     openReminders(0).then((rows) => (q ? rows.filter((r) => loadReminders.matches(r, q)) : rows)).catch(() => null),
-    api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : 1}${remindersDone.q}`)
+    api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : `${REMINDERS_SHORT}&newest=true`}${remindersDone.q}`)
       .then(async (r) => ({ rows: await r.json(), total: Number(r.headers.get("X-Total-Count")) || 0, cursor: r.headers.get("X-Next-Cursor") }))
       .catch(() => null),
   ]);
@@ -1024,6 +1026,7 @@ async function loadReminders() {
     groupsBox.appendChild(none);
   }
 
+  if (!wantDone && !q && openRows.length <= REMINDERS_SHORT) groups["Done recently"] = donePage.rows;
   loadReminders.draw(groupsBox, groups, donePage.total);
   reminderRows.end(groupsBox);
   reminderFocusBack(groupsBox, held);
@@ -1046,8 +1049,8 @@ loadReminders.group = function groupReminders(reminders) {
 };
 //: One heading and keyed list per non-empty group; Done counts the server's total, not the page on screen.
 loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
-  for (const label of ["Overdue", "Today", "Upcoming", "Done"]) {
-    const items = groups[label];
+  for (const label of ["Overdue", "Today", "Upcoming", "Done", "Done recently"]) {
+    const items = groups[label] || [];
     if (!items.length) continue;
     const heading = document.createElement("h3");
     heading.className = `reminder-group-head group-${label.toLowerCase()}`;
@@ -1057,7 +1060,7 @@ loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
     count.className = "group-count";
     //: Done counts the server's total, not the page on screen.
     count.textContent = label === "Done" ? doneTotal : items.length;
-    heading.append(text, count);
+    heading.append(text, ...(label === "Done recently" ? [] : [count])); // five of them is not a count of anything
     if (label === "Overdue") {
       const triage = smallButton("ph:funnel Triage", "Keep, drop or reschedule each", () =>
         loadReminders.act("triage", items)
