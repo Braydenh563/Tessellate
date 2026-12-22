@@ -138,7 +138,8 @@ EXTRAS: tuple[Extra, ...] = (
         id="ocr",
         label="Read text in pictures another way (Tesseract)",
         enables="A second reader of pictures, for people who already use Tesseract or need one "
-        "of its languages, such as Vietnamese. RapidOCR reads unless you choose Tesseract here.",
+        "of its languages, such as Vietnamese. RapidOCR reads unless you choose Tesseract here, or "
+        "saved a language for it that RapidOCR cannot read.",
         packages=("pytesseract", "Pillow"),
         module="pytesseract",
         size="~10 MB",

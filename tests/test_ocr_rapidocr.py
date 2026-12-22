@@ -497,3 +497,15 @@ def test_an_install_from_packages_forgets_a_load_failure(client, monkeypatch):
     monkeypatch.setattr(ocr_rapid, "_load_failed", True)
     extras._run_install(extras.EXTRAS_BY_ID["rapidocr"], reinstall=True)
     assert ocr_rapid._load_failed is False
+
+
+def test_a_saved_language_that_keeps_tesseract_is_said_where_the_engine_is_chosen(both, monkeypatch):
+    """The list there says RapidOCR (nothing was chosen), so the reason Tesseract reads is beside it."""
+    monkeypatch.setattr(ocr_rapid, "packs_here", list)
+    monkeypatch.setattr(ocr, "installed_languages", lambda: ["eng", "rus"])
+    monkeypatch.setattr(ocr, "tesseract_version", lambda: "5")
+    monkeypatch.setattr(ocr, "saved_language", lambda: "rus")
+    note = "Tesseract reads, because RapidOCR cannot read the language saved for it (Russian)."
+    assert ocr.engine_status()["language_note"] == note
+    both["ocr_engine"] = "tesseract"
+    assert ocr.engine_status()["language_note"] == ""

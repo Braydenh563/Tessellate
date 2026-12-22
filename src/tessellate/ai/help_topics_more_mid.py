@@ -897,7 +897,8 @@ MID_TOPICS.extend(
                 "(green) or not (amber); its menu names the cause and the way to mend it, "
                 "and a read it cannot do falls to another reader, which each reading names. "
                 "Tesseract, if you have that program, is a choice in the same menu; its row in Settings, Packages "
-                "sets whether it reads new pictures, and in which language. The workspace remembers "
+                "sets whether it reads new pictures, and in which language. RapidOCR reads them unless you chose "
+                "Tesseract there, or saved a language for it that RapidOCR cannot read. The workspace remembers "
                 "the reader you chose."
             ),
             "badge": {"label": "Packages", "section": "extras"},

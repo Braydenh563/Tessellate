@@ -440,6 +440,8 @@ def engine_status() -> dict:
     note = ""
     if saved and not chosen and binary:
         note = f"The saved language ({saved}) is no longer installed, so the default is used."
+    elif reader == "tesseract" and _preference(ENGINE_PREFERENCE) != "tesseract" and rapidocr_available():
+        note = f"Tesseract reads, because RapidOCR cannot read the language saved for it ({LANGUAGE_NAMES.get(saved, saved)})."
     return {
         "ready": ready,
         "binary": binary,
