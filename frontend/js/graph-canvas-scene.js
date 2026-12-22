@@ -272,7 +272,7 @@
     if (w.mode === "rest") {
       w.rest = { canvas: w.b.canvas, pad: w.b.pad };
       w.mode = "dim";
-      w.b = { i: 0, canvas: null, pad: null };
+      w.b = { i: 0, n: w.b.n, canvas: null, pad: null };
       return false;
     }
     const dim = { canvas: w.b.canvas, pad: w.b.pad };
@@ -281,6 +281,15 @@
     else s.scene = { t: w.t, w: w.w, h: w.h, dpr: w.dpr, tokens: w.tokens, rest: w.rest, dim, spare: null };
     return true;
   }
+
+  //: **A band that ran long is halved for the ones after it**: equal pixels are not equal work, and the middle of
+  //: 2,000 notes took 95 to 215 ms a band at 4x CPU, its edges 60. Doubling both keeps the edge already painted to.
+  function gcWarmFiner(s, b, ms) {
+    if (ms <= GC_WARM_LONG_MS || !b.n || b.n >= gcBands(s) * 4) return;
+    b.i *= 2;
+    b.n *= 2;
+  }
+  const GC_WARM_LONG_MS = 50;
 
   function gcSceneWarm(s) {
     if (s.size !== "full" || s.nodes.length < GC_SLICE_NODES || s.layoutRunning || s.dragNode || s.sceneStale) return;
@@ -297,7 +306,10 @@
       mode: scene ? "dim" : "rest", b: { i: 0, canvas: scene && scene.spare ? scene.spare.canvas : null, pad: null },
     });
     const next = () => {
-      if (gcWarmCurrent(s, w) && !gcWarmStep(s, w)) setTimeout(next, 32);
+      const began = performance.now();
+      if (!gcWarmCurrent(s, w) || gcWarmStep(s, w)) return;
+      gcWarmFiner(s, w.b, performance.now() - began);
+      setTimeout(next, 32);
     };
     setTimeout(next, 200);
   }

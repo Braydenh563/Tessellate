@@ -614,9 +614,7 @@ function ensureMapChipsFor(page, generation) {
   //: The chips are on note rows, so the index waits for the Notes tab's first show (L-general-516).
   revealTab.onFirst("notes", () =>
     loadMapBoardIndex()
-      .then(() => {
-        if (generation === _entriesLoadGeneration) renderEntriesWhenShown();
-      })
+      .then(() => ensureMapChipsFor.landed?.(generation))
       .catch(() => {}));
 }
 

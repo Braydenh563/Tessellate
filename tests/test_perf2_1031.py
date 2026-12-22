@@ -17,7 +17,7 @@ def test_a_list_nobody_can_see_is_not_repainted_as_pages_arrive():
     assert 'renderEntriesWhenShown(list === "append");' in _body(notes, "function paintEntriesProgress(", "function renderEntriesWhenShown")
     gate = _body(notes, "function renderEntriesWhenShown(", "const ENTRIES_PROGRESS_LIST_MAX")
     assert 'classList.contains("hidden")' in gate and 'dataset.stale = "1"' in gate
-    assert "renderEntriesWhenShown();" in _body(notes, "function ensureMapChipsFor", "\n}\n")
+    assert "renderEntriesWhenShown();" in _body(frontend_text("notes-list-late.js"), "ensureMapChipsFor.landed = ", "\n};\n")
     assert "renderEntriesWhenShown()" in frontend_text("spaces-find.js")
     reveal = _body(frontend_text("navigation.js"), "function revealTab(name)", "window.nameMarkBuddyTabChanged")
     assert 'if (name === "notes" && $("entry-list").dataset.stale) renderEntries();' in reveal
