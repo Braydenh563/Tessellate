@@ -1290,12 +1290,6 @@ body.graph-fullscreen-on .sidebar-panel {
   background: var(--warn);
 }
 
-/* The stats line is a chip in the dock's identity zone now (GRAPH_PLAN.md
-   Phase 2), not a paragraph between the controls and the map, so it carries
-   no margins of its own and takes the dock's own type scale. */
-.graph-stats {
-  margin: 0;
-}
 /* L-graph-32: the focus chip is the note's name and the one way out. The name gives way first, so Show all
    never leaves the dock's row. */
 .graph-focus-chip {
@@ -2887,12 +2881,6 @@ html {
 .legend-toggle.legend-off {
   opacity: 0.4;
   text-decoration: line-through;
-}
-
-/* A highlight box, not a filter: it stays short beside the map's name. The
-   field is the dock's `.search-field` now (INBOX 621), so the cap is on it. */
-.dock[data-dock-name="graph"] .dock-search {
-  max-width: 15rem;
 }
 
 .dock .dock-search:focus-within {

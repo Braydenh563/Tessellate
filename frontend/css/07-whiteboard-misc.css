@@ -11144,10 +11144,6 @@ button.finder-row:is(:focus-visible, :has(:focus-visible)) {
 }
 
 @media (max-width: 819.98px), (pointer: coarse) {
-  /* The graph dock's concept-maps toggle, 42.6px wide at 768 (touch.js). */
-  #graph-concept-maps {
-    min-width: var(--target-min);
-  }
   /* At the specificity of 04-chat-dock-appearance.css's own rule, which sets
      both to `--control-h`. */
   .chat-dock-controls .select-shell:has(> .feature-model-select) .select-opener {
@@ -11794,43 +11790,6 @@ body .chip.item-label,
 }
 .dash-glance .dash-glance-hold > * {
   visibility: hidden;
-}
-
-.graph-controls-body .dock-menu-list,
-.graph-controls-body .graph-options {
-  position: static;
-  visibility: visible;
-  width: auto;
-  min-width: 0;
-  max-width: none;
-  max-height: none;
-  overflow: visible;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-
-/* --- Phase 11 item 4: the graph's controls are one sheet on a phone --------
-   Measured at 390x844 before this: the gear's floating panel opened at
-   (20,224) 350x288 over a map of 362x653, 42% of the map covered, with 795px
-   of content scrolling inside 286px of panel; the View menu's list drew
-   280x257 and the ⋯ menu's 256x311, both of them over the same map. Three
-   surfaces, each answering a question about the thing it hides.
-   `openGraphControlsSheet` (wiring.js) moves all three into one sheet and puts
-   them back on close, so what is inside here is the app's own markup rather
-   than a phone copy of it: the panel arrives as `.graph-options` with its
-   class, and each menu's rows arrive inside a holder wearing the menu list's
-   classes, so every rule written for those two containers still reaches them.
-   What this band has to undo is only the part of each that is about floating:
-   a menu list is absolutely positioned under its opener and carries a card's
-   own edge, ground and shadow, and inside a sheet that is a card drawn on a
-   card. The panel's cap goes the same way, because the sheet is the scroller
-   now. */
-.graph-controls-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
 }
 
 /* **The x is drawn, not typed** (INBOX 482: "the x buttons on these
@@ -14075,32 +14034,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 
 :where(:root[data-motion="reduced"]) .just-saved {
   animation: none;
-}
-
-/* --- the Graph dock's second row, and the nine pixels that cause it -------
-   `finalqa.js` at 1024 in both themes: "[graph] row wraps: .dock tops=93,137".
-   Measured: the dock's content box is 965px (981 minus its own 8px padding
-   each side) and its three zones want 448 + 224 + 298 with two 9.6px gaps,
-   which is 974. Nine pixels. The actions group, the one holding "Add note"
-   and the four icon buttons, is what goes over the edge and down a line, so
-   the tab's own primary action is on a row of its own with 667px of empty
-   space beside it.
-   `.dock`'s `flex-wrap: wrap` is deliberate and stays; what is wrong is that
-   this dock's identity zone carries three things (a heading, a live stats
-   readout and a labelled link) where every other dock carries one or two.
-   The link's *label* is the part that can go: at 147px it is the widest
-   single item in that zone, the icon is the same tree mark the Boards and
-   maps sub-tab uses, and the full sentence is in the button's own title.
-   111px back, and the row then measures 878 against 965 with room to spare
-   rather than nine pixels of debt.
-   Below 1200 rather than at 1024: the debt is nine pixels at 1024 and the
-   zones do not shrink with the window, so it is only luck that 1100 is not
-   the same picture, and a control that appears and disappears twice across
-   one drag of a window edge reads as a glitch. */
-@media (max-width: 1199.98px) {
-  #graph-concept-maps .dock-link-label {
-    display: none;
-  }
 }
 
 /* **The one shrinking zone.** `display: inline-block` overrides `.chip`'s

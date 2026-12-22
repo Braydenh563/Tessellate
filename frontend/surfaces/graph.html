@@ -37,13 +37,10 @@
         <div class="dock" data-dock-name="graph" role="toolbar" aria-label="Graph controls">
           <div class="dock-identity">
             <h2 class="visually-hidden">Graph</h2>
-            <!-- The stats line, which was a paragraph of its own between the
- controls and the map (GRAPH_PLAN.md Phase 2: "the stats line
- becomes a chip in the dock's identity zone"). It is context for
- the title, which is what the identity zone is for, and it cost
- a whole row of the map where it was. Still `role="status"`, so
- a screen reader hears the counts change; still carries the
- layout sentence as its title. -->
+            <!-- The dock's title: how much of the notebook is on the map, the
+ notes in the heading's ink and the rest quiet beside it. `role="status"`,
+ so a screen reader hears the counts change; the layout's sentence is its
+ tooltip. -->
             <span id="graph-stats" class="dock-chip graph-stats" role="status"></span>
             <!-- Names the layout whenever it is not Force (a saved Tree, Radial
  or Arc does not settle or drag, which looks broken to someone
@@ -51,27 +48,17 @@
  under Force. graph-canvas.js `graphSyncLayoutChip`. -->
             <button id="graph-layout-chip" class="ghost small dock-link hidden" type="button"
               title="Fixed layout" aria-description="This map is in a fixed layout. Choose a different one."></button>
-            <!-- The label is in a span so it can come off below 1200, where
- this dock's three zones overflow their row by nine pixels and
- the whole actions group wraps to a second line. See
- `#graph-concept-maps .dock-link-label` in 07-whiteboard-misc.css.
- `aria-label` is written out because a button whose only
- remaining content is a decorative icon has no accessible name
- otherwise, and `title` is a tooltip, not a name. -->
-            <button id="graph-concept-maps" class="ghost small dock-link" type="button"
-              aria-label="Mind maps"
-              title="Mind maps are drawn by you" aria-description="A mind map is one you draw yourself: your own topics, your own links, your own arrangement, where this map is built for you from what your notes already say."><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i> <span class="dock-link-label">Mind maps</span></button>
           </div>
           <div class="dock-group dock-find">
             <div class="search-field dock-search">
               <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
               <input id="graph-search" data-search-scope="notes" class="search-field-input" type="search" placeholder="Highlight notes"
                 aria-label="Highlight matching notes in the graph">
+              <!-- Said in words and politely (audit 1029 G11), inside the field so the row never moves as it fills; Enter and Shift+Enter walk the matches, Esc clears. -->
+              <span id="graph-search-count" class="graph-search-count muted text-xs" role="status" aria-live="polite"></span>
             </div>
-            <!-- Said in words and politely (audit 1029 G11); Enter and Shift+Enter walk the matches, Esc clears. -->
-            <span id="graph-search-count" class="graph-search-count muted text-xs" role="status" aria-live="polite"></span>
             <!-- Matches the legend, a group, Hide unlinked or the time slider took off the map (L-graph-70). -->
-            <span id="graph-search-hidden" class="graph-search-count graph-search-hidden muted text-xs" role="status" aria-live="polite"></span>
+            <span id="graph-search-hidden" class="graph-search-hidden muted text-xs" role="status" aria-live="polite"></span>
             <!-- The matches as a list for assistive tech (L-world-class-901): the map is a canvas, so the notes it lights are named here too. -->
             <ul id="graph-search-list" class="visually-hidden" aria-label="Notes matching the search" hidden></ul>
             <button id="graph-highlight-clear" class="ghost small hidden" title="Clear the similar-notes highlight"><i class="ph ph-x ph-lead" aria-hidden="true"></i> <span class="dock-word">Clear highlight</span></button>
@@ -82,13 +69,16 @@
  already folded them into the gear's sheet). A zone a surface
  does not have simply is not there. -->
           <div class="dock-actions">
+            <!-- The maps you draw yourself, beside the one drawn for you. An action, not part of the title; a row
+ too narrow for its words folds it into the ⋯, words and all. -->
+            <button id="graph-concept-maps" class="ghost small" type="button" data-fold-narrow
+              title="Mind maps are drawn by you" aria-description="A mind map is one you draw yourself: your own topics, your own links, your own arrangement, where this map is built for you from what your notes already say."><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i> <span class="dock-word">Mind maps</span></button>
             <button type="button" id="graph-options-toggle" class="ghost small"
               title="Display options" aria-label="Display options"
               aria-expanded="false" aria-controls="graph-options" aria-haspopup="dialog">
               <i class="ph ph-gear ph-lead" aria-hidden="true"></i> Options
             </button>
-            <button id="graph-refresh" class="ghost small icon-only" type="button" data-fold-narrow title="Reload the map from your notes" aria-label="Reload the map from your notes"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-            <button type="button" id="graph-help-toggle" data-help-for="graph-help-panel" class="icon-only ghost small graph-help-toggle"
+            <button type="button" id="graph-help-toggle" data-help-for="graph-help-panel" data-fold-narrow class="icon-only ghost small graph-help-toggle"
               title="How to use this map" aria-label="How to use this map"
             aria-controls="graph-help-panel" aria-expanded="false">
               <i class="ph ph-question" aria-hidden="true"></i>
@@ -114,25 +104,18 @@
             <details class="doc-dock-menu dock-menu dock-more" id="graph-more-menu">
               <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
               <div class="doc-dock-menu-list dock-menu-list">
-                <!-- Moved out of dock-arrange for the seven-control ceiling
- (graph.md section 3, docs/roadmap/archive/agent-remaining/: "the
- saved-views select, which is a control most notebooks
- never use"). A native `<select>` is auto-enhanced into a
- shell-plus-opener pair (`watchForSelects`, app.js), so it
- alone counted as three of the row's nine controls; moving
- it here, beside the actions it feeds (Save/Delete act on
- whichever view is selected), drops the count to six
- without touching a single visible pixel elsewhere. The id
- is unchanged, so graph.js's `$("graph-view-picker")`
- reads and writes need no wiring. -->
-                <div class="dock-menu-section">
+                <!-- What you do to the map now and then; what you set is Options.
+ The saved views and their Delete are drawn only when there is one
+ (`renderGraphViews`): a greyed list of nothing was the menu's first row. -->
+                <div class="dock-menu-section hidden" id="graph-views-section">
                   <label class="muted dock-menu-label" for="graph-view-picker">Saved views</label>
                   <select id="graph-view-picker" aria-label="Saved views"></select>
                 </div>
                 <button id="graph-view-save" class="doc-dock-menu-item" type="button"
                   title="Save this view" aria-description="Save the current layout, filters and position as a named view"><i class="ph ph-bookmark-simple ph-lead" aria-hidden="true"></i> Save this view</button>
-                <button id="graph-view-delete" class="doc-dock-menu-item" type="button"
-                  title="Delete the selected saved view"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Delete saved view</button>
+                <button id="graph-view-delete" class="doc-dock-menu-item hidden" type="button"
+                  title="Delete the view chosen above"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Delete saved view</button>
+                <button id="graph-refresh" class="doc-dock-menu-item" type="button" title="Reload the map from your notes"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Reload the map</button>
                 <button id="graph-unpin-all-menu" class="doc-dock-menu-item" type="button"
                   title="Unpin all notes" aria-description="Release every note you have pinned in place, so the layout can move freely again (undoable)"><i class="ph ph-arrows-out-cardinal ph-lead" aria-hidden="true"></i> Unpin all</button>
                 <button id="graph-export-png" class="doc-dock-menu-item" type="button" title="Save the screen as PNG" aria-description="Save what's currently on screen as a PNG image"><i class="ph ph-download-simple ph-lead" aria-hidden="true"></i> Export as PNG</button>
@@ -186,7 +169,7 @@
             <li>Other layouts stay still; Layout's ? says each.</li>
             <li>In Treemap and Tessellation a name bar selects its notes (double-click zooms, C steps).</li>
             <li>The zoom buttons are one Tab stop; arrows move.</li>
-            <li>Draw your own: <strong>mind map</strong> in the toolbar.</li>
+            <li>Draw your own: <strong>Mind maps</strong>, in the toolbar or its ⋯.</li>
           </ul>
         </div>
         <!-- The display options, on the dock-menu recipe (INBOX 41: "the

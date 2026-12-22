@@ -491,7 +491,9 @@
     //: why (dog3-1026 row 17): say so, and say how to join two.
     const unlinked = noteCount > 0 && !edges.some((edge) => edge.kind === "link" || edge.kind === "thread");
     if (unlinked) parts.push("no links yet");
-    line.textContent = parts.join(" · ");
+    const lead = document.createElement("strong");
+    lead.textContent = parts[0];
+    line.replaceChildren(lead, ...parts.slice(1).map((part) => ` · ${part}`));
     line.title = unlinked
       ? "No links yet: select two, press Link"
       : shape;

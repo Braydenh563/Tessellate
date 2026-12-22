@@ -634,14 +634,40 @@
   white-space: nowrap;
 }
 
-/* The match count beside the graph's search box (audit 1029 G11): a quiet
-   line that keeps its place, so the dock does not shift as it fills. */
-.dock[data-dock-name="graph"] .graph-search-count {
-  min-width: 5.5rem;
+/* The dock's title is its count: the notes in the heading's ink, the rest the quiet text a count beside a title is. */
+.graph-stats > strong {
+  color: var(--ink);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+/* A highlight box, not a filter: it stays short beside the title, with its match count inside it. */
+.dock[data-dock-name="graph"] .dock-search {
+  max-width: 18rem;
+}
+.graph-search-count {
+  flex: none;
   white-space: nowrap;
 }
-.dock[data-dock-name="graph"] .graph-search-count:empty {
-  min-width: 0;
+/* A phone's bar is one row that never moves: search takes the width, then Options and the ⋯. */
+@media (max-width: 599.98px) {
+  .dock[data-dock-name="graph"] > .dock-find {
+    flex: 1 1 0;
+    order: 0;
+    flex-wrap: wrap;
+  }
+  .dock[data-dock-name="graph"] > .dock-actions {
+    flex: none;
+    gap: 0;
+  }
+  .dock[data-dock-name="graph"] #graph-options-toggle {
+    padding-inline: var(--space-2);
+  }
+  .dock[data-dock-name="graph"] > .dock-identity {
+    flex: 0 0 auto;
+  }
+  .dock[data-dock-name="graph"] > .dock-identity:not(:has(> .graph-focus-chip, > #graph-layout-chip:not(.hidden))) {
+    display: none;
+  }
 }
 
 /* **The legend wraps to two rows, then scrolls** (audit 1029 G9). It was one
@@ -779,4 +805,19 @@
    opacity slider, so its buttons read over the map at the minimum (L-ui-modernisation-464). */
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) .graph-fullscreen .dock[data-dock-name="graph"] {
   background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.3) * 55%), transparent);
+}
+
+/* In its phone sheet the panel is the sheet's own content: no edge, ground or cap of its own (a card on a card). */
+.sheet-card .graph-controls-body .graph-options {
+  position: static;
+  visibility: visible;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }

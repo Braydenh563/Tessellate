@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10339, frontend ids 3107, CSS sections 558, backend routes 876, backend modules 16148, test files 4963, tests 32609, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10338, frontend ids 3108, CSS sections 556, backend routes 876, backend modules 16148, test files 4963, tests 32609, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
-## Frontend functions (10339)
+## Frontend functions (10338)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6507,16 +6507,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcRuleDomain` | frontend/js/graph-canvas-legend.js:139 |
 | `gcRuleKey` | frontend/js/graph-canvas-legend.js:120 |
 | `gcRuleScale` | frontend/js/graph-canvas-legend.js:146 |
-| `gcSkinColour` | frontend/js/graph-canvas-legend.js:612 |
-| `graphApplySkin` | frontend/js/graph-canvas-legend.js:605 |
+| `gcSkinColour` | frontend/js/graph-canvas-legend.js:614 |
+| `graphApplySkin` | frontend/js/graph-canvas-legend.js:607 |
 | `graphLegendRove` | frontend/js/graph-canvas-legend.js:172 |
 | `graphLegendWire` | frontend/js/graph-canvas-legend.js:167 |
 | `graphRenderLegend` | frontend/js/graph-canvas-legend.js:189 |
 | `graphRenderStats` | frontend/js/graph-canvas-legend.js:443 |
-| `graphRestat` | frontend/js/graph-canvas-legend.js:502 |
-| `graphShowSwitched` | frontend/js/graph-canvas-legend.js:594 |
-| `graphSyncLayoutChip` | frontend/js/graph-canvas-legend.js:510 |
-| `graphSyncTimeSlider` | frontend/js/graph-canvas-legend.js:537 |
+| `graphRestat` | frontend/js/graph-canvas-legend.js:504 |
+| `graphShowSwitched` | frontend/js/graph-canvas-legend.js:596 |
+| `graphSyncLayoutChip` | frontend/js/graph-canvas-legend.js:512 |
+| `graphSyncTimeSlider` | frontend/js/graph-canvas-legend.js:539 |
 
 ### frontend/js/graph-canvas-motion.js (40)
 
@@ -7240,31 +7240,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stopLoop` | frontend/js/graph-worker.js:1270 |
 | `tickOnce` | frontend/js/graph-worker.js:639 |
 
-### frontend/js/graph.js (22)
+### frontend/js/graph.js (21)
 
 | Name | File:line |
 |---|---|
-| `graphApplySettings` | frontend/js/graph.js:1163 |
+| `graphApplySettings` | frontend/js/graph.js:1151 |
 | `graphApplyView` | frontend/js/graph.js:639 |
-| `graphAutoFitOn` | frontend/js/graph.js:783 |
-| `graphCaptureSettings` | frontend/js/graph.js:1129 |
+| `graphAutoFitOn` | frontend/js/graph.js:771 |
+| `graphCaptureSettings` | frontend/js/graph.js:1117 |
 | `graphCaptureView` | frontend/js/graph.js:610 |
-| `graphCloseOtherMenus` | frontend/js/graph.js:844 |
-| `graphControlsSheetParts` | frontend/js/graph.js:1293 |
-| `graphResetToDefaults` | frontend/js/graph.js:1209 |
-| `graphRestoreSwitches` | frontend/js/graph.js:767 |
+| `graphCloseOtherMenus` | frontend/js/graph.js:832 |
+| `graphResetToDefaults` | frontend/js/graph.js:1197 |
+| `graphRestoreSwitches` | frontend/js/graph.js:755 |
 | `graphSaveCurrentView` | frontend/js/graph.js:629 |
 | `graphSavedViews` | frontend/js/graph.js:594 |
-| `graphSettingsEqual` | frontend/js/graph.js:1151 |
-| `graphSyncSimilarityRow` | frontend/js/graph.js:1025 |
-| `graphZoomBy` | frontend/js/graph.js:858 |
-| `graphZoomRoving` | frontend/js/graph.js:870 |
+| `graphSettingsEqual` | frontend/js/graph.js:1139 |
+| `graphSyncSimilarityRow` | frontend/js/graph.js:1013 |
+| `graphZoomBy` | frontend/js/graph.js:846 |
+| `graphZoomRoving` | frontend/js/graph.js:858 |
 | `initGraphMinimap` | frontend/js/graph.js:396 |
-| `initGraphViews` | frontend/js/graph.js:713 |
-| `openGraphControlsSheet` | frontend/js/graph.js:1309 |
-| `placeGraphFoldHelp` | frontend/js/graph.js:1355 |
+| `initGraphViews` | frontend/js/graph.js:701 |
+| `openGraphControlsSheet` | frontend/js/graph.js:1258 |
+| `placeGraphFoldHelp` | frontend/js/graph.js:1286 |
 | `renderGraphViews` | frontend/js/graph.js:683 |
-| `toggleGraphFullscreen` | frontend/js/graph.js:909 |
+| `toggleGraphFullscreen` | frontend/js/graph.js:897 |
 | `wireMinimapFold` | frontend/js/graph.js:563 |
 
 ### frontend/js/harper-worker.js (5)
@@ -13607,7 +13606,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `storable` | frontend/sw.js:65 |
 | `takeShare` | frontend/sw.js:130 |
 
-## Frontend ids (3107)
+## Frontend ids (3108)
 
 Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted by id.
 
@@ -14612,96 +14611,96 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `goals-new-list` | frontend/surfaces/notes.html:1007 |
 | `goals-show` | frontend/surfaces/notes.html:989 |
 | `goals-term` | frontend/surfaces/notes.html:995 |
-| `graph-add-node` | frontend/surfaces/graph.html:141 |
-| `graph-arrows` | frontend/surfaces/graph.html:601 |
-| `graph-attachments` | frontend/surfaces/graph.html:533 |
-| `graph-autofit` | frontend/surfaces/graph.html:605 |
-| `graph-box` | frontend/surfaces/graph.html:795 |
-| `graph-canvas` | frontend/surfaces/graph.html:821 |
+| `graph-add-node` | frontend/surfaces/graph.html:124 |
+| `graph-arrows` | frontend/surfaces/graph.html:584 |
+| `graph-attachments` | frontend/surfaces/graph.html:516 |
+| `graph-autofit` | frontend/surfaces/graph.html:588 |
+| `graph-box` | frontend/surfaces/graph.html:778 |
+| `graph-canvas` | frontend/surfaces/graph.html:804 |
 | `graph-card` | frontend/surfaces/graph.html:1 |
-| `graph-card-on` | frontend/surfaces/graph.html:585 |
-| `graph-colour` | frontend/surfaces/graph.html:307 |
-| `graph-colour-label` | frontend/surfaces/graph.html:306 |
-| `graph-concept-maps` | frontend/surfaces/graph.html:61 |
-| `graph-curved` | frontend/surfaces/graph.html:589 |
-| `graph-display` | frontend/surfaces/graph.html:552 |
-| `graph-display-help` | frontend/surfaces/graph.html:554 |
-| `graph-display-label` | frontend/surfaces/graph.html:553 |
-| `graph-documents` | frontend/surfaces/graph.html:516 |
-| `graph-empty` | frontend/surfaces/graph.html:908 |
-| `graph-empty-emblem` | frontend/surfaces/graph.html:914 |
-| `graph-empty-filtered` | frontend/surfaces/graph.html:928 |
-| `graph-empty-filtered-why` | frontend/surfaces/graph.html:930 |
-| `graph-empty-fresh` | frontend/surfaces/graph.html:920 |
-| `graph-empty-show-all` | frontend/surfaces/graph.html:931 |
-| `graph-entities` | frontend/surfaces/graph.html:512 |
-| `graph-export-png` | frontend/surfaces/graph.html:138 |
-| `graph-filter-help` | frontend/surfaces/graph.html:629 |
-| `graph-filter-label` | frontend/surfaces/graph.html:628 |
-| `graph-filter-section` | frontend/surfaces/graph.html:627 |
-| `graph-focus-depth` | frontend/surfaces/graph.html:369 |
-| `graph-focus-in` | frontend/surfaces/graph.html:375 |
-| `graph-focus-label` | frontend/surfaces/graph.html:366 |
-| `graph-focus-neighbours` | frontend/surfaces/graph.html:383 |
-| `graph-focus-out` | frontend/surfaces/graph.html:379 |
-| `graph-focus-section` | frontend/surfaces/graph.html:364 |
-| `graph-fullscreen` | frontend/surfaces/graph.html:906 |
-| `graph-gravity` | frontend/surfaces/graph.html:419 |
-| `graph-group` | frontend/surfaces/graph.html:441 |
-| `graph-group-add` | frontend/surfaces/graph.html:702 |
-| `graph-group-query` | frontend/surfaces/graph.html:699 |
-| `graph-groups` | frontend/surfaces/graph.html:705 |
-| `graph-groups-help` | frontend/surfaces/graph.html:685 |
-| `graph-groups-label` | frontend/surfaces/graph.html:684 |
-| `graph-groups-section` | frontend/surfaces/graph.html:683 |
-| `graph-help-panel` | frontend/surfaces/graph.html:168 |
-| `graph-help-toggle` | frontend/surfaces/graph.html:91 |
-| `graph-hide-orphans` | frontend/surfaces/graph.html:541 |
-| `graph-highlight-clear` | frontend/surfaces/graph.html:77 |
-| `graph-label-fade` | frontend/surfaces/graph.html:610 |
-| `graph-label-plates` | frontend/surfaces/graph.html:597 |
-| `graph-labels` | frontend/surfaces/graph.html:581 |
-| `graph-layout` | frontend/surfaces/graph.html:254 |
-| `graph-layout-chip` | frontend/surfaces/graph.html:52 |
-| `graph-layout-help` | frontend/surfaces/graph.html:272 |
-| `graph-layout-label` | frontend/surfaces/graph.html:244 |
-| `graph-legend` | frontend/surfaces/graph.html:793 |
-| `graph-legend-toggle` | frontend/surfaces/graph.html:352 |
-| `graph-length-score` | frontend/surfaces/graph.html:435 |
-| `graph-link-force` | frontend/surfaces/graph.html:429 |
-| `graph-link-kinds` | frontend/surfaces/graph.html:634 |
-| `graph-link-width` | frontend/surfaces/graph.html:615 |
-| `graph-maps` | frontend/surfaces/graph.html:525 |
-| `graph-minimap` | frontend/surfaces/graph.html:798 |
-| `graph-minimap-corner` | frontend/surfaces/graph.html:721 |
-| `graph-minimap-dots` | frontend/surfaces/graph.html:813 |
-| `graph-minimap-edges` | frontend/surfaces/graph.html:812 |
-| `graph-minimap-frame` | frontend/surfaces/graph.html:815 |
-| `graph-minimap-help` | frontend/surfaces/graph.html:715 |
-| `graph-minimap-here` | frontend/surfaces/graph.html:814 |
-| `graph-minimap-label` | frontend/surfaces/graph.html:714 |
-| `graph-minimap-section` | frontend/surfaces/graph.html:713 |
-| `graph-minimap-size` | frontend/surfaces/graph.html:732 |
-| `graph-minimap-svg` | frontend/surfaces/graph.html:810 |
-| `graph-minimap-toggle` | frontend/surfaces/graph.html:801 |
-| `graph-more` | frontend/surfaces/graph.html:390 |
-| `graph-more-label` | frontend/surfaces/graph.html:391 |
-| `graph-more-menu` | frontend/surfaces/graph.html:114 |
-| `graph-nebula` | frontend/surfaces/graph.html:593 |
-| `graph-new` | frontend/surfaces/graph.html:873 |
-| `graph-new-close` | frontend/surfaces/graph.html:882 |
-| `graph-new-content` | frontend/surfaces/graph.html:892 |
-| `graph-new-help` | frontend/surfaces/graph.html:885 |
-| `graph-new-hint` | frontend/surfaces/graph.html:889 |
-| `graph-new-note-title` | frontend/surfaces/graph.html:890 |
-| `graph-new-private` | frontend/surfaces/graph.html:898 |
-| `graph-new-save` | frontend/surfaces/graph.html:897 |
-| `graph-new-status` | frontend/surfaces/graph.html:899 |
-| `graph-new-tags` | frontend/surfaces/graph.html:894 |
-| `graph-new-title` | frontend/surfaces/graph.html:876 |
-| `graph-options` | frontend/surfaces/graph.html:208 |
-| `graph-options-reset` | frontend/surfaces/graph.html:756 |
-| `graph-options-toggle` | frontend/surfaces/graph.html:85 |
+| `graph-card-on` | frontend/surfaces/graph.html:568 |
+| `graph-colour` | frontend/surfaces/graph.html:290 |
+| `graph-colour-label` | frontend/surfaces/graph.html:289 |
+| `graph-concept-maps` | frontend/surfaces/graph.html:74 |
+| `graph-curved` | frontend/surfaces/graph.html:572 |
+| `graph-display` | frontend/surfaces/graph.html:535 |
+| `graph-display-help` | frontend/surfaces/graph.html:537 |
+| `graph-display-label` | frontend/surfaces/graph.html:536 |
+| `graph-documents` | frontend/surfaces/graph.html:499 |
+| `graph-empty` | frontend/surfaces/graph.html:891 |
+| `graph-empty-emblem` | frontend/surfaces/graph.html:897 |
+| `graph-empty-filtered` | frontend/surfaces/graph.html:911 |
+| `graph-empty-filtered-why` | frontend/surfaces/graph.html:913 |
+| `graph-empty-fresh` | frontend/surfaces/graph.html:903 |
+| `graph-empty-show-all` | frontend/surfaces/graph.html:914 |
+| `graph-entities` | frontend/surfaces/graph.html:495 |
+| `graph-export-png` | frontend/surfaces/graph.html:121 |
+| `graph-filter-help` | frontend/surfaces/graph.html:612 |
+| `graph-filter-label` | frontend/surfaces/graph.html:611 |
+| `graph-filter-section` | frontend/surfaces/graph.html:610 |
+| `graph-focus-depth` | frontend/surfaces/graph.html:352 |
+| `graph-focus-in` | frontend/surfaces/graph.html:358 |
+| `graph-focus-label` | frontend/surfaces/graph.html:349 |
+| `graph-focus-neighbours` | frontend/surfaces/graph.html:366 |
+| `graph-focus-out` | frontend/surfaces/graph.html:362 |
+| `graph-focus-section` | frontend/surfaces/graph.html:347 |
+| `graph-fullscreen` | frontend/surfaces/graph.html:889 |
+| `graph-gravity` | frontend/surfaces/graph.html:402 |
+| `graph-group` | frontend/surfaces/graph.html:424 |
+| `graph-group-add` | frontend/surfaces/graph.html:685 |
+| `graph-group-query` | frontend/surfaces/graph.html:682 |
+| `graph-groups` | frontend/surfaces/graph.html:688 |
+| `graph-groups-help` | frontend/surfaces/graph.html:668 |
+| `graph-groups-label` | frontend/surfaces/graph.html:667 |
+| `graph-groups-section` | frontend/surfaces/graph.html:666 |
+| `graph-help-panel` | frontend/surfaces/graph.html:151 |
+| `graph-help-toggle` | frontend/surfaces/graph.html:81 |
+| `graph-hide-orphans` | frontend/surfaces/graph.html:524 |
+| `graph-highlight-clear` | frontend/surfaces/graph.html:64 |
+| `graph-label-fade` | frontend/surfaces/graph.html:593 |
+| `graph-label-plates` | frontend/surfaces/graph.html:580 |
+| `graph-labels` | frontend/surfaces/graph.html:564 |
+| `graph-layout` | frontend/surfaces/graph.html:237 |
+| `graph-layout-chip` | frontend/surfaces/graph.html:49 |
+| `graph-layout-help` | frontend/surfaces/graph.html:255 |
+| `graph-layout-label` | frontend/surfaces/graph.html:227 |
+| `graph-legend` | frontend/surfaces/graph.html:776 |
+| `graph-legend-toggle` | frontend/surfaces/graph.html:335 |
+| `graph-length-score` | frontend/surfaces/graph.html:418 |
+| `graph-link-force` | frontend/surfaces/graph.html:412 |
+| `graph-link-kinds` | frontend/surfaces/graph.html:617 |
+| `graph-link-width` | frontend/surfaces/graph.html:598 |
+| `graph-maps` | frontend/surfaces/graph.html:508 |
+| `graph-minimap` | frontend/surfaces/graph.html:781 |
+| `graph-minimap-corner` | frontend/surfaces/graph.html:704 |
+| `graph-minimap-dots` | frontend/surfaces/graph.html:796 |
+| `graph-minimap-edges` | frontend/surfaces/graph.html:795 |
+| `graph-minimap-frame` | frontend/surfaces/graph.html:798 |
+| `graph-minimap-help` | frontend/surfaces/graph.html:698 |
+| `graph-minimap-here` | frontend/surfaces/graph.html:797 |
+| `graph-minimap-label` | frontend/surfaces/graph.html:697 |
+| `graph-minimap-section` | frontend/surfaces/graph.html:696 |
+| `graph-minimap-size` | frontend/surfaces/graph.html:715 |
+| `graph-minimap-svg` | frontend/surfaces/graph.html:793 |
+| `graph-minimap-toggle` | frontend/surfaces/graph.html:784 |
+| `graph-more` | frontend/surfaces/graph.html:373 |
+| `graph-more-label` | frontend/surfaces/graph.html:374 |
+| `graph-more-menu` | frontend/surfaces/graph.html:104 |
+| `graph-nebula` | frontend/surfaces/graph.html:576 |
+| `graph-new` | frontend/surfaces/graph.html:856 |
+| `graph-new-close` | frontend/surfaces/graph.html:865 |
+| `graph-new-content` | frontend/surfaces/graph.html:875 |
+| `graph-new-help` | frontend/surfaces/graph.html:868 |
+| `graph-new-hint` | frontend/surfaces/graph.html:872 |
+| `graph-new-note-title` | frontend/surfaces/graph.html:873 |
+| `graph-new-private` | frontend/surfaces/graph.html:881 |
+| `graph-new-save` | frontend/surfaces/graph.html:880 |
+| `graph-new-status` | frontend/surfaces/graph.html:882 |
+| `graph-new-tags` | frontend/surfaces/graph.html:877 |
+| `graph-new-title` | frontend/surfaces/graph.html:859 |
+| `graph-options` | frontend/surfaces/graph.html:191 |
+| `graph-options-reset` | frontend/surfaces/graph.html:739 |
+| `graph-options-toggle` | frontend/surfaces/graph.html:76 |
 | `graph-pane` | frontend/surfaces/notes.html:39 |
 | `graph-pane-body` | frontend/surfaces/notes.html:56 |
 | `graph-pane-box` | frontend/surfaces/notes.html:57 |
@@ -14715,88 +14714,89 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `graph-pane-options` | frontend/surfaces/notes.html:63 |
 | `graph-pane-out` | frontend/surfaces/notes.html:77 |
 | `graph-pane-toggle` | frontend/surfaces/notes.html:42 |
-| `graph-physics` | frontend/surfaces/graph.html:397 |
-| `graph-physics-help` | frontend/surfaces/graph.html:406 |
-| `graph-physics-label` | frontend/surfaces/graph.html:405 |
-| `graph-popup` | frontend/surfaces/graph.html:823 |
-| `graph-popup-actions` | frontend/surfaces/graph.html:868 |
-| `graph-popup-category` | frontend/surfaces/graph.html:830 |
-| `graph-popup-close` | frontend/surfaces/graph.html:838 |
-| `graph-popup-confidence` | frontend/surfaces/graph.html:830 |
-| `graph-popup-content` | frontend/surfaces/graph.html:845 |
-| `graph-popup-grow` | frontend/surfaces/graph.html:837 |
-| `graph-popup-info` | frontend/surfaces/graph.html:830 |
-| `graph-popup-media` | frontend/surfaces/graph.html:848 |
-| `graph-popup-props` | frontend/surfaces/graph.html:859 |
-| `graph-popup-save` | frontend/surfaces/graph.html:835 |
-| `graph-popup-saverow` | frontend/surfaces/graph.html:864 |
-| `graph-popup-status` | frontend/surfaces/graph.html:865 |
-| `graph-popup-tags` | frontend/surfaces/graph.html:857 |
-| `graph-popup-title` | frontend/surfaces/graph.html:829 |
-| `graph-popup-topic` | frontend/surfaces/graph.html:854 |
-| `graph-prop-chips` | frontend/surfaces/graph.html:636 |
-| `graph-refresh` | frontend/surfaces/graph.html:90 |
-| `graph-reshuffle` | frontend/surfaces/graph.html:450 |
-| `graph-search` | frontend/surfaces/graph.html:68 |
-| `graph-search-count` | frontend/surfaces/graph.html:72 |
-| `graph-search-hidden` | frontend/surfaces/graph.html:74 |
-| `graph-search-list` | frontend/surfaces/graph.html:76 |
-| `graph-selection-clear` | frontend/surfaces/graph.html:166 |
-| `graph-selection-count` | frontend/surfaces/graph.html:157 |
-| `graph-selection-dock` | frontend/surfaces/graph.html:156 |
-| `graph-selection-link` | frontend/surfaces/graph.html:161 |
-| `graph-selection-link-one` | frontend/surfaces/graph.html:162 |
-| `graph-selection-map` | frontend/surfaces/graph.html:164 |
-| `graph-selection-more` | frontend/surfaces/graph.html:165 |
-| `graph-selection-pin` | frontend/surfaces/graph.html:158 |
-| `graph-selection-tag` | frontend/surfaces/graph.html:160 |
-| `graph-selection-unlink` | frontend/surfaces/graph.html:163 |
-| `graph-selection-unpin` | frontend/surfaces/graph.html:159 |
-| `graph-shape` | frontend/surfaces/graph.html:294 |
-| `graph-shape-label` | frontend/surfaces/graph.html:293 |
-| `graph-shape-row` | frontend/surfaces/graph.html:292 |
-| `graph-show-help` | frontend/surfaces/graph.html:470 |
-| `graph-show-label` | frontend/surfaces/graph.html:469 |
-| `graph-similarity` | frontend/surfaces/graph.html:508 |
-| `graph-similarity-min` | frontend/surfaces/graph.html:345 |
-| `graph-similarity-min-row` | frontend/surfaces/graph.html:343 |
-| `graph-size` | frontend/surfaces/graph.html:326 |
-| `graph-size-label` | frontend/surfaces/graph.html:325 |
-| `graph-skin` | frontend/surfaces/graph.html:571 |
-| `graph-skin-label` | frontend/surfaces/graph.html:570 |
-| `graph-skin-row` | frontend/surfaces/graph.html:569 |
-| `graph-spread` | frontend/surfaces/graph.html:424 |
-| `graph-stats` | frontend/surfaces/graph.html:47 |
-| `graph-tags` | frontend/surfaces/graph.html:529 |
-| `graph-temporal` | frontend/surfaces/graph.html:643 |
-| `graph-tess-look` | frontend/surfaces/graph.html:285 |
-| `graph-tess-look-label` | frontend/surfaces/graph.html:284 |
-| `graph-tess-row` | frontend/surfaces/graph.html:283 |
-| `graph-time-heading` | frontend/surfaces/graph.html:644 |
-| `graph-time-help` | frontend/surfaces/graph.html:645 |
-| `graph-time-label` | frontend/surfaces/graph.html:659 |
-| `graph-time-play` | frontend/surfaces/graph.html:651 |
-| `graph-time-slider` | frontend/surfaces/graph.html:653 |
-| `graph-toggle-group` | frontend/surfaces/graph.html:468 |
-| `graph-topic` | frontend/surfaces/graph.html:778 |
-| `graph-trace` | frontend/surfaces/graph.html:768 |
-| `graph-trace-clear` | frontend/surfaces/graph.html:773 |
-| `graph-trace-ends` | frontend/surfaces/graph.html:771 |
-| `graph-trace-result` | frontend/surfaces/graph.html:772 |
-| `graph-trace-toggle` | frontend/surfaces/graph.html:350 |
-| `graph-unpin-all` | frontend/surfaces/graph.html:444 |
-| `graph-unpin-all-menu` | frontend/surfaces/graph.html:136 |
-| `graph-unresolved` | frontend/surfaces/graph.html:537 |
-| `graph-view-delete` | frontend/surfaces/graph.html:134 |
-| `graph-view-help` | frontend/surfaces/graph.html:235 |
-| `graph-view-label` | frontend/surfaces/graph.html:227 |
-| `graph-view-picker` | frontend/surfaces/graph.html:130 |
-| `graph-view-save` | frontend/surfaces/graph.html:132 |
-| `graph-view-section` | frontend/surfaces/graph.html:220 |
-| `graph-zoom` | frontend/surfaces/graph.html:902 |
-| `graph-zoom-fit` | frontend/surfaces/graph.html:905 |
-| `graph-zoom-in` | frontend/surfaces/graph.html:904 |
-| `graph-zoom-out` | frontend/surfaces/graph.html:903 |
+| `graph-physics` | frontend/surfaces/graph.html:380 |
+| `graph-physics-help` | frontend/surfaces/graph.html:389 |
+| `graph-physics-label` | frontend/surfaces/graph.html:388 |
+| `graph-popup` | frontend/surfaces/graph.html:806 |
+| `graph-popup-actions` | frontend/surfaces/graph.html:851 |
+| `graph-popup-category` | frontend/surfaces/graph.html:813 |
+| `graph-popup-close` | frontend/surfaces/graph.html:821 |
+| `graph-popup-confidence` | frontend/surfaces/graph.html:813 |
+| `graph-popup-content` | frontend/surfaces/graph.html:828 |
+| `graph-popup-grow` | frontend/surfaces/graph.html:820 |
+| `graph-popup-info` | frontend/surfaces/graph.html:813 |
+| `graph-popup-media` | frontend/surfaces/graph.html:831 |
+| `graph-popup-props` | frontend/surfaces/graph.html:842 |
+| `graph-popup-save` | frontend/surfaces/graph.html:818 |
+| `graph-popup-saverow` | frontend/surfaces/graph.html:847 |
+| `graph-popup-status` | frontend/surfaces/graph.html:848 |
+| `graph-popup-tags` | frontend/surfaces/graph.html:840 |
+| `graph-popup-title` | frontend/surfaces/graph.html:812 |
+| `graph-popup-topic` | frontend/surfaces/graph.html:837 |
+| `graph-prop-chips` | frontend/surfaces/graph.html:619 |
+| `graph-refresh` | frontend/surfaces/graph.html:118 |
+| `graph-reshuffle` | frontend/surfaces/graph.html:433 |
+| `graph-search` | frontend/surfaces/graph.html:55 |
+| `graph-search-count` | frontend/surfaces/graph.html:58 |
+| `graph-search-hidden` | frontend/surfaces/graph.html:61 |
+| `graph-search-list` | frontend/surfaces/graph.html:63 |
+| `graph-selection-clear` | frontend/surfaces/graph.html:149 |
+| `graph-selection-count` | frontend/surfaces/graph.html:140 |
+| `graph-selection-dock` | frontend/surfaces/graph.html:139 |
+| `graph-selection-link` | frontend/surfaces/graph.html:144 |
+| `graph-selection-link-one` | frontend/surfaces/graph.html:145 |
+| `graph-selection-map` | frontend/surfaces/graph.html:147 |
+| `graph-selection-more` | frontend/surfaces/graph.html:148 |
+| `graph-selection-pin` | frontend/surfaces/graph.html:141 |
+| `graph-selection-tag` | frontend/surfaces/graph.html:143 |
+| `graph-selection-unlink` | frontend/surfaces/graph.html:146 |
+| `graph-selection-unpin` | frontend/surfaces/graph.html:142 |
+| `graph-shape` | frontend/surfaces/graph.html:277 |
+| `graph-shape-label` | frontend/surfaces/graph.html:276 |
+| `graph-shape-row` | frontend/surfaces/graph.html:275 |
+| `graph-show-help` | frontend/surfaces/graph.html:453 |
+| `graph-show-label` | frontend/surfaces/graph.html:452 |
+| `graph-similarity` | frontend/surfaces/graph.html:491 |
+| `graph-similarity-min` | frontend/surfaces/graph.html:328 |
+| `graph-similarity-min-row` | frontend/surfaces/graph.html:326 |
+| `graph-size` | frontend/surfaces/graph.html:309 |
+| `graph-size-label` | frontend/surfaces/graph.html:308 |
+| `graph-skin` | frontend/surfaces/graph.html:554 |
+| `graph-skin-label` | frontend/surfaces/graph.html:553 |
+| `graph-skin-row` | frontend/surfaces/graph.html:552 |
+| `graph-spread` | frontend/surfaces/graph.html:407 |
+| `graph-stats` | frontend/surfaces/graph.html:44 |
+| `graph-tags` | frontend/surfaces/graph.html:512 |
+| `graph-temporal` | frontend/surfaces/graph.html:626 |
+| `graph-tess-look` | frontend/surfaces/graph.html:268 |
+| `graph-tess-look-label` | frontend/surfaces/graph.html:267 |
+| `graph-tess-row` | frontend/surfaces/graph.html:266 |
+| `graph-time-heading` | frontend/surfaces/graph.html:627 |
+| `graph-time-help` | frontend/surfaces/graph.html:628 |
+| `graph-time-label` | frontend/surfaces/graph.html:642 |
+| `graph-time-play` | frontend/surfaces/graph.html:634 |
+| `graph-time-slider` | frontend/surfaces/graph.html:636 |
+| `graph-toggle-group` | frontend/surfaces/graph.html:451 |
+| `graph-topic` | frontend/surfaces/graph.html:761 |
+| `graph-trace` | frontend/surfaces/graph.html:751 |
+| `graph-trace-clear` | frontend/surfaces/graph.html:756 |
+| `graph-trace-ends` | frontend/surfaces/graph.html:754 |
+| `graph-trace-result` | frontend/surfaces/graph.html:755 |
+| `graph-trace-toggle` | frontend/surfaces/graph.html:333 |
+| `graph-unpin-all` | frontend/surfaces/graph.html:427 |
+| `graph-unpin-all-menu` | frontend/surfaces/graph.html:119 |
+| `graph-unresolved` | frontend/surfaces/graph.html:520 |
+| `graph-view-delete` | frontend/surfaces/graph.html:116 |
+| `graph-view-help` | frontend/surfaces/graph.html:218 |
+| `graph-view-label` | frontend/surfaces/graph.html:210 |
+| `graph-view-picker` | frontend/surfaces/graph.html:112 |
+| `graph-view-save` | frontend/surfaces/graph.html:114 |
+| `graph-view-section` | frontend/surfaces/graph.html:203 |
+| `graph-views-section` | frontend/surfaces/graph.html:110 |
+| `graph-zoom` | frontend/surfaces/graph.html:885 |
+| `graph-zoom-fit` | frontend/surfaces/graph.html:888 |
+| `graph-zoom-in` | frontend/surfaces/graph.html:887 |
+| `graph-zoom-out` | frontend/surfaces/graph.html:886 |
 | `guide-body` | frontend/surfaces/settings.html:1271 |
 | `guide-examples` | frontend/surfaces/settings.html:1273 |
 | `guide-fold` | frontend/surfaces/settings.html:1264 |
@@ -15057,7 +15057,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `library-view-recordings` | frontend/surfaces/library.html:2851 |
 | `library-view-skills` | frontend/surfaces/library.html:317 |
 | `library-view-whiteboard` | frontend/surfaces/library.html:398 |
-| `link-suggest-btn` | frontend/surfaces/graph.html:754 |
+| `link-suggest-btn` | frontend/surfaces/graph.html:737 |
 | `live-region` | frontend/index.html:2275 |
 | `llm-base-url` | frontend/surfaces/settings.html:75 |
 | `llm-privacy-warning` | frontend/surfaces/settings.html:112 |
@@ -16721,49 +16721,49 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `zoom-slider` | frontend/surfaces/settings.html:2272 |
 | `zoom-value` | frontend/surfaces/settings.html:2276 |
 
-## CSS sections (558)
+## CSS sections (556)
 
 Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 
 | Section | File:line |
 |---|---|
 | "Tools it can use": the row, measured against a normal one | frontend/css/03-dashboard-widgets.css:4683 |
-| "how are these connected?" | frontend/css/02-chat-graph.css:3802 |
-| 1. One menu row | frontend/css/07-whiteboard-misc.css:13277 |
+| "how are these connected?" | frontend/css/02-chat-graph.css:3790 |
+| 1. One menu row | frontend/css/07-whiteboard-misc.css:13236 |
 | 1. touch targets, one step, one block | frontend/css/07-whiteboard-misc.css:8681 |
 | 2. A disclosure inside a card is a header, not a button | frontend/css/07-whiteboard-misc.css:10402 |
 | 2. the safe area | frontend/css/07-whiteboard-misc.css:8882 |
 | 3. A dock is one bar, and its controls belong to it | frontend/css/07-whiteboard-misc.css:10271 |
-| 4. One gap between an icon and the label it leads | frontend/css/07-whiteboard-misc.css:11957 |
+| 4. One gap between an icon and the label it leads | frontend/css/07-whiteboard-misc.css:11916 |
 | 5. The Write-with-AI footers are one row, primary on the right | frontend/css/07-whiteboard-misc.css:10063 |
 | 6. One toggle-row recipe: the switch says on, not the row | frontend/css/07-whiteboard-misc.css:10753 |
 | 7. Meta looks like meta | frontend/css/07-whiteboard-misc.css:3515 |
 | 8. A panel head is identity, one fact, then the actions, and it does not | frontend/css/01-forms-settings.css:1181 |
 | A CALMER TOP, NOTHING TAKEN AWAY (Full view) | frontend/css/03-dashboard-widgets.css:4856 |
-| A card's date is in the same corner on every card (INBOX 719) | frontend/css/07-whiteboard-misc.css:16133 |
-| A chip's x: a round target inset evenly (INBOX 403) | frontend/css/07-whiteboard-misc.css:12967 |
-| A dialog's head: title, its '?', icon-only actions, Close last | frontend/css/07-whiteboard-misc.css:14755 |
+| A card's date is in the same corner on every card (INBOX 719) | frontend/css/07-whiteboard-misc.css:16066 |
+| A chip's x: a round target inset evenly (INBOX 403) | frontend/css/07-whiteboard-misc.css:12926 |
+| A dialog's head: title, its '?', icon-only actions, Close last | frontend/css/07-whiteboard-misc.css:14688 |
 | A diff of two versions of the same text (DOCUMENTS_PLAN Phase 5 items 2, 3) | frontend/css/09-editor.css:600 |
 | A member of a group selection shows that it is selected, not how to | frontend/css/library-lazy.css:15103 |
 | A note card's text leads; its metadata steps back (INBOX 505) | frontend/css/07-whiteboard-misc.css:1249 |
-| A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/07-whiteboard-misc.css:15826 |
+| A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/07-whiteboard-misc.css:15759 |
 | A note's time: the same corner on every card | frontend/css/07-whiteboard-misc.css:8347 |
 | A notification's two controls are a column of their own (INBOX 874) | frontend/css/06-timeline-dialogs.css:3445 |
-| A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:16293 |
-| A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:16115 |
+| A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:16226 |
+| A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:16048 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2903 |
 | Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4270 |
-| Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:13704 |
+| Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:13663 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5639 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/board-lazy.css:450 |
 | BREADCRUMBS: WHERE THE CARET IS | frontend/css/05-sidebars-themes.css:5446 |
 | Board and library fixed colours (L-ui-modernisation-257) | frontend/css/05-sidebars-themes.css:6031 |
 | Boards, 2026-10-10 (boardmap-1010): lazy with the board, off the boot | frontend/css/library-lazy.css:14181 |
-| Capture: the add tools as a quiet toolbar (INBOX 395) | frontend/css/07-whiteboard-misc.css:14328 |
+| Capture: the add tools as a quiet toolbar (INBOX 395) | frontend/css/07-whiteboard-misc.css:14261 |
 | Capture: the two labelled rows under the note box | frontend/css/07-whiteboard-misc.css:2242 |
 | Capture: three families, three rows | frontend/css/07-whiteboard-misc.css:4505 |
 | Carbon: near-monochrome, minimal colour, maximum text contrast. | frontend/css/05-sidebars-themes.css:3346 |
-| Chat sources: every card reads from the top | frontend/css/02-chat-graph.css:4724 |
+| Chat sources: every card reads from the top | frontend/css/02-chat-graph.css:4712 |
 | Chat: the user's bubble as a quiet surface, not an accent slab | frontend/css/04-chat-dock-appearance.css:2440 |
 | Columns and image options (DOCUMENTS_PLAN Phase 3 item 5) | frontend/css/09-editor.css:375 |
 | Curated palettes (Settings, Appearance, Theme) | frontend/css/05-sidebars-themes.css:3103 |
@@ -16779,11 +16779,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | GLASS THAT DOES NOT COST WHAT IT USED TO | frontend/css/03-dashboard-widgets.css:534 |
 | GRIPS AT A CONSTANT SIZE ON SCREEN | frontend/css/board-lazy.css:902 |
 | Graph options: one section-head style | frontend/css/07-whiteboard-misc.css:8334 |
-| Help & guide: the topics box and the "Ask the guide" box are two | frontend/css/07-whiteboard-misc.css:13700 |
+| Help & guide: the topics box and the "Ask the guide" box are two | frontend/css/07-whiteboard-misc.css:13659 |
 | INBOX 1717: browser zoom (the window at 125 to 200 %) | frontend/css/09-editor.css:924 |
-| INBOX 68: the board and map previews | frontend/css/07-whiteboard-misc.css:12682 |
+| INBOX 68: the board and map previews | frontend/css/07-whiteboard-misc.css:12641 |
 | Icons | frontend/css/07-whiteboard-misc.css:1768 |
-| LAST OF THE COMPONENT FILES: CORRECTIONS THAT MUST LOAD AFTER ALL OF THEM | frontend/css/07-whiteboard-misc.css:13626 |
+| LAST OF THE COMPONENT FILES: CORRECTIONS THAT MUST LOAD AFTER ALL OF THEM | frontend/css/07-whiteboard-misc.css:13585 |
 | LAST OF THE COMPONENT FILES: RESPONSIVE RULES THAT MUST LOAD AFTER ALL OF THEM | frontend/css/09-editor.css:1288 |
 | Lagoon: indigo and teal together | frontend/css/05-sidebars-themes.css:3224 |
 | Library -> Contents: an outline (INBOX 496) | frontend/css/01-forms-settings.css:2608 |
@@ -16800,25 +16800,24 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Ocean: cool teal and deep blue. Crisp rather than cosy. | frontend/css/05-sidebars-themes.css:3189 |
 | On paper (DOCUMENTS_PLAN Phase 5 item 4, the print stylesheet) | frontend/css/09-editor.css:1076 |
 | On this day | frontend/css/03-dashboard-widgets.css:4633 |
-| One sidebar row recipe for every rail (INBOX 702) | frontend/css/07-whiteboard-misc.css:16082 |
-| One ⋯ opener, styled once (INBOX 722) | frontend/css/07-whiteboard-misc.css:16203 |
+| One sidebar row recipe for every rail (INBOX 702) | frontend/css/07-whiteboard-misc.css:16015 |
+| One ⋯ opener, styled once (INBOX 722) | frontend/css/07-whiteboard-misc.css:16136 |
 | PLAN.md D1: the documents dock's formatting strip hides entirely | frontend/css/07-whiteboard-misc.css:7588 |
 | Parchment: paper, ink and a little gold. Made for long writing. | frontend/css/05-sidebars-themes.css:3116 |
 | Phase 10, INBOX 100: the scroll edge effect | frontend/css/05-sidebars-themes.css:5958 |
 | Phase 10, INBOX 101: concentric corners | frontend/css/09-editor.css:1298 |
 | Phase 11 item 12: a dock's head is one row on a phone | frontend/css/09-editor.css:849 |
 | Phase 11 item 12: a dock's head is one row on a phone | frontend/css/09-editor.css:979 |
-| Phase 11 item 12: a note row designed for a thumb | frontend/css/07-whiteboard-misc.css:16695 |
+| Phase 11 item 12: a note row designed for a thumb | frontend/css/07-whiteboard-misc.css:16628 |
 | Phase 11 item 12: one bar at the foot of a phone, not two | frontend/css/09-editor.css:1470 |
 | Phase 11 item 12: the status bar on a tablet is a touch bar | frontend/css/09-editor.css:1453 |
 | Phase 11 item 1: the phone top bar is three controls, not six | frontend/css/10-responsive.css:427 |
-| Phase 11 item 2: a row swiped, star right and bin left | frontend/css/07-whiteboard-misc.css:14970 |
+| Phase 11 item 2: a row swiped, star right and bin left | frontend/css/07-whiteboard-misc.css:14903 |
 | Phase 11 item 2: the note page, the sheet recipe's `page` variant | frontend/css/09-editor.css:1520 |
 | Phase 11 item 3: the chat composer on a phone | frontend/css/09-editor.css:1239 |
-| Phase 11 item 4: the graph's controls are one sheet on a phone | frontend/css/07-whiteboard-misc.css:11814 |
 | Phase 11 item 5: the Library reader as the page | frontend/css/07-whiteboard-misc.css:9322 |
-| Phase 11 item 7: the whiteboard and the mind map on a phone | frontend/css/09-editor.css:1574 |
-| Phase 11 item 9: 44px targets, the ones the docks sweep cannot see | frontend/css/07-whiteboard-misc.css:14219 |
+| Phase 11 item 7: the whiteboard and the mind map on a phone | frontend/css/09-editor.css:1566 |
+| Phase 11 item 9: 44px targets, the ones the docks sweep cannot see | frontend/css/07-whiteboard-misc.css:14152 |
 | Phase 11 item 9: no hover-only affordance | frontend/css/07-whiteboard-misc.css:5928 |
 | Phase 11 items 2 and 3: no rail on a phone, an opener in the head | frontend/css/09-editor.css:1485 |
 | Phase 5: quick access + toasts | frontend/css/01-forms-settings.css:2884 |
@@ -16826,13 +16825,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Phones (roadmap §8: the layout had breakpoints but had never been driven at | frontend/css/05-sidebars-themes.css:3871 |
 | Placed at the end of this file on purpose. A panel keeps its original class | frontend/css/03-dashboard-widgets.css:4371 |
 | Plum: deep violet and magenta. The most saturated. | frontend/css/05-sidebars-themes.css:3311 |
-| Progress that keeps moving (INBOX 95) | frontend/css/07-whiteboard-misc.css:14032 |
+| Progress that keeps moving (INBOX 95) | frontend/css/07-whiteboard-misc.css:13991 |
 | Quick access, and arranging it (INBOX 461) | frontend/css/03-dashboard-widgets.css:1705 |
 | Quiet utilitarian: the default look (UI_MODERNISATION_PLAN decisions, | frontend/css/05-sidebars-themes.css:3454 |
 | RESPONSIVE BY DEVICE (UI_MODERNISATION_PLAN.md: Phase 9) | frontend/css/07-whiteboard-misc.css:8603 |
 | Reading and focus (DOCUMENTS_PLAN Phase 5 item 4, PLAN D9) | frontend/css/library-lazy.css:9907 |
 | Reminders: the time at the row's end, actions over it on hover | frontend/css/01-forms-settings.css:6739 |
-| Ring room (INBOX 685, "a lot of borders get cut off on an edge") | frontend/css/07-whiteboard-misc.css:15384 |
+| Ring room (INBOX 685, "a lot of borders get cut off on an edge") | frontend/css/07-whiteboard-misc.css:15317 |
 | Rosewood: dusty rose and wine. Warm without being orange. | frontend/css/05-sidebars-themes.css:3419 |
 | Rows: the default way a list of notes is shown | frontend/css/01-forms-settings.css:1586 |
 | Rules that used to be inline style="" attributes. | frontend/css/06-timeline-dialogs.css:786 |
@@ -16851,7 +16850,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | TENSIONS: THE DISAGREEMENT REVIEW | frontend/css/inbox-lazy.css:265 |
 | THE CHAT ON A PHONE, MEASURED | frontend/css/04-chat-dock-appearance.css:5537 |
 | THE OCR WORKSPACE | frontend/css/07-whiteboard-misc.css:5207 |
-| THE QUIET SIDE OF THE BUTTON RAMP: A RUN OF ROW ACTIONS | frontend/css/07-whiteboard-misc.css:12259 |
+| THE QUIET SIDE OF THE BUTTON RAMP: A RUN OF ROW ACTIONS | frontend/css/07-whiteboard-misc.css:12218 |
 | THE SHELL BANDS (UI_MODERNISATION_PLAN decision 19) | frontend/css/10-responsive.css:1 |
 | THE WRITE WITH AI ROW, ON A NARROW COLUMN | frontend/css/04-chat-dock-appearance.css:5584 |
 | THE WRITING PHASE: nodes, and an edge drawing itself | frontend/css/01-forms-settings.css:5221 |
@@ -16863,17 +16862,17 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | The Library's hover tick says what it is (INBOX 722) | frontend/css/library-lazy.css:14148 |
 | The OCR workspace tool row (INBOX 717). Here rather than in the boot | frontend/css/library-lazy.css:13633 |
 | The bordered card | frontend/css/popup-anatomy-lazy.css:63 |
-| The chat header stays one line (INBOX 91) | frontend/css/07-whiteboard-misc.css:12644 |
-| The compact row: one line, one anchor, one chevron (INBOX 676) | frontend/css/07-whiteboard-misc.css:15731 |
+| The chat header stays one line (INBOX 91) | frontend/css/07-whiteboard-misc.css:12603 |
+| The compact row: one line, one anchor, one chevron (INBOX 676) | frontend/css/07-whiteboard-misc.css:15664 |
 | The companions' fixed colours (L-ui-modernisation-258) | frontend/css/05-sidebars-themes.css:6140 |
 | The connection pill's menu button, concentric with the pill | frontend/css/07-whiteboard-misc.css:8792 |
-| The consistency pass (once 08-consistency.css) - one recipe per repeated shape | frontend/css/07-whiteboard-misc.css:13254 |
+| The consistency pass (once 08-consistency.css) - one recipe per repeated shape | frontend/css/07-whiteboard-misc.css:13213 |
 | The documents editor: layout around the engine (DOCUMENTS_PLAN Phase 2) | frontend/css/09-editor.css:1 |
 | The five whiteboard menus (Insert, Edit, Arrange, View, Board) | frontend/css/07-whiteboard-misc.css:7906 |
 | The glyph tab row | frontend/css/popup-anatomy-lazy.css:19 |
-| The guide panel as one surface (INBOX 270 part 4, the redesign) | frontend/css/07-whiteboard-misc.css:13801 |
+| The guide panel as one surface (INBOX 270 part 4, the redesign) | frontend/css/07-whiteboard-misc.css:13760 |
 | The head's glyph | frontend/css/popup-anatomy-lazy.css:11 |
-| The iPhone (phone-1011) | frontend/css/09-editor.css:1683 |
+| The iPhone (phone-1011) | frontend/css/09-editor.css:1675 |
 | The last icon-to-label gap family | frontend/css/07-whiteboard-misc.css:3926 |
 | The last two head rows that were not on the bar recipe | frontend/css/07-whiteboard-misc.css:10808 |
 | The m guide: one panel of key rows | frontend/css/chord-guide-lazy.css:26 |
@@ -16882,8 +16881,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | The reference's glass, the parts that keep the words readable | frontend/css/popup-anatomy-lazy.css:165 |
 | The second level: `.tabs-line` (INBOX 522) | frontend/css/05-sidebars-themes.css:4023 |
 | The selection bar's AI row (editor-inline-ai.js) | frontend/css/07-whiteboard-misc.css:5981 |
-| The surface model pickers on a phone | frontend/css/07-whiteboard-misc.css:13182 |
-| The target floor (audit 1031 class 28): WCAG 2.5.8's 24 px. Each control | frontend/css/07-whiteboard-misc.css:16678 |
+| The surface model pickers on a phone | frontend/css/07-whiteboard-misc.css:13141 |
+| The target floor (audit 1031 class 28): WCAG 2.5.8's 24 px. Each control | frontend/css/07-whiteboard-misc.css:16611 |
 | The thumb bar (DESIGN.md's recipe index: a bar of actions above the | frontend/css/09-editor.css:734 |
 | The two dialogs reported as off the modal recipe | frontend/css/07-whiteboard-misc.css:3982 |
 | The two rows that still wrapped at 1024 | frontend/css/07-whiteboard-misc.css:4769 |
@@ -16899,16 +16898,16 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | WHITEBOARD TAB | frontend/css/06-timeline-dialogs.css:2499 |
 | Wave B: threads, inline actions, templates | frontend/css/02-chat-graph.css:468 |
 | Wave E: graph view | frontend/css/02-chat-graph.css:1005 |
-| Wave F: command palette | frontend/css/02-chat-graph.css:1359 |
-| Wave F: mobile / PWA responsive pass | frontend/css/02-chat-graph.css:1437 |
+| Wave F: command palette | frontend/css/02-chat-graph.css:1353 |
+| Wave F: mobile / PWA responsive pass | frontend/css/02-chat-graph.css:1431 |
 | Wave G: agentic tools + skills | frontend/css/02-chat-graph.css:568 |
-| Wave H: voice + read-aloud | frontend/css/02-chat-graph.css:1469 |
-| Wave I: skeletons, focus, reduced motion | frontend/css/02-chat-graph.css:1646 |
+| Wave H: voice + read-aloud | frontend/css/02-chat-graph.css:1463 |
+| Wave I: skeletons, focus, reduced motion | frontend/css/02-chat-graph.css:1640 |
 | Wave J: accent presets + appearance picker | frontend/css/05-sidebars-themes.css:23 |
-| Wave J: generative art + note tools + undo toast | frontend/css/02-chat-graph.css:1759 |
-| Wave K: empty states, mobile tap targets, high-contrast | frontend/css/02-chat-graph.css:2247 |
-| Wave L: skip link, action menus, contrast + type polish | frontend/css/02-chat-graph.css:2393 |
-| Wave M: graph filters, thumbnails, lightbox, batch bar | frontend/css/02-chat-graph.css:2872 |
+| Wave J: generative art + note tools + undo toast | frontend/css/02-chat-graph.css:1753 |
+| Wave K: empty states, mobile tap targets, high-contrast | frontend/css/02-chat-graph.css:2241 |
+| Wave L: skip link, action menus, contrast + type polish | frontend/css/02-chat-graph.css:2387 |
+| Wave M: graph filters, thumbnails, lightbox, batch bar | frontend/css/02-chat-graph.css:2866 |
 | Wave N: improve-writing, link suggestions, tasks | frontend/css/03-dashboard-widgets.css:1 |
 | Wave O: AI Tools toggles | frontend/css/03-dashboard-widgets.css:704 |
 | Wave O: brand logo + a more present background | frontend/css/03-dashboard-widgets.css:273 |
@@ -16917,7 +16916,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Wrap and zoom sweep of the mind map and the Dashboard (owner, 2026-11-11) | frontend/css/07-whiteboard-misc.css:2798 |
 | Writing pace | frontend/css/03-dashboard-widgets.css:4642 |
 | [[wiki links]] | frontend/css/05-sidebars-themes.css:836 |
-| `.seg-multi`'s word, and the width that decides it | frontend/css/07-whiteboard-misc.css:16870 |
+| `.seg-multi`'s word, and the width that decides it | frontend/css/07-whiteboard-misc.css:16803 |
 | `.seg-multi`: one well, independent toggles | frontend/css/03-dashboard-widgets.css:413 |
 | `.selectbar`: the bar stays with you while the selection does | frontend/css/00-tokens-shell.css:1994 |
 | a Files row's facts line, one register (INBOX 421 f) | frontend/css/library-lazy.css:9258 |
@@ -16925,22 +16924,22 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a callout that folds (REDESIGN.md §R7.3 item 3) | frontend/css/05-sidebars-themes.css:1391 |
 | a card that opens does not inflate the six beside it | frontend/css/00-tokens-shell.css:2310 |
 | a chip lane scrolls without drawing a scrollbar | frontend/css/07-whiteboard-misc.css:3432 |
-| a chosen radio option is outlined, not only tinted (INBOX 464) | frontend/css/07-whiteboard-misc.css:12519 |
+| a chosen radio option is outlined, not only tinted (INBOX 464) | frontend/css/07-whiteboard-misc.css:12478 |
 | a disclosure arrow that matches the app's own carets | frontend/css/07-whiteboard-misc.css:3451 |
 | a disclosure is a control, so it answers the pointer | frontend/css/07-whiteboard-misc.css:3047 |
 | a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1530 |
 | a file tile shows what it has, not what it lacks | frontend/css/07-whiteboard-misc.css:3015 |
 | a file tile shows what it has, not what it lacks | frontend/css/library-lazy.css:768 |
-| a fold head's '?', beside its <summary> (INBOX 433) | frontend/css/07-whiteboard-misc.css:14248 |
+| a fold head's '?', beside its <summary> (INBOX 433) | frontend/css/07-whiteboard-misc.css:14181 |
 | a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1417 |
-| a help popover opens over the surface that asked for it (INBOX 205) | frontend/css/07-whiteboard-misc.css:14139 |
+| a help popover opens over the surface that asked for it (INBOX 205) | frontend/css/07-whiteboard-misc.css:14072 |
 | a label that lost its capitals keeps its rank | frontend/css/07-whiteboard-misc.css:10577 |
 | a list of rows reads as a list | frontend/css/07-whiteboard-misc.css:4281 |
 | a map line's end grips and the topic shapes (K31) | frontend/css/library-lazy.css:17547 |
 | a map's levels and a solid fill (MINDMAP_PLAN §14, decisions 38, 39) | frontend/css/library-lazy.css:13241 |
 | a menu is one column: rows, section labels and icons (INBOX 403) | frontend/css/07-whiteboard-misc.css:9008 |
 | a model per feature (Settings, Models) | frontend/css/01-forms-settings.css:5799 |
-| a named item in a Settings list: title, label, facts | frontend/css/07-whiteboard-misc.css:12845 |
+| a named item in a Settings list: title, label, facts | frontend/css/07-whiteboard-misc.css:12804 |
 | a narrow measure for prose, wide chrome around it | frontend/css/07-whiteboard-misc.css:4953 |
 | a note's connections: one pill each, its menu inside it | frontend/css/01-forms-settings.css:2462 |
 | a notice: one line the app says about what is on screen | frontend/css/07-whiteboard-misc.css:3946 |
@@ -16948,12 +16947,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a segmented choice inside a dialog | frontend/css/06-timeline-dialogs.css:1193 |
 | a settings group that says what depends on what | frontend/css/07-whiteboard-misc.css:4301 |
 | a settings row where nothing squashes anything else | frontend/css/07-whiteboard-misc.css:3829 |
-| a sheet (DESIGN.md's recipe index, "A sheet") | frontend/css/07-whiteboard-misc.css:13747 |
+| a sheet (DESIGN.md's recipe index, "A sheet") | frontend/css/07-whiteboard-misc.css:13706 |
 | a sticker (MINDMAP_PLAN decision 44, INBOX 642) | frontend/css/library-lazy.css:13275 |
-| a stored file that is no longer stored | frontend/css/02-chat-graph.css:4224 |
+| a stored file that is no longer stored | frontend/css/02-chat-graph.css:4212 |
 | a traced path (§9) | frontend/css/graph-lazy.css:5 |
 | a turn that is still working says so, for as long as it is | frontend/css/03-dashboard-widgets.css:4453 |
-| a zone that cannot shrink says so, instead of spilling | frontend/css/07-whiteboard-misc.css:13107 |
+| a zone that cannot shrink says so, instead of spilling | frontend/css/07-whiteboard-misc.css:13066 |
 | account & security | frontend/css/01-forms-settings.css:3608 |
 | activity heatmap + tag cloud widgets | frontend/css/03-dashboard-widgets.css:1862 |
 | activity log | frontend/css/01-forms-settings.css:2859 |
@@ -16970,8 +16969,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | band 2: 820-1100, iPad landscape and small laptops | frontend/css/07-whiteboard-misc.css:8939 |
 | band 3 (600 to 820): the tab strip fits on its own row | frontend/css/10-responsive.css:13 |
 | band 3: 600-820, iPad portrait, and the sheet that band 4 inherits | frontend/css/07-whiteboard-misc.css:9166 |
-| band 4 (under 600): the editor's own targets (DOCUMENTS_PLAN Phase 6) | frontend/css/07-whiteboard-misc.css:15067 |
-| band 4: an icon-only chip is still a target (Phase 11) | frontend/css/07-whiteboard-misc.css:13070 |
+| band 4 (under 600): the editor's own targets (DOCUMENTS_PLAN Phase 6) | frontend/css/07-whiteboard-misc.css:15000 |
+| band 4: an icon-only chip is still a target (Phase 11) | frontend/css/07-whiteboard-misc.css:13029 |
 | band 4: below 600, the phone | frontend/css/07-whiteboard-misc.css:9523 |
 | band 4: five columns, and the fifth is a sheet | frontend/css/10-responsive.css:250 |
 | band 4: the settings sheet's head may wrap, but not be squashed | frontend/css/09-editor.css:1413 |
@@ -17012,9 +17011,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | finding your way about inside Settings (INBOX 444) | frontend/css/01-forms-settings.css:5895 |
 | first-run onboarding tour | frontend/css/04-chat-dock-appearance.css:2311 |
 | forms | frontend/css/01-forms-settings.css:231 |
-| glass reaches the floating chrome that sat outside it | frontend/css/02-chat-graph.css:5430 |
+| glass reaches the floating chrome that sat outside it | frontend/css/02-chat-graph.css:5418 |
 | glass restraint (UI_MODERNISATION_PLAN.md, Phase 3) | frontend/css/07-whiteboard-misc.css:7405 |
-| graph minimap | frontend/css/02-chat-graph.css:3622 |
+| graph minimap | frontend/css/02-chat-graph.css:3610 |
 | graph polish | frontend/css/03-dashboard-widgets.css:3728 |
 | graph: physics sliders + node popup | frontend/css/04-chat-dock-appearance.css:1478 |
 | heading hierarchy (§35L) | frontend/css/01-forms-settings.css:1 |
@@ -17029,26 +17028,26 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | lock screen (Phase 4) | frontend/css/01-forms-settings.css:2286 |
 | map nodes and their edges (MINDMAP_PLAN.md §5, Phase 2) | frontend/css/07-whiteboard-misc.css:7737 |
 | markdown tables | frontend/css/04-chat-dock-appearance.css:1812 |
-| meeting notes (§17) | frontend/css/02-chat-graph.css:1540 |
+| meeting notes (§17) | frontend/css/02-chat-graph.css:1534 |
 | model cards: the Models screen's suggested downloads (INBOX 444) | frontend/css/01-forms-settings.css:6058 |
 | motion: a dialog element arrives and leaves like the popup recipe | frontend/css/ui-reveal-lazy.css:117 |
 | motion: a heavy page's first visit (INBOX 580) | frontend/css/07-whiteboard-misc.css:10902 |
 | motion: a hover card leaves as it came | frontend/css/ui-reveal-lazy.css:108 |
 | motion: a hover eases (2026-10-05) | frontend/css/04-chat-dock-appearance.css:6330 |
-| motion: a list settles in where its skeleton was (2026-10-05) | frontend/css/07-whiteboard-misc.css:15049 |
+| motion: a list settles in where its skeleton was (2026-10-05) | frontend/css/07-whiteboard-misc.css:14982 |
 | motion: a menu or popover grows from what opened it (INBOX 103, 2026-10-05) | frontend/css/09-editor.css:1319 |
 | motion: a menu that hangs off a button grows from it (INBOX 1565) | frontend/css/ui-reveal-lazy.css:50 |
 | motion: a note's hover card fades and grows from its dot | frontend/css/graph-lazy.css:494 |
-| motion: a page arrives (INBOX 459 (2), 580) | frontend/css/07-whiteboard-misc.css:15192 |
+| motion: a page arrives (INBOX 459 (2), 580) | frontend/css/07-whiteboard-misc.css:15125 |
 | motion: a panel or bar that a click shows fades in (INBOX 1565) | frontend/css/ui-reveal-lazy.css:8 |
 | motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:18267 |
-| motion: a popup arrives, and leaves the way it came (INBOX 580, 2026-10-05) | frontend/css/07-whiteboard-misc.css:15275 |
+| motion: a popup arrives, and leaves the way it came (INBOX 580, 2026-10-05) | frontend/css/07-whiteboard-misc.css:15208 |
 | motion: a sidebar's contents arrive from its edge (INBOX 459 (2)) | frontend/css/07-whiteboard-misc.css:9490 |
 | motion: an Insert menu's chevron turns open, as a select's does | frontend/css/library-lazy.css:18262 |
-| motion: one sliding indicator for every strip (INBOX 459 (2), 2026-10-05) | frontend/css/07-whiteboard-misc.css:14899 |
+| motion: one sliding indicator for every strip (INBOX 459 (2), 2026-10-05) | frontend/css/07-whiteboard-misc.css:14832 |
 | motion: one vocabulary for what opens and folds (INBOX 1506 B) | frontend/css/01-forms-settings.css:2632 |
-| motion: the floating panels join the menu's recipe (INBOX 1415) | frontend/css/07-whiteboard-misc.css:15319 |
-| motion: the opening curtain lifts (INBOX 577) | frontend/css/07-whiteboard-misc.css:15360 |
+| motion: the floating panels join the menu's recipe (INBOX 1415) | frontend/css/07-whiteboard-misc.css:15252 |
+| motion: the opening curtain lifts (INBOX 577) | frontend/css/07-whiteboard-misc.css:15293 |
 | moved from 07-whiteboard-misc.css (L-world-class-1041): rules only an open board reads | frontend/css/board-lazy.css:230 |
 | moved from 07-whiteboard-misc.css (boot CSS cap, 2026-10-17): the OCR workspace's own rules, whose selectors name only ocr-* classes and ids that no boot rule | frontend/css/library-lazy.css:16470 |
 | moved from 07-whiteboard-misc.css (canvasui, the boot CSS budget): board-only rules whose class names no boot file draws and no later boot rule competes with, in their old order | frontend/css/library-lazy.css:14912 |
@@ -17078,12 +17077,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | notes page polish | frontend/css/03-dashboard-widgets.css:2076 |
 | nothing interactive is bare text | frontend/css/07-whiteboard-misc.css:3651 |
 | notifications | frontend/css/07-whiteboard-misc.css:6711 |
-| numbered citations inside an answer | frontend/css/02-chat-graph.css:3864 |
+| numbered citations inside an answer | frontend/css/02-chat-graph.css:3852 |
 | one column of full-width cards, with the phone's tighter gap | frontend/css/library-lazy.css:923 |
 | one control height per Library header row | frontend/css/07-whiteboard-misc.css:5168 |
 | one gap under every card heading | frontend/css/01-forms-settings.css:5111 |
 | one line of facts: a note's meta row | frontend/css/01-forms-settings.css:6637 |
-| one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/07-whiteboard-misc.css:14828 |
+| one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/07-whiteboard-misc.css:14761 |
 | one size for every dropdown | frontend/css/01-forms-settings.css:5074 |
 | one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2262 |
 | one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3492 |
@@ -17130,21 +17129,20 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the Connections dialog (REDESIGN.md §R7.3) | frontend/css/07-whiteboard-misc.css:5064 |
 | the Connections dialog (REDESIGN.md §R7.3) | frontend/css/connections-lazy.css:21 |
 | the Documents dock is one row on a phone (audit 1102 DX13) | frontend/css/library-lazy.css:18583 |
-| the Documents editor on a phone (INBOX 430) | frontend/css/07-whiteboard-misc.css:11442 |
-| the Documents editor on a small laptop (INBOX 430's re-scope) | frontend/css/07-whiteboard-misc.css:11488 |
-| the Graph dock's second row, and the nine pixels that cause it | frontend/css/07-whiteboard-misc.css:14080 |
+| the Documents editor on a phone (INBOX 430) | frontend/css/07-whiteboard-misc.css:11438 |
+| the Documents editor on a small laptop (INBOX 430's re-scope) | frontend/css/07-whiteboard-misc.css:11484 |
 | the HUD: a momentary readout, not a notification | frontend/css/07-whiteboard-misc.css:7145 |
 | the Library (§4, §36F) | frontend/css/library-lazy.css:18 |
 | the Library on a phone (BACKLOG §116.1 item 3) | frontend/css/07-whiteboard-misc.css:7982 |
 | the Library tab's floating action is not the whiteboard's | frontend/css/07-whiteboard-misc.css:10836 |
 | the Library's Activity rows (library.js, `library-${item.kind}`) | frontend/css/library-lazy.css:12960 |
-| the Library, de-vibecoded (the owner: "devibecode all the ui") | frontend/css/07-whiteboard-misc.css:13590 |
+| the Library, de-vibecoded (the owner: "devibecode all the ui") | frontend/css/07-whiteboard-misc.css:13549 |
 | the Library, second pass: cards in reading order, one anatomy | frontend/css/library-lazy.css:9444 |
 | the OCR rail's own switch | frontend/css/07-whiteboard-misc.css:6064 |
 | the Shape libraries dialog (WHITEBOARD_PLAN, "More shapes") | frontend/css/board-lazy.css:52 |
 | the Skills dropdown | frontend/css/04-chat-dock-appearance.css:1100 |
-| the Sources panel | frontend/css/02-chat-graph.css:4479 |
-| the accessible card: the title opens it (INBOX 433) | frontend/css/07-whiteboard-misc.css:14169 |
+| the Sources panel | frontend/css/02-chat-graph.css:4467 |
+| the accessible card: the title opens it (INBOX 433) | frontend/css/07-whiteboard-misc.css:14102 |
 | the agent activity panel: nothing scrolls sideways, nothing folds onto | frontend/css/07-whiteboard-misc.css:10379 |
 | the agent's run, as a timeline | frontend/css/02-chat-graph.css:692 |
 | the app emblem, reused across the UI | frontend/css/03-dashboard-widgets.css:3159 |
@@ -17165,9 +17163,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the bottom docks | frontend/css/07-whiteboard-misc.css:8909 |
 | the chat dock follows its own width (INBOX 694) | frontend/css/04-chat-dock-appearance.css:6508 |
 | the chat page fills its height (§36A) | frontend/css/06-timeline-dialogs.css:1461 |
-| the chat sidebar on a phone | frontend/css/02-chat-graph.css:5026 |
+| the chat sidebar on a phone | frontend/css/02-chat-graph.css:5014 |
 | the chat toolbar, grouped (§36B) | frontend/css/06-timeline-dialogs.css:1613 |
-| the citation peek (INBOX 80) | frontend/css/02-chat-graph.css:3926 |
+| the citation peek (INBOX 80) | frontend/css/02-chat-graph.css:3914 |
 | the code editor: gutter + monospace | frontend/css/library-lazy.css:8314 |
 | the code panel, one compact header and a padded body (the owner, | frontend/css/library-lazy.css:14850 |
 | the composer dock (asked for directly) | frontend/css/04-chat-dock-appearance.css:791 |
@@ -17175,10 +17173,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the connections rail (WORLD_CLASS_PLAN D2; `renderNotesRail`) | frontend/css/04-chat-dock-appearance.css:184 |
 | the context bar (WHITEBOARD_PLAN.md Phase 2, decision 2) | frontend/css/07-whiteboard-misc.css:6429 |
 | the context bar's folded groups (`wbFoldContextBar`) | frontend/css/library-lazy.css:17187 |
-| the dashboard and the labels, de-vibecoded | frontend/css/07-whiteboard-misc.css:11599 |
+| the dashboard and the labels, de-vibecoded | frontend/css/07-whiteboard-misc.css:11595 |
 | the dashboard's greeting banner, on a phone | frontend/css/07-whiteboard-misc.css:10149 |
 | the dashboard's quick actions stop wrapping | frontend/css/07-whiteboard-misc.css:10026 |
-| the dashboard's three densities | frontend/css/07-whiteboard-misc.css:11301 |
+| the dashboard's three densities | frontend/css/07-whiteboard-misc.css:11297 |
 | the desk's own rows (WORLD_CLASS_PLAN D16) | frontend/css/04-chat-dock-appearance.css:3601 |
 | the dialog | frontend/css/sketch-pad.css:9 |
 | the dock (UI_MODERNISATION_PLAN.md Phase 8) | frontend/css/07-whiteboard-misc.css:8044 |
@@ -17193,11 +17191,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the export dialog (WHITEBOARD_PLAN.md Phase 3, decision 4) | frontend/css/board-lazy.css:6 |
 | the faded notes card (WORLD_CLASS_PLAN 15, I4) | frontend/css/03-dashboard-widgets.css:4792 |
 | the field: the `.search-field` recipe, Stop only while something is loading | frontend/css/03-dashboard-widgets.css:1078 |
-| the file picker, in the app's own clothes | frontend/css/07-whiteboard-misc.css:14698 |
+| the file picker, in the app's own clothes | frontend/css/07-whiteboard-misc.css:14631 |
 | the file type picker (INBOX 1482) | frontend/css/library-lazy.css:18206 |
 | the first steps (first-run.js; the head row, the fold and the bar are | frontend/css/05-sidebars-themes.css:3794 |
-| the flat looks carry no glow on a button | frontend/css/07-whiteboard-misc.css:14289 |
-| the flat looks: a selected tab is a place, not an action | frontend/css/07-whiteboard-misc.css:12314 |
+| the flat looks carry no glow on a button | frontend/css/07-whiteboard-misc.css:14222 |
+| the flat looks: a selected tab is a place, not an action | frontend/css/07-whiteboard-misc.css:12273 |
 | the formatting strip says what the caret is already in | frontend/css/09-editor.css:1177 |
 | the glass card | frontend/css/00-tokens-shell.css:3010 |
 | the graph node panel becomes a sheet (GRAPH_PLAN Phase 6) | frontend/css/07-whiteboard-misc.css:9546 |
@@ -17208,11 +17206,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the head: identity, one fact as a dot, an all-icon group | frontend/css/03-dashboard-widgets.css:1018 |
 | the help popover is a popover, not a page (INBOX 206) | frontend/css/07-whiteboard-misc.css:7339 |
 | the in-app confirm dialog (§35F) | frontend/css/06-timeline-dialogs.css:1273 |
-| the lightbox on a phone (INBOX 430) | frontend/css/02-chat-graph.css:3141 |
-| the live action line | frontend/css/02-chat-graph.css:4255 |
-| the lock screen | frontend/css/07-whiteboard-misc.css:14302 |
+| the lightbox on a phone (INBOX 430) | frontend/css/02-chat-graph.css:3129 |
+| the live action line | frontend/css/02-chat-graph.css:4243 |
+| the lock screen | frontend/css/07-whiteboard-misc.css:14235 |
 | the log console (§1) | frontend/css/06-timeline-dialogs.css:860 |
-| the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5048 |
+| the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5036 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12737 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:7796 |
 | the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19913 |
@@ -17249,7 +17247,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the status bar on a small phone | frontend/css/00-tokens-shell.css:2676 |
 | the status bar's Other devices icon and panel (INBOX 896) | frontend/css/lan-lazy.css:77 |
 | the status line and the recent searches | frontend/css/03-dashboard-widgets.css:1093 |
-| the step group (Perplexity's "Finished N steps") | frontend/css/02-chat-graph.css:4328 |
+| the step group (Perplexity's "Finished N steps") | frontend/css/02-chat-graph.css:4316 |
 | the strip's three doors (MINDMAP_PLAN.md §13b) | frontend/css/board-lazy.css:750 |
 | the strips that appear only when they apply | frontend/css/00-tokens-shell.css:1978 |
 | the structural blocks (INBOX 421 b) | frontend/css/05-sidebars-themes.css:1523 |
@@ -17272,7 +17270,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | top bar polish | frontend/css/05-sidebars-themes.css:4320 |
 | transcluded notes (![[note]]) | frontend/css/05-sidebars-themes.css:1686 |
 | two-up cards in tablet portrait | frontend/css/07-whiteboard-misc.css:9436 |
-| type to filter a long list (row 1643, `listFilter` in sheets-selects.js) | frontend/css/07-whiteboard-misc.css:16353 |
+| type to filter a long list (row 1643, `listFilter` in sheets-selects.js) | frontend/css/07-whiteboard-misc.css:16286 |
 | user-tunable corner rounding | frontend/css/04-chat-dock-appearance.css:1841 |
 | web panel (search + reader) | frontend/css/03-dashboard-widgets.css:983 |
 | what a wide screen is for | frontend/css/00-tokens-shell.css:2831 |
@@ -17280,7 +17278,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:397 |
 | what the AI remembers (ROADMAP §39B) | frontend/css/07-whiteboard-misc.css:1446 |
 | what the agent found, as things you can open | frontend/css/07-whiteboard-misc.css:5127 |
-| what the answering model is | frontend/css/02-chat-graph.css:4845 |
+| what the answering model is | frontend/css/02-chat-graph.css:4833 |
 | what the phone block assumed, and the sheet undoes | frontend/css/07-whiteboard-misc.css:9447 |
 | whiteboard fixes (§41) | frontend/css/07-whiteboard-misc.css:1555 |
 | whiteboard objects: images and text boxes, neither tied to a note | frontend/css/07-whiteboard-misc.css:1 |
@@ -17292,13 +17290,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |---|---|
 | frontend/css/00-tokens-shell.css | 3522 |
 | frontend/css/01-forms-settings.css | 6810 |
-| frontend/css/02-chat-graph.css | 5541 |
+| frontend/css/02-chat-graph.css | 5529 |
 | frontend/css/03-dashboard-widgets.css | 5299 |
 | frontend/css/04-chat-dock-appearance.css | 6617 |
 | frontend/css/05-sidebars-themes.css | 6223 |
 | frontend/css/06-timeline-dialogs.css | 3785 |
-| frontend/css/07-whiteboard-misc.css | 16923 |
-| frontend/css/09-editor.css | 1756 |
+| frontend/css/07-whiteboard-misc.css | 16856 |
+| frontend/css/09-editor.css | 1748 |
 | frontend/css/10-responsive.css | 641 |
 | frontend/css/agent-runs-lazy.css | 258 |
 | frontend/css/answer-foot-lazy.css | 302 |
@@ -17334,7 +17332,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/forced-colors-lazy.css | 53 |
 | frontend/css/glass-controls-lazy.css | 23 |
 | frontend/css/goals-lazy.css | 367 |
-| frontend/css/graph-lazy.css | 782 |
+| frontend/css/graph-lazy.css | 823 |
 | frontend/css/help-chat-lazy.css | 38 |
 | frontend/css/icon-picker.css | 171 |
 | frontend/css/improve-lazy.css | 110 |
