@@ -25,6 +25,7 @@ project follows a "waves and phases" development history (see the milestones
 - Chat: the greyed Agent button and the web panel say Agent mode needs a model or the Needle extra, as Help does.
 - Chat: a short notes question ("health notes", "plant watering") is no longer given a pointer to an unrelated Help topic.
 below). Versioning is `0.x` while the app stabilises.
+- Agent: a web search that carries words from your notes asks first however they are written: at the start of a line, with accents, in Chinese, Japanese or Cyrillic, or as a number in other groups.
 - Agent: a skill or plan that read a web page or an imported note in one step now asks before it changes or sends anything in the steps after it, and the task, everything, history and past-chat lists count as outside text when they carry some.
 - Boards: making a note private also drops the saved pictures of the boards that show it; the library kept showing its card's words.
 - Other devices: a phone or tablet can no longer delete or replace backups, clear the activity and speed logs, or start the first download of a dictation model; these stay on the computer Tessellate runs on. Every signed-in device is listed, however it signed in, and Lock everywhere, a new password and a new recovery key also end the connections of outside AI programs.

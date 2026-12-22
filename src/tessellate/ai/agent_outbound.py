@@ -12,12 +12,16 @@ or `approved`) already chose its tools, as before (L-chat-527).
 
 from __future__ import annotations
 
+import json
 import re
+import unicodedata
+from itertools import pairwise
 from typing import TYPE_CHECKING
 from urllib.parse import unquote, urlsplit
 
 from tessellate.ai import common_words, common_words_more, note_rank, tools, toolwords
 from tessellate.ai.agent_policy import _ADDRESS, _OUTBOUND_TOOLS, _bare_host, _page_key
+from tessellate.core import cjk
 from tessellate.search.query import STOPWORDS
 
 if TYPE_CHECKING:
@@ -26,17 +30,24 @@ if TYPE_CHECKING:
 PAGE_TOOLS = frozenset({"read_url", "browser_open"})
 
 _WORD = re.compile(r"[^\W_]+(?:[-:.'\u2019][^\W_]+)*")
+#: Numbers in groups, or single characters with breaks between them.
+_APART = re.compile(r"\d+(?:[\s\-.:]+\d+)+|(?<!\w)[^\W_](?:[\s\-.:]+[^\W_](?!\w)){5,}")
 _YEAR = re.compile(r"(?:19|20)\d\d")
 #: One unbroken run this long in an address nobody typed is not a word on a page: it is where text goes encoded.
 _OPAQUE = re.compile(r"[^\W_]{16,}")
 _ORDINARY = common_words.WORDS | common_words_more.MORE | STOPWORDS
 
 
+def _fold(text: str) -> str:
+    """Lower case without accents, so "Zoë" and "zoe" are one word."""
+    return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
+
+
 def _words(text: str) -> set[str]:
-    """The words of a text, whole and in their parts, and each long number without its separators
+    """The words of a folded text, whole and in their parts, and each long number without its separators
     ("21-19-04" is also "211904"), so a rewritten serial is still the note's."""
     found: set[str] = set()
-    for word in _WORD.findall(text.lower()):
+    for word in _WORD.findall(text):
         parts = [p for p in re.split(r"[^\w]", word) if p]
         found.update((word, *parts, *note_rank.word_keys(parts)))
         digits = re.sub(r"\D", "", word)
@@ -45,34 +56,76 @@ def _words(text: str) -> set[str]:
     return found
 
 
+class _Text:
+    """A text a search's words are looked for in: its words, and its lines with nothing between the letters."""
+
+    def __init__(self, text: str) -> None:
+        self.folded = _fold(text)
+        self.words = _words(self.folded)
+        self.lines = " ".join(re.sub(r"[\W_]+", "", line) for line in self.folded.splitlines())
+
+    def has(self, key: str, stem: str) -> bool:
+        """`key` is a word here, or a long code written with other breaks ("4929 1234" and "49291234")."""
+        return key in self.words or stem in self.words or (len(key) > 5 and any(map(str.isdigit, key)) and key in self.lines)
+
+    def shares(self, piece: str) -> bool:
+        return piece in self.lines
+
+
 def _typed(state: "_TurnState") -> str:
     """Every word the person typed in this chat, this message first."""
     return "\n".join((state.asked or "", *state.earlier))
 
 
+def _sent_words(text: str) -> list[tuple[str, str]]:
+    """Each word a call sends, as (shown, folded). Digits or letters sent apart ("2 1 1 9 0 4") are one more word."""
+    apart = [re.sub(r"[\W_]+", "", m.group(0)) for m in _APART.finditer(text)]
+    return [(word, _fold(word)) for word in dict.fromkeys(_WORD.findall(text.lower()) + apart)]
+
+
 def carried(state: "_TurnState", text: str) -> list[str]:
     """The words of `text` that came from what the model was given (the notes, a tool's result, its own
     earlier answers) and not from the person: a name or a number, or two ordinary words. [] when it carries none."""
-    own = _words(_typed(state))
-    given: set[str] | None = None
+    own = _Text(_typed(state))
+    given: _Text | None = None
     rare, plain = [], []
-    for word in dict.fromkeys(_WORD.findall(unquote(text).lower())):
-        [stem] = note_rank.word_keys([word])
-        if word in own or stem in own or word in STOPWORDS or _YEAR.fullmatch(word) or len(word) < 2:
+    for word, key in _sent_words(unquote(text)):
+        [stem] = note_rank.word_keys([key])
+        if own.has(key, stem) or key in STOPWORDS or _YEAR.fullmatch(key) or len(key) < 2:
             continue
-        if given is None:
-            given = _words(_given(state))
-        if word not in given and stem not in given:
-            continue
-        (plain if word in _ORDINARY or stem in _ORDINARY else rare).append(word)
+        given = given or _Text(_given(state))
+        if cjk.has(key):
+            #: A script written without spaces has no word to match, so each pair of characters stands for one.
+            plain += [p for p in dict.fromkeys(map("".join, pairwise(key))) if given.shares(p) and not own.shares(p)]
+        elif given.has(key, stem):
+            (plain if key in _ORDINARY or stem in _ORDINARY else rare).append(word)
     return rare + plain if rare or len(plain) > 1 else []
+
+
+def _said_in(content: str) -> str:
+    """A message's own words, one string a line: a tool's result is JSON, where a line break is a
+    backslash and an "n" and "ë" is six characters, so its words matched nothing (audit w-security-1222)."""
+    try:
+        left = [json.loads(content)]
+    except ValueError:
+        return content
+    said: list[str] = []
+    while left:
+        value = left.pop()
+        if isinstance(value, dict):
+            left.extend(value.values())
+        elif isinstance(value, list):
+            left.extend(value)
+        elif value is not None and not isinstance(value, bool):
+            said.append(str(value))
+    return "\n".join(said)
 
 
 def _given(state: "_TurnState") -> str:
     """The turn's messages but the app's own instructions and the person's earlier ones."""
     own = {" ".join(said.split()) for said in state.earlier}
     texts = (m["content"] for m in state.messages if m.get("role") != "system" and isinstance(m.get("content"), str))
-    return "\n".join(t for t in texts if " ".join(t.split()) not in own)
+    return "\n".join(_said_in(t) for t in texts if " ".join(t.split()) not in own)
 
 
 def _typed_pages(state: "_TurnState") -> set[str]:
