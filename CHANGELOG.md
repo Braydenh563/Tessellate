@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Library: Contents and Skills open sooner with many notes; only the rows and cards on screen are laid out, and coming back to Skills no longer builds its cards again (at 4x CPU, 1,180 notes: Contents 880 to 376 ms, Skills 320 to 200 ms).
 - Companion: a key pressed elsewhere no longer wakes the resting Atlas; each arrow or Escape played its hundred loops for two seconds (style work after an arrow at 4x CPU: 260 to 7 ms).
 - Menus: a ⋯ menu, a list and the dashboard's menu open in about half the time on a slow computer (traced at 4x CPU: 176 to 96 ms, 148 to 88 ms); each was styled three times on its way out of its card.
 - Settings: opening it no longer writes its lists again when nothing in them changed (359 elements restyled a press to 157).

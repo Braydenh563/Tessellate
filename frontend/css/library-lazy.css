@@ -4575,8 +4575,14 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   background: var(--category-dot);
 }
 
+/* **A row off screen is not styled** (the recipe `.library-grid .library-card` uses; the owner's lag log, 2026-12-22:
+   a chooser on this page opened by key in 536 ms, the frame after it 448 ms). The index holds every note, so showing it
+   restyled 9,757 elements for the 20 rows on screen. 3.025rem is a row's measured height (48.4 px); a focus ring is drawn
+   inside the row (`outline-offset: -2px`), so containment cuts nothing. */
 .contents-list > li {
   min-width: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 3.025rem;
 }
 
 .contents-doc-caret {
@@ -14062,6 +14068,13 @@ input[type="color"].wb-mixed {
 .library-grid .library-card:not(:focus-within) {
   content-visibility: auto;
   contain-intrinsic-size: auto 8.25rem;
+}
+
+/* A skill card the same (the owner's lag log, 2026-12-22: Library sub-tab presses 104 to 176 ms): 28 cards were laid out for
+   the nine on screen, 100 to 147 ms of a Skills press at 4x CPU. 11.75rem is the measured median card (185 to 203 px). */
+.skills-col > .skill-card:not(:focus-within) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 11.75rem;
 }
 
 /* Edge grips on a Live table (`docTableGripsPlugin`, INBOX 904 B23): a bar
