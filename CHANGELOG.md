@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Tests: the folder rename field's ring exception is listed, the new-map focus and the night sky glow branch are pinned as written.
 - Tests: the desk afield walk is sampled 10 s after it returns (the walk takes 5 s); at 20 s a rare act had already warped it.
 - Tests: the engine probe accepts the voiced no-answer leads, which carry the word unquoted.
 - Tests: `ai/llama_server.py`'s health check is listed as loopback in the egress and outbound guards.
