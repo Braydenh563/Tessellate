@@ -18879,7 +18879,7 @@ input[type="color"].wb-mixed {
     flex: 0 0 auto;
     flex-wrap: nowrap;
   }
-  #tab-documents .doc-actions > :is(#doc-ai, #doc-code-snippets-open, #doc-code-assist-open, #doc-code-format, #doc-focus-toggle, .graph-help-toggle),
+  #tab-documents .doc-actions > :is(#doc-ai, #doc-code-snippets-open, #doc-code-assist-open, #doc-code-format, #doc-csv-grid, #doc-focus-toggle, .graph-help-toggle),
   #tab-documents .doc-view-menu,
   #tab-documents #doc-crumbs {
     display: none;

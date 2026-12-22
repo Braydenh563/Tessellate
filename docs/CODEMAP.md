@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16507, test files 5022, tests 33095, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16507, test files 5022, tests 33096, plan headings 683, app scripts 44, boot scripts 59, script files 676.
 
 ## Frontend functions (10415)
 
@@ -3444,29 +3444,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `contactCall` | frontend/js/contacts.js:197 |
-| `contactDetailList` | frontend/js/contacts.js:436 |
+| `contactDetailList` | frontend/js/contacts.js:441 |
 | `contactDetailRow` | frontend/js/contacts.js:142 |
 | `contactEventRow` | frontend/js/contacts.js:253 |
-| `contactFieldList` | frontend/js/contacts.js:465 |
+| `contactFieldList` | frontend/js/contacts.js:470 |
 | `contactFieldRow` | frontend/js/contacts.js:163 |
-| `contactFormActions` | frontend/js/contacts.js:395 |
+| `contactFormActions` | frontend/js/contacts.js:400 |
 | `contactIcon` | frontend/js/contacts.js:21 |
-| `contactInput` | frontend/js/contacts.js:416 |
+| `contactInput` | frontend/js/contacts.js:421 |
 | `contactListRow` | frontend/js/contacts.js:66 |
 | `contactLogRow` | frontend/js/contacts.js:208 |
 | `contactMenuItems` | frontend/js/contacts.js:277 |
 | `contactNamedRow` | frontend/js/contacts.js:266 |
 | `contactNoteLink` | frontend/js/contacts.js:176 |
 | `contactPages` | frontend/js/contacts.js:91 |
-| `contactRemoveButton` | frontend/js/contacts.js:426 |
+| `contactRemoveButton` | frontend/js/contacts.js:431 |
 | `contactSection` | frontend/js/contacts.js:121 |
 | `contactWhen` | frontend/js/contacts.js:28 |
 | `contactsEmpty` | frontend/js/contacts.js:34 |
-| `dayValue` | frontend/js/contacts.js:581 |
+| `dayValue` | frontend/js/contacts.js:588 |
 | `deleteContact` | frontend/js/contacts.js:299 |
 | `openContact` | frontend/js/contacts.js:332 |
-| `openContactEditor` | frontend/js/contacts.js:484 |
-| `openInteractionEditor` | frontend/js/contacts.js:588 |
+| `openContactEditor` | frontend/js/contacts.js:490 |
+| `openInteractionEditor` | frontend/js/contacts.js:595 |
 | `renderContacts` | frontend/js/contacts.js:106 |
 
 ### frontend/js/dash-art.js (22)
@@ -40713,7 +40713,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33095)
+## Tests (33096)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44292,7 +44292,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_phone_note_page_edit.py | 3 |
 | tests/test_phone_note_targets_ui33.py | 2 |
 | tests/test_phone_notes_audit.py | 8 |
-| tests/test_phone_review_1222.py | 2 |
+| tests/test_phone_review_1222.py | 3 |
 | tests/test_phone_select_mode_tap.py | 2 |
 | tests/test_phone_settings_folds.py | 3 |
 | tests/test_phone_settings_targets_l365.py | 2 |

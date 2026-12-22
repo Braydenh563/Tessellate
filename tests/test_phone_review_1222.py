@@ -28,3 +28,11 @@ def test_a_citation_marks_own_figure_is_never_under_its_neighbours_hit_box():
     css = css_text()
     assert "z-index: 1" in _rule(css, ".answer-citation-link::after")
     assert "z-index: 2" in _rule(css, ".answer-citation-link::before")
+
+
+def test_the_grid_button_leaves_a_phones_document_dock_for_the_menu():
+    """Read from the CSS and markup: the width it frees is only measurable in a browser."""
+    css = css_text()
+    hidden = re.findall(r"#tab-documents \.doc-actions > :is\(([^)]*)\),\s*\n\s*#tab-documents \.doc-view-menu", css)
+    assert any("#doc-csv-grid" in selectors for selectors in hidden)
+    assert 'data-click-proxy="doc-csv-grid"' in (ROOT / "frontend/surfaces/documents.html").read_text()
