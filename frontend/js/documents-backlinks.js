@@ -116,14 +116,14 @@
           "PUT",
           { content },
           { content: next },
-          () => (row.kind === "note" ? loadEntries() : loadDocuments(currentDoc?.id))
+          () => (row.kind === "note" ? refreshEntries([row.id]) : loadDocuments(currentDoc?.id))
         );
       if (row.kind === "note") {
         await apiJson(`/entries/${row.id}`, {
           method: "PUT",
           body: JSON.stringify({ content: next }),
         });
-        loadEntries();
+        refreshEntries([row.id]);
       } else {
         const saved = await apiJson(`/documents/${row.id}`, {
           method: "PUT",

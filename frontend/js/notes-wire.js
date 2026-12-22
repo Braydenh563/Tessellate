@@ -202,7 +202,7 @@ function offerWikiRename(entryId, saved) {
       const done = await apiJson(`/entries/${entryId}/wiki-rename`, { method: "POST", body: JSON.stringify({ old: offer.old }) });
       pushWikiRenameUndo(entryId, offer.old, done);
       toast(`Updated ${nounCount(done.rewritten, "note")}.`);
-      await loadEntries().catch(() => {});
+      await refreshEntries([entryId, ...done.notes.map((note) => note.id)]).catch(() => {});
     } catch (error) {
       toast(error.message || voiceLine("failed", "update those links"), true);
     }

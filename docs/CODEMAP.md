@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10564, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16593, test files 5044, tests 33357, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10564, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16593, test files 5045, tests 33360, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
 ## Frontend functions (10564)
 
@@ -6367,27 +6367,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `chip` | frontend/js/entry-card.js:32 |
-| `entryItem` | frontend/js/entry-card.js:324 |
-| `entryMentionedDatesChip` | frontend/js/entry-card.js:262 |
-| `entryOverflowMenu` | frontend/js/entry-card.js:1500 |
-| `favouriteButton` | frontend/js/entry-card.js:1382 |
-| `heldCategoryMark` | frontend/js/entry-card.js:315 |
-| `linkKebab` | frontend/js/entry-card.js:1335 |
+| `entryItem` | frontend/js/entry-card.js:325 |
+| `entryMentionedDatesChip` | frontend/js/entry-card.js:263 |
+| `entryOverflowMenu` | frontend/js/entry-card.js:1501 |
+| `favouriteButton` | frontend/js/entry-card.js:1383 |
+| `heldCategoryMark` | frontend/js/entry-card.js:316 |
+| `linkKebab` | frontend/js/entry-card.js:1336 |
 | `meetingGlance` | frontend/js/entry-card.js:76 |
 | `noteClampRefit` | frontend/js/entry-card.js:11 |
-| `noteMetaMore` | frontend/js/entry-card.js:1455 |
-| `noteReviewActions` | frontend/js/entry-card.js:1348 |
-| `notesSpanSpaces` | frontend/js/entry-card.js:1473 |
-| `publishDraft` | frontend/js/entry-card.js:1541 |
-| `renderAttachmentCards` | frontend/js/entry-card.js:1430 |
+| `noteMetaMore` | frontend/js/entry-card.js:1456 |
+| `noteReviewActions` | frontend/js/entry-card.js:1349 |
+| `notesSpanSpaces` | frontend/js/entry-card.js:1474 |
+| `publishDraft` | frontend/js/entry-card.js:1542 |
+| `renderAttachmentCards` | frontend/js/entry-card.js:1431 |
 | `renderInlineAction` | frontend/js/entry-card.js:141 |
 | `rowHost` | frontend/js/entry-card.js:25 |
 | `rowOn` | frontend/js/entry-card.js:18 |
 | `rowRun` | frontend/js/entry-card.js:19 |
-| `searchHighlightTerms` | frontend/js/entry-card.js:1493 |
-| `searchLines` | frontend/js/entry-card.js:1484 |
+| `searchHighlightTerms` | frontend/js/entry-card.js:1494 |
+| `searchLines` | frontend/js/entry-card.js:1485 |
 | `smallButton` | frontend/js/entry-card.js:34 |
-| `sourceProvenanceChip` | frontend/js/entry-card.js:303 |
+| `sourceProvenanceChip` | frontend/js/entry-card.js:304 |
 | `tagAddChipKind` | frontend/js/entry-card.js:42 |
 
 ### frontend/js/entry-menu.js (11)
@@ -6500,18 +6500,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `chatTurnTranscript` | frontend/js/gesture-kit.js:20 |
-| `clearNotifications` | frontend/js/gesture-kit.js:557 |
+| `clearNotifications` | frontend/js/gesture-kit.js:558 |
 | `commitExtractPreview` | frontend/js/gesture-kit.js:310 |
 | `editChatAnswer` | frontend/js/gesture-kit.js:183 |
 | `explainNote` | frontend/js/gesture-kit.js:264 |
 | `openChatModelPanel` | frontend/js/gesture-kit.js:94 |
-| `openKebabSheet` | frontend/js/gesture-kit.js:504 |
-| `pasteHighlight` | frontend/js/gesture-kit.js:621 |
-| `recordThought` | frontend/js/gesture-kit.js:612 |
-| `saveThought` | frontend/js/gesture-kit.js:586 |
-| `showAskAsOf` | frontend/js/gesture-kit.js:393 |
+| `openKebabSheet` | frontend/js/gesture-kit.js:505 |
+| `pasteHighlight` | frontend/js/gesture-kit.js:622 |
+| `recordThought` | frontend/js/gesture-kit.js:613 |
+| `saveThought` | frontend/js/gesture-kit.js:587 |
+| `showAskAsOf` | frontend/js/gesture-kit.js:394 |
 | `showChatModelPanelOff` | frontend/js/gesture-kit.js:58 |
-| `toggleDictation` | frontend/js/gesture-kit.js:423 |
+| `toggleDictation` | frontend/js/gesture-kit.js:424 |
 | `wireChatModelPanelDismiss` | frontend/js/gesture-kit.js:71 |
 
 ### frontend/js/goals-view.js (20)
@@ -7053,23 +7053,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `closeGraphNewNote` | frontend/js/graph-minimap.js:49 |
-| `exportGraphPng` | frontend/js/graph-minimap.js:107 |
-| `graphGlide` | frontend/js/graph-minimap.js:550 |
-| `graphGlideMs` | frontend/js/graph-minimap.js:481 |
-| `graphMinimapCanShow` | frontend/js/graph-minimap.js:209 |
-| `graphMinimapChildren` | frontend/js/graph-minimap.js:231 |
-| `graphMinimapEdgePairs` | frontend/js/graph-minimap.js:164 |
-| `graphMinimapFinite` | frontend/js/graph-minimap.js:586 |
-| `graphMinimapFrame` | frontend/js/graph-minimap.js:600 |
-| `graphMinimapPaint` | frontend/js/graph-minimap.js:327 |
-| `graphMinimapQueuePaint` | frontend/js/graph-minimap.js:216 |
-| `graphMinimapSet` | frontend/js/graph-minimap.js:249 |
-| `graphMinimapShown` | frontend/js/graph-minimap.js:201 |
+| `exportGraphPng` | frontend/js/graph-minimap.js:108 |
+| `graphGlide` | frontend/js/graph-minimap.js:551 |
+| `graphGlideMs` | frontend/js/graph-minimap.js:482 |
+| `graphMinimapCanShow` | frontend/js/graph-minimap.js:210 |
+| `graphMinimapChildren` | frontend/js/graph-minimap.js:232 |
+| `graphMinimapEdgePairs` | frontend/js/graph-minimap.js:165 |
+| `graphMinimapFinite` | frontend/js/graph-minimap.js:587 |
+| `graphMinimapFrame` | frontend/js/graph-minimap.js:601 |
+| `graphMinimapPaint` | frontend/js/graph-minimap.js:328 |
+| `graphMinimapQueuePaint` | frontend/js/graph-minimap.js:217 |
+| `graphMinimapSet` | frontend/js/graph-minimap.js:250 |
+| `graphMinimapShown` | frontend/js/graph-minimap.js:202 |
 | `graphNewMayLeave` | frontend/js/graph-minimap.js:31 |
-| `graphRailOffset` | frontend/js/graph-minimap.js:724 |
-| `initGraphDockHeightToken` | frontend/js/graph-minimap.js:684 |
-| `initGraphRailToken` | frontend/js/graph-minimap.js:729 |
-| `initGraphToastClearance` | frontend/js/graph-minimap.js:756 |
+| `graphRailOffset` | frontend/js/graph-minimap.js:725 |
+| `initGraphDockHeightToken` | frontend/js/graph-minimap.js:685 |
+| `initGraphRailToken` | frontend/js/graph-minimap.js:730 |
+| `initGraphToastClearance` | frontend/js/graph-minimap.js:757 |
 | `placeGraphNewNote` | frontend/js/graph-minimap.js:7 |
 | `saveGraphNewNote` | frontend/js/graph-minimap.js:60 |
 
@@ -7967,14 +7967,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `binRoutes` | frontend/js/library-render.js:586 |
-| `keepLibraryScroll` | frontend/js/library-render.js:716 |
+| `binRoutes` | frontend/js/library-render.js:584 |
+| `keepLibraryScroll` | frontend/js/library-render.js:714 |
 | `libraryActions` | frontend/js/library-render.js:292 |
-| `librarySelectedItems` | frontend/js/library-render.js:674 |
-| `linkNoteFromLibrary` | frontend/js/library-render.js:604 |
+| `librarySelectedItems` | frontend/js/library-render.js:672 |
+| `linkNoteFromLibrary` | frontend/js/library-render.js:602 |
 | `renderLibrary` | frontend/js/library-render.js:4 |
-| `renderLibraryContextBars` | frontend/js/library-render.js:623 |
-| `toggleLibrarySelection` | frontend/js/library-render.js:678 |
+| `renderLibraryContextBars` | frontend/js/library-render.js:621 |
+| `toggleLibrarySelection` | frontend/js/library-render.js:676 |
 | `withLibraryCopyActions` | frontend/js/library-render.js:270 |
 
 ### frontend/js/library-selectbars.js (13)
@@ -41042,7 +41042,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33357)
+## Tests (33360)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44369,6 +44369,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_one_icon_weight_105.py | 2 |
 | tests/test_one_minimise_per_head_721.py | 1 |
 | tests/test_one_minute_tick_s38.py | 3 |
+| tests/test_one_note_change_list.py | 3 |
 | tests/test_one_note_total_470.py | 2 |
 | tests/test_one_noun_per_thing.py | 4 |
 | tests/test_one_reader.py | 2 |

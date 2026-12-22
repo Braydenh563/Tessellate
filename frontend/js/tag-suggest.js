@@ -448,7 +448,7 @@ async function addTagTo(entry, tag) {
     await api(`/entries/${entry.id}`, { method: "PUT", body: JSON.stringify({ tags: [...entry.tags, tag] }) });
     pushEntryPutUndo(entry.id, `Tagged a note “${tag}”`, { tags: [...entry.tags] }, { tags: [...entry.tags, tag] });
     toast(voiceLine("done", `Tagged “${tag}”`));
-    loadEntries();
+    refreshEntries([entry.id]);
     return true;
   } catch (error) {
     toast(error.message, true);

@@ -437,7 +437,7 @@ function libraryActions(item) {
         }
         toast(voiceLine("done", `Archived “${item.title}”`));
         reload();
-        loadEntries();
+        refreshEntries([item.id]);
       }),
       makeMenuItem("ph:trash Move to bin", "Bin this note: recoverable", async () => {
         try {
@@ -447,19 +447,19 @@ function libraryActions(item) {
           return;
         }
         reload();
-        loadEntries();
+        refreshEntries([item.id]);
         //: The one bin action in the app without Undo on its toast: the
         //: Notes tab's had it (pushUndo, the undo bar and the toast agree),
         //: the Library's card menu did not. Same recipe, same words.
         const restoreIt = async () => {
           await apiJson(`/entries/${item.id}/restore`, { method: "POST" });
           reload();
-          loadEntries();
+          refreshEntries([item.id]);
         };
         const binIt = async () => {
           await apiJson(`/entries/${item.id}`, { method: "DELETE" });
           reload();
-          loadEntries();
+          refreshEntries([item.id]);
         };
         const action = pushUndo("Moved a note to the bin", restoreIt, binIt);
         toastAction(`Moved ${toastName(item.title, "the note")} to the bin.`, "Undo", async () => {
@@ -478,13 +478,11 @@ function libraryActions(item) {
         if (!(await ensureModule("tagManager"))) return;
         await runTagEdit(`Renamed “${item.title}” to “${next}”`, "/tags/rename", { old: item.title, new: next }, { [item.title]: next });
         reload();
-        loadEntries();
       }),
       makeMenuItem("ph:trash Remove everywhere", "Take this tag off every note", async () => {
         if (!(await ensureModule("tagManager"))) return;
         await removeTagsEverywhere([item.title]);
         reload();
-        loadEntries();
       }),
     ];
   }
@@ -616,7 +614,7 @@ async function linkNoteFromLibrary(item) {
     return;
   }
   toast(voiceLine("done", "Linked"));
-  loadEntries();
+  refreshEntries([item.id, other.id]);
 }
 
 // The two strips that only appear when they have something to say.

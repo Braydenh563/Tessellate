@@ -857,14 +857,14 @@
       const current = await apiJson(`/entries/${entry.entryId}`);
       await apiJson(`/entries/${entry.entryId}`, { method: "PUT", body: JSON.stringify({ content: entry.content }) });
       to.push({ action: "note", entryId: entry.entryId, content: current.content });
-      await loadEntries();
+      await refreshEntries([entry.entryId]);
       return true;
     }
     if (entry.action === "noteMade" || entry.action === "noteBinned") {
       const made = entry.action === "noteMade";
       await apiJson(made ? `/entries/${entry.entryId}` : `/entries/${entry.entryId}/restore`, { method: made ? "DELETE" : "POST" });
       to.push({ action: made ? "noteBinned" : "noteMade", entryId: entry.entryId });
-      await loadEntries();
+      await refreshEntries([entry.entryId]);
       return true;
     }
     //: The map's layout, numbering and theme as they were (`wbHistoryFromRows`):
