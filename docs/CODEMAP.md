@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10579, frontend ids 3135, CSS sections 550, backend routes 901, backend modules 16613, test files 5045, tests 33377, plan headings 683, app scripts 44, boot scripts 59, script files 684.
+Counts: frontend functions 10579, frontend ids 3135, CSS sections 550, backend routes 901, backend modules 16614, test files 5045, tests 33380, plan headings 683, app scripts 44, boot scripts 59, script files 684.
 
 ## Frontend functions (10579)
 
@@ -18639,7 +18639,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16613)
+## Backend modules (16614)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26296,25 +26296,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `pick` | src/tessellate/ai/neighbours.py:42 |
 | `reads_whole` | src/tessellate/ai/neighbours.py:25 |
 
-### src/tessellate/ai/newer_notes.py (15)
+### src/tessellate/ai/newer_notes.py (16)
 
 | Name | File:line |
 |---|---|
-| `Note` | src/tessellate/ai/newer_notes.py:62 |
-| `Offer` | src/tessellate/ai/newer_notes.py:69 |
-| `_flat` | src/tessellate/ai/newer_notes.py:167 |
-| `_key` | src/tessellate/ai/newer_notes.py:84 |
-| `_link_name` | src/tessellate/ai/newer_notes.py:159 |
-| `_place` | src/tessellate/ai/newer_notes.py:188 |
-| `_prose` | src/tessellate/ai/newer_notes.py:110 |
-| `_quote` | src/tessellate/ai/newer_notes.py:148 |
-| `_read` | src/tessellate/ai/newer_notes.py:92 |
-| `_sections` | src/tessellate/ai/newer_notes.py:121 |
-| `_sentences` | src/tessellate/ai/newer_notes.py:138 |
-| `_terms` | src/tessellate/ai/newer_notes.py:100 |
-| `_weights` | src/tessellate/ai/newer_notes.py:171 |
-| `find` | src/tessellate/ai/newer_notes.py:202 |
-| `moved` | src/tessellate/ai/newer_notes.py:240 |
+| `Note` | src/tessellate/ai/newer_notes.py:69 |
+| `Offer` | src/tessellate/ai/newer_notes.py:76 |
+| `_flat` | src/tessellate/ai/newer_notes.py:188 |
+| `_key` | src/tessellate/ai/newer_notes.py:91 |
+| `_link_name` | src/tessellate/ai/newer_notes.py:180 |
+| `_names` | src/tessellate/ai/newer_notes.py:145 |
+| `_place` | src/tessellate/ai/newer_notes.py:209 |
+| `_prose` | src/tessellate/ai/newer_notes.py:117 |
+| `_quote` | src/tessellate/ai/newer_notes.py:169 |
+| `_read` | src/tessellate/ai/newer_notes.py:99 |
+| `_sections` | src/tessellate/ai/newer_notes.py:128 |
+| `_sentences` | src/tessellate/ai/newer_notes.py:159 |
+| `_terms` | src/tessellate/ai/newer_notes.py:107 |
+| `_weights` | src/tessellate/ai/newer_notes.py:192 |
+| `find` | src/tessellate/ai/newer_notes.py:225 |
+| `moved` | src/tessellate/ai/newer_notes.py:264 |
 
 ### src/tessellate/ai/no_model_text.py (27)
 
@@ -41091,7 +41092,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33377)
+## Tests (33380)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44213,7 +44214,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_new_note_called_1102.py | 3 |
 | tests/test_new_notes_recency_1102.py | 5 |
 | tests/test_new_untitled.py | 2 |
-| tests/test_newer_notes.py | 21 |
+| tests/test_newer_notes.py | 24 |
 | tests/test_newer_notes_page.py | 6 |
 | tests/test_newest_notes_clause_671.py | 1 |
 | tests/test_night_bar_614.py | 4 |

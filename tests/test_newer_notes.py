@@ -12,6 +12,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from tessellate.ai import newer_notes
+from tests import newer_notes_corpus
 from tests._clock import pin_clock
 
 DOC = """# Harbor launch brief
@@ -49,9 +50,9 @@ def test_a_note_about_the_pricing_table_lands_under_pricing():
 
 
 def test_the_quote_is_the_sentence_that_shares_the_words_not_the_first():
-    text = "Ate a sandwich. The store review came back rejected over the screenshots."
+    text = "Ate a sandwich. The Harbor store review came back rejected over the screenshots."
     found = _find([_note(2, text)])
-    assert found and found[0].quote == "The store review came back rejected over the screenshots."
+    assert found and found[0].quote == "The Harbor store review came back rejected over the screenshots."
     assert found[0].section == "Launch risks"
 
 
@@ -61,6 +62,36 @@ def test_one_shared_everyday_word_is_not_enough():
 
 def test_an_unrelated_note_is_not_offered():
     assert _find([_note(4, "Sourdough starter doubled after the second feed")]) == []
+
+
+def test_two_shared_words_need_a_name_from_the_page():
+    """Two ordinary words in common are as often another subject (someone else's store, another review)."""
+    assert _find([_note(8, "The store review of my blender took a star off")]) == []
+    named = _find([_note(9, "The Harbor store review is booked")])
+    assert [f.id for f in named] == [9]
+    many = _find([_note(10, "The paid tier comparison table is unreadable")])
+    assert [f.id for f in many] == [10], "four of the page's words are enough without a name"
+
+
+def test_a_name_inside_the_page_counts_but_a_month_does_not():
+    page = "Trip in April\n\n## Days\n\nStay in Asakusa near the temple, blossom in April.\n"
+    assert _find([_note(11, "Asakusa temple opens early")], content=page, title="Japan plan")
+    assert _find([_note(12, "Holiday club in April, the temple fete too")], content=page, title="Japan in April") == []
+
+
+def test_offers_on_a_made_up_notebook_are_rarely_wrong():
+    """The measure the rules are held to: six pages, everyday notes, and near misses that share their words."""
+    notes = [_note(i, text) for i, (_, text) in enumerate(newer_notes_corpus.NOTES)]
+    near = [_note(1000 + i, text) for i, text in enumerate(newer_notes_corpus.NEAR_MISSES)]
+    right = wrong = misled = 0
+    for key, (title, content) in newer_notes_corpus.PAGES.items():
+        for o in newer_notes.find(title, content, notes, notes, limit=999):
+            good = key in newer_notes_corpus.NOTES[o.id][0]
+            right, wrong = right + good, wrong + (not good)
+        misled += len(newer_notes.find(title, content, near, notes + near, limit=999))
+    assert wrong == 0, "an everyday note was offered to a page it is not about"
+    assert misled <= 4, "near misses offered"
+    assert right >= 19, "true offers lost"
 
 
 def test_a_note_the_page_already_quotes_or_links_is_left_out():
@@ -104,8 +135,8 @@ def test_a_document_with_no_headings_has_no_section():
 
 
 def test_headings_inside_code_fences_are_not_sections():
-    content = "## Real\n\nThe store review and its screenshots.\n\n```\n## Fake\n```\n"
-    found = _find([_note(10, "Store review wants new screenshots")], content=content, title="x")
+    content = "## Real\n\nThe Apple store review and its screenshots.\n\n```\n## Fake\n```\n"
+    found = _find([_note(10, "Apple store review wants new screenshots")], content=content, title="x")
     assert found and found[0].section == "Real"
 
 
@@ -161,7 +192,7 @@ def test_route_dismiss_and_caught_up_keep_the_page_quiet_without_touching_it(cli
     stamp = client.get(f"/documents/{doc}").json()["updated_at"]
     day(2)
     a = _make(client, "Harbor store review rejected the screenshots")
-    b = _make(client, "Pricing comparison table confuses testers")
+    b = _make(client, "Harbor pricing comparison table confuses testers")
     answer = client.post(f"/documents/{doc}/newer", json={"skip": [a]})
     assert answer.status_code == 200
     assert _ids(client, doc) == [b]
@@ -215,14 +246,14 @@ def test_each_mark_can_be_taken_back(client, day):
 
 def test_a_repeated_heading_is_told_apart():
     """"Food" under day one and under day two are two places: the offer says which."""
-    content = "## Day one\n### Food\nPasteis near the river.\n## Day two\n### Food\nSardines at the harbour grill.\n"
-    found = _find([_note(20, "Book the grill for sardines by the harbour")], content=content, title="x")
+    content = "## Day one\n### Food\nPasteis near the river.\n## Day two\n### Food\nSardines at the Belem harbour grill.\n"
+    found = _find([_note(20, "Book the grill for sardines by the harbour in Belem")], content=content, title="x")
     assert [(o.section, o.nth) for o in found] == [("Food", 1)]
 
 
 def test_a_note_that_starts_with_code_is_quoted_and_linked_by_its_words():
-    found = _find([_note(21, "```python\nprint('store review')\n```\nThe store review rejected the screenshots.")])
-    assert [(o.quote, o.link) for o in found] == [("The store review rejected the screenshots.", "The store review rejected the screenshots.")]
+    found = _find([_note(21, "```python\nprint('store review')\n```\nThe Harbor store review rejected the screenshots.")])
+    assert [(o.quote, o.link) for o in found] == [("The Harbor store review rejected the screenshots.", "The Harbor store review rejected the screenshots.")]
 
 
 def test_a_note_that_is_only_code_is_not_offered():

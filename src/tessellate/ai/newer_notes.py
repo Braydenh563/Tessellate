@@ -3,7 +3,8 @@
 A document is written once and the notebook keeps going, so a brief or an itinerary goes quietly out of date while
 the news sits in notes nobody carries back to it. This finds those notes with no model. A note is offered only when it
 shares at least `NEEDED` words with one heading of the page (the page's title counting for every heading) that are
-rare in this notebook, so "week" and "talked" connect nothing. Each offer says which words, under which heading, and
+rare in this notebook, so "week" and "talked" connect nothing; under `ENOUGH` of them, one has to be a name from the
+page. A wrong offer costs more than a missed one. Each offer says which words, under which heading, and
 quotes the note's own sentence; nothing is written anywhere.
 
 The caller chooses the notes (newer than the page's mark, never private ones) and the corpus rarity is measured in.
@@ -26,6 +27,9 @@ from tessellate.search.query import STOPWORDS
 
 #: Rare shared words a note needs before it is offered. One is a coincidence.
 NEEDED = 2
+#: Shared words that are enough by themselves; under this, one of them must be a name from the page (its title's words,
+#: its proper nouns). Two ordinary words in common are as often another subject, and silence costs less than that.
+ENOUGH = 4
 #: A word is rare while it is in at most this share of the notebook (never under `RARE_FLOOR` notes).
 RARE_SHARE = 0.08
 #: The page's own name (a project, a place) is allowed to be on far more notes and still count.
@@ -50,6 +54,9 @@ _PLAIN = frozenset(
     when where which while who why will with without work would year years yesterday yet you your
     hour hours minute minutes night nights morning evening afternoon tonight people person know knew""".split()
 )
+
+#: A date is not a subject: "April" in a title is no reason to offer everything that happens in April.
+_DATES = frozenset("january february march april june july august september october november december monday tuesday wednesday thursday friday saturday sunday".split())
 
 _WORD = lazy_compile(r"[^\W_]+(?:['’][^\W_]+)?")
 _HEADING = lazy_compile(r"^ {0,3}(#{1,6})[ \t]+(\S.*)$")
@@ -135,6 +142,20 @@ def _sections(title: str, content: str) -> list[tuple[str, int, str]]:
     return [(name, nth, "\n".join(lines)) for name, nth, lines in out]
 
 
+def _names(content: str) -> set[str]:
+    """Keys of the words the page writes as names: a capital inside the word or inside a sentence, or a sentence
+    opening on two capitals. Headings are left out, being capitalised anyway."""
+    out: set[str] = set()
+    for line in _prose(content):
+        if _HEADING.match(line):
+            continue
+        for sentence in _STOP_AT.split(_LEAD.sub("", line.strip())):
+            words = _WORD.findall(sentence)
+            paired = len(words) > 1 and words[1][0].isupper()
+            out.update(_terms(" ".join(w for i, w in enumerate(words) if w != w[:1] + w[1:].lower() or (w[0].isupper() and (i or paired)))))
+    return out
+
+
 def _sentences(text: str) -> list[tuple[bool, str]]:
     """(is a heading, sentence) for each sentence of a note, its line marks taken off."""
     out = []
@@ -185,13 +206,15 @@ def _weights(corpus: Iterable[Note], titled: dict[str, str]) -> Callable[[str], 
     return weight
 
 
-def _place(words: dict[str, str], sections: list, titled: dict[str, str], weight: Callable[[str], float]) -> tuple[float, str, int, list[str]]:
+def _place(words: dict[str, str], sections: list, titled: dict[str, str], anchors: set[str], weight: Callable[[str], float]) -> tuple[float, str, int, list[str]]:
     """(score, heading, which of that name, shared words) for where a note's words bear hardest; no words when it bears nowhere."""
     best: tuple[float, str, int, list[str]] = (0.0, "", 0, [])
     for name, nth, terms in sections:
         shared = [s for s in words if (s in terms or s in titled) and weight(s) > 0]
         #: At least one word from the heading's own text, unless this is the page as a whole.
         if len(shared) < NEEDED or (name and not any(s in terms for s in shared)):
+            continue
+        if len(shared) < ENOUGH and anchors.isdisjoint(shared):
             continue
         score = sum(weight(s) * (1.5 if s in titled else 1.0) for s in shared) + (0.01 if name else 0.0)
         if score > best[0]:
@@ -208,12 +231,13 @@ def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note]
     sections = [(name, nth, _terms(body)) for name, nth, body in _sections(title, content)]
     linked = {manager_text.wiki_target(inner).casefold() for inner in _WIKI.findall(content or "")}
     page = _flat(content)
+    anchors = (set(titled) | _names(content)) - {_key(d) for d in _DATES}
 
     offers: list[Offer] = []
     for note in notes:
         text = note.text[:NOTE_CHARS]
         words = _terms(text)
-        score, section, nth, shared = _place(words, sections, titled, weight)
+        score, section, nth, shared = _place(words, sections, titled, anchors, weight)
         if not shared:
             continue
         link = _link_name(note.text)

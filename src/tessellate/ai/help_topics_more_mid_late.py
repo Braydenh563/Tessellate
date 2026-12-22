@@ -233,7 +233,8 @@ MID_LATE_TOPICS.extend(
                 "notes written after this document",
             ),
             "body": (
-                "A document lists the notes written after it that share its words, "
+                "A document lists the notes written after it that share its words "
+                "(a name from it, or several words: a doubtful one is not offered), "
                 "with no model: a chip in the status bar says how many, and opens "
                 "Since you wrote this in the Outline sidebar. Each row has the "
                 "note's sentence and the heading it belongs under. Add to page "
