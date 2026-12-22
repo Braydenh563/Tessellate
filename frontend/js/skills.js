@@ -642,8 +642,8 @@ function enterSelectMode() {
 
 function exitSelectMode() {
   selectMode = false;
-  //: The batch bar was where the keyboard was; the Select control (or, when it is folded away, the first row) takes it (audit 1031 N11).
-  restoreFocusTo(() => ($("select-btn").offsetParent ? $("select-btn") : document.querySelector("#entry-list > li")));
+  //: The batch bar was where the keyboard was; the Select control (or, when it is folded away, the first row) takes it (audit 1031 N11), and on the Timeline its Options.
+  restoreFocusTo(() => ($("select-btn").offsetParent ? $("select-btn") : [...document.querySelectorAll("#timeline-options-menu > summary, #entry-list > li")].find((el) => el.offsetParent)));
   selectedIds.clear();
   hide("batch-bar");
   $("browse").classList.remove("selecting");
