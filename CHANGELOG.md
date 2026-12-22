@@ -17,6 +17,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Desktop app: Ctrl+R and F5 reload the window (owner, 2026-12-22).
 - Logs: the live badge opens a small menu that says what it means and pauses, resumes or retries (owner, 2026-12-22).
 - Chat: "weekly brief" (and briefing, update, overview, rundown, report, wrap-up, catch-up, "brief me on my week") is this week's review with a model or none, and "daily brief" the day's briefing; they fell to a note search and an old note led the answer (owner, 2026-12-22).
+- Codemap regenerated.
+- Tests: the folder rename field's ring exception is listed, the new-map focus and the night sky glow branch are pinned as written.
+- Tests: the desk afield walk is sampled 10 s after it returns (the walk takes 5 s); at 20 s a rare act had already warped it.
+- Tests: the engine probe accepts the voiced no-answer leads, which carry the word unquoted.
+- Tests: `ai/llama_server.py`'s health check is listed as loopback in the egress and outbound guards.
+- Tests: the caret readout (line ending suffix), the slides row (`docSyncExportRows`) and the stream-mode table pins follow the code.
+- Tests: the document save and conflict harnesses stub `docEolApply`, which the save now calls.
+- Companion: two functions were both named nameMarkBuddySettle; the resting-choice one is renamed, and its pins follow the words measure it now uses.
+- Graph: the layout switch's busy line is set by the renderer, which already owns that region.
+- Documents: opening a document closes the block hover bar first (the pin's window is the first lines after the sequence number).
+- Goals: the add-item hover and focus words use the text-safe accent.
+- Review sheet: a failed category read shows Try again instead of an empty picker.
+- Help: the review cards answer's badge read "Study" and opened Tools it can use; it now opens the Dashboard.
+- Help: the blind comparison's body said "a tie", which made "how do I tie a tie?" answer with the capture steps; reworded.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

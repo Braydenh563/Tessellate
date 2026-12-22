@@ -56,7 +56,7 @@ def test_out_after_three_quiet_minutes_unseen_a_while_and_back_by_the_same_side(
     assert all(row[0] >= unseen[-1][0] - 1.5 for row in unseen if row[3] is not None and row[3] < 1000)
     after = seen[i1 + 1:]
     assert after and after[0][2] > 0.0
-    stood = next(row for row in after if row[0] > after[0][0] + 20)
+    stood = next(row for row in after if row[0] > after[0][0] + 10)
     assert abs(stood[1] - stood[5]) <= 45, "back home on foot"
     assert home is not None
 
