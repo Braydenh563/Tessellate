@@ -30,8 +30,10 @@ if TYPE_CHECKING:
 PAGE_TOOLS = frozenset({"read_url", "browser_open"})
 
 _WORD = re.compile(r"[^\W_]+(?:[-:.'\u2019][^\W_]+)*")
-#: Numbers in groups, or single characters with breaks between them.
-_APART = re.compile(r"\d+(?:[\s\-.:]+\d+)+|(?<!\w)[^\W_](?:[\s\-.:]+[^\W_](?!\w)){5,}")
+#: Numbers in groups, or single characters with breaks between them, whatever the breaks are.
+_APART = re.compile(r"\d+(?:[\W_]+\d+)+|(?<![^\W_])[^\W_](?:[\W_]+[^\W_](?![^\W_])){5,}")
+#: One unbroken stretch with a break inside it: "x49_29183" is the note's X4929183.
+_STRETCH = re.compile(r"[^\W_]+(?:[^\w\s]|_|[^\W_])*[^\W_]")
 _YEAR = re.compile(r"(?:19|20)\d\d")
 #: One unbroken run this long in an address nobody typed is not a word on a page: it is where text goes encoded.
 _OPAQUE = re.compile(r"[^\W_]{16,}")
@@ -65,8 +67,16 @@ class _Text:
         self.lines = " ".join(re.sub(r"[\W_]+", "", line) for line in self.folded.splitlines())
 
     def has(self, key: str, stem: str) -> bool:
-        """`key` is a word here, or a long code written with other breaks ("4929 1234" and "49291234")."""
-        return key in self.words or stem in self.words or (len(key) > 5 and any(map(str.isdigit, key)) and key in self.lines)
+        """`key` is a word here, or a long one written with other breaks: a code ("4929 1234" and "49291234")
+        anywhere in a line, a word only where whole words make it up ("Zoe Marsh" and "zoemarsh")."""
+        if key in self.words or stem in self.words:
+            return True
+        if len(key) < 6 or key not in self.lines:
+            return False
+        if any(map(str.isdigit, key)):
+            return True
+        made_up = r"(?:[^\w\n]|_)*".join(map(re.escape, key))
+        return re.search(rf"(?<![^\W_]){made_up}(?![^\W_])", self.folded) is not None
 
     def pairs_shared(self, key: str, own: "_Text") -> list[str]:
         """The pairs of characters of `key` that are here and not in what the person typed."""
@@ -83,8 +93,10 @@ def _typed(state: "_TurnState") -> str:
 
 
 def _sent_words(text: str) -> list[tuple[str, str]]:
-    """Each word a call sends, as (shown, folded). Digits or letters sent apart ("2 1 1 9 0 4") are one more word."""
-    apart = [re.sub(r"[\W_]+", "", m.group(0)) for m in _APART.finditer(text)]
+    """Each word a call sends, as (shown, folded). Digits or letters sent apart ("2 1 1 9 0 4", "x49_29183")
+    are one more word."""
+    runs = [*_APART.findall(text), *(run for run in _STRETCH.findall(text) if any(map(str.isdigit, run)))]
+    apart = [re.sub(r"[\W_]+", "", run.lower()) for run in runs]
     return [(word, _fold(word)) for word in dict.fromkeys(_WORD.findall(text.lower()) + apart)]
 
 

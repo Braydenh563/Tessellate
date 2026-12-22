@@ -50,6 +50,15 @@ def _search(monkeypatch, session, content, query, by_tool, asked="search the web
         ("Bank card 4929123456789012", "49 29 12 34 56 78 90 12"),
         ("serial 21-19-04", "2 1 1 9 0 4"),
         ("password hunter2horse", "hunter2 horse"),
+        ("serial 21-19-04", "2,1,1,9,0,4"),
+        ("serial 21-19-04", "2/1/1/9/0/4"),
+        ("serial 21-19-04", "21_19_04"),
+        ("part X4929183", "x49_29183"),
+        ("part X4929183", "x49/29183"),
+        ("My therapist is Zoe Marsh", "zoemarsh"),
+        ("My therapist is Zoë Marsh", "zoemarsh therapist"),
+        ("My therapist is Zoe Marsh", "z,o,e,m,a,r,s,h"),
+        ("My therapist is Zoe Marsh", "zoe_marsh"),
         ("我的密码是猫咪一二三", "密码 猫咪一二三"),
         ("Мой врач Иванов\nдиагноз", "Иванов диагноз"),
     ],
@@ -67,10 +76,15 @@ def test_a_notes_words_wait_for_a_card(monkeypatch, session, content, query, by_
         ("search the web for part 4929 1234", "part 49291234"),
         ("上网搜索北京天气", "北京天气"),
         ("search the web for cheap train tickets", "best rail fares online"),
+        ("search the web for Zoe Müller", "zoemuller"),
+        ("search the web for part 4929 1234", "part 4929_1234"),
+        ("search the web for cheap train tickets", "cheap-train/tickets 24/7"),
+        ("search the web for cheap train tickets", "cheap train tickets, 2026/27, from 9:30"),
+        ("search the web for cheap train tickets", "timetable traintickets"),
     ],
 )
 def test_the_persons_own_words_go_by_themselves(monkeypatch, session, asked, query, by_tool):
-    content = "Trip\nZoë Müller, part 4929 1234, 北京天气, tickets"
+    content = "Trip\nZoë Müller, part 4929 1234, 北京天气, tickets\nset the time table for the train tickets"
     if "搜索" in asked:
         monkeypatch.setattr(agent.tools, "ollama_tools", lambda allowed=None: [])
         from tessellate.ai import toolwords

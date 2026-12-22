@@ -25,6 +25,7 @@ project follows a "waves and phases" development history (see the milestones
 - Chat: the greyed Agent button and the web panel say Agent mode needs a model or the Needle extra, as Help does.
 - Chat: a short notes question ("health notes", "plant watering") is no longer given a pointer to an unrelated Help topic.
 below). Versioning is `0.x` while the app stabilises.
+- A web search that writes a note's number or name with other breaks, or run together, now waits for your OK like any other.
 - After a restore the notebook is always opened again, even when the disk is full, and every session is ended in memory before anything is written.
 - Another device can no longer push out your backups by making more of them. It can keep three, apart from yours, and a skill run's own copies no longer count against yours either.
 - A full backup now puts its attached files back when the uploads or media folder is on another drive. They were left out before, after the notes had already been replaced.
