@@ -910,12 +910,14 @@ def _holds_topic(topic: str, held: dict, profiles: dict) -> bool:
 
 
 def _with_proposal(decision, held, strong, hits, sensitive_set, shape_topic=None):  # noqa: ANN001, ANN202
-    """A new category from the pack, only when no existing one scored
-    (decision 2): its strongest topic, or two as a composite when they tie
+    """A new category from the pack, only when no existing one scored enough
+    to file (decision 2): its strongest topic, or two as a composite when they tie
     within `COMPOSITE_WITHIN`. Never a note purpose, never a name the
     notebook already has, never a topic one of its categories already names."""
-    #: A shape no category holds is proposed even when another category scored (L-general-598).
-    if decision.held or not strong or (not shape_topic and (decision.filed is not None or decision.ranked)):
+    #: A vote under `FILE_SCORE` is a stray shared word ("Ran 5k" for Shopping at 0.24): it hid the category the topic
+    #: list would name (L-general-3480). A shape no category holds is proposed even when another scored (L-general-598).
+    voted = decision.filed is not None or (decision.ranked and decision.ranked[0].score >= FILE_SCORE)
+    if decision.held or not strong or (voted and not shape_topic):
         return decision
     if shape_topic:
         strong = {shape_topic: strong[shape_topic]}

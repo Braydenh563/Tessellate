@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 20 | 0 | 0 | 26 | 20 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 110 | 1 | 8 | 61 | 111 |
-| all | 0 | 169 | 8 | 10 | 233 | 177 |
+| general | 0 | 109 | 1 | 8 | 61 | 110 |
+| all | 0 | 168 | 8 | 10 | 233 | 176 |
 
 ## Dispatch
 
@@ -178,7 +178,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3344** `general` open, S: Pasting a picture on Library, Images does nothing and says nothing, where the help there counts pasted pictures. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/surfaces/library.html:2534
 - [ ] **L-general-3345** `general` open, S: A picture pasted into the note editor reads as its raw Markdown (a staged: address) until the note is saved. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/js/capture-stage.js:34
 - [ ] **L-general-3346** `general` open, S: The picture viewer shows text the reader was 40% sure of with no word about it; the OCR workspace says so. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/js/lightbox-read.js:300
-- [ ] **L-general-3480** `general` open, S: A weak word vote hides the new category the topic list would offer (decision 2 offers one only when nothing scored). From w-gifts-1222. Evidence: tests/_filing_gifts_table.py few notebook: vitamins, 5k and lentil soup offer Shopping on a weak vote (0.08 to 0.24) where the topic list would name Health, Fitness or Cooking
 - [ ] **L-general-3400** `general` open, S: An open page keeps a note's task unticked after a reminder ticks it (in-app Done, chat or notification). From w-tasksthree 2026-12-22. Evidence: Chromium 1440x900: /reminders/{id}/complete or notification-act, then the Notes tab: the card's box stays unticked until reload; reminders-changed from sw.js only reloads reminders
 - [ ] **L-general-3401** `general` open, S: Chat's complete_reminder ends a repeating reminder instead of moving it to its next time. From w-tasksthree 2026-12-22. Evidence: src/tessellate/ai/tools/tool_write.py _complete_reminder sets reminder.done with no look at reminder.recurring; the app's Done calls reminder_repo.complete, which rolls it on
 - [ ] **L-general-3140** `general` open, S: Tests fail on the hub base: docs_design_1222 read mode (2), phone_review_1222 rows, core_message_wording route details, uax_probes_a21, small_fixes_1027 Guide sentence, entry_writers_whole_1525, library_chip_row_visible remind-me; test_ledger (L-chat-2426 reuses a closed id). From w-extras-1222. Evidence: tests/test_docs_design_1222.py (two read-mode tests), tests/test_phone_review_1222.py::test_the_contact_and_chat_rows_stand_at_the_touch_floor: all three fail on claude/hub-1219-ledger itself
