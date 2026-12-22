@@ -371,7 +371,12 @@ def session_still_open(request: Request, token: str | None) -> bool:
 # backstop at a far larger one: a guesser at one address is slowed after
 # five, many addresses guessing together are slowed after fifty between
 # them, and the owner at their own address is slowed by neither until then.
-# On loopback every request is 127.0.0.1, so the local case is unchanged.
+#
+# **This computer is counted apart** (L-general-3822). Loopback fed and read
+# the shared list too, so fifty wrong passwords from one network device made
+# the owner wait at the computer itself. Every loopback address is one client
+# (`_HERE`) with the five tries, outside the shared list both ways; visitors a
+# tunnel on this computer brings in are one other client (`_TUNNELLED`).
 _FAILURE_ALLOWANCE = 5  # free tries per client before the waits start
 _GLOBAL_FAILURE_ALLOWANCE = 50  # free tries across every client together
 _FAILURE_WINDOW = 15 * 60  # forgiven this long after the last failure
@@ -380,7 +385,7 @@ _WAIT_CEILING = 300  # the wait stops growing at five minutes
 #: to grow this table without end; past the cap the quietest one is dropped,
 #: and the global list still counts every guess it made.
 _MAX_TRACKED_CLIENTS = 1024
-_failed_unlocks: list[float] = []  # every failure, from anyone: the backstop
+_failed_unlocks: list[float] = []  # every failure from off this computer: the backstop
 _failed_by_client: dict[str, list[float]] = {}
 
 
@@ -390,6 +395,9 @@ _failed_by_client: dict[str, list[float]] = {}
 #: counts as a failure until it is answered; one never answered (a route
 #: that raised for another reason) is dropped after a minute.
 _pending_unlocks: dict[str, list[float]] = {}
+#: The throttle's two clients that are not a network address (above).
+_HERE = "127.0.0.1"
+_TUNNELLED = "tunnelled"
 _PENDING_TTL = 60.0
 _throttle_lock = threading.RLock()
 
@@ -418,8 +426,8 @@ def _client_key(request: Request | None) -> str:
     uvicorn trusts `X-Forwarded-For` from a loopback peer by default, so any
     program here could name a fresh address per guess. An address it took from
     the header has port 0: without `FORWARDED_ALLOW_IPS`, the one setting that
-    names a proxy, that caller is counted as this computer. An allowed host
-    name is not one.
+    names a proxy, every such caller is one client, apart from this computer's
+    own page. An allowed host name is not one.
     """
     if request is None or request.client is None:
         return "unknown"
@@ -428,7 +436,7 @@ def _client_key(request: Request | None) -> str:
         and request.headers.get(netbind.FORWARDED_FOR)
         and not os.environ.get("FORWARDED_ALLOW_IPS")
     ):
-        return "127.0.0.1"
+        return _TUNNELLED
     return request.client.host or "unknown"
 
 
@@ -437,15 +445,18 @@ def _bucket(client: str) -> str:
     chooses its own address inside the network's /64 (privacy addresses do
     it hourly), so a guesser keyed by the full address earned five free
     tries per address it made up: it is keyed by the /64. An IPv4 address
-    that arrived as `::ffff:a.b.c.d` is the IPv4 address."""
+    that arrived as `::ffff:a.b.c.d` is the IPv4 address. Loopback is one
+    client whichever of its addresses is used: 127.0.0.2 is not a new guesser."""
     try:
         address = ipaddress.ip_address(client.split("%", 1)[0])
     except ValueError:
         return client
     mapped = getattr(address, "ipv4_mapped", None)
     if mapped is not None:
-        return str(mapped)
-    if address.version == 6 and not address.is_loopback:
+        address = mapped
+    if address.is_loopback:
+        return _HERE
+    if address.version == 6:
         return str(ipaddress.ip_network(f"{address}/64", strict=False))
     return str(address)
 
@@ -482,7 +493,9 @@ def _refuse_if_throttled(client: str = "unknown", what: str = "passwords") -> No
             _wait_left(own, _FAILURE_ALLOWANCE, now)  # forgets a long-quiet run
         _wait_left(_failed_unlocks, _GLOBAL_FAILURE_ALLOWANCE, now)
         mine = sorted((own or []) + _pending_unlocks.get(client, []))
-        everyone = sorted(_failed_unlocks + [t for ts in _pending_unlocks.values() for t in ts])
+        everyone = [] if client == _HERE else sorted(
+            _failed_unlocks + [t for key, ts in _pending_unlocks.items() if key != _HERE for t in ts]
+        )
         remaining = max(
             _wait_left(mine, _FAILURE_ALLOWANCE, now) if mine else 0.0,
             _wait_left(everyone, _GLOBAL_FAILURE_ALLOWANCE, now) if everyone else 0.0,
@@ -512,10 +525,12 @@ def _unlock_failed(client: str = "unknown", counted: bool = True) -> None:
 
 def _record_failure(client: str) -> None:
     now = time.time()
-    _failed_unlocks.append(now)
+    if client != _HERE:
+        _failed_unlocks.append(now)
     _failed_by_client.setdefault(client, []).append(now)
     if len(_failed_by_client) > _MAX_TRACKED_CLIENTS:
-        quietest = min(_failed_by_client, key=lambda key: _failed_by_client[key][-1])
+        #: Never this computer's: its own list is the only count its guesses have.
+        quietest = min((key for key in _failed_by_client if key != _HERE), key=lambda key: _failed_by_client[key][-1])
         del _failed_by_client[quietest]
 
 

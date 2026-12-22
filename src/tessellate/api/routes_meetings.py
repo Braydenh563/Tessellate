@@ -128,6 +128,7 @@ class RemindBody(BaseModel):
 def _read_due(text: str, local_now: datetime) -> datetime | None:
     from tessellate.ai import reminder_parser, when
 
+    text = reminder_parser.heard(text)
     parsed = reminder_parser.parse_relative(text, local_now) or when.parse_reminder_text(text, local_now)
     if parsed and parsed.get("ask"):
         #: Two days or two times in one line: asked, never the first of them.

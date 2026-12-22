@@ -266,10 +266,11 @@ const noteEngine = {
     query.asked ??= [...query.words, ...query.phrases.map((p) => `"${p}"`), ...query.exclude.map((w) => `-${w}`)].join(" ");
     return noteEngine.literal(noteEngine.body, query.asked, noteEngine.bodyAnswered);
   },
-  //: The same match for a picker's words (the `[[` link menu, Attach notes): `redraw` runs when it lands.
+  //: The same match for a picker's words (the `[[` and `@` menus, Attach notes): `redraw` runs when it lands. A name no
+  //: note holds comes back with its slips put right (`near`), as `read` on the ids it found.
   pick: { q: "", ids: null, pending: "" },
   literal(slot, text, redraw) {
-    return noteEngine.ask(slot, text, () => apiJson(`/search?q=${encodeURIComponent(clipFor("search", text))}&kind=note&ids_only=true`, { silent: true }).then((r) => ({ ids: r.ids && new Set(r.ids) })), null, redraw);
+    return noteEngine.ask(slot, text, () => apiJson(`/search?q=${encodeURIComponent(clipFor("search", text))}&kind=note&ids_only=true${slot === noteEngine.pick ? "&near=true" : ""}`, { silent: true }).then((r) => ({ ids: r.ids && Object.assign(new Set(r.ids), { read: r.read }) })), null, redraw);
   },
 };
 

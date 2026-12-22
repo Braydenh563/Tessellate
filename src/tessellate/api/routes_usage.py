@@ -8,10 +8,11 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field
 
 from tessellate.ai import adapt, adapt_feeds, adapt_home
+from tessellate.api.this_computer import without_folders
 from tessellate.core import clock, deps, usage
 
 
@@ -75,7 +76,7 @@ def clear() -> dict:
 
 
 @capture_router.get("/command")
-def capture_command() -> dict:
+def capture_command(request: Request) -> dict:
     """The exact command line for `--capture` on this install: the frozen
     build's executable, or this interpreter with `-m tessellate`. Quoted, so
     a path with spaces (Program Files) pastes as one argument."""
@@ -83,5 +84,5 @@ def capture_command() -> dict:
 
     exe = sys.executable
     if getattr(sys, "frozen", False):
-        return {"command": f'"{exe}" --capture'}
-    return {"command": f'"{exe}" -m tessellate --capture'}
+        return without_folders(request, {"command": f'"{exe}" --capture'})
+    return without_folders(request, {"command": f'"{exe}" -m tessellate --capture'})

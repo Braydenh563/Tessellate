@@ -7,10 +7,11 @@ send; the next one started clean, so the page's words opened its address and rew
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 
 import pytest
 
-from tessellate.ai import skill_runner, tools
+from tessellate.ai import agent_turn, consent_store, skill_scan, tools
 from tessellate.core import deps
 from tessellate.core.database import Entry
 from tessellate.core.database_models_more import AuditLog
@@ -80,16 +81,54 @@ def test_a_later_step_opens_a_page_the_search_gave(ai_client, fake_ollama, fetch
     assert not [e for e in events if e.get("type") == "confirm"]
 
 
-@pytest.mark.parametrize(
-    ("allowed", "resumed", "tainted"),
-    [(["web_search"], True, True), (None, True, True), (["get_note"], True, False), (["web_search"], False, False)],
-)
-def test_a_resumed_run_that_can_read_the_web_counts_as_having_read_it(monkeypatch, allowed, resumed, tainted):
-    given = {}
-    monkeypatch.setattr(skill_runner.agent, "run_agent", lambda *a, **k: given.update(k) or iter([]))
-    turn = skill_runner._turn_for(None, [], None, None, "", "", None, allowed, True, resumed=resumed)
-    list(turn("Tidy", [], None))
-    assert given["seen"].outside is tainted
+def _resume(ai_client, fake_ollama, read, act, **given):
+    """A two-step run paused after its first step, then picked up: the first result and the second run's events."""
+    ai_client.put("/preferences", json={"skills": [{"name": "Tidy", "prompt": "Tidy", "tools": ["get_note", "edit_note"], "steps": ["Look at the notes", "Tidy the boiler note"]}]})
+    body = {"question": "boiler", "use_tools": True, "skill": "Tidy"}
+    fake_ollama.tool_script = [[read], []]
+    first = _events(ai_client.post("/chat/stream", json={**body, "skill_manual": True}))
+    result = next(e for e in first if e.get("type") == "result")
+    assert result["stopped_at"] == 1 and result["paused"]
+    fake_ollama.tool_script = [[act], []]
+    history = [{"question": "Tidy", "answer": "Looked."}]
+    sent = {**body, "history": history, "skill_from_step": 1, "skill_clean_sig": result["clean_sig"], **given}
+    return result, _events(ai_client.post("/chat/stream", json=sent))
+
+
+def _asked(events) -> bool:
+    return any(e.get("type") == "confirm" for e in events)
+
+
+def test_a_resumed_run_remembers_an_imported_note(ai_client, fake_ollama, session, boiler):
+    """L-general-3839: the page sends the answers, and nothing in them says which step read what."""
+    read = _call("get_note", note_id=_imported(ai_client, session, "Zabaglione: eggs, sugar, marsala."))
+    result, events = _resume(ai_client, fake_ollama, read, _call("edit_note", note_id=boiler, content="Vaillant boiler, tidied."))
+    assert result["clean_sig"] is None
+    assert _asked(events)
+    assert "tidied" not in ai_client.get(f"/entries/{boiler}").json()["content"]
+
+
+@pytest.mark.parametrize("sent", ["its own", "none", "made up", "another step's", "another skill's"])
+def test_a_resumed_run_needs_its_own_clean_word(ai_client, fake_ollama, boiler, sent):
+    given = {
+        "its own": {},
+        "none": {"skill_clean_sig": None},
+        "made up": {"skill_clean_sig": "0" * 64},
+        "another step's": {"skill_clean_sig": consent_store.sign_call("skill_run", {"skill": "Tidy", "step": 2})},
+        "another skill's": {"skill_clean_sig": consent_store.sign_call("skill_run", {"skill": "Other", "step": 1})},
+    }[sent]
+    act = _call("edit_note", note_id=boiler, content="Vaillant boiler, tidied.")
+    result, events = _resume(ai_client, fake_ollama, _call("get_note", note_id=boiler), act, **given)
+    assert result["clean_sig"]
+    assert _asked(events) is (sent != "its own")
+
+
+def test_the_runners_own_scan_marks_the_run(ai_client, session):
+    """The built-in scan reads notes itself, past the agent's own check."""
+    note = _imported(ai_client, session, ORDER)
+    run = SimpleNamespace(kit=SimpleNamespace(absorb=lambda *a: None), known={}, seen=agent_turn.OutsideSeen())
+    result, _event = skill_scan._call(session, run, "get_note", {"note_id": note})
+    assert run.seen.outside and "from_outside" not in result
 
 
 def test_every_reader_says_when_its_words_came_from_outside(ai_client, session):

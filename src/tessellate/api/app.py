@@ -1157,15 +1157,7 @@ MIDDLEWARE: tuple[Layer, ...] = (
     Layer(
         security.BodyCapMiddleware,
         dict,
-        "Outside the Host and Origin checks, so a refused request is never read either; inside the security headers, so a 413 still carries them (SEC-06).",
-    ),
-    Layer(
-        security.SecurityHeadersMiddleware,
-        # Tracks index.html rather than freezing one policy at startup, see
-        # CspForPage for the reported bug that caused ("blocked
-        # script-src-elem: inline" after any frontend update, until restart).
-        lambda: dict(csp=security.CspForPage(FRONTEND_DIR / "index.html")),
-        "Outside the checks above, so the headers are stamped on their own 403s too.",
+        "Outside the Host and Origin checks, so a refused request is never read either; the security headers are outside every row (`_App`), so a 413 still carries them (SEC-06).",
     ),
     Layer(
         versioning.ApiVersionMiddleware,
@@ -1173,6 +1165,22 @@ MIDDLEWARE: tuple[Layer, ...] = (
         "Outermost, so every check above sees the path without its /api/v1 and an agent-named request is named for everything inside it (H4).",
     ),
 )
+
+
+class _App(FastAPI):
+    """FastAPI with the security headers around its whole stack (L-general-3826).
+
+    A row of `MIDDLEWARE` can not do it: FastAPI puts its catch-all for an
+    unexpected exception, and its own body limit, outside every added layer, so
+    the 500 they answer left with no policy and no `nosniff`."""
+
+    def build_middleware_stack(self):  # noqa: ANN201  # an ASGI app
+        # Tracks index.html rather than freezing one policy at startup, see
+        # CspForPage for the reported bug that caused ("blocked
+        # script-src-elem: inline" after any frontend update, until restart).
+        return security.SecurityHeadersMiddleware(
+            super().build_middleware_stack(), csp=security.CspForPage(FRONTEND_DIR / "index.html")
+        )
 
 
 def _add_middleware(app: FastAPI) -> None:
@@ -1617,7 +1625,7 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
     # before the unlock: MODERNISATION_AUDIT.md D5, the one security finding
     # in that audit not already handled. The schema is mounted again below,
     # behind the same `locked` dependency every data route carries.
-    app = FastAPI(
+    app = _App(
         title="Tessellate",
         version=__version__,
         lifespan=lifespan,

@@ -845,7 +845,7 @@ def _checked_engine(engine: str) -> str:
     return name
 
 
-def _local_text(path: Path, choice: str = "") -> str:
+def _local_text(path: Path, choice: str = "") -> str | None:
     """`ocr.extract_text`, naming the engine only when one was chosen (a fake
     in a test, or an older caller, takes the path alone)."""
     with activity.track("ocr", "Reading text from a picture", stoppable=False):
@@ -869,17 +869,18 @@ def _local_pdf_text(path: Path, choice: str = "") -> str:
         )
     if reason := ocr.unavailable_reason(choice):
         raise HTTPException(status_code=409, detail=reason)
-    out: list[str] = []
+    out: list[str | None] = []
     with tempfile.TemporaryDirectory(prefix="mm-pdfocr-") as scratch:
         for number, png in enumerate(pdfpages.render_pages(path), start=1):
             page_path = Path(scratch) / f"page-{number:03d}.png"
             page_path.write_bytes(png)
-            if page_text := _local_text(page_path, choice).strip():
-                out.append(page_text)
-    return "\n\n".join(out)
+            out.append(_local_text(page_path, choice))
+    if not (words := [page.strip() for page in out if page and page.strip()]) and None in out:
+        raise HTTPException(status_code=409, detail=ocr.failed_read_reason(choice))
+    return "\n\n".join(words)
 
 
-def _local_region_text(path: Path, choice: str = "") -> str:
+def _local_region_text(path: Path, choice: str = "") -> str | None:
     """`ocr.extract_region_text`: a crop is read as one block (INBOX 1568)."""
     with activity.track("ocr", "Reading text from a picture", stoppable=False):
         return ocr.extract_region_text(path, choice)
@@ -1226,14 +1227,11 @@ def _describe_page(
 
 
 def _tesseract_read_page(path: Path, index: int, choice: str = "") -> OcrPageReadOut:
-    """Rasterise one PDF page and read it with Tesseract.
+    """Rasterise one PDF page and read it with a local engine.
 
-    Same shape as `_vision_read_page` on purpose: the caller should not have
-    to know which reader it asked for to understand the answer. `model` carries
-    the reader's name for the same reason the vision path puts the model's name
-    there: the workspace prints *who read this*, and "a vision model" and
-    "Tesseract" are different enough claims that the difference must survive
-    the round trip.
+    Same shape as `_vision_read_page` on purpose. `model` carries the reader's
+    name as the vision path carries the model's: the workspace prints *who read
+    this*, and that difference must survive the round trip.
     """
     if not pdfpages.available():
         return OcrPageReadOut(
@@ -1256,7 +1254,11 @@ def _tesseract_read_page(path: Path, index: int, choice: str = "") -> OcrPageRea
     with tempfile.TemporaryDirectory(prefix="mm-pagetess-") as scratch:
         page_path = Path(scratch) / f"page-{index}.png"
         page_path.write_bytes(png)
-        text = (rf._local_text(page_path, choice) or "").strip()
+        text = rf._local_text(page_path, choice)
+    if text is None:
+        why = ocr.unavailable_reason(choice) or f"{ocr.engine_name(choice)} couldn't read page {index + 1}."
+        return OcrPageReadOut(page=index, message=why)  # not raised: a range read goes on
+    text = text.strip()
     #: The engine that read it, not the reader's id: the automatic pick can be
     #: RapidOCR, and a chosen RapidOCR always is (INBOX 717).
     engine = ocr.engine(choice) or "tesseract"

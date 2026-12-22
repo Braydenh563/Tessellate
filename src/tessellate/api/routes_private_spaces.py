@@ -18,6 +18,7 @@ from tessellate.core import deps, hellostore, pinstore, spacelock, vault
 from tessellate.core.config import ConfigManager
 from tessellate.core.database import Space
 from tessellate.core.deps import get_config, get_session
+from tessellate.entry import private_once  # noqa: F401  # registers its after-grant pass
 from tessellate.entry import manager, private_space
 from tessellate.entry import manager_private
 

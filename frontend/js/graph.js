@@ -1345,6 +1345,7 @@ onSurface("graph", () => {
     if (!row || !toggle) return;
     const apply = (collapsed) => {
       row.classList.toggle("legend-collapsed", collapsed);
+      if (collapsed && row.classList.contains("legend-open")) $("graph-legend-more").click(); // the map slides back
       toggle.setAttribute("aria-expanded", !collapsed);
       toggle.title = collapsed ? "Show the legend" : "Hide the legend";
       toggle.setAttribute("aria-label", toggle.title);
@@ -1410,9 +1411,8 @@ onSurface("graph", () => {
     saveGraphNewNote();
   });
   $("graph-popup").addEventListener("keydown", (e) => {
-    //: A one-line box takes Enter as save; the note's text keeps it (audit a3).
-    const tagsEnter = e.target.id === "graph-popup-tags" && e.key === "Enter" && !e.isComposing;
-    if (!tagsEnter && !graphLate.saveChord(e)) return;
+    //: Enter in the empty tag field saves too (audit a3): `tagChipsField`'s `done`, graph-popup-more.js.
+    if (!graphLate.saveChord(e)) return;
     e.preventDefault();
     saveGraphPopup();
   });

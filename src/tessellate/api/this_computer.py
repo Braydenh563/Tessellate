@@ -15,10 +15,16 @@ a backup. Those wait for someone at this computer.
 from __future__ import annotations
 
 import ipaddress
+import re
+import sys
+from pathlib import Path
+from typing import TypeVar
 
 from fastapi import HTTPException, Request
 
-from tessellate.core import netbind
+from tessellate.core import deps, netbind
+
+Said = TypeVar("Said")
 
 #: The owner, 2026-10-11: "Shouldn't the notice be ... action denied on
 #: this device??" It names the device, not the computer, because the phone
@@ -44,6 +50,41 @@ def this_computer_only(request: Request) -> None:
     """A route dependency: 403 for any other device."""
     if is_another_device(request):
         raise HTTPException(status_code=403, detail=REFUSAL)
+
+
+def _folders() -> list[tuple[re.Pattern, str]]:
+    """This computer's own folders and the name each is said by elsewhere, longest first (one may hold another).
+    Matched whatever the slashes and case: a log line writes a Windows path both ways, or with them doubled."""
+    named: dict[Path, str] = {}
+    for folder in (deps.get_config().data_dir, sys.prefix, Path(sys.executable).parent):
+        for path in (Path(folder), Path(folder).expanduser().resolve()):
+            named[path] = path.name
+    for path in (Path.home(), Path.home().resolve()):
+        named[path] = "~"  # its own name is the person's
+    return [
+        (re.compile(r"[\\/]+".join(map(re.escape, re.split(r"[\\/]+", str(path)))) + r"(?![\w-])", re.IGNORECASE), name)
+        for path, name in sorted(named.items(), key=lambda row: len(str(row[0])), reverse=True)
+        if name
+    ]
+
+
+def without_folders(request: Request, said: Said) -> Said:
+    """`said` (text, or a payload of it) as the device that asked may read it: as it is on this computer, and
+    with each folder's own name in place of its full path, the account's name in it, anywhere else (L-general-3827)."""
+    if not is_another_device(request):
+        return said
+    folders = _folders()
+
+    def clean(value):  # noqa: ANN001, ANN202
+        if isinstance(value, str):
+            for path, name in folders:
+                value = path.sub(lambda _found, name=name: name, value)
+            return value
+        if isinstance(value, dict):
+            return {key: clean(item) for key, item in value.items()}
+        return [clean(item) for item in value] if isinstance(value, (list, tuple)) else value
+
+    return clean(said)
 
 
 def device_label(request: Request | None) -> str:

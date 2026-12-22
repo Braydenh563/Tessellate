@@ -57,7 +57,7 @@
   }
 
   //: **Page view** (L-documents-315): the text column takes the print dialog's paper (size, orientation, margins: the same
-  //: `docPrintSetupRead`) and a line is drawn where each page ends. The lines are a CSS gradient on the text, so typing
+  //: `printPages.read`) and a line is drawn where each page ends. The lines are a CSS gradient on the text, so typing
   //: recomputes nothing and no observer wakes; this only sets two lengths, once, when the view or the setup changes.
   //: Kept per document with the zoom and the width. A code file has no pages.
   const docPageSheet = new CSSStyleSheet();
@@ -80,13 +80,10 @@
       else tab.style.removeProperty("--doc-measure");
       return;
     }
-    const setup = docPrintSetupRead();
-    const [paperW, paperH] = docPrintSetupRead.paper[setup.size];
-    const [w, h] = setup.orientation === "landscape" ? [paperH, paperW] : [paperW, paperH];
-    const edge = parseFloat(docPrintSetupRead.margins[setup.margin]);
-    tab.style.setProperty("--doc-measure", `${(w - 2 * edge).toFixed(1)}mm`);
+    const sheet = printPages.sheetOf(printPages.read());
+    tab.style.setProperty("--doc-measure", `${(sheet.width - sheet.left - sheet.right).toFixed(1)}mm`);
     //: A constructed sheet, as the print rule is (the CSP refuses a style element), so the height is a length in the rule and not a new token.
-    const page = `${(h - 2 * edge).toFixed(1)}mm`;
+    const page = `${(sheet.height - sheet.top - sheet.bottom).toFixed(1)}mm`;
     docPageSheet.replaceSync(`#tab-documents.doc-page-view .doc-editor .cm-editor:not(.doc-content-code) .cm-content, #tab-documents.doc-page-view #doc-preview { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(${page} - 1px), var(--accent) calc(${page} - 1px), var(--accent) ${page}); }`);
   }
 

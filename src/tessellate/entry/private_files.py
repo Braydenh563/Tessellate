@@ -44,6 +44,7 @@ its own WAL connection, which never waits for the writer), so there is no invers
 from __future__ import annotations
 
 import logging
+import re
 import threading
 from pathlib import Path
 from types import SimpleNamespace
@@ -66,6 +67,8 @@ _PENDING = "private_files_pending"
 _RELEASE = "private_files_release"
 #: Pictures released this transaction: read again once the file is plain (L-general-791).
 _REREAD = "private_files_reread"
+#: Words were sealed that the write-ahead log and the search segments still hold in the clear.
+_SCRUB = "private_files_scrub"
 _running = threading.Lock()
 #: Held by every writer of a file's seal (the request path's `_settle` and the sweep's):
 #: a file is read against its row and written back as one step (L-general-792).
@@ -139,6 +142,32 @@ _WANTED_MEDIA = text(
 )
 
 
+_SOURCE = re.compile(r"\A/(files|media)/(?:pdf-page/)?([^/?#]+)")
+
+
+def is_private_source(session: Session, url: str | None) -> bool:
+    """Whether the picture or file at `url` belongs to something private: its note is, or it is sealed on disk."""
+    found = _SOURCE.match(url or "")
+    if not found:
+        return False
+    kind, name = found.groups()
+    with impersonate_workspace(session, ""):  # the row may be in another space than the one asking
+        if kind == "files":
+            row = session.get(Attachment, int(name)) if name.isdecimal() else None
+            if row is None:
+                return True  # nothing to prove it is not private
+            entry = session.get(Entry, row.entry_id)
+            if entry is None or entry.is_private:
+                return True
+            path = _path(row.stored_name)
+        else:
+            upload = session.scalar(select(MediaUpload).where(MediaUpload.filename == name))
+            if upload is not None and upload.in_private_note:
+                return True
+            path = _path(name, "media")
+    return path is not None and path.is_file() and sealed_files.is_sealed(path)
+
+
 def is_sealed(session: Session, kind: str, row_id: int) -> bool:
     """Whether this file ("attachment" or "upload") is a private one: what is read from it is private too."""
     found = session.execute(_WANTED if kind == "attachment" else _WANTED_MEDIA, {"id": row_id}).first()
@@ -181,6 +210,8 @@ def _embed(session: Session, names: set[str]) -> None:
     if not names:
         return
     for row in _uploads(session, names):
+        if not row.in_private_note:
+            session.info[_SCRUB] = True  # its words were plain until now: the log still holds them
         row.in_private_note = True
         seal_row(row, every_column=True)
         _queue(session, row)
@@ -309,6 +340,32 @@ def read_after_commit(session: Session, rows: list) -> None:
         session.info.setdefault(_REREAD, set()).update(ids)
 
 
+def scrub_private_leftovers(session: Session) -> None:
+    """After a note is made private and committed: no word of it left in the
+    file (SEC-03, security audit 2026-10-05).
+
+    `set_private` removes the note's search rows, but FTS5 keeps a deleted
+    row's tokens in its segment blobs behind a delete marker, so a PIN or a
+    place name from a private note stayed readable with `strings` in the
+    database, every backup and the export zip. This merges both FTS tables
+    (`optimize`); every connection has `secure_delete` on
+    (`database_manager`), so the freed pages are zeroed. Then it truncates the WAL, whose old frames still hold the plaintext pages.
+    The checkpoint is best effort: a reader holding a snapshot can stop it
+    from finishing, and the next one takes it the rest of the way.
+    """
+    from tessellate.core.backup import optimize_fts
+
+    optimize_fts(session.connection())
+    session.commit()
+    raw = session.get_bind().raw_connection()
+    try:
+        raw.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    except Exception:  # noqa: BLE001  # best effort, see the docstring
+        logging.getLogger("tessellate.entries").warning("could not checkpoint after making a note private", exc_info=True)
+    finally:
+        raw.close()
+
+
 @event.listens_for(Session, "after_commit")
 def _settle_after_commit(session: Session) -> None:
     ids = session.info.pop(_PENDING, None)
@@ -317,6 +374,9 @@ def _settle_after_commit(session: Session) -> None:
     reread = session.info.pop(_REREAD, None)
     if reread:
         _read_again(reread)
+    if session.info.pop(_SCRUB, False):
+        with Session(session.get_bind()) as scrubbing:
+            scrub_private_leftovers(scrubbing)
 
 
 #: Each reader `_read_again` clears, and its job's `dedupe_key` head (`captioning`, `vision_ocr`).

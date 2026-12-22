@@ -104,7 +104,7 @@ function graphPopupShows(node) {
 async function openGraphPopup(event, node) {
   event.stopPropagation();
   if (graphPopupId !== node.id && !(await graphPopupMayLeave())) return;
-  graphPopupId = node.id;
+  graphPopupId = $("graph-popup").dataset.noteId = node.id;
   graphLate.popupDragged = false;
   //: The open note wears the focus ring (graph-canvas.js `openId`).
   if (typeof gcTab !== "undefined" && gcTab.canvas) gcRequestDraw(gcTab);
@@ -699,9 +699,11 @@ function watchGraphPopupSize(popup, place, read) {
 //: following in x only. An undragged popup is held to 60% of the room (never
 //: under 280px; the body scrolls inside it and the dock stays pinned); one the
 //: head has moved stays where put and keeps the whole room.
-function graphPopupCap(room, dragged) {
+//: `whole`: the height that shows it all. A short note's card is not cut a line from its end when four fifths
+//: of the room holds it (owner, 2026-12-22: the last row was sliced by the dock, 15px short at 1000x513).
+function graphPopupCap(room, dragged, whole = 0) {
   const full = Math.max(120, room - 16);
-  return dragged ? full : Math.min(full, Math.max(280, Math.round(room * 0.6)));
+  return dragged ? full : Math.min(full, Math.max(280, Math.round(room * 0.6), whole <= room * 0.8 ? whole : 0));
 }
 
 //: The selection dock's ⋯ (`kebabMenu`): rows that act on the selected notes

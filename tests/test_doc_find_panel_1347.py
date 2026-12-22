@@ -27,7 +27,7 @@ def test_only_an_open_menu_keeps_escape_from_the_panel() -> None:
 
 
 def _phone_rules() -> str:
-    return CSS.split("@media (max-width: 599.98px) {\n  :is(.doc-editor, .note-surface) .cm-panels.cm-panels-top", 1)[1].split("\n}\n", 1)[0]
+    return CSS.split("@media (max-width: 599.98px) {\n  /* Close sits in the field row's corner", 1)[1].split("\n}\n", 1)[0]
 
 
 def test_a_phone_panel_keeps_close_beside_the_field() -> None:
@@ -37,8 +37,9 @@ def test_a_phone_panel_keeps_close_beside_the_field() -> None:
     assert "grid-template-columns: var(--target-min) minmax(0, 1fr) var(--target-min)" in phone
 
 
-def test_a_pressed_toggle_is_filled_and_coloured_not_only_bordered() -> None:
-    rule = CSS.split('.cm-search .cm-search-toggle[aria-pressed="true"] {', 1)[1].split("}", 1)[0]
+def test_the_options_button_is_filled_and_coloured_while_an_option_is_on() -> None:
+    """The toggles are rows of one menu (the owner, 2026-12-22), so the button that opens it says one is on."""
+    rule = CSS.split(".cm-search .cm-search-options > .cm-search-on {", 1)[1].split("}", 1)[0]
     assert "background: var(--accent-soft)" in rule
     assert "color: var(--accent-text)" in rule
     assert "font-weight" in rule

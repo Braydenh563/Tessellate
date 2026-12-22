@@ -62,6 +62,7 @@ class Source:
 
 SOURCES: tuple[Source, ...] = (
     Source("core/bundled_updates.py", consts=("UNREADABLE",)),
+    Source("ai/edit_lock.py", consts=("SAID",)),
     Source("ai/currency_update.py", consts=("SENTENCES",), returns=("locked",)),
     Source("ai/recognise_reminders.py", returns=("_what_to_ask", "second_question"), consts=("_TWO_DAYS", "_TWO_TIMES")),
     Source("entry/private_space.py", consts=("MOVE_OUT_TO_SHARE",)),
@@ -73,6 +74,8 @@ SOURCES: tuple[Source, ...] = (
     Source("core/syntaxcheck.py", raises=("ValueError",), functions=("check",)),
     Source("ai/insights.py", raises=("ValueError",), functions=("confirm", "dismiss")),
     Source("core/webclip.py", raises=("ClipRefused",)),
+    Source("core/print_hook.py", raises=("PrintFailed",)),
+    Source("core/webview_print.py", raises=("PrintFailed",)),
     Source("ai/forms.py", raises=("Refused",)),
     Source(
         "core/security.py",
@@ -84,7 +87,7 @@ SOURCES: tuple[Source, ...] = (
         "core/ocr.py",
         raises=("ValueError",),
         functions=("set_language",),
-        returns=("unavailable_reason",),
+        returns=("unavailable_reason", "failed_read_reason"),
     ),
     Source("core/ocr.py", assigns=("reason", "note"), functions=("engine_status",)),
     Source("core/docview.py", returns=("editability",), keywords=("message",)),
@@ -316,6 +319,7 @@ def test_the_collector_finds_what_it_is_pointed_at():
 #: Each computed `detail=` in the API, and where its text is written. A row
 #: here is a promise that the source is in `SOURCES` above (or is fixed text).
 REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
+    ("chat_request.py", "{'detail': edit_lock.SAID[body.name], 'code': edit_lock.STALE}"): "fixed sentences keyed by tool, ai/edit_lock.py (in SOURCES)",
     ("routes_reminders.py", "UNREAD_TIME"): "a constant in routes_reminders.py, one fixed sentence (in SOURCES)",
     ("routes_reminders.py", "parsed['ask']"): "the question a sentence's times leave open, ai/recognise_reminders.py (in SOURCES)",
     ("routes_meetings.py", "parsed['ask']"): "the question a sentence's times leave open, ai/recognise_reminders.py (in SOURCES)",
@@ -379,7 +383,12 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_entries_list.py", "str(exc)"): "SemanticNotReady from entry/listing.py, one fixed sentence (moved from routes_entries, L-world-class-916)",
     ("paging.py", "_BAD"): "a fixed sentence, the constant in api/paging.py",
     ("routes_entries.py", "librarian.AI_FAILED_MESSAGE"): "a constant in ai/librarian.py, checked there",
+    ("routes_desktop_print.py", "str(error)"): "PrintFailed from core/print_hook.py and core/webview_print.py, checked there",
     ("routes_files.py", "reason"): "core/ocr.py unavailable_reason",
+    ("routes_files.py", "ocr.failed_read_reason(choice)"): "core/ocr.py failed_read_reason",
+    ("routes_files_exports.py", "ocr.failed_read_reason(choice)"): "core/ocr.py failed_read_reason",
+    ("routes_files_ocr.py", "ocr.failed_read_reason(choice)"): "core/ocr.py failed_read_reason",
+    ("routes_files_readings.py", "ocr.failed_read_reason(choice)"): "core/ocr.py failed_read_reason",
     ("routes_files_exports.py", "reason"): "core/ocr.py unavailable_reason",  # moved with its route; same source
     ("routes_files_exports.py", "str(exc)"): "ValueError and FileExistsError from entry/manager.py, ValueError from core/ocr.py set_language",  # moved with its route; same source
     ("routes_files_readings.py", "reason"): "core/ocr.py unavailable_reason",  # moved with its route; same source

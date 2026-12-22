@@ -94,3 +94,17 @@ def test_the_protected_list_is_read_once_per_change(session, notebook):
     manager.create_entry(session, "Quokka sighting on the island", tags=[])
     session.commit()
     assert "quokka" in own_vocabulary.protected(session)
+
+
+def test_a_renamed_category_is_read_again(session, notebook):
+    from tessellate.core.database import Category
+    from tessellate.search import own_vocabulary
+
+    row = Category(name="Birdlife")
+    session.add(row)
+    session.commit()
+    assert "birdlife" in own_vocabulary.protected(session)
+    row.name = "Wombats"
+    session.commit()
+    assert "wombats" in own_vocabulary.protected(session)
+    assert "birdlife" not in own_vocabulary.protected(session)

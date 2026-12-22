@@ -234,3 +234,80 @@ def test_this_computer_still_downloads_on_first_use(here, whisper, monkeypatch):
 
 def test_a_phone_is_known_by_its_device(phone):
     assert lantrust.device_hash(phone.cookies.get(lantrust.DEVICE_COOKIE)) == phone.device_id
+
+
+# L-general-3827: a phone was shown full folder paths, the computer's account name in them.
+
+#: Live streams, which never end, and a page of its own.
+_NOT_SWEPT = ("/mermaid-frame", "/changelog", "/openapi.json")
+
+
+def _roots():
+    import sys
+    from pathlib import Path
+
+    from tessellate.core import deps
+
+    return [str(deps.get_config().data_dir), sys.prefix, str(Path.home()) + "/"]
+
+
+def test_a_phone_is_shown_no_folder_of_the_computer(app, here, phone):
+    here.post("/backups")
+    leaks, read = {}, 0
+    for path, methods in app.openapi()["paths"].items():
+        if "get" not in methods or "{" in path or "stream" in path or path in _NOT_SWEPT:
+            continue
+        answer = phone.get(path)
+        read += answer.status_code == 200
+        if found := [root for root in _roots() if root in answer.text]:
+            leaks[path] = found
+    assert not leaks
+    assert read > 100, "the sweep read the routes, not refusals"
+
+
+def test_the_computer_itself_still_sees_where_things_are(here):
+    data = _roots()[0]
+    assert here.get("/storage").json()["data_dir"] == data
+    assert here.get("/files/exports").json()["path"].startswith(data)
+    assert here.get("/capabilities").json()["features"]["mcp"]["config"]["env"]["TESSELLATE_DATA_DIR"] == data
+
+
+def test_a_phones_support_bundle_and_logs_name_no_folder(here, phone):
+    import io
+    import logging
+    import zipfile
+
+    data, prefix, home = _roots()
+    logging.getLogger("tessellate.errors").error("could not write %s/exports/a.png nor %skeep.txt", data, home)
+
+    def read(client):
+        with zipfile.ZipFile(io.BytesIO(client.get("/support-bundle").content)) as bundle:
+            return "".join(bundle.read(name).decode() for name in bundle.namelist())
+
+    assert data in read(here)
+    for said in (read(phone), phone.get("/logs").text):
+        assert "data/exports/a.png" in said and "~/keep.txt" in said
+        assert not [root for root in (data, prefix, home) if root in said]
+
+
+def test_a_full_disk_says_the_folders_name_to_a_phone(here, phone, monkeypatch):
+    from tessellate.core import diskspace
+
+    monkeypatch.setattr(diskspace, "has_room_for", lambda *a: False)
+    big = {"content": "x" * 2_000_000}
+    data = _roots()[0]
+    assert data in here.post("/entries", json=big).text
+    answer = phone.post("/entries", json=big)
+    assert answer.status_code == 507 and data not in answer.text and "Your notebook is in data." in answer.json()["hint"]
+
+
+def test_a_windows_path_is_named_however_it_is_written(phone, monkeypatch):
+    from starlette.requests import Request
+
+    from tessellate.api import this_computer
+
+    monkeypatch.setattr(this_computer.deps, "get_config", lambda: type("C", (), {"data_dir": "/Users/Bob/Notes"})())
+    far = Request({"type": "http", "headers": [], "client": ("192.168.1.50", 1)})
+    for said in ("/users/bob/notes/a", "\\Users\\Bob\\Notes/a", "\\\\Users\\\\Bob\\\\Notes/a"):
+        assert this_computer.without_folders(far, {"x": [said]}) == {"x": ["Notes/a"]}
+    assert this_computer.without_folders(far, "/Users/Bob/Notes-old") == "/Users/Bob/Notes-old"

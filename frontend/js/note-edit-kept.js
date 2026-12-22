@@ -13,13 +13,14 @@
   //: **A private note's words never rest here** (audit 1222, a2: two seconds into an edit, localStorage held the
   //: whole text of a note that is sealed on disk). Only its id stays, and the server seals the words under the vault
   //: key (`held`, /kept-words), at a pause in the typing, or at once (`now`) when the page goes or the app locks.
+  //: Answers null when the server refuses for want of the key: private words, and private notes locked.
   async function holdDraft(key, text) {
     const body = JSON.stringify({ held: { [key]: text } });
     //: `keepalive` outlives the page, for a body under the browser's 64 KB.
     const init = { method: "PUT", body, silent: true, readOnly: true, ownsAuthErrors: true, keepalive: new Blob([body]).size < 6e4 };
     //: Asked from outside its space: the page going away shuts the private ones, and a request from inside one was refused (423).
     if (!key.endsWith(":new")) init.headers = { "X-Workspace-ID": SPACE_ALL };
-    return api("/kept-words", init).then((response) => response.ok, () => false);
+    return api("/kept-words", init).then((response) => response.ok && response.json(), (error) => (error.status === 409 ? null : false));
   }
 
   //: The held draft: null when there is none, undefined when it could not be asked for.

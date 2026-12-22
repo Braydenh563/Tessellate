@@ -241,4 +241,4 @@ def test_the_guide_and_the_settings_help_name_the_list():
     topics = help_more_text()
     assert "Old search files" in topics and "search-engine-moved" in topics
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "Old search files lists what the old engine" in html
+    assert "Left by the previous search engine, which Tessellate no longer uses." in html

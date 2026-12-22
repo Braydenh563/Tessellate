@@ -396,7 +396,7 @@
       $("mcp-skill-row").classList.add("hidden");
       note.textContent = mcp?.reason || "This install cannot start the tool server.";
       note.classList.remove("hidden");
-      return;
+      return renderMcpClients(); // the links already made are still listed, and can be revoked
     }
     pre.classList.remove("hidden");
     copy.classList.remove("hidden");

@@ -40,7 +40,8 @@ function placeGraphPopup() {
   popup.classList.remove("graph-popup-sheet");
   // Never taller than the room it has, beyond that its body scrolls inside
   // it and the action dock stays pinned at its foot (the CSS's sticky row).
-  popup.style.maxHeight = `${graphPopupCap(room, graphLate.popupDragged)}px`;
+  const body = popup.querySelector(".graph-popup-body");
+  popup.style.maxHeight = `${graphPopupCap(room, graphLate.popupDragged, popup.offsetHeight + body.scrollHeight - body.clientHeight)}px`;
   //: Its own size, not its growing box (`ui-grow`): see placeGraphNewNote.
   const size = { width: popup.offsetWidth, height: popup.offsetHeight };
   const maxLeft = Math.max(8, box.width - size.width - 8);
@@ -102,6 +103,22 @@ function graphPopupFollowSpot(box, room, size, floor = 0) {
     .map((el) => el.getBoundingClientRect()).filter((q) => q.width > 0 && q.height > 0)
     .map((q) => ({ l: q.left - box.left, t: q.top - box.top, r: q.right - box.left, b: q.bottom - box.top }));
   const free = (x, y) => chrome.every((q) => x + w <= q.l || x >= q.r || y + h <= q.t || y >= q.b);
+  //: A layout that stands its notes in rows with their names (Timeline, Arc, Subway): the card takes the
+  //: side that covers the fewest of them, so a row's last notes stay in sight (owner, 2026-12-22).
+  if (s.tree?.rowNames) {
+    const ox = c.left - box.left + t.x, oy = c.top - box.top + t.y;
+    const hides = (x, y) => {
+      const l = (x - ox) / t.k, tp = (y - oy) / t.k, rt = (x + w - ox) / t.k, b = (y + h - oy) / t.k;
+      const under = (q) => q.right > l && q.left < rt && q.bottom > tp && q.top < b;
+      return s.nodes.filter((n) => n.x > l && n.x < rt && n.y > tp && n.y < b).length + (s.labelBoxes || []).filter(under).length;
+    };
+    const cost = new Map(tries.map((at) => {
+      const x = clampX(at[0]), y = clampY(at[1]);
+      return [at, hides(x, y) + (clear(x, y) ? 0 : 1e6) + (free(x, y) ? 0 : 1e3)];
+    }));
+    tries.sort((a, b) => cost.get(a) - cost.get(b));
+    return { left: clampX(tries[0][0]), top: clampY(tries[0][1]) };
+  }
   let best = null;
   let clearOnly = null;
   for (const [x, y] of tries) {
@@ -199,14 +216,17 @@ async function graphShowNote(id, { document: isDocument = false, maps = false } 
 }
 
 //: **A note's topic, in its panel** (the owner, 2026-10-10: "I still cant
-//: edit topics in the graph or anywhere else"). The chip opens the topic on
-//: the map; the pencil renames it in place (`gcRenameTopicInline`). Read from
-//: the map's own topics under the Topic colour rule, else asked for
+//: edit topics in the graph or anywhere else"). One quiet row under the tags:
+//: the name opens the topic on the map; the pencil renames it in place
+//: (`gcRenameTopicInline`). A topic named for one of the note's tags has no
+//: row: the same word stood twice, one line apart (owner, 2026-12-22). Read
+//: from the map's own topics under the Topic colour rule, else asked for
 //: (`/graph/topics/of`, which a rename keeps current).
 async function renderGraphPopupTopic(entry) {
   const box = $("graph-popup-topic");
   if (!box) return;
-  box.classList.add("hidden");
+  const show = (on) => [box, box.previousElementSibling].forEach((el) => el.classList.toggle("hidden", !on));
+  show(false);
   box.replaceChildren();
   let topic = null;
   const mapped = graphStructure?.topics && graphStructure.topic_of?.[String(entry.id)];
@@ -217,14 +237,16 @@ async function renderGraphPopupTopic(entry) {
     topic = row?.topics?.[String(entry.id)] || null;
   }
   if (!topic || graphPopupId !== entry.id) return;
-  //: "Topic personal", never "#personal" (L-graph-1812): a topic named for a tag read as a second tag beside the real ones.
-  const mark = chip(`ph:circles-three Topic ${String(topic.name).replace(/^#/, "")}`, "topic", () => showTopicInGraph(entry.id));
+  //: "personal" beside the word Topic, never "#personal" (L-graph-1812): a topic named for a tag read as a second tag.
+  const name = String(topic.name).replace(/^#/, "");
+  if (topicRepeatsTag(topic.name, entry.tags)) return;
+  const mark = chip(name, "refs", () => showTopicInGraph(entry.id));
   mark.title = `In the topic ${topic.name}, ${nounCount(topic.size, "note")}. Show it on the map`;
   //: `members=1` above: a rename is stored by the topic's notes.
   const rename = smallButton("ph:pencil-simple", "Rename the topic", () => gcRenameTopicInline(topic, mark, rename));
   rename.classList.add("icon-only");
   box.append(mark, rename);
-  box.classList.remove("hidden");
+  show(true);
 }
 
 //: The map's topic for a note, the Topic colour rule switched on to find it
@@ -262,58 +284,35 @@ async function showTopicInGraph(entryId, onGraph = false) {
   if (members.length) fitGraphToView(gcTab.svg, gcTab.zoom, members, gcTab.dims.w, gcTab.dims.h);
 }
 
-//: **A note's properties, in its panel** (the owner, 2026-10-10: "is it
-//: possible to add and customise the metadata a little more??"). The
-//: `---` fields the card shows, each value a press that lights the notes on
-//: the map sharing it (`/entries/query`, the Notes filter's own question), and
-//: Properties to add or change them (the note's ⋯ has the same sheet).
+//: **What is known about the note, as the note shows it** (owner, 2026-12-22:
+//: a filled badge, a bordered box and a loose button, three heights on two
+//: rows). One label column and one value column: the tags (the edit form's own
+//: chips, `tagChipsField`), the topic, then the `---` fields the note's card
+//: draws (`notePropRows`), each value a press that lights the notes on the map
+//: sharing it (`/entries/query`, the Notes filter's own question). Add property
+//: is the last row and opens the sheet that adds and changes them.
 function renderGraphPopupProps(entry) {
-  const box = $("graph-popup-props");
-  if (!box) return;
-  const table = document.createElement("dl");
-  table.className = "note-props";
-  for (const [key, values] of Object.entries(entry.properties || {}).slice(0, 8)) {
-    const dt = document.createElement("dt");
-    dt.textContent = key;
-    const dd = document.createElement("dd");
-    for (const value of (values || []).filter(Boolean)) {
-      const shown = wikiLinks.name(value);
-      const light = chip(shown, "refs", async () => {
-        const row = await apiJson(`/entries/query?q=${encodeURIComponent(propQuery(key, shown))}`, { silent: true }).catch(() => null);
-        if (!row) return;
-        graphHighlightIds = new Set(row.ids || []);
-        applyGraphHighlight();
-        toast(`${nounCount(graphHighlightIds.size, "note")} with ${key} ${shown}, lit on the map.`, "info");
-      });
-      light.title = `Light the notes whose ${key} is ${shown}`;
-      dd.append(light, " ");
-    }
-    if (!dd.firstChild) dd.textContent = "–";
-    table.append(dt, dd);
-  }
-  //: **A section, not a stray button** (INBOX 1300 C27, the owner: "the ui
-  //: structure and formatting and placement of this properties button ...
-  //: needs to be fixed"). It was a lone ghost "Properties" between the topic
-  //: chip and the text field, 0px off the field and its icon past the text
-  //: edge, so it read as the text's heading. Now a small-caps head with the
-  //: count, its one action at the row's end (Add when there are none, Edit
-  //: when there are), then the table.
-  const count = table.childElementCount / 2;
-  const head = document.createElement("div");
-  head.className = "graph-popup-props-head";
-  const label = document.createElement("span");
-  label.className = "graph-popup-props-label";
-  label.textContent = `Properties · ${count}`;
-  const edit = smallButton(
-    count ? "ph:pencil-simple Edit" : "ph:plus Add property",
-    "Add or change this note's properties (status, due, a type's fields), kept in its text",
-    () => openNotePropertiesSheet(entry)
-  );
-  edit.setAttribute("aria-label", count ? "Edit this note's properties" : "Add properties to this note");
-  head.append(label, edit);
-  //: None yet: only the action, at the end of the tags' line. A heading over nothing took a row of its own.
-  box.classList.toggle("is-empty", !count);
-  box.replaceChildren(...(count ? [head, table] : [edit]));
+  const table = $("graph-popup-props");
+  const store = $("graph-popup-tags");
+  //: A changed tag waits for Save like a changed word: `input` tells the gate (`syncGraphPopupSave`).
+  const tags = tagChipsField(store, {
+    plus: true,
+    changed: () => store.dispatchEvent(new Event("input", { bubbles: true })),
+    done: () => graphPopupIsDirty() && saveGraphPopup(),
+    open: async (tag) => {
+      if (await closeGraphPopup()) filterNotesByTag(tag);
+    },
+  });
+  $("graph-popup-tagrow").replaceChildren(tags.field);
+  for (const row of [...table.children].slice(4)) row.remove(); // the four that stay: Tags and Topic
+  notePropRows(table, Object.entries(entry.properties || {}), async (key, shown) => {
+    const row = await apiJson(`/entries/query?q=${encodeURIComponent(propQuery(key, shown))}`, { silent: true }).catch(() => null);
+    if (!row) return;
+    graphHighlightIds = new Set(row.ids || []);
+    applyGraphHighlight();
+    toast(`${nounCount(graphHighlightIds.size, "note")} with ${key} ${shown}, lit on the map.`, "info");
+  }, "Light");
+  $("graph-popup-addprop").onclick = () => openNotePropertiesSheet(entry);
 }
 
 function renderGraphPopupInfo(entry) {

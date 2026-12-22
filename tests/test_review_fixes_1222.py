@@ -91,6 +91,6 @@ def test_trace_is_an_action_and_takes_a_searched_note():
 def test_the_legend_keys_every_line_and_ring_the_map_draws():
     """The variants sat in a sheet loaded before `.legend-line`, so a reasoned link's key drew grey like a plain one's."""
     assert GRAPH_CSS.index("\n.legend-line {") < GRAPH_CSS.index("\n.legend-line-reasoned {")
-    legend = _js("graph-canvas-legend.js")
+    legend = _js("graph-canvas-key.js")
     assert 'if (reasoned) swatch("reasoned", "Link with a reason");' in legend
     assert "n.pinned && !n.isGroup" in legend and "gcLegendRingKey(data);" in _js("graph-canvas-render.js")
