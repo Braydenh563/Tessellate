@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- The document command "Comment on the selection" leaves a remark on the words chosen. It wrapped the whole paragraph in a hidden HTML comment, which is what Ctrl+/ does and is now listed as "Hide the line as a comment".
 - Enter in the word-count goal box sets the goal.
 - The open document's tab stays in view in the editor's tab strip when the window narrows or it is opened from the list.
 - Find anything: the kind chips count the words in the box while a kind is chosen (no more "Notes 0" over ten notes), a kind another page asked for does not stay on, and typing "find anything" in Ctrl+K opens it.

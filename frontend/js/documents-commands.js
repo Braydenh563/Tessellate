@@ -85,7 +85,10 @@
       run: () => applyMarkdown("h5") },
     { id: "h6", icon: "ph:text-h-six", label: "Heading 6", keys: "Ctrl+Alt+6", prose: true,
       run: () => applyMarkdown("h6") },
-    { id: "comment", icon: "ph:chat-teardrop-text", label: "Comment on the selection", keys: "Ctrl+/", prose: true,
+    { id: "comment", icon: "ph:chat-teardrop-text", label: "Comment on the selection", prose: true,
+      run: () => applyMarkdown("annotate") },
+    //: Ctrl+/ wraps the whole paragraph line in `<!-- -->`; it was listed as the remark above.
+    { id: "hide-line", icon: "ph:eye-slash", label: "Hide the line as a comment", keys: "Ctrl+/", prose: true,
       run: () => toggleDocComment(docSurface()) },
     { id: "indent", icon: "ph:text-indent", label: "Indent the line or list item", keys: "Tab", run: null },
     { id: "outdent", icon: "ph:text-outdent", label: "Outdent the line or list item", keys: "Shift+Tab", run: null },
