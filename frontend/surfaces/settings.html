@@ -6423,16 +6423,18 @@
                  computer, each with Shut down. Filled by
                  `renderRunningCopies` (settings-health.js) when this pane
                  opens; hidden on a device that is not this computer. -->
-            <details class="settings-group hidden settings-fold" id="running-copies-group" data-fold-key="about-running-copies" open>
-              <summary><h3 class="inline-h3">Running copies</h3></summary>
-              <div class="row help-head">
-                <span class="muted" id="running-copies-note">Other copies of Tessellate running on this computer.</span>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="running-copies-help" aria-controls="running-copies-help" aria-expanded="false"
                   title="About running copies" aria-label="About running copies">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group hidden settings-fold" id="running-copies-group" data-fold-key="about-running-copies" open>
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Running copies</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <p class="muted" id="running-copies-note">Other copies of Tessellate running on this computer.</p>
               <div class="help-body hidden" id="running-copies-help" role="dialog" aria-label="About running copies">
                 <p>
                   Closing the window can leave a copy running in the background,
@@ -6447,6 +6449,7 @@
               </div>
               <div id="running-copies-list" aria-live="polite"></div>
             </details>
+            </div>
 
             <details class="settings-group settings-fold" id="health-group" data-fold-key="about-health">
               <summary><h3 class="inline-h3">Health</h3></summary>

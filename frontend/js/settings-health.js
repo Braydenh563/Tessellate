@@ -13,7 +13,8 @@
     const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
     const row = make("div", { className: "setting-row setting-row-stack" });
     const label = make("div", { className: "setting-label" });
-    label.append(make("span", { textContent: "Speed" }), make("small", { className: "muted", textContent: "This notebook against the times the app is held to." }));
+    const name = make("span", { textContent: "Speed" });
+    label.append(name, make("small", { className: "muted", textContent: "This notebook against the times the app is held to." }));
     const control = make("span", { className: "setting-control row" });
     const run = make("button", { type: "button", id: "health-speed-run", className: "ghost small", textContent: "Check now" });
     const line = make("span", { id: "health-speed", className: "muted", textContent: "Not checked yet" });
@@ -37,7 +38,8 @@
       make("p", { textContent: "Six moments the app is held to: first paint, first click, the notes list, a search, opening a board and opening a document. Each limit is half again the time measured on a test notebook of 500 notes." }),
       make("p", { textContent: "Check now times the server's part of each against this notebook, and this page's own first paint. Nothing leaves this computer." }),
     );
-    control.append(run, line, help);
+    name.append(" ", help);
+    control.append(run, line);
     row.append(label, control, list, body);
     after.after(row);
     initHelpToggles(row);

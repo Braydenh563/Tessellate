@@ -785,6 +785,19 @@
 #settings-modal .shortcut-list li {
   margin-bottom: 0;
 }
+/* On a phone the name leads and the keys sit at the end of the same line, as every other Settings row; keys first
+   put each name on a line of its own under a row of empty space. */
+@media (max-width: 599.98px) {
+  #settings-modal .shortcut-list li > :is(.shortcut-key, .shortcut-keys) {
+    order: 1;
+    min-width: 0;
+    margin-inline-start: auto;
+    justify-content: flex-end;
+  }
+  #settings-modal .shortcut-list li > span:not(.shortcut-keys) {
+    flex: 1 1 8rem;
+  }
+}
 /* 4. A number is a short field. The Preferences pane drew four number
       inputs at 253, 100, 300 and 300px, so a two-digit day count and a
       0.25 threshold each got a field wide enough for a sentence, and no
@@ -969,6 +982,84 @@
 #settings-modal .extras-row > p {
   margin-block: 0;
 }
+/* The pick box is the note list's 20px box with the target's reach around it, not a 44px empty square. */
+#settings-modal .extras-row input[type="checkbox"].extras-pick {
+  width: var(--space-7);
+  height: var(--space-7);
+  min-width: var(--space-7);
+  min-height: var(--space-7);
+  border-radius: var(--radius-sm);
+}
+#settings-modal .extras-row input[type="checkbox"].extras-pick::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--space-7) - var(--target-min)) / 2);
+}
+/* "Details" is a line of its row: 29 filled bars down a phone outshouted the names above them. */
+#settings-modal .extras-more > summary {
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+/* A licence sits on its library's own middle: the name is a 44px target under a finger. */
+#settings-modal .credits-rows > li {
+  align-items: center;
+}
+/* Three questions stack on a phone, so all three hang, not only the first of the row. */
+#settings-modal #atlas-row-starters {
+  margin-inline-start: calc(-1 * var(--space-3));
+}
+#settings-modal #atlas-row-starters > button {
+  margin-inline-start: 0;
+}
+@media (max-width: 599.98px) {
+  /* The tour's button takes its line, and the two quieter ones share the next. */
+  #settings-modal .tour-replay-row > #tour-start-btn {
+    flex: 1 0 100%;
+  }
+  #settings-modal .tour-replay-row > .ghost {
+    padding-inline: var(--space-2);
+  }
+  #settings-modal .tour-replay-row > #show-guide-btn {
+    margin-inline-start: calc(-1 * var(--space-2));
+  }
+}
+/* A link inside a sentence is the sentence's line, as in a help paragraph. */
+#settings-modal #privacy-your-data .linklike {
+  display: inline;
+  min-height: 0;
+}
+/* What a model is, in words: only a package's own names are code. */
+#settings-modal #settings-searchindex .extras-meta {
+  font-family: inherit;
+}
+/* On a phone a skill's facts take a line of their own under its name, a gap apart: wrapping after the name left
+   a dot hanging at the end of every other line. */
+@media (max-width: 599.98px) {
+  #settings-modal .skill-row::before {
+    content: "";
+    flex: 0 0 100%;
+    order: 1;
+  }
+  #settings-modal .skill-row > .chip.item-fact {
+    order: 2;
+  }
+  #settings-modal .skill-row > .chip.item-fact::after {
+    content: none;
+  }
+  #settings-modal .skill-row {
+    column-gap: var(--space-3);
+  }
+}
+/* The newest error is a log line; two lines say which, and Logs holds the rest. */
+#health-last-error {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
 /* A disclosure that closes a card is a row of it, not a filled bar of its own. */
 #settings-modal .settings-section .searxng-diy > summary {
   padding-inline: 0;
@@ -1136,6 +1227,11 @@
   background-position: top center;
   background-repeat: no-repeat;
   background-size: calc(100% - 2 * var(--space-3) - 2px) 1px;
+}
+/* The microphone's switches sit flush in their grid, so their rule starts at the row's own edge. */
+#settings-modal .settings-group .mic-controls#mic-settings-controls > :is(.setting-row, .setting-check) ~ .setting-check:has(> input[type="checkbox"]) {
+  border-inline-width: 0;
+  background-size: 100% 1px;
 }
 #settings-modal .settings-group > :is(h3, h4, .help-head) + .setting-check {
   background-image: none;

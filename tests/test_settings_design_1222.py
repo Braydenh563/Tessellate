@@ -1,6 +1,6 @@
-"""Settings, 2026-12-22: the design pass's behaviour and shape, page by page.
+"""Source text: the design pass of 2026-12-22 over Settings, page by page.
 
-Source text: Settings is markup in a lazy template and classic scripts with no build, so the wiring is read from the
+Settings is markup in a lazy template and classic scripts with no build, so the wiring is read from the
 source; what it renders was measured in a browser at 1440, 1024 and 390.
 """
 
@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
+LAZY_CSS = (FRONTEND / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
 HTML = (FRONTEND / "surfaces" / "settings.html").read_text(encoding="utf-8")
 
 
@@ -105,3 +106,20 @@ def test_the_backend_answers_under_connect():
     pane = _pane("models")
     assert pane.index('id="llm-provider-apply"') < pane.index('id="llm-provider-status"') < pane.index('id="local-only-ai"')
     assert pane.index('data-fold-key="models-model-backend" open') < pane.index('id="xn-needle"')
+
+
+def test_a_skills_facts_have_their_own_line_on_a_phone():
+    """No separator is left hanging at the end of a wrapped line."""
+    phone = LAZY_CSS.split("#settings-modal .skill-row::before {", 1)[1][:600]
+    assert "flex: 0 0 100%" in phone.split("}", 1)[0]
+    assert "content: none" in phone.split(".item-fact::after {", 1)[1].split("}", 1)[0]
+
+
+def test_what_a_model_is_reads_as_words_not_code():
+    rule = LAZY_CSS.split("#settings-searchindex .extras-meta {", 1)[1].split("}", 1)[0]
+    assert "font-family: inherit" in rule
+
+
+def test_the_microphones_switches_share_the_rows_edge():
+    rule = LAZY_CSS.split("#mic-settings-controls > :is(.setting-row, .setting-check) ~ .setting-check:has(> input[", 1)[1].split("}", 1)[0]
+    assert "background-size: 100% 1px" in rule and "border-inline-width: 0" in rule

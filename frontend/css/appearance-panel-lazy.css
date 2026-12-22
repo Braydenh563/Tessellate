@@ -425,6 +425,12 @@
 #appearance-panel .settings-section > div:not(.settings-group) > p.empty-line {
   padding-inline-start: var(--space-6);
 }
+#appearance-panel .extras-more > summary {
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
 #appearance-panel #settings-extras .fold-help-wrap > .settings-fold > summary > .help-head > .inline-h3 {
   font-size: var(--text-h3);
 }
@@ -465,6 +471,10 @@
   background-position: top center;
   background-repeat: no-repeat;
   background-size: calc(100% - 2 * var(--space-3) - 2px) 1px;
+}
+#appearance-panel .settings-group .mic-controls#mic-settings-controls > :is(.setting-row, .setting-check) ~ .setting-check:has(> input[type="checkbox"]) {
+  border-inline-width: 0;
+  background-size: 100% 1px;
 }
 #appearance-panel .settings-group > :is(h3, h4, .help-head) + .setting-check {
   background-image: none;
