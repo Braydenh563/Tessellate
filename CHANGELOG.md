@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Ctrl+K: a sentence typed and entered in one go waits for its reading, so "remind me to water plants tomorrow at 9am" sets the reminder.
 - Opening the Library, the graph or a board from Ctrl+K moves the focus into it instead of leaving it on the old tab.
 - Settings, Adapt to me can be opened from Ctrl+K.
 - Document tables in Live: Home, End, Backspace and Delete stay inside the cell, a typed | is text, a selection over several cells clears them and keeps the grid, and words in a cell can be selected with the mouse.

@@ -178,7 +178,7 @@
     //: typing starts at once (the list is drawn right after, in the same turn).
     $("palette-input").focus();
     const first = early?.enter && paletteMatches(typed)[0];
-    if (first) return paletteRun(first);
+    if (first) return paletteEnter(first);
     //: The rest-state list kept from the last close is reused when the same rows would be drawn (L-general-521: a
     //: rebuilt window was +599 nodes, 270 ms of a 4x open); a typed query, or any row that moved, draws afresh.
     const kept = paletteView.query === "" && !typed && paletteView.rows.length && paletteView.rows.length <= PALETTE_WINDOW + PALETTE_WINDOW / 2 && paletteMatches("");
@@ -919,12 +919,23 @@
     } else if (event.key === "Enter") {
       const match = paletteShown()[paletteIndex];
       if (!match) return;
-      //: The row may focus an editor (New note), and the Enter went on into
-      //: it: measured, every note started from here began with a blank line.
+      //: The row may focus an editor (New note), and the Enter went on into it as a blank line.
       event.preventDefault();
-      paletteRun(match);
+      paletteEnter(match);
     }
   }
+  //: **Enter pressed before a sentence was read waits for its reading**, under a second: "remind me to water plants
+  //: tomorrow at 9am" entered in one go ran the row that stood first until the reading came, and no reminder was made.
+  function paletteEnter(match) {
+    const input = $("palette-input"), asked = input.value;
+    if (paletteIndex || match.group === "Do it" || match.group === "Answer" || asked.trim().split(/\s+/).length < 3) return paletteRun(match);
+    Promise.race([quickAddSlots(input).catch(() => null), new Promise((done) => setTimeout(done, 900))]).then(() => {
+      if ($("palette-overlay").classList.contains("hidden") || input.value !== asked) return;
+      const first = paletteIndex ? paletteShown()[paletteIndex] : paletteMatches(asked)[0];
+      if (first) paletteRun(first);
+    });
+  }
+
 
   // Reported live: arrowing past the visible rows left the selection off
   // screen: nothing followed it. `renderPalette` rebuilds the list from
