@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10673, frontend ids 3134, CSS sections 551, backend routes 908, backend modules 17164, test files 5198, tests 34208, plan headings 683, app scripts 44, boot scripts 59, script files 687.
+Counts: frontend functions 10684, frontend ids 3134, CSS sections 551, backend routes 908, backend modules 17164, test files 5199, tests 34211, plan headings 683, app scripts 44, boot scripts 59, script files 688.
 
-## Frontend functions (10673)
+## Frontend functions (10684)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -114,15 +114,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `charactersLost` | frontend/js/lazy-entries.js:439 |
 | `emblemHead` | frontend/js/lazy-entries.js:447 |
 | `installCharacterStandIns` | frontend/js/lazy-entries.js:476 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:639 |
-| `lazyFiles` | frontend/js/lazy-entries.js:658 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:641 |
+| `lazyFiles` | frontend/js/lazy-entries.js:660 |
 | `lazyLoadFailed` | frontend/js/lazy-entries.js:509 |
 | `loadCharactersIdle` | frontend/js/lazy-entries.js:470 |
 | `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:497 |
 | `onDomReady` | frontend/js/lazy-entries.js:521 |
 | `plainHead` | frontend/js/lazy-entries.js:453 |
 | `runCharacterJob` | frontend/js/lazy-entries.js:461 |
-| `screensaverArm` | frontend/js/lazy-entries.js:620 |
+| `screensaverArm` | frontend/js/lazy-entries.js:622 |
 | `warmOnFirst` | frontend/js/lazy-entries.js:536 |
 | `warmOnLabel` | frontend/js/lazy-entries.js:563 |
 
@@ -6519,6 +6519,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `fileDropVeil` | frontend/js/file-drop.js:34 |
 | `showLibraryMedia` | frontend/js/file-drop.js:133 |
 
+### frontend/js/file-preview.js (11)
+
+| Name | File:line |
+|---|---|
+| `act` | frontend/js/file-preview.js:22 |
+| `drawn` | frontend/js/file-preview.js:111 |
+| `headOf` | frontend/js/file-preview.js:42 |
+| `line` | frontend/js/file-preview.js:40 |
+| `pageOf` | frontend/js/file-preview.js:60 |
+| `part` | frontend/js/file-preview.js:32 |
+| `point` | frontend/js/file-preview.js:118 |
+| `refOf` | frontend/js/file-preview.js:19 |
+| `rowOf` | frontend/js/file-preview.js:20 |
+| `show` | frontend/js/file-preview.js:94 |
+| `wordsOf` | frontend/js/file-preview.js:73 |
+
 ### frontend/js/first-run.js (14)
 
 | Name | File:line |
@@ -7768,18 +7784,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `applyLibraryMediaView` | frontend/js/library-docs-images.js:480 |
-| `bookmarkAddress` | frontend/js/library-docs-images.js:679 |
-| `fileMetaLine` | frontend/js/library-docs-images.js:663 |
-| `focusLibraryFile` | frontend/js/library-docs-images.js:610 |
+| `bookmarkAddress` | frontend/js/library-docs-images.js:683 |
+| `fileMetaLine` | frontend/js/library-docs-images.js:667 |
+| `focusLibraryFile` | frontend/js/library-docs-images.js:614 |
 | `isImageUrl` | frontend/js/library-docs-images.js:442 |
 | `libraryImagesFingerprint` | frontend/js/library-docs-images.js:385 |
-| `mediaFileIcon` | frontend/js/library-docs-images.js:624 |
-| `mediaFileKind` | frontend/js/library-docs-images.js:703 |
-| `metaLine` | frontend/js/library-docs-images.js:646 |
-| `ocrIsPdf` | frontend/js/library-docs-images.js:771 |
+| `mediaFileIcon` | frontend/js/library-docs-images.js:628 |
+| `mediaFileKind` | frontend/js/library-docs-images.js:707 |
+| `metaLine` | frontend/js/library-docs-images.js:650 |
+| `ocrIsPdf` | frontend/js/library-docs-images.js:775 |
 | `renderLibraryDocuments` | frontend/js/library-docs-images.js:190 |
-| `setLibraryMediaKind` | frontend/js/library-docs-images.js:550 |
-| `setLibraryMediaView` | frontend/js/library-docs-images.js:510 |
+| `setLibraryMediaKind` | frontend/js/library-docs-images.js:554 |
+| `setLibraryMediaView` | frontend/js/library-docs-images.js:514 |
 | `startLibraryImagesPoll` | frontend/js/library-docs-images.js:415 |
 | `stopLibraryImagesPoll` | frontend/js/library-docs-images.js:428 |
 | `syncLibraryDocsSelectbar` | frontend/js/library-docs-images.js:297 |
@@ -14339,33 +14355,33 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `binned-overlay` | frontend/index.html:2380 |
 | `binned-purge` | frontend/index.html:2394 |
 | `binned-restore` | frontend/index.html:2393 |
-| `bookmark-add` | frontend/surfaces/library.html:2713 |
-| `bookmark-empty` | frontend/surfaces/library.html:2740 |
-| `bookmark-export` | frontend/surfaces/library.html:2708 |
-| `bookmark-folder-bar` | frontend/surfaces/library.html:2738 |
-| `bookmark-form` | frontend/surfaces/library.html:2722 |
-| `bookmark-form-done` | frontend/surfaces/library.html:2735 |
-| `bookmark-group-chips` | frontend/surfaces/library.html:2737 |
-| `bookmark-group-input` | frontend/surfaces/library.html:2727 |
-| `bookmark-group-manage` | frontend/surfaces/library.html:2704 |
-| `bookmark-group-new` | frontend/surfaces/library.html:2702 |
-| `bookmark-group-options` | frontend/surfaces/library.html:2729 |
-| `bookmark-help` | frontend/surfaces/library.html:2692 |
-| `bookmark-help-toggle` | frontend/surfaces/library.html:2664 |
-| `bookmark-import` | frontend/surfaces/library.html:2706 |
-| `bookmark-import-file` | frontend/surfaces/library.html:2710 |
-| `bookmark-list` | frontend/surfaces/library.html:2739 |
-| `bookmark-more-menu` | frontend/surfaces/library.html:2695 |
-| `bookmark-no-match` | frontend/surfaces/library.html:2746 |
-| `bookmark-no-match-clear` | frontend/surfaces/library.html:2750 |
-| `bookmark-no-match-text` | frontend/surfaces/library.html:2749 |
-| `bookmark-note-input` | frontend/surfaces/library.html:2732 |
-| `bookmark-search` | frontend/surfaces/library.html:2671 |
-| `bookmark-sort` | frontend/surfaces/library.html:2679 |
-| `bookmark-tags-input` | frontend/surfaces/library.html:2730 |
-| `bookmark-title-input` | frontend/surfaces/library.html:2725 |
-| `bookmark-url-input` | frontend/surfaces/library.html:2723 |
-| `bookmark-view` | frontend/surfaces/library.html:2686 |
+| `bookmark-add` | frontend/surfaces/library.html:2714 |
+| `bookmark-empty` | frontend/surfaces/library.html:2741 |
+| `bookmark-export` | frontend/surfaces/library.html:2709 |
+| `bookmark-folder-bar` | frontend/surfaces/library.html:2739 |
+| `bookmark-form` | frontend/surfaces/library.html:2723 |
+| `bookmark-form-done` | frontend/surfaces/library.html:2736 |
+| `bookmark-group-chips` | frontend/surfaces/library.html:2738 |
+| `bookmark-group-input` | frontend/surfaces/library.html:2728 |
+| `bookmark-group-manage` | frontend/surfaces/library.html:2705 |
+| `bookmark-group-new` | frontend/surfaces/library.html:2703 |
+| `bookmark-group-options` | frontend/surfaces/library.html:2730 |
+| `bookmark-help` | frontend/surfaces/library.html:2693 |
+| `bookmark-help-toggle` | frontend/surfaces/library.html:2665 |
+| `bookmark-import` | frontend/surfaces/library.html:2707 |
+| `bookmark-import-file` | frontend/surfaces/library.html:2711 |
+| `bookmark-list` | frontend/surfaces/library.html:2740 |
+| `bookmark-more-menu` | frontend/surfaces/library.html:2696 |
+| `bookmark-no-match` | frontend/surfaces/library.html:2747 |
+| `bookmark-no-match-clear` | frontend/surfaces/library.html:2751 |
+| `bookmark-no-match-text` | frontend/surfaces/library.html:2750 |
+| `bookmark-note-input` | frontend/surfaces/library.html:2733 |
+| `bookmark-search` | frontend/surfaces/library.html:2672 |
+| `bookmark-sort` | frontend/surfaces/library.html:2680 |
+| `bookmark-tags-input` | frontend/surfaces/library.html:2731 |
+| `bookmark-title-input` | frontend/surfaces/library.html:2726 |
+| `bookmark-url-input` | frontend/surfaces/library.html:2724 |
+| `bookmark-view` | frontend/surfaces/library.html:2687 |
 | `boot-splash` | frontend/index.html:78 |
 | `boot-splash-progress-fill` | frontend/index.html:92 |
 | `border-style-seg` | frontend/surfaces/settings.html:2363 |
@@ -14520,23 +14536,23 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `connections-status` | frontend/index.html:2363 |
 | `connections-subject` | frontend/index.html:2362 |
 | `connections-title` | frontend/index.html:2354 |
-| `contacts-help` | frontend/surfaces/library.html:2785 |
-| `contacts-list` | frontend/surfaces/library.html:2792 |
-| `contacts-new` | frontend/surfaces/library.html:2788 |
-| `contacts-search` | frontend/surfaces/library.html:2780 |
-| `contents-collapse` | frontend/surfaces/library.html:2886 |
-| `contents-empty` | frontend/surfaces/library.html:2899 |
-| `contents-expand` | frontend/surfaces/library.html:2884 |
-| `contents-filter` | frontend/surfaces/library.html:2857 |
-| `contents-group` | frontend/surfaces/library.html:2865 |
-| `contents-help` | frontend/surfaces/library.html:2849 |
-| `contents-hint` | frontend/surfaces/library.html:2896 |
-| `contents-intro` | frontend/surfaces/library.html:2892 |
-| `contents-more` | frontend/surfaces/library.html:2881 |
-| `contents-no-match` | frontend/surfaces/library.html:2898 |
-| `contents-outline` | frontend/surfaces/library.html:2897 |
-| `contents-refresh` | frontend/surfaces/library.html:2875 |
-| `contents-summary` | frontend/surfaces/library.html:2895 |
+| `contacts-help` | frontend/surfaces/library.html:2786 |
+| `contacts-list` | frontend/surfaces/library.html:2793 |
+| `contacts-new` | frontend/surfaces/library.html:2789 |
+| `contacts-search` | frontend/surfaces/library.html:2781 |
+| `contents-collapse` | frontend/surfaces/library.html:2887 |
+| `contents-empty` | frontend/surfaces/library.html:2900 |
+| `contents-expand` | frontend/surfaces/library.html:2885 |
+| `contents-filter` | frontend/surfaces/library.html:2858 |
+| `contents-group` | frontend/surfaces/library.html:2866 |
+| `contents-help` | frontend/surfaces/library.html:2850 |
+| `contents-hint` | frontend/surfaces/library.html:2897 |
+| `contents-intro` | frontend/surfaces/library.html:2893 |
+| `contents-more` | frontend/surfaces/library.html:2882 |
+| `contents-no-match` | frontend/surfaces/library.html:2899 |
+| `contents-outline` | frontend/surfaces/library.html:2898 |
+| `contents-refresh` | frontend/surfaces/library.html:2876 |
+| `contents-summary` | frontend/surfaces/library.html:2896 |
 | `contrast-toggle` | frontend/surfaces/settings.html:2524 |
 | `conv-browse-all` | frontend/surfaces/chat.html:51 |
 | `conv-empty` | frontend/surfaces/chat.html:49 |
@@ -15421,20 +15437,20 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `library-grid` | frontend/surfaces/library.html:135 |
 | `library-help` | frontend/surfaces/library.html:84 |
 | `library-help-toggle` | frontend/surfaces/library.html:42 |
-| `library-images-empty` | frontend/surfaces/library.html:2641 |
-| `library-images-grid` | frontend/surfaces/library.html:2640 |
+| `library-images-empty` | frontend/surfaces/library.html:2642 |
+| `library-images-grid` | frontend/surfaces/library.html:2641 |
 | `library-images-help` | frontend/surfaces/library.html:2532 |
 | `library-images-intro` | frontend/surfaces/library.html:2622 |
-| `library-images-no-match` | frontend/surfaces/library.html:2647 |
+| `library-images-no-match` | frontend/surfaces/library.html:2648 |
 | `library-images-refresh` | frontend/surfaces/library.html:2609 |
 | `library-images-search` | frontend/surfaces/library.html:2546 |
 | `library-images-upload` | frontend/surfaces/library.html:2619 |
 | `library-images-upload-input` | frontend/surfaces/library.html:2608 |
-| `library-media-bulk-delete` | frontend/surfaces/library.html:2636 |
-| `library-media-clear-selection` | frontend/surfaces/library.html:2637 |
-| `library-media-empty-body` | frontend/surfaces/library.html:2644 |
-| `library-media-empty-icon` | frontend/surfaces/library.html:2642 |
-| `library-media-empty-title` | frontend/surfaces/library.html:2643 |
+| `library-media-bulk-delete` | frontend/surfaces/library.html:2637 |
+| `library-media-clear-selection` | frontend/surfaces/library.html:2638 |
+| `library-media-empty-body` | frontend/surfaces/library.html:2645 |
+| `library-media-empty-icon` | frontend/surfaces/library.html:2643 |
+| `library-media-empty-title` | frontend/surfaces/library.html:2644 |
 | `library-media-marks` | frontend/surfaces/library.html:2574 |
 | `library-media-more-menu` | frontend/surfaces/library.html:2615 |
 | `library-media-origin-btn` | frontend/surfaces/library.html:2559 |
@@ -15442,8 +15458,8 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `library-media-origin-menu` | frontend/surfaces/library.html:2558 |
 | `library-media-origins` | frontend/surfaces/library.html:2561 |
 | `library-media-read` | frontend/surfaces/library.html:2567 |
-| `library-media-selectbar` | frontend/surfaces/library.html:2631 |
-| `library-media-selected-count` | frontend/surfaces/library.html:2633 |
+| `library-media-selectbar` | frontend/surfaces/library.html:2632 |
+| `library-media-selected-count` | frontend/surfaces/library.html:2634 |
 | `library-media-sort` | frontend/surfaces/library.html:2584 |
 | `library-media-title` | frontend/surfaces/library.html:2531 |
 | `library-media-view-preview` | frontend/surfaces/library.html:2601 |
@@ -15477,13 +15493,13 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `library-subtabs` | frontend/surfaces/library.html:2 |
 | `library-truncated` | frontend/surfaces/library.html:136 |
 | `library-view` | frontend/surfaces/library.html:75 |
-| `library-view-contacts` | frontend/surfaces/library.html:2768 |
-| `library-view-contents` | frontend/surfaces/library.html:2836 |
+| `library-view-contacts` | frontend/surfaces/library.html:2769 |
+| `library-view-contents` | frontend/surfaces/library.html:2837 |
 | `library-view-docs` | frontend/surfaces/library.html:166 |
 | `library-view-documents` | frontend/surfaces/library.html:36 |
-| `library-view-links` | frontend/surfaces/library.html:2655 |
+| `library-view-links` | frontend/surfaces/library.html:2656 |
 | `library-view-media` | frontend/surfaces/library.html:2522 |
-| `library-view-recordings` | frontend/surfaces/library.html:2796 |
+| `library-view-recordings` | frontend/surfaces/library.html:2797 |
 | `library-view-skills` | frontend/surfaces/library.html:308 |
 | `library-view-whiteboard` | frontend/surfaces/library.html:389 |
 | `link-suggest-btn` | frontend/surfaces/graph.html:701 |
@@ -16067,14 +16083,14 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `recording-dock-stop` | frontend/index.html:1628 |
 | `recording-dock-time` | frontend/index.html:1620 |
 | `recording-dock-title` | frontend/index.html:1616 |
-| `recordings-captions` | frontend/surfaces/library.html:2814 |
-| `recordings-help` | frontend/surfaces/library.html:2817 |
-| `recordings-import` | frontend/surfaces/library.html:2824 |
-| `recordings-import-file` | frontend/surfaces/library.html:2816 |
-| `recordings-list` | frontend/surfaces/library.html:2832 |
-| `recordings-more-menu` | frontend/surfaces/library.html:2821 |
-| `recordings-record` | frontend/surfaces/library.html:2827 |
-| `recordings-search` | frontend/surfaces/library.html:2808 |
+| `recordings-captions` | frontend/surfaces/library.html:2815 |
+| `recordings-help` | frontend/surfaces/library.html:2818 |
+| `recordings-import` | frontend/surfaces/library.html:2825 |
+| `recordings-import-file` | frontend/surfaces/library.html:2817 |
+| `recordings-list` | frontend/surfaces/library.html:2833 |
+| `recordings-more-menu` | frontend/surfaces/library.html:2822 |
+| `recordings-record` | frontend/surfaces/library.html:2828 |
+| `recordings-search` | frontend/surfaces/library.html:2809 |
 | `recovery-key-copy` | frontend/index.html:536 |
 | `recovery-key-dialog` | frontend/index.html:493 |
 | `recovery-key-dialog-help` | frontend/index.html:508 |
@@ -17174,7 +17190,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `xn-needle` | frontend/surfaces/settings.html:116 |
 | `xn-searxng` | frontend/surfaces/settings.html:3911 |
 | `xn-semantic` | frontend/surfaces/settings.html:586 |
-| `xn-speakers` | frontend/surfaces/library.html:2831 |
+| `xn-speakers` | frontend/surfaces/library.html:2832 |
 | `xn-voice` | frontend/surfaces/notes.html:302 |
 | `zoom-in` | frontend/surfaces/settings.html:2351 |
 | `zoom-out` | frontend/surfaces/settings.html:2347 |
@@ -17787,6 +17803,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/doc-graph-lazy.css | 319 |
 | frontend/css/features-lazy.css | 107 |
 | frontend/css/file-drop-lazy.css | 51 |
+| frontend/css/file-preview-lazy.css | 95 |
 | frontend/css/first-run-lazy.css | 279 |
 | frontend/css/forced-colors-lazy.css | 56 |
 | frontend/css/glass-controls-lazy.css | 23 |
@@ -17798,7 +17815,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/inbox-lazy.css | 569 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 149 |
-| frontend/css/library-lazy.css | 20200 |
+| frontend/css/library-lazy.css | 20214 |
 | frontend/css/lightbox-lazy.css | 729 |
 | frontend/css/locked-picture-lazy.css | 50 |
 | frontend/css/manual-lazy.css | 178 |
@@ -41963,7 +41980,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34208)
+## Tests (34211)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44079,6 +44096,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_figures_pause_l1103.py | 7 |
 | tests/test_file_drop.py | 9 |
 | tests/test_file_editing.py | 20 |
+| tests/test_file_preview_pane_1222.py | 3 |
 | tests/test_file_read_tasks.py | 6 |
 | tests/test_file_save.py | 21 |
 | tests/test_file_size_ratchet_l624.py | 2 |

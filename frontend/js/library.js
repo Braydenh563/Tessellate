@@ -300,6 +300,8 @@ function filterLibraryImagesGallery() {
   const noun = libraryMediaKind === "files" ? "file" : "image";
   nounCount.dock("library-media", images.length, noun, undefined, ofKind.length);
   grid.replaceChildren();
+  filterLibraryImagesGallery.listed = images; // the preview pane (file-preview.js) reads it as it loads
+  filterLibraryImagesGallery.drawn?.(images);
   if (!ofKind.length) {
     empty?.classList.remove("hidden");
     noMatch?.classList.add("hidden");
@@ -310,6 +312,24 @@ function filterLibraryImagesGallery() {
   if (noMatch && !images.length) nounCount.noMatch(noMatch, `No ${noun}s match \u201C${query}\u201D`, "library-images-search");
   for (const image of images) filterLibraryImagesGallery.steps.tile(image, images, grid);
 }
+
+//: A place a file is used: its mark, and the way to it (the ⋯ menu's rows and the preview pane's).
+filterLibraryImagesGallery.use = {
+  icon: (use) =>
+    ({ note: "ph:note", document: "ph:file-text", board: "ph:squares-four" })[use.kind] ||
+    "ph:link",
+  open(use) {
+    if (use.kind === "note") {
+      switchTab("notes");
+      flashEntry(use.id);
+    } else if (use.kind === "document") {
+      switchTab("documents");
+      openDocument(use.id);
+    } else if (use.kind === "board") {
+      openWhiteboardBoard(use.id ?? null);
+    }
+  },
+};
 
 filterLibraryImagesGallery.steps = {
   thumbMedia(t) {
@@ -933,20 +953,7 @@ filterLibraryImagesGallery.steps = {
     //: Where a use goes, and what it looks like, said once. The card's menu
     //: rows and the Files row's chips are two shapes for the same navigation
     //: and they were two copies of this switch.
-    const useIcon = (use) =>
-      ({ note: "ph:note", document: "ph:file-text", board: "ph:squares-four" })[use.kind] ||
-      "ph:link";
-    const openUse = (use) => {
-      if (use.kind === "note") {
-        switchTab("notes");
-        flashEntry(use.id);
-      } else if (use.kind === "document") {
-        switchTab("documents");
-        openDocument(use.id);
-      } else if (use.kind === "board") {
-        openWhiteboardBoard(use.id ?? null);
-      }
-    };
+    const { icon: useIcon, open: openUse } = filterLibraryImagesGallery.use;
 
     const openBtn = document.createElement("button");
     openBtn.type = "button";

@@ -20198,3 +20198,17 @@ input[type="color"].wb-mixed {
 #bookmark-group-chips > * {
   flex: none;
 }
+
+/* The Files list beside its preview pane (file-preview.js), in a wide window with a pointer: a row was 1,900px from its name
+   to its actions. The pane's column is kept from the first paint, so nothing moves when it arrives. */
+@media (min-width: 1100px) and (hover: hover) {
+  .has-file-pane {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(24rem, 2fr);
+    align-items: start;
+    column-gap: var(--space-5);
+  }
+  .has-file-pane > :not(.library-file-rows):not(.file-pane) {
+    grid-column: 1 / -1;
+  }
+}

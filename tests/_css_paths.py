@@ -96,6 +96,7 @@ CSS_FILES = [
     CSS_DIR / "reply-kit-lazy.css",
     #: The Reminders tab: its add form, rows and edit form (LAZY_MODULES.reminders).
     CSS_DIR / "reminders-lazy.css",
+    CSS_DIR / "file-preview-lazy.css",
     #: The cited items' cards under an answer (reply-items.js, the replyKit bundle).
     CSS_DIR / "reply-items-lazy.css",
     #: The keypad recipe (`.key-grid`): the equation editor and the calculator.
