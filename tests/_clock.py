@@ -45,6 +45,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.ai.composer", "user_now"),
     ("tessellate.ai.entities", "utcnow"),
     ("tessellate.ai.facts", "utcnow"),
+    ("tessellate.core.clock_sight", "utcnow"),
     ("tessellate.core.database", "utcnow"),
     ("tessellate.ai.learned_audit_run", "utcnow"),
     ("tessellate.ai.notebook_stats", "utcnow"),

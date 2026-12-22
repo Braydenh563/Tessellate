@@ -7,6 +7,7 @@
 """
 
 import argparse
+import json
 import logging
 import os
 import sys
@@ -36,6 +37,7 @@ from tessellate.launcher_relaunch import (  # noqa: F401  (re-exported: callers 
     _stop_background_work,
     _wait_for_exit,
     _warn_webview2_missing,
+    message_box,
     _webview2_runtime_missing,
     restart_in_console_mode,
 )
@@ -636,6 +638,8 @@ def _wait_for_server_with_progress(window, timeout: float = 45.0) -> bool:
         if phase != last_shown:
             _push_status_to_window(window, phase)
             last_shown = phase
+        if startup_status.get_failure():
+            return False
         try:
             with socket.create_connection((HOST, PORT), timeout=0.5):
                 return True
@@ -660,6 +664,7 @@ def _claim_notebook() -> None:
     from tessellate.core import instance_lock, running_copies
     from tessellate.core.config import resolved_data_dir
 
+    _folder_or_exit()
     PORT = _desktop_port()
     os.environ["TESSELLATE_PORT"] = str(PORT)
     instance_lock.claim(resolved_data_dir(), PORT)
@@ -705,13 +710,35 @@ def _boot_and_swap(window) -> None:
         window.load_url(_handoff_url(_window_url(PORT)))
         _focus_window(window)
     else:
-        try:
-            window.evaluate_js(
-                "window.__mmSetError && window.__mmSetError("
-                "'The server did not start. Check the logs and try restarting.')"
-            )
-        except Exception as exc:
-            logger.warning("server never came up, and couldn't show that in the window: %s", exc, exc_info=True)
+        _say_start_failed(window)
+
+
+def _say_start_failed(window) -> None:  # noqa: ANN001
+    """Why the server never came up, in the loading window: its own words when it left some."""
+    words = startup_status.get_failure() or "The server did not start. Check the logs and try restarting."
+    try:
+        window.evaluate_js(f"window.__mmSetError && window.__mmSetError({json.dumps(words)})")
+    except Exception as exc:
+        logger.warning("server never came up, and couldn't show that in the window: %s", exc, exc_info=True)
+
+
+def _folder_or_exit() -> None:
+    """Stop with one sentence, before the lock is written, when the notebook's folder cannot be written."""
+    from tessellate.core import start_check
+    from tessellate.core.config import resolved_data_dir
+
+    words = start_check.folder_trouble(resolved_data_dir())
+    if words:
+        _cannot_start(words)
+
+
+def _cannot_start(words: str) -> None:
+    """There is no window to say it in yet: the terminal, and on Windows a message box."""
+    _close_bootloader_splash()
+    print(words, file=sys.stderr)
+    if sys.platform == "win32":
+        message_box(words)
+    raise SystemExit(1)
 
 
 def _focus_window(window) -> None:
@@ -1830,13 +1857,16 @@ def _run_server_holding_lock() -> None:
     """`_run_server`, with this data directory's `instance.lock` held for as
     long as it runs, so a desktop launch finds it and opens a window onto it
     rather than starting a second server."""
-    from tessellate.core import instance_lock, running_copies
+    from tessellate.core import instance_lock, running_copies, start_check
     from tessellate.core.config import resolved_data_dir
 
+    _folder_or_exit()
     instance_lock.claim(resolved_data_dir(), PORT)
     running_copies.prune_in_background()
     try:
         _run_server()
+    except start_check.CannotOpenError as refused:
+        _cannot_start(str(refused))
     finally:
         instance_lock.release()
 

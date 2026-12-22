@@ -1,6 +1,11 @@
 // shortcut-sheet.js: the list of shortcuts a person can change, in the sheet and in Settings, and changing one.
 // Moved out of reveal-targets.js for the file size cap (L624); in the reveal bundle, with shortcut-fixed.js.
 (() => {
+  // The same list is mounted twice, in the ? overlay and in Settings →
+  // Keyboard shortcuts. Rendering both from one function is what keeps them
+  // from drifting apart; two copies of this logic is how one of them goes stale.
+  const SHORTCUT_LIST_IDS = ["shortcut-list", "shortcut-list-settings"];
+
   // While rebinding, this handler runs before everything else and swallows the
   // keypress: otherwise pressing Ctrl+K to rebind it would also open the
   // palette you're trying to move.

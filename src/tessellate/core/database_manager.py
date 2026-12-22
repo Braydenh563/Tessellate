@@ -10,13 +10,15 @@ from __future__ import annotations
 import importlib
 import logging
 import os
+import sqlite3
 import sys
 import zlib
+from contextlib import closing
 from functools import partial
 from pathlib import Path
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
-from tessellate.core import concurrency, database_ids
+from tessellate.core import concurrency, database_ids, txguard
 from tessellate.core.database_indexes import IndexesMixin
 from tessellate.core.database import Base, Space
 
@@ -145,6 +147,17 @@ def _safety_copy_before_migrating(cfg, current: tuple[str, ...], db_path: Path) 
 
 #: Whether this start's schema update did not finish; read by `/health`.
 update_state = {"failed": False}
+
+
+def from_newer_version(db_path: Path) -> bool:
+    """Whether a later Tessellate has already changed this notebook's tables: its stamp is no migration of ours."""
+    try:
+        with closing(sqlite3.connect(db_path)) as db:
+            row = db.execute("SELECT version_num FROM alembic_version").fetchone()
+    except sqlite3.DatabaseError:
+        return False
+    ours = [path.read_text(encoding="utf-8") for path in (_migrations_root() / "migrations" / "versions").glob("*.py")]
+    return bool(row and ours) and not any(row[0] in text for text in ours)
 
 
 def _ensure_alembic_baseline(db_path: Path) -> None:
@@ -308,6 +321,7 @@ class DatabaseManager(IndexesMixin):
             # filing update) long before it is made private (SEC-03).
             dbapi_connection.execute("PRAGMA secure_delete=ON")
 
+        txguard.watch(self.engine)
         Base.metadata.create_all(self.engine)  # creates missing tables only
         #: A start that finds the schema as the last one stamped it has no column to add
         #: (audit 1028 K35): the scan is one `PRAGMA table_info` per table.

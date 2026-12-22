@@ -27,7 +27,7 @@
 
   function seat(li) {
     held.li = li;
-    li.classList.add("is-editing");
+    li.classList.add("has-row-editor");
     li.appendChild(held.form);
   }
 
@@ -102,7 +102,7 @@
     const { form, li, list } = held;
     held = null;
     form.remove();
-    li.classList.remove("is-editing");
+    li.classList.remove("has-row-editor");
     const now = rowOf(list, key);
     if (li !== now && li.dataset.rowKey !== String(key)) li.remove();
     if (!now) return list.querySelector("button")?.focus({ preventScroll: true });

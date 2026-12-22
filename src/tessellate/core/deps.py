@@ -25,7 +25,7 @@ from tessellate.core import bundled, embedmodels, jobruns, spacelock, stream_ste
 from tessellate.core.config import ConfigManager
 from tessellate.core import board_thumbs, sealed_files, vault
 from tessellate.core.database import Entry
-from tessellate.core.database_manager import DatabaseManager
+from tessellate.core.database_manager import DatabaseManager, from_newer_version
 
 _ModelT = TypeVar("_ModelT")
 
@@ -162,8 +162,9 @@ def _init_app_state(data_dir: str | Path | None = None) -> None:
     if _config is None:
         _config = ConfigManager(data_dir=data_dir)
     if _db is None:
-        from tessellate.core import selfcheck
+        from tessellate.core import selfcheck, start_check
 
+        start_check.ready(Path(_config.data_dir), Path(_config.db_path))
         selfcheck.observe_start(Path(_config.db_path))
         try:
             _db = DatabaseManager(_config.db_path)
@@ -173,6 +174,9 @@ def _init_app_state(data_dir: str | Path | None = None) -> None:
             from tessellate.core import backup, startup_status
 
             if backup.check_at_boot(_config.db_path)["ok"]:
+                if from_newer_version(Path(_config.db_path)):
+                    startup_status.fail(start_check.NEWER)
+                    raise start_check.CannotOpenError(start_check.NEWER) from exc
                 raise
             # With a backup that holds notes, the damaged file is kept aside
             # and the lock screen offers the backup (INBOX 1573); without
@@ -184,7 +188,7 @@ def _init_app_state(data_dir: str | Path | None = None) -> None:
                 _db = DatabaseManager(_config.db_path)
             else:
                 words = backup.damaged_notebook_words(Path(_config.db_path), Path(_config.data_dir))
-                startup_status.set_phase(words)
+                startup_status.fail(words)
                 logging.getLogger("tessellate.startup").error("%s", words)
                 raise backup.DamagedNotebookError(words) from exc
     if _ollama is None:

@@ -168,7 +168,7 @@ const DOC_EDIT_KEPT = "doc-edit-drafts", DOC_KEPT_MAX = 5, DOC_KEPT_DAYS = 14;
 let currentDoc = {json.dumps(doc)}, docDirty = true;
 const shown = {{ value: "Plan", matches: () => false }}, $ = () => shown, clipText = (t) => t;
 const docText = () => {json.dumps(WORDS)}, docSaveQueue = {{}}, docTypeState = {{}}, put = [];
-const docSurface = () => ({{}}), docReplaceRange = (_b, _f, _t, text) => put.push(text), markDocDirty = () => {{}};
+const docSurface = () => ({{}}), docReplaceRange = (_b, _f, _t, text) => put.push(text), docEolApply = (text) => text, markDocDirty = () => {{}};
 const spacesCache = [{{ id: "den", is_private: {json.dumps(private)} }}], activeSpaceId = () => "den";
 """
         + "\n".join(_function(source, head) for head in heads)

@@ -33,6 +33,7 @@ file folder, never a walk; measured in `tests/test_data_dir_selfcheck.py`.
 from __future__ import annotations
 
 from tessellate.core import clock, first_line
+from tessellate.core.aside import set_aside_database
 import logging
 import os
 import threading
@@ -79,25 +80,6 @@ def reset_for_tests() -> None:
         _offers.clear()
 
 
-def _stamp() -> str:
-    return _now().strftime("%Y%m%d-%H%M%S")
-
-
-def set_aside(path: Path, label: str) -> Path:
-    """Rename an unreadable file beside itself, never over another one.
-
-    A rename, not a copy: the bytes are exactly what was there, and the app
-    then starts as if the file were missing. `label` names why."""
-    stem = f"{path.name}.{label}-{_stamp()}"
-    target = path.with_name(stem)
-    number = 1
-    while target.exists():
-        number += 1
-        target = path.with_name(f"{stem}-{number}")
-    os.replace(path, target)
-    return target
-
-
 def observe_folders(data_dir: Path) -> None:
     """The owned folders missing before anything made them again (the
     settings make `uploads`, a backup listing makes `backups`), so the
@@ -116,12 +98,7 @@ def set_aside_damaged_database(db_path: Path) -> Path:
     """A database SQLite cannot open, with a backup to go back to: kept
     aside with its two sidecars (left beside a good copy they would replay
     the damaged pages onto it), so the app can start and offer the backup."""
-    db_path = Path(db_path)
-    kept = set_aside(db_path, "damaged")
-    for suffix in ("-wal", "-shm"):
-        side = db_path.with_name(db_path.name + suffix)
-        if side.exists():
-            os.replace(side, kept.with_name(kept.name + suffix))
+    kept = set_aside_database(Path(db_path))
     with _lock:
         _start["damaged_kept_as"] = kept.name
     note(f"The notebook file could not be opened, so it was kept as {kept.name} and a new one started.")

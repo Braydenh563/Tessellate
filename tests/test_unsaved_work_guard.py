@@ -118,7 +118,8 @@ def test_note_edit_form_flag_is_reset_on_open_save_and_cancel() -> None:
     # ...and cleared by both Save and Cancel.
     save_index = form.index('"Save changes"')
     cancel_index = form.index('"Cancel"')
-    assert "noteFormDirty = false;" in form[save_index:cancel_index]
+    assert "renderEditForm.saved(entry.id, answer)" in form[save_index:cancel_index]  # through closeNoteForm, below
+    assert "return closeNoteForm();" in app[app.index("renderEditForm.saved = ") :][:500]
     assert "closeNoteForm()" in form[cancel_index:]
     assert "noteFormDirty = false;" in _function(app, "closeNoteForm")
 

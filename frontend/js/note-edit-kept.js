@@ -62,7 +62,9 @@
       keptEdit.awaitsUnlock = false;
       offerKeptNoteEdit();
     }
+    sendKeptDocuments();
   });
+  document.addEventListener("server-back", () => sendKeptDocuments());
 
   async function offerKeptNoteEdit() {
     let kept = prefs.json(NOTE_EDIT_KEPT, {});
@@ -97,13 +99,63 @@
       showNotesSection("browse");
       if (!(await openNoteEditor(kept.id))) return;
       //: After the open, which clears any draft for a different note.
-      noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category, private: kept.private };
+      noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category, base: kept.base, private: kept.private };
       keepNoteEditLocally(noteFormDraft);
       entryItem.live = null; // the one redraw that must build the form again, from the draft
       renderEntries();
     });
   }
   offerKeptNoteEdit();
+
+  //: **A document's kept words go in by themselves too** (documents-kept.js holds them). Typed while the server was
+  //: away, they came back only when that document was next opened, nothing said so, and after two weeks they were
+  //: dropped. Sent over the text they were typed on (`base`): one changed since is refused, and then offered.
+  async function sendKeptDocuments() {
+    if (sendKeptDocuments.busy) return;
+    sendKeptDocuments.busy = true;
+    try {
+      for (const kept of Object.values(prefs.json("doc-edit-drafts", {}) || {})) {
+        if (!Number.isInteger(kept?.id) || kept.sealed || kept.private || !kept.base) continue;
+        if (typeof currentDoc !== "undefined" && currentDoc?.id === kept.id) continue; // on screen: its own autosave has it
+        if (!(await sendKeptDocument(kept))) break;
+      }
+    } finally {
+      sendKeptDocuments.busy = false;
+    }
+  }
+
+  //: Whether the next one is worth trying: not when the server is gone or locked.
+  async function sendKeptDocument(kept) {
+    const name = clipText(kept.title || "Untitled", 40);
+    const content = kept.content.replace(/\n/g, kept.eol || "\n");
+    const headers = { "X-Workspace-ID": SPACE_ALL };
+    let was = null, base = kept.base;
+    //: The words in, and either text back in for Undo and Redo, each over the text the last one left.
+    const back = async (title, text) => {
+      const body = JSON.stringify({ title: title || undefined, content: text, base_hash: base });
+      base = (await apiJson(`/documents/${kept.id}`, { method: "PUT", body, silent: true, headers })).content_hash;
+      if (typeof currentDoc !== "undefined" && currentDoc?.id === kept.id) await openDocument(kept.id); // on screen: drawn again
+    };
+    try {
+      was = await apiJson(`/documents/${kept.id}`, { silent: true, headers });
+      await back(kept.title, content);
+    } catch (error) {
+      if (!error.status || error.isLockout || error.status >= 500) return false;
+      if (error.status !== 404) toastAction(`Your unsaved changes to “${name}” were kept.`, "Open them", async () => {
+        await switchTab("documents");
+        openDocument(kept.id);
+      });
+      return true;
+    }
+    const all = prefs.json("doc-edit-drafts", {}) || {};
+    //: Typed on in another window meanwhile: that newer copy stays.
+    if (all[kept.id]?.at === kept.at) delete all[kept.id];
+    if (Object.keys(all).length) prefs.setJSON("doc-edit-drafts", all);
+    else prefs.remove("doc-edit-drafts");
+    offerUndo(`Saved kept changes to “${name}”`, `Your unsaved changes to “${name}” are in your notebook now.`, () => back(was.title, was.content), () => back(kept.title, content));
+    return true;
+  }
+  sendKeptDocuments();
 
   //: A kept edit comes back when its note's form opens (L-general-461); only Save, Cancel or Discard drop it.
   function restoreKeptNoteEdit(entry, discard) {
@@ -112,7 +164,7 @@
     if (kept.sealed && kept.id === entry.id) return void restoreHeldNoteEdit(entry, discard);
     const text = withTitle(String(kept.content || "").trim(), kept.title);
     if (kept.id !== entry.id || text === entry.content || (entry.content.startsWith("---") && entry.content.endsWith(`\n${text}`))) return null;
-    noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category, private: entry.is_private };
+    noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category, base: kept.base, private: entry.is_private };
     toastAction("Your unsaved changes to this note were restored.", "Discard them", discard);
     return noteFormDraft;
   }
@@ -122,7 +174,7 @@
   async function restoreHeldNoteEdit(entry, discard) {
     const kept = await heldDraft(`note:${entry.id}`);
     if (!kept || noteFormDirty || noteFormDraft || appState.get("note") !== entry.id) return;
-    noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category, private: true };
+    noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category, base: kept.base, private: true };
     entryItem.live = null; // drawn again from the draft
     renderEntries();
     toastAction("Your unsaved changes to this note were restored.", "Discard them", discard);

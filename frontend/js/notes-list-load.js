@@ -305,7 +305,11 @@ function entryListOrder(a, b) {
   return b.id - a.id;
 }
 
-async function refreshEntries(ids) {
+function refreshEntries(ids) {
+  return (historyQueue.drawing = refreshEntriesNow(ids)); // Undo waits for it (status.js)
+}
+
+async function refreshEntriesNow(ids) {
   const wanted = [...new Set((ids || []).map(Number).filter((id) => Number.isInteger(id) && id > 0))];
   //: The sidebar's Most used follows a write at once (OPEN: "keeps a binned
   //: note for up to 30 s"): the write emptied the read cache, so this is one

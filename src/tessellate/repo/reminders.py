@@ -14,6 +14,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.ai import recognise_reminders, reminder_detail
+from tessellate.core import config
 from tessellate.core.database import Entry, Reminder, utcnow
 from tessellate.entry import people_names
 from tessellate.entry.manager import log_action
@@ -272,14 +273,24 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
     return verb, reminder
 
 
+def _their_zone(tz_offset_minutes: int):  # noqa: ANN202
+    """The person's own zone, which knows when their clocks change, when it is where they are now; else the offset
+    alone. "Daily at 9" rolled on by an offset came an hour out across a daylight saving change."""
+    zone = config.loaded_user_now().tzinfo
+    offset = timedelta(minutes=tz_offset_minutes)
+    if zone is not None and utcnow().replace(tzinfo=timezone.utc).astimezone(zone).utcoffset() == offset:
+        return zone
+    return timezone(offset)
+
+
 def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> None:
     """Done, or for a repeating reminder its next time: the rule is rolled on
     from the due time (`recognise.next_occurrence`) until it is ahead of now,
     in the person's days (`tz_offset_minutes`, minutes east of UTC)."""
     if reminder.recurring and reminder.recurring != "none":
-        shift = timedelta(minutes=tz_offset_minutes)
-        due = reminder.due_at.replace(tzinfo=None) + shift
-        now = utcnow().replace(tzinfo=None) + shift
+        zone = _their_zone(tz_offset_minutes)
+        due = reminder.due_at.replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
+        now = utcnow().replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
         # A 31st clamped to the 28th remembers it was a 31st (Brief 101b).
         anchor = reminder.repeat_day or due.day
         for _ in range(1000):
@@ -287,7 +298,7 @@ def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> No
             if due > now:
                 break
         reminder.repeat_day = anchor if anchor > 28 else None
-        reminder.due_at = due - shift
+        reminder.due_at = due.replace(tzinfo=zone).astimezone(timezone.utc).replace(tzinfo=None)
         reminder.done = False
         log_action(session, "edited", "reminder", reminder.id, "rolled on")
     else:

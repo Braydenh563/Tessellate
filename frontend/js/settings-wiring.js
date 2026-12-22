@@ -1221,10 +1221,6 @@ function matchesShortcut(event, combo) {
 let capturingShortcut = null; // the id being rebound, or null
 const rebindTook = (event) => capturingShortcut && captureShortcutKey(event);
 
-// The same list is mounted twice, in the ? overlay and in Settings →
-// Keyboard shortcuts. Rendering both from one function is what keeps them
-// from drifting apart; two copies of this logic is how one of them goes stale.
-const SHORTCUT_LIST_IDS = ["shortcut-list", "shortcut-list-settings"];
 
 function closeShortcuts() {
   // Stop listening for a rebind. Without this, closing the dialog mid-capture

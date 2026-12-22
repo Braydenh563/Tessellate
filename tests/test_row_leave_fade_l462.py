@@ -17,7 +17,7 @@ def test_a_binned_row_fades_out_before_the_redraw():
     body = body[: body.index("\n}\n")]
     fade = body.index("leaving.animate([{ opacity: 1 }, { opacity: 0 }]")
     assert 'uiTiming("exit")' in body
-    assert fade < body.index("await faded;") < body.index("await refreshEntries([entry.id]);")
+    assert fade < body.index("await faded;") < body.rindex("await refreshEntries([entry.id]);")
 
 
 def test_an_arriving_row_still_fades_in():

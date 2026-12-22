@@ -73,7 +73,7 @@ def run(script: str):
 
 def test_edit_opens_in_the_items_own_row_with_its_words() -> None:
     out = run("""await edit(items[1]); console.log(JSON.stringify([list.kids[1].contains(form()), list.kids[0].contains(form()),
-      input("name").value, input("body").value, active === input("name"), list.kids[1].classList.contains("is-editing")]));""")
+      input("name").value, input("body").value, active === input("name"), list.kids[1].classList.contains("has-row-editor")]));""")
     assert out == [True, False, "Two", "second", True, True]
 
 
@@ -164,3 +164,22 @@ def test_every_edit_button_names_its_item_and_a_wrong_field_is_marked() -> None:
         text = path.read_text(encoding="utf-8")
         assert 'toggleAttribute("aria-invalid"' not in text, path.name
         assert not re.search(r"rowEdit\.button\(\"", text), path.name
+
+
+def test_no_sheet_hides_things_by_a_shared_state_name_alone() -> None:
+    """`.is-editing > :not(.row-editor)` came with Settings and hid the form of every note opened for editing after it,
+    until the page was loaded again. A rule that hides something names the component it hides it in."""
+    named = re.compile(r"#[\w-]+|\.(?!(?:is|has)-)[\w-]+|(?<![\w.#:-])[a-z][\w-]*(?![\w(-])")
+    found = []
+    for sheet in sorted((JS_DIR.parent / "css").glob("*.css")):
+        text = re.sub(r"/\*.*?\*/", "", sheet.read_text(encoding="utf-8"), flags=re.S)
+        for selector, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", text):
+            if "display: none" not in body:
+                continue
+            bare = selector
+            while (less := re.sub(r":(?:not|has)\([^()]*\)", "", bare)) != bare:
+                bare = less
+            found += [f"{sheet.name}: {one.strip()}" for one in re.split(r",(?![^()]*\))", bare) if re.search(r"\.(is|has)-", one) and not named.search(one) and "row-editor" not in one]
+    assert not found, found
+    users = [f.name for f in JS_DIR.glob("*.js") if "has-row-editor" in f.read_text(encoding="utf-8")]
+    assert users == ["row-edit.js"]

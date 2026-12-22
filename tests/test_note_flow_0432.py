@@ -143,7 +143,7 @@ def test_an_open_edit_keeps_its_text_through_a_redraw():
     assert "const typed = textarea.value.trim();" in form
     assert "parts.block : \"\") + withTitle(typed, titleInput.value)" in form
     # Cleared only on purpose: Save and Cancel (closeNoteForm).
-    assert "noteFormDraft = null" in form
+    assert "renderEditForm.saved(entry.id, answer)" in form
     assert "noteFormDraft = null" in _function(_read("note-edit-panels.js"), "closeNoteForm")
 
 

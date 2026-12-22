@@ -50,7 +50,7 @@ def test_undo_on_a_task_notice_focuses_the_row_it_brought_back(path, part):
         "const body = {}; const asked = []; let after; const focused = [];\n"
         "const document = { body, activeElement: body };\n"
         "const $ = () => ({ querySelector: (s) => ({ focus: () => focused.push(s) }) });\n"
-        "const apiJson = async () => ({ before: 'a', content: 'b', reminders: [] }); const loadTasks = async () => {};\n"
+        "const apiJson = async () => ({ before: 'a', content: 'b', reminders: [] }); const loadTasks = async () => {}; const refreshEntries = async () => {};\n"
         "const pushEntriesPutUndo = async (label, notes, settle) => { after = settle; return {}; };\n"
         f"{refocus}\n{send}\n"
         f"send({{ entry_id: 4 }}, '{path}', {{ line: 2 }}, 'x').then(() => after('after')).then(() => asked.push(focused.length))"

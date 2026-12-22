@@ -202,8 +202,10 @@
       const response = await api.upload("/backups/bundle/restore", form);
       const result = await response.json();
       $("restore-bundle-password").value = "";
-      status.textContent = `Restored, with ${result.files} attached file${result.files === 1 ? "" : "s"}. Reloading to unlock it.`;
-      setTimeout(() => location.reload(), 1200);
+      //: A file another program held open is finished by the next start (`core/restore_files.py`).
+      const held = !result.waiting ? "" : `${result.waiting} of them ${result.waiting === 1 ? "is" : "are"} in use by another program and will be put back the next time Tessellate starts. `;
+      status.textContent = `Restored, with ${result.files} attached file${result.files === 1 ? "" : "s"}. ${held}Reloading to unlock it.`;
+      setTimeout(() => location.reload(), held ? 8000 : 1200);
     } catch (error) {
       status.textContent = error.message || "The restore did not work. Nothing was changed.";
     }

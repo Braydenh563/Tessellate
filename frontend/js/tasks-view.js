@@ -29,6 +29,8 @@
       if (key === "before") listRefocus($("tasks-list")?.querySelector(`[data-project="${project.entry_id}"] [data-line="${body.line}"] ${path === "/tick" ? ".task-check input" : ".task-title"}`));
     };
     const notes = [{ entry_id: project.entry_id, before: saved.before, content: saved.content }, ...(saved.to ? [saved.to] : [])];
+    //: The Notes list holds a copy of each note written here: told now, not at its next look for changes.
+    refreshEntries(notes.map((n) => n.entry_id)).catch(() => {});
     //: Awaited: until undo-kit.js has loaded the name answers a promise, and the first tick's toast Undo threw on it.
     const action = await pushEntriesPutUndo(label, notes.map((n) => ({ id: n.entry_id, before: { content: n.before }, after: { content: n.content } })), settle);
     //: A tick and a delete are one press with no dialog, so each says what happened and offers its Undo; the stack's own Undo is the same act.

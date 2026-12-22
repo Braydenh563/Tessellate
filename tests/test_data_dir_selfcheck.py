@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from tessellate.core import backup, deps, selfcheck
+from tessellate.core import aside, backup, deps, selfcheck
 
 FIXED = datetime(2026, 11, 3, 9, 30, 0, tzinfo=timezone.utc)
 PASSWORD = "correct horse battery"
@@ -23,6 +23,7 @@ PASSWORD = "correct horse battery"
 @pytest.fixture(autouse=True)
 def _fixed_clock(monkeypatch):
     monkeypatch.setattr(selfcheck, "_now", lambda: FIXED)
+    monkeypatch.setattr(aside, "_now", lambda: FIXED)
     selfcheck.reset_for_tests()
     yield
     selfcheck.reset_for_tests()

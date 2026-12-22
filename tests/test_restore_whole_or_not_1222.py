@@ -18,7 +18,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tessellate.api import routes_auth
-from tessellate.core import backup_bundle, deps, sync_state
+from tessellate.core import backup_bundle, deps, restore_files, sync_state
 from tests.test_backup_bundle import _notes, _seed
 
 LIVE = b"%PDF-1.4 the newer live file, longer than the one in the zip" * 3
@@ -50,7 +50,7 @@ def ended(monkeypatch):
 
 
 def _leftovers() -> list[str]:
-    return [name for name in os.listdir(deps.get_config().data_dir) if name.startswith(backup_bundle.STAGING_PREFIX)]
+    return [name for name in os.listdir(deps.get_config().data_dir) if name.startswith(".restore-files")]
 
 
 def test_a_damaged_file_in_the_zip_changes_nothing(client, ended):
@@ -74,12 +74,12 @@ def test_a_full_disk_while_unpacking_changes_nothing(client, monkeypatch):
     def full(*_args):
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr(backup_bundle, "_stage_files", full)
+    monkeypatch.setattr(restore_files, "unpack", full)
     assert _restore(client, good).status_code == 507
     assert "written after the backup" in _notes(client)
 
 
-@pytest.mark.parametrize("step", ["_place_files", "reload"])
+@pytest.mark.parametrize("step", ["put", "reload"])
 def test_once_the_notebook_is_swapped_every_session_ends_whatever_fails_next(client, ended, monkeypatch, step):
     _seed(client)
     good = client.get("/export/backup").content
@@ -91,7 +91,7 @@ def test_once_the_notebook_is_swapped_every_session_ends_whatever_fails_next(cli
     if step == "reload":
         monkeypatch.setattr(deps, "reload_db", lambda: (real(), boom())[1])
     else:
-        monkeypatch.setattr(backup_bundle, step, boom)
+        monkeypatch.setattr(restore_files, step, boom)
     assert _restore(client, good).status_code == 500
     assert ended == [1]
 
@@ -112,7 +112,7 @@ def test_a_local_backup_ends_every_session_whatever_fails_next(client, ended, mo
 
 
 def test_a_file_that_cannot_be_put_back_is_counted_not_fatal(client):
-    """A folder sits where the zip has a file: the rest still arrives and the reply says one was skipped."""
+    """A folder sits where the zip has a file: the rest still arrives and the reply says one is still waiting."""
     _seed(client)
     good = client.get("/export/backup").content
     live = deps.get_config().data_dir / "uploads" / "scan.pdf"
@@ -120,7 +120,7 @@ def test_a_file_that_cannot_be_put_back_is_counted_not_fatal(client):
     (live / "in the way").mkdir(parents=True)
     reply = _restore(client, good)
     assert reply.status_code == 200, reply.text
-    assert reply.json()["skipped"] >= 1 and reply.json()["signed_out"] is True
+    assert reply.json()["waiting"] >= 1 and reply.json()["signed_out"] is True
 
 
 def _another_drive(monkeypatch, folder):
@@ -145,7 +145,7 @@ def test_a_folder_on_another_drive_gets_its_files_back(client, monkeypatch):
     _another_drive(monkeypatch, uploads)
     reply = _restore(client, good)
     assert reply.status_code == 200, reply.text
-    assert reply.json()["skipped"] == 0
+    assert (reply.json()["skipped"], reply.json()["waiting"]) == (0, 0)
     assert (uploads / "scan.pdf").read_bytes() == was
     assert not [p.name for p in uploads.iterdir() if p.name.startswith(".")]
 
@@ -162,9 +162,9 @@ def test_a_full_other_drive_keeps_the_live_file_whole(client, monkeypatch):
             sink.write(b"half")
         raise OSError(errno.ENOSPC, "No space left on device")
 
-    monkeypatch.setattr(backup_bundle.shutil, "copyfile", half)
+    monkeypatch.setattr(restore_files.shutil, "copyfile", half)
     reply = _restore(client, good)
-    assert reply.status_code == 200 and reply.json()["skipped"] >= 1
+    assert reply.status_code == 200 and reply.json()["waiting"] >= 1
     assert (uploads / "scan.pdf").read_bytes() == LIVE
     assert not [p.name for p in uploads.iterdir() if p.name.startswith(".")]
 

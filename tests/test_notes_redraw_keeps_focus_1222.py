@@ -24,7 +24,7 @@ def _carried(editing, body_next, grown=False):
     source = (JS_DIR / "notes-list-view.js").read_text(encoding="utf-8")
     line = re.search(r"^  const carried = .*;$", source, re.M).group(0)
     script = f"""
-const editing = {json.dumps(editing)}, focusBodyAfterRender = {json.dumps(body_next)}, grown = {json.dumps(grown)};
+const editing = {json.dumps(editing)}, focusBodyAfterRender = {json.dumps(body_next)}, grown = {json.dumps(grown)}, typing = null;
 const heldNoteControl = () => "held";
 {line}
 console.log(JSON.stringify(carried));

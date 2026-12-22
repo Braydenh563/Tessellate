@@ -8,10 +8,9 @@ from __future__ import annotations
 import json
 import logging
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
-from tessellate.core import clock
+from tessellate.core.backup_age import age_hours
 
 #: What made a backup, in the words its row shows (INBOX 805, the owner:
 #: "the backups need more file info and details"). Kept in a small record
@@ -60,10 +59,6 @@ def read_record(path: Path) -> dict:
 def forget_record(path: Path) -> None:
     """Remove a backup's record with it (a delete, a prune)."""
     record_path(path).unlink(missing_ok=True)
-
-
-def age_hours(path: Path) -> float:
-    return (clock.utc() - datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)).total_seconds() / 3600
 
 
 def _lane(path: Path) -> str:

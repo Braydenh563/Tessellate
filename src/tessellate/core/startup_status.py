@@ -22,12 +22,25 @@ import threading
 
 _lock = threading.Lock()
 _phase = "Starting…"
+_failure = ""
 
 
 def set_phase(text: str) -> None:
-    global _phase
+    global _phase, _failure
     with _lock:
-        _phase = text
+        _phase, _failure = text, ""
+
+
+def fail(text: str) -> None:
+    """The start is over and this is why: the window says it at once instead of waiting out its timeout."""
+    global _phase, _failure
+    with _lock:
+        _phase = _failure = text
+
+
+def get_failure() -> str:
+    with _lock:
+        return _failure
 
 
 def get_phase() -> str:

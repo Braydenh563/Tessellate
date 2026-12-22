@@ -202,12 +202,16 @@ def _fill_if_empty(session, model, row_id: int, field: str, value: str, **also) 
     from sqlalchemy import or_, select, update
 
     from tessellate.core.database import Entry
+    from tessellate.search import index as search_index
 
     column = getattr(model, field)
     still_plain = [model.id == row_id, or_(column.is_(None), column == "")]
     if hasattr(model, "entry_id"):
         still_plain.append(model.entry_id.not_in(select(Entry.id).where(Entry.is_private.is_(True))))
     result = session.execute(update(model).where(*still_plain).values({field: value, **also}))
+    if result.rowcount:
+        #: The index hears of ORM writes only: without this the file's words were in the notebook and not in search.
+        search_index.touch(session, model.__tablename__, row_id)
     session.commit()
     return bool(result.rowcount)
 

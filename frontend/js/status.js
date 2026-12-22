@@ -266,20 +266,6 @@ $("notif-activity-mode")?.addEventListener("change", async (event) => {
   renderAgentActivityMode();
 });
 
-//: Which icon a kind gets. Colour alone is never the signal (DESIGN.md), and
-//: these read as a list of *kinds* rather than a list of times.
-const NOTIFICATION_ICONS = {
-  reminder: "ph:alarm",
-  task: "ph:gear",
-  run: "ph:strategy",
-  error: "ph:warning",
-  export: "ph:download-simple",
-  assist: "ph:sparkle",
-  undo: "ph:arrow-counter-clockwise",
-  done: "ph:check-circle",
-  info: "•",
-};
-
 //: **Every toast with an action is kept in the bell, with that action**
 //: (INBOX 585, the owner: "all notifiactions that contain links or buttons
 //: need to show and be accessible in the notifications panel"). A toast's
@@ -1389,14 +1375,22 @@ function integrityWords() {
   return "Your notebook file failed its check at start. Restore the newest backup in Settings, Import & export.";
 }
 
-async function noteDamagedNotebook() {
-  const check = await apiJson("/backups/integrity", { silent: true }).catch(() => null);
-  if (!check || check.ok !== false) return;
-  toastAction(integrityWords(), "Open backups", () => openSettingsModal("data", "backup-now"), {
+//: At boot and, once the start's own backup has had time to run, every six hours while the page is open.
+function watchBackups(wait = 120000) {
+  apiJson("/backups/integrity", { silent: true }).then(watchBackups.say).catch(() => {});
+  setTimeout(watchBackups, wait, 6 * 3600 * 1000);
+}
+
+watchBackups.say = (check) => {
+  //: `stale_backup`: the daily backup keeps failing and the last good one is old (core/daily_backup.py).
+  const words = check?.ok === false ? integrityWords() : check?.stale_backup;
+  if (!words || words === watchBackups.said) return; // said once a page, then only when the days move on
+  watchBackups.said = words;
+  toastAction(words, "Open backups", () => openSettingsModal("data", "backup-now"), {
     go: { settings: "data", focus: "backup-now" },
     sticky: true,
   });
-}
+};
 
 //: The second button of every "Moved to the bin." notice: the bin is the
 //: Library with "Include the bin" ticked (`library-bin` in REVEAL_TARGETS), so
@@ -1568,18 +1562,22 @@ function appStackIsNewer(dir) {
 //: server call is settling (the note is already gone, the action not yet on
 //: the other stack) used to find that stack empty and do nothing: Ctrl+Z then
 //: Ctrl+Shift+Z sometimes left the note deleted. It waits its turn instead.
+//: `drawing`: the list redraw (`refreshEntries`) an act pushes its step after. A press during it
+//: took back the act before (the timer lets that push run first).
 const historyQueue = { step: Promise.resolve() };
 
-function performUndo() {
-  const run = historyQueue.step.then(performUndoNow, performUndoNow);
+function historyTurn(now) {
+  const run = Promise.allSettled([historyQueue.step, historyQueue.drawing]).then(() => new Promise((r) => setTimeout(r))).then(now);
   historyQueue.step = run.catch(() => {});
   return run;
 }
 
+function performUndo() {
+  return historyTurn(performUndoNow);
+}
+
 function performRedo() {
-  const run = historyQueue.step.then(performRedoNow, performRedoNow);
-  historyQueue.step = run.catch(() => {});
-  return run;
+  return historyTurn(performRedoNow);
 }
 
 async function performUndoNow() {

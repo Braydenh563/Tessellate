@@ -259,6 +259,6 @@ def test_the_full_backup_carries_recordings_and_skills(app_state, tmp_path):
     target = tmp_path / "elsewhere"
     target.mkdir()
     restored = backup_bundle.restore_zip(archive, target / "tessellate.db", target, 3)
-    assert (restored["files"], restored["skipped"]) == (4, 0)
+    assert (restored["files"], restored["skipped"], restored["waiting"]) == (4, 0, 0)
     assert (target / "recordings" / "c.webm").read_bytes() == b"recordings/c.webm"
     assert (target / "skills" / "weekly.md").read_bytes() == b"skills/weekly.md"

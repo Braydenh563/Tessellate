@@ -1885,6 +1885,8 @@ async function confirmLeavingUnsavedWork(name) {
     await docDropIfUntouched();
     return true;
   }
+  //: The server is gone and the words are kept here until it answers (note-edit-kept.js sends them): nothing to lose, so nothing to ask.
+  if (serverUnreachable && prefs.json("doc-edit-drafts", {})?.[currentDoc?.id]) return true;
   const leave = await confirmDialog(
     "Leave without saving?\n\nWhat you were working on here hasn't been saved yet."
   );

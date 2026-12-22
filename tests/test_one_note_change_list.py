@@ -31,7 +31,7 @@ async function api(url) {
   calls.url = url;
   return { json: async () => (%(answer)s), headers: { get: () => %(total)s } };
 }
-refreshEntries(%(ids)s).then(() => process.stdout.write(JSON.stringify({ list: allEntries, calls })));
+refreshEntriesNow(%(ids)s).then(() => process.stdout.write(JSON.stringify({ list: allEntries, calls })));
 """
 
 
@@ -45,7 +45,7 @@ def _function(name: str, file: str = "notes-list-load.js") -> str:
 def _patched(before: list, answer, ids: list[int]) -> dict:
     limit = re.search(r"^const REFRESH_ENTRIES_MAX = \d+;", (JS / "notes-list-load.js").read_text(encoding="utf-8"), re.M)
     script = HARNESS % {
-        "source": "\n".join([limit.group(0), _function("entryListOrder"), _function("refreshEntries"), _function("linkNeighbours", "notes-list.js")]),
+        "source": "\n".join([limit.group(0), _function("entryListOrder"), _function("refreshEntriesNow"), _function("linkNeighbours", "notes-list.js")]),
         "before": json.dumps(before),
         "answer": json.dumps(answer.json()),
         "total": json.dumps(answer.headers["X-Total-Count"]),

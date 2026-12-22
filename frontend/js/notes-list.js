@@ -60,7 +60,8 @@ let noteFormDraft = null;
 //: is fine to leave (nothing changed, or the person agreed).
 async function noteFormMayClose() {
   if (appState.get("note") === null || !noteFormDirty) return true;
-  return confirmDialog("Discard your changes to this note?", { confirmLabel: "Discard" });
+  await window.renderEditForm?.saving; // a save on its way answers first
+  return !noteFormDirty || confirmDialog("Discard your changes to this note?", { confirmLabel: "Discard" });
 }
 
 //: **One focus contract after an act** (audit 1031 N11): when an act leaves
@@ -108,27 +109,28 @@ function restoreNoteControl(held) {
 //: Every "edit this note" goes through here, so a form with changes is
 //: never swapped for another note's without asking.
 async function openNoteEditor(id, { focusTags = false } = {}) {
-  if (appState.get("note") !== null && appState.get("note") !== id && !(await noteFormMayClose())) return false;
-  if (appState.get("note") !== id) {
-    const formWasOpen = appState.get("note") !== null;
+  const prevEditing = appState.get("note");
+  const formWasOpen = prevEditing !== null;
+  if (prevEditing !== id) {
+    if (formWasOpen && !(await noteFormMayClose())) return false;
     noteFormDirty = false;
     noteFormDraft = null;
     //: The copy kept on this device goes with a form the person closed over (note-edit-panels.js); a kept copy
     //: nobody has opened yet stays, and its note's form restores it (L-general-461).
     if (formWasOpen && typeof forgetNoteEditLocally === "function") forgetNoteEditLocally();
   }
-  const prevEditing = appState.get("note");
   setEditingNote(id);
-  //: **On a phone the note page is put away first.** Tapping a note opens it
-  //: as a full-page sheet (`openNotePage`, phone-shell.js) and its Edit button
-  //: lands here, but the form is drawn into the list, which is behind that
-  //: sheet: Edit did nothing anyone could see (found by the deepflows sweep at
-  //: 390 wide). The page closes, and the form is there to type in.
+  //: On a phone the note page (`openNotePage`, phone-shell.js) covers the list the form is drawn into: it closes first.
   notePageClose?.();
   //: The caret goes into the form (WCAG 2.4.3); it was left on <body>.
   if (focusTags) focusTagsAfterRender = id;
   else focusBodyAfterRender = id;
   if (!swapNoteRows(prevEditing, id)) await renderEntries();
+  //: Filtered out, on another tab or not in this list yet: brought here as a link to it is, or the form is where nobody sees it.
+  if (!noteRowFor(id)?.offsetParent) {
+    await refreshEntries([id]);
+    await flashEntry(id);
+  }
   requestAnimationFrame(() => scrollEditingEntryIntoView(id));
   return true;
 }

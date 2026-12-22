@@ -241,6 +241,16 @@ def _register_server_error_handlers(app: FastAPI) -> None:
     async def _unhandled_exception_handler(_request, exc: Exception) -> JSONResponse:
         if _is_out_of_space(exc):
             return _out_of_space_response(_request, exc)
+        if diskspace.cannot_write(exc):
+            error_logger.error("the notebook's folder takes no writes", exc_info=exc)
+            return JSONResponse(
+                status_code=503,
+                content={
+                    "detail": "Tessellate could not write to its folder, so that was not saved.",
+                    "code": "cannot_write",
+                    "hint": "What was saved before is safe. Reconnect the drive, or make the folder writable, then try again.",
+                },
+            )
         if _is_locked(exc):
             # **A busy notebook is a wait, not a bug.** SQLite has one write
             # lock; a write that waited out the busy timeout behind another

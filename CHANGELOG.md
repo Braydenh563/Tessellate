@@ -36,6 +36,33 @@ below). Versioning is `0.x` while the app stabilises.
 - Skills: a run picked up again at a later step remembers that an earlier step read an imported note or a web page, so its changes still ask first. One that read only your own notes carries on without asking.
 - Other devices: a phone or another computer is shown a folder's name, not its full path with your account name in it, in Settings, exports, the log and the support bundle; the tool server's snippet and its token are shown only on the computer itself.
 - Outside programs: a token limited to a category no longer lists or reads your skills.
+- Notes: a saved note's form closes as the answer comes: it stayed a moment longer on a large notebook and took words nobody kept.
+- Notes: another note opened right after Ctrl+S no longer asks "Discard your changes?" about words being saved.
+- Notes: a letter typed while the list redraws under an open note is no longer lost.
+- Notes: words kept from before the app closed no longer replace a newer version of the note (written on your phone, say) unasked: saving them asks which to keep.
+- Notes: a note edited just after it was changed in Tasks, by the assistant or on another device opens on its newest text; for up to 15 seconds it opened on the old text, and saving asked about another window.
+- Undo: Ctrl+Z pressed while the list is still redrawing takes back what was just done (a note put in the bin, a tag or category change); it took back the step before.
+- Search: the words in a file attached to a note, and in a picture, are found as soon as the file has been read; they were found only after a restart or a rebuild of the index. Files already read are put right at the next start.
+- Notes: Edit, and "Open them" for words kept on this device, bring the note on screen when a filter or another tab hides it; the form opened where nobody could see it.
+- Notes: Edit opens the note's form after Settings has been open; the form was hidden until the page was loaded again. Renaming in a map's outline too.
+- Offline models: a stop while the engine is being unpacked leaves nothing that reads as downloaded.
+- Recycle bin, older versions and old chats: a start with the computer's clock years ahead clears none of them; they went for good. After a long time away the bin is cleared a day later.
+- Reminders: a repeating reminder keeps its hour when the clocks change for daylight saving; it moved an hour.
+- Saving: on a full disk an edit is refused with the reason; it could be answered as saved while the old text stayed.
+- Starting: a full disk, a folder that cannot be written or a notebook file held by another program is said in one sentence with what to do (the app stopped with a traceback, on Windows with no window at all); a file held for a moment is waited for.
+- Saving: when the notebook's drive drops out or turns read-only, the refusal says so and that earlier work is safe.
+- Starting: a notebook a newer version has already changed is said and left alone (it stopped with a traceback).
+- Documents: words typed while the server was away go into the notebook when it is back, without opening the document again; one changed elsewhere meanwhile is offered. Moving to another tab then no longer asks "Leave without saving?".
+- Notes: Capture's Save holds the note on this device when the server goes before the first save of the day too.
+- Search: a full disk or a stop part way through an index write no longer leaves other notes out of search.
+- Files: an upload the notebook could not record leaves nothing behind on the disk.
+- Backups: a file another program holds open during a restore is put in place at the next start, and the restore says so (it left old and new files mixed).
+- Backups: a notebook file too damaged to copy can be replaced by a good backup (the restore ended in an error); the damaged file is kept beside it.
+- Backups: restoring a full backup is whole or not at all: a damaged file inside, a full disk or a stop part way changes nothing, and one cut after the swap is finished at the next start (it left the old notes gone and some files cut to nothing).
+- Backups: SQLite 3.44 to 3.46.0's false alarm about a search index no longer calls the notebook damaged or refuses a good backup; the index is put right at the start.
+- Backups: the daily backup also runs while the app stays open, and before the bin is cleared.
+- Backups: a notice says when the last good backup is over three days old because the daily one keeps failing.
+- Backups: after a clock that ran ahead is put right, a new backup is kept and the daily one still runs (the new one was deleted as it was made).
 - Categories: each one gets an icon that fits its name, or its notes, chosen on your computer with no model; it stays the same from then on, two categories do not share one while another fits, and one that nothing fits keeps its colour dot.
 - Categories: Colour and icon is one sheet, on a category's menu, the badge on a note, New category and Manage categories: pick another, choose any icon or emoji, or use the colour dot. What you choose is never replaced.
 - Categories: the icon shows in the category's colour wherever the category is named: notes, the sidebar, Manage, menus, pickers, search, the Library, dashboard, Timeline, graph, boards and chat.

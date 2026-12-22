@@ -60,7 +60,7 @@
         return docStoreDrafts(all, { id: "new", title: $("doc-title").value, content, at: Date.now(), type: docTypeState.pending || null, private: inPrivate });
       }
       //: `base`: the hash of the server text this was typed over, so a later open can tell the copy is the newer (DX31).
-      return docStoreDrafts(all, { id: currentDoc.id, title: $("doc-title").value, content, at: Date.now(), base: currentDoc.content_hash, private: Boolean(currentDoc.is_private) });
+      return docStoreDrafts(all, { id: currentDoc.id, title: $("doc-title").value, content, at: Date.now(), base: currentDoc.content_hash, eol: docEolApply("\n"), private: Boolean(currentDoc.is_private) });
     } catch {
       /* storage full or blocked: nothing more can be done at unload */
     }

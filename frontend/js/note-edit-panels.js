@@ -227,6 +227,7 @@
   function renderEditForm(li, entry) {
     const draft = entry.content_truncated ? null : restoreKeptNoteEdit(entry, closeNoteForm);
     noteFormDirty = Boolean(draft);
+    if (draft?.base) entry = { ...entry, content_hash: draft.base }; // the text the kept words were typed on: one changed since is asked about, not replaced
     if (entry.content_truncated) return fullEntry(entry.id).then((whole) => renderEditForm(li, whole), (error) => (toast(error.message, true), closeNoteForm()));
     //: **A title field, as Capture has** (INBOX 432: renaming a note meant
     //: finding and editing its "# " line by hand). Not a stored field: the
@@ -337,7 +338,18 @@
     };
     drawCategoryChip();
     categorySelect.addEventListener("change", drawCategoryChip);
-    const fields = () => ({ id: entry.id, title: titleInput.value, content: textarea.value, tags: tagsInput.value, category: categorySelect.value, private: entry.is_private });
+    const fields = () => ({ id: entry.id, title: titleInput.value, content: textarea.value, tags: tagsInput.value, category: categorySelect.value, private: entry.is_private, base: entry.content_hash });
+    //: The form on the note's text as it is now, with nothing of the old one left for a redraw or the next save to bring back.
+    const takeText = (current) => {
+      Object.assign(entry, current);
+      Object.assign(parts, noteFormParts(current.content));
+      [titleInput.value, textarea.value] = [parts.title, parts.body];
+      tagsInput.value = (current.tags || []).join(", ");
+      renderEditForm.pickCategory(categorySelect, current.category);
+      for (const draw of [drawTagChips, drawCategoryChip]) draw();
+      [noteFormDirty, noteFormDraft] = [false, null];
+      forgetNoteEditLocally();
+    };
     const keepDraft = () => {
       noteFormDraft = fields();
       keepNoteEditLocally(noteFormDraft);
@@ -345,13 +357,14 @@
     for (const field of [titleInput, textarea]) field.addEventListener("input", keepDraft);
     categorySelect.addEventListener("change", keepDraft);
 
+    if (!draft) renderEditForm.current(entry, () => !noteFormDirty && li.isConnected, takeText);
     const row = document.createElement("div");
     row.className = "row";
     const saveButton = (
       smallButton(
         "Save changes",
         "Save your corrections",
-        renderEditForm.once(async () => {
+        renderEditForm.once(async (known) => {
           commitTag();
           const category = await resolveCategoryChoice(categorySelect);
           if (category === undefined) return; // user cancelled the prompt
@@ -399,17 +412,7 @@
                 base = current.content_hash;
                 continue;
               }
-              if (answer === "theirs") {
-                Object.assign(entry, current);
-                Object.assign(parts, noteFormParts(current.content));
-                titleInput.value = parts.title;
-                textarea.value = parts.body;
-                //: Theirs is what the form holds now: its tags, and no kept copy of mine for a redraw to bring back.
-                tagsInput.value = (current.tags || []).join(", ");
-                drawTagChips();
-                [noteFormDirty, noteFormDraft] = [false, null];
-                forgetNoteEditLocally();
-              }
+              if (answer === "theirs") takeText(current);
               return;
             }
           }
@@ -419,12 +422,8 @@
           const mine = appState.get("note") === entry.id;
           const more = mine && JSON.stringify(fields()) !== sent;
           if (more) Object.assign(entry, answer);
-          else if (mine) {
-            setEditingNote(null);
-            noteFormDirty = false;
-            noteFormDraft = null;
-            forgetNoteEditLocally();
-          }
+          else if (mine) renderEditForm.saved(entry.id, answer);
+          known();
           toast("Note saved.");
           pushEntryPutUndo(entry.id, "Edited a note", before, after);
           offerWikiRename(entry.id, answer);
@@ -564,15 +563,40 @@ ${textarea.value}`));
     renderNoteBookmarksWhileEditing(li, entry);
   }
   //: One run at a time: a second Ctrl+Enter while the save is away sent the note again.
+  //: `saving`: settled once it is known what became of the words (`noteFormMayClose` waits for it, not for the redraw).
   renderEditForm.once = (run) => {
     let busy = false;
     return async () => {
       if (busy) return;
       busy = true;
-      await Promise.resolve(run()).finally(() => (busy = false));
+      let known;
+      renderEditForm.saving = new Promise((done) => (known = done));
+      await Promise.resolve(run(known)).finally(() => {
+        busy = false;
+        known();
+      });
     };
   };
+  //: **A saved form goes as its answer comes.** It stayed until the list had been read again (197 ms at 5,000 notes)
+  //: and took words nobody kept.
+  renderEditForm.saved = (id, answer) => {
+    const row = allEntries.find((e) => e.id === id);
+    if (row && typeof answer?.content === "string") Object.assign(row, { content_truncated: false }, answer);
+    return closeNoteForm();
+  };
   //: The category select of the edit form, filled and set from the draft; split from `renderEditForm`.
+  //: **The form opens on the note as it is now.** The list hears of a write by another part of the app, another window or
+  //: the phone up to 15 s late; a note opened in between showed the old text, and its save asked about "another window".
+  //: Words already typed stay: the save asks then, as it must.
+  renderEditForm.current = async (entry, free, take) => {
+    const now = await apiJson(`/entries/${entry.id}`, { silent: true }).catch(() => null);
+    if (now?.content_hash && now.content_hash !== entry.content_hash && free() && appState.get("note") === entry.id) take(now);
+  };
+  renderEditForm.pickCategory = (select, name) => {
+    fillCategoryOptions(select, name);
+    //: One made elsewhere that this list has not met: without its option the select would name, and save, another.
+    if (name && select.value !== name) select.add(new Option(name, name, true, true), 0);
+  };
   renderEditForm.categorySelect = (entry, draft) => {
     const categorySelect = document.createElement("select");
     fillCategoryOptions(categorySelect, entry.category);
@@ -620,12 +644,8 @@ ${textarea.value}`));
   async function holdNoteEdit(id, body) {
     await ensureModule("quickNote");
     if (!noteEditOutboxAdd(id, body)) return false;
-    setEditingNote(null);
-    noteFormDirty = false;
-    noteFormDraft = null;
-    forgetNoteEditLocally();
     toast(voiceLine("done", "Saved on this device. The change goes into your notebook as soon as the server answers"));
-    await renderEntries();
+    await closeNoteForm();
     focusNoteRow(id);
     return true;
   }
@@ -641,7 +661,13 @@ ${textarea.value}`));
     noteFormDirty = false;
     noteFormDraft = null;
     forgetNoteEditLocally();
-    if (!swapNoteRows(back)) await renderEntries();
+    if (!swapNoteRows(back)) {
+      //: Until the whole list is redrawn the old form is still on screen: it takes no more words, as nothing keeps them.
+      const row = noteRowFor(back);
+      if (row) row.inert = true;
+      await renderEntries();
+      if (row) row.inert = false;
+    }
     if (back != null && wasInside) focusNoteRow(back);
   }
 

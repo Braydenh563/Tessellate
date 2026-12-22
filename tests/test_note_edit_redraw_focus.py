@@ -20,11 +20,18 @@ def _render_entries() -> str:
     return JS[start : JS.index("const keep = grown ? null : resetNoteList(list);", start)]
 
 
+def _typing() -> str:
+    #: The hand-off itself (`noteWindow.typing`), split from the draw with the form it keeps while words are typed.
+    start = JS.index("noteWindow.typing = (held, id) => {")
+    return JS[start : JS.index("\n};\n", start)]
+
+
 def test_a_redraw_with_the_form_focused_gives_the_new_form_the_caret():
     body = _render_entries()
     assert "const held = document.activeElement;" in body
-    assert re.search(r'held\?\.closest\?\.\(`#entry-list > li\[data-id="\$\{editing\}"\]`\)', body)
-    assert "focusBodyAfterRender = editing;" in body
+    body = _typing()
+    assert re.search(r'held\?\.closest\?\.\(`#entry-list > li\[data-id="\$\{id\}"\]`\)', body)
+    assert "focusBodyAfterRender = id;" in body
     # Only the body is handed on: a late re-focus of the tag field opened its list (notes.spec.js:132).
     assert '(held.matches(".note-edit-box") || held.closest(".note-surface"))' in body
     assert "focusTagsAfterRender" not in body
@@ -32,4 +39,5 @@ def test_a_redraw_with_the_form_focused_gives_the_new_form_the_caret():
 
 def test_an_append_only_draw_leaves_the_caret_alone():
     # A grown list keeps its rows (and the form), so it must not re-aim the caret.
-    assert "if (!grown && editing !== null" in _render_entries()
+    assert "noteWindow.typing(held, grown ? null : editing)" in _render_entries()
+    assert "const li = id !== null &&" in _typing()

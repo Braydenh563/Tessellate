@@ -172,7 +172,7 @@ def test_history_shows_the_current_text_once():
 
 
 def test_a_binned_note_takes_its_chip_off_the_notes_linked_to_it():
-    refresh = "\n".join([_fn("notes-list-load.js", "entryListOrder"), _fn("notes-list-load.js", "refreshEntries"), _fn("notes-list.js", "linkNeighbours")])
+    refresh = "\n".join([_fn("notes-list-load.js", "entryListOrder"), _fn("notes-list-load.js", "refreshEntriesNow"), _fn("notes-list.js", "linkNeighbours")])
 
     def patched(before, server, ids):
         return _run(f"""
@@ -190,7 +190,7 @@ async function api(url) {{
   asked.push(ids);
   return {{ json: async () => server.filter((e) => ids.includes(e.id)), headers: {{ get: () => String(server.length) }} }};
 }}
-refreshEntries({json.dumps(ids)}).then(() => process.stdout.write(JSON.stringify({{ list: allEntries, asked }})));
+refreshEntriesNow({json.dumps(ids)}).then(() => process.stdout.write(JSON.stringify({{ list: allEntries, asked }})));
 """)
 
     def note(i, links, content=None):
