@@ -105,6 +105,12 @@ def what_if(question: str, notes: list[dict], *, today: date | None = None) -> d
     quotes = _quotes_for(view, stems)
     if not quotes:
         return None
+    _say_quotes(out, view, quotes, words)
+    return _result(out.parts, "what", out.rows)
+
+
+def _say_quotes(out: _Answer, view: NoteView, quotes: list, words: list[str]) -> None:
+    """The quoted lines, their note, and that no result is given when none of the lines names one."""
     out.parts.append(("template", f"Your notes say this about {_spoken(words)}: "))
     for i, sentence in enumerate(quotes):
         if i:
@@ -115,7 +121,6 @@ def what_if(question: str, notes: list[dict], *, today: date | None = None) -> d
     if not any(_RESULT.search(s.text) for s in quotes):
         out._end_the_quote()  # noqa: SLF001
         out.parts.append(("template", f" {NO_FACT}"))
-    return _result(out.parts, "what", out.rows)
 
 
 # --- A22: where did I write X ---------------------------------------------------------

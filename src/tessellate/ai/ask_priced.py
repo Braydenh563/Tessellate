@@ -41,7 +41,10 @@ Item = tuple[str, ask_compare.Figure, str]
 
 
 def _items(sentence: str, now: datetime) -> list[Item]:
-    """"Zellige in sage $92, metro $28": each thing a line prices, by the words before its one figure."""
+    """"Zellige in sage $92, metro $28": each thing a line prices, by the words before its one figure. A table's row is
+    the table reader's."""
+    if "|" in sentence:
+        return []
     out = []
     for piece in _PIECE.split(re.sub(r"^\s*(?:[-*+]|\d+\.)\s+", "", sentence)):
         figures = ask_compare._amounts(piece, now)  # noqa: SLF001

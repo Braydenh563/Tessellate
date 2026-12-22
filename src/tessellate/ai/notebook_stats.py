@@ -631,9 +631,11 @@ def _held_word(text: str, message: str) -> str:
 
 
 def _mention_of(word: str, session: Session) -> StatAnswer:
-    """How many notes hold `word`, said as that and never as the total."""
+    """How many notes hold `word`, said as that and never as the total; a name every note writes with a capital is said with it ("Tokyo")."""
     said = re.compile(rf"(?<!\w){re.escape(word)}(?:s|es)?(?!\w)", re.I)
-    n = sum(1 for body in session.scalars(_visible(select(Entry.content))) if said.search(body or ""))
+    held = [m for body in session.scalars(_visible(select(Entry.content))) if (m := said.search(body or ""))]
+    written = {m.group(0)[: len(word)] for m in held}
+    n, word = len(held), min(written) if written and not any(w.islower() for w in written) else word
     said_n = f"{_plural(n, 'note')} mention{'s' if n == 1 else ''} {word}." if n else f"None of your notes mention {word}."
     return StatAnswer("mention-count", said_n, [{"label": word, "count": n}])
 
