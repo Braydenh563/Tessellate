@@ -114,6 +114,9 @@ def parse(text: str) -> list[dict]:
     roots: list[dict] = []
     stack: list[tuple[int, dict]] = []
     for number, found in _boxes(text):
+        #: A template's waiting `- [ ] ` is not a task yet (audit a3).
+        if not shown(found.group(4)):
+            continue
         depth = _indent(found.group(1))
         while stack and stack[-1][0] >= depth:
             stack.pop()

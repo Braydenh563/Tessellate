@@ -4,6 +4,9 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Meetings: after Start the meeting the keyboard is in the note, under Notes; the first words typed were lost to the list's shortcuts.
+- Meetings: a meeting's card says when and who once.
+- Tasks: a day in a task's words ("by Friday") shows on its row and is offered by Remind me; a template's empty box is not a task.
 - Statistics: questions about December (and "last month" in January) are answered; they were a server error.
 - Statistics: "did I miss any reminders" counts the overdue ones, "how many words did I write this week" counts words, and Home's usage names read as words with thousands separated.
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.

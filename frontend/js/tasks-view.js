@@ -73,7 +73,8 @@
   const MARK = /(?:^|\s)!(high|low)\b/i;
 
   async function remind(project, task) {
-    const said = await promptDialog("When is it due?", "", { confirmLabel: "Set", type: "datetime-local", required: true });
+    //: A day already in its words is offered, at nine.
+    const said = await promptDialog("When is it due?", task.due_day ? `${task.due_day}T09:00` : "", { confirmLabel: "Set", type: "datetime-local", required: true });
     const due = said ? new Date(said) : null;
     if (!due || Number.isNaN(due.getTime())) return;
     await setDue(project, task, due);
@@ -279,6 +280,19 @@
     return chip;
   }
 
+  //: A day the task's own words name, with no reminder on it yet (Remind me makes one).
+  function dayChip(task) {
+    const [y, m, d] = task.due_day.split("-").map(Number);
+    const day = new Date(y, m - 1, d);
+    const late = !task.done && day.getTime() < new Date().setHours(0, 0, 0, 0);
+    const chip = part("span", `task-chip task-due${late ? " is-late" : ""}`);
+    const glyph = document.createElement("i");
+    glyph.className = "ph ph-calendar-blank ph-lead";
+    glyph.setAttribute("aria-hidden", "true");
+    chip.append(glyph, document.createTextNode(day.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })));
+    return chip;
+  }
+
   //: A task put before or after another of its own list: the note's lines move, sub-tasks and notes with them.
   function moveTask(project, task, target, after) {
     tasksView.moved = { project: project.entry_id, text: task.text };
@@ -362,6 +376,7 @@
     const meta = part("span", "task-meta");
     if (task.priority && task.priority !== "normal") meta.append(part("span", `task-chip task-priority is-${task.priority}`, task.priority === "high" ? "High" : "Low"));
     if (task.due_at) meta.append(dueChip(task));
+    else if (task.due_day) meta.append(dayChip(task));
     if (task.children.length) meta.append(part("span", "task-chip", `${task.children.filter((kid) => kid.done).length}/${task.children.length}`));
     if (task.notes) meta.append(part("span", "task-chip", "Notes"));
     if (meta.children.length) line.append(meta);

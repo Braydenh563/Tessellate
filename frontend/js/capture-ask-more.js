@@ -353,7 +353,8 @@ async function flashEntry(id, { terms = [] } = {}) {
     card.classList.add("is-opened");
     //: Focus lands on the note as a click leaves it (it was left on <body>), so
     //: the arrows, Enter and the Connections column read from it at once.
-    card.focus({ preventScroll: true });
+    //: Not with its editor open (a new meeting): the words are being typed there.
+    if (!card.classList.contains("is-editing")) card.focus({ preventScroll: true });
     // Announce it too: a colour change alone tells a screen-reader user
     // nothing about where they've just been sent.
     // Just the note's own text: card.textContent would drag in the category

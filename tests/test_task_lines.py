@@ -285,3 +285,17 @@ def test_move_and_notes_through_the_routes(client):
     moved = client.post(f"/note-tasks/{eid}/move", json={"line": 1, "text": "b", "target_line": 0, "target_text": "a"})
     assert moved.json()["content"] == "- [ ] b\n  why\n- [ ] a"
     assert moved.json()["before"] == "- [ ] a\n- [ ] b\n  why"
+
+
+def test_an_empty_box_is_not_a_task():
+    """Audit a3: the meeting template's `- [ ] ` showed as "Untitled task"."""
+    tasks = task_lines.parse("# Sync\n\n- [ ] \n- [ ] Ring Dave\n- [ ] #someday\n")
+    assert [task["text"] for task in tasks] == ["Ring Dave"]
+
+
+def test_a_day_in_a_tasks_words_is_its_due_day(client):
+    """Audit b3: Promises read "by Friday" as due; Tasks showed no date."""
+    _note(client, "# Sink\n\n- [ ] ring Dave about the sink by Friday\n- [ ] buy tiles\n- [x] call by Friday")
+    tasks = client.get("/note-tasks").json()["projects"][0]["tasks"]
+    #: The suite's now is Saturday 1 August 2026, so Friday is the 7th.
+    assert [task.get("due_day") for task in tasks] == ["2026-08-07", None, None]
