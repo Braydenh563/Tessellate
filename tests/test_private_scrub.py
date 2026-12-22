@@ -16,6 +16,7 @@ import sqlite3
 import zipfile
 
 import pytest
+from sqlalchemy import text
 
 from tessellate.core import backup as backup_module, backup_tidy
 from tessellate.core import deps, vault
@@ -206,3 +207,43 @@ def test_a_rewrite_that_failed_is_not_tried_again_at_the_next_start(app_state):
         backup_tidy.rewrite_old_pages(engine)
     assert backup_tidy.rewrite_old_pages(engine) is False
     assert len(tries) == 1
+
+
+#: The review's repro (2026-12-22): merging a segment left the words behind in some shapes of
+#: index, 14 of 150 notes with 0 to 50 ordinary notes beside them.
+def test_no_shape_of_index_keeps_a_private_notes_words(client):
+    leaked = []
+    for turn in range(60):
+        client.post("/entries", json={"content": f"Ordinary note {turn} about bread, tea and {turn * 'x'}"})
+        entry_id = client.post("/entries", json={"content": SECRET}).json()["id"]
+        client.post(f"/entries/{entry_id}/privacy", json={"private": True})
+        if _leaks(_database_bytes()):
+            leaked.append(turn)
+    assert leaked == []
+
+
+def test_deleting_from_the_index_is_itself_enough(client, monkeypatch):
+    """FTS5 `secure-delete` takes a row's words out as it is deleted, so nothing
+    rests on the merge afterwards finding every segment (review 2026-12-22)."""
+    monkeypatch.setattr(backup_module, "optimize_fts", lambda connection: None)
+    entry_id = _with_neighbours(client)
+    client.post(f"/entries/{entry_id}/privacy", json={"private": True})
+    assert _leaks(_database_bytes()) == []
+
+
+def test_an_older_notebooks_index_is_emptied_and_filled_once(client, session):
+    _with_neighbours(client)
+    for table in ("search_index", "entries_fts"):
+        session.execute(text(f"INSERT INTO {table}({table}, rank) VALUES('secure-delete', 0)"))
+    session.execute(text("PRAGMA application_id = 0x54455331"))  # rewritten, but before this
+    session.commit()
+    before = session.execute(text("SELECT count(*) FROM search_index WHERE search_index MATCH 'bread'")).scalar()
+    session.commit()
+    engine = deps.get_db().engine
+    assert backup_tidy.rewrite_old_pages(engine) is True
+    for table in ("search_index", "entries_fts"):
+        found = session.execute(text(f"SELECT v FROM {table}_config WHERE k = 'secure-delete'")).scalar()
+        assert found == 1, table
+    assert session.execute(text("SELECT count(*) FROM search_index WHERE search_index MATCH 'bread'")).scalar() == before == 12
+    assert session.execute(text("SELECT count(*) FROM entries_fts WHERE entries_fts MATCH 'bread'")).scalar() == 12
+    assert backup_tidy.rewrite_old_pages(engine) is False

@@ -3,6 +3,7 @@ the swap of older backups for a fresh one. Beside `core/backup.py`, at its size 
 
 from __future__ import annotations
 
+import importlib
 import logging
 import shutil
 import time
@@ -12,7 +13,7 @@ from tessellate.core import backup
 
 #: `PRAGMA application_id` once the live file has been rewritten; it travels with the file, so a
 #: notebook restored from before is rewritten too.
-REWRITTEN = 0x54455331
+REWRITTEN = 0x54455332
 RETRY_AFTER = 7 * 24 * 3600
 
 
@@ -40,6 +41,10 @@ def rewrite_old_pages(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
             return False
         connection.exec_driver_sql("PRAGMA temp_store=FILE")
         try:
+            #: Both indexes emptied and refilled: what a delete left in them before `secure-delete`.
+            connection.exec_driver_sql("BEGIN IMMEDIATE")
+            importlib.import_module("tessellate.search.index_store").repopulate(connection)
+            connection.exec_driver_sql("COMMIT")
             backup.optimize_fts(connection)
             connection.exec_driver_sql("VACUUM")
         except Exception:

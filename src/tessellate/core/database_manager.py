@@ -351,6 +351,9 @@ class DatabaseManager(IndexesMixin):
 
         with self.engine.begin() as connection:
             created = search_index.ensure_table(connection)
+            #: Every start: a notebook from before has it off.
+            for table in ("search_index", "entries_fts"):
+                importlib.import_module("tessellate.search.index_store").secure_delete(connection, table)
         if not created:
             # A table from before maps had their own kind, or before a
             # board's row held the words on it: a diff over the boards, a
