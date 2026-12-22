@@ -220,6 +220,7 @@ def _reminders(book: Book, session: Session) -> None:
     book.put("reminders_open", still)
     book.put("reminders_overdue", overdue)
     book.put("reminders_due", (replace(item, at=item.due) for item in made))
+    book.put("reminders_waiting", (replace(item, at=item.due) for item in book.all("reminders_open")))
 
 
 def _goals(book: Book, session: Session) -> None:
@@ -313,15 +314,17 @@ def _promises(book: Book, session: Session, state: str) -> list[Item]:
 
 @dataclass(frozen=True)
 class Thing:
-    """One thing the page counts. `said` is how a count of it is put, `{n}` the count with its noun: past for a stretch
-    of days, `held` for the whole notebook. `measure` is "count", or what the weights are. `through` names a list the
-    thing is drawn out of ("tags" come out of notes). `dated` says the day it is counted by."""
+    """One thing the page counts. `said` is how a count of it is put, `{n}` the count with its noun and `{in}` what it is
+    kept to: `said` for a stretch of days, `held` for the whole notebook. `did` is one of them done, for "you last ...".
+    `measure` is "count", or what the weights are. `through` names a list the thing is drawn out of ("tags" come out of
+    notes)."""
 
     key: str
     one: str
     many: str
     said: str
-    held: str = ""
+    held: str
+    did: str = ""
     measure: str = "count"
     through: str = ""
     noted: bool = False  # each item is read from a note, so a category, a tag or a word can narrow it
@@ -331,57 +334,59 @@ class Thing:
         return self.one if n == 1 else self.many
 
 
+_NOTES = {"through": "notes", "noted": True}
 _THINGS = (
-    Thing("notes", "note", "notes", "You wrote {n}", "You have {n}", noted=True),
-    Thing("words", "word", "words", "You wrote {n} in your notes", "Your notes hold {n}", "words", "notes", True),
-    Thing("edited", "note", "notes", "You edited {n}", "You have edited {n}", noted=True),
-    Thing("words_added", "word", "words", "You added {n} to older notes", "You have added {n} to older notes", "words", noted=True),
-    Thing("links", "link", "links", "You made {n} between your notes", "You have {n} between your notes", noted=True),
-    Thing("linked", "linked note", "linked notes", "You wrote {n}", "You have {n}", noted=True),
-    Thing("unlinked", "note with no link", "notes with no link", "You wrote {n}", "You have {n}", noted=True),
-    Thing("untagged", "note with no tag", "notes with no tag", "You wrote {n}", "You have {n}", through="notes", noted=True),
-    Thing("tags", "tag", "tags", "You used {n}", "You use {n}", through="notes", noted=True),
-    Thing("categories", "category", "categories", "You wrote in {n}", "Your notes are in {n}", through="notes", noted=True),
-    Thing("people", "person", "people", "Your notes name {n}", "Your notes name {n}", through="notes", noted=True),
-    Thing("places", "place", "places", "Your notes name {n}", "Your notes name {n}", through="notes", noted=True),
-    Thing("tasks_open", "open task", "open tasks", "The notes you wrote hold {n}", "Your notes hold {n}", noted=True),
-    Thing("tasks_done", "ticked task", "ticked tasks", "The notes you wrote hold {n}", "Your notes hold {n}", noted=True),
-    Thing("reminders", "reminder", "reminders", "You made {n}", "You have made {n}"),
-    Thing("reminders_done", "reminder", "reminders", "You finished {n}", "You have finished {n}"),
-    Thing("reminders_on_time", "reminder", "reminders", "You finished {n} on time", "You have finished {n} on time"),
-    Thing("reminders_late", "reminder", "reminders", "You finished {n} late", "You have finished {n} late"),
-    Thing("reminders_open", "open reminder", "open reminders", "You have {n} due", "You have {n}"),
-    Thing("reminders_overdue", "overdue reminder", "overdue reminders", "You have {n} due", "You have {n}"),
-    Thing("reminders_due", "reminder", "reminders", "You had {n} due", "You have had {n} due"),
-    Thing("goals", "goal", "goals", "You set {n}", "You have {n}"),
-    Thing("goals_done", "goal", "goals", "You finished {n}", "You have finished {n}"),
-    Thing("goals_open", "open goal", "open goals", "You set {n}", "You have {n}"),
-    Thing("steps_done", "goal step", "goal steps", "You finished {n}", "You have finished {n}"),
-    Thing("promises", "promise", "promises", "Your notes record {n}", "Your notes record {n}", noted=True, load=lambda b, s: _promises(b, s, "")),
-    Thing("promises_open", "open promise", "open promises", "Your notes record {n}", "Your notes record {n}", noted=True, load=lambda b, s: _promises(b, s, "open")),
-    Thing("promises_kept", "kept promise", "kept promises", "Your notes record {n}", "Your notes record {n}", noted=True, load=lambda b, s: _promises(b, s, "kept")),
-    Thing("documents", "document", "documents", "You made {n}", "You have {n}"),
-    Thing("code", "code file", "code files", "You made {n}", "You have {n}"),
-    Thing("boards", "board", "boards", "You made {n}", "You have {n}"),
-    Thing("maps", "mind map", "mind maps", "You made {n}", "You have {n}"),
-    Thing("pictures", "picture", "pictures", "You added {n}", "You have {n}"),
-    Thing("files", "file", "files", "You added {n}", "You have {n}"),
-    Thing("recordings", "recording", "recordings", "You made {n}", "You have {n}"),
-    Thing("minutes", "minute of recording", "minutes of recording", "You made {n}", "You have {n}", "minutes"),
-    Thing("storage", "", "", "The pictures, files and recordings you added take {n}", "Your pictures, files and recordings take {n}", "bytes"),
-    Thing("chats", "chat", "chats", "You started {n}", "You have {n}"),
+    Thing("notes", "note", "notes", "You wrote {n}{in}", "You have {n}{in}", "wrote a note", noted=True),
+    Thing("words", "word", "words", "You wrote {n}{in}", "Your notes{in} hold {n}", "wrote a note", "words", **_NOTES),
+    Thing("edited", "note", "notes", "You edited {n}{in}", "You have edited {n}{in}", "edited a note", noted=True),
+    Thing("words_added", "word", "words", "You added {n} to older notes{in}", "You have added {n} to older notes{in}", "added words to an older note", "words", noted=True),
+    Thing("links", "link", "links", "You made {n} between your notes{in}", "You have {n} between your notes{in}", "linked two notes", noted=True),
+    Thing("linked", "linked note", "linked notes", "You wrote {n}{in}", "You have {n}{in}", "wrote a note that is linked now", noted=True),
+    Thing("unlinked", "note with no link", "notes with no link", "You wrote {n}{in}", "You have {n}{in}", "wrote a note that has no link", noted=True),
+    Thing("untagged", "note with no tag", "notes with no tag", "You wrote {n}{in}", "You have {n}{in}", "wrote a note that has no tag", **_NOTES),
+    Thing("tags", "tag", "tags", "You used {n}{in}", "You use {n}{in}", "used a tag", **_NOTES),
+    Thing("categories", "category", "categories", "You wrote in {n}{in}", "Your notes{in} are in {n}", "wrote in a category", **_NOTES),
+    Thing("people", "person", "people", "The notes you wrote{in}{when} name {n}", "Your notes{in} name {n}", "named a person", **_NOTES),
+    Thing("places", "place", "places", "The notes you wrote{in}{when} name {n}", "Your notes{in} name {n}", "named a place", **_NOTES),
+    Thing("tasks_open", "open task", "open tasks", "The notes you wrote{in}{when} hold {n}", "Your notes{in} hold {n}", "wrote a task that is still open", noted=True),
+    Thing("tasks_done", "ticked task", "ticked tasks", "The notes you wrote{in}{when} hold {n}", "Your notes{in} hold {n}", "wrote a task that is ticked now", noted=True),
+    Thing("reminders", "reminder", "reminders", "You made {n}{in}", "You have made {n}{in}", "made a reminder"),
+    Thing("reminders_done", "reminder", "reminders", "You finished {n}{in}", "You have finished {n}{in}", "finished a reminder"),
+    Thing("reminders_on_time", "reminder", "reminders", "You finished {n}{in} on time", "You have finished {n}{in} on time", "finished a reminder on time"),
+    Thing("reminders_late", "reminder", "reminders", "You finished {n}{in} late", "You have finished {n}{in} late", "finished a reminder late"),
+    Thing("reminders_open", "open reminder", "open reminders", "You have {n}{in} due", "You have {n}{in}", "had an open reminder due"),
+    Thing("reminders_overdue", "overdue reminder", "overdue reminders", "You have {n}{in} due", "You have {n}{in}", "had a reminder due that is still open"),
+    Thing("reminders_waiting", "reminder", "reminders", "You have {n}{in} due", "You have {n}{in} due", "had a reminder due"),
+    Thing("reminders_due", "reminder", "reminders", "You had {n}{in} due", "You have had {n}{in} due", "had a reminder due"),
+    Thing("goals", "goal", "goals", "You set {n}", "You have {n}", "set a goal"),
+    Thing("goals_done", "goal", "goals", "You finished {n}", "You have finished {n}", "finished a goal"),
+    Thing("goals_open", "open goal", "open goals", "You set {n}", "You have {n}", "set a goal that is still open"),
+    Thing("steps_done", "goal step", "goal steps", "You finished {n}", "You have finished {n}", "finished a goal step"),
+    Thing("promises", "promise", "promises", "The notes you wrote{in}{when} record {n}", "Your notes{in} record {n}", "recorded a promise", noted=True, load=lambda b, s: _promises(b, s, "")),
+    Thing("promises_open", "open promise", "open promises", "The notes you wrote{in}{when} record {n}", "Your notes{in} record {n}", "recorded a promise that is still open", noted=True, load=lambda b, s: _promises(b, s, "open")),
+    Thing("promises_kept", "promise", "promises", "You kept {n}{in}", "You have kept {n}{in}", "kept a promise", noted=True, load=lambda b, s: _promises(b, s, "kept")),
+    Thing("documents", "document", "documents", "You made {n}", "You have {n}", "made a document"),
+    Thing("code", "code file", "code files", "You made {n}", "You have {n}", "made a code file"),
+    Thing("boards", "board", "boards", "You made {n}", "You have {n}", "made a board"),
+    Thing("maps", "mind map", "mind maps", "You made {n}", "You have {n}", "made a mind map"),
+    Thing("pictures", "picture", "pictures", "You added {n}{in}", "You have {n}{in}", "added a picture"),
+    Thing("files", "file", "files", "You added {n}{in}", "You have {n}{in}", "added a file"),
+    Thing("recordings", "recording", "recordings", "You made {n}", "You have {n}", "made a recording"),
+    Thing("minutes", "minute of recording", "minutes of recording", "You made {n}", "You have {n}", "made a recording", "minutes"),
+    Thing("storage", "", "", "The pictures, files and recordings you added take {n}", "Your pictures, files and recordings take {n}", "added a picture, file or recording", "bytes"),
+    Thing("chats", "chat", "chats", "You started {n}", "You have {n}", "started a chat"),
 )
 THINGS = {thing.key: thing for thing in _THINGS}
 
 #: What a thing drawn out of notes shows of each: its own name, and the narrowing that keeps to it.
-_DRAWN: dict[str, tuple[str, Callable[[NoteFacts, Book], Iterable[str]]]] = {
+DRAWN: dict[str, tuple[str, Callable[[NoteFacts, Book], Iterable[str]]]] = {
     "tags": ("tag", lambda facts, book: facts.tags),
     "categories": ("category", lambda facts, book: (facts.category,)),
     "people": ("name", lambda facts, book: (n for n in facts.names if book.names.get(n) == "person")),
     "places": ("name", lambda facts, book: (n for n in facts.names if book.names.get(n) == "place")),
 }
 #: Many edits to one note are one note edited.
-_ONCE = frozenset(("edited",))
+ONCE = frozenset(("edited",))
 
 
 def items(book: Book, session: Session, key: str, period: Period | None = None, narrow: Narrow = Narrow()) -> list[Item]:
@@ -391,11 +396,11 @@ def items(book: Book, session: Session, key: str, period: Period | None = None, 
     found = [item for item in base if _in_period(item, period) and _kept(item, narrow, book, session)]
     if key == "untagged":
         return [item for item in found if not book.facts[item.id].tags]
-    if key in _DRAWN:
-        kind, drawn = _DRAWN[key]
+    if key in DRAWN:
+        kind, drawn = DRAWN[key]
         counts = Counter(name for item in found for name in drawn(book.facts[item.note], book))
         return [Item(kind, name, weight=n, title=name) for name, n in ranked(counts)]
-    if key in _ONCE:
+    if key in ONCE:
         return list({item.id: item for item in found}.values())
     return found
 

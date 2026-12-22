@@ -1,0 +1,196 @@
+"""The words the Statistics page's ask box reads (`stats_read.py`), and nothing else: a question holding any other word
+is not answered with a number, because a count that ignored a word is a count of something else."""
+
+from __future__ import annotations
+
+
+from tessellate.ai.composer_day_part import _HOURS
+from tessellate.core.lazyre import lazy_compile
+
+#: Slips the spelling pass cannot put right, for each is a word of its own or too far from the one meant.
+SLIPS = (
+    (lazy_compile(r"\b(this|last|per|every|each|which|a|the|by) moth\b"), r"\1 month"),
+    (lazy_compile(r"\b(this|last|per|every|each|which) weak\b"), r"\1 week"),
+    (lazy_compile(r"\bfotos?\b|\bpics?\b"), "pictures"),
+    (lazy_compile(r"\bremindres?\b"), "reminders"),
+    (lazy_compile(r"\bcategorys\b"), "categories"),
+    (lazy_compile(r"\buntaged\b"), "untagged"),
+    (lazy_compile(r"\boverdew\b"), "overdue"),
+)
+#: Said short, read in full, so each phrase below has one form.
+LONG = (
+    (lazy_compile(r"[\u2018\u2019]"), "'"),
+    (lazy_compile(r"\bhow'?s\b"), "how is"),
+    (lazy_compile(r"\bwhat'?s\b"), "what is"),
+    (lazy_compile(r"\bwho'?s\b"), "who is"),
+    (lazy_compile(r"\bwhen'?s\b"), "when is"),
+    (lazy_compile(r"\bi'?ve\b"), "i have"),
+    (lazy_compile(r"\bi'm\b|\bim\b"), "i am"),
+    (lazy_compile(r"\b(have|do|did|is|are|has|does)n'?t\b"), r"\1 not"),
+    (lazy_compile(r"^about how (many|much)\b"), r"how \1"),
+    (lazy_compile(r"%"), " percent "),
+)
+
+DAY_PARTS = {part: tuple(range(first // 60, last // 60 + 1)) for part, (first, last) in _HOURS.items()}
+
+#: The things, each by the ways it is named; the first that matches at a place wins, so the longer ones lead.
+_NO = r"(?:(?:that |which )?(?:have|has|with|without|are|is|do not have|does not have)? ?(?:no|not|without|any)(?: any| a)? )"
+THINGS = (
+    ("unlinked", rf"notes? {_NO}(?:links?|linked)(?: to anything(?: else)?)?|(?:unlinked|orphan(?:ed)?|unconnected|isolated|loose) notes?|orphans?|unlinked"),
+    ("untagged", rf"notes? {_NO}(?:tags?|tagged)|untagged(?: notes?)?"),
+    ("linked", r"linked notes?"),
+    ("code", r"code files?|scripts?|source files?|programs?"),
+    ("maps", r"(?:mind ?)?maps?"),
+    ("steps", r"goal steps?|steps? (?:of|in|on|towards?) (?:my |a )?goals?"),
+    ("recordings", r"recordings?|voice (?:notes?|memos?)"),
+    ("minutes", r"minutes(?: of (?:recordings?|audio))?"),
+    ("storage", r"(?:storage|disk)(?: space)?|space"),
+    ("notes", r"notes?|entry|entries|pages?"),
+    ("words", r"words?"),
+    ("links", r"links?|connections?"),
+    ("tags", r"tags?"),
+    ("categories", r"category|categories|folders?"),
+    ("people", r"people|persons?"),
+    ("places", r"places?|locations?"),
+    ("reminders", r"reminders?"),
+    ("tasks", r"tasks?|to-?dos?|check ?boxes|to-do items?"),
+    ("goals", r"goals?"),
+    ("promises", r"promises?|commitments?"),
+    ("documents", r"documents?|docs?"),
+    ("boards", r"(?:white)?boards?"),
+    ("pictures", r"pictures?|photos?|images?"),
+    ("files", r"files?|attachments?"),
+    ("chats", r"chats?|conversations?"),
+)
+THING = lazy_compile(r"\b(?:" + "|".join(f"(?P<{key}>{said})" for key, said in THINGS) + r")\b")
+
+#: What was done with a thing. A verb a thing has no entry for is a question about something else.
+MAKE = r"write|writes|wrote|written|writing|make|makes|made|making|create[ds]?|creating|add|adds|added|adding|take|took|taken|taking|start(?:ed)?|begin|began|begun|save[ds]?|jot(?:ted)?|log(?:ged)?|have|has|had|got|own|keep|hold|holds|contain|set"
+DONE = r"done|(?<=\bi )do|finish(?:ed|ing)?|complet(?:e|ed|ing)|tick(?:ed)?(?: off)?|check(?:ed)? off|close[ds]?"
+LEFT = r"not (?:done|finished|completed|ticked(?: off)?)|un(?:finished|done|ticked)|open|left|outstanding|remaining|pending|still to do|to do|incomplete"
+#: Per thing: (what is said, the list it means), the first that is said wins; "" is the plain making and having.
+STATES: dict[str, tuple[tuple[str, str], ...]] = {
+    "notes": ((r"edit(?:ed|ing)?|chang(?:e|ed|ing)|updat(?:e|ed|ing)|rewr(?:ite|ote|itten)|revis(?:e|ed|ing)|touch(?:ed)?|work(?:ed|ing)? on", "edited"),),
+    "words": (),
+    "links": ((r"draw|drew|drawn", "links"),),
+    "tags": ((r"use[ds]?|using", "tags"),),
+    "categories": ((r"use[ds]?|using", "categories"),),
+    "people": ((r"mention(?:ed)?|name[ds]?|write about|wrote about|written about", "people"),),
+    "places": ((r"mention(?:ed)?|name[ds]?|write about|wrote about|written about|go to", "places"),),
+    "reminders": (
+        (r"overdue|past due|miss(?:ed)?", "reminders_overdue"),
+        (LEFT, "reminders_open"),
+        (r"(?:done |finished |completed |finish |do )?(?:on|in) time", "reminders_on_time"),
+        (r"(?:done |finished |completed |finish |do )?late", "reminders_late"),
+        (DONE, "reminders_done"),
+        (r"(?:fall(?:ing)?|fell|come|coming|came|were|was|are) due|due", "reminders_due"),
+        (r"set(?: up)?", "reminders"),
+    ),
+    "tasks": ((LEFT, "tasks_open"), (DONE, "tasks_done")),
+    "goals": ((LEFT, "goals_open"), (DONE + r"|reach(?:ed)?|achieve[d]?|hit|meet|met", "goals_done"), (r"set", "goals")),
+    "steps": ((DONE + r"|take|took|taken", "steps_done"),),
+    "promises": ((LEFT + r"|unkept|not kept", "promises_open"), (r"kept|keep|" + DONE, "promises_kept")),
+    "documents": (),
+    "code": (),
+    "boards": ((r"draw|drew|drawn", "boards"),),
+    "maps": ((r"draw|drew|drawn", "maps"),),
+    "pictures": ((r"attach(?:ed)?|upload(?:ed)?|put in", "pictures"),),
+    "files": ((r"attach(?:ed)?|upload(?:ed)?|put in", "files"),),
+    "recordings": ((r"record(?:ed)?", "recordings"),),
+    "minutes": ((r"record(?:ed)?", "minutes"),),
+    "storage": ((r"use[ds]?|using|take up|takes up|taking up", "storage"),),
+    "chats": (),
+}
+#: What a thing is when nothing says which: with no stretch of days a reminder "I have" is an open one.
+PLAIN = {"tasks": "tasks_open", "steps": "steps_done"}
+STANDING = {"reminders": "reminders_open"}
+
+OLD_NOTES = lazy_compile(r"\b(?:to|in) (?:my |the )?(?:old|older|existing) notes?\b")
+#: The notes only as where a thing is ("people my notes mention", "words in my Reading notes").
+HOLDING = lazy_compile(r"\b(?:my|the|in|of|between|across)(?: \||(?! and\b| or\b) \S+)? notes?\b(?! (?:and|or|vs|versus) )")
+
+UNITS = {
+    "weekday": r"day of the week|days of the week|weekdays?", "hour": r"hours?|times?(?: of (?:the )?day)?", "day": r"days?", "week": r"weeks?",
+    "month": r"months?", "year": r"years?", "category": r"category|categories|folders?", "tag": r"tags?|topics?|subjects?",
+    "person": r"person|people", "place": r"places?",
+}
+UNIT = "|".join(f"(?P<{key}>{said})" for key, said in UNITS.items())
+BY = lazy_compile(rf"\b(?:(?:broken|split|grouped) (?:down |up )?by|by|per|for each|each|for every|every|across)\s+(?:the |my )?(?:{UNIT})\b")
+WHICH = lazy_compile(rf"\b(?:which|what)\s+(?:(?:is|are|was|were) )?(?:the |my |of my )?(?:{UNIT})\b")
+A_UNIT = lazy_compile(r"\b(?:an?|per|each|every) (day|week|month|year)\b")
+
+MOST = r"most|highest|top|biggest|largest|maximum|max|best|greatest|busiest|commonest"
+LEAST = r"least|fewest|lowest|smallest|minimum|min|quietest|worst|rarest"
+END = lazy_compile(rf"\b(?:(?P<least>least (?:used|common|active|busy|productive|written)|{LEAST})|(?P<most>most (?:used|common|active|busy|productive|often|frequent(?:ly)?|popular|mentioned|written)|{MOST}))\b")
+#: "my busiest month", "the top tags": the end of a grouping named straight after it.
+END_OF = lazy_compile(rf"\s*(?:\d+ )?(?:{UNIT})\b")
+
+LONGEST = lazy_compile(r"\b(longest|shortest|biggest|most linked|best linked|most connected) (?=notes?\b|entry\b)")
+LAST = lazy_compile(
+    r"\b(?:(?P<since>how long (?:is it |has it been |ago )?(?:since |did )?|(?:how many )?days since )(?:i |my )?(?:have |did )?(?:last )?"
+    r"|when did i last |when (?:was|is) the (?:last|latest|most recent) time (?:that )?i |(?:the )?last time (?:that )?i )(?!(?:is|are|was|were)\b)"
+)
+#: "when did I start": the first note, asked with no verb of writing in it.
+START = lazy_compile(r"^when did i (?:first )?(?:start|begin)(?: (?:writing|using) (?:this|here|notes|it))?$")
+FIRST = lazy_compile(r"\b(?:when did i first |when was the first time (?:that )?i |(?:the )?first time (?:that )?i )")
+STREAK = lazy_compile(r"\b(?:writing )?streaks?\b|\bdays? (?:in a row|running|straight|on end)\b|\bconsecutive days?\b")
+AVERAGE = lazy_compile(r"\b(?:on average|average|avg|mean|typical(?:ly)?|how often|how frequently)\b")
+PER_NOTE = lazy_compile(r"\bwords? a note\b|\b(?:words? )?(?:per|each|every|in (?:each|a|an average|every)) note\b|\bnote length\b|\blength of (?:my |a |the )?notes?\b|\bhow long (?:are|is|were) (?:my |a |the )?notes?\b|\bnotes? length\b")
+SHARE = lazy_compile(r"\b(?:what |which )?(?:share|per ?cent(?:age)?|proportion|fraction|ratio)(?: of)?\b|\bhow much of\b")
+SUMMARY = lazy_compile(r"\b(?:summar(?:y|ise|ize)(?: of| for)?|overview(?: of)?|recap(?: of)?|sum up|round ?up)\b|\bhow am i doing\b|\bhow (?:is|was|has) (?:my |the )?(?=day\b|week\b|month\b|year\b|it going\b)(?:it going)?|\bhow did (?=my (?:day|week|month|year) go\b)")
+MY_UNIT = lazy_compile(r"\b(?:my |the |a )?(day|week|month|year)(?: go(?:ing|ne)?| been| look(?:ing)?)?\b")
+WHY = lazy_compile(r"^(?:but |and |so )?(?:why|how come|what (?:is|was) (?:that|it|this) (?:from|made of|made up of))\b.*$")
+USAGE = lazy_compile(r"\b(?:features?|tabs?|parts? of (?:the )?app|tools?)\b|^what (?:do|did|have) i (?:use|open)(?:d|ed)?(?: the)? most\b")
+#: The features never opened, asked with no word for a feature ("what haven't I used").
+UNUSED = lazy_compile(r"^(?:what|which)(?: ones?)? (?:have ?n[o']?t i|have i (?:never|not)|did i never|do i never|do ?n[o']?t i)(?: ever)? (?:used?|opened?|tried|try)(?: yet)?$")
+#: What was done, not how many: the activity reader lists it.
+DOINGS = lazy_compile(r"^what (?:did|have|had) (?:i|we) (?:do|done|been doing|get done|got done|work(?:ed)? on|write|written|make|made)\b(?! (?:the )?most)")
+#: "notes with test": a plain word after "with" is one the notes say.
+WITH = lazy_compile(r"\b(?:with|containing|including)\s+(?:the words?\s+)?(?!(?:no|an?|any|the|more|less|fewer)\b)([^|]+)$")
+NEVER = lazy_compile(r"\b(?:never|not(?: i)?(?: ever)?|un)[ -]?(?:been )?(?:used|use|opened|open|tried|try)\b|\bunused\b|\bunopened\b")
+COMPARE = lazy_compile(r"\b(?:compare[ds]?(?: (?:to|with|against))?|comparison|versus|vs|against|difference|more(?= (?:or less|or fewer)\b)|or less|or fewer|(?P<more>more|going up|speeding up)|(?P<fewer>less|fewer|going down|slowing(?: down)?))\b")
+SIZE = lazy_compile(r"\bhow (?:big|large)\b|\bsize of\b|\bhow much (?:storage|space|disk(?: space)?)\b|\b(?:storage|space) (?:do|does|did|are|is)\b")
+HOW_MANY = lazy_compile(r"\b(?:how many|number of|count(?: of)?|total(?: number(?: of)?)?|how much|amount of|tally(?: of)?)\b")
+YES_NO = lazy_compile(r"^(?:am|are|did|have|has|was|were|do|is|does) (?:i|we|my|there)\b")
+LISTING = lazy_compile(r"^(?:what|which|show(?: me)?|list|find|open|give me|see)\b")
+ANY = lazy_compile(r"\bany\b")
+
+FOLLOW = lazy_compile(r"^(?:(?:and|but|now|then|ok|okay|so|also|plus|well)\s+)*(?:(?:what|how) about|what of|(?:the )?same (?:thing )?(?:for|in|with|but|on)|only|just|and|but|now|then|also|plus)\b")
+BACK_REF = lazy_compile(r"\b(?:that|those|them|it|this)\b(?!\s+(?:day|week|month|year|morning|afternoon|evening|weekend)\b)")
+STEP = lazy_compile(r"\b(?:the )?(?:(day|week|month|year|one|time) before(?: (?:that|it|last))?|previous (day|week|month|year|one)|before that)\b(?!\s+\w)")
+NOW_AND_LAST = lazy_compile(r"\b(?:with|to|and|than|vs|versus|against)\s+(?:the )?(?:last|previous)(?: one)?$")
+
+ALL_TIME = lazy_compile(r"\b(?:(?:of |for )?all time|ever|in total|altogether|overall|so far|in all|to date|all together|since (?:the (?:beginning|start)|i (?:started|began)))\b")
+LATELY = lazy_compile(r"\b(?:lately|recently|these days|of late)\b")
+MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
+BARE_MONTH = lazy_compile(rf"\b(?:{MONTHS})(?: \d{{4}})?\b")
+BARE_YEAR = lazy_compile(r"\b(?:19|20)\d\d\b")
+WEEKEND = lazy_compile(r"\b(?:(?:at|on|over|during) )?(?:the |my )?(weekends?|weekdays?)\b")
+PART = lazy_compile(r"\b(?:(?:in|at|during|on) )?(?:the |my )?(morning|afternoon|evening|night)s?\b")
+CLOCK = lazy_compile(r"\b(before|after) (\d{1,2})(?:(?::00)? ?(am|pm|o'?clock)\b|:00\b)|\b(before|after) (noon|midday|lunch)\b")
+BETWEEN = lazy_compile(r"\bbetween (\d\d):00 and (\d\d):00\b")
+#: Before a single day the date reader names on its own ("since last Monday").
+SIDE = lazy_compile(r"\b(since|from|after|before|until|till|up to)\s+$")
+
+#: A date straight after one of these is what the notes are about, not when ("notes about Christmas").
+SUBJECT = r"about|mention(?:s|ed|ing)?|say(?:s|ing)?|contain(?:s|ing)?|regarding|with the words?|includ(?:e|es|ing)|tagged|tag|called|named"
+AFTER_SUBJECT = lazy_compile(rf"\b(?:{SUBJECT})\s+(?:the word\s+)?(?:the\s+)?$")
+ABOUT = lazy_compile(rf"\b(?:that |which |who |i )?(?:write |wrote |written |writing )?(?:{SUBJECT.removesuffix('|tagged|tag|called|named')})\s+(?:the words?\s+)?(.*)$")
+TAGGED = lazy_compile(r"(?:\b(?:that are |which are |are |is )?(?:tagged(?: as| with)?|with (?:the |a )?tag|(?:have|has|having|use|uses|using|under) the tag|the tag)\s+|#)")
+IN_CATEGORY = lazy_compile(r"\b(?:in |under |from )?(?:the |my )?(?:category|folder)\s+(?=\S)")
+#: Where a subject ends: the rest of the question goes on from one of these.
+ENDS = frozenset(
+    "did do does have has had was were is are in on at from this last these i my me each per by most least more less fewer than and or vs versus "
+    "compared the a an | when how many much often total so far have not since between before after during ? that which who".split()
+)
+UNFILED = lazy_compile(r"\b(?:uncategori[sz]ed|unfiled|(?:with(?:out)?|have|has) (?:no |a |any )?category|not in (?:a|any) category|no category)\b")
+
+#: Every other word a counting question is made of.
+FRAME = frozenset(
+    "a am an all any and are as at be been by can could did do does for from get gets give go going had has have how i in into is it its like many "
+    "me much my mine myself no of on one ones only or our out over please plz per s show so some still take tell than thanks that the their them "
+    "then there these they this those time times to today total u up us was we were what when where which who whole will with within would you your "
+    "notebook tessellate app everything anything here now currently right already count counted counts number numbers amount exactly list see "
+    "just also again really actually about did done if know want compare between both other another else different sort kind each every long ago "
+    "average days day year month week using ever please".split()
+) - frozenset("no will".split())

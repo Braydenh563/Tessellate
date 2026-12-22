@@ -34,11 +34,13 @@ def statistics(
 
 class AskBody(BaseModel):
     question: str = Field(min_length=1, max_length=300)
+    #: The last answer's `asked`, which a follow-on ("and in June?") goes on from.
+    before: str = Field("", max_length=600)
 
 
 @router.post("/statistics/ask")
 def ask_statistics(body: AskBody, session: Session = Depends(get_session)) -> dict:
     """"Ask about your statistics": counted sentences, no model (ai/stats_ask.py)."""
     config = deps.get_config()
-    done = stats_ask.ask(body.question, session, user_now(config), usage.summary(config.data_dir, []), week_first_day(config))
-    return {"kind": done.kind, "text": done.text, "facts": done.facts}
+    done = stats_ask.ask(body.question, session, user_now(config), usage.summary(config.data_dir, []), week_first_day(config), body.before)
+    return {name: getattr(done, name) for name in ("kind", "text", "facts", "value", "opens", "chart", "next", "asked")}

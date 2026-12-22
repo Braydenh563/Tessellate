@@ -54,6 +54,14 @@ class Period:
         return Period(self.first - step, self.last - step, self.grain, self.whole)
 
 
+def unit_before(period: Period) -> Period | None:
+    """The whole unit before this one: "and the year before" a year still going is all of last year."""
+    if period.first is None or period.whole or period.grain not in ("week", "month", "year"):
+        return period.before()
+    whole = first_of_next(period.first, 1 if period.grain == "month" else 12) - timedelta(days=1)
+    return Period(period.first, period.first + timedelta(days=6) if period.grain == "week" else whole, period.grain).before()
+
+
 def _months_in(first: date, last: date) -> int:
     return (last.year - first.year) * 12 + last.month - first.month + 1
 
@@ -117,7 +125,7 @@ def of_days(first: date | None, last: date, today: date, first_day: int = 0) -> 
 
 def of_span(first: date, last: date, grain: str, today: date, first_day: int = 0) -> Period:
     """A stretch the recogniser read. Its weeks start on Monday; the person's may not."""
-    if grain == "week" and (last - first).days <= 6:
+    if grain == "week" and first == week_first(first) and (last - first).days <= 6:
         back = (week_first(today) - week_first(first)).days
         first = week_first(today, first_day) - timedelta(days=back)
         last = first + timedelta(days=6)
@@ -130,6 +138,11 @@ def of_span(first: date, last: date, grain: str, today: date, first_day: int = 0
     return period
 
 
+def ahead(first: date, last: date, first_day: int = 0) -> Period:
+    """Days still to come, whole: what a reminder is due in ("next month"). Nothing else is counted there."""
+    return of_days(first, last, last, first_day)
+
+
 def _is_unit(first: date, last: date, grain: str) -> bool:
     span = 1 if grain == "month" else 12
     return first.day == 1 and last == first_of_next(first, span) - timedelta(days=1)
@@ -137,6 +150,20 @@ def _is_unit(first: date, last: date, grain: str) -> bool:
 
 def day_words(day: date, year: bool = True) -> str:
     return f"{day.day} {day:%B}" + (f" {day.year}" if year else "")
+
+
+def _unit_words(period: Period, today: date, first_day: int) -> str:
+    """"this week", "in June 2026", "in 2025": a week, a month or a year that is whole or runs to today, else ""."""
+    first = period.first
+    if not period.whole and period.last != today:
+        return ""
+    if period.grain == "month":
+        return "this month" if (first.year, first.month) == (today.year, today.month) else f"in {first:%B} {first.year}"
+    if period.grain == "year":
+        return "this year" if first.year == today.year else f"in {first.year}"
+    if period.grain == "week":
+        return {0: "this week", 1: "last week", -1: "next week"}.get((week_first(today, first_day) - first).days // 7, "")
+    return ""
 
 
 def words(period: Period, today: date, first_day: int = 0) -> str:
@@ -148,15 +175,9 @@ def words(period: Period, today: date, first_day: int = 0) -> str:
     if period.grain == "day" or first == last and period.grain not in ("week", "month", "year"):
         ago = (today - first).days
         return {0: "today", 1: "yesterday"}.get(ago) or f"on {day_words(first)}"
-    if period.grain == "week":
-        ago = (week_first(today, first_day) - first).days // 7
-        if ago in (0, 1):
-            return ("this week", "last week")[ago]
-    if period.grain == "month":
-        return "this month" if (first.year, first.month) == (today.year, today.month) else f"in {first:%B} {first.year}"
-    if period.grain == "year":
-        return "this year" if first.year == today.year else f"in {first.year}"
-    if last >= today:
+    if named_unit := _unit_words(period, today, first_day):
+        return named_unit
+    if last == today:
         return f"since {day_words(first)}"
     return f"between {day_words(first)} and {day_words(last)}"
 
