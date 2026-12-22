@@ -11,7 +11,8 @@ from collections.abc import Iterable
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import LIKE_ESCAPE, Attachment, Conversation, Entry, impersonate_workspace, seal_values
+from tessellate.core.database import LIKE_ESCAPE, Attachment, Conversation, Entry, impersonate_workspace
+from tessellate.core.sealed_writes import seal_values
 
 #: Newest first, pinned on top; the id breaks ties so two chats sharing an
 #: `updated_at` cannot swap places between two pages.

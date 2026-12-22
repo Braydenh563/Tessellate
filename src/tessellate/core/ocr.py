@@ -963,7 +963,8 @@ def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = 
     commit), so the picture is read once, by the better reader available.
     """
     deps = importlib.import_module("tessellate.core.deps")
-    from tessellate.core.database import MediaUpload, seal_values
+    from tessellate.core.database import MediaUpload
+    from tessellate.core.sealed_writes import seal_values
 
     with deps.get_db().session() as session:
         upload = session.get(MediaUpload, upload_id)
