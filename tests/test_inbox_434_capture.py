@@ -80,7 +80,7 @@ def test_the_palettes_enter_does_not_reach_the_box_it_opens():
     at = code.index('event.key === "Enter") {', start)
     branch = code[at : code.index("\n  }\n", at)]
     assert "if (!match) return;" in branch
-    assert branch.index("event.preventDefault();") < branch.index("paletteRun(match)")
+    assert branch.index("event.preventDefault();") < branch.index("paletteEnter(match)")  # paletteEnter runs the row
 
 
 def test_inline_tags_are_read_from_the_text():
