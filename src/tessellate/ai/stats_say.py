@@ -11,14 +11,16 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import stats_book, stats_group, stats_period, stats_read
+from tessellate.ai import stats_book, stats_group, stats_period, stats_read, stats_words
 from tessellate.ai.activity_new import runs
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai.stats_book import THINGS, Book, Item, Narrow
 from tessellate.ai.stats_group import Bar
 from tessellate.ai.stats_period import Period
 from tessellate.ai.stats_phrase import UNIT_SAID, Desk, amount, filled, hours_said, kept_to, opens, question, sentence, size
+from tessellate.ai.stats_phrase import rows as phrase_rows
 from tessellate.ai.stats_read import Ask, Miss
+from tessellate.core import clock
 
 
 @dataclass
@@ -99,8 +101,8 @@ def _chart(ask: Ask, bars: list[Bar], title: str) -> dict | None:
     rows = bars if timed or ask.by in stats_group.CLOCKS else bars[:_ROWS]
     thing = THINGS[ask.things[0]]
     return {
-        "kind": "line" if timed and len(rows) > 14 else "bar", "by": ask.by, "title": title, "unit": thing.many,
-        "rows": [{"label": bar.label, "value": bar.value, "opens": opens(thing.key, bar.period, bar.narrow)} for bar in rows],
+        "kind": "line" if timed and len(rows) > 14 else "bar", "by": ask.by, "title": title, "unit": [thing.one, thing.many],
+        "rows": phrase_rows(thing.key, rows, ask.by),
     }
 
 
@@ -108,7 +110,7 @@ def _facts(key: str, bars: list[Bar]) -> list[dict]:
     return [{"label": bar.label, "count": bar.value, "opens": opens(key, bar.period, bar.narrow)} for bar in bars]
 
 
-def _title(ask: Ask, desk: Desk) -> str:
+def _heading(ask: Ask, desk: Desk) -> str:
     thing = THINGS[ask.things[0]]
     unit = UNIT_SAID.get(ask.by, ask.by)
     return f"{(thing.many or 'space').capitalize()}{kept_to(ask.narrows[0], thing)} by {unit}{desk.when(ask.period)}"
@@ -117,7 +119,7 @@ def _title(ask: Ask, desk: Desk) -> str:
 def _group(ask: Ask, desk: Desk) -> Counted:
     key, bars = ask.things[0], _bars(ask, desk)
     shown = [bar for bar in bars if bar.value]
-    title = _title(ask, desk)
+    title = _heading(ask, desk)
     if not shown:
         return _none(ask, desk)
     listed = shown if len(shown) <= 6 or ask.by in stats_group.CLOCKS else shown[-6:] if ask.by in stats_group.TIMES else shown[:6]
@@ -142,7 +144,7 @@ def _bar_said(by: str, bar: Bar) -> str:
 def _end(ask: Ask, desk: Desk) -> Counted:
     """The most or least of a grouping. A tie is said as one, never broken by the alphabet."""
     key, bars = ask.things[0], _bars(ask, desk)
-    title = _title(ask, desk)
+    title = _heading(ask, desk)
     if ask.least and ask.by in stats_group.TIMES:
         bars = [bar for bar in bars if bar.period.whole] or bars
     if not any(bar.value for bar in bars):
@@ -218,7 +220,7 @@ def _compare(ask: Ask, desk: Desk) -> Counted:
         text = f"{_verdict(ask, sides, counts, labels)}{both}. That is {_gap(key, counts[0] - counts[1])}."
     facts = _side_facts(key, sides, counts, labels)
     rows = [{"label": f["label"], "value": f["count"], "opens": f["opens"]} for f in facts]
-    chart = {"kind": "bar", "by": "", "title": f"{thing.many.capitalize()} compared", "unit": thing.many, "rows": rows}
+    chart = {"kind": "bar", "by": "", "title": f"{thing.many.capitalize()} compared", "unit": [thing.one, thing.many], "rows": rows}
     return Counted("compare", text, facts, chart=chart if len(sides) - counts.count(0) > 1 else None)
 
 
@@ -261,6 +263,8 @@ def _verdict(ask: Ask, sides: list, counts: list[int], labels: list[str]) -> str
 
 def _average(ask: Ask, desk: Desk) -> Counted:
     narrow, period = ask.narrows[0], ask.period
+    if ask.per == "note" and ask.by:
+        return _length_by(ask, desk)
     if ask.per == "note":
         n, words = desk.count("notes", period, narrow), desk.count("words", period, narrow)
         each = round(words / n) if n else 0
@@ -274,12 +278,30 @@ def _average(ask: Ask, desk: Desk) -> Counted:
     n = desk.count(key, period, narrow)
     if not n:
         return _none(ask, desk)
+    if len(bars) == 1:
+        #: "and in June?" after a figure a month: one month has a count, not an average.
+        return _count(replace(ask, op="count", per=""), desk)
     each = n / len(bars)
     said = f"{each:,.1f}".removesuffix(".0")
     spread = f"{len(bars)} {ask.per}{'' if len(bars) == 1 else 's'}"
     text = filled(THINGS[key].said, f"{said} {THINGS[key].many}", kept_to(narrow, THINGS[key]), f" a {ask.per} on average{desk.when(period)}") + f": {n:,} over {spread}."
     return Counted("average", text, [{"label": f"per {ask.per}", "count": round(each)}, {"label": THINGS[key].many, "count": n, "opens": opens(key, period, narrow)}],
                    opens=opens(key, period, narrow), chart=_chart(replace(ask, by=ask.per), bars, f"{THINGS[key].many.capitalize()} by {ask.per}"))
+
+
+def _length_by(ask: Ask, desk: Desk) -> Counted:
+    """"Words per note by month": an average for each, which opens nothing, as it is no count of things."""
+    noted = replace(ask, things=("notes",))
+    each = [replace(bar, value=round(desk.count("words", bar.period, bar.narrow) / bar.value)) for bar in _bars(noted, desk) if bar.value]
+    if not each:
+        return _none(noted, desk)
+    title = f"Words per note by {ask.by}{kept_to(ask.narrows[0], THINGS['notes'])}{desk.when(ask.period)}"
+    chart = _chart(replace(ask, things=("words",)), each, title)
+    if chart:
+        chart["rows"] = [{**row, "opens": None} for row in chart["rows"]]
+    said = ", ".join(f"{_bar_said(ask.by, bar)} {bar.value:,}" for bar in each[-6:])
+    lead = title if len(each) < 7 else f"{title}, the {'latest' if ask.by in stats_group.TIMES else 'last'} six"
+    return Counted("average", f"{lead}: {said}.", [{"label": bar.label, "count": bar.value} for bar in each], chart=chart)
 
 
 #: A share of a thing that is itself part of another.
@@ -344,7 +366,7 @@ def _streak(ask: Ask, desk: Desk) -> Counted:
         text = f"Your longest writing streak{inside}{when} is {_run_said(n)}, {_run_days(first, last, desk)}."
         if on_now and on_now[2] == n and not period:
             text += " You are on one as long now." if on_now[0] != first else " You are on it now."
-    at = opens("notes", Period(first, last), narrow)
+    at = opens("days", Period(first, last), narrow)
     return Counted("streak", text, [{"label": "days", "count": n, "opens": at}], value=n, opens=at)
 
 
@@ -434,12 +456,14 @@ def _why(ask: Ask, desk: Desk) -> Counted:
         text += f" By {by}: " + ", ".join(f"{bar.label} {_n(key, bar.value)}" for bar in bars[:6]) + "."
     text += " These are the counts it is made of; the notes hold the reason."
     return Counted("why", text, _facts(key, bars) or [{"label": THINGS[key].many, "count": n, "opens": opens(key, period, narrow)}], value=n,
-                   opens=opens(key, period, narrow) if n else None, chart=_chart(replace(ask, by=by), bars, _title(replace(ask, by=by), desk)) if bars else None)
+                   opens=opens(key, period, narrow) if n else None, chart=_chart(replace(ask, by=by), bars, _heading(replace(ask, by=by), desk)) if bars else None)
 
 
 def _against(period: Period, desk: Desk) -> str:
     said = stats_period.against_words(period, desk.today, desk.first_day)
-    return said if said in ("yesterday", "last week") else f"in {said}"
+    if period.grain == "day":
+        return said if said == "yesterday" else f"on {said}"
+    return said if said == "last week" else f"in {said}"
 
 
 _SUMMED = ("notes", "words", "reminders_done", "documents", "links", "pictures")
@@ -494,7 +518,7 @@ def _next(ask: Ask, desk: Desk, said: Counted) -> list[Ask]:
     if ask.op == "count" and back:
         fits.append(replace(plain, op="compare", periods=(ask.period, back)))
     split = {"category": THINGS[key].noted and not ask.narrows[0].category, "month": not ask.period or ask.period.grain in ("year", "")}
-    fits += [replace(plain, op="group", by=by) for by, fit in split.items() if fit and ask.by != by]
+    fits += [replace(plain, op="group", by=by) for by, fit in split.items() if fit and by not in (ask.by, ask.per)]
     if ask.by != "weekday":
         fits.append(replace(plain, op="end", by="weekday"))
     if key == "notes":
@@ -510,10 +534,12 @@ def _worth(ask: Ask, desk: Desk) -> bool:
 def reply(asked: str, session: Session, now: datetime, first_day: int = 0, before: str = "") -> tuple[Ask | Miss | None, Counted | None]:
     """One question read and answered from the notebook's lists: what the Statistics page and Chat both call, so the
     two give one number. `before` is the last answer's `asked`. The second is None where this reader has no answer."""
+    now = clock.on_users_zone(now)
     book = stats_book.book(session, now)
     earlier = stats_read.read(before, book, now, first_day) if before else None
     ask = stats_read.read(asked, book, now, first_day, earlier if isinstance(earlier, Ask) else None)
     if isinstance(ask, Ask):
+        ask = replace(ask, narrows=tuple(replace(one, word=book.written(one.word, session)) if one.word else one for one in ask.narrows))
         return ask, answer(ask, book, session, now, first_day)
     return ask, misread(ask, book, session, now, first_day) if ask else None
 
@@ -522,13 +548,48 @@ def reply(asked: str, session: Session, now: datetime, first_day: int = 0, befor
 _ASKS_A_NUMBER = frozenset("compare average share streak end longest size".split())
 
 
+def _chat_says(ask: Ask) -> bool:
+    """The counts Chat has a sentence of its own for, with the notes it is of under it: the notes that mention one word,
+    the run of days, and the whole notebook by category or tag. The number is this one (`test_stats_chat_alike_1222`)."""
+    if ask.period or len(ask.narrows) > 1:
+        return False
+    narrow = ask.narrows[0]
+    if ask.op == "longest":
+        return ask.things == ("notes",) and narrow == Narrow()
+    if ask.op == "count":
+        return ask.things == ("notes",) and bool(narrow.word) and narrow == Narrow(word=narrow.word)
+    return narrow == Narrow() and (ask.op == "streak" or ask.op in ("group", "end") and ask.things == ("notes",) and ask.by in ("category", "tag") and not ask.least)
+
+
 def for_chat(asked: str, session: Session, now: datetime, first_day: int = 0) -> Counted | None:
     """The counted answer Chat gives, None where the question is not for a number: "what are my tags" is answered with
     the tags, "summarise my week" with the week's notes."""
     ask, said = reply(asked, session, now, first_day)
-    if not isinstance(ask, Ask) or not (ask.plain or ask.op in _ASKS_A_NUMBER):
+    if not isinstance(ask, Ask) or not (ask.plain or ask.since or ask.op in _ASKS_A_NUMBER) or _chat_says(ask):
         return None
+    if ask.op == "compare" and not ask.plain and not stats_words.COMPARE.search(asked.lower()):
+        return None  # "what do I know about garden and work" asks for the notes, not for one against the other
     return said
+
+
+_A_NUMBER = re.compile(r"(?<![\w.,])\d[\d,]*(?![\w])")
+_NOTHING = re.compile(r"\b(?:no|none|nothing|never)\b", re.I)
+
+
+def states(text: str, n: int) -> bool:
+    """Whether `text` holds the count `n`, in digits or in words."""
+    from tessellate.ai import composer_numbers  # noqa: PLC0415
+
+    said = {int(found.replace(",", "")) for found in _A_NUMBER.findall(composer_numbers.normalise(text)) if found.strip(",")}
+    return n in said or not n and bool(_NOTHING.search(text))
+
+
+def _named(said: str, book: Book) -> Narrow:
+    """A name a refused question held, as what its notes are kept to."""
+    facts = book.facts.values()
+    if any(said in one.tags for one in facts):
+        return Narrow(tag=said)
+    return Narrow(category=said) if any(said == one.category for one in facts) else Narrow(word=said)
 
 
 def misread(miss: Miss, book: Book, session: Session, now: datetime, first_day: int = 0) -> Counted:
@@ -540,12 +601,15 @@ def misread(miss: Miss, book: Book, session: Session, now: datetime, first_day: 
     elif miss.why in ("tag", "category"):
         text = f"No {miss.why} here is called \u201c{said}\u201d."
         tried = Ask(op="group", by=miss.why)
+    elif miss.why == "amount":
+        text = "I count what is in this notebook, not the amounts written in its notes. Chat can look for those."
+        tried = Ask(narrows=(_named(said, book),)) if said else tried
     elif miss.why == "kept":
         text = f"{said.capitalize()} have no category, tag or words of their own here, so I count them by day only."
     elif miss.why == "alone":
         text = "There is no question before that one to go on from."
     elif said:
-        text = f"I do not count \u201c{said}\u201d. The nearest I have is the notes that mention it."
+        text = f"I do not count \u201c{miss.words[0]}\u201d. The nearest I have is the notes that mention it."
         tried = Ask(narrows=(Narrow(word=miss.words[0]),))
     else:
         text = "I count notes, words, tags, categories, links, reminders, goals, documents and files, by any day, category or tag."

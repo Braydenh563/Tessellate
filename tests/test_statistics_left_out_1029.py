@@ -5,9 +5,7 @@ from __future__ import annotations
 
 from tessellate.api import routes_debug
 from tessellate.core.database import Entry
-from tessellate.entry import manager
 
-from tests._app_js import app_js_text
 
 
 def _notes(client, session):
@@ -19,25 +17,12 @@ def _notes(client, session):
     session.commit()
 
 
-def test_the_page_names_the_notes_whose_words_and_growth_it_does_not_read(client, session):
+def test_the_page_says_how_many_archived_notes_it_leaves_out_and_nothing_of_a_private_one(client, session):
+    """It named the private ones too, as "1 private note"; a count of them is not said now (owner, 2026-12-22)."""
     _notes(client, session)
-    book = client.get("/statistics").json()["notebook"]
-    assert book["notes"] == manager.count_notes(session) == 3
-    # Only the plain note's three words are read; the other two are left out, and said so.
-    assert book["words"] == 3
-    assert book["left_out"] == {"private": 1, "archived": 1}
-
-
-def test_nothing_is_left_out_of_an_ordinary_notebook(client):
-    client.post("/entries", json={"content": "one plain note"})
-    assert client.get("/statistics").json()["notebook"]["left_out"] == {"private": 0, "archived": 0}
-
-
-def test_the_page_draws_the_left_out_line_only_when_there_is_one():
-    js = app_js_text()
-    start = js.index("function statsNotebookSection")
-    body = js[start : js.index("function statsRemindersSection")]
-    assert "statsLeftOutLine(book.left_out)" in body and "leave out" in js
+    page = client.get("/statistics?period=all").json()
+    assert page["headline"][0]["value"] == 1 and page["archived"] == 1
+    assert "private" not in str(page)
 
 
 def test_db_footprint_is_the_main_file_plus_its_wal_and_shm(tmp_path):

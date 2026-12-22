@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from tessellate.ai import notebook_stats, personal
+from tessellate.ai import personal, stats_book
 from tessellate.api import chat_loaders, remarks_warm, routes_duplicates, routes_entries_relations, routes_tidy
 from tessellate.core import deps
 from tessellate.entry import tidy
@@ -32,7 +32,7 @@ def spaces(client, monkeypatch):
 
 
 READERS = {
-    "week_review": (lambda s: notebook_stats.week_review(s, SUITE_NOW)["this"]["notes"], int),
+    "statistics": (lambda s: stats_book.book(s, SUITE_NOW).all("notes"), len),
     "personal notes": (personal.notes_of, len),
     "chat pool": (chat_loaders._notes, len),
     "duplicate groups": (lambda s: routes_duplicates._groups(s, 0.8), lambda g: len(g) + 1),

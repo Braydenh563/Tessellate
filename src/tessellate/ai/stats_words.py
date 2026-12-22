@@ -121,7 +121,7 @@ A_UNIT = lazy_compile(r"\b(?:an?|per|each|every) (day|week|month|year)\b")
 
 MOST = r"most|highest|top|biggest|largest|maximum|max|best|greatest|busiest|commonest"
 LEAST = r"least|fewest|lowest|smallest|minimum|min|quietest|worst|rarest"
-END = lazy_compile(rf"\b(?:(?P<least>least (?:used|common|active|busy|productive|written)|{LEAST})|(?P<most>most (?:used|common|active|busy|productive|often|frequent(?:ly)?|popular|mentioned|written)|{MOST}))\b")
+END = lazy_compile(rf"\b(?:(?P<least>least (?:used|common|active|busy|productive|written)|{LEAST})|(?P<most>most (?:used|common|active|busy|productive|often|frequent(?:ly)?|popular|mentioned|mentions|written)|{MOST}))\b")
 #: "my busiest month", "the top tags": the end of a grouping named straight after it.
 END_OF = lazy_compile(rf"\s*(?:\d+ )?(?:{UNIT})\b")
 
@@ -137,7 +137,7 @@ STREAK = lazy_compile(r"\b(?:writing )?streaks?\b|\bdays? (?:in a row|running|st
 AVERAGE = lazy_compile(r"\b(?:on average|average|avg|mean|typical(?:ly)?|how often|how frequently)\b")
 PER_NOTE = lazy_compile(r"\bwords? a note\b|\b(?:words? )?(?:per|each|every|in (?:each|a|an average|every)) note\b|\bnote length\b|\blength of (?:my |a |the )?notes?\b|\bhow long (?:are|is|were) (?:my |a |the )?notes?\b|\bnotes? length\b")
 SHARE = lazy_compile(r"\b(?:what |which )?(?:share|per ?cent(?:age)?|proportion|fraction|ratio)(?: of)?\b|\bhow much of\b")
-SUMMARY = lazy_compile(r"\b(?:summar(?:y|ise|ize)(?: of| for)?|overview(?: of)?|recap(?: of)?|sum up|round ?up)\b|\bhow am i doing\b|\bhow (?:is|was|has) (?:my |the )?(?=day\b|week\b|month\b|year\b|it going\b)(?:it going)?|\bhow did (?=my (?:day|week|month|year) go\b)")
+SUMMARY = lazy_compile(r"^what happened\b|\b(?:summar(?:y|ise|ize)(?: of| for)?|overview(?: of)?|recap(?: of)?|sum up|round ?up)\b|\bhow am i doing\b|\bhow (?:is|was|has) (?:my |the )?(?=day\b|week\b|month\b|year\b|it going\b)(?:it going)?|\bhow did (?=my (?:day|week|month|year) go\b)")
 MY_UNIT = lazy_compile(r"\b(?:my |the |a )?(day|week|month|year)(?: go(?:ing|ne)?| been| look(?:ing)?)?\b")
 WHY = lazy_compile(r"^(?:but |and |so )?(?:why|how come|what (?:is|was) (?:that|it|this) (?:from|made of|made up of))\b.*$")
 USAGE = lazy_compile(r"\b(?:features?|tabs?|parts? of (?:the )?app|tools?)\b|^what (?:do|did|have) i (?:use|open)(?:d|ed)?(?: the)? most\b")
@@ -151,6 +151,17 @@ NEVER = lazy_compile(r"\b(?:never|not(?: i)?(?: ever)?|un)[ -]?(?:been )?(?:used
 COMPARE = lazy_compile(r"\b(?:compare[ds]?(?: (?:to|with|against))?|comparison|versus|vs|against|difference|more(?= (?:or less|or fewer)\b)|or less|or fewer|(?P<more>more|going up|speeding up)|(?P<fewer>less|fewer|going down|slowing(?: down)?))\b")
 SIZE = lazy_compile(r"\bhow (?:big|large)\b|\bsize of\b|\bhow much (?:storage|space|disk(?: space)?)\b|\b(?:storage|space) (?:do|does|did|are|is)\b")
 HOW_MANY = lazy_compile(r"\b(?:how many|number of|count(?: of)?|total(?: number(?: of)?)?|how much|amount of|tally(?: of)?)\b")
+#: An amount, not a number of things: of money, distance or time unless it is of something the notebook holds. "How much
+#: did I write" is of words.
+AMOUNT = lazy_compile(r"\bhow (?:much|far|long|old|fast|heavy|tall|high|deep|late)\b|\bamount\b|\btotal\b|\bsum\b|\baltogether\b")
+WRITING = lazy_compile(r"\b(?:writ(?:e|es|ing|ten)|wrote|jot(?:ted)?|typed?|not(?:e|ed|ing) down)\b")
+#: "How many days until Christmas": the calendar's, not the notebook's.
+UNTIL = lazy_compile(r"\bhow (?:many (?:days?|weeks?|months?|years?|hours?|sleeps)|long|much time)(?: (?:is it|are there|are left|left|to go|do i have))? ?(?:until|till|til|to|before)\b")
+#: Asked of the world and not of the notebook, where nothing counted is named after it.
+OF_THE_WORLD = lazy_compile(r"(?:when|where|why|who|whom|whose|is|are|was|were)\b(?! (?:there|i|we)\b)")
+#: "Who did I mention", "who do I write about": people by their notes. "Who am I going with" is not.
+WHO = lazy_compile(r"^(?:who|whom)\b(?=.*\b(?:mention|writ|wrote|most|least|appears?|comes? up))")
+WHEN_MOST = lazy_compile(r"when (?:do|am) i\b")
 YES_NO = lazy_compile(r"^(?:am|are|did|have|has|was|were|do|is|does) (?:i|we|my|there)\b")
 LISTING = lazy_compile(r"^(?:what|which|show(?: me)?|list|find|open|give me|see)\b")
 ANY = lazy_compile(r"\bany\b")
@@ -171,11 +182,13 @@ CLOCK = lazy_compile(r"\b(before|after) (\d{1,2})(?:(?::00)? ?(am|pm|o'?clock)\b
 BETWEEN = lazy_compile(r"\bbetween (\d\d):00 and (\d\d):00\b")
 #: Before a single day the date reader names on its own ("since last Monday").
 SIDE = lazy_compile(r"\b(since|from|after|before|until|till|up to)\s+$")
+#: "From yesterday" is that day; "from yesterday on" runs up to today.
+ONWARD = lazy_compile(r"^\s+(?:on(?:wards?)?|(?:up )?(?:to|till|until) (?:now|today))\b")
 
 #: A date straight after one of these is what the notes are about, not when ("notes about Christmas").
 SUBJECT = r"about|mention(?:s|ed|ing)?|say(?:s|ing)?|contain(?:s|ing)?|regarding|with the words?|includ(?:e|es|ing)|tagged|tag|called|named"
 AFTER_SUBJECT = lazy_compile(rf"\b(?:{SUBJECT})\s+(?:the word\s+)?(?:the\s+)?$")
-ABOUT = lazy_compile(rf"\b(?:that |which |who |i )?(?:write |wrote |written |writing )?(?:{SUBJECT.removesuffix('|tagged|tag|called|named')})\s+(?:the words?\s+)?(.*)$")
+ABOUT = lazy_compile(rf"\b(?:that |which |who |i )?(?:write |wrote |written |writing |say |said |saying )?(?:(?<=notes )on(?! \|)|(?<=note )on(?! \|)|{SUBJECT.removesuffix('|tagged|tag|called|named')})\s+(?:the words?\s+)?(.*)$")
 TAGGED = lazy_compile(r"(?:\b(?:that are |which are |are |is )?(?:tagged(?: as| with)?|with (?:the |a )?tag|(?:have|has|having|use|uses|using|under) the tag|the tag)\s+|#)")
 IN_CATEGORY = lazy_compile(r"\b(?:in |under |from )?(?:the |my )?(?:category|folder)\s+(?=\S)")
 #: Where a subject ends: the rest of the question goes on from one of these.

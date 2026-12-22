@@ -271,7 +271,7 @@ def _in_window(found: _Found, session: Session, asked, question: str) -> None:  
     archived = question_noise.asks_archived(question)
     if asked.kind == "recall":
         found.entries = search_manager.entries_between(session, asked.window[0], asked.window[1], archived=archived, changed=True)
-        found.changed = {e.id for e in found.entries if not (e.created_at and asked.window[0] <= e.created_at.date() <= asked.window[1])}
+        found.changed = {e.id for e in found.entries if not window_count.written_in(e.created_at, asked.window)}
         _mark_cut(session, found.entries, asked.window, archived, changed=True)
     else:
         #: "How much did I save in October": the question's own verb is no
@@ -293,7 +293,7 @@ def _keep_window(found: _Found, asked) -> None:  # noqa: ANN001
     window are the answer when there are any."""
     inside = [
         e for e in found.entries
-        if e.id in found.mentioned or (e.created_at and asked.window[0] <= e.created_at.date() <= asked.window[1])
+        if e.id in found.mentioned or window_count.written_in(e.created_at, asked.window)
     ]
     if inside:
         found.entries = inside

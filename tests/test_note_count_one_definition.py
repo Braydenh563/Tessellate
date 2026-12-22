@@ -44,10 +44,19 @@ def test_every_surface_reports_the_same_note_count(client, session):
         "manager.count_notes": manager.count_notes(session),
         "GET /entries/count: count": client.get("/entries/count").json()["count"],
         "GET /diagnostics: counts.notes": client.get("/diagnostics").json()["counts"]["notes"],
-        "GET /statistics: notebook.notes": client.get("/statistics").json()["notebook"]["notes"],
         "GET /graph: len(nodes)": len(client.get("/graph").json()["nodes"]),
     }
     assert set(counts.values()) == {3}, counts
+
+
+def test_the_statistics_page_counts_the_notes_chat_counts(client, session):
+    """The page is what is in the notes, so an archived one is out and a private one is neither counted nor said to be
+    there (owner, 2026-12-22): one note here, as Chat's "how many notes do I have" answers."""
+    _build(client, session)
+    page = client.get("/statistics?period=all").json()
+    asked = client.post("/statistics/ask", json={"question": "how many notes do I have"}).json()
+    assert page["headline"][0]["value"] == asked["value"] == 1
+    assert page["archived"] == 1
 
 
 def test_subsets_build_on_the_same_base(client, session):

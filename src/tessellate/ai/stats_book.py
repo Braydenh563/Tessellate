@@ -15,7 +15,7 @@ import re
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
-from datetime import datetime, tzinfo
+from datetime import datetime, time, tzinfo
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -85,7 +85,7 @@ class Book:
         self.names: dict[str, str] = {}  # a person's or place's name: "person" or "place"
         self.archived = 0
         self._lists: dict[str, list[Item]] = {}
-        self._words: dict[str, frozenset[int]] = {}
+        self._words: dict[str, tuple[frozenset[int], str]] = {}
         self.facts: dict[int, NoteFacts] = {}
         self._notes(session)
         for load in (_links, _names, _revisions, _reminders, _goals, _documents, _boards, _files, _chats):
@@ -125,12 +125,20 @@ class Book:
 
     def saying(self, word: str, session: Session) -> frozenset[int]:
         """The live notes whose text says `word`: the match Chat's own "how many notes mention" uses."""
+        return self._said(word, session)[0]
+
+    def written(self, word: str, session: Session) -> str:
+        """`word` with the capital every note writes it with ("Lisbon"), else as it was asked."""
+        return self._said(word, session)[1] or word
+
+    def _said(self, word: str, session: Session) -> tuple[frozenset[int], str]:
         found = self._words.get(word.lower())
         if found is None:
             said = re.compile(rf"(?<!\w){re.escape(word)}(?:s|es)?(?!\w)", re.I)
             rows = session.execute(select(Entry.id, Entry.content).where(Entry.id.in_(select(Entry.id).where(Entry.is_private.is_(False)))))
-            found = frozenset(ident for ident, content in rows if ident in self.facts and said.search(content or ""))
-            self._words[word.lower()] = found
+            held = {ident: match[0][: len(word)] for ident, content in rows if ident in self.facts and (match := said.search(content or ""))}
+            forms = set(held.values())
+            found = self._words[word.lower()] = (frozenset(held), min(forms) if forms and not any(form.islower() for form in forms) else "")
         return found
 
 
@@ -338,6 +346,7 @@ _NOTES = {"through": "notes", "noted": True}
 _THINGS = (
     Thing("notes", "note", "notes", "You wrote {n}{in}", "You have {n}{in}", "wrote a note", noted=True),
     Thing("words", "word", "words", "You wrote {n}{in}", "Your notes{in} hold {n}", "wrote a note", "words", **_NOTES),
+    Thing("days", "day", "days", "You wrote on {n}{in}", "You have written on {n}{in}", "wrote a note", **_NOTES),
     Thing("edited", "note", "notes", "You edited {n}{in}", "You have edited {n}{in}", "edited a note", noted=True),
     Thing("words_added", "word", "words", "You added {n} to older notes{in}", "You have added {n} to older notes{in}", "added words to an older note", "words", noted=True),
     Thing("links", "link", "links", "You made {n} between your notes{in}", "You have {n} between your notes{in}", "linked two notes", noted=True),
@@ -394,15 +403,27 @@ def items(book: Book, session: Session, key: str, period: Period | None = None, 
     thing = THINGS[key]
     base = book.lazily(key, lambda: thing.load(book, session)) if thing.load else book.all(thing.through or key)
     found = [item for item in base if _in_period(item, period) and _kept(item, narrow, book, session)]
-    if key == "untagged":
-        return [item for item in found if not book.facts[item.id].tags]
-    if key in DRAWN:
-        kind, drawn = DRAWN[key]
-        counts = Counter(name for item in found for name in drawn(book.facts[item.note], book))
-        return [Item(kind, name, weight=n, title=name) for name, n in ranked(counts)]
-    if key in ONCE:
-        return list({item.id: item for item in found}.values())
-    return found
+    made = _untagged if key == "untagged" else _days if key == "days" else _drawn if key in DRAWN else _once if key in ONCE else None
+    return made(key, found, book) if made else found
+
+
+def _untagged(_key: str, found: list[Item], book: Book) -> list[Item]:
+    return [item for item in found if not book.facts[item.id].tags]
+
+
+def _days(_key: str, found: list[Item], book: Book) -> list[Item]:
+    made = Counter(item.at.date() for item in found if item.at)
+    return [Item("day", day.isoformat(), datetime.combine(day, time(0), book.zone), weight=n) for day, n in sorted(made.items())]
+
+
+def _drawn(key: str, found: list[Item], book: Book) -> list[Item]:
+    kind, drawn = DRAWN[key]
+    counts = Counter(name for item in found for name in drawn(book.facts[item.note], book))
+    return [Item(kind, name, weight=n, title=name) for name, n in ranked(counts)]
+
+
+def _once(_key: str, found: list[Item], _book: Book) -> list[Item]:
+    return list({item.id: item for item in found}.values())
 
 
 def _in_period(item: Item, period: Period | None) -> bool:

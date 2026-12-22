@@ -90,6 +90,9 @@ ASKED = [
     _q("how many notes have I written this year", _c(*YEAR)),
     _q("how many notes did I write last Tuesday", _c("2026-10-13")),
     _q("notes yesterday?", _c("2026-10-13")),
+    _q("notes from yesterday", _c("2026-10-13")),
+    _q("notes from yesterday on", _c("2026-10-13", "2026-10-14")),
+    _q("what did I write yesterday", _c("2026-10-13")),
     _q("how many notes today", _c("2026-10-14")),
     _q("how many notes this week", _c(*WEEK)),
     _q("how many notes did I make last week?", _c(*LAST_WEEK)),
@@ -106,6 +109,8 @@ ASKED = [
     _q("how many notes do I write in the mornings", _c(keep=lambda n: n.at.hour < 12)),
     _q("how many notes did I write in the evenings in June", _c(*JUNE, keep=lambda n: n.at.hour >= 17)),
     _q("how many notes on Mondays", _c(keep=lambda n: n.at.weekday() == 0)),
+    _q("average words per note by month this year", None, round(nb.words(N(*JUNE)) / _c(*JUNE)), round(nb.words(N(*JULY)) / _c(*JULY))),
+    _q("notes about the budget meeting", sum("meeting" in n.tags and "budget" in (*n.says, *n.tags) for n in nb.NOTES)),
     # Anything the page counts.
     _q("how many words did I write in June?", nb.words(N(*JUNE))),
     _q("how many words have I written", nb.words(N())),
@@ -144,6 +149,7 @@ ASKED = [
     _q("how many notes mention Priya", _c(keep=lambda n: "Priya" in n.names)),
     # Grouped, and the ends of a grouping.
     _q("notes per month this year", None, first="", *[str(_c(*JUNE)), "june"]),
+    _q("and in june?", _c(*JUNE), after=("notes per month this year",)),
     _q("notes by category", None, "work", _c(category="Work"), "garden", _c(category="Garden")),
     _q("which month did I write most", None, first=_top(lambda n: [f"{n.at:%B}"], N(*YEAR))),
     _q("which month had the most notes this year", None, _top(lambda n: [f"{n.at:%B}"], N(*YEAR))),
@@ -207,4 +213,19 @@ ASKED = [
     _q("how many emails did I write last month", refuse=True),
     _q("how many notes will I write next month", refuse=True),
     _q("which month was the hottest", refuse=True),
+    # A sum, a distance or a day the notes may say: a tag of that name is not what was asked (Chat's own tests caught
+    # "how much did I save in October" said as words written).
+    _q("how much did I save in October", refuse=True),
+    _q("how much on the budget", refuse=True),
+    _q("how far in total for trip", refuse=True),
+    _q("what is the total for budget", refuse=True),
+    _q("how many days until christmas", refuse=True),
+    _q("when is the budget meeting", refuse=True),
+    _q("where is the budget", refuse=True),
+    _q("who am I going with", refuse=True),
+    _q("is the trip in June", refuse=True),
+    _q("do I have notes on tomato", _c(says="tomato")),
+    _q("what did I say about budget last week", 0),
+    _q("who gets the most mentions", None, first=_top(lambda n: n.names)),
+    _q("what is due today", 0),
 ]

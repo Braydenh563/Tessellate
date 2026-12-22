@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import stats_book, stats_period
 from tessellate.ai.stats_book import THINGS, Book, Item, Narrow, Thing
+from tessellate.ai.stats_group import Bar
 from tessellate.ai.stats_period import Period
 from tessellate.ai.stats_read import Ask
 from tessellate.ai.stats_words import DAY_PARTS
@@ -108,7 +109,7 @@ def sentence(desk: Desk, key: str, period: Period | None, narrow: Narrow, n: int
     when = desk.when(period)
     form = thing.said if when or narrow.of_time and thing.said.startswith("You wrote") else thing.held
     if key == "notes" and not when and narrow.word and narrow == Narrow(word=narrow.word):
-        return f"{amount(thing, n).capitalize()} mention{'s' if n == 1 else ''} {narrow.word}"
+        return f"None of your notes mention {narrow.word}" if not n else f"{amount(thing, n).capitalize()} mention{'s' if n == 1 else ''} {narrow.word}"
     inside = _words_kept_to(narrow, thing, form) if thing.measure == "words" else kept_to(narrow, thing, n)
     if period and period.grain == "day" and narrow.hours:  # "yesterday in the morning"
         inside, when = inside.replace(f" {hours_said(narrow.hours)}", ""), f"{when} {hours_said(narrow.hours)}"
@@ -140,10 +141,18 @@ def opens(key: str, period: Period | None, narrow: Narrow = Narrow()) -> dict:
     return out
 
 
+def rows(key: str, bars: list[Bar], by: str) -> list[dict]:
+    """A chart's rows: each bar with what it opens. A day, a week and a month go as their date, which the page writes in
+    the reader's own form."""
+    dated = {"day": "%Y-%m-%d", "week": "%Y-%m-%d", "month": "%Y-%m"}.get(by)
+    return [{"label": bar.period.first.strftime(dated) if dated else bar.label, "value": bar.value, "opens": opens(key, bar.period, bar.narrow)} for bar in bars]
+
+
 # --- the question, said in full ----------------------------------------------------
 
 _ASKED = {
     "notes": ("how many notes", "did I write", "do I have"), "words": ("how many words", "did I write", "have I written"),
+    "days": ("how many days", "did I write on", "have I written on"),
     "edited": ("how many notes", "did I edit", "have I edited"), "words_added": ("how many words", "did I add to older notes", "did I add to older notes"),
     "links": ("how many links", "did I make", "do I have"), "linked": ("how many linked notes", "did I write", "do I have"),
     "unlinked": ("how many notes with no link", "did I write", "do I have"), "untagged": ("how many notes with no tag", "did I write", "do I have"),
@@ -198,8 +207,8 @@ def question(ask: Ask, today: date, first_day: int = 0) -> str:
         "why": lambda: f"{noun}{tail}",
         "group": lambda: f"{bare}{kept[0]}{done} by {unit}{when[0]}",
         "end": lambda: f"which {unit} has the {'fewest' if ask.least else 'most'} {bare}{kept[0]}{done}{when[0]}",
-        "compare": lambda: f"compare {bare}{done}" + " vs".join(f"{k}{w}" for k, w in _sides(kept, when)),
-        "average": lambda: f"average {bare}{kept[0]}{done} per {ask.per}{when[0]}",
+        "compare": lambda: f"compare {bare}{done}" + " with ".join(f"{k}{w}".removeprefix(" in " if i and w else " ") if i else f"{k}{w}" for i, (k, w) in enumerate(_sides(kept, when))),
+        "average": lambda: f"average {'words' if ask.per == 'note' else bare}{kept[0]}{done} per {ask.per}{f' by {unit}' if ask.by else ''}{when[0]}",
         "share": lambda: f"what share of my {bare}{kept[0]}{verb if done else ''}{when[0]}",
         "size": lambda: f"how much space do my {bare} take up{when[0]}",
         "streak": lambda: f"what is my {'current' if ask.per == 'current' else 'longest'} streak{when[0]}",

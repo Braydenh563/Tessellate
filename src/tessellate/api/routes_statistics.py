@@ -1,35 +1,77 @@
-"""`GET /statistics`: the Statistics page in one call (UI_MODERNISATION
-statistics rows 1 and 2).
+"""The Statistics page (owner, 2026-12-22): `GET /statistics` for one stretch of days, `GET /statistics/items` for the
+things any figure on it counts, `POST /statistics/ask` for a question over the same counts.
 
-The notebook's counts, the reminders', this week against last, and the
-usage ledger's rows, all counted from rows by `ai/notebook_stats.page` with
-no model. The week is the person's own (`user_now`), so the week starts on
-their day (Settings, or the locale). Nothing is cached: every count is one aggregate query, and a cache
-would need an event from every write to stay true.
+All of it is counted from rows with no model (`ai/stats_page.py`, `ai/stats_ask.py`). The days are the person's own
+(`user_now`), and a week starts on their day. The use of the app is a ledger with no days in it (`core/usage.py`), so it
+is sent whole and says since when.
 """
 
 from __future__ import annotations
+
+from datetime import date
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import notebook_stats, stats_ask
+from tessellate.ai import stats_ask, stats_book, stats_page, stats_period
 from tessellate.core import deps, usage
 from tessellate.core.config import user_now, week_first_day
 from tessellate.core.deps import get_session
 
 router = APIRouter(tags=["statistics"])
 
+#: The ledger's rows a page is sent: more features than the app has.
+USAGE_ROWS = 200
+
 
 @router.get("/statistics")
 def statistics(
-    #: The growth chart's range (the page's 3 months, 1 year, all control).
-    growth: str = Query("12", pattern="^(3|12|all)$"),
+    period: str = Query("month", pattern=f"^({'|'.join(stats_period.KEYS)})$"),
+    first: date | None = Query(None, alias="from"),
+    last: date | None = Query(None, alias="to"),
+    sections: bool = Query(False),
     session: Session = Depends(get_session),
 ) -> dict:
+    """The headline alone unless `sections`: the "This week" card asks for nothing under it, and is drawn on every visit."""
     config = deps.get_config()
-    return notebook_stats.page(session, user_now(config), usage.summary(config.data_dir, []), week_first_day(config), growth)
+    now, first_day = user_now(config), week_first_day(config)
+    days = stats_period.named(period, now.date(), first_day, first, last)
+    used = usage.summary(config.data_dir, [])
+    features = used["features"][:USAGE_ROWS]
+    return {
+        "as_of": now.isoformat(),
+        **stats_page.page(session, now, days, first_day, sections),
+        "usage": {"features": features, "uses": sum(f["count"] for f in features), "since": used["since"], "unused_days": used["unused_days"]},
+    }
+
+
+def _numbers(said: str, below: int) -> tuple[int, ...]:
+    return tuple(sorted({int(one) for one in said.split(",") if one.isdigit() and int(one) < below}))
+
+
+@router.get("/statistics/items")
+def statistics_items(
+    thing: str = Query(max_length=40),
+    first: date | None = Query(None, alias="from"),
+    last: date | None = Query(None, alias="to"),
+    category: str = Query("", max_length=200),
+    tag: str = Query("", max_length=200),
+    name: str = Query("", max_length=200),
+    word: str = Query("", max_length=200),
+    weekdays: str = Query("", max_length=40),
+    hours: str = Query("", max_length=100),
+    offset: int = Query(0, ge=0),
+    session: Session = Depends(get_session),
+) -> dict:
+    """What a figure counted: every `opens` the page or an answer sends is this route's query."""
+    if thing not in stats_book.THINGS:
+        return {"total": 0, "value": 0, "said": "", "more": False, "rows": []}
+    config = deps.get_config()
+    now, first_day = user_now(config), week_first_day(config)
+    days = stats_period.opened(first, last, now.date(), first_day)
+    narrow = stats_book.Narrow(category, tag, name, word, _numbers(weekdays, 7), _numbers(hours, 24))
+    return stats_page.listed(session, now, thing, days, narrow, first_day, offset)
 
 
 class AskBody(BaseModel):

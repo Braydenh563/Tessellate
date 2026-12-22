@@ -106,20 +106,16 @@ def test_the_route_answers_in_one_call(client):
     assert blank.status_code == 422
 
 
-def test_the_page_has_the_box_with_three_starters_and_posts_to_the_route():
+def test_the_page_has_the_box_and_posts_to_the_route():
+    """The starters are this notebook's own now, from the server (test_stats_page_1222.py presses each)."""
     from pathlib import Path
 
-    from tests import _js_scope
-
-    #: statistics.js is one closure now (ranked row 37a); these tests slice or run its private functions, so they read it as it was before it was wrapped (`_js_scope.unwrapped`): same code, same assertions.
-    stats = _js_scope.unwrapped(
-        (Path(__file__).resolve().parent.parent / "frontend" / "js" / "statistics.js").read_text(encoding="utf-8")
-    )
-    start = stats.index("function statsAskBox(")
-    box = stats[start : stats.index("\n}\n", start)]
-    assert "/statistics/ask" in box and 'input.id = "stats-ask-input"' in box and "Ask about your statistics" in box
-    assert stats.count('"', stats.index("STATS_ASK_STARTERS"), stats.index("];", stats.index("STATS_ASK_STARTERS"))) >= 6
-    assert "statsAskBox()," in stats
+    js = Path(__file__).resolve().parent.parent / "frontend" / "js"
+    box = (js / "statistics-ask.js").read_text(encoding="utf-8")
+    assert "/statistics/ask" in box and 'id: "stats-ask-input"' in box and "Ask about your statistics" in box
+    assert "question: text, before" in box
+    page = (js / "statistics.js").read_text(encoding="utf-8")
+    assert "statsAskBox(open)" in page and "page.ask.starters(data.ask)" in page
 
 
 def _titled(session):

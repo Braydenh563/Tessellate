@@ -143,6 +143,16 @@ def ahead(first: date, last: date, first_day: int = 0) -> Period:
     return of_days(first, last, last, first_day)
 
 
+def opened(first: date | None, last: date | None, today: date, first_day: int = 0) -> Period:
+    """The days in a figure's address (`stats_phrase.opens`), as the period the figure was counted over."""
+    if last is None:
+        return Period(None, today, ALL) if first is None else of_days(first, today, today, first_day)
+    if first is None:
+        return Period(None, last)
+    first, last = min(first, last), max(first, last)
+    return ahead(first, last, first_day) if last > today else of_days(first, last, today, first_day)
+
+
 def _is_unit(first: date, last: date, grain: str) -> bool:
     span = 1 if grain == "month" else 12
     return first.day == 1 and last == first_of_next(first, span) - timedelta(days=1)

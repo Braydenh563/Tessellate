@@ -51,7 +51,7 @@ class Ask:
 @dataclass(frozen=True)
 class Miss:
     """Why there is no number: `words` it could not read, or `why`: "ahead" (days to come), "tag" or "category" (none of
-    that name), "undone" (a thing nobody does that to), "alone" (a follow-on with nothing before it)."""
+    that name), "amount" (of money, distance or time), "undone" (a thing nobody does that to), "alone" (a follow-on with nothing before it)."""
 
     why: str
     words: tuple[str, ...] = ()
@@ -113,8 +113,17 @@ class _Reader:
 
     # --- reading, in the order that keeps one reader's words from another's ---
 
+    def _a_stretch_told(self) -> bool:
+        """"What did I write yesterday", with nothing asked for but the days, is that stretch in figures."""
+        rest = w.DOINGS.sub("", self.text).strip()
+        days = [span for span in recognise.recognise(rest, now=self.now, tense="past") if span.kind in ("range", "date")] if rest else []
+        if not days or re.sub(r"\b(?:in|on|over|during|for)\b", "", rest[: days[0].start] + rest[days[-1].end :]).strip():
+            return False
+        self.text = f"what happened {rest}"
+        return True
+
     def ask(self) -> Ask | Miss | None:
-        if w.DOINGS.search(self.text) and "how m" not in self.text:
+        if w.UNTIL.search(self.text) or w.DOINGS.search(self.text) and "how m" not in self.text and not self._a_stretch_told():
             return None
         self._opening()
         if self._whole():
@@ -124,9 +133,15 @@ class _Reader:
         self._days()
         self._subject()
         self._things()
+        if self._of_the_world():
+            return None
         self._directions()
         self._leftover()
         return self._made()
+
+    def _of_the_world(self) -> bool:
+        """"When is the budget meeting", "is the trip in June": about what the notes say, not how many there are."""
+        return bool(w.OF_THE_WORLD.match(self.text)) and not self.said.get("op") and "things" not in self.said and not self.writing and not w.COMPARE.search(self.text)
 
     def _opening(self) -> None:
         found = w.FOLLOW.search(self.text)
@@ -136,7 +151,8 @@ class _Reader:
         self.said["yes_no"] = bool(w.YES_NO.search(self.text))
         self.said["listing"] = bool(w.LISTING.search(self.text))
         self.said["plain"] = bool(w.HOW_MANY.search(self.text))
-        self.much = "how much" in self.text
+        self.amount = bool(w.AMOUNT.search(self.text))
+        self.writing = bool(w.WRITING.search(self.text))
 
     def _whole(self) -> bool:
         """The questions that are a phrase of their own: "why?", what is used, a summary."""
@@ -193,7 +209,7 @@ class _Reader:
         by = self.take(w.BY) or self.take(w.WHICH)
         if by:
             self.said.update(op=self.said.get("op", "group"), by=_unit(by))
-        elif re.search(r"^(?:who|whom)\b", self.text):
+        elif w.WHO.search(self.text):
             self.said.update(op="group", by="person")
         end = w.END.search(self.text)
         if not end or self.said.get("op") in ("last", "first", "longest", "average", "streak", "share"):
@@ -204,7 +220,7 @@ class _Reader:
         if named and not self.said.get("by"):
             self.said["by"] = _unit(named)
         if not self.said.get("by"):
-            self.said["by"] = "tag" if re.search(r"\babout\b", self.text) else ""
+            self.said["by"] = "tag" if re.search(r"\babout\b", self.text) else "weekday" if w.WHEN_MOST.match(self.text) else ""
         #: "Which day do I write most" is a habit, a day of the week; "my busiest day in June" is one day.
         if self.said["by"] == "day" and re.search(r"\bdo i\b|\bam i\b", self.text):
             self.said["by"] = "weekday"
@@ -257,9 +273,10 @@ class _Reader:
             if span.start < at or span.kind not in ("range", "date", "datetime", "recurrence") or w.AFTER_SUBJECT.search(self.text[: span.start]):
                 continue
             side = w.SIDE.search(self.text[: span.start]) if span.kind in ("date", "datetime") else None
-            if self._add([span], side[1] if side else ""):
+            on = w.ONWARD.search(self.text[span.end :]) if side and side[1] == "from" else None
+            if self._add([span], ("" if side[1] == "from" and not on else side[1]) if side else ""):
                 held += self.text[at : side.start() if side else span.start].rstrip() + _CUT
-                at = span.end
+                at = span.end + (on.end() if on else 0)
         self.text = held + self.text[at:]
 
     def _add(self, spans: list, side: str = "") -> bool:
@@ -417,6 +434,7 @@ class _Reader:
     def _bare_names(self) -> None:
         """A category or a tag said on its own ("Garden notes", "in Work"). One that is also a word of such questions
         ("Links", "Work") has to be placed as a name."""
+        asked = self.text
         beside = rf"|(?<=\bcompare ){{0}}(?!\w)|(?<!\w){{0}}(?= (?:and|or|vs|versus|with|to|than|against)\b)|{_AFTER_PAIR}{{0}}(?!\w)" if w.COMPARE.search(self.text) else ""
         for said, (kind, name) in sorted(self.names.items(), key=lambda row: -len(row[0])):
             if kind == "name":
@@ -428,7 +446,15 @@ class _Reader:
                 if name not in self.narrow.get(kind, []):
                     self.narrow.setdefault(kind, []).insert(0, name)
                 self.cut(found.start(), found.end())
+        self._one_name(asked)
         self.take(re.compile(r"\|\s*(?:category|folder)\b"))
+
+    def _one_name(self, asked: str) -> None:
+        """"The Japan trip" with a tag for each word is one thing, the trips that mention Japan, not Japan against trip."""
+        for kind, names in self.narrow.items():
+            if len(names) == 2 and re.search(rf"(?<!\w){re.escape(names[0].lower())}(?:s|es)? {re.escape(names[1].lower())}(?!\w)", asked):
+                self.narrow = {**self.narrow, kind: names[1:], "word": [names[0].lower()]}
+                return
 
     # --- what is counted, and what was done with it ---
 
@@ -449,11 +475,19 @@ class _Reader:
     def _unsaid_thing(self) -> None:
         #: With no noun said it is the notes, or what the question before was about, in the state this one names.
         key = _base(self.before.things[0]) if self.before and self.follow else "notes"
+        if key == "notes" and re.search(r"\bdue\b", self.text):
+            key = "reminders"
         state = self._state(key)
         if state != key and (self.stated or key == "notes"):
             self.said["things"] = (state,)
-        if self.much and self.said.get("op", "count") in ("count", "compare", "end", "group", "average") and "things" not in self.said:
+        if self.amount and "things" not in self.said and self.said.get("op", "count") in ("count", "compare", "end", "group", "average"):
+            self._amount()
+
+    def _amount(self) -> None:
+        if self.writing:
             self.said["things"] = ("words",)
+        elif not (self.follow and self.before):
+            raise _Refused("amount", *(one for values in self.narrow.values() for one in values if isinstance(one, str)))
 
     stated = False
 
