@@ -101,7 +101,10 @@ def test_a_fragment_with_no_verb_is_not_what_happened():
         "rated 5 of 5 by Marcus Aurelius fans", "talk to Marcus about the Berlin prototype", "Slugs ate the lettuce near Berlin.",
     ]
     notes = [{"created_at": f"2026-12-0{i + 1}T10:00", "content": text} for i, text in enumerate(texts)]
-    assert review_happened.happened(notes, [], "this week") == "This week: Slugs ate the lettuce near Berlin."
+    #: One line out of a whole period is no account of it since b16bfe44cf.
+    assert review_happened.happened(notes, [], "this week") == ""
+    notes.append({"created_at": "2026-12-07T10:00", "content": "Sara raised a risk about the timeline."})
+    assert review_happened.happened(notes, [], "this week") == "This week: Sara raised a risk about the timeline; Slugs ate the lettuce near Berlin."
 
 
 def test_a_tie_for_second_place_names_only_the_first_category():
