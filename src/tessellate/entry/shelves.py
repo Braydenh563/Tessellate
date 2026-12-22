@@ -9,7 +9,9 @@ ordinary filer has examples and files new notes itself.
 
 Four passes, each explained on the note it places:
 
-1. a category the notebook already has, when the filer's words point to it;
+1. a category the note's space already has, when the note shares words with
+   that category's own notes (not `lexical_filing.decide`: seconds per
+   thousand notes, and its topic reading let a small category take strangers);
 2. a subject from the taxonomy pack (`ai/taxonomy.strong_topics`), grouped under
    a plain name, plus family words;
 3. a two-word phrase three notes share ("booking flow"), for projects the pack
@@ -17,7 +19,7 @@ Four passes, each explained on the note it places:
 4. one telling word shared with notes already grouped, and with no other group.
 
 A note on a sensitive subject is listed but never ticked (WORLD_CLASS 23,
-decision 6).
+decision 6). Applying is one transaction and teaches no correction.
 """
 from __future__ import annotations
 
@@ -57,7 +59,7 @@ _NAMES = {
     "Home": "Home", "Errands": "Errands", "Shopping": "Shopping",
     "Events": "Events", "Entertainment": "Films & TV",
     "Education": "Study", "Learning": "Study",
-    "Design": "Design",
+    "Design": "Design", "Gardening": "Garden",
 }
 _PARENTS = {
     "Health & Wellbeing": "Health & fitness", "Health & Support": "Health & fitness",
@@ -78,14 +80,24 @@ monday tuesday wednesday thursday friday saturday sunday january february march 
 august september october november december
 """.split())
 _WORD = re.compile(r"[A-Za-z][A-Za-z']+")
+#: The pack reads "basil" as cooking; a job done to it says garden.
+_GARDEN_JOB = re.compile(r"\b(?:water|plant|repot|prune|sow|weed|harvest) (?:the|out|up)\b|\b(?:seedlings?|raised beds?|compost)\b", re.I)
+#: "200C" or "gas mark 6" beside one weak cooking word is a recipe.
+_OVEN = re.compile(r"\b\d{3}\s?°?[CF]\b|\bgas mark \d", re.I)
 
 
 def _label(topic: str) -> str:
     return _NAMES.get(topic) or _PARENTS.get(taxonomy.parent_of(topic) or "") or topic
 
 
-def _sensitive(topic: str) -> bool:
-    return topic in taxonomy.sensitive_topics()
+def _needs_tick(text: str) -> bool:
+    """Whether a person should tick this note themselves. A weak health, money
+    or law word is enough ("my doctor says"); family needs a strong reading,
+    or every note naming Mum would wait."""
+    hits = taxonomy.in_context(text, taxonomy.topic_hits(text))
+    sensitive = taxonomy.sensitive_topics()
+    strong = sensitive.intersection(taxonomy.strong_topics(text, hits))
+    return bool(strong or (sensitive - {"Relationships"}).intersection(hits))
 
 
 def _words(text: str) -> set[str]:
@@ -107,16 +119,30 @@ class _Group:
     def __init__(self, name: str) -> None:
         self.name = name
         self.existing = False
-        self.sensitive: set[int] = set()  # note ids left for the person to tick
         self.notes: dict[int, str] = {}  # note id -> why it is here
 
 
-def _unfiled(session) -> list[tuple[Entry, str]]:  # noqa: ANN001
-    entries = tidy._live_entries(session)
+def _categories(session) -> dict[str, dict[str, str]]:  # noqa: ANN001
+    """space -> {casefolded name: name}: a category belongs to one space."""
+    held: dict[str, dict[str, str]] = defaultdict(dict)
+    for name, space in session.execute(select(Category.name, Category.workspace_id)):
+        if name != manager.UNCATEGORISED:
+            held[space][name.casefold()] = name
+    return held
+
+
+def _split(session) -> tuple[list, list]:  # noqa: ANN001
+    """(unfiled, filed) live notes, newest first: (entry, text) and (entry, category)."""
+    entries = sorted(tidy._live_entries(session), key=lambda e: (e.created_at, e.id), reverse=True)
     names = manager.bulk_category_names(session, entries)
-    pile = [e for e in entries if names.get(e.category_id, manager.UNCATEGORISED) == manager.UNCATEGORISED]
-    pile.sort(key=lambda e: (e.created_at, e.id), reverse=True)
-    return [(e, manager_text.readable_content(e) or "") for e in pile[:MAX_NOTES]]
+    pile, filed = [], []
+    for entry in entries:
+        name = names.get(entry.category_id, manager.UNCATEGORISED)
+        if name == manager.UNCATEGORISED:
+            pile.append(entry)
+        else:
+            filed.append((entry, name))
+    return pile, filed
 
 
 def _group(groups: dict[str, _Group], name: str) -> _Group:
@@ -126,51 +152,99 @@ def _group(groups: dict[str, _Group], name: str) -> _Group:
     return groups[key]
 
 
-#: What a note needs before it is proposed for a category already there.
-_EXISTING_EVIDENCE = 2
+#: Words a note must share with a category's own notes to be proposed for it.
+_SHARED_WORDS = 2
+#: From this many notes, a category's word must be in two of them.
+_SETTLED = 10
+#: A word more notes than this say, and this share of all, tells nothing.
+_COMMON_NOTES, _COMMON_SHARE = 8, 0.05
 
 
-def _existing(session, entry, text: str, held: dict[str, str]):  # noqa: ANN001, ANN202
-    """(category, why, sensitive) from the notes already filed, or None."""
-    if not held:
-        return None
-    decision = lexical_filing.decide(session, text, exclude_entry_id=entry.id)
-    best = decision.filed or (decision.ranked[0] if decision.held and decision.ranked else None)
-    #: Two reasons, not one: a single shared word ("instead", "test") is how a
-    #: freshly made category collects strangers in bulk.
-    if best is None or best.evidence < _EXISTING_EVIDENCE or best.name.casefold() not in held:
-        return None
-    return held[best.name.casefold()], best.why, decision.held
+class _Vocabulary:
+    """Each category's own words, counted once for the whole pile."""
+
+    def __init__(self, filed: list, pile_words: list[set[str]]) -> None:
+        self.said: dict[str, dict[str, Counter]] = defaultdict(lambda: defaultdict(Counter))
+        self.size: Counter = Counter()
+        self.spread: dict[str, Counter] = defaultdict(Counter)  # filed notes saying a word
+        seen: Counter = Counter()
+        for words in pile_words:
+            seen.update(words)
+        for entry, name in filed[: lexical_filing.MAX_EXAMPLES]:
+            words = _words(manager_text.readable_content(entry) or "")
+            self.said[entry.workspace_id][name.casefold()].update(words)
+            self.size[entry.workspace_id, name.casefold()] += 1
+            self.spread[entry.workspace_id].update(words)
+            seen.update(words)
+        total = len(pile_words) + min(len(filed), lexical_filing.MAX_EXAMPLES)
+        limit = max(_COMMON_NOTES, total * _COMMON_SHARE)
+        self.common = {word for word, count in seen.items() if count > limit}
+
+    def shared(self, space: str, key: str, words: set[str]) -> list[str]:
+        """The note's words that are this category's and mostly only its."""
+        own = self.said[space][key]
+        need = 2 if self.size[space, key] >= _SETTLED else 1
+        return sorted(
+            (w for w in words - self.common if own[w] >= need and own[w] * 2 > self.spread[space][w]),
+            key=lambda w: (-own[w], w),
+        )
+
+    def home(self, space: str, words: set[str], held: dict[str, str]):  # noqa: ANN201
+        """(category, why) for the one category a note's words belong to."""
+        found = []
+        for key in self.said.get(space, {}):
+            shared = self.shared(space, key, words)
+            if len(shared) >= _SHARED_WORDS and key in held:
+                found.append((len(shared), sum(self.said[space][key][w] for w in shared), key, shared))
+        found.sort(reverse=True)
+        if not found or (len(found) > 1 and found[0][:2] == found[1][:2]):
+            return None
+        _count, _weight, key, shared = found[0]
+        return held[key], f"Says {_quoted(shared)}, like your {held[key]} notes"
 
 
 def _subject(text: str):  # noqa: ANN202
-    """(name, why, sensitive) from the pack's subjects or a family word, or None."""
+    """(name, topic, why) from the pack's subjects, a garden job or a family word."""
     topics = [t for t in taxonomy.strong_topics(text) if t not in taxonomy.functional_categories()]
-    if topics:
-        topic = topics[0]
+    topic = topics[0] if topics else None
+    if _GARDEN_JOB.search(text) and topic in (None, "Cooking", "Nutrition", "Home", "Gardening"):
+        return "Garden", "Gardening", f"Mentions “{_GARDEN_JOB.search(text).group(0).lower()}”"
+    if topic is None and _OVEN.search(text) and "Cooking" in taxonomy.topic_hits(text):
+        topic = "Cooking"
+    if topic:
         said = taxonomy.topic_hits(text).get(topic) or []
-        why = f"Mentions {_quoted(said)}" if said else f"Reads as {topic.lower()}"
-        return _label(topic), why, _sensitive(topic)
+        return _label(topic), topic, f"Mentions {_quoted(said)}" if said else f"Reads as {topic.lower()}"
     family = _FAMILY.search(text)
     if family:
-        return "Family & friends", f"Mentions “{family.group(0).lower()}”", False
+        return "Family & friends", "Relationships", f"Mentions “{family.group(0).lower()}”"
     return None
 
 
-def _by_subject(session, pile, groups: dict[str, _Group], held: dict[str, str]) -> dict[int, str]:  # noqa: ANN001
+def _own_name(held: dict[str, str], label: str, topic: str) -> str:
+    """The person's category for a subject, under their name for it: "Fitness"
+    takes "Health & fitness" notes, so no twin is proposed beside it."""
+    for wanted in (label, topic, *label.split(" & ")):
+        if wanted.casefold() in held:
+            return held[wanted.casefold()]
+    return label
+
+
+def _by_subject(pile, filed, groups: dict[str, _Group], categories) -> dict[int, str]:  # noqa: ANN001
     """Passes 1 and 2: note id -> group key."""
     placed: dict[int, str] = {}
-    for entry, text in pile:
-        found = _existing(session, entry, text, held) or _subject(text)
+    words = [_words(text) for _entry, text in pile]
+    vocabulary = _Vocabulary(filed, words) if filed else None
+    for (entry, text), said in zip(pile, words):
+        held = categories.get(entry.workspace_id, {})
+        found = vocabulary.home(entry.workspace_id, said, held) if vocabulary else None
         if found is None:
-            continue
-        name, why, sensitive = found
-        #: A category the person already has under that name takes the notes.
-        name = held.get(name.casefold(), name)
+            subject = _subject(text)
+            if subject is None:
+                continue
+            found = _own_name(held, subject[0], subject[1]), subject[2]
+        name, why = found
         group = _group(groups, name)
-        group.existing = name.casefold() in held
-        if sensitive:
-            group.sensitive.add(entry.id)
+        group.existing = group.existing or name.casefold() in held
         group.notes[entry.id] = why
         placed[entry.id] = name.casefold()
     return placed
@@ -230,9 +304,6 @@ def _move(groups: dict[str, _Group], placed: dict[int, str], note_id: int, key: 
     before = placed.get(note_id)
     if before is not None:
         groups[before].notes.pop(note_id, None)
-        if note_id in groups[before].sensitive:
-            groups[before].sensitive.discard(note_id)
-            groups[key].sensitive.add(note_id)
     groups[key].notes[note_id] = why
     placed[note_id] = key
 
@@ -296,78 +367,99 @@ def _join_word(word, ids, groups, placed, openers, titles, common: bool) -> None
 
 def suggest(session) -> dict:  # noqa: ANN001
     """The groups the unfiled notes fall into, largest first. Changes nothing."""
-    pile = _unfiled(session)
-    held = {
-        name.casefold(): name
-        for name in session.scalars(select(Category.name))
-        if name != manager.UNCATEGORISED
-    }
+    unfiled, filed = _split(session)
+    pile = [(e, manager_text.readable_content(e) or "") for e in unfiled[:MAX_NOTES]]
+    categories = _categories(session)
     groups: dict[str, _Group] = {}
-    placed = _by_subject(session, pile, groups, held)
+    placed = _by_subject(pile, filed, groups, categories)
     _by_phrase(pile, groups, placed)
     _by_word(pile, groups, placed)
+    out = _listed(pile, groups, categories)
+    grouped = sum(len(g["notes"]) for g in out)
+    return {"groups": out, "unfiled": len(unfiled), "grouped": grouped, "left": len(unfiled) - grouped}
 
+
+def _listed(pile, groups: dict[str, _Group], categories) -> list[dict]:  # noqa: ANN001
+    """The groups worth showing. One is "existing" only when every one of its
+    notes' spaces has that category."""
     titles = {entry.id: tidy._title(entry) for entry, _text in pile}
+    texts = {entry.id: text for entry, text in pile}
+    spaces = {entry.id: entry.workspace_id for entry, _text in pile}
     order = {entry.id: at for at, (entry, _text) in enumerate(pile)}
+    for key, group in groups.items():
+        group.existing = bool(group.notes) and all(key in categories.get(spaces[i], {}) for i in group.notes)
     kept = [g for g in groups.values() if len(g.notes) >= (1 if g.existing else MIN_GROUP)]
     kept.sort(key=lambda g: (-len(g.notes), g.name.casefold()))
-    out = [
+    return [
         {
             "name": g.name,
             "existing": g.existing,
             "notes": [
-                {"id": i, "title": titles[i], "why": g.notes[i], "sensitive": i in g.sensitive}
+                {"id": i, "title": titles[i], "why": g.notes[i], "sensitive": _needs_tick(texts[i])}
                 for i in sorted(g.notes, key=order.__getitem__)
             ],
         }
         for g in kept[:MAX_GROUPS]
     ]
-    grouped = sum(len(g["notes"]) for g in out)
-    return {"groups": out, "unfiled": len(pile), "grouped": grouped, "left": len(pile) - grouped}
 
 
-def _file_group(session, group: dict, names: dict[str, str], moved: list, made: list) -> None:  # noqa: ANN001
+def _move_note(session, entry: Entry, category_id, detail: str) -> None:  # noqa: ANN001
+    """Set a note's category with a History event. Not `update_entry`: that
+    commits per note and records a correction the filer would learn from."""
+    before = entry.category_id
+    entry.category_id = category_id
+    manager.log_action(
+        session, "filed", "entry", entry.id, detail,
+        payload={"before": {"category_id": before}, "after": {"category_id": category_id}},
+    )
+
+
+def _file_group(session, group: dict, had: set[int], moved: list, made: list) -> None:  # noqa: ANN001
     """One group's still-unfiled notes, filed under its name."""
     name = " ".join(str(group.get("name") or "").split())[:80]
     if not name or name.casefold() == manager.UNCATEGORISED.casefold():
         return
-    name = names.get(name.casefold(), name)
     for note_id in group.get("ids") or []:
         entry = session.get(Entry, note_id)
-        if entry is None or entry.is_deleted or entry.is_private or entry.is_board:
+        if entry is None or entry.is_deleted or entry.is_private or entry.is_board or entry.is_draft:
             continue
-        before = manager.category_name_for(session, entry)
-        if before != manager.UNCATEGORISED:
+        if manager.category_name_for(session, entry) != manager.UNCATEGORISED:
             continue
-        moved.append({"id": entry.id, "category": before, "user_filed": bool(entry.user_filed)})
-        manager.update_entry(session, entry, category_name=name)
-        if name.casefold() not in names:
-            names[name.casefold()] = name
-            made.append(name)
+        #: The note's own space's category of that name.
+        category = manager.get_or_create_category(session, name, workspace_id=manager.entry_space(entry))
+        if category.id not in had and category.id not in made:
+            made.append(category.id)
+        moved.append({
+            "id": entry.id, "from": entry.category_id, "to": category.id, "user_filed": bool(entry.user_filed),
+            "filing_state": entry.filing_state, "filing_proposal": entry.filing_proposal,
+        })
+        #: "done" also stops a filing job still queued for this note.
+        entry.user_filed, entry.filing_state, entry.filing_proposal = True, "done", ""
+        _move_note(session, entry, category.id, f"filed under {category.name}")
 
 
 def apply(session, groups: list[dict]) -> dict:  # noqa: ANN001
     """File each group's notes under its name, making the category when it is
-    new. Only notes still unfiled move. One Tidy run, so one Undo, which also
-    removes the categories this run made if nothing else is in them."""
-    names = {name.casefold(): name for name in session.scalars(select(Category.name))}
+    new. Only notes still unfiled move. One transaction and one Undo, which
+    also removes the categories this run made if nothing else is in them."""
+    had = set(session.scalars(select(Category.id)))
     moved: list[dict] = []
-    made: list[str] = []
+    made: list[int] = []
     with events.acting_as(tidy.ACTOR):
         for group in groups:
-            _file_group(session, group, names, moved, made)
-    if not moved:
-        session.rollback()
-        return {"applied": 0, "made": 0, "undo_id": None, "message": "Nothing to change."}
-    notes = f"{len(moved)} note{'' if len(moved) == 1 else 's'}"
-    message = f"Filed {notes}"
-    if made:
-        message = f"Made {len(made)} categor{'y' if len(made) == 1 else 'ies'} and filed {notes}"
-    row = manager.log_action(
-        session, tidy.LOG_ACTION, tidy.LOG_ENTITY, None, message,
-        payload={"review": "shelves", "count": len(moved), "undo": {"moved": moved, "made": made}, "undone": False},
-    )
-    session.commit()
+            _file_group(session, group, had, moved, made)
+        if not moved:
+            session.rollback()
+            return {"applied": 0, "made": 0, "undo_id": None, "message": "Nothing to change."}
+        notes = f"{len(moved)} note{'' if len(moved) == 1 else 's'}"
+        message = f"Filed {notes}"
+        if made:
+            message = f"Made {len(made)} categor{'y' if len(made) == 1 else 'ies'} and filed {notes}"
+        row = manager.log_action(
+            session, tidy.LOG_ACTION, tidy.LOG_ENTITY, None, message,
+            payload={"review": "shelves", "count": len(moved), "undo": {"shelved": moved, "made": made}, "undone": False},
+        )
+        session.commit()
     tidy.link_facts.forget()
     return {
         "applied": len(moved),
@@ -378,18 +470,25 @@ def apply(session, groups: list[dict]) -> dict:  # noqa: ANN001
     }
 
 
-def undo_made(session, undo: dict) -> int:  # noqa: ANN001
-    """An undo step for `tidy.undo`, run after the notes are moved back: the
-    categories a run made go once empty. Returns 0, as it restores no note."""
-    for name in undo.get("made", []):
-        category = session.scalar(select(Category).where(Category.name == name))
-        if category is None:
+def undo_shelved(session, undo: dict) -> int:  # noqa: ANN001
+    """The undo step for `apply`: a note still where it was put goes back as it
+    was (one moved since stays), then the categories made go if empty."""
+    restored = 0
+    for item in undo.get("shelved", []):
+        entry = session.get(Entry, item["id"])
+        if entry is None or entry.category_id != item["to"]:
             continue
-        in_use = session.scalar(select(Entry.id).where(Entry.category_id == category.id).limit(1))
-        if in_use is None:
-            manager_categories.delete_category(session, category.id)
-    return 0
+        for field in ("user_filed", "filing_state", "filing_proposal"):
+            setattr(entry, field, item[field])
+        _move_note(session, entry, item["from"], "moved back")
+        restored += 1
+    session.commit()
+    for category_id in undo.get("made", []):
+        in_use = session.scalar(select(Entry.id).where(Entry.category_id == category_id).limit(1))
+        if in_use is None and session.get(Category, category_id) is not None:
+            manager_categories.delete_category(session, category_id)
+    return restored
 
 
 #: Registered here, not listed in tidy.py, which this module imports.
-tidy._UNDO_STEPS += (undo_made,)
+tidy._UNDO_STEPS += (undo_shelved,)

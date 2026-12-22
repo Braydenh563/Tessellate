@@ -189,8 +189,8 @@ button.ghost.quiet.tidy-back-link {
   flex: none;
   align-items: center;
   justify-content: center;
-  min-width: var(--control-h);
-  min-height: var(--control-h);
+  min-width: max(var(--control-h), var(--target-min));
+  min-height: max(var(--control-h), var(--target-min));
   margin: 0;
   cursor: pointer;
 }

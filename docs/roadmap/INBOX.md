@@ -35,7 +35,7 @@ with its owner named in the entry.
 
 ## Open items
 
-1924. **A newcomer's notes: two things seen on a phone, not built (w-roam-b-1222, 2026-12-22).**
+1925. **A newcomer's notes: two things seen on a phone, not built (w-roam-b-1222, 2026-12-22).**
     (a) Home, where the app opens, says nothing when most notes have no category; recommendation: one
     fact in the line under the greeting ("22 notes to sort") that opens `openTidySheet("shelves")`,
     within the boot budget. (b) On a phone a note card's chips fold to "+1" and bare glyphs, so "Needs

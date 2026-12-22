@@ -21,7 +21,8 @@
   const picked = (state) =>
     state.groups
       .map((g) => ({ name: g.name.trim(), ids: g.notes.filter((n) => state.ticked.has(n.id)).map((n) => n.id), existing: g.existing }))
-      .filter((g) => g.name && g.ids.length);
+      //: "Uncategorised" is no category: the server would file nothing under it.
+      .filter((g) => g.name && g.name.toLowerCase() !== "uncategorised" && g.ids.length);
 
   async function openShelvesSheet() {
     if (SHELVES.state) return;
@@ -112,6 +113,7 @@
       name.setAttribute("aria-label", `Name for the ${group.name} category`);
       name.addEventListener("input", () => {
         group.name = name.value;
+        name.setAttribute("aria-invalid", String(name.value.trim().toLowerCase() === "uncategorised"));
         shelvesFoot(state);
       });
     }
@@ -155,7 +157,9 @@
       all.checked = on > 0;
       all.indeterminate = on > 0 && on < group.notes.length;
       icon.className = all.indeterminate ? "ph ph-minus" : "ph ph-check";
-      const size = on && on < group.notes.length ? `${on} of ${notesWord(group.notes.length)}` : notesWord(group.notes.length);
+      let size = notesWord(group.notes.length);
+      if (on && on < group.notes.length) size = `${on} of ${size}`;
+      else if (!on) size += group.notes.every((n) => n.sensitive) ? " waiting for your tick" : ", none ticked";
       count.textContent = group.existing ? `${size}, already yours` : size;
       li.classList.toggle("is-off", !on);
       for (const [note, box] of boxes) box.checked = state.ticked.has(note.id);
@@ -198,6 +202,8 @@
     });
     sync();
     li.append(head, peek, notes);
+    //: Nothing ticked because each is sensitive: show them, with why.
+    if (group.notes.every((n) => n.sensitive)) peek.click();
     return li;
   }
 
