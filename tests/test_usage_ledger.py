@@ -8,9 +8,14 @@ leaves every hidden place reachable from the palette.
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
+import subprocess
 from datetime import timedelta
 from pathlib import Path
+
+import pytest
 
 from tessellate.core import clock, deps, usage
 
@@ -116,3 +121,64 @@ def test_the_unused_line_claims_ninety_days_only_for_a_notebook_that_old():
     text = (ROOT / "frontend" / "js" / "usage-ledger.js").read_text(encoding="utf-8")
     assert "summary.since" in text and '"Not used yet"' in text
     assert '"/usage/restore"' in text and 'offerUndo("Clear usage counts"' in text
+
+
+def _source(name: str) -> str:
+    return (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")
+
+
+def _labels(commands: list[dict]) -> list[str]:
+    """Run the real `usageLabels` against a palette of `commands`."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("needs node")
+    script = (
+        "const vm = require('vm'); const fs = require('fs');"
+        f"const commands = {json.dumps(commands)};"
+        "const ctx = { onSurface() {}, lazyScript: async () => {}, document: { querySelector: () => null },"
+        " paletteCommands: () => commands }; ctx.window = ctx; vm.createContext(ctx);"
+        "const nav = fs.readFileSync('frontend/js/navigation-late.js', 'utf8');"
+        "const from = nav.indexOf('function usageFeatureName');"
+        "vm.runInContext(nav.slice(from, nav.indexOf('\\n}\\n', from) + 3), ctx);"
+        "vm.runInContext(fs.readFileSync('frontend/js/usage-ledger.js', 'utf8'), ctx);"
+        "ctx.usageLabels().then((labels) => console.log(JSON.stringify(Object.keys(labels))));"
+    )
+    run = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60, cwd=ROOT)
+    assert run.returncode == 0, run.stderr
+    return json.loads(run.stdout)
+
+
+def test_a_go_to_row_for_a_counted_tab_is_not_a_second_feature():
+    """"Go to Notes" showed as unused while the Notes tab was used daily."""
+    names = _labels(
+        [
+            {"label": "ph:note-pencil Go to Notes", "tab": "notes"},
+            {"label": "ph:file-text Go to Documents", "tab": "documents"},
+            {"label": "ph:magnifying-glass-plus Zoom in"},
+        ]
+    )
+    assert "tab:notes" in names and "cmd:go-to-notes" not in names
+    #: Documents is no counted tab, so its row is the only way it is counted.
+    assert "cmd:go-to-documents" in names and "cmd:zoom-in" in names
+
+
+def test_what_you_use_draws_tiles_that_open_and_chips_not_run_on_lines():
+    """Read as source text: the drawing needs a real browser (measured there)."""
+    ledger = _source("usage-ledger.js")
+    assert "statsCard.tiles(" in ledger and "statsCard.chips(" in ledger
+    assert "closeSettingsModal()" in ledger and "statsCard.openFeature(" in ledger
+    assert '.join(" · ")' not in ledger and '.join(", ")' not in ledger
+    stats = _source("statistics.js")
+    for helper in ("statsCard.tiles = statsTiles", "statsCard.chips = statsChips", "statsCard.openFeature = statsOpenFeature"):
+        assert helper in stats
+    assert "Show all (" in stats and "Show fewer" in stats
+
+
+def test_health_and_hardware_readings_are_tiles():
+    """Read as source text: the drawing needs a real browser (measured there)."""
+    health = _source("settings-health.js")
+    assert health.count("statsCard.tiles(") == 3
+    assert "statsCard.tiles(" in _source("settings-models.js")
+    page = (ROOT / "frontend" / "surfaces" / "settings.html").read_text(encoding="utf-8")
+    for element in ("health-counts", "health-search", "health-latency"):
+        assert f'<div class="setting-control muted stats-wide" id="{element}">' in page

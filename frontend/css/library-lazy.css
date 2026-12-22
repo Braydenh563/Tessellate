@@ -12811,7 +12811,6 @@ body.printing-doc #doc-preview p,
 #wb-outline-tree .wb-outline-text:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
-  cursor: default;
 }
 
 /* No caret, no text selection and, for a row that was clicked, no ring: a click
