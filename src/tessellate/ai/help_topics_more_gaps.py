@@ -403,11 +403,16 @@ GAPS_TOPICS.append(
         "keywords": (
             "adapt to me", "adapting to me", "adapts to you", "learned about me", "what it learned about me",
             "stop learning", "ignore what it learned", "forget what it learned", "reset what it learned",
+            "learned about my writing", "what it learned about your writing", "learned words", "word preferences",
         ),
         "body": (
-            "Settings, Adapt to me lists everything the notebook learned from you, one group each: Suggestion pacing (from accepts, dismisses and More of this or Less of this on a suggestion), Filing corrections "
-            "(notes you moved), Dismissed suggestions, Search lessons (notes you opened after a question), What it "
-            "remembers and Answer style (how you asked it to answer). Every row says why it is there. The menu on a row "
+            "Settings, Adapt to me lists everything the notebook learned from you. First, What it learned about your "
+            "writing: Word suggestions (words you took or typed past) and Answer style (how you asked it to answer). Add "
+            "one, turn one up or down from its menu (suggest more or less often; shorter or longer, friendlier or more "
+            "formal), or Reset all; writing guides and What it remembers are linked there. Then one group each: Suggestion "
+            "pacing (from accepts, dismisses and More of this or Less of this on a suggestion), Filing "
+            "corrections (notes you moved), Dismissed suggestions, Search lessons (notes you opened after a question) "
+            "and What it remembers. Every row says why it is there. The menu on a row "
             "edits it (where the group allows) or removes it; Reset on a group forgets the lot, and each change has an "
             "Undo. The Adapt to me switch at the top stops all learning and makes the app ignore what it learned; it "
             "keeps it, so switching on again brings it back. Private notes never feed any of it."

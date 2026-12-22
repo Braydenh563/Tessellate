@@ -9,7 +9,7 @@ from __future__ import annotations
 from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import adapt, chat_directives, learning
+from tessellate.ai import adapt, adapt_writing, chat_directives, learning
 from tessellate.core.database import UserPreference
 from tessellate.core.database_models_more import AuditLog
 
@@ -170,6 +170,7 @@ def _pref_list(styled: bool):  # noqa: ANN202
     def listed(session: Session) -> list[dict]:
         return [
             {"id": r.id, "text": r.content + ("" if r.active else " (off)"), "why": "You wrote this." if r.source == "you" else "It saved this from a chat and you accepted it."}
+            | (adapt_writing.ways(r.content) if styled else {})
             for r in _prefs(session, styled)
         ]
 
@@ -233,5 +234,45 @@ adapt.register("boosts", "Search lessons", why="Notes you opened after a questio
                remove=lambda s, i: _drop(s, i, _SEARCH_KINDS), reset=lambda s: _reset_rows(s, _SEARCH_KINDS), order=30)
 adapt.register("memory", "What it remembers", why="Facts and preferences you told it.", list=_pref_list(False), edit=_pref_edit(False),
                remove=_pref_remove(False), reset=_pref_reset(False), order=40)
+def _style_rows(session: Session, keys: set[str]) -> list[UserPreference]:
+    return [r for r in _prefs(session, True) if keys & set(chat_directives.targets(str(r.content or "")))]
+
+
+def _style_add(session: Session, key: str):  # noqa: ANN202
+    spec = adapt_writing.spec(key)
+    old = _style_rows(session, {spec.key, *spec.opposite.split()})
+    snaps = [_snap(r) for r in old]
+    for row in old:
+        session.delete(row)
+    new = UserPreference(content=spec.keep, source="you")
+    session.add(new)
+    session.flush()
+    new_id = new.id
+
+    def undo(session: Session) -> None:
+        back = session.get(UserPreference, new_id)
+        if back is not None:
+            session.delete(back)
+            session.flush()
+        _put_back(UserPreference, snaps)(session)
+
+    return undo
+
+
+def _style_adjust(session: Session, row_id: str, step: int):  # noqa: ANN202
+    row = _pref_row(session, row_id, True)
+    key = adapt_writing.next_key(row.content, step)
+    old = row.content
+    row.content = adapt_writing.spec(key).keep
+
+    def undo(session: Session) -> None:
+        back = session.get(UserPreference, int(row_id))
+        if back is not None:
+            back.content = old
+
+    return undo
+
+
 adapt.register("style", "Answer style", why="How you asked it to answer.", list=_pref_list(True), edit=_pref_edit(True),
-               remove=_pref_remove(True), reset=_pref_reset(True), order=50)
+               remove=_pref_remove(True), reset=_pref_reset(True), order=2, group="writing",
+               add=_style_add, adjust=_style_adjust, choices=adapt_writing.CHOICES)
