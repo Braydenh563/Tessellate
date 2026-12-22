@@ -278,7 +278,7 @@ GAPS_TOPICS.append({
         "in Chat the same items are among the sources. The answer reads them too, with a model or without: it names each by its kind "
         "(your document, your board, your recording) and its numbered mark opens it; a board or mind map with nothing on it yet is named as empty. "
         "A reminder, goal, document, board, file, picture, recording, bookmark or contact the answer names is a link to it. "
-        "A reminder's card says when it is due and has Done and Tomorrow."
+        "A reminder's card says when it is due and has Done and Tomorrow, in Matching records and in Chat's Sources."
     ),
     "badge": {"label": "Chat", "tab": "chat"},
 })

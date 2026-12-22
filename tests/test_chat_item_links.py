@@ -4,13 +4,18 @@ card or hyperlink to go to the reminder or do anything")."""
 
 from __future__ import annotations
 
+import json
+import subprocess
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
 
 import tests._seed_r9_1109 as sd
 from tessellate.api import chat_named_links
 from tessellate.core.database import Bookmark, Document, Goal, Reminder
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture()
@@ -117,3 +122,29 @@ def test_an_item_linked_in_an_answer_that_missed_is_still_listed(client, session
     said = _final(result)
     assert f"](#/library/board/{board.id})" in said, said
     assert board.id in {ident for _, ident in _listed(result)}, (_listed(result), said)
+
+
+def test_a_reminders_source_card_in_chat_is_asks_record_card():
+    """L-chat-2426: the card with the due time, Done and Tomorrow is built once
+    (`clickableResult`), and Chat's Sources panel draws that one."""
+    kit = (ROOT / "frontend" / "js" / "answer-kit.js").read_text(encoding="utf-8")
+    start = kit.index("  function chatSourcesFrom(")
+    body = kit[start : kit.index("\n  }\n", start) + 4]
+    script = (
+        "const Kit = { citeKey: (k, i) => `${k}:${i}`, isItemRow: (e) => !!e.kind, openRecordItem() {} };\n"
+        "const TOUCHED_KINDS = {}; const chatToolSources = () => {}; const sourcesByFirstMention = (s) => s;\n"
+        + body
+        + "\nconst rows = [{kind: 'reminder', id: 2, title: 'Ring the plumber', content: '', state: 'open', category: 'Reminder'},"
+        " {kind: 'goal', id: 1, title: 'Finish the report', content: '', category: 'Goal'}];\n"
+        "const out = chatSourcesFrom({ meta: { raw_results: rows } });\n"
+        "process.stdout.write(JSON.stringify(out.map((s) => [s.kind, s.record ? s.record.state : null])));"
+    )
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30)
+    assert json.loads(done.stdout) == [["reminder", "open"], ["goal", None]]
+    panel = kit[kit.index("  function chatSourcesPanel(") :]
+    assert "clickableResult.amongSources(grid, sources, numbering, row);" in panel
+    cite = (ROOT / "frontend" / "js" / "answer-cite.js").read_text(encoding="utf-8")
+    card = cite[cite.index("  clickableResult.amongSources = ") :][:900]
+    #: The same builder and the same dressing as the Matching records card: no second one.
+    assert "clickableResult(record)" in card and "replyRecordCards(list, [record]" in card
+    assert "reminderDueText" not in card and "snoozeReminderTo" not in card

@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10411, frontend ids 3118, CSS sections 559, backend routes 890, backend modules 16450, test files 5006, tests 32911, plan headings 683, app scripts 44, boot scripts 59, script files 675.
+Counts: frontend functions 10410, frontend ids 3118, CSS sections 559, backend routes 890, backend modules 16450, test files 5006, tests 32912, plan headings 683, app scripts 44, boot scripts 59, script files 675.
 
-## Frontend functions (10411)
+## Frontend functions (10410)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1619,32 +1619,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addInlineCitations` | frontend/js/answer-cite.js:255 |
+| `addInlineCitations` | frontend/js/answer-cite.js:272 |
 | `askOpenContext` | frontend/js/answer-cite.js:5 |
-| `citationInsertionPoint` | frontend/js/answer-cite.js:225 |
-| `citationKey` | frontend/js/answer-cite.js:183 |
-| `citationMarker` | frontend/js/answer-cite.js:357 |
-| `citationName` | frontend/js/answer-cite.js:339 |
-| `citationNumbers` | frontend/js/answer-cite.js:165 |
-| `citationTextIndex` | frontend/js/answer-cite.js:197 |
-| `citeKey` | frontend/js/answer-cite.js:160 |
-| `citedAddress` | frontend/js/answer-cite.js:351 |
-| `clearCitedPassage` | frontend/js/answer-cite.js:501 |
+| `citationInsertionPoint` | frontend/js/answer-cite.js:242 |
+| `citationKey` | frontend/js/answer-cite.js:200 |
+| `citationMarker` | frontend/js/answer-cite.js:374 |
+| `citationName` | frontend/js/answer-cite.js:356 |
+| `citationNumbers` | frontend/js/answer-cite.js:182 |
+| `citationTextIndex` | frontend/js/answer-cite.js:214 |
+| `citeKey` | frontend/js/answer-cite.js:177 |
+| `citedAddress` | frontend/js/answer-cite.js:368 |
+| `clearCitedPassage` | frontend/js/answer-cite.js:518 |
 | `clickableResult` | frontend/js/answer-cite.js:104 |
-| `collapseCitationRuns` | frontend/js/answer-cite.js:313 |
-| `groundingThumbs` | frontend/js/answer-cite.js:603 |
+| `collapseCitationRuns` | frontend/js/answer-cite.js:330 |
+| `groundingThumbs` | frontend/js/answer-cite.js:620 |
 | `isItemRow` | frontend/js/answer-cite.js:44 |
 | `itemResult` | frontend/js/answer-cite.js:67 |
 | `kindChip` | frontend/js/answer-cite.js:54 |
-| `notePictures` | frontend/js/answer-cite.js:591 |
-| `numberMatchingRecords` | frontend/js/answer-cite.js:518 |
+| `notePictures` | frontend/js/answer-cite.js:608 |
+| `numberMatchingRecords` | frontend/js/answer-cite.js:535 |
 | `openRecordItem` | frontend/js/answer-cite.js:49 |
 | `openable` | frontend/js/answer-cite.js:126 |
 | `placeResultBadge` | frontend/js/answer-cite.js:36 |
 | `reminderFacts` | frontend/js/answer-cite.js:85 |
-| `renderAnswerSupport` | frontend/js/answer-cite.js:565 |
-| `scheduleCitationPeek` | frontend/js/answer-cite.js:455 |
-| `showCitedPassage` | frontend/js/answer-cite.js:470 |
+| `renderAnswerSupport` | frontend/js/answer-cite.js:582 |
+| `scheduleCitationPeek` | frontend/js/answer-cite.js:472 |
+| `showCitedPassage` | frontend/js/answer-cite.js:487 |
 
 ### frontend/js/answer-foot.js (6)
 
@@ -1683,15 +1683,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `addAssistantBubble` | frontend/js/answer-kit.js:868 |
-| `agentRunStep` | frontend/js/answer-kit.js:1575 |
-| `agentRunTitle` | frontend/js/answer-kit.js:1553 |
-| `agentRunTool` | frontend/js/answer-kit.js:1607 |
-| `applyPendingChatTitle` | frontend/js/answer-kit.js:1527 |
-| `applyPlanMode` | frontend/js/answer-kit.js:1545 |
-| `askKey` | frontend/js/answer-kit.js:1429 |
-| `askableQuotes` | frontend/js/answer-kit.js:1430 |
+| `agentRunStep` | frontend/js/answer-kit.js:1576 |
+| `agentRunTitle` | frontend/js/answer-kit.js:1554 |
+| `agentRunTool` | frontend/js/answer-kit.js:1608 |
+| `applyPendingChatTitle` | frontend/js/answer-kit.js:1528 |
+| `applyPlanMode` | frontend/js/answer-kit.js:1546 |
+| `askKey` | frontend/js/answer-kit.js:1430 |
+| `askableQuotes` | frontend/js/answer-kit.js:1431 |
 | `assistantLabel` | frontend/js/answer-kit.js:395 |
-| `buildFollowupStrip` | frontend/js/answer-kit.js:1417 |
+| `buildFollowupStrip` | frontend/js/answer-kit.js:1418 |
 | `chatHistoryToSend` | frontend/js/answer-kit.js:349 |
 | `chatKeptPagesRow` | frontend/js/answer-kit.js:1101 |
 | `chatMessageActions` | frontend/js/answer-kit.js:400 |
@@ -1700,34 +1700,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatSourcesFrom` | frontend/js/answer-kit.js:930 |
 | `chatSourcesPanel` | frontend/js/answer-kit.js:1162 |
 | `chatToolSources` | frontend/js/answer-kit.js:1041 |
-| `chatTurnObjects` | frontend/js/answer-kit.js:1359 |
-| `followupChain` | frontend/js/answer-kit.js:1462 |
-| `followupParent` | frontend/js/answer-kit.js:1456 |
-| `followupStrip` | frontend/js/answer-kit.js:1405 |
-| `isStreamingConversation` | frontend/js/answer-kit.js:1479 |
+| `chatTurnObjects` | frontend/js/answer-kit.js:1360 |
+| `followupChain` | frontend/js/answer-kit.js:1463 |
+| `followupParent` | frontend/js/answer-kit.js:1457 |
+| `followupStrip` | frontend/js/answer-kit.js:1406 |
+| `isStreamingConversation` | frontend/js/answer-kit.js:1480 |
 | `livingInterval` | frontend/js/answer-kit.js:673 |
 | `messageMetaLine` | frontend/js/answer-kit.js:495 |
 | `metaItem` | frontend/js/answer-kit.js:460 |
-| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1509 |
+| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1510 |
 | `paintNamedHead` | frontend/js/answer-kit.js:848 |
 | `paintPersonaAvatar` | frontend/js/answer-kit.js:836 |
 | `progressFadeIn` | frontend/js/answer-kit.js:697 |
 | `progressLine` | frontend/js/answer-kit.js:705 |
-| `reattachStreamingTurn` | frontend/js/answer-kit.js:1490 |
-| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1383 |
-| `renderFollowups` | frontend/js/answer-kit.js:1368 |
+| `reattachStreamingTurn` | frontend/js/answer-kit.js:1491 |
+| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1384 |
+| `renderFollowups` | frontend/js/answer-kit.js:1369 |
 | `restoreChatPosition` | frontend/js/answer-kit.js:792 |
 | `rewriteAnswerWith` | frontend/js/answer-kit.js:654 |
 | `savedPersona` | frontend/js/answer-kit.js:832 |
 | `sourceLines` | frontend/js/answer-kit.js:917 |
 | `sourcesByFirstMention` | frontend/js/answer-kit.js:1074 |
 | `sourcesFoundBy` | frontend/js/answer-kit.js:1149 |
-| `startPlannedRun` | frontend/js/answer-kit.js:1504 |
+| `startPlannedRun` | frontend/js/answer-kit.js:1505 |
 | `streamChat` | frontend/js/answer-kit.js:36 |
 | `streamChatEvents` | frontend/js/answer-kit.js:80 |
 | `toolPhaseVerb` | frontend/js/answer-kit.js:687 |
 | `userMarkEl` | frontend/js/answer-kit.js:819 |
-| `verificationRow` | frontend/js/answer-kit.js:1565 |
+| `verificationRow` | frontend/js/answer-kit.js:1566 |
 | `webPageContextBlock` | frontend/js/answer-kit.js:662 |
 
 ### frontend/js/answer-tools.js (14)
@@ -2827,36 +2827,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `evidenceSpan` | frontend/js/capture-ask-late.js:16 |
 
-### frontend/js/capture-ask-more.js (26)
+### frontend/js/capture-ask-more.js (25)
 
 | Name | File:line |
 |---|---|
-| `clearAskAnswerFoot` | frontend/js/capture-ask-more.js:489 |
+| `clearAskAnswerFoot` | frontend/js/capture-ask-more.js:474 |
 | `clearCaptureTagSuggestions` | frontend/js/capture-ask-more.js:183 |
-| `copyAnswer` | frontend/js/capture-ask-more.js:533 |
+| `copyAnswer` | frontend/js/capture-ask-more.js:518 |
 | `createDocumentNamed` | frontend/js/capture-ask-more.js:19 |
-| `evidenceSwitchReset` | frontend/js/capture-ask-more.js:473 |
-| `flashCategory` | frontend/js/capture-ask-more.js:461 |
+| `evidenceSwitchReset` | frontend/js/capture-ask-more.js:458 |
+| `flashCategory` | frontend/js/capture-ask-more.js:446 |
 | `flashEntry` | frontend/js/capture-ask-more.js:284 |
-| `flashReminder` | frontend/js/capture-ask-more.js:399 |
+| `flashReminder` | frontend/js/capture-ask-more.js:384 |
 | `focusCaptureBox` | frontend/js/capture-ask-more.js:153 |
-| `loadAskHistoryBadge` | frontend/js/capture-ask-more.js:555 |
+| `loadAskHistoryBadge` | frontend/js/capture-ask-more.js:540 |
 | `loadCaptureDocuments` | frontend/js/capture-ask-more.js:7 |
-| `loadSuggestions` | frontend/js/capture-ask-more.js:537 |
-| `newChat` | frontend/js/capture-ask-more.js:512 |
+| `loadSuggestions` | frontend/js/capture-ask-more.js:522 |
+| `newChat` | frontend/js/capture-ask-more.js:497 |
 | `noteTemplateForUse` | frontend/js/capture-ask-more.js:115 |
 | `openDocumentFromNote` | frontend/js/capture-ask-more.js:138 |
-| `openNoteAtPassage` | frontend/js/capture-ask-more.js:394 |
+| `openNoteAtPassage` | frontend/js/capture-ask-more.js:379 |
 | `renderCaptureDocumentAdder` | frontend/js/capture-ask-more.js:78 |
 | `renderCaptureDocuments` | frontend/js/capture-ask-more.js:39 |
 | `renderCaptureTagSuggestions` | frontend/js/capture-ask-more.js:194 |
 | `resetCaptureForm` | frontend/js/capture-ask-more.js:160 |
 | `resolveNotePage` | frontend/js/capture-ask-more.js:276 |
-| `resolveNotePage` | frontend/js/capture-ask-more.js:379 |
-| `retryAnswer` | frontend/js/capture-ask-more.js:529 |
+| `retryAnswer` | frontend/js/capture-ask-more.js:514 |
 | `scheduleCaptureTagSuggestions` | frontend/js/capture-ask-more.js:220 |
 | `scrollEditingEntryIntoView` | frontend/js/capture-ask-more.js:245 |
-| `stopAnswer` | frontend/js/capture-ask-more.js:508 |
+| `stopAnswer` | frontend/js/capture-ask-more.js:493 |
 
 ### frontend/js/capture-card-more.js (13)
 
@@ -40632,7 +40631,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32911)
+## Tests (32912)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41259,7 +41258,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_history_done_act_1206.py | 3 |
 | tests/test_chat_image_private_680.py | 2 |
 | tests/test_chat_intent.py | 13 |
-| tests/test_chat_item_links.py | 7 |
+| tests/test_chat_item_links.py | 8 |
 | tests/test_chat_leaves_edit_time_w30_1110.py | 3 |
 | tests/test_chat_limits_labels_l116.py | 2 |
 | tests/test_chat_live_citations.py | 2 |
@@ -46051,12 +46050,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:110 |
+| Needs hardware | docs/roadmap/LEDGER.md:109 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:103 |
+| Owner calls | docs/roadmap/LEDGER.md:102 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -46239,7 +46238,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:329 |
+| Plan session briefs | docs/roadmap/LEDGER.md:328 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -46297,27 +46296,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:345 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:429 |
-| documents | docs/roadmap/LEDGER.md:72 |
-| documents | docs/roadmap/LEDGER.md:79 |
-| documents | docs/roadmap/LEDGER.md:369 |
-| general | docs/roadmap/LEDGER.md:91 |
+| chat | docs/roadmap/LEDGER.md:344 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:428 |
+| documents | docs/roadmap/LEDGER.md:71 |
+| documents | docs/roadmap/LEDGER.md:78 |
+| documents | docs/roadmap/LEDGER.md:368 |
+| general | docs/roadmap/LEDGER.md:90 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:333 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:441 |
+| graph | docs/roadmap/LEDGER.md:332 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:440 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
-| mindmap | docs/roadmap/LEDGER.md:75 |
-| mindmap | docs/roadmap/LEDGER.md:81 |
-| mindmap | docs/roadmap/LEDGER.md:381 |
-| timeline | docs/roadmap/LEDGER.md:85 |
-| timeline | docs/roadmap/LEDGER.md:405 |
-| ui-modernisation | docs/roadmap/LEDGER.md:83 |
-| ui-modernisation | docs/roadmap/LEDGER.md:393 |
-| whiteboard | docs/roadmap/LEDGER.md:69 |
-| whiteboard | docs/roadmap/LEDGER.md:357 |
-| world-class | docs/roadmap/LEDGER.md:87 |
-| world-class | docs/roadmap/LEDGER.md:417 |
+| mindmap | docs/roadmap/LEDGER.md:74 |
+| mindmap | docs/roadmap/LEDGER.md:80 |
+| mindmap | docs/roadmap/LEDGER.md:380 |
+| timeline | docs/roadmap/LEDGER.md:84 |
+| timeline | docs/roadmap/LEDGER.md:404 |
+| ui-modernisation | docs/roadmap/LEDGER.md:82 |
+| ui-modernisation | docs/roadmap/LEDGER.md:392 |
+| whiteboard | docs/roadmap/LEDGER.md:68 |
+| whiteboard | docs/roadmap/LEDGER.md:356 |
+| world-class | docs/roadmap/LEDGER.md:86 |
+| world-class | docs/roadmap/LEDGER.md:416 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

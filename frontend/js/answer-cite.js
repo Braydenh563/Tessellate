@@ -136,6 +136,23 @@
     return li;
   }
 
+  //: **A reminder among a chat answer's sources is this same record card** (L-chat-2426): its due time, Done and
+  //: Tomorrow come from `clickableResult`, and it wears its source number as Ask's cards do. `row`: the popup
+  //: agent's one-line rows, which stay rows.
+  clickableResult.amongSources = function (grid, sources, numbering, row) {
+    for (const [index, source] of row ? [] : sources.entries()) {
+      const record = source.record;
+      if (!record || !record.state) continue;
+      const list = Object.assign(document.createElement("ul"), { className: "entry-list records-cards" });
+      const li = clickableResult(record);
+      li.classList.add("is-numbered");
+      li.prepend(Object.assign(document.createElement("span"), { className: "chat-source-index record-index", textContent: String(numbering.indexOf(source) + 1) }));
+      list.append(li);
+      ensureModule("replyKit").then(() => replyRecordCards(list, [record], {}, false)).catch(() => {});
+      grid.children[index].replaceWith(list);
+    }
+  };
+
   // Which retrieved note backs which sentence of an answer (ROADMAP item 36,
   // INBOX 81): `ground_answer_sentences` (ai/grounding.py) gives {sentence,
   // note_id} pairs, shown as numbered markers in the prose, chips under it,

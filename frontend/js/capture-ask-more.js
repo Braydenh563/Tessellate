@@ -369,21 +369,6 @@ async function flashEntry(id, { terms = [] } = {}) {
   });
 }
 
-//: Out of notes-list-view.js (the boot gzip cap): `flashEntry` here is its one caller.
-// Which page (1-based) a note lands on in the Notes list's *current*
-// filter/sort: the arithmetic half of BACKLOG §77 item 2. "All notes" (no
-// pagination) always answers page 1, since there is only one. Returns null
-// for a note the current filters would hide entirely (a category filter
-// excluding it, say): a page number for a note that isn't in the list
-// would be a lie, not an answer.
-function resolveNotePage(id) {
-  if (notesPageSize === "all") return 1;
-  const order = orderedNotesForCurrentView();
-  const index = order.findIndex(([entry]) => entry.id === id);
-  if (index === -1) return null;
-  return Math.floor(index / Number(notesPageSize)) + 1;
-}
-
 // ROADMAP.md Tier 2 §13: changeRow's View button only ever reached notes and
 // documents: reminders and categories had no navigation target at all, on
 // top of having no backend id/name resolver. Same shape as flashEntry above.
