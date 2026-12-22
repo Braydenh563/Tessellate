@@ -132,3 +132,29 @@ def test_submit_of_an_ask_form_hands_the_words_back(client):
 
 def test_submit_needs_a_parked_form(client):
     assert client.post("/chat/form/submit", json={"consent_id": "nothing", "values": {}}).status_code == 409
+
+
+def _asked(client, question):
+    import json
+
+    lines = client.post("/chat/stream", json={"question": question}).text.splitlines()
+    return [e for e in map(json.loads, filter(None, lines)) if e.get("form")]
+
+
+def test_plan_my_week_offers_a_day_per_open_task(client):
+    client.post("/entries", json={"content": "# Jobs\n\n- [ ] Fix the gate\n- [ ] Order paint"})
+    (card,) = _asked(client, "Plan my week")
+    assert card["form"]["kind"] == "plan_week" and card["consent_id"]
+    assert [f["group"] for f in card["form"]["fields"] if f["type"] == "time"] == ["Fix the gate", "Order paint"]
+
+
+def test_a_due_answer_offers_done_or_snooze(client):
+    from tessellate.core.database import Reminder
+    from tessellate.core.deps import get_session
+
+    session = next(get_session())
+    session.add(Reminder(text="Pay rent", due_at=datetime(2020, 1, 1, 9, 0)))
+    session.commit()
+    (card,) = _asked(client, "What is overdue?")
+    assert card["form"]["kind"] == "due"
+    assert [f["label"] for f in card["form"]["fields"]] == ["Pay rent"]

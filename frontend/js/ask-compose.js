@@ -207,6 +207,8 @@
     }
     const restored = typeof event.state === "string";
     if (event.state === "cancelled" || event.state === "undone") return void holder.appendChild(toolChip(`ph:${event.state === "undone" ? "check" : "x"} ${event.notice}`));
+    //: A form still to be filled in is its own card (ask-form.js); once sent it is an act card like any other.
+    if (event.form && event.state !== "done") return void lazyScript("/js/ask-form.js").then((ok) => ok && renderFormCard(holder, event));
     const card = document.createElement("div");
     card.className = "tool-confirm";
     const lock = (row, on) => row?.querySelectorAll("button").forEach((button) => (button.disabled = on)); // a second press posted again: 409 (L-chat-2225)
@@ -273,7 +275,7 @@
     //: A typed yes ran the step on the server; the page applies the theme it named, once (a restored card already did).
     if (event.done && !restored) applyThemeSteps(event.steps, event);
     if (event.done && !restored) chatOpenActTarget(event.open); // a typed yes made it; a reopened chat does not
-    if (event.done || event.state === "done") done(event.summary || event.label, event.undo, event.steps, Boolean(event.done), restored);
+    if (event.done || event.state === "done") done(event.summary || event.label, event.undo, event.steps, Boolean(event.done), restored && !event.fresh);
     else {
       const notice = document.createElement("p");
       notice.className = "muted";

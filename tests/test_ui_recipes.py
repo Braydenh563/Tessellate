@@ -9819,3 +9819,11 @@ def test_a_checklist_is_one_component_on_goals_and_tasks_l2782():
     assert ".list-add-open {" in css and ".list-add-form input:focus {" in css
     assert ".goal-add" not in css and ".task-add" not in css
     assert "list-add" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_a_form_in_an_answer_is_the_form_card():
+    """L-chat-2239: a chat form is drawn from a spec with `.field`, as text, and only ever by ask-form.js."""
+    js = (ROOT / "frontend" / "js" / "ask-form.js").read_text(encoding="utf-8")
+    assert 'className = "field"' in js and "tool-confirm chat-form" in js
+    assert "innerHTML" not in js and "insertAdjacentHTML" not in js
+    assert 'lazyScript("/js/ask-form.js")' in (ROOT / "frontend" / "js" / "ask-compose.js").read_text(encoding="utf-8")

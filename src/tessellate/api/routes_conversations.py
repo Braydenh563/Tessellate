@@ -22,7 +22,7 @@ from tessellate.core.database import Conversation, like_escape, utcnow
 from tessellate.repo import conversations as conversations_repo
 from tessellate.repo import uploads as uploads_repo
 from tessellate.core.deps import get_session
-from tessellate.ai import consent_store
+from tessellate.ai import consent_store, forms
 from tessellate.api.schemas import TurnFrame
 from tessellate.ai.grounding import composed_support, support as grounding_support
 from tessellate.entry.manager import log_action
@@ -314,6 +314,11 @@ def _saved_act_extras(kind: str, act: dict, card: dict) -> None:
             card[key] = [step for step in act[key] if isinstance(step, dict)]
     if act.get("done") is True:
         card["done"] = True
+    if act.get("form") is not None:
+        try:
+            card["form"] = forms.check(act["form"])
+        except forms.Refused:
+            card.pop("consent_id", None)  # reads as expired, nothing to press
 
 
 def _saved_acts(acts: list[dict]) -> list[dict]:

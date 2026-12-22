@@ -79,7 +79,7 @@ def submit_form(body: FormSubmitBody, session: Session = Depends(get_session)) -
     if done["ok"]:
         consent_store.remember(body.consent_id, done)
         consent_store.note_latest(held["label"], done["undo"])
-    return {"ok": done["ok"], "summary": done["summary"], "undo": done["undo"], "reply": "", "made": frame_refs.made(steps, done["undo"]) if done["ok"] else {}}
+    return {"ok": done["ok"], "summary": done["summary"], "undo": done["undo"], "steps": steps, "reply": "", "made": frame_refs.made(steps, done["undo"]) if done["ok"] else {}}
 
 
 @router.post("", response_model=ChatResponse)

@@ -18,7 +18,7 @@ import re
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
-from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, composer_plan_kinds as plan_kinds, question_noise, realise, recognise, study
+from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, composer_plan_kinds as plan_kinds, forms, question_noise, realise, recognise, study
 from tessellate.ai import open_work, recognise_questions, recognise_windows
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
@@ -135,6 +135,7 @@ class Event:
     #: The note's one name for display (`composer_frame.name_of`): the link's words. `title` stays the
     #: note's first line, which the matching below compares.
     shown: str = ""
+    row: tuple[int, datetime] | None = None  # a reminder's id and due time, for Done and Snooze (L-chat-2239)
 
     def line(self, overdue: bool = False) -> str:
         tail = ""
@@ -285,7 +286,7 @@ def _reminder_events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], lis
         seen.add(key)
         at = clock_words.clock_time(due)
         src = next((n for n in ctx.notes if n.get("id") == r.get("entry_id")), None)  #: its note is its link and citation (owner 2026-12-21)
-        ev = Event(due.date(), str(r.get("text") or "").strip(), "reminder", r.get("entry_id"), study.title_of(str(src.get("content") or "")) if src else "", at, str(r.get("priority") or ""), shown=composer_frame.name_of(src) if src else "")
+        ev = Event(due.date(), str(r.get("text") or "").strip(), "reminder", r.get("entry_id"), study.title_of(str(src.get("content") or "")) if src else "", at, str(r.get("priority") or ""), shown=composer_frame.name_of(src) if src else "", row=(r["id"], due) if r.get("id") else None)
         if due.date() < ctx.now.date():
             overdue.append(ev)
         elif start <= due.date() <= end:
@@ -563,7 +564,7 @@ def _due_listing(ctx: Ctx, win: tuple[date, date, str], span: str, items: tuple[
         lines += ["", "**Overdue**"] + realise.capped([e.line(overdue=True) for e in overdue], 5)
     if (end - start).days >= 3:
         lines += _next_reminder(ctx, end, found)
-    return Reply("\n".join(lines), asks=[*due_lines.item_chips(found, today, MAX_ITEMS), *(["Plan my week"] if (end - start).days >= 3 else [])], cites=due_lines.cites(found))
+    return Reply("\n".join(lines), asks=[*due_lines.item_chips(found, today, MAX_ITEMS), *(["Plan my week"] if (end - start).days >= 3 else [])], cites=due_lines.cites(found), form=_due_form(found + overdue))
 
 
 #: What goes on from "Nothing is overdue." or an empty reminders count (F5).
@@ -580,7 +581,7 @@ def _overdue(ctx: Ctx) -> Reply:
     lines += [e.line(overdue=True) for e in late[:MAX_ITEMS]]
     if n > MAX_ITEMS:
         lines += ["", f"And {n - MAX_ITEMS} more."]
-    return Reply("\n".join(lines))
+    return Reply("\n".join(lines), form=_due_form(late))
 
 
 def _nothing_on(start: date, end: date, said: str, span: str) -> str:
@@ -697,7 +698,21 @@ def _plan(ctx: Ctx, win: tuple[date, date, str]) -> Reply:
         lines += _task_lines(tasks, days, load)
     elif not found and not overdue:
         lines += ["", "No open tasks either. A clear stretch."]
-    return Reply("\n".join(lines), asks=["What's due next week"] if said == "this week" else [])
+    return Reply("\n".join(lines), asks=["What's due next week"] if said == "this week" else [], form=_plan_form(tasks, [d for d in days if d >= today], load, span))
+
+
+def _plan_form(tasks: list, days: list[date], load: dict, span: str) -> dict | None:
+    """A day picker per undated open task, the free weekdays listed first."""
+    open_ = [(task, note.get("id")) for task, note, elsewhere in tasks if not elsewhere]
+    if not open_ or not days:
+        return None
+    return forms.plan_week(open_, sorted(days, key=lambda d: (load[d] > 0, d.weekday() >= 5, d)), span)
+
+
+def _due_form(found: list[Event]) -> dict | None:
+    """Done or snooze for the reminders a due answer lists."""
+    rows = [(e.text, *e.row) for e in found if e.row]
+    return forms.due(rows) if rows else None
 
 
 def _event_counting_down_to(found: list[Event], wanted: set, today: date) -> Event | None:
