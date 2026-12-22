@@ -21,7 +21,7 @@ import re
 from dataclasses import replace
 from datetime import date
 
-from tessellate.ai import composer_cards, composer_frame, composer_digest_sentences, composer_rank, factgraph, filed_name, realise, recognise, study
+from tessellate.ai import composer_cards, composer_day_said, composer_frame, composer_rank, factgraph, filed_name, realise, recognise, study
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import composer_quiz_set as quiz_set
 from tessellate.ai.composer_decks import (
@@ -151,11 +151,11 @@ def _dated(parts: list, note: dict, today: date | None) -> list:
     written = factgraph._anchor(note)  # noqa: SLF001
     if written is None:
         return parts
-    token = composer_digest_sentences._TODAY.set(today or written)  # noqa: SLF001
+    token = composer_day_said._TODAY.set(today or written)  # noqa: SLF001
     try:
-        return [(title, [composer_digest_sentences._pin(said, written) for said in sents]) for title, sents in parts]  # noqa: SLF001
+        return [(title, [composer_day_said._pin(said, written) for said in sents]) for title, sents in parts]  # noqa: SLF001
     finally:
-        composer_digest_sentences._TODAY.reset(token)  # noqa: SLF001
+        composer_day_said._TODAY.reset(token)  # noqa: SLF001
 
 
 def _summary_text(ctx: Ctx, notes: list[dict], parts: list, level: int) -> str:

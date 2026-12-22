@@ -54,7 +54,7 @@ from tessellate.ai.composer_digest_gist import (  # noqa: F401  (re-exported: ca
     _CLAUSE_HEAD,
     _Split,
     _gists,
-    says_more_than_its_subject,
+    of_the_subject,
     _own_subject,
     _split_label,
 )
@@ -316,14 +316,6 @@ def _with_picture(out: list[Fact], picture: Fact | None) -> list[Fact]:
     return [*out[:at], picture, *out[at:]]
 
 
-def _of_the_subject(held: list[Fact], subject: set[str]) -> list[Fact]:
-    """The facts that mention the subject; the others where those say no more than its name, or there are none."""
-    said = [f for f in held if any(composer._holds(st, set(f.sentence.words)) for st in subject)]
-    if not said or says_more_than_its_subject(said):
-        return said or held
-    return [f for f in held if f not in said] or held
-
-
 def _subject_facts(members: list[composer.NoteView], names: set[str], subject: set[str], kind: str = "overview", asked: str | None = None) -> list[Fact]:
     """The members' facts. A note the subject is only mentioned in (not its
     title, its category or its tags) gives the sentences that mention it, not
@@ -336,7 +328,7 @@ def _subject_facts(members: list[composer.NoteView], names: set[str], subject: s
         held = _facts(v, names, subject)
         about = v.title_words | v.filed_words | {composer._stem(str(t).lower()) for t in v.note.get("tags") or []}
         if narrow and subject and held and not any(composer._holds(st, about) for st in subject):
-            held = _of_the_subject(held, subject)
+            held = of_the_subject(held, subject)
         out += asked_part(_one_item(held, about, subject, kind), about, subject, asked)
     return out
 
@@ -875,31 +867,6 @@ def _section_line(label: str, view, bodies: list[str], today: date | None, same:
     return line[0].upper() + line[1:]
 
 
-def _opened(label: str, opening: str, clauses: list[str], bodies: list[str]) -> str:
-    """The line of a title-less note named by its own first words, which are not said twice ("“harbor standup: Mia
-    says…” says Mia says…") and are never the subject of a clause ("“Bees: worth rereading” has worth rereading",
-    audit 1222): the label and what follows are the note's own line, quoted when no clause fits it."""
-    if clauses[0].startswith("says "):
-        return f"{label.strip()}: " + ". ".join([clauses[0].removeprefix("says "), *(b[:1].upper() + b[1:] for b in bodies[1:])])
-    if clauses[0].startswith("has "):
-        #: A clipped quote is never the subject (L-chat-481).
-        return (composer_naming.noted(label, clauses[0]) if len(clauses) == 1 else "") or composer_naming.own_words(label, bodies)
-    return _joined(f"{opening} {clauses[0]}".lstrip(), clauses)
-
-
-def _joined(line: str, clauses: list[str]) -> str:
-    for clause in clauses[1:]:
-        line += (", though " if clause.startswith("you were still") else ", and ") + clause
-    return line
-
-
-def _note_says(view, label: str, bodies: list[str]) -> str:  # noqa: ANN001
-    """Nothing in the words is something done there: the note says them, nobody wrote them "at the Japan trip" (audit 1222)."""
-    if not view.titled:
-        return composer_naming.own_words(label, bodies)
-    return f"{_your_note(view)} says “{'. '.join(b.rstrip('.') for b in bodies)}”"
-
-
 def _prose(label: str, held: list, bodies: list[str], i: int, today: date | None, same: bool = False) -> str:
     """A heading-labelled line said as a paragraph that understands its note
     (the owner, 2026-10-11): "In your first psych lecture you learned that
@@ -921,12 +888,7 @@ def _prose(label: str, held: list, bodies: list[str], i: int, today: date | None
         opening = (recent[:1].upper() + recent[1:] + "," if recent else _lead_day(written, today).rstrip()) if written else f"In your {named} note,"
         if written and not _TIMED.get():
             opening = ""
-    if frame == "did" and clauses[0].startswith("you wrote"):
-        line = _note_says(held[0].view, label, bodies)
-    elif frame == "noted" and opening.startswith("“"):
-        line = _opened(label, opening, clauses, bodies)
-    else:
-        line = _joined(f"{opening} {clauses[0]}".lstrip(), clauses)
+    line = composer_naming.line_of(frame, opening, label, clauses, bodies, _your_note(held[0].view) if held[0].view.titled else "")
     return line[0].upper() + line[1:]
 
 

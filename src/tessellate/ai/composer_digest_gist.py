@@ -421,3 +421,11 @@ def a_list(view, facts: list[Fact]) -> list[Fact]:  # noqa: ANN001
     items = [f for f in facts if f.view is view and f.sentence.kind in ("item", "task")]
     prose = [s for s in view.sentences if s.kind not in ("item", "task", "title", "heading")]
     return _list_gist(view, items) if len(items) >= 4 and len(prose) <= 1 else []
+
+
+def of_the_subject(held: list[Fact], subject: set[str]) -> list[Fact]:
+    """The facts that mention the subject; the others where those say no more than its name, or there are none."""
+    said = [f for f in held if any(composer._holds(st, set(f.sentence.words)) for st in subject)]
+    if not said or says_more_than_its_subject(said):
+        return said or held
+    return [f for f in held if f not in said] or held

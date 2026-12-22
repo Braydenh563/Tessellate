@@ -256,15 +256,14 @@ def past_plan(text: str, due: date | None, today: date) -> str:
 
 def pin_deictic(text: str, written: date | None, today: date) -> str:
     """"yesterday", "today" and "this morning" in a note written before today
-    are said as the day they meant ("on 4 November"): said now they are stale
-    (L-chat-331). Unchanged for a note written today or with no day."""
+    are said as the day they meant ("on 4 November", L-chat-331). Unchanged for a note written today or with no day."""
     if written is None or written >= today:
         return text
 
     def said(m: re.Match) -> str:
-        day = deictic_day(m.group("w"), written)
         if not day_sense.tells_the_day(text, *m.span()):
             return m.group(0)
+        day = deictic_day(m.group("w"), written)
         return f"{'as of' if day_sense.still_stands(text, *m.span()) else 'on'} {day.day} {calendar.month_name[day.month]}" + ("" if day.year == today.year else f" {day.year}")
 
     return NOTE_DEICTIC.sub(said, text)

@@ -132,9 +132,7 @@ COMPACT_DESCRIPTION_CHARS = 150
 #: most of it ("limit", integer), so what is left is the unit or the range.
 COMPACT_PARAM_CHARS = 60
 
-#: A sentence end followed by whitespace. Cutting on this rather than on a
-#: character count keeps the trimmed description a sentence rather than a
-#: fragment that stops mid-clause.
+#: A sentence end followed by whitespace: cut here, not at a character count, a trimmed description stays a sentence.
 _SENTENCE_END = re.compile(SENTENCE_END + r"\s")
 
 

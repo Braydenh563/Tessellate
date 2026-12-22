@@ -30,7 +30,7 @@ import pytest
 
 from tessellate.ai import composer_digest, insights
 from tessellate.ai import composer_digest_chips
-from tessellate.ai import composer_digest_sentences
+from tessellate.ai import composer_day_said, composer_digest_sentences
 from tessellate.api import chat_attach
 
 TODAY = date(2026, 10, 30)
@@ -38,7 +38,7 @@ TODAY = date(2026, 10, 30)
 
 @pytest.fixture(autouse=True)
 def _monday_first(monkeypatch):
-    monkeypatch.setattr(composer_digest_sentences, "_week_first", lambda: 0)
+    monkeypatch.setattr(composer_day_said, "_week_first", lambda: 0)
 
 
 def _said(question: str, text: str, written: date) -> str:

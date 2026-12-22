@@ -99,3 +99,37 @@ def says_again(label: str, question: str) -> bool:
     """A label the lead says again ("Cloud computing on 24 November"): not a day name ("Sunday: call Mum" is its own),
     not one the question names."""
     return bool(_LABELLED.fullmatch(label or "")) and label.strip().capitalize() not in calendar.day_name and not set(label.lower().split()) & set(clean(question).lower().split())
+
+
+def opened(label: str, opening: str, clauses: list[str], bodies: list[str]) -> str:
+    """The line of a title-less note named by its own first words, which are not said twice ("“harbor standup: Mia
+    says…” says Mia says…") and are never the subject of a clause ("“Bees: worth rereading” has worth rereading",
+    audit 1222): the label and what follows are the note's own line, quoted when no clause fits it."""
+    if clauses[0].startswith("says "):
+        return f"{label.strip()}: " + ". ".join([clauses[0].removeprefix("says "), *(b[:1].upper() + b[1:] for b in bodies[1:])])
+    if clauses[0].startswith("has "):
+        #: A clipped quote is never the subject (L-chat-481).
+        return (noted(label, clauses[0]) if len(clauses) == 1 else "") or own_words(label, bodies)
+    return joined(f"{opening} {clauses[0]}".lstrip(), clauses)
+
+
+def joined(line: str, clauses: list[str]) -> str:
+    for clause in clauses[1:]:
+        line += (", though " if clause.startswith("you were still") else ", and ") + clause
+    return line
+
+
+def note_says(named: str, label: str, bodies: list[str]) -> str:
+    """Nothing in the words is something done there: the note says them, nobody wrote them "at the Japan trip" (audit 1222)."""
+    if not named:
+        return own_words(label, bodies)
+    return f"{named} says “{'. '.join(b.rstrip('.') for b in bodies)}”"
+
+
+def line_of(frame: str, opening: str, label: str, clauses: list[str], bodies: list[str], named: str) -> str:
+    """A labelled line under its frame: the note's words where nothing in them was done there, else the clauses."""
+    if frame == "did" and clauses[0].startswith("you wrote"):
+        return note_says(named, label, bodies)
+    if frame == "noted" and opening.startswith("“"):
+        return opened(label, opening, clauses, bodies)
+    return joined(f"{opening} {clauses[0]}".lstrip(), clauses)
