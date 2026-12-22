@@ -726,7 +726,7 @@ def _title_terms(asked) -> list[str]:  # noqa: ANN001
     """The words of every `title:` the query carried, as match terms."""
     words: list[str] = []
     for value in asked.filters["title"]:
-        words.extend(word for word in query_understanding.search_terms(value) if word not in words)
+        words.extend(word for word in query_understanding.search_terms(value, numbers=True) if word not in words)
     return words
 
 
@@ -1177,10 +1177,10 @@ def _plan_terms(q: str, asked) -> tuple:  # noqa: ANN001
     # `kind:document` to the index as the two words "kind" and "document",
     # which match nothing and turn a filter into an empty page.
     subject = asked.subject or ("" if (asked.has_operators or asked.has_range) else q)
-    terms = query_understanding.search_terms(subject)
+    terms = query_understanding.search_terms(subject, numbers=True)
     for phrase in asked.phrases:
         terms.extend(
-            word for word in query_understanding.search_terms(phrase) if word not in terms
+            word for word in query_understanding.search_terms(phrase, numbers=True) if word not in terms
         )
     return subject, terms
 

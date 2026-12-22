@@ -42,7 +42,18 @@ def test_a_number_no_note_holds_still_finds_by_the_words(client):
 def test_how_many_is_not_looked_for(client, q):
     from tessellate.search.query import search_terms
 
-    assert search_terms(q) == ["books"] or search_terms(q)[-1] == "books" and not any(t.isdigit() for t in search_terms(q))
+    said = search_terms(q, numbers=True)
+    assert said[-1] == "books" and not any(t.isdigit() for t in said)
+
+
+def test_only_the_search_reads_the_number():
+    """The composer scores sentences by the same words: with the digit in them "split that between 2" lost its sum and
+    "table 4" its quoted line."""
+    from tessellate.search.query import search_terms
+
+    assert search_terms("week 2", numbers=True) == ["week", "2"]
+    assert search_terms("week 2") == ["week"]
+    assert search_terms("note 7") == ["note", "7"], "a note by its own number, for every reader"
 
 
 def test_chats_note_search_reads_the_number_too(client, session):
@@ -112,3 +123,14 @@ def test_a_slip_beside_a_right_word_is_put_right_before_any_word_will_do(client)
     body = _ask(client, "gardn tools")
     assert body["corrected"] == "garden tools"
     assert [hit["title"] for hit in body["hits"]] == ["Garden tools"]
+
+
+def test_the_literal_search_and_the_words_agree_on_who_reads_a_number(client):
+    """One of them looks, never both: a code file came back twice, and the count was one more than the rows."""
+    from tessellate.search import code_literal
+
+    client.post("/documents", json={"title": "conf.py", "content": "x = 1\nweek 2 = 1:5:5\n", "file_type": "py"})
+    assert code_literal.wanted("x = 1") == "x = 1" and code_literal.wanted("1:5:5") == ""
+    for q in ("x = 1", "1:5:5", "week 2"):
+        got = _ask(client, q)
+        assert len({(hit["kind"], hit["id"]) for hit in got["hits"]}) == len(got["hits"]) == got["found"]["code"] == 1, (q, got)
