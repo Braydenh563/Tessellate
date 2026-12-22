@@ -1,25 +1,26 @@
 // timeline-rows.js: a Timeline row's date column, out of timeline.js (its size cap).
 // Also the span of days the strip covers (moved from the scrubber for its size cap).
-// Classic script, loaded right after timeline.js (the `timeline` bundle, lazy-entries.js); everything hangs on
-// `timelineRowElement`, so it adds no other shared name.
-function timelineDensitySpanOf(density, head = -Infinity) {
-  const days = Object.keys(density);
-  if (!days.length) return null;
-  let newest = head;
-  let oldest = Infinity;
-  for (const day of days) {
-    const at = new Date(`${day}T00:00:00`).getTime();
-    if (Number.isNaN(at)) continue;
-    if (at > newest) newest = at;
-    if (at < oldest) oldest = at;
-  }
-  if (!Number.isFinite(newest) || !Number.isFinite(oldest)) return null;
-  // A range of one day would divide by zero; a day is a day wide.
-  const width = Math.max(newest - oldest, 86400000);
-  return { newest, oldest: newest - width, width };
-}
-
+// Classic script, loaded right after timeline.js (the `timeline` bundle, lazy-entries.js); everything else hangs on
+// `timelineRowElement`; `timelineDensitySpanOf` is the one shared name.
 (() => {
+  function timelineDensitySpanOf(density, head = -Infinity) {
+    const days = Object.keys(density);
+    if (!days.length) return null;
+    let newest = head;
+    let oldest = Infinity;
+    for (const day of days) {
+      const at = new Date(`${day}T00:00:00`).getTime();
+      if (Number.isNaN(at)) continue;
+      if (at > newest) newest = at;
+      if (at < oldest) oldest = at;
+    }
+    if (!Number.isFinite(newest) || !Number.isFinite(oldest)) return null;
+    // A range of one day would divide by zero; a day is a day wide.
+    const width = Math.max(newest - oldest, 86400000);
+    return { newest, oldest: newest - width, width };
+  }
+  Object.assign(window, { timelineDensitySpanOf });
+
   //: **When, beside the mark and before the title.** At the row's far end the
   //: date sat 1,200px from the title it dates (1440), so a week read as a flat
   //: list with a column of dates somewhere else. A day's rows share their date with

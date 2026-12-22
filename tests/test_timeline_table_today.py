@@ -27,8 +27,8 @@ def _function(name: str) -> str:
 
 
 def _pick(whens: list[str], direction: str):
-    start = JS.index("  timelineRowElement.todayRow = ")
-    pick = JS[start : JS.index("\n  };\n", start) + 5]
+    start = JS.index("timelineRowElement.todayRow = ")
+    pick = JS[start : JS.index("\n};\n", start) + 4]
     script = "const timelineRowElement = {};\n" + pick + f"""
 const rows = {json.dumps(whens)}.map((w) => ({{ key: w, when: new Date(w) }}));
 const hit = timelineRowElement.todayRow(rows, {json.dumps(direction)}, new Date("2026-12-22T08:00"));
