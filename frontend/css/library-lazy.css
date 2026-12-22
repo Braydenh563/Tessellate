@@ -8521,7 +8521,8 @@ input.doc-title-input::placeholder {
 /* A tablet, and a laptop at 200% zoom: the words and the reading time go before anything is cut
    ("2 …", "Set a g…", "Ln 1, …" at 720). */
 @media (max-width: 819.98px) {
-  #doc-counts > :is(.doc-count-chars, .doc-count-more) {
+  #doc-counts > .doc-count-chars,
+  #doc-counts > .doc-count-more {
     display: none;
   }
 }

@@ -155,7 +155,7 @@ def test_the_open_tab_is_in_sight():
 def test_a_narrow_status_bar_drops_whole_facts():
     code = _js("documents-scroll-status.js").split("function renderDocCodeCounts(", 1)[1].split("\n  }\n", 1)[0]
     assert '"doc-count-more"' in code
-    assert re.search(r"max-width: 819\.98px\) \{\s*#doc-counts > :is\(\.doc-count-chars, \.doc-count-more\) \{\s*display: none", LAZY)
+    assert re.search(r"max-width: 819\.98px\) \{\s*#doc-counts > \.doc-count-chars,\s*#doc-counts > \.doc-count-more \{\s*display: none", LAZY)
 
 
 def test_a_group_stacked_in_a_docks_menu_comes_back_the_next_time_it_opens():
