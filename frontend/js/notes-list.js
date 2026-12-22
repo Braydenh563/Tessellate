@@ -1505,12 +1505,25 @@ function loadEmbedDocuments() {
 function renderNoteInline(element, text, terms) {
   let cursor = 0;
   for (const match of text.matchAll(wikiLinks.pattern)) {
-    if (match.index > cursor) {
+    const name = match[1].trim();
+    //: `![[cell.png]]` names a file on this note: drawn in place, not offered as a note to create (L-general-4630).
+    const wanted = text[match.index - 1] === "!" && name.split("|")[0].trim().toLowerCase();
+    const file = wanted && renderNoteInline.files?.find((f) => f.filename.toLowerCase() === wanted);
+    const upTo = match.index - (file ? 1 : 0);
+    if (upTo > cursor) {
       const span = document.createElement("span");
-      renderInlineMarkdown(span, text.slice(cursor, match.index), terms);
+      renderInlineMarkdown(span, text.slice(cursor, upTo), terms);
       element.appendChild(span);
     }
-    const name = match[1].trim();
+    if (file) {
+      if (!file.is_image) element.appendChild(fileCard(file.filename, `/files/${file.id}`, file.size));
+      else {
+        const img = element.appendChild(Object.assign(document.createElement("img"), { className: "entry-inline-image", alt: file.filename }));
+        attachmentObjectUrl(file).then((src) => (img.src = src), () => img.replaceWith(file.filename));
+      }
+      cursor = match.index + match[0].length;
+      continue;
+    }
     //: **A link that names a map draws as a map chip** (MINDMAP_PLAN.md §5
     //: item 12: "note bodies"). Resolved here rather than on click, which is
     //: what every other kind still does, because the *shape* of the control

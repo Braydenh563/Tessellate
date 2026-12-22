@@ -33,6 +33,7 @@ below). Versioning is `0.x` while the app stabilises.
 - One category, tag or search can be downloaded or printed: from its menu, or "what is listed" in the Notes menu.
 - Filter holds real filters: category, tag, when made, kind, has a file and favourite; each writes its word into the filter box.
 - Library: "Everything" lists recordings and bookmarks too, not only when searched.
+- A picture or file embedded by name (`![[cell.png]]`) shows in the note instead of offering to create a note called that.
 - Notes: a note added while a category, `tag:` search or Favourites is open goes there, shown as a chip you can press off.
 - Library: any file is kept (zip, video, spreadsheet and the rest, as a download); sound goes to Recordings.
 - Notes: a file no note takes is said when it is chosen, with "Keep in Library".

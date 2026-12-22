@@ -97,3 +97,9 @@ def test_all_means_all_recordings_and_bookmarks_with_no_search(client):
     kinds = {item["kind"] for item in got["items"]}
     assert {"link", "recording"} <= kinds, kinds
     assert got["counts"]["link"] == 1 and got["counts"]["recording"] == 1
+
+
+def test_an_embed_by_name_shows_the_file_on_the_note():
+    """L-general-4630: `![[cell.png]]` is the note's own file, never a note to create."""
+    assert "renderNoteInline.files" in script_file_text("notes-list.js")
+    assert "renderNoteInline.files = entry.attachments" in script_file_text("entry-card.js")

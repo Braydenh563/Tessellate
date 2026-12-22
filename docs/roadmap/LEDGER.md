@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 316 | 1 | 7 | 17 | 317 |
-| all | 0 | 502 | 8 | 10 | 66 | 510 |
+| general | 0 | 315 | 1 | 7 | 17 | 316 |
+| all | 0 | 501 | 8 | 10 | 66 | 509 |
 
 ## Dispatch
 
@@ -323,7 +323,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4627** `general` open, M: The notebook folder export leaves out every picture kept in the Library, so documents come back with dead pictures. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:80 (steps, numbers, cause, fix)
 - [ ] **L-general-4628** `general` open, S: An Obsidian vault picked as a folder loses every picture and PDF without a word, and importing again does not mend it. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:81 (steps, numbers, cause, fix)
 - [ ] **L-general-4629** `general` open, S: Inline #tags are lost on every import. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:82 (steps, numbers, cause, fix)
-- [ ] **L-general-4630** `general` open, M: A picture or PDF embedded by name shows as "!cell.png Create" above its own attachment. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:83 (steps, numbers, cause, fix)
 - [ ] **L-general-4631** `general` open, S: A link to a heading in another note says the note does not exist. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:84 (steps, numbers, cause, fix)
 - [ ] **L-general-4632** `general` open, S: The folders of a vault are dropped when no model is there to file. From audit2-a-gap1-1222. Evidence: medium, data; scratchpad/audit2-1222/a-gap1.md:85 (steps, numbers, cause, fix)
 - [ ] **L-general-4633** `general` open, S: A zip kept with a note does not come back from a notebook folder export. From audit2-a-gap1-1222. Evidence: low, data; scratchpad/audit2-1222/a-gap1.md:86 (steps, numbers, cause, fix)
