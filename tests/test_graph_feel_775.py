@@ -162,7 +162,7 @@ def test_an_open_panel_is_kept_clear_and_a_fitted_map_refits_round_it():
 def test_the_zoom_buttons_count_as_moving_the_camera_and_fit_as_fitting_it():
     zoom = GRAPH[GRAPH.index("\nfunction graphZoomBy(") : GRAPH.index("\n}\n", GRAPH.index("\nfunction graphZoomBy("))]
     assert "gcTab.userZoomed = true;" in zoom
-    assert "if (tab) gcTab.userZoomed = nodes.length !== gcTab.nodes.length;" in GRAPH
+    assert "if (tab) gcTab.userZoomed = !all;" in GRAPH
 
 
 def test_a_map_already_showing_is_never_hidden_to_relayout():

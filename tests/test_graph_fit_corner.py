@@ -112,7 +112,7 @@ def test_the_minimap_is_a_corner_for_the_force_fit_and_a_band_for_a_tree():
     assert "insets.corner = {" in insets
     assert "graphFitClear(graphFitFrame(box, W, H, insets, over, floor)" in CANVAS
     assert (
-        "else fit = graphFitClear(fit, box, width, height, insets, over, nodes, graphNodeRadius);"
+        "else fit = graphFitClear(fit, box, width, height, insets, over, nodes, graphNodeRadius, floor);"
         in GRAPH
     )
     assert "gcFitInsets(gcTab, true)" in GRAPH

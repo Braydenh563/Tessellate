@@ -149,7 +149,7 @@
  "graph-layout.js::frameTree#0": 28,
  "graph-minimap.js::graphMinimapPaint#0": 29,
  "graph-render.js::<arrow>#16": 46,
- "graph-render.js::fitGraphToView#0": 35,
+ "graph-render.js::fitGraphToView#0": 29,
  "graph-render.js::graphFill#0": 27,
  "graph-tessellate.js::gcPaintTessNodes#0": 45,
  "graph-tessellate.js::tessTitle#0": 27,
