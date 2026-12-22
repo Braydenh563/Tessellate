@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10635, frontend ids 3133, CSS sections 550, backend routes 907, backend modules 17099, test files 5110, tests 33883, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10635, frontend ids 3133, CSS sections 550, backend routes 907, backend modules 17099, test files 5113, tests 33890, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
 ## Frontend functions (10635)
 
@@ -6899,17 +6899,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcDrawLassoOver` | frontend/js/graph-canvas-select.js:138 |
 | `gcDrawSelection` | frontend/js/graph-canvas-select.js:115 |
 | `gcDrawTraceEnds` | frontend/js/graph-canvas-select.js:94 |
-| `gcLinkSelectionToOne` | frontend/js/graph-canvas-select.js:550 |
+| `gcLinkSelectionToOne` | frontend/js/graph-canvas-select.js:551 |
 | `gcPinSelection` | frontend/js/graph-canvas-select.js:207 |
 | `gcPointInPolygon` | frontend/js/graph-canvas-select.js:10 |
 | `gcRefitForSelection` | frontend/js/graph-canvas-select.js:171 |
-| `gcRelinkPairs` | frontend/js/graph-canvas-select.js:593 |
+| `gcRelinkPairs` | frontend/js/graph-canvas-select.js:594 |
 | `gcSelectedNodes` | frontend/js/graph-canvas-select.js:241 |
 | `gcSelectionChanged` | frontend/js/graph-canvas-select.js:183 |
 | `gcShowGroundMenu` | frontend/js/graph-canvas-select.js:451 |
 | `gcShowNodeMenu` | frontend/js/graph-canvas-select.js:491 |
-| `gcThemeGhost` | frontend/js/graph-canvas-select.js:610 |
-| `gcUnlinkPairs` | frontend/js/graph-canvas-select.js:586 |
+| `gcThemeGhost` | frontend/js/graph-canvas-select.js:611 |
+| `gcUnlinkPairs` | frontend/js/graph-canvas-select.js:587 |
 | `gcWireLasso` | frontend/js/graph-canvas-select.js:52 |
 | `gcWireNodeMenu` | frontend/js/graph-canvas-select.js:389 |
 | `gcWireSelectionDock` | frontend/js/graph-canvas-select.js:245 |
@@ -7031,7 +7031,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `arcFrame` | frontend/js/graph-layout.js:540 |
 | `arcPath` | frontend/js/graph-layout.js:515 |
-| `fillTracePickers` | frontend/js/graph-layout.js:701 |
+| `fillTracePickers` | frontend/js/graph-layout.js:702 |
 | `frameTree` | frontend/js/graph-layout.js:588 |
 | `graphGroupNode` | frontend/js/graph-layout.js:180 |
 | `graphLayout` | frontend/js/graph-layout.js:92 |
@@ -7046,14 +7046,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `hierarchyPath` | frontend/js/graph-layout.js:497 |
 | `layoutHierarchy` | frontend/js/graph-layout.js:344 |
 | `layoutTreemap` | frontend/js/graph-layout.js:278 |
-| `pickTraceEnd` | frontend/js/graph-layout.js:731 |
+| `pickTraceEnd` | frontend/js/graph-layout.js:732 |
 | `radialRings` | frontend/js/graph-layout.js:240 |
 | `replyLoops` | frontend/js/graph-layout.js:260 |
 | `setGraphPhysicsEnabled` | frontend/js/graph-layout.js:124 |
-| `setTracePanelOpen` | frontend/js/graph-layout.js:708 |
-| `traceHint` | frontend/js/graph-layout.js:776 |
-| `traceLabel` | frontend/js/graph-layout.js:794 |
-| `unpickTraceEnd` | frontend/js/graph-layout.js:782 |
+| `setTracePanelOpen` | frontend/js/graph-layout.js:709 |
+| `traceHint` | frontend/js/graph-layout.js:777 |
+| `traceLabel` | frontend/js/graph-layout.js:795 |
+| `unpickTraceEnd` | frontend/js/graph-layout.js:783 |
 
 ### frontend/js/graph-matrix.js (21)
 
@@ -7110,15 +7110,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `draw` | frontend/js/graph-popup-mentions.js:110 |
-| `graphMentionChip` | frontend/js/graph-popup-mentions.js:23 |
-| `graphMentionRows` | frontend/js/graph-popup-mentions.js:12 |
-| `graphPopupTitleLine` | frontend/js/graph-popup-mentions.js:103 |
-| `plain` | frontend/js/graph-popup-mentions.js:75 |
-| `redraw` | frontend/js/graph-popup-mentions.js:61 |
-| `renderGraphPopupMentions` | frontend/js/graph-popup-mentions.js:45 |
-| `sameName` | frontend/js/graph-popup-mentions.js:74 |
-| `titleLines` | frontend/js/graph-popup-mentions.js:79 |
+| `draw` | frontend/js/graph-popup-mentions.js:108 |
+| `graphMentionChip` | frontend/js/graph-popup-mentions.js:21 |
+| `graphMentionRows` | frontend/js/graph-popup-mentions.js:10 |
+| `graphPopupTitleLine` | frontend/js/graph-popup-mentions.js:101 |
+| `plain` | frontend/js/graph-popup-mentions.js:73 |
+| `redraw` | frontend/js/graph-popup-mentions.js:59 |
+| `renderGraphPopupMentions` | frontend/js/graph-popup-mentions.js:43 |
+| `sameName` | frontend/js/graph-popup-mentions.js:72 |
+| `titleLines` | frontend/js/graph-popup-mentions.js:77 |
 
 ### frontend/js/graph-popup-more.js (21)
 
@@ -7171,11 +7171,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncGraphPopupSave` | frontend/js/graph-popup.js:201 |
 | `watchGraphPopupSize` | frontend/js/graph-popup.js:698 |
 
-### frontend/js/graph-render.js (21)
+### frontend/js/graph-render.js (22)
 
 | Name | File:line |
 |---|---|
-| `fitGraphToView` | frontend/js/graph-render.js:604 |
+| `fitGraphToView` | frontend/js/graph-render.js:611 |
 | `focusGraphNode` | frontend/js/graph-render.js:278 |
 | `gcFitFloor` | frontend/js/graph-render.js:532 |
 | `graphCalmScheme` | frontend/js/graph-render.js:153 |
@@ -7193,6 +7193,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `graphRenderGroups` | frontend/js/graph-render.js:22 |
 | `graphResolveGroups` | frontend/js/graph-render.js:7 |
 | `graphSyncFocusChip` | frontend/js/graph-render.js:109 |
+| `graphZoomFloor` | frontend/js/graph-render.js:606 |
 | `initGraphGroups` | frontend/js/graph-render.js:56 |
 | `initGraphKeyboard` | frontend/js/graph-render.js:364 |
 | `renderGraph` | frontend/js/graph-render.js:157 |
@@ -7201,15 +7202,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyGraphHighlight` | frontend/js/graph-search.js:158 |
-| `graphNodeMatches` | frontend/js/graph-search.js:60 |
+| `applyGraphHighlight` | frontend/js/graph-search.js:159 |
+| `graphNodeHolds` | frontend/js/graph-search.js:61 |
+| `graphNodeMatches` | frontend/js/graph-search.js:65 |
 | `graphPreviewLower` | frontend/js/graph-search.js:52 |
 | `graphReadPhrase` | frontend/js/graph-search.js:17 |
-| `graphSearchCountText` | frontend/js/graph-search.js:88 |
-| `graphSearchFor` | frontend/js/graph-search.js:71 |
-| `graphSearchNodes` | frontend/js/graph-search.js:83 |
-| `graphSearchRefresh` | frontend/js/graph-search.js:117 |
-| `graphSearchTyped` | frontend/js/graph-search.js:185 |
+| `graphSearchCountText` | frontend/js/graph-search.js:89 |
+| `graphSearchFor` | frontend/js/graph-search.js:76 |
+| `graphSearchRefresh` | frontend/js/graph-search.js:118 |
+| `graphSearchTyped` | frontend/js/graph-search.js:186 |
 
 ### frontend/js/graph-subway.js (21)
 
@@ -7410,28 +7411,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stopLoop` | frontend/js/graph-worker.js:1270 |
 | `tickOnce` | frontend/js/graph-worker.js:639 |
 
-### frontend/js/graph.js (21)
+### frontend/js/graph.js (20)
 
 | Name | File:line |
 |---|---|
-| `graphApplySettings` | frontend/js/graph.js:1151 |
+| `graphApplySettings` | frontend/js/graph.js:1145 |
 | `graphApplyView` | frontend/js/graph.js:639 |
 | `graphAutoFitOn` | frontend/js/graph.js:771 |
 | `graphCaptureSettings` | frontend/js/graph.js:1117 |
 | `graphCaptureView` | frontend/js/graph.js:610 |
 | `graphCloseOtherMenus` | frontend/js/graph.js:832 |
-| `graphResetToDefaults` | frontend/js/graph.js:1197 |
+| `graphResetToDefaults` | frontend/js/graph.js:1191 |
 | `graphRestoreSwitches` | frontend/js/graph.js:755 |
 | `graphSaveCurrentView` | frontend/js/graph.js:629 |
 | `graphSavedViews` | frontend/js/graph.js:594 |
-| `graphSettingsEqual` | frontend/js/graph.js:1139 |
 | `graphSyncSimilarityRow` | frontend/js/graph.js:1013 |
 | `graphZoomBy` | frontend/js/graph.js:846 |
 | `graphZoomRoving` | frontend/js/graph.js:858 |
 | `initGraphMinimap` | frontend/js/graph.js:396 |
 | `initGraphViews` | frontend/js/graph.js:701 |
-| `openGraphControlsSheet` | frontend/js/graph.js:1253 |
-| `placeGraphFoldHelp` | frontend/js/graph.js:1281 |
+| `openGraphControlsSheet` | frontend/js/graph.js:1248 |
+| `placeGraphFoldHelp` | frontend/js/graph.js:1276 |
 | `renderGraphViews` | frontend/js/graph.js:683 |
 | `toggleGraphFullscreen` | frontend/js/graph.js:897 |
 | `wireMinimapFold` | frontend/js/graph.js:563 |
@@ -10767,7 +10767,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `inboxEmpty` | frontend/js/suggestions-inbox.js:180 |
 | `inboxGridRow` | frontend/js/suggestions-inbox.js:244 |
 | `inboxHead` | frontend/js/suggestions-inbox.js:113 |
-| `inboxLinkRow` | frontend/js/suggestions-inbox.js:662 |
+| `inboxLinkRow` | frontend/js/suggestions-inbox.js:664 |
 | `inboxLinksPane` | frontend/js/suggestions-inbox.js:540 |
 | `inboxLoad` | frontend/js/suggestions-inbox.js:101 |
 | `inboxMergeRow` | frontend/js/suggestions-inbox.js:272 |
@@ -10778,7 +10778,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `inboxTensionsPane` | frontend/js/suggestions-inbox.js:391 |
 | `inboxTypeRow` | frontend/js/suggestions-inbox.js:315 |
 | `inboxWhy` | frontend/js/suggestions-inbox.js:206 |
-| `jobLineEl` | frontend/js/suggestions-inbox.js:771 |
+| `jobLineEl` | frontend/js/suggestions-inbox.js:773 |
 | `openSuggestionsInbox` | frontend/js/suggestions-inbox.js:39 |
 | `tensionCard` | frontend/js/suggestions-inbox.js:440 |
 | `tensionGapText` | frontend/js/suggestions-inbox.js:505 |
@@ -41827,7 +41827,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33883)
+## Tests (33890)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44218,6 +44218,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_search_keys_1029.py | 6 |
 | tests/test_graph_search_list_901.py | 2 |
 | tests/test_graph_search_placeholder_l112.py | 2 |
+| tests/test_graph_search_tags_b3.py | 1 |
 | tests/test_graph_seat_slices_l67.py | 3 |
 | tests/test_graph_selection_dock_fit_l113.py | 3 |
 | tests/test_graph_settles.py | 3 |
@@ -44234,6 +44235,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_style_no_relayout.py | 2 |
 | tests/test_graph_subway_l116.py | 4 |
 | tests/test_graph_subway_l1510.py | 3 |
+| tests/test_graph_suggest_and_menu_b3.py | 4 |
 | tests/test_graph_tab_return_l20.py | 2 |
 | tests/test_graph_tabstops_1518.py | 2 |
 | tests/test_graph_tess_arrive.py | 2 |
@@ -44270,6 +44272,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_worker_1206.py | 7 |
 | tests/test_graph_worker_buffers.py | 1 |
 | tests/test_graph_worker_early_l87.py | 2 |
+| tests/test_graph_zoom_floor_a3.py | 2 |
 | tests/test_graph_zoom_names.py | 4 |
 | tests/test_greeting_commas_l766.py | 1 |
 | tests/test_greeting_compose.py | 5 |

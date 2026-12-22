@@ -7,8 +7,6 @@
 //: count and a chip each (the Suggest links chip shape); one click writes the [[link]]
 //: (`linkNoteMention`, the same call the note panel's row makes), then the map reloads so the new
 //: edge is drawn. Notes only: a document is not a node on this map.
-const GRAPH_MENTIONS_SHOWN = 5;
-
 function graphMentionRows(data) {
   const seen = new Set();
   const rows = [];
@@ -59,7 +57,7 @@ async function renderGraphPopupMentions(entry) {
   strip.className = "entry-links";
   strip.setAttribute("aria-label", "Notes that mention this one without a link");
   const redraw = () => { if (graphPopupId === entry.id) renderGraphPopupMentions(entry); };
-  for (const m of rows.slice(0, GRAPH_MENTIONS_SHOWN)) strip.appendChild(graphMentionChip(entry, m, redraw));
+  for (const m of rows.slice(0, 5)) strip.appendChild(graphMentionChip(entry, m, redraw));
   wrap.append(head, strip);
   body.append(wrap);
   placeGraphPopup();

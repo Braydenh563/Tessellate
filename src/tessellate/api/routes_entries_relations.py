@@ -163,8 +163,8 @@ def _suggestion_row(session: Session, candidate, candidates: dict) -> dict:  # n
     return {
         "source_id": a,
         "target_id": b,
-        "source_preview": manager_text.preview(candidates[a].content),
-        "target_preview": manager_text.preview(candidates[b].content),
+        "source_preview": manager_text.display_title(candidates[a].content, 60),
+        "target_preview": manager_text.display_title(candidates[b].content, 60),
         "similarity": round(candidate.similarity, 2) if candidate.similarity is not None else None,
         "confidence": round(candidate.confidence, 2),
         "signals": signals,

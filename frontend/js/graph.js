@@ -1136,12 +1136,6 @@ function graphCaptureSettings() {
   return out;
 }
 
-function graphSettingsEqual(a, b) {
-  return Object.keys(GRAPH_DEFAULTS).every(
-    (key) => JSON.stringify(a[key]) === JSON.stringify(b[key])
-  );
-}
-
 //: Every control is set the way a person would set it: its value, then the
 //: event its own handler listens for, so each one persists through the path it
 //: already has. **Silently** (L-graph-58): `graphLate.applying` makes
@@ -1197,7 +1191,8 @@ function graphApplySettings(settings) {
 async function graphResetToDefaults() {
   const before = graphCaptureSettings();
   const pins = graphPinnedRows();
-  if (graphSettingsEqual(before, GRAPH_DEFAULTS) && !pins.length) {
+  const same = Object.keys(GRAPH_DEFAULTS).every((key) => JSON.stringify(before[key]) === JSON.stringify(GRAPH_DEFAULTS[key]));
+  if (same && !pins.length) {
     toast("The map is already on its default settings.");
     return;
   }

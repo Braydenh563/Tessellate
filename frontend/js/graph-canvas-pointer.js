@@ -223,8 +223,8 @@
   //: **The zoom buttons say when there is no further** (L-graph-47). `aria-disabled`,
   //: not `disabled`: a button that goes disabled under the focus drops the focus.
   const GC_ZOOM_RANGE = [0.05, 5];
-  function gcZoomLimits(k) {
-    for (const [id, atLimit] of [["graph-zoom-out", k <= GC_ZOOM_RANGE[0] * 1.001], ["graph-zoom-in", k >= GC_ZOOM_RANGE[1] * 0.999]]) {
+  function gcZoomLimits(k, floor) {
+    for (const [id, atLimit] of [["graph-zoom-out", k <= floor * 1.001], ["graph-zoom-in", k >= GC_ZOOM_RANGE[1] * 0.999]]) {
       const button = document.getElementById(id);
       if (button && button.getAttribute("aria-disabled") !== String(atLimit)) button.setAttribute("aria-disabled", String(atLimit));
     }
@@ -292,7 +292,7 @@
           s.fitCheck = 0;
         }
         s.transform = event.transform;
-        if (s.size === "full") gcZoomLimits(event.transform.k);
+        if (s.size === "full") gcZoomLimits(event.transform.k, event.target.scaleExtent()[0]);
         //: The camera alone moved: the frame is the scene, moved (`gcDrawComposed`).
         s.cameraAt = performance.now();
         //: **A glide's sub-pixel steps are not drawn** (INBOX 1519): an eased
