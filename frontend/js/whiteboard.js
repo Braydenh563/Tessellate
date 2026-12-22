@@ -883,12 +883,61 @@ renderWhiteboard.parts.wbUpdateCards = function wbUpdateCards(nodeSelection, nod
     });
 };
 
+//: **A large map opens in steps, a frame apart** (L-whiteboard-2131: one 620ms task at 4x
+//: on 250 topics). While `collect` is set, a render's later steps (measure, lines, chrome) are
+//: held instead of run; a render arriving in a wait runs them first, so none is lost.
+const wbPhases = { collect: false, pending: [], from: 80 };
+
+function wbRenderStep(step) {
+  if (wbPhases.collect) wbPhases.pending.push(step);
+  else step();
+}
+
+function wbRenderRest() {
+  if (!wbPhases.collect) while (wbPhases.pending.length) wbPhases.pending.shift()();
+}
+
+//: A drawn frame, or 200ms where a hidden tab draws none.
+function wbNextFrame() {
+  return new Promise((resolve) => {
+    const late = setTimeout(resolve, 200);
+    requestAnimationFrame(() => {
+      clearTimeout(late);
+      setTimeout(resolve, 0);
+    });
+  });
+}
+
+//: The canvas is hidden (still laid out, so it measures) until the last step: no frame shows
+//: topics without their lines.
+async function wbRenderPhased() {
+  if ((wbState.objects || []).length < wbPhases.from) return renderWhiteboardNow();
+  const box = wbInstances.container();
+  box.style.visibility = "hidden";
+  try {
+    wbPhases.collect = true;
+    try {
+      renderWhiteboardNow();
+    } finally {
+      wbPhases.collect = false;
+    }
+    while (wbPhases.pending.length) {
+      await wbNextFrame();
+      wbPhases.pending.shift()?.();
+    }
+    await wbNextFrame();
+  } finally {
+    box.style.visibility = "";
+  }
+}
+
 //: A render places every topic from its data; a dragged branch's layer would carry them a
 //: second time, so it is undone first (the first line below).
 function renderWhiteboard() {
   if (wbMapDragLayer.live) wbMapDragLayer.close();
   wbPruneSelection();
   wbMapDragLayer.release();
+  wbRenderRest();
   //: A render replaces every map node's element, so every measurement taken
   //: from the previous set is about to describe something that is gone.
   wbClearMapNodeSizeCache();
@@ -996,36 +1045,38 @@ function renderWhiteboard() {
   wbScheduleCardClampSync();
 
   renderWbObjects(canvas, stackRank);
-  if (typeof wbFmtState !== "undefined") wbFmtState.paintCaptions?.();
+  wbRenderStep(() => {
+    if (typeof wbFmtState !== "undefined") wbFmtState.paintCaptions?.();
 
-  // After the nodes, never before: an edge is drawn between two *measured*
-  // boxes (`wbMapNodeSize` reads `offsetHeight`, since a map node's height is
-  // its text's), so running this first would measure the previous render's
-  // sizes and leave every edge one frame stale, visible as edges that lag
-  // behind a node the moment its text changes length.
-  //: Held while an add opens its topic (`wbAddGate.renderHold`): written right after.
-  if (wbAddGate.renderHold) wbAddGate.renderHold.edges = true;
-  else {
-    wbRenderMapEdges();
-    //: A map's boundaries and summaries, from the boxes just measured.
-    wbRenderMapStructure();
-  }
+    // After the nodes, never before: an edge is drawn between two *measured*
+    // boxes (`wbMapNodeSize` reads `offsetHeight`, since a map node's height is
+    // its text's), so running this first would measure the previous render's
+    // sizes and leave every edge one frame stale, visible as edges that lag
+    // behind a node the moment its text changes length.
+    //: Held while an add opens its topic (`wbAddGate.renderHold`): written right after.
+    if (wbAddGate.renderHold) wbAddGate.renderHold.edges = true;
+    else {
+      wbRenderMapEdges();
+      //: A map's boundaries and summaries, from the boxes just measured.
+      wbRenderMapStructure();
+    }
 
-  // Every element above was just rebuilt, so any `.wb-selected` class set
-  // before this render is gone with it, re-apply from the state that
-  // actually persists (`wbSelectedItem`), not the DOM.
-  wbApplySelectionHighlight();
-  wbPaintLocks();
-  wbPaintHidden();
-  wbFmtState.isolate?.paint();
-  wbFmtState.structure?.paint();
-  wbPaintCommentMarks();
-  wbCloseOrphanedPopovers();
+    // Every element above was just rebuilt, so any `.wb-selected` class set
+    // before this render is gone with it, re-apply from the state that
+    // actually persists (`wbSelectedItem`), not the DOM.
+    wbApplySelectionHighlight();
+    wbPaintLocks();
+    wbPaintHidden();
+    wbFmtState.isolate?.paint();
+    wbFmtState.structure?.paint();
+    wbPaintCommentMarks();
+    wbCloseOrphanedPopovers();
 
-  //: A frame later, not now: a fresh element has to be drawn once before it
-  //: is culled, which is what gives `contain-intrinsic-size: auto` a size to
-  //: remember it by (see `wbCullNow`).
-  wbScheduleCull();
+    //: A frame later, not now: a fresh element has to be drawn once before it
+    //: is culled, which is what gives `contain-intrinsic-size: auto` a size to
+    //: remember it by (see `wbCullNow`).
+    wbScheduleCull();
+  });
 }
 
 //: Min size a resize can shrink an object to, small enough for a sticky
@@ -1405,7 +1456,7 @@ async function openWhiteboardBoard(boardId, opts = null) {
   //: measures the nodes it is about to fit (a map node is `height: auto`, so
   //: its real size only exists once it is in the document).
   if (wbIsMap()) {
-    renderWhiteboardNow();
+    await wbRenderPhased();
     await wbMapTidyFresh({ onlyStacked: true });
   }
   wbRestoreOrFrameBoard(boardId ?? null, Boolean(opts?.restore));

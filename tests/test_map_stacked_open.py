@@ -12,7 +12,7 @@ def test_opening_a_map_tidies_it_once_when_its_topics_are_stacked():
     assert "async function wbMapTidyFresh({ onlyStacked = false } = {})" in tidy and "if (!stacked) return;" in tidy
     board = frontend_text("whiteboard.js")
     at = board.index("await wbMapTidyFresh({ onlyStacked: true });")
-    assert "renderWhiteboardNow();" in board[at - 80 : at], "measured after the render: a topic's size only exists once drawn"
+    assert "await wbRenderPhased();" in board[at - 80 : at], "measured after the render: a topic's size only exists once drawn"
     assert board.index("await wbMapTidyFresh({ onlyStacked: true });") < board.index("wbRestoreOrFrameBoard(boardId ?? null")
 
 

@@ -615,18 +615,17 @@ function renderWhiteboardNow() {
   }
   wbRenderQueued = false;
   renderWhiteboard();
-  if (cancelled) wbUpdateSelectionBar();
-  // A render replaces card elements, so the search highlight classes are gone
-  // with them and the navigator's item rectangles are stale. Both re-apply
-  // from state rather than being re-derived by their own callers.
-  wbApplySearchHighlight();
-  //: The navigator and the picker's count are the page board's chrome: an
-  //: embed's draw (wbInstances' `draw`) leaves them be (L-whiteboard-58).
-  if (!wbInstances.active.container) {
-    wbRenderNavigator();
-    wbSyncBoardCount();
-  }
-  wbMapAfterRender();
+  wbRenderStep(() => {
+    if (cancelled) wbUpdateSelectionBar();
+    // A render replaces cards, so search highlights and the navigator's rectangles re-apply from state.
+    wbApplySearchHighlight();
+    //: The navigator and the picker's count are the page board's chrome, not an embed's (L-whiteboard-58).
+    if (!wbInstances.active.container) {
+      wbRenderNavigator();
+      wbSyncBoardCount();
+    }
+    wbMapAfterRender();
+  });
 }
 
 // Folded in whole from whiteboard-cull.js (L-general-111: the boards pack's request count); nothing below runs before this file loads.

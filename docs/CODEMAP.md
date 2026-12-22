@@ -1,10 +1,10 @@
 # Code map
 
-Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32607, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10338, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32611, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
-## Frontend functions (10334)
+## Frontend functions (10338)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -13112,9 +13112,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `initWhiteboard` | frontend/js/whiteboard-render.js:8 |
 | `renderWhiteboardNow` | frontend/js/whiteboard-render.js:606 |
-| `wbCullNow` | frontend/js/whiteboard-render.js:693 |
-| `wbScheduleCull` | frontend/js/whiteboard-render.js:665 |
-| `wbZoomSettle` | frontend/js/whiteboard-render.js:685 |
+| `wbCullNow` | frontend/js/whiteboard-render.js:692 |
+| `wbScheduleCull` | frontend/js/whiteboard-render.js:664 |
+| `wbZoomSettle` | frontend/js/whiteboard-render.js:684 |
 
 ### frontend/js/whiteboard-search.js (19)
 
@@ -13542,25 +13542,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `useWorkspace` | frontend/js/whiteboard-workspace.js:127 |
 | `workspaceRows` | frontend/js/whiteboard-workspace.js:160 |
 
-### frontend/js/whiteboard.js (16)
+### frontend/js/whiteboard.js (20)
 
 | Name | File:line |
 |---|---|
-| `addBoardToNote` | frontend/js/whiteboard.js:1680 |
-| `dragging` | frontend/js/whiteboard.js:1073 |
+| `addBoardToNote` | frontend/js/whiteboard.js:1731 |
+| `dragging` | frontend/js/whiteboard.js:1124 |
 | `handleWbZoom` | frontend/js/whiteboard.js:276 |
-| `highlighterBlend` | frontend/js/whiteboard.js:1700 |
-| `openWhiteboardBoard` | frontend/js/whiteboard.js:1345 |
-| `pickNotesDialog` | frontend/js/whiteboard.js:1592 |
-| `renderWbGestureHints` | frontend/js/whiteboard.js:1460 |
-| `renderWhiteboard` | frontend/js/whiteboard.js:888 |
-| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1516 |
-| `wbCancelBoardTimers` | frontend/js/whiteboard.js:1324 |
-| `wbCanvasOpenClass` | frontend/js/whiteboard.js:1253 |
+| `highlighterBlend` | frontend/js/whiteboard.js:1751 |
+| `openWhiteboardBoard` | frontend/js/whiteboard.js:1396 |
+| `pickNotesDialog` | frontend/js/whiteboard.js:1643 |
+| `renderWbGestureHints` | frontend/js/whiteboard.js:1511 |
+| `renderWhiteboard` | frontend/js/whiteboard.js:936 |
+| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1567 |
+| `wbCancelBoardTimers` | frontend/js/whiteboard.js:1375 |
+| `wbCanvasOpenClass` | frontend/js/whiteboard.js:1304 |
 | `wbEndPanShield` | frontend/js/whiteboard.js:257 |
-| `wbLeaveFullscreen` | frontend/js/whiteboard.js:1309 |
-| `wbShowBoardsLanding` | frontend/js/whiteboard.js:1271 |
-| `wbShowCanvasView` | frontend/js/whiteboard.js:1257 |
+| `wbLeaveFullscreen` | frontend/js/whiteboard.js:1360 |
+| `wbNextFrame` | frontend/js/whiteboard.js:901 |
+| `wbRenderPhased` | frontend/js/whiteboard.js:913 |
+| `wbRenderRest` | frontend/js/whiteboard.js:896 |
+| `wbRenderStep` | frontend/js/whiteboard.js:891 |
+| `wbShowBoardsLanding` | frontend/js/whiteboard.js:1322 |
+| `wbShowCanvasView` | frontend/js/whiteboard.js:1308 |
 | `wbZoomFilter` | frontend/js/whiteboard.js:77 |
 
 ### frontend/js/wiki-peek.js (1)
@@ -40087,7 +40091,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32607)
+## Tests (32611)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40477,6 +40481,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_board_narrate.py | 8 |
 | tests/test_board_only_media.py | 12 |
 | tests/test_board_open_fit_1428.py | 5 |
+| tests/test_board_open_phases_2131.py | 4 |
 | tests/test_board_pan_layers.py | 2 |
 | tests/test_board_paper_frames.py | 4 |
 | tests/test_board_perf_1212.py | 6 |

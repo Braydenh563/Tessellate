@@ -1475,9 +1475,8 @@
       theme: mapIndex ? JSON.stringify(wbMapTheme()) : "",
       fold: wbBoardBackground().sticky_fold !== false,
     };
-    // An image's own src can change (rare: nothing in this UI replaces one
-    // yet, but a future paste-to-replace shouldn't need this rewritten) and a
-    // text box's saved colour/size might have changed elsewhere (undo/redo);
+    // An image's src can change (rare, a future paste-to-replace) and a text
+    // box's saved colour/size might have changed elsewhere (undo/redo);
     // the text itself is deliberately left alone here so a re-render mid-edit
     // (another item moving, say) can't overwrite what's being typed.
     //: **Moves are written after the measure, and only what was repainted is
@@ -1505,13 +1504,14 @@
       if (!mapHidden?.has(id)) wbMapNodePool.delete(id);
     }
 
-    if (mapIndex) wbMeasureMapNodes(objectUpdate, repainted);
-    if (wbAddGate.renderHold) wbAddGate.renderHold.moves.push(...movesLater);
-    else for (const [el, place] of movesLater) el.style.transform = place;
+    wbRenderStep(() => {
+      if (mapIndex) wbMeasureMapNodes(objectUpdate, repainted);
+      if (wbAddGate.renderHold) wbAddGate.renderHold.moves.push(...movesLater);
+      else for (const [el, place] of movesLater) el.style.transform = place;
+    });
   }
 
-  //: The file's surface: what other files call (L634).
-  //: Private names a sweep drives (scratchpad/ui-sweeps), on an exported name so the shared scope does not grow.
+  //: The file's surface (L634). Private names a sweep drives (scratchpad/ui-sweeps), on an exported name so the shared scope does not grow.
   renderWbObjects.sweep = { wbResizeHandleTitle, wbScheduleStickyDates };
   Object.assign(window, { wbScheduleRender, wbCloseOrphanedPopovers, wbDeleteSketch, wbDeleteNode, wbDeleteObject, wbDeleteItems, wbResetRotation, wbCardFitHeight, wbFitImage, wbFitToText, wbSaveNode, wbSaveObject, wbSaveMany, wbSketchSetD, wbSketchSetProps, wbTakeMoveRun, wbApplyMoveRun, renderWbObjects });
 })();
