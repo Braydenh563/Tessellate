@@ -41,6 +41,7 @@ from tessellate.core.database import (
     impersonate_workspace,
 )
 from tessellate.entry import export_folder, private_board, sync_links
+from tessellate.entry.rows import _iso, _row
 from tessellate.entry.sync_segments import note_sid
 
 FORMAT = 1
@@ -66,7 +67,7 @@ def withheld(state: dict) -> dict[str, Any]:
 
 
 def iso(value: Any) -> str | None:
-    return export_folder._iso(value) if value is not None else None  # noqa: SLF001  # one date format for both
+    return _iso(value) if value is not None else None  # one date format for both
 
 
 def digest(value: object) -> str:
@@ -136,7 +137,7 @@ def _canvas(session: Session, board: Entry) -> dict[str, list[dict]]:
     for key, model in CANVAS:
         rows = []
         for row in session.scalars(select(model).where(model.board_id == board.id).order_by(model.id)):
-            record = export_folder._row(row, _ROW_LEFT_OUT)  # noqa: SLF001  # the export's one row shape
+            record = _row(row, _ROW_LEFT_OUT)  # the export's one row shape
             if board.is_private and model in SEALED:
                 record.update(raw(session, model, row.id))
             elif model is WhiteboardNode and note_private(session, row.entry_id):

@@ -282,6 +282,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Clock: turning an alarm on or off, saving an edit, Snooze and Dismiss each offer Undo, and a new timer is scrolled into view in a short window.
 - Focus timer: Reset is a worded button beside Start, like the Clock's.
 - Boards and maps: a note's files show in the sidebar list and on its card, where each opens; a double-click opens a picture, and Open in the right-click menu opens whatever the item stands for; Link, on a shape or a map topic, offers a note, document, file or picture as well as a page; Insert places a document or file from the library (owner, 2026-12-22).
+- Tables: wrapped cell text lines up with its first line while editing.
+- Markdown exports quote a category or tag holding a colon, comma or quote, and import reads it back.
+- Export notebook folder now carries saved chats and reminders tied to nothing, and Import brings them back.
+- Backups: two asked for at the same moment both succeed (most failed), and "Back up now" waits while one runs.
+- Notes: "Download .md" on one note carries its tags, date and category, as the whole-notebook export does.
+- Documents: Word export writes a `[[link]]` as its name, not the brackets, and keeps the note names in a table of notes.
+- Documents: a `|` typed in a table cell stays in the cell instead of cutting it in two.
+- Import: a Windows-1252 text file (older Notepad, Excel) keeps its accents and dashes in documents, notes and reminders, and a document import says how it was read.
+- Documents: the plain text export keeps `>`, `#`, `*` and `==` that are words, and leaves inline code as typed.
+- Documents: History keeps the text from before a sitting however many autosaves follow (select all and retype lost it), keeps the text before a big cut or a bad paste, and never prunes a named version.
 - Chat: a card cancelled or undone after its answer was saved stays that way after a reload; it came back live and could be pressed.
 - Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.
 - Notices: a plain notice with something to press shows its button again ("Undo", "Where you left off", "All keys", "Open packages").

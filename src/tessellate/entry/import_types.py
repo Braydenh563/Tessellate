@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from tessellate.core import textdecode
+
 
 @dataclass
 class Imported:
@@ -35,9 +37,6 @@ class ReadResult:
 
 
 def _text(data: bytes) -> str | None:
-    for encoding in ("utf-8-sig", "utf-16"):
-        try:
-            return data.decode(encoding)
-        except UnicodeDecodeError:
-            continue
-    return None
+    """The file's text (`textdecode.decode`), or None for a binary one."""
+    text = textdecode.decode(data)[0]
+    return None if "\x00" in text else text

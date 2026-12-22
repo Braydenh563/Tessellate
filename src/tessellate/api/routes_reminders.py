@@ -23,7 +23,7 @@ from urllib.parse import quote, urlencode
 from tessellate.ai import adapt_answers_use, recognise as rec
 from tessellate.ai import recognise_reminders, reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
-from tessellate.core import activity, deps, ics_import, reminder_token
+from tessellate.core import activity, deps, ics_import, reminder_token, textdecode
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space
@@ -485,7 +485,7 @@ def import_ics(
     raw = file.file.read(ics_import.MAX_BYTES + 1)
     if len(raw) > ics_import.MAX_BYTES:
         raise HTTPException(status_code=413, detail="That calendar file is over 2 MB. Export only the reminders and try again.")
-    text = raw.decode("utf-8", errors="replace")
+    text = textdecode.decode(raw)[0]
     if "BEGIN:VCALENDAR" not in text.upper():
         raise HTTPException(status_code=422, detail="That is not a calendar (.ics) file.")
     reading = ics_import.read(text, tz_offset_minutes)
