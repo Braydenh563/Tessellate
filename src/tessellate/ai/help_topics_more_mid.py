@@ -1052,7 +1052,7 @@ MID_TOPICS.extend(
                 "With a mouse, any panel "
                 "with a title row (the agent, Find anything, Statistics, Settings "
                 "and the rest) can sit where you want it: drag its head to move it "
-                "and drag any edge or corner to resize it from that side. "
+                "and any edge or corner to resize it. "
                 "The head always stays on screen, and the content scrolls inside. "
                 "A moved or docked panel drops the backdrop, "
                 "so the app beside it works. A click outside shuts a centred "
