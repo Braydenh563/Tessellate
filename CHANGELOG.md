@@ -41,6 +41,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: the open-in-steps code adds no global names and no frame loop (it hangs off `renderWhiteboard.parts` and `wbExportPaint`), so both ratchets hold.
 - Boards: the thumbnail reads culled items' styles in idle slices before drawing; the first draw of a 250-topic map was a 307 to 539 ms task at 4x, now at most 155 ms (L-whiteboard-2131).
 - Boards: a map of 80 or more items opens in steps, a task each (items, measure, lines, framing), so a 250-topic map's one 620 ms task at 4x CPU is now at most 240 ms (L-whiteboard-2131).
+- Boards: a board opens without the library sidebar, layers panel and shape picker (519 to 488 KB of script served); the first use of any of them fetches them, and a board holding a library copy fetches them to keep it up to date (L-whiteboard-2500).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

@@ -362,14 +362,14 @@
         ? `New note ${dir.words}, joined (Alt+Shift+Arrow)`
         : `Copy ${dir.words} and join (Alt+Shift+Arrow)`;
       grip.append(title);
-      //: A drag from the arrow to empty space opens the shape picker there (`wbFmtState.libraryMore`); a click copies.
+      //: A drag from the arrow to empty space opens the shape picker there (`wbLibGripPress`); a click copies.
       grip.addEventListener("pointerdown", (e) => {
         e.stopPropagation();
-        if (source.kind !== "node") wbFmtState.libraryMore?.gripPress(e, name);
+        if (source.kind !== "node") wbLibGripPress(e, name);
       });
       grip.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (source.kind !== "node" && wbFmtState.libraryMore?.dragged()) return;
+        if (source.kind !== "node" && wbLibDragged()) return;
         wbCloneConnect(name);
       });
       at.append(grip);

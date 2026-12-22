@@ -97,8 +97,7 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-stacking.js", //: After whiteboard.js: stacking order, layer order and bulk move; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-bar.js", //: After whiteboard.js: the selection bar and context strip; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-commands.js",
-    "/js/whiteboard-library.js",
-    "/js/whiteboard-library-layers.js", //: The layers panel, out of whiteboard-library.js (L-world-class-914 size cap), sharing `WbLibraryKit`.
+    "/js/whiteboard-library-state.js", //: What the board reads of the sidebar before the `boardSide` bundle is in (L-whiteboard-2500).
     //: The New board dialog and every template's picture (INBOX 715).
     "/js/whiteboard-templates.js",
     "/js/whiteboard-format.js",
@@ -124,7 +123,6 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-effects.js", //: Text shadow, glass, a picture fill, mirroring and the status bar; joins `wbFmtState` (whiteboard-format.js), names whiteboard.js at run time only.
     "/js/whiteboard-pdf.js", //: A PDF dropped on a board, placed as pages or kept as one object; joins `wbFmtState`, names whiteboard.js at run time only.
     "/js/whiteboard-shape-table.js", //: The table of JS-drawn shapes (cylinder, cube, step...): the picker rows, resize and draw.io words; joins `wbFmtState`.
-    "/js/whiteboard-library-more.js", //: The shape picker and Replace with a library shape; names whiteboard.js and whiteboard-library.js at run time only.
     "/js/whiteboard-interchange.js",
     "/js/whiteboard-interchange-drawio.js", //: The draw.io reader and writer, out of whiteboard-interchange.js (L-world-class-914 size cap), sharing `WbInterchangeKit`.
     "/js/whiteboard-convert.js", //: GraphML, Miro, PlantUML and EMF in, through the server, and the board as PlantUML text out; joins `wbFmtState`, names whiteboard-interchange.js at run time only.
@@ -278,6 +276,13 @@ Object.assign(LAZY_MODULES, {
   captureAskMore: ["/js/sheets-selects-late.js", "/js/editor.js", "/js/capture-ask-more.js"],
 });
 Object.assign(LAZY_MODULES, {
+  //: The board's sidebar, layers and shape picker (L-whiteboard-2500), fetched by the first use of any of them.
+  boardSide: [
+    ...LAZY_MODULES.boards,
+    "/js/whiteboard-library.js",
+    "/js/whiteboard-library-layers.js", //: The layers panel, out of whiteboard-library.js (L-world-class-914 size cap), sharing `WbLibraryKit`.
+    "/js/whiteboard-library-more.js", //: The shape picker and Replace with a library shape.
+  ],
   //: The board's ink (L-whiteboard-145, owner 2026-12-21): the smoothed pen, shape clean-up and replay, out of the first board open.
   //: `wbInkWarm` (whiteboard-caps.js) fetches it on a drawing tool, the first ink or hollow-ended line a render meets, and a stroke's end.
   boardInk: [
@@ -300,6 +305,10 @@ window.toggleWebPanel = function toggleWebPanelStandIn(show, ...rest) {
 };
 setTimeout(() => ["loadFailed", "modelMenu", "entryCard", "uiReveal"].forEach(ensureModule), 3000);
 //: The OCR reader's entry points called from files that stay in the Library list (L-ui-modernisation-2053): a tile or the lightbox opens the reader, the reading badge's bin and clean rows run, the caption edit asks the model. Each is a gesture or awaited, and nobody reads a value other than the promise.
+//: Async, and no caller reads a value at once.
+installStandIns({
+  boardSide: ["wbOpenSidebar", "wbLoadLibrary", "wbLoadIcons", "wbOpenStickerPicker", "wbPlaceSticker", "wbLibPlace", "wbLibCreate", "wbSaveSelectionToLibrary", "wbSaveShapeToLibrary", "wbSaveStyleToLibrary", "wbSavePaletteToLibrary", "wbSavePresetToLibrary", "wbSaveBranchToLibrary", "wbSaveBoardAsTemplate", "wbLibImportFile", "wbPageGo", "wbSaveNamedLayers", "wbMoveSelectionToLayer"],
+});
 installStandIns({
   libraryOcr: ["openOcrWorkspace", "openPageReader", "ocrLoadPage", "ocrOfferBinUndo", "ocrBinField", "ocrCleanLoops", "analyseMediaRow"],
 });
