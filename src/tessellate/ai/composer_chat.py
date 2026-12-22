@@ -21,6 +21,7 @@ from __future__ import annotations
 import re
 
 from tessellate.ai import phrasing, recognise_questions
+from tessellate.core.sentence_end import SENTENCE_END
 
 _END = r"[\s?.!]*$"
 
@@ -49,7 +50,7 @@ def _plain(text: str) -> str:
 
 
 def _sentences(text: str) -> list[str]:
-    parts = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“\"])|\n+", _plain(text))
+    parts = re.split(SENTENCE_END + r"\s+(?=[A-Z0-9“\"])|\n+", _plain(text))
     return [p.strip(" -") for p in parts if p.strip(" -")]
 
 

@@ -52,10 +52,10 @@ const NOTES = [
   await page.waitForTimeout(600);
   const before = await page.evaluate(() => {
     const a = document.querySelector('#ai-answer');
-    const ps = [...a.querySelectorAll(':scope > p')];
+    const ps = [...a.querySelectorAll(':scope > p, :scope > ul > li')];
     return {
       shown: ps.filter((p) => !p.hidden).length,
-      hidden: ps.filter((p) => p.hidden).length,
+      hidden: ps.filter((p) => p.hidden && getComputedStyle(p).display === 'none').length,
       button: a.querySelector('.digest-more')?.textContent.trim() || null,
       expanded: a.querySelector('.digest-more')?.getAttribute('aria-expanded'),
       marks: a.querySelectorAll('.answer-citation').length,
@@ -71,7 +71,7 @@ const NOTES = [
     after = await page.evaluate(() => {
       const a = document.querySelector('#ai-answer');
       return {
-        hidden: [...a.querySelectorAll(':scope > p')].filter((p) => p.hidden).length,
+        hidden: [...a.querySelectorAll(':scope > p, :scope > ul > li')].filter((p) => p.hidden).length,
         button: !!a.querySelector('.digest-more'),
         focus: document.activeElement?.tagName + ':' + (document.activeElement?.textContent || '').slice(0, 40),
         height: Math.round(a.getBoundingClientRect().height),

@@ -260,9 +260,23 @@ def _ranked(kind: str, notes: list, today: date, low: bool) -> list[Row]:  # noq
     return sorted(rows, key=lambda r: (r.key, r.view.rank), reverse=not low)
 
 
+#: "£12 a month", "£90/yr", "$15 per week": the span a price is for, written straight after it.
+_SPAN = lazy_compile(r"^\s*(?:/|an?\b|per\b|each\b|every\b)?\s*(day|week|month|year|dai|mo\b|yr|wk|annual)", re.I)
+_SPANS = {"mo": "month", "yr": "year", "annual": "year", "wk": "week", "dai": "day"}
+
+
+def _span(row: Row) -> str:
+    """The span a row's price is for, "" for a price in all."""
+    if not row.money or row.at is None:
+        return ""
+    found = _SPAN.match(str(row.view.note.get("content") or "")[row.at + len(row.shown):])
+    return _SPANS.get(found.group(1).lower(), found.group(1).lower()) if found else ""
+
+
 def _versus(key: str, rows: list[Row]) -> Versus | None:
-    """None when fewer than two notes are ranked or the first two tie."""
-    if len(rows) < 2 or rows[0].key == rows[1].key:
+    """None when fewer than two notes are ranked, the first two tie, or their prices are for two
+    spans: £12 a month is not cheaper than £90 a year, nor than a bare £90."""
+    if len(rows) < 2 or rows[0].key == rows[1].key or _span(rows[0]) != _span(rows[1]):
         return None
     return Versus(_SUPERLATIVE.get(key, key) if len(rows) > 2 else key, rows)
 

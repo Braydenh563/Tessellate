@@ -7,6 +7,7 @@ turn here: keeping the streaming path simple and the history durable.
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timedelta
 from typing import Annotated
 
@@ -379,11 +380,23 @@ def _hydrate_act(message: dict, slot: int, act: dict) -> None:
         act["undo"] = [step for step in (result.get("undo") or []) if isinstance(step, dict)]
 
 
+def _uninvite(message: dict) -> None:
+    """An expired card cannot be pressed, so the answer's first line, when it asks for the press
+    ("Confirm when you are ready"), goes: the card under it names the change and says it expired."""
+    first, _, rest = str(message.get("content") or "").partition("\n")
+    if re.search(r"\bconfirm\b", first, re.I):
+        message["content"] = rest.lstrip("\n")
+
+
 def _hydrate_acts(messages: list[dict]) -> None:
     """Each saved card gets its state, and a pressed one the summary and Undo the server kept; a note offer goes back into the turn's support."""
     for message in messages:
-        for slot, act in enumerate(message.get("acts") or []):
+        acts = message.get("acts") or []
+        for slot, act in enumerate(acts):
             _hydrate_act(message, slot, act)
+        #: Only when every card under it expired: one still waiting keeps its invitation.
+        if acts and all(act["state"] == "expired" for act in acts):
+            _uninvite(message)
 
 
 def _frame_fields(turn: TurnBody) -> dict:

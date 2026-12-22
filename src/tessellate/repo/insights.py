@@ -35,12 +35,14 @@ NAME_CHARS = 600
 
 def sky(session: Session, categories: int, each: int) -> list:
     """(id, category, the note's opening, its length, created_at) of the newest `each` notes in each of the
-    `categories` biggest categories: the constellation's stars. Never a private note, whose words stay sealed."""
+    `categories` biggest categories: the constellation's stars. Never a private note, whose words stay sealed.
+    Equals go by name, as `categories.note_counts` lists them: the two are drawn as one sky."""
     biggest = (
         select(Entry.category_id)
-        .where(*_notes(), Entry.category_id.is_not(None))
+        .join(Category, Category.id == Entry.category_id)
+        .where(*_notes())
         .group_by(Entry.category_id)
-        .order_by(func.count(Entry.id).desc())
+        .order_by(func.count(Entry.id).desc(), Category.name)
         .limit(categories)
         .subquery()
     )

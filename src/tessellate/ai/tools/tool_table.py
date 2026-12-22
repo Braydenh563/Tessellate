@@ -1236,7 +1236,7 @@ TOOLS: dict[str, ToolSpec] = {
                     "due_at": {"type": "string", "description": "An exact ISO date-time"},
                     "note_id": {"type": "integer"},
                     "priority": {"type": "string", "enum": ["low", "normal", "high"]},
-                    "recurring": {"type": "string", "enum": ["none", "daily", "weekly", "monthly"]},
+                    "recurring": {"type": "string", "description": "none, daily, weekly, monthly, or a rule: FREQ=WEEKLY;BYDAY=MO,WE"},
                     "description": {"type": "string", "description": "More detail than the reminder's words, only if the user said it"},
                     "location": {"type": "string", "description": "Where, only if the user said it"},
                     "people": {"type": "array", "items": {"type": "string"}, "description": "Who it involves, only if the user named them"},

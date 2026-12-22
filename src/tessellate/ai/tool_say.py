@@ -27,7 +27,8 @@ import re
 from collections.abc import Callable
 from datetime import date, datetime
 
-from tessellate.ai import note_recency, recognise
+from tessellate.ai import note_rank, note_recency, recognise
+from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.realise import count_noun, cut_title, join_items, named_lead
 from tessellate.ai.tool_say_lists import _did, _entities, _history_said, _records_said, _studying, _summary_said
 from tessellate.ai.tool_say_links import BOARDS, CHATS, CONTACTS, DOCUMENTS, FILES, GOALS, GRAPH, TASKS, NOTES, REMINDERS, SKILLS, _chips, _gist, _name, _note_row, _number, _plain, _quoted, _sentence, _table, _when, board_at, document_at, link, note_at, settings_at  # noqa: F401
@@ -203,7 +204,7 @@ def _search_notes(result: dict, args: dict) -> Said:
             return _found_notes("", [], 0, f"Nothing matched “{query}”. Try other words, or browse them in Notes.")
         lead = f"Here are {newest}." if len(notes) > 1 else f"Here is {newest}."
         return _found_notes(lead, notes, total, f"I found no notes{about}.")
-    return _found_notes(f"I found {count_noun(total, 'note')}{about}.", notes, total, f"I found no notes{about}. Try other words, or browse them in Notes.")
+    return _found_notes(note_rank.found_lead(query, total, bool(result.get("not_matches"))), notes, total, f"I found no notes{about}. Try other words, or browse them in Notes.")
 
 
 def _filed_where(result: dict) -> str:
@@ -826,7 +827,8 @@ def _reminder_set(result: dict, args: dict) -> Said:
     when = _when(result.get("due_at")) or str(result.get("due") or "")
     if result.get("existing"):
         return f"You already have that reminder, to {_lower_first(str(result.get('text') or args.get('text') or 'do that'))} on {when}.", "", _chips(("Open Reminders", REMINDERS))
-    again = {"daily": "every day", "weekly": "every week", "monthly": "every month"}.get(str(result.get("recurring") or ""))
+    repeat = str(result.get("recurring") or "none")
+    again = "" if repeat == "none" else rule_words(repeat)
     return f"I'll remind you to {_lower_first(str(result.get('text') or args.get('text') or 'do that'))} on {when}{f', then {again}' if again else ''}.", "", _chips(("Open Reminders", REMINDERS))
 
 

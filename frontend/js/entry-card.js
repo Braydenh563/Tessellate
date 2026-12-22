@@ -7,8 +7,6 @@
   // waits for it and draws once it is in, the phone's note page and a document's
   // embedded note wait the same way, and the bundles that carry answer-kit.js list
   // it first (`clickableResult` draws a card).
-  //: Measure a card again after its text or its fold changed: a ResizeObserver only speaks on a change of size.
-  const noteClampRefit = (content) => (noteClampFit.unobserve(content), noteClampFit.observe(content));
 
   //: **One listener per kind on the host, not one per control per row** (L-general-507, 509: a row carried 15 and
   //: a search repaint added 865). Controls file their handlers here; the host runs them from the target outwards,

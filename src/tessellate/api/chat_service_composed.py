@@ -14,7 +14,7 @@ from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link,
 from tessellate.ai import (
     validate,
 )
-from tessellate.api import chat_chips, chat_items, chat_recent, chat_pick, chat_service_walk, chat_web
+from tessellate.api import chat_chips, chat_items, chat_nearest, chat_recent, chat_pick, chat_service_walk, chat_web
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.core.config import user_now
@@ -243,13 +243,17 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     result, follow, current, older = _composed_result(req, prepared)
     if (howto := _app_howto_events(req, result, follow)) is not None:
         return howto
+    result = chat_nearest.off_subject(req, result, follow, composer._words)
     said_none, missed = _said_none_or_missed(result)
+    if (nearest := chat_nearest.instead_of_a_miss(req, result, follow, missed, composer._words)) is not None:
+        return nearest
     if missed:
         redirected = _missed_events(req, follow, ollama_running, result)
         if redirected is not None:
             #: A question back is no answer from the notes searched: no "Sources: 1 note" under it (lane DT).
             return redirected if redirected[0].get("type") == "meta" else [*chat_web.nothing_found_meta(prepared), *redirected]
     text, asks = _composed_text(req, prepared, result, follow, missed=missed, said_none=said_none)
+    text = chat_nearest.with_verdict(req, text, result, follow, composer._words)
     text = _with_older(text, _older_dates(req, current, result, older), result)
     text = _changed_line(req, text, current, result)
     text = _with_words_only(text, prepared, result, req.session)

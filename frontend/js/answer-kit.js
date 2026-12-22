@@ -1197,9 +1197,8 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
 
   function chatSourcesPanel(input) {
     //: `input.sources` when the caller has already built the list, so the
-    //: numbers on these rows are the same numbers the inline citations used.
-    //: Two derivations of "the same" order is how they drift apart, which is
-    //: what INBOX 81's second half is about.
+    //: numbers on these rows are the numbers the inline citations used (two
+    //: derivations of "the same" order drift apart: INBOX 81's second half).
     const sources = input.sources || chatSourcesFrom(input);
     if (!sources.length) return null;
     //: **The number on a card is the number in the answer**, which stops being
@@ -1230,6 +1229,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       const n = sources.filter((s) => s.kind === g.key).length;
       return n ? `${n} ${n === 1 ? g.one : g.many}` : null;
     }).filter(Boolean);
+    if (!counts.length) return null; // never a bare "Sources:" (it stood under a consent card)
     const how = sourcesFoundBy(input, sources);
     setLabel(summary, `ph:books Sources: ${counts.join(" · ")}${how}`);
     summary.title = "What this answer drew on";

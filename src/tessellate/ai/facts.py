@@ -67,6 +67,7 @@ from tessellate.ai import presets
 from tessellate.core import jobruns, model_gate, undo_bin
 from tessellate.core.database import DerivedFact, Entry, EntryLink, utcnow
 from tessellate.core.logbuffer import safe_value
+from tessellate.core.sentence_end import ends_at
 
 logger = logging.getLogger("tessellate.ai.facts")
 
@@ -135,7 +136,7 @@ def _sentence_spans(content: str):  # noqa: ANN202
             at += 1
             continue
         end = at
-        while end < size and content[end] not in _BREAKS:
+        while end < size and content[end] != "\n" and not (content[end] in _ENDS and not content[end + 1 : end + 2].isalnum() and ends_at(content, end + 1)):
             end += 1
         while end < size and content[end] in _ENDS:
             end += 1

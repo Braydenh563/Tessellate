@@ -175,7 +175,7 @@ def _act_events(req: _StreamRequest, prepared: dict) -> Iterator[dict]:
         #: reply's time fills it (`reading._follow_slot`).
         from tessellate.ai import commands, personal, reminder_dates
 
-        found = None if parsed.get("impossible") or parsed.get("unreadable") else reminder_dates.ask_line(personal.notes_of(req.session), req.question, str(parsed.get("said") or parsed.get("text") or ""), user_now(deps.get_config()))
+        found = None if parsed.keys() & {"ask", "impossible", "unreadable"} else reminder_dates.ask_line(personal.notes_of(req.session), req.question, str(parsed.get("said") or parsed.get("text") or ""), user_now(deps.get_config()))
         yield {"type": "answer", "delta": found or commands.ask_when_for(parsed)}
         return
     yield from _act_planned_events(req, parsed)

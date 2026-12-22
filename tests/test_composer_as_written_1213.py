@@ -20,7 +20,7 @@ from datetime import date
 
 import pytest
 
-from tessellate.ai import composer_digest, composer_digest_sentences, composer_stale, librarian
+from tessellate.ai import composer_day_said, composer_digest, composer_digest_sentences, composer_stale, librarian
 from tessellate.ai.composer_digest_tense import _backshift
 
 TODAY = date(2026, 12, 13)
@@ -37,7 +37,7 @@ NOTES = [
 
 @pytest.fixture(autouse=True)
 def _monday_first(monkeypatch):
-    monkeypatch.setattr(composer_digest_sentences, "_week_first", lambda: 0)
+    monkeypatch.setattr(composer_day_said, "_week_first", lambda: 0)
 
 
 def _text(question: str, notes: list[dict] = NOTES) -> str:

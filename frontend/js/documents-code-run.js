@@ -49,6 +49,13 @@ function docPanelChord(event) {
   return false;
 }
 
+//: The panel's chords reach an open code file from anywhere in the window, before the app's table (audit a3): after
+//: Run, Ctrl+Shift+D was "new document". A key typed in the editor keeps its own path (documents-ide.js `docIdeKeydown`).
+document.addEventListener("keydown", (event) => {
+  if (!docCmView?.dom.getClientRects().length || docCmView.dom.contains(event.target) || [...document.querySelectorAll(".modal-overlay:not(.hidden), dialog[open]")].some((m) => m.getClientRects().length)) return;
+  if (docPanelChord(event)) { event.preventDefault(); event.stopImmediatePropagation(); }
+}, true);
+
 //: Clear clears the tab you are looking at; Problems is the checks', not
 //: yours to clear.
 function docRunClearTab() {
@@ -168,6 +175,7 @@ function docConsoleMessage(data) {
     docRun.timer = setTimeout(() => docConsoleOvertime(seq, docConsoleLang()), DOC_RUN_TIMEOUT_MS);
     return;
   }
+  if (data.t === "skip") return void docRunRow("info", `${nounCount(Number(data.n) || 0, "line")} hidden`, null, log);
   if (data.t === "log") {
     docRunRow(String(data.level || "log"), String(data.text ?? ""), Number(data.line) || null, log);
     return;
@@ -213,7 +221,7 @@ function docRunShowStdin(show) {
   docRun.stdinWrap.classList.toggle("hidden", !show);
   docRun.stdinButton.setAttribute("aria-expanded", String(show));
   docRun.view.requestMeasure();
-  if (show) docRun.stdin.focus();
+  if (show) docRunShowTab("output"), docRun.stdin.focus();
 }
 
 //: Preview live, remembered for every document (a preference, not a
@@ -291,8 +299,9 @@ function docRunJobCall(path, options) {
   });
 }
 
-function docRunJobArm(id) {
-  if (!docRun) return;
+function docRunJobArm(id, prepared) {
+  //: A preview on screen is not a background job.
+  if (!docRun || (prepared?.shows && !prepared.debug)) return;
   const run = docRun;
   docRunJobEnd(run);
   //: D38: the end of a job bumps `jobSeq`, so an answer that lands after the
@@ -389,8 +398,11 @@ function docRunRow(level, text, line, into = null, follow = true) {
     row.appendChild(link);
   }
   list.appendChild(row);
-  if (list === docRun.log) docRun.rows += 1;
-  if (follow) row.scrollIntoView({ block: "nearest" });
+  if (list !== docRun.log) return void (follow && row.scrollIntoView({ block: "nearest" }));
+  docRun.rows += 1;
+  window.runTrimOutput?.(docRun, DOC_RUN_MAX_ROWS);
+  //: Once a frame: scrolling to each of a flood's lines laid the panel out for each.
+  if (follow) docRun.view.requestMeasure({ key: docRun.log, read: () => null, write: () => docRun?.log.lastElementChild?.scrollIntoView({ block: "nearest" }) });
 }
 
 //: A statement's result (SQL, D5): a table row in the log, its cells as
@@ -579,20 +591,6 @@ function docRunClose() {
   //: Closed on purpose: nothing to bring back when this document returns.
   DOC_PANEL.kept.delete(currentDoc?.id ?? null);
   docCmView?.focus();
-}
-
-//: Run pressed with no Python: the panel repeats the card notice's sentence
-//: and nothing else, so the one install prompt is the notice's (L-documents-294).
-function docRunPythonMissing() {
-  if (!docRun) return;
-  const text = "Running Python files needs the Python runner.";
-  docRunRow("info", text, null);
-  docRunSetStatus("", false);
-  //: Said on the pane in view: Debug stayed at "Running to the next breakpoint" and Tests empty, this line behind both.
-  if (docRun.debug) {
-    DOC_DEBUG.said = text;
-    docDebugEnded("done", true);
-  } else docRunShowTab("output");
 }
 
 //: The ten seconds, from now, for run `id`.

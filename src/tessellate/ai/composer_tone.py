@@ -26,6 +26,7 @@ import re
 from collections.abc import Sequence
 
 from tessellate.ai import composer_compose as compose
+from tessellate.core.sentence_end import SENTENCE_END
 
 
 def length(mode: str | None) -> str:
@@ -33,7 +34,7 @@ def length(mode: str | None) -> str:
     return {"quick": "short", "detailed": "long"}.get(str(mode or "").strip().lower(), "normal")
 
 
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z\u201c\"(])")
+_SENTENCE_END = re.compile(SENTENCE_END + r"\s+(?=[A-Z\u201c\"(])")
 
 
 def fit(text: str, size: str, support: Sequence[str] = ()) -> str:

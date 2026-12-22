@@ -44,7 +44,7 @@ def test_a_guessed_category_deleted_before_save_is_not_made_again(client):
     answer = client.delete(f"/categories/{work}")
     assert answer.status_code == 200
     late = _save(client, "late", guessed=guessed)
-    assert late["category"] != "Work" and "standup" in late["tags"]
+    assert late["category"] != "Work" and late["tags"] == [], "a tag offer not pressed is not taken"
     left = client.get("/categories").json()
     assert "Work" not in {c["name"] for c in left}
 
@@ -58,7 +58,7 @@ def test_a_default_the_person_renamed_is_kept_although_no_note_has_it_yet(client
         _save(client, tags=["standup"])
     client.patch("/adapt/capture/tag:standup", json={"text": "daily"})
     assert _guess(client) == ["tag:daily"]
-    assert _save(client, guessed=["tag:daily"])["tags"] == ["daily"]
+    assert _save(client, guessed=["tag:daily"])["tags"] == [], "offered, and added only by a press"
 
 
 # --- private notes ---------------------------------------------------------------------

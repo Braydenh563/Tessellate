@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 
 from tessellate.api import routes_insights_sky
 from tessellate.core.database import Category, Entry
+from tessellate.repo import categories as categories_repo
 from tessellate.repo import insights as insights_repo
 
 START = datetime(2026, 12, 1, 9, 0)
@@ -34,6 +35,15 @@ def test_the_newest_notes_of_the_biggest_categories(session):
         ("Work", "# Work 2"),
     ]
     assert all(r.length > len(r.opening.splitlines()[0]) for r in rows)
+
+
+def test_equal_categories_are_the_ones_the_counts_list_first(session):
+    """The counts broke a tie by name and the stars by id, so the last cluster of a tie had no notes behind it."""
+    for name in ("Pottery", "Maths", "Birds", "Attic"):
+        _write(session, name, 2)
+    listed = [name for name, _ in categories_repo.note_counts(session)][:2]
+    assert listed == ["Attic", "Birds"]
+    assert {r.category for r in insights_repo.sky(session, categories=2, each=5)} == set(listed)
 
 
 def test_a_private_binned_or_draft_note_is_no_star(session):

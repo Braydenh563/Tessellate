@@ -63,7 +63,8 @@ OBJECT_HEADS = frozenset(
 )
 #: Whether a word is in the person's notes, for the length of one `split`.
 _IN_NOTES: contextvars.ContextVar = contextvars.ContextVar("vocative_in_notes", default=None)
-_WORD = re.compile(r"[A-Za-z][A-Za-z'-]*")
+#: Letters of any alphabet: "café" was read as "caf" and called a nickname (audit 1222).
+_WORD = re.compile(r"[^\W\d_](?:[^\W\d_]|['-])*")
 _BRO = re.compile(r"^br[ou]h?[a-z]*$")
 
 
@@ -88,7 +89,8 @@ def _invented(word: str, known, strong: bool) -> bool:  # noqa: ANN001
     """In no dictionary, none of the person's words and none of their notes:
     "brotatockiibidyrizzler", not "isekai" in a notebook that has it."""
     low = word.lower()
-    if not low.isalpha() or len(low) < 3 or low in known:
+    #: The word lists hold English alone, so a word with an accent or in another script missing from them says nothing.
+    if not low.isalpha() or not low.isascii() or len(low) < 3 or low in known:
         return False
     if low in question_noise.SLANG or low in question_noise.SOCIAL or low in ASK_START or low in OBJECT_HEADS:
         return False

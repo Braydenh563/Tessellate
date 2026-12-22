@@ -327,3 +327,30 @@ def timed_distance(text: str) -> tuple[str, float, int] | None:
 def bare_prices(text: str) -> list[tuple[float, int, int]]:
     """(value, start, end) of each figure with two decimals and no sign ("84.20"); a whole number may be a count."""
     return [(float(m.group(1).replace(",", "") + m.group(2)), m.start(), m.end()) for m in _BARE_PRICE.finditer(text or "")]
+
+
+#: A sum of money: the sign, the figure, "k" or "million".
+SUM_OF_MONEY = lazy_compile(
+    #: "€1.200,50" and "1.200.000", then "12,50", then "1,200.50".
+    r"([$£€¥])\s?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?(?!\d|[.,]\d)|\d+,\d{1,2}(?!\d|[.,]\d)|\d[\d,]*(?:\.\d+)?)"
+    r"((?:k|m|mn|bn|b|tn)\b(?!\s?&)|\s?(?:thousand|grand|mil|million|billion|trillion)\b)?", re.I)
+_TIMES = {"k": 1e3, "thousand": 1e3, "grand": 1e3, "m": 1e6, "mn": 1e6, "mil": 1e6, "million": 1e6, "b": 1e9, "bn": 1e9, "billion": 1e9, "tn": 1e12, "trillion": 1e12}
+
+
+def sum_of(symbol: str, figure: str, times: str | None) -> float:
+    """The amount a sum of money says, its thousands marked by commas or, as in much of Europe, by dots: "€1.200" is
+    twelve hundred, "£1.459" the price of a litre."""
+    if re.fullmatch(r"\d+,\d{1,2}", figure) or "," in figure and figure.rfind(",") > figure.find(".") > -1:
+        figure = figure.replace(".", "").replace(",", ".")
+    elif figure.count(".") > 1 or symbol == "€" and re.fullmatch(r"\d{1,3}\.\d{3}", figure):
+        figure = figure.replace(".", "")
+    return float(figure.replace(",", "")) * _TIMES.get((times or "").strip().lower(), 1)
+
+
+#: An address, a number to ring (8 to 15 digits in groups, no date) and a formula ("A = P(1 + r/n)"): each is the
+#: thing asked for whether or not the note names it "email", "phone" or "formula" (audit 1222).
+WRITTEN_SHAPES = {
+    "email": lazy_compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}\.[A-Za-z]"),
+    "phone": lazy_compile(r"(?<![\w.,/-])(?!\d{4}-\d\d-\d\d)\+?\(?\d(?:[ ()-]{0,2}\d){7,14}(?![\w/])"),
+    "formula": lazy_compile(r"[A-Za-z)]\s?=\s?[\w(√π-]"),
+}

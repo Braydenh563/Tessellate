@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.sentence_end import NOT_ABBREVIATED
+
 #: A paragraph shorter than this joins the next one: a heading, a one-line
 #: list item or a sign-off is not a subject on its own, and a vector of three
 #: words matches every question that shares one of them.
@@ -28,7 +30,7 @@ CHUNK_MAX_PER_NOTE = 32
 _PARAGRAPH_BREAK = re.compile(r"\n[ \t]*\n+")
 #: The stop is matched, not looked behind: CodeQL ignores a lookbehind and reads a bare `\s+` as polynomial;
 #: only `m.end()` is used, which is the same either way.
-_SENTENCE_END = re.compile(r"[.!?]\s+")
+_SENTENCE_END = re.compile(r"[.!?]" + NOT_ABBREVIATED + r"\s+")
 _CHUNK_WORD = re.compile(r"[^\W_]+", re.UNICODE)
 
 

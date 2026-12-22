@@ -9,6 +9,7 @@ from datetime import date
 
 from tessellate.ai import composer_shown, composer_working_table, fact_check
 from tessellate.ai.composer_study_base import Ctx, Reply
+from tessellate.core.sentence_end import SENTENCE_END
 
 _MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
 _DAY_FIRST = re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)? (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b", re.I)
@@ -40,7 +41,7 @@ def rows(answer: str) -> list[str]:
         #: "You have one note tagged goal, 2 January:" introduces the lines under it; it is not one of them.
         if line.rstrip().endswith(":") and at < len(lines) - 1:
             continue
-        for part in re.split(r"(?<=[.!?])\s+(?=[A-Z“\"])", _plain(line)):
+        for part in re.split(SENTENCE_END + r"\s+(?=[A-Z“\"])", _plain(line)):
             part = _FROM_NOTE.sub("", _LEAD_IN.sub("", part.strip(" -•“”\"")).strip().rstrip(".")).strip()
             part += "" if part.endswith(("?", "!")) else "."
             if len(part.split()) >= 3 and not _ATTRIBUTION.search(part) and part not in found:

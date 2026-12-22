@@ -86,6 +86,9 @@
       docTitle: "{{isodate}}",
       content: "# {{isodate}}\n\n## What happened\n\n- \n\n## Still open\n\n- [ ] \n\n## Next\n\n- \n",
     },
+    //: **An empty code file** (audit b3: New code file offered templates only). Its language is the picker under the
+    //: list, the last one used; the title carries the extension (`docChosenTemplate`).
+    { id: "code-blank", group: "code", title: "Blank file", hint: "An empty file in the language you pick.", fileType: "py", content: "" },
     //: **A p5.js sketch** (INBOX 735, the owner: "since p5.js is vendored, can
     //: it be a document option in the text editor??"). A JavaScript document
     //: whose Run shows the canvas beside the code, through the vendored p5
@@ -103,7 +106,7 @@
     //: lines. `group` puts them under the gallery's Code heading. Template
     //: literals, so a `${` inside the code is escaped as `\${`.
     {
-      id: "py-script", group: "code", title: "Python script", hint: "A main function and a test: Run runs the test.",
+      id: "py-script", group: "code", title: "Python script", hint: "A main function and a test: Run runs main, Run tests the test.",
       docTitle: "Script {{isodate}}", fileType: "py",
       content: `"""{{title}}: what this script does, in one line."""
 
@@ -116,8 +119,7 @@ def main() -> None:
     print(greet("world"))
 
 
-# Run (Ctrl+Shift+Enter) runs a file's tests when it has any, so it runs
-# this one; move the test to its own file to run main() instead.
+# Run (Ctrl+Shift+Enter) runs main(); Run tests in the panel runs this.
 def test_greet():
     assert greet("Ada") == "Hello, Ada"
 
@@ -350,9 +352,43 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     return top ? `Untitled document ${top + 1}` : "Untitled document";
   }
   function docIsUntouched(title, text) {
-    return /^(?:untitled(?: document)?(?: \d{1,6})?)?$/i.test(String(title || "").trim()) && !String(text || "").trim();
+    return /^(?:untitled(?: document)?(?: \d{1,6})?(?:\.[a-z0-9]{1,10})?)?$/i.test(String(title || "").trim()) && !String(text || "").trim();
+  }
+  function docCodeTitle(ext, titles) {
+    const taken = new Set((titles || []).map((t) => String(t).toLowerCase()));
+    let name = `untitled.${ext}`;
+    for (let n = 2; taken.has(name); n += 1) name = `untitled ${n}.${ext}`;
+    return name;
   }
   // DOC-UNTITLED-END
+  const DOC_CODE_EXT_KEY = "docNewCodeExt";
+  const docCodeLanguages = () => docFileTypes.filter((t) => !["md", "txt", "csv"].includes(t.ext));
+  function docChosenTemplate() {
+    if (docTemplateChoice.id !== "code-blank") return docTemplateChoice;
+    const ext = $("doc-template-lang").value || "py";
+    prefs.set(DOC_CODE_EXT_KEY, ext);
+    return { ...docTemplateChoice, fileType: ext, docTitle: docCodeTitle(ext, docs.map((d) => d.title)) };
+  }
+  //: The blank file's language, under the list: made once, shown while that row is chosen.
+  function docCodeLanguageRow() {
+    if (!$("doc-template-lang")) {
+      const row = document.createElement("div");
+      row.id = "doc-template-lang-row";
+      row.className = "row";
+      const label = document.createElement("label");
+      label.className = "form-label";
+      label.htmlFor = "doc-template-lang";
+      label.textContent = "Language";
+      const select = document.createElement("select");
+      select.id = "doc-template-lang";
+      row.append(label, select);
+      $("doc-template-dialog").querySelector(".doc-template-body").after(row);
+    }
+    const select = $("doc-template-lang");
+    select.replaceChildren(...docCodeLanguages().map((t) => new Option(t.label, t.ext)));
+    const last = prefs.get(DOC_CODE_EXT_KEY);
+    select.value = docCodeLanguages().some((t) => t.ext === last) ? last : "py";
+  }
   const docNextName = () => docUntitledName(docs.map((d) => d.title));
   //: Leaving a document that was made and never written in (a keystroke in the
   //: title, then undone; New, then another document) bins it, so the list does
@@ -447,6 +483,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
       if (on && focus) row.focus();
     }
     showDocTemplatePreview(template);
+    $("doc-template-lang-row").classList.toggle("hidden", template.id !== "code-blank");
   }
   async function useDocTemplate() {
     //: A double click is a click and then a dblclick, and Enter can follow
@@ -454,7 +491,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     if (docTemplateMade || !docTemplateChoice) return;
     docTemplateMade = true;
     $("doc-template-dialog")?.close();
-    await createDocument(docTemplateChoice);
+    await createDocument(docChosenTemplate());
   }
 
   //: The file's surface: what other files call (L335).
@@ -529,6 +566,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
       list.appendChild(li);
     }
     dialog.showModal();
+    docCodeLanguageRow();
     chooseDocTemplate(DOC_TEMPLATES[0], { focus: true });
   }
 

@@ -20,6 +20,22 @@ function runLooksLikeTests(ext, source) {
   return /^\s*(?:describe|it|test)\s*\(\s*["'`]/m.test(source) && /\bexpect\s*\(/.test(source);
 }
 
+//: True when the file holds nothing but tests and what they need, so Run has nothing else to run (audit b3: a program
+//: with one test beside it never ran). A line at the left margin that is not a definition, an import, a constant or a test
+//: makes it a program; a `__main__` block counts as one unless all it does is start the test runner.
+function runOnlyTests(ext, source) {
+  if (!runLooksLikeTests(ext, source)) return false;
+  const lines = (text, allowed) => text.split("\n").every((line) => allowed.test(line));
+  if (ext !== "py") {
+    return lines(String(source).replace(/\/\*[\s\S]*?\*\//g, ""),
+      /^(?:\s|$|\/\/|[)\]}]|(?:import|export|function|async function|class|const|let|var)\b|(?:describe|it|test|beforeEach|afterEach)(?:\.\w+)?\s*\()/);
+  }
+  const text = String(source).replace(/"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'/g, '""')
+    .replace(/^if\s+__name__\s*==\s*["']__main__["']\s*:(.*(?:\n(?:[ \t].*|$))*)/m, (block, body) =>
+      (lines(body, /^\s*(?:$|#|pass\b|(?:sys\.exit\()?(?:unittest|pytest)\.main\()/) ? "" : block));
+  return lines(text, /^(?:\s|$|#|""|(?:import|from|def|async def|class)\s|[@)\]}]|(?:[A-Z_][A-Z0-9_]*|pytestmark)\s*(?::[^=]+)?=(?!=))/);
+}
+
 //: The harness. Runs in the sandbox's worker, never in the app: `self`,
 //: `postMessage` and the stack format are the worker's.
 function runTestHarness() {

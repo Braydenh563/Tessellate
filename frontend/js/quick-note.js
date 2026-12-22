@@ -443,7 +443,7 @@
         return;
       }
       const saved = result.saved;
-      announceSavedNote(saved, slots?.due ? await quickNoteReminder(saved.id, slots) : "");
+      announceSavedNote(saved, slots?.due ? await quickNoteReminder(saved.id, slots) : slots?.ask ? ` No reminder was set. ${slots.ask}` : "");
     } catch (error) {
       //: Refused or failed and not held: the words stay in the box and in storage, the reason under them.
       quickNoteStatus(error.message, true);

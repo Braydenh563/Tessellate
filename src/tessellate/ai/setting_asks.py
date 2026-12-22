@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import capability
 from tessellate.core.lazyre import lazy_compile
 
 _LEAD = r"^(?:(?:please|pls|hey|ok|okay|now|so|can you|could you|would you|will you|i want you to|i'?d like you to|i want to|i'?d like to|let'?s|just)\s+)*"
@@ -242,7 +243,7 @@ def events(question: str, config, running: bool) -> list[dict] | None:
         return _reply(_COMPANION_LINES["act" if re.search(_ACTION, low) else "move"])
     if _hit(_WHY, said):
         return _reply(_COMPANION_LINES["why"], asks=["Hide the companion"])
-    if _hit(_PRIVACY, said):
+    if _hit(_PRIVACY, said) and not capability.safe_doing(said):
         state = "Web search is on right now." if _web_on(config) else "Web search is off right now."
         return _reply(_PRIVATE + state, _open("settings:websearch", "Open Settings, Web search"))
     if _hit(_MODEL, said) or _hit(_CONNECT, said):

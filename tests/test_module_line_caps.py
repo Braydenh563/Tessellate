@@ -38,7 +38,7 @@ CAPS = {
     "ai/tools/tool_learn.py": 229,
     "ai/tools/tool_read.py": 952,
     "ai/tools/tool_run.py": 236,
-    "ai/tools/tool_schema.py": 342,
+    "ai/tools/tool_schema.py": 341,
     "ai/tools/tool_sets.py": 366,
     "ai/tools/tool_skills.py": 88,
     "ai/tools/tool_table.py": 1491,
@@ -54,8 +54,8 @@ CAPS = {
     "core/overlay/engine_roam.py": 426,
     #: The digest's words and sentence rules, then its facts and lines, moved out whole in two layers (audit K24): 6,230 lines before.
     "ai/composer_digest.py": 1770,
-    "ai/composer_digest_lines.py": 1727,
-    "ai/composer_digest_sentences.py": 1240,
+    "ai/composer_digest_lines.py": 1721,
+    "ai/composer_digest_sentences.py": 924,
 }
 #: How far under its cap a file may fall before the cap must come down.
 SLACK = 50

@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END
 
 _DID = lazy_compile(r"^(?:did|have|has)\s+(?:i|we)\s+(?P<verb>[a-z]+?)(?:ed|d)?\s+(?:to|for|with|at|on|from)?\s*(?:the\s+|a\s+|my\s+)?(?P<what>[^?]+?)\s*\??$", re.I)
 _AFFORD = lazy_compile(r"^(?:can|could|do|will)\s+(?:i|we)\s+(?:really\s+)?afford\s+(?:the\s+|a\s+|my\s+)?(?P<what>[^?]+?)\s*\??$", re.I)
@@ -54,7 +55,7 @@ def _lines(notes: list[dict]) -> list[tuple[dict, str]]:
     out = []
     for note in notes or ():
         for raw in str(note.get("content") or "").splitlines():
-            out.extend((note, line) for line in re.split(r"(?<=[.!?])\s+", raw.strip().lstrip("-*• ").lstrip("#").strip()) if line)
+            out.extend((note, line) for line in re.split(SENTENCE_END + r"\s+", raw.strip().lstrip("-*• ").lstrip("#").strip()) if line)
     return out
 
 

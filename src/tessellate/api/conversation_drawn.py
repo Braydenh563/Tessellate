@@ -16,8 +16,9 @@ def chart_field(chart: dict | None) -> dict:
     rows = chart.get("rows") if isinstance(chart, dict) else None
     if not isinstance(rows, list):
         return {}
+    floor = chart.get("floor") is True
     kept = [
-        {"label": str(r.get("label", ""))[:200], "value": r["value"]}
+        {"label": str(r.get("label", ""))[:200], "value": r["value"], **(_reading(r) if floor else {})}
         for r in rows[:200]
         if isinstance(r, dict)
         and isinstance(r.get("value"), (int, float))
@@ -26,14 +27,19 @@ def chart_field(chart: dict | None) -> dict:
     if not kept:
         return {}
     out = {k: str(chart.get(k) or "")[:200] for k in ("title", "kind", "by")}
-    return {
-        "chart": {
-            **out,
-            "kind": out["kind"] or "bar",
-            "rows": kept,
-            "total": sum(r["value"] for r in kept),
-        }
-    }
+    about = _kept_number(chart, out["title"]) if floor else {"total": sum(r["value"] for r in kept)}
+    return {"chart": {**out, "kind": out["kind"] or "bar", "rows": kept, **about}}
+
+
+def _kept_number(chart: dict, title: str) -> dict:
+    """What the chart of a number the person keeps holds (`ai/kept_numbers_ask.chart`): its readings are no count, so no total."""
+    return {"floor": True, "columns": ["When", title], **{k: str(chart.get(k) or "")[:200] for k in ("tick", "series", "source")}}
+
+
+def _reading(row: dict) -> dict:
+    """What a kept number's point holds past its value: as it was written, and a blood pressure's lower number."""
+    second = row.get("value2")
+    return {"text": str(row.get("text") or "")[:60], **({"value2": second} if isinstance(second, (int, float)) and not isinstance(second, bool) else {})}
 
 
 def panels_field(panels: list[dict] | None) -> dict:

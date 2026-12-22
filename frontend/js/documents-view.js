@@ -289,7 +289,8 @@ function docCmKeymap(CM, surface = docSurface) {
     //: (`docProseChord`), so Ctrl+B does not wrap a Python line in `**` and
     //: the engine's own binding for the key answers instead.
     { key: "Mod-Shift-s", run: () => docProseChord(() => { wrapDocSelection("~~", "struck through"); }) },
-    { key: "Mod-s", run: () => { saveDocument(); return true; } },
+    //: Stops here: the box's own key listener answered the press too, two PUTs and two toasts (audit b3).
+    { key: "Mod-s", stopPropagation: true, run: () => { saveDocument(); return true; } },
     { key: "Mod-b", run: () => docProseChord(() => { wrapDocSelection("**", "bold text"); }) },
     { key: "Mod-i", run: () => docProseChord(() => { wrapDocSelection("*", "italic text"); }) },
     //: Underline, the one chord every word processor shares. CodeMirror binds

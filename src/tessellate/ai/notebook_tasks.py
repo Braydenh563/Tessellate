@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai.study import BOX
 from tessellate.core.database import Entry, Reminder
 
 _REMINDERS = re.compile(r"\breminders?\b")
@@ -27,14 +28,13 @@ _FINISHED = re.compile(r"\b(?:done|completed?|finished|ticked(?: off)?|checked o
 _THINGS = r"(?:tasks?|items?|to-?dos?|boxes|checkboxes|tick ?boxes)"
 _OPEN_WORD = r"(?:unticked|unchecked|open|outstanding|incomplete|remaining|left|still to do|to do)"
 _OPEN_ITEMS = re.compile(rf"\b{_OPEN_WORD}\b.*\b{_THINGS}\b|\b{_THINGS}\b.*\b{_OPEN_WORD}\b")
-_BOX = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\]", re.M)
 
 
 def open_items(contents: list[str]) -> tuple[int, int]:
     """(unticked boxes, notes holding any box) over these notes' text."""
     unticked = holders = 0
     for text in contents:
-        boxes = _BOX.findall(text or "")
+        boxes = BOX.findall(text or "")
         holders += bool(boxes)
         unticked += sum(1 for mark in boxes if mark == " ")
     return unticked, holders
