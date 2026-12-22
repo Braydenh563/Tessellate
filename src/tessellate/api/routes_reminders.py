@@ -727,7 +727,7 @@ def add_lines(body: LinesBody, session: Session = Depends(get_session)) -> dict:
     if not body.save:
         return {"lines": lines}
     if bad := next((line for line in lines if "error" in line), None):
-        raise HTTPException(status_code=422, detail=f"“{bad['said']}”: {bad['error']}")
+        raise HTTPException(status_code=422, detail=f"“{bad['said']}”: {bad['error'].rstrip('.')}.")
     made = [reminder_repo.create(session, entry_id=body.entry_id, **{k: v for k, v in line.items() if k != "said"}) for line in lines]
     session.commit()
     return {"lines": lines, "reminders": [_to_out(session, reminder) for reminder in made]}

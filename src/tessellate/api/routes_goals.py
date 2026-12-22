@@ -126,8 +126,7 @@ def remind_step(goal_id: int, item_id: int, body: RemindIn, session: Session = D
     item = next((i for i in goals.items_of(session, goals.get(session, goal_id).id) if i.id == item_id), None)
     if item is None:
         raise NotFound("That step could not be found.")
-    due = body.due_at if body.due_at.tzinfo else body.due_at.replace(tzinfo=timezone.utc)
-    made = reminder_repo.create(session, text=item.text, due_at=due.astimezone(timezone.utc))
+    made = reminder_repo.create(session, text=item.text, due_at=clock.aware_utc(body.due_at).astimezone(timezone.utc))
     item.reminder_id = made.id
     session.commit()
     return {"id": made.id}

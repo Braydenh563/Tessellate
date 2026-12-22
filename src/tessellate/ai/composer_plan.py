@@ -156,7 +156,6 @@ class Event:
                 #: The row is the note's own first line, so the link wraps all of it; a second, shortened name beside it would say it twice.
                 return f"- [{task_lines.without_marks(self.text)}](#/notes/{self.note_id})"
             tail = f" ([{self.shown or self.title}](#/notes/{self.note_id}))"
-        #: "!high" is the row's mark, not its words (L-general-4703).
         return f"- {task_lines.without_marks(self.text)}{tail}"
 
     def _is_title(self) -> bool:

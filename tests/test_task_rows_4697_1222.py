@@ -1,4 +1,6 @@
-"""Tasks and lists hold together (LEDGER L-general-4697 to 4709, audit2 a-gap2)."""
+"""Source text: the undo direction and the preview strip run in the browser; the rest here is behaviour.
+
+Tasks and lists hold together (LEDGER L-general-4697 to 4709, audit2 a-gap2)."""
 
 from __future__ import annotations
 
@@ -100,7 +102,8 @@ def test_a_day_in_a_goals_words_is_offered_and_a_step_can_take_it(client) -> Non
     assert got["title_day"].endswith("-04-30")
     first, second = got["items"]
     assert first["day"].endswith("-03-01") and "day" not in second
-    client.post(f"/goals/{goal['id']}/items/{first['id']}/remind", json={"due_at": f"{first['day']}T09:00:00Z"})
+    goal_id, item_id = goal["id"], first["id"]
+    client.post(f"/goals/{goal_id}/items/{item_id}/remind", json={"due_at": f"{first['day']}T09:00:00Z"})
     assert "day" not in client.get("/goals").json()["goals"][0]["items"][0]
     assert [r["text"] for r in client.get("/reminders").json()] == ["Run 10k by 1 march"]
 
