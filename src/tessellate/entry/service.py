@@ -24,6 +24,7 @@ from tessellate.ai import filing_certainty, janitor, lexical_filing, lexical_hol
 from tessellate.core import deps
 from tessellate.core.database import LIKE_ESCAPE, Entry, MediaUpload, Space, WhiteboardNode, impersonate_workspace, like_escape
 from tessellate.entry import app_import, manager, manager_links, manager_private, manager_text, manager_wiki
+from tessellate.entry.filing_check import RECENT_WHY, check_why, runner_up
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relation_types
 
@@ -474,10 +475,6 @@ def _filing_similar(session: Session, entry) -> dict | None:  # noqa: ANN001
     return {"id": other.id, "preview": connection_label(other, 60)}
 
 
-#: The line of a choice that only fills the row: used lately, nothing in the note points to it.
-RECENT_WHY = "A category you used recently, not matched to this note."
-
-
 def _choices_filled(session: Session, content: str, entry_id: int, category: str, choices: list[tuple[str, str]]) -> list[tuple[str, str]]:
     """The filing call's choices, then recent categories by the words, up to three, never the current one."""
     explained = [(name, reason) for name, reason in choices if name != category]
@@ -628,7 +625,7 @@ def filing_status(session: Session, entry) -> dict:  # noqa: ANN001
     #: A pick the calibration put under the review line (`filing_certainty`)
     #: is offered the same way: the alternatives beside the one it chose.
     #: So is a words filing an edit took the words from (L-general-616).
-    unsure_pick = decided_by in ("ai", "words") and 0 < shown < manager.REVIEW_CONFIDENCE
+    unsure_pick = decided_by in ("ai", "words") and category != manager.UNCATEGORISED and manager.needs_check(entry)
     suggestions: list[str] = []
     reasons: dict[str, str] = {}
     why = ""
@@ -637,6 +634,7 @@ def filing_status(session: Session, entry) -> dict:  # noqa: ANN001
     waits = ""
     if (decided_by == "none" and category == manager.UNCATEGORISED) or unsure_pick:
         suggestions, reasons, proposal, held, waits = _offered_categories(session, entry, category)
+        why = check_why(entry, runner_up(suggestions, reasons)) if unsure_pick else ""
     elif (decided_by == "words" or state == manager.STAND_IN) and category != manager.UNCATEGORISED:
         #: A stand-in while the model answers shows the words' reason too (L-general-602).
         why = _filing_why(session, entry, category)
@@ -647,6 +645,8 @@ def filing_status(session: Session, entry) -> dict:  # noqa: ANN001
         "filing_state": state,
         "category": category,
         "ai_confidence": shown,
+        #: The one verdict the page reads (`manager.needs_check`): it says so without a number.
+        "filing_check": unsure_pick,
         "similar": similar,
         "filed_by": decided_by,
         "suggestions": suggestions,

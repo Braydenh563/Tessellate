@@ -414,7 +414,7 @@ noteMetaFit.measure = (line, right, before) => {
   //: 292): a gallery card folded it to a lone sparkle beside a worded
   //: "Untagged" (L-ui-modernisation-414), so the status folds first.
   const isLast = (text) => text.parentElement.matches(".review, .result-reason-chip, .untagged-ai");
-  const words = [...meta.querySelectorAll(":scope > .chip:not(.category, .filing-sure, [data-tag], [data-offer], .note-meta-more) > .ph-text")]
+  const words = [...meta.querySelectorAll(":scope > .chip:not(.category, [data-tag], [data-offer], .note-meta-more) > .ph-text")]
     .reverse().sort((x, y) => isLast(x) - isLast(y));
   //: The category folds to its dot after every other fact and before those last ones: on a 273px card the offer
   //: could not keep its words otherwise (L-ui-modernisation-454); its aria-label survives (below).

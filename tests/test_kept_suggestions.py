@@ -109,13 +109,15 @@ def test_taking_and_discarding_a_suggestion(client):
     assert "legs" not in again["suggested_tags"]
 
 
-def test_the_card_offers_them_and_shows_the_confidence():
+def test_the_card_offers_them_and_asks_only_when_unsure():
+    """The number left the card on 2026-12-22 (L-general-3201, the owner): a sure filing says nothing."""
     from tests._app_js import app_js_text
 
     js = app_js_text()
     assert 'setLabel(take, `ph:plus ${tag}`);' in js and 'const group = chip("", "tag suggested-tag");' in js
     assert "answerTags(entry, { discard: [tag] })" in js
-    assert '"item-fact filing-sure"' in js
+    assert "filing-sure" not in js
+    assert 'chip("ph:warning Check this", "review"' in js
 
 
 def test_the_note_line_is_spaced_in_groups():

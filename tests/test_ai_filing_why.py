@@ -43,4 +43,5 @@ def test_the_saved_line_shows_the_reason():
     """Source text: the saved status appends the reason to a model filing's line."""
     text = frontend_text("capture-save.js")
     assert 'status.filed_by === "ai" && status.why' in text
-    assert "% sure).${why}`" in text
+    #: Without the number since L-general-3201.
+    assert "“${status.category}”.${why}`" in text

@@ -181,12 +181,10 @@ function settleCaptureStatus(status, from = filedByText({ filing_state: "pending
   if (text.nodeValue !== from) return false;
   if (line.dataset.entryId && line.dataset.entryId !== String(status.id)) return false;
   text.nodeValue = filingOutcomeText(status);
-  //: A pick the app is not sure of (its number under the review line, after
-  //: the calibration in `ai/filing_certainty.py`) keeps its "Go to it" and
+  //: A pick the app is not sure of (`manager.needs_check`) keeps its "Go to it" and
   //: gets the same one-tap alternatives; a pick nothing could make is
   //: replaced by "Choose category".
-  const unsurePick = status.filed_by === "ai" && status.ai_confidence > 0
-    && status.ai_confidence < REVIEW_THRESHOLD && (status.suggestions || []).length > 0;
+  const unsurePick = status.filing_check && (status.suggestions || []).length > 0;
   const nothingFiled = status.filed_by === "none" || status.filing_state === "failed";
   if (nothingFiled || unsurePick) {
     const jump = nothingFiled ? line.querySelector(".jump-to-note") : null;
@@ -214,7 +212,7 @@ function settleCaptureStatus(status, from = filedByText({ filing_state: "pending
 }
 
 //: Where a filed note landed, in words that are true for every way it can
-//: land. A confidence is only quoted when something actually decided.
+//: land. How sure it was is said as doubt or not at all, never as a number (L-general-3201).
 function filingOutcomeText(status) {
   if (status.filing_state === "failed") {
     return `Saved in “${status.category}”: ${aiNameNow()} couldn't file it.`;
@@ -241,6 +239,9 @@ function filingOutcomeText(status) {
       : `Saved in “${status.category}”: ${aiNameNow()} couldn't decide where it goes.`;
   }
   if (status.filed_by === "user") return `Filed by you under “${status.category}”.`;
+  //: **An unsure pick is said as doubt, not as a verdict**, whoever made it: the reason to look, with the
+  //: alternatives beside it (`manager.needs_check`, the card's "Check this").
+  if (status.filing_check) return `Filed under “${status.category}”, but check it. ${status.why}`;
   //: Filed with no model, from the notes already filed (INBOX 434): said as
   //: what it is, so it is never mistaken for the AI's judgement.
   //: With its why (WORLD_CLASS 23, decision 3): the words shared, the notes
@@ -248,18 +249,9 @@ function filingOutcomeText(status) {
   if (status.filed_by === "words") {
     return status.why ? `Filed under “${status.category}”. ${status.why}` : `Filed under “${status.category}”: it reads like your other notes there.`;
   }
-  //: **A low number is said as doubt, not as a verdict.** The number is the
-  //: app's calibrated estimate (a small model's own figure is never shown as
-  //: it said it), so under the review line the line asks for a look and the
-  //: alternatives come beside it.
-  if (status.ai_confidence > 0 && status.ai_confidence < REVIEW_THRESHOLD) {
-    return `Filed under “${status.category}”, but only ${status.ai_confidence}% sure. Pick another if it is wrong.`;
-  }
   //: A model's filing says why too (L-general-603): the notebook's own evidence for the same category.
   const why = status.filed_by === "ai" && status.why ? ` ${status.why}` : "";
-  return status.ai_confidence
-    ? `Filed under “${status.category}” (${status.ai_confidence}% sure).${why}`
-    : `Filed under “${status.category}”.${why}`;
+  return `Filed under “${status.category}”.${why}`;
 }
 
 function filedByText(saved) {
@@ -273,14 +265,14 @@ function filedByText(saved) {
   }
   switch (saved.filed_by) {
     case "semantic-match":
-      return `Filed under “${saved.category}” (${saved.ai_confidence}% sure): matched by meaning, no AI call needed`;
+      return `Filed under “${saved.category}”: matched by meaning, no AI call needed`;
     case "llm":
       //: **"Atlas, running qwen2.5:7b"**, the form the owner's own decision
       //: names (INBOX 225): the librarian's name is what the app calls
       //: itself, and the model's name stays beside it, because "which model
       //: decided this" is the question this line exists to answer and a
       //: persona name alone would stop answering it.
-      return `Filed under “${saved.category}” (${saved.ai_confidence}% sure): decided by ${aiNameNow()}${
+      return `Filed under “${saved.category}”: decided by ${aiNameNow()}${
         modelStatus && modelStatus.chat_model ? `, running ${modelStatus.chat_model}` : ""
       }`;
     case "user":

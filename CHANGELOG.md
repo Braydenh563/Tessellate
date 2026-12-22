@@ -116,6 +116,13 @@ below). Versioning is `0.x` while the app stabilises.
 - "Edit layout" and the widget menus are in the Dashboard's help and the Guide as they are now.
 - Constellation: the larger view draws up to 24 categories, not only the card's eight.
 - Quoted titles: a title that holds its own quote marks shows them as single marks inside the double ones, and a mark whose partner was cut off is dropped.
+- Companion: calm by default. Left alone it rests, and moves when you touch it or something happens; Settings, Appearance and its own menu offer Calm, Lively and Still. A choice you had saved is kept. An untouched page is measured once a minute (it was in 33 of 50 seconds).
+- Desktop companion: Activity is Calm (the default), Lively or Still. Calm and Still stay where they are until asked or touched; a saved Usual is kept.
+- Settings: the companion's behaviour shows the choice in use after a preset, its menu or chat changed it.
+- Notes: a note that only shares a stray word with a category is offered the new category its topic names ("Ran 5k" offers Fitness, not only Shopping).
+- Notes: cards no longer show how sure the filing was. A sure filing shows nothing; an unsure one has one "Check this" chip that says why and files the note in the runner-up, keeps it or opens every category, with Undo. The number is in the category's menu and History.
+- Notes: a filing the note's own words argue against counts as unsure, and Check this, `is:review`, the review count and the capture line follow one rule.
+- Notes: the count of filings to check no longer includes notes still being filed.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.

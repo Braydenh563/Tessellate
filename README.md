@@ -30,8 +30,8 @@ thought and it is filed into a category, tagged and linked to related notes.
 Ask a question later and the answer cites the notes it came from, sentence by
 sentence.
 
-- **Files itself.** Every note gets a category, tags and links, with an honest
-  estimate of how sure the filing was.
+- **Files itself.** Every note gets a category, tags and links, and asks
+  you to check the ones it is not sure of.
 - **Answers you can check.** Each sentence of an answer carries a numbered
   citation to its source note.
 - **Private by design.** One SQLite file on your machine. No account, no cloud,

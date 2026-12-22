@@ -232,7 +232,7 @@ MID_TOPICS.extend(
         {
             "id": "filing",
             "keywords": (
-                "percentage", "percent", "how sure", "confidence", "filed", "filed without ai",
+                "percentage", "percent", "how sure", "confidence", "check this", "filed", "filed without ai",
                 "stuck on filing", "still filing", "file by meaning", "file it myself",
                 "wrong category", "uncategorised", "uncategorized", "choose category",
                 "filing style", "review queue", "is:review", "accept the filing",
@@ -241,17 +241,18 @@ MID_TOPICS.extend(
                 "file health notes", "health notes", "money notes",
             ),
             "body": (
-                "Each new note is filed into a category in the background. Its "
-                "card shows how sure the filing was, for example 83% beside the "
-                "category, and whether Atlas or your notebook's words filed it; "
-                "History names the model. The percentage is Atlas's "
-                "estimate, not the model's raw number: a small model often "
-                "says 100% about everything, so nothing it picks reads above "
-                "95%, a pick your other notes disagree with is lowered, and so is "
-                "a pick for a category with few notes. Under 50% it shows "
-                "check this, with the other categories as buttons under the note box; a note its words filed is read again when you edit it, and shows check this instead of moving if the words now point elsewhere; a note you filed yourself shows "
-                "Filed by you and no percentage. With no AI model running, a "
-                "note is filed by your other notes and a built-in topic list, "
+                "Each new note is filed into a category in the background. A filing "
+                "Atlas is sure of says nothing more. One it is not sure of "
+                "shows Check this beside the category: press it for the reason, File in the "
+                "category it would try next, Keep in the one it chose, or Choose another "
+                "category. The next best is also a button beside it, "
+                "and every answer can be undone. How sure it was, as a percentage, is in "
+                "the category's own menu and in History, which names the model; it is Atlas's "
+                "estimate, not the model's raw number, lowered when your other notes disagree "
+                "with the pick or its category holds few notes. A note its words filed is read "
+                "again when you edit it, and asks instead of moving if the words now point "
+                "elsewhere. A note you filed yourself is never asked about. With no AI model, a "
+                "note is filed by your notebook's words and a built-in topic list, "
                 "only into a category you have, never on a shared everyday word "
                 "alone such as ask or booked (it needs a telling word or a topic), and says "
                 "why (It mentions squat (Fitness), like the 9 notes in Gym). Unsure, "

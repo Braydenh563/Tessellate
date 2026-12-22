@@ -459,13 +459,11 @@
 
   function renderReevaluateResult(entry, wrap) {
     const data = inlineAction.data;
-    const confidence = data.entry ? data.entry.ai_confidence : entry.ai_confidence;
-
     const head = document.createElement("p");
     head.className = "muted";
     head.textContent = data.recategorised_to
-      ? `Read: confidence ${confidence}%, moved to “${data.recategorised_to}”.`
-      : `Read: confidence now ${confidence}%.`;
+      ? `Read again, and moved to “${data.recategorised_to}”.`
+      : `Read again: it stays in “${entry.category}”.`;
     wrap.appendChild(head);
 
     // Drop suggestions the user already applied (the card re-renders after each).

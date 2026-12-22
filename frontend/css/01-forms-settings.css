@@ -6218,7 +6218,7 @@ select {
   min-height: 1.125rem;
 }
 
-.entry-meta.note-meta > .chip.category + .chip.filing-sure,
+.entry-meta.note-meta > .chip.category + .chip.review,
 .entry-meta.note-meta > .chip.tag + .chip.tag,
 .entry-meta.note-meta > .chip.tag + .chip.untagged,
 .entry-meta.note-meta > .chip.tag + .chip.untagged-ai,

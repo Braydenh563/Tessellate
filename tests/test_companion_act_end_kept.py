@@ -41,6 +41,7 @@ const document = {{ hidden: {json.dumps(hidden)}, getElementById: () => ({{ clas
 const nmb = {{ act: {json.dumps(act)}, timer: {timer}, cat: {{ load() {{}} }}, fadeComes: () => false, mind: {{ nextIn: () => 30000 }} }};
 const nameMarkBuddyState = () => {{}};
 const nameMarkBuddyStill = () => false;
+const nameMarkBuddyActions = () => "normal";  // Calm (the default since L-general-3388) waits three times as long
 const nameMarkBuddyTick = () => {{}};
 {_schedule()}
 nameMarkBuddySchedule();

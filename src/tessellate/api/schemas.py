@@ -370,6 +370,9 @@ class EntryOut(BaseModel):
     groups: list[str] = []
     tags: list[str]
     ai_confidence: int
+    #: The app is not sure where it filed this and nobody has settled it (`manager.needs_check`, L-general-3201): the
+    #: card's "Check this". The page holds no line of its own. Left out when false (the byte budget).
+    filing_check: bool = False
     #: Offered at filing, not yet taken or discarded (INBOX 440).
     suggested_tags: list[str] = []
     #: Each offered tag's why, the words in the note that back it
@@ -471,7 +474,7 @@ class EntryOut(BaseModel):
     @model_serializer(mode="wrap")
     def _drop_empty_memberships(self, handler):  # noqa: ANN001, ANN202
         out = handler(self)
-        for key in ("also_in", "groups", "trimmed", "filing_offer"):
+        for key in ("also_in", "groups", "trimmed", "filing_offer", "filing_check"):
             if key in out and not out[key]:
                 del out[key]
         #: Null on every list row (only `GET /entries/{id}` sets it); 21 bytes a row against the byte budget.

@@ -971,7 +971,7 @@ MORE_TOPICS: list[dict] = [
             " Tessellate runs on: Settings, Appearance, Show the companion on the desktop, or the tray icon's menu. It works while the desktop app runs. Click it for the top remark from your notes, Quick note (files wait as chips until Save), "
             "Quick search, New reminder, Open today, Open Tessellate, Come here, Take a nap, Sit on a window (greyed if none)"
             " or Hide for 10 minutes. Right-click it for Companion (Atlas masculine or feminine, your own or a saved one, summoned once),"
-            " Stay here or Roam, Activity (Calm, Usual or Lively; calm takes fewer trips), Settings or Turn off; settings keep it open. Menu: Small, Medium, Large; or pull its corner handle (bottom right while it hangs), double-click to reset. Locked, it "
+            " Stay here or Roam, Activity (Calm, Lively or Still; only Lively takes trips), Settings or Turn off; settings keep it open. Menu: Small, Medium, Large; or pull its corner handle (bottom right while it hangs), double-click to reset. Locked, it "
             "shows only Open Tessellate. On Wayland it stays in the app."
         ),
         "badge": {"label": "Desktop companion", "section": "appearance", "target": "desktop-companion-row"},

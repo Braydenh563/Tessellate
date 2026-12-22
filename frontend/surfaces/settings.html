@@ -2721,18 +2721,18 @@
                 </select>
               </div>
 
-              <!-- How often it acts unprompted (INBOX 430, the owner: "a
-                   Reduce actions setting ... that lowers how often it waves or
-                   gestures unprompted"): `nameMarkBuddyActions`, avatars.js. -->
+              <!-- How it behaves (INBOX 430; calm by default since 2026-12-22, L-general-3388): `nameMarkBuddyActions`,
+                   avatars-acts.js. "fewer" is shown only to whoever had chosen it. -->
               <div class="setting-row" id="avatar-buddy-actions-row">
                 <div class="setting-label">
-                  <span>Reduce actions</span>
-                  <small class="muted">How often it waves, hops or gestures on its own. Fewer also stops it going out for a while. It still answers you.</small>
+                  <span>Behaviour</span>
+                  <small class="muted">Calm rests, and moves when you touch it or something happens. Lively also waves, strolls and goes out. The desktop one has its own, in its right-click menu.</small>
                 </div>
-                <select id="avatar-buddy-actions" class="small-select setting-control" aria-label="Reduce actions">
-                  <option value="off">Off: only blinks and looks</option>
-                  <option value="fewer">Fewer</option>
-                  <option value="normal">Normal</option>
+                <select id="avatar-buddy-actions" class="small-select setting-control" aria-label="Companion behaviour">
+                  <option value="calm">Calm</option>
+                  <option value="normal">Lively</option>
+                  <option value="off">Still: only blinks and looks</option>
+                  <option value="fewer" hidden>Fewer, as you chose</option>
                 </select>
               </div>
               <!-- How much it moves, and why (`nameMarkBuddyMotion`,
