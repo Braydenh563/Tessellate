@@ -291,13 +291,21 @@
   }
 
   //: Switching carries the words over: the body's lines become items, and the
-  //: items become checklist lines in the body, so neither way loses anything.
+  //: items become checklist lines in the body, so neither way loses anything. The body is emptied as its
+  //: lines go (they came back twice), and a list left as it was gives the same words back.
   function setCaptureMode(mode, focus = true) {
     const next = mode === "todo" ? "todo" : "note";
     const body = captureCardField("body");
     if (next !== captureCard.mode) {
-      if (next === "todo") fillCaptureItems(captureLinesToItems(body.value));
-      else body.value = [body.value.trim(), captureItemsToLines(captureCardItems())].filter(Boolean).join("\n");
+      if (next === "todo") {
+        fillCaptureItems(captureLinesToItems(body.value));
+        captureCard.asWords = { words: body.value, lines: captureItemsToLines(captureCardItems()) };
+        body.value = "";
+      } else {
+        const lines = captureItemsToLines(captureCardItems());
+        const { asWords } = captureCard;
+        body.value = [body.value.trim(), asWords?.lines === lines ? asWords.words : lines].filter(Boolean).join("\n");
+      }
     }
     captureCard.mode = next;
     body.hidden = next === "todo";
