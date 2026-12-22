@@ -517,7 +517,7 @@ const LIBRARY_MEDIA_COPY = {
     icon: "ph ph-images-square ph-lead",
     emptyTitle: "No images yet",
     emptyBody: "Paste, drop, or attach one to a note and it shows up here.",
-    search: "Search filenames, captions and text found in images…",
+    search: "Search names, descriptions and text found in images…",
     searchName: "Search the images",
   },
   files: {

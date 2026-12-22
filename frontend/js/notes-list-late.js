@@ -261,3 +261,92 @@ function noteRowGlance(content, li, entry) {
     block.before(brief);
   }
 }
+
+//: **An edit opens or closes by swapping its row** (L-ui-modernisation-335): the form is one `<li>`, so the
+//: rows named are redrawn in place and the other few hundred are left alone (a whole redraw was 1.2 s at 221
+//: notes, 1.5 s at 500, at 4x CPU). False when any of them is not on screen as a plain row (a windowed run, a
+//: stale list, a held menu, a card not yet loaded): the caller then redraws the list, as before.
+function swapNoteRows(...ids) {
+  const list = document.getElementById("entry-list");
+  if (!list || list.dataset.stale || window.notesSidebarOwed) return false;
+  if (document.querySelector('#entry-list > li [aria-haspopup="menu"][aria-expanded="true"]')) return false;
+  const swaps = [];
+  for (const id of new Set(ids.filter((v) => v != null))) {
+    const old = noteRowFor(id);
+    const entry = allEntries.find((e) => String(e.id) === String(id));
+    if (!old || !entry || old.parentElement !== list || entry.content_truncated && appState.get("note") === id) return false;
+    swaps.push([old, entry]);
+  }
+  for (const [old, entry] of swaps) {
+    const li = window.entryItem(entry, { actions: true, linksShown: notesViewMode !== "rows" ? 2 : 0, host: list });
+    if (old.classList.contains("thread-child")) {
+      li.classList.add("thread-child");
+      li.style.marginLeft = old.style.marginLeft;
+    }
+    old.replaceWith(li);
+  }
+  noteWindow.masonry?.changed();
+  applyEntryListTabOrder(list);
+  return true;
+}
+
+// The inline half: [[wiki links]], emphasis, and search-term highlighting.
+// Appends to `parent`; does not clear it.
+function renderNoteInline(element, text, terms) {
+  let cursor = 0;
+  for (const match of text.matchAll(wikiLinks.pattern)) {
+    if (match.index > cursor) {
+      const span = document.createElement("span");
+      renderInlineMarkdown(span, text.slice(cursor, match.index), terms);
+      element.appendChild(span);
+    }
+    const name = match[1].trim();
+    //: **A link that names a map draws as a map chip** (MINDMAP_PLAN.md §5
+    //: item 12: "note bodies"). Resolved here rather than on click, which is
+    //: what every other kind still does, because the *shape* of the control
+    //: depends on the answer: a chip carries the map's icon and node count,
+    //: and neither can be decided after the element is already on screen.
+    //: One `find` over `allEntries` per wiki link, on a list that is already
+    //: in memory: the same lookup the click handler was doing anyway.
+    const mapTarget = resolveWikiTarget(name);
+    if (mapTarget && mapTarget.kind === "board") {
+      const board = mapBoardById(mapTarget.entry.id) || {
+        id: mapTarget.entry.id,
+        title: name,
+        type: "map",
+      };
+      element.appendChild(mapChip(board));
+      cursor = match.index + match[0].length;
+      continue;
+    }
+    const link = document.createElement("button");
+    link.type = "button";
+    link.className = "wiki-link";
+    link.dataset.wiki = name;
+    const label = wikiLinkLabel(name);
+    link.textContent = label;
+    link.title = mapTarget?.kind === "person" ? `Open ${label}` : `Go to the note starting "${label}"`;
+    link.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const target = resolveWikiTarget(name);
+      if (target && target.kind === "note") flashEntry(target.entry.id);
+      else if (target && target.kind === "board") openWhiteboardBoard(target.entry.id);
+      else if (target && target.kind === "document") openDocument(target.doc.id);
+      else if (target) openMention(name);
+      // Nothing by that name yet, offer to make it rather than dead-ending.
+      // A link you typed on purpose is the clearest possible statement that
+      // the thing should exist; making the user go and create it by hand, then
+      // come back, is the friction this removes.
+      else offerToCreateWikiTarget(name);
+    });
+    element.appendChild(link);
+    //: A link to nothing says so and offers the note (audit 1029 N22).
+    if (!mapTarget) appendMissingLinkChip(element, name);
+    cursor = match.index + match[0].length;
+  }
+  if (cursor < text.length) {
+    const span = document.createElement("span");
+    renderInlineMarkdown(span, text.slice(cursor), terms);
+    element.appendChild(span);
+  }
+}

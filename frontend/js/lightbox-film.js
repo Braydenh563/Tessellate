@@ -40,8 +40,8 @@
         tile.className = "lightbox-thumb";
         tile.dataset.index = String(i);
         tile.tabIndex = -1;
-        tile.title = it.filename || "";
-        tile.setAttribute("aria-label", `${it.filename || "File"}, ${i + 1} of ${lb.items.length}`);
+        tile.title = lb.nameOf(it);
+        tile.setAttribute("aria-label", `${lb.nameOf(it)}, ${i + 1} of ${lb.items.length}`);
         if (lb.IMAGE_SUFFIXES.test(it.filename || "") && !it.kind) {
           const pic = document.createElement("img");
           pic.alt = "";

@@ -197,7 +197,7 @@
   //: reading only "Text on the page" made you close it to find out.
   function ocrShowFile(image) {
     const fileLabel = $("ocr-file");
-    fileLabel.textContent = image.original_name || image.filename || "";
+    fileLabel.textContent = pictureName(image);
     fileLabel.hidden = !fileLabel.textContent;
     fileLabel.title = fileLabel.textContent;
     const text = ocrIsTextFile(image);
@@ -369,8 +369,8 @@
       //: `replaceMissingMedia` in app.js).
       img.src = ocrPageImageUrl(image, ocrWorkspacePage);
       img.alt = ocrIsPdf(image)
-        ? `Page ${ocrWorkspacePage + 1} of ${image.original_name}`
-        : `Page: ${image.original_name}`;
+        ? `Page ${ocrWorkspacePage + 1} of ${pictureName(image)}`
+        : `Page: ${pictureName(image)}`;
       if (!samePage) $("ocr-page-pane").scrollTo(0, 0);
     }
     //: The lit rail item and the pill move in this frame, before any request is

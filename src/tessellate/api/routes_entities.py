@@ -110,7 +110,7 @@ def _mention_rows(notes: dict, names: people_names.Names) -> list[dict]:
     return mentions
 
 
-def _related_rows(session: Session, entity: Entity, note_ids: list[int]) -> list[dict]:
+def related_rows(session: Session, entity: Entity, note_ids: list[int]) -> list[dict]:
     """The other names in these notes, most shared notes first."""
     related: Counter[int] = Counter()
     for other, _entry_id in entities_repo.mention_pairs(session, note_ids):
@@ -139,7 +139,6 @@ def entity_page(entity_id: int, session: Session = Depends(get_session)) -> dict
     notes = entities_repo.notes_by_ids(session, note_ids)
     names = people_names.Names(people_names.names_of(entity), entity.kind in (None, "person"))
     mentions = _mention_rows(notes, names)
-    related_rows = _related_rows(session, entity, note_ids)
     dates = [
         {"entry_id": d.entry_id, "phrase": d.phrase, "at": d.at.isoformat(), "precision": d.precision}
         for d in entities_repo.dates_in(session, note_ids, PAGE_DATES)
@@ -150,7 +149,7 @@ def entity_page(entity_id: int, session: Session = Depends(get_session)) -> dict
         "also_called": (called := other_names.of_entity(session, entity)),
         "offered_names": other_names.offered(session, entity, called),
         "mentions": mentions,
-        "related": related_rows,
+        "related": related_rows(session, entity, note_ids),
         "dates": dates,
         "open_items": _open_items(session, entity, notes, names),
         "timeline": _timeline(notes),

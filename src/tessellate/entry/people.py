@@ -11,7 +11,7 @@ rule is the private note's: a private contact is never offered, listed, or found
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Iterator
+from collections.abc import Collection, Iterable, Iterator
 from dataclasses import dataclass, replace
 from types import SimpleNamespace
 
@@ -30,6 +30,9 @@ from tessellate.repo import references as references_repo
 NAME_MAX = 90
 #: How many documents, boards and reminders a person's page lists, each.
 PAGE_ELSEWHERE = 30
+#: Named in this many notes, somebody could be a contact; so many are offered at once.
+OFTEN = 3
+MOST_OFFERED = 3
 
 _UNSAFE = re.compile(r"[\[\]|#\s]+")
 _TARGET = re.compile(r"^\s*@\s*(?P<name>|.*?(?<!\s))\s*(?:#(?P<id>\d{1,12})\s*)?$")
@@ -152,6 +155,12 @@ def _hidden(session: Session, contact: Contact) -> bool:
     return bool(contact.is_private) or private_space.is_private_space(session, contact.workspace_id)
 
 
+def _shown(session: Session, everyone: list) -> list:
+    """The ones of `everyone` that are not private; the private spaces are asked for once."""
+    sealed = private_space.private_space_ids(session)
+    return [(c, e) for c, e in everyone if not c.is_private and c.workspace_id not in sealed]
+
+
 def _detail(contact: Contact) -> str:
     """One thing that tells two people of a name apart: the first detail, else the first line about them."""
     first = contacts_repo.row(contact)["first_detail"] or {}
@@ -166,21 +175,36 @@ def _unique(names: Iterable[str]) -> tuple[str, ...]:
     return tuple(seen.values())
 
 
+def _without_contact(session: Session, everyone: list) -> list:
+    """`(person, notes naming them)` for the people the notes name who have no contact, most named first."""
+    #: A private contact's person too: "named in 2 notes" would offer the very name it keeps back.
+    taken = contacts_repo.for_entity_ids(session, [c.entity_id for c, _ in everyone if c.entity_id])
+    named = [(e, n) for e, n in entities_repo.named_with_counts(session) if e.kind == "person" and e.id not in taken]
+    return sorted(named, key=lambda row: (-row[1], row[0].name.casefold()))
+
+
+def offers(session: Session, kept_back: Collection[str]) -> list[dict]:
+    """Who could be a contact: people `OFTEN` notes or more name, `{key, entity_id, name, notes}`, `MOST_OFFERED` of them."""
+    everyone = contacts_repo.everyone(session)
+    called = {_fold(c.name) for c, _ in _shown(session, everyone)}
+    rows = [
+        {"key": f"person:{e.id}", "entity_id": e.id, "name": e.name, "notes": n}
+        for e, n in _without_contact(session, everyone) if n >= OFTEN and _fold(e.name) not in called
+    ]
+    return [row for row in rows if row["key"] not in kept_back][:MOST_OFFERED]
+
+
 def known(session: Session) -> Directory:
     """Contacts by name, then the people the notes name who have no contact, most named first."""
     everyone = contacts_repo.everyone(session)
     people = [
         Person(c.id, c.entity_id, c.name, _unique([c.name, *([e.name, *(e.aliases or [])] if e else [])]), _detail(c))
-        for c, e in everyone if not _hidden(session, c)
+        for c, e in _shown(session, everyone)
     ]
     people.sort(key=lambda p: (p.name.casefold(), p.contact))
-    #: A private contact's person too: "named in 2 notes" would offer the very name it keeps back.
-    taken = contacts_repo.for_entity_ids(session, [c.entity_id for c, _ in everyone if c.entity_id])
-    named = [(e, n) for e, n in entities_repo.named_with_counts(session) if e.kind == "person" and e.id not in taken]
-    named.sort(key=lambda row: (-row[1], row[0].name.casefold()))
     people += [
         Person(None, e.id, e.name, _unique([e.name, *(e.aliases or [])]), "1 note" if n == 1 else f"{n} notes")
-        for e, n in named
+        for e, n in _without_contact(session, everyone)
     ]
     return Directory(people)
 
@@ -188,7 +212,9 @@ def known(session: Session) -> Directory:
 def listing(session: Session, limit: int) -> dict:
     """What the `@` menu and the chips read: contacts first, then the people the notes name most. `sealed` names the private contacts while they are open to the asker, so a
     chip opens one and the menu says why it is not offered; locked, `unchecked` says only that some were not looked at."""
-    hidden = [c for c, _ in contacts_repo.everyone(session) if _hidden(session, c)]
+    everyone = contacts_repo.everyone(session)
+    shown = {c.id for c, _ in _shown(session, everyone)}
+    hidden = [c for c, _ in everyone if c.id not in shown]
     is_open = vault.key() is not None
     return {
         "people": [

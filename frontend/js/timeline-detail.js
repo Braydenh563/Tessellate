@@ -178,8 +178,8 @@
     for (const attachment of images) {
       const img = document.createElement("img");
       img.className = "timeline-row-thumb";
-      img.alt = attachment.filename;
-      img.title = `${attachment.filename}: click to view full size`;
+      img.alt = pictureName({ ...attachment, original_name: attachment.filename });
+      img.title = `${img.alt}: click to view full size`;
       attachmentObjectUrl(attachment)
         .then((url) => {
           img.src = url;

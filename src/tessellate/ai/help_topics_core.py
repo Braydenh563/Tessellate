@@ -354,7 +354,7 @@ HELP_TOPICS: list[dict] = [
             "- All of them are editable and searchable. The viewer says how sure the reader was.\n"
             "- While one runs, the picture's tile and the open viewer show a Reading or Captioning chip.\n"
             "- A scanned PDF is read page by page by an OCR model, chosen or automatic, or by RapidOCR.\n"
-            "- A file attached to a note says nothing.\n"
+            "- One named only by a stamp goes by its note, its description or its date until you Rename it.\n- A file attached to a note says nothing.\n"
             "## In Files\n- Text opens a file's words and Read this reads it.\n"
             "- A wide window shows the pointed file beside the list, with first page, words and where used.\n"
             "- Attach from Library adds an image to any note.\n- Paste a picture or file on the Library, drop it in the window, or use Upload a file in the command palette.\n- One pasted into something not saved yet stays on this device, through a reload, until you save.\n"

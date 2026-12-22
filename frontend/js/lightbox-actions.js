@@ -124,7 +124,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "library-attach-pick";
-      button.title = `Attach “${image.original_name}”`;
+      button.title = `Attach “${pictureName(image)}”`;
       if (isPdf(image.url) || isVideo(image.url)) {
         const icon = document.createElement("i");
         icon.className = isVideo(image.url) ? "ph ph-video-camera" : "ph ph-file-pdf";
@@ -149,12 +149,12 @@
             method: "PUT",
             body: JSON.stringify({ content: nextContent }),
           });
-          toast(voiceLine("done", `Attached ${image.original_name}`));
+          toast(voiceLine("done", `Attached ${pictureName(image)}`));
           done();
           await refreshEntries([entry.id]);
           pushEntryPutUndo(
             entry.id,
-            `Attached ${image.original_name}`,
+            `Attached ${pictureName(image)}`,
             { content: whole.content },
             { content: nextContent }
           );
@@ -163,8 +163,8 @@
         }
       });
       const cap = document.createElement("figcaption");
-      cap.textContent = image.original_name;
-      cap.title = image.original_name;
+      cap.textContent = pictureName(image);
+      cap.title = pictureName(image);
       fig.append(button, cap);
       grid.appendChild(fig);
     }

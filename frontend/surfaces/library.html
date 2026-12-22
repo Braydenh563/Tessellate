@@ -307,7 +307,7 @@
           <span class="empty-icon" aria-hidden="true"><i class="ph ph-file-text ph-lead" aria-hidden="true"></i></span>
           <p class="empty-title">No documents yet</p>
           <p>A document is a longer piece of writing with its own editor, outline and history.</p>
-          <button class="ghost small" type="button" data-empty-action="new-document"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New document</button>
+          <button class="small" type="button" data-empty-action="new-document"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New document</button>
         </div>
         <div id="library-docs-no-match" class="empty-state hidden"></div>
       </section>
@@ -2439,7 +2439,7 @@
           <div class="search-field dock-search">
             <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
             <input id="library-images-search" data-search-scope="images" type="search" class="library-search search-field-input"
-              placeholder="Search filenames, captions and text found in files"
+              placeholder="Search names, descriptions and text found in files"
               aria-label="Search the images">
           </div>
           <!-- **Images only: which kind of picture** (the owner, 2026-09-23:
@@ -2467,7 +2467,7 @@
             <option value="unread">Not read yet</option>
           </select>
           <select id="library-media-marks" aria-label="Filter by rating and flag" title="Filter by rating and flag">
-            <option value="all">Any mark</option>
+            <option value="all">Any rating</option>
             <option value="flagged">Flagged</option>
             <option value="rated">Rated</option>
             <option value="top">4 stars or more</option>
@@ -2519,6 +2519,7 @@
         <ul>
           <li><b>Use one again</b> Attach it to any note with Attach from Library.</li>
           <li><b>Look closer</b> Point at a picture to see its text and where it is used.</li>
+          <li><b>Name it</b> Rename, in its menu, beats a file name that is only a stamp.</li>
           <li><b>Your order</b> Drag a picture to where you want it.</li>
         </ul>
       </div>
@@ -2541,7 +2542,7 @@
         <span class="empty-icon" aria-hidden="true"><i id="library-media-empty-icon" class="ph ph-images-square ph-lead" aria-hidden="true"></i></span>
         <p class="empty-title" id="library-media-empty-title">No images yet</p>
         <p id="library-media-empty-body">Paste, drop, or attach one to a note and it shows up here.</p>
-        <button class="ghost small" type="button" data-empty-action="upload"><i class="ph ph-upload-simple ph-lead" aria-hidden="true"></i> Upload</button>
+        <button class="small" type="button" data-empty-action="upload"><i class="ph ph-upload-simple ph-lead" aria-hidden="true"></i> Upload</button>
       </div>
       <div id="library-images-no-match" class="empty-state hidden"></div>
     </section>
@@ -2552,7 +2553,7 @@
   Deliberately separate from notes, a bookmark has a URL and nothing
   else to file, search by content, or auto-categorise. -->
   <div id="library-view-links" class="library-view-section hidden">
-    <section class="card glass">
+    <section class="card glass beside">
       <!-- The dock (UI_MODERNISATION_PLAN.md Phase 8): one row, the four zones every Library head uses (title; search;
   one sort; Add link, then New group and Manage groups in the kebab, verbs used sometimes). Ids unchanged, so
   library.js keeps its listeners; Add link is `data-empty-action="add-link"`, the action the empty state routes. -->
@@ -2591,6 +2592,7 @@
           <div class="help-body hidden" id="bookmark-help" role="dialog" aria-label="About bookmarks" data-guide="bookmarks#Folders and icons">
             <p>Keep links to websites here instead of in your browser.</p>
             <ul>
+              <li><b>Its page</b> Press a link for its page; its title opens the site.</li>
               <li><b>Folders</b> Drag a bookmark onto a folder, or onto another bookmark.</li>
               <li><b>From your browser</b> More menu, Import bookmarks file.</li>
               <li><b>Saved twice</b> Duplicates appears when an address is here more than once.</li>
@@ -2640,12 +2642,13 @@
       </form>
       <div id="bookmark-group-chips" class="row bookmark-group-chips edge-fade scroll-row" role="group" aria-label="Filter bookmarks"></div>
       <div id="bookmark-folder-bar" class="row bookmark-folder-bar hidden"></div>
-      <div id="bookmark-list" class="bookmark-list"></div>
+      <!-- The list, and beside it the chosen bookmark's page (library-bookmark-page.js), as on Contacts. -->
+      <div class="beside-list"><div id="bookmark-list" class="bookmark-list"></div></div>
       <div id="bookmark-empty" class="empty-state hidden">
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-link ph-lead" aria-hidden="true"></i></span>
         <p class="empty-title">No bookmarks saved yet</p>
         <p>A bookmark keeps a web page's address and title, ready to open again.</p>
-        <button class="ghost small" type="button" data-empty-action="add-link"><i class="ph ph-link-simple ph-lead" aria-hidden="true"></i> Add a bookmark</button>
+        <button class="small" type="button" data-empty-action="add-link"><i class="ph ph-link-simple ph-lead" aria-hidden="true"></i> Add a bookmark</button>
       </div>
       <div id="bookmark-no-match" class="empty-state hidden">
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i></span>
@@ -2670,7 +2673,7 @@
   <!-- Contacts (L-general-747, GENERAL plan decision): a contact is the stored form of a person the notes name.
   The dock is the Recordings one (title, search, one filled New contact); a contact opens in a sheet (contacts.js). -->
   <div id="library-view-contacts" class="library-view-section hidden">
-    <section class="card glass">
+    <section class="card glass beside">
       <div class="dock" data-dock-name="library-contacts" data-dock-more="contacts-more-menu" role="toolbar" aria-label="Contact controls">
         <div class="dock-identity">
           <h2>Contacts</h2>
@@ -2697,7 +2700,7 @@
             <p>The people in your notes, with their details and what happened when.</p>
             <ul>
               <li><b>Add someone</b> Type @ and a name wherever you write.</li>
-              <li><b>Their notes</b> Open its page shows every note that names them.</li>
+              <li><b>Their notes</b> Choose someone to see every note that names them.</li>
               <li><b>Keep it private</b> Make private seals a contact with your password.</li>
             </ul>
           </div>
@@ -2705,7 +2708,7 @@
             <i class="ph ph-plus ph-lead" aria-hidden="true"></i> New contact</button>
         </div>
       </div>
-      <ul id="contacts-list" class="contacts-list" aria-label="Contacts" data-holds-notebook></ul>
+      <div class="beside-list"><ul id="contacts-list" class="contacts-list" aria-label="Contacts" data-holds-notebook></ul></div>
     </section>
   </div>
 
@@ -2825,15 +2828,17 @@
           <li><b>Open</b> Press a note, a document or one of its headings.</li>
         </ul>
       </div>
-      <p id="contents-summary" class="muted text-xs contents-summary" role="status" aria-live="polite"></p>
       <p id="contents-hint" class="muted contents-folder-hint hidden"></p>
-      <div id="contents-outline" class="contents-outline" role="tree" aria-label="Notebook index"></div>
+      <div class="contents-body">
+        <div id="contents-outline" class="contents-outline" role="tree" aria-label="Notebook index"></div>
+        <nav id="contents-rail" class="contents-rail hidden" aria-label="Jump to a section"></nav>
+      </div>
       <div id="contents-no-match" class="empty-state hidden"></div>
       <div id="contents-empty" class="empty-state hidden">
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-list-bullets ph-lead" aria-hidden="true"></i></span>
         <p class="empty-title">Nothing to outline yet</p>
         <p>Write a few notes or documents and they'll show up here, grouped and linked.</p>
-        <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
+        <button class="small" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
       </div>
     </section>
   </div>

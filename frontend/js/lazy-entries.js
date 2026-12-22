@@ -16,7 +16,7 @@ Object.assign(LAZY_MODULES, {
   //: The OCR workspace's own files and its sheet, out of the Library list and the documents bundle (L-ui-modernisation-2053): fetched on the first read or reader open through the `libraryOcr` stand-ins below, after the Library list's own files (they call into library.js and library-docs-images.js; a file loads once). `library-ocr-reads.js` and the tile steps stay in `libraryList` and `library`. The order is the order they had.
   libraryOcr: [...LAZY_MODULES.libraryList, "/js/library-ocr-regions.js", "/js/library-ocr-text.js", "/js/library-ocr-link.js", "/js/library-ocr-correct.js", "/js/library-ocr-actions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-ocr-wire.js", "/css/ocr-lazy.css"],
   //: The contact book (contacts.js's header, L-general-747): its sheet wears the entity page's rows, "Also called" (other-names.js) among them.
-  contacts: ["/css/inbox-lazy.css", "/js/mention.js", "/js/other-names.js", "/js/contacts.js"],
+  contacts: ["/css/inbox-lazy.css", "/css/file-preview-lazy.css", "/js/mention.js", "/js/other-names.js", "/js/side-pane.js", "/js/library-offers.js", "/js/contact-page.js", "/js/contacts.js"],
   //: Typing on Chat or Ask goes to the message box (type-focus.js), fetched when either page is first built.
   typeFocus: ["/js/type-focus.js"],
   //: A background job starting and finishing, said out loud (status-tasks.js, out of status.js; L698). Nobody reads a return value.
@@ -90,6 +90,7 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-present.js", //: After whiteboard.js: presenting frames in order; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-present-notes.js", //: After whiteboard-present.js: a frame's speaker notes and the presenter panel; wrapped, run time only.
     "/js/whiteboard-frames.js", //: After whiteboard.js: frame creation, painting and turning; wrapped, names whiteboard.js at run time only.
+    "/js/notes-list-late.js", //: `renderNoteInline`, which draws a comment's note links.
     "/js/whiteboard-comments.js", //: After whiteboard.js: item comments and links; wrapped, names whiteboard.js at run time only.
     "/js/whiteboard-marks.js", //: After whiteboard-comments.js: where each mark sits on its item; wrapped, hangs `shape` and `pass` on wbPaintCommentMarks at load.
     "/js/whiteboard-locks.js", //: After whiteboard.js: locks, hidden items and keep-ratio; wrapped, names whiteboard.js at run time only.
@@ -646,7 +647,9 @@ installStandIns({
 LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/tasks-view.js"];
 //: Notes, Promises (promises-view.js): the drawn check and the chips are the Tasks view's.
 //: The file pointed at, beside the Files list in a wide window: once the list is up (library-docs-images.js).
-LAZY_MODULES.filePreview = ["/css/file-preview-lazy.css", "/js/file-preview.js"];
+LAZY_MODULES.filePreview = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/file-preview.js"];
+//: The chosen bookmark's page, beside its list or as a sheet: once the list is up (library-selectbars.js).
+LAZY_MODULES.bookmarkPage = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/library-offers.js", "/js/library-bookmark-page.js"];
 LAZY_MODULES.reminders = ["/css/reminders-lazy.css", "/js/reminder-edit.js"];
 //: The month under the add form: after the page is up (reminder-edit.js asks for it), so the tab press never waits for it.
 LAZY_MODULES.reminderMonth = ["/js/date-field.js", "/js/reminder-month.js"];

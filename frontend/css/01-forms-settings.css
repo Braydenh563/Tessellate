@@ -2687,9 +2687,6 @@ button:not(.ghost) > .spinner {
 .contents-more {
   padding: var(--space-2) var(--space-3) var(--space-2) var(--space-6);
 }
-.contents-summary {
-  margin: var(--space-3) 0 0;
-}
 /* Settings sections: a second row of controls below an existing one that
    needs a little breathing room from it, `.row`'s own gap applies *within*
    a row, not between siblings, and two stacked rows with none read as one

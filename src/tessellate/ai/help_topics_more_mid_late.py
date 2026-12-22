@@ -190,7 +190,7 @@ MID_LATE_TOPICS.extend(
                 "- A contact has a name, About line, Contact details and Fields you name, like a birthday.\n"
                 "- Each detail (phone, email, address, link) has a label. A phone or email opens your app, and Edit changes them.\n"
                 "## Log and links\n- Interactions is the log. Log adds what happened, with its day, and Link a note joins notes.\n"
-                "- Events lists reminders and events naming them. Named in the notes, documents and boards lists the rest.\n"
+                "- Its page is beside the list in a wide window. Events, Promises and Named in list what names them.\n- Under a short list are people your notes name often, with Add and Not now.\n"
                 "- A contact is the stored form of the person your notes name, so Contact on their page opens it and Open their page goes back.\n"
                 "## Privacy and search\n- Make private seals it with your password. A private or binned note is never listed on a contact.\n"
                 "- Search in Contacts finds any of a contact's words, and so does Find anything, never a private one.\n"

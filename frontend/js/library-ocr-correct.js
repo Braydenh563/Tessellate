@@ -255,7 +255,7 @@
   function ocrLeaveCorrections(image) {
     ocrFlushCorrections().then(() => {
       if (!state.failed || !state.pending) return;
-      toastAction(`Your corrections to ${image?.original_name || "this reading"} are not saved.`, "Try again", () => ocrLeaveCorrections(image), { sticky: true, about: "ocr-corrections" });
+      toastAction(`Your corrections to ${image ? pictureName(image) : "this reading"} are not saved.`, "Try again", () => ocrLeaveCorrections(image), { sticky: true, about: "ocr-corrections" });
     });
     if (!ocrUi.galleryStale) return;
     ocrUi.galleryStale = false;

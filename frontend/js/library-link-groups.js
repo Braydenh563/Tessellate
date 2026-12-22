@@ -440,7 +440,16 @@ function filterBookmarks() {
     for (const bookmark of ordered) list.appendChild(bookmarkRow(bookmark));
   }
   noMatch?.classList.toggle("hidden", !(bookmarksCache.length > 0 && visible.length === 0));
+  if (noMatch && !visible.length) {
+    //: A folder just made holds nothing yet: that is not a search that found nothing.
+    const bare = bookmarkScope.group !== null && !bookmarksCache.some((b) => LinkShelf.inFolder(b.group_name, bookmarkScope.group));
+    noMatch.querySelector(".empty-title").textContent = bare ? "Nothing in this folder yet" : "No bookmarks match";
+    $("bookmark-no-match-text").textContent = bare ? "Drag a bookmark onto the folder, or use Move to folder in its menu." : "Nothing fits the search and filters you have on.";
+    setLabel($("bookmark-no-match-clear"), bare ? "ph:x All bookmarks" : "ph:x Clear search and filters");
+  }
   nounCount.dock("library-links", visible.length, "bookmark", undefined, bookmarksCache.length);
+  filterBookmarks.listed = ordered;
+  LinkShelf.page?.listed(ordered);
 }
 
 function bookmarkSiteSection(host, total) {

@@ -139,8 +139,8 @@ EXPECTED = {
     'library.js': [
         'updated.message || (image._isImage ? "No description was written. Check that a vision model is running in Settings, Models." : "No description was written. Check a model is running in Settings, Models.")',
     ],
-    'library-contents.js': [
-        '"A bookmark needs a URL."',
+    'library-bookmark-page.js': [
+        '"A bookmark needs an address."',
     ],
     'lightbox-actions.js': [
         '"Nothing in the Library gallery yet, upload one from Library → Files & Images first."',

@@ -9,7 +9,7 @@
   const pageOnStage = () => ({ image: ocrWorkspaceCurrent, page: ocrWorkspacePage });
   const isShowing = (image) => !$("ocr-workspace").classList.contains("hidden")
     && Boolean(ocrWorkspaceCurrent) && ocrRailKey(ocrWorkspaceCurrent) === ocrRailKey(image);
-  const nameOf = (image) => image?.original_name || "this image";
+  const nameOf = (image) => (image ? pictureName(image) : "this image");
 
   // --- where the actions stand --------------------------------------------------
 

@@ -1032,13 +1032,13 @@ function editorLinkMatches(needle) {
   //: markdown it wants inserted (`item.markdown`, handled in `editorRunItem`):
   //: an embed for a picture, a plain link for anything else.
   const files = (editorFileCache || [])
-    .filter((file) => !query || (file.original_name || "").toLowerCase().includes(query))
+    .filter((file) => !query || `${pictureName(file)} ${file.original_name || ""}`.toLowerCase().includes(query))
     .slice(0, 4)
     .map((file) => ({
       id: `file-${file._isAttachment ? "a" : "m"}-${file.id}`,
       group: file._isImage ? "Images" : "Files",
       icon: file._isImage ? "ph:image" : "ph:paperclip",
-      label: file.original_name || "File",
+      label: pictureName(file),
       hint: file._isImage ? "image" : "file",
       markdown: `${file._isImage ? "!" : ""}[${(file.original_name || "file").replace(/[[\]]/g, "")}](${file.url})`,
     }));

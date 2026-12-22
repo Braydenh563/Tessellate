@@ -21,12 +21,15 @@ from __future__ import annotations
 
 import importlib
 import json
+from collections import Counter
+from pathlib import PurePath
 
 from sqlalchemy import Text, or_, select, type_coerce
 from sqlalchemy.orm import Session
 
-from tessellate.core import file_drop, reading_bin, undo_bin
+from tessellate.core import file_drop, picture_kinds, reading_bin, undo_bin
 from tessellate.core.database import (
+    Attachment,
     BoardLibraryItem,
     Conversation,
     Document,
@@ -183,16 +186,55 @@ def _board_uses(session: Session, note) -> None:  # noqa: ANN001
     #: that offers to delete it.
     for obj in session.scalars(select(WhiteboardObject).where(_could_name_a_file(WhiteboardObject.data))):
         for name in referenced_names(obj.data):
-            note(name, "board", obj.board_id, "Whiteboard")
+            note(name, "board", obj.board_id, "")
 
     #: A binned note counts (L-ui-modernisation-74): the bin restores it with its pictures.
     for entry in session.scalars(select(Entry).where(_could_name_a_file(private_board.SETTINGS_COLUMN))):
         for name in referenced_names(private_board.settings_text(entry) or ""):
-            note(name, "board", entry.id, "Board background")
+            note(name, "board", entry.id, "")
 
     for item in session.scalars(select(BoardLibraryItem)):
         for name in referenced_names(json.dumps(item.payload or {})):
             note(name, "library", item.id, f"Board library: {item.name}")
+
+
+def _board_titles(session: Session, ids: set[int]) -> dict[int, str]:
+    """What each board is called, for the use that names it; a private board's title is withheld as a note's words are."""
+    if not ids:
+        return {}
+    return {
+        entry.id: "Private board"
+        if entry.is_private
+        else manager_text.extract_title(entry.content) or manager_text.plain_label(entry.content)
+        for entry in session.scalars(select(Entry).where(Entry.id.in_(ids)))
+    }
+
+
+def _is_picture(name: str) -> bool:
+    return PurePath(name).suffix.lower() in picture_kinds.PICTURES
+
+
+def pictures_attached(session: Session, entry_ids: set[int]) -> dict[int, int]:
+    """How many pictures hang on each of these notes as files of their own, beside those its text shows."""
+    held: Counter[int] = Counter()
+    if not entry_ids:
+        return held
+    for entry_id, name in session.execute(
+        select(Attachment.entry_id, Attachment.filename).where(Attachment.entry_id.in_(entry_ids))
+    ):
+        held[entry_id] += _is_picture(name)
+    return held
+
+
+def note_use(entry: Entry, attached: dict[int, int]) -> dict:
+    """The one place an attached file is used, in the shape `usage_map` gives an upload's."""
+    shown = sum(map(_is_picture, referenced_names(entry.content)))
+    return {
+        "kind": "note",
+        "id": entry.id,
+        "label": "Private note" if entry.is_private else manager_text.plain_label(entry.content),
+        "pictures": shown + attached.get(entry.id, 0),
+    }
 
 
 def _note_uses(session: Session, note) -> bool:  # noqa: ANN001
@@ -251,11 +293,12 @@ def usage_map(session: Session) -> tuple[dict[str, list[dict]], bool]:
     read, so the answer is incomplete rather than negative, and the UI says so
     instead of claiming a file is unused.
     """
-    used: dict[str, list[dict]] = {}
+    used: dict[str, dict[tuple, dict]] = {}
 
     def note(name: str, kind: str, ident, label: str) -> None:
-        used.setdefault(name, []).append(
-            {"kind": kind, "id": ident, "label": (label or "").strip()[:80] or "Untitled"}
+        #: Once a place: a picture on two cards of one board is in one place.
+        used.setdefault(name, {}).setdefault(
+            (kind, ident), {"kind": kind, "id": ident, "label": (label or "").strip()[:80] or "Untitled"}
         )
 
     _board_uses(session, note)
@@ -265,7 +308,21 @@ def usage_map(session: Session) -> tuple[dict[str, list[dict]], bool]:
             note(name, "document", doc.id, doc.title)
     skipped_private = _note_uses(session, note) or skipped_board
 
-    return used, skipped_private
+    _describe_places(session, used)
+    return {name: list(places.values()) for name, places in used.items()}, skipped_private
+
+
+def _describe_places(session: Session, used: dict[str, dict[tuple, dict]]) -> None:
+    """Say how many pictures each place holds, and what each board is called. A picture is named after the note it is in only
+    when it is the one picture there."""
+    held: Counter[tuple] = Counter(place for name, places in used.items() if _is_picture(name) for place in places)
+    attached = pictures_attached(session, {ident for kind, ident in held if kind == "note"})
+    titles = _board_titles(session, {ident for kind, ident in held if kind == "board" and ident is not None})
+    for places in used.values():
+        for (kind, ident), place in places.items():
+            place["pictures"] = held[(kind, ident)] + (attached.get(ident, 0) if kind == "note" else 0)
+            if kind == "board":
+                place["label"] = titles.get(ident, "Default board")
 
 
 def find_orphaned_media(session: Session) -> tuple[list[MediaUpload], bool]:

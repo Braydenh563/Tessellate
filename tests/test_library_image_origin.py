@@ -5,8 +5,7 @@ uploaded images, keeping the sort. A sketch is not a separate table: the
 sketch pad saves its PNG through `/media/upload` under the name
 `sketch-<stamp>.png` (`saveSketch` in sketch-host.js) and files it as a note in
 "Sketches", so the name is the one thing the gallery row carries that says
-which it is. `libraryImageOrigin` is where that rule lives, run here in node
-against its own source; the markup half is the Timeline's "Kinds" dock menu
+which it is. `pictureName.origin` (library.js, on the function that names a picture) is where that rule lives, run here in node; the markup half is the Timeline's "Kinds" dock menu
 recipe (DESIGN.md's index), checked the way that one is.
 """
 
@@ -32,7 +31,8 @@ def _origin(row: dict) -> str:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    script = _function("libraryImageOrigin") + f"\nconsole.log(JSON.stringify(libraryImageOrigin({json.dumps(row)})));"
+    rule = LIBRARY[LIBRARY.index("pictureName.origin = ") :].split("\n", 1)[0]
+    script = f"const pictureName = {{}};\n{rule}\nconsole.log(JSON.stringify(pictureName.origin({json.dumps(row)})));"
     out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True)
     return json.loads(out.stdout.strip())
 

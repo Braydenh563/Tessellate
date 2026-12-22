@@ -19,7 +19,8 @@ contact, where they are kept beside its details and never listed as one.
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable
+import re
+from collections.abc import Callable, Iterable
 from datetime import datetime
 
 from sqlalchemy import delete as sa_delete
@@ -232,7 +233,24 @@ def _log_counts(session: Session, ids: list[int]) -> dict[int, tuple[int, dateti
 
 def everyone(session: Session) -> list[tuple[Contact, Entity | None]]:
     """Every contact in the space with the entity it records (the one it was merged into)."""
-    return [(c, said.survivor(session, session.get(Entity, c.entity_id)) if c.entity_id else None) for c in session.scalars(select(Contact))]
+    contacts = list(session.scalars(select(Contact)))
+    #: Held while the chains are walked, so each is read from the session and not by a query of its own.
+    entities = {e.id: e for e in session.scalars(select(Entity).where(Entity.id.in_(select(Contact.entity_id))))}
+    return [(c, said.survivor(session, entities.get(c.entity_id))) for c in contacts]
+
+
+#: What people write between the digits of a phone number, on one line.
+_DIGIT_GAPS = re.compile(r"(?<=\d)[ ().\-]+(?=\d)")
+#: A search that is a number and nothing else, long enough to be part of one.
+_NUMBER = re.compile(r"\+?[\d ().\-]*\d[\d ().\-]*")
+
+
+def _holds(needle: str) -> Callable[[str], bool]:
+    """Whether a contact's words hold `needle`. A number is also matched on its digits alone, so 0499888777 finds
+    "0499 888 777" and the other way about."""
+    digits = re.sub(r"[ ().\-]", "", needle)
+    number = len(digits) > 2 and _NUMBER.fullmatch(needle)
+    return lambda hay: needle in hay or bool(number and digits in _DIGIT_GAPS.sub("", hay))
 
 
 def listing(session: Session, query: str = "", sort: str = "az") -> list[dict]:
@@ -242,12 +260,13 @@ def listing(session: Session, query: str = "", sort: str = "az") -> list[dict]:
     counts = _log_counts(session, [c.id for c in contacts])
     names = other_names.of_contacts(session, contacts)
     needle = query.strip().casefold()
+    holds = _holds(needle)
     rows = []
     for contact in contacts:
         also = names.get(contact.id, [])
         if needle:
-            hay = " ".join((contact.name or "", *also, contact.description or "", contact.details or "", contact.fields or "")).casefold()
-            if needle not in hay:
+            hay = "\n".join((contact.name or "", *also, contact.description or "", contact.details or "", contact.fields or "")).casefold()
+            if not holds(hay):
                 continue
         rows.append(row(contact, counts, also))
     rows.sort(key=lambda r: (r["name"] or "").casefold(), reverse=sort == "za")

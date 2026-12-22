@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api import paging
+from tessellate.api import contact_between, library_offers, paging
 from tessellate.api.schemas import WikiRenameIn
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_private, people
@@ -121,10 +121,23 @@ def list_people(limit: int = Query(2000, ge=1, le=10000), session: Session = Dep
     return people.listing(session, limit)
 
 
+@router.get("/offers")
+def contact_offers(session: Session = Depends(get_session)) -> dict:
+    """People the notes name often who are not contacts yet, a few."""
+    return {"offers": people.offers(session, library_offers.kept_back())}
+
+
+@router.post("/offers/not-now")
+def contact_offer_not_now(body: library_offers.NotNow) -> dict:
+    """"Not now": this person is not offered again; `undo` offers them again."""
+    return library_offers.keep_back(body)
+
+
 @router.get("/{contact_id}")
 def get_contact(contact_id: int, session: Session = Depends(get_session)) -> dict:
-    """The whole record: details, fields, the log with each line's notes, the notes naming it, its events."""
-    return people.page(session, contacts.get(session, contact_id))
+    """The whole record: details, fields, the log with each line's notes, the notes naming it, its events, and what is
+    between you (`contact_between`): the promises open with them and who they are named with."""
+    return contact_between.between(session, people.page(session, contacts.get(session, contact_id)))
 
 
 @router.patch("/{contact_id}")

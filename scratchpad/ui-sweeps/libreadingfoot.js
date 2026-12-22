@@ -169,10 +169,10 @@ async function openLibrary(page, subtab) {
   // rows of chrome under one thumbnail.
   const opened = await page.evaluate((walk) => {
     const tile = [...document.querySelectorAll('.library-image-tile')].find((t) =>
-      t.querySelector('.library-image-reading, .library-image-text-chip')
+      t.querySelector('.library-image-reading, .library-image-text')
     );
     if (!tile) return null;
-    const chip = tile.querySelector('.library-image-text-chip');
+    const chip = tile.querySelector('.library-image-text');
     const fold = tile.querySelector('.library-image-reading');
     // Same tile before and after: other cards (other sweeps' seeds) sit in
     // other grid rows and may be taller, so the last card is not the baseline.

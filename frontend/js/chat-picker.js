@@ -66,7 +66,7 @@
     if (source === "files") {
       return {
         nouns: "files",
-        label: (row) => row.original_name || "File",
+        label: (row) => pictureName(row),
         //: The file's own glyph, by its extension, from the table every other
         //: file surface reads (`attachmentIconClass`, notes-list.js).
         icon: (row) => `ph:${(attachmentIconClass(row.url || "", row.original_name || "file") || "ph-file").replace(/^ph-/, "")}`,
@@ -79,7 +79,7 @@
           row.size_bytes ? formatFileSize(row.size_bytes) : "",
           notePickerUsedIn(row),
         )],
-        search: (row) => `${row.original_name || ""} ${row.caption || ""}`,
+        search: (row) => `${pictureName(row)} ${row.original_name || ""} ${row.caption || ""}`,
         isOn: (row) => attachedFiles.some((f) => f.id === row.id),
         add: (row) => attachLibraryFile(row.id, row.original_name || "File"),
         remove: (row) => {
@@ -91,7 +91,7 @@
       };
     }
     if (source === "images") {
-      const name = (row) => row.original_name || row.filename || "Image";
+      const name = (row) => pictureName(row);
       return {
         nouns: "images",
         grid: true,
@@ -102,7 +102,7 @@
         //: A caption is a sentence about the picture, which a camera's filename
         //: is not; failing one, where it is used; failing both, the name.
         meta: (row) => [row.caption || notePickerUsedIn(row) || name(row)],
-        search: (row) => `${name(row)} ${row.caption || ""} ${notePickerUsedIn(row)}`,
+        search: (row) => `${name(row)} ${row.original_name || ""} ${row.caption || ""} ${notePickerUsedIn(row)}`,
         isOn: (row) =>
           row.store === "file"
             ? attachedFiles.some((f) => f.id === row.id)

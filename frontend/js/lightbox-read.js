@@ -258,7 +258,7 @@
   function lightboxJobs(lb, item) {
     const id = lb.mediaId(item);
     const run = (label, busyText, endpoint, applyTo) => async () => {
-      const name = item.filename || "this file";
+      const name = lb.nameOf(item);
       const progress = toastProgress(`${busyText} ${name}`);
       try {
         //: Registered with the OCR workspace's own in-flight map, so a read started here is findable after this closes.
@@ -331,8 +331,9 @@
     const repaint = () => (typeof renderLibraryImagesGallery === "function" ? renderLibraryImagesGallery() : null);
     const rename = async () => {
       const was = item.filename || "";
-      const next = await promptDialog("Rename this file", was, { confirmLabel: "Rename", required: true });
-      if (!next || next === was) return;
+      const typed = await promptDialog("Rename this file", lb.nameOf(item), { confirmLabel: "Rename", required: true });
+      const next = pictureName.renamed({ original_name: was }, typed);
+      if (!typed || typed === lb.nameOf(item) || next === was) return;
       try {
         const updated = await apiJson(`/media/${item.id}`, { method: "PUT", body: JSON.stringify({ original_name: next }) });
         pushRequestUndo("Renamed an image", `/media/${item.id}`, "PUT", { original_name: was }, { original_name: updated.original_name }, repaint);
@@ -344,11 +345,11 @@
       }
     };
     const remove = async () => {
-      if (!(await confirmDialog(`Delete "${item.filename || "this image"}"?\n\n${GO_TO_BIN.promise()}`))) return;
+      if (!(await confirmDialog(`Delete "${lb.nameOf(item)}"?\n\n${GO_TO_BIN.promise()}`))) return;
       try {
         const gone = await apiJson(`/media/${item.id}`, { method: "DELETE" });
-        pushTokenUndo(`Deleted “${item.filename || "an image"}”`, [{ del: [`/media/${item.id}`, "DELETE"], restore: "/media/restore", token: gone.undo_token }], repaint,
-          `Moved “${item.filename || "an image"}” to the bin.`, { also: GO_TO_BIN });
+        pushTokenUndo(`Deleted “${lb.nameOf(item)}”`, [{ del: [`/media/${item.id}`, "DELETE"], restore: "/media/restore", token: gone.undo_token }], repaint,
+          `Moved “${lb.nameOf(item)}” to the bin.`, { also: GO_TO_BIN });
         repaint();
         const at = lb.items.indexOf(item);
         if (at >= 0) lb.items.splice(at, 1);

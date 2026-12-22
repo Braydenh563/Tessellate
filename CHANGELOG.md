@@ -118,6 +118,28 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph, Arc layout: every note has its name at one slant under the line while there is room, categories in bold, and the line fills the width of the map; on a phone it no longer starts under the bar.
 - Graph, Subway layout: each line is one row with every note named under it while there is room, instead of five names on a drawing in the middle of an empty map.
 - Graph, Timeline layout: the drawing fills the map with the date line at its foot, every note of a small notebook has its name, busy weeks are drawn wider than empty months with a break in the line where time is cut short, and weeks and weekdays appear as you zoom in.
+- Pictures have names a person can read everywhere they are named: your own title, the note or board they are in, what their description says, or "Sketch, 12 Oct, 11:04 am", never a cut file name. The file name stays in the details and in search.
+- Library, Images: every card has the same lines at the same heights: the name, when it was added and the one place it is used by name, and a description in whole words without "A photo of". Its text, a drawing, a GIF and your rating are small marks on the picture; the menu shows on hover, focus and touch.
+- Library, Bookmarks, Contacts and Files: Tab no longer changes the page beside the list as it passes; the right arrow goes into the page and the left one back to its row.
+- Library, Contacts: every row is a name over one line, at one height. Bookmarks: a page with no kept text leads with its details, and a row's facts are no longer cut.
+- Library, Contents: the title says how many items are listed, and on a phone titles and facts are whole.
+- Library, Bookmarks: leaving Move to folder without saving keeps the bookmark in its folder; it used to take it out.
+- Library, Bookmarks: Escape on a new folder's name unmakes the folder, and an empty folder says it is empty.
+- Library, Bookmarks: on a phone a tap on the line under a name opens the bookmark's page, not the website.
+- Library, Contacts: a phone number is found with or without its spaces.
+- Library, Contents: the title counts a search that finds nothing.
+- Library, Images: on a phone a picture says where it is used and what it shows.
+- Documents: cancelling the question about a pasted picture no longer adds the picture.
+- Library: when a page is empty its one button is the filled one.
+- Library, Images and Files: a board that uses a picture is named by its title, and a place that uses it twice is counted once.
+- Library, Bookmarks: the chosen bookmark's page is beside the list, or opens from its row in a narrow window and on a phone: what the page says, its folder, tags and note, when it was saved and last opened, and the notes and chats that name it. Edit is on it too.
+- Library, Contacts: the chosen person's page is beside the list in a wide window, with their next birthday, promises, the people they are named with, Write to them and Add a note about them.
+- Library, Bookmarks and Contacts: under a short list are addresses in your notes that are not bookmarks yet and people named often who are not contacts yet, with Add and Not now.
+- Library, Files: with no files the bar runs the whole width and the message is in the middle, not in the left half.
+- Contacts: a person's page opens quickly however many contacts there are (840 to about 240 ms at 2,000).
+- Library, Contents: sections fill columns from the top, a third one where there is room, with no gaps beside a long one; a long section shows its first few and opens the rest in place.
+- Library, Contents: a rail beside the index jumps to a section and marks the ones in sight.
+- Library, Contents: a row says what it holds (a picture, 2 of 5 done, a link's site) instead of the same note tile on each, names wrap before they are cut, and the lines under and beside each section are gone.
 - The launcher, the loading window and the lock screen are a neutral charcoal or near white again, not navy; the accent is the bar and the button. The launcher is drawn at the screen's own resolution, so its text and corners are no longer blocky on a scaled display.
 - Library, Files: an open file sits beside the list again.
 - Reminders: Tab leaves the month beside the list instead of staying on its last button.

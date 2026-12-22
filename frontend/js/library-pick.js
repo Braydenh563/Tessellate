@@ -8,7 +8,7 @@
     if (kind === "note") return noteLabel(row, 200);
     if (kind === "board") return row.title || (row.type === "board" ? "Untitled board" : "Untitled map");
     if (kind === "document") return row.title || "Untitled document";
-    if (kind === "file") return row.original_name || row.filename || "File";
+    if (kind === "file") return pictureName(row);
     if (kind === "meeting") return noteNamePlain(row.content, 200);
     return row.title || row.text || row.url || "Link";
   }
@@ -236,7 +236,7 @@
       };
       const paint = () => {
         const term = shell.search.value.trim().toLowerCase();
-        const matches = uploads.filter((u) => !term || u.original_name.toLowerCase().includes(term)).slice(0, 60);
+        const matches = uploads.filter((u) => !term || `${pictureName(u)} ${u.original_name}`.toLowerCase().includes(term)).slice(0, 60);
         if (!matches.length) {
           return uploads.length
             ? say("Try fewer or different words.", { icon: "ph:magnifying-glass", title: "No pictures match that" })
@@ -247,14 +247,14 @@
           const tile = document.createElement("button");
           tile.type = "button";
           tile.className = "media-pick-tile";
-          tile.title = upload.original_name;
+          tile.title = pictureName(upload);
           const img = document.createElement("img");
           img.src = mediaSrc(upload.url);
           img.alt = "";
           img.loading = "lazy";
           img.addEventListener("error", () => tile.remove());
           const name = document.createElement("span");
-          name.textContent = upload.original_name;
+          name.textContent = pictureName(upload);
           tile.append(img, name);
           tile.addEventListener("click", () => shell.close(upload));
           grid.appendChild(tile);

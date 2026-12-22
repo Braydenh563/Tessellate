@@ -64,7 +64,9 @@
     const rows = [];
     const add = (label, value) => value && rows.push([label, value]);
     //: The bar has the name. It is repeated here only when the bar cannot show it whole.
-    if (lb.nameCut()) add("Name", item.filename);
+    if (lb.nameCut()) add("Name", lb.nameOf(item));
+    const stored = item.ownName || item.filename;
+    if (!item.kind && stored && stored !== lb.nameOf(item)) add("File name", stored);
     if (lb.docPageCount) add("Pages", String(lb.docPageCount));
     else if (ok && !lb.img.classList.contains("hidden") && lb.img.naturalWidth) add("Dimensions", `${lb.img.naturalWidth} × ${lb.img.naturalHeight}`);
     add("Size", item.sizeBytes ? formatFileSize(item.sizeBytes) : "");

@@ -1392,6 +1392,8 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     page_text: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="page_text")
     has_icon: Mapped[bool] = column_property(func.length(func.coalesce(favicon, "")) > 0)
     has_text: Mapped[bool] = column_property(func.length(func.coalesce(page_text, "")) > 0)
+    #: When it was last opened from the app; none until then. Not an edit, so a sync never carries it.
+    opened_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 

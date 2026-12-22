@@ -47,7 +47,7 @@ from tessellate.core import (
 from tessellate.core.database import Attachment, MediaUpload
 from tessellate.core.deps import get_session
 from tessellate.core.subproc import NO_WINDOW
-from tessellate.entry import manager, manager_purge, manager_text, private_files
+from tessellate.entry import manager, manager_purge, private_files
 from tessellate.repo import uploads as uploads_repo
 from tessellate.repo.content import FILES
 
@@ -381,6 +381,7 @@ def list_attachment_gallery(
     ids = [attachment.id for attachment, _ in rows]
     page_text = _page_read_text_map("attachment", ids)
     pages_read = _page_read_count_map("attachment", ids)
+    attached = media_gc.pictures_attached(session, {entry.id for _, entry in rows})
     return [
         AttachmentGalleryOut(
             id=attachment.id,
@@ -390,7 +391,7 @@ def list_attachment_gallery(
             original_name=attachment.filename,
             mime=attachment.mime or "application/octet-stream",
             created_at=attachment.created_at.isoformat(),
-            used_by=[{"kind": "note", "id": entry.id, "label": manager_text.plain_label(entry.content)}],
+            used_by=[media_gc.note_use(entry, attached)],
             caption=attachment.caption or "",
             caption_model=attachment.caption_model or "",
             caption_edited=bool(attachment.caption_edited),
@@ -475,11 +476,7 @@ def _attachment_out(session: Session, attachment: Attachment) -> AttachmentGalle
         original_name=attachment.filename,
         mime=attachment.mime or "application/octet-stream",
         created_at=attachment.created_at.isoformat(),
-        used_by=(
-            [{"kind": "note", "id": entry.id, "label": manager_text.plain_label(entry.content)}]
-            if entry is not None
-            else []
-        ),
+        used_by=[media_gc.note_use(entry, media_gc.pictures_attached(session, {entry.id}))] if entry is not None else [],
         caption=attachment.caption or "",
         caption_model=attachment.caption_model or "",
         caption_edited=bool(attachment.caption_edited),
