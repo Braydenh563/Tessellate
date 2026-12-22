@@ -63,7 +63,7 @@ def test_the_help_popover_names_the_switch_and_says_what_off_means():
     start = HTML.index('id="ask-source-help"')
     popover = HTML[start : HTML.index("</div>", start)]
     #: What each side of the switch does is a row; the switch itself is in the Guide topic its link opens.
-    assert "<b>On</b>" in popover and "<b>Off</b>" in popover and "answers come from your notes" in popover
+    assert "<b>On</b>" in popover and "<b>Off</b> The app joins sentences you wrote" in popover
     assert "AI switch" in guide("answers-from-notes")
     assert "AI | From your notes" not in popover
 
