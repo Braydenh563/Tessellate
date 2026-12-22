@@ -533,6 +533,7 @@ const WB_INV_ZOOM_GRIPS = [
   ".wb-map-edge-end",
   ".wb-comment-pin",
   ".wb-lock-pin",
+  ".wb-comment-ring",
   ".wb-resize-handle",
   ".wb-rotate-handle",
   ".wb-sketch-resize-handle",
@@ -591,6 +592,7 @@ function wbPublishInvZoom(el, inv, inst = wbInstances.page) {
   el.toggleAttribute("data-wb-zoom-far", Number(inv) > 2);
   //: The clone arrows stand a fixed number of screen pixels off their sides.
   wbLayoutCloneGrips();
+  window.wbPaintCommentMarks?.zoomed?.();
   const supported =
     typeof CSSStyleSheet !== "undefined"
     && "replaceSync" in CSSStyleSheet.prototype

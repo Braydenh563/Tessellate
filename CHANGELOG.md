@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- **Boards:** a comment count sits inside its own item's top right corner at every zoom (a dot when the item is small on screen) instead of floating near the one above; hovering or focusing it outlines the item, selecting the item marks it, and its name says what it is on. The lock badge sits beside it and the link mark moved to the bottom left.
 - **Suggest a name** skips a new map's "Untitled map" topic, and says so when the name would stay the same.
 - **Boards:** a plain text box left with no words is removed; an empty sticky note stays.
 - **Boards on a phone:** a tool's tip goes away when the tools sheet opens, and an empty board no longer says to press a key there.
