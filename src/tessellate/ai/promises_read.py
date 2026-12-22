@@ -90,6 +90,7 @@ _MAKES: tuple[tuple[str, re.Pattern[str], str], ...] = (
     (MINE, _rx(rf"\b{_SUBJECT} (?:needs|need|wants|want|would like) (?:his|her|their|the|my|that) (?P<rest>[^,.;]+?) back\b(?P<tail>.*)"), "give back"),
     (MINE, _rx(rf"\b{_SUBJECT} (?:(?:has|have) )?(?:asked|needs|need|wants|want) me to {_DO}(?P<rest>.*)"), ""),
     (MINE, _rx(rf"\b{_SUBJECT} (?:(?:has|have) )?asked me for (?P<rest>.+)"), "send"),
+    (THEIRS, _rx(rf"^(?:I )?(?:{_I_WILL} )?[Cc]hase (?:up )?(?P<rest>(?!up\b|with\b|{_WHO}).+?) (?:from|with) {_OBJECT}\b"), "send"),
     (MINE, _rx(rf"^(?:\w+ )?{_I_WILL} {_SOON}{_DO}(?P<rest>.*)"), "find-who"),
     (THEIRS, _rx(rf"\b{_SUBJECT} (?:(?:has|have) )?promised (?:me|us) (?P<rest>.+)"), "send"),
     (THEIRS, _rx(rf"\b{_SUBJECT} (?:still )?(?:owes|owe) (?:me|us) (?P<rest>.+)"), "owe"),
@@ -130,10 +131,16 @@ _I_GAVE = _rx(rf"^(?:And |Then |Also |Finally |Just |Now )?(?:(?:I|We)(?:'ve|’
 _THEY_GAVE = _rx(rf"\b{_SUBJECT}(?: has| have|'s|’s|'ve|’ve)? (?:just |finally |now |also |already )?(?P<verb>{_GAVE})\b(?P<rest>.*)")
 _GOT = _rx(rf"\b(?:[Gg]ot|[Rr]eceived|[Hh]ave|[Hh]ad)\b (?P<rest>.+?) (?:back )?(?:from|off) {_OBJECT}\b")
 _CAME = _rx(rf"^(?P<rest>.{{2,80}}?) (?:is |are |was |were |has been |have been |all |finally |now )*(?P<verb>{_GAVE}|in|arrived|here|back)\s*[.!]?$")
+#: Somebody chasing: "Lena asked about the case studies", "Asked for the case studies again" (whoever was named last).
+_CHASED = (
+    _rx(rf"\b{_SUBJECT} (?:has |have )?(?:just )?(?:asked|chased|nudged|reminded|pinged)(?: me)?(?: again)? (?:for|about|re) (?P<rest>.+)"),
+    _rx(r"^(?:Has |Have )?(?:Asked|Asking|Chased|Chasing|Nudged|Reminded)(?: me)?(?: again)? (?:for|about|re) (?P<rest>.+)"),
+)
 _NOT = re.compile(r"\b(?:not|never|no|yet to|nothing)\b|n['’]t\b", re.IGNORECASE)
 #: "Need to give it back" ends on "back" and nothing has come back.
 _UNDONE = re.compile(r"\b(?:to|will|must|need|needs|should|would|can|could)\b|['’]ll\b", re.IGNORECASE)
 #: What is news about a place, not somebody's word: "Portugal will show you what a sardine can be".
+_AND = re.compile(r",| and | with | plus ")
 _YOU = re.compile(r"\s*you\b", re.IGNORECASE)
 _TO_SOMEONE = frozenset(
     "send give bring get come reply call ring phone text email message write pay let show help lend make cook ask tell remind invite buy read book order speak talk follow post order".split()
@@ -180,7 +187,7 @@ _NAME_TOO = frozenset(
 class Line:
     """One thing a sentence says about a promise: that it was made, or that it was kept."""
 
-    kind: str  # "makes" | "keeps"
+    kind: str  # "makes" | "keeps" | "chases" (somebody asked again: it raises a promise, and never starts one)
     side: str
     who: str  # as written, "" when the sentence names nobody
     what: str  # "Send two case studies"
@@ -190,6 +197,7 @@ class Line:
     box: bool | None = None  # its own tick box: ticked, not ticked, or no box at all
     at: int = 0  # the line of the note it is on, for the box
     people: tuple[str, ...] = field(default=())  # everyone the note has named by here
+    parts: tuple[frozenset[str], ...] = ()  # what was kept, a set for each thing: "the scope", "the wireframes"
 
 
 def who_key(name: str) -> str:
@@ -244,7 +252,7 @@ class _Reader:
 
     def read(self) -> list[Line]:
         fenced = False
-        for number, raw in enumerate(self.content.splitlines()):
+        for number, raw in enumerate(self.content.split("\n")):
             if _FENCE.match(raw):
                 fenced = not fenced
                 continue
@@ -267,7 +275,7 @@ class _Reader:
 
     def _sentence(self, sentence: str, *, listed: bool, box: bool | None, at: int) -> None:
         if not sentence.endswith("?") and not _MAYBE.match(sentence):
-            line = self._made(sentence, listed, box, at) or self._kept(sentence, at)
+            line = self._made(sentence, listed, box, at) or self._chased(sentence, at) or self._kept(sentence, at)
             if line is not None:
                 self.found.append(line)
         self._meet(sentence)
@@ -333,6 +341,18 @@ class _Reader:
         told = sentence[: m.start("who")] if _IT.fullmatch(rest.strip(" .,!")) else _bare(rest)
         return Line("makes", side, who, what, sentence, words_of(told, besides=who), due, box, at, tuple(self.people))
 
+    def _chased(self, sentence: str, at: int) -> Line | None:
+        for pattern in _CHASED:
+            m = pattern.search(sentence)
+            if m is None or _NOT.search(sentence):
+                continue
+            said = m.groupdict().get("who") or "they"
+            who = self._who(said, opens=m.start() == 0, before=sentence[: m.start()])
+            words = words_of(_bare(m.group("rest")), besides=who or "")
+            if who and words:
+                return Line("chases", MINE, who, "", sentence, words, None, None, at, tuple(self.people))
+        return None
+
     def _timed(self, rest: str) -> tuple[str, date | None]:
         """The words without their time, and the day it names on the note's own clock."""
         phrases = recognise.find(rest)
@@ -364,8 +384,9 @@ class _Reader:
                 who = (self._who(hit.group("who"), opens=False) or "") if hit else ""
             verb = (groups.get("verb") or "").lower()
             words = words_of(f"{groups['rest']}", besides=who)
+            parts = tuple(filter(None, (words_of(part, besides=who) for part in _AND.split(groups["rest"]))))
             people = tuple(dict.fromkeys((*self.people, *([who] if who else []))))
-            return Line("keeps", side, who, verb, sentence, words, None, None, at, people)
+            return Line("keeps", side, who, verb, sentence, words, None, None, at, people, parts)
         return None
 
 
@@ -411,6 +432,8 @@ def _thing(how: str, verb: str, rest: str, who: str) -> str:
     while _HANGING.search(rest):
         rest = _HANGING.sub("", rest).strip(" ,")
     if how == "give back":
+        #: "the drill for the shelves" goes back as the drill.
+        rest = re.sub(r" (?:for|to|so) .*$", "", rest)
         rest = f"the {rest}" if rest and not re.match(r"(?i)(?:the|a|an|some|my|our|his|her|their|\d)\b", rest) else rest
     text = " ".join(f"{say} {rest}".split())
     if not text or (how in ("send", "give back", "owe") and not rest):
@@ -434,3 +457,9 @@ def read_note(content: str, written: datetime, known: frozenset[str] = frozenset
     if not content or not _WORTH.search(content):
         return []
     return _Reader(content, written, known).read()
+
+
+def base_verb(past: str) -> str:
+    """"called" is "call": the plain form of a verb a promise was kept with, first word only."""
+    word = _BASE.get(past, past).split(" ", 1)[0]
+    return word

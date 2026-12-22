@@ -1,0 +1,368 @@
+"""Promises across the notebook: what the person owes people, and what people owe them, with no model.
+
+`ai/promises_read.py` reads one note's sentences. This module puts the notes in the order they were written and
+follows each promise through them:
+
+- the same thing for the same person again is **the same promise, raised again**, not a second one: "I told Lena I'd
+  send her two case studies", then "Asked for the case studies again";
+- a later sentence that says it happened **settles** it, and is kept as the evidence: "Sent Priya the scope";
+- one nobody has mentioned for `QUIET_DAYS` has **gone quiet**: off the list that asks for attention, and still there;
+- the person has the last word. A hand mark (`repo/promises.py`) settles one, sets it aside or opens it again, and a
+  note written after the mark can still raise it.
+
+**Nothing is stored but the marks.** The ledger is worked out from the notes each time, so an edited note, a binned
+one or one turned private changes it at once, and no copy of a private sentence is left behind. Reading a note costs
+about a tenth of a millisecond and is remembered by its text (`_READ`), so only a changed note is read twice.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from collections import Counter, OrderedDict
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
+
+from sqlalchemy.orm import Session
+
+from tessellate.ai import promises_read as read
+from tessellate.ai.composer_frame import note_title
+from tessellate.ai.promises_read import MINE, THEIRS, Line, who_key
+from tessellate.core import clock, config
+from tessellate.repo import promises as rows
+
+STATES = ("open", "quiet", "settled", "dropped")
+#: A promise nobody has mentioned for this long, with no day still ahead of it, has gone quiet.
+QUIET_DAYS = 60
+#: A day this close puts a promise near the top.
+SOON_DAYS = 7
+#: Notes whose reading is remembered: past it the oldest is read again when it is wanted.
+_REMEMBER = 20_000
+_READ: OrderedDict[tuple, list[Line]] = OrderedDict()
+
+#: What somebody does to get their own thing back: "Dan picked up the drill" settles "Give back the drill".
+_TOOK = frozenset({"collected", "picked up"})
+_SPACES = re.compile(r"\s+")
+
+
+@dataclass(frozen=True)
+class Said:
+    """One sentence about a promise, and the note it is in."""
+
+    entry_id: int
+    at: datetime
+    line: Line
+
+    @property
+    def key(self) -> str:
+        return key_of(self.line.quote)
+
+
+@dataclass
+class Promise:
+    side: str
+    person: str
+    said: list[Said] = field(default_factory=list)
+    settled_by: str = ""  # "note", "tick" or "you"
+    evidence: Said | None = None
+    settled_at: datetime | None = None
+    dropped: bool = False
+    mark: str | None = None
+
+    @property
+    def id(self) -> str:
+        return f"{self.said[0].entry_id}-{self.said[0].key}"
+
+    @property
+    def what(self) -> str:
+        """The first way it was put that says what it is: "Reply" gives way to "Approve the second invoice"."""
+        makes = [s.line for s in self.said if s.line.kind == "makes"]
+        return next((line.what for line in makes if line.words), makes[0].what)
+
+    @property
+    def closed(self) -> bool:
+        return bool(self.settled_by) or self.dropped
+
+    @property
+    def last(self) -> datetime:
+        return self.said[-1].at
+
+    @property
+    def due(self) -> date | None:
+        """The newest day anybody named for it."""
+        return next((s.line.due for s in reversed(self.said) if s.line.due), None)
+
+    @property
+    def notes(self) -> int:
+        return len({s.entry_id for s in self.said})
+
+    def state(self, today: date) -> str:
+        if self.dropped:
+            return "dropped"
+        if self.settled_by:
+            return "settled"
+        due = self.due
+        gone = (today - self.last.date()).days > QUIET_DAYS and (due is None or due < today - timedelta(days=QUIET_DAYS))
+        return "quiet" if gone else "open"
+
+
+def key_of(quote: str) -> str:
+    """A short hash of a sentence: what a mark is kept under, so its words are not."""
+    return hashlib.sha256(_SPACES.sub(" ", quote).strip().casefold().encode()).hexdigest()[:16]
+
+
+# -- who is who ----------------------------------------------------------------
+
+
+class _People:
+    """One key per person. "Priya" is Priya Nair when hers is the only full name that starts so."""
+
+    def __init__(self, names: Iterable[str]) -> None:
+        self.known = {who_key(name) for name in names}
+        self.known |= {key.split()[0] for key in self.known if " " in key}
+        self._full: dict[str, set[str]] = {}
+        self._spelt: dict[str, Counter[str]] = {}
+        for key in self.known:
+            self._add(key)
+
+    def _add(self, key: str) -> None:
+        if " " in key:
+            self._full.setdefault(key.split()[0], set()).add(key)
+
+    def meet(self, line: Line) -> None:
+        for name in (*line.people, *([line.who] if line.who else [])):
+            self._add(who_key(name))
+
+    def key(self, name: str) -> str:
+        key = who_key(name)
+        full = self._full.get(key, set())
+        return next(iter(full)) if len(full) == 1 else key
+
+    def spell(self, name: str) -> str:
+        """The person's key, and a count of this spelling of them."""
+        key = self.key(name)
+        self._spelt.setdefault(key, Counter())[name] += 1
+        return key
+
+    def name(self, key: str) -> str:
+        """As the notes most often write them."""
+        spelt = self._spelt.get(key)
+        name = spelt.most_common(1)[0][0] if spelt else key.title()
+        return name[0].upper() + name[1:]
+
+
+# -- the replay ----------------------------------------------------------------
+
+
+def _alike(a: frozenset[str], b: frozenset[str]) -> bool:
+    """Whether two sets of words are about one thing: two thirds of the shorter one, and all of a short one. "The
+    launch dates" is not "the launch email"."""
+    small = min(len(a), len(b))
+    return small > 0 and len(a & b) * 3 >= small * 2
+
+
+def _verb(what: str) -> str:
+    return what.split(" ", 1)[0].casefold()
+
+
+def _matches(promise: Promise, line: Line) -> bool:
+    if any(_alike(s.line.words, line.words) for s in promise.said):
+        return True
+    if not line.words:
+        #: "Still waiting on Tom" is about whatever he already owes.
+        return True
+    return False
+
+
+def _kept(promise: Promise, line: Line, person: str, people: _People) -> bool:
+    """Whether a sentence that says something happened settles this promise."""
+    makes = [s.line for s in promise.said if s.line.words]
+    alike = any(_alike(m.words, part) for m in makes for part in (line.words, *line.parts))
+    if line.side and line.side != promise.side:
+        returned = promise.side == MINE and line.what in _TOOK and promise.what.startswith("Give back")
+        if not returned or person != promise.person:
+            return False
+        return alike
+    if person:
+        if person != promise.person:
+            return False
+        #: "Called Mum" settles "Call Mum", which has no thing in it to match on.
+        return alike or (not makes and read.base_verb(line.what) == _verb(promise.what))
+    if promise.person in {people.key(name) for name in line.people}:
+        return alike
+    #: Nobody is named at all: every word of the promise has to be there, and more than one of them.
+    return any(len(m.words) > 1 and m.words <= line.words for m in makes)
+
+
+class Ledger:
+    """Every promise in the notes a session can see, worked out once per request."""
+
+    def __init__(self, session: Session) -> None:
+        now = config.loaded_user_now()
+        self.today = now.date()
+        self._zone = now.tzinfo
+        self._marks = rows.marks(session)
+        self._notes = {}
+        self.promises: list[Promise] = []
+        self.people = _People(rows.people(session))
+        self._replay(self._read(rows.notes(session)))
+        for promise in self.promises:
+            self._mark(promise, None)
+
+    def _read(self, notes: list) -> list[tuple[Said, bool]]:
+        known = frozenset(self.people.known)
+        said = []
+        for note in notes:
+            if not note.content:
+                continue
+            written = note.created_at.astimezone(self._zone)
+            key = (hashlib.sha1(note.content.encode(), usedforsecurity=False).digest(), written.date(), known)
+            lines = _READ.pop(key, None)
+            if lines is None:
+                lines = read.read_note(note.content, written, known)
+            _READ[key] = lines
+            if lines:
+                self._notes[note.id] = note
+            for line in lines:
+                self.people.meet(line)
+                said.append((Said(note.id, written, line), note.archived_at is not None))
+        while len(_READ) > _REMEMBER:
+            _READ.popitem(last=False)
+        return said
+
+    def _replay(self, said: list[tuple[Said, bool]]) -> None:
+        live: dict[tuple[str, str], list[Promise]] = {}
+        for one, archived in said:
+            line = one.line
+            if line.kind == "keeps":
+                self._settle([p for group in live.values() for p in group if not p.closed], one)
+                continue
+            if archived:
+                continue  # an archived note asks for nothing, and what it says was done was done
+            key = (line.side, self.people.spell(line.who))
+            group = live.setdefault(key, [])
+            for promise in group:
+                self._mark(promise, one.at)
+            group[:] = [p for p in group if not p.closed]
+            same = [p for p in group if _matches(p, line)]
+            if same:
+                promise = same[-1]
+                promise.said.append(one)
+            elif line.kind == "makes":
+                promise = Promise(line.side, key[1], [one])
+                group.append(promise)
+                self.promises.append(promise)
+            else:
+                continue
+            if line.box:
+                promise.settled_by, promise.evidence, promise.settled_at = "tick", one, one.at
+
+    def _settle(self, open_ones: list[Promise], one: Said) -> None:
+        person = self.people.key(one.line.who) if one.line.who else ""
+        for promise in open_ones:
+            if not _kept(promise, one.line, person, self.people):
+                continue
+            state, at = self._marked(promise)
+            if state == "open" and at is not None and at >= one.at:
+                continue  # it was said not to be: only a newer note settles it
+            promise.settled_by, promise.evidence, promise.settled_at = "note", one, one.at
+
+    def _marked(self, promise: Promise) -> tuple[str | None, datetime | None]:
+        """The newest mark on any sentence of it."""
+        found = [self._marks[s.entry_id, s.key] for s in promise.said if (s.entry_id, s.key) in self._marks]
+        return max(found, key=lambda mark: mark[1]) if found else (None, None)
+
+    def _mark(self, promise: Promise, before: datetime | None) -> None:
+        """Close a promise the person closed: at the end, or before a sentence written at `before`."""
+        state, at = self._marked(promise)
+        promise.mark = state
+        if state is None or at is None or (before is not None and at > before):
+            return
+        if state == "dropped":
+            promise.dropped = True
+        elif state == "done" and promise.settled_by != "note":
+            promise.settled_by, promise.settled_at = "you", at
+
+    # -- what is asked of it ---------------------------------------------------
+
+    def find(self, promise_id: str) -> Promise | None:
+        return next((p for p in self.promises if p.id == promise_id), None)
+
+    def of(self, state: str, side: str | None = None, person: str | None = None) -> list[Promise]:
+        """The promises in one state, the one to look at first first."""
+        found = [
+            p
+            for p in self.promises
+            if p.state(self.today) == state and (side is None or p.side == side) and (person is None or p.person == person)
+        ]
+        if state in ("settled", "dropped"):
+            return sorted(found, key=lambda p: (p.settled_at or p.last), reverse=True)
+        return sorted(found, key=self._urgency)
+
+    def _urgency(self, promise: Promise) -> tuple:
+        """Overdue, then due within the week, then raised more than once, then the oldest."""
+        due = promise.due
+        if due is not None and due <= self.today + timedelta(days=SOON_DAYS):
+            return (0, due.toordinal(), promise.said[0].at)
+        return (1, -promise.notes if promise.notes > 1 else 0, promise.said[0].at)
+
+    def title(self, entry_id: int) -> str:
+        return note_title(self._notes[entry_id].content, size=60)
+
+    def as_json(self, promise: Promise) -> dict:
+        due = promise.due
+        box = next((s for s in promise.said if s.line.box is not None), None)
+        evidence = None
+        if promise.settled_by:
+            evidence = {"by": promise.settled_by, "at": promise.settled_at.isoformat() if promise.settled_at else None}
+            if promise.evidence is not None and promise.settled_by != "you":
+                evidence |= self._quoted(promise.evidence)
+        return {
+            "id": promise.id,
+            "side": promise.side,
+            "person": {"key": promise.person, "name": self.people.name(promise.person)},
+            "what": promise.what,
+            "state": promise.state(self.today),
+            "said": [self._quoted(s) for s in promise.said],
+            "times": promise.notes,
+            "days": (self.today - promise.said[0].at.date()).days,
+            "due": due.isoformat() if due else None,
+            "overdue": due is not None and due < self.today and not promise.closed,
+            "settled": evidence,
+            "mark": promise.mark,
+            "box": box is not None,
+        }
+
+    def _quoted(self, said: Said) -> dict:
+        return {
+            "entry_id": said.entry_id,
+            "note_title": self.title(said.entry_id),
+            "quote": said.line.quote,
+            "at": said.at.isoformat(),
+        }
+
+    def counts(self) -> dict[str, int]:
+        found = Counter(p.state(self.today) for p in self.promises)
+        return {state: found.get(state, 0) for state in STATES}
+
+
+def listing(session: Session, state: str = "open") -> dict:
+    """`{mine, theirs, counts}`: the promises in one state, both ways round, and how many are in each."""
+    ledger = Ledger(session)
+    return {
+        "mine": [ledger.as_json(p) for p in ledger.of(state, MINE)],
+        "theirs": [ledger.as_json(p) for p in ledger.of(state, THEIRS)],
+        "counts": ledger.counts(),
+    }
+
+
+def set_state(session: Session, promise: Promise, state: str) -> None:
+    """The person's word on a promise: "done", "dropped", "open", or "clear", which takes their word back. Every
+    sentence of it is marked, so binning the first note does not undo it."""
+    now = clock.utc()
+    for said in {(s.entry_id, s.key): s for s in promise.said}.values():
+        if state == "clear":
+            rows.unmark(session, said.entry_id, said.key)
+        else:
+            rows.mark(session, said.entry_id, said.key, state, now)
