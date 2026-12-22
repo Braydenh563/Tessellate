@@ -54,7 +54,7 @@ from tessellate.entry.import_types import Imported, ReadResult, _text  # noqa: F
 from tessellate.entry.importer import NOTE_SUFFIXES
 from tessellate.entry.provenance import APP_LABELS
 
-SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap", "readwise", "kindle")
+SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap", "readwise", "kindle", "tasks")
 
 #: Per file, and over a whole archive once unpacked: a zip bomb stops here.
 MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -477,6 +477,12 @@ def _read_expanded(source: str, expanded: list[tuple[str, bytes]], parse_frontma
         highlight_import = importlib.import_module("tessellate.entry.highlight_import")  # it imports this module
 
         result = (highlight_import.read_readwise if source == "readwise" else highlight_import.read_kindle)(expanded)
+    elif source == "tasks":
+        from tessellate.core.config import user_now
+
+        #: By name: both import this package, and a cycle is refused (see `highlight_import` above).
+        task_import = importlib.import_module("tessellate.entry.task_import")
+        result = task_import.read(expanded, user_now(importlib.import_module("tessellate.core.deps").get_config()))
     else:
         result = read_apple(expanded)
     return result
@@ -666,7 +672,7 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
         rows.append({
             "key": note.key,
             "title": note.title or "Untitled",
-            "snippet": body[:140],
+            "snippet": (note.snippet or body)[:140],
             "path": note.path,
             "tags": note.tags[:5],
             "already": source_key(source, note.key) in existing,
@@ -682,6 +688,7 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     asked before each one whether to stop; every hundred notes are
     committed (and the rest at the end or on a stop), so a stop keeps what was written."""
     from tessellate.entry import export_folder, private_tags
+    from tessellate.repo import reminders as reminder_repo
 
     progress = progress or export_folder.Progress()
     keys = [source_key(source, n.key) for n in notes]
@@ -693,6 +700,8 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     named: dict[str, set[str]] = {"people": set(), "places": set()}
     stopped = False
     attached = 0
+    reminders: list[int] = []
+    said: list[str] = []
     with private_tags.forgetting_once(session):  # one look for shared tags, however many are private
         for done, (note, key) in enumerate(zip(notes, keys), 1):
             if progress.stopped is not None and progress.stopped():
@@ -710,6 +719,10 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
                 session.flush()  # the id the attachment rows point at
                 export_folder._write_attachments(session, entry, note, uploads_dir)
                 attached += len(note.files)
+            if note.due:
+                session.flush()  # the id its reminders point at
+                reminders += [reminder_repo.create(session, entry_id=entry.id, **due).id for due in note.due]
+            said += note.said
             for kind, found in names.items():
                 named[kind].update(found)
             ids.append(entry.id)
@@ -719,4 +732,4 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     session.commit()
     _scrub_if_sealed(session, made)
     return {"imported": len(ids), "already": already, "ids": ids, "entries": made, "stopped": stopped,
-            "attachments": attached, "people": sorted(named["people"])[:50], "places": sorted(named["places"])[:50]}
+            "attachments": attached, "reminders": reminders, "said": said, "people": sorted(named["people"])[:50], "places": sorted(named["places"])[:50]}

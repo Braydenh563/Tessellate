@@ -554,7 +554,10 @@
     const li = listEmpty(glyph, heading, sentence);
     if (tasksView.show === "open") {
       const first = smallButton("ph:plus New task", "Write your first task", () => { tasksView.compose = true; loadTasks(); });
-      li.append(first);
+      const bring = smallButton("ph:file-arrow-up Bring in a list", "From Todoist, or a CSV with a name, a date and a project", () => revealFeature("set-import-tasks"));
+      const row = part("div", "row");
+      row.append(first, bring);
+      li.append(row);
     }
     return li;
   }
@@ -690,6 +693,22 @@
     }
   }
 
+  //: The list on screen for paper: the same tasks, words and facts as the rows.
+  function paperTasks(project, tasks) {
+    return tasks.filter((task) => shown(task, project.someday)).map((task) => ({
+      text: wikiLinks.words(task.text) || "Untitled task",
+      done: task.done,
+      facts: [task.priority === "high" ? "High" : task.priority === "low" ? "Low" : "", task.due_at ? reminderDueText(task.due_at) : ""].filter(Boolean),
+      children: paperTasks(project, task.children),
+    }));
+  }
+
+  function printShown() {
+    const title = { open: "Tasks", someday: "Tasks for someday", done: "Tasks done" }[tasksView.show];
+    const projects = arrange(tasksView.projects).map((project) => ({ title: project.title, tasks: paperTasks(project, project.tasks) }));
+    return printTasks(title, projects.filter((project) => project.tasks.length));
+  }
+
   function initTasksView() {
     if (tasksView.ready || !$("tasks")) return;
     tasksView.ready = true;
@@ -700,6 +719,14 @@
       loadTasks();
     });
     $("tasks-new-project").addEventListener("click", () => newProject());
+    $("tasks-print").addEventListener("click", () => {
+      $("tasks-more-menu").open = false;
+      printShown();
+    });
+    $("tasks-import").addEventListener("click", () => {
+      $("tasks-more-menu").open = false;
+      revealFeature("set-import-tasks");
+    });
     //: New task: the Inbox's add row, whatever the list shows.
     $("tasks-new-task").addEventListener("click", () => {
       if (tasksView.show !== "open") {

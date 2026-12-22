@@ -604,10 +604,11 @@
     return row.placedBy === "mentioned" ? "ph:clock-countdown" : "ph:note";
   }
 
+  //: A written note's moment is when it was typed, which is not its time on the grid.
+  const timelineCalClock = (row) => (row.allDay || row.hourSpan || !(row.kind === "reminder" || row.placedBy === "meeting" || row.placedBy === "mentioned") ? "" : timelineEvent.clock(row, TIMELINE_CAL_TIME));
+
   function timelineCalItem(row, stop) {
-    //: A written note's moment is when it was typed, which is not its time on the grid.
-    const clocked = row.kind === "reminder" || row.placedBy === "meeting" || row.placedBy === "mentioned";
-    const time = row.allDay || row.hourSpan || !clocked ? "" : timelineEvent.clock(row, TIMELINE_CAL_TIME);
+    const time = timelineCalClock(row);
     const item = smallButton(`${timelineCalGlyph(row)} ${time ? `${time} ` : ""}${row.title}`, row.hourSpan ? `Continues until ${TIMELINE_CAL_TIME.format(row.end)}: ${row.title}` : row.span ? `Continues, ${TIMELINE_ROW_FULL_DATE.span(row.from, row.until)}: ${row.title}` : row.also ? `Also on this day: ${row.title}` : `${row.title}${time ? `, ${time}` : ""}${row.reminded ? ", with a reminder" : ""}`, () => timelineCalOpenRow(row));
     item.classList.toggle("is-also", Boolean(row.also));
     const timed = row.kind === "reminder" || row.placedBy === "meeting";
@@ -979,6 +980,8 @@
 
   //: Sweeps read the span drawn (scratchpad/ui-sweeps/calendar.js) through the entry point, not a new global.
   paintTimelineCalendar.sweep = { timelineCalSpan };
+  //: The period on screen, as its search and filters leave it, for paper (print-lists.js).
+  paintTimelineCalendar.paper = (span = timelineCalSpan(), [first, last] = timelineCalRange(span === "agenda" ? "month" : span, timelineCal.focus)) => ({ span, first, last, days: timelineCalDays(timelineVisibleRows(timelineCal.rows)), holidays: timelineCal.holidays, more: timelineCal.more, clock: timelineCalClock });
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { TIMELINE_CAL_LONG, TIMELINE_CAL_SHORT, TIMELINE_CAL_TIME, paintTimelineCalendar, timelineCal, timelineCalAdd, timelineCalDate, timelineCalendarOn, timelineCalendarReminders, timelineCalendarToday });

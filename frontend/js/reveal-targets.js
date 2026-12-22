@@ -503,6 +503,10 @@
     suggestions: { open: () => openSuggestionsInbox("links"), sel: '[data-sheet="suggestions"] .sheet-card', built: "openSuggestionsInbox", flash: false },
     "graph-suggest": { open: () => openSuggestionsInbox("links"), sel: "#inbox-kind", built: "openSuggestionsInbox", flash: false, fallback: "link-suggest-btn" },
     "timeline-zoom": { tab: "timeline", open: () => revealDetails("timeline-options-menu"), el: "timeline-scale-group" },
+    //: Print is the calendar's own, so the calendar is what opens.
+    "timeline-print": { tab: "timeline", open: () => { $("timeline-view-calendar").click(); revealDetails("timeline-options-menu"); }, el: "timeline-print" },
+    "tasks-print": { tab: "notes", open: async () => { await showNotesSection("tasks"); revealDetails("tasks-more-menu"); }, el: "tasks-print" },
+    "reminders-print": { tab: "reminders", open: () => revealDetails("reminders-more-menu"), el: "reminders-print" },
     "timeline-bands": { tab: "timeline", open: () => revealDetails("timeline-options-menu"), el: "timeline-band-section" },
     "global-find": { open: () => openGlobalFind(), el: "global-find-bar", flash: false, fallback: "wb-search-bar" },
     tensions: { open: () => openSuggestionsInbox("tensions"), sel: "#inbox-kind", built: "openSuggestionsInbox", flash: false },
@@ -556,6 +560,7 @@
     "set-search-relevance": { settings: "searchindex", el: "search-relevance-group" },
     "set-export": { settings: "data", el: "export-json" },
     "set-import-md": { settings: "data", el: "import-md" },
+    "set-import-tasks": { settings: "data", el: "import-tasks" },
     "set-backups": { settings: "data", el: "backup-now" },
     "whats-new": { settings: "about", el: "changelog-fold", fallback: "settings-about" },
     "set-updates": { settings: "about", el: "update-check-now", fallback: "settings-about" },

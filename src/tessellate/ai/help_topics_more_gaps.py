@@ -5,6 +5,8 @@ the point this block used to sit. Data only: no behaviour."""
 
 from __future__ import annotations
 
+from tessellate.ai.help_topics_more_gaps_late import GAPS_LATE_META, GAPS_LATE_TOPICS
+
 GAPS_TOPICS: list[dict] = []
 GAPS_META: dict[str, dict] = {}
 
@@ -778,3 +780,5 @@ GAPS_TOPICS.append(
     }
 )
 GAPS_META["improve-writing"] = {"title": "Improve writing", "path": "Notes, Capture, Improve writing"}
+GAPS_TOPICS.extend(GAPS_LATE_TOPICS)
+GAPS_META.update(GAPS_LATE_META)

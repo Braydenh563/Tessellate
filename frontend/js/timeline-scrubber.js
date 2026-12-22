@@ -656,6 +656,10 @@
       $("timeline-options-menu").open = false;
       timelineSpans.ask();
     });
+    $("timeline-print").addEventListener("click", () => {
+      $("timeline-options-menu").open = false;
+      printCalendar();
+    });
     $("timeline-select-btn").addEventListener("click", () => {
       if (selectMode) exitSelectMode();
       else Promise.resolve(enterSelectMode()).then(() => $("timeline-batch-select-all").focus()); //: its menu closes

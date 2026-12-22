@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Print the calendar, your tasks and your reminders: Print is in the calendar's Options and in the ⋯ menus of Tasks and Reminders, with the pages shown first. A month prints as a grid, and tasks have boxes to tick by hand.
+- Tasks from Todoist, or from any CSV with a name, a date and a project, come in under Settings, Import & export: a note for each project, its dates as reminders, and one Undo. (L-general-4746)
 - Backups: Look inside, in a backup's menu, opens it to search and read, with what differs from now first. Bring this note back adds that one note as a new note, with Undo; nothing you have is replaced.
 - The desktop app's Print and Save as PDF no longer say "not found" on a fresh start.
 - Contacts: a name that is here already is said as you type it, with Open and Keep both. Join with another contact, in a contact's menu, makes two of one person into one: details, fields, log and other names, with Undo and Redo.

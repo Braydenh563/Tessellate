@@ -4413,7 +4413,7 @@
               </button>
               </div>
               <div class="help-body hidden" id="import-app-help" role="dialog" aria-label="About importing from another app" data-guide="import-apps">
-                <p>Bring your notes in from another app.</p>
+                <p>Bring notes and tasks in from another app.</p>
                 <ul>
                   <li><b>Export first</b> Save your notes from the other app as a file or folder.</li>
                   <li><b>Then choose</b> Pick its name here, then the file.</li>
@@ -4485,6 +4485,17 @@
                   <input id="import-kindle-file" type="file" accept=".txt" class="hidden"
                   aria-label="Choose Kindle My Clippings.txt" title="Choose Kindle My Clippings.txt">
                   <button id="import-kindle" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From Kindle</button>
+                </div>
+              </div>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Todoist and other task lists</span>
+                  <small class="muted">A CSV with a name, a date and a project. Each project becomes a note in Tasks.</small>
+                </div>
+                <div class="row setting-control">
+                  <input id="import-tasks-file" type="file" accept=".csv,.zip" multiple class="hidden"
+                  aria-label="Choose a task list" title="Choose a task list">
+                  <button id="import-tasks" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From a task list</button>
                 </div>
               </div>
               <div class="setting-row is-act">

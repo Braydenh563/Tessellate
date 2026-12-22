@@ -954,6 +954,17 @@ Link to another note with [[its first few words]], or name somebody with @."></t
             <div class="dock-actions">
               <button id="tasks-new-project" class="ghost small" type="button" data-fold-narrow
                 title="A new note with its first task"><i class="ph ph-folder-simple-plus ph-lead" aria-hidden="true"></i> <span class="dock-word">New project</span></button>
+              <details class="doc-dock-menu dock-menu dock-more" id="tasks-more-menu">
+                <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
+                <div class="doc-dock-menu-list dock-menu-list">
+                  <button type="button" class="doc-dock-menu-item" id="tasks-print"
+                    title="Print these tasks" aria-description="Print the list on screen, or save it as a PDF. The pages show first">
+                    <i class="ph ph-printer ph-lead" aria-hidden="true"></i> Print</button>
+                  <button type="button" class="doc-dock-menu-item" id="tasks-import"
+                    title="Bring in a task list" aria-description="From Todoist, or a CSV with a name, a date and a project">
+                    <i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> Bring in a list</button>
+                </div>
+              </details>
               <button id="tasks-new-task" class="accent small" type="button"
                 title="Write a task in your Inbox (n)"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New task</button>
             </div>

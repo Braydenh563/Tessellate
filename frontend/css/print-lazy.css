@@ -340,6 +340,42 @@
   overflow-wrap: anywhere;
 }
 
+/* --- a month's grid (print-lists.js) --- */
+
+/* The weeks share what the page leaves under the title and the weekdays, so a month is one page either way up. */
+.print-flow .print-cal {
+  --print-cal-room: calc(var(--print-h) - var(--print-t) - var(--print-b) - 28mm);
+  width: 100%;
+  table-layout: fixed;
+  font-size: 0.72em;
+  line-height: 1.3;
+}
+
+.print-flow .print-cal th {
+  padding: 1mm;
+  text-align: start;
+}
+
+.print-flow .print-cal td {
+  height: calc(var(--print-cal-room) / 6);
+  padding: 1mm;
+  border: 0.5pt solid darkgray;
+  text-align: start;
+  vertical-align: top;
+}
+
+.print-flow .print-cal[data-weeks="5"] td {
+  height: calc(var(--print-cal-room) / 5);
+}
+
+.print-flow .print-cal[data-weeks="4"] td {
+  height: calc(var(--print-cal-room) / 4);
+}
+
+.print-cal-quiet {
+  color: dimgray;
+}
+
 /* Not a head to the browser, which would say it again on every printed page and on none of the preview's (print-pages.js does). */
 .print-flow thead {
   display: table-row-group;

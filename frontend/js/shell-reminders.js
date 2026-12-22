@@ -1627,6 +1627,11 @@ onSurface("reminders", () => {
     downloadFromApi("/reminders/export.ics", "tessellate-reminders.ics");
   });
 
+  $("reminders-print").addEventListener("click", () => {
+    $("reminders-more-menu").removeAttribute("open");
+    printReminders();
+  });
+
   //: "Import a calendar (.ics)" (TIMELINE_PLAN decision 17): every event a
   //: reminder can hold comes in, a bad one is named by its line and the rest
   //: kept, and Undo bins exactly the reminders it added.

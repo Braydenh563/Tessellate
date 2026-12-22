@@ -86,6 +86,8 @@ MID_LATE_TOPICS.extend(
                 "- Day, Time and Priority chips set the rest.\n"
                 "- Typing high or low after an exclamation mark sets a priority.\n"
                 "- Ticking a box edits the note, kept in its History, and its toast has Undo.\n"
+                "## From another app\n"
+                "- To bring a list in from Todoist or a CSV, use Settings, Import & export, Import from another app.\n"
                 "## Arrange tasks\n- Drag a task by its grip to reorder, or use Alt+Up and Alt+Down, or Move up.\n"
                 "- Click a task for words, due, priority, sub-tasks, notes and the project to move it to.\n"
                 "## Keys and menu\n- Keys: n new task, x ticks, arrows move, Delete removes.\n"

@@ -91,8 +91,7 @@ MORE_TOPICS: list[dict] = [
         "id": "import-export",
         "keywords": (
             "import markdown", "import a folder", "import a pdf", "import word",
-            "import as a document", "slide deck", "merge duplicates", "tidy up duplicates", "full backup", "mmenc", "seal a backup",
-            "look inside a backup", "one note back", "note back from a backup", "bring a note back", "old version from a backup",
+            "import as a document", "slide deck", "merge duplicates", "tidy up duplicates", "full backup", "mmenc", "seal a backup", "look inside a backup", "one note back", "note back from a backup", "bring a note back", "old version from a backup",
             "export csv", "export json", "exports folder", "zip", "import a zip", "import my export",
         ),
         "body": (
@@ -109,10 +108,7 @@ MORE_TOPICS: list[dict] = [
             "- Tidy up duplicates finds notes that say much the same thing, no AI needed; merging keeps every tag, bins the rest.\n"
             "## Backups\n- Backups: Back up now, and how many to keep; one is also taken each day the app starts.\n"
             "- Restore first compares the backup's notes and documents, and snapshots, so it can be undone.\n"
-            "## One note from a backup\n- Choose Look inside in a backup's menu: search it, open the note, then Bring this note back.\n"
-            "- It comes back as a new note; the one you have stays, and Undo takes the copy out.\n"
-            "## The list of backups\n"
-            "- A line above the List gives the schedule, last run, whether it worked and when the next is due.\n"
+            "## One note from a backup\n- Choose Look inside in a backup's menu: search it, open the note, then Bring this note back.\n- It comes back as a new note; the one you have stays, and Undo takes the copy out.\n## The list of backups\n- A line above the List gives the schedule, last run, whether it worked and when the next is due.\n"
             "- The Dashboard's Backups card (add it from Customise, Widgets) shows both, with Backup settings.\n"
             "- In the desktop app, Also copy each backup to sends a second copy to a folder you choose.\n"
             "- An external drive works; the desktop app asks once on first run.\n"
@@ -427,15 +423,16 @@ MORE_TOPICS: list[dict] = [
         "id": "import-apps",
         "keywords": (
             "import from notion", "import from readwise", "import from kindle", "my clippings", "readwise", "kindle highlights", "notion", "evernote", "enex", "apple notes", "obsidian vault", "import from another app", "move my notes from", "switch from notion", "switch from evernote",
-            "import report", "what was skipped", "memorymap folder", "stop the import", "from another app",
+            "import report", "what was skipped", "memorymap folder", "stop the import", "from another app", "todoist", "import from todoist", "import tasks", "import a task list", "ticktick", "asana", "tasks from a csv",
         ),
         "body": (
             "Import from another app (Settings, Import & export, Import notes) brings notes in from Notion, Obsidian, Evernote and more.\n"
             "## Sources\n- From Notion (its Markdown & CSV zip), From Obsidian (the vault folder), From Evernote (.enex).\n"
             "- From Apple Notes (an exporter's folder of HTML, Markdown or text files).\n"
             "- From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight.\n"
-            "- From a Tessellate folder reads back Export notebook folder: notes, documents, boards, chats, reminders.\n"
-            "- A re-import adds only new ones and keeps your edits.\n"
+            "- From a task list: a Todoist CSV or backup zip, or any CSV with a name, a date and a project.\n"
+            "- From a Tessellate folder reads back Export notebook folder: notes, documents, boards, chats, reminders.\n- A re-import adds only new ones and keeps your edits.\n"
+            "## Tasks from another app\n- Each project becomes a note in Notes, Tasks; indented tasks become sub-tasks, sections headings.\n- Descriptions and comments become the task's notes, and labels become tags.\n- A date sets a reminder, repeats too; one that has passed or is not in English stays as words under the task.\n- Todoist's priority 1 becomes high.\n- A project already here is left alone, and Undo takes the reminders too.\n"
             "## Preview and undo\n- Choosing opens a preview: every note it found with its first words and a tick (a note already here starts unticked), Select all or none, then Import N.\n"
             "- Closing it imports nothing.\n"
             "- After the import, the toast's Undo moves exactly those notes to the recycle bin.\n"
@@ -706,22 +703,6 @@ MORE_TOPICS: list[dict] = [
             "- Topics whose name holds the words come first."
         ),
         "badge": {"label": "Help", "section": "help"},
-    },
-    {
-        "id": "whats-new",
-        "keywords": (
-            "what's new", "whats new", "what is new", "what is new in this version", "new in this version",
-            "what changed", "what changed in this version", "what changed after the update", "recent changes",
-            "latest changes", "release notes", "changelog", "version history", "new features",
-        ),
-        "body": (
-            "What changed in each version is under Settings, About, What's new. The newest is first.\n"
-            "## Open it\n- Press {keys:palette} and type \"what's new\".\n"
-            "- After an update, Tessellate says once which version it is now, with a What's new button.\n"
-            "- Show older changes, at the end, reads further back.\n"
-            "## Where it comes from\n- The list ships with the app, so it opens with no connection."
-        ),
-        "badge": {"label": "About", "section": "about", "target": "changelog-fold"},
     },
     {
         "id": "live-captions",
@@ -1038,7 +1019,6 @@ TOPIC_META: dict[str, dict] = {
     "personas": {"title": "Personas", "path": "Settings, Personas"},
     "templates": {"title": "Templates", "path": "Settings, Templates"},
     "updates": {"title": "Updates", "path": "Settings, About"},
-    "whats-new": {"title": "What's new", "path": "Settings, About"},
     "name": {"title": "The name, formerly MemoryMap AI", "path": "Settings, About"},
     "notifications": {"title": "Notifications", "path": "The bell in the top bar"},
     "companion": {"title": "The corner companion", "path": "Settings, Appearance, Atlas and faces, Corner companion", "steps": (
@@ -1273,7 +1253,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
         "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "reminders",
-        "reminders-controls", "dashboard", "dashboard-controls", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
+        "reminders-controls", "print-lists", "dashboard", "dashboard-controls", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
     )),
     ("Small tools", (
         "timer", "calculator", "currency-rates", "count-words", "insert-template",

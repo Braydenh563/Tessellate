@@ -140,6 +140,7 @@
     { source: "apple", button: "import-apple", input: "import-apple-file", label: "Apple Notes", keep: /\.(md|markdown|txt|html?)$/i },
     { source: "readwise", button: "import-readwise", input: "import-readwise-file", label: "Readwise" },
     { source: "kindle", button: "import-kindle", input: "import-kindle-file", label: "Kindle" },
+    { source: "tasks", button: "import-tasks", input: "import-tasks-file", label: "a task list", none: "No tasks" },
     { source: "memorymap", button: "import-memorymap", input: "import-memorymap-file", label: "Tessellate" },
   ];
 
@@ -179,13 +180,14 @@
   async function importFromApp(spec) {
     const input = $(spec.input);
     const status = $("import-app-status");
+    const nothing = `${spec.none || `No ${spec.label} notes`} in what you chose.`;
     //: A folder picker hands over everything in the folder (a vault's
     //: `.obsidian/`, its pictures and PDFs); only the files a reader can use are
     //: sent, as the markdown import does.
     const files = [...input.files].filter((file) => !spec.keep || spec.keep.test(file.webkitRelativePath || file.name));
     input.value = "";
     if (!files.length) {
-      $("import-app-status").textContent = `No ${spec.label} notes in what you chose.`;
+      $("import-app-status").textContent = nothing;
       return;
     }
     //: **Sent in parts** (L-world-class-891): one body of 5,000 files took the
@@ -208,7 +210,7 @@
       const seen = await (await api.upload(`/import/app?source=${spec.source}&dry_run=1&batch=${batch}`)).json();
       if (!seen.found) {
         drop();
-        status.textContent = `No ${spec.label} notes in what you chose.`;
+        status.textContent = nothing;
         return;
       }
       const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more });
@@ -233,9 +235,10 @@
       const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}`, form);
       const body = await response.json().catch(() => ({}));
       const parts = [`Imported ${nounCount(body.imported, "note")} from ${spec.label}.`];
+      if (body.reminders?.length) parts.push(`${nounCount(body.reminders.length, "reminder")} set.`);
       if (body.already) parts.push(`${body.already} ${body.already === 1 ? "was" : "were"} already here.`);
       if (body.skipped && body.skipped.length) parts.push(`Left out ${body.skipped.length}: ${body.skipped.slice(0, 2).join("; ")}.`);
-      if (!body.found) parts.splice(0, parts.length, `No ${spec.label} notes in what you chose.`);
+      if (!body.found) parts.splice(0, parts.length, nothing);
       if (body.stopped) parts.unshift("Stopped part way.");
       status.textContent = parts.join(" ");
       if (body.report) status.append(" ", importReportButton(body.report));
