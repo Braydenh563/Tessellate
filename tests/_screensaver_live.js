@@ -192,6 +192,48 @@ async function quiet(out) {
   await browser.close();
 }
 
+// What a reader and the eye get: the layer's name and focus, the dimmed time's contrast from the pixels, the group's words.
+async function seen(out) {
+  const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  page.setDefaultTimeout(8000);
+  const contrast = async (sel) => {
+    const shot = (await page.locator(sel).screenshot()).toString('base64');
+    return page.evaluate(async (data) => {
+      const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode();
+      const c = document.createElement('canvas'); c.width = image.width; c.height = image.height;
+      const g = c.getContext('2d'); g.drawImage(image, 0, 0);
+      const px = g.getImageData(0, 0, c.width, c.height).data;
+      const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+      const all = []; for (let i = 0; i < px.length; i += 4) all.push(0.2126 * lin(px[i]) + 0.7152 * lin(px[i + 1]) + 0.0722 * lin(px[i + 2]));
+      const [low, high] = all.reduce(([a, b], v) => [Math.min(a, v), Math.max(b, v)], [1, 0]);
+      return [+((high + 0.05) / (low + 0.05)).toFixed(2), +high.toFixed(3)];
+    }, shot);
+  };
+  await start(page);
+  out.layer = await page.evaluate(() => { const l = document.querySelector('body > .screensaver'); return [l.getAttribute('role'), l.getAttribute('aria-modal'), l.getAttribute('aria-label'), document.activeElement === l]; });
+  await page.keyboard.press('k'); await wait(page, 300);
+  out.dimmed = {};
+  for (const theme of ['light', 'dark']) for (const colours of ['look', 'night']) for (const scene of ['still', 'sky', 'clock']) {
+    await page.evaluate((t) => { applyThemeChoice(t, false); }, theme);
+    await start(page, { scene, colours });
+    await page.evaluate(() => { const l = document.querySelector('.screensaver'); l.style.setProperty('--ui-slow', '0s'); l.classList.add('is-quiet', 'is-dim'); });
+    await wait(page, 200);
+    out.dimmed[`${theme} ${colours} ${scene}`] = [await contrast('.screensaver-hours'), await contrast('.screensaver-date')];
+    await page.keyboard.press('k'); await wait(page, 200);
+  }
+  await page.evaluate(() => screensaverDo('set', { on: false }));
+  await page.evaluate(() => screensaverDo('settings'));
+  await page.waitForSelector('#screensaver-preview .screensaver-hours'); await wait(page, 300);
+  out.off = await page.$eval('#screensaver-wait', (el) => getComputedStyle(el).opacity);
+  out.date = await page.isVisible('#screensaver-preview .screensaver-date');
+  out.wait = await page.$eval('#screensaver-wait', (el) => [el.getAttribute('aria-label'), el.labels[0].textContent, (el.getAttribute('aria-describedby') || '').split(' ').map((id) => document.getElementById(id)?.textContent.trim())]);
+  const help = () => page.$eval('#screensaver-help', (el) => el.textContent.replace(/\s+/g, ' '));
+  out.help = (await help()).includes(`with ${await page.evaluate(() => shortcutHint('screensaver'))},`);
+  await page.focus('#screensaver-reset'); await page.keyboard.press('Enter'); await wait(page, 500);
+  out.focus = await page.evaluate(() => document.activeElement?.id);
+  await browser.close();
+}
+
 //: Every way in: the shortcut (set, cleared, refused), the palette, Find anything, the lock's menu, the lock screen.
 async function doors(out) {
   const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
@@ -308,6 +350,6 @@ async function rest(out) {
 
 (async () => {
   const out = {};
-  await { presses, record, waits, quiet, settings, doors, chat, rest }[process.env.PART](out);
+  await { presses, record, waits, quiet, seen, settings, doors, chat, rest }[process.env.PART](out);
   console.log(JSON.stringify(out));
 })().catch((error) => { console.error(error); process.exit(1); });

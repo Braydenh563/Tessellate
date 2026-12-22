@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-PARTS = ("presses", "record", "waits", "quiet", "settings", "doors", "chat", "rest")
+PARTS = ("presses", "record", "waits", "quiet", "seen", "settings", "doors", "chat", "rest")
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -167,3 +167,23 @@ def test_the_companion_home_is_at_rest_between_two_things(live):
     assert rest["acts"] and rest["rests"] and not rest["acting"]
     assert rest["writes"] < 300, rest
     assert rest["shedAfter"] is False
+
+
+def test_dimmed_the_time_is_low_and_still_read(live: dict) -> None:
+    """The cover lay under the time: as bright as before in the dark (19 to 1), and in a light look dark ink on dark (1.7)."""
+    dimmed = live["seen"]["dimmed"]
+    assert len(dimmed) == 12
+    assert {k: v for k, v in dimmed.items() if v[0][0] < 3 or v[1][0] < 4.5 or max(v[0][1], v[1][1]) > 0.35} == {}
+
+
+def test_a_reader_is_told_what_covers_the_page(live: dict) -> None:
+    got = live["seen"]
+    assert got["layer"] == ["dialog", "true", "Screensaver", True]
+    assert got["wait"] == [None, "Wait", ["idle minutes", "From 1 to 60 minutes without a key or a press."]]
+
+
+def test_the_group_says_what_is_off_and_keeps_the_focus(live: dict) -> None:
+    """The wait greyed when it does nothing, no date of four pixels in the preview, the shortcut by its keys, and the
+    focus kept when Reset switches itself off."""
+    got = live["seen"]
+    assert (float(got["off"]), got["date"], got["help"], got["focus"]) == (0.5, False, True, "screensaver-start")

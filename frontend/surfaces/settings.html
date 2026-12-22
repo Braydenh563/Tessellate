@@ -5477,7 +5477,7 @@
                   In the open app it waits while you are typing, recording or
                   presenting, while a sound plays, a timer runs or a dialog is
                   open. You can always start it yourself: here, from the
-                  command palette, with its shortcut, on the lock screen, or
+                  command palette, with <span id="screensaver-keys">its shortcut</span>, on the lock screen, or
                   by asking for it in Chat. These settings are kept on this
                   device.
                 </p>
@@ -5499,11 +5499,11 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span><label for="screensaver-wait">Wait</label></span>
-                  <small class="muted">From 1 to 60 minutes without a key or a press.</small>
+                  <small class="muted" id="screensaver-wait-says">From 1 to 60 minutes without a key or a press.</small>
                 </div>
                 <div class="row setting-control">
-                  <input type="number" id="screensaver-wait" class="account-idle-ttl-select" min="1" max="60" step="1" inputmode="numeric" aria-label="Start after this many idle minutes">
-                  <span class="muted">idle minutes</span>
+                  <input type="number" id="screensaver-wait" class="account-idle-ttl-select" min="1" max="60" step="1" inputmode="numeric" aria-describedby="screensaver-wait-unit screensaver-wait-says">
+                  <span class="muted" id="screensaver-wait-unit">idle minutes</span>
                 </div>
               </div>
               <div class="setting-row">

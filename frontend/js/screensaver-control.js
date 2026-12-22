@@ -148,6 +148,8 @@
     listen(false);
     const layer = document.createElement("div");
     layer.className = "screensaver";
+    layer.tabIndex = -1;
+    for (const [name, value] of [["role", "dialog"], ["aria-modal", "true"], ["aria-label", "Screensaver"]]) layer.setAttribute(name, value);
     const hint = document.createElement("p");
     hint.className = "screensaver-hint muted";
     hint.setAttribute("role", "status");
@@ -161,6 +163,7 @@
       layer.showPopover();
     }
     lock?.setAttribute("inert", "");
+    layer.focus({ preventScroll: true });
     shown = { layer, lock, focus, at: Date.now(), scene: screensaverScene(layer, rec, { byLock: Boolean(lock) }) };
     //: Written once the line is on the page, so a screen reader hears it.
     afterFrames(() => { hint.textContent = `${matchMedia("(pointer: coarse)").matches ? "Touch" : "Press any key"} to ${lock ? "unlock" : "go back"}`; });

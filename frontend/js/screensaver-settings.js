@@ -29,6 +29,9 @@
     group.querySelectorAll("[data-scenes]").forEach((row) => row.classList.toggle("hidden", !row.dataset.scenes.split(" ").includes(rec.scene)));
     for (const key of ["wait", "where"]) control(key).disabled = !rec.on;
     $("screensaver-lock-row").classList.toggle("hidden", !canLock);
+    $("screensaver-keys").textContent = shortcutHint("screensaver") || "its shortcut";
+    //: Reset switches itself off; the focus goes to its neighbour, not to the page.
+    if (!prefs.has("screensaver") && document.activeElement === $("screensaver-reset")) $("screensaver-start").focus({ preventScroll: true });
     $("screensaver-reset").disabled = !prefs.has("screensaver");
   }
 

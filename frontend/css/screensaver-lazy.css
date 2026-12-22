@@ -21,8 +21,8 @@
     var(--page);
 }
 
-/* Its own colours, whatever the look in use: a quiet night, mixed from the accent. */
-.screensaver[data-colours="night"] {
+/* Its own colours, whatever the look in use: a quiet night, mixed from the accent. Dimmed, every look is this one. */
+.screensaver:is([data-colours="night"], .is-dim) {
   --page: linear-gradient(160deg, color-mix(in srgb, black 90%, var(--accent)), color-mix(in srgb, black 80%, var(--accent)));
   --blob-a: color-mix(in srgb, var(--accent) 18%, transparent);
   --blob-b: color-mix(in srgb, var(--accent) 9%, transparent);
@@ -69,10 +69,14 @@
   cursor: auto;
 }
 
-/* Dimmed after a while: the whole scene under a dark cover, nothing on it moving. */
+/* A quarter of its size, the date is four pixels high. */
+.screensaver-preview .screensaver-date { display: none; }
+
+/* Dimmed after a while: the whole scene and its time under a dark cover, nothing on it moving. */
 .screensaver::after {
   content: "";
   position: absolute;
+  z-index: 2;
   inset: 0;
   background: black;
   opacity: 0;
@@ -80,7 +84,13 @@
   pointer-events: none;
 }
 
-.screensaver.is-dim::after { opacity: 0.72; }
+.screensaver.is-dim::after { opacity: 0.45; }
+
+.screensaver.is-dim { --muted: var(--ink); }
+
+.screensaver.is-dim .screensaver-sky { opacity: 0.14; }
+
+.screensaver:focus { outline: none; }
 
 .screensaver-floor {
   position: absolute;
