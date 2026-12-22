@@ -1527,6 +1527,10 @@
               </button>
             <details class="settings-group settings-fold" data-fold-key="memory-remembers" open>
               <summary><h3 class="inline-h3">What it remembers</h3> <span class="fold-help-slot" aria-hidden="true"></span></summary>
+              <div id="memory-list" class="memory-list"></div>
+              <p class="muted empty-line hidden" id="memory-empty">Nothing saved yet. You can also tell Atlas a preference in chat and ask it to remember.</p>
+              <p class="muted" id="memory-budget"></p>
+              <div id="told-reset"></div>
               <label class="stacked-label" for="memory-new"
                 data-keys="memory remember standing instructions what it remembers always">Something to always do in answers</label>
               <div class="row memory-add">
@@ -1537,10 +1541,6 @@
               <p class="status hidden" id="memory-status" role="status"></p>
               <!-- An answer style picked from a list (settings-controls-adapt.js), and Forget all of these. -->
               <div id="told-style"></div>
-              <div id="memory-list" class="memory-list"></div>
-              <p class="muted empty-line hidden" id="memory-empty">Nothing saved yet. You can also tell Atlas a preference in chat and ask it to remember.</p>
-              <p class="muted" id="memory-budget"></p>
-              <div id="told-reset"></div>
               <!-- Confirmed patterns (CHAT_PLAN B9) are built on first draw
                    (settings-controls.js `confirmedHost`), not shipped in the page. -->
             </details>
@@ -1552,7 +1552,7 @@
                 <i class="ph ph-question" aria-hidden="true"></i>
               </button>
             <details id="settings-adapt" class="settings-group settings-fold" data-fold-key="adapt-from-you" open>
-              <summary><h3 class="inline-h3">What it learned from you</h3> <span class="fold-help-slot" aria-hidden="true"></span></summary>
+              <summary><h3 class="inline-h3" data-synonyms="adapt quiet hours habits">What it learned from you</h3> <span class="fold-help-slot" aria-hidden="true"></span></summary>
               <p class="muted">From what you do: notes you move, words you take, suggestions you dismiss.</p>
               <p class="muted hidden" id="learned-from-you" role="status"></p>
               <p class="status hidden" id="adapt-status" role="status"></p>

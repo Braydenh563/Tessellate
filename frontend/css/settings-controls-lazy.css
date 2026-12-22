@@ -1100,8 +1100,11 @@
 .memory-list > .memory-row > :is(.memory-text, .adapt-edit) {
   flex: 1 1 14rem;
 }
-#told-style {
+#told-reset {
   margin-block-end: var(--space-4);
+}
+.memory-row > .adapt-edit {
+  margin: 0;
 }
 /* What it learned from you (L-world-class-2074): one row per learned thing, its words and why at the left, its menu at the right. */
 .adapt-source {

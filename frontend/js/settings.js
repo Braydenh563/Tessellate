@@ -328,23 +328,6 @@ async function openSettingsModal(section = "general", scrollToId = null) {
       //: link to anything else scrolled and drew nothing. Measured while
       //: making the Tools and features rows land on their settings.
       flashRevealed(target);
-      //: **Re-aimed once the scroll ends** (L447: at 390 the row sat at y 1527 of 900, and
-      //: a reopen left a 9,000px row off screen). A smooth scroll aims at where the row was
-      //: when it began, and the pane grows under it; the end is checked and finished instantly.
-      const settle = () => {
-        const at = target.getBoundingClientRect();
-        const group = target.matches("details"); // a group is on screen when its heading is, clear of the bars that stick above it
-        const top = group ? nearestScrollParent(target).getBoundingClientRect().top + parseFloat(getComputedStyle(target).scrollMarginTop) - 2 : 0;
-        if (at.top < top || (group ? at.top : at.bottom) > innerHeight) target.scrollIntoView({ block: group ? "start" : "center" });
-      };
-      //: The jump row scrolls to its own tab as well: only the end of the pane's scroll counts.
-      const ended = (event) => {
-        if (!event.target.contains(target)) return;
-        document.removeEventListener("scrollend", ended, true);
-        settle();
-      };
-      document.addEventListener("scrollend", ended, true);
-      setTimeout(settle, 2500);
       // The helper takes the ring off again (a static outline under reduced motion would stay).
     });
   }

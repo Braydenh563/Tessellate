@@ -767,6 +767,48 @@
   //: Moved from settings-panes.js; the boot keeps a stand-in that loads this file.
   const revealTimers = new WeakMap();
 
+  //: **Re-aimed once the scroll ends** (L447: at 390 the row sat at y 1527 of 900, and
+  //: a reopen left a 9,000px row off screen). A smooth scroll aims at where the row was
+  //: when it began, and the pane grows under it; the end is checked and finished instantly.
+  //: One aim at a time, let go of at the first touch, key or wheel: an older one pulled the page back
+  //: from the link opened after it (L-ui-modernisation-2868).
+  const AIM_LET_GO = ["pointerdown", "wheel", "keydown", "touchstart"];
+  let dropAim = null;
+  function holdAim(target) {
+    dropAim?.();
+    const settle = () => {
+      if (!target.getClientRects().length) return;
+      const at = target.getBoundingClientRect();
+      //: A group is on screen when its heading is, clear of the bars that stick above it.
+      const group = target.matches("details");
+      const top = group ? nearestScrollParent(target).getBoundingClientRect().top + parseFloat(getComputedStyle(target).scrollMarginTop) - 2 : 0;
+      if (at.top < top || (group ? at.top : at.bottom) > innerHeight) target.scrollIntoView({ block: group ? "start" : "center" });
+    };
+    //: The jump row scrolls to its own tab as well: only the end of the pane's scroll counts.
+    let arrived = false;
+    const ended = (event) => {
+      if (!event.target.contains(target)) return;
+      arrived = true;
+      settle();
+    };
+    //: A list filled after the scroll moves the row again.
+    const grown = new ResizeObserver(() => arrived && settle());
+    grown.observe(target.closest(".settings-section") || target);
+    const last = setTimeout(() => {
+      settle();
+      dropAim?.();
+    }, 2500);
+    dropAim = () => {
+      clearTimeout(last);
+      grown.disconnect();
+      document.removeEventListener("scrollend", ended, true);
+      for (const kind of AIM_LET_GO) document.removeEventListener(kind, dropAim, true);
+      dropAim = null;
+    };
+    document.addEventListener("scrollend", ended, true);
+    for (const kind of AIM_LET_GO) document.addEventListener(kind, dropAim, { capture: true, passive: true });
+  }
+
   //: The ring, on what the person can see. An enhanced `<select>` is a 1x1
   //: clipped box behind its opener (`enhanceSelect`, and openSettingsModal's
   //: own comment on the deep link that ringed nothing because of it), and a
@@ -810,6 +852,7 @@
       const block = shown.matches("details") ? "start" : "center";
       shown.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block, inline: "nearest" });
     }
+    if (shown.closest("#settings-modal")) holdAim(shown);
     shown.classList.remove("feature-reveal");
     void shown.offsetWidth;
     shown.classList.add("feature-reveal");
