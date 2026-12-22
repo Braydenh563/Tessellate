@@ -13,10 +13,10 @@ import platform
 import sys
 import zipfile
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from tessellate.api import paging
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import this_computer_only, without_folders
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -294,7 +294,9 @@ def event_feed(
     quiet = None if include_quiet else sorted(events.QUIET_ACTIONS)
     rows = audit_repo.feed(session, since, types, quiet, tail, limit)
     hidden_now = question_seal.hiding(session)
-    return {"items": [_feed_item(row, hidden_now) for row in rows], "cursor": rows[-1].id if rows else since}
+    names = audit_repo.feed_names(session, rows)
+    items = [_feed_item(row, hidden_now) | {"name": names.get((row.entity_type, row.entity_id), "")} for row in rows]
+    return {"items": items, "cursor": rows[-1].id if rows else since}
 
 
 @router.delete("/audit", dependencies=[Depends(this_computer_only)])  # as the log (audit B11)
@@ -422,7 +424,7 @@ words that were not quoted: open logs.json and skim it if that matters to you.
 
 
 @router.get("/support-bundle")
-def support_bundle(session: Session = Depends(get_session)) -> Response:
+def support_bundle(request: Request, session: Session = Depends(get_session)) -> Response:
     """Everything a bug report needs, in one file, collected locally.
 
     Asked for indirectly ("an interface for managing the application… errors
@@ -467,13 +469,13 @@ def support_bundle(session: Session = Depends(get_session)) -> Response:
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("README.txt", BUNDLE_README)
         archive.writestr(
-            "logs.json", json.dumps(logbuffer.for_bundle(logbuffer.recent(logbuffer.MAX_RECORDS)), indent=2)
+            "logs.json", json.dumps(without_folders(request, logbuffer.for_bundle(logbuffer.recent(logbuffer.MAX_RECORDS))), indent=2)
         )
         archive.writestr(
             "preferences.json",
-            json.dumps(_redacted_preferences(config.all_preferences()), indent=2),
+            json.dumps(without_folders(request, _redacted_preferences(config.all_preferences())), indent=2),
         )
-        archive.writestr("status.json", json.dumps(status_payload, indent=2, default=str))
+        archive.writestr("status.json", json.dumps(without_folders(request, status_payload), indent=2, default=str))
         archive.writestr("counts.json", json.dumps(counts, indent=2))
 
     manager.log_action(session, "exported", "data", detail="support bundle")

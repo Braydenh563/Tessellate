@@ -590,16 +590,17 @@
       field.style.top = `${t.applyY(plate.top) - (height - plateH) / 2}px`;
       box.appendChild(field);
     }
-    let done = false;
-    let edit = null;
+    let [done, edit] = [false, null];
     const finish = async (save) => {
       if (done) return;
       done = true;
       const wanted = field.value.trim();
+      const held = document.activeElement === field || edit?.contains(document.activeElement);
       field.remove();
       edit?.remove();
       tools?.classList.remove("hidden");
       anchor?.classList.remove("hidden");
+      if (held) tools?.focus(); // back on the pencil, not at the page's start
       if (save && wanted !== topic.name) await gcSaveTopicName(topic, wanted);
     };
     //: On the card the name edits in place with Save and Cancel where the

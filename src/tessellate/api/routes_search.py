@@ -16,11 +16,13 @@ this file knowing any of them exist.
 from __future__ import annotations
 
 import re
+from functools import partial
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.api import typed_line
 from tessellate.core import companion_events, deps
 from tessellate.core.deps import get_session
 from tessellate.search import engine, filed_rows, literal
@@ -83,11 +85,16 @@ def _with_typo_fix(session: Session, q: str, hits: list, ctx: dict, want: int, h
     as "corrected".
     """
     retry = _corrected_query(session, q) if q.strip() else ""
+    #: The whole line's reading first, the composer's own (L-chat-3247): it splits "carservice" and reads "ykoto", which
+    #: no one word near it does. Only for words that found nothing as typed, so a real word or half of one stands.
+    read = _near_name(session, q) if retry and (not hits or retry.lower() != q.lower()) else ""
+    again = partial(engine.search, session, ctx=ctx or None, limit=want, hybrid=hybrid, kinds=kinds or None)
+    if read and read.lower() != retry.lower() and (found := again(read)):
+        return found, read
     #: Case is not a correction: "Asia travel" is not shown as "asia travel".
     if not retry or retry.lower() == q.lower():
         return hits, ""
-    if not hits:
-        hits = engine.search(session, retry, ctx=ctx or None, limit=want, hybrid=hybrid, kinds=kinds or None)
+    hits = hits or again(retry)
     return hits, (retry if hits else "")
 
 
@@ -109,6 +116,7 @@ def search(
     limit: int = Query(default=20, ge=1, le=MAX_LIMIT),
     page: int = Query(default=1, ge=1, le=MAX_PAGE, description="1-based page of `limit` hits"),
     ids_only: bool = Query(default=False, description="Every note that holds the words, as ids, unranked"),
+    near: bool = Query(default=False, description="With ids_only: when no note holds them, the words' slips put right"),
     session: Session = Depends(get_session),
 ) -> dict:
     """Hits with their three scores and their explanation, best first.
@@ -125,7 +133,7 @@ def search(
         #: The Notes list's filter box (INBOX 1525): its rows hold a note's first characters, the
         #: notes table the rest. Literal, so before any reading of the question: `null` says the
         #: box names no term, and the list keeps its own answer.
-        return {"query": q, "ids": literal.match_ids(session, q)}
+        return _ids_of(session, q, near)
     #: Its ask and distinctive words, not the whole paste (audit 1031 AI9, INBOX 1528): a 20,000-character query took
     #: 2,233 ms to search, and the finder's box can be pasted into.
     q = search_manager.clip_query(session, q)
@@ -149,7 +157,7 @@ def search(
     )
     hits, corrected = _with_typo_fix(session, q, hits, ctx, want, hybrid, kinds)
     notices = _notices_for(session, q, hits)
-    near = _first_page_said(session, q, hits, page, kinds, space)
+    nearest = _first_page_said(session, q, hits, page, kinds, space)
     more = len(hits) > page * limit
     found = {
         "query": q,
@@ -164,7 +172,7 @@ def search(
         #: "Showing results for ..." rather than letting a typo look matched.
         "corrected": corrected,
         #: The title nearest a query that found nothing, for "Maybe you mean" (`search/nearest_title`).
-        "nearest": near,
+        "nearest": nearest,
         "hits": _merged(_with_categories(session, hits[(page - 1) * limit : page * limit]), extras if page == 1 else []),
         "page": page,
         "limit": limit,
@@ -260,11 +268,41 @@ def _corrected_query(session: Session, q: str) -> str:
     fixed = dict(zip(words, search_manager._corrected_terms(session, words), strict=True))  # noqa: SLF001
     #: Only a word the notes did not hold is swapped, and the others keep their own spelling
     #: ("Harbor" stays "Harbor"): the box said "corrected" for a query nothing had changed.
-    swapped = {word: other for word, other in fixed.items() if other != word}
+    #: A short word with a capital is a name, one letter from dozens: "Theo" is not a note's "tho".
+    names = {token.lower() for token in tokens if len(token) < 5 and token[0].isupper()}
+    swapped = {word: other for word, other in fixed.items() if other != word and word not in names}
     return " ".join(
         re.sub(r"\w+", lambda m: swapped.get(m.group().lower(), m.group()), token) if _PLAIN_WORD.fullmatch(token) else token
         for token in tokens
     )
+
+
+def _ids_of(session: Session, q: str, near: bool) -> dict:
+    """The notes that hold the words, and with `near` the words' reading when no note does."""
+    ids = literal.match_ids(session, q)
+    read = _near_name(session, q) if near and ids == [] else ""
+    return {"query": q, "ids": literal.match_ids(session, read) if read else ids, "read": read}
+
+
+def _as_notes_say(session: Session, typed: list[str], near: list[str], read: list[str]) -> str:
+    """`read`, word for word, with the note's word `near` for one no note holds: "lisst" is a note's "lists", not "list"."""
+    from tessellate.search import search_manager
+
+    if not len(typed) == len(near) == len(read):
+        return " ".join(read)
+    apart = [w.lower() for t, n, w in zip(typed, near, read, strict=True) if n not in (t, w)]
+    held = search_manager.nearest_words(session, apart)
+    return " ".join(n if w.lower() in apart and held.get(w.lower()) != w.lower() else w for w, n in zip(read, near, strict=True))
+
+
+def _near_name(session: Session, q: str) -> str:
+    """`q`, a name typed at an "@", a "[[" or a note picker, with its slips put right, or "" when it stands: the
+    reading the composer and the search box have (`typed_line`), so no menu keeps a speller of its own."""
+    if not all(map(_PLAIN_WORD.fullmatch, q.split())):
+        return ""
+    read = _corrected_query(session, typed_line.read(q, session).line)
+    read = _as_notes_say(session, q.split(), _corrected_query(session, q).split(), read.split())
+    return "" if read.lower() == q.lower() else read
 
 
 @router.get("/stats")

@@ -186,21 +186,13 @@
       "data-help-for": "sketch-help", "aria-controls": "sketch-help", "aria-expanded": "false",
       title: "About the sketch pad", "aria-label": "About the sketch pad",
     }, icon("question"));
-    //: One line per area, the tools as a key and a name: each tool's own
-    //: tooltip says what Shift and Alt do, and the panel fits without
-    //: scrolling (it scrolled at 548px in a 510px popover with a line each).
-    const keys = TOOLS.map((t) => h("li", {}, h("kbd", {}, t.key), ` ${t.label}`));
-    const areas = [
-      ["Tools", "press one or its letter. A shape runs corner to corner; Alt draws it from the centre, Shift keeps it square, round or at 45 degrees. Hold a pencil or brush still at the end of a stroke and it tidies into a line, box, circle or arrow."],
-      ["Colours", "Ink is for lines, text and Fill, Fill colour for the inside of shapes: press one, then a colour. Add makes a colour of your own, or takes one from the page, and keeps it under Yours; its small x, or Delete on it, removes it."],
-      ["Select", "press a mark, or drag a box round several. Drag to move, a corner to resize, Ctrl+C, X and V to copy, cut and paste. A picture pastes or drops in too."],
-      ["Page", "the button at the foot sets its size, pattern and paper, and puts a picture under the ink."],
-      ["Later", "a saved sketch keeps its marks, without what you covered up: in its note, press the button on the picture, then Draw on this picture. More opens the sketch on a board."],
-      ["Keys", "[ and ] size, X swaps the colours, + and - zoom, 0 fits, Ctrl+Z undoes, Ctrl+Shift+Z redoes, Ctrl+A selects all, Esc lets go."],
-    ];
-    const panel = h("div", { class: "help-body hidden sp-help", id: "sketch-help", role: "dialog", "aria-label": "About the sketch pad" },
-      h("ul", { class: "sp-help-keys" }, keys),
-      h("ul", { class: "sp-help-areas" }, areas.map(([name, line]) => h("li", {}, h("strong", {}, name), `: ${line}`))));
+    const panel = helpCard("sketch-help", "About the sketch pad", "Draw something quickly and add it to a note.", [
+      ["Pick a tool", "Press it on the left. Point at one for its key."],
+      ["Colours", "One for lines, one for the inside of shapes."],
+      ["Straight lines", "Hold Shift while you draw."],
+      ["On a picture", "Add one under More."],
+    ], "quick-sketch#Tools");
+    panel.classList.add("sp-help");
     return { button, panel };
   }
 

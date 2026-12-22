@@ -122,7 +122,7 @@ def _stored_readings(
         out.append(
             OcrStoredReadingOut(
                 source="tesseract",
-                label="Read with Tesseract OCR",
+                label="Read on this computer",
                 text=tesseract,
                 #: The sections are split from the vision reading when there
                 #: is one (`stored` prefers it), and are Tesseract's own boxes
@@ -560,10 +560,9 @@ def _regions_read(
     #: the rare one): a program you already have does not need installing,
     #: it needs choosing. `ocr.local_available()` is the same check the
     #: "nothing read yet" message above already makes before naming it, and
-    #: the engine is named as it is (Tesseract, or RapidOCR where Tesseract is
-    #: not ready).
+    #: the engine is named as it is (`ocr.engine_name`).
     positions_offer = (
-        "Install Tesseract or RapidOCR to also see where each one sits on the page."
+        "Install RapidOCR to also see where each one sits on the page."
         if not ocr.local_available()
         #: The local reader was the reader and still placed nothing: telling
         #: the person to switch to what they already chose sent them in a circle.
@@ -796,11 +795,10 @@ def _vision_read_page(path: Path, index: int, reader: str = "vision") -> OcrPage
 #: default choice" for every existing caller and stored preference, it maps
 #: to `resolve_ocr_model`, which is what a read has always actually done.
 #: **RapidOCR by name** (INBOX 717, the owner: "does the ocr worspace give
-#: rapidocr as an alternative??"). It was only ever the silent stand-in when
-#: Tesseract was not ready. `"tesseract"` stays the local reader's id with the
-#: automatic pick behind it (Tesseract when ready, else RapidOCR), because
-#: stored readings and every older caller say it; `"rapidocr"` reads with
-#: RapidOCR even when Tesseract is ready, and is refused when it is missing.
+#: rapidocr as an alternative??"). `"tesseract"` is also the local reader's id
+#: in stored readings and every older caller, so it reads with Tesseract when it
+#: is ready and with the automatic pick when it is not; `"rapidocr"` is refused
+#: when it is missing.
 READERS = ("vision", "ocr", "tesseract", "rapidocr")
 LOCAL_READERS = ocr.LOCAL_ENGINES
 
@@ -826,9 +824,9 @@ def _checked_reader(reader: str) -> str:
 
 
 def _engine_choice(reader: str) -> str:
-    """The `core.ocr` engine choice a local reader name stands for: `""` (the
-    automatic pick) for "tesseract", the engine itself for "rapidocr"."""
-    return "rapidocr" if reader == "rapidocr" else ""
+    """The `core.ocr` engine choice a reader name stands for: a local engine
+    itself, `""` (the automatic pick) for any other."""
+    return reader if reader in ocr.LOCAL_ENGINES else ""
 
 
 def _checked_engine(engine: str) -> str:
@@ -844,10 +842,10 @@ def _checked_engine(engine: str) -> str:
         )
     if name == "rapidocr" and not ocr.rapidocr_available():
         raise HTTPException(status_code=400, detail=ocr.unavailable_reason("rapidocr"))
-    return "rapidocr" if name == "rapidocr" else ""
+    return name
 
 
-def _local_text(path: Path, choice: str = "") -> str:
+def _local_text(path: Path, choice: str = "") -> str | None:
     """`ocr.extract_text`, naming the engine only when one was chosen (a fake
     in a test, or an older caller, takes the path alone)."""
     with activity.track("ocr", "Reading text from a picture", stoppable=False):
@@ -871,17 +869,18 @@ def _local_pdf_text(path: Path, choice: str = "") -> str:
         )
     if reason := ocr.unavailable_reason(choice):
         raise HTTPException(status_code=409, detail=reason)
-    out: list[str] = []
+    out: list[str | None] = []
     with tempfile.TemporaryDirectory(prefix="mm-pdfocr-") as scratch:
         for number, png in enumerate(pdfpages.render_pages(path), start=1):
             page_path = Path(scratch) / f"page-{number:03d}.png"
             page_path.write_bytes(png)
-            if page_text := _local_text(page_path, choice).strip():
-                out.append(page_text)
-    return "\n\n".join(out)
+            out.append(_local_text(page_path, choice))
+    if not (words := [page.strip() for page in out if page and page.strip()]) and None in out:
+        raise HTTPException(status_code=409, detail=ocr.failed_read_reason(choice))
+    return "\n\n".join(words)
 
 
-def _local_region_text(path: Path, choice: str = "") -> str:
+def _local_region_text(path: Path, choice: str = "") -> str | None:
     """`ocr.extract_region_text`: a crop is read as one block (INBOX 1568)."""
     with activity.track("ocr", "Reading text from a picture", stoppable=False):
         return ocr.extract_region_text(path, choice)
@@ -1228,14 +1227,11 @@ def _describe_page(
 
 
 def _tesseract_read_page(path: Path, index: int, choice: str = "") -> OcrPageReadOut:
-    """Rasterise one PDF page and read it with Tesseract.
+    """Rasterise one PDF page and read it with a local engine.
 
-    Same shape as `_vision_read_page` on purpose: the caller should not have
-    to know which reader it asked for to understand the answer. `model` carries
-    the reader's name for the same reason the vision path puts the model's name
-    there: the workspace prints *who read this*, and "a vision model" and
-    "Tesseract" are different enough claims that the difference must survive
-    the round trip.
+    Same shape as `_vision_read_page` on purpose. `model` carries the reader's
+    name as the vision path carries the model's: the workspace prints *who read
+    this*, and that difference must survive the round trip.
     """
     if not pdfpages.available():
         return OcrPageReadOut(
@@ -1258,7 +1254,11 @@ def _tesseract_read_page(path: Path, index: int, choice: str = "") -> OcrPageRea
     with tempfile.TemporaryDirectory(prefix="mm-pagetess-") as scratch:
         page_path = Path(scratch) / f"page-{index}.png"
         page_path.write_bytes(png)
-        text = (rf._local_text(page_path, choice) or "").strip()
+        text = rf._local_text(page_path, choice)
+    if text is None:
+        why = ocr.unavailable_reason(choice) or f"{ocr.engine_name(choice)} couldn't read page {index + 1}."
+        return OcrPageReadOut(page=index, message=why)  # not raised: a range read goes on
+    text = text.strip()
     #: The engine that read it, not the reader's id: the automatic pick can be
     #: RapidOCR, and a chosen RapidOCR always is (INBOX 717).
     engine = ocr.engine(choice) or "tesseract"

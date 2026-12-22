@@ -221,22 +221,17 @@ pip install faster-whisper                # voice notes
 pip install pywebview pystray Pillow      # the desktop window and its tray icon
 pip install pypdfium2 Pillow              # read scanned PDFs
 pip install "markitdown[pdf,docx,pptx]"   # import PDF, Word and PowerPoint
-pip install pytesseract Pillow            # text in images
+pip install "rapidocr>=3.10,<4" onnxruntime   # text in pictures
 pip install sherpa-onnx                   # speaker labels by voice (its two models are a download)
 pip install pywhispercpp==1.5.1           # live captions (its model is a download)
 ```
 
-The text-in-images extra also needs the `tesseract` program on your PATH,
-which pip cannot install. The Settings button tries to install it for you
-through winget, brew, apt, dnf or pacman; by hand:
+Text in pictures is read by RapidOCR, which needs no other program. The Windows
+app comes with it; everywhere else it is one press in Settings, Packages. If you
+already use Tesseract you can choose it there instead: that extra
+(`pip install pytesseract Pillow`) needs the `tesseract` program on your PATH.
 
-```
-sudo apt install tesseract-ocr    # Debian and Ubuntu
-brew install tesseract            # macOS
-# Windows: https://github.com/UB-Mannheim/tesseract/wiki
-```
-
-Without it, images simply do not get searchable text, and no upload fails.
+Without a reader, pictures simply do not get searchable text, and no upload fails.
 Some extras are downloads rather than pip packages, so Settings, Packages is
 the only place that fetches them: Run Python files (Pyodide), Tool calling
 without Ollama (needle), Translate offline (Bergamot), A second grammar

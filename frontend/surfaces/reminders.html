@@ -140,8 +140,14 @@ further out. The same hairline `kebabMenu` draws. -->
   shown, it left the title 79px of its 117 at 390 (Brief 85). -->
           <button id="reminder-clear-done" class="ghost small" data-fold-narrow
             title="Move every completed reminder to the bin"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> <span class="dock-word">Clear done</span></button>
-          <div class="help-body hidden" id="reminders-help" role="dialog" aria-label="About reminders">
-            <p>Reminders are grouped as overdue, today and upcoming; Search narrows them by their words, details, place or people. Triage on the Overdue heading goes through the late ones: Still matters, Drop (to the bin) or Reschedule to a day, or all of them at once, and Undo puts them back. Ticking off a reminder that came from a note asks how it went and adds the line to that note. When a reminder names someone or something your notes know, its toast offers Brief: the last notes about them. Type <code>@</code> to name a contact in one. Write one in plain words under Add a reminder (New reminder in a narrow window): the day, time, repeat and early alert it was read as show as chips under the box (press one to leave it as words, or its pencil to change it; a dashed chip adds a day, time, repeat or priority the words left out), and Enter adds it; with no time, or with words that could mean two days or two times, it asks. A repeat can be every weekday, every Monday and Thursday, the 15th of every month, every 2 weeks or the last Friday of the month, and "1 day before" adds an alert ahead of the due time. Or open More options for a field for each part, with Quick set. In a wide window the month under the form marks the days that have a reminder: press a day to see them, or to add one for it. With five or fewer open, the last five done are listed under them. The date and time fields open a month and the day's times, and read a typed day such as next friday. Notifications fire while a tab is open, even in the background, with Done and Snooze on them; the desktop app notifies with its window closed. Calendar opens the Timeline's calendar with only reminders, where one drags to another day. A reminder's menu snoozes, edits and copies it, and opens Google Calendar or Outlook with it filled in, only when you press it. More adds every open reminder to your calendar app, or imports a calendar file as reminders. More options also takes details, a place, people and importance, and so does Edit. Make it an event there for something with an end: it can be in the past, shows as a span on the Timeline, and the people link to their pages. Tell the chat "I need to call the dentist on Friday" and a Make this a reminder chip appears under the reply.</p>
+          <div class="help-body hidden" id="reminders-help" role="dialog" aria-label="About reminders" data-guide="reminders-controls#Times and repeats">
+            <p>Get a reminder about anything, on the day you choose.</p>
+            <ul>
+              <li><b>Add one</b> Type "dentist Friday 3pm", then press Enter.</li>
+              <li><b>Repeat it</b> Type a day and a time: "bins every Monday 7am".</li>
+              <li><b>Late ones</b> Press Triage, beside Overdue, to keep, move or drop each one.</li>
+              <li><b>Change it</b> Open the reminder's ... menu to snooze or edit it.</li>
+            </ul>
           </div>
           <details class="doc-dock-menu dock-menu dock-more" id="reminders-more-menu">
             <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
@@ -181,10 +187,13 @@ the feature working is a `.notice` with its action (L-ui-modernisation-604). -->
           title="How to allow notifications">How to allow</button>
         <button type="button" id="notif-x" class="ghost small icon-only" data-dismiss="notice" title="Hide this line on this device" aria-label="Hide this line on this device"><i class="ph ph-x" aria-hidden="true"></i></button>
       </div>
-      <div class="help-body hidden" id="reminders-notif-help" role="dialog" aria-label="How to allow notifications">
-        <p>A due reminder still chimes and shows here; only the system notification is off.</p>
+      <div class="help-body hidden" id="reminders-notif-help" role="dialog" aria-label="How to allow notifications" data-guide="reminders#Notifications">
+        <p>Your browser is blocking notices from this app.</p>
+        <ul>
+          <li><b>Still works</b> Reminders ring and show here.</li>
+          <li><b>Fix it</b> Follow the steps below for your browser.</li>
+        </ul>
         <div class="notif-steps"></div>
-        <p>A site cannot get past the block; the x hides this line on this device (Settings, General keeps it).</p>
       </div>
       <div class="library-filters" id="reminder-filter" role="group" aria-label="Filter reminders">
         <button type="button" class="library-chip active" aria-pressed="true" data-filter="open"><i class="ph ph-circle ph-lead" aria-hidden="true"></i> Open</button>

@@ -535,7 +535,7 @@
 
   //: **An arc is framed as if the minimap were not there, until the drawing would meet it** (L-graph-92:
   //: with the minimap open the row shifted 235 px right, 450 against 215). A side inset only when the
-  //: unshifted drawing's box overlaps the minimap's corner. Moved here from `frameTree` for file size.
+  //: unshifted drawing meets the minimap's corner: its real arcs there (`gcArcOver`), not the whole box. Moved here from `frameTree` for file size.
   //: The widest name a tree draws, in screen px: its dot's gap plus the cut name at the label size (L-graph-1800).
   function gcTreeNameWidth(s) {
     if (!s.tree || s.tree.map || s.tree.radial || s.tree.arc) return 0;
@@ -561,19 +561,20 @@
     const vertical = tree?.arc ? Boolean(tree.vertical) : Math.max(...xs0) - Math.min(...xs0) < 0.5 && nodes.length > 1;
     let a = arcFrame(nodes, tree?.links, width, height, vertical);
     const meets = (box, x = offX, y = offY) => corner && box.right + x > corner.left && box.left + x < corner.right && box.bottom + y > corner.top && box.top + y < corner.bottom;
+    const over = (f, x = offX, y = offY) => meets(f.box, x, y) && GC.gcArcOver(f, tree, corner, x, y);
     if (own) [gcTab.arcBand, gcTab.arcClear] = [false, null];
     let cleared = false;
-    if (meets(a.box)) {
+    if (over(a)) {
       const room = gcArcClear(corner, fullSize.width, fullSize.height, vertical, ins);
       const side = (k) => room[k];
       const f = inside(fullSize.width, fullSize.height, room);
       const b = arcFrame(nodes, tree?.links, f.w, f.h, vertical);
       const [bx, by] = [side("left"), side("top")];
-      cleared = !meets(b.box, bx, by) && b.riseBy >= ARC_CLEAR_RISE && b.scale >= a.scale * 0.98;
+      cleared = !over(b, bx, by) && b.riseBy >= ARC_CLEAR_RISE && b.scale >= a.scale * 0.98;
       if (cleared) [a, offX, offY] = [b, bx, by];
       if (cleared && own) gcTab.arcClear = room;
     }
-    if (!cleared && meets(a.box)) {
+    if (!cleared && over(a)) {
       if (own) gcTab.arcBand = true;
       ins = gcFitInsets(gcTab, true);
       const f = inside(fullSize.width, fullSize.height, ins);
@@ -581,7 +582,7 @@
       offY = ins.top;
       a = arcFrame(nodes, tree?.links, f.w, f.h, vertical);
     }
-    for (const l of tree?.links || []) l.riseBy = a.riseBy;
+    GC.gcArcSettle(tree, a);
     if (own) graphMinimapQueuePaint(); //: its arcs are flattened with these
     if (!graphMinimapFinite(a.tx, a.ty, a.scale)) return;
     const framed = d3.zoomIdentity.translate(a.tx + offX, a.ty + offY).scale(a.scale);

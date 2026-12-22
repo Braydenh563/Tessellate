@@ -53,14 +53,10 @@
         : ocrReaders.ocr_reason || "";
     }
     if (tess) {
-      //: Tesseract itself now (INBOX 717): RapidOCR has its own option, so this
-      //: one no longer turns into "RapidOCR" when Tesseract is missing.
+      //: A choice for people who have it (L-general-3390): not offered as something to go and get.
       const ready = ocrCan("tesseract");
-      tess.disabled = !ready;
-      tess.textContent = ready ? "Tesseract (fast, on-page positions)" : "Tesseract (not installed)";
-      tess.title = ready
-        ? "No model; says where each block sits"
-        : "Not ready: install Tesseract here";
+      tess.disabled = tess.hidden = !ready;
+      tess.title = "Tesseract, the program on this computer";
     }
     //: **RapidOCR, a choice** (INBOX 717, the owner: "does the ocr worspace give
     //: rapidocr as an alternative??"). Installed: its trade-off in one line.
@@ -70,19 +66,17 @@
     const rapidReady = ocrCan("rapidocr");
     if (rapid) {
       rapid.disabled = !rapidReady;
-      rapid.textContent = rapidReady ? "RapidOCR (English and Chinese, nothing else to install)" : "RapidOCR, not installed";
-      rapid.title = rapidReady
-        ? "No model; English and Chinese only"
-        : "Install RapidOCR in Settings, Packages.";
+      rapid.textContent = rapidReady ? "RapidOCR (on this computer)" : "RapidOCR, not installed";
+      rapid.title = rapidReady ? `Reads ${ocrRapidReads()}` : "Install RapidOCR in Settings, Packages.";
     }
-    $("ocr-rapidocr-missing")?.classList.toggle("hidden", rapidReady || !ocrReaders.engine);
+    $("ocr-rapidocr-missing")?.classList.toggle("hidden", rapidReady || !ocrReaders.engine?.ready);
     //: Nothing can read text (no Tesseract, no RapidOCR, no vision model): the one
     //: optional-package notice (extra-notice.js), "the quickest way", with Install
     //: that turns to Undo once pressed, closable. `needed: false` keeps it only
     //: for an install pressed here, so its Undo outlives the first repaint. With no reader at all the empty state
     //: is the one notice (its line and Install), so this banner is not drawn on top of it (L-general-883).
     const ocrHead = $("ocr-workspace")?.querySelector(".ocr-head");
-    if (ocrHead && ocrReaders.engine && !ocrCan("tesseract")) {
+    if (ocrHead && ocrReaders.engine && !ocrReaders.engine.ready) {
       extraNoticeMount(ocrHead, "rapidocr", { fresh: true, needed: false });
     } else {
       ocrHead?.querySelector(":scope > .extra-notice")?.remove();
@@ -96,6 +90,7 @@
         readers: ocrReaders,
         popover: true,
         onChange: () => ocrLoadReaders(),
+        onLeave: () => closeOcrWorkspace(),
         onPaint: (state) => {
           ocrUi.installing = Boolean(state?.installing);
           ocrSyncReaderButton();
@@ -111,9 +106,7 @@
     if (option && !option.disabled && !option.hidden && !ocrUi.readerPicked) select.value = remembered;
     ocrUi.readerPicked = true;
     if (select.selectedOptions[0]?.disabled || select.selectedOptions[0]?.hidden) {
-      select.value = ocrCan("tesseract") && !ocrReaders.vision
-        ? "tesseract"
-        : rapidReady && !ocrReaders.vision ? "rapidocr" : "vision";
+      select.value = ocrReaders.vision ? "vision" : ocrReaders.engine?.engine || (ocrCan("tesseract") ? "tesseract" : "vision");
     }
     //: No repaint call is needed: `enhanceSelect` (sheets-selects.js) watches each select
     //: with `MutationObserver(rebuild, {childList: true, subtree: true})`, and
@@ -144,13 +137,13 @@
     const word = reader === "tesseract" ? "Tesseract" : reader === "rapidocr" ? "RapidOCR"
       : reader === "ocr" ? "Vision model" : "Document reader";
     name.textContent = word;
-    const busy = installing && reader === "tesseract";
+    const busy = installing && !can;
     dot.classList.toggle("is-busy", busy);
     dot.classList.toggle("is-ok", !busy && Boolean(can));
     dot.classList.toggle("is-warn", !busy && !can);
     let state;
     if (busy) {
-      state = "Tesseract is installing.";
+      state = "A reader is installing.";
     } else if (reader === "tesseract") {
       const version = engine.version ? ` ${engine.version}` : "";
       const named = (engine.languages || []).find((l) => l.code === engine.language);
@@ -160,7 +153,7 @@
         : `Tesseract can't read yet. ${engine.reason || ""}`.trim();
     } else if (reader === "rapidocr") {
       state = can
-        ? "RapidOCR is ready. It reads English and Chinese; the language setting does not apply."
+        ? `RapidOCR is ready. It reads ${ocrRapidReads()}.`
         : "RapidOCR isn't installed. Install it from this menu.";
     } else {
       const model = reader === "ocr" ? ocrReaders.ocr_model : ocrReaders.vision_model;
@@ -181,7 +174,7 @@
   //: installs are.
   function ocrSyncCanRead() {
     const any = ["tesseract", "rapidocr", "vision", "ocr"].some((reader) => ocrCan(reader));
-    const why = "Nothing can read yet: install RapidOCR or Tesseract from the reader menu, or start an AI model in Settings.";
+    const why = "Nothing can read yet: install RapidOCR from the reader menu, or start an AI model in Settings.";
     const whyDescribe = "Describing needs an AI model: start one in Settings.";
     const mark = (button, off, reason) => {
       if (!button) return;
@@ -242,10 +235,14 @@
     return reader === "ocr" ? Boolean(ocrReaders.ocr) : Boolean(ocrReaders.vision);
   }
 
-  //: The local reader's name: Tesseract, or RapidOCR where Tesseract is not
-  //: ready (`ocr.engine`, op4-1005). "tesseract" stays the reader's id.
+  //: The local reader's name as the server picks it (`ocr.engine`). "tesseract" stays the stored id of both.
   function ocrLocalName() {
-    return ocrReaders.engine?.engine_name || "Tesseract";
+    return ocrReaders.engine?.engine_name || "The local reader";
+  }
+
+  //: What RapidOCR reads here, in the server's words: its own languages and each one added.
+  function ocrRapidReads() {
+    return ocrReaders.engine?.rapidocr_reads || "print and neat handwriting";
   }
 
   function ocrReaderNameFor(reader) {
@@ -279,13 +276,13 @@
     //: A local reader falls to the other local one first, then to a model.
     const order = ocrIsLocal(asked)
       ? [asked === "tesseract" ? "rapidocr" : "tesseract", "vision", "ocr"]
-      : ["tesseract", "rapidocr", "vision", "ocr"];
+      : ["rapidocr", "tesseract", "vision", "ocr"];
     const other = order.find((reader) => reader !== asked && can(reader));
     if (!other) {
       return {
         reader: "",
         said: ocrReaders.engine && !ocrReaders.engine.ready
-          ? "Nothing can read this yet. Install Tesseract from the reader menu, or start an AI model in Settings."
+          ? "Nothing can read this yet. Install RapidOCR from the reader menu, or start an AI model in Settings."
           : "Nothing can read this right now. Start an AI model in Settings, or pick another reader.",
       };
     }
@@ -454,5 +451,5 @@
     ocrFindShowCurrent(true);
   }
 
-  Object.assign(window, { ocrApplyFind, ocrCan, ocrChooseReader, ocrFindShowCurrent, ocrFindStep, ocrIsLocal, ocrLoadReadersNow, ocrLocalName, ocrReader, ocrReaderName, ocrReaderNameFor, ocrRefusedPress, ocrRegionPage, ocrRevealRegionsForPage, ocrSyncCanRead, ocrSyncReaderButton, ocrWireRegionJump });
+  Object.assign(window, { ocrApplyFind, ocrCan, ocrChooseReader, ocrFindShowCurrent, ocrFindStep, ocrIsLocal, ocrLoadReadersNow, ocrLocalName, ocrReader, ocrRapidReads, ocrReaderName, ocrReaderNameFor, ocrRefusedPress, ocrRegionPage, ocrRevealRegionsForPage, ocrSyncCanRead, ocrSyncReaderButton, ocrWireRegionJump });
 })();

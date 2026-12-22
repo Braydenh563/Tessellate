@@ -58,11 +58,68 @@
     return lines;
   }
 
+  //: A note's cell; one on its way to its place is sent to the new one instead. `floor` ends its slanted name.
+  function place(note, col, row, floor) {
+    const [x, y] = [(col + 0.5) * GRID, (row + 0.5) * GRID];
+    if (note._toX === undefined) [note.x, note.y] = [x, y];
+    else [note._toX, note._toY] = [x, y];
+    note.fx = x;
+    note.fy = y;
+    note.cell = { w: GRID, h: GRID };
+    note.depth = 1;
+    note.nameFloor = floor;
+  }
+
+  //: **The open map** (owner, 2026-12-22: a dot has its name while there is room): each line one row of stations with
+  //: room under it for their names at a slant, at the screen's own size, the longest names and the widest steps that fit
+  //: this room. The minimap costs the shelves beside it, no others. Null when no such map fits.
+  function openSeat(lines, room) {
+    const [w, h] = [Math.floor(room.width / GRID), Math.floor(room.height / GRID)];
+    const corner = room.corner ? { right: Math.ceil(room.corner.right / GRID), bottom: Math.ceil(room.corner.bottom / GRID) } : { right: 0, bottom: 0 };
+    const nameCols = (l) => Math.ceil((Math.min(`${l.name} (${l.order.length})`.length, NAME_MAX) * CHAR * NAME_MIN) / GRID);
+    const shelves = (under, step, side) => {
+      const [tall, right] = [2 + under, w - under + 1];
+      const spots = [];
+      let [x, y, rows, reach] = [Math.max(side, corner.right + side - 1), 0, 1, 0];
+      for (const line of lines) {
+        const cols = Math.max((line.order.length - 1) * step + 1, nameCols(line));
+        if (spots.length && x + cols > right && spots[spots.length - 1].y === y) {
+          y += tall;
+          rows++;
+          x = y < corner.bottom ? Math.max(side, corner.right + side - 1) : side;
+        }
+        if (x + cols > right || y + tall > h) return null;
+        spots.push({ x, y, cols });
+        reach = Math.max(reach, x + cols);
+        x += cols + GAP;
+      }
+      const [across, down] = [Math.floor((right - reach) / 2), Math.min(3, Math.floor((h - y - tall) / rows))];
+      for (const at of spots) [at.x, at.y] = [at.x + across, at.y + (at.y / tall) * down];
+      return { spots, step, under };
+    };
+    //: Two cells at the left leave the links a way down there; a full map goes without.
+    for (const side of [2, 1])
+      for (const under of [7, 6, 5, 4, 3])
+        for (const step of [3, 2, 1]) {
+          const got = shelves(under, step, side);
+          if (got) return got;
+        }
+    return null;
+  }
+
+  function seatOpen(lines, open) {
+    lines.forEach((line, i) => {
+      const { x, y, cols } = open.spots[i];
+      line.order.forEach((note, j) => place(note, x + j * open.step, y + 1, (y + 2 + open.under) * GRID));
+      line.box = { x: x * GRID, y: (y + 1) * GRID, w: cols * GRID, h: GRID };
+    });
+  }
+
   //: Each line's block is a snake of cells under a band of `bandRows` cells that holds the line's name; the
   //: blocks are packed in shelves, the biggest first. A block is at least as wide as its name wants (up to
   //: one row of its stations), so a small line reads as one row rather than a cut name.
   //: The shelf is as wide as makes the packed blocks' area take the canvas's shape (`aspect`, width over height).
-  function seat(lines, tree, bandRows, nameCols, aspect) {
+  function seat(lines, put, bandRows, nameCols, aspect) {
     const shape = lines.map((line) => {
       const n = line.order.length;
       const cols = Math.max(1, Math.ceil(Math.sqrt(n * 1.6)), Math.min(n, nameCols(line)));
@@ -82,15 +139,10 @@
         shelfH = 0;
       }
       const top = y + bandRows;
-      if (tree)
+      if (put)
         line.order.forEach((note, i) => {
           const r = Math.floor(i / cols);
-          const c = r % 2 ? cols - 1 - (i % cols) : i % cols;
-          note.x = note.fx = (x + c + 0.5) * GRID;
-          note.y = note.fy = (top + r + 0.5) * GRID;
-          note.cell = { w: GRID, h: GRID };
-          note.depth = 1;
-          tree.nodes.push(note);
+          place(note, x + (r % 2 ? cols - 1 - (i % cols) : i % cols), top + r);
         });
       line.box = { x: x * GRID, y: top * GRID, w: cols * GRID, h: (rows - bandRows) * GRID };
       right = Math.max(right, (x + cols) * GRID);
@@ -136,10 +188,41 @@
     const tree = { nodes: [], links: [], useLinks: true, ownNames: false, subwayLayout: true };
     const lines = groupLines(nodes);
     for (const line of lines) line.order = chainOrder(line.notes, info);
-    const aspect = Math.min(3, Math.max(0.5, (width || 800) / (height || 600)));
-    const band = nameBand(lines, width, height, aspect);
-    const size = seat(lines, tree, band.rows, band.cols, aspect);
+    tree.nodes = lines.flatMap((l) => l.order);
     const rings = interchanges(lines, info);
+    packed(tree, lines, rings, width || 800, height || 600);
+    tree.fill = (room) => {
+      const open = openSeat(lines, room);
+      tree._routes = new Map();
+      if (!open) return packed(tree, lines, rings, room.width - (room.corner ? room.corner.right : 0), room.height, room);
+      seatOpen(lines, open);
+      [tree.rowNames, tree.slant, tree.nameWalls] = ["slant", 45, null];
+      describe(tree, lines, rings, { font: NAME_MIN, rows: 1 }, room.width);
+      //: The links leave over their stations, and rather pass round a line's names than through them; none runs under the minimap.
+      tree.subway.labels.over = true;
+      if (room.corner) tree.subway.labels.push([-2 * GRID, -2 * GRID, room.corner.right, room.corner.bottom]);
+      tree.subway.labels.boxes = lines.map(({ box }) => ({ x: box.x, y: box.y + GRID, w: box.w, h: open.under * GRID }));
+      tree.frame = [{ x: 0, y: 0, corner: true }, { x: room.width, y: room.height, corner: true }];
+    };
+    return tree;
+  }
+
+  //: The map too big for that: blocks of stations packed close, framed whole beside the minimap.
+  function packed(tree, lines, rings, width, height, room = null) {
+    const aspect = Math.min(3, Math.max(0.5, width / height));
+    const band = nameBand(lines, width, height, aspect);
+    const size = seat(lines, true, band.rows, band.cols, aspect);
+    tree.rowNames = "beside";
+    describe(tree, lines, rings, band, size.width);
+    tree.nameWalls = tree.subway.labels.slice();
+    const [w, h] = [size.width + 2 * GRID, size.height + 2 * GRID];
+    const k = Math.min(1, width / w, height / h);
+    const [x, y] = room ? [size.width / 2 - (room.width - width / 2) / k, size.height / 2 - height / 2 / k] : [-GRID, -GRID];
+    tree.frame = [{ x, y, corner: true }, { x: x + (room ? room.width / k : w), y: y + (room ? height / k : h), corner: true }];
+  }
+
+  //: What the drawing and the routes read: the lines with their names' places, and the ringed stations.
+  function describe(tree, lines, interchanges, band, width) {
     const names = lines.map((l) => {
       const room = l.box.w + GAP * GRID - GRID / 2;
       const text = cutName(l.name, Math.max(4, Math.min(NAME_MAX, Math.floor(room / (CHAR * band.font)) - String(l.order.length).length - 3)));
@@ -149,14 +232,12 @@
     });
     tree.subway = {
       grid: GRID,
-      width: size.width,
+      width,
       font: band.font,
       lines: lines.map((l, i) => ({ name: l.name, other: !!l.other, hue: (i * 41) % 360, order: l.order.map((n) => n.id), count: l.order.length, box: l.box, label: names[i] })),
       labels: Object.assign(names.map((n) => n.rect), { boxes: lines.map((l) => l.box) }),
-      interchanges: rings,
+      interchanges,
     };
-    tree.frame = [{ x: -GRID, y: -GRID, corner: true }, { x: size.width + GRID, y: size.height + GRID, corner: true }];
-    return tree;
   }
 
   // --- routes ----------------------------------------------------------------
@@ -215,8 +296,9 @@
     const H = GRID / 2;
     const sx = Math.sign(dx) || 1;
     const sy = Math.sign(dy) || 1;
-    const ca = [a.x + sx * H, a.y + sy * H];
-    const cb = [b.x + (dx ? -sx : sx) * H, b.y + (dy ? -sy : sy) * H];
+    const over = labels && labels.over;
+    const ca = [a.x + sx * H, a.y + (over ? -1 : sy) * H];
+    const cb = [b.x + (dx ? -sx : sx) * H, b.y + (over ? -1 : dy ? -sy : sy) * H];
     const wrap = (mid) => simplify([[a.x, a.y], ca, ...mid, cb, [b.x, b.y]]);
     //: With `gutters`, the channel search leads: it keeps a link in the gutters between blocks where it can, so
     //: links do not mesh over other lines' stations. It costs about 0.06 ms a link, so a map of more than

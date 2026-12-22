@@ -179,6 +179,7 @@ function fillCategoryOptions(select, selected) {
     const option = document.createElement("option");
     option.value = name;
     option.textContent = name;
+    option.dataset.category = name;
     if (name === selected) option.selected = true;
     select.appendChild(option);
   }
@@ -265,10 +266,11 @@ const noteEngine = {
     query.asked ??= [...query.words, ...query.phrases.map((p) => `"${p}"`), ...query.exclude.map((w) => `-${w}`)].join(" ");
     return noteEngine.literal(noteEngine.body, query.asked, noteEngine.bodyAnswered);
   },
-  //: The same match for a picker's words (the `[[` link menu, Attach notes): `redraw` runs when it lands.
+  //: The same match for a picker's words (the `[[` and `@` menus, Attach notes): `redraw` runs when it lands. A name no
+  //: note holds comes back with its slips put right (`near`), as `read` on the ids it found.
   pick: { q: "", ids: null, pending: "" },
   literal(slot, text, redraw) {
-    return noteEngine.ask(slot, text, () => apiJson(`/search?q=${encodeURIComponent(clipFor("search", text))}&kind=note&ids_only=true`, { silent: true }).then((r) => ({ ids: r.ids && new Set(r.ids) })), null, redraw);
+    return noteEngine.ask(slot, text, () => apiJson(`/search?q=${encodeURIComponent(clipFor("search", text))}&kind=note&ids_only=true${slot === noteEngine.pick ? "&near=true" : ""}`, { silent: true }).then((r) => ({ ids: r.ids && Object.assign(new Set(r.ids), { read: r.read }) })), null, redraw);
   },
 };
 
@@ -298,11 +300,10 @@ const TAG_COUNT_RE = /^tags:(<=|>=|<|>|=)?(\d+)$/;
 
 //: The review queue (WORLD_CLASS_PLAN section 17, row 1): the janitor was
 //: unsure, or left the note in Uncategorised, and nobody has decided since.
-//: The server's `review_queue_count` is the same rule.
+//: The server's `review_queue_count` is the same rule, and `filing_check` its verdict.
 function entryNeedsReview(entry) {
   if (!entry || entry.user_filed || entry.is_draft || entry.is_board || entry.filing_state === "pending") return false;
-  const unsure = entry.ai_confidence > 0 && entry.ai_confidence < REVIEW_THRESHOLD;
-  return unsure || !entry.category || entry.category === "Uncategorised";
+  return !!entry.filing_check || !entry.category || entry.category === "Uncategorised";
 }
 
 //: **The Notes tab, filtered, from anywhere.** The palette's "Show untagged

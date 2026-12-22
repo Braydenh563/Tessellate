@@ -141,6 +141,9 @@ CSS_FILES = [
     CSS_DIR / "doc-base-lazy.css",
     #: Editing one item in its own row (row-edit.js, the settingsControls bundle).
     CSS_DIR / "row-edit.css",
+    #: The paper every print and its preview wear, and the print dialog (print-pages.js, print-dialog.js).
+    CSS_DIR / "print-lazy.css",
+    CSS_DIR / "print-dialog-lazy.css",
     #: The csv and tsv grid (`LAZY_MODULES.docCsvGrid`, L328).
     CSS_DIR / "doc-csv-grid-lazy.css",
     #: The highlight tints: a source's quoted span and the Library reader's find (`LAZY_MODULES.highlightTints`, Brief 88).

@@ -288,7 +288,7 @@ function filterLibraryImagesGallery() {
   //: The empty state's Upload is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
   $("library-images-upload")?.classList.toggle("hidden", !ofKind.length);
   const matched = query
-    ? ofKind.filter((i) => [i.original_name, i.caption, i.ocr_text, i.vision_ocr_text].some((words) => (words || "").toLowerCase().includes(query)) || filedHas(i, query))
+    ? ofKind.filter((i) => [i.original_name, i.caption, i.ocr_text, i.vision_ocr_text].some((words) => (words || "").toLowerCase().includes(query)) || filedFilter.has(i, query))
     : ofKind;
   //: Sorted last, on a copy. A copy because `ofKind` can *be*
   //: `libraryImagesCache` when nothing is filtered, and sorting in place would
@@ -978,7 +978,7 @@ filterLibraryImagesGallery.steps = {
       //: instruction), so a disabled row here can never become enabled.
       ...(modelStatus && modelStatus.tesseract_available === false
         ? []
-        : [{ button: ocrBtn, label: `ph:scan Read text (${modelStatus?.ocr_engine || "Tesseract"} OCR)`, text: true }]),
+        : [{ button: ocrBtn, label: `ph:scan Read text (${modelStatus?.ocr_engine || "RapidOCR"})`, text: true }]),
       //: Images and PDFs. Tesseract cannot open a PDF, but the workspace no
       //: longer needs it to: `_pdf_regions_for` (routes_files.py) rasterises
       //: the page first and the workspace reads it with the vision model,
@@ -1149,7 +1149,7 @@ filterLibraryImagesGallery.steps = {
     //: one: it is the same question ("what does this say"), answered by the
     //: other reader, and a second top-level box asking it again is what made
     //: the card read as a form.
-    const ocrField = field(`Also read with ${modelStatus?.ocr_engine || "Tesseract"} OCR`, ocrText, ocrToggle);
+    const ocrField = field("Also read on this computer", ocrText, ocrToggle);
     const syncOcrFieldVisibility = () =>
       ocrField.classList.toggle("hidden", !(image.ocr_text || "").trim());
     syncOcrFieldVisibility();

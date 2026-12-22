@@ -311,13 +311,12 @@
       { label: "ph:sparkle Describe with AI", title: "Write a caption for this image", group: "read", run: jobs.describe },
       { label: "ph:sparkle Read text with AI", title: "Read the text with a vision model", description: "Read the text in this image with a vision model", group: "read", run: jobs.vision },
     ];
-    //: Named for the method (Tesseract), and left out, not greyed, on a machine without it: this app never installs the
-    //: binary, so a disabled row could never become enabled.
+    //: Named for the reader this computer would use, and left out, not greyed, where there is none.
     if (!modelStatus || modelStatus.tesseract_available !== false) {
       rows.push({
-        label: "ph:scan Read text (Tesseract OCR)",
-        title: "Read the text with Tesseract",
-        description: "Read the text in this image with Tesseract, a fast local tool, no AI model involved",
+        label: `ph:scan Read text (${modelStatus?.ocr_engine || "RapidOCR"})`,
+        title: "Read the text on this computer",
+        description: "Read the text in this image on this computer, with no AI model",
         group: "read",
         run: jobs.ocr,
       });

@@ -344,6 +344,7 @@
       }
       const row = richPickerRow({
         icon: SEARCH_SUGGEST_ICONS[item.kind],
+        face: item.kind === "category" ? categoryMark(item.label) : null,
         label: item.label,
         about: item.about,
         query: input.value.trim(),

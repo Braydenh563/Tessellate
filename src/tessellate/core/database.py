@@ -41,6 +41,7 @@ from sqlalchemy.orm import (
     Session,
     column_property,
     mapped_column,
+    object_session,
     with_loader_criteria,
 )
 from sqlalchemy.orm.attributes import flag_modified
@@ -59,7 +60,7 @@ from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers
     SealedTitle,
     PermanentIds, EventFields,
     WorkspaceMixin,
-    _OWN_PRIVATE, _SEALED_BY_OWNER, _SEALED_COLUMNS, _SPACE_SEALED,
+    _OWN_PRIVATE, _SEALED_BY_OWNER, _SEALED_COLUMNS, _SPACE_SEALED, unopenable,
     logged_thread, note_private,
     seal_mark,
     plain_reason,
@@ -297,6 +298,11 @@ def _sealed_owner_private(session: Session, obj: object, private_spaces: set | N
         return _sealed_by_space(session, obj, private_spaces)
     if isinstance(obj, (Document, Entry)):
         return bool(obj.is_private)
+    if isinstance(obj, (PageRead, BinnedReading)):  # a file's words go where the file goes
+        model = Attachment if obj.kind == "attachment" else MediaUpload
+        with impersonate_workspace(session, ""):
+            owner = session.get(model, obj.source_id)
+        return owner is not None and _sealed_by_space(session, owner, private_spaces)
     link = _SEALED_BY_OWNER.get(type(obj))  # a document's revision, a contact's interaction (its space found here if not given)
     if link is not None:
         owner = session.get(link[0], getattr(obj, link[1])) if getattr(obj, link[1]) is not None else None
@@ -310,7 +316,10 @@ def seal_row(obj: object, *, every_column: bool = False) -> None:
     ones that changed, or all of them (`every_column`, when the row itself
     is being sealed and nothing in it changed)."""
     state = sa_inspect(obj)
+    closed = unopenable(obj) if every_column else set()
     for name in _SEALED_COLUMNS.get(type(obj), ()):
+        if name in closed:
+            continue
         value = state.dict.get(name) if not every_column else getattr(obj, name)
         marked = seal_mark(value)
         if marked is None:
@@ -320,16 +329,34 @@ def seal_row(obj: object, *, every_column: bool = False) -> None:
         setattr(obj, name, marked)
         if every_column:
             flag_modified(obj, name)
+    if every_column:
+        for reading in _readings_of(obj):
+            seal_row(reading, every_column=True)
+
+
+def _readings_of(obj: object) -> list:
+    """The page readings and binned readings of a file (`PageRead`, `BinnedReading`): sealed and unsealed with it."""
+    session = object_session(obj)
+    if session is None or not isinstance(obj, (Attachment, MediaUpload)) or obj.id is None:
+        return []
+    kind = "attachment" if isinstance(obj, Attachment) else "upload"
+    with session.no_autoflush:
+        return [row for model in (PageRead, BinnedReading) for row in session.scalars(select(model).where(model.kind == kind, model.source_id == obj.id))]
 
 
 def unseal_row(obj: object) -> None:
     """Write `obj`'s sealed columns back as plain text (its owner was made
     ordinary): what is loaded is the plain text, so rewrite it as it is."""
+    closed = unopenable(obj)
     for name in _SEALED_COLUMNS.get(type(obj), ()):
+        if name in closed:
+            continue
         value = getattr(obj, name)
         if isinstance(value, (str, list)):
             setattr(obj, name, list(value) if isinstance(value, list) else str(value))
             flag_modified(obj, name)
+    for reading in _readings_of(obj):
+        unseal_row(reading)
 
 
 @event.listens_for(Session, "before_flush")
@@ -502,8 +529,12 @@ class Category(Base, WorkspaceMixin):
     #: no clean-up pass. `_rebuild_categories_unique_constraint` copies it.
     colour: Mapped[str | None] = mapped_column(String(16), default=None)
     #: Its icon (L-ui-modernisation-1379): one emoji, or `ph-` and a Phosphor
-    #: name, validated in `routes_categories.py`. NULL draws the colour dot.
+    #: name, validated in `routes_categories.py`, or `dot` when the person asked
+    #: for the colour dot. NULL leaves it to `auto_icon`.
     icon: Mapped[str | None] = mapped_column(String(40), default=None)
+    #: The app's own choice, kept so it never moves (`entry/category_icons.py`
+    #: names its states). Drawn only while `icon` is NULL.
+    auto_icon: Mapped[str | None] = mapped_column(String(40), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
@@ -591,9 +622,9 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     #: with it. `filing_status` resolves it and shrugs when it is gone.
     filing_similar_id: Mapped[int | None] = mapped_column(Integer, default=None)
     #: The model's proposed new category (L-general-600), kept for the chip; "" is none.
-    filing_proposal: Mapped[str] = mapped_column(String(80), default="", server_default="")
+    filing_proposal: Mapped[str] = mapped_column(SealedTitle(80), default="", server_default="")
     #: Filing's title and related notes for the card, JSON (`entry/filing_offer.py`, L-general-604); "" is none.
-    filing_offer: Mapped[str] = mapped_column(Text, default="", server_default="")
+    filing_offer: Mapped[str] = mapped_column(SealedText(), default="", server_default="")
     # Bumped every time this entry is opened or returned by a chat
     # question: feeds the "most used" dashboard.
     access_count: Mapped[int] = mapped_column(Integer, default=0)
@@ -690,8 +721,8 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     # "show me everything I clipped from this site" filter, without parsing
     # markdown to find out. Null means "not a clipping", same convention as
     # every other optional column here.
-    source_url: Mapped[str | None] = mapped_column(String(2000), default=None)
-    source_title: Mapped[str | None] = mapped_column(String(300), default=None)
+    source_url: Mapped[str | None] = mapped_column(SealedTitle(2000), default=None)
+    source_title: Mapped[str | None] = mapped_column(SealedTitle(300), default=None)
     # A note that has ever been used as a whiteboard, created as one via
     # "+ New board", or drawn on directly (routes_whiteboard.py's own
     # "a board is just a note" design). Reported live: a board vanished from
@@ -1338,10 +1369,10 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     # enforce) gets most of real folders' value: grouping *and* a visual
     # hierarchy: without a second data model. Scalar default so the
     # additive auto-migrator backfills existing rows to "" (ungrouped).
-    group_name: Mapped[str] = mapped_column(String(120), default="")
+    group_name: Mapped[str] = mapped_column(SealedTitle(120), default="")
     #: Tags, comma-joined (`repo/bookmarks.py` `clean_tags` writes it and `tag_list` reads it): a link in many
     #: places at once, which a single group cannot be. Scalar default so the additive auto-migrator backfills "".
-    tags: Mapped[str] = mapped_column(String(400), default="")
+    tags: Mapped[str] = mapped_column(SealedTitle(400), default="")
     #: A link you have been through. Set when it is opened from the list or
     #: ticked by hand; an "Unread" filter is the reading list a saved link is
     #: usually for. Scalar default so the additive auto-migrator backfills
@@ -1357,9 +1388,9 @@ class Bookmark(Base, WorkspaceMixin, PermanentIds):
     #: `POST /bookmarks/{id}/refresh`, which needs the web switch; "" until then.
     #: Loaded on first read (PR 226 review): an icon is up to 60 KB and the text 20 KB, so a list of links loads
     #: neither; the list reads the two flags below, worked out in SQL, and the icon has its own route.
-    favicon: Mapped[str] = mapped_column(Text, default="", deferred_group="favicon")
-    excerpt: Mapped[str] = mapped_column(String(400), default="")
-    page_text: Mapped[str] = mapped_column(Text, default="", deferred_group="page_text")
+    favicon: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="favicon")
+    excerpt: Mapped[str] = mapped_column(SealedTitle(400), default="")
+    page_text: Mapped[str] = mapped_column(SealedText(), default="", deferred_group="page_text")
     has_icon: Mapped[bool] = column_property(func.length(func.coalesce(favicon, "")) > 0)
     has_text: Mapped[bool] = column_property(func.length(func.coalesce(page_text, "")) > 0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
@@ -1809,15 +1840,17 @@ __all__ = ["ActivityRun", "AuditLog", "BinnedReading", "Contact", "ContactIntera
 _SEALED_COLUMNS.update(
     {
         Document: ("title", "content", "threads", *FILED),
-        DocumentRevision: ("title", "content"),
+        DocumentRevision: ("title", "content", "name"),
         DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"), DocumentAskTurn: ("question", "answer"),
-        Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
+        Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags", "source_url", "source_title", "filing_proposal", "filing_offer"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
         WhiteboardNode: ("comments",),  # L-whiteboard-204
         Conversation: ("title", "messages"),
         AskTurn: ("question", "answer"),
         Reminder: ("text", "description", "location", "people"),
-        Bookmark: ("url", "title", "note"),
-        Recording: ("title", "segments", *FILED),
+        Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text"),
+        PageRead: ("text", "caption", "regions"),
+        BinnedReading: ("text", "caption", "regions", "label"),
+        Recording: ("title", "segments", "markers", *FILED),
         MediaUpload: ("original_name", "ocr_text", "caption", "vision_ocr_text", *FILED),
         Attachment: ("filename", "ocr_text", "caption", "vision_ocr_text", *FILED),
     }

@@ -22,8 +22,8 @@ def test_edit_mode_waits_for_the_grid_before_it_gives_the_focus_back():
     at = WIDGETS.index("renderDashboard.andFocus = async")
     body = WIDGETS[at : WIDGETS.index("\n};", at)]
     assert body.index("await renderDashboard()") < body.index("await window.dashSettled") < body.index(".focus(")
-    head = WIDGETS[WIDGETS.index("renderDashboard.head = ") : WIDGETS.index("renderDashboard.keepRow = (")]
-    assert head.count("renderDashboard.andFocus(name") == 4
+    head = frontend_text("dash-edit.js")
+    assert head.count("renderDashboard.andFocus(") == 3, "a move, Wide, and the neighbour of a removed one"
     assert ".kebab-opener`)?.focus()" not in head
 
 

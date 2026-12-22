@@ -21,22 +21,13 @@
           aria-label="Close" title="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
       </span>
     </h3>
-    <div class="help-body hidden" id="activity-help" role="dialog" aria-label="About Activity">
-      <p>
-        Running lists every job the app is doing now, with Stop where a job can stop part way; what ended in
-        the last half hour is under it. Agent lists each agent run, and its own menu stops it while it runs,
-        copies its details, opens the log or removes it. History lists every run by day, newest first, and the
-        app's own upkeep is one line a day.
-      </p>
-      <p>
-        Open a row to see why it ran and what it did. The arrow beside it opens the note, document, board, file
-        or chat it worked on. A failed run says what went wrong, with Try again where it can run again. Filter
-        by what you asked for, the app's own work or failed; Clear failed is beside the Agent filter.
-      </p>
-      <p>
-        Stop the model, in the menu, ends any answer and lets the model leave memory.
-        Drag the head to move the panel; a double-click on the head puts it back.
-      </p>
+    <div class="help-body hidden" id="activity-help" role="dialog" aria-label="About Activity" data-guide="activity#Running">
+      <p>See what the app and its agent are doing, and what they did.</p>
+      <ul>
+        <li><b>Running</b> Jobs going on now. Stop ends one.</li>
+        <li><b>History</b> Every run by day. Press one to see what it did.</li>
+        <li><b>It failed</b> The row says why, with Try again where it can.</li>
+      </ul>
     </div>
     <!-- Three tabs, one panel (WORLD_CLASS_PLAN decision 70). The popup kind
          strip recipe, with a quiet number that is not there at none. The head,

@@ -64,6 +64,16 @@
     return [`made ${relativeTime(made)}`, `edited ${relativeTime(edited)}`];
   }
 
+  //: "Work · made 3 days ago", a note's category wearing its mark.
+  function citationPeekFacts(entry, source) {
+    const category = entry?.category;
+    const meta = document.createElement("span");
+    meta.className = "library-file-meta citation-peek-meta";
+    meta.textContent = [category, ...citationPeekWhen(entry)].filter(Boolean).join(" · ");
+    if (category && !source.what) paintCategoryDot(meta, category);
+    return meta;
+  }
+
   function openCitationPeek(link, source, { pinned }) {
     clearTimeout(citationPeekState.openTimer);
     clearTimeout(citationPeekState.closeTimer);
@@ -83,6 +93,7 @@
     const panel = document.createElement("div");
     panel.className = "help-popover citation-peek";
     panel.id = "citation-peek";
+    panel.dataset.noteId = source.noteId; // `noteIdOf` reads anything but a number as none
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", `Source ${source.number}`);
     const go = () => {
@@ -130,11 +141,7 @@
     preview.addEventListener("click", go);
     const foot = document.createElement("div");
     foot.className = "citation-peek-foot";
-    const meta = document.createElement("span");
-    meta.className = "library-file-meta citation-peek-meta";
-    const facts = [entry?.category, ...citationPeekWhen(entry)].filter(Boolean);
-    meta.textContent = facts.join(" · ");
-    foot.append(meta, smallButton(`ph:arrow-square-out Open ${source.what || "note"}`, source.what ? `Open this ${source.what}` : "Open this note in Notes", go));
+    foot.append(citationPeekFacts(entry, source), smallButton(`ph:arrow-square-out Open ${source.what || "note"}`, source.what ? `Open this ${source.what}` : "Open this note in Notes", go));
     panel.append(preview, foot);
     ensureModule("askCompose").then(() => {
       const verdictRow = citationVerdictRow(source, content);

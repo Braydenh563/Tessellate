@@ -150,7 +150,7 @@
       ...foldedRows(),
       {
         label: "ph:gear Manage readers in Settings", title: "Manage readers and models",
-        description: "Install, reinstall or remove Tesseract, and choose the reading models, in Settings", group: "manage",
+        description: "Install or remove a reader, add a reading language, and choose the reading models, in Settings", group: "manage",
         run: ocrOpenReaderSettings,
       },
     ];
@@ -440,7 +440,7 @@
     if (address) parts.push(`From [${label}](${address})`);
     if (single && picture && !ocrIsTextFile(image)) parts.push(`![${label}](${picture})`);
     for (const [page, texts] of pages) parts.push(...(single ? [] : [`## Page ${page + 1}`]), ...texts);
-    return { title, content: parts.join("\n\n") };
+    return { title, content: parts.join("\n\n"), from_file: picture };
   }
 
   async function keep(run) {
@@ -492,16 +492,16 @@
 
   //: The workspace stays open: the next page is usually wanted too, and the
   //: toast has the way to what was made.
-  const ocrSaveNote = once("note", () => keep(async ({ title, content }) => {
-    const created = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: `# ${title}\n\n${content}`, defer_filing: true }) });
+  const ocrSaveNote = once("note", () => keep(async ({ title, content, from_file }) => {
+    const created = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: `# ${title}\n\n${content}`, defer_filing: true, from_file }) });
     const open = () => (closeOcrWorkspace(), flashEntry(created.id));
     keptAs("note", pushEntryCreateUndo(created, "Saved a picture's text as a note"), open);
     refreshEntries([created.id]).catch(() => {});
     toastAction("Saved as a note.", "Open", open, { go: { open: "entry", id: created.id } });
   }));
 
-  const ocrSaveDocument = once("document", () => keep(async ({ title, content }) => {
-    const doc = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title, content: `# ${title}\n\n${content}\n` }) });
+  const ocrSaveDocument = once("document", () => keep(async ({ title, content, from_file }) => {
+    const doc = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title, content: `# ${title}\n\n${content}\n`, from_file }) });
     const open = () => {
       closeOcrWorkspace();
       switchTab("documents");
@@ -511,7 +511,8 @@
     toastAction("Saved as a document.", "Open", open, { go: { open: "doc", id: doc.id } });
   }));
 
-  const ocrAppendToNote = () => keep(({ content }) => appendSelectionToNote(content, {
+  const ocrAppendToNote = () => keep(({ content, from_file }) => appendSelectionToNote(content, {
+    from: from_file,
     jump: false, what: "the text", message: `Add the text of ${nameOf(ocrWorkspaceCurrent)} to which note?`,
   }));
 

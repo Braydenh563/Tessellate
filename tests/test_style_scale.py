@@ -440,6 +440,7 @@ FALLBACK_ALLOWED = {
     "--wb-map-edge-colour",
     "--pane-dock-h",  # set by ensurePaneTabs (settings-controls-panes.js) from measured heights; 0px is a pane with no dock or row
     "--pane-stick-h",  # same writer: dock plus jump row
+    "--grip-gap",  # set per grip by panelGripRoom (panel-movable.js) as minus the panel's own row gap; 0px is a panel with none
     "--desk-wave",  # set inline per frame by scripts/render_desk_frames.js only; the fallback is the idle wave
 }
 
@@ -1283,7 +1284,7 @@ IMPORTANT_ALLOWED = [
      "a motion switch has to beat every element's own animation and transition, whatever its specificity"),
     ("atlas pause", r"data-atlas-lite|data-atlas-hidden|atl-off|atl-calm|atl-lit|#nm-buddy\.nmb-away|#nm-buddy\.nm-buddy-dragging", 6,
      "the pause switches of the figure's loops (class and root flags) must beat the loops' own play-state and animation"),
-    ("print", r"printing-doc|printing-code|manual-print|^@media print", 9,
+    ("print", r"printing-pages|^@media print", 6,
      "print hides the app around the page and must beat every screen rule"),
     ("hidden utility", r"^\.hidden:where\(:not\(#settings-modal\)\)$|^\[hidden\]$", 2,
      "the utility that hides an element has to win over any display a component sets; closed Settings is skipped by content-visibility instead (L-general-1108)"),

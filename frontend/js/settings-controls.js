@@ -660,12 +660,7 @@
   wire("exports-refresh").addEventListener("click", renderExportsList);
 
   wire("open-exports-folder").addEventListener("click", async () => {
-    try {
-      const result = await apiJson("/files/open-exports-folder", { method: "POST" });
-      toast(`Opened ${result.path}`);
-    } catch (error) {
-      toast(error.message || voiceLine("failed", "open the exports folder"), true);
-    }
+    if (await ensureModule("notifications")) openNotifications.exportsFolder();
   });
 
   wire("pref-export-dir").addEventListener("blur", saveExportSaveDir);
@@ -795,6 +790,8 @@
 
   wire("pref-auto-read-image-text").addEventListener("change", (e) => setPreference("auto_read_image_text", e.target.checked));
   wire("pref-file-pasted-pictures").addEventListener("change", (e) => setPreference("file_pasted_pictures", e.target.checked));
+
+  wire("pref-category-icons").addEventListener("change", (e) => setPreference("category_icons_auto", e.target.checked).then(loadCategories));
 
   wire("pref-auto-tag").addEventListener("change", (e) =>
     setPreference("auto_tag_enabled", e.target.checked)

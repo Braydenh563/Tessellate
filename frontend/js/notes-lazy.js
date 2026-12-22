@@ -386,7 +386,7 @@ onSurface("notes", () => {
     // The toast says it landed and offers the trip to it; the status line is
     // not written here because this returns before the picker has been
     // answered, and a line saying it was added is a lie until it was.
-    appendSelectionToNote(text, { jump: false });
+    appendSelectionToNote(text, { jump: false, from: [draftFromNote, draftNoteId, ...draftSources.map((s) => s.id)] });
   });
   $("draft-add-source").addEventListener("click", async () => {
     if (draftSources.length >= DRAFT_MAX_SOURCES) {
@@ -403,6 +403,7 @@ onSurface("notes", () => {
     if ($("draft-text").value.trim()) pushDraftUndo();
     $("draft-text").value = entry.content || "";
     draftNoteId = entry.id;
+    if (entry.is_private) draftFromNote = entry.id;
     draftNoteLabel = clipText(entry.title || notePreviewText(entry.content) || "a note", 40);
     $("draft-kind").value = "continue";
     window.markDraftQuickstart?.("continue");

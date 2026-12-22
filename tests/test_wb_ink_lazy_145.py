@@ -33,7 +33,7 @@ def test_ink_is_its_own_bundle_and_not_in_boards():
     assert lazy["boardInk"][-3:] == INK and lazy["boardInk"][: len(lazy["boards"])] == lazy["boards"], "the board files first: its own call into them is then nothing to fetch"
     assert not set(INK) & set(lazy["boards"]), "a file in both bundles is fetched twice"
     entries = frontend_text("lazy-entries.js")
-    assert "perfect-freehand.min.js" in entries[entries.index("boardInk: [") :][:600] and "perfect-freehand" not in entries[entries.index("boards: ["):entries.index("boardInk: [")]
+    assert "perfect-freehand.min.js" in entries[entries.index("boardInk: [") :][:600] and "perfect-freehand" not in entries[entries.index("  boards: ["):].split("\n  ]", 1)[0]
 
 
 def _caps_helper():

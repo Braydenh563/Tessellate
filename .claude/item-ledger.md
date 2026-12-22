@@ -136,3 +136,4 @@ date | item | type | rung | rework | note
 2026-11-04 | 1641 running copies review fixes | review-fix | sonnet | 1 | 
 2026-11-04 | 1649 composer app requests | bugfix | sonnet | 1 | 
 2026-11-04 | overlay gaps: click-away, runner death, panel follows drop, first-open right click | feature | sonnet | 1 | 
+2026-12-22 | private notes' write side, reviewed twice | security | opus | 1 | 

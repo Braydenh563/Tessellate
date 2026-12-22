@@ -172,8 +172,8 @@
   transform: rotate(-90deg);
 }
 
-/* Shut only on the page being read: Split pairs its panes by line, and a print is the whole document. */
-body:not(.printing-doc) #doc-panes.reading > #doc-preview > .read-away {
+/* Shut only on the page being read: Split pairs its panes by line. */
+#doc-panes.reading > #doc-preview > .read-away {
   display: none;
 }
 

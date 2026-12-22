@@ -10,6 +10,7 @@ from pathlib import Path
 
 from tessellate.ai import help_chat
 from tests import _js_scope
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -169,12 +170,11 @@ def test_the_review_picker_is_an_overview_of_all_nine_not_a_dropdown():
 def test_the_help_popover_is_four_short_lines():
     """INBOX 718: "massive and takes up a lot of room". What each review finds
     and changes is in its own description, not the '?'."""
-    tidy = _read("tidy.js")
-    start = tidy.index("const TIDY_HELP = [")
-    block = tidy[start : tidy.index("];", start)]
-    lines = re.findall(r'^\s*"(.*)",$', block, re.M)
-    assert 1 <= len(lines) <= 4
-    assert all(len(line) <= 50 for line in lines), lines
+    card = _read("tidy.js").split('helpCard("tidy-help"', 1)[1].split("]);", 1)[0]
+    rows = re.findall(r'^\s*\["([^"]*)", "([^"]*)"', card, re.M)
+    assert 1 <= len(rows) <= 4
+    #: `tests/test_help_short.py` holds every card's words; this one stays the shortest kind.
+    assert all(len(text) <= 60 for _, text in rows), rows
 
 
 def test_a_help_popover_is_never_laid_over_its_own_trigger():
@@ -208,7 +208,7 @@ def test_a_suggestion_can_be_dismissed_for_good_from_its_row():
     assert 'dismiss.className = "ghost icon-only small tidy-dismiss"' in tidy
     assert "li.append(label, dismiss)" in tidy
     assert "/dismiss`" in tidy and '"undismiss"' in tidy and "offerUndo(" in tidy
-    assert "the cross hides a row" in tidy
+    assert "cross dismisses it for good" in guide("tidy")
     css = (ROOT / "frontend" / "css" / "tidy-lazy.css").read_text(encoding="utf-8")
     assert ".tidy-row-item" in css and ".tidy-dismiss" in css
 

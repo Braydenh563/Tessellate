@@ -123,7 +123,7 @@ def test_the_export_strips_what_only_works_inside_the_app() -> None:
     selectors = strip.group(1)
     for wanted in (".code-actions", "script", "i.ph"):
         assert wanted in selectors, f"{wanted} is no longer stripped from an export"
-    body = text[text.index("function docExportClean") :][:3000]
+    body = text[text.index("function docExportClean") :].split("async function exportDocumentSlides")[0]
     assert "docExportUnwrapControls" in body, (
         "a [[wikilink]] renders as a button here; removed with the other "
         "controls it takes its own words out of the sentence"
@@ -146,7 +146,7 @@ def test_the_menu_offers_it_where_the_other_exports_are() -> None:
     where = markup.index('id="doc-export-pdf"')
     assert 'id="doc-export-md"' in markup[where - 3000 : where]
     export = (INDEX_HTML.parent / "js" / "documents-export.js").read_text(encoding="utf-8")
-    assert '["html", "HTML"]' in export and 'setup.format === "html") return docExportHtmlRun(false, setup)' in export
+    assert '["pdf", "docx", "html", "md", "txt"]' in export and 'setup.format === "html" ? docExportHtmlRun(false, setup)' in export
 
 
 def test_a_graph_and_a_table_of_notes_export_as_figures_not_as_screen_controls() -> None:
@@ -184,6 +184,9 @@ def test_a_saved_board_and_calendar_carry_no_dead_controls() -> None:
     empty shells (a bare "Group by" label, empty .menu-wrap spans), and the month arrows were already gone with the other
     buttons, so the calendar's title stays as plain text for the month it was exported in."""
     docs = documents_text()
-    rest = docs[docs.index("docExportClean.rest = ") :][:3500]
+    rest = docs[docs.index("docExportClean.rest = ") :].split("async function exportDocumentSlides")[0]
+    #: What lives only while the app runs is one list, which paper drops too.
+    assert "querySelectorAll(DOC_EXPORT_LIVE)" in rest
+    rest += docs.split("const DOC_EXPORT_LIVE = ")[1].split(";")[0]
     for gone in (".db-choose", ".db-views", ".db-body .menu-wrap", 'removeAttribute("draggable")'):
         assert gone in rest, gone

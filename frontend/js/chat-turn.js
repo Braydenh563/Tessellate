@@ -696,7 +696,8 @@
     //: `given`: a composed answer's own next questions, already in hand.
     let picks = given || [];
     //: Asks the turn brought (a call's, a persona's hello) stand: no model call to replace them (the owner 2026-12-13).
-    const brought = bubble.dataset.followups && bubble.dataset.followups !== "[]";
+    //: "As typed: ..." is the way back from a slip, not a next question (L-chat-3247).
+    const brought = JSON.parse(bubble.dataset.followups || "[]").some((pick) => !pick.startsWith("As typed: "));
     if (!given && !brought) {
       try {
         picks = await apiJson("/chat/followups", {
@@ -1020,6 +1021,7 @@
         sendChatMessage(`${spec.skill}: step ${index + 1}`, {
           skill: spec.skill,
           skillInputs: spec.skillInputs || {},
+          skillCleanSig: spec.cleanSig,
           skillOnlyStep: index,
           skillStepText: text.trim(),
           skipPlanMode: true,
@@ -1038,6 +1040,7 @@
             sendChatMessage(`${spec.skill}: from step ${stoppedAtStep + 1}`, {
               skill: spec.skill,
               skillInputs: spec.skillInputs || {},
+              skillCleanSig: spec.cleanSig,
               skillFromStep: stoppedAtStep,
               skipPlanMode: true,
             }),
@@ -1072,6 +1075,7 @@
             sendChatMessage(`${spec.skill}: from step ${stoppedAtStep + 1}`, {
               skill: spec.skill,
               skillInputs: spec.skillInputs || {},
+              skillCleanSig: spec.cleanSig,
               skillFromStep: stoppedAtStep,
               skillManual: true,
               skillManualNote: note,
@@ -1089,6 +1093,7 @@
             sendChatMessage(`${spec.skill}: from step ${stoppedAtStep + 1}`, {
               skill: spec.skill,
               skillInputs: spec.skillInputs || {},
+              skillCleanSig: spec.cleanSig,
               skillFromStep: stoppedAtStep,
               skipPlanMode: true,
             }),

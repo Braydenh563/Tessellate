@@ -54,7 +54,7 @@ def extract_private_in_background(
 
 
 def extract_private_and_store(upload_id: int, image_path: Path) -> None:
-    """Tesseract (or RapidOCR) on a plain copy of a sealed picture, as the
+    """The local reader on a plain copy of a sealed picture, as the
     session that filed it. The text is written through the ORM (so the
     sealing hook encrypts it) only after the door is checked again; a lock
     mid-run keeps nothing and `for_background` removes the plain copy."""
@@ -68,15 +68,15 @@ def extract_private_and_store(upload_id: int, image_path: Path) -> None:
     try:
         with deps.get_db().session() as session:
             row = session.get(MediaUpload, upload_id)
-            if row is None or row.workspace_id != space or row.ocr_text:
+            if row is None or row.workspace_id != space or row.ocr_text is not None:
                 return
         with sealed_files.for_background(image_path, token) as (copy, check):
             text = ocr.extract_text(copy)
-            if not text:
+            if text is None:
                 return
             with deps.get_db().session() as session:
                 row = session.get(MediaUpload, upload_id)
-                if row is not None and not row.ocr_text:
+                if row is not None and row.ocr_text is None:
                     row.ocr_text = text
                     check()  # immediately before the commit, after the refresh
                     session.commit()

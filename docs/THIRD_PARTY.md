@@ -87,6 +87,22 @@ models on an Install press or a yes.
 | Protocol Buffers | the `protobuf` package | 7.36.2 | BSD-3-Clause | https://github.com/protocolbuffers/protobuf | ONNX Runtime |
 | tqdm | the `tqdm` package | 4.70.1 | MPL-2.0 and MIT | https://github.com/tqdm/tqdm | fastembed's progress |
 
+The Windows app also carries the reader of text in pictures (`core/ocr_rapid.py`),
+from `requirements/extras/rapidocr.txt`. OpenCV's video decoder (FFmpeg) and the
+models inside the `rapidocr` package are left out of the build: nothing here uses
+them. The Linux app and a copy run from source fetch the same on an Install press.
+
+| Library | Files | Version | Licence | Source | Used by |
+| --- | --- | --- | --- | --- | --- |
+| PP-OCRv6 tiny, finds text | `bundled-models/ocr-lines/` (`extras/rapidocr/` when downloaded) | v6, commit 2ba1506 of PaddlePaddle/PP-OCRv6_tiny_det_onnx | Apache-2.0 (`Apache-2.0.txt`) | https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx | Finds the lines of text in a picture |
+| PP-OCRv6 tiny, reads text | `bundled-models/ocr-text/` (`extras/rapidocr/` when downloaded) | v6, commit 2612ab3 of PaddlePaddle/PP-OCRv6_tiny_rec_onnx | Apache-2.0 (`Apache-2.0.txt`) | https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_rec_onnx | Reads each line |
+| RapidOCR | the `rapidocr` package | 3.10.0 | Apache-2.0 | https://github.com/RapidAI/RapidOCR | Runs both models through ONNX Runtime |
+| OpenCV | the `opencv-python-headless` package | 5.1.0.95 | Apache-2.0, with the third-party texts in `cv2/LICENSE-3RD-PARTY.txt` | https://github.com/opencv/opencv-python | RapidOCR |
+| Shapely, with GEOS | the `shapely` package | 2.2.0 | BSD-3-Clause; GEOS is LGPL-2.1, a separate library in `shapely.libs` | https://github.com/shapely/shapely | RapidOCR |
+| pyclipper | the `pyclipper` package | 1.4.0 | MIT | https://github.com/fonttools/pyclipper | RapidOCR |
+| OmegaConf | the `omegaconf` package | 2.4.0 | BSD-3-Clause | https://github.com/omry/omegaconf | RapidOCR's settings |
+| colorlog, six | the `colorlog` and `six` packages | 6.12.0, 1.17.0 | MIT | https://github.com/borntyping/python-colorlog, https://github.com/benjaminp/six | RapidOCR |
+
 ## Optional downloads (Settings, Packages)
 
 Never in the repository: each is fetched on an Install press from the pinned
@@ -138,17 +154,22 @@ labels engine `sherpa-onnx` (Apache-2.0, on ONNX Runtime, MIT), read by
   under the project's licence. Its original vocabulary is kept in
   `tests/fixtures/taxonomy/original_taxonomy.json`, and its tests in
   `tests/test_taxonomy_pack.py` (WORLD_CLASS_PLAN 23, decision 1).
-- `ai/data/common_misspellings.json`: 3892 misspelling pairs from Wikipedia's
+- `ai/data/common_misspellings.json`: 3889 misspelling pairs from Wikipedia's
   "Lists of common misspellings/For machines", by the Wikipedia contributors,
   CC BY-SA 4.0. Confirmed 2026-11-21 (L-general-25): 3892 of the 3974 pairs
   added on 2026-10-10 match that page exactly; the other 82 (slang, keyboard
   slips) stay in `ai/question_noise.py`. Changes: lower-cased, one correction
-  per misspelling, real words and keys with a space left out. CC BY-SA 4.0 is
+  per misspelling, real words, keys with a space and three rare readings left out. CC BY-SA 4.0 is
   one-way compatible with GPLv3 (Creative Commons' compatibility list), which
   AGPLv3 section 13 lets this project combine with; the file keeps its own
   source and licence so it can be replaced alone.
   https://en.wikipedia.org/wiki/Wikipedia:Lists_of_common_misspellings
   https://creativecommons.org/licenses/by-sa/4.0/
+- `data/word_pairs.json`: which words are written side by side and how often,
+  counted by `scripts/build_word_pairs.py` over the English sentences of
+  Tatoeba (https://tatoeba.org, by its contributors, CC BY 2.0) and this app's
+  own help. Changes: counts only, no sentence is kept; pairs met fewer than 20
+  times are left out. https://creativecommons.org/licenses/by/2.0/
 
 ## Elsewhere in the repository
 

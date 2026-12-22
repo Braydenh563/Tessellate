@@ -1,7 +1,7 @@
 """INBOX 475: "there isnt much vertical spacing or gap between the popup agent
 title and avatar and the input text box".
 
-Two causes, measured at 1440x900 (scratchpad/ui-sweeps/palettegap.js): the
+Two causes, measured at 1440x900 (a one-off sweep, now part of scratchpad/ui-sweeps/gaps.js): the
 head had no bottom padding (the Find anything head, the other palette, has
 `--space-4`), and it was a flex item of the card's height-capped column with
 the default `flex-shrink: 1`, so the starters squeezed it and its 28px avatar

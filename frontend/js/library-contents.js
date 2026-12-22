@@ -572,7 +572,7 @@ function contentsTreeItem(el, level) {
 //: its date into the next column's gap. The mark is the note's picture when
 //: it has one (reported: "the contents tab doesnt render images"), and the
 //: kind's glyph otherwise, so every title starts at one edge.
-function contentsRowBody(link, mark, title, facts) {
+function contentsRowBody(link, mark, title, facts, category = "") {
   link.classList.add("contents-row");
   const body = document.createElement("div");
   body.className = "contents-row-body";
@@ -581,7 +581,11 @@ function contentsRowBody(link, mark, title, facts) {
   text.textContent = title;
   text.title = title;
   body.appendChild(text);
-  if (facts.some(Boolean)) body.appendChild(metaLine(facts, "contents-meta"));
+  if (facts.some(Boolean)) {
+    const line = metaLine(facts, "contents-meta");
+    if (category) paintCategoryDot(line, category);
+    body.appendChild(line);
+  }
   link.append(mark, body);
 }
 
@@ -638,7 +642,7 @@ function contentsNoteRow(entry) {
   //: (the name its `[[wiki links]]` use). Otherwise a note with a heading is
   //: named by it, one without by its opening words.
   const fileName = contentsMode === "folder" ? contentsNotePath(entry).split("/").pop() : "";
-  contentsRowBody(link, contentsNoteMark(entry), fileName || contentsNoteName(entry), contentsNoteFacts(entry));
+  contentsRowBody(link, contentsNoteMark(entry), fileName || contentsNoteName(entry), contentsNoteFacts(entry), contentsMode === "category" ? "" : entry.category);
   link.addEventListener("click", (e) => {
     e.preventDefault();
     flashEntry(entry.id);
@@ -725,11 +729,7 @@ function contentsDocRow(doc, heads, shallowest, forceOpen) {
 function contentsGroupMark(key) {
   if (key === CONTENTS_DOCS_KEY) return contentsGlyph("ph-files");
   if (contentsMode === "category") {
-    const dot = document.createElement("span");
-    dot.className = "contents-dot";
-    dot.setAttribute("aria-hidden", "true");
-    paintCategoryDot(dot, key);
-    return dot;
+    return categoryMark(key);
   }
   return contentsGlyph(
     contentsMode === "tag" ? "ph-hash" : contentsMode === "date" ? "ph-calendar-blank" : contentsMode === "type" ? "ph-shapes" : "ph-folder"

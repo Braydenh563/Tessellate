@@ -84,23 +84,15 @@ function renderGraphPopupHeader(entry, node) {
   titleEl.title = titleEl.textContent;
   $("graph-popup")?.setAttribute("aria-label", `Note: ${titleEl.textContent}`);
 
-  const confidence = $("graph-popup-confidence");
-  //: `> 0`, not `typeof === "number"`: a note the AI never filed carries 0,
-  //: and "0%" beside a title reads as a verdict on the note rather than as
-  //: "there is no figure here". The old chip had the same bug and said
-  //: "0% confident" out loud.
-  //: And not on a note the person filed: that is theirs, with no percentage.
-  const hasConfidence = typeof entry.ai_confidence === "number" && entry.ai_confidence > 0 && !entry.user_filed;
-  confidence.classList.toggle("hidden", !hasConfidence);
-  if (hasConfidence) {
-    confidence.textContent = `${entry.ai_confidence}% sure`;
-    confidence.title = `Atlas's estimate: ${entry.ai_confidence}%`;
-  }
+  //: The card's one rule (L-general-3201): a sure filing says nothing, an unsure one asks here too.
+  const check = $("graph-popup-check");
+  check.classList.toggle("hidden", !entry.filing_check);
+  check.onclick = () => openFilingCheckMenu(check, entry, async () => renderGraphPopupHeader(await apiJson(`/entries/${entry.id}`), node));
 
   const category = $("graph-popup-category");
   const name = entry.category || node.category || "";
   category.classList.toggle("hidden", !name);
-  if (name) setLabel(category, `ph:folders ${name}`);
+  if (name) paintCategoryDot(Object.assign(category, { textContent: name }), name);
 }
 
 //: INBOX 1471: the same note's second click closes its panel (a click on
@@ -112,7 +104,7 @@ function graphPopupShows(node) {
 async function openGraphPopup(event, node) {
   event.stopPropagation();
   if (graphPopupId !== node.id && !(await graphPopupMayLeave())) return;
-  graphPopupId = node.id;
+  graphPopupId = $("graph-popup").dataset.noteId = node.id;
   graphLate.popupDragged = false;
   //: The open note wears the focus ring (graph-canvas.js `openId`).
   if (typeof gcTab !== "undefined" && gcTab.canvas) gcRequestDraw(gcTab);
@@ -127,7 +119,7 @@ async function openGraphPopup(event, node) {
   mapTitle.textContent = node.preview || node.category || "Note";
   mapTitle.title = mapTitle.textContent;
   popup.setAttribute("aria-label", `Note: ${mapTitle.textContent}`);
-  $("graph-popup-confidence").classList.add("hidden");
+  $("graph-popup-check").classList.add("hidden");
   $("graph-popup-category").classList.add("hidden");
   $("graph-popup-info").textContent = "";
   $("graph-popup-content").value = "";
@@ -707,9 +699,11 @@ function watchGraphPopupSize(popup, place, read) {
 //: following in x only. An undragged popup is held to 60% of the room (never
 //: under 280px; the body scrolls inside it and the dock stays pinned); one the
 //: head has moved stays where put and keeps the whole room.
-function graphPopupCap(room, dragged) {
+//: `whole`: the height that shows it all. A short note's card is not cut a line from its end when four fifths
+//: of the room holds it (owner, 2026-12-22: the last row was sliced by the dock, 15px short at 1000x513).
+function graphPopupCap(room, dragged, whole = 0) {
   const full = Math.max(120, room - 16);
-  return dragged ? full : Math.min(full, Math.max(280, Math.round(room * 0.6)));
+  return dragged ? full : Math.min(full, Math.max(280, Math.round(room * 0.6), whole <= room * 0.8 ? whole : 0));
 }
 
 //: The selection dock's ⋯ (`kebabMenu`): rows that act on the selected notes

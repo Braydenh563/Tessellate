@@ -81,8 +81,13 @@
             <div class="dock-actions">
               <button id="library-refresh" class="ghost small icon-only" type="button"
                 title="Reload the list" aria-label="Reload the list"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-              <div class="help-body hidden" id="library-help" role="dialog" aria-label="About the library">
-                <p>Everything you have made, in one list: notes, documents, chats, images and files. The chips below narrow it to one kind, Filter can match by meaning or include the bin, and ticking a card lets you act on several at once. The Highlights chip lists every passage you marked in a note, with the note it is in. The Activity chip is the log of what you and Atlas did, and it can be exported as a spreadsheet.</p>
+              <div class="help-body hidden" id="library-help" role="dialog" aria-label="About the library" data-guide="library#Chips and search">
+                <p>Everything you have made, in one list.</p>
+                <ul>
+                  <li><b>One kind</b> Press a chip to see only notes, documents, chats or files.</li>
+                  <li><b>Several at once</b> Tick cards, then choose what to do with them.</li>
+                  <li><b>What happened</b> The Activity chip lists what you and Atlas did.</li>
+                </ul>
               </div>
               <details class="doc-dock-menu dock-menu dock-more" id="library-more-menu">
                 <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
@@ -228,11 +233,14 @@
           <div class="dock-actions">
             <button id="library-docs-refresh" class="ghost small icon-only" type="button" data-fold-narrow
               title="Reload the list" aria-label="Reload the list"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-            <div class="help-body hidden" id="library-docs-help" role="dialog" aria-label="About documents">
-              <p>A document is a longer piece of writing with its own editor, outline and history. Rows and Cards, beside Sort, set how the list looks: a row shows the title, the opening words, the length and when it changed; a card shows the opening lines on a page, or the first picture as its cover. Open one to keep writing. Import a file, in the more menu, turns a Word file, PDF, spreadsheet, Markdown or code file into a document. The property menu narrows the list by a front matter value; the more menu sets how many show per page.</p>
-              <p>Today, beside New document, opens the document named for today, or starts it from the Daily template. New diagram is in the more menu.</p>
-              <p>A document can sit under another: its ⋯ menu has New sub-page and Move under, and the arrow before a parent shows or hides the pages under it. Deleting a parent takes its sub-pages to the bin with it.</p>
-              <p>Drag a card, or press Alt+Up or Alt+Down on it, to put this list in your own order. Ctrl+C copies a card. The Tray in the status bar holds cards while you change page.</p>
+            <div class="help-body hidden" id="library-docs-help" role="dialog" aria-label="About documents" data-guide="library-controls#Sub-tabs and sorting">
+              <p>Documents are for longer writing, with an editor, an outline and history.</p>
+              <ul>
+                <li><b>Today</b> Opens the document for today, or starts it.</li>
+                <li><b>Bring one in</b> More menu, Import a file: Word, PDF, Markdown and more.</li>
+                <li><b>Sub-pages</b> New sub-page, in a document's menu, puts one under it.</li>
+                <li><b>Your order</b> Drag a card to where you want it.</li>
+              </ul>
             </div>
             <details class="doc-dock-menu dock-menu dock-more" id="library-docs-more-menu">
               <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
@@ -316,7 +324,7 @@
               <h2>Skills</h2>
               <button type="button" id="skills-help" data-help-for="skills-intro" class="icon-only ghost small graph-help-toggle"
                 aria-expanded="false" aria-controls="skills-intro"
-                title="Manage the capabilities of your AI agent. Enable, configure, and review execution logs."
+                title="What Atlas can do for you, and what it did"
                 aria-label="What is this?">
                 <i class="ph ph-question" aria-hidden="true"></i>
               </button>
@@ -357,9 +365,9 @@
                 title="Write a new skill"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New skill</button>
             </div>
           </div>
-          <div class="help-body hidden" id="skills-intro" role="dialog" aria-label="What is this?">
-<p>Manage the capabilities of your AI agent. Enable, configure, and review execution logs.</p>
-</div>
+          <div class="help-body hidden" id="skills-intro" role="dialog" aria-label="What is this?" data-guide="library-skills">
+            <p>Skills are saved requests that Atlas runs when you press them.</p>
+          </div>
           <!-- Not `skills-grid`: this holds the background-workers card, the
   search box and the grid *itself*, and having the outer box be a
   grid too made those three into three columns, a narrow card, an
@@ -409,7 +417,7 @@
             <h2>Boards &amp; maps</h2>
             <button type="button" id="wb-boards-help" data-help-for="wb-boards-intro" class="icon-only ghost small graph-help-toggle"
               aria-expanded="false" aria-controls="wb-boards-intro"
-              title="Every board and mind map you have made. Pick one to open it, or start a new whiteboard or mind map from New."
+              title="Your boards and mind maps"
               aria-label="What is this?">
               <i class="ph ph-question" aria-hidden="true"></i>
             </button>
@@ -489,10 +497,14 @@
             </div>
           </div>
         </div>
-        <div class="help-body hidden" id="wb-boards-intro" role="dialog" aria-label="What is this?">
-<p>Every board and mind map you have made. They are the same kind of thing, so a map you build here can be drawn on, and a board can be branched with Tab. Pick one to open it, or start a whiteboard or a map from <strong>New</strong> above.</p>
-<p>Drag a card, or press Alt+Up or Alt+Down on it, to put this list in your own order. Ctrl+C copies a card. The Tray in the status bar holds cards while you change page.</p>
-</div>
+        <div class="help-body hidden" id="wb-boards-intro" role="dialog" aria-label="What is this?" data-guide="what-is-board#The board list">
+          <p>Every board and mind map you have made.</p>
+          <ul>
+            <li><b>New</b> Starts a whiteboard or a mind map.</li>
+            <li><b>Not sure which</b> They do the same things, so you can draw on both.</li>
+            <li><b>Your order</b> Drag a card to where you want it.</li>
+          </ul>
+        </div>
         <!-- Maps / Boards / All (MINDMAP_PLAN.md §5 item 10, the user's own
   stated preference: maps live in Boards & maps behind a filter
   chip, not in a sub-tab of their own). `.library-filters` and
@@ -1096,11 +1108,14 @@
         </button>
         </div>
         <div class="help-body hidden" id="wb-map-places-help" role="dialog"
-          aria-label="Where the map's controls live">
-          <p>Every action has one place. Click a topic and its ring says what you can do to it from here: add a topic under it, add one beside it, fold it, delete it, connect it to another, and More for the rest.</p>
-          <p>The strip under the bar is how the topic and its line look: bold, core idea, size, colour, icon, shape and the line's own weight. A topic's colour is also a menu away: right-click it, More, Topic colour (Branch colour past the first trunk). Right-click a line for what only a line has: reverse it, label it, cut it. Double-click a line to label it, and its grip to straighten it. More, Branch draws a boundary round a branch or summarises a topic (select several side by side to summarise them together); More, Topic, Comment… starts a thread on it. More, Look copies a topic's style, pastes it, or gives it to every topic at its level; View, How this map looks sets the hierarchy and each level, and saves a look to apply to another map. Present, in the top bar, shows the map one branch at a time; Esc ends it.</p>
-          <p>The canvas itself: double-click it for a new trunk, right-click it for the map's own menu. Escape takes back a drag you have not let go of yet; Ctrl+0 or Shift+1 fits the whole map and Ctrl+1 shows it at 100%. The canvas's own background colour is in View, in the top bar, and PNG or SVG export keeps whatever it is set to.</p>
-          <p>This rail is the map itself: a new trunk, focus on one branch, the layout and a tidy. Every ring slot is also a key, so Tab adds a topic under the selected one, Enter one beside it, C folds, Delete removes, Shift and C connects, and Shift and F10 opens the topic's own menu.</p>
+          aria-label="Where the map's controls live" data-guide="mind-map-ring">
+          <p>A mind map grows from one idea into branches.</p>
+          <ul>
+            <li><b>Add a branch</b> Select a topic and press Tab.</li>
+            <li><b>Add beside it</b> Press Enter for another at the same level.</li>
+            <li><b>Change it</b> Press a topic for the buttons round it, or right-click.</li>
+            <li><b>See it all</b> Press Ctrl and 0.</li>
+          </ul>
         </div>
       </div>
       <!-- **Layout, moved out of the top bar** (MINDMAP_PLAN §12.1 item 1, INBOX 183: "the mindmap top bar controls breach the topbar
@@ -2014,8 +2029,12 @@
           </div>
           <span id="wb-lib-status" class="visually-hidden" role="status" aria-live="polite"></span>
           <div id="wb-lib-list" class="wb-lib-list" role="group" aria-label="Library" aria-describedby="wb-lib-keys"></div>
-          <div class="help-body hidden" id="wb-lib-keys" role="dialog" aria-label="How the library works">
-            <p>Click or Enter places it, drag to put it anywhere, Shift+Enter joins it to the selection.</p>
+          <div class="help-body hidden" id="wb-lib-keys" role="dialog" aria-label="How the library works" data-guide="board-library#The Library">
+            <p>Shapes, icons and pictures to put on the board.</p>
+            <ul>
+              <li><b>Add one</b> Press it, or drag it to the spot you want.</li>
+              <li><b>Join it</b> Shift and Enter connects it to what you selected.</li>
+            </ul>
           </div>
           <input type="file" id="wb-lib-import" accept=".json,.xml,application/json,text/xml" class="hidden" aria-hidden="true" tabindex="-1" aria-label="Choose a library file" title="Choose a library file">
         </section>
@@ -2029,14 +2048,22 @@
             <button type="button" id="wb-layers-clear" class="ghost small" title="Select nothing on the board" disabled>Clear</button>
           </div>
           <ul id="wb-layers-tree" class="wb-layers-tree" role="tree" aria-label="Layers"></ul>
-          <div class="help-body hidden" id="wb-layers-keys" role="dialog" aria-label="How layers work">
-            <p>Top is in front; a frame lists what it holds. Drag a row, or press Alt+Up and Alt+Down, to restack it. Tinted rows are selected on the board. A named layer hides, shows and locks what is on it together; press its name to draw on it.</p>
+          <div class="help-body hidden" id="wb-layers-keys" role="dialog" aria-label="How layers work" data-guide="board-current-layer#Order layers">
+            <p>Everything on the board, with what is in front at the top.</p>
+            <ul>
+              <li><b>Bring forward</b> Drag a row up.</li>
+              <li><b>Hide or lock</b> Put things in a named layer, then use its buttons.</li>
+            </ul>
           </div>
         </section>
         <section class="wb-side-section" data-side-panel="pages" aria-label="Pages" hidden>
           <ol id="wb-pages-list" class="wb-pages-list" role="tree" aria-label="Pages, in presentation order" aria-describedby="wb-pages-keys"></ol>
-          <div class="help-body hidden" id="wb-pages-keys" role="dialog" aria-label="How pages work">
-            <p>Each frame is a page. Drag, or Alt+Up and Alt+Down, to reorder. P presents, F2 renames, and the More button has the rest.</p>
+          <div class="help-body hidden" id="wb-pages-keys" role="dialog" aria-label="How pages work" data-guide="board-library#Tabs">
+            <p>Each frame on the board is a page you can present.</p>
+            <ul>
+              <li><b>Change the order</b> Drag a page up or down.</li>
+              <li><b>Show them</b> Press P to present.</li>
+            </ul>
           </div>
         </section>
         <!-- **This map** (INBOX 596): a map's own tab, in the place of the
@@ -2051,8 +2078,11 @@
             <button type="button" class="ghost small" id="wb-side-map-tidy"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> Lay the map out again</button>
           </div>
           <div id="wb-side-map-facts"></div>
-          <div class="help-body hidden" id="wb-side-map-help" role="dialog" aria-label="Where are the templates?">
-            <p>Templates are under the arrow beside New in the board list (From a template), and on a map that is still empty.</p>
+          <div class="help-body hidden" id="wb-side-map-help" role="dialog" aria-label="Where are the templates?" data-guide="board-templates#Start from one">
+            <p>Ready-made maps to start from.</p>
+            <ul>
+              <li><b>Where</b> In the board list, press the arrow beside New.</li>
+            </ul>
           </div>
         </section>
         <section class="wb-side-section" data-side-panel="outline" aria-label="Outline" hidden>
@@ -2082,149 +2112,14 @@
       </div>
       <div id="wb-format-body" class="wb-format-body" role="tabpanel" aria-labelledby="wb-format-tab-style">
         <p id="wb-format-empty" class="muted empty-line">Select something on the board to format it.</p>
-        <div class="help-body hidden" id="wb-fmt-help" role="dialog" aria-label="What these settings do">
-          <section data-fmt-help="boardstyle" id="wb-fmt-help-boardstyle">
-            <h4>Board style</h4>
-            <p><b>Board style</b>: one press writes a colour scheme across every shape, line, sticky and text box on the board, in one Undo step. Shapes without a fill stay unfilled.</p>
-            <p><b>Shadow</b>: new shapes and text boxes on this board start with a shadow.</p>
-          </section>
-          <section data-fmt-help="boardopts" id="wb-fmt-help-boardopts">
-            <h4>Grid</h4>
-            <p>These belong to this board, not to this device.</p>
-            <p><b>Size, Colour</b>: the space between grid lines, in pixels, and their colour. Snap to grid, Shift and the arrow keys use the same grid.</p>
-            <p><b>Guides</b>: the lines that show and pull a shape into line while you drag.</p>
-            <p><b>Units</b>: what the rulers (View, Rulers) and the position and size fields show.</p>
-          </section>
-          <section data-fmt-help="boardpage" id="wb-fmt-help-boardpage">
-            <h4>Page</h4>
-            <p><b>Page view</b>: shows the page frames on the board.</p>
-            <p><b>Paper, Direction</b>: the page the frames draw and a PDF export starts from. <b>Size</b>, for a custom paper, is in millimetres.</p>
-          </section>
-          <section data-fmt-help="fill" id="wb-fmt-help-fill">
-            <h4>Fill</h4>
-            <p><b>Colour</b>: the colour inside a shape or box; the switch turns it on or off.</p>
-            <p><b>Opacity</b>: how solid the fill is, 0 clear to 100 solid; the line keeps its own. Drag, type a number, or pick one from the arrow beside it.</p>
-            <p><b>Style</b>: solid, or hatching, dots or dashes in the fill's colour.</p>
-            <p><b>Gradient</b>: the colour the fill fades to, and which way it fades.</p>
-            <p><b>Picture</b>: a picture from your computer fills the shape, cut to its outline; the fill colour is hidden while it is there, and the x removes it.</p>
-          </section>
-          <section data-fmt-help="line" id="wb-fmt-help-line">
-            <h4>Line and border</h4>
-            <p><b>Colour</b>: the colour of a line, or of the edge of a shape, a box or a picture.</p>
-            <p><b>Width</b>: how thick it is, in pixels; an empty picture border is none.</p>
-            <p><b>Pattern</b>: solid, dashed or dotted.</p>
-            <p><b>Opacity</b>: how solid the line is; the fill keeps its own.</p>
-            <p><b>Corners</b>: sharp, rounded, or one smooth curve through the points. <b>Radius</b> says how round, in pixels.</p>
-            <p><b>Corner radii</b>: each corner's own rounding in pixels; all empty is the default.</p>
-            <p><b>Dashes</b>: your own dash and gap lengths, such as 8 4.</p>
-            <p><b>Flow</b>: dashes that move along the line, to show a direction.</p>
-          </section>
-          <section data-fmt-help="connector" id="wb-fmt-help-connector">
-            <h4>Connector</h4>
-            <p><b>Path</b>: the way the connector runs (curved, straight, elbow, entity relation or isometric). The last two run from end to end and take no bends.</p>
-            <p><b>Shape</b>: draw it as a line, a double line, a block, flex or tapered arrow, a pipe or a wire; an arrow's head is at the end, or at any end that has a mark.</p>
-            <p><b>Loop side</b>: the side a loop (Arrange, Loop on the shape) leaves its shape by.</p>
-            <p><b>Start, End</b>: the mark at each end of the line, and its size.</p>
-            <p><b>Jumps</b>: a hop where this line crosses one under it; <b>Jump size</b> is its width.</p>
-            <p><b>Gaps</b>: stop this far short of the shape at the start and the end.</p>
-            <p><b>Bend points</b>: the line's bends as x, y pairs; empty clears them.</p>
-            <p><b>Arrow body, Arrow head</b>: how thick a block or flex arrow is, and how wide its head; empty follows the line's width.</p>
-            <p><b>End on a connector</b>: drop an end on another connector's line to attach it there; it moves with that line, and floats free where it was if that line is deleted.</p>
-          </section>
-          <section data-fmt-help="picture" id="wb-fmt-help-picture">
-            <h4>Picture</h4>
-            <p><b>Crop</b>: cuts a picture to a shape; a square cropped to an ellipse is a circle. The button beside it crops on the picture: drag the handles of a box over it, or nudge a handle with the arrow keys; Escape ends it.</p>
-            <p><b>Trim edges</b>: the same cut as numbers, in percent from the top, right, bottom and left; the shape above fits inside what is left, Undo puts it back and an export matches.</p>
-            <p><b>Edit</b>: turns a quarter, flips and greyscale; the last button clears them. The file is untouched.</p>
-            <p><b>Brightness, Contrast</b>: in percent; 100 or empty is as shot.</p>
-            <p><b>File</b>: swaps in another picture; the place, size, crop and style stay, and Undo brings the old one back.</p>
-            <p><b>Alt text</b>: the words a screen reader says in place of the picture. A dropped file starts with its file name; empty reads the picture's name in Layers, else Picture.</p>
-            <p><b>SVG pictures</b>: an SVG you drop is cleaned first (scripts, outside links and embedded web content come out) so it stays sharp and can only be a picture. If a file had any, you can keep the original, which is still shown only as a picture. One that cannot be cleaned is placed as a PNG.</p>
-            <p><b>Library</b>: a picture on a board stays on the board, unlisted and unread; this files it in the Library, where it is searched and captioned.</p>
-            <p><b>Captions</b>: draws a saved picture's caption under it, on every board and under the pictures in a note's popup in the Graph and its timeline view (the popup's menu has the same switch).</p>
-          </section>
-          <section data-fmt-help="table" id="wb-fmt-help-table">
-            <h4>Table</h4>
-            <p><b>Header row</b>: the first row in bold on a tint.</p>
-            <p><b>Striped rows</b>: a tint on every other row.</p>
-          </section>
-          <section data-fmt-help="box" id="wb-fmt-help-box">
-            <h4>Box and frame</h4>
-            <p><b>Padding</b>: space between the box's edge and its words, or a frame's edge and what it holds when fitted, in pixels.</p>
-            <p><b>Collapsed</b>: folds a frame to its title bar and hides what it holds.</p>
-            <p><b>Stack</b>: marks a frame as a lane. What it holds stays in one column, 16 pixels apart (or its Padding), top to bottom as they sit now; add, move or resize something inside and the column closes up, and the frame grows to hold it. The change and the stacking are one Undo step.</p>
-          </section>
-          <section data-fmt-help="effects" id="wb-fmt-help-effects">
-            <h4>Effects</h4>
-            <p><b>Opacity</b>: how see-through the whole item is.</p>
-            <p><b>Shadow, Offset</b>: a soft shadow under it, how far it sits across (X) and down (Y), and its blur, in pixels.</p>
-            <p><b>Folded corner</b>: a sticky note's bottom corner drawn turned over.</p>
-            <p><b>Glass</b>: a glossy sheen over the top half of a shape, on top of its fill and line; it never takes a click.</p>
-            <p><b>Hand-drawn</b>: rough lines, as if sketched; the View menu sets it for the whole board.</p>
-          </section>
-          <section data-fmt-help="style" id="wb-fmt-help-style">
-            <h4>Style</h4>
-            <p><b>Look</b>: copy this item's look (Ctrl+Alt+C), paste it on another (Ctrl+Alt+V), or save it to the library; Ctrl+Alt+D makes it the default style for new shapes, connectors, text boxes, pen and highlighter strokes on this board.</p>
-          </section>
-          <section data-fmt-help="font" id="wb-fmt-help-font">
-            <h4>Font</h4>
-            <p><b>Font</b>: the face the text is set in.</p>
-            <p><b>Size</b>: the text size, in pixels.</p>
-            <p><b>Colour</b>: the colour of the words.</p>
-            <p><b>Opacity</b>: how solid the words are; the box keeps its own.</p>
-            <p><b>Style</b>: bold, italic, underline or strikethrough, for the whole text.</p>
-          </section>
-          <section data-fmt-help="paragraph" id="wb-fmt-help-paragraph">
-            <h4>Paragraph</h4>
-            <p><b>Align, Vertical</b>: where the words sit across and down the box.</p>
-            <p><b>Line spacing</b>: the gap between lines, as a multiple of the text size; empty is automatic.</p>
-            <p><b>Fit</b>: shrinks the text until it fits the shape.</p>
-            <p><b>Letter spacing</b>: space added between letters, in pixels.</p>
-            <p><b>Direction</b>: left to right, right to left, or set vertically.</p>
-            <p><b>Text shadow</b>: a soft shadow under the words only; the box keeps its own Shadow.</p>
-          </section>
-          <section data-fmt-help="shapelabel" id="wb-fmt-help-shapelabel">
-            <h4>Label</h4>
-            <p><b>Background, Outline</b>: a box behind the words; the switch turns it on or off.</p>
-            <p><b>Position</b>: inside the shape, or above, below, left or right of it.</p>
-            <p><b>Width</b>: where the words wrap, in pixels; empty follows the shape.</p>
-            <p><b>Wrap words</b>: off keeps each line whole until you break it yourself.</p>
-            <p><b>Rich text</b>: reads the words as markdown, so a dash starts a list, an indent nests it, and bold, italic and links show. Links open in a new tab.</p>
-            <p><b>Spacing</b>: pixels kept clear of the words at the top, right, bottom and left.</p>
-          </section>
-          <section data-fmt-help="linklabel" id="wb-fmt-help-linklabel">
-            <h4>Label</h4>
-            <p><b>Position</b>: where the label sits along the connector.</p>
-            <p><b>Colour, Size, Look</b>: the label's own colour and size, bold, and a chip behind the words.</p>
-            <p><b>Text on path</b>: sets the label along the line, turning with it.</p>
-            <p><b>Second label</b>: a second label for the other end of the connector, in the first one's size and colour; <b>Its position</b> is where it sits.</p>
-          </section>
-          <section data-fmt-help="geometry" id="wb-fmt-help-geometry">
-            <h4>Position and size</h4>
-            <p><b>Position</b>: X and Y of the top left corner, in the board's units.</p>
-            <p><b>Size</b>: width and height; the chain between them keeps the proportions, on for a shape it stays on.</p>
-            <p><b>Aspect</b>: sets the height from the width to a common ratio.</p>
-            <p><b>Angle</b>: turns it about its centre, in degrees.</p>
-            <p><b>Flip</b>: mirrors it left to right or top to bottom. A picture flips its pixels, a sticky note turns its folded corner (the words stay readable), and a frame mirrors what it holds about its middle.</p>
-            <p><b>Connection points</b> (one shape): where a connector can join. <b>Point</b> picks one and can hold it on the outline when the shape is resized; <b>Edit</b> adds one by pressing the outline, or removes the chosen one; <b>Nudge</b> moves it by pixels. Each change is one Undo step, and draw.io files keep them.</p>
-          </section>
-          <section data-fmt-help="order" id="wb-fmt-help-order">
-            <h4>Order and align</h4>
-            <p><b>Order</b>: to the front, one forward, one back, to the back.</p>
-            <p><b>Align across, Align down</b>: line the selection up by its edges or centres.</p>
-            <p><b>Space and size</b>: even gaps across or down, the same width or height.</p>
-            <p><b>Group and lock</b>: group, ungroup, and lock it where it is.</p>
-          </section>
-          <section data-fmt-help="data" id="wb-fmt-help-data">
-            <h4>Details</h4>
-            <p><b>Tooltip</b>: words shown when the pointer rests on the item.</p>
-            <p><b>Tags</b>: words on the item. Press a tag to remove it. The find bar's tag list dims everything without the one you pick.</p>
-          </section>
-          <section data-fmt-help="props" id="wb-fmt-help-props">
-            <h4>Properties</h4>
-            <p><b>Properties</b>: named values kept with the item and in its exports; %name% in its text shows one.</p>
-            <p><b>Style as text</b>: the item's look as JSON; change it and press Apply style. Its path, ends, words and properties are not in it.</p>
-          </section>
+        <div class="help-body hidden" id="wb-fmt-help" role="dialog" aria-label="What these settings do" data-guide="board-format">
+          <p>Change how things on the board look.</p>
+          <ul>
+            <li><b>Something selected</b> You see only what fits it: colour, line, text or picture.</li>
+            <li><b>Nothing selected</b> You set the whole board: colours, grid and page.</li>
+            <li><b>Same look again</b> Under Style, copy the look and paste it on another.</li>
+            <li><b>Not right</b> Undo takes back any change <kbd data-keys="undo"></kbd></li>
+          </ul>
         </div>
         <section id="wb-board-style" class="wb-fmt-section" aria-label="Board style" hidden>
           <div class="wb-fmt-group" data-fmt-group="boardstyle">
@@ -2531,7 +2426,7 @@
           <h2 id="library-media-title">Images</h2>
           <button type="button" id="library-images-help" data-help-for="library-images-intro" class="icon-only ghost small graph-help-toggle"
             aria-expanded="false" aria-controls="library-images-intro"
-            title="Every image pasted, dropped, or uploaded, in a note, a document, or on a whiteboard, or added directly here, then attachable to any note from its own &quot;Attach from Library&quot; action."
+            title="Your pictures, from notes, documents and boards"
             aria-label="What is this?">
             <i class="ph ph-question" aria-hidden="true"></i>
           </button>
@@ -2622,13 +2517,15 @@
           <button id="library-images-upload" class="small" type="button"><i class="ph ph-upload-simple ph-lead" aria-hidden="true"></i> Upload</button>
         </div>
       </div>
-      <div class="help-body hidden" id="library-images-intro" role="dialog" aria-label="What is this?">
-<p>Every image pasted, dropped, or uploaded, in a note, a document, or on a whiteboard, or added directly here, then attachable to any note from its own "Attach from Library" action.</p>
-<p>Paste a picture or file anywhere on the Library, or drop it in the window, to add it: a picture goes under Images, anything else under Files, and the message says which. All lists both.</p>
-<p>Tags, category and space in a card's menu files it, and Any tag or category lists only what is filed there.</p>
-<p>Drag a card, or press Alt+Up or Alt+Down on it, to put this list in your own order. Ctrl+C copies a card. The Tray in the status bar holds cards while you change page.</p>
-<p>In a wide window, Files shows the file you point at beside the list: its first page, the words read from it, and where it is used.</p>
-</div>
+      <div class="help-body hidden" id="library-images-intro" role="dialog" aria-label="What is this?" data-guide="files-images#In Files">
+        <p>Every picture in your notes, documents and boards, in one place.</p>
+        <ul>
+          <li><b>Use one again</b> Attach it to any note with Attach from Library.</li>
+          <li><b>Look closer</b> Point at a picture to see its text and where it is used.</li>
+          <li><b>File it</b> Its ⋯ menu has Tags, category and space.</li>
+          <li><b>Your order</b> Drag a picture to where you want it.</li>
+        </ul>
+      </div>
       <!-- Multi-select, the same shape the Documents sub-tab already has, 
   asked for directly: "in many of the library subtabs like for imges,
   files, whiteboards, links etc, there is no way to multi select".
@@ -2695,8 +2592,13 @@
           </div>
         </div>
         <div class="dock-actions">
-          <div class="help-body hidden" id="bookmark-help" role="dialog" aria-label="About bookmarks">
-            <p>Links to websites you visit often, kept in the notebook instead of the browser. Add one, sort the shelf, view it as a list or cards, and file bookmarks in folders: drag a bookmark onto a folder, onto another bookmark or onto All, drag a folder onto another to nest it (one level), and double-click a folder to rename it. Icon and colour is in a bookmark's menu and in a folder's. Duplicates appears when the same address is saved twice. Import bookmarks file (from your browser's export) and Export bookmarks are in the more menu.</p>
+          <div class="help-body hidden" id="bookmark-help" role="dialog" aria-label="About bookmarks" data-guide="bookmarks#Folders and icons">
+            <p>Keep links to websites here instead of in your browser.</p>
+            <ul>
+              <li><b>Folders</b> Drag a bookmark onto a folder, or onto another bookmark.</li>
+              <li><b>From your browser</b> More menu, Import bookmarks file.</li>
+              <li><b>Saved twice</b> Duplicates appears when an address is here more than once.</li>
+            </ul>
           </div>
           <details class="doc-dock-menu dock-menu dock-more" id="bookmark-more-menu">
             <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
@@ -2795,8 +2697,13 @@
           </select>
         </div>
         <div class="dock-actions">
-          <div class="help-body hidden" id="contacts-help" role="dialog" aria-label="About contacts">
-            <p>The people your notes name, kept as records on this computer: a description, contact details (phone, email, address, links), fields you name yourself, and a log of what happened, each line with its date and the notes it links. A contact is the stored form of a person in your notes, so their page (Open its page) shows every note that names them, and Contact on that page opens this record. Sort lists them A to Z, Z to A or by last contact. Type <code>@</code> and a name wherever you write to mention someone, or to make a new contact; the mention opens this record, and renaming the contact offers to change it. Search finds a contact by any of its words; contacts are not in the notebook's search. Make private seals a contact with your password, as a private note is; a private or binned note is never listed on a contact.</p>
+          <div class="help-body hidden" id="contacts-help" role="dialog" aria-label="About contacts" data-guide="contacts#Make one">
+            <p>The people in your notes, with their details and what happened when.</p>
+            <ul>
+              <li><b>Add someone</b> Type @ and a name wherever you write.</li>
+              <li><b>Their notes</b> Open its page shows every note that names them.</li>
+              <li><b>Keep it private</b> Make private seals a contact with your password.</li>
+            </ul>
           </div>
           <button id="contacts-new" class="small" type="button" data-empty-action="new-contact" title="Keep a new contact">
             <i class="ph ph-plus ph-lead" aria-hidden="true"></i> New contact</button>
@@ -2835,9 +2742,14 @@
           <button id="recordings-captions" class="small ghost" type="button" data-fold-narrow title="Live captions" aria-description="Live captions: what the microphone hears, written as it is said">
             <i class="ph ph-closed-captioning ph-lead" aria-hidden="true"></i> Captions</button>
           <input type="file" id="recordings-import-file" accept="audio/*,.webm,.ogg,.mp4,.wav" multiple class="hidden" aria-label="Audio files to import">
-          <div class="help-body hidden" id="recordings-help" role="dialog" aria-label="About recordings">
-            <p>Everything recorded in the app: meetings, lectures and voice notes. Import audio, in the more menu, keeps a file from this computer as a recording. Captions, beside this, writes what the microphone hears as it is said; it is shown once Live captions is installed (Settings, Packages). Sort lists them newest, oldest, by name or longest first. Search finds a recording by its name or by what was said in it; a hit shows the line, and pressing it plays from there. The audio is saved every 2 seconds while it records, so closing the tab keeps all but the last few seconds, and the next start says "Recording recovered".</p>
-            <p>Play at 0.5 to 2x; press or drag the waveform to jump. M or the pin marks the playhead with an optional comment (M or Marker marks a moment while recording too); a mark plays from its time and opens the transcript there. In the more menu, Download audio saves the file and Transcribe runs in the background, with progress and a Stop on the card and a notification when it is done. Trim keeps a part as a new recording (the original stays until you empty the bin); Delete puts it in the bin. Transcript lists the lines with their times: press one to play from there, and the more menu downloads them as subtitles (SRT or VTT). With the Speakers bundle (Settings, Packages) the transcript labels who speaks by voice, as Speaker 1, Speaker 2 and so on, on this computer; Label speakers by voice does it for a transcript you have, and Rename a speaker names a label for that recording. Without it, with the local AI on, each turn is labelled from what was said (Name the speakers does it again). Kept as recorded (webm or ogg), or wav after a trim.</p>
+          <div class="help-body hidden" id="recordings-help" role="dialog" aria-label="About recordings" data-guide="recordings-library#Find and play">
+            <p>Your meetings, lectures and voice notes, kept on this computer.</p>
+            <ul>
+              <li><b>Find a moment</b> Search for what was said, then press the sentence to hear it.</li>
+              <li><b>Get the words</b> Press Transcribe in a recording's ... menu.</li>
+              <li><b>Mark a moment</b> Press the pin button, or the M key, while it plays.</li>
+              <li><b>Your own audio</b> Press Import audio in the ... menu.</li>
+            </ul>
           </div>
           <details class="doc-dock-menu dock-menu dock-more" id="recordings-more-menu">
             <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
@@ -2869,7 +2781,7 @@
           <h2>Contents</h2>
           <button id="contents-help" data-help-for="contents-intro" class="ghost small icon-only graph-help-toggle" type="button"
             aria-expanded="false" aria-controls="contents-intro"
-            title="An index of your notebook, grouped by category, tag, month or the folder of an imported vault. Filter it, fold a group away, or open a note, a document or one of its headings. For how notes link to each other, see the Graph tab."
+            title="Your notebook as a list of contents"
             aria-label="What is this page?"><i class="ph ph-question" aria-hidden="true"></i></button>
         </div>
         <div class="dock-group dock-find">
@@ -2910,9 +2822,13 @@
           </details>
         </div>
       </div>
-      <div class="help-body hidden" id="contents-intro" role="dialog" aria-label="What is this page?">
-<p>An index of your notebook, grouped by category, tag, the month you wrote it, or the folder it came from if you imported a vault (a note written here has no folder). Filter it, fold a group away, or open a note, a document or one of its headings. For how notes link to each other, see the Graph tab.</p>
-</div>
+      <div class="help-body hidden" id="contents-intro" role="dialog" aria-label="What is this page?" data-guide="contents#Group it">
+        <p>A table of contents for your whole notebook.</p>
+        <ul>
+          <li><b>Group it</b> By category, tag, month or imported folder.</li>
+          <li><b>Open</b> Press a note, a document or one of its headings.</li>
+        </ul>
+      </div>
       <p id="contents-summary" class="muted text-xs contents-summary" role="status" aria-live="polite"></p>
       <p id="contents-hint" class="muted contents-folder-hint hidden"></p>
       <div id="contents-outline" class="contents-outline" role="tree" aria-label="Notebook index"></div>

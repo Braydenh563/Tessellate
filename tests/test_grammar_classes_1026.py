@@ -230,8 +230,7 @@ def test_the_help_surfaces_say_what_is_skipped_and_where_the_switch_is() -> None
     assert "Check link text" in chat and "file paths" in chat
     more = json.dumps(help_topics_more.MORE_TOPICS, default=str)
     assert "Check link text" in more
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert 'Check link text" below puts the link words back' in html
+    assert "turns link words back on" in chat
 
 
 def test_harper_rules_that_are_house_style_or_abbreviation_nags_are_off() -> None:

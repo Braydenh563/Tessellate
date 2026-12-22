@@ -169,6 +169,17 @@
       for (const entry of openHelpPopovers) placeHelpPopover(entry.panel, entry.trigger);
     },
   });
+  //: "Other browsers" opened inside a popover that fitted (so its overflow was let show): the new lines ran 455px
+  //: out of its box at 200% text. It is placed again for its new height, at the scroll it had. `toggle` does not bubble.
+  document.addEventListener("toggle", (event) => {
+    for (const entry of openHelpPopovers) {
+      if (!entry.panel.contains(event.target)) continue;
+      const at = entry.panel.scrollTop;
+      Object.assign(entry.panel.style, { maxHeight: "", overflow: "" });
+      placeHelpPopover(entry.panel, entry.trigger);
+      entry.panel.scrollTop = at;
+    }
+  }, true);
   // A popover is anchored to a rect that scrolls away underneath it; every
   // other floating thing in this app closes rather than chasing it.
   //
@@ -189,6 +200,46 @@
       entry.close();
     }
   }, true);
+
+  //: **The help card** (docs/DESIGN.md, "Words"; owner, 2026-12-22: the "?"s were "walls of text"). A '?' says what the thing
+  //: is for in one sentence, then at most four short rows, then one link into the Guide, which holds the rest. The key caps
+  //: are read from the shortcut table at each open, and an unbound key's cap is hidden (`paintKeys`).
+  //: A card in the page every start parses waits in a `<template>` (tests/test_boot_diet3.py), stamped here.
+  function dressHelpCard(panel) {
+    const kept = panel.querySelector("template");
+    if (kept) kept.replaceWith(kept.content);
+    paintKeys(panel);
+    const { guide } = panel.dataset;
+    if (!guide || panel.querySelector(".help-more")) return;
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "linklike help-more";
+    more.textContent = "More in the guide";
+    more.addEventListener("click", async () => {
+      closeHelpPopovers();
+      if (await lazyScript("/js/manual.js")) openManual(...guide.split("#"));
+    });
+    panel.append(more);
+  }
+
+  //: The same card for a '?' built in JS: `rows` is [lead, text, action whose key it shows]. `guide` is "topic#Heading".
+  function helpCard(id, label, sentence, rows = [], guide = "") {
+    const make = (tag, text = "") => Object.assign(document.createElement(tag), { textContent: text });
+    const card = Object.assign(make("div"), { id, className: "help-body hidden" });
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-label", label);
+    card.dataset.guide = guide;
+    card.append(make("p", sentence));
+    const list = make("ul");
+    for (const [lead, text, key] of rows) {
+      const row = make("li");
+      row.append(make("b", lead), ` ${text} `);
+      if (key) row.appendChild(make("kbd")).dataset.keys = key;
+      list.append(row);
+    }
+    if (rows.length) card.append(list);
+    return card;
+  }
 
   function wireHelpPopover(trigger, panel) {
     if (!trigger || !panel || panel.dataset.helpPopover) return;
@@ -268,6 +319,7 @@
       //: A panel that fills itself when it opens (date-field.js): the shared capture listener below stops the press before
       //: any listener on the trigger runs, so a trigger's own click handler never sees it (INBOX 1742: empty date pickers).
       panel._beforeOpen?.();
+      dressHelpCard(panel);
       //: The panel's own stop is added at its first open: a '?' never opened (most of Settings' hundred) costs no listener.
       if (!panel._helpStop) {
         panel._helpStop = true;
@@ -310,5 +362,5 @@
       return;
     }
   }, true);
-  Object.assign(window, { closeHelpPopovers, openHelpPopovers, placeHelpPopover, wireHelpPopover });
+  Object.assign(window, { closeHelpPopovers, helpCard, openHelpPopovers, placeHelpPopover, wireHelpPopover });
 })();

@@ -107,9 +107,7 @@ def _wiki_rename(session: Session, entry, old_name: str) -> dict | None:  # noqa
     return wiki_names.offer(session, old_name, manager_wiki.opening_name(entry.content), entry)
 
 
-#: What a words filing is worth once an edit took its words away: under the review
-#: line (`manager.REVIEW_CONFIDENCE`), so the card's chip and the queue offer the move.
-EDITED_AWAY_CONFIDENCE = 40
+EDITED_AWAY_CONFIDENCE = manager.EDITED_AWAY_CONFIDENCE
 #: A note a model or a match by meaning filed (L-general-1002) is read again only when the edit is a
 #: rewrite: fewer than this share of its old words are left. A small edit keeps the model's number.
 REWRITE_SHARE = 0.4

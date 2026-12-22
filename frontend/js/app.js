@@ -88,9 +88,6 @@ window.addEventListener("unhandledrejection", (e) =>
   ])
 );
 
-// Below this confidence an entry gets a "check this" flag (plan Phase 3).
-const REVIEW_THRESHOLD = 50;
-
 let allEntries = []; // latest GET /entries result, newest first
 // Whether that has ever come back. An empty notebook and a notebook that
 // has not loaded yet look identical from `allEntries.length` alone.
@@ -135,7 +132,7 @@ let focusTagsAfterRender = null;
 let focusBodyAfterRender = null;
 let inlineAction = null; // {id, kind: "context"|"continue"} open on a card
 let busyEntryId = null; // entry the AI is currently working on (spinner shown)
-let flashConfidenceId = null; // entry whose confidence badge just changed (flash once)
+let flashConfidenceId = null; // entry whose filing a re-read just changed (flash once)
 let noteSearch = ""; // Notes-tab text filter (Wave J)
 // Why each note is in the filtered list, keyed by id: `{explain, scores}` from
 // `GET /search` (the retrieval engine, Brief 11). The list itself is still
@@ -1137,11 +1134,11 @@ const LAZY_MODULES = {
   //: Run, preview and test for a code document (DOCUMENTS_PLAN 23, D1): the protocol and its languages, loaded on the first Run.
   run: ["/js/run-core.js", "/js/run-tests.js", "/js/run-debug.js"],
   editConflict: ["/js/edit-conflict.js"],
-  categories: ["/js/phone-shell-late.js", "/js/notes-list-late.js", "/js/notes-list-view-late.js", "/js/sidebar-more.js", "/js/categories-panel.js"],
+  categories: ["/js/phone-shell-late.js", "/js/notes-list-late.js", "/js/notes-list-view-late.js", "/js/sidebar-more.js", "/js/categories-panel.js", "/js/category-look.js"],
   //: The tag manager and the bulk tag dialog (INBOX 447): see tag-manager.js.
   tagManager: ["/js/phone-shell-late.js", "/js/tag-manager.js"],
   //: The menus a note card's category and tag chips open: see chip-menus.js.
-  chipMenus: ["/js/chip-menus.js"],
+  chipMenus: ["/js/note-cards-late.js", "/js/chip-menus.js"],
   //: Groups of notes gathered by hand, and a note's further categories: see note-groups.js.
   noteGroups: ["/js/phone-shell-late.js", "/js/note-groups.js"],
   noteHistory: ["/js/note-history.js"],
@@ -1157,7 +1154,7 @@ const LAZY_MODULES = {
   goalsView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/goals-view.js"],
   settingsData: ["/js/settings-data.js", "/js/settings-exports.js"],
   //: Also in settingsControls: settings-find.js reads `settingsSectionText` without the Settings window.
-  settingsUi: ["/js/settings-pane-tools.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
+  settingsUi: ["/js/settings-pane-tools.js", "/js/help-page.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
   tagSuggest: ["/js/tag-suggest.js"],
   //: The NDJSON stream reader (L170), for streamed answers only.
   ndjson: ["/js/ndjson-read.js"],
@@ -1194,6 +1191,8 @@ const LAZY_MODULES = {
   //: The one icon and emoji picker, on first use (MINDMAP_PLAN decision 43): see icon-picker.js.
   iconPicker: ["/css/icon-picker.css", "/js/icon-picker.js", "/js/icon-picker-icons.js"],
   vf: ["/css/value-field.css", "/js/value-field.js"],
+  //: The print dialog and the pages it shows (print-dialog.js's header).
+  printer: ["/css/print-lazy.css", "/css/value-field.css", "/css/print-dialog-lazy.css", "/js/value-field.js", "/js/print-pages.js", "/js/print-dialog.js"],
   //: Settings groups, each file's header says which (WORLD_CLASS_PLAN rows 21 to 27).
   modelBench: ["/js/model-bench.js"],
   //: The web panel: web-clip.js, and its search, result rows and recents (web-results.js).
@@ -1271,7 +1270,7 @@ const LAZY_MODULES = {
     "/js/documents-prose-fill.js",
     "/js/documents-spell.js",
     "/js/documents-languagetool.js",
-    "/js/documents-print.js",
+    "/css/print-lazy.css", "/js/print-pages.js", "/js/documents-print.js",
     "/js/documents-outline.js",
     "/js/documents-cm.js",
     "/js/documents-cm-widgets.js",
@@ -1537,9 +1536,9 @@ const LAZY_ENTRY_POINTS = {
   statistics: ["openStatistics", "renderWeekWidget"],
   meetings: ["openNewMeeting", "openMeetingSheet", "openMeetingRecorder", "noteRecording"],
   askHistory: ["toggleAskHistoryPanel", "loadAskHistoryPage", "clearAskHistory", "viewAskHistoryTurn"],
-  categories: ["openManageCategories", "mergeCategoryFromPanel", "splitCategoryFromPanel", "deleteCategoryFromPanel", "renameCategory", "chooseNoteCategory", "showCategoryNotes", "moveNotesToCategory", "pickCategoryColour", "pickCategoryIcon", "foldSide", "sidebarTags"],
+  categories: ["openManageCategories", "mergeCategoryFromPanel", "splitCategoryFromPanel", "deleteCategoryFromPanel", "renameCategory", "chooseNoteCategory", "showCategoryNotes", "moveNotesToCategory", "openCategoryLook", "foldSide"],
   tagManager: ["openTagsSheet", "openBulkTags", "openBulkProperty", "renameTagEverywhere", "removeTagFromNote"],
-  chipMenus: ["openCategoryChipMenu", "openTagChipMenu"],
+  chipMenus: ["openCategoryChipMenu", "openFilingCheckMenu", "openTagChipMenu"],
   noteGroups: ["openNoteGroupsSheet"],
   attachments: ["attachmentAction"],
   ocrEngine: ["ocrEngineMount"],
@@ -1573,4 +1572,4 @@ function installStandIns(table) {
 }
 installStandIns(LAZY_ENTRY_POINTS);
 //: Fetched soon after boot, not on first use: the outbox is for the moment the server is gone, when no script can be fetched (quick-note.js). The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here. The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409). After the parse: `ensureModule` needs lazy-entries.js, which a slow boot had not run at 3 s (L-world-class-949, 955).
-whenScriptsLoaded().then(() => setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications", "reminders"].forEach(ensureModule), 3000));
+whenScriptsLoaded().then(() => setTimeout(() => ["quickNote", "captureSave", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications", "reminders"].forEach(ensureModule), 3000));

@@ -102,8 +102,8 @@ def test_the_filing_outcome_is_said_once_and_never_as_zero_percent():
     assert "settleCaptureStatus(status)" in watch and "!shown" in watch
     outcome = _function(capture, "filingOutcomeText")
     assert 'filed_by === "none"' in outcome
-    # A confidence is quoted only when something decided.
-    assert "status.ai_confidence\n    ?" in outcome
+    # Intent moved (the owner, 2026-12-22, L-general-3201): no confidence is quoted at all; an unsure filing says to check it.
+    assert "ai_confidence" not in outcome and "status.filing_check" in capture
     # Unfiled offers a category, not a jump.
     assert "chooseNoteCategory" in watch and "chooseNoteCategory" in _function(capture, "settleCaptureStatus")
     # The line knows which note it is about.
@@ -325,7 +325,7 @@ def test_tags_have_a_place_in_the_notes_sidebar():
     # The Tags row is built by notes-list.js's `sheetRow` helper since the Groups row joined it (L-world-class-172).
     # A press opens the row to the most used tags, and its last row is the manager: Tags sits among the places, and
     # opened a tool (L-general-4620).
-    assert 'sheetRow("ph:hash Tags"' in side and "sidebarTags()" in side
+    assert 'sheetRow("ph:hash Tags"' in side and 'foldSide("tags")' in side
     assert "openTagsSheet()" in _function(_read("sidebar-more.js"), "tagRows")
     panel = _read("tag-manager.js")
     for name in ("openTagsSheet", "renameTagEverywhere", "removeTagsEverywhere", "mergeTagsInto"):

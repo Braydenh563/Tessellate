@@ -47,7 +47,7 @@ def test_improve_proofreads_with_no_model_and_says_who_did_it(client):
     #: L-chat-558: the composer speaks as Atlas, never as its assistant.
     assert body["said"].startswith("Atlas put right 1 spelling") and "no model" in body["said"], body["said"]
     refused = client.post("/entries/improve", json={"text": "we shoud go", "mode": "rewrite"})
-    assert refused.status_code == 503 and "Proofread works without one" in refused.json()["detail"]
+    assert refused.status_code == 503 and "Proofread and Make concise work without one" in refused.json()["detail"]
 
 
 def test_generate_title_takes_one_from_the_notes_words_with_no_model(client, session):

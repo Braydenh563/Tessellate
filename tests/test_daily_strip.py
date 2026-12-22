@@ -8,13 +8,13 @@ statically and `scratchpad/ui-sweeps/daystrip.js` drives the real thing.
 
 from __future__ import annotations
 
-from tests._help_text import help_chat_text
 
 import re
 from pathlib import Path
 
 from tests._app_js import frontend_text
 from tests._app_js import index_html_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = index_html_text()
@@ -81,9 +81,7 @@ def test_the_strip_has_its_styles_and_stays_flat():
 
 
 def test_the_guide_and_the_timeline_help_name_the_strip():
-    guide = help_chat_text()
-    assert "the calendar strip shows the last seven days" in guide
-    assert "The strip above the list shows the last seven days" in HTML
+    assert "the calendar strip shows the last seven days" in guide("timeline-controls")
 
 
 def test_the_month_popover_is_the_popover_shell_with_a_roving_grid():

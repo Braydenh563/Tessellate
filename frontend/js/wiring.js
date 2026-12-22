@@ -50,7 +50,7 @@ onSurface("notes", () => {
   }
 });
 onSurface("notes", () => {
-  $("draft-extract").addEventListener("click", () => openExtractPreview($("draft-text").value));
+  $("draft-extract").addEventListener("click", () => openExtractPreview($("draft-text").value, { sourceEntryIds: [draftFromNote, ...draftSources.map((s) => s.id)].filter(Boolean), from_desk: 1 }));
 });
 $("extract-close").addEventListener("click", closeExtractPreview);
 $("extract-cancel").addEventListener("click", closeExtractPreview);
@@ -77,22 +77,14 @@ onSurface("notes", () => {
     if (!$("draft-text").value.trim() && !$("draft-thoughts").value.trim()) return;
     if (!(await confirmDialog("Discard this draft? It hasn't been saved as a note."))) return;
     foldedThoughts = "";
-    $("draft-thoughts").value = "";
-    $("draft-text").value = "";
-    $("draft-tags").value = "";
     $("draft-thinking").classList.add("hidden");
     // The earlier versions and the notes it was being written from go with it:
     // a desk that is cleared and still lists six sources and four old drafts
     // has not been cleared.
-    draftSources = [];
-    draftVersions = [];
-    renderDraftSources();
-    renderDraftVersions();
-    clearDraftTarget();
+    setDesk();
     setDraftStatus("");
     $("draft-diagram").replaceChildren();
     $("draft-diagram").classList.add("hidden");
-    updateDraftCount();
     saveDraftLocally();
   });
 });
@@ -100,31 +92,6 @@ onSurface("notes", () => {
 // Every "?" is this wiring (tests/test_ui_recipes.py; markup in docs/DESIGN.md `data-help-for`).
 // `wireHelpPopover` owns Escape, outside click and a second click; a second pass over a wired pair does nothing.
 // pass over a wired pair do nothing (Settings renders some sections lazily).
-//: **Every question the app offers to ask Atlas, in one table** (INBOX 224,
-//: the owner: "also make atlas more accessible and have suggestions to ask it
-//: something here and there like in tooltips or the help page in settings
-//: etc."). Keyed by the id of the `data-help-for` panel it belongs under, so a
-//: '?' popover and the question it suggests cannot describe two different
-//: controls: they are looked up by the same key.
-//:
-//: Not all forty-nine popovers: a suggestion under a popover that already
-//: answers the question is noise, and a table of forty-nine questions would be
-//: forty-nine pieces of copy nobody re-reads. These are the panels whose
-//: subject has more to it than the panel can hold.
-const ATLAS_PROMPTS = {
-  "command-palette-help": "What can the popup agent do that Chat cannot?",
-  "help-chat-help": "What can you help me with?",
-  "graph-show-help": "What do entity and board nodes add to the graph?",
-  "autonomous-ai-help": "What can Atlas change in my notebook on its own?",
-  "websearch-help": "How do I turn off web search?",
-  "battery-mode-help": "What does Performance mode do?",
-  "memory-help": "What does the app remember about me?",
-  "backups-help": "Where are my backups kept, and how do I restore one?",
-  "utility-model-help": "What is the utility model used for?",
-  "templates-help": "How do I make a template of my own?",
-  "statusbar-help": "What is the status bar telling me?",
-};
-
 //: The one door, so every suggestion in the app opens the same sheet with the
 //: same question. settings.js owns the chat, and it loads after this file, so
 //: this is checked rather than assumed: before settings.js has run there is no
@@ -136,21 +103,11 @@ function askAtlasAbout(question) {
   askAtlas(question);
 }
 
-//: The line at the foot of a help popover: the popover says what the control
-//: does, and this offers the question it cannot answer in a paragraph. Added
-//: here rather than written into forty-nine blocks of markup, and guarded by a
-//: flag because `initHelpToggles` is re-runnable (Settings builds some of its
-//: sections lazily).
+//: Re-runnable (Settings builds some of its sections lazily): `wireHelpPopover` does a wired pair once.
 function initHelpToggles(root = document) {
   for (const trigger of root.querySelectorAll("[data-help-for]")) {
     const panel = $(trigger.dataset.helpFor);
-    if (!panel) continue;
-    wireHelpPopover(trigger, panel);
-    const question = ATLAS_PROMPTS[panel.id];
-    if (question && !panel.dataset.atlasLine) {
-      panel.dataset.atlasLine = "1";
-      panel.appendChild(atlasSuggestion(question));
-    }
+    if (panel) wireHelpPopover(trigger, panel);
   }
 }
 window.initHelpToggles = initHelpToggles;

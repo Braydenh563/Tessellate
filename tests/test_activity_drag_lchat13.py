@@ -99,9 +99,9 @@ def test_the_panel_loads_the_drag_module_when_it_opens():
 
 
 def test_help_says_how_to_move_it():
+    # A card is a sentence and four short rows since 2026-12-22 (docs/DESIGN.md, Words); the Guide says the rest.
     guide = help_more_text()
     assert "Drag its head to move the panel" in guide
-    assert "Drag the head to move the panel" in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
 
 def test_the_agent_never_changes_removes_or_sends_unasked():

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from tests._help_text import help_more_text
 from tests.test_look_share_1108 import CONTROLS, INDEX, ROOT, SETTINGS, _run
+from tests._guide import guide
 
 
 def test_a_seeded_pick_is_repeatable_and_inside_the_sets():
@@ -47,7 +48,7 @@ def test_the_button_is_wired_applies_through_a_saved_look_and_can_be_undone():
 def test_the_two_buttons_say_what_they_change():
     assert "Random theme</button>" in INDEX[INDEX.index('id="theme-surprise"') :][:300]
     assert "Mix palette, accent and density</button>" in INDEX[INDEX.index('id="look-surprise"') :][:300]
-    help_text = INDEX[INDEX.index('id="themes-help"') :][:1200]
+    help_text = guide("themes")
     assert "Random theme" in help_text and "Mix palette, accent and density" in help_text
     assert "Press Random theme again" in CONTROLS
 

@@ -25,14 +25,14 @@ def test_tesseract_available_reflects_shutil_which(monkeypatch):
     assert ocr.tesseract_available() is False
 
 
-def test_extract_text_returns_empty_and_never_raises_when_the_binary_is_missing(
+def test_extract_text_returns_none_and_never_raises_when_the_binary_is_missing(
     monkeypatch, caplog
 ):
     ocr._log_binary_missing.cache_clear()  # a previous test may have already "logged" it
     monkeypatch.setattr(ocr.shutil, "which", lambda name: None)
     with caplog.at_level("INFO", logger="tessellate.ocr"):
-        assert ocr.extract_text(Path("/does/not/exist.png")) == ""
-        assert ocr.extract_text(Path("/does/not/exist2.png")) == ""
+        assert ocr.extract_text(Path("/does/not/exist.png")) is None
+        assert ocr.extract_text(Path("/does/not/exist2.png")) is None
     # Logged once, not raised, and not once per call, the "once per
     # process, not once per upload" contract this module's own docstring
     # promises.
@@ -84,7 +84,7 @@ def test_extract_text_never_raises_on_a_corrupt_or_unreadable_image(monkeypatch,
 
     bad = tmp_path / "corrupt.png"
     bad.write_bytes(b"garbage")
-    assert ocr.extract_text(bad) == ""
+    assert ocr.extract_text(bad) is None
 
 
 def test_extract_and_store_writes_ocr_text_onto_the_row(app_state, session, monkeypatch, tmp_path):
@@ -107,7 +107,7 @@ def test_extract_and_store_writes_ocr_text_onto_the_row(app_state, session, monk
         assert reloaded.ocr_text == "found text"
 
 
-def test_extract_and_store_does_nothing_when_no_text_was_found(app_state, session, monkeypatch, tmp_path):
+def test_extract_and_store_does_nothing_when_the_read_failed(app_state, session, monkeypatch, tmp_path):
     from tessellate.core.database import MediaUpload
 
     upload = MediaUpload(filename="b.png", original_name="b.png")
@@ -117,9 +117,8 @@ def test_extract_and_store_does_nothing_when_no_text_was_found(app_state, sessio
     upload_id = upload.id
     session.close()
 
-    monkeypatch.setattr(ocr, "extract_text", lambda path: "")
-    #: No reader on this machine: nothing was read, so nothing is stored (L-general-2054 keeps this case NULL).
-    monkeypatch.setattr(ocr, "tesseract_available", lambda: False)
+    #: A read that failed (no reader, a broken one) is None and stays NULL, to be read again (L-general-2054).
+    monkeypatch.setattr(ocr, "extract_text", lambda path: None)
     ocr.extract_and_store(upload_id, tmp_path / "b.png")
 
     from tessellate.core import deps
@@ -143,7 +142,6 @@ def test_a_picture_read_with_no_text_is_stored_empty_and_not_read_again(app_stat
     session.close()
     reads = []
     monkeypatch.setattr(ocr, "extract_text", lambda path: reads.append(1) or "")
-    monkeypatch.setattr(ocr, "tesseract_available", lambda: True)
     ocr.extract_and_store(upload_id, tmp_path / "e.png")
     ocr.extract_and_store(upload_id, tmp_path / "e.png")
     assert reads == [1]

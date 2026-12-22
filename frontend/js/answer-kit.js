@@ -94,6 +94,7 @@
     skillFromStep,
     skillOnlyStep,
     skillStepText,
+    skillCleanSig,
     skillManual,
     skillManualNote,
     plan,
@@ -179,7 +180,7 @@
     // Running a skill sends its name, not its prompt: the server owns what a
     // skill is, the steps, the values, the tools it may use, so the two
     // definitions can't drift apart.
-    streamChatEvents.skillBody(body, { skill, skillInputs, skillFromStep, skillOnlyStep, skillStepText, plan, skillManual, skillManualNote });
+    streamChatEvents.skillBody(body, { skill, skillInputs, skillFromStep, skillOnlyStep, skillStepText, skillCleanSig, plan, skillManual, skillManualNote });
     // NDJSON over a plain POST, deliberately, not a WebSocket. A WebSocket was
     // tried here and reverted: it needed the session on a second thread (a
     // SQLAlchemy Session is not thread-safe), it had to be mounted outside the
@@ -308,7 +309,7 @@
   };
 
   //: The skill and plan fields of the request, split from `streamChatEvents`.
-streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOnlyStep, skillStepText, plan, skillManual, skillManualNote }) => {
+streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOnlyStep, skillStepText, skillCleanSig, plan, skillManual, skillManualNote }) => {
     if (skill) {
       body.skill = skill;
       if (skillInputs && Object.keys(skillInputs).length) body.skill_inputs = skillInputs;
@@ -320,6 +321,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       //: D). `!= null` rather than truthiness: step 0 is a step.
       if (skillOnlyStep != null) body.skill_only_step = skillOnlyStep;
       if (skillStepText) body.skill_step_text = skillStepText;
+      if (skillCleanSig) body.skill_clean_sig = skillCleanSig;
     }
     // A plan the model just made. Carries its own steps because nothing saved
     // it: that is the only way it differs from a skill run, here and on the
@@ -1183,7 +1185,10 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   //: Category and date under a card's title, as the Matching records card has them (L-chat-1651): [] or one span.
   function chatSourceMeta(entry) {
     const facts = [entry?.category, entry?.created_at ? relativeTime(entry.created_at) : ""].filter(Boolean).join(" · ");
-    return facts ? [Object.assign(document.createElement("span"), { className: "chat-source-meta muted", textContent: facts })] : [];
+    if (!facts) return [];
+    const line = Object.assign(document.createElement("span"), { className: "chat-source-meta muted", textContent: facts });
+    if (entry.category) paintCategoryDot(line, entry.category);
+    return [line];
   }
 
   //: A source note's own files, three named and the rest counted; null with none.

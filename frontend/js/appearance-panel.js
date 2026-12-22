@@ -203,19 +203,11 @@
       if (event.target.closest?.(".seg button, .setting-reset")) appearanceSchedulePaint([30, 500]);
     });
 
-    const helpBody = document.createElement("div");
-    helpBody.className = "help-body hidden";
-    helpBody.id = "appearance-panel-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About the Appearance panel");
-    const words = document.createElement("p");
-    words.textContent =
-      "These are the Appearance settings from Settings, set beside the app so you see each change as you make it. " +
-      "Drag the head to move the panel, a screen edge to dock it, the corner to resize it. " +
-      "The tab row jumps to a section and the panel opens on the last one you used. " +
-      "Peek, in the head, fades the panel so you can judge a colour on the app behind it. " +
-      "An arrow beside a changed setting puts that setting back to its default. Esc closes the panel.";
-    helpBody.appendChild(words);
+    const helpBody = helpCard("appearance-panel-help", "About the Appearance panel", "Change how the app looks and see it straight away.", [
+      ["Move it", "Drag the top. Drop it at a screen edge to fix it there."],
+      ["Peek", "Fades this panel so you can see behind it."],
+      ["Go back", "The arrow beside a setting undoes your change."],
+    ], "appearance-panel");
 
     panel.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && !event.defaultPrevented && !event.target.closest?.("select, .help-body")) closeAppearancePanel();

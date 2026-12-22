@@ -9,6 +9,7 @@ a pressed toggle was a 10% tint and a border; Help named neither Ctrl+G nor
 Shift+Enter together with the panel's keys."""
 
 from pathlib import Path
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
@@ -26,7 +27,7 @@ def test_only_an_open_menu_keeps_escape_from_the_panel() -> None:
 
 
 def _phone_rules() -> str:
-    return CSS.split("@media (max-width: 599.98px) {\n  :is(.doc-editor, .note-surface) .cm-panels.cm-panels-top", 1)[1].split("\n}\n", 1)[0]
+    return CSS.split("@media (max-width: 599.98px) {\n  /* Close sits in the field row's corner", 1)[1].split("\n}\n", 1)[0]
 
 
 def test_a_phone_panel_keeps_close_beside_the_field() -> None:
@@ -36,18 +37,14 @@ def test_a_phone_panel_keeps_close_beside_the_field() -> None:
     assert "grid-template-columns: var(--target-min) minmax(0, 1fr) var(--target-min)" in phone
 
 
-def test_a_pressed_toggle_is_filled_and_coloured_not_only_bordered() -> None:
-    rule = CSS.split('.cm-search .cm-search-toggle[aria-pressed="true"] {', 1)[1].split("}", 1)[0]
+def test_the_options_button_is_filled_and_coloured_while_an_option_is_on() -> None:
+    """The toggles are rows of one menu (the owner, 2026-12-22), so the button that opens it says one is on."""
+    rule = CSS.split(".cm-search .cm-search-options > .cm-search-on {", 1)[1].split("}", 1)[0]
     assert "background: var(--accent-soft)" in rule
     assert "color: var(--accent-text)" in rule
     assert "font-weight" in rule
 
 
 def test_help_names_the_panels_step_keys() -> None:
-    page = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
-    #: The section is one line with the rest folded (L-documents-1546), so the keys sit in its "More on this" half: read the whole section.
-    para = page.split("<p>Find and replace (Ctrl+F", 1)[1].split("</details></div>", 1)[0]
-    guide = (ROOT / "src/tessellate/ai/help_topics_core_tail.py").read_text(encoding="utf-8")
-    for words in ("Ctrl+G", "Shift+Enter"):
-        assert words in para, words
-    assert "F3 or Ctrl+G next" in guide and "Shift+Enter previous" in guide
+    keys = guide("documents-controls")
+    assert "F3 or Ctrl+G next" in keys and "Shift+Enter previous" in keys

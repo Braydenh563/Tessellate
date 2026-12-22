@@ -19,6 +19,7 @@ from tessellate.ai.ollama_client import OllamaError
 from tessellate.api.query_guard import refuse_unknown_params
 from tessellate.api import chat_pinned, paging
 from tessellate.api.downloads import attachment_headers, safe_filename
+from tessellate.api.private_refusals import refuse_private_split, refuse_private_write
 from tessellate.api.edit_conflicts import (
     content_hash,
     entity_tag,
@@ -43,7 +44,7 @@ from tessellate.core.database import (
 )
 from tessellate.core.deps import get_session
 from tessellate.core.validation_copy import Said
-from tessellate.entry import manager, private_space
+from tessellate.entry import manager, private_space, private_words
 from tessellate.entry import assist, capture, editing, filing_background, listing, manager_wiki
 from tessellate.entry import manager_links, manager_text, note_file
 from tessellate.entry import manager_purge
@@ -70,12 +71,6 @@ logger = logging.getLogger("tessellate.api.entries")
 
 
 
-
-
-
-
-
-
 #: A note longer than this, opened, is the in-app companion's reading glasses (`avatars.js` `nameMarkBuddyNoteOpened`).
 LONG_NOTE_CHARS = 1200
 
@@ -83,14 +78,6 @@ LONG_NOTE_CHARS = 1200
 def _kept_private(session: Session, entry) -> bool:  # noqa: ANN001
     """A private note, or one in a private space: the desk companion hears only the generic kind for these."""
     return bool(entry.is_private) or private_space.is_private_space(session, entry.workspace_id)
-
-
-
-
-
-
-
-
 
 
 
@@ -132,22 +119,6 @@ def _existing_entry(session: Session, entry_id: int):  # noqa: ANN202
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 @router.post("", response_model=EntryOut, status_code=201)
 def create_entry(body: EntryCreate, session: Session = Depends(get_session), response: Response = None) -> EntryOut:  # type: ignore[assignment]
     """Save a new note (`capture.create`); the filing thread starts after the answer is shaped.
@@ -159,6 +130,7 @@ def create_entry(body: EntryCreate, session: Session = Depends(get_session), res
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     out = entry_out.to_out(session, made.entry, filed_by=made.filed_by, similar=entry_out.similar_out(made.similar))
     capture.start_background(made)
+    private_words.say_unchecked(session, body, made.entry, out)
     if body.tags_clipped and response is not None:
         #: A tag over the limit was cut, not dropped: said, not silent (L-general-132).
         response.headers["X-Tessellate-Notice"] = "A tag was longer than 60 characters and was shortened."
@@ -303,8 +275,6 @@ def filing_status(entry_id: int, session: Session = Depends(get_session)) -> dic
     return entry_service.filing_status(session, entry)
 
 
-
-
 class SuggestTagsBody(BaseModel):
     content: str
     tags: list[str] = Field(default_factory=list)
@@ -362,13 +332,26 @@ class ImproveBody(BaseModel):
     # match the input's own maxlength; this is one line of steering, not a
     # second prompt.
     custom_instruction: str | None = Field(default=None, max_length=200)
+    #: The note is private, or its Private switch is on: rules only.
+    private: bool = False
+    #: `custom_instruction` is about a version already on screen.
+    follow_up: bool = False
+    #: The text that version came from, for "keep my second sentence".
+    first: str | None = None
 
 
 @router.post("/improve")
 def improve_writing(body: ImproveBody) -> dict:
     """An AI-polished version of some text, not saved (`assist.improve`)."""
     try:
-        return assist.improve(body.text, body.mode, body.custom_instruction)
+        return assist.improve(
+            body.text,
+            body.mode,
+            body.custom_instruction,
+            private=body.private,
+            follow_up=body.follow_up,
+            first=body.first,
+        )
     except assist.NothingToImprove as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except assist.NeedsModel as exc:
@@ -389,10 +372,6 @@ ENTRIES_PAGE_SIZE_MAX = 5000
 
 #: The most characters `?preview=` may ask for: past it a caller wants the text.
 ENTRIES_PREVIEW_MAX = 2000
-
-
-
-
 
 
 
@@ -513,8 +492,6 @@ def most_accessed(session: Session = Depends(get_session)) -> list[EntryOut]:
 @router.get("/count")
 def count_entries(session: Session = Depends(get_session)) -> dict:
     return {"count": manager.count_notes(session)}
-
-
 
 
 
@@ -729,6 +706,7 @@ def _save_entry(session: Session, entry_id: int, body: EntryUpdate, response: Re
         noun="note",
     )
     chat_pinned.refuse_if_unpinnable(session, entry, body)
+    refuse_private_write(session, entry, body)
     try:
         rename = editing.update(session, entry, body)
     except private_space.NeedsKey as exc:
@@ -755,7 +733,9 @@ def update_entry(
     longer that version, whatever the body changes, so an outside client
     cannot clobber a background AI edit it never saw."""
     with one_save_at_a_time("entry", entry_id):
-        return _save_entry(session, entry_id, body, response, if_match)
+        out = _save_entry(session, entry_id, body, response, if_match)
+    private_words.say_unchecked(session, body, NOTES.writable(session, entry_id), out)
+    return out
 
 
 @router.delete("/{entry_id}", response_model=EntryOut)
@@ -977,17 +957,14 @@ def generate_entry_title(
 def _composed_title(session: Session, entry, content: str) -> EntryOut:  # noqa: ANN001
     """**A title with no model** (O7; INBOX 904 B33: "they arent ai actions
     if the composer does them"): the note's own words, its first sentence cut
-    where a clause stops (`filing_offer.own_title`) or at seven words (`composer_voice.title_for`), never a word it does not
+    where a clause stops or at seven words (`assist.title_from_words`), never a word it does not
     hold. The client says it was taken, not written."""
-    from tessellate.ai import composer_voice
-    from tessellate.entry import filing_offer
-
     #: A title the person wrote is theirs (L-general-128): this took the first line of the body and wrote it over
     #: the heading, with no question asked. The menu offers it only where there is no title; this is the same rule
     #: for a stale menu or a script.
     if manager_text.remove_title(content) != content:
         raise HTTPException(status_code=409, detail="This note has a title already. Take it out first to have one made from its words.")
-    title = filing_offer.own_title(content) or composer_voice.title_for(content)
+    title = assist.title_from_words(content)
     if title and title.casefold() == " ".join(content.split()).rstrip(".!?").casefold():
         raise HTTPException(status_code=422, detail="This note is one line, so a title would only repeat it.")
     if not title:
@@ -1030,12 +1007,13 @@ class ExtractPreviewBody(BaseModel):
     # how similar the wording is, the user already said they're connected
     # by selecting them together.
     source_entry_ids: list[int] = Field(default_factory=list)
+    from_desk: bool = False  #: the writing desk's text: its words are looked at too
 
 
 @router.post("/extract/preview")
 def extract_preview(body: ExtractPreviewBody, session: Session = Depends(get_session)) -> dict:
-    """Propose one or more notes from `body.text`, with the links they'd get
-    and why: nothing saved yet. See `ai.extractor.build_extraction`."""
+    """Propose notes from `body.text`, with their links and why: nothing saved yet (`extractor.build_extraction`)."""
+    refuse_private_split(session, body.source_entry_ids, body.text if body.from_desk else None)  # before anything reads it
     try:
         return extractor.build_extraction(
             session,
@@ -1076,6 +1054,8 @@ class ExtractCommitBody(BaseModel):
     # When extracting from a Document's body, attach every note created here
     # to it: the same connection `POST /documents/{id}/notes` makes by hand.
     source_document_id: int | None = None
+    source_entry_ids: list[int] = Field(default_factory=list)  #: what the text came from
+    from_desk: bool = False
 
 
 @router.post("/extract/commit", status_code=201)
@@ -1087,6 +1067,8 @@ def extract_commit(body: ExtractCommitBody, session: Session = Depends(get_sessi
     for ref in refs:
         if refs.count(ref) > 1:
             raise HTTPException(status_code=400, detail=f"Each note needs its own reference, and '{ref}' is used by more than one.")
+    desk_words = "\n".join(note.content for note in body.notes) if body.from_desk else None
+    refuse_private_split(session, body.source_entry_ids, desk_words)
     created, links_created = entry_service.commit_extraction(
         session,
         [(note.ref, note.content, note.category, note.tags) for note in body.notes],

@@ -258,7 +258,7 @@
           const body = await apiJson(`/recordings/${rec.id}/transcript`).catch(() => ({ segments: [] }));
           const text = (body.lines || body.segments.map((seg) => seg.text).join(" ")).trim(); //: timed lines, so the note keeps when each thing was said (L578)
           if (!text) return toast(`Nothing was heard in “${rec.title || "Recording"}”.`, "info");
-          const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: `${rec.title || "Recording"}\n\n${text}`, defer_filing: true }) });
+          const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: `${rec.title || "Recording"}\n\n${text}`, defer_filing: true, from_note_id: rec.entry_id }) });
           const binned = meetingBinPair("note", made.id);
           pushUndo("Saved a transcript as a note", binned.undo, binned.redo);
           await refreshEntries([made.id]).catch(() => {});

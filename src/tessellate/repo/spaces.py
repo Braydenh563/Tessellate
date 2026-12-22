@@ -289,7 +289,7 @@ def move_contents(session: Session, source: str, target: str) -> dict:
             ]
             merged.append({
                 "id": category.id, "name": category.name, "description": category.description,
-                "colour": category.colour,
+                "colour": category.colour, "icon": category.icon, "auto_icon": category.auto_icon,
                 "created_at": category.created_at.isoformat() if category.created_at else None,
                 "into": existing[category.name], "entry_ids": pointing,
                 "filed": _refile_everything_else(session, category.id, existing[category.name]),
@@ -324,7 +324,7 @@ def move_back(session: Session, merged: list[dict], moved: dict[str, list[int]],
         created = item.get("created_at")
         session.execute(categories.insert().values(
             id=cid, name=str(item["name"])[:100], description=item.get("description"),
-            colour=item.get("colour"), workspace_id=sid,
+            colour=item.get("colour"), icon=item.get("icon"), auto_icon=item.get("auto_icon"), workspace_id=sid,
             **({"created_at": datetime.fromisoformat(created)} if created else {}),
         ))
         ids = [int(i) for i in item.get("entry_ids") or []]

@@ -322,13 +322,16 @@
       // This visit only.
     }
   });
-  onSurface("settings-appearance", () => {
-    try {
-      $("avatar-buddy-actions").value = prefs.get("avatar-buddy-actions", null) || "fewer";
-    } catch (err) {
-      $("avatar-buddy-actions").value = "fewer";
-    }
-  });
+  //: Again each time Appearance opens: a preset, the menu or chat may have changed it since.
+  function fillBuddyBehaviour() {
+    const behaviour = $("avatar-buddy-actions");
+    if (!behaviour) return;
+    const saved = nameMarkBuddyActions();
+    behaviour.querySelector('[value="fewer"]').hidden = saved !== "fewer";
+    behaviour.value = saved;
+  }
+  onSurface("settings-appearance", () => afterCharacters(fillBuddyBehaviour));
+  document.addEventListener("appearance-rendered", () => afterCharacters(fillBuddyBehaviour));
   wire("avatar-buddy-recall").addEventListener("click", () => nameMarkBuddyCallBack());
   wire("atlas-style").addEventListener("change", (e) => {
     prefs.set("atlas-style", e.target.value);

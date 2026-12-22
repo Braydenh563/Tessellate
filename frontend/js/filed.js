@@ -106,5 +106,6 @@
     );
   }
 
-  Object.assign(window, { filedWords, filedHas, filedMenu, filedFilter, filedLine });
+  filedFilter.has = filedHas;
+  Object.assign(window, { filedWords, filedMenu, filedFilter, filedLine });
 })();

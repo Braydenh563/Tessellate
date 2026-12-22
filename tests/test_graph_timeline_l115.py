@@ -116,7 +116,8 @@ const tree = T.layout(nodes, 1000, 700, null);
 const [a, b] = [tree.nodes[0], tree.nodes[30]];
 const edge = { source: a, target: b, kind: 'link' };
 const lo = Math.min(a.y, b.y), box = tree.box(edge);
-const mid = [(a.x + b.x) / 2, lo - 0.75 * Math.min(Math.max(Math.abs(a.x - b.x) * 0.5, 12), 300)];
+// Intent moved 2026-12-22: the arcs are scaled to the height the map leaves, not capped at 300, so the apex is the box's own.
+const mid = [(a.x + b.x) / 2, (a.y + b.y) / 2 - (lo - box[1])];
 console.log(JSON.stringify({ path: tree.path(edge), aboveBox: box[1] < lo, near: tree.dist(edge, a.x, a.y), mid: tree.dist(edge, mid[0], mid[1]), far: tree.dist(edge, a.x, a.y + 900), frame: tree.frame.length, corner: tree.frame.every((p) => p.corner), use: tree.useLinks, arc: !!tree.arc, title: tree.edgeTitle(edge) }));
 """
     )
@@ -130,7 +131,7 @@ def test_the_picker_the_help_the_bundle_and_the_guide_know_the_timeline():
     html = index_html_text()
     assert '<option value="timeline">Timeline</option>' in html
     help_block = html[html.index('id="graph-layout-help"') :]
-    assert "Timeline puts the notes" in help_block[: help_block.index("</div>")]
+    assert "Timeline runs oldest to newest" in help_block[: help_block.index("</div>")]
     assert "/js/graph-timeline.js" in (JS / "lazy-entries.js").read_text(encoding="utf-8")
     assert '"timeline"' in (JS / "graph-layout.js").read_text(encoding="utf-8")
     guide = (ROOT / "src" / "tessellate" / "ai" / "help_topics_core_tail.py").read_text(encoding="utf-8")

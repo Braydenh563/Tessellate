@@ -40,7 +40,7 @@
 
   //: The open manual's closer, or null: a const holder rather than a top-level
   //: `let` (tests/test_global_scope_ratchet.py).
-  const manualOpen = { close: null };
+  const manualOpen = { close: null, show: null };
 
   function manualTopicEl(topic) {
     const article = document.createElement("article");
@@ -60,9 +60,7 @@
       where.textContent = topic.path;
       article.appendChild(where);
     }
-    const body = document.createElement("p");
-    body.textContent = topic.body;
-    article.appendChild(body);
+    article.append(...helpPage(topic.body));
     //: A topic's picture (`help_images.py`, L-world-class-785); the size is given so the page does not jump.
     if (topic.image) {
       const { src, alt, width, height } = topic.image;
@@ -155,9 +153,52 @@
     parts.follow();
   }
 
-  async function openManual(topicId = "") {
-    if (manualOpen.close) return;
+  //: Scrolled to one topic, at one heading of it when it is named (a '?' popover's "More in the guide", `data-guide`).
+  function manualShow(topics, topicId, heading) {
+    const target = topicId && topics.querySelector(`#manual-${CSS.escape(topicId)}`);
+    if (!target) return;
+    topics.querySelector(".manual-lit")?.classList.remove("manual-lit");
+    target.classList.add("manual-lit");
+    const at = heading && [...target.querySelectorAll("h5")].find((el) => el.textContent === heading);
+    //: The topic's own title stays in view when its heading is near it.
+    topics.scrollTop = at && at.offsetTop - target.offsetTop > topics.clientHeight / 2 ? at.offsetTop : target.offsetTop;
+  }
+
+  //: The topics that are shown, as paper takes them: one run of headings and lines, with nothing in it to press.
+  function manualPaper(parts) {
+    const page = document.createElement("div");
+    const title = Object.assign(document.createElement("h1"), { className: "doc-preview-title", textContent: MANUAL_TITLE });
+    page.append(title);
+    const heading = (tag, from) => Object.assign(document.createElement(tag), { textContent: from.textContent });
+    for (const { section, rows } of parts.sections) {
+      const shown = rows.filter((row) => !row.el.hidden);
+      if (!shown.length) continue;
+      page.append(heading("h1", section.querySelector("h3")));
+      for (const { el } of shown) {
+        page.append(heading("h2", el.querySelector("h4")));
+        for (const node of el.children) if (node.matches("p, img, h5, ul, ol")) page.append(node.cloneNode(true));
+      }
+    }
+    return page;
+  }
+  const MANUAL_TITLE = "Tessellate manual";
+  //: What the manual has none of.
+  const MANUAL_WITHOUT = ["comments", "suggestions", "tasks", "links"];
+
+  async function manualPrint(parts) {
+    if (!(await ensureModule("printer"))) return toast("The print dialog could not be loaded.", true, { action: ["Try again", () => manualPrint(parts)] });
+    //: Pictures are fetched as they come into view, and on paper every one is.
+    const page = manualPaper(parts);
+    const images = [...page.querySelectorAll("img")];
+    for (const img of images) img.loading = "eager";
+    const drawn = Promise.all(images.map((img) => img.decode().catch(() => {})));
+    return printDialog({ heading: "Print the manual", without: MANUAL_WITHOUT, live: () => drawn.then(() => page), facts: () => ({ title: MANUAL_TITLE }) });
+  }
+
+  async function openManual(topicId = "", heading = "") {
+    if (manualOpen.close) return manualOpen.show(topicId, heading);
     lazyScript("/css/manual-lazy.css");
+    await lazyScript("/js/help-page.js");
     //: The search box's meaning layer (Brief 94), in the page before the box is.
     await lazyScript("/js/meaning.js");
     await ensureModule("quickNote");
@@ -178,7 +219,8 @@
     card.className = "card modal-card manual-card";
     const returnFocus = document.activeElement;
     const onKey = (event) => {
-      if (event.key !== "Escape") return;
+      //: The print dialog, over this one, takes its own Escape.
+      if (event.key !== "Escape" || [...document.querySelectorAll(".modal-overlay")].pop() !== overlay) return;
       event.preventDefault();
       event.stopPropagation();
       manualOpen.close?.();
@@ -191,11 +233,7 @@
       if (typeof overlayClosed === "function") overlayClosed("Manual", { stay: opts?.stay === true });
     };
     const head = dialogHead("Manual", () => manualOpen.close?.());
-    const print = smallButton("ph:printer", "Print the manual (what is shown)", () => {
-      document.body.classList.add("manual-print");
-      window.addEventListener("afterprint", () => document.body.classList.remove("manual-print"), { once: true });
-      window.print();
-    });
+    const print = smallButton("ph:printer", "Print the manual (what is shown)", () => manualPrint(parts));
     print.classList.add("icon-only", "dialog-head-btn");
     print.setAttribute("aria-label", "Print the manual");
     head.querySelector(".dialog-head-actions").prepend(print);
@@ -235,13 +273,11 @@
     overlay.appendChild(card);
     wireBackdropClose(overlay, () => manualOpen.close?.());
     document.addEventListener("keydown", onKey, true);
-    document.body.appendChild(overlay);
+    //: Into the modal it was opened over (a '?' in the Quick note): outside it the manual would be inert and underneath.
+    (returnFocus?.closest?.("dialog[open]") || document.body).appendChild(overlay);
     recordTabVisit("Manual");
-    const target = topicId && document.getElementById(`manual-${topicId}`);
-    if (target) {
-      parts.topics.scrollTop = target.offsetTop;
-      target.classList.add("manual-lit");
-    }
+    manualOpen.show = (...at) => manualShow(parts.topics, ...at);
+    manualOpen.show(topicId, heading);
     search.focus();
   }
 

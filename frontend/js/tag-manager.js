@@ -74,8 +74,10 @@
       toast(error.message, true);
       return null;
     }
+    //: Private items are left as they are while private notes are locked, and said (`skipped`).
+    const left = result.skipped ? ` ${nounCount(result.skipped, "private item")} skipped while locked.` : "";
     if (!result.changed && !result.also) {
-      toast("Nothing needed changing.");
+      toast(`Nothing needed changing.${left}`);
       return result;
     }
     let { before, library } = result;
@@ -93,7 +95,7 @@
     const action = pushUndo(message, undo, redo);
     //: Documents, files and saved links wear the same tags and follow (`also`).
     const also = result.also ? ` and ${nounCount(result.also, "item")} in the Library` : "";
-    toastAction(`${message} (${tagNotesWord(result.changed)}${also}).`, "Undo", async () => {
+    toastAction(`${message} (${tagNotesWord(result.changed)}${also}).${left}`, "Undo", async () => {
       settleUndoFromToast(action);
       await undo();
     });
@@ -446,24 +448,11 @@
         const sub = document.createElement("p");
         sub.className = "muted manage-cat-sub";
         sub.textContent = "Rename, merge or remove a tag everywhere it is used. What it was on is always kept.";
-        const helpBody = document.createElement("div");
-        helpBody.className = "help-body hidden";
-        helpBody.id = "manage-tags-help";
-        helpBody.setAttribute("role", "dialog");
-        helpBody.setAttribute("aria-label", "About managing tags");
-        for (const line of [
-          "Rename changes a tag on every note, document, file, recording and saved link that has it, and carries the tags nested under it: uni to school makes uni/biology school/biology. Renaming onto a tag that exists merges the two.",
-          "Merge into folds one or more tags into another. Select several with Space to merge or remove them together. Tags that look like one (Idea and ideas, to-do and todo) are offered as one merge above the list.",
-          "Sort by name, by how many things carry a tag, or by the one used most recently. Used once shows the tags on one thing only, the usual place for a typo. The count after a tag shows what has it; a tag with others under it counts them too.",
-          "Remove everywhere takes the tag off everything that has it. Nothing is deleted, and every change can be undone.",
-          "To add or remove tags on particular notes, choose Select in the Notes list, tick them and press Tags. To change one note's tags, right-click a tag on its card.",
-          "A suggested tag you turn down on three notes or more is offered less on every note. Turned down, under the list, lists them; Offer again puts one back.",
-          "Keys: arrows move, Space selects, Enter shows what has the tag, F2 renames, Delete removes.",
-        ]) {
-          const p = document.createElement("p");
-          p.textContent = line;
-          helpBody.appendChild(p);
-        }
+        const helpBody = helpCard("manage-tags-help", "About managing tags", "Change a tag everywhere it is used, in one go.", [
+          ["Rename", "To a tag you already have, and the two become one."],
+          ["Several at once", "Select them, then merge or remove."],
+          ["Remove", "Takes off the tag. Your notes are kept."],
+        ], "tag-manager#Rename, merge, remove");
         const tools = document.createElement("div");
         tools.className = "manage-cat-tools";
         const filter = document.createElement("input");

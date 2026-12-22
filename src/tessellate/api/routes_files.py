@@ -540,7 +540,8 @@ def _read_locally(
         raise HTTPException(status_code=409, detail=reason)
     with jobs.reading("ocr", attachment.id, attachment.filename):
         if is_image:
-            text = _local_text(path, choice)
+            if (text := _local_text(path, choice)) is None:
+                raise HTTPException(status_code=409, detail=ocr.failed_read_reason(choice))
         else:
             # No `vision_reader` passed on purpose: this is the "read it
             # locally, no model" path, and the vision kind is the one that
@@ -548,7 +549,7 @@ def _read_locally(
             # empty here, which is the honest answer and is exactly what
             # sends the reader to "Read with AI".
             text = docview.extract(path).text
-    attachment.ocr_text = (text or "").strip() or None
+    attachment.ocr_text = text.strip() if is_image else (text or "").strip() or None
     session.commit()
     _forget_regions(_page_read_key(attachment.id, None))
     return _attachment_out(session, attachment)

@@ -135,7 +135,7 @@ def test_the_old_page_names_lead_to_their_groups_in_the_palette():
     features = _js("app-features.js")
     assert re.search(r'was: "what it learned", reveal: "learned-from-notes"', features)
     assert re.search(r'was: "adapt to me", reveal: "learned-from-you"', features)
-    assert "[place, row.was].some(" in _js("app-palette.js").split("function paletteScore", 1)[1]
+    assert "[place].concat(row.was || []).some(" in _js("app-palette.js").split("function paletteScore", 1)[1]
 
 
 def test_undo_is_promised_for_as_long_as_it_lasts():

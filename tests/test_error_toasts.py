@@ -36,9 +36,6 @@ JS = ROOT / "frontend" / "js"
 #: Calls whose message is an expected situation: each must be an "info" toast.
 #: Keyed by file, then the first argument's source text (whitespace folded).
 EXPECTED = {
-    'improve-panel.js': [
-        '"Write something first, then improve it."',
-    ],
     'ai-tools.js': [
     ],
     'app.js': [
@@ -337,7 +334,11 @@ FAULTS = {
         '"Replace in every document could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         '"The export could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
+    'manual.js': {
+        '"The print dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
     'documents-export.js': {
+        '"The print dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         '"The Word writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'documents-md-actions.js': {

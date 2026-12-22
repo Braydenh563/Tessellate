@@ -116,7 +116,9 @@ def test_the_name_and_the_type_share_a_row():
 def test_printing_still_hides_the_dock():
     """It used to be hidden by `.doc-toolbar`; losing that class silently put
     a toolbar on every printed page."""
-    assert "body.printing-doc .doc-dock," in CSS
+    #: The printer gets the sheets alone (2026-12-22): everything else in the body is hidden, so no class can be left off a list.
+    printed = Path("frontend/css/print-lazy.css").read_text(encoding="utf-8")
+    assert "body.printing-pages > :not(.print-paper)," in printed.split("@media print {")[1]
 
 
 def test_every_kebab_uses_the_same_icon():

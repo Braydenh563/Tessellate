@@ -81,7 +81,7 @@
   margin-top: 0;
 }
 .manual-topic {
-  padding: var(--space-2) 0 var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--divider);
 }
 .manual-topic h4 {
@@ -90,6 +90,22 @@
 }
 .manual-topic p {
   margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  max-width: 70ch;
+}
+
+/* A topic's page (help-page.js): small headings over lists, so the eye finds the job before the words. */
+.manual-topic h5 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.manual-topic ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-1);
+  padding-left: var(--space-5);
   font-size: var(--text-sm);
   line-height: 1.5;
   max-width: 70ch;
@@ -128,51 +144,3 @@
   }
 }
 
-/* Print: the manual alone, every shown topic, no scroll pane, no chrome. */
-@media print {
-  /* The app shell is a viewport-high box with its overflow hidden (and
-     `modal-open` holds the page still), so the printer got the first
-     900px and nothing past it (owner, 2026-10-12: "only prints one page").
-     Printed, every box down to the topics grows with its content. */
-  html:has(body.manual-print),
-  body.manual-print {
-    height: auto !important;
-    overflow: visible !important;
-    display: block !important;
-  }
-  body.manual-print > :not(.manual-overlay) {
-    display: none !important;
-  }
-  body.manual-print .manual-overlay {
-    position: static;
-    display: block;
-    height: auto;
-    overflow: visible;
-    background: none;
-    backdrop-filter: none;
-  }
-  body.manual-print .manual-card {
-    display: block;
-    width: auto;
-    height: auto;
-    max-height: none;
-    overflow: visible;
-    box-shadow: none;
-    border: 0;
-  }
-  body.manual-print .manual-body {
-    display: block;
-  }
-  body.manual-print .manual-topics {
-    overflow: visible;
-  }
-  body.manual-print .manual-contents,
-  body.manual-print .search-field,
-  body.manual-print .dialog-head-actions,
-  body.manual-print .manual-go {
-    display: none;
-  }
-  body.manual-print .manual-topic {
-    break-inside: avoid;
-  }
-}

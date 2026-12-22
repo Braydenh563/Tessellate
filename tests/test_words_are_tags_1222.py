@@ -124,5 +124,6 @@ def test_plain_markdown_keeps_its_folders_too(client, session) -> None:
 
 def test_plain_markdown_can_leave_the_folders_out(client, session) -> None:
     files = [("files", (name, io.BytesIO(text.encode()), "text/markdown")) for name, text in VAULT.items()]
-    assert client.post("/import/markdown", files=files, data={"folders": "0"}).status_code == 201
+    came = client.post("/import/markdown", files=files, data={"folders": "0"})
+    assert came.status_code == 201
     assert set(_categories(session).values()) == {manager.UNCATEGORISED, "Jobs"}

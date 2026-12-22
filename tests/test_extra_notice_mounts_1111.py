@@ -52,5 +52,6 @@ def test_the_slots_exist_once() -> None:
 
 def test_the_rapidocr_card_says_what_was_measured() -> None:
     row = next(e for e in extras.EXTRAS if e.id == "rapidocr")
-    assert "140 MB" in row.size and "113 MB" in row.size
-    assert "140 MB" in _read("ocr-engine.js") and "60 MB" not in _read("ocr-engine.js").split("rapidocr:")[1][:400]
+    #: Measured again for rapidocr 3 (L-general-3390), and written once: the dialog reads it from the row.
+    assert "115 MB" in row.size and "77 MB" in row.size
+    assert "rapidocr_size" in _read("ocr-engine.js") and "140 MB" not in _read("ocr-engine.js")

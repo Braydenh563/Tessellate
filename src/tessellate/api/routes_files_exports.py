@@ -11,7 +11,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -19,7 +19,7 @@ from tessellate.core import clock
 from tessellate.ai import captioning
 from tessellate.api import bounds, paging
 from tessellate.api.downloads import unsealed
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import this_computer_only, without_folders
 from tessellate.core import (
     deps,
     diskspace,
@@ -76,6 +76,20 @@ class SaveFileBody(BaseModel):
     content_base64: str = Field(max_length=bounds.FILE_BASE64_MAX)
 
 
+def export_target(filename: str) -> Path:
+    """Where an export of this name goes: the exports folder (made if need be), never over a file already there."""
+    exports = _exports_dir()
+    exports.mkdir(parents=True, exist_ok=True)
+    target = _within(exports, safe_filename(filename), typed=True)
+    # Never silently overwrite: two exports of the same chat on the same day
+    # are two files someone may want to compare.
+    if target.exists():
+        stem, suffix = target.stem, target.suffix
+        stamp = clock.wall().strftime("%Y%m%d-%H%M%S")
+        target = _within(exports, f"{stem}-{stamp}{suffix}", typed=True)
+    return target
+
+
 @router.post("/files/save", dependencies=[Depends(this_computer_only)])
 def save_generated_file(body: SaveFileBody) -> dict:
     """Write a generated export next to the notes and say where it went."""
@@ -86,16 +100,7 @@ def save_generated_file(body: SaveFileBody) -> dict:
     if len(data) > MAX_SAVE_BYTES:
         raise HTTPException(status_code=413, detail="That file is too large to save.")
 
-    exports = _exports_dir()
-    exports.mkdir(parents=True, exist_ok=True)
-    name = safe_filename(body.filename)
-    target = _within(exports, name, typed=True)
-    # Never silently overwrite: two exports of the same chat on the same day
-    # are two files someone may want to compare.
-    if target.exists():
-        stem, suffix = target.stem, target.suffix
-        stamp = clock.wall().strftime("%Y%m%d-%H%M%S")
-        target = _within(exports, f"{stem}-{stamp}{suffix}", typed=True)
+    target = export_target(body.filename)
     #: A half-written export is worse than no export: it lands in the folder
     #: Settings lists, under the name the person chose, and opens as a
     #: truncated file rather than as an obvious failure. `write_bytes`
@@ -126,6 +131,7 @@ EXPORTS_LIST_LIMIT = 50
 
 @router.get("/files/exports")
 def list_exports(
+    request: Request,
     response: Response,
     limit: int = Query(EXPORTS_LIST_LIMIT, ge=1, le=500),
     offset: int = Query(0, ge=0),
@@ -139,7 +145,7 @@ def list_exports(
     exports = _exports_dir()
     if not exports.is_dir():
         response.headers["X-Total-Count"] = "0"
-        return {"path": str(exports), "files": []}
+        return {"path": without_folders(request, str(exports)), "files": []}
     rows = []
     for entry in exports.iterdir():
         if not entry.is_file() or entry.name.startswith("."):
@@ -159,7 +165,7 @@ def list_exports(
     rows.sort(key=lambda row: (row[0], row[1]), reverse=True)
     response.headers["X-Total-Count"] = str(len(rows))
     paging.finish(response, offset, limit, len(rows))
-    return {"path": str(exports), "files": [row[2] for row in rows[offset : offset + limit]]}
+    return {"path": without_folders(request, str(exports)), "files": [row[2] for row in rows[offset : offset + limit]]}
 
 
 @router.get("/files/exports/{filename}")
@@ -399,6 +405,32 @@ class OcrBody(BaseModel):
     engine: str = Field(default="", max_length=20)
 
 
+def _read_again(session: Session, upload: MediaUpload, engine: str, is_pdf: bool) -> None:
+    #: A missing engine used to come back as a 200 with no text, which the
+    #: workspace painted as "Read <file>." over an empty panel. Say so.
+    choice = _checked_engine(engine)
+    reason = "" if is_pdf else ocr.unavailable_reason(choice)
+    if reason:
+        raise HTTPException(status_code=409, detail=reason)
+    media_dir = deps.get_config().data_dir / "media"
+    #: **A person pressing Read again is the one case that must read.**
+    #: This called `extract_and_store`, whose guards ("once per picture",
+    #: "stand down when a vision model exists") are right for the
+    #: background pass after an upload and wrong here: with a reading on
+    #: the row, or a model running, "Read again" did nothing at all.
+    read = _local_pdf_text if is_pdf else _base._local_text
+    with unsealed(media_dir / upload.filename) as plain:
+        text = read(plain, choice)
+    if text is None:
+        raise HTTPException(status_code=409, detail=ocr.failed_read_reason(choice))
+    #: No words marks an unread picture as read, and never wipes a reading that has some.
+    if text or upload.ocr_text is None:
+        upload.ocr_text = text
+        session.commit()
+        _forget_regions(_page_read_key(None, upload.id))
+    session.refresh(upload)
+
+
 @router.post("/media/{upload_id}/ocr", response_model=MediaUploadOut)
 def ocr_media(
     upload_id: int, body: OcrBody = OcrBody(), session: Session = Depends(get_session)
@@ -431,26 +463,7 @@ def ocr_media(
         else:
             _forget_regions(_page_read_key(None, upload.id))
     else:
-        #: A missing engine used to come back as a 200 with no text, which the
-        #: workspace painted as "Read <file>." over an empty panel. Say so.
-        choice = _checked_engine(body.engine)
-        reason = "" if is_pdf else ocr.unavailable_reason(choice)
-        if reason:
-            raise HTTPException(status_code=409, detail=reason)
-        media_dir = deps.get_config().data_dir / "media"
-        #: **A person pressing Read again is the one case that must read.**
-        #: This called `extract_and_store`, whose guards ("once per picture",
-        #: "stand down when a vision model exists") are right for the
-        #: background pass after an upload and wrong here: with a reading on
-        #: the row, or a model running, "Read again" did nothing at all.
-        read = _local_pdf_text if is_pdf else _base._local_text
-        with unsealed(media_dir / upload.filename) as plain:
-            text = read(plain, choice)
-        if text:
-            upload.ocr_text = text
-            session.commit()
-            _forget_regions(_page_read_key(None, upload.id))
-        session.refresh(upload)
+        _read_again(session, upload, body.engine, is_pdf)
     return MediaUploadOut(
         id=upload.id,
         url=f"/media/{upload.filename}",

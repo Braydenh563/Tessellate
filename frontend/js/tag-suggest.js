@@ -65,7 +65,8 @@
       input.setAttribute("aria-expanded", "false");
       return;
     }
-    const have = new Set(input.value.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean));
+    //: A chip field's tags (`tagChipsField`) are not in its input: they are not offered again.
+    const have = new Set([...input.value.split(","), ...(input.heldTags?.() || [])].map((t) => t.trim().toLowerCase()).filter(Boolean));
     const wanted = token.toLowerCase().replace(/^#/, "");
     const names = Object.keys(counts).filter((tag) => {
       const lower = tag.toLowerCase();
@@ -118,9 +119,9 @@
   }
 
   //: The tags among `names` whose every word is in the note this field
-  //: belongs to: Capture's box, or the edit form's.
+  //: belongs to: Capture's box, the edit form's, or the graph card's.
   function tagSuggestSaid(input, names) {
-    const box = input.id === "entry-tags" ? document.getElementById("entry-content") : input.closest("form, .card, li")?.querySelector("textarea");
+    const box = input.id === "entry-tags" ? document.getElementById("entry-content") : input.closest(".graph-popup, form, .card, li")?.querySelector("textarea");
     const words = new Set((box?.value || "").toLowerCase().match(/[a-z0-9]+/g) || []);
     if (!words.size) return new Set();
     const has = (word) => words.has(word) || words.has(`${word}s`) || (word.endsWith("s") && words.has(word.slice(0, -1)));
@@ -336,12 +337,10 @@
     help.title = "About adding tags";
     help.append(Object.assign(document.createElement("i"), { className: "ph ph-question" }));
     help.firstChild.setAttribute("aria-hidden", "true");
-    const helpBody = document.createElement("div");
-    helpBody.className = "help-body hidden";
-    helpBody.id = "note-tag-pop-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About adding tags");
-    helpBody.textContent = "A note with fewer than three tags shows + Tag. The suggested tags come from the words in the note and from your own tags; one press adds one. Don't suggest tags for this note stops the suggestions on this card only, and the same menu turns them back on.";
+    const helpBody = helpCard("note-tag-pop-help", "About adding tags", "Tags help you find notes about the same thing.", [
+      ["Add one", "Press a suggestion, or type your own."],
+      ["No thanks", "The menu here stops suggestions for this note."],
+    ], "suggested-tags#Take or turn down");
     const off = Boolean(entry.tag_suggest_off);
     const menu = kebabMenu(
       [off
@@ -459,13 +458,11 @@
 
   function renderReevaluateResult(entry, wrap) {
     const data = inlineAction.data;
-    const confidence = data.entry ? data.entry.ai_confidence : entry.ai_confidence;
-
     const head = document.createElement("p");
     head.className = "muted";
     head.textContent = data.recategorised_to
-      ? `Read: confidence ${confidence}%, moved to “${data.recategorised_to}”.`
-      : `Read: confidence now ${confidence}%.`;
+      ? `Read again, and moved to “${data.recategorised_to}”.`
+      : `Read again: it stays in “${entry.category}”.`;
     wrap.appendChild(head);
 
     // Drop suggestions the user already applied (the card re-renders after each).
@@ -550,11 +547,12 @@
       catLabel.textContent = "Could also go in:";
       catRow.appendChild(catLabel);
       for (const option of categories) {
-        const catChip = chip(`ph:folder-simple ${option.name}`, "tag", async () => {
+        const catChip = chip(option.name, "tag", async () => {
           await moveNotesToCategory([entry.id], option.name);
           inlineAction = null;
           renderEntries();
         });
+        paintCategoryDot(catChip, option.name);
         catChip.title = option.why || `Move this note to “${option.name}”`;
         catRow.appendChild(catChip);
       }

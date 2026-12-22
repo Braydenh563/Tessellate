@@ -78,8 +78,8 @@ def test_the_find_panel_speaks_the_apps_words_and_refuses_a_bad_pattern():
     "Close find" 28x28, and "Not a valid pattern" with aria-invalid="true" until the pattern parses."""
     cm = _read("documents-find-panel.js")
     #: The words are the compact panel's own labels now (docFindPanel), no longer the library's phrase table.
-    panel = cm[cm.index("function docFindToggles(") : cm.index("function docFindPanel(")] + cm[cm.index("function docFindPanel(") :]
-    for word in ('"Aa", "Match case"', '".*", "Regular expression"', '"ab", "Whole word"', '"close", "Close find"'.replace('"close", ', 'docFindButton("close", ')):
+    panel = cm[cm.index("const DOC_FIND_OPTIONS = ") :]
+    for word in ('"Match case"', '"Regular expression"', '"Whole word"', 'docFindButton("close", "Close find"'):
         assert word in panel, word
     replace = (JS.parent / "index.html").read_text(encoding="utf-8")
     for label in ("Regular expression", "Match case", "Whole word"):
@@ -116,15 +116,13 @@ def test_a_slash_word_that_matches_nothing_says_so():
     assert "`.editor-menu-empty` row" in design
 
 
-def test_a_diagram_hint_names_the_builder_keys():
-    """Row 12: under a diagram the hint named Ctrl+J and Ctrl+Shift+Enter, which do nothing there."""
-    html = (JS.parent / "index.html").read_text(encoding="utf-8")
-    line = html[html.index('<p class="muted doc-hint doc-hint-diagram">'):]
-    line = line[: line.index("</p>")]
-    assert "<kbd>Insert</kbd>" in line and "<kbd>J</kbd>" not in line and "<kbd>Enter</kbd> renames" in line
-    css = (JS.parent / "css" / "library-lazy.css").read_text(encoding="utf-8")
-    assert "#tab-documents.doc-is-code:not(.doc-is-diagram) .doc-hint-code," in css
-    assert "#tab-documents.doc-is-diagram .doc-hint-diagram {" in css
+def test_the_guide_names_the_builder_keys():
+    """Row 12: under a diagram the hint named Ctrl+J and Ctrl+Shift+Enter, which do nothing there. The hint line went
+    when help became short cards (2026-12-22, docs/DESIGN.md, Words); the diagram's Guide topic has the keys."""
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    body = next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-blocks")
+    assert "Enter renames" in body and "Delete removes" in body and "Ctrl+J" not in body and "Ctrl+Shift+Enter" not in body
 
 
 def test_diagram_announcements_name_the_item_and_say_connector():

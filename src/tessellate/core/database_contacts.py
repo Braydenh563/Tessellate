@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, ForeignKey
+from sqlalchemy import Boolean, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 
 from tessellate.core.database_models_more import Document, DocumentAiEdit, DocumentAskTurn, DocumentRevision, MediaUpload
@@ -29,6 +29,9 @@ class Contact(Base, WorkspaceMixin, PermanentIds):
     #: The person entity this contact is the record of; null for a contact no note names and that is
     #: private (a private contact's name is not copied into the entity table, which nothing seals).
     entity_id: Mapped[int | None] = mapped_column(ForeignKey("entities.id", ondelete="SET NULL"), default=None, index=True)
+    #: The person entity this contact itself made (its name written to the plain entity table), so sealing takes
+    #: back only that one and unsealing links the name again.
+    made_entity_id: Mapped[int | None] = mapped_column(Integer, default=None)
     name: Mapped[str] = mapped_column(SealedTitle(200, locked="A private contact"))
     description: Mapped[str] = mapped_column(SealedText(), default="")
     details: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")

@@ -190,7 +190,7 @@ class PageRead(Base):
     #: The model's name, or "Tesseract". Shown to the reader, because "who read
     #: this" is the first question when a transcription looks wrong.
     model: Mapped[str] = mapped_column(String(200), default="")
-    text: Mapped[str] = mapped_column(Text, default="")
+    text: Mapped[str] = mapped_column(SealedText(), default="")
     #: **A description of this page, which is not the same claim as its text.**
     #:
     #: Asked for directly: *"image captioning, how it is done and displayed
@@ -213,7 +213,7 @@ class PageRead(Base):
     #: module backfills every existing `page_reads` row with `""` rather than
     #: needing a migration of its own, the same treatment every other column
     #: added to this schema has had.
-    caption: Mapped[str] = mapped_column(Text, default="")
+    caption: Mapped[str] = mapped_column(SealedText(), default="")
     #: Which model wrote `caption`, surfaced in the UI for the same reason
     #: `model` is: a description is one model's guess, not the app's opinion.
     caption_model: Mapped[str] = mapped_column(String(200), default="")
@@ -241,7 +241,7 @@ class PageRead(Base):
     #:
     #: Additive with a scalar default, so the auto-migrator backfills every
     #: existing `page_reads` row with `""`, the same treatment `caption` had.
-    regions: Mapped[str] = mapped_column(Text, default="")
+    regions: Mapped[str] = mapped_column(SealedText(), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
@@ -269,15 +269,15 @@ class BinnedReading(Base):
     page: Mapped[int] = mapped_column(Integer, default=0)
     reader: Mapped[str] = mapped_column(String(16), default="")
     model: Mapped[str] = mapped_column(String(200), default="")
-    text: Mapped[str] = mapped_column(Text, default="")
-    caption: Mapped[str] = mapped_column(Text, default="")
+    text: Mapped[str] = mapped_column(SealedText(), default="")
+    caption: Mapped[str] = mapped_column(SealedText(), default="")
     caption_model: Mapped[str] = mapped_column(String(200), default="")
     #: A page's `PageRead.regions`: its boxes and the corrections made to
     #: them, so Undo brings back the page as it was left, not as it was read.
-    regions: Mapped[str] = mapped_column(Text, default="")
+    regions: Mapped[str] = mapped_column(SealedText(), default="")
     #: The file's name when it was binned, so the Bin can say what it was a
     #: reading of without a join to a row that may itself be gone.
-    label: Mapped[str] = mapped_column(String(300), default="")
+    label: Mapped[str] = mapped_column(SealedTitle(300, locked="A private file"), default="")
     deleted_at: Mapped[datetime] = mapped_column(DateTime, default=stamp, index=True)
 
 
@@ -309,7 +309,7 @@ class Recording(Filed, Base, WorkspaceMixin, PermanentIds):
     #: The waveform the recorder drew, as a JSON list of 0 to 100 levels.
     peaks: Mapped[str] = mapped_column(Text, default="[]")
     #: Markers pressed while recording, a JSON list of milliseconds.
-    markers: Mapped[str] = mapped_column(Text, default="[]")
+    markers: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")  # a mark carries a typed note
     #: The add-on's transcript, a JSON list of `{start, end, text, speaker}`
     #: in milliseconds (WORLD_CLASS 28.5 row 7, `core/transcript.py`); added
     #: by the auto-migrator to a database made before it.
@@ -366,7 +366,7 @@ class DocumentRevision(Base):
     #: A named version (DOCUMENTS 24 row 4, Google Docs's "Name current
     #: version"): null for an ordinary sitting. A named row is never coalesced
     #: into by the next edit, so the text it names stays the text it names.
-    name: Mapped[str | None] = mapped_column(String(120), nullable=True, default=None)
+    name: Mapped[str | None] = mapped_column(SealedTitle(120), nullable=True, default=None)
 
 
 class WhiteboardNode(Base, WorkspaceMixin, PermanentIds):

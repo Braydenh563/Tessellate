@@ -51,7 +51,8 @@ latest dated additions are at the top of
    Before a push that carries agent merges, and before a base is handed to
    workers, `python scripts/ci_red.py` (the last CI run's red tests, run again
    here, about half a minute): a red it names is fixed first, by whoever hands
-   the base out, and no brief lists "known reds". The full suite only at
+   the base out, and no brief lists "known reds". After a merge that had
+   conflicts, `python scripts/merge_lost.py` (silent when nothing was dropped). The full suite only at
    session end or for changes targeted tests cannot see (migrations, event
    bus, conftest), never by agents (four cores). Run merged agents' tests serially (the repo-`data/` guard and some ratchets
    fail only serially); agents landing close together are merged, gated and
@@ -77,9 +78,9 @@ latest dated additions are at the top of
    surface is on the glass-off list, spacing and radius are tokens. A new need
    gets its recipe and lint in the same commit (`tests/test_ui_recipes.py`).
 12. **Concise style:** no preamble or narration; bullets; five-line reports.
-13. **Help moves with the UI:** popovers, Settings, Help, the Guide topics
-   (`ai/help_chat.py`, `ai/help_topics_more.py`) and
-   `tests/test_manual_parity.py`, in the same commit.
+13. **Help moves with the UI:** a new feature goes into its Guide topic (`ai/help_topics*.py`; `tests/test_manual_parity.py`
+   looks there), and into the '?' card only if it earns one of its four rows: another row goes, a card never grows
+   (`tests/test_help_short.py`; `docs/DESIGN.md`, Words). Same commit.
 
 ## 3. Where things are written down
 

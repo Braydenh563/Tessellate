@@ -1,15 +1,14 @@
-"""Source text: L-documents-1346. Measured at 390 (scratchpad/ui-sweeps/docfindbar.js): collapsed panel 164 to 111 px, expanded 271 to 218 px,
-tools one row of five targets; the fold menu rows say their state and a pick flips the option (Match case 240 matches to 1)."""
+"""Source text: L-documents-1346, and the owner's 2026-12-22 call that one options button serves every width. Measured at 390: the collapsed
+panel is one row of five targets; the menu's rows say their state and a pick flips the option."""
 
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_the_phone_folds_the_options_into_a_state_labelled_menu():
+def test_the_options_are_one_state_labelled_menu_at_every_width():
     js = (ROOT / "frontend/js/documents-find-panel.js").read_text(encoding="utf-8")
-    assert '"on" : "off"' in js and "cm-search-fold" in js
+    assert '"on" : "off"' in js and '"cm-search-options"' in js
     css = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
-    phone = css[css.index("@media (max-width: 599.98px)", css.index(".cm-search-fold")) :]
-    assert ".cm-search-fold {\n    display: inline-block;" in phone[:1600]
-    assert ".cm-search-toggle" in phone[:1900]
+    #: One menu, not a set for a phone and another for the rest.
+    assert "cm-search-fold" not in js + css and "cm-search-toggle" not in js + css

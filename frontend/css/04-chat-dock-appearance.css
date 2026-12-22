@@ -1500,15 +1500,10 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 /* Facts of one rank in one muted size: five bordered chips claimed they were five ranks (INBOX 59). */
-.graph-popup-confidence,
 .graph-popup-facts {
   font-size: var(--text-sm);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-}
-
-.graph-popup-confidence:not(.hidden) + .graph-popup-facts::before {
-  content: "\00a0· ";
 }
 
 /* The status line's row. It holds nothing most of the time, so it must not
@@ -1686,19 +1681,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   margin-bottom: var(--space-3);
 }
 
-/* The label and its field on one line, so naming the field costs no height
-   (L-graph-108). */
-.graph-popup-tags-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.graph-popup-tags-row > input {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
 .graph-popup .row {
   margin: 0;
   align-items: center;
@@ -1750,11 +1732,11 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 /* The track itself is the radius table's choice-control row
-   (`--radius-choice`, 03-dashboard-widgets.css) and its segments keep the
-   same corner. A chip is not a segment: it is a label with a small radius
+   (`--radius-choice`, 03-dashboard-widgets.css) and its segments the corner
+   concentric with it. A chip is not a segment: it is a label with a small radius
    (`.chip`, 01-forms-settings.css; DESIGN.md "Pills"). */
 .seg button {
-  border-radius: calc(var(--radius) * 0.5 + var(--radius-md));
+  border-radius: var(--radius-in-choice);
 }
 
 /* **One corner language per row.** Measured in the chat dock, the densest row
@@ -1812,10 +1794,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   margin-top: var(--space-6);
 }
 
-.settings-group>h3:first-child {
-  margin-top: 0;
-}
-
 /* The sentence explaining why you would restart takes its own line rather
    than a third of the row. Reported with a screenshot: two buttons squeezed
    against the left edge with a two-line paragraph running off to the right,
@@ -1836,6 +1814,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   justify-content: space-between;
   gap: var(--space-6);
   padding: var(--space-4) 0;
+  /* The rows meet: each pads its own words and a hairline divides them. */
+  margin-block: 0;
   border-top: 1px solid var(--divider);
   flex-wrap: wrap;
 }
@@ -2142,6 +2122,7 @@ label.setting-check,
   .setting-row {
     flex-direction: column;
     align-items: stretch;
+    gap: var(--space-2); /* a name is nearer its own field than the line over it */
   }
 
   .setting-control,
@@ -2529,29 +2510,45 @@ span > .chip {
    glyph Drafts and Favourites lead with, so every name in the list starts on
    one edge (INBOX 437 (4): All and the categories began 23px left of Drafts,
    Favourites and Tags). */
-/* Its middle on the name's capitals (INBOX 592): the box is 1em of the
-   glyph size (1.15 of the name's), so -0.19em puts its centre 0.36 of the
-   name's em above the baseline, where `.ph`'s -0.12em puts a glyph's. An
-   inline-block takes `translate`, so the label recipe's move is off: this is
-   placed from the baseline, like any icon in running text. `.ph.` because
-   `.ph` and `.ph-lead` come later at the same weight (it never had its own
-   -0.125em). */
-.ph.category-row-dot {
+/* **A category's mark** (DESIGN.md; `paintCategoryDot`, the one painter): its
+   icon in its colour, or its colour dot. One slot of 1em either way, so the
+   names under one another start at one edge. Its middle sits on the name's
+   capitals (INBOX 592): -0.19em puts the box's centre 0.36em above the
+   baseline; `contain` drops the glyph's own baseline, which stood an icon 2px
+   under where its dot was (measured). The dot is a gradient, not a ground, because forced colours keep
+   a gradient. `i.` because `.ph` comes later at the same weight. */
+i.category-mark {
+  flex: 0 0 auto;
   display: inline-block;
   width: 1em;
   height: 1em;
+  margin-inline-end: 0.35em;
   vertical-align: -0.19em;
   translate: none;
-  border-radius: var(--radius-pill);
-  background: radial-gradient(circle, var(--category-dot) 0 30%, transparent calc(30% + 0.5px));
-}
-/* A category's icon in place of its dot (L-ui-modernisation-1379): the glyph
-   or emoji in the category's colour, on no disc (paintCategoryDot). */
-.ph.category-row-dot.has-category-icon {
-  background: none;
   color: var(--category-dot);
+  background: radial-gradient(circle closest-side, currentcolor calc(42% - 0.5px), transparent 42%);
+  font-style: normal;
   line-height: 1;
   text-align: center;
+  contain: layout;
+}
+i.category-mark.has-category-icon {
+  background: none;
+}
+i.category-mark:not([data-emoji=""])::before {
+  content: attr(data-emoji);
+}
+:root[data-contrast="on"] i.category-mark {
+  color: color-mix(in oklab, var(--category-dot), var(--ink) 35%);
+}
+/* A holder with a gap of its own, or one whose chip hugs the name. */
+:is(.chip.category, .note-picker-category, .library-card-category, .manage-cat-main, .contents-row, .chat-source-row, .art-legend-item, .legend-item, .sheet-row, .swatch-preview, .rich-picker-tile) > i.category-mark {
+  margin-inline-end: 0;
+}
+:is(.chip.category, .note-picker-category, .library-card-category) > i.category-mark:not(.has-category-icon) {
+  width: 0.5em;
+  height: 0.5em;
+  background: radial-gradient(circle closest-side, currentcolor calc(100% - 0.5px), transparent);
 }
 
 /* Absolutely positioned, so it overlays the row on hover instead of sitting
@@ -2790,6 +2787,7 @@ span > .chip {
 .note-picker-lines {
   display: flex;
   flex-direction: column;
+  gap: var(--space-1);
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -2827,15 +2825,7 @@ span > .chip {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-}
-
-.note-picker-category::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 0.5em;
-  height: 0.5em;
-  border-radius: var(--radius-pill);
-  background: var(--category-dot);
+  margin-inline-end: var(--space-1);
 }
 
 /* The check: an empty ring while the row is off, the accent with a tick when
@@ -2989,12 +2979,7 @@ span > .chip {
   margin: 0;
 }
 
-/* The dialog footer recipe (`.space-dialog-actions`) with what is held on the
-   left. The recipe's own top margin is the column's gap here. */
-.note-picker-foot {
-  margin-top: 0;
-}
-
+/* The dialog footer recipe (`.space-dialog-actions`) with what is held on the left. */
 .note-picker-foot > #note-picker-count {
   margin-right: auto;
   font-size: var(--text-sm);
@@ -3891,9 +3876,6 @@ span > .chip {
   padding: var(--space-8) var(--doc-gutter);
 }
 
-/* Same default-<p>-margin fix as .doc-hint below, this is the other half of
-   the gap that stacked on top of it. */
-
 /* --- the dock above the editor ------------------------------------------------
    Title on the left, everything else on the right, wrapping between the two
    rather than through the middle of a control group. See the note on
@@ -4397,13 +4379,6 @@ span > .chip {
   color: var(--muted);
 }
 
-.doc-hint kbd {
-  padding: 0.05rem var(--space-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
-}
-
 .doc-ai-card {
   width: min(46rem, 92vw);
   display: flex;
@@ -4456,23 +4431,6 @@ span > .chip {
   margin-bottom: 0;
 }
 
-/* The track is the strip height, and its segments fill it rather than floating
-   inside a taller well: measured, a 28px label in a 38px track. `--space-1` of
-   padding is what leaves the segment concentric with the track at
-   `--radius-inner`, which is the relationship INBOX 101 picked that token for. */
-.doc-ai-card > #doc-ai-verb {
-  height: var(--control-h);
-  padding: var(--space-1);
-}
-
-.doc-ai-card > #doc-ai-verb label {
-  /* The label's own height comes from the track less its padding, so one number
-     decides the strip and nothing restates it. */
-  display: inline-flex;
-  align-items: center;
-  padding-block: 0;
-}
-
 /* **And between 600 and 1100, the same decision** (round 2 hole-poking,
    `touch.js` at 820 and 1024 with a coarse pointer): the band still took
    its toasts from the top, full width under the header, and a due
@@ -4498,7 +4456,6 @@ span > .chip {
    largest type in the dialog and the field a reader types into was the
    smallest. One size for both, and it is the field's: a toggle states a mode,
    it does not need to shout. */
-.doc-ai-card > #doc-ai-verb label,
 .doc-ai-card > .doc-ai-scope {
   font-size: var(--text-md);
 }
@@ -4528,44 +4485,6 @@ span > .chip {
    (07-whiteboard-misc.css records finding ten rows written that way and drawing
    left), so a class that looks like alignment and is not would be the same trap
    a third time. */
-
-/* --- the assistant's head and its three verbs (the owner, 2026-09-24:
-   "redesign the top section of this panel, it is poorly structured and
-   there's definitely a better, more modern and professional way").
-
-   Measured before (scratchpad/ui-sweeps/docaihead.js, 1440x900): the head
-   held a 32px round bordered '?', a 97px tonal "History" and a 28px bordered
-   close, three shapes at two heights; the verb control was 318px of a 688px
-   column, its segments 30px tall in a 40px track; the unchosen verbs were
-   drawn in the muted ink, which is the colour this app gives a disabled
-   control, so "Write" read as unavailable; and the chosen one differed from
-   them by an 11% ink tint alone.
-
-   Now the head is one row: the title and its '?' on the left, History and
-   Close on the right, all three the same quiet icon button. The verbs
-   are the panel's full width in three equal segments that fill the track;
-   an unchosen verb is in the body ink, and the chosen one keeps the
-   segmented recipe's fill and ink (no lift: a segment sits in its track,
-   INBOX 101) and adds weight and a ring in the accent, so which mode is on
-   reads at a glance without any segment looking switched off.
-
-   The head itself is now `.dialog-head`/`.dialog-head-actions`/
-   `.dialog-head-btn` (07-whiteboard-misc.css): DESIGN.md's "A dialog's head"
-   recipe, rolled out to every modal head that carried a text "Close"
-   instead (INBOX 431 f). This panel keeps only what is specific to it, the
-   verb segments below. */
-.doc-ai-card > #doc-ai-verb {
-  display: flex;
-  align-self: stretch;
-  width: 100%;
-  margin: 0;
-}
-
-.doc-ai-card > #doc-ai-verb label {
-  flex: 1 1 0;
-  min-width: 0;
-  color: var(--ink);
-}
 
 /* --- settings: one column for every "?", and a pane title that is a title ---
    Owner, with screenshots: "some of the settings items were missed like one
@@ -5476,7 +5395,8 @@ input.doc-title-input:focus-visible {
 
 /* Words, not a box: they start on the text's own edge. */
 .tour-actions > .ghost {
-  margin-inline-start: calc(-1 * var(--space-5));
+  padding-inline: var(--space-3);
+  margin-inline-start: calc(-1 * var(--space-3));
 }
 
 .tour-actions-end {
@@ -5492,7 +5412,7 @@ input.doc-title-input:focus-visible {
 .tour-replay-buttons {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-  gap: 0 var(--space-4);
+  gap: var(--space-1) var(--space-4);
   margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
@@ -5722,26 +5642,6 @@ button.ghost.tour-row:is(:focus-visible, :has(:focus-visible)) {
   margin-bottom: var(--space-1);
 }
 
-.manage-cat-dot {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: var(--radius-pill);
-  flex: 0 0 auto;
-  background: var(--category-dot);
-}
-/* Wider than the dot, centred on its slot (width less both margins is the
-   dot's 0.625rem), so every row's name starts at one edge. */
-.manage-cat-dot.has-category-icon {
-  width: 1.125rem;
-  margin-inline: calc(var(--space-1) * -1);
-  height: auto;
-  border-radius: 0;
-  background: none;
-  color: var(--category-dot);
-  line-height: 1;
-  text-align: center;
-}
-
 /* The swatch picker (DESIGN.md, "A choice among colours"): a radiogroup of
    round swatches, six to a row, and one worded Automatic below them. The hue
    is `--swatch`, set through the CSSOM by swatchPicker (categories-panel.js).
@@ -5756,13 +5656,28 @@ button.ghost.tour-row:is(:focus-visible, :has(:focus-visible)) {
   font-weight: 500;
 }
 
-.swatch-card .swatch-preview::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 50%;
-  background: var(--category-dot);
+.look-head {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-md);
+}
+
+.look-says {
+  margin: 0 0 var(--space-3);
+}
+
+.look-icons {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* The one in force, in the checked swatch's own ring. */
+.look-icons > button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.swatch-card > .confirm-actions {
+  margin-top: var(--space-5);
 }
 
 .swatch-picker {

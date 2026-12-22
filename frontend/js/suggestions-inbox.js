@@ -18,15 +18,6 @@
     ["types", "Link types", "Links whose own words say what kind of link they are."],
   ];
 
-  const INBOX_HELP = [
-    "The list at the top picks the kind of suggestion; each row says how many are waiting, as in Links (3).",
-    "Links: pairs worth connecting, with every reason: similar wording, people or things both name, a note both link with, a rare tag both carry. Add a reason before Link, or leave it to Atlas; Link N above 70% shows when pairs are that sure, and links them all, and the More menu beside it has Suggest reasons and Explain your existing links.",
-    "Tensions: Start the review reads likely pairs with your local model and shows the two sides with their dates. Nothing runs until you start it.",
-    "Names: \"Sam\" and \"Sam Lee\", or one name spelled two ways. Merge keeps the fuller name and moves every mention; the other name is kept as an alias, so it is never found twice.",
-    "Link types: a link whose sentence says \"for example\", \"continues\", \"evidence\", \"contradicts\" or \"background\". Accepting gives the link that type; the graph draws it.",
-    "Every Link, Merge or type you accept, and every one you dismiss, teaches the inbox which reasons to trust in your notebook. A dismissed suggestion does not come back.",
-  ];
-
   //: One element and its class: the inbox builds every row by hand.
   const inboxEl = (tag, className) => Object.assign(document.createElement(tag), { className });
 
@@ -129,15 +120,12 @@
     if (closeButton) actions.appendChild(closeButton);
     head.querySelector(".sheet-title")?.after(help);
     head.appendChild(actions);
-    const helpBody = inboxEl("div", "help-body hidden");
-    helpBody.id = "inbox-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About suggestions");
-    for (const line of INBOX_HELP) {
-      const p = document.createElement("p");
-      p.textContent = line;
-      helpBody.appendChild(p);
-    }
+    const helpBody = helpCard("inbox-help", "About suggestions", "Changes the app suggests, and you decide on each one.", [
+      ["Links", "Notes that seem to belong together."],
+      ["Tensions", "Notes that may disagree."],
+      ["Names", "One person written two ways."],
+      ["Not useful", "Dismiss it, and it stays away."],
+    ], "links#Suggested links");
     head.after(helpBody);
   }
 

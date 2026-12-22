@@ -52,7 +52,8 @@ from collections.abc import Iterator
 from tessellate.core import clock
 from tessellate import SUPPORT_EMAIL
 from tessellate.ai.provider import ProviderError
-from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_lead, guide_outside, guide_table, guide_titles, guide_ways, help_title_keywords, help_words, presets, variants
+from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_lead, guide_outside, guide_table, guide_titles, guide_ways, help_page, help_title_keywords, help_words, presets, variants
+from tessellate.ai.ask_chips import with_asks  # the chips under an answer
 from tessellate.ai.guide_lead import help_sentences  # the sentence cutter, a leaf with the lead rules (G5)
 from tessellate.ai.help_topics_core import HELP_TOPICS  # the table, moved out whole (AI23)
 from tessellate.ai.help_words import normalise_keys as _normalise_keys  # a leaf: chords in one spelling
@@ -560,7 +561,7 @@ def system_answer(topics: list[dict], said: str = "", question: str = "") -> dic
     lines = ([said.strip()] if said.strip() else []) + [f"### {topic_title(first)}"]
     if meta.get("path"):
         lines.append(f"**Where:** {meta['path']}")
-    lines.append(first["body"])
+    lines.append(help_page.as_markdown(first["page"]))
     steps = meta.get("steps") or ()
     if steps:
         lines.append("\n".join(f"{n}. {step}" for n, step in enumerate(steps, 1)))
@@ -594,7 +595,7 @@ def help_listing() -> dict:
                     "title": topic_title(topic),
                     "path": TOPIC_META.get(topic_id, {}).get("path", ""),
                     "lead": TOPIC_LEADS.get(topic_id, ""),  # never prompt text (INBOX 1612)
-                    "body": topic["body"],
+                    "body": topic["page"],  # drawn as a page (help-page.js)
                     "find": help_words.find_words(topic["keywords"], topic_title(topic)),
                     "link": topic["badge"],
                     "image": image_for(topic_id),
@@ -1064,17 +1065,6 @@ def _aware(reply: dict, question: str, tab: str | None, actions: list[str] | Non
     return with_asks({**reply, "tip": line}) if line else reply
 
 
-def with_asks(reply: dict) -> dict:
-    """`reply` with every question its text suggests as a chip that asks the
-    Guide (INBOX 1497: "if it suggests a next question, I want a button
-    to one click ask"). The sentence may stay; the chip is the action. A reply
-    that already carries its own asks (what to ask in Chat) is left alone."""
-    from tessellate.ai import ask_chips
-
-    lifted = [] if reply.get("asks") else ask_chips.lift(f"{reply.get('content') or ''}\n\n{reply.get('tip') or ''}")
-    return {**reply, "asks": lifted, "asks_to": "guide"} if lifted else reply
-
-
 def composed_only(question: str) -> dict | None:
     """The turns that are the same with or without a model (G5 parity): a
     greeting or thanks, a yes or no about the app, and a question about the
@@ -1128,16 +1118,13 @@ def offline_answer(
     Reminders tab" into a way to get there, and they are exactly as true with
     the model off.
     """
-    from tessellate.ai import guide_intent
-
     question = (question or "").strip()[:MAX_MESSAGE_CHARS]
     if (fixed := composed_only(question)) is not None:
         return fixed
+    typed = question
     question, said = _read_as(question)
     if (fixed := composed_only(question) or _early_reply(question, tab) or guide_outside.summed(question)) is not None:
         return fixed
-    #: Understood by its words, so "Taking that as" is not said.
-    said = "" if guide_intent.read(question) else said
     topics = topics_for(question, tab) if question else []
     #: "where do they show up" names nothing: it is about the last question's topic (G5 e).
     topics = topics or guide_lead.follow_topics(question, history, topics_for)
@@ -1149,6 +1136,7 @@ def offline_answer(
     #: (INBOX 430's layout), which the client offers as "From the help".
     topics = led.topics if led else topics
     return with_asks({
+        "as_typed": said and typed,
         "content": f"{said}{guide_ways.answer(question, topics, tab, lambda: composed_answer(question, topics, led))}",
         "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
@@ -1161,13 +1149,17 @@ def _read_as(question: str) -> tuple[str, str]:
     so ("Reading that as ..."), as the composer's answers open (ledger row
     404): "hwo do i set a remnder" gets the steps "how do I set a reminder"
     gets, not the topic's first sentence."""
-    from tessellate.ai import composer_ack, question_noise
+    from tessellate.ai import composer_ack, guide_intent, line_reading, question_noise
 
+    if (given := line_reading.as_typed(question)) is not None:
+        return given, ""
     fixed: list = []
     repaired = question_noise.repair(question_noise.tidy(" ".join(question.split())), fixed=fixed) if question else question
     #: A repair that breaks one of the help's own phrases is no repair: "note history" is not "not history" (L-chat-1).
     if not fixed or any(_keyword_in(k, question.lower()) and not _keyword_in(k, repaired.lower()) for k in _KEYWORD_TOPICS):
         return question, ""
+    if guide_intent.read(repaired):
+        return repaired, ""  # understood by its words, so "Taking that as" is not said
     said = "".join(part[1] for part in composer_ack.acknowledge(repaired, voice="natural", seed=question))
     return repaired, said
 
@@ -1200,7 +1192,8 @@ def answer_stream(
     if not question:
         yield {"type": "done", "content": "", "badges": [], "sources": []}
         return
-    if (fixed := composed_only(question)) is not None:
+    read = _read_as(question)[0]
+    if (fixed := composed_only(read)) is not None:
         yield {"type": "delta", "text": fixed["content"]}
         yield {"type": "done", **fixed, "composed": True}
         return
@@ -1215,7 +1208,7 @@ def answer_stream(
         yield {"type": "done", **offline, "composed": True}
         return
 
-    messages, topics = _prompt_for(question, history, tab, context)
+    messages, topics = _prompt_for(read, history, tab, context)
     pieces: list[str] = []
     #: `GUIDE_MODE` rather than `"quick"`: same brevity, same temperature,
     #: but thinking is not turned off, so the `thinking` events below are
@@ -1269,12 +1262,13 @@ def answer(
     question = question.strip()[:MAX_MESSAGE_CHARS]
     if not question:
         return {"content": "", "badges": [], "sources": []}
-    if (fixed := composed_only(question)) is not None:
+    read = _read_as(question)[0]
+    if (fixed := composed_only(read)) is not None:
         return {**fixed, "composed": True}
     if not ollama.is_running():
         return {**_aware(offline_answer(question, tab, context, history), question, tab, actions), "composed": True}
 
-    messages, topics = _prompt_for(question, history, tab, context)
+    messages, topics = _prompt_for(read, history, tab, context)
     #: Still `"quick"`, not `GUIDE_MODE`: this is the one-shot fallback, taken
     #: only when a stream could not be opened, and it returns one object at the
     #: end. There is nowhere for thinking to be shown on this path, so paying

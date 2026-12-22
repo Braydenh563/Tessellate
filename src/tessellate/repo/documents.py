@@ -30,7 +30,8 @@ from tessellate.core.database import (
     like_escape,
     utcnow,
 )
-from tessellate.repo import NotFound
+from tessellate.entry import private_files, private_words
+from tessellate.repo import Invalid, NotFound
 from tessellate.repo.references import like_part
 
 logger = logging.getLogger(__name__)
@@ -68,8 +69,12 @@ def get_any(session: Session, document_id: int) -> Document:
     return document
 
 
-def create(session: Session, *, title: str, content: str, file_type: str) -> Document:
-    """A new document with its id; the route logs and commits."""
+def create(session: Session, *, title: str, content: str, file_type: str, from_note_id: int | None = None, from_file: str | None = None) -> Document:
+    """A new document with its id; the route logs and commits. Refused when words are expanded from a private note."""
+    if private_words.private_source(session, [from_note_id]) and content.strip():
+        raise Invalid("A private note's words stay in the note: make it public to expand it.")
+    if private_files.is_private_source(session, from_file):
+        raise Invalid("That picture or file is private, so its words stay private: save them as a note.")
     document = Document(title=title, content=content, file_type=file_type)
     session.add(document)
     session.flush()
@@ -306,12 +311,14 @@ def shelved(session: Session, limit: int) -> list[Document]:
     ))
 
 
-def count(session: Session, file_type: str | None = None) -> int:
-    """How many documents there are, or how many of one file type."""
-    stmt = select(func.count(Document.id))
-    if file_type:
-        stmt = stmt.where(Document.file_type == file_type)
-    return session.scalar(stmt) or 0
+def count(session: Session) -> int:
+    """How many documents there are."""
+    return session.scalar(select(func.count(Document.id))) or 0
+
+
+def count_by_type(session: Session) -> dict[str, int]:
+    """How many documents there are of each file type, in one read."""
+    return dict(session.execute(select(Document.file_type, func.count(Document.id)).group_by(Document.file_type)).tuples().all())
 
 
 def count_unbinned(session: Session) -> int:

@@ -367,25 +367,15 @@
           <i class="ph ph-question" aria-hidden="true"></i>
         </button>
         <div class="help-body hidden" id="lock-lan-cert-help" role="dialog" aria-label="How to trust this notebook on a phone">
-          <p>
-            Do this once per phone, so this address is trusted and never warns again.
-          </p>
-          <p>
-            iPhone: press Install the certificate in Safari and choose Allow.
-            Then, in the iPhone's own Settings app, General, VPN and Device
-            Management, Tessellate, Install. Then General, About, Certificate
-            Trust Settings, and switch it on.
-          </p>
-          <p>
-            Android: open the downloaded file from the phone's own system
-            settings app (Security, Encryption and credentials, Install a certificate, CA
-            certificate).
-          </p>
-          <p>
-            The first time this phone signs in, the computer the notebook is
-            on asks whether to let it in: choose Allow there, and the phone
-            opens by itself (it waits up to three minutes).
-          </p>
+          <template>
+            <p>Do this once on each phone, and it opens the app without a warning.</p>
+            <ul>
+              <li><b>iPhone</b> Install the certificate in Safari. Then turn it on in iPhone Settings.</li>
+              <li><b>Where</b> General, VPN and Device Management. Then About, Certificate Trust Settings.</li>
+              <li><b>Android</b> Phone settings, Security, Install a certificate, CA certificate.</li>
+              <li><b>First sign-in</b> Choose Allow on the computer the notebook is on.</li>
+            </ul>
+          </template>
         </div>
       </div>
     </div>
@@ -413,23 +403,14 @@
         </span>
       </div>
       <div class="help-body hidden" id="lock-forgot-help" role="dialog" aria-label="About resetting your password">
-        <p>
-          Ordinary notes, documents, boards and settings are not encrypted
-          with your password, so neither path touches them. Private notes
-          are: only your password or your recovery key opens them.
-        </p>
-        <p>
-          With the recovery key you choose a new password and keep every
-          private note. The key you used stops working and a new one is shown
-          once, so save that one too. Every other open session is signed out.
-        </p>
-        <p>
-          Without it, a reset clears the password so you can set a new one.
-          Private notes stay sealed for good; a sealed backup still opens
-          with its own password. You need a six-digit code that Tessellate
-          prints in the terminal it runs in (or a file in the data folder, when there is no terminal), valid for ten minutes, one use. "Allow other devices on this network" is
-          turned off. Either way it can only be done on this computer.
-        </p>
+        <template>
+          <p>Get back into your notebook on this computer, with your ordinary notes safe.</p>
+          <ul>
+            <li><b>Recovery key</b> Choose a new password. Private notes stay readable.</li>
+            <li><b>No key</b> Reset with a code this computer shows. Private notes stay locked for good.</li>
+            <li><b>After the key</b> A new one is shown once. Save it.</li>
+          </ul>
+        </template>
       </div>
       <p id="lock-forgot-remote" class="notice hidden">
         <i class="ph ph-desktop" aria-hidden="true"></i>
@@ -455,9 +436,7 @@
         </div>
         <div id="lock-forgot-reset-pane" class="lock-forgot-pane hidden" role="tabpanel" aria-labelledby="lock-forgot-lost">
           <p class="muted">
-            A reset keeps notes, documents, boards and settings. Private notes are
-            lost for good, because only your password or recovery key opens them;
-            a sealed backup keeps its own password.
+            A reset keeps notes, documents, boards and settings. Private notes are lost for good.
           </p>
           <p class="muted">In a terminal, in the app's folder:</p>
           <div class="row lock-forgot-command">
@@ -465,7 +444,7 @@
             <button type="button" id="lock-reset-copy" class="ghost small"
               title="Copy the command" aria-label="Copy the command"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy</button>
           </div>
-          <p class="muted">Or reset here. A six-digit code is printed in the terminal where Tessellate is running, or saved to a file in the data folder if it has no terminal, so only someone at this computer can reset.</p>
+          <p class="muted">Or reset here with a six-digit code. It is in the terminal Tessellate runs in, or a file in the data folder.</p>
           <button id="lock-reset-send" type="button" class="ghost lock-forgot-action">Print a code</button>
           <p id="lock-reset-where" class="muted hidden" role="status"></p>
           <button id="lock-reset-open-logs" type="button" class="ghost small hidden">Open the data folder</button>
@@ -504,22 +483,15 @@
           title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
       </span>
     </div>
-    <div class="help-body hidden" id="recovery-key-dialog-help" role="dialog" aria-label="What a recovery key does">
-      <p>
-        If you forget your password, "Forgot your password?" on the lock
-        screen takes this key and a new password, and keeps your private
-        notes. Without it, a reset leaves them sealed for good.
-      </p>
-      <p>
-        The app never stores the key, so it can't show it again. Making a new
-        one in Settings, Account &amp; security replaces it, and the old one
-        stops working.
-      </p>
-      <p>
-        Download .txt asks where to save it. In the desktop app the Save
-        dialog starts in Documents and refuses the notebook's own folder,
-        since a key beside the notebook opens it for anyone who copies it.
-      </p>
+    <div class="help-body hidden" id="recovery-key-dialog-help" role="dialog" aria-label="What a recovery key does" data-guide="recovery-keys#The recovery key">
+      <template>
+        <p>This key opens your private notes if you forget your password.</p>
+        <ul>
+          <li><b>Save it now</b> It is shown once, and the app keeps no copy.</li>
+          <li><b>Where</b> Somewhere away from this computer, not beside the notebook.</li>
+          <li><b>Lost it</b> Make a new one in Settings while you know your password.</li>
+        </ul>
+      </template>
     </div>
     <div id="recovery-key-offer">
       <p class="muted">Forget your password, and a recovery key sets a new one with your private notes kept. Recommended.</p>
@@ -618,15 +590,15 @@
         </button>
         <span id="help-chat-menu" class="atlas-menu"></span>
       </form>
-      <div class="help-body hidden" id="help-chat-help" role="dialog" aria-label="About this chat">
-        <p>
-          Atlas is named for a book of maps: it is the reference you open to
-          find your way around this app. Quick "how do I…" answers about
-          Tessellate itself, not your notes, and nothing here is saved.
-          It answers on your utility model, with smart model routing on or
-          off, and Settings, Models can give the guide a model of its own. While it answers you can keep typing:
-          Enter queues the question above the box, with Edit and Remove.
-        </p>
+      <div class="help-body hidden" id="help-chat-help" role="dialog" aria-label="About this chat" data-guide="guide">
+        <template>
+          <p>Ask how to do something in this app.</p>
+          <ul>
+            <li><b>Ask</b> Type "how do I" and what you want to do.</li>
+            <li><b>Not your notes</b> For those, use Ask or Chat.</li>
+            <li><b>Private</b> Nothing you type here is saved.</li>
+          </ul>
+        </template>
       </div>
     </div>
   </script>
@@ -670,26 +642,16 @@
             aria-label="Close" title="Close (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
         </span>
       </div>
-      <div class="help-body hidden" id="command-palette-help" role="dialog" aria-label="About the agent">
-        <p>
-          Agent in the status bar opens and closes this from any tab<span data-keys-clause="askAgent">, and so does <kbd data-keys="askAgent"></kbd></span>.
-          <span data-keys-clause="editorMenu"><kbd data-keys="editorMenu"></kbd> where you are not writing opens it with the command list showing.</span> The ... menu's Open in chat keeps the
-          conversation and carries on in the Chat tab. Enter sends, Shift+Enter starts a line, Down moves into
-          the starters and Escape closes. It uses the same model, tools and
-          notebook the Chat tab does, so anything it writes or files is real,
-          and it answers from what you have written; tick the box below to
-          hand it whatever you have open. It remembers this conversation until
-          you press Start over. With no model it still runs: every starter
-          answers from your notes, and an act (remind me, tag, link, add to
-          today's note) comes as a card you confirm and can undo. A plan it
-          draws waits for Run the plan, each step's writes listed; Stop ends it
-          between two steps, and Undo <kbd data-keys="undo"></kbd> takes back its last write. While it
-          works the box stays open: Enter queues what you typed under it, with
-          Edit and Remove, and each goes when the run before it ends. The paperclip,
-          a drop or a paste adds files as chips (any kind, up to four); nothing is
-          saved until you send, and the x on a chip takes one back. On a phone
-          it opens as a sheet from More.
-        </p>
+      <div class="help-body hidden" id="command-palette-help" role="dialog" aria-label="About the agent" data-guide="popup-agent#Open and type">
+        <template>
+          <p>Ask the agent to look something up or do it for you, from any tab.</p>
+          <ul>
+            <li><b>Open it</b> Agent in the status bar, or <kbd data-keys="askAgent"></kbd></li>
+            <li><b>Changes</b> You confirm each one first, and can undo it.</li>
+            <li><b>This page</b> Tick the box below to hand it what you have open.</li>
+            <li><b>Carry on</b> Open in chat, in the ... menu, moves it there.</li>
+          </ul>
+        </template>
       </div>
       <div class="command-palette-bar">
         <!-- A textarea, not an `<input>`. Reported directly: "the input bar
@@ -823,44 +785,16 @@
             aria-label="Close" title="Close (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
         </span>
       </div>
-      <div class="help-body hidden" id="finder-help" role="dialog" aria-label="How this searches">
-        <p>
-          Every kind of thing you keep here is searched at once, by the words
-          you typed and by what they mean, so a note that says the same thing
-          in different words still comes back. Each result says which of the
-          two found it. A note you open from a result has your words marked.
-        </p>
-        <p>Point at a result to see its handle, then drag it onto the chat, a board, a document or the tray.</p>
-        <p>The kinds under the box stay on one line: the ones your words found come first with how many, and More holds the rest.</p>
-        <p>To run a command or go to a place, the command palette <kbd data-keys="palette"></kbd> is quicker.</p>
-        <p>
-          Narrow it with operators, alone or together:
-        </p>
-        <ul class="finder-help-ops">
-          <li><code>tag:recipes</code> things tagged recipes</li>
-          <li><code>in:work</code> only the Work space</li>
-          <li><code>status:reading</code> a property you gave things, by its name; <code>rating:&gt;3</code> compares</li>
-          <li><code>kind:chat</code> one kind: note, document, board, map, file, bookmark, reminder, chat or recording</li>
-          <li><code>before:2026-01</code> and <code>after:2025-06-30</code> by the day it was written; a day name works too, and before:tuesday leaves Tuesday out</li>
-          <li><code>has:image</code> with an image, a file, a link, a reminder, a task or a highlight</li>
-          <li><code>is:pinned</code> pinned, archived, done, open or a draft; <code>is:deleted</code> looks in the bin, which is otherwise left out</li>
-          <li><code>title:budget</code> only titles that say it</li>
-          <li><code>"exact phrase"</code> those words in that order</li>
-          <li><code>-word</code> leaves out anything that says it; <code>-tag:work</code>, <code>-kind:</code>, <code>-is:</code> or <code>-title:</code> leave out what matches</li>
-        </ul>
-        <p>
-          Spaces, saved searches and filters, templates, flashcard and quiz sets, meetings and contacts are found by name too, and each is a kind in the row under the box. A saved snippet opens on the snippet.
-          Up and Down walk the results, Enter opens one, Escape closes.
-          The star saves the search as a row in the Notes sidebar.
-          The suggestions under the box close on Escape, on a click outside
-          them, or when you scroll the results behind.
-        </p>
-        <p>
-          When nothing matches, the box says what it searched and offers one
-          way on: every kind when a kind is chosen, “Maybe you mean” with the
-          title nearest your words, the word spelled as the dictionary has it,
-          or the nearest feature by name.
-        </p>
+      <div class="help-body hidden" id="finder-help" role="dialog" aria-label="How this searches" data-guide="search#What it looks through">
+        <template>
+          <p>Search notes, documents, boards, files and more, all at once.</p>
+          <ul>
+            <li><b>Search</b> Type any words. Notes that mean the same come up too.</li>
+            <li><b>Narrow it</b> Press Notes, Documents or another kind under the box.</li>
+            <li><b>Use a result</b> Press it to open it, or drag it onto a board or chat.</li>
+            <li><b>Keep it</b> The star saves the search in the Notes sidebar.</li>
+          </ul>
+        </template>
       </div>
       <div class="search-field finder-bar">
         <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
@@ -1062,7 +996,7 @@
         <button type="button" class="icon-only ghost small dialog-head-btn" data-close-dialog="note-template-dialog" title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
       </span>
     </div>
-    <p class="muted">The preview shows the note as it will read. It fills the Capture box; every line is yours to change, and today's date is filled in.</p>
+    <p class="muted">Fills the Capture box with this note, with today's date in it. Every line is yours to change.</p>
     <div class="doc-template-body">
       <ul id="note-template-list" class="doc-ai-history-list" role="radiogroup" aria-label="Templates"></ul>
       <div id="note-template-preview" class="doc-template-preview" aria-hidden="true" inert></div>
@@ -1155,21 +1089,16 @@
           title="Close (Esc)" aria-description="Close (Esc), your words are kept for next time" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
       </span>
     </div>
-    <div class="help-body hidden" id="quick-note-help" role="dialog" aria-label="About quick notes">
-      <p>This opens from any tab<span data-keys-clause="quickNote">, with <kbd data-keys="quickNote"></kbd></span>, and the note is saved without leaving
-        the page you are on. Ctrl+Enter saves; <code>#word</code> anywhere in
-        the text tags the note, and shows as a chip under the box with any day
-        or time it read; <code>[[</code> links to another note, <code>@</code> mentions a person and <code>/</code>
-        opens the block menu, as in Capture; press a day's chip to add a reminder on the note
-        (on already when the note starts "remind me"). It is filed in the background, by Atlas when a
-        model is running and from your own notes when not. Escape closes it and
-        keeps what you wrote for next time. If the server is not answering, the
-        note is kept on this device and goes in by itself when it is back.
-        A picture or file pasted or dropped here is stored when you save, and is still here after a reload.
-        Open in Capture moves the words to the full composer, for a title, a
-        category, files or a template. Private seals this one note, out of search
-        and Atlas; it starts on when Settings, Account &amp; security says new
-        notes start private.</p>
+    <div class="help-body hidden" id="quick-note-help" role="dialog" aria-label="About quick notes" data-guide="quick-note#Save one">
+      <template>
+        <p>Write a note without leaving the page you are on.</p>
+        <ul>
+          <li><b>Open it</b> From any tab <kbd data-keys="quickNote"></kbd></li>
+          <li><b>Tag or link</b> Type #word to tag, [[ to link a note, @ to name someone.</li>
+          <li><b>Remind me</b> Type a day, then press its chip.</li>
+          <li><b>Need more</b> Open in Capture adds a title, a category and files.</li>
+        </ul>
+      </template>
     </div>
     <p class="muted">Saved where you are, filed in the background.</p>
     <textarea id="quick-note-text" data-autocorrect rows="5" aria-label="Quick note"
@@ -1360,7 +1289,7 @@
   </sheet-host>
 
   <!-- Widget picker (roadmap §26): a dedicated surface for the same
-       dashboard_layout preference the inline "Edit layout" mode writes.
+       dashboard_layout preference Edit layout (dash-edit.js) writes.
        Rows are built by renderDashWidgetsList() in app.js. -->
   <sheet-host id="dash-widgets-dialog" class="space-dialog dash-widgets-dialog" hidden>
     <div class="dialog-head">
@@ -1460,31 +1389,33 @@
         <button type="button" id="dash-help-toggle" class="icon-only ghost small graph-help-toggle"
           data-help-for="dash-help" aria-controls="dash-help" aria-expanded="false"
           title="About the dashboard" aria-label="About the dashboard"><i class="ph ph-question" aria-hidden="true"></i></button>
-        <div class="help-body hidden" id="dash-help" role="dialog" aria-label="About the dashboard">
-          <p>Today at a glance: your recent notes, reminders and widgets. Under the greeting, one true line appears only when there is one: an overdue reminder, what is due today, a checklist left open, or a milestone. The ... beside the greeting writes it again, changes its voice, or opens Clock and text look for the clock's style, typeface, size, colour, place, date and seconds, with Reset. Search finds notes, documents, files and app actions, and the command palette <kbd data-keys="palette"></kbd> has the commands and places. A new notebook shows a card of three first steps, ticked as you finish them; its menu can mark them all done or hide it, and Customise, Show first steps (or the palette's Show first steps) brings it back. Customise, then Edit layout, lets you add, move, resize and remove widgets; drag a card into any column, or use its menu's Move left and Move right. In the Focused view the greeting card shows what is due today, your meetings, the notes to file and the note you were last in.</p>
+        <div class="help-body hidden" id="dash-help" role="dialog" aria-label="About the dashboard" data-guide="dashboard#The greeting">
+          <p>Your day at a glance: notes, reminders and what is due.</p>
+          <ul>
+            <li><b>Change what shows</b> Customise, Edit layout, then add, move or remove cards.</li>
+            <li><b>Find anything</b> Type in Search, above the cards.</li>
+            <li><b>The greeting</b> The ... menu beside it changes the words and the clock.</li>
+          </ul>
         </div>
         <span id="dash-more" class="dock-more dash-more"></span>
       </div>
     </div>
     </div>
-    <!-- Quick access (`renderQuickLinks`): up to eight icon cards, a title and a
-         line each. -->
-    <div class="dash-quicklinks" id="dash-quicklinks" role="group" aria-label="Quick access"></div>
-    <!-- Edit mode's line (INBOX 425, the owner: the sentence that was here
-         "is unprofessional and could be displayed better"). A state badge and
-         two short gestures, each with the icon the card's own control
-         carries (a card's width is in its menu), then the two things the mode
-         needs: adding a widget and the
-         way out. Shown only while editing; the menu's Edit layout opens it. -->
+    <!-- Edit mode's line (INBOX 425), over the tiles and the widgets because it
+         edits both: the mode's name, its one gesture, adding a widget and the
+         way out. Shown only while editing; it stays in view as the page
+         scrolls (`.dash-editbar`). -->
     <div class="dash-editbar hidden" id="dash-editbar">
       <span class="dash-hint" id="dash-hint">
         <span class="dash-hint-badge">Editing layout</span>
-        <span class="dash-hint-item dash-hint-drag">Drag a card to move it</span>
-        <span class="dash-hint-item dash-hint-remove">Remove</span>
+        <span class="dash-hint-item dash-hint-drag">Drag a tile or widget to move it</span>
       </span>
       <button type="button" id="dash-widgets-open" class="ghost small"><i class="ph ph-squares-four ph-lead" aria-hidden="true"></i> Widgets</button>
       <button type="button" id="dash-edit" class="small">Done</button>
     </div>
+    <!-- Quick access (`renderQuickLinks`): up to eight icon cards, a title and a
+         line each. -->
+    <div class="dash-quicklinks" id="dash-quicklinks" role="group" aria-label="Quick access"></div>
     <!-- The first steps (first-run.js, WORLD_CLASS_PLAN 25c): filled while a
          new notebook is being set up, empty after. -->
     <div id="dash-first-steps" class="dash-first-steps"></div>
@@ -1502,7 +1433,7 @@
   <div class="tab-page hidden" id="tab-chat" role="tabpanel" aria-labelledby="tab-btn-chat" tabindex="-1">
   <script type="text/x-surface" data-surface="chat" data-warm
     data-src="/surfaces/chat.html?v=0.8.0"
-    data-ids="chat-sidebar chat-sidebar-view chat-new chat-sidebar-search conv-empty conversation-list conv-browse-all chat-main chat-title chat-active-model chat-private-mark chat-turns chat-context chat-context-pop chat-context-pop-total chat-context-pop-fill chat-context-pop-rows chat-usage chat-context-pop-why chat-context-compact chat-context-window chat-compressed chat-uncompress chat-new-head chat-help-toggle chat-help chat-help-text chat-actions-menu chat-compress-panel chat-compress-stats chat-compress-text chat-compress-apply chat-compress-cancel chat-messages chat-jump-latest chat-jump-latest-dots chat-jump-latest-label chat-suggest chat-offline chat-attachments chat-image-attachments chat-doc-attachments chat-guide-attachments chat-file-attachments chat-board-attachments chat-selection-attachment chat-web-attachment chat-nudge chat-input chat-clear chat-emoji mic-chat chat-agent-hint attach-note note-picker-panel note-picker-close note-picker-help attach-image note-picker-sources note-picker-search note-picker-list note-picker-count note-picker-clear note-picker-done chat-image-input chat-skills tools-toggle web-search-toggle chat-plan chat-mode-seg chat-voice-slot chat-voice-state response-mode-select persona-select chat-dock-more-btn chat-dock-more-panel chat-feature-model chat-private-toggle persona-peek persona-prompt persona-peek-panel persona-prompt-text chat-tune-search skill-manual-toggle chat-send chat-stop chat-status chat-elapsed web-panel web-panel-title web-engine-dot web-panel-menu web-panel-close web-query web-stop web-status web-search-history web-results web-reader web-reader-back web-reader-find web-reader-copy web-reader-open web-reader-title web-reader-source web-reader-ask web-reader-cite web-reader-save web-reader-bookmark web-reader-analyse web-reader-analysis web-reader-text"></script>
+    data-ids="chat-sidebar chat-sidebar-view chat-new chat-sidebar-search conv-empty conversation-list conv-browse-all chat-main chat-title chat-active-model chat-private-mark chat-turns chat-context chat-context-pop chat-context-pop-total chat-context-pop-fill chat-context-pop-rows chat-usage chat-context-pop-why chat-context-compact chat-context-window chat-compressed chat-uncompress chat-new-head chat-help-toggle chat-help chat-actions-menu chat-compress-panel chat-compress-stats chat-compress-text chat-compress-apply chat-compress-cancel chat-messages chat-jump-latest chat-jump-latest-dots chat-jump-latest-label chat-suggest chat-offline chat-attachments chat-image-attachments chat-doc-attachments chat-guide-attachments chat-file-attachments chat-board-attachments chat-selection-attachment chat-web-attachment chat-nudge chat-input chat-clear chat-emoji mic-chat chat-agent-hint attach-note note-picker-panel note-picker-close note-picker-help attach-image note-picker-sources note-picker-search note-picker-list note-picker-count note-picker-clear note-picker-done chat-image-input chat-skills tools-toggle web-search-toggle chat-plan chat-mode-seg chat-voice-slot chat-voice-state response-mode-select persona-select chat-dock-more-btn chat-dock-more-panel chat-feature-model chat-private-toggle persona-peek persona-prompt persona-peek-panel persona-prompt-text chat-tune-search skill-manual-toggle chat-send chat-stop chat-status chat-elapsed web-panel web-panel-title web-engine-dot web-panel-menu web-panel-close web-query web-stop web-status web-search-history web-results web-reader web-reader-back web-reader-find web-reader-copy web-reader-open web-reader-title web-reader-source web-reader-ask web-reader-cite web-reader-save web-reader-bookmark web-reader-analyse web-reader-analysis web-reader-text"></script>
   </div>
 
   <!-- ======================= GRAPH TAB ===================================== -->
@@ -1519,7 +1450,7 @@
   <div class="tab-page hidden" id="tab-graph" role="tabpanel" aria-labelledby="tab-btn-graph" tabindex="-1">
   <script type="text/x-surface" data-surface="graph" data-warm
     data-src="/surfaces/graph.html?v=0.8.0"
-    data-ids="graph-card graph-stats graph-layout-chip graph-search graph-search-count graph-search-hidden graph-search-list graph-highlight-clear graph-concept-maps graph-options-toggle graph-help-toggle graph-more-menu graph-views-section graph-view-picker graph-trace-toggle graph-view-save graph-view-delete graph-refresh graph-unpin-all-menu graph-export-png graph-add-node graph-selection-dock graph-selection-count graph-selection-pin graph-selection-unpin graph-selection-tag graph-selection-link graph-selection-link-one graph-selection-unlink graph-selection-map graph-selection-more graph-selection-clear graph-help-panel graph-options graph-view-section graph-view-label graph-layout-label graph-layout graph-layout-help graph-tess-row graph-tess-look-label graph-tess-look graph-shape-row graph-shape-label graph-shape graph-colour-label graph-colour graph-size-label graph-size graph-similarity-min-row graph-similarity-min graph-legend-toggle graph-focus-section graph-focus-label graph-focus-depth graph-focus-in graph-focus-out graph-focus-neighbours graph-toggle-group graph-show-label graph-show-help graph-similarity graph-entities graph-documents graph-maps graph-tags graph-attachments graph-unresolved graph-hide-orphans graph-filter-section graph-filter-label graph-filter-help graph-time-label graph-time-play graph-time-slider graph-link-kinds graph-prop-chips graph-groups-section graph-groups-label graph-groups-help graph-group-query graph-group-add graph-groups graph-display graph-display-label graph-display-help graph-skin-row graph-skin-label graph-skin graph-labels graph-card-on graph-curved graph-nebula graph-label-plates graph-arrows graph-autofit graph-label-fade graph-link-width graph-minimap-corner graph-minimap-size graph-physics graph-physics-label graph-physics-help graph-gravity graph-spread graph-link-force graph-length-score graph-group graph-reshuffle link-suggest-btn graph-options-reset graph-trace graph-trace-ends graph-trace-result graph-trace-clear graph-topic graph-legend graph-legend-more graph-box graph-minimap graph-minimap-toggle graph-minimap-svg graph-minimap-edges graph-minimap-dots graph-minimap-here graph-minimap-frame graph-canvas graph-popup graph-popup-title graph-popup-category graph-popup-confidence graph-popup-info graph-popup-save graph-popup-grow graph-popup-close graph-popup-content graph-popup-media graph-popup-topic graph-popup-tags graph-popup-props graph-popup-saverow graph-popup-status graph-popup-actions graph-new graph-new-title graph-new-close graph-new-help graph-new-hint graph-new-note-title graph-new-content graph-new-tags graph-new-status graph-new-private graph-new-save graph-zoom graph-zoom-out graph-zoom-in graph-zoom-fit graph-fullscreen graph-empty graph-empty-emblem graph-empty-fresh graph-empty-filtered graph-empty-filtered-why graph-empty-show-all"></script>
+    data-ids="graph-card graph-stats graph-layout-chip graph-search graph-search-count graph-search-hidden graph-search-list graph-highlight-clear graph-concept-maps graph-options-toggle graph-help-toggle graph-more-menu graph-views-section graph-view-picker graph-trace-toggle graph-view-save graph-view-delete graph-refresh graph-unpin-all-menu graph-export-png graph-add-node graph-selection-dock graph-selection-count graph-selection-pin graph-selection-unpin graph-selection-tag graph-selection-link graph-selection-link-one graph-selection-unlink graph-selection-map graph-selection-more graph-selection-clear graph-help-panel graph-options graph-view-section graph-view-label graph-layout-label graph-layout graph-layout-help graph-tess-row graph-tess-look-label graph-tess-look graph-shape-row graph-shape-label graph-shape graph-colour-label graph-colour graph-size-label graph-size graph-similarity-min-row graph-similarity-min graph-legend-toggle graph-focus-section graph-focus-label graph-focus-depth graph-focus-in graph-focus-out graph-focus-neighbours graph-toggle-group graph-show-label graph-show-help graph-similarity graph-entities graph-documents graph-maps graph-tags graph-attachments graph-unresolved graph-hide-orphans graph-filter-section graph-filter-label graph-filter-help graph-time-label graph-time-play graph-time-slider graph-link-kinds graph-prop-chips graph-groups-section graph-groups-label graph-groups-help graph-group-query graph-group-add graph-groups graph-display graph-display-label graph-display-help graph-skin-row graph-skin-label graph-skin graph-labels graph-card-on graph-curved graph-nebula graph-label-plates graph-arrows graph-autofit graph-label-fade graph-link-width graph-minimap-corner graph-minimap-size graph-physics graph-physics-label graph-physics-help graph-gravity graph-spread graph-link-force graph-length-score graph-group graph-reshuffle link-suggest-btn graph-options-reset graph-trace graph-trace-ends graph-trace-result graph-trace-clear graph-topic graph-legend graph-legend-more graph-box graph-minimap graph-minimap-toggle graph-minimap-svg graph-minimap-edges graph-minimap-dots graph-minimap-here graph-minimap-frame graph-canvas graph-popup graph-popup-title graph-popup-category graph-popup-check graph-popup-info graph-popup-save graph-popup-grow graph-popup-close graph-popup-content graph-popup-media graph-popup-tags graph-popup-props graph-popup-tagrow graph-popup-topic graph-popup-addprop graph-popup-saverow graph-popup-status graph-popup-actions graph-new graph-new-title graph-new-close graph-new-help graph-new-hint graph-new-note-title graph-new-content graph-new-tags graph-new-status graph-new-private graph-new-save graph-zoom graph-zoom-out graph-zoom-in graph-zoom-fit graph-fullscreen graph-empty graph-empty-emblem graph-empty-fresh graph-empty-filtered graph-empty-filtered-why graph-empty-show-all"></script>
   </div>
 
   <!-- ======================= DOCUMENTS TAB ======================= -->
@@ -1554,7 +1485,7 @@
   <div class="tab-page hidden" id="tab-library" role="tabpanel" aria-labelledby="tab-btn-library" tabindex="-1">
   <script type="text/x-surface" data-surface="library" data-nests="board" data-warm
     data-src="/surfaces/library.html?v=0.8.0"
-    data-ids="library-subtabs library-subtab-all library-subtab-docs library-subtab-boards library-subtab-images library-subtab-files library-subtab-recordings library-subtab-skills library-subtab-links library-subtab-contacts library-subtab-contents library-view-documents library-help-toggle library-search library-filter-menu library-semantic-toggle library-show-binned library-sort library-view library-refresh library-help library-more-menu library-page-size library-overview library-new-doc library-filters library-binbar library-bin-note library-bin-empty library-activitybar library-activity-export library-selectbar library-selected-count library-bulk-open library-bulk-restore library-batch-more-host library-bulk-delete library-clear-selection library-grid library-truncated library-pagination library-page-prev library-page-status library-page-next library-empty library-empty-title library-empty-text library-empty-clear library-empty-create library-view-docs library-docs-help-toggle library-docs-search library-docs-property library-docs-sort library-docs-view library-docs-refresh library-docs-help library-docs-more-menu library-docs-import library-docs-import-input library-docs-page-size library-docs-new library-docs-new-slot library-docs-selectbar library-docs-selected-count library-docs-bulk-delete library-docs-clear-selection library-docs-list library-docs-pagination library-docs-page-prev library-docs-page-status library-docs-page-next library-docs-empty library-docs-no-match library-view-skills library-skills-section skills-help skills-search skills-kind skills-sort skills-add-new skills-intro skills-dashboard-list skills-sidebar skills-logs-heading skills-logs-clear skills-logs-list library-view-whiteboard wb-boards-landing wb-boards-help library-boards-search library-boards-sort library-boards-view wb-import-map-file library-boards-refresh library-boards-more wb-boards-generate wb-boards-import wb-boards-new-menu wb-boards-new wb-boards-new-slot wb-boards-intro library-boards-filter library-boards-grid library-boards-empty library-boards-new-board library-boards-new-map library-boards-no-match wb-canvas-view wb-canvas-heading wb-gestures wb-gestures-dismiss wb-map-focus wb-map-focus-label wb-map-focus-depth wb-map-focus-less wb-map-focus-more wb-map-focus-clear wb-map-filter wb-map-filter-label wb-map-filter-clear wb-map-legend wb-map-templates wb-map-templates-title wb-map-templates-dismiss wb-map-template-row wb-map-first-hint wb-map-empty wb-map-empty-add wb-announcer whiteboard-container wb-svg-layer wb-map-arrow wb-zoom-group wb-shapes-group wb-lines-group wb-strokes-group wb-html-layer wb-overlay-layer wb-overlay-zoom-group wb-empty-hint wb-empty-hint-close wb-empty-hint-sticky wb-empty-hint-template wb-empty-hint-actions wb-empty-hint-keys wb-empty-hint-dismiss wb-empty-cue wb-topbar wb-back-to-boards wb-board-select wb-board-count wb-insert-menu wb-edit-menu wb-arrange-menu wb-view-menu wb-panel-library wb-panel-outline wb-panel-search wb-panel-overview wb-panel-props wb-dock-toggle wb-workspaces wb-bg-color-picker wb-bg-color-reset wb-bg-image wb-grid-select wb-snap-toggle wb-view-rulers wb-view-status wb-zoom-actual wb-view-grips wb-view-ports wb-sticky-fold wb-rough-toggle wb-view-map-section wb-map-perspective wb-map-theme-item wb-map-numbered wb-map-dim wb-map-expand-all wb-map-fold-all wb-map-filter-item wb-map-gantt-item wb-map-stats-item wb-bg-image-input wb-board-menu wb-rename-board wb-suggest-board-name wb-new-board wb-board-kind wb-board-kind-label wb-map-study wb-map-build wb-export wb-add-to-note wb-map-to-doc wb-board-to-doc wb-copy-link wb-help-btn wb-show-hints wb-clear-board wb-delete-board wb-add-note wb-format-btn wb-present-btn wb-tools-panel wb-tool-group wb-map-add-root wb-map-focus-here wb-map-add-sticker wb-map-places-help wb-map-layout wb-map-link-style wb-map-tidy wb-add-image wb-add-sticker wb-image-file-input wb-map-picture-input wb-shape-picker wb-shape-toggle wb-shape-toggle-icon wb-shape-menu wb-connect-picker wb-connect-toggle wb-connect-toggle-icon wb-connect-menu wb-rail-ink wb-undo wb-redo wb-extra-picker wb-extra-toggle wb-extra-toggle-icon wb-extra-menu wb-tools-opener wb-tools-opener-label wb-history-bar wb-history-slider wb-history-when wb-history-narrate wb-history-restore wb-history-restore-selection wb-history-end wb-present-bar wb-present-prev wb-present-count wb-present-next wb-study-show wb-study-knew wb-study-missed wb-present-notes-btn wb-present-fold wb-present-end wb-present-handle wb-present-notes wb-present-next-title wb-present-timer wb-present-notes-text wb-status-bar wb-status-zoom wb-status-tool wb-status-count wb-zoom-out wb-zoom-level wb-zoom-in wb-zoom-fit wb-fullscreen wb-tool-hint wb-context wb-stroke-width wb-arrow-style wb-arrow-head wb-stroke-style wb-fill-color wb-fill-on wb-prop-shapefill wb-prop-shapefill-on wb-prop-color-word wb-prop-color wb-prop-width wb-prop-route wb-prop-label wb-prop-startcap wb-prop-startsize wb-prop-endcap wb-prop-endsize wb-prop-dash wb-prop-fontsize wb-prop-bold wb-prop-italic wb-prop-align wb-multi-group wb-multi-ungroup wb-align-menu wb-align-left wb-align-hcenter wb-align-right wb-align-top wb-align-vcenter wb-align-bottom wb-distribute-h wb-distribute-v wb-same-width wb-same-height wb-mapmulti-color wb-mapmulti-bold wb-mapmulti-task wb-mapmulti-fold wb-mapmulti-summary wb-selbar-duplicate wb-selbar-delete wb-context-menu wb-copy-style-row wb-copy-style wb-paste-style wb-reset-style wb-prop-nostroke-row wb-prop-nostroke wb-prop-md-row wb-prop-md wb-prop-bullets-row wb-prop-bullets wb-fill-opacity-row wb-fill-opacity wb-stroke-none-row wb-stroke-none wb-prop-bg wb-prop-bg-none wb-prop-border wb-prop-border-none wb-guide-color-edge wb-guide-color-center wb-guide-color-spacing wb-extract-notes wb-mindmap-tree wb-mindmap-radial wb-selbar-export wb-stroke-width-badge wb-map-strip wb-map-strip-color wb-map-text-size wb-map-text-menu wb-map-bold wb-map-italic wb-map-align wb-map-strip-icon wb-map-shape-menu wb-map-core wb-map-shape wb-map-spine wb-map-fill wb-map-effect wb-map-line-menu wb-map-edge-width wb-map-edge-shape wb-map-edge-dashed wb-map-edge-arrow wb-map-label-size wb-map-label-color wb-map-label-bold wb-map-label-chip wb-map-reset wb-map-radial wb-radial-child wb-radial-sibling wb-radial-collapse wb-radial-delete wb-radial-connect wb-radial-more wb-map-link-radial wb-link-reverse wb-link-label wb-link-cut wb-navigator wb-navigator-fit wb-navigator-close wb-navigator-map wb-navigator-empty wb-search-bar wb-search-input wb-search-count wb-search-prev wb-search-next wb-search-close wb-sidebar wb-side-tab-library wb-side-tab-notes wb-side-tab-layers wb-side-tab-pages wb-side-tab-map wb-side-tab-outline wb-sidebar-panel wb-sidebar-title wb-lib-more wb-sidebar-close wb-lib-search wb-lib-status wb-lib-list wb-lib-keys wb-lib-import wb-library-list wb-layers-selected-count wb-layers-clear wb-layers-tree wb-layers-keys wb-pages-list wb-pages-keys wb-side-map-look wb-side-map-expand wb-side-map-fold wb-side-map-tidy wb-side-map-facts wb-side-map-help wb-outline-tree wb-format wb-format-title wb-format-help wb-format-close wb-format-tabs wb-format-tab-style wb-format-tab-text wb-format-tab-arrange wb-format-tab-data wb-format-body wb-format-empty wb-fmt-help wb-fmt-help-boardstyle wb-fmt-help-boardopts wb-fmt-help-boardpage wb-fmt-help-fill wb-fmt-help-line wb-fmt-help-connector wb-fmt-help-picture wb-fmt-help-table wb-fmt-help-box wb-fmt-help-effects wb-fmt-help-style wb-fmt-help-font wb-fmt-help-paragraph wb-fmt-help-shapelabel wb-fmt-help-linklabel wb-fmt-help-geometry wb-fmt-help-order wb-fmt-help-data wb-fmt-help-props wb-board-style wb-board-style-list wb-bo-shadow wb-board-options wb-bo-grid-size wb-bo-grid-color wb-bo-grid-reset wb-bo-guides wb-bo-units wb-bo-pageview wb-bo-paper wb-bo-orient wb-bo-custom wb-bo-paper-w wb-bo-paper-h wb-fmt-crop wb-fmt-cropbox wb-fmt-turn wb-fmt-flipx wb-fmt-flipy wb-fmt-grey wb-fmt-pixreset wb-fmt-alt wb-fmt-replace wb-fmt-replace-file wb-fmt-tolibrary wb-fmt-trim0 wb-fmt-trim1 wb-fmt-trim2 wb-fmt-trim3 wb-fmt-bright wb-fmt-contrast wb-fmt-showcaption wb-fmt-tableheader wb-fmt-stripes wb-fmt-fill-on wb-fmt-fill wb-fmt-fillalpha wb-fmt-fillalpha-out wb-fmt-fillstyle wb-fmt-gradient-dir wb-fmt-gradient wb-fmt-fillimg wb-fmt-fillimg-clear wb-fmt-fillimg-file wb-fmt-stroke-word wb-fmt-stroke wb-fmt-ibcolor wb-fmt-width wb-fmt-ibwidth wb-fmt-dash wb-fmt-strokealpha wb-fmt-strokealpha-out wb-fmt-r0 wb-fmt-r1 wb-fmt-r3 wb-fmt-r2 wb-fmt-linestyle wb-fmt-round wb-fmt-pattern wb-fmt-flow wb-fmt-route wb-fmt-edgeshape wb-fmt-loop wb-fmt-startcap wb-fmt-startsize wb-fmt-endcap wb-fmt-endsize wb-fmt-jumps wb-fmt-jumpsize wb-fmt-arrowbody wb-fmt-arrowhead wb-fmt-gapstart wb-fmt-gapend wb-fmt-waypoints wb-fmt-box-word wb-fmt-pad wb-fmt-collapse wb-fmt-stack wb-fmt-alpha wb-fmt-alpha-out wb-fmt-shadow wb-fmt-shx wb-fmt-shy wb-fmt-shb wb-fmt-glass wb-fmt-fold wb-fmt-rough wb-fmt-copy-style wb-fmt-paste-style wb-fmt-save-style wb-fmt-font wb-fmt-size wb-fmt-ink wb-fmt-inkalpha wb-fmt-inkalpha-out wb-fmt-bold wb-fmt-italic wb-fmt-underline wb-fmt-strike wb-fmt-align wb-fmt-valign wb-fmt-lh wb-fmt-fit wb-fmt-ls wb-fmt-dir wb-fmt-tshadow wb-fmt-lbg-on wb-fmt-lbg wb-fmt-lborder-on wb-fmt-lborder wb-fmt-lpos wb-fmt-lwidth wb-fmt-lwrap wb-fmt-lmd wb-fmt-lpad0 wb-fmt-lpad1 wb-fmt-lpad2 wb-fmt-lpad3 wb-fmt-label-t wb-fmt-label-t-out wb-fmt-lcolor wb-fmt-lsize wb-fmt-lbold wb-fmt-lchip wb-fmt-textpath wb-fmt-label2 wb-fmt-label2-t wb-fmt-label2-t-out wb-fmt-x wb-fmt-y wb-fmt-w wb-fmt-link wb-fmt-h wb-fmt-aspect wb-fmt-angle wb-fmt-flip-h wb-fmt-flip-v wb-fmt-port wb-fmt-port-add wb-fmt-port-del wb-fmt-port-perim wb-fmt-port-dx wb-fmt-port-dy wb-format-commands wb-fmt-tip wb-fmt-tag-input wb-fmt-tags wb-fmt-props wb-fmt-prop-add wb-fmt-raw wb-fmt-raw-status wb-fmt-raw-apply library-view-media library-media-title library-images-help library-images-search library-media-origin-menu library-media-origin-btn library-media-origin-label library-media-origins library-media-read library-media-marks library-media-sort library-media-view-preview library-media-view-type library-images-upload-input library-images-refresh library-media-more-menu library-images-upload library-images-intro library-media-selectbar library-media-selected-count library-media-bulk-delete library-media-clear-selection library-images-grid library-images-empty library-media-empty-icon library-media-empty-title library-media-empty-body library-images-no-match library-view-links bookmark-help-toggle bookmark-search bookmark-sort bookmark-view bookmark-help bookmark-more-menu bookmark-group-new bookmark-group-manage bookmark-import bookmark-export bookmark-import-file bookmark-add bookmark-form bookmark-url-input bookmark-title-input bookmark-group-input bookmark-group-options bookmark-tags-input bookmark-note-input bookmark-form-done bookmark-group-chips bookmark-folder-bar bookmark-list bookmark-empty bookmark-no-match bookmark-no-match-text bookmark-no-match-clear library-view-contacts contacts-search contacts-sort contacts-help contacts-new contacts-list library-view-recordings recordings-search recordings-sort recordings-captions recordings-import-file recordings-help recordings-more-menu recordings-import recordings-record xn-speakers recordings-list library-view-contents contents-help contents-filter contents-group contents-refresh contents-more contents-expand contents-collapse contents-intro contents-summary contents-hint contents-outline contents-no-match contents-empty"></script>
+    data-ids="library-subtabs library-subtab-all library-subtab-docs library-subtab-boards library-subtab-images library-subtab-files library-subtab-recordings library-subtab-skills library-subtab-links library-subtab-contacts library-subtab-contents library-view-documents library-help-toggle library-search library-filter-menu library-semantic-toggle library-show-binned library-sort library-view library-refresh library-help library-more-menu library-page-size library-overview library-new-doc library-filters library-binbar library-bin-note library-bin-empty library-activitybar library-activity-export library-selectbar library-selected-count library-bulk-open library-bulk-restore library-batch-more-host library-bulk-delete library-clear-selection library-grid library-truncated library-pagination library-page-prev library-page-status library-page-next library-empty library-empty-title library-empty-text library-empty-clear library-empty-create library-view-docs library-docs-help-toggle library-docs-search library-docs-property library-docs-sort library-docs-view library-docs-refresh library-docs-help library-docs-more-menu library-docs-import library-docs-import-input library-docs-page-size library-docs-new library-docs-new-slot library-docs-selectbar library-docs-selected-count library-docs-bulk-delete library-docs-clear-selection library-docs-list library-docs-pagination library-docs-page-prev library-docs-page-status library-docs-page-next library-docs-empty library-docs-no-match library-view-skills library-skills-section skills-help skills-search skills-kind skills-sort skills-add-new skills-intro skills-dashboard-list skills-sidebar skills-logs-heading skills-logs-clear skills-logs-list library-view-whiteboard wb-boards-landing wb-boards-help library-boards-search library-boards-sort library-boards-view wb-import-map-file library-boards-refresh library-boards-more wb-boards-generate wb-boards-import wb-boards-new-menu wb-boards-new wb-boards-new-slot wb-boards-intro library-boards-filter library-boards-grid library-boards-empty library-boards-new-board library-boards-new-map library-boards-no-match wb-canvas-view wb-canvas-heading wb-gestures wb-gestures-dismiss wb-map-focus wb-map-focus-label wb-map-focus-depth wb-map-focus-less wb-map-focus-more wb-map-focus-clear wb-map-filter wb-map-filter-label wb-map-filter-clear wb-map-legend wb-map-templates wb-map-templates-title wb-map-templates-dismiss wb-map-template-row wb-map-first-hint wb-map-empty wb-map-empty-add wb-announcer whiteboard-container wb-svg-layer wb-map-arrow wb-zoom-group wb-shapes-group wb-lines-group wb-strokes-group wb-html-layer wb-overlay-layer wb-overlay-zoom-group wb-empty-hint wb-empty-hint-close wb-empty-hint-sticky wb-empty-hint-template wb-empty-hint-actions wb-empty-hint-keys wb-empty-hint-dismiss wb-empty-cue wb-topbar wb-back-to-boards wb-board-select wb-board-count wb-insert-menu wb-edit-menu wb-arrange-menu wb-view-menu wb-panel-library wb-panel-outline wb-panel-search wb-panel-overview wb-panel-props wb-dock-toggle wb-workspaces wb-bg-color-picker wb-bg-color-reset wb-bg-image wb-grid-select wb-snap-toggle wb-view-rulers wb-view-status wb-zoom-actual wb-view-grips wb-view-ports wb-sticky-fold wb-rough-toggle wb-view-map-section wb-map-perspective wb-map-theme-item wb-map-numbered wb-map-dim wb-map-expand-all wb-map-fold-all wb-map-filter-item wb-map-gantt-item wb-map-stats-item wb-bg-image-input wb-board-menu wb-rename-board wb-suggest-board-name wb-new-board wb-board-kind wb-board-kind-label wb-map-study wb-map-build wb-export wb-add-to-note wb-map-to-doc wb-board-to-doc wb-copy-link wb-help-btn wb-show-hints wb-clear-board wb-delete-board wb-add-note wb-format-btn wb-present-btn wb-tools-panel wb-tool-group wb-map-add-root wb-map-focus-here wb-map-add-sticker wb-map-places-help wb-map-layout wb-map-link-style wb-map-tidy wb-add-image wb-add-sticker wb-image-file-input wb-map-picture-input wb-shape-picker wb-shape-toggle wb-shape-toggle-icon wb-shape-menu wb-connect-picker wb-connect-toggle wb-connect-toggle-icon wb-connect-menu wb-rail-ink wb-undo wb-redo wb-extra-picker wb-extra-toggle wb-extra-toggle-icon wb-extra-menu wb-tools-opener wb-tools-opener-label wb-history-bar wb-history-slider wb-history-when wb-history-narrate wb-history-restore wb-history-restore-selection wb-history-end wb-present-bar wb-present-prev wb-present-count wb-present-next wb-study-show wb-study-knew wb-study-missed wb-present-notes-btn wb-present-fold wb-present-end wb-present-handle wb-present-notes wb-present-next-title wb-present-timer wb-present-notes-text wb-status-bar wb-status-zoom wb-status-tool wb-status-count wb-zoom-out wb-zoom-level wb-zoom-in wb-zoom-fit wb-fullscreen wb-tool-hint wb-context wb-stroke-width wb-arrow-style wb-arrow-head wb-stroke-style wb-fill-color wb-fill-on wb-prop-shapefill wb-prop-shapefill-on wb-prop-color-word wb-prop-color wb-prop-width wb-prop-route wb-prop-label wb-prop-startcap wb-prop-startsize wb-prop-endcap wb-prop-endsize wb-prop-dash wb-prop-fontsize wb-prop-bold wb-prop-italic wb-prop-align wb-multi-group wb-multi-ungroup wb-align-menu wb-align-left wb-align-hcenter wb-align-right wb-align-top wb-align-vcenter wb-align-bottom wb-distribute-h wb-distribute-v wb-same-width wb-same-height wb-mapmulti-color wb-mapmulti-bold wb-mapmulti-task wb-mapmulti-fold wb-mapmulti-summary wb-selbar-duplicate wb-selbar-delete wb-context-menu wb-copy-style-row wb-copy-style wb-paste-style wb-reset-style wb-prop-nostroke-row wb-prop-nostroke wb-prop-md-row wb-prop-md wb-prop-bullets-row wb-prop-bullets wb-fill-opacity-row wb-fill-opacity wb-stroke-none-row wb-stroke-none wb-prop-bg wb-prop-bg-none wb-prop-border wb-prop-border-none wb-guide-color-edge wb-guide-color-center wb-guide-color-spacing wb-extract-notes wb-mindmap-tree wb-mindmap-radial wb-selbar-export wb-stroke-width-badge wb-map-strip wb-map-strip-color wb-map-text-size wb-map-text-menu wb-map-bold wb-map-italic wb-map-align wb-map-strip-icon wb-map-shape-menu wb-map-core wb-map-shape wb-map-spine wb-map-fill wb-map-effect wb-map-line-menu wb-map-edge-width wb-map-edge-shape wb-map-edge-dashed wb-map-edge-arrow wb-map-label-size wb-map-label-color wb-map-label-bold wb-map-label-chip wb-map-reset wb-map-radial wb-radial-child wb-radial-sibling wb-radial-collapse wb-radial-delete wb-radial-connect wb-radial-more wb-map-link-radial wb-link-reverse wb-link-label wb-link-cut wb-navigator wb-navigator-fit wb-navigator-close wb-navigator-map wb-navigator-empty wb-search-bar wb-search-input wb-search-count wb-search-prev wb-search-next wb-search-close wb-sidebar wb-side-tab-library wb-side-tab-notes wb-side-tab-layers wb-side-tab-pages wb-side-tab-map wb-side-tab-outline wb-sidebar-panel wb-sidebar-title wb-lib-more wb-sidebar-close wb-lib-search wb-lib-status wb-lib-list wb-lib-keys wb-lib-import wb-library-list wb-layers-selected-count wb-layers-clear wb-layers-tree wb-layers-keys wb-pages-list wb-pages-keys wb-side-map-look wb-side-map-expand wb-side-map-fold wb-side-map-tidy wb-side-map-facts wb-side-map-help wb-outline-tree wb-format wb-format-title wb-format-help wb-format-close wb-format-tabs wb-format-tab-style wb-format-tab-text wb-format-tab-arrange wb-format-tab-data wb-format-body wb-format-empty wb-fmt-help wb-board-style wb-board-style-list wb-bo-shadow wb-board-options wb-bo-grid-size wb-bo-grid-color wb-bo-grid-reset wb-bo-guides wb-bo-units wb-bo-pageview wb-bo-paper wb-bo-orient wb-bo-custom wb-bo-paper-w wb-bo-paper-h wb-fmt-crop wb-fmt-cropbox wb-fmt-turn wb-fmt-flipx wb-fmt-flipy wb-fmt-grey wb-fmt-pixreset wb-fmt-alt wb-fmt-replace wb-fmt-replace-file wb-fmt-tolibrary wb-fmt-trim0 wb-fmt-trim1 wb-fmt-trim2 wb-fmt-trim3 wb-fmt-bright wb-fmt-contrast wb-fmt-showcaption wb-fmt-tableheader wb-fmt-stripes wb-fmt-fill-on wb-fmt-fill wb-fmt-fillalpha wb-fmt-fillalpha-out wb-fmt-fillstyle wb-fmt-gradient-dir wb-fmt-gradient wb-fmt-fillimg wb-fmt-fillimg-clear wb-fmt-fillimg-file wb-fmt-stroke-word wb-fmt-stroke wb-fmt-ibcolor wb-fmt-width wb-fmt-ibwidth wb-fmt-dash wb-fmt-strokealpha wb-fmt-strokealpha-out wb-fmt-r0 wb-fmt-r1 wb-fmt-r3 wb-fmt-r2 wb-fmt-linestyle wb-fmt-round wb-fmt-pattern wb-fmt-flow wb-fmt-route wb-fmt-edgeshape wb-fmt-loop wb-fmt-startcap wb-fmt-startsize wb-fmt-endcap wb-fmt-endsize wb-fmt-jumps wb-fmt-jumpsize wb-fmt-arrowbody wb-fmt-arrowhead wb-fmt-gapstart wb-fmt-gapend wb-fmt-waypoints wb-fmt-box-word wb-fmt-pad wb-fmt-collapse wb-fmt-stack wb-fmt-alpha wb-fmt-alpha-out wb-fmt-shadow wb-fmt-shx wb-fmt-shy wb-fmt-shb wb-fmt-glass wb-fmt-fold wb-fmt-rough wb-fmt-copy-style wb-fmt-paste-style wb-fmt-save-style wb-fmt-font wb-fmt-size wb-fmt-ink wb-fmt-inkalpha wb-fmt-inkalpha-out wb-fmt-bold wb-fmt-italic wb-fmt-underline wb-fmt-strike wb-fmt-align wb-fmt-valign wb-fmt-lh wb-fmt-fit wb-fmt-ls wb-fmt-dir wb-fmt-tshadow wb-fmt-lbg-on wb-fmt-lbg wb-fmt-lborder-on wb-fmt-lborder wb-fmt-lpos wb-fmt-lwidth wb-fmt-lwrap wb-fmt-lmd wb-fmt-lpad0 wb-fmt-lpad1 wb-fmt-lpad2 wb-fmt-lpad3 wb-fmt-label-t wb-fmt-label-t-out wb-fmt-lcolor wb-fmt-lsize wb-fmt-lbold wb-fmt-lchip wb-fmt-textpath wb-fmt-label2 wb-fmt-label2-t wb-fmt-label2-t-out wb-fmt-x wb-fmt-y wb-fmt-w wb-fmt-link wb-fmt-h wb-fmt-aspect wb-fmt-angle wb-fmt-flip-h wb-fmt-flip-v wb-fmt-port wb-fmt-port-add wb-fmt-port-del wb-fmt-port-perim wb-fmt-port-dx wb-fmt-port-dy wb-format-commands wb-fmt-tip wb-fmt-tag-input wb-fmt-tags wb-fmt-props wb-fmt-prop-add wb-fmt-raw wb-fmt-raw-status wb-fmt-raw-apply library-view-media library-media-title library-images-help library-images-search library-media-origin-menu library-media-origin-btn library-media-origin-label library-media-origins library-media-read library-media-marks library-media-sort library-media-view-preview library-media-view-type library-images-upload-input library-images-refresh library-media-more-menu library-images-upload library-images-intro library-media-selectbar library-media-selected-count library-media-bulk-delete library-media-clear-selection library-images-grid library-images-empty library-media-empty-icon library-media-empty-title library-media-empty-body library-images-no-match library-view-links bookmark-help-toggle bookmark-search bookmark-sort bookmark-view bookmark-help bookmark-more-menu bookmark-group-new bookmark-group-manage bookmark-import bookmark-export bookmark-import-file bookmark-add bookmark-form bookmark-url-input bookmark-title-input bookmark-group-input bookmark-group-options bookmark-tags-input bookmark-note-input bookmark-form-done bookmark-group-chips bookmark-folder-bar bookmark-list bookmark-empty bookmark-no-match bookmark-no-match-text bookmark-no-match-clear library-view-contacts contacts-search contacts-sort contacts-help contacts-new contacts-list library-view-recordings recordings-search recordings-sort recordings-captions recordings-import-file recordings-help recordings-more-menu recordings-import recordings-record xn-speakers recordings-list library-view-contents contents-help contents-filter contents-group contents-refresh contents-more contents-expand contents-collapse contents-intro contents-summary contents-hint contents-outline contents-no-match contents-empty"></script>
   </div>
   </main>
 
@@ -1622,8 +1553,14 @@
     <div class="dock-actions">
       <button type="button" id="recording-dock-open" class="ghost small" title="Show the recorder"><i class="ph ph-arrows-out-simple ph-lead" aria-hidden="true"></i> Open</button>
       <button type="button" id="recording-dock-pause" class="ghost small" title="Pause the recording"><i class="ph ph-pause ph-lead" aria-hidden="true"></i> Pause</button>
-      <div class="help-body hidden" id="recording-dock-help" role="dialog" aria-label="About this bar">
-        <p>The recorder keeps recording while its dialog is closed, and this bar shows the clock. Open brings the recorder back, Pause holds the recording and Resume carries on, and Stop ends it: the audio is kept in Library, Recordings and transcribed on this computer when the Voice notes add-on is installed.</p>
+      <div class="help-body hidden" id="recording-dock-help" role="dialog" aria-label="About this bar" data-guide="recordings-library#The recorder">
+        <template>
+          <p>Your recording carries on here while its window is closed.</p>
+          <ul>
+            <li><b>Stop</b> Keeps the audio in Library, Recordings, and writes it out.</li>
+            <li><b>Open</b> Brings the recorder back.</li>
+          </ul>
+        </template>
       </div>
       <button type="button" id="recording-dock-stop" class="small" title="Stop and save the recording"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>
     </div>
@@ -1649,8 +1586,16 @@
     <div class="dock-actions">
       <button type="button" id="captions-translate" class="ghost small hidden" aria-pressed="false" title="Translate to Spanish" aria-description="Show each finished line in Spanish too, translated on this computer"><i class="ph ph-translate ph-lead" aria-hidden="true"></i> Translate</button>
       <button type="button" id="captions-copy" class="ghost small" title="Copy everything said so far" disabled><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy</button>
-      <div class="help-body hidden" id="captions-help" role="dialog" aria-label="About live captions">
-        <p>Live captions write what the microphone hears as you go, on this computer: the audio goes to a small speech engine that runs here, never to the internet. The line at the bottom is still being written and settles after a pause; the three above it are done. Stop saves everything said as a note tagged captions, and Copy takes it without stopping. Translate, when the offline translator is installed (Settings, Packages), writes each finished line in Spanish under the captions; the note keeps what was said. With Keep the audio of live captions on (Settings, General, Microphone), Stop also keeps the audio in Library, Recordings, with these lines as its transcript. Start and stop them from the command palette, Live captions. They need Live captions, installed in one click from Settings, Packages (about 32 MB); the first caption starts it.</p>
+      <div class="help-body hidden" id="captions-help" role="dialog" aria-label="About live captions" data-guide="live-captions#Start and stop">
+        <template>
+          <p>Live captions write down what the microphone hears, on this computer only.</p>
+          <ul>
+            <li><b>Stop</b> Saves everything said as a note tagged captions.</li>
+            <li><b>Copy</b> Takes the words without stopping.</li>
+            <li><b>Last line</b> Still being written. It settles after a pause.</li>
+            <li><b>Translate</b> Adds a Spanish line, once the offline translator is installed.</li>
+          </ul>
+        </template>
       </div>
       <button type="button" id="captions-stop" class="small" title="Stop and save the captions as a note"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>
     </div>
@@ -1926,43 +1871,16 @@
   it pushed the X onto a row of its own at 390. -->
     <p class="muted doc-dictionary-lead"><span id="doc-dictionary-count" class="muted doc-dictionary-count"></span>Never flagged as typos, in any document.</p>
     <div class="help-body hidden" id="doc-dictionary-help" role="dialog"
-      aria-label="About the writing suggestions">
-      <p>
-        These words are stored with your notebook rather than in this browser, so
-        they survive a cleared cache and they are the same in the desktop window
-        and in a tab. Adding one here is the same as pressing "Add to dictionary"
-        on a flagged word.
-      </p>
-      <p>
-        The checks themselves are spelling, spacing, repeated words and sentence
-        length, plus grammar (agreement, "a" or "an", its or it's and the like)
-        from Harper, a grammar checker that runs on this computer, and an
-        accessibility check (a skipped heading level, an image with no
-        description, link text like "click here"). They skip code, addresses,
-        file paths, email addresses, units after a number (10 min, 5 km) and
-        the words of a link; "Check link text" below puts the link words back.
-        They read the text, not its meaning. "Check with AI" in the suggestions panel is what
-        reads for meaning.
-      </p>
-      <p>
-        Spelling has a second opinion on this computer: a word is not flagged
-        when an Australian or British dictionary knows it or when your own
-        notes use it twice or more (a private note never counts). A suggestion
-        that would change more than a third of a short word is not offered, and
-        the rest come with the commonest word first. Until you choose, the
-        spelling follows this computer's language.
-      </p>
-      <p>
-        Kinds of suggestion turns whole groups of Harper's grammar suggestions off
-        (style and readability, punctuation, capital letters, word choice). Spelling
-        and plain mistakes such as a repeated word stay on.
-      </p>
-      <p>
-        In a document, autocorrect and word suggestions are per document, in
-        the editor's ⋯ menu; in notes, chat and titles autocorrect is one
-        switch in Settings, General, Writing. Import takes a .txt file with one word per line and
-        adds to the list; it never removes a word.
-      </p>
+      aria-label="About the writing suggestions" data-guide="spelling-check#Your dictionary">
+      <template>
+        <p>Choose how spelling and grammar are checked as you write.</p>
+        <ul>
+          <li><b>Add a word</b> Type it in the box and press Enter. It is never marked again.</li>
+          <li><b>Fewer marks</b> Untick a group under Kinds of suggestion, such as style.</li>
+          <li><b>British or American</b> Choose your language, so its spellings count as right.</li>
+          <li><b>Private</b> The checks run on this computer.</li>
+        </ul>
+      </template>
     </div>
     <div class="search-field doc-dictionary-field">
       <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
@@ -2238,7 +2156,7 @@
           <script type="text/x-surface" id="settings-body-template" data-surface="settings"
             data-nests="settings-models settings-searchindex settings-personas settings-skills settings-templates settings-memory settings-tools settings-appearance settings-extras settings-shortcuts settings-preferences settings-general settings-websearch settings-tasks settings-data settings-account settings-privacy settings-logs settings-help settings-about"
             data-src="/surfaces/settings.html?v=0.8.0"
-            data-ids="settings-models models-tabs ollama-status ollama-help models-skeleton backend-config backend-help llm-provider-select llm-provider-note llm-base-url llm-provider-apply llm-provider-status local-only-wrap local-only-ai hide-offline-notice-wrap pref-hide-offline-notice xn-needle xn-localllm llm-privacy-warning models-config chat-model-select chat-model-apply chat-model-stop chat-model-note ask-answerer-row ask-answerer-select ask-answerer-help model-spec model-spec-health model-context-row model-context-window model-context-note model-context-help utility-model-select utility-model-apply utility-model-note pref-smart-model-routing pref-pick-model-by-task pick-model-by-task-help utility-model-help vision-model-select vision-model-apply vision-model-note vision-model-help ocr-model-select ocr-model-apply ocr-model-note ocr-model-help feature-models-config feature-models-list feature-models-reset feature-models-reset-note feature-models-help sampling-box sampling-help sampling-model sampling-rows sampling-reset sampling-note installed-box installed-list bench-box bench-help bench-models bench-run bench-stop bench-status bench-results suggested-box suggested-offline suggested-hardware suggested-hardware-edit suggested-hardware-form hardware-ram hardware-vram hardware-reset hardware-cancel suggested-help suggested-hide-wrap suggested-hide-big suggested-list custom-download custom-model-name custom-model-check custom-model-note custom-model-cards hf-token-note-models hf-token-models hf-token-save-models hf-token-clear-models settings-searchindex searchindex-tabs search-engine-health xn-semantic embedding-error embedding-error-fix-row embedding-error-fix embedding-error-fix-status search-engine-config search-engine-help builtin-model-name embedding-ollama-note embedding-offline-note builtin-embed-note embedding-model-select embedding-apply pref-semantic-auto-install semantic-auto-install-label semantic-auto-install-hint semantic-auto-install-help pref-search-rerank search-rerank-help embedding-models-group embedding-models-help embed-choices embed-choices-status embed-choices-cache embed-found embed-found-empty embed-legacy-box embed-legacy embed-pull-name embed-pull-go embed-pull-status hf-token-note-search hf-token-search hf-token-save-search hf-token-clear-search reindex-box reindex-help reindex-progress reindex-label reindex-stale reindex-blurb reindex-start search-relevance-help search-relevance-group search-relevance-intro pref-search-min-sim pref-search-z-margin pref-search-reset currency-rates-group currency-rates-help currency-rates-from currency-rates-date currency-rates-text currency-rates-save currency-rates-reset currency-rates-status settings-personas personas-tabs personas-help persona-list pref-style pref-answer-length answer-length-help pref-personas-off personas-off-help pref-personal-wording personal-wording-help pref-voice pref-voice-sample composer-voice-help pref-insight composer-insight-help dashboard-persona-mark dashboard-persona-select dashboard-greeting-regenerate dashboard-greeting-status persona-words persona-draft persona-draft-status persona-name persona-prompt persona-placeholder-hint persona-add persona-status persona-export persona-import persona-import-file settings-skills skills-tabs skills-count settings-skills-help skill-list skill-folder-line skill-add-fold skill-name skill-description skill-prompt skill-steps skill-inputs skill-tools-help skill-tool-list skill-verify-help skill-verify-tool skill-verify-expect skill-verify-value skill-verify-untagged skill-add skill-status guide-fold guide-list guide-name guide-when guide-body guide-examples guide-use-examples guide-save guide-status skill-share skill-export skill-import skill-import-file settings-templates templates-help template-list template-name template-description template-body template-add template-draft template-status settings-memory knows-tabs knows-help memory-help adapt-help learned-help memory-list memory-empty memory-budget memory-new memory-add memory-status told-style told-reset settings-adapt learned-from-you adapt-status adapt-sources settings-learned learned-kind learned-search learned-status learned-selectbar learned-selected-count learned-bulk-reset learned-bulk-delete learned-bulk-done learned-list learned-empty learned-pager learned-prev learned-count learned-next learned-check learned-check-result learned-check-summary learned-check-list learned-check-undo learned-switches-group pref-adapt-on adapt-off-note learned-paused-banner learned-switches pref-learned-audit learned-run-note learned-run-now learned-export learned-forget knows-forget settings-tools tools-tabs tools-offered-group tool-focus-help tool-focus-auto tool-focus-status small-model-mode-help small-model-mode small-model-mode-status tools-budget-group run-budget-help run-budget-tokens run-budget-seconds run-budget-status tools-allowed-group tool-filter tool-count tool-list tool-filter-empty mcp-config-group mcp-config-help pref-mcp-writes mcp-config-snippet mcp-config-note mcp-config-copy mcp-skill-row mcp-skill-copy mcp-skill-toggle mcp-skill-snippet mcp-client-name mcp-client-scope mcp-client-cats mcp-client-tags mcp-client-password mcp-client-writes mcp-client-create mcp-client-made mcp-client-snippet mcp-client-copy mcp-client-list mcp-oauth-head mcp-oauth-list mcp-use-group mcp-use-help mcp-use-lock mcp-use-name mcp-use-command mcp-use-add mcp-use-list settings-appearance appearance-tabs themes-help theme-presets theme-surprise theme-override-note custom-themes custom-theme-name custom-theme-save look-export look-import look-import-file theme-reset theme-clear-overrides palette-grid look-surprise theme-seg accent-swatches accent-custom accent-custom-clear accent-preview accent-offer accent-offer-text accent-offer-use accent-offer-dot accent-offer-label accent-tabs page-bg-custom page-bg-clear harmony-base harmony-kind harmony-apply harmony-note fontsize-seg font-seg note-font-row note-font code-font-row code-font density-seg read-leading-row read-leading read-measure-row read-measure radius-slider radius-value zoom-out zoom-slider zoom-in zoom-value zoom-reset border-style-seg shadow-intensity shadow-intensity-value motion-help perf-mode-row perf-mode-hint perf-mode glass-row glass-toggle page-wash-row page-wash-toggle glass-sheen-row glass-sheen-toggle glass-controls-row glass-controls-toggle glass-sheen-strength-row glass-sheen-strength glass-sheen-strength-value glass-blur-row glass-blur glass-blur-value glass-opacity-row glass-opacity glass-opacity-value glass-opacity-help contrast-toggle progress-motion-row progress-motion-hint progress-motion pref-show-thinking-words motion-row motion-seg ui-motion-row ui-motion-toggle reply-motion-row reply-motion-toggle panel-push-row panel-push-toggle panel-restore-row panel-restore-toggle avatar-motion-row avatar-motion avatar-follow-row avatar-follow avatar-buddy-row avatar-buddy avatar-buddy-recall avatar-buddy-make avatar-buddy-make-text avatar-buddy-make-go avatar-buddy-size-row avatar-buddy-size avatar-buddy-actions-row avatar-buddy-actions avatar-buddy-motion-row avatar-buddy-motion-why avatar-buddy-motion avatar-buddy-rest-row avatar-buddy-rest avatar-buddy-rest-help avatar-buddy-showy-row avatar-buddy-showy desktop-companion-row pref-desktop-companion desktop-companion-help avatar-buddy-presets-fold avatar-buddy-presets avatar-buddy-preset-name avatar-buddy-preset-save avatar-buddy-activities-fold avatar-buddy-activities avatar-buddy-custom avatar-buddy-name avatar-buddy-shuffle avatar-buddy-parts atlas-style-row atlas-style assistant-avatar-row assistant-avatar atlas-look-row atlas-look face-look-row face-look dash-mark-row dash-mark bg-art-toggle bg-style-row bg-style-hint bg-art-style bg-motion-row bg-motion-hint bg-motion bg-intensity-row bg-intensity bg-intensity-value statusbar-help status-bar-items status-bar-clock-toggle status-autohide-toggle custom-css-help custom-css custom-css-apply custom-css-clear custom-css-status appearance-reset settings-extras packages-help extras-tabs extras-bundles extras-selectbar extras-selected-count extras-bulk-install extras-bulk-reinstall extras-bulk-remove extras-bulk-done extras-list extras-status extras-log-wrap extras-log voice-model-wrap voice-model-select voice-model-state voice-model-note voice-model-remove voice-skip-silence-row voice-skip-silence voice-language-row voice-language-select voice-vocabulary packages-embed-pointer packages-embed-link settings-shortcuts shortcuts-tabs shortcut-list-settings shortcut-status-settings pref-single-keys shortcuts-reset-settings always-available-help shortcut-list-jump capture-anywhere-box capture-anywhere-help capture-hotkey-row pref-capture-hotkey-on pref-capture-hotkey capture-hotkey-status capture-command capture-command-copy settings-preferences preferences-tabs profile-avatar profile-head-name profile-look profile-look-shuffle profile-look-reset profile-look-parts pref-display-name pref-profile-enabled pref-profile pref-profile-count prefs-save prefs-status prefs-unsaved profile-delete settings-general general-tabs pref-week-start pref-date-order pref-time-format pref-season-hemisphere pref-holiday-region-row pref-holiday-region holiday-region-help pref-birthday pref-writing-style pref-autocorrect pref-smart-punctuation pref-link-offers pref-link-ignored-row pref-link-ignored-count pref-link-ignored-reset pref-check-link-text pref-word-tune-row pref-word-tune-count pref-word-tune-reset word-tune-help search-suggest-box pref-search-suggest pref-before-includes-day search-suggest-help pref-notif-mute-except-reminders settings-notif-help briefing-row pref-briefing-frequency pref-briefing-time briefing-help notifications-help pref-bin-days pref-chat-retention mic-settings mic-settings-controls read-aloud-box pref-read-aloud-voice pref-read-aloud-voice-name pref-read-aloud-rate read-aloud-help simple-mode-box pref-simple-mode simple-mode-help usage-box usage-help usage-most usage-unused usage-clear settings-websearch websearch-tabs websearch-help pref-web-search pref-web-store pref-web-browser-reads pref-web-expand web-store-clear xn-searxng search-provider-picker search-provider-status searxng-help searxng-host-state searxng-host-help searxng-host-status searxng-backend searxng-port searxng-start searxng-stop searxng-reinstall searxng-autostart searxng-install-progress searxng-install-line searxng-output-fold searxng-output pref-searxng searxng-detect searxng-status settings-tasks tasks-tabs tasks-count tasks-live-group tasks-live-help task-list tasks-empty task-history-box task-history task-history-clear job-runs-group job-runs-help job-runs-list filing-help settings-manage-categories settings-manage-tags pref-filing-style-name pref-filing-style pref-ai-first-filing pref-auto-file-sensitive pref-ask-when-unsure pref-background-filing pref-warm-search-model pref-filing-wait pref-filing-wait-reset pref-auto-caption-images pref-auto-read-image-text pref-file-pasted-pictures tasks-ai-group autonomous-ai-help pref-autonomous-tasks autonomous-settings-panel pref-auto-tag pref-auto-link pref-auto-dedupe pref-auto-stale-review pref-auto-capture pref-autonomous-interval pref-autonomous-model autonomous-trigger autonomous-review autonomous-review-title autonomous-review-list autonomous-review-clear autonomous-review-undo-all battery-mode-help pref-battery-mode low-power-help pref-power-animations-battery pref-power-animations-mains pref-power-art-battery pref-power-art-mains pref-power-jobs-battery pref-power-jobs-mains pref-power-warmup-battery pref-power-warmup-mains quit-help app-quit settings-data data-tabs export-help export-backup-zip export-backup-password export-folder export-md export-json export-csv settings-file-group settings-file-export settings-file-import settings-file-input settings-file-help settings-file-status open-exports-row open-exports-folder export-save-dir-row pref-export-dir pref-export-dir-reset export-save-dir-status exports-recent exports-refresh exports-empty exports-list storage-space-notice integrity-notice backups-help backup-schedule backup-status backup-now backup-retention-row backup-retention backup-retention-status backup-copy-row pref-backup-copy-dir pref-backup-copy-clear restore-bundle-file restore-bundle-password restore-bundle restore-bundle-help restore-bundle-status backup-list import-md-files import-md import-md-folder import-md-folder-btn import-md-status import-dir-path import-dir import-dir-status xn-documents import-document-file import-document import-document-help import-document-status import-app-box import-app-help import-notion-file import-notion import-obsidian-file import-obsidian import-evernote-file import-evernote import-apple-file import-apple import-readwise-file import-readwise import-kindle-file import-kindle import-memorymap-file import-memorymap import-app-status web-clip-box web-clip-help web-clip-bookmarklet web-clip-copy web-clip-try web-clip-status sync-group sync-help sync-pair-row sync-address sync-password sync-pair sync-paired-row sync-paired sync-unpair sync-now sync-reset sync-folder-open sync-status duplicates-help duplicate-threshold duplicate-threshold-value find-duplicates duplicate-status duplicate-groups clear-box clear-help clear-recents-what clear-recents clear-previews-what clear-previews clear-guide-what clear-guide clear-dismissed-what clear-dismissed dismissed-toggle dismissed-list clear-app-cache app-cache-help recent-changes-box recent-changes-help recent-changes-list erase-box erase-help erase-backup-status erase-backup erase-word erase-password erase-submit erase-status settings-account account-tabs account-help account-facts sign-in-help account-password-on-open account-idle-ttl account-private-idle lock-notices-row lock-notices-toggle screensaver-group screensaver-help screensaver-preview screensaver-start screensaver-reset screensaver-on screensaver-wait-says screensaver-wait screensaver-wait-unit screensaver-where screensaver-lock-row screensaver-lock screensaver-dim screensaver-scene-says screensaver-scene screensaver-who screensaver-hour screensaver-moves screensaver-colours screensaver-time change-password-help account-current account-new account-confirm account-change account-status account-recovery-state account-recovery-status account-recovery-make recovery-key-help forgot-password-help account-pin-group account-pin-state pin-help account-pin-fields account-pin-new account-pin-confirm account-pin-set account-pin-forget account-pin-status new-notes-private-row pref-new-notes-private account-make-all-status account-make-all-private account-rekey-status account-rekey rekey-help sessions-help account-sessions account-sessions-note account-lock-all lan-help account-allow-lan account-lan-state account-lan-held account-lan-held-text account-lan-allow-here account-lan-addresses account-lan-firewall account-lan-firewall-command account-lan-firewall-copy account-lan-trust account-lan-ask account-lan-any account-lan-plain account-lan-handshakes account-lan-pending-wrap account-lan-pending account-lan-devices-help account-lan-devices account-lan-networks account-lan-untrusted-wrap account-lan-untrusted account-lan-restart account-lan-cert account-lan-fingerprint account-lan-cert-names account-lan-cert-expiry account-lan-authority account-lan-download account-lan-regenerate lan-trust-help account-names-group address-names-help account-local-name account-local-name-suffix account-local-name-env account-domains account-domains-env account-names-save account-names-reset account-names-status settings-privacy privacy-your-data privacy-tabs privacy-help privacy-covers privacy-verdict privacy-refresh privacy-range privacy-range-note privacy-destinations privacy-empty privacy-model privacy-model-meta privacy-listening privacy-lan-addresses privacy-offline-lock-wrap privacy-offline-lock privacy-offline-lock-help privacy-switches privacy-on-request settings-logs logs-help-toggle log-live-menu log-live log-live-note log-live-toggle log-filter log-view-toggle logs-refresh logs-help logs-more-menu log-source log-level log-requests log-follow-label log-follow logs-email-bundle logs-diag-copy logs-diag-save logs-sampler logs-copy logs-clear logs-bundle log-terminal-hint logs-dropped log-list log-terminal logs-empty logs-empty-title logs-empty-text logs-empty-clear logs-filtered-out settings-help help-tabs tour-start-btn show-guide-btn show-get-started-btn tour-replay-buttons help-open-manual help-search help-search-status help-topics help-empty atlas-open atlas-row-help atlas-row-starters credits-fold credits-list settings-about about-tabs about-emblem about-facts about-version about-address about-build about-started about-data about-motion about-github about-copy-details about-restart-row about-restart about-force-reload about-install-row about-install about-install-note about-install-help running-copies-group running-copies-note running-copies-help running-copies-list health-group health-checked health-last-backup health-integrity health-integrity-check health-data-dir health-db-size storage-bar storage-legend media-orphans-row media-orphans-line media-orphans-delete health-counts health-search-state health-search health-jobs health-latency health-last-error maintenance-group maintenance-help maintenance-actions maintenance-doctor maintenance-reinstall maintenance-logs maintenance-shortcut maintenance-uninstall maintenance-reinstall-row maintenance-reinstall-note maintenance-restart maintenance-reinstall-cancel maintenance-status maintenance-doctor-rows pref-update-check pref-update-bar update-check-row update-check-status update-check-now update-apply-now pref-auto-update pref-update-channel-main pref-update-beta update-channel-help update-version-row update-version-status update-show-versions update-version-select update-install-version desktop-console-row pref-show-console desktop-console-hint desktop-tray-row pref-close-to-tray desktop-tray-hint desktop-advanced-fold pref-new-window-on-launch changelog-fold changelog-body about-take-tour about-shortcuts"></script>
+            data-ids="settings-models models-tabs ollama-status ollama-help models-skeleton backend-config backend-help llm-provider-select llm-provider-note llm-base-url llm-provider-apply llm-provider-status local-only-wrap local-only-ai hide-offline-notice-wrap pref-hide-offline-notice xn-needle xn-localllm llm-privacy-warning models-config chat-model-select chat-model-apply chat-model-stop chat-model-note ask-answerer-row ask-answerer-select ask-answerer-help model-spec model-spec-health model-context-row model-context-window model-context-note model-context-help utility-model-select utility-model-apply utility-model-note pref-smart-model-routing pref-pick-model-by-task pick-model-by-task-help utility-model-help vision-model-select vision-model-apply vision-model-note vision-model-help ocr-model-select ocr-model-apply ocr-model-note ocr-model-help feature-models-config feature-models-list feature-models-reset feature-models-reset-note feature-models-help sampling-box sampling-help sampling-model sampling-rows sampling-reset sampling-note installed-box installed-list bench-box bench-help bench-models bench-run bench-stop bench-status bench-results suggested-box suggested-offline suggested-hardware suggested-hardware-edit suggested-hardware-form hardware-ram hardware-vram hardware-reset hardware-cancel suggested-help suggested-hide-wrap suggested-hide-big suggested-list custom-download custom-model-name custom-model-check custom-model-note custom-model-cards hf-token-note-models hf-token-models hf-token-save-models hf-token-clear-models settings-searchindex searchindex-tabs search-engine-health xn-semantic embedding-error embedding-error-fix-row embedding-error-fix embedding-error-fix-status search-engine-config search-engine-help builtin-model-name embedding-ollama-note embedding-offline-note builtin-embed-note embedding-model-select embedding-apply pref-semantic-auto-install semantic-auto-install-label semantic-auto-install-hint semantic-auto-install-help pref-search-rerank search-rerank-help embedding-models-group embedding-models-help embed-choices embed-choices-status embed-choices-cache embed-found embed-found-empty embed-legacy-box embed-legacy embed-pull-name embed-pull-go embed-pull-status hf-token-note-search hf-token-search hf-token-save-search hf-token-clear-search reindex-box reindex-help reindex-progress reindex-label reindex-stale reindex-blurb reindex-start search-relevance-help search-relevance-group search-relevance-intro pref-search-min-sim pref-search-z-margin pref-search-reset currency-rates-group currency-rates-help currency-rates-from currency-rates-update currency-rates-bank currency-rates-date currency-rates-text currency-rates-save currency-rates-reset currency-rates-status settings-personas personas-tabs personas-help persona-list pref-style pref-answer-length answer-length-help pref-personas-off personas-off-help pref-personal-wording personal-wording-help pref-voice pref-voice-sample composer-voice-help pref-insight composer-insight-help dashboard-persona-mark dashboard-persona-select dashboard-greeting-regenerate dashboard-greeting-status persona-words persona-draft persona-draft-status persona-name persona-prompt persona-placeholder-hint persona-add persona-status persona-export persona-import persona-import-file settings-skills skills-tabs skills-count settings-skills-help skill-list skill-folder-line skill-add-fold skill-name skill-description skill-prompt skill-steps skill-inputs skill-tools-help skill-tool-list skill-verify-help skill-verify-tool skill-verify-expect skill-verify-value skill-verify-untagged skill-add skill-status guide-fold guide-list guide-name guide-when guide-body guide-examples guide-use-examples guide-save guide-status skill-share skill-export skill-import skill-import-file settings-templates templates-help template-list template-name template-description template-body template-add template-draft template-status settings-memory knows-tabs knows-help memory-help adapt-help learned-help memory-list memory-empty memory-budget memory-new memory-add memory-status told-style told-reset settings-adapt learned-from-you adapt-status adapt-sources settings-learned learned-kind learned-search learned-status learned-selectbar learned-selected-count learned-bulk-reset learned-bulk-delete learned-bulk-done learned-list learned-empty learned-pager learned-prev learned-count learned-next learned-check learned-check-result learned-check-summary learned-check-list learned-check-undo learned-switches-group pref-adapt-on adapt-off-note learned-paused-banner learned-switches pref-learned-audit learned-run-note learned-run-now learned-export learned-forget knows-forget settings-tools tools-tabs tools-offered-group tool-focus-help tool-focus-auto tool-focus-status small-model-mode-help small-model-mode small-model-mode-status tools-budget-group run-budget-help run-budget-tokens run-budget-seconds run-budget-status tools-allowed-group tool-filter tool-count tool-list tool-filter-empty mcp-config-group mcp-config-help pref-mcp-writes mcp-config-snippet mcp-config-note mcp-config-copy mcp-skill-row mcp-skill-copy mcp-skill-toggle mcp-skill-snippet mcp-client-name mcp-client-scope mcp-client-cats mcp-client-tags mcp-client-password mcp-client-writes mcp-client-create mcp-client-made mcp-client-snippet mcp-client-copy mcp-client-list mcp-oauth-head mcp-oauth-list mcp-use-group mcp-use-help mcp-use-lock mcp-use-name mcp-use-command mcp-use-add mcp-use-list settings-appearance appearance-tabs themes-help theme-presets theme-surprise theme-override-note custom-themes custom-theme-name custom-theme-save look-export look-import look-import-file theme-reset theme-clear-overrides palette-grid look-surprise theme-seg accent-swatches accent-custom accent-custom-clear accent-preview accent-offer accent-offer-text accent-offer-use accent-offer-dot accent-offer-label accent-tabs page-bg-custom page-bg-clear harmony-base harmony-kind harmony-apply harmony-note fontsize-seg font-seg note-font-row note-font code-font-row code-font density-seg read-leading-row read-leading read-measure-row read-measure radius-slider radius-value zoom-out zoom-slider zoom-in zoom-value zoom-reset border-style-seg shadow-intensity shadow-intensity-value motion-help perf-mode-row perf-mode-hint perf-mode glass-row glass-toggle page-wash-row page-wash-toggle glass-sheen-row glass-sheen-toggle glass-controls-row glass-controls-toggle glass-sheen-strength-row glass-sheen-strength glass-sheen-strength-value glass-blur-row glass-blur glass-blur-value glass-opacity-row glass-opacity glass-opacity-value glass-opacity-help contrast-toggle progress-motion-row progress-motion-hint progress-motion pref-show-thinking-words motion-row motion-seg ui-motion-row ui-motion-toggle reply-motion-row reply-motion-toggle panel-push-row panel-push-toggle panel-restore-row panel-restore-toggle avatar-motion-row avatar-motion avatar-follow-row avatar-follow avatar-buddy-row avatar-buddy avatar-buddy-recall avatar-buddy-make avatar-buddy-make-text avatar-buddy-make-go avatar-buddy-size-row avatar-buddy-size avatar-buddy-actions-row avatar-buddy-actions avatar-buddy-motion-row avatar-buddy-motion-why avatar-buddy-motion avatar-buddy-rest-row avatar-buddy-rest avatar-buddy-rest-help avatar-buddy-showy-row avatar-buddy-showy desktop-companion-row pref-desktop-companion desktop-companion-help avatar-buddy-presets-fold avatar-buddy-presets avatar-buddy-preset-name avatar-buddy-preset-save avatar-buddy-activities-fold avatar-buddy-activities avatar-buddy-custom avatar-buddy-name avatar-buddy-shuffle avatar-buddy-parts atlas-style-row atlas-style assistant-avatar-row assistant-avatar atlas-look-row atlas-look face-look-row face-look dash-mark-row dash-mark bg-art-toggle bg-style-row bg-style-hint bg-art-style bg-motion-row bg-motion-hint bg-motion bg-intensity-row bg-intensity bg-intensity-value statusbar-help status-bar-items status-bar-clock-toggle status-autohide-toggle custom-css-help custom-css custom-css-apply custom-css-clear custom-css-status appearance-reset settings-extras packages-help extras-tabs extras-bundles extras-selectbar extras-selected-count extras-bulk-install extras-bulk-reinstall extras-bulk-remove extras-bulk-done extras-list extras-status extras-log-wrap extras-log voice-model-wrap voice-model-select voice-model-state voice-model-note voice-model-remove voice-skip-silence-row voice-skip-silence voice-language-row voice-language-select voice-vocabulary packages-embed-pointer packages-embed-link settings-shortcuts shortcuts-tabs shortcut-list-settings shortcut-status-settings pref-single-keys shortcuts-reset-settings always-available-help shortcut-list-jump capture-anywhere-box capture-anywhere-help capture-hotkey-row pref-capture-hotkey-on pref-capture-hotkey capture-hotkey-status capture-command capture-command-copy settings-preferences preferences-tabs profile-avatar profile-head-name profile-look profile-look-shuffle profile-look-reset profile-look-parts pref-display-name pref-profile-enabled pref-profile pref-profile-count prefs-save prefs-status prefs-unsaved profile-delete settings-general general-tabs pref-week-start pref-date-order pref-time-format pref-season-hemisphere pref-holiday-region-row pref-holiday-region holiday-region-help pref-birthday pref-writing-style pref-autocorrect pref-smart-punctuation pref-link-offers pref-link-ignored-row pref-link-ignored-count pref-link-ignored-reset pref-check-link-text pref-word-tune-row pref-word-tune-count pref-word-tune-reset word-tune-help search-suggest-box pref-search-suggest pref-before-includes-day search-suggest-help pref-notif-mute-except-reminders settings-notif-help briefing-row pref-briefing-frequency pref-briefing-time briefing-help notifications-help pref-bin-days pref-chat-retention mic-settings mic-settings-controls read-aloud-box pref-read-aloud-voice pref-read-aloud-voice-name pref-read-aloud-rate read-aloud-help simple-mode-box pref-simple-mode simple-mode-help usage-box usage-help usage-most usage-unused usage-clear settings-websearch websearch-tabs websearch-help pref-web-search pref-web-store pref-web-browser-reads pref-web-expand web-store-clear xn-searxng search-provider-picker search-provider-status searxng-help searxng-host-state searxng-host-help searxng-host-status searxng-backend searxng-port searxng-start searxng-stop searxng-reinstall searxng-autostart searxng-install-progress searxng-install-line searxng-output-fold searxng-output pref-searxng searxng-detect searxng-status settings-tasks tasks-tabs tasks-count tasks-live-group tasks-live-help task-list tasks-empty task-history-box task-history task-history-clear job-runs-group job-runs-help job-runs-list filing-help settings-manage-categories pref-category-icons settings-manage-tags pref-filing-style-name pref-filing-style pref-ai-first-filing pref-auto-file-sensitive pref-ask-when-unsure pref-background-filing pref-warm-search-model pref-filing-wait pref-filing-wait-reset pref-auto-caption-images pref-auto-read-image-text pref-file-pasted-pictures tasks-ai-group autonomous-ai-help pref-autonomous-tasks autonomous-settings-panel pref-auto-tag pref-auto-link pref-auto-dedupe pref-auto-stale-review pref-auto-capture pref-autonomous-interval pref-autonomous-model autonomous-trigger autonomous-review autonomous-review-title autonomous-review-list autonomous-review-clear autonomous-review-undo-all battery-mode-help pref-battery-mode low-power-help pref-power-animations-battery pref-power-animations-mains pref-power-art-battery pref-power-art-mains pref-power-jobs-battery pref-power-jobs-mains pref-power-warmup-battery pref-power-warmup-mains quit-help app-quit settings-data data-tabs export-help export-backup-zip export-backup-password export-folder export-md export-json export-csv settings-file-group settings-file-export settings-file-import settings-file-input settings-file-help settings-file-status open-exports-row open-exports-folder export-save-dir-row pref-export-dir pref-export-dir-reset export-save-dir-status exports-recent exports-refresh exports-empty exports-list storage-space-notice integrity-notice backups-help backup-schedule backup-status backup-now backup-retention-row backup-retention backup-retention-status backup-copy-row pref-backup-copy-dir pref-backup-copy-clear restore-bundle-file restore-bundle-password restore-bundle restore-bundle-help restore-bundle-status backup-list import-md-files import-md import-md-folder import-md-folder-btn import-md-status import-dir-path import-dir import-dir-status xn-documents import-document-file import-document import-document-help import-document-status import-app-box import-app-help import-notion-file import-notion import-obsidian-file import-obsidian import-evernote-file import-evernote import-apple-file import-apple import-readwise-file import-readwise import-kindle-file import-kindle import-memorymap-file import-memorymap import-app-status web-clip-box web-clip-help web-clip-bookmarklet web-clip-copy web-clip-try web-clip-status sync-group sync-help sync-pair-row sync-address sync-password sync-pair sync-paired-row sync-paired sync-unpair sync-now sync-reset sync-folder-open sync-status duplicates-help duplicate-threshold duplicate-threshold-value find-duplicates duplicate-status duplicate-groups clear-box clear-help clear-recents-what clear-recents clear-previews-what clear-previews clear-guide-what clear-guide clear-dismissed-what clear-dismissed dismissed-toggle dismissed-list clear-app-cache app-cache-help recent-changes-box recent-changes-help recent-changes-list erase-box erase-help erase-backup-status erase-backup erase-word erase-password erase-submit erase-status settings-account account-tabs account-help account-facts sign-in-help account-password-on-open account-idle-ttl account-private-idle lock-notices-row lock-notices-toggle screensaver-group screensaver-help screensaver-preview screensaver-start screensaver-reset screensaver-on screensaver-wait-says screensaver-wait screensaver-wait-unit screensaver-where screensaver-lock-row screensaver-lock screensaver-dim screensaver-scene-says screensaver-scene screensaver-who screensaver-hour screensaver-moves screensaver-colours screensaver-time change-password-help account-current account-new account-confirm account-change account-status account-recovery-state account-recovery-status account-recovery-make recovery-key-help forgot-password-help account-pin-group account-pin-state pin-help account-pin-fields account-pin-new account-pin-confirm account-pin-set account-pin-forget account-pin-status new-notes-private-row pref-new-notes-private account-make-all-status account-make-all-private account-rekey-status account-rekey rekey-help sessions-help account-sessions account-sessions-note account-lock-all lan-help account-allow-lan account-lan-state account-lan-held account-lan-held-text account-lan-allow-here account-lan-addresses account-lan-firewall account-lan-firewall-command account-lan-firewall-copy account-lan-trust account-lan-ask account-lan-any account-lan-plain account-lan-handshakes account-lan-pending-wrap account-lan-pending account-lan-devices-help account-lan-devices account-lan-networks account-lan-untrusted-wrap account-lan-untrusted account-lan-restart account-lan-cert account-lan-fingerprint account-lan-cert-names account-lan-cert-expiry account-lan-authority account-lan-download account-lan-regenerate lan-trust-help account-names-group address-names-help account-local-name account-local-name-suffix account-local-name-env account-domains account-domains-env account-names-save account-names-reset account-names-status settings-privacy privacy-your-data privacy-tabs privacy-help privacy-verdict privacy-refresh privacy-range privacy-range-note privacy-destinations privacy-empty privacy-model privacy-model-meta privacy-listening privacy-lan-addresses privacy-offline-lock-wrap privacy-offline-lock privacy-offline-lock-help privacy-switches privacy-on-request settings-logs logs-help-toggle log-live-menu log-live log-live-note log-live-toggle log-filter log-view-toggle logs-refresh logs-help logs-more-menu log-source log-level log-requests log-follow-label log-follow logs-email-bundle logs-diag-copy logs-diag-save logs-sampler logs-copy logs-clear logs-bundle log-terminal-hint logs-dropped log-list log-terminal logs-empty logs-empty-title logs-empty-text logs-empty-clear logs-filtered-out settings-help help-tabs tour-start-btn show-guide-btn show-get-started-btn tour-replay-buttons help-open-manual help-search help-search-status help-topics help-empty atlas-open atlas-row-help atlas-row-starters credits-fold credits-list settings-about about-tabs about-emblem about-facts about-version about-address about-build about-started about-data about-motion about-github about-copy-details about-restart-row about-restart about-force-reload about-install-row about-install about-install-note about-install-help running-copies-group running-copies-note running-copies-help running-copies-list health-group health-checked health-last-backup health-integrity health-integrity-check health-data-dir health-db-size storage-bar storage-legend media-orphans-row media-orphans-line media-orphans-delete health-counts health-search-state health-search health-jobs health-latency health-last-error maintenance-group maintenance-help maintenance-actions maintenance-doctor maintenance-reinstall maintenance-logs maintenance-shortcut maintenance-uninstall maintenance-reinstall-row maintenance-reinstall-note maintenance-restart maintenance-reinstall-cancel maintenance-status maintenance-doctor-rows pref-update-check pref-update-bar update-check-row update-check-status update-check-now update-apply-now pref-auto-update pref-update-channel-main pref-update-beta update-channel-help update-version-row update-version-status update-show-versions update-version-select update-install-version desktop-console-row pref-show-console desktop-console-hint desktop-tray-row pref-close-to-tray desktop-tray-hint desktop-advanced-fold pref-new-window-on-launch changelog-fold changelog-body about-take-tour about-shortcuts"></script>
         </div>
       </div>
     </div>
@@ -2302,15 +2220,15 @@
       </div>
       <p class="muted palette-hint">↑↓ to choose · Enter to run · Esc to close<span data-keys-clause="help"> · <kbd data-keys="help"></kbd> for shortcuts</span></p>
     </div>
-    <div class="help-body hidden" id="palette-help" role="dialog" aria-label="About these commands">
-      <p>Type to find a command, a setting or a note. A few rows are small tools that run right here.</p>
-      <p>To search what you keep, with filters and every match, use Find anything <kbd data-keys="findAnything"></kbd>.</p>
-      <ul>
-        <li><strong>Timer.</strong> Type timer 10 minutes (or 90s timer, countdown 2h) and press Enter. The time runs on the status bar; press that chip to stop it, and Undo brings it back.</li>
-        <li><strong>Stopwatch.</strong> Start a stopwatch counts up on the status bar; press it to stop.</li>
-        <li><strong>Count words.</strong> Words, characters and reading time of the selected text, or of the editor.</li>
-        <li><strong>A question.</strong> A line that ends in a question mark, or starts like one (how do I, where is, can I), is offered to Atlas first, with the commands that matched underneath.</li>
-      </ul>
+    <div class="help-body hidden" id="palette-help" role="dialog" aria-label="About these commands" data-guide="command-palette#Typed answers">
+      <template>
+        <p>Type to run a command, open a setting or go to a note.</p>
+        <ul>
+          <li><b>Timer</b> Type "timer 10 minutes" and press Enter.</li>
+          <li><b>Ask</b> End with a question mark to ask Atlas.</li>
+          <li><b>Find more</b> Find anything searches all you keep <kbd data-keys="findAnything"></kbd></li>
+        </ul>
+      </template>
     </div>
   </div>
 
@@ -2443,12 +2361,10 @@
         </button>
       </div>
       <p class="muted">These aren't rebindable, the same in every app.</p>
-      <div class="help-body hidden" id="shortcuts-overlay-always-help" role="dialog" aria-label="Why these aren't rebindable">
-        <p>
-          These follow the conventions every app shares, so they aren't
-          rebindable: being unable to press Escape in the dialog you rebound it
-          in is not a state worth allowing.
-        </p>
+      <div class="help-body hidden" id="shortcuts-overlay-always-help" role="dialog" aria-label="Why these aren't rebindable" data-guide="shortcuts#Fixed keys">
+        <template>
+          <p>These keys work the same in every app, so they cannot be changed.</p>
+        </template>
       </div>
       <ul class="shortcut-list" data-fixed-keys></ul>
       <!-- The "t then" rows, drawn from the chord's own tables (`renderChordShortcutRows`; L-world-class-120). -->
@@ -2506,10 +2422,16 @@
             title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
         </span>
       </div>
-      <div class="help-body hidden" id="wb-help-about" role="dialog" aria-label="About boards">
-        <p>A board is a note you can draw on. Drop notes in from the Library, sketch, write in shapes and connect things: a connector follows whatever it joins, even rotated, and everything on the board stays searchable.</p>
-        <p>Paste or drop an image straight onto the board. Right-click anything (or hold it on a touch screen) for its menu, and the command palette finds any board action by its name.</p>
-        <p>The top bar, left to right: Boards (back to the board list), which board or map to show, find a card on this board, board overview, the Edit menu (undo, select, duplicate, delete), View (how the board looks and which panels are open), Board (export, clear, help), the sidebar (shapes, icons and frames, your notes, and the layers), and toggle full screen; on a phone, More board commands holds the rest. A selected topic: + (add a child topic), the bookmark (add a child that points at a note, document, file or link), its corner square (resize this topic; Shift scales the words), and the chevron is collapse this branch or expand this branch.</p>
+      <div class="help-body hidden" id="wb-help-about" role="dialog" aria-label="About boards" data-guide="what-is-board#The top bar">
+        <template>
+          <p>A board is a big page where you draw, write and connect things.</p>
+          <ul>
+            <li><b>Add something</b> Use the shapes and pens at the side, or paste a picture.</li>
+            <li><b>Join two things</b> Draw a connector between them. It follows them.</li>
+            <li><b>Do more</b> Right-click anything, or hold it on a phone.</li>
+            <li><b>Look around</b> Drag empty space to move, and scroll to zoom.</li>
+          </ul>
+        </template>
       </div>
       <p class="muted wb-help-intro">Every key and gesture on a board. The command palette <kbd data-keys="palette"></kbd> finds any action by name.</p>
       <div class="search-field wb-help-search">
@@ -2523,43 +2445,78 @@
   </div>
 
   <!-- Whiteboard-lite: sketch → PNG attached to a new note -->
-  <!-- AI improve-writing: before/after, user approves -->
   <div id="improve-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Improve writing">
-    <div class="card" id="improve-card">
+    <div class="card modal-card improve-card" id="improve-card">
       <div class="dialog-head">
-        <h2 class="dialog-head-title"><i class="ph ph-pencil-line pop-glyph" aria-hidden="true"></i>Improve writing</h2>
+        <h2 class="dialog-head-title"><i class="ph ph-pencil-line pop-glyph" aria-hidden="true"></i><wbr>Improve writing</h2>
+        <button type="button" class="icon-only ghost small graph-help-toggle"
+          data-help-for="improve-help" aria-controls="improve-help" aria-expanded="false"
+          title="About Improve writing" aria-label="About Improve writing"><i class="ph ph-question" aria-hidden="true"></i></button>
         <span class="dialog-head-actions">
           <button id="improve-close" class="icon-only ghost small dialog-head-btn" type="button"
             title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
         </span>
       </div>
-      <div class="row" id="improve-modes">
-        <button class="ghost small improve-mode active" data-mode="proofread">Proofread</button>
-        <button class="ghost small improve-mode" data-mode="rewrite">Rewrite</button>
-        <button class="ghost small improve-mode" data-mode="concise">Make concise</button>
-        <button class="ghost small improve-mode" data-mode="custom">Custom…</button>
+      <div class="help-body hidden" id="improve-help" role="dialog" aria-label="About Improve writing" data-guide="improve-writing#What each one does">
+        <p>Suggests a cleaner version of your words, and changes nothing until you say so.</p>
+        <ul>
+          <li><b>Proofread</b> Fixes spelling, capitals and spacing.</li>
+          <li><b>Make concise</b> Takes out wordy phrases.</li>
+          <li><b>Rewrite or Custom</b> Need a model to be set up.</li>
+          <li><b>Your choice</b> Edit either box, or leave out a change.</li>
+        </ul>
       </div>
-      <div class="row hidden" id="improve-custom-row">
+      <div id="improve-modes" class="segmented-control seg-fill" role="radiogroup" aria-label="What to do">
+        <label><input type="radio" name="improve-mode" value="proofread" checked>Proofread</label>
+        <label><input type="radio" name="improve-mode" value="concise">Make concise</label>
+        <label><input type="radio" name="improve-mode" value="rewrite">Rewrite</label>
+        <label><input type="radio" name="improve-mode" value="custom">Custom</label>
+      </div>
+      <p id="improve-need" class="hidden" role="status">
+        <span id="improve-need-text"></span>
+        <button id="improve-need-setup" class="ghost small" type="button">Set up a model</button>
+      </p>
+      <div class="hidden" id="improve-custom-row">
         <input id="improve-custom-input" type="text" maxlength="200" aria-label="How to change the text"
-          placeholder="e.g. make it sound more formal, or translate to French">
-        <button id="improve-custom-go" class="small">Go</button>
+          data-holds-notebook placeholder="Make it sound more formal, or translate it to French">
       </div>
-      <div class="improve-cols">
-        <div>
-          <h3>Your text</h3>
-          <div id="improve-original" class="improve-box"></div>
+      <div class="improve-cols" id="improve-cols">
+        <div class="improve-col">
+          <div class="improve-col-head">
+            <label for="improve-original">Your text</label>
+            <span id="improve-scope" class="muted hidden">Only the part you selected</span>
+          </div>
+          <textarea id="improve-original" rows="6" data-holds-notebook placeholder="Write or paste some text"></textarea>
         </div>
-        <div>
-          <h3>AI suggestion</h3>
-          <div id="improve-result" class="improve-box"></div>
+        <div class="improve-col hidden" id="improve-out">
+          <div class="improve-col-head">
+            <label for="improve-result" id="improve-result-label">Suggestion</label>
+            <span id="improve-versions" class="hidden" role="group" aria-label="Versions">
+              <button id="improve-back" class="icon-only ghost small" type="button" title="Earlier version" aria-label="Earlier version"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
+              <span id="improve-version-at" role="status"></span>
+              <button id="improve-forward" class="icon-only ghost small" type="button" title="Later version" aria-label="Later version"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
+            </span>
+            <button id="improve-copy" class="icon-only ghost small" type="button" title="Copy the suggestion" aria-label="Copy the suggestion"><i class="ph ph-copy" aria-hidden="true"></i></button>
+          </div>
+          <textarea id="improve-result" rows="6" data-holds-notebook></textarea>
         </div>
       </div>
       <p id="improve-status" class="status" role="status"></p>
-      <!-- The dialog foot (INBOX 599): Start or Try again, then the one
-           filled Use the suggestion, at the right. -->
+      <button id="improve-setup" class="ghost small hidden" type="button">Set up a model</button>
+      <button id="improve-reread" class="ghost small hidden" type="button">Read the note again</button>
+      <div id="improve-changes" class="hidden" role="group" aria-labelledby="improve-changes-head">
+        <p id="improve-changes-head" class="muted"></p>
+        <div id="improve-diff" data-holds-notebook></div>
+      </div>
+      <div class="row hidden" id="improve-ask-row">
+        <input id="improve-ask" type="text" maxlength="200" aria-label="What should be different" data-holds-notebook>
+        <button id="improve-ask-go" class="ghost" type="button">Suggest again</button>
+      </div>
+      <!-- The dialog foot (INBOX 599): one filled button, Start until there is a suggestion to use. -->
       <div class="row right space-dialog-actions">
-        <button id="improve-retry" class="ghost small">Start</button>
-        <button id="improve-apply" class="small">Use the suggestion</button>
+        <button id="improve-start" class="ghost quiet small" type="button">Start</button>
+        <button id="improve-below" class="ghost small hidden" type="button">Insert below</button>
+        <button id="improve-apply" class="small hidden" type="button">Use the suggestion</button>
       </div>
     </div>
   </div>
@@ -2607,33 +2564,16 @@
         </span>
       </div>
       <p class="muted"><span class="meeting-kind-meeting">Record a meeting or a lecture, saved as you go.</span><span class="meeting-kind-voice">A voice memo, kept in Library, Recordings.</span></p>
-      <div class="help-body hidden" id="meeting-help" role="dialog" aria-label="About meeting notes">
-        <p>
-          A meeting, a lecture, or anything the mic button in the composer is
-          too short for. The audio is saved as you record, every 2 seconds,
-          and kept in Library, Recordings whatever happens next. With the
-          Voice notes add-on Whisper transcribes it on this machine; without
-          it the recording is kept and the sheet says how long it is.
-        </p>
-        <p>
-          Microphone, under the name, chooses the input and switches the
-          browser's noise suppression, echo cancellation and automatic gain;
-          Test records three seconds and plays them back (the same controls
-          are in Settings, General), and Enhance on save cuts low rumble and
-          evens the loudness of the kept audio, keeping the original until the
-          transcript is saved. With Live captions installed the words appear under
-          the level line as you speak; the full transcript replaces them after.
-          Live captions, before you record, writes what is said without
-          recording it; the button is not shown until Live captions is installed
-          (Settings, Packages). Close this while recording and it keeps recording in a small bar at
-          the bottom with the clock, Pause, Stop and Open; Discard throws the
-          take away. Transcribing runs in the background: close this and a
-          notification says when it is done, with Open; Stop transcribing ends
-          it. The transcript comes back for you to read and trim before anything is
-          saved. Saved, this shows its first lines with Open. It is a meeting note with the transcript under Notes, or,
-          opened from a meeting's Record into it, it goes under that meeting's
-          Notes. An hour of talking can be a document instead.
-        </p>
+      <div class="help-body hidden" id="meeting-help" role="dialog" aria-label="About meeting notes" data-guide="recordings-library#The recorder">
+        <template>
+          <p>Record a meeting or lecture, and get it back as a note.</p>
+          <ul>
+            <li><b>Start</b> Press Record. Close this window and it carries on.</li>
+            <li><b>Afterwards</b> Read the written text and cut any part before you save.</li>
+            <li><b>Your audio</b> It is kept in Library, Recordings.</li>
+            <li><b>Written text</b> It needs Voice notes, from Settings, Packages.</li>
+          </ul>
+        </template>
       </div>
       <label class="meeting-title-label" for="meeting-title">What is this recording?</label>
       <input type="text" id="meeting-title" maxlength="120" class="meeting-title"

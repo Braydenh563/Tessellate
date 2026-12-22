@@ -3,7 +3,29 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Typing: a mistyped line is read as a whole, so the words around a slip settle it ("ho may notes", "last weak", "thewifi", "btu why"); names, your notes' own words, code and real words that fit are left alone.
+- Chat: when a word it looked up was mistyped, the answer says how it read the line and "As typed" under it asks again with your own spelling.
+- Chat: a mistyped question asked before is read again; its slips had become the notebook's own words, through the saved chat's title.
+- Names: a first name Tessellate has never met is no longer respelt ("ring theo" was read as "ring them", "Connor" as "conn or").
+- Reminders and dates: "tomorow 3pm", "next tuseday" and "in 2 dyas" are the day that was meant; the first was set for today.
+- Search, @ and [[: a name mistyped or run together ("ykoto", "carservice", "@Preya") finds the note or person when nothing has it as typed.
+- Guide: a mistyped question says how it was read, with "As typed" to ask it again as written.
+- A start after a crash empties the database's write-ahead log, so words written over just before it do not stay on disk.
+- Text read out of a private note's pictures, a private note's properties, tags and web address, and a private link's tags, group and page copy are now encrypted on disk; rows already there are sealed the next time the notebook is unlocked.
 below). Versioning is `0.x` while the app stabilises.
+
+- A note saved in Capture while Tessellate cannot be reached is kept on the device and sent when it answers again; the first save of a session used to do nothing. The Dashboard's search box shows its shortcut again.
+- Currency rates: Update rates gets the European Central Bank's daily rates when you press it, in Settings, Search and index, from Ctrl+K or asked in Chat ("update the exchange rates"). Rates you typed are kept, each answer names whose rate it used and its date, and Undo or Back to built-in rates takes it back. Nothing is fetched otherwise, or under the Offline lock.
+- Downloads: an address that starts on https is no longer followed to a plain http one.
+- Reading text in pictures: RapidOCR is now the default, also where Tesseract read before, and comes with the Windows app, so there is nothing to install by hand. Tesseract still reads if you chose it, or if the language you saved for it is one RapidOCR cannot read. It adds about 27.3 MB to the Windows installer (measured with xz as a stand-in for the installer's own compression): OpenCV 20.0, Shapely and pyclipper 1.3, other code 0.4, the two PP-OCRv6 tiny models 5.6; the runtime already shipped, so 0.
+- Reading text in pictures: on 16 made pictures the characters read wrong fall from 17.2% (Tesseract) to under 0.1%: a receipt 33.8 to 0, a page turned on its side 84.7 to 0, upside down 84.8 to 0, a steep photograph 31.7 to 0, accents 13.8 to 0, handwriting fonts 6.2 to 0; print is 0 in both and one screenshot went from 0 to 0.5. The whole table is in `docs/ARCHITECTURE.md`, and `scripts/ocr_bench.py` makes it again.
+- Reading text in pictures: Cyrillic, Greek, Arabic, Japanese, Korean, Devanagari, Thai, Tamil and Telugu are one download each in Settings, Packages (8 to 21 MB), with progress, cancel and a checksum, and say so when the Offline lock is on. A page is tried with them by itself when the usual reading looks wrong, for up to a minute.
+- Fixed: RapidOCR could never be installed in the Windows app: the package it asked for (`rapidocr-onnxruntime` 1.4.4) needs Python below 3.13.
+- Fixed: the language chosen for Tesseract did not reach the process that reads, so pages were read in its default language.
+- Fixed: an older RapidOCR (1.x) shows as installed in Packages, with how to upgrade, and Remove takes it; removing a reader first stops the reading in progress, so Windows can delete its files.
+- Fixed: a damaged RapidOCR model is said, with how to repair it, and an installed Tesseract reads instead; pictures used to come back empty without a word.
+- Fixed: a picture with no words is read once, and a read that failed is no longer saved as an empty one; Read again says when it could not read and keeps the words already there.
+- Building: the Windows build checks its own file list for all that search by meaning and reading a picture open, and the smoke test reads a picture in the built app with the Offline lock on.
 
 ## [Unreleased]
 
@@ -16,10 +38,50 @@ below). Versioning is `0.x` while the app stabilises.
 - Tags: renaming or merging a tag takes the tags nested under it, and the tag manager counts and opens everything that has a tag, not only notes.
 - Notes sidebar: Tags opens to the tags used most; categories named "Uni/Biology" sit under Uni, which folds; a category just made stays in sight while it is empty.
 - Pictures: Add to a note, and New note with this, in a picture's menu; the viewer renames and deletes any picture or file it opens.
+- Writing desk: a private draft on a computer whose private notes are locked says so, and Save asks for the password and then saves it private. It used to say "Save it to keep it", and that save was refused.
+- Sign-in: wrong passwords tried from another device no longer lock out the computer Tessellate runs on.
+- An edit card says when the note or document was changed after Atlas prepared the edit, shows the changes against the newer text, and offers both: Use Atlas's version, or Keep the newer text. It used to write over the newer words.
+- Documents: Undo and redo of an edit accepted in the open document work again; both were refused.
+- Skills: a run picked up again at a later step remembers that an earlier step read an imported note or a web page, so its changes still ask first. One that read only your own notes carries on without asking.
+- Other devices: a phone or another computer is shown a folder's name, not its full path with your account name in it, in Settings, exports, the log and the support bundle; the tool server's snippet and its token are shown only on the computer itself.
+- Outside programs: a token limited to a category no longer lists or reads your skills.
+- Categories: each one gets an icon that fits its name, or its notes, chosen on your computer with no model; it stays the same from then on, two categories do not share one while another fits, and one that nothing fits keeps its colour dot.
+- Categories: Colour and icon is one sheet, on a category's menu, the badge on a note, New category and Manage categories: pick another, choose any icon or emoji, or use the colour dot. What you choose is never replaced.
+- Categories: the icon shows in the category's colour wherever the category is named: notes, the sidebar, Manage, menus, pickers, search, the Library, dashboard, Timeline, graph, boards and chat.
+- Settings: Automatic category icons, under Background tasks, turns the chosen-for-you icons off and keeps your own picks.
+- Categories: undoing the delete of a space brings its categories' icons back with them.
+- Documents: Print or export shows the real pages beside the options (below them on a phone), drawn again as you choose and never while you type; what it shows is what prints, page for page.
+- Documents: more to choose when printing: A3, A5, Legal and own sizes, own margins, text size, font, spacing, columns, what stands in the header and footer, cover and contents pages, numbered headings, web addresses, some pages or the selection, black and white. Choices are kept, in named sets too, with Reset.
+- Documents: a print has its numbers beside tick boxes, dark ink whatever the theme, the name once instead of three times, a task's second line under its words, and even margins; no heading ends a page, no table row or picture is cut, and a long table says its head again on each page.
+- Documents: the print dialog's switches have room before them, and an option the chosen format cannot carry is not shown.
+- Documents: a code file prints in a code font again, a diagram file prints as its picture instead of its source, and an embedded card or a second copy of a diagram keeps its words and arrowheads on paper.
+- Documents: in the Windows app, Save as PDF writes the file straight to the exports folder and Print sends to the printer, copies and sides you choose, with no Windows print window unless you ask for it.
+- Manual: it prints by the same dialog, with the same preview.
+- Help: a Guide topic on printing, and the find panel's help names its options menu.
+- Documents: opening and shutting Replace no longer moves the page behind it (38px each way), and opening Find in a scrolled document keeps your place.
+- Documents: the find box is 432px wide instead of 640, in the menus' own white; Match case, Whole word, Regular expression, Keep case, In selection and the two that search every document are one options menu. In a narrow pane it is a row across the top.
+- Writing desk: with private notes locked, a draft that was not checked against them is not kept on this device, and the desk says so; a note saved while locked says it was not checked.
+- Tags: renaming, deleting or adding tags while private notes are locked leaves the private items alone and says how many.
+- A recording's mark notes and a document version's name are encrypted when private; empty values stay empty, a value another password sealed is never written over, and words sealed by putting a picture into a private note also leave the database's log.
+- Graph on a phone: the key is one row with "N more", which opens all of it with counts and what each line means, instead of a row four swipes long.
+- Graph, Timeline layout: the dates stay at the foot of the map when you zoom in or pan, instead of scrolling out of sight, and read clearly over a coloured region.
+- Graph, Subway layout: a map too big for a name under every note names them beside their dots where there is room; it named three or four.
+- Graph, Arc layout on a phone: every category in bold has its name; the first one lost its place to the notebook's.
+- Graph, a note's card: after Escape from renaming the topic, the keyboard is back on the pencil instead of at the top of the page.
+- Graph: the opened key is one compact panel with each category's note count, every kind of line on the map named and Fewer inside it, and the map slides up clear of it at the same zoom; Fewer puts the view back. On a small laptop the key folds behind "N more" instead of scrolling sideways. Pressing an entry with the keyboard no longer loses your place.
+- Graph: the foot of a note's card is the note's own properties table: tags as chips you open, remove or add, the topic only when no tag says the same word, and Add property as the last row, all one height. It is shown whole when there is room, and stands clear of the row in Timeline, Arc and Subway.
+- Tags: the list of tags you have used no longer offers one the note already has.
+- Graph, Arc layout: every note has its name at one slant under the line while there is room, categories in bold, and the line fills the width of the map; on a phone it no longer starts under the bar.
+- Graph, Subway layout: each line is one row with every note named under it while there is room, instead of five names on a drawing in the middle of an empty map.
+- Graph, Timeline layout: the drawing fills the map with the date line at its foot, every note of a small notebook has its name, busy weeks are drawn wider than empty months with a break in the line where time is cut short, and weeks and weekdays appear as you zoom in.
 - The launcher, the loading window and the lock screen are a neutral charcoal or near white again, not navy; the accent is the bar and the button. The launcher is drawn at the screen's own resolution, so its text and corners are no longer blocky on a scaled display.
 - Library, Files: an open file sits beside the list again.
 - Reminders: Tab leaves the month beside the list instead of staying on its last button.
 - Timeline on a phone: its controls take two rows again, not three.
+- Improve writing opens on an empty note, and both your text and the suggestion can be edited. Changes are marked with a button to leave each one out; ask for something different, step back to an earlier version, copy, insert below, or use it. Undo and Ctrl+Z take it back in one step, and only the selected part is changed when something is selected. Rewrite and Custom say they need a model before you start.
+- Improve writing, after a blind test: words in quotes are never changed (Proofread, "more formal"); Proofread takes out a doubled word, puts back a missing apostrophe, reads "could of" as "could have" and mends "a" to "an" before a word it put right; "more formal" keeps "definitely" and never drops a word after "not"; Insert below goes after the whole paragraph; a long paragraph shows each change on its own (25,000 characters, 1,200 changes, was one); a note changed meanwhile can be read again in the panel; typing after leaving a change out starts a new version, so Previous still has it.
+- Dialogs: the space under a dialog's heading is the same everywhere, and mode strips share one shape.
+- Make concise works with no model: wordy phrases to short ones, fillers and doubled words out, with names, numbers, quotes, links and code left alone. The document editor's Tighten uses the same rules, so it no longer cuts "just" or "kind of" where they mean something.
 - Reminders: one marked done, undone, moved or binned anywhere now says so in Ask's cards, chat's cards and the bell too; Done on a card moves a repeating reminder to its next time instead of ending it, and a done reminder no longer counts as unread.
 - Library: a space with nothing in it no longer keeps grey placeholders on Boards & maps, and every Library panel reaches the foot of the window with its empty message in the middle.
 - Graph: an empty graph offers Try a sample notebook beside New note; the sample notes now link to each other, and Undo takes them away.
@@ -94,6 +156,39 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat with a model in agent mode: a sentence that opens a place ("open settings") opens it when the model made no call; it was dropped.
 - Screensaver: start it with Alt+Shift+S, from the command palette, Find anything (first for "screensaver", "screen saver" and "lock screen picture"), Tools and features, a right-click on Lock, the phone's App menu or the lock screen.
 - Keyboard shortcuts: Delete leaves an action with no key, and keys a browser or Windows keeps (Ctrl+W, Alt+F4) are refused with the reason.
+- Dashboard greeting: its menu is three rows (Write it again, Voice, Clock and text look) instead of up to sixteen, and never scrolls. The voices open from the Voice row, which names the one in use.
+- Dashboard pattern line: its actions are behind "Is this right?" at the end of the line itself ("Change" once confirmed).
+- Dashboard head: every line sits one step below the last, the clock is on the greeting's baseline, the logo is as tall as the words beside it, and long lines wrap instead of being cut.
+- Dashboard, arranging: one Edit layout for the Quick access tiles and the widgets, with one Done (or Escape) on a bar that stays in view; it was three separate modes. A widget you remove leaves the page at once, with Undo, instead of staying as a grey card.
+- Dashboard widgets: right-click one, or hold it on a touch screen, to move, widen or remove it without entering Edit layout: two presses instead of four.
+- Dashboard menus: Customise is View, Widgets and Edit layout; the tiles' rows are only in the Quick access menu. A widget's menu offers only the moves that go somewhere.
+- Widgets list: every widget is under a named group; 17 of 39 were under "Everything else". Reset layout is on the line of the widgets it resets.
+- Widgets list: each description is whole (31 of 39 were cut on a phone), each button is named with its widget, and a filter that finds nothing names it and offers Clear. The box you type in stays still, Reset layout is there with every widget off, and an empty notebook is told its widgets appear once it has a note. Its Move up and Move down, which could send a card sideways, are gone: Edit layout and a right-click move a card where it stands.
+- An emptied Dashboard says so and offers Widgets.
+- Dashboard, keyboard: the focus returns to the card after its menu, to its neighbour after Remove, and to Customise when Widgets closes after a change; it was lost all three times.
+- Dashboard: a widget added back after a reload returns to its old place, not the end.
+- Recent activity: names the document, board or reminder, opens it, and says a run of the same change once ("3 times").
+- Reminders and Goals widgets: rows like every other list, and a near reminder is said by its day ("Tomorrow, 9:00 AM").
+- Widgets: lists show whole before they scroll (six were cut), a tag cloud's rare tags are as dark as its common ones, and the pie, stopwatch and alarm lost their second frame.
+- "Edit layout" and the widget menus are in the Dashboard's help and the Guide as they are now.
+- Constellation: the larger view draws up to 24 categories, not only the card's eight.
+- Quoted titles: a title that holds its own quote marks shows them as single marks inside the double ones, and a mark whose partner was cut off is dropped.
+- Companion: calm by default. Left alone it rests, and moves when you touch it or something happens; Settings, Appearance and its own menu offer Calm, Lively and Still. A choice you had saved is kept. An untouched page is measured once a minute (it was in 33 of 50 seconds).
+- Desktop companion: Activity is Calm (the default), Lively or Still. Calm and Still stay where they are until asked or touched; a saved Usual is kept.
+- Settings: the companion's behaviour shows the choice in use after a preset, its menu or chat changed it.
+- Notes: a note that only shares a stray word with a category is offered the new category its topic names ("Ran 5k" offers Fitness, not only Shopping).
+- Notes: cards no longer show how sure the filing was. A sure filing shows nothing; an unsure one has one "Check this" chip that says why and files the note in the runner-up, keeps it or opens every category, with Undo. The number is in the category's menu and History.
+- Notes: a filing the note's own words argue against counts as unsure, and Check this, `is:review`, the review count and the capture line follow one rule.
+- Notes: the count of filings to check no longer includes notes still being filed.
+- Panels, dialogs, Settings pages, help popovers and opened disclosures: what follows something stands a step clear of it. In "How to allow" a button sat on the box under it; a new check found 42 such places on a desktop and 89 on a phone, now none.
+- Focus rings: the ones a scrolling list or a bar cut off (the activity panel, the document status bar, board menus, the icon picker) are whole again.
+- Help popovers: opening a section inside one no longer runs its lines out of the box; it is placed again for its new height.
+- Reminders at large text: a row's buttons wrap instead of covering its words, and a long date wraps with them.
+- An open document in a narrower window: Focus mode, help and More stand apart; they touched.
+- Settings on a phone: a setting's name sits nearer its own field than the line above it.
+- Reminders: the buttons that come in beside a reminder stand a step clear of the line above; they sat 1px under it.
+- Activity panel: the tabs, the headings and the empty line start on one edge, and an opened row's text starts under its title.
+- Dialogs: New space spaces its fields evenly, and Widgets, Attach and Extract notes no longer leave a double gap over their buttons.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.
@@ -116,6 +211,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: the greyed Agent button and the web panel say Agent mode needs a model or the Needle extra, as Help does.
 - Chat: a short notes question ("health notes", "plant watering") is no longer given a pointer to an unrelated Help topic.
 below). Versioning is `0.x` while the app stabilises.
+- Help: every "?" opens a short card: one sentence, at most four rows, and "More in the guide", which opens the manual at the right heading. The Reminders one was 432 words with a scrollbar and is under 60 words with none.
+- Help: keys in a card are the ones you have set, not typed-in defaults.
+- Guide: every topic is a page of short lines under headings, the common job first, in the manual and in Settings, Help. Forty new topics hold what the popovers used to say.
+- Settings: the lines under switches are one short sentence, and long tooltips are a phrase.
+- Writing room: once the notebook has a password the draft is kept sealed with the vault, not in the browser; a draft that cannot be kept says so and asks before the page closes; a second window keeps its own copy. Words from a private note, document or earlier version, or from a source that cannot be read, save as private, and never into a readable note.
 - Chat names the pictures and files it left out when a message is full; the extra ones went without a word.
 - The picture viewer says how sure the reader was of the text it shows, and warns under 60% as the page reader does. The words' places on a private picture are no longer kept unsealed beside it.
 - Reloading at a picture's, file's or recording's address opens it over the Library list that holds it, and keeps the address; the Dashboard was drawn under it and a second reload lost it. One that is gone says so.
@@ -685,6 +785,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Clock: turning an alarm on or off, saving an edit, Snooze and Dismiss each offer Undo, and a new timer is scrolled into view in a short window.
 - Focus timer: Reset is a worded button beside Start, like the Clock's.
 - Boards and maps: a note's files show in the sidebar list and on its card, where each opens; a double-click opens a picture, and Open in the right-click menu opens whatever the item stands for; Link, on a shape or a map topic, offers a note, document, file or picture as well as a page; Insert places a document or file from the library (owner, 2026-12-22).
+- Private notes: a copy, a continued thought, a saved selection or a translation made from one is private too; it cannot be expanded into a document or split, and adding its words to a readable note asks first. Its reminders are sealed with it; its tags leave the graph, and a private contact takes back only a person it made itself.
+- Private notes, second pass: the Writing room stores none of a private note's words in the browser (a reload drops what was not saved); text read from a private picture or recording is saved private; a private contact's name is scrubbed from the database file.
+- Private notes, third pass: words from a private note come back to the Writing room after a lock without being stored in the browser; a draft an earlier version stored from one is taken off the device when the desk opens, and Save as note files it private.
 - Chat: "add a task", "new task" or "add a goal" on its own asks what it is, and the next message is taken as it; "remind me" and "set a reminder" now take the reply too, a reply to "make a note" no longer starts "Note:", and "add a to-do" no longer counts a "do".
 - Chat: typed, "what can you change?" says what Atlas can change (as the chip does), not the notes made this week.
 - Chat copy: "about owing Sam 20", a month-first date range reads "December 16 to 22", no bare "Sources:" line, and a reopened expired card loses "Confirm when you are ready".

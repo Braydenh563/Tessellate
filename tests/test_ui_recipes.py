@@ -3194,6 +3194,10 @@ SEG_OF_FOUR_PLACED: dict[str, str] = {
     #: were the one well of four that stayed (INBOX 670); INBOX 715 ("i dont
     #: like pills like that in popups") is later, and they are a
     #: `.tabs-line.popup-kinds` strip carrying their counts now.
+    #: Improve writing's four modes: the owner's brief of 2026-12-22 asks for this
+    #: strip as the app's shared one ("is that tab pill in the popup consistent in
+    #: design with the rest of the app??"), a setting for Start rather than a kind.
+    "improve-modes": "under Improve writing's head, spanning the dialog",
 }
 
 
@@ -3341,9 +3345,6 @@ def test_a_segmented_track_is_rounded_by_the_table() -> None:
 #: `--radius-pill` fails `test_a_control_is_a_pill_only_where_named`. The key
 #: is the selector as it is written, the value is why it earns the shape.
 PILL_CONTROLS = {
-    # Dots on a square box (a `::before`, not a control): the pill radius draws the circle.
-    ".entry-meta.note-meta>.chip.category::before": "the category dot on a note's chip, a square box",
-    ".timeline-row-meta>.chip.category::before": "the category dot on a timeline row, a square box",
     ".icon-btn": "a round icon button is a circle, not a pill",
     ".att-chip-pill": "the staged attachment chip, one quiet line (INBOX 1476, the owner: very clean and dynamic)",
     ".wb-tool-group button": "the board's round tool buttons, a square box (L-ui-modernisation-228)",
@@ -4159,9 +4160,10 @@ def test_a_swatch_shows_focus_and_its_choice_without_colour() -> None:
 
 
 def test_the_colour_item_is_on_a_categorys_menu_and_loads_lazily() -> None:
+    """The colour and the icon are one sheet now (brief w-caticons-1222), so the item opens `openCategoryLook`."""
     notes = frontend_text("notes-list.js")
-    assert "pickCategoryColour(meta)" in notes
-    assert '"pickCategoryColour"' in (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
+    assert "openCategoryLook([meta])" in notes
+    assert '"openCategoryLook"' in (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
 
 
 # --- a Settings section's own index, and the setting search (INBOX 444) ----------
@@ -5084,7 +5086,7 @@ def test_the_note_edit_form_is_one_composition() -> None:
     disclosure line, closed."""
     form = _function_body(app_js_text(), "renderEditForm")
     assert 'surface.className = "note-composer note-edit-surface"' in form
-    assert 'tagField.className = "tag-field note-edit-tags"' in form
+    assert "field: tagField" in form and "tagChipsField(tagsInput, {" in form
     assert "ph-hash" not in form and "search-field" not in form
     assert 'chip("", "category note-edit-category"' in form
     assert "meta.append(categoryChip, tagField)" in form
@@ -6822,23 +6824,20 @@ PANEL_FIXED_JS = {
     "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
-    "documents-code-debug.js": "help bodies and anchored menus",
-    "documents-export.js": "an anchored overlay (the print setup)",
     "edit-conflict.js": "a blocking choice",
     "editor-inline-ai.js": "an anchored overlay",
     "editor-selection-bar.js": "the formatting bar",
     "graph-popup.js": "anchored node popups",
     "graph-trace.js": "anchored node popups",
     "icon-picker.js": "an anchored picker",
+    "print-dialog.js": "an anchored overlay (the print setup)",
     "whiteboard-library-more.js": "an anchored picker at the pointer, closed by a pick or Escape",
     "lightbox-actions.js": "the image viewer's overlays",
     "lightbox-view.js": "the image viewer",
     "settings-controls-maintenance.js": "an anchored control overlay",
     "whiteboard-map-more.js": "a topic's audio player, an anchored popover",
     "whiteboard-map-stamps.js": "the affinity sort's confirm card (head from `dialogHead`), fixed like every confirm",
-    "companion-settings.js": "a help body (the habits row's popover)",
-    "settings-health.js": "a help body (the data folder check's popover)",
-    "hello-unlock.js": "a help body (Unlock with Windows Hello's popover in Settings)",
+    "menus-help.js": "the help card every script's '?' is built by (`helpCard`), an anchored popover",
     "sheets-selects.js": "the select popup",
     "skills.js": "an anchored panel",
     "status-panels.js": "an anchored readout (the model offer popover)",
@@ -6914,7 +6913,7 @@ def test_the_panel_movable_recipe_is_in_the_index_and_the_guide() -> None:
     design = design_text()
     assert "`panelMovable`" in design and "panel-movable.js" in design
     topics = help_more_text()
-    assert "drag its head" in topics
+    assert "Drag its head" in topics
 
 
 def test_the_appearance_panel_recipe_is_in_the_index_and_the_guide() -> None:
@@ -7317,9 +7316,9 @@ def test_the_format_panel_is_one_grid_of_helped_groups():
     pointer or the focus.
 
     Moved 2026-12-22 (a '?' on every head drew a column of question marks):
-    the panel has one '?', and what was "each group has a popover that names
-    its controls" is asked more closely of the one popover: every row's own
-    name is in its group's part."""
+    the panel has one '?'. The same day the '?' became a short card, so what was
+    "each group has a popover that names its controls" is asked of the Guide's
+    pages for the panel: every row's own name is there."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     panel = html[html.index('<aside id="wb-format"') : html.index("</aside>", html.index('<aside id="wb-format"'))]
     assert "wb-fmt-grid" not in panel
@@ -7328,15 +7327,16 @@ def test_the_format_panel_is_one_grid_of_helped_groups():
     assert re.findall(r'data-help-for="([^"]+)"', panel) == ["wb-fmt-help"]
     groups = re.split(r'<div class="wb-fmt-group" data-fmt-group="', panel)[1:]
     assert len(groups) == panel.count('class="wb-fmt-group') >= 10, len(groups)
+    #: Every board topic: the panel's groups are spread over them by what a group is for.
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    said = " ".join(t["body"] for t in HELP_TOPICS if t["id"].startswith("board-")).lower()
     asked = 0
     for group in groups:
         gid = group[: group.index('"')]
         assert re.search(r'<h4 class="wb-fmt-head"><i class="ph ph-[\w-]+" aria-hidden="true"></i><span[^>]*>[^<]+</span></h4>', group), gid
-        help_part = re.search(rf'<section data-fmt-help="{gid}" id="wb-fmt-help-{gid}">(.*?)</section>', panel, re.S)
-        assert help_part, gid
-        said = {name.strip() for run in re.findall(r"<b>([^<]+)</b>", help_part.group(1)) for name in run.split(",")}
         for label in re.findall(r'<span class="wb-fmt-label"[^>]*>([^<]+)</span>', group):
-            assert label in said, (gid, label, sorted(said))
+            assert label.lower() in said, (gid, label)
             asked += 1
     assert asked > 60, asked
     assert panel.count('class="wb-fmt-pair"') >= 2 and re.search(r'id="wb-fmt-link" class="[^"]*\bwb-fmt-lock\b', panel)
@@ -7438,7 +7438,6 @@ GHOST_TILE_DRIFT: set[tuple[str, str]] = set()
 #: A `.seg` and the row it shares with the control it governs, by (file, id or class string): scripted
 #: (`.className = "seg ..."`) and in index.html's markup alike. A lone one says `seg-fill` instead.
 SEG_SHARES_ROW: dict[tuple[str, str], str] = {
-    ("documents-export.js", "seg"): "the print setup's `.doc-print-row`: the label, then its choices",
     ("skills.js", "seg seg-compact chat-skill-pace"): "`paceRow`: the label, then Auto and Manual",
     ("whiteboard-export.js", "seg seg-compact wb-export-seg"): "`.wb-export-row`: the option's name, then its choices, then what they come to",
     ("timeline-calendar.js", "seg seg-compact timeline-cal-span"): "the calendar head, beside the month and its arrows",
@@ -7611,6 +7610,21 @@ def test_a_radical_leaves_room_between_the_sign_and_the_radicand() -> None:
     assert "msqrt > *" not in (ROOT / "frontend" / "css" / "math-editor-lazy.css").read_text(encoding="utf-8")
     body = _rule_exact(css, "math :is(msqrt > *, mroot > :first-child)")
     assert re.search(r"padding:\s*0\.\d+em 0\.\d+em 0;", body), body
+
+
+def test_a_doubt_is_one_check_this_chip() -> None:
+    """DESIGN.md, "A doubt the app has about something it did itself": one chip on the server's word, its menu
+    the reason, the runner-up, Keep and the full choice (the owner, 2026-12-22: no percentages on cards)."""
+    late = frontend_text("note-cards-late.js")
+    make = late[late.index("function filingCheckChip(") :]
+    make = make[: make.index("\n};\n")]
+    assert "entry.filing_check" in make and "ai_confidence" not in make
+    assert '"review"' in make and 'setAttribute("aria-haspopup", "menu")' in make
+    menus = frontend_text("chip-menus.js")
+    menu = menus[menus.index("function openFilingCheckMenu(") :]
+    menu = menu[: menu.index("\n}\n")]
+    assert menu.index("File in ") < menu.index("Keep in ") < menu.index("Choose another category")
+    assert "ai_confidence" not in menu
 
 
 def test_an_offer_with_a_dismiss_is_the_split_chip() -> None:
@@ -10084,3 +10098,39 @@ def test_every_settings_list_draws_one_row() -> None:
             )
     # A phone: the row's words keep a line of their own width and its presses wrap under them (one word a line without).
     assert any("flex-wrap: wrap" in body for selector, body in rules if selector.strip() == ".memory-row")
+
+
+def test_a_dialogs_mode_strip_is_one_recipe() -> None:
+    """Owner, 2026-12-22: the chosen segment filled the track top to bottom, with
+    near-square corners in a round track and an outline of its own. One inset on
+    all four sides, concentric corners, no edge, and no panel restating it."""
+    css = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "frontend" / "css").glob("*.css")))
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    page = "".join(p.read_text(encoding="utf-8") for p in [ROOT / "frontend" / "index.html", *sorted((ROOT / "frontend" / "surfaces").glob("*.html"))])
+    rules = re.findall(r"(?:(?<=[{}])|\A)([^{}]*)\{([^{}]*)\}", css)
+    strips = ("improve-modes", "doc-ai-mode", "doc-ai-verb")
+    for name in strips:
+        tag = re.search(rf'<div[^>]*id="{name}"[^>]*>', page).group(0)
+        assert 'class="segmented-control seg-fill"' in tag, name
+        for selector, body in rules:
+            if not re.search("#" + name + r"\b", selector):
+                continue
+            restated = re.findall(r"(?<![\w-])(padding[\w-]*|border[\w-]*|box-shadow|background[\w-]*|height|min-height)\s*:", body)
+            assert not restated, f"{selector.strip()} restates the shared strip: {restated}"
+    base = re.search(r"(?m)^\.segmented-control \{([^}]*)\}", css).group(1)
+    assert "border: 0" in base or "border:" not in base, "an edge outside the padding makes the inset uneven"
+    label = re.search(r"(?m)^\.segmented-control label \{([^}]*)\}", css).group(1)
+    assert "border-radius: var(--radius-in-choice)" in label
+
+
+def test_every_dialog_head_has_room_under_it() -> None:
+    """Owner, 2026-12-22, "also no vertical gap": the head's buttons touched what
+    followed. One low-weight rule, so any dialog can still say otherwise."""
+    css = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "frontend" / "css").glob("*.css")))
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    assert re.search(r":where\(\.dialog-head\) \{\s*margin-bottom: var\(--space-3\);", css)
+    listed = re.search(r":where\(([^()]*)\) > :where\(\.dialog-head\) \{\s*margin-bottom: 0;", css).group(1)
+    rules = re.findall(r"(?:(?<=[{}])|\A)([^{}]*)\{([^{}]*)\}", css)
+    for card in (name.strip() for name in listed.split(",")):
+        own = " ".join(body for selector, body in rules if re.search(re.escape(card) + r"(?![\w-])", selector.replace("#improve-card", ".improve-card")))
+        assert re.search(r"(?<![\w-])(?:row-)?gap:", own), f"{card} gives up the head's space and has no gap of its own"

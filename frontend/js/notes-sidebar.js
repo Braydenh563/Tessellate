@@ -68,11 +68,7 @@ function drawSidebar() {
     if (!category) setLabel(name, `ph:stack ${label}`);
     else {
       name.textContent = label;
-      const dot = document.createElement("i");
-      dot.className = "ph category-row-dot ph-lead";
-      dot.setAttribute("aria-hidden", "true");
-      paintCategoryDot(dot, category);
-      name.prepend(dot);
+      name.prepend(categoryMark(category, "ph category-row-dot ph-lead"));
     }
     name.title = label;
     const badge = document.createElement("span");
@@ -130,7 +126,7 @@ function drawSidebar() {
   //: Tags, beside Drafts and Favourites (INBOX 432): a place like them, so a press opens it to the tags most used
   //: (sidebar-more.js, L-general-4620); its last row is the manager, the sheet of every tag.
   const sheetRow = (...args) => drawSidebar.sheetRow(ul, ...args);
-  sheetRow("ph:hash Tags", "Your most used tags, and every tag to rename, merge or remove", () => sidebarTags()).dataset.row = "tags";
+  sheetRow("ph:hash Tags", "Your most used tags, and every tag to rename, merge or remove", () => foldSide("tags")).dataset.row = "tags";
   //: Groups of notes gathered by hand (L-world-class-172), a sheet too.
   sheetRow("ph:folders Groups", "Notes you gathered by hand, apart from categories and tags", () => openNoteGroupsSheet());
 

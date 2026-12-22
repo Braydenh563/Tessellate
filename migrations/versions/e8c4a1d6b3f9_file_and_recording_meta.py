@@ -4,7 +4,7 @@ Additive only (L-general-4609): a note's file and a recording are filed the way
 a document and an upload are. "[]", null and "{}" on every existing row.
 
 Revision ID: e8c4a1d6b3f9
-Revises: d3b7e1f9a5c4
+Revises: d5e9a2b7c4f1
 Create Date: 2026-12-22
 
 """
@@ -18,7 +18,7 @@ import sqlalchemy as sa
 # __all__ names them.
 __all__ = ["revision", "down_revision", "branch_labels", "depends_on"]
 revision: str = "e8c4a1d6b3f9"
-down_revision: Union[str, Sequence[str], None] = "d3b7e1f9a5c4"
+down_revision: Union[str, Sequence[str], None] = "d5e9a2b7c4f1"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

@@ -64,3 +64,18 @@ def lift(text: str, *, limit: int = 3) -> list[str]:
         if ask not in found:
             found.append(ask)
     return found[:limit]
+
+
+def with_asks(reply: dict) -> dict:
+    """`reply` with every question its text suggests as a chip that asks the
+    Guide (INBOX 1497: "if it suggests a next question, I want a button
+    to one click ask"). The sentence may stay; the chip is the action. A reply
+    that already carries its own asks (what to ask in Chat) is left alone."""
+    from tessellate.ai import line_reading
+
+    #: A repaired question's one press to ask it with the words as typed (L-chat-3247), first.
+    typed = reply.pop("as_typed", "")
+    lifted = [] if reply.get("asks") else lift(f"{reply.get('content') or ''}\n\n{reply.get('tip') or ''}")
+    if typed:
+        lifted = [line_reading.AS_TYPED + typed, *lifted]
+    return {**reply, "asks": lifted, "asks_to": "guide"} if lifted else reply

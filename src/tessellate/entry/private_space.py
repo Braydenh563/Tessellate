@@ -331,6 +331,7 @@ def _unseal_owned(session: Session, owned: list) -> None:
         unseal_row(row)
         if isinstance(row, database.Contact):
             names.unseal(session, row)
+            RELINK_CONTACT(session, row)
     _seal_files(owned, False)
     private_files.read_after_commit(session, owned)
 
@@ -368,6 +369,11 @@ def _not_privately_noted(session: Session, rows: list) -> list:
         return note is not None and bool(note.is_private) and not note.sealed_by_space
 
     return [row for row in rows if not own(row)]
+
+
+#: Gives a contact made ordinary its person back. `repo/contacts.py` sets it on import (it imports this module:
+#: a cycle the other way).
+RELINK_CONTACT = lambda session, contact: None  # noqa: E731
 
 
 def unseal_space_members(session: Session, space_id: str) -> int:

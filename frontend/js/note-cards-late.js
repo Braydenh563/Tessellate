@@ -165,15 +165,54 @@ answerFilingOffer.late = (entry, meta, rowOn, options) => {
   return meta; // a longer line: `rest.read` fits every one it drew together
 };
 
+//: **The app asks about a filing it is not sure of** (L-general-3201): one "Check this" beside the category, its menu the
+//: reason, the runner-up, keep it or choose another. The verdict is the server's (`manager.needs_check`), so no line is
+//: typed here; a row that only shows a note asks nothing, since nothing could be answered there.
+filingChoiceChips.check = function filingCheckChip(entry, options) {
+  if (!options.actions || !entry.filing_check) return null;
+  const mark = chip("ph:warning Check this", "review", (event) => {
+    event.stopPropagation();
+    openFilingCheckMenu(mark, entry);
+  });
+  mark.setAttribute("aria-haspopup", "menu");
+  mark.setAttribute("aria-label", `Check this: not sure ${entry.category} is right`);
+  mark.title = `Not sure ${entry.category} is right`;
+  return mark;
+};
+
+//: Keep the category a note is in: it becomes the person's, and the note is not asked about again.
+filingChoiceChips.keep = async function keepFiling(entry) {
+  const where = entry.category || "Uncategorised";
+  const set = async (accepted) => {
+    await apiJson(`/entries/${entry.id}/filing`, { method: "POST", body: JSON.stringify({ accepted }) });
+    await refreshEntries([entry.id]);
+  };
+  try {
+    await set(true);
+  } catch (error) {
+    toast(error.message, true);
+    return false;
+  }
+  const message = `Kept in ${where}.`;
+  const action = pushUndo(message, () => set(false), () => set(true));
+  toastAction(message, "Undo", async () => {
+    settleUndoFromToast(action);
+    await set(false).catch((error) => toast(error.message, true));
+  });
+  return true;
+};
+
 //: **A card that waits for a category offers it in one press** (owner, 2026-12-22): up to two categories the
-//: note's words point to, and a new one where they point to none, right after "Needs a category". Nothing is
-//: made until a chip is pressed; a move's own Undo takes a new category away again.
+//: note's words point to, and a new one where they point to none, right after "Needs a category"; a filing the app is
+//: not sure of offers its runner-up the same way, right after "Check this". Nothing is made until a chip is pressed;
+//: a move's own Undo takes a new category away again.
 function filingChoiceChips(entry, categoryChip, rowOn, options) {
-  if (!options.actions || !categoryChip?.classList.contains("held-mark")) return;
+  if (!options.actions || !categoryChip?.matches(".held-mark, .review")) return;
   const draw = () => {
     const kept = entry.filing_choices;
     if (!kept || !categoryChip.parentElement) return;
-    const items = kept.categories.map((c) => ({ name: c.name, label: `ph:folder File in ${c.name}`, title: `File it under ${c.name}. ${c.why}` }));
+    if (kept.check) categoryChip.title = kept.check;
+    const items = kept.categories.map((c) => ({ name: c.name, lead: () => categoryMark(c.name), label: `File in ${c.name}`, title: `File it under ${c.name}. ${c.why}` }));
     if (kept.new) items.push({ name: kept.new.name, label: `ph:folder-plus New: ${kept.new.name}`, title: `Make the category ${kept.new.name} and file it there. ${kept.new.why}` });
     categoryChip.after(...items.map((item) => {
       const group = chip("", "tag suggested-tag filing-offer filing-choice");
@@ -181,6 +220,7 @@ function filingChoiceChips(entry, categoryChip, rowOn, options) {
       take.type = "button";
       take.className = "suggested-tag-take";
       setLabel(take, item.label);
+      if (item.lead) take.prepend(item.lead());
       take.title = item.title;
       const run = () => moveNotesToCategory([entry.id], item.name);
       rowOn(take, "click", (event) => {
@@ -188,7 +228,7 @@ function filingChoiceChips(entry, categoryChip, rowOn, options) {
         run();
       });
       group.replaceChildren(take);
-      group.menuItem = { label: item.label, title: item.title, group: "Suggested", run };
+      group.menuItem = { label: item.label, lead: item.lead, title: item.title, group: "Suggested", run };
       return group;
     }));
   };
@@ -273,4 +313,132 @@ function gistRepeatsOpening(gist, content) {
   //: The card draws a titled note's body without its title line, so the text under that line is an opening too (L-chat-711).
   const whole = stripFrontmatter(String(content || "")).trimStart();
   return g.length > 0 && (opens(whole) || opens(whole.replace(/^[^\n]*\n+/, "")));
+}
+
+//: **Tags are chips with one input** (INBOX 606, the owner: the edit form
+//: "still feels off", with a long comma field in the screenshot). One field for
+//: the note's edit form and the graph's card (owner, 2026-12-22: the card had a
+//: bordered box holding "university" beside chips and small capitals).
+//: The comma string the save reads stays in `store`, a hidden input; Enter, a
+//: comma or leaving the field makes a chip of what was typed; Backspace in an
+//: empty field takes the last. Used names come from the tag list (tag-suggest.js).
+//: **No well, no leading '#'** (INBOX 616: a boxed field with a '#' icon beside
+//: chips that each say '#', and no room inside it): chips and input on one line.
+//: `open(tag)`: a chip's words open the tag and its x removes it; without it a
+//: press on the chip removes it. `plus`: the input waits behind a small +.
+//: `done()`: Enter with nothing typed.
+function tagChipsField(store, { changed, typed = null, open = null, plus = false, done = null }) {
+  const field = document.createElement("div");
+  field.className = "tag-field note-edit-tags";
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "note-edit-tag-input";
+  input.placeholder = "Add tag";
+  input.setAttribute("aria-label", "Add a tag");
+  input.autocomplete = "off";
+  field.append(input);
+  const names = (text) => text.split(",").map((t) => t.trim().replace(/^#/, "")).filter(Boolean);
+  const list = () => names(store.value);
+  input.heldTags = list;
+  const set = (tags) => {
+    store.value = [...new Set(tags)].join(", ");
+    changed();
+    draw();
+  };
+  const commit = () => {
+    const words = names(input.value);
+    input.value = "";
+    if (!words.length) return;
+    set([...list(), ...words]);
+    //: A tag just entered: the tag list (tag-suggest.js) stays shut until the
+    //: next key or press in the field, rather than opening every tag over Save.
+    input.dataset.tagged = "1";
+  };
+  const add = plus ? smallButton("ph:plus", "Add a tag", () => shut(false)) : null;
+  const shut = (closed) => {
+    input.classList.toggle("hidden", closed);
+    add.classList.toggle("hidden", !closed);
+    (closed ? add : input).focus({ preventScroll: true });
+  };
+  if (add) {
+    add.classList.add("tag-field-plus");
+    field.append(add);
+    input.classList.add("hidden");
+  }
+  const remove = (tag) => {
+    set(list().filter((t) => t !== tag));
+    (add && !add.classList.contains("hidden") ? add : input).focus();
+  };
+  const chipFor = (tag) => {
+    const mark = Object.assign(document.createElement("i"), { className: "ph ph-x" });
+    if (!open) {
+      const whole = chip(`#${tag}`, "tag", () => remove(tag));
+      whole.append(mark);
+      whole.title = `Remove #${tag}`;
+      whole.setAttribute("aria-label", `Remove tag ${tag}`);
+      return whole;
+    }
+    //: Two sibling buttons in one chip, as a suggested tag is: never a button holding a button.
+    const pair = document.createElement("span");
+    pair.className = "chip tag tag-pair";
+    const words = Object.assign(document.createElement("button"), { type: "button", className: "tag-pair-open", textContent: `#${tag}`, title: `Notes tagged #${tag}` });
+    words.addEventListener("click", () => open(tag));
+    const drop = Object.assign(document.createElement("button"), { type: "button", className: "tag-pair-drop", title: `Remove #${tag}` });
+    drop.setAttribute("aria-label", `Remove tag ${tag}`);
+    drop.append(mark);
+    drop.addEventListener("click", () => remove(tag));
+    pair.append(words, drop);
+    return pair;
+  };
+  function draw() {
+    for (const old of field.querySelectorAll(".chip")) old.remove();
+    for (const tag of list()) field.insertBefore(chipFor(tag), input);
+    if (add) setLabel(add, list().length ? "ph:plus" : "ph:plus Tag");
+  }
+  //: The app giving focus back after a redraw is no press (1682).
+  for (const type of ["focus", "pointerdown"]) input.addEventListener(type, (e) => (e.type === "focus" && restoreFocusTo.giving) || delete input.dataset.tagged);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !input.value.trim() && done) {
+      event.preventDefault();
+      done();
+    } else if (event.key === "Enter" || event.key === ",") {
+      event.preventDefault();
+      commit();
+    } else if (event.key === "Backspace" && !input.value && list().length) {
+      set(list().slice(0, -1));
+    } else if (event.key === "Escape" && add) {
+      event.stopPropagation();
+      input.value = "";
+      shut(true);
+    }
+  });
+  //: A suggestion taken from the tag list (tag-suggest.js) arrives as "tag, ".
+  input.addEventListener("input", () => {
+    typed?.();
+    if (input.value.includes(",")) commit();
+  });
+  input.addEventListener("blur", () => {
+    commit();
+    if (!add) return;
+    input.classList.add("hidden");
+    add.classList.remove("hidden");
+  });
+  draw();
+  return { field, input, commit, draw };
+}
+
+//: A note's properties as rows of a `.note-props` table, each value a press: this card's and the graph's card's.
+function notePropRows(table, props, press, verb) {
+  for (const [key, values] of props.slice(0, 8)) {
+    const dt = Object.assign(document.createElement("dt"), { textContent: key });
+    const dd = document.createElement("dd");
+    for (const value of (values || []).filter(Boolean)) {
+      const shown = wikiLinks.name(value);
+      const find = chip(shown, "refs", (event) => (event.stopPropagation(), press(key, shown)));
+      find.title = `${verb} the notes whose ${key} is ${shown}`;
+      dd.append(find);
+    }
+    if (!dd.firstChild) dd.textContent = "–";
+    table.append(dt, dd);
+  }
 }

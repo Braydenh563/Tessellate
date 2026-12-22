@@ -1,23 +1,24 @@
-"""Every part of the Documents tab has its '?' and names its controls (OPEN 1054).
+"""Every part of the Documents tab has its '?', and the Guide names its controls (OPEN 1054).
 
-DESIGN.md's recipe is one line in place and the rest behind one `data-help-for`
-'?' per section, so the Documents tab carries five: the list, the outline tab,
-the dock with its menus, the find bar and the AI panel (the code panel and the
-run panel had theirs). The test holds two things: each '?' sits inside its
-section and points at a popover that exists, and the popover names each control
-in the section. The dock's menu rows are read from the page, so a row added to
-the ⋯ menu without a word in the help fails here.
+The Documents tab carries a '?' for the list, the outline tab, the dock with its
+menus and the AI panel. The test holds two things: each '?' sits inside its
+section and points at a card that exists, and the Guide page that card opens
+names each control in the section. Until 2026-12-22 the popover itself named
+them, 937 words for the dock; now the card is short (tests/test_help_short.py)
+and the page holds the rest. The dock's menu rows are read from the page, so a
+row added to the ⋯ menu without a word in the Guide fails here.
 """
 
 from __future__ import annotations
 
 import re
-from html import unescape
+
 from tests._app_js import index_html_text
+from tests._guide import guide
 
 INDEX = index_html_text()
 
-#: The one phrase the dock's help uses for each ⋯ menu row, by id.
+#: The one phrase the Guide uses for each ⋯ menu row, by id.
 DOCK_MENU_WORDS = {
     "doc-format-toggle": "formatting toolbar",
     "doc-paste-special": "Paste special",
@@ -77,10 +78,13 @@ SECTIONS = {
 }
 
 
-def _popover(pid: str) -> str:
-    match = re.search(rf'<div class="help-body hidden" id="{pid}".*?\n\s*</div>', INDEX, re.S)
-    assert match, f"{pid} has no popover"
-    return unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", match.group(0))))
+#: popover id -> the Guide pages that hold what the card leaves out, the one it links to first
+PAGES = {
+    "doc-list-help": ("documents-sidebar", "documents"),
+    "doc-outline-help": ("documents-sidebar", "documents", "documents-comments"),
+    "doc-dock-help": ("documents-toolbar", "documents-more-menu", "documents-controls", "documents-replace"),
+    "doc-ai-verb-help": ("documents-agent-edit", "document-ai-edit"),
+}
 
 
 def _section_with_trigger(marker: str, pid: str) -> bool:
@@ -98,14 +102,16 @@ def test_each_documents_section_has_its_question_mark_and_popover():
         assert _section_with_trigger(marker, pid), f"{pid}: the '?' is not inside {marker}"
 
 
-def test_each_popover_names_the_controls_of_its_section():
+def test_the_guide_names_the_controls_of_each_section():
     for pid, (_marker, words) in SECTIONS.items():
-        text = _popover(pid)
-        missing = [word for word in words if word.lower() not in text.lower()]
-        assert not missing, f"{pid} does not name {missing}"
+        linked = re.search(rf'id="{pid}"[^>]*data-guide="([\w-]+)', INDEX)
+        assert linked and linked.group(1) in PAGES[pid], pid
+        text = guide(*PAGES[pid]).lower()
+        missing = [word for word in words if word.lower() not in text]
+        assert not missing, f"the Guide's {PAGES[pid]} do not name {missing}"
 
 
-def test_the_dock_menu_rows_are_all_named_in_the_dock_help():
+def test_the_dock_menu_rows_are_all_named_in_the_guide():
     start = INDEX.index('class="doc-dock-menu-list"')
     end = INDEX.index('id="doc-delete"', start)
     ids = []
@@ -117,14 +123,8 @@ def test_the_dock_menu_rows_are_all_named_in_the_dock_help():
             ids.append(found.group(1))
     assert ids, "no menu rows found: the markup moved"
     unnamed = [row for row in ids if row not in DOCK_MENU_WORDS]
-    assert not unnamed, f"a new menu row needs a word in doc-dock-help and a row here: {unnamed}"
-    text = _popover("doc-dock-help").lower()
+    assert not unnamed, f"a new menu row needs a word in the Guide's documents-more-menu and a row here: {unnamed}"
+    text = guide("documents-more-menu", "documents-toolbar").lower()
     missing = [word for word in DOCK_MENU_WORDS.values() if word.lower() not in text]
-    assert not missing, f"doc-dock-help does not name {missing}"
+    assert not missing, f"the Guide's documents-more-menu does not name {missing}"
     assert "delete document" in text and "file type" in text
-
-
-def test_the_help_copy_has_no_em_dash_or_exclamation():
-    for pid in SECTIONS:
-        text = _popover(pid)
-        assert chr(0x2014) not in text and "!" not in text, pid

@@ -55,7 +55,8 @@ def test_a_reminders_actions_are_centred_on_its_first_line():
     `reminders`: 6 rows to 0). The strip is a column of the row's grid now, so nothing lies over
     the time; its margin centres it on the title's line (2026-12-22)."""
     css = (ROOT / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
-    assert "grid-template-columns: auto minmax(0, 1fr) auto;" in _rule(css, "#reminder-groups .entry-meta")
+    # The column is still the buttons' own width; capped, so at 200% text they wrap and never cover the words.
+    assert "grid-template-columns: auto minmax(0, 1fr) fit-content(55%);" in _rule(css, "#reminder-groups .entry-meta")
     strip = _rule(css, "#reminder-groups .entry-actions")
     assert "margin-block: calc((1.4 * var(--text-md)" in strip and "position: absolute" not in strip
 

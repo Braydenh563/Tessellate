@@ -22,13 +22,13 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "tessellate"
 
 _MODULE_CALLS = {
     "requests": {"get", "post", "put", "delete", "head", "request", "Session"},
-    "urllib.request": {"urlopen"},
+    "urllib.request": {"urlopen", "build_opener"},
     "socket": {"create_connection"},
     "http.client": {"HTTPConnection", "HTTPSConnection"},
     "httpx2": {"get", "post", "put", "delete", "head", "request", "Client", "AsyncClient", "stream"},
     "httpx": {"get", "post", "put", "delete", "head", "request", "Client", "AsyncClient", "stream"},
 }
-_BARE_CALLS = {"urlopen", "hf_hub_download", "snapshot_download", "create_connection"}
+_BARE_CALLS = {"urlopen", "build_opener", "hf_hub_download", "snapshot_download", "create_connection"}
 #: `from tessellate.ai import provider_http as requests` is still the requests API.
 
 #: file::function -> why it needs no label of its own. Loopback means it only
@@ -45,6 +45,8 @@ SITES: dict[str, str] = {
     "api/routes_update.py::_open": "caller: _download and _fetch_signature are labelled",
     "api/routes_update.py::_fetch_release_answer": "caller: the labelled release check and version list",
     "core/extra_downloads.py::_open_url": "caller: _fetch runs inside egress.purpose in the installer",
+    "core/instance_lock.py::_opener": "loopback: asks whoever holds this computer's port, with no proxy",
+    "core/languagetool.py::_opener": "loopback: the installed LanguageTool child process, with no proxy",
     "core/webclip.py::_new_session": "session factory: its two callers are labelled",
     "search/websearch.py::_private_session": "session factory: web search and the reader are labelled",
 }
