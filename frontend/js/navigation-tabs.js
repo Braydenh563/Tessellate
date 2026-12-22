@@ -202,23 +202,7 @@ async function switchTab(name) {
   //: L-general-689: a screen reader hears which page it landed on; the tab press moves no focus, so nothing else says it.
   const tabLabel = document.querySelector(`#tab-bar [data-tab="${name}"]`)?.textContent.trim();
   if (tabLabel && from !== name) announce(`${tabLabel} page`, { settle: 250 });
-  if (leavingGraph) {
-    //: `typeof` first: leaving Graph before its bundle has arrived (a press on
-    //: another tab inside the fetch) reads a name graph.js declares, and a
-    //: bare read of an undeclared name throws (`graphcoldlayout.js`). With
-    //: no bundle there is no simulation to stop.
-    if (typeof graphSimulation !== "undefined") graphSimulation?.stop();
-    // The canvas renderer's simulation is in a Worker, so there is no
-    // `graphSimulation` to stop: the same "a cooling layout must not go on
-    // running in a tab nobody is looking at" rule needs its own message.
-    window.gcStop?.();
-    // Full screen is a state of the map, not of the app, and it now hides the
-    // top bar and the status bar with it. Leaving the tab while it is on (the
-    // command palette and the keyboard shortcuts still work with the chrome
-    // hidden) would otherwise land somebody on another tab with no tab bar to
-    // get back with.
-    if ($("graph-card")?.classList.contains("graph-fullscreen")) toggleGraphFullscreen();
-  }
+  if (leavingGraph) switchTab.leaveGraph();
   //: The constellation stays up: it stops drawing out of view by itself (dash-art.js `sight`), and a return redraws nothing.
   // The Library's Images/Files sub-tab polls `/media` every six seconds
   // (library.js), and only another Library *sub-tab* stopped it: leaving the
@@ -312,6 +296,24 @@ async function switchTab(name) {
   }
   arrival?.ready(drawing);
 }
+
+switchTab.leaveGraph = () => {
+  //: `typeof` first: leaving Graph before its bundle has arrived (a press on
+  //: another tab inside the fetch) reads a name graph.js declares, and a
+  //: bare read of an undeclared name throws (`graphcoldlayout.js`). With
+  //: no bundle there is no simulation to stop.
+  if (typeof graphSimulation !== "undefined") graphSimulation?.stop();
+  // The canvas renderer's simulation is in a Worker, so there is no
+  // `graphSimulation` to stop: the same "a cooling layout must not go on
+  // running in a tab nobody is looking at" rule needs its own message.
+  window.gcStop?.();
+  // Full screen is a state of the map, not of the app, and it now hides the
+  // top bar and the status bar with it. Leaving the tab while it is on (the
+  // command palette and the keyboard shortcuts still work with the chrome
+  // hidden) would otherwise land somebody on another tab with no tab bar to
+  // get back with.
+  if ($("graph-card")?.classList.contains("graph-fullscreen")) toggleGraphFullscreen();
+};
 //: The address names what the tab shows, not only the tab (L-whiteboard-112): a board left open on the Library
 //: came back as '#/library', so a reload dropped to the All list.
 switchTab.sectionOnScreen = (name) => {
