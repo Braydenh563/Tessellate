@@ -55,8 +55,8 @@ def _plain(text: str) -> bool:
 def _as_written(session: Session, text: str) -> set[str]:
     """The words that stand as they are: those in quotation marks, and those the notebook itself spells so."""
     given = {w.lower() for quoted in _GIVEN.findall(text) for w in re.findall(r"[^\W\d_]+", quoted)}
-    known = question_noise.SLANG | question_noise.SOCIAL
-    unread = {w for w in re.findall(r"[^\W\d_]{2,}", text.lower()) if w not in known and not spelling.is_word(w)}
+    slang = (question_noise.SLANG, question_noise.SOCIAL)
+    unread = {w for w in re.findall(r"[^\W\d_]{2,}", text.lower()) if not (any(w in table for table in slang) or spelling.is_word(w))}
     return given | own_vocabulary.spelt_so(session, unread)
 
 
