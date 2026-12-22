@@ -508,6 +508,8 @@
       st.nat = { width: nat.width, height: nat.height };
       panel.classList.add("panel-movable-on");
       panel.addEventListener("pointermove", panelAdopt.rimHover);
+      const scrim = panelScrimOf(panel);
+      if (scrim && scrim !== panel) scrim.addEventListener("pointermove", panelAdopt.rimHover);
       panelWatchOpen(panel);
       panelAdopt.rebase(panel, st);
       let saved = st.id && panelRestoreOn() ? panelStoreRead(st.id, panelLayout(panel)) : null;
@@ -707,24 +709,37 @@
   //: inside the curve, and a press on the backdrop inside the box still counts.
   //: A point outside the box names nothing: a select's list escaped into a dialog hangs past
   //: it as its DOM child, and a row above it read as "n" and resized (INBOX 2026-12-13).
+  //: **The top edge is a wider catch** (the owner, 2026-12-22: "it is hard to adjust panel heights from the top edge
+  //: on all panels"): 6px sat inside a head that drags the panel, so a near miss moved it. Now it is 12px down to the
+  //: head's own controls, which keep 6 (`r.head`), and every edge also catches 8px out over the dimmed layer (`r.out`).
   panelAdopt.rimEdge = (r, x, y) => {
     const c = (a, b) => (a < 16 && b < 16);
     const [t, b, l, rt] = [y - r.top, r.bottom - y, x - r.left, r.right - x];
-    if (Math.min(t, b, l, rt) < 0) return "";
+    if (Math.min(t, b, l, rt) < -(r.out || 0)) return "";
     const corner = c(t, l) ? "nw" : c(t, rt) ? "ne" : c(b, l) ? "sw" : c(b, rt) ? "se" : "";
-    const v = t < 6 ? "n" : b < 6 ? "s" : "";
+    const v = t < (r.head || 6) ? "n" : b < 6 ? "s" : "";
     const h = l < 6 ? "w" : rt < (r.bar ? 3 : 6) ? "e" : "";
     return corner || v + h;
   };
+  //: What the point is over decides how far the edges reach: the dimmed layer, a control, or the panel itself.
+  panelAdopt.rimOver = (rim, panel, target) => {
+    rim.out = target === panelScrimOf(panel) ? 8 : 0;
+    rim.head = target.closest(PANEL_SKIP) ? 6 : 12;
+    return rim;
+  };
   panelAdopt.rimHover = (e) => {
-    const panel = e.currentTarget;
+    const scrim = e.currentTarget;
+    const panel = scrim.classList.contains("panel-movable-on") ? scrim : scrim.querySelector(".panel-movable-on");
+    if (!panel || (scrim !== panel && e.target !== scrim)) return;
     const st = panelSt(panel);
     if (e.buttons || panel.classList.contains("panel-moving") || !panelMovableOn()) return;
     if (!st.rim) {
       const r = panel.getBoundingClientRect();
       st.rim = { top: r.top, bottom: r.bottom, left: r.left, right: r.right, bar: panel.scrollHeight > panel.clientHeight };
     }
-    const edge = e.target.closest(".panel-movable-on") === panel ? panelAdopt.rimEdge(st.rim, e.clientX, e.clientY) : "";
+    panelAdopt.rimOver(st.rim, panel, e.target);
+    const edge = scrim !== panel || e.target.closest(".panel-movable-on") === panel ? panelAdopt.rimEdge(st.rim, e.clientX, e.clientY) : "";
+    if (scrim !== panel) scrim.style.cursor = { n: "ns-resize", s: "ns-resize", e: "ew-resize", w: "ew-resize", ne: "nesw-resize", sw: "nesw-resize", nw: "nwse-resize", se: "nwse-resize" }[edge] || "";
     if ((panel.dataset.rim || "") !== edge) {
       if (edge) panel.dataset.rim = edge;
       else delete panel.dataset.rim;
@@ -740,10 +755,16 @@
     const r = panel.getBoundingClientRect();
     const st = panelSt(panel);
     st.rim = { top: r.top, bottom: r.bottom, left: r.left, right: r.right, bar: panel.scrollHeight > panel.clientHeight };
-    const edge = panelAdopt.rimEdge(st.rim, e.clientX, e.clientY);
+    const edge = panelAdopt.rimEdge(panelAdopt.rimOver(st.rim, panel, e.target), e.clientX, e.clientY);
     if (edge) panel.dataset.rim = edge;
     else delete panel.dataset.rim;
     return edge;
+  };
+  //: The click that ends the drag lands on the backdrop, which may close the dialog.
+  panelAdopt.eatClick = () => {
+    const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+    document.addEventListener("click", eat, { capture: true, once: true });
+    document.addEventListener("pointerup", () => setTimeout(() => document.removeEventListener("click", eat, true), 80), { capture: true, once: true });
   };
   function panelGripDown(e, rimmed) {
     const grip = rimmed || e.target.closest(".panel-grip");
@@ -1145,22 +1166,21 @@
       if (e.target.closest(".panel-grip")) panelGripDown(e);
       else if (rim && e.button === 0) {
         e.stopPropagation();
+        if (e.target === rim && panelScrimOf(rim) === rim) panelAdopt.eatClick(); // over a dialog's own backdrop
         panelGripDown(e, rim);
       }
       else if (e.target.closest(".dialog-head")) panelHeadDown(e);
       else if (e.button === 0 && !e.target.closest(".panel-movable-on")) {
         //: A press on the backdrop inside a panel's box: a rounded corner's clipped pixels (INBOX 1552).
         const p = e.target.querySelector(".panel-movable-on");
-        const r = p && p.getBoundingClientRect();
-        const edge = r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom ? panelAdopt.rimEdge(r, e.clientX, e.clientY) : "";
+        const b = p && p.getBoundingClientRect();
+        const r = b && panelAdopt.rimOver({ top: b.top, bottom: b.bottom, left: b.left, right: b.right }, p, e.target);
+        const edge = r ? panelAdopt.rimEdge(r, e.clientX, e.clientY) : "";
         if (!edge) return;
         e.stopPropagation();
         p.dataset.rim = edge;
         panelGripDown(e, p);
-        //: The click that ends the drag lands on the backdrop, which may close the dialog.
-        const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
-        document.addEventListener("click", eat, { capture: true, once: true });
-        document.addEventListener("pointerup", () => setTimeout(() => document.removeEventListener("click", eat, true), 80), { capture: true, once: true });
+        panelAdopt.eatClick();
       }
     }, true);
     //: A press on a head must not take the focus from the control that has it

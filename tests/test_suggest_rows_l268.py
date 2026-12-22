@@ -31,7 +31,7 @@ def test_the_dictionary_message_reads_in_plain_words():
 
 
 def test_a_stacked_row_wraps_the_flagged_text_and_clamps_the_reason():
-    css = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     block = css[css.index("@container doc-prose (max-width: 34rem)") :].split("\n}\n")[0]
     assert "flex: 1 1 0" in block
     assert "overflow-wrap: anywhere" in block

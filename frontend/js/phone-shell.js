@@ -73,6 +73,8 @@ const emblemState = {
   lazyObserver: null,
   pearlIds: 0,
   busy: false,
+  //: One object per named slot, so `emblemArrived` outlives a rebuilt holder.
+  places: {},
 };
 const emblemArrived = new WeakSet();
 
@@ -175,13 +177,15 @@ function renderEmblem(holder, size = 34, { animate = false } = {}) {
   if (!holder) return;
   releaseDetachedEmblems();
   releaseEmblem(holder);
-  //: **It settles in once per holder, when first shown**: a colour change
-  //: redraws every emblem and must not replay it.
-  const arrive = animate && !emblemArrived.has(holder);
+  //: **It settles in once per place, when first shown**: a colour change
+  //: redraws every emblem and must not replay it, and a new chat builds its
+  //: welcome again, so the place is the holder's id where it has one.
+  const place = holder.id ? (emblemState.places[holder.id] ??= {}) : holder;
+  const arrive = animate && !emblemArrived.has(place);
   const art = emblemArt(size, { arrive, still: !animate });
   holder.appendChild(art);
   if (arrive) {
-    emblemArrived.add(holder);
+    emblemArrived.add(place);
     //: Off once landed: a CSS animation restarts on every reshow.
     art.addEventListener("animationend", (event) => {
       if (event.animationName === "emblem-arrive") art.classList.remove("is-arriving");

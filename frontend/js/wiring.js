@@ -870,6 +870,8 @@ if (dashFind) {
   dashFind.addEventListener("click", () => openFinder());
   dashFind.addEventListener("keydown", (event) => {
     if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+    //: The focus comes back here when the dialog closes, and the "t" chord still has to work from it.
+    if (tabJumpArmedAt || (singleKeysOn() && /^[tm]$/.test(event.key))) return;
     event.preventDefault();
     openFinder(event.key);
     //: Opened with the letter already in it, so `openFinder`'s own `select()`

@@ -898,6 +898,25 @@
 .log-live[data-state="paused"] {
   opacity: 0.6;
 }
+/* The badge is the menu's opener: it answers the pointer and the keyboard as the other dock menus do. */
+.log-live-btn {
+  display: inline-flex;
+  align-items: center;
+  list-style: none;
+  cursor: pointer;
+  border-radius: var(--radius-pill);
+}
+.log-live-btn::-webkit-details-marker {
+  display: none;
+}
+.log-live-btn:hover > .log-live,
+.log-live-menu[open] .log-live {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+.log-live-note {
+  max-width: 16rem;
+  white-space: normal;
+}
 /* Follow is on but paused because the reader scrolled up. Saying so beats
    silently stopping, which is the same shape as the app having frozen. */
 #log-follow-label.is-paused::after {
