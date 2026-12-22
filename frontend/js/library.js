@@ -1383,3 +1383,14 @@ filterLibraryImagesGallery.marks.badge = (image) => {
   span.title = [image.rating ? `${image.rating} of 5 stars` : "", image.flagged ? "Flagged" : ""].filter(Boolean).join(", ");
   return [span];
 };
+
+//: A file is taken on either tab of the Library and listed on its own one, so the toast says where it went (audit b3).
+renderLibraryImagesGallery.said = (taken) => {
+  const onFiles = libraryMediaKind === "files";
+  const other = onFiles ? "Images" : "Files";
+  const elsewhere = taken.filter((file) => (file.type.startsWith("image/") || isImageUrl(file.name)) === onFiles).length;
+  const said = taken.length === 1 ? "Uploaded." : `Uploaded ${taken.length} files.`;
+  const where = taken.length === 1 ? "It is" : elsewhere === taken.length ? "They are" : `${elsewhere} ${elsewhere === 1 ? "is" : "are"}`;
+  if (!elsewhere) return toast(said);
+  toast(`${said} ${where} under ${other}.`, false, { action: ["Open", () => $(`library-subtab-${other.toLowerCase()}`).click()] });
+};

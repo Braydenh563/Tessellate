@@ -1,4 +1,6 @@
-"""Audit b2: "1:5:5" and "10:30:15" were half coloured, the editor reading ":5:" and ":30:" as emoji shortcodes."""
+"""Source text: the editor parser is lifted and run in node; the editor itself needs a browser.
+
+Audit b2: "1:5:5" and "10:30:15" were half coloured, the editor reading ":5:" and ":30:" as emoji shortcodes."""
 import json
 import re
 import shutil

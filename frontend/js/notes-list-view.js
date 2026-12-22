@@ -373,6 +373,10 @@ function renderEntries(appendOnly = false) {
   if (!grown && editing !== null && held?.closest?.(`#entry-list > li[data-id="${editing}"]`)
       && (held.matches(".note-edit-box") || held.closest(".note-surface"))) {
     focusBodyAfterRender = editing;
+    //: And where it was: the new box's caret is at its end, so a redraw moved the typing there.
+    const box = held.closest("li").querySelector(".note-edit-box");
+    const { selectionStart, selectionEnd } = box;
+    renderEditForm.caret = (id, to) => id === editing && to.setSelectionRange(selectionStart, selectionEnd);
   }
   //: Any other control of a row (the tag field, a button) is put back by the draw itself, not by its
   //: callers: a page of a full read painted while the person was typing a tag, and the read had looked

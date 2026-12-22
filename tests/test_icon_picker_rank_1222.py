@@ -1,4 +1,6 @@
-"""Audit b2: "fire" then Enter in the emoji picker put in a firefighter, while ":fir" offered the flame."""
+"""Source text: the ranking function is lifted and run in node; the picker itself needs a DOM.
+
+Audit b2: "fire" then Enter in the emoji picker put in a firefighter, while ":fir" offered the flame."""
 import json
 import shutil
 import subprocess

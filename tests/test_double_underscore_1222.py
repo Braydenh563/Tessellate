@@ -1,4 +1,6 @@
-"""Audit c2: "window.__dirname and window.__filename" was drawn with the words between bold."""
+"""Source text: one regex of notes-list.js is lifted and run in node; the renderer around it needs a DOM.
+
+Audit c2: "window.__dirname and window.__filename" was drawn with the words between bold."""
 import json
 import shutil
 import subprocess

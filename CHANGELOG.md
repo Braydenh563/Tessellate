@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Notes: a list redraw keeps the caret where it was in the open note, not at its end.
 - Documents menu: "Download as .html" and "Download as .docx" are gone; both only opened "Print or export", which offers them. ".md", slides and the zip still download at once.
 - Markdown: names with double underscores ("window.__dirname") are no longer drawn bold.
 - Editor: times and ratios ("10:30:15", "1:5:5") are no longer half coloured as emoji shortcodes.

@@ -1,47 +1,36 @@
-// sketch-pad.js: Quick sketch, a small raster paint pad (INBOX 1352, the
-// owner 2026-10-26: "prioritise the quick sketch improvements, redesign and
-// extension ... I want to copy it to a separate repo"). Loaded on the first
-// `openSketch` (media.js) with sketch-pad.css.
+// sketch-pad.js: Quick sketch, a small raster paint pad (INBOX 1352, the owner 2026-10-26: "prioritise the quick sketch improvements, redesign and
+// extension ... I want to copy it to a separate repo"). Loaded on the first `openSketch` (media.js) with sketch-pad.css.
 //
-// **Self-contained on purpose.** Everything the pad needs from the app goes
-// through the one `host` object handed to `SketchPad.open` (saving as a note,
-// the toast, the confirm dialog, preferences, the menu and help recipes, the
-// highlighter's numbers); `SKETCH_HOST_DEFAULTS` below is what it falls back
-// to with no app, so `tools/sketch-standalone/` runs it from three files.
-// It builds its own markup into the element it is given and reads nothing
-// global but `window`, `document` and the host.
+// **Self-contained on purpose.** Everything the pad needs from the app goes through the one `host` object handed to `SketchPad.open` (saving as a note, the
+// toast, the confirm dialog, preferences, the menu and help recipes, the highlighter's numbers); `SKETCH_HOST_DEFAULTS` below is what it falls back to with
+// no app, so `tools/sketch-standalone/` runs it from three files. It builds its own markup into the element it is given and reads nothing global but
+// `window`, `document` and the host.
 //
-// The tools are the ones every paint program teaches (the PaintZ and Ongkon
-// audit in docs/roadmap/agent-remaining/paint-1026.md; ideas only, neither has
-// a licence): a shape is drawn corner to corner, Alt draws it from its centre,
-// Shift makes it square or round and snaps a line to 45 degrees; one letter
+// The tools are the ones every paint program teaches (the PaintZ and Ongkon audit in docs/roadmap/agent-remaining/paint-1026.md; ideas only, neither has a
+// licence): a shape is drawn corner to corner, Alt draws it from its centre, Shift makes it square or round and snaps a line to 45 degrees; one letter
 // picks each tool and every tooltip says which.
 
 (() => {
   "use strict";
 
-  //: What the pad asks of the page it lives in. Each member is optional; a
-  //: missing one takes the value here, which is enough to run with no app.
+  //: What the pad asks of the page it lives in. Each member is optional; a missing one takes the value here, which is enough to run with no app.
   const SKETCH_HOST_DEFAULTS = {
     title: "Quick sketch",
     //: async (blob, caption) => void. Null hides Save as note.
     save: null,
-    //: What the save button and the caption say, when the host files the
-    //: picture somewhere other than a new note (the capture card adds it to
-    //: the note being written).
+    //: What the save button and the caption say, when the host files the picture somewhere other than a new note (the capture card adds it to the note
+    //: being written).
     saveLabel: "Save as note",
     saveTitle: "Save as a new note",
     captionHint: "Caption (becomes the note text)",
     //: (message, isError) => void. Null leaves the status line to say it.
     toast: null,
-    //: (message, label, run) => void: a notice with one button. Null leaves
-    //: the status line to say it, without the button.
+    //: (message, label, run) => void: a notice with one button. Null leaves the status line to say it, without the button.
     toastAction: null,
     //: (message, { confirmLabel, cancelLabel }) => Promise<boolean>.
     confirm: async (message) => window.confirm(message),
-    //: { get(key, fallback), set(key, value) }. With none the settings last
-    //: the visit: storage is the page's to choose (the app's `prefs`, the
-    //: standalone page's localStorage in its boot.js), never the pad's.
+    //: { get(key, fallback), set(key, value) }. With none the settings last the visit: storage is the page's to choose (the app's `prefs`, the standalone
+    //: page's localStorage in its boot.js), never the pad's.
     prefs: {
       memo: new Map(),
       get(key, fallback) {
@@ -51,8 +40,7 @@
         this.memo.set(key, value);
       },
     },
-    //: The app hands over its own table (HIGHLIGHTER_STYLE, media.js), so the
-    //: pad and the whiteboard keep one answer to "what is a highlighter".
+    //: The app hands over its own table (HIGHLIGHTER_STYLE, media.js), so the pad and the whiteboard keep one answer to "what is a highlighter".
     highlighter: { alpha: 0.4, widthMultiplier: 4, minWidth: 12, maxWidth: 24, blendOnLight: "multiply" },
     //: (items, label) => element. Null builds the pad's own small menu.
     menu: null,
@@ -64,8 +52,7 @@
   };
 
   //: The page, wide by default; `shapePage` stands it up on a tall screen.
-  let W = 960;
-  let H = 600;
+  let [W, H] = [960, 600];
   const spPageShape = (width, height) => (height > width * 1.15 ? [600, 960] : [960, 600]);
   const UNDO_DEPTH = 30;
   const ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4];
@@ -76,8 +63,7 @@
     ["#3b82f6", "Blue"], ["#6366f1", "Indigo"], ["#a855f7", "Purple"], ["#ec4899", "Pink"],
   ];
 
-  //: One row per tool: its key, its name, its icon, its help line, and
-  //: whether a press paints from the pointer (`brush`) or draws a shape.
+  //: One row per tool: its key, its name, its icon, its help line, and whether a press paints from the pointer (`brush`) or draws a shape.
   const TOOLS = [
     { id: "select", key: "S", label: "Select", icon: "selection", group: "pick", tip: "drag a box, then drag it to move it; Delete clears it" },
     { id: "pencil", key: "P", label: "Pencil", icon: "pencil-simple", group: "draw", brush: true, tip: "hard edge; Shift draws a straight line" },
@@ -98,8 +84,7 @@
 
   // --- Pure geometry (tests/test_sketch_pad.py runs these in node) ----------
 
-  //: The box a drag from (x0, y0) to (x, y) draws: corner to corner, or with
-  //: Alt the press is the centre; Shift makes the sides equal, keeping the
+  //: The box a drag from (x0, y0) to (x, y) draws: corner to corner, or with Alt the press is the centre; Shift makes the sides equal, keeping the
   //: direction of the drag so the shape grows towards the pointer.
   function spBox(x0, y0, x, y, mods = {}) {
     let dx = x - x0;
@@ -113,8 +98,7 @@
     return { x: Math.min(x0, x0 + dx), y: Math.min(y0, y0 + dy), w: Math.abs(dx), h: Math.abs(dy) };
   }
 
-  //: The point at the same distance from (x0, y0) on the nearest multiple of
-  //: 45 degrees.
+  //: The point at the same distance from (x0, y0) on the nearest multiple of 45 degrees.
   function spSnap45(x0, y0, x, y) {
     const step = Math.PI / 4;
     const angle = Math.round(Math.atan2(y - y0, x - x0) / step) * step;

@@ -241,7 +241,7 @@
           if (record) return meetingRecordInto(made.id, true);
           await openNoteEditor(made.id);
           //: After the editor's own focus frame, which was asked for first.
-          requestAnimationFrame(() => meetingCaretUnderNotes(made.id));
+          setTimeout(() => meetingCaretUnderNotes(made.id), 60);
           toastAction("Meeting started. Its action items, summary and recording are under its meeting chip.", "Open", () => openMeetingSheet(made.id));
         };
         const recordButton = document.createElement("button");
