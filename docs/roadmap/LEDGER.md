@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 29 | 1 | 5 | 60 | 30 |
-| all | 0 | 56 | 7 | 7 | 232 | 63 |
+| general | 0 | 30 | 1 | 5 | 60 | 31 |
+| all | 0 | 57 | 7 | 7 | 232 | 64 |
 
 ## Dispatch
 
@@ -137,6 +137,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3132** `general` open, S: Zoomed layouts: Notes sidebar width in rem and a taller chat message area. From audit 1222 b3. Evidence: 720x450 and 200% text: Notes sidebar stays 260px so category names cut; chat message area 96px high. Quick access labels already wrap
 - [ ] **L-general-3400** `general` open, S: An open page keeps a note's task unticked after a reminder ticks it (in-app Done, chat or notification). From w-tasksthree 2026-12-22. Evidence: Chromium 1440x900: /reminders/{id}/complete or notification-act, then the Notes tab: the card's box stays unticked until reload; reminders-changed from sw.js only reloads reminders
 - [ ] **L-general-3401** `general` open, S: Chat's complete_reminder ends a repeating reminder instead of moving it to its next time. From w-tasksthree 2026-12-22. Evidence: src/tessellate/ai/tools/tool_write.py _complete_reminder sets reminder.done with no look at reminder.recurring; the app's Done calls reminder_repo.complete, which rolls it on
+- [ ] **L-general-3402** `general` open, S: Three tests are red on the hub branch. From w-tasksthree 2026-12-22. Evidence: Red at base aa33d0ed: test_a11y_wcag22 task checkbox name; test_hunt_daily_1222 test_the_more_line_never_dims_a_new_undo_out_of_reach (both cases, stub lacks what toastYield now reads)
 
 ## Owner calls
 
