@@ -3,6 +3,10 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+below). Versioning is `0.x` while the app stabilises.
+
+## [Unreleased]
+
 - Library: a space with nothing in it no longer keeps grey placeholders on Boards & maps, and every Library panel reaches the foot of the window with its empty message in the middle.
 - Graph: an empty graph offers Try a sample notebook beside New note; the sample notes now link to each other, and Undo takes them away.
 - Reminders: "golf at tomorrow 11am at the park" is kept as "Golf at the park", not "golf at at the park".
