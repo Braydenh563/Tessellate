@@ -107,6 +107,14 @@ RECORDINGS_PAGE_SIZE = 100
 RECORDINGS_PAGE_SIZE_MAX = 500
 
 
+def _note_named(entry) -> dict | None:  # noqa: ANN001
+    """The note a recording is in, for its row to open; a private one gives no title."""
+    if entry is None:
+        return None
+    title = "" if entry.is_private else manager_text.display_title(entry.content or "")
+    return {"id": entry.id, "title": title, "private": bool(entry.is_private)}
+
+
 @router.get("/recordings")
 def list_recordings(
     response: Response,
@@ -129,7 +137,8 @@ def list_recordings(
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
     announced = [recordings.as_dict(row) for row in recovered]
-    found = [recordings.as_dict(row) for row in rows]
+    notes = recordings_repo.notes_of(session, rows)
+    found = [{**recordings.as_dict(row), "note": _note_named(notes.get(row.entry_id))} for row in rows]
     if needle:
         for row, item in zip(rows, found, strict=True):
             item["match"] = transcript.first_match(row.segments, needle)

@@ -275,9 +275,16 @@
   function contactEventRow(e) {
     const row = document.createElement("div");
     row.className = "inbox-row";
-    const what = document.createElement("span");
-    what.className = "inbox-row-title";
+    //: Pressable, as the notes naming them are: the event or reminder in Reminders.
+    const what = document.createElement("button");
+    what.type = "button";
+    what.className = "linklike inbox-row-title";
+    what.title = e.kind === "event" ? "Open this event" : "Open this reminder";
     what.append(contactIcon(e.kind === "event" ? "ph-calendar-blank" : "ph-alarm"), e.text);
+    what.addEventListener("click", () => {
+      contactClose?.();
+      flashReminder(e.id);
+    });
     const when = document.createElement("span");
     when.className = "muted entity-row-sub";
     when.textContent = [contactWhen(e.due_at), e.location].filter(Boolean).join(", ");

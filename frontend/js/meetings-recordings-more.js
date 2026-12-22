@@ -141,6 +141,7 @@
   function recordingMenu(rec) {
     const items = [
       makeMenuItem("ph:pencil-simple Rename", "Give this recording a name", () => renameRecording(rec)),
+      ...(rec.note ? [makeMenuItem("ph:note-pencil Open its note", "Open the note this recording is in", () => flashEntry(rec.note.id))] : []),
       makeMenuItem("ph:download-simple Download audio", "Save the recording as an audio file", () => downloadFromApi(`/media/recordings/${rec.id}`, `${(rec.title || "recording").replace(/[^A-Za-z0-9._ -]/g, "_")}.${RECORDING_EXTENSIONS[meetingContainerName(rec.mime)] || meetingContainerName(rec.mime)}`)),
       makeMenuItem("ph:scissors Trim", "Keep part of it as a new recording; the original stays until the bin is emptied", () => openRecordingTrim(rec)),
     ];
@@ -354,7 +355,7 @@
     for (const li of document.querySelectorAll(`#recordings-list [data-recording-id="${Number(id)}"]`)) {
       if (!li.recording) continue;
       li.recording.rec.transcription = run;
-      li.recording.facts.textContent = recordingFacts(li.recording.rec);
+      recordingFacts(li.recording.rec, li.recording.facts);
       recordingRunLine(li);
     }
   }

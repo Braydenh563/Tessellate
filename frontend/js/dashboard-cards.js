@@ -554,17 +554,22 @@ async function renderRemindersWidget(body) {
     const at = document.createElement("span");
     at.className = "dash-reminder-when muted";
     at.textContent = when;
-    li.append(what, at);
+    //: A button to the reminder itself, the goals' row below: the row opened the tab, by pointer only.
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "ghost dash-goal";
+    open.append(what, at);
+    open.addEventListener("click", () => flashReminder(reminder.id));
+    li.append(open);
     li.title = relativeWhen(reminder.due_at);
     if (due < new Date()) li.classList.add("overdue");
-    li.addEventListener("click", () => switchTab("reminders"));
     ul.appendChild(li);
   }
   body.appendChild(ul);
 }
 
-//: Open goals (kind "goal", not lists), newest first, each a button to the
-//: Goals section with "X of Y done" and the bar the Goals tab draws.
+//: Open goals (kind "goal", not lists), newest first, each a button to
+//: itself with "X of Y done" and the bar the Goals tab draws.
 DASH_WIDGETS.goals.render = async function renderGoalsWidget(body) {
   const data = await apiJson("/goals?kind=goal&state=open", { cacheMs: 4000 }).catch(() => null);
   const goals = (data?.goals || []).slice(0, 4);
@@ -592,7 +597,7 @@ DASH_WIDGETS.goals.render = async function renderGoalsWidget(body) {
     bar.value = percent;
     bar.setAttribute("aria-hidden", "true");
     open.append(what, facts, bar);
-    open.addEventListener("click", () => switchTab("notes").then(() => showNotesSection("goals")));
+    open.addEventListener("click", () => ensureModule("captureAskMore").then(() => flashReminder.one("goal", goal.id)));
     li.append(open);
     ul.append(li);
   }

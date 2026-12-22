@@ -542,8 +542,8 @@ const CARD_KINDS = {
   },
   reminder: {
     icon: "ph:alarm",
-    title: "Go to Reminders",
-    open: () => switchTab("reminders"),
+    title: "Open this reminder",
+    open: (item) => flashReminder(item.id),
     actions: (item) =>
       item.done
         ? []

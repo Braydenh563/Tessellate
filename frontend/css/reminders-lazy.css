@@ -127,6 +127,11 @@
   min-width: 0;
   margin: 0;
 }
+.reminder-about {
+  justify-self: start;
+  max-width: 100%;
+}
+
 :is(.reminder-form, .reminder-edit) .field > span,
 #reminder-when-label {
   margin-bottom: var(--space-1);
