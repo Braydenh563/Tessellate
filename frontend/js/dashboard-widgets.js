@@ -688,3 +688,30 @@ async function renderStreakWidget(body) {
   }
   body.append(sub, dashStatsButton("streak-statistics"));
 }
+
+// A preview slice that never cuts through a markdown marker (longest first,
+// `**` before `*`), prefers a sentence end inside the budget, and never
+// returns nothing: a marker as the first character once made the row a bare
+// "…"; the fallback is a plain slice with the markers stripped.
+function safeMdSlice(text, maxChars) {
+  if (text.length <= maxChars) return { text, truncated: false };
+
+  // Look for a sentence end in the back half of the budget, so a very long
+  // first sentence still gets cut at the budget rather than swallowing it.
+  const window = text.slice(0, maxChars);
+  const sentence = window.search(/[.!?…](?=\s|$)(?![^\s]*[.!?])/);
+  let cut =
+    sentence >= Math.floor(maxChars * 0.4) ? window.slice(0, sentence + 1) : window;
+
+  for (const marker of ["**", "~~", "`", "*"]) {
+    if ((cut.split(marker).length - 1) % 2 !== 1) continue;
+    const balanced = cut.slice(0, cut.lastIndexOf(marker));
+    // Only if it leaves something to show. Otherwise drop the markers and
+    // keep the words.
+    if (balanced.trim()) cut = balanced;
+    else cut = cut.replace(/[*~`]/g, "");
+    break;
+  }
+  if (!cut.trim()) cut = window.replace(/[*~`]/g, "");
+  return { text: cut, truncated: cut.length < text.length };
+}

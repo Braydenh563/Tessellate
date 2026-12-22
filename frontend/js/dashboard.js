@@ -7,7 +7,7 @@
 // ai-tools.js's applyPalette calls refreshArtForTheme unguarded, which holds
 // because applyAppearance now runs from settings.js's tail, after this file.
 // Left in app.js: tickClocks (Reminders uses it too), the tab-bar overflow
-// fade, safeMdSlice/notePreviewText/renderEmblem (shared), the Settings
+// fade, notePreviewText/renderEmblem (shared), the Settings
 // appearance and persona code, and the AI Skills page.
 
 // --- dashboard (Wave D) -----------------------------------------------------------

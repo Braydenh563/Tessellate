@@ -126,13 +126,13 @@ console.log(JSON.stringify([filedWords({{ tags: ["holiday", "beach"], category: 
 """)
     assert said == ["Travel · #holiday #beach", ""]
     for name in ("library.js", "library-docs-images.js", "meetings-recordings-more.js", "documents-subpages.js"):
-        assert re.search(r"\bfiled(Words|Menu|Has|Filter|Line)\(", _read(name)), name
+        assert re.search(r"\bfiledLine(?:\.\w+)?\(", _read(name)), name
 
 
 def test_every_kind_has_a_way_to_another_space() -> None:
     for name, kind in (("shell-reminders.js", "reminder"), ("contacts.js", "contact"), ("chat-list.js", "chat")):
         assert f'moveThingsToSpace("{kind}", [' in _read(name), name
-    assert 'filedLine.menu("bookmark", ' in _read("library-contents.js")
+    assert 'filedLine.menu("bookmark", ' in _read("library-links.js")
     assert "moveNotesToSpace([entry.id])" in _read("entry-menu.js")
 
 
