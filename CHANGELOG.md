@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Companions: the split settle pick is named apart from the views' settle, and four stale companion source tests pass again (L-general-2783).
 - Lists: a row just added (a property, a contact detail, a goal or task line, a grid row) is brought into view with a row of room, by one helper (L-ui-modernisation-2861).
 - Tasks: the quick-add row has a priority picker (a typed !high still sets it), and Atlas and MCP clients can rename, delete and set the priority of a task with `edit_tasks` (L-general-2781).
 - Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
