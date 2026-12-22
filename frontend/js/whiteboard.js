@@ -1394,7 +1394,7 @@ async function openWhiteboardBoard(boardId, opts = null) {
   await wbMigrateBackground();
   wbApplyBackground();
   //: Linked library copies whose source changed since the board was last open are brought up to date (library-more.js).
-  wbFmtState.libraryMore?.copies.refresh();
+  wbLibCopiesWarm();
   //: Bound frames (L-whiteboard-12): a card whose note changed elsewhere moves to its column.
   if (boardId != null && (wbState.objects || []).some((o) => o.kind === "frame" && o.data?.binds)) {
     apiJson(`/whiteboard/boards/${boardId}/binds/sync`, { method: "POST" }).then((got) => got?.moved?.length && fetchWhiteboardState().then(wbScheduleRender))
