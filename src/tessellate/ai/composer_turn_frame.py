@@ -54,7 +54,26 @@ def _person(asked: str, lead: dict) -> str:
     #: A word the note also writes in lower case is a title's capital, not a name ("Social", 2026-12-07).
     names = {n for n in names if not re.search(rf"\b{n.lower()}\b", body)}
     #: "28 November" names a day, not a person.
-    return next((n for n in sorted(names) if re.search(rf"\b{n}\b", asked, re.I) and n not in _CALENDAR_NAMES), "")
+    said = sorted((found.start(), n) for n in names if n not in _CALENDAR_NAMES and (found := re.search(rf"\b{n}\b", asked, re.I)))
+    #: "who is Sam Lee" is about Sam Lee, not the first of the two names by the alphabet.
+    whole = " ".join(n for _at, n in said[:2])
+    return whole if len(said) > 1 and re.search(rf"\b{whole}\b", asked, re.I) else said[0][1] if said else ""
+
+
+#: "who is Priya", "when is Sam's birthday": the person asked about, whatever note led the answer.
+_ASKED_WHO = lazy_compile(r"^(?:who(?:'s| is| was)|(?:when|what)(?:'s| is| was)) (?P<who>[A-Z][a-z]+(?: [A-Z][a-z]+)?)(?P<own>'s [a-z ]+)?$")
+#: "Serviced 4 October 2026 by Dave": who a "who did it" was answered with.
+_BY_WHOM = lazy_compile(r"\bby (?P<who>[A-Z][a-z]+(?: [A-Z][a-z]+)?)\b")
+
+
+def asked_person(asked: str, lead: dict | None = None) -> str:
+    """The person a question names whole, else the one name a "who ..." question's note gives after "by"."""
+    said = " ".join(asked.replace("’", "'").split()).rstrip("?.! ")
+    found = _ASKED_WHO.match(said)
+    if found and (said.lower().startswith("who") or found.group("own")):
+        return found.group("who")
+    by = {m.group("who") for m in _BY_WHOM.finditer(str((lead or {}).get("content") or ""))} if said.lower().startswith("who ") else set()
+    return by.pop() if len(by) == 1 else ""
 
 
 #: "flew to Lisbon", "stayed in Porto": a motion or stay verb, or in/at/near, then the name; the fact graph
@@ -90,9 +109,28 @@ _SPAN_VERB = re.compile(r"\b(?:am|is|are|do|does|did|have|has|was|were|will|can|
 _SPAN_EDGE = re.compile(r"^(?:(?:left|on|in|my|the|of|about|for)\s+)+", re.I)
 
 
-def _noun_span(span: str) -> str:
-    """A subject span as a noun phrase: no question verb inside it, no leading state word."""
-    return _SPAN_EDGE.sub("", _SPAN_VERB.sub("", span)).strip()
+#: "serviced the boiler", "owns the project orion": the verb a question asks with, before its thing (audit b1);
+#: "far did I run" keeps "run"; "passport expire" ends on the verb "does" left in its plain form.
+_SPAN_ASKS = re.compile(r"^(?:far|long|much|many|often)\s+|^(?!(?:for|about|with|from|near|under|over|into|onto|before|after|between|and|or|to)\b)[a-z]+(?:ed|s|t|n)\s+(?=(?:the|my|our)\s)", re.I)
+_DO_VERB = re.compile(r"\b(?:do|does|did)\s+(?:the\s+|my\s+|our\s+)?(?P<thing>\S.*?)\s+(?!cost\b)[a-z]+\W*$", re.I)
+
+
+def _noun_span(span: str, asked: str = "") -> str:
+    """A subject span as a noun phrase: no question verb in or around it, no leading state word."""
+    found = _DO_VERB.search(asked)
+    if found and span.lower().startswith(found.group("thing").lower()) and not re.match(r"(?:i|we|you|he|she|they|it)\b", found.group("thing"), re.I):
+        span = found.group("thing")
+    return _SPAN_EDGE.sub("", _SPAN_ASKS.sub("", _SPAN_VERB.sub("", span))).strip()
+
+
+def frame_thing(frame: dict, *, article: bool) -> tuple[str, tuple]:
+    """The thing a frame was about, as a question names it, and its lead note."""
+    subject = " ".join(str(frame.get("subject") or "").split())
+    ids = tuple(i for i in frame.get("note_ids") or [] if isinstance(i, int))[:1]
+    if not subject or not ids:
+        return "", ()
+    plain = not article or not subject[:1].islower() or re.match(r"(?:the|my|our|a|an)\s", subject, re.I)
+    return (subject if plain else f"the {subject}"), ids
 
 
 def turn_frame(asked: str, result: dict, notes: list[dict], today) -> dict:  # noqa: ANN001  # a date
@@ -105,13 +143,13 @@ def turn_frame(asked: str, result: dict, notes: list[dict], today) -> dict:  # n
     if not ids and not refs:
         return {}
     lead = {n.get("source_id", n.get("id")): n for n in notes or []}.get(ids[0] if ids else None) or {}
-    span = _noun_span(_asked_span(asked, subject_terms(asked)).strip(" “”\"'")) if asked else ""
+    span = _noun_span(_asked_span(asked, subject_terms(asked)).strip(" “”\"'"), asked) if asked else ""
     text = str(result.get("text") or "")
     return {
         "note_ids": ids,
         **({"refs": refs} if refs else {}),
         "subject": _plain(span or composer_frame.note_title(lead)),
-        "person": _person(asked, lead) if lead else "",
+        "person": (_person(asked, lead) or asked_person(asked, lead)) if lead else "",
         **({"place": place} if (place := _place(text, today)) else {}),
         "ask": " ".join(asked.split())[:200],
         "dates": _frame_days(text, today),

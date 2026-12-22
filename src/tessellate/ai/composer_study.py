@@ -227,6 +227,7 @@ def _kin(ctx: Ctx, note: dict, subject: str) -> list[dict]:
 def _subject(topic: str) -> str:
     """The subject a summary was asked of, without "my", "the" or "notes"."""
     said = _FILLER.sub(" ", topic or "").strip(" ,")
+    said = re.sub(r"^(?:(?:my|the|all)\s+)*notes\s+(?:about|on|for|from)\s+", "", said, flags=re.I)
     return re.sub(r"^(?:my|the|all)\s+|\s+notes?$", "", said, flags=re.I).strip()
 
 

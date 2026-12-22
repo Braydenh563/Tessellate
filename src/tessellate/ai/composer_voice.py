@@ -930,7 +930,7 @@ def suggested_searches(notes: list[dict], *, today: date, limit: int = 4) -> lis
         if len(out) < limit and all(r["query"] != query for r in out):
             out.append({**v.done("search"), "query": query})
 
-    titled = [w for w in recent if str(w.note.get("content") or "").lstrip().startswith("#") and len(w.title.split()) <= 6]
+    titled = [w for w in recent if str(w.note.get("content") or "").lstrip().startswith("#") and w.title.strip("# ") and len(w.title.split()) <= 6]
     if titled:
         w = titled[0]
         v = _Voice({w.id: w}, today)

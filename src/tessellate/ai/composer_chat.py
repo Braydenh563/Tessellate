@@ -364,7 +364,7 @@ _RE_DETAIL = re.compile(rf"^{_POLITE}(?:(?:give me |tell me |show me |i want |wi
 _RE_FIRST = re.compile(rf"^(?:what|which) (?:was|is) (?:my|the) (?:very )?first (?:question|message|thing i (?:asked|said))(?: (?:to you|today|here))?{_END}")
 
 _LINK = re.compile(r"\[([^\]]{1,300})\]\(#/notes/\d+\)")
-_CITED = re.compile(r"\bfrom your (?P<t>.+?) note\b|\[\*\*(?P<b>[^*\]]+)\*\*\]", re.I)
+_CITED = re.compile(r"\b(?:from|as|in) your (?P<t>.+?) note\b|\[\*\*(?P<b>[^*\]]+)\*\*\]", re.I)
 
 _SURE_LINES = [
     "As sure as your notes are: that comes from your {names} {note}.",
@@ -391,9 +391,11 @@ def _sources(history: list[dict] | None) -> list[str]:
     before it, so the answer looked at is the one before any such reply: "It
     is what your Dentist note says" named no source in the cited shape, and
     the "where did you get that" after it said there was none."""
-    said = next((a for a in (str(t.get("answer") or "").strip() for t in reversed(history or [])) if a and not _REACTIONS.match(a)), "")
+    turn = next((t for t in reversed(history or []) if (a := str(t.get("answer") or "").strip()) and not _REACTIONS.match(a)), {})
+    said = str(turn.get("answer") or "").strip()
     names = [m.group(1) for m in _LINK.finditer(said)] + [m.group("t") or m.group("b") for m in _CITED.finditer(said)]
-    return list(dict.fromkeys(n.strip().strip("“”\"").strip() for n in names if n and n.strip("“”\" ")))
+    #: "Passport expires 14 March 2027": quoted and not named; the server read which notes it used (`chat_extra._with_sources`).
+    return list(dict.fromkeys(n.strip().strip("“”\"").strip() for n in names or turn.get("sources") or [] if n and n.strip("“”\" ")))
 
 
 #: This module's own replies about an answer, which name no new source.
