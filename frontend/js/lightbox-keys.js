@@ -30,12 +30,14 @@
     lb.overlay.addEventListener("pointerdown", wake);
     lb.overlay.addEventListener("wheel", wake, { passive: true });
 
-    lb.close = () => {
+    //: `swapped`: another file takes its place, and the address may already be that one's.
+    lb.close = (swapped) => {
       clearTimeout(idleTimer);
       lb.filmSeen?.disconnect();
       lb.dropPlayer();
       lb.overlay.remove();
       setFullscreenSurface("lightbox", false);
+      if (swapped !== true) routerGo.itemClosed();
       document.removeEventListener("keydown", onKey, true);
       if (lb.opener?.isConnected && lb.opener !== document.body) lb.opener.focus({ preventScroll: true });
     };
