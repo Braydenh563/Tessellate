@@ -130,7 +130,7 @@ password needs at least eight characters, and one that is still easy to guess
 A password set before this keeps working. If you keep private notes, use a
 passphrase.
 
-No chat, tool or outside app reads a private note, a private document, or a file or picture only a
+No chat, tool or outside app reads a private note, a private document, or a file or picture a
 private note holds. Attach one or ask about it and the app says so itself; nothing is sent to a model. The
 one exception is a chat you open inside a private space while it is unlocked: it reads that space, and is
 sealed with it.

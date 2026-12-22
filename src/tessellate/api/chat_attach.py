@@ -249,20 +249,10 @@ def _on_a_private_note(session: Session, attachment) -> bool:  # noqa: ANN001
     return bool(entry is not None and ai_reads.kept_out(session, entry))
 
 
-def _upload_is_private(session: Session, upload: MediaUpload) -> bool:
-    """A file or picture only a private note holds, locked or not."""
-    from tessellate.core import media_gc
-
-    if not upload.in_private_note or (ai_reads.own_space(session) and upload.workspace_id == ai_reads.own_space(session)):
-        return False
-    used = media_gc.usage_map(session)[0].get(upload.filename) or []
-    return not any(u["kind"] != "note" or not getattr(notes_repo.find(session, u["id"]), "is_private", True) for u in used)
-
-
 def _upload_is_sealed(session: Session, upload: MediaUpload) -> bool:
-    """A file only a private note holds, or one from another space."""
+    """A file a private note holds, or one from another space."""
     space = session.info.get("workspace_id")
-    return bool(space and space != "all" and upload.workspace_id != space) or _upload_is_private(session, upload)
+    return bool(space and space != "all" and upload.workspace_id != space) or ai_reads.kept_out(session, upload)
 
 
 def _attached_media_files(session: Session, media_ids: list[int]) -> list[dict]:

@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import composer_digest_sentences
 from tessellate.core import ai_reads
-from tessellate.core.database import Attachment, Document, Entry
+from tessellate.core.database import Attachment, Document, Entry, MediaUpload
 from tessellate.core.lazyre import lazy_compile
 from tessellate.entry import manager
 
@@ -57,20 +57,20 @@ def answer(session: Session, question: str) -> str:
     return f"{NEVER} {_where(ids)}" if ids else "You have no private notes. When you make one, I never read it."
 
 
-def left_out(session: Session, note_ids: list[int], document_ids: list[int], file_ids: list[int]) -> list[str]:
-    """What of the attached is private, a noun each ("note", "document", "file"); a board is a note's row."""
-    out: list[str] = []
-    if note_ids:
-        rows = session.scalars(select(Entry).where(Entry.id.in_(note_ids), Entry.is_private.is_(True), Entry.is_deleted.is_(False)))
-        out += ["board" if row.is_board else "note" for row in rows if ai_reads.kept_out(session, row)]
-    if document_ids:
-        with ai_reads.reading_for_ai(session, on=False):
-            rows = session.scalars(select(Document).where(Document.id.in_(document_ids), Document.is_private.is_(True)))
-            out += ["document" for row in rows if ai_reads.kept_out(session, row)]
-    if file_ids:
+def left_out(session: Session, handed: dict[str, list[int]]) -> list[str]:
+    """What of the ids handed over is private, a noun each; a board is a note's row."""
+    picks = {
+        "note": lambda ids: select(Entry).where(Entry.id.in_(ids), Entry.is_private.is_(True), Entry.is_deleted.is_(False)),
+        "document": lambda ids: select(Document).where(Document.id.in_(ids), Document.is_private.is_(True)),
         #: A file on a private note is part of it (`chat_attach._on_a_private_note`).
-        rows = session.scalars(select(Entry).join(Attachment, Entry.id == Attachment.entry_id).where(Attachment.id.in_(file_ids), Entry.is_private.is_(True)))
-        out += ["file" for row in rows if ai_reads.kept_out(session, row)]
+        "file": lambda ids: select(Entry).join(Attachment, Entry.id == Attachment.entry_id).where(Attachment.id.in_(ids), Entry.is_private.is_(True)),
+        "upload": lambda ids: select(MediaUpload).where(MediaUpload.id.in_(ids), MediaUpload.in_private_note.is_(True)),
+    }
+    out: list[str] = []
+    with ai_reads.reading_for_ai(session, on=False):
+        for kind, ids in handed.items():
+            rows = [row for row in session.scalars(picks[kind](ids)) if ai_reads.kept_out(session, row)] if ids else []
+            out += ["file" if kind == "upload" else "board" if getattr(row, "is_board", False) and kind == "note" else kind for row in rows]
     return out
 
 
@@ -88,12 +88,15 @@ def reply(session: Session, question: str, body) -> str:  # noqa: ANN001 - api.c
     """The whole answer where private notes are what was asked about or all that was handed over, else "".
 
     What was handed over is what is attached, or for "Summarise this" what is open."""
-    note_ids, document_ids, file_ids = [*body.note_ids, *body.board_ids], list(body.document_ids), list(body.file_ids)
-    if not (note_ids or document_ids or file_ids or body.media_file_ids) and composer_digest_sentences.about_this(question):
-        note_ids = [i for i in (body.open_note_id, body.open_board_id) if i]
-        document_ids = [body.open_document_id] if body.open_document_id else []
-    kinds = left_out(session, note_ids, document_ids, file_ids)
-    if kinds and len(kinds) == len({*note_ids}) + len({*document_ids}) + len({*file_ids}) and not body.media_file_ids:
+    handed = {
+        "note": [*body.note_ids, *body.board_ids], "document": list(body.document_ids),
+        "file": list(body.file_ids), "upload": [*body.media_file_ids, *body.image_media_ids],
+    }
+    if not any(handed.values()) and composer_digest_sentences.about_this(question):
+        handed["note"] = [i for i in (body.open_note_id, body.open_board_id) if i]
+        handed["document"] = [body.open_document_id] if body.open_document_id else []
+    kinds = left_out(session, handed)
+    if kinds and len(kinds) == sum(len(set(ids)) for ids in handed.values()):
         return said(kinds)
     return answer(session, question)
 

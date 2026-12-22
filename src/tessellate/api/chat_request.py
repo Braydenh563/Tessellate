@@ -25,7 +25,7 @@ from typing import Annotated, Literal
 
 from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, frame_refs, librarian, memory, persona_scope, presets, question_noise, questions, skills, study_say, tools, vocative
 from tessellate.api import bounds, chat_held
-from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes, _upload_is_private
+from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.api.schemas import EntryOut, TurnFrame
 from tessellate.core import activity, deps, sealed_files
 from tessellate.core.database import MediaUpload
@@ -635,7 +635,7 @@ def _resolve_chat_images(session: Session, media_ids: list[int]) -> list[tuple[M
     images = []
     for media_id in media_ids:
         upload = uploads_repo.get(session, media_id)
-        if upload is None or _upload_is_private(session, upload):
+        if upload is None:
             continue
         try:
             data = sealed_files.read(media_dir / upload.filename)

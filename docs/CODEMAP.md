@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16171, test files 4966, tests 32641, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16170, test files 4966, tests 32642, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10334)
 
@@ -18265,7 +18265,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16171)
+## Backend modules (16170)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26413,7 +26413,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_where` | src/tessellate/ai/private_asks.py:46 |
 | `answer` | src/tessellate/ai/private_asks.py:52 |
 | `asked` | src/tessellate/ai/private_asks.py:40 |
-| `events` | src/tessellate/ai/private_asks.py:101 |
+| `events` | src/tessellate/ai/private_asks.py:104 |
 | `left_out` | src/tessellate/ai/private_asks.py:60 |
 | `reply` | src/tessellate/ai/private_asks.py:87 |
 | `said` | src/tessellate/ai/private_asks.py:77 |
@@ -29695,34 +29695,33 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `stop_when_gone` | src/tessellate/api/chat_agent.py:155 |
 | `with_dry_run` | src/tessellate/api/chat_agent.py:43 |
 
-### src/tessellate/api/chat_attach.py (26)
+### src/tessellate/api/chat_attach.py (25)
 
 | Name | File:line |
 |---|---|
-| `_attached_boards` | src/tessellate/api/chat_attach.py:313 |
+| `_attached_boards` | src/tessellate/api/chat_attach.py:303 |
 | `_attached_documents` | src/tessellate/api/chat_attach.py:138 |
 | `_attached_files` | src/tessellate/api/chat_attach.py:202 |
-| `_attached_media_files` | src/tessellate/api/chat_attach.py:268 |
+| `_attached_media_files` | src/tessellate/api/chat_attach.py:258 |
 | `_attached_notes` | src/tessellate/api/chat_attach.py:115 |
-| `_attachment_readings` | src/tessellate/api/chat_attach.py:618 |
-| `_file_pictures` | src/tessellate/api/chat_attach.py:602 |
-| `_files_on` | src/tessellate/api/chat_attach.py:582 |
+| `_attachment_readings` | src/tessellate/api/chat_attach.py:608 |
+| `_file_pictures` | src/tessellate/api/chat_attach.py:592 |
+| `_files_on` | src/tessellate/api/chat_attach.py:572 |
 | `_grounding_candidates` | src/tessellate/api/chat_attach.py:36 |
-| `_media_readings` | src/tessellate/api/chat_attach.py:532 |
-| `_mostly_pictures` | src/tessellate/api/chat_attach.py:464 |
+| `_media_readings` | src/tessellate/api/chat_attach.py:522 |
+| `_mostly_pictures` | src/tessellate/api/chat_attach.py:454 |
 | `_named_sources` | src/tessellate/api/chat_attach.py:175 |
-| `_note_dates` | src/tessellate/api/chat_attach.py:472 |
+| `_note_dates` | src/tessellate/api/chat_attach.py:462 |
 | `_on_a_private_note` | src/tessellate/api/chat_attach.py:246 |
-| `_one_line` | src/tessellate/api/chat_attach.py:509 |
-| `_outline_into` | src/tessellate/api/chat_attach.py:370 |
-| `_picture_alts` | src/tessellate/api/chat_attach.py:420 |
-| `_picture_sizes` | src/tessellate/api/chat_attach.py:447 |
-| `_reading_line` | src/tessellate/api/chat_attach.py:514 |
-| `_time_words` | src/tessellate/api/chat_attach.py:492 |
+| `_one_line` | src/tessellate/api/chat_attach.py:499 |
+| `_outline_into` | src/tessellate/api/chat_attach.py:360 |
+| `_picture_alts` | src/tessellate/api/chat_attach.py:410 |
+| `_picture_sizes` | src/tessellate/api/chat_attach.py:437 |
+| `_reading_line` | src/tessellate/api/chat_attach.py:504 |
+| `_time_words` | src/tessellate/api/chat_attach.py:482 |
 | `_title_of` | src/tessellate/api/chat_attach.py:87 |
 | `_title_words` | src/tessellate/api/chat_attach.py:171 |
-| `_upload_is_private` | src/tessellate/api/chat_attach.py:252 |
-| `_upload_is_sealed` | src/tessellate/api/chat_attach.py:262 |
+| `_upload_is_sealed` | src/tessellate/api/chat_attach.py:252 |
 | `cited_by_kind` | src/tessellate/api/chat_attach.py:91 |
 | `grounded` | src/tessellate/api/chat_attach.py:107 |
 
@@ -33946,11 +33945,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_hide_private_documents` | src/tessellate/core/ai_reads.py:36 |
-| `answer_for_ai` | src/tessellate/core/ai_reads.py:44 |
-| `kept_out` | src/tessellate/core/ai_reads.py:30 |
-| `own_space` | src/tessellate/core/ai_reads.py:25 |
-| `reading_for_ai` | src/tessellate/core/ai_reads.py:50 |
+| `_hide_private_rows` | src/tessellate/core/ai_reads.py:39 |
+| `answer_for_ai` | src/tessellate/core/ai_reads.py:48 |
+| `kept_out` | src/tessellate/core/ai_reads.py:32 |
+| `own_space` | src/tessellate/core/ai_reads.py:27 |
+| `reading_for_ai` | src/tessellate/core/ai_reads.py:54 |
 
 ### src/tessellate/core/atomic_io.py (3)
 
@@ -40130,7 +40129,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32641)
+## Tests (32642)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43763,7 +43762,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_private_spaces.py | 21 |
 | tests/test_private_spaces_round2.py | 13 |
 | tests/test_private_spaces_ui.py | 13 |
-| tests/test_private_stays_out_of_chat_1222.py | 15 |
+| tests/test_private_stays_out_of_chat_1222.py | 16 |
 | tests/test_private_suggested_tags.py | 6 |
 | tests/test_private_toggle_1736.py | 1 |
 | tests/test_private_view_1110.py | 5 |

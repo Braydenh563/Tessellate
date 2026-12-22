@@ -172,9 +172,22 @@ def test_a_file_or_picture_of_a_private_note_is_left_out(client, session):
     assert session.get(Entry, note).is_private
     assert chat_attach._attached_files(session, [file_id]) == []
     assert chat_attach._attached_media_files(session, [picture.id]) == []
-    assert chat_request._resolve_chat_images(session, [picture.id]) == []
+    with ai_reads.reading_for_ai(session):
+        assert chat_request._resolve_chat_images(session, [picture.id]) == []
     said, _ = _said(client, "what does this say", file_ids=[file_id])
     assert said == "That file is private. Private files stay out of chat, so I have not read it."
+    for name in ("media_file_ids", "image_media_ids"):
+        assert _said(client, "what does this say", **{name: [picture.id]})[0] == said
+
+
+@pytest.mark.parametrize("tool, args", [("search_files", {"query": "locker"}), ("read_file", {"kind": "upload", "file_id": 1}), ("list_library", {"kind": "images"})])
+def test_no_tool_reads_a_file_a_private_note_holds(client, session, tool, args):
+    from tessellate.ai.tools import TOOLS, execute_tool
+
+    session.add(MediaUpload(filename="a.png", original_name="locker 88.png", ocr_text=SECRET, in_private_note=True))
+    session.commit()
+    assert tool in TOOLS
+    assert "88" not in json.dumps(execute_tool(session, tool, args), default=str)
 
 
 @pytest.mark.parametrize("client_name", ["client", "ai_client"])
