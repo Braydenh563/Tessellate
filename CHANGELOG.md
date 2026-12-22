@@ -9,6 +9,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Composer: "key points of X" no longer adds that no note mentions "key".
 - Composer: asked about three things, a line naming one of them is listed under its own heading, so the lead's note counts match the lists.
 - Composer: an entry past the second line of a list is answered ("how much is the gym" said Netflix): "Gym 30" was read as a date heading.
+- Reminders: Quick set offers your usual times, learned from done and snooze (L-chat-2238).
+- Adapt to me: asking for shorter, longer or plainer answers three times alike moves the default, said once with "Undo that default"; reminder done and snooze hours are learned; both show and undo in Settings, Adapt to me (L-chat-2238).
 - Suggestion pacing: accepts, dismisses and More of this or Less of this on suggestion rows are learned, listed and resettable in Settings, Adapt to me, and its switch stops it (L-general-2321, partly).
 - Chat: a sum or conversion, a list of several jobs and "ask me which" now offer a small model that one tool and require it on the first round (L-chat-1904; not yet rerun on a real 7B).
 - Tidy proposals: category names are embedded and compared once per set of names, not on every read (L-general-2441).

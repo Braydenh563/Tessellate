@@ -1439,6 +1439,7 @@ onSurface("reminders", () => {
       if (!$("reminder-text").value.trim()) $("reminder-text").focus();
     });
   }
+  $("reminder-presets-menu").addEventListener("toggle", () => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo.usualTimes())); // reminder-edit.js
   dueNudgeReset.addEventListener("click", () => {
     if (dueNudgeNet) nudgeDue(-dueNudgeNet);
     dueNudgeNet = 0;

@@ -17,6 +17,8 @@ from tessellate.ai import adapt_store as store
 NAME = "answers"
 STYLES = ("shorter", "longer", "plainer")
 AFTER = 3
+#: Three recent acts at one hour, with room for the days they are spread over (two never reach it).
+NEEDED = 2.5
 _EMPTY = {"asks": [], "default": None, "told": False, "previous": None, "times": []}
 
 
@@ -67,19 +69,19 @@ def record_reminder(data_dir: Path, action: str, now: datetime) -> bool:
 
 
 def suggest_hours(data_dir: Path, now: datetime, limit: int = 2) -> list[int]:
-    """Hours reminders were acted on, best first; a snooze counts against its hour. Needs 3 decayed acts."""
+    """Hours reminders were acted on, best first; a snooze counts against its hour. Needs three recent acts."""
     score: dict[int, float] = {}
     if not store.is_on(data_dir):
         return []
     for t in _data(data_dir)["times"]:
         w = store.decay(1.0, t["at"], now) * (1.0 if t["action"] == "done" else -0.5)
         score[t["hour"]] = score.get(t["hour"], 0.0) + w
-    return [h for h, s in sorted(score.items(), key=lambda p: (-p[1], p[0])) if s >= 3][:limit]
+    return [h for h, s in sorted(score.items(), key=lambda p: (-p[1], p[0])) if s >= NEEDED][:limit]
 
 
 def list_items(data_dir: Path, now: datetime) -> list[dict]:
     rows = []
-    d = default_style(data_dir)
+    d = _data(data_dir)["default"]
     if d:
         rows.append(
             {
