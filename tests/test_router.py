@@ -186,10 +186,10 @@ def test_an_item_with_its_own_address_opens_as_itself():
     """Owner, 2026-12-22: "there was no card or hyperlink to go to the
     reminder". A link, a record card and Find anything share one opener."""
     router = ROUTER.read_text(encoding="utf-8")
-    nav = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
-    opener = nav[nav.index("async function openHistoryEntry(") :][:400]
-    assert "routeHashFor.openOne(entry, window.overlayGo?.(entry))" in opener
-    assert 'flashReminder.one(...entry.section.split(":"))' in router
+    #: The router's one-item door (`routerOpen`) hands all four to the peek's, which opens each at its own list.
+    assert "reminder|goal|bookmark|contact):(\\d+)$" in router
+    peek = (ROOT / "frontend" / "js" / "citation-peek.js").read_text(encoding="utf-8")
+    assert "return flashReminder.one(own[1], own[2]);" in peek
     #: The openers are lazy (the boot gzip cap), beside `flashReminder` itself.
     lazy = (ROOT / "frontend" / "js" / "capture-ask-more.js").read_text(encoding="utf-8")
     opener_of_one = lazy[lazy.index("flashReminder.one = ") :][:1600]
@@ -200,7 +200,7 @@ def test_an_item_with_its_own_address_opens_as_itself():
     table = search[search.index("const FINDER_OPEN = {") :]
     table = table[: table.index("\n};")]
     for kind in ("goal", "reminder", "contact"):
-        assert f"{kind}: (hit) => routeHashFor.openOne({{ section: `{kind}:${{hit.id}}` }})" in table, kind
+        assert f'{kind}: (hit) => ensureModule("captureAskMore").then(() => flashReminder.one("{kind}", hit.id))' in table, kind
 
 
 def test_the_copy_helper_writes_the_full_address_through_the_shared_clipboard_helper():

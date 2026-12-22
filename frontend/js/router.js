@@ -125,10 +125,11 @@
     return title || `${kind.charAt(0).toUpperCase()}${kind.slice(1)} ${entry.section.slice(ROUTE_OBJECTS[kind].prefix.length)}`;
   }
 
+  //: The object an address names (`reminders/7`, `notes/goals/7`, `graph/topic/3`): `routeHash` backwards, off the same table.
   function routeItem(address) {
     const [, path, id] = /^(.+)\/(\d+)$/.exec(address) || [];
-    const kind = ["reminder", "goal", "bookmark", "contact"].find((key) => ROUTE_OBJECTS[key].path === path);
-    return kind ? { tab: ROUTE_OBJECTS[kind].tab, section: `${kind}:${id}` } : null;
+    const row = ROUTE_OBJECT_LIST.find((item) => item.path === path);
+    return row ? { tab: row.tab, section: row.prefix + id } : null;
   }
 
   //: The entry a hash names, or null when the hash is not a route (an empty
@@ -142,34 +143,12 @@
     const tab = ROUTE_TABS[match[1]];
     if (!tab) return null;
     const rest = match[2] || "";
-    const number = (text) => (/^\d+$/.test(text) ? text : null);
     if (!rest) return { tab, section: null };
-    //: An item with its own list (`#/reminders/7`, `#/notes/goals/7`): the address `ROUTE_OBJECTS` writes.
-    const own = routeItem(match[1] + "/" + rest);
+    const own = routeItem(hash.slice(2));
     if (own) return own;
-    switch (tab) {
-      case "notes":
-        if (ROUTE_NOTES_SECTIONS.includes(rest)) return { tab, section: rest };
-        return number(rest) ? { tab, section: `note:${rest}` } : null;
-      case "chat":
-        return number(rest) ? { tab, section: `conv:${rest}` } : null;
-      case "documents":
-        return number(rest) ? { tab, section: `doc:${rest}` } : null;
-      case "library": {
-        const object = /^(board|image|file|recording)\/(\d+)$/.exec(rest);
-        if (object) return { tab, section: `${object[1]}:${object[2]}` };
-        return ROUTE_LIBRARY[rest] ? { tab, section: ROUTE_LIBRARY[rest] } : null;
-      }
-      case "graph": {
-        const focus = /^(focus|topic)\/(\d+)$/.exec(rest);
-        //: `#/graph/topic/<note id>`: the graph opened on that note's topic (Chat's topic links, lane Q).
-        return focus ? { tab, section: `${focus[1]}:${focus[2]}` } : null;
-      }
-      case "settings":
-        return /^[a-z-]+$/.test(rest) ? { tab, section: rest } : null;
-      default:
-        return null;
-    }
+    //: What is left names a list's section, not one object.
+    const section = tab === "notes" ? ROUTE_NOTES_SECTIONS.includes(rest) && rest : tab === "library" ? ROUTE_LIBRARY[rest] : tab === "settings" && /^[a-z-]+$/.test(rest) && rest;
+    return section ? { tab, section } : null;
   }
 
   //: What the window title calls a view.
@@ -236,15 +215,6 @@
     return true;
   }
 
-  //: True when the entry was opened here: an overlay (`overlayGo`), or one item with its own list (`flashReminder.one`, capture-ask-more.js).
-  routeHashFor.openOne = async (entry, overlaid) => {
-    if (await overlaid) return true;
-    if (!/^(reminder|goal|bookmark|contact):\d+$/.test(entry?.section)) return false;
-    await ensureModule("captureAskMore");
-    await flashReminder.one(...entry.section.split(":"));
-    return true;
-  };
-
   //: Open a view named by an address that has no entry behind it: a pasted
   //: link, a bookmark, a hash typed by hand, a reload. A fresh visit, opened by
   //: the same code the history walk uses, replacing the address it came from.
@@ -252,8 +222,8 @@
     if (!entry) return false;
     routerReplacing = true;
     try {
-      //: An item of the Library's own (an image, a file, a recording) opens as its card does, read by the peek's lookup.
-      const item = /^(image|file|recording):(\d+)$/.exec(entry.section || "");
+      //: One item (an image, a file, a recording, a reminder, a goal, a link, a contact) opens at its own card, by the peek's door.
+      const item = /^(image|file|recording|reminder|goal|bookmark|contact):(\d+)$/.exec(entry.section || "");
       if (item) {
         await ensureModule("replyKit");
         await openCitationPeek.openAddress(`#/library/${item[1]}/${item[2]}`);
