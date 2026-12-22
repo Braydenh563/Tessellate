@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 321 | 1 | 7 | 17 | 322 |
-| all | 0 | 507 | 8 | 10 | 66 | 515 |
+| general | 0 | 320 | 1 | 7 | 17 | 321 |
+| all | 0 | 506 | 8 | 10 | 66 | 514 |
 
 ## Dispatch
 
@@ -442,7 +442,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4741** `general` open, S: The page called Import & export does not name the calendar import, which is only in the Reminders menu (low). Fix: a row that opens the same import. Evidence: no row. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4742** `general` open, S: The offer to download search by meaning stays over the bottom right corner until answered and is back at the next start (low). Fix: show it once, then keep it in Settings, Search and index. Evidence: covers about 480 by 120 px, over the last week of the month view. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4743** `general` open, S: Home shows a star picture first and Reminders last (medium). Fix: on a phone put what is due first. Evidence: "Notebook constellation" at y 412, Reminders at y 1649, two screens down. From audit2 a-gap2 2026-12-22.
-- [ ] **L-general-4745** `general` open, L: One note cannot be taken back from a backup: Restore replaces the whole notebook, so mending one spoiled note loses the week since (medium). Fix: "Look inside": open the backup to read, search it, "Bring this note back" as a copy. Evidence: src/tessellate/api/routes_backups.py has only whole restores; one button per backup, Restore; "Replaces this notebook with the one in a full backup file". From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4746** `general` open, M: A Todoist list cannot be brought in, though notes from seven other places can (low). Fix: read a CSV with a name, a date and a project into Tasks. Evidence: Markdown, Notion, Obsidian, Evernote, Apple Notes, Readwise, Kindle; none for tasks. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4749** `general` open, M: Ctrl+P opens Find anything, not printing, and the calendar, Tasks and Reminders have no Print anywhere (low). Fix: Print in the calendar's Options and the Tasks menu, on the documents' print page. Evidence: the finder opens, the browser's print is not called; no print call in the timeline or reminders files. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4750** `general` open, S: Ctrl+Shift+L does two things at once: it locks the sticky and turns the whole app dark (high). Fix: the board takes the key when it is in front, or the theme gets another. Evidence: frontend/js/whiteboard-commands.js:322 and frontend/js/settings-wiring.js:940 own the same key; whiteboard-menus-keys.js:91 does not stop the event; "Locked it." and `data-theme` light to dark in one press, every time. From audit2 a-gap2 2026-12-22.

@@ -92,6 +92,7 @@ MORE_TOPICS: list[dict] = [
         "keywords": (
             "import markdown", "import a folder", "import a pdf", "import word",
             "import as a document", "slide deck", "merge duplicates", "tidy up duplicates", "full backup", "mmenc", "seal a backup",
+            "look inside a backup", "one note back", "note back from a backup", "bring a note back", "old version from a backup",
             "export csv", "export json", "exports folder", "zip", "import a zip", "import my export",
         ),
         "body": (
@@ -108,6 +109,9 @@ MORE_TOPICS: list[dict] = [
             "- Tidy up duplicates finds notes that say much the same thing, no AI needed; merging keeps every tag, bins the rest.\n"
             "## Backups\n- Backups: Back up now, and how many to keep; one is also taken each day the app starts.\n"
             "- Restore first compares the backup's notes and documents, and snapshots, so it can be undone.\n"
+            "## One note from a backup\n- Choose Look inside in a backup's menu: search it, open the note, then Bring this note back.\n"
+            "- It comes back as a new note; the one you have stays, and Undo takes the copy out.\n"
+            "## The list of backups\n"
             "- A line above the List gives the schedule, last run, whether it worked and when the next is due.\n"
             "- The Dashboard's Backups card (add it from Customise, Widgets) shows both, with Backup settings.\n"
             "- In the desktop app, Also copy each backup to sends a second copy to a folder you choose.\n"

@@ -398,8 +398,13 @@
             }
           },
         },
+        onOtherDevice() ? null : {
+          label: "Look inside",
+          title: "Read this backup’s notes and bring one back",
+          run: () => lookInsideBackup(item.name, name.textContent),
+        },
         {
-          label: "ph:trash",
+          label: "ph:trash Delete",
           title: "Delete this backup",
           danger: true,
           run: async () => {

@@ -167,6 +167,7 @@ UTILITIES = {
     "desktop shortcut": ("settings-controls.js", 'apiJson("/system/desktop-shortcut"', "Settings, About, Maintenance, Make a desktop shortcut", "maintenance"),
     "start with this computer": ("reminder-notify.js", 'apiJson("/system/start-with-computer"', "Settings, About, Maintenance, Start with this computer", "maintenance"),
     "join two contacts": ("contact-join.js", "async function joinContact(page)", "Library, Contacts, a contact's menu, Join with another contact", "contacts"),
+    "look inside a backup": ("backup-notes.js", "async function lookInsideBackup(name, when)", "Settings, Import & export, Backups, a backup's menu, Look inside", "import-export"),
     "uninstall steps": ("settings-controls.js", "function openUninstallSteps()", "Settings, About, Maintenance, Uninstall", "maintenance"),
     "private chat": ("chat-private.js", "function chatPrivateToggle()", "Chat, the gear under the message box, Private chat", "chat-private"),
     "insert template": ("palette-utility.js", "label: `ph:note-blank Insert template: ${template.name}`,", "the palette's insert template", "insert-template"),

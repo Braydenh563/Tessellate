@@ -608,7 +608,7 @@ HELP_TOPICS: list[dict] = [
             "Everything lives in a data folder you control: the notebook database, uploads, and daily local backups.\n"
             "## Save copies\n- In Settings, Import & export, Export your data saves notes as Markdown, JSON or CSV.\n"
             "- Export full backup saves everything in one file, sealed with a password if you like.\n"
-            "- Under Backups, Back up now copies at once, Restore puts one back.\n"
+            "- Under Backups, Back up now copies at once, Restore puts one back, Look inside takes one note from it.\n"
             "- Restore from a file reads a full backup.\n"
             "- Export notebook folder saves each note as markdown with attachments and a .json of every field.\n"
             "- It also saves documents and boards; From a Tessellate folder reads it back.\n"

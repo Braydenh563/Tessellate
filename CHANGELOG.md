@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Backups: Look inside, in a backup's menu, opens it to search and read, with what differs from now first. Bring this note back adds that one note as a new note, with Undo; nothing you have is replaced.
+- The desktop app's Print and Save as PDF no longer say "not found" on a fresh start.
 - Contacts: a name that is here already is said as you type it, with Open and Keep both. Join with another contact, in a contact's menu, makes two of one person into one: details, fields, log and other names, with Undo and Redo.
 - What's new, in Settings, About, opens from Ctrl+K and from the Guide ("what is new in this version?"), starts at the newest change, and is offered once after an update, in the installed app too.
 - Typing: a mistyped line is read as a whole, so the words around a slip settle it ("ho may notes", "last weak", "thewifi", "btu why"); names, your notes' own words, code and real words that fit are left alone.

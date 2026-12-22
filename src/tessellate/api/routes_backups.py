@@ -15,7 +15,7 @@ import threading
 from collections.abc import Iterator
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -23,7 +23,8 @@ from sqlalchemy.orm import Session
 from tessellate.api import routes_auth, routes_debug
 from tessellate.core import backup, backup_bundle, backup_records, backup_tidy, deps, diskspace, extras, jobruns, jobs, selfcheck, stream_steps, sync_state
 from tessellate.core.deps import get_session
-from tessellate.entry import manager
+from tessellate.entry import backup_notes, capture, manager, private_space
+from tessellate.api.schemas import EntryCreate
 from tessellate.api.this_computer import is_another_device, this_computer_only, without_folders
 
 router = APIRouter(tags=["settings"])
@@ -130,6 +131,61 @@ def backup_summary(name: str) -> dict:
     if path is None or not path.is_file():
         raise HTTPException(status_code=404, detail="That backup was not found.")
     return {"backup": backup.notebook_counts(path), "live": backup.notebook_counts(Path(config.db_path))}
+
+
+def _backup_file(name: str) -> Path:
+    path = backup.backup_path(name, deps.get_config().data_dir)
+    if path is None or not path.is_file():
+        raise HTTPException(status_code=404, detail="That backup was not found.")
+    return path
+
+
+@router.get("/backups/notes", dependencies=[Depends(this_computer_only)])
+def look_inside(name: str, q: str = Query(default="", max_length=200), session: Session = Depends(get_session)) -> dict:
+    """The notes in a backup, searched, with how each stands beside the notebook now."""
+    try:
+        return backup_notes.look(session, _backup_file(name), q)
+    except backup_notes.Unreadable as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+def _note_in_backup(session: Session, name: str, note_id: int) -> backup_notes.Kept:
+    try:
+        note = backup_notes.one(session, _backup_file(name), note_id)
+    except backup_notes.Unreadable as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if note is None:
+        raise HTTPException(status_code=404, detail="That note could not be found in this backup.")
+    return note
+
+
+@router.get("/backups/note", dependencies=[Depends(this_computer_only)])
+def read_note_in_backup(name: str, id: int, session: Session = Depends(get_session)) -> dict:  # noqa: A002
+    note = _note_in_backup(session, name, id)
+    return {"id": note.id, "content": note.content, "category": note.category, "tags": note.tags, "state": note.state, "updated_at": note.updated_at}
+
+
+class BringBack(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    id: int
+
+
+@router.post("/backups/note/bring-back", status_code=201, dependencies=[Depends(this_computer_only)])
+def bring_note_back(body: BringBack, session: Session = Depends(get_session)) -> dict:
+    """One note of a backup as a new note, whatever is here now left as it is. Undo is the bin,
+    as for any note just made."""
+    note = _note_in_backup(session, body.name, body.id)
+    asked = EntryCreate(
+        content=backup_notes.copy_text(note), category=note.category or manager.UNCATEGORISED, tags=note.tags,
+        private=True if note.is_private else None, from_note_id=note.here,
+    )
+    try:
+        made = capture.create(session, asked)
+    except private_space.NeedsKey as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    backup_notes.keep_day(session, made.entry, note)
+    capture.start_background(made)
+    return {"id": made.entry.id}
 
 
 @router.get("/backups")
