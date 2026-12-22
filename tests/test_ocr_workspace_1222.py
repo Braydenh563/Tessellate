@@ -93,10 +93,10 @@ def test_a_failed_save_waits_for_the_server_and_says_so() -> None:
 def test_a_saved_readings_link_leads_back_to_where_it_was_read() -> None:
     """The link in a saved note opened the gallery and pointed at nothing (a PDF), or a bare picture in another tab."""
     peek = _js("citation-peek.js")
-    body = peek[peek.index("async function openUpload(") :][:900]
+    body = peek[peek.index("async function openUpload(") :][:1000]
     assert 'await ensureModule("library")' in body, "isImageUrl and mediaHasBeenRead are the library bundle's"
-    assert "openOcrWorkspace(row, [])" in body
-    assert 'word === "image" ? () => openUpload(id)' in peek
+    assert "openOcrWorkspace(row, [], page ? page[1] - 1 : undefined)" in body, "a saved page's link opens that page"
+    assert 'word === "image" ? () => openUpload(id, label)' in peek
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")

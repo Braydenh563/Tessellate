@@ -412,8 +412,10 @@
     const picture = !pdf ? (image.url || image._src || "").split("?")[0]
       : image._isAttachment ? `/files/${image.id}/pdf-page/${at}` : `/media/pdf-page/${encodeURIComponent((image.url || "").split("/").pop())}/${at}`;
     const address = image.id ? routeHashFor(image._isAttachment ? "file" : "image", image.id) : "";
-    const title = pdf && single ? `Text from ${name}, page ${at + 1}` : `Text from ${name}`;
-    const label = name.replace(/[[\]]/g, "");
+    const where = pdf && single ? `${name}, page ${at + 1}` : name;
+    const title = `Text from ${where}`;
+    //: The page is in the link's words: they are what `openUpload` opens it at.
+    const label = where.replace(/[[\]]/g, "");
     const parts = [];
     if (address) parts.push(`From [${label}](${address})`);
     if (single && picture && !ocrIsTextFile(image)) parts.push(`![${label}](${picture})`);

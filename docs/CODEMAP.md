@@ -3296,14 +3296,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `closeCitationPeek` | frontend/js/citation-peek.js:165 |
 | `evidenceBlock` | frontend/js/citation-peek.js:263 |
 | `evidenceSignals` | frontend/js/citation-peek.js:241 |
-| `kindLibraryItem` | frontend/js/citation-peek.js:287 |
-| `kindPeekFields` | frontend/js/citation-peek.js:343 |
-| `kindPeekSource` | frontend/js/citation-peek.js:323 |
-| `linkPeek` | frontend/js/citation-peek.js:349 |
-| `linkPeekOpen` | frontend/js/citation-peek.js:398 |
-| `mapWords` | frontend/js/citation-peek.js:314 |
+| `kindLibraryItem` | frontend/js/citation-peek.js:290 |
+| `kindPeekFields` | frontend/js/citation-peek.js:347 |
+| `kindPeekSource` | frontend/js/citation-peek.js:327 |
+| `linkPeek` | frontend/js/citation-peek.js:353 |
+| `linkPeekOpen` | frontend/js/citation-peek.js:403 |
+| `mapWords` | frontend/js/citation-peek.js:318 |
 | `openCitationPeek` | frontend/js/citation-peek.js:67 |
-| `openUpload` | frontend/js/citation-peek.js:301 |
+| `openUpload` | frontend/js/citation-peek.js:304 |
 | `scheduleCitationPeekClose` | frontend/js/citation-peek.js:13 |
 
 ### frontend/js/clip.js (13)
@@ -7850,14 +7850,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `binWithUndo` | frontend/js/library-ocr-actions.js:332 |
-| `cancelEdit` | frontend/js/library-ocr-actions.js:501 |
+| `cancelEdit` | frontend/js/library-ocr-actions.js:503 |
 | `foldedRows` | frontend/js/library-ocr-actions.js:112 |
 | `isShowing` | frontend/js/library-ocr-actions.js:10 |
-| `keep` | frontend/js/library-ocr-actions.js:424 |
+| `keep` | frontend/js/library-ocr-actions.js:426 |
 | `keepable` | frontend/js/library-ocr-actions.js:405 |
-| `keptAs` | frontend/js/library-ocr-actions.js:445 |
+| `keptAs` | frontend/js/library-ocr-actions.js:447 |
 | `nameOf` | frontend/js/library-ocr-actions.js:12 |
-| `ocrAppendToNote` | frontend/js/library-ocr-actions.js:485 |
+| `ocrAppendToNote` | frontend/js/library-ocr-actions.js:487 |
 | `ocrArrangeActions` | frontend/js/library-ocr-actions.js:21 |
 | `ocrAskChat` | frontend/js/library-ocr-actions.js:376 |
 | `ocrCleanUp` | frontend/js/library-ocr-actions.js:362 |
@@ -7867,13 +7867,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ocrReadImage` | frontend/js/library-ocr-actions.js:220 |
 | `ocrReadPage` | frontend/js/library-ocr-actions.js:265 |
 | `ocrReadRange` | frontend/js/library-ocr-actions.js:272 |
-| `ocrSaveDocument` | frontend/js/library-ocr-actions.js:474 |
-| `ocrSaveNote` | frontend/js/library-ocr-actions.js:466 |
+| `ocrSaveDocument` | frontend/js/library-ocr-actions.js:476 |
+| `ocrSaveNote` | frontend/js/library-ocr-actions.js:468 |
 | `ocrSplitCaret` | frontend/js/library-ocr-actions.js:56 |
 | `ocrStageRead` | frontend/js/library-ocr-actions.js:43 |
-| `ocrSyncKept` | frontend/js/library-ocr-actions.js:455 |
+| `ocrSyncKept` | frontend/js/library-ocr-actions.js:457 |
 | `ocrSyncToolsMenu` | frontend/js/library-ocr-actions.js:144 |
-| `ocrWireActions` | frontend/js/library-ocr-actions.js:515 |
+| `ocrWireActions` | frontend/js/library-ocr-actions.js:517 |
 | `pageOnStage` | frontend/js/library-ocr-actions.js:9 |
 | `pagesRead` | frontend/js/library-ocr-actions.js:390 |
 | `readFailed` | frontend/js/library-ocr-actions.js:172 |
@@ -7881,7 +7881,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `readingRows` | frontend/js/library-ocr-actions.js:83 |
 | `runRead` | frontend/js/library-ocr-actions.js:193 |
 | `said` | frontend/js/library-ocr-actions.js:178 |
-| `saveEdit` | frontend/js/library-ocr-actions.js:489 |
+| `saveEdit` | frontend/js/library-ocr-actions.js:491 |
 | `syncSaveMenu` | frontend/js/library-ocr-actions.js:71 |
 
 ### frontend/js/library-ocr-correct.js (24)

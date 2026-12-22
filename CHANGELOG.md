@@ -13,7 +13,7 @@ below). Versioning is `0.x` while the app stabilises.
 - OCR workspace: outlines and underlines stand out on the paper in a dark theme too, Find keeps the text in view when nothing matches, a saved reading says "Saved as a note" and opens it, and a PDF opens at the page you left.
 - OCR workspace, keyboard and touch: Escape clears a search before it closes anything, Enter on an outline goes to its text, and tapping the end of a line no longer copies it.
 - Reading with Tesseract keeps the line breaks of a list or a whiteboard; lines that were each a paragraph ran together into one.
-- The link "From" a file in a note saved from a reading opens that file beside its text; it opened the gallery and pointed at nothing.
+- The link "From" a file in a note saved from a reading opens that file beside its text, at the page it was saved from; it opened the gallery and pointed at nothing.
 - Picture viewer: a picture attached to a note shows its details; the panel held only its size.
 - Library, Files: a tile's Text button no longer lies over the tile beside it, and where a picture is used is one short count.
 - Activity: after a reload the newest kept agent runs that fit are listed; with more than twelve the list stopped part way and could drop a run of this page.
