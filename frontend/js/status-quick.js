@@ -46,7 +46,7 @@ async function loadMostUsed() {
     const text = document.createElement("span");
     //: The note's title line in plain words (a1#12: checklist markup showed); a picture's markdown is not words, and
     //: a private note is named nowhere but its own row (L-general-464).
-    const name = entry.is_private ? "Private note" : noteNamePlain(stripFrontmatter(entry.content).replace(/!\[[^\]\n]{0,99}\]\([^)\n]{0,999}\)/g, ""), 25) || "Picture";
+    const name = entry.is_private ? "Private note" : noteNamePlain(previewBlocks(stripFrontmatter(entry.content)).replace(/!\[[^\]\n]{0,99}\]\([^)\n]{0,999}\)/g, ""), 25) || "Picture";
     text.textContent = name;
     li.title = entry.is_private ? name : entry.content;
     const count = document.createElement("span");

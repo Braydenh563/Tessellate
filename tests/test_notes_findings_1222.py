@@ -243,8 +243,13 @@ def test_most_used_shows_no_checkbox_or_table_marks(content, wanted):
 {_DOM}const stripFrontmatter = (t) => t;
 {_function("shell-reminders.js", "previewBlocks")}
 const apiJson = async () => [{{ id: 1, content: {json.dumps(content)}, access_count: 4 }}];
+{_function("chat-attach.js", "noteNamePlain")}
+{_function("chat-attach.js", "flattenNoteMarkdown")}
+const notePreviewText = (t) => t, clipText = (t) => t;
 {_function("status-quick.js", "loadMostUsed")}
-loadMostUsed().then(() => process.stdout.write(JSON.stringify(said)));
+const list = made();
+document.getElementById = () => list;
+loadMostUsed().then(() => process.stdout.write(JSON.stringify(list.children.map((li) => li.children[0].textContent))));
 """)
     assert got == [wanted]
 

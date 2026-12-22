@@ -9189,7 +9189,7 @@ def test_connection_tallies_are_quiet_outline_chips_with_singular_words_and_coll
     assert "#entry-list.is-rows li:not(.row-expanded) .entry-more" in css, "the id rule that shows Show more must lose in a row"
     assert ".entry-list.is-rows li:not(.row-expanded) .entry-md-block" in css
     assert "inline-size: var(--control-h-dense)" in css and "object-fit: cover" in css
-    assert "function noteRowGlance" in (ROOT / "frontend" / "js" / "note-cards.js").read_text(encoding="utf-8")
+    assert "function noteRowGlance" in (ROOT / "frontend" / "js" / "notes-list-late.js").read_text(encoding="utf-8")
 
 
 def test_a_jump_tab_whose_target_is_not_drawn_is_hidden() -> None:

@@ -212,3 +212,41 @@ ensureMapChipsFor.landed = (generation) => {
   const named = (link) => resolveWikiTarget(link.dataset.wiki)?.kind === "board";
   if ([...$("entry-list").querySelectorAll(".wiki-link")].some(named)) renderEntriesWhenShown();
 };
+
+//: **What a Notes row shows in place of a picture, a table and a code block, in one place** (the owner, 2026-12-13: a
+//: sketch and a PDF showed none, and it sat before the text on one row and after the title on another). With `li` and
+//: `entry` (the card, after every fill, which empties the text): the first picture in the text, else the first picture
+//: attachment (a sketch is one), else a glyph tile for the first file, always first in the row's text cell: the title
+//: when there is one, the text otherwise. Without them, called by `renderNoteText` for a card's own text: a block gets a
+//: one-line brief ("Table, 3 columns") before it, drawn only by the row (`.entry-md-brief`, 01-forms-settings.css).
+function noteRowGlance(content, li, entry) {
+  if (li) {
+    li.querySelector(".entry-row-thumb")?.remove();
+    const inline = content.querySelector(".thumb-wrap > img, img.entry-inline-image");
+    const files = entry.attachments || [];
+    const file = files.find((a) => a.is_image) || files[0];
+    let thumb;
+    if (inline || file?.is_image) {
+      thumb = Object.assign(document.createElement("img"), { alt: "", loading: "lazy", className: "entry-row-thumb" });
+      if (inline) thumb.src = inline.currentSrc || inline.src;
+      else attachmentObjectUrl(file).then((src) => (thumb.src = src), () => thumb.remove());
+    } else if (file) {
+      thumb = Object.assign(document.createElement("span"), { className: "entry-row-thumb is-file" });
+      thumb.setAttribute("aria-hidden", "true");
+      thumb.append(Object.assign(document.createElement("i"), { className: `ph ${attachmentIconClass(`/files/${file.id}`, file.filename)}` }));
+    } else return;
+    (li.querySelector(":scope > .entry-title") || content).prepend(thumb);
+    return;
+  }
+  if (!content.classList.contains("entry-content")) return;
+  for (const block of content.querySelectorAll(":scope > .entry-md-block")) {
+    const table = block.querySelector("table");
+    const brief = document.createElement("span");
+    brief.className = "entry-md-brief";
+    const glyph = Object.assign(document.createElement("i"), { className: `ph ph-${table ? "table" : "code"}` });
+    glyph.setAttribute("aria-hidden", "true");
+    const lines = (block.querySelector("pre")?.textContent || "").replace(/\n$/, "").split("\n").length;
+    brief.append(glyph, table ? ` Table, ${nounCount(table.rows[0]?.cells.length || 0, "column")}` : ` Code, ${nounCount(lines, "line")}`);
+    block.before(brief);
+  }
+}

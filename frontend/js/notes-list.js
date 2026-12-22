@@ -390,7 +390,7 @@ function parseNoteQuery(raw) {
   });
   // Pull quoted phrases out first so their spaces don't become word breaks.
   const remainder = named.replace(/"([^"]+)"/g, (_, phrase) => {
-    query.phrases.push(foldText(phrase.toLowerCase().trim()));
+    query.phrases.push(phrase.toLowerCase().trim());
     return " ";
   });
   for (const token of remainder.split(/\s+/)) {
@@ -416,8 +416,8 @@ function parseNoteQuery(raw) {
     else if (lower.startsWith("is:")) query.flags.push(lower.slice(3));
     else if (tagCountMatch) {
       query.tagCount = { op: tagCountMatch[1] || "=", n: Number(tagCountMatch[2]) };
-    } else if (lower.startsWith("-") && lower.length > 1) query.exclude.push(foldText(lower.slice(1)));
-    else query.words.push(foldText(lower));
+    } else if (lower.startsWith("-") && lower.length > 1) query.exclude.push(lower.slice(1));
+    else query.words.push(lower);
   }
   return query;
 }
@@ -1638,47 +1638,20 @@ function highlightInto(element, text, terms) {
     element.textContent = text;
     return;
   }
-  //: Matched as the filter matches (`foldText`): each folded character remembers where it starts and ends in `text`.
-  let folded = "";
-  const from = [];
-  const to = [];
-  for (let at = 0, ch; at < text.length; at += ch.length) {
-    ch = String.fromCodePoint(text.codePointAt(at));
-    const comma = ch === "," && /^\d,\d{3}(?!\d)/.test(text.slice(Math.max(0, at - 1), at + 5));
-    const piece = comma ? "" : foldText(ch);
-    for (let k = 0; k < piece.length; k++) {
-      from.push(at);
-      to.push(at + ch.length);
-    }
-    folded += piece;
-    //: A combining accent folds to nothing and stays with the letter before it.
-    if (!piece && !comma && to.length) to[to.length - 1] = at + ch.length;
-  }
-  // One pass, longest terms first so "bread rolls" wins over "bread".
+  //: Matched as the filter matches (`foldText`), on the text with its accents apart: a letter takes the accents after
+  //: it, two digits the comma between them. Longest term first, so "bread rolls" wins over "bread".
+  const marks = "[\\u0300-\\u036f]*";
+  const loose = (term) => [...term.normalize("NFD")].map((ch) => ch.replace(/[\\^$.*+?()[\]{}|/]/, "\\$&") + marks).join("").replace(/(\d\[[^\]]*\]\*)(?=\d)/g, "$1,?");
   const ordered = terms.map(foldText).filter(Boolean).sort((a, b) => b.length - a.length);
-  let cursor = 0;
-  let seen = 0;
-  while (seen < folded.length) {
-    let bestAt = -1;
-    let bestTerm = "";
-    for (const term of ordered) {
-      const at = folded.indexOf(term, seen);
-      if (at !== -1 && (bestAt === -1 || at < bestAt)) {
-        bestAt = at;
-        bestTerm = term;
-      }
-    }
-    if (bestAt === -1) break;
-    seen = bestAt + bestTerm.length;
-    const start = from[bestAt];
-    const end = to[seen - 1];
-    if (start > cursor) element.appendChild(document.createTextNode(text.slice(cursor, start)));
-    const mark = document.createElement("mark");
-    mark.textContent = text.slice(Math.max(start, cursor), end);
-    element.appendChild(mark);
-    cursor = end;
-  }
-  if (cursor < text.length) element.appendChild(document.createTextNode(text.slice(cursor)));
+  if (!ordered.length) return void (element.textContent = text);
+  //: Not the first half of a letter written apart (が, 한): the filter does not match those either.
+  const parts = text.normalize("NFD").split(new RegExp(`((?:${ordered.map(loose).join("|")})(?![\\p{M}\\u1160-\\u11ff]))`, "giu"));
+  parts.forEach((part, i) => {
+    if (!part) return;
+    const piece = i % 2 ? document.createElement("mark") : document.createTextNode("");
+    piece.textContent = part.normalize("NFC");
+    element.appendChild(piece);
+  });
 }
 
 // Sort comparator for the chosen mode (Wave J). Pinned always floats to
