@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 - Desktop companion: a fall meets the ground with the part that hits first, stays on it, and settles or gets up in one move the short way round; it hung up to 34 px over the ground for a second and could turn right over. Clicked in mid-fall it no longer stays in the air.
+- Companion in the app: thrown or dropped, it lands on the part that hits first, lies on the ground rather than in it, and gets up in one move the short way. It could sink 100 px under its line and turn right over on the floor; the forward roll after a hard landing is gone.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.

@@ -621,8 +621,10 @@
         { translate: `${Math.round(dx * 0.12)}px -14px`, offset: 0.72, easing: NMB_CURVE.apex },
         { translate: "0px 0px" },
       ], { duration });
+      //: The roll is about its middle: about its feet, the body went a whole height under its line (L-general-3301).
+      const transformOrigin = "50% 50%";
       nmb.hopAnim = char?.animate([
-        { rotate: `${-way * 360}deg`, easing: NMB_CURVE.swing }, { rotate: `${-way * 20}deg`, offset: 0.5 },
+        { rotate: `${-way * 360}deg`, transformOrigin, easing: NMB_CURVE.swing }, { rotate: `${-way * 20}deg`, transformOrigin, offset: 0.5 },
         { rotate: `${way * 6}deg`, offset: 0.85 }, { rotate: "0deg" },
       ], { duration, easing: NMB_CURVE.out }) || null;
       nameMarkBuddyLimbs(buddy, "leap", duration, 0, way);

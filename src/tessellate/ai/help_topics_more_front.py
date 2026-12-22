@@ -220,7 +220,7 @@ FRONT_TOPICS: list[dict] = [
             "can leave the top of the window and fall back in. A panel only "
             "catches it when it comes down slowly, and it may land, slide off "
             "or tumble and get up. It lands by how it was turned: on its feet, or flat on its back or belly, "
-            "skidding a little, lying a moment and getting up to shake it off. On its feet it comes down soft after a short fall, in a stumble after a longer one and in a forward roll after a fast one. A side of the window squashes it flat for a moment as it bounces off, and holds it flat while it slides. A long drop makes it flail. Carry the panel it stands on, or scroll a list under it, fast and it is shaken off with a flail, then looks worried or miffed for a few seconds (not with Motion off). Once down it settles in its own way: sitting with its "
+            "skidding a little, lying a moment and getting up to shake it off. On its feet it comes down soft after a short fall and in a stumble after a longer one. A side of the window squashes it flat for a moment as it bounces off, and holds it flat while it slides. A long drop makes it flail. Carry the panel it stands on, or scroll a list under it, fast and it is shaken off with a flail, then looks worried or miffed for a few seconds (not with Motion off). Once down it settles in its own way: sitting with its "
             "legs dangling or kicking, lying down, stretching, or swinging "
             "from the bar. Wherever it ends, it never covers a button: come "
             "down on one and it moves only to the nearest clear place. With "
