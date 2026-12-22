@@ -18,6 +18,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings: the jump row is one line that sticks under the page's bar, scrolls sideways (arrows, wheel, swipe) and keeps the section in view centred; Expand all no longer selects the last section (owner, 2026-12-22).
 - Desktop app: Ctrl+R and F5 reload the window (owner, 2026-12-22).
 - Logs: the live badge opens a small menu that says what it means and pauses, resumes or retries (owner, 2026-12-22).
+- Chat: going into and out of a private chat is one crossfade of the chat pane (the switch, End, New chat on an empty one, and Discard), a second press mid-way wins, and reduced motion changes at once; a phone's head no longer grows 18px, and Discard no longer toasts "Still answering" about the chat it threw away.
+- Chat: a private chat looks like its own place: an emblem headed Off the record, what is not saved and what still is, End private chat, and a quiet dashed composer and marks in both themes.
 - Chat: "weekly brief" (and briefing, update, overview, rundown, report, wrap-up, catch-up, "brief me on my week") is this week's review with a model or none, and "daily brief" the day's briefing; they fell to a note search and an old note led the answer (owner, 2026-12-22).
 - Codemap regenerated.
 - Tests: the folder rename field's ring exception is listed, the new-map focus and the night sky glow branch are pinned as written.

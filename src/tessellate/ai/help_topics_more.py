@@ -619,8 +619,8 @@ MORE_TOPICS: list[dict] = [
             "A private chat is a chat that is not kept. Start one from the gear "
             "under the message box (Private chat), from the chat's ⋯ menu "
             "(Private chat), or from the command palette (Ctrl+K, Private chat). "
-            "A Private mark in the chat's head says it is on, and the empty chat "
-            "says: Private chat. Nothing here is saved or remembered. While it "
+            "A Private mark in its head says it is on and dashed edges mark the box. "
+            "Empty, it says Off the record, what is kept, and End private chat. While it "
             "is on, the chat is not saved in the chat list and does not come "
             "back after a reload, the question is not offered again under Ask "
             "again, the notes it read are not counted as used, and the AI "
@@ -629,7 +629,7 @@ MORE_TOPICS: list[dict] = [
             "new about you. It still answers from your notes, and Agent mode "
             "still works on them. New chat, opening another chat, Delete this "
             "chat or closing the page asks once to discard a private chat that "
-            "has messages; the same switch ends an empty one. Save this chat as "
+            "has messages; the switch or New chat ends an empty one. Save this chat as "
             "a document, in the chat's ⋯ menu, keeps a copy if you want one."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
