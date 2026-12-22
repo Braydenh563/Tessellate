@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Security: a private note's file name (often its first words) is kept out of exports, the database and the import log; replacing older backups keeps the second folder's copies unless the fresh one reached it; the board and notebook folders ask about private notes and an export with them unlocks first; a made-up X-Forwarded-For no longer buys more password tries when a domain name is saved; the one-time rewrite works on disk, not in memory, and waits when space is short.
 - Security: the text of a note made private is no longer left on freed pages of the database file (8 of 20 and 6 of 20 in two runs, now 0); a notebook from before is rewritten once, in the background, at the next launch.
 - Security: after Make private (a note, every note, or a space) the app says how many kept backups were made before it and offers a fresh one in their place; copies in your second folder go too.
 - Security: a tag only private notes have is cleared from the capture defaults and is no longer offered or listed.
