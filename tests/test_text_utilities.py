@@ -97,6 +97,7 @@ def test_the_editor_outline_is_the_servers():
     [
         ("---\nstatus: draft\ntags: [a, b]\n---\n\n# Plan\n\nSub\n---\n", [("Plan", 5), ("Sub", 7)]),
         ("---\n# a comment\ndue: 2026-12-30\n---\nTitle\n===\n", [("Title", 4)]),
+        ("---\nstatus: draft\n---", []),
         ("---\nnever closed\n\n# Plan\n", [("Plan", 3)]),
     ],
 )

@@ -190,7 +190,7 @@
     moved() {
       const from = this.from;
       this.from = null;
-      return from && from.id === currentDoc?.id && Math.abs($("doc-preview").scrollTop - from.top) > 2 ? this.line() : null;
+      return docView === "rendered" && from && from.id === currentDoc?.id && Math.abs($("doc-preview").scrollTop - from.top) > 2 ? this.line() : null;
     },
     follow(line) {
       if (docView === "rendered") this.from = { id: currentDoc?.id, top: $("doc-preview").scrollTop };

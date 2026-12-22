@@ -155,6 +155,7 @@ def test_the_run_panel_stays_under_the_apps_windows():
 def test_a_step_pressed_on_its_button_keeps_the_focus():
     """Every step disables the step buttons until the next stop, so Step over pressed with Enter worked once
     and left the focus on the page."""
+    focus = CODE[CODE.index("docDebugRender.hold = ") : CODE.index("function docDebugRender()")]
     render = _function(CODE, "docDebugRender")
     start = render.index("  const stop = DOC_DEBUG.stop;")
     body = render[start : render.index("  const line = Number(stop?.line)")]
@@ -173,6 +174,7 @@ def test_a_step_pressed_on_its_button_keeps_the_focus():
     field.focus(); DOC_DEBUG.stop = { line: 3 }; paint();
     console.log(seen.join("|"));
     """ % body
+    script = "const docDebugRender = {};\n" + focus + script
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout.strip()
     assert out == "over|page|over|page|continue|page|field"
 

@@ -49,7 +49,9 @@ def test_a_heading_asked_for_in_read_scrolls_the_page_and_is_marked():
 
 
 def test_the_last_section_is_marked_though_it_cannot_reach_the_top():
-    assert _run("read.go(12); const asked = read.line(); preview.scrollTop -= 60; return [preview.y, asked, read.line()];") == [440, 12, 8]
+    assert _run(
+        "read.go(12); const asked = read.line(); preview.scrollTop -= 60; return [preview.y, asked, read.line()];"
+    ) == [440, 12, 8]
 
 
 def test_the_trails_top_goes_to_the_top():
@@ -62,17 +64,26 @@ def test_a_block_that_is_not_drawn_is_not_the_place():
 
 
 def test_edit_opens_where_the_page_was_read_to():
-    out = _run("read.follow(null); preview.scrollTop = 400; const left = read.moved(); docView = 'live'; read.follow(left); return [left, moves];")
+    out = _run(
+        "read.follow(null); preview.scrollTop = 400; const left = read.moved(); docView = 'live'; read.follow(left); return [left, moves];"
+    )
     assert out == [8, [9]]
 
 
 def test_edit_stays_where_it_was_left_when_the_page_was_not_scrolled():
-    out = _run("read.follow(null); const left = read.moved(); docView = 'live'; read.follow(left); return [left, moves];")
+    out = _run(
+        "read.follow(null); const left = read.moved(); docView = 'live'; read.follow(left); return [left, moves];"
+    )
     assert out == [None, []]
 
 
 def test_another_document_takes_no_place_from_the_last_one():
-    assert _run("read.follow(null); preview.scrollTop = 400; currentDoc = { id: 2 }; return read.moved();") is None
+    assert (
+        _run(
+            "read.follow(null); preview.scrollTop = 400; currentDoc = { id: 2 }; return read.moved();"
+        )
+        is None
+    )
 
 
 def test_every_jump_and_the_mark_ask_read_view():
@@ -81,6 +92,8 @@ def test_every_jump_and_the_mark_ask_read_view():
     where = text[text.index("function docWhereLine(") :][:200]
     assert 'if (docView === "rendered") return renderDocCrumbs.read.go(lineIndex);' in jump
     assert 'if (docView === "rendered") return renderDocCrumbs.read.line();' in where
-    assert 'if (docView === "rendered") scheduleDocOutlineSpy();' in text, "scrolling the page moves the mark"
+    assert 'if (docView === "rendered") scheduleDocOutlineSpy();' in text, (
+        "scrolling the page moves the mark"
+    )
     picker = text[text.index("function docGoToHeading(") :][:1600]
     assert "setDocView(" not in picker, "Go to a heading keeps the view it was asked from"

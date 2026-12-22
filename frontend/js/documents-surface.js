@@ -527,7 +527,7 @@
   // DOC-SURFACE-END
 
   function setDocView(mode, { persist = true } = {}) {
-    const left = docView === "rendered" ? renderDocCrumbs.read.moved() : null; //: where Read was scrolled to
+    const left = renderDocCrumbs.read.moved(); //: where Read was scrolled to
     const type = docFileType();
     if (type.ext === "mmd" && (mode === "canvas" || mode === "blocks")) [docViewState.layout, mode] = [mode, "rendered"];
     // A code file has no rendered form, so it can only be one of the two views
