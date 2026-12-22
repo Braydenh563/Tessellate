@@ -372,8 +372,8 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
   # longer than one, and was cut at 8pt.
   $tip.Font        = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]9)
   $tip.TextAlign   = [System.Drawing.ContentAlignment]::TopCenter
-  $tip.Location    = New-Object System.Drawing.Point(40, 376)
-  $tip.Size        = New-Object System.Drawing.Size(440, 30)
+  $tip.Location    = New-Object System.Drawing.Point(40, 378)
+  $tip.Size        = New-Object System.Drawing.Size(440, 28)
   $tip.Text        = $tips[0]
 
   # Quiet links, hidden at rest.
@@ -416,7 +416,7 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
   $hint.ForeColor   = $warn
   $hint.Font        = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]9)
   $hint.TextAlign   = $centre
-  $hint.Location    = New-Object System.Drawing.Point(40, 357)
+  $hint.Location    = New-Object System.Drawing.Point(40, 360)
   $hint.Size        = New-Object System.Drawing.Size(440, 18)
 
   # The steps' panel: a fixed box under the bar, MAX_ROWS rows tall, so a
