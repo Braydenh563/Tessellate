@@ -77,11 +77,13 @@ def test_a_project_is_renamed_on_its_heading(client) -> None:  # noqa: ANN001
 
 
 def test_the_bell_names_the_task_that_was_ticked() -> None:
+    """Source text: the toast and bell words are built in the browser."""
     js = app_js_text()
     assert '"Ticked a task"' not in js and '"Unticked a task"' not in js
 
 
 def test_the_notes_strip_says_there_is_more_behind_its_edge() -> None:
+    """Source text: the fade and arrows are drawn by the browser from this class."""
     html = (ROOT / "frontend/surfaces/notes.html").read_text()
     assert 'class="notes-subtabs tabs-line edge-fade scroll-row"' in html
 
@@ -109,6 +111,7 @@ def test_a_day_in_a_goals_words_is_offered_and_a_step_can_take_it(client) -> Non
 
 
 def test_a_priority_mark_is_not_read_back(client) -> None:  # noqa: ANN001
+    """Source text: the preview strip runs in the browser; the chat half is behaviour."""
     _note(client, "# Chores\n\n- [ ] Mow lawn !high tomorrow")
     said = client.post("/chat", json={"question": "What do I need to do tomorrow?"}).json()["ai_response"]
     assert "Mow lawn" in said and "!high" not in said
@@ -118,6 +121,7 @@ def test_a_priority_mark_is_not_read_back(client) -> None:  # noqa: ANN001
 
 
 def test_undo_of_a_new_reminder_bins_it() -> None:
+    """Source text: the Undo stack lives in the browser."""
     #: `restored` says which way the act went: making one is true, or Undo restores what was never binned.
     calls = re.findall(r'pushBinPairUndo\("Set a reminder"[^\n]*?restore`, (true|false)', app_js_text())
     assert len(calls) >= 3 and set(calls) == {"true"}
