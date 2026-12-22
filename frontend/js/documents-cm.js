@@ -38,12 +38,21 @@
     const clean = String(url || "").trim();
     if (!clean || clean.startsWith("//")) return null;
     if (clean.startsWith("/")) return clean;
+    //: A picture waiting for its note is drawn from this tab's own bytes (`mediaSrc`), or stays words until they are back.
+    if (clean.startsWith("staged:")) return stagedImageByUrl(clean) ? clean : null;
     try {
       const parsed = new URL(clean, window.location.href);
       return parsed.origin === window.location.origin ? parsed.href : null;
     } catch {
       return null;
     }
+  };
+
+  //: Every staged picture in the text as one step for the caret and one press of Backspace.
+  const stagedAtoms = (Decoration, doc) => {
+    if (!captureStagedImages.length) return Decoration.none;
+    const found = [...docStr(doc).matchAll(/!\[[^\]\n]*\]\((staged:[^)\n]+)\)/g)].filter((hit) => stagedImageByUrl(hit[1]));
+    return Decoration.set(found.map((hit) => Decoration.replace({}).range(hit.index, hit.index + hit[0].length)));
   };
 
   //: The callout kinds the rest of the app already renders (`CALLOUT_KINDS` in
@@ -140,7 +149,9 @@
           //: at the end of a note whose last line was the picture, so the
           //: line revealed as source and the picture went, which read as an
           //: image that never rendered. A widget after the source keeps it.
-          if (widgetRevealed(node.from, node.to)) {
+          //: Not for a staged one: its address means nothing to a reader and goes when the note is saved (L-general-3345),
+          //: so the picture stands for it wherever the caret is, and moves and deletes as one (`stagedAtoms`).
+          if (!src.startsWith("staged:") && widgetRevealed(node.from, node.to)) {
             ranges.push(
               Decoration.widget({ widget: new DocImageWidget(src, text.slice(2, close), true), side: 1 }).range(node.to)
             );
@@ -1418,7 +1429,8 @@
           if (update.docChanged && !update.focusChanged && gutterOn === this.gutterOn && this.patch(update)) return;
           const other = update.docChanged || update.viewportChanged || update.focusChanged
             || gutterOn !== this.gutterOn
-            || syntaxTree(update.startState) !== syntaxTree(update.state);
+            || syntaxTree(update.startState) !== syntaxTree(update.state)
+            || update.transactions?.some((tr) => tr.isUserEvent("redraw")); // a staged picture's bytes came back (held-files.js)
           if (!other && !update.selectionSet) return;
           //: **A caret move rebuilds only when it flips a reveal** (INBOX 1473
           //: b). With marks per span, most moves stay inside one span or
@@ -1432,7 +1444,10 @@
       },
       {
         decorations: (plugin) => plugin.decorations,
-        provide: (plugin) => CM.state.Prec.lowest(EditorView.decorations.of((view) => view.plugin(plugin)?.cells || Decoration.none)),
+        provide: (plugin) => [
+          CM.state.Prec.lowest(EditorView.decorations.of((view) => view.plugin(plugin)?.cells || Decoration.none)),
+          EditorView.atomicRanges.of((view) => stagedAtoms(Decoration, view.state.doc)),
+        ],
         eventHandlers: {
           mousedown: docLiveMousedown,
         },

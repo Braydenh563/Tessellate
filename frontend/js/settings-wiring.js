@@ -1433,7 +1433,8 @@ function renderEntryAttachmentChips(boxId = "entry-content", hostId = "entry-att
     return;
   }
   const pattern = /!?\[([^\]]{0,200})\]\(((?:\/media\/|\/files\/|staged:)[^)\s]{1,500})\)/g;
-  const matches = [...textarea.value.matchAll(pattern)];
+  //: A staged picture whose bytes are not back yet after a reload has nothing to draw (held-files.js redraws then).
+  const matches = [...textarea.value.matchAll(pattern)].filter(([, , url]) => !url.startsWith(STAGED_URL_PREFIX) || stagedImageByUrl(url));
   const staged = textarea.id === "entry-content" ? captureStagedFiles : [];
   const sig = matches.map(([markdown, , url]) => `${markdown}\u0000${stagedImageByUrl(url) ? 1 : 0}`)
     .concat(staged.map((file) => `${file.name}\u0000${file.size}`)).join("\u0001");
@@ -1713,6 +1714,7 @@ document.addEventListener("dragleave", (e) => {
 //: image pasted into Capture and a file dropped on it both vanished. The
 //: listeners run in the capture phase, ahead of the editor's own handling.
 function fileDropBox(el) {
+  if (el?.closest?.(".capture-card")) return null; // the card stages its own (capture-stage.js); taken here they went to the Library unsaved
   if (el?.tagName === "TEXTAREA") return el;
   //: The document editor is neither a textarea nor a note surface; documents-embeds.js
   //: answers for it (`docFileDropBox`, docdog-1026).
@@ -1740,15 +1742,8 @@ document.addEventListener("drop", async (e) => {
   }
 
   if (box.id === "command-palette-input") return agentStageFiles(Array.from(e.dataTransfer.files));
-  if (box.id === "chat-input") {
-    const files = Array.from(e.dataTransfer.files);
-    const images = files.filter((f) => f.type.startsWith("image/"));
-    if (images.length) await attachImageFiles(images);
-    if (images.length < files.length) {
-      toast("Only images can be attached to a chat message right now.", "info");
-    }
-    return;
-  }
+  //: A picture or a file, as the paperclip takes them: a PDF was turned away here and taken there.
+  if (box.id === "chat-input") return attachChatFiles(e.dataTransfer.files);
 
   const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith("image/") || f.type.startsWith("application/") || f.type.startsWith("text/") || f.type.startsWith("video/") || f.type.startsWith("audio/"));
   if (!files.length) return;
@@ -1778,14 +1773,7 @@ document.addEventListener("paste", async (e) => {
 
   if (box.id === "command-palette-input") return agentStageFiles(files);
 
-  if (box.id === "chat-input") {
-    const images = files.filter((f) => f.type.startsWith("image/"));
-    if (images.length) await attachImageFiles(images);
-    if (images.length < files.length) {
-      toast("Only images can be attached to a chat message right now.", "info");
-    }
-    return;
-  }
+  if (box.id === "chat-input") return attachChatFiles(files);
 
   await handleFileUpload(box, files);
 }, true);

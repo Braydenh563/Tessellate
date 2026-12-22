@@ -183,9 +183,6 @@ EXPECTED = {
         'body.running ? busy : extra.unavailable',
         'busy',
     ],
-    'settings-wiring.js': [
-        '"Only images can be attached to a chat message right now."',
-    ],
     'quick-note.js': [
         'voiceLine("failed", "read the clipboard here", "paste into Capture instead")',
         '"There is no text on the clipboard to save."',

@@ -114,6 +114,8 @@ async function attachImageFiles(files) {
   // wrong type: the same "drop what's wrong, keep what's fine" the note
   // picker already does with unresolved wiki-links.
   const room = 4 - attachedImages.length;
+  const over = Array.from(files).slice(Math.max(0, room)).map((file) => `“${file.name}”`);
+  if (over.length) toast(`One message takes 4 pictures. Left out: ${over.join(", ")}.`, "info");
   for (const file of Array.from(files).slice(0, Math.max(0, room))) {
     // **Staged, not uploaded.** REDESIGN.md R7.2, asked for directly: "files
     // should only be staged and not permanently saved while uploaded to a

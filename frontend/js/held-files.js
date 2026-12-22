@@ -61,6 +61,9 @@
     return ring;
   }
 
+  //: To seal with: the ones in memory while they serve, so a file is written before a slow or absent server answers.
+  const sealing = () => (ring?.needed && ring[ring.use] ? ring : keys());
+
   //: One file as it is stored. Null when it has to be sealed and cannot be.
   async function pack(file, held) {
     const about = { name: file.name, type: file.type, at: file.lastModified };
@@ -125,7 +128,7 @@
     if (!held.has(key)) return; // taken out again before its turn came
     let why = "";
     try {
-      const packed = await pack(file, await keys());
+      const packed = await pack(file, await sealing());
       if (packed) {
         prefs.set(WAITING, "1");
         await run("readwrite", (store) => store.put({ id: `${slot}:${key}`, slot, key, by, order: (order += 1), when: Date.now(), ...packed }));
@@ -266,6 +269,10 @@
       box.dispatchEvent(new Event("input", { bubbles: true }));
       toast(`${gone.map((name) => `“${name}”`).join(", ")} could not be brought back, so ${gone.length === 1 ? "its line was" : "their lines were"} taken out of your draft.`);
     }
+    //: The pictures its words name can be drawn now, which takes the editor over the plain box: without it they read as addresses.
+    const surface = noteSurfaceIfAny(box);
+    if (surface) surface.view.dispatch({ userEvent: "redraw" });
+    else if (captureStagedImages.length) mountNoteSurfaceNow(box).catch(() => {});
     $("entry-attachment-chips").chipsSig = null;
     renderCaptureFiles();
   }
@@ -318,7 +325,7 @@
   //: The outbox's files go through the same seal (quick-note-files.js `put`): `{images: [{key, file}], files}` in,
   //: `null` when they have to be sealed and cannot be.
   async function heldFilesPack({ images = [], files = [] }) {
-    const open = await keys();
+    const open = await sealing();
     const out = { images: [], files: [] };
     for (const { key, file } of images) out.images.push({ key, held: await pack(file, open) });
     for (const file of files) out.files.push({ held: await pack(file, open) });

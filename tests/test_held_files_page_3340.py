@@ -51,7 +51,7 @@ function page({ key = "open", box = "", others = [] } = {}) {
     prefs: { has: (k) => stored.has(k), get: (k, d) => stored.get(k) ?? d, set: (k, v) => stored.set(k, v), remove: (k) => stored.delete(k) },
     captureStagedImages: [], captureStagedFiles: [], attachedImages: [], attachedDocuments: [],
     isImageFile: (f) => f.type.startsWith("image/"), toast: (m) => state.said.push(m), toastAction: (m, label, run, more) => state.offered.push({ m, label, run, more }),
-    onSurface: (name, run) => run(), renderCaptureFiles() {}, renderImageAttachments() {}, renderDocumentAttachments() {},
+    onSurface: (name, run) => run(), noteSurfaceIfAny: () => null, mountNoteSurfaceNow: async () => null, renderCaptureFiles() {}, renderImageAttachments() {}, renderDocumentAttachments() {},
     apiJson: async () => { if (state.key === "gone") throw new TypeError("Failed to fetch"); if (state.key === "locked") throw Object.assign(new Error("Locked"), { status: 401 }); return answers[state.key]; },
     api: { upload: async (path, form) => { state.sent.push([path, form.get("file").name]); } },
     document: { getElementById: (id) => (id === "lock-overlay" ? { classList: { contains: () => !state.lockShown } } : id === "entry-content" ? state.box : null), addEventListener: (t, f) => { state.on[t] = f; }, dispatchEvent() {} },

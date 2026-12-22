@@ -251,6 +251,7 @@
   }, true);
 
   async function docImagePasteAsk(file) {
+    if (await ensureModule("heldFiles")) heldFilesKeep.hold(file); // through a reload while the question is up
     const said = await promptDialog("Describe this picture (optional)", "", { confirmLabel: "Add picture" });
     await docImageUpload(docSurface(), "doc-content", file, said);
   }

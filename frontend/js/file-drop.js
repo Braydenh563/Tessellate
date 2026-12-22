@@ -155,7 +155,7 @@
         //: The upload is the commit, as the Library's own button (library.js).
         form.append("direct", "true");
         try {
-          const made = await (await api.upload("/media/upload", form)).json().catch(() => null);
+          const made = await (await heldFilesKeep("uploads", file, () => api.upload("/media/upload", form))).json().catch(() => null);
           pushUploadUndo(`Added “${file.name}”`, "/media", made, () => (typeof renderLibraryImagesGallery === "function" ? renderLibraryImagesGallery() : undefined));
           added++;
           lands.add(/\.pdf$/i.test(file.name) ? "files" : "images");

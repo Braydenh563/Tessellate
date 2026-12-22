@@ -471,7 +471,7 @@
     const form = new FormData();
     form.append("file", file);
     form.append("board", "true"); // board-only until Save to Library, as a picture placed online (K18)
-    return (await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form })).url;
+    return (await heldFilesKeep("uploads", file, () => apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form }))).url;
   }
   //: The pictures an item names that are still on this tab go up first; the item then names the stored copies.
   async function sendFiles(item) {
@@ -480,7 +480,6 @@
       const stored = await store(file);
       URL.revokeObjectURL(url);
       files.delete(url);
-      heldFilesKeep.letGo?.(file);
       item.data = typeof item.data === "string" ? item.data.split(url).join(stored) : JSON.parse(JSON.stringify(item.data).split(url).join(stored));
     }
   }

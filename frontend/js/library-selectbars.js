@@ -222,7 +222,7 @@ onDomReady(() => onSurface("library", () => {
         //: decoration: a new row takes its space from it, and this upload,
         //: hand-rolled without it, once landed in "default" rather than the
         //: space being worked in. A refusal throws the server's sentence.
-        const made = await (await api.upload("/media/upload", form)).json().catch(() => null);
+        const made = await (await heldFilesKeep("uploads", file, () => api.upload("/media/upload", form))).json().catch(() => null);
         pushUploadUndo(`Uploaded “${file.name}”`, "/media", made, renderLibraryImagesGallery);
         taken.push(file);
       } catch (error) {
