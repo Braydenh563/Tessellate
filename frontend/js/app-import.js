@@ -177,6 +177,17 @@
     return watch;
   }
 
+  /** What an import did, in the line under its buttons. */
+  function importedWords(body, spec, nothing) {
+    const parts = [`Imported ${nounCount(body.imported, "note")} from ${spec.label}.`];
+    if (body.reminders?.length) parts.push(`${nounCount(body.reminders.length, "reminder")} set.`);
+    if (body.already) parts.push(`${body.already} ${body.already === 1 ? "was" : "were"} already here.`);
+    if (body.skipped?.length) parts.push(`Left out ${body.skipped.length}: ${body.skipped.slice(0, 2).join("; ")}.`);
+    if (!body.found) parts.splice(0, parts.length, nothing);
+    if (body.stopped) parts.unshift("Stopped part way.");
+    return parts.join(" ");
+  }
+
   async function importFromApp(spec) {
     const input = $(spec.input);
     const status = $("import-app-status");
@@ -234,13 +245,7 @@
       //: below shows them.
       const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}`, form);
       const body = await response.json().catch(() => ({}));
-      const parts = [`Imported ${nounCount(body.imported, "note")} from ${spec.label}.`];
-      if (body.reminders?.length) parts.push(`${nounCount(body.reminders.length, "reminder")} set.`);
-      if (body.already) parts.push(`${body.already} ${body.already === 1 ? "was" : "were"} already here.`);
-      if (body.skipped && body.skipped.length) parts.push(`Left out ${body.skipped.length}: ${body.skipped.slice(0, 2).join("; ")}.`);
-      if (!body.found) parts.splice(0, parts.length, nothing);
-      if (body.stopped) parts.unshift("Stopped part way.");
-      status.textContent = parts.join(" ");
+      status.textContent = importedWords(body, spec, nothing);
       if (body.report) status.append(" ", importReportButton(body.report));
       if (body.ids && body.ids.length && (await ensureModule("settingsData"))) undoImport(body, status);
       refreshEntries(body.ids || []).catch(() => {});

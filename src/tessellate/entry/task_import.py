@@ -150,6 +150,18 @@ class _Project:
         )
 
 
+def _todoist_columns(task: _Task, row: dict[str, str]) -> None:
+    """A Todoist row's own columns, onto its task."""
+    indent = row.get("indent", "")
+    task.depth = max(0, int(indent) - 1) if indent.isdigit() else 0
+    #: Todoist has four steps and Tasks three: its first is high, the rest have no mark.
+    task.priority = "high" if row.get("priority") == "1" else "normal"
+    task.when = row.get("date", "")
+    task.notes += _plain(row.get("description", ""))
+    if row.get("deadline"):
+        task.notes.append(f"Deadline: {row['deadline']}")
+
+
 def _todoist(rows: list[dict], project: _Project) -> None:
     for row in rows:
         kind = (row.get("type") or "").strip().lower()
@@ -163,14 +175,7 @@ def _todoist(rows: list[dict], project: _Project) -> None:
             else:
                 project.parts += _plain(words)
         elif kind == "task" and (task := _task(words)):
-            indent = (row.get("indent") or "").strip()
-            task.depth = max(0, int(indent) - 1) if indent.isdigit() else 0
-            #: Todoist has four steps and Tasks three: its first is high, the rest have no mark.
-            task.priority = "high" if (row.get("priority") or "").strip() == "1" else "normal"
-            task.when = (row.get("date") or "").strip()
-            task.notes += _plain(row.get("description") or "")
-            if (deadline := (row.get("deadline") or "").strip()):
-                task.notes.append(f"Deadline: {deadline}")
+            _todoist_columns(task, {key: value.strip() for key, value in row.items() if isinstance(value, str)})
             project.parts.append(task)
 
 

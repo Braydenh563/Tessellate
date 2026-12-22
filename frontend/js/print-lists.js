@@ -154,5 +154,8 @@
     return toPaper("Print reminders", "Reminders", pageOf("Reminders", ...parts));
   }
 
-  Object.assign(window, { printCalendar, printTasks, printReminders });
+  const PAPERS = { calendar: printCalendar, tasks: printTasks, reminders: printReminders };
+  /** `printList("calendar")`, `printList("tasks", title, projects)` or `printList("reminders")`. */
+  const printList = (kind, ...what) => PAPERS[kind](...what);
+  Object.assign(window, { printList });
 })();

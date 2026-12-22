@@ -38,12 +38,11 @@ WINDOWS_LINK = "Tessellate.lnk"
 SHORTCUT_REFUSALS = {
     "not-made": "Could not create the shortcut on your Desktop. Check that PowerShell is allowed to run.",
     "no-desktop": "There is no Desktop folder to put the shortcut in.",
-    "not-started": "Windows did not add Tessellate to its Startup folder. Check that PowerShell is allowed to run.",
 }
 
 
 class ShortcutError(OSError):
-    """A refusal keyed in `SHORTCUT_REFUSALS`."""
+    """A refusal: `SHORTCUT_REFUSALS` has its sentence, or the route that catches it (start_with.py)."""
 
 
 def is_frozen() -> bool:

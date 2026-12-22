@@ -54,3 +54,29 @@ GAPS_LATE_TOPICS.append(
     }
 )
 GAPS_LATE_META["print-lists"] = {"title": "Printing the calendar, tasks and reminders", "path": "Timeline tab, Options, Print"}
+
+#: L-general-4746: beside the note sources' own topic (import-apps).
+GAPS_LATE_TOPICS.append(
+    {
+        "id": "import-tasks",
+        "keywords": (
+            "todoist", "import from todoist", "import tasks", "import my tasks", "import a task list", "bring in a task list",
+            "ticktick", "asana", "tasks from a csv", "tasks from another app",
+        ),
+        "body": (
+            "Bring in a task list from Todoist, or any CSV with a name, a date and a project.\n"
+            "## Bring it in\n- Settings, Import & export, Import notes: press From a task list and choose the CSV or the backup zip.\n"
+            "- Or open the ⋯ menu in Notes, Tasks and choose Bring in a list.\n"
+            "- A preview lists each project with a tick. Closing it imports nothing.\n"
+            "- Undo on the toast takes the notes and their reminders out again.\n"
+            "## What you get\n- Each project becomes a note in Notes, Tasks; indented tasks become sub-tasks, sections headings.\n"
+            "- Descriptions and comments become the task's notes, and labels become tags.\n"
+            "- A date sets a reminder, repeats too; one that has passed or is not in English stays as words under the task.\n"
+            "- Todoist's priority 1 becomes high.\n- A project already here is left alone."
+        ),
+        "badge": {"label": "Import from another app", "section": "data", "target": "import-tasks"},
+    }
+)
+GAPS_LATE_META["import-tasks"] = {
+    "title": "Bring in a task list", "path": "Settings, Import & export, Import from another app", "target": "import-tasks",
+}

@@ -1,4 +1,6 @@
-"""The calendar, the tasks and the reminders on paper (L-general-4749).
+"""Source text: the menus and the help are words on the page, read here; the drawing itself runs under node.
+
+The calendar, the tasks and the reminders on paper (L-general-4749).
 
 A week to pin up or a list to take out had no way to paper: Ctrl+P opened Find anything and no menu had Print.
 `print-lists.js` draws each as headings, lists or a month's grid for the documents' own print dialog. The drawing runs here
@@ -67,23 +69,23 @@ global.$ = () => ({ value: "" });
   const out = {};
   const last = async (run) => { await run(); const s = asked.at(-1); return { s, page: await s.live() }; };
   paintTimelineCalendar.paper = () => period("month", "2026-12-01", "2026-12-31");
-  let { s, page } = await last(() => window.printCalendar());
+  let { s, page } = await last(() => window.printList("calendar"));
   const cells = page.all("td");
   out.month = { start: s.start, title: s.facts().title, heads: page.all("th").length, rows: page.all("tr").length - 1, cells: cells.length, weeks: page.all("table")[0].dataset.weeks,
     d1: cells.findIndex((c) => c.textContent.startsWith("1")), day: cells.find((c) => c.textContent.includes("Dentist")).textContent, holiday: cells.some((c) => c.textContent.includes("Christmas Day")), outside: page.textContent.includes("Outside") };
   paintTimelineCalendar.paper = () => period("week", "2026-12-21", "2026-12-27");
-  ({ s, page } = await last(() => window.printCalendar()));
+  ({ s, page } = await last(() => window.printList("calendar")));
   out.week = { start: s.start || null, days: page.all("h2").length, items: page.all("li").map((li) => li.textContent), quiet: page.all("p").length };
   paintTimelineCalendar.paper = () => period("agenda", "2026-12-01", "2026-12-31");
-  ({ page } = await last(() => window.printCalendar()));
+  ({ page } = await last(() => window.printList("calendar")));
   out.agenda = page.all("td").length;
-  ({ s, page } = await last(() => window.printTasks("Tasks", [{ title: "Garden", tasks: [{ text: "Dig", done: false, facts: ["High", "Fri"], children: [{ text: "Find the spade", done: true, facts: [], children: [] }] }] }])));
+  ({ s, page } = await last(() => window.printList("tasks", "Tasks", [{ title: "Garden", tasks: [{ text: "Dig", done: false, facts: ["High", "Fri"], children: [{ text: "Find the spade", done: true, facts: [], children: [] }] }] }])));
   const boxes = page.all("input");
   out.tasks = { heading: s.heading, h2: page.all("h2").map((h) => h.textContent), li: page.all("li").map((li) => li.textContent), boxes: boxes.map((b) => [b.type, Boolean(b.checked)]), first: page.all("li").every((li) => li.kids[0].tag === "input") };
   const before = asked.length;
-  await window.printTasks("Tasks", []);
+  await window.printList("tasks", "Tasks", []);
   out.none = { asked: asked.length - before, said };
-  ({ page } = await last(() => window.printReminders()));
+  ({ page } = await last(() => window.printList("reminders")));
   out.reminders = { h2: page.all("h2").map((h) => h.textContent), li: page.all("li").map((li) => li.textContent) };
   console.log(JSON.stringify(out));
 })();
@@ -148,7 +150,7 @@ def test_each_menu_has_print_and_its_file_loads_on_the_press():
     assert 'id="tasks-print"' in (SURFACES / "notes.html").read_text(encoding="utf-8")
     assert 'id="reminders-print"' in (SURFACES / "reminders.html").read_text(encoding="utf-8")
     entries = frontend_text("lazy-entries.js")
-    assert 'printLists: ["printCalendar", "printTasks", "printReminders"]' in entries
+    assert 'printLists: ["printList"]' in entries
     for name in ("timeline-print", "tasks-print", "reminders-print"):
         assert f'"{name}": {{' in frontend_text("reveal-targets.js")
         assert f'reveal: "{name}"' in frontend_text("app-features.js")

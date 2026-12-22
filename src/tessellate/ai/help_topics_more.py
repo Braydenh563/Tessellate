@@ -423,16 +423,15 @@ MORE_TOPICS: list[dict] = [
         "id": "import-apps",
         "keywords": (
             "import from notion", "import from readwise", "import from kindle", "my clippings", "readwise", "kindle highlights", "notion", "evernote", "enex", "apple notes", "obsidian vault", "import from another app", "move my notes from", "switch from notion", "switch from evernote",
-            "import report", "what was skipped", "memorymap folder", "stop the import", "from another app", "todoist", "import from todoist", "import tasks", "import a task list", "ticktick", "asana", "tasks from a csv",
+            "import report", "what was skipped", "memorymap folder", "stop the import", "from another app",
         ),
         "body": (
             "Import from another app (Settings, Import & export, Import notes) brings notes in from Notion, Obsidian, Evernote and more.\n"
             "## Sources\n- From Notion (its Markdown & CSV zip), From Obsidian (the vault folder), From Evernote (.enex).\n"
             "- From Apple Notes (an exporter's folder of HTML, Markdown or text files).\n"
             "- From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight.\n"
-            "- From a task list: a Todoist CSV or backup zip, or any CSV with a name, a date and a project.\n"
+            "- From a task list brings tasks in: see Bring in a task list.\n"
             "- From a Tessellate folder reads back Export notebook folder: notes, documents, boards, chats, reminders.\n- A re-import adds only new ones and keeps your edits.\n"
-            "## Tasks from another app\n- Each project becomes a note in Notes, Tasks; indented tasks become sub-tasks, sections headings.\n- Descriptions and comments become the task's notes, and labels become tags.\n- A date sets a reminder, repeats too; one that has passed or is not in English stays as words under the task.\n- Todoist's priority 1 becomes high.\n- A project already here is left alone, and Undo takes the reminders too.\n"
             "## Preview and undo\n- Choosing opens a preview: every note it found with its first words and a tick (a note already here starts unticked), Select all or none, then Import N.\n"
             "- Closing it imports nothing.\n"
             "- After the import, the toast's Undo moves exactly those notes to the recycle bin.\n"
@@ -1267,7 +1266,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "search-index", "search-wording-rerank", "search-engine-moved", "packages", "app-packages", "package-models", "spelling-packs",
     )),
     ("Privacy and your data", (
-        "privacy", "security", "private-note", "encryption", "lock", "change-password", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
+        "privacy", "security", "private-note", "encryption", "lock", "change-password", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-tasks", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
     )),
     ("Settings and support", (
         "profile", "app-language", "needle", "plan-mode", "markdown", "merge-duplicate", "general-settings", "briefing", "desktop-companion", "desktop-companion-moods", "updates", "whats-new", "maintenance", "logs", "troubleshooting", "credits",

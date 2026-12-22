@@ -467,6 +467,8 @@ def uncovered() -> dict[str, list[int]]:
 
 
 EXEMPT: dict[str, str] = {
+    "contact-join.js:check": "read: the POST only asks which contacts have this name and stores nothing (a name stays out of the address)",
+    "contact-join.js:paint": "read: the POST only asks which contacts have this name and stores nothing (a name stays out of the address)",
     "whiteboard-boards.js:createNewBoard": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
     "whiteboard-boards.js:wbCreateBlankBoard": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
     "whiteboard-export.js:wbImportOutlineFile": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",

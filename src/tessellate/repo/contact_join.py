@@ -86,11 +86,13 @@ def _entity(session: Session, contact: Contact) -> Entity | None:
 
 def _one_person(session: Session, keep: Contact, other: Contact) -> tuple[int | None, list[int]]:
     """Make the notes' person the same for both. `(the merge's undo, entities made only for it)`."""
-    made = []
+    made: list[int] = []
     if said.folded(keep.name) != said.folded(other.name):
-        for contact in (keep, other):
-            if _entity(session, contact) is None:
-                made.append(other_names._own_entity(session, contact).id)  # noqa: SLF001  # the one maker of a contact's person
+        made = [
+            other_names._own_entity(session, contact).id  # noqa: SLF001  # the one maker of a contact's person
+            for contact in (keep, other)
+            if _entity(session, contact) is None
+        ]
     ours, theirs = _entity(session, keep), _entity(session, other)
     if theirs is None or (ours is not None and ours.id == theirs.id):
         return None, made

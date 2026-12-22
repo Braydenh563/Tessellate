@@ -310,7 +310,7 @@
   function contactMenuItems(page) {
     return [
       !page.locked && { label: "ph:pencil-simple Edit", title: "Name, description, details and fields", run: () => openContactEditor(page) },
-      !page.is_private && { label: "ph:arrows-merge Join with another contact", title: "One person kept twice: bring the other one into this", run: () => joinContact(page) },
+      !page.is_private && { label: "ph:arrows-merge Join with another contact", title: "Bring the other card into this one", run: () => joinContact(page) },
       //: The entity page lists only a name a visible note carries (sweep 1004), so no page to open before one does.
       page.entity_id && page.named_in?.length > 0 && {
         label: "ph:at Open their page",
@@ -635,7 +635,7 @@
           extra.push(label);
         }
         //: A name that is here already is said while it is typed; keeping both stays one press.
-        const same = contactSameName(name, seed, async (id) => {
+        const same = joinContact.sameName(name, seed, async (id) => {
           await leave();
           if (!card.closest(".sheet-overlay:not(.sheet-leaving)")) openContact(id);
         }, (found) => {

@@ -76,6 +76,22 @@ def _live(session: Session) -> dict[int, tuple]:
     return {row.id: row for row in rows}
 
 
+def _state(now: tuple | None, text: str) -> str:
+    """How the note stands in the notebook today beside its words in the backup."""
+    if now is None:
+        return "gone"
+    if now.is_deleted:
+        return "bin"
+    return "same" if _words(now.content) == text else "changed"
+
+
+def _labels(tags: str | None) -> list[str]:
+    try:
+        return [str(tag) for tag in json.loads(_words(tags) or "[]")]
+    except ValueError:
+        return []
+
+
 def _kept(row: tuple, live: dict[int, tuple]) -> Kept | None:
     """The row as a `Kept`, or None when its words are not for this session."""
     number, content, tags, private, created, updated, category = row
@@ -87,18 +103,8 @@ def _kept(row: tuple, live: dict[int, tuple]) -> Kept | None:
     text = _words(content)
     if text is None or (private and vault.key() is None):
         return None
-    if now is None:
-        state = "gone"
-    elif now.is_deleted:
-        state = "bin"
-    else:
-        state = "same" if _words(now.content) == text else "changed"
-    try:
-        labels = [str(tag) for tag in json.loads(_words(tags) or "[]")]
-    except ValueError:
-        labels = []
     edited = _when(updated)
-    return Kept(number, text, labels, _words(category) or None, private, created, edited.isoformat() if edited else "", state, now.id if now is not None else None)
+    return Kept(number, text, _labels(tags), _words(category) or None, private, created, edited.isoformat() if edited else "", _state(now, text), now.id if now is not None else None)
 
 
 def _when(stored: str | None) -> datetime | None:

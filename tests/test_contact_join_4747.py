@@ -63,9 +63,11 @@ def test_two_of_one_name_become_one_with_everything_from_both(client):
     assert [f["label"] for f in one["fields"]] == ["Birthday", "Company"]
     assert {i["text"] for i in one["log"]} == {"Called about rent", "Coffee"}
     assert next(i for i in one["log"] if i["text"] == "Coffee")["notes"][0]["id"] == note
-    assert client.get("/contacts").json()["total"] == 1 and client.get(f"/contacts/{b['id']}").status_code == 404
+    listed, gone = client.get("/contacts").json(), client.get(f"/contacts/{b['id']}")
+    assert listed["total"] == 1 and gone.status_code == 404
 
-    back = client.post(f"/contacts/{a['id']}/part", json=one["joined"])
+    keep = a["id"]
+    back = client.post(f"/contacts/{keep}/part", json=one["joined"])
     assert back.status_code == 200, back.text
     assert _same(_page(client, a["id"]), before_a) and _same(_page(client, b["id"]), before_b)
     assert _join(client, a["id"], b["id"]).status_code == 200, "and joined again"
@@ -77,7 +79,8 @@ def test_another_name_becomes_an_other_name_and_the_notes_follow(client):
     before_a, before_b = _page(client, a["id"]), _page(client, b["id"])
     one = _join(client, a["id"], b["id"]).json()
     assert set(one["also_called"]) == {"Annie L", "Nan"}
-    assert client.post(f"/contacts/{a['id']}/part", json=one["joined"]).status_code == 200
+    parted = client.post(f"/contacts/{a['id']}/part", json=one["joined"])
+    assert parted.status_code == 200, parted.text
     assert _same(_page(client, a["id"]), before_a) and _same(_page(client, b["id"]), before_b)
 
 
@@ -97,9 +100,11 @@ def test_what_cannot_be_joined_says_why_and_changes_nothing(client, unlocked_vau
     for one, two in ((a, b), (b, a)):
         no = _join(client, one["id"], two["id"])
         assert no.status_code == 409 and "private" in no.json()["detail"]
-    assert client.get("/contacts").json()["total"] == 2
+    kept = client.get("/contacts").json()
+    assert kept["total"] == 2
     vault.close()
-    assert [c["id"] for c in client.post("/contacts/named", json={"name": "Ann Lee"}).json()["contacts"]] == [a["id"]], "a locked one is never said"
+    named = client.post("/contacts/named", json={"name": "Ann Lee"}).json()["contacts"]
+    assert [c["id"] for c in named] == [a["id"]], "a locked one is never said"
 
 
 def test_a_form_can_ask_who_already_has_the_name(client):
@@ -108,5 +113,6 @@ def test_a_form_can_ask_who_already_has_the_name(client):
     for asked in ("ann  lee ", "ANNIE"):
         found = client.post("/contacts/named", json={"name": asked}).json()["contacts"]
         assert [c["id"] for c in found] == [a["id"]], asked
-    assert client.post("/contacts/named", json={"name": "Ann"}).json()["contacts"] == []
-    assert client.post("/contacts/named", json={"name": "Ann Lee", "but": a["id"]}).json()["contacts"] == []
+    for body in ({"name": "Ann"}, {"name": "Ann Lee", "but": a["id"]}):
+        found = client.post("/contacts/named", json=body).json()["contacts"]
+        assert found == [], body

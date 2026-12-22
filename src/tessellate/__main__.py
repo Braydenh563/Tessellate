@@ -1806,20 +1806,7 @@ def main() -> None:
         _close_bootloader_splash()
         raise SystemExit(_reset_password())
     if args.reinstall:
-        # **Not under a running copy.** The profile is the open window's
-        # live WebView2 folder: on Windows its files are locked, so
-        # `rmtree(ignore_errors=True)` deleted the unlocked half and left a
-        # profile that was neither the old one nor a fresh one, and the
-        # launch then only brought the running window forward. Quit first,
-        # then Repair, is the order that works, and the window says so.
-        state, _running = _existing_instance()
-        if state in ("live", "starting"):
-            print(
-                "Tessellate is open, so its window cache is in use and was not "
-                "cleared. Quit it from the tray icon, then run Repair again."
-            )
-        else:
-            _repair_install()
+        _repair_unless_open()
     if args.in_background:
         _run_in_background()
     elif args.desktop:
@@ -1834,6 +1821,23 @@ def main() -> None:
             print(f"Tessellate is already running on this notebook: http://{window_host(running.port)}:{running.port}")
             return
         _run_server_holding_lock()
+
+
+def _repair_unless_open() -> None:
+    """`--reinstall`: clear the cached window profile, unless a running copy holds it."""
+    # **Not under a running copy.** The profile is the open window's
+    # live WebView2 folder: on Windows its files are locked, so
+    # `rmtree(ignore_errors=True)` deleted the unlocked half and left a
+    # profile that was neither the old one nor a fresh one, and the
+    # launch then only brought the running window forward. Quit, then Repair, works.
+    state, _running = _existing_instance()
+    if state in ("live", "starting"):
+        print(
+            "Tessellate is open, so its window cache is in use and was not "
+            "cleared. Quit it from the tray icon, then run Repair again."
+        )
+    else:
+        _repair_install()
 
 
 def _run_in_background() -> None:

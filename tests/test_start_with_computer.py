@@ -1,4 +1,6 @@
-"""Start with this computer (L-general-4744): each system's own start-up entry, written under a scratch home; nothing
+"""Source text: only the Settings row and the offer are read; every start-up entry is written and checked for real.
+
+Start with this computer (L-general-4744): each system's own start-up entry, written under a scratch home; nothing
 here changes the computer the tests run on, and the Windows registry is a stand-in."""
 
 from __future__ import annotations
@@ -105,10 +107,12 @@ def test_the_switch_writes_the_entry_and_the_page_reads_it_back(client, tmp_path
     monkeypatch.setattr(start_with, "place", lambda platform=None, home=None: real(platform, home or tmp_path))
     if sys.platform == "win32":
         pytest.skip("PowerShell makes the shortcut there; the parts above cover it")
-    assert client.get("/system/maintenance").json()["start_with"] is False
-    assert client.post("/system/start-with-computer", json={"on": True}).json() == {"start_with": True}
-    assert client.get("/system/maintenance").json()["start_with"] is True
-    assert client.post("/system/start-with-computer", json={"on": False}).json() == {"start_with": False}
+    first = client.get("/system/maintenance").json()
+    assert first["start_with"] is False
+    for on in (True, False):
+        said = client.post("/system/start-with-computer", json={"on": on}).json()
+        read = client.get("/system/maintenance").json()
+        assert said == {"start_with": on} and read["start_with"] is on
     (tmp_path / ".config").mkdir(exist_ok=True)
 
     def refuse(_on):

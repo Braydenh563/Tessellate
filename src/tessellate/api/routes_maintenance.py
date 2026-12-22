@@ -125,7 +125,11 @@ def start_with_computer(body: StartWithBody) -> dict:
     try:
         return {"start_with": start_with.set_on(body.on)}
     except maintenance.ShortcutError as exc:
-        raise HTTPException(status_code=500, detail=maintenance.SHORTCUT_REFUSALS["not-started"]) from exc
+        logger.warning("the start-up entry was not made", exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail="Windows did not add Tessellate to its Startup folder. Check that PowerShell is allowed to run.",
+        ) from exc
     except (OSError, subprocess.SubprocessError) as exc:
         logger.warning("could not change the start-up entry", exc_info=True)
         raise HTTPException(status_code=500, detail="Could not change the start-up list. Check that your home folder is writable.") from exc

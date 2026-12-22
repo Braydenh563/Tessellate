@@ -658,7 +658,7 @@
     });
     $("timeline-print").addEventListener("click", () => {
       $("timeline-options-menu").open = false;
-      printCalendar();
+      printList("calendar");
     });
     $("timeline-select-btn").addEventListener("click", () => {
       if (selectMode) exitSelectMode();

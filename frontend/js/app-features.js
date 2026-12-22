@@ -381,6 +381,16 @@ function notificationsUnreadSaid() {
   return n ? `${n} unread.` : "All caught up.";
 }
 
+//: Paper, a list brought in, a note brought back, and what an update changed.
+paletteCommands.keepRows = () => [
+  { label: "ph:newspaper What's new", reveal: "whats-new", keywords: "whats what is new what changed changes changelog release notes latest features after update version history", about: "What changed in each version, newest first." },
+  { label: "ph:printer Print the calendar", reveal: "timeline-print", keywords: "print month week day paper pdf hard copy planner wall", about: "The month, week or day on screen, on paper or as a PDF." },
+  { label: "ph:printer Print the tasks", reveal: "tasks-print", keywords: "print to do list todo checklist paper pdf hard copy", about: "Notes, Tasks as a list with boxes to tick by hand." },
+  { label: "ph:printer Print the reminders", reveal: "reminders-print", keywords: "print reminders list due paper pdf hard copy", about: "The reminders you see, by when they are due." },
+  { label: "ph:check-square Bring in a task list", reveal: "set-import-tasks", keywords: "import todoist tasks csv to do list asana ticktick from another app", about: "A Todoist export, or any CSV with a name, a date and a project." },
+  { label: "ph:clock-counter-clockwise Take one note back from a backup", reveal: "set-backups", keywords: "restore recover lost old note look inside backup previous version", about: "Look inside, in a backup’s menu, finds the note and brings it back." },
+];
+
 //: The dashboard hero's own menu (dash-hero.js), from anywhere.
 paletteCommands.hero = () =>
   [
@@ -627,7 +637,7 @@ function paletteCommands() {
       { label: "ph:x-square Clear the selection", keywords: "deselect untick clear selection none", about: "Unticks every row.", keys: "Esc", act: () => openSelectionScope()?.clear() },
       { label: "ph:trash Delete what is selected", keywords: "delete remove selected ticked rows bin", about: "The ticked rows, with the same confirm or Undo as the bar's Delete.", keys: "Delete", act: () => openSelectionScope()?.remove() },
     ] : []),
-    ...paletteCommands.captureRows(),
+    ...paletteCommands.captureRows(), ...paletteCommands.keepRows(),
     { label: "ph:text-aa Count words", keywords: "word count characters letters reading time selection length", about: "Words, characters and reading time of the selected text, or of the editor.", act: () => { const caught = { ...paletteCaughtNow() }; ensureModule("utilities").then(() => countSelection(caught)); } },
     { label: "ph:cards Review due cards", keywords: "review spaced repetition flashcards study quiz due memory", about: "Cards from your notes, asked again just before you would forget them.", act: () => ensureModule("utilities").then(() => ensureModule.review()) },
     { label: "ph:scales Compare two models blind", keywords: "blind ab compare models vote which answer better benchmark", about: "Two of your models answer one prompt as A and B; vote, then see who was who.", act: () => ensureModule("modelBench").then(() => ensureModule.blindCompare()) },
@@ -640,13 +650,7 @@ function paletteCommands() {
     { label: "ph:package Settings, Packages", reveal: "settings:extras", about: "Optional parts: speech, reading pages, better search." },
     { label: "ph:tree-evergreen Settings, Logs", reveal: "settings:logs", about: "What happened, for when something did not work." },
     { label: "ph:question Settings, Help", reveal: "settings:help", about: "How the app works, a section at a time." },
-    { label: "ph:newspaper What's new", reveal: "whats-new", keywords: "whats what is new what changed changes changelog release notes latest features after update version history", about: "What changed in each version, newest first." },
     { label: "ph:info Settings, About", reveal: "settings:about", about: "The version you have and whether a newer one exists." },
-    { label: "ph:printer Print the calendar", reveal: "timeline-print", keywords: "print month week day paper pdf hard copy planner wall", about: "The month, week or day on screen, on paper or as a PDF." },
-    { label: "ph:printer Print the tasks", reveal: "tasks-print", keywords: "print to do list todo checklist paper pdf hard copy", about: "Notes, Tasks as a list with boxes to tick by hand." },
-    { label: "ph:printer Print the reminders", reveal: "reminders-print", keywords: "print reminders list due paper pdf hard copy", about: "The reminders you see, by when they are due." },
-    { label: "ph:check-square Bring in a task list", reveal: "set-import-tasks", keywords: "import todoist tasks csv to do list asana ticktick from another app", about: "A Todoist export, or any CSV with a name, a date and a project." },
-    { label: "ph:clock-counter-clockwise Take one note back from a backup", reveal: "set-backups", keywords: "restore recover lost old note look inside backup previous version", about: "Look inside, in a backup’s menu, finds the note and brings it back." },
     { label: "ph:archive Back up now", keywords: "backup snapshot save a copy", about: "Save a copy of the whole notebook, now.", act: () => { openSettingsModal("data"); backupNow(); } },
     { label: "ph:export Export markdown", about: "Every note as a Markdown file, in one download.", act: () => downloadExport("markdown") },
     { label: "ph:palette Appearance panel", keywords: "pop out theme colour text font layout background art motion peek look panel", about: "Every look setting in a panel beside the app.", act: () => openAppearancePanel() },

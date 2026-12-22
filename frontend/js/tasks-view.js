@@ -706,7 +706,7 @@
   function printShown() {
     const title = { open: "Tasks", someday: "Tasks for someday", done: "Tasks done" }[tasksView.show];
     const projects = arrange(tasksView.projects).map((project) => ({ title: project.title, tasks: paperTasks(project, project.tasks) }));
-    return printTasks(title, projects.filter((project) => project.tasks.length));
+    return printList("tasks", title, projects.filter((project) => project.tasks.length));
   }
 
   function initTasksView() {

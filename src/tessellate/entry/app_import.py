@@ -681,6 +681,19 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
     return {"notes": rows, "more": max(0, len(notes) - len(shown))}
 
 
+def _beside(session, entry, note: Imported, uploads_dir) -> tuple[int, list[int]]:  # noqa: ANN001
+    """What comes with a note: its files and its reminders. `(files kept, reminder ids)`."""
+    from tessellate.entry import export_folder
+    from tessellate.repo import reminders as reminder_repo
+
+    files = note.files if uploads_dir is not None else []
+    if files or note.due:
+        session.flush()  # the id the attachment rows and the reminders point at
+    if files:
+        export_folder._write_attachments(session, entry, note, uploads_dir)
+    return len(files), [reminder_repo.create(session, entry_id=entry.id, **due).id for due in note.due]
+
+
 def write(session, source: str, notes: list[Imported], progress=None, uploads_dir=None) -> dict:  # noqa: ANN001
     """Make the notes that are not already here. Returns the counts and ids.
 
@@ -688,7 +701,6 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     asked before each one whether to stop; every hundred notes are
     committed (and the rest at the end or on a stop), so a stop keeps what was written."""
     from tessellate.entry import export_folder, private_tags
-    from tessellate.repo import reminders as reminder_repo
 
     progress = progress or export_folder.Progress()
     keys = [source_key(source, n.key) for n in notes]
@@ -715,13 +727,9 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
             seen.add(key)
             names = people_and_places(note.body)
             entry = _make(session, note, key, names)
-            if note.files and uploads_dir is not None:
-                session.flush()  # the id the attachment rows point at
-                export_folder._write_attachments(session, entry, note, uploads_dir)
-                attached += len(note.files)
-            if note.due:
-                session.flush()  # the id its reminders point at
-                reminders += [reminder_repo.create(session, entry_id=entry.id, **due).id for due in note.due]
+            files, due = _beside(session, entry, note, uploads_dir)
+            attached += files
+            reminders += due
             said += note.said
             for kind, found in names.items():
                 named[kind].update(found)

@@ -1,7 +1,7 @@
 // contact-join.js: one person, one contact (L-general-4747).
 //
 // Lazy, in the `contacts` bundle before contacts.js, its only caller.
-// `contactSameName(...)` is the form's line that says a name is here already,
+// `joinContact.sameName(...)` is the form's line that says a name is here already,
 // with a way to open it; `joinContact(page)` brings another contact into the
 // one that is open. The server joins and parts them (`repo/contact_join.py`):
 // what a join gives back (`joined`) is all its Undo needs.
@@ -117,5 +117,6 @@
     }, join);
   }
 
-  Object.assign(window, { contactSameName, joinContact });
+  joinContact.sameName = contactSameName;
+  Object.assign(window, { joinContact });
 })();

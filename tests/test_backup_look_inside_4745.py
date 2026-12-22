@@ -94,7 +94,8 @@ def test_a_private_note_is_counted_while_locked_and_comes_back_private(client, u
     vault.close()
     shut = _look(client, name)
     assert shut["notes"] == [] and shut["locked"] == 1
-    assert client.get("/backups/note", params={"name": name, "id": made["id"]}).status_code == 404
+    refused = client.get("/backups/note", params={"name": name, "id": made["id"]})
+    assert refused.status_code == 404
 
 
 def test_a_note_made_private_since_is_not_shown_while_locked(client, unlocked_vault):  # noqa: ARG001
@@ -102,7 +103,8 @@ def test_a_note_made_private_since_is_not_shown_while_locked(client, unlocked_va
 
     note = client.post("/entries", json={"content": "# Diary\n\nA hard day."}).json()
     name = client.post("/backups").json()["name"]
-    assert client.post(f"/entries/{note['id']}/privacy", json={"private": True}).status_code == 200
+    shut_away = client.post(f"/entries/{note['id']}/privacy", json={"private": True})
+    assert shut_away.status_code == 200
     back = client.post("/backups/note/bring-back", json={"name": name, "id": note["id"]}).json()
     assert client.get(f"/entries/{back['id']}").json()["is_private"] is True
     vault.close()
@@ -112,7 +114,8 @@ def test_a_note_made_private_since_is_not_shown_while_locked(client, unlocked_va
 
 @pytest.mark.parametrize("name", ["nothing.db", "../notebook.db"])
 def test_a_name_that_is_no_backup_is_not_found(client, name):
-    assert client.get("/backups/notes", params={"name": name}).status_code == 404
+    missing = client.get("/backups/notes", params={"name": name})
+    assert missing.status_code == 404
 
 
 def test_a_damaged_backup_says_so(client, kept):

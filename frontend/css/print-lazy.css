@@ -344,7 +344,6 @@
 
 /* The weeks share what the page leaves under the title and the weekdays, so a month is one page either way up. */
 .print-flow .print-cal {
-  --print-cal-room: calc(var(--print-h) - var(--print-t) - var(--print-b) - 28mm);
   width: 100%;
   table-layout: fixed;
   font-size: 0.72em;
@@ -357,7 +356,7 @@
 }
 
 .print-flow .print-cal td {
-  height: calc(var(--print-cal-room) / 6);
+  height: calc((var(--print-h) - var(--print-t) - var(--print-b) - 28mm) / 6);
   padding: 1mm;
   border: 0.5pt solid darkgray;
   text-align: start;
@@ -365,11 +364,11 @@
 }
 
 .print-flow .print-cal[data-weeks="5"] td {
-  height: calc(var(--print-cal-room) / 5);
+  height: calc((var(--print-h) - var(--print-t) - var(--print-b) - 28mm) / 5);
 }
 
 .print-flow .print-cal[data-weeks="4"] td {
-  height: calc(var(--print-cal-room) / 4);
+  height: calc((var(--print-h) - var(--print-t) - var(--print-b) - 28mm) / 4);
 }
 
 .print-cal-quiet {

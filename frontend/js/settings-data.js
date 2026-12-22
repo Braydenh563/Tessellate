@@ -400,7 +400,7 @@
         },
         onOtherDevice() ? null : {
           label: "Look inside",
-          title: "Read this backup’s notes and bring one back",
+          title: "Read its notes and bring one back",
           run: () => lookInsideBackup(item.name, name.textContent),
         },
         {

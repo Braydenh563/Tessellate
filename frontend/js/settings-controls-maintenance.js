@@ -157,7 +157,7 @@
     box.disabled = true;
     try {
       await lazyScript("/js/reminder-notify.js");
-      box.checked = await setStartWith(box.checked);
+      box.checked = await offerStartWith.change(box.checked);
       maintenanceSay(box.checked ? "Tessellate starts the next time you sign in." : "Tessellate no longer starts with this computer.");
     } catch (error) {
       box.checked = !box.checked;

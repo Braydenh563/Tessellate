@@ -1629,7 +1629,7 @@ onSurface("reminders", () => {
 
   $("reminders-print").addEventListener("click", () => {
     $("reminders-more-menu").removeAttribute("open");
-    printReminders();
+    printList("reminders");
   });
 
   //: "Import a calendar (.ics)" (TIMELINE_PLAN decision 17): every event a

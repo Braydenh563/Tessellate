@@ -1,4 +1,6 @@
-"""L-general-4746: a Todoist list, or any CSV with a name, a date and a project, into Tasks.
+"""Source text: only the button and the toast's Undo are read; every import runs against the app.
+
+L-general-4746: a Todoist list, or any CSV with a name, a date and a project, into Tasks.
 
 Nothing brought tasks in from another app: seven sources gave notes and none gave
 tasks. A project is a note of `- [ ]` lines, a date is a reminder on it."""
@@ -97,7 +99,8 @@ def test_a_backup_zip_comes_in_once_with_its_due_times(client):
     files = [("backup.zip", held.getvalue())]
     seen = _post(client, files, "&dry_run=1")
     assert [row["title"] for row in seen["notes"]] == ["Party", "Work"] and seen["notes"][0]["snippet"].startswith("5 tasks")
-    assert client.get("/reminders").json() == []
+    left = client.get("/reminders").json()
+    assert left == []
 
     made = _post(client, files)
     assert made["imported"] == 2 and len(made["reminders"]) == 2
