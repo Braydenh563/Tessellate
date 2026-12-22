@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -111,3 +112,9 @@ def test_a_priority_mark_is_not_read_back(client) -> None:  # noqa: ANN001
     said = client.post("/chat", json={"question": "What is in my Chores note?"}).json()["ai_response"]
     assert "Mow lawn" in said and "!high" not in said
     assert "!(high|low)" in app_js_text().split("function stripMarkdownPreview")[1][:600]
+
+
+def test_undo_of_a_new_reminder_bins_it() -> None:
+    #: `restored` says which way the act went: making one is true, or Undo restores what was never binned.
+    calls = re.findall(r'pushBinPairUndo\("Set a reminder"[^\n]*?restore`, (true|false)', app_js_text())
+    assert len(calls) >= 3 and set(calls) == {"true"}

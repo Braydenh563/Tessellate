@@ -191,7 +191,7 @@
   async function remindStep(goal, item) {
     await change(async () => {
       const { id } = await send(`/${goal.id}/items/${item.id}/remind`, "POST", { due_at: new Date(`${item.day}T09:00`).toISOString() });
-      const action = await pushBinPairUndo("Set a reminder", `/reminders/${id}`, `/reminders/${id}/restore`, false, loadGoals);
+      const action = await pushBinPairUndo("Set a reminder", `/reminders/${id}`, `/reminders/${id}/restore`, true, loadGoals);
       offerUndo.shown(action, "The reminder is set.");
     }, "set that reminder");
   }

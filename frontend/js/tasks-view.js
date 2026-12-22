@@ -147,7 +147,7 @@
   //: A reminder whose words are the task's is its due time; one press makes it and Undo bins it.
   async function createDue(project, text, due, recurring = "none", priority = "normal") {
     const made = await apiJson("/reminders", { method: "POST", body: JSON.stringify({ text, due_at: due.toISOString(), entry_id: project.entry_id, priority, recurring }) });
-    pushBinPairUndo("Set a reminder", `/reminders/${made.id}`, `/reminders/${made.id}/restore`, false, loadTasks);
+    pushBinPairUndo("Set a reminder", `/reminders/${made.id}`, `/reminders/${made.id}/restore`, true, loadTasks);
     return made;
   }
 

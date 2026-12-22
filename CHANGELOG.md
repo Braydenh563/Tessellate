@@ -7,6 +7,14 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Tasks: ticking a repeating task keeps it open and moves it to its next date.
+- Tasks: a task moves to another project by dragging it or with Move to; its priority now reaches its reminder.
+- Tasks: a project's menu marks all done, renames, reorders, copies, prints or deletes it; New project asks one question.
+- Tasks: Due today, Next 7 days and Overdue views; ticking says which task, with Undo.
+- Goals and lists: a date written in a goal or step is offered as a target day or a reminder; an emptied list leaves no card in Tasks.
+- Reminders: pasted lines are added together after a check, and words with no date can be kept as a task.
+- Chat: a task's !high mark is no longer read back as words.
+- Fixed: Undo after Set a reminder from a task, a goal step or a promise now removes the reminder.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.
