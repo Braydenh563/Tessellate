@@ -31,6 +31,7 @@ def _run(steps: str) -> dict:
         """
 let currentDoc = { id: 7, title: "Weekly plan" };
 let docs = [currentDoc], text = "", titleValue = "Weekly plan", creatingDocument = null;
+const tabHistory = { stack: [] };
 const docsMadeThisSession = new Set([7]);
 const deleted = [], posted = [];
 function $() { return { value: titleValue, focus() {}, select() {} }; }

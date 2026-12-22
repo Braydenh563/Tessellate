@@ -366,6 +366,8 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     if (!doc || !docsMadeThisSession.has(doc.id) || doc.id === nextId || creatingDocument || !untouched) return;
     currentDoc = null;
     docs = docs.filter((d) => d.id !== doc.id);
+    //: Back and Forward past it land on the page, not on a document that is gone.
+    for (const step of tabHistory.stack) if (step.section === `doc:${doc.id}`) step.section = null;
     //: A delete that failed leaves the row on the server, so it goes back in the list (D36).
     await apiJson(`/documents/${doc.id}`, { method: "DELETE" }).catch(() => { docs = [doc, ...docs]; });
     renderDocList();
@@ -566,6 +568,8 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
       $("doc-empty").classList.add("hidden");
       //: The tab strip meets the record the moment it exists (it only hears `doc-shown` from a document opened from the list).
       document.dispatchEvent(new CustomEvent("doc-made", { detail: doc }));
+      //: Its address, as an opened one gets: the page kept the last document's, so a reload opened that one instead.
+      if (prefs.get("activeTab", null) === "documents") recordTabVisit("documents", `doc:${doc.id}`, doc.title);
       return doc;
     })();
     try {
