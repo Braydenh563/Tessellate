@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 1 | 0 | 9 | 2 |
-| chat | 0 | 3 | 5 | 0 | 51 | 8 |
+| chat | 0 | 3 | 4 | 0 | 51 | 7 |
 | whiteboard | 0 | 2 | 0 | 1 | 6 | 2 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 2 | 2 | 5 | 59 | 4 |
-| all | 0 | 9 | 8 | 6 | 231 | 17 |
+| all | 0 | 9 | 7 | 6 | 231 | 16 |
 
 ## Dispatch
 
@@ -452,7 +452,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 6. When all eight plans have 0 open items and their pull requests are merged, start the closing session with its brief, the same way, and run it to done.
 7. To the owner: one short message only when something changed (a PR ready to merge, a question, a blocker, a session done), five lines at most.
 ```
-- [ ] **L-chat-1906** `chat` partly, L: L-chat-936 next slices: the 21 questions the 200-question set still misses (none-answers, who and what reads, two follow-ups). From L-chat-980 rest, 2026-12-21. Evidence: 21 misses of 200 in tests/_ask_set.py (list in the L-chat-980 commit): none-answers that quote the topic (umbrella, electricity bill, receptionist, plumber, gym door code), who is milo, which airline, mid sem cover, mum's present, karen's ask, faster run, follow-ups how much will it cost and for how long Partly done 2026-12-21 (36983068): 179 to 185 of 200 (umbrella, electricity bill, receptionist, plumber, tom's birthday, priya live). Left, 15: karen earn and stat1070 final (digest answers first, and a verb the note words differently, "when does uni start", cannot yet be told from a missing subject; needs a gate on the digest with the subject named), gym door code ("what" asks regress "what should I bring"), group meet (B12), who is milo, which airline, mid sem cover, mum's present, karen's ask, inspection (what/who reads wanting another sentence of the lead note). Not mine, owned elsewhere: faster run (L-chat-2230/2232), exam in june (2230), internship (tool-name hijack, 2233), how much will it cost and for how long (follow-ons, 2234). 2026-12-22: 186 of 200 (mid sem cover); mum's want and karen's ask still miss (another compose path leads with the action line).
 - [ ] **L-chat-1907** `chat` partly, L: L-chat-1107 next slices: scripted multi-turn conversations for each act and in-app feature, vague asks, and the same scripts with the model on. From L-chat-1107 rest, 2026-12-21. Evidence: slice 1 covers 5 scripts, model off only; no model-on run, no vague asks beyond 'and the X', no per-act or in-app-feature scripts Partly done 2026-12-22 (slice 2: 6 scripts in tests/test_composer_scripts_1107.py). Left: model-on run of the scripts; "and how do I unpin it" after "how do I pin a note" answers "I couldn't find anything on unpin pin"; "tag my gym note fitness" proposes a confirm, the follow-up list was not driven past Confirm.
 - [ ] **L-chat-1904** `chat` partly, M: A 7B instruct model does not reach for plan, calculate or ask_user on the seven TOOL_TURNS (bar 2 of 2 each, got 0 of 2). From w-hw-chat 2026-12-21 (L-chat-919). Evidence: tests/test_chat_model_evals.py TOOL_TURNS on Qwen2.5-7B Q4_K_M via llama-server --jinja: plan 0/2, calculate 0/2 (answered 18x42 in words), ask 0/2; check whether calculate, plan and ask_user are offered and described so a 7B reaches for them (tool shortlist, descriptions), then rerun Partly done 2026-12-22 (calculate and make_plan are now offered for these sentences: tests/test_agent_small_offers_l1904.py). Left: rerun tests/test_chat_model_evals.py on the 7B (no model here); ask_user was already offered.
 - [ ] **L-whiteboard-2131** `whiteboard` open, M: At 4x CPU a 250-topic map opens in one 918 to 1257 ms task (renderWbObjects 847, wbMeasureMapNodes 480, wbRenderMapEdges 341), a 300-item board in 340 to 414 ms; CSS containment showed no gain. Next: yield between the objects and edges phases of `renderWhiteboard`, and split `wbThumbFlush` first (over its complexity seed) so its draw can wait for idle. From deep-audit 2026-12-21 (w-auditmore-1221); measured in w-boards3-1221, see HISTORY. Evidence: findings-board B3

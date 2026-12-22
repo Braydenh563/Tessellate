@@ -35,6 +35,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Composer: a list line such as "Gym 30" or "apple 3" is no longer read as a date heading and dropped, so a later entry can be the answer (L-chat-2420).
 - Notes: a 450k-character note creates in 1.6 s (was 3.0) and saves in 0.86 s (was 1.11): the nearest-notes query counts its words in one pass, and dates are looked for in lower-cased text (L-general-2320).
 - Desktop companion: its frames are read and measured at app start when it is on, so the first minimise no longer loads them (Linux, 1x: the frame work at first show 0.575 s to 0.002 s; Windows, where the owner saw a 10.7 s cold start, not timed).
+- Chat: the last 15 of the 200-question set answered (185 to 200, model off): `ai/ask_sentence.py` leads with the doing, the name, the airline, the place, the to-do, the quicker run or "not in your notes"; "how much will it cost" and "for how long" read the framed note; possessive questions no longer crash the digest (`composer_empty_gap.held`) (L-chat-1906).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.
