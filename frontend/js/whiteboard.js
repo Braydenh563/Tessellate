@@ -438,14 +438,15 @@ window.addEventListener("pointermove", (e) => {
   }
 }, true);
 //: A sidebar drag ends the pointer stream with a pointercancel the moment the browser takes the drag over, so that one leaves the target up.
-window.addEventListener("pointercancel", () => { if (!wbTrash.drop) wbTrashHide(); }, true);
+window.addEventListener("pointercancel", () => { if (wbTrash.el && !wbTrash.drop) wbTrashHide(); }, true);
 //: Any drag whose end returns before its own `wbTrashTake` and
 //: `wbEndGesture` would leave the target up and the move live until the next
 //: drag (INBOX 1405), so after every release, once the drags' own end
 //: handlers have run, a move still carried is let go and the target hidden.
 window.addEventListener("pointerup", () => setTimeout(() => {
   if (wbGesture?.move) wbGesture = null;
-  wbTrashHide();
+  //: Until a drag has made the target there is nothing to hide, and a press while the board loads comes before the file that hides it.
+  if (wbTrash.el) wbTrashHide();
 }), true);
 
 
