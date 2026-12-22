@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 4 | 1 | 5 | 60 | 5 |
-| all | 0 | 13 | 7 | 7 | 232 | 20 |
+| general | 0 | 8 | 1 | 5 | 60 | 9 |
+| all | 0 | 17 | 7 | 7 | 232 | 24 |
 
 ## Dispatch
 
@@ -104,6 +104,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2791** `general` open, M: Tasks, Promises and notification findings from the hub review. From hub 13 review of the merged hub, 2026-12-22. Evidence: Not reproduced here. (1) tasks-view.js:333: 'Add a priority' chip offered beside a picker reading High; at 390 the input is 180px and typed text scrolls away. (2) tasks-view.js:354: project heading shows raw markdown '- [ ] Buy milk'. (3) At 390 #tasks-list button.task-title is 201x30 (44 high wanted), #entry-list checklist input 18x18. (4) Promises: focus falls to body after Undo on 'Marked it done'; return it to the row's checkbox. (5) #notif-list at 390: 'Show them' 79x24, 'Mark as read' and 'Remove' 24x44. Test first.
 - [ ] **L-general-2902** `general` open, S: A test writes the repo's data/ folder. From agent report 2026-12-22. Evidence: on the hub head too, test_ask_records_linked_962 run alone leaves an empty data/uploads after passing the guard (made after teardown); a data/tessellate.db appeared at 03:40Z during a 613-file composer run, writer not identified; run those files with -p no:xdist on a tree with no data/
 - [ ] **L-general-2906** `general` open, S: "last october" and "last march" are not read as a month of writing, in search and in Ask. From hub 13, 2026-12-22. Evidence: query.understand('bread last october') gives no window (since None); 'last march' the same
+- [ ] **L-general-3190** `general` open, M: Sync does not carry spaces: a note from a space the other computer lacks lands in its default space. From w-sync-1222. Evidence: src/tessellate/entry/sync_segments.py:193, 1 space
+- [ ] **L-general-3191** `general` open, L: Sync carries no reminders, saved links, recordings, chats, contacts or goals; the last-synced line only counts them. From w-sync-1222. Evidence: src/tessellate/entry/sync_left.py:12, 6 kinds
+- [ ] **L-general-3192** `general` open, S: Two link changes do not sync: a reason the background audit rewrote (no log line), and a reply moved to another parent. From w-sync-1222. Evidence: src/tessellate/entry/manager_links.py:523, src/tessellate/entry/sync_links.py:243, 2 cases
+- [ ] **L-general-3193** `general` open, M: Importing a large .zip shows no progress and no Stop: one request for the whole file, unlike the import from another app. From w-sync-1222. Evidence: src/tessellate/api/routes_settings_transfer.py:680, 1,000 notes 15.5 s
 
 ## Owner calls
 

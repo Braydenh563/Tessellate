@@ -592,12 +592,9 @@
 
   //: What to send, `{files, exclude}`, or null when the person closed the preview. The rows are read here (the first 400
   //: characters of each), since a loose file has nothing the server knows that the browser does not; a zip's come from the
-  //: server, and the notes unticked in it go along as `exclude`.
-  async function markdownPreview(files, status) {
+  //: server (`inside`), and the notes unticked in it go along as `exclude`.
+  async function markdownPreview(files, status, zips, inside) {
     if (!(await ensureModule("appImport"))) return { files, exclude: [] };
-    const zips = files.filter((file) => /\.zip$/i.test(file.name));
-    if (zips.length) setLabel(status, `ph:spin Reading ${nounCount(zips.length, "zip")}…`);
-    const inside = await markdownZipRows(zips);
     files = files.filter((file) => !zips.includes(file));
     const shown = files.slice(0, 1000);
     const rows = await Promise.all(shown.map(async (file, at) => {
@@ -608,11 +605,11 @@
       const body = heading ? text.slice(heading[0].length) : text;
       return { key: String(at), title: heading ? heading[1].trim() : name.split("/").pop(), snippet: body.replace(/\s+/g, " ").trim().slice(0, 140), already: false };
     }));
-    if (!rows.length && !inside.rows.length) {
+    if (!rows.length && !inside.notes.length) {
       status.textContent = `No notes to import. ${inside.skipped.slice(0, 5).join("; ")}`;
       return null;
     }
-    const left = await importPreview({ label: "your files", rows: [...rows, ...inside.rows], more: files.length - shown.length + inside.more });
+    const left = await importPreview({ label: "your files", rows: [...rows, ...inside.notes], more: files.length - shown.length + inside.more });
     status.textContent = left === null ? "Nothing was imported." : "";
     if (left === null) return null;
     const skip = new Set(left);
@@ -639,15 +636,23 @@
     input.value = "";
     //: The preview step (INBOX 1520, S36): each file's name and first words, a
     //: tick on each; the files left unticked are never sent.
-    const ticked = await markdownPreview(chosen, status).catch((error) => void (status.textContent = error.message));
-    if (!ticked) return;
-    const { files: keep, exclude } = ticked;
-    //: One request takes at most this many files (`MAX_IMPORT_FILES`; the multipart
-    //: reader refuses a thousand), so a folder of thousands goes in batches and
-    //: the counts are added up (L979: 5,000 files came back "did not work").
-    const IMPORT_MARKDOWN_BATCH = 500;
+    const zips = chosen.filter((file) => /\.zip$/i.test(file.name));
     const total = { imported: 0, already: 0, binned: 0, skipped: [], ids: [] };
     try {
+      let inside = { notes: [], more: 0, skipped: [] };
+      if (zips.length) {
+        setLabel(status, `ph:spin Reading ${nounCount(zips.length, "zip")}…`);
+        const asked = new FormData();
+        for (const zip of zips) asked.append("files", zip, zip.webkitRelativePath || zip.name);
+        inside = await (await api.upload("/import/markdown/preview", asked)).json();
+      }
+      const ticked = await markdownPreview(chosen, status, zips, inside);
+      if (!ticked) return;
+      const { files: keep, exclude } = ticked;
+      //: One request takes at most this many files (`MAX_IMPORT_FILES`; the multipart
+      //: reader refuses a thousand), so a folder of thousands goes in batches and
+      //: the counts are added up (L979: 5,000 files came back "did not work").
+      const IMPORT_MARKDOWN_BATCH = 500;
       for (let at = 0; at < keep.length; at += IMPORT_MARKDOWN_BATCH) {
         const form = new FormData();
         for (const file of keep.slice(at, at + IMPORT_MARKDOWN_BATCH)) {

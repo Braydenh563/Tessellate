@@ -118,13 +118,17 @@ def _checked(answer: object) -> dict | None:
     if not isinstance(answer, dict) or answer.get("format") != FORMAT:
         raise SegmentError(DAMAGED)
     body = {k: answer.get(k) for k in ("links", "gone", "replies", "kinds")}
-    lines = [x for k in ("links", "gone") for x in (body[k] if isinstance(body[k], list) else [None])]
-    whole = all(isinstance(x, dict) and isinstance(x.get("from"), str) and isinstance(x.get("to"), str)
-                and when(x.get("at")) is not None for x in lines)
-    if not whole or not isinstance(body["replies"], dict) or not isinstance(body["kinds"], list) or \
-            answer.get("digest") != digest([body]):
+    if not _whole(body) or answer.get("digest") != digest([body]):
         raise SegmentError(DAMAGED)
     return body
+
+
+def _whole(body: dict) -> bool:
+    lists = [body[k] for k in ("links", "gone", "kinds")]
+    if not all(isinstance(found, list) for found in lists) or not isinstance(body["replies"], dict):
+        return False
+    return all(isinstance(x, dict) and isinstance(x.get("from"), str) and isinstance(x.get("to"), str)
+               and when(x.get("at")) is not None for x in [*body["links"], *body["gone"]])
 
 
 class _Sealed(Exception):

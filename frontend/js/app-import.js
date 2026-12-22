@@ -108,21 +108,6 @@
     });
   }
 
-  //: A picked .zip (this app's own Markdown export, or a vault zipped up) is read by the server, which says what notes are
-  //: in it; the browser reads a loose file itself. Answers the preview's rows, how many more, and the lines it left out.
-  async function markdownZipRows(files) {
-    const seen = { rows: [], more: 0, skipped: [] };
-    for (const file of files) {
-      const form = new FormData();
-      form.append("files", file, file.webkitRelativePath || file.name);
-      const found = await (await api.upload("/import/markdown/preview", form)).json();
-      seen.rows.push(...found.notes);
-      seen.more += found.more;
-      seen.skipped.push(...found.skipped);
-    }
-    return seen;
-  }
-
   const APP_IMPORTS = [
     { source: "notion", button: "import-notion", input: "import-notion-file", label: "Notion" },
     { source: "obsidian", button: "import-obsidian", input: "import-obsidian-file", label: "Obsidian", keep: /\.(md|markdown|txt)$/i },
@@ -296,5 +281,5 @@
     importReportSection(card, "Skipped", report.skipped, "Nothing was left out.");
     if (report.notes.length) importReportSection(card, "Worth knowing", report.notes, "");
   }
-  Object.assign(window, { importPreview, markdownZipRows, openImportReport });
+  Object.assign(window, { importPreview, openImportReport });
 })();

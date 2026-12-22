@@ -65,7 +65,7 @@ def marks(session: Session, ids: list[int]) -> dict[int, Marks]:
                       & AuditLog.action.not_in(events.QUIET_ACTIONS), 1), else_=0)
     touched = dict(session.execute(select(AuditLog.entity_id, func.max(by_person)).where(*of_note)
                                    .group_by(AuditLog.entity_id)).all())
-    last = select(func.max(AuditLog.id)).where(*of_note, AuditLog.detail.like(f"{_SWITCH}%")).group_by(AuditLog.entity_id)
+    last = select(func.max(AuditLog.id)).where(*of_note, AuditLog.detail.startswith(_SWITCH, autoescape=True)).group_by(AuditLog.entity_id)
     switched = {i: _switched_at(detail, at) for i, detail, at in session.execute(
         select(AuditLog.entity_id, AuditLog.detail, AuditLog.created_at).where(AuditLog.id.in_(last)))}
     return {i: Marks(switched.get(i), bool(touched.get(i))) for i in ids}
@@ -92,16 +92,20 @@ def fill(entry: Entry, item: dict, theirs: bool, untouched: bool) -> bool:
     made = when(item.get("created_at"))
     if made is not None and (entry.created_at is None or made < utc(entry.created_at)):
         entry.created_at = made
-    for name, longest in _SOURCES.items():
-        text = item.get(name)
-        if isinstance(text, str) and text and (theirs or not getattr(entry, name)):
-            setattr(entry, name, text[:longest])
+    _fill_sources(entry, item, theirs)
     for name in _FLAGS:
         if isinstance(item.get(name), bool) and (theirs or (untouched and item[name])):
             setattr(entry, name, item[name])
     if "edited_at" in item and (theirs or untouched):
         entry.edited_at = when(item["edited_at"]) or (None if theirs else entry.edited_at)
     return _held(entry) != was
+
+
+def _fill_sources(entry: Entry, item: dict, theirs: bool) -> None:
+    for name, longest in _SOURCES.items():
+        text = item.get(name)
+        if isinstance(text, str) and text and (theirs or not getattr(entry, name)):
+            setattr(entry, name, text[:longest])
 
 
 def _held(entry: Entry) -> tuple:
@@ -147,7 +151,7 @@ def said_of_links(session: Session, about: int | None = None) -> dict[Pair, Link
     query = select(AuditLog.entity_id, AuditLog.detail, AuditLog.action, AuditLog.created_at, AuditLog.actor).where(
         AuditLog.entity_type == "entry", AuditLog.action.in_(_LINK_ACTIONS)).order_by(AuditLog.id)
     if about is not None:
-        query = query.where((AuditLog.entity_id == about) | AuditLog.detail.like(f"-> entry {about}%"))
+        query = query.where((AuditLog.entity_id == about) | AuditLog.detail.startswith(f"-> entry {about}", autoescape=True))
     out: dict[Pair, LinkLine] = {}
     for source, detail, action, logged, actor in session.execute(query):
         found = _LINK_LINE.match(detail or "")

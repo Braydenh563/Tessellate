@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10565, frontend ids 3133, CSS sections 550, backend routes 900, backend modules 16638, test files 5047, tests 33395, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10564, frontend ids 3133, CSS sections 550, backend routes 900, backend modules 16640, test files 5047, tests 33395, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
-## Frontend functions (10565)
+## Frontend functions (10564)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1761,17 +1761,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderQuickLinks` | frontend/js/app-features.js:724 |
 | `renderToolShortcutList` | frontend/js/app-features.js:315 |
 
-### frontend/js/app-import.js (7)
+### frontend/js/app-import.js (6)
 
 | Name | File:line |
 |---|---|
-| `importFromApp` | frontend/js/app-import.js:136 |
+| `importFromApp` | frontend/js/app-import.js:121 |
 | `importPreview` | frontend/js/app-import.js:22 |
-| `importReportButton` | frontend/js/app-import.js:225 |
-| `importReportCounts` | frontend/js/app-import.js:257 |
-| `importReportSection` | frontend/js/app-import.js:231 |
-| `markdownZipRows` | frontend/js/app-import.js:113 |
-| `openImportReport` | frontend/js/app-import.js:265 |
+| `importReportButton` | frontend/js/app-import.js:210 |
+| `importReportCounts` | frontend/js/app-import.js:242 |
+| `importReportSection` | frontend/js/app-import.js:216 |
+| `openImportReport` | frontend/js/app-import.js:250 |
 
 ### frontend/js/app-palette.js (45)
 
@@ -9935,19 +9934,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `backupNow` | frontend/js/settings-data.js:515 |
 | `backupScheduleWords` | frontend/js/settings-data.js:286 |
-| `clearPreviews` | frontend/js/settings-data.js:755 |
-| `dismissedWords` | frontend/js/settings-data.js:889 |
-| `guideTurns` | frontend/js/settings-data.js:761 |
+| `clearPreviews` | frontend/js/settings-data.js:760 |
+| `dismissedWords` | frontend/js/settings-data.js:894 |
+| `guideTurns` | frontend/js/settings-data.js:766 |
 | `humanBytes` | frontend/js/settings-data.js:452 |
 | `importDirectory` | frontend/js/settings-data.js:526 |
-| `importDocument` | frontend/js/settings-data.js:686 |
-| `importMarkdown` | frontend/js/settings-data.js:622 |
+| `importDocument` | frontend/js/settings-data.js:691 |
+| `importMarkdown` | frontend/js/settings-data.js:619 |
 | `importSummary` | frontend/js/settings-data.js:551 |
 | `markdownPreview` | frontend/js/settings-data.js:596 |
-| `noteSettingChange` | frontend/js/settings-data.js:1072 |
-| `paintClearRow` | frontend/js/settings-data.js:766 |
-| `previewCaches` | frontend/js/settings-data.js:741 |
-| `previewCount` | frontend/js/settings-data.js:750 |
+| `noteSettingChange` | frontend/js/settings-data.js:1077 |
+| `paintClearRow` | frontend/js/settings-data.js:771 |
+| `previewCaches` | frontend/js/settings-data.js:746 |
+| `previewCount` | frontend/js/settings-data.js:755 |
 | `privacyAddressLine` | frontend/js/settings-data.js:36 |
 | `privacyDestinationRow` | frontend/js/settings-data.js:44 |
 | `privacyGroups` | frontend/js/settings-data.js:20 |
@@ -9956,38 +9955,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderBackupRetention` | frontend/js/settings-data.js:501 |
 | `renderBackupSchedule` | frontend/js/settings-data.js:305 |
 | `renderBackups` | frontend/js/settings-data.js:349 |
-| `renderExportsList` | frontend/js/settings-data.js:1390 |
+| `renderExportsList` | frontend/js/settings-data.js:1395 |
 | `renderIntegrityNotice` | frontend/js/settings-data.js:489 |
 | `renderPrivacyRange` | frontend/js/settings-data.js:90 |
 | `renderPrivacyReceipt` | frontend/js/settings-data.js:139 |
-| `renderSettingsClear` | frontend/js/settings-data.js:773 |
-| `renderSettingsHistory` | frontend/js/settings-data.js:1372 |
+| `renderSettingsClear` | frontend/js/settings-data.js:778 |
+| `renderSettingsHistory` | frontend/js/settings-data.js:1377 |
 | `renderStorageBreakdown` | frontend/js/settings-data.js:209 |
 | `renderStorageSpaceNotice` | frontend/js/settings-data.js:468 |
-| `restoreGuideTurns` | frontend/js/settings-data.js:951 |
+| `restoreGuideTurns` | frontend/js/settings-data.js:956 |
 | `saveBackupCopyDir` | frontend/js/settings-data.js:327 |
-| `searchRecentAll` | frontend/js/settings-data.js:1125 |
-| `searchRecentClearAll` | frontend/js/settings-data.js:1137 |
-| `searchRecentRestore` | frontend/js/settings-data.js:1143 |
-| `settingChangeWords` | frontend/js/settings-data.js:1033 |
-| `settingLabelFor` | frontend/js/settings-data.js:1026 |
-| `settingListWords` | frontend/js/settings-data.js:1007 |
-| `settingName` | frontend/js/settings-data.js:1000 |
-| `settingShown` | frontend/js/settings-data.js:989 |
-| `settingsClearCount` | frontend/js/settings-data.js:735 |
-| `settingsClearDone` | frontend/js/settings-data.js:903 |
-| `settingsHistoryAdd` | frontend/js/settings-data.js:1184 |
-| `settingsHistoryApply` | frontend/js/settings-data.js:1212 |
-| `settingsHistoryDropLast` | frontend/js/settings-data.js:1196 |
-| `settingsHistoryEntry` | frontend/js/settings-data.js:1165 |
-| `settingsHistoryFind` | frontend/js/settings-data.js:1204 |
-| `settingsHistoryLoad` | frontend/js/settings-data.js:1154 |
-| `settingsHistoryRedo` | frontend/js/settings-data.js:1324 |
-| `settingsHistoryRow` | frontend/js/settings-data.js:1338 |
-| `settingsHistorySave` | frontend/js/settings-data.js:1158 |
-| `settingsHistoryUndo` | frontend/js/settings-data.js:1307 |
-| `settingsPrefsSeen` | frontend/js/settings-data.js:1050 |
-| `settingsSent` | frontend/js/settings-data.js:1046 |
+| `searchRecentAll` | frontend/js/settings-data.js:1130 |
+| `searchRecentClearAll` | frontend/js/settings-data.js:1142 |
+| `searchRecentRestore` | frontend/js/settings-data.js:1148 |
+| `settingChangeWords` | frontend/js/settings-data.js:1038 |
+| `settingLabelFor` | frontend/js/settings-data.js:1031 |
+| `settingListWords` | frontend/js/settings-data.js:1012 |
+| `settingName` | frontend/js/settings-data.js:1005 |
+| `settingShown` | frontend/js/settings-data.js:994 |
+| `settingsClearCount` | frontend/js/settings-data.js:740 |
+| `settingsClearDone` | frontend/js/settings-data.js:908 |
+| `settingsHistoryAdd` | frontend/js/settings-data.js:1189 |
+| `settingsHistoryApply` | frontend/js/settings-data.js:1217 |
+| `settingsHistoryDropLast` | frontend/js/settings-data.js:1201 |
+| `settingsHistoryEntry` | frontend/js/settings-data.js:1170 |
+| `settingsHistoryFind` | frontend/js/settings-data.js:1209 |
+| `settingsHistoryLoad` | frontend/js/settings-data.js:1159 |
+| `settingsHistoryRedo` | frontend/js/settings-data.js:1329 |
+| `settingsHistoryRow` | frontend/js/settings-data.js:1343 |
+| `settingsHistorySave` | frontend/js/settings-data.js:1163 |
+| `settingsHistoryUndo` | frontend/js/settings-data.js:1312 |
+| `settingsPrefsSeen` | frontend/js/settings-data.js:1055 |
+| `settingsSent` | frontend/js/settings-data.js:1051 |
 | `undoImport` | frontend/js/settings-data.js:561 |
 
 ### frontend/js/settings-find.js (29)
@@ -18617,7 +18616,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16638)
+## Backend modules (16640)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -39126,21 +39125,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `checked` | src/tessellate/entry/sync_extras_apply.py:65 |
 | `pull_extras` | src/tessellate/entry/sync_extras_apply.py:446 |
 
-### src/tessellate/entry/sync_facts.py (14)
+### src/tessellate/entry/sync_facts.py (15)
 
 | Name | File:line |
 |---|---|
-| `LinkLine` | src/tessellate/entry/sync_facts.py:133 |
+| `LinkLine` | src/tessellate/entry/sync_facts.py:137 |
 | `Marks` | src/tessellate/entry/sync_facts.py:49 |
-| `_held` | src/tessellate/entry/sync_facts.py:107 |
+| `_fill_sources` | src/tessellate/entry/sync_facts.py:104 |
+| `_held` | src/tessellate/entry/sync_facts.py:111 |
 | `_switched_at` | src/tessellate/entry/sync_facts.py:56 |
 | `fill` | src/tessellate/entry/sync_facts.py:86 |
 | `iso` | src/tessellate/entry/sync_facts.py:38 |
-| `made_here` | src/tessellate/entry/sync_facts.py:160 |
+| `made_here` | src/tessellate/entry/sync_facts.py:164 |
 | `marks` | src/tessellate/entry/sync_facts.py:61 |
-| `pair` | src/tessellate/entry/sync_facts.py:141 |
-| `privacy` | src/tessellate/entry/sync_facts.py:112 |
-| `said_of_links` | src/tessellate/entry/sync_facts.py:145 |
+| `pair` | src/tessellate/entry/sync_facts.py:145 |
+| `privacy` | src/tessellate/entry/sync_facts.py:116 |
+| `said_of_links` | src/tessellate/entry/sync_facts.py:149 |
 | `state` | src/tessellate/entry/sync_facts.py:74 |
 | `utc` | src/tessellate/entry/sync_facts.py:34 |
 | `when` | src/tessellate/entry/sync_facts.py:42 |
@@ -39183,19 +39183,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `pair` | src/tessellate/entry/sync_link.py:173 |
 | `parse_address` | src/tessellate/entry/sync_link.py:73 |
 
-### src/tessellate/entry/sync_links.py (9)
+### src/tessellate/entry/sync_links.py (10)
 
 | Name | File:line |
 |---|---|
-| `_Apply` | src/tessellate/entry/sync_links.py:134 |
+| `_Apply` | src/tessellate/entry/sync_links.py:138 |
 | `_Here` | src/tessellate/entry/sync_links.py:56 |
 | `_Notes` | src/tessellate/entry/sync_links.py:42 |
-| `_Sealed` | src/tessellate/entry/sync_links.py:130 |
+| `_Sealed` | src/tessellate/entry/sync_links.py:134 |
 | `_checked` | src/tessellate/entry/sync_links.py:114 |
 | `_kinds` | src/tessellate/entry/sync_links.py:85 |
 | `_shown` | src/tessellate/entry/sync_links.py:78 |
+| `_whole` | src/tessellate/entry/sync_links.py:126 |
 | `export` | src/tessellate/entry/sync_links.py:92 |
-| `pull` | src/tessellate/entry/sync_links.py:257 |
+| `pull` | src/tessellate/entry/sync_links.py:261 |
 
 ### src/tessellate/entry/sync_pull.py (11)
 
