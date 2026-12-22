@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10481, frontend ids 3118, CSS sections 553, backend routes 896, backend modules 16549, test files 5028, tests 33170, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10481, frontend ids 3118, CSS sections 553, backend routes 896, backend modules 16549, test files 5028, tests 33172, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
 ## Frontend functions (10481)
 
@@ -10729,33 +10729,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `addLine` | frontend/js/tasks-view.js:419 |
 | `addUnder` | frontend/js/tasks-view.js:106 |
-| `arrange` | frontend/js/tasks-view.js:507 |
+| `arrange` | frontend/js/tasks-view.js:508 |
 | `change` | frontend/js/tasks-view.js:36 |
 | `createDue` | frontend/js/tasks-view.js:83 |
 | `dueChip` | frontend/js/tasks-view.js:271 |
 | `dueField` | frontend/js/tasks-view.js:156 |
-| `emptyState` | frontend/js/tasks-view.js:488 |
+| `emptyState` | frontend/js/tasks-view.js:489 |
 | `ensureNote` | frontend/js/tasks-view.js:64 |
 | `findTask` | frontend/js/tasks-view.js:288 |
-| `focusSpot` | frontend/js/tasks-view.js:500 |
+| `focusSpot` | frontend/js/tasks-view.js:501 |
 | `inView` | frontend/js/tasks-view.js:45 |
-| `initTasksView` | frontend/js/tasks-view.js:619 |
+| `initTasksView` | frontend/js/tasks-view.js:620 |
 | `isInbox` | frontend/js/tasks-view.js:61 |
-| `loadTasks` | frontend/js/tasks-view.js:540 |
-| `moveByKey` | frontend/js/tasks-view.js:586 |
+| `loadTasks` | frontend/js/tasks-view.js:541 |
+| `moveByKey` | frontend/js/tasks-view.js:587 |
 | `moveDue` | frontend/js/tasks-view.js:97 |
 | `moveTask` | frontend/js/tasks-view.js:283 |
 | `named` | frontend/js/tasks-view.js:125 |
-| `newProject` | frontend/js/tasks-view.js:566 |
+| `newProject` | frontend/js/tasks-view.js:567 |
 | `openDetails` | frontend/js/tasks-view.js:207 |
 | `part` | frontend/js/tasks-view.js:57 |
 | `prioritySelect` | frontend/js/tasks-view.js:119 |
-| `projectCard` | frontend/js/tasks-view.js:442 |
+| `projectCard` | frontend/js/tasks-view.js:443 |
 | `readTask` | frontend/js/tasks-view.js:386 |
-| `refocus` | frontend/js/tasks-view.js:515 |
+| `refocus` | frontend/js/tasks-view.js:516 |
 | `remind` | frontend/js/tasks-view.js:75 |
 | `removeTask` | frontend/js/tasks-view.js:127 |
-| `rowTask` | frontend/js/tasks-view.js:579 |
+| `rowTask` | frontend/js/tasks-view.js:580 |
 | `send` | frontend/js/tasks-view.js:22 |
 | `setDue` | frontend/js/tasks-view.js:89 |
 | `shown` | frontend/js/tasks-view.js:53 |
@@ -10764,7 +10764,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `subTaskFields` | frontend/js/tasks-view.js:170 |
 | `submitTask` | frontend/js/tasks-view.js:400 |
 | `taskGrip` | frontend/js/tasks-view.js:292 |
-| `taskKeys` | frontend/js/tasks-view.js:595 |
+| `taskKeys` | frontend/js/tasks-view.js:596 |
 | `taskMenu` | frontend/js/tasks-view.js:137 |
 | `taskRow` | frontend/js/tasks-view.js:344 |
 
@@ -17527,7 +17527,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/first-run-lazy.css | 205 |
 | frontend/css/forced-colors-lazy.css | 53 |
 | frontend/css/glass-controls-lazy.css | 23 |
-| frontend/css/goals-lazy.css | 467 |
+| frontend/css/goals-lazy.css | 470 |
 | frontend/css/graph-lazy.css | 685 |
 | frontend/css/help-chat-lazy.css | 38 |
 | frontend/css/icon-picker.css | 171 |
@@ -40843,7 +40843,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33170)
+## Tests (33172)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45235,7 +45235,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_task_lines.py | 27 |
 | tests/test_task_progress.py | 7 |
 | tests/test_tasks.py | 28 |
-| tests/test_tasks_promises_2903.py | 2 |
+| tests/test_tasks_promises_2903.py | 4 |
 | tests/test_tasks_tools_l1007.py | 8 |
 | tests/test_tasks_view.py | 10 |
 | tests/test_taxonomy_context.py | 4 |

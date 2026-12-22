@@ -184,7 +184,8 @@
     //: The reminders box saves all four fields, so it offers the ones the
     //: words left out; "in 30 minutes" is already a day and a time.
     if (state.surface !== "reminder") return;
-    for (const field of ["date", "time", "recurring", "priority"]) {
+    //: `opts.adds`: a box that keeps fewer of the four says which.
+    for (const field of state.opts.adds || ["date", "time", "recurring", "priority"]) {
       if (shown.has(field) || ((field === "date" || field === "time") && slots.seconds)) continue;
       const value = slots[field];
       const set = field === "priority" ? value !== "normal" : !!value;

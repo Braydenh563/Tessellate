@@ -1,4 +1,6 @@
-"""L-general-2903: the hub review's Tasks, Promises and notification findings."""
+"""Source text: the CSS boxes and focus moves are measured in a browser; this pins the rules and calls that give them.
+
+L-general-2903: the hub review's Tasks, Promises and notification findings."""
 
 import re
 from pathlib import Path
@@ -14,6 +16,18 @@ def _read(path: str) -> str:
 
 def _blocks(css: str, selector: str) -> str:
     return "\n".join(m[1] for m in re.finditer(re.escape(selector) + r"\s*\{([^}]*)\}", css))
+
+
+# 1. The add row asks only for what it keeps, and the words have room.
+def test_the_add_row_offers_no_chip_for_what_it_does_not_read():
+    assert 'quickAddAttach(field, "reminder", { after: form, adds: ["date", "time"] })' in _read("frontend/js/tasks-view.js")
+    assert 'state.opts.adds || ["date", "time", "recurring", "priority"]' in _read("frontend/js/quickadd-edit.js")
+
+
+def test_the_add_rows_priority_wraps_below_a_narrow_field():
+    css = _read("frontend/css/goals-lazy.css")
+    assert "flex-wrap: wrap" in _blocks(css, "\n.list-add-form")
+    assert "flex: 1 1 12rem" in _blocks(css, "\n.list-add-form input")
 
 
 # 2. A project is named by its words, not by its first line's marks.

@@ -434,7 +434,8 @@
           typed = !!mark;
         });
         form.append(level);
-        quickAddAttach(field, "reminder", { after: form });
+        //: Date and time are all a task keeps from the words: the priority has its own picker here, and a task has no repeat.
+        quickAddAttach(field, "reminder", { after: form, adds: ["date", "time"] });
       },
     });
   }
