@@ -7436,6 +7436,8 @@ SEG_SHARES_ROW: dict[tuple[str, str], str] = {
     ("index.html", "library-view"): "the Library dock",
     ("index.html", "library-boards-view"): "the Library dock",
     ("index.html", "library-docs-view"): "the Library dock",
+    # A dropdown until the design pass of 2026-12-22; it sits beside the sort like the two above.
+    ("index.html", "bookmark-view"): "the Library dock",
     ("index.html", "seg library-media-view"): "the Library files dock",
     ("index.html", "ocr-view"): "the OCR workspace's toolbar",
     ("index.html", "theme-seg"): "a Settings row: the label and its help, then the control",

@@ -275,20 +275,7 @@ async function renderLibraryDocuments() {
   document.getElementById("library-docs-new")?.closest(".split-button")?.classList.toggle("hidden", !docs.length && !isFilteredEmpty);
   $("library-docs-new-diagram")?.classList.toggle("hidden", !docs.length && !isFilteredEmpty);
   noMatch?.classList.toggle("hidden", !isFilteredEmpty);
-  if (noMatch && isFilteredEmpty) {
-    //: Which of the two narrowings came up empty, said by name: "no documents
-    //: match" over a list the reader narrowed twice is an answer that does not
-    //: say which half to undo.
-    const [key, value] = libraryDocsProperty.split(LIBRARY_DOC_PROP_SEP);
-    const parts = [];
-    if (needle) parts.push(`match \u201C${needle}\u201D`);
-    if (propertyFiltered) parts.push(`have ${key} set to \u201C${value}\u201D`);
-    nounCount.noMatch(noMatch, `No documents ${parts.join(" and ")}`, "library-docs-search", propertyFiltered ? {
-      line: "Nothing fits the search and the property together.",
-      action: "Clear search and property",
-      reset: () => { libraryDocsProperty = ""; },
-    } : {});
-  }
+  if (isFilteredEmpty) renderLibraryDocuments.noMatch(noMatch, needle);
 
   // Sliced after the selection-cleanup above (which has to see every live
   // id, not just the current page) and before the render loop below.
@@ -319,6 +306,20 @@ async function renderLibraryDocuments() {
   if (scrolled) libraryDocsScroll.watch(list);
   syncLibraryDocsSelectbar();
 }
+
+renderLibraryDocuments.noMatch = function (host, needle) {
+  //: Which of the two narrowings came up empty, by name: over a list narrowed
+  //: twice, "no documents match" does not say which half to undo.
+  const [key, value] = libraryDocsProperty.split(LIBRARY_DOC_PROP_SEP);
+  const parts = [];
+  if (needle) parts.push(`match \u201C${needle}\u201D`);
+  if (libraryDocsProperty) parts.push(`have ${key} set to \u201C${value}\u201D`);
+  nounCount.noMatch(host, `No documents ${parts.join(" and ")}`, "library-docs-search", libraryDocsProperty ? {
+    line: "Nothing fits the search and the property together.",
+    action: "Clear search and property",
+    reset: () => { libraryDocsProperty = ""; },
+  } : {});
+};
 
 function syncLibraryDocsSelectbar() {
   const bar = document.getElementById("library-docs-selectbar");

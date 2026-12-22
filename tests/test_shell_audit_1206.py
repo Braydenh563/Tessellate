@@ -76,7 +76,7 @@ def test_library_count_says_n_of_m_while_a_search_filters():
     assert "libraryDockCount(items.length, query);" in (JS / "library-render.js").read_text(encoding="utf-8")
     types = (JS / "library-doc-types.js").read_text(encoding="utf-8")
     # Moved 2026-12-22: the chosen chip is named too, and every Library tab counts through the one writer.
-    assert "title.textContent = `${n} of ${nounCount(of, one, many)}`;" in types
+    assert "n < of ? `${n} of ${nounCount(of, one, many)}`" in types
     assert 'nounCount.dock("library", query ? shown : whole, one, many, whole);' in types
     assert "libraryEverything = everything;" in types
 

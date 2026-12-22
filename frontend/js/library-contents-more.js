@@ -1,4 +1,4 @@
-// library-contents-more.js: the Contents view: topic headings, rename, render and the shared note dialogs, out of library.js (L-world-class-914 size cap).
+// library-contents-more.js: the Contents view: topic headings, rename, render and the shared note dialogs, out of library.js (L-world-class-914 size cap). And two pieces every Library tab draws with: `nounCount.noMatch` and `nounCount.keepChip`.
 // Classic script, loaded right after library.js, so top-level order is unchanged.
 
 //: **A topic is renamed in this list too** (the owner, 2026-10-10: "I cant
@@ -514,3 +514,45 @@ if (!navigator.connection?.saveData && (navigator.hardwareConcurrency || 2) >= 4
   if ($("tab-library")?.classList.contains("hidden") === false) (window.requestIdleCallback || setTimeout)(libraryWarmDocEngine);
   else for (const type of ["pointerover", "focusin"]) warmOnFirst(type, "#tab-btn-library, #tab-library", libraryWarmDocEngine);
 }
+
+//: **One "nothing matched" for every Library list**: the empty state recipe with
+//: the one way out in it. It was a grey line on four tabs, a block with no way
+//: out on two and the whole recipe on two (design pass 1222).
+//: `field` is the search box to clear; `reset` undoes any other narrowing.
+nounCount.noMatch = function (host, title, field, { line = "Try fewer words, or clear the search.", action = "Clear the search", reset } = {}) {
+  host.classList.add("empty-state");
+  const icon = document.createElement("span");
+  icon.className = "empty-icon";
+  icon.setAttribute("aria-hidden", "true");
+  setLabel(icon, "ph:magnifying-glass");
+  const head = document.createElement("p");
+  head.className = "empty-title";
+  head.textContent = title;
+  const says = document.createElement("p");
+  says.textContent = line;
+  const clear = document.createElement("button");
+  clear.type = "button";
+  clear.className = "ghost small";
+  setLabel(clear, `ph:x ${action}`);
+  clear.addEventListener("click", () => {
+    const box = $(field);
+    reset?.();
+    box.value = "";
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    box.focus();
+  });
+  host.replaceChildren(icon, head, says, clear);
+  return host;
+};
+
+//: A chip row is rebuilt when one is chosen, and the button that had the
+//: keyboard went with the old row. Call it before the rebuild; the function it
+//: returns puts the focus on the same chip (`data-chip`) of the new one.
+nounCount.keepChip = function (box) {
+  const was = box.contains(document.activeElement) ? document.activeElement.dataset.chip : undefined;
+  return () => {
+    if (was === undefined) return;
+    const chips = [...box.querySelectorAll("[data-chip]")];
+    (chips.find((c) => c.dataset.chip === was) || chips[0])?.focus({ preventScroll: true });
+  };
+};

@@ -1,4 +1,7 @@
-"""Library design pass, 2026-12-22: one count, one "nothing matched", and a chip that keeps the keyboard."""
+"""Source text: one Library writer per job (the count, the "nothing matched" block, the focus a chip keeps); that every tab calls it needs a browser to observe.
+
+Library design pass, 2026-12-22. The count's own words run in node below.
+"""
 
 import json
 import re
@@ -10,7 +13,7 @@ import pytest
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 SURFACE = JS.parent / "surfaces" / "library.html"
-TYPES = (JS / "library-doc-types.js").read_text(encoding="utf-8")
+TYPES = "\n".join((JS / name).read_text(encoding="utf-8") for name in ("library-doc-types.js", "library-contents-more.js"))
 
 
 def _method(name: str) -> str:

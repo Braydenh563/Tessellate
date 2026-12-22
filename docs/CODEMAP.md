@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10355, frontend ids 3099, CSS sections 552, backend routes 877, backend modules 16149, test files 4965, tests 32621, plan headings 683, app scripts 44, boot scripts 59, script files 669.
+Counts: frontend functions 10354, frontend ids 3099, CSS sections 552, backend routes 877, backend modules 16149, test files 4965, tests 32621, plan headings 683, app scripts 44, boot scripts 59, script files 669.
 
-## Frontend functions (10355)
+## Frontend functions (10354)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -7527,54 +7527,53 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `updateLibraryCreateButton` | frontend/js/library-create-skills.js:420 |
 | `watchSkillColumns` | frontend/js/library-create-skills.js:784 |
 
-### frontend/js/library-doc-types.js (23)
+### frontend/js/library-doc-types.js (22)
 
 | Name | File:line |
 |---|---|
-| `docSizeText` | frontend/js/library-doc-types.js:252 |
-| `docTypeFilter` | frontend/js/library-doc-types.js:216 |
-| `docTypeFilterKey` | frontend/js/library-doc-types.js:201 |
-| `docTypeHeadings` | frontend/js/library-doc-types.js:176 |
-| `docTypeHeadingsFit` | frontend/js/library-doc-types.js:195 |
-| `docTypeItems` | frontend/js/library-doc-types.js:160 |
-| `docTypeMenu` | frontend/js/library-doc-types.js:234 |
-| `libraryColumnCount` | frontend/js/library-doc-types.js:813 |
-| `libraryCustomCmp` | frontend/js/library-doc-types.js:721 |
-| `libraryDockCount` | frontend/js/library-doc-types.js:602 |
-| `libraryIsDoc` | frontend/js/library-doc-types.js:408 |
-| `libraryKeyOf` | frontend/js/library-doc-types.js:510 |
-| `libraryKindCount` | frontend/js/library-doc-types.js:610 |
-| `librarySorted` | frontend/js/library-doc-types.js:725 |
-| `libraryView` | frontend/js/library-doc-types.js:504 |
-| `loadDocTypeTable` | frontend/js/library-doc-types.js:143 |
-| `loadLibrary` | frontend/js/library-doc-types.js:529 |
-| `refreshLibrarySemantic` | frontend/js/library-doc-types.js:772 |
-| `renderIncrementally` | frontend/js/library-doc-types.js:295 |
-| `renderLibraryFilters` | frontend/js/library-doc-types.js:636 |
-| `renderLibraryOverview` | frontend/js/library-doc-types.js:616 |
-| `renderLibraryView` | frontend/js/library-doc-types.js:515 |
-| `watchLibraryColumns` | frontend/js/library-doc-types.js:832 |
+| `docSizeText` | frontend/js/library-doc-types.js:206 |
+| `docTypeFilter` | frontend/js/library-doc-types.js:170 |
+| `docTypeFilterKey` | frontend/js/library-doc-types.js:155 |
+| `docTypeHeadings` | frontend/js/library-doc-types.js:130 |
+| `docTypeHeadingsFit` | frontend/js/library-doc-types.js:149 |
+| `docTypeItems` | frontend/js/library-doc-types.js:114 |
+| `docTypeMenu` | frontend/js/library-doc-types.js:188 |
+| `libraryColumnCount` | frontend/js/library-doc-types.js:767 |
+| `libraryCustomCmp` | frontend/js/library-doc-types.js:675 |
+| `libraryDockCount` | frontend/js/library-doc-types.js:556 |
+| `libraryIsDoc` | frontend/js/library-doc-types.js:362 |
+| `libraryKeyOf` | frontend/js/library-doc-types.js:464 |
+| `librarySorted` | frontend/js/library-doc-types.js:679 |
+| `libraryView` | frontend/js/library-doc-types.js:458 |
+| `loadDocTypeTable` | frontend/js/library-doc-types.js:97 |
+| `loadLibrary` | frontend/js/library-doc-types.js:483 |
+| `refreshLibrarySemantic` | frontend/js/library-doc-types.js:726 |
+| `renderIncrementally` | frontend/js/library-doc-types.js:249 |
+| `renderLibraryFilters` | frontend/js/library-doc-types.js:590 |
+| `renderLibraryOverview` | frontend/js/library-doc-types.js:570 |
+| `renderLibraryView` | frontend/js/library-doc-types.js:469 |
+| `watchLibraryColumns` | frontend/js/library-doc-types.js:786 |
 
 ### frontend/js/library-docs-images.js (16)
 
 | Name | File:line |
 |---|---|
-| `applyLibraryMediaView` | frontend/js/library-docs-images.js:506 |
-| `bookmarkAddress` | frontend/js/library-docs-images.js:705 |
-| `fileMetaLine` | frontend/js/library-docs-images.js:689 |
-| `focusLibraryFile` | frontend/js/library-docs-images.js:636 |
-| `isImageUrl` | frontend/js/library-docs-images.js:468 |
-| `libraryImagesFingerprint` | frontend/js/library-docs-images.js:411 |
-| `mediaFileIcon` | frontend/js/library-docs-images.js:650 |
-| `mediaFileKind` | frontend/js/library-docs-images.js:729 |
-| `metaLine` | frontend/js/library-docs-images.js:672 |
-| `ocrIsPdf` | frontend/js/library-docs-images.js:797 |
+| `applyLibraryMediaView` | frontend/js/library-docs-images.js:507 |
+| `bookmarkAddress` | frontend/js/library-docs-images.js:706 |
+| `fileMetaLine` | frontend/js/library-docs-images.js:690 |
+| `focusLibraryFile` | frontend/js/library-docs-images.js:637 |
+| `isImageUrl` | frontend/js/library-docs-images.js:469 |
+| `libraryImagesFingerprint` | frontend/js/library-docs-images.js:412 |
+| `mediaFileIcon` | frontend/js/library-docs-images.js:651 |
+| `mediaFileKind` | frontend/js/library-docs-images.js:730 |
+| `metaLine` | frontend/js/library-docs-images.js:673 |
+| `ocrIsPdf` | frontend/js/library-docs-images.js:798 |
 | `renderLibraryDocuments` | frontend/js/library-docs-images.js:190 |
-| `setLibraryMediaKind` | frontend/js/library-docs-images.js:576 |
-| `setLibraryMediaView` | frontend/js/library-docs-images.js:536 |
-| `startLibraryImagesPoll` | frontend/js/library-docs-images.js:441 |
-| `stopLibraryImagesPoll` | frontend/js/library-docs-images.js:454 |
-| `syncLibraryDocsSelectbar` | frontend/js/library-docs-images.js:323 |
+| `setLibraryMediaKind` | frontend/js/library-docs-images.js:577 |
+| `setLibraryMediaView` | frontend/js/library-docs-images.js:537 |
+| `startLibraryImagesPoll` | frontend/js/library-docs-images.js:442 |
+| `stopLibraryImagesPoll` | frontend/js/library-docs-images.js:455 |
+| `syncLibraryDocsSelectbar` | frontend/js/library-docs-images.js:324 |
 
 ### frontend/js/library-link-groups.js (13)
 
