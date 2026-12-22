@@ -7,11 +7,12 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.listing import listed
-from tessellate.core.database import Attachment, Contact, Conversation, Document, Entry, Goal, Recording, impersonate_workspace
+from tessellate.core.database import Attachment, Contact, Conversation, Document, Entry, Goal, MediaUpload, Recording, impersonate_workspace
 from tessellate.entry import sync_kinds, sync_rows
 
 #: What no sync carries: (its table, its name). A kind that starts to travel leaves this list.
-_NEVER = ((Recording, "recording"), (Conversation, "chat"), (Contact, "contact"), (Goal, "goal"))
+_NEVER = ((Recording, "recording"), (Conversation, "chat"), (Contact, "contact"), (Goal, "goal"),
+          (MediaUpload, "Library file"))
 
 
 def _count(session: Session, model, *where) -> int:  # noqa: ANN001

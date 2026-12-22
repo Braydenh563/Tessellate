@@ -25,7 +25,7 @@ import json
 from sqlalchemy import Text, or_, select, type_coerce
 from sqlalchemy.orm import Session
 
-from tessellate.core import file_drop, reading_bin
+from tessellate.core import file_drop, reading_bin, undo_bin
 from tessellate.core.database import (
     BoardLibraryItem,
     Conversation,
@@ -303,13 +303,22 @@ def delete_orphaned_media(session: Session, media_dir) -> tuple[list[dict], bool
         return [], True
 
     media_dir = media_dir.resolve()
+    reads = {u.id: reading_bin.page_reads_of(session, "upload", [u.id]) for u in orphans}
     deleted = [
         {"id": u.id, "filename": u.filename, "original_name": u.original_name}
         for u in orphans
     ]
     for upload in orphans:
         candidate = (media_dir / upload.filename).resolve()
-        if candidate.is_relative_to(media_dir):
+        inside = candidate.is_relative_to(media_dir)
+        #: To the bin, as a file deleted by hand goes (L-general-4623).
+        undo_bin.stash(
+            media_dir.parent,
+            "media",
+            {"row": undo_bin.row_dict(upload), "notes": {}, "reads": reads[upload.id]},
+            {"bytes": candidate} if inside else {},
+        )
+        if inside:
             file_drop.after_commit(session, candidate)
         session.delete(upload)
     reading_bin.forget_page_reads(session, "upload", [u["id"] for u in deleted])

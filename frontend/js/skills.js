@@ -790,5 +790,5 @@ async function batchDelete() {
     settleUndoFromToast(action);
     await restoreAll();
     toast("Notes restored.");
-  });
+  }, { also: GO_TO_BIN });
 }

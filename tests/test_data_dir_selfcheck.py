@@ -8,6 +8,7 @@ starts the app again on it. Nothing here touches the repo's `data/`.
 
 from __future__ import annotations
 
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -144,9 +145,7 @@ def test_an_unreadable_preferences_file_is_kept_aside_and_the_app_starts(client,
 def test_deleted_folders_are_made_again_and_missing_files_are_listed(client, app_state):
     book = _notebook(client, app_state)
     for name in ("uploads", "backups"):
-        for path in sorted((book["data"] / name).iterdir()):
-            path.unlink()
-        (book["data"] / name).rmdir()
+        shutil.rmtree(book["data"] / name)
     again = _start(book["data"])
     headers = _unlock(again)
     report = again.post("/debug/health/self-check", headers=headers).json()

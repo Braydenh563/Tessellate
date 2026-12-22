@@ -13,7 +13,7 @@ import zipfile
 
 import pytest
 
-from tessellate.core import backup_bundle, restore_files
+from tessellate.core import backup_bundle, backup_files
 
 
 def _folder(root, rows: int, body: bytes):
@@ -43,6 +43,10 @@ def pair(tmp_path):
     return archive, live
 
 
+def _left(live):
+    return list(live.glob(f"{backup_files.STAGING_PREFIX}*"))
+
+
 def _restore(archive, live):
     return backup_bundle.restore_zip(archive, live / "tessellate.db", live, 5)
 
@@ -62,14 +66,14 @@ def test_a_damaged_file_in_the_zip_changes_nothing_and_is_said(pair):
     with pytest.raises(backup_bundle.BundleError, match="damaged"):
         _restore(archive, live)
     assert _state(live) == before
-    assert not restore_files.staging(live).exists()
+    assert not _left(live)
 
 
 def test_a_whole_zip_comes_back_and_nothing_is_left_beside_it(pair):
     archive, live = pair
     assert _restore(archive, live)["files"] == 3
     assert _state(live) == (3, [b"save"] * 3)
-    assert not restore_files.staging(live).exists()
+    assert not _left(live)
 
 
 def test_a_kill_before_the_swap_keeps_the_live_notebook(pair, monkeypatch):
@@ -78,39 +82,39 @@ def test_a_kill_before_the_swap_keeps_the_live_notebook(pair, monkeypatch):
     monkeypatch.setattr("tessellate.core.backup.os.replace", _killed_at("restore-tmp"))
     with pytest.raises(KeyboardInterrupt):
         _restore(archive, live)
-    restore_files.resume(live, live / "tessellate.db")
+    backup_files.finish_interrupted(live, live / "tessellate.db")
     assert _state(live) == before
-    assert not restore_files.staging(live).exists()
+    assert not _left(live)
 
 
 def test_a_kill_after_the_swap_is_finished_at_the_next_start(pair, monkeypatch):
     archive, live = pair
-    monkeypatch.setattr(restore_files, "_put", _raise_kill)
+    monkeypatch.setattr(backup_files, "move_in", _raise_kill)
     with pytest.raises(KeyboardInterrupt):
         _restore(archive, live)
     monkeypatch.undo()
     assert _state(live) == (3, [b"live"] * 3), "the swap happened, the files did not"
-    assert restore_files.resume(live, live / "tessellate.db")
+    assert backup_files.finish_interrupted(live, live / "tessellate.db")
     assert _state(live) == (3, [b"save"] * 3)
-    assert not restore_files.staging(live).exists()
+    assert not _left(live)
 
 
 def test_a_file_another_program_holds_is_put_in_place_at_the_next_start(pair, monkeypatch):
     """Windows refuses a rename over an open file. The notebook is already the
     restored one, so the other files follow it and this one waits its turn."""
     archive, live = pair
-    real = restore_files._put
+    real = backup_files.move_in
 
     def held(staged, target):
         if target.name == "f1.txt":
             raise PermissionError(13, "in use")
         real(staged, target)
 
-    monkeypatch.setattr(restore_files, "_put", held)
+    monkeypatch.setattr(backup_files, "move_in", held)
     assert _restore(archive, live)["waiting"] == 1
     monkeypatch.undo()
     assert _state(live) == (3, [b"save", b"live", b"save"])
-    assert restore_files.resume(live, live / "tessellate.db")
+    assert backup_files.finish_interrupted(live, live / "tessellate.db")
     assert _state(live) == (3, [b"save"] * 3)
 
 

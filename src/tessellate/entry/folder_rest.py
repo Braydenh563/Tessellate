@@ -1,5 +1,5 @@
-"""What the notebook folder carries that hangs off no note: saved chats, and
-reminders tied to neither a note nor a document. Written by
+"""What the notebook folder carries that hangs off no note: saved chats, reminders
+tied to neither a note nor a document, and the Library's files and links (`folder_files`). Written by
 `export_folder.export`, read back by `export_folder.write`.
 
 A locked private space is out of every read (`core/database`), so nothing
@@ -10,14 +10,14 @@ from __future__ import annotations
 
 import json
 import zipfile
-from datetime import datetime
 
 from sqlalchemy import select
 
 from tessellate.core import paths
 from tessellate.core.database import Conversation, Reminder, Space
-from tessellate.entry.import_spaces import space_for
-from tessellate.entry.rows import _json, _keep_updated, _parsed, _restore, _row
+from tessellate.entry import folder_files
+from tessellate.entry.import_spaces import place_in
+from tessellate.entry.rows import _json, _keep_updated, _parsed, _restore, _row, day_of
 
 REMINDERS = "reminders.json"
 CHATS = "chats/"
@@ -45,8 +45,8 @@ def _turns(messages: str) -> list[dict]:
     return [t for t in turns if isinstance(t, dict)] if isinstance(turns, list) else []
 
 
-def export(session, archive: zipfile.ZipFile, spaces: dict) -> dict:  # noqa: ANN001
-    """Write them into `archive`; the manifest's counts."""
+def export(session, archive: zipfile.ZipFile, spaces: dict, kept, missing: list[str]) -> dict:  # noqa: ANN001
+    """Write them into `archive`; the manifest's counts. `kept` is what the Library holds (`folder_files.kept`)."""
     loose = select(Reminder).where(Reminder.entry_id.is_(None), Reminder.document_id.is_(None)).order_by(Reminder.id)
     reminders = [_record(r, spaces) for r in session.scalars(loose)]
     archive.writestr(REMINDERS, json.dumps(reminders, ensure_ascii=False, indent=1))
@@ -58,11 +58,13 @@ def export(session, archive: zipfile.ZipFile, spaces: dict) -> dict:  # noqa: AN
         archive.writestr(f"{base}.json", json.dumps(record, ensure_ascii=False, indent=1))
         archive.writestr(f"{base}.md", _transcript(chat.title, chat.messages))
         chats += 1
-    return {"reminders": len(reminders), "chats": chats}
+    return {"reminders": len(reminders), "chats": chats, **folder_files.export(session, archive, spaces, kept, missing)}
 
 
 def place(rel: str, base: str, ext: str, data: bytes, groups: dict) -> bool:
     """File one member of the folder that is ours; False when it is not."""
+    if folder_files.place(rel, data, groups):
+        return True
     if rel == REMINDERS:
         groups["reminders"] = data
     elif not (rel.startswith(CHATS) and ext in (".md", ".json")):
@@ -134,48 +136,29 @@ def _messages(messages: str, idmap: dict, docmap: dict) -> str:
     return json.dumps(turns)
 
 
-def _place_in(session, row, record: dict, made: dict, said: list[str]) -> bool:  # noqa: ANN001
-    """The space the row came from. One from a private space goes into a
-    private space or nowhere: it would be written readable anywhere else."""
-    space = record.get("space")
-    private = isinstance(space, dict) and bool(space.get("is_private"))
-    opened = session.info.get("workspace_id")
-    where = space_for(session, space, made) if private or opened in (None, "default", "all") else None
-    if where is not None:
-        row.workspace_id = where
-    elif private:
-        said.append("a chat or reminder from a private space: unlock the vault and import again")
-    return where is not None or not private
-
-
-def _day(moment: datetime | None) -> datetime | None:
-    """The same instant however it was read: SQLite hands back no zone."""
-    return moment.replace(tzinfo=None) if moment else None
-
-
 def write(session, extra: dict, idmap: dict, docmap: dict, spaces: dict, said: list[str]) -> None:  # noqa: ANN001
     """Make the reminders and chats not already here."""
-    have = {(r.text, _day(r.due_at)) for r in session.scalars(select(Reminder))}
+    have = {(r.text, day_of(r.due_at)) for r in session.scalars(select(Reminder))}
     for record in extra.get("reminders") or []:
         due = _parsed("due_at", record.get("due_at"))
-        if due is None or (record["text"], _day(due)) in have:
+        if due is None or (record["text"], day_of(due)) in have:
             continue
         row = Reminder(text=record["text"], due_at=due)
         _restore(row, record, _LEFT_OUT | {"space"})
-        if _place_in(session, row, record, spaces, said):
+        if place_in(session, row, record, spaces, said):
             session.add(row)
-    chats = {(_day(c.created_at), c.title): c for c in session.scalars(select(Conversation))}
+    chats = {(day_of(c.created_at), c.title): c for c in session.scalars(select(Conversation))}
     new_ids: dict = {}
     forks: list = []
     for record in extra.get("chats") or []:
-        here = chats.get((_day(_parsed("created_at", record.get("created_at"))), record.get("title")))
+        here = chats.get((day_of(_parsed("created_at", record.get("created_at"))), record.get("title")))
         if here is not None:
             new_ids[record.get("id")] = here.id
             continue
         row = Conversation()
         _restore(row, record, _LEFT_OUT | {"space", "messages"})
         row.messages = _messages(record["messages"], idmap, docmap)
-        if not _place_in(session, row, record, spaces, said):
+        if not place_in(session, row, record, spaces, said):
             continue
         session.add(row)
         session.flush()

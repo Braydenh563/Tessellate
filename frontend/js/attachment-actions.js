@@ -366,11 +366,12 @@
     remove: async (spec) => {
       const label = attachmentLabel(spec);
       if (spec.attachment) {
-        if (!(await confirmDialog(`Delete “${label}” from this note?`, { confirmLabel: "Delete" }))) return;
+        if (!(await confirmDialog(`Delete “${label}” from this note?\n\n${GO_TO_BIN.promise()}`, { confirmLabel: "Delete" }))) return;
         try {
           const id = spec.attachment.id;
           const gone = await apiJson(`/files/${id}`, { method: "DELETE" });
-          pushTokenUndo(`Deleted “${label}”`, [{ del: [`/files/${id}`, "DELETE"], restore: "/files/restore", token: gone.undo_token }], () => spec.onChange?.(), `Deleted “${label}”.`);
+          pushTokenUndo(`Deleted “${label}”`, [{ del: [`/files/${id}`, "DELETE"], restore: "/files/restore", token: gone.undo_token }], () => spec.onChange?.(),
+            `Moved “${label}” to the bin.`, { also: GO_TO_BIN });
           spec.onChange?.();
         } catch (error) {
           toast(error.message || voiceLine("failed", `delete “${label}”`), true);

@@ -38,11 +38,11 @@
       $("erase-password").value = $("erase-word").value = "";
       button.disabled = false;
       status.textContent = "Deleted. A copy was saved first.";
-      //: Undo restores that copy (the notes, not attached files); redo points back here, as it needs the password again.
-      offerUndo("Deleted everything", "Everything was deleted. Undo brings your notes back from the copy.",
+      //: Undo restores that copy, files and all; redo points back here, as it needs the password again.
+      offerUndo("Deleted everything", "Everything was deleted. Undo brings it all back from the copy.",
         async () => {
-          await apiJson("/backups/restore", { method: "POST", body: JSON.stringify({ name: done.backup }) });
-          toast("Notes restored from the copy. Attached files are not in it.");
+          await ensureModule("settingsData");
+          toast(BackupsKit.restored(await apiJson("/backups/restore", { method: "POST", body: JSON.stringify({ name: done.backup }) })));
           location.reload();
         },
         async () => toast("To delete everything again, use Delete everything in Settings.", "info"));
@@ -202,8 +202,7 @@
       const response = await api.upload("/backups/bundle/restore", form);
       const result = await response.json();
       $("restore-bundle-password").value = "";
-      //: A file another program held open is finished by the next start (`core/restore_files.py`).
-      const held = !result.waiting ? "" : `${result.waiting} of them ${result.waiting === 1 ? "is" : "are"} in use by another program and will be put back the next time Tessellate starts. `;
+      const held = result.held ? `${result.held} ` : "";
       status.textContent = `Restored, with ${result.files} attached file${result.files === 1 ? "" : "s"}. ${held}Reloading to unlock it.`;
       setTimeout(() => location.reload(), held ? 8000 : 1200);
     } catch (error) {

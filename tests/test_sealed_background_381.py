@@ -809,7 +809,7 @@ def test_a_generated_recording_for_a_closed_private_space_is_refused_670(signed_
 def test_an_imported_attachment_for_a_private_space_is_written_sealed_670(signed_in):
     from types import SimpleNamespace
 
-    from tessellate.entry import export_folder
+    from tessellate.entry import import_files
 
     client = signed_in
     space = client.space["X-Workspace-ID"]
@@ -820,7 +820,7 @@ def test_an_imported_attachment_for_a_private_space_is_written_sealed_670(signed
     )
     entry = SimpleNamespace(id=1, workspace_id=space, is_private=False)  # an ordinary note: the space seals it
     with vault.request_scope(token), deps.get_db().session() as db:
-        export_folder._write_attachments(db, entry, note, uploads)
+        import_files.write_files(db, entry, note, uploads)
         db.rollback()
         stored = [p for p in uploads.iterdir() if p.is_file() and sealed_files.is_sealed(p)]
         assert len(stored) == 1
@@ -829,7 +829,7 @@ def test_an_imported_attachment_for_a_private_space_is_written_sealed_670(signed
     spacelock.close_all()
     again = SimpleNamespace(record=note.record, files=note.files)
     with deps.get_db().session() as db, pytest.raises(sealed_files.SealedLocked):
-        export_folder._write_attachments(db, entry, again, uploads)
+        import_files.write_files(db, entry, again, uploads)
 
 
 def test_a_private_space_live_caption_spool_is_sealed_and_still_becomes_a_wav_670(signed_in):

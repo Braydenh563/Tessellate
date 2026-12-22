@@ -410,6 +410,10 @@ def _cuts(old: str, new: str) -> bool:
     return gone >= CUT_CHARS and (gone * 2 >= len(old) or gone >= CUT_ALWAYS)
 
 
+#: How many unnamed versions a document keeps.
+MAX_REVISIONS = 40
+
+
 def record_revision(
     session: Session, document: Document, source: str, new_content: str, *, quiet_seconds: int, keep: int
 ) -> None:

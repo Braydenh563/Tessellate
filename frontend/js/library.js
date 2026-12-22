@@ -498,7 +498,7 @@ filterLibraryImagesGallery.steps = {
       //: a reference to a file that no longer exists is not something anyone
       //: keeps on purpose; unticking it keeps the old behaviour exactly.
       const answer = await confirmDialog(
-        `Delete "${image.original_name}"?\n\nAny note or board still showing it will show a "deleted" placeholder instead.`,
+        `Delete "${image.original_name}"?\n\n${GO_TO_BIN.promise()} Until then, any note or board still showing it has a "deleted" placeholder instead.`,
         {
           checkbox: {
             label: "Also remove it from the notes that show it",
@@ -517,7 +517,8 @@ filterLibraryImagesGallery.steps = {
         toast(err.message, true)
       );
       if (!gone) return; // refused, and said so: the tile stays
-      pushTokenUndo(`Deleted “${image.original_name}”`, [libraryMediaBinItem(image, endpoint, gone)], libraryMediaRepaint(answer.checked));
+      pushTokenUndo(`Deleted “${image.original_name}”`, [libraryMediaBinItem(image, endpoint, gone)], libraryMediaRepaint(answer.checked),
+        `Moved “${image.original_name}” to the bin.`, { also: GO_TO_BIN });
       //: The notes on screen are now out of date by exactly the edit the
       //: server just made, so they are refetched rather than left showing a
       //: picture that is gone from both the disk and the note.

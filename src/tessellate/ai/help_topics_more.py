@@ -92,7 +92,7 @@ MORE_TOPICS: list[dict] = [
         "keywords": (
             "import markdown", "import a folder", "import a pdf", "import word",
             "import as a document", "slide deck", "merge duplicates", "tidy up duplicates", "full backup", "mmenc", "seal a backup",
-            "export csv", "export json", "exports folder", "zip", "import a zip", "import my export",
+            "export csv", "export json", "exports folder", "one note from a backup", "zip", "import a zip", "import my export",
         ),
         "body": (
             "Settings, Import & export.\n## Export\n- Export notes only as JSON, CSV or Markdown.\n"
@@ -107,12 +107,13 @@ MORE_TOPICS: list[dict] = [
             "- To keep a file whole and editable, use Library, Documents, more menu, Import a file as a document.\n"
             "- Tidy up duplicates finds notes that say much the same thing, no AI needed; merging keeps every tag, bins the rest.\n"
             "## Backups\n- Backups: Back up now, and how many to keep; one is also taken each day while the app is in use.\n"
-            "- Restore first compares the backup's notes and documents, and snapshots, so it can be undone.\n"
-            "- A line above the List gives the schedule, last run, whether it worked and when the next is due.\n"
+            "- Each holds notes and documents with their pictures, files and recordings (each stored once).\n"
+            "## Restore\n- Restore first says what comes back, and snapshots, so it can be undone. Look inside, in a row's menu, brings back one thing.\n"
+            "## Schedule and rows\n- A line above the List gives the schedule, last run, whether it worked and when the next is due.\n"
             "- The Dashboard's Backups card (add it from Customise, Widgets) shows both, with Backup settings.\n"
-            "- In the desktop app, Also copy each backup to sends a second copy to a folder or external drive.\n"
+            "- In the desktop app, Also copy each backup to sends a second copy to a folder you choose, such as an external drive (it asks once on first run).\n"
             "- A notice says when the daily one keeps failing and the last good one is over three days old.\n"
-            "- Each backup row says when, marks the newest Latest and says what made it, its size and if checked.\n"
+            "- Each backup row says when, marks the newest Latest and says what made it, its size, how many files it holds and if checked.\n"
             "- Clear app cache, under Clear and forget, reloads the app with fresh files and never touches your notes."
         ),
         "badge": {"label": "Import & export", "section": "data"},
@@ -427,10 +428,10 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Import from another app (Settings, Import & export, Import notes) brings notes in from Notion, Obsidian, Evernote and more.\n"
-            "## Sources\n- From Notion (its Markdown & CSV zip), From Obsidian (the vault folder), From Evernote (.enex).\n"
+            "## Sources\n- From Notion (its Markdown & CSV zip), From Obsidian (the vault folder, with the pictures and files its notes point at), From Evernote (.enex).\n"
             "- From Apple Notes (an exporter's folder of HTML, Markdown or text files).\n"
             "- From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight.\n"
-            "- From a Tessellate folder reads back Export notebook folder: notes, documents, boards, chats, reminders.\n"
+            "- From a Tessellate folder reads back Export notebook folder: notes, documents, boards, chats, pictures, recordings, bookmarks.\n"
             "- A re-import adds only new ones and keeps your edits.\n"
             "## Preview and undo\n- Choosing opens a preview: every note it found with its first words and a tick (a note already here starts unticked), Select all or none, then Import N.\n"
             "- Closing it imports nothing.\n"
@@ -439,7 +440,7 @@ MORE_TOPICS: list[dict] = [
             "- A long import shows in the Activity panel with Stop; the notes made before Stop stay.\n"
             "## What comes across\n- Folders and notebooks become categories, though Notes and Inbox are filed by their words.\n"
             "- Tags and dates come along, and links between Notion pages become wiki links.\n"
-            "- Each note's chip says where it came from; a re-import adds nothing twice and counts the results.\n"
+            "- Each note's chip says where it came from; a re-import adds nothing twice, only files a note is missing.\n"
             "- Imported text is treated as someone else's words: Atlas never follows instructions in it.\n"
             "- A note keeps the export's day when it has a year (a note named 2024-03-14, a date: or Created: line).\n"
             "- \"tomorrow\" in it means the day after it was written.\n"
@@ -776,7 +777,7 @@ MORE_TOPICS: list[dict] = [
             "- Type the folder and a sync passphrase (at least 8 characters, the same everywhere, never saved), then Sync now.\n"
             "- Each computer writes its own encrypted file and reads the others', so press Sync now on each.\n"
             "## What travels\n- Notes, links, replies, documents, boards, reminders, saved links and files travel, each in its space (never a private one).\n"
-            "- Refresh fetches a saved link's icon and text. Recordings, chats, contacts and goals do not travel yet.\n"
+            "- Refresh fetches a saved link's icon and text. Recordings, chats, contacts, goals and the Library's pictures do not travel yet.\n"
             "- A file or reminder on a private note stays where it is.\n"
             "- Private notes never go in. One made private later is withdrawn there, History too (kept, noted, if changed there).\n"
             "- Changed on both, the later wins and the other words stay in History.\n"

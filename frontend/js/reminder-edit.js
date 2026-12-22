@@ -269,7 +269,7 @@
       settleUndoFromToast(action);
       await restore().catch((e) => toast(e.message, true));
       toast(`Restored ${toastName(reminder.text, "the reminder")}.`);
-    });
+    }, { also: GO_TO_BIN });
   };
 
   //: **Duplicate** (L-timeline-1722): the same reminder made again, every detail kept

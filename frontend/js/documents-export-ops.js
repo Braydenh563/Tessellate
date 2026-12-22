@@ -309,7 +309,7 @@
       //: would run the same restore a second time.
       settleUndoFromToast(action);
       toast(`Restored ${toastName(title, "the document")}.`);
-    });
+    }, { also: GO_TO_BIN });
   }
 
   //: **Every act on a document is one undo step** (DOCUMENTS 24 row 1, rule

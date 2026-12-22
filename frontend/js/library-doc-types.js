@@ -596,10 +596,8 @@ function renderLibraryFilters() {
   // the "Everything" view itself (see renderLibrary()'s own comment on
   // why: it would be 93%+ log on a real notebook), so a count that
   // included it disagreed with what pressing the chip actually shows.
-  const everything = Object.entries(libraryCounts).reduce(
-    (sum, [key, n]) => sum + (key === "activity" || key === "draft" || key === "highlight" ? 0 : n),
-    0,
-  );
+  const out = ["activity", "draft", "highlight", "shelved", ...($("library-show-binned")?.checked ? [] : ["archived"])];
+  const everything = Object.entries(libraryCounts).reduce((sum, [key, n]) => sum + (out.includes(key) ? 0 : n), 0);
   libraryEverything = everything;
   for (const kind of LIBRARY_KINDS) {
     const count = libraryDockCount.of(kind.key);

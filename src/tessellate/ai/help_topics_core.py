@@ -611,9 +611,9 @@ HELP_TOPICS: list[dict] = [
             "- Under Backups, Back up now copies at once, Restore puts one back.\n"
             "- Restore from a file reads a full backup.\n"
             "- Export notebook folder saves each note as markdown with attachments and a .json of every field.\n"
-            "- It also saves documents and boards; From a Tessellate folder reads it back.\n"
+            "- It also saves documents, boards, pictures, recordings and bookmarks; From a Tessellate folder reads it back.\n"
             "## Find the folder\n- Settings, About names the folder, and its Health section says how big it is.\n"
-            "- Health also lists where the space goes: the notebook, attached files, pictures, backups and optional features.\n"
+            "- Health also lists where the space goes: the notebook, attached files, pictures, what only backups hold, and optional features.\n"
             "- The five add up to less than the folder, which also holds the search index, logs and working files."
         ),
         "badge": {"label": "Import & export", "section": "data"},
@@ -749,11 +749,11 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "Undo and Redo cover everything you change in your notebook.\n"
             "## The bin\n- A deleted note, board, document or anything else goes to the bin, where Restore brings it back.\n"
-            "- It holds maps, diagrams, reminders, recordings and OCR readings too.\n"
+            "- It holds reminders, pictures, files, recordings and OCR readings too. A file comes back to its note.\n"
             "- In the Library press Filter, then Include the bin. {keys:palette} has Open the bin too.\n"
             "- A note's toast has Go to bin.\n"
             "- Empty the bin, in the bin's strip, clears everything in it for good, after asking.\n"
-            "- A deleted picture or file, past question, learned notes (even Forget everything), board library and space last two weeks.\n"
+            "- A deleted space, board library, past question and learned notes (even Forget everything) last two weeks.\n"
             "## Undo and redo\n- {keys:undo} undoes, {keys:redo} or Ctrl+Y redoes, and the status bar's buttons do the same.\n"
             "- An open board, mind map or document has its own history. Elsewhere it is the app's.\n"
             "- The app's lasts for the session: after a reload or a restart it starts empty.\n"

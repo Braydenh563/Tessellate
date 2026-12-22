@@ -344,10 +344,11 @@
       }
     };
     const remove = async () => {
-      if (!(await confirmDialog(`Delete "${item.filename || "this image"}"?`))) return;
+      if (!(await confirmDialog(`Delete "${item.filename || "this image"}"?\n\n${GO_TO_BIN.promise()}`))) return;
       try {
         const gone = await apiJson(`/media/${item.id}`, { method: "DELETE" });
-        pushTokenUndo(`Deleted “${item.filename || "an image"}”`, [{ del: [`/media/${item.id}`, "DELETE"], restore: "/media/restore", token: gone.undo_token }], repaint);
+        pushTokenUndo(`Deleted “${item.filename || "an image"}”`, [{ del: [`/media/${item.id}`, "DELETE"], restore: "/media/restore", token: gone.undo_token }], repaint,
+          `Moved “${item.filename || "an image"}” to the bin.`, { also: GO_TO_BIN });
         repaint();
         const at = lb.items.indexOf(item);
         if (at >= 0) lb.items.splice(at, 1);

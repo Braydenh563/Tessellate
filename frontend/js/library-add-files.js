@@ -47,6 +47,7 @@
   //: `open` goes to the tab that holds the file once it is there, for a file picked with no list on screen.
   async function addLibraryFiles(files, { open = false } = {}) {
     const landed = { images: [], files: [] };
+    const made = [];
     for (const file of files.filter(isKept)) {
       const form = new FormData();
       form.append("file", file);
@@ -55,8 +56,7 @@
       form.append("direct", "true");
       try {
         //: `api.upload` sends the space being worked in, which the new row takes; a refusal throws the server's sentence.
-        const made = await (await heldFilesKeep("uploads", file, () => api.upload("/media/upload", form))).json().catch(() => null);
-        pushUploadUndo(`Added “${file.name}”`, "/media", made, redraw);
+        made.push(await (await heldFilesKeep("uploads", file, () => api.upload("/media/upload", form))).json().catch(() => null));
         landed[landsIn(file)].push(file.name);
       } catch (error) {
         //: Refused, it would be again; not reached, the file is held (held-files.js) and one press sends it.
@@ -64,6 +64,8 @@
         else toastAction(`${file.name}: ${error.message}`, "Try again", () => addLibraryFiles([file], { open }), { sticky: true });
       }
     }
+    const all = [...landed.images, ...landed.files];
+    pushUploadUndo(`Added ${all.length === 1 ? `“${all[0]}”` : `${all.length} files`}`, "/media", made, redraw);
     const where = landed.images.length ? "images" : landed.files.length ? "files" : "";
     if (where) {
       if (open) await show(where);

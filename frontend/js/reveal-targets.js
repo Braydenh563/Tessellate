@@ -208,6 +208,7 @@
       //: The bin itself, not the Library home with a box ticked (audit 1031
       //: N49): the Bin kind is chosen, and the address says so (`#/library/bin`).
       open: () => {
+        flashLibraryItem.all();
         const box = $("library-show-binned");
         if (box && !box.checked) {
           box.checked = true;
@@ -224,6 +225,7 @@
     "library-archived": {
       tab: "library",
       open: () => {
+        flashLibraryItem.all();
         libraryKind = "shelved";
         renderLibraryFilters();
         renderLibrary();
@@ -294,7 +296,7 @@
       tab: "library",
       module: "library",
       open: () => {
-        document.querySelector('#library-subtabs button[data-target="library-view-documents"]')?.click();
+        flashLibraryItem.all();
         libraryKind = "archived";
         const binned = $("library-show-binned");
         if (binned && !binned.checked) {

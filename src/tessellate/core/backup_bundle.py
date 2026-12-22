@@ -34,7 +34,7 @@ from pathlib import Path
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from tessellate.core import backup, crypto, diskspace, restore_files, zipread
+from tessellate.core import backup, backup_files, crypto, diskspace, zipread
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +47,7 @@ _PREFIX_BYTES = 8
 #: `core/recordings.py`) and `skills` (skill files, `ai/skill_folder.py`) were
 #: missing, so a restore onto a new machine lost both (L-general-447).
 #: `backups` stays out: a backup of the backups doubles every zip.
-_FOLDERS = ("media", "uploads", "recordings", "skills")
+_FOLDERS = backup_files.FOLDERS
 #: A zip that claims more than this once unpacked is refused before anything
 #: is written (a zip bomb, or a notebook this app was never going to hold).
 MAX_UNPACKED_BYTES = 64 * 1024**3
@@ -167,6 +167,7 @@ _RESTORED = frozenset(
         "night_shift_budget_tokens",
         "note_types_high_id",
         "note_types_seeded",
+        "ocr_engine",
         "ocr_language",
         "ocr_model",
         "sample_notebook_added",
@@ -314,7 +315,7 @@ def _check_unpackable(infos: list[zipfile.ZipInfo], data_dir: Path) -> None:
         raise BundleError(f"Not enough free space to restore that backup: free up {diskspace.human_bytes(short)} and try again.")
 
 
-def _restore_db_member(archive: zipfile.ZipFile, member: str, db_path: Path, data_dir: Path, keep: int) -> None:
+def _restore_db_member(archive: zipfile.ZipFile, member: str, db_path: Path, data_dir: Path, keep: int, files: list[tuple[Path, Path]], held: Path) -> None:
     """Stage the zip's notebook beside the live one and hand it to `restore_file`."""
     staged = db_path.with_name(f"{db_path.name}.import-tmp")
     try:
@@ -325,11 +326,11 @@ def _restore_db_member(archive: zipfile.ZipFile, member: str, db_path: Path, dat
         except zipread.UNREADABLE as exc:
             raise BundleError(backup.DAMAGED_BACKUP) from exc
         try:
-            backup.restore_file(staged, db_path, data_dir, keep, before_swap=lambda copy: restore_files.mark(data_dir, copy))
+            backup.restore_file(staged, db_path, data_dir, keep, prepare=lambda _copy: files, held=held)
         except sqlite3.DatabaseError as exc:
             raise BundleError(backup.DAMAGED_BACKUP) from exc
     finally:
-        with contextlib.suppress(OSError):  # the next start removes it (`restore_files.resume`)
+        with contextlib.suppress(OSError):  # the next start removes it (`backup_files.finish_interrupted`)
             staged.unlink(missing_ok=True)
 
 
@@ -347,6 +348,29 @@ def _read_preferences(archive: zipfile.ZipFile, names: list[str]) -> dict:
     return {k: v for k, v in loaded.items() if k not in _NOT_BACKED_UP | KEPT_ON_RESTORE}
 
 
+def _stage_files(archive: zipfile.ZipFile, data_dir: Path, staging: Path) -> tuple[list[tuple[Path, Path]], int]:
+    """Every file of the zip unpacked beside the live folders, each one checked as it is read:
+    `([(staged, where it goes)], skipped)`. Nothing live is touched."""
+    staged: list[tuple[Path, Path]] = []
+    skipped = 0
+    for info in archive.infolist():
+        if info.is_dir() or info.filename in (*DB_MEMBERS, PREFERENCES_MEMBER):
+            continue
+        target = _safe_target(data_dir, info.filename)
+        if target is None:
+            skipped += 1
+            continue
+        held = staging / str(len(staged))
+        try:
+            with archive.open(info) as source, open(held, "wb") as sink:
+                while chunk := source.read(CHUNK_BYTES):
+                    sink.write(chunk)
+        except zipread.UNREADABLE as exc:
+            raise BundleError(backup.DAMAGED_BACKUP) from exc
+        staged.append((held, target))
+    return staged, skipped
+
+
 def restore_zip(archive_path: Path, db_path: Path, data_dir: Path, keep: int) -> dict:
     """Replace the notebook with the one in the zip.
 
@@ -356,7 +380,7 @@ def restore_zip(archive_path: Path, db_path: Path, data_dir: Path, keep: int) ->
     before that, so a damaged one is a refusal too. Files are merged over the folders (a file
     the zip lacks is kept, not deleted: a restore must never be the thing
     that removes an attachment), each unpacked and checked before the notebook
-    is swapped and renamed in after it (`restore_files`). The caller disposes the engine first and
+    is swapped and renamed in after it (`backup_files.place`). The caller disposes the engine first and
     reloads after, as for `restore_backup`. The settings in the zip come back
     in the result under "preferences" for the caller to merge over the live
     ones (this module has no config object)."""
@@ -371,23 +395,9 @@ def restore_zip(archive_path: Path, db_path: Path, data_dir: Path, keep: int) ->
             raise BundleError("That zip has no notebook in it, so nothing was changed.")
         _check_unpackable(archive.infolist(), data_dir)
         preferences = _read_preferences(archive, names)
-        try:
-            restored, skipped = restore_files.unpack(
-                archive, data_dir, lambda name: _safe_target(data_dir, name), (*DB_MEMBERS, PREFERENCES_MEMBER), CHUNK_BYTES
-            )
-        except zipread.UNREADABLE as exc:
-            restore_files.discard(data_dir)
-            raise BundleError(backup.DAMAGED_BACKUP) from exc
-        except OSError:
-            restore_files.discard(data_dir)
-            raise
-        try:
-            _restore_db_member(archive, member, db_path, data_dir, keep)
-        except Exception:
-            #: Past the swap the notebook is the restored one: its files follow it, whatever failed.
-            if not restore_files.swapped(data_dir, db_path):
-                restore_files.discard(data_dir)
-                raise
-            logger.warning("the restore went on after its swap", exc_info=True)
-        waiting = restore_files.put(data_dir)
+        with backup_files.staging(data_dir, db_path) as staging:
+            staged, skipped = _stage_files(archive, data_dir, staging)
+            with backup_files.past_the_swap(staging, db_path):
+                _restore_db_member(archive, member, db_path, data_dir, keep, staged, staging)
+            restored, waiting = backup_files.place(staged)
     return {"files": restored, "skipped": skipped, "waiting": waiting, "preferences": preferences}

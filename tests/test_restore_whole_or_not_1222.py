@@ -12,13 +12,14 @@ from __future__ import annotations
 import errno
 import io
 import os
+import shutil
 import zipfile
 
 import pytest
 from fastapi.testclient import TestClient
 
 from tessellate.api import routes_auth
-from tessellate.core import backup_bundle, deps, restore_files, sync_state
+from tessellate.core import backup_bundle, backup_files, deps, sync_state
 from tests.test_backup_bundle import _notes, _seed
 
 LIVE = b"%PDF-1.4 the newer live file, longer than the one in the zip" * 3
@@ -74,12 +75,12 @@ def test_a_full_disk_while_unpacking_changes_nothing(client, monkeypatch):
     def full(*_args):
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr(restore_files, "unpack", full)
+    monkeypatch.setattr(backup_bundle, "_stage_files", full)
     assert _restore(client, good).status_code == 507
     assert "written after the backup" in _notes(client)
 
 
-@pytest.mark.parametrize("step", ["put", "reload"])
+@pytest.mark.parametrize("step", ["place", "reload"])
 def test_once_the_notebook_is_swapped_every_session_ends_whatever_fails_next(client, ended, monkeypatch, step):
     _seed(client)
     good = client.get("/export/backup").content
@@ -91,7 +92,7 @@ def test_once_the_notebook_is_swapped_every_session_ends_whatever_fails_next(cli
     if step == "reload":
         monkeypatch.setattr(deps, "reload_db", lambda: (real(), boom())[1])
     else:
-        monkeypatch.setattr(restore_files, step, boom)
+        monkeypatch.setattr(backup_files, step, boom)
     assert _restore(client, good).status_code == 500
     assert ended == [1]
 
@@ -162,7 +163,7 @@ def test_a_full_other_drive_keeps_the_live_file_whole(client, monkeypatch):
             sink.write(b"half")
         raise OSError(errno.ENOSPC, "No space left on device")
 
-    monkeypatch.setattr(restore_files.shutil, "copyfile", half)
+    monkeypatch.setattr(shutil, "copyfile", half)
     reply = _restore(client, good)
     assert reply.status_code == 200 and reply.json()["waiting"] >= 1
     assert (uploads / "scan.pdf").read_bytes() == LIVE

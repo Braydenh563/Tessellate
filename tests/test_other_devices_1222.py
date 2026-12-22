@@ -265,6 +265,17 @@ def test_a_phone_is_shown_no_folder_of_the_computer(app, here, phone):
     assert read > 100, "the sweep read the routes, not refusals"
 
 
+def test_the_health_page_shows_a_phone_the_error_without_its_folder(here, phone):
+    """The Logs page took the folders out and Health, which shows the same lines, did not."""
+    import logging
+
+    logging.getLogger("tessellate.test").warning("could not read %s/uploads/a.png", _roots()[0])
+    seen = phone.get("/debug/health").json()
+    assert any("could not read" in row["message"] for row in seen["recent_errors"])
+    assert _roots()[0] not in phone.get("/debug/health").text
+    assert _roots()[0] in here.get("/debug/health").text
+
+
 def test_the_computer_itself_still_sees_where_things_are(here):
     data = _roots()[0]
     assert here.get("/storage").json()["data_dir"] == data

@@ -24,12 +24,13 @@ import threading
 import time
 from pathlib import Path
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate import __version__
 from tessellate.api import routes_activity, routes_tasks
+from tessellate.api.this_computer import without_folders
 from tessellate.core import deps, filecheck, jobs, logbuffer, selfcheck, taskhistory
 from tessellate.repo import diagnostics as diagnostics_repo
 from tessellate.repo import documents as documents_repo
@@ -97,7 +98,7 @@ def db_footprint(db_path: Path) -> dict:
 
 
 @router.get("/health")
-def debug_health(session: Session = Depends(get_session)) -> dict:
+def debug_health(request: Request, session: Session = Depends(get_session)) -> dict:
     """One page's worth of "is this notebook okay", Settings › About reads
     this to draw its Health block, and it is meant to be safe to hit from a
     bug report too: nothing here is note content, nothing here writes.
@@ -118,11 +119,12 @@ def debug_health(session: Session = Depends(get_session)) -> dict:
     }
 
     running_jobs = routes_tasks.collect()
-    error_lines = [
+    #: Log lines hold whole paths: another device reads them as the Logs page shows them.
+    error_lines = without_folders(request, [
         record
         for record in logbuffer.recent(limit=logbuffer.MAX_RECORDS)
         if record.get("level") in _ERROR_LEVELS
-    ][-ERROR_TAIL:]
+    ][-ERROR_TAIL:])
 
     return {
         "app_version": __version__,

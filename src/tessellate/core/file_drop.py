@@ -13,11 +13,12 @@ A new file whose row failed to save was a leftover nothing finds: the clean-up c
 from __future__ import annotations
 
 import logging
-import shutil
 from pathlib import Path
 
 from sqlalchemy import event
 from sqlalchemy.orm import Session
+
+from tessellate.core import undo_bin
 
 _PENDING = "files_to_drop"
 _LANDED = "files_awaiting_their_row"
@@ -29,24 +30,21 @@ def after_commit(session: Session, path: Path) -> None:
     session.info.setdefault(_PENDING, []).append(Path(path))
 
 
-def unless_committed(session: Session, path: Path, back_to: Path | None = None) -> None:
-    """`path` was just written for a row of this session: unless its transaction commits, delete it,
-    or move it to `back_to` when it came from there (an undo that failed keeps what it can undo)."""
-    session.info.setdefault(_LANDED, []).append((Path(path), back_to, session.get_nested_transaction()))
+def unless_committed(session: Session, path: Path) -> None:
+    """`path` was just written for a row of this session: unless its transaction commits, delete it."""
+    session.info.setdefault(_LANDED, []).append((Path(path), session.get_nested_transaction()))
 
 
-def put_back(session: Session, kept: Path, path: Path) -> None:
-    """Move an undone delete's file from the bin to its place, and back again unless the row commits."""
-    shutil.move(str(kept), str(path))
-    unless_committed(session, path, back_to=kept)
+def put_back(session: Session, kept: Path | None, path: Path) -> None:
+    """An undone delete's file in its place again, and gone from it unless the row commits (the bin keeps
+    its own until then). A file already there is left as it is."""
+    if undo_bin.put_back(kept, path):
+        unless_committed(session, path)
 
 
-def _take_away(path: Path, back_to: Path | None) -> None:
+def _take_away(path: Path) -> None:
     try:
-        if back_to is None:
-            path.unlink(missing_ok=True)
-        elif path.exists() and not back_to.exists():
-            shutil.move(str(path), str(back_to))
+        path.unlink(missing_ok=True)
     except OSError as exc:
         logger.warning("couldn't take back the file of a row that did not save (%s)", type(exc).__name__)
 
@@ -55,10 +53,10 @@ def _take_away(path: Path, back_to: Path | None) -> None:
 def _savepoint_undone(session: Session, previous) -> None:  # noqa: ANN001
     """A savepoint rolled back: only the files written inside it go."""
     landed = session.info.get(_LANDED, [])
-    gone = [item for item in landed if item[2] is not None and item[2] is previous]
+    gone = [item for item in landed if item[1] is not None and item[1] is previous]
     for item in gone:
         landed.remove(item)
-        _take_away(item[0], item[1])
+        _take_away(item[0])
 
 
 @event.listens_for(Session, "after_transaction_end")
@@ -66,8 +64,8 @@ def _never_committed(session: Session, transaction) -> None:  # noqa: ANN001
     """The whole ended, by a rollback, a failed commit or a plain close; `_drop` has already
     forgotten what was committed."""
     if transaction.parent is None:
-        for path, back_to, _savepoint in session.info.pop(_LANDED, ()):
-            _take_away(path, back_to)
+        for path, _savepoint in session.info.pop(_LANDED, ()):
+            _take_away(path)
 
 
 @event.listens_for(Session, "after_commit")

@@ -4139,10 +4139,10 @@
               <div class="setting-row is-act">
                 <div class="setting-label">
                   <span>Notebook folder</span>
-                  <small class="muted">Every note as markdown with its files, plus documents, boards, chats and reminders. Import reads it back.</small>
+                  <small class="muted">Every note as markdown with its files, plus documents, boards, chats, reminders, pictures, recordings and bookmarks. Import reads it back.</small>
                 </div>
                 <div class="row setting-control">
-                  <button id="export-folder" class="ghost small" title="Notes, files, documents, boards, chats" aria-description="Every note as markdown with its attachments, plus documents, boards, chats and reminders, which Import reads back">Export notebook folder</button>
+                  <button id="export-folder" class="ghost small" title="Notes, documents, boards and files" aria-description="Every note as markdown with its attachments, plus documents, boards, chats, reminders, pictures, recordings and bookmarks, which Import reads back">Export notebook folder</button>
                 </div>
               </div>
               <div class="setting-row is-act">
@@ -4276,9 +4276,9 @@
                 <p>Copies of your notebook, kept on this computer.</p>
                 <ul>
                   <li><b>Every day</b> One is made when the app first starts.</li>
-                  <li><b>Go back</b> Restore on a row. A copy is saved first.</li>
+                  <li><b>Go back</b> Restore on a row, pictures and files too. A copy is saved first.</li>
+                  <li><b>One thing back</b> Look inside, in a row's menu. Tick what you want.</li>
                   <li><b>Second copy</b> The desktop app can also save to another drive.</li>
-                  <li><b>Older copies</b> May hold notes you have since made private. Make private says.</li>
                 </ul>
               </div>
               <div class="setting-row is-act">
@@ -4435,7 +4435,7 @@
               <div class="setting-row is-act">
                 <div class="setting-label">
                   <span>Obsidian</span>
-                  <small class="muted">The vault folder.</small>
+                  <small class="muted">The vault folder, with the pictures and files its notes point at.</small>
                 </div>
                 <div class="row setting-control">
                   <input id="import-obsidian-file" type="file" webkitdirectory directory multiple class="hidden"
@@ -4783,7 +4783,7 @@
                 <ul>
                   <li><b>Kept</b> Your password, settings and backups.</li>
                   <li><b>Get notes back</b> Restore "Before deleting everything" from the backups list.</li>
-                  <li><b>Not in it</b> Pictures, recordings and files. Export a full backup first.</li>
+                  <li><b>In that copy</b> Pictures, files and recordings too.</li>
                 </ul>
               </div>
               <div class="setting-row is-act">
@@ -5956,7 +5956,7 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span>Files on disk</span>
-                  <small class="muted">Where most of the space goes: the notebook, files, pictures, backups and optional features.</small>
+                  <small class="muted">Where most of the space goes: the notebook, files, pictures, what only the backups still hold, and optional features.</small>
                 </div>
                 <div class="setting-control storage-breakdown">
                   <div class="storage-bar" id="storage-bar" role="img" aria-label="Storage by kind"></div>

@@ -29,12 +29,28 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Backups: Look inside, in a backup's menu, lists what it has that is gone, in the bin or different now, and brings back only what you tick; Undo takes it out again.
+- Sync between computers counts the Library's pictures among what stayed on this computer.
+- The tick boxes in an import's preview are plain ticks again, without a switch's knob inside them.
+- Export notebook folder carries the Library's pictures, recordings and bookmarks, points the notes' pictures at them, and says in its index.json what it left out; a zip kept with a note comes back as the file it was, and a large notebook is no longer refused at 200 MB.
+- An Obsidian vault or Apple Notes folder brings the pictures and files its notes point at, of any size up to 2 GB, says how many came and how many no note names, and a second import puts missing files on the notes already here.
+- A deleted picture or file goes to the bin like a note, with its preview, and comes back to the note it was in; it is kept as long as the bin keeps a note, not two weeks.
+- The bin's button is at the end of the Library's row of kinds as soon as it holds anything, "Open the bin" opens it from every Library page, and it counts items, not notes.
+- The Library's All page is up to date after a delete on Images, Files or Documents, and Everything no longer counts the bin.
+- Everything that goes to the bin says so and offers Undo and Go to bin.
+- Several files dropped at once are one step to undo.
+- Backups hold the pictures, attached files, recordings and skills too, and Restore puts back the ones that are gone; each row says how many it holds, and a backup from before this says it has none. The same picture is stored once, however many backups hold it.
+- Restore: a computer switched off half way through finishes putting the files back at the next start, and a full disk changes nothing.
+- Delete everything: the copy it takes holds the pictures and files, and nothing is deleted if one of them cannot be copied. Daily backups no longer push that copy out of the list.
+- Backups: after a restore the panel no longer says the daily backup has not run yet.
+- Backups: restoring a full backup brings back which reader (RapidOCR or Tesseract) you chose for text in pictures.
 - Writing desk: a private draft on a computer whose private notes are locked says so, and Save asks for the password and then saves it private. It used to say "Save it to keep it", and that save was refused.
 - Sign-in: wrong passwords tried from another device no longer lock out the computer Tessellate runs on.
 - An edit card says when the note or document was changed after Atlas prepared the edit, shows the changes against the newer text, and offers both: Use Atlas's version, or Keep the newer text. It used to write over the newer words.
 - Documents: Undo and redo of an edit accepted in the open document work again; both were refused.
 - Skills: a run picked up again at a later step remembers that an earlier step read an imported note or a web page, so its changes still ask first. One that read only your own notes carries on without asking.
 - Other devices: a phone or another computer is shown a folder's name, not its full path with your account name in it, in Settings, exports, the log and the support bundle; the tool server's snippet and its token are shown only on the computer itself.
+- Other devices: the Health page's recent errors no longer show a phone this computer's folder paths, as the Logs page already did.
 - Outside programs: a token limited to a category no longer lists or reads your skills.
 - Notes: a saved note's form closes as the answer comes: it stayed a moment longer on a large notebook and took words nobody kept.
 - Notes: another note opened right after Ctrl+S no longer asks "Discard your changes?" about words being saved.

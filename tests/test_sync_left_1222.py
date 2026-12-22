@@ -5,7 +5,7 @@ space gives nothing away. Times are the suite's fixed one."""
 from __future__ import annotations
 
 from tessellate.core import crypto, deps, sync_state, vault
-from tessellate.core.database import Attachment, Contact, Entry, Recording
+from tessellate.core.database import Attachment, Contact, Entry, MediaUpload, Recording
 from tessellate.entry import sync_left
 from tests._clock import SUITE_NOW
 
@@ -24,6 +24,13 @@ def test_the_words_name_what_stayed_and_why(session):
     assert sync_left.said(session, "folder") == (
         "Stayed on this computer: 1 private item (never put in a folder), 3 recordings and 1 contact.")
     assert sync_left.said(session, "network") == "Stayed on this computer: 3 recordings and 1 contact."
+
+
+def test_the_librarys_pictures_are_counted(session):
+    """A note's picture is a Library file the sync does not send, so the note arrived without it and nothing said so."""
+    session.add(MediaUpload(filename="fern.png", original_name="fern.png"))
+    session.commit()
+    assert sync_left.said(session, "network") == "Stayed on this computer: 1 Library file."
 
 
 def test_nothing_left_is_no_words_and_the_bin_is_not_counted(session):

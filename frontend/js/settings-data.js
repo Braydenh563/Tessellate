@@ -4,6 +4,7 @@
 // at boot and reach these through LAZY_ENTRY_POINTS.
 
 (() => {
+  const { humanBytes } = window.BackupsKit;
   let privacyReceipt = null;
 
   function privacyWhen(iso) {
@@ -262,10 +263,11 @@
     line.textContent = `${nounCount(total, "file", "files")} no note, document, board or chat points at, counting the bin and older versions.`;
     button.classList.remove("hidden");
     button.onclick = async () => {
-      if (!(await confirmDialog(`Delete ${nounCount(total, "file", "files")} nothing uses?\n\nThis cannot be undone.`))) return;
+      if (!(await confirmDialog(`Delete ${nounCount(total, "file", "files")} nothing uses?\n\n${GO_TO_BIN.promise(total)}`))) return;
       try {
         const done = await apiJson("/media/orphans", { method: "DELETE" });
-        toast(done.skipped_private ? "Nothing deleted: unlock private notes first." : `Deleted ${nounCount(done.deleted || 0, "file", "files")}.`);
+        if (done.skipped_private) toast("Nothing deleted: unlock private notes first.");
+        else toastAction(`Moved ${nounCount(done.deleted || 0, "file", "files")} to the bin.`, GO_TO_BIN.label, GO_TO_BIN.run);
       } catch (error) {
         toast(error.message, true);
       }
@@ -302,7 +304,7 @@
     if (!line) return;
     const runs = await apiJson("/jobs/last-runs", { silent: true, cacheMs: 1000 }).catch(() => null);
     const run = runs?.jobs?.find((job) => job.kind === "backup");
-    line.textContent = backupScheduleWords(run, backups.find((b) => b.latest) || backups[0]);
+    line.textContent = backupScheduleWords(BackupsKit.lastRun(run, backups), backups.find((b) => b.latest) || backups[0]);
   }
 
   //: The second place each backup goes (`backup_copy_dir`): a path on the server's
@@ -370,47 +372,18 @@
         onOtherDevice() ? null : {
           label: "Restore",
           title: "Roll the notebook back to this backup",
-          run: async () => {
-            //: What a restore brings back, next to what is here now (audit 1028 S69);
-            //: nothing when the counts cannot be read.
-            const holds = await apiJson(`/backups/summary?name=${encodeURIComponent(item.name)}`)
-              .then(({ backup, live }) => backup && live
-                ? ` It holds ${nounCount(backup.notes, "note")} and ${nounCount(backup.documents, "document")}; the notebook has ${live.notes} and ${live.documents} now.`
-                : "")
-              .catch(() => "");
-            if (
-              !(await confirmDialog(
-                `Restore this backup?${holds} Your current notebook is snapshotted first, ` +
-                  "then replaced by the backup."
-              ))
-            )
-              return;
-            try {
-              await apiJson("/backups/restore", {
-                method: "POST",
-                body: JSON.stringify({ name: item.name }),
-              });
-              toast("Backup restored. Unlock it to carry on.");
-              loadEntries().catch(() => {});
-              renderBackups();
-            } catch (error) {
-              toast(error.message, true);
-            }
-          },
+          run: () => BackupsKit.restore(item, renderBackups),
+        },
+        onOtherDevice() ? null : {
+          label: "ph:magnifying-glass Look inside",
+          title: "See what is in it, and bring one back",
+          run: () => BackupsKit.lookInside(item),
         },
         {
-          label: "ph:trash",
+          label: "ph:trash Delete",
           title: "Delete this backup",
           danger: true,
-          run: async () => {
-            if (!(await confirmDialog("Delete this backup file?"))) return;
-            try {
-              await apiJson(`/backups/${item.name}`, { method: "DELETE" });
-            } catch (error) {
-              toast(error.message || voiceLine("failed", "delete that backup"), true);
-            }
-            renderBackups();
-          },
+          run: () => BackupsKit.remove(item, renderBackups),
         },
       ], "More for this backup");
       if (item.latest) row.append(chip("Latest", "item-label is-yours"));
@@ -426,10 +399,12 @@
           ? chip("ph:check-circle Verified", "item-label is-ok")
           : chip("Not verified", "item-label is-warn")
       );
+      if (item.files_missing) facts.append(chip(`${nounCount(item.files_missing, "file")} not kept`, "item-label is-warn"));
       const detail = document.createElement("span");
       detail.className = "muted";
       detail.textContent = [
-        humanBytes(item.size),
+        `notebook ${humanBytes(item.size)}`,
+        BackupsKit.holds(item),
         item.copied_to ? `also copied to ${item.copied_to}` : item.copy_error ? `not copied: ${item.copy_error}` : "",
         item.name,
       ].filter(Boolean).join(" · ");
@@ -441,21 +416,6 @@
   }
 
   // Retention: fetched apart from renderBackups(); its bounds live on GET /storage.
-  //: "4.2 MB", for a line a person reads rather than a byte count. The server
-  //: has the same function (`core/diskspace.human_bytes`), because the notice
-  //: below is drawn from raw bytes and the toast is built server-side.
-  function humanBytes(count) {
-    if (typeof count !== "number" || !isFinite(count)) return "";
-    let size = count;
-    for (const unit of ["bytes", "KB", "MB", "GB"]) {
-      if (size < 1024 || unit === "GB") {
-        return unit === "bytes" ? `${Math.round(size)} bytes` : `${size.toFixed(1)} ${unit}`;
-      }
-      size /= 1024;
-    }
-    return "";
-  }
-
   //: **Say it before a save is the thing that says it** (INBOX 266, item 6). On a
   //: data dir filled to 100%, `data_dir_writable` stayed `true`, a reassurance the
   //: app could not keep. The threshold is the server's (`low_space_bytes`), and the

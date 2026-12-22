@@ -20,7 +20,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.core.picture_kinds import DRAWN
+from tessellate.core.picture_kinds import DRAWN, MEDIA as MEDIA_SUFFIXES
 from tessellate.ai import captioning, docreader, vision_ocr
 from tessellate.api import bounds, paging, svg_upload
 from tessellate.api.routes_photo_marks import PhotoFactsOut, of as photo_of, stamp as photo_stamp
@@ -1089,12 +1089,13 @@ def restore_file(body: RestoreBody, session: Session = Depends(get_session)) -> 
     config = deps.get_config()
     payload, kept = undo_bin.take(config.data_dir, "attachment", body.token)
     row = payload["row"]
-    _existing_entry(session, row["entry_id"])
+    note = _existing_entry(session, row["entry_id"])
+    row["workspace_id"] = note.workspace_id  # the note may have moved since
+    if note.is_deleted:
+        raise HTTPException(status_code=409, detail="Its note is in the bin. Restore the note first.")
     if uploads_repo.attachment_exists(session, row["id"]):
         raise HTTPException(status_code=409, detail="That file is already back.")
-    config.uploads_dir.mkdir(parents=True, exist_ok=True)
-    if "bytes" in kept and kept["bytes"].is_file():
-        file_drop.put_back(session, kept["bytes"], _within(config.uploads_dir, row["stored_name"]))
+    file_drop.put_back(session, kept.get("bytes"), _within(config.uploads_dir, row["stored_name"]))
     uploads_repo.restore_attachment(session, row)
     reading_bin.put_page_reads_back(session, "attachment", row["id"], payload.get("reads"))
     _put_notes_back(session, payload.get("notes") or {})
@@ -1213,7 +1214,7 @@ def reveal_folder(folder: Path, what: str) -> None:
 #: (L-documents-68). Served inline with its own type, from this origin only:
 #: the page's `media-src 'self' blob:` is what lets a `<video>` play it, and
 #: `FileResponse` answers a Range request with 206 so a seek does not refetch.
-MEDIA_SUFFIXES = DRAWN | {".pdf", ".mp4", ".webm"}
+#: The list is `picture_kinds.MEDIA`: the notebook folder's reader holds to it too.
 
 #: An SVG is served only as a picture a board upload made (L-whiteboard-202): cleaned of script on the way in
 #: (`core/svg_clean.py`) or kept as the owner trusted it, and in both cases under a sandbox policy so that opening
@@ -1836,10 +1837,9 @@ def restore_media(body: RestoreBody, session: Session = Depends(get_session)) ->
     config = deps.get_config()
     payload, kept = undo_bin.take(config.data_dir, "media", body.token)
     row = payload["row"]
-    media_dir = config.data_dir / "media"
-    media_dir.mkdir(parents=True, exist_ok=True)
-    if "bytes" in kept and kept["bytes"].is_file():
-        file_drop.put_back(session, kept["bytes"], media_dir / row["filename"])
+    if uploads_repo.by_filenames(session, [row["filename"]]):
+        raise HTTPException(status_code=409, detail="That file is already back.")
+    file_drop.put_back(session, kept.get("bytes"), _within(config.data_dir / "media", row["filename"]))
     upload = uploads_repo.restore_upload(session, row)
     reading_bin.put_page_reads_back(session, "upload", upload.id, payload.get("reads"))
     _put_notes_back(session, payload.get("notes") or {})

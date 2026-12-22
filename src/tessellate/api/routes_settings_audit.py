@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from tessellate import __version__
 from tessellate.ai import backend_hint
-from tessellate.core import deps, events, events_redo, logbuffer, question_seal, security
+from tessellate.core import deps, events, events_redo, file_bin, logbuffer, question_seal, security
 from tessellate.core.database import utcnow
 from tessellate.core.database_models_more import AuditLog
 from tessellate.core.deps import get_session
@@ -324,6 +324,7 @@ def empty_recycle_bin(session: Session = Depends(get_session)) -> dict:
     )
     #: The bin's documents and reminders go with its notes (5 item 10).
     removed += other_bin.empty(session)
+    removed += file_bin.empty(session, deps.get_config().data_dir)
     return {"removed": removed}
 
 

@@ -59,7 +59,6 @@ from tessellate.core import (
     netbind,
     paths,
     passes,
-    restore_files,
     security,
     startup_status,
     stream_steps,
@@ -570,9 +569,11 @@ def _purge_expired_bin_entries() -> None:
             with events.acting_as("system:recycle-bin"):
                 manager_purge.purge_expired_deleted(session, days, uploads_dir=config.uploads_dir)
                 # The bin's documents and reminders, on the same rule.
+                from tessellate.core import file_bin
                 from tessellate.entry import bin as other_bin
 
                 other_bin.purge_expired(session, days)
+                file_bin.purge_expired(config.data_dir, days)
             manager_purge.clear_dangling_filing_similar(session)
         finally:
             session.close()
@@ -923,6 +924,15 @@ def _start_autonomous_loop() -> None:
 _JOB_SHUTDOWN_SECONDS = 3.0
 
 
+def _finish_restore() -> None:
+    """A restore the last process was killed in the middle of has files to put back yet (L-general-4645)."""
+    from tessellate.core import backup_files, sync_state
+
+    config = deps.get_config()
+    if backup_files.finish_interrupted(Path(config.data_dir), Path(config.db_path)) is not None:
+        sync_state.restored(config.data_dir)
+
+
 def _start_services() -> Path:
     """`create_app`'s first step: the logs, the egress ledger, the app's
     state, interrupted jobs, the launcher's choices and the local services,
@@ -942,8 +952,7 @@ def _start_services() -> Path:
     # without `--desktop`), since nothing else ever calls get_phase().
     startup_status.set_phase("Setting up your notebook…")
     init_app_state()
-    #: A restore the last run was killed in the middle of is finished, or dropped.
-    restore_files.resume(deps.get_config().data_dir, Path(deps.get_config().db_path))
+    _finish_restore()
     # A job record still saying "running" belongs to the process that just
     # ended; say so before anything new can be mistaken for it.
     jobruns.mark_interrupted()

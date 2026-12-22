@@ -1395,7 +1395,12 @@ watchBackups.say = (check) => {
 //: The second button of every "Moved to the bin." notice: the bin is the
 //: Library with "Include the bin" ticked (`library-bin` in REVEAL_TARGETS), so
 //: this is the same place Settings and Ctrl+K "Open the bin" lead to.
-const GO_TO_BIN = { label: "Go to bin", run: () => revealFeature("library-bin") };
+const GO_TO_BIN = {
+  label: "Go to bin",
+  run: () => revealFeature("library-bin"),
+  //: What a delete says before it is pressed, with the days the preference gives.
+  promise: (n = 1) => `${n === 1 ? "It goes" : "They go"} to the bin and can be restored for ${nounCount(prefsCache?.recycle_bin_days ?? 30, "day")}.`,
+};
 
 // --- global undo/redo (status bar) ------------------------------------------------
 //

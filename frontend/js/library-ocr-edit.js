@@ -55,7 +55,8 @@ function ocrOfferBinUndo(image, label, message, binnedId, remove, page = 0) {
     async () => {
       held.id = await remove();
       await ocrRepaintReading(image);
-    }
+    },
+    { also: GO_TO_BIN }
   );
 }
 

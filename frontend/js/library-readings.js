@@ -251,7 +251,7 @@ async function bulkDeleteLibraryMedia() {
   if (!rows.length) return;
   const answer = await confirmDialog(
     `Delete ${rows.length} selected item${rows.length === 1 ? "" : "s"}?\n\n` +
-      'Any note or board still showing one will show a "deleted" placeholder instead.',
+      `${GO_TO_BIN.promise(rows.length)} Until then, any note or board still showing one has a "deleted" placeholder instead.`,
     {
       checkbox: {
         label: "Also remove them from the notes that show them",
@@ -274,7 +274,8 @@ async function bulkDeleteLibraryMedia() {
     const idx = libraryImagesCache.indexOf(filterLibraryImagesGallery.live(image));
     if (idx !== -1) libraryImagesCache.splice(idx, 1);
   }
-  pushTokenUndo(rows.length === 1 ? `Deleted “${rows[0].original_name}”` : `Deleted ${nounCount(kept.length, "file")}`, kept, libraryMediaRepaint(answer.checked));
+  pushTokenUndo(rows.length === 1 ? `Deleted “${rows[0].original_name}”` : `Deleted ${nounCount(kept.length, "file")}`, kept, libraryMediaRepaint(answer.checked),
+    `Moved ${rows.length === 1 ? `“${rows[0].original_name}”` : nounCount(kept.length, "file")} to the bin.`, { also: GO_TO_BIN });
   syncLibraryMediaSelectbar();
   filterLibraryImagesGallery();
   if (answer.checked) loadEntries().catch(() => {});

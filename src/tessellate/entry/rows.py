@@ -71,3 +71,8 @@ def _keep_updated(row, record: dict) -> None:  # noqa: ANN001
     if value is not None:
         row.updated_at = value
         flag_modified(row, "updated_at")
+
+
+def day_of(moment: datetime | None) -> datetime | None:
+    """The same instant however it was read: SQLite hands back no zone."""
+    return moment.replace(tzinfo=None) if moment else None

@@ -62,6 +62,9 @@ onDomReady(() => onSurface("library", () => {
         //: flashy switching somewhat fast through the library subtabs"): every press re-fetched and rebuilt
         //: its section, and presses faster than a fetch stacked two rebuilds. Within a few seconds the
         //: section is shown as it was; after that, or from any path that changes its data, it renders.
+        //: All shows what the other sub-tabs changed, the bin's count too (L-general-4624, 4626): asked every
+        //: time, and answered from the read cache until something is written.
+        if (targetId === "library-view-documents") loadLibrary();
         const now = Date.now();
         const fresh = now - (librarySectionShownAt[targetId] || 0) < (LIBRARY_SECTION_KEEP[targetId] || LIBRARY_SECTION_FRESH_MS);
         //: The minute-long keeps do not slide, so a list visited often is still asked within a minute.
@@ -546,7 +549,7 @@ async function bulkDeleteLibraryBoards() {
     toastAction(`Moved ${nounCount(deleted, "board")} to the bin.`, "Undo", async () => {
       settleUndoFromToast(action);
       await move(false)();
-    });
+    }, { also: GO_TO_BIN });
   }
   const failed = boards.length - deleted;
   if (failed) toast(`${nounCount(failed, "board")} couldn't be deleted.`, true, { action: ["Reload the list", loadLibrary] });

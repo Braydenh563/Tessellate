@@ -541,7 +541,7 @@
     toastAction(`Moved "${title}" to the bin.`, "Undo", async () => {
       await wbBinBoard(id, false);
       settleUndoFromToast(action);
-    });
+    }, { also: GO_TO_BIN });
     return true;
   }
 

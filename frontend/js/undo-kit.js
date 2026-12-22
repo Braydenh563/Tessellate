@@ -92,13 +92,13 @@ function pushBinPairUndo(label, binPath, restorePath, restored, refresh) {
 //: **Two routes that undo each other** (archive and unarchive, pin and unpin,
 //: hide and show): `back` and `again` are `[path, method]` pairs, or lists of
 //: them for a bulk act; a third item is the request body.
-function pushRoutePairUndo(label, back, again, refresh, message) {
+function pushRoutePairUndo(label, back, again, refresh, message, opts) {
   const run = (routes) => async () => {
     const list = Array.isArray(routes[0]) ? routes : [routes];
     for (const [path, method, body] of list) await api(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
     await refresh?.();
   };
-  return message ? offerUndo(label, message, run(back), run(again)) : pushUndo(label, run(back), run(again));
+  return message ? offerUndo(label, message, run(back), run(again), opts) : pushUndo(label, run(back), run(again));
 }
 
 //: **Deciding a contradiction** (accept, or "not a contradiction"): Undo asks
@@ -127,7 +127,8 @@ function pushTensionLinkUndo(earlierId, laterId, verdict = "accept", made = true
 //: library. Each item is `{ del: [path, method, body?], restore, token }`:
 //: Undo posts `{ token }` to `restore`, Redo sends the delete again and
 //: keeps the new token it answers with. `refresh` repaints whatever showed it.
-function pushTokenUndo(label, items, refresh, message) {
+//: `opts` go to the toast a `message` makes (a file's: `{ also: GO_TO_BIN }`).
+function pushTokenUndo(label, items, refresh, message, opts) {
   const list = items.filter((item) => item?.token);
   if (!list.length) return null;
   const send = ([path, method, body]) => apiJson(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
@@ -140,24 +141,26 @@ function pushTokenUndo(label, items, refresh, message) {
     await refresh?.();
   };
   //: With a `message` the step also gets the toast whose Undo is this entry.
-  return message ? offerUndo(label, message, undo, redo) : pushUndo(label, undo, redo);
+  return message ? offerUndo(label, message, undo, redo, opts) : pushUndo(label, undo, redo);
 }
 
 //: **An upload as one step** (the Library's Upload, a picture added to a
 //: chat or a board): Undo moves the file to the bin, Redo brings it back.
-//: `base` is `/media` or `/files`; `made` is the upload's answer.
+//: `base` is `/media` or `/files`; `made` is the upload's answer, or the
+//: answers of the files dropped together, which are one step (L-general-4615).
 function pushUploadUndo(label, base, made, refresh) {
-  if (made?.id == null) return null;
-  let id = made.id;
-  let token = null;
+  const list = [].concat(made).filter((one) => one?.id != null).map((one) => ({ id: one.id, token: null }));
+  if (!list.length) return null;
   return pushUndo(
     label,
     async () => {
-      token = (await apiJson(`${base}/${id}`, { method: "DELETE" }))?.undo_token ?? null;
+      for (const one of list) one.token = (await apiJson(`${base}/${one.id}`, { method: "DELETE" }))?.undo_token ?? null;
       await refresh?.();
     },
     async () => {
-      if (token) id = (await apiJson(`${base}/restore`, { method: "POST", body: JSON.stringify({ token }) }))?.id ?? id;
+      for (const one of list) {
+        if (one.token) one.id = (await apiJson(`${base}/restore`, { method: "POST", body: JSON.stringify({ token: one.token }) }))?.id ?? one.id;
+      }
       await refresh?.();
     }
   );

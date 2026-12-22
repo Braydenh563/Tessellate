@@ -19,7 +19,22 @@
 //: already}`; answers the keys the person left unticked, or null when they
 //: closed it. A note already here starts unticked: the run would skip it.
 (() => {
-  function importPreview({ label, rows, more = 0, skipped = "" }) {
+  //: The words of an import, and what each says of the rows ticked. A backup looked inside brings its own (`asks`).
+  const importWords = (label, rows, more) => ({
+    title: "Import preview",
+    sub: `${nounCount(rows.length + more, "note")} from ${label}. Untick any you do not want.`,
+    verb: "Import", what: "note", stop: "Import nothing", off: false,
+    count(ticked) {
+      const mend = rows.filter((row, at) => ticked[at] && row.already && row.missing).length;
+      const n = ticked.filter(Boolean).length + more;
+      const back = mend ? ` ${nounCount(mend, "note")} already here ${mend === 1 ? "gets its" : "get their"} missing files.` : "";
+      return `${nounCount(n - mend, "note")} will be imported.${back}` + (more ? ` The ${more} past the first ${rows.length} come too.` : "");
+    },
+    state: (row) => (!row.already ? "" : row.missing ? `Already here, ${nounCount(row.missing, "file")} missing. ` : "Already here. "),
+  });
+
+  //: Resolves to the keys left unticked, or null when it was closed.
+  function importPreview({ label, rows, more = 0, skipped = "", asks = importWords(label, rows, more) }) {
     return new Promise((resolve) => {
       let answered = false;
       const answer = (value) => {
@@ -28,11 +43,12 @@
         resolve(value);
       };
       //: Each row's tick, read by Import and set by Select all; the boxes write it.
-      const ticked = rows.map((row) => !row.already);
+      const ticked = rows.map((row) => !row.already || row.missing > 0);
+      if (asks.off) ticked.fill(false);
       const boxes = [];
       openSheet({
-        label: "Import preview",
-        sub: `${nounCount(rows.length + more, "note")} from ${label}. Untick any you do not want.`,
+        label: asks.title,
+        sub: asks.sub,
         name: "import-preview",
         onClose: () => answer(null),
         build: (card, close) => {
@@ -40,15 +56,15 @@
           const summary = document.createElement("p");
           summary.className = "import-report-counts";
           summary.setAttribute("aria-live", "polite");
-          const run = smallButton("ph:check Import", "Bring the ticked notes in", () => {
+          const run = smallButton(`ph:check ${asks.verb}`, `Bring the ticked ${asks.what}s in`, () => {
             answer(rows.filter((row, at) => !ticked[at]).map((row) => row.key));
             close();
           }, false);
           run.classList.add("accent");
           const refresh = () => {
             const n = ticked.filter(Boolean).length + more;
-            summary.textContent = `${nounCount(n, "note")} will be imported.` + (more ? ` The ${more} past the first ${rows.length} come too.` : "");
-            setLabel(run, `ph:check Import ${n}`);
+            summary.textContent = asks.count(ticked);
+            setLabel(run, `ph:check ${asks.verb} ${n}`);
             run.disabled = n === 0;
           };
           const all = (on) => () => {
@@ -59,15 +75,16 @@
           const tools = document.createElement("div");
           tools.className = "row";
           tools.append(
-            smallButton("Select all", "Tick every note", all(true)),
-            smallButton("Select none", "Untick every note", all(false)),
+            smallButton("Select all", `Tick every ${asks.what}`, all(true)),
+            smallButton("Select none", `Untick every ${asks.what}`, all(false)),
           );
           const list = document.createElement("ul");
           list.className = "entry-list import-report-list";
           const item = (row, at) => {
             const li = document.createElement("li");
             const tick = document.createElement("label");
-            tick.className = "row align-center checkbox-label small";
+            //: Not `.checkbox-label`: that is the switch, and its knob was drawn inside the list's own tick box.
+            tick.className = "row align-center small";
             const box = document.createElement("input");
             box.type = "checkbox";
             box.checked = ticked[at];
@@ -81,7 +98,7 @@
             tick.append(box, name);
             const detail = document.createElement("p");
             detail.className = "muted task-detail";
-            detail.textContent = (row.already ? "Already here. " : "") + (row.snippet || "");
+            detail.textContent = asks.state(row) + (row.snippet || "");
             li.append(tick, detail);
             return li;
           };
@@ -100,7 +117,7 @@
           append(0, IMPORT_PREVIEW_FIRST);
           const actions = document.createElement("div");
           actions.className = "row right space-dialog-actions";
-          actions.append(smallButton("Cancel", "Import nothing", close), run);
+          actions.append(smallButton("Cancel", asks.stop, close), run);
           const left = document.createElement("p");
           left.className = "muted small";
           left.textContent = skipped;
@@ -133,11 +150,30 @@
     return { chosen, skipped };
   }
 
+  //: What of a picked folder is sent: its notes, and every file a note points at (L-general-4628: the pictures were
+  //: dropped here without a word). `.obsidian/` and other dot folders stay, and `unused` counts what no note names.
+  const NOTE_FILE = /\.(md|markdown|txt|html?)$/i;
+  const POINTS_AT = /\[\[([^\]|#]+)|\]\(<?([^()<>\s]+)|\bsrc="([^"]+)"/g;
+  async function pickedFolder(picked) {
+    const seen = picked.filter((file) => !/(^|\/)\./.test(file.webkitRelativePath || file.name));
+    const base = (path) => path.split("/").pop().trim().toLowerCase();
+    const named = new Set();
+    for (const file of seen.filter((one) => NOTE_FILE.test(one.name))) {
+      for (const [, wiki, link, src] of (await file.text().catch(() => "")).matchAll(POINTS_AT)) {
+        const target = wiki || link || src;
+        named.add(base(target));
+        try { named.add(base(decodeURIComponent(target))); } catch { /* a bare % is only itself */ }
+      }
+    }
+    const files = seen.filter((file) => NOTE_FILE.test(file.name) || named.has(base(file.name)));
+    return { files, unused: seen.length - files.length };
+  }
+
   const APP_IMPORTS = [
     { source: "notion", button: "import-notion", input: "import-notion-file", label: "Notion" },
-    { source: "obsidian", button: "import-obsidian", input: "import-obsidian-file", label: "Obsidian", keep: /\.(md|markdown|txt)$/i },
+    { source: "obsidian", button: "import-obsidian", input: "import-obsidian-file", label: "Obsidian", folder: true },
     { source: "evernote", button: "import-evernote", input: "import-evernote-file", label: "Evernote" },
-    { source: "apple", button: "import-apple", input: "import-apple-file", label: "Apple Notes", keep: /\.(md|markdown|txt|html?)$/i },
+    { source: "apple", button: "import-apple", input: "import-apple-file", label: "Apple Notes", folder: true },
     { source: "readwise", button: "import-readwise", input: "import-readwise-file", label: "Readwise" },
     { source: "kindle", button: "import-kindle", input: "import-kindle-file", label: "Kindle" },
     { source: "memorymap", button: "import-memorymap", input: "import-memorymap-file", label: "Tessellate" },
@@ -176,14 +212,24 @@
     return watch;
   }
 
+  //: What an import did, for its status line. `unused`: files of the folder no note points at.
+  function importedLine(body, label, unused) {
+    const parts = [`Imported ${nounCount(body.imported, "note")} from ${label}.`];
+    if (body.attachments) parts.push(`${nounCount(body.attachments, "file")} came in.`);
+    if (body.already) parts.push(`${body.already} ${body.already === 1 ? "was" : "were"} already here.`);
+    if (body.skipped && body.skipped.length) parts.push(`Left out ${body.skipped.length}: ${body.skipped.slice(0, 2).join("; ")}.`);
+    if (unused) parts.push(`${nounCount(unused, "file")} no note points at stayed in the folder.`);
+    if (!body.found) parts.splice(0, parts.length, `No ${label} notes in what you chose.`);
+    if (body.stopped) parts.unshift("Stopped part way.");
+    return parts.join(" ");
+  }
+
   async function importFromApp(spec) {
     const input = $(spec.input);
     const status = $("import-app-status");
-    //: A folder picker hands over everything in the folder (a vault's
-    //: `.obsidian/`, its pictures and PDFs); only the files a reader can use are
-    //: sent, as the markdown import does.
-    const files = [...input.files].filter((file) => !spec.keep || spec.keep.test(file.webkitRelativePath || file.name));
+    const picked = [...input.files];
     input.value = "";
+    const { files, unused } = spec.folder ? await pickedFolder(picked) : { files: picked, unused: 0 };
     if (!files.length) {
       $("import-app-status").textContent = `No ${spec.label} notes in what you chose.`;
       return;
@@ -203,7 +249,7 @@
         if (files.length > PART) setLabel(status, `ph:spin Reading ${spec.label}: ${Math.min(at + PART, files.length)} of ${nounCount(files.length, "file")}…`);
         const part = new FormData();
         for (const file of files.slice(at, at + PART)) part.append("files", file, file.webkitRelativePath || file.name);
-        await api.upload(`/import/app/batches/${batch}`, part);
+        await api.upload(`/import/app/batches/${batch}?source=${spec.source}`, part);
       }
       const seen = await (await api.upload(`/import/app?source=${spec.source}&dry_run=1&batch=${batch}`)).json();
       if (!seen.found) {
@@ -232,15 +278,10 @@
       //: below shows them.
       const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}`, form);
       const body = await response.json().catch(() => ({}));
-      const parts = [`Imported ${nounCount(body.imported, "note")} from ${spec.label}.`];
-      if (body.already) parts.push(`${body.already} ${body.already === 1 ? "was" : "were"} already here.`);
-      if (body.skipped && body.skipped.length) parts.push(`Left out ${body.skipped.length}: ${body.skipped.slice(0, 2).join("; ")}.`);
-      if (!body.found) parts.splice(0, parts.length, `No ${spec.label} notes in what you chose.`);
-      if (body.stopped) parts.unshift("Stopped part way.");
-      status.textContent = parts.join(" ");
+      status.textContent = importedLine(body, spec.label, unused);
       if (body.report) status.append(" ", importReportButton(body.report));
       if (body.ids && body.ids.length && (await ensureModule("settingsData"))) undoImport(body, status);
-      refreshEntries(body.ids || []).catch(() => {});
+      refreshEntries([...(body.ids || []), ...(body.mended || [])]).catch(() => {});
       refreshJobRuns();
     } catch (error) {
       status.textContent = error.message || `Couldn't import from ${spec.label}.`;

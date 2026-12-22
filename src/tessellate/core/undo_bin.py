@@ -13,8 +13,8 @@ knows about a table: the caller hands over a plain dict (rows go through
 
 Kept on disk under `<data dir>/undo-bin/<token>/`, so a restart does not
 lose the way back, and pruned by age (`KEEP_DAYS`) the next time anything is
-stashed. The folder is not part of a backup: it is a second chance, not a
-copy. A token is an unguessable hex string and is checked as one before it
+stashed; a picture or a file is the bin's (`core/file_bin.py`) and stays as
+long as a binned note does. The folder is part of a backup, as a binned note is (`core/backup_files.py`). A token is an unguessable hex string and is checked as one before it
 names a path.
 """
 
@@ -25,16 +25,17 @@ import json
 import os
 import re
 import shutil
-import time
 import uuid
-from datetime import date, datetime
+from collections.abc import Iterator
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 from fastapi import HTTPException
 from sqlalchemy import inspect
 
-from tessellate.core import paths
+from tessellate.core import clock, paths
 
 FOLDER = "undo-bin"
 #: How long a deleted thing can still be brought back. Long enough for a
@@ -42,6 +43,35 @@ FOLDER = "undo-bin"
 #: second copy of the notebook.
 KEEP_DAYS = 14
 _TOKEN = re.compile(r"^[0-9a-f]{32}$")
+#: The kinds listed in the Library's bin, which keeps them (`core/file_bin.py`).
+FILE_KINDS = ("media", "attachment")
+
+
+@dataclass(frozen=True)
+class Stash:
+    """One stash as it is on disk."""
+
+    token: str
+    kind: str
+    payload: dict[str, Any]
+    at: datetime
+    folder: Path
+
+
+def stashes(data_dir: Path) -> Iterator[Stash]:
+    """Every readable stash. One a killed delete left half written is skipped."""
+    root = _root(data_dir)
+    for folder in root.iterdir() if root.is_dir() else ():
+        record = folder / "stash.json"
+        try:
+            if not _TOKEN.match(folder.name):
+                continue
+            data = json.loads(record.read_text(encoding="utf-8"))
+            stamp = data.get("at")  # a stash from before 2026-12-22 has none
+            at = datetime.fromisoformat(stamp) if stamp else datetime.fromtimestamp(record.stat().st_mtime, timezone.utc)
+            yield Stash(folder.name, data["kind"], data["payload"], at, folder)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue
 
 
 def _root(data_dir: Path) -> Path:
@@ -58,20 +88,17 @@ def _folder(data_dir: Path, token: str) -> Path:
 
 
 def prune(data_dir: Path, days: int = KEEP_DAYS) -> int:
-    """Remove stashes older than `days`. Returns how many went."""
-    root = _root(data_dir)
-    if not root.is_dir():
-        return 0
-    cutoff = time.time() - days * 86400
-    gone = 0
-    for folder in root.iterdir():
-        try:
-            if folder.is_dir() and folder.stat().st_mtime < cutoff:
-                shutil.rmtree(folder, ignore_errors=True)
-                gone += 1
-        except OSError:
-            continue
-    return gone
+    """Remove stashes older than `days`, the bin's files apart. Returns how many went."""
+    cutoff = clock.utc() - timedelta(days=days)
+    old = [s.folder for s in stashes(data_dir) if s.kind not in FILE_KINDS and s.at < cutoff]
+    for folder in old:
+        shutil.rmtree(folder, ignore_errors=True)
+    return len(old)
+
+
+def empty(data_dir: Path) -> None:
+    """Every stash gone: the notebook was emptied, the bin included."""
+    shutil.rmtree(_root(data_dir), ignore_errors=True)
 
 
 def stash(
@@ -103,7 +130,7 @@ def stash(
             shutil.copy2(source, held)
         kept.append(name)
     (folder / "stash.json").write_text(
-        json.dumps({"kind": kind, "payload": payload, "files": kept}), encoding="utf-8"
+        json.dumps({"kind": kind, "at": clock.utc().isoformat(), "payload": payload, "files": kept}), encoding="utf-8"
     )
     return token
 
@@ -125,8 +152,35 @@ def take(data_dir: Path, kind: str, token: str) -> tuple[dict[str, Any], dict[st
     return data["payload"], files
 
 
+def rewrite(stash: Stash) -> None:
+    """Save a stash whose payload was changed, whole or not at all."""
+    record = stash.folder / "stash.json"
+    data = json.loads(record.read_text(encoding="utf-8")) | {"payload": stash.payload, "at": stash.at.isoformat()}
+    part = record.with_suffix(".part")
+    part.write_text(json.dumps(data), encoding="utf-8")
+    os.replace(part, record)
+
+
+def put_back(source: Path | None, dest: Path) -> bool:
+    """The kept bytes at `dest` again. The stash keeps its own copy until
+    `finish`, so a restore that fails after this can be tried again. Whether it put them there."""
+    if source is None or not source.is_file() or dest.exists():
+        return False
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.link(source, dest)
+    except OSError:  # a disk without links: whole or not at all
+        part = dest.with_name(f"{dest.name}.part")
+        try:
+            shutil.copy2(source, part)
+            os.replace(part, dest)
+        finally:
+            part.unlink(missing_ok=True)
+    return True
+
+
 def finish(data_dir: Path, token: str) -> None:
-    """Drop a stash that has been put back."""
+    """Drop a stash that has been put back, or deleted for good."""
     shutil.rmtree(_folder(data_dir, token), ignore_errors=True)
 
 
