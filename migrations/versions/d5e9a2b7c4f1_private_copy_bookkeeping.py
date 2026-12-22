@@ -45,5 +45,6 @@ def downgrade() -> None:
     """Downgrade schema."""
     for table, column, _kind in _COLUMNS:
         if column in _existing_columns(table):
-            with op.batch_alter_table(table, schema=None) as batch_op:
+            #: Keys are not followed: a partly built notebook may not hold the table one points at.
+            with op.batch_alter_table(table, schema=None, reflect_kwargs={"resolve_fks": False}) as batch_op:
                 batch_op.drop_column(column)
