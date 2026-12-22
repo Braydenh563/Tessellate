@@ -69,7 +69,7 @@
   function contactDetailRow(d) {
     const kind = d.kind === "birthday" ? { icon: "ph-cake", word: "Every year" } : CONTACT_DETAIL_KINDS[d.kind] || CONTACT_DETAIL_KINDS.link;
     const row = document.createElement("div");
-    row.className = "inbox-row contact-detail";
+    row.className = `inbox-row contact-detail${d.kind === "birthday" ? " contact-born" : ""}`;
     const value = kind.href ? document.createElement("a") : document.createElement("span");
     value.className = "contact-detail-value";
     if (kind.href) {

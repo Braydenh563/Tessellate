@@ -492,6 +492,14 @@
   flex: 0 0 9rem;
   overflow-wrap: anywhere;
 }
+/* The day leads and "In 72 days" follows: a kind's word leads the rows above, and this is not one. */
+.contact-section > .contact-born {
+  flex-direction: row;
+  justify-content: flex-start;
+}
+.contact-section > .contact-born > .entity-row-sub {
+  flex: 0 1 auto;
+}
 .contact-description,
 .contact-log-text {
   margin: 0;
