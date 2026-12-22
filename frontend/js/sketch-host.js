@@ -12,6 +12,7 @@
     save: saveSketch,
     toast: (message, isError = false) => toast(message, isError),
     toastAction: (message, label, run) => toastAction(message, label, run),
+    onResize: (job) => onViewportResize(job),
     confirm: (message, options) => confirmDialog(message, options),
     prefs: {
       get: (key, fallback) => prefs.json(`sketch-pad-${key}`, fallback),

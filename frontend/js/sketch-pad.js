@@ -39,6 +39,8 @@
     //: (message, label, run) => void: a notice with one button. Null leaves
     //: the status line to say it, without the button.
     toastAction: null,
+    //: ({ write }) => stop: the app's one resize phase (prefs.js). With none, the pad's own watch on the page does.
+    onResize: null,
     //: (message, { confirmLabel, cancelLabel }) => Promise<boolean>.
     confirm: async (message) => window.confirm(message),
     //: { get(key, fallback), set(key, value) }. With none the settings last
@@ -336,6 +338,13 @@
     for (const [opener, panel] of [[S.el.add, S.el.picker], [S.el.page, S.el.pagePanel], [S.el.styleToggle, S.el.style]]) opener.setAttribute("aria-controls", panel.id);
     wireHelp();
     root.addEventListener("focusin", onRoveFocus);
+    S.unresize?.();
+    S.unresize = S.host.onResize?.({
+      write: () => {
+        S.rect = null;
+        if (!viewportWatch && S.open && S.fitted) fit();
+      },
+    });
     arrange();
   }
 
@@ -1600,13 +1609,6 @@
     else if (S.open && S.fitted) fit();
     if (S.open) pop.place();
   }) : null;
-  onViewportResize({ // the one resize phase (prefs.js)
-    write: () => {
-      S.rect = null;
-      if (!viewportWatch && S.open && S.fitted) fit();
-    },
-  });
-
   window.SketchPad = {
     open,
     requestClose,
@@ -1616,5 +1618,6 @@
     //: For tests and sweeps: the pure helpers and the live state.
     _geometry: ink,
     _state: S,
+    _render: render,
   };
 })();

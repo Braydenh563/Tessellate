@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Quick sketch: page sizes (landscape, portrait, square, wide), patterns (dots, grid, lines) and papers, see-through included; a picture pasted, dropped or put on the page (M); Select takes hold of a mark or a box of them to move, resize, copy, cut and paste; a stroke held still becomes the line, box or ring it was; two fingers zoom.
 - Quick sketch: a saved sketch opens again with its marks. The page is kept inside the picture (without anything the ink covers: hidden marks and pixels are taken out first); in the note, the picture's button or the viewer's More has Draw on this picture, for any picture, and Save to the note puts the new one in its place as one undo step. Older sketches open as a picture under the ink.
 - Quick sketch: More, Open on a board carries the sketch on as a new board, each mark an item of its own (strokes, shapes, text, pictures, the paper).
+- Quick sketch on its own page (`tools/sketch-standalone/`) opens again: it stopped at one of the app's helpers, which that page does not have.
 - Notes: a picture's size and alignment button is there from the first hover; it had waited for the Library to be opened (`notePicture`, a small bundle of its own).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).

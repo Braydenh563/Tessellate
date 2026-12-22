@@ -331,7 +331,9 @@ def test_the_listeners_moved_in_401_are_jobs_in_the_phase() -> None:
         ("bg-art.js", "onViewportResize({"),
         ("library-ocr-edit.js", "onViewportResize({ write: () =>"),
         ("panel-movable.js", "onViewportResize({ write: panelWindowResized });"),
-        ("sketch-pad.js", "onViewportResize({"),
+        # The pad also runs with none of the app's scripts (tools/sketch-standalone/), so its host hands the phase over.
+        ("sketch-host.js", "onResize: (job) => onViewportResize(job),"),
+        ("sketch-pad.js", "S.host.onResize?.({"),
         ("whiteboard.js", "onViewportResize({ write: wbScheduleCull });"),  # the board's files, joined
         ("whiteboard.js", "onViewportResize({ write: wbClearCanvasRectCache });"),
         ("menus.js", "onViewportResize({ // the one resize phase (prefs.js)"),

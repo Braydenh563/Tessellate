@@ -269,3 +269,20 @@ def test_the_page_becomes_items_the_board_accepts():
 
 def test_a_see_through_page_puts_no_paper_on_the_board():
     assert _ink("return ink.boardItems({ w: 960, h: 600, paper: 'none', ops: [line(0, 0, 9, 9)] }, { alpha: 0.4 }).length;") == 1
+
+
+def test_the_pad_loads_with_none_of_the_apps_scripts_beside_it():
+    """`tools/sketch-standalone/` runs the pad's files alone. A bare call to one of the app's helpers at load
+    (`onViewportResize`) left that page empty: nothing was drawn and nothing said why."""
+    parts = ["ink-shapes", "sketch-ink", "sketch-file", "sketch-colour", "sketch-page", "sketch-select", "sketch-pad"]
+    script = (
+        "const vm = require('vm'), fs = require('fs');"
+        "const window = { matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {} };"
+        "const document = { addEventListener() {}, documentElement: {} };"
+        "const scope = vm.createContext({ window, document, console });"
+        f"for (const f of {json.dumps([str(JS / f'{name}.js') for name in parts])}) vm.runInContext(fs.readFileSync(f, 'utf8'), scope, {{ filename: f }});"
+        "process.stdout.write(typeof window.SketchPad.open);"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=False)
+    assert out.returncode == 0, out.stderr[-800:]
+    assert out.stdout == "function"
