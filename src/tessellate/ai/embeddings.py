@@ -437,7 +437,6 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
         run.fail("Couldn't finish adding the missing search vectors. The log has the reason.")
     finally:
         session.close()
-        jobruns.stop_asked.discard("embeddings-backfill")
     return fixed
 
 
