@@ -379,10 +379,21 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     ];
   }
 
+  //: **A settled card's line stops asking** (2026-12-22 audit, c1): "Press Confirm to do it, or Cancel."
+  //: and "Add another? Confirm below and I'll add it." stood above "All set" with only Undo left. The sentence
+  //: that asks goes, wherever in the line it stands; what was asked about stays.
+  const ASKS_CONFIRM = /([.?!”])(?: Add another\?)?\s+[^.?!:“”]*\bConfirm\b[^.?!:“”]*\.(?: Cancel drops it\.)?(?![^“]*”)/g;
+  function askSettled(answer) {
+    const words = answer && document.createTreeWalker(answer, NodeFilter.SHOW_TEXT);
+    while (words?.nextNode()) if (words.currentNode.data.includes("Confirm")) words.currentNode.data = words.currentNode.data.replace(ASKS_CONFIRM, "$1");
+  }
+  chatHistoryToSend.asked = askSettled;
   chatHistoryToSend.settle = (card, event, outcome, { made, ...extra } = {}) => {
+    askSettled(card.closest(".msg.assistant, #chat-results") || card.parentElement);
+    const msg = card.closest(".msg.assistant");
+    if (!msg) return; // the Ask page keeps no thread: there is no turn to save the outcome to
     const framed = made && (made.note_ids?.length || made.refs?.length) ? made : null;
     chatHistoryToSend.ran = outcome === "done" ? { label: event.label || event.name || "", turns: chatConv.turns.length, ...(framed ? { made: framed } : {}) } : null;
-    const msg = card.closest(".msg.assistant");
     const send = () => {
       const index = msg.turnIndex ?? [...$("chat-messages").querySelectorAll(".msg.assistant")].indexOf(msg);
       if (chatConv.id === null || index < 0 || !Number.isInteger(event.act_slot)) return;

@@ -10,8 +10,8 @@ function chatRepaint(step) {
   };
 }
 
-function chatPut(path, body) {
-  return apiJson(`/conversations/${path}`, { method: "PUT", ...(body ? { body: JSON.stringify(body) } : {}) });
+function chatPut(path, body, verb = "PUT") {
+  return apiJson(`/conversations/${path}`, { method: verb, ...(body ? { body: JSON.stringify(body) } : {}) });
 }
 
 //: Rename, pin and archive toast with Undo, as delete does (A32); `said` replaces the default sentence.
@@ -131,8 +131,20 @@ function chatEditUndo(id, turnIndex, cut, newId) {
 }
 
 //: A bare "undo" or "redo" typed in chat (audit 1028 E13), or the line that
-//: says there is nothing to take back.
-function chatHistoryTyped(undo) {
-  if (!surfaceHistory(undo ? "undo" : "redo") && !(undo ? undoStack : redoStack).length) toast(undo ? "Nothing to undo." : "Nothing to redo.");
-  else (undo ? performUndo : performRedo)();
+//: says there is nothing to take back. In a chat with a thread the typed line
+//: stays, with what was taken back under it (2026-12-22 audit, b1: the line
+//: vanished and a toast alone said it), saved as a turn like any other.
+async function chatHistoryTyped(undo, typed = "") {
+  const from = undo ? undoStack : redoStack;
+  const onPage = surfaceHistory(undo ? "undo" : "redo");
+  const last = from.at(-1);
+  if (!onPage && !last) return void toast(undo ? "Nothing to undo." : "Nothing to redo.");
+  await (undo ? performUndo : performRedo)();
+  //: A failed one is back where it was, and its toast says why.
+  if (onPage || !typed || chatConv.id === null || (undo ? redoStack : undoStack).at(-1) !== last) return;
+  const answer = `${undo ? "Taken back" : "Done again"}: ${last.label[0].toLowerCase()}${last.label.slice(1)}.`;
+  const id = chatConv.id;
+  await chatPut(`${id}/turns`, { question: typed, answer }, "POST");
+  if (chatConv.id === id) await openConversation(id);
+  document.getElementById("chat-input")?.focus();
 }

@@ -367,6 +367,8 @@
     } else if (surface === "settings") openSettingsModal();
     else if (surface === "goals") switchTab("notes").then(() => showNotesSection("goals"));
     else if (PLACES[surface]) PLACES[surface](detail);
+    //: A part smaller than a tab ("open backup settings", "go to the bin"): `place_acts` names the feature.
+    else if (surface.startsWith("reveal:")) revealFeature(surface.slice(7));
     else switchTab(surface);
   }
 

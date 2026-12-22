@@ -370,7 +370,7 @@
       }
       if (preset == null && CHAT_UNDO_WORDS.test(typed)) {
         input.value = "";
-        return { done: true, value: chatWriteRecord("chatHistoryTyped", /^undo/i.test(typed)) };
+        return { done: true, value: chatWriteRecord("chatHistoryTyped", /^undo/i.test(typed), typed) };
       }
 
       // Plan mode is applied here, on the way out, rather than by whatever control
@@ -624,7 +624,7 @@
   // follow-ups it is fired after the turn is saved, never awaited, silent on
   // every failure, and only drawn if its bubble is still on screen.
   async function offerReminder(bubble, question) {
-    if (!bubble || !question) return;
+    if (!bubble || !question || bubble.querySelector(".tool-confirm")) return; // a card is already the act
     let found = null;
     try {
       const read = await apiJson("/reminders/suggest", {
