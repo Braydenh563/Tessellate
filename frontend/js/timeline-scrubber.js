@@ -481,12 +481,13 @@
     // views render from it. A feed painted from the table or the calendar has
     // scrollTop 0, which is the days ahead, not Today (INBOX 1733).
     paintTimeline();
-    if (mode === "feed") timelineScrollToToday();
+    if (mode === "feed" || mode === "table") timelineScrollToToday();
   }
 
   //: Today's section at the top of the feed's window, the days ahead above it
   //: (INBOX 904 B72); a fresh read and the dock's Today both land here.
   function timelineScrollToToday() {
+    if (timelineViewMode() === "table") return timelineTableToToday();
     const feed = $("timeline-feed");
     const today = timelineBucketKey(new Date(), feed.dataset.scale || "day");
     const section = feed.querySelector(`.timeline-bucket[data-bucket="${today}"]`) || feed.firstElementChild;
@@ -505,6 +506,32 @@
       feed.style.paddingBottom = `${Math.max(0, Math.min(room, box.scrollTop + box.clientHeight - (box.scrollHeight - room)))}px`;
     }
     return section;
+  }
+
+  //: The row Today means in a date-sorted table: newest first, the first that
+  //: has reached today (the days ahead are above it); oldest first, the first
+  //: from today on. Failing that, the one nearest it.
+  function timelineTodayRow(sorted, dir, now = new Date()) {
+    const day = new Date(now);
+    day.setHours(0, 0, 0, 0);
+    if (dir !== "asc") day.setDate(day.getDate() + 1);
+    return sorted.find((row) => (dir === "asc" ? row.when >= day : row.when < day)) || sorted[sorted.length - 1] || null;
+  }
+
+  //: The table's half (audit b3: a phone opens on the table, and it opened
+  //: months ahead). Sorted by another column, Today has no place in it.
+  function timelineTableToToday() {
+    if (timelineSort.key !== "when") return null;
+    const found = timelineTodayRow(timelineSortedRows(timelineVisibleRows()), timelineSort.dir);
+    const tr = found && timelineRowByKey(found.key);
+    if (!tr) return null;
+    const box = $("timeline-scroll");
+    const head = $("timeline-table-head").offsetHeight;
+    //: Twice, as the feed does: the shells scrolled past change height when built.
+    const gap = () => tr.getBoundingClientRect().top - box.getBoundingClientRect().top - head;
+    box.scrollTop += gap();
+    box.scrollTop += gap();
+    return tr;
   }
 
   //: **Search filters, it does not dim** (decision 2). Dimming left every row in
@@ -763,6 +790,11 @@
       if (timelineStripEnd) {
         timelineStripEnd = null;
         renderTimelineDayStrip();
+      }
+      //: A date question: a table sorted by another column goes back to the date.
+      if (timelineViewMode() === "table" && timelineSort.key !== "when") {
+        timelineSort = { key: "when", dir: "desc" };
+        paintTimeline();
       }
       timelineFocusFirstIn(timelineScrollToToday());
     });
