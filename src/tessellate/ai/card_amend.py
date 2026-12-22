@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
-from tessellate.ai import commands, commands_reminders, consent_store
+from tessellate.ai import commands, commands_reminders, consent_store, recognise
 from tessellate.core.lazyre import lazy_compile
 
 _CUE = r"(?:no|nope|actually|ok|okay|oh|wait|sorry|please)\b,?\s*"
@@ -18,12 +18,13 @@ _CUE = r"(?:no|nope|actually|ok|okay|oh|wait|sorry|please)\b,?\s*"
 _SAID = lazy_compile(
     rf"^\s*(?:{_CUE})*(?:(?:make|change|move|set) (?:it|that)\s+(?:to |for )?)?(?P<when>.+?)(?:\s+instead)?(?:,? please)?[.!\s]*$", re.I
 )
-#: The phrase names a day; without one the card keeps its date.
-_DAY = lazy_compile(
-    r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(?:today|tonight|tomorrow|next|week|month|january|february|march|april"
-    r"|may|june|july|august|september|october|november|december)\b|\b\d{1,2}(?:st|nd|rd|th)\b|\b\d{1,2}/\d{1,2}\b",
-    re.I,
-)
+#: The recogniser's kinds that hold a day; a clock time on its own does not.
+_DAY_KINDS = frozenset(("date", "datetime", "range"))
+
+
+def _names_day(phrase: str, now: datetime) -> bool:
+    """Whether the phrase names a day; without one the card keeps its date. A bare "21st" is read as "the 21st"."""
+    return any(span.kind in _DAY_KINDS for said in (phrase, f"the {phrase}") for span in recognise.recognise(said, now=now))
 
 
 def _reminder_step(proposal: dict | None) -> dict | None:
@@ -38,15 +39,16 @@ def new_due(question: str, key: str, now: datetime) -> datetime | None:
     if said is None:
         return None
     phrase = said["when"].strip()
+    names_day = _names_day(phrase, now)
     if not phrase.lower().startswith(("on ", "at ", "in ")):
-        phrase = f"{'on' if _DAY.search(phrase) else 'at'} {phrase}"
+        phrase = f"{'on' if names_day else 'at'} {phrase}"
     _rest, parsed = commands_reminders._read_when(f"it {phrase}", now, None)  # noqa: SLF001
     #: Words left over ("at the gym") are not a time.
     if parsed is None or parsed["text"].strip(" ,.").lower() != "it":
         return None
     old = datetime.fromisoformat(arguments["due_at"])
     due = parsed["due_at"]
-    if not _DAY.search(phrase):
+    if not names_day:
         return datetime.combine(old.date(), due.time())
     return datetime.combine(due.date(), old.time()) if parsed.get("clock_unsaid") else due
 
