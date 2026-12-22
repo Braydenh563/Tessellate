@@ -21,7 +21,8 @@
   const QA_EDIT_PRIORITIES = [["normal", "Normal"], ["low", "Low priority"], ["high", "High priority"]];
 
   function qaEditRead(state) {
-    const priority = state.reading?.slots?.priority;
+    //: `opts.priority`: a box whose own mark in the words ("!high") sets it.
+    const priority = state.opts.priority?.(state.text) || state.reading?.slots?.priority;
     return QA_EDIT_PRIORITIES.some(([value]) => value === priority) ? priority : "normal";
   }
 
@@ -100,16 +101,27 @@
     control.className = "qa-chip-input";
     control.setAttribute("aria-label", `Set the ${name}`);
     let done = false;
-    const close = (refocus) => {
+    const close = (refocus, toWords) => {
       if (done) return;
       done = true;
       kit.draw(state);
-      //: Only when the keys closed it: a press elsewhere keeps the focus it took.
-      if (refocus) state.row.querySelector(`[data-edit="${mark}"]`)?.focus();
+      //: Only when the keys closed it: a press elsewhere keeps the focus it took. An add line's pick goes back to its
+      //: words, so the next Enter adds rather than opening the picker again.
+      if (refocus) (toWords ? state.field : state.row.querySelector(`[data-edit="${mark}"]`))?.focus();
     };
     const keep = () => {
       const value = control.value;
-      if (!value && fields[0] !== "recurring") return;
+      if (!value && fields[0] !== "recurring") {
+        //: Clear on an add line, where the chip holds what was read: the words stay words.
+        if (!state.opts.short) return;
+        for (const field of fields) delete state.edits?.[field];
+        if (span) {
+          state.on.delete(kit.key(span));
+          state.off.add(kit.key(span));
+        }
+        close(true, true);
+        return;
+      }
       //: What the words alone say, so the edit knows when they change.
       const read = kit.slotsOf({ ...state, edits: null });
       const parts = fields.length > 1 ? value.split("T") : [value];
@@ -122,13 +134,16 @@
         state.on.add(kit.key(span));
       }
       //: A day and time is two choices in one panel: it stays until it is left.
-      if (fields.length === 1) close(true);
+      if (fields.length === 1) close(true, state.opts.short);
       else state.opts.onSlots?.(kit.slotsOf(state));
     };
     control.addEventListener("change", keep);
+    //: The picker closed with nothing more to choose (menus-help.js): the chip comes back, holding what was kept.
+    const back = () => setTimeout(() => close(host.contains(document.activeElement)), 0);
     for (const old of state.row.querySelectorAll(`[data-edit="${mark}"], [data-edits="${mark}"]`)) old.classList.add("hidden");
     const host = document.createElement("span");
     host.className = "qa-chip-host";
+    host.addEventListener("help:close", back);
     host.append(control);
     anchor.after(host);
     host.addEventListener("keydown", (event) => {
@@ -152,8 +167,8 @@
     //: The picker's shell is put on by an observer, a turn after the control lands.
     setTimeout(() => {
       const opener = host.querySelector(".select-opener");
-      if (opener) opener.click();
-      else control.focus();
+      if (!opener) return control.focus();
+      opener.click();
     }, 0);
   }
 
@@ -167,10 +182,16 @@
     const edits = state.edits || {};
     const shown = new Set();
     const chips = [...row.querySelectorAll(".qa-chip")];
+    const held = {};
     spans.forEach((span, i) => {
       const fields = QA_EDIT_FIELDS[span.kind];
       const el = chips[i];
       if (!fields || !el) return;
+      //: An add line shows a read day or time filled in its own Day and Time chip, never a second chip beside it.
+      if (state.opts.short && span.kind !== "duration" && span.kind !== "recurrence") {
+        for (const field of fields) held[field] = span;
+        return el.remove();
+      }
       fields.forEach((field) => shown.add(field));
       el.dataset.edits = fields.join(" ");
       if (fields.some((field) => edits[field])) {
@@ -204,8 +225,9 @@
       if (shown.has(field) || ((field === "date" || field === "time") && slots.seconds)) continue;
       const value = slots[field];
       const set = field === "priority" ? value !== "normal" : !!value;
-      const words = set ? qaEditWords(field, value) : `Add a ${QA_EDIT_NAMES[field]}`;
-      const add = chip(`ph:${QA_EDIT_ICONS[field]} ${words}`, `tag qa-chip-add${set ? " is-set" : ""}`, () => qaEditOpen(state, add, [field], kit, null));
+      const name = QA_EDIT_NAMES[field];
+      const words = set ? qaEditWords(field, value) : state.opts.short ? name[0].toUpperCase() + name.slice(1) : `Add a ${name}`;
+      const add = chip(`ph:${QA_EDIT_ICONS[field]} ${words}`, `tag qa-chip-add${set ? " is-set" : ""}`, () => qaEditOpen(state, add, [field], kit, held[field] || null));
       add.dataset.edit = field;
       add.dataset.kind = field;
       add.dataset.value = value || "";

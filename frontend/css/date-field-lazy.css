@@ -1,0 +1,74 @@
+/* date-field-lazy.css: the date and time panel's look, loaded with date-field.js. The grid is the Timeline month
+   pop's (06-timeline-dialogs.css); here its days have no box of their own: today is ringed, the chosen one filled,
+   days gone by are quieter. */
+.date-pop .date-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.date-pop .date-presets > button {
+  flex: 1 1 auto;
+}
+
+.date-pop input[type="text"] {
+  width: 100%;
+  margin: 0;
+}
+
+/* The status line says only what could not be read: empty, it takes no room. */
+.date-pop .status {
+  margin: 0;
+  min-height: 0;
+}
+
+.date-pop .date-foot {
+  justify-content: flex-end;
+}
+
+.date-pop .timeline-monthpop-grid .timeline-monthday.ghost.small {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.date-pop .timeline-monthpop-grid .timeline-monthday.ghost.small:not(:hover, [aria-pressed="true"]) {
+  background: transparent;
+}
+
+.date-pop .timeline-monthpop-grid .timeline-monthday.is-past {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.date-pop .timeline-monthpop-grid .timeline-monthday.ghost.small.is-today {
+  border-color: var(--accent);
+}
+
+.date-pop .timeline-monthpop-grid .timeline-monthday.ghost.small[aria-pressed="true"] {
+  border-color: var(--accent-surface);
+  background: var(--accent-surface);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+/* The day's times keep their own few rows and the panel scrolls: as a shrinking flex item the list closed to nothing
+   under a month grid. The padding is the focus ring's room. */
+.date-pop .dt-times {
+  flex: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  height: calc(var(--control-h-touch) * 4);
+  overflow-y: auto;
+  padding: var(--space-2);
+}
+
+/* On a phone the month is taller than the room on either side of its field: it stands at the bottom edge instead
+   (placeHelpPopover leaves it unplaced there). */
+@media (max-width: 599.98px) {
+  .date-pop.help-popover {
+    top: auto;
+    bottom: var(--space-2);
+    left: var(--space-2);
+    width: calc(100vw - 2 * var(--space-2));
+    max-height: calc(100dvh - var(--space-6));
+  }
+}

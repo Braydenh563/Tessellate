@@ -429,23 +429,31 @@
     return li;
   }
 
+  //: The day and due time a reading gives a task: `due` is null with no day, or one that is no date.
+  function dueOf(slots) {
+    //: "every friday" says a repeat and no day of its own: `first` is the day it starts, so the repeat is kept (L-general-2907).
+    let day = slots?.date || slots?.first;
+    //: A time with no day (the Time chip alone) is today's, or tomorrow's once it has gone by.
+    const alone = !day && !!slots?.time;
+    if (alone) day = new Date().toLocaleDateString("sv");
+    if (!day) return { day, due: null };
+    const when = new Date(`${day}T${slots.time || "09:00"}`);
+    //: "today" with no hour, typed after nine: an hour from now, not a time gone by (the server refused it and the task had no due time).
+    if (!slots.time && when < Date.now() && when.toDateString() === new Date().toDateString()) when.setTime(Math.min(Date.now() + 3600000, new Date(when).setHours(23, 59)));
+    if (alone && when < Date.now()) when.setDate(when.getDate() + 1);
+    return { day, due: Number.isNaN(when.getTime()) ? null : when };
+  }
+
   //: The words typed, read for the box's date and time by the app's own quick-add reading, and for the priority mark.
   async function readTask(field) {
     let text = field.value.trim();
-    let due = null;
     const slots = await quickAddSlots(field).catch(() => null);
-    //: "every friday" says a repeat and no day of its own: `first` is the day it starts, so the repeat is kept (L-general-2907).
-    const day = slots?.date || slots?.first;
-    if (day) {
-      const when = new Date(`${day}T${slots.time || "09:00"}`);
-      //: "today" with no hour, typed after nine: an hour from now, not a time gone by (the server refused it and the task had no due time).
-      if (!slots.time && when < Date.now() && when.toDateString() === new Date().toDateString()) when.setTime(Math.min(Date.now() + 3600000, new Date(when).setHours(23, 59)));
-      if (!Number.isNaN(when.getTime())) due = when;
-      if (slots.title) text = slots.title.trim() || text;
-    }
-    const level = MARK.exec(text)?.[1]?.toLowerCase() || field.form.querySelector(".list-add-priority")?.value || "normal";
+    const { day, due } = dueOf(slots);
+    if (day && slots.title) text = slots.title.trim() || text;
+    const level = slots?.priority || MARK.exec(text)?.[1]?.toLowerCase() || "normal";
     text = text.replace(MARK, " ").replace(/\s+/g, " ").trim();
-    return { text, due, level, recurring: slots?.recurring || "none", ask: slots?.ask };
+    //: The reader asks "when?" of any words with no day, and a task needs none: only words that name a day are asked about.
+    return { text, due, level, recurring: slots?.recurring || "none", ask: day ? slots.ask || "" : "" };
   }
 
   async function submitTask(project, field) {
@@ -453,6 +461,8 @@
     const { text, due, level, recurring, ask } = await readTask(field);
     if (!text || (ask && quickAddAsk(field))) return;
     const typed = field.value;
+    //: The chips chosen were this task's: the next one starts with none.
+    quickAddClear(field);
     field.value = "";
     field.dispatchEvent(new Event("input"));
     const words = level === "normal" ? text : `${text} !${level}`;
@@ -469,27 +479,23 @@
     }, "add that");
   }
 
-  //: The add line is the shared one (list-kit.js); it takes a priority picker, which a mark typed in the words moves, and the app's quick-add chips (dates and times, read as the reminder box reads them).
+  //: The add line is the shared one (list-kit.js) with the app's quick-add chips in it: day, time and priority, read from the words or chosen, and a repeat as the words say it. The Inbox's field stands at rest.
   function addLine(project) {
     return listAddLine({
       label: "Add a task",
       ariaLabel: `Add a task to ${project.title}`,
       key: `task-${project.entry_id}`,
+      always: isInbox(project),
       onSubmit: (field) => submitTask(project, field),
       decorate: (form, field) => {
-        const level = prioritySelect();
-        level.classList.add("list-add-priority");
-        level.setAttribute("aria-label", "Priority");
-        let typed = false;
-        field.addEventListener("input", () => {
-          const mark = MARK.exec(field.value)?.[1]?.toLowerCase();
-          if (mark) level.value = mark;
-          else if (typed) level.value = "normal";
-          typed = !!mark;
+        //: Escape empties the words, and the chips chosen for them with them.
+        form.addEventListener("keydown", (event) => {
+          if (event.key !== "Escape") return;
+          quickAddClear(field);
+          field.dispatchEvent(new Event("input"));
         });
-        form.append(level);
-        //: The add chips offer a date and a time: the priority has its own picker here, and a repeat is only what the words say.
-        quickAddAttach(field, "reminder", { after: form, adds: ["date", "time"] });
+        const priority = (words) => MARK.exec(words)?.[1]?.toLowerCase();
+        quickAddAttach(field, "reminder", { after: field, adds: ["date", "time", "priority"], always: true, short: true, priority });
       },
     });
   }
@@ -527,14 +533,17 @@
         { label: "ph:plus Add a task", run: () => document.querySelector(`[data-project="${project.entry_id}"] .list-add-open`)?.click() },
       ], `Menu for ${project.title}`) : null,
     });
-    //: An Inbox with nothing in it is a name and an Add a task on one line across the list, not a card of its own height.
-    li.classList.toggle("is-empty", !project.tasks.length && isInbox(project));
+    //: The Inbox is where a task is written down: across the list, its count beside its name, and empty it says what it is for.
+    const inbox = isInbox(project);
+    li.classList.toggle("is-inbox", inbox);
+    if (inbox) head.querySelector("h3").append(part("span", "task-inbox-count", ` ${counts.open}`));
     li.append(head);
     if (!folded) {
       const list = document.createElement("ul");
       list.className = "goal-items task-items";
       list.append(...project.tasks.filter((task) => shown(task, project.someday)).map((task) => taskRow(project, task)));
       li.append(list);
+      if (inbox && !list.children.length) li.append(part("p", "muted task-inbox-hint", "Tasks with no project land here."));
       if (tasksView.show === "open") li.append(addLine(project));
     }
     return li;

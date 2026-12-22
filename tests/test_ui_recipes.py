@@ -9899,7 +9899,7 @@ def test_a_checklist_is_one_component_on_goals_and_tasks_l2782():
         assert 'type = "checkbox"' not in view and 'createElement("progress")' not in view
         assert 'createElement("form")' not in view and "goal-add" not in view and "task-add" not in view
     css = (ROOT / "frontend" / "css" / "goals-lazy.css").read_text(encoding="utf-8")
-    assert ".list-add-open {" in css and ".list-add-form input:focus {" in css
+    assert ".list-add-open {" in css and ".list-add-form > input:focus {" in css
     assert ".goal-add" not in css and ".task-add" not in css
     assert "list-add" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
 

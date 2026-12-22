@@ -59,7 +59,15 @@
   border-style: dashed;
   background: transparent;
 }
-/* The picker stands where the chip stood while it is being set. */
+/* The picker stands where the chip stood while it is being set, dressed as that chip rather than as a form button. */
 .qa-chip-host {
   display: inline-flex;
+}
+.qa-chip-host .select-opener {
+  min-height: var(--target-min);
+  padding-block: 0;
+  border-color: var(--accent);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  font-size: var(--text-sm);
 }
