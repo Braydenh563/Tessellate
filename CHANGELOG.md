@@ -4,6 +4,9 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- A skill step that keeps getting the same answer stops at the first repeat and says how many times it tried, instead of asking the model nine times.
+- Confirm cards name notes, documents and reminders by their title instead of a number; three at most, then "and N more". A private note is still named by number only.
+- A skill run's plan and its reasons name what it can do in words ("list your tags") instead of tool ids.
 - Stop while the model is still waking keeps the answer from your notes that was on screen; it was deleted.
 - The answer shown while the model wakes is drawn like any answer, with no asterisks.
 - The answer shown while a model wakes, and kept when it fails, is the one the app gives with no model; it could lead with a passing mention.

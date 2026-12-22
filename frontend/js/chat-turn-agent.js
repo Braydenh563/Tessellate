@@ -259,7 +259,7 @@
       if (plan.tools?.length) {
         const line = document.createElement("div");
         line.className = "plan-tools";
-        line.textContent = `Tools for this run: ${plan.tools.join(", ")}`;
+        line.textContent = `This run can: ${(plan.tools_said || plan.tools.map((name) => name.replace(/_/g, " "))).join(", ")}`;
         el.appendChild(line);
       }
       holder.appendChild(el);
@@ -337,7 +337,8 @@
           state === "retrying" || state === "replanned" || state === "paging"
             ? `, ${stepStateWords(state, { ...event, reason })}`
             : `, ${reason}`;
-        item.appendChild(why);
+        //: Right after the step's own words: after the writes line it began a line with its comma.
+        item.insertBefore(why, item.querySelector(".plan-step-writes"));
       }
       //: Each step's diff after (row 3): what it wrote, each with its Undo.
       if (state === "done" && event.changes?.length) {

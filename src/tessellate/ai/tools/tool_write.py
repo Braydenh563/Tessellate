@@ -533,5 +533,5 @@ def _complete_reminder(session: Session, args: dict) -> dict:
     return {
         "id": reminder.id,
         "done": done,
-        "label": f"ph:check-circle Marked reminder #{reminder.id} {'done' if done else 'not done'}",
+        "label": f"ph:check-circle Marked “{reminder.text}” {'done' if done else 'not done'}",
     }
