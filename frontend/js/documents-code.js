@@ -1506,7 +1506,7 @@ function docCodeEditing(CM, type) {
       //: VS Code's own keys for these two (INBOX 404), free in the registry.
       { key: "F12", run: () => docGoToDefinition() },
       { key: "Shift-F12", run: () => docShowReferences() },
-      { key: "F2", run: () => { docRenameSymbol(); return true; } },
+      { key: "F2", run: () => { docShowReferences.rename(); return true; } },
       //: Go to symbol (L-documents-168): VS Code's Ctrl+Shift+O is a new chat here, so Ctrl+Alt+O.
       { key: "Mod-Alt-o", run: () => docOpenSymbols() },
       { key: "Mod-Shift-o", run: () => docOpenSymbols() }, //: VS Code's own chord; the app's new chat chord stands aside (L-documents-299)

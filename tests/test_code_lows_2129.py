@@ -45,7 +45,7 @@ def test_over_limit_save_offers_no_retry():
 
 
 def test_references_menu_one_row_per_line():
-    src = (JS / "documents-code-tools.js").read_text(encoding="utf-8")
+    src = (JS / "documents-code-names.js").read_text(encoding="utf-8")
     assert "One row per line" in src
 
 

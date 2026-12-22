@@ -110,7 +110,7 @@ const SNIP = `Sum a range ${Date.now() % 100000}`;
     console.log("panel", J(tab));
     if (phone) ok("on a phone the panel is a bottom sheet inside the window", tab.shown && tab.sheet && tab.inView && !tab.pageScroll, J(tab));
     else ok("the panel sits beside the editor without covering it", tab.shown && !tab.sheet && !tab.overlap && !tab.pageScroll && tab.editor[2] >= 600, J(tab));
-    ok("Snippets tab lists this file's language first", tab.shown && tab.heads[0] === "Python, this file" && tab.rows >= 5, J(tab));
+    ok("Snippets tab lists this file's language first", tab.shown && tab.heads.filter((h) => h !== "Yours")[0] === "Python, this file" && tab.rows >= 5, J(tab));
     ok("snippet rows inside the panel, none past its edge", tab.inView && tab.clipped === 0 && tab.rowH >= 36 && tab.expanded === "true", J(tab));
     await page.fill("#doc-snippet-search", "loop");
     await page.waitForTimeout(200);
@@ -177,7 +177,8 @@ const SNIP = `Sum a range ${Date.now() % 100000}`;
   if (want("assist")) {
     await page.evaluate(() => localStorage.setItem("docCodeSide", ""));
     await open("Assist probe", "py", "def add(a, b):\n    return a - b\n\n\nprint(add(1, 2))\n");
-    await page.click("#doc-code-assist-open");
+    if (phone) await page.evaluate(() => document.querySelector("[data-click-proxy=doc-code-assist-open]").click()); // A phone has it in More.
+    else await page.click("#doc-code-assist-open");
     await page.waitForTimeout(900);
     const shape = await page.evaluate(() => {
       const sec = document.getElementById("doc-code-assist");

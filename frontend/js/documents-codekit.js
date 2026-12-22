@@ -972,7 +972,7 @@
       run_tests: () => docRunCode({ mode: "test" }),
       run_file: () => docRunCode(),
       find_usages: () => docShowReferences(),
-      rename_symbol: () => docRenameSymbol(),
+      rename_symbol: () => docShowReferences.rename(),
       symbols: () => docOpenSymbols(),
     }[tool];
     //: After the press that asked: the quick fixes and the uses open as a menu, which that same click would close.

@@ -752,7 +752,7 @@ def test_definition_keys_and_find_in_documents():
 def test_f2_renames_every_use_and_the_status_after_a_kind_change_names_the_new_kind():
     # L-documents-168 (rename symbol) and L-documents-124 (the kind change says the new kind)
     editing = _function("docCodeEditing")
-    assert '{ key: "F2", run: () => { docRenameSymbol(); return true; } }' in editing
+    assert '{ key: "F2", run: () => { docShowReferences.rename(); return true; } }' in editing
     app = app_js_text()
     assert 'keys: "F2"' not in app.split("rename-symbol")[0].split("{ id:")[-1]
     names = (Path(__file__).resolve().parents[1] / "frontend/js/documents-code-names.js").read_text(encoding="utf-8")

@@ -652,7 +652,7 @@
     ["ph:arrow-line-down", "Go to line", () => window.CM6?.search.gotoLine(docCmView)],
     ["ph:tree-structure", "Go to symbol", () => docOpenSymbols()],
     ["ph:list-magnifying-glass", "Find uses", () => docShowReferences()],
-    ["ph:pencil-simple", "Rename this name", () => docRenameSymbol()],
+    ["ph:pencil-simple", "Rename this name", () => docShowReferences.rename()],
   ];
   //: After Assistant, before Find: Snippets, Format and Assistant are the menu's first code rows (L-documents-2081), these follow them.
   const anchor = document.querySelector('[data-click-proxy="doc-find-toggle"]');

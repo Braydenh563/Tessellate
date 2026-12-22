@@ -1,4 +1,6 @@
-"""What a tester who had not seen the code editor being built ran into (2026-12-22), driven in Chromium before and after."""
+"""Source text: a phone's sheet, a frame out of reach and the runner's page need a browser; the rules that can run do, in node.
+
+What a tester who had not seen the code editor being built ran into (2026-12-22), driven in Chromium before and after."""
 
 from __future__ import annotations
 
@@ -81,5 +83,5 @@ def test_part_of_a_file_that_misses_a_name_offers_the_whole_file():
 def test_rename_and_find_uses_are_reachable_without_a_key():
     """Source text: a phone's More menu has both, and Ctrl+K finds them by the words other editors use."""
     kind = _read("documents-file-kind.js")
-    assert '"Find uses", () => docShowReferences()' in kind and '"Rename this name", () => docRenameSymbol()' in kind
+    assert '"Find uses", () => docShowReferences()' in kind and '"Rename this name", () => docShowReferences.rename()' in kind
     assert 'words: "references usages list every use"' in _read("documents-commands.js")

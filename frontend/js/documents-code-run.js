@@ -341,6 +341,15 @@ function docRunClear() {
   docRun.rows = 0;
 }
 
+docRunRow.again = (row) => {
+  row.dataset.times = String((Number(row.dataset.times) || 1) + 1);
+  if (!row.querySelector(".cm-run-times")) {
+    const badge = document.createElement("span");
+    badge.className = "muted cm-run-times";
+    row.querySelector(".cm-run-text")?.after(badge);
+  }
+  row.querySelector(".cm-run-times").textContent = ` x ${row.dataset.times}`;
+};
 //: One row of output: its text, and the line it came from as a link back to the editor. Text only, never markup: this is
 //: the one place in the app that shows words a program chose.
 function docRunRow(level, text, line, into = null, follow = true) {
@@ -353,16 +362,7 @@ function docRunRow(level, text, line, into = null, follow = true) {
   //: N" button): "tick x 11", one link, and the row cap counts it once.
   const last = list.lastElementChild;
   if (last && level !== "input" && level !== "result" && last.dataset.said === `${level}\u0000${line || 0}\u0000${text}`) {
-    const times = (Number(last.dataset.times) || 1) + 1;
-    last.dataset.times = String(times);
-    let badge = last.querySelector(".cm-run-times");
-    if (!badge) {
-      badge = document.createElement("span");
-      badge.className = "muted cm-run-times";
-      last.querySelector(".cm-run-text")?.after(badge);
-    }
-    badge.textContent = ` x ${times}`;
-    return;
+    return docRunRow.again(last);
   }
   if (level === "error" && / is not defined/.test(text)) docRunNameHint(text, list);
   const row = document.createElement("li");

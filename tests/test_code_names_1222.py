@@ -1,4 +1,6 @@
-"""Rename (F2) and Find uses (Shift+F12) take the name the caret is on, not every word spelled like it.
+"""Source text: the menu, F2 and the lazy load need a browser; what a name takes is run in node.
+
+Rename (F2) and Find uses (Shift+F12) take the name the caret is on, not every word spelled like it.
 
 Found by a blind test, 2026-12-22: F2 on a method renamed a loop's variable of the same name and left the method's
 own calls, so the program broke; F2 on a loop variable renamed a constructor's parameter.
@@ -96,6 +98,6 @@ def test_f2_and_find_uses_read_the_same_names():
     tools = (JS / "documents-code-tools.js").read_text(encoding="utf-8")
     assert "documents-code-names.js" in tools
     assert "names.list()" in _function("docShowReferences")
-    assert "const docRenameSymbol = () => docShowReferences((names) => names.rename());" in tools
+    assert "docShowReferences.rename = () => docShowReferences((names) => names.rename());" in tools
 
 

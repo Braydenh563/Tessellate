@@ -441,7 +441,8 @@ def test_the_panel_draws_a_row_with_children_as_a_disclosure():
     code = with_pieces("documents-code.js")
     row = _fn(code, "docDebugValueRow")
     assert 'createElement("details")' in row and "cm-debug-children" in row
-    assert code.count("row.children") >= 2
+    #: One place makes the rows of the locals and of the globals, with their children.
+    assert "row.children" in code.split("docDebugRender.rows = ", 1)[1].split("\n", 1)[0] and code.count("docDebugRender.rows(") >= 2
     theme = documents_text()
     assert '".cm-debug-children"' in theme
 

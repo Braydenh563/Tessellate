@@ -219,30 +219,7 @@ function docStickyScroll(CM) {
         for (const [name, px] of Object.entries(vars)) this.dom.style.setProperty(`--sticky-${name}`, `${px}px`);
         if (key === this.key) return;
         this.key = key;
-        this.dom.replaceChildren(
-          ...headers.map((h) => {
-            const row = document.createElement("div");
-            row.className = "cm-sticky-line";
-            const number = document.createElement("span");
-            number.className = "cm-sticky-number";
-            number.textContent = vars.after || vars.gutter ? h.line + 1 : "";
-            //: Indented as the lines under it are drawn: 2em a step (`docIndentGuides`).
-            const said = this.view.state.doc.line(h.line + 1).text;
-            const unit = docFileType().indent || "  ";
-            const steps = unit === "\t" ? 0 : Math.floor(/^ */.exec(said)[0].length / unit.length);
-            const words = document.createElement("span");
-            words.className = "cm-sticky-text";
-            words.textContent = said.slice(steps * unit.length);
-            words.style.setProperty("--sticky-steps", steps);
-            row.append(number, words);
-            row.title = `Go to line ${h.line + 1}`;
-            row.addEventListener("mousedown", (event) => {
-              event.preventDefault();
-              jumpToDocLine(h.line);
-            });
-            return row;
-          })
-        );
+        this.dom.replaceChildren(...headers.map((h) => docStickyScroll.line(h.line, this.view.state.doc, vars.gutter > 0)));
       }
       destroy() {
         this.measureDead = true;
@@ -253,6 +230,29 @@ function docStickyScroll(CM) {
   );
   return docStickyCache;
 }
+
+//: One pinned line: its number, and its words indented as the lines under it are drawn, 2em a step (`docIndentGuides`).
+docStickyScroll.line = (at, doc, numbered) => {
+  const row = document.createElement("div");
+  row.className = "cm-sticky-line";
+  const number = document.createElement("span");
+  number.className = "cm-sticky-number";
+  number.textContent = numbered ? at + 1 : "";
+  const said = doc.line(at + 1).text;
+  const unit = docFileType().indent || "  ";
+  const steps = unit === "\t" ? 0 : Math.floor(/^ */.exec(said)[0].length / unit.length);
+  const words = document.createElement("span");
+  words.className = "cm-sticky-text";
+  words.textContent = said.slice(steps * unit.length);
+  words.style.setProperty("--sticky-steps", steps);
+  row.append(number, words);
+  row.title = `Go to line ${at + 1}`;
+  row.addEventListener("mousedown", (event) => {
+    event.preventDefault();
+    jumpToDocLine(at);
+  });
+  return row;
+};
 
 //: What a jump leaves clear: the pinned lines at the top, and the panel at the foot where it is a sheet over the code (a phone):
 //: "Line 7" in the output went to a line behind the output.
@@ -752,7 +752,7 @@ function docDebugKeepBreaks(id, rows) {
 }
 
 //: F2, VS Code's rename symbol: every use of the name at the caret becomes the new one, in one undo step.
-const docRenameSymbol = () => docShowReferences((names) => names.rename());
+docShowReferences.rename = () => docShowReferences((names) => names.rename());
 
 //: What a run says before it starts: the runner's own notice, else that Run does not stop at a breakpoint,
 //: only Debug does (L-documents-2129), so the dots do not look broken. A property, not a global (the scope ratchet).

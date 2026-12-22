@@ -50,7 +50,7 @@
     press.type = "button";
     press.className = "ghost small";
     press.textContent = "Add an example";
-    press.title = `Write the lines that go through ${field(kind)}, under the caret's line`;
+    press.title = `Write a loop over ${field(kind)}`;
     press.addEventListener("click", () => {
       const view = docCmView;
       if (!view) return;

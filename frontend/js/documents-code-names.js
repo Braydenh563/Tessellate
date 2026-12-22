@@ -67,9 +67,12 @@
   }
 
   const comesLater = (node, name) => {
-    for (let at = node.nextSibling; at; at = at.nextSibling) if (at.name === name) return true;
+    for (let at = node.nextSibling; at; at = at.nextSibling) if (name.test(at.name)) return true;
     return false;
   };
+
+  //: The last word of `a as b`, and a name after `import` that no `as` renames.
+  const pyImports = (at, before) => before === "as" || (before !== "." && at.nextSibling?.name !== "as" && comesAfter(at, "import"));
 
   function pyDefines(node) {
     let at = node;
@@ -83,7 +86,7 @@
       case "ParamList":
         return before === "AssignOp" ? null : parent.parent;
       case "AssignStatement":
-        return comesLater(at, "AssignOp") || comesLater(at, "TypeDef") ? parent : null;
+        return comesLater(at, /^(AssignOp|TypeDef)$/) ? parent : null;
       case "UpdateStatement":
       case "NamedExpression":
         return parent.firstChild.from === at.from ? parent : null;
@@ -91,9 +94,9 @@
       case "TryStatement":
         return before === "as" ? parent : null;
       case "ImportStatement":
-        return before === "as" || (before !== "." && at.nextSibling?.name !== "as" && comesAfter(at, "import")) ? parent : null;
+        return pyImports(at, before) ? parent : null;
       default:
-        return (parent.name === "ForStatement" || /ComprehensionExpression$/.test(parent.name)) && comesAfter(at, "for", "in") ? parent : null;
+        return /^ForStatement$|ComprehensionExpression$/.test(parent.name) && comesAfter(at, "for", "in") ? parent : null;
     }
   }
 
