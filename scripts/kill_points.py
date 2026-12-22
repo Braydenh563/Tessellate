@@ -177,6 +177,10 @@ def op_settings(client, box: Path) -> None:  # noqa: ANN001
     client.put("/preferences", json={"backup_retention_count": 7})
 
 
+def op_lock(client, box: Path) -> None:  # noqa: ANN001
+    client.post("/auth/lock")
+
+
 def op_open(client, box: Path) -> None:  # noqa: ANN001
     """The start itself, on a database that lacks a column and a version (`prepare`)."""
 
@@ -184,7 +188,7 @@ def op_open(client, box: Path) -> None:  # noqa: ANN001
 SCENARIOS = {
     "save": op_save, "edit": op_edit, "attach": op_attach, "import": op_import, "backup": op_backup,
     "restore": op_restore, "restore_zip": op_restore_zip, "private": op_private, "password": op_password,
-    "settings": op_settings, "migrate": op_open,
+    "settings": op_settings, "lock": op_lock, "migrate": op_open,
 }
 
 

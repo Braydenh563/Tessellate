@@ -32,6 +32,7 @@ import hmac
 import os
 import secrets
 import time
+from contextlib import suppress
 from pathlib import Path
 
 #: The two things a notification may do, in the order the signature names them.
@@ -87,13 +88,16 @@ def rotate(data_dir: str | os.PathLike[str] | None = None) -> None:
     """Forget every token handed out so far (the notebook was locked)."""
     global _key
     _key = secrets.token_bytes(32)
-    _loaded["from"] = None
+    _loaded["from"] = None if data_dir is None else Path(data_dir)
     if data_dir is not None:
+        path = Path(data_dir) / KEY_FILE
         try:
-            _write(Path(data_dir) / KEY_FILE, _key)
-            _loaded["from"] = Path(data_dir)
+            _write(path, _key)
         except OSError:
-            pass  # rotated in memory; the old file is unusable without the old key
+            #: A full disk still lets a file go: left there, the next start read the old key back.
+            for left in (path, path.with_name(path.name + ".tmp")):
+                with suppress(OSError):
+                    left.unlink(missing_ok=True)
 
 
 def forget_process() -> None:
