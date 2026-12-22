@@ -1015,13 +1015,13 @@ MORE_TOPICS: list[dict] = [
 
 MORE_TOPICS.extend(MID_TOPICS)
 
-#: How each entry is laid out as a system answer. `title` heads it, `path`
-#: says where it lives, `steps` are there when there is something to do in
-#: order. An entry with no meta is laid out from its id and body alone.
+#: How each entry is laid out as a system answer. `title` heads it, `path` says where it lives, `steps` are there
+#: when there is something to do in order. An entry with no meta is laid out from its id and body alone.
 TOPIC_META: dict[str, dict] = {
     "open-questions": {"title": "Open questions", "path": "Notes tab, Questions"},
     "goals-lists": {"title": "Goals and lists", "path": "Notes tab, Goals"},
     "note-tasks": {"title": "Tasks in your notes", "path": "Notes tab, Tasks"},
+    "promises": {"title": "Promises", "path": "Notes tab, Promises"},
     "screen-driving": {"title": "Atlas shows you where things are", "path": "Chat tab"},
     "make-a-diagram": {"title": "Making a diagram", "path": "Library tab, Create"},
     "capture": {"title": "Capturing a note", "path": "Notes tab", "steps": (
@@ -1298,7 +1298,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Asking Atlas", (
         "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
-        "contradictions", "skills", "writing-guides", "personas", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "screen-driving",
+        "contradictions", "skills", "writing-guides", "personas", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "screen-driving",
     )),
     ("Documents and code", (
         "documents", "documents-controls", "document-ai-ask", "spelling-check", "word-suggestions-learn", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-pictures", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
