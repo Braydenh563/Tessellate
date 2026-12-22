@@ -555,7 +555,6 @@ def test_a_grammar_lint_on_a_wiki_link_is_dropped(tmp_path) -> None:
             ("const DOC_GRAMMAR_SENTENCE_KINDS", ";\n"),
             ("const DOC_GRAMMAR_ABBREVIATION", ";\n"),
             ("function docGrammarKeeps(", "\n}\n"),
-            ("const DOC_GRAMMAR_SLIPS", "\n];\n"),
             ("function docGrammarSlips(", "\n}\n"),
             ("function docGrammarFindings(", "\n}\n"),
         )

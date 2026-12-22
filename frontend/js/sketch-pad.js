@@ -58,8 +58,7 @@
   };
 
   //: The page, wide by default; `shapePage` stands it up on a tall screen.
-  let W = 960;
-  let H = 600;
+  let [W, H] = [960, 600];
   const spPageShape = (width, height) => (height > width * 1.15 ? [600, 960] : [960, 600]);
   const UNDO_DEPTH = 30;
   const ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4];

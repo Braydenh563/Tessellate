@@ -256,14 +256,14 @@ function docGrammarKeeps(lint, span, structural, text) {
 
 //: **Slips Harper's rules pass** (audit b2: none of them raised a thing). Each needs the words around it,
 //: so that "sent it to many people" and "between him and I will not" are left alone.
-const DOC_GRAMMAR_SLIPS = [
-  [/\b(?:is|was|are|were|it's|that's|far|way) (to)(?= (?:late|much|many)\b(?!-))/gi, "too", "“Too” means more than enough."],
-  [/(?<!\bcare )\b(less)(?= (?:people|things|items|notes|words|meetings|options|errors|steps|cars|pages|files)\b)/gi, "fewer", "Use “fewer” for things you can count."],
-  [/\bbetween (?:you|him|her|them|us) and (I)\b(?![’']| (?:am|will|would|can|could|should|think|was|have|had|do|did|know|want|need|believe|guess|feel)\b)/gi, "me", "Use “me” after “between”."],
-];
-
 function docGrammarSlips(text) {
-  return DOC_GRAMMAR_SLIPS.flatMap(([pattern, word, message]) =>
+  //: Inside the function: one name in the shared scope, not two.
+  const slips = [
+    [/\b(?:is|was|are|were|it's|that's|far|way) (to)(?= (?:late|much|many)\b(?!-))/gi, "too", "“Too” means more than enough."],
+    [/(?<!\bcare )\b(less)(?= (?:people|things|items|notes|words|meetings|options|errors|steps|cars|pages|files)\b)/gi, "fewer", "Use “fewer” for things you can count."],
+    [/\bbetween (?:you|him|her|them|us) and (I)\b(?![’']| (?:am|will|would|can|could|should|think|was|have|had|do|did|know|want|need|believe|guess|feel)\b)/gi, "me", "Use “me” after “between”."],
+  ];
+  return slips.flatMap(([pattern, word, message]) =>
     [...text.matchAll(pattern)].map((hit) => {
       const start = hit.index + hit[0].lastIndexOf(hit[1]);
       const option = /^[A-Z][a-z]/.test(hit[1]) ? word[0].toUpperCase() + word.slice(1) : word;

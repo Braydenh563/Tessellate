@@ -205,10 +205,7 @@ onDomReady(() => onSurface("library", () => {
     const files = [...input.files];
     input.value = ""; // so picking the same file twice still fires "change"
     if (!files.length) return;
-    let uploaded = 0;
-    //: A file is taken on either tab and listed on its own one, so the toast says where it went.
-    let elsewhere = 0;
-    const other = libraryMediaKind === "files" ? "Images" : "Files";
+    const taken = [];
     for (const file of files) {
       const form = new FormData();
       form.append("file", file);
@@ -227,17 +224,13 @@ onDomReady(() => onSurface("library", () => {
         //: space being worked in. A refusal throws the server's sentence.
         const made = await (await api.upload("/media/upload", form)).json().catch(() => null);
         pushUploadUndo(`Uploaded “${file.name}”`, "/media", made, renderLibraryImagesGallery);
-        uploaded++;
-        if ((file.type.startsWith("image/") || isImageUrl(file.name)) === (libraryMediaKind === "files")) elsewhere++;
+        taken.push(file);
       } catch (error) {
         toast(`${file.name}: ${error.message}`, true);
       }
     }
-    if (uploaded > 0) {
-      const said = uploaded === 1 ? "Uploaded." : `Uploaded ${uploaded} files.`;
-      const where = uploaded === 1 ? "It is" : elsewhere === uploaded ? "They are" : `${elsewhere} ${elsewhere === 1 ? "is" : "are"}`;
-      if (!elsewhere) toast(said);
-      else toast(`${said} ${where} under ${other}.`, false, { action: ["Open", () => $(`library-subtab-${other.toLowerCase()}`).click()] });
+    if (taken.length) {
+      renderLibraryImagesGallery.said(taken);
       renderLibraryImagesGallery();
     }
   });

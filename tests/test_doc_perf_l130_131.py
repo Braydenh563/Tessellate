@@ -90,7 +90,7 @@ def test_a_very_long_paragraph_is_parsed_inline_only_at_its_start():
     load = frontend_text("documents-cm-load.js")
     start = load.index("extensions: [{ remove:")
     #: The list names the shortcode parser (audit b2), so it comes with it.
-    shortcode = re.search(r"const docCmShortcode = .*?\n *\};\n", load, re.S)[0]
+    shortcode = re.search(r"const shortcode = \{.*?\n *\};\n", load, re.S)[0]
     ext = load[start + len("extensions: ") : load.index("\n", start)].rstrip().rstrip(",")
     vendor = json.dumps(str(FRONTEND_DIR / "vendor/codemirror/codemirror.min.js"))
     body = f"""

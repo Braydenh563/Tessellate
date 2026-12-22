@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 58 | 1 | 6 | 60 | 59 |
-| all | 0 | 94 | 7 | 8 | 232 | 101 |
+| general | 0 | 59 | 1 | 6 | 60 | 60 |
+| all | 0 | 95 | 7 | 8 | 232 | 102 |
 
 ## Dispatch
 
@@ -148,6 +148,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3133** `general` open, S: Opening an editor on an off-screen card right after the first Notes visit can leave it scrolled above the window. From audit 1222 b3 probe. Evidence: 390x844: after #/docs/999999 then Notes, openNoteEditor on a card 48th in the list leaves it at top -471, bottom 179; base code is the same or worse (-1243 without the missing link)
 - [ ] **L-general-2907** `general` open, M: The Tasks add line drops a repeat written in the words. From w-l2791-1222. Evidence: tasks-view.js readTask takes slots.title; typed 'Water the fern every friday 9am', task and reminder read 'Water the fern', recurring 'none'
 - [ ] **L-general-2908** `general` open, M: Tasks: focus falls to the page after Undo on the tick or delete notice. From w-l2791-1222. Evidence: tasks-view.js send() toastAction; after ticking a task and pressing Undo document.activeElement is BODY
+- [ ] **L-general-3140** `general` open, S: Tests fail on the hub base: docs_design_1222 read mode (2), phone_review_1222 rows, core_message_wording route details, uax_probes_a21, small_fixes_1027 Guide sentence, entry_writers_whole_1525, library_chip_row_visible remind-me; test_ledger (L-chat-2426 reuses a closed id). From w-extras-1222. Evidence: tests/test_docs_design_1222.py (two read-mode tests), tests/test_phone_review_1222.py::test_the_contact_and_chat_rows_stand_at_the_touch_floor: all three fail on claude/hub-1219-ledger itself
 - [ ] **L-general-3080** `general` open, S: Asking for short answers a third time says both "Just this chat, or always?" and "I'll make answers shorter from now on", and "make your answers shorter" is searched for in the notes. From worker w-chatmodel-1222, area chat-ai, impact 2. Evidence: Found driving the app with no model on 2026-12-22. ai/adapt_answers.py:43 (the third ask in a row makes the style the default and says so) runs in the same turn as the held rule's question; and 'make your answers shorter' as a first message is answered from the notes, though 'shorter answers please' is a rule
 - [ ] **L-general-3260** `general` open, S: "Is the export fix done" over "Shipped the export fix" gives the line without a yes. From audit 1222 composer asks. Evidence: asked over that note, the answer is 'You shipped the export fix' with no yes
 - [ ] **L-general-3261** `general` open, M: "What did I decide about the database" says nothing found when the decision names Postgres. From audit 1222 composer asks. Evidence: composer_decisions.py matches words only; the note 'Decision: Postgres over Mongo' never says database

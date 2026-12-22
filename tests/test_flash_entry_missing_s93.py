@@ -20,7 +20,7 @@ const vm = require("vm");
 const [source, target, drawn] = [process.argv[1], Number(process.argv[2]), process.argv[3]];
 const log = [];
 const card = {
-  classList: { remove: () => log.push("flash off"), add: (name) => log.push(`class ${name}`) },
+  classList: { contains: () => false, remove: () => log.push("flash off"), add: (name) => log.push(`class ${name}`) },
   getBoundingClientRect: () => ({ top: 0 }), scrollIntoView: () => log.push("scrolled"),
   focus: () => log.push("focused"), offsetWidth: 1,
   querySelector: () => ({ textContent: " the note's words " }),

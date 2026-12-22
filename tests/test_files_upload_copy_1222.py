@@ -6,7 +6,8 @@ from tests._app_js import with_pieces
 
 
 def test_an_upload_that_lands_on_the_other_tab_says_where():
-    src = with_pieces("library-selectbars.js")
+    assert "renderLibraryImagesGallery.said(taken)" in with_pieces("library-selectbars.js")
+    src = with_pieces("library.js")
     assert "under ${other}." in src and '"Open"' in src
 
 

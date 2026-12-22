@@ -1384,7 +1384,7 @@ TAIL_TOPICS.extend(
                 'image with no description, link text like "click here"), Suggest '
                 "changes (tracked changes, accepted or rejected one at a time or "
                 "all at once), Read aloud (Esc stops), autocorrect, and word "
-                "suggestions (Tab accepts). Word: Download as .docx keeps headings, emphasis, "
+                "suggestions (Tab accepts). Word export keeps headings, emphasis, "
                 "links, nested lists, tables, code (with its language), pictures, "
                 "task boxes, footnotes (as Word footnotes), formulas (as Word "
                 "equations), diagrams (as pictures), [TOC], callouts and columns (as Word's own) and suggested changes as "

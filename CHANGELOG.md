@@ -18,6 +18,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
 - Settings on a phone: Expand all and Pop out sit on their own line above the jump row, which was painting over them, and Privacy's two links are a full finger high.
 - Boards on a phone: the list's New button no longer floats over an open board, where it covered All tools (the maps tour lost its second card with it).
+- Notes: a list redraw keeps the caret where it was in the open note, not at its end.
+- Documents menu: "Download as .html" and "Download as .docx" are gone; both only opened "Print or export", which offers them. ".md", slides and the zip still download at once.
+- Markdown: names with double underscores ("window.__dirname") are no longer drawn bold.
 - Editor: times and ratios ("10:30:15", "1:5:5") are no longer half coloured as emoji shortcodes.
 - Emoji picker: "fire" and Enter puts in the flame (the exact name, then the shortest, lead).
 - Slash menu: "/tab" offers Table first, and "/checkbox" and "/tick" find the To-do list.

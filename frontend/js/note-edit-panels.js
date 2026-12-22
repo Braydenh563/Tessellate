@@ -346,9 +346,9 @@
     if (focusBodyAfterRender === entry.id) {
       focusBodyAfterRender = null;
       requestAnimationFrame(() => {
-        const surface = noteSurfaceIfAny(textarea);
-        if (surface) surface.focus();
-        else textarea.focus();
+        const surface = noteSurfaceIfAny(textarea) || textarea;
+        renderEditForm.caret?.(entry.id, surface);
+        surface.focus();
       });
     }
 
