@@ -4,7 +4,8 @@
 // keyboard, shapes from the corner and with Alt from the centre, Shift
 // squares and 45 degrees, the three shape styles, fill, the picker, text in
 // place, polygon, select and move, undo and redo, Escape mid-shape, zoom, the
-// status line, PNG download, and the frame time of a long brush stroke.
+// readout, PNG download, and the frame time of a long brush stroke. The page is
+// a list of marks (sketch-ink.js): `clear` empties the list, `ink` measures pixels.
 //   BASE=http://127.0.0.1:8861 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers W=1440 node scratchpad/ui-sweeps/paint1026-pad.js
 //   STANDALONE=http://127.0.0.1:8862/tools/sketch-standalone/ runs it on the page of its own.
 const { boot } = require("./lib.js");
@@ -47,7 +48,7 @@ async function open() {
   const fit = await page.evaluate(() => {
     const root = document.querySelector(".sp-root");
     const card = root.getBoundingClientRect();
-    const over = [...root.querySelectorAll("button, input, label, output, .sp-viewport, .sp-rail, .sp-bar, .sp-status, .sp-foot")]
+    const over = [...root.querySelectorAll("button, input, label, output, .sp-viewport, .sp-rail, .sp-bar, .sp-foot")]
       .filter((e) => e.getClientRects().length && !e.closest(".sp-hidden, .hidden, .sp-visually-hidden"))
       .filter((e) => { const r = e.getBoundingClientRect(); return r.right > card.right + 1 || r.left < card.left - 1 || r.bottom > card.bottom + 1; })
       .map((e) => e.className || e.tagName).slice(0, 5);
@@ -61,7 +62,7 @@ async function open() {
       card: [Math.round(card.width), Math.round(card.height), Math.round(card.bottom)], over,
       tools: tools.length, keyed: tools.filter((b) => /^[^:]+ \([A-Z]\): ./.test(b.title)).length, untitled: titled.length,
       btnHeights: [...new Set(sizes)], page: [Math.round(stage.width), Math.round(stage.height)], viewport: [Math.round(vp.width), Math.round(vp.height)],
-      zoom: root.querySelector("[data-sp=zoom]").textContent, dims: root.querySelector("[data-sp=dims]").textContent,
+      zoom: root.querySelector("[data-sp=zoom]").textContent, dims: root.querySelector("[data-sp=page]").textContent.trim(),
       barRows: new Set([...root.querySelectorAll(".sp-bar > .sp-group")].map((g) => Math.round(g.getBoundingClientRect().top))).size,
       rail: (() => { const r = root.querySelector(".sp-rail"); return [r.scrollHeight, r.clientHeight, r.scrollWidth, r.clientWidth]; })(),
       top: [Math.round(document.getElementById("sketch-card").getBoundingClientRect().top), Math.round(root.querySelector(".sp-head").getBoundingClientRect().top)],
@@ -73,7 +74,7 @@ async function open() {
   check("no sideways page scroll", !fit.pageOverflow);
   check("the card is inside the window", fit.card[2] <= fit.vh && fit.card[0] <= fit.vw, fit.card);
   check("no control sticks out of the card", fit.over.length === 0, fit.over);
-  check("13 tools, each tooltip names its key and its modifiers", fit.tools === 13 && fit.keyed === 13, `${fit.keyed}/${fit.tools}`);
+  check("14 tools, each tooltip names its key and its modifiers", fit.tools === 14 && fit.keyed === 14, `${fit.keyed}/${fit.tools}`);
   check("every button has a name", fit.untitled === 0, fit.untitled);
   check("one button height", fit.btnHeights.length === 1, fit.btnHeights);
   check("the whole page shows at the fit zoom", fit.page[0] <= fit.viewport[0] && fit.page[1] <= fit.viewport[1], { page: fit.page, viewport: fit.viewport, zoom: fit.zoom });
@@ -84,17 +85,22 @@ async function open() {
   check("the focus starts on the page, not a tool (fix 19)", fit.focus === "viewport", fit.focus);
 
   // --- helpers in page pixels ---
+  // 960 by 600 whatever the window (a phone opens a tall page), so the numbers below hold everywhere.
+  await page.evaluate(() => { const S = SketchPad._state; S.doc = { ...S.doc, w: 960, h: 600 }; SketchPad._render(); });
+  await page.waitForTimeout(100);
   const stage = await page.evaluate(() => { const r = document.querySelector(".sp-ink").getBoundingClientRect(); return { x: r.left, y: r.top, s: r.width / 960 }; });
   const at = (x, y) => [stage.x + x * stage.s, stage.y + y * stage.s];
-  const clear = () => page.evaluate(() => { const S = SketchPad._state; S.el.inkCtx.clearRect(0, 0, 960, 600); S.undo = []; S.redo = []; S.sel = null; });
+  const clear = () => page.evaluate(() => { const S = SketchPad._state; S.sel = null; S.doc = { ...S.doc, ops: [] }; S.undo = []; S.redo = []; SketchPad._render(); });
   const key = (k) => page.keyboard.press(k);
   const ink = () => page.evaluate(() => {
-    const d = SketchPad._state.el.inkCtx.getImageData(0, 0, 960, 600).data;
+    const flat = document.createElement("canvas"); flat.width = 960; flat.height = 600; // the page is painted at twice its size
+    const ctx = flat.getContext("2d"); ctx.drawImage(SketchPad._state.el.inkCanvas, 0, 0, 960, 600);
+    const d = ctx.getImageData(0, 0, 960, 600).data;
     let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, n = 0;
     for (let y = 0; y < 600; y++) for (let x = 0; x < 960; x++) if (d[(y * 960 + x) * 4 + 3] > 8) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     return n ? { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, n } : { n: 0 };
   });
-  const px = (x, y) => page.evaluate(([x, y]) => [...SketchPad._state.el.inkCtx.getImageData(x, y, 1, 1).data], [x, y]);
+  const px = (x, y) => page.evaluate(([x, y]) => [...SketchPad._state.el.inkCtx.getImageData(x * 2, y * 2, 1, 1).data], [x, y]);
   const drag = async (from, to, mods = [], steps = 10) => {
     const a = at(...from), b = at(...to);
     for (const m of mods) await page.keyboard.down(m);
@@ -234,7 +240,7 @@ async function open() {
 
   // --- select and move ---
   await key("s");
-  await drag([90, 390], [235, 510]);
+  await drag([40, 340], [235, 510]); // off the shape: a press beside it picks it up
   await drag([160, 450], [460, 450]);
   await key("Escape");
   b = await ink();
@@ -257,9 +263,9 @@ async function open() {
   check("+ zooms in and 0 fits again", z1 !== z0 && z2 === z0, [z0, z1, z2]);
   await page.mouse.move(...at(321, 123));
   await page.waitForTimeout(60);
-  const pos = await page.evaluate(() => document.querySelector("[data-sp=pos]").textContent);
-  check("the status line says where the pointer is", pos === "321, 123", pos);
-  check("and the page size", fit.dims === "960 × 600 px", fit.dims);
+  const pos = await page.evaluate(() => document.querySelector("[data-sp=readout]").textContent);
+  check("the readout says where the pointer is", pos === "321, 123", pos);
+  check("the page button names the page", fit.dims === (PHONE ? "Portrait" : "Landscape"), fit.dims);
 
   // --- highlighter is translucent ---
   await key("h");
@@ -362,9 +368,9 @@ async function open() {
   const zoomName = await page.evaluate(() => document.querySelector("[data-sp=zoom]").getAttribute("aria-label"));
   check("the zoom button is named for what it does (fix 16)", /^Zoom \d+%, (fit the page|show at 100%)$/.test(zoomName), zoomName);
 
-  // 17: the status row is as tall as its buttons.
-  const status = await page.evaluate(() => { const s = document.querySelector(".sp-status").getBoundingClientRect().height; const b = Math.max(...[...document.querySelectorAll(".sp-status button")].map((x) => x.getBoundingClientRect().height)); return [Math.round(s), Math.round(b)]; });
-  check("the status row holds its buttons (fix 17)", status[0] >= status[1], status);
+  // 17: the foot row is as tall as its buttons.
+  const foot = await page.evaluate(() => { const s = document.querySelector(".sp-foot"); return [Math.round(s.getBoundingClientRect().height), Math.round(Math.max(...[...s.children].map((x) => x.getBoundingClientRect().height)))]; });
+  check("the foot row holds its buttons (fix 17)", foot[0] >= foot[1], foot);
 
   // 15: the More menu stays in the window and the arrows walk it.
   if (STANDALONE) {
@@ -374,7 +380,7 @@ async function open() {
     const moved = await page.evaluate(() => document.activeElement.textContent);
     await key("Escape");
     check("the menu is inside the window (fix 15)", menu[0] >= 0 && menu[1] <= menu[2], menu);
-    check("Down moves to the next row", moved !== menu[3] && /Paper/.test(moved), moved);
+    check("Down keeps to the menu's rows", moved === menu[3], moved); // one row here: with no app there is no board to open on
   }
 
   if (!STANDALONE) {

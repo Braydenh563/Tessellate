@@ -53,53 +53,23 @@ function highlighterWidth(penWidth) {
 }
 
 
-// --- Quick sketch: the app's half ---------------------------------------------------
+// --- Quick sketch: its door ------------------------------------------------------------
 //
-// The pad itself is sketch-pad.js and sketch-pad.css, loaded on the first
-// open: a self-contained paint pad (INBOX 1352) that asks the app for
-// everything through the one host object below, so it can also run on a
-// page of its own (tools/sketch-standalone/). What stays here is what
-// only the app can do: save as a note, the toast and confirm dialogs, the
-// stored preferences, the menu and help recipes and the highlighter's table.
+// The pad is the `sketchPad` bundle (lazy-entries.js), fetched on the first open: a self-contained paint pad (INBOX 1352)
+// that asks the app for everything through the host object sketch-host.js builds, so it also runs on a page of its own
+// (tools/sketch-standalone/).
 
-let sketchHostObject = null;
-
-function sketchHost() {
-  sketchHostObject ||= {
-    title: "Quick sketch",
-    save: saveSketch,
-    toast: (message, isError = false) => toast(message, isError),
-    toastAction: (message, label, run) => toastAction(message, label, run),
-    confirm: (message, options) => confirmDialog(message, options),
-    prefs: {
-      get: (key, fallback) => prefs.json(`sketch-pad-${key}`, fallback),
-      set: (key, value) => prefs.setJSON(`sketch-pad-${key}`, value),
-    },
-    highlighter: HIGHLIGHTER_STYLE,
-    menu: (items, label) => kebabMenu(items, label),
-    wireHelp: (button, panel) => wireHelpPopover(button, panel),
-    singleKeys: () => singleKeysOn(),
-    close: hideSketchOverlay,
-  };
-  return sketchHostObject;
-}
-
-//: `options.image` (a Blob) goes under the ink and `options.caption` into
-//: the caption: the Annotate action on a picture (attachment-actions.js).
-//: `options.host` stands in for the app's host: the capture card draws a
-//: picture for the note it is writing (capture-card-more.js).
+//: `options.image` (a Blob) goes under the ink and `options.caption` into the caption: "Draw on this picture"
+//: (attachment-actions.js). `options.host` replaces parts of the app's host: the capture card draws a picture for the
+//: note it is writing (capture-card-more.js).
 async function openSketch(options = {}) {
   overlayReturnFocus = document.activeElement;
-  const loaded = await Promise.all([lazyScript("/css/sketch-pad.css"), lazyScript("/js/sketch-pad.js")]);
-  //: The brush's smoothing library (5 KB), best effort: without it the brush draws the plain way.
-  const host = options.host || sketchHost();
-  if ((await lazyScript("/vendor/perfect-freehand/perfect-freehand.min.js")) && window.perfectFreehand) host.getStroke = window.perfectFreehand.getStroke;
-  if (!loaded.every(Boolean) || !window.SketchPad) {
+  if (!(await ensureModule("sketchPad"))) {
     toast(voiceLine("failed", "open the sketch pad"), true, { action: ["Try again", () => openSketch(options)] });
     return;
   }
   $("sketch-overlay").classList.remove("hidden");
-  window.SketchPad.open($("sketch-card"), host, options);
+  window.SketchPad.open($("sketch-card"), window.SketchParts.host(options.host), options);
 }
 
 //: Asks the pad first: a drawing not yet saved is confirmed before it goes.
@@ -115,44 +85,6 @@ function hideSketchOverlay() {
   $("sketch-overlay").classList.add("hidden");
   overlayReturnFocus?.focus?.();
   overlayReturnFocus = null;
-}
-
-//: The pad hands over the finished picture (paper, picture and ink as one
-//: PNG) and the caption; a throw shows its message in the pad's status line.
-async function saveSketch(blob, caption) {
-  // **Through `/media/upload`, not `/entries/{id}/files`.** A sketch used
-  // to be saved as an *attachment*, which is a different table and a
-  // different pipeline: attachments are files hanging off a note, and only
-  // `MediaUpload` rows are captioned, OCR'd, read by a vision model, or
-  // listed in the Library's gallery. So a drawing was the one image in this
-  // app that none of that ever touched, reported directly: "add captioning
-  // and vision and ocr for sketches the user draws and saves as well".
-  //
-  // Uploading first and referencing the result in the note's markdown is
-  // exactly what dropping an image into the note editor already does, so
-  // this is now the same path rather than a second one: the picture appears
-  // inline in the note, in the gallery, and in `media_process`'s queue.
-  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
-  const form = new FormData();
-  form.append("file", blob, `sketch-${stamp}.png`);
-  const uploaded = await apiJson("/media/upload", {
-    method: "POST",
-    headers: authHeaders(),
-    body: form,
-  });
-  // The caption stays the note's own first line, it is what the person
-  // typed and what the note is called. The image follows it.
-  const entry = await apiJson("/entries", {
-    method: "POST",
-    body: JSON.stringify({
-      content: `${caption}\n\n![${caption}](${uploaded.url})`,
-      category: "Sketches",
-    }),
-  });
-  if (!entry?.id) throw new Error("Couldn't save the sketch note.");
-  // The pad closes right after this returns (`overlayReturnFocus` is still its opener); `focusOpener` waits for that.
-  announceSavedNote(entry, "", { message: "Sketch saved to your notebook.", undoLabel: "Saved a sketch", opener: overlayReturnFocus });
-  refreshEntries([entry.id]).catch(() => {});
 }
 
 // --- Wave H: voice capture (local Whisper) ------------------------------------------

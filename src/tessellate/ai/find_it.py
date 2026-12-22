@@ -130,7 +130,7 @@ ALIASES: dict[str, str] = {
     "tidy-duplicates": "duplicates, duplicate notes",
     "notes-checklist": "checklist, checklists, to do list, todo list",
     "notes-attach": "attach a file to a note",
-    "sketch": "sketch, draw, drawing, sketch pad",
+    "sketch": "sketch, draw, drawing, sketch pad, edit a sketch",
     "meeting-new": "meeting note, new meeting",
     "tab:library": "library",
     "tab:graph": "graph, map of notes, network",

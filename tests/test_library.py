@@ -301,7 +301,7 @@ def test_a_draft_note_does_not_appear_in_the_library(client, session):
 
 
 def test_a_sketch_note_carries_a_thumbnail(client, session):
-    """A sketch (saveSketch() in app.js) is a note whose real content is a
+    """A sketch (saveSketch() in sketch-host.js) is a note whose real content is a
     PNG Attachment, not text, the note card had nothing to show but the
     caption, which is what made a sketch unrecognisable in the Library."""
     sketch = Entry(content="Sketch: a doodle", tags="[]")

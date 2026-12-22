@@ -25,5 +25,5 @@
       }
     },
   };
-  window.SketchPad.open(document.getElementById("sketch-card"), { title: "Quick sketch", prefs });
+  window.SketchPad.open(document.getElementById("sketch-card"), { title: "Quick sketch", prefs, getStroke: window.perfectFreehand?.getStroke });
 })();
