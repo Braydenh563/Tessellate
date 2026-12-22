@@ -75,13 +75,13 @@ const notesListIdle = () => new Promise((done) => (window.requestIdleCallback ? 
 //: from changes; `warmNoteFilterIndex` folds the list at idle after a load, before the first key.
 const _noteFolds = new WeakMap();
 function noteFold(entry) {
-  const key = `${entry.is_private ? 1 : 0}\u0001${entry.content || ""}\u0001${(entry.tags || []).join("\u0001")}\u0002${entry.category || ""}\u0001${(entry.also_in || []).join("\u0001")}`;
+  const key = `${entry.is_private ? 1 : 0}\u0001${(entry.tags || []).join("\u0001")}\u0002${entry.category || ""}\u0001${(entry.also_in || []).join("\u0001")}`;
   const kept = _noteFolds.get(entry);
-  if (kept && kept.key === key) return kept;
+  if (kept && kept.of === entry.content && kept.key === key) return kept; // the text is compared, never joined: 2,000 notes a draw
   const content = entry.is_private ? "" : (entry.content || "").toLowerCase();
   const tags = (entry.tags || []).map((t) => t.toLowerCase());
   const category = [entry.category, ...(entry.also_in || [])].join("\n").toLowerCase();
-  const fold = { key, content, tags, category, haystack: `${content} ${tags.join(" ")}` };
+  const fold = { key, of: entry.content, content, tags, category, haystack: `${content} ${tags.join(" ")}` };
   _noteFolds.set(entry, fold);
   return fold;
 }

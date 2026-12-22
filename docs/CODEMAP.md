@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10565, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16597, test files 5047, tests 33373, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10565, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16597, test files 5048, tests 33381, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
 ## Frontend functions (10565)
 
@@ -328,34 +328,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyEntryListTabOrder` | frontend/js/notes-list-view.js:491 |
+| `applyEntryListTabOrder` | frontend/js/notes-list-view.js:496 |
 | `applyNotesViewMode` | frontend/js/notes-list-view.js:28 |
 | `captureBar` | frontend/js/notes-list-view.js:158 |
 | `captureBarPick` | frontend/js/notes-list-view.js:139 |
-| `categoryAutoDot` | frontend/js/notes-list-view.js:569 |
-| `categoryColour` | frontend/js/notes-list-view.js:577 |
-| `categoryDotColour` | frontend/js/notes-list-view.js:582 |
-| `categoryRing` | frontend/js/notes-list-view.js:524 |
-| `compareCategoryNames` | frontend/js/notes-list-view.js:659 |
-| `entryListItems` | frontend/js/notes-list-view.js:478 |
+| `categoryAutoDot` | frontend/js/notes-list-view.js:574 |
+| `categoryColour` | frontend/js/notes-list-view.js:582 |
+| `categoryDotColour` | frontend/js/notes-list-view.js:587 |
+| `categoryRing` | frontend/js/notes-list-view.js:529 |
+| `compareCategoryNames` | frontend/js/notes-list-view.js:664 |
+| `entryListItems` | frontend/js/notes-list-view.js:483 |
 | `filterNotesBy` | frontend/js/notes-list-view.js:200 |
 | `filterNotesByTag` | frontend/js/notes-list-view.js:195 |
 | `libraryVisibleRows` | frontend/js/notes-list-view.js:214 |
 | `listedNoteIds` | frontend/js/notes-list-view.js:48 |
-| `loadCategories` | frontend/js/notes-list-view.js:606 |
+| `loadCategories` | frontend/js/notes-list-view.js:611 |
 | `noteCountExcludingDrafts` | frontend/js/notes-list-view.js:185 |
 | `noteListGrownBy` | frontend/js/notes-list-view.js:246 |
-| `noteListScope` | frontend/js/notes-list-view.js:315 |
+| `noteListScope` | frontend/js/notes-list-view.js:320 |
 | `noteListed` | frontend/js/notes-list-view.js:181 |
-| `openDrafts` | frontend/js/notes-list-view.js:632 |
-| `paintCategoryDot` | frontend/js/notes-list-view.js:589 |
+| `openDrafts` | frontend/js/notes-list-view.js:637 |
+| `paintCategoryDot` | frontend/js/notes-list-view.js:594 |
 | `rememberNoteFilter` | frontend/js/notes-list-view.js:282 |
-| `renderEntries` | frontend/js/notes-list-view.js:322 |
-| `renderSidebar` | frontend/js/notes-list-view.js:641 |
+| `renderEntries` | frontend/js/notes-list-view.js:327 |
+| `renderSidebar` | frontend/js/notes-list-view.js:646 |
 | `resetNoteList` | frontend/js/notes-list-view.js:256 |
 | `setNotesViewMode` | frontend/js/notes-list-view.js:85 |
-| `showEntrySkeletons` | frontend/js/notes-list-view.js:684 |
-| `showSkeletons` | frontend/js/notes-list-view.js:701 |
+| `showEntrySkeletons` | frontend/js/notes-list-view.js:689 |
+| `showSkeletons` | frontend/js/notes-list-view.js:706 |
 | `toggleExpandAllRows` | frontend/js/notes-list-view.js:74 |
 | `updateExpandAllButton` | frontend/js/notes-list-view.js:54 |
 
@@ -1140,15 +1140,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `activeOverlay` | frontend/js/settings-wiring.js:872 |
-| `captureCountText` | frontend/js/settings-wiring.js:1479 |
+| `captureCountText` | frontend/js/settings-wiring.js:1477 |
 | `captureShortcutKey` | frontend/js/settings-wiring.js:1198 |
 | `closeOverlaysForChord` | frontend/js/settings-wiring.js:1124 |
 | `closeShortcuts` | frontend/js/settings-wiring.js:1228 |
 | `comboFromEvent` | frontend/js/settings-wiring.js:1160 |
-| `fileDropBox` | frontend/js/settings-wiring.js:1730 |
+| `fileDropBox` | frontend/js/settings-wiring.js:1728 |
 | `hideChordGuide` | frontend/js/settings-wiring.js:1142 |
 | `inEditable` | frontend/js/settings-wiring.js:870 |
-| `loadForgottenOrder` | frontend/js/settings-wiring.js:1330 |
+| `loadForgottenOrder` | frontend/js/settings-wiring.js:1328 |
 | `loadShortcuts` | frontend/js/settings-wiring.js:994 |
 | `localizeStaticChords` | frontend/js/settings-wiring.js:1037 |
 | `lockFail` | frontend/js/settings-wiring.js:288 |
@@ -1159,21 +1159,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `matchesShortcut` | frontend/js/settings-wiring.js:1178 |
 | `notebookLocked` | frontend/js/settings-wiring.js:545 |
 | `persistSavedSearches` | frontend/js/settings-wiring.js:54 |
-| `renderCaptureFiles` | frontend/js/settings-wiring.js:1444 |
-| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1411 |
-| `renderInstallRow` | frontend/js/settings-wiring.js:1652 |
+| `renderCaptureFiles` | frontend/js/settings-wiring.js:1442 |
+| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1409 |
+| `renderInstallRow` | frontend/js/settings-wiring.js:1650 |
 | `renderSavedSearches` | frontend/js/settings-wiring.js:17 |
 | `restampShortcutHints` | frontend/js/settings-wiring.js:1047 |
-| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1818 |
+| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1816 |
 | `saveCurrentSearch` | frontend/js/settings-wiring.js:62 |
 | `saveShortcutOverrides` | frontend/js/settings-wiring.js:1148 |
 | `savedSearches` | frontend/js/settings-wiring.js:13 |
-| `singleKeysOn` | frontend/js/settings-wiring.js:1850 |
-| `stagedImageUrl` | frontend/js/settings-wiring.js:1811 |
+| `singleKeysOn` | frontend/js/settings-wiring.js:1848 |
+| `stagedImageUrl` | frontend/js/settings-wiring.js:1809 |
 | `stampShortcutTitles` | frontend/js/settings-wiring.js:1023 |
 | `submitLockForm` | frontend/js/settings-wiring.js:328 |
-| `textCounts` | frontend/js/settings-wiring.js:1469 |
-| `wordCount` | frontend/js/settings-wiring.js:1464 |
+| `textCounts` | frontend/js/settings-wiring.js:1467 |
+| `wordCount` | frontend/js/settings-wiring.js:1462 |
 
 ### frontend/js/spaces-find.js (24)
 
@@ -8547,7 +8547,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `answerTags` | frontend/js/note-cards-late.js:88 |
 | `binNoteWithUndo` | frontend/js/note-cards-late.js:10 |
 | `deducedStrength` | frontend/js/note-cards-late.js:80 |
-| `gistRepeatsOpening` | frontend/js/note-cards-late.js:212 |
+| `gistRepeatsOpening` | frontend/js/note-cards-late.js:214 |
 | `noteIsMeeting` | frontend/js/note-cards-late.js:73 |
 
 ### frontend/js/note-edit-panels.js (12)
@@ -41047,7 +41047,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33373)
+## Tests (33381)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43131,6 +43131,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_filing_sweep.py | 2 |
 | tests/test_filing_toast_614.py | 2 |
 | tests/test_filing_words_561.py | 16 |
+| tests/test_filter_draws_once_1222.py | 7 |
 | tests/test_filter_meaning_l628.py | 7 |
 | tests/test_final_pass_bugs.py | 5 |
 | tests/test_find_every_tab.py | 3 |
@@ -43834,7 +43835,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_library_tab_leaves_board.py | 1 |
 | tests/test_library_visit_cost.py | 3 |
 | tests/test_licence_shipped.py | 4 |
-| tests/test_light_list_rows.py | 8 |
+| tests/test_light_list_rows.py | 9 |
 | tests/test_lightbox.py | 21 |
 | tests/test_lightbox_details_1222.py | 7 |
 | tests/test_lightbox_doc_frame_l476.py | 3 |
