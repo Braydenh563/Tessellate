@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10662, frontend ids 3135, CSS sections 550, backend routes 908, backend modules 17164, test files 5198, tests 34208, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10662, frontend ids 3134, CSS sections 550, backend routes 908, backend modules 17164, test files 5199, tests 34211, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
 ## Frontend functions (10662)
 
@@ -1025,12 +1025,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dockArrangeSlot` | frontend/js/phone-dock-folding.js:33 |
 | `dockShown` | frontend/js/phone-dock-folding.js:126 |
 | `dockTight` | frontend/js/phone-dock-folding.js:133 |
-| `fitDock` | frontend/js/phone-dock-folding.js:328 |
-| `foldDockActions` | frontend/js/phone-dock-folding.js:199 |
-| `foldDockArrange` | frontend/js/phone-dock-folding.js:144 |
+| `fitDock` | frontend/js/phone-dock-folding.js:329 |
+| `foldDockActions` | frontend/js/phone-dock-folding.js:200 |
+| `foldDockArrange` | frontend/js/phone-dock-folding.js:145 |
 | `foldSiblingsIntoMenu` | frontend/js/phone-dock-folding.js:91 |
 | `foldZoneIntoMenu` | frontend/js/phone-dock-folding.js:56 |
-| `initDockFolding` | frontend/js/phone-dock-folding.js:351 |
+| `initDockFolding` | frontend/js/phone-dock-folding.js:352 |
 | `nameFoldedButton` | frontend/js/phone-dock-folding.js:79 |
 
 ### frontend/js/phone-shell.js (38)
@@ -14025,7 +14025,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `storable` | frontend/sw.js:65 |
 | `takeShare` | frontend/sw.js:130 |
 
-## Frontend ids (3135)
+## Frontend ids (3134)
 
 Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted by id.
 
@@ -15035,89 +15035,89 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `goals-show` | frontend/surfaces/notes.html:963 |
 | `goals-term` | frontend/surfaces/notes.html:969 |
 | `graph-add-node` | frontend/surfaces/graph.html:126 |
-| `graph-arrows` | frontend/surfaces/graph.html:591 |
-| `graph-attachments` | frontend/surfaces/graph.html:449 |
-| `graph-autofit` | frontend/surfaces/graph.html:595 |
-| `graph-box` | frontend/surfaces/graph.html:742 |
-| `graph-canvas` | frontend/surfaces/graph.html:768 |
+| `graph-arrows` | frontend/surfaces/graph.html:580 |
+| `graph-attachments` | frontend/surfaces/graph.html:438 |
+| `graph-autofit` | frontend/surfaces/graph.html:584 |
+| `graph-box` | frontend/surfaces/graph.html:731 |
+| `graph-canvas` | frontend/surfaces/graph.html:757 |
 | `graph-card` | frontend/surfaces/graph.html:1 |
-| `graph-card-on` | frontend/surfaces/graph.html:575 |
-| `graph-colour` | frontend/surfaces/graph.html:291 |
-| `graph-colour-label` | frontend/surfaces/graph.html:290 |
+| `graph-card-on` | frontend/surfaces/graph.html:564 |
+| `graph-colour` | frontend/surfaces/graph.html:280 |
+| `graph-colour-label` | frontend/surfaces/graph.html:279 |
 | `graph-concept-maps` | frontend/surfaces/graph.html:74 |
-| `graph-curved` | frontend/surfaces/graph.html:579 |
-| `graph-display` | frontend/surfaces/graph.html:541 |
-| `graph-display-help` | frontend/surfaces/graph.html:543 |
-| `graph-display-label` | frontend/surfaces/graph.html:542 |
-| `graph-documents` | frontend/surfaces/graph.html:432 |
-| `graph-empty` | frontend/surfaces/graph.html:855 |
-| `graph-empty-emblem` | frontend/surfaces/graph.html:861 |
-| `graph-empty-filtered` | frontend/surfaces/graph.html:875 |
-| `graph-empty-filtered-why` | frontend/surfaces/graph.html:877 |
-| `graph-empty-fresh` | frontend/surfaces/graph.html:867 |
-| `graph-empty-show-all` | frontend/surfaces/graph.html:878 |
-| `graph-entities` | frontend/surfaces/graph.html:428 |
+| `graph-curved` | frontend/surfaces/graph.html:568 |
+| `graph-display` | frontend/surfaces/graph.html:530 |
+| `graph-display-help` | frontend/surfaces/graph.html:532 |
+| `graph-display-label` | frontend/surfaces/graph.html:531 |
+| `graph-documents` | frontend/surfaces/graph.html:421 |
+| `graph-empty` | frontend/surfaces/graph.html:844 |
+| `graph-empty-emblem` | frontend/surfaces/graph.html:850 |
+| `graph-empty-filtered` | frontend/surfaces/graph.html:864 |
+| `graph-empty-filtered-why` | frontend/surfaces/graph.html:866 |
+| `graph-empty-fresh` | frontend/surfaces/graph.html:856 |
+| `graph-empty-show-all` | frontend/surfaces/graph.html:867 |
+| `graph-entities` | frontend/surfaces/graph.html:417 |
 | `graph-export-png` | frontend/surfaces/graph.html:123 |
-| `graph-filter-help` | frontend/surfaces/graph.html:471 |
-| `graph-filter-label` | frontend/surfaces/graph.html:470 |
-| `graph-filter-section` | frontend/surfaces/graph.html:469 |
-| `graph-focus-depth` | frontend/surfaces/graph.html:351 |
-| `graph-focus-in` | frontend/surfaces/graph.html:357 |
-| `graph-focus-label` | frontend/surfaces/graph.html:348 |
-| `graph-focus-neighbours` | frontend/surfaces/graph.html:365 |
-| `graph-focus-out` | frontend/surfaces/graph.html:361 |
-| `graph-focus-section` | frontend/surfaces/graph.html:346 |
-| `graph-fullscreen` | frontend/surfaces/graph.html:853 |
-| `graph-gravity` | frontend/surfaces/graph.html:656 |
-| `graph-group` | frontend/surfaces/graph.html:678 |
-| `graph-group-add` | frontend/surfaces/graph.html:529 |
-| `graph-group-query` | frontend/surfaces/graph.html:526 |
-| `graph-groups` | frontend/surfaces/graph.html:532 |
-| `graph-groups-help` | frontend/surfaces/graph.html:512 |
-| `graph-groups-label` | frontend/surfaces/graph.html:511 |
-| `graph-groups-section` | frontend/surfaces/graph.html:510 |
+| `graph-filter-help` | frontend/surfaces/graph.html:460 |
+| `graph-filter-label` | frontend/surfaces/graph.html:459 |
+| `graph-filter-section` | frontend/surfaces/graph.html:458 |
+| `graph-focus-depth` | frontend/surfaces/graph.html:340 |
+| `graph-focus-in` | frontend/surfaces/graph.html:346 |
+| `graph-focus-label` | frontend/surfaces/graph.html:337 |
+| `graph-focus-neighbours` | frontend/surfaces/graph.html:354 |
+| `graph-focus-out` | frontend/surfaces/graph.html:350 |
+| `graph-focus-section` | frontend/surfaces/graph.html:335 |
+| `graph-fullscreen` | frontend/surfaces/graph.html:842 |
+| `graph-gravity` | frontend/surfaces/graph.html:645 |
+| `graph-group` | frontend/surfaces/graph.html:667 |
+| `graph-group-add` | frontend/surfaces/graph.html:518 |
+| `graph-group-query` | frontend/surfaces/graph.html:515 |
+| `graph-groups` | frontend/surfaces/graph.html:521 |
+| `graph-groups-help` | frontend/surfaces/graph.html:501 |
+| `graph-groups-label` | frontend/surfaces/graph.html:500 |
+| `graph-groups-section` | frontend/surfaces/graph.html:499 |
 | `graph-help-panel` | frontend/surfaces/graph.html:153 |
 | `graph-help-toggle` | frontend/surfaces/graph.html:81 |
-| `graph-hide-orphans` | frontend/surfaces/graph.html:457 |
+| `graph-hide-orphans` | frontend/surfaces/graph.html:446 |
 | `graph-highlight-clear` | frontend/surfaces/graph.html:64 |
-| `graph-label-fade` | frontend/surfaces/graph.html:600 |
-| `graph-label-plates` | frontend/surfaces/graph.html:587 |
-| `graph-labels` | frontend/surfaces/graph.html:571 |
-| `graph-layout` | frontend/surfaces/graph.html:238 |
+| `graph-label-fade` | frontend/surfaces/graph.html:589 |
+| `graph-label-plates` | frontend/surfaces/graph.html:576 |
+| `graph-labels` | frontend/surfaces/graph.html:560 |
+| `graph-layout` | frontend/surfaces/graph.html:223 |
 | `graph-layout-chip` | frontend/surfaces/graph.html:49 |
-| `graph-layout-help` | frontend/surfaces/graph.html:256 |
-| `graph-layout-label` | frontend/surfaces/graph.html:228 |
-| `graph-legend` | frontend/surfaces/graph.html:740 |
-| `graph-legend-toggle` | frontend/surfaces/graph.html:334 |
-| `graph-length-score` | frontend/surfaces/graph.html:672 |
-| `graph-link-force` | frontend/surfaces/graph.html:666 |
-| `graph-link-kinds` | frontend/surfaces/graph.html:488 |
-| `graph-link-width` | frontend/surfaces/graph.html:605 |
-| `graph-maps` | frontend/surfaces/graph.html:441 |
-| `graph-minimap` | frontend/surfaces/graph.html:745 |
-| `graph-minimap-corner` | frontend/surfaces/graph.html:610 |
-| `graph-minimap-dots` | frontend/surfaces/graph.html:760 |
-| `graph-minimap-edges` | frontend/surfaces/graph.html:759 |
-| `graph-minimap-frame` | frontend/surfaces/graph.html:762 |
-| `graph-minimap-here` | frontend/surfaces/graph.html:761 |
-| `graph-minimap-size` | frontend/surfaces/graph.html:621 |
-| `graph-minimap-svg` | frontend/surfaces/graph.html:757 |
-| `graph-minimap-toggle` | frontend/surfaces/graph.html:748 |
+| `graph-layout-help` | frontend/surfaces/graph.html:241 |
+| `graph-layout-label` | frontend/surfaces/graph.html:213 |
+| `graph-legend` | frontend/surfaces/graph.html:729 |
+| `graph-legend-toggle` | frontend/surfaces/graph.html:323 |
+| `graph-length-score` | frontend/surfaces/graph.html:661 |
+| `graph-link-force` | frontend/surfaces/graph.html:655 |
+| `graph-link-kinds` | frontend/surfaces/graph.html:477 |
+| `graph-link-width` | frontend/surfaces/graph.html:594 |
+| `graph-maps` | frontend/surfaces/graph.html:430 |
+| `graph-minimap` | frontend/surfaces/graph.html:734 |
+| `graph-minimap-corner` | frontend/surfaces/graph.html:599 |
+| `graph-minimap-dots` | frontend/surfaces/graph.html:749 |
+| `graph-minimap-edges` | frontend/surfaces/graph.html:748 |
+| `graph-minimap-frame` | frontend/surfaces/graph.html:751 |
+| `graph-minimap-here` | frontend/surfaces/graph.html:750 |
+| `graph-minimap-size` | frontend/surfaces/graph.html:610 |
+| `graph-minimap-svg` | frontend/surfaces/graph.html:746 |
+| `graph-minimap-toggle` | frontend/surfaces/graph.html:737 |
 | `graph-more-menu` | frontend/surfaces/graph.html:104 |
-| `graph-nebula` | frontend/surfaces/graph.html:583 |
-| `graph-new` | frontend/surfaces/graph.html:820 |
-| `graph-new-close` | frontend/surfaces/graph.html:829 |
-| `graph-new-content` | frontend/surfaces/graph.html:839 |
-| `graph-new-help` | frontend/surfaces/graph.html:832 |
-| `graph-new-hint` | frontend/surfaces/graph.html:836 |
-| `graph-new-note-title` | frontend/surfaces/graph.html:837 |
-| `graph-new-private` | frontend/surfaces/graph.html:845 |
-| `graph-new-save` | frontend/surfaces/graph.html:846 |
-| `graph-new-status` | frontend/surfaces/graph.html:844 |
-| `graph-new-tags` | frontend/surfaces/graph.html:841 |
-| `graph-new-title` | frontend/surfaces/graph.html:823 |
+| `graph-nebula` | frontend/surfaces/graph.html:572 |
+| `graph-new` | frontend/surfaces/graph.html:809 |
+| `graph-new-close` | frontend/surfaces/graph.html:818 |
+| `graph-new-content` | frontend/surfaces/graph.html:828 |
+| `graph-new-help` | frontend/surfaces/graph.html:821 |
+| `graph-new-hint` | frontend/surfaces/graph.html:825 |
+| `graph-new-note-title` | frontend/surfaces/graph.html:826 |
+| `graph-new-private` | frontend/surfaces/graph.html:834 |
+| `graph-new-save` | frontend/surfaces/graph.html:835 |
+| `graph-new-status` | frontend/surfaces/graph.html:833 |
+| `graph-new-tags` | frontend/surfaces/graph.html:830 |
+| `graph-new-title` | frontend/surfaces/graph.html:812 |
 | `graph-options` | frontend/surfaces/graph.html:193 |
-| `graph-options-reset` | frontend/surfaces/graph.html:703 |
+| `graph-options-reset` | frontend/surfaces/graph.html:692 |
 | `graph-options-toggle` | frontend/surfaces/graph.html:76 |
 | `graph-pane` | frontend/surfaces/notes.html:39 |
 | `graph-pane-body` | frontend/surfaces/notes.html:56 |
@@ -15132,28 +15132,28 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `graph-pane-options` | frontend/surfaces/notes.html:63 |
 | `graph-pane-out` | frontend/surfaces/notes.html:77 |
 | `graph-pane-toggle` | frontend/surfaces/notes.html:42 |
-| `graph-physics` | frontend/surfaces/graph.html:634 |
-| `graph-physics-help` | frontend/surfaces/graph.html:643 |
-| `graph-physics-label` | frontend/surfaces/graph.html:642 |
-| `graph-popup` | frontend/surfaces/graph.html:770 |
-| `graph-popup-actions` | frontend/surfaces/graph.html:815 |
-| `graph-popup-category` | frontend/surfaces/graph.html:777 |
-| `graph-popup-close` | frontend/surfaces/graph.html:785 |
-| `graph-popup-confidence` | frontend/surfaces/graph.html:777 |
-| `graph-popup-content` | frontend/surfaces/graph.html:792 |
-| `graph-popup-grow` | frontend/surfaces/graph.html:784 |
-| `graph-popup-info` | frontend/surfaces/graph.html:777 |
-| `graph-popup-media` | frontend/surfaces/graph.html:795 |
-| `graph-popup-props` | frontend/surfaces/graph.html:806 |
-| `graph-popup-save` | frontend/surfaces/graph.html:782 |
-| `graph-popup-saverow` | frontend/surfaces/graph.html:811 |
-| `graph-popup-status` | frontend/surfaces/graph.html:812 |
-| `graph-popup-tags` | frontend/surfaces/graph.html:804 |
-| `graph-popup-title` | frontend/surfaces/graph.html:776 |
-| `graph-popup-topic` | frontend/surfaces/graph.html:801 |
-| `graph-prop-chips` | frontend/surfaces/graph.html:490 |
+| `graph-physics` | frontend/surfaces/graph.html:623 |
+| `graph-physics-help` | frontend/surfaces/graph.html:632 |
+| `graph-physics-label` | frontend/surfaces/graph.html:631 |
+| `graph-popup` | frontend/surfaces/graph.html:759 |
+| `graph-popup-actions` | frontend/surfaces/graph.html:804 |
+| `graph-popup-category` | frontend/surfaces/graph.html:766 |
+| `graph-popup-close` | frontend/surfaces/graph.html:774 |
+| `graph-popup-confidence` | frontend/surfaces/graph.html:766 |
+| `graph-popup-content` | frontend/surfaces/graph.html:781 |
+| `graph-popup-grow` | frontend/surfaces/graph.html:773 |
+| `graph-popup-info` | frontend/surfaces/graph.html:766 |
+| `graph-popup-media` | frontend/surfaces/graph.html:784 |
+| `graph-popup-props` | frontend/surfaces/graph.html:795 |
+| `graph-popup-save` | frontend/surfaces/graph.html:771 |
+| `graph-popup-saverow` | frontend/surfaces/graph.html:800 |
+| `graph-popup-status` | frontend/surfaces/graph.html:801 |
+| `graph-popup-tags` | frontend/surfaces/graph.html:793 |
+| `graph-popup-title` | frontend/surfaces/graph.html:765 |
+| `graph-popup-topic` | frontend/surfaces/graph.html:790 |
+| `graph-prop-chips` | frontend/surfaces/graph.html:479 |
 | `graph-refresh` | frontend/surfaces/graph.html:120 |
-| `graph-reshuffle` | frontend/surfaces/graph.html:682 |
+| `graph-reshuffle` | frontend/surfaces/graph.html:671 |
 | `graph-search` | frontend/surfaces/graph.html:55 |
 | `graph-search-count` | frontend/surfaces/graph.html:58 |
 | `graph-search-hidden` | frontend/surfaces/graph.html:61 |
@@ -15169,48 +15169,47 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `graph-selection-tag` | frontend/surfaces/graph.html:145 |
 | `graph-selection-unlink` | frontend/surfaces/graph.html:148 |
 | `graph-selection-unpin` | frontend/surfaces/graph.html:144 |
-| `graph-shape` | frontend/surfaces/graph.html:278 |
-| `graph-shape-label` | frontend/surfaces/graph.html:277 |
-| `graph-shape-row` | frontend/surfaces/graph.html:276 |
-| `graph-show-help` | frontend/surfaces/graph.html:386 |
-| `graph-show-label` | frontend/surfaces/graph.html:385 |
-| `graph-similarity` | frontend/surfaces/graph.html:424 |
-| `graph-similarity-min` | frontend/surfaces/graph.html:329 |
-| `graph-similarity-min-row` | frontend/surfaces/graph.html:327 |
-| `graph-size` | frontend/surfaces/graph.html:310 |
-| `graph-size-label` | frontend/surfaces/graph.html:309 |
-| `graph-skin` | frontend/surfaces/graph.html:561 |
-| `graph-skin-label` | frontend/surfaces/graph.html:560 |
-| `graph-skin-row` | frontend/surfaces/graph.html:559 |
-| `graph-spread` | frontend/surfaces/graph.html:661 |
+| `graph-shape` | frontend/surfaces/graph.html:267 |
+| `graph-shape-label` | frontend/surfaces/graph.html:266 |
+| `graph-shape-row` | frontend/surfaces/graph.html:265 |
+| `graph-show-help` | frontend/surfaces/graph.html:375 |
+| `graph-show-label` | frontend/surfaces/graph.html:374 |
+| `graph-similarity` | frontend/surfaces/graph.html:413 |
+| `graph-similarity-min` | frontend/surfaces/graph.html:318 |
+| `graph-similarity-min-row` | frontend/surfaces/graph.html:316 |
+| `graph-size` | frontend/surfaces/graph.html:299 |
+| `graph-size-label` | frontend/surfaces/graph.html:298 |
+| `graph-skin` | frontend/surfaces/graph.html:550 |
+| `graph-skin-label` | frontend/surfaces/graph.html:549 |
+| `graph-skin-row` | frontend/surfaces/graph.html:548 |
+| `graph-spread` | frontend/surfaces/graph.html:650 |
 | `graph-stats` | frontend/surfaces/graph.html:44 |
-| `graph-tags` | frontend/surfaces/graph.html:445 |
-| `graph-tess-look` | frontend/surfaces/graph.html:269 |
-| `graph-tess-look-label` | frontend/surfaces/graph.html:268 |
-| `graph-tess-row` | frontend/surfaces/graph.html:267 |
-| `graph-time-label` | frontend/surfaces/graph.html:479 |
-| `graph-time-play` | frontend/surfaces/graph.html:482 |
-| `graph-time-slider` | frontend/surfaces/graph.html:484 |
-| `graph-toggle-group` | frontend/surfaces/graph.html:384 |
-| `graph-topic` | frontend/surfaces/graph.html:725 |
-| `graph-trace` | frontend/surfaces/graph.html:715 |
-| `graph-trace-clear` | frontend/surfaces/graph.html:720 |
-| `graph-trace-ends` | frontend/surfaces/graph.html:718 |
-| `graph-trace-result` | frontend/surfaces/graph.html:719 |
+| `graph-tags` | frontend/surfaces/graph.html:434 |
+| `graph-tess-look` | frontend/surfaces/graph.html:258 |
+| `graph-tess-look-label` | frontend/surfaces/graph.html:257 |
+| `graph-tess-row` | frontend/surfaces/graph.html:256 |
+| `graph-time-label` | frontend/surfaces/graph.html:468 |
+| `graph-time-play` | frontend/surfaces/graph.html:471 |
+| `graph-time-slider` | frontend/surfaces/graph.html:473 |
+| `graph-toggle-group` | frontend/surfaces/graph.html:373 |
+| `graph-topic` | frontend/surfaces/graph.html:714 |
+| `graph-trace` | frontend/surfaces/graph.html:704 |
+| `graph-trace-clear` | frontend/surfaces/graph.html:709 |
+| `graph-trace-ends` | frontend/surfaces/graph.html:707 |
+| `graph-trace-result` | frontend/surfaces/graph.html:708 |
 | `graph-trace-toggle` | frontend/surfaces/graph.html:114 |
 | `graph-unpin-all-menu` | frontend/surfaces/graph.html:121 |
-| `graph-unresolved` | frontend/surfaces/graph.html:453 |
+| `graph-unresolved` | frontend/surfaces/graph.html:442 |
 | `graph-view-delete` | frontend/surfaces/graph.html:118 |
-| `graph-view-help` | frontend/surfaces/graph.html:219 |
-| `graph-view-label` | frontend/surfaces/graph.html:211 |
+| `graph-view-label` | frontend/surfaces/graph.html:210 |
 | `graph-view-picker` | frontend/surfaces/graph.html:112 |
 | `graph-view-save` | frontend/surfaces/graph.html:116 |
 | `graph-view-section` | frontend/surfaces/graph.html:204 |
 | `graph-views-section` | frontend/surfaces/graph.html:110 |
-| `graph-zoom` | frontend/surfaces/graph.html:849 |
-| `graph-zoom-fit` | frontend/surfaces/graph.html:852 |
-| `graph-zoom-in` | frontend/surfaces/graph.html:851 |
-| `graph-zoom-out` | frontend/surfaces/graph.html:850 |
+| `graph-zoom` | frontend/surfaces/graph.html:838 |
+| `graph-zoom-fit` | frontend/surfaces/graph.html:841 |
+| `graph-zoom-in` | frontend/surfaces/graph.html:840 |
+| `graph-zoom-out` | frontend/surfaces/graph.html:839 |
 | `guide-body` | frontend/surfaces/settings.html:1343 |
 | `guide-examples` | frontend/surfaces/settings.html:1346 |
 | `guide-fold` | frontend/surfaces/settings.html:1333 |
@@ -15471,7 +15470,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `library-view-recordings` | frontend/surfaces/library.html:2803 |
 | `library-view-skills` | frontend/surfaces/library.html:308 |
 | `library-view-whiteboard` | frontend/surfaces/library.html:389 |
-| `link-suggest-btn` | frontend/surfaces/graph.html:701 |
+| `link-suggest-btn` | frontend/surfaces/graph.html:690 |
 | `live-region` | frontend/index.html:2279 |
 | `llm-base-url` | frontend/surfaces/settings.html:83 |
 | `llm-privacy-warning` | frontend/surfaces/settings.html:121 |
@@ -17775,7 +17774,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/forced-colors-lazy.css | 56 |
 | frontend/css/glass-controls-lazy.css | 23 |
 | frontend/css/goals-lazy.css | 473 |
-| frontend/css/graph-lazy.css | 964 |
+| frontend/css/graph-lazy.css | 969 |
 | frontend/css/help-chat-lazy.css | 38 |
 | frontend/css/icon-picker.css | 171 |
 | frontend/css/improve-lazy.css | 110 |
@@ -41947,7 +41946,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34208)
+## Tests (34211)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44347,6 +44346,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_node_grid_1026.py | 5 |
 | tests/test_graph_open_flow.py | 5 |
 | tests/test_graph_options_1400.py | 8 |
+| tests/test_graph_options_heads_2904.py | 2 |
 | tests/test_graph_options_more.py | 3 |
 | tests/test_graph_options_scroll.py | 1 |
 | tests/test_graph_options_touch_lgraph64.py | 1 |
@@ -44828,7 +44828,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_library_previews.py | 14 |
 | tests/test_library_render_race.py | 1 |
 | tests/test_library_selection_shown_1222.py | 2 |
-| tests/test_library_sorts_2903.py | 3 |
+| tests/test_library_sorts_2903.py | 4 |
 | tests/test_library_sticky_dock_1213.py | 4 |
 | tests/test_library_subtab_flick.py | 3 |
 | tests/test_library_subtabs_hide_on_board.py | 2 |
@@ -47558,12 +47558,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:151 |
+| Needs hardware | docs/roadmap/LEDGER.md:149 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:143 |
+| Owner calls | docs/roadmap/LEDGER.md:141 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -47746,7 +47746,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:371 |
+| Plan session briefs | docs/roadmap/LEDGER.md:369 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -47804,27 +47804,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:387 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:471 |
+| chat | docs/roadmap/LEDGER.md:385 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:469 |
 | documents | docs/roadmap/LEDGER.md:70 |
-| documents | docs/roadmap/LEDGER.md:92 |
-| documents | docs/roadmap/LEDGER.md:411 |
-| general | docs/roadmap/LEDGER.md:108 |
+| documents | docs/roadmap/LEDGER.md:90 |
+| documents | docs/roadmap/LEDGER.md:409 |
+| general | docs/roadmap/LEDGER.md:106 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:375 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:483 |
+| graph | docs/roadmap/LEDGER.md:373 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:481 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:83 |
-| mindmap | docs/roadmap/LEDGER.md:94 |
-| mindmap | docs/roadmap/LEDGER.md:423 |
-| timeline | docs/roadmap/LEDGER.md:102 |
-| timeline | docs/roadmap/LEDGER.md:447 |
-| ui-modernisation | docs/roadmap/LEDGER.md:96 |
-| ui-modernisation | docs/roadmap/LEDGER.md:435 |
+| mindmap | docs/roadmap/LEDGER.md:92 |
+| mindmap | docs/roadmap/LEDGER.md:421 |
+| timeline | docs/roadmap/LEDGER.md:100 |
+| timeline | docs/roadmap/LEDGER.md:445 |
+| ui-modernisation | docs/roadmap/LEDGER.md:94 |
+| ui-modernisation | docs/roadmap/LEDGER.md:433 |
 | whiteboard | docs/roadmap/LEDGER.md:67 |
-| whiteboard | docs/roadmap/LEDGER.md:399 |
-| world-class | docs/roadmap/LEDGER.md:104 |
-| world-class | docs/roadmap/LEDGER.md:459 |
+| whiteboard | docs/roadmap/LEDGER.md:397 |
+| world-class | docs/roadmap/LEDGER.md:102 |
+| world-class | docs/roadmap/LEDGER.md:457 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

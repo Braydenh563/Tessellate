@@ -944,6 +944,11 @@
   box-shadow: none;
 }
 
+/* The sheet pads its own content, so a section's inset was a second left edge (the head at 15, the rows at 30). */
+.sheet-card .graph-options .dock-menu-section {
+  padding-inline: 0;
+}
+
 /* The time filter: its read-out ends the label's line, and the slider has the next line to itself beside Play. */
 .graph-time-label {
   flex-shrink: 0;
