@@ -1,4 +1,6 @@
-"""Audit b3 and c3, the graph's small ones: suggested links name notes by their
+"""Source text: DOM builders inside sheets and menus, with no DOM here to run them.
+
+Audit b3 and c3, the graph's small ones: suggested links name notes by their
 title, "Link N above 70%" shows only when a pair qualifies, "Link to one" does
 not offer the picked notes themselves, and the node menu puts the hover card
 away."""

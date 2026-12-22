@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 4 | 1 | 5 | 60 | 5 |
-| all | 0 | 13 | 7 | 7 | 232 | 20 |
+| general | 0 | 5 | 1 | 5 | 60 | 6 |
+| all | 0 | 14 | 7 | 7 | 232 | 21 |
 
 ## Dispatch
 
@@ -104,6 +104,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2791** `general` open, M: Tasks, Promises and notification findings from the hub review. From hub 13 review of the merged hub, 2026-12-22. Evidence: Not reproduced here. (1) tasks-view.js:333: 'Add a priority' chip offered beside a picker reading High; at 390 the input is 180px and typed text scrolls away. (2) tasks-view.js:354: project heading shows raw markdown '- [ ] Buy milk'. (3) At 390 #tasks-list button.task-title is 201x30 (44 high wanted), #entry-list checklist input 18x18. (4) Promises: focus falls to body after Undo on 'Marked it done'; return it to the row's checkbox. (5) #notif-list at 390: 'Show them' 79x24, 'Mark as read' and 'Remove' 24x44. Test first.
 - [ ] **L-general-2902** `general` open, S: A test writes the repo's data/ folder. From agent report 2026-12-22. Evidence: on the hub head too, test_ask_records_linked_962 run alone leaves an empty data/uploads after passing the guard (made after teardown); a data/tessellate.db appeared at 03:40Z during a 613-file composer run, writer not identified; run those files with -p no:xdist on a tree with no data/
 - [ ] **L-general-2906** `general` open, S: "last october" and "last march" are not read as a month of writing, in search and in Ask. From hub 13, 2026-12-22. Evidence: query.understand('bread last october') gives no window (since None); 'last march' the same
+- [ ] **L-general-3120** `general` open, M: Graph: first paint at 500 notes takes about 2 s on a slow CPU. From audit a3 graph, w-graph-1222. Evidence: 500 notes, 325 links, CDP 4x: first canvas paint 1.9 to 2.3 s after pressing Graph; longest long task after it 73 ms; GC_SEAT_SLICE_NODES 300 changed neither
 
 ## Owner calls
 
