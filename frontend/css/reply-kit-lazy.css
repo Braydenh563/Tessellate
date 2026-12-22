@@ -737,7 +737,9 @@ button.reply-by.chip.item-label {
     linear-gradient(to right, currentColor calc(100% - 6em), transparent) bottom / 100% 1lh no-repeat;
 }
 
-:is(#raw-results, .records-cards) > li.record-card > .entry-content .cm-md-figure {
+:is(#raw-results, .records-cards) > li.record-card > .entry-content .cm-md-figure,
+:is(#raw-results, .records-cards) > li.record-card > .entry-content .thumb-wrap,
+:is(#raw-results, .records-cards) > li.record-card > .entry-content img.entry-inline-image {
   display: none;
 }
 
