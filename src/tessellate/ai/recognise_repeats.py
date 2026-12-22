@@ -35,9 +35,13 @@ _ITEMS = rf"{_ITEM}(?:{_JOINT}(?:{_ITEM})\b|\s{_NEXT_ITEM})"
 _DAY_RANGE = rf"(?:{_NAMES})\s?(?:to|through|thru|till|until|-|–)\s?(?:{_NAMES})\b"
 _COUNT = r"\d{1,2}|two|three|four|five|six"
 
+#: What "every second" and "every third" count when no weekday is named: "every second day" is every other day.
+_SPELL = r"(?:day|week|month|year|morning|afternoon|evening|night)\b"
+_NTHS = {"third": 3, "3rd": 3, "fourth": 4, "4th": 4}
+
 _SOURCES = {
     "every": (
-        rf"\b(?:every|each)\s+(other\s+)?(?:({_COUNT})\s+)?"
+        rf"\b(?:every|each)\s+((?:other|(?:second|2nd)(?=\s+{_SPELL}))\s+)?(?:({_COUNT}|(?:third|3rd|fourth|4th)(?=\s+{_SPELL}))\s+)?"
         rf"(day|week|month|year|fortnight|weekday|weekend|morning|afternoon|evening|night|{_FULL}|(?:{_SHORT}){_DAY_ENDS})s?\b"
         r"(?:\s+on\s+the\s+(\d{1,2})(?:st|nd|rd|th))?"
     ),
@@ -48,6 +52,7 @@ _SOURCES = {
         r"\b(?:on\s)?(?:(every|each)\s+)?(?:the\s+)?(first|second|third|fourth|last|1st|2nd|3rd|4th)\s+("
         + _FULL + r")(\s+(?:of|in)\s+(?:the|every|each)\s+month)?\b"
     ),
+    "second": rf"\b(?:every|each)\s(?:second|2nd)\s({_FULL})\b(?!\s(?:of|in)\s)",
     "plural_day": rf"\b(?:on\s)?((?:{_FULL})s|weekdays|weekends)\b",
     "days": (
         rf"\b(?P<lead>(?:(?:every|each)\s(?:(?P<other>other)\s|(?P<n>{_COUNT})\sweeks\son\s|week\son\s)?"
@@ -133,6 +138,15 @@ def weekly_question(rule: str) -> str:
     return f"Repeat this every week, on {_joined([DAY_NAMES[c] for c in codes])}?"
 
 
+def second_question(text: str) -> str:
+    """What to ask of "every second tuesday", every two weeks to some and the month's second to others, else ""."""
+    found = _rx("second").search(text.lower())
+    if not found:
+        return ""
+    day = found[1].capitalize()
+    return f"Is that every two weeks? Say \u201cevery other {day}\u201d, or \u201cthe second {day} of every month\u201d."
+
+
 def unkept_repeat(text: str) -> tuple[int, int] | None:
     """Where the text says how often in a way no reminder can keep ("every 2 hours", "twice a day"), or None."""
     found = _rx("unkept").search(text.lower())
@@ -169,6 +183,7 @@ def _named_unit_rule(unit: str, interval: int) -> tuple[list[str], str] | None:
 
 def _every_rule(other: str | None, count: str | None, unit: str, monthday: str | None) -> tuple[list[str], str]:
     """The rule and the words for one "every ..." match."""
+    count = str(_NTHS.get(count, count)) if count else None
     interval = 2 if other else (_amount(count) if count else None) or 1
     words = "every " + ("other " if other else f"{count} " if count else "")
     named = _named_unit_rule(unit, interval)

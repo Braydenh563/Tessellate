@@ -109,9 +109,10 @@ def counted_days(low: str, today: date, tense: str | None = None) -> list[Base]:
         day = _in_two_weeks(found, today)
         if day:
             out.append((found.start(), found.end(), day, None))
-    for found in _OF_THE_MONTH.finditer(low):
-        if 1 <= int(re.sub(r"\D", "", found["d"]) or 1) <= 31:
-            out.append((found.start(), found.end(), _next_numbered(found["d"], today), None))
+    out.extend(
+        (found.start(), found.end(), _next_numbered(found["d"], today), None)
+        for found in _OF_THE_MONTH.finditer(low) if 1 <= int(re.sub(r"\D", "", found["d"]) or 1) <= 31
+    )
     return out
 
 

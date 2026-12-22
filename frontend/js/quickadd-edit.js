@@ -42,6 +42,20 @@
       if (field === "date" || field === "time") slots.seconds = null;
     }
     slots.priority ||= "normal";
+    slots.ask = qaEditAsk(state);
+    //: "On the 15th of every month" says a repeat and no time: the time is asked on its first day.
+    slots.first = slots.recurring && !slots.time ? /^\d{4}-\d{2}-\d{2}/.exec(state.reading.slots?.due_at || "")?.[0] : null;
+  }
+
+  //: **Two days or two clocks in the words are asked about, never picked**: the
+  //: reading then gives a question and no `due_at`, though its chips could
+  //: still make one ("friday or saturday at 3pm" is two days). A chip switched
+  //: off or a value set by hand is the answer.
+  function qaEditAsk(state) {
+    const { slots: own, question } = state.reading;
+    if (!question || !own || own.due_at !== null || state.off.size || state.edits?.date) return "";
+    const clocks = state.reading.spans.filter((span) => !span.rank && ["time", "datetime"].includes(span.kind));
+    return state.edits?.time && clocks.length > 1 ? "" : question;
   }
 
   function qaEditWords(field, value) {
@@ -198,5 +212,23 @@
     }
   }
 
-  quickAddAttach.edit = { apply: qaEditApply, draw: qaEditDraw };
+  //: **The reminders form's time is prefilled** (a few minutes from now), so
+  //: it answers a day, a repeat or a doubt in the words only once it was set
+  //: by hand: "dentist tomorrow" and Add asks the time, never saves today.
+  function qaFormAsks(slots) {
+    if (!slots) return false;
+    return !!slots.due || (!$("reminder-compose").dataset.dueByHand && !!(slots.ask || slots.date || slots.recurring));
+  }
+
+  onSurface("reminders", () => {
+    const form = $("reminder-compose");
+    for (const type of ["input", "change", "click"]) {
+      form.addEventListener(type, (event) => {
+        const by = type === "click" ? "#reminder-presets button, .stepper-btn" : "#reminder-date, #reminder-time";
+        if (event.target.closest(by)) form.dataset.dueByHand = "1";
+      });
+    }
+  });
+
+  quickAddAttach.edit = { apply: qaEditApply, draw: qaEditDraw, formAsks: qaFormAsks };
 })();

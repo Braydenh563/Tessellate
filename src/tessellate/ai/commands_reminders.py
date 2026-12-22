@@ -10,6 +10,7 @@ from collections.abc import Callable
 from datetime import datetime
 from tessellate.ai import recognise_reminders, reminder_detail, reminder_parser, when
 from tessellate.ai.commands_when import _ahead
+from tessellate.ai.recognise_repeats import rule_words
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai.commands_text import (ASKING, _THESE, _bare_target, _cap, _drop_article, _one_target, _split_last, _tags, _target)
 
@@ -161,6 +162,14 @@ def _both(rest: str, now: datetime) -> dict | None:
     return {**acts[0], "also": acts[1]} if acts and all(a["time_given"] for a in acts) else None
 
 
+def set_step(parsed: dict, when_said: str, said: str) -> tuple[str, dict]:
+    """The card's line for one reminder, and what `set_reminder` is given, its repeat with both (R9-12)."""
+    again = rule_words(parsed["recurring"]) if parsed.get("recurring") else ""
+    label = f"{'Add a task due' if parsed.get('task') else 'Remind you'} {when_said}{f', then {again}' if again else ''}: {said}{reminder_detail.says_in_brackets(parsed)}"
+    repeat = {"recurring": parsed["recurring"]} if again else {}
+    return label, {"text": parsed["text"], "due_at": parsed["due_at"].isoformat(), **repeat, **reminder_detail.said(parsed)}
+
+
 def both_planned(plans: list[dict], card: Callable[..., dict]) -> dict:
     """Two reminders' plans as one: a card with both steps, or the lines of the ones already set."""
     first, second = (plan.get("card") for plan in plans)
@@ -178,7 +187,7 @@ def _gap_or_unread(rest: str, parsed: dict | None, now: datetime) -> dict | None
     if parsed is not None and parsed.get("ask"):
         if both := _both(rest, now):
             return both
-        return {"intent": "reminder", "text": parsed["text"], "said": parsed["text"], "due_at": parsed.get("passed"), "time_given": False, "ask": parsed["ask"]}
+        return {"intent": "reminder", "text": parsed["text"], "said": parsed["text"], "due_at": None, "time_given": False, "ask": parsed["ask"]}
     gap = _reminder_gap(rest, parsed, now)
     if gap is not None:
         return gap

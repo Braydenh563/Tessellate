@@ -25,7 +25,7 @@ def _compose_add() -> str:
 
 def test_the_sentence_box_is_read_for_its_time_before_the_add():
     body = _compose_add()
-    assert "quickAddSlots(box)" in body and "slots?.due" in body
+    assert "quickAddSlots(box)" in body and "slots.due" in body
     quick = _js_scope.unwrapped((JS_DIR / "quickadd.js").read_text(encoding="utf-8"))
     assert 'quickAddAttach($("reminder-text"), "reminder"' in quick
     wiring = (JS_DIR / "wiring.js").read_text(encoding="utf-8")

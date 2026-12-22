@@ -27,6 +27,9 @@ REPEATS = [
     ("bins every tuesday and friday", "Bins", "2026-12-22 09:00", "FREQ=WEEKLY;BYDAY=TU,FR"),
     ("gym on mondays and thursdays at 6pm", "Gym", "2026-12-24 18:00", "FREQ=WEEKLY;BYDAY=MO,TH"),
     ("gym every monday to friday at 6am", "Gym", "2026-12-22 06:00", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
+    ("water the fern every second day at 8am", "Water the fern", "2026-12-22 08:00", "FREQ=DAILY;INTERVAL=2"),
+    ("call gran every third day at 5pm", "Call gran", "2026-12-22 17:00", "FREQ=DAILY;INTERVAL=3"),
+    ("bins on the second tuesday of every month at 7pm", "Bins", "2027-01-12 19:00", "FREQ=MONTHLY;BYDAY=2TU"),
     ("standup every day except friday at 9am", "Standup", "2026-12-22 09:00", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,SA,SU"),
     ("standup every weekday but not friday at 9am", "Standup", "2026-12-22 09:00", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH"),
     ("walk every day apart from weekends at 8am", "Walk", "2026-12-22 08:00", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"),
@@ -177,3 +180,30 @@ def test_chat_reads_the_same_reminder(typed, text, due, repeat):
 def test_chat_asks_what_it_cannot_tell():
     act = commands.read("remind me to pay the card on the 5th and 20th", NOW, "en-GB")
     assert act["due_at"] is None and "two days" in act["ask"]
+
+
+@pytest.mark.parametrize("said", ["bins every second tuesday at 7pm", "remind me to put the bins out every 2nd tuesday at 7pm"])
+def test_every_second_tuesday_is_asked_about(said):
+    """Every two weeks to some, the month's second to others: neither is guessed."""
+    read = reading.read(said, now=NOW, context={"locale": "en-GB", **({} if "remind" in said else {"surface": "reminder"})})
+    assert read.slots["due_at"] is None and "every other Tuesday" in read.question
+
+
+@pytest.mark.parametrize(("said", "first", "last"), [
+    ("what did I write last october", "2026-10-01", "2026-10-31"),
+    ("how much did I spend last march?", "2026-03-01", "2026-03-31"),
+    ("notes from last december", "2025-12-01", "2025-12-31"),
+    ("my notes from last may", "2026-05-01", "2026-05-31"),
+    ("what is on next march", "2027-03-01", "2027-03-31"),
+    ("anything this october", "2026-10-01", "2026-10-31"),
+    ("notes since last october", "2026-10-01", "2026-12-22"),
+])
+def test_a_pointed_month_is_a_month_window(said, first, last):
+    """"last october" and "last march" were read as no window at all, so the question searched every note."""
+    spans = [s for s in rec.recognise(said, now=NOW, locale="en-GB", tense="past") if s.kind == "range"]
+    assert [(str(s.value[0]), str(s.value[1])) for s in spans] == [(first, last)]
+
+
+@pytest.mark.parametrize("said", ["the last may be late", "this may help", "this march was long", "the last october sale"])
+def test_a_verb_or_a_walk_is_no_month(said):
+    assert not [s for s in rec.recognise(said, now=NOW, locale="en-GB", tense="past") if s.kind == "range"]

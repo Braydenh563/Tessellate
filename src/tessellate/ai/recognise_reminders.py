@@ -21,7 +21,7 @@ from tessellate.ai.recognise import (
     strip_lead,
 )
 from tessellate.ai.recognise_days import in_part
-from tessellate.ai.recognise_repeats import says_repeat, unkept_repeat, weekly_question
+from tessellate.ai.recognise_repeats import says_repeat, second_question, unkept_repeat, weekly_question
 from tessellate.ai.recognise_windows import HOLIDAY_NAMES, _WEEKDAY_CODES, _nth_of_month, _valid_day
 from tessellate.core.lazyre import lazy_compile
 
@@ -303,11 +303,8 @@ def parse_reminder_text(
         "source": "rule",
     }
     if ask:
-        return {**parsed, "ask": ask, **({"passed": at} if at is not None and at < now else {})}
+        return {**parsed, "ask": ask}
     _repeat_and_alert(parsed, repeat, spans)
-    if repeat is None and spans and not any(s.kind in ("time", "datetime") for s in spans):
-        #: A day with no clock: the time is the default, and said as that.
-        parsed["clock_unsaid"] = True
     return parsed
 
 
@@ -354,35 +351,60 @@ def _not_its_day(span: Span, text: str, repeats: bool, others: bool) -> bool:
     return repeats and bool(_UNTIL.search(text[:span.start])) or others and text[span.end:span.end + 2] in ("'s", "\u2019s")
 
 
+def _said_later(text: str, spans: list, timed: list) -> list:
+    """The times after the "to" of "tomorrow at 9 to pay the rent due on friday": the words' own.
+    A clock alone said first leaves the day to the rest: "at midnight to see the new year"."""
+    first = _time_said_first(text, spans)
+    if first is None:
+        return []
+    first_day = any(s.kind != "time" for s in first)
+    return [s for s in timed if s not in first and (first_day or _says_clock(s))]
+
+
 def _due_words(text: str, spans: list) -> tuple[str, list]:
     """The text with only the days and clocks that say when it is due, and their spans; the rest stay in its words."""
     timed = [s for s in spans if s.kind in _TIME_KINDS and s.kind != "alert"]
     repeats = any(s.kind == "recurrence" for s in timed)
-    first = _time_said_first(text, spans)
-    #: A clock alone said first leaves the day to the rest: "at midnight to see the new year".
-    first_day = first is not None and any(s.kind != "time" for s in first)
-    apart = [s for s in timed if (first is not None and s not in first and (first_day or _says_clock(s))) or _not_its_day(s, text, repeats, len(timed) > 1)]
+    later = _said_later(text, spans, timed)
+    apart = [s for s in timed if s in later or _not_its_day(s, text, repeats, len(timed) > 1)]
     for s in apart:
         text = text[:s.start] + " " * (s.end - s.start) + text[s.end:]
     return text, [s for s in spans if s not in apart]
 
 
-def _two_days(text: str, timed: list, repeat: Span | None) -> bool:
-    """Whether the words name more than one day it could be due."""
-    said = [s for s in timed if s.kind in ("date", "datetime") and s.text.lower() not in _END_OF_DAY_WORDS]
+def _day_beside(span: Span, text: str, timed: list) -> bool:
+    """Whether a second day no reader dates is said against this one: "the 5th and 20th"."""
+    read_next = any(s.start in range(span.end, span.end + 12) for s in timed)
+    return bool(_DAY_THEN.search(text[:span.start])) or not read_next and bool(_THEN_DAY.match(text, span.end))
+
+
+def _days_named(said: list) -> set[date]:
+    """The days those spans name: "Tuesday 5 January" is one, "Friday" beside a Tuesday's date is not."""
     days = {s.value.date() if isinstance(s.value, datetime) else s.value for s in said if not _BARE_WEEKDAY.fullmatch(s.text)}
-    #: "Tuesday 5 January" is one day; "Friday" beside a Tuesday's date is not.
     for s in said:
         if _BARE_WEEKDAY.fullmatch(s.text) and all(d.weekday() != s.value.weekday() for d in days):
             days.add(s.value)
-    if any(_DAY_THEN.search(text[:s.start]) or (_THEN_DAY.match(text, s.end) and not any(o.start in range(s.end, s.end + 12) for o in timed)) for s in (*said, *([repeat] if repeat else []))):
+    return days
+
+
+def _off_its_repeat(text: str, said: list, days: set[date], repeat: Span | None) -> bool | None:
+    """Whether a day is said that the repeat does not fall on and is not its start; None for a repeat naming no day."""
+    if repeat is None or not days or "BY" not in repeat.value.split(";BYHOUR")[0]:
+        return None
+    parts = _rule_parts(repeat.value)
+    return any(not _day_fits(d, parts) for d in days) and not any(_STARTS.search(text[:s.start]) for s in said)
+
+
+def _two_days(text: str, timed: list, repeat: Span | None) -> bool:
+    """Whether the words name more than one day it could be due."""
+    said = [s for s in timed if s.kind in ("date", "datetime") and s.text.lower() not in _END_OF_DAY_WORDS]
+    if any(_day_beside(s, text, timed) for s in (said if repeat is None else [*said, repeat])):
         return True
+    days = _days_named(said)
     if len({s.value.split(";BYHOUR")[0] for s in timed if s.kind == "recurrence"}) > 1:
         return True
-    if repeat is not None and days and "BY" in repeat.value.split(";BYHOUR")[0]:
-        parts = _rule_parts(repeat.value)
-        return any(not _day_fits(d, parts) for d in days) and not any(_STARTS.search(text[:s.start]) for s in said)
-    return len(days) > 1
+    off = _off_its_repeat(text, said, days, repeat)
+    return len(days) > 1 if off is None else off
 
 
 def _two_times(timed: list, repeat: Span | None) -> bool:
@@ -399,6 +421,8 @@ def _what_to_ask(text: str, spans: list, repeat: Span | None, at: datetime | Non
     unkept = unkept_repeat(text) if repeat is None else None
     if unkept:
         return f"A reminder cannot repeat {text[slice(*unkept)].lower()}. Give one time and the days, like \u201cevery weekday at 9\u201d."
+    if second := second_question(text):
+        return second
     timed = [s for s in spans if _is_time_words(s, text, spans) and s.kind != "alert"]
     if _two_days(text, timed, repeat):
         return _TWO_DAYS
@@ -513,7 +537,9 @@ def _is_time_words(found: Span, text: str, spans: list | tuple = ()) -> bool:
 
 
 def _repeat_and_alert(parsed: dict, repeat: Span | None, spans: list) -> None:
-    """A reminder's stored repeat and its early alert, when the words say them."""
+    """A reminder's stored repeat and its early alert, when the words say them; `clock_unsaid` when they give a day alone."""
+    if repeat is None and spans and not any(s.kind in ("time", "datetime") for s in spans):
+        parsed["clock_unsaid"] = True  # the time is the default, and said as that
     if repeat is not None and stored_repeat(repeat.value):
         parsed["recurring"] = stored_repeat(repeat.value)
         if not says_repeat(repeat.text):

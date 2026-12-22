@@ -174,6 +174,15 @@ _SET_NAMED = re.compile(
 _ANY_ONE = frozenset({"next", "first", "last", "latest", "newest", "oldest", "earliest", "soonest", "other", "new", "recent"})
 
 
+def _words_of(reminder: dict) -> str:
+    return str(reminder.get("text") or "").strip()
+
+
+def _opened(yes: str, line: str) -> str:
+    """`line` after its "Yes: ", or as a sentence of its own."""
+    return f"{yes}{line}" if yes else f"{line[:1].upper()}{line[1:]}"
+
+
 def _named(ctx: Ctx, asked: str, yes: str) -> Reply | None:
     """The reminder those words name and when it is due; None when none is, except that "did I set one" is told no."""
     if asked.lower().split()[-1] in _ANY_ONE or composer_plan.window(asked, ctx.now.date()):
@@ -182,12 +191,13 @@ def _named(ctx: Ctx, asked: str, yes: str) -> Reply | None:
     today = ctx.now.date()
     waiting = sorted((r for r in mine if not r.get("done") and isinstance(r.get("due_at"), datetime)), key=lambda r: r["due_at"])
     if len(waiting) == 1:
-        name, due = str(waiting[0].get("text") or "").strip(), waiting[0]["due_at"]
-        return Reply(f"{yes}{'your' if yes else 'Your'} reminder “{name}” {'was' if due.replace(tzinfo=None) <= ctx.now.replace(tzinfo=None) else 'is'} due {_day_said(due, today)}.")
+        due = waiting[0]["due_at"]
+        verb = "was" if due.replace(tzinfo=None) <= ctx.now.replace(tzinfo=None) else "is"
+        return Reply(_opened(yes, f"your reminder “{_words_of(waiting[0])}” {verb} due {_day_said(due, today)}."))
     if waiting:
         return Reply("\n".join([f"{_count(len(waiting), 'open reminder')} on that:", "", *realise.capped([_line(r, today) for r in waiting], 10)]))
     if mine:
-        return Reply(f"{yes}your reminder “{str(mine[0].get('text') or '').strip()}” is ticked off." if yes else f"That reminder, “{str(mine[0].get('text') or '').strip()}”, is ticked off.")
+        return Reply(_opened(yes, f"your reminder “{_words_of(mine[0])}” is ticked off."))
     return Reply(f"No, there is no reminder about {asked}.") if yes else None
 
 

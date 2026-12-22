@@ -46,7 +46,7 @@ def test_reminder_add_ignores_a_second_click_while_the_first_runs():
     body = text[start:end]
     script = (
         "const calls=[];const reminderComposeSheetClose=null;"
-        "const $=()=>({value:'tomorrow',checked:false});"
+        "const $=()=>({value:'tomorrow',checked:false,dataset:{}});const quickAddAttach={};"
         "const lazyScript=async()=>{};"
         "const snoozeReminderTo={event:{detail:()=>({}),fields:()=>null,reset:()=>{}}};"
         "const reminderFormClear=()=>{};const toLocalInputValue=()=>'';const quickAddClear=()=>{};"

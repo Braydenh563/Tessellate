@@ -40,12 +40,11 @@ from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts,
 from tessellate.ai import act_registry, act_steps, act_synonyms, commands_targets, every_bare, place_acts, recognise
 from tessellate.ai import composer_calendar, reminder_detail
 from tessellate.ai.composer_frame import note_title
-from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.act_registry import CONFIRM_INTENTS
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai.commands_text import (_put_back, _respellings, casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _without_chatter, _names_a_tag, _append_or_tag, _split_last, _tags, _target)
-from tessellate.ai.commands_reminders import (_move_or_reschedule, _note_then_tags, _reminder, _tag, both_planned)
+from tessellate.ai.commands_reminders import (_move_or_reschedule, _note_then_tags, _reminder, _tag, both_planned, set_step)
 from tessellate.ai.commands_notes import (_clock_ask, _delete, _existing_category, _find, _meeting, _navigate, _new_note, _note_arguments, _pin,
                                           _plan_navigate)
 
@@ -780,19 +779,15 @@ def _plan_one_reminder(session: Session, parsed: dict, note_ids: list[int] | Non
     if parsed.get("no_subject"):
         #: Only a time was said: the words are asked, not stored as "5pm".
         return {"line": f"What should I remind you about {when_said}?"}
-    when_said += (
-        "" if parsed.get("time_given") else " (no time was said)"
-    )
+    when_said += "" if parsed.get("time_given") else " (no time was said)"
     said = parsed.get("said") or parsed["text"]
-    again = rule_words(parsed["recurring"]) if parsed.get("recurring") else ""  # R9-12, any stored repeat
-    label = f"{'Add a task due' if parsed.get('task') else 'Remind you'} {when_said}{f', then {again}' if again else ''}: {said}{reminder_detail.says_in_brackets(parsed)}"
-    arguments = {"text": parsed["text"], "due_at": due.isoformat(), **({"recurring": parsed["recurring"]} if again else {}), **reminder_detail.said(parsed)}
+    label, arguments = set_step(parsed, when_said, said)
     note = _reminder_note(session, said, note_ids)
     if note is not None:
         arguments["note_id"] = note.id
     steps = [{"name": "set_reminder", "arguments": arguments}]
     #: A goal's step said with a day is that step's reminder (L-chat-292), so ticking it ticks the step.
-    label, steps = (label, steps) if again else goal_acts.reminder_step(session, parsed["text"], due.isoformat(), label, steps)
+    label, steps = (label, steps) if arguments.get("recurring") else goal_acts.reminder_step(session, parsed["text"], due.isoformat(), label, steps)
     card = _card(label, steps, items=[_item(note)] if note is not None else None)
     if _open_reminder_at(session, parsed["text"], due):
         #: The same words at the same time exist: said, with nothing to confirm (audit 1028 E29).
