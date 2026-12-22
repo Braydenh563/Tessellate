@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.deps import get_session
 from tessellate.repo import library_meta
+from tessellate.repo import tags as tags_repo
 
 router = APIRouter(prefix="/library/meta", tags=["library"])
 
@@ -41,6 +42,12 @@ class RestoreBody(BaseModel):
     items: list[RestoreItem] = Field(min_length=1, max_length=5000)
 
 
+def _changed(session: Session, before: list[dict]) -> dict:
+    """`skipped`: private items left alone because private notes are locked."""
+    skipped = tags_repo.skipped(session)
+    return {"changed": len(before), "before": before} | ({"skipped": skipped} if skipped else {})
+
+
 @router.get("")
 def read_meta(kind: str, ids: str = Query(max_length=40000), session: Session = Depends(get_session)) -> dict:
     """Each named row's tags, category and properties."""
@@ -55,11 +62,11 @@ def bulk(body: BulkBody, session: Session = Depends(get_session)) -> dict:
         clear_category=body.clear_category, prop_name=body.property_name, prop_value=body.property_value,
     )
     session.commit()
-    return {"changed": len(before), "before": before}
+    return _changed(session, before)
 
 
 @router.post("/restore")
 def restore(body: RestoreBody, session: Session = Depends(get_session)) -> dict:
     before = library_meta.restore(session, body.kind, [i.model_dump() for i in body.items])
     session.commit()
-    return {"changed": len(before), "before": before}
+    return _changed(session, before)

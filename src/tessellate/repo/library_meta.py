@@ -19,6 +19,7 @@ from tessellate.entry.manager import category_label, get_or_create_category, tag
 from tessellate.entry.tagnames import normalise_tags
 from tessellate.repo import Invalid
 from tessellate.repo.bookmarks import clean_tags, tag_list
+from tessellate.repo.tags import shut_out
 
 MODELS = {"document": Document, "media": MediaUpload}
 #: How many properties one row may hold, and how long a name and a value may be.
@@ -120,7 +121,7 @@ def bulk_edit(
     """Tags added and taken off, a category set or cleared, one property set or
     (with no value) removed, on every chosen row. Answers each row's state
     from before, for `restore`."""
-    rows = _rows(session, kind, ids)
+    rows = [row for row in _rows(session, kind, ids) if not shut_out(session, row)]
     before = [state(session, row) for row in rows]
     add_tags = normalise_tags(add or [])
     gone = {t.casefold() for t in normalise_tags(remove or [], split=False)}
@@ -139,7 +140,7 @@ def bulk_edit(
 
 def restore(session: Session, kind: str, items: list[dict]) -> list[dict]:
     """Put rows back to the given states: the Undo of `bulk_edit`."""
-    by_id = {row.id: row for row in _rows(session, kind, [int(i["id"]) for i in items])}
+    by_id = {row.id: row for row in _rows(session, kind, [int(i["id"]) for i in items]) if not shut_out(session, row)}
     before = [state(session, row) for row in by_id.values()]
     for item in items:
         row = by_id.get(int(item["id"]))
@@ -175,6 +176,8 @@ def retag_everywhere(
     gone, held = set(olds), {}
     for kind in (*MODELS, "bookmark"):
         for row in _tag_rows(session, kind):
+            if shut_out(session, row):
+                continue
             tags = _tags(row)
             if gone.intersection(tags) and (only is None or row.id in only.get(kind, ())):
                 held.setdefault(kind, {})[row.id] = tags
@@ -189,6 +192,8 @@ def add_tag(session: Session, name: str, ids_by_kind: dict[str, list[int]]) -> i
     for kind, ids in ids_by_kind.items():
         model = Bookmark if kind == "bookmark" else _model(kind)
         for row in session.scalars(select(model).where(model.id.in_(ids))):
+            if shut_out(session, row):
+                continue
             _write_tags(row, [*(t for t in _tags(row) if t != name), name])
             count += 1
     session.flush()
@@ -200,5 +205,7 @@ def restore_tags(session: Session, held: dict[str, dict[int, list[str]]]) -> Non
     for kind, rows in held.items():
         model = Bookmark if kind == "bookmark" else _model(kind)
         for row in session.scalars(select(model).where(model.id.in_(rows))):
+            if shut_out(session, row):
+                continue
             _write_tags(row, rows[row.id])
     session.flush()

@@ -19,6 +19,12 @@ def _rows_named(args: dict, key: str) -> dict[str, list[int]] | None:
     return {kind: [int(i) for i in ids] for kind, ids in given.items() if kind in kinds and isinstance(ids, list)}
 
 
+def _left(session: Session) -> str:
+    """What the label adds when private notes are locked and some were not looked at."""
+    skipped = tags_repo.skipped(session)
+    return f", {skipped} private skipped while locked" if skipped else ""
+
+
 def _put_on(session: Session, name: str, rows: dict[str, list[int]]) -> None:
     rows = dict(rows)
     tags_repo.bulk_edit(session, rows.pop("note", []), [name], [])
@@ -53,7 +59,7 @@ def _rename_tag(session: Session, args: dict) -> dict:
         raise ToolError(str(exc)) from exc
     return {
         "entries_changed": len(notes),
-        "label": f"ph:tag Renamed tag “{old}” → “{wanted}” ({len(notes)} notes)",
+        "label": f"ph:tag Renamed tag “{old}” → “{wanted}” ({len(notes)} notes){_left(session)}",
         "undo": _undo_rename(old, new, {"note": notes, **held} if notes else held, beside),
     }
 
@@ -69,4 +75,4 @@ def _delete_tag(session: Session, args: dict) -> dict:
         #: The name onto itself changes nothing but the rows it is put on.
         again = {"tool": "rename_tag", "arguments": {"old": name, "new": name, "only": {}, "beside": library}}
         answer = {"undo": {"tool": "batch", "steps": [*steps, again]}}
-    return {"entries_changed": len(held), "label": f"ph:tag Removed the tag “{name}” from {len(held)} notes", **answer}
+    return {"entries_changed": len(held), "label": f"ph:tag Removed the tag “{name}” from {len(held)} notes{_left(session)}", **answer}
