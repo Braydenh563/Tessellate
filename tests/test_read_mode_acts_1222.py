@@ -188,7 +188,7 @@ def test_a_run_is_over_after_its_last_timer_has_run_not_before():
     printed", and a chain of timers was over at its first."""
     page = (RUN_ASSETS / "sandbox_page.html").read_text(encoding="utf-8")
     timers = page[
-        page.index("    var timers = ") : page.index("    //: A script that says `export`")
+        page.index("    var timers = ") : page.index("    //: The harness is evaluated from a string")
     ]
     out = _node(
         "const heard = []; globalThis.self = globalThis; self.__mmFlush = () => {};"
