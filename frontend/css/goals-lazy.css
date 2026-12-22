@@ -31,17 +31,22 @@
 .goal-head {
   display: grid;
   grid-template-columns: var(--target-min) minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: start;
   column-gap: var(--space-2);
 }
 
+/* The mark and the ⋯ stand on the name's first line, however many it runs to. */
 .goal-head > :first-child {
+  display: grid;
+  place-items: center;
   justify-self: center;
+  min-height: var(--target-min);
 }
 
 .goal-head > .goal-title {
   min-width: 0;
   margin: 0;
+  padding: calc((var(--target-min) - 1lh) / 2) 0;
   font-size: var(--text-body);
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -174,7 +179,7 @@
 
 .task-line {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-2);
   min-height: max(var(--control-h-lg), var(--target-min));
   padding: 0;
@@ -237,12 +242,14 @@
   outline-offset: 2px;
 }
 
+/* The first line is level with the box however many lines follow. */
 .task-line .task-title {
-  flex: 1 1 auto;
-  justify-content: flex-start;
+  display: block;
+  flex: 1 1 0;
+  height: auto;
   min-width: 0;
-  min-height: var(--target-min);
-  padding: var(--space-1) 0;
+  min-height: 0;
+  padding: calc((max(var(--control-h-lg), var(--target-min)) - 1lh) / 2) 0;
   border: 0;
   box-shadow: none;
   background: none;
@@ -289,22 +296,14 @@
   color: var(--error);
 }
 
-/* The kebab shows under the pointer or the keyboard; on a touch screen, which has neither, it stays. */
+/* The ⋯ is always drawn, as on a reminder: a row with no sign of a menu has none, to most people. */
+.task-line > :is(.task-check, .task-actions, .task-meta) {
+  min-height: max(var(--control-h-lg), var(--target-min));
+  align-items: center;
+}
 .task-actions {
+  display: flex;
   flex: none;
-  opacity: 0;
-  transition: opacity var(--ui-fast) var(--ease-out);
-}
-
-.task-line:hover .task-actions,
-.task-line:focus-within .task-actions {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .task-actions {
-    opacity: 1;
-  }
 }
 
 /* The add line rests as one quiet button; it opens into a plus and a bare field, a hairline under it only while it has the focus. */
@@ -315,12 +314,6 @@
   border: 0;
   box-shadow: none;
   background: transparent;
-  color: var(--muted);
-}
-
-.list-add-open:hover,
-.list-add-open:focus-visible {
-  color: var(--accent);
 }
 
 .list-add-form {
@@ -389,6 +382,11 @@
   margin-top: var(--space-3);
 }
 
+/* New task and New goal are these lists' one filled act; the floating New note is the notes list's. */
+.tab-page:where(#tab-notes):has(:is(#goals, #tasks):not(.hidden)) > #notes-new-note.dock-fab {
+  display: none;
+}
+
 /* Narrow: the chips drop under the title, indented past the check, so the words keep the line. */
 @media (max-width: 599.98px) {
   .task-line {
@@ -409,7 +407,7 @@
 }
 
 /* The date's face starts after its icon, where every other field's value starts. */
-.task-details .date-field > .select-opener {
+:is(.task-details, #goal-new-form) .date-field > .select-opener {
   justify-content: flex-start;
   gap: var(--space-2);
 }

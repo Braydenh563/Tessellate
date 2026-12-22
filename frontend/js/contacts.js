@@ -90,6 +90,7 @@
     if (about) who.append(cell("muted contacts-row-sub", about));
     open.append(mark, who);
     const first = c.first_detail;
+    if (first) open.title += `, ${first.value}`; // the column cuts a long one
     if (first) open.append(cell("contacts-row-detail", contactIcon((CONTACT_DETAIL_KINDS[first.kind] || CONTACT_DETAIL_KINDS.link).icon), first.value));
     if (c.interactions) open.append(cell("muted contacts-row-meta", `Last contact ${contactWhen(c.last_at)}`));
     open.addEventListener("click", () => openContact(c.id));

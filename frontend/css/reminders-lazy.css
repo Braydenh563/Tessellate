@@ -103,6 +103,11 @@
   display: none;
 }
 
+.reminder-more[open] .is-closed-word,
+.reminder-more:not([open]) .is-open-word {
+  display: none;
+}
+
 /* A labelled field for each part, two short ones to a line. */
 .reminder-form,
 .reminder-edit {
@@ -319,6 +324,10 @@ li.priority-low .reminder-text {
   }
 }
 
+/* Clipped, not `hidden`, which makes the row a scroller its form's foot would stick to instead of the page. */
+#reminder-groups .entry-list > li {
+  overflow: clip;
+}
 /* A row being edited is the add form's own fields in the row's place. */
 .reminder-edit {
   padding: var(--space-3) 0;
@@ -341,4 +350,21 @@ li.priority-low .reminder-text {
 }
 .reminder-edit > .row {
   gap: var(--space-3);
+}
+/* The act that ends a form is on screen from its first field, on a sheet and on a phone. */
+@media (max-width: 1099.98px) {
+  .reminder-form > #reminder-add,
+  .reminder-edit > .row {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+  }
+  /* Its own ground, so a field scrolling under it is not read through the gaps. */
+  .reminder-form > #reminder-add {
+    box-shadow: 0 0 0 var(--space-4) var(--modal-bg-opaque);
+  }
+  .reminder-edit > .row {
+    padding-block: var(--space-2);
+    background: var(--modal-bg-opaque);
+  }
 }

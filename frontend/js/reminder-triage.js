@@ -172,7 +172,7 @@
       const todo = remaining();
       list.replaceChildren(...todo.map(rowEl));
       note.textContent = todo.length
-        ? `${todo.length} overdue. Reschedule moves a reminder to the day below.`
+        ? `${todo.length} overdue. Reschedule moves a reminder to the day below; Drop moves it to the bin.`
         : "Nothing left to triage.";
       for (const b of bulk) b.disabled = !todo.length;
       if (bulk[0]) bulk[0].disabled = !todo.length || !dateInput.value;
@@ -211,6 +211,7 @@
           act(remaining(), "move", dateInput.value).catch((e) => toast(e.message, true))
         );
         moveAll.id = "triage-move-all";
+        moveAll.classList.replace("ghost", "accent");
         const dropAll = smallButton("Drop all", "Move every reminder left here to the bin", () =>
           act(remaining(), "drop").catch((e) => toast(e.message, true))
         );

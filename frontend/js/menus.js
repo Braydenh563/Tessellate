@@ -108,6 +108,8 @@
         if (open.contains(target)) return;
       }
     }
+    //: A box beside the row scrolling (the reminders rail settling after Add) moves no opener, so it strands no menu.
+    if (target instanceof Element && openMenus.every((menu) => menu._escapedOpener && !target.contains(menu._escapedOpener))) return;
     closeActionMenus();
   }
   window.addEventListener("scroll", closeActionMenusOnScroll, true);

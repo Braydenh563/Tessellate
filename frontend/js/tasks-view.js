@@ -13,7 +13,7 @@
   const tasksView = { show: "open", ready: false, seq: 0, folded: new Set(), kept: new Set(), projects: [], compose: false, added: null };
 
   const EMPTY = {
-    open: ["ph-check-square", "No open tasks", "A task is a line written as “- [ ] something” in a note. Add a project here, or write one in any note."],
+    open: ["ph-check-square", "No open tasks", "A task is a line written as “- [ ] something” in a note. Add one here, or write one in any note."],
     someday: ["ph-hourglass", "Nothing parked for someday", "Park a task from its menu to keep it out of the open list until you want it."],
     done: ["ph-flag-checkered", "Nothing ticked yet", "A task you tick is kept here, in its note."],
   };

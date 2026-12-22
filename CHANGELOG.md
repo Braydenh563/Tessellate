@@ -5,9 +5,14 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Reminders: from 1100 the add form is a rail beside the list (a sheet below), one box for plain words and, under More options, a labelled field for each part; a row is its words over one line of facts (date, repeat, alert, place, note), late dates in amber, and its menu now snoozes and edits for a finger too. Editing a row uses the same fields. The clock in the form is drawn at once, not on the next minute.
-- Reminders: Triage's rows are a line each with Reschedule as the one drawn button, and its date says Move to.
+- Reminders: Triage's one filled button is Reschedule all, with Drop all at the far end; its rows are a line each with quiet acts, its date says Move to, and its note says Drop moves to the bin.
+- Reminders: Calendar is a button with its word (it leaves for the Timeline; it was the second half of a two-icon switch), and More options reads Back to one sentence while it is open.
+- Reminders: on a phone and in a narrow window, Add, and Save under a row being edited, stay on screen while the fields scroll.
+- Menus: a row's menu stays open when a box beside it scrolls; the add rail settling after Add closed it.
 - Tasks and Goals: cards stand two to a line where there is room, each with its name, one line of facts and a bar under it; an empty Inbox is one line; a goal past its day says Was due. A task's sheet ticks its sub-tasks.
 - Contacts: a row is a mark with two letters of the name, the person over a line about them, the first way to reach them and the last contact, in columns.
+- Tasks and Goals: the check, the name and the menu share one line whatever the name's length, the menu is always drawn, New goal puts its term and day side by side, and a phone no longer floats New note over either list.
+- Contacts: a contact's sheet is a table of facts, one hairline row each, with links a finger can hit.
 - Dashboard: Remind me opens the New reminder sheet in a narrow window; it focused a box that was not on the page.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).

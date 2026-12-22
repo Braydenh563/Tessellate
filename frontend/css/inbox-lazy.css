@@ -346,7 +346,7 @@
 }
 .contacts-row-open {
   display: grid;
-  grid-template-columns: auto minmax(0, 2fr) minmax(0, 1fr) minmax(0, 13rem);
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 13rem);
   align-items: center;
   justify-items: start;
   gap: var(--space-1) var(--space-4);
@@ -417,6 +417,31 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.contact-section-head > .entity-section-title {
+  margin: 0;
+}
+/* Facts under a heading, a hairline between them, not a box round each. */
+.contact-section > .inbox-row {
+  margin: 0;
+  padding: var(--space-2) 0;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--text-md);
+}
+.contact-section > .inbox-row:not(:last-child) {
+  border-bottom: 1px solid var(--divider);
+}
+.contact-section > .contact-detail {
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+.contact-section > .contact-detail > .entity-row-sub {
+  flex: 0 0 9rem;
+  overflow-wrap: anywhere;
 }
 .contact-description,
 .contact-log-text {
@@ -425,11 +450,16 @@
   overflow-wrap: anywhere;
 }
 .contact-detail-value {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--target-min);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 .contact-field {
   flex-direction: row;
+  align-items: baseline;
   gap: var(--space-3);
 }
 .contact-field-label {

@@ -1961,7 +1961,7 @@ TAIL_TOPICS.extend(
                 "Calendar and Add to Outlook open that service's add-event "
                 "page, only when you press them; Import a "
                 "calendar (.ics) there reads a calendar file as reminders (events if they end) and names "
-                "any event it skipped. Calendar beside List opens the Timeline's "
+                "any event it skipped. Calendar opens the Timeline's "
                 "calendar with only reminders, where one drags to another day. More options adds details, place, people and importance; Make it an event adds an end, and may be past; the chat adds one too. Press t then r to jump here from anywhere."
             ),
             "badge": {"label": "Reminders", "tab": "reminders"},

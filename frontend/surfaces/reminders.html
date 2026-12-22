@@ -19,7 +19,7 @@
       <!-- Closed until opened or until something fills a field (`revealReminderMore`). Opening it carries the
   sentence into the Reminder field and closing it carries it back (`quickAddAttach`). -->
       <details class="reminder-more" id="reminder-more">
-      <summary class="fold-summary">More options</summary>
+      <summary class="fold-summary"><span class="is-closed-word">More options</span><span class="is-open-word">Back to one sentence</span></summary>
       <div class="reminder-form">
         <label class="field"><span>Reminder</span>
           <input id="reminder-text" data-autocorrect type="text" maxlength="500" aria-label="Reminder text"></label>
@@ -111,8 +111,7 @@ further out. The same hairline `kebabMenu` draws. -->
       <!-- The Reminders list dock (Phase 8, surface 5). Before: a heading, a
   text filter segment, a text view segment, a page-size select and
   Clear done in one bar at 40px. Now the zones: identity (the
-  heading), arrange (the view as an icon segment), actions (Clear
-  done, more: completed per page); the Open/All/Done filter is the
+  heading), find, actions (Calendar, Clear done, more, New reminder); the Open/All/Done filter is the
   chip row under the dock, the same shape the Library gives its
   filters. Ids are unchanged. -->
       <div class="dock" data-dock-name="reminders" role="toolbar" aria-label="Reminder list controls">
@@ -129,13 +128,10 @@ further out. The same hairline `kebabMenu` draws. -->
               aria-label="Search reminders: their words, details, place and people" autocomplete="off">
           </div>
         </div>
-        <div class="dock-group dock-arrange">
-          <div class="seg seg-compact" id="reminder-view-toggle" role="group" aria-label="List, or the calendar">
-            <button type="button" data-view="list" class="active icon-only" title="List" aria-label="List view" aria-pressed="true"><i class="ph ph-rows" aria-hidden="true"></i></button>
-            <button type="button" data-view="calendar" id="reminder-view-calendar" class="icon-only" title="Calendar of reminders" aria-description="Calendar: the Timeline's calendar, reminders only" aria-label="Open the calendar" aria-pressed="false"><i class="ph ph-calendar-blank" aria-hidden="true"></i></button>
-          </div>
-        </div>
         <div class="dock-actions">
+          <!-- It leaves for the Timeline's calendar, reminders only: a button that says so, not half of a switch. -->
+          <button type="button" id="reminder-view-calendar" class="ghost small" data-fold-narrow
+            title="Your reminders in the Timeline"><i class="ph ph-calendar-blank ph-lead" aria-hidden="true"></i> <span class="dock-word">Calendar</span></button>
           <!-- `data-fold-narrow`: below 600 it is a row of the ⋯ (`foldDockActions`);
   shown, it left the title 79px of its 117 at 390 (Brief 85). -->
           <button id="reminder-clear-done" class="ghost small" data-fold-narrow

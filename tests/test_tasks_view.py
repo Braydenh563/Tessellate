@@ -50,9 +50,10 @@ def test_a_row_is_a_drawn_check_a_title_button_and_chips():
     #: The check is drawn beside the real box (the picker's recipe), never the platform control at the target floor.
     assert "listCheck(" in view and 'el("span", "task-check-box")' in frontend_text("list-kit.js")
     assert ".task-check-box {" in css and "width: var(--space-7);" in css
-    #: The title is a button (arrow keys and Enter reach it); the kebab shows on hover or focus and stays on touch.
+    #: The title is a button (arrow keys and Enter reach it); the kebab is always drawn, so a row shows that it has a menu.
     assert 'title.className = "task-title"' in view
-    assert ".task-line:focus-within .task-actions" in css and "@media (hover: none)" in css
+    assert ".task-line > :is(.task-check, .task-actions, .task-meta) {" in css
+    assert not re.search(r"\.task-actions[^{}]*\{[^}]*(?:opacity|visibility|display: none)", css)
     #: The details sheet, the Inbox, the new-task button and the keys.
     for said in ('name: "task-details"', "const INBOX = ", '$("tasks-new-task")', 'event.key === "x"', '"Delete"'):
         assert said in view, said

@@ -394,7 +394,8 @@ def test_a_toggle_says_it_is_on_to_a_screen_reader_as_well_as_to_the_eye():
     html = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
     for fragment in ('id="select-btn" class="ghost small" aria-pressed="false"', 'data-filter="open"'):
         assert fragment in html, fragment
-    assert re.search(r'data-view="list" class="active icon-only"[^>]*aria-pressed="true"', html)
+    #: Reminders' List and Calendar pair is gone: Calendar leaves for the Timeline, so it is a button, never a pressed state.
+    assert re.search(r'id="reminder-view-calendar" class="ghost small"(?![^>]*aria-pressed)', html)
     assert re.search(r'aria-pressed="true" data-filter="open"', html)
 
 
