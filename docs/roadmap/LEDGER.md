@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 20 | 0 | 0 | 26 | 20 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 127 | 1 | 10 | 61 | 128 |
-| all | 0 | 186 | 8 | 12 | 233 | 194 |
+| general | 0 | 128 | 1 | 10 | 61 | 129 |
+| all | 0 | 187 | 8 | 12 | 233 | 195 |
 
 ## Dispatch
 
@@ -264,6 +264,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3837** `general` open, S: A note's properties stay readable on disk after its space is made private. From the security review w-security-1222, 2026-12-22. Evidence: For the private-note worker: `entry/private_space.py` seals the note's words and not its `entry_properties` rows (reviewer's probe).
 - [ ] **L-general-3838** `general` open, S: A private bookmark's tags and group name are never sealed. From the security review w-security-1222, 2026-12-22. Evidence: For the private-note worker: `core/database.py` seals the title and address only (reviewer's probe).
 - [ ] **L-general-3839** `general` open, S: A run picked up again at a later step does not know an earlier step read an imported note. From the security review w-security-1222, 2026-12-22. Evidence: `ai/skill_runner.py` `_turn_for`: a resumed run counts as having read outside text only when its tools can reach the web. The page sends the history, and nothing in it says which step read what; keep it with the run's saved state.
+- [ ] **L-general-3840** `general` open, S: A cloud model copied under a plain name is not recognised when Ollama is reached through its /v1 address on another port. From audit w-security-1222. Evidence: ai/cloud_models.py: over the OpenAI dialect remote_host is asked for on port 11434 only; read in code, not driven
 
 ## Owner calls
 
