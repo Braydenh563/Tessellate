@@ -878,7 +878,7 @@ li.clock-alarm-row > label.clock-switch.check-row:is(:hover, :has(:focus-visible
 
 /* A widget's body stops at its height: the alarms listed scroll in their own box and Set alarm stays at the foot (L-ui-modernisation-2870). */
 .dash-body .clock-list.clock-alarms {
-  max-height: 7rem;
+  max-height: calc(var(--control-h-lg) * 3.5);
 }
 
 .dash-body .clock-alarm > .clock-actions {

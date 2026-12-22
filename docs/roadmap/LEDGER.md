@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
-| ui-modernisation | 0 | 5 | 0 | 0 | 26 | 5 |
+| ui-modernisation | 0 | 4 | 0 | 0 | 26 | 4 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 33 | 1 | 5 | 60 | 34 |
-| all | 0 | 56 | 7 | 7 | 232 | 63 |
+| all | 0 | 55 | 7 | 7 | 232 | 62 |
 
 ## Dispatch
 
@@ -94,7 +94,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## ui-modernisation
 - [ ] **L-ui-modernisation-2868** `ui-modernisation` open, L: What it remembers, What it learned and Adapt to me are three pages about one idea (what Atlas knows of you): merge into one page with three groups, recommended yes. From design pass settings 2026-12-22. Evidence: frontend/surfaces/settings.html:1540 Owner, 2026-12-22: go with the recommendation (yes, one page with three groups).
 - [ ] **L-ui-modernisation-2864** `ui-modernisation` open, M: Find the forced layout share of the owner's Library observer rows: not reproduced, the companion's observer is the likely one, not proven; the next log names the file and place. From owner's lag log 2026-12-22 (row 1). Evidence: bundle.js ResizeObserverCallback on Library 00:53:27 to 00:53:39: 498ms (forced 428), 317 (257), 472 (385), 459 (367); graph 230 (171). Here at 6x: 198 to 297ms, forced 0 to 26, under avatars-travel.js:14; its look moved past the paint 2026-12-22
-- [ ] **L-ui-modernisation-2867** `ui-modernisation` open, M: Settings lists draw their rows four ways (Templates and Personas as cards, Skills, Memory and Backups as divided rows): one list row recipe in DESIGN.md, then every list on it. From design pass settings 2026-12-22. Evidence: frontend/surfaces/settings.html:953
 - [ ] **L-timeline-1724** `timeline` open, S: A timeline row counts links to notes in the bin, which its card does not show. From hub 13 speed worker, 2026-12-22. Evidence: src/tessellate/entry/manager.py:1110; one link to a binned note counts 1, links_for_entries_bulk returns none
 
 ## timeline

@@ -968,6 +968,7 @@
             </div>
             <p class="muted">A persona is Atlas's voice; pick the active one in the Chat tab.</p>
             <nav class="tabs-line popup-kinds pane-tabs" id="personas-tabs" aria-label="Personas sections">
+              <button type="button" data-target='[data-fold-key="personas-list"]'><i class="ph ph-users-three pop-tab-glyph ph-lead" aria-hidden="true"></i>Your personas</button>
               <button type="button" data-target='[data-fold-key="personas-answer-style"]'><i class="ph ph-pen-nib pop-tab-glyph ph-lead" aria-hidden="true"></i>Answer style</button>
               <button type="button" data-target='[data-fold-key="personas-dashboard-greeting"]'><i class="ph ph-hand-waving pop-tab-glyph ph-lead" aria-hidden="true"></i>Dashboard greeting</button>
               <button type="button" data-target='[data-fold-key="personas-add-your-own"]'><i class="ph ph-plus-circle pop-tab-glyph ph-lead" aria-hidden="true"></i>Add your own</button>
@@ -983,7 +984,10 @@
                 voice opens and closes each answer; the facts stay the same.
               </p>
             </div>
-            <ul id="persona-list" class="entry-list"></ul>
+            <details class="settings-group settings-fold" data-fold-key="personas-list" open>
+              <summary><h3 class="inline-h3">Your personas</h3></summary>
+              <ul id="persona-list" class="entry-list"></ul>
+            </details>
             <details class="settings-group settings-fold" data-fold-key="personas-answer-style" open>
             <summary><h3 class="inline-h3">Answer style</h3></summary>
             <p class="muted">How Atlas words its answers, whichever persona is active. With no model, Concise answers with the first note and Detailed names more notes.</p>
@@ -1404,7 +1408,10 @@
                 insert template in the command palette (Ctrl+K) and pick it.
               </p>
             </div>
-            <ul id="template-list" class="entry-list"></ul>
+            <div class="settings-group">
+              <h3>Your templates</h3>
+              <ul id="template-list" class="entry-list"></ul>
+            </div>
             <div class="settings-group">
             <h3>Add your own</h3>
             <label class="stacked-label" for="template-name">Name</label>

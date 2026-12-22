@@ -1135,10 +1135,10 @@
   min-width: 0;
 }
 
-/* **A list inside a group is rows, not a stack of cards** (backups, sessions, devices, tools, background jobs, what it
-   learned): the group is already the card, so a tone and a margin per row was a box inside a box. Hairlines between
-   rows, the row's text on the group's own edge. */
-#settings-modal .settings-group .entry-list > li {
+/* **The Settings row** (DESIGN.md "A row in a Settings list"): a list sits in a group and the group is the card, so a
+   box, a tone or a margin per row was a box inside a box. Hairlines between rows, the row's text on the group's own
+   edge. Every list takes this one rule: personas, templates, skills, guides, memory, exports, backups, sessions, jobs. */
+#settings-modal .settings-group :is(.entry-list > li, .memory-row, .exports-row) {
   margin: 0;
   padding: var(--space-3) 0;
   border: 0;
@@ -1147,8 +1147,13 @@
   background: none;
   box-shadow: none;
 }
-#settings-modal .settings-group .entry-list > li:last-child {
+#settings-modal .settings-group :is(.entry-list > li, .memory-row, .exports-row):last-child {
   border-bottom: 0;
+}
+/* A suggestion nobody has answered yet is the one row asking for something: a tint says so, never a box. */
+#settings-modal .settings-group .memory-row.is-proposed {
+  padding-inline: var(--space-3);
+  background: var(--accent-soft);
 }
 /* Background jobs (INBOX 437 (4)): the name, how its last run went and when it runs next, with its one press at the
    row's end. The press used to follow the words, so every row's Run now stood somewhere else. */
