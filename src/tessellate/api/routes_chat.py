@@ -29,11 +29,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from tessellate.ai import acts, consent_store, frame_refs
-from tessellate.api import chat_slots, once_routes
+from tessellate.api import chat_form, chat_slots, once_routes
 from tessellate.core.deps import get_session
 from tessellate.api.chat_request import ChatRequest, ChatResponse, CommandRunBody
 
 router = APIRouter(prefix="/chat", tags=["chat"])
+router.include_router(chat_form.router)
 
 
 @router.post("/command/run")

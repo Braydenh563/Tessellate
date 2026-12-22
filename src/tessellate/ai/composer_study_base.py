@@ -116,6 +116,7 @@ class Reply:
     #: The notes it found, `{"note_id", "sentence"}` a row, the ones behind "3 more" too: the turn's
     #: grounding, so the answer carries "Cites N notes" like every other cited answer (L-chat-372).
     cites: list[dict] = field(default_factory=list)
+    form: dict | None = None  # a `forms` card the answer offers to fill in (L-chat-2239)
     empty: bool = False  # "nothing open": a caller that wants the notes searched instead drops it (L-chat-1894)
 
 
