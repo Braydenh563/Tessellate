@@ -130,6 +130,34 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: on a phone the options sheet lines up its switches and menus, an open chat's name has 48px more, and the writer badge is painted 24px in its 44px press area.
 - Attach: a note's row is its title over its category and date; the title ran on into the note's words.
 - No-model notice: on a phone its Connect button starts under the words; in Chat it is quiet text, so Send stays the one framed action.
+- Documents: on a phone a press on a remark's pin opens the comments, the pin is a full touch target, and Editing view stays in the ⋯ menu after its first use.
+- Documents: find and replace opens at the right of the page, off the words; a CSV no longer shows the last document's headings, and an HTML file has one Download as .html.
+- Documents: the run panel's status sits beside its actions, so a narrow window or a phone has two tidy rows and room for the output.
+- Documents: a CSV grid's columns are letters, its bar shows which switches are on, and its status bar counts lines instead of words.
+- Documents: in Split one line parts the text from its preview, and Suggestions stays at the right edge.
+- Documents: the no-model line sits under the tools that work without one; an empty page says to type /; Document history says an opening once; the sidebar keeps the time and a remark's words whole at tablet width.
+- Documents: Read no longer carries the formatting strip, its lists start where the editor draws them, the open tab is always in sight, and a phone's status bar drops the character count of a code file instead of cutting the runner's name.
+- Documents: a remark written against its word no longer takes the space after it, so Read and Split keep the two words apart (they read "covered spacefor"), and a list or heading that opens with one stays a list or heading.
+- Documents: at tablet width and at 200% zoom the name keeps its room, the status bar drops whole facts instead of cutting each one, and Focus mode and the help are in the ⋯ menu.
+- Documents: the empty outline of a code file speaks of functions and classes, not headings.
+- Documents: the formatting strip sits directly on the page it formats, under the tabs and the heading trail instead of above them, and its list buttons read as split buttons.
+- Documents: a callout starts and ends as one box, with room above its title and under its last line.
+- Documents: Print or export shows the page beside its settings, one line on what each format gives, and the page number rows only while page numbers are on. It opens at its top.
+- Documents: Document history leads each version with its name or its date, keeps one Close, and says what an empty history is for. It closes when another document opens.
+- Documents: a CSV grid has one border, adds rows and columns from its bar and deletes them from the bar's menu.
+- Documents: Snippets and Sections are one line each with the word that types them, your own first under Yours, and the phone sheet over a document is titled Sections.
+- Documents: the Outline tab has one heading instead of two, Attach a bookmark lines up with the lists above it, and New keeps its word at the default sidebar width.
+- Documents: the hairline under the tabs and under the side panel's head runs the whole width.
+- Documents: Read is the card itself, not a second card inside it with a blank band at the top, and on a phone the page has the same margin on both sides.
+- Documents: on a phone Edit and Read say their names again, and a table wider than the screen no longer pushes the text past the right edge.
+- Documents: the header reads left to right as the file, its tools, how it is shown, and more: "Saved" sits beside the title, Edit and Read are one control with the Edit menu's arrow, and Read leaves out Formatting and Sections, which did nothing there.
+- Documents: the More menu is grouped (the file, the tools, the settings, delete) with a line between, and the editing views fold into one Editing view row, shown only where the Edit menu is not.
+- Documents: the page's focus edge is the header's line in the accent, not a blue box round the text column; high contrast keeps the box.
+- Documents: the status bar is a line at the foot with the counts, goal and suggestions together on the left, and the suggestion count is warning ink without a box.
+- Documents: the heading trail leaves out the title and hides at the top of the page, and every tab shows its close button, so the names have no holes between them.
+- Documents: in Split at 1100px and up the side panel (Suggestions, Assistant, Comments) sits after the preview instead of between the text and its preview.
+- Documents: a selection or a found word inside a table cell no longer shifts the row's columns.
+- Documents: the slash menu and the selection bar close when another document opens.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

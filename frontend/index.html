@@ -1229,10 +1229,10 @@
       </div>
       <p id="doc-history-story" class="doc-history-story hidden" role="status" aria-live="polite"></p>
       <ul id="doc-history-list" class="doc-ai-history-list"></ul>
-      <p id="doc-history-empty" class="muted empty-line hidden">Nothing yet: this document
-        has not been changed since it was made.</p>
-      <div class="row right space-dialog-actions">
-        <button type="button" class="ghost small" data-close-dialog="doc-history-dialog">Close</button>
+      <div id="doc-history-empty" class="empty-state hidden">
+        <i class="ph ph-clock-counter-clockwise empty-icon" aria-hidden="true"></i>
+        <p class="empty-title"></p>
+        <p class="muted"></p>
       </div>
       </script>
     </sheet-host>
@@ -1335,8 +1335,8 @@
       </span>
     </div>
     <p class="muted">
-      Set a target for this document. The word count in the toolbar shows
-      your progress toward it as you write.
+      Set a target for this document. The status bar shows your
+      progress toward it as you write.
     </p>
     <label for="doc-word-goal-input">Goal (0 to clear)</label>
     <input type="number" id="doc-word-goal-input" min="0" max="1000000" step="1" inputmode="numeric" autocomplete="off">

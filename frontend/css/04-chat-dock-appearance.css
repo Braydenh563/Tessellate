@@ -4002,15 +4002,7 @@ span > .chip {
   padding-right: 0;
   margin-top: var(--ring-room);
 }
-/* New keeps its plus at every width and gives up only its word (owner bug on #257: the plus was
-   hidden everywhere and the word below 16rem, so at the default 260 New was a blank 26px box). */
 @container doc-sidebar (max-width: 16rem) {
-  .doc-sidebar .doc-new-split .toolbar-word {
-    display: none;
-  }
-  .doc-sidebar .doc-new-split #doc-new .ph-lead {
-    margin-inline-end: 0;
-  }
   #doc-sidebar-list .doc-head-tools > :where(.graph-help-toggle):is(.graph-help-toggle, #doc-new-template),
   #doc-sidebar-list .doc-head-tools > #doc-new-template,
   #doc-sidebar-list .doc-head-tools > #doc-new-diagram {
@@ -4150,6 +4142,12 @@ span > .chip {
   min-width: 0;
 }
 
+/* The page is the card's own ground, so Edit and Read are one sheet; beside the
+   text a line parts the two. */
+#doc-panes.split>.doc-preview {
+  border-inline-start: 1px solid var(--divider);
+}
+
 /* Side by side stops being an improvement once each pane is a narrow column of
    broken words. Below this the two go back to stacking, which is the layout
    the id rule accidentally gave everyone, but now deliberately, and only
@@ -4158,6 +4156,11 @@ span > .chip {
 
   #doc-panes.split {
     flex-direction: column;
+  }
+
+  #doc-panes.split>.doc-preview {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--divider);
   }
 }
 
@@ -4647,9 +4650,6 @@ span > .chip {
   min-height: 0;
   overflow-y: auto;
   padding: var(--space-5) var(--space-6);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
-  background: var(--card);
 }
 
 .doc-preview.hidden {

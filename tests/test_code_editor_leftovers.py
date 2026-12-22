@@ -72,7 +72,9 @@ def test_the_status_bar_picks_the_code_line_the_way_the_chord_guard_does():
     block = _function(DOCS_JS, "renderDocCounts")
     assert "docIsCodeFile()" in block and "docCodeCountsText(" in _function(DOCS_JS, "renderDocCodeCounts")
     # docIsCodeFile is the previewable test docProseChord makes, less the
-    # prose-like txt and csv, which keep their word counts.
+    # prose-like txt and csv; a csv takes the line counts by its own name (the
+    # design pass, 2026-12-22: a table said "4 words, under a min").
+    assert 'docFileType().ext === "csv"' in block
     assert "!type.previewable" in _function(DOCS_JS, "docIsCodeFile")
     assert "previewable" in _function(DOCS_JS, "docProseChord")
 
