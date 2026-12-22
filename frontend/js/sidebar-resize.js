@@ -280,17 +280,22 @@
   // makes: the sidebar sheet's Escape was a bubbling listener, so any handler
   // bound further down the page that stops an Escape took it first. `openSheet`
   // has always captured for exactly that reason.
+  //
+  // What a row opened over the sheet (its ⋯ actions, a question, a picker, the notice with Undo) is not the page behind:
+  // a press in it, or its own Escape, used to shut the list under it and leave the focus nowhere.
   function wireInPlaceSheetDismissal({ find, close }) {
+    const over = ".modal-overlay, .sheet-overlay, .action-menu, dialog";
+    const covered = () => [...document.querySelectorAll(over)].some((el) => el.getClientRects().length && !el.matches(".sheet-leaving"));
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
       const open = find();
-      if (!open) return;
+      if (!open || covered()) return;
       event.stopPropagation();
       close(open);
     }, true);
     document.addEventListener("pointerdown", (event) => {
       const open = find();
-      if (!open || open.contains(event.target)) return;
+      if (!open || open.contains(event.target) || event.target.closest(`${over}, #toast-box`)) return;
       close(open);
     }, true);
   }

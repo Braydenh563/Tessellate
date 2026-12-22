@@ -372,11 +372,26 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     await apiJson(`/documents/${doc.id}`, { method: "DELETE" }).catch(() => { docs = [doc, ...docs]; });
     renderDocList();
   }
+  //: On a phone the list is a sheet over the page: what was chosen in it (a document, a heading, New) is shown, as
+  //: Chat's and Notes' lists do. It stayed over four fifths of the document just opened.
+  function shutDocListSheet() {
+    const aside = $("doc-sidebar");
+    if (!aside.classList.contains("sidebar-sheet-open") || !window.matchMedia("(max-width: 599.98px)").matches) return;
+    aside.querySelector(".sidebar-collapse-toggle").click();
+    const opener = document.querySelector('.phone-sidebar-opener[aria-controls="doc-sidebar"]');
+    opener?.setAttribute("aria-expanded", "false");
+    if (aside.contains(document.activeElement) || document.activeElement === document.body) opener?.focus();
+  }
+  $("doc-sidebar").addEventListener("click", (event) => {
+    if (event.target.closest(".doc-item-button, .outline-link, #doc-new-diagram")) shutDocListSheet();
+  });
+
   //: **A blank document is not made until it is written in** (dog1-1025 item
   //: 16, decided): the editor opens empty and the first keystroke in the title
   //: or the text creates the row (`ensureDocumentExists`), so cancelling or
   //: walking away leaves nothing behind. A template has content, so it posts.
   async function startBlankDocument(fileType = null) {
+    shutDocListSheet();
     const seq = ++docOpenSeq;
     docRememberPositionNow();
     await docSaveQueue.making;
@@ -397,6 +412,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
   }
   async function createDocument(template = null) {
     if (!template) return startBlankDocument();
+    shutDocListSheet();
     //: A titled blank the person started and then swapped for a template is not
     //: left behind empty: its title carries into the template's document (U34).
     const started = currentDoc && docsMadeThisSession.has(currentDoc.id) && !docText().trim() ? $("doc-title").value.trim() : "";
