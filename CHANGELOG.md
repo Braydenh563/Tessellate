@@ -7,7 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 - A key pressed on another tab no longer waits for a hidden code file to be measured (134 to 320 ms a key in the owner's log).
 - Making the window shorter no longer redraws the dashboard's constellation and the graph's colours; only the density changes.
 - Settings, Account keeps its last facts while it asks again, instead of flashing grey rows on each visit.
-- Tabs, Settings panes and Library subtabs open with less work: a hidden page's sizes are no longer thrown away and written again on every visit, which restyled the whole page two or three times a press.
+- Settings opens, and moves between its sections, with about half the restyling: a hidden page's sizes are no longer thrown away and written again on every visit.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
 - Settings on a phone: Expand all and Pop out sit on their own line above the jump row, which was painting over them, and Privacy's two links are a full finger high.
