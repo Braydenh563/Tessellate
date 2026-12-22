@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Library: showing it restyles the page's own parts, not the whole pane (L-general-780; first show at 4x on 500 notes, medians of five: elements restyled 4,086 to 2,619, style work 259 to 226 ms).
+- Boot: no script forces a layout while it loads (L-world-class-2442). Reading `document.fonts.ready` settles the page's style and layout, so the tab strip, its indicator and the icon alignment wait for a frame or the `loadingdone` event (forced at script load at 4x: median 7 ms, worst 68 ms, now 0).
 - Notes: the first draw builds one screenful of cards, not twelve (L-general-780; first layout at 4x on 300 notes: 26 to 20 ms at 1440, 25 to 18 ms at 390, rendered elements restyled 1,236 to 871 and 1,228 to 519).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).

@@ -311,6 +311,8 @@ function tabPlaceholder(page, on) {
       Object.assign(status.style, { position: "absolute", inset: "0", gridColumn: "1 / -1", gridRow: "-2 / -1", justifySelf: "center", alignSelf: "center", minBlockSize: "0", padding: "var(--space-3) var(--space-5)", background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--radius-pill)", pointerEvents: "none", animationDelay: `${TAB_SKELETON_NAME_MS}ms` });
       ph.appendChild(status);
     }
+    //: Named, so the page's class changes restyle these and not the whole pane (07-whiteboard-misc.css, `.tab-part`).
+    for (const part of page.children) part.classList.add("tab-part");
     page.prepend(ph);
     page.classList.add("tab-loading");
     page.setAttribute("aria-busy", "true");

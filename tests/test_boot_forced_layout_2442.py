@@ -1,4 +1,6 @@
-"""No script forces the page's style and layout while it loads (L-world-class-2442).
+"""Source text: a forced layout shows only in a Chromium trace, which the unit suite does not run.
+
+No script forces the page's style and layout while it loads (L-world-class-2442).
 
 Measured with a Chromium trace at 4x CPU: evaluating shell-reminders.js and settings.js forced 7 ms of
 style and layout (median of 6 boots, 68 ms the worst), and none after. The first forced pass was not a
