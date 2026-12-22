@@ -74,7 +74,7 @@
     const open = () => viewAskHistoryTurn(turn.id);
     li.addEventListener("click", open);
     li.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
+      if (e.target === li && (e.key === "Enter" || e.key === " ")) { // Pin and Delete keep their own
         e.preventDefault();
         open();
       }
