@@ -126,7 +126,9 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
     // itself doesn't know `[[...]]`, only the full note-body renderer does.
     //: A `---` properties block is never the note's words (stripFrontmatter).
     //: A private note is "Private note" outside its own row and editor (Library, Connections, the graph; L-general-464).
-    const raw = entry.is_private ? "Private note" : stripFrontmatter(entry.content || "").replace(/\[\[([^[\]]{1,120})\]\]/g, "$1");
+    //: A list's items stay apart on the one line, as a table's cells do ("Book the crane Send the plan" ran together).
+    const raw = entry.is_private ? "Private note" : stripFrontmatter(entry.content || "").replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")
+      .replace(/([^\s.:;,!?])[ \t]*\n(?=[ \t]*(?:[-*+]|\d+\.)[ \t])/g, "$1 ·\n");
     const image = !entry.is_private && noteRowImage(entry);
     if (image) {
       li.classList.add("dash-has-thumb");
@@ -153,7 +155,7 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
     //: A task's box goes with its bullet (L-world-class-178: "- [ ] email Sam" read "[ ] email Sam").
     const flat = raw.replace(/^\s*(?:#{1,6}\s+|>\s?|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+\.\s+)/gm, "").trim();
     const split = flat.indexOf("\n");
-    const heading = (split === -1 ? flat : flat.slice(0, split)).trim();
+    const heading = (split === -1 ? flat : flat.slice(0, split)).trim().replace(/ ·$/, "");
     const rest = split === -1 ? "" : flat.slice(split + 1).replace(/\s+/g, " ").trim();
 
     if (heading) {

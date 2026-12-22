@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10349, frontend ids 3109, CSS sections 558, backend routes 877, backend modules 16150, test files 4968, tests 32641, plan headings 683, app scripts 44, boot scripts 59, script files 672.
+Counts: frontend functions 10349, frontend ids 3109, CSS sections 558, backend routes 877, backend modules 16150, test files 4968, tests 32642, plan headings 683, app scripts 44, boot scripts 59, script files 672.
 
 ## Frontend functions (10349)
 
@@ -1390,27 +1390,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `firstNoteImage` | frontend/js/dashboard-cards.js:78 |
-| `generateDigest` | frontend/js/dashboard-cards.js:361 |
-| `loadDigestCache` | frontend/js/dashboard-cards.js:347 |
+| `generateDigest` | frontend/js/dashboard-cards.js:363 |
+| `loadDigestCache` | frontend/js/dashboard-cards.js:349 |
 | `miniEntryList` | frontend/js/dashboard-cards.js:115 |
 | `noteRowFile` | frontend/js/dashboard-cards.js:110 |
 | `noteRowImage` | frontend/js/dashboard-cards.js:95 |
-| `renderCategoriesWidget` | frontend/js/dashboard-cards.js:718 |
-| `renderDigestWidget` | frontend/js/dashboard-cards.js:409 |
-| `renderHeatmapWidget` | frontend/js/dashboard-cards.js:598 |
-| `renderMostLinkedWidget` | frontend/js/dashboard-cards.js:265 |
-| `renderMostOpenedWidget` | frontend/js/dashboard-cards.js:214 |
-| `renderMostUsedWidget` | frontend/js/dashboard-cards.js:254 |
-| `renderPinnedWidget` | frontend/js/dashboard-cards.js:209 |
-| `renderQuestionsWidget` | frontend/js/dashboard-cards.js:316 |
-| `renderQuickCaptureWidget` | frontend/js/dashboard-cards.js:510 |
-| `renderRecentNotesWidget` | frontend/js/dashboard-cards.js:284 |
-| `renderRemindersWidget` | frontend/js/dashboard-cards.js:522 |
-| `renderReviewWidget` | frontend/js/dashboard-cards.js:233 |
+| `renderCategoriesWidget` | frontend/js/dashboard-cards.js:720 |
+| `renderDigestWidget` | frontend/js/dashboard-cards.js:411 |
+| `renderHeatmapWidget` | frontend/js/dashboard-cards.js:600 |
+| `renderMostLinkedWidget` | frontend/js/dashboard-cards.js:267 |
+| `renderMostOpenedWidget` | frontend/js/dashboard-cards.js:216 |
+| `renderMostUsedWidget` | frontend/js/dashboard-cards.js:256 |
+| `renderPinnedWidget` | frontend/js/dashboard-cards.js:211 |
+| `renderQuestionsWidget` | frontend/js/dashboard-cards.js:318 |
+| `renderQuickCaptureWidget` | frontend/js/dashboard-cards.js:512 |
+| `renderRecentNotesWidget` | frontend/js/dashboard-cards.js:286 |
+| `renderRemindersWidget` | frontend/js/dashboard-cards.js:524 |
+| `renderReviewWidget` | frontend/js/dashboard-cards.js:235 |
 | `renderStatsWidget` | frontend/js/dashboard-cards.js:34 |
-| `renderTopTagsWidget` | frontend/js/dashboard-cards.js:295 |
-| `streamDigest` | frontend/js/dashboard-cards.js:381 |
-| `todayStamp` | frontend/js/dashboard-cards.js:343 |
+| `renderTopTagsWidget` | frontend/js/dashboard-cards.js:297 |
+| `streamDigest` | frontend/js/dashboard-cards.js:383 |
+| `todayStamp` | frontend/js/dashboard-cards.js:345 |
 
 ### frontend/js/dashboard-focus.js (18)
 
@@ -17398,7 +17398,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/slash-args-lazy.css | 20 |
 | frontend/css/status-hide.css | 24 |
 | frontend/css/tidy-lazy.css | 334 |
-| frontend/css/timeline-calendar-lazy.css | 343 |
+| frontend/css/timeline-calendar-lazy.css | 348 |
 | frontend/css/timeline-ticks-lazy.css | 42 |
 | frontend/css/triage-lazy.css | 3 |
 | frontend/css/ui-reveal-lazy.css | 142 |
@@ -40122,7 +40122,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32641)
+## Tests (32642)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41542,7 +41542,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_dash_shared_observer.py | 3 |
 | tests/test_dash_stay_put.py | 5 |
 | tests/test_dash_widget_fit.py | 4 |
-| tests/test_dash_widget_markdown_178.py | 2 |
+| tests/test_dash_widget_markdown_178.py | 3 |
 | tests/test_dash_widget_markdown_l_ui_67.py | 2 |
 | tests/test_dash_widget_stall.py | 4 |
 | tests/test_dashboard_art_cheap_1501.py | 5 |
