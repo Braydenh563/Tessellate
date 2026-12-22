@@ -10446,6 +10446,7 @@ body .chip.item-label,
   flex: none;
   font-size: var(--text-sm);
   color: var(--muted);
+  background: none;
   border: 1px solid var(--divider);
   border-radius: var(--radius-sm);
   padding: 0 var(--space-2);

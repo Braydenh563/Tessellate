@@ -31,7 +31,7 @@ FEATURES: list[tuple[str, tuple[str, ...], str]] = [
     ("first-steps", ("Try a sample notebook", "Remove the sample notes"), "how do I get rid of the sample notes"),
     # Writing notes
     ("quick-note", ("Alt+N", "Quick note"), "keyboard shortcut for quick note"),
-    ("offline-outbox", ("kept on this device", "Try now"), "what happens if I save a note while the server is down"),
+    ("offline-outbox", ("kept on this device", "Try again"), "what happens if I save a note while the server is down"),
     ("paste-drop", ("paste", "drop"), "how do I paste a picture into a note"),
     ("inline-tags", ("#word",), "how do I tag a note with a hashtag"),
     ("web-clip", ("bare link", "web clipper"), "save a web page as a note"),

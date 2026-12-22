@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 55 | 0 | 0 | 10 | 55 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 189 | 1 | 7 | 17 | 190 |
-| all | 0 | 375 | 8 | 10 | 66 | 383 |
+| general | 0 | 188 | 1 | 7 | 17 | 189 |
+| all | 0 | 374 | 8 | 10 | 66 | 382 |
 
 ## Dispatch
 
@@ -301,7 +301,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4758** `general` open, M: Measure what a power cut can take: the last commits before it may be lost, though the file stays whole. From w-soak-1222. Evidence: PRAGMA synchronous=NORMAL with WAL; kill -9 cannot show it, a power cut needs a virtual disk that drops unsynced writes
 - [ ] **L-general-4759** `general` open, S: A clock years ahead empties the undo bin: Undo of a picture or file deleted that day then fails. From w-soak-1222. Evidence: core/undo_bin.py prune goes by the file's age with time.time(); clock_sight.believable is not asked
 - [ ] **L-general-4760** `general` open, M: A private space's category and note group names lie readable in the database file. From w-securitythree-1222, found while closing L-general-3833, 2026-12-22. Evidence: Category.name and NoteGroup.name (core/database.py) are not in _SEALED_COLUMNS, so the file on disk shows them while the space is locked; read from the code, no route shows them. Both are matched and kept unique by name in SQL, so sealing needs a compare in Python as Conversation.folder has.
-- [ ] **L-general-4800** `general` open, S: A save that fails while offline shows the same notice twice (seen in Capture): one notice, with Try again. From INBOX 2026-12-22.
 - [ ] **L-general-4811** `general` open, S: Connections says "Nothing is joined to this note yet" for a note that shows a document in place and links to its heading: count and list the documents and files its [[links]] and ![[embeds]] name. Evidence: note "![[Trip plan]] see [[Trip plan#Flights]]" with that document there; GET /entries/{id}/connections total 0 (entry/service.py connections). From hub 13 driving the merged app, 2026-12-22.
 - [ ] **L-ui-modernisation-3240** `ui-modernisation` open, M: [low] Code run: a page run (HTML, p5) can build a frame inside a shadow root, whose realm still has RTCPeerConnection. From w-dsgn-code-1222, security review. Evidence: run_sandbox_assets/sandbox_page.html prelude(): the MutationObserver that removes frames does not see into a shadow root; not tried in a browser. Runs that hold notebook data are workers, which build no frames
 - [ ] **L-ui-modernisation-3241** `ui-modernisation` open, S: [low] Two wordings for one way on with no model: "Set up a model" on buttons, "Connect a model in Settings" in tooltips. From w-dsgn-code-1222, design audit. Evidence: frontend/js/status-bar.js AI_OFFLINE_HINT, status-ai-pill.js, diagram-suggest.js against status-panels.js and index.html's setup buttons; app-wide, so not the code editor's to change alone
