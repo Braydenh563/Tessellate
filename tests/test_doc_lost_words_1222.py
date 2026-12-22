@@ -176,12 +176,13 @@ def test_words_in_the_autosave_pause_are_saved_before_the_document_leaves(act, c
 
 
 def test_a_document_binned_elsewhere_leaves_the_screen_when_the_page_is_read_again():
-    out = _run("await openDocument(2);\nserver.gone.add(2);\nawait loadDocumentsNow();\nawait wait(20);")
+    assert 'document.addEventListener("docs-landed", docLeaveIfGone);' in documents_text(), "the loader's own event runs it"
+    out = _run("await openDocument(2);\nserver.gone.add(2);\nawait loadDocumentsNow();\nawait docLeaveIfGone();\nawait wait(20);")
     assert (out["open"], out["screen"]) == (1, "one"), out
 
 
 def test_a_document_binned_elsewhere_keeps_words_not_saved_yet_on_screen():
-    out = _run('await openDocument(2);\nserver.gone.add(2);\ntype(" and more");\nawait loadDocumentsNow();\nawait wait(20);')
+    out = _run('await openDocument(2);\nserver.gone.add(2);\ntype(" and more");\nawait loadDocumentsNow();\nawait docLeaveIfGone();\nawait wait(20);')
     assert out["screen"] == "two and more", out
 
 

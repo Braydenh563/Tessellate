@@ -268,8 +268,11 @@
     if (!id || docDirty || docs.some((doc) => doc.id === id)) return;
     const seq = docOpenSeq;
     const gone = await apiJson(`/documents/${id}`, { silent: true }).then(() => false, (error) => error.status === 404);
-    if (gone && seq === docOpenSeq && !docDirty) docLetGo(id);
+    if (!gone || seq !== docOpenSeq || docDirty) return;
+    docLetGo(id);
+    await loadDocuments();
   }
+  document.addEventListener("docs-landed", docLeaveIfGone);
   async function deleteDocumentWithUndo(doc, ask = false) {
     //: `ask`: the menus' own question first; false means it was declined and nothing was deleted.
     if (ask && !(await confirmDialog(`Delete "${doc.title || "Untitled"}"? You can undo this straight after.`))) return false;
@@ -496,7 +499,7 @@
   }
 
   //: The file's surface: what other files call (L-documents-117).
-  Object.assign(window, { docExportName, downloadDocumentExport, docIsCodeFile, openDocReplace, DOC_EXPORT_STRIP, docExportClean, deleteDocumentWithUndo, docLeaveIfGone, renameDocumentWithUndo, archiveDocumentWithUndo, offerCreateUndo, offerCreatedDocsUndo, unlinkDocNoteWithUndo, docBookmarkWithUndo, docShowSaved, restoreDocVersionWithUndo });
+  Object.assign(window, { docExportName, downloadDocumentExport, docIsCodeFile, openDocReplace, DOC_EXPORT_STRIP, docExportClean, deleteDocumentWithUndo, renameDocumentWithUndo, archiveDocumentWithUndo, offerCreateUndo, offerCreatedDocsUndo, unlinkDocNoteWithUndo, docBookmarkWithUndo, docShowSaved, restoreDocVersionWithUndo });
 
   $("doc-connections").addEventListener("click", () => {
     if (!currentDoc) return;

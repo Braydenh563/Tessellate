@@ -670,7 +670,6 @@
     surfaceRecovered(failed);
     failed.classList.add("hidden");
     docs = loaded;
-    if (!selectId) await docLeaveIfGone();
     renderDocList();
     //: Block embeds drawn before this list existed redraw now (documents-embeds.js `docEmbedFill`).
     document.dispatchEvent(new Event("docs-landed"));

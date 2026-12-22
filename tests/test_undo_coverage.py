@@ -595,6 +595,7 @@ EXEMPT: dict[str, str] = {
     "meetings.js:meetingTakeFlush": "job: uploads the audio chunks of a take in progress; Discard is the take's own undo",
     "gesture-kit.js:toggleDictation": "read: transcribes speech into the box being typed in",
     "documents-md-actions.js:docImageUpload": "send: uploads the picked image; the embed it writes is in the document's own undo (Ctrl+Z takes it out)",
+    "documents-complete.js:docTuneSave": "board: what the word menu learned from the words typed; no setting anyone changed",
     "documents-suggest.js:docAiReview": "read: asks the model to check a document, shows a result",
     "documents-history.js:docHistoryStory": "read: asks for an account of the newest versions' changes (readOnly); nothing is written",
     "documents-check-ai.js:claims": "read: asks which sentences the notes back (claim check), shows a result",
@@ -907,8 +908,9 @@ def test_every_preferences_write_reaches_the_history_wrapper():
     assert "settingsRepaintDock(body)" in data, "an Undo of a dock switch must repaint it"
     #: A write that opts out has its own Undo, is the Undo's own write, or is a setup step.
     opted = {p.name for p in JS.glob("*.js") if "noHistory" in p.read_text(encoding="utf-8")}
+    #: documents-complete.js: what the word menu learned while typing, which nobody set and nobody could undo.
     #: Not ai-tools.js: its `ui_state` mirror is how a look change is noted (L-world-class-49).
-    assert opted == {"dashboard.js", "documents-prose-grammar.js", "first-run.js", "onboarding.js", "settings-data.js", "settings-panes.js", "status.js"}
+    assert opted == {"dashboard.js", "documents-complete.js", "documents-prose-grammar.js", "first-run.js", "onboarding.js", "settings-data.js", "settings-panes.js", "status.js"}
 
 
 def test_the_feature_model_reset_reads_its_count_and_can_be_undone():
