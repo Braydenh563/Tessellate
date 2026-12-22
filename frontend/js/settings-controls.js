@@ -22,7 +22,7 @@
 // and load after this file in the `settingsControls` bundle (lazy-entries.js).
 //: The marker `openSettingsModal` looks for, so it only waits for this file once.
 (() => {
-  window.SettingsControlsKit = {};
+  window.SettingsControlsKit ||= {};
   const SC = window.SettingsControlsKit;
   const SETTINGS_CONTROLS_READY = true;
   //: Built here if nothing asked for a control first (settings-body.js; INBOX 1501), so every `$` finds its element.

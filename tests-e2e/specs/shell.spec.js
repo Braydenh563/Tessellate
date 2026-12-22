@@ -4,7 +4,7 @@
 // Capture, a space made and a note filed in it, and a setting that is still
 // set after a reload.
 const { test, expect } = require("@playwright/test");
-const { openFoldOf, openApp, openTab, api, captureNote, reloadApp } = require("../helpers");
+const { openFoldOf, openApp, openTab, api, captureNote, reloadApp, watchErrors } = require("../helpers");
 
 async function palette(page, words) {
   await page.keyboard.press("Control+k");
@@ -28,6 +28,8 @@ test("Ctrl+K, Take the guided tour walks to its second step and closes", async (
 });
 
 test("Ctrl+K offers the matching note, and its last row hands the words to Find anything", async ({ page }) => {
+  // On a fresh load: the palette's search once needed Settings opened first (audit 2026-12-22).
+  const errors = watchErrors(page);
   await openApp(page);
   await captureNote(page, "A note about zephyrquartz and sourdough.");
   await palette(page, "zephyrquartz");
@@ -40,6 +42,7 @@ test("Ctrl+K offers the matching note, and its last row hands the words to Find 
   await rows.last().click();
   await expect(page.locator("#finder-input")).toHaveValue("zephyrquartz");
   await expect(page.locator("#finder-results .finder-row").first()).toContainText("zephyrquartz");
+  expect(errors).toEqual([]);
 });
 
 test("the companion shows with Ctrl+Shift+Y, stays after a reload, and hides again", async ({ page }) => {
@@ -92,7 +95,7 @@ test("a new space holds the note written in it, and All spaces still shows it", 
   await reloadApp(page);
   await expect(page.locator("#space-current-name")).toHaveText(name);
   await page.click("#space-switcher-btn");
-  await page.locator("#space-menu").getByText("All spaces").click();
+  await page.locator("#space-menu").getByRole("menuitemradio", { name: "All spaces" }).click();
   await expect(page.locator("#space-current-name")).toHaveText("All spaces");
 });
 

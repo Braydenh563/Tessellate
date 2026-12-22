@@ -487,7 +487,8 @@
   //: tabs wrapped to four lines, too tall to stick, so the longest pages had no row at all once scrolled. It is the scroll row
   //: recipe (the fades and `scrollRowArrows`) in a box of its own: the box is what sticks, so the arrows stay with the row.
   //: Returns `centre(tab)`, which brings a tab to the middle.
-  window.SettingsControlsKit.paneTabsStrip = (nav) => {
+  //: The palette loads this file without settings-controls.js, so whichever comes first makes the kit.
+  (window.SettingsControlsKit ||= {}).paneTabsStrip = (nav) => {
     const bar = document.createElement("div");
     bar.className = "pane-tabs-bar scroll-row-host";
     nav.before(bar);

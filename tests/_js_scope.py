@@ -209,7 +209,7 @@ def _without_kit(body: list[str]) -> list[str]:
 #: The Settings listeners are one kit too (`settings-controls*.js`, L-world-class-914): a sibling reaches
 #: another's function as `SC.name` or destructures it from `SettingsControlsKit` at its top.
 _SC_LINE = "const SC = window.SettingsControlsKit;"
-_SC_DECL = re.compile(r"^\s*(?:window\.SettingsControlsKit = \{\};|const SC = window\.SettingsControlsKit;|const \{ [\w$, ]+ \} = SC;|Object\.assign\(SC, \{ [\w$, ]+ \}\);)$")
+_SC_DECL = re.compile(r"^\s*(?:window\.SettingsControlsKit \|\|= \{\};|const SC = window\.SettingsControlsKit;|const \{ [\w$, ]+ \} = SC;|Object\.assign\(SC, \{ [\w$, ]+ \}\);)$")
 
 
 def _without_sc_kit(body: list[str]) -> list[str]:
