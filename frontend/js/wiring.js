@@ -1191,11 +1191,12 @@ onSurface("chat", () => {
     // under you and said so beats "why did nothing happen?".
     if (!$("tools-toggle").checked) {
       await setChatMode("agent");
-      toast("Plan mode on, and switched to Agent, a plan needs to be able to act.");
+      toast("Plan mode on, and switched to Agent: a plan has to act.");
     } else {
       toast("Plan mode on: your next message gets planned first.");
     }
-    $("chat-input").focus();
+    //: Under the phone's sheet it only raised the keyboard.
+    if (!chatDockMoreSheetClose) $("chat-input").focus();
   });
 
   renderPlanToggle();

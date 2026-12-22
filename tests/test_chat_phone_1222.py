@@ -156,3 +156,19 @@ const plural = (n, one, many) => `${{n}} ${{n === 1 ? one : many}}`;
 (async () => {{ await deleteChoice("Trips", 1); await deleteChoice("Trips", 2); console.log(JSON.stringify(said)); }})();""")
     assert "It holds 1 chat. It stays in your list unless you delete it too." in got[0]
     assert "It holds 2 chats. They stay in your list unless you delete them too." in got[1]
+
+
+def test_skills_opens_inside_the_phones_sheet_and_run_shuts_it():
+    """Read from source: the panel hung 185px above the page, which only a browser measures (checked there at 390)."""
+    css = (JS_DIR.parent / "css" / "09-editor.css").read_text(encoding="utf-8")
+    rule = css.split("\n.chat-dock-more-toggles .chat-skills-panel {", 1)[1].split("}", 1)[0]
+    assert "position: static;" in rule and "grid-column: 1 / -1;" in rule
+    run = _read("skills.js").split('run.addEventListener("click", () => {\n    close(true);', 1)[1][:60]
+    assert "chatDockMoreSheetClose?.();" in run
+
+
+def test_plan_or_web_left_on_shows_on_the_phones_gear():
+    """Read from source: both switches are inside the sheet at that width, and a shut sheet said nothing."""
+    css = (JS_DIR.parent / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
+    assert '#chat-dock-more-btn:has(+ .chat-dock-more-panel :is(#chat-plan, #web-search-toggle)[aria-pressed="true"]),' in css
+    assert 'if (!chatDockMoreSheetClose) $("chat-input").focus();' in _read("wiring.js")
