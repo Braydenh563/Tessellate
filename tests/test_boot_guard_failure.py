@@ -78,7 +78,7 @@ def test_a_slow_boot_still_says_so_twice():
 
 def test_a_failed_start_shows_no_progress():
     css = (GUARD.parents[1] / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
-    assert ".boot-splash[data-failed] :is(.boot-splash-progress, .boot-splash-tip) {\n  display: none;" in css
+    assert ".boot-splash[data-failed] .boot-splash-progress,\n.boot-splash[data-failed] .boot-splash-tip {\n  display: none;" in css
     assert drive("fire({ message: 'x', filename: '/js/a.js' }); writes.push('failed' in splash.dataset)")[-1] is True
 
 

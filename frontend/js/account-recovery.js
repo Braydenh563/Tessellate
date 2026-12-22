@@ -38,26 +38,25 @@
   }
 
   //: Which path the card shows: "key" (I have my recovery key) or "reset".
-  function forgotChoose(path) {
+  function forgotChoose(path, typing = true) {
     const key = path === "key";
-    $("lock-forgot-have").setAttribute("aria-pressed", String(key));
-    $("lock-forgot-lost").setAttribute("aria-pressed", String(!key));
-    //: `.active` is what draws a `.seg`'s chosen segment (INBOX 703: the card
-    //: opened with neither path looking chosen).
-    $("lock-forgot-have").classList.toggle("active", key);
-    $("lock-forgot-lost").classList.toggle("active", !key);
+    for (const [id, on] of [["lock-forgot-have", key], ["lock-forgot-lost", !key]]) {
+      $(id).setAttribute("aria-selected", String(on));
+      $(id).tabIndex = on ? 0 : -1;
+    }
     $("lock-forgot-key-pane").classList.toggle("hidden", !key);
     $("lock-forgot-reset-pane").classList.toggle("hidden", key);
     $("lock-forgot-error").textContent = "";
-    (key ? $("lock-recovery-key") : $("lock-reset-confirm")).focus();
+    //: A press goes on into the field; an arrow key stays on the tabs.
+    if (typing) (key ? $("lock-recovery-key") : $("lock-reset-confirm")).focus();
   }
 
   function wireForgotCard() {
     if (RECOVERY.wired) return;
     RECOVERY.wired = true;
     $("lock-forgot-close").addEventListener("click", closeForgotPassword);
-    $("lock-forgot-have").addEventListener("click", () => forgotChoose("key"));
-    $("lock-forgot-lost").addEventListener("click", () => forgotChoose("reset"));
+    $("lock-forgot-have").addEventListener("click", (event) => forgotChoose("key", event.detail > 0));
+    $("lock-forgot-lost").addEventListener("click", (event) => forgotChoose("reset", event.detail > 0));
     $("lock-recovery-submit").addEventListener("click", submitRecovery);
     $("lock-reset-submit").addEventListener("click", submitPasswordReset);
     $("lock-reset-copy").addEventListener("click", (event) =>
@@ -430,17 +429,8 @@
     make.focus();
   }
 
-  //: Settings, Account & security: "Make a recovery key" or "Replace it".
-  //: The password on the lock card in prompt mode (DESIGN.md's recipe for one
-  //: action's password), which carries the throttle and the error line.
-  async function makeRecoveryKey() {
-    const status = $("account-recovery-status");
-    status.classList.remove("error");
-    status.textContent = "";
-    const replacing = $("account-recovery-make").dataset.replacing === "yes";
-    if (replacing && !(await confirmDialog("Replace your recovery key?\n\nThe one you have stops working.", { confirmLabel: "Replace" }))) {
-      return;
-    }
+  //: The password, then the key made with it; null when the person turns back. The welcome asks it as well.
+  async function askRecoveryKey(replacing = false) {
     let key = null;
     const done = await askPasswordPrompt({
       title: replacing ? "Replace your recovery key" : "Make a recovery key",
@@ -455,7 +445,23 @@
         key = body.recovery_key;
       },
     });
-    if (!done || !key) return;
+    return done ? key : null;
+  }
+  offerRecoveryKey.ask = askRecoveryKey;
+
+  //: Settings, Account & security: "Make a recovery key" or "Replace it".
+  //: The password on the lock card in prompt mode (DESIGN.md's recipe for one
+  //: action's password), which carries the throttle and the error line.
+  async function makeRecoveryKey() {
+    const status = $("account-recovery-status");
+    status.classList.remove("error");
+    status.textContent = "";
+    const replacing = $("account-recovery-make").dataset.replacing === "yes";
+    if (replacing && !(await confirmDialog("Replace your recovery key?\n\nThe one you have stops working.", { confirmLabel: "Replace" }))) {
+      return;
+    }
+    let key = await askRecoveryKey(replacing);
+    if (!key) return;
     renderAccount().catch(() => {});
     await showRecoveryKey(key, {
       title: replacing ? "Your new recovery key" : "Your recovery key",

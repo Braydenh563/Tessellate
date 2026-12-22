@@ -17,17 +17,17 @@
     //: The setup screen before this one already said Welcome to Tessellate (2026-12-22), and that the notes stay
     //: here: the card says neither twice. What goes online is under its question, for whoever asks it.
     title: "Your notebook is ready",
-    text: "It files your notes by their words and finds them again when you ask.",
+    text: "Write notes and ask about them. Once there are a few, it files new ones by their words.",
     kept: "Your notes stay on this computer. Only model downloads, web search and the update check use the internet. Web search and the update check stay off until you turn them on.",
   };
-  const onboardingRun = { name: null };
+  const onboardingRun = { name: null, keyless: false };
 
-  //: The recovery offer, present only while a fresh setup's password waits for it (account-recovery.js
-  //: `offerRecoveryKey.pending`): a row on the card, not a slide of its own, and quiet, since Get started is the
-  //: card's one filled button.
+  //: The recovery offer: a row on the card, not a slide of its own, and quiet, since Get started is the card's one
+  //: filled button. A fresh setup's password waits for it (account-recovery.js `offerRecoveryKey.pending`); after a
+  //: reload it is gone, so a first run with no key yet asks for it (blind test 1222: the offer vanished).
   function recoveryButton() {
-    const pending = window.offerRecoveryKey?.pending;
-    if (!pending?.password) return null;
+    const pending = window.offerRecoveryKey?.pending || {};
+    if (!pending.password && !onboardingRun.keyless) return null;
     pending.visited = true;
     const make = document.createElement("button");
     make.type = "button";
@@ -36,15 +36,13 @@
     make.addEventListener("click", async () => {
       setBusy(make, true, "Making…");
       try {
-        const body = await apiJson("/auth/recovery-key", {
-          method: "POST",
-          body: JSON.stringify({ current_password: pending.password }),
-          ownsAuthErrors: true,
-        });
+        const key = await recoveryKey(pending);
+        if (!key) return;
         pending.password = "";
         make.textContent = "Key made";
         make.disabled = true;
-        showRecoveryKey(body.recovery_key);
+        await showRecoveryKey(key);
+        $("onboarding-next").focus(); // the pressed button is off now, and the page behind the card took the focus
       } catch (error) {
         toast(error.message || voiceLine("failed", "make a recovery key"), true);
       } finally {
@@ -60,6 +58,12 @@
     words.append("Recovery key", hint);
     row.append(words, make);
     return row;
+  }
+
+  async function recoveryKey({ password }) {
+    if (!password) return (await ensureModule("accountRecovery"), window.offerRecoveryKey.ask());
+    const body = await apiJson("/auth/recovery-key", { method: "POST", body: JSON.stringify({ current_password: password }), ownsAuthErrors: true });
+    return body.recovery_key;
   }
 
   //: The name, asked once here (the greeting and Atlas use it); the dashboard's first steps ask only if this is skipped.
@@ -86,8 +90,10 @@
     if (!name) return;
     try {
       prefsCache = await apiJson("/preferences", { method: "PUT", noHistory: true, body: JSON.stringify({ display_name: name }) });
-      //: The first-steps card ticks "Your name" now, not after a reload (L-chat-1440).
+      //: The first-steps card ticks "Your name" now, not after a reload (L-chat-1440); so does the greeting behind the card.
+      renderDashboardGreeting();
       renderFirstStepsLazy();
+      await dashLine.steps;
     } catch (error) {
       toast(`Your name could not be saved: ${error.message}`, true);
     }
@@ -280,9 +286,14 @@
   async function showOnboarding() {
     await lazyScript("/css/first-run-lazy.css");
     overlayReturnFocus = document.activeElement;
+    if (firstRun.fresh && !window.offerRecoveryKey?.pending?.password) {
+      const account = await apiJson("/auth/account", { silent: true }).catch(() => null);
+      onboardingRun.keyless = account?.recovery_key_created_at === null;
+    }
     renderOnboardingSlide();
     $("onboarding-overlay").classList.remove("hidden");
-    $("onboarding-next").focus();
+    //: The one thing to type has the caret; by touch it would raise the keyboard over the card.
+    (matchMedia("(pointer: coarse)").matches ? $("onboarding-next") : onboardingRun.name).focus();
   }
 
   function closeOnboarding() {
@@ -294,7 +305,8 @@
     //: Sent now, not after the 15 s hold: "Get started", then the window closed inside it, and the next start in a
     //: browser or window without this storage asked it all again (measured 2026-12-22, 1.2 s and 5 s).
     flushUiState();
-    focusBackTo(overlayReturnFocus, "#tab-bar [aria-selected='true']");
+    //: On to the first step still to do, where there is one: it was 23 Tabs away.
+    focusBackTo(overlayReturnFocus, document.querySelector("#dash-first-steps button.start-step:not(.is-done)") || "#tab-bar [aria-selected='true']");
     //: Whatever waited for the welcome (the first start's update question).
     document.dispatchEvent(new CustomEvent("onboarding-closed", { detail: { tour: false } }));
     overlayReturnFocus = null;

@@ -133,8 +133,9 @@
         return;
       }
       renderDashboardGreeting();
-      renderFirstSteps(host);
-      host.querySelector("input, button")?.focus({ preventScroll: true });
+      //: Drawn first, then on to the next step: the field that held the focus is gone (audit 1222, it fell to the page).
+      await renderFirstSteps(host);
+      (host.querySelector("button.start-step:not(.is-done)") || host.querySelector("button"))?.focus({ preventScroll: true });
     });
     return form;
   }
@@ -254,7 +255,7 @@
     fold.classList.add("ghost", "first-steps-fold");
     fold.setAttribute("aria-expanded", String(open));
     fold.setAttribute("aria-controls", "first-steps-body");
-    const tour = smallButton("ph:compass Take the tour", "Two minutes through what is here", () => openTour("basics"));
+    const tour = smallButton("ph:compass Take the tour", "Four cards on the basics, then each part of Tessellate. Finish whenever you like.", () => openTour("basics"));
     tour.classList.add("ghost", "first-steps-tour");
     const menu = kebabMenu(firstStepsMenuItems(host, state), "More about the first steps");
     head.append(title, count, bar, tour, fold, menu);
@@ -304,7 +305,7 @@
     return [
       {
         done: state.named, label: "Add your name",
-        note: "Used in the greeting.", doneNote: "Done. Change it in Settings, Profile.",
+        note: "Used in greetings.", doneNote: "Done. Change it in Settings, Profile.",
         run: () => openSettingsModal("preferences"),
       },
       {

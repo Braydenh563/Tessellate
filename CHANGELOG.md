@@ -8,6 +8,18 @@ project follows a "waves and phases" development history (see the milestones
 - Lock screen and first run: the title and field stand on the opening's ground with no card around them, and the mark keeps its colours and place from the splash on.
 - Opening the app: when a part of the app does not load, the page names it and offers "Try again" at once, to a screen reader too. It used to freeze, so the button could not be pressed.
 - First run and updates: a question no longer opens on top of a tour that started while it waited.
+- Welcome: the greeting says your name as soon as you give it; it waited for the next start.
+- Welcome: opens with the caret in the name field, holds "m" and every other shortcut until it closes, and then hands the keyboard to "Write a note" (it was 23 Tabs away).
+- Welcome: "Make a recovery key" is still offered after a reload, and asks for the password; it used to vanish.
+- Settings, About: Data folder says where your notes are on disk. Copy details leaves the path out.
+- Capture: a note nothing fits yet is saved with "no filed notes read like it yet", not a missing model.
+- Settings, Privacy: the model line no longer says your notes are being read when no model is there.
+- Lock screen: the wait after wrong passwords counts in seconds ("Unlock in 4 s").
+- Recovery key: Escape on its window no longer closes the welcome behind it, or loses the name typed there; the window has no minimise or move controls.
+- First steps: Enter on your name moves on to "Write a note" for the keyboard; it used to drop back to the top of the page.
+- Password prompt: Escape closes it from any of its controls, and "Forgot your password?" keeps Tab inside its card.
+- Welcome: fits a short window (420 px high) whole; it was cut off at the top.
+- Tour: the keyboard stays on the card while a page opens, and the button no longer promises two minutes for eleven parts.
 - First steps: one checklist of flat rows, each one line on a phone, instead of three boxes inside a box; the menu no longer drops to a line of its own.
 - Welcome: one sentence instead of five, since setup has just said the rest; what goes online is under "Where are my notes kept?".
 - Welcome: an answer is kept at once, so closing the window right after it no longer brings the welcome back.

@@ -3244,8 +3244,10 @@ summary.small.icon-button {
    mark's own indigo (05-sidebars-themes.css). The page's own tokens are set
    again here rather than new ones added, so what stands on the ground reads
    it without knowing; a browser without relative colours keeps the page's. */
-:root {
-  --opening-hue: var(--accent);
+@layer tokens {
+  :root {
+    --opening-hue: var(--accent);
+  }
 }
 .boot-splash,
 #lock-overlay:not([data-mode="prompt"]) {
@@ -3268,7 +3270,8 @@ summary.small.icon-button {
     --surface-3: light-dark(oklch(from var(--opening-hue) 0.84 min(c, 0.045) h), oklch(from var(--opening-hue) 0.4 min(c, 0.07) h));
     --accent: light-dark(oklch(from var(--opening-hue) 0.5 min(c, 0.17) h), oklch(from var(--opening-hue) 0.76 min(c, 0.13) h));
   }
-  :root[data-contrast="on"] :is(.boot-splash, #lock-overlay:not([data-mode="prompt"])) {
+  :root[data-contrast="on"] .boot-splash,
+  :root[data-contrast="on"] #lock-overlay:not([data-mode="prompt"]) {
     --muted: var(--ink);
   }
 }
@@ -3381,7 +3384,8 @@ summary.small.icon-button {
 }
 /* The splash's own failure line. Only ever created by the watchdog in
    index.html: a boot that works removes the splash before this can exist. */
-.boot-splash[data-failed] :is(.boot-splash-progress, .boot-splash-tip) {
+.boot-splash[data-failed] .boot-splash-progress,
+.boot-splash[data-failed] .boot-splash-tip {
   display: none;
 }
 

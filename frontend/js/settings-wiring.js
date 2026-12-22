@@ -321,7 +321,7 @@ function lockFailed(error) {
   const tick = () => {
     const left = Math.ceil((end - Date.now()) / 1000);
     if (left > 0) {
-      submit.textContent = `${submit.dataset.label} in ${left}`;
+      submit.textContent = `${submit.dataset.label} in ${left} s`;
       submit._waitTimer = setTimeout(tick, 1000);
       return;
     }
@@ -493,11 +493,13 @@ $("lock-password-confirm").addEventListener("keydown", (e) => {
 });
 $("lock-password").addEventListener("keydown", (e) => {
   if (e.key === "Enter") submitLockForm();
-  if (e.key === "Escape" && lockPrompt) {
-    e.preventDefault();
-    e.stopPropagation();
-    settleLockPrompt(false);
-  }
+});
+//: On the whole card, not the field: Escape from Cancel or the button did nothing (audit 1222).
+$("lock-overlay").addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !lockPrompt) return;
+  e.preventDefault();
+  e.stopPropagation();
+  settleLockPrompt(false);
 });
 $("lock-cancel").addEventListener("click", () => settleLockPrompt(false));
 //: "Forgot your password?" (INBOX 663): the card is account-recovery.js's.
@@ -555,8 +557,8 @@ onSurface("notes", () => {
 //: truth about being locked, and a second source of truth is how a boundary
 //: like this drifts back open.
 function notebookLocked() {
-  const overlay = $("lock-overlay");
-  return Boolean(overlay) && !overlay.classList.contains("hidden");
+  //: The first run's welcome holds the keys as well: "m" then "n" left it for Notes with the card still up.
+  return ["lock-overlay", "onboarding-overlay"].some((id) => $(id)?.classList.contains("hidden") === false);
 }
 
 //: Item 9: a key within 1.5 s of typing in an editor is not a command. The
@@ -659,6 +661,8 @@ document.addEventListener("keydown", (e) => {
     $("notif-btn").setAttribute("aria-expanded", "false");
     return;
   }
+  //: A dialog opened from an overlay takes its own Escape: the recovery key's also ended the welcome behind it.
+  if (e.key === "Escape" && document.querySelector("dialog:modal")) return;
   if (e.key === "Escape" && $("onboarding-overlay")?.classList.contains("hidden") === false) {
     closeOnboarding();
     return;
@@ -688,12 +692,9 @@ document.addEventListener("keydown", (e) => {
     closeImprove();
     return;
   }
-  if (e.key === "Escape" && !$("connections-overlay").classList.contains("hidden")) {
-    $("connections-overlay").classList.add("hidden");
-    return;
-  }
-  if (e.key === "Escape" && !$("history-overlay").classList.contains("hidden")) {
-    $("history-overlay").classList.add("hidden");
+  const plain = e.key === "Escape" && document.querySelector("#connections-overlay:not(.hidden), #history-overlay:not(.hidden)");
+  if (plain) {
+    plain.classList.add("hidden");
     return;
   }
   if (e.key === "Escape" && !$("shortcuts-overlay").classList.contains("hidden")) {
