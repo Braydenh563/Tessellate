@@ -29,7 +29,7 @@
       figures alone (4/5/1990) is two days, so it is left as written. */
   function nextBirthday({ label, value }) {
     if (!/birth|born|bday/i.test(label)) return "";
-    const iso = /^\s*(\d{4})-(\d{1,2})-(\d{1,2})\s*$/.exec(value);
+    const iso = /^\s*(\d{4}|-)-(\d{1,2})-(\d{1,2})\s*$/.exec(value);
     const named = /(\d{1,2})?(?:st|nd|rd|th)?\s*(?:of\s+)?\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*(\d{1,2}(?!\d))?/i.exec(value);
     const month = iso ? iso[2] - 1 : named ? MONTHS.indexOf(named[2].toLowerCase()) : -1;
     const day = Number(iso ? iso[3] : named?.[1] || named?.[3]);
@@ -67,7 +67,7 @@
   }
 
   function contactDetailRow(d) {
-    const kind = CONTACT_DETAIL_KINDS[d.kind] || CONTACT_DETAIL_KINDS.link;
+    const kind = d.kind === "birthday" ? { icon: "ph-cake", word: "Every year" } : CONTACT_DETAIL_KINDS[d.kind] || CONTACT_DETAIL_KINDS.link;
     const row = document.createElement("div");
     row.className = "inbox-row contact-detail";
     const value = kind.href ? document.createElement("a") : document.createElement("span");
@@ -308,7 +308,9 @@
       button.id = id;
       return button;
     };
-    const field = page.fields.length ? null : adding("contact-field-add", "ph:plus Add a field", "A name and value of your own", () => openContactEditor(page, true));
+    const reach = adding("contact-detail-add", "ph:plus Add a phone or email", "A phone, an email, an address or a link", () => openContactEditor(page, "detail"));
+    const field = adding("contact-field-add", "ph:plus Add a field", "A name and value of your own", () => openContactEditor(page, "field"));
+    const born = page.birthday && window.birthdays ? [contactDetailRow({ kind: "birthday", value: birthdays.words(page.birthday), label: nextBirthday({ label: "Birthday", value: page.birthday }) })] : [];
     const log = adding("contact-log-add", "ph:plus Log", "Log what happened, with the day and its notes", () => on.log(page, null));
     const mention = (row) => mentionedInRow(row, () => on.leave());
     const [reminders, places] = [true, false].map((asked) => page.mentioned_in.filter((row) => (row.kind === "reminder") === asked));
@@ -317,11 +319,12 @@
     const known = (title, rows) => (rows.length ? contactSection(title, rows, "") : null);
     body.append(
       side(
-        contactSection("Contact details", page.details.map(contactDetailRow), "No phone, email, address or link yet."),
+        contactSection("Contact details", page.details.map(contactDetailRow), "No phone, email, address or link yet.", reach),
+        known("Birthday", born),
         known("About", about),
         //: The names they also go by, matched wherever their name is (other-names.js).
         contactSection("Also called", [alsoCalled(page, `/contacts/${page.id}`)], ""),
-        contactSection("Fields", page.fields.map(contactFieldRow), "No fields yet: a birthday, or where you met.", field),
+        contactSection("Fields", page.fields.map(contactFieldRow), "No fields yet: a company, or where you met.", field),
       ),
       side(
         known("Promises", page.promises.map(contactPromiseRow)),

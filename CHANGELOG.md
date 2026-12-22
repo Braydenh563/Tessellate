@@ -107,6 +107,15 @@ below). Versioning is `0.x` while the app stabilises.
 - Tasks and lists: pasted lines become one item each, with one Undo. Click a list line's words to rename it; only the box ticks.
 - Tasks: right-click a task for its menu, search the list, and sort it by due date or priority.
 - Tasks, goal lines and reminders: Ctrl or Shift+click (or Select in a row's menu) picks several to finish, move or delete together.
+- Contacts have a birthday as a date (year optional). It shows each year on the calendar, the Dashboard and the Reminders page; 29 February shows on the 28th in a short year.
+- Contacts import from a .vcf file, showing who is new and who is already here before anything is kept, with Undo, and export to one. No photo or address inside the file is fetched.
+- A contact's sheet has Add a phone or email, Add a field stays after the first, and saving has Undo.
+- Calendar has a row in Find anything and says its name in the Timeline's view switch.
+- The welcome card has Bring a notebook or backup in.
+- Goal names in Chat answers are links; the Guide answers renaming a task and tagging many notes.
+- Right-click menus close when you change view; a note dot's menu on the map has the same actions as its card; double-clicking a board in the gallery opens it without adding a sticky; searching Settings for dark finds Mode first.
+- Fixed: on a phone, a notice's Undo above an open sheet could not be pressed.
+
 - Categories: each one gets an icon that fits its name, or its notes, chosen on your computer with no model; it stays the same from then on, two categories do not share one while another fits, and one that nothing fits keeps its colour dot.
 - Categories: Colour and icon is one sheet, on a category's menu, the badge on a note, New category and Manage categories: pick another, choose any icon or emoji, or use the colour dot. What you choose is never replaced.
 - Categories: the icon shows in the category's colour wherever the category is named: notes, the sidebar, Manage, menus, pickers, search, the Library, dashboard, Timeline, graph, boards and chat.

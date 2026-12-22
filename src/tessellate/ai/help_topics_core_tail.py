@@ -1888,7 +1888,7 @@ TAIL_TOPICS.extend(
                 "- Calendar shows a month, a week or a day, with reminders and meetings at their time.\n"
                 "- A day's page is at the top of its day, and each note is a chip with its title.\n"
                 "- Press a day to open it as a Day view; a +n opens the day in the feed.\n"
-                "- Below a tablet's width the calendar is the month's rows as a list.\n"
+                "- Below a tablet's width the calendar is the month's rows as a list.\n- Contacts' birthdays show on their day each year; press one to open the person. Find anything has a Calendar row.\n"
                 "## Calendar actions\n- Drag a reminder to another day or hour, or press Alt and an arrow on it. Undo puts it back.\n"
                 "- Arrows walk the days, Page Up and Page Down the months, T is today and Enter or Space opens the day.\n"
                 "- Double-click a day or hour, or press Add or N, to add a reminder or an event there.\n"

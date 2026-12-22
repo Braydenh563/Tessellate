@@ -28,6 +28,8 @@ INDEX = Path(__file__).resolve().parents[1] / "frontend" / "index.html"
 # browser has refused both clipboard mechanisms, so there is nothing to
 # declare in index.html.
 RUNTIME_IDS = {
+    # The Reminders page's birthday line, made only when there is one (birthdays.js).
+    "reminder-birthdays",
     "user-css",
     "focus-timer-display",
     "focus-timer-toggle",

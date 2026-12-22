@@ -38,7 +38,7 @@ from tessellate.core.database import (
     seal_row,
     unseal_row,
 )
-from tessellate.core import database
+from tessellate.core import birthday as dates, database
 from tessellate.entry import people_names as said
 from tessellate.entry import private_space
 from tessellate.repo import Conflict, Invalid, NotFound, other_names
@@ -114,6 +114,14 @@ def clean_fields(raw: object) -> list[dict]:
     if len(rows) > MAX_FIELDS:
         raise Invalid(f"A contact keeps at most {MAX_FIELDS} fields.")
     return rows
+
+
+def _birthday(said_as: object) -> str:
+    """A birthday as stored, "" to have none; words that are no date are refused."""
+    text = str(said_as or "").strip()
+    if text and not (found := dates.parse(text)):
+        raise Invalid("A birthday is a day, such as 28 December.")
+    return found if text else ""
 
 
 def _clean_name(name: object) -> str:
@@ -371,6 +379,7 @@ def page(session: Session, contact: Contact, also: Iterable[int] = ()) -> dict:
             "description": "" if locked else contact.description or "",
             "details": [] if locked else other_names.plain_details(contact),
             "fields": [] if locked else _json_list(contact.fields),
+            "birthday": "" if locked else dates.of(contact.birthday, _json_list(contact.fields)),
             "log": [] if locked else _interactions(session, contact),
             "named_in": _named_in(session, contact, also),
             "events": _events(session, contact),
@@ -408,6 +417,7 @@ def create(
     description: str = "",
     details: list | None = None,
     fields: list | None = None,
+    birthday: str = "",
     entity_id: int | None = None,
     is_private: bool = False,
 ) -> Contact:
@@ -416,6 +426,7 @@ def create(
         description=str(description or "").strip()[:20_000],
         details=json.dumps(clean_details(details)),
         fields=json.dumps(clean_fields(fields)),
+        birthday=_birthday(birthday),
         is_private=bool(is_private),
     )
     if (contact.is_private or _space_private(session, None)) and not _vault_open():
@@ -429,7 +440,7 @@ def create(
 
 
 def update(session: Session, contact: Contact, changes: dict) -> Contact:
-    """Change the fields sent (name, description, details, fields, entity_id); others stay."""
+    """Change the fields sent (name, description, details, fields, birthday, entity_id); others stay."""
     _refuse_locked(contact)
     if "name" in changes:
         contact.name = _clean_name(changes["name"])
@@ -439,6 +450,8 @@ def update(session: Session, contact: Contact, changes: dict) -> Contact:
         other_names.keep_beside(contact, clean_details(changes["details"]))
     if "fields" in changes:
         contact.fields = json.dumps(clean_fields(changes["fields"]))
+    if "birthday" in changes:
+        contact.birthday = _birthday(changes["birthday"])
     if "entity_id" in changes:
         if changes["entity_id"] is None:
             contact.entity_id = contact.made_entity_id = None

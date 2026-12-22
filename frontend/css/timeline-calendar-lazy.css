@@ -346,3 +346,10 @@
 .timeline-cal-loading > .skeleton::after {
   display: none;
 }
+/* A birthday in a day's head (birthdays.js): the holiday's quiet line, pressable. */
+.timeline-cal-cellhead .birthday-open {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}

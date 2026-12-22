@@ -174,7 +174,7 @@
     const remake = async () => {
       const made = await apiJson("/contacts", {
         method: "POST",
-        body: JSON.stringify({ name: page.name, description: page.description, details: page.details, fields: page.fields, also_called: page.also_called, entity_id: page.entity_id, is_private: page.is_private }),
+        body: JSON.stringify({ name: page.name, description: page.description, birthday: page.birthday, details: page.details, fields: page.fields, also_called: page.also_called, entity_id: page.entity_id, is_private: page.is_private }),
       });
       for (const item of [...page.log].reverse()) {
         await apiJson(`/contacts/${made.id}/interactions`, { method: "POST", body: JSON.stringify({ at: item.at, text: item.text, note_ids: item.notes.map((n) => n.id) }) });
@@ -205,6 +205,7 @@
       return null;
     });
     if (!page) return;
+    if (page.birthday) await lazyScript("/js/birthdays.js");
     contactClose?.();
     if (contactPane.showing()) return contactPane.put(page);
     contactClose = openSheet({
@@ -283,6 +284,7 @@
       clearTimeout(resting);
       resting = setTimeout(async () => {
         const page = await apiJson(`/contacts/${row.id}`, { silent: true }).catch(() => null);
+        if (page?.birthday) await lazyScript("/js/birthdays.js");
         if (!page || pane.root.dataset.shows !== String(row.id) || JSON.stringify(page) === JSON.stringify(held)) return;
         held = page;
         pane.show(row, draw);
@@ -475,14 +477,15 @@
   }
 
   /** A new contact (`seed` may carry `name` and the entity it records) or a change to one (`page`);
-      `newField` opens it with an empty field already added and focused. */
-  function openContactEditor(page = null, newField = false) {
+      `adding` ("field" or "detail") opens it with an empty one already added and focused. */
+  async function openContactEditor(page = null, adding = "") {
+    if (!(await lazyScript("/js/birthdays.js"))) return;
     const editing = Boolean(page && page.id);
     const seed = page || {};
     let dirty = false;
     openSheet({
       label: editing ? `Edit ${seed.name}` : "New contact",
-      sub: "Kept on this computer. Fields are yours to name: a birthday, a company, how you met.",
+      sub: "Kept on this computer. Fields are yours to name: a company, how you met.",
       name: "contact-edit",
       hasWork: () => dirty,
       build: (card, close) => {
@@ -512,6 +515,8 @@
         desc.placeholder = "Who they are, in a line or two";
         desc.setAttribute("aria-label", "Description");
         descRow.append(descLabel, desc);
+
+        const born = birthdays.field(seed.birthday);
 
         const details = contactDetailList(seed.details);
         const fields = contactFieldList(seed.fields);
@@ -543,6 +548,7 @@
             description: desc.value.trim(),
             details: details.read().filter((d) => d.value),
             fields: fields.read().filter((f) => f.label || f.value),
+            birthday: born.read(),
           };
           if (!payload.name) {
             toast("A contact needs a name.", "info");
@@ -554,25 +560,44 @@
             if (seed.entity_id) payload.entity_id = seed.entity_id;
             if (payload.is_private && !(await ensureVaultOpen())) return;
           }
-          const done = await contactCall(editing ? `/contacts/${seed.id}` : "/contacts", editing ? "PATCH" : "POST", payload, editing ? "Contact saved." : "Contact kept.");
+          const done = await contactCall(editing ? `/contacts/${seed.id}` : "/contacts", editing ? "PATCH" : "POST", payload, null);
           if (!done) return;
           dirty = false;
           close();
           openContact(done.id);
+          offerContactUndo(editing, seed, payload, done.id);
           offerWikiRename(null, done, `/contacts/${done.id}`);
         };
         body.append(
           nameRow,
           descRow,
+          ...born.rows,
           contactSection("Contact details", [details.list, addDetail], ""),
           contactSection("Fields", [fields.list, addField], ""),
           ...extra,
         );
         //: The buttons stand under the scroller, never in it (the owner, 2026-12-22: Keep contact opened cut in half).
         card.append(body, contactFormActions(leave, save, editing ? "Save" : "Keep contact"));
-        const first = newField ? fields.add() : name;
+        const first = adding === "field" ? fields.add() : adding === "detail" ? details.add() : name;
         setTimeout(() => first.focus(), 0);
       },
+    });
+  }
+
+  /** Undo and redo for the editor's save: a change puts the old words back, a new one is unmade. */
+  function offerContactUndo(editing, seed, payload, id) {
+    const send = async (path, method, body) => {
+      const made = await apiJson(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
+      renderContacts();
+      return made;
+    };
+    const before = { name: seed.name, description: seed.description, details: seed.details, fields: seed.fields, birthday: seed.birthday };
+    offerUndo(editing ? "Changed contact" : "Kept contact", editing ? "Contact saved." : "Contact kept.", async () => {
+      await send(`/contacts/${id}${editing ? "" : "?unmade=true"}`, editing ? "PATCH" : "DELETE", editing ? before : null);
+      if (!editing) contactClose?.();
+    }, async () => {
+      const made = await send(editing ? `/contacts/${id}` : "/contacts", editing ? "PATCH" : "POST", payload);
+      id = made.id;
     });
   }
 
@@ -662,6 +687,19 @@
   SURFACES.wire("contacts-sort", "change", (event) => {
     prefs.set("contacts-sort", event.target.value);
     renderContacts();
+  });
+
+  const moreRow = (id, run) =>
+    SURFACES.wire(id, "click", () => {
+      $("contacts-more-menu").removeAttribute("open");
+      run();
+    });
+  moreRow("contacts-import-vcf", () => $("contacts-import-vcf-file").click());
+  moreRow("contacts-export-vcf", () => downloadFromApi("/contacts/export.vcf", "tessellate-contacts.vcf"));
+  SURFACES.wire("contacts-import-vcf-file", "change", (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (file) importContactsFile(file);
   });
 
   Object.assign(window, { openContact, openContactEditor, renderContacts });

@@ -425,7 +425,7 @@ function paletteCommands() {
     //: teaches people not to use it.
     { label: "ph:books Go to Library", tab: "library", about: "Documents, images, files, links, skills and boards." },
     { label: "ph:clock-counter-clockwise Go to Timeline", tab: "timeline", about: "Everything you have written, by the day it happened." },
-    { label: "ph:alarm Go to Reminders", tab: "reminders", about: "What is due, and what you asked to be told about." },
+    { label: "ph:calendar-blank Calendar", keywords: "month week day agenda birthdays", about: "A month, a week or a day, on the Timeline: what is due, birthdays and holidays.", reveal: "timeline-calendar" }, { label: "ph:alarm Go to Reminders", tab: "reminders", about: "What is due, and what you asked to be told about." },
     // Features reachable *only* from inside one surface are exactly the ones a
     // palette has to carry, or they are found by accident or not at all.
     // The inbox is a sheet; the board's overview and find bar live on a

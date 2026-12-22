@@ -74,7 +74,7 @@ MID_LATE_TOPICS.extend(
             "id": "note-tasks",
             "keywords": (
                 "tasks in my notes", "task list", "sub-task", "sub-tasks", "subtasks", "projects", "new project",
-                "someday", "park a task", "to dos", "my to do list", "checklist lines", "tasks tab", "task due",
+                "someday", "park a task", "rename a task", "rename a to do", "edit a task", "to dos", "my to do list", "checklist lines", "tasks tab", "task due",
             ),
             "body": (
                 "Notes, Tasks shows every checklist line in your notes as one list.\n"
@@ -86,6 +86,7 @@ MID_LATE_TOPICS.extend(
                 "- Day, Time and Priority chips set the rest.\n"
                 "- Typing high or low after an exclamation mark sets a priority.\n"
                 "- Ticking a box edits the note, kept in its History, and its toast has Undo.\n"
+                "## Change a task\n- To rename a task, click its title, change the words and press Enter.\n"
                 "## Arrange tasks\n- Drag a task by its grip to reorder, or use Alt+Up and Alt+Down, or Move up.\n"
                 "- Pasted lines become a task each. Search tasks and Sort by narrow and order the list.\n"
                 "- Ctrl+click or Shift+click picks several tasks: Done, Move or Delete, one Undo.\n"
@@ -184,12 +185,17 @@ MID_LATE_TOPICS.extend(
             "id": "contacts",
             "keywords": (
                 "contact", "contacts", "contact book", "address book", "phone number", "email address",
-                "interaction log", "log a call", "people i know", "person record", "birthday",
+                "interaction log", "log a call", "people i know", "person record", "birthday", "vcf", "import contacts",
             ),
             "body": (
                 "Library, Contacts keeps the people you know as records on this computer.\n"
                 "## Make one\n- Use New contact, or Make a contact in a person's page menu, from names in your notes.\n"
-                "- A contact has a name, About line, Contact details and Fields you name, like a birthday.\n"
+                "- A contact has a name, About line, Birthday, Contact details and Fields you name, like a company.\n"
+                "- Add a phone or email and Add a field are on the contact's sheet, and saving has Undo.\n"
+                "## Birthdays\n- Birthday is a date; tick Year not known if you lack the year. A 29 February one shows on the 28th in a short year.\n"
+                "- It shows each year on the Timeline's calendar, the Dashboard and Reminders, never a private contact's.\n"
+                "## Import and export\n- Import contacts (.vcf), in the Contacts menu, shows who is new and who is already here before anything is kept.\n"
+                "- An import only adds what is missing and has Undo. Export contacts (.vcf) saves all but private ones.\n"
                 "- Each detail (phone, email, address, link) has a label. A phone or email opens your app, and Edit changes them.\n"
                 "## Log and links\n- Interactions is the log. Log adds what happened, with its day, and Link a note joins notes.\n"
                 "- Its page is beside the list in a wide window. Events, Promises and Named in list what names them.\n- Under a short list are people your notes name often, with Add and Not now.\n"

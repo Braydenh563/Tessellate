@@ -522,7 +522,6 @@ onViewportResize({
 // with a dock over a scroller gets the effect with no new code, and a surface
 // that puts its dock somewhere else gets nothing rather than getting it in
 // the wrong place.
-const SCROLL_EDGE_BARS = "header#top-bar, .dock, .notes-subtabs, .library-subtabs";
 
 // Regions that have actually scrolled at least once. Switching tabs has to
 // restore the effect on a page that was left mid-scroll, and re-scanning
@@ -568,7 +567,7 @@ function markScrollEdge(region, force = false) {
   const top = region.getBoundingClientRect().top;
   let best = null;
   let gap = Infinity;
-  for (const bar of document.querySelectorAll(SCROLL_EDGE_BARS)) {
+  for (const bar of document.querySelectorAll("header#top-bar, .dock, .notes-subtabs, .library-subtabs")) {
     // A bar inside the region scrolls with the content; a bar wrapping it is
     // its container, not a lid over it.
     if (region.contains(bar) || bar.contains(region)) continue;
@@ -991,6 +990,7 @@ async function loadReminders() {
   clearSkeletons($("reminder-groups"));
   if (!openRows || !donePage) return surfaceFailed($("reminders-empty"), "your reminders", loadReminders);
   loadReminders.loaded = true;
+  lazyScript("/js/birthdays.js").then((ok) => ok && birthdays.onReminders(reminderFilter !== "done" && !q));
   surfaceRecovered($("reminders-empty")), announce(`Reminders: ${nounCount(openRows.length, "open reminder")}`, { settle: 600, once: true });
   remindersDone.cursor = wantDone ? donePage.cursor : null;
   reminderCountsCache.clear();

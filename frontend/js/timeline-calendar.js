@@ -46,6 +46,7 @@
     url: "",
     //: The locale's public holidays of the window, by day key (L-timeline-18).
     holidays: {},
+    birthdays: {},
     rows: [],
     more: false,
     //: The reminders tab's door: a filter on top of the feed's kinds, shown as
@@ -397,6 +398,7 @@
   function timelineCalDayLabel(key, day) {
     const parts = [TIMELINE_CAL_LONG.format(timelineCalDate(key))];
     if (timelineCal.holidays[key]) parts.push(`${timelineCal.holidays[key]}, a public holiday`);
+    for (const b of timelineCal.birthdays[key] || []) parts.push(birthdays.who(b));
     if (day?.page) parts.push("has a day page");
     if (day?.items.length) parts.push(`${day.items.length} at a time`);
     if (day?.dots.length) parts.push(`${day.dots.length} written`);
@@ -555,6 +557,7 @@
       head.appendChild(number);
     }
     if (timelineCal.holidays[key]) head.appendChild(timelineHolidays.mark(timelineCal.holidays[key]));
+    for (const b of timelineCal.birthdays[key] || []) head.appendChild(birthdays.opener(b, b.name));
     if (day?.page) {
       const page = smallButton("ph:calendar-dot Day page", "Open this day's page", () => openDayPage(key));
       page.classList.add("timeline-cal-page");

@@ -538,12 +538,15 @@ async function renderRemindersWidget(body) {
   // that happens to be all done would show "no open reminders" to someone who
   // has plenty.
   const reminders = (await openReminders()).filter((r) => !r.done).slice(0, 4);
-  if (!reminders.length) {
+  //: Birthdays in the next fortnight stand with them (L-general-4686).
+  const born = (await lazyScript("/js/birthdays.js")) ? await birthdays.soon() : [];
+  if (!reminders.length && !born.length) {
     dashEmpty(body, "No open reminders.", { label: "ph:plus Add a reminder", run: "reminder", tab: "reminders" });
     return;
   }
   const ul = document.createElement("ul");
   ul.className = "dash-list";
+  for (const b of born) dashActionRow(ul, { title: birthdays.who(b), meta: birthdays.when(b.day), hint: "Open this contact", onOpen: () => openContact(b.contact_id) });
   for (const reminder of reminders) {
     //: The widgets' own row: the thing to do, then when, as a person would say it.
     dashActionRow(ul, { title: reminder.text, meta: dashDueWords(reminder.due_at), hint: "Open this reminder", onOpen: () => flashReminder(reminder.id) });

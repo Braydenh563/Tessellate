@@ -504,6 +504,7 @@
     //: The suggestions inbox (KG9): one sheet, opened at the kind asked for.
     suggestions: { open: () => openSuggestionsInbox("links"), sel: '[data-sheet="suggestions"] .sheet-card', built: "openSuggestionsInbox", flash: false },
     "graph-suggest": { open: () => openSuggestionsInbox("links"), sel: "#inbox-kind", built: "openSuggestionsInbox", flash: false, fallback: "link-suggest-btn" },
+    "timeline-calendar": { tab: "timeline", open: () => { prefs.set("timeline-view", "calendar"); window.syncTimelineViewSeg?.(); window.paintTimeline?.(); }, el: "timeline-view-calendar" },
     "timeline-zoom": { tab: "timeline", open: () => revealDetails("timeline-options-menu"), el: "timeline-scale-group" },
     "timeline-bands": { tab: "timeline", open: () => revealDetails("timeline-options-menu"), el: "timeline-band-section" },
     "global-find": { open: () => openGlobalFind(), el: "global-find-bar", flash: false, fallback: "wb-search-bar" },
