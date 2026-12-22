@@ -2476,7 +2476,7 @@ span > .chip {
   opacity: 0;
   visibility: hidden;
   transform: translateY(0.5rem);
-  transition: opacity var(--ui-slow) var(--ease-out), transform var(--ui-slow) var(--ease-out), visibility var(--ui-slow) var(--ease-out);
+  transition: opacity var(--ui-slow) var(--ease-out), transform var(--ui-slow) var(--ease-out), translate var(--ui-slow) var(--ease-out), visibility var(--ui-slow) var(--ease-out);
 }
 
 .scroll-top.visible {

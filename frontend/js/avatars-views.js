@@ -143,7 +143,7 @@
       //: One look that its perch is still there, once the page has settled.
       if (was) {
         clearTimeout(nmbFollow.recheck);
-        nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 900);
+        nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 300);
       }
       return;
     }
@@ -157,7 +157,7 @@
       if (nameMarkBuddySpots()[tab]) nameMarkBuddyQueuePlace();
       else nameMarkBuddyFollow();
       clearTimeout(nmbFollow.recheck);
-      nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 900);
+      nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 300);
       return;
     }
     if (!nmb.mind) ensureModule("companionMenu");

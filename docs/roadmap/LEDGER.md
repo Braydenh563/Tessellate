@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 20 | 0 | 0 | 26 | 20 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 107 | 1 | 8 | 61 | 108 |
-| all | 0 | 165 | 8 | 10 | 233 | 173 |
+| general | 0 | 106 | 1 | 8 | 61 | 107 |
+| all | 0 | 164 | 8 | 10 | 233 | 172 |
 
 ## Dispatch
 
@@ -153,7 +153,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2906** `general` open, S: "last october" and "last march" are not read as a month of writing, in search and in Ask. From hub 13, 2026-12-22. Evidence: query.understand('bread last october') gives no window (since None); 'last march' the same
 - [ ] **L-general-3180** `general` open, S: Board History does not replay a map's move-many (Tidy) or clear-style: each records one event with no per-item state, so later moments keep the old places and looks (routes_board_history.py `_replay`, wb_map.py). From audit a2 sibling check (2026-12-22).
 - [ ] **L-general-3181** `general` open, S: The digest with no model does not name the note each line came from (ai/composer_happened.py). From audit a2 digest finding (2026-12-22).
-- [ ] **L-general-3234** `general` open, S: The companion and the back-to-top button can cover controls. From bug hunt 2026-12-22. Evidence: the companion over the Ctrl+K button, the sidebar's heading and the document title; the back-to-top button over text at 390
 - [ ] **L-general-3236** `general` open, S: Library, Attach from Library lists only the first page of files. From bug hunt 2026-12-22. Evidence: from reading the code: the picker asks /media once and has no next page
 - [ ] **L-general-3230** `general` open, S: The bulk property prompt loses what was typed when the save is refused. From bug hunt 2026-12-22. Evidence: Library, select two documents, Set a property, answer /library/meta/bulk with 500: the prompt has closed; library-bulk.js libraryMetaProperty (the tag sheet now stays open)
 - [ ] **L-general-3120** `general` open, M: Graph: first paint at 500 notes takes about 2 s on a slow CPU. From audit a3 graph, w-graph-1222. Evidence: 500 notes, 325 links, CDP 4x: first canvas paint 1.9 to 2.3 s after pressing Graph; longest long task after it 73 ms; GC_SEAT_SLICE_NODES 300 changed neither

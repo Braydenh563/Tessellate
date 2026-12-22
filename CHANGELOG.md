@@ -3,6 +3,7 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Back to top rises off a small button, such as a note's More actions, once the scroll stops, and the companion moves off the new page's buttons sooner after a tab switch.
 - Library, Files: undoing a rating or a flag shows on the card even after the list has read again, and a file deleted meanwhile leaves the list.
 - Shortcuts: with Caps Lock on, Ctrl+Shift and a letter does what it says; in a document Ctrl+Shift+A opened the Agent and selected everything, and Ctrl+Shift+S saved instead of striking through.
 - Command palette: typing a command's own name puts the command first, above a note that says the same words.

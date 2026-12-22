@@ -292,6 +292,20 @@ function coversAFormPrimary(button) {
   return false;
 }
 
+//: **Nor rest on a small control** (L-general-3234: it hid a note card's More actions in 9 of 10 places). Once the scroll
+//: stops it rises until clear. A row as wide as the page is not counted: every place there is on one.
+function liftScrollTop(button) {
+  if (button.matches(":hover, :focus")) return;
+  const at = [4, 22, 40];
+  const covers = (up) => at.some((x) => at.some((y) => {
+    const under = document.elementsFromPoint(button.offsetLeft + x, button.offsetTop + y - up).find((el) => !button.contains(el));
+    return under?.closest("a, button, input, select, textarea, summary, [role=button]")?.offsetWidth < 160;
+  }));
+  let up = 0;
+  while (up <= 120 && covers(up)) up += 12;
+  button.style.translate = up && up <= 120 ? `0 -${up}px` : "";
+}
+
 function initScrollTopButton() {
   const button = document.createElement("button");
   button.id = "scroll-top";
@@ -318,6 +332,7 @@ function initScrollTopButton() {
   document.body.appendChild(button);
 
   let wasVisible = false;
+  let rest = 0;
   let followed = null;
   const scrolled = new WeakSet();
   const update = () => {
@@ -351,6 +366,8 @@ function initScrollTopButton() {
     //: shows, and once more on the frame it goes, so it hides where it was.
     if (visible || wasVisible) positionScrollTopForNested(button, tab);
     wasVisible = visible;
+    clearTimeout(rest);
+    if (visible) rest = setTimeout(() => liftScrollTop(button), 160);
   };
   // Capture, because scroll events do not bubble: the listener has to see them
   // on whichever .tab-page is currently the scroll container, and that changes
