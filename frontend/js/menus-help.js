@@ -351,5 +351,5 @@
       return;
     }
   }, true);
-  Object.assign(window, { closeHelpPopovers, dressHelpCard, helpCard, openHelpPopovers, placeHelpPopover, wireHelpPopover });
+  Object.assign(window, { closeHelpPopovers, helpCard, openHelpPopovers, placeHelpPopover, wireHelpPopover });
 })();

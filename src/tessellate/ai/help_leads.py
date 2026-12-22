@@ -12,7 +12,7 @@ from its topic's body; `tests/test_manual_parity.py` holds them to the rule.
 
 from __future__ import annotations
 
-from tessellate.ai.help_topics_pages import PAGE_LEADS
+from tessellate.ai.help_topics_pages_meta import PAGE_LEADS
 
 TOPIC_LEADS: dict[str, str] = {
     "search-wording-rerank": "Two switches that sharpen a search.",

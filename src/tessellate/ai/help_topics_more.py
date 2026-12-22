@@ -22,7 +22,8 @@ from tessellate.ai.help_topics_more_canvas import CANVAS_META, CANVAS_TOPICS
 from tessellate.ai.help_topics_more_front import FRONT_TOPICS
 from tessellate.ai.help_topics_more_gaps import GAPS_META, GAPS_TOPICS
 from tessellate.ai.help_topics_more_mid import MID_TOPICS
-from tessellate.ai.help_topics_pages import PAGE_AFTER, PAGE_META, PAGE_TOPICS
+from tessellate.ai.help_topics_pages import PAGE_TOPICS
+from tessellate.ai.help_topics_pages_meta import PAGE_AFTER, PAGE_META
 from tessellate.ai.help_topics_web import ASSISTANT_BROWSER, EXTRA_META, EXTRA_TOPICS, ASSISTANT_BROWSER_META, MCP_LINKS, MCP_LINKS_META, MCP_OUTSIDE, MCP_OUTSIDE_META, REVIEW_QUEUE, REVIEW_QUEUE_META, MODEL_BLIND, MODEL_BLIND_META, LLAMA_ENGINE, LLAMA_ENGINE_META
 
 MORE_TOPICS: list[dict] = [

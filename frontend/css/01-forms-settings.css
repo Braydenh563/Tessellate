@@ -5696,14 +5696,14 @@ select {
   list-style: none;
 }
 .help-body > ul > li {
-  display: flow-root;
-  padding-left: 7rem;
+  display: table;
+  width: 100%;
 }
-/* Floated into the row's padding, so the words beside it need no element of their own (test_boot_diet3's cap). */
+/* A table row, so the words beside the lead need no element of their own (test_boot_diet3's cap). */
 .help-body > ul > li > b {
-  float: left;
+  display: table-cell;
   width: 6.5rem;
-  margin-left: -7rem;
+  padding-right: var(--space-2);
   font-weight: 600;
 }
 .help-body kbd:empty {

@@ -1,4 +1,6 @@
-"""Help people will read (the owner, 2026-12-22, with a picture of a 250-word '?' that scrolled: "a lot of the
+"""Source text: the limits are on the words themselves, wherever a page or a script writes them.
+
+Help people will read (the owner, 2026-12-22, with a picture of a 250-word '?' that scrolled: "a lot of the
 tooltips are just walls of text I cant be bothered to read and they are hard to look at or understand").
 
 The cause was a habit: every feature added its sentence to the nearest popover, and nothing took one out. So the
