@@ -440,7 +440,8 @@ def test_a_tag_goes_where_its_filed_notes_already_are(client):
 def test_a_tag_for_what_a_note_is_for_makes_no_shelf(client):
     for text in ("Properly cold outside today", "The spare room was tight for space"):
         _save(client, text, tags=["todo", "important"])
-    assert client.get("/tidy/shelves").json()["groups"] == []
+    groups = client.get("/tidy/shelves").json()["groups"]
+    assert groups == []
 
 
 def test_one_stray_subject_does_not_name_a_series(client):

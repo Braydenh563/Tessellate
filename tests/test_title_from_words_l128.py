@@ -53,7 +53,8 @@ def test_a_note_of_one_line_is_not_given_itself_as_a_title(client, session):
 def test_a_title_from_its_words_stops_where_a_clause_does(client, session):
     entry = manager.create_entry(session, "Tax: self assessment is due 31 January, download the P60 and the interest certificates.")
     session.commit()
-    assert client.post(f"/entries/{entry.id}/generate-title").json()["title"] == "Tax: self assessment is due 31 January"
+    made = client.post(f"/entries/{entry.id}/generate-title").json()
+    assert made["title"] == "Tax: self assessment is due 31 January"
 
 
 def test_the_menu_does_not_offer_it_on_a_titled_note():

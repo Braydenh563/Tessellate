@@ -97,7 +97,7 @@ HELP_TOPICS: list[dict] = [
             "model, Chat also acts (remind me to..., pin or delete the X note), with Undo. "
             "An answer can end with an offer as a link, or a chart (see Offers and charts in an answer). "
             "A note's "
-            "... menu, under Atlas, has Explain this note: when it was written, where it is filed and its open tasks, read aloud with its words, then what it links to "
+            "... menu, under Atlas, has Explain this note: read aloud, with its links "
             "and why. Agent mode "
             "(a toggle in Chat) needs a model, and lets the assistant use its tools to search, link, "
             "tag, organise and create; changing or removing asks first, "
@@ -120,14 +120,14 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "Skills are one-click requests shown above the chat box (e.g. "
             '"Summarise my week"). Built-in skills ship with the app; add your '
-            "own in Settings, Skills (its tab row goes to Your skills, Add or Share; New skill in the pane's bar opens the form). A skill can use the AI's tools, so it "
+            "own in Settings, Skills (New skill in the pane's bar opens the form). A skill can use the AI's tools, so it "
             "does the work rather than just describing it (start a Chat message with dry run: and Agent says what it would change, changing nothing). A skill can also be "
             "a Markdown file saved in the skills folder that Settings, Skills "
             "names; it is listed without a restart. A finished skill run ends with Run again: the inputs reopen, filled with the last run's, and OK starts a new run. A skill another program saved is marked From and that program's name in the Library, and each change it makes asks first until you edit it. With no model running, nine built-in skills "
             "still run, read straight off your notes with no AI and labelled as such: Summarise my week, "
             "Daily review, Catch up on a topic, Find loose ends, Auto-tag my notes, Link related notes, "
             "Tidy suggestions, Notebook health check and Find notes worth combining. "
-            "Auto-tag my notes and Link related notes list every suggestion with a tick: untick the wrong ones, then press Confirm. "
+            "Untick a wrong tag or link, then Confirm. "
             "Research a question searches the web at most three times and reads at most five pages per run; it is hidden while Web search is off in Settings. Four of the others look back over your notebook: Prepare for a meeting, Monthly look back, Archive stale notes (it archives only the notes you pick) and Everything about a person. "
             "The others are greyed and marked (needs a model) in the Skills menu, and their Run button on the Library's Skills tab is greyed, with Needs a model beside it: press it to connect one. "
             'Asking how to do something in the app ("run a skill", "how do I back up my notes", "help me with the app") answers with the Guide\'s steps and a button that opens or runs the tool, in Chat and the Agent, with no model; a how-to your notes hold is still answered from them.'

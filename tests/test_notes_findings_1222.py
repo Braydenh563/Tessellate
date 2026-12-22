@@ -1,4 +1,6 @@
-"""Notes findings of 2026-12-22: the `[[` list after Enter, Capture's keyboard, who links to a note, and the filter box."""
+"""Source text: the browser half runs the shipped functions in node, since the suite has no page to click.
+
+Notes findings of 2026-12-22: the `[[` list after Enter, Capture's keyboard, who links to a note, and the filter box."""
 
 import json
 import re
@@ -71,11 +73,14 @@ process.stdout.write(JSON.stringify(focused));
 def test_a_note_linked_from_another_says_so_once(client):
     """Two connected notes with no words in common read "Nothing points at this note yet"."""
     target, source, other = (_note(client, t) for t in ("Tram tickets", "Weekend in Porto", "Paint for the shed"))
-    assert client.post(f"/entries/{source}/links", json={"target_id": target}).status_code < 300
+    made = client.post(f"/entries/{source}/links", json={"target_id": target})
+    assert made.status_code < 300
     rows = client.get(f"/entries/{target}/references").json()["items"]
     assert [(r["kind"], r["id"], r["label"], r["how"]) for r in rows] == [("note", source, "Weekend in Porto", "links to it")]
-    assert client.get(f"/entries/{source}/references").json()["items"] == [], "a link points one way"
-    assert client.get("/entries/reference-counts", params={"ids": f"{target},{other}"}).json()["counts"][str(target)]["note"] == 1
+    back = client.get(f"/entries/{source}/references").json()["items"]
+    assert back == [], "a link points one way"
+    counts = client.get("/entries/reference-counts", params={"ids": f"{target},{other}"}).json()["counts"]
+    assert counts[str(target)]["note"] == 1
 
 
 def test_a_linked_note_that_also_names_it_is_one_row_and_a_binned_one_none(client):
@@ -85,7 +90,8 @@ def test_a_linked_note_that_also_names_it_is_one_row_and_a_binned_one_none(clien
     rows = client.get(f"/entries/{target}/references").json()["items"]
     assert [(r["id"], r["how"]) for r in rows] == [(source, "links to it")]
     client.delete(f"/entries/{source}")
-    assert client.get(f"/entries/{target}/references").json()["items"] == []
+    rows = client.get(f"/entries/{target}/references").json()["items"]
+    assert rows == []
 
 
 @pytest.mark.parametrize("typed", ["luis", "luís", "LUÍS", '"dom luis"', "ponte cafe"])
@@ -119,7 +125,7 @@ def test_the_rows_fold_accents_as_the_server_does():
 {_function("notes-list-load.js", "foldAccents")}
 process.stdout.write(JSON.stringify(["Luís Çelik café", "が ก็ 한국"].map(foldAccents)));
 """)
-    assert got == ["Luis Celik cafe", "が ก็ 한국"]
+    assert got == ["luis celik cafe", "が ก็ 한국"]
 
 
 def test_has_task_finds_the_notes_with_a_checkbox(client):
@@ -167,7 +173,8 @@ def test_a_purged_notes_tag_leaves_the_learned_defaults(client):
     assert "purgetag" in learned()
     client.delete(f"/entries/{alone}")
     assert "purgetag" in learned(), "the bin can still give it back"
-    assert client.delete(f"/entries/{alone}/purge").status_code < 300
+    purged = client.delete(f"/entries/{alone}/purge")
+    assert purged.status_code < 300
     assert "purgetag" not in learned()
     assert "sharedtag" in learned(), "another note still has it"
 

@@ -25,12 +25,10 @@ because the helpers it calls do, and `ai/` never imports `api/`).
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from tessellate.ai import acts, consent_store, frame_refs
-from tessellate.api import chat_form, chat_slots, once_routes
+from tessellate.api import chat_command, chat_form, chat_slots, once_routes
 from tessellate.core.deps import get_session
 from tessellate.api.chat_request import ChatRequest, ChatResponse
 
@@ -38,36 +36,10 @@ router = APIRouter(prefix="/chat", tags=["chat"])
 router.include_router(chat_form.router)
 
 
-class CommandRunBody(BaseModel):
-    """A confirmed act's steps, or an act's undo steps (decision 38). `consent_id`
-    is the card's own id: the steps parked under it run, in the card's words. `only`:
-    the places still ticked on a card of separate suggestions, None for all of them."""
-
-    consent_id: str | None = Field(default=None, max_length=40)
-    only: list[int] | None = Field(default=None, max_length=60)
-    steps: list[dict] = Field(default_factory=list, max_length=60)
-    skipped: list[dict] = Field(default_factory=list, max_length=60)
-
-
 @router.post("/command/run")
-def run_command(body: CommandRunBody, session: Session = Depends(get_session)) -> dict:
-    """Run what an act's card showed, after Confirm, or take it back (Undo).
-    Only the steps `commands.RUNNABLE` names run, each through the agent's own tool door."""
-    from tessellate.ai import commands
-
-    if not body.steps:
-        raise HTTPException(status_code=400, detail="There is nothing to run.")
-    if any(str(step.get("name") or "") not in commands.RUNNABLE for step in body.steps):
-        raise HTTPException(status_code=404, detail="That names a step this app does not run from Chat.")
-    if consent_store.was_spent(body.consent_id):
-        raise HTTPException(status_code=409, detail="That card was already answered.")
-    held = consent_store.peek(body.consent_id)
-    if body.consent_id and not held:  # expired: the page's steps are not trusted once the parked card is gone
-        raise HTTPException(status_code=409, detail="This offer has expired. Ask again to redo it.")
-    if body.only is not None and not acts.picked((held or {}).get("steps") or [], body.only):
-        raise HTTPException(status_code=400, detail="Tick at least one to run.")
-    done = acts.run_confirmed(session, body.steps, body.skipped, body.consent_id, body.only)
-    return {"ok": done["ok"], "summary": done["summary"], "undo": done["undo"], "open": done.get("open"), "made": frame_refs.made(body.steps, done["undo"]) if done["ok"] else {}}
+def run_command(body: chat_command.CommandRunBody, session: Session = Depends(get_session)) -> dict:
+    """What an act's card showed, after Confirm or Undo (`chat_command.run`)."""
+    return chat_command.run(body, session)
 
 
 @router.post("", response_model=ChatResponse)

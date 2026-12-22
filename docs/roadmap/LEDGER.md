@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
 | timeline | 0 | 0 | 0 | 1 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 7 | 1 | 5 | 60 | 8 |
-| all | 0 | 26 | 7 | 11 | 232 | 33 |
+| general | 0 | 9 | 1 | 6 | 60 | 10 |
+| all | 0 | 28 | 7 | 12 | 232 | 35 |
 
 ## Dispatch
 
@@ -114,6 +114,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2906** `general` open, S: "last october" and "last march" are not read as a month of writing, in search and in Ask. From hub 13, 2026-12-22. Evidence: query.understand('bread last october') gives no window (since None); 'last march' the same
 - [ ] **L-general-2907** `general` open, M: The Tasks add line drops a repeat written in the words. From w-l2791-1222. Evidence: tasks-view.js readTask takes slots.title; typed 'Water the fern every friday 9am', task and reminder read 'Water the fern', recurring 'none'
 - [ ] **L-general-2908** `general` open, M: Tasks: focus falls to the page after Undo on the tick or delete notice. From w-l2791-1222. Evidence: tasks-view.js send() toastAction; after ticking a task and pressing Undo document.activeElement is BODY
+- [ ] **L-general-3200** `general` open, S: Leaving a changed note: offer Save and open beside Discard. From audit b1 notes, w-filing-1222. Evidence: frontend/js/notes-list.js noteFormMayClose: two buttons, Cancel and Discard; confirmDialog has no third button, so it needs a recipe first
+- [ ] **L-general-3202** `general` open, M: Suggestions without a model: the last wrong ones. From audit b1 notes, w-filing-1222. Evidence: tests/test_suggestion_precision.py on the varied notebook: filing 21 of 24, tags 83 of 90, link pairs 6 of 7 right
 
 ## Owner calls
 
@@ -126,6 +128,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-mindmap-2191** `mindmap` owner-call, S: Phone: a large map opens on its root alone; reopen the 1:1 opening decision for narrow screens?. From audit-b2-1222, w-boardhands-1222. Evidence: 390: map with 5 branches of 4 opens at k 1 on its root (95..295), 1 of 26 topics in view (branches x 415); frontend/js/whiteboard-groups.js wbMapFrameScales, owner 2026-12-21 (L-ui-modernisation-480, L-mindmap-52). Recommend: on a phone open a too-big map at k 0.55 with the root toward the left and its first branches in view; fold nothing
 - [ ] **L-ui-modernisation-2868** `ui-modernisation` owner-call, L: What it remembers, What it learned and Adapt to me are three pages about one idea (what Atlas knows of you): merge into one page with three groups, recommended yes. From design pass settings 2026-12-22. Evidence: frontend/surfaces/settings.html:1540
 - [ ] **L-timeline-3160** `timeline` owner-call, S: Dashboard and Timeline, taste to settle: Quick access's fifth tile alone on a second row at 820; the constellation's legend with one name on a second row at 1440; the first visible Timeline row undated once its day's head scrolls off; Recently added cut mid-line at its card's end; Clock and text look over the tab bar at 390; Today floating on an empty Timeline at 390. From Dashboard and Timeline review, 2026-12-22. Evidence: measured in the app at those widths, both themes; nothing overlaps a control.
+- [ ] **L-general-3201** `general` owner-call, S: Take the filing score (Aa 59%) off the cards. From audit b1 notes, w-filing-1222. Evidence: entry-card.js filing-sure, set by INBOX 440; the audit asks for no mark when filing is sure and one Check this chip with the reason and the runner-up when it is not. Recommendation: take it
 
 ## Needs hardware
 

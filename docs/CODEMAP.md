@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10605, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16948, test files 5066, tests 33621, plan headings 683, app scripts 44, boot scripts 59, script files 684.
+Counts: frontend functions 10605, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16949, test files 5066, tests 33621, plan headings 683, app scripts 44, boot scripts 59, script files 684.
 
 ## Frontend functions (10605)
 
@@ -797,18 +797,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `aboveDockFab` | frontend/js/navigation-scroll.js:141 |
-| `coversAFormPrimary` | frontend/js/navigation-scroll.js:276 |
-| `formPrimaryButtons` | frontend/js/navigation-scroll.js:234 |
+| `aboveDockFab` | frontend/js/navigation-scroll.js:140 |
+| `coversAFormPrimary` | frontend/js/navigation-scroll.js:275 |
+| `formPrimaryButtons` | frontend/js/navigation-scroll.js:233 |
 | `initNotesSubtabs` | frontend/js/navigation-scroll.js:4 |
-| `initScrollTopButton` | frontend/js/navigation-scroll.js:296 |
-| `measureSpacingPx` | frontend/js/navigation-scroll.js:267 |
-| `positionScrollTopForNested` | frontend/js/navigation-scroll.js:150 |
-| `scrollTopTargetEl` | frontend/js/navigation-scroll.js:117 |
-| `scrollingPage` | frontend/js/navigation-scroll.js:61 |
-| `spacingPx` | frontend/js/navigation-scroll.js:262 |
-| `syncScrollLock` | frontend/js/navigation-scroll.js:444 |
-| `zoomWheelDelta` | frontend/js/navigation-scroll.js:462 |
+| `initScrollTopButton` | frontend/js/navigation-scroll.js:295 |
+| `measureSpacingPx` | frontend/js/navigation-scroll.js:266 |
+| `positionScrollTopForNested` | frontend/js/navigation-scroll.js:149 |
+| `scrollTopTargetEl` | frontend/js/navigation-scroll.js:116 |
+| `scrollingPage` | frontend/js/navigation-scroll.js:60 |
+| `spacingPx` | frontend/js/navigation-scroll.js:261 |
+| `syncScrollLock` | frontend/js/navigation-scroll.js:443 |
+| `zoomWheelDelta` | frontend/js/navigation-scroll.js:461 |
 
 ### frontend/js/router.js (12)
 
@@ -17798,7 +17798,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `timeline` | src/tessellate/api/routes_timeline.py:448 |
 |  | GET | `today` | src/tessellate/api/routes_resurface.py:106 |
 |  | POST | `add_server` | src/tessellate/api/routes_mcp_servers.py:41 |
-|  | POST | `chat` | src/tessellate/api/routes_chat.py:73 |
+|  | POST | `chat` | src/tessellate/api/routes_chat.py:45 |
 |  | POST | `count` | src/tessellate/api/routes_usage.py:39 |
 |  | POST | `create_bookmark` | src/tessellate/api/routes_bookmarks.py:197 |
 |  | POST | `create_category` | src/tessellate/api/routes_categories.py:180 |
@@ -17906,7 +17906,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/code-snippets` | POST | `create_snippet` | src/tessellate/api/routes_code_snippets.py:85 |
 | `/code-snippets/{snippet_id}` | PUT | `update_snippet` | src/tessellate/api/routes_code_snippets.py:100 |
 | `/command` | GET | `capture_command` | src/tessellate/api/routes_usage.py:77 |
-| `/command/run` | POST | `run_command` | src/tessellate/api/routes_chat.py:52 |
+| `/command/run` | POST | `run_command` | src/tessellate/api/routes_chat.py:39 |
 | `/commands` | GET | `list_commands` | src/tessellate/api/routes_chat_meta.py:143 |
 | `/commands/args` | GET | `command_arguments` | src/tessellate/api/routes_chat_meta.py:152 |
 | `/compose` | POST | `compose_draft` | src/tessellate/api/routes_drafts.py:101 |
@@ -18390,7 +18390,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/stop` | POST | `stop` | src/tessellate/api/routes_bench.py:282 |
 | `/stop` | POST | `stop` | src/tessellate/api/routes_llama_server.py:41 |
 | `/storage` | GET | `storage_location` | src/tessellate/api/routes_backups.py:48 |
-| `/stream` | POST | `chat_stream` | src/tessellate/api/routes_chat.py:79 |
+| `/stream` | POST | `chat_stream` | src/tessellate/api/routes_chat.py:51 |
 | `/suggest` | POST | `suggest_reminder` | src/tessellate/api/routes_reminders.py:608 |
 | `/suggest-tags` | POST | `suggest_tags_for_draft` | src/tessellate/api/routes_entries.py:316 |
 | `/suggested` | GET | `suggested` | src/tessellate/api/routes_models.py:941 |
@@ -18665,7 +18665,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:301 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:316 |
 
-## Backend modules (16948)
+## Backend modules (16949)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -30839,6 +30839,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_linked_unless_walk` | src/tessellate/api/chat_cited.py:87 |
 | `_name_documents` | src/tessellate/api/chat_cited.py:78 |
 
+### src/tessellate/api/chat_command.py (2)
+
+| Name | File:line |
+|---|---|
+| `CommandRunBody` | src/tessellate/api/chat_command.py:12 |
+| `run` | src/tessellate/api/chat_command.py:23 |
+
 ### src/tessellate/api/chat_degrade.py (4)
 
 | Name | File:line |
@@ -32294,14 +32301,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `set_category_icon` | src/tessellate/api/routes_categories.py:387 |
 | `split_category` | src/tessellate/api/routes_categories.py:227 |
 
-### src/tessellate/api/routes_chat.py (4)
+### src/tessellate/api/routes_chat.py (3)
 
 | Name | File:line |
 |---|---|
-| `CommandRunBody` | src/tessellate/api/routes_chat.py:41 |
-| `chat` | src/tessellate/api/routes_chat.py:75 |
-| `chat_stream` | src/tessellate/api/routes_chat.py:81 |
-| `run_command` | src/tessellate/api/routes_chat.py:53 |
+| `chat` | src/tessellate/api/routes_chat.py:47 |
+| `chat_stream` | src/tessellate/api/routes_chat.py:53 |
+| `run_command` | src/tessellate/api/routes_chat.py:40 |
 
 ### src/tessellate/api/routes_chat_folders.py (8)
 
@@ -47016,12 +47022,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:130 |
+| Needs hardware | docs/roadmap/LEDGER.md:133 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:118 |
+| Owner calls | docs/roadmap/LEDGER.md:120 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -47204,7 +47210,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:350 |
+| Plan session briefs | docs/roadmap/LEDGER.md:353 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -47262,27 +47268,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:366 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:450 |
+| chat | docs/roadmap/LEDGER.md:369 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:453 |
 | documents | docs/roadmap/LEDGER.md:69 |
 | documents | docs/roadmap/LEDGER.md:89 |
-| documents | docs/roadmap/LEDGER.md:390 |
+| documents | docs/roadmap/LEDGER.md:393 |
 | general | docs/roadmap/LEDGER.md:103 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:354 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:462 |
+| graph | docs/roadmap/LEDGER.md:357 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:465 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:80 |
 | mindmap | docs/roadmap/LEDGER.md:91 |
-| mindmap | docs/roadmap/LEDGER.md:402 |
+| mindmap | docs/roadmap/LEDGER.md:405 |
 | timeline | docs/roadmap/LEDGER.md:97 |
-| timeline | docs/roadmap/LEDGER.md:426 |
+| timeline | docs/roadmap/LEDGER.md:429 |
 | ui-modernisation | docs/roadmap/LEDGER.md:93 |
-| ui-modernisation | docs/roadmap/LEDGER.md:414 |
+| ui-modernisation | docs/roadmap/LEDGER.md:417 |
 | whiteboard | docs/roadmap/LEDGER.md:66 |
-| whiteboard | docs/roadmap/LEDGER.md:378 |
+| whiteboard | docs/roadmap/LEDGER.md:381 |
 | world-class | docs/roadmap/LEDGER.md:99 |
-| world-class | docs/roadmap/LEDGER.md:438 |
+| world-class | docs/roadmap/LEDGER.md:441 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

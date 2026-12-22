@@ -279,12 +279,12 @@ function engineQueryIds(q) {
   const kind = /(^|\s)kind:/i.test(q) ? "" : "&kind=note";
   return noteEngine.ask(noteEngine, q, async () => {
     const ids = new Set();
-    let more = false, notice = "";
+    let more, notice;
     for (let page = 1; page <= 10; page++) {
       const body = await apiJson(`/search?q=${encodeURIComponent(clipFor("search", q))}${kind}&limit=50&page=${page}`, { silent: true });
       for (const hit of body.hits || []) if (hit.kind === "note") ids.add(hit.id);
-      notice ||= (body.notices || [])[0] || "";
-      if (!(more = Boolean(body.more))) break;
+      notice ||= body.notices?.[0];
+      if (!(more = body.more)) break;
     }
     return { ids, capped: more, notice };
   }, new Set());
@@ -471,9 +471,9 @@ const _noteQueryParsed = { raw: null, query: null };
 function matchesSearch(entry) {
   if (!noteSearch) return true;
   if (_noteQueryParsed.raw !== noteSearch) {
-    const asked = parseNoteQuery(noteSearch);
-    ["words", "phrases", "exclude", "tags", "categories", "titles", "groups"].forEach((key) => (asked[key] = asked[key].map(foldAccents)));
-    Object.assign(_noteQueryParsed, { raw: noteSearch, query: asked });
+    const query = parseNoteQuery(noteSearch);
+    "words phrases exclude tags categories titles groups".split(" ").forEach((key) => (query[key] = query[key].map(foldAccents)));
+    Object.assign(_noteQueryParsed, { raw: noteSearch, query });
   }
   const { query } = _noteQueryParsed;
   if (noteQueryIsEmpty(query)) return true;
@@ -495,9 +495,9 @@ function matchesSearch(entry) {
   if (query.tags.length && !query.tags.every((t) => tags.some((tag) => tag === t || tag.startsWith(`${t}/`)))) {
     return false;
   }
-  if (query.groups.length && !query.groups.every((g) => (entry.groups || []).some((n) => foldAccents(n.toLowerCase()) === g))) return false;
+  if (query.groups.length && !query.groups.every((g) => (entry.groups || []).some((n) => foldAccents(n) === g))) return false;
   if (query.titles.length) {
-    const title = foldAccents(noteSortName(entry).toLowerCase());
+    const title = foldAccents(noteSortName(entry));
     if (!query.titles.every((t) => title.includes(t))) return false;
   }
   //: Days compared as YYYY-MM-DD in local time, the date the card shows.
