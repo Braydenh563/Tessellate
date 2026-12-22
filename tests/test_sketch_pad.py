@@ -2,10 +2,11 @@
 2026-10-26: "prioritise the quick sketch improvements, redesign and extension
 ... I want to copy it to a separate repo").
 
-The pad is `frontend/js/sketch-pad.js` and `frontend/css/sketch-pad.css`,
-loaded on the first `openSketch` (media.js). It builds its own markup and
-reaches the app only through the host object media.js hands it, so the same
-two files run on `tools/sketch-standalone/`. The geometry is checked
+The pad is `frontend/js/sketch-pad.js`, its parts (`sketch-ink.js`,
+`sketch-file.js`, `sketch-colour.js`, `sketch-page.js`, `sketch-select.js`)
+and `frontend/css/sketch-pad.css`, loaded on the first `openSketch`
+(media.js). It builds its own markup and reaches the app only through the
+host object sketch-host.js hands it, so the same files run on `tools/sketch-standalone/`. The geometry is checked
 here by running the pad's own helpers under node; the tools end to end are
 `scratchpad/ui-sweeps/paint1026-pad.js` (34 checks at 1440, 720 and 390, in
 the app and on the standalone page).
@@ -22,6 +23,10 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 PAD = ROOT / "frontend" / "js" / "sketch-pad.js"
 PAD_CSS = ROOT / "frontend" / "css" / "sketch-pad.css"
+#: The pad and its parts, in the order they load.
+PARTS = ["sketch-ink.js", "sketch-file.js", "sketch-colour.js", "sketch-page.js", "sketch-select.js", "sketch-pad.js"]
+INK = ROOT / "frontend" / "js" / "sketch-ink.js"
+PAGE = ROOT / "frontend" / "js" / "sketch-page.js"
 MEDIA = ROOT / "frontend" / "js" / "media.js"
 LAZY = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
 HOST = ROOT / "frontend" / "js" / "sketch-host.js"
@@ -40,6 +45,7 @@ def _geometry(expr: str):
         "global.window = { addEventListener() {} };"
         "global.onViewportResize = () => {};"  # prefs.js's resize phase, L-ui-modernisation-401
         "global.document = { addEventListener() {} };"
+        f"require({json.dumps(str(INK))});"  # the arithmetic is its own file since 2026-12-22
         f"require({json.dumps(str(PAD))});"
         "const g = window.SketchPad._geometry;"
         f"process.stdout.write(JSON.stringify({expr}));"
@@ -114,11 +120,13 @@ def test_the_fill_stays_inside_a_closed_outline_and_tucks_under_its_edge():
 
 def test_the_pad_reads_no_app_global():
     """Everything from the app comes through the host: no `$(`, no fetch, no
-    app function called by name. This is what lets the two files be copied."""
-    code = _code(PAD.read_text(encoding="utf-8"))
-    for name in ("$(", "fetch(", "api(", "toast(", "confirmDialog", "kebabMenu", "wireHelpPopover", "prefs.json", "loadEntries", "HIGHLIGHTER_STYLE"):
-        assert name not in code, name
-    assert code.lstrip().startswith("(() => {") and code.rstrip().endswith("})();")
+    app function called by name. This is what lets the files be copied. The
+    pad was one file and is now six; the rule holds for each."""
+    for file in PARTS:
+        code = _code((ROOT / "frontend" / "js" / file).read_text(encoding="utf-8"))
+        for name in ("$(", "fetch(", "api(", "toast(", "confirmDialog", "kebabMenu", "openMenuAtPoint", "wireHelpPopover", "prefs.json", "loadEntries", "HIGHLIGHTER_STYLE"):
+            assert name not in code, f"{file}: {name}"
+        assert code.lstrip().startswith("(() => {") and code.rstrip().endswith("})();"), file
 
 
 def test_the_host_has_a_fallback_for_every_hook():
@@ -127,7 +135,7 @@ def test_the_host_has_a_fallback_for_every_hook():
     app = HOST.read_text(encoding="utf-8")
     host = app[app.index("const APP = {") :]
     host = host[: host.index("\n  };")]
-    for hook in ("save", "toast", "confirm", "prefs", "highlighter", "menu", "wireHelp", "singleKeys", "close"):
+    for hook in ("save", "toast", "confirm", "prefs", "highlighter", "menu", "wireHelp", "singleKeys", "close", "contextMenu"):
         assert f"{hook}:" in defaults, hook
         assert f"{hook}:" in host, hook
 
@@ -140,24 +148,26 @@ def test_the_app_loads_the_pad_lazily_and_keeps_no_markup_for_it():
     assert 'ensureModule("sketchPad")' in MEDIA.read_text(encoding="utf-8")
     bundle = LAZY[LAZY.index("  sketchPad: [") :]
     bundle = bundle[: bundle.index("]")]
-    assert '"/js/sketch-pad.js"' in bundle and '"/css/sketch-pad.css"' in bundle
+    order = [bundle.index(f'"/js/{name}"') for name in PARTS]
+    assert order == sorted(order) and '"/css/sketch-pad.css"' in bundle
 
 
 def test_every_tool_has_a_key_and_says_it():
     pad = PAD.read_text(encoding="utf-8")
     tools = re.findall(r'\{ id: "(\w+)", key: "([A-Z])", label: "([^"]+)"', pad)
-    assert len(tools) == 13
-    assert len({key for _, key, _ in tools}) == 13
+    #: Fourteen since 2026-12-22: Picture (M) joined the thirteen.
+    assert len(tools) == 14
+    assert len({key for _, key, _ in tools}) == 14
     assert "`${label} (${key})`" in pad and "tip: tool.tip" in pad
 
 
 def test_the_standalone_page_uses_the_same_files():
     page = (STANDALONE / "index.html").read_text(encoding="utf-8")
-    for path in ("../../frontend/css/00-tokens-shell.css", "../../frontend/css/sketch-pad.css", "../../frontend/js/sketch-pad.js", "../../frontend/vendor/phosphor/style.css"):
+    for path in ("../../frontend/css/00-tokens-shell.css", "../../frontend/css/sketch-pad.css", "../../frontend/vendor/phosphor/style.css", *[f"../../frontend/js/{name}" for name in PARTS]):
         assert path in page, path
     assert "<script>" not in page, "the page's own script is boot.js (the app's CSP has no inline scripts either)"
     readme = (STANDALONE / "README.md").read_text(encoding="utf-8")
-    for name in ("sketch-pad.js", "sketch-pad.css", "00-tokens-shell.css", "standalone.css", "boot.js", "phosphor"):
+    for name in (*PARTS, "sketch-pad.css", "00-tokens-shell.css", "standalone.css", "boot.js", "phosphor"):
         assert name in readme, name
 
 
@@ -172,9 +182,10 @@ def test_the_bar_is_a_borderless_tint_and_a_dock():
 
 
 def test_every_swatch_is_ringed_so_white_shows_on_white():
+    """The ring is the disc's own: the button round it is the 32px target."""
     css = PAD_CSS.read_text(encoding="utf-8")
-    swatch = re.search(r"(?m)^\.sp-swatch \{([^}]*)\}", css).group(1)
-    assert "box-shadow: inset 0 0 0 1px var(--control-edge);" in swatch
+    disc = re.search(r"(?m)^\.sp-dot \{([^}]*)\}", css).group(1)
+    assert "box-shadow: inset 0 0 0 1px var(--control-edge);" in disc
 
 
 def test_a_stroke_never_raises_the_text_kebab():
@@ -207,13 +218,14 @@ def test_a_short_arrows_head_never_reaches_behind_its_start():
     assert a["shaft"]["x2"] >= 0 and min(p["x"] for p in a["head"]) >= 0
 
 
-def test_the_paper_picker_is_anchored_to_the_bar_not_hidden():
+def test_the_paper_picker_is_a_field_that_is_seen():
     """A `display: none` colour input has no box, so the browser opened its
-    picker at the window's top left corner."""
-    pad = PAD.read_text(encoding="utf-8")
-    paper = re.search(r'h\("input", \{ type: "color",[^\n]*"data-sp": "paper"[^\n]*', pad).group(0)
-    assert "sp-hidden" not in paper and "sp-picker-anchor" in paper
+    picker at the window's top left corner. It was a hidden pixel beside the
+    menu that opened it; since 2026-12-22 it is a visible choice of the page's
+    panel, so the browser's picker opens at the thing that was pressed."""
+    page = PAGE.read_text(encoding="utf-8")
+    paper = re.search(r'h\("input", \{ type: "color",[^\n]*"data-sp": "paper"[^\n]*', page).group(0)
+    assert "sp-hidden" not in paper
     css = PAD_CSS.read_text(encoding="utf-8")
-    anchor = re.search(r"(?m)^\.sp-picker-anchor \{([^}]*)\}", css).group(1)
-    assert "display" not in anchor and "position: absolute" in anchor
-    assert re.search(r"(?m)^\.sp-actions \{[^}]*position: relative", css)
+    field = re.search(r'(?m)^\.sp-any input\[type="color"\] \{([^}]*)\}', css).group(1)
+    assert "display: none" not in field and "opacity" not in field and "width: 1.75rem" in field

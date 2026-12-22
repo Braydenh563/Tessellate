@@ -21,6 +21,7 @@
     //: The brush's smoothing library (5 KB, in the bundle); without it the brush draws the plain way.
     getStroke: window.perfectFreehand?.getStroke,
     menu: (items, label) => kebabMenu(items, label),
+    contextMenu: (items, label, x, y, returnFocus) => openMenuAtPoint(items, label, x, y, returnFocus),
     wireHelp: (button, panel) => wireHelpPopover(button, panel),
     singleKeys: () => singleKeysOn(),
     close: hideSketchOverlay,

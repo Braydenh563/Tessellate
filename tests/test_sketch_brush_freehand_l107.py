@@ -14,6 +14,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 PAD = ROOT / "frontend" / "js" / "sketch-pad.js"
+INK = ROOT / "frontend" / "js" / "sketch-ink.js"
 LIB = ROOT / "frontend" / "vendor" / "perfect-freehand" / "perfect-freehand.min.js"
 LAZY = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
 HOST = (ROOT / "frontend" / "js" / "sketch-host.js").read_text(encoding="utf-8")
@@ -27,6 +28,7 @@ def _run(expr: str):
         "global.document = { addEventListener() {} };"
         f"require({json.dumps(str(LIB))});"
         "const lib = window.perfectFreehand;"
+        f"require({json.dumps(str(INK))});"  # the ring maths is its own file since 2026-12-22
         f"require({json.dumps(str(PAD))});"
         "const g = window.SketchPad._geometry;"
         f"process.stdout.write(JSON.stringify({expr}));"

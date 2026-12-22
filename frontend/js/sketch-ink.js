@@ -22,6 +22,8 @@
   const parts = (window.SketchParts = window.SketchParts || {});
   const STROKES = new Set(["pencil", "brush", "highlighter"]);
   const FILL_TOLERANCE = 32;
+  //: The canvases hold two pixels to one of the page's, so a page shown larger than itself, or on a sharp screen, stays crisp.
+  const RES = 2;
 
   // --- Geometry (tests/test_sketch_pad.py) -----------------------------------------------
 
@@ -172,27 +174,134 @@
 
   // --- Changing marks -------------------------------------------------------------------------
 
-  //: Turns the marks a box touched into one picture of what is on the page now, for the changes a shape cannot carry (an
-  //: eraser through it, a piece of it moved away). The box grows until no other mark overlaps it, so the picture takes
-  //: exactly those marks' place and nothing else changes. `grab(box)` reads the pixels: a `pic`, or null for none left.
-  function collapse(ops, dirty, grab) {
-    const hit = new Set();
-    let area = dirty;
-    for (let grew = true; grew;) {
-      grew = false;
-      for (const op of ops) {
-        if (hit.has(op) || !meets(area, box(op))) continue;
-        hit.add(op);
-        area = union([area, box(op)]);
-        grew = true;
+  const whole = (b, page) => {
+    const x = Math.max(0, Math.floor(b.x));
+    const y = Math.max(0, Math.floor(b.y));
+    return { x, y, w: Math.min(page.w, Math.ceil(b.x + b.w)) - x, h: Math.min(page.h, Math.ceil(b.y + b.h)) - y };
+  };
+
+  //: The mark alone on a canvas of its own, at the page's sharpness, or null when it is off the page.
+  function alone(op, env) {
+    const b = whole(box(op), env.page);
+    if (b.w < 1 || b.h < 1) return null;
+    const canvas = env.canvas(b.w * RES, b.h * RES);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.setTransform(RES, 0, 0, RES, -b.x * RES, -b.y * RES);
+    paint(ctx, op, env);
+    return { op, box: b, canvas, ctx };
+  }
+
+  //: What a canvas holds as a `pic`, cut to its paint, or null when it holds none.
+  function taken({ op, box: b, canvas, ctx }, env) {
+    const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const p = painted(data, width, height);
+    if (!p) return null;
+    const src = env.canvas(p.w, p.h);
+    src.getContext("2d").drawImage(canvas, p.x, p.y, p.w, p.h, 0, 0, p.w, p.h);
+    const pic = { t: "pic", x: b.x + p.x / RES, y: b.y + p.y / RES, w: p.w / RES, h: p.h / RES, src };
+    //: A highlighter's band stays a highlighter's over what is under it.
+    return op.t === "highlighter" || op.over ? { ...pic, over: true } : pic;
+  }
+
+  //: The box of the pixels that hold any paint, or null.
+  function painted(data, width, height) {
+    let [x1, y1, x2, y2] = [width, height, -1, -1];
+    for (let y = 0, i = 3; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1, i += 4) {
+        if (!data[i]) continue;
+        if (x < x1) x1 = x;
+        if (x > x2) x2 = x;
+        if (y < y1) y1 = y;
+        y2 = y;
       }
     }
-    if (!hit.size) return ops;
-    const baked = grab(boxOf([...hit]));
-    const at = ops.findIndex((op) => hit.has(op));
-    const out = ops.filter((op) => !hit.has(op));
-    if (baked) out.splice(ops.slice(0, at).filter((op) => !hit.has(op)).length, 0, baked);
-    return out;
+    return x2 < 0 ? null : { x: x1, y: y1, w: x2 - x1 + 1, h: y2 - y1 + 1 };
+  }
+
+  function weight(ctx) {
+    const { data } = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
+    let sum = 0;
+    for (let i = 3; i < data.length; i += 4) sum += data[i];
+    return sum;
+  }
+
+  //: Whether a mark has paint within `reach` of a point: what a press on it means, so the empty middle of a box or a ring
+  //: is not the box.
+  function touches(op, p, reach, env) {
+    const mark = alone(op, env);
+    if (!mark) return false;
+    const { ctx, box: b, canvas } = mark;
+    const at = (n, from, most) => Math.max(0, Math.min(most, Math.round((n - from) * RES)));
+    const [x1, x2] = [at(p.x - reach, b.x, canvas.width), at(p.x + reach, b.x, canvas.width)];
+    const [y1, y2] = [at(p.y - reach, b.y, canvas.height), at(p.y + reach, b.y, canvas.height)];
+    if (x2 <= x1 || y2 <= y1) return false;
+    return Boolean(painted(ctx.getImageData(x1, y1, x2 - x1, y2 - y1).data, x2 - x1, y2 - y1));
+  }
+
+  //: The marks after an eraser ran along `pts`. A mark it took paint from becomes the picture that is left of it (so what
+  //: was rubbed out is nowhere in the saved file); one it never met is the same mark still, to move, reopen or carry to a
+  //: board. The same list back when nothing was rubbed out.
+  function rub(ops, pts, width, env) {
+    const near = pts.map(([x, y], i) => around([[x, y], pts[i - 1] || [x, y]], width / 2 + 1));
+    let changed = false;
+    const out = [];
+    for (const op of ops) {
+      const b = box(op);
+      const mark = near.some((n) => meets(n, b)) ? alone(op, env) : null;
+      const before = mark ? weight(mark.ctx) : 0;
+      if (mark) erase(mark.ctx, pts, width);
+      if (!mark || weight(mark.ctx) === before) {
+        out.push(op);
+        continue;
+      }
+      changed = true;
+      const left = taken(mark, env);
+      if (left) out.push(left);
+    }
+    return changed ? out : ops;
+  }
+
+  function erase(ctx, pts, width) {
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.lineWidth = width;
+    trace(ctx, pts);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  //: The marks a box takes and the ones it leaves: a mark wholly inside goes as it is, one that crosses the edge is cut
+  //: into the piece inside and the piece outside.
+  function split(ops, area, env) {
+    const inside = [];
+    const outside = [];
+    for (const op of ops) {
+      const b = box(op);
+      if (holds(area, b)) inside.push(op);
+      else if (!meets(area, b)) outside.push(op);
+      else {
+        const [kept, cut] = [half(op, area, env, false), half(op, area, env, true)];
+        if (cut) inside.push(kept ? cut : op);
+        if (kept) outside.push(cut ? kept : op);
+      }
+    }
+    return { inside, outside };
+  }
+
+  function half(op, area, env, within) {
+    const mark = alone(op, env);
+    if (!mark) return null;
+    const { ctx, box: b } = mark;
+    if (!within) ctx.clearRect(area.x, area.y, area.w, area.h);
+    else {
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-in";
+      ctx.fillStyle = "#000";
+      ctx.fillRect(area.x, area.y, area.w, area.h);
+      ctx.restore();
+    }
+    return b && taken(mark, env);
   }
 
   //: A mark carried from one box to another: moved, and scaled when the boxes differ in size.
@@ -327,7 +436,8 @@
       ctx.textBaseline = "top";
       op.text.split("\n").forEach((line, i) => ctx.fillText(line, op.x + 2, op.y + 2 + i * op.s * 1.25));
     },
-    pic(ctx, op) {
+    pic(ctx, op, env) {
+      if (op.over) ctx.globalCompositeOperation = env.highlighter.blendOnLight || "multiply";
       ctx.drawImage(op.src, op.x, op.y, op.w, op.h);
     },
   };
@@ -338,7 +448,7 @@
     if (op.m !== "fill") ctx.stroke();
   }
 
-  //: `env`: { getStroke, highlighter, font }.
+  //: `env`: { getStroke, highlighter, font }, and for the rules that read pixels `page` ({ w, h }) and `canvas(w, h)`.
   function paint(ctx, op, env) {
     ctx.save();
     ctx.lineCap = "round";
@@ -350,6 +460,6 @@
   }
 
   Object.assign(parts, {
-    ink: { spBox, spSnap45, spLineEnds, spArrow, spBrushRing, spFloodMask, box, boxOf, union, meets, holds, collapse, fit, tidy, paint, STROKES },
+    ink: { RES, STROKES, spBox, spSnap45, spLineEnds, spArrow, spBrushRing, spFloodMask, box, boxOf, union, holds, painted, touches, rub, erase, split, fit, tidy, paint },
   });
 })();

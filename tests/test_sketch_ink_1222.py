@@ -41,22 +41,59 @@ def test_a_box_holds_the_whole_mark_its_width_and_an_arrows_head():
     assert arrow["y"] < 50 - 15 and arrow["y"] + arrow["h"] > 50 + 15, "the head is wider than the shaft"
 
 
-def test_rubbing_out_bakes_only_the_marks_it_touched():
-    """The erased part must not stay readable inside the saved file, so a touched mark becomes the pixels that are left of
-    it; a mark the eraser never met stays a shape that can be moved, opened again and carried to a board."""
+#: A canvas stand-in that keeps only which pixels hold paint: enough for the rules that read pixels, which are about
+#: which marks change, not how they look (scratchpad/ui-sweeps/sketch620.js measures that in the browser).
+CANVAS = """
+function canvas(width, height) {
+  const px = new Uint8Array(width * height);
+  const self = { width, height, px };
+  let t = [1, 0, 0]; let path = []; let mode = 'source-over'; let kept = [];
+  const at = (x, y) => [x * t[0] + t[1], y * t[0] + t[2]];
+  const put = (x1, y1, x2, y2, v) => { for (let y = Math.max(0, Math.floor(y1)); y < Math.min(height, Math.ceil(y2)); y++) for (let x = Math.max(0, Math.floor(x1)); x < Math.min(width, Math.ceil(x2)); x++) px[y * width + x] = v; };
+  const box = (x, y, w, h, v) => { const [a, b] = at(x, y); const [c, d] = at(x + w, y + h); put(a, b, c, d, v); };
+  const ctx = {
+    canvas: self, lineWidth: 1, setTransform(a, _b, _c, _d, e, f) { t = [a, e, f]; }, save() { kept.push(mode); }, restore() { mode = kept.pop(); },
+    set globalCompositeOperation(v) { mode = v; }, beginPath() { path = []; }, moveTo(x, y) { path.push([x, y]); }, lineTo(x, y) { path.push([x, y]); }, closePath() {}, fill() {},
+    stroke() { const r = ctx.lineWidth / 2; for (let i = 0; i < path.length; i++) { const [a, b] = [path[Math.max(0, i - 1)], path[i]]; const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])) || 1; for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n; const y = a[1] + (b[1] - a[1]) * k / n; box(x - r, y - r, 2 * r, 2 * r, mode === 'destination-out' ? 0 : 255); } } },
+    clearRect(x, y, w, h) { box(x, y, w, h, 0); },
+    fillRect(x, y, w, h) { if (mode !== 'destination-in') return box(x, y, w, h, 255); const was = px.slice(); px.fill(0); const [a, b] = at(x, y); const [c, d] = at(x + w, y + h); for (let j = 0; j < height; j++) for (let i = 0; i < width; i++) if (i >= a && i < c && j >= b && j < d) px[j * width + i] = was[j * width + i]; },
+    drawImage() {}, getImageData(sx, sy, w, h) { const data = new Uint8ClampedArray(w * h * 4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) data[(j * w + i) * 4 + 3] = px[(sy + j) * width + sx + i]; return { data, width: w, height: h }; },
+  };
+  self.getContext = () => ctx;
+  return self;
+}
+const env = { page: { w: 960, h: 600 }, canvas, highlighter: { alpha: 0.4 } };
+"""
+
+
+def test_rubbing_out_changes_only_the_marks_it_took_paint_from():
+    """The erased part must not stay readable inside the saved file, so a rubbed mark becomes the pixels that are left of
+    it; a mark the eraser never met stays a mark, one it only passed beside included."""
     got = _ink(
-        "const ops = [line(10, 10, 60, 10), line(400, 400, 460, 400), line(50, 5, 90, 5)];"
-        "const seen = [];"
-        "const next = ink.collapse(ops, { x: 20, y: 0, w: 10, h: 20 }, (b) => { seen.push(b); return { t: 'pic', ...b, src: 'pixels' }; });"
-        "return { kinds: next.map((o) => o.t), kept: next.includes(ops[1]), seen, same: ink.collapse(ops, { x: 800, y: 1, w: 5, h: 5 }, () => 1) === ops };"
+        CANVAS + "const ops = [line(10, 10, 60, 10), line(400, 400, 460, 400), { ...line(10, 20, 60, 70), t: 'highlighter', pts: [[10, 20, 0.5], [60, 20, 0.5]] }];"
+        "const next = ink.rub(ops, [[30, 0], [30, 40]], 10, env);"
+        "return { kinds: next.map((o) => o.t), kept: next[1] === ops[1], over: next.map((o) => Boolean(o.over)), left: next[0].x,"
+        " same: ink.rub(ops, [[800, 5], [820, 5]], 10, env) === ops, beside: ink.rub([line(0, 0, 200, 200)], [[190, 10], [195, 10]], 6, env)[0].t };"
     )
-    assert got["kinds"] == ["pic", "line"], "the two that overlap became one picture, in their place in the order"
-    assert got["kept"] is True and got["same"] is True
-    assert got["seen"][0]["x"] <= 8 and got["seen"][0]["x"] + got["seen"][0]["w"] >= 92, "the picture covers both marks whole"
+    assert got["kinds"] == ["pic", "line", "pic"] and got["kept"] is True and got["same"] is True
+    assert got["over"] == [False, False, True], "a rubbed highlighter still lies over the ink as one"
+    assert got["left"] == pytest.approx(8, abs=1)
+    assert got["beside"] == "line", "inside the line's box, off its ink"
 
 
 def test_a_mark_wiped_out_whole_leaves_nothing_behind():
-    assert _ink("return ink.collapse([line(10, 10, 60, 10)], { x: 0, y: 0, w: 90, h: 40 }, () => null);") == []
+    assert _ink(CANVAS + "return ink.rub([line(10, 10, 60, 10)], [[0, 10], [80, 10]], 30, env);") == []
+
+
+def test_a_selection_takes_whole_marks_and_cuts_the_ones_it_crosses():
+    got = _ink(
+        CANVAS + "const ops = [line(20, 20, 40, 20), line(30, 30, 200, 30), line(300, 300, 320, 300)];"
+        "const { inside, outside } = ink.split(ops, { x: 10, y: 10, w: 90, h: 40 }, env);"
+        "return { inside: inside.map((o) => o.t), whole: inside[0] === ops[0], outside: outside.map((o) => o.t), far: outside[1] === ops[2], right: inside[1].x + inside[1].w, left: outside[0].x };"
+    )
+    assert got["inside"] == ["line", "pic"] and got["whole"] is True
+    assert got["outside"] == ["pic", "line"] and got["far"] is True
+    assert got["right"] == pytest.approx(100, abs=1) and got["left"] == pytest.approx(100, abs=1)
 
 
 def test_moving_and_scaling_keep_a_mark_a_mark():
@@ -92,6 +129,14 @@ def test_a_tidied_line_close_to_level_is_level():
 
 def test_a_scribble_is_left_as_it_was_drawn():
     assert _ink("return ink.tidy({ t: 'pencil', c: '#000000', w: 4, pts: Array.from({ length: 60 }, (_, i) => [50 + (i * 37) % 90, 50 + (i * 53) % 70]) }, shapes.recognise);") is None
+
+
+def test_a_press_takes_hold_of_a_mark_by_its_paint_and_not_its_box():
+    got = _ink(
+        CANVAS + "const line = { t: 'line', c: '#000000', w: 4, x1: 0, y1: 0, x2: 200, y2: 200 };"
+        "return [ink.touches(line, { x: 100, y: 102 }, 5, env), ink.touches(line, { x: 180, y: 20 }, 5, env)];"
+    )
+    assert got == [True, False]
 
 
 # --- the page inside its picture --------------------------------------------------------

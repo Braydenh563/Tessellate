@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10377, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32620, plan headings 683, app scripts 44, boot scripts 59, script files 672.
+Counts: frontend functions 10446, frontend ids 3107, CSS sections 560, backend routes 876, backend modules 16148, test files 4965, tests 32635, plan headings 683, app scripts 44, boot scripts 59, script files 675.
 
-## Frontend functions (10377)
+## Frontend functions (10446)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -111,21 +111,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:432 |
-| `charactersLost` | frontend/js/lazy-entries.js:441 |
-| `emblemHead` | frontend/js/lazy-entries.js:449 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:478 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:630 |
-| `lazyFiles` | frontend/js/lazy-entries.js:649 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:511 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:472 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:499 |
-| `onDomReady` | frontend/js/lazy-entries.js:523 |
-| `plainHead` | frontend/js/lazy-entries.js:455 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:463 |
-| `screensaverArm` | frontend/js/lazy-entries.js:611 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:538 |
-| `warmOnLabel` | frontend/js/lazy-entries.js:565 |
+| `afterCharacters` | frontend/js/lazy-entries.js:435 |
+| `charactersLost` | frontend/js/lazy-entries.js:444 |
+| `emblemHead` | frontend/js/lazy-entries.js:452 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:481 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:633 |
+| `lazyFiles` | frontend/js/lazy-entries.js:652 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:514 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:475 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:502 |
+| `onDomReady` | frontend/js/lazy-entries.js:526 |
+| `plainHead` | frontend/js/lazy-entries.js:458 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:466 |
+| `screensaverArm` | frontend/js/lazy-entries.js:614 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:541 |
+| `warmOnLabel` | frontend/js/lazy-entries.js:568 |
 
 ### frontend/js/att-chip.js (9)
 
@@ -10109,6 +10109,50 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openShortcuts` | frontend/js/shortcut-sheet.js:77 |
 | `renderShortcutList` | frontend/js/shortcut-sheet.js:7 |
 
+### frontend/js/sketch-colour.js (39)
+
+| Name | File:line |
+|---|---|
+| `add` | frontend/js/sketch-colour.js:204 |
+| `areaDown` | frontend/js/sketch-colour.js:324 |
+| `areaKey` | frontend/js/sketch-colour.js:337 |
+| `areaTo` | frontend/js/sketch-colour.js:318 |
+| `buildPalette` | frontend/js/sketch-colour.js:141 |
+| `buildPicker` | frontend/js/sketch-colour.js:260 |
+| `buildStroke` | frontend/js/sketch-colour.js:154 |
+| `buildWells` | frontend/js/sketch-colour.js:106 |
+| `colourAt` | frontend/js/sketch-colour.js:225 |
+| `current` | frontend/js/sketch-colour.js:95 |
+| `forget` | frontend/js/sketch-colour.js:213 |
+| `fromHsv` | frontend/js/sketch-colour.js:50 |
+| `fromPage` | frontend/js/sketch-colour.js:367 |
+| `hex` | frontend/js/sketch-colour.js:26 |
+| `hexKey` | frontend/js/sketch-colour.js:353 |
+| `keep` | frontend/js/sketch-colour.js:198 |
+| `keepOrForget` | frontend/js/sketch-colour.js:313 |
+| `luma` | frontend/js/sketch-colour.js:59 |
+| `paint` | frontend/js/sketch-colour.js:180 |
+| `paintAdd` | frontend/js/sketch-colour.js:306 |
+| `paintYours` | frontend/js/sketch-colour.js:169 |
+| `parts` | frontend/js/sketch-colour.js:15 |
+| `pick` | frontend/js/sketch-colour.js:276 |
+| `picked` | frontend/js/sketch-colour.js:374 |
+| `placeKey` | frontend/js/sketch-colour.js:227 |
+| `placeMenu` | frontend/js/sketch-colour.js:239 |
+| `placed` | frontend/js/sketch-colour.js:71 |
+| `read` | frontend/js/sketch-colour.js:34 |
+| `restored` | frontend/js/sketch-colour.js:78 |
+| `rgb` | frontend/js/sketch-colour.js:28 |
+| `set` | frontend/js/sketch-colour.js:118 |
+| `setWell` | frontend/js/sketch-colour.js:112 |
+| `show` | frontend/js/sketch-colour.js:289 |
+| `swap` | frontend/js/sketch-colour.js:125 |
+| `swatch` | frontend/js/sketch-colour.js:134 |
+| `sync` | frontend/js/sketch-colour.js:283 |
+| `toHsv` | frontend/js/sketch-colour.js:41 |
+| `typed` | frontend/js/sketch-colour.js:346 |
+| `well` | frontend/js/sketch-colour.js:99 |
+
 ### frontend/js/sketch-file.js (19)
 
 | Name | File:line |
@@ -10138,190 +10182,230 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `parts` | frontend/js/sketch-host.js:8 |
-| `saveSketch` | frontend/js/sketch-host.js:40 |
+| `saveSketch` | frontend/js/sketch-host.js:41 |
 
-### frontend/js/sketch-ink.js (24)
+### frontend/js/sketch-ink.js (33)
 
 | Name | File:line |
 |---|---|
-| `around` | frontend/js/sketch-ink.js:140 |
-| `box` | frontend/js/sketch-ink.js:152 |
-| `boxOf` | frontend/js/sketch-ink.js:169 |
-| `collapse` | frontend/js/sketch-ink.js:178 |
-| `even` | frontend/js/sketch-ink.js:229 |
-| `finish` | frontend/js/sketch-ink.js:335 |
-| `fit` | frontend/js/sketch-ink.js:199 |
-| `holds` | frontend/js/sketch-ink.js:163 |
-| `meets` | frontend/js/sketch-ink.js:162 |
-| `paint` | frontend/js/sketch-ink.js:342 |
+| `alone` | frontend/js/sketch-ink.js:184 |
+| `around` | frontend/js/sketch-ink.js:142 |
+| `box` | frontend/js/sketch-ink.js:154 |
+| `boxOf` | frontend/js/sketch-ink.js:171 |
+| `erase` | frontend/js/sketch-ink.js:264 |
+| `even` | frontend/js/sketch-ink.js:338 |
+| `finish` | frontend/js/sketch-ink.js:445 |
+| `fit` | frontend/js/sketch-ink.js:308 |
+| `half` | frontend/js/sketch-ink.js:292 |
+| `holds` | frontend/js/sketch-ink.js:165 |
+| `meets` | frontend/js/sketch-ink.js:164 |
+| `paint` | frontend/js/sketch-ink.js:452 |
+| `painted` | frontend/js/sketch-ink.js:207 |
 | `parts` | frontend/js/sketch-ink.js:22 |
-| `softBrush` | frontend/js/sketch-ink.js:261 |
-| `spArrow` | frontend/js/sketch-ink.js:63 |
-| `spBox` | frontend/js/sketch-ink.js:31 |
-| `spBrushRing` | frontend/js/sketch-ink.js:74 |
-| `spFillRun` | frontend/js/sketch-ink.js:108 |
-| `spFloodMask` | frontend/js/sketch-ink.js:85 |
-| `spGrow` | frontend/js/sketch-ink.js:126 |
-| `spLineEnds` | frontend/js/sketch-ink.js:54 |
-| `spSnap45` | frontend/js/sketch-ink.js:45 |
-| `steady` | frontend/js/sketch-ink.js:217 |
-| `tidy` | frontend/js/sketch-ink.js:237 |
-| `trace` | frontend/js/sketch-ink.js:253 |
-| `union` | frontend/js/sketch-ink.js:165 |
+| `rub` | frontend/js/sketch-ink.js:244 |
+| `softBrush` | frontend/js/sketch-ink.js:370 |
+| `spArrow` | frontend/js/sketch-ink.js:65 |
+| `spBox` | frontend/js/sketch-ink.js:33 |
+| `spBrushRing` | frontend/js/sketch-ink.js:76 |
+| `spFillRun` | frontend/js/sketch-ink.js:110 |
+| `spFloodMask` | frontend/js/sketch-ink.js:87 |
+| `spGrow` | frontend/js/sketch-ink.js:128 |
+| `spLineEnds` | frontend/js/sketch-ink.js:56 |
+| `spSnap45` | frontend/js/sketch-ink.js:47 |
+| `split` | frontend/js/sketch-ink.js:276 |
+| `steady` | frontend/js/sketch-ink.js:326 |
+| `taken` | frontend/js/sketch-ink.js:195 |
+| `tidy` | frontend/js/sketch-ink.js:346 |
+| `touches` | frontend/js/sketch-ink.js:230 |
+| `trace` | frontend/js/sketch-ink.js:362 |
+| `union` | frontend/js/sketch-ink.js:167 |
+| `weight` | frontend/js/sketch-ink.js:221 |
+| `whole` | frontend/js/sketch-ink.js:177 |
 
-### frontend/js/sketch-pad.js (149)
+### frontend/js/sketch-pad.js (129)
 
 | Name | File:line |
 |---|---|
-| `applyZoom` | frontend/js/sketch-pad.js:764 |
-| `arrowHead` | frontend/js/sketch-pad.js:1147 |
-| `brushWidth` | frontend/js/sketch-pad.js:947 |
-| `build` | frontend/js/sketch-pad.js:497 |
-| `buildActions` | frontend/js/sketch-pad.js:395 |
-| `buildColours` | frontend/js/sketch-pad.js:327 |
-| `buildFoot` | frontend/js/sketch-pad.js:489 |
-| `buildHead` | frontend/js/sketch-pad.js:273 |
-| `buildHelp` | frontend/js/sketch-pad.js:283 |
-| `buildStage` | frontend/js/sketch-pad.js:459 |
-| `buildStatus` | frontend/js/sketch-pad.js:474 |
-| `buildStroke` | frontend/js/sketch-pad.js:383 |
-| `buildTools` | frontend/js/sketch-pad.js:307 |
-| `camel` | frontend/js/sketch-pad.js:516 |
-| `cancelDrag` | frontend/js/sketch-pad.js:1486 |
-| `cancelPolygon` | frontend/js/sketch-pad.js:1210 |
-| `chordKey` | frontend/js/sketch-pad.js:1617 |
-| `clampBox` | frontend/js/sketch-pad.js:1382 |
-| `clampMenu` | frontend/js/sketch-pad.js:451 |
-| `clearInk` | frontend/js/sketch-pad.js:1541 |
-| `clearPreview` | frontend/js/sketch-pad.js:1083 |
-| `clearSelection` | frontend/js/sketch-pad.js:1611 |
-| `closeOwnHelp` | frontend/js/sketch-pad.js:1603 |
-| `closePolygon` | frontend/js/sketch-pad.js:1200 |
-| `closeStyle` | frontend/js/sketch-pad.js:359 |
-| `commitSelection` | frontend/js/sketch-pad.js:1427 |
-| `commitText` | frontend/js/sketch-pad.js:1316 |
-| `composite` | frontend/js/sketch-pad.js:1220 |
-| `deleteSelection` | frontend/js/sketch-pad.js:1439 |
-| `downloadPng` | frontend/js/sketch-pad.js:1728 |
-| `drawPaper` | frontend/js/sketch-pad.js:732 |
-| `drawPolygonPreview` | frontend/js/sketch-pad.js:1178 |
-| `drawSelection` | frontend/js/sketch-pad.js:1410 |
-| `dropText` | frontend/js/sketch-pad.js:1343 |
-| `endMarquee` | frontend/js/sketch-pad.js:1375 |
-| `endShape` | frontend/js/sketch-pad.js:1102 |
-| `endStroke` | frontend/js/sketch-pad.js:1064 |
-| `fallbackMenu` | frontend/js/sketch-pad.js:414 |
-| `fillAt` | frontend/js/sketch-pad.js:1230 |
-| `finishClose` | frontend/js/sketch-pad.js:1833 |
-| `finishShape` | frontend/js/sketch-pad.js:1142 |
-| `fit` | frontend/js/sketch-pad.js:788 |
-| `fitZoom` | frontend/js/sketch-pad.js:782 |
-| `flatten` | frontend/js/sketch-pad.js:1717 |
-| `forgetColour` | frontend/js/sketch-pad.js:673 |
-| `forgetRecentKey` | frontend/js/sketch-pad.js:688 |
-| `growText` | frontend/js/sketch-pad.js:1300 |
-| `h` | frontend/js/sketch-pad.js:246 |
-| `highlighterWidth` | frontend/js/sketch-pad.js:957 |
-| `icon` | frontend/js/sketch-pad.js:257 |
-| `iconButton` | frontend/js/sketch-pad.js:265 |
-| `inSelection` | frontend/js/sketch-pad.js:1352 |
-| `inkBrush` | frontend/js/sketch-pad.js:1006 |
-| `inkEmpty` | frontend/js/sketch-pad.js:1535 |
-| `keepColour` | frontend/js/sketch-pad.js:646 |
-| `labelSize` | frontend/js/sketch-pad.js:601 |
-| `landPreview` | frontend/js/sketch-pad.js:1071 |
-| `liftSelection` | frontend/js/sketch-pad.js:1391 |
-| `mods` | frontend/js/sketch-pad.js:823 |
-| `moveMarquee` | frontend/js/sketch-pad.js:1367 |
-| `moveRing` | frontend/js/sketch-pad.js:890 |
-| `moveSelection` | frontend/js/sketch-pad.js:1403 |
-| `moveShape` | frontend/js/sketch-pad.js:1094 |
-| `moveStroke` | frontend/js/sketch-pad.js:1021 |
-| `nudge` | frontend/js/sketch-pad.js:1459 |
-| `onCancelPointer` | frontend/js/sketch-pad.js:872 |
-| `onDouble` | frontend/js/sketch-pad.js:881 |
-| `onDown` | frontend/js/sketch-pad.js:827 |
-| `onEscape` | frontend/js/sketch-pad.js:1593 |
-| `onImagePicked` | frontend/js/sketch-pad.js:756 |
-| `onKey` | frontend/js/sketch-pad.js:1558 |
-| `onLeave` | frontend/js/sketch-pad.js:876 |
-| `onMove` | frontend/js/sketch-pad.js:846 |
-| `onRoveFocus` | frontend/js/sketch-pad.js:548 |
-| `onTextKey` | frontend/js/sketch-pad.js:1308 |
-| `onUp` | frontend/js/sketch-pad.js:863 |
-| `onWheel` | frontend/js/sketch-pad.js:806 |
-| `open` | frontend/js/sketch-pad.js:1778 |
-| `paintInk` | frontend/js/sketch-pad.js:1010 |
-| `paintKeep` | frontend/js/sketch-pad.js:639 |
-| `paintRecent` | frontend/js/sketch-pad.js:699 |
-| `paintShape` | frontend/js/sketch-pad.js:1111 |
-| `paintWells` | frontend/js/sketch-pad.js:623 |
-| `penPressure` | frontend/js/sketch-pad.js:1007 |
-| `pickColour` | frontend/js/sketch-pad.js:1251 |
-| `placeSwap` | frontend/js/sketch-pad.js:369 |
-| `placeText` | frontend/js/sketch-pad.js:1287 |
-| `placeTextInHand` | frontend/js/sketch-pad.js:1337 |
-| `plainKey` | frontend/js/sketch-pad.js:1647 |
-| `pngBlob` | frontend/js/sketch-pad.js:1724 |
-| `point` | frontend/js/sketch-pad.js:817 |
-| `polygonDown` | frontend/js/sketch-pad.js:1159 |
-| `polygonPoint` | frontend/js/sketch-pad.js:1173 |
-| `popPolygonPoint` | frontend/js/sketch-pad.js:1668 |
-| `queueStatus` | frontend/js/sketch-pad.js:1687 |
-| `redo` | frontend/js/sketch-pad.js:1525 |
-| `redrawStraight` | frontend/js/sketch-pad.js:1052 |
-| `refreshRove` | frontend/js/sketch-pad.js:539 |
-| `rememberColour` | frontend/js/sketch-pad.js:661 |
-| `requestClose` | frontend/js/sketch-pad.js:1825 |
-| `reset` | frontend/js/sketch-pad.js:1799 |
-| `restoreLast` | frontend/js/sketch-pad.js:1509 |
-| `restorePrefs` | frontend/js/sketch-pad.js:1765 |
-| `roveItems` | frontend/js/sketch-pad.js:525 |
-| `roveKey` | frontend/js/sketch-pad.js:555 |
-| `saveNote` | frontend/js/sketch-pad.js:1739 |
-| `say` | frontend/js/sketch-pad.js:1698 |
-| `selectAll` | frontend/js/sketch-pad.js:1452 |
-| `selectDown` | frontend/js/sketch-pad.js:1357 |
-| `setColour` | frontend/js/sketch-pad.js:616 |
-| `setDirty` | frontend/js/sketch-pad.js:1708 |
-| `setImage` | frontend/js/sketch-pad.js:744 |
-| `setMode` | frontend/js/sketch-pad.js:717 |
-| `setPaper` | frontend/js/sketch-pad.js:726 |
-| `setSize` | frontend/js/sketch-pad.js:709 |
-| `setStop` | frontend/js/sketch-pad.js:530 |
-| `setTool` | frontend/js/sketch-pad.js:582 |
-| `setWell` | frontend/js/sketch-pad.js:607 |
-| `showBox` | frontend/js/sketch-pad.js:1682 |
-| `showPos` | frontend/js/sketch-pad.js:1677 |
-| `showPreviewAlpha` | frontend/js/sketch-pad.js:1002 |
-| `snapshotInk` | frontend/js/sketch-pad.js:1501 |
-| `spArrow` | frontend/js/sketch-pad.js:134 |
-| `spBox` | frontend/js/sketch-pad.js:102 |
-| `spBrushRing` | frontend/js/sketch-pad.js:942 |
-| `spFillRun` | frontend/js/sketch-pad.js:171 |
-| `spFloodMask` | frontend/js/sketch-pad.js:148 |
-| `spGrow` | frontend/js/sketch-pad.js:189 |
-| `spHex` | frontend/js/sketch-pad.js:201 |
-| `spLineEnds` | frontend/js/sketch-pad.js:125 |
-| `spLuma` | frontend/js/sketch-pad.js:931 |
-| `spRgb` | frontend/js/sketch-pad.js:205 |
-| `spSnap45` | frontend/js/sketch-pad.js:116 |
-| `startShape` | frontend/js/sketch-pad.js:1090 |
-| `startStroke` | frontend/js/sketch-pad.js:964 |
-| `startText` | frontend/js/sketch-pad.js:1270 |
-| `stepZoom` | frontend/js/sketch-pad.js:800 |
-| `strokeCtx` | frontend/js/sketch-pad.js:987 |
-| `styleStroke` | frontend/js/sketch-pad.js:991 |
-| `swapColours` | frontend/js/sketch-pad.js:653 |
-| `swatch` | frontend/js/sketch-pad.js:377 |
-| `textPx` | frontend/js/sketch-pad.js:1263 |
-| `tintRing` | frontend/js/sketch-pad.js:909 |
-| `toggleFit` | frontend/js/sketch-pad.js:793 |
-| `toggleStyle` | frontend/js/sketch-pad.js:350 |
-| `tracePolygon` | frontend/js/sketch-pad.js:1184 |
-| `typingIn` | frontend/js/sketch-pad.js:1586 |
-| `undo` | frontend/js/sketch-pad.js:1514 |
-| `wireHelp` | frontend/js/sketch-pad.js:567 |
+| `add` | frontend/js/sketch-pad.js:1185 |
+| `addPicture` | frontend/js/sketch-pad.js:573 |
+| `applyZoom` | frontend/js/sketch-pad.js:644 |
+| `arrange` | frontend/js/sketch-pad.js:347 |
+| `brushWidth` | frontend/js/sketch-pad.js:845 |
+| `build` | frontend/js/sketch-pad.js:316 |
+| `buildActions` | frontend/js/sketch-pad.js:219 |
+| `buildFoot` | frontend/js/sketch-pad.js:297 |
+| `buildHead` | frontend/js/sketch-pad.js:170 |
+| `buildHelp` | frontend/js/sketch-pad.js:180 |
+| `buildStage` | frontend/js/sketch-pad.js:280 |
+| `buildTools` | frontend/js/sketch-pad.js:203 |
+| `camel` | frontend/js/sketch-pad.js:340 |
+| `cancelDrag` | frontend/js/sketch-pad.js:1161 |
+| `cancelPolygon` | frontend/js/sketch-pad.js:998 |
+| `canvas` | frontend/js/sketch-pad.js:539 |
+| `change` | frontend/js/sketch-pad.js:1176 |
+| `chordKey` | frontend/js/sketch-pad.js:1302 |
+| `clampMenu` | frontend/js/sketch-pad.js:272 |
+| `clearInk` | frontend/js/sketch-pad.js:1232 |
+| `clearPreview` | frontend/js/sketch-pad.js:630 |
+| `closeOwnHelp` | frontend/js/sketch-pad.js:1294 |
+| `closePolygon` | frontend/js/sketch-pad.js:991 |
+| `commitText` | frontend/js/sketch-pad.js:1104 |
+| `composite` | frontend/js/sketch-pad.js:1008 |
+| `copyPicture` | frontend/js/sketch-pad.js:1420 |
+| `downloadPng` | frontend/js/sketch-pad.js:1430 |
+| `drawPolygonPreview` | frontend/js/sketch-pad.js:987 |
+| `dropText` | frontend/js/sketch-pad.js:1134 |
+| `endErase` | frontend/js/sketch-pad.js:929 |
+| `endShape` | frontend/js/sketch-pad.js:959 |
+| `endStroke` | frontend/js/sketch-pad.js:898 |
+| `env` | frontend/js/sketch-pad.js:598 |
+| `fallbackMenu` | frontend/js/sketch-pad.js:235 |
+| `fillAt` | frontend/js/sketch-pad.js:1018 |
+| `finishClose` | frontend/js/sketch-pad.js:1549 |
+| `fit` | frontend/js/sketch-pad.js:673 |
+| `fitZoom` | frontend/js/sketch-pad.js:666 |
+| `flatten` | frontend/js/sketch-pad.js:1403 |
+| `growText` | frontend/js/sketch-pad.js:1088 |
+| `h` | frontend/js/sketch-pad.js:139 |
+| `hand` | frontend/js/sketch-pad.js:636 |
+| `highlighterWidth` | frontend/js/sketch-pad.js:853 |
+| `icon` | frontend/js/sketch-pad.js:150 |
+| `iconButton` | frontend/js/sketch-pad.js:158 |
+| `inHand` | frontend/js/sketch-pad.js:1241 |
+| `labelSize` | frontend/js/sketch-pad.js:511 |
+| `load` | frontend/js/sketch-pad.js:547 |
+| `media` | frontend/js/sketch-pad.js:78 |
+| `mods` | frontend/js/sketch-pad.js:737 |
+| `moveErase` | frontend/js/sketch-pad.js:918 |
+| `moveRing` | frontend/js/sketch-pad.js:804 |
+| `moveShape` | frontend/js/sketch-pad.js:947 |
+| `moveStroke` | frontend/js/sketch-pad.js:869 |
+| `onCancelPointer` | frontend/js/sketch-pad.js:785 |
+| `onDouble` | frontend/js/sketch-pad.js:795 |
+| `onDown` | frontend/js/sketch-pad.js:741 |
+| `onDragOver` | frontend/js/sketch-pad.js:581 |
+| `onDrop` | frontend/js/sketch-pad.js:588 |
+| `onEscape` | frontend/js/sketch-pad.js:1284 |
+| `onKey` | frontend/js/sketch-pad.js:1249 |
+| `onLeave` | frontend/js/sketch-pad.js:790 |
+| `onMove` | frontend/js/sketch-pad.js:762 |
+| `onPicture` | frontend/js/sketch-pad.js:575 |
+| `onRoveFocus` | frontend/js/sketch-pad.js:450 |
+| `onTextKey` | frontend/js/sketch-pad.js:1096 |
+| `onUp` | frontend/js/sketch-pad.js:774 |
+| `onWheel` | frontend/js/sketch-pad.js:691 |
+| `open` | frontend/js/sketch-pad.js:1479 |
+| `openPicture` | frontend/js/sketch-pad.js:1498 |
+| `paintInk` | frontend/js/sketch-pad.js:622 |
+| `penPressure` | frontend/js/sketch-pad.js:858 |
+| `pickColour` | frontend/js/sketch-pad.js:1033 |
+| `pinch` | frontend/js/sketch-pad.js:698 |
+| `placeText` | frontend/js/sketch-pad.js:1074 |
+| `placeTextInHand` | frontend/js/sketch-pad.js:1128 |
+| `plainKey` | frontend/js/sketch-pad.js:1332 |
+| `pngBlob` | frontend/js/sketch-pad.js:1410 |
+| `point` | frontend/js/sketch-pad.js:731 |
+| `polygonDown` | frontend/js/sketch-pad.js:966 |
+| `polygonOp` | frontend/js/sketch-pad.js:985 |
+| `polygonPoint` | frontend/js/sketch-pad.js:980 |
+| `popPolygonPoint` | frontend/js/sketch-pad.js:1353 |
+| `putDown` | frontend/js/sketch-pad.js:1204 |
+| `queueStatus` | frontend/js/sketch-pad.js:1372 |
+| `redo` | frontend/js/sketch-pad.js:1224 |
+| `refreshRove` | frontend/js/sketch-pad.js:441 |
+| `render` | frontend/js/sketch-pad.js:603 |
+| `requestClose` | frontend/js/sketch-pad.js:1541 |
+| `reset` | frontend/js/sketch-pad.js:1515 |
+| `restorePrefs` | frontend/js/sketch-pad.js:1467 |
+| `roveItems` | frontend/js/sketch-pad.js:427 |
+| `roveKey` | frontend/js/sketch-pad.js:457 |
+| `rubLive` | frontend/js/sketch-pad.js:913 |
+| `saveNote` | frontend/js/sketch-pad.js:1441 |
+| `say` | frontend/js/sketch-pad.js:1383 |
+| `setDirty` | frontend/js/sketch-pad.js:1394 |
+| `setImage` | frontend/js/sketch-pad.js:572 |
+| `setMode` | frontend/js/sketch-pad.js:528 |
+| `setSize` | frontend/js/sketch-pad.js:517 |
+| `setStop` | frontend/js/sketch-pad.js:432 |
+| `setTool` | frontend/js/sketch-pad.js:484 |
+| `settled` | frontend/js/sketch-pad.js:1187 |
+| `shapeOp` | frontend/js/sketch-pad.js:936 |
+| `showBox` | frontend/js/sketch-pad.js:1367 |
+| `showHistory` | frontend/js/sketch-pad.js:1226 |
+| `showPos` | frontend/js/sketch-pad.js:1362 |
+| `sizeOf` | frontend/js/sketch-pad.js:953 |
+| `sketch` | frontend/js/sketch-pad.js:1415 |
+| `spBlob` | frontend/js/sketch-pad.js:557 |
+| `startErase` | frontend/js/sketch-pad.js:908 |
+| `startOn` | frontend/js/sketch-pad.js:1505 |
+| `startShape` | frontend/js/sketch-pad.js:943 |
+| `startStroke` | frontend/js/sketch-pad.js:862 |
+| `startText` | frontend/js/sketch-pad.js:1052 |
+| `step` | frontend/js/sketch-pad.js:1211 |
+| `stepZoom` | frontend/js/sketch-pad.js:685 |
+| `textPx` | frontend/js/sketch-pad.js:1046 |
+| `tidyHeld` | frontend/js/sketch-pad.js:891 |
+| `tintRing` | frontend/js/sketch-pad.js:823 |
+| `toggleFit` | frontend/js/sketch-pad.js:678 |
+| `touch` | frontend/js/sketch-pad.js:715 |
+| `trimUndo` | frontend/js/sketch-pad.js:1194 |
+| `typingIn` | frontend/js/sketch-pad.js:1277 |
+| `undo` | frontend/js/sketch-pad.js:1223 |
+| `untouch` | frontend/js/sketch-pad.js:722 |
+| `wireHelp` | frontend/js/sketch-pad.js:469 |
+| `withPicture` | frontend/js/sketch-pad.js:562 |
+| `wordButton` | frontend/js/sketch-pad.js:166 |
+
+### frontend/js/sketch-page.js (15)
+
+| Name | File:line |
+|---|---|
+| `buildButton` | frontend/js/sketch-page.js:109 |
+| `buildPanel` | frontend/js/sketch-page.js:83 |
+| `choice` | frontend/js/sketch-page.js:81 |
+| `choose` | frontend/js/sketch-page.js:114 |
+| `fresh` | frontend/js/sketch-page.js:163 |
+| `live` | frontend/js/sketch-page.js:122 |
+| `paint` | frontend/js/sketch-page.js:66 |
+| `parts` | frontend/js/sketch-page.js:9 |
+| `picked` | frontend/js/sketch-page.js:136 |
+| `resized` | frontend/js/sketch-page.js:29 |
+| `ruled` | frontend/js/sketch-page.js:50 |
+| `settle` | frontend/js/sketch-page.js:128 |
+| `show` | frontend/js/sketch-page.js:143 |
+| `sizeFor` | frontend/js/sketch-page.js:23 |
+| `sizeOf` | frontend/js/sketch-page.js:20 |
+
+### frontend/js/sketch-select.js (26)
+
+| Name | File:line |
+|---|---|
+| `all` | frontend/js/sketch-select.js:192 |
+| `copy` | frontend/js/sketch-select.js:224 |
+| `down` | frontend/js/sketch-select.js:111 |
+| `draw` | frontend/js/sketch-select.js:61 |
+| `drop` | frontend/js/sketch-select.js:168 |
+| `float` | frontend/js/sketch-select.js:205 |
+| `frame` | frontend/js/sketch-select.js:74 |
+| `hold` | frontend/js/sketch-select.js:45 |
+| `image` | frontend/js/sketch-select.js:52 |
+| `inBox` | frontend/js/sketch-select.js:39 |
+| `land` | frontend/js/sketch-select.js:175 |
+| `marquee` | frontend/js/sketch-select.js:146 |
+| `move` | frontend/js/sketch-select.js:131 |
+| `moved` | frontend/js/sketch-select.js:41 |
+| `nudge` | frontend/js/sketch-select.js:199 |
+| `parts` | frontend/js/sketch-select.js:12 |
+| `paste` | frontend/js/sketch-select.js:235 |
+| `picture` | frontend/js/sketch-select.js:214 |
+| `pulled` | frontend/js/sketch-select.js:18 |
+| `remove` | frontend/js/sketch-select.js:184 |
+| `resize` | frontend/js/sketch-select.js:139 |
+| `same` | frontend/js/sketch-select.js:40 |
+| `sweep` | frontend/js/sketch-select.js:148 |
+| `take` | frontend/js/sketch-select.js:155 |
+| `under` | frontend/js/sketch-select.js:97 |
+| `without` | frontend/js/sketch-select.js:107 |
 
 ### frontend/js/skill-editor.js (7)
 
@@ -16779,7 +16863,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `zoom-slider` | frontend/surfaces/settings.html:2272 |
 | `zoom-value` | frontend/surfaces/settings.html:2276 |
 
-## CSS sections (559)
+## CSS sections (560)
 
 Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 
@@ -17069,6 +17153,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | finding a setting (§36B) | frontend/css/06-timeline-dialogs.css:1505 |
 | finding your way about inside Settings (INBOX 444) | frontend/css/01-forms-settings.css:5895 |
 | first-run onboarding tour | frontend/css/04-chat-dock-appearance.css:2445 |
+| foot | frontend/css/sketch-pad.css:745 |
 | forms | frontend/css/01-forms-settings.css:231 |
 | glass reaches the floating chrome that sat outside it | frontend/css/02-chat-graph.css:5439 |
 | glass restraint (UI_MODERNISATION_PLAN.md, Phase 3) | frontend/css/07-whiteboard-misc.css:7412 |
@@ -17077,7 +17162,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | graph: physics sliders + node popup | frontend/css/04-chat-dock-appearance.css:1574 |
 | heading hierarchy (§35L) | frontend/css/01-forms-settings.css:1 |
 | held space pans, from any tool | frontend/css/board-lazy.css:382 |
-| help | frontend/css/sketch-pad.css:615 |
+| help | frontend/css/sketch-pad.css:816 |
 | help guide accordion | frontend/css/04-chat-dock-appearance.css:2493 |
 | help mini AI chat (item 40's second half) | frontend/css/04-chat-dock-appearance.css:2515 |
 | icon-only buttons are square, everywhere | frontend/css/07-whiteboard-misc.css:2974 |
@@ -17130,7 +17215,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:4820 |
 | moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:4888 |
 | moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:4896 |
-| narrow windows | frontend/css/sketch-pad.css:670 |
+| narrow windows | frontend/css/sketch-pad.css:871 |
 | note card density (§36B) | frontend/css/06-timeline-dialogs.css:1726 |
 | note history | frontend/css/05-sidebars-themes.css:1874 |
 | notes page polish | frontend/css/03-dashboard-widgets.css:2077 |
@@ -17174,7 +17259,6 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | space dialogs | frontend/css/07-whiteboard-misc.css:2041 |
 | space switcher (top bar) | frontend/css/07-whiteboard-misc.css:1836 |
 | spacious density (third option alongside comfortable/compact) | frontend/css/04-chat-dock-appearance.css:2015 |
-| status and foot | frontend/css/sketch-pad.css:520 |
 | sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19751 |
 | tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:2724 |
 | text inputs (§36B) | frontend/css/01-forms-settings.css:232 |
@@ -17213,7 +17297,6 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the assistant's three verbs (INBOX 192) | frontend/css/library-lazy.css:8796 |
 | the attachment card (INBOX 440 (2), DESIGN.md "A file attached to a | frontend/css/05-sidebars-themes.css:491 |
 | the bar's three zones | frontend/css/00-tokens-shell.css:2430 |
-| the bar: colours, size and style, the sheet | frontend/css/sketch-pad.css:115 |
 | the block bar (INBOX 421 b) | frontend/css/09-editor.css:1198 |
 | the board panel, sorted into the questions it answers | frontend/css/07-whiteboard-misc.css:4904 |
 | the board picker's face on a phone (polish5-1031) | frontend/css/library-lazy.css:18165 |
@@ -17238,7 +17321,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the dashboard's quick actions stop wrapping | frontend/css/07-whiteboard-misc.css:10033 |
 | the dashboard's three densities | frontend/css/07-whiteboard-misc.css:11308 |
 | the desk's own rows (WORLD_CLASS_PLAN D16) | frontend/css/04-chat-dock-appearance.css:3735 |
-| the dialog | frontend/css/sketch-pad.css:9 |
+| the dialog | frontend/css/sketch-pad.css:14 |
 | the dock (UI_MODERNISATION_PLAN.md Phase 8) | frontend/css/07-whiteboard-misc.css:8051 |
 | the dock above the editor | frontend/css/04-chat-dock-appearance.css:4237 |
 | the dock row below 1100 | frontend/css/07-whiteboard-misc.css:9100 |
@@ -17282,7 +17365,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the one popover shell (UI_MODERNISATION_PLAN.md, Phase 2) | frontend/css/07-whiteboard-misc.css:7373 |
 | the orphan-row pattern, everywhere else it appears (§36B) | frontend/css/06-timeline-dialogs.css:1801 |
 | the overview strip | frontend/css/library-lazy.css:48 |
-| the pad | frontend/css/sketch-pad.css:42 |
+| the pad | frontend/css/sketch-pad.css:49 |
+| the pad's own panels | frontend/css/sketch-pad.css:425 |
 | the page scrollers scroll on the compositor | frontend/css/07-whiteboard-misc.css:10868 |
 | the page shell (§35L) | frontend/css/00-tokens-shell.css:2821 |
 | the palette on a touch screen (INBOX 464) | frontend/css/05-sidebars-themes.css:1229 |
@@ -17308,6 +17392,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the status bar's Other devices icon and panel (INBOX 896) | frontend/css/lan-lazy.css:77 |
 | the status line and the recent searches | frontend/css/03-dashboard-widgets.css:1094 |
 | the step group (Perplexity's "Finished N steps") | frontend/css/02-chat-graph.css:4328 |
+| the strip | frontend/css/sketch-pad.css:160 |
 | the strip's three doors (MINDMAP_PLAN.md §13b) | frontend/css/board-lazy.css:750 |
 | the strips that appear only when they apply | frontend/css/00-tokens-shell.css:1978 |
 | the structural blocks (INBOX 421 b) | frontend/css/05-sidebars-themes.css:1523 |
@@ -17327,7 +17412,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the whiteboard's tools become a bottom strip | frontend/css/07-whiteboard-misc.css:9993 |
 | the writing room | frontend/css/04-chat-dock-appearance.css:3531 |
 | tools & features browser | frontend/css/03-dashboard-widgets.css:1791 |
-| tools and page | frontend/css/sketch-pad.css:413 |
+| tools and page | frontend/css/sketch-pad.css:634 |
 | top bar polish | frontend/css/05-sidebars-themes.css:4320 |
 | transcluded notes (![[note]]) | frontend/css/05-sidebars-themes.css:1686 |
 | two-up cards in tablet portrait | frontend/css/07-whiteboard-misc.css:9443 |
@@ -17430,7 +17515,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/settings-controls-lazy.css | 949 |
 | frontend/css/settings-data-lazy.css | 70 |
 | frontend/css/sidebar-folds-lazy.css | 96 |
-| frontend/css/sketch-pad.css | 793 |
+| frontend/css/sketch-pad.css | 984 |
 | frontend/css/slash-args-lazy.css | 20 |
 | frontend/css/status-hide.css | 24 |
 | frontend/css/tidy-lazy.css | 334 |
@@ -40150,7 +40235,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32620)
+## Tests (32635)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44267,11 +44352,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_size_ramp_488.py | 2 |
 | tests/test_skeleton_memory_k1.py | 4 |
 | tests/test_sketch_brush_freehand_l107.py | 4 |
-| tests/test_sketch_ink_1222.py | 13 |
+| tests/test_sketch_ink_1222.py | 15 |
 | tests/test_sketch_margin_a11y_343.py | 2 |
 | tests/test_sketch_media.py | 15 |
 | tests/test_sketch_pad.py | 18 |
 | tests/test_sketch_recent_remove.py | 6 |
+| tests/test_sketch_redesign_1222.py | 13 |
 | tests/test_sketch_ring_colour.py | 5 |
 | tests/test_sketch_swatch_1447.py | 5 |
 | tests/test_skill_card_gate_l294.py | 5 |

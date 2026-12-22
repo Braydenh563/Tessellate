@@ -4,6 +4,9 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Quick sketch: your own colours are a group of their own, "Yours": eight places the size of the palette's, newest first, kept between sketches. The remove mark sits on the corner on hover and focus (Delete and the context menu do it too), leaves the place empty so nothing moves, and has an Undo. One Add opens the one picker: an area, a hue slider, a hex box and the dropper.
+- Quick sketch: redesigned round the page, which has 76.9% of the dialog at 1940 by 1180 (55.8 before), 63.0 at 1440 (57.6), 60.7 at 1024 (50.9) and 61.6 on a phone (22.7). One strip (Ink and Fill named, colours, size, style), one even tool column, one foot row; on a phone the tools, colours and actions sit under the page. No control under 32px, 44 on touch.
+- Quick sketch: page sizes (landscape, portrait, square, wide), patterns (dots, grid, lines) and papers, see-through included; a picture pasted, dropped or put on the page (M); Select takes hold of a mark or a box of them to move, resize, copy, cut and paste; a stroke held still becomes the line, box or ring it was; two fingers zoom.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.
