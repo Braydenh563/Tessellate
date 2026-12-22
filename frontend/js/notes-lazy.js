@@ -252,7 +252,10 @@ function noMatchHint(box) {
   const parsed = noteSearch ? parseNoteQuery(noteSearch) : null;
   //: Private notes are not searched by their words, so a words filter that finds nothing says how many were left out (L-general-473).
   const hidden = parsed && (parsed.words.length || parsed.phrases.length) ? allEntries.filter((e) => e.is_private).length : 0;
-  line.textContent = bad
+  const odd = parsed?.words.find((w) => /^[a-z][a-z-]{1,24}:[a-z0-9"]/.test(w) && !/^(https?|mailto|ftp|file|www|tel|sms|re|fwd):/.test(w));
+  line.textContent = odd
+    ? `No filter reads ${odd}. Try tag:, cat:, title:, on:, before:, after:, has:, kind: or is:.`
+    : bad
     ? `No filter named is:${bad}. Try is:favourite, is:private, is:linked, is:draft, is:untagged, is:untitled or is:review.`
     : parsed?.engine.length && noteEngine.notice ? noteEngine.notice
     : hidden ? `${line.dataset.was} Private notes are not searched (${hidden}). Try is:private.` : line.dataset.was;

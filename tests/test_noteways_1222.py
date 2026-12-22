@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from tests._app_js import app_js_text, script_file_text
+from tests._app_js import script_file_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -113,3 +113,19 @@ def test_import_a_document_takes_many_and_names_the_others():
     for app in ("OneNote", "Google Keep", "Bear"):
         assert app in html, app
     assert "for (const file of files)" in script_file_text("settings-data.js")
+
+
+def test_an_unknown_filter_word_says_so_and_the_day_words_are_read():
+    """L-general-4640."""
+    from datetime import date
+
+    from tessellate.search.query import understand
+
+    day = date(2026, 3, 10)
+    for word in ("created", "date", "on"):
+        asked = understand(f"{word}:today", day)
+        assert (asked.since, asked.until, asked.notices) == (day, day, []), word
+    #: A value the date reader takes as a time phrase no longer hides the notice.
+    assert understand("colour:today", day).notices
+    assert "created|date|on" in script_file_text("notes-list.js")
+    assert "No filter reads" in script_file_text("notes-lazy.js")

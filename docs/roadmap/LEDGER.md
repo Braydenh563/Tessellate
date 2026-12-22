@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 314 | 1 | 7 | 17 | 315 |
-| all | 0 | 500 | 8 | 10 | 66 | 508 |
+| general | 0 | 313 | 1 | 7 | 17 | 314 |
+| all | 0 | 499 | 8 | 10 | 66 | 507 |
 
 ## Dispatch
 
@@ -330,7 +330,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4637** `general` open, M: A property can be put on a note but never used to find, sort or list notes. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:96 (steps, numbers, cause, fix)
 - [ ] **L-general-4638** `general` open, S: Two things cannot be looked at together: no document beside a note, no two documents. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:97 (steps, numbers, cause, fix)
 - [ ] **L-general-4639** `general` open, S: Ctrl+P opens Find anything, also inside a document, so the key everyone prints with does not print. From audit2-a-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:98 (steps, numbers, cause, fix)
-- [ ] **L-general-4640** `general` open, S: A filter word the app does not know is quietly matched as something else. From audit2-a-gap1-1222. Evidence: low, unexpected; scratchpad/audit2-1222/a-gap1.md:99 (steps, numbers, cause, fix)
 - [ ] **L-general-4641** `general` open, S: Ctrl+K does not know everyday words for things it has. From audit2-a-gap1-1222. Evidence: low, copy; scratchpad/audit2-1222/a-gap1.md:100 (steps, numbers, cause, fix)
 - [ ] **L-general-4642** `general` open, S: Pasting a list into a to-do makes one to-do. From audit2-a-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:101 (steps, numbers, cause, fix)
 - [ ] **L-general-4643** `general` open, S: "New code file" opens with an empty language list the first time. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:108 (steps, numbers, cause, fix)

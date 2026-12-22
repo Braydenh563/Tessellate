@@ -312,7 +312,8 @@ _NOT_OPERATORS = frozenset({"http", "https", "mailto", "ftp", "file", "www", "te
 _UNKNOWN_OPERATOR = lazy_compile(r'(?<!\S)([A-Za-z][A-Za-z-]{1,24}):(?=[A-Za-z0-9"])\S*')
 
 #: `before:` and `after:` are dates rather than filters: see `Understood.filters`.
-_DATE_OPERATORS = ("before", "after", "since", "until")
+_ON = ("on", "created", "date")  #: Made on that day or span (L-general-4640).
+_DATE_OPERATORS = ("before", "after", "since", "until", *_ON)
 #: Whether `before:` counts its own day (Q25: Settings, General, Search; off by
 #: default). Kept here, set from Settings and at start (`configure_before`),
 #: because `understand` is called from a dozen places with no config in hand.
@@ -480,12 +481,11 @@ def _parse_operators(
                 return match.group(0)
             first, last = named
             if name in ("before", "until"):
-                # Exclusive, the way every search box that has these treats
-                # them: "before 2026-01-01" does not mean "including new
-                # year's day", and `before:tuesday` leaves Tuesday out (Q25,
-                # as mail search does). `until:` is the inclusive spelling,
-                # and Settings can make `before:` count its day too.
+                # Exclusive, as mail search is (Q25): `before:tuesday` leaves
+                # Tuesday out. `until:` is the inclusive spelling.
                 until = last if name == "until" or _BEFORE["includes_day"] else first - timedelta(days=1)
+            elif name in _ON:
+                since, until = first, last
             else:
                 since = last + timedelta(days=1) if name == "after" else first
             return " "
@@ -529,7 +529,7 @@ def operator_notices(remainder: str, filters: dict[str, list[str]]) -> list[str]
     for match in _UNKNOWN_OPERATOR.finditer(remainder):
         name = match.group(1).lower()
         if name not in _NOT_OPERATORS:
-            notices.append(f"No filter called {name}:, so it was searched as words. Filters: tag, kind, in, cat, is, has, title, before, after.")
+            notices.append(f"No filter called {name}:, so it was searched as words. Filters: tag, kind, in, cat, is, has, title, before, after, on.")
     return notices
 
 
@@ -625,7 +625,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
         phrases=phrases,
         excluded=excluded, any_word=any_word,
         without=without,
-        notices=operator_notices(remainder, filters),
+        notices=operator_notices(kept, filters),
         categories=categories,
         without_categories=without_categories,
         tag_count=tag_count,

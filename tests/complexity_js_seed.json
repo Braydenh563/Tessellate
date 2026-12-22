@@ -197,7 +197,7 @@
  "notes-list-view.js::renderEntries#0": 40,
  "notes-list.js::appendInlineRun#0": 58,
  "notes-list.js::attachmentCard#0": 38,
- "notes-list.js::matchesSearch#0": 60,
+ "notes-list.js::matchesSearch#0": 55,
  "notes-wire.js::<arrow>#3": 38,
  "ocr-engine.js::ocrEnginePaint#0": 33,
  "palette.js::cmdPaletteAsk#0": 38,

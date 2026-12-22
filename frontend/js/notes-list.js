@@ -367,6 +367,7 @@ function parseNoteQuery(raw) {
     titles: [],
     before: null,
     after: null,
+    on: null,
     structural: [],
     engine: [],
   };
@@ -414,6 +415,8 @@ function parseNoteQuery(raw) {
       const [key, word] = lower.split(":");
       query[key] = parseNoteQuery.day(word)[key === "before" ? "first" : "last"];
     }
+    //: `on:`, `created:` and `date:` are the day or span itself (L-general-4640).
+    else if (/^(created|date|on):\S+$/.test(lower) && parseNoteQuery.day(lower.split(":")[1])) query.on = parseNoteQuery.day(lower.split(":")[1]);
     else if (lower.startsWith("is:")) query.flags.push(lower.slice(3));
     else if (tagCountMatch) {
       query.tagCount = { op: tagCountMatch[1] || "=", n: Number(tagCountMatch[2]) };
@@ -461,9 +464,20 @@ function noteQueryIsEmpty(query) {
     !query.titles.length &&
     !query.before &&
     !query.after &&
+    !query.on &&
     !query.structural.length &&
     !query.engine.length
   );
+}
+
+//: Days compared as YYYY-MM-DD in local time, the date the card shows.
+function matchesDay(query, createdAt) {
+  const made = createdAt ? new Date(createdAt) : null;
+  if (!made || Number.isNaN(made.getTime())) return false;
+  const day = `${made.getFullYear()}-${String(made.getMonth() + 1).padStart(2, "0")}-${String(made.getDate()).padStart(2, "0")}`;
+  if (query.before && !(day < query.before)) return false;
+  if (query.after && !(day > query.after)) return false;
+  return !query.on || (day >= query.on.first && day <= query.on.last);
 }
 
 function matchesTagCount(tagCount, n) {
@@ -521,14 +535,7 @@ function matchesSearch(entry) {
     const title = foldText(noteSortName(entry));
     if (!query.titles.every((t) => title.includes(t))) return false;
   }
-  //: Days compared as YYYY-MM-DD in local time, the date the card shows.
-  if (query.before || query.after) {
-    const made = entry.created_at ? new Date(entry.created_at) : null;
-    if (!made || Number.isNaN(made.getTime())) return false;
-    const day = `${made.getFullYear()}-${String(made.getMonth() + 1).padStart(2, "0")}-${String(made.getDate()).padStart(2, "0")}`;
-    if (query.before && !(day < query.before)) return false;
-    if (query.after && !(day > query.after)) return false;
-  }
+  if ((query.before || query.after || query.on) && !matchesDay(query, entry.created_at)) return false;
   if (query.categories.length && !query.categories.some((c) => category.includes(c))) {
     return false;
   }
