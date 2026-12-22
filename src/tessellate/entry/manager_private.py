@@ -32,7 +32,6 @@ from tessellate.core import events, vault
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
 from tessellate.entry import private_board, private_files, private_log, private_tags
-from tessellate.entry import private_once  # noqa: F401  # registers its after-grant pass
 
 
 def _encrypt_history(session: Session, entry: Entry, key: bytes) -> None:

@@ -39,6 +39,7 @@ from tessellate.core.database import (
 )
 from tessellate.core import database
 from tessellate.entry import people_names as said
+from tessellate.entry import private_space
 from tessellate.repo import Conflict, Invalid, NotFound, other_names
 from tessellate.repo.other_names import LOCKED
 
@@ -122,8 +123,6 @@ def _clean_name(name: object) -> str:
 
 
 def _space_private(session: Session, workspace_id: str | None) -> bool:
-    from tessellate.entry import private_space
-
     return private_space.is_private_space(session, workspace_id or session.info.get("workspace_id") or "default")
 
 
@@ -167,6 +166,9 @@ def relink_own_entity(session: Session, contact: Contact) -> None:
     if contact.entity_id is None and contact.made_entity_id is not None:
         contact.made_entity_id = None
         _link_entity(session, contact, None)
+
+
+private_space.RELINK_CONTACT = relink_own_entity
 
 
 def for_entity_ids(session: Session, entity_ids: list[int]) -> dict[int, int]:
@@ -450,7 +452,6 @@ def set_private(session: Session, contact: Contact, private: bool) -> Contact:
     if not _vault_open():
         raise Conflict(LOCKED)
     if not private and _space_private(session, contact.workspace_id):
-        from tessellate.entry import private_space
 
         raise Conflict(private_space.MOVE_OUT_TO_SHARE)
     if bool(contact.is_private) == bool(private):

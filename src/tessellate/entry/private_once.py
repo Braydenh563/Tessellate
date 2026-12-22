@@ -24,7 +24,6 @@ def run(session) -> None:  # noqa: ANN001
     import importlib
 
     from tessellate.core import database
-    from tessellate.entry import private_space
     from tessellate.entry.manager import log_action
 
     if vault.key() is None:
@@ -41,7 +40,7 @@ def run(session) -> None:  # noqa: ANN001
             reindex(session, entry.id, True)
         _seal_left_readable(session)
         for contact in session.scalars(select(database.Contact).where(database.Contact.entity_id.is_not(None))).all():
-            if not (contact.is_private or private_space.is_private_space(session, contact.workspace_id)):
+            if not (contact.is_private or contact.workspace_id in database._private_space_ids(session)):  # noqa: SLF001
                 continue
             entity = session.get(database.Entity, contact.entity_id)
             if entity is None or entity.model != "local" or entity.name != contact.name:
