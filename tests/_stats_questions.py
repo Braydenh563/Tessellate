@@ -256,6 +256,10 @@ ASKED = [
     _q("am I more of a morning or evening person", None, "In the morning", first="In the morning", after=("how many people did I mention",)),
     _q("tell me about June", _c(*JUNE), after=("how many people did I mention",)),
     _q("what did I write most recently", None, "Page 41"),
+    _q("how many notes have a tag", _c(keep=lambda n: n.tags)),
+    _q("how many tagged notes did I write in June", _c(*JUNE, keep=lambda n: n.tags)),
+    _q("how many notes are unlinked", len(nb.NOTES) - len({i for a, b, _ in nb.LINKS for i in (a, b)})),
+    _q("how many days since 1 October", refuse=True),
     _q("top words", refuse=True),
     _q("which words do I use most", refuse=True),
 ]

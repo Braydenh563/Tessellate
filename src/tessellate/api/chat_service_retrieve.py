@@ -126,10 +126,10 @@ def _counted(session: Session, question: str):
     """**A count, read as the Statistics page's ask box reads it** (`ai/stats_say.reply`), so the two give one number
     (owner, 2026-12-22). Only where the question asks for a number: one that asks to see things is still answered
     with the things."""
-    from tessellate.ai import stats_say
+    from tessellate.ai import composer_lists, stats_say
 
     config = deps.get_config()
-    return stats_say.for_chat(question, session, user_now(config), week_first_day(config))
+    return stats_say.for_chat(question, session, user_now(config), week_first_day(config), by_name=bool(composer_lists.counted_things(question)))
 
 
 def _activity(session: Session, question: str):

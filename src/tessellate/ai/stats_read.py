@@ -151,7 +151,10 @@ class _Reader:
         return self._made()
 
     def _of_the_world(self) -> bool:
-        """"When is the budget meeting", "is the trip in June": about what the notes say, not how many there are."""
+        """"When is the budget meeting", "is the trip in June": about what the notes say, not how many there are. "How
+        many days since 1 October" is the calendar's."""
+        if self.said.get("since") and self.periods and not (self.writing or "things" in self.said or self.narrow):
+            return True
         return bool(w.OF_THE_WORLD.match(self.text)) and not self.said.get("op") and "things" not in self.said and not self.writing and not w.COMPARE.search(self.text)
 
     def _opening(self) -> None:
@@ -703,7 +706,7 @@ def _from_side(day: date, side: str, today: date) -> tuple[date, date]:
 
 def _base(key: str) -> str:
     head = key.split("_")[0]
-    return {"edited": "notes", "words": "words", "unlinked": "notes", "untagged": "notes", "linked": "notes"}.get(head, head)
+    return {"edited": "notes", "words": "words", "unlinked": "notes", "untagged": "notes", "tagged": "notes", "linked": "notes"}.get(head, head)
 
 
 def _unit(found: re.Match[str]) -> str:

@@ -11,7 +11,7 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_lists, stats_book, stats_group, stats_period, stats_read, stats_words
+from tessellate.ai import stats_book, stats_group, stats_period, stats_read, stats_words
 from tessellate.ai.activity_new import runs
 from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS
 from tessellate.ai.stat_answer import StatAnswer
@@ -57,7 +57,8 @@ def _one(kind: str, text: str, key: str, period: Period | None, narrow: Narrow, 
 
 def _none(ask: Ask, desk: Desk, key: str = "") -> Counted:
     """The sentence of a nought, for a question that had nothing to work on: "You wrote no notes in May 2024."."""
-    of = (key or ask.things[0], ask.period, ask.narrows[0])
+    drawn = stats_read.NAMES.get(ask.by) if ask.things == ("notes",) and desk.count("notes", ask.period, ask.narrows[0]) else None
+    of = (key or drawn or ask.things[0], ask.period, ask.narrows[0])
     return _one(ask.op, sentence(desk, *of, 0) + ".", *of, 0)
 
 
@@ -319,7 +320,7 @@ def _length_by(ask: Ask, desk: Desk) -> Counted:
 
 #: A share of a thing that is itself part of another.
 _WHOLE = {
-    "unlinked": "notes", "linked": "notes", "untagged": "notes", "edited": "notes", "reminders_late": "reminders_done", "reminders_on_time": "reminders_done",
+    "unlinked": "notes", "linked": "notes", "untagged": "notes", "tagged": "notes", "edited": "notes", "reminders_late": "reminders_done", "reminders_on_time": "reminders_done",
     "reminders_done": "reminders", "reminders_overdue": "reminders_open", "reminders_open": "reminders", "goals_done": "goals", "goals_open": "goals",
     "promises_kept": "promises", "promises_open": "promises",
 }
@@ -353,7 +354,7 @@ def _kept_said(kept: str, narrow: Narrow) -> str:
 def _part_said(key: str, whole_key: str) -> str:
     if whole_key == "reminders_done":
         return f" were {_state_said(key).removeprefix('done ')}"
-    own = {"unlinked": "have no link", "untagged": "have no tag", "linked": "have a link", "edited": "were edited"}
+    own = {"unlinked": "have no link", "untagged": "have no tag", "tagged": "have a tag", "linked": "have a link", "edited": "were edited"}
     return f" {own.get(key) or f'are {_state_said(key)}'}"
 
 
@@ -583,19 +584,20 @@ def reply(asked: str, session: Session, now: datetime, first_day: int = 0, befor
 _ASKS_A_NUMBER = frozenset("compare average share streak end longest size".split())
 
 
-def _chat_says(ask: Ask, asked: str) -> bool:
+def _chat_says(ask: Ask, asked: str, by_name: bool) -> bool:
     """The counts Chat has a sentence of its own for, with the notes it is of under it: the notes that mention one word,
-    the recipes ("how many recipes have I saved" names a few of them), the run of days, and the whole notebook by category
-    or tag. The number is this one (`test_stats_chat_alike_1222`)."""
-    if ask.period or len(ask.narrows) > 1:
-        return False
+    the notes under one name (`by_name`: "how many recipes have I saved" names a few of them), the run of days, and the
+    whole notebook by category or tag. The number is this one (`test_stats_chat_alike_1222`)."""
+    if ask.op == "end" and ask.by == "tag" and re.search(r"\babout most\b", asked.lower()):
+        return True
     narrow = ask.narrows[0]
-    if ask.op == "longest":
-        return ask.things == ("notes",) and narrow == Narrow()
+    if ask.period or len(ask.narrows) > 1 or ask.op != "streak" and ask.things != ("notes",):
+        return False
     if ask.op == "count":
-        filed = narrow in (Narrow(category=narrow.category), Narrow(tag=narrow.tag)) and composer_lists.counted_things(asked)
-        return ask.things == ("notes",) and bool(narrow.word and narrow == Narrow(word=narrow.word) or filed)
-    return narrow == Narrow() and (ask.op == "streak" or ask.op in ("group", "end") and ask.things == ("notes",) and ask.by in ("category", "tag") and not ask.least)
+        return narrow == Narrow(word=narrow.word) if narrow.word else by_name and narrow in (Narrow(category=narrow.category), Narrow(tag=narrow.tag))
+    if narrow != Narrow():
+        return False
+    return ask.op in ("longest", "streak") or ask.op in ("group", "end") and ask.by in ("category", "tag") and not ask.least
 
 
 def _called(ask: Ask, session: Session, now: datetime) -> bool:
@@ -604,17 +606,27 @@ def _called(ask: Ask, session: Session, now: datetime) -> bool:
     return ask.op == "count" and bool(word) and stats_book.book(session, clock.on_users_zone(now)).called(word, session)
 
 
-def for_chat(asked: str, session: Session, now: datetime, first_day: int = 0) -> Counted | None:
+def _for_the_notes(ask: Ask, asked: str, said: Counted | None) -> bool:
+    """Asked of what the notes say: "what do I know about garden and work" and "compare November and October" are not
+    how many there are of each, and a name no reader has filed yet is still in the words, which Chat reads."""
+    low = asked.lower()
+    if ask.op == "compare" and not ask.plain:
+        found = stats_words.COMPARE.search(low)
+        #: "Compare my notes on Lisbon and Porto" is of the notes; which is there more of, or June against July, is a count.
+        counted = found and (found["more"] or found["fewer"] or len(ask.periods) > 1)
+        return not (counted and (stats_words.THING.search(low) or stats_words.WRITING.search(low)))
+    return ask.by in ("person", "place") and not (said and said.value)
+
+
+def for_chat(asked: str, session: Session, now: datetime, first_day: int = 0, by_name: bool = False) -> Counted | None:
     """The counted answer Chat gives, None where the question is not for a number: "what are my tags" is answered with
     the tags, "summarise my week" with the week's notes."""
     if not stats_read.asks_a_number(asked):
         return None
     ask, said = reply(asked, session, now, first_day)
-    if not isinstance(ask, Ask) or not (ask.plain or ask.since or ask.op in _ASKS_A_NUMBER) or _chat_says(ask, asked) and not _called(ask, session, now):
+    if not isinstance(ask, Ask) or not (ask.plain or ask.since or ask.op in _ASKS_A_NUMBER) or _chat_says(ask, asked, by_name) and not _called(ask, session, now):
         return None
-    if ask.op == "compare" and not ask.plain and not stats_words.COMPARE.search(asked.lower()):
-        return None  # "what do I know about garden and work" asks for the notes, not for one against the other
-    return said
+    return None if _for_the_notes(ask, asked, said) else said
 
 
 _A_NUMBER = re.compile(r"(?<![\w.,])\d[\d,]*(?![\w])")

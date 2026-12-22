@@ -157,6 +157,7 @@ _ASKED = {
     "edited": ("how many notes", "did I edit", "have I edited"), "words_added": ("how many words", "did I add to older notes", "did I add to older notes"),
     "links": ("how many links", "did I make", "do I have"), "linked": ("how many linked notes", "did I write", "do I have"),
     "unlinked": ("how many notes with no link", "did I write", "do I have"), "untagged": ("how many notes with no tag", "did I write", "do I have"),
+    "tagged": ("how many notes with a tag", "did I write", "do I have"),
     "tags": ("how many tags", "did I use", "do I use"), "categories": ("how many categories", "did I use", "do I use"),
     "people": ("how many people", "did I mention", "did I mention"), "places": ("how many places", "did I mention", "did I mention"),
     "tasks_open": ("how many open tasks", "did I write", "do I have"), "tasks_done": ("how many ticked tasks", "did I write", "do I have"),

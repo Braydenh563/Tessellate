@@ -30,6 +30,8 @@ LONG = (
     (lazy_compile(r"^about how (many|much)\b"), r"how \1"),
     (lazy_compile(r"%"), " percent "),
     (lazy_compile(r"\bwhat did i (write|make|add|edit|change|draw) (?:last|most recently)\b(?! \w)"), r"when did i last \1"),
+    #: "Notes that have a tag" is of no tag's name, so it is one phrase before a name is looked for after "tag".
+    (lazy_compile(r"\btagged notes?\b|\bnotes? (?:do i have )?(?:(?:that|which) )?(?:have|has|with|are|is) (?:a |any |some )?(?:tags?|tagged)(?=[?.!]*$| (?:in|on|this|last|today|yesterday|since|from|during|before|after|over|by|per|at all|do i|did i|have i)\b)"), "notes wearing tags"),
     #: "Finished late this month" is not the end of this month.
     (lazy_compile(r"\b(finish(?:ed)?|done|completed?) late\b"), r"\1 tardy"),
     (lazy_compile(r"\bam i (?:more of )?an? (morning|night|evening|weekend|weekday)(?: person)? or (?:an? )?(morning|night|evening|weekend|weekday)(?: person)?\b"), r"do i write more in the \1 or in the \2"),
@@ -39,10 +41,12 @@ DAY_PARTS = {part: tuple(range(first // 60, last // 60 + 1)) for part, (first, l
 
 #: The things, each by the ways it is named; the first that matches at a place wins, so the longer ones lead.
 _NO = r"(?:(?:that |which )?(?:have|has|with|without|are|is|do not have|does not have)? ?(?:no|not|without|any)(?: any| a)? )"
+_ARE = r"notes? (?:(?:that|which) )?(?:are|is) "
 THINGS = (
-    ("unlinked", rf"notes? {_NO}(?:links?|linked)(?: to anything(?: else)?)?|(?:unlinked|orphan(?:ed)?|unconnected|isolated|loose) notes?|orphans?|unlinked"),
-    ("untagged", rf"notes? {_NO}(?:tags?|tagged)|untagged(?: notes?)?"),
-    ("linked", r"linked notes?|notes? with (?:a )?links?"),
+    ("unlinked", rf"notes? {_NO}(?:links?|linked)(?: to anything(?: else)?)?|(?:unlinked|orphan(?:ed)?|unconnected|isolated|loose) notes?|{_ARE}(?:unlinked|orphan(?:ed|s)?|unconnected|isolated)|orphans?|unlinked"),
+    ("untagged", rf"notes? {_NO}(?:tags?|tagged)|{_ARE}untagged|untagged(?: notes?)?"),
+    ("tagged", r"notes? wearing tags"),
+    ("linked", rf"linked notes?|(?:{_ARE}|notes? (?:(?:that|which) )?(?:with|have|has) )(?:been )?(?:(?:a|any|some) )?(?:links?|linked)\b(?: to (?:another|others?)(?: notes?)?)?"),
     ("code", r"code files?|scripts?|source files?|programs?"),
     ("maps", r"(?:mind ?)?maps?"),
     ("steps", r"goal steps?|steps? (?:of|in|on|towards?) (?:my |a )?goals?"),
@@ -135,7 +139,7 @@ END_OF = lazy_compile(rf"\s*(?:\d+ )?(?:{UNIT})\b")
 
 LONGEST = lazy_compile(r"\b(longest|shortest|biggest|most linked|best linked|most connected) (?=notes?\b|entry\b)")
 LAST = lazy_compile(
-    r"\b(?:(?P<since>how long (?:is it |has it been |ago )?(?:since |did )?|(?:how many )?days since )(?:i |my )?(?:have |did )?(?:last )?"
+    r"\b(?:(?P<since>how long (?:is it (?:since )?|has it been (?:since )?|ago (?:did )?|since )|(?:how many )?days since )(?:i |my )?(?:have |did )?(?:last )?"
     r"|when did i last |when (?:was|is) the (?:last|latest|most recent) time (?:that )?i |(?:the )?last time (?:that )?i )(?!(?:is|are|was|were)\b)"
 )
 #: "when did I start": the first note, asked with no verb of writing in it.
@@ -146,7 +150,11 @@ STREAK = lazy_compile(r"\b(?:writing )?streaks?\b|\bdays? (?:in a row|running|st
 AVERAGE = lazy_compile(r"\b(?:on average|average|avg|mean|typical(?:ly)?|how often|how frequently)\b")
 PER_NOTE = lazy_compile(r"\bwords? a note\b|\b(?:words? )?(?:per|each|every|in (?:each|a|an average|every)) note\b|\bnote length\b|\blength of (?:my |a |the )?notes?\b|\bhow long (?:are|is|were) (?:my |a |the )?notes?\b|\bnotes? length\b")
 SHARE = lazy_compile(r"\b(?:what |which )?(?:share|per ?cent(?:age)?|proportion|fraction|ratio)(?: of)?\b|\bhow much of\b")
-SUMMARY = lazy_compile(r"^what happened\b|\b(?:summar(?:y|ise|ize)(?: of| for)?|overview(?: of)?|recap(?: of)?|sum up|round ?up)\b|^tell me about (?=my (?:notebook|notes|writing)$|(?:(?:this|last) )?(?:week|month|year|today|yesterday|january|february|march|april|may|june|july|august|september|october|november|december|20\d\d)(?: 20\d\d)?$)|\bhow am i doing\b|\bhow (?:is|was|has) (?:my |the )?(?=day\b|week\b|month\b|year\b|it going\b)(?:it going)?|\bhow did (?=my (?:day|week|month|year) go\b)")
+SUMMARY = lazy_compile(
+    r"^what happened\b|\b(?:summar(?:y|ise|ize)(?: of| for)?|overview(?: of)?|recap(?: of)?|sum up|round ?up)\b|"
+    rf"^tell me about (?=my (?:notebook|notes|writing)$|(?:(?:this|last) )?(?:week|month|year|today|yesterday|{MONTH_ALT_LOWER}|20\d\d)(?: 20\d\d)?$)"
+    r"|\bhow am i doing\b|\bhow (?:is|was|has) (?:my |the )?(?=day\b|week\b|month\b|year\b|it going\b)(?:it going)?|\bhow did (?=my (?:day|week|month|year) go\b)"
+)
 #: All of it, where a summary with no days is of this month.
 WHOLE = lazy_compile(r"\bnotebook\b")
 MY_UNIT = lazy_compile(r"\b(?:my |the |a )?(day|week|month|year)(?: go(?:ing|ne)?| been| look(?:ing)?)?\b")

@@ -88,7 +88,7 @@ class Book:
         self._words: dict[str, tuple[frozenset[int], str, bool]] = {}
         self.facts: dict[int, NoteFacts] = {}
         self._notes(session)
-        for load in (_links, _names, _revisions, _reminders, _goals, _documents, _boards, _files, _chats):
+        for load in (_links, _names, _revisions, _reminders, _goals, _documents, _tasks, _boards, _files, _chats):
             load(self, session)
 
     def _notes(self, session: Session) -> None:
@@ -264,6 +264,22 @@ def _documents(book: Book, session: Session) -> None:
     book.put("code", code)
 
 
+def _tasks(book: Book, session: Session) -> None:
+    """A document's boxes and a goal's steps are tasks beside the notes' own, as in "show my open tasks" (`open_work`),
+    so the list Chat shows and this count are of the same things."""
+    lists: dict[str, list[Item]] = {"tasks_open": book.all("tasks_open"), "tasks_done": book.all("tasks_done")}
+    texts = select(Document.id, Document.content, Document.created_at).where(
+        Document.is_private.is_(False), Document.archived_at.is_(None), Document.file_type == "md", Document.content.contains("] ")
+    )
+    for ident, content, at in session.execute(texts.order_by(Document.created_at, Document.id)):
+        for mark, text in _boxes(content):
+            lists["tasks_open" if mark == " " else "tasks_done"].append(Item("document", ident, book.local(at), title=text))
+    steps = session.execute(select(GoalItem, Goal.done_at).join(Goal, Goal.id == GoalItem.goal_id).order_by(GoalItem.created_at, GoalItem.id))
+    for step, reached in steps:
+        if step.done_at or not reached:  # what was left of a goal once reached is not still to do
+            lists["tasks_done" if step.done_at else "tasks_open"].append(Item("step", step.id, book.local(step.created_at), title=step.text))
+
+
 _MAP = re.compile(r'"type":\s*"map"')
 
 
@@ -363,12 +379,13 @@ _THINGS = (
     Thing("linked", "linked note", "linked notes", "You wrote {n}{in}", "You have {n}{in}", "wrote a note that is linked now", noted=True),
     Thing("unlinked", "note with no link", "notes with no link", "You wrote {n}{in}", "You have {n}{in}", "wrote a note that has no link", noted=True),
     Thing("untagged", "note with no tag", "notes with no tag", "You wrote {n}{in}", "You have {n}{in}", "wrote a note that has no tag", **_NOTES),
+    Thing("tagged", "note with a tag", "notes with a tag", "You wrote {n}{in}", "You have {n}{in}", "wrote a note that has a tag", **_NOTES),
     Thing("tags", "tag", "tags", "You used {n}{in}", "You use {n}{in}", "used a tag", **_NOTES),
     Thing("categories", "category", "categories", "You wrote in {n}{in}", "Your notes{in} are in {n}", "wrote in a category", **_NOTES),
     Thing("people", "person", "people", "The notes you wrote{in}{when} name {n}", "Your notes{in} name {n}", "named a person", **_NOTES),
     Thing("places", "place", "places", "The notes you wrote{in}{when} name {n}", "Your notes{in} name {n}", "named a place", **_NOTES),
-    Thing("tasks_open", "open task", "open tasks", "The notes you wrote{in}{when} hold {n}", "Your notes{in} hold {n}", "wrote a task that is still open", noted=True),
-    Thing("tasks_done", "ticked task", "ticked tasks", "The notes you wrote{in}{when} hold {n}", "Your notes{in} hold {n}", "wrote a task that is ticked now", noted=True),
+    Thing("tasks_open", "open task", "open tasks", "You wrote {n}{in}", "You have {n}{in}", "wrote a task that is still open", noted=True),
+    Thing("tasks_done", "ticked task", "ticked tasks", "You wrote {n}{in}", "You have {n}{in}", "wrote a task that is ticked now", noted=True),
     Thing("reminders", "reminder", "reminders", "You made {n}{in}", "You have made {n}{in}", "made a reminder"),
     Thing("reminders_done", "reminder", "reminders", "You finished {n}{in}", "You have finished {n}{in}", "finished a reminder"),
     Thing("reminders_on_time", "reminder", "reminders", "You finished {n}{in} on time", "You have finished {n}{in} on time", "finished a reminder on time"),
@@ -413,12 +430,12 @@ def items(book: Book, session: Session, key: str, period: Period | None = None, 
     thing = THINGS[key]
     base = book.lazily(key, lambda: thing.load(book, session)) if thing.load else book.all(thing.through or key)
     found = [item for item in base if _in_period(item, period) and _kept(item, narrow, book, session)]
-    made = _untagged if key == "untagged" else _days if key == "days" else _drawn if key in DRAWN else _once if key in ONCE else None
+    made = _untagged if key in ("tagged", "untagged") else _days if key == "days" else _drawn if key in DRAWN else _once if key in ONCE else None
     return made(key, found, book) if made else found
 
 
-def _untagged(_key: str, found: list[Item], book: Book) -> list[Item]:
-    return [item for item in found if not book.facts[item.id].tags]
+def _untagged(key: str, found: list[Item], book: Book) -> list[Item]:
+    return [item for item in found if bool(book.facts[item.id].tags) == (key == "tagged")]
 
 
 def _days(_key: str, found: list[Item], book: Book) -> list[Item]:
