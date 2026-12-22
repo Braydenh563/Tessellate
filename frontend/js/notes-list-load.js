@@ -750,7 +750,7 @@ async function renderNotesRail() {
   //: Observing delivers the list's size at once (and again whenever the rail's width or a sidebar drag moves it).
   renderNotesRail.ro?.observe($("entry-list"));
   const subject = $("notes-rail-subject");
-  subject.textContent = entry.is_private ? "Private note" : entry.title || notePreviewText(entry.content);
+  subject.textContent = entry.is_private ? "Private note" : entry.title || noteNamePlain(entry.content);
   subject.title = subject.textContent;
   mark(entry);
   const body = $("notes-rail-body");

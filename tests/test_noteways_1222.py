@@ -35,7 +35,8 @@ def test_the_library_keeps_any_file_and_only_ever_downloads_it(client, name):
     assert served.headers["content-type"] == "application/octet-stream"
     assert served.headers["content-disposition"].startswith("attachment")
     assert "sandbox" in served.headers["content-security-policy"]
-    assert got.json()["id"] in [i["id"] for i in client.get("/library").json()["items"] if i["kind"] == "file"]
+    held = client.get("/library").json()["items"]
+    assert got.json()["id"] in [i["id"] for i in held if i["kind"] == "file"]
 
 
 def test_a_note_still_takes_only_pictures_pdfs_and_video_this_way(client):
@@ -106,7 +107,7 @@ def test_all_means_all_recordings_and_bookmarks_with_no_search(client):
 
 def test_an_embed_by_name_shows_the_file_on_the_note():
     """L-general-4630: `![[cell.png]]` is the note's own file, never a note to create."""
-    assert "renderNoteInline.files" in script_file_text("notes-list.js")
+    assert "renderNoteInline.files" in script_file_text("notes-list-late.js")
     assert "renderNoteInline.files = entry.attachments" in script_file_text("entry-card.js")
 
 

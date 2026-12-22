@@ -261,7 +261,7 @@
       },
       build: (card, close) => {
         card.classList.add("bookmark-sheet");
-        const body = el("div", "bookmark-sheet-body");
+        const body = el("div", "bookmark-sheet-body stack");
         body.setAttribute("data-holds-notebook", "");
         const show = (changing) => {
           editing = changing ? { id: bookmark.id, dirty: false } : null;

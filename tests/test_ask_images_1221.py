@@ -11,7 +11,7 @@ import json
 import subprocess
 from pathlib import Path
 
-from tessellate.ai import composer_holding, composer_items
+from tessellate.ai import composer_holding, composer_items, study
 from tests._app_js import frontend_text
 from tests._clock import pin_clock
 from tests.test_chat_quiz_route_l283 import _chat
@@ -40,8 +40,11 @@ def test_a_chip_names_a_note_once_and_keeps_an_image_only_note_by_its_alt():
     links = links[: links.index("\n};\n") + 4]
     script = ("const previewBlocks = (s) => s, stripFrontmatter = (s) => s;\n" + links + body +
               "\nconsole.log(JSON.stringify([flattenNoteMarkdown('Gary :D\\n\\n![Gary :D](/media/a.png)'),"
-              "flattenNoteMarkdown('![A heron](/media/a.png)'), flattenNoteMarkdown('Girl\\n\\n![x.jpg](/media/a.png) and more')]));")
-    assert _node(script) == ["Gary :D", "A heron", "Girl and more"]
+              "flattenNoteMarkdown('![A heron](/media/a.png)'), flattenNoteMarkdown('Girl\\n\\n![x.jpg](/media/a.png) and more'),"
+              "flattenNoteMarkdown('Trip\\n\\n![[Plan.pdf]]'), flattenNoteMarkdown('![[Plan.pdf]]')]));")
+    #: A file shown in place is a picture's rule: "Trip !Plan.pdf" headed Connections (2026-12-22).
+    assert _node(script) == ["Gary :D", "A heron", "Girl and more", "Trip", "Plan.pdf"]
+    assert study.note_title("![[Plan.pdf]]") == "Plan.pdf"
 
 
 def test_a_composed_picture_item_is_titled_without_the_layout_suffix():

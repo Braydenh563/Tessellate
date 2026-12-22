@@ -410,10 +410,11 @@ function flattenNoteMarkdown(md) {
   //: its cells, each row's joined by " · ", and never its rule row: read before
   //: the lines are joined, "Item · Cost · --- · ---" was a card's preview (the owner, 2026-12-13).
   const words = previewBlocks(stripFrontmatter(md)).replace(/^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)/gm, "");
-  //: A picture says its alt only when the note has no words: a titled note read "Fern Fern" and "Fern x.jpg" (2026-12-21).
-  const unpictured = words.replace(/!\[[^\]]{0,300}\]\([^)]{0,500}\)?/g, "");
+  //: A picture or a file shown in place (`![[file]]`) says its name only when the note has no words: a titled note read "Fern Fern" and "Fern x.jpg" (2026-12-21).
+  const unpictured = words.replace(/!\[(?:\[[^\]]{0,300}\]\]|[^\]]{0,300}\]\([^)]{0,500}\)?)/g, "");
   return (/\S/.test(unpictured) ? unpictured : words)
     .replace(/!?\[([^\]|]{0,300})[^\]]{0,300}\]\([^)]{0,500}\)?/g, "$1")
+    .replace(/!(?=\[\[)/g, "")
     .replace(wikiLinks.shown, "$1")
     .replace(/\s+/g, " ")
     .trim();

@@ -124,7 +124,8 @@ def test_a_birthday_comes_over_and_goes_back(client):
     before_b = _page(client, b["id"])
     joined = _join(client, a["id"], b["id"]).json()
     assert joined["birthday"] == before_b["birthday"] != ""
-    assert client.post(f"/contacts/{a['id']}/part", json=joined["joined"]).status_code == 200
+    parted = client.post(f"/contacts/{a['id']}/part", json=joined["joined"])
+    assert parted.status_code == 200
     assert _page(client, a["id"])["birthday"] == ""
     assert _same(_page(client, b["id"]), before_b)
 
