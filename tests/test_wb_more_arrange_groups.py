@@ -50,6 +50,8 @@ def test_every_grouped_id_is_a_board_command() -> None:
 
 
 def test_the_sheet_folds_them_and_hides_empty_groups() -> None:
-    assert "foldArrange(menu);" in COMMANDS
-    assert "buildMenuGroupButton" in COMMANDS[COMMANDS.index("function foldArrange") :]
+    # The Arrange fold became the whole sheet's (`wbMoreFolder`, 2026-12-22): the submenus are among its sections.
+    assert "wbMoreFolder(menu)" in COMMANDS
+    folder = COMMANDS[COMMANDS.index("function wbMoreFolder") :]
+    assert "buildMenuGroupButton" in folder
     assert ".menu-group" in COMMANDS[COMMANDS.index("function wbSyncMoreMenu") :]

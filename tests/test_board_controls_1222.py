@@ -102,7 +102,7 @@ def test_the_format_panel_is_as_tall_as_what_it_holds():
     css = (CSS / "library-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index("\n.wb-format {") :]
     rule = rule[: rule.index("}")]
-    assert "max-height: calc(100% - 0.5rem - var(--wb-h-topbar) - var(--space-3) - var(--wb-fmt-foot));" in rule
+    assert "max-height: calc(100% - 0.5rem - var(--wb-h-topbar) - 2 * var(--space-3) - var(--space-2) - var(--wb-h-tools));" in rule
     assert "  height:" not in rule and "bottom:" not in rule
 
 
@@ -149,3 +149,107 @@ def test_every_named_section_of_the_topic_menu_has_an_icon():
     table = table[: table.index("};")]
     for name in re.findall(r'subItem\("(\w+)"', src):
         assert re.search(rf"\b{name}: \"ph:", table), name
+
+
+#: A board's Guide topics whose "Arrange, ..." is not the board menu: Format's own Arrange tab, a sentence's list.
+_NOT_A_MENU_PATH = ("Edit, Arrange", "Insert, Edit", "Arrange, View", "Arrange, Ctrl")
+
+
+def _menu_rows() -> dict[str, list[str]]:
+    html = re.sub(r"<!--.*?-->", "", (ROOT / "frontend" / "surfaces" / "library.html").read_text(encoding="utf-8"), flags=re.S)
+    out = {}
+    for menu in ("insert", "edit", "arrange", "view", "board", "present"):
+        start = html.rindex("<div", 0, html.index(f'id="wb-{menu}-menu"'))
+        depth = 0
+        for tag in re.finditer(r"<(/?)div\b", html[start:]):
+            depth += -1 if tag.group(1) else 1
+            if not depth:
+                break
+        part = html[start : start + tag.end()]
+        rows = re.findall(r'data-wb-submenu="ph:\S+ ([^"]*)"|<span[^>]*>([^<]+)</span>|</i>\s*([^<\s][^<]*)<', part)
+        out[menu.capitalize()] = [_plain("".join(r)) for r in rows if _plain("".join(r))]
+    return out
+
+
+def _plain(text: str) -> str:
+    return " ".join(re.sub(r"[^a-z0-9 ]", " ", text.lower().replace("&amp;", "and")).split())
+
+
+def test_the_guide_names_only_rows_the_board_menus_have():
+    """Seven topics sent a reader to rows that had moved ("View, Zoom to the selection") or never were there
+    ("Edit, Replay the pen drawing"): what follows a menu's name is one of its rows, or the start of one."""
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    menus = _menu_rows()
+    lost = []
+    for topic in HELP_TOPICS:
+        if not topic["id"].startswith(("board", "whiteboard", "mind-map")):
+            continue
+        for path in re.finditer(r"(?<!Format, )\b(Insert|Edit|Arrange|View|Board|Present), ([A-Z][^,.;:()\n]+)", topic["body"]):
+            if path.group(0).startswith(_NOT_A_MENU_PATH):
+                continue
+            said = _plain(path.group(2)) + " "
+            if not any(said.startswith(row + " ") or (row + " ").startswith(said) for row in menus[path.group(1)]):
+                lost.append(f"{topic['id']}: {path.group(0)[:60]}")
+    assert not lost, lost
+
+
+def test_the_item_menu_takes_the_keys_while_it_is_open():
+    """Shift+F10 opened it with the focus still on the canvas: Down moved the shape 1px and no row was ever reached."""
+    menu = _src("whiteboard-ctxmenu.js")
+    opened = menu[menu.index("function wbOpenContextMenuFor(") :]
+    assert 'menu.querySelector(".menu-item")?.focus(' in opened[: opened.index("\n  }\n")]
+    keys = menu[menu.index("function wbCtxMenuKeys(") :]
+    keys = keys[: keys.index("\n  }\n")]
+    assert "ArrowDown" in keys and "event.stopPropagation()" in keys
+    closed = menu[menu.index("function wbCloseContextMenu(") :]
+    assert '$("whiteboard-container")?.focus(' in closed[: closed.index("\n  }\n")]
+
+
+def test_every_item_has_lock_in_the_same_place_and_the_edit_menus_order():
+    menu = _src("whiteboard-ctxmenu.js")
+    arrange = menu[menu.index('subItem("Arrange"') :]
+    assert '"lock"' not in arrange[: arrange.index("});")]
+    assert 'wbCommandMenuRow("lock")' in menu
+    assert menu.index('["cut", ') < menu.index('["copy", ') < menu.index('["duplicate", ')
+
+
+def test_undo_and_redo_in_the_edit_menu_follow_the_buttons():
+    commands = _src("whiteboard-commands.js")
+    assert 'id: "undo", needs: "undoable"' in commands and 'id: "redo", needs: "redoable"' in commands
+    assert '!document.getElementById("wb-undo")?.disabled' in commands
+
+
+def test_one_name_for_each_connector_tool():
+    """The dock said "Straight link", Insert "Connector", the hint and Ctrl+K "curved connector"."""
+    everywhere = index_html_text() + _src("whiteboard-map-radial.js") + _src("whiteboard-commands.js")
+    for old in ("Straight link", "Curved link (", "Connect two things"):
+        assert old not in everywhere, old
+    assert 'label: "Straight connector", keys: "C"' in everywhere
+
+
+def test_the_phones_sheet_files_every_command_once():
+    """110 flat rows and 6,270px at 390. Every command is a lead row or in a section, by name or by group."""
+    commands = _src("whiteboard-commands.js")
+    table = dict(re.findall(r'\{ id: "([\w-]+)",(?: needs: "\w+",)? group: "([^"]+)"', commands))
+    block = commands[commands.index("const WB_MORE_LEAD") : commands.index("function wbMoreFolder(")]
+    lead = re.findall(r'"([\w-]+)"', block[: block.index("];")])
+    named = [i for m in re.findall(r"ids: \[([^\]]*)\]", block) for i in re.findall(r'"([\w-]+)"', m)]
+    assert len(named) == len(set(named)), "a command in two sections"
+    assert [i for i in lead + named if i not in table] == []
+    groups = {g for m in re.findall(r"groups: \[([^\]]*)\]", block) for g in re.findall(r'"([^"]+)"', m)}
+    assert set(table.values()) <= groups
+    sync = commands[commands.index("function wbSyncMoreMenu(") :]
+    assert "(!applies && !searching)" in sync[: sync.index("\n  }\n")]
+
+
+def test_the_page_behind_a_presentation_takes_no_focus():
+    present = _src("whiteboard-present.js")
+    assert "wbPresentAlone(host);" in present and "el.inert = true;" in present
+    stop = present[present.index("function wbStopPresenting(") :]
+    assert "el.inert = false" in stop[: stop.index("\n  }\n")]
+
+
+def test_the_sidebar_button_says_whether_it_is_open():
+    assert re.search(r'id="wb-add-note"[^>]*aria-pressed="false"', index_html_text())
+    assert 'setAttribute("aria-pressed", String(on))' in _src("whiteboard-library-state.js")

@@ -24,9 +24,9 @@
     return rows;
   }
 
-  //: Copy, Cut and Duplicate, from the command table so the key shown is the key that works.
+  //: Cut, Copy and Duplicate (the Edit menu's order), from the command table so the key shown is the key that works.
   function wbCtxEditRows(item) {
-    for (const [id, icon] of [["copy", "ph:copy-simple"], ["cut", "ph:scissors"], ["duplicate", "ph:copy"]]) {
+    for (const [id, icon] of [["cut", "ph:scissors"], ["copy", "ph:copy-simple"], ["duplicate", "ph:copy"]]) {
       const row = wbCommandMenuRow(id);
       if (row) item(`${icon} ${row[0]}`, "", row[2], row[1]);
     }
@@ -70,11 +70,27 @@
     item("ph:note Make a note", "A note with these words, in Notes", wbCommandMenuRow("sticky-note")[2]);
   }
 
+  //: Up, Down, Home and End walk the rows (a flyout's own rows walk themselves, menus.js); Tab closes; nothing pressed
+  //: here reaches the board. Escape is the capture listener's, below.
+  function wbCtxMenuKeys(event) {
+    const rows = [...wbCtxMenuEl.querySelectorAll(':scope > .menu-item, :scope > .menu-group > .menu-item')].filter((row) => row.getClientRects().length);
+    const at = rows.indexOf(document.activeElement);
+    const to = { ArrowDown: (at + 1) % rows.length, ArrowUp: (at - 1 + rows.length) % rows.length, Home: 0, End: rows.length - 1 }[event.key];
+    if (event.key === "Tab") wbCloseContextMenu();
+    if (to !== undefined && at >= 0) {
+      event.preventDefault();
+      rows[to]?.focus();
+    }
+    if (event.key !== "Escape") event.stopPropagation();
+  }
+
   function wbBuildContextMenu(kind) {
     if (!wbCtxMenuEl) {
       const menu = document.createElement("div");
       menu.className = "action-menu wb-ctx-menu hidden";
       menu.setAttribute("role", "menu");
+      //: The board reads its keys on the document, focus or no focus: an arrow walked the rows and nudged the shape too.
+      menu.addEventListener("keydown", wbCtxMenuKeys);
       document.body.appendChild(menu);
       wbCtxMenuEl = menu;
     }
@@ -494,12 +510,15 @@
     //: map: a topic's place in a tree is its order (FEAT-17).
     if (!wbIsMap()) {
       subItem("Arrange", (sub) => {
-        for (const id of ["group", "ungroup", "lock", "flip-h", "flip-v", "flip-layout-h", "flip-layout-v", "parallel-edges", "change-shape", "replace-library", "edit-ports", "edit-points", "reset-ports", "tidy-down", "tidy-right", "layout-flow-h", "layout-flow-v", "layout-radial", "layout-org", "layout-organic", "layout-circle", "layout-rack"]) {
+        for (const id of ["group", "ungroup", "flip-h", "flip-v", "flip-layout-h", "flip-layout-v", "parallel-edges", "change-shape", "replace-library", "edit-ports", "edit-points", "reset-ports", "tidy-down", "tidy-right", "layout-flow-h", "layout-flow-v", "layout-radial", "layout-org", "layout-organic", "layout-circle", "layout-rack"]) {
           const row = wbCommandMenuRow(id);
           if (row) sub(...row);
         }
       });
     }
+    //: Out of Arrange, so every kind of item has it in the same place (a sticky's was here, a shape's in the flyout).
+    const lockRow = wbIsMap() ? null : wbCommandMenuRow("lock");
+    if (lockRow) item(`ph:lock-simple ${lockRow[0]}`, "", lockRow[2], lockRow[1]);
     //: A Free map can overlap, so it keeps Order; a tidied tree cannot
     //: (audit FEAT-17).
     if (!wbIsMap() || wbMapLayout() === "free") {
@@ -554,8 +573,12 @@
     if (Math.abs(got - want) > 0.5) menu.style.top = `${Math.round(want + (want - got))}px`;
   }
 
+  //: Focus that was inside goes back to the canvas, so the next key is the board's and not the page's (WCAG 2.4.3).
   function wbCloseContextMenu() {
-    wbCtxMenuEl?.classList.add("hidden");
+    if (!wbCtxMenuEl || wbCtxMenuEl.classList.contains("hidden")) return;
+    const inside = wbCtxMenuEl.contains(document.activeElement);
+    wbCtxMenuEl.classList.add("hidden");
+    if (inside) $("whiteboard-container")?.focus({ preventScroll: true });
   }
 
   //: **The node's own menu, opened deliberately** (§12.5). The right-click on a
@@ -814,6 +837,8 @@
     if (rect.bottom > window.innerHeight - margin) {
       menu.style.top = `${Math.max(margin, window.innerHeight - rect.height - margin)}px`;
     }
+    //: As the topic's menu does: opened by a key, the arrows walk its rows and no longer nudge the shape behind it.
+    menu.querySelector(".menu-item")?.focus({ preventScroll: true });
     wbGuardMenuCorner(menu, `${kind} context menu`, () => ({ left: clientX, top: clientY, right: clientX, bottom: clientY + 1, width: 1, height: 1 }));
   }
 

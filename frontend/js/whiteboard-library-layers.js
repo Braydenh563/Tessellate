@@ -25,7 +25,7 @@
 
   //: What a row shows: its icon already says the kind, so the words are the thing's own name and
   //: a narrow panel cuts less of it. The row is still read out in full.
-  const WB_LAYER_KIND_WORDS = /^(?:Connector from |(?:Note card|Sticky note|Text box|Picture|Frame|Topic|Linked note|Document|File|Link): )(?=\S)/;
+  const WB_LAYER_KIND_WORDS = /^(?:Connector from (?=.+ to )|(?:Note card|Sticky note|Text box|Picture|Frame|Topic|Linked note|Document|File|Link): )(?=\S)/;
   const wbLayerShown = (name) => name.replace(WB_LAYER_KIND_WORDS, "");
 
   //: The frames whose rows are folded shut in the Layers tab (kept for the

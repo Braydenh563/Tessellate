@@ -9696,7 +9696,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 }
 
 @media (max-width: 819.98px), (pointer: coarse) {
-  #wb-topbar .icon-button {
+  #wb-topbar :is(.icon-button, .wb-panel-primary) {
     min-width: var(--target-min);
   }
 }

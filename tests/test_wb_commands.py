@@ -120,7 +120,7 @@ def test_the_more_sheet_takes_the_one_filter_field_and_keeps_rules_honest():
     body = COMMANDS[COMMANDS.index("function wbInitMoreMenu(") :]
     body = body[: body.index("\n}\n")]
     assert 'listFilter(menu, { label: "Filter commands", inside: true' in body
-    assert 'filter.input.value = "";' in body and "wbSyncMoreMenu(menu);" in body
+    assert 'filter.input.value = "";' in body and "wbSyncMoreMenu(menu, searching);" in body  # searching shows every row (2026-12-22)
     sync = COMMANDS[COMMANDS.index("function wbSyncMoreMenu(") :]
     sync = sync[: sync.index("\n}\n")]
     assert '"list-filter"' in sync and '"list-filter-empty"' in sync

@@ -16,6 +16,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Maps: the Outline's keys are behind its "?", as every other sidebar tab's are.
 - Boards: Select all on a full board shows a third sooner. (L-general-3290)
 - Board History: moments after a Tidy or a map-wide style reset show the topics where they went and as they looked. (L-general-3180)
+- Boards on a phone: More opens on a dozen rows (present, format, and groups by job) in place of a list of 110; what cannot be done now shows only when you search for it. A shape's Fill and Border both stay on its bar.
+- Boards: right-click can be worked from the keyboard. Its first row takes the focus, the arrows walk it without moving the shape, Escape returns to the canvas, and Lock is in the same place for every item.
+- Boards: each connector tool has one name everywhere, Straight connector and Curved connector; its two lists say Arrowhead at and Style.
+- Boards: Undo and Redo in the Edit menu are grey when there is nothing to undo; a sticky's colour button says Note colour.
+- Boards: a shape placed from the library keeps its name in Layers and for a screen reader.
+- Presenting: Tab stays in the presentation, and the page behind takes no key.
+- Maps: the arrow that folds a branch is solid, so the branch's line does not run through it.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.

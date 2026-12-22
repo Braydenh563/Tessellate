@@ -41,6 +41,7 @@ def _say(items: str) -> list[str]:
         + _fn(bar, "wbCardSpokenName") + _fn(bar, "wbItemSpokenName")
         + "const WB_MAP_KINDS = new Set(['topic', 'note', 'document', 'file', 'link']); const wbMapLabel = (i) => i.data.label; const wbFrameTitle = (i) => i.data.title;\n"
         "const noteNamePlain = (t, n) => String(t || '').slice(0, n); const allEntries = [{ id: 7, content: 'Budget' }];\n"
+        "const WB_MORE_SHAPES = { 'shape-cylinder': { label: 'Cylinder' } };\n"
         "const wbSketchParsedData = (s) => JSON.parse(s.data);\n"
         "const wbState = { nodes: [{ id: 1, entry_id: 7 }], objects: [\n"
         "  { id: 1, kind: 'text', data: { content: 'Idea' } }, { id: 2, kind: 'text', data: { content: 'Plan' } },\n"
@@ -120,3 +121,13 @@ def test_the_drawn_diagram_carries_the_same_name() -> None:
     """One name: the Tab walk's announcement and the element's own `aria-label` cannot drift."""
     body = _fn(frontend_text("whiteboard-interchange.js"), "wbPaintDiagram")
     assert 'node.setAttribute("aria-label", wbItemSpokenName("object", d))' in body
+
+
+def test_a_shape_from_the_library_is_said_by_its_name() -> None:
+    """A cylinder read "Drawing" in Layers beside every other shape (the 2026-12-22 audit)."""
+    items = json.dumps([
+        ["sketch", {"data": json.dumps({"shape": "shape-cylinder"})}],
+        ["sketch", {"data": json.dumps({"shape": "custom", "shapeName": "Cloud"})}],
+        ["sketch", {"data": json.dumps({"shape": "custom"})}],
+    ])
+    assert _say(items) == ["Cylinder", "Cloud", "Shape"]

@@ -663,7 +663,7 @@
         ),
         moreLevel,
         lessLevel,
-        row("view", "ph:frame-corners Fit everything", "Show the whole map", () => document.getElementById("wb-zoom-fit")?.click(), "Shift+1"),
+        row("view", "ph:frame-corners Fit everything", "Show the whole map", () => document.getElementById("wb-zoom-fit")?.click(), "Ctrl+0"),
         row("view", "ph:sliders-horizontal Background, grid and page…", "This map's settings", () => wbFmtState.look.settings()),
       ];
       openMenuAtPoint(items, "This map", clientX, clientY, boardEl());
@@ -693,7 +693,7 @@
         row("add", "ph:hash Add a frame here", "", () => wbCreateFrame(x, y), "F"),
         row("view", "ph:selection-all Select all", "", () => wbSelectAllItems(), "Ctrl+A"),
         row("view", "ph:magnifying-glass Zoom to 100%", "", wbZoomTo100, "Ctrl+1"),
-        row("view", "ph:frame-corners Fit everything", "", () => wbZoomToFit(), "Shift+1"),
+        row("view", "ph:frame-corners Fit everything", "", () => wbZoomToFit(), "Ctrl+0"),
         row("look", wbGridType() === "none" ? "ph:grid-four Show the grid" : "ph:grid-four Hide the grid", "", () => wbFmtState.look.grid(), "Ctrl+'"),
         row("look", "ph:sliders-horizontal Background, grid and page…", "This board's settings", () => wbFmtState.look.settings()),
       );

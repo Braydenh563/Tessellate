@@ -33,13 +33,19 @@
   function wbCloseSidebar() {
     document.getElementById("wb-sidebar-panel")?.classList.add("hidden");
     document.getElementById("wb-sidebar")?.classList.remove("is-open");
-    document.getElementById("wb-add-note")?.classList.remove("is-on");
+    wbCloseSidebar.button(false);
     for (const button of document.querySelectorAll("#wb-sidebar [data-side-tab]")) {
       button.setAttribute("aria-selected", "false");
     }
     const state = wbSideState();
     wbSaveSideState({ ...state, open: false });
   }
+  //: The top bar's Sidebar button says whether it is open, in its look and to a screen reader (as Format's does).
+  wbCloseSidebar.button = (on) => {
+    const button = document.getElementById("wb-add-note");
+    button?.classList.toggle("is-on", on);
+    button?.setAttribute("aria-pressed", String(on));
+  };
   //: Closed by hand: the focus goes to the rail button that opened it, or to the canvas on a phone, which has no rail.
   wbCloseSidebar.back = () => {
     const tab = document.querySelector('#wb-sidebar [data-side-tab][aria-selected="true"]');

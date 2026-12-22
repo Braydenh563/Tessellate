@@ -61,6 +61,9 @@
   }
 
   const wbCommandNeeds = {
+    //: The board's own two buttons (`wbUpdateUndoRedoButtons`), so the Edit menu and the dock never disagree.
+    undoable: () => !document.getElementById("wb-undo")?.disabled,
+    redoable: () => !document.getElementById("wb-redo")?.disabled,
     link: () => wbCommandTextTarget()?.kind === "link",
     //: One more or one less level changes something (INBOX 1774).
     moreLevel: () => wbIsMap() && wbMapBuild.ring(wbMapIndex(), wbMapHidden(wbMapIndex()), 1).ids.length > 0,
@@ -156,8 +159,8 @@
   //: "board", "map" or "both"; `needs` names a `wbCommandNeeds` test.
   const WB_COMMANDS = [
     // Edit
-    { id: "undo", group: "Edit", icon: "ph:arrow-counter-clockwise", label: "Undo", get keys() { return shortcuts.undo.keys; }, surface: "both", run: () => wbUndo() },
-    { id: "redo", group: "Edit", icon: "ph:arrow-clockwise", label: "Redo", get keys() { return shortcuts.redo.keys; }, surface: "both", run: () => wbRedo() },
+    { id: "undo", needs: "undoable", group: "Edit", icon: "ph:arrow-counter-clockwise", label: "Undo", get keys() { return shortcuts.undo.keys; }, surface: "both", run: () => wbUndo() },
+    { id: "redo", needs: "redoable", group: "Edit", icon: "ph:arrow-clockwise", label: "Redo", get keys() { return shortcuts.redo.keys; }, surface: "both", run: () => wbRedo() },
     { id: "select-all", group: "Edit", icon: "ph:selection-all", label: "Select all", keys: "Ctrl+A", surface: "both", run: () => wbSelectAllItems() },
     { id: "select-shapes", group: "Edit", icon: "ph:selection-all", label: "Select all shapes", keys: "Ctrl+Shift+I", surface: "board", run: () => wbSelectAllOfKind("shapes") },
     { id: "select-connectors", group: "Edit", icon: "ph:selection-all", label: "Select all connectors", keys: "", surface: "board", run: () => wbSelectAllOfKind("connectors") },
@@ -359,7 +362,7 @@
     //: The more shapes (2026-10-11), from their own table, so a shape added
     //: there is in the palette and the phone's sheet with no second list.
     ...Object.entries(WB_MORE_SHAPES).map(([tool, shape]) => ({ id: `tool-${tool}`, group: "Tools", icon: shape.icon, label: shape.label, keys: "", surface: "board", run: wbTool(tool) })),
-    { id: "tool-connector", group: "Tools", icon: "ph:line-segment", label: "Connector", keys: "C", surface: "both", run: wbTool("link-straight") },
+    { id: "tool-connector", group: "Tools", icon: "ph:line-segment", label: "Straight connector", keys: "C", surface: "both", run: wbTool("link-straight") },
     { id: "tool-connector-curved", group: "Tools", icon: "ph:bezier-curve", label: "Curved connector", keys: "Shift+C", surface: "both", run: wbTool("link-curved") },
     { id: "tool-delete", group: "Tools", icon: "ph:trash", label: "Delete tool", keys: "X", surface: "board", run: wbTool("delete") },
     // View
@@ -476,6 +479,8 @@
     if (!command) return false;
     if (!wbCommandApplies(command)) {
       const why = {
+        undoable: "Nothing to undo.",
+        redoable: "Nothing to redo.",
         selection: "Select something first.",
         groupToEnter: "Select a grouped item first.",
         inGroupMode: "No group is open.",
@@ -739,19 +744,23 @@
   //: what the bar carries, greyed while they do not apply (pressed anyway, a
   //: row says why, `wbRunCommand`). A hairline between two groups shows only
   //: when both sides keep a row.
-  function wbSyncMoreMenu(menu) {
+  function wbSyncMoreMenu(menu, searching = false) {
     const map = wbIsMap();
-    wbSyncMoreMapRows(menu, map);
+    wbSyncMoreMapRows(menu, map, searching);
     for (const row of menu.querySelectorAll("[data-wb-cmd]")) {
       const command = WB_COMMAND_BY_ID.get(row.dataset.wbCmd);
       const surface = command.surface === "both" || command.surface === (map ? "map" : "board");
-      row.hidden = !surface || wbPhoneCarries(command);
       const applies = wbCommandApplies(command);
+      //: What cannot be done now is left out until it is typed for: 67 of the sheet's 110 rows on a plain board were
+      //: greyed ones, and it opened on four of them. Searched for, it shows greyed and a press says what it needs.
+      row.hidden = !surface || wbPhoneCarries(command) || (!applies && !searching);
       row.classList.toggle("menu-item-unavailable", !applies);
       row.setAttribute("aria-disabled", applies ? "false" : "true");
     }
     //: A group shows while one of its rows does (and the filter keeps it); a hidden member leaves the group's arrow keys.
     for (const group of menu.querySelectorAll(":scope > .menu-group")) {
+      //: The open map's own groups (`wbSyncMoreMapRows`) hold only what applies now.
+      if (group.classList.contains("wb-more-map")) continue;
       const rows = [...group.querySelectorAll("[data-wb-cmd]")];
       group.hidden = !rows.some((row) => !row.hidden) || group.classList.contains("list-filter-miss");
       for (const row of rows) row.setAttribute("role", row.hidden ? "none" : "menuitem");
@@ -778,7 +787,8 @@
   //: commands had a way in). The palette's rows (`mapPaletteCommands`), read
   //: as the sheet opens so the topic's rows follow the selection, minus any
   //: the table's own rows already name; not a second menu.
-  function wbSyncMoreMapRows(menu, map) {
+  const WB_MORE_MAP_ICONS = { "This topic": "ph:circle", "Export the map": "ph:download-simple" };
+  function wbSyncMoreMapRows(menu, map, searching) {
     for (const old of menu.querySelectorAll(".wb-more-map")) old.remove();
     if (!map || typeof mapPaletteCommands !== "function") return;
     const words = (label) => label.replace(/^ph:[\w-]+\s+/, "").replace(/…$/, "").trim().toLowerCase();
@@ -787,16 +797,19 @@
       const command = WB_COMMAND_BY_ID.get(row.dataset.wbCmd);
       if (command && command.surface !== "board") named.add(words(command.label));
     }
-    let group = null;
+    //: One folder a group, by name: the palette returns to "This map" after its layouts, which made two of it.
+    const folders = new Map();
+    const folder = (group) => {
+      if (!folders.has(group)) {
+        const made = buildMenuGroupButton(`${WB_MORE_MAP_ICONS[group] || "ph:tree-structure"} ${group}`, []);
+        made.classList.add("wb-more-map");
+        menu.append(made);
+        folders.set(group, made.querySelector(".submenu"));
+      }
+      return folders.get(group);
+    };
     for (const command of mapPaletteCommands()) {
       if (named.has(words(command.label))) continue;
-      if (command.group !== group) {
-        const rule = document.createElement("div");
-        rule.className = "menu-sep wb-more-map";
-        rule.setAttribute("role", "separator");
-        menu.append(rule);
-        group = command.group;
-      }
       const row = document.createElement("button");
       row.type = "button";
       row.className = "menu-item wb-more-map";
@@ -808,7 +821,7 @@
         closeActionMenus();
         command.run();
       });
-      menu.append(row);
+      (searching ? menu : folder(command.group)).append(row);
     }
   }
 
@@ -826,20 +839,60 @@
       { label: "ph:share-network Connect and measure", ids: ["join-chain", "join-fan", "loop", "parallel-edges", "measure"] },
     ];
 
-    //: Moves each group's rows (they keep their `data-wb-cmd`, so the sync above still reaches
-    //: them) into one `buildMenuGroupButton` row at the first member's place: a flyout on a wide
-    //: screen, a nested level with a back row in the phone's sheet.
-    function foldArrange(menu) {
-      if (typeof buildMenuGroupButton !== "function") return;
-      for (const { label, ids } of WB_MORE_ARRANGE_GROUPS) {
-        const rows = ids.map((id) => menu.querySelector(`:scope > [data-wb-cmd="${id}"]`)).filter(Boolean);
-        if (!rows.length) continue;
-        const marker = document.createComment("");
-        menu.insertBefore(marker, rows[0]);
-        const group = buildMenuGroupButton(label, rows);
-        group.dataset.wbMoreGroup = label;
-        marker.replaceWith(group);
-      }
+    //: **The sheet opens on what a phone is reached for, then one row per kind of thing** (the design pass of
+    //: 2026-12-22: 110 flat rows, 6,270px at 390, opening on four that could not be pressed). A command goes to the
+    //: first section that names it, else to the one that takes its `group`; `null` is a hairline.
+    const WB_MORE_LEAD = ["present", "present-start", "present-map", "present-build", "study-map", "format-panel"];
+    const WB_MORE_SECTIONS = [
+      null,
+      { label: "ph:paint-brush Style and text", ids: ["clear-labels", "edit-style", "set-default-style", "clear-default-style", "reset-style", "clear-format", "font-bigger", "font-smaller", "text-fit", "auto-size", "copy-size", "paste-size", "swap-size"] },
+      { label: "ph:cursor-click This item", groups: ["Item", "Edit"] },
+      { label: "ph:polygon Shape and points", ids: ["change-shape", "replace-library", "edit-points", "edit-ports", "reset-ports"] },
+      ...WB_MORE_ARRANGE_GROUPS,
+      { label: "ph:selection-all Group and lock", groups: ["Arrange"] },
+      null,
+      { label: "ph:plus Insert", groups: ["Insert"] },
+      { label: "ph:toolbox Tools", groups: ["Tools"] },
+      { label: "ph:books Library", groups: ["Library"] },
+      { label: "ph:thumbs-up Votes, stamps and timer", ids: ["vote", "unvote", "clear-votes", "react", "clear-stamps", "timer"] },
+      null,
+      { label: "ph:magnifying-glass Zoom", ids: WB_COMMANDS.filter((c) => /^(zoom|view-home|view-reset)/.test(c.id)).map((c) => c.id) },
+      { label: "ph:eye View", groups: ["View"] },
+      { label: "ph:file Board", groups: ["Board", "This board"] },
+    ];
+
+    //: Folds the rows into their sections (they keep their `data-wb-cmd`, so the sync above still reaches them), each a
+    //: `buildMenuGroupButton`: a flyout on a wide screen, a nested level with a back row in the phone's sheet. While
+    //: something is typed the sections come off, so a match is one press away.
+    function wbMoreFolder(menu) {
+      const rowOf = new Map([...menu.querySelectorAll("[data-wb-cmd]")].map((row) => [row.dataset.wbCmd, row]));
+      const taken = new Set(WB_MORE_LEAD);
+      const named = new Set(WB_MORE_SECTIONS.flatMap((s) => s?.ids || []));
+      const parts = WB_MORE_SECTIONS.map((section) => {
+        if (!section) {
+          const rule = document.createElement("div");
+          rule.className = "menu-sep";
+          rule.setAttribute("role", "separator");
+          return { el: rule, rows: [] };
+        }
+        const ids = section.ids || WB_COMMANDS.filter((c) => section.groups.includes(c.group) && !named.has(c.id)).map((c) => c.id);
+        const rows = ids.filter((id) => rowOf.has(id) && !taken.has(id)).map((id) => (taken.add(id), rowOf.get(id)));
+        const el = buildMenuGroupButton(section.label, []);
+        el.dataset.wbMoreGroup = section.label;
+        return { el, rows };
+      });
+      const lead = WB_MORE_LEAD.map((id) => rowOf.get(id)).filter(Boolean);
+      return (searching) => {
+        for (const { el } of parts) el.remove();
+        menu.append(...lead);
+        for (const { el, rows } of parts) {
+          if (searching) menu.append(...rows);
+          else {
+            el.querySelector(":scope > .submenu")?.append(...rows);
+            menu.append(el);
+          }
+        }
+      };
     }
 
     const bar = document.querySelector("#wb-topbar .wb-topbar-right");
@@ -850,7 +903,6 @@
         //: A sentence in the row clips at 390 (L-general-84).
         label: `${command.icon} ${command.menu || command.label}`,
         title: command.keys ? `${command.label} (${chordLabel(command.keys)})` : command.label,
-        group: command.group,
         run: () => wbRunCommand(command.id),
       })),
       "More board commands"
@@ -861,7 +913,7 @@
     menu.querySelectorAll(".menu-item").forEach((row, i) => {
       row.dataset.wbCmd = WB_COMMANDS[i].id;
     });
-    foldArrange(menu);
+    const fold = wbMoreFolder(menu);
     const opener = wrap.querySelector(".kebab-opener");
     opener.id = "wb-more-toggle";
     //: Capture, so the rows are right before `kebabMenu`'s own listener opens
@@ -874,19 +926,21 @@
     //: puts them back when it clears.
     const filter = listFilter(menu, { label: "Filter commands", inside: true, rows: ":scope > .menu-item, :scope > .menu-group" });
     const sync = () => {
+      const searching = Boolean(filter.input.value.trim());
+      fold(searching);
+      for (const row of menu.querySelectorAll(".list-filter-miss")) {
+        row.classList.remove("list-filter-miss");
+        delete row.dataset.listFilterWasHidden;
+      }
+      wbSyncMoreMenu(menu, searching);
       filter.refresh();
-      if (filter.input.value) for (const rule of menu.querySelectorAll(":scope > .menu-sep")) rule.hidden = true;
+      if (searching) for (const rule of menu.querySelectorAll(":scope > .menu-sep")) rule.hidden = true;
     };
     opener.addEventListener("click", () => {
       filter.input.value = "";
-      filter.refresh();
-      wbSyncMoreMenu(menu);
       sync();
     }, true);
-    filter.input.addEventListener("input", () => {
-      sync();
-      if (!filter.input.value) wbSyncMoreMenu(menu);
-    });
+    filter.input.addEventListener("input", sync);
     filter.input.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
         event.preventDefault();

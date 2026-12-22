@@ -197,7 +197,7 @@
     }
     if (kind === "sketch") {
       const parsed = wbSketchParsedData(item);
-      return WB_SHAPE_NAMES[parsed?.shape] || "Drawing";
+      return WB_SHAPE_NAMES[parsed?.shape] || WB_MORE_SHAPES[parsed?.shape]?.label || parsed?.shapeName || (parsed?.shape === "custom" ? "Shape" : "Drawing");
     }
     if (kind === "node") return wbCardSpokenName(item);
     if (item.kind === "image") return wbPictureWords(item.data);

@@ -67,8 +67,8 @@
     }
     for (const only of panel.querySelectorAll("[data-side-only]")) only.hidden = only.dataset.sideOnly !== want;
     const title = document.getElementById("wb-sidebar-title");
-    if (title) title.textContent = { library: "Library", notes: "Notes", layers: "Layers", pages: "Pages", outline: "Outline", map: "This map" }[want] || "Library";
-    document.getElementById("wb-add-note")?.classList.add("is-on");
+    if (title) title.textContent = { library: "Shapes and templates", notes: "Notes", layers: "Layers", pages: "Pages", outline: "Outline", map: "This map" }[want];
+    wbCloseSidebar.button(true);
     wbSaveSideState({ open: true, tab: want });
     if (want === "library") {
       //: Focused once painted (in the press it laid the board out, 85ms at 4x), unless shut or left in between.

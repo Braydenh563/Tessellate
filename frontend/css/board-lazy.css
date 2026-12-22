@@ -244,6 +244,9 @@ button.wb-export-format:disabled {
   color: inherit;
 }
 .wb-topbar .wb-present-split {
+  /* The bar's buttons are the finger floor tall under 820; the pair's box stayed 32 and its halves sat 6px apart. */
+  height: auto;
+  align-items: center;
   margin-inline-start: var(--space-2);
 }
 .wb-present-split > #wb-present-btn {
@@ -734,7 +737,7 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   position: absolute;
   top: var(--space-2);
   right: var(--space-2);
-  z-index: 20;
+  z-index: var(--layer-stuck);
   background: var(--card);
 }
 #library-view-whiteboard.wb-presenting .wb-only-board-exit {
@@ -776,6 +779,10 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 .wb-context .wb-board-menu-wrap {
   position: relative;
 }
+/* A held tool has nothing to duplicate or delete: the group is empty, and its divider ended the bar on a line. */
+.wb-context > [data-wb-ctx="common"]:not(:has(> :not(.hidden))) {
+  display: none;
+}
 .wb-context-menu {
   min-width: 15rem;
 }
@@ -811,7 +818,16 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 @media (max-width: 599.98px) {
   .wb-context > .wb-context-group > button:not(.icon-only) > .ph-lead,
   .wb-context > .wb-context-group > .wb-board-menu-wrap > button:not(.icon-only) > .ph:not(.wb-menu-caret),
-  .wb-context > [data-wb-ctx="ink"] .wb-context-label {
+  .wb-context > [data-wb-ctx="ink"] .wb-context-field + .wb-context-field .wb-context-label {
+    display: none;
+  }
+  .wb-context {
+    column-gap: var(--space-1);
+  }
+  /* A shape's two colours stay on the bar, each with its word (Fill had folded into More, and the Border swatch
+     left was nameless). The width and the Filled switch give way: both are in the Format panel. */
+  .wb-context:has(> [data-wb-ctx="fill"]:not(.hidden)) > [data-wb-ctx="ink"] .wb-context-field + .wb-context-field,
+  .wb-context > [data-wb-ctx="fill"] .wb-snap-label {
     display: none;
   }
   .wb-context > .wb-context-group > button:not(.icon-only),

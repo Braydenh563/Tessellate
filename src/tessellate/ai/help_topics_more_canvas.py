@@ -226,7 +226,7 @@ CANVAS_TOPICS: list[dict] = [
             "Make and write things on a board without a pointer.\n"
             "## Make\n- Press N, T or F to hold the Sticky note, Text or Frame tool, then Enter to drop one in the middle.\n"
             "- Insert, Sticky note does too.\n"
-            "- Ctrl+Alt+Y (Edit, Repeat last move, turn or resize) does the last move, turn or resize again to what is selected now.\n"
+            "- Ctrl+Alt+Y (or {keys:palette}, Repeat last move, turn or resize) does the last move, turn or resize again to what is selected now.\n"
             "- The first time you hold each tool a one-line hint says what it does; it shows once per tool on this device.\n"
             "## Write\n- Tab walks the items. Enter on a selected text box or sticky puts the caret at the end of its words.\n"
             "- Enter or typing a letter or digit writes in a selected shape. Press Escape first to use a tool key.\n"
@@ -246,10 +246,10 @@ CANVAS_TOPICS: list[dict] = [
             "- With a mouse or a finger the width follows how fast you draw.\n"
             "- A dashed pen keeps the plain stroke.\n"
             "- A free line or arrow with a hollow end (diamond, circle, square) stops at the end's edge instead of running through it.\n"
-            "## Clean up\n- Select a pen stroke and choose Edit, Clean up the drawn shape, or find it in the command palette.\n"
+            "## Clean up\n- Select a pen stroke and choose Clean up the drawn shape in {keys:palette}.\n"
             "- A line, arrow, rectangle, ellipse, triangle or diamond stroke becomes that shape, as one Undo step.\n"
             "- A scribble that is none of them stays as it is.\n"
-            "## Replay\n- Edit, Replay the pen drawing brings the strokes back one by one in the order you drew them.\n"
+            "## Replay\n- Replay the pen drawing, in {keys:palette}, brings the strokes back one by one in the order you drew them.\n"
             "- With reduced motion on, it skips to the finished board.\n"
             "- Export, GIF saves the same thing as an animated picture.\n"
             "- The Format panel's width control and turning a pen stroke work on smoothed ink too, each as one Undo step."
@@ -660,7 +660,7 @@ CANVAS_META: dict[str, dict] = {
     "board-drawn-shapes": {"title": "Drawn shapes: cylinder, cube, step, actor", "path": "A board's Insert menu, Shape picker, or the Library tab, Drawn shapes"},
     "board-text-more": {"title": "Subscript, superscript and maths on a board", "path": "A text box or a shape's text, type H~2~O or x^2^"},
     "board-structure": {"title": "Tags, collapsing a frame and finding in one frame", "path": "A board's Format panel, Data tab"},
-    "board-ink": {"title": "Smoothed pen, Clean up, replay and GIF", "path": "A board's pen or marker; the Edit menu, Clean up the drawn shape or Replay the pen drawing"},
+    "board-ink": {"title": "Smoothed pen, Clean up, replay and GIF", "path": "A board's pen or marker; Ctrl+K, Clean up the drawn shape or Replay the pen drawing"},
     "board-keyboard-create": {"title": "Making and writing without a mouse", "path": "A board, Keys and controls"},
     "mind-map-structure": {"title": "A structure per branch", "path": "A map topic's menu, Structure"},
     "mind-map-lines": {"title": "Map line style, line ends and topic shapes", "path": "A map, Layout, the line style picker"},

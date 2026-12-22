@@ -1440,3 +1440,6 @@ Call-site grep in `frontend/js`, then a `ux-auditor` and a `blind-tester` pass o
 5. **Board** is about the whole board: name, copy, share, history, workshop, chat, kind, help, clear, delete.
 6. **Right-click on empty canvas** pastes, adds here, turns the grid on or off and opens the board's settings.
 Nothing was removed: a control that moved keeps its id, its stored setting, its key and its Find anything words.
+7. **The phone's More sheet** is the same map: what is done most first, then a group for each menu above. A row that cannot run now is left out until it is searched for.
+
+**Measured after** (1440, controls in sight): View 24 to 11 (864px wide to 304), Insert 14 to 16, Edit 12 to 15, Arrange 6 to 9, Board 13 to 14, board settings 27 to 35 on a board and 0 to 20 on a map. Phone More sheet: 6,270px to 600 on a board, 830 on a map. With the sidebar open no menu is covered at 1024, 1440 or 2000.

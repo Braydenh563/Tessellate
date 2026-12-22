@@ -119,6 +119,9 @@ def test_the_board_the_panel_the_command_and_the_help_agree():
     block = block[: block.index("</select>")]
     for side in ("top", "right", "bottom", "left"):
         assert f'value="{side}"' in block
-    assert "<b>Loop side</b>" in html
+    #: The popovers keep four rows each and the rest is the Guide's (2026-12-22, one sentence and one link).
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    assert any("Format, Loop side moves it" in t["body"] for t in HELP_TOPICS)
     src = script_file_text("whiteboard-draw-more.js")
     assert _js_scope.is_wrapped(src) and _js_scope.global_names(src) == set()

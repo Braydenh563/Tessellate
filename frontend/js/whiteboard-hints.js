@@ -57,7 +57,7 @@
         await refreshBoardList();
         await openWhiteboardBoard(copy.id);
         pushUndo(`Copied to "${copy.title}"`, () => wbBinBoard(copy.id, true), () => wbBinBoard(copy.id, false));
-        toast(`Copied. You are now on “${copy.title}”.`);
+        toast(voiceLine("done", `Copied. You are now on “${copy.title}”`));
       } catch (error) {
         toast(error.message || "That board could not be copied.", true);
       }

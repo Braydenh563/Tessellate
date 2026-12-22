@@ -101,6 +101,7 @@ TAIL_TOPICS.extend(
                 "bring forward",
                 "send backward",
                 "group",
+                "group things on a board",
                 "ungroup",
                 "copy style",
                 "paste style",
@@ -152,8 +153,8 @@ TAIL_TOPICS.extend(
                 "- Right-click an item, Comment…, starts a thread.\n"
                 "## Present and menus\n- Present, in the top bar: one frame at a time from the selected one, and the bar lists pages. Its arrow starts from the first. ? shows every key.\n"
                 "- {keys:palette} finds a board action.\n"
-                "- The menus are Insert, Edit, Arrange opens as submenus (Order, Align, Space, Turn, Lay out), View and Board.\n"
-                "- Rename a board: Board, Rename or Suggest a name."
+                "- The menus are Insert, Edit, Arrange, View and Board; Present, beside them, has its other ways to start behind its arrow.\n"
+                "- Rename a board: Board, Rename; or Board, Suggest a name."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -551,10 +552,10 @@ TAIL_TOPICS.extend(
                 "- Drag a connector's end square onto a shape to re-point it, or onto another connector's line to hang on it.\n"
                 "## Connect\n- With Select, pointing at a shape, card or text box shows its connection points.\n"
                 "- Drag from one to draw an elbow connector to what you let go on, or to a free end.\n"
-                "- Arrange, Edit connection points gives a shape points of its own (press the outline to add, a point to remove); Reset connection points undoes it.\n"
+                "- A selection's More, Edit connection points, gives a shape its own (press the outline to add, a point to remove); Reset connection points undoes it.\n"
                 "- With one shape or text box selected, its four arrows (or Alt+Shift and an arrow key) copy it that way, joined.\n"
-                "- View, Connection arrows and Connection points hide them. A note card's arrows make a new note there instead.\n"
-                "- With two or more selected, Arrange, Tidy and connect joins them in a line or to the first picked.\n"
+                "- View, Copy arrows and View, Joining dots hide them. A note card's arrows make a new note there instead.\n"
+                "- With two or more selected, Arrange, Connect and measure joins them in a line or to the first picked.\n"
                 "- Measure with a dimension line gives its length.\n"
                 "## Import\n- Insert, Diagram, Mermaid, draw.io or board SVG brings in Mermaid flowchart, state, class or sequence diagrams.\n"
                 "- It also takes .drawio files (pages and swimlanes as frames) and SVG a board here exported.\n"
@@ -637,14 +638,14 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "Tools for zooming, tidying, reshaping and linking shapes on a board.\n"
-                "## Zoom and tidy\n- Shift+2 (or View, Zoom to the selection) frames what is selected, up to twice its size.\n"
+                "## Zoom and tidy\n- Shift+2 (or the zoom strip's percentage, Zoom to the selection) frames what is selected, up to twice its size.\n"
                 "- Home goes back to the top left of what is drawn at the zoom you have, and Shift+Home resets the view to 100% there.\n"
-                "- Tidy as a tree (Arrange, Tidy and connect, a selection's More, right-click Arrange) follows the selected connectors.\n"
+                "- Tidy as a tree (Arrange, Lay out, or a selection's More) follows the selected connectors.\n"
                 "- A shape with no connector into it is a root, and siblings keep their order. One Undo takes it back.\n"
                 "- It is offered once the selection holds a connector.\n"
                 "- Layout also lays them out as a flow, a radial tree, an org chart, an organic network or a circle, one Undo step.\n"
                 "- Arrange, Space parallel connectors fans those joining the same two shapes (not ones with their own bends).\n"
-                "- Arrange, Layout, flip left to right or top to bottom, swaps the shapes' places, bends and all, turning none.\n"
+                "- Arrange, Turn and flip, Flip the layout, swaps the shapes' places, bends and all, turning none.\n"
                 "## Change and link\n- Change the shape… (More, right-click Arrange, {keys:palette}) turns a closed shape into another kind.\n"
                 "- It keeps the text, colours, line and connectors.\n"
                 "- Link… (More or right-click) links a shape, text box or picture to one of your notes, a page or a web page.\n"
@@ -725,7 +726,7 @@ TAIL_TOPICS.extend(
                 "## Keys kept by the app\n- {keys:askAgent}, E, R and Y stay the app's, so select none and select all connectors are in the command palette.\n"
                 "- So are grow to fit and clear the default style. Ctrl+R still reloads when nothing is selected.\n"
                 "- {keys:palette} stays the command palette.\n"
-                "- On a phone the Arrange groups (Order, Align, Distribute, Layout, Tidy, Group) are in the top bar's More sheet, each opening as its own level with a back row."
+                "- On a phone, More in the top bar has every command in groups, each its own level with a back row; type to find one."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -996,13 +997,13 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "Layouts, markers, tasks and notes on a mind map.\n"
-                "## Layout and views\n- The layout picker: tree, radial, logic chart, timeline, fishbone, tree table or free; Tidy lays every unpinned topic out again.\n"
-                "- View sets Colour by (branch, category, age, note). Present shows it branch by branch; its arrow builds it up or studies it.\n"
+                "## Layout and views\n- The layout picker: tree, radial, logic chart, timeline, fishbone, tree table or free; Tidy lays unpinned topics out again.\n"
+                "- View sets Colour by (branch, category, age, note). Present goes branch by branch; its arrow builds up or studies.\n"
                 "- View, Branches and reports opens every folded branch (Alt+1: fold every branch).\n"
                 "- The sidebar's Outline tab (the list at the board's left) lists the map with each topic's markers.\n"
                 "- F2 renames, Shift+Enter adds a topic, and Tab and Shift+Tab move it in and out a level.\n"
                 "## Markers and tasks\n- A topic's menu, Content, Markers sets priority (1 to 5), progress, a flag, start and due days and up to six icons.\n"
-                "- Its Gantt chart draws a bar for each topic with both days. Audio note attaches a recording; its mic mark plays it.\n"
+                "- Its Gantt chart draws a bar per topic with both days. Audio note attaches a recording; its mic mark plays it.\n"
                 "- Filter by marker dims topics without the chosen markers, and Dim all but the selected branch keeps its path.\n"
                 "- A topic's menu makes it a task. Tick its box, and every topic above counts the done ones (1/2).\n"
                 "- Markdown exports write tasks as checkboxes: [ ] and [x].\n"

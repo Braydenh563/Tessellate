@@ -721,7 +721,7 @@
               <button type="button" class="wb-menu-item" data-wb-insert="circle"><i class="ph ph-circle ph-lead" aria-hidden="true"></i><span>Circle</span><kbd>O</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="insert-polygon" data-wb-surface="board"><i class="ph ph-polygon ph-lead" aria-hidden="true"></i><span>Polygon</span></button>
               <button type="button" class="wb-menu-item" data-wb-insert="arrow"><i class="ph ph-arrow-up-right ph-lead" aria-hidden="true"></i><span>Arrow</span><kbd>A</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-insert="link-curved"><i class="ph ph-flow-arrow ph-lead" aria-hidden="true"></i><span>Connector</span><kbd>Shift+C</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-insert="link-curved"><i class="ph ph-bezier-curve ph-lead" aria-hidden="true"></i><span>Curved connector</span><kbd>Shift+C</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="open-library"><i class="ph ph-shapes ph-lead" aria-hidden="true"></i><span>Shapes, icons and frames…</span></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="shape-picker" data-wb-surface="board"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i><span>Shape picker…</span></button>
             </div>
@@ -961,12 +961,12 @@
           </div>
         </div>
         <span class="wb-topbar-divider" aria-hidden="true"></span>
-        <button id="wb-add-note" class="ghost small wb-panel-primary" title="Sidebar" aria-description="The sidebar: shapes, icons and frames, your notes, and the layers" aria-controls="wb-sidebar-panel"><i class="ph ph-sidebar-simple ph-lead" aria-hidden="true"></i><span class="wb-menu-label"> Sidebar</span></button>
+        <button id="wb-add-note" class="ghost small wb-panel-primary" aria-pressed="false" title="Sidebar" aria-description="The sidebar: shapes, icons and frames, your notes, and the layers" aria-controls="wb-sidebar-panel"><i class="ph ph-sidebar-simple ph-lead" aria-hidden="true"></i><span class="wb-menu-label"> Sidebar</span></button>
         <button id="wb-format-btn" type="button" class="ghost small wb-panel-primary" aria-pressed="false" aria-controls="wb-format" title="Format panel (Ctrl+Shift+P)" aria-description="Format panel: style, text, arrange and data for what is selected (Ctrl+Shift+P)"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span class="wb-menu-label"> Format</span></button>
         <!-- Present and its other ways to start, one split button (DESIGN_RECIPES, the split button): the main press starts at what is selected. -->
         <div class="wb-board-menu-wrap split-button wb-present-split">
           <button id="wb-present-btn" type="button" class="small split-button-main" title="Present full screen" aria-description="Present full screen: a frame or a branch at a time, arrow keys to move, Esc to leave"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span class="wb-menu-label"> Present</span></button>
-          <button id="wb-present-more" class="small split-button-caret" type="button" data-wb-menu-toggle title="Other ways to present" aria-label="Other ways to present" aria-haspopup="true" aria-expanded="false" aria-controls="wb-present-menu"><i class="ph ph-caret-down" aria-hidden="true"></i></button>
+          <button id="wb-present-more" class="small icon-only split-button-caret" type="button" data-wb-menu-toggle title="Other ways to present" aria-label="Other ways to present" aria-haspopup="true" aria-expanded="false" aria-controls="wb-present-menu"><i class="ph ph-caret-down" aria-hidden="true"></i></button>
           <div id="wb-present-menu" class="wb-board-menu hidden" role="menu" aria-label="Present">
             <div class="wb-menu-section" role="group" aria-label="Ways to present">
               <button type="button" class="wb-menu-item" data-wb-cmd="present" data-wb-surface="board" title="From the selected frame" aria-description="Frames one at a time, from the selected one"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span>Present frames</span></button>
@@ -1210,19 +1210,19 @@
         </div>
         <!-- Connect: one button for the two link tools, showing the one last used. -->
         <div class="wb-shape-picker" id="wb-connect-picker">
-          <button type="button" class="ghost icon-button" id="wb-connect-toggle" title="Connect two things (C)" aria-haspopup="true" aria-expanded="false" aria-label="Connect two things (C)">
+          <button type="button" class="ghost icon-button" id="wb-connect-toggle" title="Connector (C)" aria-haspopup="true" aria-expanded="false" aria-label="Connector (C)">
             <svg class="wb-shape-toggle-icon" id="wb-connect-toggle-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="4"></line><circle cx="4" cy="20" r="2.2"></circle><circle cx="20" cy="4" r="2.2"></circle></svg>
             <svg class="wb-shape-caret" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
           <div class="wb-shape-menu hidden" id="wb-connect-menu" role="menu" aria-label="Connect">
             <div class="wb-shape-menu-group wb-tool-list">
-              <button type="button" class="wb-menu-item" data-tool="link-straight" title="Straight link (C)" aria-description="Straight link (C): drag from one card to another">
+              <button type="button" class="wb-menu-item" data-tool="link-straight" title="Straight connector (C)" aria-description="Straight connector (C): drag from one card to another">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="4"></line><circle cx="4" cy="20" r="2.2"></circle><circle cx="20" cy="4" r="2.2"></circle></svg>
-                <span class="wb-tool-word">Straight link</span><kbd>C</kbd>
+                <span class="wb-tool-word">Straight connector</span><kbd>C</kbd>
               </button>
-              <button type="button" class="wb-menu-item" data-tool="link-curved" title="Curved link (Shift+C)" aria-description="Curved link (Shift+C): drag from one card to another">
+              <button type="button" class="wb-menu-item" data-tool="link-curved" title="Curved connector (Shift+C)" aria-description="Curved connector (Shift+C): drag from one card to another">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 Q4 4 20 4"></path><circle cx="4" cy="20" r="2.2"></circle><circle cx="20" cy="4" r="2.2"></circle></svg>
-                <span class="wb-tool-word">Curved link</span><kbd>Shift+C</kbd>
+                <span class="wb-tool-word">Curved connector</span><kbd>Shift+C</kbd>
               </button>
             </div>
           </div>
@@ -1342,7 +1342,7 @@
       <button id="wb-zoom-out" class="ghost small icon-only" title="Zoom out (Ctrl+-)" aria-label="Zoom out"><i class="ph ph-minus" aria-hidden="true"></i></button>
       <span id="wb-zoom-level" class="wb-zoom-level" title="Zoom level (Ctrl+1 is 100%)" aria-description="Zoom level: type a number, or pick one. Ctrl+1 is 100%"></span>
       <button id="wb-zoom-in" class="ghost small icon-only" title="Zoom in (Ctrl+=)" aria-label="Zoom in"><i class="ph ph-plus" aria-hidden="true"></i></button>
-      <button id="wb-zoom-fit" class="ghost small icon-only" title="Fit to screen (Ctrl+0)" aria-label="Fit to screen"><i class="ph ph-frame-corners" aria-hidden="true"></i></button>
+      <button id="wb-zoom-fit" class="ghost small icon-only" title="Fit everything (Ctrl+0)" aria-label="Fit everything"><i class="ph ph-frame-corners" aria-hidden="true"></i></button>
       <!-- One zoom order on every canvas (L-world-class-351): Zoom out, the
   level, Zoom in, Fit, Full screen, the same as the graph's strip. -->
       <button id="wb-fullscreen" class="ghost small icon-only" title="Full screen (Esc to leave)" aria-label="Full screen"><i class="ph ph-arrows-out" aria-hidden="true"></i></button>
@@ -1369,6 +1369,7 @@
           <span class="wb-context-label">Size</span>
           <input type="range" id="wb-stroke-width" data-unit="" aria-label="Line thickness" title="Pen / shape / eraser size" min="1" max="24" step="1" value="3">
         </label>
+        <span class="wb-context-label" data-wb-tool-setting="ends">Arrowhead at</span>
         <select id="wb-arrow-style" aria-label="Arrowhead style" title="Arrowhead style" aria-description="Arrowhead style: the Line, Arrow and Link tools" data-wb-tool-setting="ends">
           <option value="end">End</option>
           <option value="start">Start</option>
@@ -1378,6 +1379,7 @@
         <!-- Which mark those ends wear (the owner, 2026-10-11: "more arrow
   options"): the selection's own end list, copied in at start
   (`wbInitToolHead`), so the two can never offer different ends. -->
+        <span class="wb-context-label" data-wb-tool-setting="head">Style</span>
         <select id="wb-arrow-head" aria-label="Arrowhead" title="Arrowhead" aria-description="Arrowhead: the mark the Line, Arrow and Link tools put on their ends" data-wb-tool-setting="head"></select>
         <select id="wb-stroke-style" aria-label="Line style" title="Line style" data-wb-tool-setting="dash">
           <option value="solid">Solid</option>
@@ -1949,7 +1951,7 @@
       </div>
       <div id="wb-sidebar-panel" class="wb-sidebar-panel hidden" role="tabpanel" aria-labelledby="wb-sidebar-title">
         <div class="wb-sidebar-head">
-          <h3 id="wb-sidebar-title" class="wb-sidebar-title">Library</h3>
+          <h3 id="wb-sidebar-title" class="wb-sidebar-title">Shapes and templates</h3>
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="library" data-help-for="wb-lib-keys" aria-controls="wb-lib-keys" aria-expanded="false" title="How the library works" aria-label="How the library works"><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="layers" data-help-for="wb-layers-keys" aria-controls="wb-layers-keys" aria-expanded="false" title="How layers work" aria-label="How layers work" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="pages" data-help-for="wb-pages-keys" aria-controls="wb-pages-keys" aria-expanded="false" title="How pages work" aria-label="How pages work" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
@@ -2027,7 +2029,7 @@
   its pencil opens it, and kept in step with the canvas both ways (`wbOutlineSync`, whiteboard-map.js). -->
           <div id="wb-outline-tree" class="wb-outline-tree" role="tree" aria-label="Outline"></div>
           <div class="help-body hidden" id="wb-outline-keys" role="dialog" aria-label="How the outline works" data-guide="mind-map-features#Layout and views">
-            <p>Every topic on the map, in order. A change here changes the map.</p>
+            <p>Every topic on the map, and a change here changes the map.</p>
             <ul>
               <li><b>Rename</b> Press F2, then Enter. Esc cancels.</li>
               <li><b>Add a topic</b> Press Shift+Enter.</li>
@@ -2077,7 +2079,7 @@
           <div class="wb-fmt-group" data-fmt-group="boardbg">
             <h4 class="wb-fmt-head"><i class="ph ph-palette" aria-hidden="true"></i><span>Background</span></h4>
             <div class="wb-fmt-row" role="group" aria-label="Background colour"><span class="wb-fmt-label">Colour</span><span class="wb-fmt-buttons"><input type="color" id="wb-bg-color-picker" aria-label="Canvas background colour" title="Canvas background colour" aria-description="This board's background colour, kept with the board on every device; PNG and SVG exports keep it too" value="#1b1f2c" class="wb-color-picker"><button type="button" id="wb-bg-color-reset" class="ghost small" title="Reset the background colour" aria-label="Default background colour, the theme's own">Default</button></span></div>
-            <div class="wb-fmt-row"><span class="wb-fmt-label">Picture</span><button type="button" id="wb-bg-image" class="ghost small" title="Set a background image" aria-label="Set a background image"><i class="ph ph-image ph-lead" aria-hidden="true"></i><span>Choose…</span></button><input type="file" id="wb-bg-image-input" aria-label="Choose a board background image" title="Choose a board background image" accept="image/*" class="hidden" aria-hidden="true"></div>
+            <div class="wb-fmt-row"><span class="wb-fmt-label">Picture</span><button type="button" id="wb-bg-image" class="ghost small" title="Choose a background picture" aria-label="Background picture: Choose…"><i class="ph ph-image ph-lead" aria-hidden="true"></i><span>Choose…</span></button><input type="file" id="wb-bg-image-input" aria-label="Choose a board background image" title="Choose a board background image" accept="image/*" class="hidden" aria-hidden="true"></div>
           </div>
           <div class="wb-fmt-group" data-fmt-group="boardopts">
             <h4 class="wb-fmt-head"><i class="ph ph-grid-four" aria-hidden="true"></i><span>Grid</span></h4>
@@ -2095,7 +2097,7 @@
           </div>
           <div class="wb-fmt-group" data-fmt-group="boardpage">
             <h4 class="wb-fmt-head"><i class="ph ph-file" aria-hidden="true"></i><span>Page</span></h4>
-            <div class="wb-fmt-row"><span class="wb-fmt-label">Page view</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Show page frames"><input type="checkbox" id="wb-bo-pageview" aria-label="Page view" aria-description="Show the printed page frames on the board; they are the pages a PDF export uses"></label></span></div>
+            <div class="wb-fmt-row"><span class="wb-fmt-label">Page view</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Show paper pages"><input type="checkbox" id="wb-bo-pageview" aria-label="Page view" aria-description="Show the printed page frames on the board; they are the pages a PDF export uses"></label></span></div>
             <label class="wb-fmt-row"><span class="wb-fmt-label">Paper</span><select id="wb-bo-paper" aria-label="Paper size" title="Paper size" aria-description="The page the page view draws and a PDF export starts from"><option value="a4">A4</option><option value="a3">A3</option><option value="letter">Letter</option><option value="legal">Legal</option><option value="custom">Custom</option></select></label>
             <label class="wb-fmt-row"><span class="wb-fmt-label">Direction</span><select id="wb-bo-orient" aria-label="Paper direction" title="Portrait or landscape"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
             <div class="wb-fmt-row" id="wb-bo-custom" data-unit="mm" role="group" aria-label="Custom paper size in millimetres" hidden><span class="wb-fmt-label">Size</span><span class="wb-fmt-quad"><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">W</span><input type="number" id="wb-bo-paper-w" min="50" max="2000" step="1" placeholder="210" aria-label="Paper width, millimetres" title="Paper width in millimetres"></label><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">H</span><input type="number" id="wb-bo-paper-h" min="50" max="2000" step="1" placeholder="297" aria-label="Paper height, millimetres" title="Paper height in millimetres"></label></span></div>
