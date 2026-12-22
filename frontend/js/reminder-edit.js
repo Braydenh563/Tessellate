@@ -369,6 +369,23 @@
     }
   }
 
+  //: A half-typed reminder outlives a reload, as a note's words do. Written as the page goes, so a box
+  //: emptied by any path leaves nothing; sealed at a lock (vault-unlock.js KEPT_TEXT_KEYS).
+  function keepComposeDraft(boxes) {
+    const words = () => boxes.map((box) => box.value);
+    const kept = prefs.get("reminder-draft", "");
+    if (kept && !words().some(Boolean)) {
+      JSON.parse(kept).forEach((value, i) => {
+        boxes[i].value = value;
+        boxes[i].dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      if (boxes[1].value) $("reminder-more").open = true;
+    }
+    prefs.remove("reminder-draft");
+    addEventListener("pagehide", () => (words().some((word) => word.trim()) ? prefs.set("reminder-draft", JSON.stringify(words())) : prefs.remove("reminder-draft")));
+  }
+  keepComposeDraft([$("reminder-magic"), $("reminder-text")]);
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: The event fold and the usual times ride on `snoozeReminderTo`, which is already
   //: global: more names would break the shared-scope cap. The outcome line and the

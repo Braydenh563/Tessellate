@@ -1,7 +1,12 @@
 """Source text: the reminder scripts run in no browser under pytest. The edit form keeps what was typed (bug hunt, 2026-12-22)."""
 
+import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 from tests._app_js import frontend_text
 
@@ -49,3 +54,32 @@ def test_every_name_the_reminder_form_file_hands_out_is_in_it():
     exports = re.findall(r"Object\.assign\((?:window|snoozeReminderTo), \{([^}]*)\}\);", source)
     names = [part.split(":")[-1].strip() for block in exports for part in block.split(",") if part.strip()]
     assert names and [n for n in names if not re.search(rf"(?:function|const|let) {n}\b", source)] == []
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_a_half_typed_reminder_outlives_a_reload():
+    """The add form lost its words on a reload, where a note and a document keep theirs."""
+    source = (ROOT / "frontend/js/reminder-edit.js").read_text(encoding="utf-8")
+    at = source.index("  function keepComposeDraft(")
+    body = source[at : source.index("\n  }\n", at) + 5]
+    script = """
+const store = new Map(), leaving = [];
+const prefs = { get: (k, f = "") => (store.has(k) ? store.get(k) : f), set: (k, v) => store.set(k, v), remove: (k) => store.delete(k) };
+const addEventListener = (type, fn) => leaving.push(fn);
+const Event = class {};
+const box = (value = "") => ({ value, dispatchEvent() {} });
+const $ = () => ({ open: false });
+""" + body + """
+const typed = [box("call mum"), box("")];
+keepComposeDraft(typed);
+leaving[0]();
+const after = [box(), box()];
+keepComposeDraft(after);
+const restored = after.map((b) => b.value);
+after[0].value = "";
+leaving[1]();
+console.log(JSON.stringify([restored, store.size]));
+"""
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(out.stdout) == [["call mum", ""], 0]
+    assert '"reminder-draft"' in frontend_text("vault-unlock.js").split("const KEPT_TEXT_KEYS = [")[1].split("]")[0]

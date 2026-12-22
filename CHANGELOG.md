@@ -14,6 +14,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Tasks: a day in a task's words ("by Friday") shows on its row and is offered by Remind me; a template's empty box is not a task.
 - Statistics: questions about December (and "last month" in January) are answered; they were a server error.
 - Statistics: "did I miss any reminders" counts the overdue ones, "how many words did I write this week" counts words, and Home's usage names read as words with thousands separated.
+- Reminders: a half-typed reminder is still in the form after a reload, and is sealed with your other typed words at a lock.
 - Page width and chat box resizing: a drag the browser takes back (a touch scroll, a system gesture) now ends; it kept following the pointer. A press on a document's page edge alone no longer pins the width.
 - Reminders: editing and snoozing work again; the file that draws them stopped as it loaded, on two names it no longer holds.
 - Contacts: Escape, the X and Cancel ask before typed words are thrown away, in a contact and in a log line.
