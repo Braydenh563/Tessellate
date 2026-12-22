@@ -1019,7 +1019,6 @@
     const panel = wbFormatPanel();
     if (!panel) return;
     wbFormatCommandButtons();
-    for (const host of panel.querySelectorAll("span[data-alpha-for]")) wbFmtState.presetMenu(host);
     //: Capture phase: a drag's own handlers stop the event, and the read waits
     //: for the next frame, after they have moved the item.
     SURFACES.on("board", document, "pointermove", wbFormatLiveSoon, true);

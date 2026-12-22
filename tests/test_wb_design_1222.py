@@ -260,3 +260,17 @@ def test_a_picked_tool_is_announced_with_or_without_an_aria_label():
     for tool in ("link-straight", "link-curved", "lasso", "bucket"):
         tag = re.search(rf'<button [^>]*data-tool="{tool}"[^>]*>', SURFACE).group(0)
         assert "title=" in tag and "aria-label=" not in tag
+
+
+def test_the_format_panels_hook_calls_nothing_a_later_file_hangs_on_the_shared_state():
+    """`onSurface` runs its callback at once when the board is already on the page, which it is on a fresh
+    install: a call to a later file's function threw there, and the shared state the whole board starts on
+    was never handed out. Seen live on an empty data folder by test_wb_offline_outbox."""
+    src = _js("whiteboard-format.js")
+    hook = src[src.index('\n  onSurface("board", () => {') :]
+    hook = hook[: hook.index("\n  });")]
+    now = [line for line in hook.splitlines() if re.match(r"    \S", line) and "=>" not in line.split("wbFmtState.")[0]]
+    assert not [line for line in now if re.search(r"wbFmtState\.\w+\(", line)]
+    assert 'onSurface("board", () => document.querySelectorAll("#wb-format span[data-alpha-for]")' in _js(
+        "whiteboard-format-panels.js"
+    )

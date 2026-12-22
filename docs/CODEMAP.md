@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10417, frontend ids 3138, CSS sections 559, backend routes 890, backend modules 16434, test files 5003, tests 32916, plan headings 683, app scripts 44, boot scripts 59, script files 675.
+Counts: frontend functions 10418, frontend ids 3138, CSS sections 559, backend routes 890, backend modules 16434, test files 5003, tests 32917, plan headings 683, app scripts 44, boot scripts 59, script files 675.
 
-## Frontend functions (10417)
+## Frontend functions (10418)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -11697,6 +11697,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbWellExpanded` | frontend/js/whiteboard-format-colour.js:103 |
 | `wbWriteColourPair` | frontend/js/whiteboard-format-colour.js:121 |
 
+### frontend/js/whiteboard-format-panels.js (1)
+
+| Name | File:line |
+|---|---|
+| `wbFmtPresetMenu` | frontend/js/whiteboard-format-panels.js:10 |
+
 ### frontend/js/whiteboard-format-table.js (19)
 
 | Name | File:line |
@@ -11725,13 +11731,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbAutoSizeFactors` | frontend/js/whiteboard-format.js:1721 |
-| `wbAutoSizeSelection` | frontend/js/whiteboard-format.js:1757 |
-| `wbClearTextFormat` | frontend/js/whiteboard-format.js:1528 |
-| `wbClearWaypoints` | frontend/js/whiteboard-format.js:1788 |
-| `wbCopySize` | frontend/js/whiteboard-format.js:1616 |
-| `wbDrawsRough` | frontend/js/whiteboard-format.js:1849 |
-| `wbDropLoneGroups` | frontend/js/whiteboard-format.js:1600 |
+| `wbAutoSizeFactors` | frontend/js/whiteboard-format.js:1720 |
+| `wbAutoSizeSelection` | frontend/js/whiteboard-format.js:1756 |
+| `wbClearTextFormat` | frontend/js/whiteboard-format.js:1527 |
+| `wbClearWaypoints` | frontend/js/whiteboard-format.js:1787 |
+| `wbCopySize` | frontend/js/whiteboard-format.js:1615 |
+| `wbDrawsRough` | frontend/js/whiteboard-format.js:1848 |
+| `wbDropLoneGroups` | frontend/js/whiteboard-format.js:1599 |
 | `wbFmtAlphaKeys` | frontend/js/whiteboard-format.js:101 |
 | `wbFmtAngle` | frontend/js/whiteboard-format.js:435 |
 | `wbFmtApply` | frontend/js/whiteboard-format.js:232 |
@@ -11775,19 +11781,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbFormatSync` | frontend/js/whiteboard-format.js:695 |
 | `wbFormatSyncSoon` | frontend/js/whiteboard-format.js:587 |
 | `wbFormatToggle` | frontend/js/whiteboard-format.js:580 |
-| `wbGrowShapeToLabel` | frontend/js/whiteboard-format.js:1733 |
-| `wbPasteSize` | frontend/js/whiteboard-format.js:1626 |
-| `wbRemoveFromGroup` | frontend/js/whiteboard-format.js:1580 |
-| `wbReverseSelection` | frontend/js/whiteboard-format.js:1815 |
-| `wbReversedLinkFields` | frontend/js/whiteboard-format.js:1799 |
-| `wbRoughD` | frontend/js/whiteboard-format.js:1894 |
-| `wbRoughProbe` | frontend/js/whiteboard-format.js:1866 |
-| `wbRoughRandom` | frontend/js/whiteboard-format.js:1855 |
-| `wbRoughSpline` | frontend/js/whiteboard-format.js:1881 |
+| `wbGrowShapeToLabel` | frontend/js/whiteboard-format.js:1732 |
+| `wbPasteSize` | frontend/js/whiteboard-format.js:1625 |
+| `wbRemoveFromGroup` | frontend/js/whiteboard-format.js:1579 |
+| `wbReverseSelection` | frontend/js/whiteboard-format.js:1814 |
+| `wbReversedLinkFields` | frontend/js/whiteboard-format.js:1798 |
+| `wbRoughD` | frontend/js/whiteboard-format.js:1893 |
+| `wbRoughProbe` | frontend/js/whiteboard-format.js:1865 |
+| `wbRoughRandom` | frontend/js/whiteboard-format.js:1854 |
+| `wbRoughSpline` | frontend/js/whiteboard-format.js:1880 |
 | `wbSetLinkRoute` | frontend/js/whiteboard-format.js:471 |
-| `wbStepFontSize` | frontend/js/whiteboard-format.js:1535 |
-| `wbToggleLabelFit` | frontend/js/whiteboard-format.js:1522 |
-| `wbTurnSelection` | frontend/js/whiteboard-format.js:1550 |
+| `wbStepFontSize` | frontend/js/whiteboard-format.js:1534 |
+| `wbToggleLabelFit` | frontend/js/whiteboard-format.js:1521 |
+| `wbTurnSelection` | frontend/js/whiteboard-format.js:1549 |
 
 ### frontend/js/whiteboard-frames.js (18)
 
@@ -40632,7 +40638,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32916)
+## Tests (32917)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45336,7 +45342,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_data_clip_keys.py | 5 |
 | tests/test_wb_default_link.py | 1 |
 | tests/test_wb_delete_board_name_l113.py | 1 |
-| tests/test_wb_design_1222.py | 23 |
+| tests/test_wb_design_1222.py | 24 |
 | tests/test_wb_diagram.py | 3 |
 | tests/test_wb_dimension.py | 5 |
 | tests/test_wb_dog1_fixb.py | 16 |

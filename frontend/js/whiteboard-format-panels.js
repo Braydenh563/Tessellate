@@ -7,7 +7,7 @@
 
   //: The presets are one menu behind a chevron at the end of the slider's line, where five buttons took a second line.
   const WB_FMT_PRESETS = [0, 25, 50, 75, 100];
-  wbFmtState.presetMenu = function wbFmtPresetMenu(host) {
+  function wbFmtPresetMenu(host) {
     const slider = document.getElementById(`wb-fmt-${host.dataset.alphaFor}`);
     const word = slider.getAttribute("aria-label");
     const menu = kebabMenu(
@@ -28,7 +28,9 @@
     caret.setAttribute("aria-hidden", "true");
     opener.replaceChildren(caret);
     host.replaceWith(menu);
-  };
+  }
+  //: Here, not in whiteboard-format.js's own hook: a board already on the page runs that hook while this file is still to come.
+  onSurface("board", () => document.querySelectorAll("#wb-format span[data-alpha-for]").forEach(wbFmtPresetMenu));
 
   //: **Board style presets** (draw.io's Diagram style panel): with nothing selected, the Format panel's
   //: Style tab lists twelve colour schemes (fill, line, text); one press writes them across every shape,
