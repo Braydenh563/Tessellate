@@ -57,7 +57,7 @@ def test_the_pie_is_the_chart_recipe_not_a_second_chart():
 def test_the_category_mix_widget_is_on_the_dashboard_and_findable():
     dash = frontend_text("dashboard.js")
     assert re.search(r"\bmix: \{ title: \"ph:chart-pie Category mix\"", dash)
-    assert "mix: \"notes\"" in dash
+    assert "mix: \"sorted\"" in dash
     assert "render: (body) => renderCategoriesWidget(body, true)" in dash
     body = _function(dash, "renderCategoriesWidget")
     assert 'kind: "pie"' in body and "drawAskChart(host" in body and "categoryDotColour(name)" in body

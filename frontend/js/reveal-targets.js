@@ -537,8 +537,8 @@
       },
       el: "dash-edit",
     },
-    //: The Quick access tiles' own editor, opened from the Customise menu (`dashCustomiseItems`); the ring is on the menu's button.
-    "dash-customise": { tab: "dashboard", open: () => dashCustomiseItems().find((i) => i.group === "quick")?.run(), el: "dash-customise" },
+    //: The Quick access tiles, in Edit layout, as the row's own ⋯ opens them (`dashQuickItems`).
+    "dash-customise": { tab: "dashboard", open: async () => { await lazyScript("/js/app-features.js"); if (!dashEditMode) await dashQuickItems()[0].run(); }, el: "dash-quicklinks" },
     //: Below 1100 the form is a sheet opened by New reminder
     //: (`openReminderCompose`); above, it is on the page.
     "reminder-magic": { tab: "reminders", open: () => openReminderCompose(), el: "reminder-magic", focus: true },
@@ -755,8 +755,8 @@
     if (/Voice notes/.test(message)) return "voice";
     if (/Search by meaning/.test(message)) return "semantic";
     if (/Import documents/.test(message)) return "documents";
-    if (/RapidOCR/.test(message)) return "rapidocr";
-    if (/Search inside images|Tesseract/.test(message)) return "ocr";
+    if (/RapidOCR|Read text in pictures(?! another)/.test(message)) return "rapidocr";
+    if (/another way|Tesseract/.test(message)) return "ocr";
     if (/Python|Pyodide/.test(message)) return "pyodide";
     if (/Translate/.test(message)) return "translate";
     if (/Live captions/.test(message)) return "captions";

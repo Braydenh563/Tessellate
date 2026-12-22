@@ -47,7 +47,7 @@ const buddy = { id: "nm-buddy", className: "", hasAttribute: (n) => n in attrs }
 const document = { getElementById: (id) => (id === "nm-buddy" ? buddy : null), documentElement: { hasAttribute: () => false } };
 const atlasTailCalm = { rest: { on: true }, scroll: { on: false }, flat: { ready: null, job: null, soonAt: 0 } };
 const drawn = [];
-atlasTailCalm.flat.still = () => true;
+atlasTailCalm.flat.running = () => [];
 atlasTailCalm.flat.prepare = () => drawn.push(clock);
 """
 

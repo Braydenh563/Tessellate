@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 from tests._app_js import frontend_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -53,8 +54,8 @@ console.log(JSON.stringify(out));
 
 def test_the_panel_offers_them_only_with_nothing_selected():
     assert 'id="wb-board-style"' in HTML and 'id="wb-board-style-list"' in HTML
-    #: The panel has one '?' (2026-12-22); each group's help is a part of its popover, no longer a popover of its own.
-    assert 'data-fmt-help="boardstyle" id="wb-fmt-help-boardstyle"' in HTML
+    #: The panel has one short card (2026-12-22); the rows are written down in its Guide page.
+    assert "named board styles" in guide("board-format-options")
     sync = FMT[FMT.index("function wbFormatSync() {"):]
     assert 'getElementById("wb-board-style")' in sync[:3000]
     assert "wbFmtState.board.show(" in sync[:3000]

@@ -135,10 +135,15 @@ disagree, the most recent dated entry wins.
    prose; five-line reports; briefs that name files and numbers rather than
    explain.
 13. **Help moves with the UI.** A commit that adds, moves, renames or
-   removes a control updates, in the same commit, every help surface that
-   names it: the `data-help-for` popovers, Settings, Help, the Guide's
-   topics (`ai/help_chat.py`, `ai/help_topics_more.py`) and the manual paths
-   (`tests/test_manual_parity.py`). Briefs say so; merges check it.
+   removes a control updates its Guide topic in the same commit
+   (`ai/help_topics*.py`; `tests/test_manual_parity.py` looks there), plus
+   any hint, tour or card that names it. The help card behind the '?' gets
+   it only if it earns one of the card's four rows, which means another row
+   goes: a card never grows. `tests/test_help_short.py` holds the limits
+   (`docs/DESIGN.md`, Words). Why: each feature used to add its own sentence
+   to the nearest popover and nothing took one out, until the '?' beside
+   "Your reminders" was 432 words with a scrollbar (owner, 2026-12-22:
+   "walls of text I cant be bothered to read"). Briefs say so; merges check it.
 
 ## 3. Where things are written down
 

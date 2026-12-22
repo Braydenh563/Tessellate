@@ -11,5 +11,5 @@ def test_info_toast_replaced_and_dropped_on_tab_change():
     status = frontend_text("status.js")
     assert "function infoOff(" in status
     assert 'isError = "";' in status and 'infoOff();' in status
-    assert 'note.info = isError === "";' in status
+    assert 'info: isError === "" }' in status
     assert "infoOff();" in frontend_text("navigation-tabs.js")

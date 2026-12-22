@@ -37,7 +37,7 @@ from tessellate.core.database import UNCATEGORISED
 from tessellate.core.deps import get_session
 from tessellate.core.emoji import icon_or_none
 from tessellate.core.validation_copy import Said
-from tessellate.entry import manager, moving
+from tessellate.entry import category_icons, manager, moving
 from tessellate.entry import manager_categories
 from tessellate.entry import manager_text
 from tessellate.repo import audit as audit_repo
@@ -85,16 +85,17 @@ class ColourBody(BaseModel):
 
 
 class IconBody(BaseModel):
-    """`ph-` and a Phosphor name, one emoji, or null for the colour dot. Required, as `ColourBody` is."""
+    """`ph-` and a Phosphor name, one emoji, `dot` for the colour dot, or null
+    for automatic. Required, as `ColourBody` is."""
 
     icon: str | None
 
     @field_validator("icon")
     @classmethod
     def _one_icon(cls, value: str | None) -> str | None:
-        if value is None or icon_or_none(value):
+        if value in (None, category_icons.DOT) or icon_or_none(value):
             return value
-        raise ValueError("An icon is ph- and a Phosphor name, or one emoji")
+        raise ValueError("An icon is ph- and a Phosphor name, one emoji, or dot")
 
 
 class CreateBody(BaseModel):
@@ -165,7 +166,7 @@ def list_categories(
     session: Session = Depends(get_session),
 ) -> list[dict]:
     """Every category with its live note count, biggest first."""
-    rows = manager_categories.all_categories(session)
+    rows = manager_categories.all_categories(session, settle_icons=True)
     response.headers["X-Total-Count"] = str(len(rows))
     return rows[:limit]
 
@@ -380,11 +381,27 @@ def set_category_colour(
 def set_category_icon(
     category_id: int, body: IconBody, session: Session = Depends(get_session)
 ) -> dict:
-    """Choose a category's icon, or send null to go back to its colour dot."""
+    """Choose a category's icon or its colour dot, or send null for automatic."""
     category = _existing_category(session, category_id)
     category.icon = body.icon
     session.commit()
-    return {"id": category.id, "name": category.name, "icon": category.icon}
+    return _icon_said(session, category)
+
+
+def _icon_said(session: Session, category) -> dict:  # noqa: ANN001
+    category_icons.settle(session)
+    session.refresh(category)
+    worn = category_icons.worn(category, category_icons.automatic_on())
+    return {"id": category.id, "name": category.name, "picked": category.icon, **worn}
+
+
+@router.get("/icon-options")
+def category_icon_options(
+    name: str = Query(max_length=100), category_id: int | None = None, session: Session = Depends(get_session)
+) -> dict:
+    """The automatic icon and every other that fits, for a category or a name being typed."""
+    category = _existing_category(session, category_id) if category_id is not None else None
+    return category_icons.options(session, name, category)
 
 
 @router.put("/{category_id}")

@@ -115,8 +115,7 @@ def test_help_says_what_a_card_does() -> None:
     assert "preview" in topic["body"].lower()
     assert "above your message" in topic["body"]
     assert len(topic["body"]) < 1900
-    index = _read("frontend", "index.html")
-    assert "Press a card for a preview with Open" in index
+    assert "Press a card for a preview with Open" in next(t["body"] for t in help_chat.HELP_TOPICS if t["id"] == "attach-picker")
 
 
 def app_css() -> str:

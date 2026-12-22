@@ -101,9 +101,9 @@ def test_the_layout_control_says_what_distance_means_and_the_guide_agrees():
     html = (ROOT / "frontend" / "index.html").read_text()
     row = html[html.index('id="graph-layout-label"') :][:900]
     assert 'data-help-for="graph-layout-help"' in row
-    #: The whole box: the four pickers' own lines come first in it, so the Map of meaning paragraph is further down.
-    help_box = html[html.index('id="graph-layout-help"') :].split("</div>")[0]
-    assert "closer" in help_box and "meaning" in help_box and "words" in help_box
+    from tests._guide import guide
+
+    assert "closer is more alike" in guide("graph-draft-map")
     from tests._help_text import help_chat_text
 
     assert "shared words" in help_chat_text()

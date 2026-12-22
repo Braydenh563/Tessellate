@@ -297,6 +297,8 @@ button.wb-export-format:disabled {
 .wb-map-templates-row {
   display: flex;
   gap: var(--space-1);
+  padding: var(--ring-room);
+  margin: calc(-1 * var(--ring-room));
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
@@ -872,10 +874,11 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 }
 @media (pointer: coarse) {
   .wb-empty-hint-actions {
-    padding-block: 0;
+    padding-block: var(--space-1);
   }
   .wb-empty-hint-actions > .linklike {
     min-block-size: var(--target-min);
+    margin-block: 0;
   }
 }
 /* What an emptied board says once its card is put away (audit 1028 B34): the

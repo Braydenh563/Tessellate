@@ -132,7 +132,9 @@ def test_the_drop_saves_every_card_column_and_the_head_menu_moves_across() -> No
     drag = WIDGETS[WIDGETS.index('card.addEventListener("dragend"') :][:400]
     assert "columns: renderDashboard.columnsNow(grid)" in drag
     assert "grid.ondragover = " in WIDGETS and "renderDashboard.dragOver(e, dragged, grid)" in WIDGETS
-    assert "Move left" in WIDGETS and "Move right" in WIDGETS
+    #: The menu is dash-edit.js's since 2026-12-22 (one mode, and the same rows on a right-click).
+    tools = frontend_text("dash-edit.js")
+    assert "Move left" in tools and "Move right" in tools and "columns: { ...columns, [name]: to }" in tools
     assert "sizeDashWidgets.pins = " in WIDGETS
 
 

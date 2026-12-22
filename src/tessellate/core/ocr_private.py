@@ -54,7 +54,7 @@ def extract_private_in_background(
 
 
 def extract_private_and_store(upload_id: int, image_path: Path) -> None:
-    """Tesseract (or RapidOCR) on a plain copy of a sealed picture, as the
+    """The local reader on a plain copy of a sealed picture, as the
     session that filed it. The text is written through the ORM (so the
     sealing hook encrypts it) only after the door is checked again; a lock
     mid-run keeps nothing and `for_background` removes the plain copy."""

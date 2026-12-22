@@ -592,23 +592,33 @@ function categoryColour(name, automatic = null) {
   return automatic;
 }
 const categoryDotColour = (name) => categoryColour(name, categoryAutoDot(name));
-//: A dot that can be repainted: it remembers whose it is, so a colour chosen
-//: while it is on screen reaches it without a redraw of the list.
-//: A marker dot (the sidebar's, the Manage panel's; not a chip with words) wears
-//: the category's icon in its colour when it has one (L-ui-modernisation-1379):
-//: `ph-` and a name as a glyph, an emoji as text. The classes it added are kept,
-//: so a repaint after the icon changes takes them off again.
-function paintCategoryDot(el, name) {
+//: **The one painter of a category's mark** (owner, 2026-12-22: "not just colours but icons"; DESIGN.md, "A
+//: category's mark"): its icon in its colour, or its colour dot when it has none. `el` is the mark itself
+//: (`.category-mark`) or a chip holding the name, which gets one in front. The element remembers whose it is, so
+//: `loadCategories` repaints a colour or an icon chosen while it is on screen. An emoji is drawn from `data-emoji`,
+//: never as text: a chip's words stay the category's name.
+function paintCategoryDot(el, name, { icon = "", colour = "" } = categoryMeta.get(name) || {}) {
+  let mark = el.matches(".category-mark") ? el : el.querySelector(":scope > .category-mark");
+  if (!mark) {
+    mark = Object.assign(document.createElement("i"), { className: "category-mark", ariaHidden: "true" });
+    el.prepend(mark);
+  }
   el.dataset.categoryDot = name;
-  el.style.setProperty("--category-dot", categoryDotColour(name));
-  if (!el.matches(".category-row-dot, .manage-cat-dot")) return;
-  const icon = categoryMeta.get(name)?.icon || "";
-  const glyph = /^ph-[a-z0-9-]+$/.test(icon) ? icon : "";
-  el.classList.remove(...(el.dataset.categoryIcon || "").split(" ").filter(Boolean));
-  const added = [glyph, el.classList.contains("ph") ? "" : glyph && "ph", icon && "has-category-icon"].filter(Boolean);
-  el.classList.add(...added);
-  el.dataset.categoryIcon = added.join(" ");
-  el.textContent = glyph ? "" : icon;
+  el.style.setProperty("--category-dot", colour ? CATEGORY_PALETTE[colour] || colour : categoryDotColour(name));
+  const glyph = /^ph-[a-z0-9-]+$/.test(icon || "") ? icon : "";
+  mark.classList.remove(...(mark.dataset.categoryIcon || "").split(" ").filter(Boolean));
+  const added = [glyph, glyph && "ph", icon && "has-category-icon"].filter((c) => c && !mark.classList.contains(c));
+  mark.classList.add(...added);
+  mark.dataset.categoryIcon = added.join(" ");
+  mark.dataset.emoji = glyph ? "" : icon || "";
+}
+//: A mark for a place that writes the name itself (a menu row, a table cell, a line of facts).
+function categoryMark(name, className = "") {
+  const mark = document.createElement("i");
+  mark.className = `category-mark ${className}`.trim();
+  mark.setAttribute("aria-hidden", "true");
+  paintCategoryDot(mark, name);
+  return mark;
 }
 
 // name -> {id, count}. Needed because renaming and deleting work on ids,

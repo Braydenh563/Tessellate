@@ -155,9 +155,9 @@ def test_the_document_editor_asks_the_same_reader_in_both_passes():
 
 
 def test_the_tidy_pass_knows_every_unambiguous_member():
-    from tessellate.ai import composer_tidy
+    from tessellate.ai import proofread
 
-    missing = {k: v for k, v in FAMILY.items() if composer_tidy._APOSTROPHES.get(k) != v}
+    missing = {k: v for k, v in FAMILY.items() if proofread._APOSTROPHES.get(k) != v}
     assert not missing, missing
 
 

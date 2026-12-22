@@ -55,7 +55,7 @@ class RoamMixin:
         self.covers, self.covers_at = list(covers), now
         if self.tuck is not None:
             self._check_tuck(now)
-        self._note_new_edges(now)
+        self._note_new_edges(now, self.roam and not self.settled)
         if self.hang_on is not None:
             self._check_hang(now)
         if self.perch is None:
@@ -79,13 +79,13 @@ class RoamMixin:
         else:
             self.perch = cur
 
-    def _note_new_edges(self, now: float) -> None:
+    def _note_new_edges(self, now: float, goes: bool) -> None:
         """A window top (else a title bar) not seen in the last scan: go to it within `CLIMB_SOON` seconds, once
-        the stand it is in ends early. The keys seen are kept so one window is new once (INBOX 1692 n)."""
+        the stand it is in ends early, when it `goes` (roams, and is not Calm or Still). The keys seen are kept so one window is new once (INBOX 1692 n)."""
         keys = {p.key for p in self.windows} | {p.key for p in self.hangs}
         fresh = keys - self.seen_keys
         self.seen_keys = keys
-        if not fresh or self.perch is not None or not (self.roam and self.roam_windows) or self.reduced:
+        if not fresh or self.perch is not None or not (goes and self.roam_windows) or self.reduced:
             return
         kind = "climb" if any(p.key in fresh for p in self._candidates()) else "hang" if any(p.key in fresh for p in self.hangs) else ""
         if not kind:

@@ -36,9 +36,6 @@ JS = ROOT / "frontend" / "js"
 #: Calls whose message is an expected situation: each must be an "info" toast.
 #: Keyed by file, then the first argument's source text (whitespace folded).
 EXPECTED = {
-    'improve-panel.js': [
-        '"Write something first, then improve it."',
-    ],
     'ai-tools.js': [
     ],
     'app.js': [

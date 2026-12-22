@@ -79,9 +79,7 @@ def test_the_views_are_named_for_what_they_are_with_a_hint_and_a_guide_line():
     assert '["canvas", "Picture", "image"], ["blocks", "List", "list-bullets"]' in embed
     # The ids stay: stored views and the layout rules read them.
     assert 'dataset.docView = mode' in docs and '[data-dgm-layout="canvas"]' in CSS
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "Picture gives the drawing the room, List gives the blocks list the room, and Source is the text." in html
-    assert "Picture gives the drawing the room, List gives the blocks list the room, and Source is the text." in embed
+    assert '"Picture or List gives one side the space."' in embed
     from tessellate.ai.help_chat import HELP_TOPICS
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-blocks"))

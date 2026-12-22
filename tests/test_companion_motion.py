@@ -616,12 +616,13 @@ def test_it_follows_a_tab_change_only_once_you_stay_and_comes_in_smoothly():
 def test_reduce_actions_and_atlas_stances_at_rest():
     # INBOX 430: "a Reduce actions setting (Appearance > Companion) ... Off,
     # Fewer (the default) and Normal", and stances of each look's own.
+    # Intent moved (the owner, 2026-12-22, L-general-3388): Calm is the default, Lively and Still beside it; Fewer only for whoever had chosen it.
     assert 'id="avatar-buddy-actions"' in HTML
-    for value in ('value="off"', 'value="fewer"', 'value="normal"'):
+    for value in ('value="calm">Calm', 'value="normal">Lively', 'value="off">Still', 'value="fewer" hidden'):
         assert value in HTML[HTML.index('id="avatar-buddy-actions"') :][:400]
     decide = _fn("nameMarkBuddyDecide")
     # Fewer is a third, except in its large view, where it is watched.
-    assert "if (!NMB_QUIET_ACTS.includes(act)) w *= { off: 0, fewer: nmb.visit ? 1 : 0.33, normal: 1 }[actions] ?? 0.33;" in decide
+    assert "if (!NMB_QUIET_ACTS.includes(act)) w *= { off: 0, calm: Number(!!nmb.visit), fewer: nmb.visit ? 1 : 0.33, normal: 1 }[actions] ?? 0;" in decide
     assert "if (stance && (!nmb.atlasLook || nmb.atlasLook !== stance.look)) w = 0;" in decide
     for stance, look in (("hips", "masculine"), ("hip", "masculine"), ("clasp", "feminine"), ("sway", "feminine")):
         assert f'{stance}: {{ ms:' in AV and f'look: "{look}" }}' in AV
@@ -883,7 +884,7 @@ def test_its_reactions_come_and_go_gradually_and_it_gets_bored() -> None:
     # Woken slowly (a yawn, a stretch, a look), awake 45s at least; hover and
     # click answered through the model; boredom drives a few steps over or a
     # wander and back, never while you type or read near it, pinned, on an
-    # errand, with Reduce actions off or with it switched off.
+    # errand, with Behaviour Calm (the default since L-general-3388) or Still, or with it switched off.
     wake = _fn("nameMarkBuddyWake")
     assert 'nameMarkBuddyAct("yawn", 1700);' in wake and 'setTimeout(() => nameMarkBuddyAct("wake"), 1800)' in wake
     assert "nmb.awakeUntil = Date.now() + NMB_AWAKE_MS;" in wake
@@ -893,7 +894,7 @@ def test_its_reactions_come_and_go_gradually_and_it_gets_bored() -> None:
     assert "const how = nameMarkBuddyClickReaction(wasAsleep, wasAsleep ? 1 : nmb.pokes.length, sinceLast, groggy, lastHow);" in build
     assert "nameMarkBuddyHover(0);" in build
     wander = _fn("nameMarkBuddyWander")
-    for guard in ("nmb.pinned", 'nmb.perch === "errand"', 'nameMarkBuddyActions() === "off"', 'nameMarkBuddyActOff("wander")',
+    for guard in ("nmb.pinned", 'nmb.perch === "errand"', '["calm", "off"].includes(nameMarkBuddyActions())', 'nameMarkBuddyActOff("wander")',
                   "now - (nmb.keyAt || 0) < 20000", "nameMarkBuddyMenuOpen()"):
         assert guard in wander, guard
     assert "now - nmb.home.at > 30000" in wander

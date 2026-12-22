@@ -440,24 +440,11 @@
         const sub = document.createElement("p");
         sub.className = "muted manage-cat-sub";
         sub.textContent = "Rename, merge or remove a tag everywhere it is used. What it was on is always kept.";
-        const helpBody = document.createElement("div");
-        helpBody.className = "help-body hidden";
-        helpBody.id = "manage-tags-help";
-        helpBody.setAttribute("role", "dialog");
-        helpBody.setAttribute("aria-label", "About managing tags");
-        for (const line of [
-          "Rename changes a tag on every note, document, file and saved link that has it. Renaming onto a tag that exists merges the two.",
-          "Merge into folds one or more tags into another. Select several with Space to merge or remove them together. Tags that look like one (Idea and ideas, to-do and todo) are offered as one merge above the list.",
-          "Sort by name, by how many notes carry a tag, or by the one used most recently. Used once shows the tags only one note carries, the usual place for a typo. The count after a tag shows its notes.",
-          "Remove everywhere takes the tag off notes, documents, files and saved links. None of them is ever deleted, and every change can be undone.",
-          "To add or remove tags on particular notes, choose Select in the Notes list, tick them and press Tags. To change one note's tags, right-click a tag on its card.",
-          "A suggested tag you turn down on three notes or more is offered less on every note. Turned down, under the list, lists them; Offer again puts one back.",
-          "Keys: arrows move, Space selects, Enter shows the notes, F2 renames, Delete removes.",
-        ]) {
-          const p = document.createElement("p");
-          p.textContent = line;
-          helpBody.appendChild(p);
-        }
+        const helpBody = helpCard("manage-tags-help", "About managing tags", "Change a tag everywhere it is used, in one go.", [
+          ["Rename", "To a tag you already have, and the two become one."],
+          ["Several at once", "Select them, then merge or remove."],
+          ["Remove", "Takes off the tag. Your notes are kept."],
+        ], "tag-manager#Rename, merge, remove");
         const tools = document.createElement("div");
         tools.className = "manage-cat-tools";
         const filter = document.createElement("input");

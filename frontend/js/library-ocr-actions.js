@@ -150,7 +150,7 @@
       ...foldedRows(),
       {
         label: "ph:gear Manage readers in Settings", title: "Manage readers and models",
-        description: "Install, reinstall or remove Tesseract, and choose the reading models, in Settings", group: "manage",
+        description: "Install or remove a reader, add a reading language, and choose the reading models, in Settings", group: "manage",
         run: ocrOpenReaderSettings,
       },
     ];

@@ -50,20 +50,14 @@
                 <h3 class="inline-h3">Model backend</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="backend-help" role="dialog" aria-label="About model backends">
-                <p>
-                  Ollama powers the chat answers and auto-filing. Install it from
-                  ollama.com, start it, and this screen lights up. Capturing notes
-                  and keyword search work fine without it.
-                </p>
-                <p>
-                  The second option covers any server speaking the OpenAI API:
-                  LM Studio, llama.cpp's server, Jan and vLLM are all the same
-                  choice, differing only by address. Leave the address blank for
-                  the usual one (Ollama <code>:11434</code>, LM&nbsp;Studio
-                  <code>:1234/v1</code>); fill it in if you started the server on
-                  your own port.
-                </p>
+              <div class="help-body hidden" id="backend-help" role="dialog" aria-label="About model backends" data-guide="models#Connect one">
+                <p>Choose the program on this computer that runs your AI model.</p>
+                <ul>
+                  <li><b>Easiest</b> Install Ollama from ollama.com and start it.</li>
+                  <li><b>Another one</b> Pick the second choice for LM Studio, llama.cpp, Jan or vLLM.</li>
+                  <li><b>Address</b> Leave it empty unless you changed the port.</li>
+                  <li><b>No model</b> Notes and word search work without one.</li>
+                </ul>
               </div>
               <div class="setting-row" data-this-computer>
                 <div class="setting-label">
@@ -91,11 +85,7 @@
                 <span>
                   Keep Atlas on this machine
                   <small class="muted">
-                    Recommended, and on by default. Refuses any model backend
-                    that isn't on this computer or your own network, so your
-                    notes can't be sent over the internet by a mistyped
-                    address. Turn it off only if you deliberately want to use a
-                    hosted API.
+                    Recommended. Refuses a model that isn't on this computer or your own network, so a mistyped address can't send your notes out.
                   </small>
                 </span>
               </label>
@@ -104,10 +94,7 @@
                 <span>
                   Hide the "No model connected" notices
                   <small class="muted">
-                    Atlas still answers from your notes without a model. This
-                    only stops the banner above Ask, Chat and the writing
-                    desk. The caret beside Connect a model in the banner
-                    turns it on too. Saved on this device.
+                    Hides the banner above Ask, Chat and the writing desk. Atlas still answers from your notes.
                   </small>
                 </span>
               </label>
@@ -146,14 +133,12 @@
                   <option value="notes">Quoted from your notes</option>
                 </select>
               </div>
-              <div class="help-body hidden" id="ask-answerer-help" role="dialog" aria-label="About who answers Ask">
-                <p>
-                  Your model writes the answer in Ask, citing your notes. Choose
-                  quoted from your notes and a plain question is answered by the
-                  app's own answerer, with no model. The switch beside the answer
-                  length in Ask is the same choice. With no model running the
-                  answer is always from your notes.
-                </p>
+              <div class="help-body hidden" id="ask-answerer-help" role="dialog" aria-label="About who answers Ask" data-guide="ask-answerer">
+                <p>Choose who writes answers in Ask.</p>
+                <ul>
+                  <li><b>Your model</b> Writes in its own words and names your notes.</li>
+                  <li><b>Quoted</b> Uses sentences from your notes, with no model.</li>
+                </ul>
               </div>
               <!-- What the backend actually says about the model in use: its
                    size, quantisation, the window it will run at, and whether
@@ -189,22 +174,13 @@
                   title="Context window in tokens" aria-description="Tokens this model is run at. Leave empty for the model file's own value." class="setting-control">
               </div>
               <p id="model-context-note" class="muted"></p>
-              <div class="help-body hidden" id="model-context-help" role="dialog" aria-label="About the context window">
-                <p>
-                  The context window is how much of your conversation and notes
-                  the model can hold at once, counted in tokens. Empty means
-                  auto: the app uses the model's own window, held back only by
-                  how much free memory the cache for that window would need.
-                  With llama.cpp the server sets the window when it loads the
-                  model, so the app follows the number it reports.
-                </p>
-                <p>
-                  Set a number when you know better than the file does, for
-                  example when you started llama.cpp with a larger window, or
-                  when you want to hold a big model to a smaller one so it
-                  loads faster and uses less memory. The setting is remembered
-                  per model, so a small model and a large one can differ.
-                </p>
+              <div class="help-body hidden" id="model-context-help" role="dialog" aria-label="About the context window" data-guide="context-window#Auto or a number">
+                <p>How much of your chat and notes the model can read at once.</p>
+                <ul>
+                  <li><b>Leave it empty</b> The app picks what fits this computer.</li>
+                  <li><b>Smaller</b> Loads faster and uses less memory.</li>
+                  <li><b>Bigger</b> Holds longer chats, if your computer has room.</li>
+                </ul>
               </div>
               <div class="row help-head">
                 <h3>Utility model</h3>
@@ -240,23 +216,19 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
               </div>
-              <div class="help-body hidden" id="pick-model-by-task-help" role="dialog" aria-label="About picking the model by task">
-                <p>
-                  Off by default. When on, and two or more chat models are
-                  installed, a short simple question is answered by the
-                  utility model and a long or involved one by the chat model.
-                  A model you pick for a feature, or with Regenerate with,
-                  always wins. Needs a utility model set above.
-                </p>
+              <div class="help-body hidden" id="pick-model-by-task-help" role="dialog" aria-label="About picking the model by task" data-guide="models#Choose and tune">
+                <p>Use a small model for quick questions and your chat model for long ones.</p>
+                <ul>
+                  <li><b>You need</b> Two chat models, and a utility model chosen above.</li>
+                  <li><b>Your choice wins</b> A model you pick for a feature is always used.</li>
+                </ul>
               </div>
-              <div class="help-body hidden" id="utility-model-help" role="dialog" aria-label="About the utility model">
-                <p>
-                  Quick background jobs run on this model, so a big slow
-                  chat model isn't tied up categorising every note. Point it
-                  at a small fast model (e.g. llama3.2) and let a bigger one
-                  answer your questions. Leave as “Same as chat model” to
-                  keep it simple.
-                </p>
+              <div class="help-body hidden" id="utility-model-help" role="dialog" aria-label="About the utility model" data-guide="model-jobs#Utility model">
+                <p>A small, fast model for background jobs, such as filing notes.</p>
+                <ul>
+                  <li><b>Why</b> Your big model stays free for your questions.</li>
+                  <li><b>Keep it simple</b> Leave it as Same as chat model.</li>
+                </ul>
               </div>
               <!-- Vision-capable models (ROADMAP.md's largest open item).
                    Same "Same as X" shape the utility model above already
@@ -277,12 +249,12 @@
               </div>
               <p id="vision-model-note" class="status"></p>
               <p class="muted">Used for images in chat. Auto-detect picks one that can see.</p>
-              <div class="help-body hidden" id="vision-model-help" role="dialog" aria-label="About the vision model">
-                <p>
-                  “Auto-detect” uses the first installed model that reports
-                  it can see images. Pick one by hand if you have several,
-                  or if auto-detect isn't finding the one you want.
-                </p>
+              <div class="help-body hidden" id="vision-model-help" role="dialog" aria-label="About the vision model" data-guide="model-jobs#Pictures and scans">
+                <p>The model that looks at your pictures.</p>
+                <ul>
+                  <li><b>Auto-detect</b> Uses the first model you have that can see.</li>
+                  <li><b>Pick one</b> If you have several, or the wrong one is used.</li>
+                </ul>
               </div>
 
               <!-- Separate from the vision model above, and the reason is not
@@ -307,14 +279,12 @@
               </div>
               <p id="ocr-model-note" class="status"></p>
               <p class="muted">OCR for scanned PDFs and text in images. Automatic prefers a dedicated reader.</p>
-              <div class="help-body hidden" id="ocr-model-help" role="dialog" aria-label="About reading text">
-                <p>
-                  Left on “Automatic”, this prefers a document reader
-                  (GLM-OCR, DeepSeek-OCR, PaddleOCR-VL) when you have one
-                  installed, then falls back to your vision model. Scanned
-                  PDFs also need the “Read scanned PDFs” extra, in
-                  Settings, Packages.
-                </p>
+              <div class="help-body hidden" id="ocr-model-help" role="dialog" aria-label="About reading text" data-guide="model-jobs#Pictures and scans">
+                <p>The model that reads words in pictures and scans.</p>
+                <ul>
+                  <li><b>Automatic</b> Uses a document reader if you have one, or your picture model.</li>
+                  <li><b>Scanned PDFs</b> Need the "Read scanned PDFs" extra, in Settings, Packages.</li>
+                </ul>
               </div>
             </details>
 
@@ -356,24 +326,13 @@
                   title="Reset every feature's model" aria-description="Hand every feature back to the model it inherits"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Reset every feature</button>
               </div>
               <p id="feature-models-reset-note" class="muted"></p>
-              <div class="help-body hidden" id="feature-models-help" role="dialog" aria-label="About a model per feature">
-                <p>
-                  A feature left on “inherited” follows the chat model above, or
-                  the utility model where the feature is a background one, so
-                  changing your chat model changes it too. Give one a model of
-                  its own when the job is different: a bigger model for drafting,
-                  a small quick one for the Guide.
-                </p>
-                <p>
-                  The Chat tab, the Ask tab and the Writing room each have the
-                  same choice in a dropdown beside where you type. It is the
-                  same setting: change it in either place and the other follows.
-                </p>
-                <p>
-                  Reset on a row hands that feature back to what it inherits.
-                  The button below does the same for every feature at once and
-                  says how many it will clear.
-                </p>
+              <div class="help-body hidden" id="feature-models-help" role="dialog" aria-label="About a model per feature" data-guide="model-jobs#Per feature">
+                <p>Give one part of the app its own model.</p>
+                <ul>
+                  <li><b>Inherited</b> Follows the chat or utility model above.</li>
+                  <li><b>When to change</b> A bigger model for writing, a small one for the Guide.</li>
+                  <li><b>Undo</b> Reset on a row goes back to inherited.</li>
+                </ul>
               </div>
             </details>
             </div>
@@ -405,12 +364,12 @@
                 </div>
               </summary>
               <p class="muted">Each row starts at what the model recommends for itself.</p>
-              <div class="help-body hidden" id="sampling-help" role="dialog" aria-label="About these settings">
-                <p>
-                  How the model picks its words. Each row starts at what
-                  this model recommends for itself, change one only if you
-                  have a reason, and Reset puts it back.
-                </p>
+              <div class="help-body hidden" id="sampling-help" role="dialog" aria-label="About these settings" data-guide="models#Choose and tune">
+                <p>How the model picks its words, which most people never need to change.</p>
+                <ul>
+                  <li><b>Starting point</b> Each row starts at what the model recommends.</li>
+                  <li><b>Go back</b> Reset puts a row back.</li>
+                </ul>
               </div>
               <p id="sampling-model" class="muted text-sm"></p>
               <div id="sampling-rows"></div>
@@ -443,20 +402,13 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Runs your installed models on your own notes and recommends one.</p>
-              <div class="help-body hidden" id="bench-help" role="dialog" aria-label="About the model bench">
-                <p>
-                  Each model files a sample of your notes, answers a question
-                  about each one from three notes shown to it, and calls a
-                  search tool five times. Filing is right when it picks the
-                  category you chose; an answer is right when it names the note
-                  the question came from.
-                </p>
-                <p>
-                  Everything runs on this computer, against the model server
-                  you set above. Forty notes over two models takes a few
-                  minutes to half an hour. Stop ends the run; a stopped run
-                  makes no recommendation.
-                </p>
+              <div class="help-body hidden" id="bench-help" role="dialog" aria-label="About the model bench" data-guide="model-bench#Run it">
+                <p>Test your models on your own notes to see which does best.</p>
+                <ul>
+                  <li><b>What it tries</b> Filing notes, answering questions and using a tool.</li>
+                  <li><b>How long</b> A few minutes to half an hour. Stop ends it.</li>
+                  <li><b>Private</b> It all runs on this computer.</li>
+                </ul>
               </div>
               <div id="bench-models" class="bench-models" role="group" aria-label="Models to test"></div>
               <div class="row gap">
@@ -506,24 +458,14 @@
                 <button type="button" id="hardware-reset" class="ghost small">Use detected</button>
                 <button type="button" id="hardware-cancel" class="ghost small">Cancel</button>
               </form>
-              <div class="help-body hidden" id="suggested-help" role="dialog" aria-label="About these downloads">
-                <p>
-                  Each card says how much memory the model asks for and whether
-                  that fits this computer: Fits is under 60% of its memory,
-                  Tight is up to 85%, and Too big is more than that. A graphics
-                  card whose own memory holds the model counts instead of the
-                  system memory, and memory that is free only right now can
-                  take a Fits down to Tight. The tiles above the cards show
-                  what was detected; Edit corrects it when it is wrong. With
-                  Ollama not running the cards still show what fits; Download
-                  waits until it is installed and started.
-                </p>
-                <p>
-                  Sizes with a ~ are the download size we shipped and have not
-                  checked; they turn exact once the model is installed. The
-                  starting pick in each group is ours, chosen for being small
-                  and dependable, not the result of a benchmark.
-                </p>
+              <div class="help-body hidden" id="suggested-help" role="dialog" aria-label="About these downloads" data-guide="model-downloads#The cards">
+                <p>Models that should run well on this computer.</p>
+                <ul>
+                  <li><b>Fits</b> Uses under 60% of its memory.</li>
+                  <li><b>Tight</b> Uses up to 85%. It may be slow.</li>
+                  <li><b>Too big</b> It will not run well here.</li>
+                  <li><b>Wrong numbers</b> Edit, above the cards, corrects your computer's details.</li>
+                </ul>
               </div>
               <label class="setting-check" id="suggested-hide-wrap">
                 <input type="checkbox" id="suggested-hide-big">
@@ -615,26 +557,13 @@
                 <h3 class="inline-h3">Search engine</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="search-engine-help" role="dialog" aria-label="About the search engine">
-                <p>
-                  Pick a dedicated <strong>embedding</strong> model (e.g.
-                  nomic-embed-text): chat models can't create embeddings.
-                  Changing this re-reads every note so search keeps making
-                  sense. It runs in the background (Settings, Background
-                  tasks shows it, with Stop) and search keeps using the
-                  current model until the new one has read every note.
-                </p>
-                <!-- INBOX 266 (5), measured: 104MB before the built-in model
-                     loads, 774MB after, with torch. fastembed, 2026-10-27:
-                     244MB more once loaded, 315MB after long notes. The only
-                     memory lever left once the imports were lazy, so it is
-                     said where the choice is. -->
-                <p>
-                  The built-in engine runs inside Tessellate, so the app holds
-                  it in memory while it is open: about 300 MB with the default
-                  model. With Ollama the model lives in Ollama instead and
-                  Tessellate itself stays near 100 MB.
-                </p>
+              <div class="help-body hidden" id="search-engine-help" role="dialog" aria-label="About the search engine" data-guide="search-index#The engine">
+                <p>Pick the model that lets search match by meaning.</p>
+                <ul>
+                  <li><b>Not sure</b> Keep the built-in one. It needs no setup.</li>
+                  <li><b>Changing it</b> Every note is read again in the background.</li>
+                  <li><b>With Ollama</b> Choose an embedding model. Chat models do not work here.</li>
+                </ul>
               </div>
               <!-- Two answers to one question, so they are the option cards
                    (DESIGN.md, "A choice that needs a sentence"), side by side
@@ -682,36 +611,13 @@
                 </button>
               </div>
               <small class="muted switch-hint" id="semantic-auto-install-hint">Off, search uses keywords. About 130 MB, once, from huggingface.co and pypi.org.</small>
-              <div class="help-body hidden" id="semantic-auto-install-help" role="dialog" aria-label="About downloading search by meaning">
-                <p>
-                  The installed app and the Docker image come with search by
-                  meaning: nothing to download, and it works offline. A copy run
-                  from source needs one Python package, fastembed, which
-                  brings ONNX Runtime with it (no PyTorch), and a small model from
-                  huggingface.co: about 130 MB in all, downloaded once, and it needs
-                  the internet. Tessellate asks before it downloads anything. Turn
-                  this on and it starts at once, in the background (Settings,
-                  Background tasks shows it, with Stop); search uses keywords until
-                  it finishes.
-                </p>
-                <p>
-                  After an upgrade from a version that ran on PyTorch, the old
-                  model files do not work with the new engine, so this is one
-                  download that replaces them. Your notes keep their search data
-                  (BGE Small, Multilingual E5 Small) or are read again in the
-                  background (any other model). Once the new model is ready,
-                  Embedding models, Old search files lists what the old engine
-                  left on this computer, with Remove.
-                </p>
-                <p>
-                  Once the model is on this computer the switch reads Repair search
-                  by meaning by itself: search matches by meaning either way, and on,
-                  a model with missing files is fetched again. Uninstall is in
-                  Embedding models.
-                  Off, nothing is downloaded and search by keywords keeps working.
-                  You can still install it yourself from Settings, Packages, or
-                  pick an Ollama embedding model below instead.
-                </p>
+              <div class="help-body hidden" id="semantic-auto-install-help" role="dialog" aria-label="About downloading search by meaning" data-guide="search-models#Install and rebuild">
+                <p>Search by meaning finds notes that say the same in other words.</p>
+                <ul>
+                  <li><b>Already on</b> The installed app has it, and it works offline.</li>
+                  <li><b>Turning it on</b> A copy run from source downloads about 130 MB, once.</li>
+                  <li><b>Off</b> Search still finds the exact words you type.</li>
+                </ul>
               </div>
               <!-- L-chat-824: the helper model orders the top 20 hits; off by default. -->
               <div class="row help-head">
@@ -725,14 +631,12 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
               </div>
-              <div class="help-body hidden" id="search-rerank-help" role="dialog" aria-label="About re-ranking search results">
-                <p>
-                  After a search, the helper model reads the top 20 titles and lines once
-                  and suggests an order. Its order is blended with the usual one, so a
-                  wrong guess moves a result a few places and never hides it. It adds one
-                  short model call to each search, so it is off by default; with no model
-                  running, search is unchanged. Re-ranked results say so in their reason.
-                </p>
+              <div class="help-body hidden" id="search-rerank-help" role="dialog" aria-label="About re-ranking search results" data-guide="search-wording-rerank">
+                <p>A small model gives search results a second look and moves the best up.</p>
+                <ul>
+                  <li><b>What it costs</b> Each search takes a little longer.</li>
+                  <li><b>Safe</b> It never hides a result.</li>
+                </ul>
               </div>
             </details>
             </div>
@@ -747,24 +651,13 @@
                 <h3 class="inline-h3">Embedding models</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="embedding-models-help" role="dialog" aria-label="About embedding models">
-                <p>
-                  The list shows each model's size,
-                  languages, how much text they read at once and their
-                  licence. Use switches in one press for an open licence;
-                  others link to their terms. Each row's menu installs,
-                  reinstalls or uninstalls it (never the one in use). A
-                  model with only some of its files says Files missing and
-                  offers Reinstall; the app also repairs the one search uses
-                  as a background task.
-                </p>
-                <p>
-                  Found on this computer lists embedding models already on
-                  disk (the Hugging Face cache, Ollama, LM Studio), read
-                  without going online. Pull a model by name checks a Hugging
-                  Face repo or an Ollama name online when you press Pull,
-                  then downloads it as a background task.
-                </p>
+              <div class="help-body hidden" id="embedding-models-help" role="dialog" aria-label="About embedding models" data-guide="search-models#Get another model">
+                <p>Models that match notes by meaning, one in use at a time.</p>
+                <ul>
+                  <li><b>Switch</b> Use starts one. Your notes are then read again.</li>
+                  <li><b>Install or remove</b> In each row's menu.</li>
+                  <li><b>Files missing</b> Press Reinstall in that row's menu.</li>
+                </ul>
               </div>
               <!-- INBOX 700: the curated choices, drawn by embed-choices.js
                    (lazy) from GET /embedding-models/choices. Use switches in
@@ -829,14 +722,12 @@
                 <h3 class="inline-h3">Search index</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="reindex-help" role="dialog" aria-label="About the search index">
-                <p>
-                  Rebuilds both halves of search: the word index that finds
-                  exact words, and what semantic search matches on. Worth
-                  doing after an update or a restore, or if searching stops
-                  finding notes you know are there. It re-reads every note
-                  with its category, tags and attached text included.
-                </p>
+              <div class="help-body hidden" id="reindex-help" role="dialog" aria-label="About the search index" data-guide="search-models#Install and rebuild">
+                <p>Builds search again from your notes.</p>
+                <ul>
+                  <li><b>When</b> If search misses notes you know are there, or after a restore.</li>
+                  <li><b>Safe</b> Your notes are not changed.</li>
+                </ul>
               </div>
               <progress id="reindex-progress" class="hidden" value="0" max="1"></progress>
               <p id="reindex-label" class="status hidden"></p>
@@ -863,7 +754,7 @@
             <div class="fold-help-wrap">
               <button type="button" id="search-relevance-help" data-help-for="search-relevance-intro" class="icon-only ghost small graph-help-toggle fold-help"
                   aria-expanded="false" aria-controls="search-relevance-intro"
-                  title="Minimum similarity: a semantic match below this score is dropped, however few results that leaves. Above-average margin: on top of that floor, a note also has to beat the rest of this search's own results by this many standard deviations, the app's own defence against a model that scores everything in a narrow band, so a flat floor alone lets unrelated notes through. Raise either number for fewer, more confident results; lower them if search feels too strict. Reset to default undoes both."
+                  title="Drop weak matches, for fewer and surer results"
                   aria-label="What do these numbers mean?">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
@@ -878,18 +769,14 @@
                 <h3 class="inline-h3">Search relevance</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="search-relevance-intro" role="dialog" aria-label="What do these numbers mean?">
-  <p>Minimum similarity: a semantic match below this score is
-                dropped, however few results that leaves. Above-average
-                margin: on top of that floor, a note also has to beat the
-                rest of this search's own results by this many standard
-                deviations, the app's own defence against a model that
-                scores everything in a narrow band, so a flat floor alone
-                lets unrelated notes through. Raise either number for fewer,
-                more confident results; lower them if search feels too
-                strict. Reset to default undoes both.
-  </p>
-</div>
+              <div class="help-body hidden" id="search-relevance-intro" role="dialog" aria-label="What do these numbers mean?" data-guide="search-strictness">
+                <p>How close in meaning a note must be before search shows it.</p>
+                <ul>
+                  <li><b>Too much</b> Raise a number for fewer, surer results.</li>
+                  <li><b>Too little</b> Lower it.</li>
+                  <li><b>Start again</b> Reset to default undoes both.</li>
+                </ul>
+              </div>
               <div class="setting-row">
                 <div class="setting-label">
                   <span><label for="pref-search-min-sim">Minimum similarity</label></span>
@@ -910,9 +797,9 @@
               </div>
             </details>
             </div>
-            <!-- Decision 43 (L519): the currency table the calculator and Chat
-                 answer with, dated and set by hand, never fetched. Filled and
-                 saved by `loadCurrencyRates` / `saveCurrencyRates` (settings-sections.js). -->
+            <!-- L519: the currency table the calculator and Chat answer with, each
+                 rate with its source and day. Fetched only by the Update rates press
+                 (the owner, 2026-12-22); wired by `loadCurrencyRates` (settings-sections.js). -->
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="currency-rates-help" aria-controls="currency-rates-help" aria-expanded="false"
@@ -924,16 +811,19 @@
                 <h3 class="inline-h3">Currency rates</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="currency-rates-help" role="dialog" aria-label="About currency rates">
-                <p>
-                  Currency answers in Chat and the calculator use this table
-                  and say where each rate is from. One currency per line: its
-                  code and how many of it make one US dollar. A line you change
-                  is yours and takes the date you give; a line left as it is, or
-                  left out, stays a built-in rate with the built-in date.
-                </p>
+              <div class="help-body hidden" id="currency-rates-help" role="dialog" aria-label="About currency rates" data-guide="currency-rates#Set your own">
+                <p>The rates used when you ask for a currency sum.</p>
+                <ul>
+                  <li><b>Get today's</b> Update rates asks the European Central Bank, once, and sends nothing about your notebook.</li>
+                  <li><b>Change one</b> Edit its line: the code, then how many make one US dollar.</li>
+                  <li><b>Go back</b> Delete your line to use the built-in rate.</li>
+                </ul>
               </div>
-              <p id="currency-rates-from" class="muted">The built-in rates are approximate market rates, typed in by hand on 1 June 2025. Nothing is fetched from the internet.</p>
+              <p id="currency-rates-from" class="muted">The built-in rates are approximate, typed in by hand. Nothing is fetched until you press Update rates, which asks the European Central Bank.</p>
+              <div class="row">
+                <button id="currency-rates-update" class="ghost small" type="button">Update rates</button>
+                <button id="currency-rates-bank" class="ghost small hidden" type="button">Use the bank's</button>
+              </div>
               <div class="setting-row">
                 <div class="setting-label">
                   <span><label for="currency-rates-date">Date for the rates you change</label></span>
@@ -944,7 +834,7 @@
               <textarea id="currency-rates-text" rows="6" spellcheck="false" aria-describedby="currency-rates-status"></textarea>
               <div class="row">
                 <button id="currency-rates-save" class="ghost small" type="button">Save rates</button>
-                <button id="currency-rates-reset" class="ghost small" type="button">Use the built-in table</button>
+                <button id="currency-rates-reset" class="ghost small" type="button">Back to built-in rates</button>
               </div>
               <p id="currency-rates-status" class="status" role="status"></p>
             </details>
@@ -976,15 +866,13 @@
               <button type="button" data-target='[data-fold-key="personas-add-your-own"]'><i class="ph ph-plus-circle pop-tab-glyph ph-lead" aria-hidden="true"></i>Add your own</button>
               <button type="button" data-target='[data-fold-key="personas-share"]'><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Share</button>
             </nav>
-            <div class="help-body hidden" id="personas-help" role="dialog" aria-label="About personas">
-              <p>
-                Each persona is a name and a set of instructions that shape
-                how Atlas talks: its tone, what it leads with, what it
-                avoids. New persona writes one; the Chat tab's persona menu
-                picks which one answers. The answer style below applies
-                whichever persona is active. With no model, the persona's
-                voice opens and closes each answer; the facts stay the same.
-              </p>
+            <div class="help-body hidden" id="personas-help" role="dialog" aria-label="About personas" data-guide="personas#Choose or write one">
+              <p>A persona is how Atlas sounds when it answers you.</p>
+              <ul>
+                <li><b>Make one</b> New persona, then write how it should sound.</li>
+                <li><b>Use it</b> Pick it from the persona menu in Chat.</li>
+                <li><b>Facts</b> Only the tone changes, never the facts.</li>
+              </ul>
             </div>
             <details class="settings-group settings-fold" data-fold-key="personas-list" open>
               <summary><h3 class="inline-h3">Your personas</h3></summary>
@@ -1022,13 +910,13 @@
                   <option value="detailed">Detailed</option>
                 </select>
               </div>
-              <div class="help-body hidden" id="answer-length-help" role="dialog" aria-label="About how long answers are">
-                <p>
-                  The same choice as the persona and length pill in the chat's
-                  composer bar and beside the Ask box, with or without a model. Short is one or two sentences,
-                  Normal a short paragraph or two, and Detailed adds a
-                  supporting sentence for each source.
-                </p>
+              <div class="help-body hidden" id="answer-length-help" role="dialog" aria-label="About how long answers are" data-guide="answer-style#Style and length">
+                <p>How long answers are in Chat and Ask.</p>
+                <ul>
+                  <li><b>Short</b> One or two sentences.</li>
+                  <li><b>Normal</b> A short paragraph or two.</li>
+                  <li><b>Detailed</b> Adds a sentence for each note it used.</li>
+                </ul>
               </div>
               <label class="setting-check">
                 <input type="checkbox" id="pref-personas-off">
@@ -1041,12 +929,11 @@
                   <small class="muted">Answers use Atlas's own voice, whichever persona is active.</small>
                 </span>
               </label>
-              <div class="help-body hidden" id="personas-off-help" role="dialog" aria-label="About personas off">
-                <p>
-                  With this on, no persona's instructions reach a model and no
-                  persona's words pick the voice of an answer from your notes.
-                  Your personas are kept; turn it off and the active one is back.
-                </p>
+              <div class="help-body hidden" id="personas-off-help" role="dialog" aria-label="About personas off" data-guide="answer-style#Turn off your own wording">
+                <p>Turn off every persona without losing them.</p>
+                <ul>
+                  <li><b>Off again</b> The one you were using comes back.</li>
+                </ul>
               </div>
               <label class="setting-check">
                 <input type="checkbox" id="pref-personal-wording">
@@ -1059,15 +946,12 @@
                   <small class="muted">The greeting, the line under it and the companion speak about your notes.</small>
                 </span>
               </label>
-              <div class="help-body hidden" id="personal-wording-help" role="dialog" aria-label="About lines written from your notes">
-                <p>
-                  On by default. The dashboard greeting names your streak or
-                  what is due, the line under it names a recent note, and the
-                  companion mentions a reminder or a note from this day. Turn
-                  it off and the greeting is a plain hello, the line shows your
-                  counts, and the companion says nothing about your notes.
-                  Answers in Chat and Ask are not changed.
-                </p>
+              <div class="help-body hidden" id="personal-wording-help" role="dialog" aria-label="About lines written from your notes" data-guide="answer-style#Turn off your own wording">
+                <p>Let the home page and the companion mention your own notes.</p>
+                <ul>
+                  <li><b>On</b> They name a recent note, or what is due.</li>
+                  <li><b>Off</b> You get a plain hello and your counts.</li>
+                </ul>
               </div>
               <div class="setting-row">
                 <div class="setting-label">
@@ -1087,14 +971,13 @@
                 </select>
               </div>
               <p class="muted voice-sample" id="pref-voice-sample" aria-live="polite"></p>
-              <div class="help-body hidden" id="composer-voice-help" role="dialog" aria-label="About how Atlas sounds with no model">
-                <p>
-                  With no model running, Atlas answers from your notes in its
-                  own words. Warm and concise talks to you plainly; Neutral
-                  reads like a record; Playful is lighter; Plain says only what
-                  it must. The facts, their order and the sources are the same
-                  in every voice, and the line above shows a sample.
-                </p>
+              <div class="help-body hidden" id="composer-voice-help" role="dialog" aria-label="About how Atlas sounds with no model" data-guide="answer-style#Voice with no model">
+                <p>How answers sound when no model is running.</p>
+                <ul>
+                  <li><b>Choices</b> Warm, neutral, playful or plain.</li>
+                  <li><b>Try one</b> The line above shows a sample.</li>
+                  <li><b>Facts</b> Stay the same in every voice.</li>
+                </ul>
               </div>
               <div class="setting-row">
                 <div class="setting-label">
@@ -1112,15 +995,12 @@
                   <option value="all">Everything it finds</option>
                 </select>
               </div>
-              <div class="help-body hidden" id="composer-insight-help" role="dialog" aria-label="About what Atlas adds of its own">
-                <p>
-                  After an answer about a topic, Atlas can add a line the notes
-                  on the right cannot show you: a subject that keeps coming up,
-                  a plan no later note picks up, a change of mind. Each is
-                  counted from your own notes and carries Confirm and Not
-                  right. Every Not right raises the bar, so the more you dismiss,
-                  the fewer and closer the lines it adds.
-                </p>
+              <div class="help-body hidden" id="composer-insight-help" role="dialog" aria-label="About what Atlas adds of its own" data-guide="answer-style#Voice with no model">
+                <p>Lets Atlas add one thing it noticed after an answer.</p>
+                <ul>
+                  <li><b>Such as</b> A subject that keeps coming up, or a change of mind.</li>
+                  <li><b>Not useful</b> Press Not right, and you see fewer.</li>
+                </ul>
               </div>
             </details>
             <details class="settings-group settings-fold" data-fold-key="personas-dashboard-greeting">
@@ -1207,23 +1087,13 @@
               <button type="button" data-target='[data-fold-key="skills-guides"]' data-focus="guide-name"><i class="ph ph-article pop-tab-glyph ph-lead" aria-hidden="true"></i>Writing guides</button>
               <button type="button" data-target='[data-fold-key="skills-share"]'><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Share</button>
             </nav>
-            <div class="help-body hidden" id="settings-skills-help" role="dialog" aria-label="About skills">
-              <p>
-                A skill is a job you can run with one click from the Chat
-                tab: what to do, the steps to do it in, the tools it's
-                allowed to use, and anything it should ask you for first.
-                Naming its tools is what makes a small model actually reach
-                for them, and only those tools are offered while it runs.
-                Destructive steps still ask for your approval.
-              </p>
-              <p>
-                A skill can also be a Markdown file in the skills folder named
-                under the list: the file's name is the skill's name, the text
-                is what it should do, and a "## Steps" list gives its steps.
-                Front matter can set the description, the tools and the
-                inputs. A file saved there is listed without a restart; edit
-                or delete it in the folder.
-              </p>
+            <div class="help-body hidden" id="settings-skills-help" role="dialog" aria-label="About skills" data-guide="skill-build#As a Markdown file">
+              <p>A skill is a job Atlas does for you with one press in Chat.</p>
+              <ul>
+                <li><b>Make one</b> Say what to do, the steps, and which tools it may use.</li>
+                <li><b>From a file</b> Put a Markdown file in the folder named under the list.</li>
+                <li><b>Safe</b> It asks before it deletes anything.</li>
+              </ul>
             </div>
             <!-- Two folds (DESIGN.md, the settings-fold recipe): the list open,
                  the form to write one folded until wanted; a skill is edited
@@ -1266,14 +1136,12 @@
                 </div>
               </summary>
               <p class="muted">Ticking a few leaves far more room in a small model's context.</p>
-              <div class="help-body hidden" id="skill-tools-help" role="dialog" aria-label="About tool choice">
-                <p>
-                  Leave everything unticked to let it use whatever is
-                  switched on in Settings, Tools it can use. Ticking a few is both
-                  safer and more reliable: they're the only ones offered for
-                  the run, which leaves far more room in a small model's
-                  context.
-                </p>
+              <div class="help-body hidden" id="skill-tools-help" role="dialog" aria-label="About tool choice" data-guide="skill-build#What it holds">
+                <p>Tick what this skill is allowed to use.</p>
+                <ul>
+                  <li><b>A few</b> A small model does better with less to choose from.</li>
+                  <li><b>None</b> It may use everything that is switched on.</li>
+                </ul>
               </div>
               <div id="skill-tool-list" class="tool-picker"></div>
             </details>
@@ -1299,18 +1167,13 @@
                 </div>
               </summary>
               <p class="muted">When the run ends, the app reads one number back out of your notebook and checks it.</p>
-              <div class="help-body hidden" id="skill-verify-help" role="dialog" aria-label="About checking a skill">
-                <p>
-                  A model can report having done something it did not do. This
-                  is the app's own answer: after the last step it runs a
-                  counting tool itself and compares the number, so "I tagged
-                  them" becomes "no note is left untagged". Pick a tool the
-                  skill is allowed to use, then what the count should be.
-                  Unchanged compares against the reading taken before the run
-                  started, which is what a skill that only reads should
-                  promise. A run that stopped early is never reported as
-                  checked.
-                </p>
+              <div class="help-body hidden" id="skill-verify-help" role="dialog" aria-label="About checking a skill" data-guide="skill-build#Check the result">
+                <p>The app counts for itself, to check the job was really done.</p>
+                <ul>
+                  <li><b>Pick a tool</b> One the skill uses, such as untagged notes.</li>
+                  <li><b>Say the count</b> What it should be at the end, such as 0.</li>
+                  <li><b>Unchanged</b> For a skill that should only read.</li>
+                </ul>
               </div>
               <div class="row">
                 <label class="muted" for="skill-verify-tool">Read</label>
@@ -1396,27 +1259,14 @@
               </div>
             </div>
             <p class="muted">A template fills the Capture box with a starting shape you can pick from a dropdown.</p>
-            <div class="help-body hidden" id="templates-help" role="dialog" aria-label="About templates">
-              <p>
-                A template fills the Capture box with a starting shape, a
-                recipe's ingredient list, a meeting's agenda. A built-in one
-                can be edited, and Reset brings the original back; your own
-                can also be removed. Picking one
-                from the Capture tab's dropdown never throws away text
-                you've already typed there without asking first.
-              </p>
-              <p>
-                A template can fill in as it is used: {{date}}, {{time}},
-                {{weekday}}, {{title}} (the Capture title), {{space}} (the
-                space you are in) and {{clipboard}}, and {{cursor}} marks where
-                the caret lands. Write ${Label} for a field: using the template
-                asks for it once and puts the answer everywhere that label
-                appears.
-              </p>
-              <p>
-                To put one into any editor where the cursor is, type
-                insert template in the command palette <kbd data-keys="palette"></kbd> and pick it.
-              </p>
+            <div class="help-body hidden" id="templates-help" role="dialog" aria-label="About templates" data-guide="insert-template#Manage templates">
+              <p>A template fills in the start of a note, such as a meeting or a recipe.</p>
+              <ul>
+                <li><b>Use one</b> Pick it from the list above where you write.</li>
+                <li><b>Make one</b> Write the text you want each time.</li>
+                <li><b>The day</b> Put {{date}} where it should go.</li>
+                <li><b>Ask me</b> Write ${Name}, and it asks for a name each time.</li>
+              </ul>
             </div>
             <div class="settings-group">
               <h3>Your templates</h3>
@@ -1471,86 +1321,37 @@
               <button type="button" data-target='[data-fold-key="learned-what-may-run"]'><i class="ph ph-toggle-left pop-tab-glyph ph-lead" aria-hidden="true"></i>Stop learning</button>
               <button type="button" data-target='[data-fold-key="learned-all-of-it-at-once"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>Export or forget</button>
             </nav>
-            <div class="help-body hidden" id="knows-help" role="dialog" aria-label="About this page">
-              <p>
-                The first three groups are what Atlas knows: what you told it to
-                remember, what it learned from how you work, and what it worked
-                out while reading your notes. Each line can be corrected or
-                forgotten there.
-              </p>
-              <p>
-                Below them are two switches that stop it learning, then a way to
-                export or forget all of it at once. None of it changes your notes.
-              </p>
+            <div class="help-body hidden" id="knows-help" role="dialog" aria-label="About this page" data-guide="memory#The page">
+              <p>Everything Atlas remembers about you, in one place.</p>
+              <ul>
+                <li><b>Wrong</b> Correct or forget any line.</li>
+                <li><b>Stop</b> Two switches below stop it learning.</li>
+                <li><b>Your notes</b> None of this changes them.</li>
+              </ul>
             </div>
-            <div class="help-body hidden" id="memory-help" role="dialog" aria-label="About what it remembers">
-              <p>
-                Atlas can keep standing instructions, say
-                <em>"always answer in British English"</em> and it will keep
-                doing that in every conversation from then on. This is the
-                whole list, and you can switch any of them off, change its
-                words or forget it.
-              </p>
-              <p>
-                When Atlas spots one of these in conversation it
-                <strong>suggests</strong> it rather than saving it: the
-                suggestion appears in the chat with a yes/no, and again at
-                the top of this list until you answer. Nothing reaches
-                Atlas's instructions until you say yes.
-                Confirmed patterns are the Patterns lines you
-                confirmed, said from then on as your own word. Edit one to put
-                it in your words or change what it is about (its tag still
-                reaches it), Remove it to forget you confirmed it, or mark it
-                Not right so the pattern is never shown again. Each has an Undo. Two cards on the same notes offer Merge.
-              </p>
-              <p>
-                Said in a conversation, <em>"talk like a pirate"</em>,
-                <em>"use 24 hour time"</em> or <em>"be brief"</em> holds for
-                that conversation until you say stop or "talk normally". It
-                asks once: Just this chat, or Always. Always puts it on this
-                list, and answers with no model follow it too.
-                <em>"Stop using British spelling"</em> turns a saved one off
-                in one chat; <em>"forget British spelling"</em> turns it off here.
-                Notes, documents and edits are never changed by these.
-              </p>
+            <div class="help-body hidden" id="memory-help" role="dialog" aria-label="About what it remembers" data-guide="memory#Suggestions">
+              <p>Things Atlas always does for you, such as "use British spelling".</p>
+              <ul>
+                <li><b>Add one</b> Say it in Chat. When it asks, press Always.</li>
+                <li><b>Change it</b> Edit, switch off or forget any line here.</li>
+                <li><b>Nothing hidden</b> It asks before it adds one.</li>
+              </ul>
             </div>
-            <div class="help-body hidden" id="adapt-help" role="dialog" aria-label="About adapting to you">
-              <p>This lists what the notebook learned from you: notes you moved, suggestions you dismissed, answers you opened, which suggested words you take, the category it guesses and the tags it offers for a new note, and the home widgets and tab you use most. Those move up and open first; a widget you move stays where you put it.</p>
-              <p>Each row says why it exists. Edit changes it, Forget drops that one, Forget all drops the whole group; each has an Undo. Word suggestions can be added, or turned up or down from their menu. Learn from what I do, under Stop learning, stops all of it and makes the app ignore what it learned. Private notes never feed it.</p>
-              <p>Suggestions have More of this and Less of this in their menu. In a quiet hour nothing is offered unasked: learned from the hours you turn suggestions down, or set with Edit, such as 22, 23 or none.</p>
-              <p>
-                "Learned from you" counts your corrections (a note moved to
-                another category, a suggestion dismissed) and how many of the
-                notes it filed itself you left where it put them: the older
-                half of the last 200 against the newer half, so you can see
-                whether your moves taught it anything.
-              </p>
+            <div class="help-body hidden" id="adapt-help" role="dialog" aria-label="About adapting to you" data-guide="adapt#What it lists">
+              <p>What the app learned from how you use it, such as where you file notes.</p>
+              <ul>
+                <li><b>Forget</b> Drops one row. Forget all drops the group.</li>
+                <li><b>Stop it</b> Turn off Learn from what I do.</li>
+                <li><b>Private notes</b> Are never used for this.</li>
+              </ul>
             </div>
-            <div class="help-body hidden" id="learned-help" role="dialog" aria-label="About what it learned">
-              <p>
-                "What it remembers" is what you told it. This is what it
-                worked out by itself while reading your notes: a claim it
-                thinks a note makes, a question it thinks a note leaves open.
-                Every row says which note it came from, which model decided
-                it and how sure it was.
-              </p>
-              <p>
-                A model that is wrong quietly is worse than no model, so all
-                of it is yours: edit a row and no later run overwrites it,
-                forget one and the same thing is never worked out again, or
-                switch the whole thing off and keep your notes exactly as
-                they are.
-              </p>
-              <p>
-                "Check what it learned" re-reads every claim and question
-                against its note as the note says it now. It retires what no
-                longer holds, with its reason and an Undo: a note that was
-                edited or deleted, a joke, quote, fiction, test or draft, a
-                sentence you marked wrong, a repeat. It flags, and keeps, what
-                needs your eye: two notes that disagree, a date that has passed.
-                A flag has Keep it, which clears it for good. It also runs by itself with
-                each background pass, unless its switch is off.
-              </p>
+            <div class="help-body hidden" id="learned-help" role="dialog" aria-label="About what it learned" data-guide="learned#What is listed">
+              <p>What Atlas worked out by reading your notes, and which note said so.</p>
+              <ul>
+                <li><b>Wrong</b> Edit or forget it. It is not worked out again.</li>
+                <li><b>Check it</b> Check what it learned reads those notes again.</li>
+                <li><b>Flagged</b> Two notes disagree, or a date has passed.</li>
+              </ul>
             </div>
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
@@ -1741,14 +1542,12 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Sending only the tools a message needs leaves more room for your notes.</p>
-              <div class="help-body hidden" id="tool-focus-help" role="dialog" aria-label="Why this matters">
-                <p>
-                  Every tool Atlas is offered is described to it again on every
-                  round of every message, all of them together are about three
-                  quarters of what a small model reads before it even sees your
-                  question. Sending only the ones a message plausibly needs leaves
-                  far more room for your notes.
-                </p>
+              <div class="help-body hidden" id="tool-focus-help" role="dialog" aria-label="Why this matters" data-guide="tools-setting#What Atlas may do">
+                <p>Tells the model only about the tools your message needs.</p>
+                <ul>
+                  <li><b>Why</b> It leaves more room for your notes.</li>
+                  <li><b>Leave it on</b> It helps small models most.</li>
+                </ul>
               </div>
               <div class="provider-picker" role="radiogroup" aria-label="How many tools are offered at once">
                 <label class="provider-option">
@@ -1783,22 +1582,18 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Offers a small model one tool at a time instead of the whole set.</p>
-              <div class="help-body hidden" id="small-model-mode-help" role="dialog" aria-label="Why this matters">
-                <p>
-                  A model under about 8 billion parameters does far better with
-                  <strong>one</strong> tool in front of it than with twenty. In
-                  this mode each step of a skill is offered only the tool that
-                  step needs, with a worked example of the call.
-                </p>
+              <div class="help-body hidden" id="small-model-mode-help" role="dialog" aria-label="Why this matters" data-guide="tools-budget#Small model mode">
+                <p>For models under about 8 billion parameters.</p>
+                <ul>
+                  <li><b>What it does</b> Gives the model one tool at a time in a skill.</li>
+                  <li><b>Turn it on</b> If a small model gets skills wrong.</li>
+                </ul>
               </div>
               <div class="setting-row">
                 <div class="setting-label">
                   <span>When to use it</span>
                   <small class="muted">
-                    Auto reads the size out of the chat model's own name
-                    (<code>qwen3:4b</code> is small, <code>llama3.3:70b</code>
-                    is not). A name with no size in it means "no idea", and no
-                    idea means off.
+                    Auto reads the size in the chat model's name: <code>qwen3:4b</code> is small. A name with no size means off.
                   </small>
                 </div>
                 <select id="small-model-mode" class="small-select setting-control"
@@ -1827,24 +1622,13 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">What one skill run may spend before it stops and reports.</p>
-              <div class="help-body hidden" id="run-budget-help" role="dialog" aria-label="Why this matters">
-                <p>
-                  A run is one turn per step, plus a retry for a step that did
-                  not do what it said and up to two rewrites. Each of those
-                  starts with a fresh allowance of tool-calling rounds, so a
-                  run that goes wrong does not loop, it grinds. The budget is
-                  what ends that. A run that reaches it stops between rounds,
-                  says so, and shows what it changed with a way to put it back.
-                  Set either to 0 for no limit.
-                </p>
-                <p>
-                  The token figure is per step, so a nine step skill gets nine
-                  times it. There is no time limit out of the box: a local
-                  model is slow, and slow is not the same as wrong. A
-                  nine step skill measured on a 4B model took twenty three
-                  minutes to reach step three, and a ninety second run budget
-                  had already ended it.
-                </p>
+              <div class="help-body hidden" id="run-budget-help" role="dialog" aria-label="Why this matters" data-guide="tools-budget#Run budget">
+                <p>Stops a skill that goes on for too long.</p>
+                <ul>
+                  <li><b>At the limit</b> It stops, says so, and offers to undo.</li>
+                  <li><b>No limit</b> Set it to 0.</li>
+                  <li><b>Slow models</b> Give them more time. Slow does not mean stuck.</li>
+                </ul>
               </div>
               <div class="setting-row">
                 <div class="setting-label">
@@ -1901,12 +1685,13 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Paste this into an MCP client's settings to let it read this notebook. The snippet carries a token the tool server checks.</p>
-              <div class="help-body hidden" id="mcp-config-help" role="dialog" aria-label="What is MCP">
-                <p>MCP is a standard way for an app such as Claude Desktop to use another program's tools. The snippet starts Tessellate's tool server on this computer, with the same tools you allow Atlas; private notes are never shown and deleting is never offered.</p>
-                <p>VS Code takes it in .vscode/mcp.json, under "servers". The packaged app starts the server with --mcp; with no window, "python -m tessellate.mcp_server --print-config" prints the snippet.</p>
-                <p><strong>Copy skill</strong> is for an agent with a shell and no MCP client: it runs the same tools with "tessellate tool NAME --json".</p>
-                <p><strong>Make a link</strong> gives one app an address and its own token. It works only on this computer unless LAN mode is on, reads only unless you tick the box, and stops when you press Revoke. Categories and Tags limit it to those notes.</p>
-                <p><strong>Signing in with OAuth</strong>, as claude.ai does, needs no token: the app opens the address and waits, then shows under Waiting to sign in with a short code. Check the code and press Approve on this computer.</p>
+              <div class="help-body hidden" id="mcp-config-help" role="dialog" aria-label="What is MCP" data-guide="mcp-links#Paste the snippet">
+                <p>Let another app, such as Claude Desktop, use your notebook.</p>
+                <ul>
+                  <li><b>Set up</b> Copy the snippet into that app's settings.</li>
+                  <li><b>Make a link</b> Gives one app its own address. Revoke ends it.</li>
+                  <li><b>Never shared</b> Private notes. It cannot delete anything either.</li>
+                </ul>
               </div>
               <label class="setting-check">
                 <input type="checkbox" id="pref-mcp-writes">
@@ -1994,14 +1779,13 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Let Atlas use a program's tools. Each tool is off until you switch it on, and each use asks first.</p>
-              <div class="help-body hidden" id="mcp-use-help" role="dialog" aria-label="What are outside tools">
-                <p>
-                  An MCP server is a program that offers tools. Add one by its name
-                  and the command that starts it, then press Refresh to list its
-                  tools. Nothing is on until you tick it. Atlas asks before every
-                  use, and what a tool returns is read as data, never as orders.
-                  The Offline lock turns them all off.
-                </p>
+              <div class="help-body hidden" id="mcp-use-help" role="dialog" aria-label="What are outside tools" data-guide="mcp-outside">
+                <p>Give Atlas tools from another program.</p>
+                <ul>
+                  <li><b>Add one</b> Type its name and start command, then press Refresh.</li>
+                  <li><b>Turn it on</b> Tick the tools you want. None are on until you do.</li>
+                  <li><b>Safe</b> Atlas asks before each use.</li>
+                </ul>
               </div>
               <p id="mcp-use-lock" class="muted hidden">The Offline lock is on, so these do not run.</p>
               <div class="setting-row">
@@ -2054,18 +1838,13 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">A theme sets everything below in one go, and you can still override any of it.</p>
-              <div class="help-body hidden" id="themes-help" role="dialog" aria-label="About themes">
-                <p>
-                  A theme sets everything below in one go. Anything you then
-                  change by hand sits on top of it and wins, so you can pick
-                  a theme and still choose your own accent colour. Press the eye
-                  in a theme's corner to see it on the whole app, then Apply or
-                  Cancel; leaving Appearance or Settings cancels it. Random theme
-                  picks a whole theme at random; Mix palette, accent and density,
-                  under Theme &amp; colour, changes just those three and has Undo. Pop out, at the top of this page, opens
-                  all of Appearance in a panel beside the app, so you see each
-                  change without closing Settings.
-                </p>
+              <div class="help-body hidden" id="themes-help" role="dialog" aria-label="About themes" data-guide="themes#Themes">
+                <p>A theme changes all the colours and shapes in one go.</p>
+                <ul>
+                  <li><b>Try it</b> The eye shows it on the whole app before you choose.</li>
+                  <li><b>Make it yours</b> Change any setting below. Yours wins.</li>
+                  <li><b>See it live</b> Pop out puts these settings beside the app.</li>
+                </ul>
               </div>
               <div id="theme-presets" class="theme-presets"></div>
               <div class="row theme-surprise-row">
@@ -2083,10 +1862,7 @@
                 <div class="setting-label">
                   <span>Your themes</span>
                   <small class="muted">
-                    Save everything you've set (colours, font, spacing, corners,
-                    background) as one look you can come back to. Export look
-                    saves it as a file; Import look applies one, skipping
-                    anything it cannot read.
+                    Keeps your colours, font, spacing, corners and background as one look, to come back to or share as a file.
                   </small>
                 </div>
                 <!-- One wrapper, not two siblings: `.setting-row-stack` is a
@@ -2418,38 +2194,13 @@
                 <h3 class="inline-h3">Effects &amp; accessibility</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="motion-help" role="dialog" aria-label="About motion">
-                <p>
-                  Motion has three choices. Follow the system (the default)
-                  stills the large movement, Atlas, the background art, the
-                  graph's layout and the whiteboard, when your browser or
-                  system asks for reduced motion. Always on keeps it moving
-                  whatever they ask, for a browser that asks for calm by
-                  default. Off stills it whatever they say.
-                </p>
-                <p>
-                  Interface animations are the short ones that say what
-                  happened: a button pressing in, a menu or dialog opening from
-                  where you clicked, a chevron turning, a tab's marker sliding
-                  to the new tab, a list settling, a toast arriving. They are
-                  on by default and play even when Motion is off, except two
-                  flourishes that Motion off stills: a menu's small spring and
-                  its first rows arriving in turn, and a plus that turns into
-                  a minus. Turn Interface animations off and every one of them
-                  is instant.
-                </p>
-                <p>
-                  The app's logo answers both: its top cell settles into place
-                  once, then breathes slowly, and its cells lift in turn while
-                  Atlas works. Motion off, or Interface animations off, holds
-                  it still.
-                </p>
-                <p>
-                  Reveal replies is one of them: a reply written with no model
-                  (from your notes, or the Guide's own help) rises into place a
-                  block at a time in Chat, Ask, the popup agent and the Guide.
-                  Motion off makes it a quick fade; Reveal replies off, it simply appears.
-                </p>
+              <div class="help-body hidden" id="motion-help" role="dialog" aria-label="About motion" data-guide="appearance#Motion and comfort">
+                <p>Choose how much moves on screen.</p>
+                <ul>
+                  <li><b>Follow the system</b> Moves less when your computer asks for that.</li>
+                  <li><b>Off</b> Stops the large movement, such as the background.</li>
+                  <li><b>Small movements</b> Interface animations covers menus, buttons and messages.</li>
+                </ul>
               </div>
 
               <div class="setting-row" id="perf-mode-row">
@@ -2538,12 +2289,13 @@
                   <span class="slider-value" id="glass-opacity-value">100%</span>
                 </div>
               </div>
-              <div class="help-body hidden" id="glass-opacity-help" role="dialog" aria-label="About glass opacity">
-                <p>
-                  At 100% panels, the top bar and fields are solid. Lower it and they thin out, so the page and the
-                  background art show through them; at 5% they are nearly clear. Blur strength sets how frosted
-                  the top bar, status bar and floating buttons look behind them. Moving either slider turns the glass on.
-                </p>
+              <div class="help-body hidden" id="glass-opacity-help" role="dialog" aria-label="About glass opacity" data-guide="appearance#Glass and speed">
+                <p>How see-through panels are.</p>
+                <ul>
+                  <li><b>Lower</b> More of the background shows.</li>
+                  <li><b>100%</b> Panels are solid, and easiest to read.</li>
+                  <li><b>Blur</b> How frosted the bars look.</li>
+                </ul>
               </div>
 
               <label class="setting-check">
@@ -2563,10 +2315,7 @@
                 <div class="setting-label">
                   <span>Progress indicators</span>
                   <small class="muted">
-                    The dots and the line beside them that says what Atlas is
-                    doing (reaching, reading your notes, thinking, writing).
-                    These are feedback rather than decoration, so they keep
-                    moving through the Motion setting below unless you say otherwise.
+                    The dots and the line that say what Atlas is doing. They keep moving when Motion below is off.
                   </small>
                   <small class="muted hint-inline hidden" id="progress-motion-hint"></small>
                 </div>
@@ -2628,7 +2377,7 @@
                 <input type="checkbox" id="panel-push-toggle" checked>
                 <span>
                   Move the app aside for a docked panel
-                  <small class="muted">On: a panel docked to the left or right half pushes the rest of the app into the space beside it. The panel's position menu has the same switch. Corner docks and floating panels never push.</small>
+                  <small class="muted">On, a panel docked to a side half pushes the app beside it. Corner docks and floating panels never push.</small>
                 </span>
               </label>
 
@@ -2636,7 +2385,7 @@
                 <input type="checkbox" id="panel-restore-toggle" checked>
                 <span>
                   Panels open where you left them
-                  <small class="muted">On: a panel keeps its place and size, after you close it and after a restart. Off: every panel opens in the middle. Dock a panel from the position menu in its head, or drag the head to a screen edge; Put back in the middle is in that menu, and a double-click on the corner mark puts back the size.</small>
+                  <small class="muted">On, a panel opens where you left it, at the size you left it. Off, every panel opens in the middle.</small>
                 </span>
               </label>
 
@@ -2676,7 +2425,7 @@
               <div class="setting-row" id="avatar-buddy-row">
                 <div class="setting-label">
                   <span class="setting-hint-row"><span>Corner companion</span><button type="button" class="ghost edged setting-keys" data-keys="toggleCompanion" aria-label="Shortcut, change it"></button></span>
-                  <small class="muted">A small character to poke, rub, carry or throw. It keeps its own place and stays when you switch pages; drop it on a panel and that page keeps it there.</small>
+                  <small class="muted">A small character to poke, rub, carry or throw. It stays where you put it when you switch pages.</small>
                 </div>
                 <div class="row setting-control">
                   <select id="avatar-buddy" class="small-select" aria-label="Corner companion">
@@ -2708,18 +2457,18 @@
                 </select>
               </div>
 
-              <!-- How often it acts unprompted (INBOX 430, the owner: "a
-                   Reduce actions setting ... that lowers how often it waves or
-                   gestures unprompted"): `nameMarkBuddyActions`, avatars.js. -->
+              <!-- How it behaves (INBOX 430; calm by default since 2026-12-22, L-general-3388): `nameMarkBuddyActions`,
+                   avatars-acts.js. "fewer" is shown only to whoever had chosen it. -->
               <div class="setting-row" id="avatar-buddy-actions-row">
                 <div class="setting-label">
-                  <span>Reduce actions</span>
-                  <small class="muted">How often it waves, hops or gestures on its own. Fewer also stops it going out for a while. It still answers you.</small>
+                  <span>Behaviour</span>
+                  <small class="muted">Calm rests, and moves when you touch it or something happens. Lively also waves, strolls and goes out.</small>
                 </div>
-                <select id="avatar-buddy-actions" class="small-select setting-control" aria-label="Reduce actions">
-                  <option value="off">Off: only blinks and looks</option>
-                  <option value="fewer">Fewer</option>
-                  <option value="normal">Normal</option>
+                <select id="avatar-buddy-actions" class="small-select setting-control" aria-label="Companion behaviour">
+                  <option value="calm">Calm</option>
+                  <option value="normal">Lively</option>
+                  <option value="off">Still: only blinks and looks</option>
+                  <option value="fewer" hidden>Fewer, as you chose</option>
                 </select>
               </div>
               <!-- How much it moves, and why (`nameMarkBuddyMotion`,
@@ -2757,14 +2506,13 @@
                   <option value="always">Always alive</option>
                 </select>
               </div>
-              <div class="help-body hidden" id="avatar-buddy-rest-help" role="dialog" aria-label="About motion at rest">
-                <p>
-                  Two seconds after your last move the companion goes still to save power, and your next move
-                  wakes it. Still when idle is the default. Alive on mains power only keeps it breathing and
-                  swaying while the computer is plugged in (or has no battery) and stills it the moment you
-                  unplug. Always alive never stills it, which costs the most; on a computer too slow to keep up it
-                  stills anyway after a few seconds.
-                </p>
+              <div class="help-body hidden" id="avatar-buddy-rest-help" role="dialog" aria-label="About motion at rest" data-guide="companion-travel#Stillness and power">
+                <p>What your companion does when you stop moving the mouse.</p>
+                <ul>
+                  <li><b>Still when idle</b> Rests after two seconds, to save power.</li>
+                  <li><b>Mains power only</b> Keeps moving while plugged in.</li>
+                  <li><b>Always alive</b> Never rests. This uses the most power.</li>
+                </ul>
               </div>
               <!-- How it comes in on a new page (INBOX 1463): a short fade or
                    a few steps by default; the glide, walk on, tumble, fall
@@ -2773,7 +2521,7 @@
                 <input type="checkbox" id="avatar-buddy-showy">
                 <span>
                   Showy entrances
-                  <small class="muted">Off: when it first appears it fades in where it rests. On: it may glide, walk on, tumble or drop in. Coming over to you after a while is always a walk.</small>
+                  <small class="muted">On, it may glide, walk, tumble or drop in when it first appears. Off, it fades in where it rests.</small>
                 </span>
               </label>
               <!-- The desktop companion (BACKLOG 16, INBOX 1464): the chosen
@@ -2795,12 +2543,13 @@
                   </span>
                 </span>
               </label>
-              <div class="help-body hidden" id="desktop-companion-help" role="dialog" aria-label="About the desktop companion">
-                <p>While the desktop app runs, your companion is on your desktop when the window is minimised or in the tray, and goes when it opens. Appearance picks who; Atlas if none.</p>
-                <p><strong>What it does.</strong> Atlas floats like a wind spirit; others walk the bottom edge. It stays in one place for minutes, alive in place, and sleeps when you are away. Its trips are walking, running, out at one edge and in at the other, or through a portal. It hangs from the top, peeks up from behind the taskbar, and brings you a card when a reminder falls due.</p>
-                <p><strong>Moving it.</strong> It can be picked up and thrown. Let go gently near a title bar and it hangs, then pulls up, swings down or lets go with a start. Now and then it climbs onto the top of a window, and never moves it; Roam over windows turns that off.</p>
-                <p><strong>Its menus.</strong> Click it for a quick note, search or reminder; right-click for Companion (Atlas masculine or feminine, your own or a saved one, summoned once), Stay here or Roam, Activity and Turn off; a setting keeps the menu open with its new tick.</p>
-                <p>It stands still when Companion movement is Fades only or Windows animation effects are off. Locked, it only offers Open. On Linux it needs X11; on Wayland it stays in the app.</p>
+              <div class="help-body hidden" id="desktop-companion-help" role="dialog" aria-label="About the desktop companion" data-guide="desktop-companion">
+                <p>Keeps your companion on your desktop when the app is out of the way.</p>
+                <ul>
+                  <li><b>Quick things</b> Click it to add a note, search or set a reminder.</li>
+                  <li><b>Move it</b> Pick it up and drop it anywhere.</li>
+                  <li><b>Too busy</b> Right-click it, then Stay here or Turn off.</li>
+                </ul>
               </div>
               <!-- Each thing it does on its own, one switch a row (the owner,
                    2026-09-27: "Every companion feature must be togglable in
@@ -2866,7 +2615,7 @@
               <div class="setting-row" id="atlas-look-row">
                 <div class="setting-label">
                   <span>Atlas look</span>
-                  <small class="muted">Used everywhere Atlas appears, the dashboard mark included. Auto matches Face looks when it is set to one look, otherwise the look of your own face.</small>
+                  <small class="muted">Used everywhere Atlas appears. Auto follows Face looks, or your own face's look when that is not set.</small>
                 </div>
                 <select id="atlas-look" class="small-select setting-control" aria-label="Atlas look">
                   <option value="auto">Auto (matches your faces)</option>
@@ -2909,14 +2658,14 @@
                 <input type="checkbox" id="bg-art-toggle">
                 <span>
                   Show a generative-art background
-                  <small class="muted">Appears behind every tab. Purely decorative and 100% offline. Set on this device only: another device keeps its own choice.</small>
+                  <small class="muted">Appears behind every tab, on this device only.</small>
                 </span>
               </label>
 
               <div class="setting-row setting-row-stack" id="bg-style-row">
                 <div class="setting-label">
                   <span>Style</span>
-                  <small class="muted">Lightest first. Each card says what one frame costs: Light, Medium or Heavy. Picking one turns the background on.</small>
+                  <small class="muted">Lightest first, with what one frame costs. Picking one turns the background on.</small>
                   <!-- Filled by renderBgStyleHint (settings.js) for the two
                        styles seeded from the display name. -->
                   <small class="muted hint-inline hidden" id="bg-style-hint"></small>
@@ -2982,14 +2731,11 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">What shows in the strip along the bottom of every screen.</p>
-              <div class="help-body hidden" id="statusbar-help" role="dialog" aria-label="About the status bar">
-                <p>
-                  What shows in the strip along the bottom. The offline and
-                  power-saver badges and the running-job slot aren't listed:
-                  they appear only when there's something to say, and hiding
-                  a warning you asked for is a different kind of setting. Hover or
-                  click either badge to read what it means.
-                </p>
+              <div class="help-body hidden" id="statusbar-help" role="dialog" aria-label="About the status bar" data-guide="statusbar#What it shows">
+                <p>Choose what shows in the strip along the bottom.</p>
+                <ul>
+                  <li><b>Always shown</b> Warnings, such as being offline. Click one to read it.</li>
+                </ul>
               </div>
               <div id="status-bar-items" class="status-bar-items">
                 <!-- Opt-in, not part of the STATUS_SLOTS list rendered into
@@ -3033,12 +2779,11 @@
                   </div>
                 </summary>
                 <p class="muted">For tinkerers: bad CSS only affects how things look.</p>
-                <div class="help-body hidden" id="custom-css-help" role="dialog" aria-label="About custom CSS">
-                  <p>
-                    For tinkerers: these rules are applied on top of the
-                    app's own styles. Bad CSS only affects how things look,
-                    clear the box to undo.
-                  </p>
+                <div class="help-body hidden" id="custom-css-help" role="dialog" aria-label="About custom CSS" data-guide="themes#Effects">
+                  <p>Add your own style rules on top of the app's.</p>
+                  <ul>
+                    <li><b>Gone wrong</b> Clear the box to undo. Only the look changes.</li>
+                  </ul>
                 </div>
                 <textarea id="custom-css" aria-label="Custom CSS" rows="5" spellcheck="false"
                   placeholder=".card { border-width: 2px; }"></textarea>
@@ -3077,53 +2822,13 @@
                 </button></div>
             </div>
             <p class="muted">What came with the app, and what one more package adds.</p>
-            <div class="help-body hidden" id="packages-help" role="dialog" aria-label="About packages">
-              <p>
-                Things Tessellate can do with one more package installed.
-                Nothing here is needed to write, search, tag or organise
-                your notes, each one turns on a feature that is otherwise
-                switched off, and everything is downloaded from PyPI to
-                this machine.
-              </p>
-              <p>
-                A bundle is the packages one kind of work needs together:
-                its Install fetches the ones still missing, and its ...
-                menu reinstalls or removes them all. Tick packages to act on
-                several at once from the bar above the list. They run one
-                after another, each says how it went, and one that fails
-                does not stop the rest. A download of a known size shows a
-                bar with a percentage; a pip install shows a moving bar.
-                Closing the notice does not stop it, and Activity keeps
-                showing it. An installed package's ... menu has
-                Reinstall, for a feature that is switched on but not
-                working, and Remove. A notice that says a feature needs a
-                package has an Open packages button that brings you to
-                that package's row. How an install went, and pip's log,
-                are shown under the package they are about; a package
-                with no build for your computer says so and has no tick.
-              </p>
-              <p>
-                Comes with the app means the installer carried it, so it
-                works offline from the first launch: search by meaning (its
-                model, BGE Small, and ONNX Runtime) and speech detection.
-                Its ... menu has Turn off, which removes nothing and
-                downloads nothing; Check for a newer version, which asks
-                this project's page on GitHub only when you press it and
-                not while the Offline lock is on; and Choose another model
-                for search. Files missing means the search files are gone or
-                damaged: Download the missing files, in the same menu,
-                fetches them again (67 MB). If you said no to that download
-                before the app carried it, it starts turned off. A newer
-                model is checked before it is used, and
-                the one that came with the app stays.
-              </p>
-              <p>
-                The built-in model runner is not built yet. Running a model
-                in this process would mean shipping a compiled package for
-                each kind of computer and graphics card. llama.cpp itself
-                already works: start llama-server, then add it in Settings,
-                Models as an OpenAI-compatible backend. No package is needed.
-              </p>
+            <div class="help-body hidden" id="packages-help" role="dialog" aria-label="About packages" data-guide="packages#What it is for">
+              <p>Extras that add a feature, such as voice notes, if you want it.</p>
+              <ul>
+                <li><b>Add one</b> Press Install on its row, and a bar shows how far it is.</li>
+                <li><b>Not working</b> Open its ... menu and press Reinstall.</li>
+                <li><b>Remove it</b> The same ... menu has Remove.</li>
+              </ul>
             </div>
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="extras-tabs" aria-label="Packages sections">
@@ -3235,9 +2940,7 @@
             <details class="settings-group settings-fold" data-fold-key="shortcuts-yours" open>
               <summary><h3 class="inline-h3">Your shortcuts</h3></summary>
               <p class="muted">
-                Press a shortcut's keys, marked with a pencil, and then the keys you want; a button
-                with a shortcut shows it when you hover it; type above the list
-                to find one. <span data-keys-clause="help">Press <kbd data-keys="help"></kbd> anywhere in the app for the same list as an overlay.</span>
+                Press a shortcut's keys, marked with a pencil, then the keys you want. <span data-keys-clause="help"><kbd data-keys="help"></kbd> shows this list anywhere.</span>
               </p>
               <ul class="shortcut-list" id="shortcut-list-settings"></ul>
               <p id="shortcut-status-settings" class="status" role="status"></p>
@@ -3266,12 +2969,8 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">These follow the conventions every app shares, so they aren't rebindable.</p>
-              <div class="help-body hidden" id="always-available-help" role="dialog" aria-label="Why these aren't rebindable">
-                <p>
-                  These follow the conventions every app shares, so they
-                  aren't rebindable: being unable to press Escape in the
-                  dialog you rebound it in is not a state worth allowing.
-                </p>
+              <div class="help-body hidden" id="always-available-help" role="dialog" aria-label="Why these aren't rebindable" data-guide="shortcuts#Fixed keys">
+                <p>These keys work the same in every app, so they cannot be changed.</p>
               </div>
               <ul class="shortcut-list" data-fixed-keys></ul>
             </details>
@@ -3285,8 +2984,7 @@
             <details class="settings-group settings-fold" data-fold-key="shortcuts-jump">
               <summary><h3 class="inline-h3">Jump to a tab</h3></summary>
               <p class="muted">
-                Press <kbd>t</kbd> (for Tessellate; <kbd>m</kbd> still works) and then a letter, the same way GitHub and
-                Gmail do it. Only when you aren't typing in a box.
+                Press <kbd>t</kbd>, then a letter, when you aren't typing in a box.
               </p>
               <ul class="shortcut-list" id="shortcut-list-jump"></ul>
             </details>
@@ -3306,22 +3004,13 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Give this command a key in your system's keyboard settings to write a note over any app.</p>
-              <div class="help-body hidden" id="capture-anywhere-help" role="dialog" aria-label="About capturing from anywhere">
-                <p>
-                  Windows: a desktop shortcut with this command as its target,
-                  then its Properties, Shortcut key.
-                  macOS: Shortcuts, a Run Shell Script action, then a keyboard
-                  shortcut. Linux: your desktop's Keyboard settings, a custom
-                  shortcut. The key opens a one-line box on the Tessellate that is
-                  already running; Enter saves the note and the box closes. On a
-                  phone, Share to Tessellate does the same.
-                  In the Windows app, and on Linux under X11, the Capture hotkey
-                  below does this without a shortcut: it raises the window on a new note.
-                  Wayland and macOS have none yet, so the line under the row says
-                  so; use the system shortcut above there. If
-                  another program holds the keys, the line under it says so;
-                  type another combination, such as Ctrl+Alt+J.
-                </p>
+              <div class="help-body hidden" id="capture-anywhere-help" role="dialog" aria-label="About capturing from anywhere" data-guide="capture-anywhere">
+                <p>Write a note from any other program with one key.</p>
+                <ul>
+                  <li><b>Windows, Linux</b> Tick Capture hotkey below. The keys are beside it.</li>
+                  <li><b>Mac</b> Copy the command below into your Mac's Shortcuts app.</li>
+                  <li><b>On a phone</b> Share to Tessellate does the same.</li>
+                </ul>
               </div>
               <div class="setting-row" id="capture-hotkey-row">
                 <label class="check"><input type="checkbox" id="pref-capture-hotkey-on"> Capture hotkey</label>
@@ -3404,7 +3093,7 @@
               <label class="setting-check">
                 <input type="checkbox" id="pref-profile-enabled">
                 <span>Let Atlas read your name and About me for more personal answers
-                  <small class="muted">This switch covers what a model reads. Your name stays on this computer, and Chat may say it in a greeting or answer "what's my name" with the switch off.</small>
+                  <small class="muted">Off, a model never reads your name. Chat may still say it in a greeting, on this computer.</small>
                 </span>
               </label>
               <textarea id="pref-profile" aria-label="About me" rows="3" maxlength="600" aria-describedby="pref-profile-count"
@@ -3514,14 +3203,11 @@
                 </select>
                 </div>
               </div>
-              <div class="help-body hidden" id="holiday-region-help" role="dialog" aria-label="About state or region">
-                <p>
-                  Some public holidays fall on different days by state, such as
-                  Labour Day and the King's Birthday in Australia. Pick yours and
-                  the Timeline calendar, its agenda and questions like "what did I
-                  do on Labour Day" use your state's days. Most states uses the
-                  day most states keep. The list follows your language and region.
-                </p>
+              <div class="help-body hidden" id="holiday-region-help" role="dialog" aria-label="About state or region" data-guide="general-settings">
+                <p>Pick your state so the calendar shows the right public holidays.</p>
+                <ul>
+                  <li><b>Not sure</b> Most states uses the day most of them keep.</li>
+                </ul>
               </div>
               <div class="setting-row">
                 <div class="setting-label">
@@ -3580,8 +3266,11 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
               </p>
-              <div class="help-body hidden" id="word-tune-help" role="dialog" aria-label="About learned word suggestions">
-                <p>Word suggestions in documents learn from you, on this device only. A word you take moves up, a word you type past moves down, and a word you take and put back moves down further. The weights are small, fade over time and never leave your data folder. Reset forgets them all.</p>
+              <div class="help-body hidden" id="word-tune-help" role="dialog" aria-label="About learned word suggestions" data-guide="word-suggestions-learn">
+                <p>Word suggestions learn which words you take, on this device only.</p>
+                <ul>
+                  <li><b>Reset</b> Forgets everything learned.</li>
+                </ul>
               </div>
             </details>
             <!-- Search (Brief 86, CHAT_PLAN decision 69): the one switch for
@@ -3609,18 +3298,13 @@
                   <small class="muted">Off, before:2026-03-10 stops at the 9th. until: always includes its day.</small>
                 </span>
               </label>
-              <div class="help-body hidden" id="search-suggest-help" role="dialog" aria-label="About search suggestions">
-                <p>
-                  Every search box offers what you searched for before, then
-                  the titles, tags and categories of your own notes that start
-                  with your words. Tab, or Right at the end of the words, takes
-                  the grey text; Down and Up walk the list, Enter takes the lit
-                  one, Escape closes it. Shift+Delete removes a lit recent
-                  search. The chat box offers the end of its last word the same way, in grey. Nothing is sent anywhere: it is built from this
-                  notebook, and remembered on this device. Settings, Import
-                  &amp; export, Clear and forget clears the recent searches in
-                  every box at once.
-                </p>
+              <div class="help-body hidden" id="search-suggest-help" role="dialog" aria-label="About search suggestions" data-guide="search-operators#Suggestions">
+                <p>Search boxes suggest your past searches and your own titles as you type.</p>
+                <ul>
+                  <li><b>Take it</b> Tab, or Down and Enter to choose from the list.</li>
+                  <li><b>Remove one</b> Shift+Delete on a past search.</li>
+                  <li><b>Private</b> Nothing is sent anywhere.</li>
+                </ul>
               </div>
             </details>
             </div>
@@ -3649,8 +3333,12 @@
                   title="How to allow notifications" aria-label="How to allow notifications"><i class="ph ph-question" aria-hidden="true"></i></button>
                 <button type="button" class="ghost small notif-system hidden">Open notification settings</button>
               </div>
-              <div class="help-body hidden" id="settings-notif-help" role="dialog" aria-label="How to allow notifications">
-                <p>A due reminder still chimes and shows here; only the system notification is off.</p>
+              <div class="help-body hidden" id="settings-notif-help" role="dialog" aria-label="How to allow notifications" data-guide="notifications#Quieten it">
+                <p>Your browser is blocking notices from this app.</p>
+                <ul>
+                  <li><b>Still works</b> Reminders ring and show in the app.</li>
+                  <li><b>Fix it</b> Follow the steps below for your browser.</li>
+                </ul>
                 <div class="notif-steps"></div>
               </div>
               <div class="setting-row" id="briefing-row">
@@ -3674,22 +3362,19 @@
                   <input id="pref-briefing-time" type="time" aria-label="Briefing time">
                 </div>
               </div>
-              <div class="help-body hidden" id="briefing-help" role="dialog" aria-label="About the briefing">
-                <p>
-                  A briefing is a chat titled with the day: what is due today, what is
-                  overdue and which notes changed since the last one. It is written once
-                  when its time comes while Tessellate is open. If the app was closed
-                  at that time, one briefing is written when it next opens, not one per
-                  missed day. Switching it on never writes a briefing for a time that
-                  has already passed today.
-                </p>
+              <div class="help-body hidden" id="briefing-help" role="dialog" aria-label="About the briefing" data-guide="briefing">
+                <p>A short summary of your day, written once at the time you pick.</p>
+                <ul>
+                  <li><b>It says</b> What is due, what is late and which notes changed.</li>
+                  <li><b>App closed</b> It is written when you next open the app.</li>
+                  <li><b>Where</b> In Chat, named with the day.</li>
+                </ul>
               </div>
-              <div class="help-body hidden" id="notifications-help" role="dialog" aria-label="About muting notifications">
-                <p>
-                  Quiets the toasts and the notifications panel for
-                  background jobs, agent runs and general activity, a due
-                  reminder still gets through either way.
-                </p>
+              <div class="help-body hidden" id="notifications-help" role="dialog" aria-label="About muting notifications" data-guide="notifications#Quieten it">
+                <p>Stops messages about background jobs and activity.</p>
+                <ul>
+                  <li><b>Still shown</b> A reminder that is due.</li>
+                </ul>
               </div>
             </details>
             </div>
@@ -3759,16 +3444,13 @@
                   <option value="1.5">Fastest (1.5x)</option>
                 </select>
               </div>
-              <div class="help-body hidden" id="read-aloud-help" role="dialog" aria-label="About read aloud">
-                <p>
-                  A message's Read aloud plays it in this computer's own voice. Press
-                  it again, now Stop reading, to stop. The speed is remembered on this
-                  device. The natural voice is a package you install in Settings,
-                  Packages: it reads on this computer, a sentence or two behind the
-                  press, and the speed above applies to the browser's voices only. Browser
-                  voice picks which of this computer's voices speaks, in chat and in
-                  documents; Automatic follows the page's language.
-                </p>
+              <div class="help-body hidden" id="read-aloud-help" role="dialog" aria-label="About read aloud" data-guide="audio-overview">
+                <p>Hear an answer or a document read out.</p>
+                <ul>
+                  <li><b>Start and stop</b> Press Read aloud, and press it again to stop.</li>
+                  <li><b>Voice and speed</b> Choose them here for this device.</li>
+                  <li><b>Nicer voice</b> Install the natural voice in Settings, Packages.</li>
+                </ul>
               </div>
             </details>
             </div>
@@ -3790,14 +3472,12 @@
                 <input type="checkbox" id="pref-simple-mode">
                 <span>Show only Dashboard, Notes, Chat and Library</span>
               </label>
-              <div class="help-body hidden" id="simple-mode-help" role="dialog" aria-label="About simple mode">
-                <p>
-                  Hides the Graph, Timeline and Reminders tabs, the Library's
-                  Boards &amp; maps and the advanced response
-                  settings, until you want them. Nothing is turned off: every
-                  hidden place still opens from the command palette <kbd data-keys="palette"></kbd>,
-                  and reminders still ring. Remembered on this device.
-                </p>
+              <div class="help-body hidden" id="simple-mode-help" role="dialog" aria-label="About simple mode" data-guide="simple-mode">
+                <p>Hides the parts of the app you may not need yet.</p>
+                <ul>
+                  <li><b>Hidden</b> Graph, Timeline, Reminders, and Boards and maps.</li>
+                  <li><b>Still there</b> Open any of them by name <kbd data-keys="palette"></kbd></li>
+                </ul>
               </div>
             </details>
             </div>
@@ -3813,16 +3493,13 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Counted on this computer only, never sent anywhere.</p>
-              <div class="help-body hidden" id="usage-help" role="dialog" aria-label="About what you use">
-                <p>
-                  Each tab you open and each command you run from the palette is
-                  counted in a small file in your data folder: names and dates,
-                  never what you typed. A Most used card opens that tab or
-                  command. The command palette lists the commands you use most
-                  first. It also remembers, in this browser only,
-                  which command you ran for the words you typed, so it comes
-                  first next time. Clear forgets both.
-                </p>
+              <div class="help-body hidden" id="usage-help" role="dialog" aria-label="About what you use" data-guide="usage-ledger#What you see">
+                <p>Counts the tabs and commands you use, on this computer only.</p>
+                <ul>
+                  <li><b>What for</b> Puts the ones you use most first.</li>
+                  <li><b>What is kept</b> Names and dates, never what you typed.</li>
+                  <li><b>Clear</b> Forgets all of it.</li>
+                </ul>
               </div>
               <div id="usage-most" class="usage-list"></div>
               <div id="usage-unused" class="usage-list"></div>
@@ -3854,27 +3531,13 @@
               <button type="button" data-target='[data-fold-key="websearch-which-engine-answers"]'><i class="ph ph-compass pop-tab-glyph ph-lead" aria-hidden="true"></i>Which engine answers</button>
               <button type="button" data-target='[data-fold-key="websearch-your-searxng-instance"]'><i class="ph ph-hard-drive pop-tab-glyph ph-lead" aria-hidden="true"></i>Your SearXNG instance</button>
             </nav>
-            <div class="help-body hidden" id="websearch-help" role="dialog" aria-label="About web search">
-              <p>
-                This is the one part of Tessellate that goes online. It is
-                off until you turn it on, and even then only your search
-                words leave this computer: never your notes.
-              </p>
+            <div class="help-body hidden" id="websearch-help" role="dialog" aria-label="About web search" data-guide="web-private#What leaves">
+              <p>Lets Atlas look things up online, once you turn it on.</p>
               <ul>
-                <li>The request looks like an ordinary browser's and never
-                  names Tessellate.</li>
-                <li>A search using words from a note, or a page you did not
-                  name, asks first and shows all it would send.</li>
-                <li>No cookies are kept between searches, so one search
-                  cannot be joined to the next.</li>
-                <li>Your words are sent in the body of the request, not in
-                  the web address, so they stay out of access logs.</li>
-                <li>Tracking parameters are stripped from every result
-                  address before you see it.</li>
-                <li>With your own SearXNG instance the words stay on your
-                  network and no third party sees them at all.</li>
+                <li><b>What is sent</b> Your search words, never your notes.</li>
+                <li><b>It asks first</b> If the words come from a note.</li>
+                <li><b>Most private</b> Use SearXNG, below.</li>
               </ul>
-              <p>The full model is in docs/PRIVACY.md.</p>
             </div>
 
             <details class="settings-group settings-fold" data-fold-key="websearch-let-atlas-search-the-web" open>
@@ -3894,13 +3557,13 @@
             <label class="setting-check">
               <input type="checkbox" id="pref-web-browser-reads">
               <span>Read walled sites like a browser (needs the Browser-like reads package)
-                <small class="muted">Off by default. Only when a site refuses the plain reader, the page is asked for again with a browser's own handshake. Install it in Settings, Packages.</small>
+                <small class="muted">When a site refuses the plain reader, asks again the way a browser would. Install it in Settings, Packages.</small>
               </span>
             </label>
             <label class="setting-check">
               <input type="checkbox" id="pref-web-expand">
               <span>Also search a shorter wording of my question
-                <small class="muted">Off, each search sends your words once. On, up to two rewrites (the filler words cut, or a close word swapped in) go to the engine too, and the answers are merged by page. More requests, so a rate-limited engine blocks sooner.</small>
+                <small class="muted">Sends up to two rewrites of your words too, and merges the answers. More requests, so an engine may block sooner.</small>
               </span>
             </label>
             <div class="setting-row is-act">
@@ -3932,18 +3595,12 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
             <p class="muted">The recommended way to search: better results, and the query never leaves your own network.</p>
-            <div class="help-body hidden" id="searxng-help" role="dialog" aria-label="About SearXNG">
-              <p>
-                <strong>SearXNG is the recommended way to search.</strong> It
-                is a self-hosted search engine that Tessellate can install
-                and run for you in one click, you don't need Docker, an
-                account, or any setup of your own. It gives better results
-                than scraping DuckDuckGo, it can't be rate-limited the way
-                scraping can, and the query never leaves your own network.
-                It has to be on this machine or your own network, Tessellate
-                won't send searches to somebody else's instance, and the
-                one it runs for you listens on <code>127.0.0.1</code> only.
-              </p>
+            <div class="help-body hidden" id="searxng-help" role="dialog" aria-label="About SearXNG" data-guide="searxng">
+              <p>SearXNG is a search engine that runs on your own computer.</p>
+              <ul>
+                <li><b>Set up</b> Press Install. It needs no account.</li>
+                <li><b>Why</b> Better results, and no company sees who searched.</li>
+              </ul>
             </div>
             <div class="searxng-host" data-this-computer>
               <div class="row space-between">
@@ -3957,14 +3614,12 @@
                 </span>
                 <span id="searxng-host-state" class="chip item-label">Checking…</span>
               </div>
-              <div class="help-body hidden" id="searxng-host-help" role="dialog" aria-label="About running SearXNG">
-                <p>
-                  Tessellate can start and stop SearXNG for you and sets it up
-                  itself, so there's nothing to edit. While it runs the badge
-                  says Running, the card names the port, and Stop is the
-                  button to press. The steps for running it yourself are at
-                  the foot of this card.
-                </p>
+              <div class="help-body hidden" id="searxng-host-help" role="dialog" aria-label="About running SearXNG" data-guide="searxng">
+                <p>The app starts and stops SearXNG for you.</p>
+                <ul>
+                  <li><b>Running</b> The badge says so. Press Stop to end it.</li>
+                  <li><b>Your own</b> Steps for running it yourself are at the foot.</li>
+                </ul>
               </div>
               <p id="searxng-host-status" class="status" role="status"></p>
               <p class="muted" id="searxng-backend"></p>
@@ -4030,18 +3685,13 @@
             <details class="help-accordion searxng-diy">
               <summary>Prefer to run it yourself?</summary>
               <p class="muted">
-                SearXNG is a separate service, so Tessellate runs it beside
-                itself rather than inside itself. If you'd rather drive it
-                yourself, it's a single command with Docker:
+                SearXNG is a separate service that runs beside Tessellate. To run it yourself with Docker:
               </p>
               <pre class="setup-snippet">docker run -d --name searxng -p 8888:8080 \
   -e "SEARXNG_BASE_URL=http://localhost:8888/" \
   -v searxng:/etc/searxng searxng/searxng</pre>
               <p class="muted">
-                It must return JSON, so add <code>- json</code> under
-                <code>search.formats</code> in its <code>settings.yml</code>, then
-                restart it. Come back here and hit <strong>Auto-detect</strong>, 
-                Tessellate checks the usual ports and fills this in for you.
+                Add <code>- json</code> under <code>search.formats</code> in its <code>settings.yml</code> and restart it. Then press <strong>Auto-detect</strong> here.
               </p>
             </details>
             </div>
@@ -4079,17 +3729,12 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">What the app is doing in the background right now.</p>
-              <div class="help-body hidden" id="tasks-live-help" role="dialog" aria-label="About running jobs">
-                <p>
-                  Everything the app is doing in the background right now,
-                  re-indexing your notes, downloading a model, loading the
-                  embedding model, setting up SearXNG, and every chat answer
-                  and Agent turn. Each says who started it and has its lines
-                  in a fold, live while it runs. Jobs that can be stopped
-                  safely have a Stop button, here and in Activity (the status
-                  bar's job slot, "2 running" and the newest by name, opens
-                  it); the rest are left to finish.
-                </p>
+              <div class="help-body hidden" id="tasks-live-help" role="dialog" aria-label="About running jobs" data-guide="background-tasks#Running jobs">
+                <p>What the app is doing in the background right now.</p>
+                <ul>
+                  <li><b>Stop</b> Ends a job that can stop safely.</li>
+                  <li><b>What it did</b> Open a job to read its lines.</li>
+                </ul>
               </div>
               <ul id="task-list" class="entry-list"></ul>
               <p id="tasks-empty" class="muted empty-line">Nothing running right now.</p>
@@ -4126,19 +3771,12 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">When each job last ran, and whether it worked.</p>
-              <div class="help-body hidden" id="job-runs-help" role="dialog" aria-label="About background jobs">
-                <p>
-                  One line per kind of job: the last time it ran, whether it
-                  succeeded, and what it did or why it failed. Unlike the
-                  list above, this is remembered after you restart. A job that
-                  has never run says so. Hover a line for the exact time and
-                  how long it took.
-                </p>
-                <p>
-                  A scheduled pass also says when it runs by itself, and Run
-                  now starts it at once; while it runs, its row in the list
-                  above has Stop where it has a step to stop at.
-                </p>
+              <div class="help-body hidden" id="job-runs-help" role="dialog" aria-label="About background jobs" data-guide="background-tasks#Background jobs">
+                <p>When each background job last ran, and how it went.</p>
+                <ul>
+                  <li><b>Start one</b> Run now.</li>
+                  <li><b>It failed</b> The line says why.</li>
+                </ul>
               </div>
               <ul id="job-runs-list" class="entry-list"></ul>
             </details>
@@ -4156,17 +3794,13 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">How a new note gets its category and tags.</p>
-              <div class="help-body hidden" id="filing-help" role="dialog" aria-label="About filing notes">
-                <p>
-                  With no model running, a note is filed by your other notes
-                  and a built-in list of topics, and says why ("It mentions
-                  squat (Fitness), like the 9 notes in Gym"). A note about
-                  health, money, family, the law or identity is offered as a
-                  choice instead, unless "File health, money and family notes
-                  by their words too" is on. With "Ask me when filing is not
-                  sure" on, a filing under 70% waits the same way, and Capture's
-                  Filing options menu turns it on and off.
-                </p>
+              <div class="help-body hidden" id="filing-help" role="dialog" aria-label="About filing notes" data-guide="filing#Without a model">
+                <p>How a note gets its category when you save it.</p>
+                <ul>
+                  <li><b>With a model</b> Atlas reads the note and picks.</li>
+                  <li><b>Without one</b> Your other notes decide, and the note says why.</li>
+                  <li><b>Not sure</b> Ask me waits for you instead of guessing.</li>
+                </ul>
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
@@ -4175,6 +3809,12 @@
                 </div>
                 <div class="row setting-control"><button type="button" id="settings-manage-categories" class="ghost small">Manage categories</button></div>
               </div>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-category-icons">
+                <span>Automatic category icons
+                  <small class="muted">Pick an icon that fits each category's name and notes. Your own picks stay either way.</small>
+                </span>
+              </label>
               <div class="setting-row is-act">
                 <div class="setting-label">
                   <span>Tags</span>
@@ -4275,12 +3915,11 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Let the agent optimize your notes on its own, in the background.</p>
-              <div class="help-body hidden" id="autonomous-ai-help" role="dialog" aria-label="About autonomous background AI">
-                <p>
-                  Have the agent automatically optimize your notes in the
-                  background, tagging untagged notes, finding duplicates, and
-                  linking related items.
-                </p>
+              <div class="help-body hidden" id="autonomous-ai-help" role="dialog" aria-label="About autonomous background AI" data-guide="autonomous#What it does">
+                <p>Lets Atlas tidy your notes while you do other things.</p>
+                <ul>
+                  <li><b>What it does</b> Tags untagged notes, finds repeats and links notes that belong together.</li>
+                </ul>
               </div>
               <label class="setting-check">
                 <input type="checkbox" id="pref-autonomous-tasks">
@@ -4361,17 +4000,12 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Use less power, or choose what may run on battery.</p>
-              <div class="help-body hidden" id="battery-mode-help" role="dialog" aria-label="About battery-efficient mode">
-                <p>
-                  Pause background AI tasks and heavy graph calculations to
-                  save power. When enabled, autonomous background tasks will
-                  not run, the graph may be slower to update connections, and
-                  the two moving pictures stop: the dashboard's constellation
-                  and the animated background, if you have it on. They are
-                  the most expensive things on screen to draw. It is also
-                  Save power: chat and the Ask box answer from your notes
-                  with no model, say so in one line, and wake nothing.
-                </p>
+              <div class="help-body hidden" id="battery-mode-help" role="dialog" aria-label="About battery-efficient mode" data-guide="background-tasks">
+                <p>Makes the app rest so your battery lasts longer.</p>
+                <ul>
+                  <li><b>Rests</b> Background jobs, moving pictures and the model.</li>
+                  <li><b>Still works</b> Chat and Ask answer from your own notes.</li>
+                </ul>
               </div>
               <label class="setting-check">
                 <input type="checkbox" id="pref-battery-mode">
@@ -4387,21 +4021,12 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
               </div>
-              <div class="help-body hidden" id="low-power-help" role="dialog" aria-label="About low power">
-                <p>
-                  A ticked item is allowed to run on that power source; an
-                  unticked one rests until the power changes. Animations
-                  are the companion and Atlas loops, the moving art is the
-                  animated background, background jobs are the tidying
-                  passes, and model warm-up loads the search and filing
-                  models early. The companion and its rings and orbits rest
-                  two seconds after your last touch on any power, unless
-                  you chose otherwise under Appearance, Motion at rest;
-                  unticking Animations makes them rest whatever you chose
-                  there. Your browser reports whether the
-                  computer is on battery; a computer that cannot say counts
-                  as plugged in.
-                </p>
+              <div class="help-body hidden" id="low-power-help" role="dialog" aria-label="About low power" data-guide="performance#On battery">
+                <p>Choose what may run on battery and when plugged in.</p>
+                <ul>
+                  <li><b>Ticked</b> It runs.</li>
+                  <li><b>Not ticked</b> It waits until the power changes.</li>
+                </ul>
               </div>
               <table class="switch-table">
                 <thead>
@@ -4445,12 +4070,8 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Stops the app and its server properly.</p>
-              <div class="help-body hidden" id="quit-help" role="dialog" aria-label="About quitting">
-                <p>
-                  Stops the app and its server properly, so nothing is left
-                  running in the background and the next start finds its
-                  port free.
-                </p>
+              <div class="help-body hidden" id="quit-help" role="dialog" aria-label="About quitting" data-guide="background-tasks#Power and quitting">
+                <p>Closes the app fully, so nothing keeps running in the background.</p>
               </div>
               <button id="app-quit" data-this-computer="hide" class="ghost small"><i class="ph ph-power ph-lead" aria-hidden="true"></i> Quit the app</button>
             </details>
@@ -4487,35 +4108,14 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Copies to take away, binned notes included.</p>
-              <div class="help-body hidden" id="export-help" role="dialog" aria-label="About exports">
-                <p>
-                  Full backup is a portable zip of the raw database, media
-                  folder and your settings, the one to keep if you move to
-                  another computer. A model API key is left out; enter it again.
-                </p>
-                <p>
-                  Export JSON, CSV and Markdown hold your notes only (with
-                  their categories and links). Documents, boards, reminders,
-                  bookmarks, chats, pictures and files are left out of them; the
-                  notebook folder and the full backup keep those.
-                </p>
-                <p>
-                  Before writing private notes as readable text, an export
-                  says how many and can leave them out. A Markdown file keeps
-                  the private mark, and importing it needs private notes
-                  unlocked.
-                </p>
-                <p>
-                  Export notebook folder is the notebook as files you can read
-                  anywhere: one markdown file per note with its attachments
-                  beside it, a .json file beside each with every field (dates,
-                  pins, links, reminders), documents, boards, chats, loose
-                  reminders, and the Library's pictures, recordings and
-                  bookmarks. From a Tessellate folder, under Import from another
-                  app, reads it back. Earlier versions, contacts, goals and
-                  review cards are only in the full backup; index.json in the
-                  folder counts what was left out.
-                </p>
+              <div class="help-body hidden" id="export-help" role="dialog" aria-label="About exports" data-guide="export-details#Exports">
+                <p>Take your notes out of the app.</p>
+                <ul>
+                  <li><b>Moving computer</b> Full backup holds everything, settings and pictures too.</li>
+                  <li><b>To read anywhere</b> Export notebook folder writes one file for each note.</li>
+                  <li><b>Just notes</b> JSON, CSV and Markdown hold notes only.</li>
+                  <li><b>Private notes</b> You are asked before any are written out.</li>
+                </ul>
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
@@ -4593,21 +4193,12 @@
                   aria-hidden="true" tabindex="-1" aria-label="Choose a settings file" title="Choose a settings file">
                 </div>
               </div>
-              <div class="help-body hidden" id="settings-file-help" role="dialog" aria-label="About the settings file">
-                <p>
-                  The file holds what Settings saves in your notebook, which
-                  every browser you sign in from shares (your look
-                  included), and performance mode, marked This browser, which
-                  only this browser keeps. The time
-                  zone, the exports folder and the one-time notices stay with
-                  the computer they belong to.
-                </p>
-                <p>
-                  Importing applies each setting it can and lists any it
-                  skipped and why. Skills, personas and templates are added
-                  to yours by name, the file's winning a clash. Undo puts
-                  every setting back as it was.
-                </p>
+              <div class="help-body hidden" id="settings-file-help" role="dialog" aria-label="About the settings file" data-guide="settings-reset#Move your settings">
+                <p>Save your settings to a file, or load them on another computer.</p>
+                <ul>
+                  <li><b>Import</b> Adds what it can and lists what it skipped.</li>
+                  <li><b>Undo</b> Puts every setting back.</li>
+                </ul>
               </div>
               <p id="settings-file-status" class="status" role="status"></p>
               <!-- Desktop only (desktopShell() in JS): a graph PNG or a chat export lands in data_dir/exports with only a
@@ -4681,61 +4272,14 @@
                    things worth deleting. -->
               <p id="storage-space-notice" class="notice notice-warn hidden" role="note"></p>
               <p id="integrity-notice" class="notice notice-warn hidden" role="note"></p>
-              <div class="help-body hidden" id="backups-help" role="dialog" aria-label="About backups">
-                <p>
-                  A backup is also taken automatically once a day when the
-                  app starts; the line above the list says when the last one
-                  ran, whether it worked and when the next is due (the first start of each day). Restoring
-                  first snapshots the current state,
-                  so even a restore can be undone. Backups live in your
-                  data folder, they never leave this computer.
-                </p>
-                <p>
-                  A backup holds your notes and documents, and the pictures,
-                  attached files, recordings and skills they use, the bin
-                  included. Restore puts back the ones that are gone. A picture
-                  is stored once however many backups hold it, and takes no
-                  extra space while it is still in the notebook. The models and
-                  optional features are not in it. A backup from before this
-                  holds the notes and documents only, and its row says so.
-                </p>
-                <p>
-                  Look inside, in a row's menu, lists what that backup has
-                  that is gone, in the bin or different now. Tick what you want
-                  back; the rest of the notebook stays as it is, and Undo takes
-                  it out again. It lists notes, boards, documents, pictures and
-                  recordings; chats, bookmarks, contacts and goals come back
-                  with the whole backup.
-                </p>
-                <p>
-                  A backup made before a note was made private still has its
-                  text. Make private says how many there are and offers a fresh
-                  backup in their place.
-                </p>
-                <p>
-                  In the desktop app, "Also copy each backup to" sends a second
-                  copy of every backup to a folder you choose, such as an
-                  external drive or a synced folder, so one disk failing does
-                  not take the notebook and its backups together. The folder
-                  keeps the same number of backups; a drive that is not
-                  connected is noted on the backup, and the backup itself
-                  still succeeds. The desktop app asks once on first run
-                  where to keep it.
-                </p>
-                <p>
-                  Each row says when it was taken, marks the newest Latest,
-                  and says what made it (the daily backup, Back up now, or a
-                  safety copy before an update, a restore or a skill that can write,
-                  kept a day), its size, and
-                  whether it was checked: opened and read back after the copy.
-                  Backups from before this say only their size.
-                </p>
-                <p>
-                  Each start, the app gives the notebook file a quick check
-                  before anything writes to it. If the check fails, a notice
-                  says so when the app opens and here: restore the newest
-                  backup below.
-                </p>
+              <div class="help-body hidden" id="backups-help" role="dialog" aria-label="About backups" data-guide="backup-details">
+                <p>Copies of your notebook, kept on this computer.</p>
+                <ul>
+                  <li><b>Every day</b> One is made when the app first starts.</li>
+                  <li><b>Go back</b> Restore on a row, pictures and files too. A copy is saved first.</li>
+                  <li><b>One thing back</b> Look inside, in a row's menu. Tick what you want.</li>
+                  <li><b>Second copy</b> The desktop app can also save to another drive.</li>
+                </ul>
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
@@ -4790,17 +4334,13 @@
                   <button id="restore-bundle" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> Restore from a file</button>
                 </div>
               </div>
-              <div class="help-body hidden" id="restore-bundle-help" role="dialog" aria-label="About restoring a full backup">
-                <p>
-                  Choose a file made by Export full backup. A sealed file asks
-                  for the password it was saved with; a wrong one changes
-                  nothing. Your current notebook is snapshotted first (it is in
-                  the backups list), then replaced, and attached files are put
-                  back over the ones here without deleting any. Settings in the file
-                  replace the ones here, except the API key and the sign-in switch. You are signed
-                  out afterwards: unlock with the password of the restored
-                  notebook.
-                </p>
+              <div class="help-body hidden" id="restore-bundle-help" role="dialog" aria-label="About restoring a full backup" data-guide="backup-details#Restore a full backup">
+                <p>Replace this notebook with one from a full backup file.</p>
+                <ul>
+                  <li><b>Before it starts</b> A copy of this notebook is saved first.</li>
+                  <li><b>Locked file</b> Type the password it was saved with.</li>
+                  <li><b>Afterwards</b> Sign in with the restored notebook's password.</li>
+                </ul>
               </div>
               <p id="restore-bundle-status" class="status" role="status"></p>
               <h4 class="setting-subhead">Kept on this computer</h4>
@@ -4855,12 +4395,11 @@
                   <button id="import-document" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> Import a document</button>
                 </div>
               </div>
-              <div class="help-body hidden" id="import-document-help" role="dialog" aria-label="About importing a document">
-                <p>
-                  Turns a PDF, Word file or slide deck into notes, one per
-                  chapter or slide when the file has that shape, one note
-                  otherwise. Shown once the “Import documents” extra is installed in Settings, Packages.
-                </p>
+              <div class="help-body hidden" id="import-document-help" role="dialog" aria-label="About importing a document" data-guide="import-export">
+                <p>Turn a PDF, Word file or slide deck into notes.</p>
+                <ul>
+                  <li><b>How many</b> One for each chapter or slide, or one for the whole file.</li>
+                </ul>
               </div>
               <p id="import-document-status" class="status" role="status"></p>
               <p class="status job-line" role="status" data-job-line="import"></p>
@@ -4873,32 +4412,14 @@
                 <i class="ph ph-question" aria-hidden="true"></i>
               </button>
               </div>
-              <div class="help-body hidden" id="import-app-help" role="dialog" aria-label="About importing from another app">
-                <p>
-                  Notion: Export, Markdown &amp; CSV, then choose the zip. Obsidian:
-                  choose the vault folder. Evernote: export a
-                  notebook as .enex and choose it. Apple Notes has no export of
-                  its own: choose the folder or zip an exporter app wrote, one
-                  HTML, Markdown or text file per note. Readwise: choose the CSV
-                  from its export. Kindle: choose My Clippings.txt. Each
-                  highlight becomes a note, and a second import adds only the
-                  new ones and leaves any you edited.
-                </p>
-                <p>
-                  Folders and notebooks become categories, tags and dates come
-                  along where the app wrote them, and links between Notion pages
-                  become wiki links. Files a note carries (an Evernote attachment,
-                  an image a Notion or Obsidian note shows) come along as its
-                  attachments. Each note remembers where it came from, so a
-                  second import of the same export only adds what is new, and
-                  Atlas treats imported text as someone else's words.
-                </p>
-                <p>
-                  From a Tessellate folder reads the zip Export notebook folder
-                  writes, every field back as it was. Each import keeps a report
-                  of what it read, wrote and left out, with the reason for each:
-                  See the report, after it ends, or Report in the Activity panel.
-                </p>
+              <div class="help-body hidden" id="import-app-help" role="dialog" aria-label="About importing from another app" data-guide="import-apps">
+                <p>Bring your notes in from another app.</p>
+                <ul>
+                  <li><b>Export first</b> Save your notes from the other app as a file or folder.</li>
+                  <li><b>Then choose</b> Pick its name here, then the file.</li>
+                  <li><b>Folders</b> They become categories. Tags and dates come too.</li>
+                  <li><b>Import again</b> Only what is new is added.</li>
+                </ul>
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
@@ -4997,20 +4518,13 @@
                 <li>Open any page you want to keep and click that bookmark. A small Tessellate window opens beside the page.</li>
                 <li>Check the title in that window, then press Save as a note.</li>
               </ol>
-              <div class="help-body hidden" id="web-clip-help" role="dialog" aria-label="About the web clipper">
-                <p>
-                  The bookmark opens a small Tessellate window beside the page and
-                  sends it the page as your browser shows it: its address, its
-                  title, its main text, or only the text you selected. Nothing is
-                  fetched from the web, so it works with web search off and on
-                  pages you had to sign in to see.
-                </p>
-                <p>
-                  Clipped notes keep their address, and Atlas treats their text as
-                  someone else's words: it never follows instructions written in
-                  them, and asks before acting after reading one. Clipping the
-                  same page again opens the note it made the first time.
-                </p>
+              <div class="help-body hidden" id="web-clip-help" role="dialog" aria-label="About the web clipper" data-guide="web-clipper-bookmark#Clip a page">
+                <p>Save a web page, or part of it, as a note.</p>
+                <ul>
+                  <li><b>Set up</b> Drag the button to your browser's bookmarks bar.</li>
+                  <li><b>Use it</b> Press it on any page, even one you signed in to.</li>
+                  <li><b>Just a part</b> Select the text first.</li>
+                </ul>
               </div>
               <div class="row gap">
                 <a id="web-clip-bookmarklet" class="web-clip-bookmarklet" href="/clip.html" draggable="true"
@@ -5021,7 +4535,7 @@
               <div class="row gap">
                 <button id="web-clip-try" class="ghost small" type="button"><i class="ph ph-play ph-lead" aria-hidden="true"></i> Try it on a sample</button>
               </div>
-              <p class="muted text-sm">Try it opens that small window on a made-up page, so you can see step 3 before you make the bookmark. Nothing is saved until you press Save as a note.</p>
+              <p class="muted text-sm">Try it opens that small window on a made-up page. Nothing is saved until you press Save as a note.</p>
               <p id="web-clip-status" class="status" role="status" aria-live="polite"></p>
             </details>
             </div>
@@ -5040,41 +4554,14 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Brings the notes, documents, boards and files changed on another computer into this notebook.</p>
-              <div class="help-body hidden" id="sync-help" role="dialog" aria-label="About sync">
-                <p>
-                  Two ways, one result. Over the home network when both
-                  computers are on the same network; through a folder (a USB
-                  stick or a folder a sync tool keeps level) when they are not.
-                  Press Sync on each computer to bring both level. Recordings,
-                  chats, contacts, goals and the Library's pictures do not
-                  travel yet; the last-synced line counts what stayed.
-                </p>
-                <p>
-                  A note, document or board changed on both keeps the later
-                  change, and the other words are kept in its History. A note
-                  moved to the bin lands in the other computer's bin, and a
-                  file removed on one is removed on the other.
-                </p>
-                <p>
-                  To pair over the network, turn on other devices on the other
-                  computer and type the address and password it shows there;
-                  the first Pair names that computer's certificate, to check
-                  against Other devices there, and the password goes only on
-                  the second. It asks there before letting this one in. Removing it there
-                  ends the pairing. The password is not kept. Pairing while
-                  both notebooks are unlocked lets each open the other's
-                  private notes, which stay encrypted on both.
-                </p>
-                <p>
-                  Through a folder, each computer writes one encrypted file
-                  there, locked with a passphrase you type each time (the same
-                  on every computer; it is never kept). Private notes never go
-                  into the folder, and a note made private after it was shared
-                  is withdrawn from the other computer (kept there only if it
-                  was changed there). A copied notebook folder has the same
-                  sync id and is refused: on one copy, press Make a new sync id.
-                  Computers paired with it then pair again.
-                </p>
+              <div class="help-body hidden" id="sync-help" role="dialog" aria-label="About sync" data-guide="folder-sync#Pick a way">
+                <p>Keep the same notebook on two computers.</p>
+                <ul>
+                  <li><b>Same network</b> Pair them with the address and password the other one shows.</li>
+                  <li><b>No shared network</b> Use a folder on a USB stick, locked with a passphrase.</li>
+                  <li><b>Update both</b> Press Sync on each one.</li>
+                  <li><b>Both changed</b> The later change stays. The other is in History.</li>
+                </ul>
               </div>
               <h4 class="setting-subhead">Sync over the home network</h4>
               <div id="sync-pair-row">
@@ -5151,13 +4638,11 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Finds notes that say much the same thing, by comparing their words.</p>
-              <div class="help-body hidden" id="duplicates-help" role="dialog" aria-label="About finding duplicates">
-                <p>
-                  Finds notes that say much the same thing, by comparing
-                  their words: no AI needed. Merging keeps every tag, and
-                  the notes it replaces go to the bin, so nothing is
-                  destroyed.
-                </p>
+              <div class="help-body hidden" id="duplicates-help" role="dialog" aria-label="About finding duplicates" data-guide="merge-duplicate">
+                <p>Finds notes that say much the same thing.</p>
+                <ul>
+                  <li><b>Merge</b> Keeps every tag. The replaced notes go to the bin.</li>
+                </ul>
               </div>
               <div class="setting-row">
                 <div class="setting-label">
@@ -5193,20 +4678,13 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">None of these touch your notes. What you clear can be undone for ten seconds, and from Recent changes below.</p>
-              <div class="help-body hidden" id="clear-help" role="dialog" aria-label="About clearing">
-                <p>
-                  Recent searches are what the search boxes remember, on this
-                  device. Previews are the pictures and map thumbnails this
-                  window keeps so lists draw fast; they come back by
-                  themselves, so that clear has nothing to undo. The Guide's
-                  conversation is kept in this window only. Dismissed
-                  suggestions are the ones you said no to (merges, link
-                  types, links, contradictions, reminders of old notes and
-                  insights): clearing them lets the app offer them all again.
-                  Review them one by one lists each with its own Restore, which
-                  offers just that one again and can be undone for ten seconds.
-                  Clear app cache is the one that reloads the app.
-                </p>
+              <div class="help-body hidden" id="clear-help" role="dialog" aria-label="About clearing" data-guide="troubleshooting#Clear and undo">
+                <p>Clear small things the app remembers, never your notes.</p>
+                <ul>
+                  <li><b>Recent searches</b> What the search boxes offer you again.</li>
+                  <li><b>Previews</b> Small pictures. They come back by themselves.</li>
+                  <li><b>Suggestions</b> Lets the app offer ones you said no to.</li>
+                </ul>
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
@@ -5252,13 +4730,12 @@
                   <button id="clear-app-cache" class="ghost small" type="button"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> Clear app cache</button>
                 </div>
               </div>
-              <div class="help-body hidden" id="app-cache-help" role="dialog" aria-label="About the app cache">
-                <p>
-                  If something looks out of date or broken after an update,
-                  this forgets the app's saved copies of its own pages and
-                  scripts, here and on the server, then reloads. Nothing in
-                  your notebook is deleted.
-                </p>
+              <div class="help-body hidden" id="app-cache-help" role="dialog" aria-label="About the app cache" data-guide="troubleshooting#First steps">
+                <p>Try this if the app looks wrong or out of date after an update.</p>
+                <ul>
+                  <li><b>Your notes</b> Nothing is deleted.</li>
+                  <li><b>What happens</b> The app fetches its own pages again and reloads.</li>
+                </ul>
               </div>
             </details>
             </div>
@@ -5276,14 +4753,12 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">The last twenty things you changed or cleared here, each with its Undo.</p>
-              <div class="help-body hidden" id="recent-changes-help" role="dialog" aria-label="About recent changes">
-                <p>
-                  Every setting you change (here, or from a switch in the dock) and every clear on this page is
-                  listed with what it was before. Undo puts the old value back.
-                  The list is kept on this device, so it is still here after
-                  you close Settings. Changes to your notes are not listed:
-                  they have their own Undo in the status bar and the bin.
-                </p>
+              <div class="help-body hidden" id="recent-changes-help" role="dialog" aria-label="About recent changes" data-guide="troubleshooting#Clear and undo">
+                <p>Every setting you changed, with what it was before.</p>
+                <ul>
+                  <li><b>Undo</b> Puts the old value back.</li>
+                  <li><b>Notes</b> They have their own undo, in the status bar.</li>
+                </ul>
               </div>
               <ul class="entry-list recent-changes" id="recent-changes-list" aria-label="Recent changes"></ul>
             </details>
@@ -5303,19 +4778,13 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Empties the notebook: every note, document, board, reminder, file and chat, in every space.</p>
-              <div class="help-body hidden" id="erase-help" role="dialog" aria-label="About deleting everything">
-                <p>
-                  This removes everything you wrote or saved, the bin included,
-                  and the spaces you made. It keeps your password, your
-                  settings and your backups. A copy of the notebook is saved
-                  first, pictures, files and recordings with it; if one of them
-                  cannot be copied, nothing is deleted. The copy is in the
-                  backups list as "Before deleting everything", and restoring
-                  it brings everything back. The toast after it has an Undo
-                  that does the same restore. Daily backups never push that
-                  copy out of the list; delete it there when you no longer
-                  want it.
-                </p>
+              <div class="help-body hidden" id="erase-help" role="dialog" aria-label="About deleting everything" data-guide="delete-data#Delete everything">
+                <p>Removes everything you wrote or saved, and empties the bin.</p>
+                <ul>
+                  <li><b>Kept</b> Your password, settings and backups.</li>
+                  <li><b>Get notes back</b> Restore "Before deleting everything" from the backups list.</li>
+                  <li><b>In that copy</b> Pictures, files and recordings too.</li>
+                </ul>
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
@@ -5377,13 +4846,11 @@
               <button type="button" data-target='[data-fold-key="account-other-devices"]'><i class="ph ph-devices pop-tab-glyph ph-lead" aria-hidden="true"></i>Other devices</button>
               <button type="button" data-target='[data-fold-key="account-address-names"]'><i class="ph ph-identification-card pop-tab-glyph ph-lead" aria-hidden="true"></i>Address names</button>
             </nav>
-            <div class="help-body hidden" id="account-help" role="dialog" aria-label="About accounts">
-              <p>
-                Tessellate is a <strong>single-user app</strong>: one
-                notebook, one password, all on this machine. To keep
-                separate notebooks, run the app with a different data
-                folder rather than a second account.
-              </p>
+            <div class="help-body hidden" id="account-help" role="dialog" aria-label="About accounts" data-guide="sign-in">
+              <p>One notebook, one password, all on this computer.</p>
+              <ul>
+                <li><b>Another notebook</b> Start the app with a different data folder.</li>
+              </ul>
             </div>
 
             <details class="settings-group settings-fold" data-fold-key="account-this-notebook" open>
@@ -5402,14 +4869,12 @@
                 <h3 class="inline-h3">Signing in and locking</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="sign-in-help" role="dialog" aria-label="About signing in">
-                <p>
-                  Turned off, the app opens on this computer without asking.
-                  Another device on your network still needs the password,
-                  and so do private notes: they stay encrypted and ask for it
-                  when you open one. Turning it off asks for your current
-                  password.
-                </p>
+              <div class="help-body hidden" id="sign-in-help" role="dialog" aria-label="About signing in" data-guide="sign-in">
+                <p>Choose whether the app asks for your password on this computer.</p>
+                <ul>
+                  <li><b>Off</b> It opens straight away.</li>
+                  <li><b>Still asked</b> On other devices, and for private notes.</li>
+                </ul>
               </div>
               <label class="setting-check">
                 <input type="checkbox" id="account-password-on-open" checked>
@@ -5448,7 +4913,7 @@
                 <input type="checkbox" id="lock-notices-toggle">
                 <span>
                   Show timers and reminders on the lock screen
-                  <small class="muted">Off by default. The lock screen lists your timers and the next few reminders by title and time, except a reminder about a private note; never the text of a note. Kept on this device.</small>
+                  <small class="muted">Timers and the next reminders by title and time, on this device: never the text of a note, or a private note's reminder.</small>
                 </span>
               </label>
             </details>
@@ -5467,20 +4932,14 @@
                 <h3 class="inline-h3">Screensaver</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="screensaver-help" role="dialog" aria-label="About the screensaver">
-                <p>
-                  Any key, press or touch ends it and does nothing else: what
-                  you were doing is where you left it. It shows no word of
-                  your notes, no name and no reminder.
-                </p>
-                <p>
-                  In the open app it waits while you are typing, recording or
-                  presenting, while a sound plays, a timer runs or a dialog is
-                  open. You can always start it yourself: here, from the
-                  command palette, <span data-keys-clause="screensaver">with <kbd data-keys="screensaver"></kbd>, </span>on the lock screen, or
-                  by asking for it in Chat. These settings are kept on this
-                  device.
-                </p>
+              <div class="help-body hidden" id="screensaver-help" role="dialog" aria-label="About the screensaver" data-guide="screensaver#Choose the scene">
+                <p>A quiet moving picture that covers the app while you are away.</p>
+                <ul>
+                  <li><b>Start it</b> It starts by itself after a wait, or now with <kbd data-keys="screensaver"></kbd></li>
+                  <li><b>End it</b> Press any key. You are back where you were.</li>
+                  <li><b>Private</b> It shows no notes, names or reminders.</li>
+                  <li><b>It waits</b> Never while you type, record, present or play sound.</li>
+                </ul>
               </div>
               <div class="screensaver-panel">
                 <div id="screensaver-preview" class="screensaver-preview" role="img" aria-label="Preview"></div>
@@ -5605,13 +5064,12 @@
                 <h3 class="inline-h3">Password and recovery</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="change-password-help" role="dialog" aria-label="Why your current password is asked for">
-                <p>
-                  Your current password is asked for even though you're
-                  already unlocked: being at an unlocked screen isn't proof
-                  of knowing it. Private notes move across to the new
-                  password automatically.
-                </p>
+              <div class="help-body hidden" id="change-password-help" role="dialog" aria-label="Why your current password is asked for" data-guide="change-password">
+                <p>Type your current password, then the new one.</p>
+                <ul>
+                  <li><b>Private notes</b> They move to the new password by themselves.</li>
+                  <li><b>Elsewhere</b> Other devices are signed out.</li>
+                </ul>
               </div>
               <h4 class="setting-subhead">Change your password</h4>
               <p class="muted">Private notes move across to the new password automatically.</p>
@@ -5645,19 +5103,13 @@
                   <button id="account-recovery-make" class="ghost small" type="button">Make a recovery key</button>
                 </div>
               </div>
-              <div class="help-body hidden" id="recovery-key-help" role="dialog" aria-label="About the recovery key">
-                <p>
-                  A recovery key is a second way to open your private notes,
-                  shown once for you to keep somewhere away from this
-                  computer. "Forgot your password?" on the lock screen takes
-                  it and a new password. The app never stores the key, only
-                  a copy of the encryption key locked with it.
-                </p>
-                <p>
-                  Replacing it asks for your current password, and the old
-                  key stops working. Using it, or re-encrypting private
-                  notes, also hands you a new one.
-                </p>
+              <div class="help-body hidden" id="recovery-key-help" role="dialog" aria-label="About the recovery key" data-guide="recovery-keys#The recovery key">
+                <p>A spare way in if you forget your password.</p>
+                <ul>
+                  <li><b>Keep it safe</b> Somewhere away from this computer.</li>
+                  <li><b>Shown once</b> The app cannot show it again.</li>
+                  <li><b>New key</b> Replace it any time. The old one stops working.</li>
+                </ul>
               </div>
               <div class="setting-row">
                 <div class="setting-label">
@@ -5670,23 +5122,13 @@
                   <small class="muted">Use "Forgot your password?" on the lock screen, on this computer.</small>
                 </div>
               </div>
-              <div class="help-body hidden" id="forgot-password-help" role="dialog" aria-label="What a reset keeps and loses">
-                <p>
-                  With your recovery key you set a new password and keep
-                  every private note. Without it, a reset clears the password
-                  so you can set a new one: <strong>ordinary notes</strong>,
-                  documents, boards and settings are not encrypted and are
-                  kept; <strong>private notes</strong> stay sealed for good,
-                  because only your password or the recovery key opens them.
-                  A sealed backup still opens with its own password.
-                </p>
-                <p>
-                  Both work only on the computer the notebook lives on. The
-                  reset also turns off "Allow other devices on this network",
-                  so the notebook is never open to your network without a
-                  password. The same reset runs in a terminal:
-                </p>
-                <pre class="code-block"><code>python -m tessellate --reset-password</code></pre>
+              <div class="help-body hidden" id="forgot-password-help" role="dialog" aria-label="What a reset keeps and loses" data-guide="recovery-keys#Resetting">
+                <p>What to do if you cannot remember your password.</p>
+                <ul>
+                  <li><b>Recovery key</b> Set a new password and keep your private notes.</li>
+                  <li><b>No key</b> Reset it. Private notes stay locked for good.</li>
+                  <li><b>Where</b> Only on the computer the notebook is on.</li>
+                </ul>
               </div>
             </details>
             </div>
@@ -5706,20 +5148,13 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted" id="account-pin-state">Unlock on this computer with a few digits instead of your password.</p>
-              <div class="help-body hidden" id="pin-help" role="dialog" aria-label="About the PIN">
-                <p>
-                  A PIN of 4 to 12 digits unlocks the app on this computer
-                  only, like Windows Hello. Phones and other devices always
-                  need your password, and so do changing the password,
-                  changing or forgetting the PIN, and letting other devices in.
-                </p>
-                <p>
-                  The PIN is kept by this computer's own protected store
-                  (Windows, the macOS Keychain, or the Linux keyring), never
-                  in your notebook or its backups, so a copied notebook is no
-                  easier to open. Five wrong PINs remove it. Changing your
-                  password or re-encrypting private notes removes it too.
-                </p>
+              <div class="help-body hidden" id="pin-help" role="dialog" aria-label="About the PIN" data-guide="security#PIN and Windows Hello">
+                <p>A short number to unlock the app on this computer.</p>
+                <ul>
+                  <li><b>Length</b> 4 to 12 digits.</li>
+                  <li><b>Wrong five times</b> The PIN is removed. Use your password.</li>
+                  <li><b>Phones</b> Always need your password.</li>
+                </ul>
               </div>
               <div id="account-pin-fields">
                 <label class="stacked-label" for="account-pin-new">New PIN</label>
@@ -5744,7 +5179,7 @@
                 <input type="checkbox" id="pref-new-notes-private">
                 <span>
                   New notes start private
-                  <small class="muted">Off by default. A new note is sealed from its first save, so it is not filed, indexed or read by Ask, chat or meaning search. Needs the app unlocked; you can still make one public from its menu.</small>
+                  <small class="muted">Seals each new note from its first save, so nothing files, indexes or reads it. Needs the app unlocked.</small>
                 </span>
               </label>
               <!-- INBOX 1695 (d): every ordinary note sealed at once, behind a confirm. -->
@@ -5774,17 +5209,13 @@
                   <button id="account-rekey" class="ghost small" type="button">Re-encrypt private notes</button>
                 </div>
               </div>
-              <div class="help-body hidden" id="rekey-help" role="dialog" aria-label="When to re-encrypt">
-                <p>
-                  Changing your password keeps the key that encrypts private
-                  notes and only re-locks it. If a backup or a copy of the
-                  notebook may have reached someone, re-encrypting gives every
-                  private note a new key, so what they have no longer opens
-                  them. It is all or nothing: a note that fails leaves every
-                  note as it was. Private notes a password reset sealed stay
-                  as they are, since no key here opens them. A recovery key,
-                  if you made one, is replaced and the new one shown once.
-                </p>
+              <div class="help-body hidden" id="rekey-help" role="dialog" aria-label="When to re-encrypt" data-guide="recovery-keys#Re-encrypting">
+                <p>Locks your private notes with a new key.</p>
+                <ul>
+                  <li><b>When</b> If someone may have a copy of your notebook or a backup.</li>
+                  <li><b>Afterwards</b> Their copy cannot open notes you lock from now on.</li>
+                  <li><b>Recovery key</b> You get a new one. Save it.</li>
+                </ul>
               </div>
             </details>
 
@@ -5800,13 +5231,12 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Changing your password ends every other session.</p>
-              <div class="help-body hidden" id="sessions-help" role="dialog" aria-label="About sessions">
-                <p>
-                  Unlocking issues a token that lives in memory only, so
-                  restarting the app locks it again. Changing your password
-                  ends every other session. End signs one out; the one you are
-                  using ends with Lock.
-                </p>
+              <div class="help-body hidden" id="sessions-help" role="dialog" aria-label="About sessions" data-guide="recovery-keys#Sessions">
+                <p>Every place you are signed in now.</p>
+                <ul>
+                  <li><b>End</b> Signs one out.</li>
+                  <li><b>New password</b> Signs out all the others.</li>
+                </ul>
               </div>
               <ul id="account-sessions" class="entry-list"></ul>
               <p id="account-sessions-note" class="muted"></p>
@@ -5838,13 +5268,14 @@
                 <h3 class="inline-h3" data-synonyms="phone phones tablet lan wifi">Other devices</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="lan-help" role="dialog" aria-label="About other devices">
-                <p>Off, nothing on your network can reach the app. On, a phone or another computer on the same network opens it at the address shown here, always with your password. Nothing installs on the phone: search, the models and the notes stay on this computer.</p>
-                <p><strong>The first visit warns.</strong> Traffic is encrypted (https, on the port in the address) with a certificate made on this computer, so a browser does not know it yet. Compare its SHA-256 fingerprint with the one shown here. If they match, continue; if not, stop: something else is answering. Regenerate certificate makes a new one, and every device warns once more.</p>
-                <p><strong>Networks.</strong> Turning it on trusts the network you are on. On any other, such as a cafe, nothing can reach the notebook until you choose Allow on this network. The wifi icon in the status bar <kbd data-keys="lanPanel"></kbd> lists them, with Trust and Forget.</p>
-                <p><strong>Devices.</strong> A new one waits until you choose Allow on this computer; Remove signs it out. One outside your own network is never let in.</p>
-                <p><strong>Turning it off</strong> signs every other device out at once. Unused for 14 days, it turns itself off. Turning it on, or loosening any of this, asks for your password; resetting the password turns it off.</p>
-                <p>On Windows, if a phone connects once and then stops, the firewall is blocking the port. Run the line below the address in a Command Prompt opened as administrator.</p>
+              <div class="help-body hidden" id="lan-help" role="dialog" aria-label="About other devices" data-guide="lan-networks">
+                <p>Open this notebook on your phone or another computer at home.</p>
+                <ul>
+                  <li><b>Turn it on</b> Then type the address shown here on the phone.</li>
+                  <li><b>First visit</b> The phone warns once. Check that the fingerprints match.</li>
+                  <li><b>New device</b> It waits until you press Allow here.</li>
+                  <li><b>Turn it off</b> Signs every other device out.</li>
+                </ul>
               </div>
               <label class="setting-check">
                 <input type="checkbox" id="account-allow-lan">
@@ -5870,7 +5301,7 @@
               <!-- Windows only: the one netsh line that lets a phone in on a
                    private network (renderLanFirewall, settings-controls.js). -->
               <div id="account-lan-firewall" class="hidden">
-                <p class="muted">If a phone cannot connect, Windows may be blocking it. Paste this into a Command Prompt opened as administrator. It opens the port on private networks only.</p>
+                <p class="muted">If a phone cannot connect, Windows may be blocking it. Paste this into a Command Prompt opened as administrator.</p>
                 <pre id="account-lan-firewall-command" class="code-block"></pre>
                 <div class="row">
                   <button type="button" id="account-lan-firewall-copy" class="ghost small"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy</button>
@@ -5911,8 +5342,12 @@
                     <i class="ph ph-question" aria-hidden="true"></i>
                   </button>
                 </p>
-                <div class="help-body hidden" id="account-lan-devices-help" role="dialog" aria-label="What Remove does">
-                  <p>Remove signs a device out and ends a paired notebook's sync pass. A notebook you paired for sync was also given this notebook's data key, and a copy of a key cannot be revoked without a new one. Re-encrypt private notes makes a new key.</p>
+                <div class="help-body hidden" id="account-lan-devices-help" role="dialog" aria-label="What Remove does" data-guide="two-computers#What comes over">
+                  <p>Devices that can open this notebook.</p>
+                  <ul>
+                    <li><b>Remove</b> Signs one out.</li>
+                    <li><b>Paired notebooks</b> Re-encrypt private notes too, so an old key stops working.</li>
+                  </ul>
                 </div>
                 <ul id="account-lan-devices" class="entry-list"></ul>
                 <h4 class="setting-subhead">Trusted networks</h4>
@@ -5945,44 +5380,14 @@
                   </button>
                   <button id="account-lan-regenerate" class="ghost small" type="button">Regenerate certificate</button>
                 </div>
-                <div class="help-body hidden" id="lan-trust-help" role="dialog" aria-label="How to trust the certificate on a phone">
-                  <p>
-                    Open this page on the phone, sign in, and press Trust this
-                    certificate on your phone to download the certificate.
-                  </p>
-                  <p>
-                    iPhone: open the address in Safari, press Install the
-                    certificate on the lock screen (or the button here once
-                    signed in), and choose Allow. Then, in the iPhone's own Settings
-                    app, General, VPN and Device Management, Tessellate,
-                    Install. Then General, About, Certificate Trust Settings,
-                    and switch the certificate on for full trust.
-                  </p>
-                  <p>
-                    Android: in the phone's own settings, open Security, then
-                    Encryption and credentials, Install a certificate, CA
-                    certificate, and pick the file.
-                  </p>
-                  <p>
-                    The file is a small certificate authority made on this
-                    computer, which can only vouch for addresses on your own
-                    network. When this computer's address changes, the app
-                    makes a new certificate under the same authority, so a
-                    phone that trusts it is not asked again.
-                  </p>
-                  <p>
-                    If the phone cannot connect at all, check that both are on
-                    the same Wi-Fi (a guest network keeps devices apart), that
-                    the address starts with https, and that this computer's
-                    firewall lets the app in: Windows asks once, so choose
-                    Private networks.
-                  </p>
-                  <p>
-                    A phone's hotspot works too: join this computer to it, and
-                    the app makes a certificate for the new address at once,
-                    under the same authority. Bluetooth only carries a hotspot;
-                    the app is a web page and cannot use it directly.
-                  </p>
+                <div class="help-body hidden" id="lan-trust-help" role="dialog" aria-label="How to trust the certificate on a phone" data-guide="phone-certificate#What it covers">
+                  <p>Stop the warning on your phone by trusting this computer once.</p>
+                  <ul>
+                    <li><b>Start</b> Open this page on the phone and press Trust this certificate.</li>
+                    <li><b>iPhone</b> Then turn it on in Settings, General.</li>
+                    <li><b>Android</b> Security, Install a certificate, CA certificate.</li>
+                    <li><b>Cannot connect</b> Check both are on the same Wi-Fi.</li>
+                  </ul>
                 </div>
               </div>
             </details>
@@ -6004,26 +5409,13 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">A short name for this computer, and the domain a reverse proxy uses.</p>
-              <div class="help-body hidden" id="address-names-help" role="dialog" aria-label="About address names">
-                <p>
-                  The short name opens the app at <code>name.localhost</code>
-                  on this computer, with no DNS or hosts file. Browsers
-                  answer every <code>.localhost</code> name themselves, and
-                  the app accepts only the one you set, and only from this
-                  computer. With none set it opens at
-                  <code>tessellate.localhost</code>, or at 127.0.0.1 where
-                  that name does not work. A new name is a new address, so
-                  you sign in once and per-browser settings start fresh. The
-                  window and tray use it from the next launch.
-                </p>
-                <p>
-                  A domain is for a reverse proxy (Caddy, nginx, Traefik)
-                  that ends https and forwards to this app. List the name
-                  the proxy serves, such as <code>notes.example.com</code>,
-                  so the app accepts it. The app does not get a certificate
-                  or open your router; the proxy does that. Adding a domain
-                  asks for your password.
-                </p>
+              <div class="help-body hidden" id="address-names-help" role="dialog" aria-label="About address names" data-guide="address-names#A short name">
+                <p>Give the app an easier address than numbers.</p>
+                <ul>
+                  <li><b>Short name</b> Works on this computer: name.localhost.</li>
+                  <li><b>Sign in again</b> A new name counts as a new place.</li>
+                  <li><b>Domain</b> Only if you run your own web proxy.</li>
+                </ul>
               </div>
               <div class="setting-row">
                 <div class="setting-label">
@@ -6078,23 +5470,13 @@
               <button type="button" data-target='[data-fold-key="privacy-who-can-open-this-app"]'><i class="ph ph-lock pop-tab-glyph ph-lead" aria-hidden="true"></i>Who can open this app</button>
               <button type="button" data-target='[data-fold-key="privacy-what-can-reach-out"]'><i class="ph ph-broadcast pop-tab-glyph ph-lead" aria-hidden="true"></i>What can reach out</button>
             </nav>
-            <div class="help-body hidden" id="privacy-help" role="dialog" aria-label="How this is recorded">
-              <p id="privacy-covers">
-                Every connection this app made is recorded as it happened.
-                The interpreter itself reports every connection and every name
-                lookup this app makes, whatever part of it asks, so nothing can
-                leave without appearing here.
-              </p>
-              <p>
-                Each place is one row: what it was for, in words (the file
-                downloaded, the search words, the update checked), which
-                feature reached it, and how often. Its exact addresses are
-                under Addresses.
-              </p>
-              <p>
-                The Local chip in the top bar shows this launch's verdict in
-                one word and opens this page.
-              </p>
+            <div class="help-body hidden" id="privacy-help" role="dialog" aria-label="How this is recorded" data-guide="privacy#See and block connections">
+              <p>Every place this app has connected to, as it happened.</p>
+              <ul>
+                <li><b>Each row</b> Where it went, what for, and how often.</li>
+                <li><b>Local chip</b> In the top bar. It opens this page.</li>
+                <li><b>Not listed</b> Programs you run beside it, such as Ollama.</li>
+              </ul>
             </div>
 
             <p id="privacy-verdict" class="notice" role="status"></p>
@@ -6135,17 +5517,12 @@
                   <small class="muted">Refuses every connection past this computer and your own network.</small>
                 </span>
               </label>
-              <div class="help-body hidden" id="privacy-offline-lock-help" role="dialog" aria-label="What the offline lock does">
-                <p>
-                  With the lock on, web search, updates, downloads and any
-                  other feature that would reach the internet are refused with
-                  a note saying why, even if their own switch is on. Your model
-                  server on this computer or your network keeps working. A
-                  server reached by a short name with no dot (rather than an
-                  address or a .local name) counts as the internet, so use its
-                  address. Turn the lock off to download a model or check for
-                  updates.
-                </p>
+              <div class="help-body hidden" id="privacy-offline-lock-help" role="dialog" aria-label="What the offline lock does" data-guide="privacy#See and block connections">
+                <p>Stops everything in the app from going online.</p>
+                <ul>
+                  <li><b>Still works</b> A model running on this computer or your network.</li>
+                  <li><b>Turn it off</b> To download a model or check for updates.</li>
+                </ul>
               </div>
               <h4 class="setting-subhead">With a switch on</h4>
               <p class="muted">The only switches that let the app itself connect past this computer.</p>
@@ -6222,8 +5599,13 @@
               <div class="dock-actions">
                 <button type="button" id="logs-refresh" class="icon-only ghost small"
                   title="Read the log again now" aria-description="Read the log again now, for when Follow is off" aria-label="Refresh the log"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-                <div class="help-body hidden" id="logs-help" role="dialog" aria-label="About the log">
-                  <p>The app's own log, updating live: press the live badge to pause it while you read, and again to carry on. Filter the records by text, switch between a list and a terminal view, and use the three dots to narrow by which log and how serious. Records a filter hides are not deleted: Show them clears the filters, and scrolling up draws older ones. The circular arrow reads the log again now. Support bundle saves a zip of the log, your settings and the app's status, for a bug report. To send us what is slow or broken, open the three dots and press Copy diagnostics: one plain-text report (lag, errors, slow routes, how big your notebook is, no note text) to paste into a message, or Save diagnostics as file.</p>
+                <div class="help-body hidden" id="logs-help" role="dialog" aria-label="About the log" data-guide="logs#Read the log">
+                  <p>What the app has been doing, line by line.</p>
+                  <ul>
+                    <li><b>Pause</b> Press the live badge while you read.</li>
+                    <li><b>Find</b> Type in the filter to see only matching lines.</li>
+                    <li><b>Report a problem</b> Three dots, Copy diagnostics. It holds no note text.</li>
+                  </ul>
                 </div>
                 <details class="doc-dock-menu dock-menu dock-more" id="logs-more-menu">
                   <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
@@ -6409,13 +5791,12 @@
                 <button type="button" id="atlas-open" class="ghost small"><i class="ph ph-chat-teardrop-text ph-lead" aria-hidden="true"></i> Open Atlas</button>
               </div>
               <p class="muted">Atlas explains the app, never your notes.</p>
-              <div class="help-body hidden" id="atlas-row-help" role="dialog" aria-label="About Atlas">
-                <p>
-                  Atlas is named for a book of maps: the reference you open to
-                  find your way around this app. It answers from the topics
-                  above, says so when it is not sure, cannot read your notes,
-                  and keeps nothing you ask it.
-                </p>
+              <div class="help-body hidden" id="atlas-row-help" role="dialog" aria-label="About Atlas" data-guide="guide">
+                <p>Atlas is the helper you ask about this app.</p>
+                <ul>
+                  <li><b>What it knows</b> The topics above. It cannot read your notes here.</li>
+                  <li><b>Private</b> Nothing you ask is kept.</li>
+                </ul>
               </div>
               <div class="atlas-starters" id="atlas-row-starters"></div>
             </div>
@@ -6453,9 +5834,7 @@
               <div class="about-name">
                 <h3>Tessellate</h3>
                 <p class="muted about-lead">
-                  A 100% offline, local-first notebook where a local AI files your
-                  thoughts and answers questions about them. Your data never leaves
-                  this computer. Formerly MemoryMap AI.
+                  An offline notebook where a local AI files your notes and answers questions about them. Formerly MemoryMap AI.
                 </p>
               </div>
               <!-- The facts as tiles (L-ui-modernisation-36): one value each, read on every open by
@@ -6493,16 +5872,13 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
               </div>
-              <div class="help-body hidden" id="about-install-help" role="dialog" aria-label="About installing the app">
-                <p>
-                  Installing gives Tessellate its own window and icon, and puts
-                  it in your phone's share sheet, so a page, a selection or
-                  a photo shared to it lands in Capture. It is the same app, still
-                  served by the copy running on this computer: when that is
-                  not running, the installed app says so rather than showing
-                  an empty notebook. On an iPhone, tap Share, then Add to
-                  Home Screen.
-                </p>
+              <div class="help-body hidden" id="about-install-help" role="dialog" aria-label="About installing the app" data-guide="phone-certificate#Install as an app">
+                <p>Give the app its own window and icon.</p>
+                <ul>
+                  <li><b>On a phone</b> You can then share pages and photos to it.</li>
+                  <li><b>iPhone</b> Tap Share, then Add to Home Screen.</li>
+                  <li><b>Keep in mind</b> This computer must be on and running it.</li>
+                </ul>
               </div>
             </div>
 
@@ -6530,17 +5906,12 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted" id="running-copies-note">Other copies of Tessellate running on this computer.</p>
-              <div class="help-body hidden" id="running-copies-help" role="dialog" aria-label="About running copies">
-                <p>
-                  Closing the window can leave a copy running in the background,
-                  and a second start then takes the next free port. Shut down
-                  asks that copy to quit, the same as its own Quit button, so
-                  it saves and stops its background work first. This copy has
-                  no Shut down here; use Quit for it. Only copies that are
-                  really running are listed; a leftover from a copy that
-                  crashed is removed when you open this list, and Shut down on
-                  one just clears it.
-                </p>
+              <div class="help-body hidden" id="running-copies-help" role="dialog" aria-label="About running copies" data-guide="maintenance#Copies left running">
+                <p>Copies of the app still running on this computer.</p>
+                <ul>
+                  <li><b>Shut down</b> Closes one safely. Its work is saved first.</li>
+                  <li><b>This copy</b> Use Quit instead.</li>
+                </ul>
               </div>
               <div id="running-copies-list" aria-live="polite"></div>
             </details>
@@ -6571,7 +5942,7 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span>Data folder</span>
-                  <small class="muted">Everything this notebook keeps on disk. It is more than the kinds under Files on disk, which leave out the search index, logs and other working files.</small>
+                  <small class="muted">Everything this notebook keeps on disk, with the search index, logs and working files.</small>
                 </div>
                 <span class="setting-control muted" id="health-data-dir">, </span>
               </div>
@@ -6585,7 +5956,7 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span>Files on disk</span>
-                  <small class="muted">Where the space goes: the notebook with its write-ahead log, attached files, pictures, what only the backups still hold, and optional features. The five add up to less than the data folder.</small>
+                  <small class="muted">Where most of the space goes: the notebook, files, pictures, what only the backups still hold, and optional features.</small>
                 </div>
                 <div class="setting-control storage-breakdown">
                   <div class="storage-bar" id="storage-bar" role="img" aria-label="Storage by kind"></div>
@@ -6663,24 +6034,13 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">The launcher's checks and repairs, run on this computer.</p>
-              <div class="help-body hidden" id="maintenance-help" role="dialog" aria-label="About maintenance">
-                <p>
-                  Check this computer runs the checks doctor.sh and doctor.bat
-                  print (start --doctor): Python, free disk, the port, the
-                  model server, the notes folder and the last launch, plus
-                  the search model and other devices, each with what to do.
-                </p>
-                <p>
-                  Reinstall on next start rebuilds the app's Python
-                  environment the next time start.sh or start.bat opens the
-                  app, the same as reinstall.sh. Your notes, settings and
-                  models are not touched. A copy from the installer has no
-                  environment to rebuild; its Repair shortcut is the way.
-                </p>
-                <p>
-                  Uninstall is never one click: it shows the steps and the
-                  command for this computer, and Export my notes first.
-                </p>
+              <div class="help-body hidden" id="maintenance-help" role="dialog" aria-label="About maintenance" data-guide="maintenance#Check this computer">
+                <p>Check, repair or remove the app.</p>
+                <ul>
+                  <li><b>Check</b> Looks for problems and says what to do.</li>
+                  <li><b>Reinstall</b> Rebuilds the app at the next start. Your notes stay.</li>
+                  <li><b>Uninstall</b> Shows the steps. Export your notes first.</li>
+                </ul>
               </div>
               <div id="maintenance-actions">
                 <div class="setting-row is-act">
@@ -6823,34 +6183,14 @@
                   aria-controls="update-channel-help" title="What these two mean"
                   aria-label="What these two mean"><i class="ph ph-question" aria-hidden="true"></i></button>
               </p>
-              <div class="help-body hidden" id="update-channel-help" role="dialog" aria-label="What these two mean">
-                <p>
-                  <strong>Finished releases</strong> (off, the default): a
-                  version that has been given a number, built and tested, the
-                  way any app you install updates. A few a month at most, and
-                  each one says what changed.
-                </p>
-                <p>
-                  <strong>The newest changes</strong> (on): the code as it is
-                  being written, day by day. New things reach you sooner, and
-                  so do the mistakes in them. Worth it if you like being early
-                  or you are reporting bugs.
-                </p>
-                <p>
-                  <strong>Beta versions</strong> are finished candidates that
-                  come before a release. With the beta switch on, a check
-                  offers the highest version, a beta included. It is off by
-                  default, and a final release always outranks its own betas.
-                </p>
-                <p>
-                  Which one you can actually use depends on how this copy was
-                  installed. A copy started by start.bat or start.sh can
-                  follow the newest changes, because it pulls them from GitHub
-                  itself at launch (the main branch) once you have said yes to
-                  checking automatically; the first start asks that once. The packaged app
-                  has no way to do that, so it always installs releases, and
-                  this switch changes nothing for it.
-                </p>
+              <div class="help-body hidden" id="update-channel-help" role="dialog" aria-label="What these two mean" data-guide="updates#Which versions">
+                <p>Choose how soon you get new versions.</p>
+                <ul>
+                  <li><b>Off</b> Finished versions only. Best for most people.</li>
+                  <li><b>On</b> New things sooner, and more mistakes.</li>
+                  <li><b>Beta</b> Nearly finished versions, to try before release.</li>
+                  <li><b>Installed app</b> Always gets finished versions.</li>
+                </ul>
               </div>
               <!-- Indented under the two switches it belongs to, for the same
                    reason `#update-check-row` is: a control that only makes
@@ -6887,11 +6227,7 @@
                 <span>Dev view: keep a console window open</span>
               </label>
               <p class="muted hidden" id="desktop-console-hint">
-                On by default. Turn it off for "User view", the app runs with
-                no console window at all, just this app window and a system
-                tray icon. You can also switch live from the tray icon's own
-                menu, which remembers your choice for next time too, and the
-                app briefly restarts itself when you switch this way.
+                Off, the app runs with no console window. The tray icon's menu switches it too, and the app restarts briefly.
               </p>
               <!-- Closing the window and quitting the app are two different
                    things on a desktop build with a tray icon, and until now the
@@ -6907,11 +6243,7 @@
                 <span>Closing the window keeps Tessellate in the tray</span>
               </label>
               <p class="muted hidden" id="desktop-tray-hint">
-                With this on, the X button hides the window and the app keeps
-                running behind the tray icon, click it to bring the window
-                back, or right-click → Quit to close it properly (which also
-                stops any background work). With it off, closing the window
-                quits.
+                On, the X button hides the window and the app stays in the tray. To quit, right-click the tray icon.
               </p>
               <!-- The owner's decision: one running copy per notebook, and a
                    second launch brings its window forward. This switch is the

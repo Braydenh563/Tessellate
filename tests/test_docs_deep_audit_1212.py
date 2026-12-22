@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -94,7 +95,7 @@ def test_a_phone_has_a_touch_route_to_find_in_the_document():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     menu = html.split('id="doc-dock-menu"')[1].split("</details>")[0]
     assert 'class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="doc-find-toggle"' in menu
-    assert "Find and replace in the ⋯ menu" in html  # the dock's help names the route (order 13)
+    assert "Find and replace in the ⋯ menu" in guide("documents-replace")  # the Guide names the route (order 13)
     # A phone opens a document in Read, where the editor and so its panel are hidden.
     find = _js("documents.js").split("function toggleDocFindBar(")[1].split("\n}\n")[0]
     assert 'if (open_ && docView === "rendered") setDocView("live", { persist: false });' in find

@@ -147,4 +147,4 @@ def test_the_guide_says_a_mind_map_and_a_timeline_picture_take_a_press_a_rename_
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-kinds"))
     assert "On a sequence, mind map or timeline picture a press picks a part" in body
-    assert "a mind map or timeline part dragged onto another lands before, after or in it" in body
+    assert "A mind map or timeline part dragged onto another lands before, after or in it" in body

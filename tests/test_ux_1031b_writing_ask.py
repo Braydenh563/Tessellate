@@ -27,7 +27,7 @@ def test_the_no_model_banner_and_help_name_only_the_modes_that_need_a_model():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     body = " ".join(html[html.index('id="draft-help-body"'):].split("</div>", 1)[0].split())
     assert "Drafting and Refine need a model" not in body
-    assert "Carry on and Translate need a model connected" in body and "left off" in body
+    assert "Carry on and Translate need one" in body and "Most kinds still work" in body
 
 
 def test_a_chip_press_clears_the_line_left_by_the_last_one():

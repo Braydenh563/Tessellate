@@ -11,15 +11,13 @@
     renderEntries();
     try {
       const result = await apiJson(`/entries/${entry.id}/reevaluate`, { method: "POST" });
-      // If the confidence actually changed, flash the badge on the next render.
-      const newConfidence = result.entry ? result.entry.ai_confidence : null;
-      if (newConfidence !== null && newConfidence !== entry.ai_confidence) {
-        flashConfidenceId = entry.id;
-      }
-      //: With no model there is nothing to show under the card ("Read: confidence now 0%" would be a made-up reading).
+      //: What the card shows of its filing changed, so it flashes on the next render: the category, or "Check this".
+      const now = result.entry;
+      if (now && (now.category !== entry.category || !!now.filing_check !== !!entry.filing_check)) flashConfidenceId = entry.id;
+      //: With no model there is nothing to show under the card.
       inlineAction = result.outcome === "no_model" ? null : { id: entry.id, kind: "reevaluate", data: result };
       busyEntryId = null;
-      await refreshEntries([entry.id]); // reflect the refreshed confidence/category, then show suggestions
+      await refreshEntries([entry.id]); // reflect the refreshed category, then show suggestions
       //: The job's one closing line (L-general-129), from the server's `job_line`: done, nothing to change, or no model.
       if (result.line) toast(result.line, result.outcome === "no_model" ? "info" : false, { exempt: true });
     } catch (error) {

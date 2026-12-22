@@ -343,9 +343,11 @@ def backfill_missing(
     if not service.is_ready():
         return 0
     from tessellate.core import jobruns
+    from tessellate.entry import category_icons
 
     with jobruns.job_run("embeddings-backfill") as run:
         fixed = _backfill_missing(service, session_factory, limit, run)
+    category_icons.backfill(service, session_factory)
     return fixed
 
 
