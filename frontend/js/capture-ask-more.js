@@ -242,29 +242,39 @@ function scheduleCaptureTagSuggestions() {
 //: pane's scroll to the top: the editing note might then be off screen.
 //: Nearest-scroller pattern per DESIGN.md: `scrollIntoView` walks every
 //: ancestor to the page, including the page itself, which is not what we want.
+//: Followed for a moment: the editor mounts after the form is drawn, so the first frame's height is short, and
+//: the stuck foot then sat on the formatting bar (audit 1222 b3: 19px at 1440x900, the whole bar at 1024x768).
 function scrollEditingEntryIntoView(id) {
   const li = noteRowFor(id);
   if (!li) return;
-  let node = li.parentElement;
-  while (node && node !== document.body) {
-    const style = getComputedStyle(node);
-    if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) {
-      const liTop = li.getBoundingClientRect().top;
-      const nodeTop = node.getBoundingClientRect().top;
-      const liBottom = liTop + li.offsetHeight;
-      const nodeBottom = nodeTop + node.clientHeight;
-      if (liTop < nodeTop) {
-        node.scrollTop += liTop - nodeTop - 8;
-      } else if (liBottom > nodeBottom) {
-        node.scrollTop += liBottom - nodeBottom + 8;
+  const reveal = () => {
+    let node = li.parentElement;
+    while (node && node !== document.body) {
+      const style = getComputedStyle(node);
+      if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+        const liTop = li.getBoundingClientRect().top;
+        const nodeTop = node.getBoundingClientRect().top;
+        const liBottom = liTop + li.offsetHeight;
+        const nodeBottom = nodeTop + node.clientHeight;
+        //: A card taller than the list shows its foot: at its own place it covers nothing, where stuck it covers
+        //: the bar (720x450). Not when the caret was sent to a field near the top (the tags).
+        const tall = li.offsetHeight > node.clientHeight && !document.activeElement?.matches("input");
+        if (liTop < nodeTop && !tall) {
+          node.scrollTop += liTop - nodeTop - 8;
+        } else if (tall || liBottom > nodeBottom) {
+          node.scrollTop += liBottom - nodeBottom + 8;
+        }
+        return;
       }
-      return;
+      node = node.parentElement;
     }
-    node = node.parentElement;
-  }
-  // Fallback: page-level scroll, only if no scrolling ancestor found.
-  const rect = li.getBoundingClientRect();
-  if (rect.top < 0) window.scrollBy(0, rect.top - 8);
+    // Fallback: page-level scroll, only if no scrolling ancestor found.
+    const rect = li.getBoundingClientRect();
+    if (rect.top < 0) window.scrollBy(0, rect.top - 8);
+  };
+  const grown = new ResizeObserver(reveal);
+  grown.observe(li);
+  setTimeout(() => grown.disconnect(), 3000);
 }
 
 // Which page (1-based) a note lands on in the Notes list's *current*
