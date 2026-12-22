@@ -32,7 +32,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from tessellate.core import egress, sync_state
-from tessellate.entry import sync_keys
+from tessellate.entry import sync_facts, sync_keys
 from tessellate.entry.sync_segments import SAME_ID, SegmentError
 
 WRONG_PASSWORD = "That password is wrong for the other computer."
@@ -221,7 +221,7 @@ class LanLink:
         return raw
 
     def fetch(self, since: int, me: str) -> dict:
-        return _json(self._get("/sync/segment", [("since", since), ("peer", me)]))
+        return _json(self._get("/sync/segment", [("since", since), ("peer", me), ("reads", sync_facts.CARRIES)]))
 
     def manifest(self, me: str) -> dict:
         return _json(self._get("/sync/manifest", [("peer", me)]))

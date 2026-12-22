@@ -153,12 +153,21 @@ def take_restored(data_dir: Path) -> bool:
 def held_with_peers(data_dir: Path, kind: str) -> dict[str, list[str]]:
     """{sid: what each paired computer's copy of the row was when it was last taken from there} (`entry/sync_rows.py`).
     One that was read and not taken, ours being later, has a third part and is left out."""
+    rows = [row.get("rows") for row in _peers(data_dir)]
+    return _taken([(found if isinstance(found, dict) else {}).get(kind) for found in rows])
+
+
+def spaces_with_peers(data_dir: Path) -> dict[str, list[str]]:
+    """{"kind|sid": where each paired computer had the item when it was last taken from there} (`entry/sync_spaces.py`)."""
+    return _taken([row.get("spaces") for row in _peers(data_dir)])
+
+
+def _taken(bases: list) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {}
-    for row in _peers(data_dir):
-        rows = row.get("rows")
-        for sid, was in ((rows if isinstance(rows, dict) else {}).get(kind) or {}).items():
+    for base in bases:
+        for name, was in (base if isinstance(base, dict) else {}).items():
             if len(was) == 2:
-                out.setdefault(sid, []).append(was[0])
+                out.setdefault(name, []).append(was[0])
     return out
 
 

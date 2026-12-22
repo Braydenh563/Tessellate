@@ -23,8 +23,9 @@ from tessellate.core import clock, events
 from tessellate.core.database import Entry, EntryLink
 from tessellate.core.database_models_more import AuditLog
 
-#: What a segment carries: 1 was the words and the filing, 2 is these facts too.
-CARRIES = 2
+#: What a segment carries: 1 was the words and the filing, 2 is these facts too, 3 says of a shared note that it is in
+#: a private space now (`sync_segments.closed`). The reader says which it reads; one that says nothing reads 2 at most.
+CARRIES = 3
 #: `set_private`'s log line; a switch that came by sync adds " at <when it was made there>".
 _SWITCH = "private="
 _SOURCES = {"source_url": 2000, "source_title": 300, "source_path": 500}
@@ -58,9 +59,9 @@ def _switched_at(detail: str, logged: datetime) -> datetime:
     return when(detail.partition(" at ")[2]) or utc(logged)
 
 
-def marks(session: Session, ids: list[int]) -> dict[int, Marks]:
-    """`Marks` for each note in `ids`, in two reads."""
-    of_note = (AuditLog.entity_type == "entry", AuditLog.entity_id.in_(ids))
+def marks(session: Session, ids: list[int], kind: str = "entry") -> dict[int, Marks]:
+    """`Marks` for each note (a board is one) or document in `ids`, in two reads."""
+    of_note = (AuditLog.entity_type == kind, AuditLog.entity_id.in_(ids))
     by_person = case((AuditLog.actor.not_like("sync:%") & AuditLog.actor.not_like("system:%")
                       & AuditLog.action.not_in(events.QUIET_ACTIONS), 1), else_=0)
     touched = dict(session.execute(select(AuditLog.entity_id, func.max(by_person)).where(*of_note)
@@ -111,6 +112,11 @@ def _fill_sources(entry: Entry, item: dict, theirs: bool) -> None:
 def _held(entry: Entry) -> tuple:
     return (iso(entry.created_at), iso(entry.edited_at), *(getattr(entry, n) or "" for n in _SOURCES),
             *(bool(getattr(entry, n)) for n in _FLAGS))
+
+
+def switched(private: bool, at: str | None = None) -> str:
+    """The log line `marks` reads: made private or readable, `at` when that was on another computer."""
+    return f"{_SWITCH}{private}" + (f" at {at}" if at else "")
 
 
 def privacy(mine: dict, item: dict) -> tuple[bool, str | None]:

@@ -47,7 +47,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import atomic_io, crypto, paths, sync_state
 from tessellate.core import events
 from tessellate.core.database import Entry, impersonate_workspace, utcnow
-from tessellate.entry import manager, sync_extras, sync_pull, sync_segments
+from tessellate.entry import manager, sync_extras, sync_facts, sync_pull, sync_segments
 
 FORMAT = "tessellate-sync"
 VERSION = 2
@@ -178,7 +178,7 @@ def segments(session: Session, device: str, shipped: set[str] | None = None) -> 
     out: list[dict[str, Any]] = []
     since = 0
     for _ in range(sync_pull.MAX_ROUNDS):
-        segment = sync_segments.export_segment(session, device, since, "")
+        segment = sync_segments.export_segment(session, device, since, "", sync_facts.CARRIES)
         notes = _for_folder(segment["notes"], shipped)
         out.append({**segment, "notes": notes, "digest": sync_segments.digest(notes)})
         if not segment["more"] or segment["upto"] <= since:

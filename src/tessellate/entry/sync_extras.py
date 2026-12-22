@@ -42,7 +42,9 @@ from tessellate.core.database import (
     WhiteboardSketch,
     impersonate_workspace,
 )
-from tessellate.entry import export_folder, import_spaces, private_board, sync_kinds, sync_links, sync_rows, sync_spaces
+from tessellate.entry import (
+    export_folder, import_spaces, private_board, sync_facts, sync_kinds, sync_links, sync_rows, sync_spaces,
+)
 from tessellate.entry.bin import including_binned
 from tessellate.entry.rows import _iso, _row
 from tessellate.entry.sync_segments import note_sid
@@ -65,9 +67,16 @@ WITHHELD = "withheld"
 
 
 def withheld(state: dict) -> dict[str, Any]:
-    """A document or board made private after it went out in the clear: its name and time only."""
+    """A document or board made private, or moved into a private space, after it went out in the clear: its name and
+    the times only."""
     return {"kind": state["kind"], "sid": state["sid"], "is_private": True, "withheld": True,
-            "updated_at": state["updated_at"]}
+            "updated_at": state["updated_at"], "privacy_at": state.get("privacy_at")}
+
+
+def privacy_at(session: Session, row: Document | Entry) -> str | None:
+    """When the document or board was last made private or readable, as this notebook's log says."""
+    kind = "document" if isinstance(row, Document) else "entry"
+    return iso(sync_facts.marks(session, [row.id], kind)[row.id].privacy_at)
 
 
 def iso(value: Any) -> str | None:
@@ -204,7 +213,7 @@ def _line(row: dict, places: dict) -> dict:
 
 
 #: What rides in an item's state and is no part of its sameness: its times, what this notebook calls things.
-_NOT_HASHED = ("refs", "updated_at", "created_at", "size", "space_named")
+_NOT_HASHED = ("refs", "updated_at", "created_at", "size", "space_named", "privacy_at")
 
 
 def _portable_board(state: dict) -> dict:
@@ -316,13 +325,18 @@ def _line_of(state: dict, kind: str, sid: str, had: list[str]) -> dict[str, Any]
     return {"kind": kind, "sid": sid, "hash": item_hash(state), "at": state.get("updated_at") or "", "had": had}
 
 
+def _told(line: dict[str, Any]) -> dict[str, Any]:
+    """The line as the other computer gets it: a document or board in a private space is one to give up (L-general-3380)."""
+    return line if line["hash"] or line["kind"] == "file" else {**line, "hash": WITHHELD}
+
+
 def manifest(session: Session, data_dir: Path, device: str, folder: bool = False) -> dict[str, Any]:
     """The lines, and beside them the links between notes, the space each item is in and the kinds of row `sync_rows`
     carries (`sync_links`, `sync_spaces`; an older version reads past those)."""
-    listed, names = lines(session, data_dir, device), names_for(session, data_dir, device)
+    listed, names = [_told(x) for x in lines(session, data_dir, device)], names_for(session, data_dir, device)
     return {"format": FORMAT, "device": device, "items": listed, "digest": digest(listed),
             "links": sync_links.export(session, device, folder),
-            "spaces": sync_spaces.export(session, names, folder),
+            "spaces": sync_spaces.export(session, names, folder, sync_state.spaces_with_peers(data_dir)),
             **{kind.name: sync_rows.export(session, data_dir, names, kind) for kind in sync_kinds.KINDS}}
 
 
@@ -353,8 +367,10 @@ def _state(session: Session, names: Names, kind: str, row: Any, uploads: Path) -
     if kind == "file":
         return None if _file_stays(row, session.get(Entry, row.entry_id), uploads) else file_state(row, names, uploads)
     if row.sealed_by_space:
-        return None
-    return document_state(session, row, names) if kind == "document" else board_state(session, row, names)
+        sid = names.of("document", row.id) if kind == "document" else note_sid(row, names.device)
+        return withheld({"kind": kind, "sid": sid, "updated_at": iso(row.updated_at) or "", "privacy_at": privacy_at(session, row)})
+    state = document_state(session, row, names) if kind == "document" else board_state(session, row, names)
+    return {**state, "privacy_at": privacy_at(session, row)}
 
 
 def file_bytes(session: Session, data_dir: Path, device: str, sid: str) -> tuple[bytes, str] | None:

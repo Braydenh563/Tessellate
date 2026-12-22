@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Sync: a note, document, board, reminder or saved link moved into a private space leaves the other computer too; a copy changed there is sealed there instead.
+- Sync: a document or board made private stays private when the other computer edits its readable copy, and its words from there go into History.
+- Sync: a reminder deleted for good goes to the bin on the other computer, and a saved link arrives on the notes and documents it is attached to.
+- Sync: a note moved back to its old space stays there when that computer's clock is behind.
 - "How much has my rent changed" gives the amounts again, "my smallest board" names the board, and "how many boards" counts the mind maps too, in one sentence.
 - "Open the whiteboard" (Ctrl+Shift+B, or your own key) opens the Library's boards; it showed an empty page.
 - In Contents, a group's name stops under the bar as you scroll instead of 6px behind it.

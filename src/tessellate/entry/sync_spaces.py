@@ -61,11 +61,17 @@ class _Here:
                     self.rows[kind, sid] = (i, space or HOME, bool(sealed))
 
 
-def export(session: Session, names: Any, folder: bool = False) -> dict[str, Any]:
-    """The items outside the default space or moved back to it, and those spaces' names. `folder`: no private item."""
+def _version(space: str, at: datetime | None) -> str:
+    return f"{space}@{iso(at)}"
+
+
+def export(session: Session, names: Any, folder: bool = False, had: dict[str, list[str]] | None = None) -> dict[str, Any]:
+    """The items outside the default space or moved back to it, and those spaces' names. `folder`: no private item.
+    `had`: where each was on another computer when this one took it from there, so that one knows its own move."""
     with impersonate_workspace(session, ""):
         here = _Here(session, names)
-        items = [{"kind": kind, "sid": sid, "space": space, "at": iso(here.at.get((kind, i)))}
+        items = [{"kind": kind, "sid": sid, "space": space, "at": iso(here.at.get((kind, i))),
+                  "had": (had or {}).get(f"{kind}|{sid}", [])}
                  for (kind, sid), (i, space, sealed) in here.rows.items()
                  if (space != HOME or (kind, i) in here.at) and not (folder and sealed)]
         body = {"items": items, "names": {space: import_spaces.sent(session, space).get("space_named")
@@ -82,18 +88,21 @@ def _checked(answer: object) -> dict | None:
     body = {k: answer.get(k) for k in ("items", "names")}
     whole = isinstance(body["items"], list) and isinstance(body["names"], dict) and all(
         isinstance(x, dict) and all(isinstance(x.get(k), str) for k in ("kind", "sid", "space")) and x["kind"] in _MODELS
-        and isinstance(x.get("at"), str | None)
+        and isinstance(x.get("at"), str | None) and isinstance(x.get("had", []), list)
         for x in body["items"])
     if not whole or answer.get("digest") != digest([body]):
         raise SegmentError(DAMAGED)
     return body
 
 
-def pull(session: Session, names: Any, answer: object) -> int:
-    """Everything the other computer moved later, moved here; how many. In the caller's `acting_as` and every space."""
-    body = _checked(answer)
+def pull(session: Session, names: Any, answer: object, base: dict[str, list[str]] | None = None) -> int:
+    """Everything the other computer moved since this one, moved here; how many. In the caller's `acting_as` and every
+    space. `base` is [their place then, ours] for each item after the last sync, and is brought up to date: a move back
+    on a computer whose clock is behind counts (L-general-3384); the clocks settle only what moved on both."""
+    body, base = _checked(answer), {} if base is None else base
     if body is None:
         return 0
+    taken: dict[tuple[str, str], tuple[str, str | None]] = {}
     here, locked = _Here(session, names), vault.key() is None
     moves: dict[tuple[str, str | None], dict[str, list[int]]] = defaultdict(lambda: {"entry": [], "document": []})
     for line in body["items"]:
@@ -101,11 +110,26 @@ def pull(session: Session, names: Any, answer: object) -> int:
         if held is None or (held[2] and locked):  # not here, or its files and reminders cannot be read: at the next sync
             continue
         at, mine = when(line.get("at")), here.at.get((line["kind"], held[0]))
+        key, theirs, ours = f"{line['kind']}|{line['sid']}", _version(line["space"], at), _version(held[1], mine)
+        was = base.get(key)
+        if was is not None and was[0] == theirs:
+            continue  # moved only here since
+        only_there = (was is not None and was[1:] == [ours]) or ours in line.get("had", [])
         lost = held[1] == HOME and at is None and mine is None and not line["sid"].startswith(f"{names.device}:")
-        if lost or (at or _NEVER) > (mine or _NEVER):
+        if lost or (at != mine and (only_there or (at or _NEVER) > (mine or _NEVER))):
             moves[line["space"], line.get("at")][line["kind"]].append(held[0])
-    return sum(_move(session, {"space": space, "space_named": body["names"].get(space)}, at, ids)
-               for (space, at), ids in moves.items())
+            taken[line["kind"], line["sid"]] = (theirs, iso(at))
+        else:
+            base[key] = [theirs, ours, "ours"] if at != mine else [theirs, ours]
+    moved = sum(_move(session, {"space": space, "space_named": body["names"].get(space)}, at, ids)
+                for (space, at), ids in moves.items())
+    now = _Here(session, names) if taken else here
+    for item, (theirs, at) in taken.items():
+        found = now.rows.get(item)
+        moved_here = found is not None and (found[1] != HOME or theirs.startswith(f"{HOME}@"))
+        if moved_here and iso(now.at.get((item[0], found[0]))) == at:  # else its space is private here: tried again
+            base[f"{item[0]}|{item[1]}"] = [theirs, _version(found[1], when(at))]
+    return moved
 
 
 def _move(session: Session, item: dict, at: str | None, ids: dict[str, list[int]]) -> int:

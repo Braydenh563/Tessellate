@@ -15,6 +15,9 @@ the key never leaves (decision 5). The folder, which carries no key, sends a
 note made private after it went out in the clear as a `withheld` marker
 instead (INBOX 1783): the receiver deletes its plain copy and History, unless
 the note was written or changed here, which it keeps and says so.
+
+A note moved into a private space after it was shared goes as a `closed` marker over the home network (L-general-3380):
+its name and when, no word of it and no space. The receiver deletes an untouched copy and seals any other where it is.
 """
 
 from __future__ import annotations
@@ -125,6 +128,40 @@ def withheld(state: dict) -> dict[str, Any]:
             "is_deleted": False, "updated_at": state["updated_at"], "withheld": True}
 
 
+def closed(session: Session, entry: Entry, device: str, mark: sync_facts.Marks) -> dict[str, Any]:
+    """A note or board in a private space: its name and when it was shut away, nothing of what it says or where it is."""
+    at = _iso(mark.privacy_at) or _iso(entry.updated_at) or ""
+    return {**withheld({"sid": note_sid(entry, device), "updated_at": at}), "withheld": False, "closed": True, "privacy_at": at}
+
+
+#: A closed note for a version that knows no `closed`: made private at that time, with no words, and too old to win.
+_LONG_AGO = "1970-01-01T00:00:00+00:00"
+
+
+def _was_open(session: Session, entry: Entry, sid: str, since: int, peer: str) -> bool:
+    """The computer that read this log up to `since` has the note in the clear: only it is told, for its older version
+    would make an empty note of one it never had."""
+    lines = list(session.execute(select(AuditLog.id, AuditLog.detail).where(
+        AuditLog.entity_type == "entry", AuditLog.entity_id == entry.id, AuditLog.id <= since).order_by(AuditLog.id)))
+    switches = [detail for _, detail in lines if (detail or "").startswith("private=")]
+    return bool(lines or sid.partition(":")[0] == peer) and not (switches and switches[-1].startswith("private=True"))
+
+
+def _sent(session: Session, entry: Entry | None, device: str, mark: sync_facts.Marks, to: tuple[int, str, int]) -> dict | None:
+    """The note as the reader `to` (its cursor, its name, what it reads) gets it, or None for one that stays home."""
+    if entry is None or entry.is_board:
+        return None
+    if not entry.sealed_by_space:
+        return note_state(session, entry, device, mark)
+    since, peer, reads = to
+    told = closed(session, entry, device, mark)
+    if reads >= 3:
+        return told
+    if not _was_open(session, entry, told["sid"], since, peer):
+        return None
+    return {k: v for k, v in told.items() if k not in ("closed", "withheld")} | {"updated_at": _LONG_AGO}
+
+
 def digest(notes: list) -> str:
     return hashlib.sha256(json.dumps(notes, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
 
@@ -141,21 +178,16 @@ def _changed(session: Session, since: int, top: int, peer: str) -> list[tuple[in
     ).all())
 
 
-def _shipped(entry: Entry | None) -> bool:
-    """Boards and notes sealed by a private space stay home in this slice (decision 1)."""
-    return entry is not None and not entry.is_board and not entry.sealed_by_space
-
-
-def export_segment(session: Session, device: str, since: int, peer: str) -> dict[str, Any]:
-    """Every note changed after `since` in this notebook's log, for `peer`."""
+def export_segment(session: Session, device: str, since: int, peer: str, reads: int = 2) -> dict[str, Any]:
+    """Every note changed after `since` in this notebook's log, for `peer`, whose version reads what `reads` carries."""
     top = session.scalar(select(func.max(AuditLog.id))) or 0
     with impersonate_workspace(session, ""):  # every space: no request's view applies here
         rows = _changed(session, max(since, 0), top, peer)
         more = len(rows) > MAX_NOTES
         rows = rows[:MAX_NOTES]
         log = sync_facts.marks(session, [i for i, _ in rows])
-        notes = [note_state(session, e, device, log[e.id])
-                 for e in (session.get(Entry, i) for i, _ in rows) if _shipped(e)]
+        told = [_sent(session, session.get(Entry, i), device, log[i], (since, peer, reads)) for i, _ in rows]
+        notes = [note for note in told if note is not None]
     upto = rows[-1][1] if more else max(top, since)
     return {"format": FORMAT, "carries": sync_facts.CARRIES, "device": device, "since": since, "upto": upto, "more": more,
             "notes": notes, "digest": digest(notes)}
@@ -223,7 +255,7 @@ def _create(session: Session, item: dict) -> None:
     manager.log_action(session, "created", "entry", entry.id, "from the other computer",
                        payload={"after": events.entry_state(entry)})
     if _when(item.get("privacy_at")):  # when it was made private or readable, for the computers this one syncs with
-        manager.log_action(session, "edited", "entry", entry.id, f"private={item['is_private']} at {item['privacy_at']}")
+        manager.log_action(session, "edited", "entry", entry.id, sync_facts.switched(item["is_private"], item["privacy_at"]))
 
 
 def _theirs_win(entry: Entry, item: dict, me: str, peer: str) -> bool:
@@ -311,11 +343,43 @@ def withdraw(session: Session, me: str, item: dict, uploads: Path | None) -> str
     if entry is None or entry.is_private:
         return "same"
     verdict = withdraw_verdict(session, me, item["sid"], ("entry", entry.id), uploads)
-    if verdict != "purge":
-        return verdict
+    return _purge_copy(session, entry, uploads) if verdict == "purge" else verdict
+
+
+def _purge_copy(session: Session, entry: Entry, uploads: Path | None) -> str:
     manager_purge.seal_private_events(session, [entry.id])
     manager_purge.purge_entries(session, [entry], uploads_dir=uploads)
     return "applied"
+
+
+def close_copy(session: Session, me: str, peer: str, item: dict, uploads: Path | None) -> str:
+    """A note or board shut in a private space on the other computer (L-general-3380). Its author takes back a copy
+    nobody touched here; any other is sealed where it is, or waits for the key. One opened here later stays open."""
+    entry = _find(session, me, item["sid"])
+    if entry is None or entry.is_private:
+        return "same"
+    mark = sync_facts.marks(session, [entry.id])[entry.id]
+    private, _ = sync_facts.privacy({"is_private": False, "privacy_at": _iso(mark.privacy_at)}, {**item, "is_private": True})
+    if not private:
+        return "same"
+    if item["sid"].partition(":")[0] == peer and not _changed_here(session, "entry", entry.id, uploads)[0]:
+        return _purge_copy(session, entry, uploads)
+    was = entry.updated_at
+    if not manager_private.set_private(session, entry, True, at=item.get("privacy_at") or ""):
+        return "waiting"
+    mark_sealed(session)
+    _hold_time(session, entry, was)
+    return "applied"
+
+
+def mark_sealed(session: Session, sealed: bool = True) -> None:
+    session.info[_SEALED_ANY] = session.info.get(_SEALED_ANY, False) or sealed
+
+
+def scrub_sealed(session: Session) -> None:
+    """Once after a pull that sealed anything: its words go from the file's free pages too (SEC-03)."""
+    if session.info.pop(_SEALED_ANY, False):
+        manager_private.scrub_private_leftovers(session)
 
 
 class _Match:
@@ -330,7 +394,7 @@ class _Match:
         mark = sync_facts.marks(session, [entry.id])[entry.id]
         self.mine = note_state(session, entry, me, mark)
         self.untouched = item["sid"].partition(":")[0] != me and not mark.touched
-        self.private, self.since = sync_facts.privacy(self.mine, item)
+        self.private, self.since = (True, None) if entry.sealed_by_space else sync_facts.privacy(self.mine, item)
         unread = crypto.is_encrypted(item["content"]) and "plain" not in item
         self.win = _theirs_win(entry, item, me, peer) and (self.private or not unread)  # never ciphertext as its words
         self.later = _when(item["updated_at"]) > _utc(entry.updated_at)
@@ -374,7 +438,7 @@ class _Match:
         if self.private == bool(self.entry.is_private):
             return False
         manager_private.set_private(session, self.entry, self.private, at=self.since or "")
-        session.info[_SEALED_ANY] = session.info.get(_SEALED_ANY, False) or self.private
+        mark_sealed(session, self.private)
         _hold_time(session, self.entry, _when(self.mine["updated_at"]))
         return True
 
@@ -449,11 +513,12 @@ def apply_segment(session: Session, me: str, segment: dict, both: sync_keys.Keys
     report = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0}
     with events.acting_as(sync_actor(peer)), impersonate_workspace(session, ""):
         for item in notes:
-            if item.get("withheld") is True:
+            if item.get("closed") is True:
+                report[close_copy(session, me, peer, item, uploads)] += 1
+            elif item.get("withheld") is True:
                 report[withdraw(session, me, item, uploads) if item["sid"].partition(":")[0] == peer else "same"] += 1
             else:
                 report[_apply_one(session, me, peer, sync_keys.opened(item, both), both)] += 1
             session.commit()
-    if session.info.pop(_SEALED_ANY, False):
-        manager_private.scrub_private_leftovers(session)  # SEC-03, as the Private switch does
+    scrub_sealed(session)
     return report

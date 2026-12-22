@@ -42,6 +42,7 @@ from tessellate.entry import (
     export_folder, import_spaces, manager, private_board, private_files, private_space, sync_extras, sync_keys, sync_kinds, sync_links,
     sync_rows, sync_spaces,
 )
+from tessellate.entry import sync_facts, sync_segments
 from tessellate.entry.bin import including_binned, purge_document
 from tessellate.repo import documents as document_repo
 from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SegmentError, _find, _hold_time, withdraw, withdraw_verdict
@@ -109,6 +110,8 @@ class Apply:
 
     def __init__(self, session: Session, data_dir: Path, me: str, peer: str, both: sync_keys.Keys | None) -> None:
         self.session, self.data_dir, self.me, self.peer, self.both = session, data_dir, me, peer, both
+        #: The folder's withheld markers are taken back by their author alone; the home network's are sealed here too.
+        self.folder = False
         self.names = sync_extras.names_for(session, data_dir, me)
         #: Items changed only on the other computer since the last sync: theirs, whatever the times.
         self.force: set[str] = set()
@@ -171,6 +174,46 @@ class Apply:
         words = {k: _opened(v, self.both) for k, v in words.items()}
         return None if any(v is None for v in words.values()) else words
 
+    def _privacy(self, row: Any, item: dict) -> tuple[bool, str]:
+        """(private, since when) for this copy once it is settled: the later switch wins, as for a note (L-general-3381).
+        In a private space here it stays private; so it does against an older version, which sends no time."""
+        private, at = bool(item.get("is_private")), item.get("privacy_at") or ""
+        if row is None:
+            return private, at
+        if row.sealed_by_space or (private and "privacy_at" not in item):
+            return True, at
+        mine = {"is_private": bool(row.is_private), "privacy_at": sync_extras.privacy_at(self.session, row)}
+        won, since = sync_facts.privacy(mine, {"is_private": private, "privacy_at": at})
+        return won, since or ""
+
+    @staticmethod
+    def _needs_key(row: Any, item: dict, private: bool) -> bool:
+        """One of the two copies has to be sealed or opened to settle it, and this notebook is locked."""
+        return row is not None and vault.key() is None and {bool(row.is_private), bool(item.get("is_private"))} != {private}
+
+    def _settle(self, row: Any, private: bool, at: str) -> bool:
+        """The row private or readable as `_privacy` said, its time as it was; True when that changed it."""
+        if bool(row.is_private) == private:
+            return False
+        was = row.updated_at
+        private_space.switch(self.session, row, private, at)
+        sync_segments.mark_sealed(self.session, private)
+        _hold_time(self.session, row, was)
+        return True
+
+    def _close_document(self, item: dict) -> str:
+        """A document in a private space on the other computer: `sync_segments.close_copy`, for a document."""
+        local = self.names.local("document", item["sid"])
+        doc = self.session.get(Document, local) if local is not None else None
+        if doc is None or doc.is_private or not (now := self._privacy(doc, item))[0]:
+            return "same"
+        if item["sid"].partition(":")[0] == self.peer and not sync_segments._changed_here(self.session, "document", doc.id)[0]:  # noqa: SLF001
+            return self._purge_document(doc, item["sid"])
+        if vault.key() is None:
+            return "waiting"
+        self._settle(doc, *now)
+        return "applied"
+
     def _withdraw_document(self, item: dict) -> str:
         """A document made private on the other computer after it came here in the clear (INBOX 1783): gone with
         its History and the words in its log, unless it was written or changed here, which stays and says so once."""
@@ -179,15 +222,18 @@ class Apply:
         if doc is None or doc.is_private:
             return "same"
         verdict = withdraw_verdict(self.session, self.me, item["sid"], ("document", doc.id))
-        if verdict != "purge":
-            return verdict
+        return self._purge_document(doc, item["sid"]) if verdict == "purge" else verdict
+
+    def _purge_document(self, doc: Document, sid: str) -> str:
         self.session.execute(update(AuditLog).where(AuditLog.entity_type == "document", AuditLog.entity_id == doc.id)
                              .values(detail=None, payload={"private": True}))
         purge_document(self.session, doc)
-        self.marks.append(("document", item["sid"], None, ""))
+        self.marks.append(("document", sid, None, ""))
         return "applied"
 
     def document(self, item: dict) -> str:
+        if item.get("withheld") is True and not self.folder:
+            return self._close_document(item)
         if item.get("withheld") is True:
             if item["sid"].partition(":")[0] != self.peer:  # only the author withdraws its own
                 return "same"
@@ -199,11 +245,16 @@ class Apply:
         doc = self.session.get(Document, local) if local is not None else None
         if self._shut(doc, item):
             return "waiting"
+        private, at = self._privacy(doc, item)
+        if self._needs_key(doc, item, private):
+            return "waiting"
+        if not private:
+            words = {k: _plain(v, vault.key() or b"") for k, v in words.items()}
         if self._mine_stays(doc, item):
+            switched = self._settle(doc, private, at)
             if self._only_elsewhere("document", doc, item):
-                return "same"
-            self._keep_theirs(doc, words)
-            return "conflicts"
+                return "applied" if switched else "same"
+            return "conflicts" if self._keep_theirs(doc, words) else "applied" if switched else "same"
         created = doc is None
         if created:
             #: Made when it was made there; an older peer sends no created_at, so its first saved time stands in.
@@ -213,15 +264,24 @@ class Apply:
             doc = Document(workspace_id=import_spaces.land(self.session, item), **({"created_at": made} if made else {}))
             self.session.add(doc)
         else:
+            self._settle(doc, private, at)
             self._keep_mine(doc, words)
         self._write_document(doc, item, words)
         if created:
             sync_state.save_arrived(self.data_dir, "document", item["sid"], doc.id, sync_extras.mark(doc))
+            self._log_switch("document", doc, at)
         manager.log_action(self.session, "created" if created else "edited", "document", doc.id, "from the other computer")
         return "applied"
 
+    def _log_switch(self, kind: str, row: Any, at: str) -> None:
+        """When a new copy was made private or readable, for the next comparison and the computers this one syncs with."""
+        if _when(at):
+            manager.log_action(self.session, "edited", kind, row.id, sync_facts.switched(bool(row.is_private), at))
+
     def _write_document(self, doc: Document, item: dict, words: dict) -> None:
-        doc.is_private = bool(item.get("is_private")) or bool(doc.sealed_by_space)  # a private space here keeps it sealed
+        if doc.id is None:
+            doc.is_private = bool(item.get("is_private"))
+        # Any other is private or readable as `_settle` left it, whichever words won.
         title = words["title"] if doc.is_private else words["title"][:200]
         doc.title, doc.content, doc.threads = title or "Untitled", words["content"], words["threads"]
         doc.file_type = str(item.get("file_type") or "md")[:20]
@@ -238,17 +298,26 @@ class Apply:
 
         A private document's are kept as stored, sealed with this key already."""
         own = sync_extras.document_state(self.session, doc, self.names)
-        key = self.both[1] if self.both else b""
+        key = vault.key() or b""
         same = [_plain(own[k], key) if key else own[k] for k in ("title", "content")] == [
             _plain(theirs[k], key) if key else theirs[k] for k in ("title", "content")]
         if not same:
             self.session.add(DocumentRevision(document_id=doc.id, title=own["title"] or "", content=own["content"] or "",
                                               source="edit", name="Before the other computer's version"))
 
-    def _keep_theirs(self, doc: Document, theirs: dict) -> None:
-        """Changed on both and this one is later: the other computer's words go in History, not lost."""
+    def _keep_theirs(self, doc: Document, theirs: dict) -> bool:
+        """Changed on both and this one is later: the other computer's words go in History, not lost. False when they
+        are this one's already, or are there from an earlier sync."""
+        key = vault.key() or b""
+        had = [sync_extras.document_state(self.session, doc, self.names), *(
+            {"title": r.title, "content": r.content} for r in self.session.scalars(
+                select(DocumentRevision).where(DocumentRevision.document_id == doc.id)))]
+        words = [_plain(theirs[k], key) for k in ("title", "content")]
+        if words in [[_plain(h[k], key) for k in ("title", "content")] for h in had]:
+            return False
         self.session.add(DocumentRevision(document_id=doc.id, title=theirs["title"] or "", content=theirs["content"] or "",
                                           source="edit", name="The other computer's version"))
+        return True
 
     def _links(self, doc: Document, sids: object) -> None:
         wanted = {self._note_id(s) for s in sids} - {None} if isinstance(sids, list) else set()
@@ -280,6 +349,8 @@ class Apply:
         return None if canvas is None or content is None else (canvas, content, settings)
 
     def board(self, item: dict) -> str:
+        if item.get("withheld") is True and not self.folder:
+            return sync_segments.close_copy(self.session, self.me, self.peer, item, self.data_dir / "uploads")
         if item.get("withheld") is True:
             if item["sid"].partition(":")[0] != self.peer:
                 return "same"
@@ -290,8 +361,14 @@ class Apply:
         board = _find(self.session, self.me, item["sid"])
         if self._shut(board, item):
             return "waiting"
+        private, at = self._privacy(board, item)
+        if self._needs_key(board, item, private):
+            return "waiting"
         if self._mine_stays(board, item):
-            return "same" if self._only_elsewhere("board", board, item) else "conflicts"
+            switched = self._settle(board, private, at)
+            if self._only_elsewhere("board", board, item):
+                return "applied" if switched else "same"
+            return "conflicts"
         created = board is None
         if created:
             board = Entry(content="", client_key=KEY_PREFIX + item["sid"], is_board=True,
@@ -300,10 +377,13 @@ class Apply:
             board.created_at = _when(item.get("created_at")) or board.created_at
             self.session.add(board)
             self.session.flush()
-        resealed = board.sealed_by_space and not item.get("is_private")
-        self._write_board(board, item, *opened)
-        if resealed:  # readable there, in a private space here
+        self._write_board(board, item, *opened)  # as it is there, then private or readable as it is to be here
+        if board.sealed_by_space:
             private_space.seal_entry(self.session, board)
+        else:
+            self._settle(board, private, at)
+        if created:
+            self._log_switch("entry", board, at)
         if private_space.is_private_space(self.session, board.workspace_id):
             self.session.commit()  # what is new there is sealed as it commits, which moves the board's time
             _hold_time(self.session, board, _when(item["updated_at"]))
@@ -430,6 +510,8 @@ def _wanted(session: Session, data_dir: Path, me: str, peer: str, lines: list[di
             agreed[key] = _agreed(line, mine.get("at"))
         elif not line["hash"] or (line["kind"] == "file" and mine is not None):
             continue
+        elif line["hash"] == sync_extras.WITHHELD and not (mine and mine["hash"]):
+            continue  # nothing here to give up
         elif _only_here(line, mine, was):
             agreed[key] = was  # kept, or the next sync would bring theirs back
         elif mine is not None or not line["sid"].startswith(f"{me}:"):  # one of this notebook's own is never fetched back
@@ -500,6 +582,7 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
     answer = link.manifest(me)
     lines = checked(answer, peer)
     apply = Apply(session, data_dir, me, peer, both)
+    apply.folder = bool(getattr(link, "withdraws", False))
     if sync_state.take_restored(data_dir):
         with impersonate_workspace(session, ""):
             for kind in sync_kinds.KINDS:
@@ -518,12 +601,16 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
                 apply.remove_file(sid)
                 session.commit()
             links = sync_links.pull(session, me, answer.get("links"), both)
-            report["applied"] += sync_spaces.pull(session, apply.names, answer.get("spaces"))
+            places = sync_state.peer(data_dir, peer).get("spaces")
+            places = dict(places) if isinstance(places, dict) else {}
+            report["applied"] += sync_spaces.pull(session, apply.names, answer.get("spaces"), places)
+            sync_state.save_peer(data_dir, peer, spaces=places)
             for kind in sync_kinds.KINDS:
                 for outcome, count in sync_rows.pull(session, data_dir, apply.names, peer, answer.get(kind.name), kind).items():
                     report[outcome] += count
     finally:
         apply.flush()
+    sync_segments.scrub_sealed(session)
     own = sorted(x["sid"] for x in lines if x["kind"] == "file" and x["sid"].startswith(f"{me}:"))
     sync_state.save_peer(data_dir, peer, seen_files=own, synced=agreed)
     return {**report, "waiting": report["waiting"] + links["waiting"], "links": links["links"]}

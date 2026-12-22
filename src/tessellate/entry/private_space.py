@@ -146,7 +146,7 @@ def _document_history(session: Session, document_id: int) -> list:
     return rows
 
 
-def seal_document(session: Session, document: Document) -> bool:
+def seal_document(session: Session, document: Document, at: str = "") -> bool:
     """A document joins a private space: its text, title, comments, history
     and AI edits are encrypted, its search row goes, its activity lines
     stop naming it."""
@@ -164,11 +164,12 @@ def seal_document(session: Session, document: Document) -> bool:
         .where(AuditLog.entity_type == "document", AuditLog.entity_id == document.id)
         .values(detail=PRIVATE_DOCUMENT_LABEL)
     )
+    _log_document_switch(session, document, True, at)
     importlib.import_module("tessellate.search.index").touch(session, "documents", document.id)
     return True
 
 
-def unseal_document(session: Session, document: Document) -> bool:
+def unseal_document(session: Session, document: Document, at: str = "") -> bool:
     if not (document.is_private and document.sealed_by_space):
         return False
     _key()
@@ -178,8 +179,31 @@ def unseal_document(session: Session, document: Document) -> bool:
     session.flush()
     for row in _document_history(session, document.id):
         unseal_row(row)
+    _log_document_switch(session, document, False, at)
     importlib.import_module("tessellate.search.index").touch(session, "documents", document.id)
     return True
+
+
+def switch(session: Session, row: Entry | Document, private: bool, at: str = "") -> None:
+    """One note, board or document made private or readable by itself, in no private space, as `sync` settles it (`at`:
+    when that was done on the other computer). The log says it, for the next comparison (`sync_facts.marks`)."""
+    if isinstance(row, Entry):
+        manager_private = importlib.import_module("tessellate.entry.manager_private")
+        if not manager_private.set_private(session, row, private, at=at):
+            raise VaultLocked("unlock the private spaces first")
+        return
+    if private:
+        seal_document(session, row, at)
+    else:
+        row.sealed_by_space = True  # what `unseal_document` opens
+        unseal_document(session, row, at)
+    row.sealed_by_space = False
+
+
+def _log_document_switch(session: Session, document: Document, private: bool, at: str) -> None:
+    manager = importlib.import_module("tessellate.entry.manager")
+    facts = importlib.import_module("tessellate.entry.sync_facts")
+    manager.log_action(session, "edited", "document", document.id, facts.switched(private, at))
 
 
 def _members(session: Session, space_id: str) -> tuple[list[Entry], list[Document]]:
