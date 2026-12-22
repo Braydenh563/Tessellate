@@ -52,3 +52,13 @@ def test_the_frontend_draws_the_panel_as_buttons_that_open_the_notes():
     body = js[js.index("function rankingPanel") :][:2500]
     assert 'document.createElement("button")' in body and "filterNotesByTag" in body and "showCategoryNotes" in body
     assert "style=" not in body
+
+
+def test_the_words_give_each_count_and_say_how_many_the_cards_hold_beyond_them():
+    """"How many notes per category" is answered in the words too, not only on the cards."""
+    from tessellate.ai import stats_ranked
+
+    assert stats_ranked.each([("Uni", 3), ("Hobbies", 2), ("Personal", 2)]) == "Uni (3), Hobbies (2) and Personal (2), 7 in all"
+    assert stats_ranked.each([("Uni", 3)]) == "Uni (3)"
+    many = stats_ranked.each([(f"C{i}", 1) for i in range(11)])
+    assert many.endswith("C7 (1) and 3 more, 11 in all") and "C8" not in many

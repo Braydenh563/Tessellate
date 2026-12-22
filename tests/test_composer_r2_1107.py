@@ -98,13 +98,20 @@ def test_e21_the_shortest_note_is_named_with_its_words(client):
 # --- E26: another language's function words are never a missing topic ---------------------
 
 
-@pytest.mark.parametrize("question", ["what do I know sobre Tokyo", "qué sé sobre Tokyo", "was ist mein Tokyo trip"])
+@pytest.mark.parametrize("question", ["what do I know sobre Tokyo", "was ist mein Tokyo trip"])
 def test_e26_a_foreign_function_word_is_not_reported_missing(question):
     got = ask(question)
     assert "Tokyo trip" in got, got
     for word in ("sobre", "“mein”", "“que”"):
         assert f"mention {word}" not in got and f"omit {word}" not in got, got
     assert "None of these notes mention" not in got, got
+
+
+def test_e26_a_whole_question_in_another_language_is_told_so_and_no_word_is_reported_missing():
+    """"qué sé sobre Tokyo" found the Tokyo note here until L-chat-2226: a question asked in Spanish, French, German
+    or Italian is now told that English is what is read. Still never that a function word is missing."""
+    got = ask("qué sé sobre Tokyo")
+    assert got == "Without a model I read English only, so I cannot search for that. Ask it in English, or connect a model in Settings, Models.", got
 
 
 # --- E7: a typed undo leads with the keys, not with "not something in your notes" ----------

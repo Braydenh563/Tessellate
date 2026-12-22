@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 1 | 0 | 9 | 1 |
-| chat | 0 | 3 | 5 | 0 | 51 | 8 |
+| chat | 0 | 1 | 5 | 0 | 51 | 6 |
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 4 | 2 | 5 | 59 | 6 |
-| all | 0 | 9 | 8 | 6 | 231 | 17 |
+| all | 0 | 7 | 8 | 6 | 231 | 15 |
 
 ## Dispatch
 
@@ -61,8 +61,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-2232** `chat` partly, M: Ranking: the defining note does not lead. From audit-1221-composer. Evidence: 'summarize my running notes' leads with shoes, plan fourth; 'key points of Harbor' mixes in an unrelated book (C-11) Worker w-chat3x-1221: did not reproduce in 4 synthetic notebooks (tests/test_composer_audit1221_rank.py pass as guards); needs the audit notes. Partly done 2026-12-22 (the false "No note mentions key": tests/test_composer_key_points_l2232.py). The defining-note order did not reproduce in two more notebooks; left: needs the audit's notes.
 - [ ] **L-chat-2421** `chat` partly, M: Composer: multi-facet lead count disagrees with the grouped list (2237 C-02 to C-04 left). From audit-1221-composer. Evidence: 'what do I know about Lisbon and flights and food': lead says two notes mention Lisbon, list shows one under Lisbon and the other under 'Together'; C-03/C-04 filler and 'Nothing yet on' vs the note not reproduced. C-02 done (the lead says how many notes name two subjects, tests/test_composer_compare_overlap_l2421.py); C-03 and C-04 not reproduced and the audit file is not in the repo
 - [ ] **L-chat-2239** `chat` partly, M: Interactive forms and artifacts in chat answers (composer and model). From owner 2026-12-21 verbatim: can this be a more active process with the composer to fill out?? like the composer and ai can add form elements the user can fill out and submit. custom forms and other artifacts should be added to the chat composer and ai as well. Evidence: Hub design (standing order 3): the composer and the model emit a declarative form spec (JSON fields: text, long text, date, time, choice, multi-choice, checkbox, number; labels, defaults from notes), never HTML; the chat renders it with the app's form recipes as an inline card; Submit sends the values as the next turn's structured input and runs the matching act (Plan my week: one row per task with a free-day picker and a time, submit creates reminders and a week note; due answers: done or snooze per item). Other artifacts by the same spec: checklist, table, small board. Model on and off parity (CHAT_PLAN decision 75); spec validated server-side; values never run as code. Tests: schema, render, submit act, keyboard, phone. Built 2026-12-22: spec and checks (ai/forms.py), submit route (api/chat_form.py), card (ask-form.js, DESIGN recipe), Plan my week and due or overdue forms, saved with the chat, Undo, tests/test_chat_forms.py, 1280 and 390 driven. Left: (a) the model emits a form (an agent tool or an added `fields` on ask_user, checked by forms.check, kind `ask`; the server and card already take it, only the emitter is missing); (b) artifacts by the same spec: checklist, table, small board; (c) a composer form for custom asks ("make me a form for ...").
-- [ ] **L-chat-2423** `chat` open, S: Two more composer tests red at baseline (eye-contact routing, notes-per-category wording) and one venv gap (holidays). From agent: hub-1219 red-test sweep 2026-12-21. Evidence: tests/test_composer_audit_1212_lane_a6.py::test_how_should_i_do_a_skill_reads_the_note_not_help: 'how should I do eye contact' answers the Contacts Help topic; tests/test_composer_classes_1357.py [I-how many notes per category] answers 'Uni the most with 3' without Hobbies and Personal; test_composer_cfix_1031 fails on ModuleNotFoundError holidays (venv lacks it; check pyproject)
-- [ ] **L-chat-2424** `chat` open, M: Composer tests red on the hub head, not caused by the red-test sweep; find each cause (git log -S on the asserted text). From agent: hub-1219 red-test sweep 2026-12-21. Evidence: 10 tests red at baseline: test_composer_cfix_1031 holiday-range, test_composer_followons_l329 checklist item, test_composer_four_1025 why-after-countdown, test_composer_frame_1110 (2), test_composer_goals dashboard widget, test_composer_r2_1107 e26 foreign word, test_composer_voice_turns (2), test_question_noise clarifying question
 - [ ] **L-chat-2425** `chat` open, M: One Tab stop per answer's actions. From chat design pass 2026-12-22. Evidence: frontend/js/answer-kit.js:403; measured at 1440: a thread of 8 answers has 145 Tab stops before the composer, 72 of them in .msg-actions; one roving toolbar per answer (arrow keys) would make it 8
 
 ## whiteboard
