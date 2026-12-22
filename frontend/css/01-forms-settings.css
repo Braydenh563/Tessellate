@@ -5991,6 +5991,15 @@ select {
   #settings-modal:has(.modal-content :focus) .settings-results {
     display: none;
   }
+  /* A long title at 150% text takes a second line, so its ? stays on the page ("What it knows about you" ran 94px over at 390). */
+  #settings-modal .settings-section > .dock > .dock-identity {
+    max-width: 100%;
+    min-width: 0;
+  }
+  #settings-modal .settings-section > .dock > .dock-identity > h3 {
+    min-width: 0;
+    white-space: normal;
+  }
 }
 /* --- model cards: the Models screen's suggested downloads (INBOX 444) -------
    Measured before (scratchpad/ui-sweeps/settingsia.js): 31 one-line rows, 29
