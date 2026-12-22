@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: the summary Compress writes is offered over the chat it was made from only; opened over another chat, it could be used there.
 - Chat: a half-written message is still in the box after a reload. A private chat's is never kept.
 - Chat: a question the model failed on is still in the chat after you open another one or reload.
 - Chat: a question that a reload or an error left without an answer says so when the chat is opened again. It showed an empty card.

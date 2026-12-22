@@ -554,7 +554,8 @@ function chatTranscriptText() {
 const KEEP_RECENT_TURNS = 2;
 
 async function compressChatContext() {
-  const covered = chatConv.turns.length - KEEP_RECENT_TURNS;
+  const conv = chatConv;
+  const covered = conv.turns.length - KEEP_RECENT_TURNS;
   if (covered < 2) {
     // A reply to the person's own click, so muted notifications do not hide it (L-chat-706).
     toast(`Compress needs ${KEEP_RECENT_TURNS + 2} exchanges or more. This chat has ${chatConv.turns.length}.`, false, { exempt: true });
@@ -567,7 +568,7 @@ async function compressChatContext() {
       method: "POST",
       body: JSON.stringify({ history: chatConv.turns.slice(0, covered) }),
     });
-    showCompressReview(result, covered);
+    if (chatConv === conv) showCompressReview(result, covered); // another chat opened meanwhile has its own history
   } catch (error) {
     const said = error?.message || voiceLine("failed", "summarise this conversation");
     // The model being off is not a fault to report: say so and lead to the model picker.
@@ -594,6 +595,7 @@ function showCompressReview(result, covered) {
     `(was ${compressSizeText(result.chars_before)}). Edit it if it missed something.`;
   panel.classList.remove("hidden");
   panel.dataset.covered = String(covered);
+  panel.conv = chatConv;
   box.focus();
 }
 
@@ -613,6 +615,7 @@ function applyCompression() {
 function renderCompressionState() {
   const badge = $("chat-compressed");
   if (!badge) return;
+  if ($("chat-compress-panel").conv !== chatConv) $("chat-compress-panel").classList.add("hidden"); // that chat was left
   badge.classList.toggle("hidden", !chatSummary);
   if (chatSummary) {
     setLabel(badge.firstElementChild, `ph:arrows-in first ${chatSummary.covered} summarised`);
