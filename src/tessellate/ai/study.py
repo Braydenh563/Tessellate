@@ -32,6 +32,8 @@ from tessellate.entry import properties
 #: One way through a line of tabs (CodeQL 2340s): the closing "#"s come off in `_heading_text`.
 _HEADING = re.compile(r"^(#{1,6})[ \t]++(\S.*+)$")
 _BULLET = re.compile(r"^\s*(?:[-*+]|\d{1,2}[.)])\s+(?!\[[ xX]\])(.+)$")
+#: Every ticked or open box of a text, whatever its list mark, for counting (`notebook_tasks`, `composer_checklist`).
+BOX = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\]", re.M)
 _CHECK = re.compile(r"^\s*[-*+]\s+\[([ xX])\]\s+(.+)$")
 #: One space after a stop: the prose is folded to single spaces before the split, so no `\s+` run is left for
 #: CodeQL to read as polynomial (it ignores the lookbehind; composer_brief has the same fix).

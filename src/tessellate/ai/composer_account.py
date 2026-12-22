@@ -11,11 +11,13 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
+from tessellate.ai import recognise
 from tessellate.core.lazyre import lazy_compile
 
 #: What a line answers, most asked first. The day is read by the recogniser (the caller's `dated`).
 _BOOKED = lazy_compile(r"\b(?:booked|reserved|bought|paid|confirmed|ordered)\b", re.I)
-_COST = lazy_compile(r"[£$€¥]\s?\d|\b(?:budget|costs?|price|fare|rent|total)\b[^.]*\d|\d[^.]*\b(?:dollars|pounds|euros|yen)\b", re.I)
+#: An amount is read by the recogniser (`says_shape`); these name one beside a bare figure ("apartment budget 940").
+_COST = lazy_compile(r"\b(?:budget|costs?|price|fare|rent|total)\b[^.]*\d", re.I)
 _OPEN = lazy_compile(r"\bstill (?:has|to do|open|need|needs)\b|\bnot yet\b", re.I)
 #: "You wrote “X”": the app's words before the note's own.
 _WROTE = lazy_compile(r"^You (?:wrote|noted|noted down|put down|wrote down) (?P<said>“[^”]+”)(?P<end>\.?)$")
@@ -38,7 +40,7 @@ def only_quotes(clauses: list[str]) -> bool:
 
 def _asked_first(lines: list[str], dated: Callable[[str], bool]) -> list[str]:
     """The first line of each thing asked for, in that order, then the others as they were."""
-    tests = (dated, _BOOKED.search, _COST.search, _OPEN.search)
+    tests = (dated, _BOOKED.search, lambda line: _COST.search(line) or recognise.says_shape("money", line), _OPEN.search)
     lead: list[str] = []
     for test in tests:
         found = next((line for line in lines if line not in lead and test(line)), None)

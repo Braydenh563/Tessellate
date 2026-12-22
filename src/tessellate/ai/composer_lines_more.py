@@ -23,7 +23,7 @@ MORE: dict[str, tuple[tuple[str, str, str], ...]] = {
     ),
     #: No verb here takes the count as its subject: "There are 1 reminder due today" (audit 1222).
     "w_due": (
-        ("Today brings {due}.", "w", ""), ("You have {due} to see to today.", "w", ""), ("{due} due today, so you know.", "w", ""), ("Heads up, {due} due today.", "w", ""),
+        ("You have {due} due today.", "w", ""), ("You have {due} to see to today.", "w", ""), ("{due} due today, so you know.", "w", ""), ("Heads up, {due} due today.", "w", ""),
         ("{due}, today.", "t", ""), ("Today: {due}.", "t", ""), ("Due: {due}.", "t", ""),
         ("Falling due today: {due}.", "f", ""), ("Today you have {due} to attend to.", "f", ""), ("For your attention today: {due}.", "f", ""),
         ("Today's page lists {due}.", "p", ""), ("Today has its eye on {due}.", "p", ""),

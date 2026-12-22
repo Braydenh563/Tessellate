@@ -20,7 +20,7 @@ from tessellate.ai.composer_digest_sentences import (
     _NAMES, _SEED, _TODAY, _TURN, _VOICE, _did, _fragment, _fresh, _lead_day,
 )
 from tessellate.ai.composer_digest_words import _CALENDAR_WORD, _LEAD_VERBS, _NOUN_AFTER, _verb_led
-from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.sentence_end import SENTENCE_END, sentences
 
 
 #: A note's own plural "we" and "our": said by the writer, so kept as reported speech.
@@ -53,6 +53,18 @@ def _unpinned(said: str) -> tuple[str, str]:
 _SHIFTED = lazy_compile(r"\byou(?:r|rs|rself|'re|'ve|'ll|'d)?\b", re.I)
 
 
+#: A quote longer than this reads as the note pasted in (L90).
+_QUOTE_WORDS = 14
+
+
+def _in_quotes(said: str) -> str:
+    """The note's words quoted, at most 30 of them; sentences too long to stand in one quote have one each:
+    "“Flying out on 14 November and back on 21 November” and “Flights cost $420 return”"."""
+    said = composer_story.clipped(said, 30)
+    parts = sentences(said) if len(said.split()) > _QUOTE_WORDS else [said]
+    return realise.join_items([f"“{part.rstrip('.')}”" for part in parts])
+
+
 def _wrote(body: str, i: int) -> str:
     """`body`, words of the note with no subject of their own, after a verb
     of writing that does not change who they are about (audit 1030 Z1, Z2):
@@ -77,7 +89,7 @@ def _wrote(body: str, i: int) -> str:
     #: A noun phrase is what the note says, not a speech act ("You jotted
     #: down Dentist appointment on 4 November": audit 1031 C32). The quote
     #: is the note, so no unnamed "Your note says" (INBOX 1512).
-    return f"{_QUOTED_AS[i % len(_QUOTED_AS)]} “{composer_story.clipped(body[:1].upper() + body[1:].rstrip('.'), 30)}”"
+    return f"{_QUOTED_AS[i % len(_QUOTED_AS)]} {_in_quotes(body[:1].upper() + body[1:].rstrip('.'))}"
 
 
 #: A note's own words quoted whole, with the one plain verb (fable-composer-1110 F7: a rotation of verbs read as a table).

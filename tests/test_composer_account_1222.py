@@ -7,7 +7,7 @@ import datetime as dt
 
 import pytest
 
-from tessellate.ai import composer_account, composer_happened, composer_said_twice
+from tessellate.ai import composer_account, composer_digest_tense, composer_happened, composer_said_twice
 from tessellate.entry import manager
 from tests._clock import pin_clock
 from tests.test_chat_quiz_route_l283 import _chat
@@ -154,3 +154,14 @@ def test_a_one_line_job_is_quoted_not_named(ask):
     said = ask([("Water the ferns every three days", 9), ("Ferns: brown tips mean dry air", 7), ("Moved the ferns to the bathroom", 5), ("Ferns bought from the market, 12 pounds", 20)],
                "what do I know about ferns")
     assert "“Water the ferns every three days”" in said and "every three days note" not in said, said
+
+
+def test_two_sentences_too_long_for_one_quote_have_one_each():
+    said = composer_digest_tense._wrote("Flying out on 14 November 2026 and back on 21 November. Flights cost $420 return", 0)
+    assert "“Flying out on 14 November 2026 and back on 21 November” and “Flights cost $420 return”" in said, said
+    assert composer_digest_tense._wrote("Dentist, second floor. Ring twice", 0).count("“") == 1
+
+
+def test_an_amount_is_asked_for_whether_or_not_a_word_names_it():
+    lines = ["You wrote “a book to read”.", "You wrote “food to try”.", "You wrote “the car, €210 for two days”."]
+    assert "€210" in composer_account.told(lines, [], lambda _line: False)[0]
