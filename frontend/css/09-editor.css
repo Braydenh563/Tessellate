@@ -328,7 +328,7 @@
 /* What stands under a finished task is not finished by it: an inline-block takes no line-through from above. */
 #doc-preview .md-task > :is(ul, ol) {
   display: inline-block;
-  inline-size: 100%;
+  inline-size: calc(100% + 1.6em);
   color: var(--ink);
 }
 

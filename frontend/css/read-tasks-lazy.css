@@ -1,0 +1,94 @@
+/* read-tasks-lazy.css: the task box a person ticks, in the Live editors and in every reading view (read-tasks.js), and
+   what the reading views add round a text you can act on. Beside library-lazy.css because an open timeline note
+   needs the box without the Library's bundle. */
+
+.cm-md-task-hit::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: var(--target-min);
+  /* The line's height, and never under the 24px a target needs (audit 1102
+     DX21: 1.6em is 23.5px at the editor's size). */
+  height: max(1.6em, 24px);
+  transform: translateY(-50%);
+}
+
+/* **One task box, drawn once, for the note editor and the document editor**
+   (INBOX 710: "the rendering of the selection tick boxes is different on the
+   notes to the document editor"). Both mount the same CodeMirror live view
+   (`docLiveExtensions`, one `DocTaskWidget`), and the same input drew two
+   ways: native and 15px in a document, but in a note's edit form, which is an
+   `.entry-list` row, the list's own tick rule (07-whiteboard-misc.css) made
+   it a 28px outlined slab. That rule now skips `.cm-md-task`, and this is the
+   look for both: the text's size, the app's tick (muted outline, accent fill
+   and a drawn checkmark when done, the square radius every other tick has),
+   so the two editors can only differ if this rule does. */
+.cm-md-task-hit > .cm-md-task {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 1.1em;
+  height: 1.1em;
+  min-width: 0;
+  min-height: 0;
+  /* Room before the task's words (the owner, 2026-10-06: "no gap next to
+     radio button on document templates"). */
+  margin: 0 var(--space-2) 0 0;
+  vertical-align: top;
+  cursor: pointer;
+  border: 1px solid var(--muted);
+  border-radius: calc(var(--radius) * 0.4);
+  background: transparent;
+  box-shadow: none;
+  transition:
+    background var(--ui-fast) var(--ease-out),
+    border-color var(--ui-fast) var(--ease-out);
+}
+
+.cm-md-task {
+  accent-color: var(--accent);
+}
+
+/* The task box at the text's size, and its press area at the app's floor
+   (the reason is beside `DocTaskWidget` in documents.js). Two classes, so the
+   global `input[type="checkbox"]` floor (0,1,1) does not size the box again.
+   The strip is `--target-min` wide, its right edge where the text begins,
+   and one line tall (1.6em, the editor's line height), so it reaches left
+   over the list's bullet rather than over the words, and the strips of two
+   task lines meet without overlapping. The box sits above its strip so a
+   press on the box is a press on the box. */
+.cm-md-task-hit {
+  position: relative;
+  display: inline-block;
+  /* The list's whole hanging indent, so a wrapped line sits under the words. */
+  width: 1.6em;
+  line-height: 1;
+  vertical-align: -0.15em;
+  /* An inline-block is a block container, so it inherits the list line's
+     hanging `text-indent` (minus one indent) and drew the box a whole indent
+     left of its own span, out of the strip's reach. */
+  text-indent: 0;
+}
+
+.cm-md-task-hit > .cm-md-task:hover,
+.cm-md-task-hit > .cm-md-task:is(:focus-visible, :has(:focus-visible)) {
+  border-color: var(--accent);
+}
+
+.cm-md-task-hit > .cm-md-task:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.cm-md-task-hit > .cm-md-task:checked::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 0.28em;
+  height: 0.56em;
+  border: solid var(--on-accent);
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}

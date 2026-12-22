@@ -1411,9 +1411,15 @@ progress:indeterminate::-moz-progress-bar {
 .dash-body del {
   opacity: 0.7;
 }
+/* The words hang: a long item's second line starts under its words, not under its box (the owner, 2026-12-22). The box
+   stands in the 1.6em before them, which a list under the item gives back. */
 .md-task {
   list-style: none;
   margin-left: -1.1rem;
+  padding-inline-start: 1.6em;
+}
+.md-task > :is(input, .cm-md-task-hit, ul, ol) {
+  margin-inline-start: -1.6em;
 }
 /* What is under a task starts at the task's words, not at its box: the task was pulled back to put the box there. */
 .md-task > :is(ul, ol) > li {
@@ -1432,7 +1438,7 @@ progress:indeterminate::-moz-progress-bar {
 .md-ol-1-paren > li::marker { content: counter(list-item) ") "; }
 .md-task input {
   width: auto;
-  margin-right: var(--space-2);
+  margin-right: 0.5em;
   vertical-align: middle;
 }
 /* A rendered task's box is always disabled (navigation.js), so it is a mark,

@@ -1,0 +1,174 @@
+// read-tasks.js: a checkbox ticked where a text is read (the owner, 2026-12-22: "I want to be able to tick checkboxes
+// and do similar actions in the documents read mode"). One handler for every reading view: the document's Read and
+// Split panes (documents-preview.js), an open timeline note (timeline-detail.js) and the note form's Read (wiring.js).
+//
+// **By position, never by words.** The renderer stamps every block and list item with its source line (`data-src-line`,
+// navigation.js), so a box is paired with the marks of its own lines: a list item's, a table row's, a paragraph's. The pair is
+// made only when that unit has as many marks as boxes and they agree on what is ticked; one that does not keeps its box
+// a picture with the reason on it, and no other line is affected. (The whole text's counts had to agree before, so one
+// ordered or quoted item left every box in the document dead.)
+//
+// A tick changes one character of the source, through the caller's `write`. Lazy: `readTasks` (lazy-entries.js) and the
+// documents bundle. No global of its own: `renderMarkdown.tasks`.
+
+(() => {
+  //: A mark as the renderer draws one (`appendPlainText`, notes-list.js); code, remarks and emphasis are blanked first, at
+  //: the same length, so an offset stays an offset.
+  const blank = (s) => " ".repeat(s.length);
+  const marksIn = (line) =>
+    [...line.replace(/(`+).+?\1|%%.*?%%/g, blank).replace(/[*_~=|{}+]/g, " ").matchAll(/\[([ xX])\](?!\S)/g)].map((m) => ({ at: m.index + 1, done: m[1] !== " " }));
+  //: A line without its ticks: what must still be there for a tick to land on it.
+  const words = (line) => line.replace(/\[[xX]\](?!\S)/g, "[ ]");
+  const FOOTNOTE = /^\s{0,3}\[\^[^\]]+\]:/;
+  const FOREIGN = ".note-embed, .doc-embed-host, .doc-props"; // another text's words, or none of the body's
+  const views = new WeakMap(); // host -> { spots: Map(box -> { line, nth, words }), read, write }
+
+  //: What a box is for: its item's words; in a table, its row's and its column's.
+  function nameOf(box, unit) {
+    const cell = box.closest("td, th");
+    const say = (root) => {
+      const parts = [];
+      const walk = (node) => {
+        for (const child of node.childNodes) {
+          if (child.nodeType === 3) parts.push(child.data);
+          else if (child.nodeType === 1 && !/^(UL|OL|INPUT)$/.test(child.tagName)) walk(child);
+        }
+      };
+      walk(root);
+      return parts.join("").replace(/\s+/g, " ").trim();
+    };
+    let name = say(cell || unit);
+    if (cell && !name) {
+      const row = cell.parentElement;
+      const head = row.closest("table")?.querySelector("thead tr")?.children[cell.cellIndex];
+      name = [[...row.children].map(say).find(Boolean), head && head !== cell ? say(head) : ""].filter(Boolean).join(", ");
+    }
+    return name.length > 160 ? `${name.slice(0, 157).trimEnd()}…` : name || "Task";
+  }
+
+  //: The first line of the rendered text a box's marks are on, and the line after its last.
+  //: A table with a remark among its lines is taken whole: its rows are not one line each in the source.
+  function linesOf(box, unit, stamps, lines, shift) {
+    const from = Number(unit.dataset.srcLine);
+    const to = stamps.find((line) => line > from) ?? lines.length + shift;
+    const row = box.closest("tr");
+    if (!row || !unit.contains(row) || lines.slice(Math.max(0, from - shift), to - shift).some((line) => line.includes("%%"))) return [from, to];
+    const line = row.parentElement.tagName === "THEAD" ? from : from + 2 + [...row.parentElement.children].indexOf(row);
+    return [line, line + 1];
+  }
+
+  //: The boxes of a rendered text joined to their marks. `shift` is what a stamp is ahead of the source line by.
+  function pair(host, text, shift) {
+    const lines = text.split("\n");
+    const boxes = [...host.querySelectorAll("li.md-task > input[type=checkbox], li.md-task > .cm-md-task-hit > input, input.md-task-inline")].filter((box) => !box.closest(FOREIGN));
+    const spots = new Map();
+    if (!boxes.length) return spots;
+    const stamps = [...new Set([...host.querySelectorAll("[data-src-line]")].map((el) => Number(el.dataset.srcLine)).filter(Number.isFinite))].sort((a, b) => a - b);
+    const units = new Map();
+    for (const box of boxes) {
+      const unit = box.closest("[data-src-line]");
+      if (!unit || !host.contains(unit)) continue;
+      const [from, to] = linesOf(box, unit, stamps, lines, shift);
+      const held = units.get(from) || units.set(from, { unit, to, boxes: [] }).get(from);
+      held.boxes.push(box);
+    }
+    for (const [from, { unit, to, boxes: own }] of units) {
+      const marks = [];
+      for (let line = Math.max(0, from - shift); line < Math.min(to - shift, lines.length); line += 1) {
+        if (!FOOTNOTE.test(lines[line])) marksIn(lines[line]).forEach((mark, nth) => marks.push({ ...mark, line, nth }));
+      }
+      if (marks.length !== own.length || marks.some((mark, n) => mark.done !== own[n].checked)) continue;
+      own.forEach((box, n) => spots.set(box, { line: marks[n].line, nth: marks[n].nth, words: words(lines[marks[n].line]), name: nameOf(box, unit) }));
+    }
+    for (const box of boxes) if (!spots.has(box)) box.title = "Tick this one in Edit";
+    return spots;
+  }
+
+  //: The Live view's task box, not a second one (audit 1102 DX21): the drawn box and its 24px press strip.
+  function live(box, name) {
+    box.disabled = false;
+    box.removeAttribute("title");
+    box.setAttribute("aria-label", name);
+    if (box.parentElement.classList.contains("cm-md-task-hit")) return;
+    const hit = document.createElement("span");
+    hit.className = "cm-md-task-hit";
+    box.classList.add("cm-md-task");
+    box.replaceWith(hit);
+    hit.append(box);
+  }
+
+  //: One tick. The line is found by its number and proved by its words: a text that moved since it was drawn refuses.
+  function tick(view, box) {
+    const spot = view.spots.get(box);
+    const text = view.read();
+    const lines = text.split("\n");
+    const mark = spot && words(lines[spot.line] ?? "") === spot.words ? marksIn(lines[spot.line])[spot.nth] : null;
+    if (!mark) {
+      box.checked = !box.checked;
+      toast("That line has changed since this was drawn. Try again.", true);
+      return;
+    }
+    const at = lines.slice(0, spot.line).reduce((sum, line) => sum + line.length + 1, 0) + mark.at;
+    const to = box.checked ? "x" : " ";
+    view.write({ at, to, text: `${text.slice(0, at)}${to}${text.slice(at + 1)}`, line: spot.line, box });
+  }
+
+  function wire(host, { text, shift = 0, read = () => text, write }) {
+    const wired = views.has(host);
+    const spots = pair(host, text, shift);
+    views.set(host, { spots, read, write });
+    for (const [box, spot] of spots) live(box, spot.name);
+    if (wired) return;
+    //: A press on the strip beside the box lands on the strip (a pseudo-element cannot be the target): it is the box's.
+    host.addEventListener("click", (event) => {
+      const hit = event.target instanceof Element && event.target.matches(".cm-md-task-hit") ? event.target : null;
+      const box = hit?.firstElementChild;
+      if (box && !box.disabled) box.click();
+    });
+    host.addEventListener("change", (event) => {
+      const view = views.get(host);
+      if (view?.spots.has(event.target)) tick(view, event.target);
+    });
+  }
+
+  //: **A redraw keeps the reader where they were**: the scroll place, the box that had the focus and the folds they opened.
+  //: Called before the text is emptied; the answer is called once it is drawn again and wired.
+  //: `id` is whose text the pane holds: another document's place is not this one's.
+  const held = new WeakMap();
+  function keep(host, id) {
+    const same = held.get(host) === id;
+    held.set(host, id);
+    if (!same) return () => {};
+    const top = host.scrollTop;
+    const spot = views.get(host)?.spots.get(document.activeElement);
+    const folds = new Map([...host.querySelectorAll("details[data-src-line]")].map((fold) => [fold.dataset.srcLine, fold.open]));
+    return () => {
+      for (const fold of host.querySelectorAll("details[data-src-line]")) if (folds.has(fold.dataset.srcLine)) fold.open = folds.get(fold.dataset.srcLine);
+      if (host.scrollTop !== top) host.scrollTop = top;
+      if (!spot) return;
+      for (const [box, now] of views.get(host)?.spots || []) if (now.line === spot.line && now.nth === spot.nth) box.focus({ preventScroll: true });
+    };
+  }
+
+  //: **Two windows, one list.** `mine` differs from `base` by ticks alone: the same ticks on `theirs`, or null when there is
+  //: anything else in it or a line can no longer be told apart. The save's conflict asks before it asks the person.
+  function rebase(base, mine, theirs) {
+    const [was, now, out] = [base, mine, theirs].map((text) => String(text ?? "").split("\n"));
+    if (was.length !== now.length) return null;
+    for (let i = 0; i < was.length; i += 1) {
+      if (was[i] === now[i]) continue;
+      if (words(was[i]) !== words(now[i])) return null;
+      const same = out.flatMap((line, n) => (words(line) === words(was[i]) ? [n] : []));
+      const at = same.includes(i) && out.length === was.length ? i : same.length === 1 ? same[0] : -1;
+      if (at < 0) return null;
+      const marks = marksIn(now[i]);
+      const before = marksIn(was[i]);
+      marks.forEach((mark, n) => {
+        if (mark.done !== before[n].done) out[at] = `${out[at].slice(0, mark.at)}${mark.done ? "x" : " "}${out[at].slice(mark.at + 1)}`;
+      });
+    }
+    return out.join("\n");
+  }
+
+  renderMarkdown.tasks = { wire, keep, rebase, marksIn };
+})();
