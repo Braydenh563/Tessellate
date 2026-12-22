@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
-| ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
+| ui-modernisation | 0 | 10 | 0 | 0 | 26 | 10 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 34 | 1 | 5 | 60 | 35 |
-| all | 0 | 61 | 7 | 7 | 232 | 68 |
+| general | 0 | 43 | 1 | 5 | 60 | 44 |
+| all | 0 | 71 | 7 | 7 | 232 | 78 |
 
 ## Dispatch
 
@@ -99,6 +99,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2864** `ui-modernisation` open, M: Find the forced layout share of the owner's Library observer rows: not reproduced, the companion's observer is the likely one, not proven; the next log names the file and place. From owner's lag log 2026-12-22 (row 1). Evidence: bundle.js ResizeObserverCallback on Library 00:53:27 to 00:53:39: 498ms (forced 428), 317 (257), 472 (385), 459 (367); graph 230 (171). Here at 6x: 198 to 297ms, forced 0 to 26, under avatars-travel.js:14; its look moved past the paint 2026-12-22
 - [ ] **L-ui-modernisation-2867** `ui-modernisation` open, M: Settings lists draw their rows four ways (Templates and Personas as cards, Skills, Memory and Backups as divided rows): one list row recipe in DESIGN.md, then every list on it. From design pass settings 2026-12-22. Evidence: frontend/surfaces/settings.html:953
 - [ ] **L-timeline-1724** `timeline` open, S: A timeline row counts links to notes in the bin, which its card does not show. From hub 13 speed worker, 2026-12-22. Evidence: src/tessellate/entry/manager.py:1110; one link to a binned note counts 1, links_for_entries_bulk returns none
+- [ ] **L-general-3735** `ui-modernisation` open, M: 98 CSS rules carry four or more `:not()`, the longest 32: each new button kind has to be added to them. From w-codehealth-1222. Evidence: 07-whiteboard-misc.css, 03-dashboard-widgets.css, board-lazy.css; a class for what a plain button is would end the lists
 
 ## timeline
 
@@ -140,6 +141,15 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2907** `general` open, M: The Tasks add line drops a repeat written in the words. From w-l2791-1222. Evidence: tasks-view.js readTask takes slots.title; typed 'Water the fern every friday 9am', task and reminder read 'Water the fern', recurring 'none'
 - [ ] **L-general-2908** `general` open, M: Tasks: focus falls to the page after Undo on the tick or delete notice. From w-l2791-1222. Evidence: tasks-view.js send() toastAction; after ticking a task and pressing Undo document.activeElement is BODY
 - [ ] **L-general-3253** `general` open, S: Undo of a deleted goal puts it at the top of the list and drops its note links. From hunt-daily 2026-12-22. Evidence: frontend/js/goals-view.js delete Undo; src/tessellate/api/routes_goals.py create
+- [ ] **L-general-3730** `general` open, S: A note link with its own words, `[[Target|Shown]]`, reads as both in the page's one-line previews. From w-codehealth-1222. Evidence: `wikiLinks.words` (shell-reminders.js) keeps the bar; the server's `wiki_shown` and `wikiLinkShown` say only Shown
+- [ ] **L-general-3731** `general` open, M: The shape of a task line `- [ ]` is written about 60 ways in Python and the page. From w-codehealth-1222. Evidence: they differ (indent, `*`, `[X]`, `[/]`), so one reader changes what some lists count; a red test per difference first
+- [ ] **L-general-3732** `general` open, M: Small page helpers are written many times: a hex colour test (26), a regex escape (8), a scroller test (15), a slug (9), hex to rgb (4). From w-codehealth-1222. Evidence: grep `[0-9a-f]{6}` in frontend/js; one lint in tests/test_one_source.py per helper moved
+- [ ] **L-general-3733** `general` open, S: `1 note, 2 notes` has about 8 private `_plural`/`_counted` helpers beside `realise.counted`. From w-codehealth-1222. Evidence: stat_answer.py:88, facts.py:658, utilities.py:161, composer_lists.py:342, notebook_kind_counts.py:21, routes_document_story.py:100
+- [ ] **L-general-3734** `general` open, L: The ai package reaches up into api: 41 imports, most of them acts that call a route's function. From w-codehealth-1222. Evidence: act_steps, app_acts, board_acts, board_edit, commands, notebook_actions, open_acts, task_acts; the work belongs in entry, with the route and the act both calling it
+- [ ] **L-general-3736** `general` open, S: Eleven dialogs still end their own way, and two of them do not give the focus back. From w-codehealth-1222. Evidence: `ENDS_ITS_OWN_WAY` in tests/test_dialog_life.py; lightbox-actions.js:109 and whiteboard-map-stamps.js:306 remove the overlay and leave the focus on the page
+- [ ] **L-general-3737** `general` open, M: 258 page requests drop their failure with an empty catch, most rightly, not all checked. From w-codehealth-1222. Evidence: two that claimed success were fixed (tests/test_settings_say_failure.py); read the rest that write (POST, PUT, PATCH, DELETE) first
+- [ ] **L-general-3738** `general` open, S: About 45 Python names are read only by their own tests. From w-codehealth-1222. Evidence: tests/test_dead_names.py counts a test as a reader; either the app should call them or both go
+- [ ] **L-general-3739** `general` open, S: The name Uncategorised is typed about 40 times, and the user's clock without its zone 26 times. From w-codehealth-1222. Evidence: grep `user_now(...).replace(tzinfo=None)`; core/clock.py is the home for the second
 
 ## Owner calls
 

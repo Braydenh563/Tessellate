@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Under the hood, one home each for rules the app had copied: month and day names, picture file types, a list in a sentence, a note's first line, this computer or another, UTC, shared values, how a dialog closes and the shape of a note link; dead code is gone. Also: .ico, .tif, .jfif, .apng and .heif files count as pictures everywhere, Lock everywhere and Only this machine say so when they fail, and a Stop on a scheduled job no longer ends its next run.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
 - Settings on a phone: Expand all and Pop out sit on their own line above the jump row, which was painting over them, and Privacy's two links are a full finger high.
