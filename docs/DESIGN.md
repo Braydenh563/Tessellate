@@ -490,7 +490,7 @@ the edge it lives on, and nothing moves to decorate.
   "+N more" card that opens the bell, and a folded notice is filed there.
   Reduced motion never slides the stack (`toastReduced`); the fades are the
   polish set's and follow Interface animations (the owner, 2026-10-11).
-  **It never covers the work** (L-ui-modernisation-2864): on Chat, Notes and
+  **It never covers the work** (L-ui-modernisation-2866): on Chat, Notes and
   Documents `toast-place.js` moves the stack, above or below, off the focused
   field, the composer's Send, Capture's foot and the surface's title; where no
   room is left, and in dialogs and sheets, `toastYield` fades it instead. A new

@@ -79,7 +79,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-2866** `ui-modernisation` open, M: A toast covers a chat's title on a short window and Send on a phone. From chat design pass 2026-12-22. Evidence: 844x390: the model notice is 480x150 of a 325px page, over the title and the welcome; at 390 wide it covers Send. The toast is a shared recipe
+- [ ] **L-ui-modernisation-2864** `ui-modernisation` open, M: Find the forced layout share of the owner's Library observer rows: not reproduced, the companion's observer is the likely one, not proven; the next log names the file and place. From owner's lag log 2026-12-22 (row 1). Evidence: bundle.js ResizeObserverCallback on Library 00:53:27 to 00:53:39: 498ms (forced 428), 317 (257), 472 (385), 459 (367); graph 230 (171). Here at 6x: 198 to 297ms, forced 0 to 26, under avatars-travel.js:14; its look moved past the paint 2026-12-22
 
 ## timeline
 

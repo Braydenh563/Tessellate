@@ -1,4 +1,4 @@
-"""L-ui-modernisation-2864: a toast does not cover the focused field, the composer's Send or a surface's title.
+"""L-ui-modernisation-2866: a toast does not cover the focused field, the composer's Send or a surface's title.
 
 `toast-place.js` (lazy) moves the toast box into free space; the band arithmetic runs in node here. Measured in the
 app at 844x390, 720x450 and 390x844 on Chat: before, the notice sat over the chat's title at all three."""

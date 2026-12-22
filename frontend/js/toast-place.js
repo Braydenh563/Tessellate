@@ -1,5 +1,5 @@
 // toast-place.js: a toast never covers the focused field, the composer's Send or a surface's title
-// (L-ui-modernisation-2864). Lazy: `toastLift` (status.js) fetches it with the first toast and asks on every
+// (L-ui-modernisation-2866). Lazy: `toastLift` (status.js) fetches it with the first toast and asks on every
 // toast, tab change and Notes section. `toastYield` still fades a toast when there is no free space at all.
 (() => {
   const GAP = 8;
