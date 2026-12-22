@@ -9,9 +9,9 @@ from tests.test_hunt_daily_contacts_1222 import JS
 
 
 def test_details_and_fields_can_be_added_from_the_sheet():
-    assert 'smallButton("ph:plus Add a phone or email"' in JS
+    assert 'adding("contact-detail-add", "ph:plus Add a phone or email"' in JS
     assert "if (!page.fields.length) {" not in JS
-    assert 'field.id = "contact-field-add"' in JS
+    assert 'adding("contact-field-add", "ph:plus Add a field"' in JS
 
 
 def test_the_editor_keeps_a_birthday_as_a_date():

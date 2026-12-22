@@ -48,8 +48,10 @@ def test_one_list_of_document_actions_in_all_four_places():
     for name in ("library-render.js", "library-docs-images.js", "documents-surface.js", "documents-file-kind.js"):
         assert "libraryNewDocument.actions(" in _js(name), name
     rows = _js("documents-actions.js")
-    for label in ("Rename", "Duplicate", "Move under", "Tags…", "Move to category…", "Archive", "Move to bin", "Link to…"):
+    for label in ("Rename", "Duplicate", "Move under", "Archive", "Move to bin", "Link to…"):
         assert label in rows, label
+    #: Its tags, category and space are the one set every kind has (filed.js).
+    assert 'filedLine.menu("document", doc.id, reload)' in rows and "Tags, category and space" in _js("filed.js")
 
 
 def test_a_name_with_a_known_extension_sets_the_type():
@@ -73,7 +75,7 @@ def test_a_link_to_a_heading_reaches_the_note(session):
     assert manager_wiki.find_by_wiki_name(session, "Osmosis#Water|water part").id == note.id
     assert manager_wiki.find_by_wiki_name(session, "C# notes").id == sharp.id
     assert manager_wiki.find_by_wiki_name(session, "Nothing#Water") is None
-    assert "wikiLinks.showHeading(target)" in _js("notes-list.js")
+    assert "wikiLinks.showHeading(target)" in _js("notes-list-late.js")
     #: Set beside `const wikiLinks`, never in a file that loads before it (a load-time ReferenceError).
     reminders = _js("shell-reminders.js")
     assert reminders.index("const wikiLinks = {") < reminders.index("wikiLinks.showHeading = ")

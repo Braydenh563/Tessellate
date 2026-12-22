@@ -57,7 +57,7 @@ def test_the_library_picker_and_the_chat_panel_share_that_list() -> None:
     pick = (JS / "library-pick.js").read_text(encoding="utf-8")
     attach = (JS / "attach-to.js").read_text(encoding="utf-8")
     assert "pickLibraryItemDialog.fileRows(" in pick and "pickLibraryItemDialog.fileRows(" in attach
-    assert "Files you upload or attach to notes show up here." in (JS / "selection.js").read_text(encoding="utf-8")
+    assert "Files you upload or attach to notes show up here." in (JS / "library-pick.js").read_text(encoding="utf-8")
     # A map's reference names a note's attachment only: it asks for no uploads.
     assert "noUploads: true" in frontend_text("whiteboard-map.js")
 
