@@ -173,7 +173,7 @@ _ASKED = {
     "promises": ("how many promises", "did I make", "do I have"), "promises_open": ("how many open promises", "did I make", "do I have"),
     "promises_kept": ("how many promises", "did I keep", "have I kept"),
     "documents": ("how many documents", "did I make", "do I have"), "code": ("how many code files", "did I make", "do I have"),
-    "boards": ("how many boards", "did I make", "do I have"), "maps": ("how many mind maps", "did I make", "do I have"),
+    "boards": ("how many whiteboards", "did I make", "do I have"), "maps": ("how many mind maps", "did I make", "do I have"),
     "pictures": ("how many pictures", "did I add", "do I have"), "files": ("how many files", "did I add", "do I have"),
     "recordings": ("how many recordings", "did I make", "do I have"), "minutes": ("how many minutes of recordings", "did I make", "do I have"),
     "storage": ("how much space", "did I use", "do I use"), "chats": ("how many chats", "did I start", "do I have"),
